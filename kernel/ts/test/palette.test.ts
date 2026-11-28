@@ -10,7 +10,7 @@ const NODES = [HUT, 'demo@1:room/barn', 'demo@1:npc/hut_keeper'].map((ref) => ({
 
 // Breaks: Cmd-K misses a definition key, a text key /find returns or a `~`, takes a definition
 // file's line for a text key, ranks a mere detail match over a name, lists a `~` twice (once as
-// text), `~` does not narrow to the unwritten, a todo's ` · unwritten` suffix matching a search, or the
+// text), `~` does not narrow to the unwritten, a todo's ` · unwritten` suffix missing or matching a search, or the
 // three tiers lose their order.
 test('Cmd-K finds a key, a text key`s words and a `~`, and lists the commands', () => {
   const text = words([
@@ -37,8 +37,8 @@ test('Cmd-K finds a key, a text key`s words and a `~`, and lists the commands', 
     ],
   );
   assert.deepEqual(
-    rank('~', all).map((i) => [i.kind, i.id, i.detail]),
-    [['todo', 'room.barn.title', 'a.loka:3']],
+    rank('~', all).map((i) => [i.kind, i.id, i.label, i.detail]),
+    [['todo', 'room.barn.title', 'room.barn.title · unwritten', 'a.loka:3']],
   );
   assert.deepEqual(rank('unwritten', all), [], 'a todo ranks on its key, not its suffix');
   assert.deepEqual(

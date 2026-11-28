@@ -234,7 +234,7 @@ test('the Contents tab lists a cutscene file under New cutscene', async () => {
 
 // Breaks: a Recent row naming only its file, so a delete reads as an edit of it (F15), a move as
 // an edit, or a row delete as the whole file deleted.
-test('Recent says what each change did: new, edit, delete, move, put back', async () => {
+test('Recent says what each change did: new, edit, delete, move, undo', async () => {
   const at = (id: number, what: string) => ({ id, at: 0, what, by: 'editor', files: ['r.json'] });
   const ws = [
     'new reactions r',
@@ -260,7 +260,7 @@ test('Recent says what each change did: new, edit, delete, move, put back', asyn
       'delete r.json',
       'move r.json',
       'delete k from r.json',
-      'put back r.json',
+      'undo r.json',
     ],
   );
 });

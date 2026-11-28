@@ -194,8 +194,7 @@ export const walkable = (todoOnly: boolean) =>
 /** A phone has no Enter or Esc to read about: it shows these acts in place of the caption. */
 const coarse = () => globalThis.matchMedia?.('(pointer: coarse)').matches;
 // placeholder words (the owner writes the final): a fetch that never reached the server
-const DOWN = 'The server did not answer. Try again.';
-const down = (): [number, string] => [0, DOWN];
+const down = (): [number, string] => [0, 'The server did not answer. Try again.'];
 
 async function edit(h: Hooks, key: string) {
   if (h.unsee?.()) return; // the words See as shows are not the key's: a tap first shows them again
@@ -272,7 +271,8 @@ async function save(h: Hooks, f: Field) {
   // ruling 9: an unwritten line left empty stays `~`
   const choice = unwritten(at.words) && !draft.trim() ? 'unchanged' : saving(draft, at.words);
   if (choice === 'unchanged') return close(h);
-  if (choice === 'empty') return say(h, f, 'Empty. Write ~ to leave it unwritten.');
+  if (choice === 'empty')
+    return say(h, f, `Empty. Write ~ to leave it unwritten.${coarse() ? '' : ' Esc cancels.'}`);
   busy = true;
   h.redraw(); // read-only while it saves: words typed now would be lost when the save closes it
   const { file, line, was } = at;

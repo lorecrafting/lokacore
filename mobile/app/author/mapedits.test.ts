@@ -271,7 +271,7 @@ test('Undo pressed while a gesture still runs keeps the chip; a refused put-back
   const said = strip()
     .filter((e) => e.type === 'Text')
     .map((e) => e.props.children);
-  assert.ok(said.includes('put back stopped: Hold on'), String(said));
+  assert.ok(said.includes('undo stopped: Hold on'), String(said));
 });
 
 // Breaks (loka-x1frg): a field left while the Undo puts back is refused with its own note, and the

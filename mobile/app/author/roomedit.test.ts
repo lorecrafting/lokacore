@@ -71,6 +71,7 @@ async function opened(
       return [200, [{ kind: 'extends' }, { kind: 'npc' }]];
     if (path === `/users?file=${encodeURIComponent('items/cup.json')}`)
       return [500, [{ kind: 'npc' }]]; // a failed gate: its body is no count
+    if (path === `/users?file=${encodeURIComponent('areas/yard/npcs/goat.json')}`) return [200, []];
     if (path === '/templates')
       return [
         200,
@@ -396,8 +397,10 @@ test("a person's Delete is greyed with its referrer count and still sends; with 
   s.on(() => sheets.npc.body('goat')); // nested under an area: its kind is its own dir's
   s.shown();
   await settle();
+  s.shown(); // the read sheet asks /users
+  await settle();
   s.closed.length = 0;
-  await s.press('Delete goat');
+  await s.press('Delete goat · 0 referrers'); // zero agrees in number
   assert.deepEqual(s.closed, ['npc:goat', 'def:areas/yard/npcs/goat.json']);
 });
 
@@ -510,7 +513,7 @@ test('Delete room asks in the sheet about the files it also takes; refusals show
 // Breaks: a Delete question left unanswered locking every later press (the code-review lock), the
 // press that answers it Cancel being spent, a deleted room's sheet or its definition's left open (or another closed),
 // or a Cancel closing it.
-test('a confirmed delete closes its own sheet; another press answers a pending question Keep and goes on', async () => {
+test('a confirmed delete closes its own sheet; another press answers a pending question Cancel and goes on', async () => {
   let deletes = 0;
   const set = { set: [{ file: 'rooms/loft.json', sha256: 'L' }] };
   const s = await opened((path) =>

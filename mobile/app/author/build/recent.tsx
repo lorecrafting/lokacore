@@ -1,5 +1,5 @@
 // The notebook's Recent tab (slice 6.3b, the panel's change feed and undo): the editor's journal
-// (GET /journal, write.ts), newest first, each change yours or from outside, each one put back by
+// (GET /journal, write.ts), newest first, each change yours or from outside, each one undone by
 // its own id (POST /undo); a file changed since is refused and named (in-game-builder-mode §5).
 import { Text, View } from 'react-native';
 import { ink } from './build.ts';
@@ -20,7 +20,7 @@ export const WORDS = {
     delete: 'delete',
     move: 'move',
     rename: 'rename',
-    undo: 'put back',
+    undo: 'undo',
     outside: '',
   } as Record<string, string>,
   edit: 'edit',

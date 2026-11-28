@@ -39,6 +39,7 @@ Of the 9 words outside a `WORDS` block, 2 change; the second is the same string 
 | `reading.tsx:43` | `offPast` | `` `Why is off past ${n} steps; …` `` (shown by Step) | `` `Step is off past ${n} steps; …` `` (rest unchanged) |
 | `recent.tsx:15` | `back` | `'Put back'` | `'Undo'` |
 | `recent.tsx:17` | `notUndone` | `` `${file} changed since; not put back.` `` | `` `${file} changed since; not undone.` `` |
+| `recent.tsx:23` | `did.undo` | `'put back'` | `'undo'` (Recent's `undo r.json`; PM ruling, #841) |
 | `roomedit.tsx:25` | `barred` | `` `has ${key}` `` | `` `already has ${key}` `` |
 | `roomedit.tsx:26` | `oneWayOnly` | `'one-way: no way back to bar'` | `'one-way: no way back'` |
 | `roomedit.tsx:28` | `unlink` | `'Delete'` | `'Remove'` |
@@ -62,6 +63,7 @@ Kept on purpose:
 
 ## Outside a `WORDS` block
 
+- `kernel/ts/play/mapedit.ts:218` `` `put back stopped: …` `` becomes `` `undo stopped: …` `` (PM ruling, #841).
 - `kernel/ts/play/palette.ts:22` `'Delete exit'` becomes `'Remove exit'` (an exit is a part).
 - `mobile/app/author/build/trigger.tsx:89` `` `~ ${gone}` `` becomes a `WORDS` key,
   `` unused: (q) => `${q} is now unused` ``: never `~` (ruling 9; book-ui.md, a modal scene's trigger).
@@ -121,6 +123,7 @@ Under `mobile/app/author/` unless noted; the developer updates each with the cod
 13. `reading.test.ts:240` (`Why is off past`)
 14. `mobile/app/stories/Page.stories.tsx:190-283` play functions (`Bram says line N.`)
 15. `scene.test.ts:410` (`~ dawn_quest`)
+16. `notebook.test.ts:263` and `mapedits.test.ts:274` (`put back`)
 
 `tools.test.ts:47` (`1 checkpoint fails`) and `story.test.ts:316` (`0 words`) stay as they are.
 
