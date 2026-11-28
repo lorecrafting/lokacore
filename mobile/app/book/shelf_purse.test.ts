@@ -9,8 +9,6 @@ import { fileURLToPath } from 'node:url';
 import { compiled } from '../../authority/local-story/__tests__/compiled.ts';
 import { book } from './__tests__/polish-book.test.ts';
 import { LABEL } from './labels.ts';
-import { reasonSentence } from './reasons.ts';
-import { reason } from './words.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -30,7 +28,8 @@ test("a cob Nell's full purse refuses reads her purse, not the buyer's", () => {
     b.refuse('A cob of bread, 4p. Buy for 4 pennies.');
     const shown = b.text();
     assert.ok(!shown.includes("You can't afford it."), JSON.stringify(shown));
-    assert.ok(shown.includes(reasonSentence(reason('', 'purse_full'))), JSON.stringify(shown));
+    // the owner's '~' placeholder (words.ts CAUSE.purse_full) in the unavailable card's frame
+    assert.ok(shown.includes("You can't do that—~."), JSON.stringify(shown));
   } finally {
     rmSync(scratch, { recursive: true });
   }
