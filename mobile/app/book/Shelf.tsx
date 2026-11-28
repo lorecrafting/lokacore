@@ -100,7 +100,7 @@ function Bought(
  * - Rules: the buy page, titled `<Name> can sell you…`, draws one shop line per stock row
  *   (ActionCard's line form, book-ui.md Shop lines: `A cob of bread, 4p.`, the noun the
  *   link, named `A cob of bread, 4p. Buy for 4 pennies.`; refused, the same line, its press graying it with
- *   `You can't afford it.`), the purse Note, this visit's history, then the Sell card, drawn only
+ *   its reason: `You can't afford it.`, or the cause's word when the shopkeeper's purse is full), the purse Note, this visit's history, then the Sell card, drawn only
  *   with a line. The sell page, titled `<Name> will buy…`, draws one line per thing the player may
  *   sell (`… Sell for N pennies.`), then the purse and history. A buy or sale keeps its page, no page turn (owner,
  *   2026-10-23): its line joins the person's visit history (shared with the NPC page), the purse
