@@ -280,7 +280,7 @@ test('the Undo chip and Recent put back the file Delete removed', LONG, async ()
     await p.getByRole('button', { name: 'Notebook' }).click();
     await p.getByRole('button', { name: 'Recent', exact: true }).first().click();
     const back = sheet(p)
-      .getByText(/ you · areas\/combat\/reactions\/boar_gore\.json$/)
+      .getByText(/ you · delete areas\/combat\/reactions\/boar_gore\.json$/)
       .first() // the newest: the second Delete
       .locator('xpath=..') // its row
       .getByRole('button', { name: 'Put back' });
