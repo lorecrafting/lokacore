@@ -88,7 +88,7 @@ const story = {
     },
     { ref: R('room', 'cellar'), key: 'cellar', area: null, title: 'Cellar', exits: [] },
   ],
-  words: { [R('dialogue', 'greet')]: 120 },
+  words: { [R('dialogue', 'greet')]: 1 },
   names: {},
   choices: {},
   hidden: [],
@@ -327,7 +327,7 @@ test('Knowledge at beat 2 lists met_nell, set at beat 1, as words: a fact has no
 test('Pacing lists the thin part (under half the median) first, numbered from 1, untitled parts bare', () => {
   assert.deepEqual(shown('pacing', ''), [
     ['Text', 'Part 2 · 0 words · thin'],
-    ['Text', 'Part 1 · Arrival · 120 words'],
+    ['Text', 'Part 1 · Arrival · 1 word'],
   ]);
 });
 
