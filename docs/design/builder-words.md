@@ -123,7 +123,7 @@ Under `mobile/app/author/` unless noted; the developer updates each with the cod
 13. `reading.test.ts:240` (`Why is off past`)
 14. `mobile/app/stories/Page.stories.tsx:190-283` play functions (`Bram says line N.`)
 15. `scene.test.ts:410` (`~ dawn_quest`)
-16. `notebook.test.ts:263` and `mapedits.test.ts:274` (`put back`)
+16. `notebook.test.ts:263`, `mapedits.test.ts:274` and `kernel/ts/test/author_mapedit.test.ts:512` (`put back`)
 
 `tools.test.ts:47` (`1 checkpoint fails`) and `story.test.ts:316` (`0 words`) stay as they are.
 
