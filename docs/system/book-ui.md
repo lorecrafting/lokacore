@@ -1384,8 +1384,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     Every room box is a button at least a touch target in both axes: its target is its whole cell,
     centred on its box. The least zoom, `⤢` and the first fit included, makes a cell a touch target
     wide, so no two targets overlap and fitting never shrinks a box below one. A fit leaves one
-    cell round the level's rooms, so a selected room's `＋` handles (Edits below) are on the ground
-    whichever room is selected after it. A level that does not fit at that zoom, that cell
+    cell round the level's rooms, so while the fit is shown a selected room's `＋` handles (Edits
+    below) are on the ground, whichever room is selected after it. A level that does not fit at that zoom, that cell
     included, is shown at it, centred on the selected room when it is on the level, else on the
     current room when that room is on the level, else on the level's middle, and the author pans. A press on a room that moves past a
     tap's slop pans and selects nothing.

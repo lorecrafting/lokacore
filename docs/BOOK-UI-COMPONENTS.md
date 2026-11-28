@@ -308,9 +308,9 @@ It slides in over `motion.quick`, none under reduced motion. The title pencil: `
 `space.md` sides and gaps, wrapping: the summary `type.small` `dim`; an exit's words `type.small`
 `fg`, a touch target tall; every act (One-way, Delete, ＋, Move to area, Delete room, Delete all,
 Keep) `type.control` in `action`, a touch target in both axes, no border or fill; the Area field
-`type.small` `fg` taking the row's free width but never under half the row (the acts that do not
-fit beside it wrap below; so too the `Exit to` field), a `size.rule` rule in `action` beneath it as Build's
-tap field; the refusal `type.small` in `danger` (a barred edit); the also-deletes question
+`type.small` `fg` taking the row's free width, a `size.rule` rule in `action` beneath it as Build's
+tap field; on the Room sheet the Area and `Exit to` fields never go under half the row, the acts
+that do not fit beside them wrapping below; the refusal `type.small` in `danger` (a barred edit); the also-deletes question
 `type.small` `fg`. Builder 2.2: the Add here row is a Room sheet row, `＋ Add here` `type.small`
 `fg`, its buttons acts; the Person and Item sheets and the Notebook sheet use the same rows, their
 summary and `Spawned by` lines `type.small` `dim`, the holder and name fields as the Area field;
