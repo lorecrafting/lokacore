@@ -41,7 +41,7 @@ function worlds(t: TestContext) {
   writeFileSync(good, `{"cartridge":${kat.canonical},"content_hash":"${kat.sha256}"}`);
   writeFileSync(
     join(dir, 'mise'),
-    `#!/bin/sh\n[ "$4" = loka.lint ] && exit 0\n[ "$4" = loka.compile ] && exec cp "${good}" "$6"\n` +
+    `#!/bin/sh\n[ "$4" = loka.lint ] && exit 0\n[ "$4" = loka.compile ] && { [ -n "$6" ] || exit 1; exec cp "${good}" "$6"; }\n` + // --serve: no $6
       `shift 3; echo "$@" >> "${dir}/new.log"; case $3 in */no) echo 'mix: refused' >&2; exit 1;; esac\n` +
       `sleep 0.5; mkdir "$3"; echo {} > "$3/cartridge.json"\n`,
   );
@@ -178,6 +178,8 @@ test('after a switch the restarted watcher writes into the new world only', asyn
   );
   assert.equal(readFileSync(join(a, 'rooms/start.json'), 'utf8'), ROOM);
   assert.notEqual(readFileSync(join(dir, 'worlds/b/rooms/start.json'), 'utf8'), ROOM);
+  // Break (loka-hpa5h): the stub's resident `cp good ''` drops good.json in the repo root it runs in.
+  assert.ok(!existsSync(`${ROOT}good.json`), 'a test left good.json in the repo root');
 });
 
 // Break: with no remembered world, `--watch` is taken for the cartridge folder; a stray argument run.
