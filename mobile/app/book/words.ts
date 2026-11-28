@@ -126,7 +126,7 @@ const CAUSE: Record<string, string> = {
   cursed: 'it will not come off',
   cannot_be_hurt: 'cannot be hurt',
   sanctuary: 'sanctuary', // the reason's word; its sentence is the message key
-  purse_full: '~', // the owner's word (loka-hcnlh.107); no reader shows it yet: the Shelf reads no cause
+  purse_full: '~', // the owner's word (loka-hcnlh.107); shown only on a stale-view Buy: the Shelf greys it
 };
 export const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
