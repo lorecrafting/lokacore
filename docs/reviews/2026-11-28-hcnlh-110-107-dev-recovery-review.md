@@ -33,3 +33,21 @@
 3. **Owner word owed:** `mobile/app/book/words.ts:129` `purse_full: '~'`.
 4. **Nit (author-side):** `mobile/authority/local-story/session.ts:307`. If a fresh world also fails to restore, Start over keeps the `cartridge_error` kind with the message "save corrupt".
 5. **Nit (author-side):** `kernel/ts/src/mechanics/commerce/shared.ts:42-49`. `unpaid` labels any other transfer failure (a source with gain or regen, an invalid override) as `purse_full` when the payee is also at its maximum.
+
+## Re-check: fix round `05f37a9c3..302e1882b`
+
+- Reviewed at `302e1882bc9ee0306c327044643e4069f705e9de`, fix commit 302e1882b only (merge 1e359ac99 from origin/main excluded): shared.ts, resource.ts, world.ts, save.ts, prices.test.ts, cartridge-error.test.ts, seven live stories.
+- CI at the head (`gh run list --commit 302e1882b…`): graph-diff, book-e2e and ci all succeeded.
+- Breaks, each red on its named test: shared.ts `unpaid` calling `transfer(..., true)` ("a full purse refuses with cause purse_full..."); shared.ts and resource.ts at 05f37a9c3, the old `unpaid` (the same test, on the new gain-with-full-purse row); save.ts `why ?? 'save corrupt'` to `'save corrupt'` ("a mid-play reload ... is save_corrupt naming the cause").
+
+Dispositions:
+
+1. Should-fix (kernel_api): **fixed.** world.ts:110 is `'1.160'`, main + 1 (main and the merge are at 1.159). All seven `mobile/app/stories/live/*.sql` re-pinned; no 1.159 pin left there (the two in book-ui.md and protocol.md date earlier features).
+2. Should-fix (Shelf "can't afford"): **filed** as loka-hcnlh.115.
+3. Owner word `purse_full: '~'`: open, for the owner.
+4. Nit (session.ts:307 "save corrupt"): **fixed.** save.ts `adopt` keeps the CartridgeError's text. Release never throws CartridgeError, so its message is unchanged.
+5. Nit (`unpaid` mislabels): **fixed.** `unpaid` reruns `transfer` with the payee's cap off (resource.ts `capped`), so `purse_full` means the cap alone refused. Same argument order and `levels` as the failed call.
+
+New nit, author-side: save.ts:125 now puts the cause text into the error that session.ts `startOver` tests with store.ts:219 `corrupt()` (`/malformed(?! JSON)/`). A check message containing "malformed" (other than the stripped tag) would route a failed dev Start over to `remove()` plus `reopen()`. Only the fresh save just written is lost; the user had already confirmed replacing the old one.
+
+Re-check verdict: **APPROVE WITH NOTES**
