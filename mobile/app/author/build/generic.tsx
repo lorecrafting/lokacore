@@ -2,7 +2,7 @@
 // by form.tsx (`def:<file>`). The file and its `/schema/<dir>` are read as the panel's Generic card
 // reads them; the server validates each write.
 import { paired, menuOf } from '../../../../kernel/ts/play/action.ts';
-import { cardMenuWith, turnOn } from '../../../../kernel/ts/play/allowed.ts';
+import { cardMenuWith, lacking, turnOn } from '../../../../kernel/ts/play/allowed.ts';
 import { added, addable, definitionOf } from '../../../../kernel/ts/play/card.ts';
 import { refuseNew } from '../../../../kernel/ts/play/choice.ts';
 import { change } from '../../../../kernel/ts/play/edit_model.ts';
@@ -10,7 +10,7 @@ import type { Defs } from '../../../../kernel/ts/play/generic.ts';
 import REGISTRY from '../../../../kernel/ts/play/registry.json' with { type: 'json' };
 import { choices } from './choices.tsx';
 import { combat } from './combat.tsx';
-import { block, field } from './form.tsx';
+import { block, field, WORDS } from './form.tsx';
 import type { Block, Mechanics, Ops, Write } from './formwrite.ts';
 import { known } from './room.tsx';
 import { foot, io, refusal } from './roomedit.tsx';
@@ -98,9 +98,14 @@ function claims(kind: string, doc: Record<string, unknown>) {
   return (f: string) => by[(REGISTRY as Record<string, Row>)[`${kind}.${f}`]?.book?.edit ?? ''];
 }
 
-/** A dialogue's writes pass the compiler's dialogue rules first (choice.ts `refuseNew`, the panel's
- * useGated): a write that adds a refusal is not sent; one whose ops do not apply is left to the server. */
+/** A nested write whose policy op cartridge.json does not declare is not sent (allowed.ts `lacking`); a
+ * root field's capabilities are Add mechanic…'s, which turns them on (mechanic.tsx `turn`). A dialogue's
+ * writes pass the compiler's dialogue rules first (choice.ts `refuseNew`, the panel's useGated): a write
+ * that adds a refusal is not sent; one whose ops do not apply is left to the server. */
 const gate = (kind: string, doc: unknown) => (o: Ops) => {
+  const nested = o.filter((w) => w.path.length > 1);
+  const lack = cart ? lacking(nested, cart.doc.requires?.capabilities ?? {}) : [];
+  if (lack.length) return WORDS.needs(lack);
   if (kind !== 'dialogues') return undefined;
   const after = structuredClone(doc) as Record<string, unknown>;
   try {

@@ -8,6 +8,7 @@ import { space } from '../book/tokens.ts';
 
 const { story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
+const { WORDS } = await import('./build/form.tsx');
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
 
 const root = new URL('../../../', import.meta.url);
@@ -141,4 +142,35 @@ test('a word field holding a lone ~ is empty, its placeholder naming it unwritte
   const s = await opened('items/wren.json', { name: { prose: '~' } });
   const f = s.shown().find((x) => x.props?.accessibilityLabel === 'name' && x.props.onBlur);
   assert.deepEqual([f?.props.defaultValue, f?.props.placeholder], ['', 'Unwritten: name']);
+});
+
+// Breaks (loka-hcnlh.102 F8, F11): a variant's `when` offered live with policy undeclared, its {op:'all'}
+// sent and refused by the compiler; the grey silent on why; a required field's option unmarked.
+test('Add… greys a field whose policy op cartridge.json lacks, and marks a required field', async () => {
+  const caps = Object.fromEntries(every.filter(([k]) => k !== 'policy'));
+  files.set('cartridge.json', { requires: { capabilities: caps } });
+  (story(
+    api,
+    () => {},
+    () => {},
+    () => {},
+  ),
+    await settle()); // a new /story reads cartridge.json again
+  const doc = { shop: {}, description_variants: [{ description: '~' }] };
+  const s = await opened('npcs/variants.json', doc);
+  const id = (...p: unknown[]) => `npcs/variants.json:${JSON.stringify(p)}`;
+  for (const p of [['shop'], ['description_variants'], ['description_variants', 0]])
+    await s.press(`fold ${id(...p)}`);
+  (await s.press(`add ${id('shop', '+')}`),
+    await s.press(`add ${id('description_variants', 0, '+')}`));
+  const option = (k: string, ...p: unknown[]) =>
+    s.shown().find((x) => x.key === `add ${k} ${id(...p, '+')}`);
+  const when = option('when', 'description_variants', 0);
+  assert.deepEqual(
+    [when.props.disabled, words(when).includes(WORDS.needs(['policy']))],
+    [true, true],
+  );
+  assert.ok(words(option('resource', 'shop')).startsWith(`resource ${WORDS.required}`));
+  const plain = words(option('buy_discount', 'shop'));
+  assert.ok(plain.startsWith('buy_discount') && !plain.includes(WORDS.required));
 });

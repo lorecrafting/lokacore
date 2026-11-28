@@ -27,7 +27,7 @@ import {
   about,
 } from './formwrite.ts';
 import { note } from './note.tsx';
-import { act } from './sheet.tsx';
+import { act, greyed } from './sheet.tsx';
 
 export const WORDS = {
   add: 'Add…',
@@ -41,6 +41,7 @@ export const WORDS = {
   mechanic: 'Add mechanic…',
   needs: (caps: string[]) => `needs ${caps.join(' + ')} in cartridge.json`,
   first: 'needs another field first',
+  required: '(required)',
 };
 const LABEL = { ...type.label, color: ink('dim') };
 export const INPUT = {
@@ -110,6 +111,20 @@ export function block(
   );
 }
 
+/** One Add… option: live, or greyed with why its first write is refused (generic.tsx `gate`). */
+const pick = (
+  path: Step[],
+  name: string,
+  key: string,
+  run: () => void,
+  no?: string,
+  said?: string,
+) =>
+  side(
+    path,
+    no ? greyed(name, no, key, undefined, said) : act(name, run, undefined, key, undefined, said),
+  );
+
 /** An object's present fields, then Add… for the absent ones (a map: a typed key's new entry). */
 function object(at: At, path: Step[], s: Extract<Shape, { as: 'object' }>, value: unknown) {
   const v: Obj = plain(value) ? value : {};
@@ -123,13 +138,14 @@ function object(at: At, path: Step[], s: Extract<Shape, { as: 'object' }>, value
   ]);
   const start = (k: string) => at.seed?.(k) ?? least(s.props[k], at.defs);
   // Add mechanic… offers no field whose first write the gate would refuse (generic.tsx `gate`)
-  const refused = (k: string) => start(k) !== undefined && !!at.gate?.(ops([...path, k], start(k)));
+  const why = (k: string) =>
+    start(k) === undefined ? undefined : at.gate?.(ops([...path, k], start(k)));
   const absent = Object.keys(s.props).filter((k) => !shown(k) && !theirs.has(k));
   const menu = id(at, [...path, '+']);
   const said = (k: string) => about(at, s.props[k]); // each option's description
   const add = (k: string) => () => set(at, [...path, k], start(k));
-  const option = (k: string) =>
-    side(path, act(k, add(k), undefined, `add ${k} ${menu}`, undefined, said(k)));
+  const name = (k: string) => (s.required.includes(k) ? `${k} ${WORDS.required}` : k);
+  const option = (k: string) => pick(path, name(k), `add ${k} ${menu}`, add(k), why(k), said(k));
   const more = act(WORDS.add, () => toggle(menu), opened.has(menu), `add ${menu}`);
   return [
     ...keys.map((k) =>
@@ -144,7 +160,7 @@ function object(at: At, path: Step[], s: Extract<Shape, { as: 'object' }>, value
     absent.length ? side(path, more) : null,
     ...(opened.has(menu) ? absent : []).map(option),
     ...(m
-      ? mechanics(at, m, (k) => shown(k) || !Object.hasOwn(s.props, k) || refused(k), start, said)
+      ? mechanics(at, m, (k) => shown(k) || !Object.hasOwn(s.props, k) || !!why(k), start, said)
       : []), // this branch's fields
     s.each ? entry(at, path, s.each, v) : null,
   ];
