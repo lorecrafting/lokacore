@@ -63,6 +63,8 @@ Kept on purpose:
 ## Outside a `WORDS` block
 
 - `kernel/ts/play/palette.ts:22` `'Delete exit'` becomes `'Remove exit'` (an exit is a part).
+- `mobile/app/author/build/trigger.tsx:89` `` `~ ${gone}` `` becomes a `WORDS` key,
+  `` unused: (q) => `${q} is now unused` ``: never `~` (ruling 9; book-ui.md, a modal scene's trigger).
 - Storybook demo pages, neutral names in place of the cartridge's Bram:
   `mobile/app/stories/ActionCard.stories.tsx:40` (`Ask the demo person a long question that wraps
   onto a second line at phone width`), `EntityLine.stories.tsx:12,25,78` (`Demo person`),
@@ -118,6 +120,7 @@ Under `mobile/app/author/` unless noted; the developer updates each with the cod
 12. `story.test.ts:259` (`1 diagnostics`)
 13. `reading.test.ts:240` (`Why is off past`)
 14. `mobile/app/stories/Page.stories.tsx:190-283` play functions (`Bram says line N.`)
+15. `scene.test.ts:410` (`~ dawn_quest`)
 
 `tools.test.ts:47` (`1 checkpoint fails`) and `story.test.ts:316` (`0 words`) stay as they are.
 

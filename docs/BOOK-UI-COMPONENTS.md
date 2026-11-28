@@ -321,7 +321,7 @@ up, Copy, Add item and every option or branch button are acts; a required consta
 `type.small` `fg`; the typed fields and the map's Key field as the Area field, shrinking to the
 free width (`minWidth: 0` in a row) so the rule never runs past the sheet. Contents' file names
 are acts, wrapping in a Room sheet row under their kind's row. `Add mechanic…` and its allowed
-names are acts; a greyed row is a touch target tall with no border or fill, its name
+names are acts; a greyed row (in either list) is a touch target tall with no border or fill, its name
 `type.control` in `dim` and its reason `type.label` beneath, in `action` when the row can be
 pressed, else `dim`. A field's schema description (loka-hcnlh.84) is a note, `type.small` in
 `dim`, wrapping, beneath an `Add…` or `Add mechanic…` option's name, a greyed row's reason, or a

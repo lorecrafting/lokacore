@@ -1245,22 +1245,29 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   sheet read it, so a file changed since is refused, never overwritten. Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Sheet.** Titled by the file's path. Until the file is read the body is empty. Then its root
-    fields, each a block indented one step deeper than the field holding it.
-  - **A block** shows the field's name, then its value. A field that holds fields (an object or a
+    fields, each a block indented one step deeper than the field holding it. Open blocks and `Add…`
+    lists, typed values not yet written and the field with the cursor come back after the reload a
+    write causes (on web, for the browser session).
+  - **A block** shows the field's name, then its value; a field the schema requires is named
+    `<name> (required)`. A field that holds fields (an object or a
     list) is folded: its name is a button that opens or closes it, closed at first. A field the
     schema does not require, and every list item, has `Remove`, which deletes it. An optional
     constant (a flag such as `hidden`) is a switch instead: `On` writes it, `Off` deletes it, and
     the one that holds is picked; a required constant shows its value as plain text.
   - **Objects.** The fields present, in the file's order, then `Add…` while the schema has fields
-    the file lacks; it opens or closes a list of their names. A pick writes that field's least
-    valid value (a definition's own starter value where it has one); a field with none shows
-    empty and is written when it is first entered. A map ends with a `Key` field and `Add`, which
+    the file lacks; it opens or closes a list of their names. A name whose first write would be
+    refused before it is sent is greyed and disabled, with why (a capability `cartridge.json` lacks:
+    `needs X in cartridge.json`); turning a capability on is `Add mechanic…`'s, root fields only. A
+    pick writes that field's least valid value (a definition's own starter value where it has one;
+    a number 0 when its range holds 0, else the bound nearest 0); a field with none shows empty
+    and is written when it is first entered. A map ends with a `Key` field and `Add`, which
     adds an entry under that key; an empty key or one already present adds nothing.
   - **Lists.** Each item, with `Remove`, then `Move up` (every item but the first) and `Copy`
     (a duplicate after it); a file that is itself a list has neither. Last, `Add item` appends a
     least valid item.
   - **Picks.** An enum or a boolean is one button per option, a union one button per branch
-    (named as the panel names them), the present one picked; a press writes it, and a union then
+    (named as the panel names them), the present one picked (for a union whose branches carry a
+    constant `type` or `in`, the branch its value names); a press writes it, and a union then
     shows the picked branch's own fields. A union offers only the branches the compiler takes in
     the file's kind, plus the one present (slice 5.3); a switch is one write that sets the new tag
     and keeps the fields the two branches share. A union that only constrains (a missing or second
@@ -1501,7 +1508,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     selected; the others stay acts.
   - **A modal scene's trigger.** `on` draws as picks: kind, value and, for a story point, outcome.
     A quest's outcome is typed and written on leaving the field; a refused one tells why. A switch
-    writes the whole new `on`; `~ <quest>` names the quest it left. A scene that is not modal keeps
+    writes the whole new `on`. When it leaves the starter's `<scene>_quest` and nothing else names
+    that quest, a dim note reads `<quest> is now unused` (the author may delete it; it is never
+    deleted for them), never `~` (ruling 9). A scene that is not modal keeps
     `on` in the form; the treatment stays in the form.
   - **ScenePage.** In Build a `.cut` line is captioned `page P` and edits through the seam's field.
   - Not in 5.2: a new cutscene from the starter makes no `.cut` (loka-hcnlh.50); only a page's first
