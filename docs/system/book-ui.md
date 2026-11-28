@@ -583,7 +583,10 @@ stay as offered; the foot is Leave. The authored line names the mood, never the 
 ("Nell turns her back on you.", not what the player did); hostility ending redraws the actions
 without a line. A shop line's reason is always a word from `words.ts` `reason()` ("not now",
 "too heavy to carry"), never a code with its underscores replaced; a buy refused `not_owned`
-stays "sold out", and one refused `insufficient_resource` reads "can't afford" (`buyReason`).
+stays "sold out", and one refused `insufficient_resource` reads "can't afford" (`buyReason`),
+except that a row whose `cause` has a word reads that word, as a
+[refused line's](#shared-elapsed-statuscompletion-boundary) does: a buy the shopkeeper's full
+purse refuses (`purse_full`) never reads "can't afford" (loka-hcnlh.115).
 A shop reason from the cartridge is a lowercase fragment with no period.
 
 ## Item details and Take/Drop
