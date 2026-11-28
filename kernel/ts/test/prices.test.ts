@@ -164,10 +164,13 @@ test('a shop world starting at clock 0 sells to the player from the start', () =
 });
 
 // loka-hcnlh.107. Break: a shopkeeper whose purse cannot hold the price refuses as the buyer's
-// shortfall (plain insufficient_resource), or the cause outranks a buyer who really is short.
-// pennies maximum 21: the fishmonger's 20 + 2 passes it while the player's 20 can pay.
+// shortfall (plain insufficient_resource), the cause outranks a buyer who really is short, or it
+// names a transfer that failed for another reason (a gaining currency) with room in the purse.
+// pennies maximum 21: the fishmonger's 20 + 2 passes it while the player's 2 pays exactly.
+const pennySpec = (edit: object) => (c: any) =>
+  Object.assign(c.resources[`${S}:resource/pennies`], edit);
 test('a full purse refuses with cause purse_full; a short buyer stays plain', () => {
-  const full = fresh((c) => (c.resources[`${S}:resource/pennies`].maximum = 21));
+  const full = fresh(pennySpec({ maximum: 21, start: 2 }));
   const why = { reason: 'insufficient_resource', cause: 'purse_full' };
   assert.deepEqual(row(full).buy, { price: 2, available: false, ...why });
   assert.deepEqual(validate('GameView', gameView(full)), []);
@@ -175,13 +178,12 @@ test('a full purse refuses with cause purse_full; a short buyer stays plain', ()
     kind: 'rejected',
     error: { code: 'insufficient_resource', cause: 'purse_full' },
   });
-  const broke = fresh((c) => {
-    c.resources[`${S}:resource/pennies`].maximum = 21;
-    c.resources[`${S}:resource/pennies`].start = 1;
-  });
-  assert.deepEqual(row(broke).buy, { price: 2, available: false, reason: 'insufficient_resource' });
+  const plain = { price: 2, available: false, reason: 'insufficient_resource' };
+  const broke = fresh(pennySpec({ maximum: 21, start: 1 }));
+  assert.deepEqual(row(broke).buy, plain);
   assert.deepEqual(press(broke, 'buy', 2).decision, {
     kind: 'rejected',
     error: { code: 'insufficient_resource' },
   });
+  assert.deepEqual(row(fresh(pennySpec({ maximum: 22, gain: 1 }))).buy, plain);
 });
