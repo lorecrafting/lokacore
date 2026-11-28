@@ -1,0 +1,127 @@
+# Builder words (loka-hcnlh.99)
+
+The in-game builder's own labels: author-only, never in a player build, so agents write them (owner
+2026-11-27, paraphrased). Designer pass 2026-11-28 against main `d80062b59`. A developer applies the
+code, tests and spec lines below on branch `builder/99-builder-words`. Authorities:
+[Book UI, Author mode](../system/book-ui.md#author-mode-dev-only),
+[component catalogue](../BOOK-UI-COMPONENTS.md).
+
+## Terms
+
+One word per concept in every builder file:
+
+- **Delete**: a whole definition or file goes (`Delete <key>`, `Delete all`, `Also deletes`).
+- **Remove**: a part of a definition goes (field, item, choice, line, page, beat, part, hour, exit,
+  placement).
+- **Undo**: takes back a saved write, from the strip's chip or from Recent; never "Put back". Its
+  refusal reads `not undone`.
+- **Cancel**: drops a pending act or prompt (Move…, Join…, the `Also deletes` confirm, a phone
+  field); never "Keep" as a button.
+- **Go there**: play starts in a room the context already names (a Story row, the map selection).
+  **Go to `<room>`**: the button names the room (Contents, Flow).
+- **Sheet**: the definition's own sheet. **File**: its file's generic sheet. **Open source**: opens
+  the file in your editor (`/open`), nothing else.
+- **unwritten**: a `~` line, or the count of them; never "words still to write", never a shown `~`
+  (ruling 9).
+- Counts agree in number (`1 referrer`, `1 word`, `1 diagnostic`, `1 checkpoint fails`).
+
+## Changed
+
+Paths under `mobile/app/author/build/`. 17 of the 271 `WORDS` labels change; 254 stay as they are.
+Of the 9 words outside a `WORDS` block, 2 change; the second is the same string as `recent.tsx:17`.
+
+| File:line | Key | Old | New |
+|---|---|---|---|
+| `checks.tsx:13` | `todo` | `` `${file} · ${n} words still to write` `` | `` `${file} · ${n} unwritten` `` |
+| `flow.tsx:24` | `go` | `` `Go there: ${room}` `` | `` `Go to ${room}` `` |
+| `inspected.tsx:11` | `counts` | `` `${todo} unwritten · ${diagnostics} diagnostics` `` | `` `${todo} unwritten · ${diagnostics} ${diagnostics === 1 ? 'diagnostic' : 'diagnostics'}` `` |
+| `map.tsx:33` | `go` | `'Go here'` | `'Go there'` |
+| `reading.tsx:43` | `offPast` | `` `Why is off past ${n} steps; …` `` (shown by Step) | `` `Step is off past ${n} steps; …` `` (rest unchanged) |
+| `recent.tsx:15` | `back` | `'Put back'` | `'Undo'` |
+| `recent.tsx:17` | `notUndone` | `` `${file} changed since; not put back.` `` | `` `${file} changed since; not undone.` `` |
+| `roomedit.tsx:25` | `barred` | `` `has ${key}` `` | `` `already has ${key}` `` |
+| `roomedit.tsx:26` | `oneWayOnly` | `'one-way: no way back to bar'` | `'one-way: no way back'` |
+| `roomedit.tsx:28` | `unlink` | `'Delete'` | `'Remove'` |
+| `roomedit.tsx:32` | `refs` | `` `${n} referrers` `` | `` (n === 1 ? '1 referrer' : `${n} referrers`) `` |
+| `roomedit.tsx:35` | `no` | `'Keep'` | `'Cancel'` |
+| `story.tsx:23` | `source` | `'Source'` | `'File'` |
+| `story.tsx:42` | `words` | `` `${n} words` `` | `` (n === 1 ? '1 word' : `${n} words`) `` |
+| `thing.tsx:22` | `unput` | `'Delete placement'` | `'Remove placement'` |
+| `tools.tsx:39` | `empty` | `'Play to a beat, name it, Save; later, pick it to replay there.'` | `'No checkpoints yet. Play to a point, name it, Save checkpoint; pick it later to replay there.'` |
+| `tools.tsx:40` | `failed` | `` `${n} checkpoint ${n === 1 ? 'fails' : 'fail'}` `` | `` `${n} ${n === 1 ? 'checkpoint fails' : 'checkpoints fail'}` `` |
+| `field.tsx:275` | (empty field) | `'Empty. Esc keeps the words.'` (a phone has no Esc) | `'Empty. Write ~ to leave it unwritten.'` (the spec's words, book-ui.md:925) |
+
+Kept on purpose:
+
+- `running the fights…`, `Level up`, `Level down`, `Add after page`: the web author panel uses the
+  same words (`tools/author-panel/src/edit/blocks/Combat.tsx:14`, `areamap.tsx:234`,
+  `edit/cards/ScenePages.tsx:30`). Changing only the builder would split the two tools.
+- No words for a field that is read-only while it saves. The spec has no in-progress marker
+  (book-ui.md:927), and on a phone a caption shown only during the save would jump the content
+  below (:920).
+
+## Outside a `WORDS` block
+
+- `kernel/ts/play/palette.ts:22` `'Delete exit'` becomes `'Remove exit'` (an exit is a part).
+- Storybook demo pages, neutral names in place of the cartridge's Bram:
+  `mobile/app/stories/ActionCard.stories.tsx:40` (`Ask the demo person a long question that wraps
+  onto a second line at phone width`), `EntityLine.stories.tsx:12,25,78` (`Demo person`),
+  `Page.stories.tsx:149,184,290` and the frame titles at :208,257 (`Demo person`), and every
+  `Bram says line N.` in that file (:187-283) becomes `Demo person says line N.`.
+
+## Spec text
+
+Written by the designer; the developer lands it with the code in the same PR.
+
+`docs/system/book-ui.md`, Author mode:
+
+- :930 `**Put it back.** No key puts a write back` becomes `**Undo.** No key undoes a write`.
+- :984-986 `puts back exactly that write` becomes `undoes exactly that write`; `unsent put-back`
+  becomes `unsent undo`; `` `<file> changed since; not put back.` `` becomes
+  `` `<file> changed since; not undone.` ``.
+- :1021-1022 after `` `N unwritten · N diagnostics` `` add `` (`1 diagnostic`) ``.
+- :1074 the exit row's `` `Delete` (removes both ways) `` becomes `` `Remove` (removes both ways) ``; :1075
+  add after "one reason shown once": `` (`already has <key>`, `one-way: no way back`) ``.
+- :1088 `` `Delete all` and `Keep`; any other press on a sheet answers Keep first `` becomes
+  `` `Delete all` and `Cancel`; any other press on a sheet answers Cancel first ``.
+- :1090 after `` `Delete <key> · N referrers` `` add `` (`1 referrer`) ``.
+- :1113 `Delete placement` becomes `Remove placement`.
+- :1135 `` `Source` `` becomes `` `File` ``.
+- :1172 `` `N checkpoint(s) fail` `` becomes `` `N checkpoints fail` (`1 checkpoint fails`) ``.
+- :1230 `` `Go there: <room>` `` becomes `` `Go to <room>` ``.
+- :1377, :1391, :1421 `Go here` becomes `Go there`.
+- :1414 `a refused put-back` becomes `a refused undo`.
+- :1491-1492 `` `Add page after page P` `` becomes `` `Add after page P` `` (the builder and the panel
+  both say it).
+
+`docs/BOOK-UI-COMPONENTS.md`:
+
+- :292 `not put back` becomes `not undone`; :359 `a refused put-back` becomes `a refused undo`.
+- :351, :357 `Go here` becomes `Go there`.
+- :434 `Delete placement` becomes `Remove placement`.
+
+## Tests that pin changed words
+
+Under `mobile/app/author/` unless noted; the developer updates each with the code.
+
+1. `field.test.ts:308,317,324` (`not put back`)
+2. `notebook.test.ts:53,66,184` (`not put back`)
+3. `notebook.test.ts:63,182` (`Put back`)
+4. `mobile/app/tests/build.ts:245` (`Put back`)
+5. `map.test.ts:105` (`Go here`)
+6. `roomedit.test.ts:341,349,353` (`Delete placement`)
+7. `roomedit.test.ts:493` (`Keep`)
+8. `story.test.ts:236,239` (`Source`)
+9. `flow.test.ts:142` (`Go there: hall`)
+10. `build.test.ts:412` (`words still to write`)
+11. `roomedit.test.ts:122` and `mobile/app/tests/phone.ts:274` (the exit's `Delete`)
+12. `story.test.ts:259` (`1 diagnostics`)
+13. `reading.test.ts:240` (`Why is off past`)
+14. `mobile/app/stories/Page.stories.tsx:190-283` play functions (`Bram says line N.`)
+
+`tools.test.ts:47` (`1 checkpoint fails`) and `story.test.ts:316` (`0 words`) stay as they are.
+
+## Open question
+
+`mobile/app/author/prose_rules.ts:65` says a choice's words are edited in the scene card; the spec's
+no-field note says `A choice label is its key. Alt-click opens the scene.` One of them is stale.

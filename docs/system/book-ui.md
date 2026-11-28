@@ -1503,9 +1503,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     writes the whole new `on`; `~ <quest>` names the quest it left. A scene that is not modal keeps
     `on` in the form; the treatment stays in the form.
   - **ScenePage.** In Build a `.cut` line is captioned `page P` and edits through the seam's field.
-  - Not in 5.2: a current trigger value that is not offered is not drawn; a speaker line is always
-    greyed; a new cutscene makes no `.cut` and the Notebook lists no scene files; only a page's first
-    line edits in ScenePage; the scenes create row; Esc does not close the Add menu.
+  - Not in 5.2: a new cutscene from the starter makes no `.cut` (loka-hcnlh.50); only a page's first
+    line edits in ScenePage (loka-hcnlh.51).
   - Labels here are placeholder words, the owner's to replace.
 - **Build: the Rules block** (slice 5.3, [builder mode §4.6, §6.4](../rnd/in-game-builder-mode-2026-11-19.md)).
   A reaction's, action's or quest's `def:<file>` sheet is [the generic sheet](#author-mode-dev-only);
