@@ -19,7 +19,7 @@ export const COMMANDS: Item[] = [
   ['map-area', 'Move room to area'],
   ['map-npc', 'New NPC here'],
   ['map-item', 'New item here'],
-  ['map-unlink', 'Delete exit'],
+  ['map-unlink', 'Remove exit'],
   ['map-one-way', 'One-way exit (toggle)'],
   ['map-door', 'Door on exit'],
   ['map-lock', 'Lock on exit'],
@@ -45,7 +45,7 @@ export function items(
     }),
     ...Object.entries(todo).map(([key, at]) => ({
       kind: 'todo' as const,
-      label: `~ ${key}`,
+      label: `${key} · unwritten`,
       detail: at,
       id: key,
     })),
@@ -75,7 +75,7 @@ export function rank(
   const pool = s.startsWith('~') ? all.filter((i) => i.kind === 'todo') : all;
   const find = s.replace(/^~\s*/, '');
   const score = (i: Item) => {
-    const label = i.label.toLowerCase().replace(/^~ /, '');
+    const label = (i.kind === 'todo' ? i.id : i.label).toLowerCase(); // not the ' · unwritten' suffix
     if (label.startsWith(find)) return 0;
     if (label.includes(find)) return 1;
     return i.detail.toLowerCase().includes(find) ? 2 : 3;

@@ -20,7 +20,7 @@ const WORDS = {
   unreached: 'unreached',
   go: 'Go there',
   sheet: 'Sheet',
-  source: 'Source',
+  source: 'File',
   trace: 'Trace',
   consequences: 'Consequences',
   flow: 'Flow',
@@ -39,7 +39,7 @@ const WORDS = {
   knows: 'Knows',
   may: 'May know',
   not: 'Not yet',
-  words: (n: number) => `${n} words`,
+  words: (n: number) => (n === 1 ? '1 word' : `${n} words`),
   thin: 'thin',
   nothing: 'Nothing here.',
   none: 'No story yet.', // placeholder words: the owner writes the line
@@ -333,7 +333,7 @@ sheets.pacing = {
   ),
 };
 
-/** Build.tsx hands in Go there: start in the room. */
+/** Build.tsx hands in Go to <room>: start in the room. */
 export const storySheet = (given: typeof go) => void (go = given);
 export const goTo = (room: string) => go(room);
 export { WORDS as STORY };

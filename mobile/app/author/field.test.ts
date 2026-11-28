@@ -127,7 +127,7 @@ test('a field left open blocks nothing and holds only while focused', async () =
   input.props.onFocus();
   input.props.onChangeText('');
   input.props.onSubmitEditing(); // the "Empty." notice keeps it open
-  assert.match(JSON.stringify(page(LINKED)), /Empty\./, 'an emptied field shut without its notice');
+  assert.match(JSON.stringify(page(LINKED)), /Empty\. .* Esc cancels\./, 'no notice, or no Esc');
   input.props.onBlur();
   await tick();
   assert.deepEqual(holds(), [true, false], 'the Hold outlived the focus');
@@ -305,7 +305,7 @@ test('a write offers Undo for five seconds; Undo puts the old words back or says
   const undos = sent.filter(([path]) => path === '/__author/undo').map(([, b]) => b);
   assert.deepEqual(undos, [{ id: 8, key: KEY, words: LINKED }]);
   assert.equal(button('Undo'), undefined, 'the chip stays after it was pressed');
-  assert.ok(shows('world/loft.md changed since; not put back.'));
+  assert.ok(shows('world/loft.md changed since; not undone.'));
   answers = [[200, null]];
   button('Open source').props.onPress();
   await tick();
@@ -314,14 +314,14 @@ test('a write offers Undo for five seconds; Undo puts the old words back or says
   answers = [[200, null]];
   button('Undo').props.onPress();
   await tick();
-  assert.ok(!shows('world/loft.md changed since; not put back.'), 'a put-back said it failed');
+  assert.ok(!shows('world/loft.md changed since; not undone.'), 'a put-back said it failed');
   await write(10);
   const { fetch } = globalThis;
   globalThis.fetch = async () => Promise.reject(new TypeError('the server is down'));
   button('Undo').props.onPress();
   await tick();
   globalThis.fetch = fetch;
-  assert.ok(shows('world/loft.md changed since; not put back.'), 'a put-back the server never got');
+  assert.ok(shows('world/loft.md changed since; not undone.'), 'a put-back the server never got');
   sent.length = 0;
 });
 
@@ -578,7 +578,7 @@ test('a cut page’s line is captioned with its page number', () => {
 
 // Breaks: the field drawn at its own two rows, so a five-line description shrinks and the page
 // below jumps up while it is open (19.4), or its height taken from onLayout, which RN-web fires on
-// first layout only: Build turned on after the Book loaded never hears it; a phone shown "Enter saves · Esc cancels" with no keys to
+// first layout only: Build turned on after the Book loaded never hears it; a phone shown "Enter saves · Esc cancels" or "Esc cancels." with no keys to
 // press, or its Cancel writing the draft (owner ruling 2026-11-25).
 test("the field takes its line's height; a coarse pointer shows Save and Cancel acts", async () => {
   // Build turned on after load: the drawn line mounts its box, no layout event follows
@@ -595,6 +595,9 @@ test("the field takes its line's height; a coarse pointer shows Save and Cancel 
     const acts = page(LINKED).filter((n) => n.props?.accessibilityRole === 'button');
     const act = (name: string) => acts.find((n) => n.props.children === name);
     assert.doesNotMatch(JSON.stringify(page(LINKED)), /Enter saves/, 'the phone kept the caption');
+    typed.props.onChangeText('');
+    typed.props.onSubmitEditing();
+    assert.match(JSON.stringify(page(LINKED)), /unwritten\.(?! Esc)/, 'the phone told of Esc');
     act('Cancel').props.onPress();
     typed.props.onBlur(); // a tap away blurs the field after Cancel closed it
     await tick();

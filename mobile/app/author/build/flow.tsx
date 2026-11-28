@@ -21,7 +21,7 @@ const WORDS = {
   readers: 'Read by',
   far: 'Two steps out',
   sheet: 'Sheet',
-  go: (room: string) => `Go there: ${room}`,
+  go: (room: string) => `Go to ${room}`,
   nothing: 'Nothing here.',
 };
 let filters: string[] = []; // the Flow filters on (a lane's nodes hidden; flow.ts `shownOf`)

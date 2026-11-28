@@ -509,7 +509,7 @@ test('a refused put-back is told with the refusal that stopped the gesture', asy
   const [x, y] = [room('x', 'x.json'), room('y', 'y.json')];
   await assert.rejects(
     editor(io).link(x, 'east', y),
-    /y already has an exit west; put back stopped: held$/,
+    /y already has an exit west; undo stopped: held$/,
   );
 });
 

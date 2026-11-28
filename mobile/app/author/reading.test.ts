@@ -237,7 +237,7 @@ test('Step before the first step and past 400 steps says so without asking', asy
   assert.match(text(), /\|Step 400\|/);
   at(401, false);
   await pressed('Step');
-  assert.match(text(), /\|Why is off past 400 steps/);
+  assert.match(text(), /\|Step is off past 400 steps/);
   assert.equal(sent.length, 1); // step 400's, alone
 });
 

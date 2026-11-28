@@ -1,5 +1,5 @@
 // The Build map (docs/rnd/in-game-builder-mode-2026-11-19.md §4.7, slice 4.2) on the showcase's /story
-// map: one level's rooms draw, a tap only selects, Go here starts in the room, ⌃ ⌄ step levels, and a
+// map: one level's rooms draw, a tap only selects, Go there starts in the room, ⌃ ⌄ step levels, and a
 // drag or zoom keeps the level on screen. The view math itself: kernel/ts/test/map.test.ts.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -94,7 +94,7 @@ test('Map opens from the Build strip on the current room level; every room there
 });
 
 // Breaks (last lines): the palette's exit commands opening the Map again instead of the selected room's sheet.
-test('a tap selects and plays nothing; Go here starts in that room, Sheet opens its sheet', async () => {
+test('a tap selects and plays nothing; Go there starts in that room, Sheet opens its sheet', async () => {
   room('smithy').onPress();
   assert.deepEqual(went, []);
   assert.deepEqual(
@@ -102,7 +102,7 @@ test('a tap selects and plays nothing; Go here starts in that room, Sheet opens 
     ['smithy'],
   );
   assert.ok(sheet().some((e) => e.type === 'Text' && e.props.children === 'smithy — selected'));
-  press('Go here');
+  press('Go there');
   assert.deepEqual(went, ['smithy']);
   press('Sheet');
   assert.equal(JSON.parse(kept.get(BUILD)!).sheets.at(-1), 'room:smithy');
@@ -314,10 +314,10 @@ test('on a phone the drawing leaves the selection bar inside the half-height she
   Object.assign(globalThis, { innerWidth: undefined, innerHeight: undefined });
 });
 
-test('Go here lets the map follow the current room again, refitted to the level it reaches', () => {
+test('Go there lets the map follow the current room again, refitted to the level it reaches', () => {
   press('Level down'); // stepped: level -1
   room(drawn()[0]).onPress();
-  press('Go here');
+  press('Go there');
   here = 'mill'; // (level 1): the Book took the stairs
   assert.equal(title(), 'Map · level 1');
   assert.deepEqual(

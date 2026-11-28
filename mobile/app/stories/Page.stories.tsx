@@ -146,7 +146,7 @@ export const FixedTitle: Story = {
     children: (
       <>
         <Prose lines={40} />
-        <EntityLine name="Old Bram" rest=" is here." onPress={() => {}} />
+        <EntityLine name="Demo person" rest=" is here." onPress={() => {}} />
       </>
     ),
   },
@@ -178,16 +178,17 @@ export const NoTitle: Story = {
   },
 };
 
+const said = (n: number) => Array.from({ length: n }, (_, i) => `Demo person says line ${i + 1}.`);
 // Breaks: a growing dialogue page stays at its top, hiding the latest line.
 export const ScrollToEnd: Story = {
   args: {
-    title: 'Old Bram',
+    title: 'Demo person',
     scrollToEnd: true,
     foot: <Control label="Leave" onPress={() => {}} />,
-    children: <LogLines lines={Array.from({ length: 30 }, (_, i) => `Bram says line ${i + 1}.`)} />,
+    children: <LogLines lines={said(30)} />,
   },
   play: async ({ canvas }) => {
-    const last = canvas.getByText('Bram says line 30.');
+    const last = canvas.getByText('Demo person says line 30.');
     await waitFor(() => expect(inView(last)).toBe(true));
   },
 };
@@ -205,18 +206,18 @@ function Growing({ above = false, clock = false }) {
   }, [clock]);
   const say = <Control label="Say" onPress={() => setLines(lines + 5)} />;
   return (
-    <Framed title="Old Bram" scrollToEnd foot={above ? undefined : say}>
+    <Framed title="Demo person" scrollToEnd foot={above ? undefined : say}>
       {above && say}
-      <LogLines lines={Array.from({ length: lines }, (_, i) => `Bram says line ${i + 1}.`)} />
+      <LogLines lines={said(lines)} />
     </Framed>
   );
 }
 export const LogFollows: Story = {
   render: () => <Growing />,
   play: async ({ canvas, userEvent }) => {
-    await waitFor(() => expect(inView(canvas.getByText('Bram says line 30.'))).toBe(true));
+    await waitFor(() => expect(inView(canvas.getByText('Demo person says line 30.'))).toBe(true));
     await userEvent.click(canvas.getByRole('button', { name: 'Say' }));
-    await waitFor(() => expect(inView(canvas.getByText('Bram says line 35.'))).toBe(true));
+    await waitFor(() => expect(inView(canvas.getByText('Demo person says line 35.'))).toBe(true));
   },
 };
 // Breaks: a reader scrolled up to an earlier line is pulled down when a line arrives on the clock.
@@ -231,12 +232,12 @@ const scrollUp = async (first: HTMLElement) => {
 export const ScrolledUpStays: Story = {
   render: () => <Growing clock />,
   play: async ({ canvas }) => {
-    const first = canvas.getByText('Bram says line 1.');
-    await waitFor(() => expect(inView(canvas.getByText('Bram says line 30.'))).toBe(true));
+    const first = canvas.getByText('Demo person says line 1.');
+    await waitFor(() => expect(inView(canvas.getByText('Demo person says line 30.'))).toBe(true));
     await scrollUp(first);
-    const next = canvas.getAllByText(/^Bram says line/).length + 5; // a tick after the scroll
+    const next = canvas.getAllByText(/^Demo person says line/).length + 5; // a tick after the scroll
     await canvas.findByText(
-      `Bram says line ${next}.`,
+      `Demo person says line ${next}.`,
       {},
       { timeout: 2 * motion.palette.duration },
     );
@@ -254,18 +255,18 @@ function Shrinking() {
     return () => [t, u].forEach(clearTimeout);
   }, []);
   return (
-    <Framed title="Old Bram" scrollToEnd>
-      <LogLines lines={Array.from({ length: lines }, (_, i) => `Bram says line ${i + 1}.`)} />
+    <Framed title="Demo person" scrollToEnd>
+      <LogLines lines={said(lines)} />
     </Framed>
   );
 }
 export const ShrinkFollows: Story = {
   render: () => <Shrinking />,
   play: async ({ canvas }) => {
-    await waitFor(() => expect(inView(canvas.getByText('Bram says line 30.'))).toBe(true));
-    await scrollUp(canvas.getByText('Bram says line 1.'));
+    await waitFor(() => expect(inView(canvas.getByText('Demo person says line 30.'))).toBe(true));
+    await scrollUp(canvas.getByText('Demo person says line 1.'));
     const last = await canvas.findByText(
-      'Bram says line 40.',
+      'Demo person says line 40.',
       {},
       { timeout: 3 * motion.palette.duration },
     );
@@ -276,18 +277,18 @@ export const ShrinkFollows: Story = {
 export const PressFollows: Story = {
   render: () => <Growing above />,
   play: async ({ canvas, userEvent }) => {
-    const first = canvas.getByText('Bram says line 1.');
-    await waitFor(() => expect(inView(canvas.getByText('Bram says line 30.'))).toBe(true));
+    const first = canvas.getByText('Demo person says line 1.');
+    await waitFor(() => expect(inView(canvas.getByText('Demo person says line 30.'))).toBe(true));
     await scrollUp(first);
     await userEvent.click(canvas.getByRole('button', { name: 'Say' }));
-    await waitFor(() => expect(inView(canvas.getByText('Bram says line 35.'))).toBe(true));
+    await waitFor(() => expect(inView(canvas.getByText('Demo person says line 35.'))).toBe(true));
   },
 };
 
 // Breaks: Page drops its foot, so the page loses its return.
 const leave = fn();
 export const WithFoot: Story = {
-  args: { title: 'Old Bram', foot: <Control label="Leave" onPress={leave} /> },
+  args: { title: 'Demo person', foot: <Control label="Leave" onPress={leave} /> },
   play: async ({ canvas, userEvent }) => {
     leave.mockClear(); // a module spy: Storybook resets only top-level arg spies
     await userEvent.click(canvas.getByRole('button', { name: 'Leave' }));

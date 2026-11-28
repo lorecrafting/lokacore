@@ -1,7 +1,7 @@
 // size: allow 450, the level's view, its gestures, its edits and its drawing share the sheet's module state
 // The Build map (docs/rnd/in-game-builder-mode-2026-11-19.md §4.7, slice 4.2): the /story map's rooms on
 // one level as boxes at their cells, exits as lines, the current room marked. A tap selects and never
-// plays; Go here and Sheet act on the selection. ⌃ ⌄ step levels; − + ⤢, drag on empty ground, pinch
+// plays; Go there and Sheet act on the selection. ⌃ ⌄ step levels; − + ⤢, drag on empty ground, pinch
 // and wheel move the view with the panel's math (kernel/ts/play/map.ts, as areamap.tsx's useLevel).
 // Slice 4.3: ＋, Join…, Move…, a tap placing an unplaced room, Area…: roomedit's `ed`, one Undo each.
 import { useState } from 'react';
@@ -30,7 +30,7 @@ const WORDS = {
   fit: { glyph: '⤢', name: 'Fit' },
   unplaced: (n: number) => `Unplaced (${n}):`,
   selected: (key: string) => `${key} — selected`,
-  go: 'Go here',
+  go: 'Go there',
   sheet: 'Sheet',
   grow: (dir: string) => `New room ${dir}`,
   plus: '＋',
@@ -370,7 +370,7 @@ const BAR = {
   borderColor: ink('line'),
   paddingTop: space.sm,
 };
-/** The selection's words and acts, or the open mode's; a just-grown room: Go here and Sheet only. */
+/** The selection's words and acts, or the open mode's; a just-grown room: Go there and Sheet only. */
 function bar(r: map.MapRoom | undefined) {
   const words =
     mode === 'join'
@@ -435,7 +435,7 @@ function body() {
   ];
 }
 
-/** Registers the map sheet; Build.tsx hands in Go here (start in the room) and the Book's room. */
+/** Registers the map sheet; Build.tsx hands in Go there (start in the room) and the Book's room. */
 export function mapSheet(given: typeof hooks) {
   hooks = given;
   sheets.map = { title: () => WORDS.title(level()), body };

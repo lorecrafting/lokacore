@@ -8,7 +8,8 @@ import { inRow } from './roomedit.tsx';
 
 // Placeholders: the owner writes the words. Never `~` (ruling 9).
 const WORDS = {
-  counts: (todo: number, diagnostics: number) => `${todo} unwritten · ${diagnostics} diagnostics`,
+  counts: (todo: number, diagnostics: number) =>
+    `${todo} unwritten · ${diagnostics} ${diagnostics === 1 ? 'diagnostic' : 'diagnostics'}`,
   unreached: 'unreached from the start',
 };
 

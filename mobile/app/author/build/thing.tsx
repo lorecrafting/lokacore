@@ -19,7 +19,7 @@ const WORDS = {
   spawned: (by: string) => `Spawned by ${by}`,
   dialogue: '＋ Add dialogue',
   // placeholders: the owner writes these words
-  unput: 'Delete placement',
+  unput: 'Remove placement',
   fields: 'Fields',
 };
 type Dir = 'npcs' | 'items';

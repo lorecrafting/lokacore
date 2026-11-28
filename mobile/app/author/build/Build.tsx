@@ -190,7 +190,7 @@ async function putBack(w: Wrote | Gesture) {
     return redrawStrip();
   }
   const undone = api!('/undo', { id: w.id, key: w.key, words: w.words });
-  const [status] = await undone.catch(() => []); // the server down: not put back, said so
+  const [status] = await undone.catch(() => []); // the server down: not undone, said so
   notBack = status === 200 ? undefined : w;
   redrawStrip();
 }

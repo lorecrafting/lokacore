@@ -10,7 +10,7 @@ import type { Said } from './tools.tsx';
 const WORDS = {
   nothing: 'Nothing to check.',
   // placeholder: the owner writes these words
-  todo: (file: string, n: number) => `${file} · ${n} words still to write`,
+  todo: (file: string, n: number) => `${file} · ${n} unwritten`,
 };
 type Api = Hooks['api'];
 const LINK = {

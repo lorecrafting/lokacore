@@ -88,7 +88,7 @@ const story = {
     },
     { ref: R('room', 'cellar'), key: 'cellar', area: null, title: 'Cellar', exits: [] },
   ],
-  words: { [R('dialogue', 'greet')]: 120 },
+  words: { [R('dialogue', 'greet')]: 1 },
   names: {},
   choices: {},
   hidden: [],
@@ -246,10 +246,10 @@ test("a person's row opens her own sheet and her source; a dialogue's, its field
   await press('nell');
   await press('Sheet');
   assert.equal(top(), 'npc:nell');
-  await press('Source');
+  await press('File');
   assert.equal(top(), 'def:npcs/nell.json');
   await press('greet · 1 refusal');
-  assert.equal(all('Source').length, 0);
+  assert.equal(all('File').length, 0);
   await press('Sheet');
   assert.equal(top(), 'def:dialogues/greet.json');
 });
@@ -269,7 +269,7 @@ test("each node sheet's head names its ref, unwritten and diagnostics counts, an
   ]);
   assert.deepEqual(head('def', 'dialogues/greet.json').slice(0, 2), [
     R('dialogue', 'greet'),
-    '0 unwritten · 1 diagnostics',
+    '0 unwritten · 1 diagnostic',
   ]);
   assert.notEqual(head('def', 'dialogues/greet.json')[2], 'unreached from the start');
   assert.deepEqual(head('def', 'cartridge.json')[0], 'cartridge.json');
@@ -327,7 +327,7 @@ test('Knowledge at beat 2 lists met_nell, set at beat 1, as words: a fact has no
 test('Pacing lists the thin part (under half the median) first, numbered from 1, untitled parts bare', () => {
   assert.deepEqual(shown('pacing', ''), [
     ['Text', 'Part 2 · 0 words · thin'],
-    ['Text', 'Part 1 · Arrival · 120 words'],
+    ['Text', 'Part 1 · Arrival · 1 word'],
   ]);
 });
 

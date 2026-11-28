@@ -211,11 +211,11 @@ async function talk(s: Run, npc: string, nodes: { kind: string; ref: string }[])
 const move = async (s: Run, r: MapRoom, area: string | null) =>
   s.call('move', { file: fileOf(r), was: (await s.read(fileOf(r))).was, area });
 
-/** Puts back journal `ids`, newest first (popping each); Build's chip after a reload has only these. */
+/** Undoes journal `ids`, newest first (popping each); Build's chip after a reload has only these. */
 export async function undo(io: Io, ids: number[]) {
   while (ids.length) {
     const r = await io.post('undo', { id: ids.at(-1) });
-    if (!r.ok) no(`put back stopped: ${said(r.told)}`);
+    if (!r.ok) no(`undo stopped: ${said(r.told)}`);
     ids.pop();
   }
 }

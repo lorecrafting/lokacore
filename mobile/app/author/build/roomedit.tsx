@@ -22,17 +22,17 @@ import { act, greyed } from './sheet.tsx';
 const WORDS = {
   door: 'Door',
   lock: 'Lock',
-  barred: (key: string) => `has ${key}`,
-  oneWayOnly: 'one-way: no way back to bar',
+  barred: (key: string) => `already has ${key}`,
+  oneWayOnly: 'one-way: no way back',
   oneWay: 'One-way',
-  unlink: 'Delete',
+  unlink: 'Remove',
   grow: (dir: string) => `＋ ${dir}`,
   drop: (key: string, refs?: number) =>
     refs === undefined ? `Delete ${key}` : `Delete ${key} · ${WORDS.refs(refs)}`,
-  refs: (n: number) => `${n} referrers`,
+  refs: (n: number) => (n === 1 ? '1 referrer' : `${n} referrers`),
   also: (files: string[]) => `Also deletes ${files.join(', ')}`,
   yes: 'Delete all',
-  no: 'Keep',
+  no: 'Cancel',
   noFile: (key: string) => `${key}: no source file`,
   add: '＋ Add here',
   npcs: 'Person',
@@ -85,7 +85,7 @@ export const tell = (why: string) =>
  * `busyNote`, as a press pressed twice is a double-tap; loka-x1frg). */
 export async function run(go: () => Promise<unknown>, busyNote = ''): Promise<boolean> {
   if (asking) {
-    const { answer } = asking; // another press answers a pending Delete question Keep, then goes on
+    const { answer } = asking; // another press answers a pending Delete question Cancel, then goes on
     asking = undefined;
     answer(false);
     await ran;

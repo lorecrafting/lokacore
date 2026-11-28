@@ -70,7 +70,7 @@ const drawn = () =>
     .filter((e) => e.type === 'Text' && typeof e.props.children === 'string')
     .map((e) => e.props.children)
     .filter((t) => / /.test(t) || ['Unlocks', 'Leads here'].includes(t))
-    .filter((t) => !t.startsWith('Go there') && !['needs words', 'potential problems'].includes(t));
+    .filter((t) => !t.startsWith('Go to ') && !['needs words', 'potential problems'].includes(t));
 
 // Breaks: setters and readers swapped, or a fact's edges read by their order or op, not by `set`.
 test('a fact centred draws its setter above it and its reader below', () => {
@@ -136,10 +136,10 @@ test('Filters… opens the toggles; a filter on hides its lane, shows selected, 
   assert.deepEqual(drawn(), ['dialogue greet', 'Unlocks', 'fact met_nell']);
 });
 
-// Breaks: Go there, a person's sheet or the file's Sheet missing or opening the wrong id.
-test("the centre offers its file's Sheet, its person's sheet and its room's Go there", () => {
+// Breaks: Go to <room>, a person's sheet or the file's Sheet missing or opening the wrong id.
+test("the centre offers its file's Sheet, its person's sheet and its room's Go to", () => {
   build.open(`flow:${R('dialogue', 'greet')}`);
-  press('Go there: hall');
+  press('Go to hall');
   assert.deepEqual(started, ['hall']);
   press('nell');
   assert.equal(stack().at(-1), 'npc:nell');

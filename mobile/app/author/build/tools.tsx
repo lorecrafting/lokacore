@@ -36,8 +36,9 @@ export const WORDS = {
   noSteps: 'That checkpoint has no steps list; nothing changed.',
   replay: (name: string) => `Replay ${name}`,
   pin: 'Pin',
-  empty: 'Play to a beat, name it, Save; later, pick it to replay there.',
-  failed: (n: number) => `${n} checkpoint ${n === 1 ? 'fails' : 'fail'}`,
+  empty:
+    'No checkpoints yet. Play to a point, name it, Save checkpoint; pick it later to replay there.',
+  failed: (n: number) => `${n} ${n === 1 ? 'checkpoint fails' : 'checkpoints fail'}`,
   minutes: 'minutes',
   advance: 'Advance',
   room: 'room key',

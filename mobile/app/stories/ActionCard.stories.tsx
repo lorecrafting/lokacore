@@ -37,7 +37,7 @@ export const Asked: Story = {
 
 export const TwoLineLabel: Story = {
   args: {
-    b: button('Ask Bram the ferryman whether the causeway will be passable before nightfall'),
+    b: button('Ask the demo person a long question that wraps onto a second line at phone width'),
   },
 };
 

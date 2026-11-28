@@ -922,12 +922,13 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   and `~` as written; a speaker-joined line only its quoted words). One line, soft-wrapped: Enter
   or leaving the field saves, Esc cancels and returns focus to the line, no break is ever
   inserted, a pasted break or tab is a space, unchanged words write nothing, an empty field stays
-  open saying `Empty. Write ~ to leave it unwritten.`
+  open saying `Empty. Write ~ to leave it unwritten.`, on a fine pointer followed by ` Esc cancels.`
+  (the note stands in the caption's place; on touch the Cancel act stays under it).
 - **Confirming.** The new words show at once; nothing marks the line while the compile runs. A
   refused compile marks the line unconfirmed (accessible name adds `unconfirmed`) until a good
   compile, and the console badge reads `The Book shows unconfirmed words (N)`, listing each
   line's `file:line` and refusal.
-- **Put it back.** No key puts a write back: Build's Undo and the notebook's Recent do (below).
+- **Undo.** No key undoes a write: Build's Undo and the notebook's Recent do (below).
   Cmd-Z (Ctrl-Z) presses the strip's Undo while it shows (slice 6.5b, ruling 7); with no Undo
   showing it does nothing. Inside a field it is the field's own undo.
 - **Walk keys** (Build, a hardware keyboard; [builder mode §5](../rnd/in-game-builder-mode-2026-11-19.md)).
@@ -981,9 +982,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   The strip wraps to more rows when its items do not fit; looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Undo.** After each saved Build write a button `Undo` shows on the strip for 5 s; a later write
-    restarts it for that write. A press hides it at once and puts back exactly that write; success
-    says nothing (the line's old words return). A refused or unsent put-back shows, politely,
-    `<file> changed since; not put back.` and an `Open source` button, until the next write. No redo.
+    restarts it for that write. A press hides it at once and undoes exactly that write; success
+    says nothing (the line's old words return). A refused or unsent undo shows, politely,
+    `<file> changed since; not undone.` and an `Open source` button, until the next write. No redo.
   - **Checks.** While Build is on the strip carries a button `Checks`, then ` · N refused`,
     ` · N not confirmed`, ` · N unwritten` for each nonzero count, in that order (never `~`, ruling 9;
     this replaces §4.1's `~ 4 here · 41`). It opens the Checks sheet, or closes it when open. Rows, in
@@ -1019,7 +1020,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     definition (Room, Person, Item, and the generic sheet of a file that defines one; a bundle
     member by its ref, as it has no file of its own) starts its body, above the refusal line, with
     the definition's ref, then one line of its counts from the last story, `N unwritten · N
-    diagnostics` (placeholder words; both always shown, zero included), then, only when the story
+    diagnostics` (`1 diagnostic`) (placeholder words; both always shown, zero included), then, only when the story
     finds it unreachable from the start, an unreached line (placeholder words). Unwritten counts the
     `~` lines still to write that the definition's own file and the `text.json` keys it names hold,
     as Checks counts a file's (6.3a), not the panel's rows of them; never `~` (ruling 9). A sheet of
@@ -1071,8 +1072,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     in the catalogue); the dark and variants parts are actions opening the room's `def:` sheet, the
     exits plain (their rows are below). The area is not in it: the `Area` field holds it. Then a row
     per exit, `<dir> → <room>`, with `Door` and `Lock` (a new closed or locked barrier on both faces,
-    under a generated `barrier_N` key), `One-way` (drops the way back) and `Delete` (removes both
-    ways); Door and Lock are greyed, with one reason shown once, on an exit that already has a
+    under a generated `barrier_N` key), `One-way` (drops the way back) and `Remove` (removes both
+    ways); Door and Lock are greyed, with one reason shown once (`already has <key>`, `one-way: no way back`), on an exit that already has a
     barrier or has no way back. Then `＋ <dir>` for each side with no exit (for
     a room on the map grid, also none toward a cell another room holds): it makes a new room
     there, keyed `room_N`, in this room's area, linked both ways, every word unwritten. Then an `Exit to` field and `Join <dir>` for each side with no
@@ -1085,9 +1086,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Room sheet edits.** One runs at a time; a press while one runs does nothing. A refusal (the
     server's words, or `<key>: no source file` for a room with none) shows, as an alert, at the
     sheet's top until the next press. When Delete would take other files, the foot reads `Also
-    deletes <files>` with `Delete all` and `Keep`; any other press on a sheet answers Keep first,
+    deletes <files>` with `Delete all` and `Cancel`; any other press on a sheet answers Cancel first,
     then does its own edit. The server's refusal names a deleted room's referrers. Once read (6.3a, §4.9), Delete reads
-    `Delete <key> · N referrers`, N counted by the same rule as the server's delete gate (find.ts
+    `Delete <key> · N referrers` (`1 referrer`), N counted by the same rule as the server's delete gate (find.ts
     `users()`, `extends` included); while N > 0 it is greyed, its reason the count, and still pressable,
     so the server's refusal names the referrers. A deleted room's sheet closes wherever it sits in the stack. Labels here are
     placeholder words, the owner's to replace.
@@ -1110,7 +1111,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     and `Move`. The field shows the current holder while its kind is the current one, else empty.
     Move with the field empty does nothing; a key no definition of that kind holds is refused
     without a write. A thing a spawn places shows `Spawned by <template>` instead, with no field.
-    A placed thing also offers `Delete placement` (6.3a; removes where it starts), then `Fields`
+    A placed thing also offers `Remove placement` (6.3a; removes where it starts), then `Fields`
     (its `def:` sheet), then the Delete foot.
   - **Contents (minimal).** While Build is on the strip carries a button `Notebook` before
     `Checks`; it opens the Notebook sheet, or closes it when that is the top sheet. One row per
@@ -1133,7 +1134,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     selected only selects it. A definition row is selected without opening. Only the selected row
     shows its acts, in rows of their own under it. A definition offers `Go there` (the room a
     placement edge, `.room` or `.items`, joins it to; none, no Go there), `Sheet` (a room's, person's
-    or item's own sheet, else its file's generic sheet), `Source` (only beside a room's, person's or
+    or item's own sheet, else its file's generic sheet), `File` (only beside a room's, person's or
     item's own sheet: its file's generic sheet, the panel's Alt-click), `Trace` (a fact's
     setters, then its readers, each naming a definition opening its sheet), `Consequences` and,
     for a node the Flow draws, `Flow` (the walk centred on it). A
@@ -1170,7 +1171,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       field's.
     - A name field and `Save checkpoint`, which saves this play's steps under the name; it is
       greyed until the name is valid and there is a step. An invalid name shows the name rule as a
-      plain line under it. While any checkpoint fails, the row ends `N checkpoint(s) fail`.
+      plain line under it. While any checkpoint fails, the row ends `N checkpoints fail` (`1 checkpoint fails`).
     - One row per saved checkpoint, listed afresh each time the tab opens and after a save:
       `Replay <name>`, `Pin` (selected for the pinned one) and its verdict. Replay replaces this
       play with the checkpoint's steps; a refused read or a file with no steps changes nothing and
@@ -1228,7 +1229,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     nodes is not drawn. For a fact the bands are its thread, as Trace's: `Set by`, then `Read by`.
     A band's node is `<kind> <key>`, a press re-centres the walk on it, with `Sheet` when /story
     named its file. The centre offers `Sheet`, each person and item an edge joins it to (opening
-    their own sheets) and `Go there: <room>` for each room. A press on a node already on the trail
+    their own sheets) and `Go to <room>` for each room. A press on a node already on the trail
     cuts the trail back to it (never a loop). Re-centring keeps the walk one sheet: the stack
     neither grows nor reorders, and the body starts at its top. Back, and the grip's drag down
     from half height (Back, Two layouts), step back one trail step; on the first they close it. With
@@ -1245,22 +1246,29 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   sheet read it, so a file changed since is refused, never overwritten. Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Sheet.** Titled by the file's path. Until the file is read the body is empty. Then its root
-    fields, each a block indented one step deeper than the field holding it.
+    fields, each a block indented one step deeper than the field holding it. Open blocks and `Add…`
+    lists, typed values not yet written and the field with the cursor come back after the reload a
+    write causes (on web, for the browser session).
   - **A block** shows the field's name, then its value. A field that holds fields (an object or a
     list) is folded: its name is a button that opens or closes it, closed at first. A field the
     schema does not require, and every list item, has `Remove`, which deletes it. An optional
     constant (a flag such as `hidden`) is a switch instead: `On` writes it, `Off` deletes it, and
     the one that holds is picked; a required constant shows its value as plain text.
   - **Objects.** The fields present, in the file's order, then `Add…` while the schema has fields
-    the file lacks; it opens or closes a list of their names. A pick writes that field's least
-    valid value (a definition's own starter value where it has one); a field with none shows
-    empty and is written when it is first entered. A map ends with a `Key` field and `Add`, which
+    the file lacks; it opens or closes a list of their names, a field the schema requires named
+    `<name> (required)`. A name whose first write would be refused before it is sent is greyed and
+    disabled, with why (for example a capability `cartridge.json` lacks:
+    `needs X in cartridge.json`); turning a capability on is `Add mechanic…`'s, root fields only. A
+    pick writes that field's least valid value (a definition's own starter value where it has one);
+    a field with none shows empty and is written when it is first entered. A number's least valid
+    value, here and below, is 0 when its range holds 0, else the bound nearest 0. A map ends with a `Key` field and `Add`, which
     adds an entry under that key; an empty key or one already present adds nothing.
   - **Lists.** Each item, with `Remove`, then `Move up` (every item but the first) and `Copy`
     (a duplicate after it); a file that is itself a list has neither. Last, `Add item` appends a
     least valid item.
   - **Picks.** An enum or a boolean is one button per option, a union one button per branch
-    (named as the panel names them), the present one picked; a press writes it, and a union then
+    (named as the panel names them), the present one picked (for a union whose branches carry a
+    constant `type` or `in`, the branch its value names); a press writes it, and a union then
     shows the picked branch's own fields. A union offers only the branches the compiler takes in
     the file's kind, plus the one present (slice 5.3); a switch is one write that sets the new tag
     and keeps the fields the two branches share. A union that only constrains (a missing or second
@@ -1375,7 +1383,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     showing its key (cut with an ellipsis; no key when the box cannot hold one), each exit between
     two rooms on the level a line from centre to centre under the boxes, the current room ringed
     (told by shape as well as colour, as on Map). It opens on the current room's level, fitted, and
-    follows the current room until a level step; Go here makes it follow again, refitted.
+    follows the current room until a level step; Go there makes it follow again, refitted.
   - **Controls.** A row above the drawing: `⌃` `⌄` step up or down a level, fitted; they show only
     when the placed rooms span levels, and at the top (bottom) level `⌃` (`⌄`) is disabled. `−` `+`
     zoom about the drawing's centre; `⤢` fits. A one-finger drag on empty ground pans, two fingers
@@ -1391,7 +1399,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     current room when that room is on the level, else on the level's middle, and the author pans. A press on a room that moves past a
     tap's slop pans and selects nothing.
   - **Selection.** A tap selects a room and never plays. A bar under the drawing reads
-    `<key> — selected`, then `Go here` (play starts in that room, as `Start in this room` does) and
+    `<key> — selected`, then `Go there` (play starts in that room, as `Start in this room` does) and
     `Sheet` (its Room sheet opens on top). On a phone the bar shows without scrolling the sheet, at
     half height or full. A selected room that is renamed or deleted is no longer selected.
   - **Unplaced.** Rooms with no cell are a row under the drawing: `Unplaced (n):`, then one button
@@ -1414,14 +1422,14 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     - `Cancel`, Esc or the sheet closing ends a mode, writing nothing. Every act of the bar, `Cancel`
       included, shows without scrolling the sheet at half height on a phone.
     - Each gesture is one step on the strip's Undo chip. The chip and the selection outlast the
-      reload a structural compile brings. A refusal shows at the sheet's top; a refused put-back on
+      reload a structural compile brings. A refusal shows at the sheet's top; a refused undo on
       the strip.
     - A moved room's exits keep their directions: a line runs centre to centre even when the
       layout contradicts its direction ([E3a Exits](../design/editor-map-and-story-rulings.md)),
       so it may slant; a line is never hidden by a box that is not one of its two rooms.
   - **Keys** (6.5b, the panel's map keys). While focus is on the ground or a room in it and no mode is
     armed: an arrow selects the nearest room that way on the level shown (from the
-    selection, else the current room, else the first), Enter selects, Shift-Enter is `Go here`,
+    selection, else the current room, else the first), Enter selects, Shift-Enter is `Go there`,
     PageUp and PageDown step a level up or down (none past the last), `+` (`=`) and `-` zoom by one
     step, `0` fits. On a focused room Enter and Space are its press. A key with Cmd, Ctrl or Alt is
     the browser's. A click on the ground focuses it, drawing no ring (the focus rule); Tab draws it.
@@ -1491,7 +1499,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     depth. A tap, or Enter on the row, opens its acts beneath it; again closes them. On a scene's
     sheet a `page P` caption sits above each page's first row; the `---` end mark is bare.
   - **Acts.** A `.scene` line: `Add after line N` (opens the kinds that line may be followed by),
-    `Move up line N`, `Move down line N`, `Remove line N`. A page's first line: `Add page after page
+    `Move up line N`, `Move down line N`, `Remove line N`. A page's first line: `Add after page
     P`, `Move up page P`, `Move down page P`, `Join page P`, `Remove page P`; each later line `Split
     page P at line N`. An act the shown bytes refuse is greyed with its reason and sends nothing.
     Each act is one `/restructure` and one Undo.
@@ -1503,12 +1511,13 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     selected; the others stay acts.
   - **A modal scene's trigger.** `on` draws as picks: kind, value and, for a story point, outcome.
     A quest's outcome is typed and written on leaving the field; a refused one tells why. A switch
-    writes the whole new `on`; `~ <quest>` names the quest it left. A scene that is not modal keeps
+    writes the whole new `on`. When it leaves the starter's `<scene>_quest` and nothing else names
+    that quest, a dim note reads `<quest> is now unused` (the author may delete it; it is never
+    deleted for them), never `~` (ruling 9). A scene that is not modal keeps
     `on` in the form; the treatment stays in the form.
   - **ScenePage.** In Build a `.cut` line is captioned `page P` and edits through the seam's field.
-  - Not in 5.2: a current trigger value that is not offered is not drawn; a speaker line is always
-    greyed; a new cutscene makes no `.cut` and the Notebook lists no scene files; only a page's first
-    line edits in ScenePage; the scenes create row; Esc does not close the Add menu.
+  - Not in 5.2: a new cutscene from the starter makes no `.cut` (loka-hcnlh.50); only a page's first
+    line edits in ScenePage (loka-hcnlh.51).
   - Labels here are placeholder words, the owner's to replace.
 - **Build: the Rules block** (slice 5.3, [builder mode §4.6, §6.4](../rnd/in-game-builder-mode-2026-11-19.md)).
   A reaction's, action's or quest's `def:<file>` sheet is [the generic sheet](#author-mode-dev-only);
@@ -1554,7 +1563,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 - **No field.** A double-click on a line that is not words, or on words two keys draw alike
   (either key's field would write the other's line), opens nothing; a note under it, in a
   row of its own (the lines below move down by its height while it shows and back when it goes,
-  with no motion; a note never covers a line, loka-wfrgk.39), until the next click or key, read politely: `A choice label is its key. Alt-click opens the scene.`,
+  with no motion; a note never covers a line, loka-wfrgk.39), until the next click or key, read politely: `A choice's words are edited in the scene card. Alt-click opens the scene.`,
   `The engine writes this line.`, else `Not a line of words. Alt-click opens its source.`
 - Nothing here animates but a sheet coming in (above); the scroll to a landed line is instant under
   reduced motion.
