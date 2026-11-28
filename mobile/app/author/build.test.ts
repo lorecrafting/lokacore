@@ -210,7 +210,8 @@ test('a reload brings back the open sheet, scrolled where it was, its source fil
   keep(s, { on: true, sheets: ['stand-in'], scroll: 120 });
   const open = restored(store({ [BUILD]: s.getItem(BUILD)! })); // a fresh page over the same storage
   assert.deepEqual(open, { on: true, sheets: ['stand-in'], scroll: 120 });
-  const drawn = Sheet({ open, saved: () => {} }) as any;
+  let saved: unknown;
+  const drawn = Sheet({ open, saved: (b) => (saved = b) }) as any;
   const [body, foot] = drawn.props.children.props.children;
   assert.equal(body, 'stand-in sheet');
   assert.equal(foot.props.file, 'rooms/hall.yaml');
@@ -219,13 +220,13 @@ test('a reload brings back the open sheet, scrolled where it was, its source fil
   drawn.props.onContentSizeChange();
   assert.deepEqual(to, { y: 120, animated: false });
   to = undefined;
+  drawn.props.onContentSizeChange(); // the body's rows arrive, still unscrolled (loka-hcnlh.103)
+  assert.deepEqual(to, { y: 120, animated: false }, 'rows loaded later are not scrolled to');
+  drawn.props.onScroll({ nativeEvent: { contentOffset: { y: 300 } } });
+  assert.deepEqual(saved, { on: true, sheets: ['stand-in'], scroll: 300 });
+  to = undefined;
   drawn.props.onContentSizeChange(); // the sheet grows after the author scrolled
   assert.equal(to, undefined, 'a later size change scrolls back to the saved place');
-  let saved: unknown;
-  Sheet({ open, saved: (b) => (saved = b) }).props.onScroll({
-    nativeEvent: { contentOffset: { y: 300 } },
-  });
-  assert.deepEqual(saved, { on: true, sheets: ['stand-in'], scroll: 300 });
 
   assert.deepEqual(restored(store({ [BUILD]: '{"on":false,"sheets":["stand-in"]}' })), {
     on: false,

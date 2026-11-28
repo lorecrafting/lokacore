@@ -1391,14 +1391,16 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Touch** (designer ruling, 2026-11-24, after Map's touch-sized dots; the PM may overrule).
     Every room box is a button at least a touch target in both axes: its target is its whole cell,
     centred on its box. The least zoom, `⤢` and the first fit included, makes a cell a touch target
-    wide, so no two targets overlap and fitting never shrinks a box below one. A level that does
-    not fit at that zoom is shown at it, centred on the current room when that room is on the
-    level, else on the level's middle, and the author pans. A press on a room that moves past a
+    wide, so no two targets overlap and fitting never shrinks a box below one. A fit leaves one
+    cell round the level's rooms, so while the fit is shown a selected room's `＋` handles (Edits
+    below) are on the ground, whichever room is selected after it. A level that does not fit at that zoom, that cell
+    included, is shown at it, centred on the selected room when it is on the level, else on the
+    current room when that room is on the level, else on the level's middle, and the author pans. A press on a room that moves past a
     tap's slop pans and selects nothing.
   - **Selection.** A tap selects a room and never plays. A bar under the drawing reads
     `<key> — selected`, then `Go here` (play starts in that room, as `Start in this room` does) and
-    `Sheet` (its Room sheet opens on top). On a phone the bar shows without scrolling the sheet at
-    half height. A selected room that is renamed or deleted is no longer selected.
+    `Sheet` (its Room sheet opens on top). On a phone the bar shows without scrolling the sheet, at
+    half height or full. A selected room that is renamed or deleted is no longer selected.
   - **Unplaced.** Rooms with no cell are a row under the drawing: `Unplaced (n):`, then one button
     per key; a press selects that room as a tap on its box does.
   - **Edits** (slice 4.3). After `Sheet` the bar carries `Join…` (when the room is on the level
