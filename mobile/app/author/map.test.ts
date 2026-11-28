@@ -134,9 +134,13 @@ test('the least zoom makes a cell a touch target; a level too big for it centres
     { x: 286 + 192 * (44 / 64), y: 286 + 192 * (44 / 64), w: 33 }, // its middle is cell (-2.5, -2.5)
     'a level that fits at the least zoom centres on its middle',
   );
-  room('woodpile').onPress(); // the level's (-9, -9) corner: its ＋ handles stick out a cell
+  room('woodpile').onPress(); // the level's (-9, -9) corner: its ＋ handles stick out one cell
+  g.onLayout({ nativeEvent: { layout: { width: 616, height: 616 } } }); // 14 cells at 44
+  press('Fit'); // cells -10 to 3, middle -3.5: woodpile 5.5 cells before it
+  near(mid('woodpile'), { x: 308 - 5.5 * 44, y: 308 - 5.5 * 44, w: 33 }, 'Fit adds its handles');
+  room('sea_cave').onPress(); // (3, 0), the far edge: cells -9 to 4, middle -2.5; rows middle -3
   press('Fit');
-  near(mid('woodpile'), { x: 286, y: 286, w: 33 }, 'too big with the handles: centred');
+  near(mid('sea_cave'), { x: 308 + 5.5 * 44, y: 308 + 3 * 44, w: 33 }, 'and on the far side');
   room('crossroads_inn').onPress();
   g.onLayout({ nativeEvent: { layout: { width: SIZE, height: SIZE } } });
 });
@@ -289,6 +293,10 @@ test('on a phone the drawing leaves the selection bar inside the half-height she
   tall('book', 747);
   tall('bar', 119);
   assert.equal(ground().props.style.maxHeight, 747 / 2 - 153 - 119);
+  const { raise } = await import('./build/sheet.tsx');
+  raise.on = true; // Full height: the Book's whole height
+  assert.equal(ground().props.style.maxHeight, 747 - 153 - 119);
+  raise.on = false;
   tall('book', 799);
   tall('bar', 67);
   Object.assign(globalThis, { innerWidth: 1152, innerHeight: 800 }); // DOCK.at: docked from here
@@ -338,6 +346,8 @@ test('a stepped level that loses its rooms falls back; an unplaced room selects 
   );
   known.rooms = all.filter((r) => r.at?.z === 0);
   assert.equal(named(sheet(), 'Level up'), undefined, 'one level: no ⌃ ⌄');
+  press('Fit'); // no selection now, the current room (mill) off the level: the level's middle, -3
+  near(mid('crossroads_inn'), { x: 192 + 3 * 44, y: 192 + 3 * 44, w: 33 }, 'centred on no room');
   known.rooms = all.filter((r) => r.at?.z === 0 || r.at?.z === 1);
   assert.ok(named(sheet(), 'Level up'), 'two levels: ⌃ ⌄');
   const ink = (label: string) => named(sheet(), label).props.children.props.style.transform[0];
