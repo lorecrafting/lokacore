@@ -37,3 +37,24 @@
 4. **Nit:** session.ts:91. `new Error(String(e))` drops the stack, so a genesis TypeError loses its file:line, which the owner asked for ("file when known").
 5. **Nit:** book-ui.md is not amended. Its save-error rule (one plain sentence, no raw code) conflicts with the raw JSON diagnostic shown, and author words belong in mobile/app/author/, not book/words.ts:52. The words are placeholders and go to the designer.
 6. **Nit:** save.md:38 says "does not compile". A compile failure never reaches the app: author.ts keeps the last good artifact.
+
+## Re-check: fix round `f09ff2297..c910994b2`
+
+- Reviewed at `c910994b2cf732497cf13fcdc76b0246c3aa017b`, the delta only (store.ts, session.ts, save.md:38, cartridge-error.test.ts). The PM's brief named `0d393954b`, which is PR #837's head, not this PR's.
+- CI at the head (`gh run list --commit c910994b2…`): graph-diff, book-e2e and ci all succeeded.
+- Mutants, each red on cartridge-error.test.ts: the store.ts:154 dev rethrow made unconditional; its `^malformed JSON: ` prefix unanchored (the unparseable-receipt row turns red); the session.ts:109 pre-draw removed; session.ts:92 `stack` dropped; and store.ts:215 `!(e instanceof CartridgeError)` removed.
+- The earlier repro was rerun at the head, as a throwaway test that was then removed: prices_sampler with clock 0 and #833's fresh.ts shop clause removed. The dev reopen now gives `{"kind":"cartridge_error","message":"malformed JSON: inconsistent shop payment"}`. The release reopen still gives `save_corrupt`.
+
+Dispositions:
+
+1. Blocker: **fixed.** store.ts:149-156 types a `malformed JSON: ` check failure on rows that parse as `cartridge_error` in dev. A receipt that does not parse is a different error: SQLite raises a bare "malformed JSON" and JSON.parse raises its own SyntaxError, and both stay `save_corrupt`. A test pins each side, and the repro above confirms it.
+   - The narrowing is the one the ruling asked for: a state row that does not parse fails at store.ts:127, outside the try, so it is still `save_corrupt`.
+   - A row that parses but fails one of our checks (patrol-save.ts:7, receipt-history.ts:20) is `cartridge_error` in dev, as ruled ("rows read fine").
+2. Should-fix: **fixed.** session.ts:109 draws the first screen of `fresh` before `openStory`. On an empty db nothing is written. Over an old save the reply is `cartridge_error`, not `pinned_release_missing`, so App.tsx:245 does not renew it. The test checks both.
+3. Nit (store.ts:146, no Start over): open. The ruling widens it: any dev check failure on parsed rows now has no Start over.
+4. Nit (stack): **fixed**, and pinned by a `view.ts:\d+` assertion.
+5. Nit (book-ui.md and the words): open, for the designer.
+6. Nit (save.md "does not compile"): **fixed** ("does not load").
+7. New nit, store.ts:155: the author reads `malformed JSON: inconsistent shop payment`, which blames JSON for a cartridge fault. Dropping the prefix from the message would make it name the cause.
+
+Re-check verdict: **APPROVE WITH NOTES**
