@@ -52,10 +52,10 @@ globalThis.addEventListener?.('pagehide', () =>
   ),
 );
 /** A typed field's focus: the field that had it when the page hid takes it again on the reload. */
-export const focusing = (key: string, onBlur?: () => void) => ({
+export const focusing = (key: string, onBlur: () => void) => ({
   autoFocus: focused === key,
   onFocus: () => void (focused = key),
-  onBlur: () => (focused === key && (focused = undefined), onBlur?.()),
+  onBlur: () => (focused === key && (focused = undefined), onBlur()),
 });
 /** A refused write's text, kept for the next try unless newer typing replaced it (a late refusal). */
 export const keep = (key: string, v: string) => drafts.has(key) || void drafts.set(key, v);

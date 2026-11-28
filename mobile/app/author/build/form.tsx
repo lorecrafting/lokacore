@@ -196,7 +196,6 @@ function entry(at: At, path: Step[], each: Obj, map: Obj) {
         style={INPUT}
         defaultValue={drafts.get(key)}
         onChangeText={(t) => void drafts.set(key, t)}
-        {...focusing(key)}
       />
       {act(WORDS.add, add, undefined, `entry ${key}`)}
     </View>
