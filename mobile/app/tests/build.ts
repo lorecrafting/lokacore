@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import axe from 'axe-core';
 import type { Page } from 'playwright';
-import { book, cart, file, LONG, palette, sheet, undo, until } from './builder.ts';
+import { book, cart, chipped, file, LONG, palette, sheet, undo, until } from './builder.ts';
 
 // Breaks (panel :301): a Build control or sheet losing its accessible name, label or contrast (axe
 // serious or critical), at the phone width or the wide one (the notebook a column there).
@@ -179,9 +179,9 @@ test("the warden's Combat and Schedule blocks run and write on the showcase", LO
     await hour.blur();
     await sheet(p).getByText('an hour is below 24').waitFor();
     assert.deepEqual(hours(), ['0', '13', '14']);
+    const moved = p.waitForEvent('load', LONG); // a moved hour reloads the Book, as Add hour does
     await hour.fill('15');
-    await hour.blur();
-    await until(() => hours().includes('15'), 'hour 15 written');
+    await chipped(p, async () => (await hour.blur(), await moved));
     assert.deepEqual(hours(), ['0', '13', '15']);
     await undo(p).click();
     await until(() => hours().includes('14'), 'Undo took the move back');

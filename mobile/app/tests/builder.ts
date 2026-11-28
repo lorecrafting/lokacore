@@ -103,6 +103,13 @@ export async function book(width: number) {
 
 export const sheet = (p: Page) => p.getByRole('dialog').last();
 export const undo = (p: Page) => p.getByRole('button', { name: 'Undo', exact: true });
+/** Runs `write`, then waits for the Undo chip Build.tsx keeps to be its: the disk and the reply both
+ * come before the gesture ends, and a press before then is not this write's (loka-hcnlh.113). */
+export async function chipped(p: Page, write: () => Promise<unknown>) {
+  const was = await p.evaluate(() => localStorage.getItem('loka-build-undo'));
+  await write();
+  await p.waitForFunction((w) => localStorage.getItem('loka-build-undo') !== w, was);
+}
 /** Opens the palette on `words`, then the row named `row` (the top row when none). */
 export async function palette(p: Page, words: string, row?: RegExp) {
   await p.keyboard.press('Meta+k');
