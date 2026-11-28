@@ -922,7 +922,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   and `~` as written; a speaker-joined line only its quoted words). One line, soft-wrapped: Enter
   or leaving the field saves, Esc cancels and returns focus to the line, no break is ever
   inserted, a pasted break or tab is a space, unchanged words write nothing, an empty field stays
-  open saying `Empty. Write ~ to leave it unwritten.`
+  open saying `Empty. Write ~ to leave it unwritten.`, on a fine pointer followed by ` Esc cancels.`
+  (the note stands in the caption's place; on touch the Cancel act stays under it).
 - **Confirming.** The new words show at once; nothing marks the line while the compile runs. A
   refused compile marks the line unconfirmed (accessible name adds `unconfirmed`) until a good
   compile, and the console badge reads `The Book shows unconfirmed words (N)`, listing each

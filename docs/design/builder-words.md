@@ -49,7 +49,7 @@ Of the 9 words outside a `WORDS` block, 2 change; the second is the same string 
 | `thing.tsx:22` | `unput` | `'Delete placement'` | `'Remove placement'` |
 | `tools.tsx:39` | `empty` | `'Play to a beat, name it, Save; later, pick it to replay there.'` | `'No checkpoints yet. Play to a point, name it, Save checkpoint; pick it later to replay there.'` |
 | `tools.tsx:40` | `failed` | `` `${n} checkpoint ${n === 1 ? 'fails' : 'fail'}` `` | `` `${n} ${n === 1 ? 'checkpoint fails' : 'checkpoints fail'}` `` |
-| `field.tsx:275` | (empty field) | `'Empty. Esc keeps the words.'` (a phone has no Esc) | `'Empty. Write ~ to leave it unwritten.'` (the spec's words, book-ui.md:925) |
+| `field.tsx:275` | (empty field) | `'Empty. Esc keeps the words.'` (a phone has no Esc) | `'Empty. Write ~ to leave it unwritten.'`, on a fine pointer `+ ' Esc cancels.'` (book-ui.md:925) |
 
 Kept on purpose:
 
@@ -124,7 +124,7 @@ Under `mobile/app/author/` unless noted; the developer updates each with the cod
 
 `tools.test.ts:47` (`1 checkpoint fails`) and `story.test.ts:316` (`0 words`) stay as they are.
 
-## Open question
+## Settled
 
-`mobile/app/author/prose_rules.ts:65` says a choice's words are edited in the scene card; the spec's
-no-field note says `A choice label is its key. Alt-click opens the scene.` One of them is stale.
+`mobile/app/author/prose_rules.ts:104` and the spec's no-field note now agree:
+`A choice's words are edited in the scene card. Alt-click opens the scene.` (book-ui.md, Author mode).
