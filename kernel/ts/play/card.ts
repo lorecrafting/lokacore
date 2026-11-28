@@ -1,10 +1,11 @@
-// size: allow 450, every card's logic lives here (cards hold no logic): the generic, Room, World, NPC, item, Action and Reaction cards' steps; the Action pairing is in action.ts, the World card's in world_card.ts, the room details' in room_card.ts
+// size: allow 375, every card's logic lives here (cards hold no logic): the generic, Room, World, NPC, item, Action and Reaction cards' steps; the Action pairing is in action.ts, the World card's in world_card.ts, the room details' in room_card.ts; the Add… seeds in seed.ts
 // The generic inspector card's logic (docs/rnd/gui-editor-design-2026-11-04.md sections 6 and 11;
 // owner decision 2026-11-04 "cards hold no logic"): the panel's rjsf form only draws, and every
 // value-to-ops, refusal-to-field and registry-to-menu step is a plain function here.
 import { PICK_NAMES } from './rules.ts';
 import { change, type Op, type Step } from './edit_model.ts';
 import type { Surfaces, Ui } from './ui_schema.ts';
+import { minimal } from './seed.ts';
 
 type Obj = Record<string, unknown>;
 /** A plain object (not null, not an array): the shape a draft and a definition both are. */
@@ -318,83 +319,6 @@ export const proseKey = (value: unknown, kind: string, key: string, path: Step[]
 /** Only a definition's `.json` source has a card; a `.scene` or `.cut` is edited as text. */
 export const editable = (rel: string | undefined) => rel?.endsWith('.json') === true;
 
-/**
- * The least value of a newly added field the schema allows, nothing invented: each text key `~`
- * (cartridge.md "Inline prose"), each `const`, `true`, each `minimum`, `minItems` copies; a
- * string, enum or key leaves the whole field undefined: the card only reveals it for the author.
- */
-export function minimal(node: Obj, defs: Record<string, Obj>, seen: string[] = []): unknown {
-  const ref = node.$ref as string | undefined;
-  if (ref) {
-    const name = ref.slice(ref.lastIndexOf('/') + 1);
-    if (name === 'TextKey') return { prose: '~' };
-    return seen.includes(name) ? undefined : minimal(defs[name], defs, [...seen, name]);
-  }
-  if ('const' in node) return node.const;
-  for (const branch of (node.anyOf ?? node.oneOf ?? []) as Obj[]) {
-    const v = minimal(branch, defs, seen);
-    if (v !== undefined) return v;
-  }
-  if (node.type === 'boolean') return true;
-  if (node.type === 'integer' || node.type === 'number') return node.minimum;
-  if (node.type === 'array') {
-    const n = (node.minItems as number) ?? 0;
-    const item = n ? minimal(node.items as Obj, defs, seen) : undefined;
-    return n && item === undefined ? undefined : Array.from({ length: n }, () => item);
-  }
-  if (node.type !== 'object' || node.allOf) return undefined; // allOf: a required set the author picks (a craft's consume or yield)
-  const props = (node.properties ?? {}) as Record<string, Obj>;
-  const pairs = ((node.required ?? []) as string[]).map((k) => [k, minimal(props[k], defs, seen)]);
-  return pairs.some(([, v]) => v === undefined) ? undefined : Object.fromEntries(pairs);
-}
-
-// a field whose schema minimum does not compile starts at the sampler's value (resources.ex @defaults hp; BODY_BELOW_ZERO)
-const t = () => ({ prose: '~' });
-// a `~` per exit direction: every one out of an area room needs a key (population.ex:139, :149), others are let be
-const away = () =>
-  Object.fromEntries(['north', 'south', 'east', 'west', 'up', 'down'].map((d) => [d, t()]));
-// keyed by definition and field, as `awaits` is: an item's or a room's field of the same name is not an NPC's
-const SEEDS: Record<string, (doc: Obj, held: number) => unknown> = {
-  // a capacity under the items already inside is CAPACITY_EXCEEDED (entities.ex:250-253)
-  'source.ItemDefinition.capacity': (_, held) => Math.max(1, held),
-  'source.NpcDefinition.hp': () => ({ minimum: 0, maximum: 20, start: 20, gain: 5 }),
-  // a set has exactly one of lines or emotes (emotes.ex:52)
-  ...Object.fromEntries(
-    ['Npc', 'Item', 'Room'].map((k) => [
-      `source.${k}Definition.ambient`,
-      () => [{ every: 1, lines: [t()] }],
-    ]),
-  ),
-  'source.PopulationPlan.pack': () => ({
-    flight_below_percent: 1,
-    flight_fare: 0,
-    narration: { helper_joined: t(), enemy_fled: away(), primary_changed: t(), pack_withdrew: t() },
-  }),
-  'source.PopulationPlan.sight': () => ({ delay: 1, narration: away() }),
-  // one rank per level: growth.length + 1 (skills.ex:107-108)
-  'source.SkillDefinition.ranks': (doc) =>
-    ((doc.growth ?? []) as unknown[]).concat([0]).map(() => ({ name: t() })),
-};
-
-/** The items the compiled story graph places in `ref` (an edge per item's `location.item`). */
-export const held = (edges: { to: string; path: string }[] = [], ref?: string) =>
-  edges.filter((e) => e.to === ref && e.path === '.location.item').length;
-
-/** `doc` with field `f` of definition `def` at its least value; undefined when present or the author must choose it. */
-export function added(
-  doc: Obj,
-  f: string,
-  defs: Record<string, Obj>,
-  def: string,
-  held = 0, // the items the definition holds: a capacity's least value
-): Obj | undefined {
-  if (Object.hasOwn(doc, f)) return undefined; // a stale menu never overwrites a present field
-  const node = (defs[def]?.properties as Record<string, Obj> | undefined)?.[f]; // abstract fields only reveal
-  const value =
-    node && (SEEDS[`${def.replace(/^partial\./, '')}.${f}`]?.(doc, held) ?? minimal(node, defs));
-  return value === undefined ? undefined : { ...doc, [f]: value };
-}
-
 /** The definition `doc` of `kind` is (`source.items` → `source.ItemDefinition`): the generated
  * if/then/else on its present fields (`abstract`, `extends`, `command`) followed to its `$ref`. */
 export function definitionOf(defs: Record<string, Obj>, kind: string, doc: unknown): string {
@@ -448,3 +372,4 @@ export const cardMenu = (
     : [];
 export * from './world_card.ts';
 export * from './room_card.ts';
+export * from './seed.ts';
