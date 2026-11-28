@@ -32,11 +32,8 @@ export const SaveErrorCorrupt: StoryObj = {
   name: 'Save error: corrupt',
 };
 export const SaveErrorCartridge: StoryObj = {
-  ...failed(
-    'cartridge_error', // dev only (save.md): the error's own text, no Start over
-    'the saved world does not fit the cartridge',
-    false,
-  ),
+  // dev only (save.md): the error's own text; a save the files cannot restore starts over in place
+  ...failed('cartridge_error', 'the saved world does not fit the cartridge'),
   name: 'Save error: cartridge (dev)',
 };
 export const SaveErrorLocked: StoryObj = {

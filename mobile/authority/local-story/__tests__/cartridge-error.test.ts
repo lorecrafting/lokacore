@@ -1,5 +1,6 @@
 // In dev a cartridge that cannot build its world, or restore a save whose rows parse, names its
-// cause and offers no start over; "save damaged" stays for an unreadable save (save.md, refusals).
+// cause; only the restore offers start over, a fresh save of the same files; "save damaged" stays
+// for an unreadable save (save.md, refusals).
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
@@ -41,8 +42,9 @@ function saveWith(value?: string) {
 const STRANGER = '"00000000-0000-4000-8000-000000000000"';
 
 // Breaks: store.ts restored() or authority.ts folds the cartridge's failure into save_corrupt
-// (the damaged-save screen with Start over); control: the same save in a release is save_corrupt.
-test('in dev a parsed save the cartridge cannot restore is a cartridge_error that writes nothing', () => {
+// (the damaged-save screen), or its reply loses newGame, so the author's only way out is editing
+// a file (loka-hcnlh.110); control: the same save in a release is save_corrupt.
+test('in dev a parsed save the cartridge cannot restore is a cartridge_error that starts over in place', () => {
   const a = saveWith(STRANGER);
   const r = refusal(() => openGame(a.db, toolbox, { ...a.host, dev: true }));
   assert.deepEqual(r, {
@@ -56,11 +58,12 @@ test('in dev a parsed save the cartridge cannot restore is a cartridge_error tha
     toolbox,
     { ...a.host, dev: true },
   );
-  assert.equal(s.failed()?.kind, 'cartridge_error');
-  assert.equal(s.failed()?.startOver, false);
-  assert.equal(s.startOver(), undefined);
-  assert.equal(a.rows(), a.before);
   assert.equal(refusal(() => openGame(a.db, toolbox, a.host)).kind, 'save_corrupt');
+  assert.deepEqual([s.failed()?.kind, s.failed()?.startOver], ['cartridge_error', true]);
+  assert.equal(s.startOver(), undefined);
+  assert.equal(s.failed(), undefined);
+  assert.ok(s.game()); // a fresh save in the same file
+  assert.notEqual(a.rows(), a.before);
 });
 
 // Breaks: dev classifies by mode, not by cause, so a save whose rows do not parse is blamed on the files.
@@ -85,17 +88,28 @@ test('in dev a cartridge that does not load names the cause; a release stays unt
     0,
   );
   assert.equal(refusal(() => openGame(sqliteHost().db, broken, a.host)).kind, undefined);
+  const s = localSession(
+    () => a.db,
+    () => assert.fail('removed'),
+    broken,
+    { ...a.host, dev: true },
+  );
+  assert.equal(s.failed()?.startOver, false); // a fresh save of these files would fail the same way
 });
 
 // Breaks: save.ts adopt() lets a dev CartridgeError escape a mid-play reload, so a commit another
-// tab wrote fails untyped instead of as save_corrupt (only the open names a cartridge_error).
-test('a mid-play reload of a dev save that does not fit is save_corrupt', () => {
+// tab wrote fails untyped instead of as save_corrupt (only the open names a cartridge_error); or
+// drops the cause, so a Start over whose fresh save also fails reads "save corrupt" (session.ts).
+test('a mid-play reload of a dev save that does not fit is save_corrupt naming the cause', () => {
   const a = saveWith(STRANGER);
   const fresh = newWorld(cartridgeOf(toolbox), CONTEXT as never, SEED as never);
   const s = { db: a.db, fresh, host: { ...a.host, dev: true } } as unknown as Story;
   assert.throws(
     () => adopt(s),
-    (e) => e instanceof ElapsedRecoveryError && e.kind === 'save_corrupt',
+    (e) =>
+      e instanceof ElapsedRecoveryError &&
+      e.kind === 'save_corrupt' &&
+      e.message === 'the saved world does not fit the cartridge',
   );
 });
 
@@ -127,8 +141,7 @@ for (const [what, revision, response, kind] of [
     const before = a.rows();
     const r = refusal(() => openGame(a.db, toolbox, { ...a.host, dev: true }));
     assert.equal(r.kind, kind);
-    if (kind === 'cartridge_error')
-      assert.equal(r.message, 'malformed JSON: inconsistent accepted history');
+    if (kind === 'cartridge_error') assert.equal(r.message, 'inconsistent accepted history'); // the cause, not the shared tag
     assert.equal(a.rows(), before);
     assert.equal(refusal(() => openGame(a.db, toolbox, a.host)).kind, 'save_corrupt');
   });

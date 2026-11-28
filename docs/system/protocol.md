@@ -720,13 +720,13 @@ projects the captured provider target, service reference/quote, declared benefit
 and keyed admission. `ServiceDefinition` and `ServiceOffer` each declare a literal
 valid example checked by the shared contract suite. Existing `UnavailableReason.message` distinguishes already
 paid, full MV, sold out and unavailable exact payment without changing error codes.
-`GameError` and `UnavailableReason` may also carry `cause`, a closed `RefusalCause`
+`GameError`, `UnavailableReason` and `ShopAction` may also carry `cause`, a closed `RefusalCause`
 (`error.schema.json`, owner Q13 option A): the one reason a shared code
 stands for, so a client can tell the player. `not_standing` is a move while the actor is not
 standing (`invalid_state`, position@1); `cursed` is a remove a curse holds on (`invalid_state`,
 equipment@1, loka-x6t.38); `cannot_be_hurt` is an Attack on an NPC that cannot be hurt, today one
 with no hp of its own (`invalid_target`, combat@1, loka-xyyd); `sanctuary` is an Attack in a sanctuary
-room (`invalid_state`, combat@1, loka-g5hh.2.9), whose error and offer also carry `message {key: "combat.sanctuary"}`, one line for every sanctuary. The code stays the contract; a
+room (`invalid_state`, combat@1, loka-g5hh.2.9), whose error and offer also carry `message {key: "combat.sanctuary"}`, one line for every sanctuary; `purse_full` is a Buy or Sell the payer can pay whose payee cannot hold the price, its resource at its maximum (`insufficient_resource`, commerce@1, loka-hcnlh.107), on the error and on the ShopAction. The code stays the contract; a
 reader that does not know `cause` reads the code alone, and a value without it stays valid.
 The actual bed is an inspectable detail with `bed {title, entitlement}`; its
 local projection emits ordinary targetless Rest and never changes raw Rest admission.

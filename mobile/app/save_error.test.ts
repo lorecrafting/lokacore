@@ -43,7 +43,7 @@ test('Try again retries the open on the other-tab lock and a worker timeout, now
 
 // Breaks (loka-hcnlh.100.1): a dev cartridge failure shows the damaged-save headline, hides its own
 // text behind the generic line, or offers Start over; control: save_corrupt keeps its words.
-test('a dev cartridge_error names its cause, says the save is untouched and offers nothing', () => {
+test('a dev cartridge_error names its cause, says the save is untouched; a pending Start over says it was not confirmed', () => {
   const g = globalThis as any;
   g[Symbol.for('loka-book-test-state')] = (v: unknown) => [v, () => {}];
   g[Symbol.for('loka-book-test-effect')] = () => {};
@@ -59,4 +59,7 @@ test('a dev cartridge_error names its cause, says the save is untouched and offe
   assert.doesNotMatch(shown, /damaged/i);
   assert.deepEqual(labels(draw({ kind: 'cartridge_error', message, startOver: false }, [])), []);
   assert.match(words({ kind: 'save_corrupt', message: 'x', startOver: true }), /damaged/i);
+  // Breaks (loka-hcnlh.110): a dev Start over whose outcome is unknown shows its empty message.
+  const pending = { kind: 'cartridge_error', message: '', code: 'start_over_pending' } as const;
+  assert.match(words({ ...pending, startOver: true }), /not confirmed/);
 });

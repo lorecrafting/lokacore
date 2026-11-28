@@ -37,6 +37,13 @@ function buyPrice(world: World, actor: CharacterId, npc: EntityId, o: ShopOffer,
     : base;
 }
 
+// The payee's purse alone refuses the price, which the payer can pay: not the payer's shortfall
+// (loka-hcnlh.107). Any other failure (a short payer, a source with gain) stays insufficient_resource.
+const unpaid = (world: World, payer: EntityId, payee: EntityId, npc: NpcEntity, price: number) =>
+  transfer(world, payer, payee, npc.shop!.resource, price, {}, false)
+    ? ('purse_full' as const)
+    : ('insufficient_resource' as const);
+
 // A destination with a capacity refuses one more item when full.
 function room(world: World, destination: EntityId, steps: Steps) {
   if (world.capacities[destination] === undefined) return undefined;
@@ -96,8 +103,18 @@ export function exchange(
   const full = room(world, destination, steps);
   if (full) return full;
   const paid = transfer(world, destination, source, npc.shop.resource, price);
-  return paid ? { body, source, destination, paid, moved } : ('insufficient_resource' as const);
+  return paid
+    ? { body, source, destination, paid, moved }
+    : unpaid(world, destination, source, npc, price);
 }
+
+// An exchange's refusal as its shared code, and the cause that tells it apart (GameError, ShopAction).
+export const refusal = (r: Exclude<ReturnType<typeof exchange>, object>) =>
+  r === 'not_stolen'
+    ? { code: 'invalid_state' as const }
+    : r === 'purse_full'
+      ? { code: 'insufficient_resource' as const, cause: r }
+      : { code: r };
 
 export function shelf(
   world: World,
@@ -113,12 +130,12 @@ export function shelf(
       const quoted = verb === 'buy' ? buyPrice(world, viewer, provider, o, steps) : o.sell;
       const price = typeof quoted === 'number' ? quoted : o.buy; // past the budget exchange refuses
       const result = exchange(world, viewer, provider, item_id, verb, price, steps);
+      const why = typeof result === 'string' ? refusal(result) : undefined;
       return {
         price,
-        available: typeof result !== 'string',
-        ...(typeof result === 'string' && {
-          reason: result === 'not_stolen' ? 'invalid_state' : result,
-        }),
+        available: !why,
+        ...(why && { reason: why.code }),
+        ...(why && 'cause' in why && { cause: why.cause }),
         ...(result === 'not_stolen' && { message: { key: 'shop.not_stolen' as TextKey } }),
       };
     };
