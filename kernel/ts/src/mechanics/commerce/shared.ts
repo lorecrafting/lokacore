@@ -15,7 +15,7 @@ import {
 } from '../../runtime/decision.ts';
 import { living } from '../death/shared.ts';
 import { engaged } from '../combat/shared.ts';
-import { level, resourceSpec, transfer } from '../resource.ts';
+import { transfer } from '../resource.ts';
 import { carrying, giveRefused } from '../containment/shared.ts';
 import { selected } from '../containment/stock.ts';
 import { status } from '../skills.ts';
@@ -37,18 +37,12 @@ function buyPrice(world: World, actor: CharacterId, npc: EntityId, o: ShopOffer,
     : base;
 }
 
-// The payee's purse the price would carry past its maximum while the payer can pay: not the
-// payer's shortfall (loka-hcnlh.107). A payer short of the price stays insufficient_resource.
-function unpaid(world: World, payer: EntityId, payee: EntityId, npc: NpcEntity, price: number) {
-  const r = npc.shop!.resource;
-  const [has, holds] = [level(world, payer, r), level(world, payee, r)];
-  return has !== undefined &&
-    holds !== undefined &&
-    has - price >= resourceSpec(world, payer, r).minimum &&
-    holds + price > resourceSpec(world, payee, r).maximum
+// The payee's purse alone refuses the price, which the payer can pay: not the payer's shortfall
+// (loka-hcnlh.107). Any other failure (a short payer, a source with gain) stays insufficient_resource.
+const unpaid = (world: World, payer: EntityId, payee: EntityId, npc: NpcEntity, price: number) =>
+  transfer(world, payer, payee, npc.shop!.resource, price, {}, false)
     ? ('purse_full' as const)
     : ('insufficient_resource' as const);
-}
 
 // A destination with a capacity refuses one more item when full.
 function room(world: World, destination: EntityId, steps: Steps) {

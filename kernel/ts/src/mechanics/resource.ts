@@ -202,8 +202,7 @@ export function unpaid(world: World, body: EntityId, code: unknown, costs: reado
 
 /**
  * Exact conserved payment between two explicit, nonregenerating balance rows, from the values
- * `levels` left them in this decision (toolbox row 25 chains the deposit after the fee).
- */
+ * `levels` left them in this decision (toolbox row 25 chains the deposit after the fee). */
 export function transfer(
   world: World,
   from: EntityId,
@@ -211,6 +210,7 @@ export function transfer(
   resource: DefinitionRef,
   amount: number,
   levels: Levels = {},
+  capped = true, // false: the payee's maximum does not refuse (commerce/shared.ts unpaid)
 ): { ops: Adjust[]; levels: Levels } | undefined {
   const spec = resourceSpec(world, from, resource);
   const targetSpec = resourceSpec(world, to, resource);
@@ -232,7 +232,7 @@ export function transfer(
     return;
   const out = adjust(world, from, resource, -amount, levels),
     into = adjust(world, to, resource, amount, out.levels);
-  if (out.op.to < spec.minimum || into.op.to > targetSpec.maximum) return;
+  if (out.op.to < spec.minimum || (capped && into.op.to > targetSpec.maximum)) return;
   return { ops: [out.op, into.op], levels: into.levels };
 }
 

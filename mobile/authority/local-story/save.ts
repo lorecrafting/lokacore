@@ -115,12 +115,14 @@ export function adopt(s: Story) {
     throw new Error('no save');
   };
   let saved;
+  let why: string | undefined;
   try {
     saved = load(s.db, s.fresh, noSave, s.host.dev);
   } catch (e) {
     if (!(e instanceof CartridgeError)) throw e; // only the open names a dev cartridge_error
+    why = e.message; // its cause, which a failed Start over shows (session.ts startOver)
   }
-  if (!saved) throw new ElapsedRecoveryError('save_corrupt', 'save corrupt');
+  if (!saved) throw new ElapsedRecoveryError('save_corrupt', why ?? 'save corrupt');
   Object.assign(s, saved);
 }
 

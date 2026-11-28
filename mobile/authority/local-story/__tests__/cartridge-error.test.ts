@@ -98,14 +98,18 @@ test('in dev a cartridge that does not load names the cause; a release stays unt
 });
 
 // Breaks: save.ts adopt() lets a dev CartridgeError escape a mid-play reload, so a commit another
-// tab wrote fails untyped instead of as save_corrupt (only the open names a cartridge_error).
-test('a mid-play reload of a dev save that does not fit is save_corrupt', () => {
+// tab wrote fails untyped instead of as save_corrupt (only the open names a cartridge_error); or
+// drops the cause, so a Start over whose fresh save also fails reads "save corrupt" (session.ts).
+test('a mid-play reload of a dev save that does not fit is save_corrupt naming the cause', () => {
   const a = saveWith(STRANGER);
   const fresh = newWorld(cartridgeOf(toolbox), CONTEXT as never, SEED as never);
   const s = { db: a.db, fresh, host: { ...a.host, dev: true } } as unknown as Story;
   assert.throws(
     () => adopt(s),
-    (e) => e instanceof ElapsedRecoveryError && e.kind === 'save_corrupt',
+    (e) =>
+      e instanceof ElapsedRecoveryError &&
+      e.kind === 'save_corrupt' &&
+      e.message === 'the saved world does not fit the cartridge',
   );
 });
 

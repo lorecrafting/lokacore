@@ -165,7 +165,7 @@ test('a shop world starting at clock 0 sells to the player from the start', () =
 
 // loka-hcnlh.107. Break: a shopkeeper whose purse cannot hold the price refuses as the buyer's
 // shortfall (plain insufficient_resource), the cause outranks a buyer who really is short, or it
-// names a transfer that failed for another reason (a gaining currency) with room in the purse.
+// names a transfer that failed for another reason (a gaining currency) though the purse is also full.
 // pennies maximum 21: the fishmonger's 20 + 2 passes it while the player's 2 pays exactly.
 const pennySpec = (edit: object) => (c: any) =>
   Object.assign(c.resources[`${S}:resource/pennies`], edit);
@@ -185,5 +185,5 @@ test('a full purse refuses with cause purse_full; a short buyer stays plain', ()
     kind: 'rejected',
     error: { code: 'insufficient_resource' },
   });
-  assert.deepEqual(row(fresh(pennySpec({ maximum: 22, gain: 1 }))).buy, plain);
+  assert.deepEqual(row(fresh(pennySpec({ maximum: 21, start: 2, gain: 1 }))).buy, plain);
 });
