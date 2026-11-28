@@ -180,8 +180,8 @@ test("the warden's Combat and Schedule blocks run and write on the showcase", LO
     await sheet(p).getByText('an hour is below 24').waitFor();
     assert.deepEqual(hours(), ['0', '13', '14']);
     await hour.fill('15');
-    await hour.blur();
-    await until(() => hours().includes('15'), 'hour 15 written');
+    // the reply, not the disk, makes hour 15 the Undo chip (Build.tsx wrote; loka-hcnlh.113)
+    await Promise.all([p.waitForResponse('**/__author/change'), hour.blur()]);
     assert.deepEqual(hours(), ['0', '13', '15']);
     await undo(p).click();
     await until(() => hours().includes('14'), 'Undo took the move back');
