@@ -152,7 +152,7 @@ function restored(fresh: World, state: object, revision: number, meta: Meta, db:
     // In dev a check of ours failing on rows that parse is the cartridge's (save.md); JSON.parse's
     // and SQLite's own "malformed JSON" (a row that does not parse) stay the save's.
     if (!dev || !/^malformed JSON: /.test((e as Error)?.message)) throw e;
-    throw new CartridgeError((e as Error).message);
+    throw new CartridgeError((e as Error).message.replace(/^malformed JSON: /, '')); // the cause only
   }
   return saved(world, revision, meta, db);
 }

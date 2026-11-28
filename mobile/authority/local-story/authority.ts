@@ -107,7 +107,7 @@ export function openStory(db: Db, releases: readonly [Release, ...Release[]], ho
     s.recoveryHeader = undefined;
   } catch (e) {
     if (e instanceof CartridgeError)
-      return { kind: 'cartridge_error' as const, message: e.message };
+      return refuse({ kind: 'cartridge_error' as const, message: e.message });
     if (!(e instanceof ElapsedRecoveryError) && !corrupt(e)) throw e;
     s.corruptFile = !(e instanceof ElapsedRecoveryError) && corrupt(e);
     return refuse({ kind: 'save_corrupt' as const }); // SQLite cannot read the file

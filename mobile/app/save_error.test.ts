@@ -59,4 +59,7 @@ test('a dev cartridge_error names its cause, says the save is untouched and offe
   assert.doesNotMatch(shown, /damaged/i);
   assert.deepEqual(labels(draw({ kind: 'cartridge_error', message, startOver: false }, [])), []);
   assert.match(words({ kind: 'save_corrupt', message: 'x', startOver: true }), /damaged/i);
+  // Breaks (loka-hcnlh.110): a dev Start over whose outcome is unknown shows its empty message.
+  const pending = { kind: 'cartridge_error', message: '', code: 'start_over_pending' } as const;
+  assert.match(words({ ...pending, startOver: true }), /not confirmed/);
 });

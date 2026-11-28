@@ -49,10 +49,10 @@ export const locked = (f: Failed) =>
  * its message text (Chrome's, Safari's bare InvalidStateError).
  */
 export const detail = (f: Failed) =>
-  f.kind === 'cartridge_error'
-    ? f.message
-    : f.code === 'start_over_pending'
-      ? 'Start over was not confirmed.'
+  f.code === 'start_over_pending' // first: a dev cartridge_error starts over too (loka-hcnlh.110)
+    ? 'Start over was not confirmed.'
+    : f.kind === 'cartridge_error'
+      ? f.message
       : f.message === f.kind
         ? undefined
         : locked(f)
