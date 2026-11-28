@@ -132,6 +132,9 @@ function merged(n: Obj, parts: Obj[], defs: Defs, seen: string[]): Obj {
 /** The least value a new field, entry or element starts at; undefined when the author must choose it. */
 export function least(node: Obj, defs: Defs): unknown {
   const v = minimal(node, defs);
+  // a number starts at 0 when its range holds 0, not at a resource's -2147483648 (loka-hcnlh.102 F11)
+  const max = resolve(node, defs, [])?.[0].maximum as number | undefined;
+  if (typeof v === 'number') return Math.max(v, Math.min(0, max ?? 0));
   if (v !== undefined) return v;
   const [s] = shapeOf(node, undefined, defs);
   return s.as === 'object' ? {} : s.as === 'array' ? [] : undefined;

@@ -105,6 +105,14 @@ test('a new field starts at its least value: an open object {}, a list [], a str
   assert.equal(least(str, defs), undefined);
 });
 
+// Break (loka-hcnlh.102 F11): a new resource_starts entry written at its minimum, -2147483648.
+test('a number starts at 0 when its range holds 0, else at the bound nearest 0', () => {
+  const int = { type: 'integer', minimum: -2147483648, maximum: 2147483647 };
+  assert.equal(least(ref('Int'), { Int: int }), 0);
+  assert.equal(least({ type: 'integer', minimum: 2 }, defs), 2);
+  assert.equal(least({ type: 'integer', minimum: -5, maximum: -1 }, defs), -1);
+});
+
 test("a picked branch's required fields start at their least; present ones are kept", () => {
   const o = { type: 'object', allOf: [{}] };
   const branches = [
