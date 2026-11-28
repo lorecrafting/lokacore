@@ -1,6 +1,6 @@
 import { accepted, event, rejected, type Rule } from '../../runtime/decision.ts';
 import { actorLine } from '../line.ts';
-import { exchange } from './shared.ts';
+import { exchange, refusal } from './shared.ts';
 
 export const decide: Rule<'commerce'> = (world, command, mint, steps = { n: 0 }) => {
   const p = command.payload;
@@ -19,7 +19,7 @@ export const decide: Rule<'commerce'> = (world, command, mint, steps = { n: 0 })
       result === 'containment_cycle' ||
       result === 'precondition_failed'
       ? { kind: 'fault', code: result }
-      : rejected(result === 'not_stolen' ? 'invalid_state' : result);
+      : rejected(refusal(result));
   const moved = {
     op: 'entity.transfer',
     writer_group: 0,

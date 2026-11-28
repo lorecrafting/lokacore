@@ -2428,7 +2428,7 @@
           "available": true
         }
       ],
-      "description": "The current quoted price and availability of one Buy or Sell exchange, with a typed refusal reason when unavailable (B3), and the house line for it when the kernel names one: shop.not_stolen when a fence's offer refuses goods that are not stolen (pass-1 GE3; the cartridge authors the text).",
+      "description": "The current quoted price and availability of one Buy or Sell exchange, with a typed refusal reason when unavailable (B3), its cause when the code alone would blame the wrong party (purse_full: the payee cannot hold the price), and the house line for it when the kernel names one: shop.not_stolen when a fence's offer refuses goods that are not stolen (pass-1 GE3; the cartridge authors the text).",
       "type": "object",
       "properties": {
         "price": {
@@ -2441,6 +2441,9 @@
         },
         "reason": {
           "$ref": "error.schema.json#/$defs/ErrorCode"
+        },
+        "cause": {
+          "$ref": "error.schema.json#/$defs/RefusalCause"
         },
         "message": {
           "$ref": "text.schema.json#/$defs/Text"

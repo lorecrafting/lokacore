@@ -15,7 +15,7 @@ import {
 } from '../../runtime/decision.ts';
 import { living } from '../death/shared.ts';
 import { engaged } from '../combat/shared.ts';
-import { transfer } from '../resource.ts';
+import { level, resourceSpec, transfer } from '../resource.ts';
 import { carrying, giveRefused } from '../containment/shared.ts';
 import { selected } from '../containment/stock.ts';
 import { status } from '../skills.ts';
@@ -35,6 +35,19 @@ function buyPrice(world: World, actor: CharacterId, npc: EntityId, o: ShopOffer,
       : status(world, actor, d.skill!, steps).usable)
     ? Math.max(d.minimum, Math.floor((base * d.numerator) / d.denominator))
     : base;
+}
+
+// The payee's purse the price would carry past its maximum while the payer can pay: not the
+// payer's shortfall (loka-hcnlh.107). A payer short of the price stays insufficient_resource.
+function unpaid(world: World, payer: EntityId, payee: EntityId, npc: NpcEntity, price: number) {
+  const r = npc.shop!.resource;
+  const [has, holds] = [level(world, payer, r), level(world, payee, r)];
+  return has !== undefined &&
+    holds !== undefined &&
+    has - price >= resourceSpec(world, payer, r).minimum &&
+    holds + price > resourceSpec(world, payee, r).maximum
+    ? ('purse_full' as const)
+    : ('insufficient_resource' as const);
 }
 
 // A destination with a capacity refuses one more item when full.
@@ -96,8 +109,18 @@ export function exchange(
   const full = room(world, destination, steps);
   if (full) return full;
   const paid = transfer(world, destination, source, npc.shop.resource, price);
-  return paid ? { body, source, destination, paid, moved } : ('insufficient_resource' as const);
+  return paid
+    ? { body, source, destination, paid, moved }
+    : unpaid(world, destination, source, npc, price);
 }
+
+// An exchange's refusal as its shared code, and the cause that tells it apart (GameError, ShopAction).
+export const refusal = (r: Exclude<ReturnType<typeof exchange>, object>) =>
+  r === 'not_stolen'
+    ? { code: 'invalid_state' as const }
+    : r === 'purse_full'
+      ? { code: 'insufficient_resource' as const, cause: r }
+      : { code: r };
 
 export function shelf(
   world: World,
@@ -113,12 +136,12 @@ export function shelf(
       const quoted = verb === 'buy' ? buyPrice(world, viewer, provider, o, steps) : o.sell;
       const price = typeof quoted === 'number' ? quoted : o.buy; // past the budget exchange refuses
       const result = exchange(world, viewer, provider, item_id, verb, price, steps);
+      const why = typeof result === 'string' ? refusal(result) : undefined;
       return {
         price,
-        available: typeof result !== 'string',
-        ...(typeof result === 'string' && {
-          reason: result === 'not_stolen' ? 'invalid_state' : result,
-        }),
+        available: !why,
+        ...(why && { reason: why.code }),
+        ...(why && 'cause' in why && { cause: why.cause }),
         ...(result === 'not_stolen' && { message: { key: 'shop.not_stolen' as TextKey } }),
       };
     };

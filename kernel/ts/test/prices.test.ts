@@ -14,6 +14,7 @@ import { test } from 'node:test';
 import { gameView, newWorld } from '../src/index.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
 import { level, resourceRef } from '../src/mechanics/resource.ts';
+import { validate } from '../src/foundation/validate.ts';
 import { cartridgeOf, commands, ctx, reload } from './harness.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-prices-sampler-'));
@@ -160,4 +161,27 @@ test('a shop world starting at clock 0 sells to the player from the start', () =
   const w = fresh((c) => (c.calendar.start = 0));
   const r = trade(w, 'buy', 2);
   assert.deepEqual([pennies(r.world), pennies(r.world, npc(w, 'fishmonger'))], [18, 22]);
+});
+
+// loka-hcnlh.107. Break: a shopkeeper whose purse cannot hold the price refuses as the buyer's
+// shortfall (plain insufficient_resource), or the cause outranks a buyer who really is short.
+// pennies maximum 21: the fishmonger's 20 + 2 passes it while the player's 20 can pay.
+test('a full purse refuses with cause purse_full; a short buyer stays plain', () => {
+  const full = fresh((c) => (c.resources[`${S}:resource/pennies`].maximum = 21));
+  const why = { reason: 'insufficient_resource', cause: 'purse_full' };
+  assert.deepEqual(row(full).buy, { price: 2, available: false, ...why });
+  assert.deepEqual(validate('GameView', gameView(full)), []);
+  assert.deepEqual(press(full, 'buy', 2).decision, {
+    kind: 'rejected',
+    error: { code: 'insufficient_resource', cause: 'purse_full' },
+  });
+  const broke = fresh((c) => {
+    c.resources[`${S}:resource/pennies`].maximum = 21;
+    c.resources[`${S}:resource/pennies`].start = 1;
+  });
+  assert.deepEqual(row(broke).buy, { price: 2, available: false, reason: 'insufficient_resource' });
+  assert.deepEqual(press(broke, 'buy', 2).decision, {
+    kind: 'rejected',
+    error: { code: 'insufficient_resource' },
+  });
 });

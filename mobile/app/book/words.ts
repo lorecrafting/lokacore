@@ -1,4 +1,4 @@
-// size: allow 324, corpse names bind their victim (loka-kgd.203), the author hook (loka-vduxr.51, .53, wfrgk.19), dev cartridge_error text (hcnlh.100.1)
+// size: allow 325, corpse names bind their victim (loka-kgd.203), the author hook (loka-vduxr.51, .53, wfrgk.19), dev cartridge_error text (hcnlh.100.1), the purse_full cause (hcnlh.107)
 // The app's own words for the kernel's codes (R6P Polish): what an accepted outcome says in the log
 // and what a refusal reason says. A raw code is never shown as an answer; a code with no words here
 // gets none (an outcome) or its code with spaces (a reason).
@@ -126,6 +126,7 @@ const CAUSE: Record<string, string> = {
   cursed: 'it will not come off',
   cannot_be_hurt: 'cannot be hurt',
   sanctuary: 'sanctuary', // the reason's word; its sentence is the message key
+  purse_full: '~', // the owner's word (loka-hcnlh.107); no reader shows it yet: the Shelf reads no cause
 };
 export const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

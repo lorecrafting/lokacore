@@ -1077,6 +1077,13 @@ changes, receipt and narration commit together before adoption or reply; exact r
 returns the same receipt without another item or payment. Saved custody and both
 participating balances must reopen as valid current-build truth.
 
+Insufficient payer funds and recipient overflow both refuse `insufficient_resource`. A payer who
+can pay while the payee's balance plus the price passes its maximum also carries cause `purse_full`
+([RefusalCause](../../protocol/error.schema.json); loka-hcnlh.107), on the error and on the shelf's
+ShopAction, so a client does not blame the buyer for a shopkeeper's full purse (or the seller for
+their own); a short payer stays plain `insufficient_resource` (`unpaid`,
+`kernel/ts/src/mechanics/commerce/shared.ts`).
+
 ## C1 training and armed defense (selected contract)
 
 [PM adoption](../decisions/pm-decision-c1-tobin-training-2026-10-05.md)
