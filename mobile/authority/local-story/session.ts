@@ -81,14 +81,15 @@ function checked(story: Extract<ReturnType<typeof openStory>, { kind: 'open' }>,
   }
 }
 
-// In dev a cartridge that does not compile, build its world or draw its first screen says why,
+// In dev a cartridge that does not load, build its world or draw its first screen says why,
 // and offers no start over: the author fixes the files (save.md, refusals).
 function built<T>(dev: boolean | undefined, make: () => T): T {
   try {
     return make();
   } catch (e) {
     if (!dev) throw e;
-    throw Object.assign(new Error(String(e)), { cause: { kind: 'cartridge_error' } });
+    const stack = (e as Error)?.stack; // still names the file:line that threw
+    throw Object.assign(new Error(String(e)), { stack, cause: { kind: 'cartridge_error' } });
   }
 }
 
@@ -104,6 +105,8 @@ export function openGame(db: Db, bundled: Bundled, host: HostPart) {
       cause: { kind: 'elapsed_clock_missing' },
     });
   const fresh = built(host.dev, () => newWorld(cartridge, CONTEXT as never, SEED as never));
+  // In dev the first screen is drawn before the save opens: failing, it writes and renews nothing.
+  if (host.dev) built(true, () => gameView(fresh));
   const story = openStory(db, [{ content_hash: bundled.sha256, fresh }], host);
   const why = story.kind === 'cartridge_error' ? story.message : story.kind;
   if (story.kind !== 'open') throw Object.assign(new Error(why), { cause: story });
