@@ -289,7 +289,7 @@ ruled `size.rule` in `line`, its field name in `type.small` `dim`. The Build str
 keep-my-place notice, a second row of the same look): `bg`, a `size.rule` rule in `line` beneath,
 `space.md` padding and gaps; its buttons (Build, Undo, Open source, the Checks badge, the notice's
 three) `type.control` in `action`, each a touch target in both axes, no border or fill; its status
-and notices (Held, not put back, couldn't keep your place) `type.small` in `warning`. The Checks
+and notices (Held, not undone, couldn't keep your place) `type.small` in `warning`. The Checks
 sheet: `card` paper, rows `type.small` with `space.md` sides; a row that goes somewhere is a touch
 target tall in `action`, a plain row and `Nothing to check.` `fg` with `space.md` padding. Builder
 sheets (2.1): `card` paper; docked, half a `size.column` wide with a `size.rule` `line` rule on its
@@ -356,7 +356,7 @@ the prompt takes the selected line's place in the same `type.label` `fg`, the se
 `action` fill, the handles go and the row holds `Cancel` only. An unplaced room picked shows the
 Move… prompt over its usual acts (`Go here`, `Sheet`, `Area…`). Area…'s field
 is the Room sheet's Area row between the words and `Cancel`. A refusal is the Room sheet's refusal
-line at the sheet's top; a refused put-back is the strip's `warning` line.
+line at the sheet's top; a refused undo is the strip's `warning` line.
 Builder 5.1a: the Dialogue sheet is the generic sheet; a choice is a fold. `Rename`, `Remove choice`,
 `Add choice`, a link's fold (`then: <key>`), each link pick, `Clear` and `Open <key>` are acts; the
 `Choice key` field is the map's Key field, its placeholder `type.small` in `dim`. A link and its
@@ -431,7 +431,7 @@ Worst pair: `warning` on `card`,
 Builder 6.3a: the Room sheet's summary is one Room sheet row: its parts (`dark` and the variants
 acts, the exits `type.small` `dim`) and the ` · ` dots (`type.small` `dim`) are row items with no
 padding of their own (`inRow`), so the first part sits at the sheet's text edge and the row's gap
-alone spaces them. `Door`, `Lock`, `One-way`, `Delete placement`, `Fields`, `Go to <room>` and the
+alone spaces them. `Door`, `Lock`, `One-way`, `Remove placement`, `Fields`, `Go to <room>` and the
 Delete foot are acts in Room sheet rows; Door and Lock when refused are greyed rows, the reason shown
 once. Delete with referrers is a pressable greyed row, its reason the count. A Checks `/todo` row is a link
 (`type.small` `action`) as tall as one touch target, its placeholder lines `type.small` `dim`

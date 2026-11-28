@@ -12,7 +12,7 @@ export const WORDS = {
   tab: 'Recent',
   you: 'you',
   outside: 'outside',
-  back: 'Put back',
+  back: 'Undo',
   nothing: 'No change yet.',
   // what each change did, by the journal entry's first word (write.ts `what`); an outside one says none
   did: {
@@ -25,7 +25,7 @@ export const WORDS = {
   } as Record<string, string>,
   edit: 'edit',
   from: 'from', // a row delete (`delete <section> <key>`): its key, from its file
-  notUndone: (file: string) => `${file} changed since; not put back.`,
+  notUndone: (file: string) => `${file} changed since; not undone.`,
 };
 type Entry = { id: number; at: number; what: string; by: 'editor' | 'outside'; files: string[] };
 let journal: { of: unknown; rows: Entry[] } = { of: undefined, rows: [] };

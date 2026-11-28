@@ -19,7 +19,7 @@ export const COMMANDS: Item[] = [
   ['map-area', 'Move room to area'],
   ['map-npc', 'New NPC here'],
   ['map-item', 'New item here'],
-  ['map-unlink', 'Delete exit'],
+  ['map-unlink', 'Remove exit'],
   ['map-one-way', 'One-way exit (toggle)'],
   ['map-door', 'Door on exit'],
   ['map-lock', 'Lock on exit'],
@@ -45,7 +45,7 @@ export function items(
     }),
     ...Object.entries(todo).map(([key, at]) => ({
       kind: 'todo' as const,
-      label: `~ ${key}`,
+      label: `${key} · unwritten`,
       detail: at,
       id: key,
     })),

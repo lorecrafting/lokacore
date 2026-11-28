@@ -407,7 +407,9 @@ test('a quest trigger writes a typed outcome on blur, refuses a bad one, shows t
     input.props.onBlur();
     while (running()) await tick();
   };
-  assert.ok(draw().some((x) => x.type === 'Text' && x.props.children === '~ dawn_quest'));
+  assert.ok(
+    draw().some((x) => x.type === 'Text' && x.props.children === 'dawn_quest is now unused'),
+  );
   await type('completed');
   assert.deepEqual(sent, []);
   await type('Not a key!');

@@ -9,7 +9,7 @@ const meta = {
   title: 'Book/EntityLine',
   component: EntityLine,
   args: {
-    name: 'Bram the ferryman',
+    name: 'Demo person',
     rest: ' is here.',
     note: 'He carries a long pole.',
     onPress: fn(),
@@ -22,7 +22,7 @@ type Story = StoryObj<typeof meta>;
 // then ", open", or a press is dropped.
 export const NpcWithCarriedNote: Story = {
   play: async ({ canvas, args, userEvent }) => {
-    const name = 'Bram the ferryman is here. He carries a long pole., open';
+    const name = 'Demo person is here. He carries a long pole., open';
     await userEvent.click(canvas.getByRole('button', { name }));
     await expect(args.onPress.mock.calls).toEqual([[]]); // the component sends no press event
   },
@@ -75,7 +75,7 @@ export const ContentsRow: Story = {
 export const Run: Story = {
   render: (args) => (
     <View>
-      <EntityLine name="Bram the ferryman" rest=" is here." onPress={fn()} />
+      <EntityLine name="Demo person" rest=" is here." onPress={fn()} />
       <EntityLine name="Nell" rest=" is here." onPress={args.onPress} />
       <EntityLine name="A brass lantern" rest=" lies here." note="It is unlit." onPress={fn()} />
     </View>

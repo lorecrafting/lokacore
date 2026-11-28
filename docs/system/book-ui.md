@@ -927,7 +927,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   refused compile marks the line unconfirmed (accessible name adds `unconfirmed`) until a good
   compile, and the console badge reads `The Book shows unconfirmed words (N)`, listing each
   line's `file:line` and refusal.
-- **Put it back.** No key puts a write back: Build's Undo and the notebook's Recent do (below).
+- **Undo.** No key undoes a write: Build's Undo and the notebook's Recent do (below).
   Cmd-Z (Ctrl-Z) presses the strip's Undo while it shows (slice 6.5b, ruling 7); with no Undo
   showing it does nothing. Inside a field it is the field's own undo.
 - **Walk keys** (Build, a hardware keyboard; [builder mode §5](../rnd/in-game-builder-mode-2026-11-19.md)).
@@ -981,9 +981,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   The strip wraps to more rows when its items do not fit; looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Undo.** After each saved Build write a button `Undo` shows on the strip for 5 s; a later write
-    restarts it for that write. A press hides it at once and puts back exactly that write; success
-    says nothing (the line's old words return). A refused or unsent put-back shows, politely,
-    `<file> changed since; not put back.` and an `Open source` button, until the next write. No redo.
+    restarts it for that write. A press hides it at once and undoes exactly that write; success
+    says nothing (the line's old words return). A refused or unsent undo shows, politely,
+    `<file> changed since; not undone.` and an `Open source` button, until the next write. No redo.
   - **Checks.** While Build is on the strip carries a button `Checks`, then ` · N refused`,
     ` · N not confirmed`, ` · N unwritten` for each nonzero count, in that order (never `~`, ruling 9;
     this replaces §4.1's `~ 4 here · 41`). It opens the Checks sheet, or closes it when open. Rows, in
@@ -1019,7 +1019,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     definition (Room, Person, Item, and the generic sheet of a file that defines one; a bundle
     member by its ref, as it has no file of its own) starts its body, above the refusal line, with
     the definition's ref, then one line of its counts from the last story, `N unwritten · N
-    diagnostics` (placeholder words; both always shown, zero included), then, only when the story
+    diagnostics` (`1 diagnostic`) (placeholder words; both always shown, zero included), then, only when the story
     finds it unreachable from the start, an unreached line (placeholder words). Unwritten counts the
     `~` lines still to write that the definition's own file and the `text.json` keys it names hold,
     as Checks counts a file's (6.3a), not the panel's rows of them; never `~` (ruling 9). A sheet of
@@ -1110,7 +1110,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     and `Move`. The field shows the current holder while its kind is the current one, else empty.
     Move with the field empty does nothing; a key no definition of that kind holds is refused
     without a write. A thing a spawn places shows `Spawned by <template>` instead, with no field.
-    A placed thing also offers `Delete placement` (6.3a; removes where it starts), then `Fields`
+    A placed thing also offers `Remove placement` (6.3a; removes where it starts), then `Fields`
     (its `def:` sheet), then the Delete foot.
   - **Contents (minimal).** While Build is on the strip carries a button `Notebook` before
     `Checks`; it opens the Notebook sheet, or closes it when that is the top sheet. One row per
@@ -1133,7 +1133,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     selected only selects it. A definition row is selected without opening. Only the selected row
     shows its acts, in rows of their own under it. A definition offers `Go there` (the room a
     placement edge, `.room` or `.items`, joins it to; none, no Go there), `Sheet` (a room's, person's
-    or item's own sheet, else its file's generic sheet), `Source` (only beside a room's, person's or
+    or item's own sheet, else its file's generic sheet), `File` (only beside a room's, person's or
     item's own sheet: its file's generic sheet, the panel's Alt-click), `Trace` (a fact's
     setters, then its readers, each naming a definition opening its sheet), `Consequences` and,
     for a node the Flow draws, `Flow` (the walk centred on it). A
@@ -1170,7 +1170,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       field's.
     - A name field and `Save checkpoint`, which saves this play's steps under the name; it is
       greyed until the name is valid and there is a step. An invalid name shows the name rule as a
-      plain line under it. While any checkpoint fails, the row ends `N checkpoint(s) fail`.
+      plain line under it. While any checkpoint fails, the row ends `N checkpoints fail` (`1 checkpoint fails`).
     - One row per saved checkpoint, listed afresh each time the tab opens and after a save:
       `Replay <name>`, `Pin` (selected for the pinned one) and its verdict. Replay replaces this
       play with the checkpoint's steps; a refused read or a file with no steps changes nothing and
@@ -1228,7 +1228,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     nodes is not drawn. For a fact the bands are its thread, as Trace's: `Set by`, then `Read by`.
     A band's node is `<kind> <key>`, a press re-centres the walk on it, with `Sheet` when /story
     named its file. The centre offers `Sheet`, each person and item an edge joins it to (opening
-    their own sheets) and `Go there: <room>` for each room. A press on a node already on the trail
+    their own sheets) and `Go to <room>` for each room. A press on a node already on the trail
     cuts the trail back to it (never a loop). Re-centring keeps the walk one sheet: the stack
     neither grows nor reorders, and the body starts at its top. Back, and the grip's drag down
     from half height (Back, Two layouts), step back one trail step; on the first they close it. With
@@ -1419,7 +1419,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     - `Cancel`, Esc or the sheet closing ends a mode, writing nothing. Every act of the bar, `Cancel`
       included, shows without scrolling the sheet at half height on a phone.
     - Each gesture is one step on the strip's Undo chip. The chip and the selection outlast the
-      reload a structural compile brings. A refusal shows at the sheet's top; a refused put-back on
+      reload a structural compile brings. A refusal shows at the sheet's top; a refused undo on
       the strip.
     - A moved room's exits keep their directions: a line runs centre to centre even when the
       layout contradicts its direction ([E3a Exits](../design/editor-map-and-story-rulings.md)),
@@ -1496,7 +1496,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     depth. A tap, or Enter on the row, opens its acts beneath it; again closes them. On a scene's
     sheet a `page P` caption sits above each page's first row; the `---` end mark is bare.
   - **Acts.** A `.scene` line: `Add after line N` (opens the kinds that line may be followed by),
-    `Move up line N`, `Move down line N`, `Remove line N`. A page's first line: `Add page after page
+    `Move up line N`, `Move down line N`, `Remove line N`. A page's first line: `Add after page
     P`, `Move up page P`, `Move down page P`, `Join page P`, `Remove page P`; each later line `Split
     page P at line N`. An act the shown bytes refuse is greyed with its reason and sends nothing.
     Each act is one `/restructure` and one Undo.
@@ -1560,7 +1560,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 - **No field.** A double-click on a line that is not words, or on words two keys draw alike
   (either key's field would write the other's line), opens nothing; a note under it, in a
   row of its own (the lines below move down by its height while it shows and back when it goes,
-  with no motion; a note never covers a line, loka-wfrgk.39), until the next click or key, read politely: `A choice label is its key. Alt-click opens the scene.`,
+  with no motion; a note never covers a line, loka-wfrgk.39), until the next click or key, read politely: `A choice's words are edited in the scene card. Alt-click opens the scene.`,
   `The engine writes this line.`, else `Not a line of words. Alt-click opens its source.`
 - Nothing here animates but a sheet coming in (above); the scroll to a landed line is instant under
   reduced motion.

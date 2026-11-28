@@ -282,12 +282,12 @@ test('the Undo chip and Recent put back the file Delete removed', LONG, async ()
       .getByText(/ you · delete areas\/combat\/reactions\/boar_gore\.json$/)
       .first() // the newest: the second Delete
       .locator('xpath=..') // its row
-      .getByRole('button', { name: 'Put back' });
+      .getByRole('button', { name: 'Undo' });
     await p.route('**/__author/undo', (r) => r.fulfill({ status: 409, json: { file: gore } }), {
       times: 1,
     });
     await back.click();
-    await sheet(p).getByText(`${gore} changed since; not put back.`).waitFor();
+    await sheet(p).getByText(`${gore} changed since; not undone.`).waitFor();
     assert.equal(existsSync(path), false);
     await back.click();
     await until(() => existsSync(path), 'put back');

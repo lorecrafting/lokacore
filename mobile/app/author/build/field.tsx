@@ -272,7 +272,7 @@ async function save(h: Hooks, f: Field) {
   // ruling 9: an unwritten line left empty stays `~`
   const choice = unwritten(at.words) && !draft.trim() ? 'unchanged' : saving(draft, at.words);
   if (choice === 'unchanged') return close(h);
-  if (choice === 'empty') return say(h, f, 'Empty. Esc keeps the words.');
+  if (choice === 'empty') return say(h, f, 'Empty. Write ~ to leave it unwritten.');
   busy = true;
   h.redraw(); // read-only while it saves: words typed now would be lost when the save closes it
   const { file, line, was } = at;

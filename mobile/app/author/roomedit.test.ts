@@ -338,7 +338,7 @@ test("Delete placement drops a person's room and an item's location; Fields open
   const s = await opened(
     (path, sent: any) => ((doc[sent.file as 'npcs/hen.json'] = {}), [200, { id: path }]),
   );
-  const unput = () => s.shown().some((n) => words(n) === 'Delete placement');
+  const unput = () => s.shown().some((n) => words(n) === 'Remove placement');
   for (const [kind, key] of [
     ['npc', 'hen'],
     ['item', 'cup'],
@@ -346,11 +346,11 @@ test("Delete placement drops a person's room and an item's location; Fields open
     s.on(() => sheets[kind].body(key));
     s.shown();
     await settle();
-    await s.press('Delete placement');
+    await s.press('Remove placement');
     await s.press('Fields');
     s.shown(); // read again under the delete's /story
     await settle();
-    assert.ok(!unput(), `${key} placed nowhere offers no Delete placement`);
+    assert.ok(!unput(), `${key} placed nowhere offers no Remove placement`);
   }
   assert.deepEqual(
     s.posts.map(([path, sent]) => [path, sent.file, sent.ops]),

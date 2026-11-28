@@ -41,7 +41,7 @@ export const WORDS = {
   answer: (ok: Told['ok']) => (ok === 'depends' ? 'depends on the target' : ok ? 'yes' : 'no'),
   firstStep: 'Take a step in the Book first.',
   offPast: (n: number) =>
-    `Why is off past ${n} steps; jump to a checkpoint. The replay re-runs the whole path each step.`,
+    `Step is off past ${n} steps; jump to a checkpoint. The replay re-runs the whole path each step.`,
   step: (n: number, told?: Stepped) =>
     `Step ${n}${told ? ` · ${told.command} ${told.outcome}` : ''}`,
   asked: (ms: number, slow: boolean) => `asked in ${ms} ms${slow ? ' (slow)' : ''}`,

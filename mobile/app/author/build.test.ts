@@ -409,7 +409,7 @@ test("Checks lists /todo's files, each a link with its `~` lines under it; a fai
   assert.deepEqual(
     said().map((n) => [n.props.children, !!n.props.onPress]),
     [
-      ['world/cellar.md · 2 words still to write', false],
+      ['world/cellar.md · 2 unwritten', false],
       ['world/cellar.md:4', false],
       ['world/cellar.md:9', false],
     ],

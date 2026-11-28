@@ -23,6 +23,7 @@ export const WORDS = {
   on: 'on',
   outcome: 'outcome',
   badOutcome: 'not a key, or another scene starts on it',
+  unused: (q: string) => `${q} is now unused`,
 };
 const KINDS: Kind[] = ['start', 'story_point', 'quest', 'action'];
 const LABEL = { ...type.label, color: ink('dim') };
@@ -86,7 +87,7 @@ export function trigger(at: At, path: Step[], on: On = {}) {
           on.outcome,
         )}
       {kind === 'quest' && questOutcome(at, path, t, key, on)}
-      {gone && <Text style={LABEL}>{`~ ${gone}`}</Text>}
+      {gone && <Text style={LABEL}>{WORDS.unused(gone)}</Text>}
     </View>
   );
 }

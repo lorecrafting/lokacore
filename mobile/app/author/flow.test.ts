@@ -139,7 +139,7 @@ test('Filters… opens the toggles; a filter on hides its lane, shows selected, 
 // Breaks: Go there, a person's sheet or the file's Sheet missing or opening the wrong id.
 test("the centre offers its file's Sheet, its person's sheet and its room's Go there", () => {
   build.open(`flow:${R('dialogue', 'greet')}`);
-  press('Go there: hall');
+  press('Go to hall');
   assert.deepEqual(started, ['hall']);
   press('nell');
   assert.equal(stack().at(-1), 'npc:nell');
