@@ -115,25 +115,43 @@ test('a tap selects and plays nothing; Go here starts in that room, Sheet opens 
   );
 });
 
-test('the least zoom makes a cell a touch target; a level too big for it centres on the current room', () => {
+test('the least zoom makes a cell a touch target; a level too big for it centres on the selection', () => {
   press('Fit'); // level 0: 13 cells, 384 / 832 under 44 / 64
-  const c = mid('crossroads_inn'); // (0, 0): centred
+  const c = mid('smithy'); // the selection, from the tap above: centred
   near(c, { x: SIZE / 2, y: SIZE / 2, w: (48 * 44) / 64 }, 'fit stops at the least zoom');
-  assert.equal(room('crossroads_inn').style.width, size.touch, 'the button is the cell');
+  assert.equal(room('smithy').style.width, size.touch, 'the button is the cell');
   press('Zoom out');
-  near(mid('crossroads_inn'), c, 'zoom out stops there too');
+  near(mid('smithy'), c, 'zoom out stops there too');
   const ring = () => [box('crossroads_inn').borderWidth, box('crossroads_inn').borderColor];
   assert.deepEqual(ring(), [size.speechBar, ink('action')], 'the current room is ringed');
   assert.equal(box('smithy').borderWidth, size.rule);
   room('crossroads_inn').onPress();
   assert.deepEqual(ring(), [size.speechBar, ink('fg')], 'in fg on its selected box');
   const g = ground().props;
-  g.onLayout({ nativeEvent: { layout: { width: 572, height: 572 } } }); // 572 / 832 = 44 / 64: it fits
+  g.onLayout({ nativeEvent: { layout: { width: 572, height: 572 } } }); // 13 cells at 44: no cell round
   near(
     mid('crossroads_inn'),
-    { x: 286 + 192 * (44 / 64), y: 286 + 192 * (44 / 64), w: 33 }, // its middle is cell (-2.5, -2.5)
-    'a level that fits at the least zoom centres on its middle',
+    { x: 286, y: 286, w: 33 },
+    'the level without its cell round: centred',
   );
+  g.onLayout({ nativeEvent: { layout: { width: 660, height: 660 } } }); // 15 cells at 44: it fits
+  near(
+    mid('crossroads_inn'),
+    { x: 330 + 3 * 44, y: 330 + 3 * 44, w: 33 }, // the level's middle is cell (-2.5, -2.5)
+    'a level that fits at the least zoom, a cell round it, centres on its middle',
+  );
+  // Breaks: the fit padding only the selection, so a room selected after it (the walker's order)
+  // has its ＋ handles off the ground (woodpile, the (-9, -9) corner: north and west at -53.8).
+  room('woodpile').onPress();
+  const off = sheet()
+    .filter((e) => e.props?.accessibilityLabel?.startsWith('New room '))
+    .filter(
+      ({ props: { style: r } }) =>
+        r.left < 0 || r.top < 0 || r.left + r.width > 660 || r.top + r.height > 660,
+    )
+    .map((e) => e.props.accessibilityLabel);
+  assert.deepEqual(off, [], 'every ＋ handle of a room selected after the fit is on the ground');
+  room('crossroads_inn').onPress();
   g.onLayout({ nativeEvent: { layout: { width: SIZE, height: SIZE } } });
 });
 
@@ -285,6 +303,10 @@ test('on a phone the drawing leaves the selection bar inside the half-height she
   tall('book', 747);
   tall('bar', 119);
   assert.equal(ground().props.style.maxHeight, 747 / 2 - 153 - 119);
+  const { raise } = await import('./build/sheet.tsx');
+  raise.on = true; // Full height: the Book's whole height
+  assert.equal(ground().props.style.maxHeight, 747 - 153 - 119);
+  raise.on = false;
   tall('book', 799);
   tall('bar', 67);
   Object.assign(globalThis, { innerWidth: 1152, innerHeight: 800 }); // DOCK.at: docked from here
@@ -302,10 +324,8 @@ test('Go here lets the map follow the current room again, refitted to the level 
     drawn().filter((k) => room(k).accessibilityLabel.endsWith(', here')),
     ['mill'],
   );
-  for (const key of drawn()) {
-    const { x, y, w } = mid(key);
-    assert.ok(x - w / 2 >= 0 && y >= 0 && x + w / 2 <= SIZE && y <= SIZE, key); // level 1 fits
-  }
+  // level 1 is 7 cells wide, 9 with its cell round: past 384 at 44, so centred on the current room
+  near(mid('mill'), { x: SIZE / 2, y: SIZE / 2, w: 33 }, 'refitted on the current room');
 });
 
 test('a stepped level that loses its rooms falls back; an unplaced room selects from its chip; a vanished one clears', async () => {
@@ -334,6 +354,8 @@ test('a stepped level that loses its rooms falls back; an unplaced room selects 
   );
   known.rooms = all.filter((r) => r.at?.z === 0);
   assert.equal(named(sheet(), 'Level up'), undefined, 'one level: no ⌃ ⌄');
+  press('Fit'); // no selection now, the current room (mill) off the level: the level's middle, -3
+  near(mid('crossroads_inn'), { x: 192 + 3 * 44, y: 192 + 3 * 44, w: 33 }, 'centred on no room');
   known.rooms = all.filter((r) => r.at?.z === 0 || r.at?.z === 1);
   assert.ok(named(sheet(), 'Level up'), 'two levels: ⌃ ⌄');
   const ink = (label: string) => named(sheet(), label).props.children.props.style.transform[0];

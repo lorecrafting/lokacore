@@ -21,7 +21,7 @@ const drafts = new Map<string, string>(); // each room's Move field (and `join:`
 const field = () => ({
   ...inRow,
   flex: 1, // mutate-skip: layout; the field fills the row's free width, ruled as Build's tap field
-  minWidth: 0, // mutate-skip: layout; it may shrink
+  minWidth: '50%' as const, // mutate-skip: layout; past half the row the acts wrap below, not squeeze it (six Joins)
   borderBottomWidth: size.rule,
   borderColor: ink('action'),
 });
