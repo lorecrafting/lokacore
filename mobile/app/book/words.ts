@@ -1,4 +1,4 @@
-// size: allow 325, corpse names bind their victim (loka-kgd.203), the author hook (loka-vduxr.51, .53, wfrgk.19), dev cartridge_error text (hcnlh.100.1), the purse_full cause (hcnlh.107)
+// size: allow 326, corpse names bind their victim (loka-kgd.203), the author hook (loka-vduxr.51, .53, wfrgk.19), dev cartridge_error text (hcnlh.100.1), the purse_full cause (hcnlh.107, .115)
 // The app's own words for the kernel's codes (R6P Polish): what an accepted outcome says in the log
 // and what a refusal reason says. A raw code is never shown as an answer; a code with no words here
 // gets none (an outcome) or its code with spaces (a reason).
@@ -126,7 +126,7 @@ const CAUSE: Record<string, string> = {
   cursed: 'it will not come off',
   cannot_be_hurt: 'cannot be hurt',
   sanctuary: 'sanctuary', // the reason's word; its sentence is the message key
-  purse_full: '~', // the owner's word (loka-hcnlh.107); shown only on a stale-view Buy: the Shelf greys it
+  purse_full: '~', // the owner's word (loka-hcnlh.107): the shopkeeper's purse, on the Shelf's greyed line too
 };
 export const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -147,12 +147,13 @@ export const NOTED: Record<string, string> = {
   permission_denied: 'not yours',
   cooldown: REASON.cooldown!, // a held tool resting between uses (pass-2 R2)
 };
-// A buy-page row's reason: the shop's stock is gone, or the player's purse is short.
+// A buy-page row's reason: its cause's word (purse_full, hcnlh.115), else sold out or the purse short.
 export const BUY: Record<string, string> = {
   not_owned: 'sold out',
   insufficient_resource: "can't afford",
 };
-export const buyReason = (code: string) => BUY[code] ?? reason(code);
+export const buyReason = (code: string, cause?: string) =>
+  (cause && CAUSE[cause]) ?? BUY[code] ?? reason(code);
 // A sell-page row's reason: the shop's own line (a fence's refusal of honest goods, pass-1 GE3), else the code's word.
 export const sellReason = (
   s: { reason?: string; message?: { key: string } },

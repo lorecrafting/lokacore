@@ -44,7 +44,7 @@ const buys = (v: GameView, shop: readonly Stock[], offered: Button[], text: Say)
   shop.map((o) => {
     const l = line(v, o, text, o.buy.price, LABEL.buyFor);
     const b = offered.find((b) => b.action_key === 'buy' && b.target_ids[1] === o.item_id);
-    return b ? { ...l, b } : { ...l, reason: buyReason(o.buy.reason ?? '') };
+    return b ? { ...l, b } : { ...l, reason: buyReason(o.buy.reason ?? '', o.buy.cause) };
   });
 
 // A pressed line that goes (the last one sold, or sold out) moves focus to the page title.
