@@ -1071,8 +1071,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     in the catalogue); the dark and variants parts are actions opening the room's `def:` sheet, the
     exits plain (their rows are below). The area is not in it: the `Area` field holds it. Then a row
     per exit, `<dir> → <room>`, with `Door` and `Lock` (a new closed or locked barrier on both faces,
-    under a generated `barrier_N` key), `One-way` (drops the way back) and `Delete` (removes both
-    ways); Door and Lock are greyed, with one reason shown once, on an exit that already has a
+    under a generated `barrier_N` key), `One-way` (drops the way back) and `Remove` (removes both
+    ways); Door and Lock are greyed, with one reason shown once (`already has <key>`, `one-way: no way back`), on an exit that already has a
     barrier or has no way back. Then `＋ <dir>` for each side with no exit (for
     a room on the map grid, also none toward a cell another room holds): it makes a new room
     there, keyed `room_N`, in this room's area, linked both ways, every word unwritten. Then an `Exit to` field and `Join <dir>` for each side with no
@@ -1085,9 +1085,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Room sheet edits.** One runs at a time; a press while one runs does nothing. A refusal (the
     server's words, or `<key>: no source file` for a room with none) shows, as an alert, at the
     sheet's top until the next press. When Delete would take other files, the foot reads `Also
-    deletes <files>` with `Delete all` and `Keep`; any other press on a sheet answers Keep first,
+    deletes <files>` with `Delete all` and `Cancel`; any other press on a sheet answers Cancel first,
     then does its own edit. The server's refusal names a deleted room's referrers. Once read (6.3a, §4.9), Delete reads
-    `Delete <key> · N referrers`, N counted by the same rule as the server's delete gate (find.ts
+    `Delete <key> · N referrers` (`1 referrer`), N counted by the same rule as the server's delete gate (find.ts
     `users()`, `extends` included); while N > 0 it is greyed, its reason the count, and still pressable,
     so the server's refusal names the referrers. A deleted room's sheet closes wherever it sits in the stack. Labels here are
     placeholder words, the owner's to replace.
@@ -1382,7 +1382,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     showing its key (cut with an ellipsis; no key when the box cannot hold one), each exit between
     two rooms on the level a line from centre to centre under the boxes, the current room ringed
     (told by shape as well as colour, as on Map). It opens on the current room's level, fitted, and
-    follows the current room until a level step; Go here makes it follow again, refitted.
+    follows the current room until a level step; Go there makes it follow again, refitted.
   - **Controls.** A row above the drawing: `⌃` `⌄` step up or down a level, fitted; they show only
     when the placed rooms span levels, and at the top (bottom) level `⌃` (`⌄`) is disabled. `−` `+`
     zoom about the drawing's centre; `⤢` fits. A one-finger drag on empty ground pans, two fingers
@@ -1398,7 +1398,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     current room when that room is on the level, else on the level's middle, and the author pans. A press on a room that moves past a
     tap's slop pans and selects nothing.
   - **Selection.** A tap selects a room and never plays. A bar under the drawing reads
-    `<key> — selected`, then `Go here` (play starts in that room, as `Start in this room` does) and
+    `<key> — selected`, then `Go there` (play starts in that room, as `Start in this room` does) and
     `Sheet` (its Room sheet opens on top). On a phone the bar shows without scrolling the sheet, at
     half height or full. A selected room that is renamed or deleted is no longer selected.
   - **Unplaced.** Rooms with no cell are a row under the drawing: `Unplaced (n):`, then one button
@@ -1428,7 +1428,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       so it may slant; a line is never hidden by a box that is not one of its two rooms.
   - **Keys** (6.5b, the panel's map keys). While focus is on the ground or a room in it and no mode is
     armed: an arrow selects the nearest room that way on the level shown (from the
-    selection, else the current room, else the first), Enter selects, Shift-Enter is `Go here`,
+    selection, else the current room, else the first), Enter selects, Shift-Enter is `Go there`,
     PageUp and PageDown step a level up or down (none past the last), `+` (`=`) and `-` zoom by one
     step, `0` fits. On a focused room Enter and Space are its press. A key with Cmd, Ctrl or Alt is
     the browser's. A click on the ground focuses it, drawing no ring (the focus rule); Tab draws it.

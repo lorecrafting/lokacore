@@ -737,7 +737,7 @@ test("a definition's sheet ends in Delete <key> with the server's referrer count
   const key = s.file.slice('npcs/'.length, -'.json'.length);
   s.shown(); // asks /users
   await settle();
-  assert.ok(s.shown().some((x) => words(x) === `Delete ${key}1 referrers`));
+  assert.ok(s.shown().some((x) => words(x) === `Delete ${key}1 referrer`));
   const root = await opened('layout', {}); // write.ts refuses a root file's delete: it offers none
   assert.ok(!root.shown().some((x) => words(x).startsWith('Delete')));
   const bundle = await opened('areas', {}); // areas/<a>.json, a root file too (guard.ts rootFile)

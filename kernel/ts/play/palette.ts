@@ -75,7 +75,7 @@ export function rank(
   const pool = s.startsWith('~') ? all.filter((i) => i.kind === 'todo') : all;
   const find = s.replace(/^~\s*/, '');
   const score = (i: Item) => {
-    const label = i.label.toLowerCase().replace(/^~ /, '');
+    const label = (i.kind === 'todo' ? i.id : i.label).toLowerCase(); // not the ' · unwritten' suffix
     if (label.startsWith(find)) return 0;
     if (label.includes(find)) return 1;
     return i.detail.toLowerCase().includes(find) ? 2 : 3;

@@ -119,7 +119,7 @@ test('＋ grows a new room on a free side only; One-way and Delete reach their o
   changed();
   await s.press('One-way');
   assert.deepEqual(changed(), ['/change rooms/loft.json']);
-  await s.press('Delete');
+  await s.press('Remove');
   assert.deepEqual(changed(), ['/change rooms/hall.json', '/change rooms/loft.json']);
 });
 
@@ -331,9 +331,9 @@ test("a person's sheet refuses a room no node holds without writing, and moves t
   doc['npcs/hen.json'] = hen;
 });
 
-// Breaks: Delete placement deleting the wrong field (a person's `location`, an item's `room`) or
+// Breaks: Remove placement deleting the wrong field (a person's `location`, an item's `room`) or
 // still offered once nothing places it; Fields opening a file other than the sheet's own.
-test("Delete placement drops a person's room and an item's location; Fields opens the sheet's file", async () => {
+test("Remove placement drops a person's room and an item's location; Fields opens the sheet's file", async () => {
   const was = { ...doc };
   const s = await opened(
     (path, sent: any) => ((doc[sent.file as 'npcs/hen.json'] = {}), [200, { id: path }]),
@@ -480,7 +480,7 @@ test("Contents' room file offers Go to each room it defines", async () => {
   assert.deepEqual(gone, ['hall']);
 });
 
-// Breaks: the other files a delete takes sent without asking, a Keep still deleting, or a refusal
+// Breaks: the other files a delete takes sent without asking, a Cancel still deleting, or a refusal
 // (the route's, or a source that cannot be read) not shown in the sheet.
 test('Delete room asks in the sheet about the files it also takes; refusals show', async () => {
   let n = 0;
@@ -490,7 +490,7 @@ test('Delete room asks in the sheet about the files it also takes; refusals show
   await s.press('Delete hall');
   assert.ok(words(s.shown()).includes('Also deletes rooms/loft.json'));
   assert.ok(!words(nodes(sheets.room.body('loft'))).includes('Also deletes')); // hall's question
-  await s.press('Keep');
+  await s.press('Cancel');
   assert.equal(s.posts.length, 1);
   await s.press('Delete hall');
   await s.press('Delete all');
@@ -508,8 +508,8 @@ test('Delete room asks in the sheet about the files it also takes; refusals show
 });
 
 // Breaks: a Delete question left unanswered locking every later press (the code-review lock), the
-// press that answers it Keep being spent, a deleted room's sheet or its definition's left open (or another closed),
-// or a Keep closing it.
+// press that answers it Cancel being spent, a deleted room's sheet or its definition's left open (or another closed),
+// or a Cancel closing it.
 test('a confirmed delete closes its own sheet; another press answers a pending question Keep and goes on', async () => {
   let deletes = 0;
   const set = { set: [{ file: 'rooms/loft.json', sha256: 'L' }] };
@@ -518,7 +518,7 @@ test('a confirmed delete closes its own sheet; another press answers a pending q
   );
   (doc as Record<string, unknown>)['rooms/hall.json'] = { exits: { north: { to: 'loft' } } };
   await s.press('Delete hall');
-  await s.press('One-way'); // answers Keep, then goes on
+  await s.press('One-way'); // answers Cancel, then goes on
   assert.ok(!words(s.shown()).includes('Also deletes rooms/loft.json'));
   assert.deepEqual(
     s.posts.map(([path]) => path),

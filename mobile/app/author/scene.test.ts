@@ -392,7 +392,7 @@ test('a point trigger on a point no longer offered shows it lit first; pressing 
 });
 
 // Breaks: a quest's typed outcome not written on leaving the field, an unchanged or refused one
-// written, the field missing, or the quest the scene left (`~ q`) not shown.
+// written, the field missing, or the quest the scene left (`<q> is now unused`) not shown.
 test('a quest trigger writes a typed outcome on blur, refuses a bad one, shows the quest left', async () => {
   const draw = () =>
     trigger(

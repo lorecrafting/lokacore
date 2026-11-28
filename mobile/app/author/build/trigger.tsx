@@ -51,7 +51,7 @@ const picks = (
 );
 
 /** The trigger: its kinds with an offer, then its value's, then a point's outcomes or a quest's
- * typed one, then the quest a switch left (`~ q`). A pick writes the whole on at `path`. */
+ * typed one, then the quest a switch left (`<q> is now unused`). A pick writes the whole on at `path`. */
 export function trigger(at: At, path: Step[], on: On = {}) {
   const t = known.story!.triggers;
   const key = at.file.replace(/^.*\//, '').replace(/\.json$/, '');

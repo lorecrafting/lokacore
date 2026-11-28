@@ -333,7 +333,7 @@ sheets.pacing = {
   ),
 };
 
-/** Build.tsx hands in Go there: start in the room. */
+/** Build.tsx hands in Go to <room>: start in the room. */
 export const storySheet = (given: typeof go) => void (go = given);
 export const goTo = (room: string) => go(room);
 export { WORDS as STORY };

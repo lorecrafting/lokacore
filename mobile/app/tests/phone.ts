@@ -271,7 +271,7 @@ test('the Room sheet adds an exit, makes one one-way and deletes one', LONG, asy
   assert.ok(exits('ferry_landing').north, 'the near face stays');
   const grown = exits('ferry_landing').south.to;
   reloaded = p.waitForEvent('load', LONG);
-  await sheet().getByRole('button', { name: 'Delete', exact: true }).nth(1).tap(); // south
+  await sheet().getByRole('button', { name: 'Remove', exact: true }).nth(1).tap(); // south
   await reloaded;
   await until(() => exits('ferry_landing').south === undefined, 'deleted');
   assert.equal(exits(grown).north, undefined, 'the far face goes too');
