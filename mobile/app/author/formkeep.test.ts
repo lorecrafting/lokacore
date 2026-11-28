@@ -26,4 +26,9 @@ test('the open blocks, drafts and focused field outlive a page reload', async ()
   assert.deepEqual([...after.drafts], [['npcs/warden.json:["name"]', 'Ward']]);
   assert.equal(after.focusing('npcs/warden.json:["name"]', () => {}).autoFocus, true);
   assert.equal(after.focusing('npcs/warden.json:["title"]', () => {}).autoFocus, false);
+  let wrote = 0;
+  after.focusing('npcs/warden.json:["name"]', () => wrote++).onBlur(); // left: written, not refocused
+  hides.forEach((f) => f());
+  assert.equal(wrote, 1);
+  assert.equal((await page(3)).focusing('npcs/warden.json:["name"]', () => {}).autoFocus, false);
 });
