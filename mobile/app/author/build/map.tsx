@@ -15,7 +15,7 @@ import { ink } from './build.ts';
 import { known } from './room.tsx';
 import { ed, refusal, run } from './roomedit.tsx';
 import { moveTo } from './roomfields.tsx';
-import { act, CONTROL, DOCK, sheets } from './sheet.tsx';
+import { act, CONTROL, DOCK, raise, sheets } from './sheet.tsx';
 
 // ponytail: placeholder chrome; the designer words it (the owner writes player-facing words only).
 const WORDS = {
@@ -71,10 +71,15 @@ function level() {
   return z !== undefined && all.includes(z) ? z : map.levelOf(rooms(), hooks.here(), all[0] ?? 0);
 }
 const extent = () => map.bounds(map.onLevel(rooms(), level()));
-/** The level fitted; one too big at LEAST is shown at it, centred on the current room when it is there. */
+/** The level fitted with the cells round the selection, where its ＋ handles sit; one too big at
+ * LEAST is shown at it, centred on the selection, else the current room, when it is there. */
 function fitted() {
-  const b = extent();
-  const at = map.onLevel(rooms(), level()).find((r) => r.key === hooks.here())?.at;
+  const shown = map.onLevel(rooms(), level());
+  const at = (shown.find((r) => r.key === selected) ?? shown.find((r) => r.key === hooks.here()))
+    ?.at;
+  const ring =
+    selected && at ? [-1, 1].map((d) => ({ at: { ...at, x: at.x + d, y: at.y + d } })) : [];
+  const b = map.bounds([...shown, ...ring] as map.MapRoom[]);
   if (!at || map.fit(b, box, 0).zoom >= LEAST) return map.fit(b, box, LEAST);
   const c = map.centre(at);
   return { zoom: LEAST, x: box.w / 2 - c.x * LEAST, y: box.h / 2 - c.y * LEAST };
@@ -319,7 +324,7 @@ const GROUND = {
 } as object;
 
 /** The level's exits and rooms, once the ground has a size. A component: a gesture redraws only it.
- * On a phone it is never so tall that the selection bar falls below the half-height sheet. */
+ * On a phone it is never so tall that the selection bar falls below the sheet, half or full height. */
 function Drawing({ drawn }: { drawn: map.MapRoom[] }) {
   const [, bump] = useState(0); // mutate-skip: any start value redraws the same
   paint = () => bump((n) => n + 1);
@@ -339,7 +344,11 @@ function Drawing({ drawn }: { drawn: map.MapRoom[] }) {
       style={
         window.width >= DOCK.at
           ? GROUND
-          : { ...GROUND, maxHeight: (tall.book || window.height - STRIP) / 2 - CHROME - tall.bar }
+          : {
+              ...GROUND,
+              maxHeight:
+                (tall.book || window.height - STRIP) * (raise.on ? 1 : 0.5) - CHROME - tall.bar,
+            }
       }
     >
       {s && drawn.map((r) => room(s, r))}
