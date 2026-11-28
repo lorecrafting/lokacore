@@ -13,6 +13,7 @@ import { mechanics } from './mechanic.tsx';
 import { later, rules } from './rules.tsx';
 import {
   drafts,
+  focusing,
   keep,
   drop,
   id,
@@ -193,7 +194,9 @@ function entry(at: At, path: Step[], each: Obj, map: Obj) {
         placeholder={WORDS.key}
         placeholderTextColor={ink('dim')}
         style={INPUT}
+        defaultValue={drafts.get(key)}
         onChangeText={(t) => void drafts.set(key, t)}
+        {...focusing(key)}
       />
       {act(WORDS.add, add, undefined, `entry ${key}`)}
     </View>
@@ -263,7 +266,7 @@ function typed(at: At, path: Step[], s: Shape, value: unknown) {
       placeholderTextColor={ink('dim')}
       style={INPUT}
       onChangeText={(t) => void drafts.set(key, t)}
-      onBlur={write}
+      {...focusing(key, write)}
     />
   );
   return keys?.length ? [input, picks(at, path, keys, value)] : input; // a reference's keys, as picks
