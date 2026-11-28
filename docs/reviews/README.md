@@ -10,6 +10,7 @@ of closed work are deleted once their lesson is folded, and linked by permalink
 Reviews before R2 live in the [legacy repository](https://github.com/lorecrafting/lokacore-v2-legacy)
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
+- [Review: dev cartridge_error instead of "save is damaged" (PR #836, loka-hcnlh.100.1)](2026-11-28-loka-hcnlh.100.1-genesis-error-review.md): **APPROVE WITH NOTES**
 - [Review: clock-0 shop worlds and Add dialogue's file (PR #833, loka-hcnlh.100 slice 1)](2026-11-27-hcnlh-100-unplayable-world-review.md): **APPROVE WITH NOTES**
 - [Review: a form write left during another gesture (PR #824, loka-x1frg)](2026-11-27-form-write-during-undo-review.md): **APPROVE WITH NOTES**
 - [Review: Builder Room sheet Join, up/down exits on any level (PR #826, loka-hcnlh.85)](2026-11-27-builder-85-updown-exits-review.md): **APPROVE WITH NOTES**

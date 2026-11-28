@@ -38,8 +38,25 @@ export type At = {
   long?: (path: Step[], value: unknown) => ReactNode; // a long-list field, drawn whole (world.tsx); undefined: typed
   fresh?: (path: Step[], key: string) => unknown; // a map's new entry, when not its least value (world.tsx)
 };
-export const opened = new Set<string>(); // the folded blocks and Add… menus open, by file and path
-export const drafts = new Map<string, string>(); // each typed field, as typed
+// Web reloads the page on each compiled write (App.tsx): what the form held comes back from
+// sessionStorage, saved as the page hides (loka-hcnlh.102 F19); native neither reloads nor saves.
+const FORM = 'loka-build-form';
+const was = JSON.parse(globalThis.sessionStorage?.getItem(FORM) ?? '{}');
+export const opened = new Set<string>(was.opened); // the folded blocks and Add… menus open, by file and path
+export const drafts = new Map<string, string>(was.drafts); // each typed field, as typed
+let focused: string | undefined = was.focused; // the typed field with the cursor, by file and path
+globalThis.addEventListener?.('pagehide', () =>
+  globalThis.sessionStorage?.setItem(
+    FORM,
+    JSON.stringify({ opened: [...opened], drafts: [...drafts], focused }),
+  ),
+);
+/** A typed field's focus: the field that had it when the page hid takes it again on the reload. */
+export const focusing = (key: string, onBlur: () => void) => ({
+  autoFocus: focused === key,
+  onFocus: () => void (focused = key),
+  onBlur: () => (focused === key && (focused = undefined), onBlur()),
+});
 /** A refused write's text, kept for the next try unless newer typing replaced it (a late refusal). */
 export const keep = (key: string, v: string) => drafts.has(key) || void drafts.set(key, v);
 export const id = (at: At, path: Step[]) => `${at.file}:${JSON.stringify(path)}`;

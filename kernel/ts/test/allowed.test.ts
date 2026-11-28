@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { added, allowed, blocked, held } from '../play/card.ts';
 import { contentGraph } from '../play/reach.ts';
-import { turnOn } from '../play/allowed.ts';
+import { lacking, turnOn } from '../play/allowed.ts';
 
 const defs = JSON.parse(
   readFileSync(join(import.meta.dirname, '../../../schemas/source/defs.schema.json'), 'utf8'),
@@ -179,4 +179,13 @@ test('turnOn writes each missing owning capability at its registry version, or n
     turnOn('actions', 'policy', { requires: { capabilities: { policy: 1 } } }),
     undefined,
   ); // none missing
+});
+
+// Break (loka-hcnlh.102 F8): a variant's `when` ({op:'all'}) sent with policy undeclared, refused by the
+// compiler (UNDECLARED_CAPABILITY); or a nested op's owner missed; or a non-policy `op` taken for one.
+test('lacking names the capability each policy op in a value needs and caps lacks', () => {
+  const when = { op: 'all', of: [{ op: 'has_item', item: 'x' }] };
+  assert.deepEqual(lacking([{ path: ['when'], value: when }], {}), ['policy', 'containment']);
+  assert.deepEqual(lacking(when, { policy: 1 }), ['containment']);
+  assert.deepEqual(lacking({ op: 'move', to: 'x' }, {}), []);
 });

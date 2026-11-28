@@ -169,11 +169,10 @@ test("the warden's Combat and Schedule blocks run and write on the showcase", LO
     assert.equal(await run.count(), 0); // one run at a time
     await sheet(p).getByText('no world').waitFor();
     await sheet(p).getByRole('button', { name: 'daily_schedule' }).click();
-    const compiled = p.waitForEvent('load', LONG); // a reload mid-typing drops the hour's draft
+    const compiled = p.waitForEvent('load', LONG);
     await sheet(p).getByRole('button', { name: 'Add hour' }).click();
     await until(() => hours().length === 3, 'Add hour written');
-    await compiled;
-    await sheet(p).getByRole('button', { name: 'daily_schedule' }).click(); // the reload folds it
+    await compiled; // the reload keeps the block open: 'hour 14' below is filled without a re-click (F19)
     assert.deepEqual(hours(), ['0', '13', '14']);
     const hour = sheet(p).getByRole('textbox', { name: 'hour 14' });
     await hour.fill('99');
@@ -280,7 +279,7 @@ test('the Undo chip and Recent put back the file Delete removed', LONG, async ()
     await p.getByRole('button', { name: 'Notebook' }).click();
     await p.getByRole('button', { name: 'Recent', exact: true }).first().click();
     const back = sheet(p)
-      .getByText(/ you · areas\/combat\/reactions\/boar_gore\.json$/)
+      .getByText(/ you · delete areas\/combat\/reactions\/boar_gore\.json$/)
       .first() // the newest: the second Delete
       .locator('xpath=..') // its row
       .getByRole('button', { name: 'Put back' });
