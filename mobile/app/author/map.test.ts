@@ -128,19 +128,29 @@ test('the least zoom makes a cell a touch target; a level too big for it centres
   room('crossroads_inn').onPress();
   assert.deepEqual(ring(), [size.speechBar, ink('fg')], 'in fg on its selected box');
   const g = ground().props;
-  g.onLayout({ nativeEvent: { layout: { width: 572, height: 572 } } }); // 572 / 832 = 44 / 64: it fits
+  g.onLayout({ nativeEvent: { layout: { width: 572, height: 572 } } }); // 13 cells at 44: no cell round
   near(
     mid('crossroads_inn'),
-    { x: 286 + 192 * (44 / 64), y: 286 + 192 * (44 / 64), w: 33 }, // its middle is cell (-2.5, -2.5)
-    'a level that fits at the least zoom centres on its middle',
+    { x: 286, y: 286, w: 33 },
+    'the level without its cell round: centred',
   );
-  room('woodpile').onPress(); // the level's (-9, -9) corner: its ＋ handles stick out one cell
-  g.onLayout({ nativeEvent: { layout: { width: 616, height: 616 } } }); // 14 cells at 44
-  press('Fit'); // cells -10 to 3, middle -3.5: woodpile 5.5 cells before it
-  near(mid('woodpile'), { x: 308 - 5.5 * 44, y: 308 - 5.5 * 44, w: 33 }, 'Fit adds its handles');
-  room('sea_cave').onPress(); // (3, 0), the far edge: cells -9 to 4, middle -2.5; rows middle -3
-  press('Fit');
-  near(mid('sea_cave'), { x: 308 + 5.5 * 44, y: 308 + 3 * 44, w: 33 }, 'and on the far side');
+  g.onLayout({ nativeEvent: { layout: { width: 660, height: 660 } } }); // 15 cells at 44: it fits
+  near(
+    mid('crossroads_inn'),
+    { x: 330 + 3 * 44, y: 330 + 3 * 44, w: 33 }, // the level's middle is cell (-2.5, -2.5)
+    'a level that fits at the least zoom, a cell round it, centres on its middle',
+  );
+  // Breaks: the fit padding only the selection, so a room selected after it (the walker's order)
+  // has its ＋ handles off the ground (woodpile, the (-9, -9) corner: north and west at -53.8).
+  room('woodpile').onPress();
+  const off = sheet()
+    .filter((e) => e.props?.accessibilityLabel?.startsWith('New room '))
+    .filter(
+      ({ props: { style: r } }) =>
+        r.left < 0 || r.top < 0 || r.left + r.width > 660 || r.top + r.height > 660,
+    )
+    .map((e) => e.props.accessibilityLabel);
+  assert.deepEqual(off, [], 'every ＋ handle of a room selected after the fit is on the ground');
   room('crossroads_inn').onPress();
   g.onLayout({ nativeEvent: { layout: { width: SIZE, height: SIZE } } });
 });
@@ -314,10 +324,8 @@ test('Go here lets the map follow the current room again, refitted to the level 
     drawn().filter((k) => room(k).accessibilityLabel.endsWith(', here')),
     ['mill'],
   );
-  for (const key of drawn()) {
-    const { x, y, w } = mid(key);
-    assert.ok(x - w / 2 >= 0 && y >= 0 && x + w / 2 <= SIZE && y <= SIZE, key); // level 1 fits
-  }
+  // level 1 is 7 cells wide, 9 with its cell round: past 384 at 44, so centred on the current room
+  near(mid('mill'), { x: SIZE / 2, y: SIZE / 2, w: 33 }, 'refitted on the current room');
 });
 
 test('a stepped level that loses its rooms falls back; an unplaced room selects from its chip; a vanished one clears', async () => {

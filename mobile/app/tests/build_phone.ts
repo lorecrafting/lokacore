@@ -18,38 +18,48 @@ const ground = (p: Page) =>
   sheet(p)
     .locator('[style*="touch-action: none"]')
     .filter({ has: p.getByRole('button') });
-// Breaks (F4): the default fit centred on the current room, not the selection, so the selected
-// room's ＋ handles sit off the ground; the ground kept at half height when the sheet is full.
+// Breaks (F4): the fit padding only the selection, so a room selected after it, in the walker's
+// order (open the map, then tap), has its ＋ handles off the ground; the ground kept at half height
+// when the sheet is full. Level -2 (6 by 2 cells, 8 by 4 with the cell round) fits the full-height
+// ground at 44 px a cell.
 test(
-  'the map shows the selection with its ＋ handles; Full height grows the ground',
+  'Full height grows the ground; a room selected after the fit shows its ＋ handles',
   LONG,
   async () => {
     const p = await book(390);
-    await p.evaluate(() => localStorage.setItem('loka-build-map', 'larder')); // the selection kept
-    await p.reload();
     await p.getByRole('button', { name: 'Notebook' }).click(LONG);
     await p.getByRole('button', { name: 'Map', exact: true }).first().click();
-    const plus = ground(p).getByRole('button', { name: /^New room / });
-    await plus.first().waitFor();
-    const g = (await ground(p).boundingBox())!;
-    const off: string[] = [];
-    for (const b of await plus.all()) {
-      const r = (await b.boundingBox())!;
-      const inside =
-        r.x >= g.x &&
-        r.y >= g.y &&
-        r.x + r.width <= g.x + g.width &&
-        r.y + r.height <= g.y + g.height;
-      if (!inside) off.push(`${await b.getAttribute('aria-label')} at ${r.x},${r.y}`);
-    }
-    assert.deepEqual(off, [], `ground ${g.x},${g.y} ${g.width}x${g.height}`);
+    await p.getByRole('button', { name: 'Level down' }).click();
+    await p.getByRole('button', { name: 'Level down' }).click();
+    const half = (await ground(p).boundingBox())!.height;
     await p.getByRole('button', { name: 'Full height' }).click();
     await p.waitForFunction((h) => {
       const e = [...document.querySelectorAll('[role=dialog] [style*="touch-action: none"]')].find(
         (d) => d.querySelector('[role=button]'),
       );
       return e && e.getBoundingClientRect().height > h + 100;
-    }, g.height);
+    }, half);
+    const plus = ground(p).getByRole('button', { name: /^New room / });
+    const g = (await ground(p).boundingBox())!;
+    const off: string[] = [];
+    for (const key of ['sapper_cellar', 'drain']) {
+      await ground(p)
+        .getByRole('button', { name: new RegExp(`^${key}, `) })
+        .click();
+      await p.getByText(`${key} — selected`).waitFor();
+      for (const b of await plus.all()) {
+        const r = (await b.boundingBox())!;
+        // 2 px: the map lays out in the ground's border box, so a ＋ in its last cell sits under
+        // the 1 px rule (ponytail: the box ignores the rule; subtract it if handles ever clip more)
+        const inside =
+          r.x >= g.x - 2 &&
+          r.y >= g.y - 2 &&
+          r.x + r.width <= g.x + g.width + 2 &&
+          r.y + r.height <= g.y + g.height + 2;
+        if (!inside) off.push(`${key}: ${await b.getAttribute('aria-label')} at ${r.x},${r.y}`);
+      }
+    }
+    assert.deepEqual(off, [], `ground ${g.x},${g.y} ${g.width}x${g.height}`);
     await p.close();
   },
 );

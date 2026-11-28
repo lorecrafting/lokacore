@@ -71,14 +71,14 @@ function level() {
   return z !== undefined && all.includes(z) ? z : map.levelOf(rooms(), hooks.here(), all[0] ?? 0);
 }
 const extent = () => map.bounds(map.onLevel(rooms(), level()));
-/** The level fitted with the cells round the selection, where its ＋ handles sit; one too big at
- * LEAST is shown at it, centred on the selection, else the current room, when it is there. */
+/** The level fitted with one cell round all its rooms, where any selection's ＋ handles sit; one too
+ * big at LEAST is shown at it, centred on the selection, else the current room, else its middle. */
 function fitted() {
   const shown = map.onLevel(rooms(), level());
-  const sel = shown.find((r) => r.key === selected)?.at;
-  const at = sel ?? shown.find((r) => r.key === hooks.here())?.at;
-  const ring = sel ? [-1, 1].map((d) => ({ at: { ...sel, x: sel.x + d, y: sel.y + d } })) : [];
-  const b = map.bounds([...shown, ...ring] as map.MapRoom[]);
+  const at = (shown.find((r) => r.key === selected) ?? shown.find((r) => r.key === hooks.here()))
+    ?.at;
+  const e = map.bounds(shown);
+  const b = { x0: e.x0 - M.cell, y0: e.y0 - M.cell, x1: e.x1 + M.cell, y1: e.y1 + M.cell };
   if (!at || map.fit(b, box, 0).zoom >= LEAST) return map.fit(b, box, LEAST);
   const c = map.centre(at);
   return { zoom: LEAST, x: box.w / 2 - c.x * LEAST, y: box.h / 2 - c.y * LEAST };
