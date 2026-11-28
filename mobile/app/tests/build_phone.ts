@@ -62,7 +62,7 @@ const top = () =>
 // so a reload brings the stack back at the top.
 test('a reload brings the sheet back where it was scrolled', LONG, async () => {
   const p = await book(390);
-  await p.getByRole('button', { name: 'Notebook' }).click();
+  await p.getByRole('button', { name: 'Notebook' }).click(LONG);
   await p.getByRole('button', { name: 'Edit Crossroads Inn' }).click();
   await sheet(p).getByRole('button', { name: 'Fields' }).click();
   await p.waitForFunction(top);

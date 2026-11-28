@@ -115,13 +115,13 @@ test('a tap selects and plays nothing; Go here starts in that room, Sheet opens 
   );
 });
 
-test('the least zoom makes a cell a touch target; a level too big for it centres on the current room', () => {
+test('the least zoom makes a cell a touch target; a level too big for it centres on the selection', () => {
   press('Fit'); // level 0: 13 cells, 384 / 832 under 44 / 64
-  const c = mid('crossroads_inn'); // (0, 0): centred
+  const c = mid('smithy'); // the selection, from the tap above: centred
   near(c, { x: SIZE / 2, y: SIZE / 2, w: (48 * 44) / 64 }, 'fit stops at the least zoom');
-  assert.equal(room('crossroads_inn').style.width, size.touch, 'the button is the cell');
+  assert.equal(room('smithy').style.width, size.touch, 'the button is the cell');
   press('Zoom out');
-  near(mid('crossroads_inn'), c, 'zoom out stops there too');
+  near(mid('smithy'), c, 'zoom out stops there too');
   const ring = () => [box('crossroads_inn').borderWidth, box('crossroads_inn').borderColor];
   assert.deepEqual(ring(), [size.speechBar, ink('action')], 'the current room is ringed');
   assert.equal(box('smithy').borderWidth, size.rule);
@@ -134,6 +134,10 @@ test('the least zoom makes a cell a touch target; a level too big for it centres
     { x: 286 + 192 * (44 / 64), y: 286 + 192 * (44 / 64), w: 33 }, // its middle is cell (-2.5, -2.5)
     'a level that fits at the least zoom centres on its middle',
   );
+  room('woodpile').onPress(); // the level's (-9, -9) corner: its ＋ handles stick out a cell
+  press('Fit');
+  near(mid('woodpile'), { x: 286, y: 286, w: 33 }, 'too big with the handles: centred');
+  room('crossroads_inn').onPress();
   g.onLayout({ nativeEvent: { layout: { width: SIZE, height: SIZE } } });
 });
 

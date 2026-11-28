@@ -75,10 +75,9 @@ const extent = () => map.bounds(map.onLevel(rooms(), level()));
  * LEAST is shown at it, centred on the selection, else the current room, when it is there. */
 function fitted() {
   const shown = map.onLevel(rooms(), level());
-  const at = (shown.find((r) => r.key === selected) ?? shown.find((r) => r.key === hooks.here()))
-    ?.at;
-  const ring =
-    selected && at ? [-1, 1].map((d) => ({ at: { ...at, x: at.x + d, y: at.y + d } })) : [];
+  const sel = shown.find((r) => r.key === selected)?.at;
+  const at = sel ?? shown.find((r) => r.key === hooks.here())?.at;
+  const ring = sel ? [-1, 1].map((d) => ({ at: { ...sel, x: sel.x + d, y: sel.y + d } })) : [];
   const b = map.bounds([...shown, ...ring] as map.MapRoom[]);
   if (!at || map.fit(b, box, 0).zoom >= LEAST) return map.fit(b, box, LEAST);
   const c = map.centre(at);
