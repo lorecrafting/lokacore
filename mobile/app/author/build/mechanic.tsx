@@ -25,7 +25,8 @@ const turn = (at: At, start: (k: string) => unknown, k: string, on: Write) => ()
   const empty = value === undefined && id(at, [k]); // revealed before the write: web reloads on it
   void run(async () => {
     const why = field.length ? at.gate?.(field[0]![2]) : undefined;
-    if (why) return why; // the field's write refused: the capability is not turned on either
+    const caps = on[2].map((o) => String(o.path.at(-1))); // the capabilities this turns on
+    if (why && why !== WORDS.needs(caps)) return why; // refused for more: neither is written
     if (empty) reveal(empty, true);
     return ed.change(on, ...field).catch((e) => (empty && reveal(empty, false), Promise.reject(e)));
   });

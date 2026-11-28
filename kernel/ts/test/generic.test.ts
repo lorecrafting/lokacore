@@ -105,6 +105,14 @@ test('a new field starts at its least value: an open object {}, a list [], a str
   assert.equal(least(str, defs), undefined);
 });
 
+// Break (loka-hcnlh.102 F11): a new resource_starts entry written at its minimum, -2147483648.
+test('a number starts at 0 when its range holds 0, else at the bound nearest 0', () => {
+  const int = { type: 'integer', minimum: -2147483648, maximum: 2147483647 };
+  assert.equal(least(ref('Int'), { Int: int }), 0);
+  assert.equal(least({ type: 'integer', minimum: 2 }, defs), 2);
+  assert.equal(least({ type: 'integer', minimum: -5, maximum: -1 }, defs), -1);
+});
+
 test("a picked branch's required fields start at their least; present ones are kept", () => {
   const o = { type: 'object', allOf: [{}] };
   const branches = [
@@ -137,5 +145,22 @@ test('a scalar takes the branch of its own type before an untyped one', () => {
   assert.deepEqual(
     [true, 3, 'k'].map((v) => branchOf(factValue, v)),
     [2, 1, 0],
+  );
+});
+
+// Break (loka-hcnlh.102 F6, F13): a union tagged by `in` (an item's location) or `type` (a scene step)
+// read as untagged: an await_ack step drawn as narrate, and npc picked over room posting {in: room}.
+test('a branch named by `in` or `type` is the one its value names; picking another writes its tag', () => {
+  const tagged = (k: string, c: string, f?: string) => ({
+    type: 'object',
+    properties: { [k]: { const: c }, ...(f && { [f]: str }) },
+    required: [k, ...(f ? [f] : [])],
+  });
+  const steps = [tagged('type', 'narrate', 'text'), tagged('type', 'await_ack')];
+  assert.equal(branchOf(steps, { type: 'await_ack' }), 1);
+  const location = [tagged('in', 'room', 'room'), tagged('in', 'npc', 'npc')];
+  assert.equal(
+    (picked(location, 1, { in: 'room', room: 'hall' }, defs) as { in: string }).in,
+    'npc',
   );
 });

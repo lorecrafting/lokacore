@@ -195,6 +195,22 @@ export const blocked = (
       needs: !!NEEDS[`${kind}.${f}`],
     }));
 
+// each policy op to its owning capability (refs.ex `owners`): no other source field names one as its `op`
+const POLICY = new Map(REGISTRY.flatMap((c) => (c.policies ?? []).map((p) => [p, c.key])));
+
+/** The capabilities `caps` lacks that a policy op in `value` needs: the compiler's UNDECLARED_CAPABILITY. */
+export const lacking = (value: unknown, caps: object) => {
+  const out = new Set<string>();
+  const walk = (v: unknown) => {
+    if (!v || typeof v !== 'object') return;
+    const key = POLICY.get((v as Obj).op as string);
+    if (key && !Object.hasOwn(caps, key)) out.add(key);
+    Object.values(v).forEach(walk);
+  };
+  walk(value);
+  return [...out];
+};
+
 // rjsf names an added map row `newKey`, which requires.capabilities refuses (requires.ex:52
 // UNKNOWN_CAPABILITY): the row takes the registry's first portable capability not yet listed, at its version
 export const capabilityRow = (doc: Obj) => {
