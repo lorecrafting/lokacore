@@ -142,3 +142,50 @@ test('a word field holding a lone ~ is empty, its placeholder naming it unwritte
   const f = s.shown().find((x) => x.props?.accessibilityLabel === 'name' && x.props.onBlur);
   assert.deepEqual([f?.props.defaultValue, f?.props.placeholder], ['', 'Unwritten: name']);
 });
+
+// Breaks (loka-hcnlh.102 F8, F11): a variant's `when` offered live with policy undeclared, its {op:'all'}
+// sent and refused by the compiler; the grey silent on why; a required field's option unmarked.
+test('Add… greys a field whose policy op cartridge.json lacks, and marks a required field', async () => {
+  const caps = Object.fromEntries(every.filter(([k]) => k !== 'policy'));
+  files.set('cartridge.json', { requires: { capabilities: caps } });
+  (story(
+    api,
+    () => {},
+    () => {},
+    () => {},
+  ),
+    await settle()); // a new /story reads cartridge.json again
+  const doc = { shop: {}, description_variants: [{ description: '~' }] };
+  const s = await opened('npcs/variants.json', doc);
+  const id = (...p: unknown[]) => `npcs/variants.json:${JSON.stringify(p)}`;
+  for (const p of [['shop'], ['description_variants'], ['description_variants', 0]])
+    await s.press(`fold ${id(...p)}`);
+  (await s.press(`add ${id('shop', '+')}`),
+    await s.press(`add ${id('description_variants', 0, '+')}`));
+  const option = (k: string, ...p: unknown[]) =>
+    s.shown().find((x) => x.key === `add ${k} ${id(...p, '+')}`);
+  const when = option('when', 'description_variants', 0);
+  assert.deepEqual(
+    [when.props.disabled, words(when).includes('needs policy in cartridge.json')],
+    [true, true],
+  );
+  assert.ok(words(option('resource', 'shop')).startsWith('resource (required)'));
+  const plain = words(option('buy_discount', 'shop'));
+  assert.ok(plain.startsWith('buy_discount') && !plain.includes('(required)'));
+});
+
+test('a root policy branch whose op cartridge.json lacks is not sent, the gate saying why', async () => {
+  const caps = Object.fromEntries(every.filter(([k]) => k !== 'containment'));
+  files.set('cartridge.json', { requires: { capabilities: caps } });
+  (story(
+    api,
+    () => {},
+    () => {},
+    () => {},
+  ),
+    await settle());
+  const s = await opened('barriers/gate.json', { opens_when: { op: 'all', of: [] } });
+  await s.press('branch 4'); // has_item, a containment op
+  await settle();
+  assert.ok(words(s.shown()).includes('needs containment in cartridge.json'));
+});

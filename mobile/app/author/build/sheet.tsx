@@ -1,6 +1,6 @@
 // The sheet stack's host (docs/system/book-ui.md#author-mode; design §5): the registry of sheet
 // kinds, the frame with its breadcrumb and Back, and the scrolled body. Build.tsx owns the stack.
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { focusTitle } from '../../book/title.ts';
 import { motion, size, space, type } from '../../book/tokens.ts';
@@ -36,8 +36,8 @@ export const stepBack = (id: string) => {
 };
 /** Build.tsx hands in `swap`: the top sheet becomes `id`, the stack does not grow (Flow re-centring). */
 export const stack = { swap: (_id: string) => {} };
-/** The phone sheet's raise to full height (Frame sets it; docked, nothing): a long-list field's focus. */
-export const raise = { full: () => {} };
+/** The phone sheet's raise to full height (Frame sets both; docked, nothing); `on` while it is. */
+export const raise = { full: () => {}, on: false };
 const titled = (id: string) => {
   const [s, arg] = parts(id);
   return s?.title(arg) ?? id;
@@ -133,18 +133,23 @@ export function Foot({ file }: { file: string }) {
 }
 /** The open sheet, scrolled back to where it was when it is drawn again after a reload. */
 export function Sheet({ open, saved }: Stack) {
-  const scroller: { current: ScrollView | null } = { current: null };
-  let restoring = true; // once per drawing: later size changes keep the author's place
+  const scroller = useRef<ScrollView>(null); // one across renders: a body's rows redraw it
+  // Restored on each size change till the first scroll, its own or the author's: a body loads its
+  // rows after its first drawing. ponytail: a restore clamped short of the place by a part-loaded
+  // body stops there; keep scrolling past such a scroll if a sheet loads in steps.
+  const want = useRef(open.scroll);
   return (
     <ScrollView
       ref={scroller}
       // A sheet is card paper (§5).
       style={[StyleSheet.absoluteFill, { backgroundColor: ink('card') }]}
-      onContentSizeChange={() => {
-        if (restoring) scroller.current?.scrollTo({ y: open.scroll, animated: false });
-        restoring = false;
+      onContentSizeChange={() =>
+        want.current && scroller.current?.scrollTo({ y: want.current, animated: false })
+      }
+      onScroll={(e) => {
+        want.current = undefined;
+        saved({ ...open, scroll: e.nativeEvent.contentOffset.y });
       }}
-      onScroll={(e) => saved({ ...open, scroll: e.nativeEvent.contentOffset.y })}
     >
       {(([s, arg]) => (
         <>
@@ -197,7 +202,7 @@ export function Grip({
 export function Frame({ open, saved, back }: Stack & { back: () => void }) {
   const docked = useWindowDimensions().width >= DOCK.at;
   const [full, grow] = useState(false);
-  raise.full = () => grow(true); // docked, the sheet ignores full
+  [raise.full, raise.on] = [() => grow(true), full]; // docked, the sheet ignores full
   const [ids, titles] = [open.sheets!, open.sheets!.map(titled)];
   return (
     <View
