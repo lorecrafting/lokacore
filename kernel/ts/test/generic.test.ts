@@ -139,3 +139,20 @@ test('a scalar takes the branch of its own type before an untyped one', () => {
     [2, 1, 0],
   );
 });
+
+// Break (loka-hcnlh.102 F6, F13): a union tagged by `in` (an item's location) or `type` (a scene step)
+// read as untagged: an await_ack step drawn as narrate, and npc picked over room posting {in: room}.
+test('a branch named by `in` or `type` is the one its value names; picking another writes its tag', () => {
+  const tagged = (k: string, c: string, f?: string) => ({
+    type: 'object',
+    properties: { [k]: { const: c }, ...(f && { [f]: str }) },
+    required: [k, ...(f ? [f] : [])],
+  });
+  const steps = [tagged('type', 'narrate', 'text'), tagged('type', 'await_ack')];
+  assert.equal(branchOf(steps, { type: 'await_ack' }), 1);
+  const location = [tagged('in', 'room', 'room'), tagged('in', 'npc', 'npc')];
+  assert.equal(
+    (picked(location, 1, { in: 'room', room: 'hall' }, defs) as { in: string }).in,
+    'npc',
+  );
+});

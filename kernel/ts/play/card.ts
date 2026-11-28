@@ -209,17 +209,17 @@ export function placement(doc: Obj, dir: string): { kind: string; key?: unknown 
 }
 
 const typeOf = (v: unknown) => (Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v);
-// the key a branch names itself by: a Step or Policy `op`, a trigger's `event`, a check's or target's `kind`
+// a branch's naming key: an `op`, a trigger's `event`, a check's `kind`, a step's `type`, a place's `in`
+const TAGS = ['op', 'event', 'kind', 'type', 'in'];
 const tagOf = (branches: Obj[]) =>
-  ['op', 'event', 'kind'].find((k) => branches.some((b) => constOf(b, k) !== undefined));
+  TAGS.find((k) => branches.some((b) => constOf(b, k) !== undefined));
 const constOf = (branch: Obj | undefined, k: string | undefined): unknown =>
   k === undefined ? undefined : (branch?.properties as any)?.[k]?.const;
 
 /**
- * The branch of a union (`anyOf`, `oneOf`) that `value` is in: the one whose tag const (`op`,
- * `event`, `kind`) it names; for a value naming no tag (an `extends` partial's `{chance: 70}`),
- * the first branch declaring all its fields; else the first untagged one its type fits (a
- * `$ref Step` beside `wait`); -1 for none.
+ * The branch of a union (`anyOf`, `oneOf`) that `value` is in: the one whose `TAGS` const it names; for
+ * a value naming no tag (an `extends` partial's `{chance: 70}`), the first branch declaring all its
+ * fields; else the first untagged one its type fits (a `$ref Step` beside `wait`); -1 for none.
  */
 export function branchOf(branches: Obj[], value: unknown): number {
   if (value === undefined) return -1;
