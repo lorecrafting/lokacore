@@ -8,7 +8,6 @@ import { space } from '../book/tokens.ts';
 
 const { story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
-const { WORDS } = await import('./build/form.tsx');
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
 
 const root = new URL('../../../', import.meta.url);
@@ -167,10 +166,26 @@ test('Add… greys a field whose policy op cartridge.json lacks, and marks a req
     s.shown().find((x) => x.key === `add ${k} ${id(...p, '+')}`);
   const when = option('when', 'description_variants', 0);
   assert.deepEqual(
-    [when.props.disabled, words(when).includes(WORDS.needs(['policy']))],
+    [when.props.disabled, words(when).includes('needs policy in cartridge.json')],
     [true, true],
   );
-  assert.ok(words(option('resource', 'shop')).startsWith(`resource ${WORDS.required}`));
+  assert.ok(words(option('resource', 'shop')).startsWith('resource (required)'));
   const plain = words(option('buy_discount', 'shop'));
-  assert.ok(plain.startsWith('buy_discount') && !plain.includes(WORDS.required));
+  assert.ok(plain.startsWith('buy_discount') && !plain.includes('(required)'));
+});
+
+test('a root policy branch whose op cartridge.json lacks is not sent, the gate saying why', async () => {
+  const caps = Object.fromEntries(every.filter(([k]) => k !== 'containment'));
+  files.set('cartridge.json', { requires: { capabilities: caps } });
+  (story(
+    api,
+    () => {},
+    () => {},
+    () => {},
+  ),
+    await settle());
+  const s = await opened('barriers/gate.json', { opens_when: { op: 'all', of: [] } });
+  await s.press('branch 4'); // has_item, a containment op
+  await settle();
+  assert.ok(words(s.shown()).includes('needs containment in cartridge.json'));
 });

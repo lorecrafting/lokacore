@@ -98,13 +98,11 @@ function claims(kind: string, doc: Record<string, unknown>) {
   return (f: string) => by[(REGISTRY as Record<string, Row>)[`${kind}.${f}`]?.book?.edit ?? ''];
 }
 
-/** A nested write whose policy op cartridge.json does not declare is not sent (allowed.ts `lacking`); a
- * root field's capabilities are Add mechanic…'s, which turns them on (mechanic.tsx `turn`). A dialogue's
+/** A write whose policy op cartridge.json does not declare is not sent (allowed.ts `lacking`). A dialogue's
  * writes pass the compiler's dialogue rules first (choice.ts `refuseNew`, the panel's useGated): a write
  * that adds a refusal is not sent; one whose ops do not apply is left to the server. */
 const gate = (kind: string, doc: unknown) => (o: Ops) => {
-  const nested = o.filter((w) => w.path.length > 1);
-  const lack = cart ? lacking(nested, cart.doc.requires?.capabilities ?? {}) : [];
+  const lack = cart ? lacking(o, cart.doc.requires?.capabilities ?? {}) : [];
   if (lack.length) return WORDS.needs(lack);
   if (kind !== 'dialogues') return undefined;
   const after = structuredClone(doc) as Record<string, unknown>;
