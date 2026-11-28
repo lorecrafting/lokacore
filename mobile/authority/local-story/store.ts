@@ -123,15 +123,38 @@ export function load(db: Db, fresh: World, first: () => Meta, dev = false) {
     const rng = JSON.parse(h.rng!);
     const [parent, seed, pin] = [m.parent, m.seed, m.pin].map((v) => JSON.parse(v as string));
     if ([rng, seed].some((r) => validate('RngState', r).length)) return undefined; // no RNG state
-    const world = hydrate(fresh, { ...state, clock: h.clock, rng } as World['state'], true);
-    if (!world || !restorable(world)) return undefined;
-    const meta = { ...m, parent, seed, pin } as Meta;
-    receiptRecovery(fresh, world, db, meta, h.revision, dev);
-    return saved(world, h.revision, meta, db);
+    return restored(
+      fresh,
+      { ...state, clock: h.clock, rng },
+      h.revision,
+      { ...m, parent, seed, pin } as Meta,
+      db,
+      dev,
+    );
   } catch (e) {
     if (unreadable(e)) return undefined;
     throw e;
   }
+}
+
+/** In dev a parsed save the cartridge cannot restore is the cartridge's fault, not a damaged save (save.md). */
+export class CartridgeError extends Error {}
+
+function restored(fresh: World, state: object, revision: number, meta: Meta, db: Db, dev: boolean) {
+  const world = hydrate(fresh, state as World['state'], true);
+  if (!world || !restorable(world)) {
+    if (dev) throw new CartridgeError('the saved world does not fit the cartridge');
+    throw new SyntaxError('malformed JSON: the saved world does not fit the cartridge');
+  }
+  try {
+    receiptRecovery(fresh, world, db, meta, revision, dev);
+  } catch (e) {
+    // In dev a check of ours failing on rows that parse is the cartridge's (save.md); JSON.parse's
+    // and SQLite's own "malformed JSON" (a row that does not parse) stay the save's.
+    if (!dev || !/^malformed JSON: /.test((e as Error)?.message)) throw e;
+    throw new CartridgeError((e as Error).message);
+  }
+  return saved(world, revision, meta, db);
 }
 
 function firstSave(db: Db, fresh: World, meta: Meta) {
@@ -189,10 +212,13 @@ function saved(world: World, revision: number, meta: Meta, db: Db) {
 // them; expo-sqlite's wording is checked on the phone (S6b), its error codes if it differs.
 /** True when a saved row is unusable. Never a TypeError: a bug in our code must not offer to wipe a save. */
 export const unreadable = (e: unknown) =>
-  e instanceof SyntaxError || /malformed JSON/.test(String(e));
+  !(e instanceof CartridgeError) && (e instanceof SyntaxError || /malformed JSON/.test(String(e)));
 
 /** True when SQLite reports the file is not a database or a page of it corrupt, not bad JSON (OFF-07). */
-export const corrupt = (e: unknown) => /file is not a database|malformed(?! JSON)/.test(String(e));
+// A dev cartridge_error's text may say "malformed": the files are at fault, not the save.
+export const corrupt = (e: unknown) =>
+  ((e as Error)?.cause as { kind?: string } | undefined)?.kind !== 'cartridge_error' &&
+  /file is not a database|malformed(?! JSON)/.test(String(e));
 
 /**
  * Makes the save `fresh` at revision 0 under the identity `meta`, with no receipts, in one
