@@ -185,7 +185,11 @@ test('a forged receipt at either shop, or naming no shop, is save_corrupt', (t) 
   const dir = scratchDir(t);
   const forgeries: [number, (command: any, response: any) => void][] = [
     [1, (_, response) => (response.narration = [{ key: 'shop.sold' }])],
-    [2, (_, response) => (response.narration = [{ key: 'commerce.sold' }])],
+    [
+      2,
+      (_, response) =>
+        (response.narration = [{ key: 'commerce.sold', participants: { actor: initial.body } }]),
+    ],
     [
       2,
       (_, response) =>

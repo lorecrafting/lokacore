@@ -71,9 +71,9 @@ test('each batch holds only the lines new since the last screen', () => {
   assert.equal(said().text, 'The yard is wet. A crow lands.');
 });
 
-// Breaks (loka-x6t.124): an own buy merged into "(2 times)" adds no log line, so the second buy on
-// the chandler's page is never read. The chandler's authored bought line is the same words for
-// every item (loka-hcnlh.116), so two buys always say the same line.
+// Breaks (loka-x6t.124): a buy line equal to the last one is not read again, so the second buy on
+// the chandler's page is silent. The chandler's authored bought line is the same words for every
+// item (loka-hcnlh.116). The quiet merged re-read returns with the generic-line fallback follow-up.
 test('two equal buys on a shop page are each read in full', () => {
   const b = book(showcase as never);
   for (const d of ['down', 'north']) b.go(d);
