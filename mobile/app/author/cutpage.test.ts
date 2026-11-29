@@ -102,14 +102,19 @@ test('outside Build a double-click opens the line it picked', async () => {
 });
 
 // Breaks: the walk keys (page.ts) landing on the page's outer Text, which takes no press, so `}`
-// stops there and Enter opens nothing; a one-line page drawn as rows, not as the press it is.
+// stops there and Enter opens nothing; an opened line not keeping its own drawn height (19.4); a
+// one-line page drawn as rows, not as the press it is.
 test("the walk lands on each line's press, which Enter opens; a one-line page is one press", async () => {
   const own = line({ children: WORDS } as any);
   const kids = (own.children as any[])[1].filter((k: any) => k?.props);
   const refs = [own.ref, ...kids.map((k: any) => k.props.ref ?? k.ref)];
   const props = new Map([own, ...kids.map((k: any) => k.props)].map((p, i) => [{ i }, p]));
   for (const n of props.keys())
-    refs[n.i]({ ...n, compareDocumentPosition: (o: any) => (o.i > n.i ? 4 : 2) });
+    refs[n.i]({
+      ...n,
+      compareDocumentPosition: (o: any) => (o.i > n.i ? 4 : 2),
+      getBoundingClientRect: () => ({ height: 20 * (n.i + 1) }), // the page 20, line i 20 * (i + 2)
+    });
   const walked = walkable(false).map((n: any) => props.get([...props.keys()][n.i]));
   assert.equal(walked.length, LINES.length, 'each line walked, the page not');
   for (const [i, p] of walked.entries()) {
@@ -119,6 +124,8 @@ test("the walk lands on each line's press, which Enter opens; a one-line page is
     p.onKeyDown({ key: 'Enter', target: t, currentTarget: t, preventDefault() {} });
     await tick();
     assert.deepEqual(asked.at(-1), [`/line?key=${enc(PAGE)}&words=${enc(LINES[i])}`, undefined]);
+    const input = drawn().find((n) => n.type === 'TextInput');
+    assert.equal(input.props.style.at(-1).height, 20 * (i + 2), "line i's drawn height, kept");
     shut();
   }
   refs.forEach((r) => r(null));
