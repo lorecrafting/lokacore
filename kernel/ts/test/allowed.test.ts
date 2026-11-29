@@ -139,7 +139,7 @@ test('an added capacity starts at the items the compiled graph places inside, at
 // the author did not pick: the one a shop is paid in is conserved, gain 0 and no regen (commerce.ex funded?).
 test("an added shop starts with its text keys and its cartridge's one conserved resource", () => {
   const shop = (resources: object) =>
-    added({}, 'shop', defs, 'source.NpcDefinition', 0, resources as Record<string, object>)?.shop;
+    added({}, 'shop', defs, 'source.NpcDefinition', 0, resources as never)?.shop;
   const coin = { minimum: 0, maximum: 99, start: 0, gain: 0 };
   const hp = { minimum: 0, maximum: 20, start: 20, gain: 5 };
   const t = { prose: '~' };
