@@ -46,3 +46,30 @@
    - Cause: a Build click on a row now reads one line's `textContent`.
    - Scenario: a room is bound to identical words, so the panel selects the room key, and Alt-click opens the room's file. Nothing is written.
 - Accepted as the PR's own open items: duplicate line words get a 400; "Keep mine" does not re-find the line; a line field takes the default height; drawn and said lines are split separately.
+
+## Re-check: fix round `13664ef9..4bf824d96`
+
+- Reviewed at `4bf824d96665473168f5bd0a1889834ddb297884`, commits 445c76fc9, 6259b6b89, 4bf824d96 only. Excluded: the designer's doc commit 4e62b32b2 and the merge 090465923.
+- CI at the head (`gh run list --commit 4bf824d96…`): graph-diff, ci and book-e2e all succeeded.
+- Focused files green: `cutpage`, `field`, `page`, `talk`, `build` and `wide` tests.
+
+### Dispositions
+
+1. **Blocker 1 fixed.**
+   - `mobile/app/author/page.test.ts:155` drives `lineAt` through a stubbed `getSelection`/`createRange`.
+   - Red with `page.ts:53` changed to `length`, and red with `return 0`.
+   - The comment on `cutpage.test.ts:91` no longer claims to cover `lineAt`.
+2. **Should-fix 2 fixed.**
+   - Each row registers its own walk box (`field.tsx:145`, `pagelines.tsx:52`). The page's outer box is now flagged out of `walkable()` (`field.tsx:148`, `label || many`).
+   - `cutpage.test.ts:105` checks that each walked element is a button whose Enter asks `/line` for its own line. It also checks that a one-line page keeps its single press.
+   - Each of these breaks turns the test red:
+     - the outer box walked again;
+     - a row's `ref` dropped;
+     - `many` without the newline check (the earlier surviving mutant).
+   - Non-page lines are unchanged: their call is still `box(key, blank, label)`. Flagging every box as a label turns `build`/`wide` red.
+3. **Designer height should-fix fixed.**
+   - `field.tsx:199` measures line i's own box.
+   - `cutpage.test.ts` asserts the opened field keeps line i's height. Red with `boxes.get(key)`.
+4. **Nit 3** (`panel.tsx:226`): left open, as agreed.
+
+Verdict: **APPROVE WITH NOTES** (nit 3 open).
