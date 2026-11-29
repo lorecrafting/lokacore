@@ -39,16 +39,17 @@ export const pressed = (said: string, marked: boolean, run: () => void) => ({
 });
 
 /** A many-line page's drawn lines, each its own Text: a press that opens it (`edit(i)`), or the
- * open field `[i, field]` in place of line `i`. */
+ * open field `[i, field]` in place of line `i`. `walk(i)` is line i's ref: the walk keys land on it. */
 export function rows(
   shown: string,
   marked: boolean,
   edit: (i: number) => void,
+  walk: (i: number) => (n: never) => void,
   [at, field]: readonly [number?, ReactNode?] = [], // none open
 ) {
   return shown.split('\n').flatMap((w, i) => [
     i > 0 && '\n',
-    <Text key={i} {...(i === at ? {} : pressed(w, marked, () => edit(i)))}>
+    <Text key={i} ref={walk(i)} {...(i === at ? {} : pressed(w, marked, () => edit(i)))}>
       {i === at ? field : w}
     </Text>,
   ]);

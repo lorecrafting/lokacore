@@ -142,9 +142,10 @@ function editable(h: Hooks, p: Props, key: string, shown: string, blank: boolean
   const press = () => void edit(h, key);
   const opened =
     field?.key === key && field.at && ([field.i!, open(h, field, field.at, name, p)] as const);
-  const lines = many && rows(shown, marked, (i) => edit(h, key, i), opened || undefined);
+  const walk = (i: number) => box(`${key}\n${i}`, false, false); // each line, not the page, walked
+  const lines = many && rows(shown, marked, (i) => edit(h, key, i), walk, opened || undefined);
   const own = {
-    ref: box(key, blank, label), // 19.4
+    ref: box(key, blank, label || many), // 19.4
     style: [p.style, blank && !label && BLANK, marked && MARKED],
     children: [
       PAGE.test(key) && (

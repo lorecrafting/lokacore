@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { nodes } from '../book/__tests__/combat-book.test.ts'; // the React Native stand-ins
 import { bind } from './prose_rules.ts';
 
-const { attach, go, heard, line, opens, shut } = await import('./build/field.tsx');
+const { attach, go, heard, line, opens, shut, walkable } = await import('./build/field.tsx');
 const PAGE = 'scene.dawn.steps.0.text';
 const ROOM = 'room.loft.description';
 const LINES = ['Mist rises.', 'A bell rings.', 'The road waits.'];
@@ -88,8 +88,8 @@ test("the page's unconfirmed mark is on every line; a Checks row opens its first
   asked.length = 0;
 });
 
-// Breaks: a double-click outside Build (page.ts `lineAt`) on line 2 opening line 0, so its save
-// rewrites the page's first line.
+// Breaks: opens(words, i) outside Build ignoring its line i (page.ts `lineAt` finds i:
+// author/page.test.ts), so its save rewrites the page's first line.
 test('outside Build a double-click opens the line it picked', async () => {
   building = false;
   answers = [[200, at(2)]];
@@ -98,6 +98,34 @@ test('outside Build a double-click opens the line it picked', async () => {
   assert.deepEqual(asked.at(-1), [`/line?key=${enc(PAGE)}&words=${enc(LINES[2])}`, undefined]);
   shut();
   building = true;
+  asked.length = 0;
+});
+
+// Breaks: the walk keys (page.ts) landing on the page's outer Text, which takes no press, so `}`
+// stops there and Enter opens nothing; a one-line page drawn as rows, not as the press it is.
+test("the walk lands on each line's press, which Enter opens; a one-line page is one press", async () => {
+  const own = line({ children: WORDS } as any);
+  const kids = (own.children as any[])[1].filter((k: any) => k?.props);
+  const refs = [own.ref, ...kids.map((k: any) => k.props.ref ?? k.ref)];
+  const props = new Map([own, ...kids.map((k: any) => k.props)].map((p, i) => [{ i }, p]));
+  for (const n of props.keys())
+    refs[n.i]({ ...n, compareDocumentPosition: (o: any) => (o.i > n.i ? 4 : 2) });
+  const walked = walkable(false).map((n: any) => props.get([...props.keys()][n.i]));
+  assert.equal(walked.length, LINES.length, 'each line walked, the page not');
+  for (const [i, p] of walked.entries()) {
+    assert.equal(p.accessibilityRole, 'button', 'a walked line takes focus (RN-web: a button)');
+    answers = [[200, at(i)]];
+    const t = {};
+    p.onKeyDown({ key: 'Enter', target: t, currentTarget: t, preventDefault() {} });
+    await tick();
+    assert.deepEqual(asked.at(-1), [`/line?key=${enc(PAGE)}&words=${enc(LINES[i])}`, undefined]);
+    shut();
+  }
+  refs.forEach((r) => r(null));
+  const ONE = 'scene.dawn.steps.1.text';
+  said.set(ONE, 'Rain.');
+  bind(seen, 'Rain.', ONE);
+  assert.equal(line({ children: 'Rain.' } as any).accessibilityLabel, 'Rain., edit');
   asked.length = 0;
 });
 
