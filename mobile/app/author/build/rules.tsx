@@ -5,14 +5,17 @@
 // fields (generic.ts `picked`); a `wait` item gets the divider before the rules that run later (`later`).
 // Labels are placeholders.
 import { Text, View } from 'react-native';
-import { branchOf, constraintOnly } from '../../../../kernel/ts/play/card.ts';
-import { picked } from '../../../../kernel/ts/play/generic.ts';
+import { branchOf, constraintOnly, plain } from '../../../../kernel/ts/play/card.ts';
+import { picked, resolve } from '../../../../kernel/ts/play/generic.ts';
 import { offered } from '../../../../kernel/ts/play/rules.ts';
 import { titles } from '../../../../kernel/ts/play/ui_schema.ts';
+import { pickable, reachable } from '../../../../kernel/ts/play/world_card.ts';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { field } from './form.tsx';
 import { id, set, type At, type Obj, type Step } from './formwrite.ts';
+import { reveal } from './reveal.ts';
+import { known } from './room.tsx';
 import { row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 
@@ -34,11 +37,21 @@ export const later = (at: At, path: Step[], value: unknown) =>
     </View>
   ) : null;
 
+/** A branch switch's write; a required field it could not seed (no npc yet) is drawn open, not behind Add…. */
+function switched(at: At, path: Step[], branch: Obj, v: unknown) {
+  const req = (resolve(branch, at.defs, [])?.[0].required ?? []) as string[];
+  for (const f of req) if (plain(v) && !Object.hasOwn(v, f)) reveal(id(at, [...path, f]), true);
+  set(at, path, v);
+}
+
 /** A union's branch picker (titled as the panel's), then the picked branch's own fields. */
 export function rules(at: At, path: Step[], branches: Obj[], value: unknown) {
   if (constraintOnly(branches)) return null; // the compiler reports a missing or second subject
   const i = branchOf(branches, value);
   const names = titles(branches, at.defs as never);
+  // a reference's first key (the first room, npc…), as world.tsx offers them: no field reads at.pick here
+  const key = (f: string) =>
+    pickable([...path, f], reachable(known.nodes, known.story, at.file), {})?.keys[0];
   const kind = (at.kind ?? '').replace(/s$/, ''); // the file's dir is its node kind plural (`reactions`)
   return [
     <View key={`pick ${id(at, path)}`} style={row}>
@@ -46,7 +59,7 @@ export function rules(at: At, path: Step[], branches: Obj[], value: unknown) {
         j === i || offered(branches[j] as never, kind)
           ? act(
               n,
-              () => set(at, path, picked(branches, j, value, at.defs)),
+              () => switched(at, path, branches[j], picked(branches, j, value, at.defs, key)),
               undefined,
               `branch ${j}`,
               j === i,

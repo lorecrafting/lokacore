@@ -140,14 +140,24 @@ export function least(node: Obj, defs: Defs): unknown {
   return s.as === 'object' ? {} : s.as === 'array' ? [] : undefined;
 }
 
-/** A picked union branch's value: card.ts `start`, its required fields at their least. */
-export function picked(branches: Obj[], i: number, old: unknown, defs: Defs): unknown {
+/**
+ * A picked union branch's value: card.ts `start`, its required fields at their least, else at `key`'s
+ * (a reference's first key: an item moved to an npc names one, loka-hcnlh.118); one neither fills is left out.
+ */
+export function picked(
+  branches: Obj[],
+  i: number,
+  old: unknown,
+  defs: Defs,
+  key?: (f: string) => unknown,
+): unknown {
   const b = resolve(branches[i], defs, [])?.[0] ?? {};
   const v = start(branches, i, old, defs) ?? least(b, defs);
   if (!plain(v)) return v;
   const props = (b.properties ?? {}) as Record<string, Obj>;
   const req = ((b.required ?? []) as string[]).filter((f) => !Object.hasOwn(v, f));
-  return { ...v, ...Object.fromEntries(req.map((f) => [f, least(props[f], defs)])) };
+  const seeded = req.map((f) => [f, least(props[f], defs) ?? key?.(f)]);
+  return { ...v, ...Object.fromEntries(seeded.filter(([, s]) => s !== undefined)) };
 }
 
 /** Element `i` of `list` moved to `j`, or copied after itself when `j` is undefined. */

@@ -3,10 +3,14 @@
 // Breaks: a recursive definition drawn past DEPTH, a claimed field or a map drawn as nothing,
 // an allOf or an if/then's addable field dropped (also in a union's branches), a branch's required field left unset.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { branchOf } from '../play/card.ts';
 import { least, moved, picked, shapeOf } from '../play/generic.ts';
 
+const source = JSON.parse(
+  readFileSync(new URL('../../../schemas/source/defs.schema.json', import.meta.url), 'utf8'),
+).$defs;
 const ref = (name: string) => ({ $ref: `#/$defs/${name}` });
 const str = { type: 'string' };
 const defs = {
@@ -163,4 +167,24 @@ test('a branch named by `in` or `type` is the one its value names; picking anoth
     (picked(location, 1, { in: 'room', room: 'hall' }, defs) as { in: string }).in,
     'npc',
   );
+});
+
+// Break (loka-hcnlh.118 N5): room -> npc writes a bare {in: npc} the compiler refuses (npc required),
+// or a field nothing could seed is written as `npc: undefined` instead of left out.
+test("a picked branch's required reference starts at the world's first key; none known leaves it out", () => {
+  const branch = (c: string) => ({
+    type: 'object',
+    properties: { in: { const: c }, [c]: ref('DefinitionRef') },
+    required: ['in', c],
+  });
+  const location = [branch('room'), branch('npc')];
+  const keyed = { ...defs, ...source }; // the real DefinitionRef: no least value
+  const first = (f: string) => ({ room: 'r1', npc: 'n1' })[f];
+  const old = { in: 'npc', npc: 'n9' };
+  assert.deepEqual(picked(location, 0, old, keyed, first), { in: 'room', room: 'r1' });
+  assert.deepEqual(picked(location, 1, { in: 'room', room: 'hall' }, keyed, first), {
+    in: 'npc',
+    npc: 'n1',
+  });
+  assert.deepStrictEqual(picked(location, 1, { in: 'room', room: 'hall' }, keyed), { in: 'npc' });
 });
