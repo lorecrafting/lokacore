@@ -144,7 +144,9 @@ function body(file: string) {
   if (!g) return refusal();
   const def = definitionOf(g.defs, g.kind, g.doc);
   const doc = g.doc as Record<string, unknown>;
-  const seed = (f: string) => (Array.isArray(doc) ? undefined : added(doc, f, g.defs, def)?.[f]);
+  const paid = (load('resources.json')?.doc as { resources?: Record<string, never> })?.resources; // a shop's resource
+  const seed = (f: string) =>
+    Array.isArray(doc) ? undefined : added(doc, f, g.defs, def, 0, paid)?.[f];
   const mech = mechanics(g.kind, doc, g.defs);
   const claim = claims(g.kind, doc);
   const at = {

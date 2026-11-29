@@ -14,7 +14,7 @@ import {
 import type { useDiagnostics } from '../../author.ts';
 import { Input } from '../../components/ui/input.tsx';
 import type { Context } from '../fields.tsx';
-import { adding, Header, useCard, useCartridge } from '../Generic.tsx';
+import { adding, Header, useCard, useCartridge, useSource } from '../Generic.tsx';
 import { Refusal } from '../templates.tsx';
 import registry from '../../../../../kernel/ts/play/registry.json';
 import { Mechanics, RoomForm, Words } from './Room.tsx';
@@ -49,7 +49,7 @@ export function Entity({ rel, context, diag }: Props) {
   const { saved } = card;
   const draft = (card.draft ?? {}) as Doc;
   const defs = (saved?.schema as { $defs?: Record<string, never> } | undefined)?.$defs ?? {};
-  const cart = useCartridge(diag);
+  const [cart, { resources: paid } = {}] = [useCartridge(diag), useSource(diag, 'resources.json')]; // paid: a shop's resource
   if (!saved) return <p className="px-3 text-xs text-muted-foreground">Loading {rel}</p>;
   const [def, at] = [DEF[saved.dir], saved.dir === 'npcs' ? 'room' : 'location'];
   const caps = cart && (cart.requires?.capabilities ?? {});
@@ -69,7 +69,7 @@ export function Entity({ rel, context, diag }: Props) {
         card={card}
         menu={menu}
         blocked={blocked}
-        {...adding(card, defs, def, context.held)}
+        {...adding(card, defs, def, context.held, paid as never)}
         fixed={[...WORDS, at, ...required]}
       />
       <RoomForm

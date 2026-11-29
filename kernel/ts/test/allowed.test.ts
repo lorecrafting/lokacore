@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { Ajv2020 } from 'ajv/dist/2020.js';
 import { added, allowed, blocked, held } from '../play/card.ts';
 import { contentGraph } from '../play/reach.ts';
 import { lacking, turnOn } from '../play/allowed.ts';
@@ -131,6 +132,30 @@ test('an added capacity starts at the items the compiled graph places inside, at
   assert.deepEqual(cap('c@1:item/box'), { capacity: 2 });
   assert.deepEqual(cap('c@1:item/a'), { capacity: 1 }); // holds nothing
   assert.deepEqual(cap('c@1:room/hall'), { capacity: 1 }); // the box and jar are in the hall, not items in it
+});
+
+// Break: an added object field with no whole least value comes back empty, so the author adds each
+// required field one by one (loka-hcnlh.111's shop:{} and four refusals), or a shop seeds a resource
+// the author did not pick: the one a shop is paid in is conserved, gain 0 and no regen (commerce.ex funded?).
+test("an added shop starts with its text keys and its cartridge's one conserved resource", () => {
+  const shop = (resources: object) =>
+    added({}, 'shop', defs, 'source.NpcDefinition', 0, resources as Record<string, object>)?.shop;
+  const coin = { minimum: 0, maximum: 99, start: 0, gain: 0 };
+  const hp = { minimum: 0, maximum: 20, start: 20, gain: 5 };
+  const t = { prose: '~' };
+  const validate = new Ajv2020({ strict: false, allErrors: true }).compile({
+    $defs: defs,
+    $ref: '#/$defs/Shop',
+  });
+  const left = (v: unknown) => (validate(v), validate.errors ?? []).map((e) => e.message).sort();
+  assert.deepEqual(shop({ hp, coin }), { resource: 'coin', bought: t, sold: t });
+  assert.deepEqual(left(shop({ hp, coin })), ["must have required property 'offers'"]);
+  const two = shop({ coin, pennies: coin, mana: { ...coin, regen: { every: 1 } } });
+  assert.deepEqual(two, { bought: t, sold: t }); // two conserved: the author's pick; a regen one is not
+  assert.deepEqual(left(two), [
+    "must have required property 'offers'",
+    "must have required property 'resource'",
+  ]);
 });
 
 // Break: a field the registry holds disappears from the add menu with no reason, so the author cannot
