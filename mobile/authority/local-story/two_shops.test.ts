@@ -163,17 +163,17 @@ test('one buy at each of two shops survives cold reopen', (t) => {
   coldReopen(path, basketShop.bundle);
 });
 
-// Breaks: a buy saved on main ([{ key: shop.bought }]) or one whose item short changed since (a
-// variant) is save_corrupt on reopen, because the check rebuilds the line.
-test('a main-era receipt key and a stale item short reopen', (t) => {
+// Breaks: a buy saved with the generic line (2026-10-24 to loka-hcnlh.116), its item short stale
+// since, is save_corrupt on reopen: the check must still take that form beside the shop's own key.
+test('a generic-line receipt with a stale item short reopens', (t) => {
   const path = join(scratchDir(t), 'legacy.db');
   const truth = basketShop.play(path, twoBuys(basketShop));
-  basketShop.forge(path, 1, (_, response) => (response.narration = [{ key: 'shop.bought' }]));
-  basketShop.forge(
-    path,
-    2,
-    (_, response) => (response.narration[0].bindings.item = 'item.old.short'),
-  );
+  const actor = basketShop.initial.body;
+  basketShop.forge(path, 1, (_, response) => {
+    response.narration = [
+      { key: 'commerce.bought', bindings: { item: 'item.old.short' }, participants: { actor } },
+    ];
+  });
   assert.deepEqual(basketShop.reopened(path), truth);
 });
 
@@ -185,8 +185,12 @@ test('a forged receipt at either shop, or naming no shop, is save_corrupt', (t) 
   const dir = scratchDir(t);
   const forgeries: [number, (command: any, response: any) => void][] = [
     [1, (_, response) => (response.narration = [{ key: 'shop.sold' }])],
-    [2, (_, response) => (response.narration[0].key = 'commerce.sold')],
-    [2, (_, response) => (response.narration[0].participants.actor = fisher)],
+    [2, (_, response) => (response.narration = [{ key: 'commerce.sold' }])],
+    [
+      2,
+      (_, response) =>
+        (response.narration = [{ key: 'commerce.bought', participants: { actor: fisher } }]),
+    ],
   ];
   for (const [i, [n, change]] of forgeries.entries()) {
     const path = join(dir, `forged-${i}.db`);

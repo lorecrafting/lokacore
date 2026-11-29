@@ -104,7 +104,7 @@ export function exchange(
   if (full) return full;
   const paid = transfer(world, destination, source, npc.shop.resource, price);
   return paid
-    ? { body, source, destination, paid, moved }
+    ? { body, source, destination, paid, moved, shop: npc.shop }
     : unpaid(world, destination, source, npc, price);
 }
 

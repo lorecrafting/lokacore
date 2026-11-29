@@ -1,10 +1,8 @@
 import { accepted, event, rejected, type Rule } from '../../runtime/decision.ts';
-import { actorLine } from '../line.ts';
 import { exchange, refusal } from './shared.ts';
 
 export const decide: Rule<'commerce'> = (world, command, mint, steps = { n: 0 }) => {
   const p = command.payload;
-  const line = p.type === 'buy' ? 'commerce.bought' : 'commerce.sold';
   const result = exchange(
     world,
     p.actor_id,
@@ -38,6 +36,7 @@ export const decide: Rule<'commerce'> = (world, command, mint, steps = { n: 0 })
         holder_id: result.destination,
       }),
     ],
-    [actorLine(world, p.actor_id, line, { item: result.moved }, steps)],
+    // The shop's authored line is the one line (narration-log brief: no engine line beside it).
+    [{ key: result.shop[p.type === 'buy' ? 'bought' : 'sold'] }],
   );
 };

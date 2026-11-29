@@ -38,7 +38,7 @@ test('Nell at standing -2 shows her refusal line, no Talk or Trade; at 0 she tra
   assert.ok(calmLabels.some((l) => l.startsWith('Talk')));
 });
 
-// Breaks: a buy leaves the buy page, its line shows on the page or misses the room log, the purse does not
+// Breaks: a buy leaves the buy page, the shop's authored bought line (loka-hcnlh.116) is not on the page or not in the room log once, the purse does not
 // redraw, Sell does not open the sell page, or a refused buy shows its raw code ("not owned"), not a word (Nell's one cob, bought);
 // a sale leaves the sell page, does not redraw the purse, or keeps the sold row.
 test('a buy keeps the buy page: its line, the new purse, the row refused in words', () => {
@@ -52,9 +52,9 @@ test('a buy keeps the buy page: its line, the new purse, the row refused in word
   assert.equal(shown[0], 'Nell, the baker can sell you…', JSON.stringify(shown));
   assert.ok(shown.includes('A cob of bread, 4p.'), JSON.stringify(shown));
   assert.ok(before && purse(shown) && purse(shown) !== before, JSON.stringify([before, shown]));
-  assert.ok(!shown.some((l) => l.startsWith('You buy')), 'the own buy is quiet on the buy page');
-  const bought = b.p.screen().log.filter((l) => lineText(l) === 'You buy a cob of bread.');
-  assert.equal(bought.length, 1, 'the buy line lands in the room log once, naming the item');
+  assert.ok(shown.includes('You buy it.'), "the shop's own bought line shows on the buy page");
+  const bought = b.p.screen().log.filter((l) => lineText(l) === 'You buy it.');
+  assert.equal(bought.length, 1, 'the buy line lands in the room log once');
   b.refuse('A cob of bread, 4p. Buy for 4 pennies.');
   assert.ok(b.text().includes("It's sold out."), JSON.stringify(b.text()));
   b.tap(LABEL.sell); // the sell page lists the bought cob with its price (owner pick mvlynyikyw57)
