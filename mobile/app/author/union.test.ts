@@ -60,6 +60,7 @@ async function switched(world: typeof graph, location: object, j: number) {
 
 const ROOM = 0; // ItemLocation's branches: room, npc, item, template
 const NPC = 1;
+const ITEM = 2;
 const world = [
   { ref: 'r1', kind: 'room' },
   { ref: 'n1', kind: 'npc' },
@@ -72,6 +73,17 @@ test("a location switch seeds the new branch's holder with the world's first roo
   assert.deepEqual(toRoom.sent, [{ path: ['location'], value: { in: 'room', room: 'r1' } }]);
   const toNpc = await switched(world, { in: 'room', room: 'r1' }, NPC);
   assert.deepEqual(toNpc.sent, [{ path: ['location'], value: { in: 'npc', npc: 'n1' } }]);
+});
+
+// Break: the item branch seeds the first item even when it is the item being edited (an item in itself).
+test('an item branch switch seeds the first other item, never the file itself', async () => {
+  const self = { ref: `u${n}`, kind: 'item' };
+  const s = await switched(
+    [...world, self, { ref: 'i2', kind: 'item' }],
+    { in: 'room', room: 'r1' },
+    ITEM,
+  );
+  assert.deepEqual(s.sent, [{ path: ['location'], value: { in: 'item', item: 'i2' } }]);
 });
 
 // Break (N5): with no npc to seed, the required npc field hides behind Add… ('npc (required)').

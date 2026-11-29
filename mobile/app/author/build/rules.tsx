@@ -5,7 +5,7 @@
 // fields (generic.ts `picked`); a `wait` item gets the divider before the rules that run later (`later`).
 // Labels are placeholders.
 import { Text, View } from 'react-native';
-import { branchOf, constraintOnly, plain } from '../../../../kernel/ts/play/card.ts';
+import { branchOf, constraintOnly } from '../../../../kernel/ts/play/card.ts';
 import { picked, resolve } from '../../../../kernel/ts/play/generic.ts';
 import { offered } from '../../../../kernel/ts/play/rules.ts';
 import { titles } from '../../../../kernel/ts/play/ui_schema.ts';
@@ -40,7 +40,7 @@ export const later = (at: At, path: Step[], value: unknown) =>
 /** A branch switch's write; a required field it could not seed (no npc yet) is drawn open, not behind Add…. */
 function switched(at: At, path: Step[], branch: Obj, v: unknown) {
   const req = (resolve(branch, at.defs, [])?.[0].required ?? []) as string[];
-  for (const f of req) if (plain(v) && !Object.hasOwn(v, f)) reveal(id(at, [...path, f]), true);
+  for (const f of req) if (!Object.hasOwn(Object(v), f)) reveal(id(at, [...path, f]), true);
   set(at, path, v);
 }
 
@@ -49,9 +49,12 @@ export function rules(at: At, path: Step[], branches: Obj[], value: unknown) {
   if (constraintOnly(branches)) return null; // the compiler reports a missing or second subject
   const i = branchOf(branches, value);
   const names = titles(branches, at.defs as never);
-  // a reference's first key (the first room, npc…), as world.tsx offers them: no field reads at.pick here
+  // a reference's first key from the story graph (the first room, npc…), never the file itself (an item in itself)
+  const self = at.file.replace(/^.*\//, '').replace(/\.json$/, '');
   const key = (f: string) =>
-    pickable([...path, f], reachable(known.nodes, known.story, at.file), {})?.keys[0];
+    pickable([...path, f], reachable(known.nodes, known.story, at.file), {})?.keys.find(
+      (k) => k !== self,
+    );
   const kind = (at.kind ?? '').replace(/s$/, ''); // the file's dir is its node kind plural (`reactions`)
   return [
     <View key={`pick ${id(at, path)}`} style={row}>
