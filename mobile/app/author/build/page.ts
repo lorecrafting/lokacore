@@ -43,7 +43,8 @@ const onDouble = (e: MouseEvent) => {
 };
 /** The line of `el` the double-click's selected word starts on: a many-line page opens that line. */
 function lineAt(el: Element) {
-  const picked = getSelection()?.rangeCount ? getSelection()!.getRangeAt(0) : undefined;
+  const sel = document.getSelection?.(); // none in a node test's stand-in document
+  const picked = sel?.rangeCount ? sel.getRangeAt(0) : undefined;
   if (!picked || !el.contains(picked.startContainer)) return 0;
   const before = document.createRange();
   before.selectNodeContents(el);
