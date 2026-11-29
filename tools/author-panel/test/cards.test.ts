@@ -121,7 +121,7 @@ test("the room's Mechanics menu shows each option's description", async () => {
 // so the author sees no option and no reason and hunts the docs (loka-wfrgk.94, the day-one symptom:
 // daily_schedule, room details and schedule cases alike). The showcase lacks `emote`, so a room's
 // `ambient` is refused for a capability the author can declare, and it must say which.
-test("the Mechanics menu greys a refused field and names the capability to declare", async () => {
+test('the Mechanics menu greys a refused field and names the capability to declare', async () => {
   const page = await open({ right: 420, selection: { kind: 'room', key: 'fell_top' } });
   try {
     const add = page.getByLabel('Mechanics').getByLabel('Add a field');
@@ -250,6 +250,38 @@ test("a blur and the next field's first keystroke write the settled value once",
     for (let t = 0; !writes.length && t < 50; t++) await page.waitForTimeout(100);
     await page.waitForTimeout(1000); // a second, half-typed write would have landed by now
     assert.deepEqual(writes, [[{ path: ['name_variants', 0, 'when', 'to'], value: 21 }]]);
+  } finally {
+    writeFileSync(file, was);
+    await page.close();
+  }
+});
+
+// Break (loka-hcnlh.111): Entity.tsx passes no resources to `adding`, so Add shop seeds no resource and
+// the author picks it by hand. The showcase conserves three; one served resources.json conserves one.
+test("Add shop on an NPC seeds the cartridge's one conserved resource", async () => {
+  const coin = { minimum: 0, maximum: 9, start: 0, gain: 0 };
+  const bytes = JSON.stringify({ resources: { coin, mv: { ...coin, gain: 5 } } });
+  const page = await open(
+    { right: 420, selection: { kind: 'npc', key: 'hob' } },
+    'Inspector',
+    (p) =>
+      p.route('**/__author/source?file=resources.json*', (r) =>
+        r.fulfill({ json: { bytes, sha256: 'x' } }),
+      ),
+  );
+  const file = join(dir, 'showcase/areas/hub/npcs/hob.json');
+  const was = readFileSync(file, 'utf8');
+  try {
+    const add = page.getByLabel('Mechanics').getByLabel('Add a field');
+    await add.waitFor({ timeout: boot });
+    await add.click();
+    await page
+      .getByRole('menuitem')
+      .filter({ has: page.getByText('shop', { exact: true }) })
+      .click();
+    const resource = page.locator('#root_shop_resource');
+    await resource.waitFor({ timeout: boot });
+    assert.equal(await resource.inputValue(), 'coin');
   } finally {
     writeFileSync(file, was);
     await page.close();

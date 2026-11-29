@@ -1,3 +1,4 @@
+// size: allow 510, one mocked /story serves the World tab, the root files and Turn on commerce's Add shop
 // The World tab and the World card's block (author/build/world.tsx, slices 6.1a-b): a resource's new
 // entry as newEntry makes it, a cartridge field picking a root file's key, and a capability's Turn
 // on, after which Add mechanic… offers its field.
@@ -160,6 +161,8 @@ test('a resource New hp writes {}, focus the blank row, a key inside gold the le
 // break: Turn on writes elsewhere, or the cartridge is not read again, so shop stays greyed
 test('Turn on commerce: one op at requires.capabilities.commerce, then npcs.shop is offered', async () => {
   files.set('npcs/n.json', {});
+  const kept = files.get('resources.json');
+  files.set('resources.json', { resources: { gold: { gain: 0 } } }); // one conserved: Add shop seeds it
   story(
     api,
     () => {},
@@ -192,6 +195,10 @@ test('Turn on commerce: one op at requires.capabilities.commerce, then npcs.shop
   await c.press('on commerce');
   assert.deepEqual(sent(), [['requires.capabilities.commerce', commerce]]);
   assert.ok(!('disabled' in ((await shop()) ?? {})), 'offered after');
+  await (await opened('def:npcs/n.json')).press('mechanic shop '); // generic.tsx passes resources to added
+  assert.equal(posts.at(-1)?.ops[0].value.resource, 'gold');
+  const no = () => {};
+  (files.set('resources.json', kept), story(api, no, no, no), await settle()); // reread for the next test
 });
 
 // break: a resource field offers no keys, offers a room's, or takes a key no resources.json entry has

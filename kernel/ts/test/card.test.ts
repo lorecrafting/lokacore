@@ -490,6 +490,8 @@ test('a field is added once (hp at the sampler pool), removed alone, added here 
   assert.deepEqual(added({}, 'hp', defs, 'source.NpcDefinition'), { hp });
   assert.equal(added({}, 'hp', defs, R), undefined); // no room hp
   assert.deepEqual(added({}, 'hp', defs, 'partial.source.NpcDefinition'), { hp }); // an abstract NPC too
+  // an extending NPC's shop starts empty: partial.Shop has no required list to seed from, the parent's fields stand
+  assert.deepEqual(added({}, 'shop', defs, 'partial.source.NpcDefinition'), { shop: {} });
   // a seed is the NPC's field, not every field of its name (loka-wfrgk.84)
   const other = { ...defs, 'source.X': { properties: { hp: { type: 'integer', minimum: 3 } } } };
   assert.deepEqual(added({}, 'hp', other, 'source.X'), { hp: 3 });
