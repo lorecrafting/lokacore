@@ -144,7 +144,10 @@ function body(file: string) {
   if (!g) return refusal();
   const def = definitionOf(g.defs, g.kind, g.doc);
   const doc = g.doc as Record<string, unknown>;
-  const paid = (load('resources.json')?.doc as { resources?: Record<string, never> })?.resources; // a shop's resource
+  const npc = def.endsWith('NpcDefinition'); // only an NPC has a shop, paid in a resource
+  const paid = npc
+    ? (load('resources.json')?.doc as { resources?: Record<string, never> })?.resources
+    : undefined;
   const seed = (f: string) =>
     Array.isArray(doc) ? undefined : added(doc, f, g.defs, def, 0, paid)?.[f];
   const mech = mechanics(g.kind, doc, g.defs);

@@ -148,7 +148,11 @@ test("an added shop starts with its text keys and its cartridge's one conserved 
     $ref: '#/$defs/Shop',
   });
   const left = (v: unknown) => (validate(v), validate.errors ?? []).map((e) => e.message).sort();
-  assert.deepEqual(shop({ hp, coin }), { resource: 'coin', bought: t, sold: t });
+  assert.deepEqual(shop({ hp, coin: { ...coin, regen: null }, wip: null }), {
+    resource: 'coin',
+    bought: t,
+    sold: t,
+  }); // JSON null: Elixir's nil; a half-written entry
   assert.deepEqual(left(shop({ hp, coin })), ["must have required property 'offers'"]);
   const two = shop({ coin, pennies: coin, mana: { ...coin, regen: { every: 1 } } });
   assert.deepEqual(two, { bought: t, sold: t }); // two conserved: the author's pick; a regen one is not

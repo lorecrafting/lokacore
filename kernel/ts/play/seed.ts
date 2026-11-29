@@ -46,7 +46,7 @@ function partly(node: Obj, defs: Record<string, Obj>): Obj {
 // the one resource a shop can be paid in: conserved, gain 0 and no regen (commerce.ex funded?); else the author's
 const paid = (resources: Record<string, Obj>) => {
   const keys = Object.keys(resources).filter(
-    (k) => resources[k].gain === 0 && resources[k].regen === undefined,
+    (k) => resources[k]?.gain === 0 && resources[k].regen == null, // null: Elixir's nil; a half-written entry is skipped
   );
   return keys.length === 1 ? { resource: keys[0] } : {};
 };
@@ -105,6 +105,6 @@ export function added(
   if (Object.hasOwn(doc, f)) return undefined; // a stale menu never overwrites a present field
   const node = (defs[def]?.properties as Record<string, Obj> | undefined)?.[f]; // abstract fields only reveal
   const seed = SEEDS[`${def.replace(/^partial\./, '')}.${f}`];
-  const value = node && (seed ? seed(doc, held, resources, node, defs) : minimal(node, defs));
+  const value = node && (seed?.(doc, held, resources, node, defs) ?? minimal(node, defs));
   return value === undefined ? undefined : { ...doc, [f]: value };
 }
