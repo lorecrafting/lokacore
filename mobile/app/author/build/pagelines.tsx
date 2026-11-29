@@ -7,12 +7,17 @@ export const PAGE = /^scene\.\w+\.steps\.(\d+)\.text$/; // a `.cut` page, compil
 const many = (key: string, words?: string) => PAGE.test(key) && !!words?.includes('\n');
 
 /** The words /line is asked for: a many-line page's line `i`, else the key's whole words. */
-export const lineOf = (key: string, words: string, i = 0) =>
+export const lineOf = (key: string, words: string, i: number) =>
   many(key, words) ? (words.split('\n')[i] ?? '') : words;
 
 /** A many-line page's words once its line `i` is `line`, the others kept: what the Book shows of the
  * key at once (kernel/ts/play/told.ts). None for any other key: its one line is the words. */
-export const withLine = (key: string, words: string | undefined, i = 0, line: string) =>
+export const withLine = (
+  key: string,
+  words: string | undefined,
+  i: number | undefined,
+  line: string,
+) =>
   many(key, words)
     ? words!
         .split('\n')
@@ -39,7 +44,7 @@ export function rows(
   shown: string,
   marked: boolean,
   edit: (i: number) => void,
-  [at, field]: readonly [number, ReactNode] = [-1, null],
+  [at, field]: readonly [number?, ReactNode?] = [], // none open
 ) {
   return shown.split('\n').flatMap((w, i) => [
     i > 0 && '\n',

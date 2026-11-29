@@ -40,13 +40,19 @@ const at = (i: number) => ({ file: 'story/dawn.cut', line: 4 + i, was: LINES[i],
 // until the compile), or its Undo chip putting back one line over the page; the other lines lost
 // while one is open.
 test('each line of a 3-line page opens and saves its own line', async () => {
+  const kids = (line({ children: WORDS } as any).children as any[])[1]; // the lines, their breaks
+  assert.equal(
+    kids.map((k) => (typeof k === 'string' ? k : k ? k.props.children : '')).join(''),
+    WORDS,
+  );
   for (const i of [0, 1, 2]) {
     answers = [[200, at(i)]];
     presses(drawn())[i].props.onPress();
     await tick();
     assert.deepEqual(asked.at(-1), [`/line?key=${enc(PAGE)}&words=${enc(LINES[i])}`, undefined]);
     const open = drawn();
-    const input = open.find((n) => n.type === 'TextInput');
+    const [input, ...more] = open.filter((n) => n.type === 'TextInput');
+    assert.equal(more.length, 0, 'one field, in line i only');
     assert.equal(input.props.defaultValue, LINES[i]);
     const others = LINES.filter((_, n) => n !== i).map((l) => `${l}, edit`);
     assert.deepEqual(
@@ -92,6 +98,22 @@ test('outside Build a double-click opens the line it picked', async () => {
   assert.deepEqual(asked.at(-1), [`/line?key=${enc(PAGE)}&words=${enc(LINES[2])}`, undefined]);
   shut();
   building = true;
+  asked.length = 0;
+});
+
+// Breaks: a key that is no `.cut` page split into lines (a room's many-line words), so a press
+// asks /line for one line of it and saves that line over the whole.
+test("a room's many-line words stay one press that opens them whole", async () => {
+  const words = 'Dust.\nCold ash.';
+  said.set(ROOM, words);
+  bind(seen, words, ROOM);
+  answers = [[200, { file: 'world/loft.md', line: 4, was: words, words }]];
+  const own = line({ children: words } as any);
+  assert.equal(own.accessibilityLabel, `${words}, edit`);
+  own.onPress!({} as any);
+  await tick();
+  assert.deepEqual(asked.at(-1), [`/line?key=${enc(ROOM)}&words=${enc(words)}`, undefined]);
+  shut();
   asked.length = 0;
 });
 

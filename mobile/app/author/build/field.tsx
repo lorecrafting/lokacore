@@ -194,7 +194,7 @@ async function edit(h: Hooks, key: string, i = 0) {
   if (busy) return; // a tap elsewhere replaces a field left open (a notice, another page)
   busy = true;
   const words = h.said.get(key) ?? '';
-  const lone = lineOf(key, words) === words; // a page line's height is not its page's box
+  const lone = lineOf(key, words, i) === words; // a page line's height is not its page's box
   const tall = lone ? boxes.get(key)?.n.getBoundingClientRect?.().height : undefined;
   const [status, at] = await Promise.resolve(h.scene?.(key))
     .then((s): [number, any] | Promise<[number, any]> =>
