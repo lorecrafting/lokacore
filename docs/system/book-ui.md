@@ -1519,7 +1519,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     deleted for them), never `~` (ruling 9). A scene that is not modal keeps
     `on` in the form; the treatment stays in the form.
   - **ScenePage.** In Build a `.cut` page is captioned `page P` and edits through the seam's field;
-    each line of a many-line page is its own press and opens that one line (loka-hcnlh.51).
+    each line of a many-line page is its own press, as an in-place field's line, and opens and
+    saves only that line. The page stays one key: its unconfirmed mark is on every line, and its
+    Checks row opens its first line (loka-hcnlh.51).
   - Not in 5.2: a new cutscene from the starter makes no `.cut` (loka-hcnlh.50).
   - Labels here are placeholder words, the owner's to replace.
 - **Build: the Rules block** (slice 5.3, [builder mode §4.6, §6.4](../rnd/in-game-builder-mode-2026-11-19.md)).
