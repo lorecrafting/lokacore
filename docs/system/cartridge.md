@@ -1043,7 +1043,8 @@ build. The author tools below are reachable only in that bundle (a production ex
   `GET /journal` the entries, newest first. `POST /change {file, was, ops}` sets or deletes JSON
   fields by path and writes the file in the house format (two-space JSON, a final newline);
   `/edit {file, line, was, words}` replaces the words of one line (a JSON string literal, or a
-  scene's `* ` line; a key line, a choice label and words with a newline or tab are refused);
+  scene's `* ` line; a key line, a choice label and words with a newline or tab are refused; an
+  optional `shown` is what the Book shows of `key` at once, a many-line `.cut` page's whole words);
   `/set {file, line, was, value}` ([`scene_card.ts`](../../kernel/ts/play/scene_card.ts)) replaces
   the value of one `.scene` `npc:`, `with:` or `then:` line with a key from the last good compile's
   artifact, the keys the card's picker offers: an NPC's for `npc:` and `with:`; for `then:` `end` or

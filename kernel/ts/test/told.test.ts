@@ -218,6 +218,14 @@ test('a 200 /undo shows the old words it sent at once, before the compile', asyn
   assert.equal((await events()).text['room.a'], 'old words');
 });
 
+test("a many-line page's 200 /edit shows its whole `shown` page at once, not the one line it wrote", async (t) => {
+  // Break (loka-hcnlh.51): the Book draws a 3-line page as only the edited line until the compile.
+  const { ask, events } = await served(t);
+  const sent = { file: 'text.json', line: 2, key: 'room.a', was: '  "room.a": "old words"' };
+  assert.equal(await ask('/edit', { ...sent, words: 'two', shown: 'one\ntwo\nthree' }), 200);
+  assert.equal((await events()).text['room.a'], 'one\ntwo\nthree');
+});
+
 test('/line opens an inline prose key in its own definition, whoever else holds its words', async (t) => {
   // Breaks (loka-wfrgk.100.3): an item keyword, another room, a bundle sibling or a nested field
   // holding the same words makes /line refuse two lines or open the other one.

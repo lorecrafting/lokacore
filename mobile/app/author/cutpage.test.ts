@@ -1,0 +1,103 @@
+// Build's many-line `.cut` page (loka-hcnlh.51): each line is its own press that opens and saves
+// that one line, under the page's own key. The server's /line anchoring: kernel/ts/play/prose.ts;
+// the page shown at once: kernel/ts/test/told.test.ts.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { nodes } from '../book/__tests__/combat-book.test.ts'; // the React Native stand-ins
+import { bind } from './prose_rules.ts';
+
+const { attach, go, heard, line, shut } = await import('./build/field.tsx');
+const PAGE = 'scene.dawn.steps.0.text';
+const ROOM = 'room.loft.description';
+const LINES = ['Mist rises.', 'A bell rings.', 'The road waits.'];
+const WORDS = LINES.join('\n');
+const seen = new Map<string, string>();
+const said = new Map<string, string>();
+const asked: [string, any][] = [];
+const wrote: object[] = [];
+let answers: [number, unknown][] = [];
+const tick = () => new Promise((r) => setTimeout(r));
+const enc = encodeURIComponent;
+attach({
+  on: () => true,
+  seen,
+  said,
+  redraw() {},
+  focus() {},
+  commit() {},
+  wrote: (w: object) => wrote.push(w),
+  api: async (path: string, body?: object) => (asked.push([path, body]), answers.shift()!),
+} as any);
+said.set(PAGE, WORDS);
+bind(seen, WORDS, PAGE); // the page drawn whole as one Text (ScenePage), as panel.tsx binds it
+const drawn = (words = WORDS) => nodes(line({ children: words } as any).children);
+const presses = (n: any[]) => n.filter((x) => x.props?.accessibilityLabel?.endsWith(', edit'));
+const at = (i: number) => ({ file: 'story/dawn.cut', line: 4 + i, was: LINES[i], words: LINES[i] });
+
+// Breaks: only line 0 opening (the bug); a line's /line asked with the whole page (no source line
+// matches it) or a per-line key; the save telling the Book only its one line (the page collapses
+// until the compile), or its Undo chip putting back one line over the page; the other lines lost
+// while one is open.
+test('each line of a 3-line page opens and saves its own line', async () => {
+  for (const i of [0, 1, 2]) {
+    answers = [[200, at(i)]];
+    presses(drawn())[i].props.onPress();
+    await tick();
+    assert.deepEqual(asked.at(-1), [`/line?key=${enc(PAGE)}&words=${enc(LINES[i])}`, undefined]);
+    const open = drawn();
+    const input = open.find((n) => n.type === 'TextInput');
+    assert.equal(input.props.defaultValue, LINES[i]);
+    const others = LINES.filter((_, n) => n !== i).map((l) => `${l}, edit`);
+    assert.deepEqual(
+      presses(open).map((n) => n.props.accessibilityLabel),
+      others,
+    );
+    input.props.onChangeText('New.');
+    answers = [[200, { id: i }]];
+    input.props.onSubmitEditing();
+    await tick();
+    const shown = LINES.map((l, n) => (n === i ? 'New.' : l)).join('\n');
+    assert.deepEqual(asked.at(-1), ['/edit', { ...at(i), words: 'New.', key: PAGE, shown }]);
+    assert.deepEqual(wrote.at(-1), { id: i, key: PAGE, words: WORDS, file: 'story/dawn.cut' });
+  }
+  asked.length = 0;
+});
+
+// Breaks: a per-line key the unconfirmed mark (keyed by the page) misses; a Checks row's go()
+// that no longer finds the page key on this page, or asks /line for the whole page.
+test("the page's unconfirmed mark is on every line; a Checks row opens its first line", async () => {
+  heard([PAGE]);
+  const marks = presses(drawn()).map((n) => n.props.accessibilityLabel);
+  assert.deepEqual(
+    marks,
+    LINES.map((l) => `${l}, unconfirmed, edit`),
+  );
+  heard([]);
+  answers = [[200, at(0)]];
+  assert.equal(go(PAGE), true, 'the page is not found on its own page');
+  await tick();
+  assert.deepEqual(asked.at(-1), [`/line?key=${enc(PAGE)}&words=${enc(LINES[0])}`, undefined]);
+  shut();
+  asked.length = 0;
+});
+
+// Breaks: a room line whose words match a page line resolving to the page (a per-line key in
+// the words map), so its /line and /edit carry the page key and write into the `.cut` file.
+test('a room line with the same words as a page line edits the room, never the page', async () => {
+  said.set(ROOM, LINES[1]);
+  bind(seen, LINES[1], ROOM);
+  drawn(); // the page drawn after it binds nothing of its lines
+  const room = { file: 'world/loft.md', line: 4, was: LINES[1], words: LINES[1] };
+  answers = [[200, room]];
+  const own = line({ children: LINES[1] } as any); // drawn whole: the line itself is the press
+  assert.equal(own.accessibilityLabel, `${LINES[1]}, edit`);
+  own.onPress!({} as any);
+  await tick();
+  assert.deepEqual(asked.at(-1), [`/line?key=${enc(ROOM)}&words=${enc(LINES[1])}`, undefined]);
+  const input = drawn(LINES[1]).find((n) => n.type === 'TextInput');
+  input.props.onChangeText('A gong.');
+  answers = [[200, { id: 9 }]];
+  input.props.onSubmitEditing();
+  await tick();
+  assert.deepEqual(asked.at(-1), ['/edit', { ...room, words: 'A gong.', key: ROOM }]);
+});
