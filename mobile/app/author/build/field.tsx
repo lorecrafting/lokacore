@@ -212,8 +212,8 @@ async function edit(h: Hooks, key: string, i = 0) {
         };
   h.redraw();
 }
-/** A double-click outside Build (page.ts) on the line drawing `shown`: its field. False: no key. */
-export function opens(shown: string) {
+/** A double-click outside Build (page.ts) on line `i` of the Text drawing `shown`: its field. */
+export function opens(shown: string, i = 0) {
   const h = hooks;
   if (!h || h.on()) return false;
   if (keysOf(h, shown).length > 1) {
@@ -223,7 +223,7 @@ export function opens(shown: string) {
     return true;
   }
   const key = keyOf(h, shown);
-  if (key) void edit(h, key);
+  if (key) void edit(h, key, i);
   return !!key;
 }
 /** A Checks row's line: its field when this page draws the key, else the source in the owner's

@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { nodes } from '../book/__tests__/combat-book.test.ts'; // the React Native stand-ins
 import { bind } from './prose_rules.ts';
 
-const { attach, go, heard, line, shut } = await import('./build/field.tsx');
+const { attach, go, heard, line, opens, shut } = await import('./build/field.tsx');
 const PAGE = 'scene.dawn.steps.0.text';
 const ROOM = 'room.loft.description';
 const LINES = ['Mist rises.', 'A bell rings.', 'The road waits.'];
@@ -16,10 +16,11 @@ const said = new Map<string, string>();
 const asked: [string, any][] = [];
 const wrote: object[] = [];
 let answers: [number, unknown][] = [];
+let building = true;
 const tick = () => new Promise((r) => setTimeout(r));
 const enc = encodeURIComponent;
 attach({
-  on: () => true,
+  on: () => building,
   seen,
   said,
   redraw() {},
@@ -78,6 +79,19 @@ test("the page's unconfirmed mark is on every line; a Checks row opens its first
   await tick();
   assert.deepEqual(asked.at(-1), [`/line?key=${enc(PAGE)}&words=${enc(LINES[0])}`, undefined]);
   shut();
+  asked.length = 0;
+});
+
+// Breaks: a double-click outside Build (page.ts `lineAt`) on line 2 opening line 0, so its save
+// rewrites the page's first line.
+test('outside Build a double-click opens the line it picked', async () => {
+  building = false;
+  answers = [[200, at(2)]];
+  assert.equal(opens(WORDS, 2), true);
+  await tick();
+  assert.deepEqual(asked.at(-1), [`/line?key=${enc(PAGE)}&words=${enc(LINES[2])}`, undefined]);
+  shut();
+  building = true;
   asked.length = 0;
 });
 
