@@ -77,9 +77,11 @@ export function editing(source: string, said: Said, once: Push, on: Hooks, artif
       return true;
     }
     const answer = url === '/hold' ? hold(sent) : await editor.post(url, sent);
-    const { key, words } = sent ?? {}; // an /undo's are the old words, shown at once like an /edit's
+    // an /undo's are the old words, shown at once like an /edit's; `shown` a many-line page's whole words
+    const { key, words, shown } = sent ?? {};
     if (/^\/(edit|undo)$/.test(url) && answer[0] === 200 && typeof key === 'string')
-      if (typeof words === 'string') tell(key, words, `${sent.file}:${sent.line}`);
+      if (typeof words === 'string')
+        tell(key, typeof shown === 'string' ? shown : words, `${sent.file}:${sent.line}`);
     json(response, ...answer);
     if (url === '/world' && answer[0] === 200)
       response.on('close', () => on.leave?.(join(dirname(realpathSync(source)), sent.name))); // as write.ts's root

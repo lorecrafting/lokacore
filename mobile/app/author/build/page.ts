@@ -39,8 +39,18 @@ function onKey(e: KeyboardEvent) {
 const onDouble = (e: MouseEvent) => {
   if (typing(e.target) || matchMedia('(pointer: coarse)').matches) return; // a word picked in a field
   for (let el = e.target as Element | null; el && el !== document.body; el = el.parentElement)
-    if (opens(el.textContent ?? '')) return;
+    if (opens(el.textContent ?? '', lineAt(el))) return;
 };
+/** The line of `el` the double-click's selected word starts on: a many-line page opens that line. */
+function lineAt(el: Element) {
+  const sel = document.getSelection?.(); // none in a node test's stand-in document
+  const picked = sel?.rangeCount ? sel.getRangeAt(0) : undefined;
+  if (!picked || !el.contains(picked.startContainer)) return 0;
+  const before = document.createRange();
+  before.selectNodeContents(el);
+  before.setEnd(picked.startContainer, picked.startOffset);
+  return before.toString().split('\n').length - 1;
+}
 const on = (): [EventTarget, string, EventListener][] => [
   [document, 'dblclick', onDouble as EventListener], // read at start(): a node import has no document
   [document, 'keydown', onKey as EventListener],
