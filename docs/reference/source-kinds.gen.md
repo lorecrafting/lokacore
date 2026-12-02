@@ -78,7 +78,8 @@ Core character statistics such as strength, agility, and intellect that govern c
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| attributes | map of map of any | yes | Declared attributes mapped by key. |
+| attributes | map of object | yes | Declared attributes mapped by key. |
+| attributes.*.start | [ResourceInt](source-kinds.gen.md#resourceint) | yes | The value every character starts with. |
 
 ## barriers
 
@@ -493,7 +494,14 @@ Numeric character pools such as health, mana, and stamina with minimum, maximum,
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| resources | map of map of any | yes | Declared resources mapped by key. |
+| resources | map of object | yes | Declared resources mapped by key. |
+| resources.*.bands | [BandTable](source-kinds.gen.md#bandtable) |  | The words that describe how full this pool is. Leave it out to use the game's. |
+| resources.*.gain | integer |  | How much it recovers at each interval; 0 for none. |
+| resources.*.gain_every | integer |  | How many game seconds between recoveries. Leave it out for one hour (3600). |
+| resources.*.maximum | [ResourceInt](source-kinds.gen.md#resourceint) |  | The highest value it can reach; recovery stops here. |
+| resources.*.minimum | [ResourceInt](source-kinds.gen.md#resourceint) |  | The lowest value it can fall to. |
+| resources.*.regen | [ResourceRegen](source-kinds.gen.md#resourceregen) |  | Recovery that depends on how the body rests, used instead of gain. |
+| resources.*.start | [ResourceInt](source-kinds.gen.md#resourceint) |  | The value a new body starts with, between the lowest and highest. |
 
 ## rooms
 
@@ -1471,6 +1479,19 @@ How much less damage the NPC takes, in percent, from each kind of damage and fro
 A resource bound, value or amount: a 32-bit signed integer, so that every derived value (regeneration, costs, adjustments) stays exact in every kernel's arithmetic.
 
 Type: integer.
+
+### ResourceRegen
+
+Recovery by position: each position recovers its amount every `every` game seconds, and part-way progress carries over.
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| by_position | object | yes | How much each position recovers per interval; 0 for none. |
+| by_position.resting | integer | yes | The amount recovered while resting. |
+| by_position.sitting | integer | yes | The amount recovered while sitting. |
+| by_position.sleeping | integer | yes | The amount recovered while sleeping. |
+| by_position.standing | integer | yes | The amount recovered while standing. |
+| every | integer | yes | How many game seconds each amount takes. |
 
 ### Revival
 

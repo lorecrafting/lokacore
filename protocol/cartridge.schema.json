@@ -703,6 +703,7 @@
           "$ref": "action.schema.json#/$defs/Key"
         },
         "start": {
+          "description": "The value every character starts with.",
           "$ref": "resource.schema.json#/$defs/ResourceInt"
         }
       },

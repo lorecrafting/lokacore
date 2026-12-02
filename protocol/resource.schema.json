@@ -23,27 +23,34 @@
           "$ref": "action.schema.json#/$defs/Key"
         },
         "minimum": {
+          "description": "The lowest value it can fall to.",
           "$ref": "#/$defs/ResourceInt"
         },
         "maximum": {
+          "description": "The highest value it can reach; recovery stops here.",
           "$ref": "#/$defs/ResourceInt"
         },
         "start": {
+          "description": "The value a new body starts with, between the lowest and highest.",
           "$ref": "#/$defs/ResourceInt"
         },
         "gain": {
+          "description": "How much it recovers at each interval; 0 for none.",
           "type": "integer",
           "minimum": 0,
           "maximum": 2147483647
         },
         "gain_every": {
+          "description": "How many game seconds between recoveries. Leave it out for one hour (3600).",
           "type": "integer",
           "minimum": 1
         },
         "bands": {
+          "description": "The words that describe how full this pool is. Leave it out to use the game's.",
           "$ref": "#/$defs/BandTable"
         },
         "regen": {
+          "description": "Recovery that depends on how the body rests, used instead of gain.",
           "$ref": "#/$defs/ResourceRegen"
         }
       },
@@ -132,15 +139,18 @@
       "description": "One row of a condition band table: the band key holds when p, the percentage of the pool's range from its minimum, reaches at_percent (in integers: 100 x (current - minimum) >= at_percent x (maximum - minimum)). key is a content Key whose text is band.<key> in the catalog when the cartridge authors it; tone is how serious it is.",
       "type": "object",
       "properties": {
-        "at_percent": {"description":"The percentage of the pool's range at which it holds.",
+        "at_percent": {
+          "description": "The percentage of the pool's range at which it holds.",
           "type": "integer",
           "minimum": 0,
           "maximum": 100
         },
-        "key": {"description":"The band key; its text is band.<key> when authored.",
+        "key": {
+          "description": "The band key; its text is band.<key> when authored.",
           "$ref": "action.schema.json#/$defs/Key"
         },
-        "tone": {"description":"How serious it is.",
+        "tone": {
+          "description": "How serious it is.",
           "$ref": "#/$defs/BandTone"
         }
       },
@@ -187,32 +197,38 @@
       ]
     },
     "ResourceRegen": {
-      "description": "Optional exact fractional recovery by stored position rate. Requires position@1, real_elapsed and the recovery API. The compiler additionally requires every <= floor(MAX_SAFE/(maximum authored rate+1)).",
+      "description": "Recovery by position: each position recovers its amount every `every` game seconds, and part-way progress carries over.",
       "type": "object",
       "properties": {
         "every": {
+          "description": "How many game seconds each amount takes.",
           "type": "integer",
           "minimum": 1
         },
         "by_position": {
+          "description": "How much each position recovers per interval; 0 for none.",
           "type": "object",
           "properties": {
             "standing": {
+              "description": "The amount recovered while standing.",
               "type": "integer",
               "minimum": 0,
               "maximum": 2147483647
             },
             "sitting": {
+              "description": "The amount recovered while sitting.",
               "type": "integer",
               "minimum": 0,
               "maximum": 2147483647
             },
             "resting": {
+              "description": "The amount recovered while resting.",
               "type": "integer",
               "minimum": 0,
               "maximum": 2147483647
             },
             "sleeping": {
+              "description": "The amount recovered while sleeping.",
               "type": "integer",
               "minimum": 0,
               "maximum": 2147483647
@@ -248,16 +264,20 @@
       "description": "This NPC's health: its lowest, highest and starting value and how much it regains. Lowest is at most starting, which is at most highest, and none is below 0.",
       "type": "object",
       "properties": {
-        "minimum": {"description":"Lower HP bound.",
+        "minimum": {
+          "description": "Lower HP bound.",
           "$ref": "#/$defs/ResourceInt"
         },
-        "maximum": {"description":"Upper HP bound.",
+        "maximum": {
+          "description": "Upper HP bound.",
           "$ref": "#/$defs/ResourceInt"
         },
-        "start": {"description":"Starting HP, between the bounds.",
+        "start": {
+          "description": "Starting HP, between the bounds.",
           "$ref": "#/$defs/ResourceInt"
         },
-        "gain": {"description":"HP added each hour (3600 seconds), up to maximum.",
+        "gain": {
+          "description": "HP added each hour (3600 seconds), up to maximum.",
           "type": "integer",
           "minimum": 0,
           "maximum": 2147483647
