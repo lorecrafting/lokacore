@@ -95,7 +95,9 @@ async function make(k: string, asked: string[] = []): Promise<string | undefined
   if (at.made.has(k)) return;
   const r = await post('/new', { kind: NEW_AS[k] ?? k, name: `cov_${k}` });
   if (r.ok) {
-    const file = (r.told.files as string[]).find((f) => placed(f)?.dir === k) ?? `${k}.json`;
+    const file =
+      (r.told.files as string[]).find((f) => placed(f)?.dir === k && f.endsWith('.json')) ??
+      `${k}.json`;
     at.made.set(k, { file, key: `cov_${k}` });
     return compiles(`${k} create`) ? undefined : reds.pop();
   }

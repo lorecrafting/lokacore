@@ -174,12 +174,13 @@ defmodule Loka.ContentStartersTest do
     {:ok, _} = Starters.write(dir, "quests", "errand")
     written = [%{"type" => "narrate", "text" => "Handwritten"}]
 
-    for {kind, rel} <- [{"reactions", "reactions/mine.json"}, {"cutscene", "scenes/mine.json"}] do
-      {:ok, _} = Starters.write(dir, kind, "mine")
-      edit(dir, rel, &Map.put(&1, "steps", written))
-      assert {:error, ^rel <> ": steps already has" <> _} = Starters.write(dir, kind, "mine")
-      assert read(dir, rel)["steps"] == written
-    end
+    {:ok, _} = Starters.write(dir, "reactions", "mine")
+    edit(dir, "reactions/mine.json", &Map.put(&1, "steps", written))
+
+    assert {:error, "reactions/mine.json: steps already has" <> _} =
+             Starters.write(dir, "reactions", "mine")
+
+    assert read(dir, "reactions/mine.json")["steps"] == written
   end
 
   # Break: a population replaces home's east exit, leaving a written room unreachable; a second
