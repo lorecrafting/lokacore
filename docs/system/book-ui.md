@@ -341,9 +341,11 @@ otherwise; an authored line keeps its own text, except an `emote.performed` line
 - One display table, keyed by event key and the open page, gives each line one treatment:
   **in place** (the open page's history and the room log), **log** (the room log only) or
   **quiet** (the room log only, compacted; no text on the open page). Quiet so far: the player's
-  own buy and sale on the buy and sell pages, and the player's own take and put on an open
+  own buy and sale on the buy and sell pages when the line is the generic `commerce.bought` or
+  `commerce.sold`, and the player's own take and put on an open
   container's item or Inside page (a corpse included). Any other line whose receipt routes to the open page is
-in place; every other line is log. The page's own redraw (purse, list, contents) is the
+in place; every other line is log. A shop's own written bought or sold line replaces the generic
+  one and is in place on the shop page (PM ruling on loka-hcnlh.116, loka-hcnlh.124). The page's own redraw (purse, list, contents) is the
   feedback. Another person's action is never quiet.
 - A page never draws the room log, so no line shows twice on one page.
 - Every log line reads as novel prose (owner, 2026-10-30, Beads `loka-r9mr`): no colon label
@@ -735,15 +737,21 @@ Pending save status says save not confirmed; no unconfirmed result is presented 
 invocation retries the original attempt before acting on its new button, preserving original
 NPC/item context. Fault details remain visible with Start over recovery. Settings Start over
 requires destructive confirmation; failure retains the existing game/retry, while successful
-replacement remounts the book. Save-open errors expose only existing permitted recovery, plus a
-retry where a retry can clear the cause. The
+replacement remounts the book. Save-open errors expose only existing permitted recovery, plus, for
+players, a retry where a retry can clear the cause. The
 save-error screen has no GameView, so no phase; it shows a headline and at most
 one plain sentence under it, never a raw kind or code and never the headline repeated; the
 browser's save-file lock reads "Loka is already open in another tab." On web, that lock and the
 save worker's timeout (Safari; its sentence stays "The save could not be opened.") add a
 **Try again** Control that reloads the page to open the save again in a fresh worker; while the
 cause stays (the other tab open) the same sentence returns, with no count or extra words
-(loka-hcnlh.19.2). Every other cause offers only the permitted Start over (loka-x6t.25).
+(loka-hcnlh.19.2). Every other cause offers only the permitted Start over (loka-x6t.25). A dev build (the
+`?dev=1` dev-cartridge web build, never a release) differs because its reader is the author, who
+needs the cause and a reload after fixing it: under the headline it shows the failure's kind and
+message, and every cause except `cartridge_error` (its own text and controls, [save](save.md))
+offers **Try again**, even one a reload cannot clear (a damaged or newer save); the lock keeps its
+sentence. Start over shows only where `failed.startOver` allows it and always asks first
+(loka-hcnlh.125).
 [words](../../mobile/app/book/words.ts) owns the sentences. Those
 boundaries live in [session](../../mobile/packages/game-view/session.ts),
 [app](../../mobile/app/App.tsx) and [save error](../../mobile/app/SaveError.tsx).
