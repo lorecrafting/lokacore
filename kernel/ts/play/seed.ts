@@ -131,5 +131,6 @@ export function added(
   const node = (defs[def]?.properties as Record<string, Obj> | undefined)?.[f]; // abstract fields only reveal
   const seed = SEEDS[`${def.replace(/^partial\./, '')}.${f}`];
   const value = node && (seed?.(doc, held, resources, node, defs, items) ?? minimal(node, defs));
-  return value === undefined ? undefined : funded({ ...doc, [f]: value }, resources);
+  if (value === undefined) return undefined;
+  return f === 'shop' ? funded({ ...doc, [f]: value }, resources) : { ...doc, [f]: value }; // only a new shop brings a start
 }

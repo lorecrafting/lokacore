@@ -162,6 +162,11 @@ test("an added shop starts with its text keys and its cartridge's one conserved 
     "must have required property 'offers'",
     "must have required property 'resource'",
   ]);
+  const kept = { shop: { resource: 'coin' } }; // the author deleted its start: adding another field leaves it gone
+  assert.equal(
+    added(kept, 'hp', defs, 'source.NpcDefinition', 0, { coin })?.resource_starts,
+    undefined,
+  );
 });
 
 // Break: a field the registry holds disappears from the add menu with no reason, so the author cannot

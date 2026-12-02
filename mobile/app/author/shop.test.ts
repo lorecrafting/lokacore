@@ -88,12 +88,13 @@ test("a shop write brings its resource's start; a delete of the start or an exte
   const kept = { shop, resource_starts: { coin: 7 } };
   assert.deepEqual(await removed(kept, ['resource_starts']), [cut(['resource_starts'])]);
   assert.deepEqual(await removed(kept, D), [cut(D)]); // the author's start 7 stands
-  assert.deepEqual(await removed({ extends: 'x', shop }, D), [cut(D)]);
+  files.set('npcs/x.json', { shop });
+  assert.deepEqual(await removed({ extends: 'x', shop }, D), [cut(D)]); // the shop and its start are x's
 });
 
 // Break: Add shop offered to an NPC that holds no item (the gate skips a whole shop without offers, or
 // takes resource-or-offers), a nested shop write refused as if it were the whole shop, or an extending
-// NPC whose parent has no shop seeded the empty partial shop (npcSeed's `extends` guard).
+// NPC whose parent has no shop seeded the empty partial shop, or sent without its start (ownShop).
 test('Add shop is not offered to an NPC holding nothing; a nested shop write is sent; a shopless parent seeds a whole shop', async () => {
   const menu = 'mechanic @:["+mechanic"]';
   const e = await pressed({}, [menu], 'npcs/e.json');
@@ -103,9 +104,9 @@ test('Add shop is not offered to an NPC holding nothing; a nested shop write is 
   const add = ['fold @:["shop"]', 'add @:["shop","+"]', 'add buy_discount @:["shop","+"]'];
   assert.deepEqual((await pressed({ shop: bare }, add)).ops[0].path, D);
   files.set('npcs/p.json', {});
-  const [op] = (await pressed({ extends: 'p' }, [menu, add_shop], 'npcs/h.json')).ops;
+  const [op, start] = (await pressed({ extends: 'p' }, [menu, add_shop], 'npcs/h.json')).ops;
   assert.deepEqual(
-    [op.path, (op.value as any).resource, (op.value as any).offers[0].item],
-    [['shop'], 'coin', 'basket'],
-  );
+    [op.path, (op.value as any).resource, (op.value as any).offers[0].item, start],
+    [['shop'], 'coin', 'basket', { path: ['resource_starts'], value: { coin: 3 } }],
+  ); // its own shop: funded like any other
 });

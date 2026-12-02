@@ -121,7 +121,7 @@ const gate = (kind: string, doc: unknown) => (o: Ops) => {
 /** A scripted action's write brings its failure outcome with its check, or drops it with the check
  * (action.ts `paired`, the panel's Action card): one more op on `outcomes`, in the same /change.
  * An NPC's write to its shop brings the resource's start (seed.ts `funded`): one on `resource_starts`;
- * any other write (a delete of the start) is sent as it is, and an extending NPC's start is its parent's. */
+ * any other write (a delete of the start) is sent as it is; `paid` is undefined when the shop is a parent's. */
 // only an action has a root `outcomes`, only a shop a resource (each leaves every other doc as it is)
 const pair = (doc: unknown, defs: Defs, paid?: Record<string, never>) => (o: Ops) => {
   const after = structuredClone(doc) as Record<string, unknown>;
@@ -130,7 +130,7 @@ const pair = (doc: unknown, defs: Defs, paid?: Record<string, never>) => (o: Ops
   } catch {
     return o; // ops that do not apply are left to the server
   }
-  const shop = o.some((x) => x.path[0] === 'shop') && !after.extends;
+  const shop = o.some((x) => x.path[0] === 'shop');
   const both = shop ? funded(paired(after, defs as never), paid) : paired(after, defs as never);
   const more = (['outcomes', 'resource_starts'] as const).filter((f) => both[f] !== after[f]);
   return [
@@ -145,9 +145,16 @@ const pair = (doc: unknown, defs: Defs, paid?: Record<string, never>) => (o: Ops
 export const rootFile = (file: string) =>
   !file.includes('/') || /^areas\/[a-z0-9_]+\.json$/.test(file);
 
-/** `added`'s NPC arguments: the def (an extending NPC whose parent has no shop seeds a whole one;
- * seed.ts starts a partial one empty), its resources and the items it holds.
+/** An NPC's shop is its own unless it extends a parent: then only when the parent has none (an unloaded parent counts as having one).
  * ponytail: the parent is looked up beside the child as `<extends>.json`; an area-bundled parent is missed. */
+function ownShop(file: string, doc: Record<string, unknown>) {
+  if (typeof doc.extends !== 'string') return true;
+  const parent = load(file.replace(/[^/]+$/, `${doc.extends}.json`));
+  return !!parent && !Object.hasOwn(parent.doc as object, 'shop');
+}
+
+/** `added`'s NPC arguments: the def (an extending NPC whose parent has no shop seeds a whole one;
+ * seed.ts starts a partial one empty), its resources and the items it holds. */
 function npcSeed(
   file: string,
   doc: Record<string, unknown>,
@@ -157,13 +164,8 @@ function npcSeed(
   const ref = def.endsWith('NpcDefinition')
     ? Object.keys(known.files).find((r) => known.files[r] === file)
     : undefined;
-  const parent =
-    typeof doc.extends === 'string'
-      ? load(file.replace(/[^/]+$/, `${doc.extends}.json`))
-      : undefined;
-  const whole = parent && !Object.hasOwn(parent.doc as object, 'shop');
   return [
-    whole ? def.replace(/^partial\./, '') : def,
+    ownShop(file, doc) ? def.replace(/^partial\./, '') : def,
     0, // mutate-skip: held, read only by an item's capacity seed, where Math.max(1, held) makes 0 and 1 alike
     paid,
     stock(known.story?.graph.edges, ref),
@@ -193,7 +195,7 @@ function body(file: string) {
     mech,
     claim,
     gate: gate(g.kind, doc),
-    pair: pair(doc, g.defs, paid),
+    pair: pair(doc, g.defs, npc && ownShop(file, doc) ? paid : undefined),
     kind: g.kind,
   };
   // a scene's `.cut` twin, when it has one: its pages above its fields
