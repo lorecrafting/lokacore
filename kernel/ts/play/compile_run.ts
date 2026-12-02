@@ -89,7 +89,7 @@ export function compiler(source: string, live: boolean) {
   };
 }
 
-type Diagnostic = { rel?: string | null; path?: string };
+type Diagnostic = { rel?: string | null; path?: string; value?: string };
 /** Each diagnostic with the text its field holds in its file, when that is text: the key a refusal
  * names nothing by (audit F8.3), which the compiler's words leave out. `read` gives a file's source. */
 export function valued(diagnostics: Diagnostic[], read: (rel: string) => string) {
