@@ -744,11 +744,6 @@ save worker's timeout (Safari; its sentence stays "The save could not be opened.
 **Try again** Control that reloads the page to open the save again in a fresh worker; while the
 cause stays (the other tab open) the same sentence returns, with no count or extra words
 (loka-hcnlh.19.2). Every other cause offers only the permitted Start over (loka-x6t.25).
-In a dev build (`?dev=1`) the author must see the cause: any other failure with a message shows its
-kind over its message in place of "The save could not be opened.",
-and adds Try again; the lock keeps its sentence, a `cartridge_error` keeps its own text and controls
-(save.md), Start over stays only where permitted and still asks first, and players keep the plain
-sentence (loka-hcnlh.125).
 [words](../../mobile/app/book/words.ts) owns the sentences. Those
 boundaries live in [session](../../mobile/packages/game-view/session.ts),
 [app](../../mobile/app/App.tsx) and [save error](../../mobile/app/SaveError.tsx).
