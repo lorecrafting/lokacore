@@ -140,7 +140,7 @@ test('an unwritten shop line falls back to the generic commerce line', () => {
     c.text['test.wraps'] = '~';
   });
   const d = trade(w, 'buy', 2).decision;
-  assert.deepEqual(d.kind === 'accepted' && d.narration.map((l) => [l.key, l.participants]), [
+  assert.deepEqual(d.kind === 'accepted' && d.narration?.map((l) => [l.key, l.participants]), [
     ['commerce.bought', { actor: w.body }],
   ]);
 });
