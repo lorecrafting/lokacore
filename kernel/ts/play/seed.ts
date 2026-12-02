@@ -46,7 +46,8 @@ function partly(node: Obj, defs: Record<string, Obj>): Obj {
 // the one resource a shop can be paid in: conserved, gain 0 and no regen (commerce.ex funded?); else the author's
 const paid = (resources: Record<string, Obj>) => {
   const keys = Object.keys(resources).filter(
-    (k) => resources[k]?.gain === 0 && resources[k].regen == null, // null: Elixir's nil; a half-written entry is skipped
+    // null: Elixir's nil; a half-written entry, or an hp/ma/mv override with no start of its own, is skipped
+    (k) => resources[k]?.gain === 0 && resources[k].regen == null && resources[k].start != null,
   );
   return keys.length === 1 ? { resource: keys[0] } : {};
 };

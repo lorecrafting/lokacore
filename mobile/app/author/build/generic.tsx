@@ -120,7 +120,8 @@ const gate = (kind: string, doc: unknown) => (o: Ops) => {
 
 /** A scripted action's write brings its failure outcome with its check, or drops it with the check
  * (action.ts `paired`, the panel's Action card): one more op on `outcomes`, in the same /change.
- * An NPC's write that names its shop's resource brings its start (seed.ts `funded`): one on `resource_starts`. */
+ * An NPC's write to its shop brings the resource's start (seed.ts `funded`): one on `resource_starts`;
+ * any other write (a delete of the start) is sent as it is, and an extending NPC's start is its parent's. */
 // only an action has a root `outcomes`, only a shop a resource (each leaves every other doc as it is)
 const pair = (doc: unknown, defs: Defs, paid?: Record<string, never>) => (o: Ops) => {
   const after = structuredClone(doc) as Record<string, unknown>;
@@ -129,7 +130,8 @@ const pair = (doc: unknown, defs: Defs, paid?: Record<string, never>) => (o: Ops
   } catch {
     return o; // ops that do not apply are left to the server
   }
-  const both = funded(paired(after, defs as never), paid);
+  const shop = o.some((x) => x.path[0] === 'shop') && !after.extends;
+  const both = shop ? funded(paired(after, defs as never), paid) : paired(after, defs as never);
   const more = (['outcomes', 'resource_starts'] as const).filter((f) => both[f] !== after[f]);
   return [
     ...o.filter((x) => !more.includes(x.path[0] as never)),
