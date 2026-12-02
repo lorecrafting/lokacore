@@ -154,8 +154,9 @@ function npcSeed(
   def: string,
   paid?: Record<string, never>,
 ) {
-  const ref =
-    def.endsWith('NpcDefinition') && Object.keys(known.files).find((r) => known.files[r] === file);
+  const ref = def.endsWith('NpcDefinition')
+    ? Object.keys(known.files).find((r) => known.files[r] === file)
+    : undefined;
   const parent =
     typeof doc.extends === 'string'
       ? load(file.replace(/[^/]+$/, `${doc.extends}.json`))
@@ -163,9 +164,9 @@ function npcSeed(
   const whole = parent && !Object.hasOwn(parent.doc as object, 'shop');
   return [
     whole ? def.replace(/^partial\./, '') : def,
-    0,
+    0, // mutate-skip: held, read only by an item's capacity seed, where Math.max(1, held) makes 0 and 1 alike
     paid,
-    stock(known.story?.graph.edges, ref || undefined),
+    stock(known.story?.graph.edges, ref),
   ] as const;
 }
 

@@ -112,8 +112,9 @@ export const stock = (edges: { from: string; to: string; path: string }[] = [], 
 export function funded(doc: Obj, resources: Record<string, Obj> = {}): Obj {
   const r = (doc.shop as Obj | undefined)?.resource as string | undefined;
   const starts = (doc.resource_starts ?? {}) as Obj;
-  const start = r && starts[r] == null ? resources[r]?.start : undefined;
-  return start == null ? doc : { ...doc, resource_starts: { ...starts, [r!]: start } };
+  if (!r || starts[r] != null) return doc; // no shop resource, or a start the author wrote
+  const start = resources[r]?.start;
+  return start == null ? doc : { ...doc, resource_starts: { ...starts, [r]: start } };
 }
 
 /** `doc` with field `f` of definition `def` at its least value; undefined when present or the author must choose it. */

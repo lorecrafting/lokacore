@@ -20,11 +20,18 @@ const files = new Map<string, unknown>([
   ['cartridge.json', { requires: { capabilities: Object.fromEntries(every) } }],
   ['resources.json', { resources: { coin: { minimum: 0, maximum: 9, start: 3, gain: 0 } } }],
 ]);
+// h and k each hold a basket (stock: the first held item is Add shop's offer); e holds nothing
+const held = { 't@1:npc/h': 'npcs/h.json', 't@1:npc/k': 'npcs/k.json' };
+const edges = Object.keys(held).map((to) => ({
+  from: 't@1:item/basket',
+  to,
+  path: '.location.npc',
+}));
 const posts: { ops: { path: unknown[]; value?: unknown }[] }[] = [];
 /** The builder api: each file's source, its kind's `/schema/<dir>`, and each /change kept. */
 async function api(path: string, sent?: any): Promise<[number, any]> {
   if (sent) return (posts.push(sent), [200, { id: posts.length }]);
-  if (path === '/story') return [200, { map: [], graph: { nodes: [] }, files: {} }];
+  if (path === '/story') return [200, { map: [], graph: { nodes: [], edges }, files: held }];
   if (path === '/templates' || path.startsWith('/users?')) return [200, []];
   const dir = /^\/schema\/(\w+)$/.exec(path)?.[1];
   if (dir) {
@@ -45,27 +52,29 @@ story(
 await settle();
 
 let n = 0;
-/** NPC `doc` opened, its `path` removed (the shop unfolded first): the ops of that one write. */
-async function removed(doc: object, path: unknown[]) {
-  const file = `npcs/s${n++}.json`;
+/** NPC `doc` opened at `file` and each key pressed (`@` is the file): the ops sent and the sheet's nodes. */
+async function pressed(doc: object, keys: string[], file = `npcs/s${n++}.json`) {
   files.set(file, doc);
   for (let i = 0; i < 3; i++) (sheets.def.body(file), await settle());
-  const all = () => {
+  const at = (key: string) => {
     const top = nodes(sheets.def.body(file));
     const shop = top.find((x) => x.key === `${file}:["shop"]`)?.props.children;
-    return [...top, ...(shop ? nodes(shop) : [])];
+    return [...top, ...(shop ? nodes(shop) : [])].find(
+      (x) =>
+        String(x.key).startsWith(key.replace('@', file)) && x.props?.accessibilityRole === 'button', // a key's button (a menu option's key goes on), not its row
+    );
   };
-  const press = async (key: string) => (
-    all()
-      .find((x) => String(x.key) === key)
-      .props.onPress(),
-    await settle()
-  );
-  if (path.length > 1) await press(`fold ${file}:["shop"]`);
   posts.splice(0);
-  await press(`remove ${file}:${JSON.stringify(path)}`);
-  return posts.flatMap((p) => p.ops);
+  for (const k of keys) (at(k).props.onPress(), await settle());
+  return { ops: posts.flatMap((p) => p.ops), at };
 }
+const removed = async (doc: object, path: unknown[]) =>
+  (
+    await pressed(doc, [
+      ...(path.length > 1 ? ['fold @:["shop"]'] : []),
+      `remove @:${JSON.stringify(path)}`,
+    ])
+  ).ops;
 
 const shop = { resource: 'coin', offers: [{ item: 'x', buy: 1, sell: 1 }], buy_discount: {} };
 const cut = (path: unknown[]) => ({ path, delete: true });
@@ -79,4 +88,23 @@ test("a shop write brings its resource's start; a delete of the start or an exte
   const kept = { shop, resource_starts: { coin: 7 } };
   assert.deepEqual(await removed(kept, ['resource_starts']), [cut(['resource_starts'])]);
   assert.deepEqual(await removed({ extends: 'x', shop }, D), [cut(D)]);
+});
+
+// Break: Add shop offered to an NPC that holds no item (the gate skips a whole shop without offers, or
+// takes resource-or-offers), a nested shop write refused as if it were the whole shop, or an extending
+// NPC whose parent has no shop seeded the empty partial shop (npcSeed's `extends` guard).
+test('Add shop is not offered to an NPC holding nothing; a nested shop write is sent; a shopless parent seeds a whole shop', async () => {
+  const menu = 'mechanic @:["+mechanic"]';
+  const e = await pressed({}, [menu], 'npcs/e.json');
+  const add_shop = 'mechanic shop @:["+mechanic"]'; // h below presses it: the key is right
+  assert.equal(e.at(add_shop), undefined); // form.tsx offers no field the gate refuses
+  const { buy_discount: _, ...bare } = shop;
+  const add = ['fold @:["shop"]', 'add @:["shop","+"]', 'add buy_discount @:["shop","+"]'];
+  assert.deepEqual((await pressed({ shop: bare }, add)).ops[0].path, D);
+  files.set('npcs/p.json', {});
+  const [op] = (await pressed({ extends: 'p' }, [menu, add_shop], 'npcs/h.json')).ops;
+  assert.deepEqual(
+    [op.path, (op.value as any).resource, (op.value as any).offers[0].item],
+    [['shop'], 'coin', 'basket'],
+  );
 });
