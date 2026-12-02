@@ -4,7 +4,7 @@ import { nodes } from './book/__tests__/polish-book.test.ts';
 import type { Failed } from '../packages/game-view/session.ts';
 
 const { SaveError } = await import('./SaveError.tsx');
-const draw = (failed: Failed, tried: string[]) => {
+const draw = (failed: Failed, tried: string[], dev = false) => {
   const g = globalThis as any;
   g[Symbol.for('loka-book-test-state')] = (v: unknown) => [v, () => {}];
   g[Symbol.for('loka-book-test-effect')] = () => {};
@@ -13,6 +13,7 @@ const draw = (failed: Failed, tried: string[]) => {
       failed,
       startOver: () => tried.push('start over'),
       tryAgain: () => tried.push('try again'),
+      dev,
     }),
   ).filter((n) => n.type === 'Pressable');
 };
@@ -57,9 +58,47 @@ test('a dev cartridge_error names its cause, says the save is untouched; a pendi
   assert.match(shown, /untouched/);
   assert.ok(shown.includes(message), shown);
   assert.doesNotMatch(shown, /damaged/i);
-  assert.deepEqual(labels(draw({ kind: 'cartridge_error', message, startOver: false }, [])), []);
+  assert.deepEqual(
+    labels(draw({ kind: 'cartridge_error', message, startOver: false }, [], true)),
+    [],
+  );
   assert.match(words({ kind: 'save_corrupt', message: 'x', startOver: true }), /damaged/i);
   // Breaks (loka-hcnlh.110): a dev Start over whose outcome is unknown shows its empty message.
   const pending = { kind: 'cartridge_error', message: '', code: 'start_over_pending' } as const;
   assert.match(words({ ...pending, startOver: true }), /not confirmed/);
+});
+
+// Breaks (loka-hcnlh.125): a dev build hides a failure's kind and message behind the plain sentence
+// and offers no Try again, a player sees the raw text, or the dev line replaces the other-tab lock's.
+test('a dev build names the failure and offers Try again; a player keeps the plain sentence', () => {
+  const g = globalThis as any;
+  g[Symbol.for('loka-book-test-state')] = (v: unknown) => [v, () => {}];
+  g[Symbol.for('loka-book-test-effect')] = () => {};
+  const words = (failed: Failed, dev: boolean) =>
+    nodes(SaveError({ failed, startOver: () => {}, tryAgain: () => {}, dev }))
+      .flatMap((n) => [n.props?.children, n.props?.accessibilityLabel].flat())
+      .filter((c) => typeof c === 'string')
+      .join('\n');
+  const corrupt = {
+    kind: 'save_corrupt',
+    message: 'row 4 failed its hash',
+    startOver: true,
+  } as const;
+  const dev = words(corrupt, true);
+  assert.ok(dev.includes('save_corrupt\nrow 4 failed its hash'), dev);
+  assert.match(dev, /Try again/);
+  assert.match(dev, /Start over/);
+  const player = words(corrupt, false);
+  assert.match(player, /The save could not be opened\./);
+  assert.doesNotMatch(player, /row 4|save_corrupt|Try again/);
+  const untyped = words({ message: 'disk I/O error', startOver: false }, true);
+  assert.ok(untyped.includes('disk I/O error'), untyped);
+  const lock = words({ message: 'The object is in an invalid state.', startOver: false }, true);
+  assert.match(lock, /Loka is already open in another tab\./);
+  assert.doesNotMatch(lock, /invalid state/);
+  // A dev Start over whose outcome is unknown: a reload would drop the pending new game.
+  const pending = { kind: 'save_corrupt', message: '', code: 'start_over_pending' } as const;
+  assert.doesNotMatch(words({ ...pending, startOver: true }, true), /Try again/);
+  const kindOnly = words({ kind: 'save_corrupt', message: 'save_corrupt', startOver: true }, true);
+  assert.equal(kindOnly.match(/save_corrupt/g)?.length, 1, kindOnly);
 });

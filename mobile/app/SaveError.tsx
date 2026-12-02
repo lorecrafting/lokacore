@@ -26,8 +26,10 @@ const PLAIN: Record<string, string> = {
  * The screen for a save that does not open (book-ui.md, Chapters, scenes and recovery).
  * - Use: App, when the save fails to open; no GameView behind it.
  * - Rules: an error haptic on arrival, no sound; the Page's centred variant; `startOver` asks first: it destroys the save (10 §31; the
- *   shell's confirm); `tryAgain` (a page reload on web) reopens the save, offered only on the other-tab lock and a worker timeout.
- * - States: release; format; corrupt; locked; timed out; cartridge error (dev only: the error text).
+ *   shell's confirm); `tryAgain` (a page reload on web) reopens the save, offered on the other-tab lock and a worker timeout,
+ *   and in a dev build (`dev`, `?dev=1`) on any other failure with a message but a cartridge error
+ *   (ponytail: a reload cannot clear a damaged or newer save; it redraws the same screen).
+ * - States: release; format; corrupt; locked; timed out; cartridge error (dev only: the error text); dev (kind and message).
  * - Story: RecoveryPages.stories.tsx
  */
 export function SaveError({
@@ -35,15 +37,17 @@ export function SaveError({
   startOver,
   tryAgain,
   haptics = true,
+  dev = false,
 }: {
   failed: Failed;
   startOver: () => void;
   tryAgain?: () => void;
   haptics?: boolean; // no Book here to give the haptic module the setting
+  dev?: boolean;
 }) {
   const paper = color.light; // no GameView here, so no solar phase
   useFocusRing(paper); // outside the Book, so its ring is not installed
-  const why = detail(failed);
+  const why = detail(failed, dev);
   useEffect(() => {
     if (haptics) haptic('error');
   }, [failed.kind]);
@@ -52,7 +56,11 @@ export function SaveError({
       <SafeAreaView style={{ flex: 1, backgroundColor: paper.bg }}>
         <Page centred title={PLAIN[failed.kind!] ?? 'The game cannot go on yet.'}>
           {why ? <Text style={note(paper, type)}>{why}</Text> : null}
-          {tryAgain && retryable(failed) && <Control label={LABEL.tryAgain} onPress={tryAgain} />}
+          {tryAgain &&
+            (retryable(failed) ||
+              (dev && !!failed.message && failed.kind !== 'cartridge_error')) && (
+              <Control label={LABEL.tryAgain} onPress={tryAgain} />
+            )}
           {failed.startOver && <Control label={LABEL.startOver} onPress={startOver} />}
         </Page>
       </SafeAreaView>
