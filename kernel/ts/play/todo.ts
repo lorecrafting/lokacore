@@ -6,6 +6,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { blank } from '../src/mechanics/line.ts';
 
 export type Todo = { file: string; words: number; placeholders: string[] };
 
@@ -71,9 +72,8 @@ const cutLines = (text: string): Prose[] =>
     return line && line !== '---' ? [[`line ${i + 1}`, line]] : [];
   });
 
-/** A line still to write (`~`), and the words of prose already written: the one rule the Write tab
- * and the lines sheet both count by. */
-export const blank = (line: string) => line.trim() === '~';
+export { blank };
+/** The words of prose already written: the Write tab and the lines sheet count by it. */
 export const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
 /** Each file holding a placeholder, in path order, with its placeholder paths and the word

@@ -1,11 +1,7 @@
 // Book live region (loka-x6t.43): a screen reader hears each new batch of World, combat and refused
 // lines once, politely, and never the history a page or a reopen draws again.
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
 import type { GameView } from '../../packages/game-view/session.ts';
 import { compiled } from '../../authority/local-story/__tests__/compiled.ts';
 import { game, view } from './__tests__/combat-book.test.ts';
@@ -75,23 +71,16 @@ test('each batch holds only the lines new since the last screen', () => {
   assert.equal(said().text, 'The yard is wet. A crow lands.');
 });
 
-// Breaks (loka-x6t.124): an own buy merged into "(2 times)" adds no log line, so the second buy on
-// the chandler's page is never read; quiet is visual only. The showcase's two tallow candles have
-// their own shorts, so they never merge; this copy gives both the same one.
+// Breaks (loka-x6t.124): a buy line equal to the last one is not read again, so the second buy on
+// the chandler's page is silent. The chandler's authored bought line is the same words for every
+// item (loka-hcnlh.116). The generic line's quiet merged re-read is quiet_log.test.ts's.
 test('two equal buys on a shop page are each read in full', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'loka-shared-short-'));
-  const item = join(dir, 'areas/economy_law/items/candle_02.json');
-  cpSync(fileURLToPath(new URL('../../../cartridges/toolbox_showcase', import.meta.url)), dir, {
-    recursive: true,
-  });
-  writeFileSync(item, readFileSync(item, 'utf8').replace('candle_02.short', 'candle_03.short'));
-  const b = book(compiled(dir) as never);
-  rmSync(dir, { recursive: true });
+  const b = book(showcase as never);
   for (const d of ['down', 'north']) b.go(d);
   for (const c of ['chandler, open', LABEL.trade]) b.tap(c);
   const batches = [0, 1].map(() => {
     b.tap(/tallow candle, \d+p\. Buy for /);
-    assert.deepEqual(live(b), ['polite', 'You buy a tallow candle.']);
+    assert.deepEqual(live(b), ['polite', 'You buy it.']);
     return b.draw().find((n) => n.type?.name === 'Heard')!.props.said.key;
   });
   assert.notEqual(batches[0], batches[1], 'the second buy is a new batch, so it is read again');

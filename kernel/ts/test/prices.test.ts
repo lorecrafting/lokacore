@@ -115,6 +115,41 @@ test('the fishmonger prices fish by how many she holds; a stale quote is refused
   assert.deepEqual(row(w).buy, { price: 5, available: true });
 });
 
+// Breaks: Buy or Sell narrates the generic commerce.bought/sold line, or the other's authored key
+// (loka-hcnlh.116): the shop's own written line is the one line, as its schema says.
+test("a Buy and a Sell each narrate the shop's own authored line", () => {
+  const w = fresh((c) =>
+    Object.assign(c.npcs[`${S}:npc/fishmonger`].shop, {
+      bought: 'test.wraps',
+      sold: 'test.weighs',
+    }),
+  );
+  const bought = trade(w, 'buy', 2);
+  const sold = trade(bought.world, 'sell', 1);
+  assert.deepEqual(
+    [bought.decision, sold.decision].map((d) => d.kind === 'accepted' && d.narration),
+    [[{ key: 'test.wraps' }], [{ key: 'test.weighs' }]],
+  );
+});
+
+// Breaks: an unwritten (`~`) shop line is narrated as a bare `~` on the buy or sell page and in the log
+// instead of falling back to the generic quiet line with its actor (loka-hcnlh.116 PM ruling).
+test('an unwritten shop line falls back to the generic commerce line', () => {
+  const w = fresh((c) => {
+    Object.assign(c.npcs[`${S}:npc/fishmonger`].shop, { bought: 'test.wraps', sold: 'test.wraps' });
+    c.text['test.wraps'] = '~';
+  });
+  const bought = trade(w, 'buy', 2);
+  const sold = trade(bought.world, 'sell', 1);
+  const fish = { item: 'item.fish.short' };
+  assert.deepEqual(
+    [bought.decision, sold.decision].map(
+      (d) => d.kind === 'accepted' && d.narration?.map((l) => [l.key, l.participants, l.bindings]),
+    ),
+    [[['commerce.bought', { actor: w.body }, fish]], [['commerce.sold', { actor: w.body }, fish]]],
+  );
+});
+
 // g. Breaks: the trade entry names the fishmonger's set wrongly or replenish refuses an NPC source
 // (the fish stays with the fisher and the price stays 5).
 test('a trade job moves a fish from the fisher to the fishmonger and the price follows', () => {

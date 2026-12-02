@@ -1,10 +1,17 @@
-import { accepted, event, rejected, type Rule } from '../../runtime/decision.ts';
-import { actorLine } from '../line.ts';
+import type { CharacterId, EntityId, Shop } from '../../contracts.gen.ts';
+import {
+  accepted,
+  event,
+  rejected,
+  type Rule,
+  type Steps,
+  type World,
+} from '../../runtime/decision.ts';
+import { actorLine, blank } from '../line.ts';
 import { exchange, refusal } from './shared.ts';
 
 export const decide: Rule<'commerce'> = (world, command, mint, steps = { n: 0 }) => {
   const p = command.payload;
-  const line = p.type === 'buy' ? 'commerce.bought' : 'commerce.sold';
   const result = exchange(
     world,
     p.actor_id,
@@ -27,9 +34,10 @@ export const decide: Rule<'commerce'> = (world, command, mint, steps = { n: 0 })
     source_id: result.source,
     destination_id: result.destination,
   } as const;
+  const verb = p.type === 'buy' ? 'bought' : 'sold';
   return accepted(
     world,
-    p.type === 'buy' ? 'bought' : 'sold',
+    verb,
     [moved, ...result.paid.ops],
     [
       event(world, command, mint, 1, {
@@ -38,6 +46,21 @@ export const decide: Rule<'commerce'> = (world, command, mint, steps = { n: 0 })
         holder_id: result.destination,
       }),
     ],
-    [actorLine(world, p.actor_id, line, { item: result.moved }, steps)],
+    [told(world, p.actor_id, verb, result, steps)],
   );
 };
+
+// The shop's written line is the one line (narration-log brief); an unwritten `~` one falls back to
+// the generic line with its actor, quiet and compacted (PM ruling, loka-hcnlh.116).
+function told(
+  world: World,
+  actor: CharacterId,
+  verb: 'bought' | 'sold',
+  result: { moved: EntityId; shop: Shop },
+  steps: Steps,
+) {
+  const own = result.shop[verb];
+  return blank(world.cartridge.text[own] ?? '')
+    ? actorLine(world, actor, `commerce.${verb}`, { item: result.moved }, steps)
+    : { key: own };
+}

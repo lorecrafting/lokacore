@@ -1,4 +1,4 @@
-// size: allow 308, reconciles conserved penny receipts and shelf custody at each original commit; main-era receipt keys
+// size: allow 308, reconciles conserved penny receipts and shelf custody at each original commit; both receipt line forms
 import type {
   Command,
   DecisionResult,
@@ -12,7 +12,7 @@ import { validate } from '../../../kernel/ts/src/foundation/validate.ts';
 import { refString, type World, type Accepted } from '../../../kernel/ts/src/runtime/decision.ts';
 import type { Db, Meta } from './store.ts';
 import { acquiredOnce } from './shop-event.ts';
-const SAID = { buy: 'commerce.bought', sell: 'commerce.sold' } as const; // commerce/rule.ts's lines
+const SAID = { buy: 'commerce.bought', sell: 'commerce.sold' } as const; // the generic lines commerce/rule.ts said until loka-hcnlh.116
 type Row = {
   command_id: string;
   actor_id: string;
@@ -130,7 +130,7 @@ function receipts(world: World, db: Db, meta: Meta, revision: number) {
   });
 }
 
-// A main-era receipt holds the shop's own key; never rebuild the short (a variant changes it).
+// A receipt holds the shop's own key or the generic line with its actor; never rebuild the short.
 const said = (l: Accepted['narration'], old: string, key: string, actor: EntityId) =>
   same(l, [{ key: old }]) ||
   same(

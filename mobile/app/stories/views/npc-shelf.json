@@ -819,13 +819,12 @@
  ],
  "log": [
   "You arrive from the north.",
-  {
-   "quiet": "[\"commerce.bought\",{\"item\":\"item.bread.short\"},\"3d4829ad-9e43-81ef-bc10-66b1b267e157\",[\"8a445b6f-2095-87c7-9a12-852d422d4599\",\"ab0ecc27-da55-8e79-a207-6e4cb55436c9\"],3]",
-   "plain": "You buy a cob of bread.",
-   "times": 1,
-   "text": "You buy a cob of bread."
-  }
+  "You buy it."
  ],
  "combatLog": [],
- "details": {}
+ "details": {
+  "8a445b6f-2095-87c7-9a12-852d422d4599": [
+   "You buy it."
+  ]
+ }
 }
