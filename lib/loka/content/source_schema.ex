@@ -266,7 +266,7 @@ defmodule Loka.Content.SourceSchema do
   defp partial(_, v, _), do: v
 
   @pool "A pool each body holds, such as health or coin: its bounds, start and recovery. " <>
-          "hp, ma and mv already exist; an entry for one changes only the fields it names."
+          "The built-in hp, ma, mv already exist; an entry for one changes only the fields it names."
   @attribute "A stat every character has, such as strength, and its starting value."
 
   # cartridge.json, facts.json, resources.json, attributes.json and layout.json as the compiler

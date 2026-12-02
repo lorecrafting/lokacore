@@ -77,6 +77,10 @@ const fact = {
 // covers every other shortcut; no committed cartridge extends a scene,
 // dialogue choice or nested npc member yet. The defs rows pin the contract's
 // exactlyOneRequired and requiredUnless translations.
+const coin = (extra: object) => ({
+  resources: { coin: { minimum: 0, maximum: 9, start: 0, ...extra } },
+});
+
 test('the schemas refuse a misspelled field and each shortcut written wrong', () => {
   const pairs: [string, unknown, unknown][] = [
     ['rooms', room, { ...room, nmae: 'hall.title' }],
@@ -118,6 +122,17 @@ test('the schemas refuse a misspelled field and each shortcut written wrong', ()
     [defs + 'DialogueChoice/properties/story_point', 'lantern_resolved/carry', 'lantern_resolved'],
     [defs + 'ActionCraft', { consume }, {}],
     ['facts', { facts: { lit: fact } }, { facts: { lit: { ...fact, colour: 'red' } } }],
+    // a resource or attribute entry Build draws (loka-hcnlh.127): its bounds from the schema text
+    ['resources', coin({ gain: 0 }), coin({ gian: 0 })],
+    ['resources', coin({ gain: 2147483647 }), coin({ gain: 2147483648 })],
+    ['resources', coin({ gain: 0 }), coin({ gain: -1 })],
+    ['resources', coin({ gain_every: 1 }), coin({ gain_every: 0 })],
+    [
+      'attributes',
+      { attributes: { str: { start: 10 } } },
+      { attributes: { str: { start: 10, strat: 10 } } },
+    ],
+    ['attributes', { attributes: { str: { start: 10 } } }, { attributes: { str: {} } }],
   ];
   for (const [kind, good, bad] of pairs) {
     assert.deepEqual(check(kind, good), [], JSON.stringify(good));

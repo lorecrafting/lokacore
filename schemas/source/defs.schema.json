@@ -15519,7 +15519,7 @@
         "resources": {
           "additionalProperties": {
             "additionalProperties": false,
-            "description": "A pool each body holds, such as health or coin: its bounds, start and recovery. hp, ma and mv already exist; an entry for one changes only the fields it names.",
+            "description": "A pool each body holds, such as health or coin: its bounds, start and recovery. The built-in hp, ma, mv already exist; an entry for one changes only the fields it names.",
             "properties": {
               "bands": {
                 "$ref": "#/$defs/BandTable",
