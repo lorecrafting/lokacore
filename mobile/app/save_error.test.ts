@@ -63,3 +63,30 @@ test('a dev cartridge_error names its cause, says the save is untouched; a pendi
   const pending = { kind: 'cartridge_error', message: '', code: 'start_over_pending' } as const;
   assert.match(words({ ...pending, startOver: true }), /not confirmed/);
 });
+
+// Breaks (loka-hcnlh.125): a dev build hides a failure's kind and message behind the plain sentence
+// and offers no Try again, a player sees the raw text, or the dev line replaces the other-tab lock's.
+test('a dev build names the failure and offers Try again; a player keeps the plain sentence', () => {
+  const words = (failed: Failed, dev: boolean) =>
+    nodes(SaveError({ failed, startOver: () => {}, tryAgain: () => {}, dev }))
+      .flatMap((n) => [n.props?.children, n.props?.accessibilityLabel].flat())
+      .filter((c) => typeof c === 'string')
+      .join('\n');
+  const corrupt = {
+    kind: 'save_corrupt',
+    message: 'row 4 failed its hash',
+    startOver: true,
+  } as const;
+  const dev = words(corrupt, true);
+  assert.ok(dev.includes('save_corrupt\nrow 4 failed its hash'), dev);
+  assert.match(dev, /Try again/);
+  assert.match(dev, /Start over/);
+  const player = words(corrupt, false);
+  assert.match(player, /The save could not be opened\./);
+  assert.doesNotMatch(player, /row 4|save_corrupt|Try again/);
+  const untyped = words({ message: 'disk I/O error', startOver: false }, true);
+  assert.ok(untyped.includes('disk I/O error') && !untyped.includes('undefined'), untyped);
+  const lock = words({ message: 'The object is in an invalid state.', startOver: false }, true);
+  assert.match(lock, /Loka is already open in another tab\./);
+  assert.doesNotMatch(lock, /invalid state/);
+});

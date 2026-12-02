@@ -1,4 +1,4 @@
-// size: allow 326, corpse names bind their victim (loka-kgd.203), the author hook (loka-vduxr.51, .53, wfrgk.19), dev cartridge_error text (hcnlh.100.1), the purse_full cause (hcnlh.107, .115)
+// size: allow 329, corpse names bind their victim (loka-kgd.203), the author hook (loka-vduxr.51, .53, wfrgk.19), dev cartridge_error text (hcnlh.100.1), the purse_full cause (hcnlh.107, .115), the dev save-error line (hcnlh.125)
 // The app's own words for the kernel's codes (R6P Polish): what an accepted outcome says in the log
 // and what a refusal reason says. A raw code is never shown as an answer; a code with no words here
 // gets none (an outcome) or its code with spaces (a reason).
@@ -45,10 +45,11 @@ export const locked = (f: Failed) =>
 /**
  * The line under the save-error headline, never a raw code or exception text but a dev cartridge error's
  * own (save.md): an unconfirmed Start over its words, a message that is empty or only the kind none,
- * the browser's save-file lock a sentence, any other one plain sentence. ponytail: the lock is matched on
- * its message text (Chrome's, Safari's bare InvalidStateError).
+ * the browser's save-file lock a sentence, any other one plain sentence, or in a dev build (`?dev=1`)
+ * its kind and message (loka-hcnlh.125). ponytail: the lock is matched on its message text (Chrome's,
+ * Safari's bare InvalidStateError).
  */
-export const detail = (f: Failed) =>
+export const detail = (f: Failed, dev = false) =>
   f.code === 'start_over_pending' // first: a dev cartridge_error starts over too (loka-hcnlh.110)
     ? 'Start over was not confirmed.'
     : f.kind === 'cartridge_error'
@@ -57,9 +58,11 @@ export const detail = (f: Failed) =>
         ? undefined
         : locked(f)
           ? 'Loka is already open in another tab.'
-          : f.message
-            ? 'The save could not be opened.'
-            : undefined;
+          : f.message && dev
+            ? [f.kind, f.message].filter(Boolean).join('\n') // kind over message
+            : f.message
+              ? 'The save could not be opened.'
+              : undefined;
 
 // Book UI Conditions details: seconds under two minutes, whole minutes under two hours, then hours.
 export const dur = (s: number) =>

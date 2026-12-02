@@ -286,6 +286,7 @@ export default function App() {
       startOver={() => shell.confirm(startOver)}
       tryAgain={Platform.OS === 'web' ? () => location.reload() : undefined}
       haptics={shell.effects?.haptics?.get()}
+      dev={devClock}
     />
   );
   return Building ? <Building>{book}</Building> : book;
