@@ -69,7 +69,7 @@ export function Entity({ rel, context, diag }: Props) {
         card={card}
         menu={menu}
         blocked={blocked}
-        {...adding(card, defs, def, context.held, paid as never)}
+        {...adding(card, defs, def, context.held, paid as never, context.stock)}
         fixed={[...WORDS, at, ...required]}
       />
       <RoomForm

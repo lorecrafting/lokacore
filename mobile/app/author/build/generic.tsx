@@ -3,7 +3,7 @@
 // reads them; the server validates each write.
 import { paired, menuOf } from '../../../../kernel/ts/play/action.ts';
 import { cardMenuWith, lacking, turnOn } from '../../../../kernel/ts/play/allowed.ts';
-import { added, addable, definitionOf } from '../../../../kernel/ts/play/card.ts';
+import { added, addable, definitionOf, funded, stock } from '../../../../kernel/ts/play/card.ts';
 import { refuseNew } from '../../../../kernel/ts/play/choice.ts';
 import { change } from '../../../../kernel/ts/play/edit_model.ts';
 import type { Defs } from '../../../../kernel/ts/play/generic.ts';
@@ -104,6 +104,10 @@ function claims(kind: string, doc: Record<string, unknown>) {
 const gate = (kind: string, doc: unknown) => (o: Ops) => {
   const lack = cart ? lacking(o, cart.doc.requires?.capabilities ?? {}) : [];
   if (lack.length) return WORDS.needs(lack);
+  // a whole shop seeded without its resource or offer would not compile (seed.ts; commerce.ex funded?, stocked?)
+  const shop = o.find((x) => x.path.length === 1 && x.path[0] === 'shop')?.value as
+    { resource?: string; offers?: unknown } | undefined;
+  if (shop && Object.keys(shop).length && !(shop.resource && shop.offers)) return WORDS.shop;
   if (kind !== 'dialogues') return undefined;
   const after = structuredClone(doc) as Record<string, unknown>;
   try {
@@ -115,20 +119,21 @@ const gate = (kind: string, doc: unknown) => (o: Ops) => {
 };
 
 /** A scripted action's write brings its failure outcome with its check, or drops it with the check
- * (action.ts `paired`, the panel's Action card): one more op on `outcomes`, in the same /change. */
-// only an action has a root `outcomes` (paired leaves every other doc as it is)
-const pair = (doc: unknown, defs: Defs) => (o: Ops) => {
+ * (action.ts `paired`, the panel's Action card): one more op on `outcomes`, in the same /change.
+ * An NPC's write that names its shop's resource brings its start (seed.ts `funded`): one on `resource_starts`. */
+// only an action has a root `outcomes`, only a shop a resource (each leaves every other doc as it is)
+const pair = (doc: unknown, defs: Defs, paid?: Record<string, never>) => (o: Ops) => {
   const after = structuredClone(doc) as Record<string, unknown>;
   try {
     change(after, o);
   } catch {
     return o; // ops that do not apply are left to the server
   }
-  const both = paired(after, defs as never);
-  if (both === after) return o;
+  const both = funded(paired(after, defs as never), paid);
+  const more = (['outcomes', 'resource_starts'] as const).filter((f) => both[f] !== after[f]);
   return [
-    ...o.filter((x) => x.path[0] !== 'outcomes'),
-    { path: ['outcomes'], value: both.outcomes },
+    ...o.filter((x) => !more.includes(x.path[0] as never)),
+    ...more.map((f) => ({ path: [f], value: both[f] })),
   ];
 };
 
@@ -137,6 +142,30 @@ const pair = (doc: unknown, defs: Defs) => (o: Ops) => {
  * guard.ts rootFile, which needs node:fs): its sheet has no Delete, the palette's Delete passes it by. */
 export const rootFile = (file: string) =>
   !file.includes('/') || /^areas\/[a-z0-9_]+\.json$/.test(file);
+
+/** `added`'s NPC arguments: the def (an extending NPC whose parent has no shop seeds a whole one;
+ * seed.ts starts a partial one empty), its resources and the items it holds.
+ * ponytail: the parent is looked up beside the child as `<extends>.json`; an area-bundled parent is missed. */
+function npcSeed(
+  file: string,
+  doc: Record<string, unknown>,
+  def: string,
+  paid?: Record<string, never>,
+) {
+  const ref =
+    def.endsWith('NpcDefinition') && Object.keys(known.files).find((r) => known.files[r] === file);
+  const parent =
+    typeof doc.extends === 'string'
+      ? load(file.replace(/[^/]+$/, `${doc.extends}.json`))
+      : undefined;
+  const whole = parent && !Object.hasOwn(parent.doc as object, 'shop');
+  return [
+    whole ? def.replace(/^partial\./, '') : def,
+    0,
+    paid,
+    stock(known.story?.graph.edges, ref || undefined),
+  ] as const;
+}
 
 function body(file: string) {
   if (file.endsWith('.scene')) return [refusal(), lines(file)]; // no JSON: its lines (scene.tsx)
@@ -149,7 +178,7 @@ function body(file: string) {
     ? (load('resources.json')?.doc as { resources?: Record<string, never> })?.resources
     : undefined;
   const seed = (f: string) =>
-    Array.isArray(doc) ? undefined : added(doc, f, g.defs, def, 0, paid)?.[f];
+    Array.isArray(doc) ? undefined : added(doc, f, g.defs, ...npcSeed(file, doc, def, paid))?.[f];
   const mech = mechanics(g.kind, doc, g.defs);
   const claim = claims(g.kind, doc);
   const at = {
@@ -161,7 +190,7 @@ function body(file: string) {
     mech,
     claim,
     gate: gate(g.kind, doc),
-    pair: pair(doc, g.defs),
+    pair: pair(doc, g.defs, paid),
     kind: g.kind,
   };
   // a scene's `.cut` twin, when it has one: its pages above its fields

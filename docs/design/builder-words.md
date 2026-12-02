@@ -127,6 +127,11 @@ Under `mobile/app/author/` unless noted; the developer updates each with the cod
 
 `tools.test.ts:47` (`1 checkpoint fails`) and `story.test.ts:316` (`0 words`) stay as they are.
 
+## Added
+
+- `form.tsx` `shop` (loka-hcnlh.127): `'needs an item this person holds and one resource that never recovers'`,
+  the reason Add shop is greyed when the seed could not name the offer's item or the paid resource.
+
 ## Settled
 
 `mobile/app/author/prose_rules.ts:104` and the spec's no-field note now agree:
