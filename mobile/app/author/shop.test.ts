@@ -81,12 +81,13 @@ const cut = (path: unknown[]) => ({ path, delete: true });
 const D = ['shop', 'buy_discount']; // Shop's one optional field
 
 // Break: a shop write sent without its resource's start (funded() not applied), a delete of the start
-// turned back into a write of it, or an extending NPC's inherited start overridden (pair's guard).
+// turned back into a write of it, an authored start overwritten, or an extending NPC's inherited start overridden (pair's guard).
 test("a shop write brings its resource's start; a delete of the start or an extending NPC's does not", async () => {
   const start = { path: ['resource_starts'], value: { coin: 3 } };
   assert.deepEqual(await removed({ shop }, D), [cut(D), start]);
   const kept = { shop, resource_starts: { coin: 7 } };
   assert.deepEqual(await removed(kept, ['resource_starts']), [cut(['resource_starts'])]);
+  assert.deepEqual(await removed(kept, D), [cut(D)]); // the author's start 7 stands
   assert.deepEqual(await removed({ extends: 'x', shop }, D), [cut(D)]);
 });
 
