@@ -124,3 +124,19 @@ test('the schemas refuse a misspelled field and each shortcut written wrong', ()
     assert.notDeepEqual(check(kind, bad), [], JSON.stringify(bad));
   }
 });
+
+// Breaks (loka-hcnlh.127): a source map whose entries the schema leaves untyped
+// (`additionalProperties: {}` or `true`, as resources and attributes once were): Build draws no
+// field for such an entry, so the author cannot type its numbers.
+test('every source map types its entries, so Build can draw their fields', () => {
+  const untyped: string[] = [];
+  const walk = (node: unknown, at: string) => {
+    if (!node || typeof node !== 'object') return;
+    const extra = (node as { additionalProperties?: unknown }).additionalProperties;
+    if (extra === true || (extra && typeof extra === 'object' && !Object.keys(extra).length))
+      untyped.push(at);
+    for (const [k, v] of Object.entries(node)) walk(v, `${at}/${k}`);
+  };
+  for (const name of files) walk(read(join(dir, name)), name);
+  assert.deepEqual(untyped, []);
+});
