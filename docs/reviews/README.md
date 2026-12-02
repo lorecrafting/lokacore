@@ -10,8 +10,10 @@ of closed work are deleted once their lesson is folded, and linked by permalink
 Reviews before R2 live in the [legacy repository](https://github.com/lorecrafting/lokacore-v2-legacy)
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
+- [Review: a union branch switch seeds the new branch's required reference (PR #846, loka-hcnlh.118)](2026-12-02-hcnlh118-union-switch-review.md): **APPROVE WITH NOTES**
 - [Review: a Buy or Sell narrates the shop's own bought/sold line (PR #847, loka-hcnlh.116)](2026-12-02-hcnlh116-shop-bought-line-review.md): **CHANGES REQUIRED**
 - [Review: dev cartridge_error instead of "save is damaged" (PR #836, loka-hcnlh.100.1)](2026-11-28-loka-hcnlh.100.1-genesis-error-review.md): **APPROVE WITH NOTES**
+- [Review: each line of a many-line .cut page opens and saves its own line (PR #844, loka-hcnlh.51)](2026-11-28-hcnlh51-cut-multiline-review.md): **APPROVE WITH NOTES**
 - [Review: dev Start over for a save that does not restore; purse_full refusal cause (PR #840, loka-hcnlh.110, loka-hcnlh.107)](2026-11-28-hcnlh-110-107-dev-recovery-review.md): **APPROVE WITH NOTES**
 - [Review: clock-0 shop worlds and Add dialogue's file (PR #833, loka-hcnlh.100 slice 1)](2026-11-27-hcnlh-100-unplayable-world-review.md): **APPROVE WITH NOTES**
 - [Review: a form write left during another gesture (PR #824, loka-x1frg)](2026-11-27-form-write-during-undo-review.md): **APPROVE WITH NOTES**

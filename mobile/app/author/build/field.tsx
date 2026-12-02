@@ -12,6 +12,7 @@ import type { api } from './page.ts';
 import { drawnWords, noFieldNote, oneLine, saving, unwritten } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { BLANK, CAPTION, CHOICE, FIELD, MARKED, NOTE, WORDS } from './fieldstyle.ts';
+import { lineOf, PAGE, pressed, rows, withLine } from './pagelines.tsx';
 
 type Props = ComponentProps<typeof Text>;
 type At = { file: string; line: number; was: string; words: string; scene?: true }; // scene: a `.scene` choice line
@@ -22,6 +23,7 @@ type Field = {
   note?: string;
   shown?: string; // a note-only field on words two keys draw alike: no key, so drawn under these words
   tall?: number; // the line's drawn height when the field opened
+  i?: number; // the line of a many-line page it opened (pagelines.tsx)
   choices?: [string, () => void][];
 };
 export type Hooks = {
@@ -59,7 +61,6 @@ const flat = (c: ReactNode): string =>
         ? flat((c.props as { children?: ReactNode }).children)
         : '';
 const LABEL = /^dialogue\.\w+\.choices\.\w+\.label$/; // drawn inside its card, which plays
-const PAGE = /^scene\.\w+\.steps\.(\d+)\.text$/; // a `.cut` page, compiled to its scene's steps
 const EDITS =
   /\.description$|^dialogue\.\w+\.(prompt|choices\.\w+\.label)$|^scene\.\w+\.steps\.\d+\.text$/;
 /** The key a line draws whole (a description, a dialogue's prompt or a choice's label): its bound
@@ -129,7 +130,8 @@ export function line(p: Props): Props {
 function editable(h: Hooks, p: Props, key: string, shown: string, blank: boolean): Props {
   const name = key.slice(key.lastIndexOf('.') + 1);
   const label = LABEL.test(key);
-  if (field?.key === key && field.at)
+  const many = PAGE.test(key) && shown.includes('\n'); // each line its own press (pagelines.tsx)
+  if (field?.key === key && field.at && !many)
     return {
       ...p,
       children: open(h, field, field.at, name, p),
@@ -138,28 +140,25 @@ function editable(h: Hooks, p: Props, key: string, shown: string, blank: boolean
     };
   const marked = unconfirmed.has(key);
   const press = () => void edit(h, key);
+  const opened =
+    field?.key === key && field.at && ([field.i!, open(h, field, field.at, name, p)] as const);
+  const walk = (i: number) => box(`${key}\n${i}`, false, false); // each line, not the page, walked
+  const lines = many && rows(shown, marked, (i) => edit(h, key, i), walk, opened || undefined);
   const own = {
-    ref: box(key, blank, label), // 19.4
+    ref: box(key, blank, label || many), // 19.4
     style: [p.style, blank && !label && BLANK, marked && MARKED],
     children: [
       PAGE.test(key) && (
         <Text key="page" style={CAPTION}>{`page ${Number(PAGE.exec(key)![1]) + 1}\n`}</Text>
       ),
       // a label's rule sits under its words, not under the icon row after them
-      blank ? hint(name, label) : p.children,
-      field?.key === key && field.note && under(field.note),
+      blank ? hint(name, label) : lines || p.children,
+      field?.key === key && !field.at && field.note && under(field.note),
       label && h.icons?.(key, press),
     ],
   };
-  if (label) return { ...p, ...own };
-  return {
-    ...p,
-    accessibilityRole: 'button',
-    accessibilityLabel: `${blank ? `Unwritten ${name}` : shown}${marked ? ', unconfirmed' : ''}, edit`,
-    onPress: press,
-    ...({ onKeyDown: keyed(press) } as object), // web Text has no key press
-    ...own,
-  };
+  if (label || many) return { ...p, ...own };
+  return { ...p, ...pressed(blank ? `Unwritten ${name}` : shown, marked, press), ...own };
 }
 const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
 const keep = (e: { preventDefault: () => void }) => e.preventDefault();
@@ -169,11 +168,6 @@ const hint = (name: string, ruled = false) => (
     {name}
   </Text>
 );
-/** Enter or Space on the line itself: a link's own key bubbles up from inside and is not ours. */
-const keyed = (press: () => void) => (e: KeyboardEvent) =>
-  e.target === e.currentTarget &&
-  (e.key === 'Enter' || e.key === ' ') &&
-  (e.preventDefault(), press());
 /** Each line's drawn box, read when its field opens: the field takes its height, so nothing below
  * moves (19.4). Not onLayout: RN-web fires it on first layout only, often before Build is on.
  * ponytail: native Text has no getBoundingClientRect, so its field keeps its own rows. */
@@ -196,20 +190,22 @@ const coarse = () => globalThis.matchMedia?.('(pointer: coarse)').matches;
 // placeholder words (the owner writes the final): a fetch that never reached the server
 const down = (): [number, string] => [0, 'The server did not answer. Try again.'];
 
-async function edit(h: Hooks, key: string) {
+async function edit(h: Hooks, key: string, i = 0) {
   if (h.unsee?.()) return; // the words See as shows are not the key's: a tap first shows them again
   if (busy) return; // a tap elsewhere replaces a field left open (a notice, another page)
   busy = true;
-  const tall = boxes.get(key)?.n.getBoundingClientRect?.().height;
+  const words = h.said.get(key) ?? '';
+  const lone = lineOf(key, words, i) === words; // else a page's line i: its own box (`walk`)
+  const tall = boxes.get(lone ? key : `${key}\n${i}`)?.n.getBoundingClientRect?.().height;
   const [status, at] = await Promise.resolve(h.scene?.(key))
     .then((s): [number, any] | Promise<[number, any]> =>
-      s ? [200, s] : h.api(`/line?key=${enc(key)}&words=${enc(h.said.get(key) ?? '')}`),
+      s ? [200, s] : h.api(`/line?key=${enc(key)}&words=${enc(lineOf(key, words, i))}`),
     )
     .catch(down)
     .finally(() => (busy = false));
   field =
     status === 200
-      ? { key, at, draft: unwritten(at.words) ? '' : at.words, tall }
+      ? { key, at, draft: unwritten(at.words) ? '' : at.words, tall, i }
       : {
           key,
           draft: '',
@@ -217,8 +213,8 @@ async function edit(h: Hooks, key: string) {
         };
   h.redraw();
 }
-/** A double-click outside Build (page.ts) on the line drawing `shown`: its field. False: no key. */
-export function opens(shown: string) {
+/** A double-click outside Build (page.ts) on line `i` of the Text drawing `shown`: its field. */
+export function opens(shown: string, i = 0) {
   const h = hooks;
   if (!h || h.on()) return false;
   if (keysOf(h, shown).length > 1) {
@@ -228,7 +224,7 @@ export function opens(shown: string) {
     return true;
   }
   const key = keyOf(h, shown);
-  if (key) void edit(h, key);
+  if (key) void edit(h, key, i);
   return !!key;
 }
 /** A Checks row's line: its field when this page draws the key, else the source in the owner's
@@ -273,18 +269,22 @@ async function save(h: Hooks, f: Field) {
   if (choice === 'unchanged') return close(h);
   if (choice === 'empty')
     return say(h, f, `Empty. Write ~ to leave it unwritten.${coarse() ? '' : ' Esc cancels.'}`);
+  const page = (line: string) => withLine(f.key, h.said.get(f.key), f.i, line); // shown at once
   busy = true;
   h.redraw(); // read-only while it saves: words typed now would be lost when the save closes it
   const { file, line, was } = at;
+  const shown = page(draft); // a many-line page's whole words; no key for any other
+  const sent = { file, line, was, words: draft, key: f.key, ...(shown && { shown }) };
   const [status, answer] = await h
     .api(
       ...((at.scene // a `.scene` choice's words: its reword (decision 11; /set takes no label)
         ? ['/restructure', { file, was, op: { reword: { line, words: draft } }, carry: [] }]
-        : ['/edit', { file, line, was, words: draft, key: f.key }]) as [string, object]),
+        : ['/edit', sent]) as [string, object]),
     )
     .catch(down)
     .finally(() => (busy = false));
-  if (status === 200) h.wrote({ id: answer.id, key: f.key, words: at.words, file });
+  if (status === 200)
+    h.wrote({ id: answer.id, key: f.key, words: page(at.words) ?? at.words, file });
   if (field !== f) return; // closed (Esc) while it saved
   if (status === 200) return close(h); // the server sends the new words at once (kernel/ts/play/told.ts)
   if (status !== 409)

@@ -152,6 +152,42 @@ test('a read or save the server never answered says so; the field is read-only w
   }
 });
 
+// Breaks: page.ts `lineAt` miscounting the line the selected word starts on (off by one, or 0), so
+// a double-click on a `.cut` page's third line opens, then saves over, another line.
+test("a double-click on a many-line page's third line opens that line", async () => {
+  const PAGE = 'scene.dawn.steps.0.text';
+  const LINES = ['Mist rises.', 'A bell rings.', 'The road waits.'];
+  const WORDS = LINES.join('\n');
+  seen.set(WORDS, PAGE);
+  said.set(PAGE, WORDS);
+  const words = { data: WORDS }; // the page's one text node: the double-click picked `road`
+  const doc = (globalThis as any).document;
+  doc.getSelection = () => ({
+    rangeCount: 1,
+    getRangeAt: () => ({ startContainer: words, startOffset: WORDS.indexOf('road') }),
+  });
+  let end = 0;
+  doc.createRange = () => ({
+    selectNodeContents() {},
+    setEnd: (_: object, at: number) => void (end = at),
+    toString: () => WORDS.slice(0, end),
+  });
+  let asked = '';
+  reply = (path) => ((asked = path), undefined);
+  const page = el({
+    textContent: WORDS,
+    parentElement: body,
+    contains: (n: object) => n === words,
+  });
+  listeners.get('dblclick')!({ target: page });
+  await tick();
+  assert.equal(new URL(asked, 'http://x').searchParams.get('words'), LINES[2]);
+  shut();
+  reply = () => undefined;
+  delete doc.getSelection;
+  delete doc.createRange;
+});
+
 // Breaks: a double-click picking a word inside a text field, or on a phone (no double-click to
 // mean "edit"), opening the line under it.
 test('a double-click in a text field, or with a coarse pointer, opens nothing', async () => {
