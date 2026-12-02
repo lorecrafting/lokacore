@@ -27,7 +27,8 @@ const PLAIN: Record<string, string> = {
  * - Use: App, when the save fails to open; no GameView behind it.
  * - Rules: an error haptic on arrival, no sound; the Page's centred variant; `startOver` asks first: it destroys the save (10 §31; the
  *   shell's confirm); `tryAgain` (a page reload on web) reopens the save, offered on the other-tab lock and a worker timeout,
- *   and in a dev build (`dev`, `?dev=1`) on every cause but a cartridge error.
+ *   and in a dev build (`dev`, `?dev=1`) on any other failure with a message but a cartridge error
+ *   (ponytail: a reload cannot clear a damaged or newer save; it redraws the same screen).
  * - States: release; format; corrupt; locked; timed out; cartridge error (dev only: the error text); dev (kind and message).
  * - Story: RecoveryPages.stories.tsx
  */
@@ -55,9 +56,11 @@ export function SaveError({
       <SafeAreaView style={{ flex: 1, backgroundColor: paper.bg }}>
         <Page centred title={PLAIN[failed.kind!] ?? 'The game cannot go on yet.'}>
           {why ? <Text style={note(paper, type)}>{why}</Text> : null}
-          {tryAgain && (retryable(failed) || (dev && failed.kind !== 'cartridge_error')) && (
-            <Control label={LABEL.tryAgain} onPress={tryAgain} />
-          )}
+          {tryAgain &&
+            (retryable(failed) ||
+              (dev && !!failed.message && failed.kind !== 'cartridge_error')) && (
+              <Control label={LABEL.tryAgain} onPress={tryAgain} />
+            )}
           {failed.startOver && <Control label={LABEL.startOver} onPress={startOver} />}
         </Page>
       </SafeAreaView>

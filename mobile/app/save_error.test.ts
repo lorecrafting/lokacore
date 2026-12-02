@@ -67,6 +67,9 @@ test('a dev cartridge_error names its cause, says the save is untouched; a pendi
 // Breaks (loka-hcnlh.125): a dev build hides a failure's kind and message behind the plain sentence
 // and offers no Try again, a player sees the raw text, or the dev line replaces the other-tab lock's.
 test('a dev build names the failure and offers Try again; a player keeps the plain sentence', () => {
+  const g = globalThis as any;
+  g[Symbol.for('loka-book-test-state')] = (v: unknown) => [v, () => {}];
+  g[Symbol.for('loka-book-test-effect')] = () => {};
   const words = (failed: Failed, dev: boolean) =>
     nodes(SaveError({ failed, startOver: () => {}, tryAgain: () => {}, dev }))
       .flatMap((n) => [n.props?.children, n.props?.accessibilityLabel].flat())
@@ -89,4 +92,11 @@ test('a dev build names the failure and offers Try again; a player keeps the pla
   const lock = words({ message: 'The object is in an invalid state.', startOver: false }, true);
   assert.match(lock, /Loka is already open in another tab\./);
   assert.doesNotMatch(lock, /invalid state/);
+  // A dev Start over whose outcome is unknown: a reload would drop the pending new game.
+  const pending = { kind: 'save_corrupt', message: '', code: 'start_over_pending' } as const;
+  assert.doesNotMatch(words({ ...pending, startOver: true }, true), /Try again/);
+  assert.match(
+    words({ kind: 'save_corrupt', message: 'save_corrupt', startOver: true }, true),
+    /save_corrupt/,
+  );
 });
