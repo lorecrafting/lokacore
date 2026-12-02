@@ -2,6 +2,10 @@ import type { CharacterId, EntityId, TextKey } from '../contracts.gen.ts';
 import { bodyOf, type Steps, type World } from '../runtime/decision.ts';
 import { describeEntity } from './description_variant/rule.ts';
 
+/** A line still to write (`~`, cartridge.md Still to write): the one rule the Write tab, the lines
+ * sheet and a shop's unwritten bought/sold fallback all go by. */
+export const blank = (line: string) => line.trim() === '~';
+
 /** An engine narration line (loka-kgd.185): `key`, each named entity bound to its short as the actor
  * sees it (a status variant, "a notched sword", as on the page), the actor's body and `role` as
  * participants. Words: mobile/packages/game-view/line_words.ts. */

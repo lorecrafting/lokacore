@@ -132,6 +132,19 @@ test("a Buy and a Sell each narrate the shop's own authored line", () => {
   );
 });
 
+// Breaks: an unwritten (`~`) shop line is narrated as a bare `~` on the buy page and in the log
+// instead of falling back to the generic quiet line with its actor (loka-hcnlh.116 PM ruling).
+test('an unwritten shop line falls back to the generic commerce line', () => {
+  const w = fresh((c) => {
+    c.npcs[`${S}:npc/fishmonger`].shop.bought = 'test.wraps';
+    c.text['test.wraps'] = '~';
+  });
+  const d = trade(w, 'buy', 2).decision;
+  assert.deepEqual(d.kind === 'accepted' && d.narration.map((l) => [l.key, l.participants]), [
+    ['commerce.bought', { actor: w.body }],
+  ]);
+});
+
 // g. Breaks: the trade entry names the fishmonger's set wrongly or replenish refuses an NPC source
 // (the fish stays with the fisher and the price stays 5).
 test('a trade job moves a fish from the fisher to the fishmonger and the price follows', () => {

@@ -73,7 +73,7 @@ test('each batch holds only the lines new since the last screen', () => {
 
 // Breaks (loka-x6t.124): a buy line equal to the last one is not read again, so the second buy on
 // the chandler's page is silent. The chandler's authored bought line is the same words for every
-// item (loka-hcnlh.116). The quiet merged re-read returns with the generic-line fallback follow-up.
+// item (loka-hcnlh.116). The generic line's quiet merged re-read is quiet_log.test.ts's.
 test('two equal buys on a shop page are each read in full', () => {
   const b = book(showcase as never);
   for (const d of ['down', 'north']) b.go(d);
