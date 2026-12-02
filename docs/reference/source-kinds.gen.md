@@ -1482,7 +1482,7 @@ Type: integer.
 
 ### ResourceRegen
 
-Recovery by position: each position recovers its amount every `every` game seconds, and part-way progress carries over. The compiler refuses an `every` so large that `every` times (the largest authored rate + 1) would pass the largest exact whole number.
+Recovery by position: each position recovers its amount every `every` game seconds, and part-way progress carries over. An `every` so large that `every` times (the largest authored rate + 1) would pass the largest exact whole number is refused.
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|

@@ -42,7 +42,7 @@ test('Add shop on an NPC that holds items: the one write compiles and the player
     const npcFile = join(dir, 'c/npcs/fishmonger.json');
     const { shop: _, resource_starts: __, ...npc } = JSON.parse(readFileSync(npcFile, 'utf8'));
     writeFileSync(npcFile, JSON.stringify(npc));
-    const before = contentGraph(compile(dir) as never);
+    const before = contentGraph(compile(dir) as unknown as Parameters<typeof contentGraph>[0]);
     const resources = JSON.parse(readFileSync(join(dir, 'c/resources.json'), 'utf8')).resources;
     const items = stock(before.edges, `${S}:npc/fishmonger`);
     assert.deepEqual(items, ['basket', 'fish_a', 'fish_b', 'fish_c']);
