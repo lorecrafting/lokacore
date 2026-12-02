@@ -49,3 +49,16 @@
    - The kind-only case asserts `/save_corrupt/`, which a doubled `save_corrupt\nsave_corrupt` still matches.
    - Fix: assert the exact text of both cases, or replace the expression with a plain conditional.
 4. **Nit:** the "States" list in the `SaveError` doc comment adds "dev (kind and message)", but `stories/RecoveryPages.stories.tsx` has no dev story for it.
+
+## Fix round re-check (2026-12-02)
+
+- Reviewed `8fe4fab9d`, head `8fe4fab9d537575fefb3511daa8acf0e4b9a978d`. CI at that head (`gh run list --commit 8fe4fab…`): ci, book-e2e and graph-diff succeeded.
+- Hand mutants, run against `save_error.test.ts` and `book/presenter.test.ts` (base: 23 pass).
+
+1. **Blocker 1 fixed.** `save_error.test.ts:61-64` draws the `cartridge_error` with `dev: true`. Deleting `&& failed.kind !== 'cartridge_error'` (`SaveError.tsx:61`) fails 1 test.
+2. **Finding 2 fixed.** The `book-ui.md` sentence is reverted: the PR no longer touches `docs/system/book-ui.md` (diff from the merge base). The designer writes the rule.
+3. **Nit 3 mostly fixed.** `words.ts:60-62` is now a plain conditional. Dropping the `f.kind !== f.message` check fails 1 test (`save_error.test.ts:101-102` counts one `save_corrupt`).
+4. **Nit (open):** `save_error.test.ts:95`. The fix removed `!untyped.includes('undefined')`, and now the check could fail. Dropping `f.kind &&` (`words.ts:60`) shows `undefined\ndisk I/O error` for an untyped failure, and the suite stays green (23 pass). The PR body still claims that it catches "'undefined' is printed for an untyped failure". Fix: assert `untyped === 'disk I/O error'`, or remove the claim. This is dev-only text and no fix round is needed.
+5. Nit 4 (no dev story) is unchanged. The record does not hold it open.
+
+Verdict: **APPROVE WITH NOTES**.

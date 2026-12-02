@@ -10,7 +10,7 @@ of closed work are deleted once their lesson is folded, and linked by permalink
 Reviews before R2 live in the [legacy repository](https://github.com/lorecrafting/lokacore-v2-legacy)
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
-- [Review: a dev save error shows its kind and message, with Try again (PR #849, loka-hcnlh.125)](2026-12-02-hcnlh125-dev-save-error-review.md): **CHANGES REQUIRED**
+- [Review: a dev save error shows its kind and message, with Try again (PR #849, loka-hcnlh.125)](2026-12-02-hcnlh125-dev-save-error-review.md): **APPROVE WITH NOTES**
 - [Review: a union branch switch seeds the new branch's required reference (PR #846, loka-hcnlh.118)](2026-12-02-hcnlh118-union-switch-review.md): **APPROVE WITH NOTES**
 - [Review: a Buy or Sell narrates the shop's own bought/sold line (PR #847, loka-hcnlh.116)](2026-12-02-hcnlh116-shop-bought-line-review.md): **APPROVE WITH NOTES**
 - [Review: dev cartridge_error instead of "save is damaged" (PR #836, loka-hcnlh.100.1)](2026-11-28-loka-hcnlh.100.1-genesis-error-review.md): **APPROVE WITH NOTES**
