@@ -34,7 +34,7 @@ import { io, onSaved, refused, run, running } from './roomedit.tsx';
 import { checked, unrefuse } from './checks.tsx';
 import { act, Column, DOCK, Frame, parts, sheets, stack, stepBack } from './sheet.tsx';
 import { strip } from './source.ts';
-import { buildSwitch, Notice, STRIP, TOP, warn } from './strip.tsx';
+import { buildSwitch, lastGood, Notice, STRIP, TOP, warn } from './strip.tsx';
 export { Sheet, sheets } from './sheet.tsx';
 export { drawn, unsee } from './seeas.tsx';
 export { updated } from './tools.tsx';
@@ -230,6 +230,7 @@ const sheetChips = (wide: boolean, top?: string) => (
       : cloneElement(pad(CONTENTS.contents, 'contents', top), CHIP)}
     {pad(MAP.map, 'map', top)}
     {pad(badge(heard), 'checks', top)}
+    {lastGood(heard)}
   </>
 );
 const scrolled = (n: Builder) => set({ ...builder, scroll: n.scroll }); // the stack's, not the column's

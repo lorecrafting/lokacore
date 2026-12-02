@@ -354,14 +354,14 @@ test('the grip: a drag sets the height by its direction or closes from half, a t
 test('Checks lists refusals, unconfirmed and unwritten lines; the badge counts each', () => {
   const m = {
     diagnostics: [
-      { rel: 'world/loft.md', path: 'exits.north', words: 'no such room' },
+      { rel: 'rooms/loft.json', path: 'rooms/loft.exits.north', words: 'no such room' },
       { words: 'no start room' },
     ],
     unconfirmed: [{ key: 'room.loft.title', at: 'world/loft.md:2' }],
     placeholders: { 'room.cellar.description': 'world/cellar.md:4' },
   };
   assert.deepEqual(checks(m), [
-    { label: 'world/loft.md: exits.north: no such room', file: 'world/loft.md' },
+    { label: 'rooms/loft: exits › north: no such room', file: 'rooms/loft.json' },
     { label: 'cartridge: no start room' },
     { label: 'room.loft.title: not confirmed', key: 'room.loft.title' },
     { label: 'room.cellar.description: unwritten', key: 'room.cellar.description' },

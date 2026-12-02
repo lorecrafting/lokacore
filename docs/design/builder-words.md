@@ -127,6 +127,23 @@ Under `mobile/app/author/` unless noted; the developer updates each with the cod
 
 `tools.test.ts:47` (`1 checkpoint fails`) and `story.test.ts:316` (`0 words`) stay as they are.
 
+## Refusal rows and the last good build (loka-hcnlh.126)
+
+Audit F2.2, F8.2, F8.3, F12.1 (`builder-ux-audit-2026-12-02.md`). Agent-written; the designer
+approves the book-ui.md Checks text.
+
+- A Checks refusal row reads `<file>: <field> <key>: <words>`. `<file>` drops `.json`
+  (`npcs/smith`). `<field>` is the sheets' breadcrumb, with lists counted from 1
+  (`shop › offers › 1 › items › 2`). `<key>` is the text that field holds, in backticks, when it
+  holds text (`` `iron_nail` ``). Each part is left out when there is none.
+- `<words>` are the compiler's words without the schema-path sentence (`The full shape is in
+  schemas/…`), the `prologue@0.0.1:` qualifier or a `.json` suffix. `Add it to text.json` therefore
+  reads `Add it to text`; the designer may prefer other wording.
+- `strip.tsx` `lastGood`: `'Playing the last good build'`, beside Checks while the badge counts
+  `N refused`.
+- Pinned by `build.test.ts` (a refusal row names the file, field and key) and by
+  `mobile/app/tests/build.ts` (a refused value: the real compiler's row and the strip line).
+
 ## Settled
 
 `mobile/app/author/prose_rules.ts:104` and the spec's no-field note now agree:

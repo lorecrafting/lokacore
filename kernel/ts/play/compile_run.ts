@@ -4,6 +4,7 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { dirname, join, resolve } from 'node:path';
+import { steps } from './card.ts';
 
 const root = resolve(import.meta.dirname, '../../..');
 const MIX = ['exec', '--', 'mix', 'loka.compile'];
@@ -86,4 +87,20 @@ export function compiler(source: string, live: boolean) {
     if (live) serve.start();
     return run;
   };
+}
+
+type Diagnostic = { rel?: string | null; path?: string };
+/** Each diagnostic with the text its field holds in its file, when that is text: the key a refusal
+ * names nothing by (audit F8.3), which the compiler's words leave out. `read` gives a file's source. */
+export function valued(diagnostics: Diagnostic[], read: (rel: string) => string) {
+  return diagnostics.map((d) => {
+    let value: unknown;
+    try {
+      value = steps(d.path ?? '', d.rel ?? '')?.reduce<any>(
+        (o, s) => o?.[s],
+        JSON.parse(read(d.rel!)),
+      );
+    } catch {} // an unreadable or invalid file has no field to read
+    return typeof value === 'string' ? { ...d, value } : d;
+  });
 }
