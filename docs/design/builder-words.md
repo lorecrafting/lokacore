@@ -139,9 +139,9 @@ approves the book-ui.md Checks text.
 - `<words>` are the compiler's words without the schema-path sentence (`The full shape is in
   schemas/…`), the `prologue@0.0.1:` qualifier or a `.json` suffix. `Add it to text.json` therefore
   reads `Add it to text`; the designer may prefer other wording.
-- `strip.tsx` `lastGood`: `'Playing the last good build'`, beside Checks while the badge counts
-  `N refused`.
-- Pinned by `build.test.ts` (a refusal row names the file, field and key) and by
+- `strip.tsx` `lastGood`: `'Playing the last good build'`, beside Checks while a refusal (not a
+  warning) stands.
+- Pinned by `checks.test.ts` (a refusal row names the file, field and key) and by
   `mobile/app/tests/build.ts` (a refused value: the real compiler's row and the strip line).
 
 ## Settled

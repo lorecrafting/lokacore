@@ -74,7 +74,13 @@ export function closed({ sheets, scroll: _, ...b }: Builder, id?: string): Build
 export const refusal = (steps: Step[], at: number) =>
   `Couldn't keep your place: step ${at + 1}${named(steps[at]) ? `, ${named(steps[at])},` : ''} was refused.`;
 
-type Diagnostic = { rel?: string | null; path?: string; words?: string; value?: string }; // card.ts
+type Diagnostic = {
+  rel?: string | null;
+  path?: string;
+  words?: string;
+  value?: string;
+  severity?: string;
+}; // card.ts
 /** A Checks row: what it says, and the line it goes to (a text key, else a source file). */
 export type Check = { label: string; key?: string; file?: string };
 /** A refusal in builder words (audit F12.1, F8.2): never a schema path, a cartridge-qualified ref or a
@@ -91,7 +97,7 @@ const field = (d: Diagnostic) =>
   [
     steps(d.path ?? '', d.rel)
       ?.map((s) => (typeof s === 'number' ? s + 1 : s))
-      .join(' › '),
+      .join(' › ') ?? d.path,
     d.value && `\`${d.value}\``,
   ]
     .filter(Boolean)
@@ -111,7 +117,8 @@ export function checks(m: Pick<Message, 'diagnostics' | 'unconfirmed' | 'placeho
   ];
 }
 /** A refusal stands, as the badge counts `N refused`: play keeps the last good build. */
-export const standing = (m: Pick<Message, 'diagnostics'>) => !!m.diagnostics?.length;
+export const standing = (m: Pick<Message, 'diagnostics'>) =>
+  !!(m.diagnostics as Diagnostic[] | undefined)?.some((d) => d.severity !== 'warning'); // a warning compiles
 /** The strip's badge: each kind's count, as ruling 9 counts (`12 unwritten`, never `~ 12`). */
 export function badge(m: Pick<Message, 'diagnostics' | 'unconfirmed' | 'placeholders'>) {
   const counts: [number, string][] = [

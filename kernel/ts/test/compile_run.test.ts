@@ -4,14 +4,17 @@ import { test } from 'node:test';
 import { valued } from '../play/compile_run.ts';
 
 // Breaks (audit F8.3): a refusal of a reference not naming the key its field holds, a number or an object
-// named as one, or an unreadable file or a path outside it throwing instead of leaving the row as it was.
+// or prose named as one, or an unreadable file or a path outside it throwing instead of leaving the row as it was.
 test('a refusal carries the text its field holds', () => {
-  const smith = { shop: { offers: [{ items: ['nail', 'iron_nail'] }], wage: 3 } };
+  const smith = {
+    shop: { offers: [{ items: ['nail', 'iron_nail'] }], wage: 3, line: 'Nails, cheap.' },
+  };
   const read = (rel: string) => (rel === 'npcs/smith.json' ? JSON.stringify(smith) : '{ broken');
   const rel = 'npcs/smith.json';
   const at = (path: string, r: string | null = rel) => valued([{ rel: r, path }], read)[0]!.value;
   assert.equal(at('npcs/smith.shop.offers[0].items[1]'), 'iron_nail');
   assert.equal(at('npcs/smith.shop.wage'), undefined);
+  assert.equal(at('npcs/smith.shop.line'), undefined); // prose, not a key
   assert.equal(at('npcs/smith.shop.offers[0]'), undefined);
   assert.equal(at('npcs/smith.shop.nothing[4]'), undefined);
   assert.equal(at('rooms/hall.exits.north', 'rooms/hall.json'), undefined);

@@ -158,7 +158,7 @@ const notCompiled = (said: string[], timings?: Timings) => {
 
 // one compile runner for the watcher's lifetime; `compile` carries the resident child
 const compile = compiler(source, flag === '--watch');
-const read = (rel: string) => readFileSync(join(source, rel), 'utf8');
+const sourceText = (rel: string) => readFileSync(join(source, rel), 'utf8');
 
 async function build(): Promise<boolean> {
   const started = performance.now();
@@ -172,7 +172,7 @@ async function build(): Promise<boolean> {
     if (saves !== read) return false;
     // none written (mix crashed before it): the last build's cards must not stay up
     live?.push({
-      diagnostics: valued(parsed(join(dirname(artifact), 'diagnostics.json'), []), read),
+      diagnostics: valued(parsed(join(dirname(artifact), 'diagnostics.json'), []), sourceText),
       placeholders: parsed(join(dirname(artifact), 'placeholders.json'), {}),
     });
     const said = run.stderr.split('\n').filter((l) => /^(error|warning|info): /.test(l));

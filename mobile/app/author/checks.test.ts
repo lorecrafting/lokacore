@@ -39,6 +39,7 @@ test('a refusal row names the file, field and key in builder words, never a sche
   );
   assert.equal(rows[0]!.file, 'npcs/smith.json', 'the row still goes to its file');
   assert.equal(standing({ diagnostics: [{}] }), true);
+  assert.equal(standing({ diagnostics: [{ severity: 'warning' }] }), false); // a warning compiles
   assert.equal(standing({ diagnostics: [] }), false);
   assert.equal(standing({}), false);
 });
