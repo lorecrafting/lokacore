@@ -16,6 +16,8 @@ How to read each finding:
 - **Size**: S, M or L.
 - **Kind**: **bug** means the code differs from the spec (developer). **spec** means the code matches
   the spec but the spec is unintuitive (designer changes the rule). **one-off** means a local fix.
+  For the brief's one-off vs design-system split: `spec` and `design-system` are design-system;
+  `bug` and `one-off` are one-off.
 - **Existing**: the Beads id, if an open issue already covers it.
 - Labels in backticks are builder words (author-only, agent-written). Anything the player sees is
   marked `~` and left to the owner.
@@ -35,7 +37,7 @@ How to read each finding:
 | 9 | Replace engine help text with one plain sentence per field, and order fields by use, not alphabet | S | L | F4.3, F4.4 (loka-wfrgk.102) |
 | 10 | On wide screens, give the map and sheets real width instead of a 380 px column | S | M | F14.1, F14.2 |
 
-**Counts:** 5 B, 35 S, 11 P, 2 questions.
+**Counts:** 5 B, 35 S, 11 P, 2 questions (F8.5, F12.2, F13.1, F13.2, F13.4 carry no Sev: cross-references and untested notes).
 
 ## 1. Build entry and orientation
 
@@ -69,9 +71,10 @@ How to read each finding:
   - Proposal: drop the Checks tab (the strip owns it). Give each Tools reader a one-line purpose.
   - Sev P. Size S. Kind spec.
 - **F2.6 `Held · 0 waiting`.**
-  - What happened: this showed with nothing held.
-  - Proposal: show nothing at 0, as the spec says ("else nothing").
-  - Sev P. Size S. Kind bug (`Build.tsx:45`, and its caller).
+  - What happened: this showed while I saw nothing waiting (a focused field takes a Hold, so this is an intended state).
+  - Why it is unintuitive: "Held" means nothing to the owner.
+  - Proposal: `Saving paused while you type` with no count at 0, or nothing at 0.
+  - Sev P. Size S. Kind spec ("Build", the live status).
 
 ## 2. Map
 
@@ -153,7 +156,7 @@ How to read each finding:
   - Sev P. Size S. Kind spec.
 - **F5.4 Location union labels.**
   - What happened: `in` / `item` / `room` show as engine words.
-  - Sev P. Size S. Kind spec. Existing: loka-hcnlh.123.
+  - Sev P. Size S. Kind spec.
 
 ## 5. Items on people (step 4)
 
