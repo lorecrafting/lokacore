@@ -301,43 +301,74 @@ test('`]` lands on the next unwritten line in page order', () => {
   assert.equal(focused, low, '`}` steps through written lines too, wrapping');
 });
 
-// Breaks: `here` counting every unwritten key (the total's) or only the lines `]` walks (a
-// choice's label, a title), or recounted (the strip redrawn) on a walk step, an open or a Cancel
+// Breaks: `here` counting every unwritten key (the total's), a key `seen` binds but no line draws
+// (an item's name off the page), or only the lines `]` walks (a choice's label, a title, a link's
+// name, an open field's line); or recounted (the strip redrawn) on a walk step, an open or a Cancel
 // rather than when the page's lines change.
 test("Checks' `here` counts the page's unwritten keys, recounted only when its lines change", async () => {
   on = true;
   let redraws = 0;
+  const redraw = strip.redraw;
   strip.redraw = () => void redraws++;
   const m = {
-    placeholders: {
-      'room.hut.description': '',
-      'room.shed.description': '',
-      'room.cellar.description': '',
-      'room.hut.title': '', // a header line: no box, not walked
-      'dialogue.d.choices.c.label': '', // a choice's label: in its card, not walked
-    },
+    placeholders: Object.fromEntries(
+      ['room.hut.description', 'room.shed.description', 'room.cellar.description']
+        .concat(['room.hut.title', 'npc.ann.name', 'item.axe.name', 'dialogue.d.choices.c.label'])
+        .map((k) => [k, '']),
+    ),
   };
-  seen.set('~\u200b', 'dialogue.d.choices.c.label');
-  seen.set('~\u200d', 'room.hut.title');
-  const [low, hut] = [line({ children: 'A low loft.' }), line({ children: '~' })];
-  [low, hut].forEach((l, i) => l.ref(box(i)));
+  const bound: [string, string][] = [
+    ['~\u200b', 'dialogue.d.choices.c.label'],
+    ['~\u200c\u200c', 'room.cellar.description'],
+    ['~\u200b\u200b', 'room.hut.title'],
+    ['~\u200b\u200b\u200b', 'npc.ann.name'],
+    ['~\u200c\u200c\u200c', 'item.axe.name'], // bound by the state's words, drawn by no line
+  ];
+  bound.forEach(([w, k]) => seen.set(w, k));
+  const [low, hut, shed, label, cellar, title, ann] = [
+    line({ children: 'A low loft.' }),
+    line({ children: '~' }),
+    line({ children: '~\u200c' }),
+    line({ children: '~\u200b' }),
+    line({ children: '~\u200c\u200c' }),
+    line({ children: '~\u200b\u200b', accessibilityRole: 'header' }),
+    line({ children: '~\u200b\u200b\u200b', onPress() {} }),
+  ];
+  const shedBox = box(2);
+  [low, hut, shed, label, title, ann].forEach((l, i) => l.ref(i === 2 ? shedBox : box(i)));
   const settle = async () => (repaint(), await tick());
   await settle();
-  const here = 'Checks · 5 unwritten · 4 here';
+  const here = 'Checks · 7 unwritten · 5 here';
   assert.equal(badge(m, strip.drawn), here);
   const before = redraws;
   listeners.get('keydown')!(key(']'));
-  hut.onPress!({} as never);
   await settle();
+  hut.onPress!({} as never);
+  await tick();
+  const open = line({ children: '~' }); // the field, drawn in the line's place
+  const opened = box(1);
+  hut.ref(null);
+  open.ref(opened);
+  await settle();
+  for (let i = 0; i < 2; i++) (listeners.get('keydown')!(key(']')), assert.equal(focused, shedBox)); // no title, name or field
   assert.equal(badge(m, strip.drawn), here, 'an open unwritten field still counts');
   shut();
+  open.ref(null);
+  hut.ref(box(1));
   await settle();
   assert.equal(redraws, before, 'a walk step, an open or a Cancel recounts nothing');
-  seen.delete('~\u200c'); // another line in its place: as many keys, not the same ones
-  seen.set('~\u200c\u200c', 'room.cellar.description');
+  shed.ref(null); // another line in its place: as many keys, not the same ones
+  cellar.ref(box(4));
   await settle();
   assert.equal(redraws, before + 1);
-  assert.equal(badge(m, strip.drawn), here);
+  title.ref(null); // a line the page no longer draws, its words still bound
+  await settle();
+  assert.equal(badge(m, strip.drawn), 'Checks · 7 unwritten · 4 here');
+  [low, hut, label, cellar, ann].forEach((l) => l.ref(null));
+  bound.forEach(([w]) => seen.delete(w));
+  low.ref(box(0));
+  strip.redraw = redraw;
+  on = false;
 });
 
 // Breaks: the page swallowing a browser key with nothing to hand it to (loka-hcnlh.35 S1).
@@ -356,9 +387,11 @@ test("with Build off, Ctrl-K and Cmd-. stay the browser's", () => {
 // Breaks: stop() leaving a frame it already asked for, which then repaints after the stop, or
 // the stopped page's `here` count on the strip.
 test('a stop cancels the frame already asked for', async () => {
+  repaint();
+  await tick();
+  assert.ok(strip.drawn.size);
   paper = 'rgb(235, 230, 215)'; // the day page: a repaint would set the light ink
   repaint();
-  assert.ok(strip.drawn.size);
   stop();
   assert.equal(strip.drawn.size, 0);
   await tick();

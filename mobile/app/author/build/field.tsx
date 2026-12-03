@@ -42,7 +42,7 @@ export type Hooks = {
 };
 /** A saved write as /undo puts it back: its journal id, and the key and old words the Book shows at once. */
 export type Wrote = { id: number; key: string; words: string; file: string };
-export let hooks: Hooks | undefined; // page.ts counts its `seen` keys
+let hooks: Hooks | undefined;
 let field: Field | undefined;
 let busy = false; // a /line or /edit in flight
 let unconfirmed = new Set<string>();
@@ -101,26 +101,22 @@ export function line(p: Props): Props {
     const key = keyOf(h, shown);
     if (!key) return p;
     // only the open field draws; every other line is just counted (page.ts's `~ here`)
-    if (LABEL.test(key) && key !== field?.key) return p; // a label is neither walked nor counted
+    if (LABEL.test(key) && key !== field?.key) return p; // off Build a label is neither walked nor counted
     if (key !== field?.key)
       return { ...p, ...({ ref: box(key, unwritten(shown), false) } as object) };
     return editable(h, p, key, shown, unwritten(shown));
   }
   const shown = flat(p.children);
   const blank = unwritten(shown);
-  if (p.onPress)
-    return blank
-      ? {
-          ...p,
-          accessibilityLabel: 'Unwritten name, open',
-          style: [p.style, BLANK],
-          children: hint('name'),
-        }
-      : p;
+  const [drawn] = keysOf(h, shown); // a title or a name: counted (page.ts's `here`), not walked
+  const counted = drawn ? ({ ref: box(drawn, blank, true) } as object) : {};
+  const link = { accessibilityLabel: 'Unwritten name, open', style: [p.style, BLANK] };
+  if (p.onPress) return blank ? { ...p, ...counted, ...link, children: hint('name') } : p;
   if (p.accessibilityRole === 'header') {
     const [thing, pen] = [nameKey(h, shown), h.pencil?.(shown, nameKey(h, shown))];
     const caption = pen && !thing ? 'title' : 'name'; // a pencil with no thing's key is the room's title
-    if (pen || blank) return { ...p, children: [blank ? hint(caption) : p.children, pen] };
+    if (pen || blank)
+      return { ...p, ...counted, children: [blank ? hint(caption) : p.children, pen] };
   }
   const key = keyOf(h, shown);
   return key ? editable(h, p, key, shown, blank) : p;
@@ -134,9 +130,9 @@ function editable(h: Hooks, p: Props, key: string, shown: string, blank: boolean
   if (field?.key === key && field.at && !many)
     return {
       ...p,
+      ...({ ref: box(key, blank, true) } as object), // still drawn (page.ts's `here`), not walked
       children: open(h, field, field.at, name, p),
-      // inside a card: a tap or key in the field is not the card's
-      ...(label && ({ onPress: stop, onKeyDown: stop } as object)),
+      ...(label && ({ onPress: stop, onKeyDown: stop } as object)), // in a card: not the card's
     };
   const marked = unconfirmed.has(key);
   const press = () => void edit(h, key);
@@ -172,7 +168,7 @@ const hint = (name: string, ruled = false) => (
  * moves (19.4). Not onLayout: RN-web fires it on first layout only, often before Build is on.
  * ponytail: native Text has no getBoundingClientRect, so its field keeps its own rows. */
 type Box = Partial<HTMLElement>;
-const boxes = new Map<string, { n: Box; blank: boolean; label: boolean }>();
+export const boxes = new Map<string, { n: Box; blank: boolean; label: boolean }>(); // page.ts's too
 const box = (key: string, blank: boolean, label: boolean) => (n: Box | null) =>
   void (n ? boxes.set(key, { n, blank, label }) : boxes.delete(key));
 const under = (note: string) => <Text key="note" style={CAPTION}>{`\n${note}`}</Text>;
