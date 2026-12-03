@@ -177,7 +177,7 @@ export function matches(keys: string[], text: string, name = (k: string) => k) {
   return { shown: all.slice(0, SHORT), more: Math.max(0, all.length - SHORT) };
 }
 
-const typing = drafts; // a long-list field's text since its last keystroke, until a write: kept over a web reload as a typed field's is (formwrite.ts)
+// a long-list field's text since its last keystroke is in formwrite `drafts` until a write, kept over a web reload
 const told = new Set<string>(); // the fields left holding a refused text: their polite line reads it
 type Press = { onPressIn?: () => void };
 // the field whose match press is taking the focus: its blur writes nothing. Set on pointerdown, which a
@@ -196,16 +196,16 @@ export function field(
   pick: Pick,
   send: (k: string, busy: string) => Promise<boolean> | undefined,
 ) {
-  const text = typing.get(key);
+  const text = drafts.get(key);
   const no = text ? refusePick(pick, text) : undefined;
   const write = (k: string, busy = BUSY) => {
     pressing = undefined;
-    typing.delete(key);
+    drafts.delete(key);
     told.delete(key);
     if (k === value) return known.redraw();
     // not written: a typed key is kept to write on leaving unless newer typing replaced it; a press says and keeps nothing
     void send(k, busy)?.then(
-      (ok) => ok || !busy || typing.has(key) || void (typing.set(key, k), known.redraw()), // mutate-skip: the repaint; the harness re-renders on every read
+      (ok) => ok || !busy || drafts.has(key) || void (drafts.set(key, k), known.redraw()), // mutate-skip: the repaint; the harness re-renders on every read
     );
   };
   const small = (tone: 'danger' | 'dim') => ({ ...type.small, color: ink(tone) });
@@ -267,7 +267,7 @@ function input(
   write: (k: string) => void,
 ) {
   const kept = focusing(key, () => {
-    const t = typing.get(key);
+    const t = drafts.get(key);
     if (pressing === key || t === undefined) return;
     if (t === '' || !keys.length || keys.includes(t))
       write(t || value); // emptied: the key shows again
@@ -288,7 +288,7 @@ function input(
         (e.target as unknown as Element | null)?.scrollIntoView?.({ block: 'start' });
       }}
       onChangeText={(t) => {
-        typing.set(key, t);
+        drafts.set(key, t);
         told.delete(key);
         known.redraw();
       }}
