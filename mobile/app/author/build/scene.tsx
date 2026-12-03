@@ -1,7 +1,7 @@
 // A scene's rows in Build (slice 5.2, docs/design/scene-structure-rulings.md §1, §3-§5): a `.scene`
 // file's lines and a `.cut` file's pages, each with its acts through one `/restructure`, refused as
 // scene()/cut() refuse them on the bytes shown (a refused act is greyed with why and sends nothing);
-// and a modal scene's trigger and treatment (scene_trigger.ts, the panel's ModalScene). Labels are
+// and a modal scene's trigger and treatment (scene_trigger.ts). Labels are
 // placeholders.
 import { Pressable, Text, View } from 'react-native';
 import {
@@ -22,6 +22,7 @@ import { known } from './room.tsx';
 import { ed, io, row, run, tell } from './roomedit.tsx';
 import { act, greyed } from './sheet.tsx';
 import { trigger } from './trigger.tsx';
+import { valued } from './value.tsx';
 
 export const WORDS = {
   add: (n: number) => `Add after line ${n}`,
@@ -205,7 +206,6 @@ function sceneRow(file: string, s: Src, rs: Row[], i: number) {
     [WORDS.down(n), down],
     [WORDS.remove(n), { remove: n }],
   ];
-  const kinds = adds(rs, i);
   const open = opened.has(key);
   const depth = rs[i].indent / 2; // mutate-skip: layout only
   return (
@@ -225,7 +225,8 @@ function sceneRow(file: string, s: Src, rs: Row[], i: number) {
           act(WORDS.add(n), () => toggle(menu), opened.has(menu), `add ${key}`),
           ...moves.map(draw),
         ])}
-      {open && opened.has(menu) && wrap(depth + UNDER + UNDER, kinds.map(draw))}
+      {open && opened.has(menu) && wrap(depth + UNDER + UNDER, adds(rs, i).map(draw))}
+      {open && valued(file, rs[i].text, n, depth + UNDER)}
     </View>
   );
 }
