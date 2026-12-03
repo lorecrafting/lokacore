@@ -124,7 +124,14 @@ export async function palette(p: Page, words: string, row?: RegExp) {
 }
 /** Waits up to 15 s for `ok`: a write reaches the disk after the server's compile. */
 export async function until(ok: () => boolean, what: string) {
-  for (let t = 0; !ok(); t++) {
+  const now = () => {
+    try {
+      return ok();
+    } catch {
+      return false; // a file not yet there, or half written
+    }
+  };
+  for (let t = 0; !now(); t++) {
     assert.ok(t < 150, what);
     await new Promise((r) => setTimeout(r, 100));
   }

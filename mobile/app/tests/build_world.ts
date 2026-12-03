@@ -145,7 +145,12 @@ test('the choice is worded in place and offered in play', CASE, async () => {
   await shut();
   await button('Unwritten name, open').click();
   await button(/^Talk/).click();
-  await p.getByRole('button', { name: 'words' }).last().click(); // the new choice, after `one`
+  const choices = Object.keys(yard(talk).choices).length; // each drawn choice has its own `when`
+  await p
+    .getByRole('button', { name: 'when' })
+    .nth(choices - 1)
+    .waitFor();
+  await p.getByRole('button', { name: 'words' }).first().click(); // the new choice: `ask` draws before `one`
   await p.getByRole('textbox', { name: 'label' }).fill('Ask the way');
   await wrote(
     () => p.keyboard.press('Enter'),
