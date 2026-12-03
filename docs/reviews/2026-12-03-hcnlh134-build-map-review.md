@@ -4,7 +4,7 @@
 - Governing: [builder UX audit](../design/builder-ux-audit-2026-12-02.md) F3.1, F3.3-F3.5; [book-ui.md "Build: the Build map"](../system/book-ui.md) (edits, ＋).
 - CI at the head (`gh run list --commit 94caa4e68…`): ci, book-e2e and graph-diff all succeeded.
 - `/code-review medium`: reported in the PR body.
-- Verdict: **CHANGES REQUIRED** (one blocker).
+- Verdict: **CHANGES REQUIRED** (one blocker); **APPROVE WITH NOTES** at the re-check of `e1c151ae3` (below).
 
 ## Must be true (written before the diff)
 
@@ -46,3 +46,17 @@
 - **N2 nit, `formwrite.ts:91`.** Form field writes go through `io.post`, so they dim the page too. builder-words.md speaks of a map gesture. Scenario: a typed description flickers the page. Confirm in #864 that this is intended.
 - **N3 nit, `mapcontrols.tsx:13`.** The tip lingers after its control unmounts. Scenario: long-press ⌃, the room changes level, and the tip stays until the next press.
 - **N4 nit, `map.tsx:228`.** `focusing(...).onFocus()` is called with a dummy handler to preset focus. It works, and the F3.4 assert in mapedits.test.ts holds it, but it reads as an event fired by hand. Scenario: a later change gives `onFocus` a side effect, and the preset fires it. Plainer: export a preset setter from the focus module.
+
+## Re-check at `e1c151ae34cea06b2d5a18d120e26faed0febe86`
+
+- CI at the head: ci, book-e2e and graph-diff all succeeded.
+- Verdict: **APPROVE WITH NOTES**. B1 is fixed; N1, N3 and N4 stay open as nits, and N2 is settled by #864's rule.
+- Each disposition was checked with a hand mutant in a throwaway worktree, then reverted. The clean run of the four files passed 53/53.
+  - **B1, fixed.** `roomedit.tsx:178-184` wraps `ed.grow` in `openNamed`, which returns nothing, so `run()` sees no refusal. Red control: putting back `run(() => ed.grow(...))` fails `roomedit.test.ts` "＋ grows a new room…" (no refusal shown, the chip, the `def:` sheet on top). The default fake answers with `files`.
+  - **#864 rule (the Room sheet's ＋ opens the new room named).** `openNamed` (`roomedit.tsx:167-169`) is shared by `map.tsx:227` and `room.tsx:211`. Back is not unit-tested; `tests/phone.ts:263` presses it after ＋ south.
+  - **#864 S1 (press).** `mapcontrols.tsx:34` clears on press-out only a name that a hold set. Red control: an unconditional press-out fails `map.test.ts` test 13 ("a click keeps a hover's name").
+  - **#864 S2 (Undo dims).**
+    - The strip's Undo (`Build.tsx:194-196`) goes through `io.post`. Red control: back to `api!` fails `mapedits.test.ts` "the strip's Undo of a field write dims…".
+    - Recent's Undo (`recent.tsx:46-52`) goes through `io.post`. Red control: back to `known.api!` fails `notebook.test.ts` "the edges…".
+    - A lost reply still maps to not undone (`.catch(() => ({ ok: false }))`), and a refused undo sets no dim.
+  - **Docs.** The builder-words.md hunk is reverted. The rules live in #864.

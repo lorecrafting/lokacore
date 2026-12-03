@@ -16,7 +16,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 - [Review: Book UI ruling, a `.scene` line's value pick in Build (PR #859, loka-hcnlh.142)](2026-12-03-hcnlh142-scene-value-pick-spec-review.md): **APPROVE WITH NOTES**
 - [Review: Build picks a .scene line's npc:/with:/then: value via /set (PR #858, loka-hcnlh.142)](2026-12-03-hcnlh142-scene-set-review.md): **APPROVE WITH NOTES**
 - [Review: an unanswered gesture write puts back nothing (PR #857, loka-hcnlh.140)](2026-12-03-hcnlh140-lost-gesture-review.md): **APPROVE WITH NOTES**
-- [Review: Build map fixes F3.1, F3.3, F3.4, F3.5 (PR #863, loka-hcnlh.134)](2026-12-03-hcnlh134-build-map-review.md): **CHANGES REQUIRED**
+- [Review: Build map fixes F3.1, F3.3, F3.4, F3.5 (PR #863, loka-hcnlh.134)](2026-12-03-hcnlh134-build-map-review.md): **APPROVE WITH NOTES**
 - [Review: Build-only gate, a world authored from blank in Build, played and reloaded (PR #855, loka-hcnlh.129)](2026-12-03-hcnlh129-build-only-gate-review.md): **APPROVE**
 - [Review: New cutscene writes a .cut; every seed and starter write validates alone (PR #853, loka-hcnlh.50)](2026-12-02-hcnlh50-new-cut-review.md): **APPROVE WITH NOTES**
 - [Review: reference picks, every DefinitionRef field picks by name, this room first (PR #854, loka-hcnlh.128)](2026-12-02-hcnlh128-reference-picks-review.md): **APPROVE**
