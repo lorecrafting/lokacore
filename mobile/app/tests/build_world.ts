@@ -12,7 +12,6 @@ import { book, cart, chipped, LONG, sheet, undo, wrote } from './builder.ts';
 const world = join(dirname(cart), 'yard'); // New blank world makes it beside the harness's copy
 const yard = (rel: string) => JSON.parse(readFileSync(join(world, rel), 'utf8'));
 const has = (rel: string) => existsSync(join(world, rel));
-const SHORT = { timeout: 5000 }; // mutate-skip: a wait
 const CASE = { timeout: 60_000 }; // a missed step fails in seconds and names itself; never 5 minutes. mutate-skip: a wait cap
 
 let p: Page;
@@ -34,28 +33,14 @@ async function contents(entry?: string) {
   await button('Contents').click();
   if (entry) await button(entry).click();
 }
-/** `key`'s sheet by its palette row (last word `kind`); reopened: an open palette keeps its /story. */
-async function find(key: string, kind: string) {
-  const row = p.getByRole('button', { name: new RegExp(`^${key} · .*${kind}$`) }).first();
-  // prettier-ignore
-  for (let i = 0; ; i++, await p.keyboard.press('Escape')) { // mutate-skip: a retry count
-    await shut();
-    await p.keyboard.press('Meta+k'); // builder.ts palette() without a row presses Enter
-    await p.getByRole('textbox', { name: 'Type a command, a key or words' }).fill(key);
-    if (
-      await row.waitFor(SHORT).then(
-        () => true,
-        () => false,
-      )
-    )
-      return row.click();
-    assert.ok(i < 4, `${key} in the palette`); // mutate-skip: a retry bound
-  }
-}
 /** The sheet of file `rel`, opened from Contents. */
 async function opened(rel: string) {
   await contents(rel);
   await sheet(p).getByRole('heading', { name: rel }).waitFor();
+}
+/** No refused write stands: play is not keeping the last good build (strip.tsx). */
+async function compiled() {
+  assert.equal(await p.getByText('Playing the last good build').count(), 0, 'the world compiled');
 }
 /** The player's numbers on the Character page, then back to the room. */
 async function character() {
@@ -126,7 +111,7 @@ test('a person with a dialogue choice is added', CASE, async () => {
     () => has('npcs/npc_1.json'),
     'the person',
   );
-  await find('npc_1', 'npc');
+  await opened('npcs/npc_1.json');
   await wrote(
     () => button('＋ Add dialogue').click(),
     () => has(talk) && yard(talk).npc === 'npc_1', // the second of its two writes
@@ -149,7 +134,7 @@ test('the choice is worded in place and offered in play', CASE, async () => {
   await button(/^Talk/).click();
   const choices = Object.keys(yard(talk).choices).length; // each drawn choice has its own `when`
   await p
-    .getByRole('button', { name: 'when' })
+    .getByRole('button', { name: 'when', exact: true })
     .nth(choices - 1)
     .waitFor();
   await p.getByRole('button', { name: 'words' }).first().click(); // the new choice: `ask` draws before `one`
@@ -203,7 +188,7 @@ test('an item is added to the room, then put on the person', CASE, async () => {
     () => has(item) && yard(item).location?.room === 'start',
     'the item, in the room',
   );
-  await find('item_1', 'item');
+  await opened(item);
   await sheet(p).getByRole('button', { name: 'Person', exact: true }).click(); // the kind: no write
   await wrote(
     () => sheet(p).getByRole('button', { name: 'npc_1', exact: true }).click(), // a pick moves it at once
@@ -254,6 +239,7 @@ test('a cutscene and a reaction are made', CASE, async () => {
     'the reaction',
   );
   assert.ok(yard(rule).on.event);
+  await compiled();
 });
 
 // Breaks: the Undo chip not taking back the last Build write.
@@ -295,6 +281,7 @@ test('after a reload, in play, everything is still there', CASE, async () => {
   await build();
   await onMap('start');
   await button(/^start, .*exits: east to room_1/).waitFor();
+  await compiled();
 });
 
 test.after(() => p?.close());
