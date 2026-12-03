@@ -101,6 +101,8 @@ export function valued(diagnostics: Diagnostic[], read: (rel: string) => string)
         JSON.parse(read(d.rel!)),
       );
     } catch {} // an unreadable or invalid file has no field to read
-    return typeof value === 'string' && /^[\w@:/.-]*\w$/.test(value) ? { ...d, value } : d; // a key, never prose
+    return typeof value === 'string' && /^[\w/.-]*\w$/.test(value) && !value.endsWith('.json')
+      ? { ...d, value }
+      : d; // a key, never prose, a qualified ref or a file
   });
 }

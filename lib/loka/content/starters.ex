@@ -1,4 +1,4 @@
-# size: allow 333, the area folder lookups (a room or starter file in any areas/<area>/) and --extends join the starter writer
+# size: allow 355, the area folder lookups (a room or starter file in any areas/<area>/), --extends and a cutscene's .cut join the starter writer
 defmodule Loka.Content.Starters do
   @moduledoc """
   `bin/loka new <kind> <name>`: writes a compiling starter for one source kind with every line a
@@ -54,7 +54,9 @@ defmodule Loka.Content.Starters do
          {:ok, area} <- Area.pick(dir, kind, area, from),
          own = own(dir, kind, name, area),
          {:ok, up} <- Child.parent(dir, dir_of(kind), extends, own),
-         do: build(dir, {kind, name, from, area, own}, template, hook, up)
+         do:
+           build(dir, {kind, name, from, area, own}, template, hook, up)
+           |> cut(dir, kind, own, hook)
   catch
     {:bad_json, file} -> {:error, "#{file} is not valid JSON: fix it first"}
     :bad_layout -> {:error, "layout.json: every row needs a number x, y and z: fix it first"}
@@ -74,6 +76,22 @@ defmodule Loka.Content.Starters do
       put(dir, files, if(from, do: nil, else: own), hook)
     end
   end
+
+  # A cutscene's steps are its `.cut` beside its JSON (CutFiles): one `~` paragraph, never rewritten;
+  # a JSON that still holds its steps keeps them (a `.cut` beside them fails the compile).
+  defp cut({:ok, paths}, dir, "cutscene", own, hook) do
+    path = Path.join(dir, Path.rootname(own) <> ".cut")
+
+    if File.exists?(path) or is_map_key(Area.read(Path.join(dir, own)), "steps") do
+      {:ok, paths}
+    else
+      hook.(path, nil)
+      File.write!(path, "~\n---\n")
+      {:ok, Enum.sort([path | paths])}
+    end
+  end
+
+  defp cut(put, _, _, _, _), do: put
 
   defp owned(files, dir, own, up),
     do: files |> Area.into_bundles(dir) |> Area.moved(dir, own) |> Child.extending(own, up)

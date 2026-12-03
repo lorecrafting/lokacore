@@ -66,7 +66,8 @@ export function aimAt(file: string, path: Step[]) {
   path.forEach((_, i) => opened.add(id({ file } as At, path.slice(0, i)))); // its folds open
   Object.assign(aim, { key: id({ file } as At, path), due: true });
 }
-const unaim = (key: string) => key === aim.key && Object.assign(aim, { key: '', due: false }); // written
+export const unaim = (key: string) =>
+  key === aim.key && Object.assign(aim, { key: '', due: false }); // written, or no longer refused (checks.tsx)
 export const toggle = (key: string) => (
   opened.has(key) ? opened.delete(key) : opened.add(key),
   known.redraw()

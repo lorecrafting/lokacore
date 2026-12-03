@@ -31,7 +31,7 @@ import './flow.tsx'; // registers the flow:<ref> sheet
 import { WORDS as RECENT } from './recent.tsx';
 import { undo as putBackIds } from '../../../../kernel/ts/play/mapedit.ts';
 import { io, onSaved, refused, run, running } from './roomedit.tsx';
-import { checked, unrefuse } from './checks.tsx';
+import { checked, reheard, unrefuse } from './checks.tsx';
 import { act, Column, DOCK, Frame, parts, sheets, stack, stepBack } from './sheet.tsx';
 import { strip } from './source.ts';
 import { buildSwitch, lastGood, Notice, STRIP, TOP, warn } from './strip.tsx';
@@ -148,7 +148,7 @@ export function install(book: Pick<Hooks, 'seen' | 'said' | 'redraw' | 'api'>) {
 }
 export function hear(message: Message & Said) {
   heard = message;
-  unrefuse();
+  reheard(message);
   unsee(); // any live message ends it (fail safe)
   hold.heard(message.held);
   told(message.unconfirmed?.map((u) => u.key));

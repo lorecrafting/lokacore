@@ -115,7 +115,7 @@ const own = (by: string) =>
   by.replace(/^areas\/\w+\//, '').replace(/^scripted_actions\//, 'actions/');
 /** What a delete of `file` (`at`: its kind and key) takes with it in one entry, so it leaves nothing
  * dangling, and what outside that set still names a member: a transport's return leg that names it
- * back (each leg's `reverse` names the other), and each template only the set names (death.ex:121-131
+ * back (each leg's `reverse` names the other), a cutscene's `.cut`, and each template only the set names (death.ex:121-131
  * refuses a template item no population or death names), a template only another taken one names
  * included. The deleted file is the set's first. */
 export function taken(
@@ -130,6 +130,8 @@ export function taken(
   const back = at.dir === 'transports' && read(source, file)?.reverse;
   const leg = back && join(dirname(file), `${back}.json`);
   if (leg && leg !== file && read(source, leg)?.reverse === at.key) add(leg);
+  const cut = at.dir === 'scenes' && file.replace(/\.json$/, '.cut'); // a cutscene's steps (CutFiles)
+  if (cut && cut !== file && existsSync(join(source, cut))) add(cut);
   const templates = files(source).filter((rel) => {
     const p = placed(rel);
     if (p?.ext !== 'json' || (p.dir !== 'npcs' && p.dir !== 'items')) return false;

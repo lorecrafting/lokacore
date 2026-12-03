@@ -2,7 +2,7 @@ defmodule Loka.Content.Starters.Scene do
   @moduledoc """
   `bin/loka new scene <npc> <key>`: `scenes/<key>.scene` for an existing NPC (its own file, at the
   root or in an area folder, or an area bundle's), in that NPC's area folder, with one `~` line and
-  one `- ~` choice, never over an existing file. The one text starter; the JSON ones are in Loka.Content.Starters.
+  one `- ~` choice, never over an existing file. The JSON starters (and a cutscene's `.cut`) are in Loka.Content.Starters.
   """
   alias Loka.Content.Starters
 

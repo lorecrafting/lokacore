@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { Ajv2020 } from 'ajv/dist/2020.js';
-import { added, allowed, blocked, held } from '../play/card.ts';
+import { added, allowed, blocked, held, SEEDS } from '../play/card.ts';
 import { contentGraph } from '../play/reach.ts';
 import { lacking, turnOn } from '../play/allowed.ts';
 
@@ -167,6 +167,22 @@ test("an added shop starts with its text keys and its cartridge's one conserved 
     added(kept, 'hp', defs, 'source.NpcDefinition', 0, { coin })?.resource_starts,
     undefined,
   );
+});
+
+// Break: a seed the schema refuses ships green behind a literal pin, as F8.2's shop without `offers` did
+// (review of loka-hcnlh.127), or a SEEDS row names a field no definition has (it seeds nothing).
+test('every SEEDS value validates alone against its field', () => {
+  const coin = { coin: { minimum: 0, maximum: 99, start: 0, gain: 0 } };
+  const ajv = new Ajv2020({ strict: false, allErrors: true });
+  const refused = Object.keys(SEEDS).flatMap((key) => {
+    const [def, f] = [key.slice(0, key.lastIndexOf('.')), key.slice(key.lastIndexOf('.') + 1)];
+    const value = added({}, f, defs, def, 1, coin, ['x'])?.[f];
+    const node = defs[def]?.properties?.[f];
+    if (value === undefined || !node) return [`${key}: seeds nothing`];
+    const ok = ajv.compile({ $defs: defs, ...node });
+    return ok(value) ? [] : [`${key}: ${ajv.errorsText(ok.errors)}`];
+  });
+  assert.deepEqual(refused, []);
 });
 
 // Break: a field the registry holds disappears from the add menu with no reason, so the author cannot

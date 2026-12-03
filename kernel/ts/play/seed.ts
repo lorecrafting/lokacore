@@ -66,7 +66,7 @@ type Seed = (
   defs: Record<string, Obj>,
   stock: string[],
 ) => unknown;
-const SEEDS: Record<string, Seed> = {
+export const SEEDS: Record<string, Seed> = {
   // a capacity under the items already inside is CAPACITY_EXCEEDED (entities.ex:250-253)
   'source.ItemDefinition.capacity': (_, held) => Math.max(1, held),
   // an extending NPC's partial shop starts empty: the parent's fields stand (a parent with no shop: the caller's whole def);

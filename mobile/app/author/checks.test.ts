@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { checks, playsLastGood, standing } from './build/build.ts';
 
-// Breaks (the audit's lint, F8.2, F8.3, F12.1): a refusal row citing a schema file, a `.json` name or a
-// cartridge-qualified ref, or not naming the field at fault and the key it holds; the strip's last-good
-// line shown with no refusal. The words are the compiler's (explain.ex). Red control: the old join.
+// Breaks (Checks rows only, F8.2, F8.3, F12.1; the label lint is loka-hcnlh.131): a refusal row
+// citing a schema file, a `.json` name or a cartridge-qualified ref, or not naming the field at
+// fault and the key it holds; the strip's last-good line shown with no refusal. The words are the
+// compiler's (explain.ex). Red control: the old join.
 test('a refusal row names the file, field and key in builder words, never a schema or json path', () => {
   const rows = checks({
     diagnostics: [
@@ -51,4 +52,18 @@ test('a refusal row names the file, field and key in builder words, never a sche
   assert.equal(standing({}), false);
   assert.equal(playsLastGood({ diagnostics: [{}], kept: true }), true);
   assert.equal(playsLastGood({ diagnostics: [{}] }), false); // no good build yet: nothing to keep
+});
+
+// Breaks (review S2): the outline outliving its refusal, as after an Undo (it ended only on a write of
+// that exact field), or ending while a row still refuses the field. Red control: `reheard` as `unrefuse`.
+test('a heard compile keeps the outline while a row refuses its field, and ends it after', async () => {
+  await import('../book/__tests__/combat-book.test.ts'); // registers the .tsx loader
+  const { reheard } = await import('./build/checks.tsx');
+  const { aim, aimAt } = await import('./build/formwrite.ts');
+  const refused = { diagnostics: [{ rel: 'items/cup.json', path: 'items/cup.mass_grams' }] };
+  aimAt('items/cup.json', ['mass_grams']);
+  reheard(refused);
+  assert.equal(aim.key, 'items/cup.json:["mass_grams"]', 'still refused: still outlined');
+  reheard({ diagnostics: [] });
+  assert.equal(aim.key, '', 'the refusal gone (an Undo): no outline');
 });

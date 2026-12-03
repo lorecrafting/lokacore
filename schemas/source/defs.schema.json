@@ -8594,10 +8594,8 @@
       "description": "An advertised affordance (04 §19; 06 §20; 21 §7): stable key, name (its localization key), target spec, the portable Command type it resolves to (checked against the command registry when content compiles), presentation priority, required input parameters, policy and accessibility description. Aliases, costs and cooldown hints arrive with the text parser and cost capabilities.",
       "properties": {
         "accessibility": {
-          "description": "Accessibility description.",
-          "maxLength": 128,
-          "pattern": "^[a-z][a-z0-9_.]*$",
-          "type": "string"
+          "$ref": "#/$defs/partial.TextKey",
+          "description": "Accessibility description."
         },
         "command": {
           "$ref": "#/$defs/Key",
@@ -8610,10 +8608,8 @@
           "type": "array"
         },
         "name": {
-          "description": "Text key of its name.",
-          "maxLength": 128,
-          "pattern": "^[a-z][a-z0-9_.]*$",
-          "type": "string"
+          "$ref": "#/$defs/partial.TextKey",
+          "description": "Text key of its name."
         },
         "policy": { "$ref": "#/$defs/partial.Policy" },
         "priority": {
@@ -11464,10 +11460,8 @@
       "description": "An advertised affordance (04 §19; 06 §20; 21 §7): stable key, name (its localization key), target spec, the portable Command type it resolves to (checked against the command registry when content compiles), presentation priority, required input parameters, policy and accessibility description. Aliases, costs and cooldown hints arrive with the text parser and cost capabilities.",
       "properties": {
         "accessibility": {
-          "description": "Accessibility description.",
-          "maxLength": 128,
-          "pattern": "^[a-z][a-z0-9_.]*$",
-          "type": "string"
+          "$ref": "#/$defs/TextKey",
+          "description": "Accessibility description."
         },
         "command": {
           "$ref": "#/$defs/Key",
@@ -11479,10 +11473,8 @@
           "type": "array"
         },
         "name": {
-          "description": "Text key of its name.",
-          "maxLength": 128,
-          "pattern": "^[a-z][a-z0-9_.]*$",
-          "type": "string"
+          "$ref": "#/$defs/TextKey",
+          "description": "Text key of its name."
         },
         "policy": { "$ref": "#/$defs/Policy" },
         "priority": {
@@ -14070,8 +14062,7 @@
           },
           "required": [
             "on",
-            "control",
-            "steps"
+            "control"
           ],
           "type": "object"
         },
@@ -14155,7 +14146,6 @@
           "required": [
             "on",
             "control",
-            "steps",
             "name",
             "description",
             "on_end"

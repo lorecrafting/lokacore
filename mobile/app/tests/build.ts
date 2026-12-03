@@ -122,6 +122,7 @@ test(
       await until(() => mass() === 600, 'Undo put back 600');
       await refused.waitFor({ state: 'detached' });
       await lastGood.waitFor({ state: 'detached' });
+      assert.ok(!(await field.evaluate(ringed)), 'outline cleared after Undo');
       assert.equal(await undo(p).count(), 0); // an undone write offers no Undo of the undo
     } finally {
       writeFileSync(join(cart, rel), bytes);

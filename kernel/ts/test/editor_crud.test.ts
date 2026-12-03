@@ -10,6 +10,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   realpathSync,
   rmSync,
@@ -18,6 +19,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
+import Ajv2020 from 'ajv/dist/2020.js';
 import { unready } from '../play/allowed.ts';
 import { added, allowed, apart, definitionOf, diff } from '../play/card.ts';
 import { compiled } from '../play/compiled.ts';
@@ -54,6 +56,9 @@ const GAPS: Record<string, string> = {
 const dir = realpathSync(mkdtempSync(join(tmpdir(), 'loka-crud-')));
 const pristine = join(dir, 'pristine'); // the scaffold as mix loka.new wrote it
 const defs = JSON.parse(readFileSync(join(SCHEMAS, 'defs.schema.json'), 'utf8')).$defs;
+const ajv = new Ajv2020({ allErrors: true }); // the kind schemas Build checks a file against
+for (const name of readdirSync(SCHEMAS).filter((n) => n.endsWith('.schema.json')))
+  ajv.addSchema(JSON.parse(readFileSync(join(SCHEMAS, name), 'utf8')), name);
 // The palette's New for a kind whose starter has another name (starters.ex dir_of).
 const NEW_AS: Record<string, string> = { scenes: 'cutscene' };
 const needs = new Map<string, string>(); // kind → the kind /new first asked for ("no items yet")
@@ -95,8 +100,16 @@ async function make(k: string, asked: string[] = []): Promise<string | undefined
   if (at.made.has(k)) return;
   const r = await post('/new', { kind: NEW_AS[k] ?? k, name: `cov_${k}` });
   if (r.ok) {
-    const file = (r.told.files as string[]).find((f) => placed(f)?.dir === k) ?? `${k}.json`;
+    const file =
+      (r.told.files as string[]).find((f) => placed(f)?.dir === k && f.endsWith('.json')) ??
+      `${k}.json`;
     at.made.set(k, { file, key: `cov_${k}` });
+    // each file a starter writes validates alone (source_schema.test.ts's kind: its folder, else its name)
+    for (const f of (r.told.files as string[]).filter((f) => f.endsWith('.json'))) {
+      const valid = ajv.getSchema(`${f.split('/').at(-2) ?? f.slice(0, -5)}.schema.json`);
+      if (!valid?.(JSON.parse(read(f))))
+        reds.push(`${k} create: ${f}: ${valid ? ajv.errorsText(valid.errors) : 'no schema'}`);
+    }
     return compiles(`${k} create`) ? undefined : reds.pop();
   }
   const want = /no ([a-z_]+) yet/.exec(String(r.told))?.[1];
