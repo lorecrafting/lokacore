@@ -1029,7 +1029,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Sheets.** A sheet has a Back button, the breadcrumb of the sheets under it (their titles
     joined ` › `), and its title, a header that takes focus whenever a new sheet comes on top (but a
-    map `＋`'s new room, whose `name` field takes it, Build map below); its
+    `＋`'s new room, whose `name` field takes it, Build map below); its
     body scrolls, from its start when it comes on top. Sheets stack, at most four: opening a fifth
     replaces the top one (the palette excepted, below), opening one already lower moves it to the top, and Back closes only the
     top one (a Flow walk first steps back along its trail, Flow walk below). Closing the last returns focus to what opened the first. The stack and the top
@@ -1449,7 +1449,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     room, else (nothing selected, audit F3.1) of the current room when it is on the level shown; a side is free when the room has no exit that way and no room holds the cell. A tap on
     `＋` grows `room_<n>` there, in the room's area, with the exit and its way back, selects it,
     and opens its `def:` sheet on top with focus in its `name` field (audit F3.4); Back returns to
-    the map. The Room sheet's `＋ <dir>` opens nothing.
+    the map. The Room sheet's `＋ <dir>` opens its new room's `def:` sheet the same way, Back
+    returning to the Room sheet.
     - `Join…` and `Move…` arm the map: the bar's words read `<key> — tap a room to join` or
       `<key> — tap an empty cell`, read politely when they change; its acts are `Cancel` alone and
       the `＋` hide. In Join… a tap on another room writes the exit toward it (the larger offset's
