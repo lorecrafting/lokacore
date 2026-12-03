@@ -75,6 +75,9 @@ const named = (n: any[], label: string) =>
       (e.props.accessibilityLabel ?? e.props.children?.props?.children) === label,
   );
 const press = async (label: string, n = sheet()) => (named(n, label).props.onPress(), settle());
+/** The strip's Undo chip, whatever it names. */
+const chip = () =>
+  strip().find((e) => e.type === 'Pressable' && /^Undo/.test(e.props.children?.props?.children));
 const pick = (key: string) =>
   sheet()
     .find((e) => e.props?.accessibilityLabel?.startsWith(`${key}, `))
@@ -102,7 +105,8 @@ const bar = () =>
 async function undo() {
   const last = id;
   posts = [];
-  await press('Undo', strip());
+  chip().props.onPress();
+  await settle();
   return last;
 }
 
@@ -130,7 +134,11 @@ test('＋ east on the selected room makes room_1 there in its area and selects i
   assert.equal(bar(), 'room_1 — selected', 'the new room, before /story has it');
   assert.equal(named(sheet(), 'Area…'), undefined, 'not yet a file Area… can move');
   assert.equal(kept.get('loka-build-map'), 'room_1', 'kept for the reload');
-  assert.deepEqual(JSON.parse(kept.get('loka-build-undo')!).w, { ids: [id] }, 'the chip, kept');
+  assert.deepEqual(
+    JSON.parse(kept.get('loka-build-undo')!).w,
+    { ids: [id], what: 'New room east' },
+    'the chip, kept and named by the gesture',
+  );
   const last = await undo();
   assert.deepEqual(posts, [['/undo', { id: last }]]);
   assert.equal(bar(), undefined, 'the put-back room is no longer selected');
@@ -261,13 +269,14 @@ test('Undo pressed while a gesture still runs keeps the chip; a refused put-back
   pick('hall');
   await press('Join…');
   pick('hall'); // a refusal, still running when Undo is pressed
-  named(strip(), 'Undo').props.onPress();
+  chip().props.onPress();
   await settle();
   refuse = 'Hold on';
-  await press('Undo', strip());
+  chip().props.onPress();
+  await settle();
   refuse = '';
   await roomedit.run(async () => {}); // wrote nothing: no chip
-  assert.equal(named(strip(), 'Undo'), undefined);
+  assert.equal(chip(), undefined);
   const said = strip()
     .filter((e) => e.type === 'Text')
     .map((e) => e.props.children);
@@ -282,7 +291,7 @@ test('a field refused while Undo puts back leaves the strip saying nothing about
   await press('New room east');
   let release = () => {};
   held = new Promise((r) => (release = r));
-  named(strip(), 'Undo').props.onPress();
+  chip().props.onPress();
   await settle();
   assert.equal(await roomedit.run(async () => {}, 'Not written: busy'), false, 'ran mid-Undo');
   release();

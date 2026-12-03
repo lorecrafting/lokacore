@@ -16,7 +16,7 @@ import { size, space, type } from '../../book/tokens.ts';
 import { ink, inRow } from './build.ts';
 import type { Hooks } from './field.tsx';
 import { referredBy } from './find.tsx';
-import { act, greyed } from './sheet.tsx';
+import { act, greyed, pressing } from './sheet.tsx';
 
 // placeholders: the owner writes these words
 const WORDS = {
@@ -48,7 +48,7 @@ let busy = false; // one gesture at a time: a press while one runs does nothing
 let ran: Promise<void> = Promise.resolve(); // the gesture running now
 let said = ''; // the last refusal, shown at the sheet's top until the next press
 let asking: { key: string; files: string[]; answer: (yes: boolean) => void } | undefined;
-let saved = (_ids: number[]) => {}; // Build.tsx's Undo chip
+let saved = (_ids: number[], _what: string) => {}; // Build.tsx's Undo chip
 
 /** mapedit's Io over the builder's /__author calls: a missing source rejects, as the panel's does. */
 export const io: Io = {
@@ -71,7 +71,7 @@ export function wire(a: Hooks['api'] | undefined, then: () => void, shut: (id: s
 }
 
 /** Build.tsx's Undo chip: shown after each gesture that wrote. */
-export const onSaved = (chip: (ids: number[]) => void) => void (saved = chip);
+export const onSaved = (chip: (ids: number[], what: string) => void) => void (saved = chip);
 /** A gesture still writing, and the last refusal: Build's chip waits on the one and shows the other. */
 export const running = () => busy;
 export const refused = () => said;
@@ -82,8 +82,12 @@ export const tell = (why: string) =>
 
 /** Runs one gesture; a refusal (a thrown or returned reason) shows in the sheet. Resolves whether it
  * went through: false when refused, or never run (no api; another gesture writing, said only as
- * `busyNote`, as a press pressed twice is a double-tap; loka-x1frg). */
-export async function run(go: () => Promise<unknown>, busyNote = ''): Promise<boolean> {
+ * `busyNote`, as a press pressed twice is a double-tap; loka-x1frg). `what` names its Undo chip. */
+export async function run(
+  go: () => Promise<unknown>,
+  busyNote = '',
+  what = pressing,
+): Promise<boolean> {
   if (asking) {
     const { answer } = asking; // another press answers a pending Delete question Cancel, then goes on
     asking = undefined;
@@ -102,7 +106,7 @@ export async function run(go: () => Promise<unknown>, busyNote = ''): Promise<bo
       if (typeof why === 'string') said = why;
       else {
         wrote = true;
-        if (ed.undoable() > was) saved(ed.last());
+        if (ed.undoable() > was) saved(ed.last(), what);
       }
     } catch (e) {
       said = (e as Error).message;
@@ -234,7 +238,7 @@ export const dropIn = (key: string, file: string | undefined, shut: string) =>
     new Set([shut, `${nodeOf(file.split('/').at(-2) ?? '')}:${key}`, `def:${file}`]).forEach((s) =>
       close(s),
     );
-    if (id) saved([id]); // not ed's journal: run() sees no undoable write of its own
+    if (id) saved([id], WORDS.drop(key)); // not ed's journal: run() sees no undoable write of its own
   });
 
 /** A sheet's foot: Delete `key` (`refs` definitions name it, when known), then the other files it

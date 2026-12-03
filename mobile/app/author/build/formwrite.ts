@@ -85,10 +85,12 @@ export const set = (
     : send(at, ops(path, value), () => (reveal(id(at, path), false), unaim(id(at, path))), busy);
 /** `o` with the ops it brings along (`At.pair`). */
 export const own = (at: At, o: Ops) => at.pair?.(o) ?? o;
-/** One `/change` of `o` to the file, unless the gate refuses it: then the refusal shows, nothing sent. */
+/** One `/change` of `o` to the file, unless the gate refuses it: then the refusal shows, nothing sent.
+ * Its Undo chip names the field written (its path's last name), as the sheet shows it. */
 export const send = (at: At, o: Ops, then = () => {}, busy = '') => {
   const w = own(at, o);
-  return run(async () => at.gate?.(w) ?? ed.change([at.file, at.was, w]).then(then), busy);
+  const what = o[0]?.path.findLast((s): s is string => typeof s === 'string');
+  return run(async () => at.gate?.(w) ?? ed.change([at.file, at.was, w]).then(then), busy, what);
 };
 /** A write at `path`; at the root (a picked branch, a whole list) one op per top-level field. */
 export const ops = (path: Step[], value: unknown) =>

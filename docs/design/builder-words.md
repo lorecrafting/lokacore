@@ -164,6 +164,10 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 - `value.tsx` `value` (loka-hcnlh.142): `Person, line N` (`npc:`, the Builder's word for an NPC),
   `With, line N` (`with:`, a second speaker; the line's own word), `Then, line N` (`then:`). Not
   `Next scene`: a `then:` names a dialogue (a nested set's has no scene file) or `end`.
+- `Build.tsx` `undo` (loka-hcnlh.132): the strip's chip is `Undo <what>`. `<what>` is the label of
+  the button pressed (`Undo Retitle`), the field a sheet write changed or removed (`Undo shop`), the
+  sheet foot's `Delete <key>`, a map gesture's `New room <dir>`, `Join` or `Place`, or `edit` for a
+  Book line (`Undo edit`, Recent's word). A write with none of these keeps plain `Undo`.
 
 ## Settled
 
