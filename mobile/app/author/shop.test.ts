@@ -1,0 +1,112 @@
+// An NPC's shop write in the generic sheet (author/build/generic.tsx `pair`, seed.ts `funded`):
+// the start of the resource it is paid in rides along (loka-hcnlh.127).
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { nodes } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
+
+const { story } = await import('./build/room.tsx');
+const { sheets } = await import('./build/sheet.tsx');
+await import('./build/Build.tsx'); // the app's registration of the def: sheet
+
+const root = new URL('../../../', import.meta.url);
+const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'));
+const defs = read('schemas/source/defs.schema.json').$defs;
+const settle = () => new Promise((r) => setTimeout(r));
+const every = (read('protocol/capability_registry.json') as { key: string; version: number }[]).map(
+  (c) => [c.key, c.version],
+);
+const files = new Map<string, unknown>([
+  ['cartridge.json', { requires: { capabilities: Object.fromEntries(every) } }],
+  ['resources.json', { resources: { coin: { minimum: 0, maximum: 9, start: 3, gain: 0 } } }],
+]);
+// h and k each hold a basket (stock: the first held item is Add shop's offer); e holds nothing
+const held = { 't@1:npc/h': 'npcs/h.json', 't@1:npc/k': 'npcs/k.json' };
+const edges = Object.keys(held).map((to) => ({
+  from: 't@1:item/basket',
+  to,
+  path: '.location.npc',
+}));
+const posts: { ops: { path: unknown[]; value?: unknown }[] }[] = [];
+/** The builder api: each file's source, its kind's `/schema/<dir>`, and each /change kept. */
+async function api(path: string, sent?: any): Promise<[number, any]> {
+  if (sent) return (posts.push(sent), [200, { id: posts.length }]);
+  if (path === '/story') return [200, { map: [], graph: { nodes: [], edges }, files: held }];
+  if (path === '/templates' || path.startsWith('/users?')) return [200, []];
+  const dir = /^\/schema\/(\w+)$/.exec(path)?.[1];
+  if (dir) {
+    const stub = read(`schemas/source/${dir}.schema.json`);
+    return [200, { ...stub, $ref: stub.$ref.replace(/^defs\.schema\.json/, ''), $defs: defs }];
+  }
+  const file = decodeURIComponent(path.split('file=')[1] ?? '');
+  return files.has(file)
+    ? [200, { bytes: JSON.stringify(files.get(file)), sha256: 'S', kind: file.split(/[/.]/)[0] }]
+    : [404, null];
+}
+story(
+  api,
+  () => {},
+  () => {},
+  () => {},
+);
+await settle();
+
+let n = 0;
+/** NPC `doc` opened at `file` and each key pressed (`@` is the file): the ops sent and the sheet's nodes. */
+async function pressed(doc: object, keys: string[], file = `npcs/s${n++}.json`) {
+  files.set(file, doc);
+  for (let i = 0; i < 3; i++) (sheets.def.body(file), await settle());
+  const at = (key: string) => {
+    const top = nodes(sheets.def.body(file));
+    const shop = top.find((x) => x.key === `${file}:["shop"]`)?.props.children;
+    return [...top, ...(shop ? nodes(shop) : [])].find(
+      (x) =>
+        String(x.key).startsWith(key.replace('@', file)) && x.props?.accessibilityRole === 'button', // a key's button (a menu option's key goes on), not its row
+    );
+  };
+  posts.splice(0);
+  for (const k of keys) (at(k).props.onPress(), await settle());
+  return { ops: posts.flatMap((p) => p.ops), at };
+}
+const removed = async (doc: object, path: unknown[]) =>
+  (
+    await pressed(doc, [
+      ...(path.length > 1 ? ['fold @:["shop"]'] : []),
+      `remove @:${JSON.stringify(path)}`,
+    ])
+  ).ops;
+
+const shop = { resource: 'coin', offers: [{ item: 'x', buy: 1, sell: 1 }], buy_discount: {} };
+const cut = (path: unknown[]) => ({ path, delete: true });
+const D = ['shop', 'buy_discount']; // Shop's one optional field
+
+// Break: a shop write sent without its resource's start (funded() not applied), a delete of the start
+// turned back into a write of it, an authored start overwritten, or an extending NPC's inherited start overridden (pair's guard).
+test("a shop write brings its resource's start; a delete of the start or an extending NPC's does not", async () => {
+  const start = { path: ['resource_starts'], value: { coin: 3 } };
+  assert.deepEqual(await removed({ shop }, D), [cut(D), start]);
+  const kept = { shop, resource_starts: { coin: 7 } };
+  assert.deepEqual(await removed(kept, ['resource_starts']), [cut(['resource_starts'])]);
+  assert.deepEqual(await removed(kept, D), [cut(D)]); // the author's start 7 stands
+  files.set('npcs/x.json', { shop });
+  assert.deepEqual(await removed({ extends: 'x', shop }, D), [cut(D)]); // the shop and its start are x's
+});
+
+// Break: Add shop offered to an NPC that holds no item (the gate skips a whole shop without offers, or
+// takes resource-or-offers), a nested shop write refused as if it were the whole shop, or an extending
+// NPC whose parent has no shop seeded the empty partial shop, or sent without its start (ownShop).
+test('Add shop is not offered to an NPC holding nothing; a nested shop write is sent; a shopless parent seeds a whole shop', async () => {
+  const menu = 'mechanic @:["+mechanic"]';
+  const e = await pressed({}, [menu], 'npcs/e.json');
+  const add_shop = 'mechanic shop @:["+mechanic"]'; // h below presses it: the key is right
+  assert.equal(e.at(add_shop), undefined); // form.tsx offers no field the gate refuses
+  const { buy_discount: _, ...bare } = shop;
+  const add = ['fold @:["shop"]', 'add @:["shop","+"]', 'add buy_discount @:["shop","+"]'];
+  assert.deepEqual((await pressed({ shop: bare }, add)).ops[0].path, D);
+  files.set('npcs/p.json', {});
+  const [op, start] = (await pressed({ extends: 'p' }, [menu, add_shop], 'npcs/h.json')).ops;
+  assert.deepEqual(
+    [op.path, (op.value as any).resource, (op.value as any).offers[0].item, start],
+    [['shop'], 'coin', 'basket', { path: ['resource_starts'], value: { coin: 3 } }],
+  ); // its own shop: funded like any other
+});

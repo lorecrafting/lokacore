@@ -77,6 +77,10 @@ const fact = {
 // covers every other shortcut; no committed cartridge extends a scene,
 // dialogue choice or nested npc member yet. The defs rows pin the contract's
 // exactlyOneRequired and requiredUnless translations.
+const coin = (extra: object) => ({
+  resources: { coin: { minimum: 0, maximum: 9, start: 0, ...extra } },
+});
+
 test('the schemas refuse a misspelled field and each shortcut written wrong', () => {
   const pairs: [string, unknown, unknown][] = [
     ['rooms', room, { ...room, nmae: 'hall.title' }],
@@ -118,9 +122,36 @@ test('the schemas refuse a misspelled field and each shortcut written wrong', ()
     [defs + 'DialogueChoice/properties/story_point', 'lantern_resolved/carry', 'lantern_resolved'],
     [defs + 'ActionCraft', { consume }, {}],
     ['facts', { facts: { lit: fact } }, { facts: { lit: { ...fact, colour: 'red' } } }],
+    // a resource or attribute entry Build draws (loka-hcnlh.127): its bounds from the schema text
+    ['resources', coin({ gain: 0 }), coin({ gian: 0 })],
+    ['resources', coin({ gain: 2147483647 }), coin({ gain: 2147483648 })],
+    ['resources', coin({ gain: 0 }), coin({ gain: -1 })],
+    ['resources', coin({ gain_every: 1 }), coin({ gain_every: 0 })],
+    [
+      'attributes',
+      { attributes: { str: { start: 10 } } },
+      { attributes: { str: { start: 10, strat: 10 } } },
+    ],
+    ['attributes', { attributes: { str: { start: 10 } } }, { attributes: { str: {} } }],
   ];
   for (const [kind, good, bad] of pairs) {
     assert.deepEqual(check(kind, good), [], JSON.stringify(good));
     assert.notDeepEqual(check(kind, bad), [], JSON.stringify(bad));
   }
+});
+
+// Breaks (loka-hcnlh.127): a source map whose entries the schema leaves untyped
+// (`additionalProperties: {}` or `true`, as resources and attributes once were): Build draws no
+// field for such an entry, so the author cannot type its numbers.
+test('every source map types its entries, so Build can draw their fields', () => {
+  const untyped: string[] = [];
+  const walk = (node: unknown, at: string) => {
+    if (!node || typeof node !== 'object') return;
+    const extra = (node as { additionalProperties?: unknown }).additionalProperties;
+    if (extra === true || (extra && typeof extra === 'object' && !Object.keys(extra).length))
+      untyped.push(at);
+    for (const [k, v] of Object.entries(node)) walk(v, `${at}/${k}`);
+  };
+  for (const name of files) walk(read(join(dir, name)), name);
+  assert.deepEqual(untyped, []);
 });

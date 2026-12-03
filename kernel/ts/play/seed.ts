@@ -46,7 +46,8 @@ function partly(node: Obj, defs: Record<string, Obj>): Obj {
 // the one resource a shop can be paid in: conserved, gain 0 and no regen (commerce.ex funded?); else the author's
 const paid = (resources: Record<string, Obj>) => {
   const keys = Object.keys(resources).filter(
-    (k) => resources[k]?.gain === 0 && resources[k].regen == null, // null: Elixir's nil; a half-written entry is skipped
+    // null: Elixir's nil; a half-written entry, or an hp/ma/mv override with no start of its own, is skipped
+    (k) => resources[k]?.gain === 0 && resources[k].regen == null && resources[k].start != null,
   );
   return keys.length === 1 ? { resource: keys[0] } : {};
 };
@@ -63,13 +64,21 @@ type Seed = (
   resources: Record<string, Obj>,
   node: Obj,
   defs: Record<string, Obj>,
+  stock: string[],
 ) => unknown;
 const SEEDS: Record<string, Seed> = {
   // a capacity under the items already inside is CAPACITY_EXCEEDED (entities.ex:250-253)
   'source.ItemDefinition.capacity': (_, held) => Math.max(1, held),
-  // an extending NPC's partial shop starts empty, as before: the parent's fields stand
-  'source.NpcDefinition.shop': (_, __, resources, node, defs) =>
-    String(node.$ref).includes('partial.') ? {} : { ...partly(node, defs), ...paid(resources) },
+  // an extending NPC's partial shop starts empty: the parent's fields stand (a parent with no shop: the caller's whole def);
+  // the first item the NPC holds is its offer (commerce.ex stocked?), at the least price
+  'source.NpcDefinition.shop': (_, __, resources, node, defs, stock) =>
+    String(node.$ref).includes('partial.')
+      ? {}
+      : {
+          ...partly(node, defs),
+          ...paid(resources),
+          ...(stock.length && { offers: [{ item: stock[0], buy: 1, sell: 1 }] }),
+        },
   'source.NpcDefinition.hp': () => ({ minimum: 0, maximum: 20, start: 20, gain: 5 }),
   // a set has exactly one of lines or emotes (emotes.ex:52)
   ...Object.fromEntries(
@@ -93,6 +102,21 @@ const SEEDS: Record<string, Seed> = {
 export const held = (edges: { to: string; path: string }[] = [], ref?: string) =>
   edges.filter((e) => e.to === ref && e.path === '.location.item').length;
 
+/** The keys of the items the compiled story graph places with NPC `ref` (an edge per item's `location.npc`). */
+export const stock = (edges: { from: string; to: string; path: string }[] = [], ref?: string) =>
+  edges
+    .filter((e) => e.to === ref && e.path === '.location.npc')
+    .map((e) => e.from.slice(e.from.lastIndexOf('/') + 1));
+
+/** An NPC whose shop names a resource starts holding it (commerce.ex funded?): at the resource's own start. */
+export function funded(doc: Obj, resources: Record<string, Obj> = {}): Obj {
+  const r = (doc.shop as Obj | undefined)?.resource as string | undefined;
+  const starts = (doc.resource_starts ?? {}) as Obj;
+  if (!r || starts[r] != null) return doc; // no shop resource, or a start the author wrote
+  const start = resources[r]?.start;
+  return start == null ? doc : { ...doc, resource_starts: { ...starts, [r]: start } };
+}
+
 /** `doc` with field `f` of definition `def` at its least value; undefined when present or the author must choose it. */
 export function added(
   doc: Obj,
@@ -101,10 +125,12 @@ export function added(
   def: string,
   held = 0, // the items the definition holds: a capacity's least value
   resources: Record<string, Obj> = {}, // resources.json's: a shop's resource
+  items: string[] = [], // the items the NPC holds (`stock`): a shop's offer
 ): Obj | undefined {
   if (Object.hasOwn(doc, f)) return undefined; // a stale menu never overwrites a present field
   const node = (defs[def]?.properties as Record<string, Obj> | undefined)?.[f]; // abstract fields only reveal
   const seed = SEEDS[`${def.replace(/^partial\./, '')}.${f}`];
-  const value = node && (seed?.(doc, held, resources, node, defs) ?? minimal(node, defs));
-  return value === undefined ? undefined : { ...doc, [f]: value };
+  const value = node && (seed?.(doc, held, resources, node, defs, items) ?? minimal(node, defs));
+  if (value === undefined) return undefined;
+  return f === 'shop' ? funded({ ...doc, [f]: value }, resources) : { ...doc, [f]: value }; // only a new shop brings a start
 }

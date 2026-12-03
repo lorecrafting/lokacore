@@ -42,6 +42,7 @@ export const WORDS = {
   mechanic: 'Add mechanic…',
   needs: (caps: string[]) => `needs ${caps.join(' + ')} in cartridge.json`,
   first: 'needs another field first',
+  shop: 'needs an item this person holds and one resource that never recovers',
   required: '(required)',
 };
 const LABEL = { ...type.label, color: ink('dim') };

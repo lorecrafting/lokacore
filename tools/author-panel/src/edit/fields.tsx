@@ -25,6 +25,7 @@ export type Context = {
   triggers?: Triggers; // what a modal scene may start on (kernel/ts/play/scene_trigger.ts)
   files?: Record<string, string>; // each node's source file, by ref
   held?: number; // the items placed in the selection (kernel/ts/play/card.ts held)
+  stock?: string[]; // the items an NPC holds: a shop's offer (card.ts stock)
   open?: (sel: { kind: string; key: string }) => void; // selects another definition's card
   wrote?: (id: string) => void; // a words write landed: the card's Undo now puts it back
   stale?: boolean; // the last compile failed: pickers offer the last good compile's keys
