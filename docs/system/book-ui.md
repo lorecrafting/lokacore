@@ -1117,11 +1117,14 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     old words), else the one name whose file words they are; two things drawn in the same words get
     none. A thing's name never takes the room title's pencil, both unwritten included.
   - **Person and Item sheets.** Titled by the key. A summary line names where it starts: `Room ·
-    <key>`, `Person · <key>` or `Item · <key>`. A person then has a `Room` field and `Move`; an item
-    has `Room`, `Person` and `Item`, which pick the holder's kind, then a field named by that kind
-    and `Move`. The field shows the current holder while its kind is the current one, else empty.
-    Move with the field empty does nothing; a key no definition of that kind holds is refused
-    without a write. A thing a spawn places shows `Spawned by <template>` instead, with no field.
+    <key>`, `Person · <key>` or `Item · <key>`. A person then has a `Room` field; an item
+    has `Room`, `Person` and `Item`, which pick the holder's kind, then a field named by that kind.
+    The field shows the current holder while its kind is the current one, else empty. It is a
+    long-list pick (below; loka-hcnlh.128) of the keys of that kind this file may name, an item
+    never offered as its own holder; there is no Move button: a pick, or an exact key typed and
+    left, moves the thing at once, one write one Undo takes back. Emptied and left, the field
+    shows the current holder again and writes nothing; a key no definition of that kind holds is
+    refused at the field without a write. A thing a spawn places shows `Spawned by <template>` instead, with no field.
     A placed thing also offers `Remove placement` (6.3a; removes where it starts), then `Fields`
     (its `def:` sheet), then the Delete foot.
   - **Contents (minimal).** While Build is on the strip carries a button `Notebook` before
@@ -1334,14 +1337,19 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       item, a person or a transport (`pickable` in `world_card.ts`; in a list such as `rooms` or
       `allies`, each item's field) offers the keys the latest good compile holds of that kind that
       this file may name: any room, and no other area's item, person or transport (`reachable`,
-      the panel's list). With none known (no compile yet) the field is free text and refuses
-      nothing. Whatever the count, such a field refuses at the field, as below, never at the
-      sheet's top; only its picks differ. Six keys or fewer: every key is a pick, as a resource's
-      is. More: no picks until a keystroke in the field; from then until a write, or until the
+      the panel's list). An exit's `to` names a room. With none known (no compile yet) the field
+      is free text and refuses nothing. Whatever the count, such a field refuses at the field, as below, never at the
+      sheet's top; only its picks differ. Pick order (loka-hcnlh.128): first what the room the
+      player stands in holds (a person or item field: its people and items; a room field: that
+      room), then the rest by name or title. Each pick is named by the thing's name or the room's
+      title, its key beneath in small type (read after the name) when the two differ; a thing
+      with no name, or an unwritten title, is named by its key. Untouched, the row under the field
+      holds the first six picks in that order (the present one, if among them, picked), then `+N more` when there
+      are more. From the first keystroke until a write, or until the
       field loses focus holding its present key, the row under the field holds, first, while the
       typed text is not empty and no key equals it, the refusal `no <kind> <text>` (the panel's
-      words, `npc` for a person); then the matches, case ignored: the key equal to the text, then
-      the keys starting with it, then the others containing it, each group in the list's order,
+      words, `npc` for a person); then the matches by key or name, case ignored: those equal to the text,
+      then those starting with it, then the others containing it, each group in the list's order,
       at most six; then, when more match, one plain line `+N more`, N the matches not shown
       (placeholder words). An emptied field matches every key.
     - A match press writes that key at once, one write that one Undo takes back: the field shows
@@ -1353,13 +1361,14 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       for it shows.
     - On a phone, focusing a long-list field raises the sheet to full height (the grip's) and
       scrolls the field to the top of the body, so the field, the refusal and the first matches
-      sit above the keyboard; the docked sheet only scrolls. Each match is named by its key. The
+      sit above the keyboard; the docked sheet only scrolls. Each match is named as above. The
       refusal is read (politely) when the field loses focus holding that text, never per
       keystroke.
     - Open items: the panel marks a picker's name `stale` while the last compile is refused (its
       keys are the last good compile's); the Book does not yet. A refusal at a sheet's top scrolls
       away with the body on any long sheet (a sheet-wide question; the long-list pick refuses at
-      the field).
+      the field). Leaving a field holding a thing's name, not its key, refuses it (`no npc Hen`)
+      though its match shows; press the match (loka-hcnlh.128 open).
   - Labels here are placeholder words, the owner's to replace.
 - **Build: ghost lines and See as…** (slice 2.5, [builder mode §4.5](../rnd/in-game-builder-mode-2026-11-19.md)).
   Looks: [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
