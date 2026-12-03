@@ -1,4 +1,4 @@
-// size: allow 510, one mocked /story serves the World tab, the root files and Turn on commerce's Add shop
+// size: allow 520, one mocked /story serves the World tab, the root files and Turn on commerce's Add shop
 // The World tab and the World card's block (author/build/world.tsx, slices 6.1a-b): a resource's new
 // entry as newEntry makes it, a cartridge field picking a root file's key, and a capability's Turn
 // on, after which Add mechanic… offers its field.
@@ -43,6 +43,7 @@ const files = new Map<string, any>([
 let storyFiles: Record<string, string> = {}; // the /story's node files (the world files test names its own)
 let storyBundled: Record<string, string> = {}; // the /story's area-bundled node files
 let storyNodes = [{ ref: 'r1', kind: 'room' }]; // the last good compile's nodes
+let storyEdges: { from: string; to: string; path: string }[] = []; // its edges: an item an NPC holds
 let stale: Promise<void> | undefined; // when set, the next write waits here, then is refused as stale
 const posts: { file: string; ops: { path: string[]; value?: unknown; delete?: true }[] }[] = [];
 /** The builder api: a /change lands in `files` (as write.ts writes it), so the next /story rereads it. */
@@ -62,7 +63,7 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
       200,
       {
         map: [],
-        graph: { nodes: storyNodes },
+        graph: { nodes: storyNodes, edges: storyEdges },
         files: { ...storyFiles },
         bundled: storyBundled, // a fresh map per /story (load rereads on a new one); no root file
       },
@@ -144,25 +145,33 @@ test('with resources.json unread, a cartridge resource field takes gold as free 
   files.set('resources.json', kept).set('cartridge.json', cart); // the /story test 3 sends rereads both
 });
 
-// break: a resource's new entry is the schema's least value, not the World card's (newEntry)
-test('a resource New hp writes {}, focus the blank row, a key inside gold the least value', async () => {
+// break: a resource's new entry is the schema's least value, not the World card's (newEntry), or an
+// entry's fields are an untyped map's free keys (Build draws no number inputs)
+test('a resource New hp writes {}, focus the blank row; gold offers its typed fields, no free key', async () => {
   const s = await opened('def:resources.json');
   sent();
   await added(s, 'resources.json:["resources"]', 'hp');
   await added(await opened('def:resources.json'), 'resources.json:["resources"]', 'focus');
-  await added(await opened('def:resources.json'), 'resources.json:["resources","gold"]', 'note');
   assert.deepEqual(sent(), [
     ['resources.hp', {}],
     ['resources.focus', { minimum: 0, maximum: 0, start: 0, gain: 0 }],
-    ['resources.gold.note', ''], // a key inside an entry is not a new resource
   ]);
+  const t = await opened('def:resources.json');
+  await t.press('fold resources.json:["resources","gold"]');
+  const keys = t.shown().map((x) => String(x.key));
+  assert.ok(keys.includes('add resources.json:["resources","gold","+"]')); // its typed fields, by Add…
+  assert.ok(
+    !keys.some((k) => k.startsWith('resources.json:["resources","gold"') && k.endsWith('"+key"]')),
+  );
 });
 
 // break: Turn on writes elsewhere, or the cartridge is not read again, so shop stays greyed
 test('Turn on commerce: one op at requires.capabilities.commerce, then npcs.shop is offered', async () => {
   files.set('npcs/n.json', {});
   const kept = files.get('resources.json');
-  files.set('resources.json', { resources: { gold: { gain: 0 } } }); // one conserved: Add shop seeds it
+  files.set('resources.json', { resources: { gold: { gain: 0, start: 0 } } }); // one conserved: Add shop seeds it
+  storyFiles = { 't@1:npc/n': 'npcs/n.json' }; // n holds a basket: Add shop seeds its offer
+  storyEdges = [{ from: 't@1:item/basket', to: 't@1:npc/n', path: '.location.npc' }];
   story(
     api,
     () => {},
@@ -197,6 +206,8 @@ test('Turn on commerce: one op at requires.capabilities.commerce, then npcs.shop
   assert.ok(!('disabled' in ((await shop()) ?? {})), 'offered after');
   await (await opened('def:npcs/n.json')).press('mechanic shop '); // generic.tsx passes resources to added
   assert.equal(posts.at(-1)?.ops[0].value.resource, 'gold');
+  assert.equal(posts.at(-1)?.ops[0].value.offers[0].item, 'basket');
+  ((storyFiles = {}), (storyEdges = []));
   const no = () => {};
   (files.set('resources.json', kept), story(api, no, no, no), await settle()); // reread for the next test
 });

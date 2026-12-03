@@ -263,15 +263,15 @@ export function Generic({ rel, context, diag, only = (f) => f }: GenericProps) {
 }
 
 /** Writes the field's least value (its words `~`); one the author must choose is only revealed. */
-export const adder = (card: Card, defs: Record<string, never>, def: string, held?: number, resources?: Record<string, never>) => (f: string) => {
-  const next = added((card.draft ?? {}) as Record<string, unknown>, f, defs, def, held, resources);
+export const adder = (card: Card, defs: Record<string, never>, def: string, held?: number, resources?: Record<string, never>, items?: string[]) => (f: string) => {
+  const next = added((card.draft ?? {}) as Record<string, unknown>, f, defs, def, held, resources, items);
   card.reveal(f);
   if (next) (card.change(next), awaits(def, f) || card.commit());
 };
 
 /** The Mechanics menu's props: the adder and each option's schema description. */
-export const adding = (card: Card, defs: Record<string, never>, def: string, held?: number, resources?: Record<string, never>) => ({
-  add: adder(card, defs, def, held, resources),
+export const adding = (card: Card, defs: Record<string, never>, def: string, held?: number, resources?: Record<string, never>, items?: string[]) => ({
+  add: adder(card, defs, def, held, resources, items),
   about: (f: string) => described(defs, def, f),
 });
 

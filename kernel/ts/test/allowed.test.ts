@@ -155,12 +155,18 @@ test("an added shop starts with its text keys and its cartridge's one conserved 
     sold: t,
   }); // JSON null: Elixir's nil; a half-written entry
   assert.deepEqual(left(shop({ hp, coin })), ["must have required property 'offers'"]);
+  assert.equal((shop({ hp: { gain: 0 }, coin }) as { resource?: string }).resource, 'coin'); // an override's start is the default's
   const two = shop({ coin, pennies: coin, mana: { ...coin, regen: { every: 1 } } });
   assert.deepEqual(two, { bought: t, sold: t }); // two conserved: the author's pick; a regen one is not
   assert.deepEqual(left(two), [
     "must have required property 'offers'",
     "must have required property 'resource'",
   ]);
+  const kept = { shop: { resource: 'coin' } }; // the author deleted its start: adding another field leaves it gone
+  assert.equal(
+    added(kept, 'hp', defs, 'source.NpcDefinition', 0, { coin })?.resource_starts,
+    undefined,
+  );
 });
 
 // Break: a field the registry holds disappears from the add menu with no reason, so the author cannot
