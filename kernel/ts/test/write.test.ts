@@ -358,6 +358,12 @@ test('a delete takes the set a /new wrote with it, or refuses naming the set', a
   assert.equal((await ask('/move', { file: 'scenes/m.json', was, area: 'x' })).status, 200);
   assert.equal(read('areas/x/scenes/m.cut'), '~\n---\n');
   assert.equal(existsSync(join(src, 'scenes/m.cut')), false);
+  // one with inline steps moves alone; a `.cut` already at the target refuses the move
+  for (const f of ['scenes/i.json', 'scenes/n.json', 'scenes/n.cut', 'areas/x/scenes/n.cut'])
+    put(f, '~\n---\n');
+  const mv = async (key: string) =>
+    (await ask('/move', { file: `scenes/${key}.json`, was: sha256('~\n---\n'), area: 'x' })).status;
+  assert.deepEqual([await mv('i'), await mv('n')], [200, 409]);
 });
 
 test('undo puts the files back, refuses one changed since, and knows no other id', async (t) => {
