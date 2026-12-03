@@ -42,3 +42,24 @@
 3. **Nit (author-side).** `value.tsx:25`. The draft key `set:<file>:<n>` is a line number. A refused typed draft stays at line n after an Add above shifts the lines. This matches the other line-keyed Build drafts. Accepted.
 4. **Nit (pre-existing, file in Beads).** `kernel/ts/play/scene_lines.ts:14`. `k in unlinkable` matches prototype names. A dialogue keyed `constructor` is never offered for `then:`, and `/set` refuses it too (the same `picks`). Use `Object.hasOwn`.
 5. **Question.** The PR has no screenshot of an opened value row.
+
+## Re-check at fcaf7b105
+
+Commit `fcaf7b1059…`. I reviewed the fix commits `3304c79d5`, `e0018e8c3`, `79a8bf389` and `fcaf7b105` only: `value.tsx`, `scene.test.ts:481-499` and the screenshot. CI at the head: graph-diff, ci and book-e2e all succeeded. `scene.test.ts` baseline: 16 pass.
+
+- **Finding 1: fixed.** There is now an indented `then:` test (`scene.test.ts:483`). Hand mutants, each red (fail 1):
+  - `then:` offers NPCs;
+  - `unlinkable` dropped;
+  - `kind` always `'npc'`;
+  - `end` never pushed;
+  - `end` sorted in with the dialogues;
+  - caption `Next scene`.
+
+  `bin/mutate_diff.sh origin/main`: 8 of 8 red-narrow, including the new `value.tsx:27` and `:33` rows.
+- **Finding 2: resolved by #859.** That PR is merged. book-ui.md:1526-1535 on main now specifies the value pick. The code matches it: the `Then, line N` caption, and for `then:` the dialogues in name order with `end` last (`value.tsx:24-33`).
+- **Finding 5: answered.** The screenshot is `docs/design/hcnlh142-value-pick/npc-row-open.png`. The picks are named, the present one is lit, and the pick sits under the row's acts.
+- **Dispute: the comment is correct.** `/set` refuses another area's key at `kernel/ts/play/scene_card.ts:61-62` (`crossed(file, home(…))` → 400 `… is area <a>’s, not this file’s`). `scene_card.test.ts:143-146` pins it with `guard` → `area east’s`. The comments at `value.tsx:21` and `scene.test.ts:452` are accurate. The #859 reviewer's claim does not hold.
+- **New should-fix (from the screenshot), `mobile/app/author/build/world.tsx:279`.** book-ui.md:1531 says the pick is "Captioned `Person, line N`". The label reaches only `accessibilityLabel`, so the screenshot shows a bare `stranger` input under the acts with no visible caption. A sighted author can't tell which line's value the box edits when several value rows are open. The fix is one visible caption `Text` in `value.tsx`, or a designer ruling that "captioned" means the accessible name. It's small and has no logic change: fix it, or file it in Beads and merge.
+- Nits 3 and 4 stay as dispositioned: accepted, and to be filed in Beads.
+
+Verdict: **APPROVE WITH NOTES** (the caption should-fix to fix or file).
