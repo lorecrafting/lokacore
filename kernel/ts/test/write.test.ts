@@ -1,4 +1,4 @@
-// size: allow 690, the write path's guard, journal, /new and /delete cases share the tree helper above them
+// size: allow 700, the write path's guard, journal, /new and /delete (a cutscene's .cut included) cases share the tree helper above them
 // The editor's write path (docs/system/cartridge.md#author-preview): the one path guard, the Host
 // and Origin checks, the whole-file `was`, the journal and undo, on controlled source trees.
 import assert from 'node:assert/strict';
@@ -273,7 +273,8 @@ test('a delete takes the set a /new wrote with it, or refuses naming the set', a
   // Breaks (loka-wfrgk.87): a population delete leaving its template npc and item unnamed (the
   // compile refuses an unnamed template item, death.ex:121-131), or taking a template another
   // population still names; a transport leg that can never be deleted because its return leg
-  // names it back, or a set delete that drops the legs while a room still names one.
+  // names it back, or a set delete that drops the legs while a room still names one; a cutscene
+  // delete leaving its `.cut`, or a `.cut` delete naming itself as its own set (409 forever).
   const { ask, dir, src, read } = await tree(t);
   const ref = (kind: string, key: string) => ({ cartridge_id: 'c', kind, key });
   const canonical = {
@@ -343,6 +344,13 @@ test('a delete takes the set a /new wrote with it, or refuses naming the set', a
     body: 'go, back are still named by rooms/a: change those first',
   });
   assert.equal(read('transports/back.json'), '{\n  "reverse": "go"\n}\n');
+  // a cutscene's JSON takes its `.cut` (an orphan `.cut` fails the compile); the `.cut` alone takes
+  // only itself, at the first ask
+  for (const f of ['scenes/s.json', 'scenes/s.cut', 'scenes/t.cut']) put(f, '~\n---\n');
+  const cut = { 'scenes/s.cut': sha256(read('scenes/s.cut')) };
+  assert.equal((await del('scenes/s.json', cut)).status, 200);
+  assert.deepEqual(await files(), ['scenes/s.cut', 'scenes/s.json']);
+  assert.equal((await del('scenes/t.cut')).status, 200);
 });
 
 test('undo puts the files back, refuses one changed since, and knows no other id', async (t) => {
