@@ -34,7 +34,7 @@ tests ported; kernel tests off the panel except author_shell, author_chrome, edi
 The todo baseline is **empty**.
 
 **Next, in order:** the watcher fix and #825 (6.6a); .84; then **6.7, the owner's walk** (`.34`, with the
-wording pass right before it), and 6.8 (`.35`, retire the panel) after the owner's yes. Follow-ups (not
+wording pass right before it), and 6.8 (`.35`, retire the panel; PR open). Follow-ups (not
 blocking 6.7): `.91` (Join long-list pick), `.79`, `.82`, `.86`,
 `loka-exv3r`, older P3 nits. Retro beads awaiting the owner: `loka-td9on`, `loka-h7vmp`, `loka-zzgsf`,
 `loka-h4i51`, `loka-rndo7` (`br list -l housekeeping`).
@@ -138,7 +138,7 @@ History lives in git and `docs/reviews/`; these four are live constraints, not a
   A row-level consume control was declined; the item page's offered action is the same verb with the existing
   confirmation/refusal/narration routing.
 - **`#750` (`wfrgk.100.8`):** measured **12** same-room shared wordings, all item variant families.
-  `bin/measure_collisions.mjs` drove the retired panel (19009) and no longer runs.
+  The measuring script drove the retired panel and was deleted with it (6.8).
 
 **15 `loka-ni2zd.*` slices deferred to 2027-01-01**; `.1` (plan runner) stays open as the reopen point.
 

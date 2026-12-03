@@ -220,7 +220,7 @@ editor_cell = fn
       k == p or String.starts_with?(k, p <> "."),
       v <- ~w(create edit delete),
       uniq: true,
-      do: if(row["book"][v] == "generic", do: "generic", else: "bespoke")
+      do: if(row["book"][v] in ["generic", "generic.tsx"], do: "generic", else: "bespoke")
     )
     |> Enum.sort()
     |> Enum.join(", ")
