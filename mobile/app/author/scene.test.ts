@@ -449,15 +449,17 @@ test('a quest outcome left while another gesture writes is kept and said; leavin
 
 // Breaks (loka-hcnlh.142): a value pick writing another line, value or `was`, sending more than one
 // /set or leaving no Undo chip, its current value not lit, or a value pick drawn on a valueless line.
-// The bytes /set writes: kernel/ts/test/scene_card.test.ts.
+// Another area's NPC offered (/set refuses it). The bytes /set writes: kernel/ts/test/scene_card.test.ts.
 test("an npc: line's value pick lights its value; Miller sends one /set and raises one chip", async () => {
-  const file = 'dialogues/talk.scene';
+  const file = 'areas/north/dialogues/talk.scene';
   files[file] = 'npc: smith\n\n* Hi.\n';
   known.nodes = [
     { ref: 's:npc/smith', kind: 'npc' },
     { ref: 's:npc/miller', kind: 'npc' },
+    { ref: 's:npc/guard', kind: 'npc' },
   ] as any;
-  known.story = { names: { 's:npc/miller': 'Miller' } } as any;
+  const homes = { 's:npc/guard': 'areas/south/npcs/guard.json' };
+  known.story = { names: { 's:npc/miller': 'Miller' }, files: homes } as any;
   const chips: number[][] = [];
   onSaved((ids) => chips.push(ids));
   answer = [200, { id: 9 }];
@@ -465,11 +467,13 @@ test("an npc: line's value pick lights its value; Miller sends one /set and rais
   opened.add(`${file}:3`);
   const all = nodes(lines(file));
   assert.equal(lit(named(all, 'smith')), true);
+  assert.equal(named(all, 'guard'), undefined, "another area's NPC offered");
   assert.equal(all.filter((x) => String(x.key).startsWith('set:')).length, 1);
   await press(named(all, 'Miller'));
   assert.deepEqual(
     [sent, chips],
     [[['/set', { file, line: 1, was: 'npc: smith', value: 'miller' }]], [[9]]],
   );
-  answer = [409, 'stale'];
+  [answer, known.nodes, known.story] = [[409, 'stale'], [], {} as any];
+  onSaved(() => {});
 });

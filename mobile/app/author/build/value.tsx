@@ -1,6 +1,7 @@
 // A `.scene` line's `npc:`, `with:` or `then:` value, picked in place in Build (loka-hcnlh.142).
 import { View } from 'react-native';
 import { picks, VALUE, type Verb } from '../../../../kernel/ts/play/scene_lines.ts';
+import { reachable } from '../../../../kernel/ts/play/world_card.ts';
 import { space } from '../../book/tokens.ts';
 import { ordered } from './refs.ts';
 import { known } from './room.tsx';
@@ -18,14 +19,15 @@ export function valued(file: string, text: string, n: number, indent: number) {
   const [, , verb, value] = VALUE.exec(text) ?? [];
   if (!verb) return null;
   const kind = verb === 'then' ? 'dialogue' : 'npc';
-  const keys = picks(verb as Verb, known.nodes, known.unlinkable);
+  const nodes = reachable(known.nodes, known.story, file); // /set refuses another area's key
+  const keys = picks(verb as Verb, nodes, known.unlinkable);
   return (
-    <View style={{ paddingLeft: space.md * indent }}>
+    <View style={{ paddingLeft: space.md * indent /* mutate-skip: layout only */ }}>
       {field(
         `set:${file}:${n}`,
         WORDS.value(verb as Verb, n),
         value!,
-        { kind, ...ordered(kind, keys, known.nodes, known.story, known.rooms, known.here()) },
+        { kind, ...ordered(kind, keys, nodes, known.story, known.rooms, known.here()) },
         (v, busy) => run(() => ed.call('set', { file, line: n, was: text, value: v }), busy),
       )}
     </View>
