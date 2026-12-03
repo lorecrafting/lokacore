@@ -127,8 +127,10 @@ export async function until(ok: () => boolean, what: string) {
   const now = () => {
     try {
       return ok();
-    } catch {
-      return false; // a file not yet there, or half written
+    } catch (e) {
+      // a file not yet there, or half written; any other throw is the predicate's own bug
+      if ((e as { code?: string }).code === 'ENOENT' || e instanceof SyntaxError) return false;
+      throw e;
     }
   };
   for (let t = 0; !now(); t++) {
