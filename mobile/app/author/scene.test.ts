@@ -478,9 +478,8 @@ test("an npc: line's value pick lights its value; Miller sends one /set and rais
   onSaved(() => {});
 });
 
-// Breaks (review #858 finding 1): then: offering NPC keys (picks' verb), an unlinkable dialogue
-// offered (/set refuses it), names looked up as NPCs (`kind`), a caption not "Then, line N"
-// (designer, PR #859) or `end` missing, `was` not the indented line.
+// Breaks (review #858 finding 1, PR #859): then: offering NPCs or an unlinkable dialogue, names looked
+// up as NPCs, a caption not "Then, line N", `end` sorted in, `was` not the indented line.
 test('an indented then: under a choice offers named dialogues and end, no NPC; Market sends one /set', async () => {
   const file = 'areas/north/dialogues/ask.scene';
   files[file] = 'npc: smith\n\n- Ask\n  * Well.\n  then: farewell\n';
@@ -490,10 +489,10 @@ test('an indented then: under a choice offers named dialogues and end, no NPC; M
   known.unlinkable = { riddle: 'a riddle dialogue' };
   answer = [200, { id: 9 }];
   const all = await drawn(() => lines(file), file, 5);
-  assert.ok(all.some((x) => x.props?.accessibilityLabel === 'Then, line 5') && named(all, 'end'));
-  assert.equal(lit(named(all, 'farewell')), true);
-  assert.equal(named(all, 'smith'), undefined, 'an NPC offered on then:');
-  assert.equal(named(all, 'riddle'), undefined, 'an unlinkable dialogue offered');
+  const offered = all.filter((x) => x.props?.accessibilityState?.selected !== undefined);
+  const want = ['farewell', 'Market', 'end'].map((k) => named(all, k)); // name order, end last
+  const caption = all.some((x) => x.props.accessibilityLabel === 'Then, line 5');
+  assert.deepEqual([caption, offered.map(lit), offered], [true, [true, false, false], want]);
   await press(named(all, 'Market'));
   assert.deepEqual(sent, [['/set', { file, line: 5, was: '  then: farewell', value: 'market' }]]);
   [answer, known.nodes, known.story, known.unlinkable] = [[409, 'stale'], [], {} as any, {}];

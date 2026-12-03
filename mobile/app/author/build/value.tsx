@@ -21,13 +21,23 @@ export function valued(file: string, text: string, n: number, indent: number) {
   const kind = verb === 'then' ? 'dialogue' : 'npc';
   const nodes = reachable(known.nodes, known.story, file); // /set refuses another area's key
   const keys = picks(verb as Verb, nodes, known.unlinkable);
+  // book-ui.md:1530-1531: then:'s dialogues in name order, `end` (picks' last key) after them
+  const pick = ordered(
+    kind,
+    verb === 'then' ? keys.slice(0, -1) : keys,
+    nodes,
+    known.story,
+    known.rooms,
+    known.here(),
+  );
+  if (verb === 'then') pick.keys.push('end');
   return (
     <View style={{ paddingLeft: space.md * indent /* mutate-skip: layout only */ }}>
       {field(
         `set:${file}:${n}`,
         WORDS.value(verb as Verb, n),
         value!,
-        { kind, ...ordered(kind, keys, nodes, known.story, known.rooms, known.here()) },
+        { kind, ...pick },
         (v, busy) => run(() => ed.call('set', { file, line: n, was: text, value: v }), busy),
       )}
     </View>
