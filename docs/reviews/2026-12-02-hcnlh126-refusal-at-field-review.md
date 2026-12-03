@@ -61,3 +61,17 @@
 - A refusal row closes the sheets and opens its file's sheet, folds open, the field outlined and scrolled to once; the outline ends with the refusal. book-ui.md says a refusal "opens its file, leaving the sheet open".
 - The strip line "Playing the last good build", and an outline mark in BOOK-UI-COMPONENTS' author-mode marks.
 - Whether `.json` stripping inside messages ("Add it to text") reads right.
+
+## Re-check (fix commits `dbc86422f`, `a48fd13cd`)
+
+- Reviewed at `a48fd13cd140b447ff0461e43de6eeb01756ca00`. CI there (`gh run list --commit`): ci, book-e2e, graph-diff succeeded.
+- Verdict: **APPROVE WITH NOTES**.
+- **B1 resolved.** `commerce.ex:37-39,115-121` adds `target` to the shop's UNRESOLVED_REFERENCE; the path stays at the shop, as [mechanics.md](../system/mechanics.md) (Fence, "stays UNRESOLVED_REFERENCE at the shop") requires.
+  - Real compile: `prices_sampler` copied to scratch, offer `item` `fsh_x`, `mix loka.compile --json`, rows through `valued` + `checks`. Row: ``npcs/fishmonger: shop: Nothing defines the item `fsh_x`. Create it or fix the spelling.`` The outline lands on `shop` (spec path).
+  - Red controls: `target` -> `%{}` fails `content_prices_test.exs`. Dropping the resolve guard (`if is_map(r)`) stayed green across all 100 shop tests. Fixed in place under [small should-fix](../WORKFLOW.md#small-should-fix), `c06a04d82`: one `refute` in `content_theft_test.exs` (another NPC's item carries no target), red under that mutant.
+  - Other "names nothing" refusals: 5 sites have no `target`. `commerce.ex:58` and `death.ex:45,54` sit at a string field, so `valued` supplies the key. `death.ex:77` and `room_parts.ex:164` are left as they are (author-side).
+  - Pins: no file under `protocol/`, fixture or conformance is in the PR diff. The diagnostic `path` is unchanged; only `data` was added.
+  - Observation, not this slice: the same edit also gives a cascading SCHEMA_VIOLATION at `offers[0].stock`. Main gives it too.
+- **S2 resolved.** `checks.tsx` `reheard` unaims a field that no row refuses. Unit test red under two mutants (skipped clear, inverted condition). The e2e assertion is at `tests/build.ts:125`, and book-e2e is green.
+- **S1 resolved.** The comment at `checks.test.ts:6` now claims Checks rows only. The label lint is loka-hcnlh.131.
+- **N1 fixed** (`compile_run.ts:104`, with two assertions). **N2 fixed** (`build.ts:124`). **N3 kept**: accepted, since `aim.due` persists only while the field is refused and `reheard` now clears it.
