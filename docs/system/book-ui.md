@@ -961,7 +961,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   A strip a touch target tall sits above the Book, outside its page and chrome row, in the Book's
   current palette, night included, as do its sheets. It carries the Build switch (a switch named `Build`, its on state shown by more
   than colour) and a polite live status: `Held · N waiting` while the server holds compiles, else
-  `Building…` from a Build write (any but a line's words, which show at once, Confirming above) until
+  `Building…` from a Build write (any but a line's words, which show at once, Confirming above),
+  every Undo included (the strip's chip and Recent's), until
   the server's next message, else nothing. From that write to that message the Book under the strip
   stays drawn and pressable but dims, Held or not (audit F3.5). Last on the strip (6.2a), after its buttons, the last compile's timing: `<kind> <compile> +
   <publish> [+ <load>] = <total> ms`, marked over budget by colour and by its spoken name (`Last edit
@@ -1424,7 +1425,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     zoom about the drawing's centre; `⤢` fits. Each is a touch target named `Level up`, `Level down`,
     `Zoom out`, `Zoom in`, `Fit`, and (audit F3.3) shows that name in dim label type at the row's
     left when it is held (a hold never presses it), hovered or focused; it clears when the hold
-    ends, the pointer leaves or focus leaves, never on a press. A disabled control shows none. A one-finger drag on empty ground pans, two fingers
+    ends, the pointer leaves or focus leaves; a press's release clears only a name its hold showed. A disabled control shows none. A one-finger drag on empty ground pans, two fingers
     pinch about their midpoint, and on the web the wheel zooms about the cursor. The view never
     leaves the level: at least one cell of it stays on screen.
   - **Touch** (designer ruling, 2026-11-24, after Map's touch-sized dots; the PM may overrule).
