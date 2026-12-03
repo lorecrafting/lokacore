@@ -4,7 +4,7 @@
 // field, the walk keys and the strip redraw that recounts Checks' `here`. panel.tsx starts it only in
 // the author preview.
 import { pagePaper, paletteNear, step, textField, walk } from '../prose_rules.ts';
-import { boxes, building, opens, walkable } from './field.tsx';
+import { building, hooks, opens, walkable } from './field.tsx';
 import { strip } from './source.ts';
 
 export async function api(path: string, sent?: object): Promise<[number, any]> {
@@ -22,9 +22,9 @@ function reapply() {
   const book = document.querySelector('[data-testid="loka-book"]') ?? document.body;
   for (const [role, ink] of Object.entries(paletteNear(pagePaper(book))))
     document.documentElement.style.setProperty(`--loka-${role}`, ink);
-  // the text keys the page draws, a choice's label and the open field's line too (badge's `here`):
+  // the text keys the page drew (badge's `here`), titles, a choice's label and an open field's too:
   // a walk step or a focus move changes none
-  const keys = new Set(boxes.keys());
+  const keys = new Set(hooks?.seen.values());
   if (keys.size !== strip.drawn.size || [...keys].some((k) => !strip.drawn.has(k)))
     ((strip.drawn = keys), strip.redraw());
 }
