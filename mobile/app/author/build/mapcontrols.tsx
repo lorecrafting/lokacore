@@ -8,8 +8,19 @@ import { type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { CONTROL } from './sheet.tsx';
 
-/** A control glyph; without `run` it is disabled, in `dim`. */
-export const glyph = (g: { glyph: string; name: string; drop?: number }, run?: () => void) => (
+/** The name of the control held, hovered or focused, shown beside the controls (F3.3). */
+let tip = '';
+let held = false; // the name a hold set, which letting go clears; a click leaves a hover's or focus's
+const show = (name: string, redraw: () => void) => void (name !== tip && ((tip = name), redraw()));
+const TIP = { ...type.label, color: ink('dim'), flex: 1 }; // mutate-skip: layout, the name fills the row's left
+export const named = () => <Text style={TIP}>{tip}</Text>;
+/** A control glyph; without `run` it is disabled, in `dim`. A hold, hover or focus sets `tip`, letting
+ * go clears it, and `redraw` shows the change. */
+export const glyph = (
+  g: { glyph: string; name: string; drop?: number },
+  redraw: () => void,
+  run?: () => void,
+) => (
   <Pressable
     key={g.name}
     accessibilityRole="button"
@@ -17,6 +28,12 @@ export const glyph = (g: { glyph: string; name: string; drop?: number }, run?: (
     accessibilityState={{ disabled: !run }}
     disabled={!run}
     onPress={run}
+    onLongPress={() => ((held = true), show(g.name, redraw))} // held: the name, and no press
+    onHoverIn={() => show(g.name, redraw)}
+    onFocus={() => show(g.name, redraw)}
+    onPressOut={() => held && ((held = false), show('', redraw))}
+    onHoverOut={() => show('', redraw)}
+    onBlur={() => show('', redraw)}
     style={CONTROL}
   >
     <Text

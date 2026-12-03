@@ -1,5 +1,6 @@
 // npm run test:world (loka-hcnlh.129), the 6.7 gate: from a blank world, authored through Build only
 // (no panel, no file write), played and reloaded. The cases share one page and run in order.
+// size: allow 302, the gate's cases share one page, run in order and share its helpers
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -267,6 +268,7 @@ test('Undo takes back a room made on the map', CASE, async () => {
       'grown',
     ),
   );
+  await button(LABEL.back).click(); // ＋ opens the new room's sheet on its name (F3.4)
   await button(/^room_2, /).waitFor();
   await wrote(
     () => undo(p).click(),

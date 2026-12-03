@@ -260,6 +260,7 @@ test('the Room sheet adds an exit, makes one one-way and deletes one', LONG, asy
   let reloaded = p.waitForEvent('load', LONG); // an exit edit is a structural compile: the Book reloads
   await sheet().getByRole('button', { name: '＋ south' }).tap();
   await reloaded;
+  await sheet().getByRole('button', { name: LABEL.back }).tap(); // ＋ opened the new room's sheet over it
   await sheet()
     .getByText(/^south → /)
     .waitFor();

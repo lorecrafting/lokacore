@@ -9,11 +9,11 @@ import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import * as map from '../../../../kernel/ts/play/map.ts';
 import { M } from '../../../../kernel/ts/play/map.ts';
 import { freeKey } from '../../../../kernel/ts/play/mapedit.ts';
-import { glyph, mapKey } from './mapcontrols.tsx';
+import { glyph, mapKey, named } from './mapcontrols.tsx';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { known } from './room.tsx';
-import { ed, refusal, run } from './roomedit.tsx';
+import { ed, openNamed, refusal, run } from './roomedit.tsx';
 import { moveTo } from './roomfields.tsx';
 import { act, CONTROL, DOCK, raise, sheets } from './sheet.tsx';
 
@@ -200,6 +200,7 @@ const screen = (s: Seen, at: map.At) => {
 };
 const pick = (key: string) => ((selected = key), (mode = undefined), known.redraw());
 const cancel = () => ((mode = undefined), known.redraw());
+const redraw = () => known.redraw(); // a control's tip shown or cleared
 /** Esc leaves Join…, Move… or Area… writing nothing, as Cancel does. */
 const esc = (e: KeyboardEvent) => e.key === 'Escape' && mode && cancel();
 const goTo = (key: string) => ((z = undefined), hooks.go(key));
@@ -217,16 +218,17 @@ function join(b: map.MapRoom) {
   if (dir) mode = undefined; // a tap on the room itself keeps Join… armed
   void run(async () => (dir ? ed.link(a, dir, b) : WORDS.self));
 }
-/** ＋: a new room `dir` of `r` (`room_<n>`, its words `~`), selected. */
+/** ＋: a new room `dir` of `r` (`room_<n>`, its words `~`), selected; its form opens on its name. */
 const grow = (r: map.MapRoom, dir: string) =>
   void run(async () => {
     const key = freeKey('room', 'room', known.nodes, []);
-    await ed.grow(r, dir, key);
+    const file = await ed.grow(r, dir, key);
     born = selected = key;
+    openNamed(file, known.open);
   });
-/** ＋ on each free side of the selection on this level, a cell-wide target in the empty cell. */
+/** ＋ on each free side of the selection (else the current room) on this level, in the empty cell. */
 function plusses(s: Seen) {
-  const r = chosen();
+  const r = chosen() ?? rooms().find((r) => r.key === hooks.here());
   if (mode || !r?.at || r.at.z !== level()) return null;
   const cell = M.cell * s.v.zoom;
   return map
@@ -296,8 +298,8 @@ function room(s: Seen, r: map.MapRoom) {
 }
 
 type Layout = { nativeEvent: { layout: { width: number; height: number } } };
-const resized = (e: Layout) => {
-  const { width: w, height: h } = e.nativeEvent.layout;
+const resized = ({ nativeEvent: { layout: l } }: Layout) => {
+  const [w, h] = [l.width - 2 * size.rule, l.height - 2 * size.rule]; // the map draws inside the rule
   if (w === box.w && h === box.h) return;
   box = { w, h };
   view = undefined; // seen() fits once the level has rooms
@@ -415,13 +417,14 @@ function body() {
   return [
     refusal(),
     <View key="controls" style={{ ...row, justifyContent: 'flex-end' }}>
+      {named()}
       {all.length > 1 && [
-        glyph(WORDS.up, at < all.length - 1 ? () => step(1) : undefined),
-        glyph(WORDS.down, at > 0 ? () => step(-1) : undefined),
+        glyph(WORDS.up, redraw, at < all.length - 1 ? () => step(1) : undefined),
+        glyph(WORDS.down, redraw, at > 0 ? () => step(-1) : undefined),
       ]}
-      {glyph(WORDS.out, () => zoom(1 / M.step))}
-      {glyph(WORDS.in, () => zoom(M.step))}
-      {glyph(WORDS.fit, fit)}
+      {glyph(WORDS.out, redraw, () => zoom(1 / M.step))}
+      {glyph(WORDS.in, redraw, () => zoom(M.step))}
+      {glyph(WORDS.fit, redraw, fit)}
     </View>,
     <Drawing key="ground" drawn={map.onLevel(rooms(), level())} />,
     selected ? bar(chosen()) : null,
