@@ -1333,7 +1333,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     picked; a press writes it. A typed value naming no key is refused without a write
     (`no <kind> <key>`). While that root file is unread the field is free text.
     - **Long-list pick** (loka-hcnlh.66; the panel's type-ahead picker, `Pick` in
-      [World.tsx](../../tools/author-panel/src/edit/cards/World.tsx)). A field naming a room, an
+      now [world_card.ts](../../kernel/ts/play/world_card.ts)). A field naming a room, an
       item, a person or a transport (`pickable` in `world_card.ts`; in a list such as `rooms` or
       `allies`, each item's field) offers the keys the latest good compile holds of that kind that
       this file may name: any room, and no other area's item, person or transport (`reachable`,

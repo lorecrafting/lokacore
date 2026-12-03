@@ -5,7 +5,7 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
-mkdir -p "$root/bin" "$root/stub" "$root/tools/author-panel/node_modules"
+mkdir -p "$root/bin" "$root/stub"
 cp "$here/author.sh" "$root/bin/author.sh"
 printf '#!/bin/sh\nexit 3\n' > "$root/stub/mise"
 chmod +x "$root/stub/mise"

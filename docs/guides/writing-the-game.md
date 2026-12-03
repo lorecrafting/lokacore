@@ -23,10 +23,10 @@ when: not knows_name            when: knows_name
 
 1. Start the tools ([below](#start-the-tools)), save both files and talk to the stranger: the first
    Talk opens `stranger_first`, the next opens `stranger_later`.
-2. Save a checkpoint in the panel's Play tab after each talk, then run `bin/loka check cartridges/<name>`:
+2. Save a checkpoint in the notebook's Tools tab after each talk, then run `bin/loka check cartridges/<name>`:
    it prints `<checkpoint>: ok`, or the first step the game refused.
 3. If Talk opens something you did not expect, type `stranger_first` or `stranger_later` into the
-   panel's Why tab: it names the rules that fired and the one that did not.
+   Tools tab's Why reader: it names the rules that fired and the one that did not.
 
 Replace the words with your own; everything else here is what each line may say.
 
@@ -38,12 +38,12 @@ One command, from the repository root:
 bin/author.sh cartridges/<name>
 ```
 
-It starts the cartridge watcher (`bin/loka dev … --watch`), the Book preview (`mobile/app`,
-`npm run author`) and the author panel (`tools/author-panel`, installed on its first run). Open
-http://localhost:19009: the Book fills the page, with the panel's columns beside it ([the shell](#the-shell), below).
-The globe at the left of the Book's toolbar switches worlds or makes a new one (blank, or a copy); `bin/author.sh` with no folder reopens the last world named that way, and on a first run (nothing remembered yet) it says so instead of failing silently. Ports: `LOKA_AUTHOR_PORT` (watcher, 19008), `LOKA_PREVIEW_PORT` (Book, 19006), `LOKA_PANEL_PORT` (panel, 19009); if one is already taken, `bin/author.sh` names the process holding it. It wears the Book's light palette and type.
+It starts the cartridge watcher (`bin/loka dev … --watch`) and the Book preview (`mobile/app`,
+`npm run author`). Open http://localhost:19006/?dev=1: the Book fills the page, and its Build
+switch turns on the editor ([Build](#build), below).
+The globe at the left of the Book's toolbar switches worlds or makes a new one (blank, or a copy); `bin/author.sh` with no folder reopens the last world named that way, and on a first run (nothing remembered yet) it says so instead of failing silently. Ports: `LOKA_AUTHOR_PORT` (watcher, 19008), `LOKA_PREVIEW_PORT` (Book, 19006); if one is already taken, `bin/author.sh` names the process holding it. It wears the Book's light palette and type.
 
-A dev save made before the Book kept its save across edits may still show "The save could not be opened": clear the preview's site data once (the browser's storage for http://localhost:19009) and it does not come back.
+A dev save made before the Book kept its save across edits may still show "The save could not be opened": clear the preview's site data once (the browser's storage for http://localhost:19006) and it does not come back.
 
 ### On a phone (`--lan`)
 
@@ -76,33 +76,20 @@ start again. If this Mac's address changes, restart `--lan`. Remove the CA from 
 Settings screens) when you stop using it. Use `--lan` only on a network you trust. The watcher and Metro
 stay on this Mac alone.
 
-## The shell
+## Build
 
-The panel is three columns around the Book, each foldable with a divider you drag (arrow keys nudge it
-16 px, Shift 64):
+Build, switched on in the Book, is the editor; its rules are [author mode](../system/book-ui.md#author-mode-dev-only).
+Its strip holds Hold, the last edit's timing, Undo and Checks. The notebook beside the page has the
+cartridge's contents, the map, the story list and flow, and the Tools tab (checkpoints, game time,
+the State, Why and Step readers, Numbers). Click a line's pencil, or double-click a line outside Build,
+to edit it in place; a room, NPC, item or quest opens its sheet.
 
-- **Left**: the cartridge's rooms, NPCs, items and quests, with a search box. The pin marks the room the
-  Book is in; the play button beside a row starts the Book from there (**Play from here**), which is how
-  you test one scene without walking the whole chapter.
-- **Middle**: the map, in three views — **Map** (rooms and their exits), **Story** (what the scene
-  graph reaches) and **Flow** (how a rule fired). Click a node to select it; the map follows the
-  selection. Cmd-scroll zooms.
-- **Right**: the inspector for the selection — the card for that room, NPC, item, quest or scene, with
-  its purpose-built fields. A scene has no form: its card is the `.cut` page buttons and the `on` switch.
-- **The slot** under the left column holds the story list. `[` and `]` walk the Book's lines; `{` and `}`
-  walk the ones with no key.
+`]` and `[` walk the page's unwritten lines; `}` and `{` every editable line. **Cmd-K** is the palette
+of everything you can do from where you are. **Cmd-E** opens the selection's source line, and
+Alt-click any Book line, in `$LOKA_EDITOR` (default `code --goto`). **Cmd-Z** presses the strip's Undo.
 
-Double-click a line in the Book to edit it in place. **Cmd-E** opens the selection's source line in
-`$LOKA_EDITOR` (default `code --goto`); if the words changed outside the editor since the last compile,
-the answer is 404 and the line cannot open — wait for the compile, or Cmd-E again after it. **Cmd-K** is the
-palette of everything you can do from where you are. **Cmd-.** holds the Book: saves stop replaying
-and queue as *N waiting* until you hold it off again, which is how you type several lines before the
-page catches up. **Cmd-\\** folds the left column and **Cmd-/** the right. Cmd-Z puts back the last
-write. These work in the Book and in the panel.
-
-Saves compile on their own: the page replays what you had done. A refused write says why in the
-inspector and changes nothing; **Undo** in the header reverts it once.
-
+Saves compile on their own: the page replays what you had done. A refused write says why and changes
+nothing; **Undo** reverts it once.
 
 ## Write a scene
 
@@ -263,7 +250,7 @@ and add `dialogues/<key>.json` beside it, with the point and the outcome this ch
 To start it from an ordinary choice, leave the `quest:` lines out and write `once` under the
 choice: with no quest to end it, the build refuses a choice that could reach the point twice, and a second outcome of that point unless every outcome's choice is gated on one fact whose last write in its steps closes the gate (a policy `equals false`, or `not` around `equals true`, and a step setting true) and no step of the dialogue sets that fact back.
 
-Leave a line as `~` to come back to it; the panel's Still to write lists every `~` by file. A `~`
+Leave a line as `~` to come back to it; Build's Checks sheet lists every `~` by file. A `~`
 holds the place of words only: in a `sets:` or `quest:` line it is listed too, but the compile
 refuses it until you write the key.
 
@@ -312,8 +299,8 @@ What you can rely on when dialogues link with `then` (JSON dialogues today):
 
 ## Jump to a beat
 
-Play to the moment you want to work on, then in the panel's Play tab type a name under Checkpoints and
-Save. Later, pick it from the list: the game starts over and replays to that point. Checkpoints
+Play to the moment you want to work on, then in the notebook's Tools tab type a checkpoint name and
+Save checkpoint. Later, pick it from the list: the game starts over and replays to that point. Checkpoints
 are files in `cartridges/<name>/checkpoints/`, committed with the cartridge. The same tab's Game
 time moves the clock on by minutes (the world credits none before the ancestry choice), and its
 Cheats go to a room or set a fact by key; a checkpoint records and replays both.
@@ -344,8 +331,8 @@ one fixed seed on a frozen clock, so a recording replays alike in both, and time
 the dev clock. A fixed seed means a checkpoint proves one path, not the odds: a chance roll comes
 out the same every run, and a change to the chance can flip it.
 
-When you jump to a checkpoint and an edit has made one of its steps impossible, the panel names the
-step and offers **drop this step and continue**. It starts over and replays the path without that step. Save under the same name to
+When you jump to a checkpoint and an edit has made one of its steps impossible, Build's strip names the
+refused step and offers to drop it. It starts over and replays the path without that step. Save under the same name to
 keep the shorter path.
 
 ## Read the area index
@@ -359,13 +346,13 @@ none. What belongs in each area is the [Builders' Guide](../BUILDERS-GUIDE.md#ca
 
 ## Read an error
 
-A broken edit keeps the last good page; the panel's Compile card says what broke, as
+A broken edit keeps the last good page; Build's Checks sheet says what broke, as
 ``error: rooms/cellar.json:12 Nothing defines the room `well`. Create it or fix the spelling.``
 Every line is `severity: file:line what is wrong, what to do`; half-written JSON also gets a column
-(`rooms/cellar.json:4:1`). If a replay stops, the panel names the
+(`rooms/cellar.json:4:1`). If a replay stops, Build's strip names the
 step (`step 4 refused: talk Maud`) and the Book stays where the replay got to. Alt-click (Option-click) any
-Book line to open its source in your editor (`LOKA_EDITOR`, default `code --goto`). The panel's
-Why tab takes an action or dialogue key and explains the last recorded step: which rules fired and
+Book line to open its source in your editor (`LOKA_EDITOR`, default `code --goto`). The Tools
+tab's Why reader takes an action or dialogue key and explains the last recorded step: which rules fired and
 why the action was missing or refused.
 
 ## Catch typos as you type
@@ -398,7 +385,7 @@ come from the samplers; the rules from the [Builders' Guide](../BUILDERS-GUIDE.m
 
 Live preview is the same for every kind: a `text.json` edit reaches the page as you save; any
 other file (a shop, a structure, a population) recompiles, reloads the page and replays your
-recorded steps. An error reads as `error: <file>:<line> <what>` in the panel's Compile card, and the same
+recorded steps. An error reads as `error: <file>:<line> <what>` in Build's Checks sheet, and the same
 when you run `mix loka.compile` by hand.
 
 | Kind | Smallest sampler | Needs first |
@@ -507,7 +494,7 @@ Each goal names the samplers that already do it; copy their files or start with 
 
 ## See the balancing numbers
 
-The panel's Numbers tab, on Run, shows what the current compile plays like. `bin/loka sim <cartridge dir> [--seeds N] [--days D]` prints the pools and levels in a terminal, with only each foe's result for fights; it defaults to 8 seeds where the tab runs 4, so medians can differ a little. Neither writes to your cartridge; the tab shows numbers, you change them in the source.
+The notebook's Numbers tab, on Run, shows what the current compile plays like. `bin/loka sim <cartridge dir> [--seeds N] [--days D]` prints the pools and levels in a terminal, with only each foe's result for fights; it defaults to 8 seeds where the tab runs 4, so medians can differ a little. Neither writes to your cartridge; the tab shows numbers, you change them in the source.
 
 - **Pools.** Each body pool over game hours under the [measured-flows worker](../system/cartridge.md#measured-flows-balance-tool-2): where it starts and ends, its lowest, the hour it first reaches each band it reached, and the hour it empties or "Never empty in the N hours played", which can be fewer than the days asked if the run ended early. The worker works; it does not eat or rest on purpose, so read this as how long a need lasts if ignored.
 - **Levels.** XP for each level and how many kills of each foe pay for that step, or "No levelling in this cartridge".

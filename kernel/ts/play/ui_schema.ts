@@ -1,10 +1,9 @@
 // The schema walker (docs/rnd/gui-editor-design-2026-11-04.md §11): a source kind's rjsf uiSchema.
-// It claims a field for a hand-built widget by `$ref` (TextKey, DefinitionRef, Policy, Step) and by
-// editor registry row, and titles each `anyOf` branch; rjsf draws the rest. The coverage gate
+// It claims a field for a hand-built widget by `$ref` (TextKey, DefinitionRef, Policy, Step) and
+// titles each `anyOf` branch; rjsf draws the rest. The coverage gate
 // (bin/toolbox_page.exs) lists the same top-level fields by the same rule from the same schemas.
 type Node = Record<string, any>;
 export type Ui = Record<string, any>;
-export type Surfaces = { create: string; edit: string; delete: string };
 
 const CLAIMED = /^(?:partial\.)?(TextKey|DefinitionRef|Policy|Step)$/;
 const DEPTH = 3;
@@ -71,31 +70,7 @@ function walk(node: unknown, defs: Record<string, Node>, seen: string[]): Ui {
   return ui;
 }
 
-/**
- * The uiSchema of one source kind: `schema` is its `schemas/source/<kind>.schema.json`, `defs` the
- * `$defs` of defs.schema.json, `registry` kernel/ts/play/registry.json, whose surfaces are
- * `generic`, `none: <reason>` (neither tool offers it) or a component path under
- * tools/author-panel/src/edit/. A hand-built
- * row claims the whole card (`<kind>`), a field (`<kind>.<field>`, under `items` when the file is
- * an array) or, for `treatment:<name>`, the kind's `treatment` field; `ui:field` names the card.
- */
-export function uiSchema(
-  kind: string,
-  schema: Node,
-  defs: Record<string, Node>,
-  registry: Record<string, Surfaces>,
-): Ui {
-  const ui = walk(schema, defs, []);
-  const root = schema.$ref ? defs[named(schema.$ref)] : schema;
-  const at: Ui = root?.type === 'array' ? (ui.items ??= {}) : ui;
-  for (const [path, { edit }] of Object.entries(registry)) {
-    if (edit === 'generic' || edit.startsWith('none:')) continue; // none: neither tool offers it
-    const card = { 'ui:field': edit.replace(/\.tsx$/, '') };
-    const [k, field] = path.split('.');
-    if (path === kind) Object.assign(ui, card);
-    // a block (blocks/) draws through the walker's own claims (Policy, Step, a union's branch titles)
-    else if (k === kind && field && !edit.startsWith('blocks/')) at[field] = card;
-    else if (path.startsWith('treatment:') && `${kind}.treatment` in registry) at.treatment = card;
-  }
-  return ui;
+/** The uiSchema of `schema`, a `schemas/source/<kind>.schema.json`; `defs` the `$defs` of defs.schema.json. */
+export function uiSchema(schema: Node, defs: Record<string, Node>): Ui {
+  return walk(schema, defs, []);
 }

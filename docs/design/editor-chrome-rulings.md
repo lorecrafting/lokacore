@@ -1,7 +1,7 @@
 # Editor chrome rulings (2026-11-05)
 
 Designer ruling for loka-wfrgk.15, before E2 (loka-wfrgk.10, the three-column shell). Scope: the
-editor's chrome in `tools/author-panel` (dev only), the Map (E3a) and the Story map. The Book strip
+editor's chrome in the retired author panel (dev only, deleted in 6.8), the Map (E3a) and the Story map. The Book strip
 inside it is the Book and keeps its own rules. Plan: [authoring editor decision](../decisions/owner-decision-authoring-editor-plan-2026-11-04.md),
 [GUI editor design §11](../rnd/gui-editor-design-2026-11-04.md), [Story map §10](../rnd/story-map-design-2026-11-05.md).
 Values live in [`tokens.ts`](../../mobile/app/book/tokens.ts) under `chrome`; this page names roles only
@@ -183,7 +183,7 @@ A chip's area shows only as a 3 px band in its area hue on the chip's left edge;
 
 ## 7. Inspector card fields (2026-11-05, loka-wfrgk.23)
 
-The generic card's rjsf templates (`tools/author-panel/src/edit/templates.tsx`).
+The generic card's rjsf templates (the retired panel's `edit/templates.tsx`).
 
 | Part | Look |
 |---|---|
@@ -207,7 +207,7 @@ Any number the owner sees or hears (item labels, picker names, `option n`) count
 
 - A node:test over `chrome`: every text role at least 4.5:1 on `bg`, `surface` and `sunken` in both
   modes, `strong` at least 3:1 on `bg` and `surface`, each `area` hue at least 3:1 on `bg`.
-- No hex colour literal in `tools/author-panel/src` outside `index.css` and the token mapping.
+- No hex colour literal in the retired panel's `src` outside `index.css` and the token mapping.
 - A test over `uiSchema()` on every registry kind: within each union, branch titles are distinct and
   none is a bare JSON type name unless the branches differ only by type.
 

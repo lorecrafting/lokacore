@@ -106,7 +106,7 @@ test('a double-click outside Build opens the line, and its Enter sends one /edit
   shut();
 });
 
-// Breaks (ported from tools/author-panel/test/words.test.ts:229, :132): a fetch that never answers
+// Breaks (ported from the retired author panel's words.test.ts): a fetch that never answers
 // taken as a line (an unhandled rejection, the field left shut with nothing said, or a tap that
 // cannot read it again); a save that never answers closing the field with nothing said; or words
 // typed while a save is out lost (the field not read-only while it saves).

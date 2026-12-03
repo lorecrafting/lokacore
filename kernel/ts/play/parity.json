@@ -1,302 +1,242 @@
 [
   {
     "id": "hierarchy",
-    "panel": "tools/author-panel/src/App.tsx",
     "book": "contents.tsx"
   },
   {
     "id": "play-from-here",
-    "panel": "tools/author-panel/src/left.tsx",
     "book": "contents.tsx"
   },
   {
     "id": "new-menu",
-    "panel": "tools/author-panel/src/left.tsx",
     "book": "contents.tsx"
   },
   {
     "id": "world-button",
-    "panel": "tools/author-panel/src/left.tsx",
     "book": "world.tsx"
   },
   {
     "id": "project-tabs",
-    "panel": "tools/author-panel/src/project.tsx",
     "book": "contents.tsx"
   },
   {
     "id": "world-picker",
-    "panel": "tools/author-panel/src/world.tsx",
     "book": "worlds.tsx"
   },
   {
     "id": "map-story-flow-segment",
-    "panel": "tools/author-panel/src/left.tsx",
     "book": "flow.tsx"
   },
   {
     "id": "device-size",
-    "panel": "tools/author-panel/src/centre.tsx",
     "book": "sheet.tsx"
   },
   {
     "id": "last-edit-timing",
-    "panel": "tools/author-panel/src/centre.tsx",
     "book": "tools.tsx"
   },
   {
     "id": "hold",
-    "panel": "tools/author-panel/src/centre.tsx",
     "book": "tools.tsx"
   },
   {
     "id": "map-header",
-    "panel": "tools/author-panel/src/areamap.tsx",
     "book": "map.tsx"
   },
   {
     "id": "unplaced-strip",
-    "panel": "tools/author-panel/src/areamap.tsx",
     "book": "map.tsx"
   },
   {
     "id": "map-select-go-source",
-    "panel": "tools/author-panel/src/mapsvg.tsx",
     "book": "map.tsx"
   },
   {
     "id": "map-drag-room",
-    "panel": "tools/author-panel/src/mapsvg.tsx",
     "book": "map.tsx"
   },
   {
     "id": "map-join",
-    "panel": "tools/author-panel/src/mapsvg.tsx",
     "book": "map.tsx"
   },
   {
     "id": "map-pan-zoom-keys",
-    "panel": "tools/author-panel/src/mapsvg.tsx",
     "book": "mapcontrols.tsx"
   },
   {
     "id": "map-grow-handles",
-    "panel": "tools/author-panel/src/mapsvg.tsx",
     "book": "map.tsx"
   },
   {
     "id": "map-templates",
-    "panel": "tools/author-panel/src/maptemplates.tsx",
     "book": "roomedit.tsx"
   },
   {
     "id": "map-wire",
-    "panel": "tools/author-panel/src/mapwire.ts",
     "book": "roomedit.tsx"
   },
   {
     "id": "map-exit-edits",
-    "panel": "kernel/ts/play/mapedit.ts",
     "book": "roomedit.tsx"
   },
   {
     "id": "map-undo",
-    "panel": "kernel/ts/play/mapedit.ts",
     "book": "map.tsx"
   },
   {
     "id": "story-list",
-    "panel": "tools/author-panel/src/storylist.tsx",
     "book": "story.tsx"
   },
   {
     "id": "story-row-sheets",
-    "panel": "tools/author-panel/src/storylist.tsx",
     "book": "story.tsx"
   },
   {
     "id": "story-beats",
-    "panel": "tools/author-panel/src/storylist.tsx",
     "book": "story.tsx"
   },
   {
     "id": "flow-graph",
-    "panel": "tools/author-panel/src/flow.tsx",
     "book": "flow.tsx"
   },
   {
     "id": "inspector-header",
-    "panel": "tools/author-panel/src/right.tsx",
     "book": "inspected.tsx"
   },
   {
     "id": "card-picker",
-    "panel": "tools/author-panel/src/right.tsx",
     "book": "sheet.tsx"
   },
   {
     "id": "compile-status",
-    "panel": "tools/author-panel/src/sections.tsx",
     "book": "Build.tsx"
   },
   {
     "id": "drop-step",
-    "panel": "tools/author-panel/src/sections.tsx",
     "book": "Build.tsx"
   },
   {
     "id": "failed-checkpoints",
-    "panel": "tools/author-panel/src/sections.tsx",
     "book": "tools.tsx"
   },
   {
     "id": "unconfirmed-words",
-    "panel": "tools/author-panel/src/prose.tsx",
     "book": "Build.tsx"
   },
   {
     "id": "change-feed",
-    "panel": "tools/author-panel/src/right.tsx",
     "book": "recent.tsx"
   },
   {
     "id": "source-footer",
-    "panel": "tools/author-panel/src/sections.tsx",
     "book": "sheet.tsx"
   },
   {
     "id": "advance-time",
-    "panel": "tools/author-panel/src/sections.tsx",
     "book": "tools.tsx"
   },
   {
     "id": "checkpoints",
-    "panel": "tools/author-panel/src/sections.tsx",
     "book": "tools.tsx"
   },
   {
     "id": "cheats",
-    "panel": "tools/author-panel/src/cheats.tsx",
     "book": "tools.tsx"
   },
   {
     "id": "write-tab",
-    "panel": "tools/author-panel/src/sections.tsx",
     "book": "Build.tsx"
   },
   {
     "id": "state-tab",
-    "panel": "tools/author-panel/src/reading.tsx",
     "book": "reading.tsx"
   },
   {
     "id": "why-tab",
-    "panel": "tools/author-panel/src/reading.tsx",
     "book": "reading.tsx"
   },
   {
     "id": "step-tab",
-    "panel": "tools/author-panel/src/steptab.tsx",
     "book": "reading.tsx"
   },
   {
     "id": "numbers",
-    "panel": "tools/author-panel/src/numbers.tsx",
     "book": "numbers.tsx"
   },
   {
     "id": "find-referrers",
-    "panel": "tools/author-panel/src/reading.tsx",
     "book": "find.tsx"
   },
   {
     "id": "generic-card",
-    "panel": "tools/author-panel/src/edit/Generic.tsx",
     "book": "generic.tsx"
   },
   {
     "id": "words-field",
-    "panel": "tools/author-panel/src/edit/fields.tsx",
     "book": "field.tsx"
   },
   {
     "id": "room-card",
-    "panel": "tools/author-panel/src/edit/cards/Room.tsx",
     "book": "room.tsx"
   },
   {
     "id": "entity-card",
-    "panel": "tools/author-panel/src/edit/cards/Entity.tsx",
     "book": "thing.tsx"
   },
   {
     "id": "action-quest-reaction-cards",
-    "panel": "tools/author-panel/src/edit/cards/Action.tsx",
     "book": "generic.tsx"
   },
   {
     "id": "dialogue-card",
-    "panel": "tools/author-panel/src/edit/cards/Dialogue.tsx",
     "book": "choices.tsx"
   },
   {
     "id": "scene-text",
-    "panel": "tools/author-panel/src/edit/cards/Scene.tsx",
     "book": "scene.tsx"
   },
   {
     "id": "modal-scene",
-    "panel": "tools/author-panel/src/edit/cards/ScenePages.tsx",
     "book": "scene.tsx"
   },
   {
     "id": "world-card",
-    "panel": "tools/author-panel/src/edit/cards/World.tsx",
     "book": "world.tsx"
   },
   {
     "id": "combat-block",
-    "panel": "tools/author-panel/src/edit/blocks/Combat.tsx",
     "book": "combat.tsx"
   },
   {
     "id": "schedule-block",
-    "panel": "tools/author-panel/src/edit/blocks/Schedule.tsx",
     "book": "schedule.tsx"
   },
   {
     "id": "palette",
-    "panel": "tools/author-panel/src/palette.tsx",
     "book": "palette.tsx"
   },
   {
     "id": "delete-definition",
-    "panel": "tools/author-panel/src/shell.ts",
     "book": "thing.tsx"
   },
   {
     "id": "undo",
-    "panel": "tools/author-panel/src/author.ts",
     "book": "recent.tsx"
   },
   {
     "id": "new-kind",
-    "panel": "kernel/ts/play/new.json",
     "book": "contents.tsx"
   },
   {
     "id": "open-source-key",
-    "panel": "tools/author-panel/src/App.tsx",
     "book": "palette.tsx"
   },
   {
     "id": "column-folds",
-    "panel": "tools/author-panel/src/shell.ts",
     "book": "Build.tsx"
   },
   {
     "id": "prose-walk-keys",
-    "panel": "mobile/app/author/prose_rules.ts",
     "book": "page.ts"
   }
 ]

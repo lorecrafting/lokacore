@@ -1017,7 +1017,7 @@ build. The author tools below are reachable only in that bundle (a production ex
   and replays it, and a refused step offers dropping it and replaying the rest. `bin/loka check
   <cartridge>` replays each one headless on a fresh session through the same replay, without the
   browser's advance budget, and exits 1 on any refusal; CI runs it for every cartridge with the directory.
-- **Author panel** (`tools/author-panel`, its own web page framing the Book at `?dev=1`; nothing of it enters the app's dependencies or bundles): the last compile's diagnostics in plain words
+- **Build** (the Book's author mode at `?dev=1`, [`mobile/app/author/`](../../mobile/app/author/); [author mode](book-ui.md#author-mode-dev-only)): the last compile's diagnostics in plain words
   (`severity: file:line message`, which is what `mix loka.compile` prints: one sentence and one fix
   per diagnostic code, from `Loka.Content.Explain`, the path mapped to its line by the source JSON;
   invalid JSON adds `:column`), and under them the lint findings, folded behind their count (`mix loka.lint`, run after each
@@ -1083,7 +1083,7 @@ build. The author tools below are reachable only in that bundle (a production ex
   lowercase key of at most 64 characters that no entry has, with its required numbers at 0.
 - **Rules block** ([GUI editor design §4.5](../rnd/gui-editor-design-2026-11-04.md), E6c): an
   action's policy and check and a reaction's trigger, condition and steps are edited by one block
-  (`tools/author-panel/src/edit/blocks/Rules.tsx`) inside the inspector's card. It draws the branch
+  ([`build/rules.tsx`](../../mobile/app/author/build/rules.tsx)) inside the room's sheet. It draws the branch
   the value's tag names (`op`, `event` or `kind`); picking another branch writes that tag and keeps
   only the fields the new branch declares with the same shape (a check's `key` survives a switch of
   kind); a branch that only states which fields are required draws nothing. Adding or removing a

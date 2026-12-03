@@ -43,13 +43,8 @@ their rules and red controls remain available for resumption.
   `npx tsc --noEmit` is not in CI; `bin/prepush.sh` runs it locally. Active TypeScript verification is
   `npm run typecheck && npm test` in `kernel/ts` and `npm test` in `mobile/app` (local-story
   authority and Book tests), in CI's `kernel` and `mobile` jobs and `bin/check_all.sh` (Node's built-in test runner).
-  CI's `mobile` job also runs `npm test` in `tools/author-panel` (`test/panel.test.ts`): the real panel in stable
-  Chrome against `bin/loka dev --watch` on the toolbox showcase; the quest card fits a 280 px inspector, the shell's
-  serious or critical axe violations equal a pinned baseline, and a warm Flow graph open and a filter's relayout are within `BUDGET.flowOpen` and `flowUpdate`.
   `bin/check_all.sh` sets `TEST_REPORTER=dot` (the `npm test` scripts default to `spec`): one dot per
-  passing test, failures printed in full. The panel's `npm test` runs its files one at a time
-  (`--test-concurrency=1`): every file shares `harness.ts`'s one `bin/loka dev` server, one Chrome and
-  one showcase copy, so parallel files raced each other's writes and boot (loka-qozwj).
+  passing test, failures printed in full.
 - Size: source files at most 300 lines, test files 500, each function clause (and `fn`/arrow)
   40, in every tracked Elixir, TypeScript and `.mjs` file (`*.gen.*` exempt), `mobile/` included:
   `elixir bin/check_size.exs`, `node bin/check_ts_size.mjs`. With no paths the TypeScript check
@@ -84,16 +79,13 @@ their rules and red controls remain available for resumption.
   `docs/features.json`; an implemented capability without a summary, its source-schema
   declarations (or an engine-only reason), a sampler cartridge that requires it and a showcase
   district (or a reason each) fails, as does a scene treatment missing from the Book treatments table;
-  the editor gate: every source-schema path (and scene treatment) has a create, edit and delete
-  surface in `kernel/ts/play/registry.json`, a hand-built component or `generic`;
-  the generic ones equal `test/loka/editor_generic_baseline.txt`, which only shrinks against main's copy.
-  The Book builder's parity (`bin/editor_gate.exs`): every registry row also has `book` create, edit
-  and delete, and every `kernel/ts/play/parity.json` row (a panel feature outside the schema) names an
-  existing panel file; a book value is a file under `mobile/app/author/build/`, `todo` or (a schema
-  row only) `generic`, which `mobile/app/author/generic.test.ts` draws and writes; the todos equal
-  `test/loka/builder_todo_baseline.txt`, and the panel-generic rows still todo equal
-  `test/loka/builder_generic_notyet.txt`, each only shrinking against main's copy (absent there: the
-  first change). Red controls: `bin/editor_red_controls.exs`.
+  the editor gate (`bin/editor_gate.exs`; the Book builder is the only authoring surface): every
+  source-schema path (and scene treatment) has a `book` create, edit and delete in
+  `kernel/ts/play/registry.json`, and every `kernel/ts/play/parity.json` row (a builder feature
+  outside the schema) a `book`; a book value is a file under `mobile/app/author/build/`, `todo`,
+  `none: <reason>` or (a schema row only) `generic`, which `mobile/app/author/generic.test.ts` draws
+  and writes; the todos equal `test/loka/builder_todo_baseline.txt`, which only shrinks against
+  main's copy. Red controls: `bin/editor_red_controls.exs`.
 - `elixir bin/red_controls.exs`: refuses occupied plant paths and creates files exclusively;
   `test/loka/red_controls_test.exs` checks preserved local bytes. It plants a boundary violation, a cycle, a compile edge, an
   oversized AGENTS.md, size-limit cases, one violation per Credo check, a stale and an
@@ -141,8 +133,6 @@ their rules and red controls remain available for resumption.
   unit files a diff touches (the test beside a changed source, and a test that names it by path, so a route
   added to `write.ts` with no `ROUTES` row is caught, loka-4ks2l), names a red file and exits 1, reports
   `none` for a diff that touches no `kernel/ts` file, and `skip_no_node_modules` in a worktree without them.
-  A diff that touches `tools/author-panel` is typechecked first (`tsc -b`, no build): a type error there
-  docks the push, which is how two of them reached CI on #711 (loka-vvreo).
   `bin/push_slice.sh` runs it before the push, so a red touched file refuses the push.
 - `bin/mutate_diff_red_controls.sh` (in `ci.yml`'s `lint` job) checks that `bin/mutate_diff.sh` kills a tested guard's mutants with the failing test line, kills a block guard's negation (an `} else if` too), reports an untested guard as SURVIVED (exit 1, also beside TIMEBOX rows), a module no test imports as NO-TESTS (a `.tsx` under a test's `mutate-covers: <dir>` counts as imported), a repeated line as NOT-UNIQUE and tests already red as BASELINE-RED, runs a module's tests one import hop away, through a directory import and (Elixir, stub `mise`) through an `xref` caller, labels two equal operators on a line apart, and skips a `mutate-skip:` line, a number inside a string, a co-located `.test.` file and Elixir `"""` prose; that a renamed file yields only its edited line's mutants and a pure rename none (also with `diff.renames=false`); and that `MUTATE_MINUTES` budgets the whole run (setup past it prints TIMEBOX rows, exit 3; `bin/mutate.sh` gets only the minutes left; a non-integer or a leading zero is a usage error, exit 2).
 - `bin/orphans_red_controls.sh` (in `ci.yml`'s `lint` job) checks that `bin/orphans.sh` lists a busy, old orphan and skips a child, a young, an idle, a system and a server process. `bin/worktree_setup_red_controls.sh` (in `bin/prepush.sh` when `bin/worktree_setup*` changed: it needs macOS `cp -c`) checks that `bin/worktree_setup.sh` clones main's `node_modules` (never a link) for a matching lockfile when main's own lockfile still matches its install marker (without its `.cache`, replacing a leftover `node_modules.tmp`, a stale clone or an older link; a failed clone exits non-zero), removes an older worktree's link before `npm ci` after a lockfile change, and names a package whose install is missing (loka-za8br).

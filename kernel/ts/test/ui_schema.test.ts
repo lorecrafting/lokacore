@@ -10,21 +10,14 @@ import { titles, uiSchema } from '../play/ui_schema.ts';
 const SOURCE = join(import.meta.dirname, '../../../schemas/source');
 const read = (f: string) => JSON.parse(readFileSync(join(SOURCE, f), 'utf8'));
 const defs = read('defs.schema.json').$defs;
-const card = (edit: string) => ({ create: 'generic', edit, delete: 'generic' });
-const ui = (kind: string, registry = {}) =>
-  uiSchema(kind, read(`${kind}.schema.json`), defs, registry);
+const ui = (kind: string) => uiSchema(read(`${kind}.schema.json`), defs);
 
 // Breaks: the walker stops at the kind's if/then/else (abstract, extends) and claims nothing, keeps
-// the `partial.` prefix of an extending definition, does not follow a $ref into a definition, or a
-// block's row replaces the walker's claims it draws through (the policy's definition, the events).
+// the `partial.` prefix of an extending definition, or does not follow a $ref into a definition.
 test('a real kind claims its text keys, definition references, policies and steps', () => {
   const rooms = ui('rooms');
   assert.deepEqual(rooms.name, { 'ui:field': 'TextKey', 'ui:fieldReplacesAnyOrOneOf': true });
-  const rules = {
-    'reactions.on': card('blocks/Rules.tsx'),
-    'reactions.when': card('blocks/Rules.tsx'),
-  };
-  const reactions = ui('reactions', rules);
+  const reactions = ui('reactions');
   assert.equal(reactions.when['ui:field'], 'Policy');
   assert.equal(reactions.on.anyOf[2]['ui:title'], 'spoken');
   assert.deepEqual(rooms.exits.north.barrier, {
@@ -40,37 +33,6 @@ test('a real kind claims its text keys, definition references, policies and step
     'ui:fieldReplacesAnyOrOneOf': true,
     'ui:title': 'Step',
   });
-});
-
-// Breaks: a hand-built card in the registry is not drawn, `generic` replaces rjsf's own field, the
-// card keeps its `.tsx` (rjsf's fields map has no such name), another kind's row lands here, or a
-// `none: <reason>` edit (neither tool offers it) becomes a ui:field rjsf has no such field for.
-test("the registry's hand-built edit card claims its field; generic and other kinds do not", () => {
-  const rooms = ui('rooms', {
-    'rooms.exits': card('ExitsCard.tsx'),
-    'rooms.name': card('generic'),
-    'npcs.name': card('NpcName.tsx'),
-  });
-  assert.deepEqual(rooms.exits, { 'ui:field': 'ExitsCard' });
-  assert.deepEqual(rooms.name, { 'ui:field': 'TextKey', 'ui:fieldReplacesAnyOrOneOf': true });
-  const fixed = { 'cartridge.api_version': card('none: fixed at loka/v3') };
-  assert.equal(ui('cartridge', fixed).api_version?.['ui:field'], undefined);
-});
-
-// Breaks (loka-wfrgk.11 review 2, 5): a root-level row (no field) is dropped, so the text catalog
-// never gets its card; a field of an array file (layout) is claimed beside `items`, where rjsf
-// never reads it; a treatment's card is never drawn on its host's `treatment` field.
-test('a whole-kind, an array-file field and a treatment card are each claimed where rjsf reads', () => {
-  assert.equal(ui('text', { text: card('Catalog.tsx') })['ui:field'], 'Catalog');
-  const layout = ui('layout', { 'layout.room': card('RoomSpot.tsx') });
-  assert.deepEqual(layout.items.room, { 'ui:field': 'RoomSpot' });
-  assert.equal(layout.room, undefined);
-  const scenes = ui('scenes', {
-    'scenes.treatment': card('generic'),
-    'treatment:reverie': card('Reverie.tsx'),
-  });
-  assert.deepEqual(scenes.treatment, { 'ui:field': 'Reverie' });
-  assert.equal(ui('rooms', { 'treatment:reverie': card('Reverie.tsx') }).treatment, undefined);
 });
 
 // Breaks: a recursive definition never ends, loses its claims below the first level (review 3:
@@ -107,7 +69,7 @@ test('a recursive definition ends and every anyOf branch is titled', () => {
     },
     Gate: {},
   };
-  const out = uiSchema('k', tree, nodes, {});
+  const out = uiSchema(tree, nodes);
   assert.deepEqual(out.label, { 'ui:field': 'TextKey', 'ui:fieldReplacesAnyOrOneOf': true });
   assert.deepEqual(out.kids.items.label, {
     'ui:field': 'TextKey',

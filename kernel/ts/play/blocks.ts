@@ -1,5 +1,5 @@
 // The NPC and Item cards' Combat and Schedule blocks (docs/rnd/gui-editor-design-2026-11-04.md §4.2,
-// §4.3): what they write and read; the blocks draw only (tools/author-panel/src/edit/blocks/).
+// §4.3): what they write and read; the blocks draw only (mobile/app/author/build/combat.tsx, schedule.tsx).
 import type { FightsReport, Section, Target } from './numbers.ts';
 import type { Ui } from './ui_schema.ts';
 

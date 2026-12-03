@@ -1,5 +1,5 @@
 // Author preview only (`?dev=1` on the web dev cartridge; never the pinned save): my place and the bridge
-// tools/author-panel drives over postMessage (clock, checkpoints, facts, quests, trace, each line's source;
+// an author page drives over postMessage (clock, checkpoints, facts, quests, trace, each line's source;
 // docs/system/cartridge.md#author-preview), all through the kernel's paths: skewed clocks, replayed `invoke`.
 import { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';

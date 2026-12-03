@@ -1,5 +1,5 @@
-// Every route the author server answers (write.ts, editing.ts, live.ts) has a caller in the panel
-// (tools/author-panel/src) or the Book (mobile/app/author), or an exemption with its reason.
+// Every route the author server answers (write.ts, editing.ts, live.ts) has a caller in the Book
+// (mobile/app/author), or an exemption with its reason.
 // Routes and calls are read from the sources' syntax trees, so a new route or a dropped call shows.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -61,6 +61,11 @@ const pathOf = (n: ts.Node | undefined) => {
         : undefined;
   return text?.replace(/^\/__author/, '').split('?')[0];
 };
+/** Each value `n` may be: through parentheses, `as` and both arms of a `?:`. */
+const arms = (n: ts.Node | undefined): (ts.Node | undefined)[] => {
+  while (n && (ts.isParenthesizedExpression(n) || ts.isAsExpression(n))) n = n.expression;
+  return n && ts.isConditionalExpression(n) ? [...arms(n.whenTrue), ...arms(n.whenFalse)] : [n];
+};
 
 test('the server routes read from source are the route table', () => {
   // Breaks: a route added to (or renamed in) a server with no row here, so no caller is required.
@@ -93,46 +98,54 @@ test('every server route has a client caller or an exemption', () => {
   const called = new Set<string>();
   const unread: string[] = []; // fetch calls whose method is not a literal
   for (const f of [
-    ...files(join(REPO, 'tools/author-panel/src')),
     ...files(join(REPO, 'mobile/app/author')),
-    join(REPO, 'kernel/ts/play/mapedit.ts'), // the map's edits, a client shared by the panel and the builder
+    join(REPO, 'kernel/ts/play/mapedit.ts'), // the map's edits, a client of the builder
     join(REPO, 'kernel/ts/play/drop.ts'), // Delete, shared the same way
   ])
     visit(parsed(f), (n) => {
       if (!ts.isCallExpression(n) && !ts.isNewExpression(n)) return;
       const name = n.expression.getText().replace(/!$/, '').split('.').at(-1); // known.api!(...) too
-      const [first, second] = n.arguments ?? [];
-      const path = pathOf(first);
-      if (path === undefined) return;
-      // ask (author.ts) and the cards' and map's post/call wrappers over it take a bare route name
-      if (['ask', 'post', 'call'].includes(name!) && !path.startsWith('/'))
-        called.add(`POST /${path}`);
-      if (name === 'report' && !path.startsWith('/')) called.add(`GET /${path}`); // author.ts reports
-      if (name === 'api') called.add(`${second ? 'POST' : 'GET'} ${path}`); // Build's (author/build/page.ts)
-      if (name === 'sendBeacon') called.add(`POST ${path}`);
-      if (name === 'EventSource') called.add(`GET ${path}`);
-      if (name === 'fetch') {
-        // GET only with no init or an init literal with no method and no spread; else the method as written
-        const props =
-          second && ts.isObjectLiteralExpression(second) ? second.properties : undefined;
-        const method = props?.find(
-          (p) => ts.isSpreadAssignment(p) || p.name?.getText() === 'method',
-        );
-        const m = !second
-          ? 'GET'
-          : !props
-            ? undefined
-            : !method
-              ? 'GET'
-              : ts.isPropertyAssignment(method)
-                ? pathOf(method.initializer)
-                : undefined;
-        if (m) called.add(`${m} ${path}`);
-        // a wrapper's own fetch (path `*`): its callers are read above (page.ts api)
-        else if (path !== '*')
-          unread.push(
-            `${f.slice(REPO.length + 1)}:${n.getSourceFile().getLineAndCharacterOfPosition(n.getStart()).line + 1} fetch ${path}`,
+      const [a0, a1] = n.arguments ?? [];
+      // a spread of `[route, body]` arrays (field.tsx) or a route per arm of a `?:` (combat.tsx)
+      const pairs =
+        a0 && ts.isSpreadElement(a0)
+          ? arms(a0.expression)
+              .filter((a) => a && ts.isArrayLiteralExpression(a))
+              .map((a) => (a as ts.ArrayLiteralExpression).elements)
+          : arms(a0).map((a) => [a, a1]);
+      for (const [first, second] of pairs) {
+        const path = pathOf(first);
+        if (path === undefined) continue;
+        // ask (author.ts) and the cards' and map's post/call wrappers over it take a bare route name
+        if (['ask', 'post', 'call'].includes(name!) && !path.startsWith('/'))
+          called.add(`POST /${path}`);
+        if (name === 'report' && !path.startsWith('/')) called.add(`GET /${path}`); // author.ts reports
+        if (name === 'api') called.add(`${second ? 'POST' : 'GET'} ${path}`); // Build's (author/build/page.ts)
+        if (name === 'sendBeacon') called.add(`POST ${path}`);
+        if (name === 'EventSource') called.add(`GET ${path}`);
+        if (name === 'fetch') {
+          // GET only with no init or an init literal with no method and no spread; else the method as written
+          const props =
+            second && ts.isObjectLiteralExpression(second) ? second.properties : undefined;
+          const method = props?.find(
+            (p) => ts.isSpreadAssignment(p) || p.name?.getText() === 'method',
           );
+          const m = !second
+            ? 'GET'
+            : !props
+              ? undefined
+              : !method
+                ? 'GET'
+                : ts.isPropertyAssignment(method)
+                  ? pathOf(method.initializer)
+                  : undefined;
+          if (m) called.add(`${m} ${path}`);
+          // a wrapper's own fetch (path `*`): its callers are read above (page.ts api)
+          else if (path !== '*')
+            unread.push(
+              `${f.slice(REPO.length + 1)}:${n.getSourceFile().getLineAndCharacterOfPosition(n.getStart()).line + 1} fetch ${path}`,
+            );
+        }
       }
     });
   const uncalled = Object.entries(ROUTES)

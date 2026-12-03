@@ -72,7 +72,7 @@ test('a pagehide beacon (text/plain, the page origin) releases the Hold', async 
   let released = 0;
   const { live, ask, call } = await served(t, () => released++);
   assert.equal(await ask('/hold', { on: true }), 200);
-  const beacon = { origin: 'http://localhost:19009', 'content-type': 'text/plain;charset=UTF-8' };
+  const beacon = { origin: 'http://localhost:19006', 'content-type': 'text/plain;charset=UTF-8' };
   assert.equal((await call('/hold', '{"on":false}', beacon)).status, 200);
   assert.deepEqual([live.held(), released], [false, 1]);
 });
