@@ -65,3 +65,18 @@ The PR body proposes three book-ui.md changes. This code already ships them, and
 3. A pick moves the thing at once, and Move is gone (~1119-1126).
 
 book-ui.md must agree before or with the merge (PM).
+
+## Re-check at `17d05c2cc377fa628561eb4db824f8a9d645d3db` (fix round)
+
+- Verdict: **APPROVE**. CI at the head (`gh run list --commit 17d05c2cc…`): ci, book-e2e and graph-diff succeeded.
+- Blocker, `thing.tsx:114`: fixed. The new test is `roomedit.test.ts:384` ("an item in areas/a picks no other area's person, and not itself as its holder"). The hand mutant `choices(holder, known.nodes)` turns it red: actual `['cat','goat','hen']`, expected `['cat','hen']`.
+- Nit 1, `thing.tsx:115`: fixed. The filter drops `key` when `holder === 'item'`. The hand mutant `(k) => true` turns the same test red (actual `['cup','jar']`). A typed own key is refused at the field, because `keys` no longer holds it.
+- Nit 2: fixed. The body's "Runs" line is at 17d05c2cc. It reports 38 red-narrow, 1 SURVIVED (cleared by rerun) and 4 BASELINE-RED (each rerun by hand). I reran two of its claims, the `choices` mutant and the `(k) => true` mutant. Both are backed.
+- Designer rules (docs PR #856, `design/128-pick-rules`) agree with the code:
+  - Name, then the key beneath in small type, only when the two differ: `world.tsx:243` passes `name(k) === k ? undefined : k` as `act`'s `about`, which `sheet.tsx:84` renders as a `note` beneath the name.
+  - A thing with no name, or an unwritten title, is named by its key: `refs.ts:34`.
+  - Untouched, the first six show with `+N more`, the present one picked: `matches` with `''` puts every key in tier 1, in list order (`world.tsx:166-177`), and `k === value` marks it selected.
+  - Matches go by key or name: `world.tsx:169-174`.
+  - There is no Move. A pick or an exact key writes. An emptied field writes `value`, which `write` treats as no change (`world.tsx:198,272`).
+  - An item is never its own holder: `thing.tsx:115`.
+- Proposals 1-3 from the first round are now in #856. That PR must merge with or before #854 (PM).
