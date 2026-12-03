@@ -333,12 +333,18 @@ test("Checks' `here` counts the page's unwritten keys, recounted only when its l
   const before = redraws;
   listeners.get('keydown')!(key(']'));
   await settle();
-  hut.onPress!({} as never); // the field opens: its line's box goes, its key stays drawn
+  hut.onPress!({} as never);
   await tick();
+  const open = line({ children: '~' }); // the field, drawn in the line's place
+  const opened = box(1);
   hut.ref(null);
+  open.ref(opened);
   await settle();
+  for (let i = 0; i < 2; i++)
+    (listeners.get('keydown')!(key(']')), assert.notEqual(focused, opened));
   assert.equal(badge(m, strip.drawn), here, 'an open unwritten field still counts');
   shut();
+  open.ref(null);
   hut.ref(box(1));
   await settle();
   assert.equal(redraws, before, 'a walk step, an open or a Cancel recounts nothing');
@@ -361,11 +367,14 @@ test("with Build off, Ctrl-K and Cmd-. stay the browser's", () => {
   assert.equal(prevented, false);
 });
 
-// Breaks: stop() leaving a frame it already asked for, which then repaints after the stop.
+// Breaks: stop() leaving a frame it already asked for, which then repaints after the stop, or
+// the stopped page's `here` count on the strip.
 test('a stop cancels the frame already asked for', async () => {
   paper = 'rgb(235, 230, 215)'; // the day page: a repaint would set the light ink
   repaint();
+  assert.ok(strip.drawn.size);
   stop();
+  assert.equal(strip.drawn.size, 0);
   await tick();
   assert.equal(vars.get('--loka-fg'), color.dark.fg);
 });

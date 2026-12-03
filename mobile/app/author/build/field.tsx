@@ -43,7 +43,7 @@ export type Hooks = {
 /** A saved write as /undo puts it back: its journal id, and the key and old words the Book shows at once. */
 export type Wrote = { id: number; key: string; words: string; file: string };
 let hooks: Hooks | undefined;
-export let field: Field | undefined; // page.ts counts its key as drawn
+let field: Field | undefined;
 let busy = false; // a /line or /edit in flight
 let unconfirmed = new Set<string>();
 const enc = encodeURIComponent;
@@ -101,7 +101,7 @@ export function line(p: Props): Props {
     const key = keyOf(h, shown);
     if (!key) return p;
     // only the open field draws; every other line is just counted (page.ts's `~ here`)
-    if (LABEL.test(key) && key !== field?.key) return p; // a label is neither walked nor counted
+    if (LABEL.test(key) && key !== field?.key) return p; // off Build a label is neither walked nor counted
     if (key !== field?.key)
       return { ...p, ...({ ref: box(key, unwritten(shown), false) } as object) };
     return editable(h, p, key, shown, unwritten(shown));
@@ -134,9 +134,9 @@ function editable(h: Hooks, p: Props, key: string, shown: string, blank: boolean
   if (field?.key === key && field.at && !many)
     return {
       ...p,
+      ...({ ref: box(key, blank, true) } as object), // still drawn (page.ts's `here`), not walked
       children: open(h, field, field.at, name, p),
-      // inside a card: a tap or key in the field is not the card's
-      ...(label && ({ onPress: stop, onKeyDown: stop } as object)),
+      ...(label && ({ onPress: stop, onKeyDown: stop } as object)), // in a card: not the card's
     };
   const marked = unconfirmed.has(key);
   const press = () => void edit(h, key);

@@ -350,7 +350,7 @@ test('the grip: a drag sets the height by its direction or closes from half, a t
 
 // Breaks: a Checks row dropped or sent to the wrong line (a refusal with no file, a key's row not
 // naming its key), the badge counting one kind as another or showing a kind it has none of, or an
-// unwritten line counted as `~` (ruling 9).
+// unwritten line counted as `~` (ruling 9), or `here` counting a drawn key that is not unwritten.
 test('Checks lists refusals, unconfirmed and unwritten lines; the badge counts each', () => {
   const m = {
     diagnostics: [
