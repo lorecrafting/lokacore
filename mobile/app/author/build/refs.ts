@@ -20,7 +20,7 @@ export function ordered(
   here?: string,
 ) {
   const at = rooms.find((r) => r.key === here)?.ref;
-  const near = new Set([at]);
+  const near = new Set<string | undefined>(at ? [at] : []); // no room known: nothing first
   for (const e of story?.graph?.edges ?? [])
     if (PLACED.has(e.path) && (e.from === at || e.to === at)) near.add(e.from).add(e.to);
   const refs = new Map(

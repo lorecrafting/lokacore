@@ -279,8 +279,12 @@ test('each gesture writes the exact value at the exact path', async () => {
   assert.deepEqual(await typeIn(s, ['tick_every'], 'six'), []);
   assert.deepEqual(await typeIn(s, ['tick_every'], '6'), [{ path: ['tick_every'], value: 6 }]);
   assert.deepEqual(await typeIn(s, ['name'], 'y'), [{ path: ['name'], value: { prose: 'y' } }]);
-  assert.deepEqual(await typeIn(s, ['resource'], 'mp'), []); // a reference names a pool or a resource
+  // a reference names a pool or a resource of resources.json (read as {} by the every-kind rows)
+  assert.deepEqual(await typeIn(s, ['resource'], 'mp'), []);
   assert.deepEqual(await typeIn(s, ['resource'], 'ma'), [{ path: ['resource'], value: 'ma' }]);
+  files.set('resources.json', { resources: { gold: {} } });
+  (load(), await settle(), s.shown(), await settle()); // the sheet reads it again
+  assert.deepEqual(await typeIn(s, ['resource'], 'gold'), [{ path: ['resource'], value: 'gold' }]);
   await edit(s, ['narration'], () => {}); // unfolded
   assert.deepEqual(await typeIn(s, ['narration', 'applied'], 'k.b'), [
     { path: ['narration', 'applied'], value: 'k.b' },

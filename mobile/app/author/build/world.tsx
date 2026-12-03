@@ -142,8 +142,11 @@ export const refs =
     )
       return undefined;
     const kind = pickKind(p);
-    const keys =
-      rootKeys(read)[kind] ?? choices(kind, reachable(known.nodes, known.story, at.file));
+    const root = ROOTS.some((r) => r.field === `${kind}s`); // a resource or an attribute
+    const keys = root
+      ? rootKeys(read)[kind]
+      : choices(kind, reachable(known.nodes, known.story, at.file));
+    if (!keys) return undefined; // its root file unread: typed, refusing nothing
     const all = kind === 'resource' ? [...new Set([...POOLS, ...keys])] : keys;
     return all.length ? ref(at, p, v ?? '', { kind, keys: all }) : undefined;
   };

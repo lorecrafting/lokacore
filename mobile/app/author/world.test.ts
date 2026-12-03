@@ -1,4 +1,4 @@
-// size: allow 530, one mocked /story serves the World tab, the root files and Turn on commerce's Add shop
+// size: allow 540, one mocked /story serves the World tab, the root files and Turn on commerce's Add shop
 // The World tab and the World card's block (author/build/world.tsx, slices 6.1a-b): a resource's new
 // entry as newEntry makes it, a cartridge field picking a root file's key, and a capability's Turn
 // on, after which Add mechanic… offers its field.
@@ -12,7 +12,7 @@ const { sheets, raise } = await import('./build/sheet.tsx');
 Object.assign(globalThis, { localStorage: { getItem: () => null, setItem() {} } }); // Build's Undo chip
 await import('./build/Build.tsx'); // the app's registration of the def: and contents sheets
 const { WORDS } = await import('./build/form.tsx');
-const { WORDS: WORLD, matches } = await import('./build/world.tsx');
+const { WORDS: WORLD, matches, refs } = await import('./build/world.tsx');
 const { refused, run } = await import('./build/roomedit.tsx');
 const { BUSY } = await import('./build/formwrite.ts');
 
@@ -286,6 +286,21 @@ test('the World tab lists the world files; each sheet writes cap 3, fare 5 and o
     ['fare', 5],
     ['opens_when', { op: 'all', items: [] }], // the least Policy (anyOf's first: all of nothing)
   ]);
+});
+
+// break: a reference to a resource refused (picked) while resources.json is unread, against the
+// spec's free text (book-ui.md World block), or not picked once it is read
+test('a resource reference is typed while resources.json is unread, then picked', () => {
+  const s = { as: 'claimed', claim: 'DefinitionRef' } as Parameters<ReturnType<typeof refs>>[3];
+  const field = (doc?: unknown) =>
+    refs((f) => (f === 'resources.json' ? doc : undefined))(
+      { file: 'statuses/a.json' },
+      ['resource'],
+      'gold',
+      s,
+    );
+  assert.equal(field(), undefined);
+  assert.ok(field({ resources: { gold: {} } }));
 });
 
 // break: a group out of order (prefix before the equal key), case not ignored, the cap not six, N off by
