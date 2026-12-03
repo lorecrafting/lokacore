@@ -129,3 +129,10 @@ export async function until(ok: () => boolean, what: string) {
     await new Promise((r) => setTimeout(r, 100));
   }
 }
+/** Runs `act`, waits for its write on the disk, then a quiet watcher. A page load is no sign: a write
+ * can compile twice, and a reload can beat the reply that opens its sheet (cases open their own). */
+export async function wrote(act: () => Promise<unknown>, ok: () => boolean, what: string) {
+  await act();
+  await until(ok, what);
+  await quiet();
+}

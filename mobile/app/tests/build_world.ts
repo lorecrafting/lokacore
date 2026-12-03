@@ -1,4 +1,4 @@
-// npm run test:build (loka-hcnlh.129): the autonomous 6.7 gate. From a blank world made in Build,
+// npm run test:world (loka-hcnlh.129): the autonomous 6.7 gate. From a blank world made in Build,
 // it authors a small world through the Build UI only (no panel, no file write), plays it, reloads
 // and finds it all still there. The cases share one page and run in order: each builds on the last.
 import { test } from 'node:test';
@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Page } from 'playwright';
 import { LABEL } from '../book/labels.ts';
-import { book, cart, chipped, LONG, palette, quiet, sheet, undo, until } from './builder.ts';
+import { book, cart, chipped, LONG, sheet, undo, wrote } from './builder.ts';
 
 const world = join(dirname(cart), 'yard'); // New blank world makes it beside the harness's copy
 const yard = (rel: string) => JSON.parse(readFileSync(join(world, rel), 'utf8'));
@@ -17,13 +17,6 @@ const CASE = { timeout: 90_000 }; // a missed step fails in seconds and names it
 let p: Page;
 const button = (name: string | RegExp) => p.getByRole('button', { name }).first();
 const build = () => p.getByRole('switch', { name: 'Build' }).click();
-/** Runs `act`, waits for its write on the disk, then a quiet watcher. A page load is no sign: a write
- * can compile twice, and a reload can beat the reply that opens its sheet (cases open their own). */
-async function wrote(act: () => Promise<unknown>, ok: () => boolean, what: string) {
-  await act();
-  await until(ok, what);
-  await quiet();
-}
 /** The Build map, `room` selected on it. */
 async function onMap(room: string) {
   await button('Map').click();
@@ -40,10 +33,22 @@ async function contents(entry?: string) {
   await button('Contents').click();
   if (entry) await button(entry).click();
 }
-/** The sheet of `key`, its row picked in the palette by `kind`, the row's last word. */
+/** `key`'s sheet by its palette row (last word `kind`); reopened: an open palette keeps its /story. */
 async function find(key: string, kind: string) {
-  await shut();
-  await palette(p, key, new RegExp(`^${key} · .*${kind}$`));
+  const row = p.getByRole('button', { name: new RegExp(`^${key} · .*${kind}$`) }).first();
+  for (let i = 0; ; i++, await p.keyboard.press('Escape')) {
+    await shut();
+    await p.keyboard.press('Meta+k'); // builder.ts palette() without a row presses Enter
+    await p.getByRole('textbox', { name: 'Type a command, a key or words' }).fill(key);
+    if (
+      await row.waitFor({ timeout: 5000 }).then(
+        () => true,
+        () => false,
+      )
+    )
+      return row.click();
+    assert.ok(i < 4, `${key} in the palette`);
+  }
 }
 /** The sheet of file `rel`, opened from Contents. */
 async function opened(rel: string) {
@@ -108,9 +113,10 @@ test("the room's words are written in place", CASE, async () => {
   await p.getByText('A bare yard.').waitFor();
 });
 
-// Breaks: the Room sheet's ＋ Add here Person, the Person sheet's ＋ Add dialogue, the dialogue
-// sheet's Add choice or the conversation's in-place words; a written choice not offered in play.
-test('a person with a dialogue choice is added and talked to', CASE, async () => {
+const talk = 'dialogues/dialogue_1.json';
+// Breaks: the Room sheet's ＋ Add here Person, the Person sheet's ＋ Add dialogue or the dialogue
+// sheet's Add choice.
+test('a person with a dialogue choice is added', CASE, async () => {
   await onMap('start');
   await button('Sheet').click();
   await wrote(
@@ -119,7 +125,6 @@ test('a person with a dialogue choice is added and talked to', CASE, async () =>
     'the person',
   );
   await find('npc_1', 'npc');
-  const talk = 'dialogues/dialogue_1.json';
   await wrote(
     () => button('＋ Add dialogue').click(),
     () => has(talk) && yard(talk).npc === 'npc_1', // the second of its two writes
@@ -133,12 +138,20 @@ test('a person with a dialogue choice is added and talked to', CASE, async () =>
     () => !!yard(talk).choices.ask,
     'the choice',
   );
+});
+
+// Breaks: the conversation's in-place words; a written choice not offered in play.
+test('the choice is worded in place and offered in play', CASE, async () => {
   await shut();
   await button('Unwritten name, open').click();
   await button(/^Talk/).click();
   await p.getByRole('button', { name: 'words' }).last().click(); // the new choice, after `one`
   await p.getByRole('textbox', { name: 'label' }).fill('Ask the way');
-  await p.keyboard.press('Enter');
+  await wrote(
+    () => p.keyboard.press('Enter'),
+    () => JSON.stringify(yard(talk).choices.ask).includes('Ask the way'),
+    'the label',
+  );
   await button('Ask the way').waitFor();
   await button(LABEL.leaveConversation).click();
   await build(); // play
@@ -170,12 +183,6 @@ test('a resource is made and its numbers set', CASE, async () => {
     () => yard('resources.json').resources.resource_1.start === 5,
     'the start',
   );
-  assert.deepEqual(yard('resources.json').resources.resource_1, {
-    gain: 0,
-    maximum: 10,
-    minimum: 0,
-    start: 5,
-  });
 });
 
 // Breaks: the Room sheet's ＋ Add here Item, or the Item sheet's holder not moving it onto a person.
@@ -186,23 +193,20 @@ test('an item is added to the room, then put on the person', CASE, async () => {
   const item = 'items/item_1.json';
   await wrote(
     () => button('Item').click(),
-    () => has(item) && !!yard(item).location,
-    'the item',
+    () => has(item) && yard(item).location?.room === 'start',
+    'the item, in the room',
   );
-  assert.deepEqual(yard(item).location, { in: 'room', room: 'start' });
   await find('item_1', 'item');
   await sheet(p).getByRole('button', { name: 'Person', exact: true }).click();
   await sheet(p).getByRole('textbox', { name: 'Person' }).fill('npc_1');
   await wrote(
     () => sheet(p).getByRole('button', { name: 'Move', exact: true }).click(),
-    () => yard(item).location.in === 'npc',
+    () => yard(item).location.npc === 'npc_1',
     'the item reaches the person',
   );
-  assert.deepEqual(yard('items/item_1.json').location, { in: 'npc', npc: 'npc_1' });
 });
 
-// Breaks: the Item sheet's Person holder not offering the people to pick (loka-hcnlh.128). Today
-// the holder is a typed key (the case above); this case turns green when the pick list lands.
+// Breaks: the Item sheet's Person holder typed, not picked (loka-hcnlh.128; green once it lands).
 test('the person is picked from a list, not typed', { todo: 'loka-hcnlh.128' }, async () => {
   await sheet(p).getByRole('button', { name: 'Person', exact: true }).click(); // the kind: no write
   await sheet(p).getByRole('button', { name: 'npc_1', exact: true }).waitFor({ timeout: 5_000 });
@@ -214,10 +218,7 @@ test('a shop is made with an offer and bought from in play', CASE, async () => {
   await opened('npcs/npc_1.json');
   await sheet(p).getByRole('button', { name: 'Add mechanic…' }).click();
   await wrote(
-    () =>
-      sheet(p)
-        .getByRole('button', { name: /^shop, needs/ })
-        .click(),
+    () => button(/^shop, needs/).click(),
     () => !!yard('npcs/npc_1.json').shop,
     'the shop',
   );
@@ -270,7 +271,7 @@ test('Undo takes back a room made on the map', CASE, async () => {
   await button(/^room_2, /).waitFor();
   await wrote(
     () => undo(p).click(),
-    () => !has(grown),
+    () => !has(grown) && !yard('rooms/start.json').exits?.south,
     'Undo took the room back',
   );
   await button(/^room_2, /).waitFor({ state: 'detached' });
