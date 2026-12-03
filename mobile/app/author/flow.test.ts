@@ -194,7 +194,8 @@ test('before /story the walk says Nothing here', () => {
 });
 
 // Breaks: a dialogue's choices not drawn on its centre, a then_failed or quoted key's link missed, an
-// edge that is no choice's link (a `.when`) drawn as one, or the choices with no then miscounted.
+// edge that is no choice's link (a `.when`) drawn as one, the choices with no then miscounted, a
+// zero count drawn, or a dialogue whose choices all lack a then drawn with no band.
 test("a dialogue centred draws each choice's link, then counts those with no then", () => {
   const chat = R('dialogue', 'chat');
   story.graph.edges.push(
@@ -214,8 +215,22 @@ test("a dialogue centred draws each choice's link, then counts those with no the
       'Sheet', // greet's file
       '2 more with no then',
     ]);
+    story.choices[chat] = 2; // every choice linked: no count
+    build.open(`flow:${chat}`);
+    assert.ok(!texts().includes('0 more with no then'));
+    const bye = R('dialogue', 'farewell');
+    build.open(`flow:${bye}`); // no choices at all: no band
+    assert.ok(!texts().includes('Choices'));
+    story.choices[bye] = 1; // one choice, no then: the band with only its count
+    build.open(`flow:${bye}`);
+    const one = texts();
+    assert.deepEqual(one.slice(one.indexOf('Choices'), one.indexOf('Choices') + 2), [
+      'Choices',
+      '1 more with no then',
+    ]);
   } finally {
     story.graph.edges.splice(-2);
     delete story.choices[chat];
+    delete story.choices[R('dialogue', 'farewell')];
   }
 });

@@ -69,7 +69,7 @@ export const choices =
       value,
       false,
       () => listed(at, path, value, doc, caps, read),
-      <Text style={LABEL}>{String(path.at(-1))}</Text>,
+      <Text style={LABEL}>{String(path.at(-1))}</Text>, // mutate-skip: the field's own key as its caption, display only
     );
 
 /** Every choice open under its heading, then a key to Add a choice under. */
@@ -143,8 +143,9 @@ function heading(k: string, c: Obj, read: (file: string) => unknown) {
       : (text?.[label as string] ?? label ?? ''),
   );
   const blank = !words || unwritten(words);
+  const look = blank && BLANK; // mutate-skip: the unwritten ink, style only
   return [
-    <Text key="label" style={[{ ...type.control, color: ink('fg') }, blank && BLANK]}>
+    <Text key="label" style={[{ ...type.control, color: ink('fg') }, look]}>
       {blank ? WORDS.unwritten : words}
     </Text>,
     <Text key="key" style={LINE}>
