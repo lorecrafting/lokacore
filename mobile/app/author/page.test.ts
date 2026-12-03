@@ -387,6 +387,7 @@ test("with Build off, Ctrl-K and Cmd-. stay the browser's", () => {
 // Breaks: stop() leaving a frame it already asked for, which then repaints after the stop, or
 // the stopped page's `here` count on the strip.
 test('a stop cancels the frame already asked for', async () => {
+  line({ children: 'A low loft.' }).ref(box(0)); // a page that draws a key
   repaint();
   await tick();
   assert.ok(strip.drawn.size);

@@ -108,8 +108,8 @@ export function line(p: Props): Props {
   }
   const shown = flat(p.children);
   const blank = unwritten(shown);
-  const [drawn] = keysOf(h, shown); // a title or a name: counted (page.ts's `here`), not walked
-  const counted = drawn ? ({ ref: box(drawn, blank, true) } as object) : {};
+  const drawn = keysOf(h, shown); // a title or a name: counted (page.ts's `here`), not walked
+  const counted = drawn.length === 1 ? ({ ref: box(drawn[0], blank, true) } as object) : {};
   const link = { accessibilityLabel: 'Unwritten name, open', style: [p.style, BLANK] };
   if (p.onPress) return blank ? { ...p, ...counted, ...link, children: hint('name') } : p;
   if (p.accessibilityRole === 'header') {
