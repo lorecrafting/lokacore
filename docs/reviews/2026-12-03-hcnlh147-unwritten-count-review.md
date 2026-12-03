@@ -22,3 +22,12 @@
 - **S1 should-fix**, book-ui.md:998-1001 ("after ` · N unwritten`", "so M is never more than N"). A refused compile writes no `placeholders.json` (lib/mix/tasks/loka.compile.ex:54, status 0 only). `cards()` then pushes `placeholders: {}` (kernel/ts/play/author.ts:167), the server merges it over the last message (kernel/ts/play/live.ts:236), and `hear` takes it whole (Build.tsx:150). So N = 0. The page keeps playing the last good build (`kept`) and draws its `~` lines, and `]` still walks them. Here M > 0 = N, there is no `N unwritten` segment for ` · M here` to follow, and the rule does not say whether to show `Checks · 1 refused · 5 here` or hide M. This is the normal state while authoring. Fix: one clause, e.g. "only when M and N are both nonzero", or rule the refused case.
 - **N1 nit**, book-ui.md:1001-1003. While a field is open its line is drawn with no `box` ref (field.tsx:132-138), so its entry is deleted (:177). A count read from the walk set drops by one while an unwritten field is open and comes back on Cancel. Say whether the open field counts.
 - **N2 nit**, PR body: no `/code-review` result reported.
+
+## Re-check at `b56194cdf` (commits 9f9fc852e, b56194cdf)
+
+- Reviewed at `b56194cdf0046e9bdf747628e5bb638c1f22e473`. CI at the head: graph-diff in progress; ci and book-e2e pending when read.
+- **S1 fixed.** book-ui.md:1001-1006: shows only when M and N are both nonzero, capped at N ("a redraw ahead of its compile shows N"), and a refused compile (N = 0, author.ts:167) shows only `Checks · 1 refused`, on purpose. So ` · M here` always follows a ` · N unwritten` segment. builder-words.md:167-168 matches.
+- **N1 fixed.** book-ui.md:998-1000: M counts the drawn page's unwritten text keys, a choice label and an open field included, so it is not the walk set (`boxes` drops both, field.tsx:104, :132-138). Opening a field or pressing Cancel no longer changes M. Buildable: the count needs its own key set beside `boxes`, which the rule says outright.
+- **N2 fixed.** The PR body reports `/code-review medium 861`.
+- prose-in-the-book-rulings.md:24: the Counts row is marked retired and points to the Checks rule. It no longer contradicts it.
+- Re-check verdict: **APPROVE**.
