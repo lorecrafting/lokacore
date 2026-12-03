@@ -937,8 +937,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   (the note stands in the caption's place; on touch the Cancel act stays under it).
 - **Confirming.** The new words show at once; nothing marks the line while the compile runs. A
   refused compile marks the line unconfirmed (accessible name adds `unconfirmed`) until a good
-  compile, and the console badge reads `The Book shows unconfirmed words (N)`, listing each
-  line's `file:line` and refusal.
+  compile.
 - **Undo.** No key undoes a write: Build's Undo and the notebook's Recent do (below).
   Cmd-Z (Ctrl-Z) presses the strip's Undo while it shows (slice 6.5b, ruling 7); with no Undo
   showing it does nothing. Inside a field it is the field's own undo.
@@ -947,11 +946,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   field but a choice's label (titles are their pencils'); the landed line scrolls into view and
   takes focus, and Enter or Space opens its field. The jump never leaves the page; elsewhere is the
   Checks sheet's still-to-write rows. No key fires in a text field (the say field too) or with a
-  modifier. The panel's own shortcuts pressed with the Book focused still reach the panel; nothing
-  the panel sends reaches the Book any more (its relays ended with the E5 field; the panel retires
-  at 6.8).
-- **Counts** are in the panel's console, Build on or off: `~ 2 of 5 here · 41 in cartridge`, the
-  page's unwritten lines (`2 of` only while a walked-to line has focus) and the cartridge's.
+  modifier.
 - **Changed on disk (409).** The field keeps the draft; under it: `Changed on disk since you
   opened it.`, their words, and Keep mine (writes the draft over their line, found again) or Take
   theirs; only Open source when their line is not found exactly once. It opens unasked when a
@@ -960,8 +955,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   no longer finds, a 404: the page was drawn before the last compile). Under that row, in a row of
   its own (the No-field note's look and timing), read politely: `Changed since the last compile:
   this page is behind the cartridge.` (placeholder words, the owner's to replace). Nothing opens.
-- **Hold** shows in the panel header (a toggle and `Held · N waiting`), on the Build strip and
-  (6.2a) on the Notebook's Tools tab, never in the Book; leaving the page releases a Hold it set.
+- **Hold** shows on the Build strip (`Held · N waiting`) and (6.2a) on the Notebook's Tools tab,
+  never in the Book; leaving the page releases a Hold it set.
 - **Build** (the in-game builder, [builder mode §4.1, §5](../rnd/in-game-builder-mode-2026-11-19.md)).
   A strip a touch target tall sits above the Book, outside its page and chrome row, in the Book's
   current palette, night included, as do its sheets. It carries the Build switch (a switch named `Build`, its on state shown by more
@@ -1010,9 +1005,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Keep-my-place notice.** While the replay of the recorded path stands refused, a second strip
     row reads, politely, `Couldn't keep your place: step N, <step>, was refused.` (`step N was
     refused.` when the step has no name), with Build on or off, and offers `Drop it and go on`;
-    `Back to checkpoint`, only once a checkpoint was jumped to from the panel, replays the last
-    one; `Start in this room`, only after a Build write, starts over in the room of the last
-    write. It goes when the game starts over or a later replay is not refused.
+    `Back to checkpoint`, only once a checkpoint was replayed (the Notebook's Tools tab), replays
+    the last one; `Start in this room`, only after a Build write, starts over in the room of the
+    last write. It goes when the game starts over or a later replay is not refused.
 - **Build: sheets, the title pencil, the Room sheet** (slice 2.1, [builder mode §4.3, §4.9, §5,
   ruling 7](../rnd/in-game-builder-mode-2026-11-19.md)). Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
@@ -1190,7 +1185,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       `Replay <name>`, `Pin` (selected for the pinned one) and its verdict. Replay replaces this
       play with the checkpoint's steps; a refused read or a file with no steps changes nothing and
       says so on the refusal line. Pin marks the checkpoint a fresh Book (no steps yet) replays
-      once on load, in the Book as in the panel; pressing the pinned one unpins it. With none saved,
+      once on load; pressing the pinned one unpins it. With none saved,
       one plain line says how to make one, never a blank.
     - A minutes field (60 by default) and `Advance`; `Go to room` with a room key; `Set fact` with a
       fact key and value; `Set level` with a level, an attribute key and points. Each act is greyed
@@ -1332,8 +1327,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     attribute gets one pick per key of the read root file under its typed field, the present one
     picked; a press writes it. A typed value naming no key is refused without a write
     (`no <kind> <key>`). While that root file is unread the field is free text.
-    - **Long-list pick** (loka-hcnlh.66; the panel's type-ahead picker, `Pick` in
-      now [world_card.ts](../../kernel/ts/play/world_card.ts)). A field naming a room, an
+    - **Long-list pick** (loka-hcnlh.66; its keys from
+      [`world_card.ts`](../../kernel/ts/play/world_card.ts)). A field naming a room, an
       item, a person or a transport (`pickable` in `world_card.ts`; in a list such as `rooms` or
       `allies`, each item's field) offers the keys the latest good compile holds of that kind that
       this file may name: any room, and no other area's item, person or transport (`reachable`,
@@ -1364,8 +1359,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       sit above the keyboard; the docked sheet only scrolls. Each match is named as above. The
       refusal is read (politely) when the field loses focus holding that text, never per
       keystroke.
-    - Open items: the panel marks a picker's name `stale` while the last compile is refused (its
-      keys are the last good compile's); the Book does not yet. A refusal at a sheet's top scrolls
+    - Open items: nothing marks a picker `stale` while the last compile is refused (its keys are
+      the last good compile's). A refusal at a sheet's top scrolls
       away with the body on any long sheet (a sheet-wide question; the long-list pick refuses at
       the field). Leaving a field holding a thing's name, not its key, refuses it (`no npc Hen`)
       though its match shows; press the match (loka-hcnlh.128 open).
