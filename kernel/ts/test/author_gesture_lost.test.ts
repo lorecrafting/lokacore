@@ -31,7 +31,10 @@ async function made(
     },
     source,
   });
-  await assert.rejects(ed.made(start, 'npcs', 'npc_1'));
+  await assert.rejects(
+    ed.made(start, 'npcs', 'npc_1'),
+    /Failed to fetch|not found|change: no answer/,
+  ); // the cause, not a crash after it
   return { sent, ed };
 }
 
