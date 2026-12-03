@@ -61,23 +61,24 @@ test('typing into the Tools minutes field replaces its value', LONG, async () =>
   await p.close();
 });
 
+const ringed = (el: Element) => {
+  for (let e = el.parentElement, n = 3; e && n--; e = e.parentElement)
+    if (getComputedStyle(e).borderLeftWidth === '1px') return true;
+  return false;
+};
 // The refusal standing: its badge, the strip's last good build, its row in builder words.
 async function refusal(p: Page) {
   const refused = p.getByText(/Checks · 1 refused/);
   const lastGood = p.getByText('Playing the last good build');
   await refused.waitFor();
   await lastGood.waitFor();
+  const box = () => sheet(p).getByRole('textbox', { name: 'mass_grams' });
+  assert.ok(!(await box().evaluate(ringed)), 'no outline before the row is followed');
   await refused.click();
   const row = p.getByRole('link', { name: /^areas\/fell_road\/items\/oilskin: mass_grams: / });
   assert.doesNotMatch(await row.innerText(), /prologue@|schemas\/|\.json\b/);
   await row.click(); // its file's sheet, the field at fault outlined (form.tsx aiming)
-  const box = sheet(p).getByRole('textbox', { name: 'mass_grams' });
-  const ringed = (el: Element) => {
-    for (let e = el.parentElement, n = 3; e && n--; e = e.parentElement)
-      if (getComputedStyle(e).borderLeftWidth === '1px') return true;
-    return false;
-  };
-  assert.ok(await box.evaluate(ringed), 'the field at fault is outlined');
+  assert.ok(await box().evaluate(ringed), 'the field at fault is outlined');
   return [refused, lastGood];
 }
 

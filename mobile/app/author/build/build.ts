@@ -91,29 +91,30 @@ const plain = (words = '') =>
     .replace(/\b[\w-]+@[\d.]+:/g, '')
     .replace(/\.json\b/g, '');
 /** The field at fault as the sheets' breadcrumb (`offers › 1 › items`), counting from 1, and the key
- * it holds; none when the path is not under the file. */
+ * it holds; a cartridge-wide refusal keeps its path as the compiler gives it. */
 const field = (d: Diagnostic) =>
-  d.rel &&
-  [
-    steps(d.path ?? '', d.rel)
-      ?.map((s) => (typeof s === 'number' ? s + 1 : s))
-      .join(' › ') ?? d.path,
-    d.value && `\`${d.value}\``,
-  ]
-    .filter(Boolean)
-    .join(' ');
+  !d.rel
+    ? d.path
+    : [
+        steps(d.path ?? '', d.rel)
+          ?.map((s) => (typeof s === 'number' ? s + 1 : s))
+          .join(' › ') ?? d.path,
+        d.value && `\`${d.value}\``,
+      ]
+        .filter(Boolean)
+        .join(' ');
 /** The Checks tab's rows from the pushed message: the compile's refusals, then the lines it did not
  * take (unconfirmed), then the unwritten ones. Ruling 9: an unwritten line is never shown as `~`. */
 export function checks(m: Pick<Message, 'diagnostics' | 'unconfirmed' | 'placeholders'>): Check[] {
   return [
     ...((m.diagnostics ?? []) as Diagnostic[]).map((d) => {
-      const at = d.rel && steps(d.path ?? '', d.rel);
+      const at = d.rel ? steps(d.path ?? '', d.rel) : undefined; // none: not a field under the file
       return {
         label: [d.rel?.replace(/\.json$/, '') ?? 'cartridge', field(d), plain(d.words)]
           .filter(Boolean)
           .join(': '),
         ...(d.rel && { file: d.rel }),
-        ...(at && { at }),
+        ...(at?.length && { at }),
       };
     }),
     ...(m.unconfirmed ?? []).map(({ key }) => ({ label: `${key}: not confirmed`, key })),

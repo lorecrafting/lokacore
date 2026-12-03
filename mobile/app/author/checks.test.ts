@@ -39,6 +39,12 @@ test('a refusal row names the file, field and key in builder words, never a sche
   );
   assert.equal(rows[0]!.file, 'npcs/smith.json', 'the row still goes to its file');
   assert.deepEqual(rows[0]!.at, ['shop', 'offers', 0, 'items', 1], 'and to the field at fault');
+  const whole = checks({ diagnostics: [{ rel: 'npcs/ada.json', path: 'npcs/ada' }] });
+  assert.equal(whole[0]!.at, undefined, 'the whole file: no field to aim at');
+  assert.equal(
+    checks({ diagnostics: [{ path: 'items.nail', words: 'No.' }] })[0]!.label,
+    'cartridge: items.nail: No.',
+  );
   assert.equal(standing({ diagnostics: [{}] }), true);
   assert.equal(standing({ diagnostics: [{ severity: 'warning' }] }), false); // a warning compiles
   assert.equal(standing({ diagnostics: [] }), false);
