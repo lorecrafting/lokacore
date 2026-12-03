@@ -1,4 +1,4 @@
-// size: allow 320, the write routes share one tree, guard and journal; /delete's reference gate and row delete join them
+// size: allow 335, the write routes share one tree, guard and journal; /delete's reference gate and row delete join them
 // The editor's write path (docs/system/cartridge.md#author-preview): `GET /source`, `/schema/<dir>`
 // and `/journal`, and the POST routes that change the source tree. Every path a body names goes
 // through `guarded` (guard.ts) once; every write is a `.tmp` and a rename, recorded in the journal
@@ -152,9 +152,19 @@ function move(t: Tree, { file, was, area }: Sent) {
   const target = `${area ? `areas/${area}/` : ''}${at.dir}/${at.key}.${at.ext}`;
   guarded(t.root, target, 'create');
   const bytes = fresh(path, was);
+  const cut = at.dir === 'scenes' && at.ext === 'json' && file.slice(0, -4) + 'cut'; // its steps (CutFiles)
+  const steps = cut && there(join(t.root, cut)) ? current(guarded(t.root, cut, 'read')) : null;
+  const to = target.slice(0, -4) + 'cut';
+  if (steps !== null) guarded(t.root, to, 'create');
   return done(t, `move ${file} to ${target}`, [
     { file: target, before: null, after: bytes },
     { file, before: bytes, after: null },
+    ...(steps === null
+      ? []
+      : [
+          { file: to, before: null, after: steps },
+          { file: cut as string, before: steps, after: null },
+        ]),
   ]);
 }
 

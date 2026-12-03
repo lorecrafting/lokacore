@@ -123,7 +123,7 @@ defmodule Loka.Content.SourceSchema do
     Enum.reduce(~w(name accessibility), s, &update_in(&2, ["properties", &1], key))
   end
 
-  # A cutscene's steps may be its `.cut` beside the JSON (CutFiles); the compiler refuses neither.
+  # A cutscene's steps may be its `.cut` beside the JSON (CutFiles); the compile checks one is there.
   defp shortcuts("SceneDefinition", %{"oneOf" => b} = s),
     do: %{s | "oneOf" => Enum.map(b, &unrequire(&1, "steps"))}
 

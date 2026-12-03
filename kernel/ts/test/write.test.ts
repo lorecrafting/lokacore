@@ -1,4 +1,4 @@
-// size: allow 700, the write path's guard, journal, /new and /delete (a cutscene's .cut included) cases share the tree helper above them
+// size: allow 710, the write path's guard, journal, /new, /move and /delete (a cutscene's .cut included) cases share the tree helper above them
 // The editor's write path (docs/system/cartridge.md#author-preview): the one path guard, the Host
 // and Origin checks, the whole-file `was`, the journal and undo, on controlled source trees.
 import assert from 'node:assert/strict';
@@ -351,6 +351,13 @@ test('a delete takes the set a /new wrote with it, or refuses naming the set', a
   assert.equal((await del('scenes/s.json', cut)).status, 200);
   assert.deepEqual(await files(), ['scenes/s.cut', 'scenes/s.json']);
   assert.equal((await del('scenes/t.cut')).status, 200);
+  // a cutscene's move takes its `.cut` (the review of loka-hcnlh.50: a split pair leaves the `.cut`
+  // behind on a later delete)
+  for (const f of ['scenes/m.json', 'scenes/m.cut']) put(f, '~\n---\n');
+  const was = sha256(read('scenes/m.json'));
+  assert.equal((await ask('/move', { file: 'scenes/m.json', was, area: 'x' })).status, 200);
+  assert.equal(read('areas/x/scenes/m.cut'), '~\n---\n');
+  assert.equal(existsSync(join(src, 'scenes/m.cut')), false);
 });
 
 test('undo puts the files back, refuses one changed since, and knows no other id', async (t) => {
