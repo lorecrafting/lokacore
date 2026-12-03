@@ -33,3 +33,20 @@
 4. **Nit.** `mapedit.ts:232`. A `TypeError` raised before the send, such as from `JSON.stringify` in `ask`/`api`, is also read as lost: nothing was written, but the earlier calls are kept, not put back. They stay on Undo, so this is not data loss.
 
 `instanceof TypeError`: it matches fetch's network-error contract in every browser when navigation aborts a fetch. An `AbortError` is a `DOMException`, so it still puts the gesture back. Accepted.
+
+## Re-check at c047a4387
+
+Commit `c047a4387`, fix commits only: `mapedit.ts` `gesture()` and `author_gesture_lost.test.ts`. Hand mutants were run against `author_gesture_lost`, `author_mapedit` and `author_drop` (baseline: pass 34, fail 0).
+
+- **Finding 1 (blocker): fixed.** Test `:56` adds `{ ok: false, told: null }`, which expects `['new','change','undo']`. The swap of `:237/:238` is now **red** (fail 1, `:56`).
+- **Finding 2 (should-fix): fixed per the PM ruling.** `read` now goes through `heard` (`mapedit.ts:245`), so a lost read keeps what the gesture made. A refused read (`Error`, as from `roomedit.tsx:61` and `author.ts:25`) still puts back (`:56`, `['new','undo']`). Hand mutants:
+  - `read` without `heard`: red (`:43`, `['new']`).
+  - `instanceof Error`: red (`:56`).
+  - Dropping the lost `done.push`: red (`:43`).
+- **The `.catch` refactor is equivalent.** Every `run` step returns `s.change` or `s.call`, or is `async` (`mapedit.ts:282-316`, `outlineedit.ts`), so a throw always reaches `.catch` as a rejection. The handler always rethrows, and `out` is only reached on success. Even a synchronous throw before any call could only skip `undo(io, [])`, which posts nothing (`:215-216`).
+- Nits 3 and 4 are left open (author-side).
+- **New nit.** `mapedit.ts:247`. A Book `/source` that answers 200 but whose body was cut off gives `json` null (`page.ts:11`). `got.bytes` then throws a `TypeError` outside `heard`, so the gesture is put back. This is the same reload window that the call path counts as lost (`:238`). It deletes nothing authored, and the gesture stays whole.
+- `bin/mutate_diff.sh` was not rerun for the fix; the hand mutants above cover the changed lines.
+- CI at `c047a438716e203c898b4803e16e6a1b290a84da`: ci, book-e2e and graph-diff are all success.
+
+Verdict: **APPROVE WITH NOTES**.
