@@ -176,7 +176,6 @@ let pressing: string | undefined;
 type Pick = { kind: string; keys: string[]; name?: (k: string) => string };
 /** A field naming a definition, `key` its id: free typing that sends (`send`) only a key, refusing at
  * the field; its picks are named by `pick.name`, the key beneath. */
-// size: allow 56, WIP (loka-hcnlh.128): split before review
 export function field(
   key: string,
   label: string,
@@ -196,8 +195,6 @@ export function field(
       (ok) => ok || !busy || typing.has(key) || void (typing.set(key, k), known.redraw()), // mutate-skip: the repaint; the harness re-renders on every read
     );
   };
-  const name = pick.name ?? ((k: string) => k);
-  const { shown, more } = matches(pick.keys, text ?? '', name); // untouched: the list's first SHORT
   const small = (tone: 'danger' | 'dim') => ({ ...type.small, color: ink(tone) });
   return [
     input(key, label, value, text, pick.keys, write),
@@ -209,6 +206,21 @@ export function field(
     <Text key={`told ${key}`} aria-live="polite" style={small('danger')}>
       {told.has(key) ? no : ''}
     </Text>,
+    ...picks(key, value, pick, text ?? '', write),
+  ];
+}
+
+/** The picks that match `text` by name or key, each named (its key beside a name), and how many more. */
+function picks(
+  key: string,
+  value: string,
+  pick: Pick,
+  text: string,
+  write: (k: string, busy: string) => void,
+) {
+  const name = pick.name ?? ((k: string) => k);
+  const { shown, more } = matches(pick.keys, text, name); // untouched: the list's first SHORT
+  return [
     <View key={`picks ${key}`} style={row} onPointerDown={() => void (pressing = key)}>
       {(pick.keys.length <= SHORT ? pick.keys : shown).map((k) =>
         cloneElement(
@@ -225,7 +237,7 @@ export function field(
       )}
     </View>,
     more > 0 ? (
-      <Text key={`more ${key}`} style={small('dim')}>
+      <Text key={`more ${key}`} style={{ ...type.small, color: ink('dim') }}>
         {WORDS.more(more)}
       </Text>
     ) : null,
