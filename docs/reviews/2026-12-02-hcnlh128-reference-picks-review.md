@@ -6,7 +6,7 @@
   - builder UX audit (`docs/design/builder-ux-audit-2026-12-02.md`) F6.1, F8.3.
 - CI at the head (`gh run list --commit 80b3419de…`): graph-diff, ci and book-e2e all succeeded.
 - `/code-review medium`: reported in the PR body, with its fixes.
-- Verdict: **APPROVE WITH NOTES** (no blocker, no should-fix, three nits). The three spec departures wait for the designer (below).
+- Verdict: **CHANGES REQUIRED** (one blocker: an untested core filter; two nits). The three spec departures wait for the designer (below).
 
 ## Must be true (written before the diff)
 
@@ -31,16 +31,16 @@
   - A restored draft writes on its next blur only when it equals a key.
   - The kind an item picked (`chosen`) is not saved across a reload, so a refused holder draft under a picked kind can go missing. No write is lost, and this predates the slice.
 - 6 holds. `inRow` now lives in `build.ts` and roomedit re-exports it (12 importers). world.tsx reads `drafts` only inside functions. `checks.test`, `roomwire.test`, `formkeep.test`: pass. Mobile `tsc`: 0.
-- Item as its own holder: the compiler refuses it with `CONTAINMENT_CYCLE` (`lib/loka/content/entities.ex:215`), which Checks names. Author-side, so a nit.
+- Item as its own holder: the compiler refuses it with `CONTAINMENT_CYCLE` (`cycle?/2`, `lib/loka/content/entities.ex:256`: a one-step self-loop halts true), which Checks names. Author-side, so a nit.
 
 ## Tests of the tests
 
 - `bin/mutate_diff.sh origin/main` at the head: 40 mutants, 38 red-narrow, 1 SURVIVED and 1 BASELINE-RED.
   - SURVIVED: `world.tsx:151` (`typeof v === 'string'`). It is red with `bin/mutate.sh` against roomedit, world, generic, refs and dialogue, which backs the PR's claim.
-  - BASELINE-RED: `thing.tsx:134` (the one-hop set includes a test that fails in this env). The same mutant done by hand is red-narrow.
+  - BASELINE-RED: `thing.tsx:134` (an unmutated test in its one-hop set already failed in this env; the log names none, likely a browser-harness timeout as seen in the panel tests). The same mutant done by hand is red-narrow.
 - Hand mutants against the same five tests:
   - `const now = at` (object holder): red.
-  - `choices(holder, known.nodes)` (area filter dropped): **SURVIVED**. See nit 1.
+  - `choices(holder, known.nodes)` (area filter dropped): **SURVIVED**. See the blocker.
 - PR claims rerun:
   - "1 SURVIVED ... rerun ... red-narrow": backed.
   - "`checks.test.ts` ... 2 pass on 80b3419de": backed.
@@ -51,9 +51,9 @@
 
 ## Findings
 
-- nit 1, `mobile/app/author/build/thing.tsx:115`: no test pins the `reachable` filter on holder picks. A regression to `known.nodes` would offer another area's person to an item in `areas/a`. The compiler then refuses the moved item with `area_crossing`.
-- nit 2, `mobile/app/author/build/thing.tsx:115`: on the Item kind, the item is offered as its own holder. A press writes the item into itself, and the compile refuses it (`CONTAINMENT_CYCLE`). Fix: drop `key` from `keys` when `holder === 'item'`.
-- nit 3, PR body "Runs": the mutate_diff table predates the head by two commits.
+- **blocker**, `mobile/app/author/build/thing.tsx:115`: no test pins the `reachable` filter on holder picks, new in this slice and the only guard behind the brief's "a wrong key can't be committed via a pick". The hand mutant `choices(holder, known.nodes)` stayed green (WORKFLOW: a green suite is a blocker). Scenario: an item in `areas/a`, a person in `areas/b`; the person is offered, a press writes, the compile refuses with `area_crossing`. A tool defect, not an author error. Fix: one test where another area's person is absent from the holder picks.
+- nit 1, `mobile/app/author/build/thing.tsx:115`: on the Item kind, the item is offered as its own holder. A press writes the item into itself, and the compile refuses it (`CONTAINMENT_CYCLE`). Fix: drop `key` from `keys` when `holder === 'item'`.
+- nit 2, PR body "Runs": the mutate_diff table predates the head by two commits.
 - Open items from the handback: the World card has no `refs` fallback, a typed name is refused on blur, and untrimmed text is written only when no keys exist. These are spec territory or author-side, so they are not findings.
 
 ## For the designer (flagged, not ruled)
