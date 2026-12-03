@@ -288,10 +288,9 @@ test('the World tab lists the world files; each sheet writes cap 3, fare 5 and o
   ]);
 });
 
-// break: a reference to a resource refused (picked) while resources.json is unread, against the
-// spec's free text (book-ui.md World block), or not picked once it is read
-// break: a resource refused before resources.json is read, the pools dropped, an empty field unpicked,
-// or a room taken for a root kind
+// break: a resource refused (picked) while resources.json is unread, against the spec's free text
+// (book-ui.md World block); not picked once read, the pools dropped, an empty field unpicked, or a
+// room taken for a root kind
 test('a resource reference is typed while resources.json is unread, then picked with the pools; a room picks its nodes', () => {
   const s = { as: 'claimed', claim: 'DefinitionRef' } as Parameters<ReturnType<typeof refs>>[3];
   const picks = (kind: string, doc?: unknown) =>

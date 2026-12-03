@@ -151,8 +151,8 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 - Each pick is named by what the player reads: a person's or item's name, a room's title. The key
   is its secondary label (read after the name) when the two differ; a thing with no name, or an
   unwritten title, is named by its key.
-- Order: on a Person or Item sheet, what the Book's room holds first (its people and items; a
-  room field: that room), then the rest by name.
+- Order: in every reference field (a def sheet's, the World card's, the holder pick), what the
+  Book's room holds first (its people and items; a room field: that room), then the rest by name.
 - The Item and Person sheets' `Move` button is gone (`thing.tsx` `move: 'Move'` removed): a pick,
   or an exact key typed and left, moves the thing at once. The holder field keeps its label
   (`WORDS.holder`). No new words.

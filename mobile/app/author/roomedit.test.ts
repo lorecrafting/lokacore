@@ -1,4 +1,4 @@
-// size: allow 590, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
+// size: allow 595, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
 // The Room sheet's edits (author/build/roomedit.tsx; design §7, slice 2.1): which press sends which
 // write-route calls over the builder's api. The gestures' own rules are mapedit's
 // (kernel/ts/test/author_mapedit.test.ts) and drop's (author_drop.test.ts).
@@ -336,9 +336,9 @@ test("a person's sheet refuses a room no node holds without writing, and moves t
   doc['npcs/hen.json'] = hen;
 });
 
-// Breaks (loka-hcnlh.128): the holder still a typed field with no pick, a pick for a key no node holds,
-// the people in the player's room (known.here) not first, a press writing another key or path, a
-// typed wrong key written instead of refused, or a holder written as an object ref not shown by its key.
+// Breaks (loka-hcnlh.128): the holder a typed field with no pick, a pick for a key no node holds, the
+// people in the player's room (known.here) not first, a press writing another key or path, a typed wrong
+// key written, an object ref holder not shown by its key, or its refused text or cursor lost on reload.
 test("the Item sheet's Person pick moves the cup to hen with no typing; a typed fox is refused", async () => {
   const cup = doc['items/cup.json'];
   doc['items/cup.json'] = { location: { in: 'room', room: { kind: 'room', key: 'hall' } } };
@@ -363,11 +363,15 @@ test("the Item sheet's Person pick moves the cup to hen with no typing; a typed 
   );
   await s.press('Person'); // the move clears the picked kind (this stub's file is not rewritten)
   const field = () => s.shown().find((n) => n.props?.accessibilityLabel === 'Person');
+  field().props.onFocus({ target: null }); // a web reload gives the cursor back to this field:
+  assert.equal(field().props.autoFocus, true);
   field().props.onChangeText('fox');
   field().props.onBlur();
   await settle();
   assert.equal(s.posts.length, 1, 'fox is not sent');
   assert.ok(s.shown().some((n) => /no \w+ fox/.test(words(n))));
+  const { drafts } = await import('./build/formwrite.ts');
+  assert.equal(drafts.get('put:items:cup:npc'), 'fox', 'the refused fox outlives a web reload');
   doc['items/cup.json'] = cup;
   known.here = () => undefined;
 });

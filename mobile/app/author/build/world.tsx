@@ -20,7 +20,17 @@ import CAPS from '../../../../protocol/capability_registry.json' with { type: 'j
 import { type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { block, INPUT } from './form.tsx';
-import { BUSY, id, set, type At, type Block, type Ops, type Step } from './formwrite.ts';
+import {
+  BUSY,
+  drafts,
+  focusing,
+  id,
+  set,
+  type At,
+  type Block,
+  type Ops,
+  type Step,
+} from './formwrite.ts';
 import { ordered } from './refs.ts';
 import { known } from './room.tsx';
 import { ed, refusal, row, run } from './roomedit.tsx';
@@ -167,7 +177,7 @@ export function matches(keys: string[], text: string, name = (k: string) => k) {
   return { shown: all.slice(0, SHORT), more: Math.max(0, all.length - SHORT) };
 }
 
-const typing = new Map<string, string>(); // a long-list field's text since its last keystroke, until a write or a blur on its key
+const typing = drafts; // a long-list field's text since its last keystroke, until a write: kept over a web reload as a typed field's is (formwrite.ts)
 const told = new Set<string>(); // the fields left holding a refused text: their polite line reads it
 type Press = { onPressIn?: () => void };
 // the field whose match press is taking the focus: its blur writes nothing. Set on pointerdown, which a
@@ -256,13 +266,23 @@ function input(
   keys: string[],
   write: (k: string) => void,
 ) {
+  const kept = focusing(key, () => {
+    const t = typing.get(key);
+    if (pressing === key || t === undefined) return;
+    if (t === '' || !keys.length || keys.includes(t))
+      write(t || value); // emptied: the key shows again
+    else (told.add(key), known.redraw());
+  });
   return (
     <TextInput
       key={key}
       accessibilityLabel={label}
       value={text ?? value}
       style={INPUT}
+      autoFocus={kept.autoFocus} // the field with the cursor when the web page reloaded
+      onBlur={kept.onBlur}
       onFocus={(e) => {
+        kept.onFocus();
         pressing = undefined;
         raise.full();
         (e.target as unknown as Element | null)?.scrollIntoView?.({ block: 'start' });
@@ -271,13 +291,6 @@ function input(
         typing.set(key, t);
         told.delete(key);
         known.redraw();
-      }}
-      onBlur={() => {
-        const t = typing.get(key);
-        if (pressing === key || t === undefined) return;
-        if (t === '' || !keys.length || keys.includes(t))
-          write(t || value); // emptied: the key shows again
-        else (told.add(key), known.redraw());
       }}
     />
   );
