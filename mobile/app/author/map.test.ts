@@ -467,11 +467,14 @@ test('a held, hovered or focused control shows its name; letting go clears it', 
   const out = named(sheet(), 'Zoom out').props;
   out.onHoverIn();
   assert.ok(tip(), 'hover names it');
+  out.onPressOut(); // a web click while hovered
+  assert.ok(tip(), "a click keeps a hover's name");
   out.onHoverOut();
   assert.ok(!tip(), 'and leaving clears it');
   out.onLongPress();
   assert.ok(tip(), 'a long press names it (touch)');
   out.onPressOut();
+  assert.ok(!tip(), 'letting go of a hold clears it');
   out.onFocus();
   assert.ok(tip(), 'focus names it (keyboard)');
   out.onBlur();

@@ -329,3 +329,18 @@ test('a written gesture dims the Book under Building… until the compile answer
   await press('Undo', strip());
   assert.ok(building() && dim(), 'a put-back writes too, so it waits on its compile');
 });
+
+// Breaks: the strip's Undo of a field write leaving the Book bright, as no Build write may (#864 S2)
+test("the strip's Undo of a field write dims the Book under Building… too", async () => {
+  const end = Date.now() + 60_000;
+  const w = { id: 3, key: 'hall.name', words: 'Hall', file: 'rooms/hall.json' };
+  kept.set('loka-build-undo', JSON.stringify({ w, end })); // a field's chip, as a reload keeps it
+  build.install({ seen: new Map(), said: new Map(), redraw() {}, api } as never);
+  build.hear({ text: {}, said: [], unconfirmed: [] } as never);
+  await press('Undo', strip());
+  assert.deepEqual(posts.at(-1), ['/undo', { id: 3, key: 'hall.name', words: 'Hall' }]);
+  assert.ok(
+    strip().some((e) => e.props?.children === 'Building…'),
+    'Building… on the strip',
+  );
+});

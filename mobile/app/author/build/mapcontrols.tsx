@@ -10,6 +10,7 @@ import { CONTROL } from './sheet.tsx';
 
 /** The name of the control held, hovered or focused, shown beside the controls (F3.3). */
 let tip = '';
+let held = false; // the name a hold set, which letting go clears; a click leaves a hover's or focus's
 const show = (name: string, redraw: () => void) => void (name !== tip && ((tip = name), redraw()));
 const TIP = { ...type.label, color: ink('dim'), flex: 1 }; // mutate-skip: layout, the name fills the row's left
 export const named = () => <Text style={TIP}>{tip}</Text>;
@@ -27,10 +28,10 @@ export const glyph = (
     accessibilityState={{ disabled: !run }}
     disabled={!run}
     onPress={run}
-    onLongPress={() => show(g.name, redraw)} // held: the name, and no press
+    onLongPress={() => ((held = true), show(g.name, redraw))} // held: the name, and no press
     onHoverIn={() => show(g.name, redraw)}
     onFocus={() => show(g.name, redraw)}
-    onPressOut={() => show('', redraw)}
+    onPressOut={() => held && ((held = false), show('', redraw))}
     onHoverOut={() => show('', redraw)}
     onBlur={() => show('', redraw)}
     style={CONTROL}

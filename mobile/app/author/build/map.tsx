@@ -9,12 +9,11 @@ import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import * as map from '../../../../kernel/ts/play/map.ts';
 import { M } from '../../../../kernel/ts/play/map.ts';
 import { freeKey } from '../../../../kernel/ts/play/mapedit.ts';
-import { focusing, id, type At } from './formwrite.ts';
 import { glyph, mapKey, named } from './mapcontrols.tsx';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { known } from './room.tsx';
-import { ed, refusal, run } from './roomedit.tsx';
+import { ed, openNamed, refusal, run } from './roomedit.tsx';
 import { moveTo } from './roomfields.tsx';
 import { act, CONTROL, DOCK, raise, sheets } from './sheet.tsx';
 
@@ -225,8 +224,7 @@ const grow = (r: map.MapRoom, dir: string) =>
     const key = freeKey('room', 'room', known.nodes, []);
     const file = await ed.grow(r, dir, key);
     born = selected = key;
-    if (file) focusing(id({ file } as At, ['name']), () => {}).onFocus(); // the reload's autofocus
-    if (file) known.open(`def:${file}`);
+    openNamed(file, known.open);
   });
 /** ＋ on each free side of the selection (else the current room) on this level, in the empty cell. */
 function plusses(s: Seen) {

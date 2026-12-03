@@ -167,10 +167,6 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 - `build.ts` `badge` (loka-hcnlh.147): `` `${m} here` ``, after `N unwritten`, only when M and N
   are both nonzero (`Checks · 41 unwritten · 5 here`); `here` is this page. Rule:
   [Book UI, Checks](../system/book-ui.md#author-mode-dev-only).
-- `strip.tsx` `building` (loka-hcnlh.134): `Building…`, a strip warning while a Build map gesture's
-  compile is pending; the Book under it dims (`opacity.disabled`) and both clear when the compile answers.
-- `map.tsx` control tip (loka-hcnlh.134): the held, hovered or focused map control's existing name
-  (`Zoom in`, `Fit`, …) in dim label type at the left of the controls row; no new words.
 
 ## Settled
 

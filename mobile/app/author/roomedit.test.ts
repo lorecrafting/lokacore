@@ -1,4 +1,4 @@
-// size: allow 615, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
+// size: allow 625, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
 // The Room sheet's edits (author/build/roomedit.tsx; design §7, slice 2.1): which press sends which
 // write-route calls over the builder's api. The gestures' own rules are mapedit's
 // (kernel/ts/test/author_mapedit.test.ts) and drop's (author_drop.test.ts).
@@ -9,7 +9,8 @@ import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also re
 
 const { known, story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
-const { foot } = await import('./build/roomedit.tsx');
+const { foot, onSaved } = await import('./build/roomedit.tsx');
+const { focusing, id } = await import('./build/formwrite.ts');
 const { thingPen } = await import('./build/thing.tsx');
 await import('./build/contents.tsx');
 const { storySheet } = await import('./build/story.tsx');
@@ -37,9 +38,7 @@ const doc = {
 const settle = () => new Promise((r) => setTimeout(r));
 
 /** A builder api: /story's map, each file's source, `answer` for the posts; `posts` as sent. */
-async function opened(
-  answer: (path: string, sent: any) => [number, unknown] = () => [200, { id: 1 }],
-) {
+async function opened(answer: (path: string, sent: any) => [number, unknown] = made) {
   const posts: [string, any][] = [];
   const api = async (path: string, sent?: object): Promise<[number, any]> => {
     if (sent) return (posts.push([path, sent]), answer(path, sent));
@@ -109,8 +108,11 @@ async function opened(
 }
 
 // Breaks: a `＋` on a side that has an exit, a new room taking a key the graph holds or outside this
-// room's area, a second press while one runs sending a second room, or One-way and Delete swapped.
+// room's area, a second press while one runs sending a second room, its file said as a refusal with
+// no Undo chip, its sheet not opened over the Room sheet on its name (F3.4), or One-way and Delete swapped.
 test('＋ grows a new room on a free side only; One-way and Delete reach their own legs', async () => {
+  const chips: number[][] = [];
+  onSaved((ids) => chips.push(ids));
   const s = await opened();
   const plus = s
     .shown()
@@ -120,6 +122,13 @@ test('＋ grows a new room on a free side only; One-way and Delete reach their o
   await s.press('＋ east');
   const from = { room: 'hall', direction: 'east' };
   assert.deepEqual(s.posts, [['/new', { kind: 'rooms', name: 'room_2', from, area: 'yard' }]]);
+  assert.ok(!s.shown().some((n) => n.props?.accessibilityRole === 'alert'), 'no refusal shown');
+  assert.equal(chips.length, 1, 'the Undo chip');
+  assert.deepEqual(s.opens, ['def:rooms/room_2.json'], 'its sheet, on top');
+  assert.deepEqual(s.closed, [], 'the Room sheet stays under it, for Back');
+  const name = focusing(id({ file: 'rooms/room_2.json' } as never, ['name']), () => {});
+  assert.ok(name.autoFocus, 'on its name');
+  name.onBlur();
   const changed = () => s.posts.splice(0).map(([path, sent]) => `${path} ${sent.file}`);
   changed();
   await s.press('One-way');

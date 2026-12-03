@@ -15,6 +15,7 @@ import { drop } from '../../../../kernel/ts/play/drop.ts';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink, inRow } from './build.ts';
 import type { Hooks } from './field.tsx';
+import { focusing, id, type At } from './formwrite.ts';
 import { referredBy } from './find.tsx';
 import { act, greyed } from './sheet.tsx';
 
@@ -163,9 +164,13 @@ export const exitActs = (r: MapRoom, dir: string, rooms: MapRoom[], nodes: Node[
   ];
 };
 
+/** A new room's `def:` sheet, opened on top with its `name` field taking the reload's autofocus (F3.4). */
+export const openNamed = (file: string | undefined, open: (id: string) => void) =>
+  void (file && (focusing(id({ file } as At, ['name']), () => {}).onFocus(), open(`def:${file}`)));
+
 /** `＋` on each side with no exit and, when placed, no room on the cell: a new room that way,
- * its words `~`, in this room's area. */
-export const grows = (r: MapRoom, nodes: Node[], rooms: MapRoom[]) => (
+ * its words `~`, in this room's area, its sheet opened on its name. */
+export const grows = (r: MapRoom, nodes: Node[], rooms: MapRoom[], open: (id: string) => void) => (
   <View key="grow" style={row}>
     {(r.at
       ? sides(r, rooms)
@@ -173,7 +178,10 @@ export const grows = (r: MapRoom, nodes: Node[], rooms: MapRoom[]) => (
     ).map((dir) =>
       act(
         WORDS.grow(dir),
-        () => void run(() => ed.grow(r, dir, freeKey('room', 'room', nodes, []))),
+        () =>
+          void run(async () =>
+            openNamed(await ed.grow(r, dir, freeKey('room', 'room', nodes, [])), open),
+          ),
       ),
     )}
   </View>

@@ -191,9 +191,9 @@ async function putBack(w: Wrote | Gesture) {
     stopped = (await run(() => putBackIds(io, [...w.ids]))) ? '' : refused();
     return redrawStrip();
   }
-  const undone = api!('/undo', { id: w.id, key: w.key, words: w.words });
-  const [status] = await undone.catch(() => []); // the server down: not undone, said so
-  notBack = status === 200 ? undefined : w;
+  const undone = io.post('undo', { id: w.id, key: w.key, words: w.words }); // io: it dims under Building… too
+  const { ok } = await undone.catch(() => ({ ok: false })); // the server down: not undone, said so
+  notBack = ok ? undefined : w;
   redrawStrip();
 }
 const openBack = () => void api!('/open', { key: notBack!.key, words: notBack!.words });
