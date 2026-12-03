@@ -318,7 +318,7 @@ test('a long-list field: lantern, then a tap on lantern_cellar writes only it', 
   const count = (r: { url(): string }) =>
     void (r.url().includes('/change') && changes.push(r.url()));
   p.on('request', count);
-  await sheet().getByRole('button', { name: 'lantern_cellar' }).tap();
+  await sheet().getByRole('button', { name: 'Lantern Cellar' }).tap(); // a room picked by its title (loka-hcnlh.128)
   assert.deepEqual(await p.evaluate(() => (window as Window & { told?: string[] }).told), []);
   await until(() => entry() === 'lantern_cellar', 'picked');
   p.off('request', count);

@@ -1,4 +1,4 @@
-// size: allow 560, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
+// size: allow 615, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
 // The Room sheet's edits (author/build/roomedit.tsx; design §7, slice 2.1): which press sends which
 // write-route calls over the builder's api. The gestures' own rules are mapedit's
 // (kernel/ts/test/author_mapedit.test.ts) and drop's (author_drop.test.ts).
@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { ink } from './build/build.ts';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
-const { story } = await import('./build/room.tsx');
+const { known, story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 const { foot } = await import('./build/roomedit.tsx');
 const { thingPen } = await import('./build/thing.tsx');
@@ -32,6 +32,7 @@ const doc = {
   'npcs/npc_1.json': {},
   'areas/yard/npcs/goat.json': {},
   'items/cup.json': { location: { in: 'room', room: 'hall' } },
+  'areas/a/items/jar.json': { location: { in: 'item', item: 'cup' } },
 };
 const settle = () => new Promise((r) => setTimeout(r));
 
@@ -55,13 +56,16 @@ async function opened(
               { kind: 'npc', ref: 's:npc/hen' },
               { kind: 'item', ref: 's:item/cup' },
               { kind: 'npc', ref: 's:npc/goat' },
+              { kind: 'item', ref: 's:item/jar' },
             ],
+            edges: [{ from: 's:npc/goat', to: 'hall', path: '.room' }], // goat stands in hall
           },
           files: {
             's:room/hall': 'rooms/hall.json',
             's:npc/hen': 'npcs/hen.json',
             's:item/cup': 'items/cup.json',
             's:npc/goat': 'areas/yard/npcs/goat.json',
+            's:item/jar': 'areas/a/items/jar.json',
             's:dialogue/hen': 'dialogues/hen.scene',
           },
         },
@@ -300,7 +304,7 @@ test("Add here offers each template, whose act makes the template's child here",
   ]);
 });
 
-// Breaks: Move writing a holder no compiled node holds (or an empty one), a person's move writing
+// Breaks: a typed holder no compiled node holds written (or an emptied one), a person's move writing
 // anything but its `room`, the sheet showing another person's node, an item's holder kinds, the
 // field not holding today's room, or the sheet not reading the file again after the move.
 test("a person's sheet refuses a room no node holds without writing, and moves to one that is", async () => {
@@ -312,16 +316,19 @@ test("a person's sheet refuses a room no node holds without writing, and moves t
   s.shown(); // reads its source
   await settle();
   const field = () => s.shown().find((n) => n.props?.accessibilityLabel === 'Room');
-  assert.equal(field().props.defaultValue, 'hall');
+  assert.equal(field().props.value, 'hall');
   assert.ok(!s.shown().some((n) => words(n) === 'Person'), 'a person has no holder kinds');
-  await s.press('Move'); // nothing typed
-  assert.ok(!s.shown().some((n) => n.props?.accessibilityRole === 'alert'));
-  field().props.onChangeText('attic');
-  await s.press('Move');
+  const left = async (t: string) => (
+    field().props.onChangeText(t),
+    field().props.onBlur(),
+    settle()
+  );
+  await left(''); // emptied: nothing sent, nothing refused
+  assert.ok(!s.shown().some((n) => words(n).includes('no room')));
+  await left('attic');
   assert.deepEqual(s.posts, []);
   assert.ok(s.shown().some((n) => words(n).includes('no room attic')));
-  field().props.onChangeText('loft');
-  await s.press('Move');
+  await left('loft');
   assert.deepEqual(
     s.posts.map(([path, sent]) => [path, sent.file, sent.ops]),
     [['/change', 'npcs/hen.json', [{ path: ['room'], value: 'loft' }]]],
@@ -330,6 +337,64 @@ test("a person's sheet refuses a room no node holds without writing, and moves t
   await settle();
   assert.ok(s.shown().some((n) => words(n) === 'Room · loft'));
   doc['npcs/hen.json'] = hen;
+});
+
+// Breaks (loka-hcnlh.128): the holder a typed field with no pick, a pick for a key no node holds, the
+// people in the player's room (known.here) not first, a press writing another key or path, a typed wrong
+// key written, an object ref holder not shown by its key, or its refused text or cursor lost on reload.
+test("the Item sheet's Person pick moves the cup to hen with no typing; a typed fox is refused", async () => {
+  const cup = doc['items/cup.json'];
+  doc['items/cup.json'] = { location: { in: 'room', room: { kind: 'room', key: 'hall' } } };
+  known.here = () => 'hall';
+  const s = await opened(() => [200, { id: 1 }]);
+  s.on(() => sheets.item.body('cup'));
+  s.shown(); // reads its source
+  await settle();
+  assert.ok(s.shown().some((n) => words(n) === 'Room · hall'));
+  await s.press('Person');
+  const picks = () =>
+    s.shown().find((n) => String(n.key).startsWith('picks put:items:cup:npc'))?.props.children;
+  assert.deepEqual(
+    picks()?.map((n: any) => words(n)),
+    ['goat', 'cat', 'hen'],
+    'the people a root file may name: those in hall first, then by name',
+  );
+  await s.press('hen');
+  assert.deepEqual(
+    s.posts.map(([path, sent]) => [path, sent.file, sent.ops]),
+    [['/change', 'items/cup.json', [{ path: ['location'], value: { in: 'npc', npc: 'hen' } }]]],
+  );
+  await s.press('Person'); // the move clears the picked kind (this stub's file is not rewritten)
+  const field = () => s.shown().find((n) => n.props?.accessibilityLabel === 'Person');
+  field().props.onFocus({ target: null }); // a web reload gives the cursor back to this field:
+  assert.equal(field().props.autoFocus, true);
+  field().props.onChangeText('fox');
+  field().props.onBlur();
+  await settle();
+  assert.equal(s.posts.length, 1, 'fox is not sent');
+  assert.ok(s.shown().some((n) => /no \w+ fox/.test(words(n))));
+  const { drafts } = await import('./build/formwrite.ts');
+  assert.equal(drafts.get('put:items:cup:npc'), 'fox', 'the refused fox outlives a web reload');
+  doc['items/cup.json'] = cup;
+  known.here = () => undefined;
+});
+
+// Breaks (loka-hcnlh.128 review): the holder picks not the file's reachable list (another area's person
+// offered, area_rules.ex:27), or an item offered as its own holder (CONTAINMENT_CYCLE).
+test("an item in areas/a picks no other area's person, and not itself as its holder", async () => {
+  const s = await opened();
+  s.on(() => sheets.item.body('jar'));
+  s.shown();
+  await settle();
+  const picks = (kind: string) =>
+    s
+      .shown()
+      .find((n) => n.key === `picks put:items:jar:${kind}`)
+      ?.props.children.map((n: any) => words(n));
+  await s.press('Person');
+  assert.deepEqual(picks('npc'), ['cat', 'hen'], "yard's goat is not offered");
+  await s.press('Item');
+  assert.deepEqual(picks('item'), ['cup']);
 });
 
 // Breaks: Remove placement deleting the wrong field (a person's `location`, an item's `room`) or

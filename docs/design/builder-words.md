@@ -144,6 +144,19 @@ approves the book-ui.md Checks text.
 - Pinned by `checks.test.ts` (a refusal row names the file, field and key) and by
   `mobile/app/tests/build.ts` (a refused value: the real compiler's row and the strip line).
 
+## Reference picks (loka-hcnlh.128), proposed
+
+Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md text.
+
+- Each pick is named by what the player reads: a person's or item's name, a room's title. The key
+  is its secondary label (read after the name) when the two differ; a thing with no name, or an
+  unwritten title, is named by its key.
+- Order: in every reference field (a def sheet's, the World card's, the holder pick), what the
+  Book's room holds first (its people and items; a room field: that room), then the rest by name.
+- The Item and Person sheets' `Move` button is gone (`thing.tsx` `move: 'Move'` removed): a pick,
+  or an exact key typed and left, moves the thing at once. The holder field keeps its label
+  (`WORDS.holder`). No new words.
+
 ## Added
 
 - `form.tsx` `shop` (loka-hcnlh.127): `'needs an item this person holds and one resource that never recovers'`,

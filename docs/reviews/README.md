@@ -11,6 +11,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
 - [Review: New cutscene writes a .cut; every seed and starter write validates alone (PR #853, loka-hcnlh.50)](2026-12-02-hcnlh50-new-cut-review.md): **APPROVE WITH NOTES**
+- [Review: reference picks, every DefinitionRef field picks by name, this room first (PR #854, loka-hcnlh.128)](2026-12-02-hcnlh128-reference-picks-review.md): **CHANGES REQUIRED**
 - [Review: Build finishes a shop: typed resources, Add shop seeds an offer and its start (PR #852, loka-hcnlh.127)](2026-12-02-hcnlh127-shop-completable-review.md): **APPROVE WITH NOTES**
 - [Review: Refusal rows in builder words open the field outlined; the strip says Playing the last good build (PR #850, loka-hcnlh.126)](2026-12-02-hcnlh126-refusal-at-field-review.md): **APPROVE WITH NOTES**
 - [Review: a dev save error shows its kind and message, with Try again (PR #849, loka-hcnlh.125)](2026-12-02-hcnlh125-dev-save-error-review.md): **APPROVE WITH NOTES**

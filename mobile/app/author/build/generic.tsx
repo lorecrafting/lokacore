@@ -19,7 +19,7 @@ import { schedule } from './schedule.tsx';
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
 import { sheets } from './sheet.tsx';
 import { referrers } from './thing.tsx';
-import { world } from './world.tsx';
+import { refs, world } from './world.tsx';
 
 type Got = { doc: unknown; was: string; kind: string; defs: Defs; root: Record<string, unknown> };
 const got = new Map<string, Got>(); // each file with its schema, as last read
@@ -197,6 +197,7 @@ function body(file: string) {
     gate: gate(g.kind, doc),
     pair: pair(doc, g.defs, npc && ownShop(file, doc) ? paid : undefined),
     kind: g.kind,
+    long: refs((f) => load(f)?.doc), // each definition reference a pick (loka-hcnlh.128)
   };
   // a scene's `.cut` twin, when it has one: its pages above its fields
   const cut = g.kind === 'scenes' && pages(file.replace(/\.json$/, '.cut'), 'steps' in doc);

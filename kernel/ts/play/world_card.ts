@@ -45,7 +45,7 @@ const PICKS: Record<string, string> = {
 };
 
 // every cartridge's resource pools, listed in resources.json or not (lib/loka/content/resources.ex @defaults)
-const POOLS = ['hp', 'ma', 'mv'];
+export const POOLS = ['hp', 'ma', 'mv'];
 
 /**
  * The World card's picker at `path` (its last named step picks the kind): the keys it offers, from
