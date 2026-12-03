@@ -996,9 +996,12 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     this and the page count below replace §4.1's `~ 4 here · 41`). It opens the Checks sheet, or closes it when open.
     **Page count** (loka-hcnlh.147, the owner's writing gauge): after ` · N unwritten`, ` · M here`,
     M the page's unwritten lines, the ones `]` walks (Walk keys), counted by text key as N is
-    (the compile's unwritten keys, one per `<key>: unwritten` row), so M is never more than N. It
-    shows only when M is nonzero (`Checks · 41 unwritten · 5 here`; a page with none:
-    `Checks · 41 unwritten`). N changes per compile; M when the page's drawn lines change (another
+    (the compile's unwritten keys, one per `<key>: unwritten` row). It shows only when M and N
+    are both nonzero (`Checks · 41 unwritten · 5 here`; a page with none:
+    `Checks · 41 unwritten`); a refused compile pushes no unwritten keys (N = 0), so a refused
+    build shows only its refusal (`Checks · 1 refused`) though the last good build's page still
+    walks its lines. A line whose field is open still counts: opening it or Cancel never changes
+    M. N changes per compile; M when the page's drawn lines change (another
     page, a write's redraw, a reload), never per walk step or focus move: the landed line's
     focus is the walk's place (the panel's `2 of 5` is dropped). It is the badge's own text and
     accessible name, in no live region, and adds no press: the badge opens Checks, whose rows open
