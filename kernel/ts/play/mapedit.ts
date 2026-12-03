@@ -194,7 +194,7 @@ export async function create(
 }
 
 /** A new dialogue (/new's starter, at the root) spoken by NPC `npc`, one gesture; resolves its file
- * (not files[0]: a world without dialogue gets the capability in cartridge.json first). */
+ * (not files[0]: a world without dialogue gets it in cartridge.json first) and `on`, if it did so. */
 async function talk(s: Run, npc: string, nodes: { kind: string; ref: string }[]) {
   const name = freeKey('dialogue', nodeOf('dialogues'), nodes, []);
   const told = await s.call('new', { kind: 'dialogues', name });
@@ -205,7 +205,7 @@ async function talk(s: Run, npc: string, nodes: { kind: string; ref: string }[])
     { path: ['npc'], value: npc },
     { path: ['roles'], value: { [npc]: role } },
   ]);
-  return file;
+  return { file, on: told.files!.includes('cartridge.json') };
 }
 
 /** Move to area: the file moves to `areas/<area>/rooms/`, or to the root for null. */

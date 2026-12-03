@@ -23,6 +23,8 @@ const WORDS = {
   sheet: 'Sheet',
   go: (room: string) => `Go to ${room}`,
   nothing: 'Nothing here.',
+  choices: 'Choices',
+  rest: (n: number) => `${n} more with no then`,
 };
 let filters: string[] = []; // the Flow filters on (a lane's nodes hidden; flow.ts `shownOf`)
 let folded = true; // the Filters… fold
@@ -101,8 +103,31 @@ const toggles = () => (
     {(folded ? filters : FILTERS).map(toggle)}
   </View>
 );
-/** The centred node: its Sheet, people, items and rooms. */
-const centre = (ref: string) => {
+// a choice's link edge (storyknow.ts `choiceOf`): `.choices.<c>.then`, `.choices["c"].then_failed`
+const LINK = /^\.choices(?:\.([^.[]+)|\["([^"]+)"\])\.then(?:_failed)?$/;
+/** A dialogue's choices that lead on, each its key and the node it opens (a tap re-centres there);
+ * the choices with no then draw no edge, so are only counted. */
+function choices(trail: string[], ref: string) {
+  const links = known.story!.graph.edges.flatMap((e) => {
+    const m = e.from === ref ? LINK.exec(e.path) : null;
+    return m ? [{ c: m[1] ?? m[2]!, to: e.to, at: e.path }] : [];
+  });
+  const rest = (known.story!.choices[ref] ?? 0) - new Set(links.map((l) => l.c)).size;
+  return links.length || rest > 0
+    ? [
+        line(WORDS.choices, 'choices', ink('dim'), heading),
+        ...links.map((l) => (
+          <View key={`choice ${l.at}`} style={row}>
+            <Text style={{ ...inRow, color: ink('dim') }}>{l.c}</Text>
+            {node(trail, l.to)}
+          </View>
+        )),
+        rest > 0 ? line(WORDS.rest(rest), 'rest', ink('dim')) : null,
+      ]
+    : [];
+}
+/** The centred node: its Sheet, people, items and rooms, and a dialogue's choices. */
+const centre = (trail: string[], ref: string) => {
   const sheet = sheetOf(ref);
   return (
     <View key="centre" style={ruled}>
@@ -111,6 +136,7 @@ const centre = (ref: string) => {
         {sheet ? act(WORDS.sheet, () => known.open(sheet), undefined, 'sheet') : null}
         {around(ref)}
       </View>
+      {choices(trail, ref)}
     </View>
   );
 };
@@ -135,7 +161,7 @@ function Walk({ arg }: { arg: string }) {
       {toggles()}
       {band(WORDS.far, trail, far('above'), 'far above')}
       {band(fact ? WORDS.setters : WORDS.above, trail, w.above)}
-      {centre(ref)}
+      {centre(trail, ref)}
       {band(fact ? WORDS.readers : WORDS.below, trail, w.below)}
       {band(WORDS.far, trail, far('below'), 'far below')}
     </View>
