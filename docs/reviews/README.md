@@ -10,6 +10,7 @@ of closed work are deleted once their lesson is folded, and linked by permalink
 Reviews before R2 live in the [legacy repository](https://github.com/lorecrafting/lokacore-v2-legacy)
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
+- [Review: retire tools/author-panel, Build is the only authoring surface (PR #860, loka-hcnlh.35, 6.8)](2026-12-03-hcnlh35-retire-panel-review.md): **APPROVE WITH NOTES**
 - [Review: an unanswered gesture write puts back nothing (PR #857, loka-hcnlh.140)](2026-12-03-hcnlh140-lost-gesture-review.md): **APPROVE WITH NOTES**
 - [Review: Build-only gate, a world authored from blank in Build, played and reloaded (PR #855, loka-hcnlh.129)](2026-12-03-hcnlh129-build-only-gate-review.md): **APPROVE**
 - [Review: New cutscene writes a .cut; every seed and starter write validates alone (PR #853, loka-hcnlh.50)](2026-12-02-hcnlh50-new-cut-review.md): **APPROVE WITH NOTES**
