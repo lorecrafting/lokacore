@@ -1,13 +1,16 @@
 // Build mode's state and auto-hold (docs/system/book-ui.md#author-mode; ruling 7 of
 // docs/design/prose-in-the-book-rulings.md). Pure: the storage and the hold requests are passed in.
 
-import { color } from '../../book/tokens.ts';
+import { color, type } from '../../book/tokens.ts';
 import type { Message } from '../live.ts';
+import { steps } from '../../../../kernel/ts/play/card.ts';
 import { named, type Step } from '../place.ts';
 
 /** The Book's current palette, night included: page.ts sets `--loka-<role>` from
  * `paletteNear(pagePaper(...))` after every Book render; light until it first has. */
 export const ink = (role: keyof typeof color.light) => `var(--loka-${role}, ${color.light[role]})`;
+// here, not in roomedit.tsx: form.tsx spreads it while loading, inside the roomedit -> room -> thing -> world -> form import cycle
+export const inRow = { ...type.small, color: ink('fg'), paddingHorizontal: 0 }; // mutate-skip: layout; a row already pads its edges
 /** Where the builder state is kept, beside the place (`loka-place`), so a reload restores it. */
 export const BUILD = 'loka-build';
 /** Build on or off, and the open sheets (bottom first, ids like `checks` or `room:<key>`) with the
@@ -73,21 +76,58 @@ export function closed({ sheets, scroll: _, ...b }: Builder, id?: string): Build
 export const refusal = (steps: Step[], at: number) =>
   `Couldn't keep your place: step ${at + 1}${named(steps[at]) ? `, ${named(steps[at])},` : ''} was refused.`;
 
-type Diagnostic = { rel?: string | null; path?: string; words?: string }; // kernel/ts/play/card.ts
+type Diagnostic = {
+  rel?: string | null;
+  path?: string;
+  words?: string;
+  value?: string;
+  severity?: string;
+}; // card.ts
 /** A Checks row: what it says, and the line it goes to (a text key, else a source file). */
-export type Check = { label: string; key?: string; file?: string };
+export type Check = { label: string; key?: string; file?: string; at?: (string | number)[] }; // at: the field in file
+/** A refusal in builder words (audit F12.1, F8.2): never a schema path, a cartridge-qualified ref or a
+ * `.json` name. ponytail: the compiler's words are cleaned here, `mix loka.compile` keeps them whole. */
+const plain = (words = '') =>
+  words
+    .replace(/\s*[^.]*\bschemas\/\S*/g, '')
+    .replace(/\b[\w-]+@[\d.]+:/g, '')
+    .replace(/\.json\b/g, '');
+/** The field at fault as the sheets' breadcrumb (`offers › 1 › items`), counting from 1, and the key
+ * it holds; a cartridge-wide refusal keeps its path as the compiler gives it. */
+const field = (d: Diagnostic) =>
+  !d.rel
+    ? d.path
+    : [
+        steps(d.path ?? '', d.rel)
+          ?.map((s) => (typeof s === 'number' ? s + 1 : s))
+          .join(' › ') ?? d.path,
+        d.value && `\`${d.value}\``,
+      ]
+        .filter(Boolean)
+        .join(' ');
 /** The Checks tab's rows from the pushed message: the compile's refusals, then the lines it did not
  * take (unconfirmed), then the unwritten ones. Ruling 9: an unwritten line is never shown as `~`. */
 export function checks(m: Pick<Message, 'diagnostics' | 'unconfirmed' | 'placeholders'>): Check[] {
   return [
-    ...((m.diagnostics ?? []) as Diagnostic[]).map((d) => ({
-      label: [d.rel ?? 'cartridge', d.path, d.words].filter(Boolean).join(': '),
-      ...(d.rel && { file: d.rel }),
-    })),
+    ...((m.diagnostics ?? []) as Diagnostic[]).map((d) => {
+      const at = d.rel ? steps(d.path ?? '', d.rel) : undefined; // none: not a field under the file
+      return {
+        label: [d.rel?.replace(/\.json$/, '') ?? 'cartridge', field(d), plain(d.words)]
+          .filter(Boolean)
+          .join(': '),
+        ...(d.rel && { file: d.rel }),
+        ...(at?.length && { at }),
+      };
+    }),
     ...(m.unconfirmed ?? []).map(({ key }) => ({ label: `${key}: not confirmed`, key })),
     ...Object.keys(m.placeholders ?? {}).map((key) => ({ label: `${key}: unwritten`, key })),
   ];
 }
+/** An error stands (a warning compiles; the badge counts both): play keeps the last good build. */
+export const standing = (m: Pick<Message, 'diagnostics'>) =>
+  !!(m.diagnostics as Diagnostic[] | undefined)?.some((d) => d.severity !== 'warning'); // a warning compiles
+/** The strip says play keeps the last good build only when one exists. */
+export const playsLastGood = (m: Pick<Message, 'diagnostics' | 'kept'>) => standing(m) && !!m.kept;
 /** The strip's badge: each kind's count, as ruling 9 counts (`12 unwritten`, never `~ 12`). */
 export function badge(m: Pick<Message, 'diagnostics' | 'unconfirmed' | 'placeholders'>) {
   const counts: [number, string][] = [

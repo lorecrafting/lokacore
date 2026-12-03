@@ -70,4 +70,19 @@ defmodule Loka.ContentPricesTest do
            ),
            inspect(diags)
   end
+
+  # Break (loka-hcnlh.126 B1): a misspelt offer item is refused at the shop with no target, so its
+  # row says the shop "names nothing that exists" and never names the key to fix.
+  test "a misspelt offer item is refused at the shop naming its key", %{dir: dir} do
+    edits = [
+      {"npcs/fishmonger.json",
+       &put_in(&1, ["shop", "offers"], [%{"item" => "fsh_a", "buy" => 1, "sell" => 1}])}
+    ]
+
+    assert {:error, diags} = Loka.ContentSource.compile(dir, edits)
+    assert [diag] = Enum.filter(diags, &(&1["path"] == "npcs/fishmonger.shop")), inspect(diags)
+    assert diag["code"] == "UNRESOLVED_REFERENCE"
+    assert [line] = Loka.Content.Explain.lines([diag], dir)
+    assert line =~ "`fsh_a`", line
+  end
 end

@@ -13,7 +13,7 @@ import {
 } from '../../../../kernel/ts/play/mapedit.ts';
 import { drop } from '../../../../kernel/ts/play/drop.ts';
 import { size, space, type } from '../../book/tokens.ts';
-import { ink } from './build.ts';
+import { ink, inRow } from './build.ts';
 import type { Hooks } from './field.tsx';
 import { referredBy } from './find.tsx';
 import { act, greyed } from './sheet.tsx';
@@ -114,8 +114,8 @@ export async function run(go: () => Promise<unknown>, busyNote = ''): Promise<bo
   return ran.then(() => wrote);
 }
 
-const text = { ...type.small, color: ink('fg'), paddingHorizontal: space.md };
-export const inRow = { ...text, paddingHorizontal: 0 }; // mutate-skip: layout; a row already pads its edges
+const text = { ...inRow, paddingHorizontal: space.md };
+export { inRow };
 // mutate-skip: layout; the acts in a row stand apart and line up with the sheet's text
 export const row = {
   flexDirection: 'row',

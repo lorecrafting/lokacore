@@ -19,7 +19,7 @@ import {
   toggled,
   type Builder,
 } from './build.ts';
-import { ghostSheet, pencil, story } from './room.tsx';
+import { ghostSheet, known, pencil, story } from './room.tsx';
 import { chip, ghostLines, seeWith, unsee, type Game } from './seeas.tsx';
 import { icons, sceneLine, titled } from './talk.tsx';
 import { CONTENTS } from './contents.tsx';
@@ -31,10 +31,10 @@ import './flow.tsx'; // registers the flow:<ref> sheet
 import { WORDS as RECENT } from './recent.tsx';
 import { undo as putBackIds } from '../../../../kernel/ts/play/mapedit.ts';
 import { io, onSaved, refused, run, running } from './roomedit.tsx';
-import { checked, unrefuse } from './checks.tsx';
+import { checked, reheard, unrefuse } from './checks.tsx';
 import { act, Column, DOCK, Frame, parts, sheets, stack, stepBack } from './sheet.tsx';
 import { strip } from './source.ts';
-import { buildSwitch, Notice, STRIP, TOP, warn } from './strip.tsx';
+import { buildSwitch, lastGood, Notice, STRIP, TOP, warn } from './strip.tsx';
 export { Sheet, sheets } from './sheet.tsx';
 export { drawn, unsee } from './seeas.tsx';
 export { updated } from './tools.tsx';
@@ -72,7 +72,7 @@ export type Place = Game & {
 } & NonNullable<ReturnType<Tools['game']>>; // the Tools tab's paths
 let placed: Place | undefined;
 export const place = (p: Place) => void ((placed = p), seeWith(p, () => mapped()), startPinned(p));
-mapSheet({ go: (room) => placed?.startIn(room), here: () => placed?.here() });
+mapSheet({ go: (room) => placed?.startIn(room), here: (known.here = () => placed?.here()) });
 storySheet((room) => placed?.startIn(room));
 onSaved((ids) => wrote({ ids }));
 let asked: Promise<unknown> = Promise.resolve();
@@ -148,7 +148,7 @@ export function install(book: Pick<Hooks, 'seen' | 'said' | 'redraw' | 'api'>) {
 }
 export function hear(message: Message & Said) {
   heard = message;
-  unrefuse();
+  reheard(message);
   unsee(); // any live message ends it (fail safe)
   hold.heard(message.held);
   told(message.unconfirmed?.map((u) => u.key));
@@ -230,6 +230,7 @@ const sheetChips = (wide: boolean, top?: string) => (
       : cloneElement(pad(CONTENTS.contents, 'contents', top), CHIP)}
     {pad(MAP.map, 'map', top)}
     {pad(badge(heard), 'checks', top)}
+    {lastGood(heard)}
   </>
 );
 const scrolled = (n: Builder) => set({ ...builder, scroll: n.scroll }); // the stack's, not the column's

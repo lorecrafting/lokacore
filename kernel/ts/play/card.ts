@@ -130,7 +130,7 @@ export type Errors = { __errors?: string[]; [field: string]: Errors | string[] |
 const NAME = /^[a-z0-9_]+$/;
 const STEP = /\.([a-z0-9_]+)|\[(\d+)\]|\[("(?:[^"\\]|\\.)*")\]/y;
 
-function steps(path: string, rel: string): Step[] | null {
+export function steps(path: string, rel: string): Step[] | null {
   const stem = rel.replace(/\.json$/, '');
   const source =
     stem !== rel && stem.split('/').every((s) => NAME.test(s)) ? stem : JSON.stringify(rel);

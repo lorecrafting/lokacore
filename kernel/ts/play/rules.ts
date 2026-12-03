@@ -17,7 +17,7 @@ export const PICK_NAMES: Record<string, string> = {
   kind: 'liquid',
   accept: 'quest', // dialogues.ex:362
   'route.from': 'room',
-  'route.to': 'room',
+  to: 'room', // every DefinitionRef `to` names a room: an exit's, an arrest's, a route stop's
   'patrol.route': 'room',
   'transport.route': 'transport', // an InspectableDetail transport's stop: the route it belongs to
   start_room: 'room',

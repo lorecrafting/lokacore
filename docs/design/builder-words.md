@@ -127,6 +127,36 @@ Under `mobile/app/author/` unless noted; the developer updates each with the cod
 
 `tools.test.ts:47` (`1 checkpoint fails`) and `story.test.ts:316` (`0 words`) stay as they are.
 
+## Refusal rows and the last good build (loka-hcnlh.126)
+
+Audit F2.2, F8.2, F8.3, F12.1 (`builder-ux-audit-2026-12-02.md`). Agent-written; the designer
+approves the book-ui.md Checks text.
+
+- A Checks refusal row reads `<file>: <field> <key>: <words>`. `<file>` drops `.json`
+  (`npcs/smith`). `<field>` is the sheets' breadcrumb, with lists counted from 1
+  (`shop › offers › 1 › items › 2`). `<key>` is the text that field holds, in backticks, when it
+  holds text (`` `iron_nail` ``). Each part is left out when there is none.
+- `<words>` are the compiler's words without the schema-path sentence (`The full shape is in
+  schemas/…`), the `prologue@0.0.1:` qualifier or a `.json` suffix. `Add it to text.json` therefore
+  reads `Add it to text`; the designer may prefer other wording.
+- `strip.tsx` `lastGood`: `'Playing the last good build'`, beside Checks while a refusal (not a
+  warning) stands.
+- Pinned by `checks.test.ts` (a refusal row names the file, field and key) and by
+  `mobile/app/tests/build.ts` (a refused value: the real compiler's row and the strip line).
+
+## Reference picks (loka-hcnlh.128), proposed
+
+Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md text.
+
+- Each pick is named by what the player reads: a person's or item's name, a room's title. The key
+  is its secondary label (read after the name) when the two differ; a thing with no name, or an
+  unwritten title, is named by its key.
+- Order: in every reference field (a def sheet's, the World card's, the holder pick), what the
+  Book's room holds first (its people and items; a room field: that room), then the rest by name.
+- The Item and Person sheets' `Move` button is gone (`thing.tsx` `move: 'Move'` removed): a pick,
+  or an exact key typed and left, moves the thing at once. The holder field keeps its label
+  (`WORDS.holder`). No new words.
+
 ## Added
 
 - `form.tsx` `shop` (loka-hcnlh.127): `'needs an item this person holds and one resource that never recovers'`,
