@@ -92,20 +92,19 @@ export function block(
   value: unknown,
   removable: boolean,
   drawn = () => field(at, path, node, value), // built only when shown
+  head?: ReactNode, // drawn open under this heading, never folded (the Dialogue sheet's choices)
 ) {
   const key = id(at, path);
   const [s] = shapeOf(node, value, at.defs, at.seen);
-  const folds = s.as === 'object' || s.as === 'array';
+  const shut = (s.as === 'object' || s.as === 'array') && !head; // folds
   const name = String(path.at(-1));
   const flag = s.as === 'const' && removable; // an On/Off switch
   return (
     <View key={key} style={{ paddingLeft: space.md }} {...aiming(key)}>
       <View style={row}>
-        {folds ? (
-          act(name, () => toggle(key), opened.has(key), `fold ${key}`)
-        ) : (
-          <Text style={LABEL}>{name}</Text>
-        )}
+        {shut
+          ? act(name, () => toggle(key), opened.has(key), `fold ${key}`)
+          : (head ?? <Text style={LABEL}>{name}</Text>)}
         {flag
           ? act(WORDS.on, () => set(at, path, s.value), undefined, `on ${key}`, value === s.value)
           : null}
@@ -120,7 +119,7 @@ export function block(
           : null}
       </View>
       {note(about(at, node))}
-      {flag ? null : !folds || opened.has(key) ? drawn() : null}
+      {flag || (shut && !opened.has(key)) ? null : drawn()}
     </View>
   );
 }

@@ -22,6 +22,7 @@ const settle = async () => {
 
 const files = new Map<string, unknown>([
   ['cartridge.json', { requires: { capabilities: {} } }],
+  ['text.json', { 'x.c': 'Take the bounty' }],
   ['npcs/smith.json', { room: 'r' }],
   ['dialogues/side_set.json', { entry: false, prompt: 'side.p', choices: {} }],
 ]);
@@ -35,6 +36,7 @@ const FILES = {
 };
 let held: Promise<void> | undefined;
 let refuseOnce = false; // the next write is refused as stale, after held
+let turnOn = false; // /new turns conversations on (cartridge.json among its files)
 const posts: { route: string; sent: any }[] = [];
 const opens: string[] = [];
 async function api(path: string, sent?: any): Promise<[number, any]> {
@@ -42,7 +44,7 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
     posts.push({ route: 'new', sent });
     const made = `areas/a/dialogues/${sent.name}.json`; // not dialogues/: the sheet takes /new's path
     files.set(made, { choices: { a: { label: 'x.a', narration: 'x.n' } } });
-    return [200, { id: 2, files: [made] }];
+    return [200, { id: 2, files: turnOn ? [made, 'cartridge.json'] : [made] }];
   }
   if (sent) {
     posts.push({ route: path.slice(1), sent });
@@ -51,7 +53,10 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
     return [200, { id: 1 }];
   }
   if (path === '/story')
-    return [200, { map: [], graph: { nodes: NODES }, files: FILES, hidden: ['h'], unlinkable: {} }];
+    return [
+      200,
+      { map: [], graph: { nodes: NODES, edges: [] }, files: FILES, hidden: ['h'], unlinkable: {} },
+    ];
   const dir = /^\/schema\/(\w+)$/.exec(path)?.[1];
   if (dir) {
     const stub = read(`schemas/source/${dir}.schema.json`);
@@ -59,7 +64,14 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
   }
   const file = decodeURIComponent(path.split('file=')[1]);
   return files.has(file)
-    ? [200, { bytes: JSON.stringify(files.get(file)), sha256: 'S', kind: file.split(/[/.]/)[0] }]
+    ? [
+        200,
+        {
+          bytes: JSON.stringify(files.get(file)),
+          sha256: 'S',
+          kind: file === 'text.json' ? 'text' : file.split('/').at(-2),
+        },
+      ]
     : [404, null];
 }
 story(
@@ -71,8 +83,8 @@ story(
 await settle();
 
 let n = 0;
-/** Dialogue `doc` on a fresh sheet with its choices block (and `fold`s) open; nothing sent yet. */
-async function sheet(doc: object, ...fold: string[]) {
+/** Dialogue `doc` on a fresh sheet; nothing sent yet. */
+async function sheet(doc: object) {
   const file = `dialogues/d${n++}.json`;
   files.set(file, doc);
   sheets.def.body(file);
@@ -84,8 +96,6 @@ async function sheet(doc: object, ...fold: string[]) {
     b.props.onPress();
     await settle();
   };
-  for (const p of [['choices'], ...fold.map((k) => ['choices', ...k.split('.')])])
-    await press(`fold ${file}:${JSON.stringify(p)}`);
   posts.length = 0;
   return { file, shown, press };
 }
@@ -119,14 +129,14 @@ test('Add choice yes sends one /change of the least choice at choices.yes', asyn
 // Breaks: a taken key, a link a quest dialogue refuses, the last choice's Remove or a root write
 // adding a compile refusal (generic.tsx's gate) still sent, or its refusal not shown.
 test('a refused key, link, remove or gated write sends nothing and shows why', async () => {
-  const s = await sheet(ONE, 'a');
+  const s = await sheet(ONE);
   typeKey(s, 'a');
   await s.press(`add choice ${s.file}:["choices","+"]`);
   assert.deepEqual([posts.length, refused()], [0, 'already a']);
   await s.press(`remove choice ${s.file}:["choices","a"]`);
   assert.deepEqual([posts.length, refused()], [0, 'a dialogue keeps one choice at least']);
-  const q = await sheet({ ...ONE, quest: 'q' }, 'a', 'a.then');
-  await q.press(`link side_set ${q.file}:["choices","a","then"]`);
+  const q = await sheet({ ...ONE, quest: 'q' });
+  await q.press('side_set');
   assert.deepEqual([posts.length, refused()], [0, 'a quest ends the talk: no then']);
   const c = await sheet({ choices: { a: { label: 'x.a', narration: 'x.n', check: {} } } });
   await c.press(`mechanic ${c.file}:["+mechanic"]`);
@@ -146,7 +156,7 @@ test('a refused key, link, remove or gated write sends nothing and shows why', a
 test('a dialogue already broken takes the edit that fixes it', async () => {
   const a = { ...ONE.choices.a, then: 'side_set' }; // no then in a quest dialogue
   const b = { ...ONE.choices.a, check: {} }; // no check choice in a quest dialogue
-  const s = await sheet({ quest: 'q', choices: { a, b } }, 'a', 'a.then');
+  const s = await sheet({ quest: 'q', choices: { a, b } });
   await s.press(`clear ${s.file}:["choices","a","then"]`);
   assert.deepEqual(
     posts.map((p) => p.sent.ops),
@@ -157,7 +167,7 @@ test('a dialogue already broken takes the edit that fixes it', async () => {
 // Breaks: a choice's Flow opening a walk on anything but its own dialogue's node, or drawn on a
 // dialogue /story names no node for.
 test("a choice's Flow opens the walk on its dialogue's node; an unnamed file draws none", async () => {
-  const s = await sheet(ONE, 'a');
+  const s = await sheet(ONE);
   const flow = `flow ${s.file}:["choices","a"]`;
   assert.equal(s.shown().filter((x) => x.key === flow).length, 0);
   known.files['c:dialogue/flowing'] = s.file;
@@ -170,24 +180,22 @@ test("a choice's Flow opens the walk on its dialogue's node; an unnamed file dra
 // choice's own field hidden, the linked target not marked or its nested set not drawn, or
 // then_failed drawn without a check (or hidden with one).
 test("then: 'side_set' is written, and Clear drops the field", async () => {
-  const s = await sheet(ONE, 'a', 'a.then');
-  await s.press(`link side_set ${s.file}:["choices","a","then"]`);
+  const s = await sheet(ONE);
+  await s.press('side_set');
   const set = posts.map((p) => p.sent.ops);
-  const t = await sheet(
-    { choices: { a: { label: 'x.a', narration: 'x.n', then: 'side_set' } } },
-    'a',
-    'a.then',
-  );
+  const t = await sheet({ choices: { a: { label: 'x.a', narration: 'x.n', then: 'side_set' } } });
   const keys = (x: typeof s) => x.shown().map((b) => b.key);
-  const failed = (x: typeof s) => keys(x).includes(`fold ${x.file}:["choices","a","then_failed"]`);
-  const link = t.shown().find((b) => b.key === `link side_set ${t.file}:["choices","a","then"]`);
+  const failed = (x: typeof s) => x.shown().some((b) => b.props?.children === 'then_failed');
+  const link = t
+    .shown()
+    .find((b) => b.props?.accessibilityRole === 'button' && b.key === 'side_set');
   assert.deepEqual(
     [
       keys(s).includes(`${s.file}:["choices","a","label"]`),
       link.props.accessibilityState,
       keys(t).includes('open side_set'),
       failed(t),
-      failed(await sheet({ choices: { a: { ...ONE.choices.a, check: {} } } }, 'a')),
+      failed(await sheet({ choices: { a: { ...ONE.choices.a, check: {} } } })),
     ],
     [true, { selected: true }, true, false, true],
   );
@@ -230,10 +238,10 @@ test('Add dialogue posts /new dialogues dialogue_1, then sets its npc and role a
 
 // Breaks: a refusal from a press while a save is out dropped (run() returns early when busy).
 test('a refusal pressed while a save is out is kept and shown', async () => {
-  const s = await sheet(ONE, 'a', 'a.then');
+  const s = await sheet(ONE);
   let release = () => {};
   held = new Promise((r) => (release = r));
-  await s.press(`link side_set ${s.file}:["choices","a","then"]`);
+  await s.press('side_set');
   await s.press(`remove choice ${s.file}:["choices","a"]`);
   release();
   held = undefined;
@@ -258,7 +266,7 @@ test('the root menus offer no field the gate would refuse', async () => {
 // Breaks: an Add… pick of a choice field written at another path or value, or an asked field
 // (`sitting`) written instead of revealed.
 test("a choice's Add… writes the picked field, and reveals an asked one unwritten", async () => {
-  const s = await sheet(ONE, 'a');
+  const s = await sheet(ONE);
   const menu = `${s.file}:["choices","a","+"]`;
   await s.press(`add ${menu}`);
   await s.press(`add sitting ${menu}`);
@@ -271,10 +279,10 @@ test("a choice's Add… writes the picked field, and reveals an asked one unwrit
 
 // Breaks: an Add choice pressed while another save is out losing its typed key (loka-x1frg).
 test('an Add choice pressed while a save is out keeps its key; Add again writes it', async () => {
-  const s = await sheet(ONE, 'a', 'a.then');
+  const s = await sheet(ONE);
   let release = () => {};
   held = new Promise((r) => (release = r));
-  await s.press(`link side_set ${s.file}:["choices","a","then"]`);
+  await s.press('side_set');
   typeKey(s, 'no');
   await s.press(`add choice ${s.file}:["choices","+"]`);
   assert.equal(refused(), BUSY, 'the dropped Add said nothing');
@@ -293,7 +301,7 @@ test('an Add choice pressed while a save is out keeps its key; Add again writes 
 // Breaks: a refusal arriving after newer typing puts the old key back over it, so the next Add writes
 // the refused key while the field shows the new one (loka-x1frg review finding 2).
 test('an Add refused after newer typing keeps the newer key; Add again writes it', async (t) => {
-  const s = await sheet(ONE, 'a', 'a.then');
+  const s = await sheet(ONE);
   let release = () => {};
   held = new Promise((r) => (release = r));
   t.after(() => (release(), (held = undefined), (refuseOnce = false))); // a failed assert leaks neither
@@ -311,4 +319,98 @@ test('an Add refused after newer typing keeps the newer key; Add again writes it
     [['choices', 'maybe']],
     'the refused key overwrote the newer one',
   );
+});
+
+// Breaks: a choice folded or headed by its key alone (or by a text.json key, not its words), or an unwritten label drawn as `~` (ruling 9)
+// rather than said unwritten.
+test('every choice is drawn open under its label; an unwritten one says so', async () => {
+  const s = await sheet({
+    choices: {
+      a: { label: { prose: 'Hello there' }, narration: 'x.n' },
+      b: { label: '~', narration: '~' },
+      c: { label: 'x.c', narration: 'x.n' },
+    },
+  });
+  const said = s
+    .shown()
+    .flatMap((x) => (typeof x.props?.children === 'string' ? [x.props.children] : []));
+  assert.deepEqual(
+    [
+      said.includes('Hello there'),
+      said.includes('unwritten choice'),
+      said.includes('~'),
+      s.shown().some((x) => x.key === `${s.file}:["choices","b","narration"]`),
+      said.includes('Take the bounty'),
+    ],
+    [true, true, false, true, true],
+  );
+});
+
+// Breaks: `end` listed after the dialogues, so a world with more than six (world.tsx SHORT) folds
+// it under "N more" and a choice cannot be made to end the talk in one press.
+test('then offers end among its first picks however many dialogues the world has', async () => {
+  const was = known.nodes;
+  known.nodes = [...'abcdefg'].map((k) => ({ kind: 'dialogue', ref: `c:dialogue/${k}` })) as any;
+  const s = await sheet(ONE);
+  const end = s.shown().some((b) => b.props?.accessibilityRole === 'button' && b.key === 'end');
+  known.nodes = was;
+  assert.ok(end);
+});
+
+// Breaks: a choice with no then said to end the talk when the dialogue goes back to its choices, or
+// the reverse (behavior.ts `hub`): a lone choice, a quest or riddle, a check, a patrol, an `end`, or a
+// then elsewhere naming this dialogue ends it; another edge into it does not.
+test('a choice with no then says whether it ends the conversation or goes back', async () => {
+  const E = 'Ends the conversation';
+  const B = 'Back to these choices';
+  const a = ONE.choices.a;
+  const captions = async (doc: object, path?: string) => {
+    const s = await sheet(doc);
+    known.files['c:dialogue/here'] = s.file;
+    known.story!.graph.edges = path ? [{ from: 'c:dialogue/x', to: 'c:dialogue/here', path }] : [];
+    const said = s
+      .shown()
+      .flatMap((x) =>
+        x.props?.children === E || x.props?.children === B ? [x.props.children] : [],
+      );
+    delete known.files['c:dialogue/here'];
+    known.story!.graph.edges = [];
+    return said;
+  };
+  assert.deepEqual(
+    [
+      await captions(ONE),
+      await captions({ choices: { a, b: a } }),
+      await captions({ quest: 'q', choices: { a, b: a } }),
+      await captions({ riddle: {}, choices: { a, b: a } }),
+      await captions({ choices: { a: { ...a, check: {} }, b: a } }),
+      await captions({ choices: { a: { ...a, patrol: {} }, b: a } }),
+      await captions({ choices: { a: { ...a, then: 'end' }, b: a } }),
+      await captions({ choices: { a, b: a } }, '.choices.y.then'),
+      await captions({ choices: { a, b: a } }, '.dialogue'),
+    ],
+    [[E], [B, B], [E, E], [E, E], [E, E, B], [E, B], [E, B], [E, E], [B, B]],
+  );
+});
+
+// Breaks: the line not said on the dialogue whose Add turned conversations on, or said on one whose
+// Add did not (the world had them already).
+test('Add dialogue says when it turned conversations on', async () => {
+  const add = async () => {
+    nodes(sheets.npc.body('smith'))
+      .find((x) => x.key === 'dialogue smith')
+      .props.onPress();
+    await settle();
+    const file = opens.at(-1)!.slice('def:'.length);
+    sheets.def.body(file); // the first draw reads the file
+    await settle();
+    return nodes(sheets.def.body(file)).some(
+      (x) => x.props?.children === 'Turned on conversations for this world.',
+    );
+  };
+  const before = await add();
+  turnOn = true;
+  const after = await add();
+  turnOn = false;
+  assert.deepEqual([before, after], [false, true]);
 });

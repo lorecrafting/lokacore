@@ -54,7 +54,7 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
     return [200, { hash, fights }];
   }
   if (path.startsWith('/users?file=')) return [200, [{ kind: 'npc' }]];
-  if (path === '/story') return [200, { map: [], graph: { nodes: [] }, files: {} }];
+  if (path === '/story') return [200, { map: [], graph: { nodes: [], edges: [] }, files: {} }];
   if (path === '/templates') return [200, []];
   const dir = /^\/schema\/(\w+)$/.exec(path)?.[1];
   if (dir === 'outline') return [404, null]; // write.ts serves no /schema/outline (guard.ts DIRS)
