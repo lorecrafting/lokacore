@@ -1,4 +1,4 @@
-# size: allow 401, one generator translates every source contract and shortcut to JSON Schema
+# size: allow 420, one generator translates every source contract and shortcut to JSON Schema
 defmodule Loka.Content.SourceSchema do
   @moduledoc """
   JSON Schema (draft 2020-12) of each source file kind, for editors and LLM authors
@@ -116,6 +116,16 @@ defmodule Loka.Content.SourceSchema do
 
   defp shortcuts("ReactionRule", s),
     do: s |> put("zone", zone_rule()) |> zoned() |> Loka.Content.Waits.schema()
+
+  # Its name and accessibility are text keys, so inline prose too (Loka.Content.Prose; a starter writes prose).
+  defp shortcuts("ActionDefinition", s) do
+    key = &%{"$ref" => "TextKey", "description" => &1["description"]}
+    Enum.reduce(~w(name accessibility), s, &update_in(&2, ["properties", &1], key))
+  end
+
+  # A cutscene's steps may be its `.cut` beside the JSON (CutFiles); the compiler refuses neither.
+  defp shortcuts("SceneDefinition", %{"oneOf" => b} = s),
+    do: %{s | "oneOf" => Enum.map(b, &unrequire(&1, "steps"))}
 
   defp shortcuts(_, s), do: s
 
