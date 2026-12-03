@@ -42,6 +42,10 @@ defmodule Loka.ContentTheftTest do
              {"UNRESOLVED_REFERENCE", "npcs/fence.shop"}
            ]
 
+    # Another NPC's item exists, so the row never says nothing defines it (loka-hcnlh.126 re-check).
+    assert {:error, [held]} = Loka.ContentSource.compile(dir, [offer.(&Map.delete(&1, "stolen"))])
+    refute held["data"]["target"]
+
     # Pass-1 GE3: a fence names its refusal of honest goods.
     assert diags.([{"text.json", &Map.delete(&1, "shop.not_stolen")}]) == [
              {"UNRESOLVED_REFERENCE", "npcs/fence.shop.offers"}

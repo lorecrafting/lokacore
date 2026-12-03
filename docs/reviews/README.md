@@ -12,6 +12,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 
 - [Review: New cutscene writes a .cut; every seed and starter write validates alone (PR #853, loka-hcnlh.50)](2026-12-02-hcnlh50-new-cut-review.md): **APPROVE WITH NOTES**
 - [Review: Build finishes a shop: typed resources, Add shop seeds an offer and its start (PR #852, loka-hcnlh.127)](2026-12-02-hcnlh127-shop-completable-review.md): **APPROVE WITH NOTES**
+- [Review: Refusal rows in builder words open the field outlined; the strip says Playing the last good build (PR #850, loka-hcnlh.126)](2026-12-02-hcnlh126-refusal-at-field-review.md): **CHANGES REQUIRED**
 - [Review: a dev save error shows its kind and message, with Try again (PR #849, loka-hcnlh.125)](2026-12-02-hcnlh125-dev-save-error-review.md): **APPROVE WITH NOTES**
 - [Review: a union branch switch seeds the new branch's required reference (PR #846, loka-hcnlh.118)](2026-12-02-hcnlh118-union-switch-review.md): **APPROVE WITH NOTES**
 - [Review: a Buy or Sell narrates the shop's own bought/sold line (PR #847, loka-hcnlh.116)](2026-12-02-hcnlh116-shop-bought-line-review.md): **APPROVE WITH NOTES**

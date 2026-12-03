@@ -60,6 +60,14 @@ export const focusing = (key: string, onBlur: () => void) => ({
 /** A refused write's text, kept for the next try unless newer typing replaced it (a late refusal). */
 export const keep = (key: string, v: string) => drafts.has(key) || void drafts.set(key, v);
 export const id = (at: At, path: Step[]) => `${at.file}:${JSON.stringify(path)}`;
+/** The field a Checks refusal row points at (checks.tsx): outlined, and scrolled to once (form.tsx). */
+export const aim = { key: '', due: false };
+export function aimAt(file: string, path: Step[]) {
+  path.forEach((_, i) => opened.add(id({ file } as At, path.slice(0, i)))); // its folds open
+  Object.assign(aim, { key: id({ file } as At, path), due: true });
+}
+export const unaim = (key: string) =>
+  key === aim.key && Object.assign(aim, { key: '', due: false }); // written, or no longer refused (checks.tsx)
 export const toggle = (key: string) => (
   opened.has(key) ? opened.delete(key) : opened.add(key),
   known.redraw()
@@ -74,7 +82,7 @@ export const set = (
 ): Promise<boolean> | undefined =>
   value === undefined
     ? void (reveal(id(at, path), true), known.redraw())
-    : send(at, ops(path, value), () => reveal(id(at, path), false), busy);
+    : send(at, ops(path, value), () => (reveal(id(at, path), false), unaim(id(at, path))), busy);
 /** `o` with the ops it brings along (`At.pair`). */
 export const own = (at: At, o: Ops) => at.pair?.(o) ?? o;
 /** One `/change` of `o` to the file, unless the gate refuses it: then the refusal shows, nothing sent. */

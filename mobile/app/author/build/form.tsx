@@ -26,6 +26,7 @@ import {
   type Step,
   BUSY,
   about,
+  aim,
 } from './formwrite.ts';
 import { note } from './note.tsx';
 import { act, greyed } from './sheet.tsx';
@@ -71,6 +72,17 @@ export function field(at: At, path: Step[], node: Obj | undefined, value: unknow
   if (s.as === 'scalar' || s.as === 'claimed') return typed(at, path, s, value);
 }
 
+/** The field a Checks refusal row points at (checks.tsx): outlined, and scrolled to once. */
+const aiming = (key: string) =>
+  key === aim.key
+    ? {
+        ref: (el: unknown) => {
+          if (el && aim.due)
+            ((aim.due = false), (el as Element).scrollIntoView?.({ block: 'center' }));
+        },
+        style: { paddingLeft: space.md, borderWidth: 1, borderColor: ink('warning') },
+      }
+    : {};
 /** A field's block: its name, Remove when it may go, and its value, folded when it holds fields;
  * an optional constant (a flag such as `hidden`) is an On/Off switch: present or absent. */
 export function block(
@@ -87,7 +99,7 @@ export function block(
   const name = String(path.at(-1));
   const flag = s.as === 'const' && removable; // an On/Off switch
   return (
-    <View key={key} style={{ paddingLeft: space.md }}>
+    <View key={key} style={{ paddingLeft: space.md }} {...aiming(key)}>
       <View style={row}>
         {folds ? (
           act(name, () => toggle(key), opened.has(key), `fold ${key}`)

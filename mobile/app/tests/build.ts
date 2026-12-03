@@ -1,3 +1,4 @@
+// size: allow 325, a test suite (one Chrome, its servers started once), not app source
 // npm run test:build (loka-hcnlh.33): the author panel's browser cases kept for the in-game builder
 // (tools/author-panel/test/panel.test.ts and map.test.ts; the others retire in the 6.6a PR's table).
 // It compiles a copy of toolbox_showcase with `bin/loka dev --watch`, serves the author preview on
@@ -60,10 +61,32 @@ test('typing into the Tools minutes field replaces its value', LONG, async () =>
   await p.close();
 });
 
+const ringed = (el: Element) => {
+  for (let e = el.parentElement, n = 3; e && n--; e = e.parentElement)
+    if (getComputedStyle(e).borderLeftWidth === '1px') return true;
+  return false;
+};
+// The refusal standing: its badge, the strip's last good build, its row in builder words.
+async function refusal(p: Page) {
+  const refused = p.getByText(/Checks · 1 refused/);
+  const lastGood = p.getByText('Playing the last good build');
+  await refused.waitFor();
+  await lastGood.waitFor();
+  const box = () => sheet(p).getByRole('textbox', { name: 'mass_grams' });
+  assert.ok(!(await box().evaluate(ringed)), 'no outline before the row is followed');
+  await refused.click();
+  const row = p.getByRole('link', { name: /^areas\/fell_road\/items\/oilskin: mass_grams: / });
+  assert.doesNotMatch(await row.innerText(), /prologue@|schemas\/|\.json\b/);
+  await row.click(); // its file's sheet, the field at fault outlined (form.tsx aiming)
+  assert.ok(await box().evaluate(ringed), 'the field at fault is outlined');
+  return [refused, lastGood];
+}
+
 // Breaks (panel :199, on the builder's terms: a bad value is written and the compile refuses it,
 // nothing is held): Undo putting back anything but the last good value, or the refusal outliving
 // it; a refused write (409) or a failed one (a 500 not JSON) not shown, or clearing the last
-// write's Undo; the Undo chip lost by a reload.
+// write's Undo; the Undo chip lost by a reload; the real refusal's row citing a schema, `.json` or
+// qualified ref, or no `Playing the last good build` while it stands (loka-hcnlh.126).
 test(
   'a refused value is undone to the last good one; a failed write keeps the Undo',
   LONG,
@@ -93,12 +116,13 @@ test(
         assert.ok(await undo(p).isVisible(), `${status}: the last write's Undo stands`);
       }
       await set('-1');
-      const refused = p.getByText(/Checks · 1 refused/);
-      await refused.waitFor();
+      const [refused, lastGood] = await refusal(p);
       assert.equal(mass(), -1);
       await undo(p).click();
       await until(() => mass() === 600, 'Undo put back 600');
       await refused.waitFor({ state: 'detached' });
+      await lastGood.waitFor({ state: 'detached' });
+      assert.ok(!(await field.evaluate(ringed)), 'outline cleared after Undo');
       assert.equal(await undo(p).count(), 0); // an undone write offers no Undo of the undo
     } finally {
       writeFileSync(join(cart, rel), bytes);
