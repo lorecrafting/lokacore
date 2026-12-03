@@ -8,8 +8,16 @@ import { type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { CONTROL } from './sheet.tsx';
 
-/** A control glyph; without `run` it is disabled, in `dim`. */
-export const glyph = (g: { glyph: string; name: string; drop?: number }, run?: () => void) => (
+/** The name of the control held, hovered or focused: the map shows it beside the controls (F3.3). */
+export let tip = '';
+const show = (name: string, redraw: () => void) => void (name !== tip && ((tip = name), redraw()));
+/** A control glyph; without `run` it is disabled, in `dim`. A hold, hover or focus sets `tip`, letting
+ * go clears it, and `redraw` shows the change. */
+export const glyph = (
+  g: { glyph: string; name: string; drop?: number },
+  redraw: () => void,
+  run?: () => void,
+) => (
   <Pressable
     key={g.name}
     accessibilityRole="button"
@@ -17,6 +25,12 @@ export const glyph = (g: { glyph: string; name: string; drop?: number }, run?: (
     accessibilityState={{ disabled: !run }}
     disabled={!run}
     onPress={run}
+    onLongPress={() => show(g.name, redraw)} // held: the name, and no press
+    onHoverIn={() => show(g.name, redraw)}
+    onFocus={() => show(g.name, redraw)}
+    onPressOut={() => show('', redraw)}
+    onHoverOut={() => show('', redraw)}
+    onBlur={() => show('', redraw)}
     style={CONTROL}
   >
     <Text

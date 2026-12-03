@@ -1,3 +1,4 @@
+// size: allow 302, the strip and the Book's hear share the build's module state (heard, Undo, Building…)
 // Build mode's chrome (docs/system/book-ui.md#author-mode; slice 1.2): the Build toggle and strip,
 // the sheet host, auto-hold. Only the author preview requires it (author/seam.test.ts: `BUILD`).
 import { cloneElement, useEffect, useState, type ReactNode } from 'react';
@@ -30,11 +31,11 @@ import { storySheet } from './story.tsx';
 import './flow.tsx'; // registers the flow:<ref> sheet
 import { WORDS as RECENT } from './recent.tsx';
 import { undo as putBackIds } from '../../../../kernel/ts/play/mapedit.ts';
-import { io, onSaved, refused, run, running } from './roomedit.tsx';
+import { compiled, compiling, io, onSaved, refused, run, running } from './roomedit.tsx';
 import { checked, reheard, unrefuse } from './checks.tsx';
 import { act, Column, DOCK, Frame, parts, sheets, stack, stepBack } from './sheet.tsx';
 import { strip } from './source.ts';
-import { buildSwitch, lastGood, Notice, STRIP, TOP, warn } from './strip.tsx';
+import { building, buildSwitch, lastGood, page, Notice, STRIP, TOP, warn } from './strip.tsx';
 export { Sheet, sheets } from './sheet.tsx';
 export { drawn, unsee } from './seeas.tsx';
 export { updated } from './tools.tsx';
@@ -148,6 +149,7 @@ export function install(book: Pick<Hooks, 'seen' | 'said' | 'redraw' | 'api'>) {
 }
 export function hear(message: Message & Said) {
   heard = message;
+  compiled(); // a reload follows within ms, or none comes (refused, held)
   reheard(message);
   unsee(); // any live message ends it (fail safe)
   hold.heard(message.held);
@@ -269,7 +271,7 @@ export function Strip({ children }: { children: ReactNode }) {
     <View style={{ flex: 1 }} /* mutate-skip: layout */>
       <View style={{ ...STRIP, ...TOP, backgroundColor: ink('bg'), borderColor: ink('line') }}>
         {buildSwitch(builder.on, () => change(toggled(builder)))}
-        {warn(heard.held ? WORDS.held(heard.pending ?? 0) : '')}
+        {warn(heard.held ? WORDS.held(heard.pending ?? 0) : building(compiling))}
         {chip()}
         {undo ? act(WORDS.undo, () => void putBack(undo!)) : null}
         {notBack ? warn(RECENT.notUndone(notBack.file)) : null}
@@ -286,7 +288,7 @@ export function Strip({ children }: { children: ReactNode }) {
       >
         {notebook()}
         <View
-          style={{ flex: 1 }} /* mutate-skip: layout; the Book keeps its place as sheets open */
+          style={page(compiling)} /* the Book keeps its place as sheets open */
           testID="loka-book" /* page.ts reads the page's palette under it */
         >
           {children}

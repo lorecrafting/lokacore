@@ -1,4 +1,4 @@
-// size: allow 319, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
+// size: allow 320, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
 // The map's edits (editor-map-and-story-rulings.md, Left to E3b; gui-editor-design §3): each gesture
 // as write-route calls (§5.1) in order, undone together. No React or fetch here: the panel passes its
 // routes in; tested from kernel/ts/test/author_mapedit.test.ts.
@@ -149,8 +149,9 @@ async function grow(s: Run, a: MapRoom, dir: string, key: string) {
   back(dir);
   if (exitsOf(a, (await s.read<Doc>(fileOf(a))).doc)?.[dir])
     no(`${a.key} already has an exit ${dir}`);
-  const from = { room: a.key, direction: dir };
-  await s.call('new', { kind: 'rooms', name: key, from, ...(a.area ? { area: a.area } : {}) });
+  const where = { from: { room: a.key, direction: dir }, ...(a.area ? { area: a.area } : {}) };
+  const told = await s.call('new', { kind: 'rooms', name: key, ...where });
+  return told.files?.find((f) => f.endsWith(`rooms/${key}.json`));
 }
 
 /** New NPC or item here (`bin/loka new <kind> <key>`, its words `~`), in the room's area, placed in it;

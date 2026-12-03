@@ -49,6 +49,9 @@ let ran: Promise<void> = Promise.resolve(); // the gesture running now
 let said = ''; // the last refusal, shown at the sheet's top until the next press
 let asking: { key: string; files: string[]; answer: (yes: boolean) => void } | undefined;
 let saved = (_ids: number[]) => {}; // Build.tsx's Undo chip
+/** A gesture wrote and no compile has answered yet: Build.tsx dims the Book under `Building…` (F3.5). */
+export let compiling = false;
+export const compiled = () => void (compiling = false);
 
 /** mapedit's Io over the builder's /__author calls: a missing source rejects, as the panel's does. */
 export const io: Io = {
@@ -71,7 +74,8 @@ export function wire(a: Hooks['api'] | undefined, then: () => void, shut: (id: s
 }
 
 /** Build.tsx's Undo chip: shown after each gesture that wrote. */
-export const onSaved = (chip: (ids: number[]) => void) => void (saved = chip);
+export const onSaved = (chip: (ids: number[]) => void) =>
+  void (saved = (ids) => ((compiling = true), chip(ids)));
 /** A gesture still writing, and the last refusal: Build's chip waits on the one and shows the other. */
 export const running = () => busy;
 export const refused = () => said;
