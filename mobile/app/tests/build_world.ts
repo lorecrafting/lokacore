@@ -1,6 +1,5 @@
-// npm run test:world (loka-hcnlh.129): the autonomous 6.7 gate. From a blank world made in Build,
-// it authors a small world through the Build UI only (no panel, no file write), plays it, reloads
-// and finds it all still there. The cases share one page and run in order: each builds on the last.
+// npm run test:world (loka-hcnlh.129), the 6.7 gate: from a blank world, authored through Build only
+// (no panel, no file write), played and reloaded. The cases share one page and run in order.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -12,7 +11,7 @@ import { book, cart, chipped, LONG, sheet, undo, wrote } from './builder.ts';
 const world = join(dirname(cart), 'yard'); // New blank world makes it beside the harness's copy
 const yard = (rel: string) => JSON.parse(readFileSync(join(world, rel), 'utf8'));
 const has = (rel: string) => existsSync(join(world, rel));
-const CASE = { timeout: 60_000 }; // a missed step fails in seconds and names itself; never 5 minutes. mutate-skip: a wait cap
+const [SHORT, CASE] = [{ timeout: 5000 }, { timeout: 60_000 }]; // a stuck case names itself. mutate-skip: waits
 
 let p: Page;
 const button = (name: string | RegExp) => p.getByRole('button', { name }).first();
@@ -33,14 +32,28 @@ async function contents(entry?: string) {
   await button('Contents').click();
   if (entry) await button(entry).click();
 }
+/** `key`'s sheet by its palette row (last word `kind`); reopened: an open palette keeps its /story. */
+async function find(key: string, kind: string) {
+  const row = p.getByRole('button', { name: new RegExp(`^${key} · .*${kind}$`) }).first();
+  // prettier-ignore
+  for (let i = 0; ; i++, await p.keyboard.press('Escape')) { // mutate-skip: a retry count
+    await shut();
+    await p.keyboard.press('Meta+k'); // builder.ts palette() without a row presses Enter
+    await p.getByRole('textbox', { name: 'Type a command, a key or words' }).fill(key);
+    if (
+      await row.waitFor(SHORT).then(
+        () => true,
+        () => false,
+      )
+    )
+      return row.click();
+    assert.ok(i < 4, `${key} in the palette`); // mutate-skip: a retry bound
+  }
+}
 /** The sheet of file `rel`, opened from Contents. */
 async function opened(rel: string) {
   await contents(rel);
   await sheet(p).getByRole('heading', { name: rel }).waitFor();
-}
-/** No refused write stands: play is not keeping the last good build (strip.tsx). */
-async function compiled() {
-  assert.equal(await p.getByText('Playing the last good build').count(), 0, 'the world compiled');
 }
 /** The player's numbers on the Character page, then back to the room. */
 async function character() {
@@ -111,7 +124,7 @@ test('a person with a dialogue choice is added', CASE, async () => {
     () => has('npcs/npc_1.json'),
     'the person',
   );
-  await opened('npcs/npc_1.json');
+  await find('npc_1', 'npc');
   await wrote(
     () => button('＋ Add dialogue').click(),
     () => has(talk) && yard(talk).npc === 'npc_1', // the second of its two writes
@@ -188,7 +201,7 @@ test('an item is added to the room, then put on the person', CASE, async () => {
     () => has(item) && yard(item).location?.room === 'start',
     'the item, in the room',
   );
-  await opened(item);
+  await find('item_1', 'item');
   await sheet(p).getByRole('button', { name: 'Person', exact: true }).click(); // the kind: no write
   await wrote(
     () => sheet(p).getByRole('button', { name: 'npc_1', exact: true }).click(), // a pick moves it at once
@@ -239,7 +252,7 @@ test('a cutscene and a reaction are made', CASE, async () => {
     'the reaction',
   );
   assert.ok(yard(rule).on.event);
-  await compiled();
+  assert.equal(await p.getByText('Playing the last good build').count(), 0, 'compiled'); // strip.tsx
 });
 
 // Breaks: the Undo chip not taking back the last Build write.
@@ -281,7 +294,7 @@ test('after a reload, in play, everything is still there', CASE, async () => {
   await build();
   await onMap('start');
   await button(/^start, .*exits: east to room_1/).waitFor();
-  await compiled();
+  assert.equal(await p.getByText('Playing the last good build').count(), 0, 'compiled'); // strip.tsx
 });
 
 test.after(() => p?.close());
