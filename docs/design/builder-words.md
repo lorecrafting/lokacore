@@ -164,6 +164,9 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 - `value.tsx` `value` (loka-hcnlh.142): `Person, line N` (`npc:`, the Builder's word for an NPC),
   `With, line N` (`with:`, a second speaker; the line's own word), `Then, line N` (`then:`). Not
   `Next scene`: a `then:` names a dialogue (a nested set's has no scene file) or `end`.
+- `build.ts` `badge` (loka-hcnlh.147): `` `${m} here` ``, after `N unwritten`, only when the page
+  has M > 0 unwritten lines (`Checks · 41 unwritten · 5 here`); `here` is this page. Rule:
+  [Book UI, Checks](../system/book-ui.md#author-mode-dev-only).
 
 ## Settled
 
