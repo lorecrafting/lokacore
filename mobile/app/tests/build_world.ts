@@ -185,7 +185,7 @@ test('a resource is made and its numbers set', CASE, async () => {
   );
 });
 
-// Breaks: the Room sheet's ＋ Add here Item, or the Item sheet's holder not moving it onto a person.
+// Breaks: the Room sheet's ＋ Add here Item, or the Item sheet's Person pick (loka-hcnlh.128) not moving it.
 test('an item is added to the room, then put on the person', CASE, async () => {
   await shut();
   await onMap('start');
@@ -197,19 +197,12 @@ test('an item is added to the room, then put on the person', CASE, async () => {
     'the item, in the room',
   );
   await find('item_1', 'item');
-  await sheet(p).getByRole('button', { name: 'Person', exact: true }).click();
-  await sheet(p).getByRole('textbox', { name: 'Person' }).fill('npc_1');
+  await sheet(p).getByRole('button', { name: 'Person', exact: true }).click(); // the kind: no write
   await wrote(
-    () => sheet(p).getByRole('button', { name: 'Move', exact: true }).click(),
+    () => sheet(p).getByRole('button', { name: 'npc_1', exact: true }).click(), // a pick moves it at once
     () => yard(item).location.npc === 'npc_1',
     'the item reaches the person',
   );
-});
-
-// Breaks: the Item sheet's Person holder typed, not picked (loka-hcnlh.128; green once it lands).
-test('the person is picked from a list, not typed', { todo: 'loka-hcnlh.128' }, async () => {
-  await sheet(p).getByRole('button', { name: 'Person', exact: true }).click(); // the kind: no write
-  await sheet(p).getByRole('button', { name: 'npc_1', exact: true }).waitFor({ timeout: 5_000 });
 });
 
 // Breaks: Add mechanic… shop not seeding an offer of what the person holds, priced in the resource;
