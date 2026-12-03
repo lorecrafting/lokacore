@@ -969,7 +969,7 @@ loopback-only author API (`LOKA_AUTHOR_PORT`, default 19008) that the preview pr
 with it set fails to build, and the app throws when the dev cartridge flag reaches a non-`__DEV__`
 build. The author tools below are reachable only in that bundle (a production export keeps a few dead strings) and change no protocol, save or kernel_api.
 
-- **Numbers.** The Notebook's Tools tab Numbers and `bin/loka sim <cartridge dir>` ([`sim.ts`](../../kernel/ts/play/sim.ts)) report, read-only: each pool over game hours under the [measured-flows](#measured-flows-balance-tool-2) worker, XP per level with the kills that pay for it, and the [fight matrix](#fight-matrix-and-encounter-rating-balance-tool-7) (`GET /__author/numbers`; a person's sheet's Run fights asks `GET /__author/fights`, the fight rows alone, without the minutes the pacing sim takes). Each report runs in a child process killed at a limit; one that does not finish says so. Nothing is written to the source tree.
+- **Numbers.** The Numbers reader on the Notebook's Tools tab and `bin/loka sim <cartridge dir>` ([`sim.ts`](../../kernel/ts/play/sim.ts)) report, read-only: each pool over game hours under the [measured-flows](#measured-flows-balance-tool-2) worker, XP per level with the kills that pay for it, and the [fight matrix](#fight-matrix-and-encounter-rating-balance-tool-7) (`GET /__author/numbers`; a person's sheet's Run fights asks `GET /__author/fights`, the fight rows alone, without the minutes the pacing sim takes). Each report runs in a child process killed at a limit; one that does not finish says so. Nothing is written to the source tree.
 - **Roam.** `bin/loka roam <cartridge dir> [--runs N] [--steps M] [--seed S]`
   ([`roam.ts`](../../kernel/ts/play/roam.ts)) plays the shipped cartridge at random through the real
   authority and reports what no path reached — reactions, choices, quests, scenes and story points —
@@ -982,7 +982,7 @@ build. The author tools below are reachable only in that bundle (a production ex
 - **Lines sheet.** `bin/loka lines <cartridge dir> [--speaker <key>] [--csv]`
   ([`lines.ts`](../../kernel/ts/play/lines.ts)) lists every text key of the compiled cartridge as
   one row — its words, its speaker (a dialogue's or scene's `npc`) or else the node that owns it, the
-  source `file:line` it is written on, its gate in the sentence form Build shows a gate in
+  source `file:line` it is written on, its gate as a sentence
   ([`why_words.ts`](../../kernel/ts/play/why_words.ts)), the `~` flag, and its byte length — as CSV
   or JSON, for proofreading an area in order. Nothing is written to the source tree.
 - **Keep my place.** The preview records each input the Book sends that the session saved (the

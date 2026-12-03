@@ -998,7 +998,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     confirmed`, `<key>: unwritten`. A row whose key this page draws as a field closes every open
     sheet (on a phone one left open would cover the line) and opens that field; any other key opens its source, a refusal its file, both leaving the sheet
     open; a refusal with no file is plain text, not a control. No rows: one line, `Nothing to
-    check.` (placeholder words, the owner's to replace). Below them (6.3a), one row per source file still holding `~` (GET `/todo`, asked again per compile),
+    check.` (placeholder words, the owner's to replace). Below them (6.3a), one row per
+    source file still holding `~` (GET `/todo`, asked again per compile),
     naming the file, its count of `~` lines still to write, and its placeholder lines in dim under it;
     the file opens its source. `Nothing to check.` shows only when both lists are empty.
   - **Keep-my-place notice.** While the replay of the recorded path stands refused, a second strip
@@ -1134,7 +1135,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Story (5.4b, [builder mode §4.8](../rnd/in-game-builder-mode-2026-11-19.md#48-the-story-on-a-phone)).**
     The Notebook sheet has four tabs, `Contents`, `Story`, `World` (6.1a) and `Tools` (6.2a); the open tab is marked selected. Story
     shows the refusal line, then `Facts` and `Pacing`, then each part (`Part n Title`) with a number
-    field and `Add beat` (with the number empty it takes the outline's highest beat number + 1), its beats (`n Title`, `· unwritten` when it holds a line still to write, `· missing`
+    field and `Add beat` (with the number empty it takes the outline's highest beat number + 1), its beats (`n Title`, `· unwritten` when a definition it binds holds a line still to write, `· missing`
     when unbuilt), each beat's bound definitions, Seeds as plain lines that are not buttons, and
     `Unplaced (n)`. A row is marked built, missing or unreached, with its refusal count, and never
     `~`. Open and selected are one state: the first press on a part or beat opens and selects it, a
@@ -1200,14 +1201,16 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       answer under the buttons, its key as the heading, the pressed button marked selected: one
       line per condition, `yes`, `no` or `depends on the target`, then its words, a nested
       condition indented one step; a `no` line in the danger tone. Under the lines, `Full report`, a
-      toggle shown selected while open, folds the answer's whole report as indented JSON; a new answer comes with it shut. A refused ask says why in the
+      toggle shown selected while open, folds the answer's whole report as indented JSON; a new answer
+      comes with it shut. A refused ask says why in the
       danger tone. The answer holds only for the state it was asked on; any change drops it.
     - **Step** (6.2b): what the last step did. Before the first step one plain line says to take
       one; past 400 steps one plain line says Step is off and to jump to a checkpoint, with no ask.
       Otherwise a heading `Step N` (with the step's command and outcome once told), the time the
       ask took (marked slow past 2 s, never hidden), then three headed lists, each with its count:
       the facts it changed (`<key> <from> → <to>`), the quests it changed, and every rule whose
-      trigger matched: its ref, a button opening its sheet when the last story names its file, then its verdict, the verdict alone in the danger tone when the rule did not
+      trigger matched: its ref, a button opening its sheet when the last story names its file, then its
+      verdict, the verdict alone in the danger tone when the rule did not
       fire; with no sheet, one plain line of both, wholly in the danger tone when it did not fire. An empty list shows `none`; the
       rules show `asking…` until the answer comes, then `none matched`. It asks once per step; a
       step taken with the notebook shut still pairs with the state before it. A refused ask says
@@ -1275,7 +1278,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Picks.** An enum or a boolean is one button per option, a union one button per branch
     (named by its title, a `$ref` by its definition's; else its value of the key that is a distinct
     constant in every branch; else its one required key; else its type, when the branches differ
-    only by type; else its own constant; a name two branches share, or none, is `option n`), the present one picked (for a union whose branches carry a
+    only by type; else its own constant; a name two branches share, or none, is `option n`), the
+    present one picked (for a union whose branches carry a
     constant `type` or `in`, the branch its value names); a press writes it, and a union then
     shows the picked branch's own fields. A union offers only the branches the compiler takes in
     the file's kind, plus the one present (slice 5.3); a switch is one write that sets the new tag
@@ -1330,7 +1334,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       [`world_card.ts`](../../kernel/ts/play/world_card.ts)). A field naming a room, an
       item, a person or a transport (`pickable` in `world_card.ts`; in a list such as `rooms` or
       `allies`, each item's field) offers the keys the latest good compile holds of that kind that
-      this file may name: any room, and no other area's item, person or transport (`reachable`). An exit's `to` names a room. With none known (no compile yet) the field
+      this file may name: any room, and no other area's item, person or transport (`reachable`). An exit's `to`
+      names a room. With none known (no compile yet) the field
       is free text and refuses nothing. Whatever the count, such a field refuses at the field, as below, never at the
       sheet's top; only its picks differ. Pick order (loka-hcnlh.128): first what the room the
       player stands in holds (a person or item field: its people and items; a room field: that
@@ -1452,7 +1457,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   A JSON dialogue's `def:<file>` sheet is [the generic sheet](#author-mode-dev-only) with its
   `choices` drawn by a block of its own; every write runs and refuses as the generic sheet's do.
   Looks: [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
-  - **Gate.** Before a dialogue write is sent it is checked against the compiler's dialogue rules: a write that would add a refusal is not sent, and its reason shows on the
+  - **Gate.** Before a dialogue write is sent it is checked against the compiler's dialogue rules: a write that would add a
+    refusal is not sent, and its reason shows on the
     sheet's refusal line as any refused write's does. A write the rules cannot judge goes to the
     server, which validates it.
   - **Choices.** One folded block per choice, in the file's order, named by its key; last, a
@@ -1561,7 +1567,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     Back or a row closes it; focus then follows the stack rule (the sheet under it, else what had
     focus before the first sheet).
   - **Rows.** At most 50, ranked: a label starting with the query, then a label holding it, then a
-    detail holding it, rows matching nothing dropped (a line's label is its key). The rows are every command, the definitions (`<key> · <name> ·
+    detail holding it, rows matching nothing dropped (a line still to write ranked by its key alone), ties in this
+    order: every command, the definitions (`<key> · <name> ·
     <kind>`), `/find`'s text keys (`<words> · <key>`, asked once per typing pause) and the lines
     still to write, read as Checks reads them (`<key>: unwritten · <file>`, never `~`, ruling 9);
     a query starting `~` narrows to those; then the Story's rows. A row runs as the Builder gesture it names: a command
