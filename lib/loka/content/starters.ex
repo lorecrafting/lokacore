@@ -1,4 +1,4 @@
-# size: allow 350, the area folder lookups (a room or starter file in any areas/<area>/), --extends and a cutscene's .cut join the starter writer
+# size: allow 355, the area folder lookups (a room or starter file in any areas/<area>/), --extends and a cutscene's .cut join the starter writer
 defmodule Loka.Content.Starters do
   @moduledoc """
   `bin/loka new <kind> <name>`: writes a compiling starter for one source kind with every line a
@@ -77,11 +77,12 @@ defmodule Loka.Content.Starters do
     end
   end
 
-  # A cutscene's steps are its `.cut` beside its JSON (CutFiles): one `~` paragraph, never rewritten.
+  # A cutscene's steps are its `.cut` beside its JSON (CutFiles): one `~` paragraph, never rewritten;
+  # a JSON that still holds its steps keeps them (a `.cut` beside them fails the compile).
   defp cut({:ok, paths}, dir, "cutscene", own, hook) do
     path = Path.join(dir, Path.rootname(own) <> ".cut")
 
-    if File.exists?(path) do
+    if File.exists?(path) or is_map_key(Area.read(Path.join(dir, own)), "steps") do
       {:ok, paths}
     else
       hook.(path, nil)
