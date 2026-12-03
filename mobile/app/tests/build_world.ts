@@ -132,7 +132,6 @@ test('a person with a dialogue choice is added', CASE, async () => {
     'the dialogue, spoken by the person',
   );
   await opened(talk);
-  await sheet(p).getByRole('button', { name: 'choices', exact: true }).click();
   await sheet(p).getByRole('textbox', { name: 'Choice key' }).fill('ask');
   await wrote(
     () => sheet(p).getByRole('button', { name: 'Add choice' }).click(),

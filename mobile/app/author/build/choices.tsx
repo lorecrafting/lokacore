@@ -96,7 +96,7 @@ function listed(
         c,
         false,
         () => choice(at, [...path, k], doc, k, c, caps, read),
-        heading(k, c),
+        heading(k, c, read),
       ),
     ),
     adder(at, path, all),
@@ -133,10 +133,14 @@ function adder(at: At, path: (string | number)[], all: Record<string, Obj>) {
 }
 
 /** A choice's heading: its label's words, an unwritten one a blank line (ruling 9), then its key. */
-function heading(k: string, c: Obj) {
+function heading(k: string, c: Obj, read: (file: string) => unknown) {
   const label = c.label;
+  // a string label is a text.json key: its words, the key itself until the catalogue is read
+  const text = typeof label === 'string' ? (read('text.json') as Obj | undefined) : undefined;
   const words = String(
-    label && typeof label === 'object' ? ((label as Obj).prose ?? '') : (label ?? ''),
+    label && typeof label === 'object'
+      ? ((label as Obj).prose ?? '')
+      : (text?.[label as string] ?? label ?? ''),
   );
   const blank = !words || unwritten(words);
   return [
@@ -225,7 +229,7 @@ function link(
   const key = id(at, path);
   const to = c[f] as string | undefined;
   const keys = named('dialogue', known.nodes);
-  // book-ui.md:1530-1531: the dialogues in name order, `end` after them
+  // `end` first, not last (book-ui.md:1490): a field shows only its first SHORT picks
   const pick = ordered(
     'dialogue',
     keys.filter((t) => !Object.hasOwn(known.unlinkable, t)),
@@ -234,7 +238,7 @@ function link(
     known.rooms,
     known.here(),
   );
-  pick.keys.push('end');
+  pick.keys.unshift('end');
   const send = (t: string, busy: string) => {
     const why = refuseLink(f, t, c, doc, keys, known.unlinkable);
     return why ? void tell(why) : set(at, path, t, busy);

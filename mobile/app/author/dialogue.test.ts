@@ -22,6 +22,7 @@ const settle = async () => {
 
 const files = new Map<string, unknown>([
   ['cartridge.json', { requires: { capabilities: {} } }],
+  ['text.json', { 'x.c': 'Take the bounty' }],
   ['npcs/smith.json', { room: 'r' }],
   ['dialogues/side_set.json', { entry: false, prompt: 'side.p', choices: {} }],
 ]);
@@ -63,7 +64,14 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
   }
   const file = decodeURIComponent(path.split('file=')[1]);
   return files.has(file)
-    ? [200, { bytes: JSON.stringify(files.get(file)), sha256: 'S', kind: file.split('/').at(-2) }]
+    ? [
+        200,
+        {
+          bytes: JSON.stringify(files.get(file)),
+          sha256: 'S',
+          kind: file === 'text.json' ? 'text' : file.split('/').at(-2),
+        },
+      ]
     : [404, null];
 }
 story(
@@ -313,13 +321,14 @@ test('an Add refused after newer typing keeps the newer key; Add again writes it
   );
 });
 
-// Breaks: a choice folded or headed by its key alone, or an unwritten label drawn as `~` (ruling 9)
+// Breaks: a choice folded or headed by its key alone (or by a text.json key, not its words), or an unwritten label drawn as `~` (ruling 9)
 // rather than said unwritten.
 test('every choice is drawn open under its label; an unwritten one says so', async () => {
   const s = await sheet({
     choices: {
       a: { label: { prose: 'Hello there' }, narration: 'x.n' },
       b: { label: '~', narration: '~' },
+      c: { label: 'x.c', narration: 'x.n' },
     },
   });
   const said = s
@@ -331,9 +340,21 @@ test('every choice is drawn open under its label; an unwritten one says so', asy
       said.includes('unwritten choice'),
       said.includes('~'),
       s.shown().some((x) => x.key === `${s.file}:["choices","b","narration"]`),
+      said.includes('Take the bounty'),
     ],
-    [true, true, false, true],
+    [true, true, false, true, true],
   );
+});
+
+// Breaks: `end` listed after the dialogues, so a world with more than six (world.tsx SHORT) folds
+// it under "N more" and a choice cannot be made to end the talk in one press.
+test('then offers end among its first picks however many dialogues the world has', async () => {
+  const was = known.nodes;
+  known.nodes = [...'abcdefg'].map((k) => ({ kind: 'dialogue', ref: `c:dialogue/${k}` })) as any;
+  const s = await sheet(ONE);
+  const end = s.shown().some((b) => b.props?.accessibilityRole === 'button' && b.key === 'end');
+  known.nodes = was;
+  assert.ok(end);
 });
 
 // Breaks: a choice with no then said to end the talk when the dialogue goes back to its choices, or
