@@ -161,6 +161,9 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 
 - `form.tsx` `shop` (loka-hcnlh.127): `'needs an item this person holds and one resource that never recovers'`,
   the reason Add shop is greyed when the seed could not name the offer's item or the paid resource.
+- `value.tsx` `value` (loka-hcnlh.142): `Person, line N` (`npc:`, the Builder's word for an NPC),
+  `With, line N` (`with:`, a second speaker; the line's own word), `Then, line N` (`then:`). Not
+  `Next scene`: a `then:` names a dialogue (a nested set's has no scene file) or `end`.
 
 ## Settled
 

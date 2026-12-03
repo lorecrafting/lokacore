@@ -1523,6 +1523,15 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     P`, `Move up page P`, `Move down page P`, `Join page P`, `Remove page P`; each later line `Split
     page P at line N`. An act the shown bytes refuse is greyed with its reason and sends nothing.
     Each act is one `/restructure` and one Undo.
+  - **A line's value** (loka-hcnlh.142). An open `npc:`, `with:` or `then:` row draws, under its
+    acts, one long-list pick (the generic sheet's World block, loka-hcnlh.128) of the keys `/set`
+    takes ([cartridge, Author preview](cartridge.md#author-preview)): a person for `npc:` and
+    `with:`, named and ordered as that pick names and orders a person; for `then:` a dialogue or
+    `end`, each named by its story name, else its key, in name order. Captioned `Person, line N`,
+    `With, line N`, `Then, line N` (never `Next scene`: a `then:` names a dialogue, a nested set's
+    with no scene file, or `end`). Its current value is picked as the long-list pick shows the
+    present one. A pick, or an exact key typed and left, is one `/set` and one Undo; a refused
+    `/set` shows as other Build refusals. A closed row, or a line with no such value, draws none.
   - **Keys** (rulings §5). With focus on a row or its acts, never inside an input: Alt-ArrowUp and
     Alt-ArrowDown move the line (or page), Alt-Enter opens Add. After a move the row keeps focus
     and its acts stay open at its new place; an added row takes focus at its `~` field.
