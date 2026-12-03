@@ -1,9 +1,11 @@
 // Build's hooks on the author preview's page (docs/rnd/in-game-builder-mode-2026-11-19.md decision
 // 5, slice 6.4): the author routes' fetch, the Book's palette as the --loka-<role> variables ink()
 // reads (build.ts), a double-click outside Build opening a line's
-// field, and the walk keys. panel.tsx starts it only in the author preview.
+// field, the walk keys and the strip redraw that recounts Checks' `here`. panel.tsx starts it only in
+// the author preview.
 import { pagePaper, paletteNear, step, textField, walk } from '../prose_rules.ts';
-import { building, opens, walkable } from './field.tsx';
+import { boxes, building, opens, walkable } from './field.tsx';
+import { strip } from './source.ts';
 
 export async function api(path: string, sent?: object): Promise<[number, any]> {
   const init = sent && { method: 'POST', body: JSON.stringify(sent) };
@@ -20,6 +22,11 @@ function reapply() {
   const book = document.querySelector('[data-testid="loka-book"]') ?? document.body;
   for (const [role, ink] of Object.entries(paletteNear(pagePaper(book))))
     document.documentElement.style.setProperty(`--loka-${role}`, ink);
+  // the text keys the page draws, a choice's label and the open field's line too (badge's `here`):
+  // a walk step or a focus move changes none
+  const keys = new Set(boxes.keys());
+  if (keys.size !== strip.drawn.size || [...keys].some((k) => !strip.drawn.has(k)))
+    ((strip.drawn = keys), strip.redraw());
 }
 function onKey(e: KeyboardEvent) {
   const asked = walk(e, typing(e.target));
@@ -61,5 +68,7 @@ export function start() {
     observer?.disconnect();
     cancelAnimationFrame(frame); // a frame already asked for would repaint after the stop
     frame = 0;
+    strip.drawn = new Set(); // no page counted: no `here`
+    strip.redraw();
   };
 }

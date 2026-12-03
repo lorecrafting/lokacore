@@ -229,7 +229,7 @@ const sheetChips = (wide: boolean, top?: string) => (
       ? columnChip(builder.notebook !== undefined)
       : cloneElement(pad(CONTENTS.contents, 'contents', top), CHIP)}
     {pad(MAP.map, 'map', top)}
-    {pad(badge(heard), 'checks', top)}
+    {pad(badge(heard, strip.drawn), 'checks', top)}
     {lastGood(heard)}
   </>
 );
