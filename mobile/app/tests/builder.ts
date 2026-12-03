@@ -88,13 +88,18 @@ after(async () => {
   rmSync(join(app, artifact, '..'), { recursive: true, force: true });
 });
 
+/** Waits until the watcher has printed nothing for 2.5 s: a write's compile, and the reload it
+ * brings, are over. */
+export async function quiet() {
+  const asked = performance.now() + 1500; // a write's compile prints within this
+  await wait(() => performance.now() > asked && performance.now() - said > 2500, 'a quiet watcher');
+}
 export const file = (rel: string) => JSON.parse(readFileSync(join(cart, rel), 'utf8'));
 /** The Book at `width` with Build on, its first room drawn. */
 export async function book(width: number) {
   // A case's last write compiles (or its Hold releases on close) after the case: let that reload
   // land on no page, not on this one mid-case.
-  const asked = performance.now() + 1500; // a write's compile prints within this
-  await wait(() => performance.now() > asked && performance.now() - said > 2500, 'a quiet watcher');
+  await quiet();
   const p = await browser.newPage({ viewport: { width, height: 800 } });
   await p.goto(`${url}?dev=1`, LONG);
   await p.getByRole('switch', { name: 'Build' }).click(LONG);
