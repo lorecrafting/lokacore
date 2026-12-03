@@ -11,6 +11,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
 - [Review: retire tools/author-panel, Build is the only authoring surface (PR #860, loka-hcnlh.35, 6.8)](2026-12-03-hcnlh35-retire-panel-review.md): **APPROVE**
+- [Review: Build's Checks badge page count `· M here` (PR #862, loka-hcnlh.147)](2026-12-03-hcnlh147-page-count-review.md): **CHANGES REQUIRED**
 - [Review: Book UI ruling, a `.scene` line's value pick in Build (PR #859, loka-hcnlh.142)](2026-12-03-hcnlh142-scene-value-pick-spec-review.md): **APPROVE WITH NOTES**
 - [Review: Build picks a .scene line's npc:/with:/then: value via /set (PR #858, loka-hcnlh.142)](2026-12-03-hcnlh142-scene-set-review.md): **APPROVE WITH NOTES**
 - [Review: an unanswered gesture write puts back nothing (PR #857, loka-hcnlh.140)](2026-12-03-hcnlh140-lost-gesture-review.md): **APPROVE WITH NOTES**
