@@ -50,11 +50,11 @@
 ## Re-check at `e1c151ae34cea06b2d5a18d120e26faed0febe86`
 
 - CI at the head: ci, book-e2e and graph-diff all succeeded.
-- Verdict: **APPROVE WITH NOTES**. B1 is fixed; N1, N3 and N4 stay open as nits, and N2 is settled by #864's rule.
+- Verdict: **APPROVE WITH NOTES**. B1 is fixed. N1, N3 and N4 stay open as nits (N4's preset now sits in `openNamed`, `roomedit.tsx:168`). N2 is settled by #864's rule.
 - Each disposition was checked with a hand mutant in a throwaway worktree, then reverted. The clean run of the four files passed 53/53.
   - **B1, fixed.** `roomedit.tsx:178-184` wraps `ed.grow` in `openNamed`, which returns nothing, so `run()` sees no refusal. Red control: putting back `run(() => ed.grow(...))` fails `roomedit.test.ts` "＋ grows a new room…" (no refusal shown, the chip, the `def:` sheet on top). The default fake answers with `files`.
   - **#864 rule (the Room sheet's ＋ opens the new room named).** `openNamed` (`roomedit.tsx:167-169`) is shared by `map.tsx:227` and `room.tsx:211`. Back is not unit-tested; `tests/phone.ts:263` presses it after ＋ south.
-  - **#864 S1 (press).** `mapcontrols.tsx:34` clears on press-out only a name that a hold set. Red control: an unconditional press-out fails `map.test.ts` test 13 ("a click keeps a hover's name").
+  - **#864 S1 (press).** `mapcontrols.tsx:34` clears on press-out only a name that a hold set. Red control: an unconditional press-out fails `map.test.ts` "a held, hovered or focused control shows its name…".
   - **#864 S2 (Undo dims).**
     - The strip's Undo (`Build.tsx:194-196`) goes through `io.post`. Red control: back to `api!` fails `mapedits.test.ts` "the strip's Undo of a field write dims…".
     - Recent's Undo (`recent.tsx:46-52`) goes through `io.post`. Red control: back to `known.api!` fails `notebook.test.ts` "the edges…".
