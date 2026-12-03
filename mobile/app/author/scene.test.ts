@@ -491,7 +491,7 @@ test('an indented then: under a choice offers named dialogues and end, no NPC; M
   const all = await drawn(() => lines(file), file, 5);
   const offered = all.filter((x) => x.props?.accessibilityState?.selected !== undefined);
   const want = ['farewell', 'Market', 'end'].map((k) => named(all, k)); // name order, end last
-  const caption = all.some((x) => x.props.accessibilityLabel === 'Then, line 5');
+  const caption = all.some((x) => x.props?.children === 'Then, line 5'); // visible text, not only the input's label
   assert.deepEqual([caption, offered.map(lit), offered], [true, [true, false, false], want]);
   await press(named(all, 'Market'));
   assert.deepEqual(sent, [['/set', { file, line: 5, was: '  then: farewell', value: 'market' }]]);

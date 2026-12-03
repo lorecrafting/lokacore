@@ -1,8 +1,9 @@
 // A `.scene` line's `npc:`, `with:` or `then:` value, picked in place in Build (loka-hcnlh.142).
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import { picks, VALUE, type Verb } from '../../../../kernel/ts/play/scene_lines.ts';
 import { reachable } from '../../../../kernel/ts/play/world_card.ts';
 import { space } from '../../book/tokens.ts';
+import { LABEL } from './form.tsx';
 import { ordered } from './refs.ts';
 import { known } from './room.tsx';
 import { ed, run } from './roomedit.tsx';
@@ -33,6 +34,7 @@ export function valued(file: string, text: string, n: number, indent: number) {
   if (verb === 'then') pick.keys.push('end');
   return (
     <View style={{ paddingLeft: space.md * indent /* mutate-skip: layout only */ }}>
+      <Text style={LABEL}>{WORDS.value(verb as Verb, n)}</Text>
       {field(
         `set:${file}:${n}`,
         WORDS.value(verb as Verb, n),
