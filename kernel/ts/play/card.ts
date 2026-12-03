@@ -4,7 +4,7 @@
 // value-to-ops, refusal-to-field and registry-to-menu step is a plain function here.
 import { PICK_NAMES } from './rules.ts';
 import { change, type Op, type Step } from './edit_model.ts';
-import type { Surfaces, Ui } from './ui_schema.ts';
+import type { Ui } from './ui_schema.ts';
 import { minimal } from './seed.ts';
 
 type Obj = Record<string, unknown>;
@@ -160,7 +160,7 @@ export function fieldErrors(diagnostics: Diagnostic[], rel: string): Errors {
 /** The registry's fields of `kind` the definition does not have yet: the card's add menu. */
 export function addable(
   kind: string,
-  registry: Record<string, Surfaces>,
+  registry: Record<string, unknown>,
   doc: unknown,
   revealed: string[],
 ): string[] {
@@ -175,7 +175,7 @@ export function addable(
 export function hidden(
   ui: Ui,
   kind: string,
-  registry: Record<string, Surfaces>,
+  registry: Record<string, unknown>,
   doc: unknown,
   revealed: string[],
 ): Ui {
@@ -355,7 +355,7 @@ export { allowed, awaits, blocked, gate, type Blocked };
  * (UNDECLARED_CAPABILITY); none until cartridge.json is read. */
 export const cardMenu = (
   kind: string,
-  registry: Record<string, Surfaces>,
+  registry: Record<string, unknown>,
   doc: unknown,
   revealed: string[],
   cart: { requires?: { capabilities?: object }; world?: Record<string, unknown> } | undefined,

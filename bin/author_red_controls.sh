@@ -5,11 +5,12 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
-mkdir -p "$root/bin" "$root/stub" "$root/tools/author-panel/node_modules"
+mkdir -p "$root/bin" "$root/stub"
 cp "$here/author.sh" "$root/bin/author.sh"
 printf '#!/bin/sh\nexit 3\n' > "$root/stub/mise"
 chmod +x "$root/stub/mise"
 export LOKA_DEV_CARTRIDGE=artifact.json
+export LOKA_PREVIEW_PORT=1 # nothing listens on port 1: a running author.sh on 19006 does not end the controls early
 expect() { # label, status (or any nonzero: the exit trap's kill 0 can end it as 143), text
   [ "$got_status" != 0 ] && { [ "$2" = any ] || [ "$got_status" = "$2" ]; } && grep -q "$3" "$root/err" ||
     { echo "author control failed ($1): status $got_status, wanted $2 with '$3'" >&2; cat "$root/err" >&2; exit 1; }

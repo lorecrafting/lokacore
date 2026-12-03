@@ -52,7 +52,7 @@ export const WORDS = {
   setLevel: 'Set level',
 };
 const NAME = /^[a-z0-9][a-z0-9_-]{0,63}$/; // kernel/ts/play/live.ts NAME
-const START = 'loka.editor.start'; // the panel's pinned start (tools/author-panel/src/shell.ts START)
+const START = 'loka.editor.start'; // the pinned start checkpoint's storage key
 
 /** panel.tsx's paths for this game (placeHooks), the Hold and the stream's last message (Build.tsx). */
 export type Hooks = {

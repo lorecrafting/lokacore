@@ -22,8 +22,7 @@
 # docs/MECHANICS-TOOLBOX.md), most of which add no capability of their own.
 #
 #   elixir bin/toolbox_page.exs [--check [rows.json [toolbox.md [toolbox.gen.json
-#     [registry.json [baseline.txt [main_baseline.txt [parity.json [todo.txt
-#     [main_todo.txt]]]]]]]]]]
+#     [registry.json [parity.json [todo.txt [main_todo.txt]]]]]]]
 defmodule SchemaPath do
   # The {field, subschema} pairs a node offers, through $ref (not partial.*), branches and
   # array or map members.
@@ -221,7 +220,7 @@ editor_cell = fn
       k == p or String.starts_with?(k, p <> "."),
       v <- ~w(create edit delete),
       uniq: true,
-      do: if(row[v] == "generic", do: "generic", else: "bespoke")
+      do: if(row["book"][v] in ["generic", "generic.tsx"], do: "generic", else: "bespoke")
     )
     |> Enum.sort()
     |> Enum.join(", ")
@@ -286,8 +285,8 @@ md =
       "source-schema paths (`<kind>.<field>`, `cartridge.world.<field>`); engine-only rows need no",
       "declaration. The **sampler** is the smallest cartridge that uses it; every cartridge compiles in",
       "`kernel/ts/test/longwait_property.test.ts`. The **showcase** is the toolbox showcase district",
-      "that shows it in play. The **editor** column says whether the inspector draws its declarations",
-      "with a hand-built card (`bespoke`) or the schema-generated one (`generic`). Row ids are stable keys.",
+      "that shows it in play. The **editor** column says whether Build draws its declarations",
+      "with a hand-built sheet (`bespoke`) or the generic sheet (`generic`). Row ids are stable keys.",
       "",
       "| Id | What it does | You declare | Editor | Sampler | Showcase | Mechanics |",
       "|---|---|---|---|---|---|---|"

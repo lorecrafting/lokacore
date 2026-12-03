@@ -1,5 +1,5 @@
 // Author preview only (`?dev=1` on the web dev cartridge; never the pinned save): my place and the bridge
-// tools/author-panel drives over postMessage (clock, checkpoints, facts, quests, trace, each line's source;
+// an author page drives over postMessage (clock, checkpoints, facts, quests, trace, each line's source;
 // docs/system/cartridge.md#author-preview), all through the kernel's paths: skewed clocks, replayed `invoke`.
 import { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
@@ -10,7 +10,6 @@ import {
   advanced,
   asRefs,
   dropStep,
-  isCheat,
   recording,
   replay,
   sendCheat,
@@ -181,29 +180,7 @@ function jumpTo(steps: Step[], { session, startOver }: Tools, checkpoint = place
   restorePlace(game);
 }
 
-// The panel protocol: the panel says hello (and after every Book reload, answered by `ready`), the
-// Book posts its state on every session update and answers `trace` (an Alt-clicked Book line opens
-// its source itself: build/source.ts). Only a local page may drive it: the panel's page and the Book's are different ports.
-const LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
-type Asked =
-  | { op: 'hello' }
-  | { op: 'advance'; minutes: number }
-  | { op: 'jump'; steps: Step[] }
-  | { op: 'drop' }
-  | { op: 'trace'; id: number }
-  | Cheat;
-const OPS = new Set([
-  'hello',
-  'advance',
-  'jump',
-  'drop',
-  'trace',
-  'go_to_room',
-  'set_fact',
-  'set_level',
-]); // any other local window is not the panel
-let panel: { to: Window; origin: string } | undefined;
-const tell = (sent: object) => panel?.to.postMessage({ loka: 'author', ...sent }, panel.origin);
+// The Book's state as the notebook's readers show it (build/reading.tsx).
 const stateOf = (game: Opened) => ({
   // The words a collision cost, and whether the page draws them now: `onPage` is what decides
   // whether clearing `seen` per render would be enough (docs/rnd/line-key-binding-2026-11-15.md).
@@ -220,19 +197,15 @@ const stateOf = (game: Opened) => ({
   facts: factRows(game.facts(), canon().facts),
   shown: shown(game.view().view, played(game)!.text, canon(), game.entityIds(), game.roomIds()),
 });
-// A click on a Book line selects its definition in the panel; Alt-click (Option-click) also opens
-// its source in the owner's editor (build/source.ts; the Book posts /open itself, no relay).
+// Alt-click (Option-click) on a Book line opens its source in the owner's editor (build/source.ts).
 const onClick = (e: MouseEvent) => {
-  const line = clicked(seen, said, (e.target as HTMLElement).textContent ?? '');
-  if (line.key) tell({ select: line.key });
-  build?.altClick(e, line);
+  build?.altClick(e, clicked(seen, said, (e.target as HTMLElement).textContent ?? ''));
 };
 // Through `played`, so an accepted cheat is a recorded step `bin/loka check` replays.
 const askCheat = (game: Opened, cheat: Cheat) =>
   (placeNote = sendCheat(played(game)!, cheat, canon().manifest, place.stopped?.note));
 const heard = (message: Message) => build?.hear(message);
 const loaded = { sha256: chapter.sha256, at: Date.now() }; // this Book's load (timings.ts loadOf)
-const NO_STEPS = 'Place: that checkpoint has no steps list; nothing changed.';
 const placeHooks = (game: Opened, latest: { current: Tools }) => ({
   ...{ game, canon, loaded, state: () => stateOf(game) }, // ghost lines', See as's, Timing's, readers'
   place: () => ({ steps: place.steps, refused, checkpoint: place.checkpoint }),
@@ -255,34 +228,14 @@ export function useAuthorPanel(tools: Tools, game: Opened | undefined) {
   latest.current = tools;
   useEffect(() => {
     if (!devClock || !game) return;
-    const state = () => tell({ state: stateOf(game) });
-    const onMessage = (e: MessageEvent<Asked>) => {
-      if (!LOCAL.test(e.origin) || !e.source || !OPS.has(e.data?.op)) return;
-      panel = { to: e.source as Window, origin: e.origin }; // a cross-origin window is never `instanceof Window`
-      if (e.data.op === 'hello') build?.recount(); // a new panel missed the `~` counts
-      if (e.data.op === 'trace') return void tell({ trace: game.trace(), id: e.data.id });
-      if (e.data.op === 'advance') advance(e.data.minutes, game);
-      if (isCheat(e.data)) askCheat(game, e.data);
-      if (e.data.op === 'jump' && Array.isArray(e.data.steps))
-        return jumpTo(e.data.steps, latest.current, e.data.steps); // the new game posts its state
-      if (e.data.op === 'jump') placeNote = NO_STEPS; // checked before the start over wipes the save
-      if (e.data.op === 'drop' && refused !== undefined)
-        return jumpTo(dropStep(place.steps, refused), latest.current);
-      state();
-    };
-    window.addEventListener('message', onMessage);
     document.addEventListener('click', onClick, true);
     // Bindings are per page: a wording drawn here must not cost a later page its field.
-    const unsubscribe = game.subscribe((u) => (nextPage(seen), build?.updated(u), state()));
+    const unsubscribe = game.subscribe((u) => (nextPage(seen), build?.updated(u)));
     redrawBook = () => latest.current.redraw({});
     const unlisten = listen((message) => (heard(message), redrawBook())); // a text overlay redraws in place
-    const stop = build?.start(tell);
+    const stop = build?.start();
     build?.place(placeHooks(game, latest));
-    if (panel) state();
-    else if (window.parent !== window)
-      window.parent.postMessage({ loka: 'author', ready: true, sha256: chapter.sha256 }, '*');
     return () => {
-      window.removeEventListener('message', onMessage);
       document.removeEventListener('click', onClick, true);
       unsubscribe();
       unlisten();

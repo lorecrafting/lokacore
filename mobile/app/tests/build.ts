@@ -1,6 +1,6 @@
 // size: allow 325, a test suite (one Chrome, its servers started once), not app source
-// npm run test:build (loka-hcnlh.33): the author panel's browser cases kept for the in-game builder
-// (tools/author-panel/test/panel.test.ts and map.test.ts; the others retire in the 6.6a PR's table).
+// npm run test:build (loka-hcnlh.33): the in-game builder's browser cases (ported from the retired
+// author panel's panel.test.ts and map.test.ts).
 // It compiles a copy of toolbox_showcase with `bin/loka dev --watch`, serves the author preview on
 // free ports, and drives the Book with Build on in stable Chrome at 390 and 1280 px, as phone.ts does
 // in WebKit. Each case writes the copy, so the cases run in order and put back what they change.

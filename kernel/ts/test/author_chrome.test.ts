@@ -1,9 +1,6 @@
-// The editor chrome's two checks (docs/design/editor-chrome-rulings.md): every text role reads on
-// every ground in both schemes, and no panel code holds a raw colour, so tokens.ts stays the one
-// source. Each check runs first on a planted violation (its red control).
+// The editor chrome's contrast check (docs/design/editor-chrome-rulings.md): every text role reads
+// on every ground in both schemes. It runs first on a planted violation (its red control).
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { test } from 'node:test';
 import { chrome } from '../../../mobile/app/book/tokens.ts';
 
@@ -48,23 +45,4 @@ test('every chrome text role reads on every ground in light and dark', () => {
   );
   assert.deepEqual(short('light', chrome.light, chrome.area.light), []);
   assert.deepEqual(short('dark', chrome.dark, chrome.area.dark), []);
-});
-
-const PANEL = join(import.meta.dirname, '../../../tools/author-panel/src');
-const HEX = /#[0-9a-f]{3,8}\b/gi;
-/** Each raw hex colour in panel code, as `file: #hex`. */
-const rawHex = (files: [string, string][]) =>
-  files.flatMap(([f, text]) => (text.match(HEX) ?? []).map((h) => `${f}: ${h}`));
-
-// Breaks: a component or stylesheet in the panel writes a colour by hand, so it misses the dark
-// scheme and drifts from tokens.ts.
-test('no panel code holds a raw hex colour', () => {
-  assert.deepEqual(rawHex([['planted.tsx', "<b style={{ color: '#c00' }} />"]]), [
-    'planted.tsx: #c00',
-  ]);
-  const files = readdirSync(PANEL, { recursive: true, encoding: 'utf8' })
-    .filter((f) => /\.(tsx?|css)$/.test(f))
-    .map((f) => [f, readFileSync(join(PANEL, f), 'utf8')] as [string, string]);
-  assert.ok(files.length > 10, `read the panel's files (${files.length})`);
-  assert.deepEqual(rawHex(files), []);
 });

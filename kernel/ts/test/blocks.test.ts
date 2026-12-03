@@ -102,7 +102,7 @@ test("an NPC's fight rows are its own target's", () => {
 // Break: an hour's room key (a lone room, a case list's fallback) stays free text, or the
 // walker's other branches (a walking case, a case's own room picker) lose their claims.
 test("an hour's room keys are drawn by the room picker", () => {
-  const hour = uiSchema('npcs', npcs, defs, {}).daily_schedule.additionalProperties;
+  const hour = uiSchema(npcs, defs).daily_schedule.additionalProperties;
   const ui = roomPicks(hour);
   assert.equal(ui.anyOf[0]['ui:field'], 'DefinitionRef');
   assert.equal(ui.anyOf[3].items.anyOf[0]['ui:field'], 'DefinitionRef');

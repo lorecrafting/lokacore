@@ -1,4 +1,4 @@
-// The World card's writes (tools/author-panel/src/edit/cards/World.tsx): its form's draft goes
+// The World card's writes (kernel/ts/play/world_card.ts): its form's draft goes
 // through the card's diff into POST /change on cartridge.json and resources.json, then /undo.
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';

@@ -1,6 +1,6 @@
 // The editor's create, edit and delete for every kind of the card registry
-// (kernel/ts/play/registry.json), each through the route the panel sends it on
-// (write.ts /new as App.tsx's palette, /change as a card's add menu, /delete as author.ts drop()),
+// (kernel/ts/play/registry.json), each through the route the builder sends it on
+// (write.ts /new as its palette's New, /change as the generic sheet's add menu, /delete as drop.ts),
 // on a scaffolded cartridge that must compile after each step (docs/rnd/gui-editor-design-2026-11-04.md).
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -28,7 +28,7 @@ import { writer } from '../play/write.ts';
 
 const play = (f: string) => JSON.parse(readFileSync(join(REPO, 'kernel/ts/play', f), 'utf8'));
 const registry: Record<string, unknown> = play('registry.json');
-const offered: string[] = play('new.json'); // the palette's New kinds (shell.ts)
+const offered: string[] = play('new.json'); // the palette's New kinds (palette.ts)
 const kinds = [...new Set(Object.keys(registry).map((k) => k.split('.')[0]))];
 const ROWS = ['facts', 'resources', 'attributes']; // write.ts: root files of keyed rows
 // Kinds the editor rightly has no verb for, each with why.

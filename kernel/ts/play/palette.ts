@@ -1,6 +1,5 @@
-// The Cmd-K palette's model, shared by the panel (tools/author-panel/src/palette.tsx) and the
-// Builder (mobile/app/author/build/palette.tsx): the command rows, the rows over definitions and
-// text keys, and their ranking. Tested from kernel/ts/test/palette.test.ts.
+// The Cmd-K palette's model, drawn by the Builder (mobile/app/author/build/palette.tsx): the
+// command rows, the rows over definitions and text keys, and their ranking. Tested from kernel/ts/test/palette.test.ts.
 
 import { fromRef, type Item } from './storylist.ts';
 import NEW from './new.json' with { type: 'json' };

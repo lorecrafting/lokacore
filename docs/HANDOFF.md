@@ -34,7 +34,7 @@ tests ported; kernel tests off the panel except author_shell, author_chrome, edi
 The todo baseline is **empty**.
 
 **Next, in order:** the watcher fix and #825 (6.6a); .84; then **6.7, the owner's walk** (`.34`, with the
-wording pass right before it), and 6.8 (`.35`, retire the panel) after the owner's yes. Follow-ups (not
+wording pass right before it), and 6.8 (`.35`, retire the panel; PR open). Follow-ups (not
 blocking 6.7): `.91` (Join long-list pick), `.79`, `.82`, `.86`,
 `loka-exv3r`, older P3 nits. Retro beads awaiting the owner: `loka-td9on`, `loka-h7vmp`, `loka-zzgsf`,
 `loka-h4i51`, `loka-rndo7` (`br list -l housekeeping`).
@@ -44,20 +44,20 @@ window (no Tools-tab preview unless the walk shows a need); the wording pass hap
 walk (labels listed on `loka-hcnlh.19`).
 
 **Owner check open:** the iPhone check of #803 (leave and Back, app switch, reload). The owner's server was
-restarted from main 99fcc3165 on 2026-11-27 (`bin/author.sh cartridges/prologue --lan`, ports 19005-19009).
+restarted from main 99fcc3165 on 2026-11-27 (`bin/author.sh cartridges/prologue --lan`, ports 19005-19008).
 
 ## Direction
 
 - **The in-game builder is the authoring track** (owner-approved 2026-11-19, epic **`loka-hcnlh`**,
   design `docs/rnd/in-game-builder-mode-2026-11-19.md`): every panel function moves into the game
-  screen (Build mode), responsive phone to desktop, **100% parity**, then `tools/author-panel` is
-  deleted. Until parity the panel takes fixes only. Unwritten lines never show `~` to the owner (ruling 9).
+  screen (Build mode), responsive phone to desktop, **100% parity**; the author panel was deleted in
+  slice 6.8 (`loka-hcnlh.35`), so Build is the only authoring surface. Unwritten lines never show `~` to the owner (ruling 9).
   No builder for players unless hosted.
 - **Pro low-token workflow** (owner 2026-11-07, cap raised 2026-11-25): at most two
   developers at a time, on non-overlapping slices; a fresh reviewer per slice (docs/WORKFLOW.md).
 - **The prologue is v1.** The owner builds Part 1 in `cartridges/prologue/` (**uncommitted on purpose**;
   three rooms and a test item so far). Start: `bin/author.sh cartridges/prologue`; restart after each merge.
-  **Give the owner http://localhost:19009 (panel) or http://localhost:19006/?dev=1 (the Book with Build).**
+  **Give the owner http://localhost:19006/?dev=1 (the Book with Build).**
   Never 19007: that is Metro's raw port, with no isolation headers, so the save fails there (#769).
 - **The owner writes every player-facing word**; agents use `~`. Polish feedback goes to Beads under
   loka-wfrgk; fixes batch on the owner's go; blockers are fixed at once.
@@ -108,7 +108,7 @@ corrected the same way (`village_regard`, `mill_gate` did not exist). Grep the r
      (it is security work).
    - Brief the developer to browser-check every acceptance line at 390 px before handback (retro `loka-p971b`
      item 4).
-2. **The panel smoke flake `loka-wfrgk.127`** (palette Undo) still costs reruns; the map-test flake is fixed (#780).
+2. **The panel smoke flake `loka-wfrgk.127`** (palette Undo) ends with the panel (6.8); the map-test flake is fixed (#780).
 3. Builder follow-ups (small, dev-only):
    - `loka-hcnlh.9`: a failed hold request is silent.
    - `loka-hcnlh.11`: the field's E5 overlap and silent failures, the 1.4 nits, and Esc focus.
@@ -137,13 +137,8 @@ History lives in git and `docs/reviews/`; these four are live constraints, not a
   no `plural` never groups — its kind would be its name alone, and two items can share a name and differ in state.
   A row-level consume control was declined; the item page's offered action is the same verb with the existing
   confirmation/refusal/narration routing.
-- **`#756` (`wfrgk.89` item 1):** `useCard`'s `back()` resets only the draft it was clicked on, and only once
-  the server says it wrote. `post()`'s `onOk` runs **before** `load()`, because the reload is what rebases the
-  draft onto the undone file — reset after it and an edit typed during the round trip is erased unsent.
-  `tools/author-panel/test/undo.test.ts` holds the two breaks; the panels share one cartridge copy, so a test
-  that writes `mass_grams` must read its current value first, not hard-code one.
 - **`#750` (`wfrgk.100.8`):** measured **12** same-room shared wordings, all item variant families.
-  `bin/measure_collisions.mjs` still cannot get past the showcase's tutorial overlay.
+  The measuring script drove the retired panel and was deleted with it (6.8).
 
 **15 `loka-ni2zd.*` slices deferred to 2027-01-01**; `.1` (plan runner) stays open as the reopen point.
 
@@ -194,9 +189,8 @@ owner guide: [polish tour](design/polish-tour.md). Screenshots: Playwright needs
   draft in the worktree also stops it (remove it, rerun). A conflict after another merge goes back to the developer as
   "merge origin/main, no rebase" (force-push is forbidden). Review records sit on local `review-<PR>` branches and are
   carried by `after_merge`; a second record for the same PR is cherry-picked onto `review-<PR>` first.
-- Mutation runs in a throwaway worktree need node_modules (root, `kernel/ts`, `tools/author-panel`) and `deps` linked and
-  `_build` copied, else every row is BASELINE-RED; panel rows often stay BASELINE-RED there, so hand mutants in the slice
-  worktree cover them.
+- Mutation runs in a throwaway worktree need node_modules (root, `kernel/ts`) and `deps` linked and
+  `_build` copied, else every row is BASELINE-RED.
 - Subagents work only in their own worktrees under `~/dev/worktrees.noindex`. A fresh worktree runs **its own**
   `bin/worktree_setup.sh`, from inside it: main's copy sets up main.
   The load gate refuses spawns at load 8 or more: wait with a background until-loop, never bypass. Kill orphaned

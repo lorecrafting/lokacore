@@ -120,7 +120,7 @@ test('a tap opens the source words in place, Enter sends them, links still play'
 
 // Breaks: a field left open (a notice, then a page change) refusing every later tap, or keeping
 // the Hold after it lost focus; Build turned off leaving the field open; an emptied field writing a
-// blank line instead of its notice (ported from tools/author-panel/test/words.test.ts:115).
+// blank line instead of its notice (ported from the retired author panel's words.test.ts).
 test('a field left open blocks nothing and holds only while focused', async () => {
   const press = line(page(LINKED)).props.onPress;
   const input = await opened(LINKED, at(LINKED));

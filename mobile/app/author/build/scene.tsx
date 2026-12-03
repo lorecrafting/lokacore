@@ -1,7 +1,7 @@
 // A scene's rows in Build (slice 5.2, docs/design/scene-structure-rulings.md §1, §3-§5): a `.scene`
 // file's lines and a `.cut` file's pages, each with its acts through one `/restructure`, refused as
 // scene()/cut() refuse them on the bytes shown (a refused act is greyed with why and sends nothing);
-// and a modal scene's trigger and treatment (scene_trigger.ts, the panel's ModalScene). Labels are
+// and a modal scene's trigger and treatment (scene_trigger.ts). Labels are
 // placeholders.
 import { Pressable, Text, View } from 'react-native';
 import {

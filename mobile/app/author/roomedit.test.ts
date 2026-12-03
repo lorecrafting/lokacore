@@ -238,7 +238,7 @@ test('Move to area sends the area as shown, or the typed one; an empty field is 
   );
 });
 
-// Breaks (ported from the panel's tools/author-panel/test/mapwire.test.ts:87): Join writing one face
+// Breaks (ported from the retired author panel's mapwire.test.ts): Join writing one face
 // only or the wrong way back, needing layout cells or one level (map.ts toward), offering a taken
 // side, or writing an exit to a room that is not there.
 test('Join writes the exit and its way back, up to down, with no layout; an unknown room refuses', async () => {

@@ -133,7 +133,7 @@ compiled artifact is checked again when loaded ([loader](system/cartridge.md#art
 
 ## Preview an edit
 
-The writer's loop (watcher, Book preview, panel) is in [writing the game](guides/writing-the-game.md);
+The writer's loop (watcher, Book preview, Build) is in [writing the game](guides/writing-the-game.md);
 its rules are the [author preview](system/cartridge.md#author-preview). Release, test and e2e builds
 always use the pinned chapter ([`metro.config.js`](../mobile/app/metro.config.js),
 [`bin/loka dev`](../kernel/ts/play/author.ts)).

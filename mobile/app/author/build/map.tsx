@@ -141,7 +141,8 @@ function lift(e: Pe, cancelled = false) {
   if (tap) put(pointer(e.nativeEvent, e.currentTarget));
 }
 /** A tap on an empty cell, in Move… or with an unplaced room selected, sets the room there; on an
- * empty map it lays every room out (mapedit `first`, as the panel's drop). A room takes its own tap. */
+ * empty map it lays every room out (mapedit `first`: `bin/loka new layout`, the first room sorted at
+ * 0,0,0). A room takes its own tap. */
 function put(p: Point) {
   const r = chosen();
   if (!r || (r.at && mode !== 'move')) return;
