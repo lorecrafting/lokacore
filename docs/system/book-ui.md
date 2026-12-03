@@ -961,7 +961,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   A strip a touch target tall sits above the Book, outside its page and chrome row, in the Book's
   current palette, night included, as do its sheets. It carries the Build switch (a switch named `Build`, its on state shown by more
   than colour) and a polite live status: `Held · N waiting` while the server holds compiles, else
-  nothing. Last on the strip (6.2a), after its buttons, the last compile's timing: `<kind> <compile> +
+  `Building…` from a Build write (any but a line's words, which show at once, Confirming above) until
+  the server's next message, else nothing. From that write to that message the Book under the strip
+  stays drawn and pressable but dims, Held or not (audit F3.5). Last on the strip (6.2a), after its buttons, the last compile's timing: `<kind> <compile> +
   <publish> [+ <load>] = <total> ms`, marked over budget by colour and by its spoken name (`Last edit
   timing, within|over <budget> ms`); a Book opened with no compile since shows none. Turning Build on or off changes no game state; leaving Build closes every sheet. A
   builder field holds compiles from its focus to its commit (Enter, blur, a picker closing) and
@@ -1026,7 +1028,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   ruling 7](../rnd/in-game-builder-mode-2026-11-19.md)). Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Sheets.** A sheet has a Back button, the breadcrumb of the sheets under it (their titles
-    joined ` › `), and its title, a header that takes focus whenever a new sheet comes on top; its
+    joined ` › `), and its title, a header that takes focus whenever a new sheet comes on top (but a
+    map `＋`'s new room, whose `name` field takes it, Build map below); its
     body scrolls, from its start when it comes on top. Sheets stack, at most four: opening a fifth
     replaces the top one (the palette excepted, below), opening one already lower moves it to the top, and Back closes only the
     top one (a Flow walk first steps back along its trail, Flow walk below). Closing the last returns focus to what opened the first. The stack and the top
@@ -1418,15 +1421,19 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     follows the current room until a level step; Go there makes it follow again, refitted.
   - **Controls.** A row above the drawing: `⌃` `⌄` step up or down a level, fitted; they show only
     when the placed rooms span levels, and at the top (bottom) level `⌃` (`⌄`) is disabled. `−` `+`
-    zoom about the drawing's centre; `⤢` fits. A one-finger drag on empty ground pans, two fingers
+    zoom about the drawing's centre; `⤢` fits. Each is a touch target named `Level up`, `Level down`,
+    `Zoom out`, `Zoom in`, `Fit`, and (audit F3.3) shows that name in dim label type at the row's
+    left when it is held (a hold never presses it), hovered or focused; it clears when the hold
+    ends, the pointer leaves or focus leaves, never on a press. A disabled control shows none. A one-finger drag on empty ground pans, two fingers
     pinch about their midpoint, and on the web the wheel zooms about the cursor. The view never
     leaves the level: at least one cell of it stays on screen.
   - **Touch** (designer ruling, 2026-11-24, after Map's touch-sized dots; the PM may overrule).
     Every room box is a button at least a touch target in both axes: its target is its whole cell,
     centred on its box. The least zoom, `⤢` and the first fit included, makes a cell a touch target
     wide, so no two targets overlap and fitting never shrinks a box below one. A fit leaves one
-    cell round the level's rooms, so while the fit is shown a selected room's `＋` handles (Edits
-    below) are on the ground, whichever room is selected after it. A level that does not fit at that zoom, that cell
+    cell round the level's rooms, so while the fit is shown the `＋` handles (Edits below) are on the
+    ground, whichever room has them after it. Nothing on the drawing, a box, line or `＋`, draws over
+    the ground's rule (audit F3.1). A level that does not fit at that zoom, that cell
     included, is shown at it, centred on the selected room when it is on the level, else on the
     current room when that room is on the level, else on the level's middle, and the author pans. A press on a room that moves past a
     tap's slop pans and selects nothing.
@@ -1439,8 +1446,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Edits** (slice 4.3). After `Sheet` the bar carries `Join…` (when the room is on the level
     shown), `Move…` (when it is placed), `Area…`, and `＋ up` `＋ down` for each free side up or
     down. On the drawing a `＋` sits in each free cell north, east, south or west of the selected
-    room; a side is free when the room has no exit that way and no room holds the cell. A tap on
-    `＋` grows `room_<n>` there, in the room's area, with the exit and its way back, and selects it.
+    room, else (nothing selected, audit F3.1) of the current room when it is on the level shown; a side is free when the room has no exit that way and no room holds the cell. A tap on
+    `＋` grows `room_<n>` there, in the room's area, with the exit and its way back, selects it,
+    and opens its `def:` sheet on top with focus in its `name` field (audit F3.4); Back returns to
+    the map. The Room sheet's `＋ <dir>` opens nothing.
     - `Join…` and `Move…` arm the map: the bar's words read `<key> — tap a room to join` or
       `<key> — tap an empty cell`, read politely when they change; its acts are `Cancel` alone and
       the `＋` hide. In Join… a tap on another room writes the exit toward it (the larger offset's

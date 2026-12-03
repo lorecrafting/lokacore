@@ -167,6 +167,12 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 - `build.ts` `badge` (loka-hcnlh.147): `` `${m} here` ``, after `N unwritten`, only when M and N
   are both nonzero (`Checks · 41 unwritten · 5 here`); `here` is this page. Rule:
   [Book UI, Checks](../system/book-ui.md#author-mode-dev-only).
+- `strip.tsx` `building` (loka-hcnlh.134): `Building…`, the strip's live status from a Build write
+  (any but a line's words) until the server's next message; `Held · N waiting` wins the text. Rule:
+  [Book UI, Build](../system/book-ui.md#author-mode-dev-only).
+- `map.tsx` control names (loka-hcnlh.134): no new words; the controls' existing names (`Level up`,
+  `Level down`, `Zoom out`, `Zoom in`, `Fit`) now also show beside them. Rule: [Book UI, Build
+  map](../system/book-ui.md#author-mode-dev-only).
 
 ## Settled
 
