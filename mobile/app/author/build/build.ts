@@ -106,12 +106,16 @@ const field = (d: Diagnostic) =>
  * take (unconfirmed), then the unwritten ones. Ruling 9: an unwritten line is never shown as `~`. */
 export function checks(m: Pick<Message, 'diagnostics' | 'unconfirmed' | 'placeholders'>): Check[] {
   return [
-    ...((m.diagnostics ?? []) as Diagnostic[]).map((d) => ({
-      label: [d.rel?.replace(/\.json$/, '') ?? 'cartridge', field(d), plain(d.words)]
-        .filter(Boolean)
-        .join(': '),
-      ...(d.rel && { file: d.rel, at: steps(d.path ?? '', d.rel) ?? undefined }),
-    })),
+    ...((m.diagnostics ?? []) as Diagnostic[]).map((d) => {
+      const at = d.rel && steps(d.path ?? '', d.rel);
+      return {
+        label: [d.rel?.replace(/\.json$/, '') ?? 'cartridge', field(d), plain(d.words)]
+          .filter(Boolean)
+          .join(': '),
+        ...(d.rel && { file: d.rel }),
+        ...(at && { at }),
+      };
+    }),
     ...(m.unconfirmed ?? []).map(({ key }) => ({ label: `${key}: not confirmed`, key })),
     ...Object.keys(m.placeholders ?? {}).map((key) => ({ label: `${key}: unwritten`, key })),
   ];
