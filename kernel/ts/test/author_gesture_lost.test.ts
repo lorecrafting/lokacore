@@ -13,33 +13,47 @@ const start: MapRoom = {
   title: 'start',
   exits: [],
 };
+const fetchLost = () => Promise.reject(new TypeError('Failed to fetch'));
 
-/** An editor whose `/new` answers and whose `/change` fails as `fails` does; the routes it was sent. */
-function made(fails: () => Promise<never>) {
+/** Makes an NPC whose `/new` answers, then `/change` answers as `change` does and the room's source as
+ * `source` does; the routes sent and the editor. */
+async function made(
+  change: () => Promise<{ ok: boolean; told: unknown }>,
+  source = async () => ({ bytes: '{}', sha256: 'was' }),
+) {
   const sent: string[] = [];
   const ed = editor({
     post: async (route) => {
       sent.push(route);
       if (route === 'new') return { ok: true, told: { id: 5, files: ['npcs/npc_1.json'] } };
       if (route === 'undo') return { ok: true, told: { id: 7 } };
-      return fails();
+      return change();
     },
-    source: async () => ({ bytes: '{}', sha256: 'was' }),
+    source,
   });
-  return { sent, done: ed.made(start, 'npcs', 'npc_1') };
+  await assert.rejects(ed.made(start, 'npcs', 'npc_1'));
+  return { sent, ed };
 }
 
-// Breaks: a fetch that never answered (TypeError) taken as a refusal, so the gesture's Undo deletes
-// the NPC its `/new` made (Build's palette and Contents then never show it).
-test('an unanswered call puts back nothing', async () => {
-  const { sent, done } = made(() => Promise.reject(new TypeError('Failed to fetch')));
-  await assert.rejects(done, /Failed to fetch/);
+// Breaks: a fetch that never answered (TypeError) taken as a refusal, so the gesture's put-back deletes
+// the NPC its `/new` made (Build's palette and Contents then never show it); or the gesture left out of Undo.
+test('an unanswered call puts back nothing and leaves the gesture to Undo', async () => {
+  const { sent, ed } = await made(fetchLost);
+  assert.deepEqual(sent, ['new', 'change']);
+  assert.deepEqual(ed.last(), [5]);
+});
+
+// Breaks: an ok status whose body was cut off (the Book's api answers null) taken as a refusal.
+test('an ok answer without a body puts back nothing', async () => {
+  const { sent } = await made(async () => ({ ok: true, told: null }));
   assert.deepEqual(sent, ['new', 'change']);
 });
 
-// Breaks: every rejection taken as unanswered, so a refusal leaves the gesture half written.
-test('a refused call still puts back the calls before it', async () => {
-  const { sent, done } = made(() => Promise.reject(new Error('npcs/npc_1.json: not found')));
-  await assert.rejects(done, /not found/);
-  assert.deepEqual(sent, ['new', 'change', 'undo']);
+// Breaks: every rejection taken as unanswered, so a refusal or a failed read leaves the gesture half written.
+test('a refused call or a failed read still puts back the calls before it', async () => {
+  const refused = await made(() => Promise.reject(new Error('npcs/npc_1.json: not found')));
+  assert.deepEqual(refused.sent, ['new', 'change', 'undo']);
+  assert.equal(refused.ed.undoable(), 0);
+  const unread = await made(fetchLost, fetchLost);
+  assert.deepEqual(unread.sent, ['new', 'undo']);
 });
