@@ -820,7 +820,7 @@ reads it and nothing runs it in CI.
   stands at genesis or birth; a plan is fought one member at a time (a pack's assistance is
   whatever the round code does). ponytail: no flee, consumables, spells, statuses or gear sweeps;
   the authored `rating` field (study L5) is not read.
-- **A weapon under test** (`--wield <item key>`, the panel's item card): every fight is fought
+- **A weapon under test** (`--wield <item key>`, Build's Run fights on a weapon's item sheet): every fight is fought
   with that cartridge item in its own slot and its `weapon.skill` acquired, so the report answers
   "what does this weapon do to my odds" (§4.2's Combat numbers block, beside the item). The key is
   the item's bare name (`iron_sword`, not the full ref); it is not a matrix axis — levels and
@@ -969,7 +969,7 @@ loopback-only author API (`LOKA_AUTHOR_PORT`, default 19008) that the preview pr
 with it set fails to build, and the app throws when the dev cartridge flag reaches a non-`__DEV__`
 build. The author tools below are reachable only in that bundle (a production export keeps a few dead strings) and change no protocol, save or kernel_api.
 
-- **Numbers.** The panel's Numbers tab and `bin/loka sim <cartridge dir>` ([`sim.ts`](../../kernel/ts/play/sim.ts)) report, read-only: each pool over game hours under the [measured-flows](#measured-flows-balance-tool-2) worker, XP per level with the kills that pay for it, and the [fight matrix](#fight-matrix-and-encounter-rating-balance-tool-7) (`GET /__author/numbers`; an NPC card's Run fights asks `GET /__author/fights`, the fight rows alone, without the minutes the pacing sim takes). Each report runs in a child process killed at a limit; one that does not finish says so. Nothing is written to the source tree.
+- **Numbers.** The Notebook's Tools tab Numbers and `bin/loka sim <cartridge dir>` ([`sim.ts`](../../kernel/ts/play/sim.ts)) report, read-only: each pool over game hours under the [measured-flows](#measured-flows-balance-tool-2) worker, XP per level with the kills that pay for it, and the [fight matrix](#fight-matrix-and-encounter-rating-balance-tool-7) (`GET /__author/numbers`; a person's sheet's Run fights asks `GET /__author/fights`, the fight rows alone, without the minutes the pacing sim takes). Each report runs in a child process killed at a limit; one that does not finish says so. Nothing is written to the source tree.
 - **Roam.** `bin/loka roam <cartridge dir> [--runs N] [--steps M] [--seed S]`
   ([`roam.ts`](../../kernel/ts/play/roam.ts)) plays the shipped cartridge at random through the real
   authority and reports what no path reached — reactions, choices, quests, scenes and story points —
@@ -982,7 +982,7 @@ build. The author tools below are reachable only in that bundle (a production ex
 - **Lines sheet.** `bin/loka lines <cartridge dir> [--speaker <key>] [--csv]`
   ([`lines.ts`](../../kernel/ts/play/lines.ts)) lists every text key of the compiled cartridge as
   one row — its words, its speaker (a dialogue's or scene's `npc`) or else the node that owns it, the
-  source `file:line` it is written on, its gate in the panel's own sentence form
+  source `file:line` it is written on, its gate in the sentence form Build shows a gate in
   ([`why_words.ts`](../../kernel/ts/play/why_words.ts)), the `~` flag, and its byte length — as CSV
   or JSON, for proofreading an area in order. Nothing is written to the source tree.
 - **Keep my place.** The preview records each input the Book sends that the session saved (the
@@ -997,7 +997,7 @@ build. The author tools below are reachable only in that bundle (a production ex
   `bin/loka check` does, so a recording replays alike in both, but for one budget; a release is untouched.
   The browser refuses one advance over 3000 game minutes, on record and on replay, because delivery
   is synchronous and its cost follows game time (loka-wfrgk.55); `bin/loka check` replays off the
-  browser with no budget, so a step it passes can be refused in the panel.
+  browser with no budget, so a step it passes can be refused in the Book.
 - **Fast loop.** A `text.json` save is pushed to the open page as a text overlay before its
   compile and shows at once: no compile, reload or replay. The compile still runs after it and
   reports its diagnostics to the page; an edit whose compiled cartridge differs from the page's
@@ -1013,8 +1013,8 @@ build. The author tools below are reachable only in that bundle (a production ex
   `checkpoints/<name>.json` (`{"steps": [...]}`, the same steps as keep my place, versioned with
   the cartridge; a name is `[a-z0-9_-]+`, never a path). The watcher reads and writes them
   (`GET /__author/checkpoints`, `GET|PUT /__author/checkpoints/<name>`); the compiler and the
-  watcher's rebuild skip the directory. The panel lists them; jumping to one starts the game over
-  and replays it, and a refused step offers dropping it and replaying the rest. `bin/loka check
+  watcher's rebuild skip the directory. The Notebook's Tools tab lists them; Replay starts the game over
+  and replays one, and a refused step offers dropping it and going on ([Book UI](book-ui.md)). `bin/loka check
   <cartridge>` replays each one headless on a fresh session through the same replay, without the
   browser's advance budget, and exits 1 on any refusal; CI runs it for every cartridge with the directory.
 - **Build** (the Book's author mode at `?dev=1`, [`mobile/app/author/`](../../mobile/app/author/); [author mode](book-ui.md#author-mode-dev-only)): the last compile's diagnostics in plain words
@@ -1060,7 +1060,7 @@ build. The author tools below are reachable only in that bundle (a production ex
   first runs `mix loka.new cartridge` (`from` its `--from`, a listed sibling) for a free folder
   name `[a-z][a-z0-9_]{0,31}` (`mix loka.new`'s 32), refused while a write is in flight. The watcher then exits 75 and
   `bin/loka dev` restarts it on that world, remembered in `.dev-cartridge/world` for the next
-  `bin/author.sh` with no folder; journal, Hold and the panel's selection start empty.
+  `bin/author.sh` with no folder; journal and Hold start empty.
   `was` is the sha256 of the whole file (for `/edit`, the line's text): a file
   changed since answers 409 with its current bytes, and nothing is written. One path guard reads
   every path a body names: a normal relative path under the real source root (not the root as a
@@ -1088,11 +1088,11 @@ build. The author tools below are reachable only in that bundle (a production ex
   only the fields the new branch declares with the same shape (a check's `key` survives a switch of
   kind); a branch that only states which fields are required draws nothing. Adding or removing a
   check stays with the generic card, since a check needs its `failure` outcome.
-- **Go to room, set fact, set level** ([owner decision](../decisions/owner-decision-authoring-readiness-2026-10-31.md), dev@1): the panel sends them as ordinary invocations `dev_go_to_room`, `dev_set_fact` and `dev_set_level` the session decides, saves as receipts and records as steps, so a reopen and `bin/loka check` re-decide them under the fixed seed and clock and a checkpoint may hold them. Only a host with `dev` set (the preview, `bin/loka check`) reaches `stepDev`; any other host answers `unsupported_capability`, `step` answers `permission_denied`, and no cartridge action can name them. Go to room moves the body alone and is refused `invalid_state` when that would leave a world invariant wrong: already there, engaged, not standing, in water, with an escort, mount or group that would come along, on a patrol or expedition, in a modal scene or at an open choice. It runs no entry sight or arrival line. Set fact is refused `invalid_state` for a per-subject fact, a value of the wrong type or range, the value it already has, the position and scene facts, and a fact another mechanic owns. Set level writes the actor's levelling row (toolbox row 4): experience becomes the threshold of the given level (0 at level 1), and each listed attribute's allocated points become the given count. It sets the row and nothing more, like the other cheats that set state: no gained, level up or death penalty line, and no `level_reached`, so no level reaction springs. It is refused `not_found` for an attribute the cartridge does not declare, and `invalid_state` with no levelling, a level above the last threshold's, a count below the points already allocated, more points than the level grants, or the row it already holds. The panel states each refusal in one plain sentence.
+- **Go to room, set fact, set level** ([owner decision](../decisions/owner-decision-authoring-readiness-2026-10-31.md), dev@1): the Notebook's Tools tab sends them as ordinary invocations `dev_go_to_room`, `dev_set_fact` and `dev_set_level` the session decides, saves as receipts and records as steps, so a reopen and `bin/loka check` re-decide them under the fixed seed and clock and a checkpoint may hold them. Only a host with `dev` set (the preview, `bin/loka check`) reaches `stepDev`; any other host answers `unsupported_capability`, `step` answers `permission_denied`, and no cartridge action can name them. Go to room moves the body alone and is refused `invalid_state` when that would leave a world invariant wrong: already there, engaged, not standing, in water, with an escort, mount or group that would come along, on a patrol or expedition, in a modal scene or at an open choice. It runs no entry sight or arrival line. Set fact is refused `invalid_state` for a per-subject fact, a value of the wrong type or range, the value it already has, the position and scene facts, and a fact another mechanic owns. Set level writes the actor's levelling row (toolbox row 4): experience becomes the threshold of the given level (0 at level 1), and each listed attribute's allocated points become the given count. It sets the row and nothing more, like the other cheats that set state: no gained, level up or death penalty line, and no `level_reached`, so no level reaction springs. It is refused `not_found` for an attribute the cartridge does not declare, and `invalid_state` with no levelling, a level above the last threshold's, a count below the points already allocated, more points than the level grants, or the row it already holds. The Tools tab states each refusal in one plain sentence.
 - **Still to write.** A text value with a line that trims to `~` is a placeholder, in JSON or in
-  a scene file. The panel and
-  `bin/loka todo <cartridge dir>` list placeholders grouped by the beat (file) that owns them with
-  word counts of what is written. A release compile refuses a cartridge with placeholders
+  a scene file. `bin/loka todo <cartridge dir>` lists placeholders grouped by the beat (file) that
+  owns them with word counts of what is written; Build's Checks lists each file still holding one,
+  with its count. A release compile refuses a cartridge with placeholders
   unless `--allow-placeholders` is given: one `placeholder_text` per key, at the source file and
   line that wrote it (the scene or JSON file of an inline word, else `text.json`). Only a line that
   trims to `~` alone holds a place: a line that begins `~` and has words after it (`~See the

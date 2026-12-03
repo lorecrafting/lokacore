@@ -998,8 +998,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     confirmed`, `<key>: unwritten`. A row whose key this page draws as a field closes every open
     sheet (on a phone one left open would cover the line) and opens that field; any other key opens its source, a refusal its file, both leaving the sheet
     open; a refusal with no file is plain text, not a control. No rows: one line, `Nothing to
-    check.` (placeholder words, the owner's to replace). Below them (6.3a, the panel's Still to
-    write), one row per source file still holding `~` (GET `/todo`, asked again per compile),
+    check.` (placeholder words, the owner's to replace). Below them (6.3a), one row per source file still holding `~` (GET `/todo`, asked again per compile),
     naming the file, its count of `~` lines still to write, and its placeholder lines in dim under it;
     the file opens its source. `Nothing to check.` shows only when both lists are empty.
   - **Keep-my-place notice.** While the replay of the recorded path stands refused, a second strip
@@ -1017,20 +1016,20 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     replaces the top one (the palette excepted, below), opening one already lower moves it to the top, and Back closes only the
     top one (a Flow walk first steps back along its trail, Flow walk below). Closing the last returns focus to what opened the first. The stack and the top
     sheet's scroll survive a reload; leaving Build closes every sheet.
-  - **Sheet foot** (6.2b, the panel's source footer). A sheet that draws one source file (a Room,
+  - **Sheet foot** (6.2b). A sheet that draws one source file (a Room,
     Person or Item sheet) ends its body with that file's path; a sheet titled by its path (the
     generic sheet) or drawing no single file has none. Above it (6.3a, §4.9) every sheet of one
     deletable definition (Room, Person, Item, and the generic sheet of a file under a folder; never
     a root file) ends with `Delete <key>`, as Room sheet edits run it.
-  - **Sheet head** (parity gaps, loka-hcnlh.71; the panel's inspector header). Once a story has arrived, a sheet of one
+  - **Sheet head** (parity gaps, loka-hcnlh.71). Once a story has arrived, a sheet of one
     definition (Room, Person, Item, and the generic sheet of a file that defines one; a bundle
     member by its ref, as it has no file of its own) starts its body, above the refusal line, with
     the definition's ref, then one line of its counts from the last story, `N unwritten · N
     diagnostics` (`1 diagnostic`) (placeholder words; both always shown, zero included), then, only when the story
     finds it unreachable from the start, an unreached line (placeholder words). Unwritten counts the
     `~` lines still to write that the definition's own file and the `text.json` keys it names hold,
-    as Checks counts a file's (6.3a), not the panel's rows of them; never `~` (ruling 9). A sheet of
-    no definition (a root file's) heads with its file's path alone, as the panel does. The head is
+    as Checks counts a file's (6.3a); never `~` (ruling 9). A sheet of
+    no definition (a root file's) heads with its file's path alone. The head is
     read only, nothing in it pressable.
   - **Two layouts** (ruling 7). Where the window holds the full page column with a docked sheet
     beside it (the page column and half of it again), the sheet docks at the Book's right edge,
@@ -1040,7 +1039,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     from full halves it, from half closes it as Back does, and a tap or Enter toggles the height.
     A sheet slides in from the side it docks on (from below on a phone); under reduced motion it
     cuts in. Closing never animates.
-  - **Wide layout** (6.5a, ruling 7; the panel's columns, column-folds). The breakpoint is Two
+  - **Wide layout** (6.5a, ruling 7). The breakpoint is Two
     layouts' (`DOCK.at`, the page column and half of it again; no other). From it:
     - **Notebook column.** The strip's `Notebook` opens the notebook as a column docked at the
       Book's left edge, half a page column wide, not modal, never in the sheet stack; pressed
@@ -1059,11 +1058,11 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       `Notebook`); open sheets stay and rise over the Book. Widening opens nothing.
     - Below the breakpoint nothing changes: the Notebook is a sheet and every sheet rises over
       the Book.
-  - **Device size** (the panel's phone and tablet sizes). The builder follows the window: a
+  - **Device size**. The builder follows the window: a
     window, or the browser's responsive device mode, at a phone's width is the phone layout (sheets rising, the Notebook a sheet),
     so no control previews the Book at a phone's width inside a wide window, where it would sit
     beside docked sheets no phone shows (designer ruling 2026-11-26; the owner may overrule).
-  - **Open source** (6.5a, the panel's source footer). At every width, never only when wide, as
+  - **Open source** (6.5a). At every width, never only when wide, as
     the changed-on-disk notice's `Open source` already is:
     - The Sheet foot's path is a button named by the path; a press asks the owner's editor to
       open that file (`/open`). A refusal shows under it, politely, until the next press: `Not
@@ -1135,7 +1134,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Story (5.4b, [builder mode §4.8](../rnd/in-game-builder-mode-2026-11-19.md#48-the-story-on-a-phone)).**
     The Notebook sheet has four tabs, `Contents`, `Story`, `World` (6.1a) and `Tools` (6.2a); the open tab is marked selected. Story
     shows the refusal line, then `Facts` and `Pacing`, then each part (`Part n Title`) with a number
-    field and `Add beat` (with the number empty it takes the outline's highest beat number + 1), its beats (`n Title`, `· unwritten` where the panel marks it `~`, `· missing`
+    field and `Add beat` (with the number empty it takes the outline's highest beat number + 1), its beats (`n Title`, `· unwritten` when it holds a line still to write, `· missing`
     when unbuilt), each beat's bound definitions, Seeds as plain lines that are not buttons, and
     `Unplaced (n)`. A row is marked built, missing or unreached, with its refusal count, and never
     `~`. Open and selected are one state: the first press on a part or beat opens and selects it, a
@@ -1144,7 +1143,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     shows its acts, in rows of their own under it. A definition offers `Go there` (the room a
     placement edge, `.room` or `.items`, joins it to; none, no Go there), `Sheet` (a room's, person's
     or item's own sheet, else its file's generic sheet), `File` (only beside a room's, person's or
-    item's own sheet: its file's generic sheet, the panel's Alt-click), `Trace` (a fact's
+    item's own sheet: its file's generic sheet), `Trace` (a fact's
     setters, then its readers, each naming a definition opening its sheet), `Consequences` and,
     for a node the Flow draws, `Flow` (the walk centred on it). A
     beat offers a title field with `Retitle` (empty removes the title), `Remove` (no confirm: the
@@ -1201,16 +1200,14 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       answer under the buttons, its key as the heading, the pressed button marked selected: one
       line per condition, `yes`, `no` or `depends on the target`, then its words, a nested
       condition indented one step; a `no` line in the danger tone. Under the lines, `Full report`, a
-      toggle shown selected while open, folds the answer's whole report as indented JSON (the panel's
-      Full report); a new answer comes with it shut. A refused ask says why in the
+      toggle shown selected while open, folds the answer's whole report as indented JSON; a new answer comes with it shut. A refused ask says why in the
       danger tone. The answer holds only for the state it was asked on; any change drops it.
     - **Step** (6.2b): what the last step did. Before the first step one plain line says to take
       one; past 400 steps one plain line says Step is off and to jump to a checkpoint, with no ask.
       Otherwise a heading `Step N` (with the step's command and outcome once told), the time the
       ask took (marked slow past 2 s, never hidden), then three headed lists, each with its count:
       the facts it changed (`<key> <from> → <to>`), the quests it changed, and every rule whose
-      trigger matched: its ref, a button opening its sheet when the last story names its file (the
-      panel's select), then its verdict, the verdict alone in the danger tone when the rule did not
+      trigger matched: its ref, a button opening its sheet when the last story names its file, then its verdict, the verdict alone in the danger tone when the rule did not
       fire; with no sheet, one plain line of both, wholly in the danger tone when it did not fire. An empty list shows `none`; the
       rules show `asking…` until the answer comes, then `none matched`. It asks once per step; a
       step taken with the notebook shut still pairs with the state before it. A refused ask says
@@ -1228,7 +1225,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       samplers' switches. Then a name field, `New blank world` and `New copy of <title>` for each
       listed world, the samplers' last and only while the fold is open.
   - **Flow walk (5.5b, [builder mode decision 9 as amended](../rnd/in-game-builder-mode-2026-11-19.md)).**
-    `flow:<ref>`, one sheet titled `Flow <key>`; not the panel's canvas shrunk. In order: the
+    `flow:<ref>`, one sheet titled `Flow <key>`. In order: the
     walk's trail, when it has more than one step (its keys joined ` › `, under the header); a
     `Filters…` fold (expanded while open), followed while shut by each filter that is on, so a
     filter hiding nodes always shows and one press turns it off; open, every Flow filter as a
@@ -1276,7 +1273,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     (a duplicate after it); a file that is itself a list has neither. Last, `Add item` appends a
     least valid item.
   - **Picks.** An enum or a boolean is one button per option, a union one button per branch
-    (named as the panel names them), the present one picked (for a union whose branches carry a
+    (named by its title, a `$ref` by its definition's; else its value of the key that is a distinct
+    constant in every branch; else its one required key; else its type, when the branches differ
+    only by type; else its own constant; a name two branches share, or none, is `option n`), the present one picked (for a union whose branches carry a
     constant `type` or `in`, the branch its value names); a press writes it, and a union then
     shows the picked branch's own fields. A union offers only the branches the compiler takes in
     the file's kind, plus the one present (slice 5.3); a switch is one write that sets the new tag
@@ -1331,8 +1330,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       [`world_card.ts`](../../kernel/ts/play/world_card.ts)). A field naming a room, an
       item, a person or a transport (`pickable` in `world_card.ts`; in a list such as `rooms` or
       `allies`, each item's field) offers the keys the latest good compile holds of that kind that
-      this file may name: any room, and no other area's item, person or transport (`reachable`,
-      the panel's list). An exit's `to` names a room. With none known (no compile yet) the field
+      this file may name: any room, and no other area's item, person or transport (`reachable`). An exit's `to` names a room. With none known (no compile yet) the field
       is free text and refuses nothing. Whatever the count, such a field refuses at the field, as below, never at the
       sheet's top; only its picks differ. Pick order (loka-hcnlh.128): first what the room the
       player stands in holds (a person or item field: its people and items; a room field: that
@@ -1342,8 +1340,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       holds the first six picks in that order (the present one, if among them, picked), then `+N more` when there
       are more. From the first keystroke until a write, or until the
       field loses focus holding its present key, the row under the field holds, first, while the
-      typed text is not empty and no key equals it, the refusal `no <kind> <text>` (the panel's
-      words, `npc` for a person); then the matches by key or name, case ignored: those equal to the text,
+      typed text is not empty and no key equals it, the refusal `no <kind> <text>` (`npc` for a
+      person); then the matches by key or name, case ignored: those equal to the text,
       then those starting with it, then the others containing it, each group in the list's order,
       at most six; then, when more match, one plain line `+N more`, N the matches not shown
       (placeholder words). An emptied field matches every key.
@@ -1427,12 +1425,12 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     - `Join…` and `Move…` arm the map: the bar's words read `<key> — tap a room to join` or
       `<key> — tap an empty cell`, read politely when they change; its acts are `Cancel` alone and
       the `＋` hide. In Join… a tap on another room writes the exit toward it (the larger offset's
-      side, east or west on a tie, as the panel's Shift-drag) and the way back; a tap on the room
+      side, east or west on a tie) and the way back; a tap on the room
       itself writes nothing and Join… stays armed. In Move… a tap on an empty cell writes the room's
       layout row; a tap on a room does nothing. A write ends the mode.
     - An unplaced room picked from its row reads `<key> — tap an empty cell`; a tap on an empty cell
-      places it there (on a map with no placed room, every room is laid out, as the panel's first
-      drop).
+      places it there (on a map with no placed room, every room is laid out, as
+      `bin/loka new layout` lays it, the first by key at 0,0,0).
     - `Area…` shows the Room sheet's Area row under the bar's words, then `Cancel`.
     - `Cancel`, Esc or the sheet closing ends a mode, writing nothing. Every act of the bar, `Cancel`
       included, shows without scrolling the sheet at half height on a phone.
@@ -1442,7 +1440,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     - A moved room's exits keep their directions: a line runs centre to centre even when the
       layout contradicts its direction ([E3a Exits](../design/editor-map-and-story-rulings.md)),
       so it may slant; a line is never hidden by a box that is not one of its two rooms.
-  - **Keys** (6.5b, the panel's map keys). While focus is on the ground or a room in it and no mode is
+  - **Keys** (6.5b). While focus is on the ground or a room in it and no mode is
     armed: an arrow selects the nearest room that way on the level shown (from the
     selection, else the current room, else the first), Enter selects, Shift-Enter is `Go there`,
     PageUp and PageDown step a level up or down (none past the last), `+` (`=`) and `-` zoom by one
@@ -1454,8 +1452,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   A JSON dialogue's `def:<file>` sheet is [the generic sheet](#author-mode-dev-only) with its
   `choices` drawn by a block of its own; every write runs and refuses as the generic sheet's do.
   Looks: [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
-  - **Gate.** Before a dialogue write is sent it is checked against the compiler's dialogue rules
-    (the panel's gate): a write that would add a refusal is not sent, and its reason shows on the
+  - **Gate.** Before a dialogue write is sent it is checked against the compiler's dialogue rules: a write that would add a refusal is not sent, and its reason shows on the
     sheet's refusal line as any refused write's does. A write the rules cannot judge goes to the
     server, which validates it.
   - **Choices.** One folded block per choice, in the file's order, named by its key; last, a
@@ -1556,14 +1553,15 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     hand against its check is rewritten silently to match, with no reason shown.
   - Labels here are placeholder words, the owner's to replace.
 - **Build: the palette and keys** (slice 6.5b, [builder mode §5, ruling 7](../rnd/in-game-builder-mode-2026-11-19.md);
-  the panel's Cmd-K palette, whose rows are `kernel/ts/play/palette.ts`'s). Looks:
+  its rows are `kernel/ts/play/palette.ts`'s). Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Opening.** While Build is on, Cmd-K (Ctrl-K) opens the palette as a sheet on top, titled
     `Commands`; its query field, not its title, takes the focus (the one exception to the header
     rule). With four sheets open it drops the lowest, never the sheet it was opened over. Esc,
     Back or a row closes it; focus then follows the stack rule (the sheet under it, else what had
     focus before the first sheet).
-  - **Rows.** At most 50, ranked as the panel's: every command, the definitions (`<key> · <name> ·
+  - **Rows.** At most 50, ranked: a label starting with the query, then a label holding it, then a
+    detail holding it, rows matching nothing dropped (a line's label is its key). The rows are every command, the definitions (`<key> · <name> ·
     <kind>`), `/find`'s text keys (`<words> · <key>`, asked once per typing pause) and the lines
     still to write, read as Checks reads them (`<key>: unwritten · <file>`, never `~`, ruling 9);
     a query starting `~` narrows to those; then the Story's rows. A row runs as the Builder gesture it names: a command
