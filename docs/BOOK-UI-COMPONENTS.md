@@ -289,7 +289,7 @@ ruled `size.rule` in `line`, its field name in `type.small` `dim`. The Build str
 keep-my-place notice, a second row of the same look): `bg`, a `size.rule` rule in `line` beneath,
 `space.md` padding and gaps; its buttons (Build, Undo, Open source, the Checks badge, the notice's
 three) `type.control` in `action`, each a touch target in both axes, no border or fill; its status
-and notices (Held, not undone, couldn't keep your place) `type.small` in `warning`. The Checks
+and notices (Held, not undone, couldn't keep your place) `type.small` in `warning`. While `Building…` shows, the Book under the strip is drawn at `opacity.disabled`. The Build map's control name (F3.3): `type.label` in `dim`, filling the controls row's left. The Checks
 sheet: `card` paper, rows `type.small` with `space.md` sides; a row that goes somewhere is a touch
 target tall in `action`, a plain row and `Nothing to check.` `fg` with `space.md` padding. Builder
 sheets (2.1): `card` paper; docked, half a `size.column` wide with a `size.rule` `line` rule on its
