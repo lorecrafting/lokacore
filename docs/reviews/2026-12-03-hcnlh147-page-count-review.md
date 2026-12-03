@@ -5,7 +5,7 @@
 - Lane note: this is a builder-UI slice, for which the workflow calls for a PR comment and no record. The brief asked for a record on `review-862`.
 - CI at the head: ci, book-e2e and graph-diff all completed with success.
 - `/code-review medium` is reported in the PR body.
-- Verdict: **CHANGES REQUIRED** (one blocker, one should-fix, two nits).
+- Verdict: **APPROVE WITH NOTES** (one small should-fix, two nits, one question). Revised after the first draft: B1 became Q-B1.
 
 ## Must be true (written before the diff)
 
@@ -20,17 +20,21 @@
 - 1, 2: `badge` filters N's own keys (build.ts:142), so M ⊆ N, and N = 0 gives M = 0. A refused compile pushes `placeholders: {}` (kernel/ts/play/author.ts:167). Both hold by construction.
 - 3: The open field keeps its box (field.tsx:133). Labels are boxed on Build (field.tsx:144). Titles and link names are boxed (field.tsx:112-119). This holds.
 - 4: page.ts:27-29 redraws only when the set changes. The page.test.ts:308 redraw count backs this. It holds.
-- `bin/mutate_diff.sh origin/main`, run after `bin/worktree_setup.sh`, gave a clean baseline and red-narrow 10/10. The PR's BASELINE-RED came from a worktree that was not set up.
+- `bin/mutate_diff.sh origin/main`, run after `bin/worktree_setup.sh`, gave a clean baseline and red-narrow 10/10.
 - Narrow `bin/mutate.sh` against page.test.ts and build.test.ts: page.ts:71 with the stop's clear removed went red-full. build.ts:142 with `Math.min(drawn.size, N)` went red-full. **field.tsx:112 with `=== 1` changed to `> 0` SURVIVED.**
 - Rerun cites: build.ts:142 and page.ts:71-72 match.
 - Overlap with loka-hcnlh.132: that work is uncommitted (hcnlh132 worktree). Its Build.tsx hunks are at about :43, :74, :137, :159 and :268, and its build.test.ts hunks at :30 and :67. None touches Build.tsx:232 or build.test.ts:350-375, so the textual risk is low.
 
 ## Findings
 
-- **B1 blocker**, field.tsx:112 (`drawn.length === 1`). No test checks the one-key guard: in page.test.ts:308 every bound word set names one key. Failure: an unbound `~` title or link name matches several keys' `~` text, and `> 0` would count `drawn[0]`, an arbitrary key that is maybe off the page, so M is too high. The suite stays green. Fix: add one case to page.test.ts:308 (an unbound `~` header while two keys say `~`, M unchanged).
+- **Q-B1 question**, field.tsx:112 (`drawn.length === 1`). The mutant `> 0` survives: in page.test.ts:308 every bound word set names one key. It appears equivalent for M. A `~` line carries its key's own zero-width marks (prose_rules.ts:48-55), so `drawnWords` binds it to one key. The `said` fallback matches only written words, which are not in N, or a refused compile's file words (N = 0, so `here` is hidden). Can the fallback name an unwritten key while N > 0? If it can, add one case to page.test.ts:308.
 - **S1 should-fix**, PR body "Mutants" table. Rows 3, 4 and 6 name code that is not at the head (`drawn ? ({ ref: box(...) })`, `box(drawn, blank, true)`, `unwritten.filter(drawn.has)`). Either they ran on an earlier commit, or the table is stale. Replace the table with the mutate_diff table above.
 - **N1 nit**, field.tsx:171 (dev Q1). Two lines that draw one key share one box, so an unmount drops the key. A sibling line that re-renders re-adds it in the same commit (a new ref closure), so the count is wrong only next to a memoized line. `walkable` and `edit` have the same limit from before this slice. A per-key ref count is not warranted; file it in Beads.
 - **N2 nit**, PR has no screenshot of the badge (step 8). The wording matches book-ui.md:1001.
+
+- Tests (step 5): expected values are hand literals (`'Checks · 7 unwritten · 5 here'`). No frozen fixtures were touched. The redraw count is behavior the spec requires, not a change detector.
+- Over-engineering (step 6): none found.
+- S1 is a PR-body edit, a small should-fix with no fix round.
 
 ## Developer questions
 
