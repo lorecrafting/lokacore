@@ -9,11 +9,9 @@ import {
   clicked,
   lost,
   nextPage,
-  shortcut,
   noFieldNote,
   oneLine,
   paletteNear,
-  relays,
   saving,
   step,
   tagged,
@@ -60,27 +58,6 @@ test('walk keys wrap, and stay out of text fields and Cmd, Ctrl, Alt', () => {
   assert.equal(walk(key('toString'), false), undefined);
 });
 
-// Breaks: the panel keeps a walk key after a button click took the focus, relays a key typed in
-// its own field, or relays Enter on a control (the Book opens a line while the control acts).
-test("the panel hands the Book its walk keys and Enter, but not a field's or a control's", () => {
-  const on = (tagName: string, isContentEditable = false) => ({ tagName, isContentEditable });
-  const key = (k: string, mod = {}) => ({
-    key: k,
-    metaKey: false,
-    ctrlKey: false,
-    altKey: false,
-    ...mod,
-  });
-  assert.ok(relays(key(']'), on('BUTTON')) && relays(key('Enter'), on('BODY')));
-  assert.ok(!relays(key(']'), on('INPUT')) && !relays(key('['), on('DIV', true)));
-  assert.ok(!relays(key('Enter'), on('BUTTON')) && !relays(key('Enter'), on('TEXTAREA')));
-  assert.ok(!relays(key('Enter', { metaKey: true }), on('BODY')) && !relays(key('x'), on('BODY')));
-  assert.ok(
-    relays(key('z', { metaKey: true }), on('BUTTON')) &&
-      !relays(key('z', { ctrlKey: true }), on('INPUT')),
-  );
-});
-
 // Breaks: an engine line or a choice label gets the generic note.
 test('a line with no field says why', () => {
   assert.equal(noFieldNote('item.taken'), 'The engine writes this line.');
@@ -115,30 +92,6 @@ test('only the gated require reaches the builder', () => {
       "author/panel.tsx: process.env.EXPO_PUBLIC_LOKA_DEV_CARTRIDGE === '1' ? require('./build/Build.tsx') : undefined;",
     ],
   );
-});
-
-// Breaks: a Book Cmd-Z or walk key goes to the panel (two undos), a panel shortcut stays in the
-// Book.
-test('the Book hands the panel its shortcuts', () => {
-  const key = (k: string, mod = {}) => ({
-    key: k,
-    metaKey: false,
-    ctrlKey: false,
-    altKey: false,
-    ...mod,
-  });
-  assert.deepEqual(
-    ['k', '.', 'e', '\\', '/'].map((k) => shortcut(key(k, { metaKey: true }))),
-    ['k', '.', 'e', '\\', '/'],
-  );
-  assert.equal(shortcut(key('k', { ctrlKey: true })), 'k');
-  for (const asked of [
-    key('z', { metaKey: true }),
-    key(']'),
-    key('k'),
-    key('k', { metaKey: true, altKey: true }),
-  ])
-    assert.equal(shortcut(asked), undefined);
 });
 
 // Breaks: a click on a title cap() drew selects nothing (exact words only); Alt-click opens the

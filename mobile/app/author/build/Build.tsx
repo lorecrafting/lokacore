@@ -39,7 +39,7 @@ export { Sheet, sheets } from './sheet.tsx';
 export { drawn, unsee } from './seeas.tsx';
 export { updated } from './tools.tsx';
 export { altClick } from './source.ts';
-export { api, recount, start } from './page.ts';
+export { api, start } from './page.ts';
 export { tagged } from '../prose_rules.ts';
 const WORDS = {
   held: (n: number) => `Held · ${n} waiting`,

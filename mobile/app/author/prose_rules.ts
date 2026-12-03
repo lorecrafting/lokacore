@@ -77,26 +77,6 @@ export function walk(e: Key, typing: boolean) {
   return Object.hasOwn(asked, e.key) ? asked[e.key as keyof typeof asked] : undefined;
 }
 
-/** The editor shortcut a Book key asks the panel for (palette, Hold, open source, collapse a
- * column), or undefined: Cmd-Z and the walk keys stay the Book's. */
-export const shortcut = (e: Key) =>
-  (e.metaKey || e.ctrlKey) && !e.altKey && ['k', '.', 'e', '\\', '/'].includes(e.key)
-    ? e.key
-    : undefined;
-/** Whether the panel hands a key to the Book: a walk key or Cmd-Z, or Enter anywhere but a text
- * field or a control (whose Enter is its own). */
-export function relays(e: Key, target: Target) {
-  if ((e.metaKey || e.ctrlKey) && e.key === 'z') return !textField(target); // put back
-  if (e.key !== 'Enter') return walk(e, textField(target)) !== undefined;
-  return (
-    !textField(target) &&
-    !/^(BUTTON|A|SUMMARY)$/.test(target.tagName) &&
-    !e.metaKey &&
-    !e.ctrlKey &&
-    !e.altKey
-  );
-}
-
 /** The note under a line that opens no field: the route's refusal (or none: the engine's line). */
 export function noFieldNote(key: string | undefined, refusal?: string) {
   if (key && LINE_WORDS.has(key)) return 'The engine writes this line.';

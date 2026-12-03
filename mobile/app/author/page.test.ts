@@ -10,7 +10,7 @@ const KEY = 'room.loft.description';
 const listeners = new Map<string, (e: object) => void>();
 const vars = new Map<string, string>();
 const sent: [string, any][] = [];
-const told: any[] = [];
+let repaint = () => {}; // the MutationObserver's callback: the page changed
 let paper = 'rgb(235, 230, 215)'; // the Book page's computed background
 let focused: object | undefined;
 let on = false;
@@ -36,6 +36,13 @@ Object.assign(globalThis, {
   matchMedia: () => ({ matches: coarse }),
   requestAnimationFrame: (run: () => void) => setTimeout(run),
   cancelAnimationFrame: clearTimeout,
+  MutationObserver: class {
+    constructor(run: () => void) {
+      repaint = run;
+    }
+    observe() {}
+    disconnect() {}
+  },
   fetch: async (path: string, init?: { body: string }) => {
     if (path.includes('/edit')) await held;
     if (down) throw new TypeError('Failed to fetch');
@@ -67,7 +74,7 @@ attach({
   api,
   wrote() {},
 });
-const stop = start((m) => told.push(m));
+const stop = start();
 const tick = () => new Promise((r) => setTimeout(r));
 /** A page element as the browser hands it: an HTMLElement, a text field by its tag. */
 const el = (o: object) => Object.assign(new (globalThis as any).HTMLElement(), { tagName: 'P' }, o);
@@ -261,28 +268,24 @@ test('a Checks row whose line /open refuses says why', async () => {
 // so Build's sheets read light ink on the night page.
 test('at night the --loka-<role> variables take the night palette', async () => {
   paper = 'rgb(16, 21, 30)'; // the dark page, #10151e
-  listeners.get('focusin')!({});
+  repaint();
   await tick();
   assert.equal(vars.get('--loka-fg'), color.dark.fg);
   assert.notEqual(color.dark.fg, color.light.fg);
 });
 
-// Breaks: the panel reading `~ 0 here` outside Build on a page with `~` lines (book-ui.md:933
-// does not make the counts Build-only), or a walk key off Build focusing a line that takes none.
-test('outside Build the `~` lines are counted, but a walk key moves nothing', async () => {
+// Breaks: a walk key off Build focusing a line that takes none.
+test('outside Build a walk key moves nothing', () => {
   on = false;
   line({ children: '~' }).ref(box(0));
-  listeners.get('focusin')!({});
-  await tick();
-  assert.deepEqual(told.at(-1), { todoHere: { here: 1, at: 0 } });
   const was = focused;
   listeners.get('keydown')!(key(']'));
   assert.equal(focused, was);
 });
 
 // Breaks: `]` stepping through every line or in draw order rather than page order, the walk
-// landing nowhere (no focus, so Enter opens nothing), or the panel's counts not following it.
-test('`]` lands on the next unwritten line in page order, and the counts follow', async () => {
+// landing nowhere (no focus, so Enter opens nothing).
+test('`]` lands on the next unwritten line in page order', () => {
   on = true;
   const [low, hut, shed] = [box(0), box(2), box(1)]; // drawn in another order than the page's
   line({ children: 'A low loft.' }).ref(low);
@@ -292,39 +295,38 @@ test('`]` lands on the next unwritten line in page order, and the counts follow'
   assert.equal(focused, shed);
   listeners.get('keydown')!(key(']'));
   assert.equal(focused, hut);
-  listeners.get('focusin')!({});
-  await tick();
-  assert.deepEqual(told.at(-1), { todoHere: { here: 2, at: 2 } });
   listeners.get('keydown')!(key('}'));
   assert.equal(focused, low, '`}` steps through written lines too, wrapping');
 });
 
-// Breaks: the panel's shortcuts (Cmd-K and the rest) dying while the Book has the focus.
-test('Cmd-K on the Book goes to the panel, not the browser', () => {
+// Breaks: the page swallowing a browser key with nothing to hand it to (loka-hcnlh.35 S1).
+test("with Build off, Ctrl-K and Cmd-. stay the browser's", () => {
+  on = false;
   let prevented = false;
-  listeners.get('keydown')!({
-    ...key('k'),
-    metaKey: true,
-    preventDefault: () => (prevented = true),
-  });
-  assert.deepEqual([told.at(-1), prevented], [{ shortcut: 'k' }, true]);
+  for (const k of ['k', '.'])
+    listeners.get('keydown')!({
+      ...key(k),
+      ctrlKey: true,
+      preventDefault: () => (prevented = true),
+    });
+  assert.equal(prevented, false);
 });
 
-// Breaks: stop() leaving a frame it already asked for, which then tells the panel stale counts.
+// Breaks: stop() leaving a frame it already asked for, which then repaints after the stop.
 test('a stop cancels the frame already asked for', async () => {
-  listeners.get('focusin')!({}); // `}` moved the focus to a written line: the counts change
-  const before = told.length;
+  paper = 'rgb(235, 230, 215)'; // the day page: a repaint would set the light ink
+  repaint();
   stop();
   await tick();
-  assert.equal(told.length, before);
+  assert.equal(vars.get('--loka-fg'), color.dark.fg);
 });
 
 // Breaks: stop() leaving `frame` set, so after a restart no frame is ever asked for again and the
-// palette and counts stop following the page.
+// palette stops following the page.
 test('after a stop and a new start, a repaint still sets the palette', async () => {
-  const again = start(() => {});
+  const again = start();
   paper = 'rgb(235, 230, 215)'; // back to the day page
-  listeners.get('focusin')!({});
+  repaint();
   await tick();
   assert.equal(vars.get('--loka-fg'), color.light.fg);
   again();
