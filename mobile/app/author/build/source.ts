@@ -16,8 +16,9 @@ export async function openSource(sent: Sent) {
     return WORDS.refused((e as Error).message); // the server down
   }
 }
-/** The strip's refusal line, until the next open from the strip's routes; Build.tsx draws it. */
-export const strip = { note: '', redraw: () => {} };
+/** The strip's refusal line, until the next open from the strip's routes, and the text keys the
+ * page drew when page.ts last counted them (Checks' `here`); Build.tsx draws both. */
+export const strip = { note: '', drawn: new Set<string>(), redraw: () => {} };
 /** Opens `sent` and says a refusal on the strip: Alt-click's route, and Cmd-E's. */
 export const openFromStrip = (sent: Sent) =>
   openSource(sent).then((note) => ((strip.note = note), strip.redraw()));

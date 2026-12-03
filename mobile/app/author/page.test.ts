@@ -57,6 +57,8 @@ Object.assign(globalThis, {
 });
 const { api, start } = await import('./build/page.ts');
 const { attach, changed, go, line, shut } = await import('./build/field.tsx');
+const { badge } = await import('./build/build.ts');
+const { strip } = await import('./build/source.ts');
 const seen = new Map([
   ['A low loft.', KEY],
   ['~', 'room.hut.description'],
@@ -297,6 +299,53 @@ test('`]` lands on the next unwritten line in page order', () => {
   assert.equal(focused, hut);
   listeners.get('keydown')!(key('}'));
   assert.equal(focused, low, '`}` steps through written lines too, wrapping');
+});
+
+// Breaks: `here` counting every unwritten key (the total's) or only the lines `]` walks (a
+// choice's label, an open field's line), or recounted (the strip redrawn) on a walk step, an open or
+// a Cancel rather than when the page's lines change.
+test("Checks' `here` counts the page's unwritten keys, recounted only when its lines change", async () => {
+  on = true;
+  let redraws = 0;
+  strip.redraw = () => void redraws++;
+  const m = {
+    placeholders: {
+      'room.hut.description': '',
+      'room.shed.description': '',
+      'room.cellar.description': '',
+      'dialogue.d.choices.c.label': '', // a choice's label: in its card, not walked
+    },
+  };
+  seen.set('~\u200b', 'dialogue.d.choices.c.label');
+  seen.set('~\u200c\u200c', 'room.cellar.description');
+  const [low, hut, shed, label, cellar] = [
+    line({ children: 'A low loft.' }),
+    line({ children: '~' }),
+    line({ children: '~\u200c' }),
+    line({ children: '~\u200b' }),
+    line({ children: '~\u200c\u200c' }),
+  ];
+  [low, hut, shed, label].forEach((l, i) => l.ref(box(i)));
+  const settle = async () => (repaint(), await tick());
+  await settle();
+  const here = 'Checks · 4 unwritten · 3 here';
+  assert.equal(badge(m, strip.drawn), here);
+  const before = redraws;
+  listeners.get('keydown')!(key(']'));
+  await settle();
+  hut.onPress!({} as never); // the field opens: its line's box goes, its key stays drawn
+  await tick();
+  hut.ref(null);
+  await settle();
+  assert.equal(badge(m, strip.drawn), here, 'an open unwritten field still counts');
+  shut();
+  hut.ref(box(1));
+  await settle();
+  assert.equal(redraws, before, 'a walk step, an open or a Cancel recounts nothing');
+  shed.ref(null); // another line in its place: as many keys, not the same ones
+  cellar.ref(box(4));
+  await settle();
+  assert.equal(redraws, before + 1);
 });
 
 // Breaks: the page swallowing a browser key with nothing to hand it to (loka-hcnlh.35 S1).

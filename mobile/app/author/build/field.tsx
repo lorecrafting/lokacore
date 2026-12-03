@@ -43,7 +43,7 @@ export type Hooks = {
 /** A saved write as /undo puts it back: its journal id, and the key and old words the Book shows at once. */
 export type Wrote = { id: number; key: string; words: string; file: string };
 let hooks: Hooks | undefined;
-let field: Field | undefined;
+export let field: Field | undefined; // page.ts counts its key as drawn
 let busy = false; // a /line or /edit in flight
 let unconfirmed = new Set<string>();
 const enc = encodeURIComponent;
@@ -172,7 +172,7 @@ const hint = (name: string, ruled = false) => (
  * moves (19.4). Not onLayout: RN-web fires it on first layout only, often before Build is on.
  * ponytail: native Text has no getBoundingClientRect, so its field keeps its own rows. */
 type Box = Partial<HTMLElement>;
-const boxes = new Map<string, { n: Box; blank: boolean; label: boolean }>();
+export const boxes = new Map<string, { n: Box; blank: boolean; label: boolean }>(); // page.ts's too
 const box = (key: string, blank: boolean, label: boolean) => (n: Box | null) =>
   void (n ? boxes.set(key, { n, blank, label }) : boxes.delete(key));
 const under = (note: string) => <Text key="note" style={CAPTION}>{`\n${note}`}</Text>;

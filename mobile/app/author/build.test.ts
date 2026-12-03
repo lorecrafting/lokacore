@@ -369,6 +369,8 @@ test('Checks lists refusals, unconfirmed and unwritten lines; the badge counts e
   assert.equal(badge(m), 'Checks · 2 refused · 1 not confirmed · 1 unwritten');
   assert.equal(badge({ placeholders: m.placeholders }), 'Checks · 1 unwritten');
   assert.equal(badge({}), 'Checks');
+  const drawn = new Set(['room.cellar.description', 'room.loft.title', 'room.new.description']);
+  assert.equal(badge({ placeholders: m.placeholders }, drawn), 'Checks · 1 unwritten · 1 here'); // never above N
 });
 
 // Breaks: Checks not listing /todo's files (or not asking again after a compile), a file row counting the words
