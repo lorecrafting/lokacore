@@ -1,0 +1,67 @@
+# Review: reference picks, every DefinitionRef field picks by name, this room first (PR #854, loka-hcnlh.128)
+
+- PR #854, branch `builder/128-reference-picks`. Reviewed at `80b3419de7a8b2818ada33e6b7a472f0d02ab381`.
+- Governing:
+  - [book-ui.md](../system/book-ui.md) "Person and Item sheets" (~1119) and "World block" with its "Long-list pick" (~1326-1350);
+  - builder UX audit (`docs/design/builder-ux-audit-2026-12-02.md`) F6.1, F8.3.
+- CI at the head (`gh run list --commit 80b3419de…`): graph-diff, ci and book-e2e all succeeded.
+- `/code-review medium`: reported in the PR body, with its fixes.
+- Verdict: **APPROVE WITH NOTES** (no blocker, no should-fix, three nits). The three spec departures wait for the designer (below).
+
+## Must be true (written before the diff)
+
+1. Every DefinitionRef field that names a story kind picks from a list: holder person, room or item; offer item; resource; exit `to`.
+2. Order: what `known.here()` holds comes first, then the rest by name. A room field puts this room first.
+3. A pick writes only a key of the field's kind that the file may name (`reachable`). A typed text that names no key is refused without a write.
+4. Mapping `to` to `room` in the shared `PICK_NAMES` changes no `to` field that names another kind, in Build or in the panel.
+5. A draft kept across a web reload loses no write and writes no stale text.
+6. The import cycle (roomedit -> room -> thing -> world -> form) does not throw at load time.
+
+## Checks run
+
+- 1, 2 and 3 hold.
+  - `refs.ts` ranks by `.room`/`.items` edges to the room `here` names, then by name.
+  - `thing.tsx:115` takes its keys from `choices(holder, reachable(...))`. This is stricter than the panel's `choices(kind, nodes)` (Entity.tsx:108) and agrees with `area_rules.ex` (only a room crosses an area border).
+  - Picks come from `pick.keys` only. A blur writes only when the text is empty, equals a key, or the list is empty (`world.tsx:272`; that last case is the spec's "with none known ... free text").
+- 4 holds. In `schemas/source/defs.schema.json` exactly three DefinitionRef properties are named `to`: `Connection.to`, `disposition.arrest.to` and `expedition.route[].to`. All three are rooms.
+  - Every other `to` (`ItemLocation` via consume and replenish, `BarrierState`, `Policy`, the emote `to`) is not a DefinitionRef. `pickKind` runs only on DefinitionRef fields (`fields.tsx:214`, `world.tsx:154`).
+  - Kernel `story_card.test`/`card.test`: pass.
+- 5 holds.
+  - `write` drops the draft before it sends. It puts the draft back only when the send fails with a busy note. A reload follows only a compiled write.
+  - A restored draft writes on its next blur only when it equals a key.
+  - The kind an item picked (`chosen`) is not saved across a reload, so a refused holder draft under a picked kind can go missing. No write is lost, and this predates the slice.
+- 6 holds. `inRow` now lives in `build.ts` and roomedit re-exports it (12 importers). world.tsx reads `drafts` only inside functions. `checks.test`, `roomwire.test`, `formkeep.test`: pass. Mobile `tsc`: 0.
+- Item as its own holder: the compiler refuses it with `CONTAINMENT_CYCLE` (`lib/loka/content/entities.ex:215`), which Checks names. Author-side, so a nit.
+
+## Tests of the tests
+
+- `bin/mutate_diff.sh origin/main` at the head: 40 mutants, 38 red-narrow, 1 SURVIVED and 1 BASELINE-RED.
+  - SURVIVED: `world.tsx:151` (`typeof v === 'string'`). It is red with `bin/mutate.sh` against roomedit, world, generic, refs and dialogue, which backs the PR's claim.
+  - BASELINE-RED: `thing.tsx:134` (the one-hop set includes a test that fails in this env). The same mutant done by hand is red-narrow.
+- Hand mutants against the same five tests:
+  - `const now = at` (object holder): red.
+  - `choices(holder, known.nodes)` (area filter dropped): **SURVIVED**. See nit 1.
+- PR claims rerun:
+  - "1 SURVIVED ... rerun ... red-narrow": backed.
+  - "`checks.test.ts` ... 2 pass on 80b3419de": backed.
+  - The mutate_diff table in the body is from `024046369`, not the head. The head adds rows 34 -> 40, and all of them are red or cleared above.
+- Expected answers changed:
+  - generic.test `mp` refused: matches the World-block clause.
+  - world.test "first six" and phone.ts `Lantern Cellar`: these pin proposals 1 and 2 below, not the current spec.
+
+## Findings
+
+- nit 1, `mobile/app/author/build/thing.tsx:115`: no test pins the `reachable` filter on holder picks. A regression to `known.nodes` would offer another area's person to an item in `areas/a`. The compiler then refuses the moved item with `area_crossing`.
+- nit 2, `mobile/app/author/build/thing.tsx:115`: on the Item kind, the item is offered as its own holder. A press writes the item into itself, and the compile refuses it (`CONTAINMENT_CYCLE`). Fix: drop `key` from `keys` when `holder === 'item'`.
+- nit 3, PR body "Runs": the mutate_diff table predates the head by two commits.
+- Open items from the handback: the World card has no `refs` fallback, a typed name is refused on blur, and untrimmed text is written only when no keys exist. These are spec territory or author-side, so they are not findings.
+
+## For the designer (flagged, not ruled)
+
+The PR body proposes three book-ui.md changes. This code already ships them, and tests pin them:
+
+1. Show the first six picks before any keystroke. The spec now says no picks until a keystroke (~1340).
+2. Name each pick by its name or title, with the key beside it. The spec now says each pick is named by its key.
+3. A pick moves the thing at once, and Move is gone (~1119-1126).
+
+book-ui.md must agree before or with the merge (PM).
