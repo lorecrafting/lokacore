@@ -78,6 +78,7 @@ export const known = {
   held: [] as Template[],
   redraw: () => {},
   open: (_id: string) => {},
+  here: (): string | undefined => undefined, // the Book's room key (Build.tsx sets it)
   api: undefined as Hooks['api'] | undefined,
 };
 let listed: object | undefined; // the /story the templates were asked under

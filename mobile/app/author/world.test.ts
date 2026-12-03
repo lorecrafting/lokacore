@@ -1,4 +1,4 @@
-// size: allow 520, one mocked /story serves the World tab, the root files and Turn on commerce's Add shop
+// size: allow 530, one mocked /story serves the World tab, the root files and Turn on commerce's Add shop
 // The World tab and the World card's block (author/build/world.tsx, slices 6.1a-b): a resource's new
 // entry as newEntry makes it, a cartridge field picking a root file's key, and a capability's Turn
 // on, after which Add mechanic… offers its field.
@@ -288,12 +288,15 @@ test('the World tab lists the world files; each sheet writes cap 3, fare 5 and o
   ]);
 });
 
-// break: a group out of order (prefix before the equal key), case not ignored, the cap not six, or N off by the cap
+// break: a group out of order (prefix before the equal key), case not ignored, the cap not six, N off by
+// the cap, or a name not matched
 test('matches: the equal key, then those starting with the text, then those containing it; six, then how many more', () => {
   const keys = ['xa', 'a2', 'A', 'ba', 'a1', 'ca', 'da', 'ea', 'b'];
   assert.deepEqual(matches(keys, 'a'), { shown: ['A', 'a2', 'a1', 'xa', 'ba', 'ca'], more: 2 });
   assert.deepEqual(matches(keys, ''), { shown: keys.slice(0, 6), more: 3 }); // an emptied field matches every key
   assert.deepEqual(matches(keys, 'b'), { shown: ['b', 'ba'], more: 0 });
+  const name = (k: string) => ({ xa: 'Bell', ca: 'Abbot' })[k] ?? k; // a key's tier is its key's or its name's best
+  assert.deepEqual(matches(['ca', 'b', 'xa'], 'b', name), { shown: ['b', 'xa', 'ca'], more: 0 });
 });
 
 /** Story nodes `n` (with files and bundles) read again; the sheet of `file`, its field `label`. */
@@ -370,8 +373,8 @@ test('a population corpse picks the keys the panel offers; nope stays at the fie
   assert.deepEqual(sent(), [['corpse', 'anything']]);
 });
 
-// break: focus leaves the sheet half height or the field unscrolled, matches or +N more show before a
-// keystroke or +0 more shows, the held key is not marked, the typed key is sent before the pressed one
+// break: focus leaves the sheet half height or the field unscrolled, the first six by name or +N more
+// missing before a keystroke or +0 more shows, the held key is not marked, the typed key is sent before the pressed one
 // in a click's or a tap's event order, a non-key leaves the field, the refusal is read per keystroke
 // (also after a refused leave) or at the sheet's top, +N more is off, or a press on the held key or an
 // emptied field's blur leaves the typed text showing
@@ -406,7 +409,8 @@ test('a cartridge entry with 11 rooms: room_1 then a press on room_12 writes onl
   );
   const shown = () => g.picks(['entry']);
   const more = () => g.s.shown().filter((x) => /^\+\d+ more$/.test(words(x))).length;
-  assert.deepEqual([shown(), more()], [[], 0]); // no picks before a keystroke
+  const first = ['r1', 'room_1', 'room_12', 'room_2', 'room_3', 'room_4']; // the first six by name
+  assert.deepEqual([shown(), more()], [first, 1]); // before a keystroke
   let raised = 0;
   const scrolled: unknown[] = [];
   raise.full = () => raised++;
@@ -421,7 +425,7 @@ test('a cartridge entry with 11 rooms: room_1 then a press on room_12 writes onl
   assert.deepEqual([shown(), more()], [['room_1', 'room_12'], 0]);
   await picked(g, 'room_12', CLICK); // the typed key is not sent before the press's
   assert.deepEqual(sent(), [['entry', 'room_12']]);
-  assert.deepEqual(shown(), []);
+  assert.deepEqual(shown(), first); // written: the untouched list again
   await g.typed('zz', false);
   assert.deepEqual(g.said(), [['no room zz', undefined]]); // shown while typing, not read
   assert.deepEqual(shown(), []);
@@ -442,13 +446,13 @@ test('a cartridge entry with 11 rooms: room_1 then a press on room_12 writes onl
   await settle();
   assert.deepEqual([sent(), g.input().props.value, g.said()], [[], 'room_12', []]);
   await g.typed('room', false);
-  assert.deepEqual(shown(), ['room_1', 'room_2', 'room_3', 'room_4', 'room_5', 'room_6']);
+  assert.deepEqual(shown(), ['room_1', 'room_12', 'room_2', 'room_3', 'room_4', 'room_5']);
   assert.ok(g.s.shown().some((x) => words(x) === WORLD.more(4)));
   await g.typed('room_3');
   assert.deepEqual(sent(), [['entry', 'room_3']]);
 });
 
-// break: a field of exactly six keys hides them until a keystroke, a click on one after zz reads the
+// break: a field of exactly six keys hides any of them, a click on one after zz reads the
 // refusal as the blur comes first, or one match past six shows no +1 more
 test('a cartridge entry with 6 rooms offers all six; with 7, r shows six and +1 more', async (t) => {
   t.after(() => (storyNodes = [{ ref: 'r1', kind: 'room' }]));

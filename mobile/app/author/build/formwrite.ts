@@ -2,7 +2,7 @@
 // each typed draft, and each gesture's `/change` ops (mapedit.ts `change`).
 import type { ReactNode } from 'react';
 import type { Blocked } from '../../../../kernel/ts/play/allowed.ts';
-import { resolve, type Defs } from '../../../../kernel/ts/play/generic.ts';
+import { resolve, type Defs, type Shape } from '../../../../kernel/ts/play/generic.ts';
 import { reveal } from './reveal.ts';
 import { known } from './room.tsx';
 import { ed, run } from './roomedit.tsx';
@@ -35,7 +35,7 @@ export type At = {
   pair?: (ops: Ops) => Ops; // a write with the ops it brings along (generic.tsx: an action's check and failure)
   kind?: string; // the file's dir, which the Rules block offers branches by (rules.tsx)
   pick?: (path: Step[], value: unknown) => string[] | undefined; // a reference field's keys (world.tsx)
-  long?: (path: Step[], value: unknown) => ReactNode; // a long-list field, drawn whole (world.tsx); undefined: typed
+  long?: (at: At, path: Step[], value: unknown, s: Shape) => ReactNode; // a long-list field, drawn whole (world.tsx); undefined: typed
   fresh?: (path: Step[], key: string) => unknown; // a map's new entry, when not its least value (world.tsx)
 };
 // Web reloads the page on each compiled write (App.tsx): what the form held comes back from

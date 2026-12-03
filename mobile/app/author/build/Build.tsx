@@ -19,7 +19,7 @@ import {
   toggled,
   type Builder,
 } from './build.ts';
-import { ghostSheet, pencil, story } from './room.tsx';
+import { ghostSheet, known, pencil, story } from './room.tsx';
 import { chip, ghostLines, seeWith, unsee, type Game } from './seeas.tsx';
 import { icons, sceneLine, titled } from './talk.tsx';
 import { CONTENTS } from './contents.tsx';
@@ -72,7 +72,7 @@ export type Place = Game & {
 } & NonNullable<ReturnType<Tools['game']>>; // the Tools tab's paths
 let placed: Place | undefined;
 export const place = (p: Place) => void ((placed = p), seeWith(p, () => mapped()), startPinned(p));
-mapSheet({ go: (room) => placed?.startIn(room), here: () => placed?.here() });
+mapSheet({ go: (room) => placed?.startIn(room), here: (known.here = () => placed?.here()) });
 storySheet((room) => placed?.startIn(room));
 onSaved((ids) => wrote({ ids }));
 let asked: Promise<unknown> = Promise.resolve();
