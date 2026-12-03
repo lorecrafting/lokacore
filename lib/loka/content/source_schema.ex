@@ -1,4 +1,4 @@
-# size: allow 389, one generator translates every source contract and shortcut to JSON Schema
+# size: allow 401, one generator translates every source contract and shortcut to JSON Schema
 defmodule Loka.Content.SourceSchema do
   @moduledoc """
   JSON Schema (draft 2020-12) of each source file kind, for editors and LLM authors
@@ -265,6 +265,10 @@ defmodule Loka.Content.SourceSchema do
   defp partial(k, v, ch) when k in ~w(additionalProperties oneOf anyOf), do: partial(v, ch)
   defp partial(_, v, _), do: v
 
+  @pool "A pool each body holds, such as health or coin: its bounds, start and recovery. " <>
+          "The built-in hp, ma, mv already exist; an entry for one changes only the fields it names."
+  @attribute "A stat every character has, such as strength, and its starting value."
+
   # cartridge.json, facts.json, resources.json, attributes.json and layout.json as the compiler
   # checks them; root files take no shortcut (an area bundle opens into definitions).
   defp roots(defs) do
@@ -275,8 +279,9 @@ defmodule Loka.Content.SourceSchema do
     %{
       "source.cartridge" => Compiler.manifest_file(defs),
       "source.facts" => put(Compiler.facts_file(), "facts", facts),
-      "source.resources" => Resources.file_schema("resources"),
-      "source.attributes" => Resources.file_schema("attributes"),
+      "source.resources" =>
+        pools("resources", Map.delete(defs["ResourceSpec"], "required"), @pool),
+      "source.attributes" => pools("attributes", defs["AttributeSpec"], @attribute),
       "source.layout" => %{
         "description" => "The 2D map coordinates for placing rooms on the world grid.",
         "type" => "array",
@@ -296,6 +301,13 @@ defmodule Loka.Content.SourceSchema do
       },
       "source.outline" => Loka.Content.OutlineSchema.schema()
     }
+  end
+
+  # An entry is its spec without `key`. A resource's fields are all optional (hp/ma/mv entries
+  # are partial overrides); Loka.Content.Resources checks each merged entry whole.
+  defp pools(name, spec, about) do
+    entry = spec |> drop("key") |> Map.put("description", about)
+    put_in(Resources.file_schema(name), ["properties", name, "additionalProperties"], entry)
   end
 
   defp area_bundle do

@@ -1,4 +1,4 @@
-// size: allow 326, corpse names bind their victim (loka-kgd.203), the author hook (loka-vduxr.51, .53, wfrgk.19), dev cartridge_error text (hcnlh.100.1), the purse_full cause (hcnlh.107, .115)
+// size: allow 329, corpse names bind their victim (loka-kgd.203), the author hook (loka-vduxr.51, .53, wfrgk.19), dev cartridge_error text (hcnlh.100.1), the purse_full cause (hcnlh.107, .115), the dev save-error line (hcnlh.125)
 // The app's own words for the kernel's codes (R6P Polish): what an accepted outcome says in the log
 // and what a refusal reason says. A raw code is never shown as an answer; a code with no words here
 // gets none (an outcome) or its code with spaces (a reason).
@@ -43,23 +43,26 @@ export const locked = (f: Failed) =>
   /Access Handles? cannot be created|^The object is in an invalid state\.?$/.test(f.message);
 
 /**
- * The line under the save-error headline, never a raw code or exception text but a dev cartridge error's
- * own (save.md): an unconfirmed Start over its words, a message that is empty or only the kind none,
- * the browser's save-file lock a sentence, any other one plain sentence. ponytail: the lock is matched on
- * its message text (Chrome's, Safari's bare InvalidStateError).
+ * The line under the save-error headline: a dev cartridge error's own text (save.md); an unconfirmed
+ * Start over its words; the browser's save-file lock a sentence; in a dev build (`?dev=1`) any other
+ * failure's kind over its message (loka-hcnlh.125); else, never a raw code or exception text: none for
+ * a message that is empty or only the kind, any other one plain sentence. ponytail: the lock is matched
+ * on its message text (Chrome's, Safari's bare InvalidStateError).
  */
-export const detail = (f: Failed) =>
+export const detail = (f: Failed, dev = false) =>
   f.code === 'start_over_pending' // first: a dev cartridge_error starts over too (loka-hcnlh.110)
     ? 'Start over was not confirmed.'
     : f.kind === 'cartridge_error'
       ? f.message
-      : f.message === f.kind
-        ? undefined
-        : locked(f)
-          ? 'Loka is already open in another tab.'
-          : f.message
-            ? 'The save could not be opened.'
-            : undefined;
+      : locked(f)
+        ? 'Loka is already open in another tab.'
+        : dev && f.message
+          ? f.kind && f.kind !== f.message
+            ? `${f.kind}\n${f.message}` // kind over message
+            : f.message
+          : f.message === f.kind || !f.message
+            ? undefined
+            : 'The save could not be opened.';
 
 // Book UI Conditions details: seconds under two minutes, whole minutes under two hours, then hours.
 export const dur = (s: number) =>

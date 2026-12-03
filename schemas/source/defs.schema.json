@@ -3623,6 +3623,59 @@
       "minimum": -2147483648,
       "type": "integer"
     },
+    "ResourceRegen": {
+      "additionalProperties": false,
+      "description": "Recovery by position: each position recovers its amount every `every` game seconds, and part-way progress carries over. An `every` so large that `every` times (the largest authored rate + 1) would pass the largest exact whole number is refused.",
+      "properties": {
+        "by_position": {
+          "additionalProperties": false,
+          "description": "How much each position recovers per interval; 0 for none.",
+          "properties": {
+            "resting": {
+              "description": "The amount recovered while resting.",
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sitting": {
+              "description": "The amount recovered while sitting.",
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sleeping": {
+              "description": "The amount recovered while sleeping.",
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "standing": {
+              "description": "The amount recovered while standing.",
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "standing",
+            "sitting",
+            "resting",
+            "sleeping"
+          ],
+          "type": "object"
+        },
+        "every": {
+          "description": "How many game seconds each amount takes.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "every",
+        "by_position"
+      ],
+      "type": "object"
+    },
     "RestBinding": {
       "additionalProperties": false,
       "description": "One exact paid Rest binding: authored bed, first-credit fact and sole quest.",
@@ -14905,7 +14958,17 @@
       "properties": {
         "attributes": {
           "additionalProperties": {
-            "additionalProperties": {},
+            "additionalProperties": false,
+            "description": "A stat every character has, such as strength, and its starting value.",
+            "properties": {
+              "start": {
+                "$ref": "#/$defs/ResourceInt",
+                "description": "The value every character starts with."
+              }
+            },
+            "required": [
+              "start"
+            ],
             "type": "object"
           },
           "description": "Declared attributes mapped by key.",
@@ -15455,7 +15518,42 @@
       "properties": {
         "resources": {
           "additionalProperties": {
-            "additionalProperties": {},
+            "additionalProperties": false,
+            "description": "A pool each body holds, such as health or coin: its bounds, start and recovery. The built-in hp, ma, mv already exist; an entry for one changes only the fields it names.",
+            "properties": {
+              "bands": {
+                "$ref": "#/$defs/BandTable",
+                "description": "The words that describe how full this pool is. Leave it out to use the game's."
+              },
+              "gain": {
+                "description": "How much it recovers at each interval; 0 for none.",
+                "maximum": 2147483647,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "gain_every": {
+                "description": "How many game seconds between recoveries. Leave it out for one hour (3600).",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maximum": {
+                "$ref": "#/$defs/ResourceInt",
+                "description": "The highest value it can reach; recovery stops here."
+              },
+              "minimum": {
+                "$ref": "#/$defs/ResourceInt",
+                "description": "The lowest value it can fall to."
+              },
+              "regen": {
+                "$ref": "#/$defs/ResourceRegen",
+                "description": "Recovery that depends on how the body rests, used instead of gain."
+              },
+              "start": {
+                "$ref": "#/$defs/ResourceInt",
+                "description": "The value a new body starts with, between the lowest and highest."
+              }
+            },
+            "required": [],
             "type": "object"
           },
           "description": "Declared resources mapped by key.",

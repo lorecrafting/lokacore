@@ -144,6 +144,11 @@ approves the book-ui.md Checks text.
 - Pinned by `checks.test.ts` (a refusal row names the file, field and key) and by
   `mobile/app/tests/build.ts` (a refused value: the real compiler's row and the strip line).
 
+## Added
+
+- `form.tsx` `shop` (loka-hcnlh.127): `'needs an item this person holds and one resource that never recovers'`,
+  the reason Add shop is greyed when the seed could not name the offer's item or the paid resource.
+
 ## Settled
 
 `mobile/app/author/prose_rules.ts:104` and the spec's no-field note now agree:
