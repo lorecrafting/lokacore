@@ -19,6 +19,7 @@
     "storybook:live": "node .storybook/live.ts",
     "test:phone": "node patch-sqlite-web.cjs && node tests/phone.ts",
     "test:build": "node patch-sqlite-web.cjs && node tests/build.ts && node tests/build_phone.ts",
+    "test:world": "node patch-sqlite-web.cjs && node tests/build_world.ts",
     "storybook:picker": "node .storybook/picker/test.ts",
     "stories:sheet": "node .storybook/sheet.ts",
     "storybook:smoke": "tsc -p .storybook && storybook build --quiet && vitest run"

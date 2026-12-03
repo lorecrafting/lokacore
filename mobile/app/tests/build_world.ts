@@ -1,0 +1,300 @@
+// npm run test:world (loka-hcnlh.129), the 6.7 gate: from a blank world, authored through Build only
+// (no panel, no file write), played and reloaded. The cases share one page and run in order.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import type { Page } from 'playwright';
+import { LABEL } from '../book/labels.ts';
+import { book, cart, chipped, LONG, sheet, undo, wrote } from './builder.ts';
+
+const world = join(dirname(cart), 'yard'); // New blank world makes it beside the harness's copy
+const yard = (rel: string) => JSON.parse(readFileSync(join(world, rel), 'utf8'));
+const has = (rel: string) => existsSync(join(world, rel));
+const [SHORT, CASE] = [{ timeout: 5000 }, { timeout: 60_000 }]; // a stuck case names itself. mutate-skip: waits
+
+let p: Page;
+const button = (name: string | RegExp) => p.getByRole('button', { name }).first();
+const build = () => p.getByRole('switch', { name: 'Build' }).click();
+/** The Build map, `room` selected on it. */
+async function onMap(room: string) {
+  await button('Map').click();
+  await button(new RegExp(`^${room}, `)).click();
+}
+/** Closes every open sheet and the Notebook, back to the page. */
+async function shut() {
+  const close = p.getByRole('button', { name: /^(Back|Close)$/ });
+  for (let i = 0; i < 6 && (await close.count()); i++) await close.first().click(); // mutate-skip: a bound on closes
+}
+async function contents(entry?: string) {
+  await shut();
+  await button('Notebook').click();
+  await button('Contents').click();
+  if (entry) await button(entry).click();
+}
+/** `key`'s sheet by its palette row (last word `kind`); reopened: an open palette keeps its /story. */
+async function find(key: string, kind: string) {
+  const row = p.getByRole('button', { name: new RegExp(`^${key} · .*${kind}$`) }).first();
+  // prettier-ignore
+  for (let i = 0; ; i++, await p.keyboard.press('Escape')) { // mutate-skip: a retry count
+    await shut();
+    await p.keyboard.press('Meta+k'); // builder.ts palette() without a row presses Enter
+    await p.getByRole('textbox', { name: 'Type a command, a key or words' }).fill(key);
+    if (
+      await row.waitFor(SHORT).then(
+        () => true,
+        () => false,
+      )
+    )
+      return row.click();
+    assert.ok(i < 4, `${key} in the palette`); // mutate-skip: a retry bound
+  }
+}
+/** The sheet of file `rel`, opened from Contents. */
+async function opened(rel: string) {
+  await contents(rel);
+  await sheet(p).getByRole('heading', { name: rel }).waitFor();
+}
+/** The player's numbers on the Character page, then back to the room. */
+async function character() {
+  await button(/opens Contents$/).click();
+  await button('Character, open').click();
+  const text = (await p.getByText(/^resource_1\s+\d+$/).innerText()).replace(/\s+/g, ' ');
+  await button(LABEL.backToContents).click();
+  await button(LABEL.backToWorld).click();
+  return text;
+}
+
+// Breaks: Tools · Worlds' New blank world not making a world, or not switching the Book to it.
+test('a blank world is made and opened from Build', LONG, async () => {
+  p = await book(1280); // mutate-skip: a viewport width
+  p.setDefaultTimeout(15_000); // a missed control fails in seconds
+  await button('Notebook').click();
+  await button('Tools').click();
+  await button('Worlds').click();
+  await p.getByRole('textbox', { name: 'new_world' }).fill('yard');
+  await wrote(
+    () => button('New blank world').click(),
+    () => has('rooms/start.json'),
+    'the world',
+  );
+  await button('Edit start').waitFor({ timeout: 60_000 }); // its one room, Build still on
+});
+
+// Breaks: Contents New rooms or the map's Join… not writing the room or its exit.
+test('a room is added and joined to the start by an exit', CASE, async () => {
+  await wrote(
+    () => contents('New rooms'),
+    () => has('rooms/room_1.json'),
+    'the room',
+  );
+  await onMap('start');
+  await wrote(
+    async () => {
+      await button('Join…').click();
+      await button(/^room_1, /).click();
+    },
+    () => yard('rooms/start.json').exits?.east?.to === 'room_1',
+    'the exit',
+  );
+  await button(/^start, .*exits: east to room_1/).waitFor();
+  await shut();
+});
+
+// Breaks: the page's in-place field not writing the room's words.
+test("the room's words are written in place", CASE, async () => {
+  await button('Unwritten description, edit').click();
+  await p.getByRole('textbox', { name: 'description' }).fill('A bare yard.');
+  await wrote(
+    () => p.keyboard.press('Enter'),
+    () => yard('rooms/start.json').description.prose === 'A bare yard.',
+    'the words',
+  );
+  await p.getByText('A bare yard.').waitFor();
+});
+
+const talk = 'dialogues/dialogue_1.json';
+// Breaks: the Room sheet's ＋ Add here Person, the Person sheet's ＋ Add dialogue or the dialogue
+// sheet's Add choice.
+test('a person with a dialogue choice is added', CASE, async () => {
+  await onMap('start');
+  await button('Sheet').click();
+  await wrote(
+    () => button('Person').click(),
+    () => has('npcs/npc_1.json'),
+    'the person',
+  );
+  await find('npc_1', 'npc');
+  await wrote(
+    () => button('＋ Add dialogue').click(),
+    () => has(talk) && yard(talk).npc === 'npc_1', // the second of its two writes
+    'the dialogue, spoken by the person',
+  );
+  await opened(talk);
+  await sheet(p).getByRole('button', { name: 'choices', exact: true }).click();
+  await sheet(p).getByRole('textbox', { name: 'Choice key' }).fill('ask');
+  await wrote(
+    () => sheet(p).getByRole('button', { name: 'Add choice' }).click(),
+    () => !!yard(talk).choices.ask,
+    'the choice',
+  );
+});
+
+// Breaks: the conversation's in-place words; a written choice not offered in play.
+test('the choice is worded in place and offered in play', CASE, async () => {
+  await shut();
+  await button('Unwritten name, open').click();
+  await button(/^Talk/).click();
+  const choices = Object.keys(yard(talk).choices).length; // each drawn choice has its own `when`
+  await p
+    .getByRole('button', { name: 'when', exact: true })
+    .nth(choices - 1)
+    .waitFor();
+  await p.getByRole('button', { name: 'words' }).first().click(); // the new choice: `ask` draws before `one`
+  await p.getByRole('textbox', { name: 'label' }).fill('Ask the way');
+  await wrote(
+    () => p.keyboard.press('Enter'),
+    () => JSON.stringify(yard(talk).choices.ask).includes('Ask the way'),
+    'the label',
+  );
+  await button('Ask the way').waitFor();
+  await button(LABEL.leaveConversation).click();
+  await build(); // play
+  await button(/^Talk/).click();
+  await button('Ask the way').waitFor();
+  await button(LABEL.leaveConversation).click();
+  await button(LABEL.leave).click();
+  await build();
+});
+
+// Breaks: Contents New resources not writing a resource, or its numbers not taking an edit.
+test('a resource is made and its numbers set', CASE, async () => {
+  await wrote(
+    () => contents('New resources'),
+    () => has('resources.json'),
+    'the resource',
+  );
+  await contents(); // Contents lists no resources.json, the palette's row opens Contents: Find it
+  await p.getByRole('textbox', { name: 'key or words' }).fill('resource_1');
+  await button('Find').click();
+  await button(/^resources\.json:\d+$/).click();
+  await sheet(p).getByRole('heading', { name: 'resources.json' }).waitFor();
+  await sheet(p).getByRole('button', { name: 'resources', exact: true }).click();
+  await sheet(p).getByRole('button', { name: 'resource_1', exact: true }).click();
+  const start = sheet(p).getByRole('textbox', { name: 'start' });
+  await start.fill('5');
+  await wrote(
+    () => start.press('Enter'),
+    () => yard('resources.json').resources.resource_1.start === 5,
+    'the start',
+  );
+});
+
+// Breaks: the Room sheet's ＋ Add here Item, or the Item sheet's Person pick (loka-hcnlh.128) not moving it.
+test('an item is added to the room, then put on the person', CASE, async () => {
+  await shut();
+  await onMap('start');
+  await button('Sheet').click();
+  const item = 'items/item_1.json';
+  await wrote(
+    () => button('Item').click(),
+    () => has(item) && yard(item).location?.room === 'start',
+    'the item, in the room',
+  );
+  await find('item_1', 'item');
+  await sheet(p).getByRole('button', { name: 'Person', exact: true }).click(); // the kind: no write
+  await wrote(
+    () => sheet(p).getByRole('button', { name: 'npc_1', exact: true }).click(), // a pick moves it at once
+    () => yard(item).location.npc === 'npc_1',
+    'the item reaches the person',
+  );
+});
+
+// Breaks: Add mechanic… shop not seeding an offer of what the person holds, priced in the resource;
+// Trade not selling it for that price.
+test('a shop is made with an offer and bought from in play', CASE, async () => {
+  await opened('npcs/npc_1.json');
+  await sheet(p).getByRole('button', { name: 'Add mechanic…' }).click();
+  await wrote(
+    () => button(/^shop, needs/).click(),
+    () => !!yard('npcs/npc_1.json').shop,
+    'the shop',
+  );
+  const shop = yard('npcs/npc_1.json').shop;
+  assert.deepEqual(
+    [shop.resource, shop.offers],
+    ['resource_1', [{ item: 'item_1', buy: 1, sell: 1 }]],
+  );
+  await shut();
+  await build(); // play
+  assert.equal(await character(), 'resource_1 5');
+  await button(/, open$/).click(); // the person: the room's own heading reads ", look"
+  await button('Trade').click();
+  await button(/Buy for 1 /).click();
+  await p.getByText(/^You buy/).waitFor();
+  await button(LABEL.leave).click();
+  await button(LABEL.leave).click();
+  assert.equal(await character(), 'resource_1 4');
+  await build();
+});
+
+// Breaks: Contents New cutscene writing no .cut (loka-hcnlh.50) or New reactions writing no rule.
+test('a cutscene and a reaction are made', CASE, async () => {
+  await wrote(
+    () => contents('New cutscene'),
+    () => has('scenes/cutscene_1.cut'),
+    'the .cut',
+  );
+  const rule = 'reactions/reaction_1.json';
+  await wrote(
+    () => contents('New reactions'),
+    () => has(rule),
+    'the reaction',
+  );
+  assert.ok(yard(rule).on.event);
+  assert.equal(await p.getByText('Playing the last good build').count(), 0, 'compiled'); // strip.tsx
+});
+
+// Breaks: the Undo chip not taking back the last Build write.
+test('Undo takes back a room made on the map', CASE, async () => {
+  await shut();
+  await onMap('start');
+  const grown = 'rooms/room_2.json';
+  await chipped(p, () =>
+    wrote(
+      () => button('New room south').click(),
+      () => has(grown),
+      'grown',
+    ),
+  );
+  await button(/^room_2, /).waitFor();
+  await wrote(
+    () => undo(p).click(),
+    () => !has(grown) && !yard('rooms/start.json').exits?.south,
+    'Undo took the room back',
+  );
+  await button(/^room_2, /).waitFor({ state: 'detached' });
+});
+
+// Breaks: any of it living only in the page: the reload starts from what Build wrote and play saved.
+test('after a reload, in play, everything is still there', CASE, async () => {
+  await shut();
+  await build(); // play
+  await p.reload({ timeout: 60_000 });
+  await p.getByText('A bare yard.').waitFor({ timeout: 60_000 });
+  assert.equal(await character(), 'resource_1 4');
+  await button(/, open$/).click();
+  await button(/^Talk/).click();
+  await button('Ask the way').waitFor();
+  await button(LABEL.leaveConversation).click();
+  await button('Trade').click();
+  assert.ok(await button(/Buy for 1 /).isDisabled()); // sold out: the one it held is ours
+  await button(LABEL.leave).click();
+  await button(LABEL.leave).click();
+  await build();
+  await onMap('start');
+  await button(/^start, .*exits: east to room_1/).waitFor();
+  assert.equal(await p.getByText('Playing the last good build').count(), 0, 'compiled'); // strip.tsx
+});
+
+test.after(() => p?.close());

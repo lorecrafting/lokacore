@@ -13,6 +13,7 @@
     "tests/build.ts",
     "tests/builder.ts",
     "tests/build_phone.ts",
+    "tests/build_world.ts",
     "stories"
   ]
 }
