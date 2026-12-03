@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { checks, playsLastGood, standing } from './build/build.ts';
 
-// Breaks (the audit's lint, F8.2, F8.3, F12.1): a refusal row citing a schema file, a `.json` name or a
-// cartridge-qualified ref, or not naming the field at fault and the key it holds; the strip's last-good
-// line shown with no refusal. The words are the compiler's (explain.ex). Red control: the old join.
+// Breaks (Checks rows only, F8.2, F8.3, F12.1; the label lint is loka-hcnlh.131): a refusal row
+// citing a schema file, a `.json` name or a cartridge-qualified ref, or not naming the field at
+// fault and the key it holds; the strip's last-good line shown with no refusal. The words are the
+// compiler's (explain.ex). Red control: the old join.
 test('a refusal row names the file, field and key in builder words, never a schema or json path', () => {
   const rows = checks({
     diagnostics: [
