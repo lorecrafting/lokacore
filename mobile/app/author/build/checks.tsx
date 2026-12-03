@@ -5,7 +5,7 @@ import { size, space, type } from '../../book/tokens.ts';
 import type { Message } from '../live.ts';
 import { checks, ink } from './build.ts';
 import { go, type Hooks } from './field.tsx';
-import { aimAt } from './formwrite.ts';
+import { aim, aimAt, id, unaim, type At } from './formwrite.ts';
 import { known } from './room.tsx';
 import type { Said } from './tools.tsx';
 
@@ -66,6 +66,11 @@ type Todo = { file: string; words: number; placeholders: string[] };
 let refusal = { at: -1, note: '' };
 /** Drops the note: on a row press, Checks opening and each message (a compile can reorder the rows). */
 export const unrefuse = () => void (refusal = { at: -1, note: '' });
+/** A compile heard: no row's note stands, nor the outline of a field no row refuses (an Undo too). */
+export function reheard(m: Message) {
+  unrefuse();
+  if (!checks(m).some((c) => c.at && id({ file: c.file } as At, c.at) === aim.key)) unaim(aim.key);
+}
 let todos: { of: unknown; rows: Todo[] } = { of: undefined, rows: [] };
 /** GET /todo's files, asked again after each message (the last rows stay until it answers); a failed ask lists none. */
 function todo(heard: Message, api: Api, redraw: () => void) {

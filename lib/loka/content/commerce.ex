@@ -34,7 +34,9 @@ defmodule Loka.Content.Commerce do
     funds = if funded?(resource, npc), do: [], else: [diag("RESOURCE_SPEC_INVALID", path)]
 
     items =
-      for o <- s["offers"], not stocked?(o, npc, m, defs), do: diag("UNRESOLVED_REFERENCE", path)
+      for o <- s["offers"],
+          not stocked?(o, npc, m, defs),
+          do: diag("UNRESOLVED_REFERENCE", path, missing(o["item"], m, defs))
 
     duplicate ++ funds ++ items ++ discount(m, defs, npc, s, path)
   end
@@ -108,6 +110,15 @@ defmodule Loka.Content.Commerce do
   end
 
   defp funded?(_, _), do: false
+
+  # A misspelt offer item names its key (loka-hcnlh.126); another NPC's item keeps the shop's words.
+  defp missing(item, m, defs) do
+    r = ref(item, "item", m)
+
+    if is_map(r) and not match?({_, _, _}, Refs.resolve(r, "item", m, defs)),
+      do: %{"target" => "#{r["cartridge_id"]}@#{r["cartridge_version"]}:item/#{r["key"]}"},
+      else: %{}
+  end
 
   # Starting custody: the shop's own item, or (toolbox row 33) any NPC's item for a stolen offer.
   defp stocked?(o, npc, m, defs) do

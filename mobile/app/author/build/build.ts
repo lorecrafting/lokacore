@@ -121,7 +121,7 @@ export function checks(m: Pick<Message, 'diagnostics' | 'unconfirmed' | 'placeho
     ...Object.keys(m.placeholders ?? {}).map((key) => ({ label: `${key}: unwritten`, key })),
   ];
 }
-/** A refusal stands, as the badge counts `N refused`: play keeps the last good build. */
+/** An error stands (a warning compiles; the badge counts both): play keeps the last good build. */
 export const standing = (m: Pick<Message, 'diagnostics'>) =>
   !!(m.diagnostics as Diagnostic[] | undefined)?.some((d) => d.severity !== 'warning'); // a warning compiles
 /** The strip says play keeps the last good build only when one exists. */
