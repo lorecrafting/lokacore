@@ -111,7 +111,9 @@ const talk = (key: string) => run(async () => known.open(`def:${await ed.talk(ke
  * name, a press or an exact key moving it there (the panel's Placement, Entity.tsx). */
 function holderForm(dir: Dir, key: string, file: string, now: { kind: string; key?: unknown }) {
   const holder = chosen.get(`${dir}:${key}`) ?? now.kind;
-  const keys = choices(holder, reachable(known.nodes, known.story, file));
+  const keys = choices(holder, reachable(known.nodes, known.story, file)).filter(
+    (k) => holder !== 'item' || k !== key, // not inside itself (CONTAINMENT_CYCLE)
+  );
   const move = (v: string, busy: string) =>
     run(() => ed.put(file, dir, holder, v).then(() => void chosen.delete(`${dir}:${key}`)), busy);
   return [

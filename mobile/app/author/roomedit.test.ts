@@ -1,4 +1,4 @@
-// size: allow 595, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
+// size: allow 615, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
 // The Room sheet's edits (author/build/roomedit.tsx; design §7, slice 2.1): which press sends which
 // write-route calls over the builder's api. The gestures' own rules are mapedit's
 // (kernel/ts/test/author_mapedit.test.ts) and drop's (author_drop.test.ts).
@@ -32,6 +32,7 @@ const doc = {
   'npcs/npc_1.json': {},
   'areas/yard/npcs/goat.json': {},
   'items/cup.json': { location: { in: 'room', room: 'hall' } },
+  'areas/a/items/jar.json': { location: { in: 'item', item: 'cup' } },
 };
 const settle = () => new Promise((r) => setTimeout(r));
 
@@ -55,6 +56,7 @@ async function opened(
               { kind: 'npc', ref: 's:npc/hen' },
               { kind: 'item', ref: 's:item/cup' },
               { kind: 'npc', ref: 's:npc/goat' },
+              { kind: 'item', ref: 's:item/jar' },
             ],
             edges: [{ from: 's:npc/goat', to: 'hall', path: '.room' }], // goat stands in hall
           },
@@ -63,6 +65,7 @@ async function opened(
             's:npc/hen': 'npcs/hen.json',
             's:item/cup': 'items/cup.json',
             's:npc/goat': 'areas/yard/npcs/goat.json',
+            's:item/jar': 'areas/a/items/jar.json',
             's:dialogue/hen': 'dialogues/hen.scene',
           },
         },
@@ -374,6 +377,24 @@ test("the Item sheet's Person pick moves the cup to hen with no typing; a typed 
   assert.equal(drafts.get('put:items:cup:npc'), 'fox', 'the refused fox outlives a web reload');
   doc['items/cup.json'] = cup;
   known.here = () => undefined;
+});
+
+// Breaks (loka-hcnlh.128 review): the holder picks not the file's reachable list (another area's person
+// offered, area_rules.ex:27), or an item offered as its own holder (CONTAINMENT_CYCLE).
+test("an item in areas/a picks no other area's person, and not itself as its holder", async () => {
+  const s = await opened();
+  s.on(() => sheets.item.body('jar'));
+  s.shown();
+  await settle();
+  const picks = (kind: string) =>
+    s
+      .shown()
+      .find((n) => n.key === `picks put:items:jar:${kind}`)
+      ?.props.children.map((n: any) => words(n));
+  await s.press('Person');
+  assert.deepEqual(picks('npc'), ['cat', 'hen'], "yard's goat is not offered");
+  await s.press('Item');
+  assert.deepEqual(picks('item'), ['cup']);
 });
 
 // Breaks: Remove placement deleting the wrong field (a person's `location`, an item's `room`) or
