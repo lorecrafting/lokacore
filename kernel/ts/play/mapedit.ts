@@ -1,4 +1,4 @@
-// size: allow 311, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
+// size: allow 319, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
 // The map's edits (editor-map-and-story-rulings.md, Left to E3b; gui-editor-design §3): each gesture
 // as write-route calls (§5.1) in order, undone together. No React or fetch here: the panel passes its
 // routes in; tested from kernel/ts/test/author_mapedit.test.ts.
@@ -221,20 +221,28 @@ export async function undo(io: Io, ids: number[]) {
 }
 
 type Done = { ids: number[]; files: Set<string> };
-/** Runs one gesture's calls in order; a refusal puts back the calls before it, then throws. */
+/** Runs one gesture's calls in order; a refusal puts back the calls before it, then throws (an unanswered call
+ * puts back nothing). */
 async function gesture<T>(io: Io, done: Done[], steps: (s: Run) => Promise<T>) {
   const ids: number[] = [];
   const files = new Set<string>(); // read or written: the rooms whose Undo it is (loka-wfrgk.77)
+  let lost = false; // a call never answered (fetch's TypeError, a lost body: a compile's reload): keep what was made
+  const heard = <A>(asked: Promise<A>) =>
+    asked.catch((e: unknown) => {
+      lost = e instanceof TypeError;
+      throw e;
+    });
   const call: Run['call'] = async (route, sent) => {
-    const r = await io.post(route, sent);
+    const r = await heard(io.post(route, sent));
     if (!r.ok) no(said(r.told));
-    const told = r.told as { id: number; files?: string[] };
+    if (!r.told) lost = true; // an ok status whose body never came
+    const told = (r.told ?? no(`${route}: no answer`)) as { id: number; files?: string[] };
     ids.push(told.id);
     told.files?.forEach((f) => files.add(f));
     return told;
   };
   const read: Run['read'] = async (file) => {
-    const got = await io.source(file);
+    const got = await heard(io.source(file));
     files.add(file);
     return { doc: JSON.parse(got.bytes), was: got.sha256 };
   };
@@ -243,14 +251,14 @@ async function gesture<T>(io: Io, done: Done[], steps: (s: Run) => Promise<T>) {
     const ops = edit(got.doc);
     if (ops.length) await call('change', { file, was: was ?? got.was, ops }); // a stale `was` is refused
   };
-  let out: T;
-  try {
-    out = await steps({ call, read, change });
-  } catch (e) {
+  const out = await steps({ call, read, change }).catch(async (e: unknown) => {
+    // a put-back would delete what the unanswered call kept; Undo still holds the answered calls (loka-hcnlh.140)
+    if (lost && ids.length) done.push({ ids, files });
+    if (lost) throw e;
     // ponytail: a put-back refused here (a Hold, an outside edit) is reported with the refusal, not retried
     await undo(io, ids).catch((u: Error) => no(`${(e as Error).message}; ${u.message}`));
     throw e;
-  }
+  });
   if (ids.length) done.push({ ids, files });
   return out;
 }
