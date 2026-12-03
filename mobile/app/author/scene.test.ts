@@ -479,7 +479,8 @@ test("an npc: line's value pick lights its value; Miller sends one /set and rais
 });
 
 // Breaks (review #858 finding 1): then: offering NPC keys (picks' verb), an unlinkable dialogue
-// offered (/set refuses it), names looked up as NPCs (`kind`), `was` not the indented line.
+// offered (/set refuses it), names looked up as NPCs (`kind`), a caption not "Then, line N"
+// (designer, PR #859) or `end` missing, `was` not the indented line.
 test('an indented then: under a choice offers named dialogues and end, no NPC; Market sends one /set', async () => {
   const file = 'areas/north/dialogues/ask.scene';
   files[file] = 'npc: smith\n\n- Ask\n  * Well.\n  then: farewell\n';
@@ -489,8 +490,8 @@ test('an indented then: under a choice offers named dialogues and end, no NPC; M
   known.unlinkable = { riddle: 'a riddle dialogue' };
   answer = [200, { id: 9 }];
   const all = await drawn(() => lines(file), file, 5);
+  assert.ok(all.some((x) => x.props?.accessibilityLabel === 'Then, line 5') && named(all, 'end'));
   assert.equal(lit(named(all, 'farewell')), true);
-  assert.ok(named(all, 'end'), 'end not offered');
   assert.equal(named(all, 'smith'), undefined, 'an NPC offered on then:');
   assert.equal(named(all, 'riddle'), undefined, 'an unlinkable dialogue offered');
   await press(named(all, 'Market'));

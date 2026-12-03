@@ -10,7 +10,7 @@ import { field } from './world.tsx';
 
 export const WORDS = {
   value: (verb: Verb, n: number) =>
-    `${{ npc: 'Person', with: 'With', then: 'Next scene' }[verb]}, line ${n}`,
+    `${{ npc: 'Person', with: 'With', then: 'Then' }[verb]}, line ${n}`,
 };
 
 /** Line `n`'s value as a reference pick (world.tsx `field`): the keys POST /set takes (scene_lines.ts
