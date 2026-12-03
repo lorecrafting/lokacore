@@ -48,3 +48,36 @@
   - Live harm at `build/page.ts:30-31`: `shortcut` calls `preventDefault` on Cmd/Ctrl + `.` `\` `/` every time, and on `k`/`e` whenever `palette.tsx` `took` declines (Build off, or Cmd-E with no selection). It then tells no one. Scenario: on Linux Chrome at `?dev=1` with Build off, Ctrl-K does nothing, instead of the browser's search.
   - Fix: delete the bridge and the `shortcut` swallow, or file it as a follow-up.
 - **N1 nit**: Build shows no "~ N of M here" count. It is computed only for the dead bridge (`page.ts:25-27`). Per-file unwritten totals (Checks, Inspected) and the walk keys remain, so making a world does not depend on it.
+
+## Re-check at bca70b4ae
+
+The re-check covers `git diff f00f6a864 bca70b4ae` only: the fix 088d7572d, the comment edits, the designer docs (f3a12098d, 9738eae3e, 37d1df01f) and the merge of origin/main.
+
+- **S1 resolved.** Removed:
+  - `build/page.ts`: `tell`, `counted`/`todoHere`, the `shortcut` swallow and `recount`;
+  - `panel.tsx`: `OPS`, `onMessage` and the ready post;
+  - `prose_rules.ts`: `shortcut` and `relays`.
+  - Callers checked: `Build.tsx` exports `{ api, start }`, and `panel.tsx` calls `build?.start()` with no argument.
+  - `node --test author/page.test.ts`: 13/0.
+  - Red controls:
+    - Re-adding the Cmd/Ctrl-`.` `preventDefault` to `onKey` fails "with Build off, Ctrl-K and Cmd-. stay the browser's" (12/1).
+    - Replacing `cancelAnimationFrame(frame)` in `stop` fails "a stop cancels the frame already asked for" (12/1).
+    - Both mutants were reverted.
+- **N1 resolved by removal.** book-ui.md no longer specifies the count.
+- **Docs spot-check**: each rewritten rule matches the code.
+  - cartridge.md:
+    - Run fights: `combat.tsx:15`.
+    - Replay: `tools.tsx:37`.
+    - Drop it and go on: `strip.tsx:14`.
+    - The cheats: `tools.tsx:257,264,276`.
+    - Checks: `checks.tsx:15`.
+  - book-ui.md:
+    - Hold: `Build.tsx:45`.
+    - Union branch names: `kernel/ts/play/ui_schema.ts:18-40`.
+    - Beat `· unwritten` when a bound ref holds `~`: `story.ts:242-249` and `story.tsx:80`.
+  - Comments: `map.tsx:144` and `scene.tsx:4` no longer cite the panel.
+- `kernel/ts` `editor_routes.test.ts`: 2/0, now that #858 has merged.
+- **N2 nit**: the header at `mobile/app/author/panel.tsx:1-2` still describes "the bridge an author page drives over postMessage". `:225` ("Serves the author panel page") and `:227` ("the bridge lives per game") are also stale. Scenario: a reader looks for a postMessage client that no longer exists. These are comment-only; fix them at will.
+- CI at bca70b4ae (`gh run list --commit`): ci, book-e2e and graph-diff all succeeded.
+
+**Verdict: APPROVE.**

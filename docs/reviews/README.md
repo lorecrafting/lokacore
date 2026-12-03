@@ -10,7 +10,7 @@ of closed work are deleted once their lesson is folded, and linked by permalink
 Reviews before R2 live in the [legacy repository](https://github.com/lorecrafting/lokacore-v2-legacy)
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
-- [Review: retire tools/author-panel, Build is the only authoring surface (PR #860, loka-hcnlh.35, 6.8)](2026-12-03-hcnlh35-retire-panel-review.md): **APPROVE WITH NOTES**
+- [Review: retire tools/author-panel, Build is the only authoring surface (PR #860, loka-hcnlh.35, 6.8)](2026-12-03-hcnlh35-retire-panel-review.md): **APPROVE**
 - [Review: Book UI ruling, a `.scene` line's value pick in Build (PR #859, loka-hcnlh.142)](2026-12-03-hcnlh142-scene-value-pick-spec-review.md): **APPROVE WITH NOTES**
 - [Review: Build picks a .scene line's npc:/with:/then: value via /set (PR #858, loka-hcnlh.142)](2026-12-03-hcnlh142-scene-set-review.md): **APPROVE WITH NOTES**
 - [Review: an unanswered gesture write puts back nothing (PR #857, loka-hcnlh.140)](2026-12-03-hcnlh140-lost-gesture-review.md): **APPROVE WITH NOTES**
