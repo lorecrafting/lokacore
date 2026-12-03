@@ -10,7 +10,7 @@ of closed work are deleted once their lesson is folded, and linked by permalink
 Reviews before R2 live in the [legacy repository](https://github.com/lorecrafting/lokacore-v2-legacy)
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
-- [Review: Build-only gate, a world authored from blank in Build, played and reloaded (PR #855, loka-hcnlh.129)](2026-12-03-hcnlh129-build-only-gate-review.md): **APPROVE WITH NOTES**
+- [Review: Build-only gate, a world authored from blank in Build, played and reloaded (PR #855, loka-hcnlh.129)](2026-12-03-hcnlh129-build-only-gate-review.md): **APPROVE**
 - [Review: New cutscene writes a .cut; every seed and starter write validates alone (PR #853, loka-hcnlh.50)](2026-12-02-hcnlh50-new-cut-review.md): **APPROVE WITH NOTES**
 - [Review: reference picks, every DefinitionRef field picks by name, this room first (PR #854, loka-hcnlh.128)](2026-12-02-hcnlh128-reference-picks-review.md): **APPROVE**
 - [Review: Build finishes a shop: typed resources, Add shop seeds an offer and its start (PR #852, loka-hcnlh.127)](2026-12-02-hcnlh127-shop-completable-review.md): **APPROVE WITH NOTES**

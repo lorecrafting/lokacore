@@ -43,3 +43,15 @@
 - **N2 nit (handback accuracy), `:274`.** Before Undo, `room_2.json` exists and start has `south`, so `!has || !south` starts false, not "already true". The mutant survives because the real Undo removes both together. The `&&` form still catches a partial Undo.
 - **N3 nit, `:244-257`, `:281`.** The gate never asserts a clean compile. With the refused reaction seed, the reload case (`:281`) passed on the last good build. The run went red only because the next case's room_2 could not be drawn. If the invalid write were the last one, the gate would stay green.
   - Fix: at the end, assert that the watcher printed no `error:` line since the last good compile, or that Checks is empty.
+
+## Re-check at `7ef8e2a1f` (delta `ea2b4a7a1..7ef8e2a1f`, tests and workflows)
+
+- CI at `7ef8e2a1f`: graph-diff, ci and book-e2e were all in progress when I looked; I did not wait for them.
+- Verdict: **APPROVE**. All findings are dispositioned.
+- **N1 fixed.** `build_world.ts:150` now matches `{ name: 'when', exact: true }`. The `when it is offered` header button (`talk.tsx:21`) no longer counts, so `nth(choices-1)` waits on the last choice's own `when` pen (`room.tsx:156` `pen(label…)`).
+- **N3 fixed.** `:255` and `:297` assert there is no `Playing the last good build` strip (`strip.tsx:17`, shown while a refusal stands). Both come after `wrote()`'s quiet watcher, so the reply has landed. The developer reports my `templates.ex:182` mutant now goes red at `:255`, the case that wrote it. I did not rerun it.
+- **S1 resolved at the root.**
+  - The flake was a lost `/change` reply after a reload, which made Undo delete the new file. #857 fixed it (MERGED, loka-hcnlh.140).
+  - The Contents route is not possible: the sheet Contents opens lacks ＋ Add dialogue and the Person pick (recorded on loka-hcnlh.137), so keeping `find()` is justified.
+- **N2** needed no code change.
+- The `SHORT`/`CASE` merge and the header comment change no behaviour.
