@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { ink } from './build/build.ts';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
-const { story } = await import('./build/room.tsx');
+const { known, story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 const { foot } = await import('./build/roomedit.tsx');
 const { thingPen } = await import('./build/thing.tsx');
@@ -56,6 +56,7 @@ async function opened(
               { kind: 'item', ref: 's:item/cup' },
               { kind: 'npc', ref: 's:npc/goat' },
             ],
+            edges: [{ from: 's:npc/goat', to: 'hall', path: '.room' }], // goat stands in hall
           },
           files: {
             's:room/hall': 'rooms/hall.json',
@@ -336,20 +337,24 @@ test("a person's sheet refuses a room no node holds without writing, and moves t
 });
 
 // Breaks (loka-hcnlh.128): the holder still a typed field with no pick, a pick for a key no node holds,
-// a press writing another key or path, or a typed wrong key written instead of refused.
+// the people in the player's room (known.here) not first, a press writing another key or path, a
+// typed wrong key written instead of refused, or a holder written as an object ref not shown by its key.
 test("the Item sheet's Person pick moves the cup to hen with no typing; a typed fox is refused", async () => {
   const cup = doc['items/cup.json'];
+  doc['items/cup.json'] = { location: { in: 'room', room: { kind: 'room', key: 'hall' } } };
+  known.here = () => 'hall';
   const s = await opened(() => [200, { id: 1 }]);
   s.on(() => sheets.item.body('cup'));
   s.shown(); // reads its source
   await settle();
+  assert.ok(s.shown().some((n) => words(n) === 'Room · hall'));
   await s.press('Person');
   const picks = () =>
     s.shown().find((n) => String(n.key).startsWith('picks put:items:cup:npc'))?.props.children;
   assert.deepEqual(
     picks()?.map((n: any) => words(n)),
-    ['cat', 'goat', 'hen'],
-    'the people a root file may name, by name',
+    ['goat', 'cat', 'hen'],
+    'the people a root file may name: those in hall first, then by name',
   );
   await s.press('hen');
   assert.deepEqual(
@@ -364,6 +369,7 @@ test("the Item sheet's Person pick moves the cup to hen with no typing; a typed 
   assert.equal(s.posts.length, 1, 'fox is not sent');
   assert.ok(s.shown().some((n) => /no \w+ fox/.test(words(n))));
   doc['items/cup.json'] = cup;
+  known.here = () => undefined;
 });
 
 // Breaks: Remove placement deleting the wrong field (a person's `location`, an item's `room`) or

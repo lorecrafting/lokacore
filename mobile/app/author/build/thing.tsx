@@ -2,7 +2,7 @@
 // opens them (design §7, slice 2.2). Placement is the panel's (Entity.tsx: card.ts `placement`,
 // world_card.ts `choices`, picked from world.tsx `field`), written by mapedit.ts `put`; no words are written here.
 import { Text, View } from 'react-native';
-import { placement } from '../../../../kernel/ts/play/card.ts';
+import { placement, plain } from '../../../../kernel/ts/play/card.ts';
 import { nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
 import { choices, reachable } from '../../../../kernel/ts/play/world_card.ts';
 import { space, type } from '../../book/tokens.ts';
@@ -86,7 +86,8 @@ function body(dir: Dir, key: string) {
         {act(WORDS.fields, () => known.open(`def:${file}`))}
       </View>,
     ];
-  const now = placement(d, dir);
+  const at = placement(d, dir);
+  const now = { ...at, key: plain(at.key) ? at.key.key : at.key }; // an object ref shows its key
   return [
     refusal(),
     <Text

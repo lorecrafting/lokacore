@@ -21,8 +21,8 @@ const served = (dir: string) => {
 };
 
 // Break: a quest's or dialogue's reference field is free text (or the wrong kind's picker): a
-// choice's accept, an expedition's rooms, a patrol's route; or `patrol.route` leaks to a detail's
-// transport route (a transport). Kinds from the fields' descriptions in source.QuestDefinition and dialogues.ex:362.
+// choice's accept, an expedition's rooms, a patrol's route, an exit's to; or `patrol.route` leaks to a detail's
+// transport route (a transport); an exit's `to` is typed. Kinds from the fields' descriptions in source.QuestDefinition and dialogues.ex:362.
 test("a quest's and a dialogue's reference fields pick their kind", () => {
   assert.equal(pickKind(['choices', 'bounty', 'accept']), 'quest');
   assert.equal(pickKind(['expedition', 'route', '1', 'from']), 'room');
@@ -35,7 +35,7 @@ test("a quest's and a dialogue's reference fields pick their kind", () => {
   assert.equal(pickKind(['exchange', 'incoming', '0']), 'item');
   assert.equal(pickKind(['objective', 'item_acquired']), 'item');
   assert.equal(pickKind(['details', 'gate', 'transport', 'route']), 'transport'); // not a room
-  assert.equal(pickKind(['exits', 'north', 'to']), 'to'); // only a route's to is a room
+  assert.equal(pickKind(['exits', 'north', 'to']), 'room'); // an exit's to too (loka-hcnlh.128)
 });
 
 // Break: the Quest or Dialogue card's add writes a value the compiler refuses (an offer without its
