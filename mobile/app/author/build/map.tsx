@@ -10,7 +10,7 @@ import * as map from '../../../../kernel/ts/play/map.ts';
 import { M } from '../../../../kernel/ts/play/map.ts';
 import { freeKey } from '../../../../kernel/ts/play/mapedit.ts';
 import { focusing, id, type At } from './formwrite.ts';
-import { glyph, mapKey, tip } from './mapcontrols.tsx';
+import { glyph, mapKey, named } from './mapcontrols.tsx';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { known } from './room.tsx';
@@ -419,7 +419,7 @@ function body() {
   return [
     refusal(),
     <View key="controls" style={{ ...row, justifyContent: 'flex-end' }}>
-      <Text style={{ ...type.label, color: ink('dim'), flex: 1 }}>{tip}</Text>
+      {named()}
       {all.length > 1 && [
         glyph(WORDS.up, redraw, at < all.length - 1 ? () => step(1) : undefined),
         glyph(WORDS.down, redraw, at > 0 ? () => step(-1) : undefined),

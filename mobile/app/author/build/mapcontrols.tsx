@@ -8,9 +8,11 @@ import { type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { CONTROL } from './sheet.tsx';
 
-/** The name of the control held, hovered or focused: the map shows it beside the controls (F3.3). */
-export let tip = '';
+/** The name of the control held, hovered or focused, shown beside the controls (F3.3). */
+let tip = '';
 const show = (name: string, redraw: () => void) => void (name !== tip && ((tip = name), redraw()));
+const TIP = { ...type.label, color: ink('dim'), flex: 1 }; // mutate-skip: layout, the name fills the row's left
+export const named = () => <Text style={TIP}>{tip}</Text>;
 /** A control glyph; without `run` it is disabled, in `dim`. A hold, hover or focus sets `tip`, letting
  * go clears it, and `redraw` shows the change. */
 export const glyph = (
