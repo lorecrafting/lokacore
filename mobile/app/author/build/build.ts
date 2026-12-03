@@ -1,7 +1,7 @@
 // Build mode's state and auto-hold (docs/system/book-ui.md#author-mode; ruling 7 of
 // docs/design/prose-in-the-book-rulings.md). Pure: the storage and the hold requests are passed in.
 
-import { color } from '../../book/tokens.ts';
+import { color, type } from '../../book/tokens.ts';
 import type { Message } from '../live.ts';
 import { steps } from '../../../../kernel/ts/play/card.ts';
 import { named, type Step } from '../place.ts';
@@ -9,6 +9,8 @@ import { named, type Step } from '../place.ts';
 /** The Book's current palette, night included: page.ts sets `--loka-<role>` from
  * `paletteNear(pagePaper(...))` after every Book render; light until it first has. */
 export const ink = (role: keyof typeof color.light) => `var(--loka-${role}, ${color.light[role]})`;
+// here, not in roomedit.tsx: form.tsx spreads it while loading, inside the roomedit -> room -> thing -> world -> form import cycle
+export const inRow = { ...type.small, color: ink('fg'), paddingHorizontal: 0 }; // mutate-skip: layout; a row already pads its edges
 /** Where the builder state is kept, beside the place (`loka-place`), so a reload restores it. */
 export const BUILD = 'loka-build';
 /** Build on or off, and the open sheets (bottom first, ids like `checks` or `room:<key>`) with the

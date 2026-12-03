@@ -6,9 +6,9 @@ import { Text, TextInput, View } from 'react-native';
 import { entered, plain } from '../../../../kernel/ts/play/card.ts';
 import { least, moved, shapeOf, type Shape } from '../../../../kernel/ts/play/generic.ts';
 import { size, space, type } from '../../book/tokens.ts';
-import { ink } from './build.ts';
+import { ink, inRow } from './build.ts';
 import { reveals } from './reveal.ts';
-import { inRow, row } from './roomedit.tsx';
+import { row } from './roomedit.tsx';
 import { mechanics } from './mechanic.tsx';
 import { later, rules } from './rules.tsx';
 import {
