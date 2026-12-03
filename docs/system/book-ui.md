@@ -993,7 +993,21 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `<file> changed since; not undone.` and an `Open source` button, until the next write. No redo.
   - **Checks.** While Build is on the strip carries a button `Checks`, then ` · N refused`,
     ` · N not confirmed`, ` · N unwritten` for each nonzero count, in that order (never `~`, ruling 9;
-    this replaces §4.1's `~ 4 here · 41`). It opens the Checks sheet, or closes it when open. Rows, in
+    this and the page count below replace §4.1's `~ 4 here · 41`). It opens the Checks sheet, or closes it when open.
+    **Page count** (loka-hcnlh.147, the owner's writing gauge): after ` · N unwritten`, ` · M here`,
+    M the unwritten text keys the drawn page holds, a choice's label and a line whose field is open
+    included (so opening a field or Cancel never changes M; not the walk set, which leaves both
+    out), counted by key as N is (the compile's unwritten keys, one per `<key>: unwritten` row).
+    It shows only when M and N are both nonzero (`Checks · 41 unwritten · 5 here`; a page with
+    none: `Checks · 41 unwritten`), and never above N (a redraw ahead of its compile shows N).
+    A refused compile pushes no unwritten keys (N = 0), so a refused build shows only its refusal
+    (`Checks · 1 refused`), on purpose: while a refusal stands the badge's one job is the refusal,
+    though the last good page still walks its lines. N changes per compile; M per compile and when
+    the page's drawn lines change (another page, a write's redraw, a reload), never per walk step
+    or focus move: the landed line's focus is the walk's place (no `2 of 5`, unlike the Counts row
+    of [prose in the Book rulings](../design/prose-in-the-book-rulings.md), which this replaces).
+    It is the badge's own text and accessible name, in no live region, and adds no press: the
+    badge opens Checks, whose rows open this page's unwritten fields, and `]` reaches the first. Rows, in
     that order: `<file>: <path>: <words>` per refusal (`cartridge` when it has no file), `<key>: not
     confirmed`, `<key>: unwritten`. A row whose key this page draws as a field closes every open
     sheet (on a phone one left open would cover the line) and opens that field; any other key opens its source, a refusal its file, both leaving the sheet
