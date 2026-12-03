@@ -49,7 +49,7 @@ let ran: Promise<void> = Promise.resolve(); // the gesture running now
 let said = ''; // the last refusal, shown at the sheet's top until the next press
 let asking: { key: string; files: string[]; answer: (yes: boolean) => void } | undefined;
 let saved = (_ids: number[]) => {}; // Build.tsx's Undo chip
-/** A gesture wrote and no compile has answered yet: Build.tsx dims the Book under `Building…` (F3.5). */
+/** A write landed and no compile has answered since: Build.tsx dims the Book under `Building…` (F3.5). */
 export let compiling = false;
 export const compiled = () => void (compiling = false);
 
@@ -57,7 +57,9 @@ export const compiled = () => void (compiling = false);
 export const io: Io = {
   post: async (route, sent) => {
     const [status, told] = await api!(`/${route}`, sent);
-    return { ok: status >= 200 && status < 300, told };
+    const ok = status >= 200 && status < 300;
+    compiling ||= ok; // every route posted here writes; set per write, so an earlier write's answer cannot clear it
+    return { ok, told };
   },
   source: async (file) => {
     const [status, json] = await api!(`/source?file=${encodeURIComponent(file)}`);
@@ -74,8 +76,7 @@ export function wire(a: Hooks['api'] | undefined, then: () => void, shut: (id: s
 }
 
 /** Build.tsx's Undo chip: shown after each gesture that wrote. */
-export const onSaved = (chip: (ids: number[]) => void) =>
-  void (saved = (ids) => ((compiling = true), chip(ids)));
+export const onSaved = (chip: (ids: number[]) => void) => void (saved = chip);
 /** A gesture still writing, and the last refusal: Build's chip waits on the one and shows the other. */
 export const running = () => busy;
 export const refused = () => said;

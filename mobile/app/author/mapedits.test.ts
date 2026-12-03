@@ -326,4 +326,6 @@ test('a written gesture dims the Book under Building… until the compile answer
   assert.ok(dim(), 'the old page dimmed');
   build.hear({ text: {}, said: [], unconfirmed: [] } as never);
   assert.ok(!building() && !dim(), 'the compile answered: cleared');
+  await press('Undo', strip());
+  assert.ok(building() && dim(), 'a put-back writes too, so it waits on its compile');
 });
