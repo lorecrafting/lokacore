@@ -160,6 +160,14 @@ const notCompiled = (said: string[], timings?: Timings) => {
 const compile = compiler(source, flag === '--watch');
 const sourceText = (rel: string) => readFileSync(join(source, rel), 'utf8');
 
+// none written (mix crashed before it): the last build's cards must not stay up
+const cards = (dir: string) =>
+  live?.push({
+    diagnostics: valued(parsed(join(dir, 'diagnostics.json'), []), sourceText),
+    placeholders: parsed(join(dir, 'placeholders.json'), {}),
+    kept: written !== undefined, // a good build the page still plays
+  });
+
 async function build(): Promise<boolean> {
   const started = performance.now();
   const tmp = mkdtempSync(join(tmpdir(), 'loka-dev-'));
@@ -170,11 +178,7 @@ async function build(): Promise<boolean> {
     const compiled = performance.now();
     // a save since (even inside the debounce) compiles next: these older words would undo its push
     if (saves !== read) return false;
-    // none written (mix crashed before it): the last build's cards must not stay up
-    live?.push({
-      diagnostics: valued(parsed(join(dirname(artifact), 'diagnostics.json'), []), sourceText),
-      placeholders: parsed(join(dirname(artifact), 'placeholders.json'), {}),
-    });
+    cards(dirname(artifact));
     const said = run.stderr.split('\n').filter((l) => /^(error|warning|info): /.test(l));
     for (const line of said) console.error(line);
     if (run.status !== 0) {

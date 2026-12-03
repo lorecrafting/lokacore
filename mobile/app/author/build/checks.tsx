@@ -3,8 +3,10 @@
 import { Pressable, Text } from 'react-native';
 import { size, space, type } from '../../book/tokens.ts';
 import type { Message } from '../live.ts';
-import { checks, ink } from './build.ts';
+import { checks, ink, type Check } from './build.ts';
 import { go, type Hooks } from './field.tsx';
+import { aimAt } from './formwrite.ts';
+import { known } from './room.tsx';
 import type { Said } from './tools.tsx';
 
 const WORDS = {
@@ -37,7 +39,7 @@ export function checked(heard: Message & Said, api: Api, close: () => void, redr
             onPress={() => {
               unrefuse();
               const told = (note: string) => ((refusal = { at: i, note }), redraw());
-              if (c.key ? go(c.key, told) : void api('/open', { file: c.file })) close();
+              if (c.key ? go(c.key, told) : opened(c, api)) close();
               redraw();
             }}
             style={LINK}
@@ -57,6 +59,11 @@ export function checked(heard: Message & Said, api: Api, close: () => void, redr
       ]);
   return [said, ...files.flatMap((t) => fileRows(t, api))];
 }
+/** A refusal row opens its file's sheet at the field at fault (form.tsx outlines it), else the file. */
+const opened = (c: Check, api: Api) =>
+  c.at
+    ? (aimAt(c.file!, c.at), known.open(`def:${c.file}`), true)
+    : void api('/open', { file: c.file });
 type Todo = { file: string; words: number; placeholders: string[] };
 /** Why the last pressed check's line did not open (field.tsx `go`), shown under its row. */
 let refusal = { at: -1, note: '' };

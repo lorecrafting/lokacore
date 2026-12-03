@@ -43,6 +43,7 @@ export type Message = {
   compiled: boolean;
   lint?: string[];
   diagnostics?: unknown[]; // `mix loka.compile --json`'s, for the cards
+  kept?: boolean; // a good build stands: play runs it while the source is refused
   pending?: number; // compiles parked while the editor holds (POST /hold)
   held?: boolean;
   changed?: Changed[]; // sent once with its write or burst, never kept for a later message

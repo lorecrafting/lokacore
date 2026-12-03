@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { size, space, type } from '../../book/tokens.ts';
-import { ink, refusal, standing } from './build.ts';
+import { ink, playsLastGood, refusal } from './build.ts';
 import type { Message } from '../live.ts';
 import { act, CONTROL } from './sheet.tsx';
 import type { Place } from './Build.tsx';
@@ -34,7 +34,8 @@ export const warn = (text: ReactNode) => (
   </Text>
 );
 /** Beside Checks while a refusal stands (audit F2.2): play has not taken the refused change. */
-export const lastGood = (m: Pick<Message, 'diagnostics'>) => standing(m) && warn(WORDS.lastGood);
+export const lastGood = (m: Pick<Message, 'diagnostics' | 'kept'>) =>
+  playsLastGood(m) && warn(WORDS.lastGood);
 /** The keep-my-place notice, while the recorded path's replay stands refused. */
 export function Notice({ placed, room }: { placed?: Place; room?: string }) {
   const at = placed?.place();

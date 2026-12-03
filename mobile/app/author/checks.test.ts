@@ -1,7 +1,7 @@
 // The Checks refusal rows and the strip's last-good line in builder words (loka-hcnlh.126; build.ts).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checks, standing } from './build/build.ts';
+import { checks, playsLastGood, standing } from './build/build.ts';
 
 // Breaks (the audit's lint, F8.2, F8.3, F12.1): a refusal row citing a schema file, a `.json` name or a
 // cartridge-qualified ref, or not naming the field at fault and the key it holds; the strip's last-good
@@ -38,8 +38,11 @@ test('a refusal row names the file, field and key in builder words, never a sche
     ],
   );
   assert.equal(rows[0]!.file, 'npcs/smith.json', 'the row still goes to its file');
+  assert.deepEqual(rows[0]!.at, ['shop', 'offers', 0, 'items', 1], 'and to the field at fault');
   assert.equal(standing({ diagnostics: [{}] }), true);
   assert.equal(standing({ diagnostics: [{ severity: 'warning' }] }), false); // a warning compiles
   assert.equal(standing({ diagnostics: [] }), false);
   assert.equal(standing({}), false);
+  assert.equal(playsLastGood({ diagnostics: [{}], kept: true }), true);
+  assert.equal(playsLastGood({ diagnostics: [{}] }), false); // no good build yet: nothing to keep
 });

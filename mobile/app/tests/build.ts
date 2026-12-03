@@ -1,4 +1,4 @@
-// size: allow 315, a test suite (one Chrome, its servers started once), not app source
+// size: allow 325, a test suite (one Chrome, its servers started once), not app source
 // npm run test:build (loka-hcnlh.33): the author panel's browser cases kept for the in-game builder
 // (tools/author-panel/test/panel.test.ts and map.test.ts; the others retire in the 6.6a PR's table).
 // It compiles a copy of toolbox_showcase with `bin/loka dev --watch`, serves the author preview on
@@ -70,6 +70,14 @@ async function refusal(p: Page) {
   await refused.click();
   const row = p.getByRole('link', { name: /^areas\/fell_road\/items\/oilskin: mass_grams: / });
   assert.doesNotMatch(await row.innerText(), /prologue@|schemas\/|\.json\b/);
+  await row.click(); // its file's sheet, the field at fault outlined (form.tsx aiming)
+  const box = sheet(p).getByRole('textbox', { name: 'mass_grams' });
+  const ringed = (el: Element) => {
+    for (let e = el.parentElement, n = 3; e && n--; e = e.parentElement)
+      if (getComputedStyle(e).borderLeftWidth === '1px') return true;
+    return false;
+  };
+  assert.ok(await box.evaluate(ringed), 'the field at fault is outlined');
   return [refused, lastGood];
 }
 

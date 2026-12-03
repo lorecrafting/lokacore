@@ -60,6 +60,12 @@ export const focusing = (key: string, onBlur: () => void) => ({
 /** A refused write's text, kept for the next try unless newer typing replaced it (a late refusal). */
 export const keep = (key: string, v: string) => drafts.has(key) || void drafts.set(key, v);
 export const id = (at: At, path: Step[]) => `${at.file}:${JSON.stringify(path)}`;
+/** The field a Checks refusal row points at (checks.tsx): outlined, and scrolled to once (form.tsx). */
+export const aim = { key: '', due: false };
+export function aimAt(file: string, path: Step[]) {
+  path.forEach((_, i) => opened.add(id({ file } as At, path.slice(0, i)))); // its folds open
+  Object.assign(aim, { key: id({ file } as At, path), due: true });
+}
 export const toggle = (key: string) => (
   opened.has(key) ? opened.delete(key) : opened.add(key),
   known.redraw()

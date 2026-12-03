@@ -82,7 +82,7 @@ type Diagnostic = {
   severity?: string;
 }; // card.ts
 /** A Checks row: what it says, and the line it goes to (a text key, else a source file). */
-export type Check = { label: string; key?: string; file?: string };
+export type Check = { label: string; key?: string; file?: string; at?: (string | number)[] }; // at: the field in file
 /** A refusal in builder words (audit F12.1, F8.2): never a schema path, a cartridge-qualified ref or a
  * `.json` name. ponytail: the compiler's words are cleaned here, `mix loka.compile` keeps them whole. */
 const plain = (words = '') =>
@@ -110,7 +110,7 @@ export function checks(m: Pick<Message, 'diagnostics' | 'unconfirmed' | 'placeho
       label: [d.rel?.replace(/\.json$/, '') ?? 'cartridge', field(d), plain(d.words)]
         .filter(Boolean)
         .join(': '),
-      ...(d.rel && { file: d.rel }),
+      ...(d.rel && { file: d.rel, at: steps(d.path ?? '', d.rel) ?? undefined }),
     })),
     ...(m.unconfirmed ?? []).map(({ key }) => ({ label: `${key}: not confirmed`, key })),
     ...Object.keys(m.placeholders ?? {}).map((key) => ({ label: `${key}: unwritten`, key })),
@@ -119,6 +119,8 @@ export function checks(m: Pick<Message, 'diagnostics' | 'unconfirmed' | 'placeho
 /** A refusal stands, as the badge counts `N refused`: play keeps the last good build. */
 export const standing = (m: Pick<Message, 'diagnostics'>) =>
   !!(m.diagnostics as Diagnostic[] | undefined)?.some((d) => d.severity !== 'warning'); // a warning compiles
+/** The strip says play keeps the last good build only when one exists. */
+export const playsLastGood = (m: Pick<Message, 'diagnostics' | 'kept'>) => standing(m) && !!m.kept;
 /** The strip's badge: each kind's count, as ruling 9 counts (`12 unwritten`, never `~ 12`). */
 export function badge(m: Pick<Message, 'diagnostics' | 'unconfirmed' | 'placeholders'>) {
   const counts: [number, string][] = [
