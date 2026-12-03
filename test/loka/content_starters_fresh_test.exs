@@ -22,15 +22,33 @@ defmodule Loka.ContentStartersFreshTest do
     assert {:ok, _, _} = Loka.Content.compile(dir)
   end
 
-  # Breaks: a rerun at exit 0 restoring a step or a key the author removed from the file it names
-  # (a cutscene's file included).
+  # Breaks: New cutscene writing its steps inline in its JSON with no `.cut`; a rerun at exit 0
+  # restoring a key the author removed from the file it names (a cutscene's file included),
+  # rewriting the cutscene's written `.cut` back to `~`, or writing one beside an older
+  # cutscene's inline steps (the compile refuses both).
   test "a rerun leaves the removals in its own file alone", %{tmp_dir: tmp} do
     dir = cartridge(tmp)
     follow(dir, "cutscene", "s")
-    edit(dir, "scenes/s.json", &Map.update!(&1, "steps", fn steps -> Enum.drop(steps, -1) end))
-    before = snapshot(dir)
-    assert {:error, "scenes/s.json: steps already" <> _} = Starters.write(dir, "cutscene", "s")
-    assert snapshot(dir) == before
+
+    # New cutscene writes its steps as a `.cut` (the compile of every kind above reads it), not inline.
+    assert File.read!(Path.join(dir, "scenes/s.cut")) == "~\n---\n"
+    refute is_map_key(read(dir, "scenes/s.json"), "steps")
+    File.write!(Path.join(dir, "scenes/s.cut"), "Handwritten\n---\n")
+    assert {:ok, []} = Starters.write(dir, "cutscene", "s")
+    assert File.read!(Path.join(dir, "scenes/s.cut")) == "Handwritten\n---\n"
+
+    # A cutscene written before its starter made a `.cut` keeps its inline steps: no `.cut` beside them.
+    File.rm!(Path.join(dir, "scenes/s.cut"))
+
+    steps = [
+      %{"type" => "narrate", "text" => %{"prose" => "~"}},
+      %{"type" => "await_ack"},
+      %{"type" => "end"}
+    ]
+
+    edit(dir, "scenes/s.json", &Map.put(&1, "steps", steps))
+    assert {:ok, []} = Starters.write(dir, "cutscene", "s")
+    assert {:ok, _, _} = Loka.Content.compile(dir)
 
     # A cutscene's own file is scenes/<name>.json, not under its kind's name.
     follow(dir, "cutscene", "t")
@@ -338,9 +356,6 @@ defmodule Loka.ContentStartersFreshTest do
     path = Path.join(dir, rel)
     File.write!(path, JSON.encode!(change.(JSON.decode!(File.read!(path)))))
   end
-
-  defp snapshot(dir),
-    do: for(p <- Path.wildcard(Path.join(dir, "**/*.json")), into: %{}, do: {p, File.read!(p)})
 
   defp read(dir, rel), do: dir |> Path.join(rel) |> File.read!() |> JSON.decode!()
 end

@@ -152,15 +152,10 @@ defmodule Loka.Content.Starters.Templates do
   end
 
   defp scene(name, c) do
-    steps = [%{"type" => "narrate", "text" => p()}, %{"type" => "await_ack"}, %{"type" => "end"}]
-    # Its own quest: only one scene may start on a quest's outcome.
+    # Its steps are scenes/<name>.cut (Starters writes it). Its own quest: only one scene may start
+    # on a quest's outcome.
     on = %{"quest" => "#{name}_quest", "outcome" => "completed"}
-
-    Map.put(
-      quest("#{name}_quest", c),
-      "scenes/#{name}.json",
-      %{"on" => on, "control" => "modal", "steps" => steps}
-    )
+    Map.put(quest("#{name}_quest", c), "scenes/#{name}.json", %{"on" => on, "control" => "modal"})
   end
 
   defp action(name, c) do

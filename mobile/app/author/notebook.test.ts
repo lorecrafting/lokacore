@@ -266,13 +266,13 @@ test('Recent says what each change did: new, edit, delete, move, undo', async ()
 });
 
 // Breaks: Contents New making a fact or cutscene silently, with no sheet opened, or opening a
-// cutscene's quest rather than its scene (F14).
+// cutscene's quest or its `.cut` rather than its scene JSON (F14; the sheet edits JSON).
 test("Contents New opens the new thing's file: facts.json, a cutscene's scene", async () => {
   const { sheets } = await import('./build/sheet.tsx');
   await import('./build/contents.tsx');
   const wrote: Record<string, string[]> = {
     facts: ['facts.json'],
-    cutscene: ['quests/cutscene_1_quest.json', 'scenes/cutscene_1.json'],
+    cutscene: ['quests/cutscene_1_quest.json', 'scenes/cutscene_1.cut', 'scenes/cutscene_1.json'],
   };
   const { opens, press } = await opened({
     '/templates': () => [200, []],

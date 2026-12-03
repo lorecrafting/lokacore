@@ -8,10 +8,10 @@ An advertised affordance (04 §19; 06 §20; 21 §7): stable key, name (its local
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| accessibility | string | yes | Accessibility description. |
+| accessibility | [TextKey](source-kinds.gen.md#textkey) | yes | Accessibility description. |
 | command | [Key](source-kinds.gen.md#key) | yes | The portable Command type it resolves to. |
 | input | list of [ActionInputParameter](source-kinds.gen.md#actioninputparameter) | yes | Required input parameters. |
-| name | string | yes | Text key of its name. |
+| name | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of its name. |
 | policy | [Policy](vocabulary.gen.md#policy-leaves) |  | See the type. |
 | priority | integer | yes | Presentation priority. |
 | target | [TargetSpec](source-kinds.gen.md#targetspec) | yes | The target spec. |
