@@ -446,3 +446,54 @@ test('a quest outcome left while another gesture writes is kept and said; leavin
     'the outcome was forgotten',
   );
 });
+
+// Breaks (loka-hcnlh.142): a value pick writing another line, value or `was`, sending more than one
+// /set or leaving no Undo chip, its current value not lit, or a value pick drawn on a valueless line.
+// Another area's NPC offered (/set refuses it). The bytes /set writes: kernel/ts/test/scene_card.test.ts.
+test("an npc: line's value pick lights its value; Miller sends one /set and raises one chip", async () => {
+  const file = 'areas/north/dialogues/talk.scene';
+  files[file] = 'npc: smith\n\n* Hi.\n';
+  known.nodes = [
+    { ref: 's:npc/smith', kind: 'npc' },
+    { ref: 's:npc/miller', kind: 'npc' },
+    { ref: 's:npc/guard', kind: 'npc' },
+  ] as any;
+  const homes = { 's:npc/guard': 'areas/south/npcs/guard.json' };
+  known.story = { names: { 's:npc/miller': 'Miller' }, files: homes } as any;
+  const chips: number[][] = [];
+  onSaved((ids) => chips.push(ids));
+  answer = [200, { id: 9 }];
+  await drawn(() => lines(file), file, 1);
+  opened.add(`${file}:3`);
+  const all = nodes(lines(file));
+  assert.equal(lit(named(all, 'smith')), true);
+  assert.equal(named(all, 'guard'), undefined, "another area's NPC offered");
+  assert.equal(all.filter((x) => String(x.key).startsWith('set:')).length, 1);
+  await press(named(all, 'Miller'));
+  assert.deepEqual(
+    [sent, chips],
+    [[['/set', { file, line: 1, was: 'npc: smith', value: 'miller' }]], [[9]]],
+  );
+  [answer, known.nodes, known.story] = [[409, 'stale'], [], {} as any];
+  onSaved(() => {});
+});
+
+// Breaks (review #858 finding 1, PR #859): then: offering NPCs or an unlinkable dialogue, names looked
+// up as NPCs, a caption not "Then, line N", `end` sorted in, `was` not the indented line.
+test('an indented then: under a choice offers named dialogues and end, no NPC; Market sends one /set', async () => {
+  const file = 'areas/north/dialogues/ask.scene';
+  files[file] = 'npc: smith\n\n- Ask\n  * Well.\n  then: farewell\n';
+  const refs = ['npc/smith', 'dialogue/farewell', 'dialogue/market', 'dialogue/riddle'];
+  known.nodes = refs.map((r) => ({ ref: `s:${r}`, kind: r.split('/')[0] })) as any;
+  known.story = { names: { 's:dialogue/market': 'Market' }, files: {} } as any;
+  known.unlinkable = { riddle: 'a riddle dialogue' };
+  answer = [200, { id: 9 }];
+  const all = await drawn(() => lines(file), file, 5);
+  const offered = all.filter((x) => x.props?.accessibilityState?.selected !== undefined);
+  const want = ['farewell', 'Market', 'end'].map((k) => named(all, k)); // name order, end last
+  const caption = all.some((x) => x.props?.children === 'Then, line 5'); // visible text, not only the input's label
+  assert.deepEqual([caption, offered.map(lit), offered], [true, [true, false, false], want]);
+  await press(named(all, 'Market'));
+  assert.deepEqual(sent, [['/set', { file, line: 5, was: '  then: farewell', value: 'market' }]]);
+  [answer, known.nodes, known.story, known.unlinkable] = [[409, 'stale'], [], {} as any, {}];
+});

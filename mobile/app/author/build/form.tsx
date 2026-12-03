@@ -46,7 +46,7 @@ export const WORDS = {
   shop: 'needs an item this person holds and one resource that never recovers',
   required: '(required)',
 };
-const LABEL = { ...type.label, color: ink('dim') };
+export const LABEL = { ...type.label, color: ink('dim') }; // a field's visible caption
 export const INPUT = {
   ...inRow,
   flex: 1, // mutate-skip: layout
