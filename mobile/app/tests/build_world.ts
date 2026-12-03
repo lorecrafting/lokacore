@@ -13,7 +13,7 @@ const world = join(dirname(cart), 'yard'); // New blank world makes it beside th
 const yard = (rel: string) => JSON.parse(readFileSync(join(world, rel), 'utf8'));
 const has = (rel: string) => existsSync(join(world, rel));
 const SHORT = { timeout: 5000 }; // mutate-skip: a wait
-const CASE = { timeout: 60_000 }; // a missed step fails in seconds and names itself; never 5 minutes
+const CASE = { timeout: 60_000 }; // a missed step fails in seconds and names itself; never 5 minutes. mutate-skip: a wait cap
 
 let p: Page;
 const button = (name: string | RegExp) => p.getByRole('button', { name }).first();
