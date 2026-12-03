@@ -9,6 +9,7 @@ const { known } = await import('./build/room.tsx');
 const { ink } = await import('./build/build.ts');
 const { findRows, referredBy } = await import('./build/find.tsx');
 const { recentRows } = await import('./build/recent.tsx');
+const roomedit = await import('./build/roomedit.tsx');
 const { worldRows } = await import('./build/worlds.tsx');
 
 const settle = (ms = 0) => new Promise((r) => setTimeout(r, ms));
@@ -187,7 +188,9 @@ test("the edges: a clean put-back, an outside entry, a refused Find, a sheet's r
   });
   recentRows();
   await settle();
+  roomedit.compiled();
   await s.press(recentRows, 'Undo');
+  assert.ok(roomedit.compiling, "Recent's Undo dims under Building…, as any Build write (#864 S2)");
   const said = nodes(recentRows()).map(words);
   assert.ok(!said.some((w) => w.includes('not undone')), said.join('|'));
   const first = nodes(recentRows()).find((n) => n.type === 'Text' && words(n).includes(' · '))!;

@@ -15,6 +15,7 @@ import { drop } from '../../../../kernel/ts/play/drop.ts';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink, inRow } from './build.ts';
 import type { Hooks } from './field.tsx';
+import { focusing, id, type At } from './formwrite.ts';
 import { referredBy } from './find.tsx';
 import { act, greyed } from './sheet.tsx';
 
@@ -49,12 +50,17 @@ let ran: Promise<void> = Promise.resolve(); // the gesture running now
 let said = ''; // the last refusal, shown at the sheet's top until the next press
 let asking: { key: string; files: string[]; answer: (yes: boolean) => void } | undefined;
 let saved = (_ids: number[]) => {}; // Build.tsx's Undo chip
+/** A write landed and no compile has answered since: Build.tsx dims the Book under `Building…` (F3.5). */
+export let compiling = false;
+export const compiled = () => void (compiling = false);
 
 /** mapedit's Io over the builder's /__author calls: a missing source rejects, as the panel's does. */
 export const io: Io = {
   post: async (route, sent) => {
     const [status, told] = await api!(`/${route}`, sent);
-    return { ok: status >= 200 && status < 300, told };
+    const ok = status >= 200 && status < 300;
+    compiling ||= ok; // every route posted here writes; set per write, so an earlier write's answer cannot clear it
+    return { ok, told };
   },
   source: async (file) => {
     const [status, json] = await api!(`/source?file=${encodeURIComponent(file)}`);
@@ -158,9 +164,13 @@ export const exitActs = (r: MapRoom, dir: string, rooms: MapRoom[], nodes: Node[
   ];
 };
 
+/** A new room's `def:` sheet, opened on top with its `name` field taking the reload's autofocus (F3.4). */
+export const openNamed = (file: string | undefined, open: (id: string) => void) =>
+  void (file && (focusing(id({ file } as At, ['name']), () => {}).onFocus(), open(`def:${file}`)));
+
 /** `＋` on each side with no exit and, when placed, no room on the cell: a new room that way,
- * its words `~`, in this room's area. */
-export const grows = (r: MapRoom, nodes: Node[], rooms: MapRoom[]) => (
+ * its words `~`, in this room's area, its sheet opened on its name. */
+export const grows = (r: MapRoom, nodes: Node[], rooms: MapRoom[], open: (id: string) => void) => (
   <View key="grow" style={row}>
     {(r.at
       ? sides(r, rooms)
@@ -168,7 +178,10 @@ export const grows = (r: MapRoom, nodes: Node[], rooms: MapRoom[]) => (
     ).map((dir) =>
       act(
         WORDS.grow(dir),
-        () => void run(() => ed.grow(r, dir, freeKey('room', 'room', nodes, []))),
+        () =>
+          void run(async () =>
+            openNamed(await ed.grow(r, dir, freeKey('room', 'room', nodes, [])), open),
+          ),
       ),
     )}
   </View>

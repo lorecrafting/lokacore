@@ -2,7 +2,7 @@
 // and the keep-my-place notice; Build.tsx holds the state they draw.
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { size, space, type } from '../../book/tokens.ts';
+import { opacity, size, space, type } from '../../book/tokens.ts';
 import { ink, playsLastGood, refusal } from './build.ts';
 import type { Message } from '../live.ts';
 import { act, CONTROL } from './sheet.tsx';
@@ -15,6 +15,7 @@ const WORDS = {
   back: 'Back to checkpoint',
   room: 'Start in this room',
   lastGood: 'Playing the last good build',
+  building: 'Building…',
 };
 export const STRIP = {
   minHeight: size.touch,
@@ -36,6 +37,11 @@ export const warn = (text: ReactNode) => (
 /** Beside Checks while a refusal stands (audit F2.2): play has not taken the refused change. */
 export const lastGood = (m: Pick<Message, 'diagnostics' | 'kept'>) =>
   playsLastGood(m) && warn(WORDS.lastGood);
+/** A gesture's compile not yet answered (audit F3.5): `Building…`, and the old page dimmed under it. */
+export const building = (on: boolean) => (on ? WORDS.building : '');
+export const page = (on: boolean) => [PAGE, on && DIM];
+const PAGE = { flex: 1 }; // mutate-skip: layout
+const DIM = { opacity: opacity.disabled };
 /** The keep-my-place notice, while the recorded path's replay stands refused. */
 export function Notice({ placed, room }: { placed?: Place; room?: string }) {
   const at = placed?.place();

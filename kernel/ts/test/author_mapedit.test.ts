@@ -150,8 +150,8 @@ test('a delete removes both faces, but not a face that leads elsewhere', async (
 
 test('new room from here makes a ~ room linked both ways and placed beside it', async () => {
   // Breaks: the new room's words written by the tool; the back link or the from-room's exit
-  // missing; the room left off the layout.
-  await ed.grow(start, 'south', 'cellar');
+  // missing; the room left off the layout; no file resolved, so Build cannot open it to name (F3.4).
+  assert.equal(await ed.grow(start, 'south', 'cellar'), 'rooms/cellar.json');
   const made = json('rooms/cellar.json');
   assert.deepEqual([made.name, made.description], [{ prose: '~' }, { prose: '~' }]);
   assert.deepEqual(made.exits, { north: { to: 'start' } });

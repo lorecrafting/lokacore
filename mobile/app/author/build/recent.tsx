@@ -4,7 +4,7 @@
 import { Text, View } from 'react-native';
 import { ink } from './build.ts';
 import { known } from './room.tsx';
-import { inRow, refusal, row, run } from './roomedit.tsx';
+import { inRow, io, refusal, row, run } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 
 // placeholder: the owner writes these words
@@ -45,9 +45,10 @@ function entries() {
 /** Puts entry `id` back; a refusal names the file changed since (the 409's own), or says the server's why. */
 const putBack = (id: number) =>
   run(async () => {
-    const [status, body] = await known.api!('/undo', { id });
+    const { ok, told } = await io.post('undo', { id }); // io: it dims under Building… too
     journal.of = undefined; // asked again either way
-    if (status === 200) return;
+    if (ok) return;
+    const body = told as { file?: string } | null;
     return body?.file ? WORDS.notUndone(body.file) : String(body);
   });
 

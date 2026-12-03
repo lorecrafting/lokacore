@@ -53,13 +53,18 @@ let held: Promise<void> | undefined; // an /undo not yet answered
 const api = async (path: string, sent?: object): Promise<[number, any]> => {
   if (refuse && path === '/undo') return [409, refuse];
   if (path === '/undo') await held;
-  if (sent) return (posts.push([path, sent]), [200, { id: ++id }]);
+  // the made room's file, as the server says it, only for room_1 (loka-hcnlh.134: later tests'
+  // journal entries name no file)
+  const name = (sent as { name?: string } | undefined)?.name;
+  const files = name === 'room_1' && { files: [`rooms/${name}.json`] };
+  if (sent) return (posts.push([path, sent]), [200, { id: ++id, ...files }]);
   if (path === '/story') return [200, { map, files: {} }];
   const file = decodeURIComponent(path.split('file=')[1]!);
   return doc[file] ? [200, { bytes: JSON.stringify(doc[file]), sha256: 'S' }] : [404, null];
 };
 const build = await import('./build/Build.tsx');
 const roomedit = await import('./build/roomedit.tsx');
+const formwrite = await import('./build/formwrite.ts');
 build.place({ place: () => ({ steps: [] }), here: () => 'hall' } as never);
 build.install({ seen: new Map(), said: new Map(), redraw() {}, api } as never);
 const settle = () => new Promise((r) => setTimeout(r));
@@ -130,6 +135,17 @@ test('＋ east on the selected room makes room_1 there in its area and selects i
   assert.equal(bar(), 'room_1 — selected', 'the new room, before /story has it');
   assert.equal(named(sheet(), 'Area…'), undefined, 'not yet a file Area… can move');
   assert.equal(kept.get('loka-build-map'), 'room_1', 'kept for the reload');
+  // Breaks: ＋ leaving the new room unnamed and its form shut (F3.4)
+  assert.equal(
+    JSON.parse(kept.get(BUILD)!).sheets.at(-1),
+    'def:rooms/room_1.json',
+    'its form opens',
+  );
+  const name = formwrite.focusing(
+    formwrite.id({ file: 'rooms/room_1.json' } as never, ['name']),
+    () => {},
+  );
+  assert.ok(name.autoFocus, 'on its name, for the reload');
   assert.deepEqual(JSON.parse(kept.get('loka-build-undo')!).w, { ids: [id] }, 'the chip, kept');
   const last = await undo();
   assert.deepEqual(posts, [['/undo', { id: last }]]);
@@ -278,6 +294,7 @@ test('Undo pressed while a gesture still runs keeps the chip; a refused put-back
 // strip then shows that note as the Undo's failure though the Undo went through.
 test('a field refused while Undo puts back leaves the strip saying nothing about the Undo', async () => {
   await press('Cancel'); // the test before left Join… armed
+  named(strip(), 'Back').props.onPress(); // shut room_1's form (＋ east): a sheet shows the field's note
   pick('hall');
   await press('New room east');
   let release = () => {};
@@ -292,4 +309,38 @@ test('a field refused while Undo puts back leaves the strip saying nothing about
     .filter((e) => e.type === 'Text')
     .map((e) => String(e.props.children));
   assert.ok(!said.some((t) => t.includes('Not written')), String(said));
+});
+
+// Breaks: a gesture's compile leaving the old page bright and silent until the reload (F3.5)
+test('a written gesture dims the Book under Building… until the compile answers', async () => {
+  const dim = () =>
+    strip()
+      .find((e) => e.props?.testID === 'loka-book')
+      .props.style.some((s: { opacity?: number }) => s && s.opacity! < 1);
+  const building = () => strip().some((e) => e.props?.children === 'Building…');
+  build.hear({ text: {}, said: [], unconfirmed: [] } as never);
+  assert.ok(!building() && !dim(), 'nothing pending: bright, no note');
+  pick('hall');
+  await press('New room east');
+  assert.ok(building(), 'Building… on the strip');
+  assert.ok(dim(), 'the old page dimmed');
+  build.hear({ text: {}, said: [], unconfirmed: [] } as never);
+  assert.ok(!building() && !dim(), 'the compile answered: cleared');
+  await press('Undo', strip());
+  assert.ok(building() && dim(), 'a put-back writes too, so it waits on its compile');
+});
+
+// Breaks: the strip's Undo of a field write leaving the Book bright, as no Build write may (#864 S2)
+test("the strip's Undo of a field write dims the Book under Building… too", async () => {
+  const end = Date.now() + 60_000;
+  const w = { id: 3, key: 'hall.name', words: 'Hall', file: 'rooms/hall.json' };
+  kept.set('loka-build-undo', JSON.stringify({ w, end })); // a field's chip, as a reload keeps it
+  build.install({ seen: new Map(), said: new Map(), redraw() {}, api } as never);
+  build.hear({ text: {}, said: [], unconfirmed: [] } as never);
+  await press('Undo', strip());
+  assert.deepEqual(posts.at(-1), ['/undo', { id: 3, key: 'hall.name', words: 'Hall' }]);
+  assert.ok(
+    strip().some((e) => e.props?.children === 'Building…'),
+    'Building… on the strip',
+  );
 });
