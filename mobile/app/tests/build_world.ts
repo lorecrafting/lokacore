@@ -12,7 +12,8 @@ import { book, cart, chipped, LONG, sheet, undo, wrote } from './builder.ts';
 const world = join(dirname(cart), 'yard'); // New blank world makes it beside the harness's copy
 const yard = (rel: string) => JSON.parse(readFileSync(join(world, rel), 'utf8'));
 const has = (rel: string) => existsSync(join(world, rel));
-const CASE = { timeout: 90_000 }; // a missed step fails in seconds and names itself; never 5 minutes
+const SHORT = { timeout: 5000 }; // mutate-skip: a wait
+const CASE = { timeout: 60_000 }; // a missed step fails in seconds and names itself; never 5 minutes
 
 let p: Page;
 const button = (name: string | RegExp) => p.getByRole('button', { name }).first();
@@ -25,7 +26,7 @@ async function onMap(room: string) {
 /** Closes every open sheet and the Notebook, back to the page. */
 async function shut() {
   const close = p.getByRole('button', { name: /^(Back|Close)$/ });
-  for (let i = 0; i < 6 && (await close.count()); i++) await close.first().click();
+  for (let i = 0; i < 6 && (await close.count()); i++) await close.first().click(); // mutate-skip: a bound on closes
 }
 async function contents(entry?: string) {
   await shut();
@@ -36,18 +37,19 @@ async function contents(entry?: string) {
 /** `key`'s sheet by its palette row (last word `kind`); reopened: an open palette keeps its /story. */
 async function find(key: string, kind: string) {
   const row = p.getByRole('button', { name: new RegExp(`^${key} · .*${kind}$`) }).first();
-  for (let i = 0; ; i++, await p.keyboard.press('Escape')) {
+  // prettier-ignore
+  for (let i = 0; ; i++, await p.keyboard.press('Escape')) { // mutate-skip: a retry count
     await shut();
     await p.keyboard.press('Meta+k'); // builder.ts palette() without a row presses Enter
     await p.getByRole('textbox', { name: 'Type a command, a key or words' }).fill(key);
     if (
-      await row.waitFor({ timeout: 5000 }).then(
+      await row.waitFor(SHORT).then(
         () => true,
         () => false,
       )
     )
       return row.click();
-    assert.ok(i < 4, `${key} in the palette`);
+    assert.ok(i < 4, `${key} in the palette`); // mutate-skip: a retry bound
   }
 }
 /** The sheet of file `rel`, opened from Contents. */
@@ -67,7 +69,7 @@ async function character() {
 
 // Breaks: Tools · Worlds' New blank world not making a world, or not switching the Book to it.
 test('a blank world is made and opened from Build', LONG, async () => {
-  p = await book(1280);
+  p = await book(1280); // mutate-skip: a viewport width
   p.setDefaultTimeout(15_000); // a missed control fails in seconds
   await button('Notebook').click();
   await button('Tools').click();

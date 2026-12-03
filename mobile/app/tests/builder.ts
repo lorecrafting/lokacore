@@ -91,8 +91,8 @@ after(async () => {
 /** Waits until the watcher has printed nothing for 2.5 s: a write's compile, and the reload it
  * brings, are over. */
 export async function quiet() {
-  const asked = performance.now() + 1500; // a write's compile prints within this
-  await wait(() => performance.now() > asked && performance.now() - said > 2500, 'a quiet watcher');
+  const asked = performance.now() + 1500; // mutate-skip: timing; a write's compile prints within this
+  await wait(() => performance.now() > asked && performance.now() - said > 2500, 'a quiet watcher'); // mutate-skip: timing
 }
 export const file = (rel: string) => JSON.parse(readFileSync(join(cart, rel), 'utf8'));
 /** The Book at `width` with Build on, its first room drawn. */
@@ -124,16 +124,7 @@ export async function palette(p: Page, words: string, row?: RegExp) {
 }
 /** Waits up to 15 s for `ok`: a write reaches the disk after the server's compile. */
 export async function until(ok: () => boolean, what: string) {
-  const now = () => {
-    try {
-      return ok();
-    } catch (e) {
-      // a file not yet there, or half written; any other throw is the predicate's own bug
-      if ((e as { code?: string }).code === 'ENOENT' || e instanceof SyntaxError) return false;
-      throw e;
-    }
-  };
-  for (let t = 0; !now(); t++) {
+  for (let t = 0; !ok(); t++) {
     assert.ok(t < 150, what);
     await new Promise((r) => setTimeout(r, 100));
   }
