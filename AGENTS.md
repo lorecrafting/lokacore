@@ -131,8 +131,8 @@ A test exists to catch a specific break. Adapted from
 
 ## Checks
 
-Checks: [current gates](docs/CHECKS.md), focused [provisional lane](docs/decisions/owner-decision-local-provisional-integration-2026-10-05.md).
-On the M1 run only the tests your diff touches; hosted CI on the pushed head is the gate, and `bin/bash_guard.py` refuses the full suite ([Every agent](docs/WORKFLOW.md#every-agent)).
+[Current gates](docs/CHECKS.md). Locally only the tests your diff touches; hosted CI on the pushed head is the
+full suite ([Every agent](docs/WORKFLOW.md#ci-is-the-full-suite)).
 
 ## Working rules
 

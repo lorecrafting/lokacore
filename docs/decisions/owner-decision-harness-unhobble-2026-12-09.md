@@ -66,3 +66,24 @@ gone (it refused resumes only after the disabled `fast-jev-compaction` plugin's 
 the newer lesson that a compacted subagent cannot be resumed; `bin/check_beads_export.py` no longer pins the 33
 archived Chapter 1 plan slices (unique, non-reserved ids and dependency targets stay). The cuts are measured
 against W47-W49 in `loka-7u5rf`. The disabled mobile workflows stay for the mobile resume.
+
+## Third pass, same day
+
+After a repo audit the owner asked whether lanes and subagent roles still need declaring for Opus 5.5, or
+whether that structure gets in its way (paraphrased), and said, quoted: "for all that needs my decision, please
+go ahead and decide for me keeping in mind that opus 5.5 is now a lot smarter". The PM decided:
+
+- **The session's judgement now:** delivery lanes, batching, which role definitions to use, whether to spawn,
+  and each agent's model. The WORKFLOW routing table, lane table, provisional local lane and E1 routing rows are
+  gone; [WORKFLOW](../WORKFLOW.md) states goals, gates and the machine's hazards, and [PM.md](../PM.md) the PM's
+  loop and merge mechanics, with no sections that repeat WORKFLOW's. Brief sizing rules written for older models
+  (split L rows, one M item per run) are gone.
+- **Still fixed, because a model cannot supply them itself:** decisions reserved to the owner; independence (no
+  session reviews its own engine or Build behavior change); the gates kept above; the M1, Storybook, Spotlight and
+  shared-scratchpad hazards in [Every agent](../WORKFLOW.md#every-agent); the budget figures, which an agent
+  cannot see unless shown.
+- **One home per fact:** agent caps live in [owner rules](../system/owner-rules.md#process) only; model routing
+  lines there are folded into the judgement line.
+- Native mobile stays paused; the Expo web build on the phone's browser is active (wording only).
+
+`loka-7u5rf` measures this pass together with the first two.

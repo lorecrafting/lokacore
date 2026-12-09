@@ -4,9 +4,9 @@ The present only: open work, next steps, owner questions, and standing owner rul
 yet. Rewrite this page in place once per session, at its end; never add dated session sections. History lives in git, Beads and `docs/reviews/`; lessons
 go to [PM lessons](lessons/pm.md) ([harness patterns](decisions/owner-decision-harness-patterns-2026-10-28.md)).
 
-AS OF main c81d0d480 (after #866); header and live state updated 2026-12-09 (harness pass 2). The $20 Pro
-plan: **two concurrent developer agents** on non-overlapping slices (owner 2026-11-25). Designers and
-reviewers may run beside them within `bin/agent_load_gate.sh` (load <= 8). Subagents use Opus. Usage
+AS OF main 332a3d58f (after #871); header and live state updated 2026-12-09 (harness pass 3, repo audit). The $20 Pro
+plan: agent caps are in [owner rules](system/owner-rules.md#process); models and lanes are the session's call
+([third pass](decisions/owner-decision-harness-unhobble-2026-12-09.md#third-pass-same-day)). Usage
 limits hit about every five hours: resume each agent with SendMessage after the reset; a compacted agent
 cannot be resumed, so spawn a fresh one with a state note.
 
