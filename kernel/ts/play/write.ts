@@ -49,7 +49,7 @@ function tree(source: string, push: (changed: Changed[]) => void) {
     snapshot,
     cache: snapshot(),
     journal: [] as Entry[],
-    ids: 0,
+    ids: Date.now(), // ids never repeat across restarts: a kept Undo chip names this run's write or none
     total: 0,
     busy: 0,
   };

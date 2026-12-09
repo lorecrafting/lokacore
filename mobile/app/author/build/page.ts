@@ -12,6 +12,16 @@ export async function api(path: string, sent?: object): Promise<[number, any]> {
   const r = await fetch(`/__author${path}`, init);
   return [r.status, await r.json().catch(() => null)];
 }
+/** Whether the author server's journal still holds each id as a Build write (its ids never repeat
+ * across restarts, write.ts), so an Undo chip kept across a reload never names another write. */
+export const journaled = (ask: typeof api, ids: number[]) =>
+  ask('/journal').then(
+    ([s, rows]) =>
+      s === 200 &&
+      Array.isArray(rows) &&
+      ids.every((id) => rows.some((e) => e.id === id && e.by === 'editor')),
+    () => false, // no journal: no chip
+  );
 let frame = 0; // one reapply a frame: a Book fade rewrites its style every frame
 const later = () => (frame ||= requestAnimationFrame(() => ((frame = 0), reapply())));
 const observer = typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(later);

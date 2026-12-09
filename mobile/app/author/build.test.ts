@@ -1,3 +1,4 @@
+// size: allow 510, the strip, sheets, Hold and Checks cases share one mocked Build module state
 // Build mode (docs/system/book-ui.md#author-mode; slice 1.2): the toggle leaves the game alone,
 // auto-hold (ruling 7) and the builder state a compile's reload restores. The server parks a
 // compile while held: kernel/ts/test/author.test.ts.
@@ -68,7 +69,11 @@ test('the Build switch changes no game state; the strip says what the Hold parks
     keep(s, { on: true, sheets: ['gone'] }); // saved on a branch that had a sheet this one lacks
     Object.assign(globalThis, { addEventListener: () => {} });
     s.setItem('loka-build-undo', JSON.stringify({ w: { ids: [1], what: 'shop' } })); // a gesture's chip
-    install({ seen: new Map(), said: new Map(), redraw() {}, api: async () => [200, { map: [] }] }); // the reload
+    const journal = [{ id: 1, by: 'editor' }];
+    const api = async (p: string) =>
+      [200, p === '/journal' ? journal : { map: [] }] as [number, any];
+    install({ seen: new Map(), said: new Map(), redraw() {}, api }); // the reload
+    await new Promise((r) => setTimeout(r)); // the kept chip waits on /journal
     const undo = () =>
       drawn().find((n) => n.type === 'Pressable' && /^Undo/.test(n.props.children?.props?.children))
         ?.props.children.props.children;
@@ -80,6 +85,13 @@ test('the Build switch changes no game state; the strip says what the Hold parks
     toggle();
     assert.equal(undo(), undefined, 'leaving Build keeps the chip');
     assert.equal(s.getItem('loka-build-undo'), 'null', 'the next reload shows the chip again');
+
+    // Breaks: after the author server restarts, a kept chip names whatever write now has its id
+    s.setItem('loka-build-undo', JSON.stringify({ w: { ids: [9], what: 'shop' } })); // not in this journal
+    toggle();
+    install({ seen: new Map(), said: new Map(), redraw() {}, api });
+    await new Promise((r) => setTimeout(r));
+    assert.equal(undo(), undefined, 'a chip whose write the journal no longer holds is dropped');
   } finally {
     host.sql.close();
   }

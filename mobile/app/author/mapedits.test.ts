@@ -59,6 +59,7 @@ const api = async (path: string, sent?: object): Promise<[number, any]> => {
   const files = name === 'room_1' && { files: [`rooms/${name}.json`] };
   if (sent) return (posts.push([path, sent]), [200, { id: ++id, ...files }]);
   if (path === '/story') return [200, { map, files: {} }];
+  if (path === '/journal') return [200, [3, 4].map((id) => ({ id, by: 'editor' }))]; // the kept chip's writes
   const file = decodeURIComponent(path.split('file=')[1]!);
   return doc[file] ? [200, { bytes: JSON.stringify(doc[file]), sha256: 'S' }] : [404, null];
 };
@@ -68,6 +69,7 @@ const formwrite = await import('./build/formwrite.ts');
 build.place({ place: () => ({ steps: [] }), here: () => 'hall' } as never);
 build.install({ seen: new Map(), said: new Map(), redraw() {}, api } as never);
 const settle = () => new Promise((r) => setTimeout(r));
+await settle(); // the kept chip waits on /journal
 nodes(build.sheets.map.body('')); // the reloaded sheet draws before /story answers
 await settle(); // the map
 
@@ -335,7 +337,8 @@ test('a written gesture dims the Book under Building… until the compile answer
   assert.ok(dim(), 'the old page dimmed');
   build.hear({ text: {}, said: [], unconfirmed: [] } as never);
   assert.ok(!building() && !dim(), 'the compile answered: cleared');
-  await press('Undo', strip());
+  chip().props.onPress();
+  await settle();
   assert.ok(building() && dim(), 'a put-back writes too, so it waits on its compile');
 });
 
@@ -346,7 +349,9 @@ test("the strip's Undo of a field write dims the Book under Building… too", as
   kept.set('loka-build-undo', JSON.stringify({ w, end })); // a field's chip, as a reload keeps it
   build.install({ seen: new Map(), said: new Map(), redraw() {}, api } as never);
   build.hear({ text: {}, said: [], unconfirmed: [] } as never);
-  await press('Undo', strip());
+  await settle();
+  chip().props.onPress();
+  await settle();
   assert.deepEqual(posts.at(-1), ['/undo', { id: 3, key: 'hall.name', words: 'Hall' }]);
   assert.ok(
     strip().some((e) => e.props?.children === 'Building…'),

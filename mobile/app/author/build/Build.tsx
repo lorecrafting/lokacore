@@ -40,6 +40,7 @@ export { drawn, unsee } from './seeas.tsx';
 export { updated } from './tools.tsx';
 export { altClick } from './source.ts';
 export { api, start } from './page.ts';
+import { journaled } from './page.ts';
 export { tagged } from '../prose_rules.ts';
 const WORDS = {
   held: (n: number) => `Held · ${n} waiting`,
@@ -139,7 +140,9 @@ export function install(book: Pick<Hooks, 'seen' | 'said' | 'redraw' | 'api'>) {
   try {
     kept = JSON.parse(localStorage.getItem(KEPT) ?? 'null');
   } catch {} // a damaged entry: no chip
-  if (kept?.w) showUndo(kept.w);
+  const w = kept?.w; // shown again only while the journal still holds its writes
+  if (w)
+    void journaled(book.api, 'ids' in w ? w.ids : [w.id]).then((ok) => ok && !undo && showUndo(w));
   mapped = () => (redrawStrip(), book.redraw());
   story(api, mapped, back, open);
   addEventListener('pagehide', hold.leave);

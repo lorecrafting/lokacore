@@ -1,4 +1,4 @@
-// size: allow 710, the write path's guard, journal, /new, /move and /delete (a cutscene's .cut included) cases share the tree helper above them
+// size: allow 725, the write path's guard, journal, /new, /move and /delete (a cutscene's .cut included) cases share the tree helper above them
 // The editor's write path (docs/system/cartridge.md#author-preview): the one path guard, the Host
 // and Origin checks, the whole-file `was`, the journal and undo, on controlled source trees.
 import assert from 'node:assert/strict';
@@ -401,13 +401,27 @@ test('an outside change is journaled once as outside; an editor write is not jou
   live.seen();
   live.seen();
   const journal = (await ask('/journal')).body;
+  const first = journal[1].id;
   assert.deepEqual(
     journal.map((e: any) => [e.id, e.by, e.files]),
     [
-      [2, 'outside', ['rooms/c.json']],
-      [1, 'editor', ['rooms/a.json']],
+      [first + 1, 'outside', ['rooms/c.json']],
+      [first, 'editor', ['rooms/a.json']],
     ],
   );
+});
+
+test('a restarted server never reuses a journal id', async (t) => {
+  // Breaks: ids restart at 1 with the server, so the Undo chip Build keeps across a reload
+  // names the new run's write and undoes it (loka-hcnlh.132).
+  const write = async () => {
+    const { ask } = await tree(t);
+    const sent = { file: 'rooms/a.json', was: sha256(ROOM), ops: [{ path: ['name'], value: 'x' }] };
+    return (await ask('/change', sent)).body.id as number;
+  };
+  const before = await write();
+  await new Promise((done) => setTimeout(done, 2)); // a restart takes longer than a millisecond
+  assert.ok((await write()) > before);
 });
 
 test('/edit replaces only the words of one line, and refuses a line that is not words', async (t) => {
