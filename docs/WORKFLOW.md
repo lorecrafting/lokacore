@@ -9,7 +9,8 @@ The default since the [owner's lean decision](decisions/owner-decision-lean-work
 - **One session works directly:** it plans, builds, self-reviews and merges, one PR per slice. It spawns a
   subagent for a fresh reviewer or an independent read, not for a PM, designer, developer chain. The roles
   below apply when a slice is too large for one session or the owner asks for them.
-- **Engine change** (`kernel/`, `lib/`, `protocol/`, `schemas/`, `mobile/authority/`): Opus designs it; one fresh
+- **Engine change** (`kernel/`, `lib/`, `protocol/`, `schemas/`, `mobile/authority/`, their tests and test harness included, and
+  any change to which tests CI runs or how it splits them: a harness bug can check less while CI stays green): Opus designs it; one fresh
   independent reviewer, with a second opinion where [Review count](#review-count) requires it.
 - **Build behavior** (`mobile/app/author/` changes to what an author can edit or how a write, pick or Undo works):
   one fresh reviewer on the final head, with its own 2-3 narrow mutants; no fix re-check for a [small should-fix](#small-should-fix).
