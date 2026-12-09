@@ -34,3 +34,29 @@ paths are where #857's file deletion lived. Pure style, layout, wording and docs
 Kept, because each caught real defects on 2026-12-03: one independent review of engine changes, the
 build-only world gate, green CI on the exact head before merge, red controls on new tests and checks, and
 the guard hooks.
+
+## Second pass, same day
+
+The owner asked for a fuller audit of the instructions, hooks, CI and checks, and chose the PM's recommendation
+on each of four questions (paraphrased: drop the reviewer's claim rerun; make delegation optional; align the
+polish path with the lean default; limit the Realm checklist to engine rows).
+
+- Reviewers no longer rerun two PR-body claims; an unbacked claim they meet is still a finding, and developers
+  still cite only runs they made.
+- Delegation is the session's call: the routing table gives model defaults when work is delegated; searches
+  (`Explore`, Haiku) and brief drafting (Opus, Fable for contract briefs) are no longer mandatory; briefs no
+  longer paste `ast-grep outline` signatures.
+- Polish batches: the owner's in-session approval and hosted CI are the gate. The second designer pass, the
+  Opus skim and the batch-close reviewer are gone; the designer runs for undecided design questions and asked-for
+  audits only.
+- The Realm checklist is answered by engine rows only.
+- Drift fixed to match the first pass: AGENTS.md's mutation rule is now one red control per test (diff mutants
+  for engine changes), the review rule names Build behavior, brief-kit's mutants line points at the current
+  developer.md, the context threshold sits below the agents' 200k compaction window, and owner rules no longer
+  say "no local pre-push checks" (the hook came back with loka-j945).
+- Developers report harness problems (a hook, script, check or doc that blocked or misled them) in their
+  handback; the PM files them as `housekeeping` issues.
+
+Hooks, CI and checks were audited and kept: they are deterministic checks on finished work, which this
+playbook says to keep. In the last 100 `ci.yml` runs, 12 failed, 9 of them in `mobile` (Build tests); the
+critical path is about 10 minutes (`mobile`).
