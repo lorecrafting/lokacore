@@ -87,9 +87,8 @@ Keep lessons in area files; link here only when relevant to all work.
 
 Follow the installed Ponytail skill: the least code that correctly does the job. It never
 simplifies away validation at trust boundaries, data-loss handling, security or anything the
-spec requires. Before asking for review, self-review per
-[developer.md](.claude/agents/developer.md) (`/code-review medium`) and include the result in
-the PR. Pass this section into subagent prompts. [Mechanic composition](docs/system/architecture.md#building-mechanics-by-composition).
+spec requires. Self-review once, as [developer.md](.claude/agents/developer.md) says, and put
+the result in the PR. [Mechanic composition](docs/system/architecture.md#building-mechanics-by-composition).
 
 ## Writing tests (every change, every agent)
 
@@ -117,10 +116,9 @@ A test exists to catch a specific break. Adapted from
   if a focused test in the same layer (one kernel's unit files, one authority file)
   fails, add nothing. Broad runs (simulator, transcripts, traces) do not count: they do not
   name it.
-- **Mutation check before handoff.** For each realistic mutation (wrong constant or
-  branch, missing state change, empty return, missing validation of empty/zero/malformed
-  input) at least one test fails; actually break the code once and watch it fail.
-  A test passing with its header's break is wrong: fix or delete it.
+- **Red control.** Break the code once the way each new test's header names, and watch the test fail;
+  a test passing with its header's break is wrong: fix or delete it. Engine changes also run the
+  diff mutants in [developer.md](.claude/agents/developer.md).
   Mix compares mtimes to the second, so run Elixir mutants with `mix test --force`.
 
 ## Searching code (use precise tools first)
@@ -133,8 +131,8 @@ A test exists to catch a specific break. Adapted from
 
 ## Checks
 
-Checks: [current gates](docs/CHECKS.md), focused [provisional lane](docs/decisions/owner-decision-local-provisional-integration-2026-10-05.md).
-On the M1 run only the tests your diff touches; hosted CI on the pushed head is the gate, and `bin/bash_guard.py` refuses the full suite ([Every agent](docs/WORKFLOW.md#every-agent)).
+[Current gates](docs/CHECKS.md). Locally only the tests your diff touches; hosted CI on the pushed head is the
+full suite ([Every agent](docs/WORKFLOW.md#ci-is-the-full-suite)).
 
 ## Working rules
 
@@ -149,7 +147,7 @@ On the M1 run only the tests your diff touches; hosted CI on the pushed head is 
 - After cloning, run `git config core.hooksPath .githooks`; `--no-verify` only with the owner's OK; fix the cause instead.
 - Reviews are independent ([records](docs/reviews/README.md)): a fresh agent that authored
   none of the work ([owner ruling](docs/system/owner-rules.md#process));
-  only an engine change gets one: [lean default](docs/WORKFLOW.md#lean-default).
+  only an engine change or a Build behavior change gets one: [lean default](docs/WORKFLOW.md#lean-default).
 - Each fact lives in one place; other docs link to it rather than restate it.
 - Follow [token hygiene](docs/WORKFLOW.md#token-hygiene).
 - Expected failing readiness probes need no fix.

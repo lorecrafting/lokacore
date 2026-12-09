@@ -54,9 +54,9 @@ Of the 9 words outside a `WORDS` block, 2 change; the second is the same string 
 
 Kept on purpose:
 
-- `running the fights…`, `Level up`, `Level down`, `Add after page`: the web author panel uses the
-  same words (the retired panel's `Combat.tsx:14`, `areamap.tsx:234`,
-  `edit/cards/ScenePages.tsx:30`). Changing only the builder would split the two tools.
+- `running the fights…`, `Level up`, `Level down`, `Add after page`: kept to match the web author panel
+  (`Combat.tsx:14`, `areamap.tsx:234`, `edit/cards/ScenePages.tsx:30`). That panel was deleted in 6.8, so
+  these words are now open to the wording pass (`loka-hcnlh.19`).
 - No words for a field that is read-only while it saves. The spec has no in-progress marker
   (book-ui.md:927), and on a phone a caption shown only during the save would jump the content
   below (:920).
@@ -167,6 +167,12 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 - `build.ts` `badge` (loka-hcnlh.147): `` `${m} here` ``, after `N unwritten`, only when M and N
   are both nonzero (`Checks · 41 unwritten · 5 here`); `here` is this page. Rule:
   [Book UI, Checks](../system/book-ui.md#author-mode-dev-only).
+- `strip.tsx` `building` (loka-hcnlh.134): `Building…`, the strip's live status from a Build write
+  (any but a line's words) until the server's next message; `Held · N waiting` wins the text. Rule:
+  [Book UI, Build](../system/book-ui.md#author-mode-dev-only).
+- `map.tsx` control names (loka-hcnlh.134): no new words; the controls' existing names (`Level up`,
+  `Level down`, `Zoom out`, `Zoom in`, `Fit`) now also show beside them. Rule: [Book UI, Build
+  map](../system/book-ui.md#author-mode-dev-only).
 
 ## Settled
 

@@ -1,5 +1,6 @@
-// Two disjoint fresh seed ranges, of the corpus or of one cartridge's pass; only aggregate
-// coverage crosses the worker boundary.
+// Disjoint fresh seed ranges, one per worker (a core each, at most 4: a CI runner has 4), of the
+// corpus or of one cartridge's pass; only aggregate coverage crosses the worker boundary.
+import { availableParallelism } from 'node:os';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { ROOT } from '../play/obs.ts';
 import type { Command, DecisionResult } from '../src/contracts.gen.ts';
@@ -77,11 +78,13 @@ export async function fresh(
   pass: Pass = {},
 ): Promise<Summary> {
   const summary = summarize(regressions, pass);
-  const half = Math.ceil(count / 2);
-  const workers = [
-    { first, count: half },
-    { first: first + half, count: count - half },
-  ].map((range) => new Worker(new URL(import.meta.url), { workerData: { ...range, pass } }));
+  const n = Math.max(1, Math.min(4, availableParallelism(), count));
+  const size = Math.floor(count / n);
+  const extra = count % n; // the first `extra` ranges take one more seed
+  const workers = Array.from({ length: n }, (_, i) => ({
+    first: first + i * size + Math.min(i, extra),
+    count: size + (i < extra ? 1 : 0),
+  })).map((range) => new Worker(new URL(import.meta.url), { workerData: { ...range, pass } }));
   try {
     const summaries = await Promise.all(workers.map(result));
     for (const s of summaries) {

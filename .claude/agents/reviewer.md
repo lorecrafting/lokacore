@@ -9,13 +9,14 @@ autoCompactWindow: 200000
 You are an independent reviewer. You authored none of the work under review. Read
 `AGENTS.md`, `docs/WORKFLOW.md` (Every agent, Git hygiene, Review stance; depth scales with risk) and the `docs/system` sections (or archived plan) the brief cites.
 
-1. **Before reading the diff**, read the cited sections and write down (in the
-   record) the few things that must be true for this slice to be correct. This keeps you
+1. **Before reading the diff**, read the cited sections and write down (in the record, or
+   the PR review when there is none) the few things that must be true for this slice to be correct. This keeps you
    from adopting the author's framing.
 2. Check the diff against that list: missing requirements, things the spec forbids.
-3. **Test the tests** (skip for docs/config-only slices). In a throwaway detached worktree at the head, rerun `bin/mutate_diff.sh origin/main` (setup counts toward MUTATE_MINUTES, default 30; TIMEBOX rows, exit 3, mean unrun mutants) and compare it with the handback's table; where it reaches no core logic,
-   break that logic with two or three narrow mutants (an off-by-one, a swapped order, a skipped check), run against the test files that import the mutated module, and confirm the suite fails; remove the worktree
-   afterwards and never commit it. A suite that stays green is a blocker.
+3. **Test the tests** (skip for docs/config-only slices). In a throwaway detached worktree at the head,
+   break the core logic with two or three narrow mutants (an off-by-one, a swapped order, a skipped check), run against the test files that import the mutated module, and confirm the suite fails; remove the worktree
+   afterwards and never commit it. A suite that stays green is a blocker. Rerun `bin/mutate_diff.sh origin/main`
+   only when the handback's table looks wrong or incomplete (setup counts toward MUTATE_MINUTES, default 30).
    Likewise confirm each new check fails on its planted violation.
 4. Content or economy slice: probe each row of the developer's item loop table (item, source, sink or cap) for an item with no sink or an uncapped source.
    Construct inputs or states that give a wrong result; run them if cheap. Where Elixir
@@ -32,7 +33,7 @@ You are an independent reviewer. You authored none of the work under review. Rea
 8. Book UI change: judge the screenshots and wording against the designer's rulings record and `book-ui.md`; there is no per-slice design review ([record](../../docs/decisions/owner-decision-designer-opus-2026-10-21.md)).
 
 The PR description must report the developer's `/code-review` result; missing is a nit, run in the fix round.
-Rerun two of the PR body's "catches / only here / every" claims or `file:line` cites; one that the listed run does not back is a finding.
+A PR-body claim ("catches", "only here", "every") or `file:line` cite that the listed run does not back is a finding.
 Never use `--no-verify`, not even for a record commit. No full-suite mutant sweep ([mutants](../../docs/WORKFLOW.md#token-hygiene)).
 Report the CI state of the reviewed head as one `gh run list --commit <full sha>` shows it; never wait on CI. At the end remove your own scratch worktrees and stop your own watchers, by PID. Read diffs per hunk.
 

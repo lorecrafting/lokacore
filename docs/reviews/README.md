@@ -16,6 +16,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 - [Review: Book UI ruling, a `.scene` line's value pick in Build (PR #859, loka-hcnlh.142)](2026-12-03-hcnlh142-scene-value-pick-spec-review.md): **APPROVE WITH NOTES**
 - [Review: Build picks a .scene line's npc:/with:/then: value via /set (PR #858, loka-hcnlh.142)](2026-12-03-hcnlh142-scene-set-review.md): **APPROVE WITH NOTES**
 - [Review: an unanswered gesture write puts back nothing (PR #857, loka-hcnlh.140)](2026-12-03-hcnlh140-lost-gesture-review.md): **APPROVE WITH NOTES**
+- [Review: Build map rules for #863 (PR #864, loka-hcnlh.134, docs only)](2026-12-03-hcnlh134-map-rules-review.md): **APPROVE**
 - [Review: Build map fixes F3.1, F3.3, F3.4, F3.5 (PR #863, loka-hcnlh.134)](2026-12-03-hcnlh134-build-map-review.md): **APPROVE WITH NOTES**
 - [Review: Build-only gate, a world authored from blank in Build, played and reloaded (PR #855, loka-hcnlh.129)](2026-12-03-hcnlh129-build-only-gate-review.md): **APPROVE**
 - [Review: New cutscene writes a .cut; every seed and starter write validates alone (PR #853, loka-hcnlh.50)](2026-12-02-hcnlh50-new-cut-review.md): **APPROVE WITH NOTES**
@@ -64,6 +65,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 - [Review: builder 3.1a, the LAN pairing guard (PR #781, loka-hcnlh.18.1)](2026-11-24-builder-3.1-lan-pairing-review.md): **APPROVE**
 - [Review: builder 2.3, the generic sheet and the gate lift (PR #776, loka-hcnlh.15)](2026-11-20-builder-2.3-generic-review.md): **APPROVE**
 - [Review: builder 1.1, the dev-only author seam in book/Text.tsx (PR #765, loka-hcnlh.5)](2026-11-20-builder-1.1-text-seam-review.md): **APPROVE**
+- [Review: a weapon under test answers for every target (loka-wfrgk.42.2, PR #759)](2026-11-19-weapon-wield-review.md): **APPROVE WITH NOTES**
 - [Disposition, review 759 fix round 2 (loka-wfrgk.42.2)](2026-11-19-weapon-wield-disposition.md)
 - [Review: the first screen's guard refuses only an unreadable save (loka-vduxr.39)](2026-11-17-first-screen-guard-review.md): **CHANGES REQUIRED**
 - [Review: K1b conditions as story nodes and the named leaf](2026-11-14-k1b-conditions-review.md): **APPROVE**
@@ -316,3 +318,9 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 - [Review: Homestead batch B head (PR #402, loka-kgd.108)](2026-10-15-homestead-b-batch-review.md): **APPROVE**
 - [Review: Homestead batch A head (PR #398, loka-kgd.108)](2026-10-15-homestead-a-batch-review.md): **APPROVE**
 - [Review: Built rooms batch head (loka-kgd.109; S1-S4)](2026-10-15-built-batch-review.md): **APPROVE**
+- [Review: FD1 delayed reactions, job checker and save, second opinion](2026-10-14-m12-delayed-second-opinion.md): **APPROVE WITH NOTES**
+- [Review: FD1 delayed reactions and the time_since leaf, main review (loka-kgd.138)](2026-10-14-m12-delayed-review.md): **CHANGES REQUIRED**
+- [Second opinion: one long elapsed wait equals the same wait in steps (loka-kgd.152, loka-kgd.151)](2026-10-14-loka-kgd.152-longwait-second-opinion.md): **APPROVE WITH NOTES**
+- [Review: one long elapsed wait equals the same wait in steps (loka-kgd.152, loka-kgd.151)](2026-10-14-loka-kgd.152-longwait-review.md): **APPROVE WITH NOTES**
+- [Review: FD1 second opinion, delayed reactions (loka-kgd.138)](2026-10-14-loka-kgd.138-fd1-second-opinion.md): **APPROVE WITH NOTES**
+- [Review: FD1 finish round, delayed reactions (loka-kgd.138)](2026-10-14-loka-kgd.138-fd1-final-review.md): **APPROVE WITH NOTES**

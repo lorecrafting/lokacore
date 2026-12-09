@@ -1,5 +1,5 @@
 #!/bin/sh
-# Diff-derived mutants (developer.md step 2, reviewer.md step 3): one bin/mutate.sh mutant per change
+# Diff-derived mutants (developer.md Done, reviewer.md step 3): one bin/mutate.sh mutant per change
 # on each line <base>...HEAD added to a TS (.ts .tsx .mjs) or Elixir (.ex) source file, run against
 # the test files that reach the module one import hop away (TS: a test whose relative import resolves
 # to it or to a source importing it, and for a .tsx a test marked `mutate-covers: <dir>`, <dir> from the
@@ -14,7 +14,7 @@
 # is 3, never a clean pass. ponytail: checked between rows, so one slow xref or baseline run overruns.
 # Renamed files are followed (git diff -M): only the lines a rename changed are candidates.
 # Exits 1 when a row is SURVIVED, else as bin/mutate.sh. A SURVIVED or NO-TESTS row clears with the
-# same change as a hand-written bin/mutate.sh mutant shown red by a named test (developer.md step 2).
+# same change as a hand-written bin/mutate.sh mutant shown red by a named test (developer.md Done).
 #   bin/mutate_diff.sh <base>
 # Mutants: flip ` < `/` <= `, ` > `/` >= `, ` === `/` !== `, ` == `/` != `, ` && `/` || ` (and ` and `/
 # ` or ` in Elixir; spaces on both sides), drop a TS `return`/`throw` statement or a one-line guard

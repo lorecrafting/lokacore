@@ -67,3 +67,12 @@ rm docs/reviews/Bad.md; sh bin/review_index.sh; printf '#!/bin/sh\ngit init -q\n
 if git add . && elixir bin/check_docs.exs > out 2>&1; then echo "FAIL: harness without clean_git_env.sh passed"; exit 1; fi
 grep -qx 'bin/x.sh runs git init without sourcing bin/lib/clean_git_env.sh' out || { echo "FAIL: no clean_git_env message"; cat out; exit 1; }
 echo "ok   docs: git init harness sources clean_git_env.sh"
+
+# Untracked files are not pushed, so they are not checked: an untracked orphan doc (an owner's
+# local note, a deleted package's leftover node_modules) is never reported unreachable.
+U="docs/zz-untracked-probe-$$.md"
+trap 'rm -rf "$P" "$D" "$U"' EXIT
+echo "untracked probe" > "$U"
+out=$(elixir bin/check_docs.exs 2>&1 || true)
+case "$out" in *"unreachable $U"*) echo "FAIL: untracked doc reported\n$out"; exit 1;; esac
+echo "ok   docs: untracked files ignored"

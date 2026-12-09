@@ -10,7 +10,7 @@ root = Path.expand("..", __DIR__)
 {out, 0} =
   System.cmd(
     "git",
-    ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "*.md"],
+    ["ls-files", "-z", "--cached", "--", "*.md"],
     cd: root
   )
 

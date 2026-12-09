@@ -4,40 +4,11 @@ The present only: open work, next steps, owner questions, and standing owner rul
 yet. Rewrite this page in place once per session, at its end; never add dated session sections. History lives in git, Beads and `docs/reviews/`; lessons
 go to [PM lessons](lessons/pm.md) ([harness patterns](decisions/owner-decision-harness-patterns-2026-10-28.md)).
 
-AS OF main ba01ee753 (after #824); written 2026-11-27 in Claude Code (Opus 5.5), PM session. The $20 Pro
-plan: **two concurrent developer agents** on non-overlapping slices (owner 2026-11-25). Designers and
-reviewers may run beside them within `bin/agent_load_gate.sh` (load <= 8). Subagents use Opus. Usage
+AS OF main 332a3d58f (after #871); header and live state updated 2026-12-09 (harness pass 3, repo audit). The $20 Pro
+plan: agent caps are in [owner rules](system/owner-rules.md#process); models and lanes are the session's call
+([third pass](decisions/owner-decision-harness-unhobble-2026-12-09.md#third-pass-same-day)). Usage
 limits hit about every five hours: resume each agent with SendMessage after the reset; a compacted agent
 cannot be resumed, so spawn a fresh one with a state note.
-
-**Live state at this handoff (check `ListAgents` and `gh pr list`; both developers keep running across a clear):**
-- **6.6a, PR #825** (`loka-hcnlh.33`, branch `builder/6.6a-browser-tests`, worktree `hcnlh33a-browser`):
-  the builder browser harness and the panel's E2E cases. Its smoke exposed a real bug: on Linux the dev
-  watcher misses a second atomic rename of the same file (`kernel/ts/play/author.ts` watch, `write.ts:73`),
-  so no recompile. PM ruling (a): its developer files a P1 bead and fixes the watcher in its own PR
-  (`fix/watcher-second-rename`), then reruns #825. Both need a reviewer before merge.
-- **.84** (`loka-hcnlh.84`, field descriptions in menus): the other developer starts it from fresh main
-  (branch `builder/84-field-descriptions`); it plans `type.small` in `dim` for the description line and asks
-  the designer to rule (no description style in the Book UI docs yet).
-- **Merge helper:** when merging main into a slice branch, only `docs/reviews/README.md` may be resolved
-  by regeneration; stop on any other conflict, and check the merge commit actually landed (hooks need
-  root, mobile/app and kernel/ts `node_modules` in the worktree).
-
-**Shipped this session (2026-11-25 to 27):** #803 (Safari save lock), #804 (iPhone WebKit checks on every
-PR), #806/#807/#809 (map edits on full-ref and bundled exits; new things from bundled rooms), #810/#812
-(new items weigh 1 g; stock weight error), #811 (Numbers sims 6x faster), #815 (field Undo flake), #808
-(6.3a), #813 (6.3b Find, Recent, Worlds), #814 (.76 long-list pick), #816 (.71 parity gaps), #817 (.56/.52
-rows; `none: <reason>` registry value), #818 (6.4 E5 field retired), #819 (6.5a spec), #820 (.45 story
-outline), #821 (6.5a wide layout), #822 (6.5b palette and keys), #823 (6.6b panel card/words/undo/mapwire
-tests ported; kernel tests off the panel except author_shell, author_chrome, editor_routes, which end at
-6.8), #824 (x1frg: no form write is dropped silently during another gesture), #826 (.85 up/down exits).
-The todo baseline is **empty**.
-
-**Next, in order:** the watcher fix and #825 (6.6a); .84; then **6.7, the owner's walk** (`.34`, with the
-wording pass right before it), and 6.8 (`.35`, retire the panel; PR open). Follow-ups (not
-blocking 6.7): `.91` (Join long-list pick), `.79`, `.82`, `.86`,
-`loka-exv3r`, older P3 nits. Retro beads awaiting the owner: `loka-td9on`, `loka-h7vmp`, `loka-zzgsf`,
-`loka-h4i51`, `loka-rndo7` (`br list -l housekeeping`).
 
 **Owner rulings 2026-11-27 (paraphrased):** the stray gist is deleted; device-size = the builder follows the
 window (no Tools-tab preview unless the walk shows a need); the wording pass happens once, right before the 6.7
@@ -65,25 +36,11 @@ restarted from main 99fcc3165 on 2026-11-27 (`bin/author.sh cartridges/prologue 
 
 ## Board
 
-**55 open, 14 ready.** Before proposing work, check the bead is not already shipped: read the code, not
-the title, and sweep ready parents against their children.
-
-Shipped 2026-11-20 (this session), the builder's phases 0 and 1:
-- **#762** `hcnlh.3` (0.4): `registry.json` and `new.json` now live in `kernel/ts/play/`. Metro watches
-  `kernel/ts/play` and `protocol/`.
-- **#764** `hcnlh.4` (0.3): the parity gate (`bin/editor_gate.exs`, `kernel/ts/play/parity.json`, and the
-  shrink-only `test/loka/builder_todo_baseline.txt`). It proves each builder home exists, not that it works.
-- **#767** `hcnlh.10`: the gate **refuses `book: generic`** until the generic form editor exists. Slice 2.3
-  lifts it, with its own shrink-only list.
-- **#763** `wfrgk.100.4.1`: a dialogue choice label has its words field on the card.
-- **#765** `hcnlh.5` (1.1): the dev-only `authorSeam` in `book/Text.tsx`, lint, and a release sentinel.
-- **#766** `hcnlh.6` (1.2): the Build strip; owner decision `owner-decision-build-strip-2026-11-20.md`.
-- **#768** `hcnlh.7` (1.3): the in-place field (`mobile/app/author/build/field.tsx`). `/set` is deferred to 5.1.
-- **#770** `hcnlh.8` (1.4): Undo chip (5 s, owner OK until the Recent tab), the Checks badge and sheet, and
-  the keep-my-place notice. All three actions were browser-checked by the PM.
-- **#769** `hcnlh.12`: the author terminal names the preview port, not Metro's.
-
-Book UI spec for 1.3 and 1.4: `book-ui.md` Author mode, and looks in `BOOK-UI-COMPONENTS.md`.
+Updated 2026-12-09. Phase 6 of the builder is done: 6.7 closed through the build-only world gate
+(`mobile/app/tests/build_world.ts`, #855) and 6.8 retired the old author panel (#860); Build is the only
+authoring surface. Also shipped 2026-12-03: #857 (a lost save reply no longer makes Undo delete a just-made
+file), #858 (scene line value picks), #862 (`· M here` unwritten count), #863 (Build map: ＋, names,
+`Building…`). Process changed 2026-12-09: [harness record](decisions/owner-decision-harness-unhobble-2026-12-09.md).
 
 ## Story patterns (loka-vduxr.57, shipped 2026-11-17)
 
@@ -102,24 +59,20 @@ corrected the same way (`village_regard`, `mill_gate` did not exist). Grep the r
 
 ## Resume, in order
 
-1. **Builder 3.1 `loka-hcnlh.18`** (`--lan`, pairing; phase 2 is done).
-   - Slices 3.1-6.8 are beads `loka-hcnlh.18`-`.35`, chained in the design's §7 order, each with its acceptance.
-   - Reviewer and designer flags are the **R** and **D** marks in the design's table: 3.1 needs a reviewer
-     (it is security work).
-   - Brief the developer to browser-check every acceptance line at 390 px before handback (retro `loka-p971b`
-     item 4).
-2. **The panel smoke flake `loka-wfrgk.127`** (palette Undo) ends with the panel (6.8); the map-test flake is fixed (#780).
-3. Builder follow-ups (small, dev-only):
-   - `loka-hcnlh.9`: a failed hold request is silent.
-   - `loka-hcnlh.11`: the field's E5 overlap and silent failures, the 1.4 nits, and Esc focus.
-   - `loka-wfrgk.126`: a choice-label note mismatch between book-ui and prose_rules.
-4. **The owner writing Part 1**: friction from `bin/author.sh` goes to Beads; blockers are fixed at once.
-5. **Retro `loka-p971b`** waits for the owner's approval of its four items.
-6. Parked on purpose:
-   - `.100.7` and `.100.8` (the builder's sheets supersede the line-key question).
-   - `vduxr.29` (unreproducible).
-   - `.102.1` (needs a per-node cite carrier first).
-   - `ni2zd.*` and #454.
+Read the [lean default](WORKFLOW.md#lean-default) first: Build behavior slices get one reviewer on the final
+head, no designer chain, spec text in the slice's own PR. Check weekly usage before spawning.
+
+1. **`loka-hcnlh.132` (Undo chip), paused mid-fix.** Worktree `worktrees.noindex/hcnlh132`, branch
+   `builder/132-undo`, one commit plus an uncommitted `Build.tsx` change (over its 300-line limit, so the
+   hook refused a WIP commit). Open finding: the server journal restarts at id 1, so a chip that never expires
+   can undo the wrong write; check against `/journal` before keeping the chip. Not yet pushed or reviewed.
+2. **#865 `loka-hcnlh.135` (dialogue in Build)**, head `0414c6e85`, CI green, touches `kernel/ts/play/`.
+   Needs one reviewer. Its spec text (six differences listed in the PR body) goes into #865 itself; settle
+   where `end` sits in the `then:` pick (spec says last, PR puts it first because a field shows six picks).
+3. Builder audit slices left: `loka-hcnlh.130`, `.131`, `.133`, `.136`, `.137`, `.138`, `.139`
+   ([audit](design/builder-ux-audit-2026-12-02.md)); then the field guide `loka-wfrgk.102`.
+4. Small follow-ups (P2-P3): `.151` phone e2e flake, `.140`-`.150` nits under `loka-hcnlh`.
+5. Parked on purpose: `ni2zd.*` and #454.
 
 ## Code worth reading before touching its area
 
