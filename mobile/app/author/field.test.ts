@@ -285,26 +285,25 @@ async function write(id: number, before = async () => {}) {
   assert.equal(field(page(LINKED)), undefined, 'the save never settled');
 }
 
-// Breaks: no Undo after a write, the chip gone early or never, Undo putting back the new words or
-// another write's (its journal id), or a refused or unsent put-back passing silently.
-test('a write offers Undo for five seconds; Undo puts the old words back or says why not', async () => {
+// Breaks: no Undo after a write, the chip going on a timer (it was five seconds) or not naming the
+// write, Undo putting back the new words or another write's (its journal id), or a refused or unsent
+// put-back passing silently.
+test('a write offers Undo until the next; Undo puts the old words back or says why not', async () => {
   try {
     await write(7, async () => mock.timers.enable({ apis: ['setTimeout', 'Date'] }));
-    mock.timers.tick(4999);
-    assert.ok(button('Undo'), 'the chip left before five seconds');
-    mock.timers.tick(1);
-    assert.equal(button('Undo'), undefined, 'the chip outlives five seconds');
+    mock.timers.tick(60_000);
+    assert.ok(button('Undo edit'), 'the chip left on a timer');
   } finally {
     mock.timers.reset();
   }
   await write(8);
   sent.length = 0;
   answers = [[409, null]];
-  button('Undo').props.onPress();
+  button('Undo edit').props.onPress();
   await tick();
   const undos = sent.filter(([path]) => path === '/__author/undo').map(([, b]) => b);
   assert.deepEqual(undos, [{ id: 8, key: KEY, words: LINKED }]);
-  assert.equal(button('Undo'), undefined, 'the chip stays after it was pressed');
+  assert.equal(button('Undo edit'), undefined, 'the chip stays after it was pressed');
   assert.ok(shows('world/loft.md changed since; not undone.'));
   answers = [[200, null]];
   button('Open source').props.onPress();
@@ -312,13 +311,13 @@ test('a write offers Undo for five seconds; Undo puts the old words back or says
   assert.deepEqual(sent.at(-1), ['/__author/open', { key: KEY, words: LINKED }]);
   await write(9);
   answers = [[200, null]];
-  button('Undo').props.onPress();
+  button('Undo edit').props.onPress();
   await tick();
   assert.ok(!shows('world/loft.md changed since; not undone.'), 'a put-back said it failed');
   await write(10);
   const { fetch } = globalThis;
   globalThis.fetch = async () => Promise.reject(new TypeError('the server is down'));
-  button('Undo').props.onPress();
+  button('Undo edit').props.onPress();
   await tick();
   globalThis.fetch = fetch;
   assert.ok(shows('world/loft.md changed since; not undone.'), 'a put-back the server never got');

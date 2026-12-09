@@ -1,4 +1,3 @@
-// size: allow 302, the strip and the Book's hear share the build's module state (heard, Undo, Building…)
 // Build mode's chrome (docs/system/book-ui.md#author-mode; slice 1.2): the Build toggle and strip,
 // the sheet host, auto-hold. Only the author preview requires it (author/seam.test.ts: `BUILD`).
 import { cloneElement, useEffect, useState, type ReactNode } from 'react';
@@ -31,7 +30,7 @@ import { storySheet } from './story.tsx';
 import './flow.tsx'; // registers the flow:<ref> sheet
 import { WORDS as RECENT } from './recent.tsx';
 import { undo as putBackIds } from '../../../../kernel/ts/play/mapedit.ts';
-import { compiled, compiling, io, onSaved, refused, run, running } from './roomedit.tsx';
+import { compiled, compiling, io, onSaved, onWrite, refused, run, running } from './roomedit.tsx';
 import { checked, reheard, unrefuse } from './checks.tsx';
 import { act, Column, DOCK, Frame, parts, sheets, stack, stepBack } from './sheet.tsx';
 import { strip } from './source.ts';
@@ -41,21 +40,20 @@ export { drawn, unsee } from './seeas.tsx';
 export { updated } from './tools.tsx';
 export { altClick } from './source.ts';
 export { api, start } from './page.ts';
+import { kept } from './page.ts';
 export { tagged } from '../prose_rules.ts';
 const WORDS = {
   held: (n: number) => `Held · ${n} waiting`,
-  undo: 'Undo',
+  undo: (w: Wrote | Gesture) => `Undo ${'ids' in w ? (w.what ?? '') : RECENT.edit}`.trim(), // a Book line's: Recent's word
   source: 'Open source',
   checks: 'Checks',
 };
-const UNDO_MS = 5000; // the chip's life after a write (docs/rnd/in-game-builder-mode-2026-11-19.md)
-const KEPT = 'loka-build-undo'; // the chip and its end: a map gesture's compile reloads the Book
-type Gesture = { ids: number[] }; // a sheet's gesture: its journal ids, oldest first
+const KEPT = 'loka-build-undo'; // the chip: a map gesture's compile reloads the Book
+type Gesture = { ids: number[]; what: string }; // a sheet's gesture: its journal ids, oldest first, and its name
 let builder: Builder = { on: false };
 let heard: Message & Said = { text: {}, said: [] };
 let api: Hooks['api'] | undefined;
-let undo: Wrote | Gesture | undefined; // the last write (a field's, or a sheet's gesture), while its chip shows
-let undoTimer: ReturnType<typeof setTimeout> | undefined;
+let undo: Wrote | Gesture | undefined; // the last write (a field's, or a sheet's gesture), until the next or leaving Build
 let notBack: Wrote | undefined; // a refused put-back
 let stopped = ''; // a gesture's put-back refused
 let redrawStrip = () => {};
@@ -75,7 +73,8 @@ let placed: Place | undefined;
 export const place = (p: Place) => void ((placed = p), seeWith(p, () => mapped()), startPinned(p));
 mapSheet({ go: (room) => placed?.startIn(room), here: (known.here = () => placed?.here()) });
 storySheet((room) => placed?.startIn(room));
-onSaved((ids) => wrote({ ids }));
+onSaved((ids, what) => wrote({ ids, what }));
+onWrite(() => undo && forget()); // any other write (Recent's undo too) ends the chip
 let asked: Promise<unknown> = Promise.resolve();
 /** One at a time: the server keeps the last flag it got, so an on overtaking its off would stick.
  * A refused or failed request shows as no Held in the strip. */
@@ -138,11 +137,7 @@ export function install(book: Pick<Hooks, 'seen' | 'said' | 'redraw' | 'api'>) {
     scene: sceneLine,
   });
   builder = restored(localStorage);
-  let kept: { w: Wrote | Gesture; end: number } | null = null;
-  try {
-    kept = JSON.parse(localStorage.getItem(KEPT) ?? 'null');
-  } catch {} // a damaged entry: no chip
-  if (kept && kept.end > Date.now()) showUndo(kept.w, kept.end);
+  void kept<Wrote | Gesture>(book.api, KEPT).then((w) => w && builder.on && !undo && showUndo(w));
   mapped = () => (redrawStrip(), book.redraw());
   story(api, mapped, back, open);
   addEventListener('pagehide', hold.leave);
@@ -161,28 +156,25 @@ const set = (next: Builder) => {
   builder = next;
   keep(localStorage, next);
 };
-/** A field saved: its Undo chip for UNDO_MS, and the room Start in this room goes back to. */
+/** A field saved: its Undo chip until the next write or leaving Build, and the room Start in this room goes back to. */
 function wrote(w: Wrote | Gesture) {
   unsee();
   const room = placed?.here();
   set({ ...builder, ...(room && { room }) });
   notBack = undefined;
   stopped = '';
-  showUndo(w, Date.now() + UNDO_MS);
+  showUndo(w);
 }
-/** The Undo chip for `w` until `end`, kept so the reload a structural compile brings shows it on. */
-function showUndo(w: Wrote | Gesture, end: number) {
+/** The Undo chip for `w`, kept so the reload a structural compile brings shows it on. */
+function showUndo(w: Wrote | Gesture) {
   undo = w;
-  localStorage.setItem(KEPT, JSON.stringify({ w, end }));
-  clearTimeout(undoTimer);
-  undoTimer = setTimeout(() => ((undo = undefined), redrawStrip()), end - Date.now());
+  localStorage.setItem(KEPT, JSON.stringify({ w }));
   redrawStrip();
 }
+const forget = () => ((undo = undefined), localStorage.setItem(KEPT, 'null'));
 async function putBack(w: Wrote | Gesture) {
   if ('ids' in w && running()) return; // a gesture still writing: the chip stays for a later press
-  undo = undefined;
-  localStorage.setItem(KEPT, 'null');
-  clearTimeout(undoTimer);
+  forget();
   redrawStrip();
   // the chip's own ids, not the editor's newest: after a reload the editor's journal is gone
   if ('ids' in w) {
@@ -270,10 +262,10 @@ export function Strip({ children }: { children: ReactNode }) {
   return (
     <View style={{ flex: 1 }} /* mutate-skip: layout */>
       <View style={{ ...STRIP, ...TOP, backgroundColor: ink('bg'), borderColor: ink('line') }}>
-        {buildSwitch(builder.on, () => change(toggled(builder)))}
+        {buildSwitch(builder.on, () => (builder.on && undo && forget(), change(toggled(builder))))}
         {warn(heard.held ? WORDS.held(heard.pending ?? 0) : building(compiling))}
         {chip()}
-        {undo ? act(WORDS.undo, () => void putBack(undo!)) : null}
+        {undo ? act(WORDS.undo(undo), () => void putBack(undo!)) : null}
         {notBack ? warn(RECENT.notUndone(notBack.file)) : null}
         {stopped ? warn(stopped) : null}
         {notBack ? act(WORDS.source, openBack) : null}

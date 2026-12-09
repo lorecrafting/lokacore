@@ -36,6 +36,8 @@ const WORDS = {
   plus: '＋',
   growAct: (dir: string) => `＋ ${dir}`,
   join: 'Join…',
+  joined: 'Join', // the Undo chip's name for a join, and for a placing:
+  placed: 'Place',
   move: 'Move…',
   area: 'Area…',
   cancel: 'Cancel',
@@ -149,7 +151,7 @@ function put(p: Point) {
   const at = { ...map.cellAt(seen(), p), z: level() };
   if (map.onLevel(rooms(), at.z).some((o) => o.at!.x === at.x && o.at!.y === at.y)) return;
   mode = undefined;
-  void run(() => (rooms().some((o) => o.at) ? ed.place(r, at) : ed.first()));
+  void run(() => (rooms().some((o) => o.at) ? ed.place(r, at) : ed.first()), '', WORDS.placed);
 }
 /** The wheel zooms about the cursor (the panel's factor); React Native Web forwards no onWheel. */
 const wheel = (e: WheelEvent) => {
@@ -216,16 +218,16 @@ function join(b: map.MapRoom) {
   const a = chosen()!;
   const dir = map.toward(a.at!, b.at!);
   if (dir) mode = undefined; // a tap on the room itself keeps Join… armed
-  void run(async () => (dir ? ed.link(a, dir, b) : WORDS.self));
+  void run(async () => (dir ? ed.link(a, dir, b) : WORDS.self), '', WORDS.joined);
 }
 /** ＋: a new room `dir` of `r` (`room_<n>`, its words `~`), selected; its form opens on its name. */
-const grow = (r: map.MapRoom, dir: string) =>
-  void run(async () => {
-    const key = freeKey('room', 'room', known.nodes, []);
-    const file = await ed.grow(r, dir, key);
-    born = selected = key;
-    openNamed(file, known.open);
-  });
+const grown = async (r: map.MapRoom, dir: string) => {
+  const key = freeKey('room', 'room', known.nodes, []);
+  const file = await ed.grow(r, dir, key);
+  born = selected = key;
+  openNamed(file, known.open);
+};
+const grow = (r: map.MapRoom, dir: string) => void run(() => grown(r, dir), '', WORDS.grow(dir));
 /** ＋ on each free side of the selection (else the current room) on this level, in the empty cell. */
 function plusses(s: Seen) {
   const r = chosen() ?? rooms().find((r) => r.key === hooks.here());

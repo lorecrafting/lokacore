@@ -44,6 +44,7 @@ export const WORDS = {
   needs: (caps: string[]) => `needs ${caps.join(' + ')} in cartridge.json`,
   first: 'needs another field first',
   shop: 'needs an item this person holds and one resource that never recovers',
+  link: 'needs a link to itself: put the words that name it in [brackets]',
   required: '(required)',
 };
 export const LABEL = { ...type.label, color: ink('dim') }; // a field's visible caption

@@ -990,8 +990,12 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 - **Build: Undo, Checks, keep my place** (slice 1.4, [builder mode §4.1, §5](../rnd/in-game-builder-mode-2026-11-19.md)).
   The strip wraps to more rows when its items do not fit; looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
-  - **Undo.** After each saved Build write a button `Undo` shows on the strip for 5 s; a later write
-    restarts it for that write. A press hides it at once and undoes exactly that write; success
+  - **Undo** (loka-hcnlh.132). After each saved Build write a button `Undo <what>` shows on the strip
+    until the next write (which takes it over) or leaving Build; `<what>` names the write
+    ([builder words](../design/builder-words.md)). It outlasts the reload a structural compile brings,
+    but only while Build is on and the author server's journal still holds every write of it as its
+    newest Build writes (journal ids never repeat across server restarts), so a kept chip never undoes
+    another write; any other write (Recent's undo too) ends it, a refused one does not. A press hides it at once and undoes exactly that write; success
     says nothing (the line's old words return). A refused or unsent undo shows, politely,
     `<file> changed since; not undone.` and an `Open source` button, until the next write. No redo.
   - **Checks.** While Build is on the strip carries a button `Checks`, then ` · N refused`,
@@ -1137,7 +1141,11 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     never offered as its own holder; there is no Move button: a pick, or an exact key typed and
     left, moves the thing at once, one write one Undo takes back. Emptied and left, the field
     shows the current holder again and writes nothing; a key no definition of that kind holds is
-    refused at the field without a write. A thing a spawn places shows `Spawned by <template>` instead, with no field.
+    refused at the field without a write; the sheet stays on the thing after the move. A thing a spawn places shows `Spawned by <template>` instead, with no field.
+    Room-line words a write sets or changes (a `room_line`, or a `room_line_variants` entry's
+    `description`; not a text key, not a bare `~`) that do not link the thing itself (`[words]`, or
+    `[words](<its key>)`) are refused without a write, `needs a link to itself: put the words that name
+    it in [brackets]` (the compiler would only warn, TOUCH_LINK_MISSING; loka-hcnlh.138).
     A placed thing also offers `Remove placement` (6.3a; removes where it starts), then `Fields`
     (its `def:` sheet), then the Delete foot.
   - **Contents (minimal).** While Build is on the strip carries a button `Notebook` before

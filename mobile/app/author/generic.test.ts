@@ -186,7 +186,7 @@ async function edit(s: { file: string; shown: () => any[] }, path: unknown[], th
   await press(hit((x) => String(x.key) === `fold ${key}` && !x.props.accessibilityState?.expanded));
   if (then) return then();
   const typed = inside().find((x) => x.props?.onBlur);
-  const t = typed?.props.defaultValue === '7' ? '8' : '7'; // a change: the same words write nothing
+  const t = typed?.props.defaultValue === '7' ? '8' : path[0] === 'room_line' ? '[7]' : '7'; // a change (same words write nothing); a room line links itself (generic.tsx gate)
   if (await press(hit((x) => x.props.accessibilityState?.selected === false))) return; // a pick before typed words (a world file's currency)
   if (typed) return (typed.props.onChangeText(t), typed.props.onBlur(), await settle());
   const named = inside().find((x) => x.props?.accessibilityLabel === 'Key');

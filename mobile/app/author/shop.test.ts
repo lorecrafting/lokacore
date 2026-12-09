@@ -110,3 +110,27 @@ test('Add shop is not offered to an NPC holding nothing; a nested shop write is 
     [['shop'], 'coin', 'basket', { path: ['resource_starts'], value: { coin: 3 } }],
   ); // its own shop: funded like any other
 });
+
+// Breaks (F11.2, loka-hcnlh.132): Fields Remove writing with no Undo chip, a chip not naming the field
+// removed, or its Undo not putting back that write's journal id.
+test('Remove gives one Undo named by the field; it puts back that write', async () => {
+  const kept = new Map<string, string>();
+  const getItem = (k: string) => kept.get(k) ?? null;
+  const setItem = (k: string, v: string) => void kept.set(k, v);
+  Object.defineProperty(globalThis, 'localStorage', {
+    value: { getItem, setItem },
+    configurable: true,
+  });
+  const { Strip } = await import('./build/Build.tsx');
+  const chip = () =>
+    nodes(Strip({ children: 'book' })).find(
+      (x) => x.type === 'Pressable' && /^Undo/.test(x.props.children?.props?.children),
+    );
+  assert.deepEqual(await removed({ shop }, ['shop']), [cut(['shop'])]);
+  const id = posts.length; // the api's journal id for that /change
+  assert.equal(chip()?.props.children.props.children, 'Undo shop');
+  chip().props.onPress();
+  await settle();
+  assert.deepEqual(posts.at(-1), { id });
+  assert.equal(chip(), undefined, 'the chip stays after its Undo');
+});

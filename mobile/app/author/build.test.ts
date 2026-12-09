@@ -1,3 +1,4 @@
+// size: allow 525, the strip, sheets, Hold and Checks cases share one mocked Build module state
 // Build mode (docs/system/book-ui.md#author-mode; slice 1.2): the toggle leaves the game alone,
 // auto-hold (ruling 7) and the builder state a compile's reload restores. The server parks a
 // compile while held: kernel/ts/test/author.test.ts.
@@ -30,7 +31,7 @@ const store = (entries: Record<string, string> = {}) => {
 
 // Breaks: the Build switch reaching the game or its neighbours' keys (the place a reload replays),
 // keeping a sheet open after Build is left, the strip not saying how many compiles wait, or a saved
-// sheet with no body drawn as an empty cover over the Book.
+// sheet with no body drawn as an empty cover over the Book; a reload dropping the Undo chip, or leaving Build keeping it.
 test('the Build switch changes no game state; the strip says what the Hold parks', async () => {
   const { Strip, hear, install, sheets } = await import('./build/Build.tsx');
   const host = elapsedHost();
@@ -67,20 +68,43 @@ test('the Build switch changes no game state; the strip says what the Hold parks
 
     keep(s, { on: true, sheets: ['gone'] }); // saved on a branch that had a sheet this one lacks
     Object.assign(globalThis, { addEventListener: () => {} });
-    const T = Date.now();
-    const now = Date.now;
-    Date.now = () => T;
-    s.setItem('loka-build-undo', JSON.stringify({ w: { ids: [1] }, end: T })); // a chip ending as the page loads
-    install({ seen: new Map(), said: new Map(), redraw() {}, api: async () => [200, { map: [] }] }); // the reload
-    Date.now = now;
-    const undo = drawn().some(
-      (n) => n.type === 'Pressable' && n.props.children?.props?.children === 'Undo',
-    );
-    assert.equal(undo, false, 'a chip whose time is up is not shown');
+    s.setItem('loka-build-undo', JSON.stringify({ w: { ids: [1], what: 'shop' } })); // a gesture's chip
+    const journal = [{ id: 1, by: 'editor' }];
+    const api = async (p: string) =>
+      [200, p === '/journal' ? journal : { map: [] }] as [number, any];
+    install({ seen: new Map(), said: new Map(), redraw() {}, api }); // the reload
+    await new Promise((r) => setTimeout(r)); // the kept chip waits on /journal
+    const undo = () =>
+      drawn().find((n) => n.type === 'Pressable' && /^Undo/.test(n.props.children?.props?.children))
+        ?.props.children.props.children;
+    assert.equal(undo(), 'Undo shop', 'the reload a structural compile brings drops the chip');
     const sheet = () => drawn().some((n) => n.type === 'ScrollView');
     assert.equal(sheet(), false, 'an unknown sheet covers the Book');
     sheets.gone = { title: () => 'Gone', body: () => 'gone' };
     assert.equal(sheet(), true);
+    toggle();
+    assert.equal(undo(), undefined, 'leaving Build keeps the chip');
+    assert.equal(s.getItem('loka-build-undo'), 'null', 'the next reload shows the chip again');
+
+    // Breaks: a kept chip shown after the server restarted (its id gone), after a later write (an undo
+    // included) or with Build off, so it names or undoes another write (loka-hcnlh.132)
+    const again = async (ids: number[], on: boolean) => {
+      s.setItem('loka-build-undo', JSON.stringify({ w: { ids, what: 'shop' } }));
+      keep(s, { on });
+      install({ seen: new Map(), said: new Map(), redraw() {}, api });
+      await new Promise((r) => setTimeout(r));
+      return undo();
+    };
+    assert.equal(
+      await again([0, 1], true),
+      undefined,
+      'part of the gesture gone (the journal cap)',
+    );
+    journal.unshift({ id: 2, by: 'editor' }); // a later write, the undo of 1 say
+    assert.equal(await again([9], true), undefined, 'gone from the journal');
+    assert.equal(await again([1], true), undefined, 'a later write came after it');
+    assert.equal(await again([2], false), undefined, 'Build off');
+    assert.equal(await again([2], true), 'Undo shop', 'still the newest write');
   } finally {
     host.sql.close();
   }

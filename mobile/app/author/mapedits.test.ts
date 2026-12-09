@@ -59,6 +59,7 @@ const api = async (path: string, sent?: object): Promise<[number, any]> => {
   const files = name === 'room_1' && { files: [`rooms/${name}.json`] };
   if (sent) return (posts.push([path, sent]), [200, { id: ++id, ...files }]);
   if (path === '/story') return [200, { map, files: {} }];
+  if (path === '/journal') return [200, [3, 4].map((id) => ({ id, by: 'editor' }))]; // the kept chip's writes
   const file = decodeURIComponent(path.split('file=')[1]!);
   return doc[file] ? [200, { bytes: JSON.stringify(doc[file]), sha256: 'S' }] : [404, null];
 };
@@ -68,6 +69,7 @@ const formwrite = await import('./build/formwrite.ts');
 build.place({ place: () => ({ steps: [] }), here: () => 'hall' } as never);
 build.install({ seen: new Map(), said: new Map(), redraw() {}, api } as never);
 const settle = () => new Promise((r) => setTimeout(r));
+await settle(); // the kept chip waits on /journal
 nodes(build.sheets.map.body('')); // the reloaded sheet draws before /story answers
 await settle(); // the map
 
@@ -80,6 +82,9 @@ const named = (n: any[], label: string) =>
       (e.props.accessibilityLabel ?? e.props.children?.props?.children) === label,
   );
 const press = async (label: string, n = sheet()) => (named(n, label).props.onPress(), settle());
+/** The strip's Undo chip, whatever it names. */
+const chip = () =>
+  strip().find((e) => e.type === 'Pressable' && /^Undo/.test(e.props.children?.props?.children));
 const pick = (key: string) =>
   sheet()
     .find((e) => e.props?.accessibilityLabel?.startsWith(`${key}, `))
@@ -107,7 +112,8 @@ const bar = () =>
 async function undo() {
   const last = id;
   posts = [];
-  await press('Undo', strip());
+  chip().props.onPress();
+  await settle();
   return last;
 }
 
@@ -146,7 +152,11 @@ test('＋ east on the selected room makes room_1 there in its area and selects i
     () => {},
   );
   assert.ok(name.autoFocus, 'on its name, for the reload');
-  assert.deepEqual(JSON.parse(kept.get('loka-build-undo')!).w, { ids: [id] }, 'the chip, kept');
+  assert.deepEqual(
+    JSON.parse(kept.get('loka-build-undo')!).w,
+    { ids: [id], what: 'New room east' },
+    'the chip, kept and named by the gesture',
+  );
   const last = await undo();
   assert.deepEqual(posts, [['/undo', { id: last }]]);
   assert.equal(bar(), undefined, 'the put-back room is no longer selected');
@@ -277,13 +287,14 @@ test('Undo pressed while a gesture still runs keeps the chip; a refused put-back
   pick('hall');
   await press('Join…');
   pick('hall'); // a refusal, still running when Undo is pressed
-  named(strip(), 'Undo').props.onPress();
+  chip().props.onPress();
   await settle();
   refuse = 'Hold on';
-  await press('Undo', strip());
+  chip().props.onPress();
+  await settle();
   refuse = '';
   await roomedit.run(async () => {}); // wrote nothing: no chip
-  assert.equal(named(strip(), 'Undo'), undefined);
+  assert.equal(chip(), undefined);
   const said = strip()
     .filter((e) => e.type === 'Text')
     .map((e) => e.props.children);
@@ -299,7 +310,7 @@ test('a field refused while Undo puts back leaves the strip saying nothing about
   await press('New room east');
   let release = () => {};
   held = new Promise((r) => (release = r));
-  named(strip(), 'Undo').props.onPress();
+  chip().props.onPress();
   await settle();
   assert.equal(await roomedit.run(async () => {}, 'Not written: busy'), false, 'ran mid-Undo');
   release();
@@ -326,7 +337,8 @@ test('a written gesture dims the Book under Building… until the compile answer
   assert.ok(dim(), 'the old page dimmed');
   build.hear({ text: {}, said: [], unconfirmed: [] } as never);
   assert.ok(!building() && !dim(), 'the compile answered: cleared');
-  await press('Undo', strip());
+  chip().props.onPress();
+  await settle();
   assert.ok(building() && dim(), 'a put-back writes too, so it waits on its compile');
 });
 
@@ -337,10 +349,27 @@ test("the strip's Undo of a field write dims the Book under Building… too", as
   kept.set('loka-build-undo', JSON.stringify({ w, end })); // a field's chip, as a reload keeps it
   build.install({ seen: new Map(), said: new Map(), redraw() {}, api } as never);
   build.hear({ text: {}, said: [], unconfirmed: [] } as never);
-  await press('Undo', strip());
+  await settle();
+  chip().props.onPress();
+  await settle();
   assert.deepEqual(posts.at(-1), ['/undo', { id: 3, key: 'hall.name', words: 'Hall' }]);
   assert.ok(
     strip().some((e) => e.props?.children === 'Building…'),
     'Building… on the strip',
   );
+});
+
+// Breaks: Recent's undo (any other io write) leaving the strip's chip, which then names an undone write;
+// or a refused write ending it, though nothing was written
+test("any other write, Recent's undo too, ends the strip's chip; a refused one does not", async () => {
+  kept.set('loka-build-undo', JSON.stringify({ w: { ids: [3] } }));
+  build.install({ seen: new Map(), said: new Map(), redraw() {}, api } as never);
+  await settle();
+  assert.ok(chip(), 'the kept chip');
+  refuse = 'no';
+  await roomedit.io.post('undo', { id: 3 });
+  refuse = '';
+  assert.ok(chip(), 'refused: still the chip');
+  await roomedit.io.post('undo', { id: 3 });
+  assert.equal(chip(), undefined);
 });
