@@ -101,13 +101,16 @@ function claims(kind: string, doc: Record<string, unknown>) {
 /** A write whose policy op cartridge.json does not declare is not sent (allowed.ts `lacking`). A dialogue's
  * writes pass the compiler's dialogue rules first (choice.ts `refuseNew`, the panel's useGated): a write
  * that adds a refusal is not sent; one whose ops do not apply is left to the server. */
-const gate = (kind: string, doc: unknown) => (o: Ops) => {
+export const gate = (kind: string, doc: unknown) => (o: Ops) => {
   const lack = cart ? lacking(o, cart.doc.requires?.capabilities ?? {}) : [];
   if (lack.length) return WORDS.needs(lack);
   // a whole shop seeded without its resource or offer would not compile (seed.ts; commerce.ex funded?, stocked?)
   const shop = o.find((x) => x.path.length === 1 && x.path[0] === 'shop')?.value as
     { resource?: string; offers?: unknown } | undefined;
   if (shop && Object.keys(shop).length && !(shop.resource && shop.offers)) return WORDS.shop;
+  // a room line in words names its own item or person by a [link], or it compiles with only a warning (links.ex)
+  const line = o.find((x) => x.path.length === 1 && x.path[0] === 'room_line')?.value;
+  if (typeof line === 'string' && !/^[\w.]+$|^\s*~\s*$|\[[^[\]]+\]/.test(line)) return WORDS.link;
   if (kind !== 'dialogues') return undefined;
   const after = structuredClone(doc) as Record<string, unknown>;
   try {
