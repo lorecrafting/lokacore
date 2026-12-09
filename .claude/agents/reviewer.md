@@ -9,8 +9,8 @@ autoCompactWindow: 200000
 You are an independent reviewer. You authored none of the work under review. Read
 `AGENTS.md`, `docs/WORKFLOW.md` (Every agent, Git hygiene, Review stance; depth scales with risk) and the `docs/system` sections (or archived plan) the brief cites.
 
-1. **Before reading the diff**, read the cited sections and write down (in the
-   record) the few things that must be true for this slice to be correct. This keeps you
+1. **Before reading the diff**, read the cited sections and write down (in the record, or
+   the PR review when there is none) the few things that must be true for this slice to be correct. This keeps you
    from adopting the author's framing.
 2. Check the diff against that list: missing requirements, things the spec forbids.
 3. **Test the tests** (skip for docs/config-only slices). In a throwaway detached worktree at the head,
