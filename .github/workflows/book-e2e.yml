@@ -109,12 +109,18 @@ jobs:
       - run: npm run storybook:picker
 
   # The toolbox showcase's Book walk at 390 px (walkthrough/toolbox_showcase.walk.ts): homestead,
-  # economy/law and magic routes on the author preview of cartridges/toolbox_showcase (web-preview.md).
+  # economy/law, magic and traps routes on the author preview of cartridges/toolbox_showcase (web-preview.md).
+  # Two legs on separate runners (no shared CPU: some steps race the game clock): Homestead (138 s on
+  # 2026-12-09) alone, and every other route (118 s), so a new route joins the second leg by itself.
   walk:
     needs: changes
     if: needs.changes.outputs.sim_walk != 'false'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        leg: [homestead, rest]
     defaults:
       run:
         working-directory: mobile/app
@@ -145,9 +151,12 @@ jobs:
         working-directory: .
       - run: npm ci --no-audit --no-fund
       - uses: ./.github/actions/chromium
-      - run: npm run walkthrough
+      - run: |
+          if [ "$LEG" = homestead ]; then npm run walkthrough -- --grep 'Homestead:'
+          else npm run walkthrough -- --grep-invert 'Homestead:'; fi
         env:
           LOKA_WALK: toolbox_showcase
+          LEG: ${{ matrix.leg }}
       # The runner's home is the only local path a hosted page or log holds; a literal match never
       # cuts into the sheet's inlined base64 screenshots the way a path pattern can.
       - if: failure()
@@ -156,7 +165,7 @@ jobs:
       - if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: showcase-walk-failure
+          name: showcase-walk-failure-${{ matrix.leg }}
           path: |
             mobile/app/.walkthrough/contact-sheet.html
             mobile/app/.walkthrough/report.json
