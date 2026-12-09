@@ -18,7 +18,6 @@ export const journaled = (ask: typeof api, ids: number[]) =>
   ask('/journal').then(
     ([s, rows]) =>
       s === 200 &&
-      Array.isArray(rows) &&
       ((mine) => ids.every((id) => mine.some((e) => e.id === id)) && ids.includes(mine[0]?.id))(
         rows.filter((e) => e.by === 'editor'),
       ),
