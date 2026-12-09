@@ -72,7 +72,7 @@ head, no designer chain, spec text in the slice's own PR. Check weekly usage bef
 3. Builder audit slices left: `loka-hcnlh.130`, `.131`, `.133`, `.136`, `.137`, `.138`, `.139`
    ([audit](design/builder-ux-audit-2026-12-02.md)); then the field guide `loka-wfrgk.102`.
 4. Small follow-ups (P2-P3): `.151` phone e2e flake, `.140`-`.150` nits under `loka-hcnlh`.
-5. Parked on purpose: `ni2zd.*` and #454.
+5. Parked on purpose: `ni2zd.*`.
 
 ## Code worth reading before touching its area
 
@@ -106,17 +106,12 @@ hunger (`toolbox_showcase/text.json:1461`, `docs/showcase/hub-and-first-district
 
 ## Holds
 
-- P3 hold (owner 2026-10-22): draft #454, kgd.188, 2lvx, 5i4c, x6t.98. loka-x6t.126 skill-gated room depth.
+- P3 hold (owner 2026-10-22): kgd.188, 2lvx, 5i4c, x6t.98; loka-x6t.126 skill-gated room depth. Draft #454 was
+  closed 2026-12-09 (loka-kgd.153 deferred); its work stays on origin branch `toolbox/batch-engine-bugs-e2`.
 - #632 (loka-vduxr.64) belongs to another session (lokacore-fb), not the PM.
-- **Both stashes are dropped** (2026-11-16): each was a stale `.beads/issues.jsonl` snapshot from a `br`-era
-  workflow; Beads is the live store, so neither could be applied meaningfully. `git stash list` is now empty.
-- `/tmp/continuation-prompt.md` is a harness file, not this repo's. The session it described is finished;
-  do not treat its contents as current work.
-- Worktrees: what is left is `loka-preview` and `lokacore-session` (the polish/Storybook pair),
-  `loka-vduxr.10-second` (three untracked probe tests: `kernel/ts/test/zz_dead.test.ts`,
-  `mobile/authority/local-story/zz_esc.test.ts`, `zz_probe.test.ts`), `playtest-sweep` (untracked logs, a report and
-  shots), and the two open-PR worktrees (`tools-ts-lsp` is #632, `toolbox-batch-engine-bugs-e2` is #454). Read the
-  untracked files before removing either of the two probe worktrees.
+- `/tmp/continuation-prompt.md` is a harness file, not this repo's; never treat its contents as current work.
+- Worktrees: `lokacore-preview` and `lokacore-session` (the polish/Storybook pair, used by `bin/preview_update.sh`
+  and `bin/lib/serve.sh`), plus one per open slice under `worktrees.noindex`.
 
 Storybook http://localhost:6006 serves main from the preview checkout (`bin/preview_update.sh`); a PR's stories need a
 Storybook run from its own worktree. The owner sends polish prompts in the conversation; loop: [PM, Live polish session](PM.md#live-polish-session),

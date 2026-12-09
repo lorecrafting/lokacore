@@ -115,7 +115,7 @@ item or too much complexity. Mechanics, save, protocol or engine items leave the
 ## Budget and agents
 
 - Caps on concurrent agents are in [owner rules](system/owner-rules.md#process); `bin/agent_load_gate.sh`
-  refuses a spawn while the load is 8 or more.
+  refuses a spawn while the 5-minute load is 8 or more, or the 1-minute load 12 or more (loka-zzgsf).
 - At session start and before several agents or a Fable run, read `~/.claude/usage-cache.json` (`five_hour` and
   `seven_day` `used_percentage`, `resets_at`, `written_at`; the owner's status line writes it; stale when
   `written_at` is old, loka-8zqg). Above about 80% weekly, show the owner the remaining-work matrix before a Fable

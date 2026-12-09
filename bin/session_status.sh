@@ -96,6 +96,13 @@ leftovers() { # linked worktrees already merged into origin/main or prunable, st
   done
   n=$(git stash list 2>/dev/null | wc -l | tr -d ' '); [ "$n" = 0 ] || echo "stashes: $n"
   git branch --list 'review-*' --merged origin/main 2>/dev/null | sed 's/^[* +]*/merged review ref (delete): /'
+  # a review record only on a local branch no worktree holds: after_merge picks only review-<N> (loka-gshty)
+  held=$(git worktree list --porcelain 2>/dev/null | sed -n 's|^branch refs/heads/||p')
+  git for-each-ref --format='%(refname:short)' refs/heads 2>/dev/null | grep -Exv 'main|review-[0-9]+' | while read -r b; do
+    ! printf '%s\n' "$held" | grep -qxF "$b" || continue
+    git diff --name-only --diff-filter=A origin/main..."$b" -- docs/reviews 2>/dev/null | grep -v README.md |
+      while read -r f; do git cat-file -e "origin/main:$f" 2>/dev/null || echo "review record only on branch $b: $f"; done
+  done
 }
 
 compaction() { # newest subagent compact_boundary; durationMs < 1000 = hook (loka-oy8i; bin/send_guard.py enforces it)
