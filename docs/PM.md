@@ -37,7 +37,7 @@ Report at the end of the slice, not at every step.
    pass, which red controls to add, mutation cases, literal expected values), the relevant `docs/lessons/` file, and anything the owner
    decided, and a scope trigger (what makes the developer stop and ask, for example an unplanned
    protocol change with new behavior). The PM splits plan rows sized L into two briefs, and a brief holds one M-size toolbox item (or its engine and Book halves) per developer run, never a batch of three (loka-kgd.11 needed four runs); an M engine row that adds both a new schema field and a sampler also gets two briefs, engine then content (loka-3jhb); a showcase slice holds at most about 2 plan steps or 3 rooms, and the PM merges `main` into the batch before briefing (loka-7m2u); every brief states the
-   handoff threshold up front ([Claude Code specifics](WORKFLOW.md#token-hygiene)) and links the [brief kit](guides/brief-kit.md) instead of copying it.
+   budget up front (finish quickly, or use what the work needs; [lean default](WORKFLOW.md#lean-default)) and links the [brief kit](guides/brief-kit.md) instead of copying it.
    The drafter of a plan or brief cites, for each acceptance row, the engine `file:line` that makes it possible (the long-wait rule names its delivery kind) and, for each Book-visible promise, the `docs/system` clause that allows it (loka-d89z, loka-3a96). Obsolete development fixtures may be updated under the
    [forward-development decision](decisions/owner-decision-forward-development-2026-10-05.md).
    Store the brief durably when it is drafted, one home per kind, and before the spawn (the PM checks the Beads notes first; a developer lost to a limit left its brief only in a scratchpad, loka-ydy): a slice brief and its design input
@@ -71,8 +71,8 @@ Step 3 (build and self-review) is in [WORKFLOW](WORKFLOW.md#loop).
    against keyed admission, and tests the tests by breaking
    the logic temporarily. For a slice that changes save, protocol or kernel contracts it writes
    `docs/reviews/<date>-<slice>-review.md` and regenerates [the index](reviews/README.md) with
-   `bin/review_index.sh`; every other slice (polish, toolbox, docs) gets its findings as PR
-   comments and no record ([two-lane CI](decisions/owner-decision-two-lane-ci-2026-10-09.md)).
+   `bin/review_index.sh`; every other reviewed slice (polish, toolbox, Build) gets its findings as PR
+   comments and no record; a docs-only PR gets no reviewer ([two-lane CI](decisions/owner-decision-two-lane-ci-2026-10-09.md)).
    It returns the findings. The PM never pushes the record into the PR: that push cancels the developer's CI run;
    a fix round carries it, otherwise `bin/after_merge.sh` does (loka-o0pw).
 

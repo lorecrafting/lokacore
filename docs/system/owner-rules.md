@@ -217,6 +217,7 @@ and not repeated here.
 - Browser automation uses the local `browser-use` skill (`bu.sh`); Claude in Chrome is denied in settings (owner 2026-10-21).
 - Lean default: one session works directly, independent review only for an engine change, Sonnet for content, HANDOFF once per session ([record](../decisions/owner-decision-lean-workflow-2026-10-31.md), 2026-10-31).
 - Budget: the weekly allowance resets Wednesdays 05:00 HST; near the cap, keep to 1 or 2 agents (2026-10-13).
+- Less harness structure: a Build slice is one developer with decided spec text in its own PR, the designer for decisions only, no reviewer for docs-only PRs, mutation runs for engine changes only, every brief states the budget ([record](../decisions/owner-decision-harness-unhobble-2026-12-09.md), 2026-12-09).
 - Pi work is marked (commit trailer `Harness: pi (...)`, a `Written ... in the Pi harness` line, `[Pi · model · session]` on tracker comments) (2026-10-13).
 - Workflows/ultracode: not for routine work; a bounded fan-out only, with explicit models, a concurrency cap, worktree isolation and a usage reading before and after (PM recommendation recorded 2026-10-15).
 

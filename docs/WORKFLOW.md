@@ -16,6 +16,12 @@ The default since the [owner's lean decision](decisions/owner-decision-lean-work
 - **Models:** Sonnet for content and mechanical edits; Opus for engine design and review.
 - **Content:** no mutation runs. Prologue prose is the [owner's alone](system/owner-rules.md#process).
 - **Polish:** notes go to Beads and land as one batch on the owner's go.
+- **Build and Book UI slices:** one developer; spec text already decided goes in the same PR, never a separate
+  spec PR. The designer is spawned only for a design decision nothing settles. A slice touching engine code gets
+  one reviewer, on its final head; a docs-only PR gets none (`bin/check_docs.exs` and hosted CI are its gate).
+- **Mutation runs** (`bin/mutate_diff.sh`) are required for engine changes only; elsewhere each new test's red control suffices.
+- **Budget:** before spawning, the PM reads weekly usage; each brief says whether to finish quickly or use what the
+  work needs. Near the cap, one or two agents ([harness record](decisions/owner-decision-harness-unhobble-2026-12-09.md)).
 - **[HANDOFF](HANDOFF.md):** rewritten once per session, at its end.
 
 Claude Code runs the roles as the main session plus the subagents in [`.claude/agents/`](../.claude/agents/developer.md).
