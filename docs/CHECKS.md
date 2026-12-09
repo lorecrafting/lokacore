@@ -42,7 +42,7 @@ their rules and red controls remain available for resumption.
   still runs Prettier and `ast-grep scan --error` on staged `mobile/` files. The mobile app's
   `npx tsc --noEmit` is not in CI; `bin/prepush.sh` runs it locally. Active TypeScript verification is
   `npm run typecheck && npm test` in `kernel/ts` and `npm test` in `mobile/app` (local-story
-  authority and Book tests), in CI's `kernel` and `mobile` jobs and `bin/check_all.sh` (Node's built-in test runner).
+  authority and Book tests), in CI's `kernel` and `mobile` jobs, each split into three parallel shards (`TEST_SHARD=<i>/3`, Node's `--test-shard`; the typecheck, checkpoint replays and size gates run in `kernel-checks`, the Builder smoke in `builder`, Prettier in `lint`), and `bin/check_all.sh` (Node's built-in test runner).
   `bin/check_all.sh` sets `TEST_REPORTER=dot` (the `npm test` scripts default to `spec`): one dot per
   passing test, failures printed in full.
 - Size: source files at most 300 lines, test files 500, each function clause (and `fn`/arrow)

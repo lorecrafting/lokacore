@@ -82,6 +82,10 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
           node-version: '24.21.0'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      # Prettier (moved here from the mobile job, which is now sharded).
+      - run: npm ci --no-audit --no-fund && git ls-files -z '*.ts' '*.tsx' '*.mjs' '*.js' '*.json' ':(exclude)mobile/**' | xargs -0 npx prettier --check
       - run: npm install --global @ast-grep/cli@0.45.3
       - run: ast-grep test --skip-snapshot-tests
       - run: ast-grep scan --error . mobile/app/.storybook # as bin/check_all.sh: whole tree, every rule
@@ -156,9 +160,54 @@ jobs:
           path: tmp/obs/game_trace/
           if-no-files-found: ignore
 
-  # Kernel typecheck and unit tests (sim.test.ts runs in the sim jobs) and the TypeScript size gates
-  # (they load typescript from kernel/ts). The chapter fixtures compile the real authored cartridge with mix.
+  # Kernel unit tests (sim.test.ts runs in the sim jobs), split into three parallel shards: the suite is
+  # CPU-bound (about 1,200 s of CPU on 2026-12-09), so a shard takes about a third of the wall time.
+  # The chapter fixtures compile the real authored cartridge with mix; play/compiled.ts and bin/loka
+  # check compile through `mise exec -- mix`, so a stub runs the command (as book-e2e.yml does).
   kernel:
+    needs: changes
+    if: needs.changes.outputs.code != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    env:
+      MIX_ENV: test
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '24.21.0'
+          cache: npm
+          cache-dependency-path: kernel/ts/package-lock.json
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124
+        with:
+          otp-version: '28.4'
+          elixir-version: '1.20.4'
+          version-type: strict
+      - run: mix deps.get --check-locked
+      - run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          printf '#!/bin/sh\nshift 2\nexec "$@"\n' > "$RUNNER_TEMP/bin/mise"
+          chmod +x "$RUNNER_TEMP/bin/mise"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - run: npm ci --no-audit --no-fund && npm run test:nosim
+        working-directory: kernel/ts
+        env:
+          TEST_SHARD: ${{ matrix.shard }}/3
+      - if: failure() # a failing run's game trace (ADR-075 §2) or fault corpus
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: game-trace-kernel-${{ matrix.shard }}
+          path: tmp/obs/game_trace/
+          if-no-files-found: ignore
+
+  # Kernel typecheck, the checkpoint replays and the TypeScript size gates (they load typescript from kernel/ts).
+  kernel-checks:
     needs: changes
     if: needs.changes.outputs.code != 'false'
     runs-on: ubuntu-latest
@@ -180,14 +229,12 @@ jobs:
           elixir-version: '1.20.4'
           version-type: strict
       - run: mix deps.get --check-locked
-      # play/compiled.ts (the editor tests) and bin/loka check (each checkpoint replays headless)
-      # compile through `mise exec -- mix`, so a stub runs the command (as book-e2e.yml does).
       - run: |
           mkdir -p "$RUNNER_TEMP/bin"
           printf '#!/bin/sh\nshift 2\nexec "$@"\n' > "$RUNNER_TEMP/bin/mise"
           chmod +x "$RUNNER_TEMP/bin/mise"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-      - run: npm ci --no-audit --no-fund && npm run typecheck && npm run test:nosim
+      - run: npm ci --no-audit --no-fund && npm run typecheck
         working-directory: kernel/ts
       - run: |
           rc=0; for d in cartridges/*/checkpoints; do bin/loka check "${d%/checkpoints}" || rc=1; done; exit $rc
@@ -197,17 +244,21 @@ jobs:
       - if: failure() # a failing run's game trace (ADR-075 §2) or fault corpus
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: game-trace-kernel
+          name: game-trace-kernel-checks
           path: tmp/obs/game_trace/
           if-no-files-found: ignore
 
-  # Local-story authority (saves, faults, start-over) and Book tests (67 s wall, 327 s CPU locally);
-  # its fixtures also compile the chapter with mix. Prettier rides along.
+  # Local-story authority (saves, faults, start-over) and Book tests, in three parallel shards (CPU-bound:
+  # about 1,300 s of CPU on 2026-12-09, no single test over 35 s); its fixtures also compile the chapter with mix.
   mobile:
     needs: changes
     if: needs.changes.outputs.code != 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 20 # about 9 min on main before the Builder smoke
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     env:
       MIX_ENV: test
     steps:
@@ -218,9 +269,7 @@ jobs:
         with:
           node-version: '24.21.0'
           cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            mobile/app/package-lock.json
+          cache-dependency-path: mobile/app/package-lock.json
       - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124
         with:
           otp-version: '28.4'
@@ -229,27 +278,57 @@ jobs:
       - run: mix deps.get --check-locked
       - run: npm ci --no-audit --no-fund && npm test
         working-directory: mobile/app
-      # The author server runs `mise exec -- mix ...`; the runner has mix on PATH, not mise.
+        env:
+          TEST_SHARD: ${{ matrix.shard }}/3
+      - if: failure() # a failing run's game trace (ADR-075 §2) or fault corpus
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: game-trace-mobile-${{ matrix.shard }}
+          path: tmp/obs/game_trace/
+          if-no-files-found: ignore
+
+  # The builder in the Book, Build on, in stable Chrome on the showcase (tests/build.ts).
+  # The author server runs `mise exec -- mix ...`; the runner has mix on PATH, not mise.
+  builder:
+    needs: changes
+    if: needs.changes.outputs.code != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MIX_ENV: test
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '24.21.0'
+          cache: npm
+          cache-dependency-path: mobile/app/package-lock.json
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124
+        with:
+          otp-version: '28.4'
+          elixir-version: '1.20.4'
+          version-type: strict
+      - run: mix deps.get --check-locked
       - run: |
           mkdir -p "$RUNNER_TEMP/bin"
           printf '#!/bin/sh\nshift 2\nexec "$@"\n' > "$RUNNER_TEMP/bin/mise"
           chmod +x "$RUNNER_TEMP/bin/mise"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-      # The builder in the Book, Build on, in stable Chrome on the showcase (tests/build.ts).
       - name: Builder smoke
-        run: npm run test:build
+        run: npm ci --no-audit --no-fund && npm run test:build
         working-directory: mobile/app
-      - run: npm ci --no-audit --no-fund && git ls-files -z '*.ts' '*.tsx' '*.mjs' '*.js' '*.json' ':(exclude)mobile/**' | xargs -0 npx prettier --check
-      - if: failure()
+      - if: failure() # a failing run's game trace (ADR-075 §2) or fault corpus
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: game-trace-mobile
+          name: game-trace-builder
           path: tmp/obs/game_trace/
           if-no-files-found: ignore
 
   # The run's one verdict: fails unless every job succeeded or was filtered out.
   ci-green:
-    needs: [changes, elixir, lint, sim, kernel, mobile]
+    needs: [changes, elixir, lint, sim, kernel, kernel-checks, mobile, builder]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 2
