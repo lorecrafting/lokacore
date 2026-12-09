@@ -19,7 +19,7 @@ export const journaled = (ask: typeof api, ids: number[]) =>
     ([s, rows]) =>
       s === 200 &&
       ((mine) => ids.every((id) => mine.some((e) => e.id === id)) && ids.includes(mine[0]?.id))(
-        rows.filter((e) => e.by === 'editor'),
+        (rows as { id: number; by: string }[]).filter((e) => e.by === 'editor'),
       ),
     () => false, // no journal: no chip
   );
