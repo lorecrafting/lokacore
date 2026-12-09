@@ -55,11 +55,14 @@ export let compiling = false;
 export const compiled = () => void (compiling = false);
 
 /** mapedit's Io over the builder's /__author calls: a missing source rejects, as the panel's does. */
+let written = () => {};
+export const onWrite = (f: () => void) => void (written = f);
 export const io: Io = {
   post: async (route, sent) => {
     const [status, told] = await api!(`/${route}`, sent);
     const ok = status >= 200 && status < 300;
     compiling ||= ok; // every route posted here writes; set per write, so an earlier write's answer cannot clear it
+    if (ok) written(); // Recent's undo too: the strip's chip names only the newest write
     return { ok, told };
   },
   source: async (file) => {

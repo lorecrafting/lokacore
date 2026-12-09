@@ -30,7 +30,7 @@ import { storySheet } from './story.tsx';
 import './flow.tsx'; // registers the flow:<ref> sheet
 import { WORDS as RECENT } from './recent.tsx';
 import { undo as putBackIds } from '../../../../kernel/ts/play/mapedit.ts';
-import { compiled, compiling, io, onSaved, refused, run, running } from './roomedit.tsx';
+import { compiled, compiling, io, onSaved, onWrite, refused, run, running } from './roomedit.tsx';
 import { checked, reheard, unrefuse } from './checks.tsx';
 import { act, Column, DOCK, Frame, parts, sheets, stack, stepBack } from './sheet.tsx';
 import { strip } from './source.ts';
@@ -40,7 +40,7 @@ export { drawn, unsee } from './seeas.tsx';
 export { updated } from './tools.tsx';
 export { altClick } from './source.ts';
 export { api, start } from './page.ts';
-import { journaled } from './page.ts';
+import { kept } from './page.ts';
 export { tagged } from '../prose_rules.ts';
 const WORDS = {
   held: (n: number) => `Held · ${n} waiting`,
@@ -74,6 +74,7 @@ export const place = (p: Place) => void ((placed = p), seeWith(p, () => mapped()
 mapSheet({ go: (room) => placed?.startIn(room), here: (known.here = () => placed?.here()) });
 storySheet((room) => placed?.startIn(room));
 onSaved((ids, what) => wrote({ ids, what }));
+onWrite(() => forget()); // any other write (Recent's undo too) ends the chip
 let asked: Promise<unknown> = Promise.resolve();
 /** One at a time: the server keeps the last flag it got, so an on overtaking its off would stick.
  * A refused or failed request shows as no Held in the strip. */
@@ -136,13 +137,7 @@ export function install(book: Pick<Hooks, 'seen' | 'said' | 'redraw' | 'api'>) {
     scene: sceneLine,
   });
   builder = restored(localStorage);
-  let kept: { w: Wrote | Gesture } | null = null;
-  try {
-    kept = JSON.parse(localStorage.getItem(KEPT) ?? 'null');
-  } catch {} // a damaged entry: no chip
-  const w = kept?.w; // shown again only while the journal still holds its writes
-  if (w)
-    void journaled(book.api, 'ids' in w ? w.ids : [w.id]).then((ok) => ok && !undo && showUndo(w));
+  void kept<Wrote | Gesture>(book.api, KEPT).then((w) => w && builder.on && !undo && showUndo(w));
   mapped = () => (redrawStrip(), book.redraw());
   story(api, mapped, back, open);
   addEventListener('pagehide', hold.leave);

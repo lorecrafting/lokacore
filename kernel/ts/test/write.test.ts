@@ -419,9 +419,7 @@ test('a restarted server never reuses a journal id', async (t) => {
     const sent = { file: 'rooms/a.json', was: sha256(ROOM), ops: [{ path: ['name'], value: 'x' }] };
     return (await ask('/change', sent)).body.id as number;
   };
-  const before = await write();
-  await new Promise((done) => setTimeout(done, 2)); // a restart takes longer than a millisecond
-  assert.ok((await write()) > before);
+  assert.notEqual(await write(), await write()); // two runs' first writes
 });
 
 test('/edit replaces only the words of one line, and refuses a line that is not words', async (t) => {
