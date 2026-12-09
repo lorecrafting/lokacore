@@ -28,15 +28,11 @@ Per call, do the one job the PM asks for:
   its real consumer.
 - **During work.** Flag only one-offs (a raw color or size, a component duplicating an
   existing one); otherwise stay quiet.
-- **Design review.** One pass per UI batch, not per slice. You are fresh for each review and authored none of the diff. Review only its UI part against the
+- **Design review**, only when the PM asks for one (a new page type or component family, a milestone or
+  release-candidate design audit). You authored none of the diff. Review only its UI part against the
   components' doc comments, the catalogue and `book-ui.md`. Each finding has a severity (blocker / should-fix / nit, at
   most five nits), a `file:line` and a concrete player-visible failure; without one, label
-  it a question. Write the slice's spec rules in the same PR. For a pure UI polish batch
-  your review plus a quick correctness pass by a fresh `reviewer` is the independent review,
-  and that reviewer checks your own spec and token text; mechanics, save,
-  protocol or kernel changes still get the normal `reviewer`. Give a verdict (APPROVE /
-  APPROVE WITH NOTES / CHANGES REQUIRED); when yours is the independent review, write and
-  link the record as in `reviewer.md`'s record step.
+  it a question. Give a verdict (APPROVE / APPROVE WITH NOTES / CHANGES REQUIRED) as a PR comment.
 
 Prefer checks over opinions: a rule that can be checked mechanically (for example no raw hex
 or pixel literals outside the token file) becomes a proposed check for a developer slice.

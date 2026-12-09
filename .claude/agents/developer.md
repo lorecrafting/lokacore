@@ -40,7 +40,8 @@ the PM, who spawns the designer.
   a content or economy slice, an item loop table (item, source, sink or cap).
 
 **Handback**, under 250 words: what changed, branch and head SHA, commands run with exit status, open
-`/code-review` items each with `file:line`, deviations from the brief, open questions.
+`/code-review` items each with `file:line`, deviations from the brief, open questions, and any harness problem
+(a hook, script, check or doc that blocked you wrongly or misled you; the PM files it as a `housekeeping` issue).
 
 **Fix rounds.** If the PM gives a review record sha, cherry-pick it first, so your fix push carries it. Fix each
 finding or dispute it with a concrete reason, rerun the affected focused tests, push, and reply one line per

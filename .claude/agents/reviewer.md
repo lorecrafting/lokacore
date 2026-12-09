@@ -33,7 +33,7 @@ You are an independent reviewer. You authored none of the work under review. Rea
 8. Book UI change: judge the screenshots and wording against the designer's rulings record and `book-ui.md`; there is no per-slice design review ([record](../../docs/decisions/owner-decision-designer-opus-2026-10-21.md)).
 
 The PR description must report the developer's `/code-review` result; missing is a nit, run in the fix round.
-Rerun two of the PR body's "catches / only here / every" claims or `file:line` cites; one that the listed run does not back is a finding.
+A PR-body claim ("catches", "only here", "every") or `file:line` cite that the listed run does not back is a finding.
 Never use `--no-verify`, not even for a record commit. No full-suite mutant sweep ([mutants](../../docs/WORKFLOW.md#token-hygiene)).
 Report the CI state of the reviewed head as one `gh run list --commit <full sha>` shows it; never wait on CI. At the end remove your own scratch worktrees and stop your own watchers, by PID. Read diffs per hunk.
 

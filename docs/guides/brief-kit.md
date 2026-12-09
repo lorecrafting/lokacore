@@ -19,9 +19,8 @@ handoff); [building mechanics by composition](../system/architecture.md#building
   `mobile/app/stories/SystemDataModel.stories.tsx` Impact story.
 - Exact boundary: test every threshold at the boundary value and one past it.
 - Content: hand back an item loop table (item: source -> sink or cap); no hidden faucet.
-- Mutants: `bin/mutate_diff.sh origin/main` (in a throwaway worktree) mutates the added lines (of a renamed file, only the changed ones); the check table is its
-  output plus the hand-written `bin/mutate.sh` mutants the developer agent prescribes (`.claude/agents/developer.md`,
-  Before handing off, step 2); a non-logic line takes `mutate-skip: <reason>`.
+- Mutants, engine changes only: `bin/mutate_diff.sh origin/main` (in a throwaway worktree) mutates the added lines (of a renamed file, only the changed ones); the check table is its
+  output plus any hand-written `bin/mutate.sh` mutants (`.claude/agents/developer.md`, Done); a non-logic line takes `mutate-skip: <reason>`.
 - Self-review: `/code-review medium <branch-name>` (the slice branch, e.g. `feat/x`); never with no
   target (a `cd` does not change a skill's target). Name the range; a review that lists files outside the slice
   is void.
@@ -35,12 +34,12 @@ handoff); [building mechanics by composition](../system/architecture.md#building
 
 ## Handback
 
-Under 250 words: head sha; check table; `/code-review medium` result (range named); Realm answers;
-open questions (the PM rules on them as follow-ups); COST (your token count).
+Under 250 words: head sha; check table; `/code-review medium` result (range named); Realm answers (engine rows);
+open questions (the PM rules on them as follow-ups); harness problems; COST (your token count).
 
 ## Realm checklist
 
-Answer each item "met: how" or "n/a: why". Source:
+An engine row answers each item "met: how" or "n/a: why"; other slices skip this list. Source:
 [Realm seams](../decisions/owner-decision-realm-seams-2026-10-13.md). This row adds no new
 single-player assumption.
 1. Actor: rules read the command's actor (`bodyOf(world, actor)`); jobs store their character; no new

@@ -7,7 +7,7 @@ The PM's part of the [delivery workflow](WORKFLOW.md): read it after that shared
 The PM also sets each spawn's `effort`: high for a reviewer or Fable design
 work, the default otherwise ([two-lane CI record](decisions/owner-decision-two-lane-ci-2026-10-09.md)).
 An authored brief narrows exploration but never makes save, receipt or protocol work
-mechanical. A brief pastes `ast-grep outline` signatures of the files the developer must touch, not whole files ([owner decision](decisions/owner-decision-agent-tooling-2026-10-08.md)). Run independent agents in the background and in parallel (one message,
+mechanical. A brief names the files the developer must touch, never pastes them whole. Run independent agents in the background and in parallel (one message,
 several spawns); resume an agent with `SendMessage` only for its own scoped fix or
 re-check, otherwise spawn fresh with a self-contained brief (worktree, exact base/head,
 governing sections, acceptance checks, open findings). Agents keep full logs in a
@@ -30,8 +30,8 @@ Report at the end of the slice, not at every step.
    keep [the roadmap](ROADMAP.md) current. The plan marks slices that share no files; the PM may run
    two developers at once on those, each PR with its own fresh reviewer (steps 2 to 7 per slice, [owner decision](decisions/owner-decision-process-speedup-2026-10-03.md)).
    Get the owner's OK on the plan and on any decision that is theirs.
-2. **Brief (PM).** Under the [lean default](WORKFLOW.md#lean-default) the session writes its own short plan. When roles are used, an Opus subagent drafts briefs and stage slice plans so the PM session
-   stays thin; the PM decides ([owner decision](archive/decisions/owner-decision-review-rules-2026-10-01.md)). Name the branch; do not check it out (the developer does, in its own
+2. **Brief (PM).** Under the [lean default](WORKFLOW.md#lean-default) the session writes its own short plan. When roles are used, the PM writes the brief, or has an Opus subagent draft it when the plan would crowd
+   the PM's own context; the PM decides ([owner decision](archive/decisions/owner-decision-review-rules-2026-10-01.md)). Name the branch; do not check it out (the developer does, in its own
    worktree). Spawn `developer` (`model` per the [routing table](WORKFLOW.md#work-routing)) with a self-contained brief: goal, its [lane](WORKFLOW.md#delivery-lanes),
    `docs/system` sections (the clause for each behavior; an archived plan for new work), files in and out of scope, acceptance (which checks and fixtures must
    pass, which red controls to add, mutation cases, literal expected values), the relevant `docs/lessons/` file, and anything the owner
@@ -173,16 +173,15 @@ alignment, a value inside one component, a label's wording): designer on Opus. *
 value, a new token or component, hierarchy, typography, colour or composition, several components, a
 feel request): designer on Opus (Fable only for something without precedent). The
 owner forces the Fable designer with a `fable:` prefix.
-The owner's "Close batch", or a PM suggestion, ends the batch: with five or more nits, Opus
-skims their diffs once; `bin/polish_session.sh close` pushes and opens the PR;
-one Opus `reviewer` quick pass as PR comments; the PM merges on green hosted runs. Batches stay open liberally; close early only for a critical
+The owner's "Close batch", or a PM suggestion, ends the batch: `bin/polish_session.sh close` pushes and opens the PR, and the PM
+merges on green hosted runs; the owner's approvals in the session are the review. Batches stay open liberally; close early only for a critical
 item or too much complexity. Mechanics, save, protocol or engine items leave the session as Beads issues.
 
 ## Token hygiene
 
 - At each handback and review completion the PM appends a Beads note `COST <role> <model> <tokens>` from the completion notice; the batch merge note sums them.
 - At session start and before a fan-out of 3+ agents or a Fable run, it reads `~/.claude/usage-cache.json` (`five_hour` and `seven_day` `used_percentage`, `resets_at`, `written_at`; the owner's status line writes it) instead of asking the owner; the numbers are stale when `written_at` is old (loka-8zqg). Near the cap: see the Budget line in [owner rules](system/owner-rules.md#process).
-- The PM spawns a new agent only while `uptime`, run in its own call (the one exception to batching), shows load under 8 (`bin/agent_load_gate.sh` enforces it), at most 5 agents with 3 running tests (owner 2026-10-10).
+- At most 5 agents with 3 running tests (owner 2026-10-10); `bin/agent_load_gate.sh` refuses a spawn while the load is 8 or more.
 - The PM, like a developer after its push ([Every agent](WORKFLOW.md#ci-is-the-full-suite)), waits with `bin/wait_ci.sh <sha|branch>` in the background (one line per workflow; exit 0 only when all succeeded; a branch waits on its fetched origin head). On red, `bin/ci_fail.sh <sha|branch>` prints only the failing lines; send those as the finding.
 - Delegate mechanical work. At a stable publication checkpoint, update the
   roadmap, Beads and shared handoff before a fresh session; do not reset during

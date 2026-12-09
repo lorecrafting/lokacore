@@ -38,16 +38,18 @@ Claude Code runs the roles as the main session plus the subagents in [`.claude/a
 **Models** ([owner decision](decisions/owner-decision-claude-only-auto-merge-2026-10-07.md)):
 Claude Code runs every role. A slice is reviewed once, with a narrow fix check, by a
 reviewer on the highest Opus; Fable reviews only one mechanics batch's final head, the E-gate closures and the release-candidate audit ([routing record](decisions/owner-decision-two-lane-ci-2026-10-09.md)). Codex and
-other cross-vendor reviews are retired. Every `Agent` spawn names its `model`<a id="work-routing"></a>:
+other cross-vendor reviews are retired. The table gives model defaults when work is delegated; whether to
+delegate is the session's call: spawn an agent when the piece is separable and big enough to repay its start-up
+reading, or when independence matters (review)<a id="work-routing"></a>:
 
 | Work | Claude Code default | Escalate when |
 |---|---|---|
-| Lookup or broad search; a brief drafter's search, citation re-anchoring and consumer inventories | [`Explore`](../.claude/agents/Explore.md) agent, Haiku (project override; the built-in inherits Opus); the drafter keeps only decisions | never for judgment |
+| A search large enough to flood the caller's context (consumer inventories, citation re-anchoring) | [`Explore`](../.claude/agents/Explore.md) agent, Haiku (project override; the built-in inherits Opus); the caller keeps only decisions | never for judgment |
 | PM mechanical chores (index rebuilds, CI watching, the housekeeping PR); a purely mechanical slice (owner 2026-10-21, see the implementation row) | Sonnet (`developer` for edits) | spec conflict or cross-layer behavior: Opus |
-| Brief drafting | Opus for a row that follows an existing pattern, an S row or content (owner, 2026-10-14; never Sonnet since 2026-10-23) | Opus drafts every other brief too (a new module, a Realm-sensitive row, a new interaction pattern); Fable drafts a save, protocol or core engine contract brief while weekly usage is under about 80%, else Opus; Sonnet never drafts a brief (owner 2026-10-23 accepted the PM recommendation, quoted: "okay lets go with your rec") |
+| Brief drafting, when the PM delegates it | Opus; never Sonnet (owner 2026-10-23) | Fable drafts a save, protocol or core engine contract brief while weekly usage is under about 80%, else Opus |
 | Slice implementation, tests, fix rounds | `developer`, Opus for save, protocol, new-content and judgement slices; Sonnet for purely mechanical slices (re-snapshots, transcript re-recording, moving tests onto existing content) ([owner rules](system/owner-rules.md#process), owner 2026-10-21) | — |
 | Independent review, fix re-check | fresh `reviewer`, Opus, for an engine change ([lean default](#lean-default)) | one Fable review per mechanics batch, on the final batch head ([routing record](decisions/owner-decision-two-lane-ci-2026-10-09.md)); E2 and E3 gate closure: Fable; E1 closure: an Opus reviewer and a Fable second opinion ([record](decisions/owner-decision-e1-closure-reviewers-2026-10-07.md)), Fable audit at release-candidate certification ([record](decisions/owner-decision-chapter-one-polish-order-2026-10-07.md)) |
-| Book UI design check or review | `designer`, Opus: up front only for a new page type or component family; otherwise ONE pass per UI batch (all screenshots, wording and spec text, as main writer; decided small spec text may come from the PM, see the roles note below the table). Per slice no design review: the developer builds from the designer's rulings record and [Book UI](system/book-ui.md), and the fresh `reviewer` also checks screenshots and wording against the rulings and the designer's spec and token text. In a [live polish session](#live-polish-session) the owner's approval is the design review, and a picker nit goes to the Opus designer | Fable: a new direction (see the Designer row); mechanics, save, protocol or kernel in the diff: the normal `reviewer` review ([record](decisions/owner-decision-designer-opus-2026-10-21.md)) |
+| Book UI design decision | `designer`, Opus, only for a design question nothing settles (a new page type or component family, a new token or pattern). Decided rules go in the slice's own PR, written by whoever builds it; a reviewer that runs (engine or Build behavior) also checks screenshots and wording against [Book UI](system/book-ui.md). In a [live polish session](#live-polish-session) the owner's approval is the design review, and a picker nit goes to the Opus designer | Fable: a new direction (see the Designer row); mechanics, save, protocol or kernel in the diff: the normal `reviewer` review ([record](decisions/owner-decision-designer-opus-2026-10-21.md)) |
 
 
 Roles exist for independent judgement, not ownership of files: a fresh reviewer or designer keeps its view
@@ -137,13 +139,13 @@ complete, including stale actions, misleading pending/refused results, wrong log
 placement and dead-end returns. The Chapter 1 E3 browser walk handles the larger
 cross-page visual consistency pass; it does not defer broken interaction flows
 ([owner decision](decisions/owner-decision-book-ui-as-you-build-2026-10-05.md)).
-A slice that changes what the player sees is briefed with the [designer](decisions/owner-decision-designer-role-2026-10-07.md)'s rulings record; the designer writes its Book UI spec text and reviews its screenshots and wording once per UI batch (routing table).
+A slice that changes what the player sees is briefed with any [designer](decisions/owner-decision-designer-role-2026-10-07.md) rulings that apply; its decided Book UI spec text goes in the same PR (routing table).
 
 In the [polish lane](decisions/owner-decision-chapter-one-polish-order-2026-10-07.md) the developer
 uses existing tokens and components only, and tells the PM when an owner item needs a new one.
-Before each polish checkpoint a designer reads the batch's commits, writes each item's rule into
-[Book UI](system/book-ui.md), [BOOK-UI-COMPONENTS.md](BOOK-UI-COMPONENTS.md) or a token, and flags
-one-offs; then a fresh designer does the design review.
+Each item's rule goes into [Book UI](system/book-ui.md), [BOOK-UI-COMPONENTS.md](BOOK-UI-COMPONENTS.md)
+or a token in the same batch PR. The owner's approval and hosted CI are the gate; no separate design review or
+reviewer unless the batch touches Build behavior or engine code ([lean default](#lean-default)).
 
 ### Live polish session
 
@@ -178,13 +180,13 @@ PM, developer, reviewer and designer alike; the role files link here instead of 
   `pr-body.md` once put one PR's description on another); read only the exit status, the failing lines and the tail.
 - Scratch files go in a scratchpad subfolder named after your issue id, and throwaway and mutant worktrees
   take it as their name prefix (`worktrees.noindex/<issue-id>-mut`); never write to another agent's subfolder or worktree (parallel developers sharing one scratchpad overwrote each other's files, loka-yqde).
-- No subagents or forks unless the brief allows them (a triage analyst forked four and spent 500k of a 150k budget, loka-u8ey). Returns are rules-shaped, under 250 words (reviewer 300): paths with `file:line`, decisions with
+- Spawn a subagent or fork only for separable work big enough to repay its start-up reading; its tokens count against your brief's budget (a triage analyst forked four and spent 500k of a 150k budget, loka-u8ey). Returns are rules-shaped, under 250 words (reviewer 300): paths with `file:line`, decisions with
   a reason, open items, no narrative. Past the [handoff threshold](#token-hygiene), commit and hand back a short state note.
 
 ## Token hygiene
 
-- Big outputs stay out of every agent's context, subagents' too: the PM delegates logs, diffs
-  and check runs. Diffs a developer or reviewer must read are read per file or hunk, never by tail. Batch independent tool calls.
+- Big outputs stay out of every agent's context, subagents' too: send logs and check output to a file and
+  read the failing lines. Diffs a developer or reviewer must read are read per file or hunk, never by tail. Batch independent tool calls.
 - Mutants: a full-suite sweep runs only at release-candidate certification and the E3 gate on that
   same candidate. Elsewhere: a red control on the new test, and `bin/mutate.sh` triage ("already
   caught?") run narrow first against the test files that import the mutated module, the full suite
@@ -194,8 +196,8 @@ PM, developer, reviewer and designer alike; the role files link here instead of 
 
 Claude Code specifics:
 
-- "Small" context means about 220k tokens or less, read from the subagent token count in its
-  last completion notice. Past it, any agent (fix round or long sweep) hands the remaining work to a
+- "Small" context means well below the agents' 200k `autoCompactWindow` (their definition files), read
+  from the subagent token count in its last completion notice. Near it, any agent (fix round or long sweep) hands the remaining work to a
   fresh agent with a short brief.
 
 ## Git hygiene
