@@ -1141,7 +1141,11 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     never offered as its own holder; there is no Move button: a pick, or an exact key typed and
     left, moves the thing at once, one write one Undo takes back. Emptied and left, the field
     shows the current holder again and writes nothing; a key no definition of that kind holds is
-    refused at the field without a write. A thing a spawn places shows `Spawned by <template>` instead, with no field.
+    refused at the field without a write; the sheet stays on the thing after the move. A thing a spawn places shows `Spawned by <template>` instead, with no field.
+    Room-line words a write sets or changes (a `room_line`, or a `room_line_variants` entry's
+    `description`; not a text key, not a bare `~`) that do not link the thing itself (`[words]`, or
+    `[words](<its key>)`) are refused without a write, `needs a link to itself: put the words that name
+    it in [brackets]` (the compiler would only warn, TOUCH_LINK_MISSING; loka-hcnlh.138).
     A placed thing also offers `Remove placement` (6.3a; removes where it starts), then `Fields`
     (its `def:` sheet), then the Delete foot.
   - **Contents (minimal).** While Build is on the strip carries a button `Notebook` before

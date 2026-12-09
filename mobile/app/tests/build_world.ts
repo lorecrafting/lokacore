@@ -1,6 +1,6 @@
 // npm run test:world (loka-hcnlh.129), the 6.7 gate: from a blank world, authored through Build only
 // (no panel, no file write), played and reloaded. The cases share one page and run in order.
-// size: allow 302, the gate's cases share one page, run in order and share its helpers
+// size: allow 305, the gate's cases share one page, run in order and share its helpers
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -208,6 +208,8 @@ test('an item is added to the room, then put on the person', CASE, async () => {
     () => yard(item).location.npc === 'npc_1',
     'the item reaches the person',
   );
+  // Breaks (F6.2, loka-hcnlh.138): the move or its compile's reload sending the sheet back to the room
+  await sheet(p).getByRole('heading', { name: 'item_1', exact: true }).waitFor();
 });
 
 // Breaks: Add mechanic… shop not seeding an offer of what the person holds, priced in the resource;
