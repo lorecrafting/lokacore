@@ -65,6 +65,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 - [Review: builder 3.1a, the LAN pairing guard (PR #781, loka-hcnlh.18.1)](2026-11-24-builder-3.1-lan-pairing-review.md): **APPROVE**
 - [Review: builder 2.3, the generic sheet and the gate lift (PR #776, loka-hcnlh.15)](2026-11-20-builder-2.3-generic-review.md): **APPROVE**
 - [Review: builder 1.1, the dev-only author seam in book/Text.tsx (PR #765, loka-hcnlh.5)](2026-11-20-builder-1.1-text-seam-review.md): **APPROVE**
+- [Review: a weapon under test answers for every target (loka-wfrgk.42.2, PR #759)](2026-11-19-weapon-wield-review.md): **APPROVE WITH NOTES**
 - [Disposition, review 759 fix round 2 (loka-wfrgk.42.2)](2026-11-19-weapon-wield-disposition.md)
 - [Review: the first screen's guard refuses only an unreadable save (loka-vduxr.39)](2026-11-17-first-screen-guard-review.md): **CHANGES REQUIRED**
 - [Review: K1b conditions as story nodes and the named leaf](2026-11-14-k1b-conditions-review.md): **APPROVE**
@@ -317,3 +318,9 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 - [Review: Homestead batch B head (PR #402, loka-kgd.108)](2026-10-15-homestead-b-batch-review.md): **APPROVE**
 - [Review: Homestead batch A head (PR #398, loka-kgd.108)](2026-10-15-homestead-a-batch-review.md): **APPROVE**
 - [Review: Built rooms batch head (loka-kgd.109; S1-S4)](2026-10-15-built-batch-review.md): **APPROVE**
+- [Review: FD1 delayed reactions, job checker and save, second opinion](2026-10-14-m12-delayed-second-opinion.md): **APPROVE WITH NOTES**
+- [Review: FD1 delayed reactions and the time_since leaf, main review (loka-kgd.138)](2026-10-14-m12-delayed-review.md): **CHANGES REQUIRED**
+- [Second opinion: one long elapsed wait equals the same wait in steps (loka-kgd.152, loka-kgd.151)](2026-10-14-loka-kgd.152-longwait-second-opinion.md): **APPROVE WITH NOTES**
+- [Review: one long elapsed wait equals the same wait in steps (loka-kgd.152, loka-kgd.151)](2026-10-14-loka-kgd.152-longwait-review.md): **APPROVE WITH NOTES**
+- [Review: FD1 second opinion, delayed reactions (loka-kgd.138)](2026-10-14-loka-kgd.138-fd1-second-opinion.md): **APPROVE WITH NOTES**
+- [Review: FD1 finish round, delayed reactions (loka-kgd.138)](2026-10-14-loka-kgd.138-fd1-final-review.md): **APPROVE WITH NOTES**
