@@ -114,13 +114,11 @@ their rules and red controls remain available for resumption.
   release, not per push: placeholders are expected until then (loka-gj82.6). `bin/sounds_red_controls.sh`
   plants each failure in a copy.
 - `python3 bin/check_beads_export.py`: a tracked Beads JSONL row cannot carry a
-  nonempty `source_repo_path` or a local machine path; all 33 Chapter 1 plan
-  slices must appear exactly once with unique issue IDs, while supplemental
-  audit follow-ups are allowed. Missing dependency targets and Beads-reserved
+  nonempty `source_repo_path` or a local machine path; issue IDs are unique.
+  Missing dependency targets and Beads-reserved
   `-wisp-` IDs fail. The pre-commit hook reads the staged export; CI lint and
   `check_all` read the checkout. `bin/beads_red_controls.sh` accepts a valid
-  supplemental task and refuses both path classes, a missing or duplicate slice
-  and a reserved ID, and checks the session-start PR drift report
+  task and refuses both path classes, a duplicate ID and a reserved ID, and checks the session-start PR drift report
   (`bin/beads_pr_drift.py`). The check needs no `br` binary.
 - `bin/beads_sync_red_controls.sh` (in `ci.yml`'s `lint` job with the pinned real `br`, and in `bin/prepush.sh` when `bin/lib/beads_sync.sh`, `after_merge`, `beads_checkpoint`, `beads_after_git`, `session_status`, `.githooks/post-merge` or the controls changed and `br` is installed) runs `bin/lib/beads_sync.sh`, the pull and `br sync --merge` of `bin/after_merge.sh` and `bin/beads_checkpoint.sh`, in throwaway clones: a local write and a moved main export fold together and a rerun with nothing committed merges again; a row edited on both sides refuses with its id after the pull, leaves the database row and the base unchanged, and the printed steps keep both sides' rows, and the SessionStart hook (`bin/session_status.sh`) does not import main's row over it; a rerun after an unpushed merge refuses a row main changed since (nothing changed) and the printed steps keep both sides; a rerun with that export staged still pulls; a database that never imported main's last pull keeps main's rows. The stub `beads_checkpoint` cases in `bin/integration_red_controls.sh` also check that a rejected push undoes the checkpoint's commit and a rerun pushes.
 - `bin/ci_timing_red_controls.sh` (in `ci.yml`'s `lint` job) checks that `bin/ci_timing.sh` prints both sim legs of the head and of the nightly run but no other or unfinished job, and the nightly sim median of five runs skipping a failed leg.
@@ -173,9 +171,8 @@ their rules and red controls remain available for resumption.
   `git commit -n`, a force or `--mirror` push, `git rebase` and setting `LOKA_PREPUSH_OK` (an env prefix, `export`, `declare -x`; only `bin/pm_merge.sh` sets it) without the `LOKA_OWNER_OK_NO_VERIFY=1` prefix; `pkill`/`killall`,
   `kill` fed by `pgrep`/`pidof` in one pipe or `$( )`, `gh run watch`, `gh pr checks --watch`, `gh workflow run` (past `-R`), the full `npm test`, `test:nosim`, `test:sim`, `test:e2e`, `storybook:smoke`, `bin/check_all.sh`
   (past `nice`, `env`, `time`, `timeout`, `xargs`) and a `git worktree add` path that resolves outside `worktrees.noindex` or inside a checkout
-  without the PM's `LOKA_PM=1` prefix; and a bare `br create`; `bin/send_guard.py`
-  (SendMessage) refuses to resume a subagent whose newest compaction was a hook one (under 1 s).
-  `bin/integration_red_controls.sh` feeds both their refused and allowed inputs.
+  without the PM's `LOKA_PM=1` prefix; and a bare `br create`.
+  `bin/integration_red_controls.sh` feeds its refused and allowed inputs.
 - CI (`.github/workflows/`): `ci.yml` and `book-e2e.yml` run on every push to a branch other than
   `main`, nightly on `main` (10:00 UTC) and by `workflow_dispatch` (`LOKA_PM=1 gh workflow run <wf> --ref <branch>`, PM only),
   a superseded head's run cancelled; no pull request trigger ([two-lane CI](decisions/owner-decision-two-lane-ci-2026-10-09.md)).

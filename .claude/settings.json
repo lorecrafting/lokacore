@@ -31,16 +31,6 @@
             "timeout": 10
           }
         ]
-      },
-      {
-        "matcher": "SendMessage",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "[ ! -f \"$CLAUDE_PROJECT_DIR\"/bin/send_guard.py ] || python3 -I \"$CLAUDE_PROJECT_DIR\"/bin/send_guard.py",
-            "timeout": 10
-          }
-        ]
       }
     ],
     "SessionStart": [

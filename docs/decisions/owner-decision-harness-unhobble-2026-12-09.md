@@ -60,3 +60,9 @@ polish path with the lean default; limit the Realm checklist to engine rows).
 Hooks, CI and checks were audited and kept: they are deterministic checks on finished work, which this
 playbook says to keep. In the last 100 `ci.yml` runs, 12 failed, 9 of them in `mobile` (Build tests); the
 critical path is about 10 minutes (`mobile`).
+
+Leftovers, same day (owner: "go with all your suggestions"): `bin/send_guard.py` and its SendMessage hook are
+gone (it refused resumes only after the disabled `fast-jev-compaction` plugin's compactions); PM.md now matches
+the newer lesson that a compacted subagent cannot be resumed; `bin/check_beads_export.py` no longer pins the 33
+archived Chapter 1 plan slices (unique, non-reserved ids and dependency targets stay). The cuts are measured
+against W47-W49 in `loka-7u5rf`. The disabled mobile workflows stay for the mobile resume.
