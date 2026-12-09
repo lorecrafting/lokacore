@@ -38,9 +38,10 @@ const { mapKey } = await import('./build/mapcontrols.tsx');
 const { known } = await import('./build/room.tsx');
 const api = async (path: string, body?: unknown): Promise<[number, any]> => (
   sent.push([path, body]),
-  [200, null]
+  [200, path === '/journal' ? [{ id: 7, by: 'editor' }] : null] // the kept chip's write, the newest
 );
 build.install({ seen: new Map(), said: new Map(), redraw() {}, api } as never);
+await new Promise((r) => setTimeout(r)); // the kept chip waits on /journal
 
 const key = (k: string, mods: Partial<KeyboardEvent> = {}) => {
   let taken = false;

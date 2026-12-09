@@ -990,8 +990,12 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 - **Build: Undo, Checks, keep my place** (slice 1.4, [builder mode §4.1, §5](../rnd/in-game-builder-mode-2026-11-19.md)).
   The strip wraps to more rows when its items do not fit; looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
-  - **Undo.** After each saved Build write a button `Undo` shows on the strip for 5 s; a later write
-    restarts it for that write. A press hides it at once and undoes exactly that write; success
+  - **Undo** (loka-hcnlh.132). After each saved Build write a button `Undo <what>` shows on the strip
+    until the next write (which takes it over) or leaving Build; `<what>` names the write
+    ([builder words](../design/builder-words.md)). It outlasts the reload a structural compile brings,
+    but only while Build is on and the author server's journal still holds every write of it as its
+    newest Build writes (journal ids never repeat across server restarts), so a kept chip never undoes
+    another write; any other write (Recent's undo too) ends it, a refused one does not. A press hides it at once and undoes exactly that write; success
     says nothing (the line's old words return). A refused or unsent undo shows, politely,
     `<file> changed since; not undone.` and an `Open source` button, until the next write. No redo.
   - **Checks.** While Build is on the strip carries a button `Checks`, then ` · N refused`,

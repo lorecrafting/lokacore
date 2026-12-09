@@ -210,7 +210,7 @@ test("Retitle with the field emptied removes beat 1's title; one Undo puts back 
   assert.deepEqual(posts, [change([{ path: ['parts', 0, 'beats', 0, 'title'], delete: true }])]);
   const last = id;
   posts = [];
-  await press('Undo', 0, nodes(build.Strip({ children: 'book' })));
+  await press('Undo Retitle', 0, nodes(build.Strip({ children: 'book' })));
   assert.deepEqual(posts, [['/undo', { id: last }]]);
 });
 

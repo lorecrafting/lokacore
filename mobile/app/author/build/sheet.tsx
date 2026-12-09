@@ -51,6 +51,8 @@ export const CONTROL = {
 // the current pick: Map's selected box, the action fill with its words in the background colour
 const INSET = space.sm; // mutate-skip: layout only (the fill's inset)
 const PICKED = { ...CONTROL, backgroundColor: ink('action'), paddingHorizontal: INSET };
+/** The label of the act whose press is running: `run` names the Undo chip by it (roomedit.tsx). */
+export let pressing = '';
 export const act = (
   label: string,
   run: () => void,
@@ -78,7 +80,7 @@ export const act = (
               ...(selected !== undefined && { selected }),
             }
       }
-      onPress={run}
+      onPress={() => void ((pressing = label), run(), (pressing = ''))} // a write started later is unnamed
       style={selected ? PICKED : CONTROL}
     >
       {about ? [name, note(about)] : name}

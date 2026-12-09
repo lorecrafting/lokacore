@@ -49,7 +49,7 @@ function tree(source: string, push: (changed: Changed[]) => void) {
     snapshot,
     cache: snapshot(),
     journal: [] as Entry[],
-    ids: 0,
+    ids: Math.floor(Math.random() * 2 ** 40), // a random start, so no run reuses another's ids (a kept Undo chip)
     total: 0,
     busy: 0,
   };
