@@ -188,8 +188,8 @@ item or too much complexity. Mechanics, save, protocol or engine items leave the
   an open review merely to shorten context.
 - PM state file: labeled "AS OF PR #N"; cite every PR as #N (Beads id, short description); one "Open objectives" line; owner words only verbatim
   or marked "(paraphrased)"; keep `file:line` pointers and exact errors; drop spent exploration.
-- A subagent compacted by the built-in compaction may be resumed. The 2026-10-14 duplicate-id 400
-  came from the `fast-jev-compaction` plugin, now off (loka-bwfo). A design note ends its agent: the build is a fresh spawn with the approved note (loka-2ti3).
+- A compacted subagent cannot be resumed (SendMessage was refused, 2026-11-27; [PM lessons](lessons/pm.md#agents)):
+  spawn a fresh one with a state note. A design note ends its agent: the build is a fresh spawn with the approved note (loka-2ti3).
 - When weekly usage is above about 80%, the PM shows the owner the remaining-work matrix before a Fable batch draft (loka-wdkt).
 - A second opinion on a slice runs on the head after the main review's fix round, never in parallel
   on a head the main review already failed (one full review saved per blocker round).

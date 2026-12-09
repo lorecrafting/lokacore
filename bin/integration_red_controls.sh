@@ -1,6 +1,6 @@
 #!/bin/sh
 # Run the PM and agent scripts (sync_pr, br_create, after_merge, mutate, session_status, pm_merge, prepush,
-# check_impact_fixtures, the agent_load_gate/bash_guard/send_guard hooks, pre-commit, preview_update,
+# check_impact_fixtures, the agent_load_gate/bash_guard hooks, pre-commit, preview_update,
 # polish_session, regen_hash_fixture, test_files, wait_ci, merge_pr, beads_checkpoint, ci_fail, new_batch, push_slice) in throwaway repos
 # with stubs; each case names the break it catches.
 set -eu
@@ -501,7 +501,7 @@ lg mac-15 '12:00  up 3 days,  2 users,  load averages: 15.93 9.50 9.00' 2
 grep -q 'load is 15.93' "$tmp/lg.err" || bad 'agent_load_gate: message omits the load'
 lg comma-decimal 'load averages: 9,50 9,00 9,00' 0
 lg linux-8 ' 12:00:01 up 3 days,  2 users,  load average: 8.00, 9.50, 9.00' 2
-# --- bash_guard.py, send_guard.py (Claude Code PreToolUse hooks) ------------------------------------
+# --- bash_guard.py (Claude Code PreToolUse hook) --------------- ------------------------------------
 # Break: a git hook skip (--no-verify, commit -n, setting or exporting LOKA_PREPUSH_OK) or a bare br create passes, the owner marker does not let it through, or a
 # command that only mentions the flag in quoted text, a heredoc body, another tool's flag or bin/br_create.sh is refused.
 # Break: a force or mirror push, git rebase, pkill/killall, kill fed by pgrep (a pipe or $( ), not after ;), gh run watch,
@@ -614,22 +614,11 @@ bg 0 'git worktree remove ../x'
 bg 0 'git worktree add "$W" b'
 bg 0 'LOKA_PM=1 git worktree add ../lokacore-session'
 mkdir -p "$tmp/ck/.git"; bg 2 'git worktree add worktrees.noindex/x' "$tmp/ck"; bg 0 'git worktree add ../worktrees.noindex/x' "$tmp/ck"
-# Break: a hook-compacted agent (durationMs < 1000) is resumed, a built-in compaction or an unknown agent is refused.
-P=$(mktemp -d); mkdir -p "$P/s1/subagents"
-cb() { printf '{"type":"system","subtype":"compact_boundary","compactMetadata":{"durationMs":%s}}\n' "$1"; }
-{ cb 40000; cb 350; } > "$P/s1/subagents/agent-hook1.jsonl"; { cb 350; cb 48000; } > "$P/s1/subagents/agent-built1.jsonl"
-sg() { # <want-rc> <to>
-  rc=0; printf '{"tool_input":{"to":"%s"},"transcript_path":"%s/s2.jsonl"}' "$2" "$P" | python3 -I "$bin/send_guard.py" 2> /dev/null || rc=$?
-  [ "$rc" = "$1" ] || bad "send_guard: exit $rc, want $1 for $2"
-}
-sg 2 hook1
-sg 0 built1
-sg 0 none1
 # A guard script missing from the session's checkout lets the call through (python's own exit 2 would block it).
 python3 -I -c 'import json,sys
 for e in json.load(open(sys.argv[1]))["hooks"]["PreToolUse"]:
     [print(h["command"]) for h in e["hooks"] if "_guard.py" in h["command"]]' "$bin/../.claude/settings.json" > "$tmp/guards" || bad 'settings.json does not parse'
-[ "$(wc -l < "$tmp/guards")" -eq 2 ] || bad 'settings.json: want the bash and send guards'
+[ "$(wc -l < "$tmp/guards")" -eq 1 ] || bad 'settings.json: want the bash guard'
 while IFS= read -r c; do echo '{}' | CLAUDE_PROJECT_DIR="$tmp/none" sh -c "$c" 2> /dev/null || bad "guard hook blocks when its script is missing: $c"; done < "$tmp/guards"
 # --- .githooks/pre-commit ----------------------------------------------------------------------
 # Stub mise runs nothing but fails `elixir bin/contracts.exs --check`. Break: a staged MECHANICS-TOOLBOX.md,
