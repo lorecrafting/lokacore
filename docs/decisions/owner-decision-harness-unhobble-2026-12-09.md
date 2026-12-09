@@ -26,6 +26,11 @@ files, so every merge stashed the owner's notes around it.
 - Briefs state the budget (finish quickly, or use what the work needs); the PM reads weekly usage before spawning.
 - `bin/check_docs.exs` checks tracked files only.
 
+Amended the same day (owner asked the PM to decide): Build slices that change what an author can edit or how a
+write, pick or Undo works keep one reviewer on the final head. On 2026-12-03 such a review of #858 (no engine
+code) caught a pick caption that existed only for screen readers and an untested `then:` pick; Build's write
+paths are where #857's file deletion lived. Pure style, layout, wording and docs stay unreviewed.
+
 Kept, because each caught real defects on 2026-12-03: one independent review of engine changes, the
 build-only world gate, green CI on the exact head before merge, red controls on new tests and checks, and
 the guard hooks.

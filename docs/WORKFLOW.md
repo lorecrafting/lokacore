@@ -11,14 +11,16 @@ The default since the [owner's lean decision](decisions/owner-decision-lean-work
   below apply when a slice is too large for one session or the owner asks for them.
 - **Engine change** (`kernel/`, `lib/`, `protocol/`, `schemas/`, `mobile/authority/`): Opus designs it; one fresh
   independent reviewer, with a second opinion where [Review count](#review-count) requires it.
-- **Everything else** (cartridge content, walks, Book style, tools, docs): no separate reviewer. Compiler, content
+- **Build behavior** (`mobile/app/author/` changes to what an author can edit or how a write, pick or Undo works):
+  one fresh reviewer on the final head, with its own 2-3 narrow mutants; no fix re-check for a [small should-fix](#small-should-fix).
+- **Everything else** (cartridge content, walks, Book style, layout and wording, tools, docs): no separate reviewer. Compiler, content
   lint, the content gate (`bin/loka check` for a cartridge with `checkpoints/`, [owner decision](decisions/owner-decision-authoring-readiness-2026-10-31.md); the affected walkthrough otherwise) and hosted CI are the gate; the session's self-review stays.
 - **Models:** Sonnet for content and mechanical edits; Opus for engine design and review.
 - **Content:** no mutation runs. Prologue prose is the [owner's alone](system/owner-rules.md#process).
 - **Polish:** notes go to Beads and land as one batch on the owner's go.
 - **Build and Book UI slices:** one developer; spec text already decided goes in the same PR, never a separate
-  spec PR. The designer is spawned only for a design decision nothing settles. A slice touching engine code gets
-  one reviewer, on its final head; a docs-only PR gets none (`bin/check_docs.exs` and hosted CI are its gate).
+  spec PR. The designer is spawned only for a design decision nothing settles. A slice touching engine code or Build
+  behavior gets one reviewer, on its final head; a docs-only PR gets none (`bin/check_docs.exs` and hosted CI are its gate).
 - **Mutation runs** (`bin/mutate_diff.sh`) are required for engine changes only; elsewhere each new test's red control suffices.
 - **Budget:** before spawning, the PM reads weekly usage; each brief says whether to finish quickly or use what the
   work needs. Near the cap, one or two agents ([harness record](decisions/owner-decision-harness-unhobble-2026-12-09.md)).
