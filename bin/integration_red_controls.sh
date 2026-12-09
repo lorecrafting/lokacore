@@ -278,6 +278,16 @@ grep -qxF "worktree $wt (HEAD in main; check for work)" out && ! grep -qF "$R.li
   && ! grep -q "worktree $(pwd -P)\$" out && ! grep -q review-2 out || { bad 'session_status leftovers: wrong list'; sed 's/^/  /' out; }
 HK=hk.json PATH="$tmp/stub:$PATH" capped sh "$R.wt/bin/session_status.sh" > out 2>&1 || true
 if grep -q '^worktree' out; then bad 'session_status leftovers: main checkout listed from a linked worktree'; fi
+# Break (loka-gshty): a review record only on a local branch no worktree holds goes unlisted, a record already on
+# origin/main is listed, or after_merge's own review-<N> ref is listed.
+git checkout -qb review-longwait; mkdir -p docs/reviews; echo r > docs/reviews/r.md; git add docs/reviews && git commit -qm r
+git branch review-3; git checkout -q main
+HK=hk.json PATH="$tmp/stub:$PATH" capped sh bin/session_status.sh > out 2>&1 || bad 'session_status stranded: exit non-zero'
+grep -qx 'review record only on branch review-longwait: docs/reviews/r.md' out && ! grep -q 'branch review-3:' out \
+  || { bad 'session_status: stranded review record not listed, or review-<N> listed'; sed 's/^/  /' out; }
+git merge -q review-longwait -m pick; git update-ref refs/remotes/origin/main HEAD
+HK=hk.json PATH="$tmp/stub:$PATH" capped sh bin/session_status.sh > out 2>&1 || true
+if grep -q 'review record only on branch' out; then bad 'session_status: a record already on main listed'; fi
 # Break: a red nightly prints nothing or reads as green, a running or missing one is printed without --full (noise) or reads as red. A stub gh applies the real --jq to controlled `run list` records; other calls fail.
 mkdir -p "$tmp/gh"; cat > "$tmp/gh/gh" <<'SH'
 #!/bin/sh
@@ -493,14 +503,17 @@ sh "$bin/check_impact_fixtures.sh" > /dev/null 2>&1 || bad 'check_impact_fixture
 sed -i.bak 's/`a_hash.json`, /`a_hash.json`, `c_hash.json`, /' protocol/README.md
 if sh "$bin/check_impact_fixtures.sh" > /dev/null 2>&1; then bad 'check_impact_fixtures: a README fixture missing from the story passed'; fi
 # --- agent_load_gate.sh --------------------------------------------------------------------
-# Stub uptime prints the macOS and the Linux format. Break: 8.00 or more does not refuse, 7.99 refuses, the message omits the load.
+# Stub uptime prints the macOS and the Linux format. Break: a 5-minute load of 8.00 or more, or a 1-minute load of
+# 12.00 or more, does not refuse; a 1-minute spike under 12 with a calm 5 minutes refuses (loka-zzgsf); the message omits the load.
 mkdir -p "$tmp/up"; printf '#!/bin/sh\necho "$UP"\n' > "$tmp/up/uptime"; chmod +x "$tmp/up/uptime"
 lg() { rc=0; UP=$2 PATH="$tmp/up:$PATH" sh "$bin/agent_load_gate.sh" > /dev/null 2> "$tmp/lg.err" || rc=$?; [ "$rc" = "$3" ] || bad "agent_load_gate $1: exit $rc, want $3"; }
-lg mac-7.99 '12:00  up 3 days,  2 users,  load averages: 7.99 9.50 9.00' 0
+lg mac-calm '12:00  up 3 days,  2 users,  load averages: 7.99 7.99 9.00' 0
+lg mac-spike '12:00  up 3 days,  2 users,  load averages: 11.99 7.99 9.00' 0
+lg mac-12 '12:00  up 3 days,  2 users,  load averages: 12.00 3.00 3.00' 2
 lg mac-15 '12:00  up 3 days,  2 users,  load averages: 15.93 9.50 9.00' 2
-grep -q 'load is 15.93' "$tmp/lg.err" || bad 'agent_load_gate: message omits the load'
+grep -q 'load is 15.93 9.50' "$tmp/lg.err" || bad 'agent_load_gate: message omits the load'
 lg comma-decimal 'load averages: 9,50 9,00 9,00' 0
-lg linux-8 ' 12:00:01 up 3 days,  2 users,  load average: 8.00, 9.50, 9.00' 2
+lg linux-5min-8 ' 12:00:01 up 3 days,  2 users,  load average: 1.00, 8.00, 9.00' 2
 # --- bash_guard.py (Claude Code PreToolUse hook) --------------- ------------------------------------
 # Break: a git hook skip (--no-verify, commit -n, setting or exporting LOKA_PREPUSH_OK) or a bare br create passes, the owner marker does not let it through, or a
 # command that only mentions the flag in quoted text, a heredoc body, another tool's flag or bin/br_create.sh is refused.
