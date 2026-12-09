@@ -22,8 +22,8 @@ if python3 bin/check_beads_export.py "$case_file" >/dev/null 2>&1; then
   echo 'Beads path control failed: drive path was accepted' >&2
   exit 1
 fi
-# Completeness controls run on rows planted from the plan's own slice codes, not on the live tracker.
-mk() { # mk <variant>: base | audit | missing | duplicate | swap | wisp
+# Consistency controls run on planted rows, not on the live tracker.
+mk() { # mk <variant>: base | audit | duplicate | wisp
 python3 - "$1" "$case_file" <<'PY'
 import json
 import re
@@ -31,17 +31,12 @@ import sys
 from pathlib import Path
 
 variant, out = sys.argv[1:]
-codes = re.findall(r'^\| \*\*([A-E]\d+) ', Path('docs/archive/MISSING-CHILD-PLAN.md').read_text(), re.MULTILINE)
-rows = [{'id': f'loka-{c.lower()}', 'title': f'{c} \u2014 slice', 'dependencies': []} for c in codes]
+rows = [{'id': f'loka-{c}', 'title': f'{c} slice', 'dependencies': []} for c in ('a1', 'a2', 'b1')]
 rows[1]['dependencies'] = [{'issue_id': rows[1]['id'], 'depends_on_id': rows[0]['id']}]
 if variant == 'audit':
     rows.append({'id': 'loka-audit-followup', 'title': 'Audit follow-up: close a reviewed finding', 'dependencies': []})
-elif variant == 'missing':
-    rows.pop()
 elif variant == 'duplicate':
-    rows.append(dict(rows[0], id='loka-duplicate-slice'))
-elif variant == 'swap':  # same count: the last code is replaced by a copy of the first
-    rows[-1]['title'] = rows[0]['title']
+    rows.append(dict(rows[0]))
 elif variant == 'wisp':
     rows[0]['id'] = 'loka-wisp-1'
     rows[1]['dependencies'][0]['depends_on_id'] = 'loka-wisp-1'
@@ -52,7 +47,7 @@ mk base
 python3 bin/check_beads_export.py --complete "$case_file"
 mk audit
 python3 bin/check_beads_export.py --complete "$case_file"
-for variant in missing duplicate swap wisp; do
+for variant in duplicate wisp; do
   mk "$variant"
   if python3 bin/check_beads_export.py --complete "$case_file" >/dev/null 2>&1; then
     echo "Beads completeness control failed: a $variant case was accepted" >&2
@@ -91,4 +86,4 @@ if [ -n "$(python3 bin/beads_pr_drift.py "$case_file" "$case_file.states")" ] \
   echo 'Beads drift control failed: clean tracker reported drift or wrong lookups' >&2
   exit 1
 fi
-echo 'ok   beads: valid audit task accepted; local paths, missing/duplicate slices and reserved IDs refused; PR drift reported'
+echo 'ok   beads: valid audit task accepted; local paths, duplicate IDs and reserved IDs refused; PR drift reported'

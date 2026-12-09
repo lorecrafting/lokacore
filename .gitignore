@@ -22,5 +22,8 @@ erl_crash.dump
 /node_modules
 node_modules.tmp/
 
+# TypeScript incremental build state.
+*.tsbuildinfo
+
 # The Loka picker queue (docs/web-preview.md#polish-queue)
 /.polish/

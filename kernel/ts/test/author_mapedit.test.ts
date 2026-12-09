@@ -1,4 +1,4 @@
-// size: allow 675, one scaffolded cartridge the tests edit in turn and the last undoes; a split needs a second scaffold
+// size: allow 676, one scaffolded cartridge the tests edit in turn and the last undoes; a split needs a second scaffold
 // The editor map's edits (kernel/ts/play/mapedit.ts) through the real write routes
 // (play/write.ts) and the real `mix loka.new`, on one scaffolded cartridge the tests edit in turn;
 // the last one undoes every gesture. Expected files are written by hand.
@@ -150,8 +150,8 @@ test('a delete removes both faces, but not a face that leads elsewhere', async (
 
 test('new room from here makes a ~ room linked both ways and placed beside it', async () => {
   // Breaks: the new room's words written by the tool; the back link or the from-room's exit
-  // missing; the room left off the layout.
-  await ed.grow(start, 'south', 'cellar');
+  // missing; the room left off the layout; no file resolved, so Build cannot open it to name (F3.4).
+  assert.equal(await ed.grow(start, 'south', 'cellar'), 'rooms/cellar.json');
   const made = json('rooms/cellar.json');
   assert.deepEqual([made.name, made.description], [{ prose: '~' }, { prose: '~' }]);
   assert.deepEqual(made.exits, { north: { to: 'start' } });
@@ -643,7 +643,7 @@ test("New counts only the kind's own file as made, not a capability merge into c
 });
 
 test("Add dialogue in a world without the capability writes the speaker into the dialogue's file", async () => {
-  // Breaks: talk() taking `new`'s first file, cartridge.json when the capability was just turned on.
+  // Breaks: talk() taking `new`'s first file (cartridge.json, the capability just on), or no `on`.
   const at = (rel = '') => join(dir, 'talk', rel);
   const read = (rel: string) => JSON.parse(readFileSync(at(rel), 'utf8'));
   execFileSync('mix', ['loka.new', 'cartridge', at()], { cwd: REPO, stdio: 'ignore' });
@@ -652,12 +652,13 @@ test("Add dialogue in a world without the capability writes the speaker into the
   delete cartridge.requires.capabilities.dialogue;
   writeFileSync(at('cartridge.json'), JSON.stringify(cartridge));
   const s = await open(at());
-  const file = await editor(s.io).talk('smith', []).finally(s.close);
+  const { file, on } = await editor(s.io).talk('smith', []).finally(s.close);
   const [said, top] = [read(file), read('cartridge.json')];
   assert.deepEqual(
-    [file, said.npc, said.roles, top.npc, top.roles, top.requires.capabilities.dialogue],
+    [file, on, said.npc, said.roles, top.npc, top.roles, top.requires.capabilities.dialogue],
     [
       'dialogues/dialogue_1.json',
+      true,
       'smith',
       { smith: { role: 'npc', npc: 'smith' } },
       undefined,

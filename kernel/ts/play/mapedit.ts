@@ -1,4 +1,4 @@
-// size: allow 319, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
+// size: allow 320, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
 // The map's edits (editor-map-and-story-rulings.md, Left to E3b; gui-editor-design §3): each gesture
 // as write-route calls (§5.1) in order, undone together. No React or fetch here: the panel passes its
 // routes in; tested from kernel/ts/test/author_mapedit.test.ts.
@@ -149,8 +149,9 @@ async function grow(s: Run, a: MapRoom, dir: string, key: string) {
   back(dir);
   if (exitsOf(a, (await s.read<Doc>(fileOf(a))).doc)?.[dir])
     no(`${a.key} already has an exit ${dir}`);
-  const from = { room: a.key, direction: dir };
-  await s.call('new', { kind: 'rooms', name: key, from, ...(a.area ? { area: a.area } : {}) });
+  const where = { from: { room: a.key, direction: dir }, ...(a.area ? { area: a.area } : {}) };
+  const told = await s.call('new', { kind: 'rooms', name: key, ...where });
+  return told.files?.find((f) => f.endsWith(`rooms/${key}.json`));
 }
 
 /** New NPC or item here (`bin/loka new <kind> <key>`, its words `~`), in the room's area, placed in it;
@@ -193,7 +194,7 @@ export async function create(
 }
 
 /** A new dialogue (/new's starter, at the root) spoken by NPC `npc`, one gesture; resolves its file
- * (not files[0]: a world without dialogue gets the capability in cartridge.json first). */
+ * (not files[0]: a world without dialogue gets it in cartridge.json first) and `on`, if it did so. */
 async function talk(s: Run, npc: string, nodes: { kind: string; ref: string }[]) {
   const name = freeKey('dialogue', nodeOf('dialogues'), nodes, []);
   const told = await s.call('new', { kind: 'dialogues', name });
@@ -204,7 +205,7 @@ async function talk(s: Run, npc: string, nodes: { kind: string; ref: string }[])
     { path: ['npc'], value: npc },
     { path: ['roles'], value: { [npc]: role } },
   ]);
-  return file;
+  return { file, on: told.files!.includes('cartridge.json') };
 }
 
 /** Move to area: the file moves to `areas/<area>/rooms/`, or to the root for null. */

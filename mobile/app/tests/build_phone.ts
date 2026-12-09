@@ -49,13 +49,13 @@ test(
       await p.getByText(`${key} — selected`).waitFor();
       for (const b of await plus.all()) {
         const r = (await b.boundingBox())!;
-        // 2 px: the map lays out in the ground's border box, so a ＋ in its last cell sits under
-        // the 1 px rule (ponytail: the box ignores the rule; subtract it if handles ever clip more)
+        // no slack (F3.1): the map lays out inside the ground's 1 px rule, so a ＋ in its last
+        // cell ends at the rule, not 1 px past it
         const inside =
-          r.x >= g.x - 2 &&
-          r.y >= g.y - 2 &&
-          r.x + r.width <= g.x + g.width + 2 &&
-          r.y + r.height <= g.y + g.height + 2;
+          r.x >= g.x &&
+          r.y >= g.y &&
+          r.x + r.width <= g.x + g.width &&
+          r.y + r.height <= g.y + g.height;
         if (!inside) off.push(`${key}: ${await b.getAttribute('aria-label')} at ${r.x},${r.y}`);
       }
     }

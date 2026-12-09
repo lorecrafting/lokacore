@@ -76,6 +76,10 @@ const near = (a: { x: number; y: number; w: number }, b: typeof a, m: string) =>
   );
 const ground = () => sheet().find((e) => e.props?.onLayout);
 const SIZE = 384; // the docked sheet's width (sheet.tsx DOCK)
+/** The ground's layout: `w × h` inside its rule (the border the map draws within). */
+const laid = (w: number, h = w) => ({
+  nativeEvent: { layout: { width: w + 2 * size.rule, height: h + 2 * size.rule } },
+});
 
 // cartridges/toolbox_showcase/layout.json's z 0, sorted
 const LEVEL0 =
@@ -88,9 +92,20 @@ test('Map opens from the Build strip on the current room level; every room there
   named(strip(), 'Map').props.onPress();
   assert.equal(JSON.parse(kept.get(BUILD)!).sheets.at(-1), 'map');
   assert.deepEqual(drawn(), []); // no size yet
-  ground().props.onLayout({ nativeEvent: { layout: { width: SIZE, height: SIZE } } });
+  ground().props.onLayout(laid(SIZE));
   assert.equal(title(), 'Map · level 0');
   assert.equal(drawn().sort().join(' '), LEVEL0);
+  // Breaks: ＋ only on a selected room, so a fresh map shows none (F3.1)
+  here = 'woodpile'; // the (-9, -9) corner: no exit north, south or west
+  const plus = sheet()
+    .map((e) => e.props?.accessibilityLabel)
+    .filter((l) => l?.startsWith('New room '));
+  here = 'crossroads_inn';
+  assert.deepEqual(
+    plus,
+    ['New room north', 'New room south', 'New room west'],
+    'with nothing selected, ＋ grows here',
+  );
 });
 
 // Breaks (last lines): the palette's exit commands opening the Map again instead of the selected room's sheet.
@@ -128,13 +143,13 @@ test('the least zoom makes a cell a touch target; a level too big for it centres
   room('crossroads_inn').onPress();
   assert.deepEqual(ring(), [size.speechBar, ink('fg')], 'in fg on its selected box');
   const g = ground().props;
-  g.onLayout({ nativeEvent: { layout: { width: 572, height: 572 } } }); // 13 cells at 44: no cell round
+  g.onLayout(laid(572)); // 13 cells at 44: no cell round
   near(
     mid('crossroads_inn'),
     { x: 286, y: 286, w: 33 },
     'the level without its cell round: centred',
   );
-  g.onLayout({ nativeEvent: { layout: { width: 660, height: 660 } } }); // 15 cells at 44: it fits
+  g.onLayout(laid(660)); // 15 cells at 44: it fits
   near(
     mid('crossroads_inn'),
     { x: 330 + 3 * 44, y: 330 + 3 * 44, w: 33 }, // the level's middle is cell (-2.5, -2.5)
@@ -152,7 +167,7 @@ test('the least zoom makes a cell a touch target; a level too big for it centres
     .map((e) => e.props.accessibilityLabel);
   assert.deepEqual(off, [], 'every ＋ handle of a room selected after the fit is on the ground');
   room('crossroads_inn').onPress();
-  g.onLayout({ nativeEvent: { layout: { width: SIZE, height: SIZE } } });
+  g.onLayout(laid(SIZE));
 });
 
 test('⌃ ⌄ step through the levels, disabled at the top and bottom, hidden on one level', () => {
@@ -242,19 +257,19 @@ test('zoom, pinch and wheel act about their point; a room press within slop taps
     { ...c, w: c.w * 2 * Math.exp(0.5) },
     'the wheel zooms about the cursor',
   );
-  g.onLayout({ nativeEvent: { layout: { width: SIZE, height: SIZE } } });
+  g.onLayout(laid(SIZE));
   near(
     mid('crossroads_inn'),
     { ...c, w: c.w * 2 * Math.exp(0.5) },
     'a same-size layout keeps the view',
   );
-  g.onLayout({ nativeEvent: { layout: { width: SIZE, height: SIZE / 2 } } });
+  g.onLayout(laid(SIZE, SIZE / 2));
   assert.notEqual(
     mid('crossroads_inn').w.toFixed(3),
     (c.w * 2 * Math.exp(0.5)).toFixed(3),
     'a new height refits',
   );
-  g.onLayout({ nativeEvent: { layout: { width: SIZE, height: SIZE } } });
+  g.onLayout(laid(SIZE));
   press('Fit');
   const f = mid('crossroads_inn');
   press('Zoom in'); // about the ground's centre
@@ -444,4 +459,24 @@ test("the ground's keys: a focused room keeps Enter, takes arrows; an open Join�
   arrow(node, 'ArrowLeft');
   assert.deepEqual(selectedNow(), ['r0'], 'the ground itself moves it');
   known.rooms = all;
+});
+
+// Breaks: a control showing only its glyph, its name never shown to the eye (F3.3)
+test('a held, hovered or focused control shows its name; letting go clears it', () => {
+  const tip = () => sheet().some((e) => e.type === 'Text' && e.props.children === 'Zoom out');
+  const out = named(sheet(), 'Zoom out').props;
+  out.onHoverIn();
+  assert.ok(tip(), 'hover names it');
+  out.onPressOut(); // a web click while hovered
+  assert.ok(tip(), "a click keeps a hover's name");
+  out.onHoverOut();
+  assert.ok(!tip(), 'and leaving clears it');
+  out.onLongPress();
+  assert.ok(tip(), 'a long press names it (touch)');
+  out.onPressOut();
+  assert.ok(!tip(), 'letting go of a hold clears it');
+  out.onFocus();
+  assert.ok(tip(), 'focus names it (keyboard)');
+  out.onBlur();
+  assert.ok(!tip());
 });

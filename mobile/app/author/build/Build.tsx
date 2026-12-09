@@ -30,11 +30,11 @@ import { storySheet } from './story.tsx';
 import './flow.tsx'; // registers the flow:<ref> sheet
 import { WORDS as RECENT } from './recent.tsx';
 import { undo as putBackIds } from '../../../../kernel/ts/play/mapedit.ts';
-import { io, onSaved, refused, run, running } from './roomedit.tsx';
+import { compiled, compiling, io, onSaved, refused, run, running } from './roomedit.tsx';
 import { checked, reheard, unrefuse } from './checks.tsx';
 import { act, Column, DOCK, Frame, parts, sheets, stack, stepBack } from './sheet.tsx';
 import { strip } from './source.ts';
-import { buildSwitch, lastGood, Notice, STRIP, TOP, warn } from './strip.tsx';
+import { building, buildSwitch, lastGood, page, Notice, STRIP, TOP, warn } from './strip.tsx';
 export { Sheet, sheets } from './sheet.tsx';
 export { drawn, unsee } from './seeas.tsx';
 export { updated } from './tools.tsx';
@@ -146,6 +146,7 @@ export function install(book: Pick<Hooks, 'seen' | 'said' | 'redraw' | 'api'>) {
 }
 export function hear(message: Message & Said) {
   heard = message;
+  compiled(); // a reload follows within ms, or none comes (refused, held)
   reheard(message);
   unsee(); // any live message ends it (fail safe)
   hold.heard(message.held);
@@ -184,9 +185,9 @@ async function putBack(w: Wrote | Gesture) {
     stopped = (await run(() => putBackIds(io, [...w.ids]))) ? '' : refused();
     return redrawStrip();
   }
-  const undone = api!('/undo', { id: w.id, key: w.key, words: w.words });
-  const [status] = await undone.catch(() => []); // the server down: not undone, said so
-  notBack = status === 200 ? undefined : w;
+  const undone = io.post('undo', { id: w.id, key: w.key, words: w.words }); // io: it dims under Building… too
+  const { ok } = await undone.catch(() => ({ ok: false })); // the server down: not undone, said so
+  notBack = ok ? undefined : w;
   redrawStrip();
 }
 const openBack = () => void api!('/open', { key: notBack!.key, words: notBack!.words });
@@ -224,7 +225,7 @@ const sheetChips = (wide: boolean, top?: string) => (
       ? columnChip(builder.notebook !== undefined)
       : cloneElement(pad(CONTENTS.contents, 'contents', top), CHIP)}
     {pad(MAP.map, 'map', top)}
-    {pad(badge(heard), 'checks', top)}
+    {pad(badge(heard, strip.drawn), 'checks', top)}
     {lastGood(heard)}
   </>
 );
@@ -264,7 +265,7 @@ export function Strip({ children }: { children: ReactNode }) {
     <View style={{ flex: 1 }} /* mutate-skip: layout */>
       <View style={{ ...STRIP, ...TOP, backgroundColor: ink('bg'), borderColor: ink('line') }}>
         {buildSwitch(builder.on, () => (builder.on && undo && forget(), change(toggled(builder))))}
-        {warn(heard.held ? WORDS.held(heard.pending ?? 0) : '')}
+        {warn(heard.held ? WORDS.held(heard.pending ?? 0) : building(compiling))}
         {chip()}
         {undo ? act(WORDS.undo(undo), () => void putBack(undo!)) : null}
         {notBack ? warn(RECENT.notUndone(notBack.file)) : null}
@@ -281,7 +282,7 @@ export function Strip({ children }: { children: ReactNode }) {
       >
         {notebook()}
         <View
-          style={{ flex: 1 }} /* mutate-skip: layout; the Book keeps its place as sheets open */
+          style={page(compiling)} /* the Book keeps its place as sheets open */
           testID="loka-book" /* page.ts reads the page's palette under it */
         >
           {children}

@@ -961,7 +961,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   A strip a touch target tall sits above the Book, outside its page and chrome row, in the Book's
   current palette, night included, as do its sheets. It carries the Build switch (a switch named `Build`, its on state shown by more
   than colour) and a polite live status: `Held · N waiting` while the server holds compiles, else
-  nothing. Last on the strip (6.2a), after its buttons, the last compile's timing: `<kind> <compile> +
+  `Building…` from a Build write (any but a line's words, which show at once, Confirming above),
+  every Undo included (the strip's chip and Recent's), until
+  the server's next message, else nothing. From that write to that message the Book under the strip
+  stays drawn and pressable but dims, Held or not (audit F3.5). Last on the strip (6.2a), after its buttons, the last compile's timing: `<kind> <compile> +
   <publish> [+ <load>] = <total> ms`, marked over budget by colour and by its spoken name (`Last edit
   timing, within|over <budget> ms`); a Book opened with no compile since shows none. Turning Build on or off changes no game state; leaving Build closes every sheet. A
   builder field holds compiles from its focus to its commit (Enter, blur, a picker closing) and
@@ -993,7 +996,21 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `<file> changed since; not undone.` and an `Open source` button, until the next write. No redo.
   - **Checks.** While Build is on the strip carries a button `Checks`, then ` · N refused`,
     ` · N not confirmed`, ` · N unwritten` for each nonzero count, in that order (never `~`, ruling 9;
-    this replaces §4.1's `~ 4 here · 41`). It opens the Checks sheet, or closes it when open. Rows, in
+    this and the page count below replace §4.1's `~ 4 here · 41`). It opens the Checks sheet, or closes it when open.
+    **Page count** (loka-hcnlh.147, the owner's writing gauge): after ` · N unwritten`, ` · M here`,
+    M the unwritten text keys the drawn page holds, a choice's label and a line whose field is open
+    included (so opening a field or Cancel never changes M; not the walk set, which leaves both
+    out), counted by key as N is (the compile's unwritten keys, one per `<key>: unwritten` row).
+    It shows only when M and N are both nonzero (`Checks · 41 unwritten · 5 here`; a page with
+    none: `Checks · 41 unwritten`), and never above N (a redraw ahead of its compile shows N).
+    A refused compile pushes no unwritten keys (N = 0), so a refused build shows only its refusal
+    (`Checks · 1 refused`), on purpose: while a refusal stands the badge's one job is the refusal,
+    though the last good page still walks its lines. N changes per compile; M per compile and when
+    the page's drawn lines change (another page, a write's redraw, a reload), never per walk step
+    or focus move: the landed line's focus is the walk's place (no `2 of 5`, unlike the Counts row
+    of [prose in the Book rulings](../design/prose-in-the-book-rulings.md), which this replaces).
+    It is the badge's own text and accessible name, in no live region, and adds no press: the
+    badge opens Checks, whose rows open this page's unwritten fields, and `]` reaches the first. Rows, in
     that order: `<file>: <path>: <words>` per refusal (`cartridge` when it has no file), `<key>: not
     confirmed`, `<key>: unwritten`. A row whose key this page draws as a field closes every open
     sheet (on a phone one left open would cover the line) and opens that field; any other key opens its source, a refusal its file, both leaving the sheet
@@ -1012,7 +1029,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   ruling 7](../rnd/in-game-builder-mode-2026-11-19.md)). Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Sheets.** A sheet has a Back button, the breadcrumb of the sheets under it (their titles
-    joined ` › `), and its title, a header that takes focus whenever a new sheet comes on top; its
+    joined ` › `), and its title, a header that takes focus whenever a new sheet comes on top (but a
+    `＋`'s new room, whose `name` field takes it, Build map below); its
     body scrolls, from its start when it comes on top. Sheets stack, at most four: opening a fifth
     replaces the top one (the palette excepted, below), opening one already lower moves it to the top, and Back closes only the
     top one (a Flow walk first steps back along its trail, Flow walk below). Closing the last returns focus to what opened the first. The stack and the top
@@ -1404,15 +1422,19 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     follows the current room until a level step; Go there makes it follow again, refitted.
   - **Controls.** A row above the drawing: `⌃` `⌄` step up or down a level, fitted; they show only
     when the placed rooms span levels, and at the top (bottom) level `⌃` (`⌄`) is disabled. `−` `+`
-    zoom about the drawing's centre; `⤢` fits. A one-finger drag on empty ground pans, two fingers
+    zoom about the drawing's centre; `⤢` fits. Each is a touch target named `Level up`, `Level down`,
+    `Zoom out`, `Zoom in`, `Fit`, and (audit F3.3) shows that name in dim label type at the row's
+    left when it is held (a hold never presses it), hovered or focused; it clears when the hold
+    ends, the pointer leaves or focus leaves; a press's release clears only a name its hold showed. A disabled control shows none. A one-finger drag on empty ground pans, two fingers
     pinch about their midpoint, and on the web the wheel zooms about the cursor. The view never
     leaves the level: at least one cell of it stays on screen.
   - **Touch** (designer ruling, 2026-11-24, after Map's touch-sized dots; the PM may overrule).
     Every room box is a button at least a touch target in both axes: its target is its whole cell,
     centred on its box. The least zoom, `⤢` and the first fit included, makes a cell a touch target
     wide, so no two targets overlap and fitting never shrinks a box below one. A fit leaves one
-    cell round the level's rooms, so while the fit is shown a selected room's `＋` handles (Edits
-    below) are on the ground, whichever room is selected after it. A level that does not fit at that zoom, that cell
+    cell round the level's rooms, so while the fit is shown the `＋` handles (Edits below) are on the
+    ground, whichever room has them after it. Nothing on the drawing, a box, line or `＋`, draws over
+    the ground's rule (audit F3.1). A level that does not fit at that zoom, that cell
     included, is shown at it, centred on the selected room when it is on the level, else on the
     current room when that room is on the level, else on the level's middle, and the author pans. A press on a room that moves past a
     tap's slop pans and selects nothing.
@@ -1425,8 +1447,11 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Edits** (slice 4.3). After `Sheet` the bar carries `Join…` (when the room is on the level
     shown), `Move…` (when it is placed), `Area…`, and `＋ up` `＋ down` for each free side up or
     down. On the drawing a `＋` sits in each free cell north, east, south or west of the selected
-    room; a side is free when the room has no exit that way and no room holds the cell. A tap on
-    `＋` grows `room_<n>` there, in the room's area, with the exit and its way back, and selects it.
+    room, else (nothing selected, audit F3.1) of the current room when it is on the level shown; a side is free when the room has no exit that way and no room holds the cell. A tap on
+    `＋` grows `room_<n>` there, in the room's area, with the exit and its way back, selects it,
+    and opens its `def:` sheet on top with focus in its `name` field (audit F3.4); Back returns to
+    the map. The Room sheet's `＋ <dir>` opens its new room's `def:` sheet the same way, Back
+    returning to the Room sheet.
     - `Join…` and `Move…` arm the map: the bar's words read `<key> — tap a room to join` or
       `<key> — tap an empty cell`, read politely when they change; its acts are `Cancel` alone and
       the `＋` hide. In Join… a tap on another room writes the exit toward it (the larger offset's
@@ -1461,25 +1486,31 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     refusal is not sent, and its reason shows on the
     sheet's refusal line as any refused write's does. A write the rules cannot judge goes to the
     server, which validates it.
-  - **Choices.** One folded block per choice, in the file's order, named by its key; last, a
+  - **Choices.** The prompt, then one block per choice, drawn open (never folded), in the file's order,
+    headed by its label (a `text.json` label is looked up; a choice with no label reads as unwritten,
+    never `~`, ruling 9); last, a
     `Choice key` field and `Add choice`, which adds a least choice (its label and narration `~`)
     under the trimmed key and clears the field. An empty key adds nothing; a refused key (not
     lowercase letters, digits and `_`, or already present) shows why and keeps the typed key.
-  - **A choice** opens to `Rename`, `Remove choice` and `Flow` (the walk centred on this dialogue, a
+  - **A choice** lists `Rename`, `Remove choice` and `Flow` (the walk centred on this dialogue, a
     choice being no node of its own; only once /story has named the dialogue's file), then its fields present, then `Add…` with
-    the absent fields the compiler takes for it. A key is the choice's id, so `Rename` changes
-    nothing and only shows why. `Remove choice` removes it, but not
+    the absent fields the compiler takes for it. A key is the choice's id, so `Rename` is disabled,
+    with one line under it saying why. `Remove choice` removes it, but not
     a dialogue's last choice nor its riddle's answer, which show why instead. A field the compiler asks at play (`sitting`, `exchange`) is revealed
     empty, never written, by its pick.
   - **Links.** `then`, and `then_failed` when the choice has a check (or already holds one), each a
-    fold reading `<field>: <dialogue>` (or `none`). Open, it lists this cartridge's dialogues that
-    may be linked, then `end`, the linked one picked, then `Clear` when one is linked. A pick the
-    rules refuse shows why; `Clear` removes the field.
+    field with picks: `end` first, so it is always among the first picks however many dialogues the
+    world has, then this cartridge's dialogues that may be linked, the linked one picked, then `Clear`
+    when one is linked. A pick the rules refuse shows why; `Clear` removes the field. A choice with no
+    `then`, or `then: end`, is captioned `Ends the conversation` or `Back to these choices`, as the
+    last compiled story says (so it lags an edit until the recompile).
   - **Nested set.** Under a link to a nested set: `Open <key>`, which opens that file's sheet on top,
     then the set's prompt and each choice's label, read-only. A set inside an area bundle shows none.
   - **Add dialogue.** A person's sheet ends with `＋ Add dialogue`: it makes `dialogue_N` from the
     starter, spoken by that person (its `npc` and its `roles` name them, as the compiler requires),
-    then opens its sheet on top.
+    then opens its sheet on top. In a world without conversations it also turns them on and says so
+    once, `Turned on conversations for this world.`, for this session only.
+  - **Flow** draws a dialogue's choices: each linked choice to its node, then `N more with no then`.
   - Not in 5.1a: the conversation in Build (§4.6's icon row and in-place words), `.scene`
     dialogues and their line rows.
   - Labels here are placeholder words, the owner's to replace.
@@ -1526,7 +1557,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     takes that this file may name ([cartridge, Author preview](cartridge.md#author-preview)). For
     `npc:` and `with:`, people, named and ordered as that pick names and orders a person. For
     `then:`, the dialogues, each named by its story name, else its key, in name order, then `end`
-    last (as Links lists them). Captioned `Person, line N`, `With, line N`, `Then, line N` (never
+    last. Captioned `Person, line N`, `With, line N`, `Then, line N` (never
     `Next scene`: a `then:` names a dialogue, a nested set's with no scene file, or `end`). Its
     current value is picked as the long-list pick shows the present one. A pick, or an exact key
     typed and left, is one `/set` and one Undo; a refused `/set` shows as other Build refusals. A

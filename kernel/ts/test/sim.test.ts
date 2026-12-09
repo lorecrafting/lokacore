@@ -88,7 +88,7 @@ const UNKNOWN = ['dance', 'constructor', '__proto__', 'toString', 'hasOwnPropert
 
 // Breaks: overlapping/omitted seeds at an odd partition boundary, or a worker's/regression's
 // lengths or coverage dropped while merging. Serial seeds 1-8 have lengths 60,53,62,64,2,29,64,9.
-test('two fresh ranges and regression seeds retain all sequence counts and coverage', async () => {
+test('fresh ranges (one per worker) and regression seeds retain all sequence counts and coverage', async () => {
   const { count, steps, lengths, codes, seen } = await fresh(1, 7, [8]);
   assert.equal(count, 8);
   assert.equal(steps, 343);

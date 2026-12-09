@@ -128,12 +128,18 @@ export const standing = (m: Pick<Message, 'diagnostics'>) =>
   !!(m.diagnostics as Diagnostic[] | undefined)?.some((d) => d.severity !== 'warning'); // a warning compiles
 /** The strip says play keeps the last good build only when one exists. */
 export const playsLastGood = (m: Pick<Message, 'diagnostics' | 'kept'>) => standing(m) && !!m.kept;
-/** The strip's badge: each kind's count, as ruling 9 counts (`12 unwritten`, never `~ 12`). */
-export function badge(m: Pick<Message, 'diagnostics' | 'unconfirmed' | 'placeholders'>) {
+/** The strip's badge: each kind's count, as ruling 9 counts (`12 unwritten`, never `~ 12`), then
+ * `M here`, the unwritten keys among the page's `drawn` ones (loka-hcnlh.147). */
+export function badge(
+  m: Pick<Message, 'diagnostics' | 'unconfirmed' | 'placeholders'>,
+  drawn = new Set<string>(),
+) {
+  const unwritten = Object.keys(m.placeholders ?? {});
   const counts: [number, string][] = [
     [m.diagnostics?.length ?? 0, 'refused'],
     [m.unconfirmed?.length ?? 0, 'not confirmed'],
-    [Object.keys(m.placeholders ?? {}).length, 'unwritten'],
+    [unwritten.length, 'unwritten'],
+    [unwritten.filter((k) => drawn.has(k)).length, 'here'],
   ];
   return ['Checks', ...counts.filter(([n]) => n > 0).map(([n, w]) => `${n} ${w}`)].join(' · ');
 }

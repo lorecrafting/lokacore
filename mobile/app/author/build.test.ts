@@ -349,7 +349,7 @@ test('the grip: a drag sets the height by its direction or closes from half, a t
 
 // Breaks: a Checks row dropped or sent to the wrong line (a refusal with no file, a key's row not
 // naming its key), the badge counting one kind as another or showing a kind it has none of, or an
-// unwritten line counted as `~` (ruling 9).
+// unwritten line counted as `~` (ruling 9), or `here` counting a drawn key that is not unwritten.
 test('Checks lists refusals, unconfirmed and unwritten lines; the badge counts each', () => {
   const m = {
     diagnostics: [
@@ -368,6 +368,8 @@ test('Checks lists refusals, unconfirmed and unwritten lines; the badge counts e
   assert.equal(badge(m), 'Checks · 2 refused · 1 not confirmed · 1 unwritten');
   assert.equal(badge({ placeholders: m.placeholders }), 'Checks · 1 unwritten');
   assert.equal(badge({}), 'Checks');
+  const drawn = new Set(['room.cellar.description', 'room.loft.title', 'room.new.description']);
+  assert.equal(badge({ placeholders: m.placeholders }, drawn), 'Checks · 1 unwritten · 1 here'); // never above N
 });
 
 // Breaks: Checks not listing /todo's files (or not asking again after a compile), a file row counting the words

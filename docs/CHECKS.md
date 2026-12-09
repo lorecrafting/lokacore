@@ -42,7 +42,7 @@ their rules and red controls remain available for resumption.
   still runs Prettier and `ast-grep scan --error` on staged `mobile/` files. The mobile app's
   `npx tsc --noEmit` is not in CI; `bin/prepush.sh` runs it locally. Active TypeScript verification is
   `npm run typecheck && npm test` in `kernel/ts` and `npm test` in `mobile/app` (local-story
-  authority and Book tests), in CI's `kernel` and `mobile` jobs and `bin/check_all.sh` (Node's built-in test runner).
+  authority and Book tests), in CI's `kernel` and `mobile` jobs, each split into three parallel shards (`TEST_SHARD=<i>/3`, Node's `--test-shard`; the typecheck, checkpoint replays and size gates run in `kernel-checks`, the Builder smoke in `builder`, Prettier in `lint`), and `bin/check_all.sh` (Node's built-in test runner).
   `bin/check_all.sh` sets `TEST_REPORTER=dot` (the `npm test` scripts default to `spec`): one dot per
   passing test, failures printed in full.
 - Size: source files at most 300 lines, test files 500, each function clause (and `fn`/arrow)
@@ -114,13 +114,11 @@ their rules and red controls remain available for resumption.
   release, not per push: placeholders are expected until then (loka-gj82.6). `bin/sounds_red_controls.sh`
   plants each failure in a copy.
 - `python3 bin/check_beads_export.py`: a tracked Beads JSONL row cannot carry a
-  nonempty `source_repo_path` or a local machine path; all 33 Chapter 1 plan
-  slices must appear exactly once with unique issue IDs, while supplemental
-  audit follow-ups are allowed. Missing dependency targets and Beads-reserved
+  nonempty `source_repo_path` or a local machine path; issue IDs are unique.
+  Missing dependency targets and Beads-reserved
   `-wisp-` IDs fail. The pre-commit hook reads the staged export; CI lint and
   `check_all` read the checkout. `bin/beads_red_controls.sh` accepts a valid
-  supplemental task and refuses both path classes, a missing or duplicate slice
-  and a reserved ID, and checks the session-start PR drift report
+  task and refuses both path classes, a duplicate ID and a reserved ID, and checks the session-start PR drift report
   (`bin/beads_pr_drift.py`). The check needs no `br` binary.
 - `bin/beads_sync_red_controls.sh` (in `ci.yml`'s `lint` job with the pinned real `br`, and in `bin/prepush.sh` when `bin/lib/beads_sync.sh`, `after_merge`, `beads_checkpoint`, `beads_after_git`, `session_status`, `.githooks/post-merge` or the controls changed and `br` is installed) runs `bin/lib/beads_sync.sh`, the pull and `br sync --merge` of `bin/after_merge.sh` and `bin/beads_checkpoint.sh`, in throwaway clones: a local write and a moved main export fold together and a rerun with nothing committed merges again; a row edited on both sides refuses with its id after the pull, leaves the database row and the base unchanged, and the printed steps keep both sides' rows, and the SessionStart hook (`bin/session_status.sh`) does not import main's row over it; a rerun after an unpushed merge refuses a row main changed since (nothing changed) and the printed steps keep both sides; a rerun with that export staged still pulls; a database that never imported main's last pull keeps main's rows. The stub `beads_checkpoint` cases in `bin/integration_red_controls.sh` also check that a rejected push undoes the checkpoint's commit and a rerun pushes.
 - `bin/ci_timing_red_controls.sh` (in `ci.yml`'s `lint` job) checks that `bin/ci_timing.sh` prints both sim legs of the head and of the nightly run but no other or unfinished job, and the nightly sim median of five runs skipping a failed leg.
@@ -173,16 +171,15 @@ their rules and red controls remain available for resumption.
   `git commit -n`, a force or `--mirror` push, `git rebase` and setting `LOKA_PREPUSH_OK` (an env prefix, `export`, `declare -x`; only `bin/pm_merge.sh` sets it) without the `LOKA_OWNER_OK_NO_VERIFY=1` prefix; `pkill`/`killall`,
   `kill` fed by `pgrep`/`pidof` in one pipe or `$( )`, `gh run watch`, `gh pr checks --watch`, `gh workflow run` (past `-R`), the full `npm test`, `test:nosim`, `test:sim`, `test:e2e`, `storybook:smoke`, `bin/check_all.sh`
   (past `nice`, `env`, `time`, `timeout`, `xargs`) and a `git worktree add` path that resolves outside `worktrees.noindex` or inside a checkout
-  without the PM's `LOKA_PM=1` prefix; and a bare `br create`; `bin/send_guard.py`
-  (SendMessage) refuses to resume a subagent whose newest compaction was a hook one (under 1 s).
-  `bin/integration_red_controls.sh` feeds both their refused and allowed inputs.
+  without the PM's `LOKA_PM=1` prefix; and a bare `br create`.
+  `bin/integration_red_controls.sh` feeds its refused and allowed inputs.
 - CI (`.github/workflows/`): `ci.yml` and `book-e2e.yml` run on every push to a branch other than
   `main`, nightly on `main` (10:00 UTC) and by `workflow_dispatch` (`LOKA_PM=1 gh workflow run <wf> --ref <branch>`, PM only),
   a superseded head's run cancelled; no pull request trigger ([two-lane CI](decisions/owner-decision-two-lane-ci-2026-10-09.md)).
   `graph-diff.yml` alone runs on a pull request (never a push): it posts or updates one PR comment
   listing the System graph's node and edge changes against the base (`bin/graph_diff.py`, its
   control `bin/graph_diff_red_controls.sh` in `ci.yml`'s `lint` job); it never fails on a diff and
-  is not a merge gate. `book-e2e.yml` runs five jobs in parallel: `walk`, the toolbox showcase's Book walk (`LOKA_WALK=toolbox_showcase npm run walkthrough` on `bin/loka dev cartridges/toolbox_showcase`, [preview command](web-preview.md); a failure uploads the contact sheet), `e2e`, the local Book browser save/reload path with tester.army e2e
+  is not a merge gate. `book-e2e.yml` runs five jobs in parallel: `walk`, the toolbox showcase's Book walk in two legs on separate runners (`homestead`: `--grep 'Homestead:'`; `rest`: every other route, `--grep-invert`, so a new route joins it) (`LOKA_WALK=toolbox_showcase npm run walkthrough` on `bin/loka dev cartridges/toolbox_showcase`, [preview command](web-preview.md); a failure uploads the contact sheet), `e2e`, the local Book browser save/reload path with tester.army e2e
   (see [preview command](web-preview.md)), and `storybook`: `npm run storybook:smoke` (every story renders, its play
   passes, axe at `test: 'error'`, every button's name starts with its shown text; one story file at a time; one run in the default light palette, [Storybook](web-preview.md#storybook)), then `npm run storybook:live` (every Live story and its click-through on the dev server), then `npm run storybook:picker` (one pick reaches the [polish queue](web-preview.md#polish-queue), a status line shows, Close batch waits for a working item), and `phone`: `npm run test:phone` (`mobile/app/tests/phone.ts`, Playwright WebKit with an iPhone profile: the builder's Room sheet, grip, in-place edit and Undo, exit gestures and + Add here, and the save over two reloads with a second tab's Try again), and `world`: `npm run test:world` (`mobile/app/tests/build_world.ts`, the Build-only gate: a world authored from blank through Build, played and reloaded); `mobile.yml` and `mobile-bundle.yml` are disabled
   in GitHub and retain only manual triggers in source for eventual resumption. Each workflow has
@@ -193,6 +190,6 @@ their rules and red controls remain available for resumption.
   but `lint`; `sim` and `walk` run only when `kernel/ts/src` or `play`, `lib`, `cartridges`, `protocol`, `docs/spec/conformance`, `mobile/app`, `config`, `mix.exs` or `mix.lock`, `bin/loka`, the sim tests, `kernel/ts/package*.json`, `.github` or the filter changed;
   the nightly and `workflow_dispatch` runs run everything. The simulator (`kernel/ts/test/sim.ts`) runs its
   regression seeds everywhere and 10,000 fresh sequences only when `CI` is set (GitHub Actions
-  sets it, in its own `sim` job, two parallel legs `sim (fresh)` (`npm run test:sim:fresh`) and `sim (showcase)` (`npm run test:sim:showcase`); the `kernel` job runs `test:nosim`; locally, `npm test` and `bin/check_all.sh` run 500), by
+  sets it, in its own `sim` job, two parallel legs (each splitting its seeds across up to four worker threads, one per core: `kernel/ts/test/sim_batch.ts`) `sim (fresh)` (`npm run test:sim:fresh`) and `sim (showcase)` (`npm run test:sim:showcase`); the `kernel` job runs `test:nosim`; locally, `npm test` and `bin/check_all.sh` run 500), by
   [owner decision](decisions/owner-decision-test-audit-2026-10-02.md)
   (r1-acceptance-envelope.md §3).

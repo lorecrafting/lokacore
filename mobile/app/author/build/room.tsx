@@ -208,7 +208,7 @@ sheets.room = {
         );
       }),
       ...ghostRows(r.key, known.open, ghostSheet),
-      grows(r, known.nodes, known.rooms),
+      grows(r, known.nodes, known.rooms, known.open),
       joinTo(r, known.rooms),
       addHere(r, known.nodes, held(), known.open),
       moveTo(r),
