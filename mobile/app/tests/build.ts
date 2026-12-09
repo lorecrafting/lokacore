@@ -152,14 +152,16 @@ test("a slow read of a link's old target never shows under its new one", LONG, a
   });
   try {
     await palette(p, 'aldous_talk', /^aldous_talk · /);
-    await sheet(p).getByRole('button', { name: 'choices' }).click();
-    await sheet(p).getByRole('button', { name: 'bounty' }).click();
-    await sheet(p).getByRole('button', { name: 'then: none' }).click();
-    const reread = p.waitForResponse('**/__author/schema/dialogues');
-    await sheet(p).getByRole('button', { name: 'aldous_lesson', exact: true }).click();
+    // aldous_talk's own read after the write; other dialogues' schema reads (the drawn links) come too
+    const reread = p
+      .waitForResponse('**/__author/change')
+      .then(() => p.waitForResponse('**/__author/source?file=*aldous_talk*'))
+      .then(() => p.waitForRequest('**/__author/schema/dialogues')) // load(): source, then its schema
+      .then((r) => r.response());
+    await sheet(p).getByRole('button', { name: 'aldous_lesson', exact: true }).first().click(); // bounty's then: the first choice
     await until(() => file(rel).choices.bounty.then === 'aldous_lesson', 'then aldous_lesson');
     await reread; // its `was` read again: a pick before then is refused as changed since
-    await sheet(p).getByRole('button', { name: 'aldous_yard', exact: true }).click();
+    await sheet(p).getByRole('button', { name: 'aldous_yard', exact: true }).first().click();
     await until(() => file(rel).choices.bounty.then === 'aldous_yard', 'then aldous_yard');
     await late;
     await p.waitForTimeout(500); // the late read rendered, if it would

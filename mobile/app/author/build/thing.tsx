@@ -12,6 +12,7 @@ import { ed, foot, io, refusal, row, run } from './roomedit.tsx';
 import { ordered } from './refs.ts';
 import { field } from './world.tsx';
 import { act, sheets } from './sheet.tsx';
+import { turned } from './choices.tsx';
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
 
 const WORDS = {
@@ -104,8 +105,14 @@ function body(dir: Dir, key: string) {
   ];
 }
 
-/** A new dialogue spoken by person `key`, one Undo step (mapedit.ts `talk`), then its sheet opens. */
-const talk = (key: string) => run(async () => known.open(`def:${await ed.talk(key, known.nodes)}`));
+/** A new dialogue spoken by person `key`, one Undo step (mapedit.ts `talk`), then its sheet opens,
+ * saying so when it turned conversations on. */
+const talk = (key: string) =>
+  run(async () => {
+    const { file, on } = await ed.talk(key, known.nodes);
+    if (on) turned.add(file);
+    known.open(`def:${file}`);
+  });
 
 /** An item's holder kinds, then the holder field: a pick of the keys of that kind the file may
  * name, a press or an exact key moving it there (the panel's Placement, Entity.tsx). */

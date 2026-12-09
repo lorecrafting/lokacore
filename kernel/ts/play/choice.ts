@@ -10,9 +10,9 @@ const choicesOf = (doc: Obj) => (doc.choices ?? {}) as Record<string, Obj>;
 /** The badges a folded choice shows: what gates or charges taking it. */
 export const BADGES = ['policy', 'once', 'accept', 'hand_over', 'payment'];
 
-// a .scene choice's slug is its words (loka-vduxr.51); every reference names the key
-export const RENAME =
-  "a choice's key is its id: links, story points, reactions and saves name it, so it is not renamed (add a choice instead)";
+// a .scene choice's slug is its words (loka-vduxr.51); links, story points, reactions and saves name
+// the key, so it is never renamed: one line under the greyed Rename (builder UX audit F7.3)
+export const RENAME = 'Saves and links name it by its key; add a choice instead.';
 
 // check_kinds.ex:18: the fields a check choice carries
 const PLAIN = [
