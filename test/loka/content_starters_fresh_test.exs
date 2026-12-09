@@ -32,6 +32,11 @@ defmodule Loka.ContentStartersFreshTest do
 
     # New cutscene writes its steps as a `.cut` (the compile of every kind above reads it), not inline.
     assert File.read!(Path.join(dir, "scenes/s.cut")) == "~\n---\n"
+
+    # Breaks: its quest completing on anything but one visit to its room (loka-hcnlh.136, audit F9.2)
+    assert read(dir, "quests/s_quest.json")["objective"]["policy"] ==
+             %{"op" => "visited_count", "room" => "start", "at_least" => 1}
+
     refute is_map_key(read(dir, "scenes/s.json"), "steps")
     File.write!(Path.join(dir, "scenes/s.cut"), "Handwritten\n---\n")
     assert {:ok, []} = Starters.write(dir, "cutscene", "s")

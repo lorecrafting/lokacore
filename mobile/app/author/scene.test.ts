@@ -349,7 +349,14 @@ test('the trigger says when the scene plays; a visit quest reads as entering its
   known.files = { 'c@1:quest/q': 'quests/q.json' } as any;
   const visit = { op: 'visited_count', room: 'hall', at_least: 1 };
   files['quests/q.json'] = JSON.stringify({ objective: { policy: visit } });
-  const q = [{ ref: 'c@1:quest/q', kind: 'quest' }];
+  assert.equal(
+    says(trigger({ action: 'pull', room: 'hall', detail: 'lever', outcome: 'success' }, {}, [])),
+    'Plays when: pull succeeds',
+  );
+  const q = [
+    { ref: 'story_point/q', kind: 'story_point' }, // another kind's node with the same key comes first
+    { ref: 'c@1:quest/q', kind: 'quest' },
+  ];
   const quest = (outcome: string) =>
     says(trigger({ quest: 'q', outcome }, { named: { q: [] } }, q));
   quest('completed'); // reads quests/q.json
