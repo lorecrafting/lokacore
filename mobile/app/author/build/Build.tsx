@@ -74,7 +74,7 @@ export const place = (p: Place) => void ((placed = p), seeWith(p, () => mapped()
 mapSheet({ go: (room) => placed?.startIn(room), here: (known.here = () => placed?.here()) });
 storySheet((room) => placed?.startIn(room));
 onSaved((ids, what) => wrote({ ids, what }));
-onWrite(() => forget()); // any other write (Recent's undo too) ends the chip
+onWrite(() => undo && forget()); // any other write (Recent's undo too) ends the chip
 let asked: Promise<unknown> = Promise.resolve();
 /** One at a time: the server keeps the last flag it got, so an on overtaking its off would stick.
  * A refused or failed request shows as no Held in the strip. */

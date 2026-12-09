@@ -1,4 +1,4 @@
-// size: allow 520, the strip, sheets, Hold and Checks cases share one mocked Build module state
+// size: allow 525, the strip, sheets, Hold and Checks cases share one mocked Build module state
 // Build mode (docs/system/book-ui.md#author-mode; slice 1.2): the toggle leaves the game alone,
 // auto-hold (ruling 7) and the builder state a compile's reload restores. The server parks a
 // compile while held: kernel/ts/test/author.test.ts.
@@ -95,6 +95,11 @@ test('the Build switch changes no game state; the strip says what the Hold parks
       await new Promise((r) => setTimeout(r));
       return undo();
     };
+    assert.equal(
+      await again([0, 1], true),
+      undefined,
+      'part of the gesture gone (the journal cap)',
+    );
     journal.unshift({ id: 2, by: 'editor' }); // a later write, the undo of 1 say
     assert.equal(await again([9], true), undefined, 'gone from the journal');
     assert.equal(await again([1], true), undefined, 'a later write came after it');

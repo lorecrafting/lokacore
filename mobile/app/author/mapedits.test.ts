@@ -359,12 +359,17 @@ test("the strip's Undo of a field write dims the Book under Building… too", as
   );
 });
 
-// Breaks: Recent's undo (any other io write) leaving the strip's chip, which then names an undone write
-test("any other write, Recent's undo too, ends the strip's chip", async () => {
+// Breaks: Recent's undo (any other io write) leaving the strip's chip, which then names an undone write;
+// or a refused write ending it, though nothing was written
+test("any other write, Recent's undo too, ends the strip's chip; a refused one does not", async () => {
   kept.set('loka-build-undo', JSON.stringify({ w: { ids: [3] } }));
   build.install({ seen: new Map(), said: new Map(), redraw() {}, api } as never);
   await settle();
   assert.ok(chip(), 'the kept chip');
+  refuse = 'no';
+  await roomedit.io.post('undo', { id: 3 });
+  refuse = '';
+  assert.ok(chip(), 'refused: still the chip');
   await roomedit.io.post('undo', { id: 3 });
   assert.equal(chip(), undefined);
 });

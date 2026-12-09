@@ -993,8 +993,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Undo** (loka-hcnlh.132). After each saved Build write a button `Undo <what>` shows on the strip
     until the next write (which takes it over) or leaving Build; `<what>` names the write
     ([builder words](../design/builder-words.md)). It outlasts the reload a structural compile brings,
-    but only while the author server's journal still holds that write (journal ids never repeat across
-    server restarts), so a kept chip never undoes another write. A press hides it at once and undoes exactly that write; success
+    but only while Build is on and the author server's journal still holds every write of it as its
+    newest Build writes (journal ids never repeat across server restarts), so a kept chip never undoes
+    another write; any other write (Recent's undo too) ends it, a refused one does not. A press hides it at once and undoes exactly that write; success
     says nothing (the line's old words return). A refused or unsent undo shows, politely,
     `<file> changed since; not undone.` and an `Open source` button, until the next write. No redo.
   - **Checks.** While Build is on the strip carries a button `Checks`, then ` · N refused`,

@@ -15,14 +15,15 @@ export async function api(path: string, sent?: object): Promise<[number, any]> {
 /** Whether the author server's journal still has `ids` as its newest Build writes (no later one, an
  * undo included; ids never repeat across restarts, write.ts), so a kept Undo chip names nothing else. */
 export const journaled = (ask: typeof api, ids: number[]) =>
-  ask('/journal').then(
-    ([s, rows]) =>
-      s === 200 &&
-      ((mine) => ids.every((id) => mine.some((e) => e.id === id)) && ids.includes(mine[0]?.id))(
-        (rows as { id: number; by: string }[]).filter((e) => e.by === 'editor'),
-      ),
-    () => false, // no journal: no chip
-  );
+  ask('/journal')
+    .then(
+      ([s, rows]) =>
+        s === 200 &&
+        ((mine) => ids.every((id) => mine.some((e) => e.id === id)) && ids.includes(mine[0]?.id))(
+          (rows as { id: number; by: string }[]).filter((e) => e.by === 'editor'),
+        ),
+    )
+    .catch(() => false); // no journal, or not a list: no chip
 /** The Undo chip a reload kept under `key`, while `journaled` still holds its writes. */
 export async function kept<W extends { id: number } | { ids: number[] }>(
   ask: typeof api,
