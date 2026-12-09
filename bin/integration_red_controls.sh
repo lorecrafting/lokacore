@@ -806,7 +806,8 @@ rc=0; WC_N=$tmp/wc/n WC_RUNS=$tmp/wc/runs PATH="$tmp/wc:$PATH" capped sh "$bin/w
 [ "$rc" = 0 ] && [ "$(cat "$tmp/wc/n")" = 4 ] || { bad "wait_ci: exit $rc after $(cat "$tmp/wc/n") polls, want 0 after 4"; cat "$tmp/wc/out"; }
 echo 'graph-diff:completed:success' > "$tmp/wc/runs"; rm "$tmp/wc/n"; rc=0
 WC_N=$tmp/wc/n WC_RUNS=$tmp/wc/runs PATH="$tmp/wc:$PATH" capped sh "$bin/wait_ci.sh" abc > "$tmp/wc/out" 2>&1 || rc=$?
-[ "$rc" = 1 ] && [ "$(cat "$tmp/wc/n")" = 40 ] || { bad "wait_ci timeout: exit $rc after $(cat "$tmp/wc/n") polls, want 1 after 40"; cat "$tmp/wc/out"; }
+# The default bound: 120 polls of 20 s, 40 minutes.
+[ "$rc" = 1 ] && [ "$(cat "$tmp/wc/n")" = 120 ] || { bad "wait_ci timeout: exit $rc after $(cat "$tmp/wc/n") polls, want 1 after 120"; cat "$tmp/wc/out"; }
 
 # Break: a branch argument polls a stale or wrong head instead of the fetched origin tip. The script
 # runs from a throwaway repo (it cds to its own root) whose origin branch feat/x moved after the clone.

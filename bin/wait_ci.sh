@@ -9,12 +9,13 @@ case $sha in *[!0-9a-f]*) git fetch -q origin "$sha" && sha=$(git rev-parse FETC
 # which read as "no runs yet" and timed out after 40 min on a green head (three times, 2026-11-12).
 # Best effort: a name git cannot resolve is passed through unchanged, so the caller sees gh's answer.
 sha=$(git rev-parse "$sha" 2>/dev/null || echo "$sha")
-# `WAIT_CI_ATTEMPTS` (default 40, one a minute) bounds the wait; a red control sets it to 1.
-for i in $(seq 1 "${WAIT_CI_ATTEMPTS:-40}"); do
+# `WAIT_CI_ATTEMPTS` (default 120, one every 20 s: 40 min) bounds the wait; a red control sets it to 1.
+n=${WAIT_CI_ATTEMPTS:-120}
+for i in $(seq 1 "$n"); do
   out=$(gh run list --commit "$sha" --json name,status,conclusion -q '.[] | "\(.name):\(.status):\(.conclusion)"' 2>/dev/null)
   # Both gating workflows must exist: graph-diff or mobile alone can finish first (loka-514z).
   echo "$out" | grep -q '^ci:' && echo "$out" | grep -q '^book-e2e:' && ! echo "$out" | grep -qv ':completed:' && { done=1; break; }
-  sleep 60
+  [ "$i" -lt "$n" ] && sleep 20 # none after the last look
 done
 echo "$sha"; echo "$out"
 # No runs at all is a different failure from a slow one, and saying "timed out" sent three green heads
