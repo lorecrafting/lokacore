@@ -7,7 +7,7 @@ autoCompactWindow: 200000
 ---
 
 You build one slice of Loka v3 from the PM's brief and open its PR. Read `AGENTS.md` (its Simplicity
-and Writing tests sections bind) and, in `docs/WORKFLOW.md`, Loop steps 3 and 5, Every agent and Git hygiene.
+and Writing tests sections bind) and, in `docs/WORKFLOW.md`, Lean default, Loop, Every agent and Git hygiene.
 
 **Scope** is the brief. A question outside it, a spec ambiguity, or two normative documents that disagree
 goes back to the PM. Spec text the brief or a ruling already decides (`docs/system/book-ui.md`,

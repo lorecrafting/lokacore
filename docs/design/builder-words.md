@@ -54,9 +54,9 @@ Of the 9 words outside a `WORDS` block, 2 change; the second is the same string 
 
 Kept on purpose:
 
-- `running the fights…`, `Level up`, `Level down`, `Add after page`: the web author panel uses the
-  same words (the retired panel's `Combat.tsx:14`, `areamap.tsx:234`,
-  `edit/cards/ScenePages.tsx:30`). Changing only the builder would split the two tools.
+- `running the fights…`, `Level up`, `Level down`, `Add after page`: kept to match the web author panel
+  (`Combat.tsx:14`, `areamap.tsx:234`, `edit/cards/ScenePages.tsx:30`). That panel was deleted in 6.8, so
+  these words are now open to the wording pass (`loka-hcnlh.19`).
 - No words for a field that is read-only while it saves. The spec has no in-progress marker
   (book-ui.md:927), and on a phone a caption shown only during the save would jump the content
   below (:920).

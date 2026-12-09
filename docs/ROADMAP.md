@@ -5,9 +5,11 @@ completion record are at [ROADMAP at 9b94cb5f](https://github.com/lorecrafting/l
 
 ## Next
 
-Work follows the ranked [mechanics toolbox](MECHANICS-TOOLBOX.md); the [toolbox showcase](SHOWCASE.md)
-replaces the retired first chapter ([retirement](decisions/owner-decision-retire-first-chapter-2026-10-21.md)),
-and the official chapters come after it ([record](decisions/owner-decision-product-order-2026-10-15.md)).
+Direction and next steps live in [the PM handoff](HANDOFF.md#direction): the in-game builder is the
+authoring track, and the [mechanics toolbox](MECHANICS-TOOLBOX.md) continues beside it. The
+[toolbox showcase](SHOWCASE.md) replaces the retired first chapter
+([retirement](decisions/owner-decision-retire-first-chapter-2026-10-21.md)); the official chapters come after it
+([record](decisions/owner-decision-product-order-2026-10-15.md)).
 
 ## Slices
 
