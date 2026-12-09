@@ -1475,25 +1475,31 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     refusal is not sent, and its reason shows on the
     sheet's refusal line as any refused write's does. A write the rules cannot judge goes to the
     server, which validates it.
-  - **Choices.** One folded block per choice, in the file's order, named by its key; last, a
+  - **Choices.** The prompt, then one block per choice, drawn open (never folded), in the file's order,
+    headed by its label (a `text.json` label is looked up; a choice with no label reads as unwritten,
+    never `~`, ruling 9); last, a
     `Choice key` field and `Add choice`, which adds a least choice (its label and narration `~`)
     under the trimmed key and clears the field. An empty key adds nothing; a refused key (not
     lowercase letters, digits and `_`, or already present) shows why and keeps the typed key.
-  - **A choice** opens to `Rename`, `Remove choice` and `Flow` (the walk centred on this dialogue, a
+  - **A choice** lists `Rename`, `Remove choice` and `Flow` (the walk centred on this dialogue, a
     choice being no node of its own; only once /story has named the dialogue's file), then its fields present, then `Add…` with
-    the absent fields the compiler takes for it. A key is the choice's id, so `Rename` changes
-    nothing and only shows why. `Remove choice` removes it, but not
+    the absent fields the compiler takes for it. A key is the choice's id, so `Rename` is disabled,
+    with one line under it saying why. `Remove choice` removes it, but not
     a dialogue's last choice nor its riddle's answer, which show why instead. A field the compiler asks at play (`sitting`, `exchange`) is revealed
     empty, never written, by its pick.
   - **Links.** `then`, and `then_failed` when the choice has a check (or already holds one), each a
-    fold reading `<field>: <dialogue>` (or `none`). Open, it lists this cartridge's dialogues that
-    may be linked, then `end`, the linked one picked, then `Clear` when one is linked. A pick the
-    rules refuse shows why; `Clear` removes the field.
+    field with picks: `end` first, so it is always among the first picks however many dialogues the
+    world has, then this cartridge's dialogues that may be linked, the linked one picked, then `Clear`
+    when one is linked. A pick the rules refuse shows why; `Clear` removes the field. A choice with no
+    `then`, or `then: end`, is captioned `Ends the conversation` or `Back to these choices`, as the
+    last compiled story says (so it lags an edit until the recompile).
   - **Nested set.** Under a link to a nested set: `Open <key>`, which opens that file's sheet on top,
     then the set's prompt and each choice's label, read-only. A set inside an area bundle shows none.
   - **Add dialogue.** A person's sheet ends with `＋ Add dialogue`: it makes `dialogue_N` from the
     starter, spoken by that person (its `npc` and its `roles` name them, as the compiler requires),
-    then opens its sheet on top.
+    then opens its sheet on top. In a world without conversations it also turns them on and says so
+    once, `Turned on conversations for this world.`, for this session only.
+  - **Flow** draws a dialogue's choices: each linked choice to its node, then `N more with no then`.
   - Not in 5.1a: the conversation in Build (§4.6's icon row and in-place words), `.scene`
     dialogues and their line rows.
   - Labels here are placeholder words, the owner's to replace.
@@ -1540,7 +1546,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     takes that this file may name ([cartridge, Author preview](cartridge.md#author-preview)). For
     `npc:` and `with:`, people, named and ordered as that pick names and orders a person. For
     `then:`, the dialogues, each named by its story name, else its key, in name order, then `end`
-    last (as Links lists them). Captioned `Person, line N`, `With, line N`, `Then, line N` (never
+    last. Captioned `Person, line N`, `With, line N`, `Then, line N` (never
     `Next scene`: a `then:` names a dialogue, a nested set's with no scene file, or `end`). Its
     current value is picked as the long-list pick shows the present one. A pick, or an exact key
     typed and left, is one `/set` and one Undo; a refused `/set` shows as other Build refusals. A
