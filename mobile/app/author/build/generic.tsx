@@ -109,8 +109,11 @@ export const gate = (kind: string, doc: unknown) => (o: Ops) => {
     { resource?: string; offers?: unknown } | undefined;
   if (shop && Object.keys(shop).length && !(shop.resource && shop.offers)) return WORDS.shop;
   // a room line in words names its own item or person by a [link], or it compiles with only a warning (links.ex)
-  const line = o.find((x) => x.path.length === 1 && x.path[0] === 'room_line')?.value;
-  if (typeof line === 'string' && !/^[\w.]+$|^\s*~\s*$|\[[^[\]]+\]/.test(line)) return WORDS.link;
+  // the field sends words as {prose} (form.tsx); a bare string is a text key, its words in text.json
+  const line = o.find((x) => x.path.length === 1 && x.path[0] === 'room_line')?.value as
+    { prose?: unknown } | undefined;
+  if (typeof line?.prose === 'string' && !/^\s*~\s*$|\[[^[\]]+\]/.test(line.prose))
+    return WORDS.link;
   if (kind !== 'dialogues') return undefined;
   const after = structuredClone(doc) as Record<string, unknown>;
   try {
