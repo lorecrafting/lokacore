@@ -397,7 +397,7 @@ when you run `mix loka.compile` by hand.
 | `behaviours` | [`fishing_sampler`](../../cartridges/fishing_sampler/) | nothing |
 | `bleeds` | [`bleed_sampler`](../../cartridges/bleed_sampler/) | a resource |
 | `cartridge` | [`cellar_sampler`](../../cartridges/cellar_sampler/) | nothing: `bin/loka new cartridge cartridges/<id>` makes the manifest (with `knowledge`, which `layout.json` needs) and a `start` room placed at 0,0,0; `--from cartridges/<other>` copies that world under the new id |
-| `cutscene` | [`scene_sampler`](../../cartridges/scene_sampler/) | an item (it writes its own quest, `scenes/<name>.json` with `on` and `control`, and `scenes/<name>.cut` with one `~` paragraph) |
+| `cutscene` | [`scene_sampler`](../../cartridges/scene_sampler/) | a room (it writes its own quest, completed on a visit to that room, the entry or the area's first room, so the cutscene plays there; `scenes/<name>.json` with `on` and `control`; `scenes/<name>.cut` with one `~` paragraph; it turns on `alternates` and `knowledge`) |
 | `dialogues` | [`ask_sampler`](../../cartridges/ask_sampler/) | an NPC |
 | `emotes` | [`emote_sampler`](../../cartridges/emote_sampler/) | nothing |
 | `facts` | [`shoo_sampler`](../../cartridges/shoo_sampler/) | nothing |

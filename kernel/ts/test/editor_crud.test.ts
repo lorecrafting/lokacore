@@ -44,7 +44,6 @@ const EXEMPT: Record<string, string> = {
   'services delete': NAMED, // its provider NPC names its resource
   'npcs delete': NAMED, // the services and transports sets name it
   'resources delete': NAMED, // the services and transports sets name it
-  'items delete': NAMED, // the quest a cutscene's /new writes names it
 };
 // Verbs the editor lacks today, each with its Beads issue.
 const GAPS: Record<string, string> = {

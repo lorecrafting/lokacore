@@ -37,7 +37,7 @@ defmodule Loka.Content.Starters.Templates do
   defp kind("replenish"), do: {[], ~w(items entry npcs), &replenish/2}
   defp kind("resources"), do: {~w(resource), [], single("resources", resource())}
   defp kind("rooms"), do: {~w(movement), [], &new_room/2}
-  defp kind("cutscene"), do: {~w(scene quest), ~w(items), &scene/2}
+  defp kind("cutscene"), do: {~w(scene quest alternates knowledge), ~w(rooms), &scene/2}
   defp kind("services"), do: {~w(service), ~w(npcs resources), &service/2}
 
   defp kind("skills"),
@@ -152,10 +152,13 @@ defmodule Loka.Content.Starters.Templates do
   end
 
   defp scene(name, c) do
-    # Its steps are scenes/<name>.cut (Starters writes it). Its own quest: only one scene may start
-    # on a quest's outcome.
+    # Its steps are scenes/<name>.cut (Starters writes it). Its own quest (one scene per quest outcome)
+    # completes on a visit to the room (needs knowledge@1; the start room counts), loka-hcnlh.136.
+    visit = %{"op" => "visited_count", "room" => c["rooms"], "at_least" => 1}
+    quest = %{"name" => p(), "objective" => %{"evidence" => "current_state", "policy" => visit}}
     on = %{"quest" => "#{name}_quest", "outcome" => "completed"}
-    Map.put(quest("#{name}_quest", c), "scenes/#{name}.json", %{"on" => on, "control" => "modal"})
+    files = %{"quests/#{name}_quest.json" => quest}
+    Map.put(files, "scenes/#{name}.json", %{"on" => on, "control" => "modal"})
   end
 
   defp action(name, c) do

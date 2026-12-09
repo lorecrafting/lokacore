@@ -1568,7 +1568,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **A selected act.** Where acts are picks (a trigger's kind, value and outcome; an enum's
     values; a link's target; the Notebook tabs), the current one is drawn selected and announced as
     selected; the others stay acts.
-  - **A modal scene's trigger.** `on` draws as picks: kind, value and, for a story point, outcome.
+  - **A modal scene's trigger.** Its first line says when the scene plays, `Plays when: <when>`:
+    `the world starts`, `<point> reaches <outcome>`, `<action> succeeds`, `<quest> is <outcome>`, or,
+    for a quest completed on a room visit (`visited_count`, the cutscene starter's), `the player enters
+    <room>` (loka-hcnlh.136). Then `on` draws as picks: kind, value and, for a story point, outcome.
     A quest's outcome is typed and written on leaving the field; a refused one tells why. A switch
     writes the whole new `on`. When it leaves the starter's `<scene>_quest` and nothing else names
     that quest, a dim note reads `<quest> is now unused` (the author may delete it; it is never
