@@ -101,28 +101,52 @@ function claims(kind: string, doc: Record<string, unknown>) {
 /** A write whose policy op cartridge.json does not declare is not sent (allowed.ts `lacking`). A dialogue's
  * writes pass the compiler's dialogue rules first (choice.ts `refuseNew`, the panel's useGated): a write
  * that adds a refusal is not sent; one whose ops do not apply is left to the server. */
-export const gate = (kind: string, doc: unknown) => (o: Ops) => {
-  const lack = cart ? lacking(o, cart.doc.requires?.capabilities ?? {}) : [];
-  if (lack.length) return WORDS.needs(lack);
-  // a whole shop seeded without its resource or offer would not compile (seed.ts; commerce.ex funded?, stocked?)
-  const shop = o.find((x) => x.path.length === 1 && x.path[0] === 'shop')?.value as
-    { resource?: string; offers?: unknown } | undefined;
-  if (shop && Object.keys(shop).length && !(shop.resource && shop.offers)) return WORDS.shop;
-  // a room line in words names its own item or person by a [link], or it compiles with only a warning (links.ex)
-  // the field sends words as {prose} (form.tsx); a bare string is a text key, its words in text.json
-  const line = o.find((x) => x.path.length === 1 && x.path[0] === 'room_line')?.value as
-    { prose?: unknown } | undefined;
-  if (typeof line?.prose === 'string' && !/^\s*~\s*$|\[[^[\]]+\]/.test(line.prose))
-    return WORDS.link;
-  if (kind !== 'dialogues') return undefined;
-  const after = structuredClone(doc) as Record<string, unknown>;
-  try {
-    change(after, o);
-  } catch {
-    // change() rolls back: `after` stays `doc`, so no refusal is added
-  }
-  return refuseNew(doc as Record<string, unknown>, after, known.hidden);
+/** Room-line words `o` writes or changes (a room line, or a room-line variant's description), as the field
+ * sends them, {prose} (form.tsx; a bare string is a text key, its words in text.json). */
+const lineWords = (o: Ops, doc: unknown) => {
+  const found: [unknown[], string][] = [];
+  const walk = (path: unknown[], v: unknown): void => {
+    if (typeof (v as { prose?: unknown })?.prose === 'string')
+      found.push([path, (v as { prose: string }).prose]);
+    else if (v && typeof v === 'object')
+      for (const [k, w] of Object.entries(v)) walk([...path, k], w);
+  };
+  for (const x of o) walk(x.path, x.value);
+  const was = (p: unknown[]) =>
+    (p.reduce((a: any, s) => a?.[s as string], doc) as { prose?: unknown })?.prose;
+  const line = (p: unknown[]) =>
+    p.length === 1
+      ? p[0] === 'room_line'
+      : p.length === 3 && p[0] === 'room_line_variants' && p[2] === 'description';
+  return found.filter(([p, w]) => line(p) && w !== was(p)).map(([, w]) => w);
 };
+/** As links.ex: `[words]` links its own thing, `[words](key)` the thing `key`; a bare `~` is unwritten. */
+const linksSelf = (words: string, key: string) =>
+  /^\s*~\s*$/.test(words) ||
+  [...words.matchAll(/\[[^[\]]+\](?:\(([^()]*)\))?/g)].some(
+    ([, t]) => t === undefined || t === key,
+  );
+
+export const gate =
+  (kind: string, doc: unknown, key = '') =>
+  (o: Ops) => {
+    const lack = cart ? lacking(o, cart.doc.requires?.capabilities ?? {}) : [];
+    if (lack.length) return WORDS.needs(lack);
+    // a whole shop seeded without its resource or offer would not compile (seed.ts; commerce.ex funded?, stocked?)
+    const shop = o.find((x) => x.path.length === 1 && x.path[0] === 'shop')?.value as
+      { resource?: string; offers?: unknown } | undefined;
+    if (shop && Object.keys(shop).length && !(shop.resource && shop.offers)) return WORDS.shop;
+    // a room line in words links its own item or person, or it compiles with only a warning (links.ex)
+    if (lineWords(o, doc).some((w) => !linksSelf(w, key))) return WORDS.link;
+    if (kind !== 'dialogues') return undefined;
+    const after = structuredClone(doc) as Record<string, unknown>;
+    try {
+      change(after, o);
+    } catch {
+      // change() rolls back: `after` stays `doc`, so no refusal is added
+    }
+    return refuseNew(doc as Record<string, unknown>, after, known.hidden);
+  };
 
 /** A scripted action's write brings its failure outcome with its check, or drops it with the check
  * (action.ts `paired`, the panel's Action card): one more op on `outcomes`, in the same /change.
@@ -200,7 +224,7 @@ function body(file: string) {
     seed,
     mech,
     claim,
-    gate: gate(g.kind, doc),
+    gate: gate(g.kind, doc, file.replace(/^.*\//, '').replace(/\.json$/, '')),
     pair: pair(doc, g.defs, npc && ownShop(file, doc) ? paid : undefined),
     kind: g.kind,
     long: refs((f) => load(f)?.doc), // each definition reference a pick (loka-hcnlh.128)
