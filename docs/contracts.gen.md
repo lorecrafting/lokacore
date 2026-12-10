@@ -792,7 +792,7 @@ One step vocabulary and one check vocabulary (C3 D2, loka-ivjq.4): a reaction's 
   - `quest.activate`: Starts a quest.
   - `quest.resolve`: Completes a quest with an outcome.
   - `quest.fail`: Fails a quest with an outcome.
-  - `population.suppress`: Suppress one authored population plan for duration logical seconds from this accepted fact-change cause, preserving current members and closing its current encounter.
+  - `population.suppress`: Suppress one authored population plan for duration game seconds from this accepted fact-change cause, preserving current members and closing its current encounter.
   - `status.apply`: Starts a status, or refreshes it if already active. In a reaction it lands on the event's subject, the named item or NPC, or every living NPC in the room; in a spell, on the named NPC, the aimed target or the caster. Anything immune to the status is skipped.
   - `barrier.set`: Force a door, or every door here with this tag, into a state with no key or check, such as a door burnt open. Locking needs the door's key to exist.
   - `status.cure`: Ends this status where it is active: on the event's subject in a reaction, or on the scripted action's target. No line is shown.
@@ -804,7 +804,7 @@ One step vocabulary and one check vocabulary (C3 D2, loka-ivjq.4): a reaction's 
   - `replenish.run`: Run one restock at once: move items as the named replenish rule would, without waiting.
   - `narrate`: Adds the line text to what the player reads, after the lines of earlier steps. Changes nothing in the world.
   - `emote`: NPC emotes: an NPC performs an emote from the cartridge's table. The one emoting is npc (the one placed in the world, alive in the delivery's room), else the delivery's subject; to subject makes the subject the target and needs the emote's wording for a target. Adds one emote line to the story, shown only to a reader who sees the one emoting; changes nothing else and sets off nothing.
-  - `fact.stamp`: Writes the delivery's logical time into an int fact (no maximum, minimum absent or at most 0) at the subject a fact.assign step writes at, as a fact.assign.
+  - `fact.stamp`: Writes the delivery's game time into an int fact (no maximum, minimum absent or at most 0) at the subject a fact.assign step writes at, as a fact.assign.
   - `event.emit`: Emit a custom event.
   - `damage`: Spells only: the named NPC (or the spell's target) takes this much damage of this kind, after its resistances; at 0 it dies, killed by the caster.
   - `light.ignite`: Spells only: light the named fuel source (or the spell's target), as the ignite verb would.
@@ -846,4 +846,4 @@ Exact paired boarding endpoints, conserved fare and actor-owned corpse recovery.
 - **WaterJob**: One bound water occurrence: exact bottom DefinitionRef, due clock, actor/body/generation and pending, completed or cancelled status. Historical rows remain; only the current occurrence may drown.
 - **WaterOccupancy**: One actor-owned body and occupancy generation. Active rows bind bottom, entry clock, absolute deadline and one job. Cleared rows retain generation/body and null all occurrence fields.
 - **WaterSettings**: Exact paired surface/bottom routes, usable skill, entry load/cost, absolute submersion duration and authored warning/death copy; real_elapsed content only.
-- **WaterView**: Confirmed deadline, logical time remaining and real seconds rounded up from the authored elapsed rate. Presentation never advances or renews the deadline.
+- **WaterView**: Confirmed deadline, game time remaining and real seconds rounded up from the authored elapsed rate. Presentation never advances or renews the deadline.

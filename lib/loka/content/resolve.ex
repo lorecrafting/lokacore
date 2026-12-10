@@ -5,8 +5,6 @@ defmodule Loka.Content.Resolve do
   import Loka.Content.Refs, only: [commands: 0, owners: 1, owners: 2, owned: 3, reference: 6]
 
   alias Loka.Content.{Barriers, Dialogues, Emotes, Entities, Exits, Quests, Reactions, RoomParts}
-  alias Loka.Content.ScriptedActions
-  alias Loka.Core.Canonical
 
   @ref_fields Map.merge(Loka.Content.LeafRefs.all(), Loka.Content.LeafRefs.steps())
   @enclosing 3
@@ -239,7 +237,10 @@ defmodule Loka.Content.Resolve do
   def expand(%{"quest" => q, "outcome" => o} = trigger, m) when is_binary(o),
     do: trigger |> Map.delete("quest") |> expand(m) |> Map.put("quest", ref(q, "quest", m))
 
-  # A scene's action trigger.
+  # A modal scene's room trigger (loka-hcnlh.136); then a scene's action trigger.
+  def expand(%{"control" => "modal", "on" => %{"entered" => r} = on} = s, m),
+    do: Map.put(expand(Map.delete(s, "on"), m), "on", %{on | "entered" => ref(r, "room", m)})
+
   def expand(%{"action" => a, "outcome" => _} = t, m) when is_binary(a),
     do: Map.replace_lazy(%{t | "action" => ref(a, "action", m)}, "room", &ref(&1, "room", m))
 
@@ -299,7 +300,7 @@ defmodule Loka.Content.Resolve do
   end
 
   defp depth({rel, steps, value}) do
-    max = Canonical.max_depth()
+    max = Loka.Core.Canonical.max_depth()
 
     if @enclosing + nesting(value) > max,
       do: [diag("NESTING_TOO_DEEP", at(rel, steps), %{"maximum" => max})],
@@ -424,7 +425,7 @@ defmodule Loka.Content.Resolve do
       for({rel, a} <- actions(defs), do: {rel, ["policy"], a["policy"]}),
       RoomParts.conditions(defs),
       Entities.conditions(defs),
-      ScriptedActions.conditions(defs),
+      Loka.Content.ScriptedActions.conditions(defs),
       Quests.conditions(defs),
       Reactions.conditions(defs),
       Dialogues.conditions(defs),

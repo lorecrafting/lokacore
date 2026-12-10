@@ -229,7 +229,7 @@ defmodule Loka.Content.Waits do
     wait = %{
       "type" => "object",
       "description" =>
-        "Run the steps after it this many logical seconds later, as a sibling delayed rule with the same `on` and `when`; `when` is read again when they run.",
+        "Run the steps after it this many game seconds later, as a sibling delayed rule with the same `on` and `when`; `when` is read again when they run.",
       "required" => ["op", "seconds"],
       "additionalProperties" => false,
       "properties" => %{
@@ -238,7 +238,7 @@ defmodule Loka.Content.Waits do
           "type" => "integer",
           "minimum" => 1,
           "maximum" => @max,
-          "description" => "Logical seconds, added to the rule's `after` and the waits before it."
+          "description" => "Game seconds, added to the rule's `after` and the waits before it."
         }
       }
     }

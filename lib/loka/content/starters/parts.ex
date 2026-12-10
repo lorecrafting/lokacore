@@ -29,6 +29,39 @@ defmodule Loka.Content.Starters.Parts do
 
   def starts(_, _, _), do: %{}
 
+  # A cutscene's room (loka-hcnlh.136): `--from <room>`, the room Build's player stands in.
+  def in_room(c, room),
+    do:
+      if(room in c["room_list"],
+        do: {:ok, %{c | "entry" => room}},
+        else: {:error, "no room #{room}"}
+      )
+
+  # Whether another scene starts on entering the entry room: one scene per trigger (scenes.ex);
+  # a scene file, or an area bundle's `scenes` entry, other than this starter's own.
+  def entering(c, dir, own) do
+    on = for s <- files(dir, own) ++ bundled(dir, own), do: room_key(get_in(s, ["on", "entered"]))
+    Map.put(c, "entered", c["entry"] in on)
+  end
+
+  defp files(dir, own) do
+    for p <- ~w(scenes/*.json areas/*/scenes/*.json),
+        f <- Path.wildcard(Path.join(dir, p)),
+        Path.relative_to(f, dir) != own,
+        do: Area.read(f)
+  end
+
+  defp bundled(dir, own) do
+    for f <- Path.wildcard(Path.join(dir, "areas/*.json")),
+        {k, s} <- Map.get(Area.read(f), "scenes", %{}),
+        k != Path.basename(own, ".json"),
+        do: s
+  end
+
+  # A short key or a reference: the room's key.
+  defp room_key(%{"key" => k}), do: k
+  defp room_key(r), do: r
+
   def stock(c), do: %{"resource_starts" => %{c["resources"] => c["resource_start"]}}
 
   # Two-space JSON the author edits and the column's source finder reads one `"key":` per line.

@@ -9,9 +9,9 @@
       "additionalProperties": false,
       "required": ["bare"],
       "properties": {
-        "bare": {"description":"Text key of the name with no article.","$ref": "text.schema.json#/$defs/TextKey"},
+        "bare": {"description":"The words for the name with no article.","$ref": "text.schema.json#/$defs/TextKey"},
         "article": {"description":"The article a presenter puts before bare.","enum": ["a", "an", "the"]},
-        "plural": {"description":"Text key of the plural.","$ref": "text.schema.json#/$defs/TextKey"}
+        "plural": {"description":"The words for the plural.","$ref": "text.schema.json#/$defs/TextKey"}
       },
       "examples": [{"bare": "item.lantern.bare", "article": "a", "plural": "item.lantern.plural"}]
     },
@@ -176,7 +176,7 @@
           "minItems": 1,
           "maxItems": 16
         },
-        "name": {"description":"Text key of its short description.",
+        "name": {"description":"The words for its short description.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "words": {"description":"The item's name words, such as the bare name lantern, its article and plural, used to build sentences.",
@@ -185,13 +185,13 @@
         "name_variants": {"description":"Name variants; first match wins.",
           "$ref": "#/$defs/NameVariants"
         },
-        "room_line": {"description":"Text key of the line a room shows while it lies there.",
+        "room_line": {"description":"The words for the line a room shows while it lies there.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "room_line_variants": {"description":"Room line variants; first match wins.",
           "$ref": "#/$defs/TextVariants"
         },
-        "description": {"description":"Text key examine shows.",
+        "description": {"description":"The words examine shows.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "description_variants": {"description":"Description variants.",
@@ -547,7 +547,7 @@
           "minItems": 1,
           "maxItems": 16
         },
-        "name": {"description":"Text key of its short description.",
+        "name": {"description":"The words for its short description.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "words": {"description":"The NPC's name words, such as the bare name guard, its article and plural, used to build sentences.",
@@ -556,10 +556,10 @@
         "name_variants": {"description":"Name variants, its mood.",
           "$ref": "#/$defs/NameVariants"
         },
-        "room_line": {"description":"Text key of the line a room shows.",
+        "room_line": {"description":"The words for the line a room shows.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
-        "description": {"description":"Text key examine shows.",
+        "description": {"description":"The words examine shows.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "description_variants": {"description":"Description variants, its mood.",
@@ -843,7 +843,7 @@
           "when": {"description":"This name is used only while this condition holds.",
             "$ref": "policy.schema.json#/$defs/Policy"
           },
-          "description": {"description":"Text key of the short name used while this variant applies.",
+          "description": {"description":"The words for the short name used while this variant applies.",
             "$ref": "text.schema.json#/$defs/TextKey"
           },
           "words": {"description":"The name words for this name, such as the bare name and plural.",
@@ -921,7 +921,7 @@
             "$ref": "identity.schema.json#/$defs/DefinitionRef"
           },
           "goal": {
-            "description": "Text key told when the NPC leaves the player's room by this case; silent if the player does not see it go.",
+            "description": "The words told when the NPC leaves the player's room by this case; silent if the player does not see it go.",
             "$ref": "text.schema.json#/$defs/TextKey"
           },
           "walks": {
@@ -1143,10 +1143,10 @@
             "$ref": "entity.schema.json#/$defs/ShopOffer"
           }
         },
-        "bought": {"description":"Text key of the purchase narration.",
+        "bought": {"description":"The words for the purchase narration.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
-        "sold": {"description":"Text key of the sale narration.",
+        "sold": {"description":"The words for the sale narration.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "buy_discount": {
@@ -1243,7 +1243,7 @@
               "minimum": 0,
               "maximum": 9007199254740991
             },
-            "rate": {"description":"Fuel burned per logical time unit while lit; at least 1. It goes out when the fuel runs out.",
+            "rate": {"description":"Fuel burned per game time unit while lit; at least 1. It goes out when the fuel runs out.",
               "type": "integer",
               "minimum": 1,
               "maximum": 9007199254740991
@@ -1254,13 +1254,13 @@
             "supply": {"description":"The supply item that refuels it; the supply's unit must match.",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
-            "ignited": {"description":"Text key of the line told when it is lit.",
+            "ignited": {"description":"The words for the line told when it is lit.",
               "$ref": "text.schema.json#/$defs/TextKey"
             },
-            "doused": {"description":"Text key of the line told when it is put out.",
+            "doused": {"description":"The words for the line told when it is put out.",
               "$ref": "text.schema.json#/$defs/TextKey"
             },
-            "refueled": {"description":"Text key of the line told when it is refilled.",
+            "refueled": {"description":"The words for the line told when it is refilled.",
               "$ref": "text.schema.json#/$defs/TextKey"
             },
             "cues": {
@@ -1404,10 +1404,10 @@
       "description": "One explicit held-item Read, with optional declared Boolean topic grant.",
       "type": "object",
       "properties": {
-        "label": {"description":"Text key of the read action's button.",
+        "label": {"description":"The words for the read action's button.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
-        "text": {"description":"Text key of what the player reads.",
+        "text": {"description":"The words for what the player reads.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "topic": {"description":"A topic the reader learns on reading.",
@@ -1468,10 +1468,10 @@
           "minimum": 1,
           "description": "Positive integer; the canonical numeric profile supplies the safe-integer upper limit."
         },
-        "label": {"description":"Text key of the eat action's button.",
+        "label": {"description":"The words for the eat action's button.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
-        "narration": {"description":"Text key of the line told when it is eaten.",
+        "narration": {"description":"The words for the line told when it is eaten.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "cures": {
@@ -1549,7 +1549,7 @@
         "action": {"description":"Must be bandage: the key of the action that applies it.",
           "$ref": "action.schema.json#/$defs/Key"
         },
-        "narration": {"description":"Text key of the line told when the bandage is applied.",
+        "narration": {"description":"The words for the line told when the bandage is applied.",
           "$ref": "text.schema.json#/$defs/TextKey"
         }
       },
@@ -1626,7 +1626,7 @@
       ],
       "type": "object",
       "properties": {
-        "lines": {"description":"The lines, 1 to 8 text keys.",
+        "lines": {"description":"The lines, 1 to 8 of them.",
           "type": "array",
           "minItems": 1,
           "maxItems": 8,
@@ -1634,7 +1634,7 @@
             "$ref": "text.schema.json#/$defs/TextKey"
           }
         },
-        "every": {"description":"Logical seconds between chances; a set is due when the clock crosses a multiple of it.",
+        "every": {"description":"Game seconds between chances; a set is due when the clock crosses a multiple of it.",
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991
@@ -1664,7 +1664,7 @@
       ],
       "type": "object",
       "properties": {
-        "lines": {"description":"The lines, 1 to 8 text keys.",
+        "lines": {"description":"The lines, 1 to 8 of them.",
           "type": "array",
           "minItems": 1,
           "maxItems": 8,
@@ -1680,7 +1680,7 @@
             "$ref": "identity.schema.json#/$defs/DefinitionRef"
           }
         },
-        "every": {"description":"Logical seconds between chances; a set is due when the clock crosses a multiple of it.",
+        "every": {"description":"Game seconds between chances; a set is due when the clock crosses a multiple of it.",
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991

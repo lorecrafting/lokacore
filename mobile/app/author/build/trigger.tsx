@@ -24,8 +24,14 @@ export const WORDS = {
   outcome: 'outcome',
   badOutcome: 'not a key, or another scene starts on it',
   unused: (q: string) => `${q} is now unused`,
+  plays: (when: string) => `Plays when: ${when}`,
+  start: 'the world starts',
+  enters: (room: string) => `the player enters ${room}`,
+  point: (p: string, o: string) => `${p} reaches ${o}`,
+  quest: (q: string, o: string) => `${q} is ${o}`,
+  action: (a: string) => `${a} succeeds`,
 };
-const KINDS: Kind[] = ['start', 'story_point', 'quest', 'action'];
+const KINDS: Kind[] = ['start', 'entered', 'story_point', 'quest', 'action'];
 const LABEL = { ...type.label, color: ink('dim') };
 
 /** A row of trigger picks, `now` lit (first when none offers it, as the panel's Pick); a pick puts
@@ -50,6 +56,16 @@ const picks = (
   </View>
 );
 
+const keyOf = (v: unknown) => String((v as { key?: unknown })?.key ?? v); // a short key or a ref
+/** When the scene plays, in words (F9.2). */
+function plays(on: On, kind: Kind) {
+  if (kind === 'start') return WORDS.start;
+  if (kind === 'entered') return WORDS.enters(keyOf(on.entered));
+  if (kind === 'action') return WORDS.action(keyOf(on.action));
+  if (kind === 'story_point') return WORDS.point(keyOf(on.story_point), String(on.outcome));
+  return WORDS.quest(keyOf(on.quest), String(on.outcome));
+}
+
 /** The trigger: its kinds with an offer, then its value's, then a point's outcomes or a quest's
  * typed one, then the quest a switch left (`<q> is now unused`). A pick writes the whole on at `path`. */
 export function trigger(at: At, path: Step[], on: On = {}) {
@@ -62,7 +78,7 @@ export function trigger(at: At, path: Step[], on: On = {}) {
   const gone = leftover(t, key, on);
   return (
     <View key={id(at, path)} style={{ paddingLeft: space.md }}>
-      <Text style={LABEL}>{WORDS.on}</Text>
+      <Text style={LABEL}>{WORDS.plays(plays(on, kind))}</Text>
       {picks(
         put,
         'kind',

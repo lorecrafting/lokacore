@@ -254,10 +254,10 @@
       "description": "How fast game time runs while the player plays: game seconds per real second. Leave it out for the default.",
       "type": "object",
       "properties": {
-        "profile": {"description":"Must be real_elapsed: logical time follows real time.",
+        "profile": {"description":"Must be real_elapsed: game time follows real time.",
           "const": "real_elapsed"
         },
-        "rate": {"description":"Logical seconds that pass per real second; at least 1.",
+        "rate": {"description":"Game seconds that pass per real second; at least 1.",
           "type": "integer",
           "minimum": 1
         },

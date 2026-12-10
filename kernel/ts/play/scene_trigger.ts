@@ -6,7 +6,7 @@ import { choices } from './world_card.ts';
 type Obj = Record<string, unknown>;
 type Nodes = { ref: string; kind: string }[];
 export type On = Record<string, unknown>;
-export type Kind = 'start' | 'story_point' | 'quest' | 'action';
+export type Kind = 'start' | 'entered' | 'story_point' | 'quest' | 'action';
 /** The story model's part (story.ts): what the compiled cartridge lets a trigger name. */
 export type Triggers = {
   points: Record<string, string[]>; // story point key => its outcomes (scenes.ex:241-257)
@@ -30,7 +30,15 @@ const same = (on: On) =>
 
 /** The trigger's kind, in Scenes.trigger_kind's order (scenes.ex:140-147). */
 export const kindOf = (on: On = {}): Kind =>
-  'action' in on ? 'action' : 'quest' in on ? 'quest' : 'start' in on ? 'start' : 'story_point';
+  'action' in on
+    ? 'action'
+    : 'quest' in on
+      ? 'quest'
+      : 'start' in on
+        ? 'start'
+        : 'entered' in on
+          ? 'entered'
+          : 'story_point';
 
 export function triggers(c: Obj, edges: { from: string; to: string }[]): Triggers {
   const of = (field: string) => Object.values((c[field] ?? {}) as Record<string, Obj>);
@@ -68,6 +76,7 @@ export function offers(t: Triggers, scene: string, nodes: Nodes): Record<Kind, O
   return {
     // scenes.ex:149-156: start takes no outcome; an action names its room and detail and succeeds
     start: free([{ start: true }]),
+    entered: free(choices('room', nodes).map((r) => ({ entered: r }))), // loka-hcnlh.136
     story_point: free(
       has('story_point', t.points).flatMap((p) =>
         t.points[p].map((o) => ({ story_point: p, outcome: o })),

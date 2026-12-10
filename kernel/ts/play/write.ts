@@ -181,10 +181,12 @@ function undo(t: Tree, { id }: Sent) {
 }
 
 async function create(t: Tree, { kind, name, from, area, extends: up }: Sent): Promise<Answer> {
-  const fromOk = from === undefined || (named(from?.room) && named(from?.direction));
+  const fromOk =
+    from === undefined ||
+    (kind === 'cutscene' ? named(from) : named(from?.room) && named(from?.direction));
   const optional = (v: unknown) => v == null || named(v);
   if (!named(kind) || !named(name) || !fromOk || !optional(area) || !optional(up))
-    refuse(400, 'kind, name, area, extends, from.room and from.direction: [a-z0-9_]+');
+    refuse(400, 'kind, name, area, extends, from or from.room and from.direction: [a-z0-9_]+');
   const why = newRefused(t.root, kind, name);
   if (why) refuse(400, why);
   t.busy++;
@@ -193,7 +195,7 @@ async function create(t: Tree, { kind, name, from, area, extends: up }: Sent): P
     const refused = await loka([
       kind,
       name,
-      ...(from ? ['--from', from.room, from.direction] : []),
+      ...(from ? ['--from', ...(from.room ? [from.room, from.direction] : [from])] : []),
       ...(area ? ['--area', area] : []),
       ...(up ? ['--extends', up] : []),
       t.root,

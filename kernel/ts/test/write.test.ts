@@ -1,4 +1,4 @@
-// size: allow 725, the write path's guard, journal, /new, /move and /delete (a cutscene's .cut included) cases share the tree helper above them
+// size: allow 730, the write path's guard, journal, /new, /move and /delete (a cutscene's .cut included) cases share the tree helper above them
 // The editor's write path (docs/system/cartridge.md#author-preview): the one path guard, the Host
 // and Origin checks, the whole-file `was`, the journal and undo, on controlled source trees.
 import assert from 'node:assert/strict';
@@ -562,7 +562,9 @@ test('/new refuses a name that is a flag before it runs anything, and journals w
   t.after(() => (process.env.PATH = path));
   const from = { room: 'a', direction: 'North' };
   // Break: also an area that climbs out of the cartridge (`--area ../x`), or a template read as a flag.
-  for (const odd of [{ name: '--cwd' }, { from }, { area: '../x' }, { extends: '--cwd' }])
+  // Break (loka-hcnlh.136): a bare room `from` taken for a room, or a cutscene's from that is no key.
+  const odds = [{ from: 'a' }, { kind: 'cutscene', from }, { kind: 'cutscene', from: '--cwd' }];
+  for (const odd of [{ name: '--cwd' }, { from }, { area: '../x' }, { extends: '--cwd' }, ...odds])
     assert.equal((await ask('/new', { kind: 'room', name: 'b', ...odd })).status, 400);
   assert.equal(existsSync(join(bin, 'mise.ran')), false);
   // Break: loka.new's refusal answered as another status, or by other words than its last line.
@@ -592,6 +594,9 @@ test('/new refuses a name that is a flag before it runs anything, and journals w
   const from2 = { room: 'gate', direction: 'north' };
   const hall = await ask('/new', { kind: 'room', name: 'hall', from: from2 });
   assert.deepEqual(hall.body.files, ['areas/north/rooms/gate.json', 'rooms/hall.json']);
+  // Break (loka-hcnlh.136): a cutscene's room not passed as `--from <room>` (the stub writes $8).
+  const cut = await ask('/new', { kind: 'cutscene', name: 'intro', from: 'yard' });
+  assert.ok(cut.body.files.includes('areas/north/rooms/yard.json'), JSON.stringify(cut.body));
   // Break: area not passed as --area, or its new folder left out of the journal, so undo keeps it.
   const den = await ask('/new', { kind: 'room', name: 'den', area: 'south' });
   assert.deepEqual([den.status, den.body.files], [200, ['areas/south/rooms/den.json']]);

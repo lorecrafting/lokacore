@@ -45,7 +45,24 @@ export function running(world: World, actor: CharacterId): SceneView | undefined
 
 /** Reaction-shaped deliveries: on is unused here; sequence consumes when and steps. */
 export function starts(world: World, e: DomainEvent): ReactionRule[] {
-  return [...restStarts(world, e), ...legacyStarts(world, e)];
+  return [...restStarts(world, e), ...legacyStarts(world, e), ...enteredStarts(world, e)];
+}
+
+// loka-hcnlh.136: the actor's own body entering the room; an NPC walking in starts nothing.
+function enteredStarts(world: World, e: DomainEvent): ReactionRule[] {
+  const p = e.payload;
+  if (!has(world.cartridge.lock.capabilities, 'scene') || p.type !== 'entity_entered_room')
+    return [];
+  return values(world.cartridge.scenes ?? {})
+    .filter(
+      (s) =>
+        s.control === 'modal' &&
+        'entered' in s.on &&
+        e.actor_id !== undefined &&
+        p.entity_id === bodyOf(world, e.actor_id) &&
+        world.roomIds[refString(s.on.entered!)] === p.room_id,
+    )
+    .map((s) => start(world, s));
 }
 
 function legacyStarts(world: World, e: DomainEvent): ReactionRule[] {
@@ -74,13 +91,16 @@ function legacyStarts(world: World, e: DomainEvent): ReactionRule[] {
               refString(s.on.quest!) === refString(p.quest)) &&
         (p.type === 'action_completed' || s.on.outcome === p.outcome),
     )
-    .map((s) => ({
-      key: s.key as Key,
-      on: { event: 'fact_changed', fact: fact(world, s) },
-      when: { op: 'fact_compare', fact: fact(world, s), equals: 0 },
-      steps: [{ op: 'fact.assign', fact: fact(world, s), value: 1 }],
-    }));
+    .map((s) => start(world, s));
 }
+
+// A once-only start: the scene's line fact goes 0 -> 1.
+const start = (world: World, s: SceneDefinition): ReactionRule => ({
+  key: s.key as Key,
+  on: { event: 'fact_changed', fact: fact(world, s) },
+  when: { op: 'fact_compare', fact: fact(world, s), equals: 0 },
+  steps: [{ op: 'fact.assign', fact: fact(world, s), value: 1 }],
+});
 
 /** Scene replacement contribution; it cannot be removed or overridden by content. */
 export const modal = (): ActionSet => ({
