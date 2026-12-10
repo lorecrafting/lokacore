@@ -1,8 +1,10 @@
 // The notebook's Recent tab (slice 6.3b, the panel's change feed and undo): the editor's journal
-// (GET /journal, write.ts), newest first, each change yours or from outside, each one undone by
-// its own id (POST /undo); a file changed since is refused and named (in-game-builder-mode §5).
+// (GET /journal, write.ts), newest first, each change `HH:MM · <name>: <what>` (loka-hcnlh.131), an
+// outside one in warning ink, each one undone by its own id (POST /undo); a file changed since is
+// refused and named (in-game-builder-mode §5).
 import { Text, View } from 'react-native';
 import { ink } from './build.ts';
+import { fileName } from './refs.ts';
 import { known } from './room.tsx';
 import { inRow, io, refusal, row, run } from './roomedit.tsx';
 import { act } from './sheet.tsx';
@@ -10,22 +12,20 @@ import { act } from './sheet.tsx';
 // placeholder: the owner writes these words
 export const WORDS = {
   tab: 'Recent',
-  you: 'you',
-  outside: 'outside',
   back: 'Undo',
   nothing: 'No change yet.',
-  // what each change did, by the journal entry's first word (write.ts `what`); an outside one says none
+  // what each change did, by the journal entry's first word (write.ts `what`); any other changed
   did: {
     new: 'new',
-    delete: 'delete',
-    move: 'move',
-    rename: 'rename',
-    undo: 'undo',
-    outside: '',
+    delete: 'deleted',
+    move: 'moved',
+    rename: 'renamed',
+    undo: 'undone',
+    outside: 'changed outside',
   } as Record<string, string>,
-  edit: 'edit',
-  from: 'from', // a row delete (`delete <section> <key>`): its key, from its file
-  notUndone: (file: string) => `${file} changed since; not undone.`,
+  changed: (fields: string[]) => [fields.join(', '), 'changed'].filter(Boolean).join(' '),
+  edit: 'edit', // a Book line's Undo (Build.tsx)
+  notUndone: (file: string) => `${named(file)} changed since; not undone.`,
 };
 type Entry = { id: number; at: number; what: string; by: 'editor' | 'outside'; files: string[] };
 let journal: { of: unknown; rows: Entry[] } = { of: undefined, rows: [] };
@@ -52,10 +52,13 @@ const putBack = (id: number) =>
     return body?.file ? WORDS.notUndone(body.file) : String(body);
   });
 
-const did = (what: string) => {
-  const [verb, , key] = what.split(' ');
-  const said = WORDS.did[verb] ?? WORDS.edit;
-  return verb === 'delete' && key ? `${said} ${key} ${WORDS.from}` : said;
+const named = (file: string) => fileName(file, known.files, known.story, known.rooms);
+/** An entry's row words after its time: whose, then what (a /change names its fields, write.ts). */
+const said = ({ what, files }: Entry) => {
+  const [verb, , ...rest] = what.split(' ');
+  const row = verb === 'delete' && rest.length; // `delete <section> <key>`: the row's key names it
+  const names = row ? rest[0] : files.map(named).join(', ');
+  return `${names}: ${WORDS.did[verb] ?? WORDS.changed(verb === 'change' ? rest : [])}`;
 };
 const clock = (at: number) => new Date(at).toTimeString().slice(0, 5); // mutate-skip: a local HH:MM
 
@@ -71,7 +74,7 @@ export function recentRows() {
     ...rows.map((e) => (
       <View key={e.id} style={row}>
         <Text style={{ ...inRow, color: ink(e.by === 'outside' ? 'warning' : 'dim') }}>
-          {`${clock(e.at)} ${e.by === 'outside' ? WORDS.outside : WORDS.you} · ${[did(e.what), e.files.join(', ')].filter(Boolean).join(' ')}`}
+          {`${clock(e.at)} · ${said(e)}`}
         </Text>
         {act(WORDS.back, () => void putBack(e.id), undefined, `back ${e.id}`)}
       </View>

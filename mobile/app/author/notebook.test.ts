@@ -51,7 +51,7 @@ async function opened(routes: Record<string, (sent?: any) => [number, unknown]>)
 
 // Breaks: the refusal naming the entry's first file (rooms/hall.json) rather than the one the 409
 // says changed, or the put-back sending no id or another entry's.
-test('a put-back of a changed file shows `<file> changed since; not undone.`', async () => {
+test('a put-back of a changed file shows `<name> changed since; not undone.`', async () => {
   const s = await opened({
     '/journal': () => [
       200,
@@ -72,7 +72,7 @@ test('a put-back of a changed file shows `<file> changed since; not undone.`', a
   await s.press(recentRows, 'Undo');
   assert.deepEqual(s.posts, [['/undo', { id: 7 }]]);
   const said = nodes(recentRows()).map(words);
-  assert.ok(said.includes('rooms/loft.json changed since; not undone.'), said.join('|'));
+  assert.ok(said.includes('loft changed since; not undone.'), said.join('|'));
 });
 
 // Breaks: Find asking for other words than typed, dropping a referrer, or a referrer not opening its
@@ -194,7 +194,7 @@ test("the edges: a clean put-back, an outside entry, a refused Find, a sheet's r
   const said = nodes(recentRows()).map(words);
   assert.ok(!said.some((w) => w.includes('not undone')), said.join('|'));
   const first = nodes(recentRows()).find((n) => n.type === 'Text' && words(n).includes(' · '))!;
-  assert.match(words(first), / outside · rooms\/hall\.json$/); // entry 9, the outside one
+  assert.match(words(first), / · hall: changed outside$/); // entry 9, the outside one
   assert.equal(first.props.style.color, ink('warning'));
 
   nodes(findRows())
@@ -236,8 +236,9 @@ test('the Contents tab lists a cutscene file under New cutscene', async () => {
 });
 
 // Breaks: a Recent row naming only its file, so a delete reads as an edit of it (F15), a move as
-// an edit, or a row delete as the whole file deleted.
-test('Recent says what each change did: new, edit, delete, move, undo', async () => {
+// an edit, or a row delete as the whole file deleted; or naming the file, not the thing in it, or
+// not the fields a change touched (F11.3, loka-hcnlh.131).
+test('Recent says what each change did to what: new, edit, delete, move, undo', async () => {
   const at = (id: number, what: string) => ({ id, at: 0, what, by: 'editor', files: ['r.json'] });
   const ws = [
     'new reactions r',
@@ -246,9 +247,11 @@ test('Recent says what each change did: new, edit, delete, move, undo', async ()
     'move r.json to x',
     'delete r k',
     'undo delete r.json',
+    'change r.json name exits',
   ];
   await opened({ '/journal': () => [200, ws.map((w, i) => at(i, w))] });
-  known.files = { again: 'x' }; // a new /story: Recent asks /journal again
+  known.files = { 'p@1:room/r': 'r.json' }; // a new /story: Recent asks /journal again
+  known.story = { names: { 'p@1:room/r': 'Hall' } } as typeof known.story;
   recentRows();
   await settle();
   const said = nodes(recentRows())
@@ -258,14 +261,16 @@ test('Recent says what each change did: new, edit, delete, move, undo', async ()
   assert.deepEqual(
     said.map((w) => w.split(' · ')[1]),
     [
-      'new r.json',
-      'edit r.json',
-      'delete r.json',
-      'move r.json',
-      'delete k from r.json',
-      'undo r.json',
+      'Hall: new',
+      'Hall: changed',
+      'Hall: deleted',
+      'Hall: moved',
+      'k: deleted',
+      'Hall: undone',
+      'Hall: name, exits changed',
     ],
   );
+  known.story = undefined;
 });
 
 // Breaks: Contents New making a fact or cutscene silently, with no sheet opened, or opening a
