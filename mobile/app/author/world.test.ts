@@ -27,7 +27,8 @@ const caps = Object.fromEntries(
     c.version,
   ]),
 );
-const { commerce, ...lacking } = caps; // the fixture cartridge lacks commerce only
+// the fixture lacks commerce, and dev, which Turn on never offers (the host's, loka-hcnlh.65)
+const { commerce, dev, ...lacking } = caps;
 const files = new Map<string, any>([
   [
     'cartridge.json',

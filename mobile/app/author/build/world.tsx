@@ -64,7 +64,7 @@ export function worldRows(read: Read) {
     </View>,
     <View key="caps" style={row}>
       {cart &&
-        CAPS.filter((c) => !Object.hasOwn(caps, c.key)).map((c) =>
+        CAPS.filter((c) => c.key !== 'dev' && !Object.hasOwn(caps, c.key)).map((c) =>
           act(
             WORDS.on(c.key),
             () =>

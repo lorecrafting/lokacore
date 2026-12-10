@@ -243,9 +243,9 @@ test('an unwritten line is a blank ruled line whose field opens empty', async ()
   sent.length = 0;
 });
 
-// Breaks: an unwritten link (a new person's name on the room page) showing `~` in Build, losing its
-// press or its rule; out of Build that link no longer drawn as the Book draws it.
-test('an unwritten link is a blank captioned line that still plays; out of Build it is as drawn', () => {
+// Breaks: an unwritten link (a new person's name on the room page) showing `~` in Build or out of it
+// (F5.1, ruling 9), losing its press or its rule.
+test('an unwritten link is a blank captioned line that still plays, in Build and out of it', () => {
   const link = (drawn: any[]) => drawn.find((n) => n.props?.onPress === hearth);
   const on = link(page('A [~](hearth) smokes.'));
   assert.equal(on.props.children.props.children, 'name', 'the caption, no `~`');
@@ -254,8 +254,9 @@ test('an unwritten link is a blank captioned line that still plays; out of Build
   button('✎ Build').props.onPress(); // Build off
   const off = link(page('A [~](hearth) smokes.'));
   button('Build').props.onPress();
-  assert.ok(JSON.stringify(off.props.children).includes('~'), 'out of Build the `~` is gone');
-  assert.equal(off.props.accessibilityLabel.startsWith('~'), true);
+  assert.equal(off.props.children.props.children, 'name', 'out of Build too: the caption, no `~`');
+  assert.equal(off.props.accessibilityLabel, 'Unwritten name'); // not `open`: no field out of Build
+  assert.ok(off.props.style.flat().some((s: any) => s?.borderBottomWidth)); // ruled
 });
 
 // Breaks: a refused compile's line drawn like a confirmed one.
