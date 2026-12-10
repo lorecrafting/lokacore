@@ -97,6 +97,9 @@ if [ "$core_only" -eq 0 ]; then
   book=$(grep -c '' mobile/app/book/red_control.tsx)
   want="author/build/red_control.tsx:2 mobile-builder-kernel-play book/red_control.tsx:$book mobile-kernel-via-local-story "
   if [ "$kernel" = "$want" ]; then echo "ok   builder kernel/ts/play only"; else echo "FAIL builder kernel reach: got '$kernel', want '$want'"; status=1; fi
+  # Build draws with the Book's tokens: its raw colour is the Book rule's too (loka-hcnlh.145).
+  echo "const raw = { color: '#fff' };" > mobile/app/author/build/red_control.tsx
+  if ast-grep scan --filter '^mobile-book-raw-values$' mobile/app/author/build/red_control.tsx 2>&1 | grep -q 'error\[mobile-book-raw-values\]'; then echo "ok   Build raw colour"; else echo "FAIL Build raw colour not reported"; status=1; fi
 fi
 if sh bin/check_as_never.sh >/dev/null; then echo "FAIL check_as_never passed the planted cast"; status=1; else echo "ok   check_as_never"; fi
 exit $status

@@ -4,8 +4,8 @@ Designer ruling for loka-wfrgk.15, before E2 (loka-wfrgk.10, the three-column sh
 editor's chrome in the retired author panel (dev only, deleted in 6.8), the Map (E3a) and the Story map. The Book strip
 inside it is the Book and keeps its own rules. Plan: [authoring editor decision](../decisions/owner-decision-authoring-editor-plan-2026-11-04.md),
 [GUI editor design §11](../rnd/gui-editor-design-2026-11-04.md), [Story map §10](../rnd/story-map-design-2026-11-05.md).
-Values live in [`tokens.ts`](../../mobile/app/book/tokens.ts) under `chrome`; this page names roles only
-where it can, and gives each value's reason.
+Its `chrome` values left `tokens.ts` with the panel (loka-hcnlh.143; git history keeps them): Build draws with
+the Book's tokens. This page is the record of those rulings, naming roles where it can and each value's reason.
 
 ## 1. Type and density
 
