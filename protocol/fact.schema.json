@@ -4,7 +4,7 @@
   "description": "FactSpec and scoped facts (03 §7, §13; 21 §3.9, §4 Fact).",
   "$defs": {
     "FactType": {
-      "description": "What kind of value the fact holds and where it starts: true or false (bool), one of a list of words (enum), or a whole number with optional bounds (int).",
+      "description": "What kind of value the fact holds and where it starts: true or false (`bool`), one of a list of words (`enum`), or a whole number with optional bounds (`int`).",
       "oneOf": [
         {
           "description": "True or false.",
@@ -112,7 +112,7 @@
         "value_type": {"description":"The fact's type and default value.",
           "$ref": "#/$defs/FactType"
         },
-        "scopes": {"description":"The scope kinds allowed. This kernel accepts exactly one, `player` or `instance`.",
+        "scopes": {"description":"Whose value it is: `player` (one for each player) or `instance` (one for the world); list exactly one.",
           "type": "array",
           "items": {
             "enum": [

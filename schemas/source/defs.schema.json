@@ -129,7 +129,7 @@
       "type": "object"
     },
     "ActionInputParameter": {
-      "description": "An input parameter an action requires (06 §20), one of the ActionInput fields.",
+      "description": "Something the player supplies with the action, such as a direction or a word (06 §20).",
       "enum": [
         "ancestry",
         "attribute",
@@ -316,7 +316,7 @@
     },
     "AttackProfile": {
       "additionalProperties": false,
-      "description": "Cartridge-owned hit chance and positive damage bounds. Compiler and loader enforce damage_min <= damage_max.",
+      "description": "An attack's chance to hit and its damage range; damage_min may not exceed damage_max.",
       "properties": {
         "attacks": {
           "description": "Swings: how many swings one opportunity makes, each rolled on its own, their damage summed (1 to 10; default 1).",
@@ -720,7 +720,7 @@
     },
     "CombatSettings": {
       "additionalProperties": false,
-      "description": "Cartridge-owned attack profile, round interval, position multipliers and combat narration keys. Compiler and loader enforce its executable capability and death-setting dependencies.",
+      "description": "How fights run: the player's unarmed attack, the time between rounds, damage multipliers for a sleeping or fleeing player, and the combat lines; needs combat turned on and death settings.",
       "properties": {
         "allies": {
           "description": "Authored NPCs that fight beside the player: the first listed one living in the encounter room strikes the player's target each round, is never an attack target, and its kill credits the player.",
@@ -846,7 +846,7 @@
             },
             "player_died": {
               "$ref": "#/$defs/TextKey",
-              "description": "Told when the player falls in a combat round; also the default fall line for tick deaths."
+              "description": "Told when the player falls in a combat round; also the default fall line when a bleed or status kills the player."
             },
             "player_hit": {
               "$ref": "#/$defs/TextKey",
@@ -1071,7 +1071,7 @@
             },
             "fact": {
               "$ref": "#/$defs/DefinitionRef",
-              "description": "A fact of this cartridge, normally a player bool; the exit stays hidden until it has the value."
+              "description": "A fact of this cartridge, normally a player true-or-false fact; the exit stays hidden until it has the value."
             }
           },
           "required": [
@@ -1157,11 +1157,11 @@
     },
     "DeathCredit": {
       "additionalProperties": false,
-      "description": "Finite authored death credit linking one local attackable NPC, its authored room and a player Boolean fact with false default. Compiler and loader enforce references and unique NPC/fact ownership.",
+      "description": "Sets a player's true-or-false fact true when the player kills this NPC in its room; needs combat, and each NPC and each fact has at most one credit.",
       "properties": {
         "fact": {
           "$ref": "#/$defs/DefinitionRef",
-          "description": "The player Boolean fact with false default."
+          "description": "The player's true-or-false fact, starting false, that the kill sets true."
         },
         "npc": {
           "$ref": "#/$defs/DefinitionRef",
@@ -1185,11 +1185,11 @@
       "properties": {
         "narration": {
           "additionalProperties": false,
-          "description": "A player's death lines outside a combat round. player_died: the fall line a bleed or status tick death tells after its tick line (default world.combat.narration.player_died; a drowning tells world.water.drowned instead). woke: told once after every player death, combat included, after the penalty line.",
+          "description": "A player's death lines outside a combat round. player_died: the fall line when a bleed or status kills the player, told after its own line (default world.combat.narration.player_died; a drowning tells world.water.drowned instead). woke: told once after every player death, combat included, after the penalty line.",
           "properties": {
             "player_died": {
               "$ref": "#/$defs/TextKey",
-              "description": "The fall line a bleed or status tick death tells after its tick line."
+              "description": "The fall line when a bleed or status kills the player, told after its own line."
             },
             "woke": {
               "$ref": "#/$defs/TextKey",
@@ -1749,7 +1749,7 @@
           "type": "object"
         }
       ],
-      "description": "What kind of value the fact holds and where it starts: true or false (bool), one of a list of words (enum), or a whole number with optional bounds (int)."
+      "description": "What kind of value the fact holds and where it starts: true or false (`bool`), one of a list of words (`enum`), or a whole number with optional bounds (`int`)."
     },
     "FactValue": {
       "anyOf": [
@@ -2258,7 +2258,7 @@
     },
     "ItemReadable": {
       "additionalProperties": false,
-      "description": "One explicit held-item Read, with optional declared Boolean topic grant.",
+      "description": "Lets the player Read this item while holding it, and can teach a topic.",
       "properties": {
         "label": {
           "$ref": "#/$defs/TextKey",
@@ -2285,11 +2285,11 @@
       "properties": {
         "at_least": {
           "$ref": "#/$defs/KernelApiVersion",
-          "description": "Lowest kernel API version accepted, inclusive."
+          "description": "The oldest game engine version this cartridge works with."
         },
         "below": {
           "$ref": "#/$defs/KernelApiVersion",
-          "description": "First kernel API version refused: the range stops just under it."
+          "description": "The first game engine version it does not work with."
         }
       },
       "required": [
@@ -3618,7 +3618,7 @@
       "type": "object"
     },
     "ResourceInt": {
-      "description": "A resource bound, value or amount: a 32-bit signed integer, so that every derived value (regeneration, costs, adjustments) stays exact in every kernel's arithmetic.",
+      "description": "A whole number for a pool's bounds, value or amount, between about minus and plus two billion.",
       "maximum": 2147483647,
       "minimum": -2147483648,
       "type": "integer"
@@ -3907,7 +3907,7 @@
             "kind": { "const": "spell" },
             "learned": {
               "$ref": "#/$defs/DefinitionRef",
-              "description": "A bool fact; the word works for a caster only while it reads true for them."
+              "description": "A true-or-false fact; the word works for a caster only while it is true for them."
             },
             "word": {
               "$ref": "#/$defs/SpokenKeyword",
@@ -4507,7 +4507,7 @@
         },
         {
           "additionalProperties": false,
-          "description": "Emit a custom event.",
+          "description": "Sends a custom event that reactions can answer.",
           "properties": {
             "event": {
               "$ref": "#/$defs/Key",
@@ -5091,7 +5091,7 @@
           "type": "object"
         }
       ],
-      "description": "The candidate scopes an action's target is resolved from (21 §7): the scopes the R6P proof resolves to an EntityId. Inspectable details use target-only EntityIds and the inspectable_details scope. equipped, connections, party and privileged global scope are added with their first use, with a target identity for non-entity targets (21 §6). Accepted kinds and capabilities are added with the capability registry."
+      "description": "What the action acts on: nothing, or one thing found in the listed places (21 §6, §7)."
     },
     "TextCatalog": {
       "additionalProperties": {
@@ -5391,7 +5391,7 @@
           "properties": {
             "fact": {
               "$ref": "#/$defs/DefinitionRef",
-              "description": "The bool fact whose change to true triggers the line."
+              "description": "The true-or-false fact whose change to true triggers the line."
             },
             "rooms": {
               "description": "The rooms where it is told, to anyone there.",
@@ -5511,15 +5511,15 @@
           "properties": {
             "fight": {
               "$ref": "#/$defs/DefinitionRef",
-              "description": "A bool pair fact, read at each NPC: the hireling order to fight."
+              "description": "A true-or-false fact kept for each NPC: the hireling's order to fight."
             },
             "member": {
               "$ref": "#/$defs/DefinitionRef",
-              "description": "A bool pair fact, read at each NPC: this NPC is in the player's group."
+              "description": "A true-or-false fact kept for each NPC: this NPC is in the player's group."
             },
             "stay": {
               "$ref": "#/$defs/DefinitionRef",
-              "description": "A bool pair fact, read at each NPC: the hireling order to stay."
+              "description": "A true-or-false fact kept for each NPC: the hireling's order to stay."
             },
             "wage": {
               "additionalProperties": false,
@@ -5634,11 +5634,11 @@
         },
         "mount": {
           "additionalProperties": false,
-          "description": "Riding names a bool pair fact, per subject and scoped to player, read at each NPC with a mount declaration; such an NPC carries its rider.",
+          "description": "Riding names a true-or-false fact kept per player for each NPC that declares a mount; while it is true, that NPC carries the player.",
           "properties": {
             "riding": {
               "$ref": "#/$defs/DefinitionRef",
-              "description": "A bool pair fact, per subject and scoped to player: the player rides this NPC."
+              "description": "A true-or-false fact kept per player for each NPC: the player rides this NPC."
             }
           },
           "required": [
@@ -5669,7 +5669,7 @@
         },
         "theft": {
           "additionalProperties": false,
-          "description": "Take may lift an item a living NPC in the actor's room directly holds. The victim notices when the actor's level in skill is below the victim's value of attribute (absent: 0); every other living NPC there that is not blind and the actor's body is not concealed from also sees. Containment alone sets the per_subject instance bool fact stolen true on the item; a seen theft emits custom_event noticed (subject: the thief's body) and says narration.seen, an unseen one narration.unseen.",
+          "description": "Lets Take lift an item a living NPC in the room holds. The victim notices when the thief's level in skill is below the victim's attribute value (0 when it has none), and so does every other living NPC there that is not blind and from whom the thief is not hidden. Every theft sets the item's stolen fact true; a seen theft sends the noticed event (subject: the thief) and tells narration.seen, an unseen one narration.unseen.",
           "properties": {
             "attribute": {
               "$ref": "#/$defs/DefinitionRef",
@@ -5696,7 +5696,7 @@
             },
             "noticed": {
               "$ref": "#/$defs/Key",
-              "description": "Key of the custom event emitted when a theft is seen."
+              "description": "The custom event sent when a theft is seen."
             },
             "skill": {
               "$ref": "#/$defs/DefinitionRef",
@@ -5704,7 +5704,7 @@
             },
             "stolen": {
               "$ref": "#/$defs/DefinitionRef",
-              "description": "The per_subject instance bool fact set true on a stolen item."
+              "description": "A true-or-false fact kept for each item, set true once the item is stolen."
             }
           },
           "required": [
@@ -5846,7 +5846,7 @@
     },
     "partial.AttackProfile": {
       "additionalProperties": false,
-      "description": "Cartridge-owned hit chance and positive damage bounds. Compiler and loader enforce damage_min <= damage_max.",
+      "description": "An attack's chance to hit and its damage range; damage_min may not exceed damage_max.",
       "properties": {
         "attacks": {
           "description": "Swings: how many swings one opportunity makes, each rolled on its own, their damage summed (1 to 10; default 1).",
@@ -6071,7 +6071,7 @@
             },
             "fact": {
               "$ref": "#/$defs/partial.DefinitionRef",
-              "description": "A fact of this cartridge, normally a player bool; the exit stays hidden until it has the value."
+              "description": "A fact of this cartridge, normally a player true-or-false fact; the exit stays hidden until it has the value."
             }
           },
           "type": "object"
@@ -6756,7 +6756,7 @@
     },
     "partial.ItemReadable": {
       "additionalProperties": false,
-      "description": "One explicit held-item Read, with optional declared Boolean topic grant.",
+      "description": "Lets the player Read this item while holding it, and can teach a topic.",
       "properties": {
         "label": {
           "$ref": "#/$defs/partial.TextKey",
@@ -7662,7 +7662,7 @@
             "kind": { "const": "spell" },
             "learned": {
               "$ref": "#/$defs/partial.DefinitionRef",
-              "description": "A bool fact; the word works for a caster only while it reads true for them."
+              "description": "A true-or-false fact; the word works for a caster only while it is true for them."
             },
             "word": {
               "$ref": "#/$defs/SpokenKeyword",
@@ -8050,7 +8050,7 @@
         },
         {
           "additionalProperties": false,
-          "description": "Emit a custom event.",
+          "description": "Sends a custom event that reactions can answer.",
           "properties": {
             "event": {
               "$ref": "#/$defs/Key",
@@ -8487,7 +8487,7 @@
           "type": "object"
         }
       ],
-      "description": "The candidate scopes an action's target is resolved from (21 §7): the scopes the R6P proof resolves to an EntityId. Inspectable details use target-only EntityIds and the inspectable_details scope. equipped, connections, party and privileged global scope are added with their first use, with a target identity for non-entity targets (21 §6). Accepted kinds and capabilities are added with the capability registry."
+      "description": "What the action acts on: nothing, or one thing found in the listed places (21 §6, §7)."
     },
     "partial.TextKey": {
       "anyOf": [
@@ -8591,7 +8591,7 @@
     },
     "partial.source.ActionDefinition": {
       "additionalProperties": false,
-      "description": "An advertised affordance (04 §19; 06 §20; 21 §7): stable key, name (its localization key), target spec, the portable Command type it resolves to (checked against the command registry when content compiles), presentation priority, required input parameters, policy and accessibility description. Aliases, costs and cooldown hints arrive with the text parser and cost capabilities.",
+      "description": "A button the player can press: its key, name, what it acts on, the command it runs, its place in the list, what the player supplies, the condition it needs and its screen-reader description (04 §19; 06 §20; 21 §7).",
       "properties": {
         "accessibility": {
           "$ref": "#/$defs/partial.TextKey",
@@ -8599,11 +8599,11 @@
         },
         "command": {
           "$ref": "#/$defs/Key",
-          "description": "The portable Command type it resolves to."
+          "description": "The command it runs."
         },
         "extends": { "$ref": "#/$defs/Key" },
         "input": {
-          "description": "Required input parameters.",
+          "description": "What the player supplies with it.",
           "items": { "$ref": "#/$defs/ActionInputParameter" },
           "type": "array"
         },
@@ -8611,14 +8611,17 @@
           "$ref": "#/$defs/partial.TextKey",
           "description": "The words for its name."
         },
-        "policy": { "$ref": "#/$defs/partial.Policy" },
+        "policy": {
+          "$ref": "#/$defs/partial.Policy",
+          "description": "A condition the player must pass to use the action; while it fails, the action is refused."
+        },
         "priority": {
-          "description": "Presentation priority.",
+          "description": "Its place among the actions offered: higher comes first.",
           "type": "integer"
         },
         "target": {
           "$ref": "#/$defs/partial.TargetSpec",
-          "description": "The target spec."
+          "description": "What the action acts on."
         },
         "with": { "type": "object" }
       },
@@ -8665,7 +8668,7 @@
     },
     "partial.source.BleedDefinition": {
       "additionalProperties": false,
-      "description": "An authored body bleed duration, tick cadence and HP loss.",
+      "description": "A body bleed: how long it lasts, how often it bleeds and the HP each bleed costs.",
       "properties": {
         "duration": {
           "description": "How long it lasts, in seconds.",
@@ -8675,14 +8678,14 @@
         },
         "extends": { "$ref": "#/$defs/Key" },
         "hp_loss": {
-          "description": "HP lost per tick.",
+          "description": "HP lost each time it bleeds.",
           "maximum": 2147483647,
           "minimum": 1,
           "type": "integer"
         },
         "narration": {
           "additionalProperties": false,
-          "description": "Text told as the bleed starts, repeats, ticks and ends.",
+          "description": "Text told as the bleed starts, is applied again, costs HP and ends.",
           "properties": {
             "applied": {
               "$ref": "#/$defs/partial.TextKey",
@@ -8698,13 +8701,13 @@
             },
             "tick": {
               "$ref": "#/$defs/partial.TextKey",
-              "description": "Text told on a tick that costs hit points."
+              "description": "Text told each time it costs hit points."
             }
           },
           "type": "object"
         },
         "tick_every": {
-          "description": "Seconds between ticks.",
+          "description": "Game seconds between bleeds.",
           "maximum": 2147483647,
           "minimum": 1,
           "type": "integer"
@@ -9045,13 +9048,13 @@
           "type": "integer"
         },
         "applies": {
-          "description": "loka-kgd.209: statuses a Drink of this liquid applies to the drinker's body, as an edible's applies; a service serving does not.",
+          "description": "Statuses drinking this liquid gives the drinker, as eating gives an edible's; a drink a service serves does not.",
           "items": { "$ref": "#/$defs/AppliedStatus" },
           "minItems": 1,
           "type": "array"
         },
         "cures": {
-          "description": "Statuses (toolbox rows 1 and G13) a Drink of this liquid ends; a service serving does not.",
+          "description": "Statuses drinking this liquid ends; a drink a service serves does not.",
           "items": { "$ref": "#/$defs/DefinitionRef" },
           "minItems": 1,
           "type": "array"
@@ -9075,7 +9078,7 @@
         },
         "resource": {
           "$ref": "#/$defs/partial.DefinitionRef",
-          "description": "loka-kgd.209: the pool a Drink of this liquid restores, with amount; a service serving does not."
+          "description": "The pool drinking this liquid restores, by amount; a drink a service serves does not."
         },
         "unit_label": {
           "$ref": "#/$defs/partial.TextKey",
@@ -9498,7 +9501,7 @@
         },
         "birth_when": {
           "$ref": "#/$defs/partial.Policy",
-          "description": "Toolbox row W12: while false at an occurrence, the plan births nothing above floor. Its tree may use only all, any, not, population_count, time_window, sky and barrier_state (SCHEMA_VIOLATION otherwise, from the compiler)."
+          "description": "While this is false, the plan adds no members beyond floor; it may use only all, any, not, population_count, time_window, sky and barrier_state."
         },
         "cap": {
           "description": "Most members alive at once: the number of slots.",
@@ -9507,7 +9510,7 @@
           "type": "integer"
         },
         "chance": {
-          "description": "Makes the plan an encounter plan (docs/system/mechanics.md Random encounters, toolbox row 9): each wander-boundary occurrence with an eligible slot draws one uniform(100) and a roll below chance births the first eligible slot. Absent: an RNG-free ecology plan.",
+          "description": "Makes this a random-encounter plan: at each wander time with a free slot, a roll below this percent adds a member; leave it out for a plan with no randomness.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
@@ -9524,7 +9527,7 @@
         },
         "extends": { "$ref": "#/$defs/Key" },
         "floor": {
-          "description": "Toolbox row W12: slots 1 to floor refill at the plan's next occurrence: a member dying there is due at its death time, not after replacement_delay, and they birth whatever birth_when says. At most day_target; refused with chance (SCHEMA_VIOLATION, from the compiler).",
+          "description": "The first floor slots always refill at the plan's next run, whatever birth_when says and without waiting out replacement_delay; at most day_target, and not with chance.",
           "minimum": 1,
           "type": "integer"
         },
@@ -9534,7 +9537,7 @@
         },
         "hunts": {
           "const": true,
-          "description": "Toolbox row W13: a member in a room holding a character's body holds; else each wander step takes the exit of the characters' fresh trail in the member's room when npcPassage admits it, else wanders as before; characters then leave trails (trail_exit, trail_at, instance scope); needs world.trails."
+          "description": "Members hunt by trail: a member in a room with a character stays; otherwise each wander step follows a character's fresh trail out of the room when it can pass, else wanders as usual; characters then leave trails; needs world.trails."
         },
         "item": {
           "$ref": "#/$defs/partial.DefinitionRef",
@@ -9698,11 +9701,11 @@
         },
         "trail": {
           "const": true,
-          "description": "Toolbox row W13 (mechanics.md Tracks and trails): a member's wander step and C4 flight write the room left's trail_<key>_exit and trail_<key>_at (engine facts, per room); needs world.trails."
+          "description": "Members leave a trail in each room they wander or flee from, which a track check can follow; needs world.trails."
         },
         "walks": {
           "const": true,
-          "description": "Toolbox row W26 (mechanics.md NPCs use doors): the wander step crosses its exit as a walking NPC does (npcPassage with walks): a closed door passes and stays closed, a locked one only for a member holding its key_item (unlocked, opened, closed and locked again); any traverse lock on the exit or enter lock on the room refuses it."
+          "description": "Members pass doors as walking NPCs do: through a closed door, which stays closed, and a locked one only with its key, locking it again; a lock on crossing the exit or on entering the room stops them."
         },
         "wander_interval": {
           "description": "Clock units between wander opportunities.",
@@ -9711,7 +9714,7 @@
         },
         "wander_when": {
           "$ref": "#/$defs/partial.Policy",
-          "description": "Toolbox row W12: while false at a wander boundary, no member wanders. The same leaf limit as birth_when."
+          "description": "While this is false, no member wanders; the same limits as birth_when."
         },
         "with": { "type": "object" }
       },
@@ -9916,7 +9919,7 @@
             },
             "survived_fact": {
               "$ref": "#/$defs/partial.DefinitionRef",
-              "description": "Player bool fact (default false) set true when the last step is walked."
+              "description": "A true-or-false player fact, starting false, set true when the last step is walked."
             }
           },
           "type": "object"
@@ -10022,7 +10025,7 @@
             },
             "trust_fact": {
               "$ref": "#/$defs/partial.DefinitionRef",
-              "description": "Player bool fact (default false) set true when the patrol completes. No other patrol may share it."
+              "description": "A true-or-false player fact, starting false, set true when the patrol completes; no other patrol may share it."
             }
           },
           "type": "object"
@@ -10265,7 +10268,7 @@
             },
             {
               "additionalProperties": false,
-              "description": "A custom event sent by an event.emit step.",
+              "description": "A custom event sent by an `event.emit` step.",
               "properties": {
                 "custom": {
                   "$ref": "#/$defs/Key",
@@ -10441,7 +10444,7 @@
             },
             {
               "additionalProperties": false,
-              "description": "An active status took effect again, such as poison each tick.",
+              "description": "An active status took effect again, such as poison hurting once more.",
               "properties": {
                 "event": { "const": "status_ticked" },
                 "status": {
@@ -11001,7 +11004,7 @@
           "description": "A condition the player must meet; while it fails, the action is shown unavailable and refused."
         },
         "priority": {
-          "description": "Presentation priority.",
+          "description": "Its place among the actions offered: higher comes first.",
           "type": "integer"
         },
         "reason": {
@@ -11030,7 +11033,7 @@
         },
         "benefit": {
           "$ref": "#/$defs/partial.Step",
-          "description": "Closed paid entitlement, finite meal recovery, provider-owned complete liquid serving (recovery is MV only) or, toolbox row 21, a repair adding up to amount to the wielded weapon's durability fact; or, toolbox row 20b, a claim or cancel of the named commission service's timed escrow order; or, toolbox row 25, a deposit or withdraw of amount between the player's pool and the vault NPC's, mirrored in the account fact, the price being the fee; or, Built rooms S2 to S5, a build, mend or raze of a site's room. One Step whose op is one of these 11 (C3 D5; the compiler refuses any other op, SCHEMA_VIOLATION invalid_value at benefit.op)."
+          "description": "What paying buys, as one step: `entitlement`; `meal`; `drink` (restores movement only); `repair` (adds up to amount to the wielded weapon's durability); `claim` or `cancel` (a commission's order); `deposit` or `withdraw` (moves amount between the player and the vault NPC, the price being the fee); or `build`, `mend` or `raze` (a site's room)."
         },
         "currency": {
           "$ref": "#/$defs/partial.DefinitionRef",
@@ -11065,7 +11068,7 @@
       "properties": {
         "extends": { "$ref": "#/$defs/Key" },
         "growth": {
-          "description": "Toolbox row 5 (docs/system/mechanics.md skill growth): strictly increasing use counts reaching levels 2, 3 and so on above the base; the count is the reserved player fact uses_<key>.",
+          "description": "Use counts, each higher than the last, at which the skill reaches levels 2, 3 and on; the count is kept in the player fact uses_<key>.",
           "items": {
             "minimum": 1,
             "type": "integer"
@@ -11076,11 +11079,11 @@
         },
         "hidden": {
           "const": true,
-          "description": "Homestead hs-14 (docs/system/mechanics.md Skill trees): the skill is left out of GameView skills, and of NPC lessons, while its prerequisite fails and it is not acquired. A dialogue choice that teaches it is not offered while it is so left out. A non-hidden skill whose prerequisite or qualification reads a hidden skill, a dialogue policy that reads one, and a dialogue label on a dialogue that teaches one are refused."
+          "description": "Keeps the skill out of the player's list and out of lessons until its prerequisite passes or it is learned, and a dialogue choice that teaches it is not offered meanwhile; a visible skill's prerequisite or qualification and a dialogue's condition may not name it, and a dialogue that teaches it may not have a label."
         },
         "learned": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Level-up rush (docs/system/mechanics.md Skill ranks): the authored line for acquiring this skill; GameView carries the key and the presenter tells it."
+          "description": "The line told when the player learns this skill."
         },
         "name": {
           "$ref": "#/$defs/partial.TextKey",
@@ -11088,15 +11091,18 @@
         },
         "prerequisite": {
           "$ref": "#/$defs/partial.Policy",
-          "description": "Homestead hs-11 (docs/system/mechanics.md Skill trees): read for the acquiring actor with no target; skill.acquire is refused while it fails. A skill_compare naming this skill is refused."
+          "description": "A condition the learner must pass, with no target, before the skill can be learned; it may not compare this same skill."
         },
         "profession": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Homestead hs-14 (docs/system/book-ui.md Skill tree details): the profession heading this skill is listed under on the Character page."
+          "description": "The profession heading this skill is listed under on the Character page."
         },
-        "qualification": { "$ref": "#/$defs/partial.Policy" },
+        "qualification": {
+          "$ref": "#/$defs/partial.Policy",
+          "description": "A condition the player must pass for a learned skill to work; failing it never unlearns the skill."
+        },
         "ranks": {
-          "description": "Level-up rush (docs/system/mechanics.md Skill ranks): one entry per level, ranks[i] naming level i + 1. Needs growth and exactly growth.length + 1 entries; the compiler enforces both.",
+          "description": "One name per level, the first for level 1; needs growth, and one more entry than growth has.",
           "items": {
             "additionalProperties": false,
             "properties": {
@@ -11218,7 +11224,7 @@
         },
         "narration": {
           "additionalProperties": false,
-          "description": "Text told as the status is applied, ticks and ends.",
+          "description": "Text told as the status is applied, takes effect and ends.",
           "properties": {
             "applied": {
               "$ref": "#/$defs/partial.TextKey",
@@ -11238,13 +11244,13 @@
             },
             "tick": {
               "$ref": "#/$defs/partial.TextKey",
-              "description": "Text told on each tick of the status."
+              "description": "Text told each time the status takes effect."
             }
           },
           "type": "object"
         },
         "per_tick": {
-          "description": "Amount added to or subtracted from the pool on each tick.",
+          "description": "Amount added to or taken from the pool each time the status takes effect.",
           "maximum": 2147483647,
           "minimum": -2147483647,
           "type": "integer"
@@ -11291,28 +11297,28 @@
         },
         "resource": {
           "$ref": "#/$defs/partial.DefinitionRef",
-          "description": "The pool adjusted on each tick; omitted when multiple pools are listed under ticks."
+          "description": "The pool the status changes each time it takes effect; left out when `ticks` lists several pools."
         },
         "tick_every": {
-          "description": "Seconds between ticks.",
+          "description": "Game seconds between each time the status takes effect.",
           "maximum": 2147483647,
           "minimum": 1,
           "type": "integer"
         },
         "ticks": {
-          "description": "Multiple pools adjusted on each tick, each with its own amount.",
+          "description": "Several pools the status changes each time it takes effect, each with its own amount.",
           "items": {
             "additionalProperties": false,
             "properties": {
               "per_tick": {
-                "description": "Amount added to or subtracted from the pool on each tick.",
+                "description": "Amount added to or taken from the pool each time the status takes effect.",
                 "maximum": 2147483647,
                 "minimum": -2147483647,
                 "type": "integer"
               },
               "resource": {
                 "$ref": "#/$defs/DefinitionRef",
-                "description": "The pool adjusted on each tick."
+                "description": "The pool changed each time."
               }
             },
             "required": [
@@ -11387,12 +11393,12 @@
     },
     "partial.source.TopicDefinition": {
       "additionalProperties": false,
-      "description": "A declared localized topic mapped to its player Boolean knowledge fact.",
+      "description": "A topic the player can learn, with its name and the true-or-false player fact that records knowing it.",
       "properties": {
         "extends": { "$ref": "#/$defs/Key" },
         "fact": {
           "$ref": "#/$defs/partial.DefinitionRef",
-          "description": "The player Boolean knowledge fact it maps to."
+          "description": "The true-or-false player fact that is true once the player knows the topic."
         },
         "name": {
           "$ref": "#/$defs/partial.TextKey",
@@ -11461,7 +11467,7 @@
     },
     "source.ActionDefinition": {
       "additionalProperties": false,
-      "description": "An advertised affordance (04 §19; 06 §20; 21 §7): stable key, name (its localization key), target spec, the portable Command type it resolves to (checked against the command registry when content compiles), presentation priority, required input parameters, policy and accessibility description. Aliases, costs and cooldown hints arrive with the text parser and cost capabilities.",
+      "description": "A button the player can press: its key, name, what it acts on, the command it runs, its place in the list, what the player supplies, the condition it needs and its screen-reader description (04 §19; 06 §20; 21 §7).",
       "properties": {
         "accessibility": {
           "$ref": "#/$defs/TextKey",
@@ -11469,10 +11475,10 @@
         },
         "command": {
           "$ref": "#/$defs/Key",
-          "description": "The portable Command type it resolves to."
+          "description": "The command it runs."
         },
         "input": {
-          "description": "Required input parameters.",
+          "description": "What the player supplies with it.",
           "items": { "$ref": "#/$defs/ActionInputParameter" },
           "type": "array"
         },
@@ -11480,14 +11486,17 @@
           "$ref": "#/$defs/TextKey",
           "description": "The words for its name."
         },
-        "policy": { "$ref": "#/$defs/Policy" },
+        "policy": {
+          "$ref": "#/$defs/Policy",
+          "description": "A condition the player must pass to use the action; while it fails, the action is refused."
+        },
         "priority": {
-          "description": "Presentation priority.",
+          "description": "Its place among the actions offered: higher comes first.",
           "type": "integer"
         },
         "target": {
           "$ref": "#/$defs/TargetSpec",
-          "description": "The target spec."
+          "description": "What the action acts on."
         }
       },
       "required": [
@@ -11544,7 +11553,7 @@
     },
     "source.BleedDefinition": {
       "additionalProperties": false,
-      "description": "An authored body bleed duration, tick cadence and HP loss.",
+      "description": "A body bleed: how long it lasts, how often it bleeds and the HP each bleed costs.",
       "properties": {
         "duration": {
           "description": "How long it lasts, in seconds.",
@@ -11553,14 +11562,14 @@
           "type": "integer"
         },
         "hp_loss": {
-          "description": "HP lost per tick.",
+          "description": "HP lost each time it bleeds.",
           "maximum": 2147483647,
           "minimum": 1,
           "type": "integer"
         },
         "narration": {
           "additionalProperties": false,
-          "description": "Text told as the bleed starts, repeats, ticks and ends.",
+          "description": "Text told as the bleed starts, is applied again, costs HP and ends.",
           "properties": {
             "applied": {
               "$ref": "#/$defs/TextKey",
@@ -11576,7 +11585,7 @@
             },
             "tick": {
               "$ref": "#/$defs/TextKey",
-              "description": "Text told on a tick that costs hit points."
+              "description": "Text told each time it costs hit points."
             }
           },
           "required": [
@@ -11588,7 +11597,7 @@
           "type": "object"
         },
         "tick_every": {
-          "description": "Seconds between ticks.",
+          "description": "Game seconds between bleeds.",
           "maximum": 2147483647,
           "minimum": 1,
           "type": "integer"
@@ -11968,13 +11977,13 @@
           "type": "integer"
         },
         "applies": {
-          "description": "loka-kgd.209: statuses a Drink of this liquid applies to the drinker's body, as an edible's applies; a service serving does not.",
+          "description": "Statuses drinking this liquid gives the drinker, as eating gives an edible's; a drink a service serves does not.",
           "items": { "$ref": "#/$defs/AppliedStatus" },
           "minItems": 1,
           "type": "array"
         },
         "cures": {
-          "description": "Statuses (toolbox rows 1 and G13) a Drink of this liquid ends; a service serving does not.",
+          "description": "Statuses drinking this liquid ends; a drink a service serves does not.",
           "items": { "$ref": "#/$defs/DefinitionRef" },
           "minItems": 1,
           "type": "array"
@@ -11997,7 +12006,7 @@
         },
         "resource": {
           "$ref": "#/$defs/DefinitionRef",
-          "description": "loka-kgd.209: the pool a Drink of this liquid restores, with amount; a service serving does not."
+          "description": "The pool drinking this liquid restores, by amount; a drink a service serves does not."
         },
         "unit_label": {
           "$ref": "#/$defs/TextKey",
@@ -12454,7 +12463,7 @@
         },
         "birth_when": {
           "$ref": "#/$defs/Policy",
-          "description": "Toolbox row W12: while false at an occurrence, the plan births nothing above floor. Its tree may use only all, any, not, population_count, time_window, sky and barrier_state (SCHEMA_VIOLATION otherwise, from the compiler)."
+          "description": "While this is false, the plan adds no members beyond floor; it may use only all, any, not, population_count, time_window, sky and barrier_state."
         },
         "cap": {
           "description": "Most members alive at once: the number of slots.",
@@ -12463,7 +12472,7 @@
           "type": "integer"
         },
         "chance": {
-          "description": "Makes the plan an encounter plan (docs/system/mechanics.md Random encounters, toolbox row 9): each wander-boundary occurrence with an eligible slot draws one uniform(100) and a roll below chance births the first eligible slot. Absent: an RNG-free ecology plan.",
+          "description": "Makes this a random-encounter plan: at each wander time with a free slot, a roll below this percent adds a member; leave it out for a plan with no randomness.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
@@ -12479,7 +12488,7 @@
           "type": "integer"
         },
         "floor": {
-          "description": "Toolbox row W12: slots 1 to floor refill at the plan's next occurrence: a member dying there is due at its death time, not after replacement_delay, and they birth whatever birth_when says. At most day_target; refused with chance (SCHEMA_VIOLATION, from the compiler).",
+          "description": "The first floor slots always refill at the plan's next run, whatever birth_when says and without waiting out replacement_delay; at most day_target, and not with chance.",
           "minimum": 1,
           "type": "integer"
         },
@@ -12489,7 +12498,7 @@
         },
         "hunts": {
           "const": true,
-          "description": "Toolbox row W13: a member in a room holding a character's body holds; else each wander step takes the exit of the characters' fresh trail in the member's room when npcPassage admits it, else wanders as before; characters then leave trails (trail_exit, trail_at, instance scope); needs world.trails."
+          "description": "Members hunt by trail: a member in a room with a character stays; otherwise each wander step follows a character's fresh trail out of the room when it can pass, else wanders as usual; characters then leave trails; needs world.trails."
         },
         "item": {
           "$ref": "#/$defs/DefinitionRef",
@@ -12683,11 +12692,11 @@
         },
         "trail": {
           "const": true,
-          "description": "Toolbox row W13 (mechanics.md Tracks and trails): a member's wander step and C4 flight write the room left's trail_<key>_exit and trail_<key>_at (engine facts, per room); needs world.trails."
+          "description": "Members leave a trail in each room they wander or flee from, which a track check can follow; needs world.trails."
         },
         "walks": {
           "const": true,
-          "description": "Toolbox row W26 (mechanics.md NPCs use doors): the wander step crosses its exit as a walking NPC does (npcPassage with walks): a closed door passes and stays closed, a locked one only for a member holding its key_item (unlocked, opened, closed and locked again); any traverse lock on the exit or enter lock on the room refuses it."
+          "description": "Members pass doors as walking NPCs do: through a closed door, which stays closed, and a locked one only with its key, locking it again; a lock on crossing the exit or on entering the room stops them."
         },
         "wander_interval": {
           "description": "Clock units between wander opportunities.",
@@ -12696,7 +12705,7 @@
         },
         "wander_when": {
           "$ref": "#/$defs/Policy",
-          "description": "Toolbox row W12: while false at a wander boundary, no member wanders. The same leaf limit as birth_when."
+          "description": "While this is false, no member wanders; the same limits as birth_when."
         }
       },
       "required": [
@@ -12937,7 +12946,7 @@
             },
             "survived_fact": {
               "$ref": "#/$defs/DefinitionRef",
-              "description": "Player bool fact (default false) set true when the last step is walked."
+              "description": "A true-or-false player fact, starting false, set true when the last step is walked."
             }
           },
           "required": [
@@ -13068,7 +13077,7 @@
             },
             "trust_fact": {
               "$ref": "#/$defs/DefinitionRef",
-              "description": "Player bool fact (default false) set true when the patrol completes. No other patrol may share it."
+              "description": "A true-or-false player fact, starting false, set true when the patrol completes; no other patrol may share it."
             }
           },
           "required": [
@@ -13395,7 +13404,7 @@
             },
             {
               "additionalProperties": false,
-              "description": "A custom event sent by an event.emit step.",
+              "description": "A custom event sent by an `event.emit` step.",
               "properties": {
                 "custom": {
                   "$ref": "#/$defs/Key",
@@ -13607,7 +13616,7 @@
             },
             {
               "additionalProperties": false,
-              "description": "An active status took effect again, such as poison each tick.",
+              "description": "An active status took effect again, such as poison hurting once more.",
               "properties": {
                 "event": { "const": "status_ticked" },
                 "status": {
@@ -14275,7 +14284,7 @@
           "description": "A condition the player must meet; while it fails, the action is shown unavailable and refused."
         },
         "priority": {
-          "description": "Presentation priority.",
+          "description": "Its place among the actions offered: higher comes first.",
           "type": "integer"
         },
         "reason": {
@@ -14310,7 +14319,7 @@
         },
         "benefit": {
           "$ref": "#/$defs/Step",
-          "description": "Closed paid entitlement, finite meal recovery, provider-owned complete liquid serving (recovery is MV only) or, toolbox row 21, a repair adding up to amount to the wielded weapon's durability fact; or, toolbox row 20b, a claim or cancel of the named commission service's timed escrow order; or, toolbox row 25, a deposit or withdraw of amount between the player's pool and the vault NPC's, mirrored in the account fact, the price being the fee; or, Built rooms S2 to S5, a build, mend or raze of a site's room. One Step whose op is one of these 11 (C3 D5; the compiler refuses any other op, SCHEMA_VIOLATION invalid_value at benefit.op)."
+          "description": "What paying buys, as one step: `entitlement`; `meal`; `drink` (restores movement only); `repair` (adds up to amount to the wielded weapon's durability); `claim` or `cancel` (a commission's order); `deposit` or `withdraw` (moves amount between the player and the vault NPC, the price being the fee); or `build`, `mend` or `raze` (a site's room)."
         },
         "currency": {
           "$ref": "#/$defs/DefinitionRef",
@@ -14356,7 +14365,7 @@
       "description": "An acquired skill with authored display text and a policy for current qualification.",
       "properties": {
         "growth": {
-          "description": "Toolbox row 5 (docs/system/mechanics.md skill growth): strictly increasing use counts reaching levels 2, 3 and so on above the base; the count is the reserved player fact uses_<key>.",
+          "description": "Use counts, each higher than the last, at which the skill reaches levels 2, 3 and on; the count is kept in the player fact uses_<key>.",
           "items": {
             "minimum": 1,
             "type": "integer"
@@ -14367,11 +14376,11 @@
         },
         "hidden": {
           "const": true,
-          "description": "Homestead hs-14 (docs/system/mechanics.md Skill trees): the skill is left out of GameView skills, and of NPC lessons, while its prerequisite fails and it is not acquired. A dialogue choice that teaches it is not offered while it is so left out. A non-hidden skill whose prerequisite or qualification reads a hidden skill, a dialogue policy that reads one, and a dialogue label on a dialogue that teaches one are refused."
+          "description": "Keeps the skill out of the player's list and out of lessons until its prerequisite passes or it is learned, and a dialogue choice that teaches it is not offered meanwhile; a visible skill's prerequisite or qualification and a dialogue's condition may not name it, and a dialogue that teaches it may not have a label."
         },
         "learned": {
           "$ref": "#/$defs/TextKey",
-          "description": "Level-up rush (docs/system/mechanics.md Skill ranks): the authored line for acquiring this skill; GameView carries the key and the presenter tells it."
+          "description": "The line told when the player learns this skill."
         },
         "name": {
           "$ref": "#/$defs/TextKey",
@@ -14379,15 +14388,18 @@
         },
         "prerequisite": {
           "$ref": "#/$defs/Policy",
-          "description": "Homestead hs-11 (docs/system/mechanics.md Skill trees): read for the acquiring actor with no target; skill.acquire is refused while it fails. A skill_compare naming this skill is refused."
+          "description": "A condition the learner must pass, with no target, before the skill can be learned; it may not compare this same skill."
         },
         "profession": {
           "$ref": "#/$defs/TextKey",
-          "description": "Homestead hs-14 (docs/system/book-ui.md Skill tree details): the profession heading this skill is listed under on the Character page."
+          "description": "The profession heading this skill is listed under on the Character page."
         },
-        "qualification": { "$ref": "#/$defs/Policy" },
+        "qualification": {
+          "$ref": "#/$defs/Policy",
+          "description": "A condition the player must pass for a learned skill to work; failing it never unlearns the skill."
+        },
         "ranks": {
-          "description": "Level-up rush (docs/system/mechanics.md Skill ranks): one entry per level, ranks[i] naming level i + 1. Needs growth and exactly growth.length + 1 entries; the compiler enforces both.",
+          "description": "One name per level, the first for level 1; needs growth, and one more entry than growth has.",
           "items": {
             "additionalProperties": false,
             "properties": {
@@ -14511,7 +14523,7 @@
         },
         "narration": {
           "additionalProperties": false,
-          "description": "Text told as the status is applied, ticks and ends.",
+          "description": "Text told as the status is applied, takes effect and ends.",
           "properties": {
             "applied": {
               "$ref": "#/$defs/TextKey",
@@ -14531,7 +14543,7 @@
             },
             "tick": {
               "$ref": "#/$defs/TextKey",
-              "description": "Text told on each tick of the status."
+              "description": "Text told each time the status takes effect."
             }
           },
           "required": [
@@ -14541,7 +14553,7 @@
           "type": "object"
         },
         "per_tick": {
-          "description": "Amount added to or subtracted from the pool on each tick.",
+          "description": "Amount added to or taken from the pool each time the status takes effect.",
           "maximum": 2147483647,
           "minimum": -2147483647,
           "type": "integer"
@@ -14592,28 +14604,28 @@
         },
         "resource": {
           "$ref": "#/$defs/DefinitionRef",
-          "description": "The pool adjusted on each tick; omitted when multiple pools are listed under ticks."
+          "description": "The pool the status changes each time it takes effect; left out when `ticks` lists several pools."
         },
         "tick_every": {
-          "description": "Seconds between ticks.",
+          "description": "Game seconds between each time the status takes effect.",
           "maximum": 2147483647,
           "minimum": 1,
           "type": "integer"
         },
         "ticks": {
-          "description": "Multiple pools adjusted on each tick, each with its own amount.",
+          "description": "Several pools the status changes each time it takes effect, each with its own amount.",
           "items": {
             "additionalProperties": false,
             "properties": {
               "per_tick": {
-                "description": "Amount added to or subtracted from the pool on each tick.",
+                "description": "Amount added to or taken from the pool each time the status takes effect.",
                 "maximum": 2147483647,
                 "minimum": -2147483647,
                 "type": "integer"
               },
               "resource": {
                 "$ref": "#/$defs/DefinitionRef",
-                "description": "The pool adjusted on each tick."
+                "description": "The pool changed each time."
               }
             },
             "required": [
@@ -14695,11 +14707,11 @@
     },
     "source.TopicDefinition": {
       "additionalProperties": false,
-      "description": "A declared localized topic mapped to its player Boolean knowledge fact.",
+      "description": "A topic the player can learn, with its name and the true-or-false player fact that records knowing it.",
       "properties": {
         "fact": {
           "$ref": "#/$defs/DefinitionRef",
-          "description": "The player Boolean knowledge fact it maps to."
+          "description": "The true-or-false player fact that is true once the player knows the topic."
         },
         "name": {
           "$ref": "#/$defs/TextKey",
@@ -15204,7 +15216,7 @@
     },
     "source.facts": {
       "additionalProperties": false,
-      "description": "World and player state tracked by key: booleans, numbers, and strings that remember progress and choices.",
+      "description": "World and player state tracked by key: true-or-false values, words from a list and whole numbers that remember progress and choices.",
       "properties": {
         "facts": {
           "additionalProperties": {
@@ -15225,7 +15237,7 @@
                 "description": "True if the fact has its own value for each NPC, item or detail rather than one value overall."
               },
               "scopes": {
-                "description": "The scope kinds allowed. This kernel accepts exactly one, `player` or `instance`.",
+                "description": "Whose value it is: `player` (one for each player) or `instance` (one for the world); list exactly one.",
                 "items": {
                   "enum": [
                     "player",

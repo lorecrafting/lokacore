@@ -172,7 +172,7 @@ Writes the delivery's game time into an int fact (no maximum, minimum absent or 
 
 ### `event.emit`
 
-Emit a custom event.
+Sends a custom event that reactions can answer.
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
@@ -712,7 +712,7 @@ A story point was reached.
 
 ### `custom_event`
 
-A custom event sent by an event.emit step.
+A custom event sent by an `event.emit` step.
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
@@ -815,7 +815,7 @@ Type: object.
 
 ### `status_ticked`
 
-An active status took effect again, such as poison each tick.
+An active status took effect again, such as poison hurting once more.
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|

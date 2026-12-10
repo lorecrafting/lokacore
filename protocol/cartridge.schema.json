@@ -1231,7 +1231,7 @@
         "bell_cue": {"description":"A line told in the listed rooms when the fact turns true.",
           "type": "object",
           "properties": {
-            "fact": {"description":"The bool fact whose change to true triggers the line.",
+            "fact": {"description":"The true-or-false fact whose change to true triggers the line.",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
             "rooms": {"description":"The rooms where it is told, to anyone there.",
@@ -1256,13 +1256,13 @@
           "description": "Groups of NPCs: member, stay and fight each name a true-or-false fact read at each NPC; wage pays every member amount of a resource every `every` clock units.",
           "type": "object",
           "properties": {
-            "member": {"description":"A bool pair fact, read at each NPC: this NPC is in the player's group.",
+            "member": {"description":"A true-or-false fact kept for each NPC: this NPC is in the player's group.",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
-            "stay": {"description":"A bool pair fact, read at each NPC: the hireling order to stay.",
+            "stay": {"description":"A true-or-false fact kept for each NPC: the hireling's order to stay.",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
-            "fight": {"description":"A bool pair fact, read at each NPC: the hireling order to fight.",
+            "fight": {"description":"A true-or-false fact kept for each NPC: the hireling's order to fight.",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
             "wage": {"description":"Pays each group member from the player's purse on a schedule; a member who cannot be paid leaves the group.",
@@ -1294,10 +1294,10 @@
           "additionalProperties": false
         },
         "mount": {
-          "description": "Riding names a bool pair fact, per subject and scoped to player, read at each NPC with a mount declaration; such an NPC carries its rider.",
+          "description": "Riding names a true-or-false fact kept per player for each NPC that declares a mount; while it is true, that NPC carries the player.",
           "type": "object",
           "properties": {
-            "riding": {"description":"A bool pair fact, per subject and scoped to player: the player rides this NPC.",
+            "riding": {"description":"A true-or-false fact kept per player for each NPC: the player rides this NPC.",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             }
           },
@@ -1346,7 +1346,7 @@
           "additionalProperties": false
         },
         "theft": {
-          "description": "Take may lift an item a living NPC in the actor's room directly holds. The victim notices when the actor's level in skill is below the victim's value of attribute (absent: 0); every other living NPC there that is not blind and the actor's body is not concealed from also sees. Containment alone sets the per_subject instance bool fact stolen true on the item; a seen theft emits custom_event noticed (subject: the thief's body) and says narration.seen, an unseen one narration.unseen.",
+          "description": "Lets Take lift an item a living NPC in the room holds. The victim notices when the thief's level in skill is below the victim's attribute value (0 when it has none), and so does every other living NPC there that is not blind and from whom the thief is not hidden. Every theft sets the item's stolen fact true; a seen theft sends the noticed event (subject: the thief) and tells narration.seen, an unseen one narration.unseen.",
           "type": "object",
           "properties": {
             "skill": {"description":"The victim notices when the actor's level in this skill is below the victim's attribute.",
@@ -1355,10 +1355,10 @@
             "attribute": {"description":"The victim's attribute compared with the actor's skill level. Absent: 0.",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
-            "stolen": {"description":"The per_subject instance bool fact set true on a stolen item.",
+            "stolen": {"description":"A true-or-false fact kept for each item, set true once the item is stolen.",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
-            "noticed": {"description":"Key of the custom event emitted when a theft is seen.",
+            "noticed": {"description":"The custom event sent when a theft is seen.",
               "$ref": "action.schema.json#/$defs/Key"
             },
             "narration": {"description":"Lines told after a theft.",
@@ -1628,9 +1628,9 @@
         },
         "narration": {
           "type": "object",
-          "description": "A player's death lines outside a combat round. player_died: the fall line a bleed or status tick death tells after its tick line (default world.combat.narration.player_died; a drowning tells world.water.drowned instead). woke: told once after every player death, combat included, after the penalty line.",
+          "description": "A player's death lines outside a combat round. player_died: the fall line when a bleed or status kills the player, told after its own line (default world.combat.narration.player_died; a drowning tells world.water.drowned instead). woke: told once after every player death, combat included, after the penalty line.",
           "properties": {
-            "player_died": {"description":"The fall line a bleed or status tick death tells after its tick line.",
+            "player_died": {"description":"The fall line when a bleed or status kills the player, told after its own line.",
               "$ref": "text.schema.json#/$defs/TextKey"
             },
             "woke": {"description":"Told once after every player death, after the penalty line.",
@@ -1750,7 +1750,7 @@
             "ally_volley_one": {"description":"Swings: the summary line before an ally's strike line when its profile makes more than one swing and exactly one hit; binds count and hits. No key, no line.",
               "$ref": "text.schema.json#/$defs/TextKey"
             },
-            "player_died": {"description":"Told when the player falls in a combat round; also the default fall line for tick deaths.",
+            "player_died": {"description":"Told when the player falls in a combat round; also the default fall line when a bleed or status kills the player.",
               "$ref": "text.schema.json#/$defs/TextKey"
             },
             "npc_died": {"description":"Told when an NPC falls in a combat round.",
@@ -1921,7 +1921,7 @@
           }
         }
       ],
-      "description": "Cartridge-owned attack profile, round interval, position multipliers and combat narration keys. Compiler and loader enforce its executable capability and death-setting dependencies."
+      "description": "How fights run: the player's unarmed attack, the time between rounds, damage multipliers for a sleeping or fleeing player, and the combat lines; needs combat turned on and death settings."
     },
     "DeathCredit": {
       "type": "object",
@@ -1932,7 +1932,7 @@
         "room": {"description":"Its authored room.",
           "$ref": "identity.schema.json#/$defs/DefinitionRef"
         },
-        "fact": {"description":"The player Boolean fact with false default.",
+        "fact": {"description":"The player's true-or-false fact, starting false, that the kill sets true.",
           "$ref": "identity.schema.json#/$defs/DefinitionRef"
         }
       },
@@ -1964,7 +1964,7 @@
           }
         }
       ],
-      "description": "Finite authored death credit linking one local attackable NPC, its authored room and a player Boolean fact with false default. Compiler and loader enforce references and unique NPC/fact ownership."
+      "description": "Sets a player's true-or-false fact true when the player kills this NPC in its room; needs combat, and each NPC and each fact has at most one credit."
     },
     "SkillDefinition": {
       "type": "object",
@@ -1979,14 +1979,15 @@
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "qualification": {
-          "$ref": "policy.schema.json#/$defs/Policy"
+          "$ref": "policy.schema.json#/$defs/Policy",
+          "description": "A condition the player must pass for a learned skill to work; failing it never unlearns the skill."
         },
         "prerequisite": {
           "$ref": "policy.schema.json#/$defs/Policy",
-          "description": "Homestead hs-11 (docs/system/mechanics.md Skill trees): read for the acquiring actor with no target; skill.acquire is refused while it fails. A skill_compare naming this skill is refused."
+          "description": "A condition the learner must pass, with no target, before the skill can be learned; it may not compare this same skill."
         },
         "growth": {
-          "description": "Toolbox row 5 (docs/system/mechanics.md skill growth): strictly increasing use counts reaching levels 2, 3 and so on above the base; the count is the reserved player fact uses_<key>.",
+          "description": "Use counts, each higher than the last, at which the skill reaches levels 2, 3 and on; the count is kept in the player fact uses_<key>.",
           "type": "array",
           "items": {
             "type": "integer",
@@ -1997,14 +1998,14 @@
         },
         "profession": {
           "$ref": "text.schema.json#/$defs/TextKey",
-          "description": "Homestead hs-14 (docs/system/book-ui.md Skill tree details): the profession heading this skill is listed under on the Character page."
+          "description": "The profession heading this skill is listed under on the Character page."
         },
         "learned": {
           "$ref": "text.schema.json#/$defs/TextKey",
-          "description": "Level-up rush (docs/system/mechanics.md Skill ranks): the authored line for acquiring this skill; GameView carries the key and the presenter tells it."
+          "description": "The line told when the player learns this skill."
         },
         "ranks": {
-          "description": "Level-up rush (docs/system/mechanics.md Skill ranks): one entry per level, ranks[i] naming level i + 1. Needs growth and exactly growth.length + 1 entries; the compiler enforces both.",
+          "description": "One name per level, the first for level 1; needs growth, and one more entry than growth has.",
           "type": "array",
           "items": {
             "type": "object",
@@ -2026,7 +2027,7 @@
         },
         "hidden": {
           "const": true,
-          "description": "Homestead hs-14 (docs/system/mechanics.md Skill trees): the skill is left out of GameView skills, and of NPC lessons, while its prerequisite fails and it is not acquired. A dialogue choice that teaches it is not offered while it is so left out. A non-hidden skill whose prerequisite or qualification reads a hidden skill, a dialogue policy that reads one, and a dialogue label on a dialogue that teaches one are refused."
+          "description": "Keeps the skill out of the player's list and out of lessons until its prerequisite passes or it is learned, and a dialogue choice that teaches it is not offered meanwhile; a visible skill's prerequisite or qualification and a dialogue's condition may not name it, and a dialogue that teaches it may not have a label."
         }
       },
       "required": [
@@ -2068,7 +2069,7 @@
         "name": {"description":"The words for its name.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
-        "fact": {"description":"The player Boolean knowledge fact it maps to.",
+        "fact": {"description":"The true-or-false player fact that is true once the player knows the topic.",
           "$ref": "identity.schema.json#/$defs/DefinitionRef"
         }
       },
@@ -2090,7 +2091,7 @@
           }
         }
       ],
-      "description": "A declared localized topic mapped to its player Boolean knowledge fact."
+      "description": "A topic the player can learn, with its name and the true-or-false player fact that records knowing it."
     },
     "ReplenishPlan": {
       "description": "A periodic restocking rule that transfers items from a source container to a destination up to a target count. Runs repeatedly on a timer to keep shops or containers supplied.",
@@ -2207,7 +2208,7 @@
           "minimum": 1
         },
         "chance": {
-          "description": "Makes the plan an encounter plan (docs/system/mechanics.md Random encounters, toolbox row 9): each wander-boundary occurrence with an eligible slot draws one uniform(100) and a roll below chance births the first eligible slot. Absent: an RNG-free ecology plan.",
+          "description": "Makes this a random-encounter plan: at each wander time with a free slot, a roll below this percent adds a member; leave it out for a plan with no randomness.",
           "type": "integer",
           "minimum": 1,
           "maximum": 100
@@ -2358,29 +2359,29 @@
           "additionalProperties": false
         },
         "floor": {
-          "description": "Toolbox row W12: slots 1 to floor refill at the plan's next occurrence: a member dying there is due at its death time, not after replacement_delay, and they birth whatever birth_when says. At most day_target; refused with chance (SCHEMA_VIOLATION, from the compiler).",
+          "description": "The first floor slots always refill at the plan's next run, whatever birth_when says and without waiting out replacement_delay; at most day_target, and not with chance.",
           "type": "integer",
           "minimum": 1
         },
         "birth_when": {
-          "description": "Toolbox row W12: while false at an occurrence, the plan births nothing above floor. Its tree may use only all, any, not, population_count, time_window, sky and barrier_state (SCHEMA_VIOLATION otherwise, from the compiler).",
+          "description": "While this is false, the plan adds no members beyond floor; it may use only all, any, not, population_count, time_window, sky and barrier_state.",
           "$ref": "policy.schema.json#/$defs/Policy"
         },
         "wander_when": {
-          "description": "Toolbox row W12: while false at a wander boundary, no member wanders. The same leaf limit as birth_when.",
+          "description": "While this is false, no member wanders; the same limits as birth_when.",
           "$ref": "policy.schema.json#/$defs/Policy"
         },
         "walks": {
           "const": true,
-          "description": "Toolbox row W26 (mechanics.md NPCs use doors): the wander step crosses its exit as a walking NPC does (npcPassage with walks): a closed door passes and stays closed, a locked one only for a member holding its key_item (unlocked, opened, closed and locked again); any traverse lock on the exit or enter lock on the room refuses it."
+          "description": "Members pass doors as walking NPCs do: through a closed door, which stays closed, and a locked one only with its key, locking it again; a lock on crossing the exit or on entering the room stops them."
         },
         "trail": {
           "const": true,
-          "description": "Toolbox row W13 (mechanics.md Tracks and trails): a member's wander step and C4 flight write the room left's trail_<key>_exit and trail_<key>_at (engine facts, per room); needs world.trails."
+          "description": "Members leave a trail in each room they wander or flee from, which a track check can follow; needs world.trails."
         },
         "hunts": {
           "const": true,
-          "description": "Toolbox row W13: a member in a room holding a character's body holds; else each wander step takes the exit of the characters' fresh trail in the member's room when npcPassage admits it, else wanders as before; characters then leave trails (trail_exit, trail_at, instance scope); needs world.trails."
+          "description": "Members hunt by trail: a member in a room with a character stays; otherwise each wander step follows a character's fresh trail out of the room when it can pass, else wanders as usual; characters then leave trails; needs world.trails."
         }
       },
       "required": [
@@ -2451,7 +2452,7 @@
       ]
     },
     "BleedDefinition": {
-      "description": "An authored body bleed duration, tick cadence and HP loss.",
+      "description": "A body bleed: how long it lasts, how often it bleeds and the HP each bleed costs.",
       "examples": [
         {
           "key": "bleeding",
@@ -2476,17 +2477,17 @@
           "minimum": 1,
           "maximum": 2147483647
         },
-        "tick_every": {"description":"Seconds between ticks.",
+        "tick_every": {"description":"Game seconds between bleeds.",
           "type": "integer",
           "minimum": 1,
           "maximum": 2147483647
         },
-        "hp_loss": {"description":"HP lost per tick.",
+        "hp_loss": {"description":"HP lost each time it bleeds.",
           "type": "integer",
           "minimum": 1,
           "maximum": 2147483647
         },
-        "narration": {"description":"Text told as the bleed starts, repeats, ticks and ends.",
+        "narration": {"description":"Text told as the bleed starts, is applied again, costs HP and ends.",
           "type": "object",
           "properties": {
             "applied": {"description":"Text told when the bleed first starts on a body.",
@@ -2495,7 +2496,7 @@
             "refreshed": {"description":"Text told when the bleed is applied again while already active.",
               "$ref": "text.schema.json#/$defs/TextKey"
             },
-            "tick": {"description":"Text told on a tick that costs hit points.",
+            "tick": {"description":"Text told each time it costs hit points.",
               "$ref": "text.schema.json#/$defs/TextKey"
             },
             "expired": {"description":"Text told when the bleed ends by running out.",
@@ -2668,24 +2669,24 @@
           ],
           "description": "How long the status lasts in seconds, or permanent until cured."
         },
-        "tick_every": {"description":"Seconds between ticks.",
+        "tick_every": {"description":"Game seconds between each time the status takes effect.",
           "type": "integer",
           "minimum": 1,
           "maximum": 2147483647
         },
-        "resource": {"description":"The pool adjusted on each tick; omitted when multiple pools are listed under ticks.",
+        "resource": {"description":"The pool the status changes each time it takes effect; left out when `ticks` lists several pools.",
           "$ref": "identity.schema.json#/$defs/DefinitionRef"
         },
         "ticks": {
-          "description": "Multiple pools adjusted on each tick, each with its own amount.",
+          "description": "Several pools the status changes each time it takes effect, each with its own amount.",
           "type": "array",
           "items": {
             "type": "object",
             "properties": {
-              "resource": {"description":"The pool adjusted on each tick.",
+              "resource": {"description":"The pool changed each time.",
                 "$ref": "identity.schema.json#/$defs/DefinitionRef"
               },
-              "per_tick": {"description":"Amount added to or subtracted from the pool on each tick.",
+              "per_tick": {"description":"Amount added to or taken from the pool each time the status takes effect.",
                 "type": "integer",
                 "minimum": -2147483647,
                 "maximum": 2147483647
@@ -2704,18 +2705,18 @@
           "type": "integer",
           "minimum": -2147483647,
           "maximum": 2147483647,
-          "description": "Amount added to or subtracted from the pool on each tick."
+          "description": "Amount added to or taken from the pool each time the status takes effect."
         },
         "name": {"description":"The words for its name.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
-        "narration": {"description":"Text told as the status is applied, ticks and ends.",
+        "narration": {"description":"Text told as the status is applied, takes effect and ends.",
           "type": "object",
           "properties": {
             "applied": {"description":"Text told when the status is applied.",
               "$ref": "text.schema.json#/$defs/TextKey"
             },
-            "tick": {"description":"Text told on each tick of the status.",
+            "tick": {"description":"Text told each time the status takes effect.",
               "$ref": "text.schema.json#/$defs/TextKey"
             },
             "expired": {

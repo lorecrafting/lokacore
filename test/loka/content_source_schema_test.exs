@@ -5,15 +5,12 @@ defmodule Loka.ContentSourceSchemaTest do
   # generator's output; kernel/ts/test/source_schema.test.ts validates the corpus with them.
   @dir "schemas/source"
 
-  # The kinds prologue Part 1 uses (loka-wfrgk.102): their help texts are the editor's field help.
-  # Spec cites and internal names an author cannot use: sections, decisions, toolbox rows, docs, issues.
+  # Every source kind's help texts are Build's field help (loka-wfrgk.102). Spec cites and internal
+  # names an author cannot use: sections, decisions, toolbox rows, docs, issues.
   @jargon ~r/§|ADR-|(?i:toolbox row|\brow \d|\btrap \d|\bpass-\d)|@\d|\bmix loka|(?i:balance tool)|\bstatus\.apply|\brefuses [a-z]+_[a-z_]+|\bcompiler\b|\bbytes\b|\bnamespaced\b|\badded then\b|\bversioned\b|\b[A-Z]\d[A-Z]\b|\bRNG\b|SHA-|^[(a-z\d]|schema\.json|\b[A-Z]+_[A-Z_]+\b|\.md\b|\bloka-|\bAPI\d|\b[A-Z]{1,2}\d+(\.\d+)?\b|\b[A-Z][a-z]+[A-Z]\w*/u
 
-  @plain ~w(source.rooms source.npcs source.items source.reactions source.ScriptedAction
-            source.dialogues source.scenes source.facts source.quests source.cartridge
-            source.cutscene source.behaviours source.resources source.attributes
-            source.layout source.text source.barriers source.structures source.emotes
-            source.statuses source.replenish)
+  # Engine words for what an author sees as game seconds, a status taking effect, a true-or-false fact.
+  @engine ~r/\b(?i:payload|ticks?|logical|kernels?|compil\w*|emit\w*|bool(ean)?s?)\b/u
 
   test "schemas/source matches the generator byte for byte" do
     on_disk = Map.new(File.ls!(@dir), &{&1, File.read!(Path.join(@dir, &1))})
@@ -23,19 +20,18 @@ defmodule Loka.ContentSourceSchemaTest do
   end
 
   # Break: a field the editor offers with no help line, or help (a field's, a kind's or an
-  # option's) citing the spec or an internal name instead of saying what it does.
-  test "every field of the Part 1 kinds has a plain description" do
+  # option's) citing the spec, an internal name or an engine word instead of saying what it does.
+  test "every field of every source kind has a plain description" do
     defs = Jason.decode!(Loka.Content.source_schema()["defs.schema.json"])["$defs"]
+    kinds = for {"source." <> _ = n, _} <- defs, do: n
 
     bad =
-      for name <- reach(@plain, defs, MapSet.new()),
+      for name <- reach(kinds, defs, MapSet.new()),
           not String.starts_with?(name, "partial."),
           {path, why} <- gaps(defs[name], name),
           do: "#{path}: #{why}"
 
     assert bad == []
-    assert is_binary(defs["source.areas"]["description"])
-    refute defs["source.areas"]["description"] =~ @jargon
   end
 
   defp reach([], _defs, seen), do: Enum.sort(seen)
@@ -69,8 +65,18 @@ defmodule Loka.ContentSourceSchemaTest do
         do: g
   end
 
-  defp jargon(d, path) when is_binary(d),
-    do: if(d =~ @jargon, do: [{path, "cites the spec: #{d}"}], else: [])
+  # A `code` span is a value the author types (`bool`, `event.emit`); a closing `(NN §M)` cite stays
+  # until the system graph reads cites elsewhere (loka-wfrgk.102.1).
+  defp jargon(d, path) when is_binary(d) do
+    t =
+      d |> String.replace(~r/`[^`]*`/u, "") |> String.replace(~r/ \(\d\d[a-z]? §[^)]*\)\.?$/u, "")
+
+    cond do
+      t =~ @jargon -> [{path, "cites the spec: #{d}"}]
+      t =~ @engine -> [{path, "engine word: #{d}"}]
+      true -> []
+    end
+  end
 
   defp jargon(_, _), do: []
 

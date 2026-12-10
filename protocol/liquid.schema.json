@@ -100,14 +100,14 @@
           "maximum": 2147483647
         },
         "cures": {
-          "description": "Statuses (toolbox rows 1 and G13) a Drink of this liquid ends; a service serving does not.",
+          "description": "Statuses drinking this liquid ends; a drink a service serves does not.",
           "type": "array",
           "items": {
             "$ref": "identity.schema.json#/$defs/DefinitionRef"
           },
           "minItems": 1
         },
-        "resource": {"description":"loka-kgd.209: the pool a Drink of this liquid restores, with amount; a service serving does not.",
+        "resource": {"description":"The pool drinking this liquid restores, by amount; a drink a service serves does not.",
           "$ref": "identity.schema.json#/$defs/DefinitionRef"
         },
         "amount": {"description":"The capped restore of one Drink.",
@@ -116,7 +116,7 @@
           "maximum": 2147483647
         },
         "applies": {
-          "description": "loka-kgd.209: statuses a Drink of this liquid applies to the drinker's body, as an edible's applies; a service serving does not.",
+          "description": "Statuses drinking this liquid gives the drinker, as eating gives an edible's; a drink a service serves does not.",
           "type": "array",
           "items": {
             "$ref": "entity.schema.json#/$defs/AppliedStatus"

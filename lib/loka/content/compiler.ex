@@ -31,7 +31,7 @@ defmodule Loka.Content.Compiler do
   ]
   @facts_file %{
     "description" =>
-      "World and player state tracked by key: booleans, numbers, and strings that remember progress and choices.",
+      "World and player state tracked by key: true-or-false values, words from a list and whole numbers that remember progress and choices.",
     "type" => "object",
     "properties" => %{"facts" => %{"type" => "object", "additionalProperties" => %{}}},
     "required" => ["facts"],

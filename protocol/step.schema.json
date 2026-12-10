@@ -429,7 +429,7 @@
           "additionalProperties": false
         },
         {
-          "description": "Emit a custom event.",
+          "description": "Sends a custom event that reactions can answer.",
           "type": "object",
           "properties": {
             "op": {
