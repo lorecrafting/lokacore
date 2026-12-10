@@ -1,4 +1,4 @@
-// size: allow 725, the write path's guard, journal, /new, /move and /delete (a cutscene's .cut included) cases share the tree helper above them
+// size: allow 730, the write path's guard, journal, /new, /move and /delete (a cutscene's .cut included) cases share the tree helper above them
 // The editor's write path (docs/system/cartridge.md#author-preview): the one path guard, the Host
 // and Origin checks, the whole-file `was`, the journal and undo, on controlled source trees.
 import assert from 'node:assert/strict';
@@ -196,18 +196,22 @@ test('ops write the house format and keep integer-like keys; a path into a proto
   assert.equal(ok.body.sha256, sha256(bytes));
 });
 
-test('an area file reads, changes and journals by its areas/ path', async (t) => {
-  // Break: the guard or the journal dropping or flattening the areas/<area>/ prefix (S2's layout).
+test('an area file reads, changes and journals by its areas/ path, naming each field once', async (t) => {
+  // Break: the guard or the journal dropping or flattening the areas/<area>/ prefix (S2's layout);
+  // or the journal saying only `change <file>`, so Recent cannot name the field changed (F11.3).
   const { ask, src } = await tree(t);
   const file = 'areas/north/rooms/gate.json';
   mkdirSync(join(src, 'areas/north/rooms'), { recursive: true });
   writeFileSync(join(src, file), ROOM);
   const got = (await ask(`/source?file=${file}`)).body;
   assert.deepEqual([got.kind, got.key, got.area], ['rooms', 'gate', 'north']);
-  const sent = { file, was: sha256(ROOM), ops: [{ path: ['name'], value: 'Gate' }] };
-  assert.equal((await ask('/change', sent)).status, 200);
-  const journal = (await ask('/journal')).body;
-  assert.deepEqual(journal.find((e: { by: string }) => e.by === 'editor').files, [file]);
+  const name = { path: ['name'], value: 'Gate' };
+  const ops = [name, { path: ['exits', 'n'], value: 'b' }, name];
+  assert.equal((await ask('/change', { file, was: sha256(ROOM), ops })).status, 200);
+  const { files, what } = (await ask('/journal')).body.find(
+    (e: { by: string }) => e.by === 'editor',
+  );
+  assert.deepEqual([files, what], [[file], `change ${file} name exits`]);
 });
 
 test('a delete touches layout.json only when it holds the room', async (t) => {
@@ -558,7 +562,9 @@ test('/new refuses a name that is a flag before it runs anything, and journals w
   t.after(() => (process.env.PATH = path));
   const from = { room: 'a', direction: 'North' };
   // Break: also an area that climbs out of the cartridge (`--area ../x`), or a template read as a flag.
-  for (const odd of [{ name: '--cwd' }, { from }, { area: '../x' }, { extends: '--cwd' }])
+  // Break (loka-hcnlh.136): a bare room `from` taken for a room, or a cutscene's from that is no key.
+  const odds = [{ from: 'a' }, { kind: 'cutscene', from }, { kind: 'cutscene', from: '--cwd' }];
+  for (const odd of [{ name: '--cwd' }, { from }, { area: '../x' }, { extends: '--cwd' }, ...odds])
     assert.equal((await ask('/new', { kind: 'room', name: 'b', ...odd })).status, 400);
   assert.equal(existsSync(join(bin, 'mise.ran')), false);
   // Break: loka.new's refusal answered as another status, or by other words than its last line.
@@ -588,6 +594,9 @@ test('/new refuses a name that is a flag before it runs anything, and journals w
   const from2 = { room: 'gate', direction: 'north' };
   const hall = await ask('/new', { kind: 'room', name: 'hall', from: from2 });
   assert.deepEqual(hall.body.files, ['areas/north/rooms/gate.json', 'rooms/hall.json']);
+  // Break (loka-hcnlh.136): a cutscene's room not passed as `--from <room>` (the stub writes $8).
+  const cut = await ask('/new', { kind: 'cutscene', name: 'intro', from: 'yard' });
+  assert.ok(cut.body.files.includes('areas/north/rooms/yard.json'), JSON.stringify(cut.body));
   // Break: area not passed as --area, or its new folder left out of the journal, so undo keeps it.
   const den = await ask('/new', { kind: 'room', name: 'den', area: 'south' });
   assert.deepEqual([den.status, den.body.files], [200, ['areas/south/rooms/den.json']]);

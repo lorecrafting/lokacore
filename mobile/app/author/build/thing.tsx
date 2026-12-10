@@ -9,7 +9,7 @@ import { space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { known, pen } from './room.tsx';
 import { ed, foot, io, refusal, row, run } from './roomedit.tsx';
-import { ordered } from './refs.ts';
+import { nameOf, ordered } from './refs.ts';
 import { field } from './world.tsx';
 import { act, sheets } from './sheet.tsx';
 import { turned } from './choices.tsx';
@@ -74,6 +74,11 @@ export function referrers(file: string) {
 const refOf = (dir: Dir, key: string) =>
   known.nodes.find((n) => n.kind === nodeOf(dir) && n.ref.endsWith(`/${key}`))?.ref;
 const fileOf = (dir: Dir, key: string) => known.files[refOf(dir, key) ?? ''];
+/** A `kind`'s `key` in words (loka-hcnlh.131): its name, else the key. */
+const named = (kind: string, key: string) => {
+  const ref = known.nodes.find((n) => n.kind === kind && n.ref.endsWith(`/${key}`))?.ref;
+  return ref ? nameOf(ref, known.story, known.rooms) : key;
+};
 function body(dir: Dir, key: string) {
   const file = fileOf(dir, key);
   const d = file && doc(file);
@@ -96,7 +101,7 @@ function body(dir: Dir, key: string) {
     <Text
       key="summary"
       style={text}
-    >{`${WORDS.holder[now.kind] ?? now.kind} · ${String(now.key ?? '')}`}</Text>,
+    >{`${WORDS.holder[now.kind] ?? now.kind} · ${now.key === undefined ? '' : named(now.kind, String(now.key))}`}</Text>,
     now.kind === 'template' ? null : holderForm(dir, key, file, now),
     <View key="acts" style={row}>
       {now.key === undefined ? null : act(WORDS.unput, () => void run(() => ed.unput(file, dir)))}
@@ -163,12 +168,12 @@ function holderForm(dir: Dir, key: string, file: string, now: { kind: string; ke
 }
 
 sheets.npc = {
-  title: (key) => key,
+  title: (key) => named('npc', key),
   body: (key) => [inspected(fileOf('npcs', key), refOf('npcs', key)), body('npcs', key)],
   file: (key) => fileOf('npcs', key),
 };
 sheets.item = {
-  title: (key) => key,
+  title: (key) => named('item', key),
   body: (key) => [inspected(fileOf('items', key), refOf('items', key)), body('items', key)],
   file: (key) => fileOf('items', key),
 };

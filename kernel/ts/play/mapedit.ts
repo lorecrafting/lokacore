@@ -177,16 +177,16 @@ export async function create(
   nodes: { kind: string; ref: string }[],
   templates: string[],
   named = '',
+  room?: string, // a cutscene's: it plays on entering the room the player stands in (loka-hcnlh.136)
 ) {
-  const one = kind.replace(/(us)es$|s$/, '$1');
   const fixed = kind === 'outline' || kind === 'layout';
   const name = fixed
     ? kind
     : NAMED.includes(kind)
       ? named.trim()
-      : freeKey(one, nodeOf(kind), nodes, templates);
+      : freeKey(kind.replace(/(us)es$|s$/, '$1'), nodeOf(kind), nodes, templates);
   if (!name) return '';
-  const { ok, told } = await io.post('new', { kind, name });
+  const { ok, told } = await io.post('new', { kind, name, ...(room && { from: room }) });
   if (!ok) no(said(told));
   const made = (told as { files: string[] }).files.some((f) => f !== 'cartridge.json'); // not a capability merge
   if (!made) no(`${name} already exists`); // the starter reran on its file

@@ -1,6 +1,6 @@
 // npm run test:world (loka-hcnlh.129), the 6.7 gate: from a blank world, authored through Build only
 // (no panel, no file write), played and reloaded. The cases share one page and run in order.
-// size: allow 310, the gate's cases share one page, run in order and share its helpers
+// size: allow 315, the gate's cases share one page, run in order and share its helpers
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -54,10 +54,11 @@ async function find(key: string, kind: string) {
     assert.ok(i < 4, `${key} in the palette`); // mutate-skip: a retry bound
   }
 }
-/** The sheet of file `rel`, opened from Contents. */
+/** The sheet of file `rel`, opened from Contents: titled by its key while unnamed (loka-hcnlh.131). */
 async function opened(rel: string) {
   await contents(rel);
-  await sheet(p).getByRole('heading', { name: rel }).waitFor();
+  const key = rel.slice(rel.lastIndexOf('/') + 1, -'.json'.length);
+  await sheet(p).getByRole('heading', { name: key, exact: true }).waitFor();
 }
 /** The player's numbers on the Character page, then back to the room. */
 async function character() {
@@ -181,7 +182,7 @@ test('a resource is made and its numbers set', CASE, async () => {
   await p.getByRole('textbox', { name: 'key or words' }).fill('resource_1');
   await button('Find').click();
   await button(/^resources\.json:\d+$/).click();
-  await sheet(p).getByRole('heading', { name: 'resources.json' }).waitFor();
+  await sheet(p).getByRole('heading', { name: 'resources', exact: true }).waitFor(); // a World file: its key
   await sheet(p).getByRole('button', { name: 'resources', exact: true }).click();
   await sheet(p).getByRole('button', { name: 'resource_1', exact: true }).click();
   const start = sheet(p).getByRole('textbox', { name: 'start' });
@@ -249,6 +250,11 @@ test('a cutscene and a reaction are made', CASE, async () => {
     () => contents('New cutscene'),
     () => has('scenes/cutscene_1.cut'),
     'the .cut',
+  );
+  // Breaks (loka-hcnlh.136): New cutscene not playing on entering a room (on.entered)
+  assert.ok(
+    yard('scenes/cutscene_1.json').on.entered,
+    JSON.stringify(yard('scenes/cutscene_1.json')),
   );
   const rule = 'reactions/reaction_1.json';
   await wrote(

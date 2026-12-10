@@ -9,7 +9,7 @@ import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import * as map from '../../../../kernel/ts/play/map.ts';
 import { M } from '../../../../kernel/ts/play/map.ts';
 import { freeKey } from '../../../../kernel/ts/play/mapedit.ts';
-import { glyph, mapKey, named } from './mapcontrols.tsx';
+import { glyph, mapKey, named, titled } from './mapcontrols.tsx';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { known } from './room.tsx';
@@ -29,7 +29,7 @@ const WORDS = {
   in: { glyph: '+', name: 'Zoom in' },
   fit: { glyph: '⤢', name: 'Fit' },
   unplaced: (n: number) => `Unplaced (${n}):`,
-  selected: (key: string) => `${key} — selected`,
+  selected: (name: string) => `${name} — selected`,
   go: 'Go there',
   sheet: 'Sheet',
   grow: (dir: string) => `New room ${dir}`,
@@ -41,8 +41,8 @@ const WORDS = {
   move: 'Move…',
   area: 'Area…',
   cancel: 'Cancel',
-  joining: (key: string) => `${key} — tap a room to join`,
-  moving: (key: string) => `${key} — tap an empty cell`,
+  joining: (name: string) => `${name} — tap a room to join`,
+  moving: (name: string) => `${name} — tap an empty cell`,
   self: 'Tap another room to join',
 };
 
@@ -269,7 +269,7 @@ function room(s: Seen, r: map.MapRoom) {
     <Pressable
       key={r.key}
       accessibilityRole="button"
-      accessibilityLabel={map.name(r, marks)}
+      accessibilityLabel={map.name({ ...r, title: titled(r) }, marks)}
       accessibilityState={{ selected: marks.selected }}
       onPress={() => panned || (mode === 'join' ? join(r) : mode === 'move' || pick(r.key))}
       style={{
@@ -292,7 +292,7 @@ function room(s: Seen, r: map.MapRoom) {
         }}
       >
         <Text style={{ ...type.label, color: ink(marks.selected ? 'bg' : 'fg') }}>
-          {map.label(r.key, s.v.zoom)?.text}
+          {map.label(titled(r), s.v.zoom)?.text}
         </Text>
       </View>
     </Pressable>
@@ -390,7 +390,7 @@ function bar(r: map.MapRoom | undefined) {
         aria-live="polite"
         style={{ ...type.label, color: ink('fg'), paddingHorizontal: space.md }}
       >
-        {words(selected!)}
+        {words(r ? titled(r) : selected!)}
       </Text>
       {mode === 'area' && moveTo(r!)}
       <View style={row}>
@@ -434,7 +434,7 @@ function body() {
       <View key="unplaced" style={row}>
         <Text style={{ ...type.label, color: ink('dim') }}>{WORDS.unplaced(unplaced.length)}</Text>
         {unplaced.map((r) =>
-          act(r.key, () => pick(r.key), undefined, `unplaced ${r.key}`, r.key === selected),
+          act(titled(r), () => pick(r.key), undefined, `unplaced ${r.key}`, r.key === selected),
         )}
       </View>
     ) : null,

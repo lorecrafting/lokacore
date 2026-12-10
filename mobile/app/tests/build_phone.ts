@@ -42,11 +42,14 @@ test(
     const plus = ground(p).getByRole('button', { name: /^New room / });
     const g = (await ground(p).boundingBox())!;
     const off: string[] = [];
-    for (const key of ['sapper_cellar', 'drain']) {
+    for (const [key, title] of [
+      ['sapper_cellar', "Sappers' Cellar"],
+      ['drain', 'The Drain'],
+    ]) {
       await ground(p)
         .getByRole('button', { name: new RegExp(`^${key}, `) })
         .click();
-      await p.getByText(`${key} — selected`).waitFor();
+      await p.getByText(`${title} — selected`).waitFor();
       for (const b of await plus.all()) {
         const r = (await b.boundingBox())!;
         // no slack (F3.1): the map lays out inside the ground's 1 px rule, so a ＋ in its last

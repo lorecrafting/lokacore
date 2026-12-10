@@ -193,6 +193,21 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   pools, quests and facts.`, Why `Why each action or conversation here is offered or not.`, Step
   `What the last step changed, and every rule that looked.`, Numbers `Balance reports for pools,
   levels and fights.`, Worlds `Switch to another world, or make a new one.`
+- Names, not keys or paths (loka-hcnlh.131, audit F3.2, F4.2, F5.4, F11.3, F14.3). A thing's name
+  is its written name or room title, else its key; never a ref, a path or `~`. Rule: [Book UI,
+  Author mode](../system/book-ui.md#author-mode-dev-only).
+  - `mapcontrols.tsx` `titled`: a map box, the bar and an unplaced chip show the room's title, or
+    `<key> · unwritten`; `map.tsx` `selected`, `joining`, `moving` take that name
+    (`The Gate — selected`).
+  - `refs.ts` `nameKind`: `<name> (<kind>)`, a sheet's head and a Referred to by row
+    (`Old Bram (npc)`); a file extending it is `<name> (extends)`; a referrer outside any defined
+    file is `<key> (<kind>)`.
+  - `generic.tsx`, `thing.tsx` sheet titles and the Person/Item summary (`Room · <name>`): the name.
+  - `recent.tsx`: a row is `HH:MM · <name>: <what>`; `<what>` is `<fields> changed` (`name, exits
+    changed`), `new`, `deleted`, `moved`, `renamed`, `undone`, `changed outside` or `changed`.
+    `you ·` and `from <file>` are gone. `notUndone`: `<name> changed since; not undone.`
+  - `rules.tsx` `in`: an item's location picks `In a room`, `Carried by a person`, `Inside an
+    item`, `Copy source only` (were `room`, `npc`, `item`, `template`).
 
 ## Settled
 

@@ -3,6 +3,7 @@
 import { Text, View } from 'react-native';
 import { space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
+import { nameKind, refOf, stem } from './refs.ts';
 import { known } from './room.tsx';
 import { inRow } from './roomedit.tsx';
 
@@ -13,11 +14,12 @@ const WORDS = {
   unreached: 'unreached from the start',
 };
 
-/** A sheet's head, as the panel inspector's: the ref its file defines (a World file, the file), how
+/** A sheet's head, as the panel inspector's: `<name> (<kind>)` of the ref its file defines (a World
+ * file, its name: never a raw ref or a path, loka-hcnlh.131), how
  * many unwritten and diagnostics the last /story counted there, and unreached from the start. */
 export function inspected(
   file?: string,
-  ref = file && Object.keys(known.files).find((r) => known.files[r] === file), // a bundle member's: its caller's
+  ref = file && refOf(file, known.files), // a bundle member's: its caller's
 ) {
   const s = known.story;
   if (!s || !(file || ref)) return null; // a bundle member has a ref and no file of its own
@@ -29,7 +31,7 @@ export function inspected(
   const dim = { ...inRow, color: ink('dim') };
   return (
     <View key="inspected" style={{ paddingHorizontal: space.md /* mutate-skip: layout */ }}>
-      <Text style={dim}>{ref || file}</Text>
+      <Text style={dim}>{ref ? nameKind(ref, s, known.rooms) : stem(file!)}</Text>
       {ref ? <Text style={dim}>{WORDS.counts(todo, diagnostics)}</Text> : null}
       {off ? <Text style={{ ...inRow, color: ink('warning') }}>{WORDS.unreached}</Text> : null}
     </View>

@@ -109,6 +109,7 @@ test('Map opens from the Build strip on the current room level; every room there
 });
 
 // Breaks (last lines): the palette's exit commands opening the Map again instead of the selected room's sheet.
+// Breaks (loka-hcnlh.131, F3.2): a box or the bar naming the room by its key, not its title.
 test('a tap selects and plays nothing; Go there starts in that room, Sheet opens its sheet', async () => {
   room('smithy').onPress();
   assert.deepEqual(went, []);
@@ -116,7 +117,11 @@ test('a tap selects and plays nothing; Go there starts in that room, Sheet opens
     drawn().filter((k) => room(k).accessibilityState.selected),
     ['smithy'],
   );
-  assert.ok(sheet().some((e) => e.type === 'Text' && e.props.children === 'smithy — selected'));
+  assert.ok(sheet().some((e) => e.type === 'Text' && e.props.children === 'Smithy — selected'));
+  const text = (key: string) => room(key).children.props.children.props.children;
+  for (let i = 0; i < 4 && text('smithy') === undefined; i++) press('Zoom in'); // labels from zoom 1
+  assert.equal(text('smithy'), 'Smithy', 'its box draws its title, not its key');
+  press('Fit');
   press('Go there');
   assert.deepEqual(went, ['smithy']);
   press('Sheet');
@@ -222,7 +227,7 @@ test('zoom, pinch and wheel act about their point; a room press within slop taps
   room('crossroads_inn').onPress();
   near(mid('crossroads_inn'), c, 'a tap drags nothing');
   assert.ok(
-    sheet().some((e) => e.props?.children === 'crossroads_inn — selected'),
+    sheet().some((e) => e.props?.children === 'Crossroads Inn — selected'),
     'and selects',
   );
   g.onPointerDown(ev(1, c.x, {}));
@@ -230,7 +235,7 @@ test('zoom, pinch and wheel act about their point; a room press within slop taps
   g.onPointerUp(ev(1, c.x + 11));
   room('smithy').onPress();
   near(mid('crossroads_inn'), { ...c, x: c.x + 11 }, 'a room press that moves pans');
-  assert.ok(!sheet().some((e) => e.props?.children === 'smithy — selected'), 'and selects nothing');
+  assert.ok(!sheet().some((e) => e.props?.children === 'Smithy — selected'), 'and selects nothing');
   press('Fit');
   g.onPointerDown(ev(1, c.x));
   g.onPointerMove(ev(3, c.x + 50)); // a pointer not held (a hovering mouse)
@@ -343,6 +348,7 @@ test('Go there lets the map follow the current room again, refitted to the level
   near(mid('mill'), { x: SIZE / 2, y: SIZE / 2, w: 33 }, 'refitted on the current room');
 });
 
+// Breaks (loka-hcnlh.131, F14.3): an unwritten title showing as `~`, or as a bare key, on its chip or the bar.
 test('a stepped level that loses its rooms falls back; an unplaced room selects from its chip; a vanished one clears', async () => {
   const { known } = await import('./build/room.tsx');
   const all = known.rooms;
@@ -351,20 +357,22 @@ test('a stepped level that loses its rooms falls back; an unplaced room selects 
   const smithy = all.find((r) => r.key === 'smithy')!;
   known.rooms = [
     ...all.filter((r) => r.key !== 'loft_attic'),
-    { ...smithy, key: 'nowhere', at: undefined },
+    { ...smithy, key: 'nowhere', title: '~', at: undefined },
   ];
   assert.equal(title(), 'Map · level 1');
-  press('nowhere');
+  press('nowhere · unwritten');
   assert.equal(
     sheet().find((e) => e.key === 'unplaced nowhere').props.accessibilityState.selected,
     true,
   );
   const bar = () =>
-    sheet().some((e) => e.type === 'Text' && e.props.children === 'nowhere — tap an empty cell');
+    sheet().some(
+      (e) => e.type === 'Text' && e.props.children === 'nowhere · unwritten — tap an empty cell',
+    );
   assert.ok(bar());
   const order = sheet().map((e) => e.key ?? e.props?.children);
   assert.ok(
-    order.indexOf('nowhere — tap an empty cell') < order.indexOf('unplaced nowhere'),
+    order.indexOf('nowhere · unwritten — tap an empty cell') < order.indexOf('unplaced nowhere'),
     'the bar first',
   );
   known.rooms = all.filter((r) => r.at?.z === 0);

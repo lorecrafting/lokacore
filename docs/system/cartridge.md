@@ -184,7 +184,8 @@ What the compiler checks (`lib/loka/content/*.ex` moduledocs; codes in
   a dialogue choice are `RESERVED_FACT` (at the fact, `actions/nap.outcomes.success.steps[0].fact`);
   reading it is allowed;
 - scenes: each `on.story_point` resolves and its `on.outcome` names one of that point's
-  keys; every narrate text is catalogued (`UNRESOLVED_REFERENCE`, data.target the full
+  keys; an `on.entered` room resolves (short key expanded) and stands alone (SCHEMA_VIOLATION at
+  `.on` beside an outcome); every narrate text is catalogued (`UNRESOLVED_REFERENCE`, data.target the full
   story-point reference string, outcome key or text key). Steps must be narrate×n
   (n ≥ 1), await_ack, end: the first misplaced `.steps[i].type` is SCHEMA_VIOLATION
   with data.error `not_in_enum`; closed SceneStep schema rejects unknown step types
@@ -1040,7 +1041,8 @@ build. The author tools below are reachable only in that bundle (a production ex
   and a non-GET with no `Origin` needs it. `GET /source?file=` answers the file's bytes, its
   sha256 and its kind, key and area, and for a `.scene` its dialogue's words in the last compile's
   artifact (`text`, `dialogue.<key>.` and `dialogue.<key>_` keys); `GET /schema/<dir>` the source schema with its `$defs` inlined;
-  `GET /journal` the entries, newest first. `POST /change {file, was, ops}` sets or deletes JSON
+  `GET /journal` the entries, newest first (a `/change`'s `what` is `change <file> <fields>`, the
+  first step of each op's path, once each, so Recent names what changed). `POST /change {file, was, ops}` sets or deletes JSON
   fields by path and writes the file in the house format (two-space JSON, a final newline);
   `/edit {file, line, was, words}` replaces the words of one line (a JSON string literal, or a
   scene's `* ` line; a key line, a choice label and words with a newline or tab are refused; an

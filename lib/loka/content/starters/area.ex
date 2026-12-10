@@ -29,8 +29,10 @@ defmodule Loka.Content.Starters.Area do
   @doc "The area a starter goes into: `area` once checked, else the `from` room's area folder."
   def pick(_, _, nil, nil), do: {:ok, nil}
 
-  # A bundled or root room's new neighbour goes to the root.
-  def pick(dir, _, nil, {room, _}) do
+  # A bundled or root room's new neighbour, or cutscene (`--from <room>`), goes to the root.
+  def pick(dir, _, nil, from) when is_tuple(from) or is_binary(from) do
+    room = if is_tuple(from), do: elem(from, 0), else: from
+
     case Path.split(home(dir, "rooms/#{room}.json")) do
       ["areas", area | _] -> {:ok, area}
       _ -> {:ok, nil}
