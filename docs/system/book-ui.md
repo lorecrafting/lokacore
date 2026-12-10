@@ -941,6 +941,11 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 - **Undo.** No key undoes a write: Build's Undo and the notebook's Recent do (below).
   Cmd-Z (Ctrl-Z) presses the strip's Undo while it shows (slice 6.5b, ruling 7); with no Undo
   showing it does nothing. Inside a field it is the field's own undo.
+  Recent lists the journal newest first, each row `HH:MM · <name>: <what>` (loka-hcnlh.131, audit
+  F11.3): the name of the thing its file defines (else the file's key; a row deleted from a list
+  file, that row's key), then `<fields> changed` for a sheet's write (the fields its ops touch,
+  as the journal records them), else `new`, `deleted`, `moved`, `renamed`, `undone`, `changed
+  outside` or `changed`. Never a path.
 - **Walk keys** (Build, a hardware keyboard; [builder mode §5](../rnd/in-game-builder-mode-2026-11-19.md)).
   `]` and `[` walk the page's unwritten lines (wrapping), `}` and `{` every line Build draws as a
   field but a choice's label (titles are their pencils'); the landed line scrolls into view and
@@ -1040,19 +1045,21 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     top one (a Flow walk first steps back along its trail, Flow walk below). Closing the last returns focus to what opened the first. The stack and the top
     sheet's scroll survive a reload; leaving Build closes every sheet.
   - **Sheet foot** (6.2b). A sheet that draws one source file (a Room,
-    Person or Item sheet) ends its body with that file's path; a sheet titled by its path (the
-    generic sheet) or drawing no single file has none. Above it (6.3a, §4.9) every sheet of one
+    Person, Item or generic sheet) ends its body with that file's path, the one place Build shows
+    a path (loka-hcnlh.131); a sheet drawing no single file has none. Above it (6.3a, §4.9) every sheet of one
     deletable definition (Room, Person, Item, and the generic sheet of a file under a folder; never
     a root file) ends with `Delete <key>`, as Room sheet edits run it.
   - **Sheet head** (parity gaps, loka-hcnlh.71). Once a story has arrived, a sheet of one
     definition (Room, Person, Item, and the generic sheet of a file that defines one; a bundle
     member by its ref, as it has no file of its own) starts its body, above the refusal line, with
-    the definition's ref, then one line of its counts from the last story, `N unwritten · N
+    the definition's `<name> (<kind>)` (its written name or room title, else its key; never its
+    ref, a path or `~`; loka-hcnlh.131, audit F4.2), then one line of its counts from the last story, `N unwritten · N
     diagnostics` (`1 diagnostic`) (placeholder words; both always shown, zero included), then, only when the story
     finds it unreachable from the start, an unreached line (placeholder words). Unwritten counts the
     `~` lines still to write that the definition's own file and the `text.json` keys it names hold,
     as Checks counts a file's (6.3a); never `~` (ruling 9). A sheet of
-    no definition (a root file's) heads with its file's path alone. The head is
+    no definition (a root file's) heads with its file's key alone (its name without the folder or
+    extension). The head is
     read only, nothing in it pressable.
   - **Two layouts** (ruling 7). Where the window holds the full page column with a docked sheet
     beside it (the page column and half of it again), the sheet docks at the Book's right edge,
@@ -1133,8 +1140,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     name is the one the page drew those words for (a new thing's unwritten name, a refused compile's
     old words), else the one name whose file words they are; two things drawn in the same words get
     none. A thing's name never takes the room title's pencil, both unwritten included.
-  - **Person and Item sheets.** Titled by the key. A summary line names where it starts: `Room ·
-    <key>`, `Person · <key>` or `Item · <key>`. A person then has a `Room` field; an item
+  - **Person and Item sheets.** Titled by the name, else the key (loka-hcnlh.131). A summary line
+    names where it starts: `Room · <name>`, `Person · <name>` or `Item · <name>`, each else its key. A person then has a `Room` field; an item
     has `Room`, `Person` and `Item`, which pick the holder's kind, then a field named by that kind.
     The field shows the current holder while its kind is the current one, else empty. It is a
     long-list pick (below; loka-hcnlh.128) of the keys of that kind this file may name, an item
@@ -1280,7 +1287,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   as Room sheet edits do; it is sent with the file as the
   sheet read it, so a file changed since is refused, never overwritten. Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
-  - **Sheet.** Titled by the file's path. Until the file is read the body is empty. Then its root
+  - **Sheet.** Titled by the name of what the file defines, else the file's key (loka-hcnlh.131;
+    its path is the foot). Until the file is read the body is empty. Then its root
     fields, each a block indented one step deeper than the field holding it. Open blocks and `Add…`
     lists, typed values not yet written and the field with the cursor come back after the reload a
     write causes (on web, for the browser session).
@@ -1304,7 +1312,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Picks.** An enum or a boolean is one button per option, a union one button per branch
     (named by its title, a `$ref` by its definition's; else its value of the key that is a distinct
     constant in every branch; else its one required key; else its type, when the branches differ
-    only by type; else its own constant; a name two branches share, or none, is `option n`), the
+    only by type; else its own constant; a name two branches share, or none, is `option n`; an
+    item's location `in` branches read `In a room`, `Carried by a person`, `Inside an item`, `Copy
+    source only`, loka-hcnlh.131, audit F5.4), the
     present one picked (for a union whose branches carry a
     constant `type` or `in`, the branch its value names); a press writes it, and a union then
     shows the picked branch's own fields. A union offers only the branches the compiler takes in
@@ -1424,7 +1434,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   layout, not the player's discovered [Map](#minimap-map-and-presentation-controls), which keeps
   its rule against actions.
   - **The drawing.** One level at a time, titled `Map · level N`: each room a box at its cell
-    showing its key (cut with an ellipsis; no key when the box cannot hold one), each exit between
+    showing its title, or `<key> · unwritten` while the title is unwritten (loka-hcnlh.131, audit
+    F3.2, F14.3; never `~`), cut with an ellipsis (no words when the box cannot hold any), each exit between
     two rooms on the level a line from centre to centre under the boxes, the current room ringed
     (told by shape as well as colour, as on Map). It opens on the current room's level, fitted, and
     follows the current room until a level step; Go there makes it follow again, refitted.
@@ -1447,11 +1458,11 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     current room when that room is on the level, else on the level's middle, and the author pans. A press on a room that moves past a
     tap's slop pans and selects nothing.
   - **Selection.** A tap selects a room and never plays. A bar under the drawing reads
-    `<key> — selected`, then `Go there` (play starts in that room, as `Start in this room` does) and
+    `<title> — selected` (the box's words), then `Go there` (play starts in that room, as `Start in this room` does) and
     `Sheet` (its Room sheet opens on top). On a phone the bar shows without scrolling the sheet, at
     half height or full. A selected room that is renamed or deleted is no longer selected.
   - **Unplaced.** Rooms with no cell are a row under the drawing: `Unplaced (n):`, then one button
-    per key; a press selects that room as a tap on its box does.
+    per room, in the box's words; a press selects that room as a tap on its box does.
   - **Edits** (slice 4.3). After `Sheet` the bar carries `Join…` (when the room is on the level
     shown), `Move…` (when it is placed), `Area…`, and `＋ up` `＋ down` for each free side up or
     down. On the drawing a `＋` sits in each free cell north, east, south or west of the selected
@@ -1460,13 +1471,13 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     and opens its `def:` sheet on top with focus in its `name` field (audit F3.4); Back returns to
     the map. The Room sheet's `＋ <dir>` opens its new room's `def:` sheet the same way, Back
     returning to the Room sheet.
-    - `Join…` and `Move…` arm the map: the bar's words read `<key> — tap a room to join` or
-      `<key> — tap an empty cell`, read politely when they change; its acts are `Cancel` alone and
+    - `Join…` and `Move…` arm the map: the bar's words read `<title> — tap a room to join` or
+      `<title> — tap an empty cell`, read politely when they change; its acts are `Cancel` alone and
       the `＋` hide. In Join… a tap on another room writes the exit toward it (the larger offset's
       side, east or west on a tie) and the way back; a tap on the room
       itself writes nothing and Join… stays armed. In Move… a tap on an empty cell writes the room's
       layout row; a tap on a room does nothing. A write ends the mode.
-    - An unplaced room picked from its row reads `<key> — tap an empty cell`; a tap on an empty cell
+    - An unplaced room picked from its row reads `<title> — tap an empty cell`; a tap on an empty cell
       places it there (on a map with no placed room, every room is laid out, as
       `bin/loka new layout` lays it, the first by key at 0,0,0).
     - `Area…` shows the Room sheet's Area row under the bar's words, then `Cancel`.
