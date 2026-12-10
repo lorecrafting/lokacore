@@ -145,6 +145,14 @@ defmodule Loka.ContentStartersExtendsTest do
     new(tmp, ~w(dialogues greet mine))
     assert read(dir, "dialogues/greet.json")["npc"] == "keeper"
     assert {:ok, _, _} = Loka.Content.compile(dir)
+    # Breaks: an item starter still takes an abstract item, or an area's NPC its abstract room.
+    put(dir, "items/aaa.json", %{"abstract" => true})
+    new(tmp, ~w(items lamp quests q areas cave mine))
+    assert read(dir, "quests/q.json") |> inspect() =~ "lamp"
+    put(dir, "areas/cave/rooms/aaa.json", %{"abstract" => true})
+    new(tmp, ~w(npcs bat --area cave mine))
+    assert read(dir, "areas/cave/npcs/bat.json")["room"] == "cave"
+    assert {:ok, _, _} = Loka.Content.compile(dir)
   end
 
   defp new(tmp, args),
