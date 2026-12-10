@@ -22,6 +22,24 @@ defmodule Loka.ContentStartersFreshTest do
     assert {:ok, _, _} = Loka.Content.compile(dir)
   end
 
+  # Breaks (loka-hcnlh.136): a cutscene not playing on entering the room Build sends, an unknown
+  # room written, or a second scene on one room's entry (DUPLICATE_DEFINITION) instead of its own quest.
+  test "a cutscene plays on entering the room it is made in, else its own quest", %{tmp_dir: tmp} do
+    dir = cartridge(tmp)
+    {:ok, _} = Starters.write(dir, "rooms", "hall", {"start", "north"})
+    assert {:error, "no room nowhere"} = Starters.write(dir, "cutscene", "x", "nowhere")
+    {:ok, _} = Starters.write(dir, "cutscene", "one", "hall")
+    {:ok, _} = Starters.write(dir, "cutscene", "two", "hall")
+    assert read(dir, "scenes/one.json")["on"] == %{"entered" => "hall"}
+
+    assert read(dir, "scenes/two.json")["on"] == %{
+             "quest" => "two_quest",
+             "outcome" => "completed"
+           }
+
+    assert {:ok, _, _} = Loka.Content.compile(dir, allow_placeholders: true)
+  end
+
   # Breaks: New cutscene writing its steps inline in its JSON with no `.cut`; a rerun at exit 0
   # restoring a key the author removed from the file it names (a cutscene's file included),
   # rewriting the cutscene's written `.cut` back to `~`, or writing one beside an older
@@ -33,9 +51,8 @@ defmodule Loka.ContentStartersFreshTest do
     # New cutscene writes its steps as a `.cut` (the compile of every kind above reads it), not inline.
     assert File.read!(Path.join(dir, "scenes/s.cut")) == "~\n---\n"
 
-    # Breaks: its quest completing on anything but one visit to its room (loka-hcnlh.136, audit F9.2)
-    assert read(dir, "quests/s_quest.json")["objective"]["policy"] ==
-             %{"op" => "visited_count", "room" => "start", "at_least" => 1}
+    # Breaks: it not playing on entering its room, the entry by default (loka-hcnlh.136, F9.2)
+    assert read(dir, "scenes/s.json")["on"] == %{"entered" => "start"}
 
     refute is_map_key(read(dir, "scenes/s.json"), "steps")
     File.write!(Path.join(dir, "scenes/s.cut"), "Handwritten\n---\n")

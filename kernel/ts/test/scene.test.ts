@@ -13,6 +13,8 @@ import { gameView, holds, INSTALLED, newWorld, step } from '../src/runtime/world
 import { read } from './read.ts';
 import { validate } from '../src/foundation/validate.ts';
 import { opening } from './opening_fixture.ts';
+import { starts } from '../src/mechanics/scene/shared.ts';
+import { bodyOf } from '../src/runtime/decision.ts';
 
 const equal = (actual: unknown, expected: unknown) =>
   assert.deepEqual(actual === undefined ? undefined : JSON.parse(JSON.stringify(actual)), expected);
@@ -356,4 +358,36 @@ test('an opening scene is the first view and its last Continue lands in the entr
   equal(s.decision.kind, 'accepted');
   equal(gameView(s.world).scene, undefined);
   equal(gameView(s.world).place.title.key, 'room.ferry_landing.title');
+});
+
+// Breaks (loka-hcnlh.136): an `entered` scene not starting when the player walks in, starting
+// again on a second entry, starting in another room, or not starting when play begins in its room.
+test('an entered scene plays the first time the player enters its room, play beginning there counted', () => {
+  const entered = (room: string) => (c: any) => {
+    c.scenes[`${R}:scene/bell_rung`].on = { entered: ref('room', room) };
+  };
+  let w = fresh(entered('village_green'));
+  equal(gameView(w).scene, undefined);
+  w = invoke(w, 'move', undefined, { direction: 'north' }).world;
+  equal(gameView(w).scene, shown(1, 'bell'));
+  for (let i = 0; i < 3; i++) w = invoke(w, 'continue').world;
+  equal(gameView(w).scene, undefined);
+  w = invoke(w, 'move', undefined, { direction: 'south' }).world;
+  w = invoke(w, 'move', undefined, { direction: 'north' }).world;
+  equal(gameView(w).scene, undefined);
+  equal(gameView(fresh(entered('ferry_landing'))).scene, shown(1, 'bell'));
+  // an NPC entering, whoever's delivery it is, starts nothing; the player's body does
+  const at = (entity_id: string, room = 'village_green') =>
+    starts(w, {
+      actor_id: w.character,
+      payload: {
+        type: 'entity_entered_room',
+        entity_id,
+        room_id: w.roomIds[`${R}:room/${room}`],
+      },
+    } as any).length;
+  w = fresh(entered('village_green'));
+  assert.equal(at(w.entityIds[`${R}:npc/bram`]!), 0);
+  assert.equal(at(bodyOf(w, w.character)!), 1);
+  assert.equal(at(bodyOf(w, w.character)!, 'ferry_landing'), 0);
 });

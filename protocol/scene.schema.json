@@ -19,7 +19,7 @@
               ]
             },
             "on": {
-              "description": "What starts the scene: a story point reached, a quest outcome, a scripted action's success, or `start` (an opening scene, started at world creation, without outcome); an action start names the scripted action's room and detail.",
+              "description": "What starts the scene: a story point reached, a quest outcome, a scripted action's success, the player entering a room (play beginning there counts), or `start` (an opening scene, started at world creation, without outcome); an action start names the scripted action's room and detail.",
               "type": "object",
               "properties": {
                 "story_point": {"description":"Start when this story point is reached.",
@@ -40,6 +40,9 @@
                 "outcome": {"description":"The outcome that starts the scene; success for an action.",
                   "$ref": "action.schema.json#/$defs/Key"
                 },
+                "entered": {"description":"Start the first time the player enters this room; play beginning in it counts.",
+                  "$ref": "identity.schema.json#/$defs/DefinitionRef"
+                },
                 "start": {
                   "const": true
                 }
@@ -48,7 +51,8 @@
                 "story_point",
                 "quest",
                 "action",
-                "start"
+                "start",
+                "entered"
               ],
               "dependentRequired": {
                 "story_point": [

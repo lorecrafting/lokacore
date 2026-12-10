@@ -18,7 +18,6 @@ import { BUSY, drafts, id, keep, ops, send, type At, type Step } from './formwri
 import { known } from './room.tsx';
 import { row, tell } from './roomedit.tsx';
 import { act } from './sheet.tsx';
-import { doc } from './thing.tsx';
 
 export const WORDS = {
   on: 'on',
@@ -32,7 +31,7 @@ export const WORDS = {
   quest: (q: string, o: string) => `${q} is ${o}`,
   action: (a: string) => `${a} succeeds`,
 };
-const KINDS: Kind[] = ['start', 'story_point', 'quest', 'action'];
+const KINDS: Kind[] = ['start', 'entered', 'story_point', 'quest', 'action'];
 const LABEL = { ...type.label, color: ink('dim') };
 
 /** A row of trigger picks, `now` lit (first when none offers it, as the panel's Pick); a pick puts
@@ -58,19 +57,13 @@ const picks = (
 );
 
 const keyOf = (v: unknown) => String((v as { key?: unknown })?.key ?? v); // a short key or a ref
-/** When the scene plays, in words (F9.2): a quest that completes on a room visit, as entering it. */
+/** When the scene plays, in words (F9.2). */
 function plays(on: On, kind: Kind) {
   if (kind === 'start') return WORDS.start;
+  if (kind === 'entered') return WORDS.enters(keyOf(on.entered));
   if (kind === 'action') return WORDS.action(keyOf(on.action));
   if (kind === 'story_point') return WORDS.point(keyOf(on.story_point), String(on.outcome));
-  const q = keyOf(on.quest);
-  const ref = known.nodes.find((n) => n.kind === 'quest' && n.ref.endsWith(`/${q}`))?.ref;
-  const file = ref && known.files[ref];
-  const p = (file && doc(file)?.objective) as
-    { policy?: { op?: string; room?: unknown } } | undefined;
-  return p?.policy?.op === 'visited_count' && on.outcome === 'completed'
-    ? WORDS.enters(keyOf(p.policy.room))
-    : WORDS.quest(q, String(on.outcome));
+  return WORDS.quest(keyOf(on.quest), String(on.outcome));
 }
 
 /** The trigger: its kinds with an offer, then its value's, then a point's outcomes or a quest's

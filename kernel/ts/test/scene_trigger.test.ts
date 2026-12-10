@@ -2,7 +2,14 @@
 // (lib/loka/content/scenes.ex), and the starter's quest a switch leaves.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { leftover, offers, outcomeRefused, outcomesOf, triggers } from '../play/scene_trigger.ts';
+import {
+  kindOf,
+  leftover,
+  offers,
+  outcomeRefused,
+  outcomesOf,
+  triggers,
+} from '../play/scene_trigger.ts';
 
 const ref = (kind: string, key: string) => ({ kind, key });
 // a compiled cartridge's shape (loadCartridge): definitions by ref, `on` naming refs
@@ -96,4 +103,19 @@ test('the starter quest is left over only when nothing else names it', () => {
     leftover(triggers(c, edges('scene/ash', 'dialogue/bram')), 'ash', { start: true }),
     undefined,
   );
+});
+
+// Breaks (loka-hcnlh.136): `entered` not offered per room in the scene's area, a room another scene
+// already starts on offered (DUPLICATE_DEFINITION, scenes.ex duplicates), or an entered on read as
+// another kind (scenes.ex trigger_kind).
+test('entered offers each room no other scene starts on', () => {
+  const rooms = ['dock', 'hall'].map((k) => ({ ref: `x@0:room/${k}`, kind: 'room' }));
+  const s = {
+    ...c,
+    scenes: { ...c.scenes, h: { key: 'hush', on: { entered: ref('room', 'hall') } } },
+  };
+  const u = triggers(s, []);
+  assert.deepEqual(offers(u, 'ash', rooms).entered, [{ entered: 'dock' }]);
+  assert.deepEqual(offers(u, 'hush', rooms).entered, [{ entered: 'dock' }, { entered: 'hall' }]);
+  assert.equal(kindOf({ entered: 'dock' }), 'entered');
 });

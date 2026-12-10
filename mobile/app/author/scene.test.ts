@@ -335,34 +335,25 @@ function trigger(on: object, t: object, ns: object[]) {
 const lit = (x: any) => x?.props.accessibilityState?.selected;
 const wrote = () => sent.map(([, b]) => b.ops[0].value);
 
-// Breaks (F9.2, loka-hcnlh.136): the trigger not saying when the scene plays, or a quest that completes on
-// a room visit (the cutscene starter's) read as its quest instead of as entering that room
-test('the trigger says when the scene plays; a visit quest reads as entering its room', async () => {
+// Breaks (F9.2, loka-hcnlh.136): the trigger not saying when the scene plays, in words per kind
+test('the trigger says when the scene plays', () => {
   const says = (all: any[]) =>
     all.find((x) => x.type === 'Text' && /^Plays when: /.test(x.props.children))?.props.children;
   assert.equal(says(trigger({ start: true }, {}, [])), 'Plays when: the world starts');
+  assert.equal(says(trigger({ entered: 'hall' }, {}, [])), 'Plays when: the player enters hall');
   const sp = [{ ref: 'story_point/p', kind: 'story_point' }];
   assert.equal(
     says(trigger({ story_point: 'p', outcome: 'b' }, { points: { p: ['b'] } }, sp)),
     'Plays when: p reaches b',
   );
-  known.files = { 'c@1:quest/q': 'quests/q.json' } as any;
-  const visit = { op: 'visited_count', room: 'hall', at_least: 1 };
-  files['quests/q.json'] = JSON.stringify({ objective: { policy: visit } });
   assert.equal(
     says(trigger({ action: 'pull', room: 'hall', detail: 'lever', outcome: 'success' }, {}, [])),
     'Plays when: pull succeeds',
   );
-  const q = [
-    { ref: 'story_point/q', kind: 'story_point' }, // another kind's node with the same key comes first
-    { ref: 'c@1:quest/q', kind: 'quest' },
-  ];
-  const quest = (outcome: string) =>
-    says(trigger({ quest: 'q', outcome }, { named: { q: [] } }, q));
-  quest('completed'); // reads quests/q.json
-  await tick();
-  assert.equal(quest('completed'), 'Plays when: the player enters hall');
-  assert.equal(quest('failed'), 'Plays when: q is failed');
+  assert.equal(
+    says(trigger({ quest: 'q', outcome: 'failed' }, { named: { q: [] } }, [])),
+    'Plays when: q is failed',
+  );
 });
 
 // Breaks: a value pick writing another point's offer, an outcome pick writing another point, the
