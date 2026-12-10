@@ -38,6 +38,7 @@ export type At = {
   pick?: (path: Step[], value: unknown) => string[] | undefined; // a reference field's keys (world.tsx)
   long?: (at: At, path: Step[], value: unknown, s: Shape) => ReactNode; // a long-list field, drawn whole (world.tsx); undefined: typed
   fresh?: (path: Step[], key: string) => unknown; // a map's new entry, when not its least value (world.tsx)
+  hide?: string[]; // fields drawn elsewhere, by id: a picked branch's tag (rules.tsx), a step's words (cutscene.tsx)
 };
 // Web reloads the page on each compiled write (App.tsx): what the form held comes back from
 // sessionStorage, saved as the page hides (loka-hcnlh.102 F19); native neither reloads nor saves.

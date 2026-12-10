@@ -216,7 +216,7 @@ function sceneRow(file: string, s: Src, rs: Row[], i: number) {
         {
           ArrowUp: press(up),
           ArrowDown: press(down),
-          Enter: () => (opened.add(key), toggle(menu)),
+          Enter: () => (opened.add(key), opened.add(menu), known.redraw()), // opens, never shuts (loka-hcnlh.53)
         },
         depth,
       )}

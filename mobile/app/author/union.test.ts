@@ -115,3 +115,12 @@ test("an item's location picks are in words", async () => {
   const raw = picks.map(label).filter((l: string) => tags.includes(l.toLowerCase()));
   assert.deepEqual(raw, [], 'no pick reads an engine tag');
 });
+
+// Break (loka-hcnlh.57): the picked branch's tag (`in: room`) drawn again as a field under its picker.
+test("a location's picked tag is not drawn again under its picker", async () => {
+  const s = await switched(world, { in: 'room', room: 'r1' }, ROOM);
+  const keys = s.shown().map((x) => String(x.key));
+  const at = (k: string) => `items/u${n - 1}.json:["location","${k}"]`;
+  assert.ok(keys.includes(at('room')), 'the branch’s own field is drawn');
+  assert.ok(!keys.includes(at('in')), 'its tag is not');
+});
