@@ -5,6 +5,7 @@
 import { Text, TextInput, View } from 'react-native';
 import { size } from '../../book/tokens.ts';
 import { ink } from './build.ts';
+import { nameKind, refOf, stem } from './refs.ts';
 import { known } from './room.tsx';
 import { inRow, row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
@@ -15,7 +16,7 @@ type Referrer = { kind: string; by: string; at?: string }; // find.ts Referrer (
 const WORDS = {
   key: 'key or words',
   find: 'Find',
-  by: (r: Referrer) => `${r.by} (${r.kind})`,
+  by: (name: string, kind: string) => `${name} (${kind})`,
   lines: (shown: number, total: number) =>
     `Lines: ${shown < total ? `first ${shown} of ${total}` : total}`,
   referredBy: 'Referred to by',
@@ -33,13 +34,19 @@ export const opens = (at: string, key: string) => {
     ? known.open(`def:${file}`)
     : void known.api?.('/open', { file, key }).catch(() => {});
 };
+/** A referrer in words (loka-hcnlh.131, F4.2): its definition's name and kind when the server placed
+ * it in a file /story knows, else its key and the kind it refers by; never a ref or a path. */
+const said = (r: Referrer) => {
+  const ref = r.at && refOf(r.at.slice(0, r.at.lastIndexOf(':')), known.files);
+  return ref ? nameKind(ref, known.story, known.rooms) : WORDS.by(stem(r.by), r.kind);
+};
 /** A referrer: its definition's link when the server placed it, else its name, dim. */
 const referrer = (r: Referrer) =>
   r.at ? (
-    act(WORDS.by(r), () => opens(r.at!, r.by), undefined, `by ${r.by} ${r.kind}`)
+    act(said(r), () => opens(r.at!, r.by), undefined, `by ${r.by} ${r.kind}`)
   ) : (
     <Text key={`by ${r.by} ${r.kind}`} style={{ ...inRow, color: ink('dim') }}>
-      {WORDS.by(r)}
+      {said(r)}
     </Text>
   );
 const dim = (text: string, key: string) => (
