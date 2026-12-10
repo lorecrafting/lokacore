@@ -282,6 +282,17 @@ test("Contents New opens the new thing's file: facts.json, a cutscene's scene", 
     '/new': (sent) => [200, { id: 1, files: wrote[sent.kind] }],
   });
   await press(() => sheets.contents.body(''), 'Contents');
+  // no file of any kind yet: every kind is folded, and More kinds opens exactly that many
+  const buttons = () =>
+    nodes(sheets.contents.body(''))
+      .filter((n) => n.props?.accessibilityRole === 'button')
+      .map(words);
+  const more = buttons().find((w) => /^More kinds \(\d+\)$/.test(w))!;
+  assert.equal(buttons().filter((w) => w.startsWith('New ')).length, 0);
+  await press(() => sheets.contents.body(''), more);
+  const n = Number(more.match(/\d+/)![0]);
+  assert.ok(n > 1);
+  assert.equal(buttons().filter((w) => w.startsWith('New ')).length, n);
   await press(() => sheets.contents.body(''), 'New facts', 5);
   await press(() => sheets.contents.body(''), 'New cutscene', 5);
   assert.deepEqual(opens, ['def:facts.json', 'def:scenes/cutscene_1.json']);
