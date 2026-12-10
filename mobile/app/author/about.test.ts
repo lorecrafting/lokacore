@@ -140,7 +140,7 @@ test("a greyed Add mechanic… row shows its field's description", async () => {
 test('a word field holding a lone ~ is empty, its placeholder naming it unwritten', async () => {
   const s = await opened('items/wren.json', { name: { prose: '~' } });
   const f = s.shown().find((x) => x.props?.accessibilityLabel === 'name' && x.props.onBlur);
-  assert.deepEqual([f?.props.defaultValue, f?.props.placeholder], ['', 'Unwritten: name']);
+  assert.deepEqual([f?.props.defaultValue, f?.props.placeholder], ['', 'Unwritten: Name']);
 });
 
 // Breaks (loka-hcnlh.102 F8, F11): a variant's `when` offered live with policy undeclared, its {op:'all'}

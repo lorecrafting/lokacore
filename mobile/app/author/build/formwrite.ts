@@ -17,6 +17,7 @@ export type Ops = Write[2]; // mutate-skip: a type, erased at run time
 /** Add mechanic…'s fields the cartridge takes, those it refuses with any turn-on write (`turnOn`), and
  * those no Add offers (`hide`: another action definition's, action.ts `menuOf`). */
 export type Mechanics = {
+  fields: string[]; // every field Add mechanic… may offer, written or not: a sheet lists them last (order.ts)
   allowed: string[];
   blocked: (Blocked & { on?: Write })[];
   hide?: string[];
@@ -45,11 +46,27 @@ const was = JSON.parse(globalThis.sessionStorage?.getItem(FORM) ?? '{}');
 export const opened = new Set<string>(was.opened); // the folded blocks and Add… menus open, by file and path
 export const drafts = new Map<string, string>(was.drafts); // each typed field, as typed
 let focused: string | undefined = was.focused; // the typed field with the cursor, by file and path
+const saved = new Map<string, number>(was.saved); // each field written lately, by file and path: until when
+/** `key`'s caption says Saved: written less than 2 s ago (audit F4.5). */
+export const isSaved = (key: string) => (saved.get(key) ?? 0) > Date.now();
 globalThis.addEventListener?.('pagehide', () =>
   globalThis.sessionStorage?.setItem(
     FORM,
-    JSON.stringify({ opened: [...opened], drafts: [...drafts], focused }),
+    JSON.stringify({
+      opened: [...opened],
+      drafts: [...drafts],
+      focused,
+      saved: [...saved].filter(([k]) => isSaved(k)),
+    }),
   ),
+);
+const fade = (key: string) => setTimeout(() => known.redraw(), (saved.get(key) ?? 0) - Date.now());
+[...saved.keys()].forEach(fade); // a write's reload: the rest of its 2 s
+/** A field's write went through: its caption says Saved for 2 s (audit F4.5), across the reload. */
+export const wrote = (key: string) => (
+  saved.set(key, Date.now() + 2000),
+  fade(key),
+  known.redraw()
 );
 /** A typed field's focus: the field that had it when the page hid takes it again on the reload. */
 export const focusing = (key: string, onBlur: () => void) => ({

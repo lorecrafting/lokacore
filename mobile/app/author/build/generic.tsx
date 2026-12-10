@@ -11,7 +11,7 @@ import REGISTRY from '../../../../kernel/ts/play/registry.json' with { type: 'js
 import { choices } from './choices.tsx';
 import { combat } from './combat.tsx';
 import { block, field, WORDS } from './form.tsx';
-import type { Block, Mechanics, Ops, Write } from './formwrite.ts';
+import type { Block, Mechanics, Obj, Ops, Write } from './formwrite.ts';
 import { fileName } from './refs.ts';
 import { known } from './room.tsx';
 import { foot, io, refusal } from './roomedit.tsx';
@@ -67,6 +67,7 @@ function mechanics(kind: string, doc: Record<string, unknown>, defs: Defs): Mech
   const { allowed, blocked } = cardMenuWith(kind, own, c.doc, doc);
   const on = (f: string) => turnOn(kind, f, c.doc, doc);
   return {
+    fields: addable(kind, REGISTRY, {}, []),
     allowed,
     // a new action (neither `command` nor `outcomes` yet) may still become either: Add… keeps both
     hide: ['command', 'outcomes'].some((f) => Object.hasOwn(doc, f))
@@ -203,10 +204,8 @@ function npcSeed(
   ] as const;
 }
 
-function body(file: string) {
-  if (file.endsWith('.scene')) return [refusal(), lines(file)]; // no JSON: its lines (scene.tsx)
-  const g = load(file);
-  if (!g) return refusal();
+/** The form's state for `file` as read (`g`): its seeds, mechanics, claims, gate and pairs. */
+function atOf(file: string, g: Got) {
   const def = definitionOf(g.defs, g.kind, g.doc);
   const doc = g.doc as Record<string, unknown>;
   const npc = def.endsWith('NpcDefinition'); // only an NPC has a shop, paid in a resource
@@ -217,7 +216,7 @@ function body(file: string) {
     Array.isArray(doc) ? undefined : added(doc, f, g.defs, ...npcSeed(file, doc, def, paid))?.[f];
   const mech = mechanics(g.kind, doc, g.defs);
   const claim = claims(g.kind, doc);
-  const at = {
+  return {
     file,
     was: g.was,
     defs: g.defs,
@@ -230,6 +229,28 @@ function body(file: string) {
     kind: g.kind,
     long: refs((f) => load(f)?.doc), // each definition reference a pick (loka-hcnlh.128)
   };
+}
+
+/** A Room, Person or Item sheet's first fields (audit F4.1): its file's name and description, as its
+ * Fields sheet draws them; none until the file is read, or when they are not its own (an area bundle).
+ * A file that extends another shows only those it writes: an absent one is its parent's. */
+function firstFields(file: string) {
+  const g = load(file);
+  const def = g?.defs[definitionOf(g.defs, g.kind, g.doc)];
+  const props = def?.properties as Record<string, Obj> | undefined;
+  if (!g || !props) return [];
+  const [doc, at, need] = [g.doc as Obj, atOf(file, g), (def?.required ?? []) as string[]];
+  return ['name', 'description']
+    .filter((k) => Object.hasOwn(props, k) && (Object.hasOwn(doc, k) || need.includes(k)))
+    .map((k) => block(at, [k], props[k], doc[k], !need.includes(k)));
+}
+
+function body(file: string) {
+  if (file.endsWith('.scene')) return [refusal(), lines(file)]; // no JSON: its lines (scene.tsx)
+  const g = load(file);
+  if (!g) return refusal();
+  const doc = g.doc as Obj;
+  const at = atOf(file, g);
   // a scene's `.cut` twin, when it has one: its pages above its fields
   const cut = g.kind === 'scenes' && pages(file.replace(/\.json$/, '.cut'), 'steps' in doc);
   const key = file.replace(/^.*\//, '').replace(/\.\w+$/, '');
@@ -237,6 +258,7 @@ function body(file: string) {
   return [refusal(), cut, field(at, [], g.root, g.doc), drop];
 }
 
+known.first = firstFields;
 sheets.def = {
   title: (file) => fileName(file, known.files, known.story, known.rooms),
   body: (file) => [inspected(file), body(file)],

@@ -1,5 +1,6 @@
 // The Room sheet and the room title's pencil that opens it (design §7, slice 2.1); its edits are
 // roomedit.tsx's.
+import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import type { MapRoom } from '../../../../kernel/ts/play/map.ts';
 import type { Story as Told } from '../../../../kernel/ts/play/storylist.ts';
@@ -79,6 +80,7 @@ export const known = {
   redraw: () => {},
   open: (_id: string) => {},
   here: (): string | undefined => undefined, // the Book's room key (Build.tsx sets it)
+  first: (_file: string): ReactNode => null, // a sheet's Name and Description fields (generic.tsx sets it)
   api: undefined as Hooks['api'] | undefined,
 };
 let listed: object | undefined; // the /story the templates were asked under
@@ -195,6 +197,7 @@ sheets.room = {
     return [
       inspected(r.file, r.ref),
       refusal(),
+      r.file ? known.first(r.file) : null,
       summary(r),
       ...r.exits.map((e) => {
         const to = find(e.to);

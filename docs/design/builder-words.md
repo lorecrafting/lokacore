@@ -211,6 +211,10 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   - `strip.tsx` keep-my-place (audit F12.3): `Drop the rest` (was `Drop it and go on`) drops the
     refused step and every step after it; the notice's step reads `go to <room>`, `talk to <name>`,
     else the action's words and its targets' names (`take Old Bram`).
+- `form.tsx` (loka-hcnlh.133, audit F4.4, F4.5): `Saved`, after a field's name for 2 s once its
+  write goes through; a root `name` or `title` field is named `Name` (its hint `Unwritten: Name`).
+  The field's accessibility label stays its schema name. Rule: [Book UI, the generic
+  sheet](../system/book-ui.md#author-mode-dev-only).
 
 ## Settled
 
