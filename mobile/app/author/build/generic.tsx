@@ -12,6 +12,7 @@ import { choices } from './choices.tsx';
 import { combat } from './combat.tsx';
 import { block, field, WORDS } from './form.tsx';
 import type { Block, Mechanics, Ops, Write } from './formwrite.ts';
+import { fileName } from './refs.ts';
 import { known } from './room.tsx';
 import { foot, io, refusal } from './roomedit.tsx';
 import { lines, pages, scenic } from './scene.tsx';
@@ -237,7 +238,7 @@ function body(file: string) {
 }
 
 sheets.def = {
-  title: (file) => file,
+  title: (file) => fileName(file, known.files, known.story, known.rooms),
   body: (file) => [inspected(file), body(file)],
   file: (file) => file,
 };

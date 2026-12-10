@@ -104,3 +104,14 @@ test('a switch to npc in a world with no npc writes {in: npc} and draws the npc 
   assert.ok(keys.includes(`${file}:["location","npc"]`), 'the npc field is drawn');
   assert.ok(!keys.some((k) => k.startsWith('add npc ')), 'npc is not an Add… entry');
 });
+
+// Break (F5.4, loka-hcnlh.131): the location picks read the engine's tags (`room`, `npc`, `item`).
+test("an item's location picks are in words", async () => {
+  const s = await switched(world, { in: 'room', room: 'r1' }, ROOM);
+  const picks = s.shown().filter((x) => String(x.key).startsWith('branch '));
+  const label = (x: any) => x.props.children.props.children; // act's one Text
+  const tags = ['room', 'npc', 'item', 'template'];
+  assert.equal(picks.length, tags.length, 'one pick per location');
+  const raw = picks.map(label).filter((l: string) => tags.includes(l.toLowerCase()));
+  assert.deepEqual(raw, [], 'no pick reads an engine tag');
+});

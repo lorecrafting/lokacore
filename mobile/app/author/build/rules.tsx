@@ -19,7 +19,16 @@ import { known } from './room.tsx';
 import { row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 
-export const WORDS = { later: 'later rules' };
+export const WORDS = {
+  later: 'later rules',
+  // an item's location picks by their `in` tag (loka-hcnlh.131, audit F5.4), not the engine's words
+  in: {
+    room: 'In a room',
+    npc: 'Carried by a person',
+    item: 'Inside an item',
+    template: 'Copy source only',
+  } as Record<string, string>,
+};
 const LATER = {
   marginTop: space.sm, // mutate-skip: layout
   marginLeft: space.md, // mutate-skip: layout; the rule starts at the item's name, the label at its picks
@@ -48,7 +57,8 @@ function switched(at: At, path: Step[], branch: Obj, v: unknown) {
 export function rules(at: At, path: Step[], branches: Obj[], value: unknown) {
   if (constraintOnly(branches)) return null; // the compiler reports a missing or second subject
   const i = branchOf(branches, value);
-  const names = titles(branches, at.defs as never);
+  const tag = (b: Obj) => (b.properties as { in?: { const?: string } } | undefined)?.in?.const;
+  const names = titles(branches, at.defs as never).map((n, j) => WORDS.in[tag(branches[j])!] ?? n);
   // a reference's first key from the story graph (the first room, npc…), never the file itself (an item in itself)
   const self = at.file.replace(/^.*\//, '').replace(/\.json$/, '');
   const key = (f: string) =>

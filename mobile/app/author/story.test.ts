@@ -254,38 +254,35 @@ test("a person's row opens her own sheet and her source; a dialogue's, its field
   assert.equal(top(), 'def:dialogues/greet.json');
 });
 
-// Break: a sheet's head losing its ref, counting another node's unwritten or diagnostics, marking a
+// Break: a sheet's head losing its `<name> (<kind>)` (or showing the raw ref, loka-hcnlh.131), counting another node's unwritten or diagnostics, marking a
 // reached node unreached, or a World file (no ref) showing nothing; each sheet kind draws it.
-test("each node sheet's head names its ref, unwritten and diagnostics counts, and unreached", (t) => {
+test("each node sheet's head names its name and kind, unwritten and diagnostics counts, and unreached", (t) => {
   const head = (kind: string, arg: string) =>
     nodes(build.sheets[kind].body(arg))
       .filter((e) => e.type === 'Text' && typeof e.props.children === 'string')
       .map((e) => e.props.children)
       .slice(0, 3);
   assert.deepEqual(head('def', 'dialogues/farewell.json'), [
-    R('dialogue', 'farewell'),
+    'farewell (dialogue)',
     '2 unwritten · 0 diagnostics',
     'unreached from the start',
   ]);
   assert.deepEqual(head('def', 'dialogues/greet.json').slice(0, 2), [
-    R('dialogue', 'greet'),
+    'greet (dialogue)',
     '0 unwritten · 1 diagnostic',
   ]);
   assert.notEqual(head('def', 'dialogues/greet.json')[2], 'unreached from the start');
-  assert.deepEqual(head('def', 'cartridge.json')[0], 'cartridge.json');
+  assert.deepEqual(head('def', 'cartridge.json')[0], 'cartridge');
   assert.equal(
     head('def', 'cartridge.json').join().includes('diagnostics'),
     false,
     'no ref, no counts',
   );
-  assert.deepEqual(head('npc', 'nell').slice(0, 2), [
-    R('npc', 'nell'),
-    '0 unwritten · 0 diagnostics',
-  ]);
+  assert.deepEqual(head('npc', 'nell').slice(0, 2), ['nell (npc)', '0 unwritten · 0 diagnostics']);
   assert.deepEqual(head('npc', 'nobody'), [], "another person's head is not hers");
-  assert.deepEqual(head('item', 'lamp')[0], R('item', 'lamp'), 'a bundle member: a ref, no file');
+  assert.deepEqual(head('item', 'lamp')[0], 'lamp (item)', 'a bundle member: a ref, no file');
   assert.deepEqual(head('room', 'hall').slice(0, 2), [
-    R('room', 'hall'),
+    'Hall (room)', // its title, not its key
     '0 unwritten · 0 diagnostics',
   ]);
   const s = known.story;
@@ -293,7 +290,7 @@ test("each node sheet's head names its ref, unwritten and diagnostics counts, an
   known.story = undefined;
   assert.notEqual(
     head('def', 'dialogues/farewell.json')[0],
-    R('dialogue', 'farewell'),
+    'farewell (dialogue)',
     'no /story, no head',
   );
 });

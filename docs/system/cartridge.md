@@ -1041,7 +1041,8 @@ build. The author tools below are reachable only in that bundle (a production ex
   and a non-GET with no `Origin` needs it. `GET /source?file=` answers the file's bytes, its
   sha256 and its kind, key and area, and for a `.scene` its dialogue's words in the last compile's
   artifact (`text`, `dialogue.<key>.` and `dialogue.<key>_` keys); `GET /schema/<dir>` the source schema with its `$defs` inlined;
-  `GET /journal` the entries, newest first. `POST /change {file, was, ops}` sets or deletes JSON
+  `GET /journal` the entries, newest first (a `/change`'s `what` is `change <file> <fields>`, the
+  first step of each op's path, once each, so Recent names what changed). `POST /change {file, was, ops}` sets or deletes JSON
   fields by path and writes the file in the house format (two-space JSON, a final newline);
   `/edit {file, line, was, words}` replaces the words of one line (a JSON string literal, or a
   scene's `* ` line; a key line, a choice label and words with a newline or tab are refused; an

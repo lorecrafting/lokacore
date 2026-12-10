@@ -304,7 +304,7 @@ test('a write offers Undo until the next; Undo puts the old words back or says w
   const undos = sent.filter(([path]) => path === '/__author/undo').map(([, b]) => b);
   assert.deepEqual(undos, [{ id: 8, key: KEY, words: LINKED }]);
   assert.equal(button('Undo edit'), undefined, 'the chip stays after it was pressed');
-  assert.ok(shows('world/loft.md changed since; not undone.'));
+  assert.ok(shows('loft changed since; not undone.'));
   answers = [[200, null]];
   button('Open source').props.onPress();
   await tick();
@@ -313,14 +313,14 @@ test('a write offers Undo until the next; Undo puts the old words back or says w
   answers = [[200, null]];
   button('Undo edit').props.onPress();
   await tick();
-  assert.ok(!shows('world/loft.md changed since; not undone.'), 'a put-back said it failed');
+  assert.ok(!shows('loft changed since; not undone.'), 'a put-back said it failed');
   await write(10);
   const { fetch } = globalThis;
   globalThis.fetch = async () => Promise.reject(new TypeError('the server is down'));
   button('Undo edit').props.onPress();
   await tick();
   globalThis.fetch = fetch;
-  assert.ok(shows('world/loft.md changed since; not undone.'), 'a put-back the server never got');
+  assert.ok(shows('loft changed since; not undone.'), 'a put-back the server never got');
   sent.length = 0;
 });
 

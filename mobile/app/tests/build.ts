@@ -305,7 +305,7 @@ test('the Undo chip and Recent put back the file Delete removed', LONG, async ()
     await p.getByRole('button', { name: 'Notebook' }).click();
     await p.getByRole('button', { name: 'Recent', exact: true }).first().click();
     const back = sheet(p)
-      .getByText(/ you · delete areas\/combat\/reactions\/boar_gore\.json$/)
+      .getByText(/ · boar_gore: deleted$/) // loka-hcnlh.131: a deleted file's name is its stem
       .first() // the newest: the second Delete
       .locator('xpath=..') // its row
       .getByRole('button', { name: 'Undo' });
@@ -313,7 +313,7 @@ test('the Undo chip and Recent put back the file Delete removed', LONG, async ()
       times: 1,
     });
     await back.click();
-    await sheet(p).getByText(`${gore} changed since; not undone.`).waitFor();
+    await sheet(p).getByText('boar_gore changed since; not undone.').waitFor();
     assert.equal(existsSync(path), false);
     await back.click();
     await until(() => existsSync(path), 'put back');

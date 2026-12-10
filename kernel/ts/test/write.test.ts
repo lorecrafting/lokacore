@@ -196,18 +196,22 @@ test('ops write the house format and keep integer-like keys; a path into a proto
   assert.equal(ok.body.sha256, sha256(bytes));
 });
 
-test('an area file reads, changes and journals by its areas/ path', async (t) => {
-  // Break: the guard or the journal dropping or flattening the areas/<area>/ prefix (S2's layout).
+test('an area file reads, changes and journals by its areas/ path, naming each field once', async (t) => {
+  // Break: the guard or the journal dropping or flattening the areas/<area>/ prefix (S2's layout);
+  // or the journal saying only `change <file>`, so Recent cannot name the field changed (F11.3).
   const { ask, src } = await tree(t);
   const file = 'areas/north/rooms/gate.json';
   mkdirSync(join(src, 'areas/north/rooms'), { recursive: true });
   writeFileSync(join(src, file), ROOM);
   const got = (await ask(`/source?file=${file}`)).body;
   assert.deepEqual([got.kind, got.key, got.area], ['rooms', 'gate', 'north']);
-  const sent = { file, was: sha256(ROOM), ops: [{ path: ['name'], value: 'Gate' }] };
-  assert.equal((await ask('/change', sent)).status, 200);
-  const journal = (await ask('/journal')).body;
-  assert.deepEqual(journal.find((e: { by: string }) => e.by === 'editor').files, [file]);
+  const name = { path: ['name'], value: 'Gate' };
+  const ops = [name, { path: ['exits', 'n'], value: 'b' }, name];
+  assert.equal((await ask('/change', { file, was: sha256(ROOM), ops })).status, 200);
+  const { files, what } = (await ask('/journal')).body.find(
+    (e: { by: string }) => e.by === 'editor',
+  );
+  assert.deepEqual([files, what], [[file], `change ${file} name exits`]);
 });
 
 test('a delete touches layout.json only when it holds the room', async (t) => {

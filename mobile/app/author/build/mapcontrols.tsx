@@ -6,7 +6,12 @@ import * as map from '../../../../kernel/ts/play/map.ts';
 import { M, type MapRoom } from '../../../../kernel/ts/play/map.ts';
 import { type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
+import { unwritten } from '../prose_rules.ts';
 import { CONTROL } from './sheet.tsx';
+
+/** A room in a box, the bar or a button (loka-hcnlh.131): its title, or its key marked unwritten (never `~`). */
+export const titled = (r: MapRoom) =>
+  r.title && !unwritten(r.title) ? r.title : `${r.key} · unwritten`;
 
 /** The name of the control held, hovered or focused, shown beside the controls (F3.3). */
 let tip = '';
