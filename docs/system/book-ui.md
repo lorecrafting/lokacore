@@ -996,8 +996,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
 - **Build: Undo, Checks, keep my place** (slice 1.4, [builder mode §4.1, §5](../rnd/in-game-builder-mode-2026-11-19.md)).
   The strip wraps to more rows when its items do not fit; Build, `Add`, `Notebook`, `Map` and
-  `Checks N` fit one row on a 390-wide phone (audit F2.4), and only a status, Undo or replay note
-  wraps it; looks:
+  `Checks N` fit one row on a 390-wide phone (audit F2.4), and only a status, Undo, replay note or
+  `Playing the last good build` wraps it; looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Undo** (loka-hcnlh.132). After each saved Build write a button `Undo <what>` shows on the strip
     until the next write (which takes it over) or leaving Build; `<what>` names the write
@@ -1013,9 +1013,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     open side (the Room sheet's); `Person here` and `Item here` (its `＋ Add here`, no templates);
     `Conversation` and `Shop` for the newest person sheet on the stack (the Person sheet's
     `＋ Add dialogue`, and its `Shop`, which opens the person's Fields with `Add mechanic…` open),
-    each saying `spoken by <key>` or `sold by <key>` under it; with no person sheet open,
-    Conversation makes a dialogue with no speaker (`no speaker yet`) and Shop is greyed (`open a
-    person first`); then `Cutscene` and `Rule (when X happens, do Y)` (Contents' New cutscene and
+    each saying `spoken by <key>` or `sold by <key>` under it; with no person sheet open both are
+    greyed (`open a person first`), since a dialogue needs a speaker and Contents' New would bind
+    the world's first person; then `Cutscene` and `Rule (when X happens, do Y)` (Contents' New cutscene and
     New reactions) and `More…`, which opens the Notebook on Contents. With no room in the Book the
     room rows are greyed (`the Book shows no room yet`). The Add sheet stays under the sheet a row
     opens, so Back returns to it.

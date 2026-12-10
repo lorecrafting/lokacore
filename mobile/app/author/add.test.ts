@@ -87,8 +87,9 @@ test("Add's room rows make a person or item in the Book's room, and grey out wit
 });
 
 // Breaks: Conversation or Shop for the wrong person (the oldest, not the newest on the stack), Shop
-// not opening the person's Fields with Add mechanic… open, or Shop pressable with no person open.
-test('Conversation and Shop are for the newest person sheet; without one Shop greys out', async () => {
+// not opening the person's Fields with Add mechanic… open, or either pressable with no person open
+// (a Conversation from Contents' New would bind the world's first person as its speaker).
+test('Conversation and Shop are for the newest person sheet; without one both grey out', async () => {
   const menu = id({ file: 'npcs/hen.json' } as never, ['+mechanic']);
   opened.delete(menu);
   await press('Shop', 'hall', ['npc:cat', 'room:hall', 'npc:hen', 'def:x']);
@@ -97,10 +98,13 @@ test('Conversation and Shop are for the newest person sheet; without one Shop gr
   await press('Conversation', 'hall', ['npc:cat', 'npc:hen']);
   assert.deepEqual(posts[1][1].ops[0], { path: ['npc'], value: 'hen' });
   assert.deepEqual(opens, ['def:dialogues/dialogue_1.json']);
-  stack = undefined;
-  assert.equal(button(sheets.add.body(), 'Shop')?.props.disabled, true);
-  await press('Conversation', 'hall');
-  assert.equal(posts[0][1].kind, 'dialogues');
+  for (stack of [undefined, ['room:hall', 'def:x']])
+    for (const label of ['Conversation', 'Shop'])
+      assert.equal(
+        button(sheets.add.body(), label)?.props.disabled,
+        true,
+        `${label} with ${stack}`,
+      );
 });
 
 // Breaks: Cutscene or Rule making another kind, or More… not reaching Build's Contents.

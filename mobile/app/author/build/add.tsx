@@ -24,7 +24,6 @@ export const WORDS = {
   noRoom: 'the Book shows no room yet',
   noPerson: 'open a person first',
   spoken: (key: string) => `spoken by ${key}`,
-  unspoken: 'no speaker yet',
   sold: (key: string) => `sold by ${key}`,
 };
 type Hooks = { stack: () => string[] | undefined; more: () => void };
@@ -56,8 +55,8 @@ function roomRows() {
   ];
 }
 
-/** Conversation and Shop for the newest person sheet on the stack; without one, a speakerless
- * dialogue (Contents' New dialogues) and a greyed Shop. */
+/** Conversation and Shop for the newest person sheet on the stack; without one both are greyed (a
+ * dialogue's speaker is required, and Contents' New would bind the world's first person). */
 function personRow() {
   const person = hooks
     .stack()
@@ -66,7 +65,7 @@ function personRow() {
   return line('person', [
     person
       ? about(WORDS.conversation, () => void talk(person), WORDS.spoken(person))
-      : about(WORDS.conversation, () => void made('dialogues'), WORDS.unspoken),
+      : greyed(WORDS.conversation, WORDS.noPerson, WORDS.conversation),
     person
       ? about(WORDS.shop, () => shop(person), WORDS.sold(person))
       : greyed(WORDS.shop, WORDS.noPerson, WORDS.shop),

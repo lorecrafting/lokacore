@@ -14,11 +14,19 @@ import type { Page } from 'playwright';
 import { book, cart, chipped, file, LONG, palette, sheet, undo, until } from './builder.ts';
 
 // Breaks (panel :301): a Build control or sheet losing its accessible name, label or contrast (axe
-// serious or critical), at the phone width or the wide one (the notebook a column there).
+// serious or critical), at the phone width or the wide one (the notebook a column there); and
+// (audit F2.4) the phone strip's Build, Add, Notebook, Map and Checks wrapping to a second row.
 test('Build on, its strip and a sheet add no serious or critical axe violation', LONG, async () => {
   const found: string[] = [];
   for (const width of [390, 1280]) {
     const p = await book(width);
+    const chips = [
+      p.getByRole('switch', { name: 'Build' }),
+      ...['Add', 'Notebook', 'Map'].map((name) => p.getByRole('button', { name, exact: true })),
+      p.getByRole('button', { name: /^Checks( \d+)?$/ }),
+    ];
+    const tops = await Promise.all(chips.map(async (c) => (await c.first().boundingBox())!.y));
+    assert.equal(new Set(tops).size, 1, `${width}: the strip's chips on one row, not ${tops}`);
     await p.getByRole('button', { name: 'Notebook' }).click();
     await p.getByRole('button', { name: 'Edit Crossroads Inn' }).click();
     await p.getByRole('dialog', { name: 'Crossroads Inn' }).waitFor();

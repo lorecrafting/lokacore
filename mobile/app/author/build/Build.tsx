@@ -198,9 +198,8 @@ sheets.checks = {
   body: () =>
     checked(heard, api!, () => !wideNow && set({ ...builder, sheets: undefined }), redrawStrip),
 };
-/** Add's More…: Contents, in the column when wide (opening it when shut), else as a sheet. */
+/** Add's More…: Contents, in the column when wide (opening it when shut), else as a sheet over Add. */
 function more() {
-  back('add');
   toContents();
   if (!wideNow) open('contents');
   else if (builder.notebook === undefined) column();
