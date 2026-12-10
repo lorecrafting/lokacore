@@ -290,3 +290,23 @@ test('the tools gate their acts on what they need and send what was typed', asyn
     { op: 'set_fact', fact: 'door', value: 7 },
   ]);
 });
+
+// Breaks (audit F2.1, F2.5): Play not drawing the last edit's timing it took from the strip, or a
+// reader's tab missing its one-line purpose (or showing another reader's).
+test("Play draws the last edit's timing, and each reader says what it is for", async () => {
+  const { PURPOSE } = await import('./build/timing.tsx');
+  const timings = { at: 0, compile: 9, publish: 1, kind: 'prose' };
+  toolsWith({ game: () => undefined, hold, heard: () => ({ timings }) as any });
+  press('Play');
+  const label = (n: any) => n.props?.accessibilityLabel ?? '';
+  assert.equal(drawn().filter((n) => label(n) === 'Last edit timing, within 300 ms').length, 1);
+  for (const [tab, said] of Object.entries(PURPOSE)) {
+    press(tab);
+    assert.ok(drawn().map(words).includes(said), `${tab} lacks its purpose`);
+    assert.equal(
+      drawn().filter((n) => /^Last edit timing/.test(label(n))).length,
+      +(tab === 'Play'),
+    );
+  }
+  press('Play');
+});

@@ -960,18 +960,20 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   no longer finds, a 404: the page was drawn before the last compile). Under that row, in a row of
   its own (the No-field note's look and timing), read politely: `Changed since the last compile:
   this page is behind the cartridge.` (placeholder words, the owner's to replace). Nothing opens.
-- **Hold** shows on the Build strip (`Held · N waiting`) and (6.2a) on the Notebook's Tools tab,
+- **Hold** shows on the Build strip (`Saving paused while you type` while writes wait under it,
+  nothing while none do; audit F2.6) and (6.2a) on the Notebook's Tools tab,
   never in the Book; leaving the page releases a Hold it set.
 - **Build** (the in-game builder, [builder mode §4.1, §5](../rnd/in-game-builder-mode-2026-11-19.md)).
   A strip a touch target tall sits above the Book, outside its page and chrome row, in the Book's
   current palette, night included, as do its sheets. It carries the Build switch (a switch named `Build`, its on state shown by more
-  than colour) and a polite live status: `Held · N waiting` while the server holds compiles, else
+  than colour) and a polite live status: `Saving paused while you type` while the server holds
+  compiles and writes wait under the Hold (a Hold with none waiting says nothing), else
   `Building…` from a Build write (any but a line's words, which show at once, Confirming above),
   every Undo included (the strip's chip and Recent's), until
   the server's next message, else nothing. From that write to that message the Book under the strip
-  stays drawn and pressable but dims, Held or not (audit F3.5). Last on the strip (6.2a), after its buttons, the last compile's timing: `<kind> <compile> +
-  <publish> [+ <load>] = <total> ms`, marked over budget by colour and by its spoken name (`Last edit
-  timing, within|over <budget> ms`); a Book opened with no compile since shows none. Turning Build on or off changes no game state; leaving Build closes every sheet. A
+  stays drawn and pressable but dims, Held or not (audit F3.5). While Build is on its buttons follow:
+  `Add`, `Notebook`, `Map` and `Checks N` (below). The last compile's timing is Tools' Play's, not
+  the strip's (audit F2.1). Turning Build on or off changes no game state; leaving Build closes every sheet. A
   builder field holds compiles from its focus to its commit (Enter, blur, a picker closing) and
   releases only a Hold it took; tabbing to the next field keeps it. With no field focused, a
   compile reloads the Book as usual: Build, the open sheet and its scroll are kept beside the place
@@ -993,7 +995,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   last compile refused carries Confirming's unconfirmed mark. Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
 - **Build: Undo, Checks, keep my place** (slice 1.4, [builder mode §4.1, §5](../rnd/in-game-builder-mode-2026-11-19.md)).
-  The strip wraps to more rows when its items do not fit; looks:
+  The strip wraps to more rows when its items do not fit; Build, `Add`, `Notebook`, `Map` and
+  `Checks N` fit one row on a 390-wide phone (audit F2.4), and only a status, Undo, replay note or
+  `Playing the last good build` wraps it; looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Undo** (loka-hcnlh.132). After each saved Build write a button `Undo <what>` shows on the strip
     until the next write (which takes it over) or leaving Build; `<what>` names the write
@@ -1003,9 +1007,23 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     another write; any other write (Recent's undo too) ends it, a refused one does not. A press hides it at once and undoes exactly that write; success
     says nothing (the line's old words return). A refused or unsent undo shows, politely,
     `<file> changed since; not undone.` and an `Open source` button, until the next write. No redo.
-  - **Checks.** While Build is on the strip carries a button `Checks`, then ` · N refused`,
-    ` · N not confirmed`, ` · N unwritten` for each nonzero count, in that order (never `~`, ruling 9;
-    this and the page count below replace §4.1's `~ 4 here · 41`). It opens the Checks sheet, or closes it when open.
+  - **Add** (audit F2.3, F7.1, F8.1, F10.1). While Build is on the strip carries a button `Add`
+    before `Notebook`; it opens the Add sheet, or closes it when that is the top sheet. Its rows,
+    each the path that already makes the thing: `Room next to this` over the Book's room's `＋` per
+    open side (the Room sheet's); `Person here` and `Item here` (its `＋ Add here`, no templates);
+    `Conversation` and `Shop` for the newest person sheet on the stack (the Person sheet's
+    `＋ Add dialogue`, and its `Shop`, which opens the person's Fields with `Add mechanic…` open),
+    each saying `spoken by <key>` or `sold by <key>` under it; with no person sheet open both are
+    greyed (`open a person first`), since a dialogue needs a speaker and Contents' New would bind
+    the world's first person; then `Cutscene` and `Rule (when X happens, do Y)` (Contents' New cutscene and
+    New reactions) and `More…`, which opens the Notebook on Contents. With no room in the Book the
+    room rows are greyed (`the Book shows no room yet`). The Add sheet stays under the sheet a row
+    opens, so Back returns to it.
+  - **Checks.** While Build is on the strip carries a button `Checks N`, N the refused, not
+    confirmed and unwritten counts together, plain `Checks` at none (audit F2.4, F13.1). It opens
+    the Checks sheet, or closes it when open. The sheet's title is the badge: `Checks`, then
+    ` · N refused`, ` · N not confirmed`, ` · N unwritten` for each nonzero count, in that order
+    (never `~`, ruling 9; this and the page count below replace §4.1's `~ 4 here · 41`).
     **Page count** (loka-hcnlh.147, the owner's writing gauge): after ` · N unwritten`, ` · M here`,
     M the unwritten text keys the drawn page holds, a choice's label and a line whose field is open
     included (so opening a field or Cancel never changes M; not the walk set, which leaves both
@@ -1018,11 +1036,12 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     the page's drawn lines change (another page, a write's redraw, a reload), never per walk step
     or focus move: the landed line's focus is the walk's place (no `2 of 5`, unlike the Counts row
     of [prose in the Book rulings](../design/prose-in-the-book-rulings.md), which this replaces).
-    It is the badge's own text and accessible name, in no live region, and adds no press: the
-    badge opens Checks, whose rows open this page's unwritten fields, and `]` reaches the first. Rows, in
+    It is the badge's own text, in no live region, and adds no press: the strip's `Checks N`
+    opens Checks, whose rows open this page's unwritten fields, and `]` reaches the first. Rows, in
     that order: `<file>: <path>: <words>` per refusal (`cartridge` when it has no file), `<key>: not
     confirmed`, `<key>: unwritten`. A row whose key this page draws as a field closes every open
-    sheet (on a phone one left open would cover the line) and opens that field; any other key opens its source, a refusal its file, both leaving the sheet
+    sheet (on a phone one left open would cover the line; from `DOCK.at` docked sheets cover
+    no Book, so they stay) and opens that field; any other key opens its source, a refusal its file, both leaving the sheet
     open; a refusal with no file is plain text, not a control. No rows: one line, `Nothing to
     check.` (placeholder words, the owner's to replace). Below them (6.3a), one row per
     source file still holding `~` (GET `/todo`, asked again per compile),
@@ -1171,7 +1190,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     (Build: the generic sheet) on top. A file that defines rooms is followed by `Go to <room>` per
     room (6.3a), which plays from that room.
   - **Story (5.4b, [builder mode §4.8](../rnd/in-game-builder-mode-2026-11-19.md#48-the-story-on-a-phone)).**
-    The Notebook sheet has four tabs, `Contents`, `Story`, `World` (6.1a) and `Tools` (6.2a); the open tab is marked selected. Story
+    The Notebook sheet has five tabs, `Contents`, `Story`, `World` (6.1a), `Recent` and `Tools` (6.2a); the open tab is marked selected. Checks is the strip's, not a tab (audit F2.5). Story
     shows the refusal line, then `Facts` and `Pacing`, then each part (`Part n Title`) with a number
     field and `Add beat` (with the number empty it takes the outline's highest beat number + 1), its beats (`n Title`, `· unwritten` when a definition it binds holds a line still to write, `· missing`
     when unbuilt), each beat's bound definitions, Seeds as plain lines that are not buttons, and
@@ -1211,9 +1230,17 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     is refused as the generic sheet's are, never overwritten.
   - **Tools (6.2a-b, [builder mode §4.3 item 3, §5](../rnd/in-game-builder-mode-2026-11-19.md)).**
     First a row of the tab's readers, `Play`, `State`, `Why`, `Step`, `Numbers` (6.2b) and `Worlds` (6.3b); the open
-    one is marked selected, `Play` at first. Then the open reader's rows. None but Play changes the
+    one is marked selected, `Play` at first. Then one plain line saying what the open reader is for
+    (audit F2.5): Play `Change this play: checkpoints, time, room, facts and level.`, State `What
+    the game holds now: room, people, pools, quests and facts.`, Why `Why each action or
+    conversation here is offered or not.`, Step `What the last step changed, and every rule that
+    looked.`, Numbers `Balance reports for pools, levels and fights.`, Worlds `Switch to another
+    world, or make a new one.` Then the open reader's rows. None but Play changes the
     game. With no game or no state yet, State, Why and Step show one plain line saying so.
-    **Play** (6.2a): the refusal line, then in order:
+    **Play** (6.2a): the refusal line, the last compile's timing (from the strip, audit F2.1):
+    `<kind> <compile> + <publish> [+ <load>] = <total> ms`, marked over budget by colour and by its
+    spoken name (`Last edit timing, within|over <budget> ms`), none on a Book opened with no compile
+    since; then in order:
     - `Hold`, a toggle shown selected while on; it sets and releases only its own hold, never a
       field's.
     - A name field and `Save checkpoint`, which saves this play's steps under the name; it is
@@ -1533,7 +1560,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Add dialogue.** A person's sheet ends with `＋ Add dialogue`: it makes `dialogue_N` from the
     starter, spoken by that person (its `npc` and its `roles` name them, as the compiler requires),
     then opens its sheet on top. In a world without conversations it also turns them on and says so
-    once, `Turned on conversations for this world.`, for this session only.
+    once, `Turned on conversations for this world.`, for this session only. Beside it, `Shop` opens
+    the person's Fields with `Add mechanic…` open, where the shop is added (audit F8.1).
   - **Flow** draws a dialogue's choices: each linked choice to its node, then `N more with no then`.
   - Not in 5.1a: the conversation in Build (§4.6's icon row and in-place words), `.scene`
     dialogues and their line rows.

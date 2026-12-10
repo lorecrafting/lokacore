@@ -104,7 +104,7 @@ type Story = {
 };
 // The latest /story request: a slower, older answer is dropped.
 let asked = 0; // mutate-skip: any start value counts the same
-const find = (key: string | undefined) => known.rooms.find((x) => x.key === key);
+export const find = (key: string | undefined) => known.rooms.find((x) => x.key === key);
 // An unwritten title shows the key, never `~` (ruling 9).
 const named = (r: Room) => (unwritten(r.title) ? r.key : r.title);
 

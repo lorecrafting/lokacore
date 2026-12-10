@@ -1,4 +1,4 @@
-// size: allow 325, a test suite (one Chrome, its servers started once), not app source
+// size: allow 335, a test suite (one Chrome, its servers started once), not app source
 // npm run test:build (loka-hcnlh.33): the in-game builder's browser cases (ported from the retired
 // author panel's panel.test.ts and map.test.ts).
 // It compiles a copy of toolbox_showcase with `bin/loka dev --watch`, serves the author preview on
@@ -14,11 +14,19 @@ import type { Page } from 'playwright';
 import { book, cart, chipped, file, LONG, palette, sheet, undo, until } from './builder.ts';
 
 // Breaks (panel :301): a Build control or sheet losing its accessible name, label or contrast (axe
-// serious or critical), at the phone width or the wide one (the notebook a column there).
+// serious or critical), at the phone width or the wide one (the notebook a column there); and
+// (audit F2.4) the phone strip's Build, Add, Notebook, Map and Checks wrapping to a second row.
 test('Build on, its strip and a sheet add no serious or critical axe violation', LONG, async () => {
   const found: string[] = [];
   for (const width of [390, 1280]) {
     const p = await book(width);
+    const chips = [
+      p.getByRole('switch', { name: 'Build' }),
+      ...['Add', 'Notebook', 'Map'].map((name) => p.getByRole('button', { name, exact: true })),
+      p.getByRole('button', { name: /^Checks( \d+)?$/ }),
+    ];
+    const tops = await Promise.all(chips.map(async (c) => (await c.first().boundingBox())!.y));
+    assert.equal(new Set(tops).size, 1, `${width}: the strip's chips on one row, not ${tops}`);
     await p.getByRole('button', { name: 'Notebook' }).click();
     await p.getByRole('button', { name: 'Edit Crossroads Inn' }).click();
     await p.getByRole('dialog', { name: 'Crossroads Inn' }).waitFor();
@@ -66,15 +74,17 @@ const ringed = (el: Element) => {
     if (getComputedStyle(e).borderLeftWidth === '1px') return true;
   return false;
 };
-// The refusal standing: its badge, the strip's last good build, its row in builder words.
+// The refusal standing: its count on the strip, the kind in the Checks sheet's title, the strip's
+// last good build, its row in builder words.
 async function refusal(p: Page) {
-  const refused = p.getByText(/Checks · 1 refused/);
+  const refused = p.getByRole('button', { name: 'Checks 1', exact: true });
   const lastGood = p.getByText('Playing the last good build');
   await refused.waitFor();
   await lastGood.waitFor();
   const box = () => sheet(p).getByRole('textbox', { name: 'mass_grams' });
   assert.ok(!(await box().evaluate(ringed)), 'no outline before the row is followed');
   await refused.click();
+  await p.getByText(/Checks · 1 refused/).waitFor();
   const row = p.getByRole('link', { name: /^areas\/fell_road\/items\/oilskin: mass_grams: / });
   assert.doesNotMatch(await row.innerText(), /prologue@|schemas\/|\.json\b/);
   await row.click(); // its file's sheet, the field at fault outlined (form.tsx aiming)

@@ -2,7 +2,7 @@
 // notebook column from DOCK.at, and each Open source route sending one /open.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { nodes } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
+import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
 const settle = () => new Promise((r) => setTimeout(r));
 const stored = new Map([['loka-build-tab', 'World']]); // a tab left open before this page loaded
@@ -101,7 +101,7 @@ test('from 1152 Notebook opens a column beside the Book and the docked sheet; na
   const seen = new Map([[{}, 'room.hall.description']]); // a line on this page
   const api = async (path: string) => [
     200,
-    path.startsWith('/line') ? { words: 'Hall' } : { map: [] },
+    path.startsWith('/line') ? { words: 'Hall' } : path === '/todo' ? [] : { map: [] },
   ];
   install({ seen, said: new Map(), redraw() {}, api: api as never });
   let focused = 0;
@@ -129,17 +129,12 @@ test('from 1152 Notebook opens a column beside the Book and the docked sheet; na
   scrolled(nodes(column()), 7);
   scrolled(held, 50);
   assert.deepEqual([restored(localStorage).notebook, restored(localStorage).scroll], [7, 50]);
+  // Breaks: a check on this page closing the docked sheets when wide, where none covers the Book.
   hear({ text: {}, said: [], placeholders: { 'room.hall.description': [] } } as never);
-  press(nodes(column()), 'Checks');
-  nodes(column())
+  sheet()
     .find((n) => n.props?.accessibilityRole === 'link')
     .props.onPress();
-  assert.deepEqual(
-    restored(localStorage).sheets,
-    ['checks'],
-    'a check from the column keeps the stack',
-  );
-  press(nodes(column()), 'World');
+  assert.deepEqual(restored(localStorage).sheets, ['checks'], 'a wide check keeps the stack');
   press(drawn(), 'Notebook');
   open('contents');
   press(drawn(), 'Notebook');
@@ -205,4 +200,30 @@ test('from 1152 Notebook opens a column beside the Book and the docked sheet; na
   narrowed({ focus: () => focused++ });
   assert.equal(focused, 2, 'narrowing hands the focus to the Notebook chip');
   (globalThis as any)[effect] = was;
+});
+
+// Breaks: Add's More… opening the Story tab (or another), leaving a shut column shut when wide, or
+// taking the Add sheet off the stack, so Back does not return to it (book-ui.md, Build strip: Add).
+test("Add's More… opens Contents on its own tab, in the column when wide, over Add when narrow", () => {
+  const drawn = () => nodes(Strip({ children: 'book' }));
+  const more = () => {
+    open('add');
+    const sheet = nodes(drawn().find((n) => n.props?.role === 'dialog'));
+    sheet.find((n) => n.type === 'Pressable' && words(n) === 'More…').props.onPress();
+  };
+  Object.assign(globalThis, { innerWidth: DOCK.at });
+  assert.equal(restored(localStorage).notebook, undefined, 'the column starts shut');
+  more();
+  assert.equal(restored(localStorage).notebook, 0, 'the column opens');
+  const column = drawn().find((n) => n.props?.role === 'region');
+  const selected = nodes(column).find((n) => n.props?.accessibilityState?.selected);
+  assert.equal(label(selected), 'Contents');
+  assert.deepEqual(restored(localStorage).sheets?.at(-1), 'add', 'Add stays docked');
+  press(nodes(column), 'Close');
+  Object.assign(globalThis, { innerWidth: DOCK.at - 1 });
+  drawn();
+  more();
+  assert.deepEqual(restored(localStorage).sheets?.slice(-2), ['add', 'contents']);
+  press(nodes(drawn().find((n) => n.props?.role === 'dialog')), 'Back');
+  assert.equal(restored(localStorage).sheets?.at(-1), 'add', 'Back returns to Add');
 });
