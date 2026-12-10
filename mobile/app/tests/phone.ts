@@ -72,7 +72,6 @@ const mark = (what: string) => {
       .catch((e: Error) => e.message);
     console.log('HUNG at', what, JSON.stringify(dump));
   }, 45_000);
-  dog.unref();
 };
 // Polls `ok` until true; fails early when a server has exited, as nothing then would answer.
 async function wait(ok: () => boolean | Promise<boolean>, what: string) {
@@ -117,6 +116,7 @@ before(async () => {
 });
 
 after(async () => {
+  clearTimeout(dog);
   await ctx?.close(); // the builder's profile lives in tmp
   for (const s of servers)
     try {
