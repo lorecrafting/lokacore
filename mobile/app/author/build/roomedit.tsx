@@ -215,7 +215,9 @@ export function addHere(r: MapRoom, nodes: Node[], held: Template[], open: (id: 
   );
 }
 
-/** Adds to room `r` a new `dir` (or a child of template `up`), its words `~`; then its sheet opens. */
+/** Adds to room `r` a new `dir` (or a child of template `up`), its words `~`, its sheet opened first:
+ * the first write's compile can reload the Book before the second answers, and the reload keeps only
+ * the sheets already open (loka-hcnlh.161). A refusal closes it again; a call the reload cuts does not. */
 export const addTo = (
   r: MapRoom,
   dir: Template['dir'],
@@ -229,8 +231,12 @@ export const addTo = (
     const key = up
       ? childKey(dir, up, nodes, taken)
       : freeKey(nodeOf(dir), nodeOf(dir), nodes, taken);
-    await ed.made(r, dir, key, up);
-    open(`${nodeOf(dir)}:${key}`);
+    const sheet = `${nodeOf(dir)}:${key}`;
+    open(sheet);
+    await ed.made(r, dir, key, up).catch((e) => {
+      if (!(e instanceof TypeError)) close(sheet); // fetch's TypeError: the reload cut it, and kept the thing
+      throw e;
+    });
   });
 
 /** Deletes `key` from `file`, asking in sheet `shut` for the other files it takes; once it is
