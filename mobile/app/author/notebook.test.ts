@@ -279,7 +279,10 @@ test("Contents New opens the new thing's file: facts.json, a cutscene's scene", 
   };
   const { opens, posts, press } = await opened({
     '/templates': () => [200, []],
-    '/new': (sent) => [200, { id: 1, files: wrote[sent.kind] }],
+    '/new': (sent) => [
+      200,
+      { id: 1, files: wrote[sent.kind].map((f) => f.replace('cutscene_1', sent.name)) },
+    ],
   });
   known.here = () => 'hall'; // the Book's room
   await press(() => sheets.contents.body(''), 'Contents');
@@ -295,12 +298,17 @@ test("Contents New opens the new thing's file: facts.json, a cutscene's scene", 
   assert.ok(n > 1);
   assert.equal(buttons().filter((w) => w.startsWith('New ')).length, n);
   await press(() => sheets.contents.body(''), 'New facts', 5);
+  await press(() => sheets.contents.body(''), 'New cutscene', 5); // hall is no room of this world
+  known.rooms = [{ key: 'hall' }] as typeof known.rooms;
   await press(() => sheets.contents.body(''), 'New cutscene', 5);
-  assert.deepEqual(opens, ['def:facts.json', 'def:scenes/cutscene_1.json']);
-  // Breaks (loka-hcnlh.136): a cutscene not made in the room the player stands in, or another kind sent it
+  assert.deepEqual(opens.slice(0, 2), ['def:facts.json', 'def:scenes/cutscene_1.json']);
+  assert.match(opens[2], /^def:scenes\/cutscene_\d+\.json$/);
+  // Breaks (loka-hcnlh.136): a cutscene not made in the room the player stands in, another kind
+  // sending it, or a room this world does not define sent (the starter refuses it)
   const from = posts.filter(([path]) => path === '/new').map(([, b]) => [b.kind, b.from]);
   assert.deepEqual(from, [
     ['facts', undefined],
+    ['cutscene', undefined],
     ['cutscene', 'hall'],
   ]);
 });

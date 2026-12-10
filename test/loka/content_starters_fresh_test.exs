@@ -37,6 +37,19 @@ defmodule Loka.ContentStartersFreshTest do
              "outcome" => "completed"
            }
 
+    # a room written as a reference is taken too
+    ref = %{
+      "cartridge_id" => "mine",
+      "cartridge_version" => "0.0.1",
+      "kind" => "room",
+      "key" => "start"
+    }
+
+    File.write!(Path.join(dir, "scenes/three.json"), JSON.encode!(%{"on" => %{"entered" => ref}}))
+    {:ok, _} = Starters.write(dir, "cutscene", "four", "start")
+    assert read(dir, "scenes/four.json")["on"]["quest"] == "four_quest"
+    File.rm!(Path.join(dir, "scenes/three.json"))
+
     assert {:ok, _, _} = Loka.Content.compile(dir, allow_placeholders: true)
   end
 

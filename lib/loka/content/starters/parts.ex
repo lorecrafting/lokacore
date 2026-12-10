@@ -43,10 +43,15 @@ defmodule Loka.Content.Starters.Parts do
       for p <- ~w(scenes/*.json areas/*/scenes/*.json),
           f <- Path.wildcard(Path.join(dir, p)),
           Path.relative_to(f, dir) != own,
-          do: get_in(Area.read(f), ["on", "entered"])
+          do: room_key(get_in(Area.read(f), ["on", "entered"]))
 
     Map.put(c, "entered", c["entry"] in on)
   end
+
+  # A short key, a `cart:room/key` string or a reference: the room's key.
+  defp room_key(%{"key" => k}), do: k
+  defp room_key(r) when is_binary(r), do: r |> String.split("/") |> List.last()
+  defp room_key(r), do: r
 
   def stock(c), do: %{"resource_starts" => %{c["resources"] => c["resource_start"]}}
 
