@@ -231,10 +231,10 @@ export const addTo = (
     const key = up
       ? childKey(dir, up, nodes, taken)
       : freeKey(nodeOf(dir), nodeOf(dir), nodes, taken);
-    const sheet = `${nodeOf(dir)}:${key}`;
+    const [sheet, was] = [`${nodeOf(dir)}:${key}`, ed.undoable()];
     open(sheet);
     await ed.made(r, dir, key, up).catch((e) => {
-      if (!(e instanceof TypeError)) close(sheet); // fetch's TypeError: the reload cut it, and kept the thing
+      if (ed.undoable() === was) close(sheet); // nothing kept (refused, or unsent); a call the reload cut kept it
       throw e;
     });
   });
