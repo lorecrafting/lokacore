@@ -186,7 +186,8 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
     `<key> · unwritten`; `map.tsx` `selected`, `joining`, `moving` take that name
     (`The Gate — selected`).
   - `refs.ts` `nameKind`: `<name> (<kind>)`, a sheet's head and a Referred to by row
-    (`Old Bram (npc)`); a referrer outside any defined file is `<key> (<kind>)`.
+    (`Old Bram (npc)`); a file extending it is `<name> (extends)`; a referrer outside any defined
+    file is `<key> (<kind>)`.
   - `generic.tsx`, `thing.tsx` sheet titles and the Person/Item summary (`Room · <name>`): the name.
   - `recent.tsx`: a row is `HH:MM · <name>: <what>`; `<what>` is `<fields> changed` (`name, exits
     changed`), `new`, `deleted`, `moved`, `renamed`, `undone`, `changed outside` or `changed`.
