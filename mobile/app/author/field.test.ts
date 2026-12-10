@@ -587,7 +587,10 @@ test("the field takes its line's height; a coarse pointer shows Save and Cancel 
   // Build turned on after load: the drawn line mounts its box, no layout event follows
   line(page(LINKED)).props.ref({ getBoundingClientRect: () => ({ height: 168 }) });
   const input = await opened(LINKED, at(LINKED));
-  assert.equal(Object.assign({}, ...input.props.style.flat()).height, 168);
+  const drawn = Object.assign({}, ...input.props.style.flat());
+  assert.equal(drawn.height, 168);
+  // Breaks: a touch target's minHeight (sheet fields', audit F13.3) on it, so a one-line field grows
+  assert.equal(drawn.minHeight, undefined, 'a line shorter than a touch target reflows the page');
   assert.match(JSON.stringify(page(LINKED)), /Enter saves/, 'a fine pointer lost its caption');
   shut();
   const coarse = (q: string) => ({ matches: q === '(pointer: coarse)' });

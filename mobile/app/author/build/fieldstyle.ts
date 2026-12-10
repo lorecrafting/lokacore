@@ -16,7 +16,12 @@ export const RULED = {
   borderBottomWidth: size.rule, // mutate-skip: layout
   borderColor: ink('action'), // mutate-skip: layout
 };
-export const FIELD = { width: '100%', ...RULED } as const;
+/** Build's in-place field on a Book line: the line's own height, so opening it reflows nothing. */
+export const FIELD = {
+  width: '100%',
+  borderBottomWidth: size.rule,
+  borderColor: ink('action'),
+} as const;
 export const WORDS = { save: 'Save', cancel: 'Cancel' }; // placeholders: the owner writes these
 export const CHOICE = {
   ...type.control,
