@@ -22,6 +22,7 @@ import { sheets } from './sheet.tsx';
 import { referrers } from './thing.tsx';
 import { refs, world } from './world.tsx';
 
+type Obj = Record<string, unknown>;
 type Got = { doc: unknown; was: string; kind: string; defs: Defs; root: Record<string, unknown> };
 const got = new Map<string, Got>(); // each file with its schema, as last read
 const fresh = new Set<string>(); // the files read under the latest /story
@@ -203,10 +204,8 @@ function npcSeed(
   ] as const;
 }
 
-function body(file: string) {
-  if (file.endsWith('.scene')) return [refusal(), lines(file)]; // no JSON: its lines (scene.tsx)
-  const g = load(file);
-  if (!g) return refusal();
+/** The form's state for `file` as read (`g`): its seeds, mechanics, claims, gate and pairs. */
+function atOf(file: string, g: Got) {
   const def = definitionOf(g.defs, g.kind, g.doc);
   const doc = g.doc as Record<string, unknown>;
   const npc = def.endsWith('NpcDefinition'); // only an NPC has a shop, paid in a resource
@@ -217,7 +216,7 @@ function body(file: string) {
     Array.isArray(doc) ? undefined : added(doc, f, g.defs, ...npcSeed(file, doc, def, paid))?.[f];
   const mech = mechanics(g.kind, doc, g.defs);
   const claim = claims(g.kind, doc);
-  const at = {
+  return {
     file,
     was: g.was,
     defs: g.defs,
@@ -230,6 +229,27 @@ function body(file: string) {
     kind: g.kind,
     long: refs((f) => load(f)?.doc), // each definition reference a pick (loka-hcnlh.128)
   };
+}
+
+/** A Room, Person or Item sheet's first fields (audit F4.1): its file's name and description, as its
+ * Fields sheet draws them; none until the file is read, or when they are not its own (an area bundle). */
+function firstFields(file: string) {
+  const g = load(file);
+  const def = g?.defs[definitionOf(g.defs, g.kind, g.doc)];
+  const props = def?.properties as Record<string, Obj> | undefined;
+  if (!g || !props) return [];
+  const [doc, at] = [g.doc as Obj, atOf(file, g)];
+  return ['name', 'description']
+    .filter((k) => Object.hasOwn(props, k))
+    .map((k) => block(at, [k], props[k], doc[k], !((def?.required ?? []) as string[]).includes(k)));
+}
+
+function body(file: string) {
+  if (file.endsWith('.scene')) return [refusal(), lines(file)]; // no JSON: its lines (scene.tsx)
+  const g = load(file);
+  if (!g) return refusal();
+  const doc = g.doc as Obj;
+  const at = atOf(file, g);
   // a scene's `.cut` twin, when it has one: its pages above its fields
   const cut = g.kind === 'scenes' && pages(file.replace(/\.json$/, '.cut'), 'steps' in doc);
   const key = file.replace(/^.*\//, '').replace(/\.\w+$/, '');
@@ -237,6 +257,7 @@ function body(file: string) {
   return [refusal(), cut, field(at, [], g.root, g.doc), drop];
 }
 
+known.first = firstFields;
 sheets.def = {
   title: (file) => fileName(file, known.files, known.story, known.rooms),
   body: (file) => [inspected(file), body(file)],

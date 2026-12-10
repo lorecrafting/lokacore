@@ -98,6 +98,7 @@ function body(dir: Dir, key: string) {
   const now = { ...at, key: plain(at.key) ? at.key.key : at.key }; // an object ref shows its key
   return [
     refusal(),
+    known.first(file),
     <Text
       key="summary"
       style={text}

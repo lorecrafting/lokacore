@@ -32,3 +32,31 @@ test('the open blocks, drafts and focused field outlive a page reload', async ()
   assert.equal(wrote, 1);
   assert.equal((await page(3)).focusing('npcs/warden.json:["name"]', () => {}).autoFocus, false);
 });
+
+// Breaks (audit F4.5): the reload a write causes wiping its Saved, so on web the author never sees it;
+// or a Saved past its 2 s brought back.
+test("a write's Saved outlives the reload it causes, for the rest of its 2 s", async () => {
+  const page = (n: number) =>
+    import(`./build/formwrite.ts?saved=${n}`) as Promise<typeof import('./build/formwrite.ts')>;
+  const hides: (() => void)[] = [];
+  const stored = new Map<string, string>();
+  Object.assign(globalThis, {
+    sessionStorage: {
+      getItem: (k: string) => stored.get(k) ?? null,
+      setItem: (k: string, v: string) => stored.set(k, v),
+    },
+    addEventListener: (type: string, f: () => void) => type === 'pagehide' && hides.push(f),
+  });
+  (await page(1)).wrote('rooms/hut.json:["name"]');
+  hides.splice(0).forEach((f) => f());
+  const after = await page(2);
+  assert.equal(after.isSaved('rooms/hut.json:["name"]'), true);
+  assert.equal(after.isSaved('rooms/hut.json:["description"]'), false);
+  const now = Date.now;
+  Date.now = () => now() + 2001;
+  try {
+    assert.equal(after.isSaved('rooms/hut.json:["name"]'), false);
+  } finally {
+    Date.now = now;
+  }
+});

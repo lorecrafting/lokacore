@@ -27,7 +27,10 @@ import {
   BUSY,
   about,
   aim,
+  isSaved,
+  wrote,
 } from './formwrite.ts';
+import { byUse, caption } from './order.ts';
 import { note } from './note.tsx';
 import { act, greyed } from './sheet.tsx';
 
@@ -47,6 +50,7 @@ export const WORDS = {
   shop: 'needs an item this person holds and one resource that never recovers',
   link: 'needs a link to itself: put the words that name it in [brackets]',
   required: '(required)',
+  saved: 'Saved',
 };
 export const LABEL = { ...type.label, color: ink('dim') }; // a field's visible caption
 export const INPUT = {
@@ -99,7 +103,7 @@ export function block(
   const key = id(at, path);
   const [s] = shapeOf(node, value, at.defs, at.seen);
   const shut = (s.as === 'object' || s.as === 'array') && !head; // folds
-  const name = String(path.at(-1));
+  const name = caption(path);
   const flag = s.as === 'const' && removable; // an On/Off switch
   return (
     <View key={key} style={{ paddingLeft: space.md }} {...aiming(key)}>
@@ -107,6 +111,7 @@ export function block(
         {shut
           ? act(name, () => toggle(key), opened.has(key), `fold ${key}`)
           : (head ?? <Text style={LABEL}>{name}</Text>)}
+        {isSaved(key) ? <Text style={LABEL}>{WORDS.saved}</Text> : null}
         {flag
           ? act(WORDS.on, () => set(at, path, s.value), undefined, `on ${key}`, value === s.value)
           : null}
@@ -162,7 +167,7 @@ function object(at: At, path: Step[], s: Extract<Shape, { as: 'object' }>, value
   const option = (k: string) => pick(path, name(k), `add ${k} ${menu}`, add(k), why(k), said(k));
   const more = act(WORDS.add, () => toggle(menu), opened.has(menu), `add ${menu}`);
   return [
-    ...keys.map((k) =>
+    ...byUse(keys, (k) => theirs.has(k)).map((k) =>
       (at.claim?.(k) ?? block)(
         at,
         [...path, k],
@@ -265,7 +270,7 @@ function typed(at: At, path: Step[], s: Shape, value: unknown) {
     drafts.delete(key);
     if (v !== undefined && !Number.isNaN(v) && String(v) !== shown)
       void set(at, path, prose ? { prose: v } : v, BUSY)?.then(
-        (ok) => ok || keep(key, t!), // not written: leaving the field again writes it
+        (ok) => (ok ? wrote(key) : keep(key, t!)), // not written: leaving the field again writes it
       );
   };
   const keys = at.pick?.(path, value);
@@ -274,9 +279,10 @@ function typed(at: At, path: Step[], s: Shape, value: unknown) {
       key={key}
       accessibilityLabel={String(path.at(-1))}
       defaultValue={drafts.get(key) ?? (shown === '~' ? '' : shown)} // reopened, it shows a draft not yet written
-      placeholder={shown === '~' ? `Unwritten: ${String(path.at(-1))}` : undefined} // ruling 9: typing replaces it
+      placeholder={shown === '~' ? `Unwritten: ${caption(path)}` : undefined} // ruling 9: typing replaces it
       placeholderTextColor={ink('dim')}
       style={INPUT}
+      selectTextOnFocus={number && !drafts.has(key)} // a number is replaced whole (audit F4.6); a draft brought back is not
       onChangeText={(t) => void drafts.set(key, t)}
       {...focusing(key, write)}
     />
