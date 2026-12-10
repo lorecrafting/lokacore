@@ -23,6 +23,8 @@ One word per concept in every builder file:
   the file in your editor (`/open`), nothing else.
 - **unwritten**: a `~` line, or the count of them; never "words still to write", never a shown `~`
   (ruling 9).
+- **turned on**: a mechanic a cartridge has not locked yet; a gate reads `needs <caps> turned on`,
+  and `. Turn on` where its row turns them on (loka-hcnlh.137); never `in cartridge.json`.
 - Counts agree in number (`1 referrer`, `1 word`, `1 diagnostic`, `1 checkpoint fails`).
 
 ## Changed

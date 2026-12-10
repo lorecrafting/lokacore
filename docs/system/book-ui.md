@@ -1157,7 +1157,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     (its `def:` sheet), then the Delete foot.
   - **Contents (minimal).** While Build is on the strip carries a button `Notebook` before
     `Checks`; it opens the Notebook sheet, or closes it when that is the top sheet. One row per
-    kind a starter exists for, each with `New <kind>`; a kind whose key is the author's (text,
+    kind a starter exists for, each with `New <kind>`, under its group's dim heading: `Places`,
+    `People and things`, `Talk`, `Rules`, `World settings` (audit F11.4, loka-hcnlh.137). A kind the
+    world has no file of yet sits folded under one act, `More kinds (n)`, which opens them in their
+    groups' order and becomes `Fewer kinds`; a group with nothing shown has no heading. A kind whose key is the author's (text,
     behaviours) has a field named by the kind before it, and New with it empty does nothing. New
     makes the kind's starter under a free key (or the typed one); a person or item opens its
     sheet, any other kind opens the `def:<file>` sheet of the file it wrote (its own, else the one it
