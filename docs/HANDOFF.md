@@ -4,7 +4,7 @@ The present only: open work, next steps, owner questions, and standing owner rul
 yet. Rewrite this page in place once per session, at its end; never add dated session sections. History lives in git, Beads and `docs/reviews/`; lessons
 go to [PM lessons](lessons/pm.md) ([harness patterns](decisions/owner-decision-harness-patterns-2026-10-28.md)).
 
-AS OF main 332a3d58f (after #871); header and live state updated 2026-12-09 (harness pass 3, repo audit). The $20 Pro
+AS OF main dd288c295 (after #883); rewritten 2026-12-10 at the end of the builder-audit session. The $20 Pro
 plan: agent caps are in [owner rules](system/owner-rules.md#process); models and lanes are the session's call
 ([third pass](decisions/owner-decision-harness-unhobble-2026-12-09.md#third-pass-same-day)). Usage
 limits hit about every five hours: resume each agent with SendMessage after the reset; a compacted agent
@@ -36,11 +36,19 @@ restarted from main 99fcc3165 on 2026-11-27 (`bin/author.sh cartridges/prologue 
 
 ## Board
 
-Updated 2026-12-09. Phase 6 of the builder is done: 6.7 closed through the build-only world gate
-(`mobile/app/tests/build_world.ts`, #855) and 6.8 retired the old author panel (#860); Build is the only
-authoring surface. Also shipped 2026-12-03: #857 (a lost save reply no longer makes Undo delete a just-made
-file), #858 (scene line value picks), #862 (`· M here` unwritten count), #863 (Build map: ＋, names,
-`Building…`). Process changed 2026-12-09: [harness record](decisions/owner-decision-harness-unhobble-2026-12-09.md).
+Updated 2026-12-10. The builder UX audit's main slices are all merged
+([audit](design/builder-ux-audit-2026-12-02.md)), each reviewed where it changed behaviour:
+
+- #873 the Undo chip (.132); #865 dialogue in Build (.135); #875 room lines and items (.138).
+- #876 cutscenes play on entering a room: a new scene@1 trigger `on: {entered: <room>}`, New cutscene
+  seeds the room the player stands in, and the sheet says `Plays when: …` (.136).
+- #877 Contents grouped, unmade kinds under `More kinds`, mechanic gate says `turned on` (.137).
+- #878 and #879 names instead of keys, and keep-my-place (.131).
+- #881 the strip's `Add` list, one-row phone strip, timing line on Tools (.130).
+- #882 sheets: Name and description first, fields by use, a quiet `Saved`, numbers select on focus (.133 part A).
+- #883 wide sheet column 480 px, resizable map pane, 44 pt fields (.139).
+- #880 field help first pass: `the words for`, `game seconds` (loka-wfrgk.102.5).
+- #872 and #874: the repo audit and harness pass 3 (lanes, roles and models are the session's call).
 
 ## Story patterns (loka-vduxr.57, shipped 2026-11-17)
 
@@ -62,17 +70,24 @@ corrected the same way (`village_regard`, `mill_gate` did not exist). Grep the r
 Read the [lean default](WORKFLOW.md#lean-default) first: Build behavior slices get one reviewer on the final
 head, no designer chain, spec text in the slice's own PR. Check weekly usage before spawning.
 
-1. **`loka-hcnlh.132` (Undo chip), paused mid-fix.** Worktree `worktrees.noindex/hcnlh132`, branch
-   `builder/132-undo`, one commit plus an uncommitted `Build.tsx` change (over its 300-line limit, so the
-   hook refused a WIP commit). Open finding: the server journal restarts at id 1, so a chip that never expires
-   can undo the wrong write; check against `/journal` before keeping the chip. Not yet pushed or reviewed.
-2. **#865 `loka-hcnlh.135` (dialogue in Build)**, head `0414c6e85`, CI green, touches `kernel/ts/play/`.
-   Needs one reviewer. Its spec text (six differences listed in the PR body) goes into #865 itself; settle
-   where `end` sits in the `then:` pick (spec says last, PR puts it first because a field shows six picks).
-3. Builder audit slices left: `loka-hcnlh.130`, `.131`, `.133`, `.136`, `.137`, `.138`, `.139`
-   ([audit](design/builder-ux-audit-2026-12-02.md)); then the field guide `loka-wfrgk.102`.
-4. Small follow-ups (P2-P3): `.151` phone e2e flake, `.140`-`.150` nits under `loka-hcnlh`.
+1. **`loka-hcnlh.161` (bug, P2):** + Add here can lose the new person's sheet to the first write's reload
+   (two writes, `mapedit.ts:161,163`; the sheet opens after both, `roomedit.tsx:232-233`). It reproduces on main
+   about 1 in 3 on slow cores and is the likely cause of the phone e2e failures at `tests/phone.ts:283` and `:257`
+   (`loka-hcnlh.151` notes). Fix first: it reddens unrelated PRs.
+2. **Builder audit follow-ups** filed this session, all under `loka-hcnlh`, label `builder-audit`:
+   `.157` one Add… with Fields/Mechanics, `.158` list items headed by tag, `.159` Close and Back to parent
+   (its notes ask what a sheet's parent is), `.160` stale Key box (form.tsx, sheet.tsx and Build.tsx need splits first);
+   `.154` World tab shows only needed modules (world.tsx at 297/300); `.155` cutscene sheet steps first,
+   engine fields under Advanced (F9.3); `.153` area-entry trigger and dreams in Build; `.156` the starter's
+   first NPC can be an abstract template; `.162` Book links under 44 px.
+3. **Field guide `loka-wfrgk.102`:** the rest of the engine-speak in schema descriptions (e.g. "custody
+   determines availability"), each read against the engine; docs/system still says "logical seconds".
+4. Small follow-ups (P2-P3): `.140`-`.150` nits under `loka-hcnlh`; `.62` (sheet bottom under the cues) needs a
+   phone check; `.68` needs a design call.
 5. Parked on purpose: `ni2zd.*`.
+
+**Owner questions open:** F5.1 (unwritten words show `~` outside Build, against ruling 9; book-ui
+"Unwritten links", `field.test.ts:248`); `loka-hcnlh.152` (F5.3); `loka-hcnlh.65`.
 
 ## Code worth reading before touching its area
 
@@ -119,7 +134,9 @@ owner guide: [polish tour](design/polish-tour.md). Screenshots: Playwright needs
 
 ## Retros
 
-`loka-p971b` (2026-11-20) awaits the owner. Before asking about a retro, `br show` it first.
+Awaiting the owner (`br show` each first): `loka-p971b` (2026-11-20); from 2026-12-09/10: `loka-pe2pb`
+(mutate_diff locks its worktree, so a push never tests a mutant), `loka-kc1oj` (merge_pr without stashing the
+owner's dirty files), `loka-etwuk` (merge part A of a stacked slice without closing its issue).
 
 ## Session procedure
 
