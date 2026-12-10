@@ -52,9 +52,9 @@ test('the seam never sees the line only a screen reader reads', async () => {
   install();
   const g = globalThis as { loka_author_seam_lines?: number };
   delete g.loka_author_seam_lines;
-  const drawn = nodes(Heard({ said: { key: 1, text: '~' } }));
+  const drawn = nodes(Heard({ said: { key: 1, text: 'heard' } }));
   assert.ok(
-    drawn.some((n) => n.props?.children === '~'),
+    drawn.some((n) => n.props?.children === 'heard'),
     'Heard drew its line',
   ); // drawing nothing proves nothing
   assert.equal(g.loka_author_seam_lines, undefined);

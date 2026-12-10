@@ -1,5 +1,6 @@
-import type { ComponentProps } from 'react';
+import { Children, type ComponentProps, type ReactNode } from 'react';
 import { Text } from 'react-native';
+import { type } from './tokens.ts';
 type Props = ComponentProps<typeof Text>;
 /**
  * The one author seam into the Book (docs/rnd/in-game-builder-mode-2026-11-19.md §6.2, owner ruling 2):
@@ -9,10 +10,32 @@ type Props = ComponentProps<typeof Text>;
  */
 const authorSeam: { line?: (p: Props) => Props } = {};
 export { authorSeam };
-// `unseen`: a line only a screen reader reads (Heard), so the seam never draws a second field for it
-const Line = ({ unseen, ...p }: Props & { unseen?: true }) => (
-  <Text allowFontScaling={false} {...(authorSeam.line && !unseen ? authorSeam.line(p) : p)} />
+// The owner's `~` (words still to write) as a word of its own: never shown, in play or Build (ruling 9,
+// owner 2026-12-10 "no ~ anywhere"). A ruled gap stands in; the builder's marks after it stay.
+const MARK = /(?<![\p{L}\p{N}])~(?![\p{L}\p{N}])/gu;
+const RULED = { textDecorationLine: type.named.textDecorationLine }; // a name's underline, solid
+const gap = (i: number) => (
+  <Text key={`unwritten${i}`} style={RULED} role="img" accessibilityLabel="unwritten">
+    {'\u00a0\u00a0\u00a0\u00a0'}
+  </Text>
 );
+function ungapped(c: ReactNode): ReactNode {
+  if (typeof c === 'string') {
+    const parts = c.split(MARK);
+    return parts.length > 1 ? parts.flatMap((s, i) => (i ? [gap(i), s] : [s])) : c;
+  }
+  if (!Array.isArray(c) || !c.some((x) => typeof x === 'string' && x.includes('~'))) return c;
+  return Children.toArray(c).flatMap((x) => (typeof x === 'string' ? ungapped(x) : x));
+}
+// `unseen`: a line only a screen reader reads (Heard), so the seam never draws a second field for it
+const Line = ({ unseen, ...p }: Props & { unseen?: true }) => {
+  const q = authorSeam.line && !unseen ? authorSeam.line(p) : p;
+  return (
+    <Text allowFontScaling={false} {...q}>
+      {ungapped(q.children)}
+    </Text>
+  );
+};
 /**
  * Every Book line: its size is already the Reading size (reading.ts), so the system never scales
  * it again.
