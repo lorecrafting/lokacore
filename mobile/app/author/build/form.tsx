@@ -80,7 +80,7 @@ export function field(at: At, path: Step[], node: Obj | undefined, value: unknow
 }
 
 /** The field a Checks refusal row points at (checks.tsx): outlined, and scrolled to once. */
-const aiming = (key: string, style: object) =>
+export const aiming = (key: string, style: object) =>
   key === aim.key
     ? {
         ref: (el: unknown) => {
@@ -152,7 +152,8 @@ const pick = (
 function object(at: At, path: Step[], s: Extract<Shape, { as: 'object' }>, value: unknown) {
   const v: Obj = plain(value) ? value : {};
   const shown = (k: string) => Object.hasOwn(v, k) || reveals().includes(id(at, [...path, k]));
-  const keys = [...new Set([...Object.keys(v), ...Object.keys(s.props)])].filter(shown);
+  const drawn = (k: string) => shown(k) && !at.hide?.includes(id(at, [...path, k])); // At.hide
+  const keys = [...new Set([...Object.keys(v), ...Object.keys(s.props)])].filter(drawn);
   const m = at.mech; // the root only (field)
   const blocked = (m?.blocked ?? []).map((b) => b.field); // Add mechanic… greys these, offering Turn on
   const theirs = new Set([...(m?.allowed ?? []), ...(m?.hide ?? []), ...blocked]);

@@ -10,6 +10,7 @@ import type { Defs } from '../../../../kernel/ts/play/generic.ts';
 import REGISTRY from '../../../../kernel/ts/play/registry.json' with { type: 'json' };
 import { choices } from './choices.tsx';
 import { combat } from './combat.tsx';
+import { cutscene } from './cutscene.tsx';
 import { block, field, WORDS } from './form.tsx';
 import type { Block, Mechanics, Obj, Ops, Write } from './formwrite.ts';
 import { fileName } from './refs.ts';
@@ -251,11 +252,12 @@ function body(file: string) {
   if (!g) return refusal();
   const doc = g.doc as Obj;
   const at = atOf(file, g);
-  // a scene's `.cut` twin, when it has one: its pages above its fields
+  // a scene: its story first (cutscene.tsx); one it does not draw, its `.cut` twin's pages above its fields
+  const scene = g.kind === 'scenes' && cutscene(at, g.root, doc, file);
   const cut = g.kind === 'scenes' && pages(file.replace(/\.json$/, '.cut'), 'steps' in doc);
   const key = file.replace(/^.*\//, '').replace(/\.\w+$/, '');
   const drop = !rootFile(file) && foot(key, file, `def:${file}`, referrers(file));
-  return [refusal(), cut, field(at, [], g.root, g.doc), drop];
+  return [refusal(), scene || [cut, field(at, [], g.root, g.doc)], drop];
 }
 
 known.first = firstFields;
