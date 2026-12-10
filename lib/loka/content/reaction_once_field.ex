@@ -11,7 +11,7 @@ defmodule Loka.Content.ReactionOnce.Field do
   }
 
   @cooldown %{
-    "description" => "This rule rests this many logical seconds after it fires (fact <rule>_at).",
+    "description" => "This rule rests this many game seconds after it fires (fact <rule>_at).",
     "type" => "integer",
     "minimum" => 1,
     "maximum" => 2_147_483_647

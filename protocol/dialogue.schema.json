@@ -22,7 +22,7 @@
         "policy": {"description":"When this conversation is offered: a condition the player must meet.",
           "$ref": "policy.schema.json#/$defs/Policy"
         },
-        "prompt": {"description":"Text key of the pending choice's prompt.",
+        "prompt": {"description":"The words for the pending choice's prompt.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "roles": {"description":"Participants bound when the talk opens.",
@@ -201,10 +201,10 @@
       "description": "One option the player can pick in a conversation: its button text, the line it tells, and what it does (steps, a quest to accept, an item to hand over). It can also have a condition that hides it, a check with what opens next on success (then) or failure (then_failed), or then: end to close the conversation.",
       "type": "object",
       "properties": {
-        "label": {"description":"Text key of the option.",
+        "label": {"description":"The words for the option.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
-        "narration": {"description":"Text key of what the actor reads on choosing.",
+        "narration": {"description":"The words for what the actor reads on choosing.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "steps": {"description":"What happens when the player picks this option, in order.",
@@ -249,10 +249,10 @@
         "availability": {"description":"Time limits on offering the choice.",
           "type": "object",
           "properties": {
-            "from": {"description":"First logical time the choice is offered.",
+            "from": {"description":"First game time the choice is offered.",
               "$ref": "command.schema.json#/$defs/LogicalTime"
             },
-            "through": {"description":"Last logical time the choice is offered, inclusive.",
+            "through": {"description":"Last game time the choice is offered, inclusive.",
               "$ref": "command.schema.json#/$defs/LogicalTime"
             }
           },

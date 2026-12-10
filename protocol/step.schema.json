@@ -151,7 +151,7 @@
           "additionalProperties": false
         },
         {
-          "description": "Suppress one authored population plan for duration logical seconds from this accepted fact-change cause, preserving current members and closing its current encounter.",
+          "description": "Suppress one authored population plan for duration game seconds from this accepted fact-change cause, preserving current members and closing its current encounter.",
           "type": "object",
           "properties": {
             "op": {
@@ -160,7 +160,7 @@
             "plan": {"description":"The population plan to suppress.",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
-            "duration": {"description":"How long, in logical seconds.",
+            "duration": {"description":"How long, in game seconds.",
               "type": "integer",
               "minimum": 1
             }
@@ -406,13 +406,13 @@
           "additionalProperties": false
         },
         {
-          "description": "Writes the delivery's logical time into an int fact (no maximum, minimum absent or at most 0) at the subject a fact.assign step writes at, as a fact.assign.",
+          "description": "Writes the delivery's game time into an int fact (no maximum, minimum absent or at most 0) at the subject a fact.assign step writes at, as a fact.assign.",
           "type": "object",
           "properties": {
             "op": {
               "const": "fact.stamp"
             },
-            "fact": {"description":"The int fact that receives the delivery's logical time.",
+            "fact": {"description":"The int fact that receives the delivery's game time.",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
             "npc": {"description":"As fact.assign npc.",

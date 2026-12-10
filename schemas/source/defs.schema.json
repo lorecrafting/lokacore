@@ -162,11 +162,11 @@
       "properties": {
         "actor": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the actor's line."
+          "description": "The words for the actor's line."
         },
         "observers": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the observers' line."
+          "description": "The words for the observers' line."
         },
         "participants": {
           "additionalProperties": { "$ref": "#/$defs/NarrationParticipant" },
@@ -197,13 +197,13 @@
           "type": "integer"
         },
         "every": {
-          "description": "Logical seconds between chances; a set is due when the clock crosses a multiple of it.",
+          "description": "Game seconds between chances; a set is due when the clock crosses a multiple of it.",
           "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
         },
         "lines": {
-          "description": "The lines, 1 to 8 text keys.",
+          "description": "The lines, 1 to 8 of them.",
           "items": { "$ref": "#/$defs/TextKey" },
           "maxItems": 8,
           "minItems": 1,
@@ -241,7 +241,7 @@
         },
         "description": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the choice's description."
+          "description": "The words for the choice's description."
         },
         "faction": {
           "additionalProperties": false,
@@ -269,7 +269,7 @@
         },
         "name": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the choice's label."
+          "description": "The words for the choice's label."
         },
         "skill": {
           "$ref": "#/$defs/DefinitionRef",
@@ -437,7 +437,7 @@
           "type": "array"
         },
         "start": {
-          "description": "The logical time a new world begins at.",
+          "description": "The game time a new world begins at.",
           "minimum": 0,
           "type": "integer"
         },
@@ -451,7 +451,7 @@
           "description": "The tides: a repeating cycle with a length and named phases."
         },
         "units_per_hour": {
-          "description": "Logical time units in one hour; the three unit fields are given together.",
+          "description": "Game time units in one hour; the three unit fields are given together.",
           "minimum": 1,
           "type": "integer"
         },
@@ -473,7 +473,7 @@
       "description": "An inclusive phase start within one authored solar day or lunar period.",
       "properties": {
         "at": {
-          "description": "Logical units into the solar day (or the cycle) at which this phase starts; the first cut of a cycle is 0.",
+          "description": "Game time units into the solar day (or the cycle) at which this phase starts; the first cut of a cycle is 0.",
           "minimum": 0,
           "type": "integer"
         },
@@ -499,7 +499,7 @@
           "type": "integer"
         },
         "period": {
-          "description": "Length of the cycle in logical units.",
+          "description": "Length of the cycle in game time units.",
           "minimum": 1,
           "type": "integer"
         },
@@ -539,7 +539,7 @@
       "properties": {
         "name": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of its name."
+          "description": "The words for its name."
         },
         "outcome": {
           "$ref": "#/$defs/Key",
@@ -790,7 +790,7 @@
         },
         "narration": {
           "additionalProperties": false,
-          "description": "Text keys told in combat rounds.",
+          "description": "Lines told in combat rounds.",
           "properties": {
             "ally_hit": {
               "$ref": "#/$defs/TextKey",
@@ -1203,7 +1203,7 @@
           "description": "Corpse template for an NPC, unless its population names its own."
         },
         "npc_corpse_decay": {
-          "description": "Logical units from an NPC's death until its corpse decays: direct items spill to the room, the corpse leaves play. Omitted: never.",
+          "description": "Game time units from an NPC's death until its corpse decays: direct items spill to the room, the corpse leaves play. Omitted: never.",
           "minimum": 1,
           "type": "integer"
         },
@@ -1247,7 +1247,7 @@
           "description": "Corpse template for a player."
         },
         "player_corpse_decay": {
-          "description": "Logical units from a player's death until the corpse decays, as npc_corpse_decay.",
+          "description": "Game time units from a player's death until the corpse decays, as npc_corpse_decay.",
           "minimum": 1,
           "type": "integer"
         },
@@ -1379,7 +1379,7 @@
       "properties": {
         "description": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key shown when it holds."
+          "description": "The words shown when it holds."
         },
         "when": {
           "$ref": "#/$defs/Policy",
@@ -1410,11 +1410,11 @@
           "properties": {
             "from": {
               "$ref": "#/$defs/LogicalTime",
-              "description": "First logical time the choice is offered."
+              "description": "First game time the choice is offered."
             },
             "through": {
               "$ref": "#/$defs/LogicalTime",
-              "description": "Last logical time the choice is offered, inclusive."
+              "description": "Last game time the choice is offered, inclusive."
             }
           },
           "type": "object"
@@ -1476,7 +1476,7 @@
         },
         "label": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the option."
+          "description": "The words for the option."
         },
         "lesson_payment": {
           "additionalProperties": false,
@@ -1506,7 +1506,7 @@
         },
         "narration": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of what the actor reads on choosing."
+          "description": "The words for what the actor reads on choosing."
         },
         "narration_variants": {
           "$ref": "#/$defs/TextVariants",
@@ -1777,11 +1777,11 @@
             },
             "doused": {
               "$ref": "#/$defs/TextKey",
-              "description": "Text key of the line told when it is put out."
+              "description": "The words for the line told when it is put out."
             },
             "ignited": {
               "$ref": "#/$defs/TextKey",
-              "description": "Text key of the line told when it is lit."
+              "description": "The words for the line told when it is lit."
             },
             "initial": {
               "description": "Fuel it holds at the start; at most capacity.",
@@ -1791,14 +1791,14 @@
             },
             "kind": { "const": "source" },
             "rate": {
-              "description": "Fuel burned per logical time unit while lit; at least 1. It goes out when the fuel runs out.",
+              "description": "Fuel burned per game time unit while lit; at least 1. It goes out when the fuel runs out.",
               "maximum": 9007199254740991,
               "minimum": 1,
               "type": "integer"
             },
             "refueled": {
               "$ref": "#/$defs/TextKey",
-              "description": "Text key of the line told when it is refilled."
+              "description": "The words for the line told when it is refilled."
             },
             "supply": {
               "$ref": "#/$defs/DefinitionRef",
@@ -1876,7 +1876,7 @@
             },
             "title": {
               "$ref": "#/$defs/TextKey",
-              "description": "Text key of the title of the bed's page."
+              "description": "The words for the title of the bed's page."
             }
           },
           "required": [
@@ -1891,7 +1891,7 @@
         },
         "description": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key examine shows."
+          "description": "The words examine shows."
         },
         "harvest": {
           "additionalProperties": false,
@@ -1913,7 +1913,7 @@
                 },
                 "narration": {
                   "$ref": "#/$defs/TextKey",
-                  "description": "Text key of the line told after a careful harvest."
+                  "description": "The words for the line told after a careful harvest."
                 },
                 "skill": {
                   "$ref": "#/$defs/DefinitionRef",
@@ -1937,15 +1937,15 @@
             },
             "label": {
               "$ref": "#/$defs/TextKey",
-              "description": "Text key of the harvest action's button."
+              "description": "The words for the harvest action's button."
             },
             "narration": {
               "$ref": "#/$defs/TextKey",
-              "description": "Text key of the line told after an ordinary harvest (one item)."
+              "description": "The words for the line told after an ordinary harvest (one item)."
             },
             "title": {
               "$ref": "#/$defs/TextKey",
-              "description": "Text key of the title of the harvest page."
+              "description": "The words for the title of the harvest page."
             },
             "tool": {
               "additionalProperties": false,
@@ -2023,7 +2023,7 @@
             },
             "title": {
               "$ref": "#/$defs/TextKey",
-              "description": "Text key of the title of the detail's page."
+              "description": "The words for the title of the detail's page."
             }
           },
           "required": [
@@ -2038,7 +2038,7 @@
         },
         "readable": {
           "additionalProperties": false,
-          "description": "Text the player can read here, and the label of the read action; both are text keys.",
+          "description": "Text the player can read here, and the label of the read action.",
           "properties": {
             "label": {
               "$ref": "#/$defs/TextKey",
@@ -2050,7 +2050,7 @@
             },
             "title": {
               "$ref": "#/$defs/TextKey",
-              "description": "Text key of the title of the readable's page; without it the label is shown."
+              "description": "The words for the title of the readable's page; without it the label is shown."
             }
           },
           "required": [
@@ -2061,7 +2061,7 @@
         },
         "title": {
           "$ref": "#/$defs/TextKey",
-          "description": "The title shown on this detail's page in the Book (a text key). Without it the page uses a general title."
+          "description": "The title shown on this detail's page in the Book. Without it the page uses a general title."
         },
         "transport": {
           "additionalProperties": false,
@@ -2073,7 +2073,7 @@
             },
             "title": {
               "$ref": "#/$defs/TextKey",
-              "description": "Text key of the title of the stop's page."
+              "description": "The words for the title of the stop's page."
             }
           },
           "required": [
@@ -2129,7 +2129,7 @@
         },
         "narration": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the line told when the bandage is applied."
+          "description": "The words for the line told when the bandage is applied."
         },
         "skill": {
           "$ref": "#/$defs/DefinitionRef",
@@ -2175,11 +2175,11 @@
         },
         "label": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the eat action's button."
+          "description": "The words for the eat action's button."
         },
         "narration": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the line told when it is eaten."
+          "description": "The words for the line told when it is eaten."
         },
         "resource": {
           "$ref": "#/$defs/DefinitionRef",
@@ -2262,11 +2262,11 @@
       "properties": {
         "label": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the read action's button."
+          "description": "The words for the read action's button."
         },
         "text": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of what the player reads."
+          "description": "The words for what the player reads."
         },
         "topic": {
           "$ref": "#/$defs/DefinitionRef",
@@ -2316,7 +2316,7 @@
       "properties": {
         "answered": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the answer."
+          "description": "The words for the answer."
         },
         "npc": {
           "$ref": "#/$defs/DefinitionRef",
@@ -2328,7 +2328,7 @@
         },
         "unanswered": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the no-answer line."
+          "description": "The words for the no-answer line."
         }
       },
       "required": [
@@ -2451,7 +2451,7 @@
         "properties": {
           "description": {
             "$ref": "#/$defs/TextKey",
-            "description": "Text key of the short name used while this variant applies."
+            "description": "The words for the short name used while this variant applies."
           },
           "when": {
             "$ref": "#/$defs/Policy",
@@ -2485,11 +2485,11 @@
         },
         "bare": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the name with no article."
+          "description": "The words for the name with no article."
         },
         "plural": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the plural."
+          "description": "The words for the plural."
         }
       },
       "required": [
@@ -2563,13 +2563,13 @@
           "type": "array"
         },
         "every": {
-          "description": "Logical seconds between chances; a set is due when the clock crosses a multiple of it.",
+          "description": "Game seconds between chances; a set is due when the clock crosses a multiple of it.",
           "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
         },
         "lines": {
-          "description": "The lines, 1 to 8 text keys.",
+          "description": "The lines, 1 to 8 of them.",
           "items": { "$ref": "#/$defs/TextKey" },
           "maxItems": 8,
           "minItems": 1,
@@ -3306,11 +3306,11 @@
       "properties": {
         "abandoned": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key once abandoned."
+          "description": "The words once abandoned."
         },
         "active": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key while active."
+          "description": "The words while active."
         },
         "active_variants": {
           "description": "Checked in order for active quests.",
@@ -3319,7 +3319,7 @@
             "properties": {
               "text": {
                 "$ref": "#/$defs/TextKey",
-                "description": "Text key shown while this variant's condition holds."
+                "description": "The words shown while this variant's condition holds."
               },
               "when": {
                 "$ref": "#/$defs/Policy",
@@ -3337,7 +3337,7 @@
         },
         "failed": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key once failed."
+          "description": "The words once failed."
         },
         "hints": {
           "additionalProperties": false,
@@ -3356,7 +3356,7 @@
                   },
                   "text": {
                     "$ref": "#/$defs/TextKey",
-                    "description": "Text key of the hint."
+                    "description": "The words for the hint."
                   }
                 },
                 "required": [
@@ -3382,7 +3382,7 @@
                   },
                   "text": {
                     "$ref": "#/$defs/TextKey",
-                    "description": "Text key of the hint."
+                    "description": "The words for the hint."
                   }
                 },
                 "required": [
@@ -3400,7 +3400,7 @@
         },
         "objectives_met": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key once objectives are met."
+          "description": "The words once objectives are met."
         },
         "outcomes": {
           "additionalProperties": { "$ref": "#/$defs/TextKey" },
@@ -3410,7 +3410,7 @@
         },
         "resolved": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key once resolved."
+          "description": "The words once resolved."
         }
       },
       "required": [
@@ -3930,7 +3930,7 @@
       "properties": {
         "bought": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the purchase narration."
+          "description": "The words for the purchase narration."
         },
         "buy_discount": {
           "additionalProperties": false,
@@ -3999,7 +3999,7 @@
         },
         "sold": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the sale narration."
+          "description": "The words for the sale narration."
         }
       },
       "required": [
@@ -4222,10 +4222,10 @@
         },
         {
           "additionalProperties": false,
-          "description": "Suppress one authored population plan for duration logical seconds from this accepted fact-change cause, preserving current members and closing its current encounter.",
+          "description": "Suppress one authored population plan for duration game seconds from this accepted fact-change cause, preserving current members and closing its current encounter.",
           "properties": {
             "duration": {
-              "description": "How long, in logical seconds.",
+              "description": "How long, in game seconds.",
               "minimum": 1,
               "type": "integer"
             },
@@ -4483,11 +4483,11 @@
         },
         {
           "additionalProperties": false,
-          "description": "Writes the delivery's logical time into an int fact (no maximum, minimum absent or at most 0) at the subject a fact.assign step writes at, as a fact.assign.",
+          "description": "Writes the delivery's game time into an int fact (no maximum, minimum absent or at most 0) at the subject a fact.assign step writes at, as a fact.assign.",
           "properties": {
             "fact": {
               "$ref": "#/$defs/DefinitionRef",
-              "description": "The int fact that receives the delivery's logical time."
+              "description": "The int fact that receives the delivery's game time."
             },
             "item": {
               "$ref": "#/$defs/DefinitionRef",
@@ -5146,10 +5146,10 @@
         },
         "profile": {
           "const": "real_elapsed",
-          "description": "Must be real_elapsed: logical time follows real time."
+          "description": "Must be real_elapsed: game time follows real time."
         },
         "rate": {
-          "description": "Logical seconds that pass per real second; at least 1.",
+          "description": "Game seconds that pass per real second; at least 1.",
           "minimum": 1,
           "type": "integer"
         },
@@ -5229,10 +5229,10 @@
       "properties": {
         "drowned": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the line told when the character drowns."
+          "description": "The words for the line told when the character drowns."
         },
         "duration": {
-          "description": "Logical time units a character can stay under before drowning; at least 1.",
+          "description": "Game time units a character can stay under before drowning; at least 1.",
           "minimum": 1,
           "type": "integer"
         },
@@ -5278,7 +5278,7 @@
         },
         "warning": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the warning shown before going under."
+          "description": "The words for the warning shown before going under."
         }
       },
       "required": [
@@ -5401,7 +5401,7 @@
             },
             "text": {
               "$ref": "#/$defs/TextKey",
-              "description": "Text key of the line."
+              "description": "The words for the line."
             }
           },
           "required": [
@@ -5559,7 +5559,7 @@
           "properties": {
             "name": {
               "$ref": "#/$defs/TextKey",
-              "description": "Text key of the player's displayed name."
+              "description": "The words for the player's displayed name."
             },
             "name_variants": {
               "$ref": "#/$defs/TextVariants",
@@ -5677,7 +5677,7 @@
             },
             "narration": {
               "additionalProperties": false,
-              "description": "Text keys told after a theft.",
+              "description": "Lines told after a theft.",
               "properties": {
                 "seen": {
                   "$ref": "#/$defs/TextKey",
@@ -5718,10 +5718,10 @@
         },
         "trails": {
           "additionalProperties": false,
-          "description": "A trail is fresh while now minus its time is below fresh_for (logical seconds); a passed track check appends leads[<exit>], one per direction some room's exit uses.",
+          "description": "A trail is fresh while now minus its time is below fresh_for (game seconds); a passed track check appends leads[<exit>], one per direction some room's exit uses.",
           "properties": {
             "fresh_for": {
-              "description": "A trail is fresh while now minus its time is below this, in logical seconds.",
+              "description": "A trail is fresh while now minus its time is below this, in game seconds.",
               "minimum": 1,
               "type": "integer"
             },
@@ -5829,11 +5829,11 @@
       "properties": {
         "actor": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of the actor's line."
+          "description": "The words for the actor's line."
         },
         "observers": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of the observers' line."
+          "description": "The words for the observers' line."
         },
         "participants": {
           "additionalProperties": { "$ref": "#/$defs/partial.NarrationParticipant" },
@@ -6149,11 +6149,11 @@
           "properties": {
             "from": {
               "$ref": "#/$defs/LogicalTime",
-              "description": "First logical time the choice is offered."
+              "description": "First game time the choice is offered."
             },
             "through": {
               "$ref": "#/$defs/LogicalTime",
-              "description": "Last logical time the choice is offered, inclusive."
+              "description": "Last game time the choice is offered, inclusive."
             }
           },
           "type": "object"
@@ -6206,7 +6206,7 @@
         },
         "label": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of the option."
+          "description": "The words for the option."
         },
         "lesson_payment": {
           "additionalProperties": false,
@@ -6231,7 +6231,7 @@
         },
         "narration": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of what the actor reads on choosing."
+          "description": "The words for what the actor reads on choosing."
         },
         "narration_variants": {
           "$ref": "#/$defs/TextVariants",
@@ -6383,11 +6383,11 @@
             },
             "doused": {
               "$ref": "#/$defs/partial.TextKey",
-              "description": "Text key of the line told when it is put out."
+              "description": "The words for the line told when it is put out."
             },
             "ignited": {
               "$ref": "#/$defs/partial.TextKey",
-              "description": "Text key of the line told when it is lit."
+              "description": "The words for the line told when it is lit."
             },
             "initial": {
               "description": "Fuel it holds at the start; at most capacity.",
@@ -6397,14 +6397,14 @@
             },
             "kind": { "const": "source" },
             "rate": {
-              "description": "Fuel burned per logical time unit while lit; at least 1. It goes out when the fuel runs out.",
+              "description": "Fuel burned per game time unit while lit; at least 1. It goes out when the fuel runs out.",
               "maximum": 9007199254740991,
               "minimum": 1,
               "type": "integer"
             },
             "refueled": {
               "$ref": "#/$defs/partial.TextKey",
-              "description": "Text key of the line told when it is refilled."
+              "description": "The words for the line told when it is refilled."
             },
             "supply": {
               "$ref": "#/$defs/partial.DefinitionRef",
@@ -6465,7 +6465,7 @@
             },
             "title": {
               "$ref": "#/$defs/partial.TextKey",
-              "description": "Text key of the title of the bed's page."
+              "description": "The words for the title of the bed's page."
             }
           },
           "type": "object"
@@ -6476,7 +6476,7 @@
         },
         "description": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key examine shows."
+          "description": "The words examine shows."
         },
         "harvest": {
           "additionalProperties": false,
@@ -6498,7 +6498,7 @@
                 },
                 "narration": {
                   "$ref": "#/$defs/partial.TextKey",
-                  "description": "Text key of the line told after a careful harvest."
+                  "description": "The words for the line told after a careful harvest."
                 },
                 "skill": {
                   "$ref": "#/$defs/partial.DefinitionRef",
@@ -6516,15 +6516,15 @@
             },
             "label": {
               "$ref": "#/$defs/partial.TextKey",
-              "description": "Text key of the harvest action's button."
+              "description": "The words for the harvest action's button."
             },
             "narration": {
               "$ref": "#/$defs/partial.TextKey",
-              "description": "Text key of the line told after an ordinary harvest (one item)."
+              "description": "The words for the line told after an ordinary harvest (one item)."
             },
             "title": {
               "$ref": "#/$defs/partial.TextKey",
-              "description": "Text key of the title of the harvest page."
+              "description": "The words for the title of the harvest page."
             },
             "tool": {
               "additionalProperties": false,
@@ -6589,7 +6589,7 @@
             },
             "title": {
               "$ref": "#/$defs/partial.TextKey",
-              "description": "Text key of the title of the detail's page."
+              "description": "The words for the title of the detail's page."
             }
           },
           "type": "object"
@@ -6600,7 +6600,7 @@
         },
         "readable": {
           "additionalProperties": false,
-          "description": "Text the player can read here, and the label of the read action; both are text keys.",
+          "description": "Text the player can read here, and the label of the read action.",
           "properties": {
             "label": {
               "$ref": "#/$defs/partial.TextKey",
@@ -6612,14 +6612,14 @@
             },
             "title": {
               "$ref": "#/$defs/partial.TextKey",
-              "description": "Text key of the title of the readable's page; without it the label is shown."
+              "description": "The words for the title of the readable's page; without it the label is shown."
             }
           },
           "type": "object"
         },
         "title": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "The title shown on this detail's page in the Book (a text key). Without it the page uses a general title."
+          "description": "The title shown on this detail's page in the Book. Without it the page uses a general title."
         },
         "transport": {
           "additionalProperties": false,
@@ -6631,7 +6631,7 @@
             },
             "title": {
               "$ref": "#/$defs/partial.TextKey",
-              "description": "Text key of the title of the stop's page."
+              "description": "The words for the title of the stop's page."
             }
           },
           "type": "object"
@@ -6660,7 +6660,7 @@
         },
         "narration": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of the line told when the bandage is applied."
+          "description": "The words for the line told when the bandage is applied."
         },
         "skill": {
           "$ref": "#/$defs/partial.DefinitionRef",
@@ -6692,11 +6692,11 @@
         },
         "label": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of the eat action's button."
+          "description": "The words for the eat action's button."
         },
         "narration": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of the line told when it is eaten."
+          "description": "The words for the line told when it is eaten."
         },
         "resource": {
           "$ref": "#/$defs/partial.DefinitionRef",
@@ -6760,11 +6760,11 @@
       "properties": {
         "label": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of the read action's button."
+          "description": "The words for the read action's button."
         },
         "text": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of what the player reads."
+          "description": "The words for what the player reads."
         },
         "topic": {
           "$ref": "#/$defs/partial.DefinitionRef",
@@ -6779,7 +6779,7 @@
       "properties": {
         "answered": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of the answer."
+          "description": "The words for the answer."
         },
         "npc": {
           "$ref": "#/$defs/partial.DefinitionRef",
@@ -6791,7 +6791,7 @@
         },
         "unanswered": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of the no-answer line."
+          "description": "The words for the no-answer line."
         }
       },
       "type": "object"
@@ -6857,11 +6857,11 @@
         },
         "bare": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of the name with no article."
+          "description": "The words for the name with no article."
         },
         "plural": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of the plural."
+          "description": "The words for the plural."
         }
       },
       "type": "object"
@@ -7425,11 +7425,11 @@
       "properties": {
         "abandoned": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key once abandoned."
+          "description": "The words once abandoned."
         },
         "active": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key while active."
+          "description": "The words while active."
         },
         "active_variants": {
           "description": "Checked in order for active quests.",
@@ -7438,7 +7438,7 @@
             "properties": {
               "text": {
                 "$ref": "#/$defs/TextKey",
-                "description": "Text key shown while this variant's condition holds."
+                "description": "The words shown while this variant's condition holds."
               },
               "when": {
                 "$ref": "#/$defs/Policy",
@@ -7456,7 +7456,7 @@
         },
         "failed": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key once failed."
+          "description": "The words once failed."
         },
         "hints": {
           "additionalProperties": false,
@@ -7475,7 +7475,7 @@
                   },
                   "text": {
                     "$ref": "#/$defs/TextKey",
-                    "description": "Text key of the hint."
+                    "description": "The words for the hint."
                   }
                 },
                 "required": [
@@ -7501,7 +7501,7 @@
                   },
                   "text": {
                     "$ref": "#/$defs/TextKey",
-                    "description": "Text key of the hint."
+                    "description": "The words for the hint."
                   }
                 },
                 "required": [
@@ -7519,7 +7519,7 @@
         },
         "objectives_met": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key once objectives are met."
+          "description": "The words once objectives are met."
         },
         "outcomes": {
           "additionalProperties": { "$ref": "#/$defs/partial.TextKey" },
@@ -7529,7 +7529,7 @@
         },
         "resolved": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key once resolved."
+          "description": "The words once resolved."
         }
       },
       "type": "object"
@@ -7680,7 +7680,7 @@
       "properties": {
         "bought": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of the purchase narration."
+          "description": "The words for the purchase narration."
         },
         "buy_discount": {
           "additionalProperties": false,
@@ -7728,7 +7728,7 @@
         },
         "sold": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of the sale narration."
+          "description": "The words for the sale narration."
         }
       },
       "type": "object"
@@ -7837,10 +7837,10 @@
         },
         {
           "additionalProperties": false,
-          "description": "Suppress one authored population plan for duration logical seconds from this accepted fact-change cause, preserving current members and closing its current encounter.",
+          "description": "Suppress one authored population plan for duration game seconds from this accepted fact-change cause, preserving current members and closing its current encounter.",
           "properties": {
             "duration": {
-              "description": "How long, in logical seconds.",
+              "description": "How long, in game seconds.",
               "minimum": 1,
               "type": "integer"
             },
@@ -8030,11 +8030,11 @@
         },
         {
           "additionalProperties": false,
-          "description": "Writes the delivery's logical time into an int fact (no maximum, minimum absent or at most 0) at the subject a fact.assign step writes at, as a fact.assign.",
+          "description": "Writes the delivery's game time into an int fact (no maximum, minimum absent or at most 0) at the subject a fact.assign step writes at, as a fact.assign.",
           "properties": {
             "fact": {
               "$ref": "#/$defs/partial.DefinitionRef",
-              "description": "The int fact that receives the delivery's logical time."
+              "description": "The int fact that receives the delivery's game time."
             },
             "item": {
               "$ref": "#/$defs/partial.DefinitionRef",
@@ -8609,7 +8609,7 @@
         },
         "name": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of its name."
+          "description": "The words for its name."
         },
         "policy": { "$ref": "#/$defs/partial.Policy" },
         "priority": {
@@ -8646,7 +8646,7 @@
         },
         "name": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of the barrier's short description."
+          "description": "The words for the barrier's short description."
         },
         "opens_when": {
           "$ref": "#/$defs/partial.Policy",
@@ -8746,7 +8746,7 @@
         },
         "prompt": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of the pending choice's prompt."
+          "description": "The words for the pending choice's prompt."
         },
         "quest": {
           "$ref": "#/$defs/partial.DefinitionRef",
@@ -8804,7 +8804,7 @@
         "extends": { "$ref": "#/$defs/Key" },
         "others": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of the line every reader but the target reads."
+          "description": "The words for the line every reader but the target reads."
         },
         "to": {
           "additionalProperties": false,
@@ -8812,11 +8812,11 @@
           "properties": {
             "others": {
               "$ref": "#/$defs/partial.TextKey",
-              "description": "Text key for the other readers."
+              "description": "The words the other readers see."
             },
             "you": {
               "$ref": "#/$defs/partial.TextKey",
-              "description": "Text key for the target."
+              "description": "The words the target sees."
             }
           },
           "type": "object"
@@ -8896,7 +8896,7 @@
         },
         "description": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key examine shows."
+          "description": "The words examine shows."
         },
         "description_variants": {
           "$ref": "#/$defs/TextVariants",
@@ -8989,7 +8989,7 @@
         },
         "name": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of its short description."
+          "description": "The words for its short description."
         },
         "name_variants": {
           "$ref": "#/$defs/NameVariants",
@@ -9001,7 +9001,7 @@
         },
         "room_line": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of the line a room shows while it lies there."
+          "description": "The words for the line a room shows while it lies there."
         },
         "room_line_variants": {
           "$ref": "#/$defs/TextVariants",
@@ -9071,7 +9071,7 @@
         },
         "name": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of its name."
+          "description": "The words for its name."
         },
         "resource": {
           "$ref": "#/$defs/partial.DefinitionRef",
@@ -9213,7 +9213,7 @@
                 "properties": {
                   "goal": {
                     "$ref": "#/$defs/partial.TextKey",
-                    "description": "Text key told when the NPC leaves the player's room by this case; silent if the player does not see it go."
+                    "description": "The words told when the NPC leaves the player's room by this case; silent if the player does not see it go."
                   },
                   "room": {
                     "$ref": "#/$defs/partial.DefinitionRef",
@@ -9265,7 +9265,7 @@
                       "properties": {
                         "goal": {
                           "$ref": "#/$defs/TextKey",
-                          "description": "Text key told when the NPC leaves the player's room by this case; silent if the player does not see it go."
+                          "description": "The words told when the NPC leaves the player's room by this case; silent if the player does not see it go."
                         },
                         "room": {
                           "$ref": "#/$defs/DefinitionRef",
@@ -9300,7 +9300,7 @@
         },
         "description": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key examine shows."
+          "description": "The words examine shows."
         },
         "description_variants": {
           "$ref": "#/$defs/TextVariants",
@@ -9423,7 +9423,7 @@
         },
         "name": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of its short description."
+          "description": "The words for its short description."
         },
         "name_variants": {
           "$ref": "#/$defs/NameVariants",
@@ -9456,7 +9456,7 @@
         },
         "room_line": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of the line a room shows."
+          "description": "The words for the line a room shows."
         },
         "services": {
           "description": "Services this NPC offers.",
@@ -9583,11 +9583,11 @@
             },
             "narration": {
               "additionalProperties": false,
-              "description": "Text keys told as the pack fights and flees.",
+              "description": "Lines told as the pack fights and flees.",
               "properties": {
                 "enemy_fled": {
                   "additionalProperties": { "$ref": "#/$defs/partial.TextKey" },
-                  "description": "Text key per exit direction, told when a member flees through that exit. Every direction leading out of an area room needs one.",
+                  "description": "The words per exit direction, told when a member flees through that exit. Every direction leading out of an area room needs one.",
                   "propertyNames": { "pattern": "^(north|south|east|west|up|down)$" },
                   "type": "object"
                 },
@@ -9646,7 +9646,7 @@
             },
             "narration": {
               "additionalProperties": false,
-              "description": "Text keys told at each stage of scavenging.",
+              "description": "Lines told at each stage of scavenging.",
               "properties": {
                 "acquired": {
                   "$ref": "#/$defs/partial.TextKey",
@@ -9689,7 +9689,7 @@
             },
             "narration": {
               "additionalProperties": { "$ref": "#/$defs/partial.TextKey" },
-              "description": "Text key per exit direction, told when the member flees that way. Every direction leading out of an area room needs one.",
+              "description": "The words per exit direction, told when the member flees that way. Every direction leading out of an area room needs one.",
               "propertyNames": { "pattern": "^(north|south|east|west|up|down)$" },
               "type": "object"
             }
@@ -9726,13 +9726,13 @@
           "description": "When the quest runs out: after a number of time units from when it starts, or at a fixed time. When time is up the quest fails.",
           "properties": {
             "after": {
-              "description": "Generic deadline: logical units from activation, at least 1. Exactly one of after or at.",
+              "description": "Generic deadline: game time units from activation, at least 1. Exactly one of after or at.",
               "minimum": 1,
               "type": "integer"
             },
             "at": {
               "$ref": "#/$defs/LogicalTime",
-              "description": "The logical time the deadline falls due."
+              "description": "The game time the deadline falls due."
             },
             "fact": {
               "$ref": "#/$defs/partial.DefinitionRef",
@@ -9840,7 +9840,7 @@
             },
             "narration": {
               "additionalProperties": false,
-              "description": "Text keys told as the expedition goes.",
+              "description": "Lines told as the expedition goes.",
               "properties": {
                 "completed": {
                   "$ref": "#/$defs/partial.TextKey",
@@ -9928,7 +9928,7 @@
         },
         "name": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of its journal entry."
+          "description": "The words for its journal entry."
         },
         "objective": {
           "$ref": "#/$defs/partial.QuestObjective",
@@ -10001,7 +10001,7 @@
             },
             "narration": {
               "$ref": "#/$defs/partial.TextKey",
-              "description": "Text key told when the patrol completes, naming the player and the NPC leader."
+              "description": "The words told when the patrol completes, naming the player and the NPC leader."
             },
             "npc": {
               "$ref": "#/$defs/partial.DefinitionRef",
@@ -10040,13 +10040,13 @@
       "description": "A rule that runs steps when something happens in the game: when names the event (such as a fact changing), any filters must match it, and the steps then change the world, such as setting a fact or starting a quest.",
       "properties": {
         "after": {
-          "description": "The steps run this many logical seconds after delivery, as a reaction job for the delivery's actor, when `when` holds at both times; due no earlier than 1 s after the proposal's clock.",
+          "description": "The steps run this many game seconds after delivery, as a reaction job for the delivery's actor, when `when` holds at both times; due no earlier than 1 s after the proposal's clock.",
           "maximum": 2147483647,
           "minimum": 1,
           "type": "integer"
         },
         "cooldown": {
-          "description": "This rule rests this many logical seconds after it fires (fact <rule>_at).",
+          "description": "This rule rests this many game seconds after it fires (fact <rule>_at).",
           "maximum": 2147483647,
           "minimum": 1,
           "type": "integer"
@@ -10510,11 +10510,11 @@
               { "$ref": "#/$defs/Step" },
               {
                 "additionalProperties": false,
-                "description": "Run the steps after it this many logical seconds later, as a sibling delayed rule with the same `on` and `when`; `when` is read again when they run.",
+                "description": "Run the steps after it this many game seconds later, as a sibling delayed rule with the same `on` and `when`; `when` is read again when they run.",
                 "properties": {
                   "op": { "const": "wait" },
                   "seconds": {
-                    "description": "Logical seconds, added to the rule's `after` and the waits before it.",
+                    "description": "Game seconds, added to the rule's `after` and the waits before it.",
                     "maximum": 2147483647,
                     "minimum": 1,
                     "type": "integer"
@@ -10612,7 +10612,7 @@
         },
         "description": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of its description."
+          "description": "The words for its description."
         },
         "details": {
           "additionalProperties": { "$ref": "#/$defs/partial.InspectableDetail" },
@@ -10666,7 +10666,7 @@
         },
         "name": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of its name."
+          "description": "The words for its name."
         },
         "sanctuary": {
           "description": "Combat cannot be opened here and hostile NPCs do not engage on entry.",
@@ -10920,7 +10920,7 @@
           "description": "A check selecting success or failure."
         },
         "cooldown": {
-          "description": "The action is refused until this much logical time has passed since the actor's last admitted attempt.",
+          "description": "The action is refused until this much game time has passed since the actor's last admitted attempt.",
           "minimum": 1,
           "type": "integer"
         },
@@ -10936,14 +10936,14 @@
           "description": "Makes the action a crafting recipe: the items it uses up, the item it makes, or both."
         },
         "duration": {
-          "description": "Logical time every accepted perform advances.",
+          "description": "Game time every accepted perform advances.",
           "minimum": 1,
           "type": "integer"
         },
         "extends": { "$ref": "#/$defs/Key" },
         "name": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of its name."
+          "description": "The words for its name."
         },
         "outcomes": {
           "additionalProperties": false,
@@ -11039,7 +11039,7 @@
         "extends": { "$ref": "#/$defs/Key" },
         "name": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of the service's name."
+          "description": "The words for the service's name."
         },
         "narration": {
           "$ref": "#/$defs/partial.TextKey",
@@ -11084,7 +11084,7 @@
         },
         "name": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of its display name."
+          "description": "The words for its display name."
         },
         "prerequisite": {
           "$ref": "#/$defs/partial.Policy",
@@ -11102,11 +11102,11 @@
             "properties": {
               "name": {
                 "$ref": "#/$defs/TextKey",
-                "description": "Text key of this rank's name."
+                "description": "The words for this rank's name."
               },
               "reached": {
                 "$ref": "#/$defs/TextKey",
-                "description": "Text key of the line for reaching this rank."
+                "description": "The words for the line for reaching this rank."
               }
             },
             "required": [
@@ -11214,7 +11214,7 @@
         },
         "name": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of its name."
+          "description": "The words for its name."
         },
         "narration": {
           "additionalProperties": false,
@@ -11335,7 +11335,7 @@
       "properties": {
         "description": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of the description of the room this structure becomes."
+          "description": "The words for the description of the room this structure becomes."
         },
         "extends": { "$ref": "#/$defs/Key" },
         "locks": {
@@ -11357,7 +11357,7 @@
         },
         "name": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of the name of the room this structure becomes."
+          "description": "The words for the name of the room this structure becomes."
         },
         "ruin": {
           "$ref": "#/$defs/partial.DefinitionRef",
@@ -11396,7 +11396,7 @@
         },
         "name": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key of its name."
+          "description": "The words for its name."
         },
         "with": { "type": "object" }
       },
@@ -11431,11 +11431,11 @@
         },
         "name": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key for the boarding action and its offer label."
+          "description": "The words for the boarding action and its offer label."
         },
         "narration": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "Text key told when the player makes the passage."
+          "description": "The words told when the player makes the passage."
         },
         "recipient": {
           "$ref": "#/$defs/partial.DefinitionRef",
@@ -11478,7 +11478,7 @@
         },
         "name": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of its name."
+          "description": "The words for its name."
         },
         "policy": { "$ref": "#/$defs/Policy" },
         "priority": {
@@ -11521,7 +11521,7 @@
         },
         "name": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the barrier's short description."
+          "description": "The words for the barrier's short description."
         },
         "opens_when": {
           "$ref": "#/$defs/Policy",
@@ -11634,7 +11634,7 @@
         },
         "prompt": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the pending choice's prompt."
+          "description": "The words for the pending choice's prompt."
         },
         "quest": {
           "$ref": "#/$defs/DefinitionRef",
@@ -11702,7 +11702,7 @@
       "properties": {
         "others": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the line every reader but the target reads."
+          "description": "The words for the line every reader but the target reads."
         },
         "to": {
           "additionalProperties": false,
@@ -11710,11 +11710,11 @@
           "properties": {
             "others": {
               "$ref": "#/$defs/TextKey",
-              "description": "Text key for the other readers."
+              "description": "The words the other readers see."
             },
             "you": {
               "$ref": "#/$defs/TextKey",
-              "description": "Text key for the target."
+              "description": "The words the target sees."
             }
           },
           "required": [
@@ -11800,7 +11800,7 @@
         },
         "description": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key examine shows."
+          "description": "The words examine shows."
         },
         "description_variants": {
           "$ref": "#/$defs/TextVariants",
@@ -11898,7 +11898,7 @@
         },
         "name": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of its short description."
+          "description": "The words for its short description."
         },
         "name_variants": {
           "$ref": "#/$defs/NameVariants",
@@ -11910,7 +11910,7 @@
         },
         "room_line": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the line a room shows while it lies there."
+          "description": "The words for the line a room shows while it lies there."
         },
         "room_line_variants": {
           "$ref": "#/$defs/TextVariants",
@@ -11993,7 +11993,7 @@
         },
         "name": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of its name."
+          "description": "The words for its name."
         },
         "resource": {
           "$ref": "#/$defs/DefinitionRef",
@@ -12144,7 +12144,7 @@
                 "properties": {
                   "goal": {
                     "$ref": "#/$defs/TextKey",
-                    "description": "Text key told when the NPC leaves the player's room by this case; silent if the player does not see it go."
+                    "description": "The words told when the NPC leaves the player's room by this case; silent if the player does not see it go."
                   },
                   "room": {
                     "$ref": "#/$defs/DefinitionRef",
@@ -12206,7 +12206,7 @@
                       "properties": {
                         "goal": {
                           "$ref": "#/$defs/TextKey",
-                          "description": "Text key told when the NPC leaves the player's room by this case; silent if the player does not see it go."
+                          "description": "The words told when the NPC leaves the player's room by this case; silent if the player does not see it go."
                         },
                         "room": {
                           "$ref": "#/$defs/DefinitionRef",
@@ -12241,7 +12241,7 @@
         },
         "description": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key examine shows."
+          "description": "The words examine shows."
         },
         "description_variants": {
           "$ref": "#/$defs/TextVariants",
@@ -12370,7 +12370,7 @@
         },
         "name": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of its short description."
+          "description": "The words for its short description."
         },
         "name_variants": {
           "$ref": "#/$defs/NameVariants",
@@ -12406,7 +12406,7 @@
         },
         "room_line": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the line a room shows."
+          "description": "The words for the line a room shows."
         },
         "services": {
           "description": "Services this NPC offers.",
@@ -12538,11 +12538,11 @@
             },
             "narration": {
               "additionalProperties": false,
-              "description": "Text keys told as the pack fights and flees.",
+              "description": "Lines told as the pack fights and flees.",
               "properties": {
                 "enemy_fled": {
                   "additionalProperties": { "$ref": "#/$defs/TextKey" },
-                  "description": "Text key per exit direction, told when a member flees through that exit. Every direction leading out of an area room needs one.",
+                  "description": "The words per exit direction, told when a member flees through that exit. Every direction leading out of an area room needs one.",
                   "propertyNames": { "pattern": "^(north|south|east|west|up|down)$" },
                   "type": "object"
                 },
@@ -12612,7 +12612,7 @@
             },
             "narration": {
               "additionalProperties": false,
-              "description": "Text keys told at each stage of scavenging.",
+              "description": "Lines told at each stage of scavenging.",
               "properties": {
                 "acquired": {
                   "$ref": "#/$defs/TextKey",
@@ -12670,7 +12670,7 @@
             },
             "narration": {
               "additionalProperties": { "$ref": "#/$defs/TextKey" },
-              "description": "Text key per exit direction, told when the member flees that way. Every direction leading out of an area room needs one.",
+              "description": "The words per exit direction, told when the member flees that way. Every direction leading out of an area room needs one.",
               "propertyNames": { "pattern": "^(north|south|east|west|up|down)$" },
               "type": "object"
             }
@@ -12723,13 +12723,13 @@
           "description": "When the quest runs out: after a number of time units from when it starts, or at a fixed time. When time is up the quest fails.",
           "properties": {
             "after": {
-              "description": "Generic deadline: logical units from activation, at least 1. Exactly one of after or at.",
+              "description": "Generic deadline: game time units from activation, at least 1. Exactly one of after or at.",
               "minimum": 1,
               "type": "integer"
             },
             "at": {
               "$ref": "#/$defs/LogicalTime",
-              "description": "The logical time the deadline falls due."
+              "description": "The game time the deadline falls due."
             },
             "fact": {
               "$ref": "#/$defs/DefinitionRef",
@@ -12854,7 +12854,7 @@
             },
             "narration": {
               "additionalProperties": false,
-              "description": "Text keys told as the expedition goes.",
+              "description": "Lines told as the expedition goes.",
               "properties": {
                 "completed": {
                   "$ref": "#/$defs/TextKey",
@@ -12962,7 +12962,7 @@
         },
         "name": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of its journal entry."
+          "description": "The words for its journal entry."
         },
         "objective": {
           "$ref": "#/$defs/QuestObjective",
@@ -13047,7 +13047,7 @@
             },
             "narration": {
               "$ref": "#/$defs/TextKey",
-              "description": "Text key told when the patrol completes, naming the player and the NPC leader."
+              "description": "The words told when the patrol completes, naming the player and the NPC leader."
             },
             "npc": {
               "$ref": "#/$defs/DefinitionRef",
@@ -13126,13 +13126,13 @@
       },
       "properties": {
         "after": {
-          "description": "The steps run this many logical seconds after delivery, as a reaction job for the delivery's actor, when `when` holds at both times; due no earlier than 1 s after the proposal's clock.",
+          "description": "The steps run this many game seconds after delivery, as a reaction job for the delivery's actor, when `when` holds at both times; due no earlier than 1 s after the proposal's clock.",
           "maximum": 2147483647,
           "minimum": 1,
           "type": "integer"
         },
         "cooldown": {
-          "description": "This rule rests this many logical seconds after it fires (fact <rule>_at).",
+          "description": "This rule rests this many game seconds after it fires (fact <rule>_at).",
           "maximum": 2147483647,
           "minimum": 1,
           "type": "integer"
@@ -13688,11 +13688,11 @@
               { "$ref": "#/$defs/Step" },
               {
                 "additionalProperties": false,
-                "description": "Run the steps after it this many logical seconds later, as a sibling delayed rule with the same `on` and `when`; `when` is read again when they run.",
+                "description": "Run the steps after it this many game seconds later, as a sibling delayed rule with the same `on` and `when`; `when` is read again when they run.",
                 "properties": {
                   "op": { "const": "wait" },
                   "seconds": {
-                    "description": "Logical seconds, added to the rule's `after` and the waits before it.",
+                    "description": "Game seconds, added to the rule's `after` and the waits before it.",
                     "maximum": 2147483647,
                     "minimum": 1,
                     "type": "integer"
@@ -13807,7 +13807,7 @@
         },
         "description": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of its description."
+          "description": "The words for its description."
         },
         "details": {
           "additionalProperties": { "$ref": "#/$defs/InspectableDetail" },
@@ -13860,7 +13860,7 @@
         },
         "name": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of its name."
+          "description": "The words for its name."
         },
         "sanctuary": {
           "description": "Combat cannot be opened here and hostile NPCs do not engage on entry.",
@@ -14184,7 +14184,7 @@
           "description": "A check selecting success or failure."
         },
         "cooldown": {
-          "description": "The action is refused until this much logical time has passed since the actor's last admitted attempt.",
+          "description": "The action is refused until this much game time has passed since the actor's last admitted attempt.",
           "minimum": 1,
           "type": "integer"
         },
@@ -14200,13 +14200,13 @@
           "description": "Makes the action a crafting recipe: the items it uses up, the item it makes, or both."
         },
         "duration": {
-          "description": "Logical time every accepted perform advances.",
+          "description": "Game time every accepted perform advances.",
           "minimum": 1,
           "type": "integer"
         },
         "name": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of its name."
+          "description": "The words for its name."
         },
         "outcomes": {
           "additionalProperties": false,
@@ -14318,7 +14318,7 @@
         },
         "name": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the service's name."
+          "description": "The words for the service's name."
         },
         "narration": {
           "$ref": "#/$defs/TextKey",
@@ -14375,7 +14375,7 @@
         },
         "name": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of its display name."
+          "description": "The words for its display name."
         },
         "prerequisite": {
           "$ref": "#/$defs/Policy",
@@ -14393,11 +14393,11 @@
             "properties": {
               "name": {
                 "$ref": "#/$defs/TextKey",
-                "description": "Text key of this rank's name."
+                "description": "The words for this rank's name."
               },
               "reached": {
                 "$ref": "#/$defs/TextKey",
-                "description": "Text key of the line for reaching this rank."
+                "description": "The words for the line for reaching this rank."
               }
             },
             "required": [
@@ -14507,7 +14507,7 @@
         },
         "name": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of its name."
+          "description": "The words for its name."
         },
         "narration": {
           "additionalProperties": false,
@@ -14641,7 +14641,7 @@
       "properties": {
         "description": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the description of the room this structure becomes."
+          "description": "The words for the description of the room this structure becomes."
         },
         "locks": {
           "additionalProperties": false,
@@ -14662,7 +14662,7 @@
         },
         "name": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of the name of the room this structure becomes."
+          "description": "The words for the name of the room this structure becomes."
         },
         "ruin": {
           "$ref": "#/$defs/DefinitionRef",
@@ -14703,7 +14703,7 @@
         },
         "name": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key of its name."
+          "description": "The words for its name."
         }
       },
       "required": [
@@ -14740,11 +14740,11 @@
         },
         "name": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key for the boarding action and its offer label."
+          "description": "The words for the boarding action and its offer label."
         },
         "narration": {
           "$ref": "#/$defs/TextKey",
-          "description": "Text key told when the player makes the passage."
+          "description": "The words told when the player makes the passage."
         },
         "recipient": {
           "$ref": "#/$defs/DefinitionRef",

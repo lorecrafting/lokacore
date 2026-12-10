@@ -10,7 +10,7 @@
         "key": {
           "$ref": "action.schema.json#/$defs/Key"
         },
-        "name": {"description":"Text key of its journal entry.",
+        "name": {"description":"The words for its journal entry.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "offer": {"description":"The accept action offered while the actor has no instance.",
@@ -76,11 +76,11 @@
           "description": "When the quest runs out: after a number of time units from when it starts, or at a fixed time. When time is up the quest fails.",
           "type": "object",
           "properties": {
-            "after": {"description":"Generic deadline: logical units from activation, at least 1. Exactly one of after or at.",
+            "after": {"description":"Generic deadline: game time units from activation, at least 1. Exactly one of after or at.",
               "type": "integer",
               "minimum": 1
             },
-            "at": {"description":"The logical time the deadline falls due.",
+            "at": {"description":"The game time the deadline falls due.",
               "$ref": "command.schema.json#/$defs/LogicalTime"
             },
             "outcome": {"description":"The outcome the open instance fails with, carried by quest_failed.",
@@ -192,7 +192,7 @@
             "trust_fact": {"description":"Player bool fact (default false) set true when the patrol completes. No other patrol may share it.",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
-            "narration": {"description":"Text key told when the patrol completes, naming the player and the NPC leader.",
+            "narration": {"description":"The words told when the patrol completes, naming the player and the NPC leader.",
               "$ref": "text.schema.json#/$defs/TextKey"
             }
           },
@@ -269,7 +269,7 @@
             "population": {"description":"Population plan (with a pack) whose hunter member, if one is in the start room, opens a fight when an attempt starts or restarts.",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
-            "narration": {"description":"Text keys told as the expedition goes.",
+            "narration": {"description":"Lines told as the expedition goes.",
               "type": "object",
               "properties": {
                 "start": {"description":"Told when the attempt starts.",
@@ -468,19 +468,19 @@
       "description": "The journal text for each stage of the quest; all five stages are required. outcomes can replace the ending text per outcome, active_variants can replace the active text while a condition holds (the first that holds wins), and hints add text after a number of real minutes in a stage.",
       "type": "object",
       "properties": {
-        "active": {"description":"Text key while active.",
+        "active": {"description":"The words while active.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
-        "objectives_met": {"description":"Text key once objectives are met.",
+        "objectives_met": {"description":"The words once objectives are met.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
-        "resolved": {"description":"Text key once resolved.",
+        "resolved": {"description":"The words once resolved.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
-        "failed": {"description":"Text key once failed.",
+        "failed": {"description":"The words once failed.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
-        "abandoned": {"description":"Text key once abandoned.",
+        "abandoned": {"description":"The words once abandoned.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "outcomes": {"description":"Overrides terminal text by outcome key.",
@@ -502,7 +502,7 @@
               "when": {"description":"This journal text is used only while this condition holds.",
                 "$ref": "policy.schema.json#/$defs/Policy"
               },
-              "text": {"description":"Text key shown while this variant's condition holds.",
+              "text": {"description":"The words shown while this variant's condition holds.",
                 "$ref": "text.schema.json#/$defs/TextKey"
               }
             },
@@ -527,7 +527,7 @@
                     "minimum": 1,
                     "maximum": 1440
                   },
-                  "text": {"description":"Text key of the hint.",
+                  "text": {"description":"The words for the hint.",
                     "$ref": "text.schema.json#/$defs/TextKey"
                   }
                 },
@@ -550,7 +550,7 @@
                     "minimum": 1,
                     "maximum": 1440
                   },
-                  "text": {"description":"Text key of the hint.",
+                  "text": {"description":"The words for the hint.",
                     "$ref": "text.schema.json#/$defs/TextKey"
                   }
                 },

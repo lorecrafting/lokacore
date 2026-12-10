@@ -135,7 +135,7 @@
           "minItems": 1,
           "maxItems": 16
         },
-        "description": {"description":"Text key examine shows.",
+        "description": {"description":"The words examine shows.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "variants": {"description":"Description variants; first match wins.",
@@ -151,7 +151,7 @@
           "type": "integer"
         },
         "readable": {
-          "description": "Text the player can read here, and the label of the read action; both are text keys.",
+          "description": "Text the player can read here, and the label of the read action.",
           "type": "object",
           "properties": {
             "label": {"description":"The read action's label.",
@@ -160,7 +160,7 @@
             "text": {"description":"The text read.",
               "$ref": "text.schema.json#/$defs/TextKey"
             },
-            "title": {"description":"Text key of the title of the readable's page; without it the label is shown.",
+            "title": {"description":"The words for the title of the readable's page; without it the label is shown.",
               "$ref": "text.schema.json#/$defs/TextKey"
             }
           },
@@ -215,13 +215,13 @@
               "minItems": 1,
               "maxItems": 64
             },
-            "label": {"description":"Text key of the harvest action's button.",
+            "label": {"description":"The words for the harvest action's button.",
               "$ref": "text.schema.json#/$defs/TextKey"
             },
-            "narration": {"description":"Text key of the line told after an ordinary harvest (one item).",
+            "narration": {"description":"The words for the line told after an ordinary harvest (one item).",
               "$ref": "text.schema.json#/$defs/TextKey"
             },
-            "title": {"description":"Text key of the title of the harvest page.",
+            "title": {"description":"The words for the title of the harvest page.",
               "$ref": "text.schema.json#/$defs/TextKey"
             },
             "careful": {"description":"A slower way to gather: several items at once, for a skilled actor.",
@@ -238,7 +238,7 @@
                 "action": {"description":"The harvest action offered for it; must be a harvest action that takes a method.",
                   "$ref": "action.schema.json#/$defs/Key"
                 },
-                "narration": {"description":"Text key of the line told after a careful harvest.",
+                "narration": {"description":"The words for the line told after a careful harvest.",
                   "$ref": "text.schema.json#/$defs/TextKey"
                 }
               },
@@ -278,7 +278,7 @@
             "self_luminous": {"description":"Must be true: the detail gives light, so it is seen in a dark room.",
               "const": true
             },
-            "title": {"description":"Text key of the title of the detail's page.",
+            "title": {"description":"The words for the title of the detail's page.",
               "$ref": "text.schema.json#/$defs/TextKey"
             }
           },
@@ -294,7 +294,7 @@
         "bed": {"description":"Makes the detail a bed: resting here is offered when the entitlement fact reads true.",
           "type": "object",
           "properties": {
-            "title": {"description":"Text key of the title of the bed's page.",
+            "title": {"description":"The words for the title of the bed's page.",
               "$ref": "text.schema.json#/$defs/TextKey"
             },
             "entitlement": {"description":"The fact that must read true for the actor before resting here is offered.",
@@ -308,7 +308,7 @@
           "additionalProperties": false
         },
         "title": {
-          "description": "The title shown on this detail's page in the Book (a text key). Without it the page uses a general title.",
+          "description": "The title shown on this detail's page in the Book. Without it the page uses a general title.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "transport": {"description":"Makes the detail a stop on a transport route.",
@@ -317,7 +317,7 @@
             "route": {"description":"The transport route this stop belongs to.",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
-            "title": {"description":"Text key of the title of the stop's page.",
+            "title": {"description":"The words for the title of the stop's page.",
               "$ref": "text.schema.json#/$defs/TextKey"
             }
           },
@@ -413,10 +413,10 @@
         "key": {
           "$ref": "action.schema.json#/$defs/Key"
         },
-        "name": {"description":"Text key of its name.",
+        "name": {"description":"The words for its name.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
-        "description": {"description":"Text key of its description.",
+        "description": {"description":"The words for its description.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "exits": {"description":"Exits by compass direction.",
@@ -634,7 +634,7 @@
         "when": {"description":"The condition.",
           "$ref": "policy.schema.json#/$defs/Policy"
         },
-        "description": {"description":"Text key shown when it holds.",
+        "description": {"description":"The words shown when it holds.",
           "$ref": "text.schema.json#/$defs/TextKey"
         }
       },
@@ -686,7 +686,7 @@
           "minItems": 1,
           "maxItems": 16
         },
-        "name": {"description":"Text key of the barrier's short description.",
+        "name": {"description":"The words for the barrier's short description.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "initial": {"description":"The barrier's state in a fresh world.",
@@ -751,10 +751,10 @@
         "room": {"description":"The room it must be in.",
           "$ref": "identity.schema.json#/$defs/DefinitionRef"
         },
-        "answered": {"description":"Text key of the answer.",
+        "answered": {"description":"The words for the answer.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
-        "unanswered": {"description":"Text key of the no-answer line.",
+        "unanswered": {"description":"The words for the no-answer line.",
           "$ref": "text.schema.json#/$defs/TextKey"
         }
       },

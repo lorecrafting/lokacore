@@ -382,7 +382,7 @@
         "key": {
           "$ref": "#/$defs/Key"
         },
-        "name": {"description":"Text key of its name.",
+        "name": {"description":"The words for its name.",
           "type": "string",
           "pattern": "^[a-z][a-z0-9_.]*$",
           "maxLength": 128
@@ -694,7 +694,7 @@
         "key": {
           "$ref": "#/$defs/Key"
         },
-        "name": {"description":"Text key of its name.",
+        "name": {"description":"The words for its name.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "aliases": {"description":"Words a player types as its verb.",
@@ -774,7 +774,7 @@
           "additionalProperties": false
         },
         "check": {"description":"A check selecting success or failure.", "$ref": "step.schema.json#/$defs/Check" },
-        "duration": {"description":"Logical time every accepted perform advances.",
+        "duration": {"description":"Game time every accepted perform advances.",
           "type": "integer",
           "minimum": 1
         },
@@ -789,7 +789,7 @@
         "craft": {"description":"Makes the action a crafting recipe: the items it uses up, the item it makes, or both.",
           "$ref": "#/$defs/ActionCraft"
         },
-        "cooldown": {"description":"The action is refused until this much logical time has passed since the actor's last admitted attempt.",
+        "cooldown": {"description":"The action is refused until this much game time has passed since the actor's last admitted attempt.",
           "type": "integer",
           "minimum": 1
         },
@@ -1049,10 +1049,10 @@
     "ActionNarration": {
       "type": "object",
       "properties": {
-        "actor": {"description":"Text key of the actor's line.",
+        "actor": {"description":"The words for the actor's line.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
-        "observers": {"description":"Text key of the observers' line.",
+        "observers": {"description":"The words for the observers' line.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "participants": {"description":"The entities the actor's line names.",
