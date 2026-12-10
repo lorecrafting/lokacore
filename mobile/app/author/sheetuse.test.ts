@@ -29,6 +29,7 @@ const WREN = {
 const files = new Map<string, unknown>([
   ['cartridge.json', { requires: { capabilities: Object.fromEntries(every) } }], // every gate open
   ['npcs/wren.json', WREN],
+  ['npcs/chick.json', { extends: 'wren', name: { prose: 'Chick' } }], // its description is Wren's
   ['rooms/hut.json', { exits: {}, description: { prose: 'A hut.' }, name: { prose: 'Hut' } }],
 ]);
 const posts: { file: string; ops: unknown[] }[] = [];
@@ -43,8 +44,14 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
         map: [
           { ref: 'hut', key: 'hut', file: 'rooms/hut.json', area: null, title: 'Hut', exits: [] },
         ],
-        graph: { nodes: [{ kind: 'npc', ref: 's:npc/wren' }], edges: [] },
-        files: { 's:npc/wren': 'npcs/wren.json' },
+        graph: {
+          nodes: [
+            { kind: 'npc', ref: 's:npc/wren' },
+            { kind: 'npc', ref: 's:npc/chick' },
+          ],
+          edges: [],
+        },
+        files: { 's:npc/wren': 'npcs/wren.json', 's:npc/chick': 'npcs/chick.json' },
       },
     ];
   if (path === '/templates' || path.startsWith('/users?')) return [200, []];
@@ -104,11 +111,15 @@ test("a person's Fields sheet lists name, description, words, place, then mechan
 });
 
 // Breaks (audit F4.1): the Room and Person sheets opening on a summary, their name and description
-// only behind Fields.
+// only behind Fields; or a person extending another shown an empty description it inherits.
 test('the Room and Person sheets show Name and Description first, written as the Fields sheet writes them', async () => {
-  sheets.room.body('hut');
-  sheets.npc.body('wren');
-  await settle();
+  for (let i = 0; i < 2; i++) {
+    // the first draw reads the sheet's file, the second its fields' file and schema
+    sheets.room.body('hut');
+    sheets.npc.body('wren');
+    sheets.npc.body('chick');
+    await settle();
+  }
   assert.deepEqual(
     fields(() => sheets.room.body('hut'), 'rooms/hut.json'),
     ['name', 'description'],
@@ -129,6 +140,10 @@ test('the Room and Person sheets show Name and Description first, written as the
     was: 'S',
     ops: [{ path: ['name'], value: { prose: 'Jenny Wren' } }],
   });
+  assert.deepEqual(
+    fields(() => sheets.npc.body('chick'), 'npcs/chick.json'),
+    ['name'],
+  );
 });
 
 // Breaks (audit F4.5): a written field showing nothing, so the author cannot tell a blur wrote it; or

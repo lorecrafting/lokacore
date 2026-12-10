@@ -1363,7 +1363,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     value on a ruled line and write when they lose focus, only when changed; a number field that
     does not read as a number writes nothing. One holding `~` opens empty with the hint
     `Unwritten: <field>`, never `~` (ruling 9); typing replaces it, and leaving it empty keeps `~`. Each fits the sheet's width, however deep its block.
-    A write that goes through shows `Saved` after the field's name for 2 s, across the reload it
+    A write that goes through shows `Saved` after its block's name for 2 s, across the reload it
     causes; a refused one does not (audit F4.5). Focusing a number field selects its whole value,
     so typing replaces it, unless it holds a draft brought back by a reload (audit F4.6).
   - **Add mechanic…** (slice 2.3b; root fields only, after `Add…`). The fields that are mechanics

@@ -232,16 +232,17 @@ function atOf(file: string, g: Got) {
 }
 
 /** A Room, Person or Item sheet's first fields (audit F4.1): its file's name and description, as its
- * Fields sheet draws them; none until the file is read, or when they are not its own (an area bundle). */
+ * Fields sheet draws them; none until the file is read, or when they are not its own (an area bundle).
+ * A file that extends another shows only those it writes: an absent one is its parent's. */
 function firstFields(file: string) {
   const g = load(file);
   const def = g?.defs[definitionOf(g.defs, g.kind, g.doc)];
   const props = def?.properties as Record<string, Obj> | undefined;
   if (!g || !props) return [];
-  const [doc, at] = [g.doc as Obj, atOf(file, g)];
+  const [doc, at, need] = [g.doc as Obj, atOf(file, g), (def?.required ?? []) as string[]];
   return ['name', 'description']
-    .filter((k) => Object.hasOwn(props, k))
-    .map((k) => block(at, [k], props[k], doc[k], !((def?.required ?? []) as string[]).includes(k)));
+    .filter((k) => Object.hasOwn(props, k) && (Object.hasOwn(doc, k) || need.includes(k)))
+    .map((k) => block(at, [k], props[k], doc[k], !need.includes(k)));
 }
 
 function body(file: string) {
