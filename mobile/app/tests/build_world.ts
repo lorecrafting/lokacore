@@ -1,6 +1,6 @@
 // npm run test:world (loka-hcnlh.129), the 6.7 gate: from a blank world, authored through Build only
 // (no panel, no file write), played and reloaded. The cases share one page and run in order.
-// size: allow 305, the gate's cases share one page, run in order and share its helpers
+// size: allow 310, the gate's cases share one page, run in order and share its helpers
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -246,6 +246,11 @@ test('a cutscene and a reaction are made', CASE, async () => {
     () => contents('New cutscene'),
     () => has('scenes/cutscene_1.cut'),
     'the .cut',
+  );
+  // Breaks (loka-hcnlh.136): New cutscene not playing on entering a room (on.entered)
+  assert.ok(
+    yard('scenes/cutscene_1.json').on.entered,
+    JSON.stringify(yard('scenes/cutscene_1.json')),
   );
   const rule = 'reactions/reaction_1.json';
   await wrote(

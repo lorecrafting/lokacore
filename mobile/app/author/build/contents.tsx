@@ -49,7 +49,8 @@ export const made = (kind: string) =>
       files = (told.told as { files?: string[] })?.files ?? [];
       return told;
     };
-    const key = await create({ ...io, post }, kind, known.nodes, held, names.get(kind));
+    const room = kind === 'cutscene' ? known.here() : undefined; // it plays on entering it
+    const key = await create({ ...io, post }, kind, known.nodes, held, names.get(kind), room);
     names.delete(kind);
     // its own file (a cutscene's scenes/<key>.json, not its quest), else the one it changed (facts.json)
     const own =

@@ -1577,9 +1577,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     values; a link's target; the Notebook tabs), the current one is drawn selected and announced as
     selected; the others stay acts.
   - **A modal scene's trigger.** Its first line says when the scene plays, `Plays when: <when>`:
-    `the world starts`, `<point> reaches <outcome>`, `<action> succeeds`, `<quest> is <outcome>`, or,
-    for a quest completed on a room visit (`visited_count`, the cutscene starter's), `the player enters
-    <room>` (loka-hcnlh.136). Then `on` draws as picks: kind, value and, for a story point, outcome.
+    `the world starts`, `the player enters <room>`, `<point> reaches <outcome>`, `<action> succeeds`
+    or `<quest> is <outcome>` (loka-hcnlh.136). Then `on` draws as picks: kind (`entered` offers each
+    room no other scene starts on), value and, for a story point, outcome.
     A quest's outcome is typed and written on leaving the field; a refused one tells why. A switch
     writes the whole new `on`. When it leaves the starter's `<scene>_quest` and nothing else names
     that quest, a dim note reads `<quest> is now unused` (the author may delete it; it is never
@@ -1590,7 +1590,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     saves only that line. The page stays one key: its unconfirmed mark is on every line, and its
     Checks row opens its first line (loka-hcnlh.51).
   - A new cutscene from the starter is a `.cut` (one `~` page) beside its `on`/`control` JSON
-    (loka-hcnlh.50).
+    (loka-hcnlh.50). Contents' New cutscene sends the room the player stands in, so it plays on
+    entering that room; with that room taken by another scene, it starts on its own quest
+    (loka-hcnlh.136).
   - Labels here are placeholder words, the owner's to replace.
 - **Build: the Rules block** (slice 5.3, [builder mode §4.6, §6.4](../rnd/in-game-builder-mode-2026-11-19.md)).
   A reaction's, action's or quest's `def:<file>` sheet is [the generic sheet](#author-mode-dev-only);

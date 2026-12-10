@@ -612,6 +612,11 @@ scene starts require scene@1 alone, never reaction@1. There is no `scene_started
 The guarded start is part of the triggering command's atomic proposal, after its
 choice closes. Duplicate delivery or receipt retry never restarts an ended scene.
 
+A room scene (`on: {entered: <room>}`, no `outcome`; one scene per room) starts the same way at an
+`entity_entered_room` whose entity is the delivery actor's own body and whose room is that room: an
+NPC walking in starts nothing (loka-hcnlh.136). Play beginning in the entry room counts as entering
+it: with no opening scene, the entry room's scene starts at world creation as one does.
+
 An opening scene (`on: {start: true}`, no `outcome`; at most one per cartridge) starts at world
 creation instead: `newWorld` applies `steps` fact := 1 through the same fact.assign path as the
 initial knowledge, so play opens on line 1 before any room page, with no
