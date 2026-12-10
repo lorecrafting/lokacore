@@ -167,7 +167,7 @@ function object(at: At, path: Step[], s: Extract<Shape, { as: 'object' }>, value
   const option = (k: string) => pick(path, name(k), `add ${k} ${menu}`, add(k), why(k), said(k));
   const more = act(WORDS.add, () => toggle(menu), opened.has(menu), `add ${menu}`);
   return [
-    ...byUse(keys, (k) => theirs.has(k)).map((k) =>
+    ...byUse(keys, s.props, m?.fields ?? []).map((k) =>
       (at.claim?.(k) ?? block)(
         at,
         [...path, k],

@@ -1,7 +1,7 @@
 // Web reloads the page on each compiled write (App.tsx): the generic form's open blocks, drafts and
 // focused field come back (formwrite.ts, loka-hcnlh.102 F19, loka-hcnlh.106).
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { mock, test } from 'node:test';
 import '../book/__tests__/combat-book.test.ts'; // registers the .tsx loader
 
 test('the open blocks, drafts and focused field outlive a page reload', async () => {
@@ -34,8 +34,8 @@ test('the open blocks, drafts and focused field outlive a page reload', async ()
 });
 
 // Breaks (audit F4.5): the reload a write causes wiping its Saved, so on web the author never sees it;
-// or a Saved past its 2 s brought back.
-test("a write's Saved outlives the reload it causes, for the rest of its 2 s", async () => {
+// or a Saved past its 2 s brought back, or one still shown after them (no redraw scheduled on the reload).
+test("a write's Saved outlives the reload it causes, for the rest of its 2 s", async (t) => {
   const page = (n: number) =>
     import(`./build/formwrite.ts?saved=${n}`) as Promise<typeof import('./build/formwrite.ts')>;
   const hides: (() => void)[] = [];
@@ -49,14 +49,20 @@ test("a write's Saved outlives the reload it causes, for the rest of its 2 s", a
   });
   (await page(1)).wrote('rooms/hut.json:["name"]');
   hides.splice(0).forEach((f) => f());
+  const { known } = await import('./build/room.tsx');
+  let redraws = 0;
+  known.redraw = () => void redraws++;
+  mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() });
+  t.after(() => mock.timers.reset());
   const after = await page(2);
   assert.equal(after.isSaved('rooms/hut.json:["name"]'), true);
   assert.equal(after.isSaved('rooms/hut.json:["description"]'), false);
-  const now = Date.now;
-  Date.now = () => now() + 2001;
-  try {
-    assert.equal(after.isSaved('rooms/hut.json:["name"]'), false);
-  } finally {
-    Date.now = now;
-  }
+  mock.timers.tick(1000);
+  assert.equal([redraws, after.isSaved('rooms/hut.json:["name"]')].join(), '0,true');
+  mock.timers.tick(1000);
+  assert.equal(
+    [redraws, after.isSaved('rooms/hut.json:["name"]')].join(),
+    '1,false',
+    'redrawn at 2 s',
+  );
 });

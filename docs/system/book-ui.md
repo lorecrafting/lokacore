@@ -1337,7 +1337,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Objects.** The fields present in the order an author uses them (loka-hcnlh.133, audit F4.4):
     `name` or `title`, `description`, the other words (`room_line`, `keywords`, `words`,
     `dark_description`, each `*_variants`), the placement (`room`, `location`, `exits`), the rest,
-    then the fields `Add mechanic…` offers; each group in the file's order. Then `Add…` while the schema has fields
+    then the fields `Add mechanic…` may offer, written or not; each group in the file's order. Only a
+    definition's own fields move: an author-keyed map's keys (a `resource_starts` named `name`) keep the
+    file's order. Then `Add…` while the schema has fields
     the file lacks; it opens or closes a list of their names, a field the schema requires named
     `<name> (required)`. A name whose first write would be refused before it is sent is greyed and
     disabled, with why (for example a capability `cartridge.json` lacks:

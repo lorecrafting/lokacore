@@ -2,9 +2,10 @@
 // expected orders are the audit's proposals, written out by hand here.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { test } from 'node:test';
+import { mock, test } from 'node:test';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
+const { opened } = await import('./build/formwrite.ts');
 const { story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 await import('./build/Build.tsx'); // the app's registration of the def:, npc: and room: sheets
@@ -27,10 +28,18 @@ const WREN = {
   name: { prose: 'Wren' },
 }; // file order: a mechanic, its place, its words, its name last
 const files = new Map<string, unknown>([
-  ['cartridge.json', { requires: { capabilities: Object.fromEntries(every) } }], // every gate open
+  ['cartridge.json', { requires: { capabilities: Object.fromEntries(every) }, title: 'Tale' }], // every gate open
   ['npcs/wren.json', WREN],
-  ['npcs/chick.json', { extends: 'wren', name: { prose: 'Chick' } }], // its description is Wren's
-  ['rooms/hut.json', { exits: {}, description: { prose: 'A hut.' }, name: { prose: 'Hut' } }],
+  [
+    'npcs/chick.json',
+    {
+      capacity: 2,
+      resource_starts: { zeta: 1, name: 2 },
+      extends: 'wren',
+      name: { prose: 'Chick' },
+    },
+  ], // its description is Wren's; a map keyed `name`
+  ['rooms/hut.json', { exits: {}, description: { prose: 'A hut.' } }], // no name yet: a room needs one
 ]);
 const posts: { file: string; ops: unknown[] }[] = [];
 let refuse = false; // the next writes answer 409: not written
@@ -62,12 +71,13 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
   }
   const file = decodeURIComponent(path.split('file=')[1] ?? '');
   return files.has(file)
-    ? [200, { bytes: JSON.stringify(files.get(file)), sha256: 'S', kind: file.split('/')[0] }]
+    ? [200, { bytes: JSON.stringify(files.get(file)), sha256: 'S', kind: file.split(/[/.]/)[0] }]
     : [404, null];
 }
+let redraws = 0; // the Book's redraws: a Saved goes only when one comes after its 2 s
 story(
   api,
-  () => {},
+  () => void redraws++,
   () => {},
   () => {},
 );
@@ -110,8 +120,29 @@ test("a person's Fields sheet lists name, description, words, place, then mechan
   assert.ok(!captions('npcs/wren.json').includes('name'));
 });
 
+// Breaks (audit F4.4): a field no mechanic offers (`extends`) listed among or after the mechanics;
+// an author-keyed map's key `name` moved first like a definition's name; the cartridge's root `title`
+// not first, or captioned `title` rather than Name.
+test('the rest come before the mechanics; a map keeps its keys in order; a root title is Name', async () => {
+  const file = 'npcs/chick.json';
+  opened.add(`${file}:["resource_starts"]`);
+  def(file)();
+  def('cartridge.json')();
+  await settle();
+  assert.deepEqual(fields(def(file), file), ['name', 'extends', 'capacity', 'resource_starts']);
+  const head = `${file}:["resource_starts","`;
+  const keys = nodes(def(file)())
+    .map((n) => String(n.key))
+    .filter((k) => k.startsWith(head) && k.endsWith('"]') && !k.startsWith(`${head}+`)); // not its new key's box
+  assert.deepEqual([...new Set(keys)], [`${head}zeta"]`, `${head}name"]`]);
+  assert.equal(fields(def('cartridge.json'), 'cartridge.json')[0], 'title');
+  assert.ok(captions('cartridge.json').includes('Name'));
+  assert.ok(!captions('cartridge.json').includes('title'));
+});
+
 // Breaks (audit F4.1): the Room and Person sheets opening on a summary, their name and description
-// only behind Fields; or a person extending another shown an empty description it inherits.
+// only behind Fields; a room with no name yet not offered one to write; or a person extending another
+// shown an empty description it inherits.
 test('the Room and Person sheets show Name and Description first, written as the Fields sheet writes them', async () => {
   for (let i = 0; i < 2; i++) {
     // the first draw reads the sheet's file, the second its fields' file and schema
@@ -147,8 +178,8 @@ test('the Room and Person sheets show Name and Description first, written as the
 });
 
 // Breaks (audit F4.5): a written field showing nothing, so the author cannot tell a blur wrote it; or
-// Saved staying past its 2 s, or shown for a write the server refused.
-test('a typed field written says Saved in its caption for 2 s; a refused one does not', async () => {
+// Saved staying past its 2 s (no redraw scheduled for then), or shown for a write the server refused.
+test('a typed field written says Saved in its caption for 2 s; a refused one does not', async (t) => {
   const file = 'rooms/hut.json';
   def(file)();
   await settle();
@@ -160,18 +191,18 @@ test('a typed field written says Saved in its caption for 2 s; a refused one doe
   await settle();
   assert.equal(saved(), 0, 'refused: no Saved');
   refuse = false;
+  mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() });
+  t.after(() => mock.timers.reset());
   f = input(file, 'description');
   f.props.onChangeText('A warm hut.');
   f.props.onBlur();
-  await settle();
+  for (let i = 0; i < 4; i++) await new Promise((r) => setImmediate(r)); // the write's answer
   assert.equal(saved(), 1, 'written: Saved once, in its caption');
-  const now = Date.now;
-  Date.now = () => now() + 2001;
-  try {
-    assert.equal(saved(), 0, 'gone after 2 s');
-  } finally {
-    Date.now = now;
-  }
+  const before = redraws;
+  mock.timers.tick(1999);
+  assert.equal([redraws - before, saved()].join(), '0,1', 'still Saved, no redraw yet');
+  mock.timers.tick(1);
+  assert.equal([redraws - before, saved()].join(), '1,0', 'at 2 s: one redraw, Saved gone');
 });
 
 // Breaks (audit F4.6): focusing a number field leaving its old value under the cursor, so typing 12

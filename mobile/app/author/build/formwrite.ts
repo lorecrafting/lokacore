@@ -17,6 +17,7 @@ export type Ops = Write[2]; // mutate-skip: a type, erased at run time
 /** Add mechanic…'s fields the cartridge takes, those it refuses with any turn-on write (`turnOn`), and
  * those no Add offers (`hide`: another action definition's, action.ts `menuOf`). */
 export type Mechanics = {
+  fields: string[]; // every field Add mechanic… may offer, written or not: a sheet lists them last (order.ts)
   allowed: string[];
   blocked: (Blocked & { on?: Write })[];
   hide?: string[];

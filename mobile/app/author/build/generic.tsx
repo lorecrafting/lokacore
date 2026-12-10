@@ -11,7 +11,7 @@ import REGISTRY from '../../../../kernel/ts/play/registry.json' with { type: 'js
 import { choices } from './choices.tsx';
 import { combat } from './combat.tsx';
 import { block, field, WORDS } from './form.tsx';
-import type { Block, Mechanics, Ops, Write } from './formwrite.ts';
+import type { Block, Mechanics, Obj, Ops, Write } from './formwrite.ts';
 import { fileName } from './refs.ts';
 import { known } from './room.tsx';
 import { foot, io, refusal } from './roomedit.tsx';
@@ -22,7 +22,6 @@ import { sheets } from './sheet.tsx';
 import { referrers } from './thing.tsx';
 import { refs, world } from './world.tsx';
 
-type Obj = Record<string, unknown>;
 type Got = { doc: unknown; was: string; kind: string; defs: Defs; root: Record<string, unknown> };
 const got = new Map<string, Got>(); // each file with its schema, as last read
 const fresh = new Set<string>(); // the files read under the latest /story
@@ -68,6 +67,7 @@ function mechanics(kind: string, doc: Record<string, unknown>, defs: Defs): Mech
   const { allowed, blocked } = cardMenuWith(kind, own, c.doc, doc);
   const on = (f: string) => turnOn(kind, f, c.doc, doc);
   return {
+    fields: addable(kind, REGISTRY, {}, []),
     allowed,
     // a new action (neither `command` nor `outcomes` yet) may still become either: Add… keeps both
     hide: ['command', 'outcomes'].some((f) => Object.hasOwn(doc, f))
