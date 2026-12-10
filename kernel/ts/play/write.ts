@@ -16,7 +16,7 @@ import { dirname, join } from 'node:path';
 import { files } from './todo.ts';
 import { type Bytes, current, DIRS, guarded, named, placed, refuse, Refused } from './guard.ts';
 import { newRefused, ROOTS, SCHEMAS, rootFile, sha256, stale, there } from './guard.ts';
-import { apply } from './edit_model.ts';
+import { apply, type Op } from './edit_model.ts';
 import { gate, others, still, users } from './find.ts';
 import { edit, located } from './prose.ts';
 import { compiledCartridge, ids, restructure, set } from './scene_card.ts';
@@ -99,7 +99,8 @@ function change(t: Tree, { file, was, ops }: Sent) {
   } catch (e) {
     refuse(400, (e as Error).message); // apply throws only its Refused, which names the reason
   }
-  return done(t, `change ${file}`, [{ file, before, after: json(doc) }]);
+  const fields = [...new Set((ops as Op[]).map((op) => op.path[0]))].join(' '); // Recent names what changed (loka-hcnlh.131)
+  return done(t, `change ${file} ${fields}`.trimEnd(), [{ file, before, after: json(doc) }]);
 }
 
 const ROWS = ['facts', 'resources', 'attributes']; // root files of `{"<name>": {"<key>": definition}}`
