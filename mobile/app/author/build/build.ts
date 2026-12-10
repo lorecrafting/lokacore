@@ -72,9 +72,30 @@ export function closed({ sheets, scroll: _, ...b }: Builder, id?: string): Build
   return rest.length ? { ...b, sheets: rest, scroll: 0 } : b;
 }
 
-/** The strip's notice for a replay refused at step index `at`. */
-export const refusal = (steps: Step[], at: number) =>
-  `Couldn't keep your place: step ${at + 1}${named(steps[at]) ? `, ${named(steps[at])},` : ''} was refused.`;
+/** A replay step in words (audit F12.3): `go to <room>`, `talk to <name>` (an action that is a
+ * dialogue, per `talks`), else the action's words and its targets, each ref by `name`. */
+export function said(
+  step: Step | undefined,
+  name: (ref: string) => string,
+  talks: (key: string) => boolean,
+) {
+  const intent = step && 'intent' in step ? step.intent : undefined;
+  if (!intent?.input || !Array.isArray(intent.target_ids)) return named(step);
+  const { action_key: key, target_ids: ids, input } = intent;
+  // a go-to-room cheat's room is place.ts cheatIntent's DefinitionRef, not a ref string
+  const room = input.room as { cartridge_id: string; cartridge_version: string; key: string };
+  if (key === 'dev_go_to_room' && room?.key)
+    return `go to ${name(`${room.cartridge_id}@${room.cartridge_version}:room/${room.key}`)}`;
+  if (talks(key) && ids.length) return `talk to ${ids.map(name).join(', ')}`;
+  return [
+    key.replaceAll('_', ' '),
+    ...ids.map(name),
+    ...(input.direction ? [input.direction] : []),
+  ].join(' ');
+}
+/** The strip's notice for a replay refused at step index `at`, the step in `say`'s words. */
+export const refusal = (steps: Step[], at: number, say = named) =>
+  `Couldn't keep your place: step ${at + 1}${say(steps[at]) ? `, ${say(steps[at])},` : ''} was refused.`;
 
 type Diagnostic = {
   rel?: string | null;
