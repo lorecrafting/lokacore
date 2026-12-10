@@ -24,7 +24,7 @@ Object.assign(globalThis, {
     return { status: answer[0], json: async () => answer[1] };
   },
 });
-const { Strip, install, open, altClick } = await import('./build/Build.tsx');
+const { Strip, install, open, altClick, hear } = await import('./build/Build.tsx');
 const { DOCK, Foot } = await import('./build/sheet.tsx');
 const { type } = await import('../book/tokens.ts');
 const { BUILD, restored } = await import('./build/build.ts');
@@ -129,6 +129,12 @@ test('from 1152 Notebook opens a column beside the Book and the docked sheet; na
   scrolled(nodes(column()), 7);
   scrolled(held, 50);
   assert.deepEqual([restored(localStorage).notebook, restored(localStorage).scroll], [7, 50]);
+  // Breaks: a check on this page closing the docked sheets when wide, where none covers the Book.
+  hear({ text: {}, said: [], placeholders: { 'room.hall.description': [] } } as never);
+  sheet()
+    .find((n) => n.props?.accessibilityRole === 'link')
+    .props.onPress();
+  assert.deepEqual(restored(localStorage).sheets, ['checks'], 'a wide check keeps the stack');
   press(drawn(), 'Notebook');
   open('contents');
   press(drawn(), 'Notebook');

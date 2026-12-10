@@ -192,10 +192,11 @@ async function putBack(w: Wrote | Gesture) {
 }
 const openBack = () => void api!('/open', { key: notBack!.key, words: notBack!.words });
 /** Checks, titled with each kind's count: each row goes to its line; one on this page closes the
- * sheets to show its field. */
+ * sheets to show its field, unless wide (docked sheets cover no Book). */
 sheets.checks = {
   title: () => badge(heard, strip.drawn),
-  body: () => checked(heard, api!, () => set({ ...builder, sheets: undefined }), redrawStrip),
+  body: () =>
+    checked(heard, api!, () => !wideNow && set({ ...builder, sheets: undefined }), redrawStrip),
 };
 /** Add's More…: Contents, in the column when wide (opening it when shut), else as a sheet. */
 function more() {

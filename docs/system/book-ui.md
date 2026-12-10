@@ -1040,7 +1040,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     opens Checks, whose rows open this page's unwritten fields, and `]` reaches the first. Rows, in
     that order: `<file>: <path>: <words>` per refusal (`cartridge` when it has no file), `<key>: not
     confirmed`, `<key>: unwritten`. A row whose key this page draws as a field closes every open
-    sheet (on a phone one left open would cover the line) and opens that field; any other key opens its source, a refusal its file, both leaving the sheet
+    sheet (on a phone one left open would cover the line; from `DOCK.at` docked sheets cover
+    no Book, so they stay) and opens that field; any other key opens its source, a refusal its file, both leaving the sheet
     open; a refusal with no file is plain text, not a control. No rows: one line, `Nothing to
     check.` (placeholder words, the owner's to replace). Below them (6.3a), one row per
     source file still holding `~` (GET `/todo`, asked again per compile),
