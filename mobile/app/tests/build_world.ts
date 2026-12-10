@@ -31,7 +31,10 @@ async function contents(entry?: string) {
   await shut();
   await button('Notebook').click();
   await button('Contents').click();
-  if (entry) await button(entry).click();
+  if (!entry) return;
+  // a kind this world has no file of is folded under More kinds (loka-hcnlh.137)
+  if (!(await button(entry).count())) await p.getByRole('button', { name: /^More kinds/ }).click();
+  await button(entry).click();
 }
 /** `key`'s sheet by its palette row (last word `kind`); reopened: an open palette keeps its /story. */
 async function find(key: string, kind: string) {

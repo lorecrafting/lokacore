@@ -2,10 +2,10 @@
 // each with its New, then its files; a person or item made, or a file, opens its sheet. Story is story.tsx's,
 // World world.tsx's (slice 6.1a), Checks the Checks sheet's, Recent recent.tsx's (slice 6.3b).
 // Contents opens with Find (find.tsx).
-import { TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import NEW from '../../../../kernel/ts/play/new.json' with { type: 'json' };
 import { create, NAMED, nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
-import { size } from '../../book/tokens.ts';
+import { size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { known } from './room.tsx';
 import { inRow, io, refusal, row, run } from './roomedit.tsx';
@@ -21,6 +21,8 @@ const WORDS = {
   contents: 'Notebook',
   tabs: ['Contents', 'Story', WORLD.tab, 'Checks', RECENT.tab, TOOLS.tab],
   new: (kind: string) => `New ${kind}`,
+  more: (n: number) => `More kinds (${n})`,
+  fewer: 'Fewer kinds',
   // placeholder: the owner writes these words
   go: (room: string) => `Go to ${room}`,
 };
@@ -86,29 +88,81 @@ sheets.contents = {
               : [...findRows(), ...kinds()]),
   ],
 };
-const kinds = () => [
-  refusal(),
-  ...NEW.flatMap((kind) => [
-    <View key={kind} style={row}>
-      {NAMED.includes(kind) ? (
-        <TextInput
-          accessibilityLabel={kind}
-          placeholder={kind}
-          defaultValue={names.get(kind)}
-          onChangeText={(v) => void names.set(kind, v)}
-          style={{ ...inRow, flex: 1, borderBottomWidth: size.rule, borderColor: ink('action') }} // mutate-skip: layout; ruled as the Room sheet's Move field
-        />
-      ) : null}
-      {act(WORDS.new(kind), () => void made(kind))}
-    </View>,
-    <View key={`${kind}/`} style={row}>
-      {filesOf(kind).flatMap((f) => [
-        act(f, () => known.open(`def:${f}`)),
-        ...known.rooms
-          .filter((r) => r.file === f) // play from here: the rooms this file defines
-          .map((r) => act(WORDS.go(r.key), () => goTo(r.key), undefined, `go ${r.key}`)),
-      ])}
-    </View>,
-  ]),
+/** Contents' groups (audit F11.4, loka-hcnlh.137): every New kind in one, by what the author is making. */
+const GROUPS: [string, string[]][] = [
+  ['Places', ['rooms', 'areas', 'layout', 'barriers', 'structures', 'transports']],
+  ['People and things', ['npcs', 'items', 'populations', 'liquids']],
+  ['Talk', ['dialogues', 'topics', 'emotes', 'cutscene', 'text']],
+  [
+    'Rules',
+    [
+      'actions',
+      'reactions',
+      'quests',
+      'skills',
+      'statuses',
+      'bleeds',
+      'behaviours',
+      'services',
+      'replenish',
+    ],
+  ],
+  ['World settings', ['attributes', 'facts', 'resources', 'outline']],
+];
+let more = false; // More kinds open
+/** Each group with the kinds this world has files of; every kind without one under `More kinds`, folded. */
+const kinds = () => {
+  const order = [...GROUPS.flatMap(([, ks]) => ks), ...NEW].filter(
+    (k, i, a) => NEW.includes(k) && a.indexOf(k) === i,
+  );
+  const empty = order.filter((k) => !filesOf(k).length);
+  const head = {
+    ...type.label,
+    color: ink('dim'),
+    paddingHorizontal: space.md,
+    paddingTop: space.sm,
+  };
+  return [
+    refusal(),
+    ...GROUPS.flatMap(([title, ks]) => {
+      const here = ks.filter((k) => NEW.includes(k) && filesOf(k).length);
+      return here.length
+        ? [
+            <Text key={`group ${title}`} accessibilityRole="header" style={head}>
+              {title}
+            </Text>,
+            ...here.flatMap(kindRows),
+          ]
+        : [];
+    }),
+    empty.length ? (
+      <View key="more" style={row}>
+        {act(more ? WORDS.fewer : WORDS.more(empty.length), () => ((more = !more), known.redraw()))}
+      </View>
+    ) : null,
+    ...(more ? empty.flatMap(kindRows) : []),
+  ];
+};
+const kindRows = (kind: string) => [
+  <View key={kind} style={row}>
+    {NAMED.includes(kind) ? (
+      <TextInput
+        accessibilityLabel={kind}
+        placeholder={kind}
+        defaultValue={names.get(kind)}
+        onChangeText={(v) => void names.set(kind, v)}
+        style={{ ...inRow, flex: 1, borderBottomWidth: size.rule, borderColor: ink('action') }} // mutate-skip: layout; ruled as the Room sheet's Move field
+      />
+    ) : null}
+    {act(WORDS.new(kind), () => void made(kind))}
+  </View>,
+  <View key={`${kind}/`} style={row}>
+    {filesOf(kind).flatMap((f) => [
+      act(f, () => known.open(`def:${f}`)),
+      ...known.rooms
+        .filter((r) => r.file === f) // play from here: the rooms this file defines
+        .map((r) => act(WORDS.go(r.key), () => goTo(r.key), undefined, `go ${r.key}`)),
+    ])}
+  </View>,
 ];
 export { WORDS as CONTENTS };
