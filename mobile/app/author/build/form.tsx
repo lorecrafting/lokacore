@@ -87,7 +87,7 @@ const aiming = (key: string, style: object) =>
           if (el && aim.due)
             ((aim.due = false), (el as Element).scrollIntoView?.({ block: 'center' }));
         },
-        style: { ...style, borderWidth: 1, borderColor: ink('warning') },
+        style: { ...style, borderWidth: size.rule, borderColor: ink('warning') },
       }
     : { style };
 // a sheet's top fields keep off its right edge, as its left; a nested block is inside one already

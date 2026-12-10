@@ -11,7 +11,7 @@ type Nodes = { ref: string; kind: string }[];
  * its NPCs; or each dialogue a then can enter (not `unlinkable`, dialogue_links.ex:387-394) and `end`. */
 export const picks = (verb: Verb, nodes: Nodes, unlinkable: Record<string, string> = {}) =>
   verb === 'then'
-    ? [...choices('dialogue', nodes).filter((k) => !(k in unlinkable)), 'end']
+    ? [...choices('dialogue', nodes).filter((k) => !Object.hasOwn(unlinkable, k)), 'end']
     : choices('npc', nodes);
 
 /** A scene file the Scene card opens: `scenes/` or `dialogues/`, an area folder's too (Source.placed). */
