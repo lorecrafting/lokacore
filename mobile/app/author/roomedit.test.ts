@@ -586,7 +586,7 @@ test('Delete room asks in the sheet about the files it also takes; refusals show
 
 // Breaks: a Delete question left unanswered locking every later press (the code-review lock), the
 // press that answers it Cancel being spent, a deleted room's sheet or its definition's left open (or another closed),
-// or a Cancel closing it.
+// a file the delete also took keeping its sheets open (audit F12.3), or a Cancel closing it.
 test('a confirmed delete closes its own sheet; another press answers a pending question Cancel and goes on', async () => {
   let deletes = 0;
   const set = { set: [{ file: 'rooms/loft.json', sha256: 'L' }] };
@@ -604,7 +604,8 @@ test('a confirmed delete closes its own sheet; another press answers a pending q
   assert.deepEqual(s.closed, []);
   await s.press('Delete hall');
   await s.press('Delete all');
-  assert.deepEqual(s.closed, ['room:hall', 'def:rooms/hall.json']);
+  const loft = ['room:loft', 'def:rooms/loft.json']; // the file Delete all also took
+  assert.deepEqual(s.closed, ['room:hall', 'def:rooms/hall.json', ...loft]);
 });
 
 // Breaks: a /story that does not answer 200 (a compile error) leaving a refusal or a Delete

@@ -3,7 +3,9 @@
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { opacity, size, space, type } from '../../book/tokens.ts';
-import { ink, playsLastGood, refusal } from './build.ts';
+import { ink, playsLastGood, refusal, said } from './build.ts';
+import { nameOf } from './refs.ts';
+import { known } from './room.tsx';
 import type { Message } from '../live.ts';
 import { act, CONTROL } from './sheet.tsx';
 import type { Place } from './Build.tsx';
@@ -11,7 +13,7 @@ import type { Place } from './Build.tsx';
 const WORDS = {
   build: 'Build',
   on: '✎ Build',
-  drop: 'Drop it and go on',
+  drop: 'Drop the rest',
   back: 'Back to checkpoint',
   room: 'Start in this room',
   lastGood: 'Playing the last good build',
@@ -42,13 +44,16 @@ export const building = (on: boolean) => (on ? WORDS.building : '');
 export const page = (on: boolean) => [PAGE, on && DIM];
 const PAGE = { flex: 1 }; // mutate-skip: layout
 const DIM = { opacity: opacity.disabled };
+const ref = (r: string) => nameOf(r, known.story, known.rooms);
+const talks = (key: string) =>
+  known.nodes.some((n) => n.kind === 'dialogue' && n.ref.endsWith(`:dialogue/${key}`));
 /** The keep-my-place notice, while the recorded path's replay stands refused. */
 export function Notice({ placed, room }: { placed?: Place; room?: string }) {
   const at = placed?.place();
   if (at?.refused === undefined) return null;
   return (
     <View style={{ ...STRIP, backgroundColor: ink('bg'), borderColor: ink('line') }}>
-      {warn(refusal(at.steps, at.refused))}
+      {warn(refusal(at.steps, at.refused, (step) => said(step, ref, talks)))}
       {act(WORDS.drop, placed!.drop)}
       {at.checkpoint ? act(WORDS.back, placed!.back) : null}
       {room ? act(WORDS.room, () => placed!.startIn(room)) : null}

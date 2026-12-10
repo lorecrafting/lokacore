@@ -1,4 +1,4 @@
-// size: allow 525, the strip, sheets, Hold and Checks cases share one mocked Build module state
+// size: allow 540, the strip, sheets, Hold, Checks and keep-my-place cases share one mocked Build module state
 // Build mode (docs/system/book-ui.md#author-mode; slice 1.2): the toggle leaves the game alone,
 // auto-hold (ruling 7) and the builder state a compile's reload restores. The server parks a
 // compile while held: kernel/ts/test/author.test.ts.
@@ -15,6 +15,7 @@ import {
   keep,
   opened,
   refusal,
+  said,
   restored,
   toggled,
 } from './build/build.ts';
@@ -475,6 +476,23 @@ test('the keep-my-place notice names the refused step', () => {
   const steps: Step[] = [{ advance: 60000 }, go, { advance: 1 }];
   assert.equal(refusal(steps, 1), "Couldn't keep your place: step 2, go north, was refused.");
   assert.equal(refusal([{} as Step], 0), "Couldn't keep your place: step 1 was refused.");
+});
+
+// Breaks: keep-my-place speaking engine (audit F12.3): `dev_go_to_room`, `dialogue_1
+// prologue@0.0.1:npc/npc_2`, `close_choice` where the author reads the room's and the person's names.
+test('the keep-my-place notice names a step in words', () => {
+  const [gate, bram] = ['prologue@0.0.1:room/room_4', 'prologue@0.0.1:npc/npc_2'];
+  const names: Record<string, string> = { [gate]: 'The Gate', [bram]: 'Old Bram' };
+  const [name, talks] = [(r: string) => names[r] ?? r, (k: string) => k === 'dialogue_1'];
+  const say = (s: Step) => said(s, name, talks);
+  const step = (action_key: string, target_ids: string[], input = {}) =>
+    ({ intent: { action_key, target_ids, input } }) as unknown as Step;
+  const steps = [step('dev_go_to_room', [], { room: gate }), step('dialogue_1', [bram])];
+  steps.push(step('close_choice', []), step('take', [bram]));
+  const words = ['go to The Gate', 'talk to Old Bram', 'close choice', 'take Old Bram'];
+  assert.deepEqual(steps.map(say), words);
+  const told = "Couldn't keep your place: step 2, talk to Old Bram, was refused.";
+  assert.equal(refusal(steps, 1, say), told);
 });
 
 // Breaks: a slow, older /story answer overwriting the newer map (the pencil and Room sheet showing
