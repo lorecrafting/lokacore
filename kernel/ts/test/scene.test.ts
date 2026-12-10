@@ -361,8 +361,8 @@ test('an opening scene is the first view and its last Continue lands in the entr
 });
 
 // Breaks (loka-hcnlh.136): an `entered` scene not starting when the player walks in, starting
-// again on a second entry, starting in another room, or not starting when play begins in its room.
-test('an entered scene plays the first time the player enters its room, play beginning there counted', () => {
+// again on a second entry, starting in another room, or starting when play merely begins in it.
+test('an entered scene plays the first time the player walks into its room', () => {
   const entered = (room: string) => (c: any) => {
     c.scenes[`${R}:scene/bell_rung`].on = { entered: ref('room', room) };
   };
@@ -375,7 +375,7 @@ test('an entered scene plays the first time the player enters its room, play beg
   w = invoke(w, 'move', undefined, { direction: 'south' }).world;
   w = invoke(w, 'move', undefined, { direction: 'north' }).world;
   equal(gameView(w).scene, undefined);
-  equal(gameView(fresh(entered('ferry_landing'))).scene, shown(1, 'bell'));
+  equal(gameView(fresh(entered('ferry_landing'))).scene, undefined); // play beginning there is no entry
   // an NPC entering, whoever's delivery it is, starts nothing; the player's body does
   const at = (entity_id: string, room = 'village_green') =>
     starts(w, {

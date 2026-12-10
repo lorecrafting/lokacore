@@ -614,8 +614,8 @@ choice closes. Duplicate delivery or receipt retry never restarts an ended scene
 
 A room scene (`on: {entered: <room>}`, no `outcome`; one scene per room) starts the same way at an
 `entity_entered_room` whose entity is the delivery actor's own body and whose room is that room: an
-NPC walking in starts nothing (loka-hcnlh.136). Play beginning in the entry room counts as entering
-it: with no opening scene, the entry room's scene starts at world creation as one does.
+NPC walking in starts nothing (loka-hcnlh.136). Play beginning in the entry room is not entering it:
+an opening scene is `start`.
 
 An opening scene (`on: {start: true}`, no `outcome`; at most one per cartridge) starts at world
 creation instead: `newWorld` applies `steps` fact := 1 through the same fact.assign path as the

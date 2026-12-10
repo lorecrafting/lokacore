@@ -41,12 +41,10 @@ export function newWorld(cartridge: Cartridge, context: WorldContextId, seed: Rn
   let ordinal = 0;
   const mint = () => id(context, NIL, ordinal++) as EntityId;
   const world = initialPopulation(baseWorld(cartridge, context, seed, mint), mint, NIL as never);
-  // scene@1 opening scene: play starts on its first line (mechanics.md scene@1); else a scene
-  // entered in the entry room, as play beginning there counts as entering it (loka-hcnlh.136).
-  const modal = values(cartridge.scenes ?? {}).filter((s) => s.control === 'modal');
-  const opening =
-    modal.find((s) => 'start' in s.on) ??
-    modal.find((s) => 'entered' in s.on && refString(s.on.entered!) === refString(cartridge.entry));
+  // scene@1 opening scene: play starts on its first line (mechanics.md scene@1).
+  const opening = values(cartridge.scenes ?? {}).find(
+    (s) => s.control === 'modal' && 'start' in s.on,
+  );
   const ops = record(world, world.character, true, { n: 0 });
   if (opening)
     ops.push(
