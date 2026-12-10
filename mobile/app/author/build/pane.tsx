@@ -32,8 +32,9 @@ export function usePane(notebook: boolean, map: boolean) {
 }
 
 type Pe = {
-  nativeEvent: { pointerId: number; clientX: number };
+  nativeEvent: { pointerId: number; clientX: number; button: number };
   currentTarget: { setPointerCapture: (id: number) => void };
+  preventDefault: () => void; // no text selected under the drag
 };
 let grabbed: [x: number, width: number] | undefined; // where a drag on the edge began
 /** The Map pane's left edge: a drag or Left and Right move it, a touch target astride the rule. */
@@ -49,11 +50,13 @@ function Edge(p: { width: number; least: number; most: number; to: (w: number) =
       aria-valuemax={Math.round(p.most)}
       focusable
       {...({
-        onKeyDown: (e: KeyboardEvent) => keys[e.key] && p.to(p.width + keys[e.key]),
-        onPointerDown: (e: Pe) => (
+        onKeyDown: (e: KeyboardEvent) =>
+          keys[e.key] && (e.preventDefault(), p.to(p.width + keys[e.key])),
+        onPointerDown: (e: Pe) =>
+          e.nativeEvent.button === 0 && // the main button or a touch; not a right-click
+          (e.preventDefault(),
           e.currentTarget.setPointerCapture(e.nativeEvent.pointerId),
-          (grabbed = [e.nativeEvent.clientX, p.width])
-        ),
+          (grabbed = [e.nativeEvent.clientX, p.width])),
         onPointerMove: (e: Pe) => grabbed && p.to(grabbed[1] + grabbed[0] - e.nativeEvent.clientX),
         onPointerUp: () => (grabbed = undefined),
         onPointerCancel: () => (grabbed = undefined),
@@ -75,6 +78,7 @@ const EDGE = {
   alignItems: 'center', // mutate-skip: layout
   justifyContent: 'center', // mutate-skip: layout
   cursor: 'col-resize', // mutate-skip: layout
+  userSelect: 'none', // mutate-skip: layout
   touchAction: 'none', // the page neither scrolls nor zooms under the drag
 } as object;
 const BAR = { width: size.rule * 4, height: size.touch, backgroundColor: ink('line') }; // mutate-skip: drawing

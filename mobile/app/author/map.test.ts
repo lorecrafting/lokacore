@@ -331,7 +331,8 @@ test('on a phone the drawing leaves the selection bar inside the half-height she
   tall('bar', 67);
   Object.assign(globalThis, { innerWidth: 1152, innerHeight: 800 }); // DOCK.at: docked from here
   // Breaks: a dragged-wide Map pane (audit F14.1) draws a square taller than the window, the bar under it
-  assert.equal(ground().props.style.maxHeight, 799 - 153 - 67);
+  // and no grip or top rule over it, docked: its chrome is Back, the title and the controls
+  assert.equal(ground().props.style.maxHeight, 799 - (153 - size.rule - size.touch) - 67);
   Object.assign(globalThis, { innerWidth: undefined, innerHeight: undefined });
 });
 

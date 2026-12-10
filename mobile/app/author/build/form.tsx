@@ -76,16 +76,16 @@ export function field(at: At, path: Step[], node: Obj | undefined, value: unknow
 }
 
 /** The field a Checks refusal row points at (checks.tsx): outlined, and scrolled to once. */
-const aiming = (key: string) =>
+const aiming = (key: string, style: object) =>
   key === aim.key
     ? {
         ref: (el: unknown) => {
           if (el && aim.due)
             ((aim.due = false), (el as Element).scrollIntoView?.({ block: 'center' }));
         },
-        style: { paddingHorizontal: space.md, borderWidth: 1, borderColor: ink('warning') },
+        style: { ...style, borderWidth: 1, borderColor: ink('warning') },
       }
-    : {};
+    : { style };
 // a sheet's top fields keep off its right edge, as its left; a nested block is inside one already
 const edge = (path: Step[]) => (path.length > 1 ? 0 : space.md);
 /** A field's block: its name, Remove when it may go, and its value, folded when it holds fields;
@@ -105,7 +105,7 @@ export function block(
   const name = String(path.at(-1));
   const flag = s.as === 'const' && removable; // an On/Off switch
   return (
-    <View key={key} style={{ paddingLeft: space.md, paddingRight: edge(path) }} {...aiming(key)}>
+    <View key={key} {...aiming(key, { paddingLeft: space.md, paddingRight: edge(path) })}>
       <View style={row}>
         {shut
           ? act(name, () => toggle(key), opened.has(key), `fold ${key}`)

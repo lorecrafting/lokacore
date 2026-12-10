@@ -307,9 +307,9 @@ const resized = ({ nativeEvent: { layout: l } }: Layout) => {
   view = undefined; // seen() fits once the level has rooms
   paint();
 };
-/** A phone sheet's height over the ground at half height: its top rule, the grip, Back and the
- * title over the controls. */
-const CHROME = size.rule + size.touch + size.touch + type.control.lineHeight + size.touch;
+/** A sheet's height over the ground: Back, the title and the controls; a phone's top rule and grip too. */
+const DOCKED = size.touch + type.control.lineHeight + size.touch;
+const CHROME = size.rule + size.touch + DOCKED;
 const STRIP = size.touch + size.rule; // Build.tsx's strip at one row, until the Book's row is measured
 /** Measured on a phone, as each wraps: the Book's row under Build's strip, whose half the sheet
  * is, and the selection bar under the ground (its rule, gap, words and acts at one row first). */
@@ -349,9 +349,9 @@ function Drawing({ drawn }: { drawn: map.MapRoom[] }) {
       style={{
         ...GROUND,
         maxHeight:
-          (tall.book || window.height - STRIP) * (raise.on || window.width >= DOCK.at ? 1 : 0.5) -
-          CHROME -
-          tall.bar,
+          (window.width >= DOCK.at
+            ? (tall.book || window.height - STRIP) - DOCKED
+            : (tall.book || window.height - STRIP) * (raise.on ? 1 : 0.5) - CHROME) - tall.bar,
       }}
     >
       {s && drawn.map((r) => room(s, r))}
