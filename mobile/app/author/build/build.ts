@@ -82,8 +82,10 @@ export function said(
   const intent = step && 'intent' in step ? step.intent : undefined;
   if (!intent?.input || !Array.isArray(intent.target_ids)) return named(step);
   const { action_key: key, target_ids: ids, input } = intent;
-  if (key === 'dev_go_to_room' && typeof input.room === 'string')
-    return `go to ${name(input.room)}`;
+  // a go-to-room cheat's room is place.ts cheatIntent's DefinitionRef, not a ref string
+  const room = input.room as { cartridge_id: string; cartridge_version: string; key: string };
+  if (key === 'dev_go_to_room' && room?.key)
+    return `go to ${name(`${room.cartridge_id}@${room.cartridge_version}:room/${room.key}`)}`;
   if (talks(key) && ids.length) return `talk to ${ids.map(name).join(', ')}`;
   return [
     key.replaceAll('_', ' '),
