@@ -1656,7 +1656,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `Plays when`, its `.cut` pages, then its steps, each one sentence: `Narrate: <words>` (the
     words typed in the line), `Wait for Continue`, `End`, `Choice: <prompt>`, `Show the picked
     option`. A step's acts are `Change`, Remove, Move up and Copy; `Change` opens the step types
-    as picks, and a pick writes that step as the new type. `Add step` follows the last step. The
+    as picks, and a pick writes that step as the new type. `Add step` follows the last step (on a
+    scene with no steps it writes the list). A scene with a `.cut` twin shows the pages as its
+    steps and offers no `Add step`. The
     scene's other fields follow as the form draws them, then a folded `Advanced` holding the
     scene's control (modal or presentation only, as picks: a switch writes the whole new branch)
     and, when `Plays when` is not drawn, its raw `on`. A Checks row aimed at control or that `on`
