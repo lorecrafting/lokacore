@@ -54,3 +54,20 @@
 - **N1 (nit)** `Build.tsx:203`: `more()` calls `back('add')`, against book-ui.md:1020 "The Add sheet stays under the sheet a row opens, so Back returns to it". After More… on a phone, Back does not return to Add. Say More… is the exception, or keep Add.
 - **N2 (nit)** `thing.tsx:129`: the `if (!file) return;` guard mutant survives (an author-side stale-file edge; the developer disputed it).
 - **Q1 (question)** `starters.ex` `first` takes `List.first` of the sorted own files with no `abstract: true` filter. Could New dialogues name a template NPC the compile drops? Not checked here.
+
+## Re-check of fix round 1
+
+- Reviewed at `f5cfe0874bbe2ce865210b71f8cc85d7c4ae25bc` (one fix commit on top of this record). CI (`gh run list --commit f5cfe087…`): graph-diff, ci and book-e2e success. Merges cleanly with `origin/main` `dd203ebfc`.
+- Verdict: **APPROVE**.
+
+| Finding | Disposition | Proof |
+|---|---|---|
+| B1: no-person Conversation says `no speaker yet` but writes the first NPC | Fixed: greyed `open a person first`, like Shop (`add.tsx:68`); `no speaker yet` gone from code, book-ui.md:1016-1018 and builder-words.md:184-185 | Mutant restoring `made('dialogues')` there: `add.test.ts` red (`Conversation with undefined`). The test also covers a stack with no person sheet (`['room:hall', 'def:x']`). |
+| S1: one row at 390 unbacked; `lastGood` wraps unlisted | Fixed: `tests/build.ts:23-29` asserts the five chips share one `y` at 390 and 1280; `lastGood` added to book-ui.md:999 | book-e2e green at the head. The planted three-chip red is the developer's report; not rerun here (Playwright, shared machine). |
+| S2: `contents.tsx:34` and `Build.tsx:206` survived | Fixed: `wide.test.ts:205-229` | `Build.tsx` `===`→`!==`: red (`the column opens`). `contents.tsx` `tabs[0]`→`tabs[1]` red by a TypeError (Story's reader lacks fixture data), but a real kill: `tabs[2]` and `tabs[4]` fail on the tab assertion (`actual: 'World'` / `'Tools'`, expected `'Contents'`), and `tabs[3]` also throws. The assertion is there and reached whenever the wrong tab renders. |
+| N1: More… closed Add | Fixed: `back('add')` removed (`Build.tsx:202`) | Mutant re-adding it: `wide.test.ts` red (`Add stays docked`). |
+| N2: `thing.tsx:129` guard | Left (author-side edge, nit) | — |
+| Q1: `first` ignores `abstract` NPCs | Filed as loka-hcnlh.156 | — |
+
+- Focused tests at the head: `author/add.test.ts`, `author/wide.test.ts` 7/7.
+- No new findings in the fix diff.

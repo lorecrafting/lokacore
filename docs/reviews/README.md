@@ -11,7 +11,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
 - [Review: a new cutscene plays on entering its room; its trigger says when it plays (PR #876, loka-hcnlh.136)](2026-12-09-hcnlh136-cutscene-trigger-review.md): **APPROVE WITH NOTES**
-- [Review: the Build strip's top-level Add, Checks N, timing on Tools (PR #881, loka-hcnlh.130)](2026-12-09-hcnlh130-strip-add-review.md): **CHANGES REQUIRED**
+- [Review: the Build strip's top-level Add, Checks N, timing on Tools (PR #881, loka-hcnlh.130)](2026-12-09-hcnlh130-strip-add-review.md): **APPROVE**
 - [Review: retire tools/author-panel, Build is the only authoring surface (PR #860, loka-hcnlh.35, 6.8)](2026-12-03-hcnlh35-retire-panel-review.md): **APPROVE**
 - [Review: Book UI ruling, Build's page count on the Checks badge (PR #861, loka-hcnlh.147)](2026-12-03-hcnlh147-unwritten-count-review.md): **APPROVE**
 - [Review: Build's Checks badge page count `· M here` (PR #862, loka-hcnlh.147)](2026-12-03-hcnlh147-page-count-review.md): **APPROVE WITH NOTES**
