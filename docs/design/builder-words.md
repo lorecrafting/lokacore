@@ -161,6 +161,10 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 
 ## Added
 
+- `cutscene.tsx` `WORDS` (loka-hcnlh.155): a scene step's sentence head, `Narrate:`, `Wait for
+  Continue`, `End`, `Choice:`, `Show the picked option` (`narrate`, `await_ack`, `end`, `choice`,
+  `branch`); `Change` (a step's type picks), `Add step`, `Advanced` (the folded control and raw
+  `on`). Rule: [Book UI, Build: scene rows](../system/book-ui.md#author-mode-dev-only).
 - `form.tsx` `shop` (loka-hcnlh.127): `'needs an item this person holds and one resource that never recovers'`,
   the reason Add shop is greyed when the seed could not name the offer's item or the paid resource.
 - `value.tsx` `value` (loka-hcnlh.142): `Person, line N` (`npc:`, the Builder's word for an NPC),

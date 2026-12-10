@@ -1637,7 +1637,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     typed and left, is one `/set` and one Undo; a refused `/set` shows as other Build refusals. A
     closed row, or a line with no such value, draws none.
   - **Keys** (rulings §5). With focus on a row or its acts, never inside an input: Alt-ArrowUp and
-    Alt-ArrowDown move the line (or page), Alt-Enter opens Add. After a move the row keeps focus
+    Alt-ArrowDown move the line (or page), Alt-Enter opens Add (pressed again, Add stays open;
+    loka-hcnlh.53). After a move the row keeps focus
     and its acts stay open at its new place; an added row takes focus at its `~` field.
   - **A selected act.** Where acts are picks (a trigger's kind, value and outcome; an enum's
     values; a link's target; the Notebook tabs), the current one is drawn selected and announced as
@@ -1649,8 +1650,18 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     A quest's outcome is typed and written on leaving the field; a refused one tells why. A switch
     writes the whole new `on`. When it leaves the starter's `<scene>_quest` and nothing else names
     that quest, a dim note reads `<quest> is now unused` (the author may delete it; it is never
-    deleted for them), never `~` (ruling 9). A scene that is not modal keeps
-    `on` in the form; the treatment stays in the form.
+    deleted for them), never `~` (ruling 9). A scene that is not modal draws
+    its raw `on` under Advanced; the treatment stays in the form.
+  - **A scene definition's sheet** (loka-hcnlh.155, audit F9.3). The story first: a modal scene's
+    `Plays when`, its `.cut` pages, then its steps, each one sentence: `Narrate: <words>` (the
+    words typed in the line), `Wait for Continue`, `End`, `Choice: <prompt>`, `Show the picked
+    option`. A step's acts are `Change`, Remove, Move up and Copy; `Change` opens the step types
+    as picks, and a pick writes that step as the new type. `Add step` follows the last step. The
+    scene's other fields follow as the form draws them, then a folded `Advanced` holding the
+    scene's control (modal or presentation only, as picks: a switch writes the whole new branch)
+    and, when `Plays when` is not drawn, its raw `on`. A Checks row aimed at control or that `on`
+    opens Advanced. An abstract scene, or one with no branch picked, is the generic sheet
+    with its `.cut` pages above.
   - **ScenePage.** In Build a `.cut` page is captioned `page P` and edits through the seam's field;
     each line of a many-line page is its own press, as an in-place field's line, and opens and
     saves only that line. The page stays one key: its unconfirmed mark is on every line, and its
@@ -1664,6 +1675,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   A reaction's, action's or quest's `def:<file>` sheet is [the generic sheet](#author-mode-dev-only);
   its Policy, Steps, Trigger and Check fields are unions drawn as its Picks. Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
+  - **The picked tag.** A picked branch's fixed field (its tag, e.g. `op` or a step's `type`) is
+    not drawn again under the picks; the picks already show it (loka-hcnlh.57).
   - **Branch names.** Each branch is named by its tag (`op`, `event` or `kind`) or its definition's
     name; never `option N` where the branch has a tag of its own (a `wait` step reads `wait`).
   - **Later rules.** A `wait` step starts the steps that run later: above that step's whole item
