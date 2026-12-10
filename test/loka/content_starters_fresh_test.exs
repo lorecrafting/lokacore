@@ -50,6 +50,14 @@ defmodule Loka.ContentStartersFreshTest do
     assert read(dir, "scenes/four.json")["on"]["quest"] == "four_quest"
     File.rm!(Path.join(dir, "scenes/three.json"))
 
+    # and a scene an area bundle holds (areas/<a>.json's scenes)
+    bundle = %{"rooms" => %{}, "scenes" => %{"five" => %{"on" => %{"entered" => "start"}}}}
+    File.mkdir_p!(Path.join(dir, "areas"))
+    File.write!(Path.join(dir, "areas/yard.json"), JSON.encode!(bundle))
+    {:ok, _} = Starters.write(dir, "cutscene", "six", "start")
+    assert read(dir, "scenes/six.json")["on"]["quest"] == "six_quest"
+    File.rm!(Path.join(dir, "areas/yard.json"))
+
     assert {:ok, _, _} = Loka.Content.compile(dir, allow_placeholders: true)
   end
 

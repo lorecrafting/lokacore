@@ -37,20 +37,29 @@ defmodule Loka.Content.Starters.Parts do
         else: {:error, "no room #{room}"}
       )
 
-  # Whether another scene starts on entering the entry room: one scene per trigger (scenes.ex).
+  # Whether another scene starts on entering the entry room: one scene per trigger (scenes.ex);
+  # a scene file, or an area bundle's `scenes` entry, other than this starter's own.
   def entering(c, dir, own) do
-    on =
-      for p <- ~w(scenes/*.json areas/*/scenes/*.json),
-          f <- Path.wildcard(Path.join(dir, p)),
-          Path.relative_to(f, dir) != own,
-          do: room_key(get_in(Area.read(f), ["on", "entered"]))
-
+    on = for s <- files(dir, own) ++ bundled(dir, own), do: room_key(get_in(s, ["on", "entered"]))
     Map.put(c, "entered", c["entry"] in on)
   end
 
-  # A short key, a `cart:room/key` string or a reference: the room's key.
+  defp files(dir, own) do
+    for p <- ~w(scenes/*.json areas/*/scenes/*.json),
+        f <- Path.wildcard(Path.join(dir, p)),
+        Path.relative_to(f, dir) != own,
+        do: Area.read(f)
+  end
+
+  defp bundled(dir, own) do
+    for f <- Path.wildcard(Path.join(dir, "areas/*.json")),
+        {k, s} <- Map.get(Area.read(f), "scenes", %{}),
+        k != Path.basename(own, ".json"),
+        do: s
+  end
+
+  # A short key or a reference: the room's key.
   defp room_key(%{"key" => k}), do: k
-  defp room_key(r) when is_binary(r), do: r |> String.split("/") |> List.last()
   defp room_key(r), do: r
 
   def stock(c), do: %{"resource_starts" => %{c["resources"] => c["resource_start"]}}
