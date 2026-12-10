@@ -899,7 +899,7 @@ Type: string.
 
 ### CombatSettings
 
-How fights run: the player's unarmed attack, the time between rounds, damage multipliers for a sleeping or fleeing player, and the combat lines; needs combat turned on and death settings.
+How fights run: the player's unarmed attack, the time between rounds, extra damage against a sleeping player, the extra move cost of leaving a fight, and the combat lines; needs combat turned on and death settings.
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|

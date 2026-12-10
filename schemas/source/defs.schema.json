@@ -720,7 +720,7 @@
     },
     "CombatSettings": {
       "additionalProperties": false,
-      "description": "How fights run: the player's unarmed attack, the time between rounds, damage multipliers for a sleeping or fleeing player, and the combat lines; needs combat turned on and death settings.",
+      "description": "How fights run: the player's unarmed attack, the time between rounds, extra damage against a sleeping player, the extra move cost of leaving a fight, and the combat lines; needs combat turned on and death settings.",
       "properties": {
         "allies": {
           "description": "Authored NPCs that fight beside the player: the first listed one living in the encounter room strikes the player's target each round, is never an attack target, and its kill credits the player.",

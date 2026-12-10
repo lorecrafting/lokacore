@@ -19,7 +19,7 @@ defmodule Loka.ContentSourceSchemaTest do
            "schemas/source is stale: run `mix loka.source_schema`"
   end
 
-  # Break: a field the editor offers with no help line, or help (a field's, a kind's or an
+  # Break: a kind or field the editor offers with no help line, or help (a field's, a kind's or an
   # option's) citing the spec, an internal name or an engine word instead of saying what it does.
   test "every field of every source kind has a plain description" do
     defs = Jason.decode!(Loka.Content.source_schema()["defs.schema.json"])["$defs"]
@@ -28,7 +28,8 @@ defmodule Loka.ContentSourceSchemaTest do
     bad =
       for name <- reach(kinds, defs, MapSet.new()),
           not String.starts_with?(name, "partial."),
-          {path, why} <- gaps(defs[name], name),
+          {path, why} <-
+            head(defs[name], name) ++ gaps(Map.delete(defs[name], "description"), name),
           do: "#{path}: #{why}"
 
     assert bad == []
@@ -65,11 +66,20 @@ defmodule Loka.ContentSourceSchemaTest do
         do: g
   end
 
-  # A `code` span is a value the author types (`bool`, `event.emit`); a closing `(NN §M)` cite stays
-  # until the system graph reads cites elsewhere (loka-wfrgk.102.1).
-  defp jargon(d, path) when is_binary(d) do
-    t =
-      d |> String.replace(~r/`[^`]*`/u, "") |> String.replace(~r/ \(\d\d[a-z]? §[^)]*\)\.?$/u, "")
+  # Only a kind's own help may end in a `(NN §M)` cite: the system graph reads it there until
+  # loka-wfrgk.102.1 moves cites elsewhere.
+  defp head(%{"description" => d}, name) when is_binary(d) and d != "",
+    do: jargon(d, name, String.replace(d, ~r/ \(\d\d[a-z]? §[^)]*\)\.?$/u, ""))
+
+  # A list kind like source.rooms only picks its entry kind, which carries the help.
+  defp head(%{"properties" => _}, "source." <> _ = name), do: [{name, "no description"}]
+  defp head(_, _), do: []
+
+  # A `code` span is a value the author types (`bool`, `event.emit`).
+  defp jargon(d, path, t \\ nil)
+
+  defp jargon(d, path, t) when is_binary(d) do
+    t = String.replace(t || d, ~r/`[^`]*`/u, "")
 
     cond do
       t =~ @jargon -> [{path, "cites the spec: #{d}"}]
@@ -78,7 +88,7 @@ defmodule Loka.ContentSourceSchemaTest do
     end
   end
 
-  defp jargon(_, _), do: []
+  defp jargon(_, _, _), do: []
 
   # A bare `const` field (an `op` or `type` tag) is told by its branch.
   defp told?(%{"const" => _} = p, branch) when map_size(p) == 1, do: told?(branch, nil)
