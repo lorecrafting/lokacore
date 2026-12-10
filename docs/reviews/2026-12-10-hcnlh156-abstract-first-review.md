@@ -41,3 +41,19 @@
 **S1 (should-fix): only the NPC kind is pinned.** M2 survives, although P4 shows that the items path depends on the filter. This is not a blocker: one shared line filters every kind, and a regression that applies it to one kind only is unlikely. A one-line assertion would kill M2: with an abstract `items/aaa.json` and `lamp`, `new quests q` binds `lamp`. The B1 test pins the room side.
 
 Verdict at `fa534d06`: **CHANGES REQUIRED**
+
+## Re-check at `01896b43732e030c9767aa1554c9d2ff02ca7247`
+
+This re-check covers only the fix commit `01896b437`: `area.ex` `first_room/2` and the extended test. `origin/main` is an ancestor of the head. CI at the head (`gh run list --commit 01896b43…`): graph-diff, ci and book-e2e are queued.
+
+- **B1, fixed.**
+  - `first_room/2` now keeps only area room files that are not `abstract: true`. When all of them are abstract, it falls back to the bundle, whose branch already skips abstract rooms. When nothing is left it returns nil, so `Area.pick` (`area.ex:47`) refuses "no rooms in areas/<a> yet".
+  - The function has two callers, `starters.ex:149` and `area.ex:47`. Both run inside `Starters.write/6`, so a broken room file gets the existing `{:bad_json, _}` refusal.
+- **S1, fixed.** I ran the focused starter files (the four `content_starters_*` files plus `content_explain_followons_test.exs`) with `mix test --force`:
+  - Baseline: green.
+  - The `area.ex` filter replaced by `true`: red at `content_starters_extends_test.exs:154` (bat's room).
+  - The `first/4` filter limited to npcs (M2): red at `:151` (the quest binds `lamp`).
+  - The red controls the developer claimed are therefore confirmed.
+- Nit: `content_starters_extends_test.exs:141`. The test is still named "a dialogue's first NPC is never an abstract one", but it now also pins items and area rooms. The header comment at `:148` names those breaks, so this is wording only.
+
+Verdict at `01896b43`: **APPROVE WITH NOTES**

@@ -10,7 +10,7 @@ of closed work are deleted once their lesson is folded, and linked by permalink
 Reviews before R2 live in the [legacy repository](https://github.com/lorecrafting/lokacore-v2-legacy)
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
-- [Review: Starters skip abstract definitions when picking a first NPC, room or item (PR #887, loka-hcnlh.156)](2026-12-10-hcnlh156-abstract-first-review.md): **CHANGES REQUIRED**
+- [Review: Starters skip abstract definitions when picking a first NPC, room or item (PR #887, loka-hcnlh.156)](2026-12-10-hcnlh156-abstract-first-review.md): **APPROVE WITH NOTES**
 - [Review: Build sheets list fields by use, name them Name, say Saved, select a number on focus; Room/Person/Item sheets open on Name and description (PR #882, loka-hcnlh.133 part A)](2026-12-10-hcnlh133-sheets-review.md): **APPROVE WITH NOTES**
 - [Review: a new cutscene plays on entering its room; its trigger says when it plays (PR #876, loka-hcnlh.136)](2026-12-09-hcnlh136-cutscene-trigger-review.md): **APPROVE WITH NOTES**
 - [Review: keep-my-place offers Drop the rest and names steps in words; a delete closes the sheets of what it took (PR #879, loka-hcnlh.131 PR B)](2026-12-09-hcnlh131-keep-my-place-review.md): **APPROVE WITH NOTES**
