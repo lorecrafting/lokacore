@@ -89,10 +89,10 @@ function nameKey(h: Hooks, shown: string) {
   );
   return keys.length === 1 ? keys[0][0] : undefined;
 }
-
-function blankName(p: Props, l: string): Props {
-  return { ...p, accessibilityLabel: l, style: [p.style, BLANK], children: hint('name') };
+function blankName(p: Props): Props {
+  return { ...p, accessibilityLabel: OPEN, style: [p.style, BLANK], children: hint('name') };
 }
+const OPEN = 'Unwritten name, open'; // as every Book link is named: it opens the thing
 /** The seam's line: Build off or no key leaves it as drawn (but for a double-clicked line's field);
  * a link keeps its own press, an unwritten one drawn blank with its caption, Build off too (F5.1). */
 export function line(p: Props): Props {
@@ -100,7 +100,7 @@ export function line(p: Props): Props {
   if (!h) return p;
   if (!h.on()) {
     const shown = flat(p.children);
-    if (p.onPress && unwritten(shown)) return blankName(p, 'Unwritten name');
+    if (p.onPress && unwritten(shown)) return blankName(p);
     if (field?.shown === shown) return { ...p, children: [p.children, under(field.note!)] };
     const key = keyOf(h, shown);
     if (!key) return p;
@@ -115,7 +115,7 @@ export function line(p: Props): Props {
   const drawn = keysOf(h, shown); // a title or a name: counted (page.ts's `here`), not walked
   // `=== 1` vs `> 0` is moot for the count: a `~` line's marks name one key; several only via `said` (written words)
   const counted = drawn.length === 1 ? ({ ref: box(drawn[0], blank, true) } as object) : {};
-  if (p.onPress) return blank ? { ...blankName(p, 'Unwritten name, open'), ...counted } : p;
+  if (p.onPress) return blank ? { ...blankName(p), ...counted } : p;
   if (p.accessibilityRole === 'header') {
     const [thing, pen] = [nameKey(h, shown), h.pencil?.(shown, nameKey(h, shown))];
     const caption = pen && !thing ? 'title' : 'name'; // a pencil with no thing's key is the room's title

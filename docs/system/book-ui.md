@@ -1326,7 +1326,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Unwritten links.** In Build a link whose words are unwritten draws as an unwritten line
     does (Build: in-place field): a blank ruled line with the caption `name`, never `~`, named
     `Unwritten name, open`. It keeps its own press. Out of Build such a link draws the same blank
-    captioned line, named `Unwritten name`, and still plays: never `~`, never a key (F5.1, ruling 9).
+    captioned line, named `Unwritten name, open`, and still plays: never `~`, never a key (F5.1, ruling 9).
   - **Unwritten words.** No Book line ever shows `~` (owner 2026-12-10): wherever the owner's `~`
     stands as a word of its own (a whole line, or a word in one, such as a refusal's cause), the Book's
     line draws a short ruled gap in its place, named `unwritten`, in play and in Build alike.

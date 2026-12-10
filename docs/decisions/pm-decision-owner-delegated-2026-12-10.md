@@ -6,7 +6,7 @@ what's best". The PM decided the questions then open, as below. Each can be over
 ## F5.1: an unwritten name out of Build
 
 [Audit F5.1](../design/builder-ux-audit-2026-12-02.md): a new thing's unwritten name showed as `~` in play.
-**Decision:** out of Build it draws as the same blank captioned line Build draws, named `Unwritten name`,
+**Decision:** out of Build it draws as the same blank captioned line Build draws, named `Unwritten name, open` as every Book link is,
 and still plays; never `~`, never a key. **Why:** ruling 9 (the owner never sees `~`) holds everywhere, and
 an unwritten line cannot ship (the release check refuses it), so only the owner's own preview is affected.
 Spec: [Book UI, Unwritten links](../system/book-ui.md).

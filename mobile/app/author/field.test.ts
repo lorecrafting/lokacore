@@ -255,7 +255,7 @@ test('an unwritten link is a blank captioned line that still plays, in Build and
   const off = link(page('A [~](hearth) smokes.'));
   button('Build').props.onPress();
   assert.equal(off.props.children.props.children, 'name', 'out of Build too: the caption, no `~`');
-  assert.equal(off.props.accessibilityLabel, 'Unwritten name'); // not `open`: no field out of Build
+  assert.equal(off.props.accessibilityLabel, 'Unwritten name, open'); // a Book link's name: it opens the thing
   assert.ok(off.props.style.flat().some((s: any) => s?.borderBottomWidth)); // ruled
 });
 
