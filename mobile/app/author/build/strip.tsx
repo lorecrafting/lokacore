@@ -45,7 +45,7 @@ export const page = (on: boolean) => [PAGE, on && DIM];
 const PAGE = { flex: 1 }; // mutate-skip: layout
 const DIM = { opacity: opacity.disabled };
 const ref = (r: string) => nameOf(r, known.story, known.rooms);
-const talks = (key: string) =>
+export const talks = (key: string) =>
   known.nodes.some((n) => n.kind === 'dialogue' && n.ref.endsWith(`:dialogue/${key}`));
 /** The keep-my-place notice, while the recorded path's replay stands refused. */
 export function Notice({ placed, room }: { placed?: Place; room?: string }) {

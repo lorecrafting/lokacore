@@ -1,4 +1,4 @@
-// size: allow 545, the strip, sheets, Hold, Checks and keep-my-place cases share one mocked Build module state
+// size: allow 560, the strip, sheets, Hold, Checks and keep-my-place cases share one mocked Build module state
 // Build mode (docs/system/book-ui.md#author-mode; slice 1.2): the toggle leaves the game alone,
 // auto-hold (ruling 7) and the builder state a compile's reload restores. The server parks a
 // compile while held: kernel/ts/test/author.test.ts.
@@ -19,7 +19,7 @@ import {
   restored,
   toggled,
 } from './build/build.ts';
-import { cheatIntent, type Step } from './place.ts';
+import { cheatIntent, named, type Step } from './place.ts';
 
 const store = (entries: Record<string, string> = {}) => {
   const m = new Map(Object.entries(entries));
@@ -495,6 +495,22 @@ test('the keep-my-place notice names a step in words', () => {
   assert.deepEqual(steps.map(say), words);
   const told = "Couldn't keep your place: step 2, talk to Old Bram, was refused.";
   assert.equal(refusal(steps, 1, say), told);
+  // Breaks (review S2): a refused time step or malformed step unpacked as an intent, and the notice throwing
+  for (const odd of [{ advance: 600 }, {}] as Step[]) assert.equal(say(odd), named(odd));
+});
+
+// Breaks (review S1): an action key read as a talk when only another kind's node (an NPC, an item)
+// has that key, so a refused `take` reads "talk to Old Bram".
+test('only a dialogue node makes an action key a talk', async () => {
+  const { talks } = await import('./build/strip.tsx');
+  const { known } = await import('./build/room.tsx');
+  const was = known.nodes;
+  known.nodes = [
+    { kind: 'dialogue', ref: 'p@0.0.1:dialogue/dialogue_1' },
+    { kind: 'npc', ref: 'p@0.0.1:npc/take' },
+  ] as typeof known.nodes;
+  assert.deepEqual(['dialogue_1', 'take', 'close_choice'].map(talks), [true, false, false]);
+  known.nodes = was;
 });
 
 // Breaks: a slow, older /story answer overwriting the newer map (the pencil and Room sheet showing
