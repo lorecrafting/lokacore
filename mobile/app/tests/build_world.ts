@@ -1,6 +1,6 @@
 // npm run test:world (loka-hcnlh.129), the 6.7 gate: from a blank world, authored through Build only
 // (no panel, no file write), played and reloaded. The cases share one page and run in order.
-// size: allow 305, the gate's cases share one page, run in order and share its helpers
+// size: allow 310, the gate's cases share one page, run in order and share its helpers
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -31,7 +31,10 @@ async function contents(entry?: string) {
   await shut();
   await button('Notebook').click();
   await button('Contents').click();
-  if (entry) await button(entry).click();
+  if (!entry) return;
+  // a kind this world has no file of is folded under More kinds (loka-hcnlh.137)
+  if (!(await button(entry).count())) await p.getByRole('button', { name: /^More kinds/ }).click();
+  await button(entry).click();
 }
 /** `key`'s sheet by its palette row (last word `kind`); reopened: an open palette keeps its /story. */
 async function find(key: string, kind: string) {
