@@ -1,4 +1,4 @@
-// size: allow 400, a test suite (one WebKit phone, its servers started once), not app source
+// size: allow 330, a test suite (one WebKit phone, its servers started once), not app source
 // npm run test:phone (loka-hcnlh.61): the builder's phase 1-2 acceptance and the Safari save path in
 // Playwright WebKit with an iPhone profile (touch, 393 px, iOS UA). The e2e runner cannot turn touch
 // on, so this drives Playwright directly, as .storybook/live.ts does. It compiles a copy of
@@ -43,35 +43,7 @@ const servers: ChildProcess[] = [];
 const serve = (cmd: string, args: string[], cwd: string) => {
   const s = spawn(cmd, args, { cwd, env, stdio: ['ignore', 'pipe', 'inherit'], detached: true });
   servers.push(s);
-  // DIAG (loka-hcnlh.131 phone hang): every server line, timed
-  s.stdout.on('data', (b) =>
-    `${b}`
-      .split('\n')
-      .forEach((l) => l.trim() && console.log('SRV', cmd, Date.now(), l.slice(0, 300))),
-  );
-  return s;
-};
-// DIAG: a step marker; a hang past 45 s dumps the page's sheet, storage and URL
-let dog: ReturnType<typeof setTimeout> | undefined;
-const mark = (what: string) => {
-  console.log('MARK', Date.now(), what);
-  clearTimeout(dog);
-  dog = setTimeout(async () => {
-    const dump = await p
-      .evaluate(() => ({
-        url: location.href,
-        dialog: document.querySelector('[role=dialog]')?.textContent?.slice(0, 1500),
-        body: document.body.innerText.slice(0, 1500),
-        store: Object.fromEntries(
-          Object.entries(localStorage).map(([k, v]) => [k, v.slice(0, 600)]),
-        ),
-        session: Object.fromEntries(
-          Object.entries(sessionStorage).map(([k, v]) => [k, v.slice(0, 300)]),
-        ),
-      }))
-      .catch((e: Error) => e.message);
-    console.log('HUNG at', what, JSON.stringify(dump));
-  }, 45_000);
+  return (s.stdout.resume(), s); // drained: a full pipe would stall the server
 };
 // Polls `ok` until true; fails early when a server has exited, as nothing then would answer.
 async function wait(ok: () => boolean | Promise<boolean>, what: string) {
@@ -116,7 +88,6 @@ before(async () => {
 });
 
 after(async () => {
-  clearTimeout(dog);
   await ctx?.close(); // the builder's profile lives in tmp
   for (const s of servers)
     try {
@@ -236,12 +207,6 @@ const builder = () =>
   (opened ??= (async () => {
     ctx = await phone('build');
     p = ctx.pages()[0] ?? (await ctx.newPage());
-    p.on('console', (m) => {
-      if (!m.text().startsWith('Require cycle'))
-        console.log('PAGE', Date.now(), m.type(), m.text().slice(0, 400));
-    });
-    p.on('pageerror', (e) => console.log('PAGEERR', Date.now(), e.message, e.stack?.slice(0, 600)));
-    p.on('load', () => console.log('PAGELOAD', Date.now()));
     await p.goto(`${url}?dev=1`, LONG);
     await p.getByRole('switch', { name: 'Build' }).tap(LONG);
     await p.getByRole('button', { name: 'Edit Ferry Landing' }).tap();
@@ -291,34 +256,24 @@ test('a line edits in place, and Undo puts it back', LONG, async () => {
 // Catches: a Room sheet exit gesture that taps but writes nothing, or writes the wrong face.
 test('the Room sheet adds an exit, makes one one-way and deletes one', LONG, async () => {
   await builder();
-  mark('exit: Edit Ferry Landing');
   await p.getByRole('button', { name: 'Edit Ferry Landing' }).tap();
   let reloaded = p.waitForEvent('load', LONG); // an exit edit is a structural compile: the Book reloads
-  mark('exit: + south');
   await sheet().getByRole('button', { name: '＋ south' }).tap();
-  mark('exit: reload 1');
   await reloaded;
-  mark('exit: back');
   await sheet().getByRole('button', { name: LABEL.back }).tap(); // ＋ opened the new room's sheet over it
-  mark('exit: south row');
   await sheet()
     .getByText(/^south → /)
     .waitFor();
   assert.ok(exits('ferry_landing').south, 'the new exit is in the source');
   reloaded = p.waitForEvent('load', LONG);
-  mark('exit: one-way');
   await sheet().getByRole('button', { name: 'One-way' }).first().tap(); // north → Well Lane
-  mark('exit: reload 2');
   await reloaded;
   await until(() => exits('well_lane').south === undefined, 'one-way');
   assert.ok(exits('ferry_landing').north, 'the near face stays');
   const grown = exits('ferry_landing').south.to;
   reloaded = p.waitForEvent('load', LONG);
-  mark('exit: remove');
   await sheet().getByRole('button', { name: 'Remove', exact: true }).nth(1).tap(); // south
-  mark('exit: reload 3');
   await reloaded;
-  mark('exit: done');
   await until(() => exits('ferry_landing').south === undefined, 'deleted');
   assert.equal(exits(grown).north, undefined, 'the far face goes too');
 });
@@ -328,13 +283,9 @@ test('the Room sheet adds an exit, makes one one-way and deletes one', LONG, asy
 test('+ Add here makes a person and opens its sheet', LONG, async () => {
   await builder();
   const reloaded = p.waitForEvent('load', LONG);
-  mark('add: person');
   await sheet().getByRole('button', { name: 'Person' }).tap();
-  mark('add: npc sheet');
   await sheet().getByText('npcs/npc_1.json').waitFor();
-  mark('add: reload');
-  await reloaded;
-  mark('add: done'); // a new person is a structural compile: the Book reloads, keeping its sheets
+  await reloaded; // a new person is a structural compile: the Book reloads, keeping its sheets
   await sheet().getByText('npcs/npc_1.json').waitFor();
   await sheet().getByRole('button', { name: LABEL.back }).tap();
   await sheet().getByText('rooms/ferry_landing.json').waitFor();
