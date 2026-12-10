@@ -1,4 +1,4 @@
-// size: allow 725, the write path's guard, journal, /new, /move and /delete (a cutscene's .cut included) cases share the tree helper above them
+// size: allow 730, the write path's guard, journal, /new, /move and /delete (a cutscene's .cut included) cases share the tree helper above them
 // The editor's write path (docs/system/cartridge.md#author-preview): the one path guard, the Host
 // and Origin checks, the whole-file `was`, the journal and undo, on controlled source trees.
 import assert from 'node:assert/strict';

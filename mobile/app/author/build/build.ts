@@ -143,6 +143,15 @@ export function badge(
   ];
   return ['Checks', ...counts.filter(([n]) => n > 0).map(([n, w]) => `${n} ${w}`)].join(' · ');
 }
+/** The strip's Checks chip (audit F2.4): one count, refused, not confirmed and unwritten together
+ * (`here` is among the unwritten); the kinds are the Checks sheet's title, `badge`. */
+export function count(m: Pick<Message, 'diagnostics' | 'unconfirmed' | 'placeholders'>) {
+  const n =
+    (m.diagnostics?.length ?? 0) +
+    (m.unconfirmed?.length ?? 0) +
+    Object.keys(m.placeholders ?? {}).length;
+  return n ? `Checks ${n}` : 'Checks';
+}
 
 /** Ruling 7: a builder field holds compiles from focus to commit, through the server's Hold
  * (POST /__author/hold). It releases only a Hold it took: the panel's own stays the panel's. A

@@ -1,4 +1,4 @@
-// size: allow 525, the strip, sheets, Hold and Checks cases share one mocked Build module state
+// size: allow 540, the strip, sheets, Hold, Checks count and timing cases share one mocked Build module state
 // Build mode (docs/system/book-ui.md#author-mode; slice 1.2): the toggle leaves the game alone,
 // auto-hold (ruling 7) and the builder state a compile's reload restores. The server parks a
 // compile while held: kernel/ts/test/author.test.ts.
@@ -10,6 +10,7 @@ import {
   autoHold,
   badge,
   BUILD,
+  count,
   checks,
   closed,
   keep,
@@ -61,10 +62,18 @@ test('the Build switch changes no game state; the strip says what the Hold parks
     assert.deepEqual([host.game.view(), tables(), s.others()], before);
     assert.deepEqual(restored(s), { on: false }, 'leaving Build closes every sheet');
     const status = () => drawn().find((n) => n.props?.['aria-live']).props.children;
+    // Breaks (audit F2.6): a Hold with nothing waiting (any focused field takes one) saying so, or
+    // writes waiting under a Hold going unsaid.
     hear({ held: true } as never);
-    assert.equal(status(), 'Held · 0 waiting');
+    assert.equal(status(), '', 'a Hold with nothing waiting shows words');
     hear({ held: true, pending: 3 } as never);
-    assert.equal(status(), 'Held · 3 waiting');
+    assert.equal(status(), 'Saving paused while you type');
+    // Breaks (audit F2.1): the last edit's timing drawn on the strip again (Tools' Play draws it).
+    hear({ timings: { at: 0, compile: 9, publish: 1, kind: 'prose' } } as never);
+    const timed = drawn().filter((n) =>
+      /^Last edit timing/.test(n.props?.accessibilityLabel ?? ''),
+    );
+    assert.deepEqual(timed, [], 'the strip draws the timing');
 
     keep(s, { on: true, sheets: ['gone'] }); // saved on a branch that had a sheet this one lacks
     Object.assign(globalThis, { addEventListener: () => {} });
@@ -395,6 +404,9 @@ test('Checks lists refusals, unconfirmed and unwritten lines; the badge counts e
   assert.equal(badge({}), 'Checks');
   const drawn = new Set(['room.cellar.description', 'room.loft.title', 'room.new.description']);
   assert.equal(badge({ placeholders: m.placeholders }, drawn), 'Checks · 1 unwritten · 1 here'); // never above N
+  // Breaks (audit F2.4): the strip's one count leaving a kind out, or not plain `Checks` at none.
+  assert.equal(count(m), 'Checks 4');
+  assert.equal(count({}), 'Checks');
 });
 
 // Breaks: Checks not listing /todo's files (or not asking again after a compile), a file row counting the words
