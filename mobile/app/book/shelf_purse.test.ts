@@ -39,8 +39,10 @@ test("a cob Nell's full purse refuses reads her purse, not the buyer's", () => {
     'A cob of bread, 4p. Buy for 4 pennies.',
   );
   assert.ok(!shown.includes("You can't afford it."), JSON.stringify(shown));
-  // the owner's '~' placeholder (words.ts CAUSE.purse_full): this literal changes when the owner writes the word
-  assert.ok(shown.includes("You can't do that—~."), JSON.stringify(shown));
+  // the owner's '~' placeholder (words.ts CAUSE.purse_full) draws as a ruled gap, never `~` (owner 2026-12-10,
+  // book/Text.tsx): this literal changes when the owner writes the word
+  assert.ok(shown.includes("You can't do that—\u00a0\u00a0\u00a0\u00a0."), JSON.stringify(shown));
+  assert.ok(!shown.includes('~'), JSON.stringify(shown));
 });
 
 // Breaks: buyReason reads a cause word for every insufficient_resource, so a buyer who really is

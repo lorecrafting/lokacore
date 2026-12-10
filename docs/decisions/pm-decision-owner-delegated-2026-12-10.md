@@ -11,6 +11,11 @@ and still plays; never `~`, never a key. **Why:** ruling 9 (the owner never sees
 an unwritten line cannot ship (the release check refuses it), so only the owner's own preview is affected.
 Spec: [Book UI, Unwritten links](../system/book-ui.md).
 
+**Owner, same day:** "no ~ anywhere please" (after a side note that plain unwritten lines, such as a
+room's description, still showed `~` in play). So the Book's own line (`book/Text.tsx`) draws every `~`
+that stands as a word of its own as a ruled gap, in every build and in Build; the builder's blank captioned
+lines above are unchanged. A `~` inside a word is left as written. Spec: [Book UI, Unwritten words](../system/book-ui.md).
+
 ## F5.3: a thing's room line on the page (loka-hcnlh.152)
 
 **Decision:** option (b). In Build only, each person's and item's room line draws as a ghost-style line
