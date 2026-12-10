@@ -11,6 +11,7 @@ import {
   autoHold,
   badge,
   closed,
+  count,
   ink,
   keep,
   opened,
@@ -22,8 +23,9 @@ import {
 import { ghostSheet, known, pencil, story } from './room.tsx';
 import { chip, ghostLines, seeWith, unsee, type Game } from './seeas.tsx';
 import { icons, sceneLine, titled } from './talk.tsx';
-import { CONTENTS } from './contents.tsx';
-import { startPinned, timing, toolsWith, type Hooks as Tools, type Said } from './tools.tsx';
+import { CONTENTS, toContents } from './contents.tsx';
+import { startPinned, toolsWith, type Hooks as Tools, type Said } from './tools.tsx';
+import { addWith, WORDS as ADD } from './add.tsx';
 import './generic.tsx'; // registers the def:<file> sheet
 import { MAP, mapSheet, measured, unborn } from './map.tsx';
 import { storySheet } from './story.tsx';
@@ -43,10 +45,9 @@ export { api, start } from './page.ts';
 import { kept } from './page.ts';
 export { tagged } from '../prose_rules.ts';
 const WORDS = {
-  held: (n: number) => `Held · ${n} waiting`,
+  held: 'Saving paused while you type', // builder word (audit F2.6): a Hold with writes waiting
   undo: (w: Wrote | Gesture) => `Undo ${'ids' in w ? (w.what ?? '') : RECENT.edit}`.trim(), // a Book line's: Recent's word
   source: 'Open source',
-  checks: 'Checks',
 };
 const KEPT = 'loka-build-undo'; // the chip: a map gesture's compile reloads the Book
 type Gesture = { ids: number[]; what: string }; // a sheet's gesture: its journal ids, oldest first, and its name
@@ -61,6 +62,7 @@ let mapped = () => {}; // the map has come: the strip and the Book's pencil draw
 let notebookChip: { focus?: () => void } | null = null; // Close hands the focus back here
 let inColumn = false; // the focus is inside the notebook column
 let refocus = false; // narrowing closed the column with the focus in it: Notebook takes it
+let wideNow = false; // the last Strip drew wide (the notebook a column)
 let opener: { focus?: () => void } | null | undefined; // what had focus before the first sheet opened
 /** What the keep-my-place notice reads and does; panel.tsx hands it in per game. */
 export type Place = Game & {
@@ -189,18 +191,20 @@ async function putBack(w: Wrote | Gesture) {
   redrawStrip();
 }
 const openBack = () => void api!('/open', { key: notBack!.key, words: notBack!.words });
-/** Checks: each row goes to its line; one on this page closes the sheets to show its field (the
- * notebook column's Checks tab, `host` `column`, leaves the stack: nothing covers the Book there). */
+/** Checks, titled with each kind's count: each row goes to its line; one on this page closes the
+ * sheets to show its field. */
 sheets.checks = {
-  title: () => WORDS.checks,
-  body: (host) =>
-    checked(
-      heard,
-      api!,
-      () => host !== 'column' && set({ ...builder, sheets: undefined }),
-      redrawStrip,
-    ),
+  title: () => badge(heard, strip.drawn),
+  body: () => checked(heard, api!, () => set({ ...builder, sheets: undefined }), redrawStrip),
 };
+/** Add's More…: Contents, in the column when wide (opening it when shut), else as a sheet. */
+function more() {
+  back('add');
+  toContents();
+  if (!wideNow) open('contents');
+  else if (builder.notebook === undefined) column();
+}
+addWith({ stack: () => builder.sheets, more });
 /** The strip's `Notebook` from DOCK.at: opens or closes the column (a notebook sheet gives way to it);
  * closing returns the focus to it, after a reload too. */
 function column() {
@@ -216,14 +220,15 @@ const columnChip = (on: boolean) =>
 /** A strip chip that opens sheet `id`, or closes it when it is the top sheet. */
 const pad = (label: string, id: string, top?: string) =>
   act(label, () => (top === id ? back(id) : open(id)), top === id);
-/** Notebook (a column chip when wide, else a sheet chip), Map and Checks. */
+/** Add, Notebook (a column chip when wide, else a sheet chip), Map and Checks. */
 const sheetChips = (wide: boolean, top?: string) => (
   <>
+    {pad(ADD.add, 'add', top)}
     {wide
       ? columnChip(builder.notebook !== undefined)
       : cloneElement(pad(CONTENTS.contents, 'contents', top), CHIP)}
     {pad(MAP.map, 'map', top)}
-    {pad(badge(heard, strip.drawn), 'checks', top)}
+    {pad(count(heard), 'checks', top)}
     {lastGood(heard)}
   </>
 );
@@ -239,7 +244,7 @@ const notebook = () =>
   );
 /** Wide from DOCK.at; narrowing closes the column, and the focus inside it goes to Notebook. */
 function useWide() {
-  const wide = useWindowDimensions().width >= DOCK.at;
+  const wide = (wideNow = useWindowDimensions().width >= DOCK.at);
   if (!wide && builder.notebook !== undefined) {
     refocus = inColumn; // narrowed
     inColumn = false;
@@ -252,7 +257,7 @@ function useWide() {
   });
   return wide;
 }
-/** The strip at `size.touch`: Build, Hold, the last edit's timing, Undo, Checks, a refused replay. */
+/** The strip at `size.touch`: Build, Saving paused, Undo, Add, Notebook, Map, Checks, a refused replay. */
 export function Strip({ children }: { children: ReactNode }) {
   const [, redraw] = useState({});
   redrawStrip = strip.redraw = () => redraw({});
@@ -263,7 +268,7 @@ export function Strip({ children }: { children: ReactNode }) {
     <View style={{ flex: 1 }} /* mutate-skip: layout */>
       <View style={{ ...STRIP, ...TOP, backgroundColor: ink('bg'), borderColor: ink('line') }}>
         {buildSwitch(builder.on, () => (builder.on && undo && forget(), change(toggled(builder))))}
-        {warn(heard.held ? WORDS.held(heard.pending ?? 0) : building(compiling))}
+        {warn(heard.held && heard.pending ? WORDS.held : building(compiling))}
         {chip()}
         {undo ? act(WORDS.undo(undo), () => void putBack(undo!)) : null}
         {notBack ? warn(RECENT.notUndone(notBack.file)) : null}
@@ -271,7 +276,6 @@ export function Strip({ children }: { children: ReactNode }) {
         {notBack ? act(WORDS.source, openBack) : null}
         {strip.note ? warn(strip.note) : null}
         {builder.on ? sheetChips(wide, top) : null}
-        {timing(heard.timings, placed?.loaded)}
       </View>
       <Notice placed={placed} room={builder.room} />
       <View

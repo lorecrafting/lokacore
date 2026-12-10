@@ -1,15 +1,8 @@
 // The notebook's Tools tab (slice 6.2a, the panel's Play column): the Hold, named checkpoints with
 // their replayed verdicts, Advance time and the cheats, all through panel.tsx's own paths (placeHooks):
-// a cheat is a recorded step, a replay starts the game over. The strip's last-edit timing is here too.
+// a cheat is a recorded step, a replay starts the game over. The last edit's timing shows in Play.
 import { Pressable, Text, TextInput, View } from 'react-native';
-import {
-  BUDGET,
-  loadOf,
-  total,
-  within,
-  type Loaded,
-  type Timings,
-} from '../../../../kernel/ts/play/timings.ts';
+import type { Loaded, Timings } from '../../../../kernel/ts/play/timings.ts';
 import { verdicts, type Checked } from '../../../../kernel/ts/play/verdicts.ts';
 import { type } from '../../book/tokens.ts';
 import type { Cheat, Step } from '../place.ts';
@@ -21,6 +14,7 @@ import { readRows, stepped, WORDS as READING, type Reader } from './reading.tsx'
 import { updated as seeUpdated } from './seeas.tsx';
 import { worldRows, WORDS as WORLDS } from './worlds.tsx';
 import { act, CONTROL } from './sheet.tsx';
+import { PURPOSE, timing } from './timing.tsx';
 
 // Placeholders: the owner writes the words.
 export const WORDS = {
@@ -170,6 +164,9 @@ export function toolRows() {
         act(t, () => ((open = t), known.redraw()), undefined, `tool ${t}`, open === t),
       )}
     </View>,
+    <View key="purpose" style={row}>
+      {said(PURPOSE[open])}
+    </View>,
     ...(open === WORDS.play
       ? playRows()
       : open === NUMBERS.tab
@@ -186,6 +183,7 @@ function playRows() {
   const game = hooks?.game();
   return [
     refusal(),
+    timing(hooks?.heard().timings, game?.loaded),
     <View key="hold" style={row}>
       {act(
         WORDS.hold,
@@ -280,20 +278,4 @@ function cheatRows(game: Game) {
       )}
     </View>,
   ];
-}
-
-/** The strip's last edit, as the panel's Timing (centre.tsx): dim ink within its budget (no `ok` token), `warning` over. */
-export function timing(t: Timings | undefined, loaded?: Loaded) {
-  if (!t) return null;
-  const load = loadOf(t, loaded);
-  const ok = within(t, load);
-  const parts = [t.compile, t.publish, ...(load ? [load] : [])].join(' + ');
-  return (
-    <Text
-      accessibilityLabel={`Last edit timing, ${ok ? 'within' : 'over'} ${BUDGET[t.kind]} ms`}
-      style={{ ...type.small, color: ink(ok ? 'dim' : 'warning') }}
-    >
-      {`${t.kind} ${parts} = ${total(t, load)} ms`}
-    </Text>
-  );
 }

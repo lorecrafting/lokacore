@@ -1,6 +1,6 @@
 // The notebook (design §7, slice 2.2; tabs, slice 5.4b): Contents lists every kind New makes (kernel/ts/play/new.json),
 // each with its New, then its files; a person or item made, or a file, opens its sheet. Story is story.tsx's,
-// World world.tsx's (slice 6.1a), Checks the Checks sheet's, Recent recent.tsx's (slice 6.3b).
+// World world.tsx's (slice 6.1a), Recent recent.tsx's (slice 6.3b); Checks is the strip's (audit F2.5).
 // Contents opens with Find (find.tsx).
 import { Text, TextInput, View } from 'react-native';
 import NEW from '../../../../kernel/ts/play/new.json' with { type: 'json' };
@@ -19,7 +19,7 @@ import { WORDS as RECENT, recentRows } from './recent.tsx';
 
 const WORDS = {
   contents: 'Notebook',
-  tabs: ['Contents', 'Story', WORLD.tab, 'Checks', RECENT.tab, TOOLS.tab],
+  tabs: ['Contents', 'Story', WORLD.tab, RECENT.tab, TOOLS.tab],
   new: (kind: string) => `New ${kind}`,
   more: (n: number) => `More kinds (${n})`,
   fewer: 'Fewer kinds',
@@ -30,6 +30,8 @@ const TAB = 'loka-build-tab'; // the open tab survives a reload, as the stack do
 let tab = WORDS.tabs.find((t) => t === globalThis.localStorage?.getItem(TAB)) ?? WORDS.tabs[0];
 /** The palette's beat row: Contents opens on its Story tab. */
 export const toStory = () => void (tab = WORDS.tabs[1]);
+/** Add's More…: Contents opens on its own tab, where every kind's New is. */
+export const toContents = () => void (tab = WORDS.tabs[0]);
 const names = new Map<string, string>(); // a NAMED kind's key, as typed
 /** `kind`'s JSON source files the last /story named (a `.scene` has no schema sheet): `<kind>.json`,
  * `<kind>/<key>.json` or `areas/<area>/<kind>/<key>.json` (guard.ts `placed`); a cutscene's dir is
@@ -62,7 +64,7 @@ export const made = (kind: string) =>
 
 sheets.contents = {
   title: () => WORDS.contents,
-  body: (host) => [
+  body: () => [
     <View key="tabs" style={row}>
       {WORDS.tabs.map((t) =>
         act(
@@ -82,9 +84,7 @@ sheets.contents = {
           ? toolRows()
           : tab === RECENT.tab
             ? recentRows()
-            : tab === WORDS.tabs[3]
-              ? [sheets.checks.body(host)]
-              : [...findRows(), ...kinds()]),
+            : [...findRows(), ...kinds()]),
   ],
 };
 /** Contents' groups (audit F11.4, loka-hcnlh.137): every New kind in one, by what the author is making. */

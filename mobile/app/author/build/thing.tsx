@@ -14,12 +14,14 @@ import { field } from './world.tsx';
 import { act, sheets } from './sheet.tsx';
 import { turned } from './choices.tsx';
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
+import { id, opened, type At } from './formwrite.ts';
 
 const WORDS = {
   edit: (key: string) => `Edit ${key}`,
   holder: { room: 'Room', npc: 'Person', item: 'Item' } as Record<string, string>,
   spawned: (by: string) => `Spawned by ${by}`,
   dialogue: '＋ Add dialogue',
+  shop: 'Shop', // builder word (audit F8.1): Fields with Add mechanic… open, where shop is
   // placeholders: the owner writes these words
   unput: 'Remove placement',
   fields: 'Fields',
@@ -99,6 +101,7 @@ function body(dir: Dir, key: string) {
     <View key="acts" style={row}>
       {now.key === undefined ? null : act(WORDS.unput, () => void run(() => ed.unput(file, dir)))}
       {dir === 'npcs' ? act(WORDS.dialogue, () => talk(key), undefined, `dialogue ${key}`) : null}
+      {dir === 'npcs' ? act(WORDS.shop, () => shop(key), undefined, `shop ${key}`) : null}
       {act(WORDS.fields, () => known.open(`def:${file}`))}
     </View>,
     foot(key, file, `${nodeOf(dir)}:${key}`, file ? referrers(file) : undefined),
@@ -107,12 +110,21 @@ function body(dir: Dir, key: string) {
 
 /** A new dialogue spoken by person `key`, one Undo step (mapedit.ts `talk`), then its sheet opens,
  * saying so when it turned conversations on. */
-const talk = (key: string) =>
+export const talk = (key: string) =>
   run(async () => {
     const { file, on } = await ed.talk(key, known.nodes);
     if (on) turned.add(file);
     known.open(`def:${file}`);
   });
+
+/** Shop for person `key` (audit F8.1): its Fields sheet with Add mechanic… open, where Add shop
+ * seeds one (form.tsx); a shop it has already shows there. */
+export function shop(key: string) {
+  const file = fileOf('npcs', key);
+  if (!file) return;
+  opened.add(id({ file } as At, ['+mechanic']));
+  known.open(`def:${file}`);
+}
 
 /** An item's holder kinds, then the holder field: a pick of the keys of that kind the file may
  * name, a press or an exact key moving it there (the panel's Placement, Entity.tsx). */

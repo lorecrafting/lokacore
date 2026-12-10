@@ -1,4 +1,4 @@
-// size: allow 325, a test suite (one Chrome, its servers started once), not app source
+// size: allow 335, a test suite (one Chrome, its servers started once), not app source
 // npm run test:build (loka-hcnlh.33): the in-game builder's browser cases (ported from the retired
 // author panel's panel.test.ts and map.test.ts).
 // It compiles a copy of toolbox_showcase with `bin/loka dev --watch`, serves the author preview on
@@ -66,15 +66,17 @@ const ringed = (el: Element) => {
     if (getComputedStyle(e).borderLeftWidth === '1px') return true;
   return false;
 };
-// The refusal standing: its badge, the strip's last good build, its row in builder words.
+// The refusal standing: its count on the strip, the kind in the Checks sheet's title, the strip's
+// last good build, its row in builder words.
 async function refusal(p: Page) {
-  const refused = p.getByText(/Checks · 1 refused/);
+  const refused = p.getByRole('button', { name: 'Checks 1', exact: true });
   const lastGood = p.getByText('Playing the last good build');
   await refused.waitFor();
   await lastGood.waitFor();
   const box = () => sheet(p).getByRole('textbox', { name: 'mass_grams' });
   assert.ok(!(await box().evaluate(ringed)), 'no outline before the row is followed');
   await refused.click();
+  await p.getByText(/Checks · 1 refused/).waitFor();
   const row = p.getByRole('link', { name: /^areas\/fell_road\/items\/oilskin: mass_grams: / });
   assert.doesNotMatch(await row.innerText(), /prologue@|schemas\/|\.json\b/);
   await row.click(); // its file's sheet, the field at fault outlined (form.tsx aiming)

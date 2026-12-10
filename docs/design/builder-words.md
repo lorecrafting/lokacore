@@ -170,7 +170,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   are both nonzero (`Checks · 41 unwritten · 5 here`); `here` is this page. Rule:
   [Book UI, Checks](../system/book-ui.md#author-mode-dev-only).
 - `strip.tsx` `building` (loka-hcnlh.134): `Building…`, the strip's live status from a Build write
-  (any but a line's words) until the server's next message; `Held · N waiting` wins the text. Rule:
+  (any but a line's words) until the server's next message; `Saving paused while you type` wins the text. Rule:
   [Book UI, Build](../system/book-ui.md#author-mode-dev-only).
 - `map.tsx` control names (loka-hcnlh.134): no new words; the controls' existing names (`Level up`,
   `Level down`, `Zoom out`, `Zoom in`, `Fit`) now also show beside them. Rule: [Book UI, Build
@@ -179,6 +179,20 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   the button pressed (`Undo Retitle`), the field a sheet write changed or removed (`Undo shop`), the
   sheet foot's `Delete <key>`, a map gesture's `New room <dir>`, `Join` or `Place`, or `edit` for a
   Book line (`Undo edit`, Recent's word). A write with none of these keeps plain `Undo`.
+- `add.tsx` (loka-hcnlh.130): the strip's `Add` and its list, `Room next to this`, `Person here`,
+  `Item here`, `Conversation`, `Shop`, `Cutscene`, `Rule (when X happens, do Y)`, `More…`; the
+  greyed reasons `the Book shows no room yet` and `open a person first`; the abouts `spoken by <key>`,
+  `no speaker yet` and `sold by <key>`. `thing.tsx` `shop`: `Shop` on the Person sheet. Rule:
+  [Book UI, Build strip](../system/book-ui.md#author-mode-dev-only).
+- `build.ts` `count` (loka-hcnlh.130): the strip's checks chip is `Checks N` (diagnostics, unconfirmed
+  and unwritten together), or `Checks` at none; the long `badge` is now the Checks sheet's title.
+- `Build.tsx` `held` (loka-hcnlh.130): `Saving paused while you type`, replacing `Held · N waiting`;
+  nothing shows at none waiting.
+- `timing.tsx` `PURPOSE` (loka-hcnlh.130): one line under each Tools reader's tab: Play `Change this
+  play: checkpoints, time, room, facts and level.`, State `What the game holds now: room, people,
+  pools, quests and facts.`, Why `Why each action or conversation here is offered or not.`, Step
+  `What the last step changed, and every rule that looked.`, Numbers `Balance reports for pools,
+  levels and fights.`, Worlds `Switch to another world, or make a new one.`
 
 ## Settled
 

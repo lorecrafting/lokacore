@@ -1,4 +1,4 @@
-// size: allow 620, a cut page’s caption, the phone field tests, the Checks refusal (shown, cleared) and the name-or-title pencil cases join the field seam’s harness
+// size: allow 630, a cut page’s caption, the phone field tests, the Checks refusal (shown, cleared) and the name-or-title pencil cases join the field seam’s harness
 // Build's in-place field (docs/system/book-ui.md#author-mode; slice 1.3): a room description's
 // line opens its field through the Book seam. The server's /line and /edit: kernel/ts/test/author.test.ts.
 import assert from 'node:assert/strict';
@@ -336,13 +336,17 @@ test('Checks: the badge opens the list, each row goes to its line', async () => 
     unconfirmed: [{ key: KEY, at: 'world/loft.md:4' }],
     placeholders: { 'room.cellar.description': 'world/cellar.md:4' },
   });
-  const BADGE = 'Checks · 1 refused · 1 not confirmed · 1 unwritten';
+  const BADGE = 'Checks 3'; // the chip counts; the kinds are the sheet's title
   const rows = () => strip().filter((n) => n.props?.accessibilityRole === 'link');
   const row = (label: string) => rows().find((n) => n.props.children.props.children === label);
   page(LINKED); // binds KEY on this page
   assert.deepEqual(button(BADGE).props.accessibilityState, { expanded: false });
   button(BADGE).props.onPress();
   assert.deepEqual(button(BADGE).props.accessibilityState, { expanded: true });
+  assert.ok(
+    shows('Checks · 1 refused · 1 not confirmed · 1 unwritten'),
+    'the sheet lost the kinds',
+  );
   answers = [[200, at(LINKED)]];
   row(`${KEY}: not confirmed`).props.onPress();
   await tick();
@@ -358,7 +362,7 @@ test('Checks: the badge opens the list, each row goes to its line', async () => 
   });
   seen.set('Loft', 'room.loft.name'); // on this page, but no field draws it
   sent.length = 0;
-  button('Checks · 2 refused · 1 not confirmed · 1 unwritten').props.onPress();
+  button('Checks 4').props.onPress();
   answers = [
     [200, null],
     [200, null],
@@ -382,7 +386,7 @@ test('Checks: the badge opens the list, each row goes to its line', async () => 
     'a row elsewhere closed the sheet, or a row with nowhere to go is a link',
   );
   seen.delete('Loft');
-  button('Checks · 2 refused · 1 not confirmed · 1 unwritten').props.onPress();
+  button('Checks 4').props.onPress();
   button('✎ Build').props.onPress(); // Build off
   assert.equal(button(BADGE), undefined, 'the badge shows outside Build');
   button('Build').props.onPress();
@@ -412,7 +416,7 @@ test('Checks says why a row cannot open; a changed file under the open field say
       .find((n) => n.props?.accessibilityRole === 'link')
       .props.onPress();
   build.hear(cellar);
-  button('Checks · 1 unwritten').props.onPress();
+  button('Checks 1').props.onPress();
   answers = [[404, null]];
   link();
   await tick();
@@ -426,8 +430,8 @@ test('Checks says why a row cannot open; a changed file under the open field say
     'the refusal is not under its row',
   );
   const noted = () => strip().some((n) => n.props?.children === drawn[note].props.children);
-  button('Checks · 1 unwritten').props.onPress(); // closes
-  button('Checks · 1 unwritten').props.onPress(); // reopens
+  button('Checks 1').props.onPress(); // closes
+  button('Checks 1').props.onPress(); // reopens
   assert.ok(!noted(), 'a reopened Checks still shows the old refusal');
   answers = [[404, null]];
   link();
@@ -435,7 +439,7 @@ test('Checks says why a row cannot open; a changed file under the open field say
   assert.ok(noted());
   build.hear(cellar);
   assert.ok(!noted(), 'a message (a compile may reorder rows) keeps the old refusal');
-  button('Checks · 1 unwritten').props.onPress();
+  button('Checks 1').props.onPress();
   await opened(LINKED, at(LINKED));
   answers = [[200, at('A cold loft.')]];
   build.hear({ text: {}, said: [], changed: [{ file: 'world/loft.md' }] });
