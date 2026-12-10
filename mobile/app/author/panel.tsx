@@ -9,7 +9,7 @@ import { listen, overlay, type Message } from './live.ts';
 import {
   advanced,
   asRefs,
-  dropStep,
+  dropRest,
   recording,
   replay,
   sendCheat,
@@ -213,7 +213,7 @@ const placeHooks = (game: Opened, latest: { current: Tools }) => ({
   advance: (minutes: number) => ((placeNote = ''), advance(minutes, game), placeNote),
   cheat: (cheat: Cheat) => (placeNote = sendCheat(played(game)!, cheat, canon().manifest)),
   here: () => roomKey(game.roomIds(), game.view().view.place.id),
-  drop: () => refused !== undefined && jumpTo(dropStep(place.steps, refused), latest.current),
+  drop: () => refused !== undefined && jumpTo(dropRest(place.steps, refused), latest.current),
   back: () => jumpTo(place.checkpoint ?? [], latest.current),
   startIn: (room: string) => {
     const before = latest.current.session.game();

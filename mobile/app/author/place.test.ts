@@ -13,7 +13,7 @@ import {
   sendCheat,
   steps,
   caughtUp,
-  dropStep,
+  dropRest,
   frozenClock,
   recording,
   replay,
@@ -194,8 +194,10 @@ test('the drain loop gives up at 1000 rounds and stops on the first other reply'
   );
 });
 
-// Break: the panel's "drop this step" removes the wrong step because replay's `done` counts advances.
-test('dropping the refused step removes that step, counting the advances before it', () => {
+// Break: Drop the rest keeps a step from the refused one on (the old one-step drop, which took
+// five presses through a deleted room's tail, audit F12.3), or cuts at the wrong step because
+// replay's `done` counts advances.
+test('Drop the rest keeps the steps before the refused one, counting the advances before it', () => {
   const steps: Step[] = [
     { intent: intent([]) },
     { advance: 1000 },
@@ -204,7 +206,7 @@ test('dropping the refused step removes that step, counting the advances before 
   ];
   const { done } = replay(steps, session({ [NPC]: 'id' }, [accepted, refused]).game, () => {});
   assert.equal(done, 2);
-  assert.deepEqual(dropStep(steps, done), [steps[0], steps[1], steps[3]]);
+  assert.deepEqual(dropRest(steps, done), [steps[0], steps[1]]);
 });
 
 // Break: a hand-edited advance reaches the clock, moving it backward or turning it into a string,

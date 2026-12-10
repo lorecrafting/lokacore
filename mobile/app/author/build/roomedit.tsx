@@ -17,6 +17,7 @@ import { ink, inRow } from './build.ts';
 import type { Hooks } from './field.tsx';
 import { focusing, id, type At } from './formwrite.ts';
 import { referredBy } from './find.tsx';
+import { stem } from './refs.ts';
 import { act, greyed, pressing } from './sheet.tsx';
 
 // placeholders: the owner writes these words
@@ -240,6 +241,7 @@ export const dropIn = (key: string, file: string | undefined, shut: string) =>
     const ask = (files: string[]) =>
       new Promise<boolean>((answer) => ((asking = { key: shut, files, answer }), after()));
     let yes = true;
+    let also: string[] = []; // the other files the delete takes, once asked
     let id: number | undefined; // the delete's journal id: the Undo chip puts it back as Recent does
     const post: Io['post'] = async (route, sent) => {
       const r = await io.post(route, sent);
@@ -247,11 +249,15 @@ export const dropIn = (key: string, file: string | undefined, shut: string) =>
       return r;
     };
     const why = await drop({ ...io, post }, key, file, (files) =>
-      ask(files).then((y) => (yes = y)),
+      ask((also = files)).then((y) => (yes = y)),
     );
     if (why !== '' || !yes) return why; // refused, or declined: nothing written
-    // it is gone: its sheets go too (kind and definition), wherever they sit
-    new Set([shut, `${nodeOf(file.split('/').at(-2) ?? '')}:${key}`, `def:${file}`]).forEach((s) =>
+    // it is gone, and every file it took: their sheets go too (kind and definition), wherever they sit
+    const sheetsOf = (f: string, k = stem(f)) => [
+      `${nodeOf(f.split('/').at(-2) ?? '')}:${k}`,
+      `def:${f}`,
+    ];
+    new Set([shut, ...sheetsOf(file, key), ...also.flatMap((f) => sheetsOf(f))]).forEach((s) =>
       close(s),
     );
     if (id) saved([id], WORDS.drop(key)); // not ed's journal: run() sees no undoable write of its own

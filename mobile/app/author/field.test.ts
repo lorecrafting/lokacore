@@ -478,13 +478,13 @@ test('the keep-my-place notice offers its three ways back', async () => {
     state = { steps: [go], refused: 0 };
     assert.ok(shows(NOTICE));
     assert.deepEqual(
-      ['Drop it and go on', 'Back to checkpoint', 'Start in this room'].map((l) => !!button(l)),
+      ['Drop the rest', 'Back to checkpoint', 'Start in this room'].map((l) => !!button(l)),
       [true, false, false],
     );
     await write(10); // the write records the room it was made in
     build.install({ seen, said, redraw() {}, api }); // the reload a structural compile causes
     state = { steps: [go], refused: 0, checkpoint: [] };
-    ['Drop it and go on', 'Back to checkpoint', 'Start in this room'].forEach((l) =>
+    ['Drop the rest', 'Back to checkpoint', 'Start in this room'].forEach((l) =>
       button(l).props.onPress(),
     );
     assert.deepEqual(calls, ['drop', 'back', 'room loft']);

@@ -1049,7 +1049,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     the file opens its source. `Nothing to check.` shows only when both lists are empty.
   - **Keep-my-place notice.** While the replay of the recorded path stands refused, a second strip
     row reads, politely, `Couldn't keep your place: step N, <step>, was refused.` (`step N was
-    refused.` when the step has no name), with Build on or off, and offers `Drop it and go on`;
+    refused.` when the step has no name), with Build on or off. `<step>` is in words: `go to <room>`,
+    `talk to <name>`, else the action and its targets' names (`take Old Bram`), never a ref
+    (loka-hcnlh.131). It offers `Drop the rest`, which drops the refused step and every step after it;
     `Back to checkpoint`, only once a checkpoint was replayed (the Notebook's Tools tab), replays
     the last one; `Start in this room`, only after a Build write, starts over in the room of the
     last write. It goes when the game starts over or a later replay is not refused.
@@ -1147,7 +1149,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     then does its own edit. The server's refusal names a deleted room's referrers. Once read (6.3a, §4.9), Delete reads
     `Delete <key> · N referrers` (`1 referrer`), N counted by the same rule as the server's delete gate (find.ts
     `users()`, `extends` included); while N > 0 it is greyed, its reason the count, and still pressable,
-    so the server's refusal names the referrers. A deleted room's sheet closes wherever it sits in the stack. Labels here are
+    so the server's refusal names the referrers. A deleted room's sheet, and the sheet of each file `Delete all` also took, closes wherever it sits in the stack. Labels here are
     placeholder words, the owner's to replace.
 - **Build: Add here, the Person and Item sheets, Contents, unwritten links** (slice 2.2,
   [builder mode §4.4, §4.9, ruling 9](../rnd/in-game-builder-mode-2026-11-19.md)). Every edit here

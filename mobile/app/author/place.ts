@@ -204,8 +204,8 @@ export function sendCheat(
   return cheatNote(cheat.op, game.invoke(cheatIntent(cheat, manifest, game.view().token))) || kept;
 }
 
-/** The path without the step at `index`. */
-export const dropStep = (steps: Step[], index: number) => steps.filter((_, i) => i !== index);
+/** The path before the step at `index`: the refused step and every step after it go (audit F12.3). */
+export const dropRest = (steps: Step[], index: number) => steps.slice(0, index);
 
 /** A step as its replay names it: `go north`, `advance 600`; undefined when it is not a step. */
 export function named(step: Step | undefined) {
