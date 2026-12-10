@@ -5,7 +5,7 @@
 import { Text, TextInput, View } from 'react-native';
 import { size } from '../../book/tokens.ts';
 import { ink } from './build.ts';
-import { nameKind, refOf, stem } from './refs.ts';
+import { nameKind, nameOf, refOf, stem } from './refs.ts';
 import { known } from './room.tsx';
 import { inRow, row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
@@ -35,10 +35,14 @@ export const opens = (at: string, key: string) => {
     : void known.api?.('/open', { file, key }).catch(() => {});
 };
 /** A referrer in words (loka-hcnlh.131, F4.2): its definition's name and kind when the server placed
- * it in a file /story knows, else its key and the kind it refers by; never a ref or a path. */
+ * it in a file /story knows (an extending file says `extends`), else its key and the kind it refers
+ * by; never a ref or a path. */
 const said = (r: Referrer) => {
   const ref = r.at && refOf(r.at.slice(0, r.at.lastIndexOf(':')), known.files);
-  return ref ? nameKind(ref, known.story, known.rooms) : WORDS.by(stem(r.by), r.kind);
+  if (!ref) return WORDS.by(stem(r.by), r.kind);
+  return r.kind === 'extends'
+    ? WORDS.by(nameOf(ref, known.story, known.rooms), r.kind)
+    : nameKind(ref, known.story, known.rooms);
 };
 /** A referrer: its definition's link when the server placed it, else its name, dim. */
 const referrer = (r: Referrer) =>

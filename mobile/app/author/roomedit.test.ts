@@ -1,4 +1,4 @@
-// size: allow 625, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
+// size: allow 635, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
 // The Room sheet's edits (author/build/roomedit.tsx; design §7, slice 2.1): which press sends which
 // write-route calls over the builder's api. The gestures' own rules are mapedit's
 // (kernel/ts/test/author_mapedit.test.ts) and drop's (author_drop.test.ts).
@@ -504,6 +504,7 @@ test("the pencil after a person's name opens that person's sheet; no other key g
 test("Contents' New makes a person under a free key and opens it; a named kind needs its name", async () => {
   const s = await opened(made);
   s.on(() => sheets.contents.body(''));
+  await s.press(words(s.shown().find((n) => /^More kinds/.test(words(n))))); // text and items have no file yet
   await s.press('New text');
   await s.press('New npcs');
   const [[path, sent], ...more] = s.posts; // New text, unnamed, sent nothing
@@ -519,10 +520,12 @@ test("Contents' New makes a person under a free key and opens it; a named kind n
     ['intro', 'item_3'], // item_2 is Add here's
   );
   assert.deepEqual(s.opens, [`npc:${sent.name}`, 'def:text/intro.json', 'item:item_3']);
+  await s.press('Fewer kinds'); // folded again for the next test
 });
 
 // Breaks: Contents listing no file, a file under the wrong kind (an area's by `areas`), a `.scene`
-// (no schema sheet), or a file row not opening its `def:<file>` sheet.
+// (no schema sheet), or a file row not opening its `def:<file>` sheet; a kind with files not under its
+// group's heading, or a kind with none not folded under More kinds (audit F11.4).
 test("Contents lists each kind's JSON files after its New; a file opens its sheet", async () => {
   const s = await opened();
   s.on(() => sheets.contents.body(''));
@@ -532,9 +535,14 @@ test("Contents lists each kind's JSON files after its New; a file opens its shee
     .map(words);
   const after = (w: string) => labels[labels.indexOf(w) + 1];
   assert.deepEqual(
-    [after('New npcs'), after('areas/yard/npcs/goat.json'), after('New dialogues')],
-    ['areas/yard/npcs/goat.json', 'npcs/hen.json', 'New emotes'],
+    [after('New npcs'), after('areas/yard/npcs/goat.json')],
+    ['areas/yard/npcs/goat.json', 'npcs/hen.json'],
   );
+  const heads = s
+    .shown()
+    .filter((n) => n.props?.accessibilityRole === 'header')
+    .map(words);
+  assert.ok(heads.includes('People and things') && !labels.includes('New dialogues'));
   await s.press('npcs/hen.json');
   assert.deepEqual(s.opens.at(-1), 'def:npcs/hen.json');
 });

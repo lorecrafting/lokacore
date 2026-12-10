@@ -1047,8 +1047,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     top one (a Flow walk first steps back along its trail, Flow walk below). Closing the last returns focus to what opened the first. The stack and the top
     sheet's scroll survive a reload; leaving Build closes every sheet.
   - **Sheet foot** (6.2b). A sheet that draws one source file (a Room,
-    Person, Item or generic sheet) ends its body with that file's path, the one place Build shows
-    a path (loka-hcnlh.131); a sheet drawing no single file has none. Above it (6.3a, §4.9) every sheet of one
+    Person, Item or generic sheet) ends its body with that file's path, the one place a sheet shows
+    a path (Find's line hits are the other place in Build; loka-hcnlh.131); a sheet drawing no single file has none. Above it (6.3a, §4.9) every sheet of one
     deletable definition (Room, Person, Item, and the generic sheet of a file under a folder; never
     a root file) ends with `Delete <key>`, as Room sheet edits run it.
   - **Sheet head** (parity gaps, loka-hcnlh.71). Once a story has arrived, a sheet of one
@@ -1159,7 +1159,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     (its `def:` sheet), then the Delete foot.
   - **Contents (minimal).** While Build is on the strip carries a button `Notebook` before
     `Checks`; it opens the Notebook sheet, or closes it when that is the top sheet. One row per
-    kind a starter exists for, each with `New <kind>`; a kind whose key is the author's (text,
+    kind a starter exists for, each with `New <kind>`, under its group's dim heading: `Places`,
+    `People and things`, `Talk`, `Rules`, `World settings` (audit F11.4, loka-hcnlh.137). A kind the
+    world has no file of yet sits folded under one act, `More kinds (n)`, which opens them in their
+    groups' order and becomes `Fewer kinds`; a group with nothing shown has no heading. A kind whose key is the author's (text,
     behaviours) has a field named by the kind before it, and New with it empty does nothing. New
     makes the kind's starter under a free key (or the typed one); a person or item opens its
     sheet, any other kind opens the `def:<file>` sheet of the file it wrote (its own, else the one it

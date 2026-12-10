@@ -48,6 +48,7 @@ const routes: Record<string, [number, unknown]> = {
       { kind: 'room', by: 'room/room_5', at: 'rooms/room_5.json:3' },
       { kind: 'room', by: 'dialogue/talk_1', at: 'dialogues/talk_1.loka:2' },
       { kind: 'room', by: 'rule/fire.json' },
+      { kind: 'extends', by: 'npcs/npc_2', at: 'npcs/npc_2.json:1' }, // an extending file keeps the word
     ],
   ],
   '/journal': [
@@ -94,6 +95,7 @@ test('no builder label shows a ref, a schema path, a file name or ~', async () =
     'The Gate (room)',
     'talk_1 (room)',
     'fire (room)',
+    'Old Bram (extends)',
   ])
     assert.ok(labels.includes(named), `${named} in ${labels.join(' | ')}`);
 });

@@ -17,7 +17,8 @@ import { reveal } from './reveal.ts';
 import { ed, run } from './roomedit.tsx';
 import { act, greyed } from './sheet.tsx';
 
-const why = (b: Blocked) => (b.caps.length ? WORDS.needs(b.caps) : WORDS.first);
+const why = (b: Mechanics['blocked'][number]) =>
+  b.caps.length ? WORDS.needs(b.caps) + (b.on ? WORDS.turnOn : '') : WORDS.first; // F10.2: the row turns it on
 /** Turn a greyed mechanic on: cartridge.json and then the field, one gesture (a refusal undoes both). */
 const turn = (at: At, start: (k: string) => unknown, k: string, on: Write) => () => {
   const value = start(k); // none: the field is revealed empty once the capability is on

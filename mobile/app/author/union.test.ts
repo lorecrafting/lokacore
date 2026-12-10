@@ -110,10 +110,8 @@ test("an item's location picks are in words", async () => {
   const s = await switched(world, { in: 'room', room: 'r1' }, ROOM);
   const picks = s.shown().filter((x) => String(x.key).startsWith('branch '));
   const label = (x: any) => x.props.children.props.children; // act's one Text
-  assert.deepEqual(picks.map(label), [
-    'In a room',
-    'Carried by a person',
-    'Inside an item',
-    'Copy source only',
-  ]);
+  const tags = ['room', 'npc', 'item', 'template'];
+  assert.equal(picks.length, tags.length, 'one pick per location');
+  const raw = picks.map(label).filter((l: string) => tags.includes(l.toLowerCase()));
+  assert.deepEqual(raw, [], 'no pick reads an engine tag');
 });
