@@ -5,7 +5,7 @@
 - CI at the head (`gh run list --commit be886fc6…`): graph-diff, ci and book-e2e success (book-e2e after one rerun, per the brief: `phone.ts:257`, loka-hcnlh.151).
 - Merge: `origin/main` is an ancestor of the head (0 commits behind); `git merge-tree` clean.
 - `/code-review`: run by the developer at medium (1 fixed, 1 disputed; dispute upheld below).
-- Verdict: **CHANGES REQUIRED** (B1, B2).
+- Verdict: **CHANGES REQUIRED** (B1, B2) at be886fc60; **APPROVE WITH NOTES** at the re-check of `6e46f651a` (below).
 
 ## Must be true (written before the diff)
 
@@ -60,3 +60,35 @@
 ## Disposition
 
 Awaiting the fix round: B1 and B2, plus the PR-body claim for `:151`. A `bin/mutate_diff.sh` table is not required of this slice: `mobile/app` is not an engine path under developer.md's Done list.
+
+## Re-check: fix round 1
+
+- **Reviewed:** `6e46f651a` (fix commit, parent the main merge `b04cee248`); scope is the fix diff only, per the re-check rule. /code-review was not rerun this round; I read the fix diff per hunk in its place.
+- **CI:** `gh run list --commit 6e46f651a…`: ci, book-e2e and graph-diff all success.
+- **Merge:** origin/main has no commits outside the head; `git merge-tree` is clean.
+
+| Disposition | Fix | Mutant (narrow run: sheetuse, formkeep, about) | Result |
+|---|---|---|---|
+| B1 | `sheetuse.test.ts:182`, `formkeep.test.ts:38` on mock timers, counting `known.redraw` | drop `fade(key),` (`formwrite.ts:68`) | red |
+| B1 | same | drop `[...saved.keys()].forEach(fade)` (`formwrite.ts:64`) | red |
+| B2 | `sheetuse.test.ts:126`; `Mechanics.fields` (`generic.tsx:70`), `byUse` own-field check (`order.ts:25`) | `order.ts:20` `: 4` → `: 6` | red |
+| B2 | same | `title` out of rank 0 (`order.ts:10`) | red |
+| B2 | same | `title` out of the caption (`order.ts:31`) | red |
+| B2 | same | `fields: addable(…)` → the old unwritten-only list | red |
+| B2 | same | `form.tsx:170` `m?.fields ?? []` → `[]` | red |
+| Q1 | `order.ts:25` own fields only; book-ui Objects line amended | `Object.hasOwn(own, k)` check removed | red |
+| N1 | the hut fixture has no name; `sheetuse.test.ts:146` | `generic.tsx:244` `need.includes(k)` → `false` | red |
+
+All nine are red; the worktree was clean afterwards. N2: `generic.tsx:14` imports `Obj` from `formwrite.ts`, and the local type is gone.
+
+- **B2's spec change** (book-ui.md 1337-1342: the `Add mechanic…` fields, written or not, go last; author-keyed maps keep the file's order) matches `order.ts:22-27` and `generic.tsx:70`. The fix also corrects a real ordering bug in be886fc60: a written mechanic used to rank with the rest, because the old list held only unwritten menu fields.
+- **PR-body claims** for `:126`, `:146`, `:182` and `formkeep.test.ts:38` are backed by the mutants above.
+- **Test honesty:** the expected orders are written by hand, not computed by `byUse`; the mocked timers are reset in `t.after`.
+
+### Findings
+
+- **N3 (nit, no action needed):** `generic.tsx:70` `fields` does not depend on the cartridge, but `mechanics()` returns `undefined` when `cartridge.json` is unread or half-written (`generic.tsx:61`). In that state a sheet ranks its written mechanics with the rest. The order is still deterministic, and nothing becomes unreachable. be886fc60 behaved the same way.
+
+### Verdict
+
+**APPROVE WITH NOTES.** B1 and B2 are resolved and N1, N2 and Q1 are dispositioned. N3 needs no fix round.
