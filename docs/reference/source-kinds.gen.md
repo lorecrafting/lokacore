@@ -11,7 +11,7 @@ An advertised affordance (04 §19; 06 §20; 21 §7): stable key, name (its local
 | accessibility | [TextKey](source-kinds.gen.md#textkey) | yes | Accessibility description. |
 | command | [Key](source-kinds.gen.md#key) | yes | The portable Command type it resolves to. |
 | input | list of [ActionInputParameter](source-kinds.gen.md#actioninputparameter) | yes | Required input parameters. |
-| name | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of its name. |
+| name | [TextKey](source-kinds.gen.md#textkey) | yes | The words for its name. |
 | policy | [Policy](vocabulary.gen.md#policy-leaves) |  | See the type. |
 | priority | integer | yes | Presentation priority. |
 | target | [TargetSpec](source-kinds.gen.md#targetspec) | yes | The target spec. |
@@ -24,11 +24,11 @@ An action the player can take, such as ring the bell: the words that start it, w
 |---|---|---|---|
 | aliases | list of [Alias](source-kinds.gen.md#alias) | yes | Words a player types as its verb. |
 | check | [Check](source-kinds.gen.md#check) |  | A check selecting success or failure. |
-| cooldown | integer |  | The action is refused until this much logical time has passed since the actor's last admitted attempt. |
+| cooldown | integer |  | The action is refused until this much game time has passed since the actor's last admitted attempt. |
 | costs | list of [ActionCost](source-kinds.gen.md#actioncost) |  | What the action costs the player's body each time, such as 1 movement point; up to 8. If the player cannot pay, it is refused. |
 | craft | [ActionCraft](source-kinds.gen.md#actioncraft) |  | Makes the action a crafting recipe: the items it uses up, the item it makes, or both. |
-| duration | integer |  | Logical time every accepted perform advances. |
-| name | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of its name. |
+| duration | integer |  | Game time every accepted perform advances. |
+| name | [TextKey](source-kinds.gen.md#textkey) | yes | The words for its name. |
 | outcomes | object | yes | The outcomes a perform selects. |
 | outcomes.failure | object |  | Runs when the check fails. |
 | outcomes.failure.cues | [Cues](source-kinds.gen.md#cues) |  | Transient cues of this outcome, from the actor's room: perceived only by a cue_perceived condition of a reaction this outcome's check_passed, check_failed or action_completed causes; never stored or shown. |
@@ -90,7 +90,7 @@ A door, gate, or passage between rooms that can be opened, closed, locked, or un
 | initial | [BarrierState](source-kinds.gen.md#barrierstate) | yes | The barrier's state in a fresh world. |
 | key_item | [DefinitionRef](source-kinds.gen.md#definitionref) |  | The item whose holder may lock and unlock this barrier. |
 | keywords | list of [Alias](source-kinds.gen.md#alias) | yes | Words a player names it by. |
-| name | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the barrier's short description. |
+| name | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the barrier's short description. |
 | opens_when | [Policy](vocabulary.gen.md#policy-leaves) |  | A condition that must be met before the barrier can be opened. Closing, locking, unlocking, and an already-open barrier are unaffected. |
 | tags | list of [Tag](source-kinds.gen.md#tag) |  | Its tags: words a condition can check for. |
 
@@ -152,7 +152,7 @@ A conversation with an NPC: who speaks (npc), when it is offered (policy), the q
 | name | [TextKey](source-kinds.gen.md#textkey) |  | A distinct name (the Talk label) opts that authored control into exact dialogue selection; omission retains first-eligible Talk. |
 | npc | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The speaker, also an npc role. |
 | policy | [Policy](vocabulary.gen.md#policy-leaves) |  | When this conversation is offered: a condition the player must meet. |
-| prompt | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the pending choice's prompt. |
+| prompt | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the pending choice's prompt. |
 | quest | [DefinitionRef](source-kinds.gen.md#definitionref) |  | The quest a choice resolves, with the choice id as its outcome. |
 | riddle | object |  | A riddle answered by a typed word. |
 | riddle.answer | string | yes | The answer that solves the riddle, compared lowercased. |
@@ -168,10 +168,10 @@ A canned social expression an NPC performs in the room, with different text for 
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| others | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the line every reader but the target reads. |
+| others | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the line every reader but the target reads. |
 | to | object |  | The forms with a target. |
-| to.others | [TextKey](source-kinds.gen.md#textkey) | yes | Text key for the other readers. |
-| to.you | [TextKey](source-kinds.gen.md#textkey) | yes | Text key for the target. |
+| to.others | [TextKey](source-kinds.gen.md#textkey) | yes | The words the other readers see. |
+| to.you | [TextKey](source-kinds.gen.md#textkey) | yes | The words the target sees. |
 
 ## facts
 
@@ -204,7 +204,7 @@ An item: something the player can pick up, carry, wear or open. It has names and
 | capacity | integer |  | Most items held directly; receptacles only. |
 | container | `true` |  | Only explicitly authored receptacles hold items. Absence is false; capacity and barrier require this field. |
 | cues | [Cues](source-kinds.gen.md#cues) |  | Sense cues reaching nearby rooms from this item: 1 to 4 of {sense, text, range, when?}. |
-| description | [TextKey](source-kinds.gen.md#textkey) | yes | Text key examine shows. |
+| description | [TextKey](source-kinds.gen.md#textkey) | yes | The words examine shows. |
 | description_variants | [TextVariants](source-kinds.gen.md#textvariants) |  | Description variants. |
 | edible | [ItemEdible](source-kinds.gen.md#itemedible) |  | Makes the item food: what eating it restores, cures or applies. |
 | equip | object |  | Authored wear and remove words: the Wear and Remove labels and the worn and removed lines. Only with slot; each key is in the text catalog. |
@@ -223,10 +223,10 @@ An item: something the player can pick up, carry, wear or open. It has names and
 | locks.get | [Policy](vocabulary.gen.md#policy-leaves) |  | A condition the player must meet to take this item or anything inside it. |
 | locks.put | [Policy](vocabulary.gen.md#policy-leaves) |  | A condition the player must meet to put something into this container. |
 | mass_grams | integer |  | The item shell mass in grams, excluding its contents. Required on every item under world.carry; explicit zero is valid. |
-| name | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of its short description. |
+| name | [TextKey](source-kinds.gen.md#textkey) | yes | The words for its short description. |
 | name_variants | [NameVariants](source-kinds.gen.md#namevariants) |  | Name variants; first match wins. |
 | readable | [ItemReadable](source-kinds.gen.md#itemreadable) |  | Lets the player read the item, and optionally learn a topic from it. |
-| room_line | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the line a room shows while it lies there. |
+| room_line | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the line a room shows while it lies there. |
 | room_line_variants | [TextVariants](source-kinds.gen.md#textvariants) |  | Room line variants; first match wins. |
 | slot | [SlotKey](source-kinds.gen.md#slotkey) |  | The slot it is worn in. |
 | tags | list of [Tag](source-kinds.gen.md#tag) |  | Its tags: words a condition can check for. |
@@ -251,7 +251,7 @@ Cartridge-owned mass, integer serving and unit labels for a declared liquid.
 | cures | list of [DefinitionRef](source-kinds.gen.md#definitionref) |  | Statuses (toolbox rows 1 and G13) a Drink of this liquid ends; a service serving does not. |
 | drink_amount | integer | yes | The integer serving. |
 | grams_per_unit | integer | yes | Mass of one unit. |
-| name | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of its name. |
+| name | [TextKey](source-kinds.gen.md#textkey) | yes | The words for its name. |
 | resource | [DefinitionRef](source-kinds.gen.md#definitionref) |  | loka-kgd.209: the pool a Drink of this liquid restores, with amount; a service serving does not. |
 | unit_label | [TextKey](source-kinds.gen.md#textkey) | yes | Its unit label. |
 
@@ -280,17 +280,17 @@ A character other than the player: its key, words, name, room line and descripti
 | cues | [Cues](source-kinds.gen.md#cues) |  | Sense cues reaching nearby rooms from this NPC: 1 to 4 of {sense, text, range, when?}. |
 | daily_schedule | map of [Key](source-kinds.gen.md#key) or object or list of [Key](source-kinds.gen.md#key) or object |  | Where the NPC goes during the day. Each key is an hour, such as 6 or 20; from that hour until the next listed one the NPC belongs in that room. The value is a room, or a list of cases tried in order. Example: {"6": "market", "20": "home"}. |
 | daily_schedule.*{walks=true} | variant |  | One case of the hour: where the NPC goes, and optionally why and how. |
-| daily_schedule.*{walks=true}.goal | [TextKey](source-kinds.gen.md#textkey) |  | Text key told when the NPC leaves the player's room by this case; silent if the player does not see it go. |
+| daily_schedule.*{walks=true}.goal | [TextKey](source-kinds.gen.md#textkey) |  | The words told when the NPC leaves the player's room by this case; silent if the player does not see it go. |
 | daily_schedule.*{walks=true}.room | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The room the NPC moves to when this case is chosen. |
 | daily_schedule.*.cartridge_id | [CartridgeId](source-kinds.gen.md#cartridgeid) | in this form | The owning cartridge. Lowercase snake_case, at most 64 characters. |
 | daily_schedule.*.cartridge_version | [ReleaseVersion](source-kinds.gen.md#releaseversion) | in this form | The cartridge version: three whole numbers joined by dots, such as 1.4.0. |
 | daily_schedule.*.key | string | in this form | The definition's key within its kind. |
 | daily_schedule.*.kind | string | in this form | The definition's kind. |
 | daily_schedule.*[]{walks=true} | variant |  | One case of the hour: where the NPC goes, and optionally why and how. |
-| daily_schedule.*[]{walks=true}.goal | [TextKey](source-kinds.gen.md#textkey) |  | Text key told when the NPC leaves the player's room by this case; silent if the player does not see it go. |
+| daily_schedule.*[]{walks=true}.goal | [TextKey](source-kinds.gen.md#textkey) |  | The words told when the NPC leaves the player's room by this case; silent if the player does not see it go. |
 | daily_schedule.*[]{walks=true}.room | [DefinitionRef](source-kinds.gen.md#definitionref) | in this form | The room the NPC moves to when this case is chosen. |
 | daily_schedule.*[]{walks=true}.when | [Policy](vocabulary.gen.md#policy-leaves) |  | This case is used only while this condition holds; leave it out to always match. |
-| description | [TextKey](source-kinds.gen.md#textkey) | yes | Text key examine shows. |
+| description | [TextKey](source-kinds.gen.md#textkey) | yes | The words examine shows. |
 | description_variants | [TextVariants](source-kinds.gen.md#textvariants) |  | Description variants, its mood. |
 | disposition | object |  | How the NPC treats the player: hostile while hostile holds, else friendly while friendly holds, else wary. A hostile NPC refuses talk and trade and, with engage, attacks a player who walks in, or with arrest sends them to arrest.to; a friendly one gives its friendly discount. |
 | disposition.arrest | object |  | Instead of engage: this hostile NPC stops a player who walks in, and no encounter opens. |
@@ -311,14 +311,14 @@ A character other than the player: its key, words, name, room line and descripti
 | mount | object |  | This NPC can be ridden (needs mount in the world settings). While a character rides it, the character can only move into rooms with one of terrain, each move costs cost_percent of the usual (default 100), and the NPC moves along. Not on a spawn template. |
 | mount.cost_percent | integer |  | Percent, 0 to 1000, applied last to the rider's move cost, rounded down. Absent: the cost is not scaled. |
 | mount.terrain | list of [Tag](source-kinds.gen.md#tag) | yes | Room tags this mount carries a rider over; a move into a room with none of them is refused. 1 to 8 unique tags. |
-| name | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of its short description. |
+| name | [TextKey](source-kinds.gen.md#textkey) | yes | The words for its short description. |
 | name_variants | [NameVariants](source-kinds.gen.md#namevariants) |  | Name variants, its mood. |
 | perception | object |  | Hides the NPC until a fact is true. |
 | perception.discovered | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | A fact that must be true for this NPC to be visible. |
 | resistances | [Resistances](source-kinds.gen.md#resistances) |  | How much less damage the NPC takes, in percent, from each kind of damage and from weapons of each material tag; negative means a weakness. |
 | resource_starts | map of [ResourceInt](source-kinds.gen.md#resourceint) |  | Starting value of each named resource. |
 | room | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The room a fresh world puts it in. |
-| room_line | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the line a room shows. |
+| room_line | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the line a room shows. |
 | services | list of [DefinitionRef](source-kinds.gen.md#definitionref) |  | Services this NPC offers. |
 | shop | [Shop](source-kinds.gen.md#shop) |  | Makes the NPC a shopkeeper: the items offered, their prices and the lines told on buying and selling. |
 | spawn_template | `true` |  | Not placed in a fresh world; used as a population template. |
@@ -365,8 +365,8 @@ One fixed-slot, two-room bounded population with an owned wander and replacement
 | pack | object |  | Makes the members of this plan fight the player as a pack, with helpers and flight. |
 | pack.flight_below_percent | integer | yes | A member flees when its hp is below this percent of its maximum (1 to 100). Frightened members flee too. |
 | pack.flight_fare | `0` | yes | Must be 0. Nothing reads it. |
-| pack.narration | object | yes | Text keys told as the pack fights and flees. |
-| pack.narration.enemy_fled | map of [TextKey](source-kinds.gen.md#textkey) | yes | Text key per exit direction, told when a member flees through that exit. Every direction leading out of an area room needs one. |
+| pack.narration | object | yes | Lines told as the pack fights and flees. |
+| pack.narration.enemy_fled | map of [TextKey](source-kinds.gen.md#textkey) | yes | The words per exit direction, told when a member flees through that exit. Every direction leading out of an area room needs one. |
 | pack.narration.helper_joined | [TextKey](source-kinds.gen.md#textkey) | yes | Told when another member joins a fight already under way. |
 | pack.narration.pack_withdrew | [TextKey](source-kinds.gen.md#textkey) | yes | Told when the fight ends with no pack member left in it. |
 | pack.narration.primary_changed | [TextKey](source-kinds.gen.md#textkey) | yes | Told when the member the player is fighting changes. |
@@ -376,7 +376,7 @@ One fixed-slot, two-room bounded population with an owned wander and replacement
 | scavenge.drop_rooms | list of [DefinitionRef](source-kinds.gen.md#definitionref) | yes | Rooms where members pick up a listed item lying on the floor. Each must be on the corridor. |
 | scavenge.interval | integer | yes | Clock units between each step of a member's pickup or carry. |
 | scavenge.items | list of [DefinitionRef](source-kinds.gen.md#definitionref) | yes | Items members will pick up: loose in a room, not containers, and allowed to be given away. At most 8. |
-| scavenge.narration | object | yes | Text keys told at each stage of scavenging. |
+| scavenge.narration | object | yes | Lines told at each stage of scavenging. |
 | scavenge.narration.acquired | [TextKey](source-kinds.gen.md#textkey) | yes | Told when a member picks the item up. |
 | scavenge.narration.carrying | [TextKey](source-kinds.gen.md#textkey) | yes | Shown on a member's entry while it is carrying an item to the nest. |
 | scavenge.narration.delivered | [TextKey](source-kinds.gen.md#textkey) | yes | Told when a member puts the item in the nest. |
@@ -385,7 +385,7 @@ One fixed-slot, two-room bounded population with an owned wander and replacement
 | scavenge.nest | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | Container item in the last corridor room where members leave what they carried. It must have room left. |
 | sight | object |  | Makes prey members flee a player who stays in their room. Only for member_role prey. |
 | sight.delay | integer | yes | Clock units after the player and a member are in the same room before the member flees, if the player is still there. |
-| sight.narration | map of [TextKey](source-kinds.gen.md#textkey) | yes | Text key per exit direction, told when the member flees that way. Every direction leading out of an area room needs one. |
+| sight.narration | map of [TextKey](source-kinds.gen.md#textkey) | yes | The words per exit direction, told when the member flees that way. Every direction leading out of an area room needs one. |
 | trail | `true` |  | Toolbox row W13 (mechanics.md Tracks and trails): a member's wander step and C4 flight write the room left's trail_<key>_exit and trail_<key>_at (engine facts, per room); needs world.trails. |
 | walks | `true` |  | Toolbox row W26 (mechanics.md NPCs use doors): the wander step crosses its exit as a walking NPC does (npcPassage with walks): a closed door passes and stays closed, a locked one only for a member holding its key_item (unlocked, opened, closed and locked again); any traverse lock on the exit or enter lock on the room refuses it. |
 | wander_interval | integer | yes | Clock units between wander opportunities. |
@@ -398,8 +398,8 @@ A quest: its name, how the player takes it on (offer or a dialogue choice), its 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | deadline | object |  | When the quest runs out: after a number of time units from when it starts, or at a fixed time. When time is up the quest fails. |
-| deadline.after | integer |  | Generic deadline: logical units from activation, at least 1. Exactly one of after or at. |
-| deadline.at | [LogicalTime](source-kinds.gen.md#logicaltime) |  | The logical time the deadline falls due. |
+| deadline.after | integer |  | Generic deadline: game time units from activation, at least 1. Exactly one of after or at. |
+| deadline.at | [LogicalTime](source-kinds.gen.md#logicaltime) |  | The game time the deadline falls due. |
 | deadline.fact | [DefinitionRef](source-kinds.gen.md#definitionref) |  | Legacy deadline: the fact assigned at expiry. |
 | deadline.outcome | [Key](source-kinds.gen.md#key) | yes | The outcome the open instance fails with, carried by quest_failed. |
 | deadline.trust_amount | integer |  | Legacy deadline: how much trust_fact changes at expiry. |
@@ -420,7 +420,7 @@ A quest: its name, how the player takes it on (offer or a dialogue choice), its 
 | expedition.faction | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | Player int fact changed by faction_delta when the expedition completes. |
 | expedition.faction_delta | integer | yes | Added to the faction fact on completion. Always negative, from -100 to -1. |
 | expedition.footprint | list of [DefinitionRef](source-kinds.gen.md#definitionref) | yes | Rooms the attempt may stay in. Entering any other room fails the attempt. At least 2, no repeats, and it includes start_room. |
-| expedition.narration | object | yes | Text keys told as the expedition goes. |
+| expedition.narration | object | yes | Lines told as the expedition goes. |
 | expedition.narration.completed | [TextKey](source-kinds.gen.md#textkey) | yes | Told when the last step is walked. |
 | expedition.narration.failed | [TextKey](source-kinds.gen.md#textkey) | yes | Told when the attempt fails, such as by entering a room outside footprint. |
 | expedition.narration.restart | [TextKey](source-kinds.gen.md#textkey) | yes | Told when a failed attempt is restarted. |
@@ -437,7 +437,7 @@ A quest: its name, how the player takes it on (offer or a dialogue choice), its 
 | expedition.start_room | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | Room where the walk begins. Its start_detail starts and restarts the attempt, and it must be in footprint. |
 | expedition.survived_fact | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | Player bool fact (default false) set true when the last step is walked. |
 | journal | [QuestJournal](source-kinds.gen.md#questjournal) |  | Lifecycle journal texts. |
-| name | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of its journal entry. |
+| name | [TextKey](source-kinds.gen.md#textkey) | yes | The words for its journal entry. |
 | objective | [QuestObjective](source-kinds.gen.md#questobjective) | yes | Its objective. |
 | offer | object |  | The accept action offered while the actor has no instance. |
 | offer.label | [TextKey](source-kinds.gen.md#textkey) | yes | The accept action's label. |
@@ -451,7 +451,7 @@ A quest: its name, how the player takes it on (offer or a dialogue choice), its 
 | patrol | object |  | Makes an NPC walk a looping route that the player follows from room to room. The quest is complete once required checkpoints are reached together. |
 | patrol.checkpoints | list of [DefinitionRef](source-kinds.gen.md#definitionref) | yes | Rooms where arriving together with the NPC counts once toward required. |
 | patrol.initial_cursor | integer | yes | Index in route of the room the NPC starts in. |
-| patrol.narration | [TextKey](source-kinds.gen.md#textkey) | yes | Text key told when the patrol completes, naming the player and the NPC leader. |
+| patrol.narration | [TextKey](source-kinds.gen.md#textkey) | yes | The words told when the patrol completes, naming the player and the NPC leader. |
 | patrol.npc | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The NPC who leads. It starts in route[initial_cursor], has no hp, attack or daily_schedule, and no other quest may patrol it. |
 | patrol.required | integer | yes | How many different checkpoint rooms the player must reach with the NPC to complete the patrol. |
 | patrol.route | list of [DefinitionRef](source-kinds.gen.md#definitionref) | yes | Rooms the NPC visits in order, looping back to the first. Each step needs an exit to the next room that is not hidden or a climb. |
@@ -464,14 +464,14 @@ A rule that runs steps when something happens in the game: when names the event 
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| after | integer |  | The steps run this many logical seconds after delivery, as a reaction job for the delivery's actor, when `when` holds at both times; due no earlier than 1 s after the proposal's clock. |
-| cooldown | integer |  | This rule rests this many logical seconds after it fires (fact <rule>_at). |
+| after | integer |  | The steps run this many game seconds after delivery, as a reaction job for the delivery's actor, when `when` holds at both times; due no earlier than 1 s after the proposal's clock. |
+| cooldown | integer |  | This rule rests this many game seconds after it fires (fact <rule>_at). |
 | on | [event](vocabulary.gen.md#events) | yes | See the type. |
 | once | `true` |  | This rule runs at most once: lowered to the fact <rule>_done. |
 | silent | `true` |  | Says the rule changes things without telling the player, on purpose, so the checker does not warn. Used only while writing; the finished game drops it. |
 | steps | list of [Step](vocabulary.gen.md#steps) or object | yes | The steps in order; a `wait` splits them in time. |
-| steps[]{op=wait} | variant |  | Run the steps after it this many logical seconds later, as a sibling delayed rule with the same `on` and `when`; `when` is read again when they run. |
-| steps[]{op=wait}.seconds | integer | yes | Logical seconds, added to the rule's `after` and the waits before it. |
+| steps[]{op=wait} | variant |  | Run the steps after it this many game seconds later, as a sibling delayed rule with the same `on` and `when`; `when` is read again when they run. |
+| steps[]{op=wait}.seconds | integer | yes | Game seconds, added to the rule's `after` and the waits before it. |
 | when | [Policy](vocabulary.gen.md#policy-leaves) |  | A condition that must also hold for the reaction to run. |
 | zone | [Key](source-kinds.gen.md#key) |  | A zone name: the rule becomes one copy per room listing that zone, named <rule>_<room>. Leave on.room out. |
 
@@ -514,7 +514,7 @@ A place the player can be: its name, description, exits by direction (north, sou
 | cues | [Cues](source-kinds.gen.md#cues) |  | Sense cues reaching nearby rooms: 1 to 4 of {sense, text, range, when?}. |
 | dark | `true` |  | The room is dark: a player without light, or blind, sees the line place.dark instead of the description and none of the room's contents. A dark_description replaces that line. |
 | dark_description | [TextKey](source-kinds.gen.md#textkey) |  | Shown instead of the description while the room is dark; authoring it marks the room as having no light of its own. |
-| description | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of its description. |
+| description | [TextKey](source-kinds.gen.md#textkey) | yes | The words for its description. |
 | details | map of [InspectableDetail](source-kinds.gen.md#inspectabledetail) |  | Things in the room the player can look at, by short name, such as altar or window. |
 | exits | object | yes | Exits by compass direction. |
 | exits.down | [Connection](source-kinds.gen.md#connection) |  | The exit down. |
@@ -525,7 +525,7 @@ A place the player can be: its name, description, exits by direction (north, sou
 | exits.west | [Connection](source-kinds.gen.md#connection) |  | The exit to the west. |
 | locks | object |  | A condition the player must meet to enter this room; otherwise the move is refused. |
 | locks.enter | [Policy](vocabulary.gen.md#policy-leaves) |  | A condition the player must meet to come into this room. |
-| name | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of its name. |
+| name | [TextKey](source-kinds.gen.md#textkey) | yes | The words for its name. |
 | sanctuary | boolean |  | Combat cannot be opened here and hostile NPCs do not engage on entry. |
 | site | object |  | Where a structure can be built from this room: directions, the directions a built room may open on (none may be an existing exit), and structures, the kinds that may be built. |
 | site.directions | list of `north` or `south` or `east` or `west` or `up` or `down` | yes | Compass directions a built room may take from here. |
@@ -548,7 +548,7 @@ Exact original-provider action and conserved quote with one typed immediate bene
 | action | [Key](source-kinds.gen.md#key) | yes | The provider action. |
 | benefit | [Step](vocabulary.gen.md#steps) | yes | Closed paid entitlement, finite meal recovery, provider-owned complete liquid serving (recovery is MV only) or, toolbox row 21, a repair adding up to amount to the wielded weapon's durability fact; or, toolbox row 20b, a claim or cancel of the named commission service's timed escrow order; or, toolbox row 25, a deposit or withdraw of amount between the player's pool and the vault NPC's, mirrored in the account fact, the price being the fee; or, Built rooms S2 to S5, a build, mend or raze of a site's room. One Step whose op is one of these 11 (C3 D5; the compiler refuses any other op, SCHEMA_VIOLATION invalid_value at benefit.op). |
 | currency | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The conserved quote resource. |
-| name | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the service's name. |
+| name | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the service's name. |
 | narration | [TextKey](source-kinds.gen.md#textkey) | yes | Text told when the service is used. |
 | price | integer | yes | Row kgd.70: 0 only on an entitlement with escrow, a barter. |
 | provider | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The original provider NPC. |
@@ -562,13 +562,13 @@ An acquired skill with authored display text and a policy for current qualificat
 | growth | list of integer |  | Toolbox row 5 (docs/system/mechanics.md skill growth): strictly increasing use counts reaching levels 2, 3 and so on above the base; the count is the reserved player fact uses_<key>. |
 | hidden | `true` |  | Homestead hs-14 (docs/system/mechanics.md Skill trees): the skill is left out of GameView skills, and of NPC lessons, while its prerequisite fails and it is not acquired. A dialogue choice that teaches it is not offered while it is so left out. A non-hidden skill whose prerequisite or qualification reads a hidden skill, a dialogue policy that reads one, and a dialogue label on a dialogue that teaches one are refused. |
 | learned | [TextKey](source-kinds.gen.md#textkey) |  | Level-up rush (docs/system/mechanics.md Skill ranks): the authored line for acquiring this skill; GameView carries the key and the presenter tells it. |
-| name | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of its display name. |
+| name | [TextKey](source-kinds.gen.md#textkey) | yes | The words for its display name. |
 | prerequisite | [Policy](vocabulary.gen.md#policy-leaves) |  | Homestead hs-11 (docs/system/mechanics.md Skill trees): read for the acquiring actor with no target; skill.acquire is refused while it fails. A skill_compare naming this skill is refused. |
 | profession | [TextKey](source-kinds.gen.md#textkey) |  | Homestead hs-14 (docs/system/book-ui.md Skill tree details): the profession heading this skill is listed under on the Character page. |
 | qualification | [Policy](vocabulary.gen.md#policy-leaves) |  | See the type. |
 | ranks | list of object |  | Level-up rush (docs/system/mechanics.md Skill ranks): one entry per level, ranks[i] naming level i + 1. Needs growth and exactly growth.length + 1 entries; the compiler enforces both. |
-| ranks[].name | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of this rank's name. |
-| ranks[].reached | [TextKey](source-kinds.gen.md#textkey) |  | Text key of the line for reaching this rank. |
+| ranks[].name | [TextKey](source-kinds.gen.md#textkey) | yes | The words for this rank's name. |
+| ranks[].reached | [TextKey](source-kinds.gen.md#textkey) |  | The words for the line for reaching this rank. |
 | requirement | [TextKey](source-kinds.gen.md#textkey) | yes | Its display requirement text. |
 
 ## statuses
@@ -588,7 +588,7 @@ A temporary or lasting condition on a body that modifies stats, inflicts periodi
 | movement | object |  | Adjustments to the character movement cost and the terrain types they can cross. |
 | movement.cost_percent | integer |  | Percent of each move's fare (world.movement.cost or 1 mv, after the flee multiplier) the holding body pays, rounded down; several statuses apply in turn in definition order. |
 | movement.passes | list of `air` or `chasm` or `water` |  | Terrain tags the holding body may enter: a move into a room tagged air, chasm or water is refused invalid_state unless the body's active statuses pass each such tag. |
-| name | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of its name. |
+| name | [TextKey](source-kinds.gen.md#textkey) | yes | The words for its name. |
 | narration | object | yes | Text told as the status is applied, ticks and ends. |
 | narration.applied | [TextKey](source-kinds.gen.md#textkey) | yes | Text told when the status is applied. |
 | narration.expired | [TextKey](source-kinds.gen.md#textkey) |  | Text told when a timed status ends; required unless duration is permanent. |
@@ -615,11 +615,11 @@ A buildable room or building a player can construct at a dedicated site. Defines
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| description | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the description of the room this structure becomes. |
+| description | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the description of the room this structure becomes. |
 | locks | object |  | Rules for the built room; enter is the policy a mover must meet to come in. |
 | locks.enter | [Policy](vocabulary.gen.md#policy-leaves) |  | The policy a character must meet to enter the built room. |
 | max_per_owner | integer |  | The most rooms of this structure one character may own at once; an order past it is refused. |
-| name | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the name of the room this structure becomes. |
+| name | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the name of the room this structure becomes. |
 | ruin | [DefinitionRef](source-kinds.gen.md#definitionref) |  | The status a mend cures; mending is refused unless the room has it. |
 | tags | list of [Tag](source-kinds.gen.md#tag) |  | Tags the built room carries, as on a room. |
 | variants | list of [DescriptionVariant](source-kinds.gen.md#descriptionvariant) |  | Alternative descriptions for the built room, shown when specific conditions hold. |
@@ -638,7 +638,7 @@ A declared localized topic mapped to its player Boolean knowledge fact.
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | fact | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The player Boolean knowledge fact it maps to. |
-| name | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of its name. |
+| name | [TextKey](source-kinds.gen.md#textkey) | yes | The words for its name. |
 
 ## transports
 
@@ -651,8 +651,8 @@ Paired original boarding detail, destination, conserved fare recipient and corps
 | destination | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The destination. |
 | detail | [Key](source-kinds.gen.md#key) | yes | The boarding detail. |
 | fare | integer | yes | The conserved fare. |
-| name | [TextKey](source-kinds.gen.md#textkey) | yes | Text key for the boarding action and its offer label. |
-| narration | [TextKey](source-kinds.gen.md#textkey) | yes | Text key told when the player makes the passage. |
+| name | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the boarding action and its offer label. |
+| narration | [TextKey](source-kinds.gen.md#textkey) | yes | The words told when the player makes the passage. |
 | recipient | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The conserved fare recipient. |
 | recovery_rooms | list of [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The corpse recovery rooms. |
 | reverse | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The paired return transport: boards at this one's destination, goes back to its room, with the same recipient and currency. |
@@ -705,8 +705,8 @@ A scripted action outcome's narration: the actor's line, the observers' line, an
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| actor | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the actor's line. |
-| observers | [TextKey](source-kinds.gen.md#textkey) |  | Text key of the observers' line. |
+| actor | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the actor's line. |
+| observers | [TextKey](source-kinds.gen.md#textkey) |  | The words for the observers' line. |
 | participants | map of [NarrationParticipant](source-kinds.gen.md#narrationparticipant) |  | The entities the actor's line names. |
 
 ### Alias
@@ -722,8 +722,8 @@ Lines told now and then: each time the clock passes a multiple of every and the 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | chance | integer |  | Percent chance it fires when due, 1 to 100; 100 when absent. |
-| every | integer | yes | Logical seconds between chances; a set is due when the clock crosses a multiple of it. |
-| lines | list of [TextKey](source-kinds.gen.md#textkey) | yes | The lines, 1 to 8 text keys. |
+| every | integer | yes | Game seconds between chances; a set is due when the clock crosses a multiple of it. |
+| lines | list of [TextKey](source-kinds.gen.md#textkey) | yes | The lines, 1 to 8 of them. |
 | when | [Policy](vocabulary.gen.md#policy-leaves) |  | A condition read with the entity as target (a room has none); the first set whose when holds is the active one. |
 
 ### AmbientSets
@@ -740,12 +740,12 @@ One authored character choice and its bounded initial effects.
 |---|---|---|---|
 | attribute | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The attribute this choice raises at birth, by modifier. |
 | dark_sight | `true` |  | When true, the character sees in the dark. |
-| description | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the choice's description. |
+| description | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the choice's description. |
 | faction | object |  | A fact set when the choice is made. |
 | faction.fact | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The fact; it must be player-scoped. |
 | faction.value | integer | yes | The value the fact is set to. |
 | modifier | integer | yes | Added to the attribute's starting value; at least 1. |
-| name | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the choice's label. |
+| name | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the choice's label. |
 | skill | [DefinitionRef](source-kinds.gen.md#definitionref) |  | A skill granted at birth, without learning; it may not have a prerequisite. |
 
 ### ApiVersion
@@ -808,10 +808,10 @@ The game's clock: how many time units make an hour, hours in a day, the parts of
 | lunar | [CalendarCycle](source-kinds.gen.md#calendarcycle) |  | The moon's phases: a repeating cycle with a length and named phases. |
 | season | [CalendarCycle](source-kinds.gen.md#calendarcycle) |  | The seasons: a repeating cycle with a length and named phases. |
 | solar | list of [CalendarCut](source-kinds.gen.md#calendarcut) |  | The parts of the day, such as dawn, day, dusk and night, each starting at a time into the day. |
-| start | integer | yes | The logical time a new world begins at. |
+| start | integer | yes | The game time a new world begins at. |
 | subdivisions_per_hour | integer |  | Parts the status line splits an hour into; must divide units_per_hour. |
 | tide | [CalendarCycle](source-kinds.gen.md#calendarcycle) |  | The tides: a repeating cycle with a length and named phases. |
-| units_per_hour | integer |  | Logical time units in one hour; the three unit fields are given together. |
+| units_per_hour | integer |  | Game time units in one hour; the three unit fields are given together. |
 | weather | list of [WeatherEntry](source-kinds.gen.md#weatherentry) |  | The possible weathers. Each day gets one, weighted by each entry's weight; the same world and day always get the same weather. |
 
 ### CalendarCut
@@ -820,7 +820,7 @@ An inclusive phase start within one authored solar day or lunar period.
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| at | integer | yes | Logical units into the solar day (or the cycle) at which this phase starts; the first cut of a cycle is 0. |
+| at | integer | yes | Game time units into the solar day (or the cycle) at which this phase starts; the first cut of a cycle is 0. |
 | phase | string | yes | The phase's name, lowercase letters, digits and underscores. |
 
 ### CalendarCycle
@@ -830,7 +830,7 @@ A repeating cycle, such as the moon, seasons or tides: a period and the phases i
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | origin | integer | yes | The time at which the cycle is at its start (position 0). |
-| period | integer | yes | Length of the cycle in logical units. |
+| period | integer | yes | Length of the cycle in game time units. |
 | phases | list of [CalendarCut](source-kinds.gen.md#calendarcut) | yes | The named phases in order, each with the time it starts; the first starts at 0. |
 
 ### CapabilityVersion
@@ -857,7 +857,7 @@ An ordered chapter marker: name is a catalog key; only chapter 0 lacks a story_p
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| name | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of its name. |
+| name | [TextKey](source-kinds.gen.md#textkey) | yes | The words for its name. |
 | outcome | [Key](source-kinds.gen.md#key) |  | One outcome key of that story point. |
 | story_point | [DefinitionRef](source-kinds.gen.md#definitionref) |  | The story point that opens it; only chapter 0 lacks one. |
 
@@ -913,7 +913,7 @@ Cartridge-owned attack profile, round interval, position multipliers and combat 
 | flee_multiplier | integer | yes | Multiplies the move cost of a body that is engaged. |
 | initiative | `true` |  | Opts into Diku rounds: each round draws initiative for which side strikes first, Attack resolves round 1 at once, and the combat narration binds {attacker} and {target}. |
 | interval | integer | yes | Clock units between combat rounds. |
-| narration | object | yes | Text keys told in combat rounds. |
+| narration | object | yes | Lines told in combat rounds. |
 | narration.ally_hit | [TextKey](source-kinds.gen.md#textkey) |  | Told when an ally's strike hits. |
 | narration.ally_miss | [TextKey](source-kinds.gen.md#textkey) |  | Told when an ally's strike misses. |
 | narration.ally_volley | [TextKey](source-kinds.gen.md#textkey) |  | Swings: the summary line before an ally's strike line when its profile makes more than one swing and some but not all hit, and more than one; binds count and hits. No key, no line. |
@@ -1032,14 +1032,14 @@ What happens at death: the corpse made for the player and for NPCs, the room the
 | narration.player_died | [TextKey](source-kinds.gen.md#textkey) |  | The fall line a bleed or status tick death tells after its tick line. |
 | narration.woke | [TextKey](source-kinds.gen.md#textkey) |  | Told once after every player death, after the penalty line. |
 | npc_corpse | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | Corpse template for an NPC, unless its population names its own. |
-| npc_corpse_decay | integer |  | Logical units from an NPC's death until its corpse decays: direct items spill to the room, the corpse leaves play. Omitted: never. |
+| npc_corpse_decay | integer |  | Game time units from an NPC's death until its corpse decays: direct items spill to the room, the corpse leaves play. Omitted: never. |
 | penalty | object |  | What dying costs the player. experience: a percent of experience lost, but never below the start of the current level (needs levelling in the world settings). items: corpse (the default) moves what the player held into the corpse; kept leaves it with the player. |
 | penalty.experience | object |  | Experience lost on death; needs world.levelling. |
 | penalty.experience.narration | [TextKey](source-kinds.gen.md#textkey) | yes | Told once when experience is lost. |
 | penalty.experience.percent | integer | yes | The body loses floor(experience * percent / 100), never below its current level's threshold. |
 | penalty.items | `corpse` or `kept` |  | What happens to what the body held: corpse (the default) moves it into the corpse; kept leaves it on the body. |
 | player_corpse | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | Corpse template for a player. |
-| player_corpse_decay | integer |  | Logical units from a player's death until the corpse decays, as npc_corpse_decay. |
+| player_corpse_decay | integer |  | Game time units from a player's death until the corpse decays, as npc_corpse_decay. |
 | restore | object | yes | The values the dead body's pools are set to. |
 | restore.hp | integer | yes | HP after death; capped at the body's HP maximum. |
 | restore.mv | integer | yes | Movement after death; capped at the body's movement maximum. |
@@ -1075,7 +1075,7 @@ Prose selected by a condition: description replaces the base description key whe
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| description | [TextKey](source-kinds.gen.md#textkey) | yes | Text key shown when it holds. |
+| description | [TextKey](source-kinds.gen.md#textkey) | yes | The words shown when it holds. |
 | when | [Policy](vocabulary.gen.md#policy-leaves) |  | The condition. |
 
 ### DialogueRole
@@ -1138,11 +1138,11 @@ Type: object.
 | {kind=source} | variant |  | A lightable item that burns fuel while lit, and is refilled from a supply item. |
 | {kind=source}.capacity | integer | yes | The most fuel the source holds, in its unit. |
 | {kind=source}.cues | [Cues](source-kinds.gen.md#cues) |  | Cues active only while this source is lit. |
-| {kind=source}.doused | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the line told when it is put out. |
-| {kind=source}.ignited | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the line told when it is lit. |
+| {kind=source}.doused | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the line told when it is put out. |
+| {kind=source}.ignited | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the line told when it is lit. |
 | {kind=source}.initial | integer | yes | Fuel it holds at the start; at most capacity. |
-| {kind=source}.rate | integer | yes | Fuel burned per logical time unit while lit; at least 1. It goes out when the fuel runs out. |
-| {kind=source}.refueled | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the line told when it is refilled. |
+| {kind=source}.rate | integer | yes | Fuel burned per game time unit while lit; at least 1. It goes out when the fuel runs out. |
+| {kind=source}.refueled | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the line told when it is refilled. |
 | {kind=source}.supply | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The supply item that refuels it; the supply's unit must match. |
 | {kind=source}.unit | [Key](source-kinds.gen.md#key) | yes | The fuel's unit name; the supply must use the same one. |
 | {kind=supply} | variant |  | An item that holds fuel for refilling sources; it is emptied by what it gives. |
@@ -1159,19 +1159,19 @@ Something in a room the player can look at, such as a well or a painting: the wo
 | aliases | list of [Alias](source-kinds.gen.md#alias) | yes | The words a player names it by; the first also names an ambiguous lookup. |
 | bed | object |  | Makes the detail a bed: resting here is offered when the entitlement fact reads true. |
 | bed.entitlement | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The fact that must read true for the actor before resting here is offered. |
-| bed.title | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the title of the bed's page. |
+| bed.title | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the title of the bed's page. |
 | cues | [Cues](source-kinds.gen.md#cues) |  | Sense cues reaching nearby rooms from this detail: 1 to 4 of {sense, text, range, when?}. |
-| description | [TextKey](source-kinds.gen.md#textkey) | yes | Text key examine shows. |
+| description | [TextKey](source-kinds.gen.md#textkey) | yes | The words examine shows. |
 | harvest | object |  | Makes the detail a place to gather items from. |
 | harvest.careful | object |  | A slower way to gather: several items at once, for a skilled actor. |
 | harvest.careful.action | [Key](source-kinds.gen.md#key) | yes | The harvest action offered for it; must be a harvest action that takes a method. |
 | harvest.careful.count | integer | yes | Items gathered at once; 2 to 64, and at most the distinct items listed. |
-| harvest.careful.narration | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the line told after a careful harvest. |
+| harvest.careful.narration | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the line told after a careful harvest. |
 | harvest.careful.skill | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The skill the actor must have usable for the careful way. |
 | harvest.items | list of [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The item definitions that can be gathered; each harvest takes the ones lying in the room. |
-| harvest.label | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the harvest action's button. |
-| harvest.narration | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the line told after an ordinary harvest (one item). |
-| harvest.title | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the title of the harvest page. |
+| harvest.label | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the harvest action's button. |
+| harvest.narration | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the line told after an ordinary harvest (one item). |
+| harvest.title | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the title of the harvest page. |
 | harvest.tool | object |  | Harvest needs a held item whose definition declares tag. |
 | harvest.tool.tag | [Tag](source-kinds.gen.md#tag) | yes | The tag a held item must carry for the harvest to be allowed. |
 | liquid_source | [DefinitionRef](source-kinds.gen.md#definitionref) |  | The liquid a held vessel can be filled with at this detail. |
@@ -1182,16 +1182,16 @@ Something in a room the player can look at, such as a well or a painting: the wo
 | notice_board.title | [TextKey](source-kinds.gen.md#textkey) | yes | The board's title. |
 | perception | object |  | Perception traits of the detail. |
 | perception.self_luminous | `true` | yes | Must be true: the detail gives light, so it is seen in a dark room. |
-| perception.title | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the title of the detail's page. |
+| perception.title | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the title of the detail's page. |
 | rating | integer |  | The value an opposed scripted action check against this detail must reach. |
-| readable | object |  | Text the player can read here, and the label of the read action; both are text keys. |
+| readable | object |  | Text the player can read here, and the label of the read action. |
 | readable.label | [TextKey](source-kinds.gen.md#textkey) | yes | The read action's label. |
 | readable.text | [TextKey](source-kinds.gen.md#textkey) | yes | The text read. |
-| readable.title | [TextKey](source-kinds.gen.md#textkey) |  | Text key of the title of the readable's page; without it the label is shown. |
-| title | [TextKey](source-kinds.gen.md#textkey) |  | The title shown on this detail's page in the Book (a text key). Without it the page uses a general title. |
+| readable.title | [TextKey](source-kinds.gen.md#textkey) |  | The words for the title of the readable's page; without it the label is shown. |
+| title | [TextKey](source-kinds.gen.md#textkey) |  | The title shown on this detail's page in the Book. Without it the page uses a general title. |
 | transport | object |  | Makes the detail a stop on a transport route. |
 | transport.route | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The transport route this stop belongs to. |
-| transport.title | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the title of the stop's page. |
+| transport.title | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the title of the stop's page. |
 | variants | list of [DescriptionVariant](source-kinds.gen.md#descriptionvariant) |  | Description variants; first match wins. |
 
 ### ItemAffect
@@ -1211,7 +1211,7 @@ A directly held item opted into exact bleed treatment.
 |---|---|---|---|
 | action | [Key](source-kinds.gen.md#key) | yes | Must be bandage: the key of the action that applies it. |
 | effect | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The bleed this bandage treats. |
-| narration | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the line told when the bandage is applied. |
+| narration | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the line told when the bandage is applied. |
 | skill | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The skill the actor must have usable to bandage. |
 
 ### ItemEdible
@@ -1223,8 +1223,8 @@ Held-food metadata; a complete original item grants its effect (capped recovery,
 | amount | integer |  | Positive integer; the canonical numeric profile supplies the safe-integer upper limit. |
 | applies | list of [AppliedStatus](source-kinds.gen.md#appliedstatus) |  | Statuses Consume applies to the eater's body after the recovery and any cures, through the shared status apply (status_applied on a first application, immune holds, a refresh is silent); none may modify an hp-maximum attribute. |
 | cures | list of [DefinitionRef](source-kinds.gen.md#definitionref) |  | Statuses this food ends when eaten; the player may eat it while one is active even when full. |
-| label | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the eat action's button. |
-| narration | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the line told when it is eaten. |
+| label | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the eat action's button. |
+| narration | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the line told when it is eaten. |
 | resource | [DefinitionRef](source-kinds.gen.md#definitionref) |  | The pool eating restores (for example mv); with amount, or neither. |
 
 ### ItemLocation
@@ -1249,8 +1249,8 @@ One explicit held-item Read, with optional declared Boolean topic grant.
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| label | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the read action's button. |
-| text | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of what the player reads. |
+| label | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the read action's button. |
+| text | [TextKey](source-kinds.gen.md#textkey) | yes | The words for what the player reads. |
 | topic | [DefinitionRef](source-kinds.gen.md#definitionref) |  | A topic the reader learns on reading. |
 
 ### KernelApiRange
@@ -1280,10 +1280,10 @@ A local barrier face’s authored answer when the named NPC is in the destinatio
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| answered | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the answer. |
+| answered | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the answer. |
 | npc | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The NPC listened for. |
 | room | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The room it must be in. |
-| unanswered | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the no-answer line. |
+| unanswered | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the no-answer line. |
 
 ### LiquidRow
 
@@ -1327,7 +1327,7 @@ Other names for this item or NPC, each used while its condition holds; the first
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| [].description | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the short name used while this variant applies. |
+| [].description | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the short name used while this variant applies. |
 | [].when | [Policy](vocabulary.gen.md#policy-leaves) |  | This name is used only while this condition holds. |
 | [].words | [NameWords](source-kinds.gen.md#namewords) |  | The name words for this name, such as the bare name and plural. |
 
@@ -1338,8 +1338,8 @@ Name words: bare, the text key of the name with no article ("lantern"); optional
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | article | `a` or `an` or `the` |  | The article a presenter puts before bare. |
-| bare | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the name with no article. |
-| plural | [TextKey](source-kinds.gen.md#textkey) |  | Text key of the plural. |
+| bare | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the name with no article. |
+| plural | [TextKey](source-kinds.gen.md#textkey) |  | The words for the plural. |
 
 ### NarrationParticipant
 
@@ -1363,8 +1363,8 @@ Things an NPC says or does now and then: give either lines or emotes, not both.
 |---|---|---|---|
 | chance | integer |  | Percent chance it fires when due, 1 to 100; 100 when absent. |
 | emotes | list of [DefinitionRef](source-kinds.gen.md#definitionref) |  | The emotes it picks from, 1 to 8. |
-| every | integer | yes | Logical seconds between chances; a set is due when the clock crosses a multiple of it. |
-| lines | list of [TextKey](source-kinds.gen.md#textkey) |  | The lines, 1 to 8 text keys. |
+| every | integer | yes | Game seconds between chances; a set is due when the clock crosses a multiple of it. |
+| lines | list of [TextKey](source-kinds.gen.md#textkey) |  | The lines, 1 to 8 of them. |
 | when | [Policy](vocabulary.gen.md#policy-leaves) |  | A condition read with the entity as target (a room has none); the first set whose when holds is the active one. |
 
 ### NpcAmbientSets
@@ -1390,22 +1390,22 @@ The journal text for each stage of the quest; all five stages are required. outc
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| abandoned | [TextKey](source-kinds.gen.md#textkey) | yes | Text key once abandoned. |
-| active | [TextKey](source-kinds.gen.md#textkey) | yes | Text key while active. |
+| abandoned | [TextKey](source-kinds.gen.md#textkey) | yes | The words once abandoned. |
+| active | [TextKey](source-kinds.gen.md#textkey) | yes | The words while active. |
 | active_variants | list of object |  | Checked in order for active quests. |
-| active_variants[].text | [TextKey](source-kinds.gen.md#textkey) | yes | Text key shown while this variant's condition holds. |
+| active_variants[].text | [TextKey](source-kinds.gen.md#textkey) | yes | The words shown while this variant's condition holds. |
 | active_variants[].when | [Policy](vocabulary.gen.md#policy-leaves) |  | This journal text is used only while this condition holds. |
-| failed | [TextKey](source-kinds.gen.md#textkey) | yes | Text key once failed. |
+| failed | [TextKey](source-kinds.gen.md#textkey) | yes | The words once failed. |
 | hints | object |  | Timed nudges the Journal shows as real time passes in a stage. |
 | hints.active | list of object |  | Hints for the active stage, earliest first. |
 | hints.active[].after | integer | yes | Real minutes since the stage began, scaled by time_policy.rate (no hint shows without one); 1 to 1440, strictly ascending. |
-| hints.active[].text | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the hint. |
+| hints.active[].text | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the hint. |
 | hints.objectives_met | list of object |  | Hints for the objectives-met stage, earliest first. |
 | hints.objectives_met[].after | integer | yes | Real minutes since the stage began, scaled by time_policy.rate (no hint shows without one); 1 to 1440, strictly ascending. |
-| hints.objectives_met[].text | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the hint. |
-| objectives_met | [TextKey](source-kinds.gen.md#textkey) | yes | Text key once objectives are met. |
+| hints.objectives_met[].text | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the hint. |
+| objectives_met | [TextKey](source-kinds.gen.md#textkey) | yes | The words once objectives are met. |
 | outcomes | map of [TextKey](source-kinds.gen.md#textkey) |  | Overrides terminal text by outcome key. |
-| resolved | [TextKey](source-kinds.gen.md#textkey) | yes | Text key once resolved. |
+| resolved | [TextKey](source-kinds.gen.md#textkey) | yes | The words once resolved. |
 
 ### QuestObjective
 
@@ -1527,7 +1527,7 @@ A finite NPC shop: conserved resource, exact authored item offers and committed 
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| bought | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the purchase narration. |
+| bought | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the purchase narration. |
 | buy_discount | object |  | A discount on buying: the price is multiplied by numerator / denominator (rounded down, at least minimum) while the player has the skill or the shopkeeper is friendly. |
 | buy_discount.denominator | integer | yes | Divides the buy price; the price is floor(buy times numerator over denominator). |
 | buy_discount.friendly | `true` | one of a group | Must be true: the discount applies while the shop's NPC is friendly to the actor. Give this or skill. |
@@ -1536,7 +1536,7 @@ A finite NPC shop: conserved resource, exact authored item offers and committed 
 | buy_discount.skill | [DefinitionRef](source-kinds.gen.md#definitionref) | one of a group | The discount applies while the actor has this skill usable. Give this or friendly. |
 | offers | list of [ShopOffer](source-kinds.gen.md#shopoffer) | yes | The exact item offers. |
 | resource | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The conserved resource prices are paid in. |
-| sold | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the sale narration. |
+| sold | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the sale narration. |
 
 ### ShopOffer
 
@@ -1611,8 +1611,8 @@ How fast game time runs while the player plays: game seconds per real second. Le
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | away_cap_hours | integer |  | In-game hours one absence can catch up at most; the rest of the absence is skipped, not played. Absent: one in-game day. At most seven in-game days. |
-| profile | `real_elapsed` | yes | Must be real_elapsed: logical time follows real time. |
-| rate | integer | yes | Logical seconds that pass per real second; at least 1. |
+| profile | `real_elapsed` | yes | Must be real_elapsed: game time follows real time. |
+| rate | integer | yes | Game seconds that pass per real second; at least 1. |
 | recap_after_minutes | integer |  | Opt-in: an elapsed settlement spanning at least this many real minutes opens the next Book page with one away recap block; the away cap bounds the threshold, so a capped absence can reach it. At most one week (10080). |
 
 ### UseTool
@@ -1640,15 +1640,15 @@ Exact paired surface/bottom routes, usable skill, entry load/cost, absolute subm
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| drowned | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the line told when the character drowns. |
-| duration | integer | yes | Logical time units a character can stay under before drowning; at least 1. |
+| drowned | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the line told when the character drowns. |
+| duration | integer | yes | Game time units a character can stay under before drowning; at least 1. |
 | entry_cost | integer | yes | Movement points paid to go under. |
 | maximum_grams | integer | yes | The heaviest load, in grams, a character can carry and still go under. |
 | routes | list of object | yes | The surface and bottom room pairs; entering water at a surface moves to its bottom. |
 | routes[].bottom | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The room under the water. |
 | routes[].surface | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The room above the water, where the route is entered. |
 | skill | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The skill the character must have usable to go under. |
-| warning | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the warning shown before going under. |
+| warning | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the warning shown before going under. |
 
 ### WeaponProfile
 
@@ -1690,7 +1690,7 @@ Settings for the whole world, each optional with a default: what a move costs (m
 | bell_cue | object |  | A line told in the listed rooms when the fact turns true. |
 | bell_cue.fact | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The bool fact whose change to true triggers the line. |
 | bell_cue.rooms | list of [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The rooms where it is told, to anyone there. |
-| bell_cue.text | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the line. |
+| bell_cue.text | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the line. |
 | carry | object |  | Opts into the voluntary Take ceiling; every item must author mass_grams. No engine default. |
 | carry.max_grams | integer | yes | The Take ceiling, in grams. |
 | combat | [CombatSettings](source-kinds.gen.md#combatsettings) |  | How fights run: the player's own attack, time between rounds and the lines told. |
@@ -1715,7 +1715,7 @@ Settings for the whole world, each optional with a default: what a move costs (m
 | group.wage.every | integer | yes | Clock units between payments. |
 | group.wage.resource | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The conserved resource paid. |
 | identity | object |  | The player's name as shown, with optional variants that change it while their condition holds. |
-| identity.name | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the player's displayed name. |
+| identity.name | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the player's displayed name. |
 | identity.name_variants | [TextVariants](source-kinds.gen.md#textvariants) |  | Variants of the name; the first match wins, with the player's body as subject target. |
 | levelling | object |  | Opts into experience and levelling. thresholds are the strictly increasing experience totals that reach levels 2, 3 and so on; points_per_level the attribute points each level grants; kills the experience a credited kill of each NPC definition grants; level_up the receipt line when a decision reaches a new level. Every number is the cartridge's. |
 | levelling.gained | [TextKey](source-kinds.gen.md#textkey) |  | The line telling the experience a proposal added, binding amount. |
@@ -1732,14 +1732,14 @@ Settings for the whole world, each optional with a default: what a move costs (m
 | movement.terrain | map of integer |  | Move cost by room tag, in percent of the usual: 100 leaves it unchanged, 50 halves it and 200 doubles moves into rooms with that tag. |
 | theft | object |  | Take may lift an item a living NPC in the actor's room directly holds. The victim notices when the actor's level in skill is below the victim's value of attribute (absent: 0); every other living NPC there that is not blind and the actor's body is not concealed from also sees. Containment alone sets the per_subject instance bool fact stolen true on the item; a seen theft emits custom_event noticed (subject: the thief's body) and says narration.seen, an unseen one narration.unseen. |
 | theft.attribute | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The victim's attribute compared with the actor's skill level. Absent: 0. |
-| theft.narration | object | yes | Text keys told after a theft. |
+| theft.narration | object | yes | Lines told after a theft. |
 | theft.narration.seen | [TextKey](source-kinds.gen.md#textkey) | yes | Told when the theft is noticed. |
 | theft.narration.unseen | [TextKey](source-kinds.gen.md#textkey) | yes | Told when nobody notices the theft. |
 | theft.noticed | [Key](source-kinds.gen.md#key) | yes | Key of the custom event emitted when a theft is seen. |
 | theft.skill | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The victim notices when the actor's level in this skill is below the victim's attribute. |
 | theft.stolen | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The per_subject instance bool fact set true on a stolen item. |
-| trails | object |  | A trail is fresh while now minus its time is below fresh_for (logical seconds); a passed track check appends leads[<exit>], one per direction some room's exit uses. |
-| trails.fresh_for | integer | yes | A trail is fresh while now minus its time is below this, in logical seconds. |
+| trails | object |  | A trail is fresh while now minus its time is below fresh_for (game seconds); a passed track check appends leads[<exit>], one per direction some room's exit uses. |
+| trails.fresh_for | integer | yes | A trail is fresh while now minus its time is below this, in game seconds. |
 | trails.leads | object | yes | What a passed track check appends, per direction some room's exit uses. |
 | trails.leads.down | [TextKey](source-kinds.gen.md#textkey) |  | Appended when the trail leads down. |
 | trails.leads.east | [TextKey](source-kinds.gen.md#textkey) |  | Appended when the trail leads east. |

@@ -15,7 +15,7 @@
         "action": {"description":"The provider action.",
           "$ref": "action.schema.json#/$defs/Key"
         },
-        "name": {"description":"Text key of the service's name.",
+        "name": {"description":"The words for the service's name.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "narration": {"description":"Text told when the service is used.",

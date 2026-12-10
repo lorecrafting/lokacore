@@ -527,7 +527,7 @@
           "const": true
         },
         "after": {
-          "description": "The steps run this many logical seconds after delivery, as a reaction job for the delivery's actor, when `when` holds at both times; due no earlier than 1 s after the proposal's clock.",
+          "description": "The steps run this many game seconds after delivery, as a reaction job for the delivery's actor, when `when` holds at both times; due no earlier than 1 s after the proposal's clock.",
           "type": "integer",
           "minimum": 1,
           "maximum": 2147483647

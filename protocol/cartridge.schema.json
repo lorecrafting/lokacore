@@ -651,10 +651,10 @@
       ],
       "type": "object",
       "properties": {
-        "name": {"description":"Text key of the choice's label.",
+        "name": {"description":"The words for the choice's label.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
-        "description": {"description":"Text key of the choice's description.",
+        "description": {"description":"The words for the choice's description.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "attribute": {"description":"The attribute this choice raises at birth, by modifier.",
@@ -723,11 +723,11 @@
       "description": "The game's clock: how many time units make an hour, hours in a day, the parts of the day shown to the player, and optional sun and moon phases. Seasons, tides and a weather table can be added.",
       "type": "object",
       "properties": {
-        "start": {"description":"The logical time a new world begins at.",
+        "start": {"description":"The game time a new world begins at.",
           "type": "integer",
           "minimum": 0
         },
-        "units_per_hour": {"description":"Logical time units in one hour; the three unit fields are given together.",
+        "units_per_hour": {"description":"Game time units in one hour; the three unit fields are given together.",
           "type": "integer",
           "minimum": 1
         },
@@ -805,7 +805,7 @@
       "description": "A repeating cycle, such as the moon, seasons or tides: a period and the phases it passes through, each starting at a point in the cycle (the first at 0).",
       "type": "object",
       "properties": {
-        "period": {"description":"Length of the cycle in logical units.",
+        "period": {"description":"Length of the cycle in game time units.",
           "type": "integer",
           "minimum": 1
         },
@@ -878,7 +878,7 @@
       "description": "An inclusive phase start within one authored solar day or lunar period.",
       "type": "object",
       "properties": {
-        "at": {"description":"Logical units into the solar day (or the cycle) at which this phase starts; the first cut of a cycle is 0.",
+        "at": {"description":"Game time units into the solar day (or the cycle) at which this phase starts; the first cut of a cycle is 0.",
           "type": "integer",
           "minimum": 0
         },
@@ -1241,7 +1241,7 @@
                 "$ref": "identity.schema.json#/$defs/DefinitionRef"
               }
             },
-            "text": {"description":"Text key of the line.",
+            "text": {"description":"The words for the line.",
               "$ref": "text.schema.json#/$defs/TextKey"
             }
           },
@@ -1307,10 +1307,10 @@
           "additionalProperties": false
         },
         "trails": {
-          "description": "A trail is fresh while now minus its time is below fresh_for (logical seconds); a passed track check appends leads[<exit>], one per direction some room's exit uses.",
+          "description": "A trail is fresh while now minus its time is below fresh_for (game seconds); a passed track check appends leads[<exit>], one per direction some room's exit uses.",
           "type": "object",
           "properties": {
-            "fresh_for": {"description":"A trail is fresh while now minus its time is below this, in logical seconds.",
+            "fresh_for": {"description":"A trail is fresh while now minus its time is below this, in game seconds.",
               "type": "integer",
               "minimum": 1
             },
@@ -1361,7 +1361,7 @@
             "noticed": {"description":"Key of the custom event emitted when a theft is seen.",
               "$ref": "action.schema.json#/$defs/Key"
             },
-            "narration": {"description":"Text keys told after a theft.",
+            "narration": {"description":"Lines told after a theft.",
               "type": "object",
               "properties": {
                 "seen": {"description":"Told when the theft is noticed.",
@@ -1405,7 +1405,7 @@
           "description": "The player's name as shown, with optional variants that change it while their condition holds.",
           "type": "object",
           "properties": {
-            "name": {"description":"Text key of the player's displayed name.",
+            "name": {"description":"The words for the player's displayed name.",
               "$ref": "text.schema.json#/$defs/TextKey"
             },
             "name_variants": {"description":"Variants of the name; the first match wins, with the player's body as subject target.",
@@ -1446,7 +1446,7 @@
       "description": "An ordered chapter marker: name is a catalog key; only chapter 0 lacks a story_point, and it has no outcome. Later chapters name a story point and optionally one of its outcome keys (checked at the reference stage).",
       "type": "object",
       "properties": {
-        "name": {"description":"Text key of its name.",
+        "name": {"description":"The words for its name.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "story_point": {"description":"The story point that opens it; only chapter 0 lacks one.",
@@ -1566,10 +1566,10 @@
         "npc_corpse": {"description":"Corpse template for an NPC, unless its population names its own.",
           "$ref": "identity.schema.json#/$defs/DefinitionRef"
         },
-        "npc_corpse_decay": {"description":"Logical units from an NPC's death until its corpse decays: direct items spill to the room, the corpse leaves play. Omitted: never.",
+        "npc_corpse_decay": {"description":"Game time units from an NPC's death until its corpse decays: direct items spill to the room, the corpse leaves play. Omitted: never.",
           "type": "integer", "minimum": 1
         },
-        "player_corpse_decay": {"description":"Logical units from a player's death until the corpse decays, as npc_corpse_decay.",
+        "player_corpse_decay": {"description":"Game time units from a player's death until the corpse decays, as npc_corpse_decay.",
           "type": "integer", "minimum": 1
         },
         "shrine": {"description":"The room a dead player's body returns to.",
@@ -1696,7 +1696,7 @@
           "type": "integer",
           "minimum": 1
         },
-        "narration": {"description":"Text keys told in combat rounds.",
+        "narration": {"description":"Lines told in combat rounds.",
           "type": "object",
           "properties": {
             "player_hit": {"description":"Told when the player's attack hits.",
@@ -1972,7 +1972,7 @@
         "key": {
           "$ref": "action.schema.json#/$defs/Key"
         },
-        "name": {"description":"Text key of its display name.",
+        "name": {"description":"The words for its display name.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "requirement": {"description":"Its display requirement text.",
@@ -2011,11 +2011,11 @@
             "properties": {
               "name": {
                 "$ref": "text.schema.json#/$defs/TextKey",
-                "description": "Text key of this rank's name."
+                "description": "The words for this rank's name."
               },
               "reached": {
                 "$ref": "text.schema.json#/$defs/TextKey",
-                "description": "Text key of the line for reaching this rank."
+                "description": "The words for the line for reaching this rank."
               }
             },
             "required": [
@@ -2065,7 +2065,7 @@
         "key": {
           "$ref": "action.schema.json#/$defs/Key"
         },
-        "name": {"description":"Text key of its name.",
+        "name": {"description":"The words for its name.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "fact": {"description":"The player Boolean knowledge fact it maps to.",
@@ -2246,7 +2246,7 @@
               "type": "integer",
               "minimum": 1
             },
-            "narration": {"description":"Text keys told at each stage of scavenging.",
+            "narration": {"description":"Lines told at each stage of scavenging.",
               "type": "object",
               "properties": {
                 "carrying": {"description":"Shown on a member's entry while it is carrying an item to the nest.",
@@ -2296,13 +2296,13 @@
             "flight_fare": {"description":"Must be 0. Nothing reads it.",
               "const": 0
             },
-            "narration": {"description":"Text keys told as the pack fights and flees.",
+            "narration": {"description":"Lines told as the pack fights and flees.",
               "type": "object",
               "properties": {
                 "helper_joined": {"description":"Told when another member joins a fight already under way.",
                   "$ref": "text.schema.json#/$defs/TextKey"
                 },
-                "enemy_fled": {"description":"Text key per exit direction, told when a member flees through that exit. Every direction leading out of an area room needs one.",
+                "enemy_fled": {"description":"The words per exit direction, told when a member flees through that exit. Every direction leading out of an area room needs one.",
                   "type": "object",
                   "propertyNames": {
                     "pattern": "^(north|south|east|west|up|down)$"
@@ -2341,7 +2341,7 @@
               "type": "integer",
               "minimum": 1
             },
-            "narration": {"description":"Text key per exit direction, told when the member flees that way. Every direction leading out of an area room needs one.",
+            "narration": {"description":"The words per exit direction, told when the member flees that way. Every direction leading out of an area room needs one.",
               "type": "object",
               "propertyNames": {
                 "pattern": "^(north|south|east|west|up|down)$"
@@ -2527,10 +2527,10 @@
         "key": {
           "$ref": "action.schema.json#/$defs/Key"
         },
-        "name": {"description":"Text key of the name of the room this structure becomes.",
+        "name": {"description":"The words for the name of the room this structure becomes.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
-        "description": {"description":"Text key of the description of the room this structure becomes.",
+        "description": {"description":"The words for the description of the room this structure becomes.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "variants": {"description":"Alternative descriptions for the built room, shown when specific conditions hold.",
@@ -2601,16 +2601,16 @@
         "key": {
           "$ref": "action.schema.json#/$defs/Key"
         },
-        "others": {"description":"Text key of the line every reader but the target reads.",
+        "others": {"description":"The words for the line every reader but the target reads.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "to": {"description":"The forms with a target.",
           "type": "object",
           "properties": {
-            "others": {"description":"Text key for the other readers.",
+            "others": {"description":"The words the other readers see.",
               "$ref": "text.schema.json#/$defs/TextKey"
             },
-            "you": {"description":"Text key for the target.",
+            "you": {"description":"The words the target sees.",
               "$ref": "text.schema.json#/$defs/TextKey"
             }
           },
@@ -2706,7 +2706,7 @@
           "maximum": 2147483647,
           "description": "Amount added to or subtracted from the pool on each tick."
         },
-        "name": {"description":"Text key of its name.",
+        "name": {"description":"The words for its name.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "narration": {"description":"Text told as the status is applied, ticks and ends.",

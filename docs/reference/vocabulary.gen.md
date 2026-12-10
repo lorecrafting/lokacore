@@ -56,11 +56,11 @@ Fails a quest with an outcome.
 
 ### `population.suppress`
 
-Suppress one authored population plan for duration logical seconds from this accepted fact-change cause, preserving current members and closing its current encounter.
+Suppress one authored population plan for duration game seconds from this accepted fact-change cause, preserving current members and closing its current encounter.
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| duration | integer | yes | How long, in logical seconds. |
+| duration | integer | yes | How long, in game seconds. |
 | plan | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The population plan to suppress. |
 
 ### `status.apply`
@@ -162,11 +162,11 @@ NPC emotes: an NPC performs an emote from the cartridge's table. The one emoting
 
 ### `fact.stamp`
 
-Writes the delivery's logical time into an int fact (no maximum, minimum absent or at most 0) at the subject a fact.assign step writes at, as a fact.assign.
+Writes the delivery's game time into an int fact (no maximum, minimum absent or at most 0) at the subject a fact.assign step writes at, as a fact.assign.
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| fact | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The int fact that receives the delivery's logical time. |
+| fact | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The int fact that receives the delivery's game time. |
 | item | [DefinitionRef](source-kinds.gen.md#definitionref) |  | As fact.assign item. |
 | npc | [DefinitionRef](source-kinds.gen.md#definitionref) |  | As fact.assign npc. |
 
@@ -859,8 +859,8 @@ One option the player can pick in a conversation: its button text, the line it t
 | accept | [DefinitionRef](source-kinds.gen.md#definitionref) |  | A quest of this cartridge the choice activates. |
 | asked | `true` |  | The Book dims this choice once taken; it stays usable. Lowered to the fact <dialogue>_<choice>_asked, a step that sets it and asked_when. |
 | availability | object |  | Time limits on offering the choice. |
-| availability.from | [LogicalTime](source-kinds.gen.md#logicaltime) |  | First logical time the choice is offered. |
-| availability.through | [LogicalTime](source-kinds.gen.md#logicaltime) |  | Last logical time the choice is offered, inclusive. |
+| availability.from | [LogicalTime](source-kinds.gen.md#logicaltime) |  | First game time the choice is offered. |
+| availability.through | [LogicalTime](source-kinds.gen.md#logicaltime) |  | Last game time the choice is offered, inclusive. |
 | check | [Check](source-kinds.gen.md#check) |  | An opposed check made when chosen. |
 | escort | object |  | Starts, rejoins or completes an escort: npc names the NPC who follows the player. start and rejoin keep the conversation going; complete finishes the dialogue's quest. |
 | escort.npc | [Key](source-kinds.gen.md#key) | yes | A bound NPC role. |
@@ -870,12 +870,12 @@ One option the player can pick in a conversation: its button text, the line it t
 | hand_over | object |  | The item role the actor gives to an npc role. |
 | hand_over.item | [Key](source-kinds.gen.md#key) | yes | The item role given. |
 | hand_over.to | [Key](source-kinds.gen.md#key) | yes | The npc role receiving it. |
-| label | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of the option. |
+| label | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the option. |
 | lesson_payment | object |  | An amount of a resource the actor pays for a lesson. |
 | lesson_payment.amount | integer | yes | How much. |
 | lesson_payment.resource | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The resource paid. |
 | lesson_payment.to | [Key](source-kinds.gen.md#key) | yes | The npc role paid. |
-| narration | [TextKey](source-kinds.gen.md#textkey) | yes | Text key of what the actor reads on choosing. |
+| narration | [TextKey](source-kinds.gen.md#textkey) | yes | The words for what the actor reads on choosing. |
 | narration_variants | [TextVariants](source-kinds.gen.md#textvariants) |  | Other lines read on choosing, each used while its condition holds. |
 | once | `true` |  | This choice goes away once taken: lowered to the fact <dialogue>_<choice>_done, a step that sets it and a policy that needs it unset. |
 | order | integer |  | Where this choice is listed, lowest first; choices without one come after, and ties are sorted by key. |

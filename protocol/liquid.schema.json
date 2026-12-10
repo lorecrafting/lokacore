@@ -83,7 +83,7 @@
         "key": {
           "$ref": "action.schema.json#/$defs/Key"
         },
-        "name": {"description":"Text key of its name.",
+        "name": {"description":"The words for its name.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "unit_label": {"description":"Its unit label.",

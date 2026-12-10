@@ -42,10 +42,10 @@
         "action": {"description":"Key of the scripted action that boards this transport. It must be a use_transport action on inspectable details taking route and quoted_fare.",
           "$ref": "action.schema.json#/$defs/Key"
         },
-        "name": {"description":"Text key for the boarding action and its offer label.",
+        "name": {"description":"The words for the boarding action and its offer label.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
-        "narration": {"description":"Text key told when the player makes the passage.",
+        "narration": {"description":"The words told when the player makes the passage.",
           "$ref": "text.schema.json#/$defs/TextKey"
         }
       },

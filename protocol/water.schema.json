@@ -90,14 +90,14 @@
           "minimum": 0,
           "maximum": 2147483647
         },
-        "duration": {"description":"Logical time units a character can stay under before drowning; at least 1.",
+        "duration": {"description":"Game time units a character can stay under before drowning; at least 1.",
           "type": "integer",
           "minimum": 1
         },
-        "warning": {"description":"Text key of the warning shown before going under.",
+        "warning": {"description":"The words for the warning shown before going under.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
-        "drowned": {"description":"Text key of the line told when the character drowns.",
+        "drowned": {"description":"The words for the line told when the character drowns.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
         "routes": {"description":"The surface and bottom room pairs; entering water at a surface moves to its bottom.",
@@ -184,7 +184,7 @@
         "remaining_seconds"
       ],
       "additionalProperties": false,
-      "description": "Confirmed deadline, logical time remaining and real seconds rounded up from the authored elapsed rate. Presentation never advances or renews the deadline.",
+      "description": "Confirmed deadline, game time remaining and real seconds rounded up from the authored elapsed rate. Presentation never advances or renews the deadline.",
       "examples": [
         {
           "deadline": 70800,
