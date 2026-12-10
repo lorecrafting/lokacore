@@ -15,7 +15,7 @@ export { authorSeam };
 const MARK = /(?<![\p{L}\p{N}])~(?![\p{L}\p{N}])/gu;
 const RULED = { textDecorationLine: type.named.textDecorationLine }; // a name's underline, solid
 const gap = (i: number) => (
-  <Text key={`unwritten${i}`} style={RULED} accessibilityLabel="unwritten">
+  <Text key={`unwritten${i}`} style={RULED} role="img" accessibilityLabel="unwritten">
     {'\u00a0\u00a0\u00a0\u00a0'}
   </Text>
 );
