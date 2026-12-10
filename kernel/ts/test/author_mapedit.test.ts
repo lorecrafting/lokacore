@@ -1,4 +1,4 @@
-// size: allow 676, one scaffolded cartridge the tests edit in turn and the last undoes; a split needs a second scaffold
+// size: allow 690, one scaffolded cartridge the tests edit in turn and the last undoes; a split needs a second scaffold
 // The editor map's edits (kernel/ts/play/mapedit.ts) through the real write routes
 // (play/write.ts) and the real `mix loka.new`, on one scaffolded cartridge the tests edit in turn;
 // the last one undoes every gesture. Expected files are written by hand.
@@ -635,6 +635,20 @@ test("New counts only the kind's own file as made, not a capability merge into c
   );
   assert.match(await made((n) => ['cartridge.json', `skills/${n}.json`]), /^skill_\d+$/);
   assert.equal(await made(() => ['outline.json'], 'outline'), 'outline'); // a root file has no folder
+  // Breaks (loka-hcnlh.136): a cutscene's room not sent as /new's `from`, or a from sent with none.
+  const sent: object[] = [];
+  const io = {
+    post: async (_: string, b: object) => (
+      sent.push(b),
+      { ok: true, told: { files: ['scenes/c.json'] } }
+    ),
+  };
+  await create(io as unknown as Io, 'cutscene', [], [], '', 'hall');
+  await create(io as unknown as Io, 'cutscene', [], []);
+  assert.deepEqual(
+    sent.map((b: any) => b.from),
+    ['hall', undefined],
+  );
   // Breaks: matching `<name>.json`, when a single-file kind's starter writes resources.json
   assert.match(
     await made(() => ['cartridge.json', 'resources.json'], 'resources'),

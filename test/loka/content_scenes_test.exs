@@ -163,6 +163,42 @@ defmodule Loka.ContentScenesTest do
               ]}
   end
 
+  # Breaks (loka-hcnlh.136): an `entered` trigger refused, its short room left unexpanded (the
+  # loader rejects it), an unknown room or an outcome beside it admitted, or two scenes on one room.
+  test "an entered scene names one room, expanded, and nothing else", %{tmp_dir: dir} do
+    s = Map.put(src("scenes/bell_rung.json"), "on", %{"entered" => "village_green"})
+    room = %{"cartridge_id" => "scene_sampler", "cartridge_version" => "0.0.1"}
+    assert {:ok, out, []} = compile(dir, %{"scenes/bell_rung.json" => s})
+
+    assert JSON.decode!(out)["cartridge"]["scenes"]["scene_sampler@0.0.1:scene/bell_rung"]["on"] ==
+             %{"entered" => Map.merge(room, %{"kind" => "room", "key" => "village_green"})}
+
+    # only a modal scene's on: a dialogue choice keyed `entered` still has its short refs expanded
+    bram = src("dialogues/bram.json")
+    {leave, choices} = Map.pop(bram["choices"], "leave")
+    bram = %{bram | "choices" => Map.put(choices, "entered", leave)}
+    assert {:ok, _, _} = compile(Path.join(dir, "choice"), %{"dialogues/bram.json" => bram})
+
+    for {on, path, code, data} <- [
+          {%{"entered" => "nowhere"}, ".on.entered", "UNRESOLVED_REFERENCE",
+           %{"target" => "scene_sampler@0.0.1:room/nowhere"}},
+          {%{"entered" => "village_green", "outcome" => "carry"}, ".on", "SCHEMA_VIOLATION", %{}}
+        ] do
+      assert compile(Path.join(dir, path), %{"scenes/bell_rung.json" => %{s | "on" => on}}) ==
+               {:error, [d(code, "scenes/bell_rung" <> path, data)]}
+    end
+
+    assert compile(Path.join(dir, "two"), %{
+             "scenes/bell_rung.json" => s,
+             "scenes/bell_echo.json" => s
+           }) ==
+             {:error,
+              [
+                d("DUPLICATE_DEFINITION", "scenes/bell_echo.on"),
+                d("DUPLICATE_DEFINITION", "scenes/bell_rung.on")
+              ]}
+  end
+
   # Breaks: a scene end not derived into its story point's outcomes, an end outcome a choice
   # already claims, one fact assigned twice at scene end, or a scene-reached point key whose
   # story_point_<key> fact overflows a Key (53 characters), loads.

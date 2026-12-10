@@ -63,9 +63,8 @@ defmodule Loka.Content.Starters do
     {:bad_area, file} -> {:error, "#{file} needs a rooms object: fix it first"}
   end
 
-  defp build(dir, {kind, name, from, area, own}, {caps, needs, make}, hook, up) do
-    with {:ok, context} <- context(dir, needs, area),
-         {:ok, context} <- placed(context, dir, kind, name, from, own) do
+  defp build(dir, {kind, name, from, _, own} = s, {caps, needs, make}, hook, up) do
+    with {:ok, context} <- placed(dir, needs, s) do
       files =
         make.(name, context)
         |> owned(dir, own, up)
@@ -73,7 +72,7 @@ defmodule Loka.Content.Starters do
         |> kept_lines(dir, kind)
         |> with_layout(dir, context, name)
 
-      put(dir, files, if(from, do: nil, else: own), hook)
+      put(dir, files, if(is_tuple(from), do: nil, else: own), hook)
     end
   end
 
@@ -164,8 +163,11 @@ defmodule Loka.Content.Starters do
   # An abstract room is no place: layout.json has no row for it (the compiler refuses one).
   defp places(rooms), do: for({k, r} <- rooms, !match?(%{"abstract" => true}, r), do: k)
 
-  defp placed(context, dir, kind, name, from, own) do
-    with :ok <- new_room(dir, kind, name, context, own), do: joined(context, name, from)
+  defp placed(dir, needs, {kind, name, from, area, own}) do
+    with {:ok, context} <- context(dir, needs, area),
+         :ok <- new_room(dir, kind, name, context, own),
+         {:ok, c} <- joined(context, name, from),
+         do: {:ok, Parts.entering(c, dir, own)}
   end
 
   # A rerun finds its own file; another file holding the room would be a duplicate definition.
@@ -176,6 +178,7 @@ defmodule Loka.Content.Starters do
   end
 
   defp joined(context, _, nil), do: {:ok, context}
+  defp joined(context, _, room) when is_binary(room), do: Parts.in_room(context, room)
 
   defp joined(context, name, {room, way}) do
     back = Barriers.opposite(way)

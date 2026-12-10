@@ -184,7 +184,8 @@ What the compiler checks (`lib/loka/content/*.ex` moduledocs; codes in
   a dialogue choice are `RESERVED_FACT` (at the fact, `actions/nap.outcomes.success.steps[0].fact`);
   reading it is allowed;
 - scenes: each `on.story_point` resolves and its `on.outcome` names one of that point's
-  keys; every narrate text is catalogued (`UNRESOLVED_REFERENCE`, data.target the full
+  keys; an `on.entered` room resolves (short key expanded) and stands alone (SCHEMA_VIOLATION at
+  `.on` beside an outcome); every narrate text is catalogued (`UNRESOLVED_REFERENCE`, data.target the full
   story-point reference string, outcome key or text key). Steps must be narrate×n
   (n ≥ 1), await_ack, end: the first misplaced `.steps[i].type` is SCHEMA_VIOLATION
   with data.error `not_in_enum`; closed SceneStep schema rejects unknown step types

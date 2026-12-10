@@ -1,3 +1,4 @@
+// size: allow 530, the scene rows', pages' and trigger's cases share one mocked /source and /restructure harness
 // A scene's rows in Build (slice 5.2, scene-structure-rulings §1, §3-§5): `.scene` line acts and
 // `.cut` page acts through one /restructure on the shown bytes, a refused act greyed with why and
 // sending nothing, a modal trigger's switch and the op's Undo.
@@ -333,6 +334,27 @@ function trigger(on: object, t: object, ns: object[]) {
 }
 const lit = (x: any) => x?.props.accessibilityState?.selected;
 const wrote = () => sent.map(([, b]) => b.ops[0].value);
+
+// Breaks (F9.2, loka-hcnlh.136): the trigger not saying when the scene plays, in words per kind
+test('the trigger says when the scene plays', () => {
+  const says = (all: any[]) =>
+    all.find((x) => x.type === 'Text' && /^Plays when: /.test(x.props.children))?.props.children;
+  assert.equal(says(trigger({ start: true }, {}, [])), 'Plays when: the world starts');
+  assert.equal(says(trigger({ entered: 'hall' }, {}, [])), 'Plays when: the player enters hall');
+  const sp = [{ ref: 'story_point/p', kind: 'story_point' }];
+  assert.equal(
+    says(trigger({ story_point: 'p', outcome: 'b' }, { points: { p: ['b'] } }, sp)),
+    'Plays when: p reaches b',
+  );
+  assert.equal(
+    says(trigger({ action: 'pull', room: 'hall', detail: 'lever', outcome: 'success' }, {}, [])),
+    'Plays when: pull succeeds',
+  );
+  assert.equal(
+    says(trigger({ quest: 'q', outcome: 'failed' }, { named: { q: [] } }, [])),
+    'Plays when: q is failed',
+  );
+});
 
 // Breaks: a value pick writing another point's offer, an outcome pick writing another point, the
 // lit kind or value not lit or drawn like the rest (not Map's selected box: the action fill, its
