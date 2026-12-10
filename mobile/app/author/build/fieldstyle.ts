@@ -10,11 +10,13 @@ export const MARKED = {
 } as const;
 export const NOTE = { ...type.label, color: ink('warning') };
 export const CAPTION = { ...type.label, color: ink('dim') };
-export const FIELD = {
-  width: '100%',
-  borderBottomWidth: size.rule,
-  borderColor: ink('action'),
-} as const;
+/** A typed field's rule, at a touch target's height (audit F13.3). */
+export const RULED = {
+  minHeight: size.touch, // mutate-skip: layout
+  borderBottomWidth: size.rule, // mutate-skip: layout
+  borderColor: ink('action'), // mutate-skip: layout
+};
+export const FIELD = { width: '100%', ...RULED } as const;
 export const WORDS = { save: 'Save', cancel: 'Cancel' }; // placeholders: the owner writes these
 export const CHOICE = {
   ...type.control,

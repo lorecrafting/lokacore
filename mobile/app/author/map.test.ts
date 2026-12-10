@@ -310,7 +310,7 @@ test('a drag, pinch or zoom redraws only the drawing; a level step redraws the B
   press('Level down');
 });
 
-test('on a phone the drawing leaves the selection bar inside the half-height sheet; docked it stays square', async () => {
+test('on a phone the drawing leaves the selection bar inside the half-height sheet; docked, inside the window', async () => {
   Object.assign(globalThis, { innerWidth: 390, innerHeight: 844 });
   // the grip, Back, the title and the controls over it; the bar's rule, gap, words and acts under it
   // measured in the 390x844 web Book: the sheet is 399.5 high from y 444.5; 153 above the ground, 67
@@ -330,7 +330,8 @@ test('on a phone the drawing leaves the selection bar inside the half-height she
   tall('book', 799);
   tall('bar', 67);
   Object.assign(globalThis, { innerWidth: 1152, innerHeight: 800 }); // DOCK.at: docked from here
-  assert.equal(ground().props.style.maxHeight, undefined);
+  // Breaks: a dragged-wide Map pane (audit F14.1) draws a square taller than the window, the bar under it
+  assert.equal(ground().props.style.maxHeight, 799 - 153 - 67);
   Object.assign(globalThis, { innerWidth: undefined, innerHeight: undefined });
 });
 

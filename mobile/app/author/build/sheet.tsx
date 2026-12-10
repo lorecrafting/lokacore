@@ -1,17 +1,16 @@
 // The sheet stack's host (docs/system/book-ui.md#author-mode; design §5): the registry of sheet
 // kinds, the frame with its breadcrumb and Back, and the scrolled body. Build.tsx owns the stack.
 import { useRef, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { focusTitle } from '../../book/title.ts';
 import { motion, size, space, type } from '../../book/tokens.ts';
 import { ink, type Builder } from './build.ts';
 import { hint, note } from './note.tsx';
 import { openSource } from './source.ts';
+import { DOCK, usePane } from './pane.tsx';
 
 const WORDS = { close: 'Back', grow: 'Full height', shut: 'Close' };
-/** From `at` (the page column and half of it again; book-ui.md, Wide layout) a sheet docks beside
- * the Book instead of rising over it, and the notebook column opens; both are `width` wide. */
-export const DOCK = { at: size.column + size.column / 2, width: size.column / 2 };
+export { DOCK }; // pane.tsx's: where a sheet docks, and how wide
 
 /** Sheet kinds by the id's head (`room:cellar` is `room` with `cellar`); `back`, the id Back shows
  * in this sheet's place instead of closing it (the Flow walk's trail); `file`, the source file its
@@ -202,10 +201,10 @@ export function Grip({
  * phone it rises over the Book to half height, full on a drag up, modal; from DOCK.at it docks
  * beside the Book, which stays playable. It slides in, and cuts in under reduced motion (§5). */
 export function Frame({ open, saved, back }: Stack & { back: () => void }) {
-  const docked = useWindowDimensions().width >= DOCK.at;
+  const [ids, titles] = [open.sheets!, open.sheets!.map(titled)];
+  const [docked, width, edge] = usePane(open.notebook !== undefined, ids.at(-1) === 'map');
   const [full, grow] = useState(false);
   [raise.full, raise.on] = [() => grow(true), full]; // docked, the sheet ignores full
-  const [ids, titles] = [open.sheets!, open.sheets!.map(titled)];
   return (
     <View
       role="dialog"
@@ -214,12 +213,12 @@ export function Frame({ open, saved, back }: Stack & { back: () => void }) {
       style={[
         { backgroundColor: ink('card'), borderColor: ink('line') },
         docked
-          ? { width: DOCK.width, borderLeftWidth: size.rule }
+          ? { width, borderLeftWidth: size.rule }
           : { ...FLOAT, height: full ? '100%' : '50%', borderTopWidth: size.rule },
         slide(docked ? 'side' : 'up'),
       ]}
     >
-      {docked ? null : <Grip full={full} grow={grow} back={back} />}
+      {docked ? edge : <Grip full={full} grow={grow} back={back} />}
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md }}>
         {act(WORDS.close, back)}
         <Text style={{ ...type.small, color: ink('dim'), flexShrink: 1 }} /* mutate-skip: layout */>

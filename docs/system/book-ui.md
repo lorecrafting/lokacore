@@ -1084,12 +1084,16 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     read only, nothing in it pressable.
   - **Two layouts** (ruling 7). Where the window holds the full page column with a docked sheet
     beside it (the page column and half of it again), the sheet docks at the Book's right edge,
-    half a page column wide, not modal, and the Book beside it keeps its full column, unless
+    not modal, as wide as the Book's full column leaves it, from half a page column up to a
+    widest (audit F14.1; the Map is wider, under Wide layout), and the Book beside it keeps its full column, unless
     the notebook column is open too (Wide layout below), and stays playable. In a narrower window it rises over the Book's lower half, modal, with a grip (a
     button named `Full height`, expanded when full): a drag up makes it full height, a drag down
     from full halves it, from half closes it as Back does, and a tap or Enter toggles the height.
     A sheet slides in from the side it docks on (from below on a phone); under reduced motion it
-    cuts in. Closing never animates.
+    cuts in. Closing never animates. In both, every control is a touch target, a typed field's rule
+    stays inside the sheet with the same inset on either side, the foot's Delete stands clear of
+    `Referred to by`, and a long sheet scrolls to its last control, at either height, clear of the
+    cues (audit F13.3, F13.4, F14.2).
   - **Wide layout** (6.5a, ruling 7). The breakpoint is Two
     layouts' (`DOCK.at`, the page column and half of it again; no other). From it:
     - **Notebook column.** The strip's `Notebook` opens the notebook as a column docked at the
@@ -1105,6 +1109,11 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       at most a page column wide: with both open in a window under two page columns it narrows,
       down to half a page column (a phone's width) at the breakpoint, and lays out as on a phone
       of that width. It stays playable, links and walk keys included.
+    - **Map pane.** Docked, the map sheet is a pane half the free width (the window less an open
+      notebook column) or wider: its left edge is a separator named `Map width`. A drag moves it,
+      and so do the Left and Right keys, a touch target's width a press, out until the Book keeps
+      half a page column (a phone's width). The width holds for the session only: nothing writes it, and a
+      reload starts at half again (audit F14.1).
     - **Crossing the breakpoint.** Narrowing closes the column (a focus inside it goes to
       `Notebook`); open sheets stay and rise over the Book. Widening opens nothing.
     - Below the breakpoint nothing changes: the Notebook is a sheet and every sheet rises over

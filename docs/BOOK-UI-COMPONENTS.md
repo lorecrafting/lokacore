@@ -292,9 +292,12 @@ three) `type.control` in `action`, each a touch target in both axes, no border o
 and notices (Held, not undone, couldn't keep your place) `type.small` in `warning`. While `Building…` shows, the Book under the strip is drawn at `opacity.disabled`. The Build map's control name (F3.3): `type.label` in `dim`, filling the controls row's left. The Checks
 sheet: `card` paper, rows `type.small` with `space.md` sides; a row that goes somewhere is a touch
 target tall in `action`, a plain row and `Nothing to check.` `fg` with `space.md` padding. Builder
-sheets (2.1): `card` paper; docked, half a `size.column` wide with a `size.rule` `line` rule on its
+sheets (2.1): `card` paper; docked, the window less the Book's `size.column` wide, from half a
+`size.column` up to 480 px (audit F14.1), with a `size.rule` `line` rule on its
 Book side, from a window `size.column` and a half wide (so the Book keeps its full column, the
-notebook column aside, and the sheet is about a phone's width); on a phone, absolute over the Book's lower half or all of it, a
+notebook column aside, and the sheet is at least about a phone's width); the docked Map pane's
+`Map width` edge is a touch-target square astride that rule, drawn as a `size.touch` tall bar four
+`size.rule` wide in `line`, a press of Left or Right moving it `size.touch`; on a phone, absolute over the Book's lower half or all of it, a
 `size.rule` `line` rule on top, no scrim. The notebook column (6.5a): the docked sheet's look
 mirrored, its `size.rule` `line` rule on its right (Book) side; `Close` is Back's act. The sheet
 foot's path (6.5a) is an act (`type.small` in `action`, a touch target tall); its refusal line
@@ -320,7 +323,9 @@ link in Build: the unwritten line's look (a `size.rule` `line` rule, its field n
 a field's name `type.label` in `dim`; fold names, `Add…` and its field names, Remove, On/Off, Move
 up, Copy, Add item and every option or branch button are acts; a required constant's value
 `type.small` `fg`; the typed fields and the map's Key field as the Area field, shrinking to the
-free width (`minWidth: 0` in a row) so the rule never runs past the sheet. Contents' file names
+free width (`minWidth: 0` in a row) so the rule never runs past the sheet; every ruled field is
+`size.touch` tall, and a top-level block stops `space.md` short of the sheet's right edge as of its
+left (audit F13.3, F14.2). Contents' file names
 are acts, wrapping in a Room sheet row under their kind's row. `Add mechanic…` and its allowed
 names are acts; a greyed row (in either list) is a touch target tall with no border or fill, its name
 `type.control` in `dim` and its reason `type.label` beneath, in `action` when the row can be
@@ -342,7 +347,7 @@ wrapping whole, a touch target tall; a variant's row only `See as`, an act. The 
 Builder 4.2: the strip's `Map` is a strip button. The Build map sheet's rows are Room sheet rows;
 its controls row is right-aligned, each glyph an act, a disabled one `type.control` in `dim`. The
 drawing: the sheet's full width on `card` paper with a `size.rule` `line` frame, square, but never
-so tall that the selection bar falls below a phone's sheet, at half height or full. A room box is the map's cell
+so tall that the selection bar falls below the sheet: a phone's at half height or full, a docked one at the window's height. A room box is the map's cell
 box at the zoom, `card` fill, a `size.rule` border in `dim`, its key `type.label` `fg` centred; a
 selected box is `action` filled, its key in `bg`. The current room's ring is Map's: a
 `size.speechBar` border in `action`, in `fg` on a selected box so the ring still shows. An exit is a
@@ -422,7 +427,8 @@ key a selected act. A reader's heading is the field caption (`type.label` `dim`)
 report, wrapping whole. Headings and lines start at the sheet's text edge (a row's `space.md`), a
 nested line `space.md` more per depth. A table row is Combat's (Builder 2.4): cells joined by ` · `,
 the header row `dim`, no columns. The sheet foot: the path with `space.md`
-padding, after the body (an act since 6.5a, above). Why's `Full report` is a selected act while open, its JSON one `type.small`
+padding, after the body; on the Room sheet the foot's Delete stands `space.page` from `Referred to
+by` (audit F14.2) (an act since 6.5a, above). Why's `Full report` is a selected act while open, its JSON one `type.small`
 `fg` line wrapping whole. A Step rule row is a Room sheet row: its ref an act, its verdict `type.small`,
 `fg`, or `danger` when the rule did not fire (with no sheet, one reader line). The sheet head (loka-hcnlh.71)
 is Room sheet rows: the ref (or path) and the counts `type.small` `dim` at every count, the unreached line `type.small`

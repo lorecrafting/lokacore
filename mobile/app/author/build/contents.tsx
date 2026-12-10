@@ -5,8 +5,9 @@
 import { Text, TextInput, View } from 'react-native';
 import NEW from '../../../../kernel/ts/play/new.json' with { type: 'json' };
 import { create, NAMED, nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
-import { size, space, type } from '../../book/tokens.ts';
+import { space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
+import { RULED } from './fieldstyle.ts';
 import { known } from './room.tsx';
 import { inRow, io, refusal, row, run } from './roomedit.tsx';
 import { act, sheets } from './sheet.tsx';
@@ -152,7 +153,7 @@ const kindRows = (kind: string) => [
         placeholder={kind}
         defaultValue={names.get(kind)}
         onChangeText={(v) => void names.set(kind, v)}
-        style={{ ...inRow, flex: 1, borderBottomWidth: size.rule, borderColor: ink('action') }} // mutate-skip: layout; ruled as the Room sheet's Move field
+        style={{ ...inRow, flex: 1, ...RULED }} // mutate-skip: layout; ruled as the Room sheet's Move field
       />
     ) : null}
     {act(WORDS.new(kind), () => void made(kind))}

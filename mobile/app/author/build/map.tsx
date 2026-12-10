@@ -320,7 +320,7 @@ export const measured = (part: keyof typeof tall) => (e: Layout) => {
   paint();
 };
 const GROUND = {
-  aspectRatio: 1, // mutate-skip: layout, a square ground (capped by height on a phone)
+  aspectRatio: 1, // mutate-skip: layout, a square ground (capped by the height it has)
   overflow: 'hidden',
   borderWidth: size.rule,
   borderColor: ink('line'),
@@ -328,7 +328,8 @@ const GROUND = {
 } as object;
 
 /** The level's exits and rooms, once the ground has a size. A component: a gesture redraws only it.
- * On a phone it is never so tall that the selection bar falls below the sheet, half or full height. */
+ * It is never so tall that the selection bar falls below the sheet: half or full height on a phone,
+ * the window's height docked. */
 function Drawing({ drawn }: { drawn: map.MapRoom[] }) {
   const [, bump] = useState(0); // mutate-skip: any start value redraws the same
   paint = () => bump((n) => n + 1);
@@ -345,15 +346,13 @@ function Drawing({ drawn }: { drawn: map.MapRoom[] }) {
       onPointerMove={move as never}
       onPointerUp={lift as never}
       onPointerCancel={((e: Pe) => lift(e, true)) as never}
-      style={
-        window.width >= DOCK.at
-          ? GROUND
-          : {
-              ...GROUND,
-              maxHeight:
-                (tall.book || window.height - STRIP) * (raise.on ? 1 : 0.5) - CHROME - tall.bar,
-            }
-      }
+      style={{
+        ...GROUND,
+        maxHeight:
+          (tall.book || window.height - STRIP) * (raise.on || window.width >= DOCK.at ? 1 : 0.5) -
+          CHROME -
+          tall.bar,
+      }}
     >
       {s && drawn.map((r) => room(s, r))}
       {s && lines(s, drawn)}

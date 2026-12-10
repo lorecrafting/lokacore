@@ -1,5 +1,6 @@
-// npm run test:build, second file (tests/build.ts is at its size limit): the phone layout the
-// pre-walk found (loka-hcnlh.103), in stable Chrome at 390 px on the same showcase copy. Read only.
+// npm run test:build, second file (tests/build.ts is at its size limit): the layout cases, the phone's
+// the pre-walk found (loka-hcnlh.103) and the wide one's (audit F13, F14), in stable Chrome on the
+// same showcase copy. Read only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
@@ -85,3 +86,121 @@ test('a reload brings the sheet back where it was scrolled', LONG, async () => {
   await p.waitForFunction(`(${top})()?.scrollTop === 300`, undefined, { timeout: 15_000 });
   await p.close();
 });
+
+/** The open sheets' controls under a touch target (size.touch, 44 px) on either side. */
+const small = (p: Page) =>
+  p.evaluate(() =>
+    [
+      ...document.querySelectorAll(
+        '[role=dialog] :is([role=button], [role=switch], input, textarea)',
+      ),
+    ]
+      .map(
+        (e) => [e.getAttribute('aria-label') || e.textContent, e.getBoundingClientRect()] as const,
+      )
+      .filter(([, r]) => r.width > 0 && (r.width < 44 || r.height < 44))
+      .map(([name, r]) => `${name} ${r.width}x${r.height}`),
+  );
+const wide = (p: Page) => sheet(p).evaluate((e) => Math.round(e.getBoundingClientRect().width));
+
+// Breaks (audit F14.1, F14.2; book-ui.md Wide layout): the docked sheet kept at 384 when the Book's
+// full column leaves it 480, or kept at 480 once the notebook column takes the room; a field's rule
+// running to the window's edge instead of stopping a space.md (8) short of the sheet's; Delete set an
+// act's gap (8) from "Referred to by" instead of a page margin (24); a field under 44 px tall (F13.3).
+test(
+  'a docked sheet widens to 480 beside the full column; its fields and Delete fit',
+  LONG,
+  async () => {
+    const p = await book(1280);
+    await palette(p, 'crossroads_inn');
+    assert.equal(await wide(p), 480, '1280 less the 768 column, at most 480');
+    const by = (await sheet(p).getByRole('button', { name: 'Referred to by' }).boundingBox())!;
+    const drop = (await sheet(p)
+      .getByRole('button', { name: /^Delete crossroads_inn/ })
+      .boundingBox())!;
+    assert.ok(
+      by.x - (drop.x + drop.width) >= 24,
+      `Delete ends ${by.x - drop.x - drop.width} px short`,
+    );
+    await sheet(p).getByRole('button', { name: 'Fields' }).click();
+    await sheet(p).locator('input').first().waitFor();
+    const edge = await sheet(p).evaluate((e) => e.getBoundingClientRect().right);
+    const rules = await sheet(p)
+      .locator('input')
+      .evaluateAll((all) => all.map((e) => e.getBoundingClientRect().right));
+    assert.ok(rules.length > 0, `${rules.length} fields`);
+    assert.deepEqual(
+      rules.filter((r) => r > edge - 8),
+      [],
+      `the sheet ends at ${edge}`,
+    );
+    assert.deepEqual(await small(p), []);
+    await p.getByRole('button', { name: 'Notebook' }).click();
+    assert.equal(
+      await wide(p),
+      384,
+      '1280 less the 384 notebook column leaves less than the 768 column',
+    );
+    await p.close();
+  },
+);
+
+// Breaks (audit F14.1, F13.3): the Map docked at a sheet's 384 instead of half the free width (640);
+// its edge not a named, keyed, dragged separator, or a drag past the Book's half column (1280 less
+// 384); a map control under a touch target.
+test('the docked Map takes half the width, and its edge moves by key and drag', LONG, async () => {
+  const p = await book(1280);
+  await p.getByRole('button', { name: 'Map', exact: true }).first().click();
+  const edge = p.getByRole('separator', { name: 'Map width' });
+  await edge.waitFor();
+  assert.equal(await wide(p), 640);
+  await edge.focus();
+  await p.keyboard.press('ArrowLeft');
+  assert.equal(await wide(p), 640 + 44, 'a key moves it a touch target');
+  const at = (await edge.boundingBox())!;
+  await p.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+  await p.mouse.down();
+  await p.mouse.move(at.x - 600, at.y + at.height / 2, { steps: 5 });
+  await p.mouse.up();
+  assert.equal(await wide(p), 1280 - 384, 'dragged far left, the Book keeps half its column');
+  assert.deepEqual(await small(p), []);
+  await p.close();
+});
+
+// Breaks (audit F13.3): a Room sheet or Fields control under 44 px on a phone (the fields were 20).
+test('at 390 every Room sheet and Fields control is a touch target', LONG, async () => {
+  const p = await book(390);
+  await palette(p, 'crossroads_inn');
+  await sheet(p).getByRole('button', { name: 'Referred to by' }).waitFor();
+  assert.deepEqual(await small(p), []);
+  await sheet(p).getByRole('button', { name: 'Fields' }).click();
+  await sheet(p).locator('input').first().waitFor();
+  assert.deepEqual(await small(p), []);
+  await p.close();
+});
+
+// Breaks (audit F13.4, loka-hcnlh.62, not reproduced here): a long sheet's last control below the
+// window or under the cues, so no scroll reaches it, at half height or full, at 390x844.
+test(
+  "a long sheet's last control can be scrolled to and pressed, half and full",
+  LONG,
+  async () => {
+    const p = await book(390);
+    await p.setViewportSize({ width: 390, height: 844 });
+    await palette(p, 'crossroads_inn');
+    await sheet(p).getByRole('button', { name: 'Fields' }).click();
+    await sheet(p).locator('input').first().waitFor();
+    for (const height of ['half', 'full']) {
+      if (height === 'full') await p.getByRole('button', { name: 'Full height' }).click();
+      const last = sheet(p).locator('[role=button], input').last();
+      await last.scrollIntoViewIfNeeded();
+      const hit = await last.evaluate((e) => {
+        const r = e.getBoundingClientRect();
+        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return r.bottom <= innerHeight && !!top && e.contains(top);
+      });
+      assert.ok(hit, `${height}: the last control is covered or off the window`);
+    }
+    await p.close();
+  },
+);

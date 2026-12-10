@@ -3,8 +3,9 @@
 // The watcher restarts on it, so the Book waits for /world to name it, then reloads holding nothing
 // of the world left: no place, pinned start, open sheet or Undo chip (journal ids restart).
 import { Text, TextInput, View } from 'react-native';
-import { size, space } from '../../book/tokens.ts';
-import { ink, keep } from './build.ts';
+import { space } from '../../book/tokens.ts';
+import { keep } from './build.ts';
+import { RULED } from './fieldstyle.ts';
 import { known } from './room.tsx';
 import { inRow, refusal, row, run, tell } from './roomedit.tsx';
 import { opened as open, toggle } from './formwrite.ts';
@@ -132,7 +133,7 @@ export function worldRows() {
         placeholder={WORDS.name}
         defaultValue={name}
         onChangeText={(v) => void (name = v)}
-        style={{ ...inRow, flex: 1, borderBottomWidth: size.rule, borderColor: ink('action') }} // mutate-skip: layout; ruled as the Room sheet's Move field
+        style={{ ...inRow, flex: 1, ...RULED }} // mutate-skip: layout; ruled as the Room sheet's Move field
       />
       {act(
         WORDS.blank,

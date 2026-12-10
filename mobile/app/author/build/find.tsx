@@ -3,8 +3,8 @@
 // the delete gate find.ts `users`). Each one opens: a JSON source its sheet, any other file as
 // Checks opens one (POST /open).
 import { Text, TextInput, View } from 'react-native';
-import { size } from '../../book/tokens.ts';
 import { ink } from './build.ts';
+import { RULED } from './fieldstyle.ts';
 import { nameKind, nameOf, refOf, stem } from './refs.ts';
 import { known } from './room.tsx';
 import { inRow, row } from './roomedit.tsx';
@@ -79,7 +79,7 @@ export function findRows() {
         defaultValue={q}
         onChangeText={(v) => void (q = v)}
         onSubmitEditing={() => void search()}
-        style={{ ...inRow, flex: 1, borderBottomWidth: size.rule, borderColor: ink('action') }} // mutate-skip: layout; ruled as the Room sheet's Move field
+        style={{ ...inRow, flex: 1, ...RULED }} // mutate-skip: layout; ruled as the Room sheet's Move field
       />
       {act(WORDS.find, () => void search())}
     </View>,

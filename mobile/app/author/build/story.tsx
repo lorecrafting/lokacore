@@ -10,6 +10,7 @@ import { factRows } from '../../../../kernel/ts/play/storyfacts.ts';
 import { knowledge, pacing } from '../../../../kernel/ts/play/storyknow.ts';
 import { size } from '../../book/tokens.ts';
 import { ink } from './build.ts';
+import { RULED } from './fieldstyle.ts';
 import { known } from './room.tsx';
 import { ed, inRow, refusal, row, run } from './roomedit.tsx';
 import { act, sheets } from './sheet.tsx';
@@ -98,7 +99,7 @@ const field = (
     placeholderTextColor={ink('dim')}
     defaultValue={drafts.get(id) ?? shown}
     onChangeText={(v) => void drafts.set(id, v)}
-    style={{ ...inRow, ...width, borderBottomWidth: size.rule, borderColor: ink('action') }} // mutate-skip: layout; ruled as the Room sheet's Move field
+    style={{ ...inRow, ...width, ...RULED }} // mutate-skip: layout; ruled as the Room sheet's Move field
   />
 );
 // ponytail: /story gives a beat's refs, not its shorts; `dir/key` is bound when the beat binds that key
