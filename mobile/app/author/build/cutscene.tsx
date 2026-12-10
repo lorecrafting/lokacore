@@ -43,10 +43,12 @@ export function cutscene(at: At, root: Obj, doc: Obj, file: string) {
   const inner = { ...at, seen };
   const plays = doc.control === 'modal' && !!known.story?.triggers; // trigger() reads them
   const claim = (f: string) => (ENGINE.includes(f) ? () => null : at.claim?.(f));
+  const cut = pages(file.replace(/\.json$/, '.cut'), 'steps' in doc);
+  const own = props.steps && (!cut || 'steps' in doc); // a `.cut` twin's pages are its steps
   return [
     plays ? trigger(inner, ['on'], doc.on as never) : null,
-    pages(file.replace(/\.json$/, '.cut'), 'steps' in doc),
-    props.steps ? steps(inner, props.steps, doc.steps) : null,
+    cut,
+    own ? steps(inner, props.steps, doc.steps) : null,
     field({ ...inner, claim }, [], s.branches[i], doc),
     advanced(inner, s.branches, props, doc, plays),
   ];
@@ -57,7 +59,10 @@ function steps(at: At, node: Obj, value: unknown) {
   const [s, seen] = shapeOf(node, value, at.defs, at.seen);
   if (s.as !== 'array') return block(at, ['steps'], node, value, false);
   const list = Array.isArray(value) ? value : [];
-  const add = () => set(at, ['steps', list.length], least(s.items, at.defs) ?? '');
+  const first = least(s.items, at.defs) ?? '';
+  // no `steps` yet: the first writes the list, as a path through it is refused
+  const add = () =>
+    Array.isArray(value) ? set(at, ['steps', list.length], first) : set(at, ['steps'], [first]);
   const key = id(at, ['steps']);
   return (
     <View key={key} {...aiming(key, {})}>

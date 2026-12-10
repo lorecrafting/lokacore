@@ -121,3 +121,18 @@ test('a scene sheet draws its .cut twin’s pages; steps in the .json refuse the
     assert.equal(s.text().includes(why), 'steps' in doc);
   }
 });
+
+// Break: Add step on a scene with no `steps` writes through the missing list (/change refuses "a path
+// through a non-object"); or a scene whose `.cut` twin holds its pages offered Add step too.
+test('Add step on a scene with no steps writes the list; a scene with a .cut twin offers none', async () => {
+  const bare = { on: modal.on, control: 'modal' };
+  const s = await opened(bare);
+  const sent = await s.press(`step ${s.file}:["steps"]`);
+  assert.deepEqual(
+    sent.map((o) => [o.path, Array.isArray(o.value) && o.value.length]),
+    [[['steps'], 1]],
+  );
+  files.set(`scenes/c${n}.cut`, 'Mist.');
+  const t = await opened(bare);
+  assert.ok(!t.keys().includes(`step ${t.file}:["steps"]`), 'no Add step beside the twin');
+});
