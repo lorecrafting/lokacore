@@ -307,9 +307,9 @@ const resized = ({ nativeEvent: { layout: l } }: Layout) => {
   view = undefined; // seen() fits once the level has rooms
   paint();
 };
-/** A phone sheet's height over the ground at half height: its top rule, the grip, Back and the
- * title over the controls. */
-const CHROME = size.rule + size.touch + size.touch + type.control.lineHeight + size.touch;
+/** A sheet's height over the ground: Back, the title and the controls; a phone's top rule and grip too. */
+const DOCKED = size.touch + type.control.lineHeight + size.touch;
+const CHROME = size.rule + size.touch + DOCKED;
 const STRIP = size.touch + size.rule; // Build.tsx's strip at one row, until the Book's row is measured
 /** Measured on a phone, as each wraps: the Book's row under Build's strip, whose half the sheet
  * is, and the selection bar under the ground (its rule, gap, words and acts at one row first). */
@@ -320,7 +320,7 @@ export const measured = (part: keyof typeof tall) => (e: Layout) => {
   paint();
 };
 const GROUND = {
-  aspectRatio: 1, // mutate-skip: layout, a square ground (capped by height on a phone)
+  aspectRatio: 1, // mutate-skip: layout, a square ground (capped by the height it has)
   overflow: 'hidden',
   borderWidth: size.rule,
   borderColor: ink('line'),
@@ -328,7 +328,8 @@ const GROUND = {
 } as object;
 
 /** The level's exits and rooms, once the ground has a size. A component: a gesture redraws only it.
- * On a phone it is never so tall that the selection bar falls below the sheet, half or full height. */
+ * It is never so tall that the selection bar falls below the sheet: half or full height on a phone,
+ * the window's height docked. */
 function Drawing({ drawn }: { drawn: map.MapRoom[] }) {
   const [, bump] = useState(0); // mutate-skip: any start value redraws the same
   paint = () => bump((n) => n + 1);
@@ -345,15 +346,13 @@ function Drawing({ drawn }: { drawn: map.MapRoom[] }) {
       onPointerMove={move as never}
       onPointerUp={lift as never}
       onPointerCancel={((e: Pe) => lift(e, true)) as never}
-      style={
-        window.width >= DOCK.at
-          ? GROUND
-          : {
-              ...GROUND,
-              maxHeight:
-                (tall.book || window.height - STRIP) * (raise.on ? 1 : 0.5) - CHROME - tall.bar,
-            }
-      }
+      style={{
+        ...GROUND,
+        maxHeight:
+          (window.width >= DOCK.at
+            ? (tall.book || window.height - STRIP) - DOCKED
+            : (tall.book || window.height - STRIP) * (raise.on ? 1 : 0.5) - CHROME) - tall.bar,
+      }}
     >
       {s && drawn.map((r) => room(s, r))}
       {s && lines(s, drawn)}

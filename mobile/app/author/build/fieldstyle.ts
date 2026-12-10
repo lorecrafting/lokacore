@@ -10,6 +10,13 @@ export const MARKED = {
 } as const;
 export const NOTE = { ...type.label, color: ink('warning') };
 export const CAPTION = { ...type.label, color: ink('dim') };
+/** A typed field's rule, at a touch target's height (audit F13.3). */
+export const RULED = {
+  minHeight: size.touch, // mutate-skip: layout
+  borderBottomWidth: size.rule, // mutate-skip: layout
+  borderColor: ink('action'), // mutate-skip: layout
+};
+/** Build's in-place field on a Book line: the line's own height, so opening it reflows nothing. */
 export const FIELD = {
   width: '100%',
   borderBottomWidth: size.rule,

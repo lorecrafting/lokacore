@@ -3,8 +3,8 @@
 import { TextInput, View } from 'react-native';
 import type { MapRoom } from '../../../../kernel/ts/play/map.ts';
 import { BACK } from '../../../../kernel/ts/play/mapedit.ts';
-import { size } from '../../book/tokens.ts';
 import { ink } from './build.ts';
+import { RULED } from './fieldstyle.ts';
 import { ed, inRow, row, run } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 
@@ -22,8 +22,7 @@ const field = () => ({
   ...inRow,
   flex: 1, // mutate-skip: layout; the field fills the row's free width, ruled as Build's tap field
   minWidth: '50%' as const, // mutate-skip: layout; past half the row the acts wrap below, not squeeze it (six Joins)
-  borderBottomWidth: size.rule,
-  borderColor: ink('action'),
+  ...RULED,
 });
 /** Move to area: the field's area, or the root when it is empty. */
 export const moveTo = (r: MapRoom) => (

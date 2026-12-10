@@ -57,6 +57,7 @@ export const INPUT = {
   ...inRow,
   flex: 1, // mutate-skip: layout
   minWidth: 0, // mutate-skip: layout; a row may shrink the field below its own width, to the docked sheet's
+  minHeight: size.touch, // mutate-skip: layout; a touch target (audit F13.3)
   borderBottomWidth: size.rule, // mutate-skip: layout
   borderColor: ink('action'), // mutate-skip: layout
 }; // mutate-skip: layout; ruled as the Room sheet's Move field
@@ -79,16 +80,18 @@ export function field(at: At, path: Step[], node: Obj | undefined, value: unknow
 }
 
 /** The field a Checks refusal row points at (checks.tsx): outlined, and scrolled to once. */
-const aiming = (key: string) =>
+const aiming = (key: string, style: object) =>
   key === aim.key
     ? {
         ref: (el: unknown) => {
           if (el && aim.due)
             ((aim.due = false), (el as Element).scrollIntoView?.({ block: 'center' }));
         },
-        style: { paddingLeft: space.md, borderWidth: 1, borderColor: ink('warning') },
+        style: { ...style, borderWidth: 1, borderColor: ink('warning') },
       }
-    : {};
+    : { style };
+// a sheet's top fields keep off its right edge, as its left; a nested block is inside one already
+const edge = (path: Step[]) => (path.length > 1 ? 0 : space.md);
 /** A field's block: its name, Remove when it may go, and its value, folded when it holds fields;
  * an optional constant (a flag such as `hidden`) is an On/Off switch: present or absent. */
 export function block(
@@ -106,7 +109,7 @@ export function block(
   const name = caption(path);
   const flag = s.as === 'const' && removable; // an On/Off switch
   return (
-    <View key={key} style={{ paddingLeft: space.md }} {...aiming(key)}>
+    <View key={key} {...aiming(key, { paddingLeft: space.md, paddingRight: edge(path) })}>
       <View style={row}>
         {shut
           ? act(name, () => toggle(key), opened.has(key), `fold ${key}`)

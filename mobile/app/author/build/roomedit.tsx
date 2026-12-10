@@ -278,9 +278,10 @@ export function foot(key: string, file: string | undefined, shut: string, refs?:
     );
   }
   const press = () => void dropIn(key, file, shut);
-  // named elsewhere: greyed, still pressable so the server's refusal names the referrers
+  // named elsewhere: greyed, still pressable so the server's refusal names the referrers; Delete
+  // stands a page margin off them, not an act's gap (audit F14.2)
   return (
-    <View key="foot" style={row}>
+    <View key="foot" style={{ ...row, columnGap: space.page }}>
       {refs
         ? greyed(WORDS.drop(key), WORDS.refs(refs), 'drop', press)
         : act(WORDS.drop(key, refs), press)}
