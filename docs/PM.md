@@ -56,7 +56,9 @@ Build, fix rounds and re-check are in [WORKFLOW](WORKFLOW.md#loop).
 
 7. **Merge.** `bin/merge_pr.sh <PR> <beads-id[,...]> ["ROADMAP status: ..."]` waits on `bin/wait_ci.sh`, merges
    with `--match-head-commit`, then runs `bin/after_merge.sh` (pull, cherry-pick a records-only `review-<N>`,
-   close the issue, remove the worktree, branch and `review-<N>`, commit, push). Merge when the verdict, if a
+   close the issue, remove the worktree, branch and `review-<N>`, commit, push). A beads id of `-` closes
+   nothing (part A of a stacked pair). The owner's dirty files need no stash: only one the PR or main
+   changes refuses. Merge when the verdict, if a
    review ran, is APPROVE or APPROVE WITH NOTES with nothing open on the exact pushed head
    ([small should-fixes](WORKFLOW.md#small-should-fix) need no round) and `ci.yml` and `book-e2e.yml` are green on
    it.
