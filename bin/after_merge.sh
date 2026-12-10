@@ -4,9 +4,10 @@
 # remote) and review-<PR>, commit the Beads export (plus a ROADMAP edit already made) and push main.
 # A review-<PR> not yet in main whose commits touch only docs/reviews/ is cherry-picked onto main first
 # (a record with no fix round; the PM pushing it into the PR cancelled the developer's CI, loka-o0pw).
-#   bin/after_merge.sh <PR> <beads-id[,beads-id...]> [ROADMAP commit subject]
-# Refuses unless the PR is MERGED, main is checked out and the tracked files are clean (untracked files are ignored, like pm_merge.sh) apart from
-# .beads/issues.jsonl, and docs/ROADMAP.md (which must then be edited) when a subject is given.
+#   bin/after_merge.sh <PR> <beads-id[,beads-id...] | -> [ROADMAP commit subject]   (- closes nothing: loka-etwuk)
+# Refuses unless the PR is MERGED, main is checked out and docs/ROADMAP.md is edited when a subject is given.
+# Other dirty files stay as they are and uncommitted (loka-kc1oj): one that main changes makes the
+# fast-forward in beads_sync refuse, before anything is closed or committed.
 # The pull and the Beads merge are bin/lib/beads_sync.sh (`br sync --merge`): a dirty export and a
 # moved main export fold together; only a row edited on both sides refuses, after main is pulled. Every other refusal
 # (including an unmerged branch, a review-<PR> touching other paths, or a dirty PR worktree) happens before any change,
@@ -34,9 +35,6 @@ fi
 info=$($GH pr view "$pr" --json state,headRefName --jq '"\(.state) \(.headRefName)"') || die "cannot read PR #$pr"
 [ "${info%% *}" = MERGED ] || die "PR #$pr is ${info%% *}, not MERGED"
 branch=${info#* }
-for f in $(git status --porcelain --untracked-files=no | cut -c4-); do
-  [ "$f" = $j ] || { [ -n "$subject" ] && [ "$f" = docs/ROADMAP.md ]; } || die "uncommitted $f"
-done
 [ -z "$subject" ] || ! git diff --quiet -- docs/ROADMAP.md || die 'subject given but docs/ROADMAP.md is unchanged'
 wt=$(git worktree list --porcelain | awk -v b="branch refs/heads/$branch" '/^worktree /{w=substr($0, 10)} $0 == b {print w}')
 [ -z "$wt" ] || [ -z "$(git -C "$wt" status --porcelain)" ] || die "the $branch worktree has uncommitted work"
@@ -73,7 +71,7 @@ fi
 # --force: the PR's own follow-ups are children created while it was open, so the parent closes and
 # they stay open and tracked; without it every merged parent with a follow-up failed here and needed
 # a hand `br close --force` plus a rerun (loka-grdiq).
-for i in $(echo "$id" | tr , ' '); do
+for i in $(echo "$id" | tr , ' ' | sed 's/^-$//'); do
   [ "$(br show "$i" --json | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["status"])')" = closed ] \
     || br1 close "$i" --force --reason "Merged #$pr" || die "br close $i failed"
 done
@@ -85,7 +83,7 @@ sh bin/review_index.sh || die 'review index not regenerated'
 git add $j docs/reviews/README.md && { [ -z "$subject" ] || git add docs/ROADMAP.md; } || die 'add failed'
 if [ -n "$picks" ] || ! git diff --cached --quiet; then
   if ! git diff --cached --quiet; then
-    git commit -qm "${subject:-Beads: close $id (merged #$pr)}" || die 'commit failed'
+    git commit -qm "${subject:-Beads: $([ "$id" = - ] && echo export || echo "close $id") (merged #$pr)}" || die 'commit failed'
     git diff --quiet -- $j || git commit -qm "Beads: export after $id (merged #$pr)" -- $j || die 'export commit failed'
   fi
   git push -q origin main || die 'push failed; commit is local'

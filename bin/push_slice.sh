@@ -8,6 +8,8 @@ set -u
 [ $# = 2 ] || { echo "usage: bin/push_slice.sh <worktree> <branch>" >&2; exit 2; }
 bin=$(cd "$(dirname "$0")" && pwd)
 [ "$(git -C "$1" branch --show-current)" = "$2" ] || { echo "push_slice: $2 is not the branch checked out in $1" >&2; exit 2; }
+l=$(git -C "$1" rev-parse --absolute-git-dir)/mutate.lock  # bin/mutate.sh's (loka-pe2pb)
+[ ! -f "$l" ] || ! kill -0 "$(cat "$l")" 2>/dev/null || { echo "push_slice: a mutation run (pid $(cat "$l")) is editing $1; push when it ends" >&2; exit 2; }
 log=$(mktemp "${TMPDIR:-/tmp}/push_slice.XXXXXX") || exit 2
 # The unit files this diff touches, before the push (loka-4ks2l: one missing ROUTES row cost #707 four
 # days of red CI). A red touched file refuses the push; `bin/prepush.sh` keeps to static checks, since

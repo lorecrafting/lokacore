@@ -34,7 +34,11 @@ lim() {
   r=$?; [ "$r" != 124 ] || hung=" timeout"; return $r
 }
 cur=
-trap '[ -z "$cur" ] || { cp "$tmp/orig" "$cur"; [ -z "$rebuild" ] || sh -c "$rebuild" > /dev/null 2>&1 < /dev/null; }; rm -rf "$tmp"' EXIT
+# The sweep edits files in place: bin/push_slice.sh and the pre-commit hook refuse while this pid holds
+# the worktree's lock, so neither tests or commits a mutant (loka-pe2pb).
+lock=$(git rev-parse --git-dir 2>/dev/null)/mutate.lock; [ "$lock" = /mutate.lock ] && lock=$tmp/mutate.lock
+echo $$ > "$lock"
+trap '[ -z "$cur" ] || { cp "$tmp/orig" "$cur"; [ -z "$rebuild" ] || sh -c "$rebuild" > /dev/null 2>&1 < /dev/null; }; rm -f "$lock"; rm -rf "$tmp"' EXIT
 trap 'exit 130' INT TERM
 rc=0 timeboxed=
 t0=$(date +%s) budget=$((${MUTATE_MINUTES:-30} * 60))
