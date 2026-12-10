@@ -1,6 +1,6 @@
 // npm run test:world (loka-hcnlh.129), the 6.7 gate: from a blank world, authored through Build only
 // (no panel, no file write), played and reloaded. The cases share one page and run in order.
-// size: allow 310, the gate's cases share one page, run in order and share its helpers
+// size: allow 315, the gate's cases share one page, run in order and share its helpers
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
