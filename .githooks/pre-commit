@@ -2,6 +2,8 @@
 # Fast checks on the staged files. Activate once per clone: git config core.hooksPath .githooks
 # Each staged file is checked as it is on disk, so a partly staged file is checked whole.
 set -e
+l=$(git rev-parse --absolute-git-dir)/mutate.lock  # bin/mutate.sh's (loka-pe2pb)
+[ ! -f "$l" ] || ! kill -0 "$(cat "$l")" 2>/dev/null || { echo "a mutation run (pid $(cat "$l")) is editing this worktree: commit when it ends"; exit 1; }
 command -v mise >/dev/null || { echo "mise not found: install it (see mise.toml)"; exit 1; }
 IFS='
 '

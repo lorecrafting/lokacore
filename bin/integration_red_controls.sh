@@ -84,7 +84,7 @@ am() { # <case> <want-rc> [subject]
 }
 amk() {
   O=$(mktemp -d); git init -q --bare -b main "$O"; R=$(mktemp -d); cd "$R"; git clone -q "$O" . 2>/dev/null
-  git checkout -qb main; mkdir -p .beads docs/reviews bin/lib; echo '{"id":"base"}' > .beads/issues.jsonl; echo r > docs/ROADMAP.md
+  git checkout -qb main; mkdir -p .beads docs/reviews bin/lib; echo '{"id":"base"}' > .beads/issues.jsonl; echo r > docs/ROADMAP.md; echo n > notes.md
   cp "$bin/review_index.sh" "$bin/check_beads_export.py" bin/; cp "$bin/lib/beads_sync.sh" bin/lib/; sh bin/review_index.sh; [ -z "${STALE-}" ] || sed 's/^info=/exit 9; info=/' "$bin/after_merge.sh" > bin/after_merge.sh
   git add . && git commit -qm base && git push -q origin main
   git checkout -qb pr; echo feature > f; git add f && git commit -qm pr && git push -q origin pr; git branch review-7
@@ -92,7 +92,8 @@ amk() {
   M=$(mktemp -d); git clone -q "$O" "$M" 2>/dev/null; (cd "$M" && git merge -q --no-ff origin/pr -m merge && { [ -z "${STALE-}" ] || { cp "$bin/after_merge.sh" bin/ && git commit -qam script; }; } && git push -q origin main)
   echo '{"id":"local-write"}' >> .beads/issues.jsonl; : > "$R.br"
 }
-amk; head=$(git rev-parse HEAD); echo stray >> docs/ROADMAP.md; am dirty 1; git checkout -q docs/ROADMAP.md
+# Break (loka-kc1oj): a dirty file the pull would overwrite (here f, which main brings) is not refused before any change.
+amk; head=$(git rev-parse HEAD); echo stray > f; am dirty 1; rm f
 [ "$(git rev-parse HEAD)" = "$head" ] && [ ! -s "$R.br" ] && [ -d "$R.wt" ] || bad 'after_merge dirty: changed something'
 touch "$R.wt/u"; am dirty-worktree 1; rm "$R.wt/u"
 [ "$(git rev-parse HEAD)" = "$head" ] && [ ! -s "$R.br" ] || bad 'after_merge dirty-worktree: changed something'
@@ -104,7 +105,9 @@ am glob-review 1; [ "$(git rev-parse HEAD)" = "$head" ] && [ ! -s "$R.br" ] && [
 git branch -q -f review-7 pr
 PR_STATE=OPEN; am open 1; PR_STATE=MERGED; [ ! -s "$R.br" ] && git rev-parse -q --verify review-7 > /dev/null || bad 'after_merge open: changed something'
 echo r2 > docs/ROADMAP.md; echo u > owner.cjs # an untracked owner file must not block (loka-jxwu)
+echo owner >> notes.md # nor a dirty tracked one main leaves alone, which stays uncommitted (loka-kc1oj)
 am success 0 'ROADMAP status: X merged (#7)'
+[ "$(cat notes.md)" = "$(printf 'n\nowner')" ] && [ "$(git show origin/main:notes.md)" = n ] || bad 'after_merge success: the owner file was lost or committed'
 git fetch -q origin
 [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] && [ "$(git log -1 --format=%s)" = 'ROADMAP status: X merged (#7)' ] \
   && [ -f f ] && [ "$(git show origin/main:docs/ROADMAP.md)" = r2 ] || bad 'after_merge success: main not pulled, committed and pushed'
@@ -170,6 +173,10 @@ am concurrent-write 0; git fetch -q origin
 amk; rc=0; BR_LOG=$R.br PR_STATE=MERGED PATH="$tmp/brstub:$PATH" capped sh "$bin/after_merge.sh" 7 loka-a,loka-b > "$R.out" 2>&1 || rc=$?
 [ "$rc" = 0 ] && grep -qx 'close loka-a --force --reason Merged #7' "$R.br" && grep -qx 'close loka-b --force --reason Merged #7' "$R.br" \
   || { bad "after_merge several-ids: exit $rc or an id not closed"; cat "$R.br"; }
+# Break (loka-etwuk): - (part A of a stacked pair) still closes something, or is refused.
+amk; rc=0; BR_LOG=$R.br PR_STATE=MERGED PATH="$tmp/brstub:$PATH" capped sh "$bin/after_merge.sh" 7 - > "$R.out" 2>&1 || rc=$?
+[ "$rc" = 0 ] && ! grep -q '^close' "$R.br" && [ "$(git log -1 --format=%s origin/main)" = 'Beads: export (merged #7)' ] \
+  || { bad "after_merge keep-open: exit $rc, a close, or subject $(git log -1 --format=%s origin/main)"; cat "$R.out" "$R.br"; }
 
 # --- mutate.sh -----------------------------------------------------------------------------
 # a.txt holds x=1 (tested by `grep`) and y=1 (untested). Break: a restore that leaves a mutant in
@@ -191,6 +198,10 @@ mt
 printf 'a.txt\ty=1\ty=2\na.txt\ty=1\ty=3\n' > m.tsv
 rc=0; capped sh "$bin/mutate.sh" m.tsv "cat > /dev/null; grep -q '^x=1$' a.txt" > out 2>&1 || rc=$?
 [ "$rc" = 0 ] && [ "$(wc -l < out)" -eq 2 ] || bad "mutate stdin-reader: exit $rc, $(wc -l < out) result lines, want 0 and 2"
+# Break (loka-pe2pb): no lock in the worktree's git dir while a mutant runs, or one left after.
+mt; git init -q; printf 'a.txt\ty=1\ty=2\n' > m.tsv
+rc=0; capped sh "$bin/mutate.sh" m.tsv "test \"\$(cat .git/mutate.lock)\" -gt 0" > out 2>&1 || rc=$?
+[ "$(cut -f1 out)" = SURVIVED ] && [ ! -e .git/mutate.lock ] || { bad "mutate lock: $(cut -f1 out), or the lock was left"; cat out; }
 # Break (loka-vduxr.15): no per-mutant limit, so a hung test ran for hours. The full command sleeps past
 # the limit and would then pass (SURVIVED); the limit must kill it and its child, reporting red.
 mt
@@ -835,10 +846,10 @@ rc=0; WC_ARGS=$tmp/wc/args PATH="$tmp/wc:$PATH" capped sh "$W/bin/wait_ci.sh" fe
 # --- merge_pr.sh ---------------------------------------------------------------------------
 # Stub gh (pr view prints "$MP_STATE abc123", pr merge exits $MP_MERGE), stub wait_ci.sh (exits $MP_CI)
 # and after_merge.sh; every call is logged. Break: a red or unread CI head, a non-OPEN PR, a dirty
-# tracked file, a subject with ROADMAP unedited or a non-main checkout still merges; the merge drops --match-head-commit <head>; a
+# tracked file the PR changes, a subject with ROADMAP unedited or a non-main checkout still merges; the merge drops --match-head-commit <head>; a
 # failed merge still runs the bookkeeping, or a good merge skips it, changes its arguments or skips ci_timing.sh.
 mkdir "$tmp/mp"; L=$tmp/mp/log
-printf '#!/bin/sh\necho "gh $*" >> "$MP_LOG"\ncase $2 in view) echo "$MP_STATE abc123" ;; merge) exit "$MP_MERGE" ;; esac\n' > "$tmp/mp/gh"; chmod +x "$tmp/mp/gh"
+printf '#!/bin/sh\necho "gh $*" >> "$MP_LOG"\ncase $2 in view) case $* in *files*) echo "${MP_FILES-}" ;; *) echo "$MP_STATE abc123" ;; esac ;; merge) exit "$MP_MERGE" ;; esac\n' > "$tmp/mp/gh"; chmod +x "$tmp/mp/gh"
 R=$(mktemp -d); cd "$R"; git init -q -b main; mkdir bin; cp "$bin/merge_pr.sh" "$bin/ci_timing.sh" bin/
 printf '#!/bin/sh\necho "wait_ci $*" >> "$MP_LOG"; exit "$MP_CI"\n' > bin/wait_ci.sh
 printf '#!/bin/sh\necho "after_merge $*" >> "$MP_LOG"\n' > bin/after_merge.sh
@@ -853,7 +864,8 @@ mp merge-fails OPEN 0 1 1 'pr merge 7 --merge --match-head-commit abc123' 'after
 mp ok OPEN 0 0 0 'after_merge 7 loka-x ROADMAP: s' 'NEVER'
 grep -q 'gh pr merge 7 --merge --match-head-commit abc123' "$L" || bad 'merge_pr ok: merge not pinned to the head'
 grep -q 'gh run list' "$L" || bad 'merge_pr ok: ci_timing.sh not run through the stub gh'
-echo b > a; mp dirty OPEN 0 0 1 - 'pr '; git checkout -q a
+# Break (loka-kc1oj): a dirty file the PR changes still merges, or one it leaves alone (the owner's) refuses.
+echo b > a; export MP_FILES=a; mp dirty OPEN 0 0 1 - 'pr merge'; MP_FILES=other; mp dirty-elsewhere OPEN 0 0 0 'after_merge' NEVER; unset MP_FILES; git checkout -q a
 git checkout -qb x; mp not-main OPEN 0 0 1 - 'pr '; git checkout -q main
 git checkout -q docs/ROADMAP.md; mp roadmap-unedited OPEN 0 0 1 - 'pr '
 
@@ -918,6 +930,10 @@ O=$(mktemp -d); git init -q --bare -b main "$O"; R=$(mktemp -d); cd "$R"
 git clone -q "$O" . 2>/dev/null; git checkout -qb main; echo 1 > a.txt; git add a.txt; git commit -qm base; git push -q origin main
 git checkout -qb slice --track origin/main; echo 2 > a.txt; git commit -qam slice
 mkdir "$tmp/ps"; printf '#!/bin/sh\necho "$*" > "$GH_LOG"; echo ci\n' > "$tmp/ps/gh"; chmod +x "$tmp/ps/gh"
+# Break (loka-pe2pb): a push runs the touched tests while a mutation run holds the worktree, or a dead run's lock still blocks.
+echo $$ > .git/mutate.lock; rc=0; GH_LOG=$R.gh PATH="$tmp/ps:$PATH" sh "$bin/push_slice.sh" "$R" slice > "$R.lock" 2>&1 || rc=$?
+[ "$rc" = 2 ] && grep -q 'mutation run' "$R.lock" && ! git ls-remote --exit-code origin slice > /dev/null || bad "push_slice: pushed under a live mutation lock (exit $rc)"
+sh -c 'echo $$' > .git/mutate.lock
 out=$(GH_LOG=$R.gh PATH="$tmp/ps:$PATH" sh "$bin/push_slice.sh" "$R" slice) && [ "$(echo "$out" | head -1)" = "PUSH_EXIT=0 $(git rev-parse slice)" ] || bad "push_slice: accepted push: $out"
 # Break (loka-ivjq.19): the hosted runs are looked up by a short or wrong sha, or a run's status is misread.
 case "$out" in *"ci: started"*"book-e2e: not started"*) ;; *) bad "push_slice: run status lines wrong: $out";; esac
