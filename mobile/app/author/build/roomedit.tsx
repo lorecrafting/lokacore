@@ -22,12 +22,6 @@ import { act, greyed, pressing } from './sheet.tsx';
 
 // placeholders: the owner writes these words
 const WORDS = {
-  door: 'Door',
-  lock: 'Lock',
-  barred: (key: string) => `already has ${key}`,
-  oneWayOnly: 'one-way: no way back',
-  oneWay: 'One-way',
-  unlink: 'Remove',
   grow: (dir: string) => `＋ ${dir}`,
   drop: (key: string, refs?: number) =>
     refs === undefined ? `Delete ${key}` : `Delete ${key} · ${WORDS.refs(refs)}`,
@@ -147,31 +141,6 @@ export const refusal = () =>
     </Text>
   ) : null;
 
-/** An exit's actions: Door and Lock (a new closed or locked barrier on both faces; greyed where
- * mapedit `barrier` refuses), One-way (drops the way back) and Delete (both legs). */
-export const exitActs = (r: MapRoom, dir: string, rooms: MapRoom[], nodes: Node[]) => {
-  const e = r.exits.find((x) => x.dir === dir);
-  const there = rooms.find((x) => x.key === e?.to);
-  const why = e?.barrier
-    ? WORDS.barred(e.barrier)
-    : there?.exits.some((x) => x.dir === BACK[dir] && x.to === r.key)
-      ? ''
-      : WORDS.oneWayOnly;
-  const bar = (label: string, locked: boolean) =>
-    why
-      ? greyed(label, locked ? '' : why, label) // the reason once, on Door
-      : act(label, () => {
-          const key = freeKey('barrier', 'barrier', nodes, []);
-          void run(() => ed.barrier(r, dir, rooms, key, locked));
-        });
-  return [
-    bar(WORDS.door, false),
-    bar(WORDS.lock, true),
-    act(WORDS.oneWay, () => void run(() => ed.oneWay(r, dir, rooms))),
-    act(WORDS.unlink, () => void run(() => ed.unlink(r, dir, rooms))),
-  ];
-};
-
 /** A new room's `def:` sheet, opened on top with its `name` field taking the reload's autofocus (F3.4). */
 export const openNamed = (file: string | undefined, open: (id: string) => void) =>
   void (file && (focusing(id({ file } as At, ['name']), () => {}).onFocus(), open(`def:${file}`)));
@@ -215,9 +184,7 @@ export function addHere(r: MapRoom, nodes: Node[], held: Template[], open: (id: 
   );
 }
 
-/** Adds to room `r` a new `dir` (or a child of template `up`), its words `~`, its sheet opened first:
- * the first write's compile can reload the Book before the second answers, and the reload keeps only
- * the sheets already open (loka-hcnlh.161). A refusal closes it again; a call the reload cuts does not. */
+/** Adds to room `r` a new `dir` (or a child of template `up`), its words `~`, its sheet kept open. */
 export const addTo = (
   r: MapRoom,
   dir: Template['dir'],
@@ -228,16 +195,28 @@ export const addTo = (
 ) =>
   run(async () => {
     const taken = held.filter((t) => t.dir === dir).map((t) => t.key);
-    const key = up
-      ? childKey(dir, up, nodes, taken)
-      : freeKey(nodeOf(dir), nodeOf(dir), nodes, taken);
-    const [sheet, was] = [`${nodeOf(dir)}:${key}`, ed.undoable()];
-    open(sheet);
-    await ed.made(r, dir, key, up).catch((e) => {
-      if (ed.undoable() === was) close(sheet); // nothing kept (refused, or unsent); a call the reload cut kept it
-      throw e;
-    });
+    const n = nodeOf(dir);
+    const key = up ? childKey(dir, up, nodes, taken) : freeKey(n, n, nodes, taken);
+    await keptOpen(open, `${n}:${key}`, () => ed.made(r, dir, key, up));
   });
+
+/** Opens sheet `id` before `write`'s calls, which a reload (a write's compile) may split: it keeps only open
+ * sheets (loka-hcnlh.161, .163). Closed when nothing was kept (refused, unsent), not when a call was cut;
+ * swapped for `real`'s sheet when the write made another. */
+export async function keptOpen<T>(
+  open: (id: string) => void,
+  id: string,
+  write: () => Promise<T>,
+  real: (made: T) => string = () => id, // the sheet `write` made, when it is not the guessed `id`
+) {
+  const was = ed.undoable();
+  open(id);
+  const made = await write().catch((e) => {
+    if (ed.undoable() === was) close(id);
+    throw e;
+  });
+  if (real(made) !== id) (close(id), open(real(made)));
+}
 
 /** Deletes `key` from `file`, asking in sheet `shut` for the other files it takes; once it is
  * gone, `shut` and the key's other sheets close (the foot's Delete, and the palette's). */

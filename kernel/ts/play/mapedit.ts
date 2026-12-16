@@ -193,10 +193,10 @@ export async function create(
   return name;
 }
 
-/** A new dialogue (/new's starter, at the root) spoken by NPC `npc`, one gesture; resolves its file
- * (not files[0]: a world without dialogue gets it in cartridge.json first) and `on`, if it did so. */
-async function talk(s: Run, npc: string, nodes: { kind: string; ref: string }[]) {
-  const name = freeKey('dialogue', nodeOf('dialogues'), nodes, []);
+/** New dialogue `name` (/new's starter; Build names it to open its sheet first, loka-hcnlh.163) spoken
+ * by NPC `npc`, one gesture; resolves its file (not files[0]: a world without dialogue gets it in
+ * cartridge.json first) and `on`, if it did so. */
+async function talk(s: Run, npc: string, name: string) {
   const told = await s.call('new', { kind: 'dialogues', name });
   const file = told.files?.find((f) => f.endsWith(`/${name}.json`)) ?? no(`${name} already exists`);
   // The speaker must be one of the roles (the compiler's unknown_kind), so the starter's roles go.
@@ -300,7 +300,7 @@ export function editor(io: Io) {
       ),
     move: (r: MapRoom, area: string | null) => run((s) => move(s, r, area)),
     /** Add dialogue (the Person sheet): a new dialogue `npc` speaks; resolves its file. */
-    talk: (npc: string, nodes: { kind: string; ref: string }[]) => run((s) => talk(s, npc, nodes)),
+    talk: (npc: string, name: string) => run((s) => talk(s, npc, name)),
     call: (route: string, sent: object) => run((s) => s.call(route, sent)), // one route, one gesture
     /** Each `[file, was, ops]` written in order, as one gesture (a refusal undoes the earlier ones). */
     change: (...writes: [string, string, Op[]][]) =>
