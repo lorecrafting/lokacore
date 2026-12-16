@@ -53,9 +53,19 @@ function switched(at: At, path: Step[], branch: Obj, v: unknown) {
   set(at, path, v);
 }
 
-/** A union's branch picker (titled as the panel's), then the picked branch's own fields. */
-export function rules(at: At, path: Step[], branches: Obj[], value: unknown) {
-  if (constraintOnly(branches)) return null; // the compiler reports a missing or second subject
+/** The fields `branch` fixes (required, one value: an `op`, a step's `type`), with those `at` hides: the
+ * picker names them, so the form does not draw them again under it (loka-hcnlh.57). */
+export function fixed(at: At, path: Step[], branch: Obj | undefined) {
+  const [b] = resolve(branch, at.defs, []) ?? [{} as Obj];
+  const props = (b.properties ?? {}) as Record<string, Obj>;
+  const one = ((b.required ?? []) as string[]).filter((k) =>
+    Object.hasOwn(props[k] ?? {}, 'const'),
+  );
+  return [...(at.hide ?? []), ...one.map((k) => id(at, [...path, k]))];
+}
+
+/** A union's branch picker, titled as the panel's: the branches offered and the one picked. */
+export function picker(at: At, path: Step[], branches: Obj[], value: unknown) {
   const i = branchOf(branches, value);
   const tag = (b: Obj) => (b.properties as { in?: { const?: string } } | undefined)?.in?.const;
   const names = titles(branches, at.defs as never).map((n, j) => WORDS.in[tag(branches[j])!] ?? n);
@@ -66,7 +76,7 @@ export function rules(at: At, path: Step[], branches: Obj[], value: unknown) {
       (k) => k !== self,
     );
   const kind = (at.kind ?? '').replace(/s$/, ''); // the file's dir is its node kind plural (`reactions`)
-  return [
+  return (
     <View key={`pick ${id(at, path)}`} style={row}>
       {names.map((n, j) =>
         j === i || offered(branches[j] as never, kind)
@@ -79,7 +89,17 @@ export function rules(at: At, path: Step[], branches: Obj[], value: unknown) {
             )
           : null,
       )}
-    </View>,
-    i >= 0 ? field(at, path, branches[i], value) : null,
+    </View>
+  );
+}
+
+/** A union's branch picker, then the picked branch's own fields. */
+export function rules(at: At, path: Step[], branches: Obj[], value: unknown) {
+  if (constraintOnly(branches)) return null; // the compiler reports a missing or second subject
+  const i = branchOf(branches, value);
+  const hide = i >= 0 ? fixed(at, path, branches[i]) : [];
+  return [
+    picker(at, path, branches, value),
+    i >= 0 ? field({ ...at, hide }, path, branches[i], value) : null,
   ];
 }

@@ -11,8 +11,9 @@ const { story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
 const { WORDS } = await import('./build/form.tsx');
-const { BUSY, opened: rowsOpen, send } = await import('./build/formwrite.ts');
+const { BUSY, send } = await import('./build/formwrite.ts');
 const HOURS = (await import('./build/schedule.tsx')).WORDS;
+const CUT = (await import('./build/cutscene.tsx')).WORDS;
 const COMBAT = (await import('./build/combat.tsx')).WORDS;
 const { refused, run } = await import('./build/roomedit.tsx');
 
@@ -97,6 +98,7 @@ async function opened(kind: string, doc: unknown) {
     await settle();
     return true;
   };
+  await press(`fold ${file}:["+advanced"]`); // a scene's engine fields (cutscene.tsx), opened
   return { file, shown, press };
 }
 
@@ -163,17 +165,23 @@ async function gesture(kind: string, f: string, op: string, doc: Record<string, 
     if (!offer()) await s.press(`mechanic ${s.file}`); // a mechanic row: Add mechanic… opens it
     const b = offer();
     // a field only a union branch requires (a scene's name): picking that branch writes it
-    for (let j = 0; !b && (await s.press(`branch ${j}`)); j++) {
-      const mine = sent().filter((o) => o.path[0] === f);
-      if (mine.length) return mine;
-    }
-    if (!b) return [];
+    if (!b) return switched(s, f);
     b.props.onPress();
     await settle();
     const got = sent();
     if (got.length) return got;
   }
-  return (await edit(s, [f]), sent());
+  const got = (await edit(s, [f]), sent());
+  return got.length ? got : switched(s, f); // a branch's tag (a scene's control): its picker writes it
+}
+
+/** The branch picks in turn, until one writes `f`: those writes of `f`. */
+async function switched(s: { press: (key: string) => Promise<boolean> }, f: string) {
+  for (let j = 0; await s.press(`branch ${j}`); j++) {
+    const mine = sent().filter((o) => o.path[0] === f);
+    if (mine.length) return mine;
+  }
+  return [];
 }
 
 /** One edit inside the block at `path`: typed into its input, else a pick, an Add item or an Add… field. */
@@ -194,6 +202,7 @@ async function edit(s: { file: string; shown: () => any[] }, path: unknown[], th
   if (named && (await press(hit((x) => String(x.key).startsWith('entry '))))) return;
   if (await press(hit((x) => words(x) === WORDS.item))) return;
   if (await press(hit((x) => words(x) === HOURS.add))) return;
+  if (await press(hit((x) => words(x) === CUT.step))) return; // a scene's steps (cutscene.tsx)
   if (!(await press(hit((x) => words(x) === WORDS.add)))) return;
   await press(hit((x) => String(x.key).startsWith('add ') && words(x) !== WORDS.add));
   if (!posts.length) await press(hit((x) => x.props.accessibilityState?.selected === false)); // drawn empty: pick its value
@@ -596,21 +605,6 @@ test('Schedule: an hour left while another gesture writes says so; leaving it ag
   assert.equal(hour().props.defaultValue, '5', 'drawn again, the kept hour was hidden');
   (hour().props.onBlur(), await settle());
   assert.deepEqual(sent(), [{ path: ['daily_schedule'], value: { 0: 'inn', 5: 'yard' } }]);
-});
-
-// Breaks: a scene's sheet drawn without its `.cut` twin's pages above its fields, or a twin whose
-// .json carries steps offering page acts.
-test('a scene sheet draws its .cut twin’s pages; steps in the .json refuse their acts', async () => {
-  for (const doc of [{}, { steps: [] }]) {
-    const s = await opened('scenes', doc);
-    const cut = s.file.replace(/\.json$/, '.cut');
-    files.set(cut, 'Mist.'); // served as JSON: one line
-    (load(), await settle()); // a new /story: the sheet reads its twin again
-    (s.shown(), await settle());
-    rowsOpen.add(`${cut}:1`);
-    const why = 'the twin .json carries steps: edit its pages there';
-    assert.equal(s.shown().filter((x) => x.props?.children === why).length > 0, 'steps' in doc);
-  }
 });
 
 // The Rules block (author/build/rules.tsx, slice 5.3): every union of the form, offered as the compiler

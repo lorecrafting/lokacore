@@ -90,7 +90,7 @@ test('Move down on line 3 sends one /restructure of {move:3, by:1} at the shown 
 });
 
 // Breaks: Alt-arrows not moving the line, a plain arrow or a key typed in an input moving it, or the
-// page scrolling as well (no preventDefault).
+// page scrolling as well (no preventDefault); Alt-Enter pressed again shutting the Add menu (loka-hcnlh.53).
 test('Alt-ArrowUp on a row moves its line; without Alt or inside an input it does nothing', async () => {
   const file = 'scenes/a.scene';
   const all = await drawn(() => lines(file), file, 5);
@@ -99,6 +99,8 @@ test('Alt-ArrowUp on a row moves its line; without Alt or inside an input it doe
   assert.deepEqual([ops(), prevented], [[], 0]);
   await key(all, file, 5, 'ArrowUp');
   assert.deepEqual([ops(), prevented], [[{ move: 5, by: -1 }], 1]);
+  for (const _ of [1, 2]) await key(all, file, 5, 'Enter');
+  assert.ok(named(nodes(lines(file)), 'words line'), 'Alt-Enter twice: the Add menu still open');
 });
 
 // Breaks: bytes changed under a new /story still drawn as first read; Add's kinds not opening or
