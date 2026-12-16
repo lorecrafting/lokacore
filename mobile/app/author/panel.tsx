@@ -1,6 +1,6 @@
-// Author preview only (`?dev=1` on the web dev cartridge; never the pinned save): my place and the bridge
-// an author page drives over postMessage (clock, checkpoints, facts, quests, trace, each line's source;
-// docs/system/cartridge.md#author-preview), all through the kernel's paths: skewed clocks, replayed `invoke`.
+// Author preview only (`?dev=1` on the web dev cartridge; never the pinned save): my place for Build
+// (clock, checkpoints, cheats, each line's source; docs/system/cartridge.md#author-preview) and live.ts's
+// text overlay, all through the kernel's paths: skewed clocks, replayed `invoke`.
 import { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import type { localSession } from '../../authority/local-story/session';
@@ -222,9 +222,9 @@ const placeHooks = (game: Opened, latest: { current: Tools }) => ({
     if (fresh && fresh !== before) askCheat(fresh, { op: 'go_to_room', room }); // a refused start over stays put
   },
 });
-/** Serves the author panel page for `game` while mounted; App calls it only in the author preview. */
+/** Runs Build's place hooks, clicked lines and live overlay for `game` while mounted; App calls it only in the author preview. */
 export function useAuthorPanel(tools: Tools, game: Opened | undefined) {
-  const latest = useRef(tools); // App's closures change per render; the bridge lives per game
+  const latest = useRef(tools); // App's closures change per render; the hooks live per game
   latest.current = tools;
   useEffect(() => {
     if (!devClock || !game) return;

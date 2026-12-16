@@ -4,7 +4,7 @@
 import { Pressable, Text, TextInput, View } from 'react-native';
 import type { Loaded, Timings } from '../../../../kernel/ts/play/timings.ts';
 import { verdicts, type Checked } from '../../../../kernel/ts/play/verdicts.ts';
-import { type } from '../../book/tokens.ts';
+import { size, type } from '../../book/tokens.ts';
 import type { Cheat, Step } from '../place.ts';
 import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
@@ -83,7 +83,7 @@ const field = (label: string, key: string, numeric = false) => (
     selectTextOnFocus={numeric} // typing replaces a number, as the panel's minutes field did
     inputMode={numeric ? 'numeric' : undefined}
     onChangeText={(v) => void ((typed[key] = v), known.redraw())}
-    style={{ ...inRow, minWidth: 80, ...RULED }} // mutate-skip: layout; ruled as Contents' name field
+    style={{ ...inRow, minWidth: size.touch * 2, ...RULED }} // mutate-skip: layout; ruled as Contents' name field
   />
 );
 const said = (text: string) => <Text style={{ ...inRow, color: ink('dim') }}>{text}</Text>;

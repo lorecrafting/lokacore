@@ -214,7 +214,7 @@ export const GoblinsCower: StoryObj = {
 };
 
 // Breaks (loka-8ghm, mechanics.md#ambient-emotes): a room, item or NPC ambient line shows its raw
-// key. The sampler's words are placeholders (`~`) until the owner writes them.
+// key. The sampler's words are placeholders (`~`) until the owner writes them, drawn as unwritten gaps.
 const glancing = {
   ...RoomNpcsItemsView.view,
   entities: goblins.slice(0, 1),
@@ -237,7 +237,7 @@ export const Ambient: StoryObj = {
     ),
   }),
   play: async ({ canvas }) => {
-    await expect(await canvas.findAllByText('~')).toHaveLength(3);
+    await expect(await canvas.findAllByLabelText('unwritten')).toHaveLength(3);
   },
 };
 

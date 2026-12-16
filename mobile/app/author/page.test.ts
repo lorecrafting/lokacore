@@ -388,9 +388,11 @@ test("with Build off, Ctrl-K and Cmd-. stay the browser's", () => {
 // the stopped page's `here` count on the strip.
 test('a stop cancels the frame already asked for', async () => {
   line({ children: 'A low loft.' }).ref(box(0)); // a page that draws a key
+  paper = 'rgb(16, 21, 30)'; // its own dark page, so it runs alone too (loka-hcnlh.149)
   repaint();
   await tick();
   assert.ok(strip.drawn.size);
+  assert.equal(vars.get('--loka-fg'), color.dark.fg);
   paper = 'rgb(235, 230, 215)'; // the day page: a repaint would set the light ink
   repaint();
   stop();

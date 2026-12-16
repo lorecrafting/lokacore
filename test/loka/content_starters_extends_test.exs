@@ -136,6 +136,25 @@ defmodule Loka.ContentStartersExtendsTest do
     assert npc(dir, "deer")["hp"] == @wild["hp"]
   end
 
+  # Breaks (loka-hcnlh.156): a starter that needs a first NPC takes the alphabetically first file
+  # even when it is abstract, so the new dialogue names a definition the compile drops.
+  test "a dialogue's first NPC is never an abstract one", %{tmp_dir: tmp} do
+    dir = cartridge(tmp)
+    put(dir, "npcs/aardvark.json", %{"abstract" => true, "hp" => @wild["hp"]})
+    new(tmp, ~w(npcs keeper mine))
+    new(tmp, ~w(dialogues greet mine))
+    assert read(dir, "dialogues/greet.json")["npc"] == "keeper"
+    assert {:ok, _, _} = Loka.Content.compile(dir)
+    # Breaks: an item starter still takes an abstract item, or an area's NPC its abstract room.
+    put(dir, "items/aaa.json", %{"abstract" => true})
+    new(tmp, ~w(items lamp quests q areas cave mine))
+    assert read(dir, "quests/q.json") |> inspect() =~ "lamp"
+    put(dir, "areas/cave/rooms/aaa.json", %{"abstract" => true})
+    new(tmp, ~w(npcs bat --area cave mine))
+    assert read(dir, "areas/cave/npcs/bat.json")["room"] == "cave"
+    assert {:ok, _, _} = Loka.Content.compile(dir)
+  end
+
   defp new(tmp, args),
     do: ExUnit.CaptureIO.capture_io(fn -> Mix.Tasks.Loka.New.run(["--cwd", tmp | args]) end)
 

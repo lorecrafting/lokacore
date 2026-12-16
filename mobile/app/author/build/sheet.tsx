@@ -52,6 +52,8 @@ const INSET = space.sm; // mutate-skip: layout only (the fill's inset)
 const PICKED = { ...CONTROL, backgroundColor: ink('action'), paddingHorizontal: INSET };
 /** The label of the act whose press is running: `run` names the Undo chip by it (roomedit.tsx). */
 export let pressing = '';
+// a long name (a file path) breaks where it would overflow the sheet, never past its edge (loka-hcnlh.68)
+const WRAP = { wordBreak: 'break-word' } as object;
 export const act = (
   label: string,
   run: () => void,
@@ -61,7 +63,7 @@ export const act = (
   about?: string, // a field's schema description, beneath its name (form.tsx `about`)
 ) => {
   const name = (
-    <Text key="n" style={{ ...type.control, color: ink(selected ? 'bg' : 'action') }}>
+    <Text key="n" style={{ ...type.control, ...WRAP, color: ink(selected ? 'bg' : 'action') }}>
       {label}
     </Text>
   );
