@@ -150,12 +150,14 @@ test('with resources.json unread, a cartridge resource field takes gold as free 
 
 // break: a resource's new entry is the schema's least value, not the World card's (newEntry), or an
 // entry's fields are an untyped map's free keys (Build draws no number inputs); the Key box is the
-// same mounted input after Add, so it keeps the typed key (audit F4.10)
+// same mounted input after Add, so it keeps the typed key (audit F4.10), or a new one on every draw
 test('a resource New hp writes {}, focus the blank row; gold offers its typed fields, no free key', async () => {
   const s = await opened('def:resources.json');
   sent();
   const [typed, after] = await added(s, 'resources.json:["resources"]', 'hp');
   assert.notEqual(after, typed, 'the Key box kept hp after Add');
+  const [kept, same] = await added(s, 'resources.json:["resources"]', 'gold'); // writes nothing
+  assert.equal(same, kept, 'the Key box is a new input though no Add landed');
   await added(await opened('def:resources.json'), 'resources.json:["resources"]', 'focus');
   assert.deepEqual(sent(), [
     ['resources.hp', {}],
