@@ -213,6 +213,7 @@ function entry(at: At, path: Step[], each: Obj, map: Obj) {
   return (
     <View key={key} style={row}>
       <TextInput
+        key={Object.keys(map).length} // a new box once an Add lands: a native field keeps its typed text (audit F4.10)
         accessibilityLabel={WORDS.key}
         placeholder={WORDS.key}
         placeholderTextColor={ink('dim')}

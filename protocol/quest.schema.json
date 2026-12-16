@@ -189,7 +189,7 @@
               "minimum": 1,
               "maximum": 64
             },
-            "trust_fact": {"description":"Player bool fact (default false) set true when the patrol completes. No other patrol may share it.",
+            "trust_fact": {"description":"A true-or-false player fact, starting false, set true when the patrol completes; no other patrol may share it.",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
             "narration": {"description":"The words told when the patrol completes, naming the player and the NPC leader.",
@@ -255,7 +255,7 @@
               "minItems": 2,
               "maxItems": 32
             },
-            "survived_fact": {"description":"Player bool fact (default false) set true when the last step is walked.",
+            "survived_fact": {"description":"A true-or-false player fact, starting false, set true when the last step is walked.",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
             "faction": {"description":"Player int fact changed by faction_delta when the expedition completes.",

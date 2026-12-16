@@ -13,8 +13,8 @@ import { ghostRows } from './seeas.tsx';
 import { act, sheets } from './sheet.tsx';
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
 import { doc, referrers } from './thing.tsx'; // a cycle: read at render time only
+import { exitActs } from './exits.tsx';
 import {
-  exitActs,
   foot,
   grows,
   inRow,

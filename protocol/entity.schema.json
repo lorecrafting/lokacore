@@ -1032,7 +1032,7 @@
           "damage_max": 2
         }
       ],
-      "description": "Cartridge-owned hit chance and positive damage bounds. Compiler and loader enforce damage_min <= damage_max."
+      "description": "An attack's chance to hit and its damage range; damage_min may not exceed damage_max."
     },
     "ShopOffer": {
       "examples": [
@@ -1401,7 +1401,7 @@
       ]
     },
     "ItemReadable": {
-      "description": "One explicit held-item Read, with optional declared Boolean topic grant.",
+      "description": "Lets the player Read this item while holding it, and can teach a topic.",
       "type": "object",
       "properties": {
         "label": {"description":"The words for the read action's button.",

@@ -45,7 +45,7 @@
           "description": "This exit is hidden from the player until the named fact has the given value.",
           "type": "object",
           "properties": {
-            "fact": {"description":"A fact of this cartridge, normally a player bool; the exit stays hidden until it has the value.",
+            "fact": {"description":"A fact of this cartridge, normally a player true-or-false fact; the exit stays hidden until it has the value.",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
             "equals": {"description":"The value that reveals the exit; of the fact's type.",

@@ -267,7 +267,7 @@
               ],
               "additionalProperties": false
             },
-            {"description":"A custom event sent by an event.emit step.",
+            {"description":"A custom event sent by an `event.emit` step.",
               "type": "object",
               "properties": {
                 "event": {
@@ -479,7 +479,7 @@
               ],
               "additionalProperties": false
             },
-            {"description":"An active status took effect again, such as poison each tick.",
+            {"description":"An active status took effect again, such as poison hurting once more.",
               "type": "object",
               "properties": {
                 "event": { "const": "status_ticked" },
