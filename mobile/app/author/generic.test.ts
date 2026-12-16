@@ -558,7 +558,7 @@ test('Combat: Run fights asks GET /fights and shows the rows it answers, until t
 
 // Breaks: a refused hour written, or its refusal not shown; the cartridge's hours_per_day not
 // reaching the block (24 assumed); a moved hour losing its room; Add hour offered with no room,
-// or writing anything but the first free hour to the NPC's room.
+// or writing anything but the first free hour to the NPC's room; an hour's list adding by `Add 6` (F4.8).
 test('Schedule: an hour moves within the day, a refusal writes nothing, Add hour needs a room', async () => {
   const s = await opened('npcs', { room: 'inn', daily_schedule: { 0: 'inn', 3: 'yard' } });
   sent();
@@ -587,6 +587,9 @@ test('Schedule: an hour moves within the day, a refusal writes nothing, Add hour
   const lost = await opened('npcs', { daily_schedule: {} });
   (await lost.press(`fold ${lost.file}:${JSON.stringify(['daily_schedule'])}`), await settle());
   assert.ok(lost.shown().some((x) => words(x) === HOURS.add && !x.props?.onPress));
+  const cases = await opened('npcs', { room: 'inn', daily_schedule: { 6: [] } }); // Add item, not Add 6
+  (await cases.press(`fold ${cases.file}:${JSON.stringify(['daily_schedule'])}`), await settle());
+  assert.ok(cases.shown().some((x) => words(x) === WORDS.item('item')));
 });
 
 // Breaks (loka-x1frg review finding 3): an hour left while another gesture writes kept but unsaid,

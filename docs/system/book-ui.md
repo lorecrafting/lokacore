@@ -1688,8 +1688,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **List items** (loka-hcnlh.158, audit F4.8). A list's item is headed by its tag (`op`, `type`,
     `event`, `kind`), else its name or title, else the definition it names (an offer reads its
     item's key); only an item with none of these reads its place (`0`). A list's add button is
-    `Add <one>`, the list's field made singular (`Add step`, `Add offer`); a field that is not a
-    plural keeps its own word.
+    `Add <one>`, the list's field made singular by its ending (`Add step`, `Add offer`), so a verb
+    field reads as its stem (`modifies` → `Add modify`); a list under an author's key (a map entry,
+    a schedule hour) reads `Add item`.
   - **Later rules.** A `wait` step starts the steps that run later: above that step's whole item
     (its name and Remove included), a dashed rule and `later rules`; the steps below it are the
     later rule's. No other step draws it.

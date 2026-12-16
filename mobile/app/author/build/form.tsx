@@ -73,7 +73,7 @@ export function field(at: At, path: Step[], node: Obj | undefined, value: unknow
   };
   if (s.as === 'object') return object(inner, path, s, value);
   if (s.as === 'array') return array(inner, path, s.items, value, at.keyed);
-  if (s.as === 'union') return rules(inner, path, s.branches, value);
+  if (s.as === 'union') return rules({ ...inner, keyed: at.keyed }, path, s.branches, value); // a keyed list may sit in a branch
   if (s.as === 'enum') return picks(at, path, s.options, value);
   if (s.as === 'const') return <Text style={inRow}>{String(s.value)}</Text>;
   if (s.as === 'scalar' && s.type === 'boolean') return picks(at, path, [true, false], value);

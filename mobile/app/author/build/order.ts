@@ -30,7 +30,7 @@ export const byUse = (keys: string[], own: object, mechanics: string[]) =>
 const HEADS = ['op', 'type', 'event', 'kind', 'name', 'title', 'item'];
 const head = (value: unknown) =>
   HEADS.map((k) => (value as Record<string, unknown> | null)?.[k]).find(
-    (v): v is string => typeof v === 'string' && v !== '' && v !== '~', // ruling 9: never a shown ~
+    (v): v is string => typeof v === 'string' && v !== '', // a `~` is `{prose}`, never a bare tag
   );
 /** A field's caption: a top-level `name` or `title` reads `Name` (builder-words.md); a list item its
  * head (`narrate`), else its place; else its schema name. */
