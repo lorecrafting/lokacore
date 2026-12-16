@@ -7,6 +7,7 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { Text, TextInput } from 'react-native';
 import { plain } from '../../book/model.ts';
+import { ungapped } from '../../book/Text.tsx';
 import { type } from '../../book/tokens.ts';
 import type { api } from './page.ts';
 import { noFieldNote, oneLine, saving, unwritten } from '../prose_rules.ts';
@@ -91,14 +92,24 @@ export function line(p: Props): Props {
   return key ? editable(h, p, key, shown, blank) : p;
 }
 /** A name link in Build: its thing's room line under it, a ghost line edited in place (F5.3). The
- * link and the line side by side in the one Text, so neither press is inside the other. */
+ * link and the line side by side in the one Text, so neither press is inside the other, each with
+ * its gaps (Text.tsx's ungapped splits strings only). */
 function roomed(h: Hooks, p: Props, drawn: string[]): Props {
   const r = drawn.length === 1 ? roomLine(drawn[0]) : undefined;
   if (!r) return p;
   h.said.set(r.key, r.words); // edit's words
   const [blank, shown] = [unwritten(r.words), plain(r.words)];
   const own = editable(h, { style: GHOST, children: shown }, r.key, shown, blank);
-  return { children: [<Text key="name" {...p} />, <Text key="room" {...own} />] };
+  return {
+    children: [
+      <Text key="name" {...p}>
+        {ungapped(p.children)}
+      </Text>,
+      <Text key="room" {...own}>
+        {ungapped(own.children)}
+      </Text>,
+    ],
+  };
 }
 /** Line `p` that draws key `key` whole: its field when open, else a press that opens it. A choice's
  * label is inside its card, which plays: the label takes no press, its words icon opens the field. */

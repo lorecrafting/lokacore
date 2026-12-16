@@ -19,7 +19,7 @@ const gap = (i: number) => (
     {'\u00a0\u00a0\u00a0\u00a0'}
   </Text>
 );
-function ungapped(c: ReactNode): ReactNode {
+export function ungapped(c: ReactNode): ReactNode {
   if (typeof c === 'string') {
     const parts = c.split(MARK);
     return parts.length > 1 ? parts.flatMap((s, i) => (i ? [gap(i), s] : [s])) : c;
