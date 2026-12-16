@@ -187,11 +187,12 @@ test("the room's title has one line per hidden thing, with its reason; the Room 
   button('Build').props.onPress();
 });
 
-// Breaks (F5.3): a person's or item's room line not drawn right under its name in Build, drawn out of
+// Breaks (F5.3): a person's or item's room line not drawn right after the sentence that names it in
+// Build, drawn inside that sentence (PM ruling 2026-12-16: the sentence stays whole), drawn out of
 // Build (the player's Book never draws one), an unwritten room line drawing its `~` instead of Build's
 // unwritten hint or a partly written one its `~` instead of a gap, or a press on it not opening its
-// field in place, under the name.
-test("in Build each thing's room line draws under its name and edits in place; out of Build, none", async () => {
+// field in place, after the sentence.
+test("in Build each thing's room line draws after its sentence and edits in place; out of Build, none", async () => {
   const labels = () =>
     page()
       .map((n) => n.props?.accessibilityLabel)
@@ -201,6 +202,19 @@ test("in Build each thing's room line draws under its name and edits in place; o
   // the words as ferry_sampler's text.json writes them
   assert.equal(after('Bram the ferryman, open'), '[Bram] the ferryman is here., edit');
   assert.equal(after('A brass lantern, open'), 'A [brass lantern] sits on a coil of rope., edit');
+  const read = (e: any): string =>
+    // the page's words as drawn, each component drawn
+    Array.isArray(e)
+      ? e.map(read).join('')
+      : typeof e === 'string'
+        ? e
+        : typeof e?.type === 'function'
+          ? read(e.type(e.props))
+          : read(e?.props?.children ?? []);
+  assert.ok(
+    read(page()[0]).includes('Bram the ferryman is here.[Bram] the ferryman is here.'),
+    'a room line drawn inside the sentence',
+  );
 
   overlay['npc.bram.room'] = '~';
   const [blank, tilde] = [after('Bram the ferryman, open'), words('~')];

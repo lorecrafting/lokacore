@@ -4,7 +4,7 @@
 // opens a field on that line, through the Book seam; outside Build a double-click does (page.ts). A
 // link inside keeps its own press. The edit rules are prose_rules.ts's. A release never holds this
 // module (author/seam.test.ts looks for its `Unwritten: ` hint).
-import type { ComponentProps, ReactNode } from 'react';
+import { type ComponentProps, isValidElement, type ReactNode } from 'react';
 import { Text, TextInput } from 'react-native';
 import { plain } from '../../book/model.ts';
 import { ungapped } from '../../book/Text.tsx';
@@ -81,7 +81,7 @@ export function line(p: Props): Props {
   const drawn = keysOf(h, shown); // a title or a name: counted (page.ts's `here`), not walked
   // `=== 1` vs `> 0` is moot for the count: a `~` line's marks name one key; several only via `said` (written words)
   const counted = drawn.length === 1 ? ({ ref: box(drawn[0], blank, true) } as object) : {};
-  if (p.onPress) return roomed(h, blank ? { ...blankName(p), ...counted } : p, drawn);
+  if (p.onPress) return blank ? { ...blankName(p), ...counted } : p;
   if (p.accessibilityRole === 'header') {
     const [thing, pen] = [nameKey(h, shown), h.pencil?.(shown, nameKey(h, shown))];
     const caption = pen && !thing ? 'title' : 'name'; // a pencil with no thing's key is the room's title
@@ -89,28 +89,35 @@ export function line(p: Props): Props {
       return { ...p, ...counted, children: [blank ? hint(caption) : p.children, pen] };
   }
   const key = keyOf(h, shown);
-  return key ? editable(h, p, key, shown, blank) : p;
+  return key ? editable(h, p, key, shown, blank) : roomed(h, p);
 }
-/** A name link in Build: its thing's room line under it, a ghost line edited in place (F5.3). The
- * link and the line side by side in the one Text, so neither press is inside the other, each with
- * its gaps (Text.tsx's ungapped splits strings only). */
-function roomed(h: Hooks, p: Props, drawn: string[]): Props {
-  const r = drawn.length === 1 ? roomLine(drawn[0]) : undefined;
-  if (!r) return p;
-  h.said.set(r.key, r.words); // edit's words
-  const [blank, shown] = [unwritten(r.words), plain(r.words)];
-  const own = editable(h, { style: GHOST, children: shown }, r.key, shown, blank);
-  return {
-    children: [
-      <Text key="name" {...p}>
-        {ungapped(p.children)}
-      </Text>,
-      <Text key="room" {...own}>
+/** A line holding name links in Build: after its words, each thing's room line in their order, a
+ * ghost line edited in place (F5.3); the sentence stays whole (PM ruling 2026-12-16). */
+function roomed(h: Hooks, p: Props): Props {
+  const lines = linked(p.children).flatMap((name) => {
+    const drawn = keysOf(h, name);
+    const r = drawn.length === 1 ? roomLine(drawn[0]) : undefined;
+    if (!r) return [];
+    h.said.set(r.key, r.words); // edit's words
+    const [blank, shown] = [unwritten(r.words), plain(r.words)];
+    const own = editable(h, { style: GHOST, children: shown }, r.key, shown, blank);
+    return [
+      <Text key={`room ${r.key}`} {...own}>
         {ungapped(own.children)}
       </Text>,
-    ],
-  };
+    ];
+  });
+  return lines.length ? { ...p, children: [ungapped(p.children), ...lines] } : p;
 }
+/** The words of each pressable Text inside `c`: the Book's name links (lines.tsx's nameLink). */
+const linked = (c: ReactNode): string[] =>
+  Array.isArray(c)
+    ? c.flatMap(linked)
+    : isValidElement<Props>(c)
+      ? c.props.onPress
+        ? [flat(c.props.children)]
+        : linked(c.props.children)
+      : [];
 /** Line `p` that draws key `key` whole: its field when open, else a press that opens it. A choice's
  * label is inside its card, which plays: the label takes no press, its words icon opens the field. */
 function editable(h: Hooks, p: Props, key: string, shown: string, blank: boolean): Props {
