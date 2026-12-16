@@ -48,7 +48,7 @@ function hour(at: At, path: Step[], sched: Obj, h: string, each: Obj | undefined
         onChangeText={(t) => void drafts.set(key, t)}
         onBlur={move}
       />
-      {field(at, [...path, h], each, sched[h])}
+      {field({ ...at, keyed: true }, [...path, h], each, sched[h])}
       {act(FORM.remove, () => drop(at, [...path, h], sched[h]), undefined, `remove ${key}`)}
     </View>
   );

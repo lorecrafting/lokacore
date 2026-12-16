@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { nodes } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
+import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
 const { story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
@@ -111,6 +111,15 @@ test('Add shop is not offered to an NPC holding nothing; a nested shop write is 
   ); // its own shop: funded like any other
 });
 
+// Breaks (audit F4.8): an offer headed by its place (0), not its item; its list's add reads Add item.
+test('an offer is headed by its item; its list adds by Add offer', async () => {
+  const { at } = await pressed({ shop }, ['fold @:["shop"]', 'fold @:["shop","offers"]']);
+  assert.deepEqual(
+    [words(at('fold @:["shop","offers",0]')), words(at('item @:["shop","offers"]'))],
+    ['x', 'Add offer'],
+  );
+});
+
 // Breaks (F11.2, loka-hcnlh.132): Fields Remove writing with no Undo chip, a chip not naming the field
 // removed, or its Undo not putting back that write's journal id.
 test('Remove gives one Undo named by the field; it puts back that write', async () => {
@@ -133,4 +142,12 @@ test('Remove gives one Undo named by the field; it puts back that write', async 
   await settle();
   assert.deepEqual(posts.at(-1), { id });
   assert.equal(chip(), undefined, 'the chip stays after its Undo');
+});
+
+// Breaks: a list that is a map entry's value named from the author's key (`Add guard.greet`).
+test("a list under a map's key adds by Add item", async () => {
+  const doc = { alternates: { 'guard.greets': ['a'] } };
+  const keys = ['fold @:["alternates"]', 'fold @:["alternates","guard.greets"]'];
+  const { at } = await pressed(doc, keys, 'cartridge/a.json');
+  assert.equal(words(at('item @:["alternates","guard.greets"]')), 'Add item');
 });
