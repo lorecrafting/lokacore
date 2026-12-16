@@ -65,7 +65,7 @@ log line stays the record.
 
 In Build only (author preview, `?dev=1`; PM, 2026-11-23): the [ghost lines](#author-mode-dev-only)
 under the title, one line each, never in the record or the save; and each person's and item's
-room line under its name (F5.3), which the Book never draws outside Build.
+room line after the sentence that names it (F5.3), which the Book never draws outside Build.
 
 Under-ink layers (night sky, lamp glow, low-health vignette, lightning, wind flutter) are paper, not
 parts: they draw no block, hold no words and take no touch.
@@ -1477,9 +1477,11 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     sheet is not pressable and its label does not say edit. Ghost lines are never in the log or
     the save, and leaving Build removes them.
   - **Room lines** (Build only, audit F5.3, [PM ruling](../decisions/pm-decision-owner-delegated-2026-12-10.md);
-    the Book never draws a room line outside Build). Each name link to a person or an item on the
-    room page draws that thing's room line as a ghost-style line under it, inside the sentence, so
-    a sentence naming two things is split around each line. A press opens the line's field in
+    the Book never draws a room line outside Build). The sentence that names people or items (the
+    presence sentence) stays whole: after it, each thing it links has its room line as a
+    ghost-style line of its own, in the sentence's order (PM ruling 2026-12-16). A thing drawn on
+    a line of its own would have its room line directly under its name; no Book line draws one so
+    today. A press opens that thing's line's field in
     place, as on any Build line; an unwritten one reads as Build's other unwritten lines (never
     `~`). Leaving Build removes them.
   - **Room sheet ghosts.** On the Room sheet of the page's own room, after the exit rows, every
