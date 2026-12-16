@@ -30,7 +30,7 @@ import {
   isSaved,
   wrote,
 } from './formwrite.ts';
-import { byUse, caption } from './order.ts';
+import { byUse, caption, singular } from './order.ts';
 import { note } from './note.tsx';
 import { act, greyed } from './sheet.tsx';
 
@@ -39,7 +39,7 @@ export const WORDS = {
   remove: 'Remove',
   up: 'Move up',
   copy: 'Copy',
-  item: 'Add item',
+  item: (one: string) => `Add ${one}`, // a list's: Add step, Add offer
   key: 'Key',
   on: 'On',
   off: 'Off',
@@ -68,11 +68,12 @@ export function field(at: At, path: Step[], node: Obj | undefined, value: unknow
   const inner = {
     ...at,
     seen,
+    keyed: undefined,
     ...(path.length && { seed: undefined, mech: undefined, claim: undefined }),
   };
   if (s.as === 'object') return object(inner, path, s, value);
-  if (s.as === 'array') return array(inner, path, s.items, value);
-  if (s.as === 'union') return rules(inner, path, s.branches, value);
+  if (s.as === 'array') return array(inner, path, s.items, value, at.keyed);
+  if (s.as === 'union') return rules({ ...inner, keyed: at.keyed }, path, s.branches, value); // a keyed list may sit in a branch
   if (s.as === 'enum') return picks(at, path, s.options, value);
   if (s.as === 'const') return <Text style={inRow}>{String(s.value)}</Text>;
   if (s.as === 'scalar' && s.type === 'boolean') return picks(at, path, [true, false], value);
@@ -106,7 +107,7 @@ export function block(
   const key = id(at, path);
   const [s] = shapeOf(node, value, at.defs, at.seen);
   const shut = (s.as === 'object' || s.as === 'array') && !head; // folds
-  const name = caption(path);
+  const name = caption(path, value);
   const flag = s.as === 'const' && removable; // an On/Off switch
   return (
     <View key={key} {...aiming(key, { paddingLeft: space.md, paddingRight: edge(path) })}>
@@ -173,7 +174,7 @@ function object(at: At, path: Step[], s: Extract<Shape, { as: 'object' }>, value
   return [
     ...byUse(keys, s.props, m?.fields ?? []).map((k) =>
       (at.claim?.(k) ?? block)(
-        at,
+        Object.hasOwn(s.props, k) ? at : { ...at, keyed: true },
         [...path, k],
         s.props[k] ?? s.each,
         v[k],
@@ -225,8 +226,8 @@ function entry(at: At, path: Step[], each: Obj, map: Obj) {
   );
 }
 
-/** A list's elements, each with Remove, Move up and Copy, then Add item. */
-function array(at: At, path: Step[], items: Obj, value: unknown) {
+/** A list's elements, each with Remove, Move up and Copy, then Add <one> (Add step). */
+function array(at: At, path: Step[], items: Obj, value: unknown, keyed?: true) {
   const list = Array.isArray(value) ? value : [];
   const whole = (next: unknown[]) => set(at, path.length ? path : [], next);
   return [
@@ -245,7 +246,7 @@ function array(at: At, path: Step[], items: Obj, value: unknown) {
       </View>
     )),
     act(
-      WORDS.item,
+      WORDS.item(keyed ? 'item' : singular(path)), // an author's map key is no field name
       () => set(at, [...path, list.length], least(items, at.defs) ?? ''),
       undefined,
       `item ${id(at, path)}`,
