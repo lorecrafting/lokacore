@@ -143,3 +143,11 @@ test('Remove gives one Undo named by the field; it puts back that write', async 
   assert.deepEqual(posts.at(-1), { id });
   assert.equal(chip(), undefined, 'the chip stays after its Undo');
 });
+
+// Breaks: a list that is a map entry's value named from the author's key (`Add guard.greet`).
+test("a list under a map's key adds by Add item", async () => {
+  const doc = { alternates: { 'guard.greets': ['a'] } };
+  const keys = ['fold @:["alternates"]', 'fold @:["alternates","guard.greets"]'];
+  const { at } = await pressed(doc, keys, 'cartridge/a.json');
+  assert.equal(words(at('item @:["alternates","guard.greets"]')), 'Add item');
+});

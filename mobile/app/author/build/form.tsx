@@ -68,10 +68,11 @@ export function field(at: At, path: Step[], node: Obj | undefined, value: unknow
   const inner = {
     ...at,
     seen,
+    keyed: undefined,
     ...(path.length && { seed: undefined, mech: undefined, claim: undefined }),
   };
   if (s.as === 'object') return object(inner, path, s, value);
-  if (s.as === 'array') return array(inner, path, s.items, value);
+  if (s.as === 'array') return array(inner, path, s.items, value, at.keyed);
   if (s.as === 'union') return rules(inner, path, s.branches, value);
   if (s.as === 'enum') return picks(at, path, s.options, value);
   if (s.as === 'const') return <Text style={inRow}>{String(s.value)}</Text>;
@@ -173,7 +174,7 @@ function object(at: At, path: Step[], s: Extract<Shape, { as: 'object' }>, value
   return [
     ...byUse(keys, s.props, m?.fields ?? []).map((k) =>
       (at.claim?.(k) ?? block)(
-        at,
+        Object.hasOwn(s.props, k) ? at : { ...at, keyed: true },
         [...path, k],
         s.props[k] ?? s.each,
         v[k],
@@ -225,7 +226,7 @@ function entry(at: At, path: Step[], each: Obj, map: Obj) {
 }
 
 /** A list's elements, each with Remove, Move up and Copy, then Add <one> (Add step). */
-function array(at: At, path: Step[], items: Obj, value: unknown) {
+function array(at: At, path: Step[], items: Obj, value: unknown, keyed?: true) {
   const list = Array.isArray(value) ? value : [];
   const whole = (next: unknown[]) => set(at, path.length ? path : [], next);
   return [
@@ -244,7 +245,7 @@ function array(at: At, path: Step[], items: Obj, value: unknown) {
       </View>
     )),
     act(
-      WORDS.item(singular(path)),
+      WORDS.item(keyed ? 'item' : singular(path)), // an author's map key is no field name
       () => set(at, [...path, list.length], least(items, at.defs) ?? ''),
       undefined,
       `item ${id(at, path)}`,
