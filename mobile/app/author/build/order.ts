@@ -26,6 +26,22 @@ export const byUse = (keys: string[], own: object, mechanics: string[]) =>
     .sort((a, b) => a[0] - b[0])
     .map(([, k]) => k);
 
-/** A field's caption: a top-level `name` or `title` reads `Name` (builder-words.md); else its schema name. */
-export const caption = (path: Step[]) =>
-  path.length === 1 && (path[0] === 'name' || path[0] === 'title') ? 'Name' : String(path.at(-1));
+// a list item's head (audit F4.8): its tag, its name, else the definition it names (an offer's item)
+const HEADS = ['op', 'type', 'event', 'kind', 'name', 'title', 'item'];
+const head = (value: unknown) =>
+  HEADS.map((k) => (value as Record<string, unknown> | null)?.[k]).find(
+    (v): v is string => typeof v === 'string' && v !== '' && v !== '~', // ruling 9: never a shown ~
+  );
+/** A field's caption: a top-level `name` or `title` reads `Name` (builder-words.md); a list item its
+ * head (`narrate`), else its place; else its schema name. */
+export const caption = (path: Step[], value?: unknown) =>
+  path.length === 1 && (path[0] === 'name' || path[0] === 'title')
+    ? 'Name'
+    : (typeof path.at(-1) === 'number' && head(value)) || String(path.at(-1));
+/** A list's one element named from the list's field: `steps` a step, `allies` an ally, `passes` a pass. */
+export const singular = (path: Step[]) => {
+  const k = path.at(-1);
+  return typeof k === 'string'
+    ? k.replace(/ies$/, 'y').replace(/(?<=ss|ias)es$|(?<!s)s$/, '')
+    : 'item';
+};

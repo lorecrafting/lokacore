@@ -10,7 +10,7 @@ import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also re
 const { story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
-const { WORDS } = await import('./build/form.tsx');
+const { LABEL, WORDS } = await import('./build/form.tsx');
 const { BUSY, send } = await import('./build/formwrite.ts');
 const HOURS = (await import('./build/schedule.tsx')).WORDS;
 const CUT = (await import('./build/cutscene.tsx')).WORDS;
@@ -200,7 +200,7 @@ async function edit(s: { file: string; shown: () => any[] }, path: unknown[], th
   const named = inside().find((x) => x.props?.accessibilityLabel === 'Key');
   if (named) named.props.onChangeText('k');
   if (named && (await press(hit((x) => String(x.key).startsWith('entry '))))) return;
-  if (await press(hit((x) => words(x) === WORDS.item))) return;
+  if (await press(hit((x) => String(x.key).startsWith('item ')))) return; // a list's Add <one>
   if (await press(hit((x) => words(x) === HOURS.add))) return;
   if (await press(hit((x) => words(x) === CUT.step))) return; // a scene's steps (cutscene.tsx)
   if (!(await press(hit((x) => words(x) === WORDS.add)))) return;
@@ -711,7 +711,7 @@ test("an action's two Adds offer no field of the other action definition", async
 });
 
 // Breaks: no divider before a wait's later steps, one drawn before every step, or one under the
-// wait's own name and Remove instead of above the whole item.
+// wait's own name and Remove instead of above the whole item; a step headed by its place, not its tag (F4.8).
 test('a wait step draws the later-rules divider and a narrate step does not', async () => {
   const s = await opened('reactions', {
     steps: [
@@ -728,6 +728,8 @@ test('a wait step draws the later-rules divider and a narrate step does not', as
   assert.equal(later(1).length, 1);
   assert.equal(later(0).length, 0);
   assert.ok(String(within(s, ['steps', 1])[0]?.key).startsWith('later '));
+  const head = (i: number) => within(s, ['steps', i]).find((x) => x.props?.style === LABEL);
+  assert.deepEqual([words(head(0)), words(head(1))], ['narrate', 'wait']);
 });
 
 // Breaks: a definition's sheet with no Delete or no count from the server's gate (/users), or a root file's (a bundle's too) with one.

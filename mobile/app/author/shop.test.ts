@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { nodes } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
+import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
 const { story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
@@ -109,6 +109,15 @@ test('Add shop is not offered to an NPC holding nothing; a nested shop write is 
     [op.path, (op.value as any).resource, (op.value as any).offers[0].item, start],
     [['shop'], 'coin', 'basket', { path: ['resource_starts'], value: { coin: 3 } }],
   ); // its own shop: funded like any other
+});
+
+// Breaks (audit F4.8): an offer headed by its place (0), not its item; its list's add reads Add item.
+test('an offer is headed by its item; its list adds by Add offer', async () => {
+  const { at } = await pressed({ shop }, ['fold @:["shop"]', 'fold @:["shop","offers"]']);
+  assert.deepEqual(
+    [words(at('fold @:["shop","offers",0]')), words(at('item @:["shop","offers"]'))],
+    ['x', 'Add offer'],
+  );
 });
 
 // Breaks (F11.2, loka-hcnlh.132): Fields Remove writing with no Undo chip, a chip not naming the field

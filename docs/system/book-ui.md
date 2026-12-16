@@ -1685,6 +1685,11 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     not drawn again under the picks; the picks already show it (loka-hcnlh.57).
   - **Branch names.** Each branch is named by its tag (`op`, `event` or `kind`) or its definition's
     name; never `option N` where the branch has a tag of its own (a `wait` step reads `wait`).
+  - **List items** (loka-hcnlh.158, audit F4.8). A list's item is headed by its tag (`op`, `type`,
+    `event`, `kind`), else its name or title, else the definition it names (an offer reads its
+    item's key); only an item with none of these reads its place (`0`). A list's add button is
+    `Add <one>`, the list's field made singular (`Add step`, `Add offer`); a field that is not a
+    plural keeps its own word.
   - **Later rules.** A `wait` step starts the steps that run later: above that step's whole item
     (its name and Remove included), a dashed rule and `later rules`; the steps below it are the
     later rule's. No other step draws it.
