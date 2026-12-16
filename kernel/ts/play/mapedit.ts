@@ -193,9 +193,9 @@ export async function create(
   return name;
 }
 
-/** New dialogue `name` (/new's starter, at the root; Build names it to open its sheet first, loka-hcnlh.163)
- * spoken by NPC `npc`, one gesture; resolves its file
- * (not files[0]: a world without dialogue gets it in cartridge.json first) and `on`, if it did so. */
+/** New dialogue `name` (/new's starter; Build names it to open its sheet first, loka-hcnlh.163) spoken
+ * by NPC `npc`, one gesture; resolves its file (not files[0]: a world without dialogue gets it in
+ * cartridge.json first) and `on`, if it did so. */
 async function talk(s: Run, npc: string, name: string) {
   const told = await s.call('new', { kind: 'dialogues', name });
   const file = told.files?.find((f) => f.endsWith(`/${name}.json`)) ?? no(`${name} already exists`);
