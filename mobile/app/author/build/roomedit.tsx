@@ -215,9 +215,7 @@ export function addHere(r: MapRoom, nodes: Node[], held: Template[], open: (id: 
   );
 }
 
-/** Adds to room `r` a new `dir` (or a child of template `up`), its words `~`, its sheet opened first:
- * the first write's compile can reload the Book before the second answers, and the reload keeps only
- * the sheets already open (loka-hcnlh.161). A refusal closes it again; a call the reload cuts does not. */
+/** Adds to room `r` a new `dir` (or a child of template `up`), its words `~`, its sheet kept open. */
 export const addTo = (
   r: MapRoom,
   dir: Template['dir'],
@@ -228,16 +226,21 @@ export const addTo = (
 ) =>
   run(async () => {
     const taken = held.filter((t) => t.dir === dir).map((t) => t.key);
-    const key = up
-      ? childKey(dir, up, nodes, taken)
-      : freeKey(nodeOf(dir), nodeOf(dir), nodes, taken);
-    const [sheet, was] = [`${nodeOf(dir)}:${key}`, ed.undoable()];
-    open(sheet);
-    await ed.made(r, dir, key, up).catch((e) => {
-      if (ed.undoable() === was) close(sheet); // nothing kept (refused, or unsent); a call the reload cut kept it
-      throw e;
-    });
+    const n = nodeOf(dir);
+    const key = up ? childKey(dir, up, nodes, taken) : freeKey(n, n, nodes, taken);
+    await keptOpen(open, `${n}:${key}`, () => ed.made(r, dir, key, up));
   });
+
+/** Opens sheet `id` before `write`'s calls, which a reload (a write's compile) may split: it keeps only open
+ * sheets (loka-hcnlh.161, .163). Closed when nothing was kept (refused, unsent), not when a call was cut. */
+export async function keptOpen<T>(open: (id: string) => void, id: string, write: () => Promise<T>) {
+  const was = ed.undoable();
+  open(id);
+  return write().catch((e) => {
+    if (ed.undoable() === was) close(id);
+    throw e;
+  });
+}
 
 /** Deletes `key` from `file`, asking in sheet `shut` for the other files it takes; once it is
  * gone, `shut` and the key's other sheets close (the foot's Delete, and the palette's). */
