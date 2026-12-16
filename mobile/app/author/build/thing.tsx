@@ -21,7 +21,7 @@ const WORDS = {
   holder: { room: 'Room', npc: 'Person', item: 'Item' } as Record<string, string>,
   spawned: (by: string) => `Spawned by ${by}`,
   dialogue: '＋ Add dialogue',
-  shop: 'Shop', // builder word (audit F8.1): Fields with Add mechanic… open, where shop is
+  shop: 'Shop', // builder word (audit F8.1): Fields with Add… open, where Mechanics' shop is
   // placeholders: the owner writes these words
   unput: 'Remove placement',
   fields: 'Fields',
@@ -124,12 +124,12 @@ export const talk = (key: string) =>
     await keptOpen(known.open, `def:dialogues/${name}.json`, write, (t) => `def:${t.file}`);
   });
 
-/** Shop for person `key` (audit F8.1): its Fields sheet with Add mechanic… open, where Add shop
+/** Shop for person `key` (audit F8.1): its Fields sheet with Add… open, where Mechanics' shop
  * seeds one (form.tsx); a shop it has already shows there. */
 export function shop(key: string) {
   const file = fileOf('npcs', key);
   if (!file) return;
-  opened.add(id({ file } as At, ['+mechanic']));
+  opened.add(id({ file } as At, ['+']));
   known.open(`def:${file}`);
 }
 

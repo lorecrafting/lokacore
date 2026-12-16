@@ -96,9 +96,9 @@ test("a shop write brings its resource's start; a delete of the start or an exte
 // takes resource-or-offers), a nested shop write refused as if it were the whole shop, or an extending
 // NPC whose parent has no shop seeded the empty partial shop, or sent without its start (ownShop).
 test('Add shop is not offered to an NPC holding nothing; a nested shop write is sent; a shopless parent seeds a whole shop', async () => {
-  const menu = 'mechanic @:["+mechanic"]';
+  const menu = 'add @:["+"]';
   const e = await pressed({}, [menu], 'npcs/e.json');
-  const add_shop = 'mechanic shop @:["+mechanic"]'; // h below presses it: the key is right
+  const add_shop = 'mechanic shop @:["+"]'; // h below presses it: the key is right
   assert.equal(e.at(add_shop), undefined); // form.tsx offers no field the gate refuses
   const { buy_discount: _, ...bare } = shop;
   const add = ['fold @:["shop"]', 'add @:["shop","+"]', 'add buy_discount @:["shop","+"]'];

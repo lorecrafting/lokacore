@@ -161,6 +161,9 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 
 ## Added
 
+- `form.tsx` `fields`, `mechanics` (loka-hcnlh.157, audit F4.7): `Fields` and `Mechanics`, the two
+  headed groups of the root's one `Add…`, replacing the separate `Add mechanic…` list. Rule:
+  [Book UI, Build: the generic sheet](../system/book-ui.md#author-mode-dev-only).
 - `form.tsx` `item` (loka-hcnlh.158, audit F4.8): `` `Add ${one}` ``, was `Add item`; `<one>` is
   the list's field made singular (`order.ts` `singular`: `steps` → `Add step`, `offers` → `Add
   offer`, `allies` → `Add ally`). A list item's head is its tag, name, title or named definition

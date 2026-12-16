@@ -1012,7 +1012,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     each the path that already makes the thing: `Room next to this` over the Book's room's `＋` per
     open side (the Room sheet's); `Person here` and `Item here` (its `＋ Add here`, no templates);
     `Conversation` and `Shop` for the newest person sheet on the stack (the Person sheet's
-    `＋ Add dialogue`, and its `Shop`, which opens the person's Fields with `Add mechanic…` open),
+    `＋ Add dialogue`, and its `Shop`, which opens the person's `Add…` open at its Mechanics),
     each saying `spoken by <key>` or `sold by <key>` under it; with no person sheet open both are
     greyed (`open a person first`), since a dialogue needs a speaker and Contents' New would bind
     the world's first person; then `Cutscene` and `Rule (when X happens, do Y)` (Contents' New cutscene and
@@ -1350,13 +1350,15 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Objects.** The fields present in the order an author uses them (loka-hcnlh.133, audit F4.4):
     `name` or `title`, `description`, the other words (`room_line`, `keywords`, `words`,
     `dark_description`, each `*_variants`), the placement (`room`, `location`, `exits`), the rest,
-    then the fields `Add mechanic…` may offer, written or not; each group in the file's order. Only a
+    then the fields `Add…`'s Mechanics may offer, written or not; each group in the file's order. Only a
     definition's own fields move: an author-keyed map's keys (a `resource_starts` named `name`) keep the
     file's order. Then `Add…` while the schema has fields
-    the file lacks; it opens or closes a list of their names, a field the schema requires named
-    `<name> (required)`. A name whose first write would be refused before it is sent is greyed and
+    the file lacks (loka-hcnlh.157, audit F4.7); it opens or closes one list of their names, a field
+    the schema requires named `<name> (required)`. At the root the list has two groups, each under
+    its heading and drawn only when it has a name: `Fields`, then `Mechanics` (below); a nested
+    `Add…` lists its fields with no heading. A pick, of either group, closes the list. A name whose first write would be refused before it is sent is greyed and
     disabled, with why (for example a capability `cartridge.json` lacks:
-    `needs X in cartridge.json`); turning a capability on is `Add mechanic…`'s, root fields only. A
+    `needs X in cartridge.json`); turning a capability on is Mechanics', root fields only. A
     pick writes that field's least valid value (a definition's own starter value where it has one);
     a field with none shows empty and is written when it is first entered. A number's least valid
     value, here and below, is 0 when its range holds 0, else the bound nearest 0. A map ends with a `Key` field and `Add`, which
@@ -1383,14 +1385,16 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     A write that goes through shows `Saved` after its block's name for 2 s, across the reload it
     causes; a refused one does not (audit F4.5). Focusing a number field selects its whole value,
     so typing replaces it, unless it holds a draft brought back by a reload (audit F4.6).
-  - **Add mechanic…** (slice 2.3b; root fields only, after `Add…`). The fields that are mechanics
-    are never in `Add…`; they are in `Add mechanic…`, which opens or closes their list and is not
-    drawn while the list would be empty. First the absent mechanics this cartridge allows for the
-    kind, a pick written as an `Add…` pick; then the absent ones it refuses, greyed, each with why:
+  - **Mechanics** (slice 2.3b; root fields only, `Add…`'s second group). The fields that are
+    mechanics are never under Fields; they are under Mechanics, except `abstract` (a template's
+    mark, a Fields pick). An abstract definition offers no Mechanics, its schema branch holding no
+    mechanic field. First the absent mechanics this cartridge allows for the
+    kind, a pick written as a Fields pick; then the absent ones it refuses, greyed, each with why:
     `needs X in cartridge.json` (several joined by ` + `) or `needs another field first`. A greyed
     row whose only lack is capabilities in the registry is pressable: it writes them on in
     `cartridge.json` (`requires.capabilities`, each at its registry version) and then the field,
-    one gesture that one Undo takes back and a refusal undoes whole; it asks no confirm. Its reason
+    one gesture that one Undo takes back and a refusal undoes whole; it asks no confirm and, like a
+    pick, closes the list. Its reason
     reads as an action. Any other greyed row is disabled, its reason greyed with it. A turned-on field with no least value shows empty, as an `Add…` pick's
     does, and stays shown through the page's reload after the write (on web, for the browser
     session) until it is written or removed. `Remove` on a mechanic takes only its field off; the
@@ -1587,7 +1591,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     starter, spoken by that person (its `npc` and its `roles` name them, as the compiler requires),
     then opens its sheet on top. In a world without conversations it also turns them on and says so
     once, `Turned on conversations for this world.`, for this session only. Beside it, `Shop` opens
-    the person's Fields with `Add mechanic…` open, where the shop is added (audit F8.1).
+    the person's `Add…` open, where the shop is added under Mechanics (audit F8.1).
   - **Flow** draws a dialogue's choices: each linked choice to its node, then `N more with no then`.
   - Not in 5.1a: the conversation in Build (§4.6's icon row and in-place words), `.scene`
     dialogues and their line rows.
@@ -1698,8 +1702,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     together: the write that adds `check` also writes the failure outcome (its words `~`), the one
     that removes `check` removes it; one `/change`, one Undo. An action whose `extends` parent may
     hold either is left as written.
-  - **One definition's fields.** Once an action has `command` or `outcomes`, its `Add…` and `Add
-    mechanic…` offer only that definition's fields; a new action, with neither, is offered both.
+  - **One definition's fields.** Once an action has `command` or `outcomes`, its `Add…` offers
+    only that definition's fields; a new action, with neither, is offered both.
   - Not in 5.3: a dialogue's `policy` (its row stays todo); a failure outcome added or removed by
     hand against its check is rewritten silently to match, with no reason shown.
   - Labels here are placeholder words, the owner's to replace.
