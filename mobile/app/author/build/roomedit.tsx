@@ -14,6 +14,7 @@ import {
 import { drop } from '../../../../kernel/ts/play/drop.ts';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink, inRow } from './build.ts';
+import { journaled } from './page.ts';
 import type { Hooks } from './field.tsx';
 import { focusing, id, type At } from './formwrite.ts';
 import { referredBy } from './find.tsx';
@@ -72,7 +73,11 @@ let now: { ids: number[]; what: string; made: boolean } | undefined;
 export const ed = editor({
   ...io,
   post: async (route, sent) => {
-    const r = await io.post(route, sent); // its written() forgets the last gesture's chip first
+    const r = await io.post(route, sent).catch(async (e) => {
+      // a cut call that landed is newest in the journal: the chip would put back only part of it
+      if (now?.ids.length && !(await journaled(api!, now.ids))) written();
+      throw e;
+    }); // its written() forgets the last gesture's chip first
     if (r.ok && now) now.made = route !== 'undo'; // a refusal's put-back: nothing of it is left
     if (r.ok && now?.made && r.told) {
       now.ids.push((r.told as { id: number }).id); // a lost body has no id: Recent still lists it

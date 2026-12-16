@@ -1,4 +1,4 @@
-// size: allow 680, the strip, sheets, Hold, Checks count, timing and keep-my-place cases share one mocked Build module state
+// size: allow 686, the strip, sheets, Hold, Checks count, timing and keep-my-place cases share one mocked Build module state
 // Build mode (docs/system/book-ui.md#author-mode; slice 1.2): the toggle leaves the game alone,
 // auto-hold (ruling 7) and the builder state a compile's reload restores. The server parks a
 // compile while held: kernel/ts/test/author.test.ts.
@@ -586,13 +586,15 @@ test("Add here's sheet is kept before its first write, for the reload; a refusal
   let reload: string[] | undefined; // the sheets the reload landing between the writes restores
   let chip: unknown; // the Undo chip that reload restores
   let [cut, lost] = [false, false]; // /new never answers; /new answered 200, its body lost
+  let newest = 1; // the journal's newest Build write: 2 once a cut /change landed
+  const undo = () => JSON.parse(s.getItem('loka-build-undo') ?? 'null')?.w?.ids;
   let change = async (): Promise<[number, unknown]> => [200, { id: 2 }];
   const api = async (path: string, sent?: unknown): Promise<[number, unknown]> => {
     if (path === '/new') reload = restored(s).sheets;
     if (path === '/new' && cut) throw new TypeError('Load failed');
     if (path === '/new' && lost) return [200, null];
     if (path === '/new') return [200, { id: 1, files: [`npcs/${(sent as any).name}.json`] }];
-    if (path === '/journal') return [200, [{ id: 1, by: 'editor' }]]; // /new's write is the newest
+    if (path === '/journal') return [200, [newest, 1].map((id) => ({ id, by: 'editor' }))];
     if (path === '/change') chip = await kept(api, 'loka-build-undo');
     if (path === '/change') return change();
     return path.startsWith('/source?') ? [200, { bytes: '{}', sha256: 'S' }] : [200, { map: [] }];
@@ -619,6 +621,7 @@ test("Add here's sheet is kept before its first write, for the reload; a refusal
     [1],
     'the reload before /change shows Undo',
   );
+  assert.deepEqual(undo(), [1], 'a cut /change that never landed keeps Undo for the person');
   cut = true;
   assert.equal(await addTo(hall, 'npcs', [], [], open), false);
   assert.deepEqual(
@@ -633,6 +636,9 @@ test("Add here's sheet is kept before its first write, for the reload; a refusal
     ['room:hall', 'npc:npc_1', 'npc:npc_3', 'npc:npc_5'],
     "a lost answer's sheet stays: the person was made",
   );
+  [lost, newest] = [false, 2];
+  assert.equal(await addTo(hall, 'npcs', [], [], open), false);
+  assert.equal(undo(), undefined, 'a cut /change that landed ends Undo: it would put back half');
 });
 
 // Breaks (loka-hcnlh.163): Add dialogue opening its sheet only once both writes answer, so the reload
