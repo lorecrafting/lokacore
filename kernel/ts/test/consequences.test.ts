@@ -378,3 +378,21 @@ test('a reader of two effects is one row naming both, and a repeated write is on
   );
   assert.deepEqual(neverRead, ['lonely']);
 });
+
+// Break (loka-hcnlh.165): `choice in d.choices` reads the prototype chain, so a choice_resolved
+// reaction on a choice named like an Object key (`constructor`) is linked from every dialogue.
+test('a choice_resolved reaction on a choice named like an Object key links only its own dialogue', () => {
+  const c = {
+    dialogues: {
+      'x@0:dialogue/greet': { choices: { ask: {} } },
+      'x@0:dialogue/odd': { choices: { constructor: {} } },
+    },
+    reactions: {
+      'x@0:reaction/asked': { on: { event: 'choice_resolved', choice: 'constructor' } },
+    },
+  };
+  assert.deepEqual(
+    links(c).map((e) => e.from),
+    ['x@0:dialogue/odd'],
+  );
+});

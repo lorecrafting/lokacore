@@ -49,7 +49,7 @@ export function items(
       id: key,
     })),
     ...Object.entries(text)
-      .filter(([key]) => !(key in todo))
+      .filter(([key]) => !Object.hasOwn(todo, key))
       .map(([key, words]) => ({ kind: 'text' as const, label: words, detail: key, id: key })),
   ];
 }

@@ -58,3 +58,12 @@ test('Cmd-K finds a key, a text key`s words and a `~`, and lists the commands', 
     'a name starting with it, then one holding it, then a detail; input order is the reverse',
   );
 });
+
+// Break (loka-hcnlh.165): `key in todo` reads the prototype chain, so a written text key named like
+// an Object key (`constructor`) counts as unwritten and drops out of Cmd-K.
+test('a text key named like an Object key is listed', () => {
+  const ids = items([], { constructor: 'A wall.', toString: 'A door.' }, {})
+    .filter((i) => i.kind === 'text')
+    .map((i) => i.id);
+  assert.deepEqual(ids, ['constructor', 'toString']);
+});

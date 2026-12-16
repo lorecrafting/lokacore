@@ -73,7 +73,7 @@ export function links(c: Obj) {
     if (on?.event !== 'choice_resolved') continue; // the kernel's load checks choice is a string
     const choice = on.choice as string;
     for (const [from, d] of dialogues)
-      if (isObj(d.choices) && choice in d.choices)
+      if (isObj(d.choices) && Object.hasOwn(d.choices, choice))
         edges.push({ from, to, path: '.on.choice', op: 'choice_resolved', choice });
   }
   return edges;

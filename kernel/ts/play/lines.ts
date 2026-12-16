@@ -49,7 +49,7 @@ function owners(c: Obj, text: Record<string, string>) {
   const own = (node: string, def: Obj, keys: unknown, gateText: string) => {
     const speaker = `${(def.npc as Obj | undefined)?.key ?? ''}` || node;
     for (const key of new Set(strings(keys)))
-      if (key in text && !out.has(key)) out.set(key, { speaker, gate: gateText });
+      if (Object.hasOwn(text, key) && !out.has(key)) out.set(key, { speaker, gate: gateText });
   };
   for (const [section, value] of Object.entries(c))
     for (const [ref, def] of isObj(value) ? Object.entries(value) : [])

@@ -51,7 +51,7 @@ export function triggers(c: Obj, edges: { from: string; to: string }[]): Trigger
     const t = (a.target ?? {}) as Obj;
     const [room, detail] = [key(t.room) as string, t.detail as string];
     // scenes.ex:174-181: the target's room has the detail the on names
-    if (t.kind === 'detail' && detail in (details.get(room) ?? {}))
+    if (t.kind === 'detail' && Object.hasOwn(details.get(room) ?? {}, detail))
       actions[a.key as string] = { room, detail };
   }
   const taken: Record<string, string> = {};
@@ -72,7 +72,7 @@ export function triggers(c: Obj, edges: { from: string; to: string }[]): Trigger
 export function offers(t: Triggers, scene: string, nodes: Nodes): Record<Kind, On[]> {
   const free = (ons: On[]) => ons.filter((on) => !refused(t, scene, on));
   const has = (kind: string, keys: Record<string, unknown>) =>
-    choices(kind, nodes).filter((k) => k in keys);
+    choices(kind, nodes).filter((k) => Object.hasOwn(keys, k));
   return {
     // scenes.ex:149-156: start takes no outcome; an action names its room and detail and succeeds
     start: free([{ start: true }]),

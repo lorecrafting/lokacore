@@ -119,3 +119,17 @@ test('entered offers each room no other scene starts on', () => {
   assert.deepEqual(offers(u, 'hush', rooms).entered, [{ entered: 'dock' }, { entered: 'hall' }]);
   assert.equal(kindOf({ entered: 'dock' }), 'entered');
 });
+
+// Breaks (loka-hcnlh.165): `in` reads the prototype chain, so an action aimed at a detail its room
+// lacks but named like an Object key (`toString`), or an action node named like one (`constructor`)
+// with no detail target, is offered as a trigger the compile refuses (scenes.ex:174-181).
+test('an action named like an Object key, or aimed at such a missing detail, is not offered', () => {
+  const odd = {
+    rooms: { r: { key: 'dock', details: { post: {} } } },
+    scripted_actions: {
+      a: { key: 'coil', target: { kind: 'detail', room: ref('room', 'dock'), detail: 'toString' } },
+    },
+  };
+  const acts = ['coil', 'constructor'].map((k) => ({ ref: `x@0:action/${k}`, kind: 'action' }));
+  assert.deepEqual(offers(triggers(odd, []), 'dawn', acts).action, []);
+});
