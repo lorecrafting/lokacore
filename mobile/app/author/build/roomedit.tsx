@@ -216,7 +216,6 @@ export async function keptOpen<T>(
     throw e;
   });
   if (real(made) !== id) (close(id), open(real(made)));
-  return made;
 }
 
 /** Deletes `key` from `file`, asking in sheet `shut` for the other files it takes; once it is
