@@ -19,16 +19,15 @@ export const give = (game: Game) => void (given = game);
 /** A key's words as the Book draws them: a live edit's, else the game's. */
 export const said = (key: string) => overlay[key] ?? given?.game.text(key) ?? key;
 
-/** Build's line under a name link (F5.3): the room line of the thing in this room named by `name`
- * (its name's text key), its key and words, none for a name not in the room (a carried thing's). */
+/** Build's line under a name link (F5.3): the room line of the thing in this room whose drawn name
+ * is `name` (its name's text key, a mood's or its bare word's), its key and words; none for a name
+ * not in the room (a carried thing's). Found by entity, not name: a mood's name is not the file's. */
 export function roomLine(name: string) {
   const { view } = given?.game.view() ?? {};
-  if (!view?.entities.some((e) => e.name === name)) return undefined;
-  const c = given!.canon();
-  const things: { name?: string; room_line?: string }[] = [
-    ...Object.values(c.npcs ?? {}),
-    ...Object.values(c.items ?? {}),
-  ];
-  const key = things.find((d) => d.name === name)?.room_line;
+  const e = view?.entities.find((o) => o.name === name || o.words?.bare === name);
+  if (!e) return undefined;
+  const ref = Object.entries(given!.game.entityIds()).find(([, id]) => id === e.id)?.[0] ?? '';
+  const c = given!.canon() as { [k in 'npcs' | 'items']?: Record<string, { room_line?: string }> };
+  const key = (c.npcs?.[ref] ?? c.items?.[ref])?.room_line;
   return key ? { key, words: said(key) } : undefined;
 }

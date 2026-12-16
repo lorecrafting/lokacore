@@ -189,7 +189,8 @@ test("the room's title has one line per hidden thing, with its reason; the Room 
 
 // Breaks (F5.3): a person's or item's room line not drawn right under its name in Build, drawn out of
 // Build (the player's Book never draws one), an unwritten room line drawing its `~` instead of Build's
-// unwritten hint, or a press on it not opening its field in place, under the name.
+// unwritten hint or a partly written one its `~` instead of a gap, or a press on it not opening its
+// field in place, under the name.
 test("in Build each thing's room line draws under its name and edits in place; out of Build, none", async () => {
   const labels = () =>
     page()
@@ -205,6 +206,10 @@ test("in Build each thing's room line draws under its name and edits in place; o
   const [blank, tilde] = [after('Bram the ferryman, open'), words('~')];
   delete overlay['npc.bram.room'];
   assert.deepEqual([blank, tilde], ['Unwritten room, edit', false]);
+  overlay['npc.bram.room'] = '[Bram] waits by ~ the rope.';
+  const [part, partTilde] = [after('Bram the ferryman, open'), words('~')];
+  delete overlay['npc.bram.room'];
+  assert.deepEqual([part, partTilde], ['[Bram] waits by ~ the rope., edit', false]);
 
   button('✎ Build').props.onPress(); // Build off: the player's Book
   const out = [words(BRAM_AT.words), words('A [brass lantern] sits on a coil of rope.')]; // the Book's own sentence carries no brackets
