@@ -1008,7 +1008,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     A gesture of several writes (`＋ Add here`'s make and place, `Join…`, a barrier) shows it as each
     write answers, naming every write so far, so a reload or a cut call before the next write lands
     leaves a chip that puts back what was written, whole. A cut write ends it when the journal shows
-    it landed after all (as any other write does) or the journal cannot be read (loka-hcnlh.164). A press hides it at once and undoes exactly that write; success
+    it landed after all, as any other write does; a journal that cannot be read leaves it to the
+    reload's journal check (loka-hcnlh.164). A press hides it at once and undoes exactly that write; success
     says nothing (the line's old words return). A refused or unsent undo shows, politely,
     `<file> changed since; not undone.` and an `Open source` button, until the next write. No redo.
   - **Add** (audit F2.3, F7.1, F8.1, F10.1). While Build is on the strip carries a button `Add`
@@ -1171,8 +1172,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Add here.** On the Room sheet, after the `＋ <dir>` row: `＋ Add here`, then `Person`,
     `Item` and one button per template (abstract person or item), named by its key. Each makes a
     new thing placed in this room, keyed `npc_N`, `item_N` or `<template>_N`, every word
-    unwritten, and opens its sheet on top. The sheet closes if the make was refused or never sent, and stays
-    when a call was cut or its answer lost, since the thing may exist.
+    unwritten, and opens its sheet on top. The sheet closes when nothing of it is left: the make refused,
+    cut or never sent (a cut make cannot be told from an unsent one), or a refused place putting it
+    back. Once the make answered ok, even with its body lost, the sheet stays.
   - **Name pencil.** In Build a page title that is exactly one person's or item's name (unless it
     is this room's own title) is followed by a pencil named `Edit <key>`, which opens its Person or Item sheet. The
     name is the one the page drew those words for (a new thing's unwritten name, a refused compile's

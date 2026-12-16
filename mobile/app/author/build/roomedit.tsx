@@ -74,8 +74,9 @@ export const ed = editor({
   ...io,
   post: async (route, sent) => {
     const r = await io.post(route, sent).catch(async (e) => {
-      // a cut call that landed is newest in the journal: the chip would put back only part of it
-      if (now?.ids.length && !(await journaled(api!, now.ids))) written();
+      // a cut call that landed is newest in the journal: the chip would put back only part of it;
+      // an unread journal (the reload cut it too) leaves the chip for the reloaded page's kept()
+      if (now?.ids.length && (await journaled(api!, now.ids)) === false) written();
       throw e;
     }); // its written() forgets the last gesture's chip first
     if (r.ok && now) now.made = route !== 'undo'; // a refusal's put-back: nothing of it is left
@@ -83,7 +84,11 @@ export const ed = editor({
       now.ids.push((r.told as { id: number }).id); // a lost body has no id: Recent still lists it
       try {
         saved([...now.ids], now.what);
-      } catch {} // a chip it cannot keep (no localStorage) must not put back the gesture's writes
+      } catch (e) {
+        // storage missing or full: no chip, and the gesture's writes are not put back for it
+        if (!/^(ReferenceError|QuotaExceededError|SecurityError)$/.test((e as Error)?.name))
+          throw e;
+      }
     }
     return r;
   },
