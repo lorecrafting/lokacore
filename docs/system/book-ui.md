@@ -64,7 +64,8 @@ log follows to its end, so the pop is seen on a full page. It does not rise unde
 log line stays the record.
 
 In Build only (author preview, `?dev=1`; PM, 2026-11-23): the [ghost lines](#author-mode-dev-only)
-under the title, one line each, never in the record or the save.
+under the title, one line each, never in the record or the save; and each person's and item's
+room line under its name (F5.3), which the Book never draws outside Build.
 
 Under-ink layers (night sky, lamp glow, low-health vignette, lightning, wind flutter) are paper, not
 parts: they draw no block, hold no words and take no touch.
@@ -1475,6 +1476,12 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     opens its sheet (its person's, item's or room's, else its definition file's); a ghost with no
     sheet is not pressable and its label does not say edit. Ghost lines are never in the log or
     the save, and leaving Build removes them.
+  - **Room lines** (Build only, audit F5.3, [PM ruling](../decisions/pm-decision-owner-delegated-2026-12-10.md);
+    the Book never draws a room line outside Build). Each name link to a person or an item on the
+    room page draws that thing's room line as a ghost-style line under it, inside the sentence, so
+    a sentence naming two things is split around each line. A press opens the line's field in
+    place, as on any Build line; an unwritten one reads as Build's other unwritten lines (never
+    `~`). Leaving Build removes them.
   - **Room sheet ghosts.** On the Room sheet of the page's own room, after the exit rows, every
     ghost is a row, `<words> · <reason>`, wrapping whole so the reason is never cut, opening its
     own sheet as its ghost line does; a variant's row opens no sheet (it is this one).

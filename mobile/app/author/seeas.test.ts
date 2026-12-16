@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import { elapsedHost } from '../../authority/local-story/__tests__/elapsed-host.test.ts';
 import { nodes } from '../book/__tests__/combat-book.test.ts'; // the React Native stand-ins
 import { BUILD } from './build/build.ts';
+import { flat } from './build/linekey.ts';
 import { overlay } from './live.ts';
 import { bind, tagged } from './prose_rules.ts';
 
@@ -16,6 +17,7 @@ const seen = new Map<string, string>();
 const said = new Map<string, string>();
 const tick = () => new Promise((r) => setTimeout(r));
 const FILES = { 'ferry_sampler@0.0.1:action/dig': 'actions/dig.json' };
+const BRAM_AT = { file: 'text.json', line: 8, was: '', words: '[Bram] the ferryman is here.' };
 const LANDING = { key: 'ferry_landing', area: null, title: 'Ferry Landing', exits: [] };
 Object.assign(globalThis, {
   localStorage: {
@@ -27,7 +29,8 @@ Object.assign(globalThis, {
     if (path === '/__author/story')
       return { status: 200, json: async () => ({ map: [LANDING], files: FILES }) };
     sent.push(path.split('?')[0]);
-    return { status: 200, json: async () => null };
+    const at = path.startsWith('/__author/line?key=npc.bram.room&') && BRAM_AT; // the room line's source
+    return { status: 200, json: async () => at || null };
   },
 });
 const build = await import('./build/Build.tsx');
@@ -52,12 +55,25 @@ const NIGHT = { op: 'time_window', from: 20, to: 6 } as const;
 // Bram's talk and the lantern's detail action are offered (on him, on the notice), so not ghosts; dig is not.
 const CANON = {
   npcs: {
-    'ferry_sampler@0.0.1:npc/bram': { key: 'bram', name: 'npc.bram.short', room: LANDING_AT },
+    'ferry_sampler@0.0.1:npc/bram': {
+      key: 'bram',
+      name: 'npc.bram.short',
+      room_line: 'npc.bram.room',
+      room: LANDING_AT,
+    },
     'ferry_sampler@0.0.1:npc/shade': {
       key: 'shade',
       name: 'npc.shade.short',
       room: LANDING_AT,
       perception: { discovered: ref('fact', 'saw_shade') },
+    },
+  },
+  items: {
+    'ferry_sampler@0.0.1:item/lantern': {
+      key: 'lantern',
+      name: 'item.lantern.short',
+      room_line: 'item.lantern.room',
+      location: { in: 'room', room: LANDING_AT },
     },
   },
   dialogues: { 'ferry_sampler@0.0.1:dialogue/bram': { key: 'bram', npc: ref('npc', 'bram') } },
@@ -169,6 +185,45 @@ test("the room's title has one line per hidden thing, with its reason; the Room 
   button('✎ Build').props.onPress(); // Build off
   assert.deepEqual(ghosts(), [], 'a ghost out of Build');
   button('Build').props.onPress();
+});
+
+// Breaks (F5.3): a person's or item's room line not drawn right under its name in Build, drawn out of
+// Build (the player's Book never draws one), an unwritten room line drawing its `~` instead of Build's
+// unwritten hint, or a press on it not opening its field in place, under the name.
+test("in Build each thing's room line draws under its name and edits in place; out of Build, none", async () => {
+  const labels = () =>
+    page()
+      .map((n) => n.props?.accessibilityLabel)
+      .filter(Boolean);
+  const after = (name: string) => labels()[labels().indexOf(name) + 1];
+  const words = (w: string) => page().some((n) => flat(n.props?.children).includes(w));
+  // the words as ferry_sampler's text.json writes them
+  assert.equal(after('Bram the ferryman, open'), '[Bram] the ferryman is here., edit');
+  assert.equal(after('A brass lantern, open'), 'A [brass lantern] sits on a coil of rope., edit');
+
+  overlay['npc.bram.room'] = '~';
+  const [blank, tilde] = [after('Bram the ferryman, open'), words('~')];
+  delete overlay['npc.bram.room'];
+  assert.deepEqual([blank, tilde], ['Unwritten room, edit', false]);
+
+  button('✎ Build').props.onPress(); // Build off: the player's Book
+  const out = [words(BRAM_AT.words), words('A [brass lantern] sits on a coil of rope.')]; // the Book's own sentence carries no brackets
+  button('Build').props.onPress();
+  assert.deepEqual(out, [false, false], 'a room line drawn out of Build');
+
+  const bram = page().find(
+    (n) => n.props?.accessibilityLabel === '[Bram] the ferryman is here., edit',
+  );
+  bram.props.onPress();
+  await tick();
+  const drawn = page();
+  const link = drawn.findIndex((n) => n.props?.accessibilityLabel === 'Bram the ferryman, open');
+  const input = drawn.findIndex((n) => n.type === 'TextInput');
+  assert.ok(link >= 0 && input > link, 'no field under the name');
+  assert.equal(drawn[input].props.defaultValue, BRAM_AT.words);
+  drawn[input].props.onKeyPress({ nativeEvent: { key: 'Escape' } }); // closed for the tests after
+  assert.ok(!page().some((n) => n.type === 'TextInput'));
+  sent.length = 0; // See as's test asserts no /line was asked
 });
 
 // Breaks: See as writing to the save, ticking the clock or invoking (the hash moves); See as not
