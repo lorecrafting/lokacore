@@ -210,7 +210,7 @@
       ]
     },
     "TargetSpec": {
-      "description": "The candidate scopes an action's target is resolved from (21 §7): the scopes the R6P proof resolves to an EntityId. Inspectable details use target-only EntityIds and the inspectable_details scope. equipped, connections, party and privileged global scope are added with their first use, with a target identity for non-entity targets (21 §6). Accepted kinds and capabilities are added with the capability registry.",
+      "description": "What the action acts on: nothing, or one thing found in the listed places (21 §6, §7).",
       "oneOf": [
         {
           "description": "The action takes no target.",
@@ -345,7 +345,7 @@
       ]
     },
     "ActionInputParameter": {
-      "description": "An input parameter an action requires (06 §20), one of the ActionInput fields.",
+      "description": "Something the player supplies with the action, such as a direction or a word (06 §20).",
       "enum": [
         "ancestry",
         "attribute",
@@ -376,7 +376,7 @@
       ]
     },
     "ActionDefinition": {
-      "description": "An advertised affordance (04 §19; 06 §20; 21 §7): stable key, name (its localization key), target spec, the portable Command type it resolves to (checked against the command registry when content compiles), presentation priority, required input parameters, policy and accessibility description. Aliases, costs and cooldown hints arrive with the text parser and cost capabilities.",
+      "description": "A button the player can press: its key, name, what it acts on, the command it runs, its place in the list, what the player supplies, the condition it needs and its screen-reader description (04 §19; 06 §20; 21 §7).",
       "type": "object",
       "properties": {
         "key": {
@@ -387,23 +387,24 @@
           "pattern": "^[a-z][a-z0-9_.]*$",
           "maxLength": 128
         },
-        "target": {"description":"The target spec.",
+        "target": {"description":"What the action acts on.",
           "$ref": "#/$defs/TargetSpec"
         },
-        "command": {"description":"The portable Command type it resolves to.",
+        "command": {"description":"The command it runs.",
           "$ref": "#/$defs/Key"
         },
-        "priority": {"description":"Presentation priority.",
+        "priority": {"description":"Its place among the actions offered: higher comes first.",
           "type": "integer"
         },
-        "input": {"description":"Required input parameters.",
+        "input": {"description":"What the player supplies with it.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/ActionInputParameter"
           }
         },
         "policy": {
-          "$ref": "policy.schema.json#/$defs/Policy"
+          "$ref": "policy.schema.json#/$defs/Policy",
+          "description": "A condition the player must pass to use the action; while it fails, the action is refused."
         },
         "accessibility": {"description":"Accessibility description.",
           "type": "string",
@@ -613,7 +614,7 @@
             "word": {"description":"The word the player types to cast it.",
               "$ref": "dialogue.schema.json#/$defs/SpokenKeyword"
             },
-            "learned": {"description":"A bool fact; the word works for a caster only while it reads true for them.",
+            "learned": {"description":"A true-or-false fact; the word works for a caster only while it is true for them.",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
             "aimed": {"description":"Makes it an aimed spell, cast at one target; without it the spell takes no target.",
@@ -708,7 +709,7 @@
         "target": {"description":"Its target.",
           "$ref": "#/$defs/ScriptedTarget"
         },
-        "priority": {"description":"Presentation priority.",
+        "priority": {"description":"Its place among the actions offered: higher comes first.",
           "type": "integer"
         },
         "policy": {"description":"A condition the player must meet; while it fails, the action is shown unavailable and refused.",

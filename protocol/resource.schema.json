@@ -4,7 +4,7 @@
   "description": "ResourceSpec (21 \u00a74 Resource; 00 \u00a74 amendment, \u00a74.2 Regeneration, \u00a74.3 Resources), owned by resource@1.",
   "$defs": {
     "ResourceInt": {
-      "description": "A resource bound, value or amount: a 32-bit signed integer, so that every derived value (regeneration, costs, adjustments) stays exact in every kernel's arithmetic.",
+      "description": "A whole number for a pool's bounds, value or amount, between about minus and plus two billion.",
       "type": "integer",
       "minimum": -2147483648,
       "maximum": 2147483647,

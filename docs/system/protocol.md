@@ -1284,7 +1284,7 @@ that section owns release, API, hash and allocation answers.
 `knowledge@1` owns `visited_rooms` rows keyed by canonical `{kind: "visit",
 actor_id, room_id}` and `observed_npcs` rows keyed by canonical `{kind: "observation",
 actor_id, npc_id}`. A `VisitedRoom` row contains `actor_id, room_id`; an
-`ObservedNpc` row contains `actor_id, npc_id, room_id, at` (logical seconds).
+`ObservedNpc` row contains `actor_id, npc_id, room_id, at` (game seconds).
 `visit.record` writes the former only from absence; `observation.record` carries
 `from` (null or the prior row) and `value`, and requires monotone observation time.
 Both carry actor and target identity. Entry observations are captured at their causal
