@@ -183,7 +183,7 @@ World and player state tracked by key: true-or-false values, words from a list a
 | facts.*.meaning | string | yes | What the fact means, for authors. The rules do not read it. |
 | facts.*.npc_pair | `true` |  | A pair fact between two NPCs, one value per ordered pair (the subject NPC toward the with NPC), stored with subject_id and with_id. Needs per_subject and scopes exactly [instance] (world state). |
 | facts.*.per_subject | `true` |  | True if the fact has its own value for each NPC, item or detail rather than one value overall. |
-| facts.*.scopes | list of `player` or `party` or `instance` or `realm` | yes | Whose value it is: `player` (one for each player) or `instance` (one for the world); list exactly one. |
+| facts.*.scopes | list of `player` or `party` or `instance` or `realm` | yes | Whose value it is: `player` (one for each player) or `instance` (one for the world, or one for each thing with `per_subject`); list exactly one. |
 | facts.*.value_type | [FactType](source-kinds.gen.md#facttype) | yes | The fact's type and default value. |
 | facts.*.version | integer | yes | The version of the fact's type. |
 
@@ -1707,9 +1707,9 @@ Settings for the whole world, each optional with a default: what a move costs (m
 | gear_budget.per_level | integer | yes | What each level above 1 adds to the slot's budget. Read only by the power report. |
 | gear_budget.per_slot | map of integer | yes | The gear budget for each equipment slot, such as head or hands; a slot not listed has no budget. |
 | group | object |  | Groups of NPCs: member, stay and fight each name a true-or-false fact read at each NPC; wage pays every member amount of a resource every `every` clock units. |
-| group.fight | [DefinitionRef](source-kinds.gen.md#definitionref) |  | A true-or-false fact kept for each NPC: the hireling's order to fight. |
-| group.member | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | A true-or-false fact kept for each NPC: this NPC is in the player's group. |
-| group.stay | [DefinitionRef](source-kinds.gen.md#definitionref) |  | A true-or-false fact kept for each NPC: the hireling's order to stay. |
+| group.fight | [DefinitionRef](source-kinds.gen.md#definitionref) |  | A true-or-false fact kept per player for each NPC: the hireling's order to fight. |
+| group.member | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | A true-or-false fact kept per player for each NPC: this NPC is in the player's group. |
+| group.stay | [DefinitionRef](source-kinds.gen.md#definitionref) |  | A true-or-false fact kept per player for each NPC: the hireling's order to stay. |
 | group.wage | object |  | Pays each group member from the player's purse on a schedule; a member who cannot be paid leaves the group. |
 | group.wage.amount | integer | yes | How much of the resource each member is paid. |
 | group.wage.every | integer | yes | Clock units between payments. |

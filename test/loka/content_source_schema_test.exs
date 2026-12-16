@@ -66,8 +66,8 @@ defmodule Loka.ContentSourceSchemaTest do
         do: g
   end
 
-  # Only a kind's own help may end in a `(NN §M)` cite: the system graph reads it there until
-  # loka-wfrgk.102.1 moves cites elsewhere.
+  # A definition's own help (a kind's or a shared def's), never a field's, may end in a `(NN §M)`
+  # cite: the system graph reads it there until loka-wfrgk.102.1 moves cites elsewhere.
   defp head(%{"description" => d}, name) when is_binary(d) and d != "",
     do: jargon(d, name, String.replace(d, ~r/ \(\d\d[a-z]? §[^)]*\)\.?$/u, ""))
 

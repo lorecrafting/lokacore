@@ -112,7 +112,7 @@
         "value_type": {"description":"The fact's type and default value.",
           "$ref": "#/$defs/FactType"
         },
-        "scopes": {"description":"Whose value it is: `player` (one for each player) or `instance` (one for the world); list exactly one.",
+        "scopes": {"description":"Whose value it is: `player` (one for each player) or `instance` (one for the world, or one for each thing with `per_subject`); list exactly one.",
           "type": "array",
           "items": {
             "enum": [
