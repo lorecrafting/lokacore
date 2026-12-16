@@ -1237,7 +1237,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     source files: those the latest story names, sorted by path, so a file the story compiles no
     node from (an abstract one) is not listed (open item). Each opens its `def:<file>` sheet on
     top, drawn with the World block. Once `cartridge.json` is read, a row of
-    `Turn on <key>`, one per capability in the registry the cartridge lacks, in registry order:
+    `Turn on <key>`, one per capability in the registry the cartridge lacks but `dev` (the host's own tooling, never an author's; loka-hcnlh.65), in registry order:
     a press writes it into `requires.capabilities` at its registry version, one write that one
     Undo takes back, no confirm; it leaves the row after the reread. A write sent from an old read
     is refused as the generic sheet's are, never overwritten.
@@ -1325,7 +1325,11 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     node, the filters applied; the phone draws none. With no story the sheet says Nothing here.
   - **Unwritten links.** In Build a link whose words are unwritten draws as an unwritten line
     does (Build: in-place field): a blank ruled line with the caption `name`, never `~`, named
-    `Unwritten name, open`. It keeps its own press. Out of Build every link draws as before.
+    `Unwritten name, open`. It keeps its own press. Out of Build such a link draws the same blank
+    captioned line, named `Unwritten name, open`, and still plays: never `~`, never a key (F5.1, ruling 9).
+  - **Unwritten words.** No Book line ever shows `~` (owner 2026-12-10): wherever the owner's `~`
+    stands as a word of its own (a whole line, or a word in one, such as a refusal's cause), the Book's
+    line draws a short ruled gap in its place, named `unwritten`, in play and in Build alike.
   - Labels here are placeholder words, the owner's to replace.
 - **Build: the generic sheet** (slice 2.3, [builder mode §6.4](../rnd/in-game-builder-mode-2026-11-19.md)),
   `def:<file>`: any source file's fields, drawn from its kind's schema. Every write runs and refuses

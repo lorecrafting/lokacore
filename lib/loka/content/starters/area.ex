@@ -52,11 +52,14 @@ defmodule Loka.Content.Starters.Area do
     end
   end
 
-  @doc "The first room file in `areas/<area>/rooms/`, else the first room of `areas/<area>.json`, or nil."
+  @doc "The first concrete room file in `areas/<area>/rooms/`, else of `areas/<area>.json`, or nil."
   def first_room(dir, area) do
-    case Path.wildcard(Path.join([dir, "areas", area, "rooms/*.json"])) do
+    # An abstract room is no place: the compile drops it (Extends.flatten; loka-hcnlh.156).
+    files = Path.wildcard(Path.join([dir, "areas", area, "rooms/*.json"]))
+
+    case for(f <- files, !match?(%{"abstract" => true}, read(f)), do: Path.basename(f, ".json")) do
       [first | _] ->
-        Path.basename(first, ".json")
+        first
 
       # The compiler counts a bundle's rooms as its area's (Loka.Content.Areas.check/1).
       [] ->

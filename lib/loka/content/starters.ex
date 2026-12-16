@@ -244,6 +244,7 @@ defmodule Loka.Content.Starters do
     end
   end
 
+  defp concrete?(file), do: !match?(%{"abstract" => true}, read(file))
   defp placed_row?(row), do: is_map(row) and Enum.all?(~w(x y z), &is_number(row[&1]))
 
   @single ~w(facts resources attributes)
@@ -257,9 +258,9 @@ defmodule Loka.Content.Starters do
   # "entry" is a room reference, bundled or not; "rooms" is a room with its own file to merge into.
   defp first(dir, "entry", entry, area), do: entry || first(dir, "rooms", entry, area)
 
-  # An area file may name only the root's and its own area's definitions (area_crossing).
+  # Only the root's and its own area's definitions (area_crossing); no abstract one: compile drops it.
   defp first(dir, kind, entry, area) do
-    keys = for p <- own_files(dir, kind, area || "*"), do: Path.basename(p, ".json")
+    keys = for p <- own_files(dir, kind, area || "*"), concrete?(p), do: Path.basename(p, ".json")
     # A bundled entry's patch goes into its bundle (Area.into_bundles).
     held = if area, do: Map.keys(Area.bundled(dir, area)), else: []
     if kind == "rooms" and entry in (keys ++ held), do: entry, else: List.first(keys)
