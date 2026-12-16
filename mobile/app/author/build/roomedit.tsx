@@ -22,12 +22,6 @@ import { act, greyed, pressing } from './sheet.tsx';
 
 // placeholders: the owner writes these words
 const WORDS = {
-  door: 'Door',
-  lock: 'Lock',
-  barred: (key: string) => `already has ${key}`,
-  oneWayOnly: 'one-way: no way back',
-  oneWay: 'One-way',
-  unlink: 'Remove',
   grow: (dir: string) => `＋ ${dir}`,
   drop: (key: string, refs?: number) =>
     refs === undefined ? `Delete ${key}` : `Delete ${key} · ${WORDS.refs(refs)}`,
@@ -147,31 +141,6 @@ export const refusal = () =>
     </Text>
   ) : null;
 
-/** An exit's actions: Door and Lock (a new closed or locked barrier on both faces; greyed where
- * mapedit `barrier` refuses), One-way (drops the way back) and Delete (both legs). */
-export const exitActs = (r: MapRoom, dir: string, rooms: MapRoom[], nodes: Node[]) => {
-  const e = r.exits.find((x) => x.dir === dir);
-  const there = rooms.find((x) => x.key === e?.to);
-  const why = e?.barrier
-    ? WORDS.barred(e.barrier)
-    : there?.exits.some((x) => x.dir === BACK[dir] && x.to === r.key)
-      ? ''
-      : WORDS.oneWayOnly;
-  const bar = (label: string, locked: boolean) =>
-    why
-      ? greyed(label, locked ? '' : why, label) // the reason once, on Door
-      : act(label, () => {
-          const key = freeKey('barrier', 'barrier', nodes, []);
-          void run(() => ed.barrier(r, dir, rooms, key, locked));
-        });
-  return [
-    bar(WORDS.door, false),
-    bar(WORDS.lock, true),
-    act(WORDS.oneWay, () => void run(() => ed.oneWay(r, dir, rooms))),
-    act(WORDS.unlink, () => void run(() => ed.unlink(r, dir, rooms))),
-  ];
-};
-
 /** A new room's `def:` sheet, opened on top with its `name` field taking the reload's autofocus (F3.4). */
 export const openNamed = (file: string | undefined, open: (id: string) => void) =>
   void (file && (focusing(id({ file } as At, ['name']), () => {}).onFocus(), open(`def:${file}`)));
@@ -232,14 +201,22 @@ export const addTo = (
   });
 
 /** Opens sheet `id` before `write`'s calls, which a reload (a write's compile) may split: it keeps only open
- * sheets (loka-hcnlh.161, .163). Closed when nothing was kept (refused, unsent), not when a call was cut. */
-export async function keptOpen<T>(open: (id: string) => void, id: string, write: () => Promise<T>) {
+ * sheets (loka-hcnlh.161, .163). Closed when nothing was kept (refused, unsent), not when a call was cut;
+ * swapped for `real`'s sheet when the write made another. */
+export async function keptOpen<T>(
+  open: (id: string) => void,
+  id: string,
+  write: () => Promise<T>,
+  real: (made: T) => string = () => id, // the sheet `write` made, when it is not the guessed `id`
+) {
   const was = ed.undoable();
   open(id);
-  return write().catch((e) => {
+  const made = await write().catch((e) => {
     if (ed.undoable() === was) close(id);
     throw e;
   });
+  if (real(made) !== id) (close(id), open(real(made)));
+  return made;
 }
 
 /** Deletes `key` from `file`, asking in sheet `shut` for the other files it takes; once it is
