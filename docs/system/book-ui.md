@@ -1004,7 +1004,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     ([builder words](../design/builder-words.md)). It outlasts the reload a structural compile brings,
     but only while Build is on and the author server's journal still holds every write of it as its
     newest Build writes (journal ids never repeat across server restarts), so a kept chip never undoes
-    another write; any other write (Recent's undo too) ends it, a refused one does not. A press hides it at once and undoes exactly that write; success
+    another write; any other write (Recent's undo too) ends it, a refused one does not.
+    A gesture of several writes (`＋ Add here`'s make and place, `Join…`, a barrier) shows it as each
+    write answers, naming every write so far, so a reload or a lost answer between them leaves a chip
+    that puts back what was written, whole (loka-hcnlh.164). A press hides it at once and undoes exactly that write; success
     says nothing (the line's old words return). A refused or unsent undo shows, politely,
     `<file> changed since; not undone.` and an `Open source` button, until the next write. No redo.
   - **Add** (audit F2.3, F7.1, F8.1, F10.1). While Build is on the strip carries a button `Add`
@@ -1167,7 +1170,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Add here.** On the Room sheet, after the `＋ <dir>` row: `＋ Add here`, then `Person`,
     `Item` and one button per template (abstract person or item), named by its key. Each makes a
     new thing placed in this room, keyed `npc_N`, `item_N` or `<template>_N`, every word
-    unwritten, and opens its sheet on top.
+    unwritten, and opens its sheet on top. The sheet closes if the make was refused or never sent, and stays
+    when a call was cut or its answer lost, since the thing may exist.
   - **Name pencil.** In Build a page title that is exactly one person's or item's name (unless it
     is this room's own title) is followed by a pencil named `Edit <key>`, which opens its Person or Item sheet. The
     name is the one the page drew those words for (a new thing's unwritten name, a refused compile's
