@@ -47,7 +47,7 @@ function reapply() {
     document.documentElement.style.setProperty(`--loka-${role}`, ink);
   // the text keys the page draws, a choice's label and the open field's line too (badge's `here`):
   // a walk step or a focus move changes none
-  const keys = new Set(boxes.keys());
+  const keys = new Set([...boxes.values()].map((b) => b.key));
   if (keys.size !== strip.drawn.size || [...keys].some((k) => !strip.drawn.has(k)))
     ((strip.drawn = keys), strip.redraw());
 }
