@@ -33,8 +33,8 @@ const ENGINE = ['control', 'on', 'steps']; // drawn by this sheet, not the form'
 type Props = Record<string, Obj>;
 const PAD = { ...row, paddingLeft: space.md }; // mutate-skip: layout; a step's row, inset as a block's
 
-/** A scene file's sheet, or undefined for one this does not draw (abstract, an `extends` partial):
- * the generic form draws it (generic.tsx `body`). */
+/** A scene file's sheet, or undefined for one this does not draw (abstract, or an `extends` partial
+ * without `control`, which picks no branch): the generic form draws it (generic.tsx `body`). */
 export function cutscene(at: At, root: Obj, doc: Obj, file: string) {
   const [s, seen] = shapeOf(root, doc, at.defs, at.seen);
   const i = s.as === 'union' ? branchOf(s.branches, doc) : -1;

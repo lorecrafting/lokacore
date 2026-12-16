@@ -9,7 +9,7 @@ import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also re
 const { story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
-const { opened: rowsOpen } = await import('./build/formwrite.ts');
+const { opened: rowsOpen, aim, aimAt, unaim } = await import('./build/formwrite.ts');
 
 const root = new URL('../../../', import.meta.url);
 const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'));
@@ -135,4 +135,38 @@ test('Add step on a scene with no steps writes the list; a scene with a .cut twi
   files.set(`scenes/c${n}.cut`, 'Mist.');
   const t = await opened(bare);
   assert.ok(!t.keys().includes(`step ${t.file}:["steps"]`), 'no Add step beside the twin');
+});
+
+// Breaks: a step's Remove deletes another step; Move up moves it down; Copy writes the list unchanged
+// (cutscene.tsx's own copies of the form's list acts, which the form's tests do not reach).
+test("a step's Remove, Move up and Copy write that step's list", async () => {
+  const s = await opened(modal);
+  const [n0, a1, e2] = modal.steps;
+  const step = (act: string, i: number) => s.press(`${act} ${s.file}:["steps",${i}]`);
+  assert.deepEqual(await step('remove', 1), [{ path: ['steps', 1], delete: true }]);
+  assert.deepEqual(await step('up', 1), [{ path: ['steps'], value: [a1, n0, e2] }]);
+  assert.deepEqual(await step('copy', 0), [{ path: ['steps'], value: [n0, n0, a1, e2] }]);
+});
+
+// Break: a Checks row aimed at the scene's control, or a presentation-only scene's raw `on`, outlines
+// a field inside an Advanced fold that stays shut.
+test('a Checks row aimed at control or a non-modal on opens Advanced', async () => {
+  const s = await opened({ on: modal.on, control: 'presentation_only' });
+  const on = `${s.file}:["on"]`;
+  assert.ok(!s.keys().includes(on), 'folded before any aim');
+  aimAt(s.file, ['on']);
+  assert.ok(s.keys().includes(on), 'aimed at on: open');
+  aimAt(s.file, ['control']);
+  assert.ok(
+    s.keys().some((k) => k.startsWith('branch ')),
+    'aimed at control: its picks drawn',
+  );
+  unaim(aim.key);
+});
+
+// Break: a narrate's words drawn twice, in its sentence and again by the form under it.
+test("a narrate's words are drawn once, in its sentence", async () => {
+  const s = await opened(modal);
+  const typed = s.shown().filter((x) => x.props?.defaultValue === modal.steps[0].text);
+  assert.equal(typed.length, 1);
 });
