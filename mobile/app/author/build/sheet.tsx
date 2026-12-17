@@ -1,5 +1,5 @@
 // The sheet stack's host (docs/system/book-ui.md#author-mode; design §5): the registry of sheet
-// kinds, the frame with its breadcrumb and Back, and the scrolled body. Build.tsx owns the stack.
+// kinds, the frame with Back, its breadcrumb and Close, and the scrolled body. Build.tsx owns the stack.
 import { useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { focusTitle } from '../../book/title.ts';
@@ -33,7 +33,8 @@ export const stepBack = (id: string) => {
   const [s, arg] = parts(id);
   return s?.back?.(arg);
 };
-/** Build.tsx hands in `swap`: the top sheet becomes `id`, the stack does not grow (Flow re-centring). */
+/** Build.tsx hands in `swap`: the top sheet becomes `id`, the stack does not grow (a jump: Find,
+ * Referred to by, a palette pick; the Flow walk re-centring). */
 export const stack = { swap: (_id: string) => {} };
 /** The phone sheet's raise to full height (Frame sets both; docked, nothing); `on` while it is. */
 export const raise = { full: () => {}, on: false };
@@ -159,10 +160,17 @@ export function Sheet({ open, saved }: Stack) {
   );
 }
 
-/** The sheet stack's frame: the breadcrumb, Back and the top sheet's title over its body. On a
- * phone it rises over the Book to half height, full on a drag up, modal; from DOCK.at it docks
- * beside the Book, which stays playable. It slides in, and cuts in under reduced motion (§5). */
-export function Frame({ open, saved, back }: Stack & { back: () => void }) {
+/** The sheet stack's frame: Back (one level), the breadcrumb and Close (every sheet) over the top
+ * sheet's title and body. On a phone it rises over the Book to half height, full on a drag up,
+ * modal; from DOCK.at it docks beside the Book, which stays playable. It slides in, and cuts in under reduced motion (§5). */
+/** The breadcrumb, the titles of the sheets under the top one, filling the row between Back and Close. */
+const crumbs = (under: string[]) => (
+  <Text style={{ ...type.small, color: ink('dim'), flex: 1 }} /* mutate-skip: layout */>
+    {under.join(' › ')}
+  </Text>
+);
+type Framed = Stack & { back: () => void; close: () => void };
+export function Frame({ open, saved, back, close }: Framed) {
   const [ids, titles] = [open.sheets!, open.sheets!.map(titled)];
   const [docked, width, edge] = usePane(open.notebook !== undefined, ids.at(-1) === 'map');
   const [full, grow] = useState(false);
@@ -183,9 +191,8 @@ export function Frame({ open, saved, back }: Stack & { back: () => void }) {
       {docked ? edge : <Grip full={full} grow={grow} back={back} />}
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md }}>
         {act(WORDS.close, back)}
-        <Text style={{ ...type.small, color: ink('dim'), flexShrink: 1 }} /* mutate-skip: layout */>
-          {titles.slice(0, -1).join(' › ')}
-        </Text>
+        {crumbs(titles.slice(0, -1))}
+        {act(WORDS.shut, close)}
       </View>
       <Text
         key={ids.at(-1)} // a new top sheet mounts a new title, which takes the focus

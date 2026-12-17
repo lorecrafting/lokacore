@@ -9,6 +9,7 @@ import { paletteWith } from './palette.tsx';
 import { changed, heard as told, shut, type Hooks, type Wrote } from './field.tsx';
 import {
   badge,
+  cleared,
   closed,
   count,
   ink,
@@ -84,15 +85,24 @@ paletteWith({
   undo: () => !!undo && (void putBack(undo), true),
   hold,
 });
-/** Opens a sheet on the stack (or brings it to the top); the first remembers the focus to return. */
+/** Opens a sheet on the stack (or pops back to it); the first remembers the focus to return. */
 export function open(id: string) {
+  show(opened(builder, id), id);
+}
+stack.swap = (id) => show(swapped(builder, id), id);
+function show(next: Builder, id: string) {
   if (!builder.sheets) opener = globalThis.document?.activeElement as typeof opener;
   if (id === 'checks') unrefuse();
-  set(opened(builder, id));
+  set(next);
   redrawStrip();
   shut();
 }
-stack.swap = (id) => (set(swapped(builder, id)), redrawStrip(), shut());
+/** Close: every sheet, back to the page, the focus where it was before the first opened. */
+function close() {
+  set(cleared(builder));
+  redrawStrip();
+  opener?.focus?.();
+}
 /** Back: closes the top sheet (or `id`), or shows its kind's step back; the last returns the focus. */
 function back(id?: string) {
   const prev = !id && stepBack(builder.sheets?.at(-1) ?? '');
@@ -277,7 +287,7 @@ export function Strip({ children }: { children: ReactNode }) {
           {children}
         </View>
         {top && parts(top)[0] ? (
-          <Frame open={builder} saved={scrolled} back={() => back()} />
+          <Frame open={builder} saved={scrolled} back={() => back()} close={close} />
         ) : null}
       </View>
     </View>

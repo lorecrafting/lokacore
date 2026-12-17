@@ -1065,12 +1065,22 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   ruling 7](../rnd/in-game-builder-mode-2026-11-19.md)). Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Sheets.** A sheet has a Back button, the breadcrumb of the sheets under it (their titles
-    joined ` › `), and its title, a header that takes focus whenever a new sheet comes on top (but a
+    joined ` › `), a `Close` at its top right, and its title, a header that takes focus whenever a new sheet comes on top (but a
     `＋`'s new room, whose `name` field takes it, Build map below); its
-    body scrolls, from its start when it comes on top. Sheets stack, at most four: opening a fifth
-    replaces the top one (the palette excepted, below), opening one already lower moves it to the top, and Back closes only the
-    top one (a Flow walk first steps back along its trail, Flow walk below). Closing the last returns focus to what opened the first. The stack and the top
-    sheet's scroll survive a reload; leaving Build closes every sheet.
+    body scrolls, from its start when it comes on top. Sheets stack, at most four. A sheet opened
+    from another as its child goes on top of it: Fields over its Room, Person or Item sheet, a
+    dialogue over its Person, a part, list item or mechanic sheet over its owner, a row of Contents,
+    the Map or Checks over that sheet. A jump to another definition (a Find hit, a `Referred to by`
+    row, a palette row) replaces the top sheet instead. Opening a fifth replaces the top one (the
+    palette excepted, below); opening or jumping to one already in the stack pops back to it, closing
+    the sheets above it, so no sheet shows twice. Back goes to the parent, closing only the top one
+    (a Flow walk first steps back along its trail, Flow walk below); `Close` closes every sheet, back
+    to the page. On a phone, where the sheet covers the page's Leave, `Close` is a touch target in
+    the sheet's own header. Closing the last, by either, returns focus to what opened the first. The stack and the top
+    sheet's scroll survive a reload, an emptied stack staying empty; leaving Build closes every
+    sheet. `Go to <room>` opens no sheet: it starts play in the room. (Ruling: [PM decisions
+    delegated by the owner, 2026-12-16](../decisions/pm-decision-owner-delegated-2026-12-10.md#f49-close-and-back-on-the-build-sheets-loka-hcnlh159);
+    audit F4.9, F13.2.)
   - **Sheet foot** (6.2b). A sheet that draws one source file (a Room,
     Person, Item or generic sheet) ends its body with that file's path, the one place a sheet shows
     a path (Find's line hits are the other place in Build; loka-hcnlh.131); a sheet drawing no single file has none. Above it (6.3a, §4.9) every sheet of one
@@ -1735,7 +1745,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     still to write, read as Checks reads them (`<key>: unwritten · <file>`, never `~`, ruling 9);
     a query starting `~` narrows to those; then the Story's rows. A row runs as the Builder gesture it names: a command
     its act, a definition its sheet, a line its source, a
-    beat the Story in Contents, a Story row its sheet. A command with nothing to act on is not
+    beat the Story in Contents, a Story row its sheet; a row that opens a sheet is a jump, its sheet
+    in the place of the sheet the palette was opened over (Sheets, above). A command with nothing to act on is not
     listed: Delete only while the sheet the palette was opened over draws a deletable definition
     (never a root file), Undo and `Undo the last map edit` only while the strip's Undo shows. A room
     command with no room selected opens the Map to pick one.

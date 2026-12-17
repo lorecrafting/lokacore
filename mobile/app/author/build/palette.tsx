@@ -16,7 +16,7 @@ import { rootFile } from './generic.tsx';
 import { chosen } from './map.tsx';
 import { held, known } from './room.tsx';
 import { addTo, dropIn } from './roomedit.tsx';
-import { act, parts, sheets } from './sheet.tsx';
+import { act, parts, sheets, stack as sheetStack } from './sheet.tsx';
 import { openFromStrip } from './source.ts';
 import { goTo, sheetOf } from './story.tsx';
 
@@ -87,18 +87,19 @@ export const RUN: Record<string, () => unknown> = {
   'map-undo': undo, // a map edit is a gesture: the Undo chip puts it back
 };
 
-/** A row's gesture: a command, a definition's sheet, a line's file, a Story row's sheet. */
+/** A row's gesture: a command, else a jump: a definition's sheet, a line's file, a Story row's sheet,
+ * in the place of the sheet the palette was opened over. */
 export function pick(i: Item) {
   const ref = fromRef(i.id);
   if (i.kind === 'command') return RUN[i.id]?.();
   if (i.kind === 'todo') return opens(i.detail ?? '', i.id);
-  if (i.kind === 'text') return known.open('def:text.json');
+  if (i.kind === 'text') return sheetStack.swap('def:text.json');
   if (i.kind === 'key' && ref && ['room', 'npc', 'item'].includes(ref.kind))
-    return known.open(`${ref.kind}:${ref.key}`);
-  if (i.kind === 'key') return known.open(sheetOf(i.id) ?? 'contents');
-  if (i.id.startsWith('beat:')) return (toStory(), known.open('contents'));
-  if (i.id.startsWith('story:')) return known.open(sheetOf(i.id.slice(6)) ?? 'contents');
-  return known.open(i.id); // trace:, consequences:, facts: are sheets of their own
+    return sheetStack.swap(`${ref.kind}:${ref.key}`);
+  if (i.kind === 'key') return sheetStack.swap(sheetOf(i.id) ?? 'contents');
+  if (i.id.startsWith('beat:')) return (toStory(), sheetStack.swap('contents'));
+  if (i.id.startsWith('story:')) return sheetStack.swap(sheetOf(i.id.slice(6)) ?? 'contents');
+  return sheetStack.swap(i.id); // trace:, consequences:, facts: are sheets of their own
 }
 
 /** /find's text keys for `q`, one ask per pause (the panel's useFound). */

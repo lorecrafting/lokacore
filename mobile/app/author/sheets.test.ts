@@ -1,0 +1,60 @@
+// The Build sheet stack's Close and jumps (docs/system/book-ui.md#author-mode, Sheets; loka-hcnlh.159):
+// Close shuts every sheet, a jump replaces the top one. Back and the stack's order: build.test.ts.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { nodes } from '../book/__tests__/combat-book.test.ts'; // the React Native stand-ins Build.tsx draws with
+import { BUILD, swapped } from './build/build.ts';
+
+const store = () => {
+  const m = new Map<string, string>();
+  return {
+    getItem: (k: string) => m.get(k) ?? null,
+    setItem: (k: string, v: string) => void m.set(k, v),
+  };
+};
+
+// Breaks: a jump (Find, Referred to by, a palette pick) pushing a child, so Back returns to the
+// sheet jumped from rather than its parent, or jumping to a sheet already lower in the stack
+// adding a second copy rather than popping back to it (loka-hcnlh.159).
+test('a jump replaces the top sheet; to a sheet in the stack it pops back there', () => {
+  const b = { on: true, sheets: ['contents', 'room:hall'], scroll: 300 };
+  assert.deepEqual(swapped(b, 'def:rooms/loft.json'), {
+    on: true,
+    sheets: ['contents', 'def:rooms/loft.json'],
+    scroll: 0,
+  });
+  assert.deepEqual(swapped({ on: true }, 'room:hall').sheets, ['room:hall']);
+  assert.deepEqual(swapped(b, 'contents').sheets, ['contents']);
+  assert.equal(swapped(b, 'room:hall'), b);
+});
+
+// Breaks: Close shutting only the top sheet (wired as Back), Close missing from the sheet's header
+// row, a reload bringing the closed sheets back, or the focus left inside the gone sheet (loka-hcnlh.159).
+test('Close shuts every sheet back to the page, and a reload keeps them shut', async () => {
+  const { Strip, install, open, sheets } = await import('./build/Build.tsx');
+  for (const k of 'abc') sheets[k] = { title: () => k.toUpperCase(), body: () => k };
+  let focused = 0;
+  const s = store();
+  Object.defineProperty(globalThis, 'localStorage', { value: s, configurable: true });
+  const opener = { focus: () => focused++ };
+  Object.assign(globalThis, { document: { activeElement: opener }, addEventListener() {} });
+  install({ seen: new Map(), said: new Map(), redraw() {}, api: async () => [200, { map: [] }] });
+  try {
+    const dialog = () => nodes(Strip({ children: 'book' })).find((n) => n.props?.role === 'dialog');
+    for (const k of 'abc') open(k);
+    assert.deepEqual(JSON.parse(s.getItem(BUILD)!).sheets, ['a', 'b', 'c']);
+    const head = nodes(dialog()).find((n) => n.props?.style?.flexDirection === 'row');
+    nodes(head)
+      .find((n) => n.props?.children?.props?.children === 'Close')
+      .props.onPress();
+    assert.equal(dialog(), undefined);
+    assert.equal(
+      JSON.parse(s.getItem(BUILD)!).sheets,
+      undefined,
+      'no sheet comes back on a reload',
+    );
+    assert.equal(focused, 1, 'the focus returns to what opened the first sheet');
+  } finally {
+    Object.assign(globalThis, { document: undefined });
+  }
+});
