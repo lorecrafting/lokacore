@@ -95,11 +95,13 @@ test('an action names its target room and detail and succeeds; a taken quest pai
 });
 
 // Break: the note shows while the scene still starts on its quest, while another node names it, or
-// never once the quest is unnamed.
+// never once the quest is unnamed; a dream's quest (its `rest.quest`) counted as unused.
 test('the starter quest is left over only when nothing else names it', () => {
   assert.equal(leftover(t, 'ash', { start: true }), 'ash_quest');
   assert.equal(leftover(triggers(c, []), 'ash', { start: true }), 'ash_quest');
   assert.equal(leftover(t, 'ash', { quest: 'ash_quest', outcome: 'completed' }), undefined);
+  const dream = { rest: { room: 'inn', detail: 'cot', quest: 'ash_quest' } };
+  assert.equal(leftover(t, 'ash', dream), undefined);
   assert.equal(
     leftover(triggers(c, edges('scene/ash', 'dialogue/bram')), 'ash', { start: true }),
     undefined,

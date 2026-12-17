@@ -172,5 +172,6 @@ export const outcomeRefused = (t: Triggers, scene: string, on: On, outcome: stri
 export function leftover(t: Triggers, scene: string, on: On) {
   const q = `${scene}_quest`;
   const by = t.named[q];
-  return by && on.quest !== q && by.every((n) => n === `scene/${scene}`) ? q : undefined;
+  const starts = on.quest ?? key((on.rest as Obj | undefined)?.quest); // a dream's is its rest's
+  return by && starts !== q && by.every((n) => n === `scene/${scene}`) ? q : undefined;
 }
