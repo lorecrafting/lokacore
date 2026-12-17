@@ -4,15 +4,18 @@
 // opens a field on that line, through the Book seam; outside Build a double-click does (page.ts). A
 // link inside keeps its own press. The edit rules are prose_rules.ts's. A release never holds this
 // module (author/seam.test.ts looks for its `Unwritten: ` hint).
-import type { ComponentProps, ReactNode } from 'react';
+import { type ComponentProps, isValidElement, type ReactNode } from 'react';
 import { Text, TextInput } from 'react-native';
 import { plain } from '../../book/model.ts';
+import { ungapped } from '../../book/Text.tsx';
 import { type } from '../../book/tokens.ts';
 import type { api } from './page.ts';
-import { drawnWords, noFieldNote, oneLine, saving, unwritten } from '../prose_rules.ts';
+import { noFieldNote, oneLine, saving, unwritten } from '../prose_rules.ts';
 import { ink } from './build.ts';
-import { BLANK, CAPTION, CHOICE, FIELD, MARKED, NOTE, WORDS } from './fieldstyle.ts';
+import { BLANK, CAPTION, CHOICE, FIELD, GHOST, MARKED, NOTE, WORDS } from './fieldstyle.ts';
+import { EDITS, flat, keyOf, keysOf, LABEL, nameKey } from './linekey.ts';
 import { lineOf, PAGE, pressed, rows, withLine } from './pagelines.tsx';
+import { roomLine } from './given.ts';
 
 type Props = ComponentProps<typeof Text>;
 type At = { file: string; line: number; was: string; words: string; scene?: true }; // scene: a `.scene` choice line
@@ -52,43 +55,6 @@ export const attach = (given: Hooks) => void (hooks = given);
 /** A pushed message: the keys whose written words the last compile refused. */
 export const heard = (keys: string[] = []) => void (unconfirmed = new Set(keys));
 
-const flat = (c: ReactNode): string =>
-  Array.isArray(c)
-    ? c.map(flat).join('')
-    : typeof c === 'string'
-      ? c
-      : c && typeof c === 'object' && 'props' in c
-        ? flat((c.props as { children?: ReactNode }).children)
-        : '';
-const LABEL = /^dialogue\.\w+\.choices\.\w+\.label$/; // drawn inside its card, which plays
-const EDITS =
-  /\.description$|^dialogue\.\w+\.(prompt|choices\.\w+\.label)$|^scene\.\w+\.steps\.\d+\.text$/;
-/** The key a line draws whole (a description, a dialogue's prompt or a choice's label): its bound
- * words, else its source with links as words.
- * ponytail: one paragraph of a many-paragraph description matches no key, so it does not edit. */
-function keyOf(h: Hooks, shown: string) {
-  const keys = keysOf(h, shown);
-  return keys.length === 1 && EDITS.test(keys[0]) ? keys[0] : undefined;
-}
-function keysOf(h: Hooks, shown: string) {
-  const w = drawnWords(h.seen, shown);
-  return w
-    ? [h.seen.get(w)!]
-    : [...h.said].filter(([, s]) => s && plain(s).trim() === shown.trim()).map(([k]) => k); // a key with no words is undefined
-}
-
-const NAME = /^(npc|item)\.\w+\.name$/;
-/** The one person's or item's name in these words: the key the page bound them to (a new `~`'s
- * marks name it; a refused compile's file words may differ from those drawn), else the one name
- * key whose unbound words they are: two in the same words get none. */
-function nameKey(h: Hooks, shown: string) {
-  const w = drawnWords(h.seen, shown);
-  if (w) return NAME.test(h.seen.get(w)!) ? h.seen.get(w) : undefined; // a room's title in a name's words
-  const keys = [...h.said].filter(
-    ([k, s]) => NAME.test(k) && s && plain(s).trim() === shown.trim(),
-  );
-  return keys.length === 1 ? keys[0][0] : undefined;
-}
 function blankName(p: Props): Props {
   return { ...p, accessibilityLabel: OPEN, style: [p.style, BLANK], children: hint('name') };
 }
@@ -123,8 +89,35 @@ export function line(p: Props): Props {
       return { ...p, ...counted, children: [blank ? hint(caption) : p.children, pen] };
   }
   const key = keyOf(h, shown);
-  return key ? editable(h, p, key, shown, blank) : p;
+  return key ? editable(h, p, key, shown, blank) : roomed(h, p);
 }
+/** A line holding name links in Build: after its words, each thing's room line in their order, a
+ * ghost line edited in place (F5.3); the sentence stays whole (PM ruling 2026-12-16). */
+function roomed(h: Hooks, p: Props): Props {
+  const lines = linked(p.children).flatMap((name) => {
+    const drawn = keysOf(h, name);
+    const r = drawn.length === 1 ? roomLine(drawn[0]) : undefined;
+    if (!r) return [];
+    h.said.set(r.key, r.words); // edit's words
+    const [blank, shown] = [unwritten(r.words), plain(r.words)];
+    const own = editable(h, { style: GHOST, children: shown }, r.key, shown, blank);
+    return [
+      <Text key={`room ${r.key}`} {...own}>
+        {ungapped(own.children)}
+      </Text>,
+    ];
+  });
+  return lines.length ? { ...p, children: [ungapped(p.children), ...lines] } : p;
+}
+/** The words of each pressable Text inside `c`: the Book's name links (lines.tsx's nameLink). */
+const linked = (c: ReactNode): string[] =>
+  Array.isArray(c)
+    ? c.flatMap(linked)
+    : isValidElement<Props>(c)
+      ? c.props.onPress
+        ? [flat(c.props.children)]
+        : linked(c.props.children)
+      : [];
 /** Line `p` that draws key `key` whole: its field when open, else a press that opens it. A choice's
  * label is inside its card, which plays: the label takes no press, its words icon opens the field. */
 function editable(h: Hooks, p: Props, key: string, shown: string, blank: boolean): Props {

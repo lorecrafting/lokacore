@@ -4,9 +4,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { elapsedHost } from '../../authority/local-story/__tests__/elapsed-host.test.ts';
+import {
+  elapsedBundle,
+  elapsedHost,
+} from '../../authority/local-story/__tests__/elapsed-host.test.ts';
 import { nodes } from '../book/__tests__/combat-book.test.ts'; // the React Native stand-ins
 import { BUILD } from './build/build.ts';
+import { flat } from './build/linekey.ts';
 import { overlay } from './live.ts';
 import { bind, tagged } from './prose_rules.ts';
 
@@ -16,6 +20,7 @@ const seen = new Map<string, string>();
 const said = new Map<string, string>();
 const tick = () => new Promise((r) => setTimeout(r));
 const FILES = { 'ferry_sampler@0.0.1:action/dig': 'actions/dig.json' };
+const BRAM_AT = { file: 'text.json', line: 8, was: '', words: '[Bram] the ferryman is here.' };
 const LANDING = { key: 'ferry_landing', area: null, title: 'Ferry Landing', exits: [] };
 Object.assign(globalThis, {
   localStorage: {
@@ -27,7 +32,10 @@ Object.assign(globalThis, {
     if (path === '/__author/story')
       return { status: 200, json: async () => ({ map: [LANDING], files: FILES }) };
     sent.push(path.split('?')[0]);
-    return { status: 200, json: async () => null };
+    const at = // the room line's source, found by its key and the words the Book drew
+      path === `/__author/line?key=npc.bram.room&words=${encodeURIComponent(BRAM_AT.words)}` &&
+      BRAM_AT;
+    return { status: 200, json: async () => at || null };
   },
 });
 const build = await import('./build/Build.tsx');
@@ -38,7 +46,34 @@ const api = async (path: string): Promise<[number, any]> => {
   return [r.status, await r.json()];
 };
 
-const host = elapsedHost(); // 18:00 at the ferry landing: Bram and the lantern are drawn
+// The sampler with Mira beside Bram, so one sentence names two people: 18:00 at the ferry landing,
+// Bram, Mira and the lantern are drawn.
+const c = JSON.parse(elapsedBundle().canonical);
+const bram = c.npcs['ferry_sampler@0.0.1:npc/bram'];
+const mira = {
+  ...bram,
+  key: 'mira',
+  keywords: ['mira'],
+  name: 'npc.mira.short',
+  room_line: 'npc.mira.room',
+};
+delete mira.daily_schedule;
+c.npcs['ferry_sampler@0.0.1:npc/mira'] = mira;
+Object.assign(c.text, { 'npc.mira.short': 'Mira', 'npc.mira.room': '[Mira] mends a net.' });
+// The kernel's canonical text (keys in ordinal order, no whitespace), so its content hash holds.
+const canon = (v: any): string =>
+  Array.isArray(v)
+    ? `[${v.map(canon)}]`
+    : v && typeof v === 'object'
+      ? `{${Object.keys(v)
+          .sort()
+          .map((k) => `${JSON.stringify(k)}:${canon(v[k])}`)}}`
+      : JSON.stringify(v);
+const canonical = canon(c);
+const host = elapsedHost(undefined, undefined, {
+  canonical,
+  sha256: createHash('sha256').update(canonical).digest('hex'),
+});
 const { game } = host;
 const ref = (kind: string, key: string) => ({
   cartridge_id: 'ferry_sampler',
@@ -52,12 +87,31 @@ const NIGHT = { op: 'time_window', from: 20, to: 6 } as const;
 // Bram's talk and the lantern's detail action are offered (on him, on the notice), so not ghosts; dig is not.
 const CANON = {
   npcs: {
-    'ferry_sampler@0.0.1:npc/bram': { key: 'bram', name: 'npc.bram.short', room: LANDING_AT },
+    'ferry_sampler@0.0.1:npc/bram': {
+      key: 'bram',
+      name: 'npc.bram.short',
+      room_line: 'npc.bram.room',
+      room: LANDING_AT,
+    },
+    'ferry_sampler@0.0.1:npc/mira': {
+      key: 'mira',
+      name: 'npc.mira.short',
+      room_line: 'npc.mira.room',
+      room: LANDING_AT,
+    },
     'ferry_sampler@0.0.1:npc/shade': {
       key: 'shade',
       name: 'npc.shade.short',
       room: LANDING_AT,
       perception: { discovered: ref('fact', 'saw_shade') },
+    },
+  },
+  items: {
+    'ferry_sampler@0.0.1:item/lantern': {
+      key: 'lantern',
+      name: 'item.lantern.short',
+      room_line: 'item.lantern.room',
+      location: { in: 'room', room: LANDING_AT },
     },
   },
   dialogues: { 'ferry_sampler@0.0.1:dialogue/bram': { key: 'bram', npc: ref('npc', 'bram') } },
@@ -169,6 +223,73 @@ test("the room's title has one line per hidden thing, with its reason; the Room 
   button('✎ Build').props.onPress(); // Build off
   assert.deepEqual(ghosts(), [], 'a ghost out of Build');
   button('Build').props.onPress();
+});
+
+// Breaks (F5.3): a person's or item's room line not drawn right after the sentence that names it in
+// Build, drawn inside that sentence (PM ruling 2026-12-16: the sentence stays whole) or out of the
+// sentence's order (Bram's line after Mira's), the field asking /line without its drawn words, drawn out of
+// Build (the player's Book never draws one), an unwritten room line drawing its `~` instead of Build's
+// unwritten hint or a partly written one its `~` instead of a gap, or a press on it not opening its
+// field in place, after the sentence.
+test("in Build each thing's room line draws after its sentence and edits in place; out of Build, none", async () => {
+  const labels = () =>
+    page()
+      .map((n) => n.props?.accessibilityLabel)
+      .filter(Boolean);
+  const after = (name: string) => labels()[labels().indexOf(name) + 1];
+  const words = (w: string) => page().some((n) => flat(n.props?.children).includes(w));
+  // the words as text.json writes them: one sentence names Bram then Mira, their lines follow in that order
+  const i = labels().indexOf('Bram the ferryman, open');
+  assert.deepEqual(labels().slice(i, i + 4), [
+    'Bram the ferryman, open',
+    'Mira, open',
+    '[Bram] the ferryman is here., edit',
+    '[Mira] mends a net., edit',
+  ]);
+  assert.equal(after('A brass lantern, open'), 'A [brass lantern] sits on a coil of rope., edit');
+  const read = (e: any): string =>
+    // the page's words as drawn, each component drawn
+    Array.isArray(e)
+      ? e.map(read).join('')
+      : typeof e === 'string'
+        ? e
+        : typeof e?.type === 'function'
+          ? read(e.type(e.props))
+          : read(e?.props?.children ?? []);
+  assert.ok(
+    read(page()[0]).includes(
+      'Bram the ferryman and Mira are here.[Bram] the ferryman is here.[Mira] mends a net.',
+    ),
+    'a room line drawn inside the sentence',
+  );
+
+  overlay['npc.bram.room'] = '~';
+  const [blank, tilde] = [after('Mira, open'), words('~')];
+  delete overlay['npc.bram.room'];
+  assert.deepEqual([blank, tilde], ['Unwritten room, edit', false]);
+  overlay['npc.bram.room'] = '[Bram] waits by ~ the rope.';
+  const [part, partTilde] = [after('Mira, open'), words('~')];
+  delete overlay['npc.bram.room'];
+  assert.deepEqual([part, partTilde], ['[Bram] waits by ~ the rope., edit', false]);
+
+  button('✎ Build').props.onPress(); // Build off: the player's Book
+  const out = [words(BRAM_AT.words), words('A [brass lantern] sits on a coil of rope.')]; // the Book's own sentence carries no brackets
+  button('Build').props.onPress();
+  assert.deepEqual(out, [false, false], 'a room line drawn out of Build');
+
+  const bram = page().find(
+    (n) => n.props?.accessibilityLabel === '[Bram] the ferryman is here., edit',
+  );
+  bram.props.onPress();
+  await tick();
+  const drawn = page();
+  const link = drawn.findIndex((n) => n.props?.accessibilityLabel === 'Bram the ferryman, open');
+  const input = drawn.findIndex((n) => n.type === 'TextInput');
+  assert.ok(link >= 0 && input > link, 'no field under the name');
+  assert.equal(drawn[input].props.defaultValue, BRAM_AT.words);
+  drawn[input].props.onKeyPress({ nativeEvent: { key: 'Escape' } }); // closed for the tests after
+  assert.ok(!page().some((n) => n.type === 'TextInput'));
+  sent.length = 0; // See as's test asserts no /line was asked
 });
 
 // Breaks: See as writing to the save, ticking the clock or invoking (the hash moves); See as not

@@ -64,7 +64,8 @@ log follows to its end, so the pop is seen on a full page. It does not rise unde
 log line stays the record.
 
 In Build only (author preview, `?dev=1`; PM, 2026-11-23): the [ghost lines](#author-mode-dev-only)
-under the title, one line each, never in the record or the save.
+under the title, one line each, never in the record or the save; and each person's and item's
+room line after the sentence that names it (F5.3), which the Book never draws outside Build.
 
 Under-ink layers (night sky, lamp glow, low-health vignette, lightning, wind flutter) are paper, not
 parts: they draw no block, hold no words and take no touch.
@@ -1471,7 +1472,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - Labels here are placeholder words, the owner's to replace.
 - **Build: ghost lines and See as…** (slice 2.5, [builder mode §4.5](../rnd/in-game-builder-mode-2026-11-19.md)).
   Looks: [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
-  - **Ghost lines** (Build only; the one Build exception to the
+  - **Ghost lines** (Build only; with room lines below, Build's exceptions to the
     [room page anatomy](#room-page-anatomy)). On the room page, after the title and before the
     description, each person, item, description variant, detail action or way into a dialogue
     that this room holds and the page does not show is one line: `<words> · <reason>`, the reason
@@ -1482,6 +1483,15 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     opens its sheet (its person's, item's or room's, else its definition file's); a ghost with no
     sheet is not pressable and its label does not say edit. Ghost lines are never in the log or
     the save, and leaving Build removes them.
+  - **Room lines** (Build only, audit F5.3, [PM ruling](../decisions/pm-decision-owner-delegated-2026-12-10.md);
+    the Book never draws a room line outside Build). The sentence that names people or items (the
+    presence sentence) stays whole: after it, each thing it links has its room line as a
+    ghost-style line of its own, in the sentence's order (PM ruling 2026-12-16). A thing drawn on
+    a line of its own would have its room line directly under its name; no Book line draws one so
+    today. A carried thing has none, nor does a name that also names a thing someone in the room
+    holds or wears (a Look page's "Bram carries a rope." draws no room line). A press opens that thing's line's field in
+    place, as on any Build line; an unwritten one reads as Build's other unwritten lines (never
+    `~`). Leaving Build removes them.
   - **Room sheet ghosts.** On the Room sheet of the page's own room, after the exit rows, every
     ghost is a row, `<words> · <reason>`, wrapping whole so the reason is never cut, opening its
     own sheet as its ghost line does; a variant's row opens no sheet (it is this one).
