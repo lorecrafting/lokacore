@@ -1246,8 +1246,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     node from (an abstract one) is not listed (open item). Each opens its `def:<file>` sheet on
     top, drawn with the World block. Once `cartridge.json` is read, a row of
     `Turn on <key>`, one per capability in the registry the cartridge lacks but `dev` (the host's own tooling, never an author's; loka-hcnlh.65), in registry order,
-    that a kind this world has a source file of needs: an owner of a field Add mechanic… greys on that kind
-    (audit F11.5, loka-hcnlh.154). The rest sit folded under one act, `All modules…`, which shows them
+    that a kind this world has (a source file's dir, or a node of the latest story, a bundled member too) needs:
+    an owner of a field Add mechanic… greys on that kind, or one the latest story's `UNDECLARED_CAPABILITY`
+    diagnostic names, since a refused file is absent from the last good compile (audit F11.5, loka-hcnlh.154). The rest sit folded under one act, `All modules…`, which shows them
     after and becomes `Fewer modules`, so none is unreachable; with no rest it is absent.
     A press writes it into `requires.capabilities` at its registry version, one write that one
     Undo takes back, no confirm; it leaves the row after the reread. A write sent from an old read
