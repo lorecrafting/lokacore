@@ -6,6 +6,7 @@ import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also re
 
 const { story } = await import('./build/room.tsx');
 const { known } = await import('./build/room.tsx');
+const { stack } = await import('./build/sheet.tsx');
 const { ink } = await import('./build/build.ts');
 const { findRows, referredBy } = await import('./build/find.tsx');
 const { recentRows } = await import('./build/recent.tsx');
@@ -24,7 +25,8 @@ Object.assign(globalThis, {
   location: { reload: () => void reloads++ },
 });
 
-/** A builder api answering `routes` (GET by path, POST by path); `posts` as sent, `opens` as opened. */
+/** A builder api answering `routes` (GET by path, POST by path); `posts` as sent, `opens` as opened
+ * (a child pushed) or jumped to (the top sheet replaced, `swap <id>`). */
 async function opened(routes: Record<string, (sent?: any) => [number, unknown]>) {
   const posts: [string, any][] = [];
   const opens: string[] = [];
@@ -39,6 +41,7 @@ async function opened(routes: Record<string, (sent?: any) => [number, unknown]>)
     () => {},
     (id) => opens.push(id),
   );
+  stack.swap = (id) => opens.push(`swap ${id}`);
   await settle();
   const press = async (rows: () => unknown[], label: string, ms = 0) => {
     nodes(rows())
@@ -76,7 +79,8 @@ test('a put-back of a changed file shows `<name> changed since; not undone.`', a
 });
 
 // Breaks: Find asking for other words than typed, dropping a referrer, or a referrer not opening its
-// definition's sheet (a .loka one through POST /open at its key).
+// definition's sheet (a .loka one through POST /open at its key), or opening it as a child pushed
+// over the top sheet rather than a jump in its place (loka-hcnlh.159: Back would return to Find).
 test('Find `cellar` lists the two referrers; each opens its sheet', async () => {
   const s = await opened({
     '/find?q=cellar': () => [
@@ -97,7 +101,7 @@ test('Find `cellar` lists the two referrers; each opens its sheet', async () => 
   await s.press(findRows, 'hall (room)');
   await s.press(findRows, 'rat (npc)');
   assert.ok(nodes(findRows()).map(words).includes('Lines: 1'));
-  assert.deepEqual(s.opens, ['def:rooms/hall.json']);
+  assert.deepEqual(s.opens, ['swap def:rooms/hall.json']);
   assert.deepEqual(s.posts, [['/open', { file: 'areas/cellar/rat.loka', key: 'rat' }]]);
 });
 

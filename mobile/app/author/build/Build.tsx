@@ -8,8 +8,8 @@ import { install as seam } from './seam.ts';
 import { paletteWith } from './palette.tsx';
 import { changed, heard as told, shut, type Hooks, type Wrote } from './field.tsx';
 import {
-  autoHold,
   badge,
+  cleared,
   closed,
   count,
   ink,
@@ -43,6 +43,7 @@ export { updated } from './tools.tsx';
 export { altClick } from './source.ts';
 export { api, start } from './page.ts';
 import { kept } from './page.ts';
+import { hold } from './hold.ts';
 export { tagged } from '../prose_rules.ts';
 const WORDS = {
   held: 'Saving paused while you type', // builder word (audit F2.6): a Hold with writes waiting
@@ -77,19 +78,6 @@ mapSheet({ go: (room) => placed?.startIn(room), here: (known.here = () => placed
 storySheet((room) => placed?.startIn(room));
 onSaved((ids, what) => wrote({ ids, what }));
 onWrite(() => undo && forget()); // any other write (Recent's undo too) ends the chip
-let asked: Promise<unknown> = Promise.resolve();
-/** One at a time: the server keeps the last flag it got, so an on overtaking its off would stick.
- * A refused or failed request shows as no Held in the strip. */
-const ask = (on: boolean) => {
-  const send = () => fetch('/__author/hold', { method: 'POST', body: JSON.stringify({ on }) });
-  asked = asked.then(send).catch(() => {});
-};
-/** A builder field calls `focus` and `commit` (Enter, blur, a picker closing). */
-export const hold = autoHold(
-  ask,
-  () => navigator.sendBeacon('/__author/hold', JSON.stringify({ on: false })),
-  (release) => setTimeout(release),
-);
 toolsWith({ game: () => placed, hold, heard: () => heard });
 paletteWith({
   state: () => ({ ...builder, undoable: !!undo, placeholders: heard.placeholders ?? {} }),
@@ -97,15 +85,24 @@ paletteWith({
   undo: () => !!undo && (void putBack(undo), true),
   hold,
 });
-/** Opens a sheet on the stack (or brings it to the top); the first remembers the focus to return. */
+/** Opens a sheet on the stack (or pops back to it); the first remembers the focus to return. */
 export function open(id: string) {
+  show(opened(builder, id), id);
+}
+stack.swap = (id) => show(swapped(builder, id), id);
+function show(next: Builder, id: string) {
   if (!builder.sheets) opener = globalThis.document?.activeElement as typeof opener;
   if (id === 'checks') unrefuse();
-  set(opened(builder, id));
+  set(next);
   redrawStrip();
   shut();
 }
-stack.swap = (id) => (set(swapped(builder, id)), redrawStrip(), shut());
+/** Close: every sheet, back to the page, the focus where it was before the first opened. */
+function close() {
+  set(cleared(builder));
+  redrawStrip();
+  opener?.focus?.();
+}
 /** Back: closes the top sheet (or `id`), or shows its kind's step back; the last returns the focus. */
 function back(id?: string) {
   const prev = !id && stepBack(builder.sheets?.at(-1) ?? '');
@@ -290,7 +287,7 @@ export function Strip({ children }: { children: ReactNode }) {
           {children}
         </View>
         {top && parts(top)[0] ? (
-          <Frame open={builder} saved={scrolled} back={() => back()} />
+          <Frame open={builder} saved={scrolled} back={() => back()} close={close} />
         ) : null}
       </View>
     </View>

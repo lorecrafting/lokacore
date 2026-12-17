@@ -52,20 +52,25 @@ export const keep = (store: Store, builder: Builder) =>
   store.setItem(BUILD, JSON.stringify(builder));
 /** Leaving Build closes every sheet. */
 export const toggled = ({ on, room }: Builder): Builder => ({ on: !on, ...(room && { room }) });
-/** `id` on top of the stack (moved there if it is lower), scrolled to its start; already on top,
- * nothing changes. A full stack loses its top, but the palette, which acts on the top, drops the lowest. */
+/** `id` on top of the stack, scrolled to its start; already lower, the stack pops back to it (no
+ * sheet twice); already on top, nothing changes. A full stack loses its top, but the palette, which
+ * acts on the top, drops the lowest. */
 export function opened(b: Builder, id: string): Builder {
-  if (b.sheets?.at(-1) === id) return b;
-  const s = (b.sheets ?? []).filter((x) => x !== id);
+  const s = b.sheets ?? [];
+  const at = s.indexOf(id);
+  if (at === s.length - 1 && at >= 0) return b;
+  if (at >= 0) return { ...b, sheets: s.slice(0, at + 1), scroll: 0 };
   const kept = s.length < STACK ? s : id === 'palette' ? s.slice(1) : s.slice(0, -1);
   return { ...b, sheets: [...kept, id], scroll: 0 };
 }
-/** The top sheet becomes `id` (the Flow walk re-centres or steps back): the stack keeps its order. */
-export const swapped = (b: Builder, id: string): Builder => ({
-  ...b,
-  sheets: [...(b.sheets ?? []).slice(0, -1), id],
-  scroll: 0,
-});
+/** The top sheet becomes `id` (a jump to another definition; the Flow walk re-centres or steps
+ * back): the stack does not grow. `id` already in the stack pops back to it, as `opened`. */
+export const swapped = (b: Builder, id: string): Builder =>
+  b.sheets?.includes(id)
+    ? opened(b, id)
+    : { ...b, sheets: [...(b.sheets ?? []).slice(0, -1), id], scroll: 0 };
+/** Close: every sheet closes, back to the page. */
+export const cleared = ({ sheets: _, scroll: __, ...b }: Builder): Builder => b;
 /** Back: the top sheet (or sheet `id`) closes, the one under it shows again. */
 export function closed({ sheets, scroll: _, ...b }: Builder, id?: string): Builder {
   const rest = (id ? sheets?.filter((x) => x !== id) : sheets?.slice(0, -1)) ?? [];

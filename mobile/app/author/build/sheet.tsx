@@ -1,5 +1,5 @@
 // The sheet stack's host (docs/system/book-ui.md#author-mode; design §5): the registry of sheet
-// kinds, the frame with its breadcrumb and Back, and the scrolled body. Build.tsx owns the stack.
+// kinds, the frame with Back, its breadcrumb and Close, and the scrolled body. Build.tsx owns the stack.
 import { useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { focusTitle } from '../../book/title.ts';
@@ -7,10 +7,10 @@ import { motion, size, space, type } from '../../book/tokens.ts';
 import { ink, type Builder } from './build.ts';
 import { hint, note } from './note.tsx';
 import { openSource } from './source.ts';
-import { DOCK, usePane } from './pane.tsx';
+import { CONTROL, DOCK, Grip, usePane } from './pane.tsx';
 
-const WORDS = { close: 'Back', grow: 'Full height', shut: 'Close' };
-export { DOCK }; // pane.tsx's: where a sheet docks, and how wide
+const WORDS = { close: 'Back', shut: 'Close' };
+export { CONTROL, DOCK }; // pane.tsx's: a control's touch target; where a sheet docks, and how wide
 
 /** Sheet kinds by the id's head (`room:cellar` is `room` with `cellar`); `back`, the id Back shows
  * in this sheet's place instead of closing it (the Flow walk's trail); `file`, the source file its
@@ -33,7 +33,8 @@ export const stepBack = (id: string) => {
   const [s, arg] = parts(id);
   return s?.back?.(arg);
 };
-/** Build.tsx hands in `swap`: the top sheet becomes `id`, the stack does not grow (Flow re-centring). */
+/** Build.tsx hands in `swap`: the top sheet becomes `id`, the stack does not grow (a jump: Find,
+ * Referred to by, a palette pick; the Flow walk re-centring). */
 export const stack = { swap: (_id: string) => {} };
 /** The phone sheet's raise to full height (Frame sets both; docked, nothing); `on` while it is. */
 export const raise = { full: () => {}, on: false };
@@ -42,11 +43,6 @@ const titled = (id: string) => {
   return s?.title(arg) ?? id;
 };
 
-export const CONTROL = {
-  minWidth: size.touch,
-  minHeight: size.touch,
-  justifyContent: 'center',
-} as const;
 // the current pick: Map's selected box, the action fill with its words in the background colour
 const INSET = space.sm; // mutate-skip: layout only (the fill's inset)
 const PICKED = { ...CONTROL, backgroundColor: ink('action'), paddingHorizontal: INSET };
@@ -164,45 +160,17 @@ export function Sheet({ open, saved }: Stack) {
   );
 }
 
-let grabbed = NaN; // where a drag on the grip began
-let dragged = false;
-/** The phone sheet's grip: a drag up fills it, down halves it or from half closes it (as Back,
- * §5); a tap or key toggles the height. */
-export function Grip({
-  full,
-  grow,
-  back,
-}: {
-  full: boolean;
-  grow: (full: boolean) => void;
-  back: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={WORDS.grow}
-      accessibilityState={{ expanded: full }}
-      onPressIn={(e) => ((grabbed = e.nativeEvent.pageY), (dragged = false))}
-      onPressOut={(e) => {
-        const dy = e.nativeEvent.pageY - grabbed; // NaN from a key: not a drag
-        if (Math.abs(dy) >= size.touch / 4)
-          (dy < 0 || full ? grow(dy < 0) : back(), (dragged = true));
-      }}
-      onPress={() => dragged || grow(!full)}
-      // RN-web's touchAction (untyped in RN): the browser must not take the drag as a scroll.
-      style={{ ...CONTROL, alignSelf: 'center', ...({ touchAction: 'none' } as object) }}
-    >
-      <View
-        style={{ width: size.touch, height: size.rule * 4, backgroundColor: ink('line') }} // mutate-skip: drawing
-      />
-    </Pressable>
-  );
-}
-
-/** The sheet stack's frame: the breadcrumb, Back and the top sheet's title over its body. On a
- * phone it rises over the Book to half height, full on a drag up, modal; from DOCK.at it docks
- * beside the Book, which stays playable. It slides in, and cuts in under reduced motion (§5). */
-export function Frame({ open, saved, back }: Stack & { back: () => void }) {
+/** The sheet stack's frame: Back (one level), the breadcrumb and Close (every sheet) over the top
+ * sheet's title and body. On a phone it rises over the Book to half height, full on a drag up,
+ * modal; from DOCK.at it docks beside the Book, which stays playable. It slides in, and cuts in under reduced motion (§5). */
+/** The breadcrumb, the titles of the sheets under the top one, filling the row between Back and Close. */
+const crumbs = (under: string[]) => (
+  <Text style={{ ...type.small, color: ink('dim'), flex: 1 }} /* mutate-skip: layout */>
+    {under.join(' › ')}
+  </Text>
+);
+type Framed = Stack & { back: () => void; close: () => void };
+export function Frame({ open, saved, back, close }: Framed) {
   const [ids, titles] = [open.sheets!, open.sheets!.map(titled)];
   const [docked, width, edge] = usePane(open.notebook !== undefined, ids.at(-1) === 'map');
   const [full, grow] = useState(false);
@@ -223,9 +191,8 @@ export function Frame({ open, saved, back }: Stack & { back: () => void }) {
       {docked ? edge : <Grip full={full} grow={grow} back={back} />}
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md }}>
         {act(WORDS.close, back)}
-        <Text style={{ ...type.small, color: ink('dim'), flexShrink: 1 }} /* mutate-skip: layout */>
-          {titles.slice(0, -1).join(' › ')}
-        </Text>
+        {crumbs(titles.slice(0, -1))}
+        {act(WORDS.shut, close)}
       </View>
       <Text
         key={ids.at(-1)} // a new top sheet mounts a new title, which takes the focus

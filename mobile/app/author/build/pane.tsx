@@ -1,7 +1,8 @@
-// The docked sheet's width (docs/system/book-ui.md, Wide layout; audit F14.1): a sheet beside the
-// Book's full column, and the Map's pane, half the free width or more, its left edge dragged.
+// The sheet's size (docs/system/book-ui.md, Wide layout; audit F14.1): docked, a sheet beside the
+// Book's full column, and the Map's pane, half the free width or more, its left edge dragged; on a
+// phone, the grip's height.
 import { useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import { size } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 
@@ -10,7 +11,12 @@ import { ink } from './build.ts';
  * keeps its full column. */
 export const DOCK = { at: size.column + size.column / 2, width: size.column / 2, most: 480 };
 
-const WORDS = { edge: 'Map width' };
+export const CONTROL = {
+  minWidth: size.touch,
+  minHeight: size.touch,
+  justifyContent: 'center',
+} as const;
+const WORDS = { edge: 'Map width', grow: 'Full height' };
 // The Map pane's dragged width; 0 until dragged, half the free width. Held for the session only: a
 // reload or a new tab starts at half again (no Builder field, nothing written).
 let chosen = 0;
@@ -82,3 +88,38 @@ const EDGE = {
   touchAction: 'none', // the page neither scrolls nor zooms under the drag
 } as object;
 const BAR = { width: size.rule * 4, height: size.touch, backgroundColor: ink('line') }; // mutate-skip: drawing
+
+let gripped = NaN; // where a drag on the grip began
+let dragged = false;
+/** The phone sheet's grip: a drag up fills it, down halves it or from half closes it (as Back,
+ * §5); a tap or key toggles the height. */
+export function Grip({
+  full,
+  grow,
+  back,
+}: {
+  full: boolean;
+  grow: (full: boolean) => void;
+  back: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={WORDS.grow}
+      accessibilityState={{ expanded: full }}
+      onPressIn={(e) => ((gripped = e.nativeEvent.pageY), (dragged = false))}
+      onPressOut={(e) => {
+        const dy = e.nativeEvent.pageY - gripped; // NaN from a key: not a drag
+        if (Math.abs(dy) >= size.touch / 4)
+          (dy < 0 || full ? grow(dy < 0) : back(), (dragged = true));
+      }}
+      onPress={() => dragged || grow(!full)}
+      // RN-web's touchAction (untyped in RN): the browser must not take the drag as a scroll.
+      style={{ ...CONTROL, alignSelf: 'center', ...({ touchAction: 'none' } as object) }}
+    >
+      <View
+        style={{ width: size.touch, height: size.rule * 4, backgroundColor: ink('line') }} // mutate-skip: drawing
+      />
+    </Pressable>
+  );
+}

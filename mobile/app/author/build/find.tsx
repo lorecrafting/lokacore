@@ -8,7 +8,7 @@ import { RULED } from './fieldstyle.ts';
 import { nameKind, nameOf, refOf, stem } from './refs.ts';
 import { known } from './room.tsx';
 import { inRow, row } from './roomedit.tsx';
-import { act } from './sheet.tsx';
+import { act, stack } from './sheet.tsx';
 
 type Referrer = { kind: string; by: string; at?: string }; // find.ts Referrer (it reads node:fs)
 
@@ -26,12 +26,12 @@ type Found = { hits: { at: string; text: string }[]; total: number; refs: Referr
 let q = '';
 let found: Found | string | undefined; // the last answer, or why there is none
 
-/** Opens `at` (`<file>:<line>`): a JSON file's sheet, else the file where Checks opens one, at
- * `key`'s line there (POST /open takes no line). */
+/** Opens `at` (`<file>:<line>`): a JSON file's sheet in the top sheet's place (a jump, not a child),
+ * else the file where Checks opens one, at `key`'s line there (POST /open takes no line). */
 export const opens = (at: string, key: string) => {
   const file = at.slice(0, at.lastIndexOf(':'));
   return file.endsWith('.json')
-    ? known.open(`def:${file}`)
+    ? stack.swap(`def:${file}`)
     : void known.api?.('/open', { file, key }).catch(() => {});
 };
 /** A referrer in words (loka-hcnlh.131, F4.2): its definition's name and kind when the server placed

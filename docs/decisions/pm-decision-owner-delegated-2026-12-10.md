@@ -32,3 +32,18 @@ with this record.
 `loka-pe2pb` (mutate_diff locks its worktree), `loka-kc1oj` (merge_pr without stashing the owner's dirty
 files) and `loka-etwuk` (merge part A of a stacked slice without closing its issue): approved for the next
 housekeeping PR. **Why:** each has evidence from this session and saves a step or a risk per merge or push.
+
+## F4.9: Close and Back on the Build sheets (loka-hcnlh.159)
+
+On 2026-12-16, under the same delegation.
+[Audit F4.9, F13.2](../design/builder-ux-audit-2026-12-02.md): a sheet's only button was Back, which
+stepped through every sheet opened before it, and on a phone the sheet covers the page's Leave.
+**Decision:** `Close` at every sheet's top right closes the whole stack, back to the page. Back goes to
+the parent, one level. A sheet's parent is the sheet it was opened from as a child: Fields its Room,
+Person or Item sheet; a dialogue its Person; a part, list item or mechanic sheet its owner. A jump to
+another definition (Referred to by, Go to <room>, a search or palette pick) replaces the top sheet
+instead of stacking over it; `Go to <room>` opens no sheet (it starts play in the room), so it has none
+to replace. Opening a sheet already in the stack pops back to it, so none shows twice. The Flow
+walk's Back still steps along its trail first. On a phone `Close` is a touch target in the sheet's
+header. **Why:** one press out of a deep stack, and Back that means one step up rather than every step
+taken. Spec: [Book UI, Sheets](../system/book-ui.md).

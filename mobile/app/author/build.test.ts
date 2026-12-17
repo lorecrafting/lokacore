@@ -344,13 +344,13 @@ test('sheets stack to four, Back closes the top, and the sheet is modal only ove
   }
 });
 
-// Breaks: opening a sheet already lower in the stack adding a second copy, reopening the top sheet
-// throwing away its scroll, Back showing the sheet under at the closed one's scroll, or closing
-// a named sheet (a deleted room's) taking the top one instead.
-test('a lower sheet opened again rises to the top; the top reopened keeps its place', () => {
+// Breaks: a sheet already lower in the stack opened again as a second copy or moved over the sheets
+// opened from it (loka-hcnlh.159), the top reopened losing its scroll, Back showing the sheet under
+// at the closed one's scroll, or closing a named sheet (a deleted room's) taking the top one instead.
+test('a lower sheet opened again pops back to it; the top reopened keeps its place', () => {
   const b = { on: true, sheets: ['checks', 'room:loft'], scroll: 300 };
-  assert.deepEqual(opened(b, 'checks'), { on: true, sheets: ['room:loft', 'checks'], scroll: 0 });
-  assert.equal(opened(b, 'room:loft'), b);
+  assert.deepEqual(opened(b, 'checks'), { on: true, sheets: ['checks'], scroll: 0 });
+  for (const t of [b, { ...b, sheets: ['room:loft'] }]) assert.equal(opened(t, 'room:loft'), t);
   assert.deepEqual(closed(b), { on: true, sheets: ['checks'], scroll: 0 });
   assert.deepEqual(closed(b, 'checks'), { on: true, sheets: ['room:loft'], scroll: 0 });
 });
@@ -366,7 +366,7 @@ test('a full stack: a fifth sheet replaces the top; the palette lands over it, t
 // Breaks: a drag on the phone sheet's grip setting the wrong height (up is full, down is half), a
 // drag down from half not closing the sheet as Back does (§5), a short drag (a quarter of the touch size) read as a tap, or a drag also toggling as a tap.
 test('the grip: a drag sets the height by its direction or closes from half, a tap toggles', async () => {
-  const { Grip } = await import('./build/sheet.tsx');
+  const { Grip } = await import('./build/pane.tsx');
   const grown: (boolean | 'back')[] = [];
   const press = (full: boolean, from: number, to: number) => {
     const p = Grip({ full, grow: (f) => grown.push(f), back: () => grown.push('back') }).props;
