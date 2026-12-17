@@ -29,3 +29,14 @@ export const CHOICE = {
   lineHeight: size.touch,
   paddingHorizontal: space.md,
 };
+/** Build's ghost line, drawn dim with a dashed bar: seeas.tsx's under the title, field.tsx's room line. */
+export const GHOST = {
+  ...type.small,
+  color: ink('dim'),
+  borderColor: ink('dim'),
+  display: 'block' as 'flex', // web: its own line under the title; a flex box draws no ellipsis
+  lineHeight: size.touch,
+  borderLeftWidth: size.speechBar,
+  borderStyle: 'dashed',
+  paddingLeft: space.sm,
+} as const;
