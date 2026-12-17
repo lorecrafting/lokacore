@@ -52,7 +52,7 @@ defmodule Loka.SystemGraphTest do
   end
 
   # Breaks: 00a read as 00, §2 linked to the `# 23 — …` title, `§2, §5` losing §5, or a
-  # slug that is not GitHub's.
+  # slug that is not GitHub's, or a cite kept in `$comment` (out of the help text) not read.
   test "spec citations link the archived spec file at the cited heading" do
     assert SystemGraph.cites("Where an item starts (00a §12).", ".") == [
              %{
@@ -84,6 +84,13 @@ defmodule Loka.SystemGraphTest do
              "cite" => "04 §5.1",
              "path" => decision <> "#51-proposal-state-semantics-and-statedelta-composition"
            } in contract("StateDelta")["spec"]
+
+    # ActionInputParameter's description has no cite; its `$comment` does.
+    assert %{
+             "cite" => "06 §20",
+             "path" =>
+               "docs/archive/spec/06-quests-dialogue-actions-scripting.md#20-action-definition"
+           } in contract("ActionInputParameter")["spec"]
   end
 
   # Breaks: every field marked required, or a union read as an object.
