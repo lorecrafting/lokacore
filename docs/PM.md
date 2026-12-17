@@ -8,7 +8,9 @@ read it after that shared core. Developers, reviewers and designers do not read 
 A spawn gets a self-contained brief (worktree, exact base and head, governing sections, acceptance checks,
 open findings), no inherited chat history; it names the files to touch, never pastes them. Run independent
 agents in the background and in parallel. Resume an agent with `SendMessage` only for its own scoped fix or
-re-check while its context is small; otherwise spawn fresh. Before spawning for a handed-off branch, check its
+re-check while its context is small; otherwise spawn fresh. After a usage-limit reset, run `ListAgents` and
+send every live agent a one-line resume with `SendMessage`, including any that sent no failure notice: a
+resumed agent keeps its work (loka-zsek8). Before spawning for a handed-off branch, check its
 worktree's last commit (`git -C <worktree> log -1 --format=%cr`), its remote and PR
 (`gh pr list --head <branch>`) and `ListAgents` for a live agent on it (a second developer was spawned beside a
 live one in the same worktree, loka-mlok). Agent types in `.claude/agents/` register only when a session

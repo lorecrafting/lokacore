@@ -179,7 +179,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code != 'false'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25 # 3 min hosted; room for two 600 s apt attempts and the suite
     defaults:
       run:
         working-directory: mobile/app
@@ -211,8 +211,9 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: ms-playwright-webkit-${{ runner.os }}-${{ runner.arch }}-${{ steps.version.outputs.playwright }}
-      # WebKit needs system libraries (GStreamer and others) the Chromium jobs never install.
-      - run: npx playwright install webkit && timeout 600 npx playwright install-deps webkit
+      # WebKit needs system libraries (GStreamer and others) the Chromium jobs never install. apt fails now
+      # and then (a 403, a timeout): retry it once here rather than rerun the whole job (loka-6ylvm).
+      - run: npx playwright install webkit && { timeout 600 npx playwright install-deps webkit || timeout 600 npx playwright install-deps webkit; }
       - run: npm run test:phone
 
   # The Build-only gate (mobile/app/tests/build_world.ts, loka-hcnlh.129): a whole world authored from
