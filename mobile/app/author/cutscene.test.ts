@@ -17,7 +17,17 @@ const defs = read('schemas/source/defs.schema.json').$defs;
 const settle = () => new Promise((r) => setTimeout(r));
 const files = new Map<string, unknown>([['cartridge.json', { requires: { capabilities: {} } }]]);
 const posts: { ops: { path: unknown[]; value?: unknown }[] }[] = [];
-const triggers = { points: { bell: ['rung'] }, actions: {}, taken: {}, named: {} };
+const triggers = {
+  points: { bell: ['rung'] },
+  actions: {},
+  taken: {},
+  named: {},
+  areas: {},
+  beds: [
+    { room: 'inn', detail: 'cot', entitlement: 'paid' },
+    { room: 'inn', detail: 'loft', entitlement: 'lent' },
+  ],
+};
 /** The builder api: each file's source, its kind's `/schema/<dir>`, and each /change kept. */
 async function api(path: string, sent?: any): Promise<[number, any]> {
   if (sent) return (posts.push(sent), [200, { id: posts.length }]);
@@ -169,4 +179,23 @@ test("a narrate's words are drawn once, in its sentence", async () => {
   const s = await opened(modal);
   const typed = s.shown().filter((x) => x.props?.defaultValue === modal.steps[0].text);
   assert.equal(typed.length, 1);
+});
+
+// Breaks (loka-hcnlh.153): a dream drawing no Plays when (presentation_only is not modal), or no raw
+// on under Advanced (its credit and quest no pick writes), its words not naming the bed, a modal kind
+// offered beside `rest`, or a bed pick dropping the credit and quest or not writing its entitlement.
+test('a dream says it plays on rest and its picks are beds', async () => {
+  const rest = { room: 'inn', detail: 'cot', entitlement: 'paid', credit: 'slept', quest: 'q' };
+  const s = await opened({ on: { rest }, control: 'presentation_only' });
+  assert.ok(s.text().includes('Plays when: the player rests at cot in inn'));
+  const picks = s.keys().filter((k) => /^(kind|value) /.test(k));
+  assert.deepEqual(picks, ['kind rest', 'value cot in inn', 'value loft in inn']);
+  const raw = `fold ${s.file}:["on"]`; // the rest of the on: credit, quest
+  assert.ok(!s.keys().includes(raw), 'folded');
+  await s.press(`fold ${s.file}:["+advanced"]`);
+  assert.ok(s.keys().includes(raw), "the dream's raw on under Advanced");
+  const sent = await s.press('value loft in inn');
+  assert.deepEqual(sent, [
+    { path: ['on'], value: { rest: { ...rest, detail: 'loft', entitlement: 'lent' } } },
+  ]);
 });

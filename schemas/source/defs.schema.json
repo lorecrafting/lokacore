@@ -541,7 +541,7 @@
     },
     "CartridgeId": {
       "$comment": "05 §3 id, 05 §4",
-      "description": "A cartridge identity, lowercase words joined by underscores, at most 64 characters.",
+      "description": "A cartridge identity: lowercase letters, digits and underscores, starting with a letter, at most 64 characters.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "type": "string"
     },
@@ -729,7 +729,7 @@
     },
     "ClientFeature": {
       "$comment": "05 §3 client_features",
-      "description": "A presentation/input capability of the installed Loka app, lowercase words joined by underscores, at most 64 characters.",
+      "description": "A presentation/input capability of the installed Loka app: lowercase letters, digits and underscores, starting with a letter, at most 64 characters.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "type": "string"
     },
@@ -1314,11 +1314,11 @@
         {
           "$comment": "03 §2; 05 §4: no global content-key namespace",
           "additionalProperties": false,
-          "description": "A permanent reference to one content definition in one cartridge release. `cartridge_id`, kind and key are lowercase words joined by underscores, at most 64 characters; `cartridge_version` is three whole numbers joined by dots, such as 1.4.0, with no leading zeros and nothing after the last number.",
+          "description": "A permanent reference to one content definition in one cartridge release. `cartridge_id`, kind and key are lowercase letters, digits and underscores, starting with a letter, at most 64 characters; `cartridge_version` is three whole numbers joined by dots, such as 1.4.0, with no leading zeros and nothing after the last number.",
           "properties": {
             "cartridge_id": {
               "$ref": "#/$defs/CartridgeId",
-              "description": "The owning cartridge. Lowercase words joined by underscores, at most 64 characters."
+              "description": "The owning cartridge: lowercase letters, digits and underscores, starting with a letter, at most 64 characters."
             },
             "cartridge_version": {
               "$ref": "#/$defs/ReleaseVersion",
@@ -2378,11 +2378,11 @@
             {
               "$comment": "03 §2; 05 §4: no global content-key namespace",
               "additionalProperties": false,
-              "description": "A permanent reference to one content definition in one cartridge release. `cartridge_id`, kind and key are lowercase words joined by underscores, at most 64 characters; `cartridge_version` is three whole numbers joined by dots, such as 1.4.0, with no leading zeros and nothing after the last number.",
+              "description": "A permanent reference to one content definition in one cartridge release. `cartridge_id`, kind and key are lowercase letters, digits and underscores, starting with a letter, at most 64 characters; `cartridge_version` is three whole numbers joined by dots, such as 1.4.0, with no leading zeros and nothing after the last number.",
               "properties": {
                 "cartridge_id": {
                   "$ref": "#/$defs/CartridgeId",
-                  "description": "The owning cartridge. Lowercase words joined by underscores, at most 64 characters."
+                  "description": "The owning cartridge: lowercase letters, digits and underscores, starting with a letter, at most 64 characters."
                 },
                 "cartridge_version": {
                   "$ref": "#/$defs/ReleaseVersion",
@@ -6151,11 +6151,11 @@
         {
           "$comment": "03 §2; 05 §4: no global content-key namespace",
           "additionalProperties": false,
-          "description": "A permanent reference to one content definition in one cartridge release. `cartridge_id`, kind and key are lowercase words joined by underscores, at most 64 characters; `cartridge_version` is three whole numbers joined by dots, such as 1.4.0, with no leading zeros and nothing after the last number.",
+          "description": "A permanent reference to one content definition in one cartridge release. `cartridge_id`, kind and key are lowercase letters, digits and underscores, starting with a letter, at most 64 characters; `cartridge_version` is three whole numbers joined by dots, such as 1.4.0, with no leading zeros and nothing after the last number.",
           "properties": {
             "cartridge_id": {
               "$ref": "#/$defs/CartridgeId",
-              "description": "The owning cartridge. Lowercase words joined by underscores, at most 64 characters."
+              "description": "The owning cartridge: lowercase letters, digits and underscores, starting with a letter, at most 64 characters."
             },
             "cartridge_version": {
               "$ref": "#/$defs/ReleaseVersion",
@@ -6858,11 +6858,11 @@
             {
               "$comment": "03 §2; 05 §4: no global content-key namespace",
               "additionalProperties": false,
-              "description": "A permanent reference to one content definition in one cartridge release. `cartridge_id`, kind and key are lowercase words joined by underscores, at most 64 characters; `cartridge_version` is three whole numbers joined by dots, such as 1.4.0, with no leading zeros and nothing after the last number.",
+              "description": "A permanent reference to one content definition in one cartridge release. `cartridge_id`, kind and key are lowercase letters, digits and underscores, starting with a letter, at most 64 characters; `cartridge_version` is three whole numbers joined by dots, such as 1.4.0, with no leading zeros and nothing after the last number.",
               "properties": {
                 "cartridge_id": {
                   "$ref": "#/$defs/CartridgeId",
-                  "description": "The owning cartridge. Lowercase words joined by underscores, at most 64 characters."
+                  "description": "The owning cartridge: lowercase letters, digits and underscores, starting with a letter, at most 64 characters."
                 },
                 "cartridge_version": {
                   "$ref": "#/$defs/ReleaseVersion",
@@ -9299,11 +9299,11 @@
               {
                 "$comment": "03 §2; 05 §4: no global content-key namespace",
                 "additionalProperties": false,
-                "description": "A permanent reference to one content definition in one cartridge release. `cartridge_id`, kind and key are lowercase words joined by underscores, at most 64 characters; `cartridge_version` is three whole numbers joined by dots, such as 1.4.0, with no leading zeros and nothing after the last number.",
+                "description": "A permanent reference to one content definition in one cartridge release. `cartridge_id`, kind and key are lowercase letters, digits and underscores, starting with a letter, at most 64 characters; `cartridge_version` is three whole numbers joined by dots, such as 1.4.0, with no leading zeros and nothing after the last number.",
                 "properties": {
                   "cartridge_id": {
                     "$ref": "#/$defs/CartridgeId",
-                    "description": "The owning cartridge. Lowercase words joined by underscores, at most 64 characters."
+                    "description": "The owning cartridge: lowercase letters, digits and underscores, starting with a letter, at most 64 characters."
                   },
                   "cartridge_version": {
                     "$ref": "#/$defs/ReleaseVersion",
@@ -10812,7 +10812,7 @@
             "extends": { "$ref": "#/$defs/Key" },
             "on": {
               "additionalProperties": false,
-              "description": "What starts the scene: a story point reached, a quest outcome, a scripted action's success, the player entering a room, or `start` (an opening scene, started at world creation, without outcome); an action start names the scripted action's room and detail.",
+              "description": "What starts the scene: a story point reached, a quest outcome, a scripted action's success, the player entering a room or any room of an area, or `start` (an opening scene, started at world creation, without outcome); an action start names the scripted action's room and detail.",
               "properties": {
                 "action": {
                   "$ref": "#/$defs/partial.DefinitionRef",
@@ -10825,6 +10825,10 @@
                 "entered": {
                   "$ref": "#/$defs/partial.DefinitionRef",
                   "description": "Start the first time the player enters this room (play beginning in it is not entering it)."
+                },
+                "entered_area": {
+                  "$ref": "#/$defs/Key",
+                  "description": "Start the first time the player walks into any room of this area, from another of its rooms too (the room play begins in is not walked into)."
                 },
                 "outcome": {
                   "$ref": "#/$defs/Key",
@@ -12250,11 +12254,11 @@
               {
                 "$comment": "03 §2; 05 §4: no global content-key namespace",
                 "additionalProperties": false,
-                "description": "A permanent reference to one content definition in one cartridge release. `cartridge_id`, kind and key are lowercase words joined by underscores, at most 64 characters; `cartridge_version` is three whole numbers joined by dots, such as 1.4.0, with no leading zeros and nothing after the last number.",
+                "description": "A permanent reference to one content definition in one cartridge release. `cartridge_id`, kind and key are lowercase letters, digits and underscores, starting with a letter, at most 64 characters; `cartridge_version` is three whole numbers joined by dots, such as 1.4.0, with no leading zeros and nothing after the last number.",
                 "properties": {
                   "cartridge_id": {
                     "$ref": "#/$defs/CartridgeId",
-                    "description": "The owning cartridge. Lowercase words joined by underscores, at most 64 characters."
+                    "description": "The owning cartridge: lowercase letters, digits and underscores, starting with a letter, at most 64 characters."
                   },
                   "cartridge_version": {
                     "$ref": "#/$defs/ReleaseVersion",
@@ -14056,6 +14060,11 @@
                       "required": [
                         "entered"
                       ]
+                    },
+                    {
+                      "required": [
+                        "entered_area"
+                      ]
                     }
                   ]
                 }
@@ -14071,7 +14080,7 @@
                   "outcome"
                 ]
               },
-              "description": "What starts the scene: a story point reached, a quest outcome, a scripted action's success, the player entering a room, or `start` (an opening scene, started at world creation, without outcome); an action start names the scripted action's room and detail.",
+              "description": "What starts the scene: a story point reached, a quest outcome, a scripted action's success, the player entering a room or any room of an area, or `start` (an opening scene, started at world creation, without outcome); an action start names the scripted action's room and detail.",
               "properties": {
                 "action": {
                   "$ref": "#/$defs/DefinitionRef",
@@ -14084,6 +14093,10 @@
                 "entered": {
                   "$ref": "#/$defs/DefinitionRef",
                   "description": "Start the first time the player enters this room (play beginning in it is not entering it)."
+                },
+                "entered_area": {
+                  "$ref": "#/$defs/Key",
+                  "description": "Start the first time the player walks into any room of this area, from another of its rooms too (the room play begins in is not walked into)."
                 },
                 "outcome": {
                   "$ref": "#/$defs/Key",

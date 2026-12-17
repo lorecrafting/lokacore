@@ -48,7 +48,8 @@ export function starts(world: World, e: DomainEvent): ReactionRule[] {
   return [...restStarts(world, e), ...legacyStarts(world, e), ...enteredStarts(world, e)];
 }
 
-// loka-hcnlh.136: the actor's own body entering the room; an NPC walking in starts nothing.
+// loka-hcnlh.136: the actor's own body entering the room; an NPC walking in starts nothing. An
+// area scene (loka-hcnlh.153) enters on any of the rooms the compiler listed for it.
 function enteredStarts(world: World, e: DomainEvent): ReactionRule[] {
   const p = e.payload;
   if (!has(world.cartridge.lock.capabilities, 'scene') || p.type !== 'entity_entered_room')
@@ -57,10 +58,11 @@ function enteredStarts(world: World, e: DomainEvent): ReactionRule[] {
     .filter(
       (s) =>
         s.control === 'modal' &&
-        'entered' in s.on &&
         e.actor_id !== undefined &&
         p.entity_id === bodyOf(world, e.actor_id) &&
-        world.roomIds[refString(s.on.entered!)] === p.room_id,
+        (s.on.rooms ?? (s.on.entered ? [s.on.entered] : [])).some(
+          (r) => world.roomIds[refString(r)] === p.room_id,
+        ),
     )
     .map((s) => start(world, s));
 }

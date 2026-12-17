@@ -282,7 +282,7 @@ A character other than the player: its key, words, name, room line and descripti
 | daily_schedule.*{walks=true} | variant |  | One case of the hour: where the NPC goes, and optionally why and how. |
 | daily_schedule.*{walks=true}.goal | [TextKey](source-kinds.gen.md#textkey) |  | The words told when the NPC leaves the player's room by this case; silent if the player does not see it go. |
 | daily_schedule.*{walks=true}.room | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The room the NPC moves to when this case is chosen. |
-| daily_schedule.*.cartridge_id | [CartridgeId](source-kinds.gen.md#cartridgeid) | in this form | The owning cartridge. Lowercase words joined by underscores, at most 64 characters. |
+| daily_schedule.*.cartridge_id | [CartridgeId](source-kinds.gen.md#cartridgeid) | in this form | The owning cartridge: lowercase letters, digits and underscores, starting with a letter, at most 64 characters. |
 | daily_schedule.*.cartridge_version | [ReleaseVersion](source-kinds.gen.md#releaseversion) | in this form | The cartridge version: three whole numbers joined by dots, such as 1.4.0. |
 | daily_schedule.*.key | string | in this form | The definition's key within its kind. |
 | daily_schedule.*.kind | string | in this form | The definition's kind. |
@@ -847,7 +847,7 @@ Type: map of [CapabilityVersion](source-kinds.gen.md#capabilityversion).
 
 ### CartridgeId
 
-A cartridge identity, lowercase words joined by underscores, at most 64 characters.
+A cartridge identity: lowercase letters, digits and underscores, starting with a letter, at most 64 characters.
 
 Type: string.
 
@@ -893,7 +893,7 @@ Type: object.
 
 ### ClientFeature
 
-A presentation/input capability of the installed Loka app, lowercase words joined by underscores, at most 64 characters.
+A presentation/input capability of the installed Loka app: lowercase letters, digits and underscores, starting with a letter, at most 64 characters.
 
 Type: string.
 
@@ -1052,7 +1052,7 @@ Type: [Key](source-kinds.gen.md#key) or object.
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| cartridge_id | [CartridgeId](source-kinds.gen.md#cartridgeid) | in this form | The owning cartridge. Lowercase words joined by underscores, at most 64 characters. |
+| cartridge_id | [CartridgeId](source-kinds.gen.md#cartridgeid) | in this form | The owning cartridge: lowercase letters, digits and underscores, starting with a letter, at most 64 characters. |
 | cartridge_version | [ReleaseVersion](source-kinds.gen.md#releaseversion) | in this form | The cartridge version: three whole numbers joined by dots, such as 1.4.0. |
 | key | string | in this form | The definition's key within its kind. |
 | kind | string | in this form | The definition's kind. |
@@ -1292,7 +1292,7 @@ Exact vessel contents: null iff zero, positive declared kind bounded by immutabl
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | kind | null or [Key](source-kinds.gen.md#key) or object | yes | The declared liquid; null iff quantity is zero. |
-| kind.cartridge_id | [CartridgeId](source-kinds.gen.md#cartridgeid) | in this form | The owning cartridge. Lowercase words joined by underscores, at most 64 characters. |
+| kind.cartridge_id | [CartridgeId](source-kinds.gen.md#cartridgeid) | in this form | The owning cartridge: lowercase letters, digits and underscores, starting with a letter, at most 64 characters. |
 | kind.cartridge_version | [ReleaseVersion](source-kinds.gen.md#releaseversion) | in this form | The cartridge version: three whole numbers joined by dots, such as 1.4.0. |
 | kind.key | string | in this form | The definition's key within its kind. |
 | kind.kind | string | in this form | The definition's kind. |

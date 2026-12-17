@@ -21,7 +21,7 @@ import { opened, toggle, type Block } from './formwrite.ts';
 import { known } from './room.tsx';
 import { ed, io, row, run, tell } from './roomedit.tsx';
 import { act, greyed } from './sheet.tsx';
-import { trigger } from './trigger.tsx';
+import { playsWhen, trigger } from './trigger.tsx';
 import { valued } from './value.tsx';
 
 export const WORDS = {
@@ -286,15 +286,14 @@ function cutRow(file: string, s: Src, steps: boolean, p: number, n: number, k: n
   );
 }
 
-/** A scene's `on` and `treatment` (registry book.edit `scene.tsx`): shown only when the scene is
- * modal (a non-modal `on` is the form's); `on` a trigger whose switch writes the whole new on. */
+/** A scene's `on` and `treatment` (registry book.edit `scene.tsx`): `treatment` shown only when the
+ * scene is modal; `on` a trigger whose switch writes the whole new on when the scene is modal or a
+ * dream (loka-hcnlh.153), else the form's. */
 export const scenic =
   (doc: Record<string, unknown>): Block =>
   (at, path, node, value, removable) =>
-    doc.control !== 'modal'
-      ? path[0] === 'on'
-        ? block(at, path, node, value, removable)
-        : null
-      : path[0] === 'on' && known.story
-        ? trigger(at, path, value as On)
+    path[0] === 'on' && playsWhen(doc) && known.story
+      ? trigger(at, path, value as On)
+      : doc.control !== 'modal' && path[0] !== 'on'
+        ? null
         : block(at, path, node, value, removable);

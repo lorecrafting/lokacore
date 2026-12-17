@@ -617,6 +617,13 @@ A room scene (`on: {entered: <room>}`, no `outcome`; one scene per room) starts 
 NPC walking in starts nothing (loka-hcnlh.136). Play beginning in the entry room is not entering it:
 an opening scene is `start`.
 
+An area scene (`on: {entered_area: <area>}`, no `outcome`) starts the same way at the first such
+entry into any room of that [area](cartridge.md#area-folders) (loka-hcnlh.153). Areas do not reach
+the artifact, so the compiler writes the area's rooms into `on.rooms` and the TypeScript kernel
+matches the entered room against them; Elixir only compiles it. A room starts at most one scene: an
+area scene beside a room scene of one of its rooms, or two scenes of one area, are refused. The
+room play begins in is not entered, but the first move from it into another of the area's rooms is.
+
 An opening scene (`on: {start: true}`, no `outcome`; at most one per cartridge) starts at world
 creation instead: `newWorld` applies `steps` fact := 1 through the same fact.assign path as the
 initial knowledge, so play opens on line 1 before any room page, with no

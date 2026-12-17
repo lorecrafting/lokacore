@@ -36,7 +36,7 @@
       ]
     },
     "ClientFeature": {
-      "description": "A presentation/input capability of the installed Loka app, lowercase words joined by underscores, at most 64 characters.",
+      "description": "A presentation/input capability of the installed Loka app: lowercase letters, digits and underscores, starting with a letter, at most 64 characters.",
       "$comment": "05 §3 client_features",
       "type": "string",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",

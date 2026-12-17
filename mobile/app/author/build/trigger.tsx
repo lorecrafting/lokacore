@@ -1,5 +1,5 @@
-// A modal scene's trigger in Build (slice 5.2, scene-structure-rulings §4; scene_trigger.ts, the
-// panel's ModalScene): its kinds, values and outcomes as picks, each writing the whole new on, a
+// A modal scene's or a dream's trigger in Build (slice 5.2, scene-structure-rulings §4, loka-hcnlh.153;
+// scene_trigger.ts, the panel's ModalScene): its kinds, values and outcomes as picks, each writing the whole new on, a
 // quest's typed outcome, and the quest a switch left. Labels are placeholders.
 import { Text, TextInput, View } from 'react-native';
 import {
@@ -27,11 +27,21 @@ export const WORDS = {
   plays: (when: string) => `Plays when: ${when}`,
   start: 'the world starts',
   enters: (room: string) => `the player enters ${room}`,
+  entersArea: (area: string) => `the player enters area ${area}`,
+  rests: (detail: string, room: string) => `the player rests at ${detail} in ${room}`,
   point: (p: string, o: string) => `${p} reaches ${o}`,
   quest: (q: string, o: string) => `${q} is ${o}`,
   action: (a: string) => `${a} succeeds`,
 };
-const KINDS: Kind[] = ['start', 'entered', 'story_point', 'quest', 'action'];
+const KINDS: Kind[] = [
+  'start',
+  'entered',
+  'entered_area',
+  'story_point',
+  'quest',
+  'action',
+  'rest',
+];
 const LABEL = { ...type.label, color: ink('dim') };
 
 /** A row of trigger picks, `now` lit (first when none offers it, as the panel's Pick); a pick puts
@@ -57,10 +67,19 @@ const picks = (
 );
 
 const keyOf = (v: unknown) => String((v as { key?: unknown })?.key ?? v); // a short key or a ref
+const bed = (on: On) => on.rest as { room?: unknown; detail?: unknown };
+/** Whether the scene's sheet draws Plays when: a modal scene, or a dream (presentation_only on rest). */
+export const playsWhen = (doc: Record<string, unknown>) =>
+  doc.control === 'modal' || kindOf(doc.on as On) === 'rest';
+/** A value pick's word: the on's value, a bed its detail and room. */
+const named = (kind: Kind, o: On) =>
+  kind === 'rest' ? `${String(bed(o).detail)} in ${keyOf(bed(o).room)}` : String(o[kind]);
 /** When the scene plays, in words (F9.2). */
 function plays(on: On, kind: Kind) {
   if (kind === 'start') return WORDS.start;
   if (kind === 'entered') return WORDS.enters(keyOf(on.entered));
+  if (kind === 'entered_area') return WORDS.entersArea(String(on.entered_area));
+  if (kind === 'rest') return WORDS.rests(String(bed(on).detail), keyOf(bed(on).room));
   if (kind === 'action') return WORDS.action(keyOf(on.action));
   if (kind === 'story_point') return WORDS.point(keyOf(on.story_point), String(on.outcome));
   return WORDS.quest(keyOf(on.quest), String(on.outcome));
@@ -71,10 +90,9 @@ function plays(on: On, kind: Kind) {
 export function trigger(at: At, path: Step[], on: On = {}) {
   const t = known.story!.triggers;
   const key = at.file.replace(/^.*\//, '').replace(/\.json$/, '');
-  const all = offers(t, key, known.nodes);
+  const all = offers(t, key, known.nodes, on);
   const kind = kindOf(on);
   const put = (next: On | undefined) => next && send(at, ops(path, next));
-  const named = (o: On) => String(o[kind]);
   const gone = leftover(t, key, on);
   return (
     <View key={id(at, path)} style={{ paddingLeft: space.md }}>
@@ -90,9 +108,9 @@ export function trigger(at: At, path: Step[], on: On = {}) {
         picks(
           put,
           'value',
-          [...new Set(all[kind].map(named))],
-          (v: string) => all[kind].find((o) => named(o) === v),
-          String(on[kind]),
+          [...new Set(all[kind].map((o) => named(kind, o)))],
+          (v: string) => all[kind].find((o) => named(kind, o) === v),
+          named(kind, on),
         )}
       {kind === 'story_point' &&
         picks(

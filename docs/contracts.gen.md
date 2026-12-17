@@ -541,10 +541,10 @@ The portable GameView envelope and its freshness (04 §14-§16; 00 §4.10; pre-r
 
 Definition identity and runtime identities (03 §2, §3, §6; 05 §4). Each id is its own named type; the types are not interchangeable (03 §6).
 
-- **CartridgeId**: A cartridge identity, lowercase words joined by underscores, at most 64 characters.
+- **CartridgeId**: A cartridge identity: lowercase letters, digits and underscores, starting with a letter, at most 64 characters.
 - **CharacterId**: A character (02 §4); the id of player StateScope and player AudiencePolicy (03 §6). Lowercase hyphenated UUID, any version.
 - **CommandId**: Stable semantic Command id (04 §3), derived from the logical idempotency scope and the InvocationId; stable when the authority domain changes (03 §6). Lowercase hyphenated UUID, any version.
-- **DefinitionRef**: A permanent reference to one content definition in one cartridge release. `cartridge_id`, kind and key are lowercase words joined by underscores, at most 64 characters; `cartridge_version` is three whole numbers joined by dots, such as 1.4.0, with no leading zeros and nothing after the last number.
+- **DefinitionRef**: A permanent reference to one content definition in one cartridge release. `cartridge_id`, kind and key are lowercase letters, digits and underscores, starting with a letter, at most 64 characters; `cartridge_version` is three whole numbers joined by dots, such as 1.4.0, with no leading zeros and nothing after the last number.
 - **DefinitionRefString**: Canonical string form of a DefinitionRef, cartridge_id@cartridge_version:kind/key (03 §2, 05 §4), with the same segment rules: each at most 64 characters, so every valid DefinitionRef has a valid string form.
 - **EntityId**: Runtime entity identity (03 §3). Two entities from one DefinitionRef have different EntityIds. Lowercase hyphenated UUID, any version.
 - **InvocationId**: Client-visible stable retry identity of one ActionInvocation (04 §1, §2). Lowercase hyphenated UUID, any version.
@@ -576,7 +576,7 @@ Cartridge manifests and releases and their version fields (05 §3, §20, §22; 0
 - **CampaignId**: A campaign identity (07 §15), lowercase snake_case, at most 64 characters.
 - **CartridgeManifest**: The game's identity: its title, the engine versions it needs, and the profiles it supports (at least one).
 - **CartridgeRelease**: An exact immutable cartridge release: cartridge_id@version names exactly one semantic hash (05 §12).
-- **ClientFeature**: A presentation/input capability of the installed Loka app, lowercase words joined by underscores, at most 64 characters.
+- **ClientFeature**: A presentation/input capability of the installed Loka app: lowercase letters, digits and underscores, starting with a letter, at most 64 characters.
 - **CompatibilityRequirements**: Which engine versions and features this game needs to run. Published games pin each version exactly.
 - **ContentHash**: A semantic content hash: SHA-256 as 64 lowercase hex digits. It covers the semantic payload only, never signatures, certificates or package bytes (05 §11 'Hash domains and attestations'); how the payload is formed is the compiler's (R4).
 - **ExecutionProfile**: A hosting profile a cartridge supports or a deployment uses: the canonical execution-profile vocabulary.

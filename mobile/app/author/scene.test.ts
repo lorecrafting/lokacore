@@ -285,7 +285,9 @@ test('a moved row stays open and takes focus at its new line; an added line take
 // Breaks: a switch merging into the old on (its point and outcome left behind), or the trigger and
 // treatment drawn for a scene that is not modal.
 test('a trigger switch writes the whole new on; neither shows unless modal', async () => {
-  known.story = { triggers: { points: {}, actions: {}, taken: {}, named: {} } } as any;
+  known.story = {
+    triggers: { points: {}, actions: {}, taken: {}, named: {}, areas: {}, beds: [] },
+  } as any;
   const on = { story_point: 'lantern_resolved', outcome: 'carry' };
   files['scenes/dawn.json'] = JSON.stringify({ control: 'modal', on });
   const at = { file: 'scenes/dawn.json', was: 'sha scenes/dawn.json', defs: {}, seen: [] };
@@ -330,7 +332,9 @@ test('a page op raises the Undo chip with that op’s one id', async () => {
 const AT = { file: 'scenes/dawn.json', was: 'sha scenes/dawn.json', defs: {}, seen: [] };
 /** A modal dawn's trigger on `on`, under triggers `t` and graph nodes `ns`. */
 function trigger(on: object, t: object, ns: object[]) {
-  known.story = { triggers: { points: {}, actions: {}, taken: {}, named: {}, ...t } } as any;
+  known.story = {
+    triggers: { points: {}, actions: {}, taken: {}, named: {}, areas: {}, beds: [], ...t },
+  } as any;
   known.nodes = ns as any;
   return nodes(scenic({ control: 'modal', on })(AT, ['on'], undefined, on, false));
 }
@@ -343,6 +347,8 @@ test('the trigger says when the scene plays', () => {
     all.find((x) => x.type === 'Text' && /^Plays when: /.test(x.props.children))?.props.children;
   assert.equal(says(trigger({ start: true }, {}, [])), 'Plays when: the world starts');
   assert.equal(says(trigger({ entered: 'hall' }, {}, [])), 'Plays when: the player enters hall');
+  const area = trigger({ entered_area: 'shore' }, {}, []); // loka-hcnlh.153
+  assert.equal(says(area), 'Plays when: the player enters area shore');
   const sp = [{ ref: 'story_point/p', kind: 'story_point' }];
   assert.equal(
     says(trigger({ story_point: 'p', outcome: 'b' }, { points: { p: ['b'] } }, sp)),
