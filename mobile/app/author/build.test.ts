@@ -366,7 +366,7 @@ test('a full stack: a fifth sheet replaces the top; the palette lands over it, t
 // Breaks: a drag on the phone sheet's grip setting the wrong height (up is full, down is half), a
 // drag down from half not closing the sheet as Back does (§5), a short drag (a quarter of the touch size) read as a tap, or a drag also toggling as a tap.
 test('the grip: a drag sets the height by its direction or closes from half, a tap toggles', async () => {
-  const { Grip } = await import('./build/sheet.tsx');
+  const { Grip } = await import('./build/pane.tsx');
   const grown: (boolean | 'back')[] = [];
   const press = (full: boolean, from: number, to: number) => {
     const p = Grip({ full, grow: (f) => grown.push(f), back: () => grown.push('back') }).props;

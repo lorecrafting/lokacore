@@ -8,7 +8,6 @@ import { install as seam } from './seam.ts';
 import { paletteWith } from './palette.tsx';
 import { changed, heard as told, shut, type Hooks, type Wrote } from './field.tsx';
 import {
-  autoHold,
   badge,
   closed,
   count,
@@ -43,6 +42,7 @@ export { updated } from './tools.tsx';
 export { altClick } from './source.ts';
 export { api, start } from './page.ts';
 import { kept } from './page.ts';
+import { hold } from './hold.ts';
 export { tagged } from '../prose_rules.ts';
 const WORDS = {
   held: 'Saving paused while you type', // builder word (audit F2.6): a Hold with writes waiting
@@ -77,19 +77,6 @@ mapSheet({ go: (room) => placed?.startIn(room), here: (known.here = () => placed
 storySheet((room) => placed?.startIn(room));
 onSaved((ids, what) => wrote({ ids, what }));
 onWrite(() => undo && forget()); // any other write (Recent's undo too) ends the chip
-let asked: Promise<unknown> = Promise.resolve();
-/** One at a time: the server keeps the last flag it got, so an on overtaking its off would stick.
- * A refused or failed request shows as no Held in the strip. */
-const ask = (on: boolean) => {
-  const send = () => fetch('/__author/hold', { method: 'POST', body: JSON.stringify({ on }) });
-  asked = asked.then(send).catch(() => {});
-};
-/** A builder field calls `focus` and `commit` (Enter, blur, a picker closing). */
-export const hold = autoHold(
-  ask,
-  () => navigator.sendBeacon('/__author/hold', JSON.stringify({ on: false })),
-  (release) => setTimeout(release),
-);
 toolsWith({ game: () => placed, hold, heard: () => heard });
 paletteWith({
   state: () => ({ ...builder, undoable: !!undo, placeholders: heard.placeholders ?? {} }),
