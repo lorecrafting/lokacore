@@ -1,5 +1,9 @@
 defmodule Loka.ContentScenesTest do
   # scene@1 source contract and independent hash; literal diagnostics follow cartridge.md.
+  # It reaches these through Loka.Content.compile/1, not by name (bin/mutate_diff.sh):
+  # mutate-covers: lib/loka/content/scenes.ex
+  # mutate-covers: lib/loka/content/zones.ex
+  # mutate-covers: lib/loka/content/resolve.ex
   use ExUnit.Case, async: true
   @moduletag :tmp_dir
   @src "cartridges/scene_sampler"
