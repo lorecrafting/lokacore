@@ -27,7 +27,7 @@ import {
   names,
 } from './story_counts.ts';
 import { refString } from '../src/runtime/decision.ts';
-import { triggers } from './scene_trigger.ts';
+import { areasOf, triggers } from './scene_trigger.ts';
 
 type Dev = { canonical: string; sha256: string };
 type Diagnostic = { rel?: string | null }; // null: the compiler's row with no file (a text key's)
@@ -176,7 +176,7 @@ export function story(source: string, dev: Dev, diagnostics: Diagnostic[], text:
     hidden: hiddenSkills(c), // the cards' add menus and links (allowed.ts, link.ts)
     unlinkable: unlinkable(c),
     shorts: shorts(refs, defs), // what Bind may write
-    triggers: triggers(c, graph.edges), // what a modal scene may start on (Scene.tsx)
+    triggers: triggers(c, graph.edges, areasOf(rooms(c, sources, inBundle))), // modal scenes, dreams
   };
 }
 

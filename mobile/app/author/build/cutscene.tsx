@@ -14,7 +14,7 @@ import { row } from './roomedit.tsx';
 import { fixed, picker } from './rules.tsx';
 import { pages } from './scene.tsx';
 import { act } from './sheet.tsx';
-import { trigger } from './trigger.tsx';
+import { playsWhen, trigger } from './trigger.tsx';
 
 export const WORDS = {
   type: {
@@ -41,7 +41,7 @@ export function cutscene(at: At, root: Obj, doc: Obj, file: string) {
   if (s.as !== 'union' || i < 0) return undefined;
   const props = (s.branches[i].properties ?? {}) as Props;
   const inner = { ...at, seen };
-  const plays = doc.control === 'modal' && !!known.story?.triggers; // trigger() reads them
+  const plays = playsWhen(doc) && !!known.story?.triggers; // trigger() reads them
   const claim = (f: string) => (ENGINE.includes(f) ? () => null : at.claim?.(f));
   const cut = pages(file.replace(/\.json$/, '.cut'), 'steps' in doc);
   const own = props.steps && (!cut || 'steps' in doc); // a `.cut` twin's pages are its steps

@@ -123,11 +123,20 @@ defmodule Loka.Content.SourceSchema do
     Enum.reduce(~w(name accessibility), s, &update_in(&2, ["properties", &1], key))
   end
 
-  # A cutscene's steps may be its `.cut` beside the JSON (CutFiles); the compile checks one is there.
+  # A cutscene's steps may be its `.cut` (CutFiles, compile-checked); Zones writes `on.rooms`.
   defp shortcuts("SceneDefinition", %{"oneOf" => b} = s),
-    do: %{s | "oneOf" => Enum.map(b, &unrequire(&1, "steps"))}
+    do: %{s | "oneOf" => Enum.map(b, &(&1 |> unrequire("steps") |> no_rooms()))}
 
   defp shortcuts(_, s), do: s
+
+  defp no_rooms(%{"properties" => %{"on" => %{"properties" => %{"rooms" => _}}}} = s) do
+    update_in(s, ["properties", "on"], fn on ->
+      %{on | "properties" => Map.delete(on["properties"], "rooms")}
+      |> Map.update!("dependentRequired", &Map.drop(&1, ~w(entered_area rooms)))
+    end)
+  end
+
+  defp no_rooms(s), do: s
 
   defp zone_rule,
     do:

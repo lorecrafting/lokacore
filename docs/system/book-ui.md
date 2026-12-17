@@ -1669,13 +1669,17 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     values; a link's target; the Notebook tabs), the current one is drawn selected and announced as
     selected; the others stay acts.
   - **A modal scene's trigger.** Its first line says when the scene plays, `Plays when: <when>`:
-    `the world starts`, `the player enters <room>`, `<point> reaches <outcome>`, `<action> succeeds`
-    or `<quest> is <outcome>` (loka-hcnlh.136). Then `on` draws as picks: kind (`entered` offers each
-    room no other scene starts on), value and, for a story point, outcome.
+    `the world starts`, `the player enters <room>`, `the player enters area <area>`, `<point> reaches
+    <outcome>`, `<action> succeeds` or `<quest> is <outcome>` (loka-hcnlh.136, .153). Then `on` draws
+    as picks: kind (`entered` offers each room no other scene starts on, `entered_area` each area none
+    of whose rooms another scene starts on), value and, for a story point, outcome.
     A quest's outcome is typed and written on leaving the field; a refused one tells why. A switch
     writes the whole new `on`. When it leaves the starter's `<scene>_quest` and nothing else names
     that quest, a dim note reads `<quest> is now unused` (the author may delete it; it is never
-    deleted for them), never `~` (ruling 9). A scene that is not modal draws
+    deleted for them), never `~` (ruling 9). A dream (a presentation_only scene on `rest`) draws
+    `Plays when: the player rests at <detail> in <room>`; its one kind is `rest`, and its value offers
+    each bed whose entitlement a service gives, is a true-or-false player fact, is not the dream's
+    credit and is no other dream's bed (loka-hcnlh.153). Any other scene that is not modal draws
     its raw `on` under Advanced; the treatment stays in the form.
   - **A scene definition's sheet** (loka-hcnlh.155, audit F9.3). The story first: a modal scene's
     `Plays when`, its `.cut` pages, then its steps, each one sentence: `Narrate: <words>` (the

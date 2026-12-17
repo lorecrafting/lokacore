@@ -391,3 +391,33 @@ test('an entered scene plays the first time the player walks into its room', () 
   assert.equal(at(bodyOf(w, w.character)!), 1);
   assert.equal(at(bodyOf(w, w.character)!, 'ferry_landing'), 0);
 });
+
+// Breaks (loka-hcnlh.153): an area scene not starting when the player walks into a second room
+// of its area, starting again on a later entry, starting in a room outside its `rooms`, starting
+// when play begins inside the area, or a compiled area scene without its `rooms` loading.
+test('an area scene plays the first time the player walks into any room of its area', () => {
+  const area =
+    (...rooms: string[]) =>
+    (c: any) => {
+      c.scenes[`${R}:scene/bell_rung`].on = {
+        entered_area: 'shore',
+        rooms: rooms.map((r) => ref('room', r)),
+      };
+    };
+  let w = fresh(area('ferry_landing', 'village_green'));
+  equal(gameView(w).scene, undefined); // play beginning in the area is no entry
+  w = invoke(w, 'move', undefined, { direction: 'north' }).world;
+  equal(gameView(w).scene, shown(1, 'bell'));
+  for (let i = 0; i < 3; i++) w = invoke(w, 'continue').world;
+  w = invoke(w, 'move', undefined, { direction: 'south' }).world;
+  equal(gameView(w).scene, undefined);
+  w = fresh(area('ferry_landing'));
+  w = invoke(w, 'move', undefined, { direction: 'north' }).world;
+  equal(gameView(w).scene, undefined); // village_green is outside this area
+  const scene = read('protocol/fixtures/cartridge_scene_hash.json').value.scenes[
+    `${R}:scene/bell_rung`
+  ];
+  const on = { entered_area: 'shore', rooms: [ref('room', 'village_green')] };
+  equal(validate('SceneDefinition', { ...scene, on }), []);
+  assert.notDeepEqual(validate('SceneDefinition', { ...scene, on: { entered_area: 'shore' } }), []);
+});

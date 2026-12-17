@@ -185,12 +185,16 @@ What the compiler checks (`lib/loka/content/*.ex` moduledocs; codes in
   reading it is allowed;
 - scenes: each `on.story_point` resolves and its `on.outcome` names one of that point's
   keys; an `on.entered` room resolves (short key expanded) and stands alone (SCHEMA_VIOLATION at
-  `.on` beside an outcome); every narrate text is catalogued (`UNRESOLVED_REFERENCE`, data.target the full
+  `.on` beside an outcome); an `on.entered_area` names an area with a room (otherwise
+  `UNRESOLVED_REFERENCE` at `.on.entered_area`, data.target the area), stands alone the same way,
+  and the compiler writes that area's rooms, sorted, as `on.rooms` (`Zones.expand`, replacing any
+  source `rooms`); every narrate text is catalogued (`UNRESOLVED_REFERENCE`, data.target the full
   story-point reference string, outcome key or text key). Steps must be narrate×n
   (n ≥ 1), await_ack, end: the first misplaced `.steps[i].type` is SCHEMA_VIOLATION
   with data.error `not_in_enum`; closed SceneStep schema rejects unknown step types
   as `unknown_variant` before this ordered check. No steps minimum count preempts it.
-  Two scenes naming the same story-point/outcome are DUPLICATE_DEFINITION, data `{}`,
+  Two scenes naming the same story-point/outcome, or starting on one room (an `entered` room
+  inside another scene's `entered_area`, or one area twice), are DUPLICATE_DEFINITION, data `{}`,
   at each colliding scene's `on` in the compiler (`scenes/<key>.on`). Under scene@1, an authored
   `scene_<key>` fact (`facts.facts.scene_<key>`) and each action, reaction or dialogue
   fact.assign of it are RESERVED_FACT at the same write-site paths as position;
@@ -359,8 +363,8 @@ rooms, NPCs, dialogue and reactions are one file.
 `scenes/`, as at the root. The folder name is the area: no `area` field (a stray one is
 `UNKNOWN_FIELD`), no key prefix, and nothing of it reaches the artifact, so moving a file in or
 out of an area folder leaves `content_hash` unchanged, except a room entering or leaving an area
-that a reaction `zone` names (the implicit zone below). `areas/<area>.json` and `areas/<area>/` are
-one area. Diagnostics carry the file path (`areas/hollow/npcs/wren.room`); `mix loka.lint` names
+that a reaction `zone` or a scene `on.entered_area` names (the implicit zone below).
+`areas/<area>.json` and `areas/<area>/` are one area. Diagnostics carry the file path (`areas/hollow/npcs/wren.room`); `mix loka.lint` names
 the root address (`npcs/wren.json: ...`).
 - An area is an implicit zone of its rooms (`Zones.expand`): a reaction `"zone": "<area>"` with no
   `on.room` copies once per room of the area. Explicit `zones` still name any key.
