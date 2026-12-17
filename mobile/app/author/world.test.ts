@@ -257,9 +257,10 @@ test("the World tab offers a bundled NPC's commerce and the patrol a refused fil
   });
   const { commerce: _c, patrol: _p, liquid: _l, ...on } = cart.requires.capabilities;
   files.set('cartridge.json', { ...cart, requires: { capabilities: on } });
-  storyNodes = [{ ref: 't@1:npc/b', kind: 'npc' }]; // in areas/a.json: storyFiles names none
+  // in areas/a.json: storyFiles names none; it compiled before, so /story keeps its diagnostic
+  storyNodes = [{ ref: 't@1:npc/b', kind: 'npc' }];
   storySaid = {
-    't@1:quest/q': [{ code: 'UNDECLARED_CAPABILITY', data: { capability: 'patrol' } }],
+    't@1:npc/b': [{ code: 'UNDECLARED_CAPABILITY', data: { capability: 'patrol' } }],
   };
   const no = () => {};
   (story(api, no, no, no), await settle());

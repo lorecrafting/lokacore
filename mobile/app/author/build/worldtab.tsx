@@ -28,7 +28,8 @@ type Said = { code?: string; data?: { capability?: unknown } };
 
 /** The capabilities `caps` lacks that a field of a kind this world has needs: Add mechanic…'s greyed owners
  * (allowed.ts `blocked`), its kind a file's dir as Contents reads it or a graph node's (a bundled member has no
- * file); and each one a refused file's UNDECLARED_CAPABILITY names, which the last good compile lacks. */
+ * file); and each one an UNDECLARED_CAPABILITY names for a file that compiled before (/story drops a new
+ * file's diagnostics, story.ts:158; loka-hcnlh.170). */
 const needed = (caps: object) => {
   const kinds = new Set(known.nodes.map((n) => n.kind));
   const dirs = new Set([

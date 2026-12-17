@@ -1248,7 +1248,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `Turn on <key>`, one per capability in the registry the cartridge lacks but `dev` (the host's own tooling, never an author's; loka-hcnlh.65), in registry order,
     that a kind this world has (a source file's dir, or a node of the latest story, a bundled member too) needs:
     an owner of a field Add mechanic… greys on that kind, or one the latest story's `UNDECLARED_CAPABILITY`
-    diagnostic names, since a refused file is absent from the last good compile (audit F11.5, loka-hcnlh.154). The rest sit folded under one act, `All modules…`, which shows them
+    diagnostic names for a file that compiled before (`/story` keeps a diagnostic only for a file with a node in the last good compile, `story.ts:158`; a new file's refusal reaches the Checks tab only, loka-hcnlh.170) (audit F11.5, loka-hcnlh.154). The rest sit folded under one act, `All modules…`, which shows them
     after and becomes `Fewer modules`, so none is unreachable; with no rest it is absent.
     A press writes it into `requires.capabilities` at its registry version, one write that one
     Undo takes back, no confirm; it leaves the row after the reread. A write sent from an old read
