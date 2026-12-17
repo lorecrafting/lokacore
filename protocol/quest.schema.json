@@ -396,7 +396,7 @@
     },
     "QuestObjective": {
       "description": "What the player must do to finish the quest. `current_state`: met while the condition holds now, so an item counts only while the player still has it. `post_activation_event`: met when the player picks up the named item after the quest starts; picking it up earlier does not count.",
-      "$comment": "06 §3 Objective credit/causation policy, §43; 04 §5.2",
+      "$comment": "06 §3 Objective credit/causation policy; 06 §43; 04 §5.2",
       "oneOf": [
         {"description":"Met while the policy holds for the actor now; nothing is stored.",
           "type": "object",

@@ -5,7 +5,7 @@
   "$defs": {
     "Step": {
       "description": "One thing an action, reaction or choice does, named by op: set a fact, send a custom event, change a pool, and so on.",
-      "$comment": "04 §5.2 step 4, §5.3; 05 §28: never a generic setter or an untyped effect; 04 §5.1",
+      "$comment": "04 §5.2 step 4; 04 §5.3; 05 §28: never a generic setter or an untyped effect; 04 §5.1",
       "examples": [
         {
           "op": "fact.assign",

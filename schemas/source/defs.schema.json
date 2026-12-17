@@ -2426,7 +2426,7 @@
       "type": "object"
     },
     "LogicalTime": {
-      "$comment": "01 A6; 04 §4",
+      "$comment": "01 §A6; 04 §4",
       "description": "A moment in game time, counted in the calendar's units from midnight of day 1.",
       "minimum": 0,
       "type": "integer"
@@ -3456,7 +3456,7 @@
       "type": "object"
     },
     "QuestObjective": {
-      "$comment": "06 §3 Objective credit/causation policy, §43; 04 §5.2",
+      "$comment": "06 §3 Objective credit/causation policy; 06 §43; 04 §5.2",
       "anyOf": [
         {
           "additionalProperties": false,
@@ -3526,7 +3526,7 @@
       ]
     },
     "ReleaseVersion": {
-      "$comment": "05 §3 version, §12",
+      "$comment": "05 §3 version; 05 §12",
       "description": "A release version: three whole numbers joined by dots, such as 1.4.0, with no leading zeros and nothing after the last number, at most 64 characters.",
       "maxLength": 64,
       "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
@@ -4133,7 +4133,7 @@
       "type": "string"
     },
     "Step": {
-      "$comment": "04 §5.2 step 4, §5.3; 05 §28: never a generic setter or an untyped effect; 04 §5.1",
+      "$comment": "04 §5.2 step 4; 04 §5.3; 05 §28: never a generic setter or an untyped effect; 04 §5.1",
       "anyOf": [
         {
           "additionalProperties": false,
@@ -7590,7 +7590,7 @@
       "type": "object"
     },
     "partial.QuestObjective": {
-      "$comment": "06 §3 Objective credit/causation policy, §43; 04 §5.2",
+      "$comment": "06 §3 Objective credit/causation policy; 06 §43; 04 §5.2",
       "anyOf": [
         {
           "additionalProperties": false,
@@ -7791,7 +7791,7 @@
       "type": "object"
     },
     "partial.Step": {
-      "$comment": "04 §5.2 step 4, §5.3; 05 §28: never a generic setter or an untyped effect; 04 §5.1",
+      "$comment": "04 §5.2 step 4; 04 §5.3; 05 §28: never a generic setter or an untyped effect; 04 §5.1",
       "anyOf": [
         {
           "additionalProperties": false,
