@@ -394,7 +394,7 @@ test('an entered scene plays the first time the player walks into its room', () 
 
 // Breaks (loka-hcnlh.153): an area scene not starting when the player walks into a second room
 // of its area, starting again on a later entry, starting in a room outside its `rooms`, starting
-// when play begins inside the area, or a compiled area scene without its `rooms` loading.
+// when play begins inside the area, or a compiled area scene without its `rooms`, or with none, loading.
 test('an area scene plays the first time the player walks into any room of its area', () => {
   const area =
     (...rooms: string[]) =>
@@ -420,4 +420,6 @@ test('an area scene plays the first time the player walks into any room of its a
   const on = { entered_area: 'shore', rooms: [ref('room', 'village_green')] };
   equal(validate('SceneDefinition', { ...scene, on }), []);
   assert.notDeepEqual(validate('SceneDefinition', { ...scene, on: { entered_area: 'shore' } }), []);
+  const empty = { entered_area: 'shore', rooms: [] }; // minItems: an area scene that never plays
+  assert.notDeepEqual(validate('SceneDefinition', { ...scene, on: empty }), []);
 });
