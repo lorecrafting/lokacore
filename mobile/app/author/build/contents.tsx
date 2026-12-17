@@ -1,6 +1,6 @@
 // The notebook (design §7, slice 2.2; tabs, slice 5.4b): Contents lists every kind New makes (kernel/ts/play/new.json),
 // each with its New, then its files; a person or item made, or a file, opens its sheet. Story is story.tsx's,
-// World world.tsx's (slice 6.1a), Recent recent.tsx's (slice 6.3b); Checks is the strip's (audit F2.5).
+// World worldtab.tsx's (slice 6.1a), Recent recent.tsx's (slice 6.3b); Checks is the strip's (audit F2.5).
 // Contents opens with Find (find.tsx).
 import { Text, TextInput, View } from 'react-native';
 import NEW from '../../../../kernel/ts/play/new.json' with { type: 'json' };
@@ -13,7 +13,7 @@ import { inRow, io, refusal, row, run } from './roomedit.tsx';
 import { act, sheets } from './sheet.tsx';
 import { load } from './generic.tsx';
 import { goTo, storyRows } from './story.tsx';
-import { WORDS as WORLD, worldRows } from './world.tsx';
+import { WORDS as WORLD, worldRows } from './worldtab.tsx';
 import { WORDS as TOOLS, toolRows } from './tools.tsx';
 import { findRows } from './find.tsx';
 import { WORDS as RECENT, recentRows } from './recent.tsx';

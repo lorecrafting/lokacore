@@ -1,5 +1,5 @@
-// size: allow 550, one mocked /story serves the World tab, the root files and Turn on commerce's Add shop
-// The World tab and the World card's block (author/build/world.tsx, slices 6.1a-b): a resource's new
+// size: allow 600, one mocked /story serves the World tab, the root files and Turn on commerce's Add shop
+// The World tab and the World card's block (author/build/worldtab.tsx and world.tsx, slices 6.1a-b): a resource's new
 // entry as newEntry makes it, a cartridge field picking a root file's key, and a capability's Turn
 // on, after which Add mechanic… offers its field.
 import assert from 'node:assert/strict';
@@ -13,6 +13,7 @@ Object.assign(globalThis, { localStorage: { getItem: () => null, setItem() {} } 
 await import('./build/Build.tsx'); // the app's registration of the def: and contents sheets
 const { WORDS } = await import('./build/form.tsx');
 const { WORDS: WORLD, matches, refs } = await import('./build/world.tsx');
+const { WORDS: TAB } = await import('./build/worldtab.tsx');
 const { refused, run } = await import('./build/roomedit.tsx');
 const { BUSY } = await import('./build/formwrite.ts');
 
@@ -193,7 +194,7 @@ test('Turn on commerce: one op at requires.capabilities.commerce, then npcs.shop
   };
   assert.ok('disabled' in (await shop()), 'greyed before');
   const c = await opened('contents');
-  await c.press(WORLD.tab);
+  await c.press(TAB.tab);
   const keys = (pre: string) =>
     c
       .shown()
@@ -265,7 +266,7 @@ test('the World tab lists the world files; each sheet writes cap 3, fare 5 and o
   );
   await settle();
   const c = await opened('contents');
-  if (!c.find('on ')) await c.press(WORLD.tab);
+  if (!c.find('on ')) await c.press(TAB.tab);
   assert.deepEqual(
     c
       .shown()
