@@ -220,6 +220,31 @@ test('Turn on commerce: one op at requires.capabilities.commerce, then npcs.shop
   (files.set('resources.json', kept), story(api, no, no, no), await settle()); // reread for the next test
 });
 
+// break: the World tab offers every module the cartridge lacks again (Turn on ×45, audit F11.5), All modules… never
+// shows the rest, or a module turned on from it writes elsewhere
+test('the World tab offers commerce, which npcs.shop needs, and patrol only under All modules…', async (t) => {
+  const cart = structuredClone(files.get('cartridge.json'));
+  t.after(() => ((storyFiles = {}), files.set('cartridge.json', cart)));
+  const { commerce: _c, patrol: _p, ...on } = cart.requires.capabilities;
+  files.set('cartridge.json', { ...cart, requires: { capabilities: on } });
+  storyFiles = { 't@1:npc/n': 'npcs/n.json' }; // patrol owns only quests.patrol (allowed.ts OWNERS); no quest here
+  const no = () => {};
+  (story(api, no, no, no), await settle());
+  const c = await opened('contents');
+  if (!c.find('on ')) await c.press(TAB.tab);
+  const keys = () =>
+    c
+      .shown()
+      .filter((x) => String(x.key).startsWith('on '))
+      .map((x) => String(x.key));
+  assert.deepEqual(keys(), ['on commerce']);
+  await c.press('all modules');
+  assert.deepEqual(keys(), ['on commerce', 'on patrol']);
+  sent();
+  await c.press('on patrol');
+  assert.deepEqual(sent(), [['requires.capabilities.patrol', caps.patrol]]);
+});
+
 // break: a resource field offers no keys, offers a room's, or takes a key no resources.json entry has
 test('a cartridge resource field picks hp, ma, mv and resources.json keys', async () => {
   files.get('resources.json').resources.focus ??= {}; // its own, so it runs alone
