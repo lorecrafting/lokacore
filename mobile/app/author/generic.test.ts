@@ -426,14 +426,16 @@ async function narrow(kind: string, doc: object) {
   return s;
 }
 
-// Breaks: a refused row pressable with no turn-on, or showing no reason; the turn-on missing the
-// capability write, writing it after the field, at the wrong path or version, or into the sheet's file;
-// a field with no least value revealed only in memory, so web's reload drops it (a second press);
-// Remove on such a field writing a delete of nothing and leaving it revealed.
+// Breaks: a refused row pressable with no turn-on, showing no reason, or listed above a live one; the
+// turn-on missing the capability write, writing it after the field, at the wrong path or version, or into
+// the sheet's file; a field with no least value revealed only in memory, so web's reload drops it (a second
+// press); Remove on such a field writing a delete of nothing and leaving it revealed.
 test('a greyed mechanic turns its capability on in cartridge.json, then adds the field', async (t) => {
   const s = await narrow('actions', {});
   const row = s.shown().find((x) => String(x.key).startsWith('mechanic policy '));
   assert.ok(words(row).includes(WORDS.needs(['policy'])));
+  const g = s.shown().flatMap((x) => (/^mechanic /.test(x.key) ? [/needs/.test(words(x))] : []));
+  assert.deepEqual([g.includes(false), g], [true, [...g].sort()]); // live rows, then greyed
   await s.press('mechanic policy ');
   assert.deepEqual(
     posts.splice(0).map((p) => [p.file, p.ops.map((o) => o.path)]),
@@ -443,11 +445,9 @@ test('a greyed mechanic turns its capability on in cartridge.json, then adds the
     ],
   );
   const l = await narrow('liquids', {}); // amount needs resource first: no write turns it on
-  const amount = l
-    .shown()
-    .find((x) => x.props?.accessibilityRole && String(x.key).startsWith('mechanic amount '));
-  assert.deepEqual([amount.props.disabled, amount.props.accessibilityState.disabled], [true, true]);
-  assert.equal(words(amount).includes(WORDS.first), true);
+  const a = l.shown().find((x) => x.props?.accessibilityRole && /^mechanic amount /.test(x.key));
+  assert.deepEqual([a.props.disabled, a.props.accessibilityState.disabled], [true, true]);
+  assert.equal(words(a).includes(WORDS.first), true);
   // slot has no least value: revealed empty once equipment is on, and kept where web's reload
   // after the cartridge.json write (App.tsx) finds it: the page's sessionStorage
   const kept = new Map<string, string>();

@@ -157,7 +157,7 @@ test('abstract is a Fields pick; an abstract definition offers no Mechanics', as
   await s.press('add items/elm.json:["+"]');
   assert.ok(at(s, 'add abstract ') && !at(s, 'mechanic abstract '), keys(s).join());
   const t = await opened('items/ash.json', { name: 'x', abstract: true });
-  assert.ok(!keys(t).some((x) => /^(add|mechanic|Mechanics) /.test(x)), keys(t).join());
+  assert.ok(!keys(t).some((x) => /^(mechanic|Mechanics) /.test(x)), keys(t).join());
 });
 
 // Breaks: a pick leaving Add… open (audit F4.7), or the one list writing a field or a mechanic other

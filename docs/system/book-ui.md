@@ -1012,7 +1012,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     each the path that already makes the thing: `Room next to this` over the Book's room's `＋` per
     open side (the Room sheet's); `Person here` and `Item here` (its `＋ Add here`, no templates);
     `Conversation` and `Shop` for the newest person sheet on the stack (the Person sheet's
-    `＋ Add dialogue`, and its `Shop`, which opens the person's `Add…` open at its Mechanics),
+    `＋ Add dialogue`, and its `Shop`, which opens the person's `Add…`, Fields then Mechanics),
     each saying `spoken by <key>` or `sold by <key>` under it; with no person sheet open both are
     greyed (`open a person first`), since a dialogue needs a speaker and Contents' New would bind
     the world's first person; then `Cutscene` and `Rule (when X happens, do Y)` (Contents' New cutscene and
