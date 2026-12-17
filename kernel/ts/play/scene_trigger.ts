@@ -11,9 +11,9 @@ export type Kind =
   'start' | 'entered' | 'entered_area' | 'story_point' | 'quest' | 'action' | 'rest';
 /** The story model's part (story.ts): what the compiled cartridge lets a trigger name. */
 export type Triggers = {
-  points: Record<string, string[]>; // story point key => its outcomes (scenes.ex:250-264)
+  points: Record<string, string[]>; // story point key => its outcomes (scenes.ex:250-264; mutate-skip: a cite)
   actions: Record<string, { room: string; detail: string }>; // a detail's scripted action => its target (scenes.ex:185-192)
-  taken: Record<string, string[]>; // scene key => what it starts on, as `ids` writes it (scenes.ex:284-296)
+  taken: Record<string, string[]>; // scene key => what it starts on, as `ids` writes it (scenes.ex:284-296; mutate-skip: a cite)
   named: Record<string, string[]>; // quest key => the refs of the nodes naming it
   areas: Record<string, string[]>; // area => its room keys (story.ts `rooms`, Areas.area_of)
   beds: { room: string; detail: string; entitlement: string }[]; // what a dream may rest at (dreams.ex binding)
