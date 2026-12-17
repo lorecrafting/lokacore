@@ -7,10 +7,11 @@ defmodule Loka.ContentSourceSchemaTest do
 
   # Every source kind's help texts are Build's field help (loka-wfrgk.102). Spec cites and internal
   # names an author cannot use: sections, decisions, toolbox rows, docs, issues.
-  @jargon ~r/§|ADR-|(?i:toolbox row|\brow \d|\btrap \d|\bpass-\d)|@\d|\bmix loka|(?i:balance tool)|\bstatus\.apply|\brefuses [a-z]+_[a-z_]+|\bcompiler\b|\bbytes\b|\bnamespaced\b|\badded then\b|\bversioned\b|\b[A-Z]\d[A-Z]\b|\bRNG\b|SHA-|^[(a-z\d]|schema\.json|\b[A-Z]+_[A-Z_]+\b|\.md\b|\bloka-|\bAPI\d|\b[A-Z]{1,2}\d+(\.\d+)?\b|\b[A-Z][a-z]+[A-Z]\w*/u
+  @jargon ~r/§|ADR-|(?i:toolbox row|\brow \d|\btrap \d|\bpass-\d)|@\d|\bmix loka|(?i:balance tool)|\bstatus\.apply|\bcompiler\b|\bbytes\b|\bnamespaced\b|\badded then\b|\bversioned\b|\b[A-Z]\d[A-Z]\b|\bRNG\b|SHA-|^[(a-z\d]|schema\.json|\b[A-Z]+_[A-Z_]+\b|\.md\b|\bloka-|\bAPI\d|\b[A-Z]{1,2}\d+(\.\d+)?\b|\b[A-Z][a-z]+[A-Z]\w*/u
 
-  # Engine words for what an author sees as game seconds, a status taking effect, a true-or-false fact.
-  @engine ~r/\b(?i:payload|ticks?|logical|kernels?|compil\w*|emit\w*|bool(ean)?s?)\b/u
+  # Engine words for what an author sees as game seconds, a status taking effect, a true-or-false fact,
+  # and engine field names such as kernel_api.
+  @engine ~r/\b(?i:payload|ticks?|logical|kernels?|compil\w*|emit\w*|bool(ean)?s?)\b|\b[a-z][a-z0-9]*_[a-z0-9_]+\b/u
 
   test "schemas/source matches the generator byte for byte" do
     on_disk = Map.new(File.ls!(@dir), &{&1, File.read!(Path.join(@dir, &1))})
@@ -66,20 +67,16 @@ defmodule Loka.ContentSourceSchemaTest do
         do: g
   end
 
-  # A definition's own help (a kind's or a shared def's), never a field's, may end in a `(NN §M)`
-  # cite: the system graph reads it there until loka-wfrgk.102.1 moves cites elsewhere.
-  defp head(%{"description" => d}, name) when is_binary(d) and d != "",
-    do: jargon(d, name, String.replace(d, ~r/ \(\d\d[a-z]? §[^)]*\)\.?$/u, ""))
+  # A definition's own help (a kind's or a shared def's); its spec cite goes in `$comment`.
+  defp head(%{"description" => d}, name) when is_binary(d) and d != "", do: jargon(d, name)
 
   # A list kind like source.rooms only picks its entry kind, which carries the help.
   defp head(%{"properties" => _}, "source." <> _ = name), do: [{name, "no description"}]
   defp head(_, _), do: []
 
   # A `code` span is a value the author types (`bool`, `event.emit`).
-  defp jargon(d, path, t \\ nil)
-
-  defp jargon(d, path, t) when is_binary(d) do
-    t = String.replace(t || d, ~r/`[^`]*`/u, "")
+  defp jargon(d, path) when is_binary(d) do
+    t = String.replace(d, ~r/`[^`]*`/u, "")
 
     cond do
       t =~ @jargon -> [{path, "cites the spec: #{d}"}]
@@ -88,7 +85,7 @@ defmodule Loka.ContentSourceSchemaTest do
     end
   end
 
-  defp jargon(_, _, _), do: []
+  defp jargon(_, _), do: []
 
   # A bare `const` field (an `op` or `type` tag) is told by its branch.
   defp told?(%{"const" => _} = p, branch) when map_size(p) == 1, do: told?(branch, nil)

@@ -10,7 +10,7 @@
         "key": {
           "$ref": "action.schema.json#/$defs/Key"
         },
-        "on": {"description":"What sets this reaction off: one event, optionally narrowed to a room, item, NPC and so on. Example: {\"event\": \"item_acquired\", \"item\": \"key\"}.",
+        "on": {"description":"What sets this reaction off: one event, optionally narrowed to a room, item, NPC and so on. Example: `{\"event\": \"item_acquired\", \"item\": \"key\"}`.",
           "oneOf": [
             {"description":"A fact's value changed.",
               "type": "object",

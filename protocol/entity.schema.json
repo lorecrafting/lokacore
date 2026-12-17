@@ -17,6 +17,7 @@
     },
     "ItemLocation": {
       "description": "Where the item is when the game starts: in a room, held by an NPC, or inside another item.",
+      "$comment": "00a §12 location",
       "oneOf": [
         {"description":"Starts lying in a room.",
           "type": "object",
@@ -102,6 +103,7 @@
     },
     "SlotKey": {
       "description": "An equipment slot: the thirteen keys. A fresh world makes one holder entity inside the body per slot some item declares, capacity 2 for finger and 1 for every other slot (numeric profile, Slot holder ids).",
+      "$comment": "00 §4.4 and 21 §8 as amended by c1-equipment",
       "enum": [
         "head",
         "neck",
@@ -163,6 +165,7 @@
     },
     "ItemDefinition": {
       "description": "An item: something the player can pick up, carry, wear or open. It has names and text, where it starts, and optional parts such as being a container, a worn slot, a lid or a weight.",
+      "$comment": "21 §8",
       "type": "object",
       "properties": {
         "key": {
@@ -248,7 +251,7 @@
           "maximum": 2147483647
         },
         "give_allowed": {
-          "description": "False prevents ordinary Give of this item or any container holding it transitively; absence permits Give when contents allow it. Dialogue hand_over remains legal.",
+          "description": "False prevents ordinary Give of this item or any container holding it transitively; absence permits Give when contents allow it. Dialogue `hand_over` remains legal.",
           "const": false
         },
         "container": {
@@ -383,7 +386,7 @@
       ]
     },
     "Tag": {
-      "description": "A tag on an item, barrier or room, from a fixed list; conditions test for it with has_tag. Some tags do something: a room tagged air, chasm or water admits only a body with a status that allows it, and the world's terrain settings can make moving into a road or marsh room cost more or less.",
+      "description": "A tag on an item, barrier or room, from a fixed list; conditions test for it with `has_tag`. Some tags do something: a room tagged air, chasm or water admits only a body with a status that allows it, and the world's terrain settings can make moving into a road or marsh room cost more or less.",
       "enum": [
         "air",
         "bed",
@@ -534,6 +537,7 @@
     },
     "NpcDefinition": {
       "description": "A character other than the player: its key, words, name, room line and description as for an item, the room it starts in, and optionally how many items it carries, its daily schedule, its health, and names and descriptions that change with conditions.",
+      "$comment": "00a §4",
       "type": "object",
       "properties": {
         "key": {
@@ -575,6 +579,7 @@
         },
         "daily_schedule": {
           "description": "Where the NPC goes during the day. Each key is an hour, such as 6 or 20; from that hour until the next listed one the NPC belongs in that room. The value is a room, or a list of cases tried in order. Example: {\"6\": \"market\", \"20\": \"home\"}.",
+          "$comment": "06 §13 Behavior/schedule profiles; 21 §10; 04 §5.4",
           "type": "object",
           "propertyNames": {
             "pattern": "^(0|[1-9][0-9]*)$"
@@ -781,7 +786,7 @@
           "additionalProperties": false
         },
         "mount": {
-          "description": "This NPC can be ridden (needs mount in the world settings). While a character rides it, the character can only move into rooms with one of terrain, each move costs cost_percent of the usual (default 100), and the NPC moves along. Not on a spawn template.",
+          "description": "This NPC can be ridden (needs mount in the world settings). While a character rides it, the character can only move into rooms with one of terrain, each move costs `cost_percent` of the usual (default 100), and the NPC moves along. Not on a spawn template.",
           "type": "object",
           "properties": {
             "terrain": {"description":"Room tags this mount carries a rider over; a move into a room with none of them is refused. 1 to 8 unique tags.",
@@ -972,7 +977,7 @@
           "type": "integer",
           "minimum": 1
         },
-        "damage_max": {"description":"Most positive damage; at least damage_min.",
+        "damage_max": {"description":"Most positive damage; at least `damage_min`.",
           "type": "integer",
           "minimum": 1
         },
@@ -1032,7 +1037,7 @@
           "damage_max": 2
         }
       ],
-      "description": "An attack's chance to hit and its damage range; damage_min may not exceed damage_max."
+      "description": "An attack's chance to hit and its damage range; `damage_min` may not exceed `damage_max`."
     },
     "ShopOffer": {
       "examples": [
@@ -1483,7 +1488,7 @@
           "minItems": 1
         },
         "applies": {
-          "description": "Statuses Consume applies to the eater's body after the recovery and any cures, through the shared status apply (status_applied on a first application, immune holds, a refresh is silent); none may modify an hp-maximum attribute.",
+          "description": "Statuses Consume applies to the eater's body after the recovery and any cures, through the shared status apply (`status_applied` on a first application, immune holds, a refresh is silent); none may modify an hp-maximum attribute.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/AppliedStatus"

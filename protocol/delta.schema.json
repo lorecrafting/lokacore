@@ -29,6 +29,7 @@
     },
     "FactValue": {
       "description": "A fact's value: a word, a whole number, or true or false, matching the fact's type.",
+      "$comment": "03 §7",
       "anyOf": [
         {
           "$ref": "action.schema.json#/$defs/Key"

@@ -5,6 +5,7 @@
   "$defs": {
     "FactType": {
       "description": "What kind of value the fact holds and where it starts: true or false (`bool`), one of a list of words (`enum`), or a whole number with optional bounds (`int`).",
+      "$comment": "03 §7; 00a §6",
       "oneOf": [
         {
           "description": "True or false.",
@@ -100,6 +101,7 @@
     },
     "FactSpec": {
       "description": "A fact: its type, starting value, what it can belong to, and what it means.",
+      "$comment": "03 §7; 05 §4",
       "type": "object",
       "properties": {
         "key": {
@@ -129,7 +131,7 @@
           "const": true
         },
         "npc_pair": {
-          "description": "A pair fact between two NPCs, one value per ordered pair (the subject NPC toward the with NPC), stored with subject_id and with_id. Needs per_subject and scopes exactly [instance] (world state).",
+          "description": "A pair fact between two NPCs, one value per ordered pair (the subject NPC toward the with NPC), stored with `subject_id` and `with_id`. Needs `per_subject` and scopes exactly [instance] (world state).",
           "const": true
         },
         "meaning": {"description":"What the fact means, for authors. The rules do not read it.",

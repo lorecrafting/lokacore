@@ -14,7 +14,7 @@ Assign a fact.
 | item | [DefinitionRef](source-kinds.gen.md#definitionref) |  | The item holding the fact: the one placed in the world from this definition. |
 | npc | [DefinitionRef](source-kinds.gen.md#definitionref) |  | The NPC holding the fact: the one placed in the world from this definition. |
 | value | [FactValue](source-kinds.gen.md#factvalue) | yes | The new value, of the fact's type. |
-| with | [DefinitionRef](source-kinds.gen.md#definitionref) |  | An npc_pair fact's second NPC; the step writes at the pair (its subject toward this NPC). |
+| with | [DefinitionRef](source-kinds.gen.md#definitionref) |  | An `npc_pair` fact's second NPC; the step writes at the pair (its subject toward this NPC). |
 
 ### `fact.adjust`
 
@@ -26,7 +26,7 @@ Adds amount to a bounded int fact, clamped to its minimum and maximum, at the su
 | fact | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The bounded int fact to change. |
 | item | [DefinitionRef](source-kinds.gen.md#definitionref) |  | As fact.assign item. |
 | npc | [DefinitionRef](source-kinds.gen.md#definitionref) |  | As fact.assign npc. |
-| with | [DefinitionRef](source-kinds.gen.md#definitionref) |  | An npc_pair fact's second NPC; the step writes at the pair (its subject toward this NPC). |
+| with | [DefinitionRef](source-kinds.gen.md#definitionref) |  | An `npc_pair` fact's second NPC; the step writes at the pair (its subject toward this NPC). |
 
 ### `quest.activate`
 
@@ -74,7 +74,7 @@ Starts a status, or refreshes it if already active. In a reaction it lands on th
 | npc | [DefinitionRef](source-kinds.gen.md#definitionref) |  | Lands on the NPC placed in the world from this definition; never with item. |
 | room | [DefinitionRef](source-kinds.gen.md#definitionref) |  | Put the status on this room instead of a person or item. |
 | status | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The status to apply. |
-| tag | [Tag](source-kinds.gen.md#tag) |  | With co_present only: put the status on every item lying in the room with this tag instead. |
+| tag | [Tag](source-kinds.gen.md#tag) |  | With `co_present` only: put the status on every item lying in the room with this tag instead. |
 
 ### `barrier.set`
 
@@ -207,12 +207,12 @@ Adjust a resource of the actor's body by `by`, stopping at its bounds.
 
 ### `build`
 
-Builds structure in direction from the site room, for the actor. In a scripted action it works only on a success outcome; in a service it is a benefit. Refused when that spot is built already or the world's building limit is reached. With fact and escrow it becomes an order: the items are held and the room is built ready_after seconds later; a cancel returns the items but not the fee.
+Builds structure in direction from the site room, for the actor. In a scripted action it works only on a success outcome; in a service it is a benefit. Refused when that spot is built already or the world's building limit is reached. With fact and escrow it becomes an order: the items are held and the room is built `ready_after` seconds later; a cancel returns the items but not the fee.
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | direction | `north` or `south` or `east` or `west` or `up` or `down` | yes | The direction from the site the room is raised toward. |
-| escrow | object |  | The items the player hands over with the order; ready_after seconds later the room is built. |
+| escrow | object |  | The items the player hands over with the order; `ready_after` seconds later the room is built. |
 | escrow.custody | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The room holding them. |
 | escrow.items | list of [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The item definitions accepted as payment. |
 | escrow.quantity | integer | yes | How many of them move. |
@@ -243,7 +243,7 @@ A service's benefit: the player is now owed something, such as a paid room, reco
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| escrow | object |  | Items the player hands over with the order; they wait in the custody room. With ready_after and output, the order takes time and is claimed later, and cancelling returns the items but not the fee. With output and no ready_after it is an immediate trade. |
+| escrow | object |  | Items the player hands over with the order; they wait in the custody room. With `ready_after` and output, the order takes time and is claimed later, and cancelling returns the items but not the fee. With output and no `ready_after` it is an immediate trade. |
 | escrow.custody | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The room holding them. |
 | escrow.items | list of [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The item definitions accepted as payment. |
 | escrow.output | [DefinitionRef](source-kinds.gen.md#definitionref) |  | The item lying in custody the order hands over. |
@@ -400,7 +400,7 @@ The fact, in the actor's scope, equals this value. An entity or pair fact is rea
 | item | [DefinitionRef](source-kinds.gen.md#definitionref) |  | Reads the item placed in the world from this definition. |
 | npc | [DefinitionRef](source-kinds.gen.md#definitionref) |  | Reads the NPC placed in the world from this definition. |
 | subject | `target` |  | `target` reads the action's target. |
-| with | [DefinitionRef](source-kinds.gen.md#definitionref) |  | An npc_pair fact's second NPC, read at the pair (subject toward with). |
+| with | [DefinitionRef](source-kinds.gen.md#definitionref) |  | An `npc_pair` fact's second NPC, read at the pair (subject toward with). |
 
 ### `time_window`
 
@@ -431,7 +431,7 @@ True while the player's attribute is at least this value.
 
 ### `level_compare`
 
-True while the player's level is at least at_least.
+True while the player's level is at least `at_least`.
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
@@ -439,7 +439,7 @@ True while the player's level is at least at_least.
 
 ### `resource_compare`
 
-Holds when the actor's resource (for example hp) is at least at_least, or at least at_least_percent of its maximum; use exactly one of the two. With subject, it reads the event's subject in a reaction. False for an actor without a body.
+Holds when the actor's resource (for example hp) is at least `at_least`, or at least `at_least_percent` of its maximum; use exactly one of the two. With subject, it reads the event's subject in a reaction. False for an actor without a body.
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
@@ -505,7 +505,7 @@ True once the player has entered the room at least this many times. The starting
 
 ### `skill_compare`
 
-True while the player's level in the named skill is at least at_least: 1 when learned, plus one for each growth step reached through use; 0 if not learned.
+True while the player's level in the named skill is at least `at_least`: 1 when learned, plus one for each growth step reached through use; 0 if not learned.
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
@@ -514,7 +514,7 @@ True while the player's level in the named skill is at least at_least: 1 when le
 
 ### `population_count`
 
-True while the named population has at least at_least living members.
+True while the named population has at least `at_least` living members.
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
@@ -557,7 +557,7 @@ True while this NPC, alive, can sense a cue of this sense: a cue whose source is
 
 ### `fact_at_least`
 
-True while a number fact is at least at_least, such as a relationship or a count.
+True while a number fact is at least `at_least`, such as a relationship or a count.
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
@@ -570,7 +570,7 @@ True while a number fact is at least at_least, such as a relationship or a count
 
 ### `time_since`
 
-True once at least at_least time has passed since the time stored in a number fact, read at its named NPC or item. A fact never set holds its default.
+True once at least `at_least` time has passed since the time stored in a number fact, read at its named NPC or item. A fact never set holds its default.
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
@@ -852,12 +852,12 @@ The scene format is in [Writing the game](../guides/writing-the-game.md).
 
 ## Choice fields
 
-One option the player can pick in a conversation: its button text, the line it tells, and what it does (steps, a quest to accept, an item to hand over). It can also have a condition that hides it, a check with what opens next on success (then) or failure (then_failed), or then: end to close the conversation.
+One option the player can pick in a conversation: its button text, the line it tells, and what it does (steps, a quest to accept, an item to hand over). It can also have a condition that hides it, a check with what opens next on success (then) or failure (`then_failed`), or then: end to close the conversation.
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | accept | [DefinitionRef](source-kinds.gen.md#definitionref) |  | A quest of this cartridge the choice activates. |
-| asked | `true` |  | The Book dims this choice once taken; it stays usable. Lowered to the fact <dialogue>_<choice>_asked, a step that sets it and asked_when. |
+| asked | `true` |  | The Book dims this choice once taken; it stays usable. Lowered to the fact `<dialogue>_<choice>_asked`, a step that sets it and `asked_when`. |
 | availability | object |  | Time limits on offering the choice. |
 | availability.from | [LogicalTime](source-kinds.gen.md#logicaltime) |  | First game time the choice is offered. |
 | availability.through | [LogicalTime](source-kinds.gen.md#logicaltime) |  | Last game time the choice is offered, inclusive. |

@@ -8,7 +8,7 @@ defmodule Loka.Content.AskedField do
 
   @schema %{
     "description" =>
-      "The Book dims this choice once taken; it stays usable. Lowered to the fact <dialogue>_<choice>_asked, a step that sets it and asked_when.",
+      "The Book dims this choice once taken; it stays usable. Lowered to the fact `<dialogue>_<choice>_asked`, a step that sets it and `asked_when`.",
     "type" => "boolean",
     "enum" => [true]
   }

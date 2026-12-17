@@ -5,6 +5,7 @@
   "$defs": {
     "Step": {
       "description": "One thing an action, reaction or choice does, named by op: set a fact, send a custom event, change a pool, and so on.",
+      "$comment": "04 §5.2 step 4; 04 §5.3; 05 §28: never a generic setter or an untyped effect; 04 §5.1",
       "examples": [
         {
           "op": "fact.assign",
@@ -49,7 +50,7 @@
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
             "with": {
-              "description": "An npc_pair fact's second NPC; the step writes at the pair (its subject toward this NPC).",
+              "description": "An `npc_pair` fact's second NPC; the step writes at the pair (its subject toward this NPC).",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
             "value": {"description":"The new value, of the fact's type.",
@@ -80,7 +81,7 @@
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
             "with": {
-              "description": "An npc_pair fact's second NPC; the step writes at the pair (its subject toward this NPC).",
+              "description": "An `npc_pair` fact's second NPC; the step writes at the pair (its subject toward this NPC).",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
             "amount": {"description":"What to add; negative subtracts. The result is clamped to the fact's bounds.",
@@ -200,7 +201,7 @@
             },
             "tag": {
               "$ref": "entity.schema.json#/$defs/Tag",
-              "description": "With co_present only: put the status on every item lying in the room with this tag instead."
+              "description": "With `co_present` only: put the status on every item lying in the room with this tag instead."
             }
           },
           "required": [
@@ -509,7 +510,7 @@
           "additionalProperties": false
         },
         {
-          "description": "Builds structure in direction from the site room, for the actor. In a scripted action it works only on a success outcome; in a service it is a benefit. Refused when that spot is built already or the world's building limit is reached. With fact and escrow it becomes an order: the items are held and the room is built ready_after seconds later; a cancel returns the items but not the fee.",
+          "description": "Builds structure in direction from the site room, for the actor. In a scripted action it works only on a success outcome; in a service it is a benefit. Refused when that spot is built already or the world's building limit is reached. With fact and escrow it becomes an order: the items are held and the room is built `ready_after` seconds later; a cancel returns the items but not the fee.",
           "type": "object",
           "properties": {
             "op": {
@@ -536,7 +537,7 @@
             },
             "escrow": {
               "type": "object",
-              "description": "The items the player hands over with the order; ready_after seconds later the room is built.",
+              "description": "The items the player hands over with the order; `ready_after` seconds later the room is built.",
               "properties": {
                 "items": {"description":"The item definitions accepted as payment.",
                   "type": "array",
@@ -627,7 +628,7 @@
             },
             "escrow": {
               "type": "object",
-              "description": "Items the player hands over with the order; they wait in the custody room. With ready_after and output, the order takes time and is claimed later, and cancelling returns the items but not the fee. With output and no ready_after it is an immediate trade.",
+              "description": "Items the player hands over with the order; they wait in the custody room. With `ready_after` and output, the order takes time and is claimed later, and cancelling returns the items but not the fee. With output and no `ready_after` it is an immediate trade.",
               "properties": {
                 "items": {"description":"The item definitions accepted as payment.",
                   "type": "array",
@@ -961,6 +962,7 @@
       "oneOf": [
         {
           "description": "A roll of chance: passes when a random number from 0 to 99 is below chance. Example: chance 50 passes half the time.",
+          "$comment": "21 §7 Check; 04 §5.0",
           "type": "object",
           "properties": {
             "key": {"description":"This check's key, unique across scripted actions and dialogue choices.",
@@ -984,6 +986,7 @@
         },
         {
           "description": "A fixed test: passes when the player's resource, such as stamina, is at least difficulty. No dice.",
+          "$comment": "21 §7 Check: deterministic threshold, difficulty",
           "type": "object",
           "properties": {
             "key": {"description":"This check's key, unique across scripted actions and dialogue choices.",

@@ -4,7 +4,8 @@
   "description": "The room (place) definition kind and its exits (21 §5 Place/Room, Connection; 05 §17; 00 §4.1, §4.10; 00a §2, §12), owned by movement (capability_registry.json). R5 slice 1: what look and move need; slice 2: inspectable details; slice 3: description variants. Tags and barriers join with their capabilities as optional fields, which keep the loka-cartridge-v2 tag (CompiledCartridge compatibility rule); contents are derived from containment (03 §23), not stored in the room.",
   "$defs": {
     "Alias": {
-      "description": "A word the player types to name something or start an action: lowercase letters and digits, words joined by _ (the player types mooring post, you write mooring_post). At most 64 characters.",
+      "description": "A word the player types to name something or start an action: lowercase letters and digits, words joined by _ (the player types mooring post, you write `mooring_post`). At most 64 characters.",
+      "$comment": "21 §6 aliases; 04 §18 aliases",
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9_]*$",
       "maxLength": 64,
@@ -16,6 +17,7 @@
     },
     "Connection": {
       "description": "An exit to another room of this game. Add a door with barrier; the room on the other side needs the matching exit back with the same door.",
+      "$comment": "21 §5 Connection; 05 §17; 21 §5 Barrier; 05 §25 coherent connections; 00a §2",
       "type": "object",
       "properties": {
         "to": {"description":"The room this exit leads to.",
@@ -125,6 +127,7 @@
     },
     "InspectableDetail": {
       "description": "Something in a room the player can look at, such as a well or a painting: the words that name it (the first is its own name and must not start with a, an, the or at), its description, and other descriptions picked by condition.",
+      "$comment": "21 §6 InspectableDetail; 05 §18; 04 §18; 14 §R5",
       "type": "object",
       "properties": {
         "aliases": {"description":"The words a player names it by; the first also names an ambiguous lookup.",
@@ -408,6 +411,7 @@
     },
     "RoomDefinition": {
       "description": "A place the player can be: its name, description, exits by direction (north, south, east, west, up, down), things to look at, other descriptions picked by condition, and tags.",
+      "$comment": "21 §5 Place/Room; 05 §18; 00 §4.10: a direction without an exit is absent; 05 §17",
       "type": "object",
       "properties": {
         "key": {
@@ -473,7 +477,7 @@
           "type": "boolean"
         },
         "dark": {
-          "description": "The room is dark: a player without light, or blind, sees the line place.dark instead of the description and none of the room's contents. A dark_description replaces that line.",
+          "description": "The room is dark: a player without light, or blind, sees the line place.dark instead of the description and none of the room's contents. A `dark_description` replaces that line.",
           "const": true
         },
         "dark_description": {"description":"Shown instead of the description while the room is dark; authoring it marks the room as having no light of its own.",
@@ -628,7 +632,8 @@
       ]
     },
     "DescriptionVariant": {
-      "description": "Prose selected by a condition: description replaces the base description key when the condition holds for the actor over committed state. A room's or detail's variants are tried in list order and the first whose condition holds is shown; when none holds, the base description is. Variants are derived, never a mutated description. Owned by description_variant (a cartridge with one requires it); its condition's ops by their owners.",
+      "description": "Prose selected by a condition: description replaces the base description key when the condition holds for the actor over committed state. A room's or detail's variants are tried in list order and the first whose condition holds is shown; when none holds, the base description is. Variants are derived, never a mutated description. Owned by `description_variant` (a cartridge with one requires it); its condition's ops by their owners.",
+      "$comment": "21 §6 DescriptionVariant; 00a §12; 06 §21; 21 §6",
       "type": "object",
       "properties": {
         "when": {"description":"The condition.",
@@ -660,6 +665,7 @@
     },
     "BarrierState": {
       "description": "A door's state: open, closed or locked. A locked door is always closed.",
+      "$comment": "21 §5 Barrier: open/closed, locked/unlocked; 04 §5.3 'Lifecycle transition'",
       "enum": [
         "open",
         "closed",
@@ -673,6 +679,7 @@
     },
     "BarrierDefinition": {
       "description": "A door, gate, or passage between rooms that can be opened, closed, locked, or unlocked. Exits name the barrier to control passage; an optional key item lets players lock and unlock it.",
+      "$comment": "21 §5 Barrier",
       "type": "object",
       "properties": {
         "key": {

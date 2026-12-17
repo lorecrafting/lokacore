@@ -5,6 +5,7 @@
   "$defs": {
     "QuestDefinition": {
       "description": "A quest: its name, how the player takes it on (offer or a dialogue choice), its objective, and its journal text.",
+      "$comment": "06 §2",
       "type": "object",
       "properties": {
         "key": {
@@ -83,7 +84,7 @@
             "at": {"description":"The game time the deadline falls due.",
               "$ref": "command.schema.json#/$defs/LogicalTime"
             },
-            "outcome": {"description":"The outcome the open instance fails with, carried by quest_failed.",
+            "outcome": {"description":"The outcome the open instance fails with, carried by `quest_failed`.",
               "$ref": "action.schema.json#/$defs/Key"
             },
             "fact": {"description":"Legacy deadline: the fact assigned at expiry.",
@@ -92,7 +93,7 @@
             "trust_fact": {"description":"Legacy deadline: the fact adjusted at expiry.",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
-            "trust_amount": {"description":"Legacy deadline: how much trust_fact changes at expiry.",
+            "trust_amount": {"description":"Legacy deadline: how much `trust_fact` changes at expiry.",
               "type": "integer"
             }
           },
@@ -107,7 +108,7 @@
         "repeatable": {"description":"The quest may be taken again once resolved.",
           "const": true
         },
-        "exchange": {"description":"Makes the quest a repeatable item-for-item swap with an NPC, run from a dialogue choice that has an exchange. Needs repeatable true, current_state evidence, and no deadline or offer.",
+        "exchange": {"description":"Makes the quest a repeatable item-for-item swap with an NPC, run from a dialogue choice that has an exchange. Needs repeatable true, `current_state` evidence, and no deadline or offer.",
           "type": "object",
           "properties": {
             "npc": {"description":"The NPC swapped with. It must be present, hold the incoming items, and be the dialogue's own NPC.",
@@ -160,7 +161,7 @@
         "patrol": {"description":"Makes an NPC walk a looping route that the player follows from room to room. The quest is complete once required checkpoints are reached together.",
           "type": "object",
           "properties": {
-            "npc": {"description":"The NPC who leads. It starts in route[initial_cursor], has no hp, attack or daily_schedule, and no other quest may patrol it.",
+            "npc": {"description":"The NPC who leads. It starts in `route[initial_cursor]`, has no hp, attack or `daily_schedule`, and no other quest may patrol it.",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
             "route": {"description":"Rooms the NPC visits in order, looping back to the first. Each step needs an exit to the next room that is not hidden or a climb.",
@@ -210,19 +211,19 @@
         "expedition": {"description":"Makes the quest a guarded walk along a fixed route, with a shelter stop on the way. The objective evidence must be expedition and the quest takes no offer, repeatable, deadline, exchange or patrol.",
           "type": "object",
           "properties": {
-            "start_room": {"description":"Room where the walk begins. Its start_detail starts and restarts the attempt, and it must be in footprint.",
+            "start_room": {"description":"Room where the walk begins. Its `start_detail` starts and restarts the attempt, and it must be in footprint.",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
-            "start_detail": {"description":"Key of the detail in start_room that offers start and restart.",
+            "start_detail": {"description":"Key of the detail in `start_room` that offers start and restart.",
               "$ref": "action.schema.json#/$defs/Key"
             },
             "shelter_room": {"description":"Room where the player may take shelter. It must be route[2].to.",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
-            "shelter_detail": {"description":"Key of the detail in shelter_room that offers shelter, once three route steps are walked.",
+            "shelter_detail": {"description":"Key of the detail in `shelter_room` that offers shelter, once three route steps are walked.",
               "$ref": "action.schema.json#/$defs/Key"
             },
-            "route": {"description":"Steps the player must walk in order, each from one room to the next by the named exit. At least 3; the first starts at start_room and each starts where the last ended.",
+            "route": {"description":"Steps the player must walk in order, each from one room to the next by the named exit. At least 3; the first starts at `start_room` and each starts where the last ended.",
               "type": "array",
               "items": {
                 "type": "object",
@@ -247,7 +248,7 @@
               "minItems": 1,
               "maxItems": 32
             },
-            "footprint": {"description":"Rooms the attempt may stay in. Entering any other room fails the attempt. At least 2, no repeats, and it includes start_room.",
+            "footprint": {"description":"Rooms the attempt may stay in. Entering any other room fails the attempt. At least 2, no repeats, and it includes `start_room`.",
               "type": "array",
               "items": {
                 "$ref": "identity.schema.json#/$defs/DefinitionRef"
@@ -258,7 +259,7 @@
             "survived_fact": {"description":"A true-or-false player fact, starting false, set true when the last step is walked.",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
-            "faction": {"description":"Player int fact changed by faction_delta when the expedition completes.",
+            "faction": {"description":"Player int fact changed by `faction_delta` when the expedition completes.",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
             "faction_delta": {"description":"Added to the faction fact on completion. Always negative, from -100 to -1.",
@@ -394,7 +395,8 @@
       ]
     },
     "QuestObjective": {
-      "description": "What the player must do to finish the quest. current_state: met while the condition holds now, so an item counts only while the player still has it. post_activation_event: met when the player picks up the named item after the quest starts; picking it up earlier does not count.",
+      "description": "What the player must do to finish the quest. `current_state`: met while the condition holds now, so an item counts only while the player still has it. `post_activation_event`: met when the player picks up the named item after the quest starts; picking it up earlier does not count.",
+      "$comment": "06 §3 Objective credit/causation policy; 06 §43; 04 §5.2",
       "oneOf": [
         {"description":"Met while the policy holds for the actor now; nothing is stored.",
           "type": "object",
@@ -465,7 +467,8 @@
       ]
     },
     "QuestJournal": {
-      "description": "The journal text for each stage of the quest; all five stages are required. outcomes can replace the ending text per outcome, active_variants can replace the active text while a condition holds (the first that holds wins), and hints add text after a number of real minutes in a stage.",
+      "description": "The journal text for each stage of the quest; all five stages are required. outcomes can replace the ending text per outcome, `active_variants` can replace the active text while a condition holds (the first that holds wins), and hints add text after a number of real minutes in a stage.",
+      "$comment": "06 §2, §41; 04 §15, c1-journal amendment",
       "type": "object",
       "properties": {
         "active": {"description":"The words while active.",
@@ -522,7 +525,7 @@
               "items": {
                 "type": "object",
                 "properties": {
-                  "after": {"description":"Real minutes since the stage began, scaled by time_policy.rate (no hint shows without one); 1 to 1440, strictly ascending.",
+                  "after": {"description":"Real minutes since the stage began, scaled by `time_policy.rate` (no hint shows without one); 1 to 1440, strictly ascending.",
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 1440
@@ -545,7 +548,7 @@
               "items": {
                 "type": "object",
                 "properties": {
-                  "after": {"description":"Real minutes since the stage began, scaled by time_policy.rate (no hint shows without one); 1 to 1440, strictly ascending.",
+                  "after": {"description":"Real minutes since the stage began, scaled by `time_policy.rate` (no hint shows without one); 1 to 1440, strictly ascending.",
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 1440
