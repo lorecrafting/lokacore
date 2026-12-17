@@ -9,7 +9,7 @@ import { size, space, type } from '../../book/tokens.ts';
 import { ink, inRow } from './build.ts';
 import { reveals } from './reveal.ts';
 import { row } from './roomedit.tsx';
-import { mechanics } from './mechanic.tsx';
+import { adds } from './mechanic.tsx';
 import { later, rules } from './rules.tsx';
 import {
   drafts,
@@ -18,7 +18,6 @@ import {
   drop,
   id,
   opened,
-  ops,
   set,
   toggle,
   type At,
@@ -32,7 +31,7 @@ import {
 } from './formwrite.ts';
 import { byUse, caption, singular } from './order.ts';
 import { note } from './note.tsx';
-import { act, greyed } from './sheet.tsx';
+import { act } from './sheet.tsx';
 
 export const WORDS = {
   add: 'Add…',
@@ -43,7 +42,8 @@ export const WORDS = {
   key: 'Key',
   on: 'On',
   off: 'Off',
-  mechanic: 'Add mechanic…',
+  fields: 'Fields', // Add…'s groups (audit F4.7)
+  mechanics: 'Mechanics',
   needs: (caps: string[]) => `needs ${caps.join(' + ')} turned on`,
   turnOn: '. Turn on',
   first: 'needs another field first',
@@ -135,44 +135,14 @@ export function block(
   );
 }
 
-/** One Add… option: live, or greyed with why its first write is refused (generic.tsx `gate`). */
-const pick = (
-  path: Step[],
-  name: string,
-  key: string,
-  run: () => void,
-  no?: string,
-  said?: string,
-) =>
-  side(
-    path,
-    no ? greyed(name, no, key, undefined, said) : act(name, run, undefined, key, undefined, said),
-  );
-
-/** An object's present fields, then Add… for the absent ones (a map: a typed key's new entry). */
+/** An object's present fields, then Add… (mechanic.tsx) for the absent ones (a map: a typed key's new entry). */
 function object(at: At, path: Step[], s: Extract<Shape, { as: 'object' }>, value: unknown) {
   const v: Obj = plain(value) ? value : {};
   const shown = (k: string) => Object.hasOwn(v, k) || reveals().includes(id(at, [...path, k]));
   const drawn = (k: string) => shown(k) && !at.hide?.includes(id(at, [...path, k])); // At.hide
   const keys = [...new Set([...Object.keys(v), ...Object.keys(s.props)])].filter(drawn);
-  const m = at.mech; // the root only (field)
-  const blocked = (m?.blocked ?? []).map((b) => b.field); // Add mechanic… greys these, offering Turn on
-  const theirs = new Set([...(m?.allowed ?? []), ...(m?.hide ?? []), ...blocked]);
-  const start = (k: string) => at.seed?.(k) ?? least(s.props[k], at.defs);
-  // Add mechanic… offers no field whose first write the gate would refuse (generic.tsx `gate`)
-  const why = (k: string) =>
-    start(k) === undefined || blocked.includes(k)
-      ? undefined
-      : at.gate?.(ops([...path, k], start(k)));
-  const absent = Object.keys(s.props).filter((k) => !shown(k) && !theirs.has(k));
-  const menu = id(at, [...path, '+']);
-  const said = (k: string) => about(at, s.props[k]); // each option's description
-  const add = (k: string) => () => set(at, [...path, k], start(k));
-  const name = (k: string) => (s.required.includes(k) ? `${k} ${WORDS.required}` : k);
-  const option = (k: string) => pick(path, name(k), `add ${k} ${menu}`, add(k), why(k), said(k));
-  const more = act(WORDS.add, () => toggle(menu), opened.has(menu), `add ${menu}`);
   return [
-    ...byUse(keys, s.props, m?.fields ?? []).map((k) =>
+    ...byUse(keys, s.props, at.mech?.fields ?? []).map((k) =>
       (at.claim?.(k) ?? block)(
         Object.hasOwn(s.props, k) ? at : { ...at, keyed: true },
         [...path, k],
@@ -181,11 +151,7 @@ function object(at: At, path: Step[], s: Extract<Shape, { as: 'object' }>, value
         !s.required.includes(k),
       ),
     ),
-    absent.length ? side(path, more) : null,
-    ...(opened.has(menu) ? absent : []).map(option),
-    ...(m
-      ? mechanics(at, m, (k) => shown(k) || !Object.hasOwn(s.props, k) || !!why(k), start, said)
-      : []), // this branch's fields
+    ...adds(at, path, s, shown),
     s.each ? entry(at, path, s.each, v) : null,
   ];
 }

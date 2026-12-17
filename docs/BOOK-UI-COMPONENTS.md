@@ -326,11 +326,12 @@ up, Copy, Add item and every option or branch button are acts; a required consta
 free width (`minWidth: 0` in a row) so the rule never runs past the sheet; every ruled field is
 `size.touch` tall, and a top-level block stops `space.md` short of the sheet's right edge as of its
 left (audit F13.3, F14.2). Contents' file names
-are acts, wrapping in a Room sheet row under their kind's row. `Add mechanic…` and its allowed
-names are acts; a greyed row (in either list) is a touch target tall with no border or fill, its name
+are acts, wrapping in a Room sheet row under their kind's row. `Add…` and its
+names are acts, its group headings (`Fields`, `Mechanics`) a `LABEL` caption (`type.label` in `dim`);
+a greyed row (in either group) is a touch target tall with no border or fill, its name
 `type.control` in `dim` and its reason `type.label` beneath, in `action` when the row can be
 pressed, else `dim`. A field's schema description (loka-hcnlh.84) is a note, `type.small` in
-`dim`, wrapping, beneath an `Add…` or `Add mechanic…` option's name, a greyed row's reason, or a
+`dim`, wrapping, beneath an `Add…` option's name, a greyed row's reason, or a
 block's header row (folded too); option rows keep the Room sheet row's `space.md` sides. A
 described option's accessible name is its name, the note its hint (on web `aria-description`, set
 by hand as Unavailable's wait); a greyed row's name is its name then its reason. Builder 2.4: Combat's `Run fights` is an act; `running the fights…`, which

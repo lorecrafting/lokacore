@@ -28,7 +28,7 @@ const got = new Map<string, Got>(); // each file with its schema, as last read
 const fresh = new Set<string>(); // the files read under the latest /story
 let of: unknown; // that /story: a new one reads each file again, showing the old until then
 type Cart = Parameters<typeof turnOn>[2] & { calendar?: { hours_per_day?: number } }; // mutate-skip: a type, erased at run time
-let cart: { doc: Cart; was: string } | undefined; // cartridge.json as last read: its capabilities gate Add mechanic…
+let cart: { doc: Cart; was: string } | undefined; // cartridge.json as last read: its capabilities gate Add…'s Mechanics
 
 /** `file` and its kind's schema as last read; read again under a new /story, then the Book redraws. */
 export function load(file: string) {
@@ -57,18 +57,18 @@ function cartridge() {
     .catch(() => ((cart = undefined), known.redraw())); // gone or half-written: no menu until the next /story reads it
 }
 
-/** Add mechanic…'s menu for `doc`, once cartridge.json is read: each refused field's turn-on write. */
+/** Add…'s Mechanics for `doc`, once cartridge.json is read: each refused field's turn-on write. */
 function mechanics(kind: string, doc: Record<string, unknown>, defs: Defs): Mechanics | undefined {
   if (!cart || Array.isArray(doc)) return undefined;
   const c = cart;
-  const menu = addable(kind, REGISTRY, doc, []);
+  const menu = addable(kind, REGISTRY, doc, []).filter((f) => f !== 'abstract'); // a Fields pick (audit F4.7)
   // an action is offered only its own definition's fields (action.ts `menuOf`; a command action its own)
   const def = Object.hasOwn(doc, 'command') ? COMMAND : undefined;
   const own = kind === 'actions' ? menuOf(menu, defs as never, def) : menu;
   const { allowed, blocked } = cardMenuWith(kind, own, c.doc, doc);
   const on = (f: string) => turnOn(kind, f, c.doc, doc);
   return {
-    fields: addable(kind, REGISTRY, {}, []),
+    fields: addable(kind, REGISTRY, {}, []).filter((f) => f !== 'abstract'),
     allowed,
     // a new action (neither `command` nor `outcomes` yet) may still become either: Add… keeps both
     hide: ['command', 'outcomes'].some((f) => Object.hasOwn(doc, f))

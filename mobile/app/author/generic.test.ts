@@ -35,7 +35,7 @@ const CART = {
   requires: { capabilities: every },
   world: { combat: { narration: { block: 'x' } }, trails: {} }, // trails: a population's trail and hunts; block: items.block_chance
   calendar: { hours_per_day: 20 }, // schedule.tsx's hours stop below it, not at the default 24
-}; // every gate open: rows sit in Add mechanic…
+}; // every gate open: rows sit in Add…'s Mechanics
 files.set('cartridge.json', CART);
 let hash = 'S'; // every file's sha256 now
 const stale = new Set<string>(); // files changed on disk since the sheet read them
@@ -103,7 +103,7 @@ async function opened(kind: string, doc: unknown) {
 }
 
 const VARIANTS = [{}, { command: 'x' }, { abstract: true }, { extends: 'x' }]; // definitionOf's branches
-// allowed.ts NEEDS: a field Add mechanic… greys until the field it depends on is there
+// allowed.ts NEEDS: a field Add…'s Mechanics greys until the field it depends on is there
 const FIRST: Record<string, object | object[]> = {
   liquids: { resource: 'hp' },
   skills: { prerequisite: 'x', growth: [1] },
@@ -153,7 +153,7 @@ async function gesture(kind: string, f: string, op: string, doc: Record<string, 
   if (op === 'create') {
     button(s, WORDS.add)?.props.onPress();
     await settle();
-    // the Add… or Add mechanic… entry for f, not a union branch titled f (an objective's `patrol`)
+    // the Add… Fields or Mechanics entry for f, not a union branch titled f (an objective's `patrol`)
     const offer = () =>
       s
         .shown()
@@ -162,7 +162,7 @@ async function gesture(kind: string, f: string, op: string, doc: Record<string, 
             x.props?.onPress &&
             [`add ${f} `, `mechanic ${f} `].some((k) => String(x.key).startsWith(k)),
         );
-    if (!offer()) await s.press(`mechanic ${s.file}`); // a mechanic row: Add mechanic… opens it
+    if (!offer()) await s.press(`add ${s.file}:["+"]`); // the first Add… was a nested one: the root's opens it
     const b = offer();
     // a field only a union branch requires (a scene's name): picking that branch writes it
     if (!b) return switched(s, f);
@@ -415,25 +415,27 @@ test('a field left while an Undo writes says it was not written; leaving it agai
   );
 });
 
-/** `doc` of `kind` opened under a cartridge whose capabilities are only speech, Add mechanic… open. */
+/** `doc` of `kind` opened under a cartridge whose capabilities are only speech, Add… open. */
 async function narrow(kind: string, doc: object) {
   files.set('cartridge.json', { requires: { capabilities: { speech: 1 } }, world: {} });
   (load(), await settle()); // a new /story reads cartridge.json again
   const s = await opened(kind, doc);
-  await s.press(`mechanic ${s.file}`);
+  await s.press(`add ${s.file}:["+"]`);
   sent();
   files.set('cartridge.json', CART);
   return s;
 }
 
-// Breaks: a refused row pressable with no turn-on, or showing no reason; the turn-on missing the
-// capability write, writing it after the field, at the wrong path or version, or into the sheet's file;
-// a field with no least value revealed only in memory, so web's reload drops it (a second press);
-// Remove on such a field writing a delete of nothing and leaving it revealed.
+// Breaks: a refused row pressable with no turn-on, showing no reason, or listed above a live one; the
+// turn-on missing the capability write, writing it after the field, at the wrong path or version, or into
+// the sheet's file; a field with no least value revealed only in memory, so web's reload drops it (a second
+// press); Remove on such a field writing a delete of nothing and leaving it revealed.
 test('a greyed mechanic turns its capability on in cartridge.json, then adds the field', async (t) => {
   const s = await narrow('actions', {});
   const row = s.shown().find((x) => String(x.key).startsWith('mechanic policy '));
   assert.ok(words(row).includes(WORDS.needs(['policy'])));
+  const g = s.shown().flatMap((x) => (/^mechanic /.test(x.key) ? [/needs/.test(words(x))] : []));
+  assert.deepEqual([g.includes(false), g], [true, [...g].sort()]); // live rows, then greyed
   await s.press('mechanic policy ');
   assert.deepEqual(
     posts.splice(0).map((p) => [p.file, p.ops.map((o) => o.path)]),
@@ -443,11 +445,9 @@ test('a greyed mechanic turns its capability on in cartridge.json, then adds the
     ],
   );
   const l = await narrow('liquids', {}); // amount needs resource first: no write turns it on
-  const amount = l
-    .shown()
-    .find((x) => x.props?.accessibilityRole && String(x.key).startsWith('mechanic amount '));
-  assert.deepEqual([amount.props.disabled, amount.props.accessibilityState.disabled], [true, true]);
-  assert.equal(words(amount).includes(WORDS.first), true);
+  const a = l.shown().find((x) => x.props?.accessibilityRole && /^mechanic amount /.test(x.key));
+  assert.deepEqual([a.props.disabled, a.props.accessibilityState.disabled], [true, true]);
+  assert.equal(words(a).includes(WORDS.first), true);
   // slot has no least value: revealed empty once equipment is on, and kept where web's reload
   // after the cartridge.json write (App.tsx) finds it: the page's sessionStorage
   const kept = new Map<string, string>();
@@ -469,20 +469,22 @@ test('a greyed mechanic turns its capability on in cartridge.json, then adds the
   assert.ok(!i.shown().some((x) => String(x.key).includes('"slot"')));
 });
 
-// Breaks: Add… listing a mechanic field too; an empty Add mechanic… drawn; a stale or missing cartridge's menu.
-test('Add… lists no mechanic field; no mechanic to add, or an unread cartridge.json, draws no Add mechanic…', async () => {
+// Breaks: Add…'s Fields listing a mechanic field too; a Mechanics group drawn with no mechanic to add, or
+// from a stale or missing cartridge's menu.
+test('Add… lists a mechanic only under Mechanics; no mechanic to add, or an unread cartridge.json, draws no Mechanics', async () => {
+  const has = (s: { shown: () => any[] }, re: RegExp) =>
+    s.shown().some((x) => re.test(String(x.key)));
   const s = await opened('actions', {});
-  await s.press(`add ${s.file}`);
-  const keys = s.shown().map((x) => String(x.key));
-  assert.ok(
-    keys.some((k) => k.startsWith('add ')) && !keys.some((k) => k.startsWith('add policy ')),
-  );
+  await s.press(`add ${s.file}:["+"]`);
+  assert.ok(has(s, /^mechanic policy /) && !has(s, /^add policy /));
   const x = await opened('text', {}); // text has no mechanic to add
-  assert.ok(!x.shown().some((n) => String(n.key).startsWith(`mechanic ${x.file}`)));
+  await x.press(`add ${x.file}:["+"]`);
+  assert.ok(!has(x, /^(mechanic|Mechanics) /));
   files.delete('cartridge.json');
   (load(), await settle());
   const t = await opened('actions', {});
-  assert.ok(!t.shown().some((x) => String(x.key).startsWith(`mechanic ${t.file}`)));
+  await t.press(`add ${t.file}:["+"]`);
+  assert.ok(!has(t, /^(mechanic|Mechanics) /));
   (files.set('cartridge.json', CART), load(), await settle());
 });
 
@@ -671,7 +673,7 @@ test('a branch switch sends one /change with the new tag and a kept shared field
 test("adding an action's check writes its failure in the same /change; removing it drops both", async () => {
   const doc = { outcomes: { success: {} } };
   const s = await opened('actions', doc);
-  await s.press(`mechanic ${s.file}`);
+  await s.press(`add ${s.file}:["+"]`);
   sent();
   await s.press('mechanic check '); // revealed: a check has no least value
   await s.press('branch 0'); // luck
@@ -692,15 +694,14 @@ test("adding an action's check writes its failure in the same /change; removing 
   ]);
 });
 
-// Breaks: a scripted action offered `command` (or a command action `check`) by Add… or Add mechanic…
-test("an action's two Adds offer no field of the other action definition", async () => {
+// Breaks: a scripted action offered `command` (or a command action `check`) by Add…'s Fields or Mechanics
+test("an action's Add… offers no field of the other action definition", async () => {
   for (const [doc, other] of [
     [{ outcomes: { success: {} } }, 'command'],
     [{ command: { verb: 'x' } }, 'check'],
   ] as const) {
     const s = await opened('actions', doc);
-    await s.press(`add ${s.file}`);
-    await s.press(`mechanic ${s.file}`);
+    await s.press(`add ${s.file}:["+"]`);
     const offers = s
       .shown()
       .map((x) => String(x.key))

@@ -1,7 +1,7 @@
 // size: allow 650, one mocked /story serves the World tab, the root files and Turn on commerce's Add shop
 // The World tab and the World card's block (author/build/worldtab.tsx and world.tsx, slices 6.1a-b): a resource's new
 // entry as newEntry makes it, a cartridge field picking a root file's key, and a capability's Turn
-// on, after which Add mechanic… offers its field.
+// on, after which Add…'s Mechanics offers its field.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -191,7 +191,7 @@ test('Turn on commerce: one op at requires.capabilities.commerce, then npcs.shop
   await settle();
   const shop = async () => {
     const s = await opened('def:npcs/n.json');
-    if (!s.find('mechanic shop ')) await s.press('mechanic npcs/n.json');
+    if (!s.find('mechanic shop ')) await s.press('add npcs/n.json:["+"]');
     return s.find('mechanic shop ').props.accessibilityState;
   };
   assert.ok('disabled' in (await shop()), 'greyed before');
@@ -297,7 +297,7 @@ test('a cartridge resource field picks hp, ma, mv and resources.json keys', asyn
 
 // break: the World tab lists no population, transport or barrier (or opens no sheet), or a world file's sheet writes
 // the wrong path or value (a number as text, opens_when not the least Policy)
-test('the World tab lists the world files; each sheet writes cap 3, fare 5 and opens_when (Add mechanic…)', async (t) => {
+test('the World tab lists the world files; each sheet writes cap 3, fare 5 and opens_when (a Mechanics row)', async (t) => {
   const was = known.open;
   t.after(() => ((storyFiles = {}), (known.open = was))); // the next /story names none again, even on a failure
   files
@@ -340,7 +340,7 @@ test('the World tab lists the world files; each sheet writes cap 3, fare 5 and o
   await type('populations/p.json', '1', '3');
   await type('transports/t.json', '0', '5');
   const b = await opened('def:barriers/b.json');
-  await b.press('mechanic barriers/b.json');
+  await b.press('add barriers/b.json:["+"]');
   await b.press('mechanic opens_when ');
   assert.deepEqual(sent(), [
     ['cap', 3], // PopulationPlan.cap: an integer, not the words '3'

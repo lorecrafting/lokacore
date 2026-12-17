@@ -139,8 +139,8 @@ test('a refused key, link, remove or gated write sends nothing and shows why', a
   await q.press('side_set');
   assert.deepEqual([posts.length, refused()], [0, 'a quest ends the talk: no then']);
   const c = await sheet({ choices: { a: { label: 'x.a', narration: 'x.n', check: {} } } });
-  await c.press(`mechanic ${c.file}:["+mechanic"]`);
-  await c.press(`mechanic quest ${c.file}:["+mechanic"]`); // revealed empty: nothing to write yet
+  await c.press(`add ${c.file}:["+"]`);
+  await c.press(`mechanic quest ${c.file}:["+"]`); // revealed empty: nothing to write yet
   const quest = c.shown().find((x) => x.props?.accessibilityLabel === 'quest');
   quest.props.onChangeText('q');
   quest.props.onBlur();
@@ -249,13 +249,12 @@ test('a refusal pressed while a save is out is kept and shown', async () => {
   assert.deepEqual([posts.length, refused()], [1, 'a dialogue keeps one choice at least']);
 });
 
-// Breaks: a root Add… or Add mechanic… offering a field whose write the gate refuses (a name on a
+// Breaks: a root Add… (Fields or Mechanics) offering a field whose write the gate refuses (a name on a
 // dialogue that teaches a hidden skill).
-test('the root menus offer no field the gate would refuse', async () => {
+test('the root Add… offers no field the gate would refuse', async () => {
   const doc = { choices: { a: { label: 'x.a', narration: 'x.n', steps: [{ skill: 'h' }] } } };
   const s = await sheet(doc);
   await s.press(`add ${s.file}:["+"]`);
-  await s.press(`mechanic ${s.file}:["+mechanic"]`);
   const names = s
     .shown()
     .map((b) => b.key)
