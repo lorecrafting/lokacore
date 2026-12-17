@@ -350,7 +350,7 @@ test('sheets stack to four, Back closes the top, and the sheet is modal only ove
 test('a lower sheet opened again pops back to it; the top reopened keeps its place', () => {
   const b = { on: true, sheets: ['checks', 'room:loft'], scroll: 300 };
   assert.deepEqual(opened(b, 'checks'), { on: true, sheets: ['checks'], scroll: 0 });
-  assert.equal(opened(b, 'room:loft'), b);
+  for (const t of [b, { ...b, sheets: ['room:loft'] }]) assert.equal(opened(t, 'room:loft'), t);
   assert.deepEqual(closed(b), { on: true, sheets: ['checks'], scroll: 0 });
   assert.deepEqual(closed(b, 'checks'), { on: true, sheets: ['room:loft'], scroll: 0 });
 });

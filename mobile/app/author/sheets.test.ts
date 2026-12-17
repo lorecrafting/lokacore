@@ -41,7 +41,7 @@ test('Close shuts every sheet back to the page, and a reload keeps them shut', a
   install({ seen: new Map(), said: new Map(), redraw() {}, api: async () => [200, { map: [] }] });
   try {
     const dialog = () => nodes(Strip({ children: 'book' })).find((n) => n.props?.role === 'dialog');
-    for (const k of 'abc') open(k);
+    for (const k of 'abc') (open(k), Object.assign(document, { activeElement: {} })); // focus inside a sheet
     assert.deepEqual(JSON.parse(s.getItem(BUILD)!).sheets, ['a', 'b', 'c']);
     const head = nodes(dialog()).find((n) => n.props?.style?.flexDirection === 'row');
     nodes(head)

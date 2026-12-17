@@ -1070,10 +1070,11 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     body scrolls, from its start when it comes on top. Sheets stack, at most four. A sheet opened
     from another as its child goes on top of it: Fields over its Room, Person or Item sheet, a
     dialogue over its Person, a part, list item or mechanic sheet over its owner, a row of Contents,
-    the Map or Checks over that sheet. A jump to another definition (a Find hit, a `Referred to by`
-    row, a palette row) replaces the top sheet instead. Opening a fifth replaces the top one (the
-    palette excepted, below); opening or jumping to one already in the stack pops back to it, closing
-    the sheets above it, so no sheet shows twice. Back goes to the parent, closing only the top one
+    the Map or Checks over that sheet, a palette command's over the sheet under the palette. A jump
+    to another definition (a Find hit, a `Referred to by` row, a palette row but a command) replaces
+    the top sheet instead. Opening a fifth replaces the top one (the palette excepted, below);
+    opening or jumping to one already in the stack pops back to it, closing the sheets above it, so
+    no sheet shows twice. Back goes to the parent, closing only the top one
     (a Flow walk first steps back along its trail, Flow walk below); `Close` closes every sheet, back
     to the page. On a phone, where the sheet covers the page's Leave, `Close` is a touch target in
     the sheet's own header. Closing the last, by either, returns focus to what opened the first.
@@ -1745,8 +1746,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     still to write, read as Checks reads them (`<key>: unwritten · <file>`, never `~`, ruling 9);
     a query starting `~` narrows to those; then the Story's rows. A row runs as the Builder gesture it names: a command
     its act, a definition its sheet, a line its source, a
-    beat the Story in Contents, a Story row its sheet; a row that opens a sheet is a jump, its sheet
-    in the place of the sheet the palette was opened over (Sheets, above). A command with nothing to act on is not
+    beat the Story in Contents, a Story row its sheet; a row but a command that opens a sheet is a jump,
+    its sheet in the place of the sheet the palette was opened over (Sheets, above). A command with nothing to act on is not
     listed: Delete only while the sheet the palette was opened over draws a deletable definition
     (never a root file), Undo and `Undo the last map edit` only while the strip's Undo shows. A room
     command with no room selected opens the Map to pick one.
