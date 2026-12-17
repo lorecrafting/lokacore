@@ -94,7 +94,7 @@ defmodule SystemGraph do
       "fields" => fields(defs[name]),
       "enum" => values(defs[name]),
       "examples" => s["examples"],
-      "spec" => cited(s["description"] || "", ctx.specs),
+      "spec" => cited("#{s["description"]} #{s["$comment"]}", ctx.specs),
       "saved" => ctx.saved[name],
       "authored" => ctx.authored[name]
     }
@@ -140,9 +140,9 @@ defmodule SystemGraph do
   defp type(%{"type" => t}), do: t
   defp type(_), do: "const"
 
-  # Archived spec files a description cites as `NN §M`, linked to the heading `M` (`## 5. …`,
-  # `### 5.1 …`) when the file has one; an NN without exactly one docs/archive/spec/NN-*.md links
-  # nothing.
+  # Archived spec files a description or `$comment` cites as `NN §M`, linked to the heading `M`
+  # (`## 5. …`, `### 5.1 …`) when the file has one; an NN without exactly one
+  # docs/archive/spec/NN-*.md links nothing.
   defp spec_files(root) do
     for path <- Path.wildcard(Path.join(root, "docs/archive/spec/*.md")),
         [_, nn] <- [Regex.run(~r{/(\d\d[a-z]?)-[^/]+$}, path)],

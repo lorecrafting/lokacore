@@ -70,7 +70,7 @@
             "control": {
               "const": "modal"
             },
-            "steps": {"description":"The scene's steps: one or more narrate steps, then await_ack, then end.",
+            "steps": {"description":"The scene's steps: one or more `narrate` steps, then `await_ack`, then `end`.",
               "type": "array",
               "items": {
                 "$ref": "#/$defs/SceneStep"
@@ -158,7 +158,7 @@
             "control": {
               "const": "presentation_only"
             },
-            "steps": {"description":"Exactly these steps in order: narrate, narrate, narrate, choice, branch, await_ack, end.",
+            "steps": {"description":"Exactly these steps in order: `narrate`, `narrate`, `narrate`, `choice`, `branch`, `await_ack`, `end`.",
               "type": "array",
               "items": {
                 "$ref": "#/$defs/SceneStep"

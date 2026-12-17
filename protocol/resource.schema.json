@@ -123,6 +123,7 @@
     },
     "BandTone": {
       "description": "A condition band's tone: how serious the band is; each presenter maps it to its own colour.",
+      "$comment": "04 §15 as amended 2026-10-02",
       "type": "string",
       "enum": [
         "normal",
@@ -136,7 +137,7 @@
       ]
     },
     "ConditionBand": {
-      "description": "One row of a condition band table: the band key holds when p, the percentage of the pool's range from its minimum, reaches at_percent (in integers: 100 x (current - minimum) >= at_percent x (maximum - minimum)). key is a content Key whose text is band.<key> in the catalog when the cartridge authors it; tone is how serious it is.",
+      "description": "One row of a condition band table: the band key holds when p, the percentage of the pool's range from its minimum, reaches `at_percent` (in integers: 100 x (current - minimum) >= `at_percent` x (maximum - minimum)). key is a content Key whose text is band.<key> in the catalog when the cartridge authors it; tone is how serious it is.",
       "type": "object",
       "properties": {
         "at_percent": {
@@ -170,6 +171,7 @@
     },
     "BandTable": {
       "description": "How a pool's level is described, highest first: each row names a band and the level it starts at, and the last row starts at 0.",
+      "$comment": "04 §15 as amended 2026-10-02",
       "type": "array",
       "items": {
         "$ref": "#/$defs/ConditionBand"

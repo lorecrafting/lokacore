@@ -735,7 +735,7 @@
           "type": "integer",
           "minimum": 1
         },
-        "subdivisions_per_hour": {"description":"Parts the status line splits an hour into; must divide units_per_hour.",
+        "subdivisions_per_hour": {"description":"Parts the status line splits an hour into; must divide `units_per_hour`.",
           "type": "integer",
           "minimum": 1
         },
@@ -1070,6 +1070,7 @@
     },
     "WorldSettings": {
       "description": "Settings for the whole world, each optional with a default: what a move costs (movement.cost, by default 1 mv), how room tags change that cost (movement.terrain), and the condition words for any pool without its own (bands).",
+      "$comment": "00 §4 and 04 §15 as amended 2026-10-02; 04 §15 table",
       "type": "object",
       "properties": {
         "movement": {"description":"What a move costs the body, and how destination room tags scale it.",
@@ -1097,7 +1098,7 @@
           "$ref": "resource.schema.json#/$defs/BandTable"
         },
         "carry": {
-          "description": "Opts into the voluntary Take ceiling; every item must author mass_grams. No engine default.",
+          "description": "Opts into the voluntary Take ceiling; every item must author `mass_grams`. No engine default.",
           "type": "object",
           "properties": {
             "max_grams": {"description":"The Take ceiling, in grams.",
@@ -1111,7 +1112,7 @@
           "additionalProperties": false
         },
         "derived": {
-          "description": "Opts into stats derived from the player's attributes. Each table's bonus is added to the authored number it modifies: hit_chance to the attack profile's chance (clamped 0..100), damage to both damage_min and damage_max (clamped at 0), carry_grams to carry.max_grams (clamped at 0), hp_max to the player body's hp maximum (clamped at the pool minimum). hit_chance and damage need world.combat; carry_grams needs world.carry. An NPC keeps its authored profile unless it declares attributes: then hit_chance and damage apply to its attack with its own values.",
+          "description": "Opts into stats derived from the player's attributes. Each table's bonus is added to the authored number it modifies: `hit_chance` to the attack profile's chance (clamped 0..100), damage to both `damage_min` and `damage_max` (clamped at 0), `carry_grams` to `carry.max_grams` (clamped at 0), `hp_max` to the player body's hp maximum (clamped at the pool minimum). `hit_chance` and damage need world.combat; `carry_grams` needs world.carry. An NPC keeps its authored profile unless it declares attributes: then `hit_chance` and damage apply to its attack with its own values.",
           "type": "object",
           "properties": {
             "hit_chance": {"description":"Bonus to the player's chance to hit, by attribute value.",
@@ -1130,7 +1131,7 @@
           "additionalProperties": false
         },
         "gear_budget": {
-          "description": "For balancing only: how much bonus an item in each slot may carry at level 1 (per_slot), and how much each level above 1 adds (per_level). It does not change play; only the power report reads it.",
+          "description": "For balancing only: how much bonus an item in each slot may carry at level 1 (`per_slot`), and how much each level above 1 adds (`per_level`). It does not change play; only the power report reads it.",
           "type": "object",
           "properties": {
             "per_slot": {
@@ -1158,7 +1159,7 @@
           "additionalProperties": false
         },
         "levelling": {
-          "description": "Opts into experience and levelling. thresholds are the strictly increasing experience totals that reach levels 2, 3 and so on; points_per_level the attribute points each level grants; kills the experience a credited kill of each NPC definition grants; level_up the receipt line when a decision reaches a new level. Every number is the cartridge's.",
+          "description": "Opts into experience and levelling. thresholds are the strictly increasing experience totals that reach levels 2, 3 and so on; `points_per_level` the attribute points each level grants; kills the experience a credited kill of each NPC definition grants; `level_up` the receipt line when a decision reaches a new level. Every number is the cartridge's.",
           "type": "object",
           "properties": {
             "thresholds": {"description":"Strictly increasing experience totals that reach levels 2, 3 and so on.",
@@ -1307,7 +1308,7 @@
           "additionalProperties": false
         },
         "trails": {
-          "description": "A trail is fresh while now minus its time is below fresh_for (game seconds); a passed track check appends leads[<exit>], one per direction some room's exit uses.",
+          "description": "A trail is fresh while now minus its time is below `fresh_for` (game seconds); a passed track check appends leads[<exit>], one per direction some room's exit uses.",
           "type": "object",
           "properties": {
             "fresh_for": {"description":"A trail is fresh while now minus its time is below this, in game seconds.",
@@ -1388,7 +1389,7 @@
           "additionalProperties": false
         },
         "construction": {
-          "description": "Building limits: max_total is the most structures that can stand in the world at once.",
+          "description": "Building limits: `max_total` is the most structures that can stand in the world at once.",
           "type": "object",
           "properties": {
             "max_total": {"description":"The most structures built in this world at once.",
@@ -1443,7 +1444,7 @@
       ]
     },
     "Chapter": {
-      "description": "An ordered chapter marker: name is a catalog key; only chapter 0 lacks a story_point, and it has no outcome. Later chapters name a story point and optionally one of its outcome keys (checked at the reference stage).",
+      "description": "An ordered chapter marker: name is a catalog key; only chapter 0 lacks a `story_point`, and it has no outcome. Later chapters name a story point and optionally one of its outcome keys (checked at the reference stage).",
       "type": "object",
       "properties": {
         "name": {"description":"The words for its name.",
@@ -1477,10 +1478,10 @@
       ]
     },
     "DerivedStat": {
-      "description": "One stat's bonus from attributes: for each term, the attribute's value minus pivot, times per_point; the sum is divided by divisor (default 1) and rounded down.",
+      "description": "One stat's bonus from attributes: for each term, the attribute's value minus pivot, times `per_point`; the sum is divided by divisor (default 1) and rounded down.",
       "type": "object",
       "properties": {
-        "terms": {"description":"The attributes that make up the bonus; each adds per_point times (the attribute's value minus pivot).",
+        "terms": {"description":"The attributes that make up the bonus; each adds `per_point` times (the attribute's value minus pivot).",
           "type": "array",
           "minItems": 1,
           "items": {
@@ -1569,7 +1570,7 @@
         "npc_corpse_decay": {"description":"Game time units from an NPC's death until its corpse decays: direct items spill to the room, the corpse leaves play. Omitted: never.",
           "type": "integer", "minimum": 1
         },
-        "player_corpse_decay": {"description":"Game time units from a player's death until the corpse decays, as npc_corpse_decay.",
+        "player_corpse_decay": {"description":"Game time units from a player's death until the corpse decays, as `npc_corpse_decay`.",
           "type": "integer", "minimum": 1
         },
         "shrine": {"description":"The room a dead player's body returns to.",
@@ -1628,7 +1629,7 @@
         },
         "narration": {
           "type": "object",
-          "description": "A player's death lines outside a combat round. player_died: the fall line when a bleed or status kills the player, told after its own line (default world.combat.narration.player_died; a drowning tells world.water.drowned instead). woke: told once after every player death, combat included, after the penalty line.",
+          "description": "A player's death lines outside a combat round. `player_died`: the fall line when a bleed or status kills the player, told after its own line (default `world.combat.narration.player_died`; a drowning tells world.water.drowned instead). woke: told once after every player death, combat included, after the penalty line.",
           "properties": {
             "player_died": {"description":"The fall line when a bleed or status kills the player, told after its own line.",
               "$ref": "text.schema.json#/$defs/TextKey"
@@ -1808,7 +1809,7 @@
           "const": true
         },
         "tiers": {
-          "description": "Damage tiers, highest at_percent first: a hit whose hp loss reaches at_percent of the target's hp maximum is told with the first such tier's key for that perspective instead of the plain hit key.",
+          "description": "Damage tiers, highest `at_percent` first: a hit whose hp loss reaches `at_percent` of the target's hp maximum is told with the first such tier's key for that perspective instead of the plain hit key.",
           "type": "array",
           "items": {
             "type": "object",
@@ -1825,7 +1826,7 @@
           "minItems": 1
         },
         "conditions": {
-          "description": "Condition lines, highest at_percent first: after each round, the first row the player's living foe's hp reaches is told, binding {target}.",
+          "description": "Condition lines, highest `at_percent` first: after each round, the first row the player's living foe's hp reaches is told, binding {target}.",
           "type": "array",
           "items": {
             "type": "object",
@@ -2155,7 +2156,7 @@
         "item": {"description":"Item copied into each member's hands at birth. Needed unless the plan has a scavenge block, which then forbids it.",
           "$ref": "identity.schema.json#/$defs/DefinitionRef"
         },
-        "corpse": {"description":"Corpse template for members; overrides world.death.npc_corpse.",
+        "corpse": {"description":"Corpse template for members; overrides `world.death.npc_corpse`.",
           "$ref": "identity.schema.json#/$defs/DefinitionRef"
         },
         "member_role": {
@@ -2195,11 +2196,11 @@
           "type": "integer",
           "minimum": 0
         },
-        "night_end": {"description":"Hour night ends: night is hour >= night_start or hour < night_end.",
+        "night_end": {"description":"Hour night ends: night is hour >= `night_start` or hour < `night_end`.",
           "type": "integer",
           "minimum": 0
         },
-        "replacement_delay": {"description":"Clock units after a member dies before its slot is refilled. At least wander_interval.",
+        "replacement_delay": {"description":"Clock units after a member dies before its slot is refilled. At least `wander_interval`.",
           "type": "integer",
           "minimum": 1
         },
@@ -2335,7 +2336,7 @@
           ],
           "additionalProperties": false
         },
-        "sight": {"description":"Makes prey members flee a player who stays in their room. Only for member_role prey.",
+        "sight": {"description":"Makes prey members flee a player who stays in their room. Only for `member_role` prey.",
           "type": "object",
           "properties": {
             "delay": {"description":"Clock units after the player and a member are in the same room before the member flees, if the player is still there.",
@@ -2359,16 +2360,16 @@
           "additionalProperties": false
         },
         "floor": {
-          "description": "The first floor slots always refill at the plan's next run, whatever birth_when says and without waiting out replacement_delay; at most day_target, and not with chance.",
+          "description": "The first floor slots always refill at the plan's next run, whatever `birth_when` says and without waiting out `replacement_delay`; at most `day_target`, and not with chance.",
           "type": "integer",
           "minimum": 1
         },
         "birth_when": {
-          "description": "While this is false, the plan adds no members beyond floor; it may use only all, any, not, population_count, time_window, sky and barrier_state.",
+          "description": "While this is false, the plan adds no members beyond floor; it may use only all, any, not, `population_count`, `time_window`, sky and `barrier_state`.",
           "$ref": "policy.schema.json#/$defs/Policy"
         },
         "wander_when": {
-          "description": "While this is false, no member wanders; the same limits as birth_when.",
+          "description": "While this is false, no member wanders; the same limits as `birth_when`.",
           "$ref": "policy.schema.json#/$defs/Policy"
         },
         "walks": {
@@ -2804,7 +2805,7 @@
                   "water"
                 ]
               },
-              "description": "Terrain tags the holding body may enter: a move into a room tagged air, chasm or water is refused invalid_state unless the body's active statuses pass each such tag."
+              "description": "Terrain tags the holding body may enter: a move into a room tagged air, chasm or water is refused `invalid_state` unless the body's active statuses pass each such tag."
             }
           },
           "additionalProperties": false,
@@ -2813,7 +2814,7 @@
         "perception": {
           "type": "object",
           "properties": {
-            "sight": {"description":"Changes what the holder sees: blind (every room is dark), dark_sight (sees in an unlit room) or see_invisible (sees holders of an invisible status).",
+            "sight": {"description":"Changes what the holder sees: blind (every room is dark), `dark_sight` (sees in an unlit room) or `see_invisible` (sees holders of an invisible status).",
               "enum": [
                 "blind",
                 "dark_sight",

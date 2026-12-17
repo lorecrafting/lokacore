@@ -6,7 +6,7 @@ defmodule Loka.Core.Contracts.Schema do
   name, rewriting each `$ref` to the target name. Anything outside the subset raises, so
   compilation and generation fail closed.
 
-  The subset: annotations `$schema`, `$id`, `title`, `description`, `examples` (`$defs` only
+  The subset: annotations `$schema`, `$id`, `$comment`, `title`, `description`, `examples` (`$defs` only
   at document level); a schema has one `type` or else exactly one of `$ref`, `enum`,
   `const`, `oneOf`, `anyOf`. Per type: object either `properties`, `required`,
   `additionalProperties` (always `false`), optional `exactlyOneRequired` naming
@@ -31,7 +31,7 @@ defmodule Loka.Core.Contracts.Schema do
   `\\s \\w \\d \\b \\p`, inline flags or other escapes.
   """
 
-  @annotations ~w($schema $id title description examples)
+  @annotations ~w($schema $id $comment title description examples)
   @by_type %{
     "object" =>
       ~w(type properties required requiredUnless dependentRequired exactlyOneRequired additionalProperties propertyNames maxProperties),

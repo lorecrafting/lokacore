@@ -4,7 +4,8 @@
   "description": "Action definitions, ActionInvocation, TargetSpec and TargetResolution (04 §1, §2, §18, §19; 06 §20; 21 §7).",
   "$defs": {
     "Key": {
-      "description": "A name the game uses inside: lowercase letters, digits and underscores, at most 64 characters, such as north or old_well.",
+      "description": "A name the game uses inside: lowercase letters, digits and underscores, at most 64 characters, such as north or `old_well`.",
+      "$comment": "03 §2",
       "type": "string",
       "pattern": "^[a-z][a-z0-9_]*$",
       "maxLength": 64,
@@ -210,7 +211,8 @@
       ]
     },
     "TargetSpec": {
-      "description": "What the action acts on: nothing, or one thing found in the listed places (21 §6, §7).",
+      "description": "What the action acts on: nothing, or one thing found in the listed places.",
+      "$comment": "21 §6, §7",
       "oneOf": [
         {
           "description": "The action takes no target.",
@@ -232,7 +234,7 @@
             "kind": {
               "const": "entity"
             },
-            "scopes": {"description":"Where the target is looked for: self, inventory, room_contents, room_occupants or inspectable_details.",
+            "scopes": {"description":"Where the target is looked for: `self`, `inventory`, `room_contents`, `room_occupants` or `inspectable_details`.",
               "type": "array",
               "items": {
                 "enum": [
@@ -345,7 +347,8 @@
       ]
     },
     "ActionInputParameter": {
-      "description": "Something the player supplies with the action, such as a direction or a word (06 §20).",
+      "description": "Something the player supplies with the action, such as a direction or a word.",
+      "$comment": "06 §20",
       "enum": [
         "ancestry",
         "attribute",
@@ -376,7 +379,8 @@
       ]
     },
     "ActionDefinition": {
-      "description": "A button the player can press: its key, name, what it acts on, the command it runs, its place in the list, what the player supplies, the condition it needs and its screen-reader description (04 §19; 06 §20; 21 §7).",
+      "description": "A button the player can press: its key, name, what it acts on, the command it runs, its place in the list, what the player supplies, the condition it needs and its screen-reader description.",
+      "$comment": "04 §19; 06 §20; 21 §7",
       "type": "object",
       "properties": {
         "key": {
@@ -461,6 +465,7 @@
     },
     "ActionContribution": {
       "description": "Changes the list of actions the player is offered here: union adds actions, override adds or replaces them, replace offers exactly these, subtract removes them, intersect keeps only these. Each key names a built-in verb or one of the game's actions.",
+      "$comment": "06 §19; ADR-016",
       "type": "object",
       "properties": {
         "op": {"description":"How the actions apply to the set so far: union, override, replace, subtract or intersect.",
@@ -567,6 +572,7 @@
     },
     "ScriptedTarget": {
       "description": "What the action works on: a detail in a room (offered while the player is there), a tool used on another item, or a spell's word.",
+      "$comment": "06 §20 target; 21 §7 TargetSpec",
       "oneOf": [
         {"description":"The action acts on one detail of a room, offered only while the actor is in that room.",
           "type": "object",
@@ -690,6 +696,7 @@
     },
     "ScriptedAction": {
       "description": "An action the player can take, such as ring the bell: the words that start it, what it acts on, when it is offered, what it costs, an optional check, and what happens on success or failure.",
+      "$comment": "06 §20 Composed actions / ScriptedAction; 21 §7; 05 §28; 04 §5.2; 04 §5.0; 21 §7 Cost, time; 04 §5.4: one time.advance after the outcome's steps",
       "type": "object",
       "properties": {
         "key": {
@@ -733,7 +740,7 @@
                   "$ref": "#/$defs/ActionNarration"
                 },
                 "cues": {
-                  "description": "Transient cues of this outcome, from the actor's room: perceived only by a cue_perceived condition of a reaction this outcome's check_passed, check_failed or action_completed causes; never stored or shown.",
+                  "description": "Transient cues of this outcome, from the actor's room: perceived only by a `cue_perceived` condition of a reaction this outcome's `check_passed`, `check_failed` or `action_completed` causes; never stored or shown.",
                   "$ref": "entity.schema.json#/$defs/Cues"
                 }
               },
@@ -758,7 +765,7 @@
                   "$ref": "#/$defs/ActionNarration"
                 },
                 "cues": {
-                  "description": "Transient cues of this outcome, from the actor's room: perceived only by a cue_perceived condition of a reaction this outcome's check_passed, check_failed or action_completed causes; never stored or shown.",
+                  "description": "Transient cues of this outcome, from the actor's room: perceived only by a `cue_perceived` condition of a reaction this outcome's `check_passed`, `check_failed` or `action_completed` causes; never stored or shown.",
                   "$ref": "entity.schema.json#/$defs/Cues"
                 }
               },
@@ -1071,6 +1078,7 @@
       ],
       "additionalProperties": false,
       "description": "A scripted action outcome's narration: the actor's line, the observers' line, and the entities the actor's line names, each resolved and pinned when the outcome commits.",
+      "$comment": "21 §4 NarrationSpec; 06 §43",
       "examples": [
         {
           "actor": "narration.coil_rope.actor"
@@ -1267,6 +1275,7 @@
     },
     "ActionCost": {
       "description": "What the action costs the player each time, failure included: an amount of one pool, such as 5 mv. Without enough, the action is refused and nothing happens.",
+      "$comment": "21 §7 Cost; 04 §5.0",
       "type": "object",
       "properties": {
         "resource": {"description":"The resource the body pays.",

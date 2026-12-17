@@ -5,6 +5,7 @@
   "$defs": {
     "QuestState": {
       "description": "Where a quest stands for the player: active, completed, failed and so on.",
+      "$comment": "06 §1",
       "enum": [
         "active",
         "objectives_complete",
@@ -18,6 +19,7 @@
     },
     "Policy": {
       "description": "A condition: a test on the world, such as a fact's value or where the player is. Combine tests with all, any and not.",
+      "$comment": "06 §21; 06 §21 operators the R6P proof uses (pre-release-proof.md); 06 §21 amendment 2026-10-03",
       "oneOf": [
         {
           "description": "Every item holds; an empty list is the policy with no condition.",
@@ -150,7 +152,7 @@
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
             "with": {
-              "description": "An npc_pair fact's second NPC, read at the pair (subject toward with).",
+              "description": "An `npc_pair` fact's second NPC, read at the pair (subject toward with).",
               "$ref": "identity.schema.json#/$defs/DefinitionRef"
             },
             "equals": {"description":"The value to compare.",
@@ -166,6 +168,7 @@
         },
         {
           "description": "Holds during a range of hours of the day: from (included) up to to (not included), wrapping past midnight. Example: from 20 to 6 is night. From and to must differ.",
+          "$comment": "06 §21 time_window, a window of authored calendar hours: floor(time / calendar.units_per_hour)",
           "type": "object",
           "properties": {
             "op": {
@@ -230,7 +233,7 @@
           "additionalProperties": false
         },
         {
-          "description": "True while the player's level is at least at_least.",
+          "description": "True while the player's level is at least `at_least`.",
           "type": "object",
           "properties": {
             "op": {
@@ -249,7 +252,7 @@
           "additionalProperties": false
         },
         {
-          "description": "Holds when the actor's resource (for example hp) is at least at_least, or at least at_least_percent of its maximum; use exactly one of the two. With subject, it reads the event's subject in a reaction. False for an actor without a body.",
+          "description": "Holds when the actor's resource (for example hp) is at least `at_least`, or at least `at_least_percent` of its maximum; use exactly one of the two. With subject, it reads the event's subject in a reaction. False for an actor without a body.",
           "type": "object",
           "properties": {
             "op": {
@@ -428,7 +431,7 @@
           "additionalProperties": false
         },
         {
-          "description": "True while the player's level in the named skill is at least at_least: 1 when learned, plus one for each growth step reached through use; 0 if not learned.",
+          "description": "True while the player's level in the named skill is at least `at_least`: 1 when learned, plus one for each growth step reached through use; 0 if not learned.",
           "type": "object",
           "properties": {
             "op": {
@@ -450,7 +453,7 @@
           "additionalProperties": false
         },
         {
-          "description": "True while the named population has at least at_least living members.",
+          "description": "True while the named population has at least `at_least` living members.",
           "type": "object",
           "properties": {
             "op": {
@@ -557,7 +560,7 @@
           "additionalProperties": false
         },
         {
-          "description": "True while a number fact is at least at_least, such as a relationship or a count.",
+          "description": "True while a number fact is at least `at_least`, such as a relationship or a count.",
           "type": "object",
           "properties": {
             "op": { "const": "fact_at_least" },
@@ -572,7 +575,7 @@
           "additionalProperties": false
         },
         {
-          "description": "True once at least at_least time has passed since the time stored in a number fact, read at its named NPC or item. A fact never set holds its default.",
+          "description": "True once at least `at_least` time has passed since the time stored in a number fact, read at its named NPC or item. A fact never set holds its default.",
           "type": "object",
           "properties": {
             "op": { "const": "time_since" },

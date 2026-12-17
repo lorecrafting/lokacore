@@ -95,6 +95,7 @@
     },
     "TextCatalog": {
       "description": "The catalog of localized display strings: maps each text key to written prose between 1 and 4,096 characters. Words in square brackets mark tappable links to inspectable details, items, or characters in the room.",
+      "$comment": "05 §18: stable string ids, inline defaults extracted into a catalog",
       "type": "object",
       "propertyNames": {
         "pattern": "^[a-z][a-z0-9_.]{0,127}$"

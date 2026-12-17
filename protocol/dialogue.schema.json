@@ -11,6 +11,7 @@
     },
     "DialogueDefinition": {
       "description": "A conversation with an NPC: who speaks (npc), when it is offered (policy), the question shown (prompt) and the choices the player can pick. Talking to an NPC opens its first dialogue, by key, whose condition holds. It can name a quest the choices resolve, and a riddle.",
+      "$comment": "06 §17; 06 §33, §43: bound once, never re-resolved by name",
       "type": "object",
       "properties": {
         "key": {
@@ -198,7 +199,8 @@
       ]
     },
     "DialogueChoice": {
-      "description": "One option the player can pick in a conversation: its button text, the line it tells, and what it does (steps, a quest to accept, an item to hand over). It can also have a condition that hides it, a check with what opens next on success (then) or failure (then_failed), or then: end to close the conversation.",
+      "description": "One option the player can pick in a conversation: its button text, the line it tells, and what it does (steps, a quest to accept, an item to hand over). It can also have a condition that hides it, a check with what opens next on success (then) or failure (`then_failed`), or then: end to close the conversation.",
+      "$comment": "06 §17, §43",
       "type": "object",
       "properties": {
         "label": {"description":"The words for the option.",

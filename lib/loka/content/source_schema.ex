@@ -87,6 +87,7 @@ defmodule Loka.Content.SourceSchema do
       "description" =>
         "Words shown to the player: write them inline as {\"prose\": \"...\"}, or give the key " <>
           "of a text in the text catalog, such as room.well.name (lowercase letters, digits, dots and underscores).",
+      "$comment" => "04 §15; 05 §18",
       "anyOf" => [Map.delete(text_key, "description"), @prose]
     }
   end
@@ -283,7 +284,7 @@ defmodule Loka.Content.SourceSchema do
   # checks them; root files take no shortcut (an area bundle opens into definitions).
   defp roots(defs) do
     fact = defs["FactSpec"] |> drop("key")
-    about = "The game's facts, by key: things the world remembers, such as door_open."
+    about = "The game's facts, by key: things the world remembers, such as `door_open`."
     facts = %{"description" => about, "type" => "object", "additionalProperties" => fact}
 
     %{
