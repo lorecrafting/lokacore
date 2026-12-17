@@ -1,4 +1,4 @@
-// size: allow 625, the strip, sheets, Hold, Checks count, timing and keep-my-place cases share one mocked Build module state
+// size: allow 693, the strip, sheets, Hold, Checks count, timing and keep-my-place cases share one mocked Build module state
 // Build mode (docs/system/book-ui.md#author-mode; slice 1.2): the toggle leaves the game alone,
 // auto-hold (ruling 7) and the builder state a compile's reload restores. The server parks a
 // compile while held: kernel/ts/test/author.test.ts.
@@ -572,29 +572,35 @@ test('the newest map wins; a refused answer keeps it, a malformed one empties it
 // the reload the first write's compile can bring first restores the Room sheet without it; or a
 // refused write leaving open the sheet of a person never made, its refusal unshown under it; or the
 // reload's own cut of /change (fetch's TypeError) closing the sheet of a person it kept, or a /new
-// that never answered leaving open the sheet of a person never made.
+// that never answered leaving open the sheet of a person never made. Breaks (loka-hcnlh.164): the
+// Undo chip kept only once the whole gesture answers, so a reload before /change leaves the person
+// made, unplaced and with no chip; or a /new answered 200 whose body was lost closing its sheet.
 test("Add here's sheet is kept before its first write, for the reload; a refusal closes it", async () => {
   const { install, open } = await import('./build/Build.tsx');
   const { addTo, refused } = await import('./build/roomedit.tsx');
+  const { kept } = await import('./build/page.ts');
   const s = store();
   keep(s, { on: true });
   Object.defineProperty(globalThis, 'localStorage', { value: s, configurable: true });
   Object.assign(globalThis, { document: { activeElement: null }, addEventListener() {} });
   let reload: string[] | undefined; // the sheets the reload landing between the writes restores
-  let cut = false; // /new never answers
+  let chip: unknown; // the Undo chip that reload restores
+  let [cut, lost] = [false, false]; // /new never answers; /new answered 200, its body lost
+  let [newest, dying] = [1, false]; // the journal's newest Build write; its read cut by the reload
+  const undo = () => JSON.parse(s.getItem('loka-build-undo') ?? 'null')?.w?.ids;
   let change = async (): Promise<[number, unknown]> => [200, { id: 2 }];
-  install({
-    seen: new Map(),
-    said: new Map(),
-    redraw() {},
-    api: async (path, sent) => {
-      if (path === '/new') reload = restored(s).sheets;
-      if (path === '/new' && cut) throw new TypeError('Load failed');
-      if (path === '/new') return [200, { id: 1, files: [`npcs/${(sent as any).name}.json`] }];
-      if (path === '/change') return change();
-      return path.startsWith('/source?') ? [200, { bytes: '{}', sha256: 'S' }] : [200, { map: [] }];
-    },
-  });
+  const api = async (path: string, sent?: unknown): Promise<[number, unknown]> => {
+    if (path === '/new') reload = restored(s).sheets;
+    if (path === '/new' && cut) throw new TypeError('Load failed');
+    if (path === '/new' && lost) return [200, null];
+    if (path === '/new') return [200, { id: 1, files: [`npcs/${(sent as any).name}.json`] }];
+    if (path === '/journal' && dying) throw new TypeError('Load failed');
+    if (path === '/journal') return [200, [newest, 1].map((id) => ({ id, by: 'editor' }))];
+    if (path === '/change') chip = await kept(api, 'loka-build-undo');
+    if (path === '/change') return change();
+    return path.startsWith('/source?') ? [200, { bytes: '{}', sha256: 'S' }] : [200, { map: [] }];
+  };
+  install({ seen: new Map(), said: new Map(), redraw() {}, api });
   const hall = { key: 'hall', area: null, title: 'Hall', exits: [] } as never;
   open('room:hall');
   assert.equal(await addTo(hall, 'npcs', [], [], open), true, 'both writes landed');
@@ -603,6 +609,7 @@ test("Add here's sheet is kept before its first write, for the reload; a refusal
   assert.equal(await addTo(hall, 'npcs', [], [], open), false);
   assert.deepEqual(reload, ['room:hall', 'npc:npc_1', 'npc:npc_2']);
   assert.deepEqual(restored(s).sheets, ['room:hall', 'npc:npc_1'], 'the refused sheet closes');
+  assert.equal(undo(), undefined, 'a put-back leaves no chip');
   assert.equal(refused(), 'npcs/npc_2.json changed', 'its refusal shows on the sheet under it');
   change = () => Promise.reject(new TypeError('Load failed'));
   assert.equal(await addTo(hall, 'npcs', [], [], open), false);
@@ -611,11 +618,76 @@ test("Add here's sheet is kept before its first write, for the reload; a refusal
     ['room:hall', 'npc:npc_1', 'npc:npc_3'],
     'a cut call keeps it',
   );
+  assert.deepEqual(
+    (chip as { ids: number[] } | undefined)?.ids,
+    [1],
+    'the reload before /change shows Undo',
+  );
+  assert.deepEqual(undo(), [1], 'a cut /change that never landed keeps Undo for the person');
   cut = true;
   assert.equal(await addTo(hall, 'npcs', [], [], open), false);
   assert.deepEqual(
     restored(s).sheets,
     ['room:hall', 'npc:npc_1', 'npc:npc_3'],
     'an unsent one closes',
+  );
+  [cut, lost] = [false, true];
+  assert.equal(await addTo(hall, 'npcs', [], [], open), false);
+  assert.deepEqual(
+    restored(s).sheets,
+    ['room:hall', 'npc:npc_1', 'npc:npc_3', 'npc:npc_5'],
+    "a lost answer's sheet stays: the person was made",
+  );
+  [lost, newest] = [false, 2];
+  assert.equal(await addTo(hall, 'npcs', [], [], open), false);
+  assert.equal(undo(), undefined, 'a cut /change that landed ends Undo: it would put back half');
+  [newest, dying] = [1, true];
+  assert.equal(await addTo(hall, 'npcs', [], [], open), false);
+  dying = false;
+  const back = (await kept(api, 'loka-build-undo')) as { ids: number[] } | undefined;
+  assert.deepEqual(back?.ids, [1], 'a reload cutting /change and its journal read keeps Undo');
+});
+
+// Breaks (loka-hcnlh.163): Add dialogue opening its sheet only once both writes answer, so the reload
+// the first write's compile can bring first restores the Person sheet without it; a refused /new
+// leaving open the sheet of a dialogue never made; or, when /new made it elsewhere (an area's
+// dialogues/), the guessed sheet left open beside the real one.
+test("Add dialogue's sheet is kept before its first write, for the reload; a refusal closes it", async () => {
+  const { install, open } = await import('./build/Build.tsx');
+  const { talk } = await import('./build/thing.tsx');
+  const s = store();
+  keep(s, { on: true });
+  Object.defineProperty(globalThis, 'localStorage', { value: s, configurable: true });
+  Object.assign(globalThis, { document: { activeElement: null }, addEventListener() {} });
+  let reload: string[] | undefined; // the sheets the reload landing between the writes restores
+  let [refuse, at] = [false, 'dialogues'];
+  install({
+    seen: new Map(),
+    said: new Map(),
+    redraw() {},
+    api: async (path, sent) => {
+      if (path === '/new') reload = restored(s).sheets;
+      if (path === '/new' && refuse) return [400, 'no dialogue'];
+      if (path === '/new') return [200, { id: 1, files: [`${at}/${(sent as any).name}.json`] }];
+      if (path === '/change') return [200, { id: 2 }];
+      return path.startsWith('/source?') ? [200, { bytes: '{}', sha256: 'S' }] : [200, { map: [] }];
+    },
+  });
+  open('npc:smith');
+  assert.equal(await talk('smith'), true, 'both writes landed');
+  assert.deepEqual(reload, ['npc:smith', 'def:dialogues/dialogue_1.json'], 'the reload keeps it');
+  refuse = true;
+  assert.equal(await talk('smith'), false);
+  assert.deepEqual(
+    restored(s).sheets,
+    ['npc:smith', 'def:dialogues/dialogue_1.json'],
+    'refused: closed',
+  );
+  [refuse, at] = [false, 'areas/a/dialogues'];
+  assert.equal(await talk('smith'), true);
+  assert.deepEqual(
+    restored(s).sheets,
+    ['npc:smith', 'def:dialogues/dialogue_1.json', 'def:areas/a/dialogues/dialogue_3.json'], // _2 was refused
+    'made elsewhere: the guess swapped for it',
   );
 });

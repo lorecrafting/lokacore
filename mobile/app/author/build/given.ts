@@ -21,11 +21,18 @@ export const said = (key: string) => overlay[key] ?? given?.game.text(key) ?? ke
 
 /** Build's line under a name link (F5.3): the room line of the thing in this room whose drawn name
  * is `name` (its name's text key, a mood's or its bare word's), its key and words; none for a name
- * not in the room (a carried thing's). Found by entity, not name: a mood's name is not the file's. */
+ * not in the room (a carried thing's), nor one a held or worn thing also draws (a Look page's
+ * "Bram carries a rope." beside a rope on the floor). Found by entity: a mood's name is not the file's. */
 export function roomLine(name: string) {
   const { view } = given?.game.view() ?? {};
-  const e = view?.entities.find((o) => o.name === name || o.words?.bare === name);
-  if (!e) return undefined;
+  const is = (o: { name: string; words?: { bare?: string } }) =>
+    o.name === name || o.words?.bare === name;
+  const e = view?.entities.find(is);
+  const held = view?.entities.flatMap((o) => [
+    ...(o.contents ?? []),
+    ...('worn' in o ? (o.worn ?? []) : []),
+  ]);
+  if (!e || held?.some(is)) return undefined;
   const ref = Object.entries(given!.game.entityIds()).find(([, id]) => id === e.id)?.[0] ?? '';
   const c = given!.canon() as { [k in 'npcs' | 'items']?: Record<string, { room_line?: string }> };
   const key = (c.npcs?.[ref] ?? c.items?.[ref])?.room_line;

@@ -3,12 +3,12 @@
 // world_card.ts `choices`, picked from world.tsx `field`), written by mapedit.ts `put`; no words are written here.
 import { Text, View } from 'react-native';
 import { placement, plain } from '../../../../kernel/ts/play/card.ts';
-import { nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
+import { freeKey, nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
 import { choices, reachable } from '../../../../kernel/ts/play/world_card.ts';
 import { space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { known, pen } from './room.tsx';
-import { ed, foot, io, refusal, row, run } from './roomedit.tsx';
+import { ed, foot, io, keptOpen, refusal, row, run } from './roomedit.tsx';
 import { nameOf, ordered } from './refs.ts';
 import { field } from './world.tsx';
 import { act, sheets } from './sheet.tsx';
@@ -114,13 +114,14 @@ function body(dir: Dir, key: string) {
   ];
 }
 
-/** A new dialogue spoken by person `key`, one Undo step (mapedit.ts `talk`), then its sheet opens,
- * saying so when it turned conversations on. */
+/** A new dialogue spoken by person `key`, one Undo step (mapedit.ts `talk`), its sheet opened first
+ * (as Add here's, loka-hcnlh.163), saying so when it turned conversations on. */
 export const talk = (key: string) =>
   run(async () => {
-    const { file, on } = await ed.talk(key, known.nodes);
-    if (on) turned.add(file);
-    known.open(`def:${file}`);
+    const name = freeKey('dialogue', nodeOf('dialogues'), known.nodes, []);
+    // said before the sheet draws; /new may put it elsewhere than the guess (an area's dialogues/)
+    const write = () => ed.talk(key, name).then((t) => (t.on && turned.add(t.file), t));
+    await keptOpen(known.open, `def:dialogues/${name}.json`, write, (t) => `def:${t.file}`);
   });
 
 /** Shop for person `key` (audit F8.1): its Fields sheet with Add mechanic… open, where Add shop

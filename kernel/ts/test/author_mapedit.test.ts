@@ -666,7 +666,7 @@ test("Add dialogue in a world without the capability writes the speaker into the
   delete cartridge.requires.capabilities.dialogue;
   writeFileSync(at('cartridge.json'), JSON.stringify(cartridge));
   const s = await open(at());
-  const { file, on } = await editor(s.io).talk('smith', []).finally(s.close);
+  const { file, on } = await editor(s.io).talk('smith', 'dialogue_1').finally(s.close);
   const [said, top] = [read(file), read('cartridge.json')];
   assert.deepEqual(
     [file, on, said.npc, said.roles, top.npc, top.roles, top.requires.capabilities.dialogue],

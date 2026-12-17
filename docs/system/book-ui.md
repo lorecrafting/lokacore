@@ -1005,7 +1005,12 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     ([builder words](../design/builder-words.md)). It outlasts the reload a structural compile brings,
     but only while Build is on and the author server's journal still holds every write of it as its
     newest Build writes (journal ids never repeat across server restarts), so a kept chip never undoes
-    another write; any other write (Recent's undo too) ends it, a refused one does not. A press hides it at once and undoes exactly that write; success
+    another write; any other write (Recent's undo too) ends it, a refused one does not.
+    A gesture of several writes (`＋ Add here`'s make and place, `Join…`, a barrier) shows it as each
+    write answers, naming every write so far, so a reload or a cut call before the next write lands
+    leaves a chip that puts back what was written, whole. A cut write ends it when the journal shows
+    it landed after all, as any other write does; a journal that cannot be read leaves it to the
+    reload's journal check (loka-hcnlh.164). A press hides it at once and undoes exactly that write; success
     says nothing (the line's old words return). A refused or unsent undo shows, politely,
     `<file> changed since; not undone.` and an `Open source` button, until the next write. No redo.
   - **Add** (audit F2.3, F7.1, F8.1, F10.1). While Build is on the strip carries a button `Add`
@@ -1168,7 +1173,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Add here.** On the Room sheet, after the `＋ <dir>` row: `＋ Add here`, then `Person`,
     `Item` and one button per template (abstract person or item), named by its key. Each makes a
     new thing placed in this room, keyed `npc_N`, `item_N` or `<template>_N`, every word
-    unwritten, and opens its sheet on top.
+    unwritten, and opens its sheet on top. The sheet closes when nothing of it is left: the make refused,
+    cut or never sent (a cut make cannot be told from an unsent one), or a refused place putting it
+    back. Once the make answered ok, even with its body lost, the sheet stays.
   - **Name pencil.** In Build a page title that is exactly one person's or item's name (unless it
     is this room's own title) is followed by a pencil named `Edit <key>`, which opens its Person or Item sheet. The
     name is the one the page drew those words for (a new thing's unwritten name, a refused compile's
@@ -1465,7 +1472,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - Labels here are placeholder words, the owner's to replace.
 - **Build: ghost lines and See as…** (slice 2.5, [builder mode §4.5](../rnd/in-game-builder-mode-2026-11-19.md)).
   Looks: [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
-  - **Ghost lines** (Build only; the one Build exception to the
+  - **Ghost lines** (Build only; with room lines below, Build's exceptions to the
     [room page anatomy](#room-page-anatomy)). On the room page, after the title and before the
     description, each person, item, description variant, detail action or way into a dialogue
     that this room holds and the page does not show is one line: `<words> · <reason>`, the reason
@@ -1481,7 +1488,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     presence sentence) stays whole: after it, each thing it links has its room line as a
     ghost-style line of its own, in the sentence's order (PM ruling 2026-12-16). A thing drawn on
     a line of its own would have its room line directly under its name; no Book line draws one so
-    today. A press opens that thing's line's field in
+    today. A carried thing has none, nor does a name that also names a thing someone in the room
+    holds or wears (a Look page's "Bram carries a rope." draws no room line). A press opens that thing's line's field in
     place, as on any Build line; an unwritten one reads as Build's other unwritten lines (never
     `~`). Leaving Build removes them.
   - **Room sheet ghosts.** On the Room sheet of the page's own room, after the exit rows, every
@@ -1694,6 +1702,12 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     not drawn again under the picks; the picks already show it (loka-hcnlh.57).
   - **Branch names.** Each branch is named by its tag (`op`, `event` or `kind`) or its definition's
     name; never `option N` where the branch has a tag of its own (a `wait` step reads `wait`).
+  - **List items** (loka-hcnlh.158, audit F4.8). A list's item is headed by its tag (`op`, `type`,
+    `event`, `kind`), else its name or title, else the definition it names (an offer reads its
+    item's key); only an item with none of these reads its place (`0`). A list's add button is
+    `Add <one>`, the list's field made singular by its ending (`Add step`, `Add offer`), so a verb
+    field reads as its stem (`modifies` → `Add modify`); a list under an author's key (a map entry,
+    a schedule hour) reads `Add item`.
   - **Later rules.** A `wait` step starts the steps that run later: above that step's whole item
     (its name and Remove included), a dashed rule and `later rules`; the steps below it are the
     later rule's. No other step draws it.
