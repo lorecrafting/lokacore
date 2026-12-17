@@ -1,6 +1,5 @@
-// The notebook's World tab (slices 6.1a-b, the panel's World button and card): the root files, then the
-// populations, transports and barriers, each opening its def:<file> sheet, then each capability cartridge.json lacks with its Turn on; and the
-// World card's block, which a root field the registry gives to world.tsx draws as (generic.tsx `claims`).
+// The World card's block (slices 6.1a-b, the panel's World card), which a root field the registry gives to
+// world.tsx draws as (generic.tsx `claims`), and its long-list field; the World tab is worldtab.tsx's.
 import { cloneElement, type ReactElement } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { pickKind } from '../../../../kernel/ts/play/card.ts';
@@ -14,9 +13,7 @@ import {
   refusePick,
   rootNames,
   ROOTS,
-  worldFile,
 } from '../../../../kernel/ts/play/world_card.ts';
-import CAPS from '../../../../protocol/capability_registry.json' with { type: 'json' };
 import { type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { block, INPUT } from './form.tsx';
@@ -33,55 +30,14 @@ import {
 } from './formwrite.ts';
 import { ordered } from './refs.ts';
 import { known } from './room.tsx';
-import { ed, refusal, row, run } from './roomedit.tsx';
+import { row } from './roomedit.tsx';
 import { act, raise } from './sheet.tsx';
 
 export const WORDS = {
-  tab: 'World',
-  on: (cap: string) => `Turn on ${cap}`,
   more: (n: number) => `+${n} more`,
 };
 const NODES = ['room', 'item', 'npc', 'transport']; // the kinds a compile's nodes hold (a long-list field)
 const SHORT = 6; // a long-list field with this many keys or fewer offers them all; also the matches' cap
-const FILES = ['cartridge.json', 'facts.json', 'resources.json', 'attributes.json', 'text.json']; // guard.ts ROOTS, the map's layout aside; the /story names none
-type Read = (file: string) => { doc: unknown; was: string } | undefined;
-type Cart = { requires?: { capabilities?: object } };
-
-/** The World tab: each root file `read` finds, the story's world files, then the capabilities cartridge.json lacks. */
-export function worldRows(read: Read) {
-  const cart = read('cartridge.json');
-  const caps = (cart?.doc as Cart | undefined)?.requires?.capabilities ?? {};
-  return [
-    refusal(),
-    <View key="files" style={row}>
-      {FILES.filter((f) => read(f)).map((f) => act(f, () => known.open(`def:${f}`)))}
-    </View>,
-    <View key="world" style={row}>
-      {[...new Set(Object.values(known.files))]
-        .filter((f) => worldFile(f) && !worldFile(f, true))
-        .sort()
-        .map((f) => act(f, () => known.open(`def:${f}`)))}
-    </View>,
-    <View key="caps" style={row}>
-      {cart &&
-        CAPS.filter((c) => c.key !== 'dev' && !Object.hasOwn(caps, c.key)).map((c) =>
-          act(
-            WORDS.on(c.key),
-            () =>
-              void run(() =>
-                ed.change([
-                  'cartridge.json',
-                  cart.was,
-                  [{ path: ['requires', 'capabilities', c.key], value: c.version }],
-                ]),
-              ),
-            undefined,
-            `on ${c.key}`,
-          ),
-        )}
-    </View>,
-  ];
-}
 
 /** The World card's block (`read` a root file's doc): a resource or attribute's new entry is
  * `newEntry`'s; a cartridge field naming a resource or attribute picks the root files' keys only. */

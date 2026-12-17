@@ -1,5 +1,5 @@
-// size: allow 550, one mocked /story serves the World tab, the root files and Turn on commerce's Add shop
-// The World tab and the World card's block (author/build/world.tsx, slices 6.1a-b): a resource's new
+// size: allow 650, one mocked /story serves the World tab, the root files and Turn on commerce's Add shop
+// The World tab and the World card's block (author/build/worldtab.tsx and world.tsx, slices 6.1a-b): a resource's new
 // entry as newEntry makes it, a cartridge field picking a root file's key, and a capability's Turn
 // on, after which Add…'s Mechanics offers its field.
 import assert from 'node:assert/strict';
@@ -13,6 +13,7 @@ Object.assign(globalThis, { localStorage: { getItem: () => null, setItem() {} } 
 await import('./build/Build.tsx'); // the app's registration of the def: and contents sheets
 const { WORDS } = await import('./build/form.tsx');
 const { WORDS: WORLD, matches, refs } = await import('./build/world.tsx');
+const { WORDS: TAB } = await import('./build/worldtab.tsx');
 const { refused, run } = await import('./build/roomedit.tsx');
 const { BUSY } = await import('./build/formwrite.ts');
 
@@ -45,6 +46,7 @@ let storyFiles: Record<string, string> = {}; // the /story's node files (the wor
 let storyBundled: Record<string, string> = {}; // the /story's area-bundled node files
 let storyNodes = [{ ref: 'r1', kind: 'room' }]; // the last good compile's nodes
 let storyEdges: { from: string; to: string; path: string }[] = []; // its edges: an item an NPC holds
+let storySaid: Record<string, object[]> = {}; // the compiler's diagnostics by node
 let stale: Promise<void> | undefined; // when set, the next write waits here, then is refused as stale
 const posts: { file: string; ops: { path: string[]; value?: unknown; delete?: true }[] }[] = [];
 /** The builder api: a /change lands in `files` (as write.ts writes it), so the next /story rereads it. */
@@ -67,6 +69,7 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
         graph: { nodes: storyNodes, edges: storyEdges },
         files: { ...storyFiles },
         bundled: storyBundled, // a fresh map per /story (load rereads on a new one); no root file
+        diagnostics: storySaid,
       },
     ];
   if (path === '/templates' || path.startsWith('/fights')) return [200, []];
@@ -193,7 +196,7 @@ test('Turn on commerce: one op at requires.capabilities.commerce, then npcs.shop
   };
   assert.ok('disabled' in (await shop()), 'greyed before');
   const c = await opened('contents');
-  await c.press(WORLD.tab);
+  await c.press(TAB.tab);
   const keys = (pre: string) =>
     c
       .shown()
@@ -217,6 +220,58 @@ test('Turn on commerce: one op at requires.capabilities.commerce, then npcs.shop
   ((storyFiles = {}), (storyEdges = []));
   const no = () => {};
   (files.set('resources.json', kept), story(api, no, no, no), await settle()); // reread for the next test
+});
+
+// break: the World tab offers every module the cartridge lacks again (Turn on ×45, audit F11.5), All modules… never
+// shows the rest, or a module turned on from it writes elsewhere
+test('the World tab offers commerce, which npcs.shop needs, and patrol only under All modules…', async (t) => {
+  const cart = structuredClone(files.get('cartridge.json'));
+  t.after(() => ((storyFiles = {}), files.set('cartridge.json', cart)));
+  const { commerce: _c, patrol: _p, ...on } = cart.requires.capabilities;
+  files.set('cartridge.json', { ...cart, requires: { capabilities: on } });
+  storyFiles = { 't@1:npc/n': 'npcs/n.json' }; // patrol owns only quests.patrol (allowed.ts OWNERS); no quest here
+  const no = () => {};
+  (story(api, no, no, no), await settle());
+  const c = await opened('contents');
+  if (!c.find('on ')) await c.press(TAB.tab);
+  const keys = () =>
+    c
+      .shown()
+      .filter((x) => String(x.key).startsWith('on '))
+      .map((x) => String(x.key));
+  assert.deepEqual(keys(), ['on commerce']);
+  await c.press('all modules');
+  assert.deepEqual(keys(), ['on commerce', 'on patrol']);
+  sent();
+  await c.press('on patrol');
+  assert.deepEqual(sent(), [['requires.capabilities.patrol', caps.patrol]]);
+});
+
+// break: a bundled member's kind (no file of its own) or a refused file's UNDECLARED_CAPABILITY (absent from the last
+// good compile) needs nothing, so its module hides under All modules…
+test("the World tab offers a bundled NPC's commerce and the patrol a refused file names", async (t) => {
+  const cart = structuredClone(files.get('cartridge.json'));
+  t.after(() => {
+    ((storyNodes = [{ ref: 'r1', kind: 'room' }]), (storySaid = {}));
+    files.set('cartridge.json', cart);
+  });
+  const { commerce: _c, patrol: _p, liquid: _l, ...on } = cart.requires.capabilities;
+  files.set('cartridge.json', { ...cart, requires: { capabilities: on } });
+  // in areas/a.json: storyFiles names none; it compiled before, so /story keeps its diagnostic
+  storyNodes = [{ ref: 't@1:npc/b', kind: 'npc' }];
+  storySaid = {
+    't@1:npc/b': [{ code: 'UNDECLARED_CAPABILITY', data: { capability: 'patrol' } }],
+  };
+  const no = () => {};
+  (story(api, no, no, no), await settle());
+  const c = await opened('contents');
+  if (!c.find('on ')) await c.press(TAB.tab);
+  if (c.find('all modules').props.accessibilityState?.expanded) await c.press('all modules'); // open from above
+  const keys = c.shown().filter((x) => String(x.key).startsWith('on '));
+  assert.deepEqual(
+    keys.map((x) => String(x.key)),
+    ['on commerce', 'on patrol'],
+  ); // liquid, needed by none, folded
 });
 
 // break: a resource field offers no keys, offers a room's, or takes a key no resources.json entry has
@@ -265,7 +320,7 @@ test('the World tab lists the world files; each sheet writes cap 3, fare 5 and o
   );
   await settle();
   const c = await opened('contents');
-  if (!c.find('on ')) await c.press(WORLD.tab);
+  if (!c.find('on ')) await c.press(TAB.tab);
   assert.deepEqual(
     c
       .shown()
