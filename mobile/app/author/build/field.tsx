@@ -165,18 +165,22 @@ const hint = (name: string, ruled = false) => (
  * moves (19.4). Not onLayout: RN-web fires it on first layout only, often before Build is on.
  * ponytail: native Text has no getBoundingClientRect, so its field keeps its own rows. */
 type Box = Partial<HTMLElement>;
-export const boxes = new Map<string, { n: Box; blank: boolean; label: boolean }>(); // page.ts's too
-const box = (key: string, blank: boolean, label: boolean) => (n: Box | null) =>
-  void (n ? boxes.set(key, { n, blank, label }) : boxes.delete(key));
+// by box, not key: two lines may draw one key, and one's unmount must not drop the other (loka-hcnlh.150)
+export const boxes = new Map<Box, { key: string; blank: boolean; label: boolean }>(); // page.ts's too
+const box = (key: string, blank: boolean, label: boolean) => {
+  let drawn: Box | undefined;
+  return (n: Box | null) =>
+    void (n ? boxes.set((drawn = n), { key, blank, label }) : boxes.delete(drawn!));
+};
 const under = (note: string) => <Text key="note" style={CAPTION}>{`\n${note}`}</Text>;
 /** Build is on: off it the lines are counted, not walked (their Text takes no focus). */
 export const building = () => !!hooks?.on();
 /** The lines a walk key steps through (page.ts), in page order: the unwritten ones, or every one
  * but a choice's label (its card's press is the card's). */
 export const walkable = (todoOnly: boolean) =>
-  [...boxes.values()]
-    .filter((b) => !b.label && (!todoOnly || b.blank))
-    .map((b) => b.n as HTMLElement)
+  [...boxes]
+    .filter(([, b]) => !b.label && (!todoOnly || b.blank))
+    .map(([n]) => n as HTMLElement)
     .sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1)); // 4: b follows a
 /** A phone has no Enter or Esc to read about: it shows these acts in place of the caption. */
 const coarse = () => globalThis.matchMedia?.('(pointer: coarse)').matches;
@@ -189,7 +193,8 @@ async function edit(h: Hooks, key: string, i = 0) {
   busy = true;
   const words = h.said.get(key) ?? '';
   const lone = lineOf(key, words, i) === words; // else a page's line i: its own box (`walk`)
-  const tall = boxes.get(lone ? key : `${key}\n${i}`)?.n.getBoundingClientRect?.().height;
+  const its = lone ? key : `${key}\n${i}`;
+  const tall = [...boxes].find(([, b]) => b.key === its)?.[0].getBoundingClientRect?.().height;
   const [status, at] = await Promise.resolve(h.scene?.(key))
     .then((s): [number, any] | Promise<[number, any]> =>
       s ? [200, s] : h.api(`/line?key=${enc(key)}&words=${enc(lineOf(key, words, i))}`),

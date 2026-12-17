@@ -2,7 +2,7 @@
 // 6.4) on a stand-in document: a double-click outside Build opens a line's field, the walk keys
 // step through Build's lines, and the Book's palette stays set as the --loka-<role> variables.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { beforeEach, test } from 'node:test';
 import { nodes } from '../book/__tests__/combat-book.test.ts'; // the React Native stand-ins
 import { color } from '../book/tokens.ts';
 
@@ -56,7 +56,7 @@ Object.assign(globalThis, {
   },
 });
 const { api, start } = await import('./build/page.ts');
-const { attach, changed, go, line, shut } = await import('./build/field.tsx');
+const { attach, boxes, changed, go, line, shut } = await import('./build/field.tsx');
 const { badge } = await import('./build/build.ts');
 const { strip } = await import('./build/source.ts');
 const seen = new Map([
@@ -77,6 +77,7 @@ attach({
   wrote() {},
 });
 const stop = start();
+beforeEach(() => boxes.clear()); // each test draws its own page: a line it leaves is not unmounted
 const tick = () => new Promise((r) => setTimeout(r));
 /** A page element as the browser hands it: an HTMLElement, a text field by its tag. */
 const el = (o: object) => Object.assign(new (globalThis as any).HTMLElement(), { tagName: 'P' }, o);
@@ -368,6 +369,30 @@ test("Checks' `here` counts the page's unwritten keys, recounted only when its l
   bound.forEach(([w]) => seen.delete(w));
   low.ref(box(0));
   strip.redraw = redraw;
+  on = false;
+});
+
+// Breaks (loka-hcnlh.150): two lines drawing one key sharing one box, so one's unmount drops the
+// key although the other, not redrawn (as a memoized line is not), still draws it: `here` stops
+// counting it and `]` skips it.
+test("a line's unmount leaves the key another line still draws counted and walked", async () => {
+  on = true;
+  const m = { placeholders: { 'room.hut.description': '' } };
+  const [gone, kept] = [line({ children: '~' }), line({ children: '~' })];
+  const twin = box(1);
+  gone.ref(box(0));
+  kept.ref(twin);
+  gone.ref(null); // `kept` is not drawn again, so its ref is not called again
+  repaint();
+  await tick();
+  assert.equal(badge(m, strip.drawn), 'Checks · 1 unwritten · 1 here');
+  focused = undefined;
+  listeners.get('keydown')!(key(']'));
+  assert.equal(focused, twin);
+  kept.ref(null);
+  repaint();
+  await tick();
+  assert.equal(badge(m, strip.drawn), 'Checks · 1 unwritten', 'the last line gone');
   on = false;
 });
 
