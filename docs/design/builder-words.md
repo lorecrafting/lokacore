@@ -161,6 +161,11 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 
 ## Added
 
+- `form.tsx` `item` (loka-hcnlh.158, audit F4.8): `` `Add ${one}` ``, was `Add item`; `<one>` is
+  the list's field made singular (`order.ts` `singular`: `steps` → `Add step`, `offers` → `Add
+  offer`, `allies` → `Add ally`). A list item's head is its tag, name, title or named definition
+  (`narrate`, `wait`, an offer's item key), was its index. Rule: [Book UI, Build: the Rules
+  block](../system/book-ui.md#author-mode-dev-only).
 - `cutscene.tsx` `WORDS` (loka-hcnlh.155): a scene step's sentence head, `Narrate:`, `Wait for
   Continue`, `End`, `Choice:`, `Show the picked option` (`narrate`, `await_ack`, `end`, `choice`,
   `branch`); `Change` (a step's type picks), `Add step`, `Advanced` (the folded control and raw

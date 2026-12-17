@@ -14,6 +14,7 @@ import {
 import { drop } from '../../../../kernel/ts/play/drop.ts';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink, inRow } from './build.ts';
+import { journaled } from './page.ts';
 import type { Hooks } from './field.tsx';
 import { focusing, id, type At } from './formwrite.ts';
 import { referredBy } from './find.tsx';
@@ -22,12 +23,6 @@ import { act, greyed, pressing } from './sheet.tsx';
 
 // placeholders: the owner writes these words
 const WORDS = {
-  door: 'Door',
-  lock: 'Lock',
-  barred: (key: string) => `already has ${key}`,
-  oneWayOnly: 'one-way: no way back',
-  oneWay: 'One-way',
-  unlink: 'Remove',
   grow: (dir: string) => `＋ ${dir}`,
   drop: (key: string, refs?: number) =>
     refs === undefined ? `Delete ${key}` : `Delete ${key} · ${WORDS.refs(refs)}`,
@@ -71,8 +66,33 @@ export const io: Io = {
     return status === 200 ? json : Promise.reject(new Error(`${file}: not found`));
   },
 };
+/** The running gesture's writes so far: each answered one shows the Undo chip at once, kept for the
+ * reload a write's compile may bring before the next (loka-hcnlh.164); `made` until a put-back. */
+let now: { ids: number[]; what: string; made: boolean } | undefined;
 // ponytail: one editor per page; its Undo history and freeKey's handed-out keys end with a reload
-export const ed = editor(io);
+export const ed = editor({
+  ...io,
+  post: async (route, sent) => {
+    const r = await io.post(route, sent).catch(async (e) => {
+      // a cut call that landed is newest in the journal: the chip would put back only part of it;
+      // an unread journal (the reload cut it too) leaves the chip for the reloaded page's kept()
+      if (now?.ids.length && (await journaled(api!, now.ids)) === false) written();
+      throw e;
+    }); // its written() forgets the last gesture's chip first
+    if (r.ok && now) now.made = route !== 'undo'; // a refusal's put-back: nothing of it is left
+    if (r.ok && now?.made && r.told) {
+      now.ids.push((r.told as { id: number }).id); // a lost body has no id: Recent still lists it
+      try {
+        saved([...now.ids], now.what);
+      } catch (e) {
+        // storage missing or full: no chip, and the gesture's writes are not put back for it
+        if (!/^(ReferenceError|QuotaExceededError|SecurityError)$/.test((e as Error)?.name))
+          throw e;
+      }
+    }
+    return r;
+  },
+});
 
 export function wire(a: Hooks['api'] | undefined, then: () => void, shut: (id: string) => void) {
   api = a;
@@ -80,7 +100,7 @@ export function wire(a: Hooks['api'] | undefined, then: () => void, shut: (id: s
   close = shut;
 }
 
-/** Build.tsx's Undo chip: shown after each gesture that wrote. */
+/** Build.tsx's Undo chip: shown as each of a gesture's writes answers, naming them all so far. */
 export const onSaved = (chip: (ids: number[], what: string) => void) => void (saved = chip);
 /** A gesture still writing, and the last refusal: Build's chip waits on the one and shows the other. */
 export const running = () => busy;
@@ -109,19 +129,17 @@ export async function run(
   busy = true;
   said = '';
   let wrote = false;
+  now = { ids: [], what, made: false };
   ran = (async () => {
-    const was = ed.undoable();
     try {
       const why = await go();
       if (typeof why === 'string') said = why;
-      else {
-        wrote = true;
-        if (ed.undoable() > was) saved(ed.last(), what);
-      }
+      else wrote = true;
     } catch (e) {
       said = (e as Error).message;
     } finally {
       busy = false;
+      now = undefined;
       after();
     }
   })();
@@ -146,31 +164,6 @@ export const refusal = () =>
       {said}
     </Text>
   ) : null;
-
-/** An exit's actions: Door and Lock (a new closed or locked barrier on both faces; greyed where
- * mapedit `barrier` refuses), One-way (drops the way back) and Delete (both legs). */
-export const exitActs = (r: MapRoom, dir: string, rooms: MapRoom[], nodes: Node[]) => {
-  const e = r.exits.find((x) => x.dir === dir);
-  const there = rooms.find((x) => x.key === e?.to);
-  const why = e?.barrier
-    ? WORDS.barred(e.barrier)
-    : there?.exits.some((x) => x.dir === BACK[dir] && x.to === r.key)
-      ? ''
-      : WORDS.oneWayOnly;
-  const bar = (label: string, locked: boolean) =>
-    why
-      ? greyed(label, locked ? '' : why, label) // the reason once, on Door
-      : act(label, () => {
-          const key = freeKey('barrier', 'barrier', nodes, []);
-          void run(() => ed.barrier(r, dir, rooms, key, locked));
-        });
-  return [
-    bar(WORDS.door, false),
-    bar(WORDS.lock, true),
-    act(WORDS.oneWay, () => void run(() => ed.oneWay(r, dir, rooms))),
-    act(WORDS.unlink, () => void run(() => ed.unlink(r, dir, rooms))),
-  ];
-};
 
 /** A new room's `def:` sheet, opened on top with its `name` field taking the reload's autofocus (F3.4). */
 export const openNamed = (file: string | undefined, open: (id: string) => void) =>
@@ -215,9 +208,7 @@ export function addHere(r: MapRoom, nodes: Node[], held: Template[], open: (id: 
   );
 }
 
-/** Adds to room `r` a new `dir` (or a child of template `up`), its words `~`, its sheet opened first:
- * the first write's compile can reload the Book before the second answers, and the reload keeps only
- * the sheets already open (loka-hcnlh.161). A refusal closes it again; a call the reload cuts does not. */
+/** Adds to room `r` a new `dir` (or a child of template `up`), its words `~`, its sheet kept open. */
 export const addTo = (
   r: MapRoom,
   dir: Template['dir'],
@@ -228,16 +219,27 @@ export const addTo = (
 ) =>
   run(async () => {
     const taken = held.filter((t) => t.dir === dir).map((t) => t.key);
-    const key = up
-      ? childKey(dir, up, nodes, taken)
-      : freeKey(nodeOf(dir), nodeOf(dir), nodes, taken);
-    const [sheet, was] = [`${nodeOf(dir)}:${key}`, ed.undoable()];
-    open(sheet);
-    await ed.made(r, dir, key, up).catch((e) => {
-      if (ed.undoable() === was) close(sheet); // nothing kept (refused, or unsent); a call the reload cut kept it
-      throw e;
-    });
+    const n = nodeOf(dir);
+    const key = up ? childKey(dir, up, nodes, taken) : freeKey(n, n, nodes, taken);
+    await keptOpen(open, `${n}:${key}`, () => ed.made(r, dir, key, up));
   });
+
+/** Opens sheet `id` before `write`'s calls, which a reload (a write's compile) may split: it keeps only open
+ * sheets (loka-hcnlh.161, .163). Closed when nothing was made (refused, unsent), not when a call was cut
+ * or its answer lost (.164); swapped for `real`'s sheet when the write made another. Within run(). */
+export async function keptOpen<T>(
+  open: (id: string) => void,
+  id: string,
+  write: () => Promise<T>,
+  real: (made: T) => string = () => id, // the sheet `write` made, when it is not the guessed `id`
+) {
+  open(id);
+  const made = await write().catch((e) => {
+    if (!now?.made) close(id);
+    throw e;
+  });
+  if (real(made) !== id) (close(id), open(real(made)));
+}
 
 /** Deletes `key` from `file`, asking in sheet `shut` for the other files it takes; once it is
  * gone, `shut` and the key's other sheets close (the foot's Delete, and the palette's). */
