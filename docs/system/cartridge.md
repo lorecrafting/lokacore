@@ -586,8 +586,10 @@ text key goes (root files too), `zone` and `zones`, and
 judge, and they do not check references, bundle-member keys against file stems, or the
 `resources` and `attributes` entries beyond being objects, or a behaviour's rule bodies beyond
 being objects (they hold parameter markers). A `description` is the field help Build shows, in
-plain words; a node's spec cite (`NN §M`, `ADR-NNNN`) is its `$comment`, an annotation validators
-ignore, which the System pages' graph (`bin/system_graph.exs`) reads beside the description.
+plain words; a definition's spec cite (`NN §M`, `ADR-NNN`) is its `$comment`, an annotation
+validators ignore, which a source definition keeps from its `protocol/` one. The System pages'
+graph (`bin/system_graph.exs`) reads a `protocol/` definition's `$comment` beside its description
+and links each `NN §M`.
 
 ## Artifact and loader
 
