@@ -4,7 +4,10 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { elapsedHost } from '../../authority/local-story/__tests__/elapsed-host.test.ts';
+import {
+  elapsedBundle,
+  elapsedHost,
+} from '../../authority/local-story/__tests__/elapsed-host.test.ts';
 import { nodes } from '../book/__tests__/combat-book.test.ts'; // the React Native stand-ins
 import { BUILD } from './build/build.ts';
 import { flat } from './build/linekey.ts';
@@ -29,7 +32,9 @@ Object.assign(globalThis, {
     if (path === '/__author/story')
       return { status: 200, json: async () => ({ map: [LANDING], files: FILES }) };
     sent.push(path.split('?')[0]);
-    const at = path.startsWith('/__author/line?key=npc.bram.room&') && BRAM_AT; // the room line's source
+    const at = // the room line's source, found by its key and the words the Book drew
+      path === `/__author/line?key=npc.bram.room&words=${encodeURIComponent(BRAM_AT.words)}` &&
+      BRAM_AT;
     return { status: 200, json: async () => at || null };
   },
 });
@@ -41,7 +46,34 @@ const api = async (path: string): Promise<[number, any]> => {
   return [r.status, await r.json()];
 };
 
-const host = elapsedHost(); // 18:00 at the ferry landing: Bram and the lantern are drawn
+// The sampler with Mira beside Bram, so one sentence names two people: 18:00 at the ferry landing,
+// Bram, Mira and the lantern are drawn.
+const c = JSON.parse(elapsedBundle().canonical);
+const bram = c.npcs['ferry_sampler@0.0.1:npc/bram'];
+const mira = {
+  ...bram,
+  key: 'mira',
+  keywords: ['mira'],
+  name: 'npc.mira.short',
+  room_line: 'npc.mira.room',
+};
+delete mira.daily_schedule;
+c.npcs['ferry_sampler@0.0.1:npc/mira'] = mira;
+Object.assign(c.text, { 'npc.mira.short': 'Mira', 'npc.mira.room': '[Mira] mends a net.' });
+// The kernel's canonical text (keys in ordinal order, no whitespace), so its content hash holds.
+const canon = (v: any): string =>
+  Array.isArray(v)
+    ? `[${v.map(canon)}]`
+    : v && typeof v === 'object'
+      ? `{${Object.keys(v)
+          .sort()
+          .map((k) => `${JSON.stringify(k)}:${canon(v[k])}`)}}`
+      : JSON.stringify(v);
+const canonical = canon(c);
+const host = elapsedHost(undefined, undefined, {
+  canonical,
+  sha256: createHash('sha256').update(canonical).digest('hex'),
+});
 const { game } = host;
 const ref = (kind: string, key: string) => ({
   cartridge_id: 'ferry_sampler',
@@ -59,6 +91,12 @@ const CANON = {
       key: 'bram',
       name: 'npc.bram.short',
       room_line: 'npc.bram.room',
+      room: LANDING_AT,
+    },
+    'ferry_sampler@0.0.1:npc/mira': {
+      key: 'mira',
+      name: 'npc.mira.short',
+      room_line: 'npc.mira.room',
       room: LANDING_AT,
     },
     'ferry_sampler@0.0.1:npc/shade': {
@@ -188,7 +226,8 @@ test("the room's title has one line per hidden thing, with its reason; the Room 
 });
 
 // Breaks (F5.3): a person's or item's room line not drawn right after the sentence that names it in
-// Build, drawn inside that sentence (PM ruling 2026-12-16: the sentence stays whole), drawn out of
+// Build, drawn inside that sentence (PM ruling 2026-12-16: the sentence stays whole) or out of the
+// sentence's order (Bram's line after Mira's), the field asking /line without its drawn words, drawn out of
 // Build (the player's Book never draws one), an unwritten room line drawing its `~` instead of Build's
 // unwritten hint or a partly written one its `~` instead of a gap, or a press on it not opening its
 // field in place, after the sentence.
@@ -199,8 +238,14 @@ test("in Build each thing's room line draws after its sentence and edits in plac
       .filter(Boolean);
   const after = (name: string) => labels()[labels().indexOf(name) + 1];
   const words = (w: string) => page().some((n) => flat(n.props?.children).includes(w));
-  // the words as ferry_sampler's text.json writes them
-  assert.equal(after('Bram the ferryman, open'), '[Bram] the ferryman is here., edit');
+  // the words as text.json writes them: one sentence names Bram then Mira, their lines follow in that order
+  const i = labels().indexOf('Bram the ferryman, open');
+  assert.deepEqual(labels().slice(i, i + 4), [
+    'Bram the ferryman, open',
+    'Mira, open',
+    '[Bram] the ferryman is here., edit',
+    '[Mira] mends a net., edit',
+  ]);
   assert.equal(after('A brass lantern, open'), 'A [brass lantern] sits on a coil of rope., edit');
   const read = (e: any): string =>
     // the page's words as drawn, each component drawn
@@ -212,16 +257,18 @@ test("in Build each thing's room line draws after its sentence and edits in plac
           ? read(e.type(e.props))
           : read(e?.props?.children ?? []);
   assert.ok(
-    read(page()[0]).includes('Bram the ferryman is here.[Bram] the ferryman is here.'),
+    read(page()[0]).includes(
+      'Bram the ferryman and Mira are here.[Bram] the ferryman is here.[Mira] mends a net.',
+    ),
     'a room line drawn inside the sentence',
   );
 
   overlay['npc.bram.room'] = '~';
-  const [blank, tilde] = [after('Bram the ferryman, open'), words('~')];
+  const [blank, tilde] = [after('Mira, open'), words('~')];
   delete overlay['npc.bram.room'];
   assert.deepEqual([blank, tilde], ['Unwritten room, edit', false]);
   overlay['npc.bram.room'] = '[Bram] waits by ~ the rope.';
-  const [part, partTilde] = [after('Bram the ferryman, open'), words('~')];
+  const [part, partTilde] = [after('Mira, open'), words('~')];
   delete overlay['npc.bram.room'];
   assert.deepEqual([part, partTilde], ['[Bram] waits by ~ the rope., edit', false]);
 

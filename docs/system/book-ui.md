@@ -1472,7 +1472,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - Labels here are placeholder words, the owner's to replace.
 - **Build: ghost lines and See as…** (slice 2.5, [builder mode §4.5](../rnd/in-game-builder-mode-2026-11-19.md)).
   Looks: [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
-  - **Ghost lines** (Build only; the one Build exception to the
+  - **Ghost lines** (Build only; with room lines below, Build's exceptions to the
     [room page anatomy](#room-page-anatomy)). On the room page, after the title and before the
     description, each person, item, description variant, detail action or way into a dialogue
     that this room holds and the page does not show is one line: `<words> · <reason>`, the reason
@@ -1488,7 +1488,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     presence sentence) stays whole: after it, each thing it links has its room line as a
     ghost-style line of its own, in the sentence's order (PM ruling 2026-12-16). A thing drawn on
     a line of its own would have its room line directly under its name; no Book line draws one so
-    today. A press opens that thing's line's field in
+    today. A carried thing has none, nor does a name that also names a thing someone in the room
+    holds or wears (a Look page's "Bram carries a rope." draws no room line). A press opens that thing's line's field in
     place, as on any Build line; an unwritten one reads as Build's other unwritten lines (never
     `~`). Leaving Build removes them.
   - **Room sheet ghosts.** On the Room sheet of the page's own room, after the exit rows, every
