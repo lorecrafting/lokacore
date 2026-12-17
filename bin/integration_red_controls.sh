@@ -871,12 +871,13 @@ git checkout -q docs/ROADMAP.md; mp roadmap-unedited OPEN 0 0 1 - 'pr '
 
 # --- beads_checkpoint.sh -------------------------------------------------------------------
 # A main clone of a bare origin; stub br's merge appends $BC_ROW (the local write) to the export. Break:
-# a machine path, a non-main checkout, an unpushed local commit, another dirty tracked file or a failed
-# pull is still committed or pushed; main's export row or the local row is lost; a rejected push exits
-# 0 or keeps its commit; the happy path does not reach origin.
+# a machine path, a non-main checkout, an unpushed local commit or a failed pull is still committed or
+# pushed; another dirty or staged file refuses the run, is committed or is changed (loka-lzrm4); main's
+# export row or the local row is lost; a rejected push exits 0 or keeps its commit; the happy path does
+# not reach origin.
 printf '#!/bin/sh\n[ "$*" = "sync --merge" ] && echo "$BC_ROW" >> .beads/issues.jsonl\n' > "$tmp/mp/br"; chmod +x "$tmp/mp/br"
 O=$(mktemp -d); git init -q --bare -b main "$O"; R=$(mktemp -d); cd "$R"; git clone -q "$O" . 2>/dev/null; git checkout -qb main
-mkdir -p bin/lib docs .beads; cp "$bin/beads_checkpoint.sh" "$bin/check_beads_export.py" bin/; cp "$bin/lib/beads_sync.sh" bin/lib/; echo h > docs/HANDOFF.md
+mkdir -p bin/lib docs .beads; cp "$bin/beads_checkpoint.sh" "$bin/check_beads_export.py" bin/; cp "$bin/lib/beads_sync.sh" bin/lib/; echo h > docs/HANDOFF.md; echo n > docs/notes.md
 echo '{"id":"a","title":"one"}' > .beads/issues.jsonl; git add . && git commit -qm base && git push -q origin main
 bc() { # <case> <row> <want-rc> <origin-must-hold or ->
   rc=0; BC_ROW=$2 PATH="$tmp/mp:$PATH" capped sh bin/beads_checkpoint.sh > "$tmp/mp/out" 2>&1 || rc=$?
@@ -886,7 +887,10 @@ bc() { # <case> <row> <want-rc> <origin-must-hold or ->
 }
 bc ok '{"id":"c","title":"two"}' 0 '"two"'
 bc machine-path '{"id":"a","title":"/Users/x/y"}' 1 -
-echo x > docs/x; git add docs/x; bc dirty '{"id":"a","title":"bad"}' 1 -; git reset -q; rm docs/x
+echo dirty > docs/notes.md; echo x > docs/x; git add docs/x; echo h3 > docs/HANDOFF.md; bc dirty '{"id":"f","title":"beside"}' 0 '"beside"'
+[ "$(git --git-dir="$O" show --name-only --format= main | tr '\n' ' ')" = '.beads/issues.jsonl docs/HANDOFF.md ' ] || bad 'beads_checkpoint dirty: committed a path other than its two'
+[ "$(git status --porcelain | tr '\n' ' ')" = ' M docs/notes.md A  docs/x ' ] && grep -qx dirty docs/notes.md || bad 'beads_checkpoint dirty: changed the dirty or staged file'
+git reset -q; rm docs/x; git checkout -q docs/notes.md
 git checkout -qb x; bc not-main '{"id":"a","title":"bad"}' 1 -; git checkout -q main
 git clone -q "$O" "$R.o" 2>/dev/null; (cd "$R.o" && echo '{"id":"b","title":"main"}' >> .beads/issues.jsonl && git commit -qam m && git push -q origin main)
 bc main-changed '{"id":"d","title":"local"}' 0 '"local"'; git --git-dir="$O" show main:.beads/issues.jsonl | grep -q '"main"' || bad 'beads_checkpoint main-changed: main row lost'
@@ -895,10 +899,10 @@ git --git-dir="$O" log main | grep -q local && bad 'beads_checkpoint ahead: push
 (cd "$R.o" && git pull -q --ff-only origin main && echo n > docs/n.md && git add docs/n.md && git commit -qm n && git push -q origin main); echo z > docs/n.md; h=$(git rev-parse HEAD)
 bc pull-fail '{"id":"a","title":"bad"}' 1 -; [ "$(git rev-parse HEAD)" = "$h" ] || bad 'beads_checkpoint pull-fail: committed after a failed pull'; rm docs/n.md
 printf '#!/bin/sh\nexit 1\n' > "$O/hooks/pre-receive"; chmod +x "$O/hooks/pre-receive"
-git pull -q --ff-only origin main; h=$(git rev-parse HEAD); echo h2 > docs/HANDOFF.md; rc=0; BC_ROW='{"id":"e","title":"three"}' PATH="$tmp/mp:$PATH" capped sh bin/beads_checkpoint.sh > "$tmp/mp/out" 2>&1 || rc=$?
+git pull -q --ff-only origin main; h=$(git rev-parse HEAD); echo h2 > docs/HANDOFF.md; echo x > docs/x; git add docs/x; rc=0; BC_ROW='{"id":"e","title":"three"}' PATH="$tmp/mp:$PATH" capped sh bin/beads_checkpoint.sh > "$tmp/mp/out" 2>&1 || rc=$?
 [ "$rc" = 1 ] && [ "$(git rev-parse HEAD)" = "$h" ] && grep -q three .beads/issues.jsonl && grep -qx h2 docs/HANDOFF.md && grep -q 'rerun bin/beads_checkpoint.sh' "$tmp/mp/out" \
-  || { bad "beads_checkpoint push-rejected: exit $rc, commit kept or files lost"; sed 's/^/  /' "$tmp/mp/out"; }
-rm "$O/hooks/pre-receive"; git checkout -q -- .beads/issues.jsonl
+  && [ "$(git diff --cached --name-only)" = docs/x ] || { bad "beads_checkpoint push-rejected: exit $rc, commit kept, files lost or the staged file unstaged"; sed 's/^/  /' "$tmp/mp/out"; }
+rm "$O/hooks/pre-receive"; git checkout -q -- .beads/issues.jsonl; git reset -q; rm docs/x
 bc push-rerun '{"id":"e","title":"three"}' 0 '"three"'
 
 # --- ci_fail.sh --------------------------------------------------------------------------------
