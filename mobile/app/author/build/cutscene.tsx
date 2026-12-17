@@ -50,7 +50,7 @@ export function cutscene(at: At, root: Obj, doc: Obj, file: string) {
     cut,
     own ? steps(inner, props.steps, doc.steps) : null,
     field({ ...inner, claim }, [], s.branches[i], doc),
-    advanced(inner, s.branches, props, doc, plays),
+    advanced(inner, s.branches, props, doc, plays && doc.control === 'modal'), // a dream's credit, quest
   ];
 }
 
@@ -118,12 +118,12 @@ function sentence(at: At, path: Step[], branch: Obj, value: unknown, words: Reac
   return block(at, path, node, value, false, () => null, [words, field(at, path, node, value)]);
 }
 
-/** Advanced, folded: the scene's control (modal, presentation only) and, when Plays when is not
- * drawn, its raw `on`; open while a Checks refusal points inside it (aimAt opens only path folds). */
-function advanced(at: At, branches: Obj[], props: Props, doc: Obj, plays: boolean) {
+/** Advanced, folded: the scene's control (modal, presentation only) and, unless Plays when owns all
+ * of it (a modal scene), its raw `on`; open while a Checks refusal points inside it (aimAt opens only path folds). */
+function advanced(at: At, branches: Obj[], props: Props, doc: Obj, owned: boolean) {
   const key = id(at, ['+advanced']);
   const aimed = (f: string) => aim.key.startsWith(id(at, [f]).slice(0, -1)); // `<file>:["f"`, or under it
-  const open = opened.has(key) || aimed('control') || (!plays && aimed('on'));
+  const open = opened.has(key) || aimed('control') || (!owned && aimed('on'));
   return [
     side(
       [],
@@ -135,7 +135,7 @@ function advanced(at: At, branches: Obj[], props: Props, doc: Obj, plays: boolea
           <View key={`${key} control`} {...aiming(id(at, ['control']), {})}>
             {picker(at, [], branches, doc)}
           </View>,
-          plays ? null : block(at, ['on'], props.on, doc.on, false),
+          owned ? null : block(at, ['on'], props.on, doc.on, false),
         ]
       : []),
   ];

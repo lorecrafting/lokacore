@@ -43,7 +43,7 @@
                 "entered": {"description":"Start the first time the player enters this room (play beginning in it is not entering it).",
                   "$ref": "identity.schema.json#/$defs/DefinitionRef"
                 },
-                "entered_area": {"description":"Start the first time the player enters any room of this area (play beginning in it is not entering it).",
+                "entered_area": {"description":"Start the first time the player walks into any room of this area, from another of its rooms too (the room play begins in is not walked into).",
                   "$ref": "action.schema.json#/$defs/Key"
                 },
                 "rooms": {"description":"The area's rooms; the compiler writes them.",

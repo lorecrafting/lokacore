@@ -10759,7 +10759,7 @@
                 },
                 "entered_area": {
                   "$ref": "#/$defs/Key",
-                  "description": "Start the first time the player enters any room of this area (play beginning in it is not entering it)."
+                  "description": "Start the first time the player walks into any room of this area, from another of its rooms too (the room play begins in is not walked into)."
                 },
                 "outcome": {
                   "$ref": "#/$defs/Key",
@@ -14017,7 +14017,7 @@
                 },
                 "entered_area": {
                   "$ref": "#/$defs/Key",
-                  "description": "Start the first time the player enters any room of this area (play beginning in it is not entering it)."
+                  "description": "Start the first time the player walks into any room of this area, from another of its rooms too (the room play begins in is not walked into)."
                 },
                 "outcome": {
                   "$ref": "#/$defs/Key",
