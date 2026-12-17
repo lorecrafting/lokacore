@@ -87,13 +87,13 @@ test("Add's room rows make a person or item in the Book's room, and grey out wit
 });
 
 // Breaks: Conversation or Shop for the wrong person (the oldest, not the newest on the stack), Shop
-// not opening the person's Fields with Add mechanic… open, or either pressable with no person open
+// not opening the person's Fields with Add… open, or either pressable with no person open
 // (a Conversation from Contents' New would bind the world's first person as its speaker).
 test('Conversation and Shop are for the newest person sheet; without one both grey out', async () => {
-  const menu = id({ file: 'npcs/hen.json' } as never, ['+mechanic']);
+  const menu = id({ file: 'npcs/hen.json' } as never, ['+']);
   opened.delete(menu);
   await press('Shop', 'hall', ['npc:cat', 'room:hall', 'npc:hen', 'def:x']);
-  assert.ok(opened.has(menu), 'the Add mechanic… menu is shut');
+  assert.ok(opened.has(menu), 'the Add… menu is shut');
   assert.deepEqual(opens, ['def:npcs/hen.json']);
   await press('Conversation', 'hall', ['npc:cat', 'npc:hen']);
   assert.deepEqual(posts[1][1].ops[0], { path: ['npc'], value: 'hen' });
@@ -117,9 +117,9 @@ test('Cutscene and Rule make their kind; More… asks Build for Contents', async
   assert.equal(mores, 1);
 });
 
-// Breaks (audit F8.1): the Person sheet's Shop missing or not opening Add mechanic… on its file.
-test("the Person sheet's Shop opens its Fields with Add mechanic… open", async () => {
-  const menu = id({ file: 'npcs/hen.json' } as never, ['+mechanic']);
+// Breaks (audit F8.1): the Person sheet's Shop missing or not opening Add… on its file.
+test("the Person sheet's Shop opens its Fields with Add… open", async () => {
+  const menu = id({ file: 'npcs/hen.json' } as never, ['+']);
   opened.delete(menu);
   opens.length = 0;
   for (let i = 0; i < 3; i++) (sheets.npc.body('hen'), await settle());

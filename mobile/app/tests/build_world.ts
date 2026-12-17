@@ -216,11 +216,11 @@ test('an item is added to the room, then put on the person', CASE, async () => {
   await sheet(p).getByRole('heading', { name: 'item_1', exact: true }).waitFor();
 });
 
-// Breaks: Add mechanic… shop not seeding an offer of what the person holds, priced in the resource;
+// Breaks: Add…'s Mechanics shop not seeding an offer of what the person holds, priced in the resource;
 // Trade not selling it for that price.
 test('a shop is made with an offer and bought from in play', CASE, async () => {
   await opened('npcs/npc_1.json');
-  await sheet(p).getByRole('button', { name: 'Add mechanic…' }).click();
+  await sheet(p).getByRole('button', { name: 'Add…', exact: true }).last().click(); // the root's, after any nested one
   await wrote(
     () => button(/^shop, needs/).click(),
     () => !!yard('npcs/npc_1.json').shop,
