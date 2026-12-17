@@ -143,6 +143,7 @@ defmodule Loka.Content.Scenes do
       is_map_key(on, "quest") -> "quest"
       is_map_key(on, "start") -> "start"
       is_map_key(on, "entered") -> "entered"
+      is_map_key(on, "entered_area") -> "entered_area"
       true -> "story_point"
     end
   end
@@ -150,9 +151,9 @@ defmodule Loka.Content.Scenes do
   defp valid_source?(on, kind) do
     placed = Enum.count(~w(room detail), &is_map_key(on, &1))
 
-    Enum.count(~w(action quest story_point start entered), &is_map_key(on, &1)) == 1 and
-      (kind in ~w(start entered) or is_map_key(on, "outcome")) and
-      (kind != "entered" or map_size(on) == 1) and
+    Enum.count(~w(action quest story_point start entered entered_area), &is_map_key(on, &1)) == 1 and
+      (kind in ~w(start entered entered_area) or is_map_key(on, "outcome")) and
+      (kind not in ~w(entered entered_area) or map_size(Map.delete(on, "rooms")) == 1) and
       (kind != "action" or
          (placed == 2 and on["outcome"] == "success"))
   end
@@ -170,7 +171,7 @@ defmodule Loka.Content.Scenes do
       start_match(rel, steps, on, action, room)
   end
 
-  defp start_ref(_, _, _, "start", _, _), do: []
+  defp start_ref(_, _, _, kind, _, _) when kind in ~w(start entered_area), do: []
 
   defp start_ref(rel, steps, on, "entered", m, defs),
     do: reference(rel, steps ++ ["on"], {"entered", "room"}, on, m, defs)
@@ -275,17 +276,19 @@ defmodule Loka.Content.Scenes do
           })
       )
 
+  # Scenes collide on a shared start; an area scene starts on each of its rooms (loka-hcnlh.153).
   defp duplicates(scenes) do
     scenes
-    |> Enum.group_by(fn {_, _, s} ->
-      case s["on"] do
-        %{"rest" => rest} -> {"rest", rest["room"], rest["detail"]}
-        %{"start" => _} -> "start"
-        on -> on
-      end
-    end)
+    |> Enum.flat_map(fn {_, _, s} = site -> for id <- starts_on(s["on"]), do: {id, site} end)
+    |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
     |> Enum.flat_map(fn {_, sites} -> colliding(sites) end)
+    |> Enum.uniq()
   end
+
+  defp starts_on(%{"rest" => rest}), do: [{"rest", rest["room"], rest["detail"]}]
+  defp starts_on(%{"start" => _}), do: ["start"]
+  defp starts_on(%{"rooms" => rooms}), do: Enum.map(rooms, &%{"entered" => &1})
+  defp starts_on(on), do: [on]
 
   defp colliding([_]), do: []
 

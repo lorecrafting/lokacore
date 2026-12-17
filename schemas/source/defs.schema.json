@@ -10743,7 +10743,7 @@
             "extends": { "$ref": "#/$defs/Key" },
             "on": {
               "additionalProperties": false,
-              "description": "What starts the scene: a story point reached, a quest outcome, a scripted action's success, the player entering a room, or `start` (an opening scene, started at world creation, without outcome); an action start names the scripted action's room and detail.",
+              "description": "What starts the scene: a story point reached, a quest outcome, a scripted action's success, the player entering a room or any room of an area, or `start` (an opening scene, started at world creation, without outcome); an action start names the scripted action's room and detail.",
               "properties": {
                 "action": {
                   "$ref": "#/$defs/partial.DefinitionRef",
@@ -10756,6 +10756,10 @@
                 "entered": {
                   "$ref": "#/$defs/partial.DefinitionRef",
                   "description": "Start the first time the player enters this room (play beginning in it is not entering it)."
+                },
+                "entered_area": {
+                  "$ref": "#/$defs/Key",
+                  "description": "Start the first time the player walks into any room of this area, from another of its rooms too (the room play begins in is not walked into)."
                 },
                 "outcome": {
                   "$ref": "#/$defs/Key",
@@ -13977,6 +13981,11 @@
                       "required": [
                         "entered"
                       ]
+                    },
+                    {
+                      "required": [
+                        "entered_area"
+                      ]
                     }
                   ]
                 }
@@ -13992,7 +14001,7 @@
                   "outcome"
                 ]
               },
-              "description": "What starts the scene: a story point reached, a quest outcome, a scripted action's success, the player entering a room, or `start` (an opening scene, started at world creation, without outcome); an action start names the scripted action's room and detail.",
+              "description": "What starts the scene: a story point reached, a quest outcome, a scripted action's success, the player entering a room or any room of an area, or `start` (an opening scene, started at world creation, without outcome); an action start names the scripted action's room and detail.",
               "properties": {
                 "action": {
                   "$ref": "#/$defs/DefinitionRef",
@@ -14005,6 +14014,10 @@
                 "entered": {
                   "$ref": "#/$defs/DefinitionRef",
                   "description": "Start the first time the player enters this room (play beginning in it is not entering it)."
+                },
+                "entered_area": {
+                  "$ref": "#/$defs/Key",
+                  "description": "Start the first time the player walks into any room of this area, from another of its rooms too (the room play begins in is not walked into)."
                 },
                 "outcome": {
                   "$ref": "#/$defs/Key",

@@ -199,6 +199,84 @@ defmodule Loka.ContentScenesTest do
               ]}
   end
 
+  # Breaks (loka-hcnlh.153): an `entered_area` scene refused, its rooms not written, unsorted,
+  # unexpanded or taken from outside the area, an unknown area or an outcome beside it admitted,
+  # a source `rooms` without an area admitted, or an area scene beside a scene of one of its rooms.
+  test "an area scene starts on its area's rooms, written by the compiler", %{tmp_dir: dir} do
+    s = Map.put(src("scenes/bell_rung.json"), "on", %{"entered_area" => "shore"})
+    id = %{"cartridge_id" => "scene_sampler", "cartridge_version" => "0.0.1", "kind" => "room"}
+    ref = &Map.put(id, "key", &1)
+
+    # `rooms` moves those sampler rooms into areas/shore/
+    area = fn name, rooms, files ->
+      at = Path.join(dir, name)
+      File.cp_r!(@src, at)
+      File.mkdir_p!(Path.join(at, "areas/shore/rooms"))
+
+      for r <- rooms,
+          do:
+            File.rename!(
+              Path.join(at, "rooms/#{r}.json"),
+              Path.join(at, "areas/shore/rooms/#{r}.json")
+            )
+
+      for {rel, value} <- files, do: File.write!(Path.join(at, rel), JSON.encode!(value))
+      Loka.Content.compile(at)
+    end
+
+    on = &JSON.decode!(&1)["cartridge"]["scenes"]["scene_sampler@0.0.1:scene/bell_rung"]["on"]
+    both = ~w(village_green ferry_landing)
+
+    assert {:ok, out, []} = area.("both", both, %{"scenes/bell_rung.json" => s})
+    rooms = [ref.("ferry_landing"), ref.("village_green")]
+    assert on.(out) == %{"entered_area" => "shore", "rooms" => rooms}
+
+    assert {:ok, out, []} = area.("one", ~w(village_green), %{"scenes/bell_rung.json" => s})
+    assert on.(out) == %{"entered_area" => "shore", "rooms" => [ref.("village_green")]}
+
+    for {name, on, path, code, data} <- [
+          {"unknown", %{"entered_area" => "nowhere"}, ".on.entered_area", "UNRESOLVED_REFERENCE",
+           %{"target" => "nowhere"}},
+          {"outcome", %{"entered_area" => "shore", "outcome" => "carry"}, ".on",
+           "SCHEMA_VIOLATION", %{}}
+        ] do
+      assert area.(name, both, %{"scenes/bell_rung.json" => %{s | "on" => on}}) ==
+               {:error, [d(code, "scenes/bell_rung" <> path, data)]}
+    end
+
+    # source cannot write `rooms` for itself
+    assert area.("rooms", both, %{
+             "scenes/bell_rung.json" => %{s | "on" => %{"rooms" => ["village_green"]}}
+           }) ==
+             {:error,
+              [
+                d("SCHEMA_VIOLATION", "scenes/bell_rung.on", %{"error" => "exclusive_properties"}),
+                d("SCHEMA_VIOLATION", "scenes/bell_rung.on.entered_area", %{
+                  "error" => "missing_property"
+                })
+              ]}
+
+    room = %{s | "on" => %{"entered" => "village_green"}}
+
+    for {name, echo} <- [{"room", room}, {"twice", s}] do
+      assert area.(name, both, %{"scenes/bell_rung.json" => s, "scenes/bell_echo.json" => echo}) ==
+               {:error,
+                [
+                  d("DUPLICATE_DEFINITION", "scenes/bell_echo.on"),
+                  d("DUPLICATE_DEFINITION", "scenes/bell_rung.on")
+                ]}
+    end
+
+    # a room outside the area is no room of the area scene
+    outside = %{room | "on" => %{"entered" => "ferry_landing"}}
+
+    assert {:ok, _, []} =
+             area.("outside", ~w(village_green), %{
+               "scenes/bell_rung.json" => s,
+               "scenes/bell_echo.json" => outside
+             })
+  end
+
   # Breaks: a scene end not derived into its story point's outcomes, an end outcome a choice
   # already claims, one fact assigned twice at scene end, or a scene-reached point key whose
   # story_point_<key> fact overflows a Key (53 characters), loads.

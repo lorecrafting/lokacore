@@ -19,7 +19,7 @@
               ]
             },
             "on": {
-              "description": "What starts the scene: a story point reached, a quest outcome, a scripted action's success, the player entering a room, or `start` (an opening scene, started at world creation, without outcome); an action start names the scripted action's room and detail.",
+              "description": "What starts the scene: a story point reached, a quest outcome, a scripted action's success, the player entering a room or any room of an area, or `start` (an opening scene, started at world creation, without outcome); an action start names the scripted action's room and detail.",
               "type": "object",
               "properties": {
                 "story_point": {"description":"Start when this story point is reached.",
@@ -43,6 +43,16 @@
                 "entered": {"description":"Start the first time the player enters this room (play beginning in it is not entering it).",
                   "$ref": "identity.schema.json#/$defs/DefinitionRef"
                 },
+                "entered_area": {"description":"Start the first time the player walks into any room of this area, from another of its rooms too (the room play begins in is not walked into).",
+                  "$ref": "action.schema.json#/$defs/Key"
+                },
+                "rooms": {"description":"The area's rooms; the compiler writes them.",
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "identity.schema.json#/$defs/DefinitionRef"
+                  }
+                },
                 "start": {
                   "const": true
                 }
@@ -52,9 +62,16 @@
                 "quest",
                 "action",
                 "start",
-                "entered"
+                "entered",
+                "entered_area"
               ],
               "dependentRequired": {
+                "entered_area": [
+                  "rooms"
+                ],
+                "rooms": [
+                  "entered_area"
+                ],
                 "story_point": [
                   "outcome"
                 ],

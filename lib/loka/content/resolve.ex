@@ -237,9 +237,12 @@ defmodule Loka.Content.Resolve do
   def expand(%{"quest" => q, "outcome" => o} = trigger, m) when is_binary(o),
     do: trigger |> Map.delete("quest") |> expand(m) |> Map.put("quest", ref(q, "quest", m))
 
-  # A modal scene's room trigger (loka-hcnlh.136); then a scene's action trigger.
+  # A modal scene's room trigger (loka-hcnlh.136), an area's rooms (.153); then an action trigger.
   def expand(%{"control" => "modal", "on" => %{"entered" => r} = on} = s, m),
     do: Map.put(expand(Map.delete(s, "on"), m), "on", %{on | "entered" => ref(r, "room", m)})
+
+  def expand(%{"entered_area" => _, "rooms" => rs} = on, m),
+    do: %{on | "rooms" => Enum.map(rs, &ref(&1, "room", m))}
 
   def expand(%{"action" => a, "outcome" => _} = t, m) when is_binary(a),
     do: Map.replace_lazy(%{t | "action" => ref(a, "action", m)}, "room", &ref(&1, "room", m))
@@ -411,10 +414,7 @@ defmodule Loka.Content.Resolve do
     Enum.flat_map(actions(defs), fn {rel, a} ->
       command(rel, a["command"], required, m["time_policy"] != nil)
     end) ++
-      Enum.flat_map(
-        trees(defs),
-        &Loka.Content.Policies.tree(&1, {m, defs, required})
-      )
+      Enum.flat_map(trees(defs), &Loka.Content.Policies.tree(&1, {m, defs, required}))
   end
 
   defp actions(defs), do: for({_, {rel, [], a}} <- defs["action"], do: {rel, a})

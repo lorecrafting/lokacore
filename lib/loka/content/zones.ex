@@ -2,7 +2,8 @@ defmodule Loka.Content.Zones do
   @moduledoc """
   Zones: a room's source-only `zones` lists the zones it belongs to (its area is one too), and a reaction with `"zone"`
   and no `on.room` stands for one copy `<rule>_<room>` per member room
-  (docs/system/cartridge.md, Source shortcuts). `expand/1` strips `zones` from every room. It
+  (docs/system/cartridge.md, Source shortcuts). A scene's `on.entered_area` gets that area's rooms as
+  `on.rooms`, since areas do not reach the artifact. `expand/1` strips `zones` from every room. It
   returns faults; Source builds the diagnostics, so this module never calls Source.
   """
 
@@ -20,7 +21,8 @@ defmodule Loka.Content.Zones do
     # A room with malformed `zones` joins no zone.
     {good, bad} = files |> rooms() |> Enum.split_with(&keys?(elem(&1, 3)))
     zones = members(good)
-    {files, refused} = files |> Enum.map(&rule(&1, zones)) |> Enum.unzip()
+    areas = areas(files)
+    {files, refused} = files |> Enum.map(&rule(&1, zones, areas)) |> Enum.unzip()
     {files, repeats} = Areas.unique(List.flatten(files))
     {files, Enum.map(bad, &malformed/1) ++ List.flatten(refused) ++ repeats}
   end
@@ -47,13 +49,20 @@ defmodule Loka.Content.Zones do
     pairs |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
   end
 
+  # Area => its rooms, for a scene's `on.entered_area`.
+  defp areas(files) do
+    for {rel, room, _, _} <- rooms(files), area = Areas.area_of(rel), reduce: %{} do
+      acc -> Map.update(acc, area, [room], &[room | &1])
+    end
+  end
+
   defp keys?(zones),
     do: is_list(zones) and Enum.all?(zones, &(Contracts.validate("Key", &1) == :ok))
 
-  defp rule({rel, {:room, _, _} = id, %{} = value}, _),
+  defp rule({rel, {:room, _, _} = id, %{} = value}, _, _),
     do: {[{rel, id, Map.delete(value, "zones")}], []}
 
-  defp rule({rel, {:reaction, _, steps} = id, %{"zone" => zone, "on" => %{} = on} = v}, zones)
+  defp rule({rel, {:reaction, _, steps} = id, %{"zone" => zone, "on" => %{} = on} = v}, zones, _)
        when is_binary(zone) do
     cond do
       Map.has_key?(on, "room") ->
@@ -69,7 +78,17 @@ defmodule Loka.Content.Zones do
     end
   end
 
-  defp rule(file, _), do: {[file], []}
+  defp rule({rel, {:scene, _, steps} = id, %{"on" => %{"entered_area" => a} = on} = v}, _, areas)
+       when is_binary(a) do
+    at = {rel, steps ++ ["on", "entered_area"]}
+
+    case areas do
+      %{^a => rooms} -> {[{rel, id, %{v | "on" => Map.put(on, "rooms", Enum.sort(rooms))}}], []}
+      _ -> {[{rel, id, :invalid}], [{"UNRESOLVED_REFERENCE", at, %{"target" => a}}]}
+    end
+  end
+
+  defp rule(file, _, _), do: {[file], []}
 
   defp copies(rel, {:reaction, key, steps}, value, rooms) do
     for r <- rooms, do: {rel, {:reaction, "#{key}_#{r}", steps}, put_in(value, ["on", "room"], r)}
