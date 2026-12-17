@@ -585,7 +585,9 @@ text key goes (root files too), `zone` and `zones`, and
 `behaviours`. They are a writing aid, not a gate: nothing reads them, the compiler remains the
 judge, and they do not check references, bundle-member keys against file stems, or the
 `resources` and `attributes` entries beyond being objects, or a behaviour's rule bodies beyond
-being objects (they hold parameter markers).
+being objects (they hold parameter markers). A `description` is the field help Build shows, in
+plain words; a node's spec cite (`NN §M`, `ADR-NNNN`) is its `$comment`, an annotation validators
+ignore, which the System pages' graph (`bin/system_graph.exs`) reads beside the description.
 
 ## Artifact and loader
 
