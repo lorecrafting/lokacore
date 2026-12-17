@@ -13,7 +13,7 @@ export type Kind =
 export type Triggers = {
   points: Record<string, string[]>; // story point key => its outcomes (scenes.ex:250-264; mutate-skip: a cite)
   actions: Record<string, { room: string; detail: string }>; // a detail's scripted action => its target (scenes.ex:185-192)
-  taken: Record<string, string[]>; // scene key => what it starts on, as `ids` writes it (scenes.ex:284-296; mutate-skip: a cite)
+  taken: Record<string, string[]>; // scene key => what it starts on, as `ids` writes it (scenes.ex:280-299; mutate-skip: a cite)
   named: Record<string, string[]>; // quest key => the refs of the nodes naming it
   areas: Record<string, string[]>; // area => its room keys (story.ts `rooms`, Areas.area_of)
   beds: { room: string; detail: string; entitlement: string }[]; // what a dream may rest at (dreams.ex binding)
@@ -21,14 +21,14 @@ export type Triggers = {
 
 const key = (v: unknown) => (v && typeof v === 'object' ? (v as Obj).key : v);
 const tail = (ref: string) => ref.slice(ref.lastIndexOf(':') + 1);
-/** One on's identity: scenes.ex:284-296 refuses two scenes sharing one. */
+/** One on's identity: scenes.ex:280-299 refuses two scenes sharing one. */
 const same = (on: On) =>
   JSON.stringify(
     Object.keys(on)
       .sort()
       .map((k) => [k, key(on[k])]),
   );
-/** What `on` starts on (Scenes.starts_on, scenes.ex:292-296): every start, whatever else it carries,
+/** What `on` starts on (Scenes.starts_on, scenes.ex:288-291): every start, whatever else it carries,
  * is one; a dream its bed; an area each of its rooms (the compiled `rooms`, else `areas`). */
 const ids = (on: On, areas: Triggers['areas']): string[] => {
   if ('start' in on) return ['start'];
@@ -114,7 +114,7 @@ export function triggers(
 }
 
 /** Every on the compile would take for scene `scene` now starting on `on`, by kind, first the one a
- * switch writes; an on another scene has is not offered (scenes.ex:284-296), nor a key outside `nodes`
+ * switch writes; an on another scene has is not offered (scenes.ex:280-299), nor a key outside `nodes`
  * (area rules). A quest's outcome is free (scenes.ex never checks it): the starter's `completed` is
  * offered. A dream offers only beds, keeping the rest of its `rest` (dreams.ex binding); a modal scene
  * never a bed (a dream is presentation_only). */
@@ -151,7 +151,7 @@ export function offers(t: Triggers, scene: string, nodes: Nodes, on: On = {}): R
   };
 }
 
-/** Another scene already starts on something `on` starts on (scenes.ex:284-296). */
+/** Another scene already starts on something `on` starts on (scenes.ex:280-299). */
 export function refused(t: Triggers, scene: string, on: On) {
   const mine = ids(on, t.areas);
   return Object.entries(t.taken).some(([k, s]) => k !== scene && s.some((i) => mine.includes(i)));
@@ -163,7 +163,7 @@ export const outcomesOf = (offered: On[], on: On) =>
   offered.filter((o) => o.story_point === on.story_point).map((o) => o.outcome);
 
 /** A typed quest outcome is not written when it is no Key (SceneDefinition's on) or another scene
- * starts on the quest with it (scenes.ex:284-296). */
+ * starts on the quest with it (scenes.ex:280-299). */
 export const outcomeRefused = (t: Triggers, scene: string, on: On, outcome: string) =>
   validate('Key', outcome).length > 0 || refused(t, scene, { quest: on.quest, outcome });
 

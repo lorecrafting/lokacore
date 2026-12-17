@@ -44,14 +44,14 @@ const edges = (...from: string[]) =>
 const t = triggers(c, edges('scene/ash'));
 
 // Break: the scene's other fields or a leftover outcome ride along into Opening (valid_source?,
-// scenes.ex:151-160), or a second opening is offered though every start collides (scenes.ex:284-296).
+// scenes.ex:151-160), or a second opening is offered though every start collides (scenes.ex:280-299).
 test('Opening is exactly {start: true}, and only for the one opening scene', () => {
   assert.deepEqual(offers(t, 'dawn', nodes).start, [{ start: true }]);
   assert.deepEqual(offers(t, 'ash', nodes).start, []);
 });
 
 // Break: a story point's pair another scene starts on is offered (DUPLICATE_DEFINITION,
-// scenes.ex:284-296), an outcome the point lacks (scenes.ex:250-264), another area's point, or the
+// scenes.ex:280-299), an outcome the point lacks (scenes.ex:250-264), another area's point, or the
 // scene's own pair refused.
 test('a story point offers its outcomes no other scene starts on', () => {
   assert.deepEqual(offers(t, 'dawn', nodes).story_point, [
@@ -68,14 +68,14 @@ test('a story point offers its outcomes no other scene starts on', () => {
   assert.deepEqual(outcomesOf(ash, { story_point: 'fate', outcome: 'burn' }), ['burn', 'keep']);
 });
 
-// Break: every start is one on (scenes.ex:293): a start that carries an outcome still holds the opening.
+// Break: every start is one on (scenes.ex:289): a start that carries an outcome still holds the opening.
 test('a start with an outcome still takes the one opening', () => {
   const s = { ...c, scenes: { o: { key: 'dawn', on: { start: true, outcome: 'x' } } } };
   assert.deepEqual(offers(triggers(s, []), 'dusk', nodes).start, []);
 });
 
 // Break: a typed quest outcome another scene starts on with that quest (DUPLICATE_DEFINITION,
-// scenes.ex:284-296), or one that is no Key, is written; or the scene's own pair or a free key refused.
+// scenes.ex:280-299), or one that is no Key, is written; or the scene's own pair or a free key refused.
 test('a typed quest outcome is refused when taken by another scene or not a Key', () => {
   const on = { quest: 'bell_quest', outcome: 'rung' };
   assert.equal(outcomeRefused(t, 'ash', on, 'completed'), true);
