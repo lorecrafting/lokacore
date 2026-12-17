@@ -1065,8 +1065,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   ruling 7](../rnd/in-game-builder-mode-2026-11-19.md)). Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Sheets.** A sheet has a Back button, the breadcrumb of the sheets under it (their titles
-    joined ` › `), a `Close` at its top right, and its title, a header that takes focus whenever a new sheet comes on top (but a
-    `＋`'s new room, whose `name` field takes it, Build map below); its
+    joined ` › `), a `Close` at its top right, and its title, a header that takes focus whenever a
+    new sheet comes on top (but a `＋`'s new room, whose `name` field takes it, Build map below); its
     body scrolls, from its start when it comes on top. Sheets stack, at most four. A sheet opened
     from another as its child goes on top of it: Fields over its Room, Person or Item sheet, a
     dialogue over its Person, a part, list item or mechanic sheet over its owner, a row of Contents,
@@ -1076,9 +1076,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     the sheets above it, so no sheet shows twice. Back goes to the parent, closing only the top one
     (a Flow walk first steps back along its trail, Flow walk below); `Close` closes every sheet, back
     to the page. On a phone, where the sheet covers the page's Leave, `Close` is a touch target in
-    the sheet's own header. Closing the last, by either, returns focus to what opened the first. The stack and the top
-    sheet's scroll survive a reload, an emptied stack staying empty; leaving Build closes every
-    sheet. `Go to <room>` opens no sheet: it starts play in the room. (Ruling: [PM decisions
+    the sheet's own header. Closing the last, by either, returns focus to what opened the first.
+    The stack and the top sheet's scroll survive a reload, an emptied stack staying empty; leaving
+    Build closes every sheet. `Go to <room>` opens no sheet: it starts play in the room. (Ruling: [PM decisions
     delegated by the owner, 2026-12-16](../decisions/pm-decision-owner-delegated-2026-12-10.md#f49-close-and-back-on-the-build-sheets-loka-hcnlh159);
     audit F4.9, F13.2.)
   - **Sheet foot** (6.2b). A sheet that draws one source file (a Room,
