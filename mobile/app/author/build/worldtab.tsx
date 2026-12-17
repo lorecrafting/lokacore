@@ -4,6 +4,7 @@
 import { View } from 'react-native';
 import { blocked } from '../../../../kernel/ts/play/allowed.ts';
 import { addable } from '../../../../kernel/ts/play/card.ts';
+import { nodeOf } from '../../../../kernel/ts/play/keys.ts';
 import REGISTRY from '../../../../kernel/ts/play/registry.json' with { type: 'json' };
 import { worldFile } from '../../../../kernel/ts/play/world_card.ts';
 import CAPS from '../../../../protocol/capability_registry.json' with { type: 'json' };
@@ -22,14 +23,30 @@ type Read = (file: string) => { doc: unknown; was: string } | undefined;
 type Cart = { requires?: { capabilities?: object } };
 let all = false; // All modules… open
 
-/** The capabilities `caps` lacks that a field of a kind this world has source files of needs: Add
- * mechanic…'s greyed owners (allowed.ts `blocked`), its kind a file's dir as Contents reads it. */
-const needed = (caps: object) =>
-  new Set(
-    [...new Set(Object.values(known.files).map((f) => f.split('/').at(-2) ?? f.split('.')[0]!))]
+const DIRS = [...new Set(Object.keys(REGISTRY).map((p) => p.split('.')[0]!))];
+type Said = { code?: string; data?: { capability?: unknown } };
+
+/** The capabilities `caps` lacks that a field of a kind this world has needs: Add mechanic…'s greyed owners
+ * (allowed.ts `blocked`), its kind a file's dir as Contents reads it or a graph node's (a bundled member has no
+ * file); and each one a refused file's UNDECLARED_CAPABILITY names, which the last good compile lacks. */
+const needed = (caps: object) => {
+  const kinds = new Set(known.nodes.map((n) => n.kind));
+  const dirs = new Set([
+    ...Object.values(known.files).map((f) => f.split('/').at(-2) ?? f.split('.')[0]!),
+    ...DIRS.filter((d) => kinds.has(nodeOf(d))),
+  ]);
+  const said = Object.values(known.story?.diagnostics ?? {}).flat() as Said[];
+  return new Set([
+    ...[...dirs]
       .flatMap((k) => blocked(k, addable(k, REGISTRY, {}, []), caps))
       .flatMap((b) => b.caps),
-  );
+    ...said.flatMap((d) =>
+      d.code === 'UNDECLARED_CAPABILITY' && typeof d.data?.capability === 'string'
+        ? [d.data.capability]
+        : [],
+    ),
+  ]);
+};
 
 /** The World tab: each root file `read` finds, the story's world files, then the capabilities cartridge.json lacks. */
 export function worldRows(read: Read) {

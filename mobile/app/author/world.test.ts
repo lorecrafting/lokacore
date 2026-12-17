@@ -1,4 +1,4 @@
-// size: allow 600, one mocked /story serves the World tab, the root files and Turn on commerce's Add shop
+// size: allow 650, one mocked /story serves the World tab, the root files and Turn on commerce's Add shop
 // The World tab and the World card's block (author/build/worldtab.tsx and world.tsx, slices 6.1a-b): a resource's new
 // entry as newEntry makes it, a cartridge field picking a root file's key, and a capability's Turn
 // on, after which Add mechanic… offers its field.
@@ -46,6 +46,7 @@ let storyFiles: Record<string, string> = {}; // the /story's node files (the wor
 let storyBundled: Record<string, string> = {}; // the /story's area-bundled node files
 let storyNodes = [{ ref: 'r1', kind: 'room' }]; // the last good compile's nodes
 let storyEdges: { from: string; to: string; path: string }[] = []; // its edges: an item an NPC holds
+let storySaid: Record<string, object[]> = {}; // the compiler's diagnostics by node
 let stale: Promise<void> | undefined; // when set, the next write waits here, then is refused as stale
 const posts: { file: string; ops: { path: string[]; value?: unknown; delete?: true }[] }[] = [];
 /** The builder api: a /change lands in `files` (as write.ts writes it), so the next /story rereads it. */
@@ -68,6 +69,7 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
         graph: { nodes: storyNodes, edges: storyEdges },
         files: { ...storyFiles },
         bundled: storyBundled, // a fresh map per /story (load rereads on a new one); no root file
+        diagnostics: storySaid,
       },
     ];
   if (path === '/templates' || path.startsWith('/fights')) return [200, []];
@@ -243,6 +245,32 @@ test('the World tab offers commerce, which npcs.shop needs, and patrol only unde
   sent();
   await c.press('on patrol');
   assert.deepEqual(sent(), [['requires.capabilities.patrol', caps.patrol]]);
+});
+
+// break: a bundled member's kind (no file of its own) or a refused file's UNDECLARED_CAPABILITY (absent from the last
+// good compile) needs nothing, so its module hides under All modules…
+test("the World tab offers a bundled NPC's commerce and the patrol a refused file names", async (t) => {
+  const cart = structuredClone(files.get('cartridge.json'));
+  t.after(() => {
+    ((storyNodes = [{ ref: 'r1', kind: 'room' }]), (storySaid = {}));
+    files.set('cartridge.json', cart);
+  });
+  const { commerce: _c, patrol: _p, liquid: _l, ...on } = cart.requires.capabilities;
+  files.set('cartridge.json', { ...cart, requires: { capabilities: on } });
+  storyNodes = [{ ref: 't@1:npc/b', kind: 'npc' }]; // in areas/a.json: storyFiles names none
+  storySaid = {
+    't@1:quest/q': [{ code: 'UNDECLARED_CAPABILITY', data: { capability: 'patrol' } }],
+  };
+  const no = () => {};
+  (story(api, no, no, no), await settle());
+  const c = await opened('contents');
+  if (!c.find('on ')) await c.press(TAB.tab);
+  if (c.find('all modules').props.accessibilityState?.expanded) await c.press('all modules'); // open from above
+  const keys = c.shown().filter((x) => String(x.key).startsWith('on '));
+  assert.deepEqual(
+    keys.map((x) => String(x.key)),
+    ['on commerce', 'on patrol'],
+  ); // liquid, needed by none, folded
 });
 
 // break: a resource field offers no keys, offers a room's, or takes a key no resources.json entry has
