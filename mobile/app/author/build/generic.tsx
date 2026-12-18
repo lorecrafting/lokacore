@@ -68,9 +68,8 @@ function mechanics(kind: string, doc: Record<string, unknown>, defs: Defs): Mech
   const { allowed, blocked } = cardMenuWith(kind, own, c.doc, doc);
   const on = (f: string) => turnOn(kind, f, c.doc, doc);
   const fields = addable(kind, REGISTRY, {}, []).filter((f) => f !== 'abstract');
-  // a template (abstract) turns no mechanic on: they stay out of its Fields too (loka-hcnlh.168)
-  const all = [...allowed, ...blocked.map((b) => b.field)];
-  if (doc.abstract === true) return { fields, allowed: [], hide: all, blocked: [] };
+  // a template (abstract) is never validated, so it offers every field as a plain pick, none greyed (loka-hcnlh.168)
+  if (doc.abstract === true) return { fields, allowed: [], hide: [], blocked: [] };
   return {
     fields,
     allowed,
