@@ -1,4 +1,4 @@
-// size: allow 693, the strip, sheets, Hold, Checks count, timing and keep-my-place cases share one mocked Build module state
+// size: allow 706, the strip, sheets, Hold, Checks count, timing and keep-my-place cases share one mocked Build module state
 // Build mode (docs/system/book-ui.md#author-mode; slice 1.2): the toggle leaves the game alone,
 // auto-hold (ruling 7) and the builder state a compile's reload restores. The server parks a
 // compile while held: kernel/ts/test/author.test.ts.
@@ -95,6 +95,10 @@ test('the Build switch changes no game state; the strip says what the Hold parks
     toggle();
     assert.equal(undo(), undefined, 'leaving Build keeps the chip');
     assert.equal(s.getItem('loka-build-undo'), 'null', 'the next reload shows the chip again');
+    toggle(); // Build on, a chip stored but not shown (an unread journal hid it, loka-hcnlh.167)
+    s.setItem('loka-build-undo', JSON.stringify({ w: { ids: [1], what: 'shop' } }));
+    toggle();
+    assert.equal(s.getItem('loka-build-undo'), 'null', 'leaving Build keeps a hidden chip');
 
     // Breaks: a kept chip shown after the server restarted (its id gone), after a later write (an undo
     // included) or with Build off, so it names or undoes another write (loka-hcnlh.132)
@@ -596,7 +600,7 @@ test("Add here's sheet is kept before its first write, for the reload; a refusal
     if (path === '/new' && cut) throw new TypeError('Load failed');
     if (path === '/new' && lost) return [200, null];
     if (path === '/new') return [200, { id: 1, files: [`npcs/${(sent as any).name}.json`] }];
-    if (path === '/journal' && dying) throw new TypeError('Load failed');
+    if ((path === '/journal' || path === '/story') && dying) throw new TypeError('Load failed');
     if (path === '/journal') return [200, [newest, 1].map((id) => ({ id, by: 'editor' }))];
     if (path === '/change') chip = await kept(api, 'loka-build-undo');
     if (path === '/change') return change();
@@ -644,11 +648,21 @@ test("Add here's sheet is kept before its first write, for the reload; a refusal
   assert.equal(await addTo(hall, 'npcs', [], [], open), false);
   assert.equal(undo(), undefined, 'a cut /change that landed ends Undo: it would put back half');
   [newest, dying] = [1, true];
+  const chips = () =>
+    nodes(Strip({ children: 'book' })).filter(
+      (n) => n.type === 'Pressable' && /^Undo/.test(n.props.children?.props?.children),
+    ).length;
+  const [shim, g, drawn] = [Symbol.for('combat-state'), globalThis as any, [] as number[]];
+  const was = g[shim]; // each strip redraw's chips: a cut /story redraws nothing else (room.tsx story)
+  g[shim] = (v: unknown) => [v, () => drawn.push(chips())];
+  chips(); // drawn once: its redraw is the shim's
   assert.equal(await addTo(hall, 'npcs', [], [], open), false);
-  const chips = nodes(Strip({ children: 'book' })).filter(
-    (n) => n.type === 'Pressable' && /^Undo/.test(n.props.children?.props?.children),
+  g[shim] = was;
+  assert.deepEqual(
+    [drawn.at(-1), chips()],
+    [0, 0],
+    'an unread journal hides Undo on the open page',
   );
-  assert.deepEqual(chips, [], 'an unread journal hides Undo on the open page');
   dying = false;
   const back = (await kept(api, 'loka-build-undo')) as { ids: number[] } | undefined;
   assert.deepEqual(back?.ids, [1], 'a reload cutting /change and its journal read keeps Undo');
