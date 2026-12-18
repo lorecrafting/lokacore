@@ -119,9 +119,9 @@ function body(dir: Dir, key: string) {
 export const talk = (key: string) =>
   run(async () => {
     const name = freeKey('dialogue', nodeOf('dialogues'), known.nodes, []);
-    // said before the sheet draws; /new may put it elsewhere than the guess (an area's dialogues/)
-    const write = () => ed.talk(key, name).then((t) => (t.on && turned.add(t.file), t));
-    await keptOpen(known.open, `def:dialogues/${name}.json`, write, (t) => `def:${t.file}`);
+    // /new puts it at the root: guard.ts newRefused takes a name any area holds
+    const write = () => ed.talk(key, name).then((t) => t.on && turned.add(t.file));
+    await keptOpen(known.open, `def:dialogues/${name}.json`, write);
   });
 
 /** Shop for person `key` (audit F8.1): its Fields sheet with Add… open, where Mechanics' shop

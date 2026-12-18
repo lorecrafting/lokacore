@@ -77,7 +77,7 @@ export const place = (p: Place) => void ((placed = p), seeWith(p, () => mapped()
 mapSheet({ go: (room) => placed?.startIn(room), here: (known.here = () => placed?.here()) });
 storySheet((room) => placed?.startIn(room));
 onSaved((ids, what) => wrote({ ids, what }));
-onWrite(() => undo && forget()); // any other write (Recent's undo too) ends the chip
+onWrite((hide) => undo && (hide ? ((undo = undefined), redrawStrip()) : forget())); // any other write (Recent's undo too) ends the chip
 toolsWith({ game: () => placed, hold, heard: () => heard });
 paletteWith({
   state: () => ({ ...builder, undoable: !!undo, placeholders: heard.placeholders ?? {} }),

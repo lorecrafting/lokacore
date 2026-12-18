@@ -575,8 +575,10 @@ test('the newest map wins; a refused answer keeps it, a malformed one empties it
 // that never answered leaving open the sheet of a person never made. Breaks (loka-hcnlh.164): the
 // Undo chip kept only once the whole gesture answers, so a reload before /change leaves the person
 // made, unplaced and with no chip; or a /new answered 200 whose body was lost closing its sheet.
+// Breaks (loka-hcnlh.167): a cut /change whose journal read is cut too leaving Undo on the open page,
+// where it may put back half the gesture; or dropping it from storage, from the reload's journal check.
 test("Add here's sheet is kept before its first write, for the reload; a refusal closes it", async () => {
-  const { install, open } = await import('./build/Build.tsx');
+  const { Strip, install, open } = await import('./build/Build.tsx');
   const { addTo, refused } = await import('./build/roomedit.tsx');
   const { kept } = await import('./build/page.ts');
   const s = store();
@@ -643,6 +645,10 @@ test("Add here's sheet is kept before its first write, for the reload; a refusal
   assert.equal(undo(), undefined, 'a cut /change that landed ends Undo: it would put back half');
   [newest, dying] = [1, true];
   assert.equal(await addTo(hall, 'npcs', [], [], open), false);
+  const chips = nodes(Strip({ children: 'book' })).filter(
+    (n) => n.type === 'Pressable' && /^Undo/.test(n.props.children?.props?.children),
+  );
+  assert.deepEqual(chips, [], 'an unread journal hides Undo on the open page');
   dying = false;
   const back = (await kept(api, 'loka-build-undo')) as { ids: number[] } | undefined;
   assert.deepEqual(back?.ids, [1], 'a reload cutting /change and its journal read keeps Undo');
@@ -650,8 +656,7 @@ test("Add here's sheet is kept before its first write, for the reload; a refusal
 
 // Breaks (loka-hcnlh.163): Add dialogue opening its sheet only once both writes answer, so the reload
 // the first write's compile can bring first restores the Person sheet without it; a refused /new
-// leaving open the sheet of a dialogue never made; or, when /new made it elsewhere (an area's
-// dialogues/), the guessed sheet left open beside the real one.
+// leaving open the sheet of a dialogue never made.
 test("Add dialogue's sheet is kept before its first write, for the reload; a refusal closes it", async () => {
   const { install, open } = await import('./build/Build.tsx');
   const { talk } = await import('./build/thing.tsx');
@@ -660,7 +665,7 @@ test("Add dialogue's sheet is kept before its first write, for the reload; a ref
   Object.defineProperty(globalThis, 'localStorage', { value: s, configurable: true });
   Object.assign(globalThis, { document: { activeElement: null }, addEventListener() {} });
   let reload: string[] | undefined; // the sheets the reload landing between the writes restores
-  let [refuse, at] = [false, 'dialogues'];
+  let refuse = false;
   install({
     seen: new Map(),
     said: new Map(),
@@ -668,7 +673,7 @@ test("Add dialogue's sheet is kept before its first write, for the reload; a ref
     api: async (path, sent) => {
       if (path === '/new') reload = restored(s).sheets;
       if (path === '/new' && refuse) return [400, 'no dialogue'];
-      if (path === '/new') return [200, { id: 1, files: [`${at}/${(sent as any).name}.json`] }];
+      if (path === '/new') return [200, { id: 1, files: [`dialogues/${(sent as any).name}.json`] }];
       if (path === '/change') return [200, { id: 2 }];
       return path.startsWith('/source?') ? [200, { bytes: '{}', sha256: 'S' }] : [200, { map: [] }];
     },
@@ -682,12 +687,5 @@ test("Add dialogue's sheet is kept before its first write, for the reload; a ref
     restored(s).sheets,
     ['npc:smith', 'def:dialogues/dialogue_1.json'],
     'refused: closed',
-  );
-  [refuse, at] = [false, 'areas/a/dialogues'];
-  assert.equal(await talk('smith'), true);
-  assert.deepEqual(
-    restored(s).sheets,
-    ['npc:smith', 'def:dialogues/dialogue_1.json', 'def:areas/a/dialogues/dialogue_3.json'], // _2 was refused
-    'made elsewhere: the guess swapped for it',
   );
 });
