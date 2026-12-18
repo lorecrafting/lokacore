@@ -69,8 +69,10 @@ export function picker(at: At, path: Step[], branches: Obj[], value: unknown) {
   const i = branchOf(branches, value);
   const tag = (b: Obj) => (b.properties as { in?: { const?: string } } | undefined)?.in?.const;
   const names = titles(branches, at.defs as never).map((n, j) => WORDS.in[tag(branches[j])!] ?? n);
-  // a reference's first key from the story graph (the first room, npc…), never the file itself (an item in itself)
-  const self = at.file.replace(/^.*\//, '').replace(/\.json$/, '');
+  // a reference's first key from the story graph (the first room, npc…), never the item itself (an item in
+  // itself): the file's name, or in an area bundle its entry's key (`items.<key>`)
+  const area = /^areas\/[^/]+\.json$/.test(at.file);
+  const self = area ? String(path[1]) : at.file.replace(/^.*\//, '').replace(/\.json$/, '');
   const key = (f: string) =>
     pickable([...path, f], reachable(known.nodes, known.story, at.file), {})?.keys.find(
       (k) => k !== self,

@@ -1259,7 +1259,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     top, drawn with the World block. Once `cartridge.json` is read, a row of
     `Turn on <key>`, one per capability in the registry the cartridge lacks but `dev` (the host's own tooling, never an author's; loka-hcnlh.65), in registry order,
     that a kind this world has (a source file's dir, or a node of the latest story, a bundled member too) needs:
-    an owner of a field Add mechanic… greys on that kind, or one the latest compile's `UNDECLARED_CAPABILITY`
+    an owner of a field Add…'s Mechanics greys on that kind, or one the latest compile's `UNDECLARED_CAPABILITY`
     names in its `capability`, the diagnostics the Checks tab lists, so a new file's refusal counts too (audit F11.5, loka-hcnlh.154, loka-hcnlh.170).
     A refusal that names no capability (the cartridge's ancestries, a layout without `knowledge`) unfolds nothing. The rest sit folded under one act, `All modules…`, which shows them
     after and becomes `Fewer modules`, so none is unreachable; with no rest it is absent.
@@ -1412,8 +1412,12 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     so typing replaces it, unless it holds a draft brought back by a reload (audit F4.6).
   - **Mechanics** (slice 2.3b; root fields only, `Add…`'s second group). The fields that are
     mechanics are never under Fields; they are under Mechanics, except `abstract` (a template's
-    mark, a Fields pick). An abstract definition offers no Mechanics, its schema branch holding no
-    mechanic field. First the absent mechanics this cartridge allows for the
+    mark, a Fields pick). An abstract definition (a template, which the compile never
+    validates: cartridge.md `abstract`) of a kind with one shape (an npc, item, room and so on) draws
+    the fields it has by its kind's schema, none required, and offers every field of its kind as a
+    Fields pick, with no Mechanics group, as its children inherit its fields; Add…'s gate still
+    applies to each pick (loka-hcnlh.168). An abstract scene, its kind a union of shapes (modal or
+    presentation), still draws the bare sheet: its fields unschemaed and no Add…. First the absent mechanics this cartridge allows for the
     kind, a pick written as a Fields pick; then the absent ones it refuses, greyed, each with why:
     `needs X in cartridge.json` (several joined by ` + `) or `needs another field first`. A greyed
     row whose only lack is capabilities in the registry is pressable: it writes them on in
@@ -1510,7 +1514,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     ghost-style line of its own, in the sentence's order (PM ruling 2026-12-16). A thing drawn on
     a line of its own would have its room line directly under its name; no Book line draws one so
     today. A carried thing has none, nor does a name that also names a thing someone in the room
-    holds or wears (a Look page's "Bram carries a rope." draws no room line). A press opens that thing's line's field in
+    holds or wears (a Look page's "Bram carries a rope." draws no room line), so a rope on the
+    floor beside Bram's draws none either: a name link carries its words, not its thing (lines.tsx
+    `nameLink`), and keying it by thing would thread an id through the Book's renderers for a Build
+    nit (loka-hcnlh.169). A press opens that thing's line's field in
     place, as on any Build line; an unwritten one reads as Build's other unwritten lines (never
     `~`). Leaving Build removes them.
   - **Room sheet ghosts.** On the Room sheet of the page's own room, after the exit rows, every

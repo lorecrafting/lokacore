@@ -26,7 +26,7 @@ let all = false; // All modules… open
 const DIRS = [...new Set(Object.keys(REGISTRY).map((p) => p.split('.')[0]!))];
 type Said = { code?: string; capability?: unknown };
 
-/** The capabilities `caps` lacks that a field of a kind this world has needs: Add mechanic…'s greyed owners
+/** The capabilities `caps` lacks that a field of a kind this world has needs: Add…'s greyed Mechanics owners
  * (allowed.ts `blocked`), its kind a file's dir as Contents reads it or a graph node's (a bundled member has no
  * file); and each one the last compile's UNDECLARED_CAPABILITY names, a new file's too (the Checks tab's). */
 const needed = (caps: object) => {

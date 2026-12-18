@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
-import { encode } from '../../../../kernel/ts/src/foundation/canonical.ts';
+import { encode, type Json } from '../../../../kernel/ts/src/foundation/canonical.ts';
 import { read } from '../../../../kernel/ts/test/read.ts';
 import { newWorld } from '../../../../kernel/ts/src/index.ts';
 import { receiptHistory } from '../receipt-history.ts';
@@ -15,6 +15,11 @@ export function elapsedBundle(policy: object = {}, calendar: object = {}) {
   c.manifest.requires.kernel_api.at_least = '1.1';
   c.calendar = { ...c.calendar, start: 64800, ...calendar };
   for (const scripted of Object.values(c.scripted_actions) as any[]) delete scripted.duration;
+  return bundled(c);
+}
+
+/** A cartridge as the host's {canonical, sha256}: the kernel's canonical text, so its content hash holds. */
+export function bundled(c: Json) {
   const canonical = encode(c);
   return { canonical, sha256: createHash('sha256').update(canonical).digest('hex') };
 }

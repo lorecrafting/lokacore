@@ -258,7 +258,7 @@ export const cardMenuWith = (
   };
 };
 
-/** The cartridge.json write that lets blocked field `f` in (Add mechanic…, book-ui.md "Build: the
+/** The cartridge.json write that lets blocked field `f` in (Add…'s Mechanics, book-ui.md "Build: the
  * generic sheet"): one op per missing owning capability, at its registry version. None when
  * the field's own need fails or a capability is not in the registry: the row stays greyed. */
 export const turnOn = (

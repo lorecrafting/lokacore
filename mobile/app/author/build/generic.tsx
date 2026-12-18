@@ -6,7 +6,7 @@ import { cardMenuWith, lacking, turnOn } from '../../../../kernel/ts/play/allowe
 import { added, addable, definitionOf, funded, stock } from '../../../../kernel/ts/play/card.ts';
 import { refuseNew } from '../../../../kernel/ts/play/choice.ts';
 import { change } from '../../../../kernel/ts/play/edit_model.ts';
-import type { Defs } from '../../../../kernel/ts/play/generic.ts';
+import { shapeOf, type Defs } from '../../../../kernel/ts/play/generic.ts';
 import REGISTRY from '../../../../kernel/ts/play/registry.json' with { type: 'json' };
 import { choices } from './choices.tsx';
 import { combat } from './combat.tsx';
@@ -67,8 +67,11 @@ function mechanics(kind: string, doc: Record<string, unknown>, defs: Defs): Mech
   const own = kind === 'actions' ? menuOf(menu, defs as never, def) : menu;
   const { allowed, blocked } = cardMenuWith(kind, own, c.doc, doc);
   const on = (f: string) => turnOn(kind, f, c.doc, doc);
+  const fields = addable(kind, REGISTRY, {}, []).filter((f) => f !== 'abstract');
+  // a template (abstract) is never validated, so it offers every field as a plain pick, none greyed (loka-hcnlh.168)
+  if (doc.abstract === true) return { fields, allowed: [], hide: [], blocked: [] };
   return {
-    fields: addable(kind, REGISTRY, {}, []).filter((f) => f !== 'abstract'),
+    fields,
     allowed,
     // a new action (neither `command` nor `outcomes` yet) may still become either: Add… keeps both
     hide: ['command', 'outcomes'].some((f) => Object.hasOwn(doc, f))
@@ -257,7 +260,15 @@ function body(file: string) {
   const cut = g.kind === 'scenes' && pages(file.replace(/\.json$/, '.cut'), 'steps' in doc);
   const key = file.replace(/^.*\//, '').replace(/\.\w+$/, '');
   const drop = !rootFile(file) && foot(key, file, `def:${file}`, referrers(file));
-  return [refusal(), scene || [cut, field(at, [], g.root, g.doc)], drop];
+  return [refusal(), scene || [cut, field(at, [], rootOf(g), g.doc)], drop];
+}
+
+/** The form's root: an abstract definition's (its schema branch declares only `abstract`) is its kind's
+ * concrete fields, none required, as the compile never validates one (cartridge.md `abstract`). */
+function rootOf(g: Got): Obj {
+  const { abstract, ...rest } = (g.doc ?? {}) as Obj;
+  const [s] = abstract === true ? shapeOf(g.root, rest, g.defs) : [];
+  return s?.as === 'object' ? { type: 'object', properties: s.props } : g.root;
 }
 
 known.first = firstFields;

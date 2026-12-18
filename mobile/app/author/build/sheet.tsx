@@ -85,7 +85,7 @@ export const act = (
   );
 };
 
-/** A control that cannot act yet, dim with why; pressable only given `run` (Add mechanic… turns one on). */
+/** A control that cannot act yet, dim with why; pressable only given `run` (a greyed Mechanics row of Add… turns one on). */
 export const greyed = (
   label: string,
   why: string,
