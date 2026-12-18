@@ -3,7 +3,7 @@
 # on each line <base>...HEAD added to a TS (.ts .tsx .mjs) or Elixir (.ex) source file, run against
 # the test files that reach the module one import hop away (TS: a test whose relative import resolves
 # to it or to a source importing it; Elixir: an .exs file naming it or a `mix xref callers` caller), and any
-# test marked `mutate-covers: <path>` (one per line; a file, or a dir holding it; from the test's package, or
+# test marked `mutate-covers: <path>` (one per line, its own language; a file, or a dir holding it; from the test's package, or
 # the mix root for an .exs): a browser test renders them all, a compile test reaches them through the compile.
 # Prints the mutant count first, then one row per mutant: the result
 # (red-narrow = killed, SURVIVED, NO-TESTS when no test imports it, NOT-UNIQUE when the line is not
