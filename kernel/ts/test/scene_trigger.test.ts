@@ -163,9 +163,9 @@ test('entered_area offers each area none of whose rooms another scene starts on'
 });
 
 // Breaks (loka-hcnlh.153): a dream offered a bed no service gives, one that is no false-default
-// player flag (an int, a true default, a world scope), its own credit, the fact its on_end.assign
-// remembers (loka-hcnlh.171) or another dream's bed (OUTCOME_MISMATCH or DUPLICATE_DEFINITION, dreams.ex binding), its other rest fields dropped, a
-// modal kind offered to a dream, or a bed offered to a modal scene (a dream is presentation_only).
+// player flag (an int, a true default, a world scope), its own credit, the fact its source's
+// on_end.assign remembers (loka-hcnlh.171) or another dream's bed (OUTCOME_MISMATCH or
+// DUPLICATE_DEFINITION, dreams.ex binding), its other rest fields dropped, a modal kind offered to a dream, or a bed offered to a modal scene (a dream is presentation_only).
 test('a dream offers only beds whose entitlement a service gives and is a player flag', () => {
   const flag = (k: string, v: object = { type: 'bool', default: false }, scopes = ['player']) => ({
     key: k,
@@ -212,11 +212,7 @@ test('a dream offers only beds whose entitlement a service gives and is a player
       benefit: { op: 'entitlement', fact: ref('fact', f) },
     })),
     scenes: {
-      d: {
-        key: 'dream',
-        on: rest('cot', 'paid'),
-        on_end: { assign: [{ fact: ref('fact', 'kept'), value: true }] },
-      },
+      d: { key: 'dream', on: rest('cot', 'paid') },
       o: { key: 'other', on: rest('loft', 'lent') },
     },
   };
@@ -224,7 +220,7 @@ test('a dream offers only beds whose entitlement a service gives and is a player
   const on = {
     rest: { room: 'inn', detail: 'cot', entitlement: 'paid', credit: 'slept', quest: 'q' },
   };
-  const all = offers(u, 'dream', nodes, on);
+  const all = offers(u, 'dream', nodes, on, { assign: [{ fact: 'kept', value: true }] });
   assert.deepEqual(all.rest, [
     { rest: { ...on.rest, room: 'inn', detail: 'cot', entitlement: 'paid' } },
   ]);

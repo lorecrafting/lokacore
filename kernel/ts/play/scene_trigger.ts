@@ -17,7 +17,6 @@ export type Triggers = {
   named: Record<string, string[]>; // quest key => the refs of the nodes naming it
   areas: Record<string, string[]>; // area => its room keys (story.ts `rooms`, Areas.area_of)
   beds: { room: string; detail: string; entitlement: string }[]; // what a dream may rest at (dreams.ex binding)
-  assigns: Record<string, unknown[]>; // scene key => the facts its on_end.assign sets (a dream's memory)
 };
 
 const key = (v: unknown) => (v && typeof v === 'object' ? (v as Obj).key : v);
@@ -105,38 +104,40 @@ export function triggers(
     if (t.kind === 'detail' && Object.hasOwn(details.get(room) ?? {}, detail))
       actions[a.key as string] = { room, detail };
   }
-  const [taken, assigns]: [Triggers['taken'], Triggers['assigns']] = [{}, {}];
-  for (const s of of('scenes')) {
-    taken[s.key as string] = ids((s.on ?? {}) as On, areas);
-    assigns[s.key as string] = (((s.on_end as Obj)?.assign ?? []) as Obj[]).map((a) => key(a.fact));
-  }
+  const taken: Triggers['taken'] = {};
+  for (const s of of('scenes')) taken[s.key as string] = ids((s.on ?? {}) as On, areas);
   const named: Record<string, string[]> = {};
   for (const q of of('quests')) named[q.key as string] = [];
   for (const e of edges)
     if (tail(e.to).startsWith('quest/')) (named[tail(e.to).slice(6)] ??= []).push(tail(e.from));
-  return { points, actions, taken, named, areas, beds: bedsOf(of), assigns };
+  return { points, actions, taken, named, areas, beds: bedsOf(of) };
 }
 
-/** Every on the compile would take for scene `scene` now starting on `on`, by kind, first the one a
- * switch writes; an on another scene has is not offered (scenes.ex:280-299), nor a key outside `nodes`
- * (area rules). A quest's outcome is free (scenes.ex never checks it): the starter's `completed` is
+/** Every on the compile would take for scene `scene` now starting on `on` and ending on its source's
+ * `end`, by kind, first the one a switch writes; an on another scene has is not offered
+ * (scenes.ex:280-299), nor a key outside `nodes` (area rules). A quest's outcome is free (scenes.ex never checks it): the starter's `completed` is
  * offered. A dream offers only beds, keeping the rest of its `rest` (dreams.ex binding); a modal scene
  * never a bed (a dream is presentation_only). */
-export function offers(t: Triggers, scene: string, nodes: Nodes, on: On = {}): Record<Kind, On[]> {
+export function offers(
+  t: Triggers,
+  scene: string,
+  nodes: Nodes,
+  on: On = {},
+  end: unknown = {},
+): Record<Kind, On[]> {
   const free = (ons: On[]) => ons.filter((o) => !refused(t, scene, o));
   const has = (kind: string, keys: Record<string, unknown>) =>
     choices(kind, nodes).filter((k) => Object.hasOwn(keys, k));
   const none = { start: [], entered: [], entered_area: [], story_point: [], quest: [], action: [] };
   const r = on.rest as Obj | undefined;
+  const memory = (((end as Obj)?.assign ?? []) as Obj[]).map((a) => key(a.fact));
   if (r)
     return {
       ...none,
       rest: free(
         t.beds
           // dreams.ex assignment: on_end.assign sets neither the credit nor the bed's entitlement
-          .filter(
-            (b) => b.entitlement !== key(r.credit) && !t.assigns[scene]?.includes(b.entitlement),
-          )
+          .filter((b) => b.entitlement !== key(r.credit) && !memory.includes(b.entitlement))
           .map(({ room, detail, entitlement }) => ({ rest: { ...r, room, detail, entitlement } })),
       ),
     };

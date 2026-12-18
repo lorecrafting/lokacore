@@ -86,11 +86,12 @@ function plays(on: On, kind: Kind) {
 }
 
 /** The trigger: its kinds with an offer, then its value's, then a point's outcomes or a quest's
- * typed one, then the quest a switch left (`<q> is now unused`). A pick writes the whole on at `path`. */
-export function trigger(at: At, path: Step[], on: On = {}) {
+ * typed one, then the quest a switch left (`<q> is now unused`). A pick writes the whole on at `path`;
+ * `end` is the scene's on_end (a dream's memory is no bed). */
+export function trigger(at: At, path: Step[], on: On = {}, end?: unknown) {
   const t = known.story!.triggers;
   const key = at.file.replace(/^.*\//, '').replace(/\.json$/, '');
-  const all = offers(t, key, known.nodes, on);
+  const all = offers(t, key, known.nodes, on, end);
   const kind = kindOf(on);
   const put = (next: On | undefined) => next && send(at, ops(path, next));
   const gone = leftover(t, key, on);

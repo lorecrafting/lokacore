@@ -247,7 +247,8 @@ test('the World tab offers commerce, which npcs.shop needs, and patrol only unde
 });
 
 // break: a bundled member's kind (no file of its own) or a new file's UNDECLARED_CAPABILITY (the pushed compile's,
-// which /story drops: no node of that file compiled) needs nothing, so its module hides under All modules…
+// which /story drops: no node of that file compiled) needs nothing, so its module hides under All modules…;
+// or another code's row naming a capability unfolds it
 test("the World tab offers a bundled NPC's commerce and the patrol a new file's refusal names", async (t) => {
   const cart = structuredClone(files.get('cartridge.json'));
   const no = () => {};
@@ -269,7 +270,10 @@ test("the World tab offers a bundled NPC's commerce and the patrol a new file's 
   hear({
     text: {},
     said: [],
-    diagnostics: [{ ...row, words: 'This needs…', capability: 'patrol' }],
+    diagnostics: [
+      { ...row, words: 'This needs…', capability: 'patrol' },
+      { ...row, code: 'UNKNOWN_FIELD', words: 'Not a field…', capability: 'liquid' },
+    ],
   });
   (story(api, no, no, no), await settle());
   const c = await opened('contents');

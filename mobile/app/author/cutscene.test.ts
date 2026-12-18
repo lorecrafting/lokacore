@@ -26,7 +26,6 @@ const triggers = {
   taken: {},
   named: {},
   areas: {},
-  assigns: {},
   beds: [
     { room: 'inn', detail: 'cot', entitlement: 'paid' },
     { room: 'inn', detail: 'loft', entitlement: 'lent' },
@@ -202,4 +201,16 @@ test('a dream says it plays on rest and its picks are beds', async () => {
   assert.deepEqual(sent, [
     { path: ['on'], value: { rest: { ...rest, detail: 'loft', entitlement: 'lent' } } },
   ]);
+});
+
+// Break (loka-hcnlh.171): a dream offered the bed its own on_end.assign remembers, which dreams.ex
+// assignment refuses (OUTCOME_MISMATCH); the sheet reads the source's on_end, a new dream's too.
+test('a dream offers no bed whose entitlement its on_end remembers', async () => {
+  const rest = { room: 'inn', detail: 'cot', entitlement: 'paid', credit: 'slept', quest: 'q' };
+  const on_end = { assign: [{ fact: 'lent', value: true }] };
+  const s = await opened({ on: { rest }, control: 'presentation_only', on_end });
+  assert.deepEqual(
+    s.keys().filter((k) => /^value /.test(k)),
+    ['value cot in inn'],
+  );
 });

@@ -46,7 +46,7 @@ export function cutscene(at: At, root: Obj, doc: Obj, file: string) {
   const cut = pages(file.replace(/\.json$/, '.cut'), 'steps' in doc);
   const own = props.steps && (!cut || 'steps' in doc); // a `.cut` twin's pages are its steps
   return [
-    plays ? trigger(inner, ['on'], doc.on as never) : null,
+    plays ? trigger(inner, ['on'], doc.on as never, doc.on_end) : null,
     cut,
     own ? steps(inner, props.steps, doc.steps) : null,
     field({ ...inner, claim }, [], s.branches[i], doc),
