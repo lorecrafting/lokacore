@@ -51,8 +51,8 @@ export let compiling = false;
 export const compiled = () => void (compiling = false);
 
 /** mapedit's Io over the builder's /__author calls: a missing source rejects, as the panel's does. */
-let written = () => {};
-export const onWrite = (f: () => void) => void (written = f);
+let written = (_hide?: boolean) => {}; // `hide`: off this page only, still stored
+export const onWrite = (f: (hide?: boolean) => void) => void (written = f);
 export const io: Io = {
   post: async (route, sent) => {
     const [status, told] = await api!(`/${route}`, sent);
@@ -75,8 +75,9 @@ export const ed = editor({
   post: async (route, sent) => {
     const r = await io.post(route, sent).catch(async (e) => {
       // a cut call that landed is newest in the journal: the chip would put back only part of it;
-      // an unread journal (the reload cut it too) leaves the chip for the reloaded page's kept()
-      if (now?.ids.length && (await journaled(api!, now.ids)) === false) written();
+      // an unread journal hides it here, its storage left for the reloaded page's kept() (loka-hcnlh.167)
+      const held = now?.ids.length ? await journaled(api!, now.ids) : true;
+      if (held !== true) written(held === undefined);
       throw e;
     }); // its written() forgets the last gesture's chip first
     if (r.ok && now) now.made = route !== 'undo'; // a refusal's put-back: nothing of it is left
@@ -226,19 +227,17 @@ export const addTo = (
 
 /** Opens sheet `id` before `write`'s calls, which a reload (a write's compile) may split: it keeps only open
  * sheets (loka-hcnlh.161, .163). Closed when nothing was made (refused, unsent), not when a call was cut
- * or its answer lost (.164); swapped for `real`'s sheet when the write made another. Within run(). */
-export async function keptOpen<T>(
+ * or its answer lost (.164). Within run(). */
+export async function keptOpen(
   open: (id: string) => void,
   id: string,
-  write: () => Promise<T>,
-  real: (made: T) => string = () => id, // the sheet `write` made, when it is not the guessed `id`
+  write: () => Promise<unknown>,
 ) {
   open(id);
-  const made = await write().catch((e) => {
+  await write().catch((e) => {
     if (!now?.made) close(id);
     throw e;
   });
-  if (real(made) !== id) (close(id), open(real(made)));
 }
 
 /** Deletes `key` from `file`, asking in sheet `shut` for the other files it takes; once it is

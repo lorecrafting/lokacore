@@ -1009,8 +1009,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     A gesture of several writes (`＋ Add here`'s make and place, `Join…`, a barrier) shows it as each
     write answers, naming every write so far, so a reload or a cut call before the next write lands
     leaves a chip that puts back what was written, whole. A cut write ends it when the journal shows
-    it landed after all, as any other write does; a journal that cannot be read leaves it to the
-    reload's journal check (loka-hcnlh.164). A press hides it at once and undoes exactly that write; success
+    it landed after all, as any other write does; a journal that cannot be read hides it on the open
+    page, which cannot tell whether the cut write landed, and keeps it for the reload's journal check
+    (loka-hcnlh.164, .167). A press hides it at once and undoes exactly that write; success
     says nothing (the line's old words return). A refused or unsent undo shows, politely,
     `<file> changed since; not undone.` and an `Open source` button, until the next write. No redo.
   - **Add** (audit F2.3, F7.1, F8.1, F10.1). While Build is on the strip carries a button `Add`

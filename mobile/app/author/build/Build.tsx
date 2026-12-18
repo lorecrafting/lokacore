@@ -77,7 +77,7 @@ export const place = (p: Place) => void ((placed = p), seeWith(p, () => mapped()
 mapSheet({ go: (room) => placed?.startIn(room), here: (known.here = () => placed?.here()) });
 storySheet((room) => placed?.startIn(room));
 onSaved((ids, what) => wrote({ ids, what }));
-onWrite(() => undo && forget()); // any other write (Recent's undo too) ends the chip
+onWrite((hide) => undo && (hide ? ((undo = undefined), redrawStrip()) : forget())); // any other write (Recent's undo too) ends the chip
 toolsWith({ game: () => placed, hold, heard: () => heard });
 paletteWith({
   state: () => ({ ...builder, undoable: !!undo, placeholders: heard.placeholders ?? {} }),
@@ -171,6 +171,7 @@ function showUndo(w: Wrote | Gesture) {
   redrawStrip();
 }
 const forget = () => ((undo = undefined), localStorage.setItem(KEPT, 'null'));
+const leave = () => localStorage.getItem(KEPT) && forget(); // a hidden chip too (loka-hcnlh.167)
 async function putBack(w: Wrote | Gesture) {
   if ('ids' in w && running()) return; // a gesture still writing: the chip stays for a later press
   forget();
@@ -264,7 +265,7 @@ export function Strip({ children }: { children: ReactNode }) {
   return (
     <View style={{ flex: 1 }} /* mutate-skip: layout */>
       <View style={{ ...STRIP, ...TOP, backgroundColor: ink('bg'), borderColor: ink('line') }}>
-        {buildSwitch(builder.on, () => (builder.on && undo && forget(), change(toggled(builder))))}
+        {buildSwitch(builder.on, () => (builder.on && leave(), change(toggled(builder))))}
         {warn(heard.held && heard.pending ? WORDS.held : building(compiling))}
         {chip()}
         {undo ? act(WORDS.undo(undo), () => void putBack(undo!)) : null}

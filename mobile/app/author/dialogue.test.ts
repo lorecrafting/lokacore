@@ -42,7 +42,7 @@ const opens: string[] = [];
 async function api(path: string, sent?: any): Promise<[number, any]> {
   if (path === '/new') {
     posts.push({ route: 'new', sent });
-    const made = `areas/a/dialogues/${sent.name}.json`; // not dialogues/: the sheet takes /new's path
+    const made = `dialogues/${sent.name}.json`; // guard.ts refuses a name an area holds
     files.set(made, { choices: { a: { label: 'x.a', narration: 'x.n' } } });
     return [200, { id: 2, files: turnOn ? [made, 'cartridge.json'] : [made] }];
   }
@@ -211,20 +211,24 @@ test("then: 'side_set' is written, and Clear drops the field", async () => {
 
 // Breaks: Add dialogue posting another kind or name, the npc or its role written as anything but
 // the person's key (the starter's roles name another npc, so it would not compile) or to a file
-// other than /new's, the two writes not one Undo step, or the new sheet not opened.
-test('Add dialogue posts /new dialogues dialogue_1, then sets its npc and role and opens it', async () => {
+// other than /new's, the two writes not one Undo step, or the new sheet not opened; its name
+// minted against another kind's keys, so it takes an existing dialogue's (loka-hcnlh.166).
+test('Add dialogue posts /new dialogues dialogue_2 past dialogue_1, sets its npc and role, opens it', async () => {
   posts.length = 0;
+  const was = known.nodes;
+  known.nodes = [...was, { kind: 'dialogue', ref: 'c:dialogue/dialogue_1' }] as any;
   sheets.npc.body('smith');
   await settle();
   const b = nodes(sheets.npc.body('smith')).find((x) => x.key === 'dialogue smith');
   b.props.onPress();
   await settle();
+  known.nodes = was;
   assert.deepEqual(posts.splice(0), [
-    { route: 'new', sent: { kind: 'dialogues', name: 'dialogue_1' } },
+    { route: 'new', sent: { kind: 'dialogues', name: 'dialogue_2' } },
     {
       route: 'change',
       sent: {
-        file: 'areas/a/dialogues/dialogue_1.json',
+        file: 'dialogues/dialogue_2.json',
         was: 'S',
         ops: [
           { path: ['npc'], value: 'smith' },
@@ -233,7 +237,7 @@ test('Add dialogue posts /new dialogues dialogue_1, then sets its npc and role a
       },
     },
   ]);
-  assert.deepEqual([ed.last(), opens.at(-1)], [[2, 1], 'def:areas/a/dialogues/dialogue_1.json']);
+  assert.deepEqual([ed.last(), opens.at(-1)], [[2, 1], 'def:dialogues/dialogue_2.json']);
 });
 
 // Breaks: a refusal from a press while a save is out dropped (run() returns early when busy).
