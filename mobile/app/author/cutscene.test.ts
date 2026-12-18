@@ -26,6 +26,7 @@ const triggers = {
   taken: {},
   named: {},
   areas: {},
+  assigns: {},
   beds: [
     { room: 'inn', detail: 'cot', entitlement: 'paid' },
     { room: 'inn', detail: 'loft', entitlement: 'lent' },

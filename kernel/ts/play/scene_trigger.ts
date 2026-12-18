@@ -17,6 +17,7 @@ export type Triggers = {
   named: Record<string, string[]>; // quest key => the refs of the nodes naming it
   areas: Record<string, string[]>; // area => its room keys (story.ts `rooms`, Areas.area_of)
   beds: { room: string; detail: string; entitlement: string }[]; // what a dream may rest at (dreams.ex binding)
+  assigns: Record<string, unknown[]>; // scene key => the facts its on_end.assign sets (a dream's memory)
 };
 
 const key = (v: unknown) => (v && typeof v === 'object' ? (v as Obj).key : v);
@@ -104,13 +105,16 @@ export function triggers(
     if (t.kind === 'detail' && Object.hasOwn(details.get(room) ?? {}, detail))
       actions[a.key as string] = { room, detail };
   }
-  const taken: Triggers['taken'] = {};
-  for (const s of of('scenes')) taken[s.key as string] = ids((s.on ?? {}) as On, areas);
+  const [taken, assigns]: [Triggers['taken'], Triggers['assigns']] = [{}, {}];
+  for (const s of of('scenes')) {
+    taken[s.key as string] = ids((s.on ?? {}) as On, areas);
+    assigns[s.key as string] = (((s.on_end as Obj)?.assign ?? []) as Obj[]).map((a) => key(a.fact));
+  }
   const named: Record<string, string[]> = {};
   for (const q of of('quests')) named[q.key as string] = [];
   for (const e of edges)
     if (tail(e.to).startsWith('quest/')) (named[tail(e.to).slice(6)] ??= []).push(tail(e.from));
-  return { points, actions, taken, named, areas, beds: bedsOf(of) };
+  return { points, actions, taken, named, areas, beds: bedsOf(of), assigns };
 }
 
 /** Every on the compile would take for scene `scene` now starting on `on`, by kind, first the one a
@@ -129,7 +133,10 @@ export function offers(t: Triggers, scene: string, nodes: Nodes, on: On = {}): R
       ...none,
       rest: free(
         t.beds
-          .filter((b) => b.entitlement !== key(r.credit))
+          // dreams.ex assignment: on_end.assign sets neither the credit nor the bed's entitlement
+          .filter(
+            (b) => b.entitlement !== key(r.credit) && !t.assigns[scene]?.includes(b.entitlement),
+          )
           .map(({ room, detail, entitlement }) => ({ rest: { ...r, room, detail, entitlement } })),
       ),
     };

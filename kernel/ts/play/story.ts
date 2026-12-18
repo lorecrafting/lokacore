@@ -2,8 +2,6 @@
 // section 11 S1): reach.ts's graph and report over the compiled artifact, the dialogue links it cannot
 // see (a choice's `then` is a key, a reaction's `choice_resolved` names a choice), the `~`
 // placeholders, the compiler's diagnostics by node, and outline.json's beats.
-// size: allow 312, K1's condition nodes: the compile substitutes a `named` leaf away, so a
-// condition is read from the source (conditions.ts), not the artifact.
 import { existsSync, readFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createHash } from 'node:crypto';
@@ -25,8 +23,8 @@ import {
   unlinkable,
   wordsByNode,
   names,
+  rooms,
 } from './story_counts.ts';
-import { refString } from '../src/runtime/decision.ts';
 import { areasOf, triggers } from './scene_trigger.ts';
 
 type Dev = { canonical: string; sha256: string };
@@ -157,8 +155,8 @@ export function story(source: string, dev: Dev, diagnostics: Diagnostic[], text:
   const byNode: Record<string, Diagnostic[]> = {};
   for (const d of diagnostics) add(byNode, nodeOf(d.rel, refs), d);
   const unreached = new Set(Object.values(report.unreachable).flat());
-  const sources = ownFiles(source, refs);
-  const inBundle = bundledRefs(source, refs);
+  const [sources, inBundle] = [ownFiles(source, refs), bundledRefs(source, refs)];
+  const map = rooms(c, sources, inBundle);
   return {
     hash: dev.sha256,
     graph,
@@ -169,41 +167,15 @@ export function story(source: string, dev: Dev, diagnostics: Diagnostic[], text:
     todo: todos,
     diagnostics: byNode,
     outline: beats(source, { refs, defs, todos, unreached }),
-    map: rooms(c, sources, inBundle),
+    map,
     words: wordsByNode(defs, (c.text ?? {}) as Record<string, unknown>),
     names: names(defs, (c.text ?? {}) as Obj), // the Hierarchy's and palette's `key · name`
     choices: choiceCounts(c),
     hidden: hiddenSkills(c), // the cards' add menus and links (allowed.ts, link.ts)
     unlinkable: unlinkable(c),
     shorts: shorts(refs, defs), // what Bind may write
-    triggers: triggers(c, graph.edges, areasOf(rooms(c, sources, inBundle))), // modal scenes, dreams
+    triggers: triggers(c, graph.edges, areasOf(map)), // modal scenes, dreams
   };
-}
-
-/** The editor map's rooms (docs/design/editor-map-and-story-rulings.md E3a): each with its source
- * file, its area (the folder, or an `areas/<name>.json` bundle; null at the root), its title's
- * words, its exits and its layout.json cell (`at`, absent when unplaced). */
-function rooms(c: Obj, own: Record<string, string>, inBundle: Record<string, string>) {
-  const file = new Map<string, [string, string | null]>();
-  for (const [ref, rel] of Object.entries(own)) file.set(ref, [rel, placed(rel)!.area]);
-  for (const [ref, rel] of Object.entries(inBundle)) file.set(ref, [rel, rel.slice(6, -5)]); // areas/<a>.json
-  const at = new Map(
-    ((c.layout ?? []) as Obj[]).map(({ room, x, y, z }) => [refString(room as never), { x, y, z }]),
-  );
-  return Object.entries((c.rooms ?? {}) as Record<string, Obj>).map(([ref, r]) => ({
-    ref,
-    key: r.key as string,
-    file: file.get(ref)?.[0],
-    area: file.get(ref)?.[1] ?? null,
-    title: ((c.text ?? {}) as Obj)[r.name] ?? r.name,
-    exits: Object.entries(r.exits as Record<string, Obj>).map(([dir, e]) => ({
-      dir,
-      to: e.to.key as string,
-      ...(e.barrier && { barrier: e.barrier.key as string }),
-      ...(e.hidden_until && { hidden: true }),
-    })),
-    at: at.get(ref),
-  }));
 }
 
 type Bound = {

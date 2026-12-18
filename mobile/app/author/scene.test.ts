@@ -282,12 +282,12 @@ test('a moved row stays open and takes focus at its new line; an added line take
   answer = [409, 'stale'];
 });
 
+const NONE = { points: {}, actions: {}, taken: {}, named: {}, areas: {}, beds: [], assigns: {} };
+
 // Breaks: a switch merging into the old on (its point and outcome left behind), or the trigger and
 // treatment drawn for a scene that is not modal.
 test('a trigger switch writes the whole new on; neither shows unless modal', async () => {
-  known.story = {
-    triggers: { points: {}, actions: {}, taken: {}, named: {}, areas: {}, beds: [] },
-  } as any;
+  known.story = { triggers: NONE } as any;
   const on = { story_point: 'lantern_resolved', outcome: 'carry' };
   files['scenes/dawn.json'] = JSON.stringify({ control: 'modal', on });
   const at = { file: 'scenes/dawn.json', was: 'sha scenes/dawn.json', defs: {}, seen: [] };
@@ -333,7 +333,7 @@ const AT = { file: 'scenes/dawn.json', was: 'sha scenes/dawn.json', defs: {}, se
 /** A modal dawn's trigger on `on`, under triggers `t` and graph nodes `ns`. */
 function trigger(on: object, t: object, ns: object[]) {
   known.story = {
-    triggers: { points: {}, actions: {}, taken: {}, named: {}, areas: {}, beds: [], ...t },
+    triggers: { ...NONE, ...t },
   } as any;
   known.nodes = ns as any;
   return nodes(scenic({ control: 'modal', on })(AT, ['on'], undefined, on, false));

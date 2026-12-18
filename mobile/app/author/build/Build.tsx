@@ -143,6 +143,7 @@ export function install(book: Pick<Hooks, 'seen' | 'said' | 'redraw' | 'api'>) {
 }
 export function hear(message: Message & Said) {
   heard = message;
+  known.said = message.diagnostics ?? [];
   compiled(); // a reload follows within ms, or none comes (refused, held)
   reheard(message);
   unsee(); // any live message ends it (fail safe)

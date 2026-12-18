@@ -163,8 +163,8 @@ test('entered_area offers each area none of whose rooms another scene starts on'
 });
 
 // Breaks (loka-hcnlh.153): a dream offered a bed no service gives, one that is no false-default
-// player flag (an int, a true default, a world scope), its own credit or another dream's bed
-// (OUTCOME_MISMATCH or DUPLICATE_DEFINITION, dreams.ex binding), its other rest fields dropped, a
+// player flag (an int, a true default, a world scope), its own credit, the fact its on_end.assign
+// remembers (loka-hcnlh.171) or another dream's bed (OUTCOME_MISMATCH or DUPLICATE_DEFINITION, dreams.ex binding), its other rest fields dropped, a
 // modal kind offered to a dream, or a bed offered to a modal scene (a dream is presentation_only).
 test('a dream offers only beds whose entitlement a service gives and is a player flag', () => {
   const flag = (k: string, v: object = { type: 'bool', default: false }, scopes = ['player']) => ({
@@ -194,6 +194,7 @@ test('a dream offers only beds whose entitlement a service gives and is a player
           barn: bed('slept'),
           shed: bed('town'),
           hut: bed('owed'),
+          bunk: bed('kept'),
         },
       },
     },
@@ -205,12 +206,17 @@ test('a dream offers only beds whose entitlement a service gives and is a player
       e: flag('slept'),
       f: flag('town', { type: 'bool', default: false }, ['world']),
       g: flag('owed', { type: 'bool', default: true }),
+      h: flag('kept'),
     },
-    services: ['paid', 'lent', 'count', 'slept', 'town', 'owed'].map((f) => ({
+    services: ['paid', 'lent', 'count', 'slept', 'town', 'owed', 'kept'].map((f) => ({
       benefit: { op: 'entitlement', fact: ref('fact', f) },
     })),
     scenes: {
-      d: { key: 'dream', on: rest('cot', 'paid') },
+      d: {
+        key: 'dream',
+        on: rest('cot', 'paid'),
+        on_end: { assign: [{ fact: ref('fact', 'kept'), value: true }] },
+      },
       o: { key: 'other', on: rest('loft', 'lent') },
     },
   };

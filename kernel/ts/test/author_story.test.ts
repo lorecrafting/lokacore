@@ -62,7 +62,7 @@ const story = (outline: Story['outline']): Story => ({
   files: {},
   bundled: {},
   shorts: [],
-  triggers: { points: {}, actions: {}, taken: {}, named: {}, areas: {}, beds: [] },
+  triggers: { points: {}, actions: {}, taken: {}, named: {}, areas: {}, beds: [], assigns: {} },
 });
 const planted = story({
   parts: ['Arrival', null],

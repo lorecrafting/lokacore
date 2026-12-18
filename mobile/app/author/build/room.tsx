@@ -74,6 +74,7 @@ export const known = {
   nodes: [] as Node[],
   files: {} as Record<string, string>,
   story: undefined as Told | undefined,
+  said: [] as unknown[], // the last pushed compile's diagnostics, a new file's too (Build.tsx hear; the Checks tab's)
   hidden: [] as string[], // skills no add menu offers (story.ts `hidden`)
   unlinkable: {} as Record<string, string>, // dialogues no then may name, with why (story.ts `unlinkable`)
   held: [] as Template[],

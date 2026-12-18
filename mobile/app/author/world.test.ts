@@ -10,7 +10,7 @@ import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also re
 const { story, known } = await import('./build/room.tsx');
 const { sheets, raise } = await import('./build/sheet.tsx');
 Object.assign(globalThis, { localStorage: { getItem: () => null, setItem() {} } }); // Build's Undo chip
-await import('./build/Build.tsx'); // the app's registration of the def: and contents sheets
+const { hear } = await import('./build/Build.tsx'); // the app's registration of the def: and contents sheets
 const { WORDS } = await import('./build/form.tsx');
 const { WORDS: WORLD, matches, refs } = await import('./build/world.tsx');
 const { WORDS: TAB } = await import('./build/worldtab.tsx');
@@ -46,7 +46,6 @@ let storyFiles: Record<string, string> = {}; // the /story's node files (the wor
 let storyBundled: Record<string, string> = {}; // the /story's area-bundled node files
 let storyNodes = [{ ref: 'r1', kind: 'room' }]; // the last good compile's nodes
 let storyEdges: { from: string; to: string; path: string }[] = []; // its edges: an item an NPC holds
-let storySaid: Record<string, object[]> = {}; // the compiler's diagnostics by node
 let stale: Promise<void> | undefined; // when set, the next write waits here, then is refused as stale
 const posts: { file: string; ops: { path: string[]; value?: unknown; delete?: true }[] }[] = [];
 /** The builder api: a /change lands in `files` (as write.ts writes it), so the next /story rereads it. */
@@ -69,7 +68,7 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
         graph: { nodes: storyNodes, edges: storyEdges },
         files: { ...storyFiles },
         bundled: storyBundled, // a fresh map per /story (load rereads on a new one); no root file
-        diagnostics: storySaid,
+        diagnostics: {},
       },
     ];
   if (path === '/templates' || path.startsWith('/fights')) return [200, []];
@@ -247,22 +246,31 @@ test('the World tab offers commerce, which npcs.shop needs, and patrol only unde
   assert.deepEqual(sent(), [['requires.capabilities.patrol', caps.patrol]]);
 });
 
-// break: a bundled member's kind (no file of its own) or a refused file's UNDECLARED_CAPABILITY (absent from the last
-// good compile) needs nothing, so its module hides under All modules…
-test("the World tab offers a bundled NPC's commerce and the patrol a refused file names", async (t) => {
+// break: a bundled member's kind (no file of its own) or a new file's UNDECLARED_CAPABILITY (the pushed compile's,
+// which /story drops: no node of that file compiled) needs nothing, so its module hides under All modules…
+test("the World tab offers a bundled NPC's commerce and the patrol a new file's refusal names", async (t) => {
   const cart = structuredClone(files.get('cartridge.json'));
+  const no = () => {};
   t.after(() => {
-    ((storyNodes = [{ ref: 'r1', kind: 'room' }]), (storySaid = {}));
+    storyNodes = [{ ref: 'r1', kind: 'room' }];
+    (hear({ text: {}, said: [] }), story(api, no, no, no)); // hear's story has no api here
     files.set('cartridge.json', cart);
   });
   const { commerce: _c, patrol: _p, liquid: _l, ...on } = cart.requires.capabilities;
   files.set('cartridge.json', { ...cart, requires: { capabilities: on } });
-  // in areas/a.json: storyFiles names none; it compiled before, so /story keeps its diagnostic
-  storyNodes = [{ ref: 't@1:npc/b', kind: 'npc' }];
-  storySaid = {
-    't@1:npc/b': [{ code: 'UNDECLARED_CAPABILITY', data: { capability: 'patrol' } }],
+  storyNodes = [{ ref: 't@1:npc/b', kind: 'npc' }]; // in areas/a.json: storyFiles names none
+  // the row `mix loka.compile --json` writes (explain.ex entries) for a quests/q.json no compile has kept
+  const row = {
+    severity: 'error',
+    code: 'UNDECLARED_CAPABILITY',
+    path: 'quests/q.patrol',
+    rel: 'quests/q.json',
   };
-  const no = () => {};
+  hear({
+    text: {},
+    said: [],
+    diagnostics: [{ ...row, words: 'This needs…', capability: 'patrol' }],
+  });
   (story(api, no, no, no), await settle());
   const c = await opened('contents');
   if (!c.find('on ')) await c.press(TAB.tab);
@@ -272,6 +280,24 @@ test("the World tab offers a bundled NPC's commerce and the patrol a refused fil
     keys.map((x) => String(x.key)),
     ['on commerce', 'on patrol'],
   ); // liquid, needed by none, folded
+});
+
+// break: All modules… shows with nothing folded under it, an empty toggle
+test('the World tab shows no All modules… when every lacking module is needed', async (t) => {
+  const cart = structuredClone(files.get('cartridge.json'));
+  t.after(() => ((storyNodes = [{ ref: 'r1', kind: 'room' }]), files.set('cartridge.json', cart)));
+  const { commerce: _c, ...on } = cart.requires.capabilities;
+  files.set('cartridge.json', { ...cart, requires: { capabilities: on } });
+  storyNodes = [{ ref: 't@1:npc/b', kind: 'npc' }]; // npcs.shop needs commerce, the one module it lacks
+  const no = () => {};
+  (story(api, no, no, no), await settle());
+  const c = await opened('contents');
+  if (!c.find('on ')) await c.press(TAB.tab);
+  const keys = c.shown().map((x) => String(x.key));
+  assert.deepEqual(
+    keys.filter((k) => k.startsWith('on ') || k === 'all modules'),
+    ['on commerce'],
+  );
 });
 
 // break: a resource field offers no keys, offers a room's, or takes a key no resources.json entry has
