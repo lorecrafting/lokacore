@@ -1,7 +1,9 @@
 // The story model's counts (kernel/ts/play/story.ts): Pacing's words by node and Knowledge's
 // choices by dialogue (docs/design/editor-map-and-story-rulings.md S2); the story cards' gates' facts;
-// the short refs outline.json's beats may name.
+// the short refs outline.json's beats may name; the editor map's rooms.
 import { isObj, type Obj } from '../src/content/cartridge_refs.ts';
+import { refString } from '../src/runtime/decision.ts';
+import { placed } from './guard.ts';
 
 // Every string in a definition: among them, the text keys it names.
 export const keysIn = (v: unknown): string[] =>
@@ -78,4 +80,30 @@ export function names(defs: Map<string, unknown>, text: Obj) {
     if (typeof name === 'string' && name.trim() !== '~') out[ref] = name;
   }
   return out;
+}
+
+/** The editor map's rooms (docs/design/editor-map-and-story-rulings.md E3a): each with its source
+ * file, its area (the folder, or an `areas/<name>.json` bundle; null at the root), its title's
+ * words, its exits and its layout.json cell (`at`, absent when unplaced). */
+export function rooms(c: Obj, own: Record<string, string>, inBundle: Record<string, string>) {
+  const file = new Map<string, [string, string | null]>();
+  for (const [ref, rel] of Object.entries(own)) file.set(ref, [rel, placed(rel)!.area]);
+  for (const [ref, rel] of Object.entries(inBundle)) file.set(ref, [rel, rel.slice(6, -5)]); // areas/<a>.json
+  const at = new Map(
+    ((c.layout ?? []) as Obj[]).map(({ room, x, y, z }) => [refString(room as never), { x, y, z }]),
+  );
+  return Object.entries((c.rooms ?? {}) as Record<string, Obj>).map(([ref, r]) => ({
+    ref,
+    key: r.key as string,
+    file: file.get(ref)?.[0],
+    area: file.get(ref)?.[1] ?? null,
+    title: ((c.text ?? {}) as Obj)[r.name] ?? r.name,
+    exits: Object.entries(r.exits as Record<string, Obj>).map(([dir, e]) => ({
+      dir,
+      to: e.to.key as string,
+      ...(e.barrier && { barrier: e.barrier.key as string }),
+      ...(e.hidden_until && { hidden: true }),
+    })),
+    at: at.get(ref),
+  }));
 }

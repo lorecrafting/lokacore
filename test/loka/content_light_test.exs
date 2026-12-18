@@ -77,4 +77,19 @@ defmodule Loka.ContentLightTest do
            ),
            inspect(diags)
   end
+
+  # Break: the --json row (what the Book hears, loka-hcnlh.170) drops the capability a refusal names, so the
+  # World tab keeps light folded for a world's first lamp.
+  test "a fuel item without light@1 refuses in a --json row naming light", %{dir: dir} do
+    edits = [
+      {"cartridge.json",
+       &update_in(&1, ["requires", "capabilities"], fn c -> Map.delete(c, "light") end)}
+    ]
+
+    assert {:error, diags} = Loka.ContentSource.compile(dir, edits)
+    rows = Loka.Content.explained_entries(diags, dir)
+
+    row = %{"path" => "areas/magic/items/lantern.fuel", "capability" => "light"}
+    assert Enum.any?(rows, &(Map.take(&1, ["path", "capability"]) == row)), inspect(rows)
+  end
 end
