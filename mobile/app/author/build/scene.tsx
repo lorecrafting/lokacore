@@ -293,7 +293,7 @@ export const scenic =
   (doc: Record<string, unknown>): Block =>
   (at, path, node, value, removable) =>
     path[0] === 'on' && playsWhen(doc) && known.story
-      ? trigger(at, path, value as On)
+      ? trigger(at, path, value as On, doc.on_end)
       : doc.control !== 'modal' && path[0] !== 'on'
         ? null
         : block(at, path, node, value, removable);

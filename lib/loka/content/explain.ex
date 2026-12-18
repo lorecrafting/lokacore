@@ -1,4 +1,4 @@
-# size: allow 402, one row per refusal a writer can meet; the table reads together (PLACEHOLDER_TILDE, loka-vduxr.69)
+# size: allow 405, one row per refusal a writer can meet; the table reads together (PLACEHOLDER_TILDE, loka-vduxr.69)
 defmodule Loka.Content.Explain do
   @moduledoc """
   Diagnostics in plain words: one line each, `severity: file:line what to do`
@@ -170,7 +170,7 @@ defmodule Loka.Content.Explain do
     |> Enum.uniq()
   end
 
-  @doc "Each diagnostic split for `--json`: severity, code, path, rel, line, column (invalid JSON), words."
+  @doc "Each diagnostic split for `--json`: severity, code, path, rel, line, column (invalid JSON), words, capability."
   @spec entries([map()], Path.t()) :: [map()]
   # mutate-skip: the empty clause only spares a clean compile the file scan; same answer
   def entries([], _), do: []
@@ -183,14 +183,17 @@ defmodule Loka.Content.Explain do
     |> without_follow_ons()
     # Errors first: readers (the author panel) take the first line for the build's state.
     |> Enum.sort_by(&(&1["severity"] != "error"))
-    |> Enum.map(fn d ->
-      d
-      |> Map.take(~w(severity code path))
-      |> Map.merge(Place.of(d, index))
-      |> Map.put("words", words(d))
-      |> Map.new(fn {k, v} -> {k, if(is_binary(v), do: String.replace_invalid(v), else: v)} end)
-    end)
+    |> Enum.map(&row(&1, index))
     |> Enum.uniq()
+  end
+
+  defp row(d, index) do
+    d
+    |> Map.take(~w(severity code path))
+    |> Map.merge(Place.of(d, index))
+    |> Map.put("words", words(d))
+    |> Map.merge(Map.take(d["data"] || %{}, ["capability"]))
+    |> Map.new(fn {k, v} -> {k, if(is_binary(v), do: String.replace_invalid(v), else: v)} end)
   end
 
   # A scene's `when:` or `needs:` names its fact last on its line; facts.json gives its type.

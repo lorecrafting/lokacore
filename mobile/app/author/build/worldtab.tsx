@@ -24,27 +24,24 @@ type Cart = { requires?: { capabilities?: object } };
 let all = false; // All modules… open
 
 const DIRS = [...new Set(Object.keys(REGISTRY).map((p) => p.split('.')[0]!))];
-type Said = { code?: string; data?: { capability?: unknown } };
+type Said = { code?: string; capability?: unknown };
 
 /** The capabilities `caps` lacks that a field of a kind this world has needs: Add…'s greyed Mechanics owners
  * (allowed.ts `blocked`), its kind a file's dir as Contents reads it or a graph node's (a bundled member has no
- * file); and each one an UNDECLARED_CAPABILITY names for a file that compiled before (/story drops a new
- * file's diagnostics, story.ts:158; loka-hcnlh.170). */
+ * file); and each one the last compile's UNDECLARED_CAPABILITY names, a new file's too (the Checks tab's). */
 const needed = (caps: object) => {
   const kinds = new Set(known.nodes.map((n) => n.kind));
   const dirs = new Set([
     ...Object.values(known.files).map((f) => f.split('/').at(-2) ?? f.split('.')[0]!),
     ...DIRS.filter((d) => kinds.has(nodeOf(d))),
   ]);
-  const said = Object.values(known.story?.diagnostics ?? {}).flat() as Said[];
+  const said = known.said as Said[];
   return new Set([
     ...[...dirs]
       .flatMap((k) => blocked(k, addable(k, REGISTRY, {}, []), caps))
       .flatMap((b) => b.caps),
     ...said.flatMap((d) =>
-      d.code === 'UNDECLARED_CAPABILITY' && typeof d.data?.capability === 'string'
-        ? [d.data.capability]
-        : [],
+      d.code === 'UNDECLARED_CAPABILITY' && typeof d.capability === 'string' ? [d.capability] : [],
     ),
   ]);
 };
