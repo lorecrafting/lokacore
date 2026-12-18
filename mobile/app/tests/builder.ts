@@ -1,7 +1,15 @@
 // The builder smoke's harness (tests/build.ts): a watched copy of toolbox_showcase, the author preview
 // and stable Chrome, started before the cases and stopped after them.
 import { spawn, type ChildProcess } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -55,13 +63,13 @@ async function wait(ok: () => boolean | Promise<boolean>, what: string) {
 }
 export const LONG = { timeout: 300_000 }; // the first page waits out Metro's cold bundle
 let browser: Browser;
-let said = 0; // when the watcher last printed: a compile, or a Hold's release publishing one
+let said = 0; // when (Date.now(), a file time's clock) the watcher last printed: a compile, or a Hold's release publishing one
 
 before(async () => {
   cpSync(join(repo, 'cartridges/toolbox_showcase'), cart, { recursive: true });
   let watching = false; // the watcher's line once its first compile wrote the artifact
   serve('bin/loka', ['dev', cart, '--watch'], repo).stdout.on('data', (b) => {
-    said = performance.now();
+    said = Date.now();
     watching ||= `${b}`.includes('Watching ');
   });
   await wait(() => watching, 'the watcher');
@@ -88,11 +96,19 @@ after(async () => {
   rmSync(join(app, artifact, '..'), { recursive: true, force: true });
 });
 
-/** Waits until the watcher has printed nothing for 2.5 s: a write's compile, and the reload it
- * brings, are over. */
+// The newest write under the source the watcher compiles; a delete moves its folder's time.
+const changed = () =>
+  Math.max(
+    statSync(cart).mtimeMs,
+    ...readdirSync(cart, { recursive: true, encoding: 'utf8' })
+      .filter((f) => !f.startsWith('checkpoints')) // the page's save: the watcher compiles none
+      .map((f) => statSync(join(cart, f), { throwIfNoEntry: false })?.mtimeMs ?? 0),
+  );
+/** Waits until the watcher has printed since the source's last write, then nothing for 2.5 s: a
+ * write's compile, and the reload it brings, are over. A slow compile prints seconds after its write.
+ * ponytail: a failed compile prints to stderr only, so quiet() then waits out wait()'s 120 s. */
 export async function quiet() {
-  const asked = performance.now() + 1500; // mutate-skip: timing; a write's compile prints within this
-  await wait(() => performance.now() > asked && performance.now() - said > 2500, 'a quiet watcher'); // mutate-skip: timing
+  await wait(() => said > changed() && Date.now() - said > 2500, 'a quiet watcher'); // mutate-skip: timing
 }
 export const file = (rel: string) => JSON.parse(readFileSync(join(cart, rel), 'utf8'));
 /** The Book at `width` with Build on, its first room drawn. */
