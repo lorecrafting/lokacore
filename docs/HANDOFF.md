@@ -4,8 +4,8 @@ The present only: open work, next steps, owner questions, and standing owner rul
 yet. Rewrite this page in place once per session, at its end; never add dated session sections. History lives in git, Beads and `docs/reviews/`; lessons
 go to [PM lessons](lessons/pm.md) ([harness patterns](decisions/owner-decision-harness-patterns-2026-10-28.md)).
 
-AS OF main ec036597f (after #904); rewritten 2026-12-17 at the end of the session that finished the builder-audit
-queue. The $20 Pro plan: agent caps are in [owner rules](system/owner-rules.md#process); models and lanes are the
+AS OF main 32544d355 (after #910); rewritten 2026-12-18 at the end of the session that finished the builder-audit
+queue and its follow-ups. The $20 Pro plan: agent caps are in [owner rules](system/owner-rules.md#process); models and lanes are the
 session's call ([third pass](decisions/owner-decision-harness-unhobble-2026-12-09.md#third-pass-same-day)).
 
 **Owner decisions are delegated to the PM** ([record](decisions/pm-decision-owner-delegated-2026-12-10.md)); each
@@ -52,21 +52,25 @@ are done. Merged since #883, each reviewed where it changed behaviour:
 - #902 cutscene triggers: `on: {entered_area: <area>}` (protocol scene@1 gains `entered_area` and compiled `rooms`)
   and dreams in Build (.153).
 - #904 Close closes the whole sheet stack; Back goes to the parent sheet; a jump replaces the top sheet (.159).
+- #905 retro harness: `beads_checkpoint` commits only its two paths (lzrm4), the phone job retries apt once (6ylvm),
+  PM.md resume step (zsek8); #907 any test may declare `mutate-covers: <path>` (mtqky).
+- #906 e2e races: load waits, live-region scope, write counts, the build smoke wait, mix lock lines (.151).
+- #908 a template's Add… offers every field of its kind (.168), room-line nits (.169), area-bundle self (.123);
+  #909 Add dialogue nits and a hidden Undo chip when the journal is unreadable (.166, .167); #910 the World tab
+  unfolds a new file's module (compile rows now carry `capability`) and the #902 nits (.170, .171).
 - `.144` closed without code: `bin/prepush.sh` already typechecks mobile/app when `registry.json` or `card.ts` change.
 
 ## Resume, in order
 
-1. **Flaky e2e (loka-4ndk5, P2, with loka-hcnlh.151):** `tests/phone.ts:283`, `:257`, `:323`, `:325`, the builder
-   smoke "a one-way exit's reverse comes back by Undo", and the mix lock line in the warnings test. About one PR in
-   three needed a rerun. Fix first: they cost a CI round each.
-2. **Owner's real-iPhone walk (loka-hcnlh.19):** `.62` (the sheet's bottom under the cues at 390×844) waits for it.
-3. **Builder follow-ups (P3, all small):** `.166` #894 nits, `.167` Undo chip with an unreadable journal, `.168`
-   an abstract template can add no field, `.169` #897 room-line nits, `.170` a new file's diagnostics in the World tab,
-   `.171` #902 nits, `.123` union switch in an area bundle.
-4. **Housekeeping from this session's retro:** loka-6ylvm (Playwright apt step), loka-lzrm4 (`beads_checkpoint`
-   refuses while the owner's notes are dirty; commit the Beads export by hand until then), loka-mtqky (`mutate_diff`
-   misses tests that reach code through a compile), loka-zsek8 (resume step in PM.md).
-5. Parked on purpose: `ni2zd.*`; the P3 holds below.
+1. **Flaky e2e (loka-4ndk5, P2):** one line is left: the phone exit test ("the Room sheet adds an exit, makes one
+   one-way and deletes one") fails about 1 run in 3 locally and 1 in 10 on CI, even after #906. #906 made its timeout
+   print page errors and the sheet's text: read that from the next failure before guessing. Also the save test hang
+   at `phone.ts:108` seen once on #898.
+2. **`bin/worktree_setup.sh` (loka-h7vmp):** ignores its path argument and leaves a fresh worktree without
+   node_modules; three agents this session copied node_modules, `deps` and `_build` from main by hand, and a
+   mutation run without them is all BASELINE-RED. Fix before the next batch of slices.
+3. **Owner's real-iPhone walk (loka-hcnlh.19):** `.62` (the sheet's bottom under the cues at 390×844) waits for it.
+4. Parked on purpose: `ni2zd.*`; the P3 holds below.
 
 **Owner questions open:** none. Each PM ruling stands until the owner overrides it.
 
@@ -110,7 +114,8 @@ Playwright needs `chromium.launch({ channel: 'chrome' })`.
 
 ## Retros
 
-Open: `loka-p971b` (2026-11-20); from 2026-12-17: loka-4ndk5, loka-6ylvm, loka-lzrm4, loka-mtqky, loka-zsek8.
+Open: `loka-p971b` (2026-11-20); loka-4ndk5 (one flaky line left). Closed this session: loka-6ylvm, loka-lzrm4,
+loka-mtqky, loka-zsek8 (#905, #907).
 
 ## Session procedure
 
@@ -119,7 +124,8 @@ Open: `loka-p971b` (2026-11-20); from 2026-12-17: loka-4ndk5, loka-6ylvm, loka-l
   board. After a `/clear`, run `ListAgents` first: the previous conversation's agents and shells keep running.
   A continuation prompt is stale by construction: `br show` every bead it names before acting on it.
 - Beads writes from the `main` checkout after `br sync --import-only`; new issues through `bin/br_create.sh` (bare
-  `br create` is refused); each checkpoint is `bin/beads_checkpoint.sh` (see loka-lzrm4).
+  `br create` is refused); each checkpoint is `bin/beads_checkpoint.sh`, which leaves the owner's dirty notes alone
+  (#905). `br update --external-ref` must be unique: a second id on one PR takes `…/pull/N#<id>`.
 - A kernel contract slice bumps only `INSTALLED.kernel_api` to main+1 at push; a new trigger form that no released
   content uses kept `kernel_api` (#876, #902).
 - CI waits: `bin/wait_ci.sh <sha|branch>`; it can pass while runs are still going: confirm with `gh run list --commit`.
@@ -129,6 +135,9 @@ Open: `loka-p971b` (2026-11-20); from 2026-12-17: loka-4ndk5, loka-6ylvm, loka-l
   owner's files stashed (#886). A conflict after another merge goes back to the developer as "merge origin/main, no
   rebase"; generated files are regenerated, not hand-merged. Review records sit on local `review-<PR>` branches and are
   carried by `after_merge`.
+- Mutation runs (`bin/mutate_diff.sh origin/main`) in a throwaway worktree need node_modules (root, `kernel/ts`) and
+  `deps` linked and `_build` copied, else every row is BASELINE-RED. A test that reaches code only through a compile
+  declares it with `mutate-covers: <path>` (#907).
 - A PR that adds or changes a schema runs the bound sweep in [contract lessons](lessons/contracts.md) before handoff
   (#902 found one survivor that way).
 - Subagents work only in their own worktrees under `~/dev/worktrees.noindex`, made with an absolute path and set up by
