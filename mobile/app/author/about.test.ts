@@ -151,13 +151,31 @@ test('the root Add… draws Fields then Mechanics, each headed; a nested Add… 
 });
 
 // Breaks: `abstract` listed as a mechanic (audit F4.7: it headed that list) or not offered at all; an
-// abstract definition (a template; its schema branch declares only `abstract`) offered Mechanics.
+// abstract definition (a template) offered Mechanics.
 test('abstract is a Fields pick; an abstract definition offers no Mechanics', async () => {
   const s = await opened('items/elm.json', { name: 'x' });
   await s.press('add items/elm.json:["+"]');
   assert.ok(at(s, 'add abstract ') && !at(s, 'mechanic abstract '), keys(s).join());
   const t = await opened('items/ash.json', { name: 'x', abstract: true });
   assert.ok(!keys(t).some((x) => /^(mechanic|Mechanics) /.test(x)), keys(t).join());
+});
+
+// Breaks (loka-hcnlh.168): an abstract definition offers no Add… (its schema branch declares only
+// `abstract`), or a field it has (corpse.json's `location`, `container`) is not drawn or is drawn as
+// required though a template is never validated (cartridge.md `abstract`), or its Add… offers a
+// mechanic, under Mechanics or under Fields (a concrete item's Fields are `extends` and `abstract`).
+test("an abstract definition draws its fields, none required, and Add… offers its kind's Fields", async () => {
+  const s = await opened('items/hazel.json', {
+    abstract: true,
+    location: { in: 'template' },
+    container: true,
+  });
+  await s.press('add items/hazel.json:["+"]');
+  const k = keys(s);
+  for (const f of ['location', 'container'])
+    assert.ok(k.includes(`remove items/hazel.json:["${f}"]`), f);
+  assert.ok(at(s, 'add extends '), k.join());
+  assert.ok(!k.some((x) => /^(mechanic|Mechanics|add (name|room_line|edible)) /.test(x)), k.join());
 });
 
 // Breaks: a pick leaving Add… open (audit F4.7), or the one list writing a field or a mechanic other

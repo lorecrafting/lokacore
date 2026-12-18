@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import {
+  bundled,
   elapsedBundle,
   elapsedHost,
 } from '../../authority/local-story/__tests__/elapsed-host.test.ts';
@@ -60,20 +61,7 @@ const mira = {
 delete mira.daily_schedule;
 c.npcs['ferry_sampler@0.0.1:npc/mira'] = mira;
 Object.assign(c.text, { 'npc.mira.short': 'Mira', 'npc.mira.room': '[Mira] mends a net.' });
-// The kernel's canonical text (keys in ordinal order, no whitespace), so its content hash holds.
-const canon = (v: any): string =>
-  Array.isArray(v)
-    ? `[${v.map(canon)}]`
-    : v && typeof v === 'object'
-      ? `{${Object.keys(v)
-          .sort()
-          .map((k) => `${JSON.stringify(k)}:${canon(v[k])}`)}}`
-      : JSON.stringify(v);
-const canonical = canon(c);
-const host = elapsedHost(undefined, undefined, {
-  canonical,
-  sha256: createHash('sha256').update(canonical).digest('hex'),
-});
+const host = elapsedHost(undefined, undefined, bundled(c)); // the kernel's canonical text
 const { game } = host;
 const ref = (kind: string, key: string) => ({
   cartridge_id: 'ferry_sampler',

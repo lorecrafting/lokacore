@@ -207,7 +207,7 @@ test("a menu's refused fields come back with the reason, and the halves partitio
   ]);
 });
 
-// Break: Add mechanic… turning on the wrong capability, a stale version, one of several missing, or
+// Break: Add…'s Mechanics turning on the wrong capability, a stale version, one of several missing, or
 // offering a turn-on for a field whose own need no capability can meet (book-ui.md generic sheet).
 test('turnOn writes each missing owning capability at its registry version, or nothing', () => {
   const cart = { requires: { capabilities: { speech: 1 } }, world: {} };

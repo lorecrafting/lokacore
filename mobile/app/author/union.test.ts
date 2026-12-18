@@ -39,7 +39,7 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
 
 let n = 0;
 /** Item `location` opened in a world of `graph`'s nodes; the press on its branch `j`; what it sent. */
-async function switched(world: typeof graph, location: object, j: number) {
+async function switched(world: typeof graph, location: object, j: number, area?: string) {
   graph = world;
   story(
     api,
@@ -48,10 +48,15 @@ async function switched(world: typeof graph, location: object, j: number) {
     () => {},
   );
   await settle();
-  const file = `items/u${n++}.json`;
-  files.set(file, { name: 'x', location });
+  const [file, item] = area ? [`areas/${area}.json`, `u${n++}`] : [`items/u${n++}.json`, ''];
+  const doc = { name: 'x', location };
+  files.set(file, item ? { items: { [item]: doc } } : doc);
   for (let i = 0; i < 3; i++) (sheets.def.body(file), await settle());
   const shown = () => nodes(sheets.def.body(file));
+  for (const at of item ? [['items'], ['items', item]] : []) {
+    const fold = shown().find((x) => String(x.key) === `fold ${file}:${JSON.stringify(at)}`);
+    (fold.props.onPress(), await settle()); // a bundle's sections draw folded
+  }
   const b = shown().find((x) => x.props?.onPress && String(x.key) === `branch ${j}`);
   posts.splice(0);
   (b.props.onPress(), await settle());
@@ -84,6 +89,20 @@ test('an item branch switch seeds the first other item, never the file itself', 
     ITEM,
   );
   assert.deepEqual(s.sent, [{ path: ['location'], value: { in: 'item', item: 'i2' } }]);
+});
+
+// Break (loka-hcnlh.123): in an area bundle the item's own key is taken as the file's name (`a`), so
+// the switch seeds the item itself as its holder.
+test('in an area bundle, an item branch switch seeds the first other item, never the item itself', async () => {
+  const self = { ref: `u${n}`, kind: 'item' };
+  const s = await switched(
+    [...world, self, { ref: 'i2', kind: 'item' }],
+    { in: 'room', room: 'r1' },
+    ITEM,
+    'a',
+  );
+  const value = { in: 'item', item: 'i2' };
+  assert.deepEqual(s.sent, [{ path: ['items', self.ref, 'location'], value }]);
 });
 
 // Break (N5): with no npc to seed, the required npc field hides behind Add… ('npc (required)').
