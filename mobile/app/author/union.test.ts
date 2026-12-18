@@ -1,5 +1,6 @@
 // A union branch switch in the generic sheet (author/build/rules.tsx, generic.ts `picked`) on an
 // item's location, against the compiled world's nodes (loka-hcnlh.118, walk 2 N5).
+// mutate-covers: author/build/rules.tsx
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
