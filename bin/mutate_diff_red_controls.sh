@@ -11,8 +11,9 @@
 # 0-minute budget still runs setup (a BASELINE-RED row, not TIMEBOX) or exits other than 3; a 1-minute
 # budget lets bin/mutate.sh run mutants after setup used part of it; or a
 # non-integer or leading-zero MUTATE_MINUTES is not a usage error; or a SURVIVED row next to a TIMEBOX
-# row (bin/mutate.sh exit 3) does not exit 1; a .tsx under a test's `mutate-covers:` dir (from the test's
-# package, panel/) is not run against it, or one beside it (panel/srcx) or a .ts inside it is.
+# row (bin/mutate.sh exit 3) does not exit 1; a .tsx or .ts under a test's `mutate-covers:` dir (from the
+# test's package, panel/) is not run against it, or one beside it (panel/srcx) is; an .ex an .exs test names
+# in `mutate-covers:` (from the mix root), reached through no name or xref caller, is NO-TESTS.
 set -eu
 . "$(dirname "$0")/lib/clean_git_env.sh"
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
@@ -66,7 +67,7 @@ printf '%s\n' "import { test } from 'node:test';" "import assert from 'node:asse
 printf '%s\n' 'export type Pos = number;' 'export const pos = (n: number) => n > 0;' > src/pkg/index.ts
 printf '%s\n' "import { test } from 'node:test';" "import type { Pos } from '../src/pkg';" "test('typed', () => { const p: Pos = 1; void p; });" > test/pkg.test.ts
 echo 'export const near = 1 < 2;' > src/near.test.ts
-# A browser test in package panel/ marked `mutate-covers: src` (this stand-in reads the file): panel/src's .tsx only.
+# A browser test in package panel/ marked `mutate-covers: src` (this stand-in reads the file): every file in panel/src.
 mkdir -p panel/src panel/srcx panel/test; echo '{"type":"module"}' > panel/package.json
 echo 'export const big = (n: number) => n > 1;' > panel/src/view.tsx; cp panel/src/view.tsx panel/srcx/away.tsx
 cp panel/src/view.tsx panel/src/gauge.ts
@@ -87,14 +88,17 @@ end
 EX
 printf '%s\n' 'defmodule Caller do' '  def run(n), do: Gate.check(n)' 'end' > lib/caller.ex
 printf '%s\n' 'defmodule CallerTest do' '  use ExUnit.Case' '  test "refuses", do: assert Caller.run(-1) == :refused' 'end' > test/caller_test.exs
+# A compile test: it reaches Far only through a compile (no name, no xref caller) and declares it.
+printf '%s\n' 'defmodule Far do' '  def far?(n), do: n > 9' 'end' > lib/far.ex
+printf '%s\n' 'defmodule CompileTest do' '  # mutate-covers: lib/far.ex' '  use ExUnit.Case' '  test "compiles", do: assert Loka.compile(10)' 'end' > test/compile_test.exs
 cat > stub/mise <<'SH'
 #!/bin/sh
-# stub `mise exec -- mix ...`: Gate's only caller is Caller; the test fails once lib/gate.ex is mutated
+# stub `mise exec -- mix ...`: Gate's only caller is Caller, Far has none; a test fails once lib/ is mutated
 shift 2
 case "$2" in
 xref) [ "$4" = Gate ] && echo 'lib/caller.ex (runtime)'; exit 0 ;;
-test) git show HEAD:lib/gate.ex | cmp -s - lib/gate.ex && exit 0
-  printf '  1) test refuses (CallerTest)\n     test/caller_test.exs:3\n'; exit 1 ;;
+test) git diff --quiet HEAD -- lib && exit 0
+  printf '  1) test refuses\n     %s:3\n' "$4"; exit 1 ;;
 esac
 exit 2
 SH
@@ -119,11 +123,13 @@ row 'src/pkg/index.ts:2' '> -> >=' SURVIVED || bad 'a directory import of pkg/in
 ! grep -q 'src/near.test.ts' out || bad 'a co-located .test. file was mutated'
 row 'panel/src/view.tsx:1' '> -> >=' red-narrow || bad 'a .tsx under a mutate-covers dir: its browser test not run'
 row 'panel/srcx/away.tsx:1' '> -> >=' NO-TESTS || bad 'a .tsx beside the mutate-covers dir: covered'
-row 'panel/src/gauge.ts:1' '> -> >=' NO-TESTS || bad 'a .ts under the mutate-covers dir: covered'
+row 'panel/src/gauge.ts:1' '> -> >=' SURVIVED || bad 'a .ts under the mutate-covers dir: its test not run'
 row 'src/two.ts:1' '< -> <= #1' NO-TESTS && row 'src/two.ts:1' '< -> <= #2' NO-TESTS || bad 'two < on one line: rows not distinct'
 row 'lib/gate.ex:6' 'and -> or' red-narrow && grep -F 'lib/gate.ex:6	and -> or' out | grep -q 'test/caller_test.exs:3' \
   || bad 'Elixir module tested through an xref caller: not killed with its failing test line'
 row 'lib/gate.ex:6' 'negate n < 0 and n > -99' red-narrow || bad 'Elixir block guard: negation not killed'
+row 'lib/far.ex:2' '> -> >=' red-narrow && grep -F 'lib/far.ex:2	> -> >=' out | grep -q 'test/compile_test.exs:3' \
+  || bad 'an .ex a compile test declares in mutate-covers: not run against it'
 ! grep -q 'lib/gate.ex:3' out || bad 'Elixir """ prose was mutated'
 head -1 out | grep -q '^mutate_diff: [0-9]* mutants' || bad 'count not printed first'
 # src/moved.ts:2 `n <= 5`: `<= -> <` and `5 -> 6`, the only changed line of the rename

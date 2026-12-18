@@ -2,8 +2,9 @@
 # Diff-derived mutants (developer.md Done, reviewer.md step 3): one bin/mutate.sh mutant per change
 # on each line <base>...HEAD added to a TS (.ts .tsx .mjs) or Elixir (.ex) source file, run against
 # the test files that reach the module one import hop away (TS: a test whose relative import resolves
-# to it or to a source importing it, and for a .tsx a test marked `mutate-covers: <dir>`, <dir> from the
-# test's package, holding it: a browser test renders them all; Elixir: an .exs file naming it or a `mix xref callers` caller).
+# to it or to a source importing it; Elixir: an .exs file naming it or a `mix xref callers` caller), and any
+# test marked `mutate-covers: <path>` (one per line, its own language; a file, or a dir holding it; from the test's package, or
+# the mix root for an .exs): a browser test renders them all, a compile test reaches them through the compile.
 # Prints the mutant count first, then one row per mutant: the result
 # (red-narrow = killed, SURVIVED, NO-TESTS when no test imports it, NOT-UNIQUE when the line is not
 # unique in its file, BASELINE-RED when the unmutated tests already fail), file:line, the change,
@@ -99,9 +100,10 @@ def imports(path, stem):  # path has a relative import resolving to stem (or ste
         p = re.sub(r'\.(ts|tsx|mjs|js)$', '', os.path.normpath(os.path.join(os.path.dirname(path), s)))
         if stem in (p, p + '/index'):
             return True
-def covers(test, mod):  # a browser test's `mutate-covers: <dir>` (from its package): every .tsx under it
-    return mod.endswith('.tsx') and any(mod.startswith(os.path.normpath(os.path.join(home(test, 'package.json'), d)) + '/')
-                                        for d in re.findall(r'mutate-covers: (\S+)', text[test]))
+def covers(test, mod):  # the test's `mutate-covers: <path>` is mod or a dir holding it
+    root = home(test, 'mix.exs' if test.endswith('.exs') else 'package.json')
+    return any(mod == p or mod.startswith(p + '/') for p in
+               (os.path.normpath(os.path.join(root, d)) for d in re.findall(r'mutate-covers: (\S+)', text[test])))
 def modules(path):
     return re.findall(r'defmodule\s+([\w.]+)', open(path, errors='replace').read())
 cmds = {}
@@ -114,7 +116,7 @@ def narrow(mod, log):
                                    capture_output=True, text=True).stdout
                 for c in re.findall(r'^(\S+\.exs?) \(', x, re.M):
                     names += modules(os.path.join(root, c))
-            hit = [t for t in tests if t.endswith('.exs') and any(re.search(r'\b%s\b' % re.escape(n), text[t]) for n in names)]
+            hit = [t for t in tests if t.endswith('.exs') and (any(re.search(r'\b%s\b' % re.escape(n), text[t]) for n in names) or covers(t, mod))]
             cmds[mod] = ' '.join(['nice -n 10 mise exec -- mix test --force'] + hit) if hit else ''
         else:
             stems = [os.path.splitext(mod)[0]]

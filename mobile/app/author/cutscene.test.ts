@@ -1,6 +1,9 @@
 // A scene's definition sheet in Build (author/build/cutscene.tsx; loka-hcnlh.155, audit F9.3): the
 // story first, against the real scenes schema. A modal scene reads Plays when, then its steps as
 // sentences, then Advanced; a step's type and the scene's control are behind Change and Advanced.
+// It reaches these two or more imports away; bin/mutate_diff.sh follows one:
+// mutate-covers: author/build/cutscene.tsx
+// mutate-covers: author/build/trigger.tsx
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';

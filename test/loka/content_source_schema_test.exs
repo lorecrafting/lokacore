@@ -1,5 +1,8 @@
 defmodule Loka.ContentSourceSchemaTest do
   use ExUnit.Case, async: true
+  # It reaches these through Loka.Content.source_schema/0, not by name (bin/mutate_diff.sh):
+  # mutate-covers: lib/loka/content/source_schema.ex
+  # mutate-covers: lib/loka/content/asked_field.ex
 
   # The committed source JSON Schemas (docs/system/cartridge.md, Source schema) are the
   # generator's output; kernel/ts/test/source_schema.test.ts validates the corpus with them.
