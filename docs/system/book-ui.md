@@ -1411,9 +1411,11 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Mechanics** (slice 2.3b; root fields only, `Add…`'s second group). The fields that are
     mechanics are never under Fields; they are under Mechanics, except `abstract` (a template's
     mark, a Fields pick). An abstract definition (a template, which the compile never
-    validates: cartridge.md `abstract`) draws the fields it has by its kind's schema, none required, and
-    offers every field of its kind as a Fields pick, none greyed and no Mechanics group, as its
-    children inherit its fields (loka-hcnlh.168). First the absent mechanics this cartridge allows for the
+    validates: cartridge.md `abstract`) of a kind with one shape (an npc, item, room and so on) draws
+    the fields it has by its kind's schema, none required, and offers every field of its kind as a
+    Fields pick, with no Mechanics group, as its children inherit its fields; Add…'s gate still
+    applies to each pick (loka-hcnlh.168). An abstract scene, its kind a union of shapes (modal or
+    presentation), still draws the bare sheet: its fields unschemaed and no Add…. First the absent mechanics this cartridge allows for the
     kind, a pick written as a Fields pick; then the absent ones it refuses, greyed, each with why:
     `needs X in cartridge.json` (several joined by ` + `) or `needs another field first`. A greyed
     row whose only lack is capabilities in the registry is pressable: it writes them on in
