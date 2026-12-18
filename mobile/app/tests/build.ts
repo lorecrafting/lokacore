@@ -11,7 +11,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import axe from 'axe-core';
 import type { Page } from 'playwright';
-import { book, cart, chipped, file, LONG, palette, sheet, undo, until } from './builder.ts';
+import { book, cart, chipped, file, LONG, palette, quiet, sheet, undo, until } from './builder.ts';
 
 // Breaks (panel :301): a Build control or sheet losing its accessible name, label or contrast (axe
 // serious or critical), at the phone width or the wide one (the notebook a column there); and
@@ -237,7 +237,7 @@ test("a one-way exit's reverse comes back by Undo", LONG, async () => {
   try {
     await palette(p, 'cliff_path', /^cliff_path · /);
     await sheet(p).getByRole('button', { name: 'One-way' }).first().click(); // north → Cliff Top
-    await until(() => !south(), 'the reverse leg removed');
+    await until(() => !south(), 'the reverse leg removed').then(quiet); // and its reload, before Undo
     assert.ok(north());
     await undo(p).click();
     await until(south, 'Undo put back the reverse leg');

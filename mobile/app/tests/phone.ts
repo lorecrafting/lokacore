@@ -1,4 +1,4 @@
-// size: allow 330, a test suite (one WebKit phone, its servers started once), not app source
+// size: allow 348, a test suite (one WebKit phone, its servers started once), not app source
 // npm run test:phone (loka-hcnlh.61): the builder's phase 1-2 acceptance and the Safari save path in
 // Playwright WebKit with an iPhone profile (touch, 393 px, iOS UA). The e2e runner cannot turn touch
 // on, so this drives Playwright directly, as .storybook/live.ts does. It compiles a copy of
@@ -13,6 +13,7 @@ import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LABEL } from '../book/labels.ts';
 import { devices, webkit, type BrowserContext, type Locator, type Page } from 'playwright';
+import type { Request, Response } from 'playwright';
 
 const app = resolve(import.meta.dirname, '..');
 const repo = resolve(app, '../..');
@@ -66,13 +67,14 @@ const phone = (name: string) =>
     reducedMotion: 'reduce', // the cross-fade: headless software rendering draws the curl too slowly
   });
 const LONG = { timeout: 300_000 }; // the first page waits out Metro's cold bundle
+let heard = ''; // the watcher's last lines, for a reload that never comes
 
 before(async () => {
   cpSync(join(repo, 'cartridges/cellar_sampler'), cart, { recursive: true });
   let watching = false; // the watcher's line once its first compile wrote the artifact
   serve('bin/loka', ['dev', cart, '--watch'], repo).stdout.on(
     'data',
-    (b) => (watching ||= `${b}`.includes('Watching ')),
+    (b) => ((heard = (heard + b).slice(-500)), (watching ||= `${b}`.includes('Watching '))),
   );
   await wait(() => watching, 'the watcher');
   assert.ok(existsSync(join(app, artifact)), 'bin/loka dev compiled the copy');
@@ -200,6 +202,33 @@ const said = () =>
   JSON.parse(readFileSync(join(cart, 'text.json'), 'utf8'))['room.ferry_landing.description'];
 const exits = (key: string) =>
   JSON.parse(readFileSync(join(cart, `rooms/${key}.json`), 'utf8')).exits ?? {};
+const built = () => JSON.parse(readFileSync(join(app, artifact), 'utf8')).sha256;
+const path = (u: string) => new URL(u).pathname;
+/** Runs a structural write's `gesture`, then waits for the Book that loaded its compile: App.tsx keeps
+ * the artifact hash it loaded as loka_dev_hash (a 'load' event already gone hangs a wait on it).
+ * Resolves the POSTs sent; a timeout names them, page errors, their replies, the sheet and the watcher. */
+async function reloads(gesture: () => Promise<unknown>) {
+  const was = built();
+  const [sent, answered]: string[][] = [[], []];
+  const post = (r: Request) => void (r.method() === 'POST' && sent.push(path(r.url())));
+  const fault = (e: Error) => void sent.push(`a page error: ${e.message}`);
+  const reply = (r: Response) =>
+    void (r.request().method() === 'POST' && answered.push(`${path(r.url())} ${r.status()}`));
+  const hash = () =>
+    p.evaluate(() => (globalThis as { loka_dev_hash?: string }).loka_dev_hash).catch(() => '');
+  p.on('request', post).on('response', reply).on('pageerror', fault);
+  try {
+    await gesture();
+    await wait(async () => built() !== was && (await hash()) === built(), 'a reload');
+    return sent;
+  } catch (e) {
+    const shown = await p.locator('[role=dialog]').allInnerTexts(); // a refusal shows at its top
+    const why = `sent ${sent}; answered ${answered}; the sheet: ${shown}; the watcher: ${heard}`;
+    throw new Error(`${(e as Error).message}; ${why}`);
+  } finally {
+    p.off('request', post).off('response', reply).off('pageerror', fault);
+  }
+}
 
 // The builder's page, opened once with Build on and the Room sheet up; the checks run in order.
 let opened: Promise<void> | undefined;
@@ -257,23 +286,18 @@ test('a line edits in place, and Undo puts it back', LONG, async () => {
 test('the Room sheet adds an exit, makes one one-way and deletes one', LONG, async () => {
   await builder();
   await p.getByRole('button', { name: 'Edit Ferry Landing' }).tap();
-  let reloaded = p.waitForEvent('load', LONG); // an exit edit is a structural compile: the Book reloads
-  await sheet().getByRole('button', { name: '＋ south' }).tap();
-  await reloaded;
+  // an exit edit is a structural compile: the Book reloads
+  await reloads(() => sheet().getByRole('button', { name: '＋ south' }).tap());
   await sheet().getByRole('button', { name: LABEL.back }).tap(); // ＋ opened the new room's sheet over it
   await sheet()
     .getByText(/^south → /)
     .waitFor();
   assert.ok(exits('ferry_landing').south, 'the new exit is in the source');
-  reloaded = p.waitForEvent('load', LONG);
-  await sheet().getByRole('button', { name: 'One-way' }).first().tap(); // north → Well Lane
-  await reloaded;
+  await reloads(() => sheet().getByRole('button', { name: 'One-way' }).first().tap()); // north → Well Lane
   await until(() => exits('well_lane').south === undefined, 'one-way');
   assert.ok(exits('ferry_landing').north, 'the near face stays');
   const grown = exits('ferry_landing').south.to;
-  reloaded = p.waitForEvent('load', LONG);
-  await sheet().getByRole('button', { name: 'Remove', exact: true }).nth(1).tap(); // south
-  await reloaded;
+  await reloads(() => sheet().getByRole('button', { name: 'Remove', exact: true }).nth(1).tap()); // south
   await until(() => exits('ferry_landing').south === undefined, 'deleted');
   assert.equal(exits(grown).north, undefined, 'the far face goes too');
 });
@@ -282,10 +306,11 @@ test('the Room sheet adds an exit, makes one one-way and deletes one', LONG, asy
 // brings losing that sheet.
 test('+ Add here makes a person and opens its sheet', LONG, async () => {
   await builder();
-  const reloaded = p.waitForEvent('load', LONG);
-  await sheet().getByRole('button', { name: 'Person' }).tap();
-  await sheet().getByText('npcs/npc_1.json').waitFor();
-  await reloaded; // a new person is a structural compile: the Book reloads, keeping its sheets
+  // a new person is a structural compile: the Book reloads, keeping its sheets
+  await reloads(async () => {
+    await sheet().getByRole('button', { name: 'Person' }).tap();
+    await sheet().getByText('npcs/npc_1.json').waitFor();
+  });
   await sheet().getByText('npcs/npc_1.json').waitFor();
   await sheet().getByRole('button', { name: LABEL.back }).tap();
   await sheet().getByText('rooms/ferry_landing.json').waitFor();
@@ -305,25 +330,19 @@ test('a long-list field: lantern, then a tap on lantern_cellar writes only it', 
   await field.tap();
   await field.fill('lantern');
   await sheet().getByText('no room lantern').waitFor();
+  // what the sheet's polite lines say, kept over the write's reload; the strip's Building… is outside it
   await p.evaluate(() => {
-    const w = window as Window & { told?: string[] };
-    w.told = [];
-    for (const n of document.querySelectorAll('[aria-live=polite]'))
-      new MutationObserver(() => n.textContent && w.told!.push(n.textContent)).observe(n, {
-        subtree: true,
-        childList: true,
-        characterData: true,
-      });
+    sessionStorage.told = '';
+    for (const n of document.querySelectorAll('[role=dialog] [aria-live=polite]'))
+      new MutationObserver(
+        () => n.textContent && (sessionStorage.told += `${n.textContent}\n`),
+      ).observe(n, { subtree: true, childList: true, characterData: true });
   });
-  const changes: string[] = [];
-  const count = (r: { url(): string }) =>
-    void (r.url().includes('/change') && changes.push(r.url()));
-  p.on('request', count);
-  await sheet().getByRole('button', { name: 'Lantern Cellar' }).tap(); // a room picked by its title (loka-hcnlh.128)
-  assert.deepEqual(await p.evaluate(() => (window as Window & { told?: string[] }).told), []);
-  await until(() => entry() === 'lantern_cellar', 'picked');
-  p.off('request', count);
-  assert.equal(changes.length, 1, 'one write');
-  await p.getByRole('button', { name: 'Undo' }).tap();
+  // a room picked by its title (loka-hcnlh.128); a new entry is structural: the Book reloads
+  const sent = await reloads(() => sheet().getByRole('button', { name: 'Lantern Cellar' }).tap());
+  assert.equal(await p.evaluate(() => sessionStorage.told), '');
+  assert.equal(entry(), 'lantern_cellar', 'picked');
+  assert.equal(sent.filter((s) => s.endsWith('/__author/change')).length, 1, 'one write');
+  await p.getByRole('button', { name: 'Undo' }).tap(); // the reloaded strip's chip, read back from /journal
   await until(() => entry() === was, 'one Undo');
 });
