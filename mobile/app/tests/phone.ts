@@ -1,4 +1,4 @@
-// size: allow 345, a test suite (one WebKit phone, its servers started once), not app source
+// size: allow 348, a test suite (one WebKit phone, its servers started once), not app source
 // npm run test:phone (loka-hcnlh.61): the builder's phase 1-2 acceptance and the Safari save path in
 // Playwright WebKit with an iPhone profile (touch, 393 px, iOS UA). The e2e runner cannot turn touch
 // on, so this drives Playwright directly, as .storybook/live.ts does. It compiles a copy of
@@ -206,24 +206,27 @@ const built = () => JSON.parse(readFileSync(join(app, artifact), 'utf8')).sha256
 const path = (u: string) => new URL(u).pathname;
 /** Runs a structural write's `gesture`, then waits for the Book that loaded its compile: App.tsx keeps
  * the artifact hash it loaded as loka_dev_hash (a 'load' event already gone hangs a wait on it).
- * Resolves the POSTs sent; a timeout names them, their replies and the watcher's last lines. */
+ * Resolves the POSTs sent; a timeout names them, page errors, their replies, the sheet and the watcher. */
 async function reloads(gesture: () => Promise<unknown>) {
   const was = built();
   const [sent, answered]: string[][] = [[], []];
   const post = (r: Request) => void (r.method() === 'POST' && sent.push(path(r.url())));
+  const fault = (e: Error) => void sent.push(`a page error: ${e.message}`);
   const reply = (r: Response) =>
     void (r.request().method() === 'POST' && answered.push(`${path(r.url())} ${r.status()}`));
   const hash = () =>
     p.evaluate(() => (globalThis as { loka_dev_hash?: string }).loka_dev_hash).catch(() => '');
-  p.on('request', post).on('response', reply);
+  p.on('request', post).on('response', reply).on('pageerror', fault);
   try {
     await gesture();
-    await wait(async () => built() !== was && (await hash()) === built(), 'a reload').catch((e) => {
-      throw new Error(`${e.message}; sent ${sent}; answered ${answered}; the watcher: ${heard}`);
-    });
+    await wait(async () => built() !== was && (await hash()) === built(), 'a reload');
     return sent;
+  } catch (e) {
+    const shown = await p.locator('[role=dialog]').allInnerTexts(); // a refusal shows at its top
+    const why = `sent ${sent}; answered ${answered}; the sheet: ${shown}; the watcher: ${heard}`;
+    throw new Error(`${(e as Error).message}; ${why}`);
   } finally {
-    p.off('request', post).off('response', reply);
+    p.off('request', post).off('response', reply).off('pageerror', fault);
   }
 }
 
