@@ -1,10 +1,18 @@
 // The builder smoke's harness (tests/build.ts): a watched copy of toolbox_showcase, the author preview
 // and stable Chrome, started before the cases and stopped after them.
 import { spawn, type ChildProcess } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 import { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium, type Browser, type Page } from 'playwright';
@@ -36,8 +44,9 @@ const env = {
 const url = `http://localhost:${preview}/`;
 const servers: ChildProcess[] = [];
 const serve = (cmd: string, args: string[], cwd: string) => {
-  const s = spawn(cmd, args, { cwd, env, stdio: ['ignore', 'pipe', 'inherit'], detached: true });
+  const s = spawn(cmd, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
   servers.push(s);
+  s.stderr.on('data', (b) => process.stderr.write(b));
   return (s.stdout.resume(), s); // drained: a full pipe would stall the server
 };
 // Polls `ok` until true; fails early when a server has exited, as nothing then would answer.
@@ -55,13 +64,17 @@ async function wait(ok: () => boolean | Promise<boolean>, what: string) {
 }
 export const LONG = { timeout: 300_000 }; // the first page waits out Metro's cold bundle
 let browser: Browser;
-let said = 0; // when the watcher last printed: a compile, or a Hold's release publishing one
+// when (Date.now(), a file time's clock) the watcher last printed: a compile, its failure on
+// stderr, or a Hold's release publishing one
+let said = 0;
 
 before(async () => {
   cpSync(join(repo, 'cartridges/toolbox_showcase'), cart, { recursive: true });
   let watching = false; // the watcher's line once its first compile wrote the artifact
-  serve('bin/loka', ['dev', cart, '--watch'], repo).stdout.on('data', (b) => {
-    said = performance.now();
+  const watcher = serve('bin/loka', ['dev', cart, '--watch'], repo);
+  watcher.stderr!.on('data', () => (said = Date.now()));
+  watcher.stdout!.on('data', (b) => {
+    said = Date.now();
     watching ||= `${b}`.includes('Watching ');
   });
   await wait(() => watching, 'the watcher');
@@ -88,11 +101,19 @@ after(async () => {
   rmSync(join(app, artifact, '..'), { recursive: true, force: true });
 });
 
-/** Waits until the watcher has printed nothing for 2.5 s: a write's compile, and the reload it
- * brings, are over. */
+// The newest write under the sources the watcher compiles: the copy, or the world New made beside
+// it (build_world.ts). A delete moves its folder's time.
+const changed = () =>
+  Math.max(
+    ...readdirSync(tmp, { recursive: true, encoding: 'utf8' })
+      .filter((f) => !f.split(sep).includes('checkpoints')) // the page's save: the watcher compiles none
+      .map((f) => statSync(join(tmp, f), { throwIfNoEntry: false })?.mtimeMs ?? 0),
+  );
+/** Waits until the watcher has printed since the source's last write, then nothing for 2.5 s: a
+ * write's compile, and the reload it brings, are over. A slow compile prints seconds after its write.
+ */
 export async function quiet() {
-  const asked = performance.now() + 1500; // mutate-skip: timing; a write's compile prints within this
-  await wait(() => performance.now() > asked && performance.now() - said > 2500, 'a quiet watcher'); // mutate-skip: timing
+  await wait(() => said > changed() && Date.now() - said > 2500, 'a quiet watcher'); // mutate-skip: timing
 }
 export const file = (rel: string) => JSON.parse(readFileSync(join(cart, rel), 'utf8'));
 /** The Book at `width` with Build on, its first room drawn. */
