@@ -26,7 +26,9 @@ Object.assign(globalThis, {
     if (path === '/__author/story') return { status: 200, json: async () => ({ map }) };
     if (path === '/__author/todo') return { status: 200, json: async () => [] }; // Checks' files
     sent.push([path.split('?')[0], init && JSON.parse(init.body)]);
-    const [status, body] = path.startsWith('/__author/hold') ? [200, null] : answers.shift()!;
+    const [status, body] = /^\/__author\/(hold|templates)/.test(path)
+      ? [200, null]
+      : answers.shift()!;
     return { status, json: async () => body };
   },
 });
