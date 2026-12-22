@@ -86,19 +86,23 @@ the whole room.
   at the left, as Build marks its lines today): a dashed line to add someone or something; the ways out as a small
   cross with the names of the rooms, an empty side dashed; last and dim, `About this room` (area, what points here,
   delete, source). The page's own lines (*A person is here.*) are the list of who is here; it is not said twice. The
-  cross takes the place of the small map mark.
+  cross stands where the [small map](../system/book-ui.md#minimap-map-and-presentation-controls) stands, only while
+  Build is on, and keeps its gesture: drag from the centre to walk. An open side also says `Go there`.
 - **Editing.** Tap a side: it opens under the cross, with its door, lock, one-way, remove. Tap an empty side:
   a new room, or pick one by name. Tap a person: their name, their words, where they stand, conversation, shop.
-  What is open is said in sentences with the changeable words underlined, not in fields. One thing is open at a time; opening another closes it.
+  What is open is said in sentences with the changeable words underlined, not in fields. One thing is
+  open at a time; opening another closes it.
 - **Checks.** A missing line opens the page at that line, with `1 of 6 · Next` above the keyboard to go through them
   one after another. On the desktop the list stays in the pane.
 - **Index.** One list of names under one search field: places, people and things, talk, rules, the world. It
   replaces Contents, Story, Find and Recent, and is the palette on the phone. `New…` stands at the end of each group.
 - **What has no line in the Book** (a rule, a quest, a resource, a cutscene's order) opens from the Index as a full
-  page on the phone and in the side pane on the desktop.
+  page on the phone and in the side pane on the desktop. It keeps today's sheet, dressed and at full height, not a
+  new screen: this part of Build stays closest to a form.
 - **Desktop.** The page stands at the left and never moves. One pane at its right: Map, Index or Checks.
 - **Replaces:** the Room, Person and Item sheets; the strip's order and `Add`; the pencil on the title; the
-  Notebook column beside a docked sheet. Rulings: R&D design §1 ("everything a thing owns lives on its sheet",
+  Notebook column beside a docked sheet; the small map at the foot of the page, in Build only.
+  Rulings: R&D design §1 ("everything a thing owns lives on its sheet",
   "nothing on the page is a chip"), §9 decision 4 (hidden data in the sheet's head), and the wide layout half of
   §10 ruling 7; in [book-ui.md, Author mode](../system/book-ui.md#author-mode-dev-only) the bullets Add, Two
   layouts, Wide layout, Title pencil, Room sheet, Room sheet edits, Add here, Name pencil, Person and Item sheets.
@@ -121,7 +125,7 @@ the whole room.
   notebook is builder chrome), §10 ruling 7; the bullets Sheets, Sheet head, Sheet foot, Two layouts, Wide layout,
   Contents, Tools.
 - **Cost: 11 slices.** The dress (2); the turn and its history; backs for room, way out, person, item, rule and
-  quest (5); end matter; the spread.
+  quest (6); end matter; the spread.
 - **Risk.** The most beautiful and the least direct: a door is always a turn away from the words about it. Every
   kind of thing needs its sentences, and those read badly for a rule with many steps.
 
@@ -137,7 +141,7 @@ the whole room.
   them") as the starting point, §10 ruling 7; the bullets Two layouts, Wide layout, Title pencil, Room sheet, and
   the strip's order.
 - **Cost: 9 slices.** The dress (2); a phone map worth using all day (2); people and things on it; the split; ways
-  edited on the map; index over the map; Checks shown on the map.
+  edited on the map; index over the map; Checks shown on the map. Rules and quests keep today's sheets, as in A.
 - **Risk.** Best for laying out a world, worst for writing it. On the phone the keyboard leaves room for the map
   or the page, not both, and the Book becomes a preview.
 
@@ -151,8 +155,11 @@ the whole room.
 | Fields | `All fields`, last in the open part | last on the back | the room's page, last |
 | Conversation, Shop | under the person | the person's back | the person's page |
 | Cutscene, rule, quest, resource | Index, then a full page or the pane | a page of their own | Index, over the map |
-| Story, Flow | Index; Flow at the head of a quest or scene | contents | Index |
-| World, Tools (Hold, checkpoints, Play) | Index, last group | end matter | Index, last group |
+| Add, and Contents' `New` | the dashed line on the page; `New…` in each group of the Index | *no one else* on a room's back; `New…` in the index | tap the room or an empty side; `New…` in the Index |
+| Story (parts, beats, unplaced beats, Facts, Pacing), Flow | Index, a group of its own; Flow at the head of a quest or scene | contents | Index, a group of its own |
+| Rooms not yet on the map | the Map, along its foot, as now | the endpaper, along its foot | the map, along its foot |
+| World (`cartridge.json`, the parts of the game to turn on, All modules) | Index, last group | end matter | Index, last group |
+| Tools (Play, State, Why, Step, Numbers, Worlds, Hold, checkpoints) | Index, last group, folded | end matter, last | Index, last group, folded |
 | Recent | Index, before a search | contents, *lately* | Index, before a search |
 | Checks, Undo | the row | errata; Undo on every page | marks on the map, and the row |
 | Cmd-K, Cmd-Z, Cmd-E | same keys; Cmd-K puts the cursor in Index | same keys | same keys |
