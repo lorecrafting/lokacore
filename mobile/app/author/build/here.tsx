@@ -2,14 +2,24 @@
 // the page's list has a pencil, and under the list stands what it opened: the name and look to write, a line
 // for each part, each opening the own page (thing.tsx) there. Then the room's Add. One stands open (one.ts).
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
-import { space } from '../../book/tokens.ts';
+import { Text, View } from 'react-native';
+import { space, type } from '../../book/tokens.ts';
+import { ink } from './build.ts';
 import { given } from './given.ts';
 import { openIn, opened, opens, turn } from './one.ts';
 import { find, held, known, pen } from './room.tsx';
 import { addTo, refusal, row, type Template } from './roomedit.tsx';
 import { act, rare } from './sheet.tsx';
-import { compiledOf, editing, fileAt, partLines, ownPage, type Kind } from './thing.tsx';
+import {
+  compiledOf,
+  editing,
+  fileAt,
+  inBundle,
+  named,
+  partLines,
+  ownPage,
+  type Kind,
+} from './thing.tsx';
 
 const WORDS = {
   add: 'Add a person or item',
@@ -52,19 +62,27 @@ function block(late: boolean, lines: ReactNode) {
     </View>
   );
 }
+const DIM = { ...type.small, color: ink('dim'), paddingHorizontal: space.md } as const;
 const shut = () => rare(WORDS.close, () => opens(''));
 
 function thing(kind: Kind, key: string) {
   if (!compiledOf(kind, key)) return null; // undone, or not compiled yet
   const file = fileAt(kind, key);
+  const bundle = inBundle(kind, key);
   const words = file && known.first(file);
   const open = (part: string) => () => ownPage(`${kind}:${key}`, part);
-  return block(!words, [
+  return block(!words && !bundle, [
     refusal(),
+    // a name its file does not write (its parent's, or an area bundle holds it): only said
+    !(file && known.first(file, ['name'])?.length) && (
+      <Text key="name" style={DIM}>
+        {named(kind, key)}
+      </Text>
+    ),
     <View key="words">{words}</View>,
     <View key="parts" style={row}>
-      {partLines(kind, key).map((p) => act(p.line, open(p.id), undefined, p.id))}
-      {act(WORDS.more, open(''))}
+      {bundle ?? partLines(kind, key).map((p) => act(p.line, open(p.id), undefined, p.id))}
+      {bundle ? null : act(WORDS.more, open(''))}
       {shut()}
     </View>,
   ]);

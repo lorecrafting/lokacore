@@ -182,7 +182,13 @@ const PENCIL = {
 } as const;
 
 // an inline box's padding takes a press and leaves the sentence's lines where they were
-const INLINE = { ...type.control, paddingHorizontal: space.sm, paddingVertical: space.xs } as const;
+// (what follows, a comma, stands where it would without it)
+const INLINE = {
+  ...type.control,
+  paddingHorizontal: space.sm,
+  marginRight: -space.sm,
+  paddingVertical: space.xs,
+} as const; // mutate-skip: layout
 
 let last: { ref: string; first?: ReactNode[] | null } | undefined; // the fields last drawn, and whose
 /** The Room sheet: a refusal, its summary, its exits with their actions, `＋`, Move and Delete. */

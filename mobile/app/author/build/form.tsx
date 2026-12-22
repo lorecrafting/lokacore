@@ -236,22 +236,29 @@ function typed(at: At, path: Step[], s: Shape, value: unknown) {
   if (long) return long;
   const key = id(at, path);
   const number = s.as === 'scalar' && s.type !== 'string';
-  const prose =
-    s.as === 'claimed' && s.claim === 'TextKey' && (value === undefined || plain(value));
-  const shown = plain(value) ? String(value.prose ?? '') : value === undefined ? '' : String(value);
+  const words = s.as === 'claimed' && s.claim === 'TextKey';
+  const text = words && typeof value === 'string' ? at.words?.(value) : undefined; // the key's own, in text.json
+  const prose = words && (value === undefined || plain(value));
+  const shown =
+    text?.words ??
+    (plain(value) ? String(value.prose ?? '') : value === undefined ? '' : String(value));
   const write = () => {
     const t = drafts.get(key);
     const v = t === undefined ? undefined : entered(t, number);
     drafts.delete(key);
     if (v !== undefined && !Number.isNaN(v) && String(v) !== shown)
-      void set(at, path, prose ? { prose: v } : v, BUSY)?.then(
+      void (
+        text
+          ? set({ ...text.at, undo: caption(path) }, [value as string], v, BUSY)
+          : set(at, path, prose ? { prose: v } : v, BUSY)
+      )?.then(
         (ok) => (ok ? wrote(key) : keep(key, t!)), // not written: leaving the field again writes it
       );
   };
   const keys = at.pick?.(path, value);
   const input = (
     <TextInput
-      key={key}
+      key={`${key} ${shown}`} // new words, a new box: a native field keeps its own, and two may show one field
       accessibilityLabel={String(path.at(-1))}
       defaultValue={drafts.get(key) ?? (shown === '~' ? '' : shown)} // reopened, it shows a draft not yet written
       placeholder={shown === '~' ? `Unwritten: ${caption(path)}` : undefined} // ruling 9: typing replaces it

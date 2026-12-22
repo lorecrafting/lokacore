@@ -13,6 +13,7 @@ import { space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { known, pen } from './room.tsx';
 import { ed, foot, io, keptOpen, refusal, row, run } from './roomedit.tsx';
+import { arrive, ask } from './arrive.ts';
 import { given } from './given.ts';
 import { partsOf, talksOf, type Part, type Talks } from './parts.ts';
 import { oneName, ordered } from './refs.ts';
@@ -83,7 +84,7 @@ const refOf = (dir: Dir, key: string) =>
   known.nodes.find((n) => n.kind === nodeOf(dir) && n.ref.endsWith(`/${key}`))?.ref;
 const fileOf = (dir: Dir, key: string) => known.files[refOf(dir, key) ?? ''];
 /** A `kind`'s `key` in words (loka-hcnlh.131): its name, else the key. */
-const named = (kind: string, key: string) => {
+export const named = (kind: string, key: string) => {
   const ref = known.nodes.find((n) => n.kind === kind && n.ref.endsWith(`/${key}`))?.ref;
   return ref ? oneName(ref, known.files, known.story, known.rooms) : key;
 };
@@ -111,12 +112,16 @@ const partOf = (id: string) => {
 const setPart = (id: string, part: string) =>
   globalThis.sessionStorage?.setItem(KEPT, `${id}:${part}`);
 /** Opens the own page of `id` (`npc:<key>`) at `part`; '' with every part shut, its Adds in view. */
-export const ownPage = (id: string, part: string) => (setPart(id, part), known.open(id));
+export const ownPage = (id: string, part: string) => (
+  setPart(id, part),
+  ask(`${id}:${part}`),
+  known.open(id)
+);
 
 /** Where it starts, then a line for each part it has; `d` its source where that is read, else as compiled. */
 export function partLines(kind: Kind, key: string, d?: Doc): Part[] {
   const made = compiledOf(kind, key);
-  const def = d ?? made?.def ?? {};
+  const def = saying(kind, key, d);
   const at = where(def, dirOf(kind));
   const to = at.key === undefined ? WORDS.nowhere : named(at.kind, String(at.key));
   const line = `${PLACED}: ${spawned(def) ? WORDS.spawned : to}`;
@@ -124,6 +129,16 @@ export function partLines(kind: Kind, key: string, d?: Doc): Part[] {
     { id: PLACED, line, fields: [] },
     ...(made ? partsOf(kind, made.ref, made.def, talks()) : []),
   ];
+}
+/** What says where it starts: its source `d`, else the compiled game, as when only its parent says it. */
+function saying(kind: Kind, key: string, d?: Doc): Doc {
+  const parents = d?.extends !== undefined && where(d, dirOf(kind)).key === undefined;
+  return (parents ? undefined : d) ?? compiledOf(kind, key)?.def ?? {};
+}
+/** The way to the area bundle that holds it (areas/<a>.json), as it has no file of its own; else undefined. */
+export function inBundle(kind: Kind, key: string) {
+  const file = known.story?.bundled?.[refOf(dirOf(kind), key) ?? ''];
+  return file && act(WORDS.fields, () => known.open(`def:${file}`));
 }
 const talks = () => given?.canon().dialogues as Talks | undefined;
 function where(d: Doc, dir: Dir) {
@@ -137,6 +152,8 @@ const spawned = (d: Doc) =>
 function body(kind: Kind, key: string) {
   const dir = dirOf(kind);
   const file = fileOf(dir, key);
+  const bundle = inBundle(kind, key);
+  if (bundle) return <View style={row}>{bundle}</View>;
   const d = file && doc(file);
   const first = file && known.first(file); // read beside `d`, not after it
   if (!file || !d || first === undefined) return refusal();
@@ -148,7 +165,7 @@ function body(kind: Kind, key: string) {
     refusal(),
     first,
     ...parts.map((p) => (
-      <View key={p.id}>
+      <View key={p.id} ref={arrive(`${id}:${p.id}`)}>
         <View style={row}>{act(p.line, turn(p.id), p.id === open)}</View>
         {p.id === open && inside(p, kind, key, file, d)}
       </View>
@@ -167,12 +184,13 @@ function body(kind: Kind, key: string) {
 /** What an open part shows: the holder to move it to, its dialogues, or the part's own fields. */
 function inside(p: Part, kind: Kind, key: string, file: string, d: Doc): ReactNode {
   const dir = dirOf(kind);
+  const dim = { ...type.small, color: ink('dim'), paddingHorizontal: space.md };
   if (p.id === PLACED) {
-    if (spawned(d)) return null;
-    const now = where(d, dir);
+    const says = saying(kind, key, d);
+    if (spawned(says)) return null;
     return [
-      holderForm(dir, key, file, now),
-      now.key === undefined ? null : (
+      holderForm(dir, key, file, where(says, dir)),
+      where(d, dir).key === undefined ? null : ( // its parent's placement is not its own to remove
         <View key="unput" style={row}>
           {rare(WORDS.unput, () => void run(() => ed.unput(file, dir)))}
         </View>
@@ -193,7 +211,6 @@ function inside(p: Part, kind: Kind, key: string, file: string, d: Doc): ReactNo
       </View>
     );
   const own = known.first(file, p.fields);
-  const dim = { ...type.small, color: ink('dim'), paddingHorizontal: space.md };
   return own?.length ? own : <Text style={dim}>{WORDS.inherited}</Text>;
 }
 

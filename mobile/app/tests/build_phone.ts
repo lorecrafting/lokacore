@@ -1,10 +1,10 @@
 // npm run test:build, second file (tests/build.ts is at its size limit): the layout cases, the phone's
 // the pre-walk found (loka-hcnlh.103) and the wide one's (audit F13, F14), in stable Chrome on the
-// same showcase copy. Read only.
+// same showcase copy. The last case writes a name and takes it back.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { book, LONG, palette, sheet } from './builder.ts';
+import { book, chipped, file, LONG, palette, sheet, undo, until } from './builder.ts';
 
 // Breaks (F3): the six Join buttons of a room with no exit squeezing its Exit to field (5.8 px).
 test('a room with every side free keeps a usable Exit to field at 390', LONG, async () => {
@@ -210,6 +210,54 @@ test(
       });
       assert.ok(hit, `${height}: the last control is covered or off the window`);
     }
+    await p.close();
+  },
+);
+
+// Breaks (loka-hcnlh.184.4): a person's own page opening at its top with the part pressed below the fold, at a
+// first opening or a second (its files read already), or the page behind it scrolled with it; or a name
+// written there still the old one in the field open on the page, as words alone bring no reload.
+test(
+  'a part pressed on the page is in view on its own page; both show a name written',
+  LONG,
+  async () => {
+    const p = await book(390);
+    await p.getByRole('button', { name: 'Edit hob' }).click();
+    const block = p.getByTestId('loka-open');
+    const place = { name: 'Placement: Crossroads Inn' };
+    const line = block.getByRole('button', place);
+    const name = 'Hob, the innkeeper';
+    const says = (k: string) => file('text.json')['npc.hob.short'] === k;
+    for (let i = 0; i < 2; i++) {
+      await line.scrollIntoViewIfNeeded();
+      const was = await line.boundingBox();
+      await line.click();
+      const part = sheet(p).getByRole('button', place);
+      await part.waitFor();
+      await p.waitForTimeout(500); // the slide in. mutate-skip: timing
+      const [at, frame] = [(await part.boundingBox())!, (await sheet(p).boundingBox())!];
+      assert.ok(at.y >= frame.y && at.y + at.height <= frame.y + frame.height, `${i}: in view`);
+      assert.deepEqual(await line.boundingBox(), was, `${i}: the page stands`);
+      await p
+        .getByRole('button', { name: /^Close$/ })
+        .last()
+        .click();
+    }
+    await line.click();
+    const field = sheet(p).getByRole('textbox', { name: 'name' });
+    assert.equal(await field.inputValue(), name);
+    await chipped(p, async () => {
+      await field.fill('Hob the host');
+      await field.blur();
+    });
+    await until(() => says('Hob the host'), 'the words in text.json');
+    await p.waitForFunction(
+      () =>
+        document.querySelector<HTMLInputElement>('[data-testid=loka-open] input')?.value ===
+        'Hob the host',
+    );
+    await undo(p).click();
+    await until(() => says(name), 'Undo');
     await p.close();
   },
 );

@@ -46,6 +46,8 @@ let posts: [string, any][] = [];
 let opens: string[] = [];
 let refuse = false;
 let read: Set<string>; // the files whose words are read
+let source = ''; // each file's bytes
+let own: string[]; // the fields a file writes itself
 const settle = () => new Promise((r) => setTimeout(r, 5));
 const buttons = (tree: unknown) =>
   nodes(tree).filter((n) => n.props?.accessibilityRole === 'button');
@@ -62,6 +64,7 @@ const OPEN = 'loka-build-way';
 beforeEach(() => {
   kept.clear();
   [posts, opens, refuse, read] = [[], [], false, new Set(['npcs/hen.json', 'items/cup.json'])];
+  [source, own] = ['{"room":"hall"}', ['name', 'description']];
   give({
     game: {
       view: () => ({}) as never,
@@ -78,7 +81,7 @@ beforeEach(() => {
   });
   const api = async (path: string, sent?: any): Promise<[number, any]> => {
     if (path === '/templates') return [200, known.held];
-    if (!sent) return [200, { bytes: '{"room":"hall"}', sha256: 'S' }];
+    if (!sent) return [200, { bytes: source, sha256: 'S' }];
     posts.push([path, sent]);
     if (refuse) return [422, 'no'];
     return path === '/new'
@@ -95,7 +98,11 @@ beforeEach(() => {
     api,
     open: (id: string) => opens.push(id),
     here: () => 'hall',
-    first: (file: string) => (read.has(file) ? [`the words of ${file}`] : undefined),
+    first: (file: string, fields = own) =>
+      read.has(file)
+        ? fields.filter((f) => own.includes(f)).map((f) => `the ${f} of ${file}`)
+        : undefined,
+    story: { names: { [HEN]: 'Old Hen' } },
     rooms: [HALL],
     nodes: [
       { kind: 'npc', ref: HEN },
@@ -115,7 +122,7 @@ test('a pencil opens its person or item in place, one at a time with the exits',
   pencil('e1');
   assert.equal(kept.get(OPEN), 'hall:npc:hen');
   assert.ok(!named(ways('map', 'hall'), 'Remove') && !named(ways('map', 'hall'), 'Add exit'));
-  assert.ok(JSON.stringify(nodes(under())).includes('the words of npcs/hen.json'));
+  assert.ok(JSON.stringify(nodes(under())).includes('the name of npcs/hen.json'));
   pencil('e2');
   const text = JSON.stringify(nodes(under()));
   assert.ok(text.includes('items/cup.json') && !text.includes('npcs/hen.json'));
@@ -248,4 +255,40 @@ test("the Add sheet's Conversation is for the person open in place", async () =>
     path: ['npc'],
     value: 'hen',
   });
+});
+
+// Breaks: a block with only a look to write, or none, not saying whose it is; or her name said twice.
+test('a name her file leaves to its parent is said over her words', () => {
+  pencil('e1');
+  const said = () => nodes(under()).filter((n) => words(n) === 'Old Hen').length > 0;
+  assert.ok(!said(), 'her own is a field');
+  own = ['description'];
+  assert.ok(said());
+});
+
+// Breaks: a parent's room read as none on her own page, or offered for removal there, where her file has none.
+test('a room only her parent gives is where she starts, not hers to remove', async () => {
+  source = '{"extends":"fowl"}';
+  known.files = { ...known.files }; // a new /story: her source is read again
+  sheets.npc.body('hen');
+  await settle();
+  const body = () => sheets.npc.body('hen');
+  assert.ok(named(body(), 'Placement: The Hall'));
+  assert.ok(!named(body(), 'Remove placement'));
+  source = '{"extends":"fowl","room":"hall"}';
+  known.files = { ...known.files };
+  body();
+  await settle();
+  assert.ok(named(body(), 'Remove placement'), 'her own is');
+});
+
+// Breaks: a person an area's one file holds opening an empty block, or an empty page of her own.
+test("an area bundle's person leads to the file that holds her", () => {
+  known.files = {};
+  known.story = { ...known.story, bundled: { [HEN]: 'areas/yard.json' } } as never;
+  pencil('e1');
+  assert.deepEqual(labels(), ['Fields', 'Close', 'Add a person or item']);
+  assert.ok(nodes(under()).some((n) => words(n) === 'Old Hen'));
+  for (const tree of [under(), sheets.npc.body('hen')]) named(tree, 'Fields')!.props.onPress();
+  assert.deepEqual(opens, ['def:areas/yard.json', 'def:areas/yard.json']);
 });
