@@ -15,7 +15,7 @@ What lands now?
   P3/P4 (the ROADMAP holds the placement, [slices](../../ROADMAP.md#slices); "wait to hour 19
   moves Bram through a durable scheduled command", [00a:689](../spec/00a-chapter-one-content.md)).
   `real_elapsed` time and
-  [OFF-08, OFF-09 and OFF-13](../spec/15-acceptance-scenarios.md#b-offline-lifecycle) become
+  [OFF-08, OFF-09 and OFF-13](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/archive/spec/15-acceptance-scenarios.md#b-offline-lifecycle) become
   a ROADMAP carry until a `real_elapsed` cartridge is planned (10 §31 calls it a future
   profile). The `play_time` proof (reading, backgrounding, view and restart never advance
   the clock) folds into S6. Gate R6 reports the carry as deferred, not passed.

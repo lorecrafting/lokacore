@@ -8,7 +8,7 @@ The owner wants fast local and hosted feedback while Chapter 1 is under active d
 - A skipped browser job must remain visibly skipped, not report a passing browser test. A later metadata-only change may skip browser work only when an ancestor actually passed the browser job.
 - Local pre-push uses the same file classification. The metadata/mobile app lane runs docs and tracker guards; code changes run the full local check line. Developers still run focused checks for their changed behavior and realistic red controls before review. Hosted checks on the exact published head remain the publication gate.
 
-This changes the check cadence in [the local provisional workflow](owner-decision-local-provisional-integration-2026-10-05.md) and [the previous docs-only CI rule](../CHECKS.md). It does not remove chapter-gate full runs or the save, protocol and trust-boundary proof required by their own briefs.
+This changes the check cadence in [the local provisional workflow](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/decisions/owner-decision-local-provisional-integration-2026-10-05.md) and [the previous docs-only CI rule](../CHECKS.md). It does not remove chapter-gate full runs or the save, protocol and trust-boundary proof required by their own briefs.
 
 Implementation clarification (2026-10-06): the mobile exception covers app work;
 `mobile/authority/local-story/` contains story authority and save code and stays in

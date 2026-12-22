@@ -2,7 +2,7 @@
 
 > Reference only: agent-written brief; any story, cast or line text in it is placeholder. Never ships as written; the owner writes shipped prose ([rule](../../decisions/owner-decision-human-made-content-2026-10-31.md)).
 
-Owner-approved 2026-10-07 ([answers](../../decisions/owner-decision-e2-plan-2026-10-07.md)); copied from the PM draft without its local path lists. The owner questions below are answered in that record.
+Owner-approved 2026-10-07 ([answers](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/decisions/owner-decision-e2-plan-2026-10-07.md)); copied from the PM draft without its local path lists. The owner questions below are answered in that record.
 
 **Summary**
 1. There are 6 slices: S0 (runner accepts a second candidate), S1 (synthetic cartridge and its known answer), S2, S3 and S4 (scenario groups), S5 (closing proof), plus a docs-only gate PR (G).

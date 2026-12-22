@@ -186,7 +186,7 @@ and not repeated here.
 
 - E1 credits an `any` child only when it evaluates true at the accepted action and never credits a negated guard for staying false; an unfireable guard closes only by a reviewed disposition reported apart from witnessed paths ([owner decision](../decisions/owner-decision-e1-branch-evidence-2026-10-07.md)).
 
-- Web stays active through game completion; native verification follows the existing pause ([record](../decisions/owner-decision-c2-staged-browser-proof-2026-10-05.md)).
+- Web stays active through game completion; native verification follows the existing pause ([record](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/decisions/owner-decision-c2-staged-browser-proof-2026-10-05.md)).
 
 - Update canonical Book interaction rules in the same mechanic slice that changes them, reuse the component language, and fix obvious navigation/UI correctness defects before that slice completes; use E3 for the larger visual consistency pass ([owner decision](../decisions/owner-decision-book-ui-as-you-build-2026-10-05.md)).
 

@@ -278,5 +278,5 @@ rules are still needed for hit/dodge/parry/block order and odds, weapon swings a
 success, concentration, arbitrary-level pools, recovery cadence, encumbrance, saves/resistances,
 and death penalties. Until verified or deliberately designed for Loka, those rules stay `null`.
 
-Loka now has a [proposal for dodge/parry, attack resolution, recovery, encumbrance and death](../design/provisional-story-mechanics.md).
+Loka now has a [proposal for dodge/parry, attack resolution, recovery, encumbrance and death](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/design/provisional-story-mechanics.md).
 It is a design proposal, not additional LegendMUD evidence or an approved implementation contract.

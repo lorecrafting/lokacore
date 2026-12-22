@@ -1,4 +1,4 @@
-// C row Pages, Sections (design-input-batch-4-2026-10-09.md 1); routes: stories/routes.ts.
+// C row Pages, Sections; routes: stories/routes.ts.
 // size: allow 310, one story per Carrying and Character state the view can reach
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { expect, fn, userEvent, waitFor, type Mock } from 'storybook/test';

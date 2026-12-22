@@ -7,7 +7,7 @@ Question: [R6 S3b](../ROADMAP.md#proposed-r6-slices) was planned as full local p
 management: release garbage collection, migration staging with a pre-migration recovery copy,
 and checks for active downloads and pending validated restores
 ([10 §§16, 31–32](../spec/10-mobile-commerce-release.md#16-local-package-management);
-[OFF-11, OFF-12](../spec/15-acceptance-scenarios.md#b-offline-lifecycle)). Under
+[OFF-11, OFF-12](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/archive/spec/15-acceptance-scenarios.md#b-offline-lifecycle)). Under
 [PREP-03](owner-decision-prep-03-2026-09-24.md) the app bundles one chapter and downloads
 nothing, so most of that has no consumer yet. What lands now?
 

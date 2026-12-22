@@ -46,7 +46,7 @@ Each is in a stage row or tracked; none blocks the gate.
 - Forged deadline conditions: loka-2gr, PR #320.
 - Paired-job completion invariant: held by focused tests, not an E2 row ([evidence section 4](https://github.com/lorecrafting/lokacore/blob/7a424d559b75965297554f106127ba89317e0243/docs/evidence/2026-10-08-e2-r9c/README.md)).
 - World time advances during the ancestry screen (`runtime/world.ts:126-131`): loka-8mm, a polish-phase designer question.
-- The recorder is v042-only by design and refuses r9c bytes ([e1-certification](../../system/e1-certification.md)); the coverage table is built by hand.
+- The recorder is v042-only by design and refuses r9c bytes ([e1-certification](https://github.com/lorecrafting/lokacore/blob/9b94cb5f094175727ff8cd7f7b26db44775c7a4d/docs/system/e1-certification.md)); the coverage table is built by hand.
 
 ## Owner touch
 

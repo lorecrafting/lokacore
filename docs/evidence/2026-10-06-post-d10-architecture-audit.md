@@ -4,7 +4,7 @@ Read-only Round 1 inspection at `347f7d474a87bc13a178637fd3d4141e8746f1b0`;
 record assembled against published main `6f2cf9ea05f4808c11c243b07002b96cbd5f7be3`.
 This preserves the completed audit and subsequent repair evidence; it is not a new
 audit of the later head or E1–E3 certification. The
-[architecture audit decision](../decisions/owner-decision-chapter-one-architecture-audit-2026-10-05.md)
+[architecture audit decision](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/decisions/owner-decision-chapter-one-architecture-audit-2026-10-05.md)
 sets its scope. One reproduced defect is resolved; the four remaining entries are
 post-E3 evolution risks, with no additional current defect reproduced.
 

@@ -52,7 +52,7 @@ The full first release remains chapter one: **57 rooms, 10 quests, two endings**
 
 [Plain-English milestone guide](R-MILESTONES.md) · [Human/LLM review guide](https://github.com/lorecrafting/lokacore/blob/f8513671ea7dd84d681876b2e36850129a4b0564/docs/archive/spec/REVIEW-GUIDE.md). Phase numbers are stable identifiers, not a completion checklist or a strict sequence. R3A/R3B are parts of R3; R12A is part of R12; R6P/R9C are additional named milestones.
 
-[release-scope.md](../../spec/release-scope.md), generated from the reviewed [release-scope.json](../../spec/release-scope.json), makes the chapter/proof capability and gate applicability explicit. Detailed catalogs remain design material; a later feature in a phase's catalog is NOT a prerequisite for an earlier release. Applicable safety gates cannot be waived. R0/R1 acceptance and R2 specification cutover remain required before production engine work.
+[release-scope.md](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/spec/release-scope.md), generated from the reviewed [release-scope.json](../../spec/release-scope.json), makes the chapter/proof capability and gate applicability explicit. Detailed catalogs remain design material; a later feature in a phase's catalog is NOT a prerequisite for an earlier release. Applicable safety gates cannot be waived. R0/R1 acceptance and R2 specification cutover remain required before production engine work.
 
 ## R0 — Specification acceptance
 

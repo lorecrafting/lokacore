@@ -3,7 +3,7 @@
 Relayed by the PM (Claude Code) from the owner's chat, **(paraphrased)**: the wording is
 smoothed, not quoted. No checker can verify it against the chat.
 
-Supersedes in part the [2026-09-30 review-flow decisions](owner-decisions-review-flow-2026-09-30.md)
+Supersedes in part the [2026-09-30 review-flow decisions](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/archive/decisions/owner-decisions-review-flow-2026-09-30.md)
 ("Astra for hard reviews (escalate freely)") and the escalation ladder's "codex Astra for a
 hard review" in the [autonomy decision](owner-decision-autonomy-2026-09-30.md) (now Sol), and Fable as a
 rare backstop in both (now only a codex stand-in).
@@ -23,7 +23,7 @@ every fix re-check.
 
 Owner (paraphrased): Fable is used only if codex is out of quota: a Fable subagent then stands
 in for it on a kernel or contract-freeze slice's head, never on fix re-reviews. Fable's rare
-backstop role of the [2026-09-30 decisions](owner-decisions-review-flow-2026-09-30.md) and the
+backstop role of the [2026-09-30 decisions](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/archive/decisions/owner-decisions-review-flow-2026-09-30.md) and the
 ladder's Fable rung end.
 
 ## Opus drafts, the PM decides

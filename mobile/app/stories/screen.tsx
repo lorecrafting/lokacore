@@ -1,4 +1,4 @@
-// Page stories (storybook-plan-2026-10-08.md C): a generated view (stories/views, scenarios.ts) drawn
+// Page stories: a generated view (stories/views, scenarios.ts) drawn
 // by the real BookView, its buttons from the real buttonsOf and its words from the showcase's text table.
 import type { StoryObj } from '@storybook/react-native-web-vite';
 import { View } from 'react-native';

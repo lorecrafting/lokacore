@@ -1,7 +1,7 @@
 # Review: aimed targets batch, Pick lists and Douse (loka-x6t.109, PR #460, kernel_api 1.119)
 
 - Branch `toolbox/batch-aimed-spells`, reviewed head `1b6839c6049bbcfa4e515dc497ce5fc7c3f4de2e` (89 files, five slices plus owner additions).
-- Governing: [docs/briefs/aimed-targets/README.md](../briefs/aimed-targets/README.md), [book-ui.md Pick a second thing](../system/book-ui.md#word-bar), [BOOK-UI-COMPONENTS.md Pick list](../BOOK-UI-COMPONENTS.md), [mechanics.md 29b](../system/mechanics.md), [cartridge.md](../system/cartridge.md), AGENTS.md "Writing tests", [WORKFLOW review stance](../WORKFLOW.md), owner rule: aimed actions live on the target's page or combat foe line, never World.
+- Governing: [docs/briefs/aimed-targets/README.md](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/briefs/aimed-targets/README.md), [book-ui.md Pick a second thing](../system/book-ui.md#word-bar), [BOOK-UI-COMPONENTS.md Pick list](../BOOK-UI-COMPONENTS.md), [mechanics.md 29b](../system/mechanics.md), [cartridge.md](../system/cartridge.md), AGENTS.md "Writing tests", [WORKFLOW review stance](../WORKFLOW.md), owner rule: aimed actions live on the target's page or combat foe line, never World.
 - Reviewer: anthropic/claude-fable-5-1, independent, authored none of the work.
 - Verdict: **CHANGES REQUIRED** at `1b6839c60` (hosted CI red on the reviewed head for causes inside the diff; engine, loaders and Book logic otherwise sound).
 

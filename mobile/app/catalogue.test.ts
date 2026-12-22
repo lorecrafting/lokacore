@@ -1,4 +1,4 @@
-// E1 (storybook-plan-2026-10-08.md): every exported Book UI component carries its doc comment, has
+// E1: every exported Book UI component carries its doc comment, has
 // its catalogue index line, and is imported by some story.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';

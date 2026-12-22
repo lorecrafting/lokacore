@@ -20,7 +20,7 @@ This supersedes the difficulty selection, hard-mode XP loss and ironman permadea
 The archived record stays history. Encounter strength, equipment, skill choices and progression
 can vary within the shared rules; they do not introduce selectable difficulty modes.
 
-The [provisional mechanics proposal](../design/provisional-story-mechanics.md#6-death-and-return)
+The [provisional mechanics proposal](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/design/provisional-story-mechanics.md#6-death-and-return)
 now describes one candidate death policy. Its individual odds, costs and penalties remain
 proposals; this decision approves the single-difficulty direction, not all of those values.
 Installed capabilities and the approved Gate C1 scope are unchanged. A future implementation

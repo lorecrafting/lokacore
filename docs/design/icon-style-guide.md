@@ -1,6 +1,6 @@
 # Inked icon style guide (loka-x6t.131)
 
-The owner picked **Inked** from the [exploration](ink-buttons-exploration.md) (2026-11-05, paraphrased):
+The owner picked **Inked** from the [exploration](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/design/ink-buttons-exploration.md) (2026-11-05, paraphrased):
 a solid ink disc, a paper glyph, the cooldown as a wedge of ink returning. This guide is the Book rule for
 the [combat hotbar](../system/book-ui.md#combat-hotbar)'s buttons and for every future action icon (a
 skill, a spell word, an opener). Status icons keep their own look ([status-line-rulings](status-line-rulings.md),
