@@ -1219,7 +1219,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     sheet, any other kind opens the `def:<file>` sheet of the file it wrote (its own, else the one it
     changed). Under it, the things of that kind the latest story names, by name (two in the same words, with
     their keys); a press opens the thing's `def:<file>` sheet on top. A place stands on a row of its own, with
-    `Go to <room>` (6.3a), which plays from that room.
+    `Go there` (6.3a; read aloud with the place's name), which plays from that room.
   - **Story (5.4b, [builder mode §4.8](../rnd/in-game-builder-mode-2026-11-19.md#48-the-story-on-a-phone)).**
     The Notebook sheet has five tabs, `Contents`, `Story`, `World` (6.1a), `Recent` and `Tools` (6.2a); the open tab is marked selected. Checks is the strip's, not a tab (audit F2.5). Story
     shows the refusal line, then `Facts` and `Pacing`, then each part (`Part n Title`) with a number

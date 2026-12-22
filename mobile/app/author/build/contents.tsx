@@ -177,12 +177,16 @@ const kindRows = (kind: string) => [
       {files.flatMap((f) => [
         act(called(f, kind), () => known.open(`def:${f}`), undefined, f),
         ...roomsIn(f).map((r, _, all) => {
-          const go = WORDS.go(unwritten(r.title) ? r.key : r.title);
+          const to = unwritten(r.title) ? r.key : r.title;
           // beside its own name the words need not say it again; a screen reader still hears which
-          return cloneElement(
-            rare(all.length > 1 ? go : WORDS.there, () => goTo(r.key), `go ${r.key}`),
-            { accessibilityLabel: go } as object,
-          );
+          return all.length > 1
+            ? rare(WORDS.go(to), () => goTo(r.key), `go ${r.key}`)
+            : cloneElement(
+                rare(WORDS.there, () => goTo(r.key), `go ${r.key}`),
+                {
+                  accessibilityLabel: `${WORDS.there}: ${to}`,
+                } as object,
+              );
         }),
       ])}
     </View>
