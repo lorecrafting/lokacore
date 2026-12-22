@@ -198,7 +198,7 @@ sheets.room = {
     const text = { ...type.small, color: ink('fg'), paddingHorizontal: space.md };
     // moved to another area its file has a new path: its last fields stand while that one is read
     let first = r.file ? known.first(r.file) : null;
-    if (first === undefined && last?.ref === r.ref) first = last.first;
+    if (first === undefined && last && last.ref === r.ref) first = last.first;
     last = { ref: r.ref, first };
     if (first === undefined) return [inspected(r.file, r.ref), refusal()];
     return [
