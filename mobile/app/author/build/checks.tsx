@@ -1,17 +1,24 @@
-// The Checks sheet (docs/system/book-ui.md#author-mode): the last compile's checks, then the files
+// The Checks sheet (docs/system/book-ui.md#author-mode): the Book lines not saved, the last compile's checks, then the files
 // still holding `~` placeholders (GET /todo).
-import { Pressable, Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { size, space, type } from '../../book/tokens.ts';
 import type { Message } from '../live.ts';
 import { checks, ink } from './build.ts';
-import { go, onPage, type Hooks } from './field.tsx';
+import { go, onPage, unsaved, type Hooks } from './field.tsx';
 import { aim, aimAt, id, unaim, type At } from './formwrite.ts';
+import { discard, putBack } from './linedraft.ts';
 import { fileName } from './refs.ts';
 import { known } from './room.tsx';
+import { unwritten } from '../prose_rules.ts';
+import { act, rare } from './sheet.tsx';
 import type { Said } from './tools.tsx';
 
 const WORDS = {
   nothing: 'Nothing to check.',
+  unsaved: (line: string) => `${line}: not saved`,
+  dropped: (line: string) => `${line}: discarded`,
+  discard: 'Discard',
+  putBack: 'Put back',
   // placeholder: the owner writes these words
   todo: (name: string, n: number) => `${name} · ${n} unwritten`,
 };
@@ -30,8 +37,10 @@ export function checked(heard: Message & Said, api: Api, close: () => void, redr
   const files = todo(heard, api, redraw);
   // an unwritten line this page does not draw is its file's row below, once /todo lists it: not a second one here
   const rows = checks(heard).filter((c) => !c.unwritten || !files.length || onPage(c.key!));
+  const typed = unsaved().map((l) => typedRow(l, close, redraw));
   const said = !rows.length
-    ? !files.length && (
+    ? !files.length &&
+      !typed.length && (
         <Text key="nothing" style={{ ...type.small, color: ink('fg'), padding: space.md }}>
           {WORDS.nothing}
         </Text>
@@ -43,10 +52,10 @@ export function checked(heard: Message & Said, api: Api, close: () => void, redr
             accessibilityRole="link"
             onPress={() => {
               unrefuse();
-              const told = (note: string) => ((refusal = { at: i, note }), redraw());
+              const why = (note: string) => ((refusal = { at: i, note }), redraw());
               // a refusal row: its file's sheet alone, at the field (form.tsx outlines it)
               if (c.at) (close(), aimAt(c.file!, c.at), known.open(`def:${c.file}`));
-              else if (c.key ? go(c.key, told) : void api('/open', { file: c.file })) close();
+              else if (c.key ? go(c.key, why) : void api('/open', { file: c.file })) close();
               redraw();
             }}
             style={LINK}
@@ -58,17 +67,53 @@ export function checked(heard: Message & Said, api: Api, close: () => void, redr
             {c.label}
           </Text>
         ),
-        refusal.at === i && (
-          <Text key="refusal" style={{ ...type.label, color: ink('dim'), padding: space.md }}>
-            {refusal.note}
-          </Text>
-        ),
+        told(i),
       ]);
-  return [said, ...files.flatMap(fileRows)];
+  return [...typed, said, ...files.flatMap(fileRows)];
+}
+/** A Book line left with what was typed in it unsaved, those words with it (no page may draw the line now),
+ * and Discard; once discarded, Put back in the same place, so a second quick tap harms nothing. */
+function typedRow(
+  { id, typed, dropped }: ReturnType<typeof unsaved>[number],
+  close: () => void,
+  redraw: () => void,
+) {
+  const [key, i] = id.split('\n');
+  const line = i ? `${key} › ${+i + 1}` : key;
+  const press = () => {
+    unrefuse();
+    if (go(key, (note) => ((refusal = { at: id, note }), redraw()), +(i ?? 0))) close();
+    redraw();
+  };
+  const swap = () => ((dropped ? putBack : discard)(id), redraw());
+  return (
+    <View key={`typed ${id}`}>
+      <View style={{ flexDirection: 'row', paddingRight: space.md }}>
+        <Pressable accessibilityRole="link" onPress={press} style={{ ...LINK, flex: 1 }}>
+          <Text style={{ ...type.small, color: ink(dropped ? 'dim' : 'warning') }}>
+            {dropped ? WORDS.dropped(line) : WORDS.unsaved(line)}
+          </Text>
+          <Text style={{ ...type.small, color: ink('fg') }}>
+            {unwritten(typed) ? 'unwritten' : typed}
+          </Text>
+        </Pressable>
+        {dropped
+          ? act(WORDS.putBack, swap, undefined, 'discard')
+          : rare(WORDS.discard, swap, 'discard')}
+      </View>
+      {told(id)}
+    </View>
+  );
 }
 type Todo = { file: string; words: number; placeholders: string[] };
 /** Why the last pressed check's line did not open (field.tsx `go`), shown under its row. */
-let refusal = { at: -1, note: '' };
+let refusal: { at: string | number; note: string } = { at: -1, note: '' };
+const told = (at: string | number) =>
+  refusal.at === at && (
+    <Text key="refusal" style={{ ...type.label, color: ink('dim'), padding: space.md }}>
+      {refusal.note}
+    </Text>
+  );
 /** Drops the note: on a row press, Checks opening and each message (a compile can reorder the rows). */
 export const unrefuse = () => void (refusal = { at: -1, note: '' });
 /** A compile heard: no row's note stands, nor the outline of a field no row refuses (an Undo too), once

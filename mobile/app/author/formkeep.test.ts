@@ -4,6 +4,14 @@ import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
 import '../book/__tests__/combat-book.test.ts'; // registers the .tsx loader
 
+type Form = typeof import('./build/formwrite.ts');
+/** A page load of world `id`: its own copy of the module, which reads sessionStorage afresh. */
+async function loaded(query: string, id = 'farm') {
+  const form = (await import(`./build/formwrite.ts?${query}`)) as Form;
+  form.plays(id);
+  return form;
+}
+
 test('the open blocks, drafts and focused field outlive a page reload', async () => {
   const stored = new Map<string, string>();
   const hides: (() => void)[] = [];
@@ -14,8 +22,7 @@ test('the open blocks, drafts and focused field outlive a page reload', async ()
     },
     addEventListener: (type: string, f: () => void) => type === 'pagehide' && hides.push(f),
   });
-  const page = (n: number) =>
-    import(`./build/formwrite.ts?page=${n}`) as Promise<typeof import('./build/formwrite.ts')>;
+  const page = (n: number) => loaded(`page=${n}`);
   const before = await page(1);
   const hide = hides.at(-1)!; // page 1's
   before.opened.add('npcs/warden.json:["daily_schedule"]');
@@ -46,8 +53,7 @@ test('the open blocks, drafts and focused field outlive a page reload', async ()
 // Breaks (audit F4.5): the reload a write causes wiping its Saved, so on web the author never sees it;
 // or a Saved past its 2 s brought back, or one still shown after them (no redraw scheduled on the reload).
 test("a write's Saved outlives the reload it causes, for the rest of its 2 s", async (t) => {
-  const page = (n: number) =>
-    import(`./build/formwrite.ts?saved=${n}`) as Promise<typeof import('./build/formwrite.ts')>;
+  const page = (n: number) => loaded(`saved=${n}`);
   const hides: (() => void)[] = [];
   const stored = new Map<string, string>();
   Object.assign(globalThis, {
@@ -75,4 +81,44 @@ test("a write's Saved outlives the reload it causes, for the rest of its 2 s", a
     '1,false',
     'redrawn at 2 s',
   );
+});
+
+// Breaks: a switch of world, or a reload while the page still shows the world left (its server already
+// the next one's), dropping typed words or showing or storing them in a world with the same files.
+test('typed words come back in the world they were typed in, and in no other', async () => {
+  const hides: (() => void)[] = [];
+  const stored = new Map<string, string>();
+  Object.assign(globalThis, {
+    sessionStorage: {
+      getItem: (k: string) => stored.get(k) ?? null,
+      setItem: (k: string, v: string) => stored.set(k, v),
+    },
+    addEventListener: (type: string, f: () => void) => type === 'pagehide' && hides.push(f),
+  });
+  const hide = () => hides.splice(0).forEach((f) => f());
+  const [NAME, HALL] = ['text.json:["name"]', 'room.hall.description'];
+  const holds = (f: Form) => [f.drafts.get(NAME), f.lines.get(HALL), f.opened.has(NAME)];
+  const typed = ['Farm', 'farm words', true];
+  const none = [undefined, undefined, false];
+  const farm = await loaded('world=1');
+  farm.serves('farm');
+  farm.drafts.set(NAME, 'Farm');
+  farm.lines.set(HALL, 'farm words');
+  farm.opened.add(NAME);
+  farm.plays('mill'); // a hot update with the next world's build: the page still shows the farm
+  farm.serves('mill'); // a late answer of the next world's server
+  assert.deepEqual(holds(farm), typed);
+  hide();
+  // the reload comes before the mill compiles: the farm's Book, its server the mill's
+  const between = await loaded('world=2');
+  assert.deepEqual(holds(between), typed);
+  between.serves('mill');
+  assert.deepEqual(holds(between), [undefined, 'farm words', false]); // the sheets are the mill's
+  between.drafts.set(NAME, 'Mill');
+  hide();
+  const mill = await loaded('world=3', 'mill');
+  assert.deepEqual(holds(mill), ['Mill', undefined, false]);
+  hide();
+  assert.deepEqual(holds(await loaded('world=4')), typed);
+  assert.deepEqual(holds(await loaded('world=5', 'well')), none);
 });

@@ -1,3 +1,4 @@
+// size: allow 535, one mocked /story and outline.json harness serves the tab's rows, edits and sheets
 // The notebook's Story tab (author/build/story.tsx, slice 5.4b): the rows it shows, which press sends
 // which outline.json write, what Trace lists and Go there starts in. The rules of each beat edit are
 // outlineedit's (kernel/ts/test/author_mapedit.test.ts); the list's rows are storylist's.
@@ -112,8 +113,9 @@ const outline = {
 };
 let posts: [string, any][] = [];
 let id = 0;
+let answer: [number, unknown] | undefined; // a write's, when not taken
 const api = async (path: string, sent?: object): Promise<[number, any]> => {
-  if (sent) return (posts.push([path, sent]), [200, { id: ++id }]);
+  if (sent) return (posts.push([path, sent]), answer ?? [200, { id: ++id }]);
   if (path === '/story') return [200, story];
   return path === '/source?file=outline.json'
     ? [200, { bytes: JSON.stringify(outline), sha256: 'S' }]
@@ -422,6 +424,59 @@ test('a refused Remove keeps the part picked and its typed title', async () => {
     roomedit.tell(''); // clear the refusal for the tests after
     await settle();
   }
+});
+
+// Breaks: a typed title kept apart from the sheets' drafts, which a reload brings back (formwrite.ts), lost
+// to a refused Retitle; the old title written back by a second Retitle before /story has the new one; or
+// a title kept over the story's once it shows it, its row picked or (as after a reload) not.
+test('a typed title is kept with the sheets’ drafts until the story shows it', async () => {
+  const { drafts } = await import('./build/formwrite.ts');
+  const kept = () => [...drafts.values()].includes('The cellar');
+  if (!sheet().some((e) => e.props?.accessibilityLabel === 'title')) await press('Part 2');
+  type('title', 'The cellar');
+  assert.ok(kept(), 'a reload loses the title');
+  answer = [409, 'changed on disk'];
+  await press('Retitle');
+  assert.ok(kept(), 'a refused Retitle dropped the title');
+  answer = undefined;
+  posts = [];
+  await press('Retitle');
+  await press('Retitle');
+  const write = change([{ path: ['parts', 1, 'title'], value: 'The cellar' }]);
+  assert.deepEqual(posts, [write, write]);
+  await press('Part 2');
+  assert.ok(
+    !sheet().some((e) => e.props?.accessibilityLabel === 'title'),
+    'its row is still picked',
+  );
+  const s = known.story;
+  known.story = {
+    ...story,
+    outline: { ...story.outline, parts: ['Arrival', 'The cellar'] },
+  } as never;
+  try {
+    sheet();
+    assert.ok(!kept(), 'a title the story shows is still kept');
+  } finally {
+    known.story = s;
+  }
+});
+
+// Breaks: a beat's title kept once the story shows it; or Add beat takes the removed beat's number again, and Retitle sends the old one's typed title (or a removed part's).
+test('a removed beat leaves no typed title', async () => {
+  const { drafts } = await import('./build/formwrite.ts');
+  await press('1  Meet Nell');
+  type('title', 'Meet Nell');
+  sheet();
+  assert.ok(![...drafts.values()].includes('Meet Nell'), 'a title the story shows is still kept');
+  type('title', 'Gone beat');
+  assert.ok([...drafts.values()].includes('Gone beat'));
+  await press('Remove');
+  assert.ok(![...drafts.values()].includes('Gone beat'));
+  type('title', 'Gone with its part');
+  await press('Part 1  Arrival');
+  await press('Remove');
+  assert.ok(![...drafts.values()].includes('Gone with its part'));
 });
 
 test('Seeds, opened, offers no Retitle or Remove', async () => {

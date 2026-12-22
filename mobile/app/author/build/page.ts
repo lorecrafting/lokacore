@@ -5,11 +5,22 @@
 // the author preview.
 import { pagePaper, paletteNear, step, textField, walk } from '../prose_rules.ts';
 import { boxes, building, opens, walkable } from './field.tsx';
+import { serves, world } from './formwrite.ts';
 import { strip } from './source.ts';
 
-export async function api(path: string, sent?: object): Promise<[number, any]> {
-  const init = sent && { method: 'POST', body: JSON.stringify(sent) };
-  const r = await fetch(`/__author${path}`, init);
+/** An author route's status and answer. The server refuses it (421) when `of`, the world asked about, is not the
+ * one it has open: the page's for a Book line, else the one it named first, which the sheets are of. */
+export async function api(
+  path: string,
+  sent?: object,
+  of = world.sheets ?? (sent && world.page),
+): Promise<[number, any]> {
+  const r = await fetch(`/__author${path}`, {
+    ...(sent && { method: 'POST', body: JSON.stringify(sent) }),
+    ...(of && { headers: { 'x-loka-world': of } }),
+  });
+  const named = r.headers?.get('x-loka-world');
+  if (named) serves(named);
   return [r.status, await r.json().catch(() => null)];
 }
 /** Whether the author server's journal still has `ids` as its newest Build writes (no later one, an

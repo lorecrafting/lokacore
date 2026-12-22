@@ -1047,7 +1047,10 @@ build. The author tools below are reachable only in that bundle (a production ex
   any non-GET whose `Origin` is not one of those. Under `bin/author.sh --lan` (the token in `LOKA_PAIR`), a
   request whose `x-loka-pair` header matches the token passes the Host check, and the Origin check with its
   own `https://` Host as Origin (the preview adds it to a paired LAN request, over https, [in-game builder §6.8](../rnd/in-game-builder-mode-2026-11-19.md#68-the-security-model-for-the-phone-phase)),
-  and a non-GET with no `Origin` needs it. `GET /source?file=` answers the file's bytes, its
+  and a non-GET with no `Origin` needs it.
+  Every answer names the open world in an `x-loka-world` header (its `cartridge.json` id). A request that
+  names another world there is answered 421 and reads and writes nothing (`/world` excepted), so a page left open over a
+  switch cannot write its words into the next world's file of the same name. `GET /source?file=` answers the file's bytes, its
   sha256 and its kind, key and area, and for a `.scene` its dialogue's words in the last compile's
   artifact (`text`, `dialogue.<key>.` and `dialogue.<key>_` keys); `GET /schema/<dir>` the source schema with its `$defs` inlined;
   `GET /journal` the entries, newest first (a `/change`'s `what` is `change <file> <fields>`, the

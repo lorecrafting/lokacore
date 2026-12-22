@@ -77,9 +77,9 @@ test('each side says where it leads, or that nothing is there', () => {
   assert.deepEqual(
     buttons().map((n) => [n.props.accessibilityLabel, words(n)]),
     [
-      ['North leads to The Loft.', 'The Lofta door'],
+      ['North leads to The Loft, a door.', 'The Lofta door'],
       ['Nothing west yet.', 'west'],
-      ['East leads to The Yard.', 'The Yardone way'],
+      ['East leads to The Yard, one way.', 'The Yardone way'],
       ['Nothing up yet.', 'up'],
       ['Nothing south yet.', 'south'],
       ['Nothing down yet.', 'down'],
@@ -91,12 +91,12 @@ test('each side says where it leads, or that nothing is there', () => {
 // Breaks: a side opening another's acts, a second press not closing it, the open side lost to the reload a
 // gesture's compile brings, or Remove leaving the way back.
 test('a way opens under the cross and is removed on both sides', async () => {
-  await press('North leads to The Loft.');
+  await press('North leads to The Loft, a door.');
   assert.ok(named('Go there') && named('Remove'));
   assert.equal(kept.get('loka-build-way'), 'hall:north', 'kept for the reload');
   await press('Remove');
   assert.deepEqual(posts, ['/change rooms/hall.json', '/change rooms/loft.json']);
-  await press('North leads to The Loft.');
+  await press('North leads to The Loft, a door.');
   assert.equal(named('Go there'), undefined);
 });
 
@@ -134,7 +134,7 @@ test('the footer is the small map alone unless Build is on', async () => {
   const rooms = known.rooms;
   const at = (on: boolean) => {
     kept.set(BUILD, JSON.stringify({ on }));
-    build.install({ seen: new Map(), said: new Map(), redraw() {}, api } as never);
+    build.install({ seen: new Map(), said: new Map(), redraw() {}, api, world: 's' } as never);
     known.rooms = rooms;
     return aroundMap('the map');
   };

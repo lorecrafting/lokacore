@@ -1,4 +1,4 @@
-// size: allow 340, the rows, their part and beat edits and the sheets share the tab's drafts and pick (Add beat's next number too)
+// size: allow 355, the rows, their part and beat edits and the sheets share the tab's drafts and pick (Add beat's next number too)
 // The notebook's Story tab (design §4.8, slice 5.4b): the Story list (kernel/ts/play/storylist.ts `rows`)
 // as rows. A node row has Go there, Sheet, Trace, Consequences and Flow (flow.tsx); Add part starts the outline or adds a
 // part; a part adds a beat, is retitled and removed; a beat binds, retitles, is removed and shows Knowledge. Trace, Consequences, Knowledge, Facts and Pacing are sheets.
@@ -11,6 +11,7 @@ import { knowledge, pacing } from '../../../../kernel/ts/play/storyknow.ts';
 import { size } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
+import { drafts } from './formwrite.ts';
 import { known } from './room.tsx';
 import { ed, inRow, refusal, row, run } from './roomedit.tsx';
 import { act, sheets, rare } from './sheet.tsx';
@@ -50,7 +51,6 @@ let st: L.ListState = L.LIST; // the parts and beats opened or shut
 let picked: string | undefined; // the row whose actions show under it
 let binding: string | undefined; // the beat whose Bind… fold is open
 const numbers = new Map<string, string>(); // a part's new beat number, as typed
-const titles = new Map<string, string>(); // a beat's new title, as typed
 let go = (_room: string) => {};
 
 const column = { ...row, flexDirection: 'column', alignItems: 'flex-start' } as const; // mutate-skip: layout; padded as a row, one line each
@@ -84,10 +84,11 @@ const marks = (r: L.Row) =>
         r.todo ? WORDS.unwritten(r.todo) : '',
         r.unreached ? WORDS.unreached : '',
       ];
+const title = (id: string) => `title:${id}`; // a beat's or part's typed title, kept with the sheets' drafts
 const TWO = { flex: 0, width: size.touch }; // mutate-skip: layout; two digits, as Schedule's hour field
 const field = (
   label: string,
-  drafts: Map<string, string>,
+  typed: Map<string, string>,
   id: string,
   shown?: string,
   width: object = { flex: 1 }, // mutate-skip: layout
@@ -97,8 +98,8 @@ const field = (
     accessibilityLabel={label}
     placeholder={label}
     placeholderTextColor={ink('dim')}
-    defaultValue={drafts.get(id) ?? shown}
-    onChangeText={(v) => void drafts.set(id, v)}
+    defaultValue={typed.get(id) ?? shown}
+    onChangeText={(v) => void typed.set(id, v)}
     style={{ ...inRow, ...width, ...RULED }} // mutate-skip: layout; ruled as the Room sheet's Move field
   />
 );
@@ -139,18 +140,22 @@ function nodeActs(r: L.Row) {
 function beatActs(r: L.Row, s: L.Story) {
   const part = partNo(r.parent!);
   const refs = L.outlineOf(s)?.beats.find((b) => b.n === r.n)?.nodes ?? [];
+  const drop = async () => {
+    await ed.dropBeat(part, r.n!); // refused: throws, the typed title stays
+    drafts.delete(title(r.id));
+  };
   const fold = () => {
     binding = binding === r.id ? undefined : r.id;
     known.redraw();
   };
   return [
     <View key="edit" style={row}>
-      {field(WORDS.title, titles, r.id, r.label)}
+      {field(WORDS.title, drafts, title(r.id), r.label)}
       {act(
         WORDS.retitle,
-        () => void run(() => ed.titleBeat(part, r.n!, titles.get(r.id) ?? r.label)),
+        () => void run(() => ed.titleBeat(part, r.n!, drafts.get(title(r.id)) ?? r.label)),
       )}
-      {rare(WORDS.remove, () => void run(() => ed.dropBeat(part, r.n!)))}
+      {rare(WORDS.remove, () => void run(drop))}
       {act(WORDS.knowledge, () => known.open(`knowledge:${r.n}`))}
       {act(WORDS.binds, fold, binding === r.id)}
     </View>,
@@ -176,16 +181,17 @@ function partActs(r: L.Row, s: L.Story) {
     picked = undefined;
     // every later part takes the next lower id: drop the part-keyed drafts rather than shift them
     // ponytail: open/shut folds keep their ids (looks only); shift them if authors notice
-    [titles, numbers].forEach((m) =>
-      [...m.keys()].filter((k) => k.startsWith('part:')).forEach((k) => m.delete(k)),
-    );
+    numbers.clear();
+    [...drafts.keys()].filter((k) => k.startsWith(title('part:'))).forEach((k) => drafts.delete(k));
+    for (const b of L.outlineOf(s)?.beats ?? [])
+      b.part === part && drafts.delete(title(`beat:${b.n}`));
   };
   return [
     <View key="edit" style={row}>
-      {field(WORDS.title, titles, r.id, shown)}
+      {field(WORDS.title, drafts, title(r.id), shown)}
       {act(
         WORDS.retitle,
-        () => void run(() => ed.titlePart(part, titles.get(r.id) ?? shown ?? '')),
+        () => void run(() => ed.titlePart(part, drafts.get(title(r.id)) ?? shown ?? '')),
       )}
       {rare(WORDS.remove, () => void run(drop))}
     </View>,
@@ -243,12 +249,21 @@ function storyRow(r: L.Row, s: L.Story) {
 const addPart = (s: L.Story) =>
   s.outline ? ed.addPart() : ed.call('new', { kind: 'outline', name: 'outline' });
 
+/** A typed title is kept until the story shows it, not until its write: typed on or pressed again meanwhile,
+ * it still counts. Every row's, as a reload forgets which was picked. */
+function settled(o: ReturnType<typeof L.outlineOf>) {
+  const shown = (id: string, now: string) => drafts.get(id) === now && drafts.delete(id);
+  o?.parts.forEach((name, i) => shown(title(`part:${i}`), name ?? ''));
+  o?.beats.forEach((b) => shown(title(`beat:${b.n}`), b.title ?? ''));
+}
+
 /** The Story tab's body: the refusal, Facts, Pacing and Add part, why there are no beats, then the rows;
  * no story or no parts, the plain line. Add part starts outline.json (/new's outline starter, one part)
  * when there is none, and is not offered over an outline.json the last /story refused. */
 export function storyRows() {
   const s = known.story;
   if (!s) return [refusal(), line(WORDS.none, 'none')];
+  settled(L.outlineOf(s));
   const why = s.outline && 'refused' in s.outline ? s.outline.refused : undefined;
   const bare = !L.outlineOf(s)?.parts.length;
   return [

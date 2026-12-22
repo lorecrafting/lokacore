@@ -17,7 +17,9 @@ import { act, greyed, rare } from './sheet.tsx';
 import { goTo } from './story.tsx';
 
 const WORDS = {
-  leads: (dir: string, to: string) => `${cap(dir)} leads to ${to}.`,
+  // `mark`, as the side shows it: a spoken name holds the words seen
+  leads: (dir: string, to: string, mark = '') =>
+    `${cap(dir)} leads to ${to}${mark && `, ${mark}`}.`,
   empty: (dir: string) => `Nothing ${dir} yet.`,
   noBack: 'There is no way back.',
   door: 'a door',
@@ -53,12 +55,12 @@ function side(r: MapRoom, dir: string, look: ViewStyle = {}) {
   const e = exitOf(r, dir);
   const id = `${r.key}:${dir}`;
   const on = opened() === id;
-  const mark = e && (e.barrier ? WORDS.door : back(r, dir, find(e.to)) ? '' : WORDS.oneWay);
+  const mark = e?.barrier ? WORDS.door : !e || back(r, dir, find(e.to)) ? '' : WORDS.oneWay;
   return (
     <Pressable
       key={dir}
       accessibilityRole="button"
-      accessibilityLabel={e ? WORDS.leads(dir, nameOf(e.to)) : WORDS.empty(dir)}
+      accessibilityLabel={e ? WORDS.leads(dir, nameOf(e.to), mark) : WORDS.empty(dir)}
       accessibilityState={{ expanded: on }}
       onPress={() => turn(id)}
       style={{ ...CONTROL, ...look }}

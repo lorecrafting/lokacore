@@ -11,6 +11,7 @@ const { ink } = await import('./build/build.ts');
 const { findRows, referredBy } = await import('./build/find.tsx');
 const { recentRows } = await import('./build/recent.tsx');
 const roomedit = await import('./build/roomedit.tsx');
+const { drafts } = await import('./build/formwrite.ts');
 const { worldRows } = await import('./build/worlds.tsx');
 
 const settle = (ms = 0) => new Promise((r) => setTimeout(r, ms));
@@ -133,6 +134,7 @@ test('switching worlds posts the picked key, then reloads once /world names it',
               },
             ],
   });
+  drafts.set('npcs/rat.json:name', 'Ratty'); // Breaks: a switch losing what was typed (formkeep.test.ts)
   worldRows();
   await settle();
   worldRows();
@@ -173,6 +175,8 @@ test('switching worlds posts the picked key, then reloads once /world names it',
   ]);
   assert.equal(reloads, 1);
   assert.ok(removed.includes('loka-place'));
+  assert.equal(drafts.size, 1);
+  drafts.clear();
 });
 
 // Breaks: a put-back that worked still showing a refusal, the outside writer read as you, a Find

@@ -1,4 +1,4 @@
-// size: allow 360, the walk's lines and the double-click's field share the field's module state
+// size: allow 400, the walk's lines, the double-click's field and the draft a line keeps share the field's module state
 // Build's in-place field (docs/system/book-ui.md#author-mode; slice 1.3 of
 // docs/rnd/in-game-builder-mode-2026-11-19.md §7): in Build a tap on a description's plain words
 // opens a field on that line, through the Book seam; outside Build a double-click does (page.ts). A
@@ -14,13 +14,16 @@ import { noFieldNote, oneLine, saving, unwritten } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { BLANK, CAPTION, CHOICE, FIELD, GHOST, MARKED, NOTE, WORDS } from './fieldstyle.ts';
 import { EDITS, flat, keyOf, keysOf, LABEL, nameKey } from './linekey.ts';
+import { dropLine, keepLine, keptLine, left } from './linedraft.ts';
 import { lineOf, PAGE, pressed, rows, withLine } from './pagelines.tsx';
 import { roomLine } from './given.ts';
+import { strip } from './source.ts';
 
 type Props = ComponentProps<typeof Text>;
 type At = { file: string; line: number; was: string; words: string; scene?: true }; // scene: a `.scene` choice line
 type Field = {
   key: string;
+  id?: string; // its line's: the key, and a many-line page's line
   at?: At;
   draft: string;
   note?: string;
@@ -187,6 +190,13 @@ const coarse = () => globalThis.matchMedia?.('(pointer: coarse)').matches;
 // placeholder words (the owner writes the final): a fetch that never reached the server
 const down = (): [number, string] => [0, 'The server did not answer. Try again.'];
 
+/** Where the files hold `key`'s line `words`: a `.scene` choice's, else /line's answer. */
+const read = (h: Hooks, key: string, words: string): Promise<[number, any]> =>
+  Promise.resolve(h.scene?.(key))
+    .then((s): [number, any] | Promise<[number, any]> =>
+      s ? [200, s] : h.api(`/line?key=${enc(key)}&words=${enc(words)}`),
+    )
+    .catch(down);
 async function edit(h: Hooks, key: string, i = 0) {
   if (h.unsee?.()) return; // the words See as shows are not the key's: a tap first shows them again
   if (busy) return; // a tap elsewhere replaces a field left open (a notice, another page)
@@ -195,21 +205,46 @@ async function edit(h: Hooks, key: string, i = 0) {
   const lone = lineOf(key, words, i) === words; // else a page's line i: its own box (`walk`)
   const its = lone ? key : `${key}\n${i}`;
   const tall = [...boxes].find(([, b]) => b.key === its)?.[0].getBoundingClientRect?.().height;
-  const [status, at] = await Promise.resolve(h.scene?.(key))
-    .then((s): [number, any] | Promise<[number, any]> =>
-      s ? [200, s] : h.api(`/line?key=${enc(key)}&words=${enc(lineOf(key, words, i))}`),
-    )
-    .catch(down)
-    .finally(() => (busy = false));
-  field =
+  const [status, at] = await read(h, key, lineOf(key, words, i));
+  busy = false;
+  const kept = status === 200 ? keptLine(its, at.words) : undefined;
+  const f: Field = (field =
     status === 200
-      ? { key, at, draft: unwritten(at.words) ? '' : at.words, tall, i }
+      ? {
+          key,
+          id: its,
+          at: kept ? { ...at, words: kept.over } : at, // until Keep mine, still typed over those
+          draft: kept?.typed ?? (unwritten(at.words) ? '' : at.words),
+          tall,
+          i,
+        }
       : {
           key,
           draft: '',
           note: status ? noFieldNote(key, typeof at === 'string' ? at : undefined) : at,
-        };
-  h.redraw();
+        });
+  if (kept && kept.over !== at.words) conflict(h, f, [200, at]);
+  draw(h);
+}
+const ids = () => left(field?.id).map((l) => l.id) + '';
+let listed = ''; // the lines the strip and Checks drew last as left
+/** The Book, and the strip where its lines left are others now. */
+const draw = (h: Hooks) => (h.redraw(), listed !== (listed = ids()) && strip.redraw());
+/** The lines left with what was typed in them unsaved (Checks' first rows), or just discarded. */
+export const unsaved = () => ((listed = ids()), left(field?.id));
+export const notSaved = () => unsaved().filter((l) => !l.dropped).length;
+/** Drops each line's words the file already holds: saved, but a reload or a restart cut off the answer.
+ * Asks for the words typed over first: another line may hold the typed ones. */
+export async function settle() {
+  for (const { id, over, typed, dropped } of left(field?.id)) {
+    if (dropped) continue;
+    const [key] = id.split('\n');
+    let [status, at] = await read(hooks!, key, over);
+    if (status === 404) [status, at] = await read(hooks!, key, typed);
+    if (status !== 200 || at.words !== typed || field?.id === id) continue;
+    keptLine(id, typed);
+    strip.redraw();
+  }
 }
 /** A double-click outside Build (page.ts) on line `i` of the Text drawing `shown`: its field. */
 export function opens(shown: string, i = 0) {
@@ -218,7 +253,7 @@ export function opens(shown: string, i = 0) {
   if (keysOf(h, shown).length > 1) {
     // words two keys draw alike: opening one would write the other's line, so say why none opens
     field = { key: '', shown, draft: '', note: noFieldNote(undefined) };
-    h.redraw();
+    draw(h);
     return true;
   }
   const key = keyOf(h, shown);
@@ -228,11 +263,12 @@ export function opens(shown: string, i = 0) {
 /** Whether this page draws `key` as a field, as keyOf draws. */
 export const onPage = (key: string) =>
   EDITS.test(key) && !!hooks && [...hooks.seen.values()].includes(key);
-/** A Checks row's line: its field, else (false) the source in the owner's editor, `refused` told why not. */
-export function go(key: string, refused: (note: string) => void = () => {}) {
+/** A Checks row's line (a many-line page's line `i`): its field, else (false) the source in the
+ * editor, `refused` told why not. No page binds a room line, Build draws it: its box tells. */
+export function go(key: string, refused: (note: string) => void = () => {}, i = 0) {
   const h = hooks!; // install attaches it before Build can open the Checks sheet
-  const here = onPage(key);
-  if (here) void edit(h, key);
+  const here = onPage(key) || [...boxes.values()].some((b) => !b.label && b.key === key);
+  if (here) void edit(h, key, i);
   else
     void h.api('/open', { key, words: h.said.get(key) ?? '' }).then(([status]) => {
       // a 404 is stale words: the compile moved on since this page drew, so /open has no line
@@ -249,13 +285,15 @@ export function changed(files: { file: string }[] = []) {
   if (!h || !f?.at || f.choices || busy || !files.some((c) => c.file === f.at!.file)) return;
   void theirs(h, f).then((t) => field === f && t[1]?.was !== f.at!.was && conflict(h, f, t));
 }
-/** Build turned on or off: no field stays open, and the Book redraws its lines. */
+/** Build turned on or off: no field stays open, and the Book redraws its lines. What is typed is kept. */
 export const shut = () => hooks && close(hooks);
 function close(h: Hooks) {
   field = undefined;
   h.commit();
-  h.redraw();
+  draw(h);
 }
+/** The field closed with nothing to keep: saved, or cancelled. */
+const done = (h: Hooks, f: Field) => (dropLine(f.id!), close(h));
 function say(h: Hooks, f: Field, note: string, choices?: Field['choices']) {
   Object.assign(f, { note, choices });
   h.redraw();
@@ -266,7 +304,7 @@ async function save(h: Hooks, f: Field) {
   const draft = oneLine(f.draft);
   // ruling 9: an unwritten line left empty stays `~`
   const choice = unwritten(at.words) && !draft.trim() ? 'unchanged' : saving(draft, at.words);
-  if (choice === 'unchanged') return close(h);
+  if (choice === 'unchanged') return done(h, f);
   if (choice === 'empty')
     return say(h, f, `Empty. Write ~ to leave it unwritten.${coarse() ? '' : ' Esc cancels.'}`);
   const page = (line: string) => withLine(f.key, h.said.get(f.key), f.i, line); // shown at once
@@ -283,9 +321,11 @@ async function save(h: Hooks, f: Field) {
     )
     .catch(down)
     .finally(() => (busy = false));
-  if (status === 200)
+  if (status === 200) {
+    dropLine(f.id!); // first: `wrote` draws the strip
     h.wrote({ id: answer.id, key: f.key, words: page(at.words) ?? at.words, file });
-  if (field !== f) return; // closed (Esc) while it saved
+  }
+  if (field !== f) return; // closed (Esc, a sheet) while it saved
   if (status === 200) return close(h); // the server sends the new words at once (kernel/ts/play/told.ts)
   if (status !== 409)
     return say(h, f, typeof answer === 'string' ? answer : `Not saved (${status}).`);
@@ -304,7 +344,7 @@ function conflict(h: Hooks, f: Field, [got, now]: [number, At | undefined]) {
     ]);
   say(h, f, `Changed on disk since you opened it. ${now.words}`, [
     ['Keep mine', () => ((f.at = now), (f.choices = undefined), void save(h, f))],
-    ['Take theirs', () => close(h)],
+    ['Take theirs', () => done(h, f)],
   ]);
 }
 
@@ -321,12 +361,12 @@ function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
       placeholder={`Unwritten: ${name}`}
       accessibilityLabel={name}
       onFocus={h.focus}
-      onChangeText={(d) => void (f.draft = d)}
+      onChangeText={(d) => (keepLine(f.id!, at.words, d), void (f.draft = d))}
       onSubmitEditing={() => void save(h, f)}
       onBlur={() => (h.commit(), void save(h, f))} // the Hold lasts while it has focus
       onKeyPress={(e) => {
         const k = e.nativeEvent as { key: string; shiftKey?: boolean };
-        if (k.key === 'Escape') close(h);
+        if (k.key === 'Escape') done(h, f);
         if (k.key === 'Enter' && k.shiftKey) e.preventDefault(); // one line
       }}
       style={[p.style, FIELD, { height: f.tall }]}
@@ -355,6 +395,6 @@ const acts = (h: Hooks, f: Field): NonNullable<Field['choices']> =>
   (coarse()
     ? [
         [WORDS.save, () => void save(h, f)],
-        [WORDS.cancel, () => close(h)],
+        [WORDS.cancel, () => done(h, f)],
       ]
     : []);

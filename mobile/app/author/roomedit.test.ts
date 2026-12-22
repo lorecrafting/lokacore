@@ -600,8 +600,8 @@ test("Contents' room file offers Go to each room it defines", async () => {
     .filter((n) => n.props?.accessibilityRole === 'button')
     .map((n) => String(n.props.accessibilityLabel)); // the words are `Go there`, beside its name
   assert.deepEqual(
-    labels.filter((w) => w.startsWith('Go to ')),
-    ['Go to hall'], // rooms/hall.json holds hall; loft's file is not a node's
+    labels.filter((w) => w.startsWith('Go ')),
+    ['Go there: hall'], // rooms/hall.json holds hall; loft's file is not a node's
   );
   await s.press('Go there');
   assert.deepEqual(gone, ['hall']);

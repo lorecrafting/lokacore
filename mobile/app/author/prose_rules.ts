@@ -82,6 +82,7 @@ export function noFieldNote(key: string | undefined, refusal?: string) {
   if (key && LINE_WORDS.has(key)) return 'The engine writes this line.';
   if (refusal?.startsWith('a choice label'))
     return "A choice's words are edited in the scene card. Alt-click opens the scene.";
+  if (refusal?.startsWith('This page shows')) return refusal; // the server has another world open
   return 'Not a line of words. Alt-click opens its source.';
 }
 

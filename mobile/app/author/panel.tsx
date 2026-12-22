@@ -37,9 +37,15 @@ const build: typeof import('./build/Build.tsx') | undefined =
   process.env.EXPO_PUBLIC_LOKA_DEV_CARTRIDGE === '1' ? require('./build/Build.tsx') : undefined;
 /** The Build strip App draws above the Book in the author preview; undefined elsewhere. */
 export const Building = devClock ? build?.Strip : undefined;
+// Lazy: App.tsx imports this module in a release too, which must not parse the chapter for it.
+type Manifest = { id: string; version: string; title: string; time_policy?: { rate: number } };
+type Parsed = Canon & { manifest: Manifest };
+let parsed: Parsed | undefined;
+const canon = () => (parsed ??= JSON.parse(chapter.canonical) as Parsed);
 let redrawBook = () => {}; // the mounted App's, once useAuthorPanel runs
 if (devClock) {
-  build?.install({ seen, said, redraw: () => redrawBook(), api: build.api });
+  const world = canon().manifest.id;
+  build?.install({ seen, said, redraw: () => redrawBook(), api: build.api, world });
   worded.note = (words, key) => bind(seen, words, key); // a line as shown, bound too
   worded.made = new Map(); // an open conversation re-words its lines from the overlay (loka-wfrgk.19)
 }
@@ -148,11 +154,6 @@ export function played(game: Opened | undefined) {
 
 // Moves both host clocks forward by game minutes at the cartridge's rate, so the kernel's own
 // elapsed path delivers the time (none before D11 selection).
-// Lazy: App.tsx imports this module in a release too, which must not parse the chapter for it.
-type Manifest = { id: string; version: string; title: string; time_policy?: { rate: number } };
-type Parsed = Canon & { manifest: Manifest };
-let parsed: Parsed | undefined;
-const canon = () => (parsed ??= JSON.parse(chapter.canonical) as Parsed);
 function advance(minutes: number, game: Opened) {
   const rate = canon().manifest.time_policy?.rate;
   if (!rate)
