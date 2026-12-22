@@ -95,7 +95,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 ## Added
 
 - `here.tsx` (loka-hcnlh.184.4): `Add a person or item`, its `Person` and `Item`, `Add…` (the own page with every part shut),
-  `Close`. `thing.tsx`, `parts.ts`: a part's line is its name and what it holds, `Placement: <where>` (`by its spawns`, `none`),
+  `Close`, `<key> is not in the game yet: see Checks.` `thing.tsx`, `parts.ts`: a part's line is its name and what it holds, `Placement: <where>` (`by its spawns`, `none`),
   `Conversations: N`, `Schedule: N rooms`, `Shop: N items`, `Services: N`, `Combat`, `Variants: N`, `Container`, `Vessel`, `Edible`,
   `Readable`, `Weapon`, `Worn`, `Light`, `Barrier`. `Written in another file: see Fields.` stands for a part the parent
   writes. Rule: [Book UI, people and things in place](../system/book-ui.md#author-mode-dev-only).

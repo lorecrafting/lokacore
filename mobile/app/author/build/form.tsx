@@ -231,6 +231,14 @@ const picks = (at: At, path: Step[], options: unknown[], value: unknown) => (
   </View>
 );
 
+/** Where typed words are written: a text key's in text.json, under the key; anything else at its own path. */
+const written = (
+  at: At,
+  path: Step[],
+  key: unknown,
+  text?: ReturnType<NonNullable<At['words']>>,
+) => (text ? { at: { ...text.at, undo: caption(path) }, path: [key as string] } : { at, path });
+
 /** A typed field (a string, a number, a text's words, a definition's key), written when it loses focus. */
 function typed(at: At, path: Step[], s: Shape, value: unknown) {
   const long = at.long?.(at, path, value, s);
@@ -238,9 +246,9 @@ function typed(at: At, path: Step[], s: Shape, value: unknown) {
   const number = s.as === 'scalar' && s.type !== 'string';
   const words = s.as === 'claimed' && s.claim === 'TextKey';
   const text = words && typeof value === 'string' ? at.words?.(value) : undefined; // the key's own, in text.json
-  const own = text
-    ? { at: { ...text.at, undo: caption(path) }, path: [value as string] }
-    : { at, path };
+  if (words && typeof value === 'string' && at.words && !text)
+    return <Text style={inRow}>{value}</Text>; // text.json unread: nowhere to write its words
+  const own = written(at, path, value, text);
   const key = id(own.at, own.path); // its draft's: words are never kept as the key's
   const box = `${key}${at.spot ?? ''}`; // its focus's: two copies may stand, one takes it back
   const prose = words && (value === undefined || plain(value));

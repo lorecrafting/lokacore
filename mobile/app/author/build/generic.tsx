@@ -250,8 +250,8 @@ function firstFields(file: string, fields = ['name', 'description'], spot?: stri
   if (!g || !props) return [];
   const [doc, need] = [g.doc as Obj, (def?.required ?? []) as string[]];
   const words = (key: string) => {
-    const w = (text?.doc as Obj | undefined)?.[key];
-    return typeof w === 'string' ? { at: atOf('text.json', text!), words: w } : undefined;
+    const w = (text?.doc as Obj | undefined)?.[key] ?? '~'; // a key text.json lacks: its words are still to write
+    return text && { at: atOf('text.json', text), words: String(w) };
   };
   const at = { ...atOf(file, g), words, spot };
   return fields

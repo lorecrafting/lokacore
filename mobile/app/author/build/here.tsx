@@ -4,7 +4,7 @@
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { space, type } from '../../book/tokens.ts';
-import { ink } from './build.ts';
+import { ink, standing } from './build.ts';
 import { given } from './given.ts';
 import { openIn, opened, opens, turn } from './one.ts';
 import { find, held, known, pen } from './room.tsx';
@@ -27,6 +27,7 @@ const WORDS = {
   items: 'Item',
   more: 'Add…',
   close: 'Close',
+  notYet: (key: string) => `${key} is not in the game yet: see Checks.`,
 };
 
 /** The definition a spawn made entity `id` from, by its name's text key; none when two would do. */
@@ -80,7 +81,16 @@ const DIM = { ...type.small, color: ink('dim'), paddingHorizontal: space.md } as
 const shut = () => rare(WORDS.close, () => opens(''));
 
 function thing(kind: Kind, key: string) {
-  if (!compiledOf(kind, key)) return refusal() && block(false, [refusal(), shut()]); // undone, not compiled yet, or cut short
+  if (!compiledOf(kind, key)) {
+    // just added or undone; the world refused or the Add cut short, it says so
+    if (!standing({ diagnostics: known.said as never }) && !refusal()) return null;
+    const why = (
+      <Text key="why" style={DIM}>
+        {WORDS.notYet(key)}
+      </Text>
+    );
+    return block(false, [refusal(), why, shut()]);
+  }
   const file = fileAt(kind, key);
   const bundle = inBundle(kind, key);
   const words = file && known.first(file, undefined, 'page');

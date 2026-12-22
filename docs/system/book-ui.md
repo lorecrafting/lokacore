@@ -1219,12 +1219,14 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     part shut. A name the file leaves to its parent is said dim over the fields. A thing an area's one file
     holds has no fields here: its name, and `Fields`, which opens that file. While its words are read again it keeps the room it had.
   - **Text keys.** A name, description or part's words that the file gives as a text key show the key's words from
-    `text.json` and are written there; the `Fields` sheet shows the key.
+    `text.json` and are written there, a key it lacks as unwritten; while `text.json` cannot be read they show the key and take no
+    writing. The `Fields` sheet shows the key. Things that share a key share its words.
   - **Add.** Under the list, `Add a person or item`: `Person`, `Item` and one button per template (abstract
     person or item), named by its key. Each makes a new thing placed in this room, keyed `npc_N`, `item_N` or
     `<template>_N`, every word unwritten, and leaves it open in place. It shuts when nothing of it is left: the make
     refused, cut or never sent (a cut make cannot be told from an unsent one), or a refused place putting it back; a
-    refusal shows with Add's choices still there. Once the make answered ok, even with its body lost, it stays. A room the author is not standing in has
+    refusal shows with Add's choices still there. Once the make answered ok, even with its body lost, it stays; while the world is refused it reads `<key> is not in the game yet: see
+    Checks.` A room the author is not standing in has
     no Add: `Go there` first.
   - **Name pencil.** In Build a page title that is exactly one person's or item's name (unless it
     is this room's own title) is followed by a pencil named `Edit <key>`, which opens its own page. The

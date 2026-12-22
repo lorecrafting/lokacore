@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { mock, test } from 'node:test';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
+const { field } = await import('./build/form.tsx');
 const { opened } = await import('./build/formwrite.ts');
 const { known, story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
@@ -194,7 +195,12 @@ test('a text key shows its words, written where they stand; new words bring a ne
       (n) => n.props?.accessibilityLabel === label && n.props.onBlur,
     )!;
   for (let i = 0; i < 2; i++) (sheets.npc.body('hob'), await settle());
-  assert.equal(box('description').props.defaultValue, 'npc.hob.look', 'no words: the key');
+  assert.equal(box('description').props.placeholder, 'Unwritten: description', 'none yet');
+  box('description').props.onChangeText('He wipes the bar.');
+  box('description').props.onBlur();
+  await settle();
+  const ops = [{ path: ['npc.hob.look'], value: 'He wipes the bar.' }];
+  assert.deepEqual(posts.at(-1), { file: 'text.json', was: 'S', ops });
   const was = box('name');
   assert.equal(was.props.defaultValue, 'Hob');
   was.props.onChangeText('Old Hob');
@@ -242,6 +248,14 @@ test("a text key's words keep their own draft; the box with the cursor stays, an
   const here = name(known.first('npcs/hob.json', undefined, 'page'));
   assert.deepEqual([page().props.autoFocus, here.props.autoFocus], [true, false]);
   page().props.onBlur();
+});
+
+// Breaks: with text.json unreadable a key drawn as a field, so words typed there are written over it.
+test('a text key whose words cannot be read is no field', () => {
+  const at = { file: 'npcs/hob.json', was: 'S', defs, seen: [], words: () => undefined };
+  const drawn = nodes(field(at, ['name'], { $ref: '#/$defs/TextKey' }, 'npc.hob.short'));
+  assert.deepEqual(drawn.map(words), ['npc.hob.short']);
+  assert.ok(!drawn.some((n) => n.props.onBlur));
 });
 
 // Breaks (audit F4.5): a written field showing nothing, so the author cannot tell a blur wrote it; or

@@ -14,6 +14,7 @@ Object.assign(globalThis, {
   },
 });
 const { after, still, under } = await import('./build/here.tsx');
+const { arrive, ask } = await import('./build/arrive.ts');
 const { ways } = await import('./build/ways.tsx');
 const { known } = await import('./build/room.tsx');
 const { run, wire } = await import('./build/roomedit.tsx');
@@ -319,8 +320,15 @@ test('a thing not in the game yet says what went wrong, and only then', async ()
   kept.set(OPEN, 'hall:npc:npc_1');
   await run(async () => undefined);
   assert.deepEqual(labels(), ['Add a person or item'], 'undone');
+  const says = (what: string) => nodes(under()).some((n) => words(n) === what);
+  const waits = 'npc_1 is not in the game yet: see Checks.';
+  known.said = [{ severity: 'warning' }];
+  assert.ok(!says(waits), 'a warning compiles');
+  known.said = [{ severity: 'error' }];
+  assert.ok(says(waits), 'the world is refused');
+  known.said = [];
   await run(async () => 'The author server has stopped.');
-  assert.ok(nodes(under()).some((n) => words(n) === 'The author server has stopped.'));
+  assert.ok(says('The author server has stopped.'));
   await press('Close');
   assert.equal(kept.get(OPEN), '');
 });
@@ -343,4 +351,18 @@ test('a pencil and what it opened are told from the rest of the page', () => {
     [inside('loka-pen'), inside('loka-here'), inside('loka-book'), undefined].map(still),
     [true, true, false, false],
   );
+});
+
+// Breaks: the page scrolled back to the part at every redraw after its first, a write's too; or to a part no
+// press asked for, as a reload draws.
+test('a part asked for is scrolled to once', () => {
+  Object.assign(globalThis, { getComputedStyle: () => ({ overflowY: 'auto' }) });
+  const over = { scrollTop: 0, getBoundingClientRect: () => ({ top: 100 }) };
+  const part = { parentElement: over, getBoundingClientRect: () => ({ top: 340 }) };
+  const drawn = (at: string) => (arrive(at)(part), over.scrollTop);
+  assert.equal(drawn('npc:hen:Shop'), 0, 'not asked');
+  ask('npc:hen:Shop');
+  assert.equal(drawn('npc:hen:Placement'), 0, 'another part');
+  assert.equal(drawn('npc:hen:Shop'), 240);
+  assert.equal(drawn('npc:hen:Shop'), 240, 'once');
 });
