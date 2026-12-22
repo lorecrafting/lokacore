@@ -209,6 +209,13 @@ function npcSeed(
   ] as const;
 }
 
+/** A text key's words and the file to write them in; none while text.json is unread. */
+const textWords = (key: string) => {
+  const text = load('text.json');
+  const w = (text?.doc as Obj | undefined)?.[key] ?? '~'; // a key text.json lacks: its words are still to write
+  return text && { at: atOf('text.json', text), words: String(w) };
+};
+
 /** The form's state for `file` as read (`g`): its seeds, mechanics, claims, gate and pairs. */
 function atOf(file: string, g: Got) {
   const def = definitionOf(g.defs, g.kind, g.doc);
@@ -232,6 +239,8 @@ function atOf(file: string, g: Got) {
     gate: gate(g.kind, doc, file.replace(/^.*\//, '').replace(/\.json$/, '')),
     pair: pair(doc, g.defs, npc && ownShop(file, doc) ? paid : undefined),
     kind: g.kind,
+    told: textWords,
+    late: g.kind === 'reactions' && Object.hasOwn(doc, 'after'),
     long: refs((f) => load(f)?.doc), // each definition reference a pick (loka-hcnlh.128)
   };
 }
@@ -249,11 +258,7 @@ function firstFields(file: string, fields = ['name', 'description'], spot?: stri
   const props = def?.properties as Record<string, Obj> | undefined;
   if (!g || !props) return [];
   const [doc, need] = [g.doc as Obj, (def?.required ?? []) as string[]];
-  const words = (key: string) => {
-    const w = (text?.doc as Obj | undefined)?.[key] ?? '~'; // a key text.json lacks: its words are still to write
-    return text && { at: atOf('text.json', text), words: String(w) };
-  };
-  const at = { ...atOf(file, g), words, spot };
+  const at = { ...atOf(file, g), words: textWords, spot };
   return fields
     .filter((k) => Object.hasOwn(props, k) && (Object.hasOwn(doc, k) || need.includes(k)))
     .map((k) => (at.claim?.(k) ?? block)(at, [k], props[k], doc[k], !need.includes(k)));

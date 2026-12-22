@@ -84,4 +84,11 @@ defmodule Loka.ContentStepsTest do
     assert "kernel/ts/play/step_contexts.json" |> File.read!() |> Jason.decode!() ==
              Steps.contexts()
   end
+
+  # Breaks: Build's copy of the steps a delayed rule refuses drifts from Waits', so its picker offers one
+  # after a wait that does not compile.
+  test "the editor's steps bound to their event are the compiler's" do
+    assert "kernel/ts/play/event_bound.json" |> File.read!() |> Jason.decode!() ==
+             Loka.Content.Waits.event_bound()
+  end
 end

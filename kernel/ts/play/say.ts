@@ -1,0 +1,158 @@
+// The sentence (docs/design/build-open-page.md#the-sentence): a condition, an event or a step in, the pieces
+// of its sentence out, and what a gesture makes of a condition. Pure: Build draws the pieces
+// (mobile/app/author/build/sentence.tsx) and says names, never keys. The words are say_words.ts's.
+import { pickKind, plain } from './card.ts';
+import type { Step } from './edit_model.ts';
+import { has, IF, ONE_OF, SAID, THEN, WHEN, WORD } from './say_words.ts';
+
+export type Obj = Record<string, unknown>;
+/** A run of words; with `field`, that field's (a press changes it), with `verb`, the branch's own. */
+export type Piece = { text: string; field?: string; verb?: true };
+/** A definition's written name, or undefined for one that has none. */
+export type Names = (kind: string, key: string) => string | undefined;
+
+/** The fields of `v` a write of `field` takes away. */
+export const ousted = (v: Obj, field: string) => {
+  const sets = ONE_OF[tagOf(v)] ?? [];
+  const mine = sets.find((s) => s.includes(field));
+  return mine ? sets.filter((s) => s !== mine).flatMap((s) => s.filter((f) => has(v, f))) : [];
+};
+
+const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+/** Game seconds in the largest unit that divides them. */
+export const span = (s: number) =>
+  s && s % 3600 === 0
+    ? count(s / 3600, 'hour')
+    : s && s % 60 === 0
+      ? count(s / 60, 'minute')
+      : count(s, 'second');
+
+/** `value` of `field` of a `tag` branch, in words. */
+export function worded(
+  tag: string,
+  field: string,
+  value: unknown,
+  names: Names,
+  v: Obj = {},
+): string {
+  const said = SAID[field]?.[String(value)];
+  if (said) return said;
+  if (field === 'co_present') return has(v, 'tag') ? 'everything here' : 'everyone here';
+  if (typeof value === 'boolean') return value ? 'yes' : 'no';
+  if (typeof value === 'number') {
+    if (['from', 'to'].includes(field)) return `${value}:00`;
+    if (['duration', 'seconds'].includes(field) || tag === 'time_since') return span(value);
+    if (tag === 'visited_count') return count(value, 'time');
+    if (field === 'at_least_percent') return `${value}%`;
+    if (field === 'level') return `level ${value}`;
+    return String(
+      ['amount', 'by'].includes(field) && tag !== 'fact.assign' ? Math.abs(value) : value,
+    );
+  }
+  if (field === 'escrow' && plain(value)) {
+    const items = (value.items as unknown[] | undefined) ?? [];
+    return `${value.quantity} ${items.map((i) => worded('', 'item', i, names)).join(' or ')}`;
+  }
+  const key = String((plain(value) ? value.key : value) ?? '…');
+  const free = WORD.includes(field) || (field === 'kind' && tag === 'damage');
+  return (free ? undefined : names(pickKind([field]), key)) ?? key.replaceAll('_', ' ');
+}
+
+export const tagOf = (v: Obj) => String(v.op ?? v.event);
+/** The pattern of `v`'s branch; undefined for one this file does not know. */
+function patternOf(v: Obj, not: boolean) {
+  const t = tagOf(v);
+  const table = has(v, 'event') && !has(v, 'op') ? WHEN : Object.hasOwn(IF, t) ? undefined : THEN;
+  const p = table ? table[t] : IF[t]![not ? 1 : 0];
+  return typeof p === 'function' ? p(v) : p;
+}
+
+const TOKEN = /\[([^\]]*)\]|\{(\w+)(?:\|([^}]*))?\}|[^[\]{}]+/g;
+function read(pattern: string, v: Obj, names: Names): Piece[] {
+  return [...pattern.matchAll(TOKEN)].flatMap(([whole, chunk, field, open]): Piece[] => {
+    if (chunk !== undefined)
+      return [...chunk.matchAll(/\{(\w+)/g)].every(([, f]) => has(v, f!))
+        ? read(chunk, v, names)
+        : [];
+    if (!field) return [{ text: whole }];
+    return [
+      { text: has(v, field) ? worded(tagOf(v), field, v[field], names, v) : (open ?? '…'), field },
+    ];
+  });
+}
+/** One condition, event or step as the pieces of its sentence, its first words the verb's; `not` turns a
+ * condition round. A branch with no pattern reads as its own tag. */
+export function say(v: Obj, names: Names, not = false): Piece[] {
+  const pieces = read(patternOf(v, not) ?? tagOf(v), v, names);
+  const verb = pieces.findIndex((p) => !p.field);
+  return pieces.map((p, i) => (i === verb ? { ...p, verb: true } : p));
+}
+/** Pieces as one string: a pick's name, a list's line. */
+export const told = (pieces: Piece[]) => pieces.map((p) => p.text).join('');
+
+/** One line of a condition: a leaf's sentence or a group's head. `path` is what `Remove` takes away (the `not`
+ * around it too), `at` the leaf or group itself. */
+export type Line = {
+  path: Step[];
+  at: Step[];
+  depth: number;
+  not: boolean;
+  joint?: 'and' | 'or';
+  pieces?: Piece[];
+  group?: 'all' | 'any';
+};
+const items = (v: Obj) => (Array.isArray(v.items) ? v.items : []) as Obj[];
+/** A condition's lines, a group's head before its own; a plain `all` at the root has no head. */
+export function lines(root: unknown, names: Names): Line[] {
+  const walk = (node: Obj, path: Step[], depth: number, joint?: 'and' | 'or'): Line[] => {
+    let [v, at, not] = [node, path, false];
+    while (v.op === 'not' && plain(v.item)) [v, at, not] = [v.item, [...at, 'item'], !not];
+    const line = { path, at, depth, not, ...(joint && { joint }) };
+    if (v.op !== 'all' && v.op !== 'any') return [{ ...line, pieces: say(v, names, not) }];
+    const bare = !path.length && v.op === 'all' && !not;
+    const kids = items(v).flatMap((k, i) =>
+      walk(
+        k,
+        [...at, 'items', i],
+        bare ? depth : depth + 1,
+        i ? (v.op === 'all' ? 'and' : 'or') : undefined,
+      ),
+    );
+    return bare ? kids : [{ ...line, group: v.op }, ...kids];
+  };
+  return plain(root) && root.op !== undefined ? walk(root, [], 0) : [];
+}
+
+const at = (root: Obj, path: Step[]) => path.reduce((v: any, s) => v[s], root) as Obj;
+/** `root` with the node at `path` replaced. */
+export function replaced(root: Obj, path: Step[], next: Obj): Obj {
+  if (!path.length) return next;
+  const out = structuredClone(root);
+  at(out, path.slice(0, -1))[path.at(-1)!] = next;
+  return out;
+}
+export const ALWAYS: Obj = { op: 'all', items: [] };
+/** `root` without the line at `path`: a group left with one line is that line, one left with none goes too. */
+export function without(root: Obj, path: Step[]): Obj {
+  if (!path.length) return ALWAYS;
+  if (path.at(-1) === 'item') return without(root, path.slice(0, -1)); // a `not` with nothing in it
+  const group = path.slice(0, -2);
+  const left = items(at(root, group)).filter((_, i) => i !== path.at(-1));
+  if (!left.length) return without(root, group);
+  return replaced(root, group, left.length === 1 ? left[0]! : { ...at(root, group), items: left });
+}
+/** `root` with `leaf` joined to the node at `path` by `op`. */
+export function joined(root: unknown, op: 'all' | 'any', leaf: Obj, path: Step[] = []): Obj {
+  if (!plain(root) || !lines(root, () => undefined).length) return leaf;
+  const node = at(root, path);
+  const next =
+    node.op === op ? { ...node, items: [...items(node), leaf] } : { op, items: [node, leaf] };
+  return replaced(root, path, next);
+}
+/** `root` with the line at `path` turned round: its `not` taken off, or put on. */
+export function turned(root: Obj, path: Step[]): Obj {
+  const node = at(root, path);
+  return replaced(root, path, node.op === 'not' ? (node.item as Obj) : { op: 'not', item: node });
+}
+
+export { GROUPS, ONE_OF, OPEN } from './say_words.ts';

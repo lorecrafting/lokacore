@@ -18,6 +18,10 @@ defmodule Loka.Content.Waits do
   # The schema's `after` maximum.
   @max 2_147_483_647
 
+  @doc "Those steps by op; kernel/ts/play/event_bound.json is its copy for Build."
+  @spec event_bound() :: [String.t()]
+  def event_bound, do: @event_bound
+
   @doc "Whether a step reads the event that caused its rule, so it cannot run on a delayed rule."
   @spec event_bound?(map()) :: boolean()
   def event_bound?(s) do

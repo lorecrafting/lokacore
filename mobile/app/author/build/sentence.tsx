@@ -1,0 +1,235 @@
+// The sentence in Build (docs/design/build-open-page.md#the-sentence): a condition, an event and a list of steps
+// drawn as kernel/ts/play/say.ts words them, each word that can change a press away from its picker, which
+// opens under its line. The picker offers what the compiler takes there (rules.ts `offered`, `waits`).
+import type { ReactNode } from 'react';
+import { Text, View } from 'react-native';
+import { branchOf } from '../../../../kernel/ts/play/card.ts';
+import { moved, resolve, type Shape } from '../../../../kernel/ts/play/generic.ts';
+import { OPEN, say, tagOf, type GROUPS, type Piece } from '../../../../kernel/ts/play/say.ts';
+import { size, space, type } from '../../book/tokens.ts';
+import { ink } from './build.ts';
+import { aiming, field } from './form.tsx';
+import { aim, drop, id, opened, set, type At, type Obj, type Step } from './formwrite.ts';
+import { caption, RULE } from './order.ts';
+import { row } from './roomedit.tsx';
+import { act } from './sheet.tsx';
+import { condition } from './condition.tsx'; // a cycle: read at render time only
+import { absent, names, openOnly, verbs, wordField } from './sentencepick.tsx';
+
+export const WORDS = {
+  when: 'When',
+  if: 'Only if',
+  then: 'Then',
+  always: 'Always',
+  condition: 'Add condition',
+  and: 'and…',
+  or: 'or…',
+  step: 'Add step',
+  not: 'Not',
+  all: 'All of these',
+  any: 'One of these',
+  line: 'Add line',
+  remove: 'Remove',
+  up: 'Move up',
+  copy: 'Copy',
+  more: (n: number) => `+${n} more`,
+  heads: {
+    all: ['all of these:', 'not all of these:'],
+    any: ['one of these:', 'none of these:'],
+  },
+};
+export type Kind = keyof typeof GROUPS;
+const MARK: Record<Kind, string> = { if: 'has_item', when: 'clock_hour', then: 'narrate' };
+
+/** A union's branches, a `$ref` to another union's among them (a rule's steps: `Step`, then `wait`). */
+const flat = (at: At, branches: Obj[]): Obj[] =>
+  branches.flatMap((b) => {
+    const r = resolve(b, at.defs, [])?.[0] ?? {};
+    return r.properties ? [r] : flat(at, (r.anyOf ?? r.oneOf ?? []) as Obj[]);
+  });
+/** Which sentence `branches` are: a condition, an event, steps; undefined for any other union. */
+export function kindOf(at: At, branches: Obj[]): Kind | undefined {
+  const has = (tag: string) =>
+    flat(at, branches).some((b) => {
+      const p = b.properties as Record<string, { const?: unknown }> | undefined;
+      return (p?.op ?? p?.event)?.const === tag;
+    });
+  return (Object.keys(MARK) as Kind[]).find((k) => has(MARK[k]));
+}
+
+// a sentence's field is headed by its part of the rule; one named for what it decides (`opens_when`) keeps its name
+const HEADED: Record<string, string> = {
+  on: WORDS.when,
+  when: WORDS.if,
+  policy: WORDS.if,
+  steps: WORDS.then,
+};
+/** A field's caption, and which sentence it holds, if one. */
+export function headed(at: At, path: Step[], s: Shape, value: unknown) {
+  const told =
+    s.as === 'union'
+      ? kindOf(at, s.branches)
+      : s.as === 'array'
+        ? kindOf(at, [s.items])
+        : undefined;
+  const own = told ? HEADED : at.kind === 'reactions' && path.length === 1 ? RULE : {};
+  return { told, name: own[String(path.at(-1))] ?? caption(path, value) };
+}
+
+/** What a line needs to be drawn and changed. */
+export type Leaf = {
+  at: At;
+  path: Step[]; // the leaf itself, inside its `not`
+  v: Obj;
+  branches: Obj[];
+  kind: Kind;
+  not: boolean;
+  late: boolean; // it runs later: after a `wait`, or in a rule with `after`
+  acts: ReactNode[]; // the line's own: Not, Remove, Move up, Copy
+  put: (next: Obj) => unknown; // another branch in its place
+};
+/** The key a line's open picker is kept under: a field's, or its verb's (none named). */
+export const wordKey = (at: At, path: Step[], f = '') => `say ${id(at, path)} ${f}`;
+
+export const PROSE = { ...type.body, color: ink('fg') };
+const RULED = {
+  textDecorationLine: type.named.textDecorationLine,
+  textUnderlineOffset: space.xs,
+} as object;
+/** A word that opens its picker, a faint rule under it: an inline link, so no touch box (as lines.tsx `nameLink`). */
+export function word(text: string, key: string) {
+  const open = opened.has(key);
+  const press = () => openOnly(open ? undefined : key);
+  const it = (
+    <Text
+      key={key}
+      accessibilityRole="button"
+      accessibilityLabel={text.trim()}
+      accessibilityState={{ expanded: open }}
+      onPress={press}
+      {...({
+        onKeyDown: (e: KeyboardEvent) =>
+          (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), press()),
+      } as object)}
+      style={[RULED, { textDecorationColor: ink(open ? 'fg' : 'line') }]}
+    >
+      {text.trim()}
+    </Text>
+  );
+  const [, before, after] = /^(\s*).*?(\s*)$/.exec(text)!; // the rule stands under the words only
+  return [before, it, after];
+}
+
+/** A line at `depth`: `joint`, its words, then what is open under it. */
+export const line = (
+  at: At,
+  path: Step[],
+  depth: number,
+  said: ReactNode,
+  under: ReactNode,
+  top = {},
+) => {
+  const key = id(at, path);
+  const mine = aim.key.startsWith(key.slice(0, -1)) ? aim.key : key; // a refusal at one of its fields is the line's
+  return (
+    <View key={key} {...aiming(mine, { paddingLeft: depth * space.lg, ...top })}>
+      <Text style={PROSE}>{said}</Text>
+      {under}
+    </View>
+  );
+};
+export const acts = (key: string, of: ReactNode[]) => (
+  <View key={`acts ${key}`} style={{ ...row, paddingHorizontal: 0 }}>
+    {of}
+  </View>
+);
+
+/** A leaf's words and, under them, the picker open. */
+export function leaf(l: Leaf, pieces: Piece[]) {
+  const key = (f?: string) => wordKey(l.at, l.path, f);
+  const said = pieces.map((p, i) =>
+    p.field || p.verb ? word(p.text, key(p.field)) : <Text key={i}>{p.text}</Text>,
+  );
+  const props = (l.branches[branchOf(l.branches, l.v)]?.properties ?? {}) as Record<string, Obj>;
+  const written = (OPEN[tagOf(l.v)] ?? []).map((f) => (
+    <View key={`open ${f}`}>
+      {field({ ...l.at, words: l.at.told }, [...l.path, f], props[f], l.v[f])}
+    </View>
+  ));
+  const open = Object.keys(props).find((f) => opened.has(key(f)));
+  if (!open && !opened.has(key())) return [said, written] as const;
+  return [
+    said,
+    [
+      ...written,
+      open ? wordField(l, open) : verbs(l),
+      acts(key(), [...absent(l, pieces), ...l.acts]),
+    ],
+  ] as const;
+}
+
+export const button = (key: string, label: string, run: () => unknown, on?: boolean) =>
+  act(label, () => void run(), undefined, key, on);
+
+/** The event a rule waits for. */
+function event(at: At, path: Step[], branches: Obj[], value: unknown) {
+  const v = (value ?? {}) as Obj;
+  const put = (next: Obj) => set(at, path, next);
+  const it: Leaf = { at, path, v, branches, kind: 'when', not: false, late: false, acts: [], put };
+  const pieces: Piece[] = v.event ? say(v, names) : [{ text: '…', verb: true }];
+  const [said, under] = leaf(it, pieces);
+  return line(at, path, 0, said, under);
+}
+
+const LATER = {
+  marginTop: space.sm, // mutate-skip: layout
+  paddingTop: space.sm, // mutate-skip: layout
+  borderTopWidth: size.rule, // mutate-skip: layout
+  borderStyle: 'dashed', // mutate-skip: layout
+  borderColor: ink('dim'), // mutate-skip: layout
+} as const;
+/** A union that is a sentence, drawn as one; undefined for any other. */
+export function sentence(at: At, path: Step[], branches: Obj[], value: unknown) {
+  const kind = kindOf(at, branches);
+  if (kind === 'if') return condition(at, path, flat(at, branches), value);
+  if (kind === 'when') return event(at, path, flat(at, branches), value);
+  return undefined;
+}
+/** A list of steps, a sentence each, in the order they run; undefined for any other list. */
+export function steps(at: At, path: Step[], items: Obj, value: unknown) {
+  if (kindOf(at, [items]) !== 'then') return undefined;
+  const branches = flat(at, [items]);
+  const list = (Array.isArray(value) ? value : []) as Obj[];
+  const waited = (i: number) => !!at.late || list.slice(0, i).some((s) => s.op === 'wait');
+  const whole = (next: unknown[]) => set(at, path, next);
+  const it = (i: number, v: Obj, own: ReactNode[]): Leaf => {
+    const here = [...path, i];
+    const put = (next: Obj) => set(at, here, next);
+    return {
+      at,
+      path: here,
+      v,
+      branches,
+      kind: 'then',
+      not: false,
+      late: waited(i),
+      acts: own,
+      put,
+    };
+  };
+  const add = wordKey(at, [...path, list.length]);
+  const open = opened.has(add);
+  return [
+    ...list.map((v, i) => {
+      const l = it(i, v, [
+        i > 0 && button(`up ${i}`, WORDS.up, () => whole(moved(list, i, i - 1))),
+        button(`copy ${i}`, WORDS.copy, () => whole(moved(list, i))),
+        button(`remove ${id(at, [...path, i])}`, WORDS.remove, () => drop(at, [...path, i], v)),
+      ]);
+      const [said, under] = leaf(l, say(v, names));
+      return line(at, l.path, 0, said, under, v.op === 'wait' ? LATER : {});
+    }),
+    act(WORDS.step, () => openOnly(open ? undefined : add), open, `item ${id(at, path)}`),
+    open && verbs(it(list.length, {}, [])),
+  ];
+}

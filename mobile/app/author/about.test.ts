@@ -281,7 +281,8 @@ test('a root policy branch whose op cartridge.json lacks is not sent, the gate s
   ),
     await settle());
   const s = await opened('barriers/gate.json', { opens_when: { op: 'all', of: [] } });
-  await s.press('branch 4'); // has_item, a containment op
+  await s.press('say '); // Add condition: its picker
+  await s.press('branch has_item'); // a containment op
   await settle();
   assert.ok(words(s.shown()).includes('needs containment turned on'));
 });

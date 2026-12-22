@@ -1,6 +1,6 @@
 // npm run test:world (loka-hcnlh.129), the 6.7 gate: from a blank world, authored through Build only
 // (no panel, no file write), played and reloaded. The cases share one page and run in order.
-// size: allow 359, the gate's cases share one page, run in order and share its helpers
+// size: allow 369, the gate's cases share one page, run in order and share its helpers
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -310,6 +310,16 @@ test('a cutscene and a reaction are made', CASE, async () => {
     'the reaction',
   );
   assert.ok(yard(rule).on.event);
+  // Breaks: a sentence's step or condition picked in a browser and not written, or one that does not compile
+  const steps = yard(rule).steps.length;
+  await sheet(p).getByRole('button', { name: 'Add step' }).click();
+  await sheet(p).getByRole('textbox', { name: 'Search' }).fill('show');
+  await wrote(
+    () => sheet(p).getByRole('button', { name: 'show text' }).last().click(),
+    () => yard(rule).steps.length === steps + 1,
+    'the step',
+  );
+  assert.equal(yard(rule).steps.at(-1).op, 'narrate');
   assert.equal(await p.getByText('Playing the last good build').count(), 0, 'compiled'); // strip.tsx
 });
 

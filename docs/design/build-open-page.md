@@ -144,8 +144,8 @@ keyboard would be; desktop: under the word). Choosing closes it and the sentence
 
 **The picker** has a search field and shows the groups below, not one wall. What this room, person or quest
 already uses comes first. It offers only what the compiler takes at that place (today's `offered`,
-`mobile/app/author/build/rules.tsx`), and says why where the list is short: *A rule that waits cannot move people
-or change a quest.*
+`mobile/app/author/build/sentencepick.tsx`), and says why where the list is short: *After a wait, a rule cannot move
+anyone or anything, change a quest or a door, stop spawns, restock, trigger an event or end the conversation.*
 
 **Built as** one read, `kernel/ts/play/say.ts`: policy, event or step in; a list of pieces out (`{text}` or `{text, path,
 pick}`). It knows no React, so it is tested by itself, and `Why` and the lists use its plain text. Today's
@@ -155,7 +155,7 @@ pick}`). It knows no React, so it is tested by itself, and `Why` and the lists u
 
 | Group | Condition: reads |
 |---|---|
-| The player | `has_item`: the player has {item} · `wearing`: the player wears something {tag} · `level_compare`: the player is level {at_least} or more · `stat_compare`: the player's {attribute} is {at_least} or more · `skill_compare`: the player's {skill} is {at_least} or more · `resource_compare`: {subject} has {at_least} {resource} or more, or {at_least_percent}% · `status_active`: {subject} has {status} · `visited_count`: the player has been in {room} {at_least} times or more · `light_off`: the player carries no light |
+| The player | `has_item`: the player has {item} · `wearing`: the player wears something {tag} · `level_compare`: the player is level {at_least} or more · `stat_compare`: the player's {attribute} is {at_least} or more · `skill_compare`: the player's {skill} is {at_least} or more · `resource_compare`: {subject} has {at_least} {resource} or more, or {at_least_percent}% · `status_active`: {subject} has {status} · `visited_count`: the player has been in {room} {at_least} times or more · `light_off`: it is dark here |
 | What has happened | `quest_state`: {quest} is {state} · `fact_compare`: {fact} is {equals} · `fact_at_least`: {fact} is {at_least} or more · `time_since`: {at_least} have passed since {fact} · `escort_state`: the escort in {quest} is {state} |
 | Here and now | `npc_present`: {npc} is here · `item_present`: something {tag} is here · `population_count`: {at_least} or more of {plan} are alive · `cue_perceived`: {npc} can {sense} it · `barrier_state`: {barrier} is {equals} · `target_present`: the target is still here · `has_tag`: {room}, {item}, {barrier} or {subject} is {tag} |
 | Sky and hour | `time_window`: it is between {from} and {to} · `sky`: it is {weather}, {tide}, {season}, {lunar} |
@@ -168,9 +168,9 @@ A fact held by a person, an item or between two people adds whose it is: *for {n
 
 | Group | Event: reads |
 |---|---|
-| Someone moves | `entity_entered_room`: the player or {npc} enters {room} · `rested`: the player rests in {room} |
+| Someone moves | `entity_entered_room`: {npc} enters {room} (open: *anyone*, people too) · `rested`: the player rests in {room} |
 | Someone speaks | `spoken`: the player says {word} near {npc}, {loudness} · `asked`: the player asks {npc} about {topic}, {answered} · `choice_opened`: a conversation starts · `choice_resolved`: the player picks {choice} |
-| Things | `item_acquired`: the player takes {item} · `item_dropped`: the player drops {item} in {room} · `shooed`: the player shoos off the one carrying {item} in {room} · `barrier_changed`: {barrier} becomes {to} · `filled`, `poured`, `drank`: the player fills, pours, drinks {kind} |
+| Things | `item_acquired`: someone takes {item} · `item_dropped`: the player drops {item} in {room} · `shooed`: the player shoos off the one carrying {item} in {room} · `barrier_changed`: {barrier} becomes {to} · `filled`, `poured`, `drank`: the player fills, pours, drinks {kind} |
 | The story | `quest_activated`: {quest} starts · `quest_resolved`: {quest} ends with {outcome} · `quest_failed`: {quest} fails with {outcome} · `scene_ended`: {scene} ends · `story_point_reached`: {story_point} is reached, {outcome} · `fact_changed`: {fact} changes · `custom_event`: custom event {custom} |
 | Doing | `action_completed`: the player does {action} · `check_passed`, `check_failed`: the player passes, fails {check} · `level_reached`: the player reaches level {level} |
 | Body and fight | `attack_result`: {attacker} attacks {target}, {hit} · `entity_died`: {victim} dies in {room} · `status_applied`, `status_ticked`, `status_expired`: {status} starts, ticks, ends |

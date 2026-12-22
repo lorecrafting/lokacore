@@ -1,0 +1,258 @@
+// The sentence as Build draws and writes it (author/build/sentence.tsx, sentencepick.tsx) on rules, conditions
+// and a conversation's steps; the words themselves are kernel/ts/test/say.test.ts's.
+// mutate-covers: author/build/sentence.tsx author/build/condition.tsx author/build/sentencepick.tsx
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
+
+const { story, known } = await import('./build/room.tsx');
+const { sheets } = await import('./build/sheet.tsx');
+await import('./build/Build.tsx'); // the app's registration of the def: sheet
+const { WORDS } = await import('./build/sentence.tsx');
+const PICK = (await import('./build/sentencepick.tsx')).WORDS;
+
+const root = new URL('../../../', import.meta.url);
+const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'));
+const defs = read('schemas/source/defs.schema.json').$defs;
+const settle = () => new Promise((r) => setTimeout(r));
+const every = (read('protocol/capability_registry.json') as { key: string; version: number }[]).map(
+  (c) => [c.key, c.version],
+);
+const files = new Map<string, unknown>([
+  ['cartridge.json', { requires: { capabilities: Object.fromEntries(every) } }],
+  ['text.json', { 'bram.hello': 'Well met.' }],
+]);
+const node = (kind: string, key: string) => ({ ref: `w@1:${kind}/${key}`, kind });
+const graph = {
+  nodes: [node('room', 'yard'), node('room', 'inn'), node('npc', 'bram'), node('item', 'key')],
+  edges: [],
+};
+const names = { 'w@1:npc/bram': 'Old Bram', 'w@1:room/inn': 'The Inn' };
+type Op = { path: unknown[]; value?: any; delete?: true };
+const posts: { file: string; ops: Op[] }[] = [];
+async function api(path: string, sent?: any): Promise<[number, any]> {
+  if (sent) return (posts.push(sent), [200, { id: posts.length }]);
+  if (path === '/story') return [200, { map: [], graph, names, files: {} }];
+  if (path === '/templates' || path.startsWith('/users?')) return [200, []];
+  const dir = /^\/schema\/(\w+)$/.exec(path)?.[1];
+  if (dir) {
+    const stub = read(`schemas/source/${dir}.schema.json`);
+    return [200, { ...stub, $ref: stub.$ref.replace(/^defs\.schema\.json/, ''), $defs: defs }];
+  }
+  const file = decodeURIComponent(path.split('file=')[1] ?? '');
+  return files.has(file)
+    ? [200, { bytes: JSON.stringify(files.get(file)), sha256: 'S', kind: file.split(/[/.]/)[0] }]
+    : [404, null];
+}
+const none = () => {};
+story(api, none, none, none);
+await settle();
+
+let n = 0;
+/** `doc` opened as a new file of `kind`: what its sheet draws, and its gestures. */
+async function opened(kind: string, doc: object) {
+  const file = `${kind}/s${n++}.json`;
+  files.set(file, doc);
+  for (let i = 0; i < 3; i++) (sheets.def.body(file), await settle());
+  const shown = () => nodes(sheets.def.body(file));
+  const button = (label: string, i = 0) =>
+    shown().filter((x) => x.props?.accessibilityRole === 'button' && words(x) === label)[i];
+  const press = async (label: string, i = 0) => {
+    const b = button(label, i);
+    assert.ok(b, `no ${label}: ${shown().map(words).filter(Boolean).slice(0, 80).join(' | ')}`);
+    (b.props.onPress(), await settle());
+    return posts.splice(0).flatMap((p) => p.ops);
+  };
+  const block = (path: unknown[]) =>
+    shown().find((x) => x.key === `${file}:${JSON.stringify(path)}`);
+  const picks = () =>
+    shown()
+      .filter((x) => String(x.key).startsWith('branch '))
+      .map((x) => String(x.key).slice(7));
+  return { file, shown, button, press, picks, said: (path: unknown[]) => words(block(path)) };
+}
+const HAS = { op: 'has_item', item: 'key' };
+const HERE = { op: 'npc_present', npc: 'bram' };
+
+// Breaks: a rule's parts drawn as bare forms, or headed by the schema's `on`, `when`, `steps`; a name drawn as its key.
+test('a rule reads When, Only if, Then', async () => {
+  const s = await opened('reactions', {
+    on: { event: 'entity_entered_room', npc: 'bram', room: 'inn' },
+    when: { op: 'not', item: HAS },
+    steps: [{ op: 'experience.grant', amount: 20 }],
+  });
+  assert.equal(s.said(['on']).replace(WORDS.when, ''), 'Old Bram enters The Inn');
+  assert.ok(s.said(['when']).includes('the player does not have key'), s.said(['when']));
+  assert.equal(s.said(['steps', 0]), 'give 20 XP');
+  for (const w of [WORDS.when, WORDS.if, WORDS.then])
+    assert.ok(
+      s.shown().some((x) => words(x) === w),
+      w,
+    );
+});
+
+// Breaks: a rule with no condition hiding Only if behind Add…, its first one written elsewhere; When after Then.
+test('a rule with no condition reads Always, between When and Then', async () => {
+  const s = await opened('reactions', { steps: [], once: true, on: { event: 'clock_hour' } });
+  const heads = s
+    .shown()
+    .map(words)
+    .filter((w) => [WORDS.when, WORDS.if, WORDS.then].includes(w));
+  assert.deepEqual([...new Set(heads)], [WORDS.when, WORDS.if, WORDS.then]);
+  assert.ok(s.said(['when']).includes(WORDS.always));
+  await s.press('Add…');
+  const offers = s
+    .shown()
+    .flatMap((x) => /^(?:add|mechanic) (\w+) /.exec(String(x.key))?.[1] ?? []);
+  assert.ok(offers.includes('zone') && !offers.includes('when'), `offered again: ${offers}`);
+  await s.press(WORDS.condition);
+  assert.deepEqual(await s.press('it is dark here'), [
+    { path: ['when'], value: { op: 'light_off' } },
+  ]);
+});
+
+// Breaks: a word's press opening nothing, or its pick writing to another field or as two writes.
+test('a word opens its own picker and a pick writes that field', async () => {
+  const s = await opened('reactions', {
+    on: { event: 'barrier_changed', barrier: 'gate', to: 'open' },
+    steps: [],
+  });
+  assert.equal(s.button('locked'), undefined, 'shut until pressed');
+  await s.press('open');
+  assert.deepEqual(await s.press('locked'), [{ path: ['on', 'to'], value: 'locked' }]);
+  await s.press('open');
+  assert.deepEqual(await s.press('open, closed or locked'), [{ path: ['on', 'to'], delete: true }]);
+});
+
+// Breaks: a verb's picker that keeps no shared field, seeds no reference, or sends two writes; the entering
+// event written without the room the compiler asks for.
+test('another verb keeps what both take and starts at the room played', async () => {
+  const was = known.here;
+  known.here = () => 'inn';
+  try {
+    const s = await opened('reactions', {
+      on: { event: 'item_dropped', item: 'key' },
+      steps: [{ op: 'fact.assign', fact: 'debt', value: 1 }],
+    });
+    await s.press('the player drops');
+    assert.deepEqual(await s.press('anyone enters any room'), [
+      { path: ['on'], value: { event: 'entity_entered_room', room: 'inn' } },
+    ]);
+    await s.press('set');
+    const [o, ...more] = await s.press('set … to the current time');
+    assert.deepEqual(
+      [o, more],
+      [{ path: ['steps', 0], value: { op: 'fact.stamp', fact: 'debt' } }, []],
+    );
+  } finally {
+    known.here = was;
+  }
+});
+
+// Breaks: a picker offering a step its compiler refuses there: a spell's damage in a rule, a rule's in a
+// conversation (steps.ex @ops), or one bound to its event after a wait (waits.ex).
+test('the step picker offers what the compiler takes in that place', async () => {
+  const rule = { on: { event: 'clock_hour' }, steps: [{ op: 'wait', seconds: 5 }] };
+  const s = await opened('reactions', rule);
+  await s.press('later, after');
+  assert.ok(s.picks().includes('npc.move') && !s.picks().includes('damage'));
+  await s.press(WORDS.step);
+  assert.ok(s.picks().includes('narrate') && !s.picks().includes('npc.move'), String(s.picks()));
+  assert.ok(
+    s.shown().some((x) => words(x) === PICK.late),
+    'and says why',
+  );
+  const late = await opened('reactions', { ...rule, after: 60, steps: [] });
+  await late.press(WORDS.step);
+  assert.ok(!late.picks().includes('quest.fail'));
+  const t = await opened('dialogues', {
+    choices: { c: { steps: [{ op: 'narrate', text: 'bram.hello' }] } },
+  });
+  for (const p of [['choices'], ['choices', 'c']])
+    if (!t.said(['choices', 'c', 'steps', 0])) {
+      const fold = t.shown().find((x) => x.key === `fold ${t.file}:${JSON.stringify(p)}`);
+      (fold?.props.onPress(), await settle());
+    }
+  await t.press('show text');
+  assert.deepEqual(t.picks().sort(), [
+    'fact.adjust',
+    'fact.assign',
+    'narrate',
+    'skill.acquire',
+    'topic.grant',
+  ]);
+});
+
+// Breaks: `and…`, `or…`, Not or Remove writing another condition than the one read.
+test('a condition is joined, turned round and taken away', async () => {
+  const doc = (when: object) => ({ on: { event: 'clock_hour' }, when, steps: [] });
+  const one = await opened('reactions', doc(HERE));
+  await one.press(WORDS.or);
+  assert.deepEqual(await one.press('it is dark here'), [
+    { path: ['when'], value: { op: 'any', items: [HERE, { op: 'light_off' }] } },
+  ]);
+  const two = await opened('reactions', doc({ op: 'all', items: [HERE, HAS] }));
+  assert.ok(two.said(['when']).includes('and the player has key'), two.said(['when']));
+  await two.press('the player has');
+  assert.deepEqual(await two.press(WORDS.not), [
+    { path: ['when'], value: { op: 'all', items: [HERE, { op: 'not', item: HAS }] } },
+  ]);
+  assert.deepEqual(await two.press(WORDS.remove, 1), [{ path: ['when'], value: HERE }]);
+  const empty = await opened('reactions', doc({ op: 'all', items: [] }));
+  assert.ok(empty.said(['when']).includes(WORDS.always));
+  await empty.press(WORDS.condition);
+  assert.deepEqual(await empty.press('it is dark here'), [
+    { path: ['when'], value: { op: 'light_off' } },
+  ]);
+});
+
+// Breaks: a group two deep drawn whole, or its count wrong; the fold never opening.
+test('a group two deep folds to its first line and a count', async () => {
+  const deep = { op: 'any', items: [HERE, { op: 'all', items: [HAS, HERE, { op: 'light_off' }] }] };
+  const when = { op: 'all', items: [HERE, { op: 'any', items: [HERE, deep] }] };
+  const s = await opened('reactions', { on: { event: 'clock_hour' }, when, steps: [] });
+  assert.ok(!s.said(['when']).includes('it is dark here'));
+  await s.press(WORDS.more(2));
+  assert.ok(s.said(['when']).includes('it is dark here'));
+});
+
+// Breaks: a second scope written beside the first (the compiler refuses both), or as a second write.
+test('a part added takes away the one it stands instead of', async () => {
+  const s = await opened('reactions', {
+    on: { event: 'clock_hour' },
+    steps: [{ op: 'status.apply', status: 'wet', co_present: true }],
+  });
+  await s.press('everyone here');
+  await s.press(`＋ ${PICK.part.npc}`);
+  assert.deepEqual(await s.press('Old Brambram'), [
+    { path: ['steps', 0, 'npc'], value: 'bram' },
+    { path: ['steps', 0, 'co_present'], delete: true },
+  ]);
+});
+
+// Breaks: a step's words shown as their key, or written over the key instead of in text.json; a fact's typed
+// number written as text.
+test('a step’s words are written in place and a fact’s value typed', async () => {
+  const s = await opened('reactions', {
+    on: { event: 'clock_hour' },
+    steps: [
+      { op: 'narrate', text: 'bram.hello' },
+      { op: 'fact.assign', fact: 'debt', value: true },
+    ],
+  });
+  const type = async (label: string, t: string) => {
+    const box = s.shown().find((x) => x.props?.accessibilityLabel === label);
+    (box.props.onChangeText(t), box.props.onBlur(), await settle());
+    return posts.splice(0);
+  };
+  assert.equal(
+    s.shown().find((x) => x.props?.accessibilityLabel === 'text').props.defaultValue,
+    'Well met.',
+  );
+  const [p] = await type('text', 'Go away.');
+  assert.deepEqual([p!.file, p!.ops], ['text.json', [{ path: ['bram.hello'], value: 'Go away.' }]]);
+  await s.press('yes');
+  const [q] = await type(PICK.value, '12');
+  assert.deepEqual(q!.ops, [{ path: ['steps', 1, 'value'], value: 12 }]);
+});

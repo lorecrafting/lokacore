@@ -40,6 +40,8 @@ export type At = {
   fresh?: (path: Step[], key: string) => unknown; // a map's new entry, when not its least value (world.tsx)
   keyed?: true; // drawing a map entry's value: a list there is named by no field (form.tsx field)
   words?: (key: string) => { at: At; words: string } | undefined; // a text key's words, and the file to write them in (generic.tsx)
+  told?: At['words']; // `words` for a step's text, where the form itself shows the key (sentence.tsx)
+  late?: boolean; // the rule runs later (`after`), so its steps are fewer (sentence.tsx)
   spot?: string; // where a field is drawn a second time: the page's, under its own page (here.tsx)
   undo?: string; // the Undo chip's name for a write, when not its path's last name
   hide?: string[]; // fields drawn elsewhere, by id: a picked branch's tag (rules.tsx), a step's words (cutscene.tsx)
