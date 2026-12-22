@@ -1,4 +1,4 @@
-// size: allow 683, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
+// size: allow 691, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
 // The Room sheet's edits (author/build/roomedit.tsx; design §7, slice 2.1): which press sends which
 // write-route calls over the builder's api. The gestures' own rules are mapedit's
 // (kernel/ts/test/author_mapedit.test.ts) and drop's (author_drop.test.ts).
@@ -633,7 +633,8 @@ test('Delete room asks in the sheet about the files it also takes; refusals show
   assert.equal(words(alert()), 'hall: no source file');
 });
 
-// Breaks: a stopped author server read as the room's file being gone.
+// Breaks: a stopped author server read as the room's file being gone, or as a refusal, whose put-back
+// takes away the writes that landed before it stopped.
 test('with the author server stopped a press says so', async () => {
   Object.assign(doc, { 'rooms/hall.json': { exits: { north: { to: 'loft' } } } });
   const down = { on: false };
@@ -643,6 +644,13 @@ test('with the author server stopped a press says so', async () => {
     const alert = s.shown().find((n) => n.props?.accessibilityRole === 'alert');
     assert.match(words(alert), /server has stopped/);
   }
+  // the barrier lands, then the server stops
+  const cut = await opened((path) => (path === '/new' ? [200, { id: 1, files: [] }] : [502, null]));
+  await cut.press('Door');
+  assert.deepEqual(
+    cut.posts.map(([path]) => path),
+    ['/new', '/change'],
+  );
 });
 
 // Breaks: a Delete question left unanswered locking every later press (the code-review lock), the

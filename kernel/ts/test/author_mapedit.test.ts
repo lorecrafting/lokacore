@@ -360,7 +360,7 @@ test("a new NPC or item lands in the selected room's area, placed in that room",
 test('Shop makes the coin and the ware a person lacks, then a shop that compiles; a second uses both', async () => {
   // Breaks: a part missing (no coin, no ware, no commerce: the compile refuses each), the ware made
   // off the person or out of their area, a coin that fills at once so nothing can be bought, a body
-  // pool taken for the coin, or a coin or ware made again when there is one.
+  // pool taken for the coin, a coin or ware made again when there is one, or a shop on disk replaced.
   const file = 'areas/yard/npcs/hen.json';
   const free = { item: 'item_7', resource: 'resource_7' };
   const of = { file, key: 'hen', area: 'yard', free, commerce: 1 };
@@ -381,10 +381,21 @@ test('Shop makes the coin and the ware a person lacks, then a shop that compiles
     [json(file).shop, existsSync(join(src, 'areas/yard/items/item_7.json'))],
     [undefined, false],
   );
+  const was = existsSync(join(src, 'resources.json')) && read('resources.json');
+  const pool = { minimum: 0, maximum: 9, start: 3, gain: 0 };
+  writeFileSync(
+    join(src, 'resources.json'),
+    JSON.stringify({ resources: { hp: pool, gold: pool } }),
+  );
   await ed.shop({ ...of, item: 'pail' });
+  assert.deepEqual([json(file).shop.resource, json(file).shop.offers[0].item], ['gold', 'pail']);
+  assert.deepEqual(Object.keys(json('resources.json').resources), ['hp', 'gold']);
+  await assert.rejects(ed.shop(of), /hen already has a shop/);
   assert.equal(json(file).shop.offers[0].item, 'pail');
   assert.equal(existsSync(join(src, 'areas/yard/items/item_7.json')), false);
   await ed.undo();
+  if (was) writeFileSync(join(src, 'resources.json'), was);
+  else rmSync(join(src, 'resources.json'));
 });
 
 test("placement moves an NPC's room and replaces an item's whole location; undo puts it back", async () => {

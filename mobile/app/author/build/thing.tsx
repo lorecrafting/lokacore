@@ -16,7 +16,7 @@ import { field } from './world.tsx';
 import { act, sheets } from './sheet.tsx';
 import { turned } from './choices.tsx';
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
-import { aimAt, id, opened, type At } from './formwrite.ts';
+import { aimAt, id, opened, unaim, type At } from './formwrite.ts';
 
 const WORDS = {
   edit: (key: string) => `Edit ${key}`,
@@ -146,7 +146,10 @@ export function shop(key: string) {
     return void run(() =>
       keptOpen(known.open, sheet, () =>
         ed.shop({ ...make, free: { item: free('item'), resource: free('resource') } }),
-      ),
+      ).catch((e) => {
+        if (!(e instanceof TypeError)) unaim(id({ file } as At, ['shop'])); // refused: no shop to scroll to
+        throw e;
+      }),
     );
   }
   if (d?.shop) (aimAt(file, ['shop']), opened.add(id({ file } as At, ['shop'])));
