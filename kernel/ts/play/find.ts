@@ -99,7 +99,8 @@ function sourceDefs(source: string, rels: string[]) {
 /** What a delete of `section/key` would leave dangling, so the compile would refuse it: the other
  * definitions whose refs name it as its own kind, and the source files that extend it.
  * ponytail: reads the last good compile, so a definition added under Hold or since a refused compile
- * is not seen; recompile first when that bites. */
+ * is not seen; recompile first when that bites. Nor is a behaviour a child hands its parent through `with`
+ * (`{"param"}`, no world does it yet): the compile refuses that delete, and Undo takes it back. */
 export function users(source: string, artifact: string, section: string, key: string): Referrer[] {
   const rels = files(source);
   // what the compiler expands away, read in the source: a parent, and a behaviour a thing takes

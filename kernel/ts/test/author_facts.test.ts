@@ -95,6 +95,26 @@ test('reach is the default plus the once-only positive adjusts; range is the min
   assert.equal(F.range(by.mood!), '-5..1');
 });
 
+// Break: a `once` rule that has a condition or a cooldown too (its guard then stands in an `all`) left out, or
+// a rule that may run again counted as once because it asks `not` of some other fact.
+test("a once guard counts inside an all, and only the rule's own", () => {
+  const not = (key: string) => ({
+    op: 'not',
+    item: { op: 'fact_compare', fact: to(ref('fact', key)), equals: true },
+  });
+  const adds = (when: object, amount: number) => ({
+    when,
+    steps: [{ op: 'fact.adjust', fact: to(gold), amount }],
+  });
+  const reactions = {
+    ...planted.reactions,
+    [ref('reaction', 'bell')]: adds({ op: 'all', items: [not('bell_done'), not('seen')] }, 3),
+    [ref('reaction', 'toll')]: adds(not('seen'), 50),
+  };
+  const row = factUsage({ ...planted, reactions }).find((r) => r.key === 'gold')!;
+  assert.equal(row.reach, 16 + 3);
+});
+
 // Break: a fact with no declared minimum, or not an int, invents a range instead of showing none.
 test('a fact without a declared minimum, or not an int, has no range to show', () => {
   assert.equal(F.range(by.ghost!), '');
