@@ -1,4 +1,4 @@
-// size: allow 306, one gesture's state (busy, said, asking, now) is shared by every edit here
+// size: allow 309, one gesture's state (busy, said, asking, now) is shared by every edit here
 // The Room sheet's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
 // free side (born `~`), Move to area and Delete room, by the gestures in kernel/ts/play/mapedit.ts.
 import { Text, View } from 'react-native';
@@ -33,6 +33,7 @@ const WORDS = {
   yes: 'Delete all',
   no: 'Cancel',
   noFile: (key: string) => `${key}: no source file`,
+  down: 'The author server has stopped. Start it, then try again.', // the proxy's 502
   add: '＋ Add here',
   npcs: 'Person',
   items: 'Item',
@@ -62,6 +63,7 @@ export const io: Io = {
     sending++;
     strip.redraw(); // the press shows at once: a slow server's first answer can take seconds
     const [status, told] = await api!(`/${route}`, sent).finally(() => sending--);
+    if (status === 502) throw new TypeError(WORDS.down); // unanswered, as a cut call (mapedit.ts)
     const ok = status >= 200 && status < 300;
     compiling ||= ok; // every route posted here writes; set per write, so an earlier write's answer cannot clear it
     if (ok) written(); // Recent's undo too: the strip's chip names only the newest write
@@ -69,7 +71,8 @@ export const io: Io = {
   },
   source: async (file) => {
     const [status, json] = await api!(`/source?file=${encodeURIComponent(file)}`);
-    return status === 200 ? json : Promise.reject(new Error(`${file}: not found`));
+    if (status === 200) return json;
+    throw status === 502 ? new TypeError(WORDS.down) : new Error(`${file}: not found`);
   },
 };
 /** The running gesture's writes so far: each answered one shows the Undo chip at once, kept for the

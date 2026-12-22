@@ -1,4 +1,4 @@
-// size: allow 667, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
+// size: allow 676, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
 // The Room sheet's edits (author/build/roomedit.tsx; design §7, slice 2.1): which press sends which
 // write-route calls over the builder's api. The gestures' own rules are mapedit's
 // (kernel/ts/test/author_mapedit.test.ts) and drop's (author_drop.test.ts).
@@ -627,6 +627,15 @@ test('Delete room asks in the sheet about the files it also takes; refusals show
   bare!.props.onPress();
   await settle();
   assert.equal(words(alert()), 'hall: no source file');
+});
+
+// Breaks: a stopped author server read as the room's file being gone.
+test('with the author server stopped a press says so', async () => {
+  Object.assign(doc, { 'rooms/hall.json': { exits: { north: { to: 'loft' } } } });
+  const s = await opened(() => [502, null]);
+  await s.press('One-way');
+  const alert = s.shown().find((n) => n.props?.accessibilityRole === 'alert');
+  assert.match(words(alert), /server has stopped/);
 });
 
 // Breaks: a Delete question left unanswered locking every later press (the code-review lock), the
