@@ -1,4 +1,4 @@
-// size: allow 348, a test suite (one WebKit phone, its servers started once), not app source
+// size: allow 354, a test suite (one WebKit phone, its servers started once), not app source
 // npm run test:phone (loka-hcnlh.61): the builder's phase 1-2 acceptance and the Safari save path in
 // Playwright WebKit with an iPhone profile (touch, 393 px, iOS UA). The e2e runner cannot turn touch
 // on, so this drives Playwright directly, as .storybook/live.ts does. It compiles a copy of
@@ -107,6 +107,11 @@ async function go(p: Page, key: string, to: string) {
   await room(p, to).waitFor();
 }
 
+// A warm page's wait, naming what it showed instead: a failed open waits for a tap (loka-4ndk5).
+const back = (p: Page, l: Locator) =>
+  l.waitFor({ timeout: 60_000 }).catch(async () => {
+    throw new Error(`no ${l} in 60 s: ${await p.evaluate('document.body.innerText')}`);
+  });
 test(
   'the save holds ten actions over two reloads, and a second tab waits on Try again',
   LONG,
@@ -132,16 +137,16 @@ test(
       // Catches: the OPFS save (patch-sqlite-web.cjs) not persisting over a reload.
       for (const _ of [1, 2]) {
         await p.reload();
-        await room(p, 'North Gate').waitFor(LONG);
+        await back(p, room(p, 'North Gate'));
       }
       // Catches: a second tab crashing or offering only Start over on the held save, not Try again
       // (loka-hcnlh.19.2/.19.3); and Try again not reopening once the first tab lets go.
       const second = await ctx.newPage();
       await second.goto(url);
-      await second.getByRole('button', { name: 'Try again' }).waitFor(LONG);
+      await back(second, second.getByRole('button', { name: 'Try again' }));
       await p.close();
       await second.getByRole('button', { name: 'Try again' }).tap();
-      await room(second, 'North Gate').waitFor(LONG);
+      await back(second, room(second, 'North Gate'));
     } finally {
       await ctx.close();
     }
