@@ -180,9 +180,9 @@ test('Split at a page’s second line sends {split: n}', async () => {
 });
 
 // Breaks: a page line drawn twice, a page's caption missing, misnumbered or after its first line, or
-// the end mark drawn as a page (captioned, with acts); a page's Move up or Alt-ArrowDown aimed at the
+// the end mark drawn; a page's Move up or Alt-ArrowDown aimed at the
 // wrong line or direction.
-test('a cut draws each line once under its page caption, its end mark bare; page moves send {move, by}', async () => {
+test('a cut draws each line once under its page caption, its end mark not at all; page moves send {move, by}', async () => {
   const file = 'scenes/d.cut';
   opened.add(`${file}:5`);
   const all = await drawn(() => pages(file, false), file, 3);
@@ -196,7 +196,6 @@ test('a cut draws each line once under its page caption, its end mark bare; page
       [`page ${file}:2`, 'Text', 'page 2'],
       [`${file}:3`, 'View', ''],
       [`${file}:4`, 'View', ''],
-      [`${file}:5`, 'Text', '---'],
     ],
   );
   await press(named(all, 'Move up page 2'));

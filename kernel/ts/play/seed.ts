@@ -16,10 +16,11 @@ export function minimal(node: Obj, defs: Record<string, Obj>, seen: string[] = [
     return seen.includes(name) ? undefined : minimal(defs[name], defs, [...seen, name]);
   }
   if ('const' in node) return node.const;
-  for (const branch of (node.anyOf ?? node.oneOf ?? []) as Obj[]) {
-    const v = minimal(branch, defs, seen);
-    if (v !== undefined) return v;
-  }
+  const branches = ((node.anyOf ?? node.oneOf ?? []) as Obj[])
+    .map((branch) => minimal(branch, defs, seen))
+    .filter((v) => v !== undefined);
+  // a new step says a line: the schema's first step grants experience, refused in a world with no levels
+  if (branches.length) return branches.find((v) => (v as Obj).op === 'narrate') ?? branches[0];
   if (node.type === 'boolean') return true;
   if (node.type === 'integer' || node.type === 'number') return node.minimum;
   if (node.type === 'array') {
@@ -43,14 +44,12 @@ function partly(node: Obj, defs: Record<string, Obj>): Obj {
   return Object.fromEntries(pairs.filter(([, v]) => v !== undefined));
 }
 
-// the one resource a shop can be paid in: conserved, gain 0 and no regen (commerce.ex funded?); else the author's
-const paid = (resources: Record<string, Obj>) => {
-  const keys = Object.keys(resources).filter(
+/** The resources a shop can be paid in: conserved, gain 0 and no regen (commerce.ex funded?). */
+export const paid = (resources: Record<string, Obj>) =>
+  Object.keys(resources).filter(
     // null: Elixir's nil; a half-written entry, or an hp/ma/mv override with no start of its own, is skipped
     (k) => resources[k]?.gain === 0 && resources[k].regen == null && resources[k].start != null,
   );
-  return keys.length === 1 ? { resource: keys[0] } : {};
-};
 
 // a field whose schema minimum does not compile starts at the sampler's value (resources.ex @defaults hp; BODY_BELOW_ZERO)
 const t = () => ({ prose: '~' });
@@ -76,7 +75,7 @@ export const SEEDS: Record<string, Seed> = {
       ? {}
       : {
           ...partly(node, defs),
-          ...paid(resources),
+          ...(paid(resources).length === 1 && { resource: paid(resources)[0] }), // else the author's
           ...(stock.length && { offers: [{ item: stock[0], buy: 1, sell: 1 }] }),
         },
   'source.NpcDefinition.hp': () => ({ minimum: 0, maximum: 20, start: 20, gain: 5 }),

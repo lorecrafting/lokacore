@@ -64,6 +64,7 @@ export function fixed(at: At, path: Step[], branch: Obj | undefined) {
   return [...(at.hide ?? []), ...one.map((k) => id(at, [...path, k]))];
 }
 
+const ROOMED: unknown[] = ['entity_entered_room', 'rested'];
 /** A union's branch picker, titled as the panel's: the branches offered and the one picked. */
 export function picker(at: At, path: Step[], branches: Obj[], value: unknown) {
   const i = branchOf(branches, value);
@@ -73,18 +74,27 @@ export function picker(at: At, path: Step[], branches: Obj[], value: unknown) {
   // itself): the file's name, or in an area bundle its entry's key (`items.<key>`)
   const area = /^areas\/[^/]+\.json$/.test(at.file);
   const self = area ? String(path[1]) : at.file.replace(/^.*\//, '').replace(/\.json$/, '');
-  const key = (f: string) =>
-    pickable([...path, f], reachable(known.nodes, known.story, at.file), {})?.keys.find(
+  const keys = (f: string) =>
+    (pickable([...path, f], reachable(known.nodes, known.story, at.file), {})?.keys ?? []).filter(
       (k) => k !== self,
     );
+  const key = (f: string): string | undefined => keys(f)[0];
   const kind = (at.kind ?? '').replace(/s$/, ''); // the file's dir is its node kind plural (`reactions`)
+  const start = (b: number) => {
+    const v = picked(branches, b, value, at.defs, key);
+    // these events need a `room` too, a rule the schema keeps on the reaction, not on the branch: the Book's
+    // ponytail: a rule with a `zone` takes none; switched to one of these it is refused until Room is removed
+    if (kind !== 'reaction' || !ROOMED.includes((v as Obj)?.event) || (v as Obj).room) return v;
+    const here = keys('room').find((k) => k === known.here()) ?? key('room');
+    return here ? { ...(v as Obj), room: here } : v;
+  };
   return (
     <View key={`pick ${id(at, path)}`} style={row}>
       {names.map((n, j) =>
         j === i || offered(branches[j] as never, kind)
           ? act(
               n,
-              () => switched(at, path, branches[j], picked(branches, j, value, at.defs, key)),
+              () => switched(at, path, branches[j], start(j)),
               undefined,
               `branch ${j}`,
               j === i,

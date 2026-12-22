@@ -23,6 +23,7 @@ const settle = () => new Promise((r) => setTimeout(r));
 const posts: [string, any][] = [];
 const opens: string[] = [];
 let mores = 0;
+let hen: object = {};
 let stack: string[] | undefined;
 async function api(path: string, sent?: { kind?: string; name?: string }): Promise<[number, any]> {
   if (sent) {
@@ -44,16 +45,18 @@ async function api(path: string, sent?: { kind?: string; name?: string }): Promi
       },
     ];
   if (path === '/templates' || path.startsWith('/users?')) return [200, []];
-  return /(npcs|items|dialogues)\//.test(decodeURIComponent(path))
-    ? [200, { bytes: '{}', sha256: 'S' }]
+  return /(npcs|items|dialogues)\/|cartridge/.test(decodeURIComponent(path))
+    ? [200, { bytes: JSON.stringify(hen), sha256: 'S' }]
     : [404, null];
 }
-story(
-  api,
-  () => {},
-  () => {},
-  (id) => opens.push(id),
-);
+const reread = () =>
+  story(
+    api,
+    () => {},
+    () => {},
+    (id) => opens.push(id),
+  );
+reread();
 await settle();
 addWith({ stack: () => stack, more: () => void mores++ });
 
@@ -117,13 +120,21 @@ test('Cutscene and Rule make their kind; More… asks Build for Contents', async
   assert.equal(mores, 1);
 });
 
-// Breaks (audit F8.1): the Person sheet's Shop missing or not opening Add… on its file.
-test("the Person sheet's Shop opens its Fields with Add… open", async () => {
-  const menu = id({ file: 'npcs/hen.json' } as never, ['+']);
-  opened.delete(menu);
-  opens.length = 0;
-  for (let i = 0; i < 3; i++) (sheets.npc.body('hen'), await settle());
-  button(sheets.npc.body('hen'), 'Shop')!.props.onPress();
-  assert.ok(opened.has(menu));
-  assert.deepEqual(opens, ['def:npcs/hen.json']);
+// Breaks (audit F8.1): the Person sheet's Shop missing; making a second shop over the one there; making
+// one on a person whose parent may hold it (that one opens at Add…); not opening the sheet at the shop.
+test("the Person sheet's Shop makes one, or opens the one there; one that extends opens at Add…", async () => {
+  const at = (path: string[]) => id({ file: 'npcs/hen.json' } as never, path);
+  const press = async (doc: object) => {
+    hen = doc;
+    reread();
+    for (let i = 0; i < 3; i++) (sheets.npc.body('hen'), await settle());
+    [opened.delete(at(['+'])), opened.delete(at(['shop'])), (opens.length = 0), (posts.length = 0)];
+    button(sheets.npc.body('hen'), 'Shop')!.props.onPress();
+    for (let i = 0; i < 20; i++) await settle();
+    assert.deepEqual(opens, ['def:npcs/hen.json']);
+    return [opened.has(at(['+'])), opened.has(at(['shop'])), posts.length > 0];
+  };
+  assert.deepEqual(await press({ shop: {} }), [false, true, false]);
+  assert.deepEqual(await press({ extends: 'bird' }), [true, false, false]);
+  assert.deepEqual(await press({}), [false, true, true]);
 });

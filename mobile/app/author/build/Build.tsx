@@ -256,7 +256,7 @@ function useWide() {
   });
   return wide;
 }
-/** The strip at `size.touch`: Build, Saving paused, Undo, Add, Notebook, Map, Checks, a refused replay. */
+/** The strip at `size.touch`: Build, Add, Notebook, Map, Checks, then what comes and goes, so it moves none of them. */
 export function Strip({ children }: { children: ReactNode }) {
   const [, redraw] = useState({});
   redrawStrip = strip.redraw = () => redraw({});
@@ -267,14 +267,14 @@ export function Strip({ children }: { children: ReactNode }) {
     <View style={{ flex: 1 }} /* mutate-skip: layout */>
       <View style={{ ...STRIP, ...TOP, backgroundColor: ink('bg'), borderColor: ink('line') }}>
         {buildSwitch(builder.on, () => (builder.on && leave(), change(toggled(builder))))}
-        {warn(heard.held && heard.pending && !running() ? WORDS.held : building(compiling))}
-        {chip()}
+        {builder.on ? sheetChips(wide, top) : null}
         {undo ? act(WORDS.undo(undo), () => void putBack(undo!)) : null}
+        {chip()}
+        {warn(heard.held && heard.pending && !running() ? WORDS.held : building(compiling))}
         {notBack ? warn(RECENT.notUndone(notBack.file)) : null}
         {stopped ? warn(stopped) : null}
         {notBack ? act(WORDS.source, openBack) : null}
         {strip.note ? warn(strip.note) : null}
-        {builder.on ? sheetChips(wide, top) : null}
       </View>
       <Notice placed={placed} room={builder.room} />
       <View

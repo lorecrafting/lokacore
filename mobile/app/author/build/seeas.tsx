@@ -10,6 +10,7 @@ import { space, type } from '../../book/tokens.ts';
 import { GHOST } from './fieldstyle.ts';
 import { give, given, said, type Game } from './given.ts';
 import { act } from './sheet.tsx';
+import { unwritten } from '../prose_rules.ts';
 
 export type { Game };
 const WORDS = {
@@ -77,7 +78,9 @@ export const ghostLines = (open: Open, sheet: Sheet) =>
   here().map((g) => ghostLine(g, open, sheet));
 function ghostLine(g: Ghost, open: Open, sheet: Sheet, wrap?: object) {
   const id = sheet(g);
-  const words = said(g.words);
+  const told = said(g.words);
+  const at = g.words.split('.'); // `npc.<key>.room_line`: ruling 9, never `~`
+  const words = unwritten(told) ? `${at[1]} ${at.at(-1)!.replace(/_/g, ' ')}` : told;
   return line(
     `${words} · ${g.reason}`,
     WORDS.ghost(words, g.reason, !!id),

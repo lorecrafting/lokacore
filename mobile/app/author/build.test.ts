@@ -1,4 +1,4 @@
-// size: allow 723, the strip, sheets, Hold, Checks count, timing and keep-my-place cases share one mocked Build module state
+// size: allow 737, the strip, sheets, Hold, Checks count, timing and keep-my-place cases share one mocked Build module state
 // Build mode (docs/system/book-ui.md#author-mode; slice 1.2): the toggle leaves the game alone,
 // auto-hold (ruling 7) and the builder state a compile's reload restores. The server parks a
 // compile while held: kernel/ts/test/author.test.ts.
@@ -57,6 +57,12 @@ test('the Build switch changes no game state; the strip says what the Hold parks
     assert.equal(label(), 'Build');
     toggle();
     assert.deepEqual(restored(s), { on: true });
+    // Breaks: a status or an Undo that comes and goes before the buttons, so a press meant for one lands on another.
+    const strip = drawn();
+    const place = (t: string) => strip.findIndex((n) => n.props?.children === t);
+    assert.ok(
+      place('Checks') > 0 && place('Checks') < strip.findIndex((n) => n.props?.['aria-live']),
+    );
     assert.equal(label(), '✎ Build', 'Build on shown by colour alone (WCAG 1.4.1)');
     keep(s, { on: true, sheets: ['stand-in'], scroll: 40 });
     toggle();
@@ -420,7 +426,11 @@ test('Checks lists refusals, unconfirmed and unwritten lines; the badge counts e
     { label: 'world/loft.md: exits.north: no such room', file: 'world/loft.md' },
     { label: 'cartridge: no start room' },
     { label: 'room.loft.title: not confirmed', key: 'room.loft.title' },
-    { label: 'room.cellar.description: unwritten', key: 'room.cellar.description' },
+    {
+      label: 'room.cellar.description: unwritten',
+      key: 'room.cellar.description',
+      unwritten: true,
+    },
   ]);
   assert.equal(badge(m), 'Checks · 2 refused · 1 not confirmed · 1 unwritten');
   assert.equal(badge({ placeholders: m.placeholders }), 'Checks · 1 unwritten');
@@ -433,19 +443,19 @@ test('Checks lists refusals, unconfirmed and unwritten lines; the badge counts e
 });
 
 // Breaks: Checks not listing /todo's files (or not asking again after a compile), a file row counting the words
-// written rather than the `~` lines left, its lines inside its touch target, a file row opening another file,
+// written rather than the `~` lines left, a row opening the owner's editor, or its line not aimed at,
 // `Nothing to check.` beside the files or missing with both lists empty, the rows emptying while it asks again,
 // or a failed /todo listing a stale file.
-test("Checks lists /todo's files, each a link with its `~` lines under it; a failed /todo lists none", async () => {
+test("Checks lists /todo's files, each line a link to its field in the thing's sheet; a failed /todo lists none", async () => {
   const { hear, install, sheets } = await import('./build/Build.tsx');
   const sent: unknown[] = [];
   let todo: [number, unknown] = [
     200,
     [
       {
-        file: 'world/cellar.md',
+        file: 'npcs/hen.json',
         words: 3,
-        placeholders: ['world/cellar.md:4', 'world/cellar.md:9'],
+        placeholders: ['name', 'shop.0.sold'],
       },
     ],
   ];
@@ -471,19 +481,23 @@ test("Checks lists /todo's files, each a link with its `~` lines under it; a fai
   assert.deepEqual(
     said().map((n) => [n.props.children, !!n.props.onPress]),
     [
-      ['world/cellar.md · 2 unwritten', false],
-      ['world/cellar.md:4', false],
-      ['world/cellar.md:9', false],
+      ['hen · 2 unwritten', false],
+      ['name', false],
+      ['shop › 1 › sold', false],
     ],
   );
-  const row = shown().find((n) => n.key === 'todo world/cellar.md');
-  assert.equal(
-    nodes(row).filter((n) => typeof n?.props?.children === 'string').length,
-    1,
-    'the link holds its own line only',
-  );
-  row.props.onPress();
-  assert.deepEqual(sent, [['/open', { file: 'world/cellar.md' }]]);
+  const { known } = await import('./build/room.tsx');
+  const { aim } = await import('./build/formwrite.ts');
+  const [open, opens] = [known.open, [] as string[]];
+  known.open = (id) => void opens.push(id);
+  const row = (key: string) => shown().find((n) => n.key === `todo npcs/hen.json${key}`);
+  row('').props.onPress();
+  assert.equal(aim.key, '');
+  row(' shop.0.sold').props.onPress();
+  known.open = open;
+  assert.deepEqual(opens, ['def:npcs/hen.json', 'def:npcs/hen.json']);
+  assert.equal(aim.key, 'npcs/hen.json:["shop",0,"sold"]');
+  assert.deepEqual(sent, []); // the owner's editor stays shut
   const listed = () => shown().filter((n) => n.props?.accessibilityRole === 'link').length;
   for (const failed of [
     [500, null],
@@ -491,7 +505,7 @@ test("Checks lists /todo's files, each a link with its `~` lines under it; a fai
   ] as [number, unknown][]) {
     todo = failed; // a 500, then a rejected ask
     hear({ text: {}, said: [] }); // a new compile asks again
-    assert.equal(listed(), 1); // the last rows stay until it answers
+    assert.ok(listed() > 0); // the last rows stay until it answers
     await new Promise((r) => setTimeout(r));
     assert.equal(listed(), 0);
     todo = [200, [{ file: 'world/cellar.md', words: 3, placeholders: [] }]];

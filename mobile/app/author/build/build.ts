@@ -110,7 +110,13 @@ type Diagnostic = {
   severity?: string;
 }; // card.ts
 /** A Checks row: what it says, and the line it goes to (a text key, else a source file). */
-export type Check = { label: string; key?: string; file?: string; at?: (string | number)[] }; // at: the field in file
+export type Check = {
+  label: string;
+  key?: string;
+  file?: string;
+  at?: (string | number)[];
+  unwritten?: true;
+}; // at: the field in file
 /** A refusal in builder words (audit F12.1, F8.2): never a schema path, a cartridge-qualified ref or a
  * `.json` name. ponytail: the compiler's words are cleaned here, `mix loka.compile` keeps them whole. */
 const plain = (words = '') =>
@@ -146,7 +152,11 @@ export function checks(m: Pick<Message, 'diagnostics' | 'unconfirmed' | 'placeho
       };
     }),
     ...(m.unconfirmed ?? []).map(({ key }) => ({ label: `${key}: not confirmed`, key })),
-    ...Object.keys(m.placeholders ?? {}).map((key) => ({ label: `${key}: unwritten`, key })),
+    ...Object.keys(m.placeholders ?? {}).map((key) => ({
+      label: `${key}: unwritten`,
+      key,
+      unwritten: true as const,
+    })),
   ];
 }
 /** An error stands (a warning compiles; the badge counts both): play keeps the last good build. */

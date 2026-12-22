@@ -997,8 +997,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
 - **Build: Undo, Checks, keep my place** (slice 1.4, [builder mode §4.1, §5](../rnd/in-game-builder-mode-2026-11-19.md)).
   The strip wraps to more rows when its items do not fit; Build, `Add`, `Notebook`, `Map` and
-  `Checks N` fit one row on a 390-wide phone (audit F2.4), and only a status, Undo, replay note or
-  `Playing the last good build` wraps it; looks:
+  `Checks N` fit one row on a 390-wide phone (audit F2.4), always first and in this order; a status, Undo,
+  a replay note or `Playing the last good build` comes after them, so it wraps the strip and moves none; looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Undo** (loka-hcnlh.132). After each saved Build write a button `Undo <what>` shows on the strip
     until the next write (which takes it over) or leaving Build; `<what>` names the write
@@ -1019,7 +1019,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     each the path that already makes the thing: `Room next to this` over the Book's room's `＋` per
     open side (the Room sheet's); `Person here` and `Item here` (its `＋ Add here`, no templates);
     `Conversation` and `Shop` for the newest person sheet on the stack (the Person sheet's
-    `＋ Add dialogue`, and its `Shop`, which opens the person's `Add…`, Fields then Mechanics),
+    `＋ Add dialogue`, and its `Shop`, Dialogue sheet below),
     each saying `spoken by <key>` or `sold by <key>` under it; with no person sheet open both are
     greyed (`open a person first`), since a dialogue needs a speaker and Contents' New would bind
     the world's first person; then `Cutscene` and `Rule (when X happens, do Y)` (Contents' New cutscene and
@@ -1046,14 +1046,16 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     It is the badge's own text, in no live region, and adds no press: the strip's `Checks N`
     opens Checks, whose rows open this page's unwritten fields, and `]` reaches the first. Rows, in
     that order: `<file>: <path>: <words>` per refusal (`cartridge` when it has no file), `<key>: not
-    confirmed`, `<key>: unwritten`. A row whose key this page draws as a field closes every open
+    confirmed`, `<key>: unwritten` (only a key this page draws; the rest are in the list below, once). A row whose key this page draws as a field closes every open
     sheet (on a phone one left open would cover the line; from `DOCK.at` docked sheets cover
     no Book, so they stay) and opens that field; any other key opens its source, a refusal its file, both leaving the sheet
     open; a refusal with no file is plain text, not a control. No rows: one line, `Nothing to
     check.` (placeholder words, the owner's to replace). Below them (6.3a), one row per
     source file still holding `~` (GET `/todo`, asked again per compile),
-    naming the file, its count of `~` lines still to write, and its placeholder lines in dim under it;
-    the file opens its source. `Nothing to check.` shows only when both lists are empty.
+    naming its thing (its file's stem when unnamed) and its count of lines still to write, which opens the
+    thing's sheet; under it a row per line, its place in the file as a refusal's (`shop › 1 › sold`), which opens
+    that sheet at the field, outlined (a `.scene`'s or `.cut`'s, the sheet alone). Both open on top of Checks, so
+    Back returns to the list; none opens the owner's editor. `Nothing to check.` shows only when both lists are empty.
   - **Keep-my-place notice.** While the replay of the recorded path stands refused, a second strip
     row reads, politely, `Couldn't keep your place: step N, <step>, was refused.` (`step N was
     refused.` when the step has no name), with Build on or off. `<step>` is in words: `go to <room>`,
@@ -1404,7 +1406,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     constant `type` or `in`, the branch its value names); a press writes it, and a union then
     shows the picked branch's own fields. A union offers only the branches the compiler takes in
     the file's kind, plus the one present (slice 5.3); a switch is one write that sets the new tag
-    and keeps the fields the two branches share. A union that only constrains (a missing or second
+    and keeps the fields the two branches share. A rule's event that needs a room (`entity_entered_room`,
+    `rested`) starts at the Book's room. A new step says a line (`narrate`). A union that only constrains (a missing or second
     subject) draws nothing; the compiler reports it.
   - **Typed fields** (a string, a number, a text's words, a definition's key) show the present
     value on a ruled line and write when they lose focus, only when changed; a number field that
@@ -1506,7 +1509,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     that this room holds and the page does not show is one line: `<words> · <reason>`, the reason
     `hidden: until …`, `only when: …`, `not here now` or `not offered now`. They sit under the
     fixed title (the seam's only room-level anchor), every ghost its own line (owner, 2026-11-23,
-    paraphrased: make every ghost line visible), each cut to one line with an ellipsis. The owner
+    paraphrased: make every ghost line visible), each cut to one line with an ellipsis. Unwritten
+    words read as the thing's key and field (`npc_1 short`), never `~` (ruling 9). The owner
     accepts the trade-off: the fixed header grows by one touch target per ghost. A ghost's tap
     opens its sheet (its person's, item's or room's, else its definition file's); a ghost with no
     sheet is not pressable and its label does not say edit. Ghost lines are never in the log or
@@ -1635,7 +1639,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     starter, spoken by that person (its `npc` and its `roles` name them, as the compiler requires),
     then opens its sheet on top. In a world without conversations it also turns them on and says so
     once, `Turned on conversations for this world.`, for this session only. Beside it, `Shop` opens
-    the person's `Add…` open, where the shop is added under Mechanics (audit F8.1).
+    the person's Fields at their shop. A person with none gets one, all of it one Undo: it turns commerce on,
+    makes a resource when the world has none a shop can be paid in and an item when the person holds none, then
+    offers that item at 1. A person that extends another opens at `Add…` instead (the shop may be the parent's).
   - **Flow** draws a dialogue's choices: each linked choice to its node, then `N more with no then`.
   - Not in 5.1a: the conversation in Build (§4.6's icon row and in-place words), `.scene`
     dialogues and their line rows.
@@ -1672,7 +1678,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Rows.** A row shows the line's words as written (case and quotes kept), indented by its
     depth. A tap, or Enter on the row, opens its acts beneath it; again closes them. On a scene's
-    sheet a `page P` caption sits above each page's first row; the `---` end mark is bare.
+    sheet a `page P` caption sits above each page's first row; the `---` end mark is not drawn. A line still
+    unwritten reads `Unwritten`, here and on a `.scene`'s rows (ruling 9).
   - **Acts.** A `.scene` line: `Add after line N` (opens the kinds that line may be followed by),
     `Move up line N`, `Move down line N`, `Remove line N`. A page's first line: `Add after page
     P`, `Move up page P`, `Move down page P`, `Join page P`, `Remove page P`; each later line `Split
