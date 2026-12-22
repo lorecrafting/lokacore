@@ -103,6 +103,13 @@ test("an if/then/else draws the branch the value takes, the if's field addable a
   });
 });
 
+// Breaks: Add step starting at the schema's first step, `experience.grant`, which a world with no levels
+// refuses, so one press stops every later change from reaching play.
+test('a new step says a line, on the real schema', () => {
+  const step = source['source.ReactionRule'].properties.steps.items;
+  assert.deepEqual(least(step, source), { op: 'narrate', text: { prose: '~' } });
+});
+
 test('a new field starts at its least value: an open object {}, a list [], a string the author types', () => {
   assert.deepEqual(least({ type: 'object', allOf: [{}] }, defs), {});
   assert.deepEqual(least({ type: 'array', minItems: 1, items: str }, defs), []);

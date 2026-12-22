@@ -32,7 +32,7 @@ import { storySheet } from './story.tsx';
 import './flow.tsx'; // registers the flow:<ref> sheet
 import { WORDS as RECENT } from './recent.tsx';
 import { undo as putBackIds } from '../../../../kernel/ts/play/mapedit.ts';
-import { compiled, compiling, io, onSaved, onWrite, refused, run, running } from './roomedit.tsx';
+import { compiled, io, onSaved, onWrite, refused, run, running, working } from './roomedit.tsx';
 import { checked, reheard, unrefuse } from './checks.tsx';
 import { act, Column, DOCK, Frame, parts, sheets, stack, stepBack } from './sheet.tsx';
 import { strip } from './source.ts';
@@ -256,7 +256,7 @@ function useWide() {
   });
   return wide;
 }
-/** The strip at `size.touch`: Build, Saving paused, Undo, Add, Notebook, Map, Checks, a refused replay. */
+/** The strip at `size.touch`: Build, Add, Notebook, Map, Checks, then what comes and goes, so it moves none of them. */
 export function Strip({ children }: { children: ReactNode }) {
   const [, redraw] = useState({});
   redrawStrip = strip.redraw = () => redraw({});
@@ -267,14 +267,14 @@ export function Strip({ children }: { children: ReactNode }) {
     <View style={{ flex: 1 }} /* mutate-skip: layout */>
       <View style={{ ...STRIP, ...TOP, backgroundColor: ink('bg'), borderColor: ink('line') }}>
         {buildSwitch(builder.on, () => (builder.on && leave(), change(toggled(builder))))}
-        {warn(heard.held && heard.pending && !running() ? WORDS.held : building(compiling))}
-        {chip()}
+        {builder.on ? sheetChips(wide, top) : null}
         {undo ? act(WORDS.undo(undo), () => void putBack(undo!)) : null}
+        {chip()}
+        {warn(heard.held && heard.pending && !running() ? WORDS.held : building(working()))}
         {notBack ? warn(RECENT.notUndone(notBack.file)) : null}
         {stopped ? warn(stopped) : null}
         {notBack ? act(WORDS.source, openBack) : null}
         {strip.note ? warn(strip.note) : null}
-        {builder.on ? sheetChips(wide, top) : null}
       </View>
       <Notice placed={placed} room={builder.room} />
       <View
@@ -283,7 +283,7 @@ export function Strip({ children }: { children: ReactNode }) {
       >
         {notebook()}
         <View
-          style={page(compiling)} /* the Book keeps its place as sheets open */
+          style={page(working())} /* the Book keeps its place as sheets open */
           testID="loka-book" /* page.ts reads the page's palette under it */
         >
           {children}

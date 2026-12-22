@@ -1,3 +1,4 @@
+// size: allow 309, one gesture's state (busy, said, asking, now) is shared by every edit here
 // The Room sheet's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
 // free side (born `~`), Move to area and Delete room, by the gestures in kernel/ts/play/mapedit.ts.
 import { Text, View } from 'react-native';
@@ -18,6 +19,7 @@ import type { Hooks } from './field.tsx';
 import { focusing, id, type At } from './formwrite.ts';
 import { hold, question } from './hold.ts';
 import { referredBy } from './find.tsx';
+import { strip } from './source.ts';
 import { stem } from './refs.ts';
 import { act, greyed, pressing } from './sheet.tsx';
 
@@ -31,6 +33,7 @@ const WORDS = {
   yes: 'Delete all',
   no: 'Cancel',
   noFile: (key: string) => `${key}: no source file`,
+  down: 'The author server has stopped. Start it, then try again.', // the proxy's 502
   add: '＋ Add here',
   npcs: 'Person',
   items: 'Item',
@@ -46,8 +49,10 @@ let ran: Promise<void> = Promise.resolve(); // the gesture running now
 let said = ''; // the last refusal, shown at the sheet's top until the next press
 let asking: { key: string; files: string[]; answer: (yes: boolean) => void } | undefined;
 let saved = (_ids: number[], _what: string) => {}; // Build.tsx's Undo chip
-/** A write landed and no compile has answered since: Build.tsx dims the Book under `Building…` (F3.5). */
-export let compiling = false;
+let compiling = false; // a write landed and no compile has answered since
+let sending = 0; // writes not yet answered
+/** Build.tsx dims the Book under `Building…` from a write's press to its compile (F3.5). */
+export const working = () => compiling || sending > 0;
 export const compiled = () => void (compiling = false);
 
 /** mapedit's Io over the builder's /__author calls: a missing source rejects. */
@@ -55,7 +60,10 @@ let written = (_hide?: boolean) => {}; // `hide`: off this page only, still stor
 export const onWrite = (f: (hide?: boolean) => void) => void (written = f);
 export const io: Io = {
   post: async (route, sent) => {
-    const [status, told] = await api!(`/${route}`, sent);
+    sending++;
+    strip.redraw(); // the press shows at once: a slow server's first answer can take seconds
+    const [status, told] = await api!(`/${route}`, sent).finally(() => sending--);
+    if (status === 502) throw new TypeError(WORDS.down); // unanswered, as a cut call (mapedit.ts)
     const ok = status >= 200 && status < 300;
     compiling ||= ok; // every route posted here writes; set per write, so an earlier write's answer cannot clear it
     if (ok) written(); // Recent's undo too: the strip's chip names only the newest write
@@ -63,7 +71,8 @@ export const io: Io = {
   },
   source: async (file) => {
     const [status, json] = await api!(`/source?file=${encodeURIComponent(file)}`);
-    return status === 200 ? json : Promise.reject(new Error(`${file}: not found`));
+    if (status === 200) return json;
+    throw status === 502 ? new TypeError(WORDS.down) : new Error(`${file}: not found`);
   },
 };
 /** The running gesture's writes so far: each answered one shows the Undo chip at once, kept for the

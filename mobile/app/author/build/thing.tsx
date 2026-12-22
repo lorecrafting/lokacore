@@ -2,6 +2,8 @@
 // opens them (design §7, slice 2.2). Placement (card.ts `placement`,
 // world_card.ts `choices`, picked from world.tsx `field`) is written by mapedit.ts `put`; no words are written here.
 import { Text, View } from 'react-native';
+import CAPS from '../../../../protocol/capability_registry.json' with { type: 'json' };
+import { stock } from '../../../../kernel/ts/play/seed.ts';
 import { placement, plain } from '../../../../kernel/ts/play/card.ts';
 import { freeKey, nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
 import { choices, reachable } from '../../../../kernel/ts/play/world_card.ts';
@@ -14,14 +16,14 @@ import { field } from './world.tsx';
 import { act, sheets } from './sheet.tsx';
 import { turned } from './choices.tsx';
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
-import { id, opened, type At } from './formwrite.ts';
+import { aimAt, id, opened, unaim, type At } from './formwrite.ts';
 
 const WORDS = {
   edit: (key: string) => `Edit ${key}`,
   holder: { room: 'Room', npc: 'Person', item: 'Item' } as Record<string, string>,
   spawned: (by: string) => `Spawned by ${by}`,
   dialogue: '＋ Add dialogue',
-  shop: 'Shop', // builder word (audit F8.1): Fields with Add… open, where Mechanics' shop is
+  shop: 'Shop', // builder word (audit F8.1)
   // placeholders: the owner writes these words
   unput: 'Remove placement',
   fields: 'Fields',
@@ -124,14 +126,37 @@ export const talk = (key: string) =>
     await keptOpen(known.open, `def:dialogues/${name}.json`, write);
   });
 
-/** Shop for person `key` (audit F8.1): its Fields sheet with Add… open, where Mechanics' shop
- * seeds one (form.tsx); a shop it has already shows there. */
+/** Shop for person `key` (audit F8.1): its Fields sheet at its shop, made first when it has none
+ * (mapedit.ts `shop`: the coin and ware it lacks too, one Undo). One that extends another opens at
+ * Add…, as the shop may be its parent's. */
 export function shop(key: string) {
   const file = fileOf('npcs', key);
   if (!file) return;
-  opened.add(id({ file } as At, ['+']));
-  known.open(`def:${file}`);
+  const d = doc(file);
+  const sheet = `def:${file}`;
+  const own = /(^|\/)npcs\//.test(file); // not in an area bundle, whose fields sit under its key
+  if (d && !d.shop && d.extends === undefined && own) {
+    const ref = refOf('npcs', key);
+    const free = (kind: string) => freeKey(kind, kind, known.nodes, []);
+    const item = stock(known.story?.graph.edges, ref)[0];
+    const area = /^areas\/([^/]+)\//.exec(file)?.[1];
+    aimAt(file, ['shop']);
+    opened.add(id({ file } as At, ['shop']));
+    const make = { file, key, area, item, commerce: COMMERCE };
+    return void run(() =>
+      keptOpen(known.open, sheet, () =>
+        ed.shop({ ...make, free: { item: free('item'), resource: free('resource') } }),
+      ).catch((e) => {
+        if (!(e instanceof TypeError)) unaim(id({ file } as At, ['shop'])); // refused: no shop to scroll to
+        throw e;
+      }),
+    );
+  }
+  if (d?.shop) (aimAt(file, ['shop']), opened.add(id({ file } as At, ['shop'])));
+  else opened.add(id({ file } as At, ['+']));
+  known.open(sheet);
 }
+const COMMERCE = CAPS.find((c) => c.key === 'commerce')!.version;
 
 /** An item's holder kinds, then the holder field: a pick of the keys of that kind the file may
  * name, a press or an exact key moving it there. */

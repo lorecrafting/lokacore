@@ -80,7 +80,7 @@ export const act = (
       onPress={() => void ((pressing = label), run(), (pressing = ''))} // a write started later is unnamed
       style={selected ? PICKED : CONTROL}
     >
-      {about ? [name, note(about)] : name}
+      {about ? [name, note(about, selected)] : name}
     </Pressable>
   );
 };

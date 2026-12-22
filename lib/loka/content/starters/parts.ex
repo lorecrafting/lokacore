@@ -16,6 +16,9 @@ defmodule Loka.Content.Starters.Parts do
 
   def resource, do: %{"minimum" => 0, "maximum" => 10, "start" => 10, "gain" => 0}
 
+  # New resource: room to earn, or a shop paid in it can never take a coin (a full purse refuses the sale)
+  def coin, do: %{resource() | "maximum" => 1000}
+
   def thing(name),
     do: %{"keywords" => [name], "name" => p(), "room_line" => p(), "description" => p()}
 

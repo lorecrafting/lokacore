@@ -14,6 +14,7 @@ import {
 } from '../../../../kernel/ts/play/step.ts';
 import type { Row as Told } from '../../../../kernel/ts/play/why_words.ts';
 import { space, type } from '../../book/tokens.ts';
+import { unwritten } from '../prose_rules.ts';
 import { clockWords, type shown } from '../shown.ts';
 import { ink } from './build.ts';
 import { known } from './room.tsx';
@@ -28,6 +29,7 @@ export const WORDS = {
   room: 'Room',
   people: 'People',
   held: 'Held',
+  unwritten: 'Unwritten', // ruling 9: never `~`
   pools: 'Pools',
   statuses: 'Statuses',
   clock: 'Clock',
@@ -92,7 +94,7 @@ export const draw = (rows: (Line | ReactNode)[]) =>
   );
 const listed = (title: string, items: string[]) => [
   head(title),
-  ...items.map((t) => ({ text: t })),
+  ...items.map((t) => ({ text: unwritten(t) ? WORDS.unwritten : t })),
   ...(items.length ? [] : [dim(WORDS.none)]),
 ];
 export const cols = (rows: string[][]) =>

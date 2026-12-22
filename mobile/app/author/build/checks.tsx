@@ -4,15 +4,16 @@ import { Pressable, Text } from 'react-native';
 import { size, space, type } from '../../book/tokens.ts';
 import type { Message } from '../live.ts';
 import { checks, ink } from './build.ts';
-import { go, type Hooks } from './field.tsx';
+import { go, onPage, type Hooks } from './field.tsx';
 import { aim, aimAt, id, unaim, type At } from './formwrite.ts';
+import { fileName } from './refs.ts';
 import { known } from './room.tsx';
 import type { Said } from './tools.tsx';
 
 const WORDS = {
   nothing: 'Nothing to check.',
   // placeholder: the owner writes these words
-  todo: (file: string, n: number) => `${file} · ${n} unwritten`,
+  todo: (name: string, n: number) => `${name} · ${n} unwritten`,
 };
 type Api = Hooks['api'];
 const LINK = {
@@ -23,8 +24,9 @@ const LINK = {
 
 /** `close` shuts the sheet after a check's link went somewhere; `redraw` redraws the strip. */
 export function checked(heard: Message & Said, api: Api, close: () => void, redraw: () => void) {
-  const rows = checks(heard);
   const files = todo(heard, api, redraw);
+  // an unwritten line this page does not draw is its file's row below, once /todo lists it: not a second one here
+  const rows = checks(heard).filter((c) => !c.unwritten || !files.length || onPage(c.key!));
   const said = !rows.length
     ? !files.length && (
         <Text key="nothing" style={{ ...type.small, color: ink('fg'), padding: space.md }}>
@@ -59,17 +61,19 @@ export function checked(heard: Message & Said, api: Api, close: () => void, redr
           </Text>
         ),
       ]);
-  return [said, ...files.flatMap((t) => fileRows(t, api))];
+  return [said, ...files.flatMap(fileRows)];
 }
 type Todo = { file: string; words: number; placeholders: string[] };
 /** Why the last pressed check's line did not open (field.tsx `go`), shown under its row. */
 let refusal = { at: -1, note: '' };
 /** Drops the note: on a row press, Checks opening and each message (a compile can reorder the rows). */
 export const unrefuse = () => void (refusal = { at: -1, note: '' });
-/** A compile heard: no row's note stands, nor the outline of a field no row refuses (an Undo too). */
+/** A compile heard: no row's note stands, nor the outline of a field no row refuses (an Undo too), once
+ * its sheet has scrolled to it. */
 export function reheard(m: Message) {
   unrefuse();
-  if (!checks(m).some((c) => c.at && id({ file: c.file } as At, c.at) === aim.key)) unaim(aim.key);
+  if (!aim.due && !checks(m).some((c) => c.at && id({ file: c.file } as At, c.at) === aim.key))
+    unaim(aim.key);
 }
 let todos: { of: unknown; rows: Todo[] } = { of: undefined, rows: [] };
 /** GET /todo's files, asked again after each message (the last rows stay until it answers); a failed ask lists none. */
@@ -83,24 +87,27 @@ function todo(heard: Message, api: Api, redraw: () => void) {
   }
   return todos.rows;
 }
-/** A file's link (its count of `~` lines still to write), then those lines in dim, not pressable: one touch target each. */
-const fileRows = (t: Todo, api: Api) => [
-  <Pressable
-    key={`todo ${t.file}`}
-    accessibilityRole="link"
-    onPress={() => void api('/open', { file: t.file })}
-    style={LINK}
-  >
-    <Text style={{ ...type.small, color: ink('action') }}>
-      {WORDS.todo(t.file, t.placeholders.length)}
-    </Text>
-  </Pressable>,
-  ...t.placeholders.map((at) => (
-    <Text
-      key={`todo ${at}`}
-      style={{ ...type.small, color: ink('dim'), paddingHorizontal: space.md }}
-    >
-      {at}
-    </Text>
-  )),
-];
+/** A file's thing with its count of lines still to write, then those lines, each opening its field in
+ * the thing's sheet (a `.scene`'s or `.cut`'s, by line number: the sheet alone). */
+const fileRows = ({ file, placeholders }: Todo) => {
+  const own = file.replace(/\.cut$/, '.json'); // a cutscene's pages are on its scene's sheet
+  const sheet = `def:${own}`;
+  const name = fileName(own, known.files, known.story, known.rooms);
+  const link = (key: string, label: string, run: () => void) => (
+    <Pressable key={key} accessibilityRole="link" onPress={run} style={LINK}>
+      <Text style={{ ...type.small, color: ink('action') }}>{label}</Text>
+    </Pressable>
+  );
+  return [
+    link(`todo ${file}`, WORDS.todo(name, placeholders.length), () => known.open(sheet)),
+    ...placeholders.map((at) => {
+      const path =
+        file === 'text.json' ? [at] : at.split('.').map((s) => (/^\d+$/.test(s) ? +s : s));
+      const words = path.map((s) => (typeof s === 'number' ? s + 1 : s)).join(' › ');
+      return link(`todo ${file} ${at}`, words, () => {
+        if (file.endsWith('.json')) aimAt(file, path);
+        known.open(sheet);
+      });
+    }),
+  ];
+};
