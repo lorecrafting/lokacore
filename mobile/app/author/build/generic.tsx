@@ -241,7 +241,7 @@ function atOf(file: string, g: Got) {
  * while it is read: the sheet draws no rows yet, as the fields would push them from under a finger (loka-4ndk5).
  * A file that extends another shows only those it writes: an absent one is its parent's. `fields`: those of
  * one of its parts instead (parts.ts). A text key shows its words, written in text.json; Fields shows the key. */
-function firstFields(file: string, fields = ['name', 'description']) {
+function firstFields(file: string, fields = ['name', 'description'], spot?: string) {
   const g = load(file);
   const text = load('text.json');
   if ((!g && !missed.has(file)) || (!text && !missed.has('text.json'))) return undefined;
@@ -253,7 +253,7 @@ function firstFields(file: string, fields = ['name', 'description']) {
     const w = (text?.doc as Obj | undefined)?.[key];
     return typeof w === 'string' ? { at: atOf('text.json', text!), words: w } : undefined;
   };
-  const at = { ...atOf(file, g), words };
+  const at = { ...atOf(file, g), words, spot };
   return fields
     .filter((k) => Object.hasOwn(props, k) && (Object.hasOwn(doc, k) || need.includes(k)))
     .map((k) => (at.claim?.(k) ?? block)(at, [k], props[k], doc[k], !need.includes(k)));

@@ -27,6 +27,7 @@ import {
   about,
   aim,
   isSaved,
+  still,
   wrote,
 } from './formwrite.ts';
 import { byUse, caption, singular } from './order.ts';
@@ -234,10 +235,14 @@ const picks = (at: At, path: Step[], options: unknown[], value: unknown) => (
 function typed(at: At, path: Step[], s: Shape, value: unknown) {
   const long = at.long?.(at, path, value, s);
   if (long) return long;
-  const key = id(at, path);
   const number = s.as === 'scalar' && s.type !== 'string';
   const words = s.as === 'claimed' && s.claim === 'TextKey';
   const text = words && typeof value === 'string' ? at.words?.(value) : undefined; // the key's own, in text.json
+  const own = text
+    ? { at: { ...text.at, undo: caption(path) }, path: [value as string] }
+    : { at, path };
+  const key = id(own.at, own.path); // its draft's: words are never kept as the key's
+  const box = `${key}${at.spot ?? ''}`; // its focus's: two copies may stand, one takes it back
   const prose = words && (value === undefined || plain(value));
   const shown =
     text?.words ??
@@ -247,18 +252,14 @@ function typed(at: At, path: Step[], s: Shape, value: unknown) {
     const v = t === undefined ? undefined : entered(t, number);
     drafts.delete(key);
     if (v !== undefined && !Number.isNaN(v) && String(v) !== shown)
-      void (
-        text
-          ? set({ ...text.at, undo: caption(path) }, [value as string], v, BUSY)
-          : set(at, path, prose ? { prose: v } : v, BUSY)
-      )?.then(
-        (ok) => (ok ? wrote(key) : keep(key, t!)), // not written: leaving the field again writes it
+      void set(own.at, own.path, prose ? { prose: v } : v, BUSY)?.then(
+        (ok) => (ok ? wrote(id(at, path)) : keep(key, t!)), // not written: leaving the field again writes it
       );
   };
   const keys = at.pick?.(path, value);
   const input = (
     <TextInput
-      key={`${key} ${shown}`} // new words, a new box: a native field keeps its own, and two may show one field
+      key={`${key} ${still(box, shown)}`} // new words, a new box: a native field keeps its own
       accessibilityLabel={String(path.at(-1))}
       defaultValue={drafts.get(key) ?? (shown === '~' ? '' : shown)} // reopened, it shows a draft not yet written
       placeholder={shown === '~' ? `Unwritten: ${caption(path)}` : undefined} // ruling 9: typing replaces it
@@ -266,7 +267,7 @@ function typed(at: At, path: Step[], s: Shape, value: unknown) {
       style={INPUT}
       selectTextOnFocus={number && !drafts.has(key)} // a number is replaced whole (audit F4.6); a draft brought back is not
       onChangeText={(t) => void drafts.set(key, t)}
-      {...focusing(key, write)}
+      {...focusing(box, write)}
     />
   );
   return keys?.length ? [input, picks(at, path, keys, value)] : input; // a reference's keys, as picks

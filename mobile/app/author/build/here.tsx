@@ -29,10 +29,24 @@ const WORDS = {
   close: 'Close',
 };
 
+/** The definition a spawn made entity `id` from, by its name's text key; none when two would do. */
+function spawnedAs(id: string) {
+  const { npcs, items } = (given?.canon() ?? {}) as Record<
+    string,
+    Record<string, { name?: string }>
+  >;
+  const name = given?.game.view().view?.entities.find((e) => e.id === id)?.name;
+  const made = Object.entries({ ...npcs, ...items }).filter(
+    ([r, d]) => d.name === name && !(r in given!.game.entityIds()),
+  );
+  return name && made.length === 1 ? made[0][0] : undefined;
+}
+
 /** The pencil after the name of entity `id`; none after what no file here defines (another player). */
 export function after(id: string): ReactNode {
   const room = known.here();
-  const ref = Object.entries(given?.game.entityIds() ?? {}).find(([, e]) => e === id)?.[0];
+  const ids = given?.game.entityIds() ?? {};
+  const ref = Object.keys(ids).find((r) => ids[r] === id) ?? spawnedAs(id);
   const [, thing] = /:((?:npc|item)\/\w+)$/.exec(ref ?? '') ?? [];
   if (!room || !thing) return undefined;
   const one = `${room}:${thing.replace('/', ':')}`;
@@ -66,10 +80,10 @@ const DIM = { ...type.small, color: ink('dim'), paddingHorizontal: space.md } as
 const shut = () => rare(WORDS.close, () => opens(''));
 
 function thing(kind: Kind, key: string) {
-  if (!compiledOf(kind, key)) return null; // undone, or not compiled yet
+  if (!compiledOf(kind, key)) return refusal() && block(false, [refusal(), shut()]); // undone, not compiled yet, or cut short
   const file = fileAt(kind, key);
   const bundle = inBundle(kind, key);
-  const words = file && known.first(file);
+  const words = file && known.first(file, undefined, 'page');
   const open = (part: string) => () => ownPage(`${kind}:${key}`, part);
   return block(!words && !bundle, [
     refusal(),
@@ -112,6 +126,10 @@ function adds(room: string) {
     </View>,
   ]);
 }
+
+/** A press on a pencil in the list, or on what it opened: the page stays where it is. */
+export const still = (el: unknown) =>
+  !!(el as Element | null)?.closest?.('[data-testid=loka-pen], [data-testid=loka-here]');
 
 /** Under the page's list: what is open there, and the room's Add. */
 export function under(): ReactNode {

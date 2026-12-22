@@ -1,4 +1,4 @@
-// size: allow 322, the chrome: the strip, the sheet host and the seam are one closure over the builder state
+// size: allow 323, the chrome: the strip, the sheet host and the seam are one closure over the builder state
 // Build mode's chrome (docs/system/book-ui.md#author-mode; slice 1.2): the Build toggle and strip,
 // the sheet host, auto-hold. Only the author preview requires it (author/seam.test.ts: `BUILD`).
 import { cloneElement, useEffect, useState, type ReactNode } from 'react';
@@ -26,7 +26,7 @@ import { ghostSheet, known, pencil, story } from './room.tsx';
 import { chip, ghostLines, seeWith, unsee, type Game } from './seeas.tsx';
 import { icons, sceneLine, titled } from './talk.tsx';
 import { ways } from './ways.tsx';
-import { after, under } from './here.tsx';
+import { after, still, under } from './here.tsx';
 import { CONTENTS, toContents } from './contents.tsx';
 import { startPinned, toolsWith, type Hooks as Tools, type Said } from './tools.tsx';
 import { addWith, WORDS as ADD } from './add.tsx';
@@ -120,6 +120,7 @@ const around = {
   ways: (map: ReactNode) => (builder.on ? ways(map) : undefined),
   after: (id: string) => (builder.on ? after(id) : undefined),
   under: () => (builder.on ? under() : undefined),
+  still,
 };
 /** `book`: the Book's word bindings, redraw, page.ts's api and the world it shows (panel.tsx), for the field. */
 export function install(

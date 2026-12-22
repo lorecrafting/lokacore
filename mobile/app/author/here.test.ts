@@ -13,10 +13,10 @@ Object.assign(globalThis, {
     setItem: (k: string, v: string) => void kept.set(k, v),
   },
 });
-const { after, under } = await import('./build/here.tsx');
+const { after, still, under } = await import('./build/here.tsx');
 const { ways } = await import('./build/ways.tsx');
 const { known } = await import('./build/room.tsx');
-const { wire } = await import('./build/roomedit.tsx');
+const { run, wire } = await import('./build/roomedit.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 const { give } = await import('./build/given.ts');
 const { partsOf } = await import('./build/parts.ts');
@@ -47,6 +47,7 @@ let opens: string[] = [];
 let refuse = false;
 let read: Set<string>; // the files whose words are read
 let source = ''; // each file's bytes
+let entities: { id: string; name: string }[] = []; // who the page shows
 let own: string[]; // the fields a file writes itself
 const settle = () => new Promise((r) => setTimeout(r, 5));
 const buttons = (tree: unknown) =>
@@ -67,7 +68,7 @@ beforeEach(() => {
   [source, own] = ['{"room":"hall"}', ['name', 'description']];
   give({
     game: {
-      view: () => ({}) as never,
+      view: () => ({ view: { entities } }) as never,
       text: () => undefined,
       entityIds: () => ({
         [HEN]: 'e1',
@@ -291,4 +292,55 @@ test("an area bundle's person leads to the file that holds her", () => {
   assert.ok(nodes(under()).some((n) => words(n) === 'Old Hen'));
   for (const tree of [under(), sheets.npc.body('hen')]) named(tree, 'Fields')!.props.onPress();
   assert.deepEqual(opens, ['def:areas/yard.json', 'def:areas/yard.json']);
+});
+
+// Breaks: a spawned creature, whose id the story does not list, left with no pencil; or one of two that share a
+// name given the other's file.
+test('a spawned one has the pencil of what it was made from, when its name tells', () => {
+  const RAT = 's@1:npc/rat';
+  entities = [{ id: 'e9', name: 'npc.rat.short' }];
+  const npcs = canon.npcs as Record<string, object>;
+  try {
+    npcs[RAT] = { key: 'rat', name: 'npc.rat.short', spawn_template: true };
+    pencil('e9');
+    assert.equal(kept.get(OPEN), 'hall:npc:rat');
+    npcs['s@1:npc/big_rat'] = { key: 'big_rat', name: 'npc.rat.short', spawn_template: true };
+    assert.equal(after('e9'), undefined);
+  } finally {
+    delete npcs[RAT];
+    delete npcs['s@1:npc/big_rat'];
+    entities = [];
+  }
+});
+
+// Breaks: an Add the server cut short after making the file showing nothing: no reason and no way to shut it;
+// or an undone thing leaving an empty block.
+test('a thing not in the game yet says what went wrong, and only then', async () => {
+  kept.set(OPEN, 'hall:npc:npc_1');
+  await run(async () => undefined);
+  assert.deepEqual(labels(), ['Add a person or item'], 'undone');
+  await run(async () => 'The author server has stopped.');
+  assert.ok(nodes(under()).some((n) => words(n) === 'The author server has stopped.'));
+  await press('Close');
+  assert.equal(kept.get(OPEN), '');
+});
+
+// Breaks: a conversation an area's one file holds opening a sheet of no file.
+test('a conversation opens the file that holds it', async () => {
+  known.story = { ...known.story, bundled: { 's@1:dialogue/hello': 'areas/yard.json' } } as never;
+  pencil('e1');
+  sheets.npc.body('hen');
+  await settle();
+  await press('Conversations: 1');
+  named(sheets.npc.body('hen'), 'hello')!.props.onPress();
+  assert.equal(opens.at(-1), 'def:areas/yard.json');
+});
+
+// Breaks: a press on a pencil or in its block taken as one on the page, or a press on the page as one of them.
+test('a pencil and what it opened are told from the rest of the page', () => {
+  const inside = (id: string) => ({ closest: (css: string) => css.includes(`=${id}]`) || null });
+  assert.deepEqual(
+    [inside('loka-pen'), inside('loka-here'), inside('loka-book'), undefined].map(still),
+    [true, true, false, false],
+  );
 });

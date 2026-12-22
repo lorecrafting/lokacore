@@ -196,14 +196,11 @@ function inside(p: Part, kind: Kind, key: string, file: string, d: Doc): ReactNo
   if (p.id === 'Conversations')
     return (
       <View style={row}>
-        {talksOf(compiledOf(kind, key)!.ref, talks()).map((t) =>
-          act(
-            oneName(t, known.files, known.story, known.rooms),
-            () => known.open(`def:${known.files[t]}`),
-            undefined,
-            t,
-          ),
-        )}
+        {talksOf(compiledOf(kind, key)!.ref, talks()).map((t) => {
+          const at = known.files[t] ?? known.story?.bundled?.[t]; // or its area's one file
+          const name = oneName(t, known.files, known.story, known.rooms);
+          return at && act(name, () => known.open(`def:${at}`), undefined, t);
+        })}
       </View>
     );
   const own = known.first(file, p.fields);

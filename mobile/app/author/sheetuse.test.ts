@@ -6,7 +6,7 @@ import { mock, test } from 'node:test';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
 const { opened } = await import('./build/formwrite.ts');
-const { story } = await import('./build/room.tsx');
+const { known, story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 await import('./build/Build.tsx'); // the app's registration of the def:, npc: and room: sheets
 
@@ -212,6 +212,36 @@ test('a text key shows its words, written where they stand; new words bring a ne
   await settle();
   assert.equal(box('name').props.defaultValue, 'Old Hob');
   assert.notEqual(box('name').key, was.key);
+});
+
+// Breaks: words refused for a name kept as the draft of its key, so Fields writes them over the key; the box
+// being typed in replaced when the words come back changed; or the page's copy of it taking the cursor too.
+test("a text key's words keep their own draft; the box with the cursor stays, and alone has it", async () => {
+  const name = (tree: unknown) =>
+    nodes(tree).find((n) => n.props?.accessibilityLabel === 'name' && n.props.onBlur)!;
+  const page = () => name(sheets.npc.body('hob'));
+  page();
+  await settle();
+  refuse = true;
+  page().props.onChangeText('Hobb');
+  page().props.onBlur();
+  await settle();
+  refuse = false;
+  assert.equal(page().props.defaultValue, 'Hobb', 'kept for another try');
+  def('npcs/hob.json')();
+  await settle();
+  assert.equal(input('npcs/hob.json', 'name').props.defaultValue, 'npc.hob.short');
+  page().props.onFocus();
+  const was = page().key;
+  files.set('text.json', { 'npc.hob.short': 'Hob again' });
+  reread();
+  await settle();
+  page();
+  await settle();
+  assert.equal(page().key, was);
+  const here = name(known.first('npcs/hob.json', undefined, 'page'));
+  assert.deepEqual([page().props.autoFocus, here.props.autoFocus], [true, false]);
+  page().props.onBlur();
 });
 
 // Breaks (audit F4.5): a written field showing nothing, so the author cannot tell a blur wrote it; or
