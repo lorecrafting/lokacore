@@ -1006,8 +1006,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
 - **Build: Undo, Checks, keep my place** (slice 1.4, [builder mode §4.1, §5](../rnd/in-game-builder-mode-2026-11-19.md)).
   The strip is one row: Build, `Add`, `Notebook`, `Map` and `Checks N`, always in this order, then Undo at its
-  right end, its name cut short where the phone has no room. A status, a replay note, `Seeing: …` or
-  `Playing the last good build` hangs under it, over the page, and moves nothing (loka-4ndk5). A line left
+  right end, its name cut short where the phone has no room. Under it stands the
+  news line, always there while Build is on: a status, a replay note, `Seeing: …` or `Playing the last good build` comes
+  and goes in it, so it moves nothing (loka-4ndk5) and covers nothing; only a long refusal takes a second line. A line left
   unsaved adds only its count in `Checks N`. Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Undo** (loka-hcnlh.132). After each saved Build write a button `Undo <what>` shows on the strip
@@ -1023,7 +1024,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     page, which cannot tell whether the cut write landed, and keeps it for the reload's journal check
     (loka-hcnlh.164, .167). A press hides it at once and undoes exactly that write; success
     says nothing (the line's old words return). A refused or unsent undo shows, politely,
-    `<file> changed since; not undone.` and an `Open source` button, until the next write. No redo.
+    `<name> changed since; not undone.` on the news line and `Open source` in Undo's place, until the next write. No redo.
   - **Add** (audit F2.3, F7.1, F8.1, F10.1). While Build is on the strip carries a button `Add`
     before `Notebook`; it opens the Add sheet, or closes it when that is the top sheet. Its rows,
     each the path that already makes the thing: `Room next to this` over the Book's room's `＋` per

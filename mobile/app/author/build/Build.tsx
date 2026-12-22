@@ -1,4 +1,4 @@
-// size: allow 310, the chrome: the strip, the sheet host and the seam are one closure over the builder state
+// size: allow 317, the chrome: the strip, the sheet host and the seam are one closure over the builder state
 // Build mode's chrome (docs/system/book-ui.md#author-mode; slice 1.2): the Build toggle and strip,
 // the sheet host, auto-hold. Only the author preview requires it (author/seam.test.ts: `BUILD`).
 import { cloneElement, useEffect, useState, type ReactNode } from 'react';
@@ -266,8 +266,20 @@ function useWide() {
   });
   return wide;
 }
+/** The news line: there while Build is on, else only with something to say. */
+function newsLine() {
+  const status = heard.held && heard.pending && !running() ? WORDS.held : busy(working());
+  const told = [
+    builder.on && lastGood(heard),
+    chip(),
+    (builder.on || status) && warn(status), // empty too: a live region is read only when it was there before
+    notBack && warn(RECENT.notUndone(notBack.file)),
+    ...[stopped, strip.note].map((t) => t && warn(t)),
+  ];
+  return builder.on || told.some(Boolean) ? news(...told) : null;
+}
 /** The strip at `size.touch`: Build, Add, Notebook, Map, Checks, then Undo at the right
- * end. What comes and goes hangs under it, over the Book, so it moves nothing. */
+ * end, then the news line. */
 export function Strip({ children }: { children: ReactNode }) {
   const [, redraw] = useState({});
   redrawStrip = strip.redraw = () => redraw({});
@@ -279,16 +291,11 @@ export function Strip({ children }: { children: ReactNode }) {
       <View style={BAR}>
         {buildSwitch(builder.on, () => (builder.on && leave(), change(toggled(builder))))}
         {builder.on ? sheetChips(wide, top) : null}
-        {undoing(undo && WORDS.undo(undo), () => void putBack(undo!))}
-        {news(
-          builder.on && lastGood(heard),
-          chip(),
-          warn(heard.held && heard.pending && !running() ? WORDS.held : busy(working())),
-          notBack && warn(RECENT.notUndone(notBack.file)),
-          notBack && act(WORDS.source, openBack),
-          ...[stopped, strip.note].map((t) => t && warn(t)),
-        )}
+        {undo || !notBack
+          ? undoing(undo && WORDS.undo(undo), () => void putBack(undo!))
+          : undoing(WORDS.source, openBack)}
       </View>
+      {newsLine()}
       <Notice placed={placed} room={builder.room} />
       <View
         style={{ flex: 1, flexDirection: 'row' }} /* mutate-skip: layout */

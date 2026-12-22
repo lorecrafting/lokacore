@@ -48,8 +48,9 @@ export function inspected(
         ]
           .filter(Boolean)
           .join(' · ')}
+        {/* on the same line: one coming late takes no room */}
+        {off ? <Text style={{ color: ink('warning') }}>{` · ${WORDS.unreached}`}</Text> : null}
       </Text>
-      {off ? <Text style={{ ...inRow, color: ink('warning') }}>{WORDS.unreached}</Text> : null}
     </>,
   );
 }

@@ -10,7 +10,7 @@ import { space, type } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
-import { fileName, stem } from './refs.ts';
+import { fileName } from './refs.ts';
 import { known } from './room.tsx';
 import { inRow, io, refusal, row, run } from './roomedit.tsx';
 import { act, rare, sheets, tabbed } from './sheet.tsx';
@@ -150,11 +150,6 @@ const kinds = () => {
 };
 const roomsIn = (file: string) => known.rooms.filter((r) => r.file === file); // play from here
 const name = (file: string) => fileName(file, known.files, known.story, known.rooms);
-/** A file by its thing's name; two of a kind in the same words, by their keys too. */
-const called = (file: string, kind: string) =>
-  filesOf(kind).some((f) => f !== file && name(f) === name(file))
-    ? `${name(file)} (${stem(file)})`
-    : name(file);
 const kindRows = (kind: string) => [
   <View key={kind} style={row}>
     {NAMED.includes(kind) ? (
@@ -175,7 +170,7 @@ const kindRows = (kind: string) => [
   ).map((files) => (
     <View key={`${kind}/ ${files[0]}`} style={row}>
       {files.flatMap((f) => [
-        act(called(f, kind), () => known.open(`def:${f}`), undefined, f),
+        act(name(f), () => known.open(`def:${f}`), undefined, f),
         ...roomsIn(f).map((r, _, all) => {
           const to = unwritten(r.title) ? r.key : r.title;
           // beside its own name the words need not say it again; a screen reader still hears which

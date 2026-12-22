@@ -43,6 +43,32 @@ export function nameOf(ref: string, story: Told | undefined, rooms: Room[]) {
   const title = rooms.find((r) => r.ref === ref)?.title;
   return story?.names?.[ref] || (title && !unwritten(title) ? title : '') || keyOf(ref);
 }
+/** A ref's name, with its key when another of its kind has the same: five rats are told apart. */
+export function oneName(
+  ref: string,
+  files: Record<string, string>,
+  story: Told | undefined,
+  rooms: Room[],
+) {
+  const name = nameOf(ref, story, rooms);
+  const kind = ref.slice(0, ref.lastIndexOf('/') + 1);
+  const twin = (r: string) => r !== ref && r.startsWith(kind) && nameOf(r, story, rooms) === name;
+  return Object.keys(files).some(twin) ? `${name} (${keyOf(ref)})` : name;
+}
+/** A text key in a label: its thing's name and what of it (`Old Bram › room line`), else the key. */
+export function lineName(
+  key: string,
+  files: Record<string, string>,
+  story: Told | undefined,
+  rooms: Room[],
+) {
+  const [kind, own, ...part] = key.split('.');
+  const ref = part.length && Object.keys(files).find((r) => r.endsWith(`:${kind}/${own}`));
+  if (!ref) return key;
+  return [oneName(ref, files, story, rooms), ...part.map((p) => p.replaceAll('_', ' '))].join(
+    ' › ',
+  );
+}
 /** `<name> (<kind>)` for a ref (`<cartridge>@<version>:<kind>/<key>`): a sheet head, a referrer. */
 export const nameKind = (ref: string, story: Told | undefined, rooms: Room[]) =>
   `${nameOf(ref, story, rooms)} (${ref.slice(ref.indexOf(':') + 1, ref.lastIndexOf('/'))})`;
@@ -51,7 +77,7 @@ export const refOf = (file: string, files: Record<string, string>) =>
   Object.keys(files).find((r) => files[r] === file);
 /** A file with no ref in a label: its key, the path's last segment with no extension. */
 export const stem = (file: string) => keyOf(file).replace(/\.\w+$/, '');
-/** A file in a label: its ref's name, else its stem; never a path. */
+/** A file in a label: its ref's `oneName`, else its stem; never a path. */
 export const fileName = (
   file: string,
   files: Record<string, string>,
@@ -59,5 +85,5 @@ export const fileName = (
   rooms: Room[],
 ) => {
   const ref = refOf(file, files);
-  return ref ? nameOf(ref, story, rooms) : stem(file);
+  return ref ? oneName(ref, files, story, rooms) : stem(file);
 };
