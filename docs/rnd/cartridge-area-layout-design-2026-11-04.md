@@ -212,7 +212,7 @@ Flat stays legal. A cartridge may be all root (every sampler), all areas, or bot
 
 ## 9. Migration of `toolbox_showcase`
 
-A script, `bin/area_split.py <cartridge dir> <rooms.json>` (Python 3, stdlib only), kept in `bin/` for the next cartridge:
+A script, `bin/area_split.py <cartridge dir> <rooms.json>` (Python 3, stdlib only), deleted in #923 once its job was done:
 
 1. Input: `rooms.json`, a hand-written map room → area for all 63 rooms, from the district briefs in `docs/showcase/` (hub, `fell_road`, `tidewater`, `low_wardle`, `combat`, `homestead`, `economy_law`, `magic`, `traps`). Each store room goes with the area that stocks from it (`timber_yard` with homestead, `pond_deep` with the croft, ...). The script refuses an unmapped room.
 2. Compile the flat tree once (`mix loka.compile`) and read every definition's full refs from the artifact.

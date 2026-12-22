@@ -155,7 +155,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
     file is `<key> (<kind>)`.
   - `generic.tsx`, `thing.tsx` sheet titles and the Person/Item summary (`Room · <name>`): the name.
   - `recent.tsx`: a row is `HH:MM · <name>: <what>`; `<what>` is `<fields> changed` (`name, exits
-    changed`), `new`, `deleted`, `moved`, `renamed`, `undone`, `changed outside` or `changed`.
+    changed`), `new`, `deleted`, `moved`, `undone`, `changed outside` or `changed`.
     `you ·` and `from <file>` are gone. `notUndone`: `<name> changed since; not undone.`
   - `rules.tsx` `in`: an item's location picks `In a room`, `Carried by a person`, `Inside an
     item`, `Copy source only` (were `room`, `npc`, `item`, `template`).

@@ -953,7 +953,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   Recent lists the journal newest first, each row `HH:MM · <name>: <what>` (loka-hcnlh.131, audit
   F11.3): the name of the thing its file defines (else the file's key; a row deleted from a list
   file, that row's key), then `<fields> changed` for a sheet's write (the fields its ops touch,
-  as the journal records them), else `new`, `deleted`, `moved`, `renamed`, `undone`, `changed
+  as the journal records them), else `new`, `deleted`, `moved`, `undone`, `changed
   outside` or `changed`. Never a path.
 - **Walk keys** (Build, a hardware keyboard; [builder mode §5](../rnd/in-game-builder-mode-2026-11-19.md)).
   `]` and `[` walk the page's unwritten lines (wrapping), `}` and `{` every line Build draws as a
@@ -1284,7 +1284,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     source files: those the latest story names, sorted by path, so a file the story compiles no
     node from (an abstract one) is not listed (open item). Each opens its `def:<file>` sheet on
     top, drawn with the World block. Once `cartridge.json` is read, a row of
-    `Turn on <key>`, one per capability in the registry the cartridge lacks but `dev` (the host's own tooling, never an author's; loka-hcnlh.65), in registry order,
+    `Turn on <key>`, one per capability in the registry the cartridge lacks but `dev` (the host's own tooling, never an author's; loka-hcnlh.65) and those the kernel has no rules for yet (it would refuse the whole world), in registry order,
     that a kind this world has (a source file's dir, or a node of the latest story, a bundled member too) needs:
     an owner of a field Add…'s Mechanics greys on that kind, or one the latest compile's `UNDECLARED_CAPABILITY`
     names in its `capability`, the diagnostics the Checks tab lists, so a new file's refusal counts too (audit F11.5, loka-hcnlh.154, loka-hcnlh.170).
@@ -1296,10 +1296,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Tools (6.2a-b, [builder mode §4.3 item 3, §5](../rnd/in-game-builder-mode-2026-11-19.md)).**
     First a row of the tab's readers, `Play`, `State`, `Why`, `Step`, `Balance` (6.2b) and `Worlds` (6.3b); the open
     one is marked selected, `Play` at first. Then one plain line saying what the open reader is for
-    (audit F2.5): Play `Change this play: checkpoints, time, room, facts and level.`, State `What
-    the game holds now: room, people, pools, quests and facts.`, Why `Why each action or
-    conversation here is offered or not.`, Step `What the last step changed, and every rule that
-    looked.`, Numbers `Balance reports for pools, levels and fights.`, Worlds `Switch to another
+    (audit F2.5): Play `Change the playtest: checkpoints, time, room, facts and level.`, State
+    `Current game state: room, people, pools, quests and facts.`, Why `Why each action or
+    conversation here is offered or not.`, Step `What the last step changed, and every rule
+    checked.`, Balance `Reports on pools, levels and fights.`, Worlds `Switch to another
     world, or make a new one.` Then the open reader's rows. None but Play changes the
     game. With no game or no state yet, State, Why and Step show one plain line saying so.
     **Play** (6.2a): the refusal line, the last compile's timing (from the strip, audit F2.1):
@@ -1345,7 +1345,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       rules show `asking…` until the answer comes, then `none matched`. It asks once per step; a
       step taken with the Project panel shut still pairs with the state before it. A refused ask says
       why in the danger tone.
-    - **Numbers** (6.2b): `Run`, which asks the watcher's balancing reports; while they run a plain
+    - **Balance** (6.2b): `Run`, which asks the watcher's balancing reports; while they run a plain
       line stands in its place. A failure, and a report older than the cartridge in the Book, each
       say so in the danger tone. Then the reports under `Pools`, `Levels` and `Fights` headings,
       each table row one line ([looks](../BOOK-UI-COMPONENTS.md#component-catalogue)); a section
