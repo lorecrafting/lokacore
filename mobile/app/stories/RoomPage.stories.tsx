@@ -1,4 +1,4 @@
-// C row Pages, Room (design-input-batch-4-2026-10-09.md 1); routes: stories/routes.ts.
+// C row Pages, Room; routes: stories/routes.ts.
 // size: allow 340, one story per room page state the log can reach
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { expect, waitFor } from 'storybook/test';

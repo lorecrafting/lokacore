@@ -11,7 +11,7 @@ Recorded by Codex from this session, verbatim:
 ## Decision and interpretation
 
 Backgrounding the offline Story app does not pause its fixed-rate world clock. This supersedes the
-background-pause recommendation in the [mechanics proposal](../design/provisional-story-mechanics.md#1-time-and-combat-pacing).
+background-pause recommendation in the [mechanics proposal](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/design/provisional-story-mechanics.md#1-time-and-combat-pacing).
 The purpose is to prepare players for the continuously running online world.
 
 **PM interpretation:** combat, recovery, status durations, temporary death penalties and scheduled

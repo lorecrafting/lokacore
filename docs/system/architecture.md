@@ -172,7 +172,7 @@ retired quest's [null change](protocol.md#harvest-and-exchange-composition).
 
 <a id="e1-policy-branch-evidence"></a>
 E1 certification retired with the first chapter and is rebuilt with the real chapter
-([E1 certification](e1-certification.md)).
+([E1 certification](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/system/e1-certification.md)).
 
 ## Mobile import rules
 

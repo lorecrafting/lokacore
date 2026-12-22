@@ -20,7 +20,7 @@ The owner previously delegated the continuing workflow:
 
 While Claude quota prevents the default Opus review, PM selects a fresh independent Codex primary
 reviewer plus a separate Sol review for this bounded C1 touch continuation, extending the
-[mechanics-only continuation selection](owner-decision-c1-mechanics-continuation-2026-10-03.md).
+[mechanics-only continuation selection](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/decisions/owner-decision-c1-mechanics-continuation-2026-10-03.md).
 This is a PM choice under delegation, not an owner model quote or review approval. Required Release
 Simulator interaction evidence and the [delivery workflow](../WORKFLOW.md) otherwise remain in force.
 

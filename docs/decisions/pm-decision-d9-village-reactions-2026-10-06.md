@@ -16,7 +16,7 @@ subject to the owner's [four child states and three endings](owner-decision-chap
 
 The selected response matrix covers the five valid terminal pairs. Elspeth,
 Maud and the Green distinguish `rescued`, `stays` and `lost`; Aldric,
-Vesper and Sedge respond to prior or fox. The [real-cast clarification](pm-decision-d9-real-cast-2026-10-06.md)
+Vesper and Sedge respond to prior or fox. The [real-cast clarification](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/decisions/pm-decision-d9-real-cast-2026-10-06.md)
 keeps Old Bram outside the active chapter. These are
 fact-derived responses and authored text, not replacement quest writers,
 new relationships or extra endings.

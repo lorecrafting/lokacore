@@ -146,7 +146,7 @@ The launch plan includes secure token storage, revocation/recovery handling, aut
 
 All existing top-level R labels remain stable. R12A is a subdivision, not a new release or permission to move Realm earlier. The free release requires account/progress evidence as well as R10/R12 game/device evidence; R13 still gates paid commerce.
 
-The governing scenario family is [ACCOUNT-01 through ACCOUNT-12](15-acceptance-scenarios.md#account-and-prologue-progress-acceptance). The specification-model tests exercise policy, receipt and queue invariants only. Production authentication, real storage transactions/races, devices, privacy workflows and live Realm admission require separate implementation evidence.
+The governing scenario family is [ACCOUNT-01 through ACCOUNT-12](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/archive/spec/15-acceptance-scenarios.md#account-and-prologue-progress-acceptance). The specification-model tests exercise policy, receipt and queue invariants only. Production authentication, real storage transactions/races, devices, privacy workflows and live Realm admission require separate implementation evidence.
 
 ## 11. Restored and forked run provenance
 

@@ -1,4 +1,4 @@
-// C row Pages, Item (design-input-batch-4-2026-10-09.md 1); routes: stories/routes.ts.
+// C row Pages, Item; routes: stories/routes.ts.
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { InsidePage, Item, ThingPage } from '../book/Menu.tsx';
 import { ItemDetails } from '../book/skills.tsx';

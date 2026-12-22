@@ -1,4 +1,4 @@
-// C row Pages, Notices (design-input-batch-4-2026-10-09.md 1); routes: stories/routes.ts.
+// C row Pages, Notices; routes: stories/routes.ts.
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { NoticePage } from '../book/notices.tsx';
 import { DreamResume } from '../book/DreamPage.tsx';

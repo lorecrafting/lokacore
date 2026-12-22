@@ -36,4 +36,4 @@ checker can verify these quotes against the chat.
    [Workflow](../../WORKFLOW.md) step 7 updated.
    Amended 2026-09-30: what stays open after fix round 2 goes up the escalation ladder before
    the owner ([autonomy decision](owner-decision-autonomy-2026-09-30.md)); the Astra relays were
-   dropped by the [review-flow decision](owner-decisions-review-flow-2026-09-30.md).
+   dropped by the [review-flow decision](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/archive/decisions/owner-decisions-review-flow-2026-09-30.md).

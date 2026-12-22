@@ -20,7 +20,7 @@ advancement. The existing target of about72 real seconds per game hour comes fro
 [earlier time-model decision](owner-decision-untimed-lantern-2026-10-02.md); it is not newly verified
 LegendMUD timing and is not a running clock already installed in the mobile proof.
 
-The [mechanics proposal](../design/provisional-story-mechanics.md#1-time-and-combat-pacing)
+The [mechanics proposal](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/design/provisional-story-mechanics.md#1-time-and-combat-pacing)
 uses one clock for combat rounds, recovery ticks, scheduled events and temporary death penalties.
 Its individual timings remain proposed. The later [background-time decision](owner-decision-background-time-2026-10-03.md)
 supersedes background pausing: background elapsed time applies to the same clock and mechanics.

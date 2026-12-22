@@ -39,5 +39,5 @@ records for polish and toolbox PRs.
 
 Supersedes items 1 to 3 of the [2026-10-08 pre-production gate](owner-decision-preproduction-gate-2026-10-08.md)
 (its nightly, admin and review rules stand) and the
-[hosted CI for toolbox branches record](owner-decision-hosted-ci-toolbox-2026-10-09.md), whose gate
+[hosted CI for toolbox branches record](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/decisions/owner-decision-hosted-ci-toolbox-2026-10-09.md), whose gate
 now applies to every branch.

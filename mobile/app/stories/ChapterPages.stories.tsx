@@ -1,4 +1,4 @@
-// C row Pages, Chapter title, Scene(design-input-batch-4-2026-10-09.md 1); routes: stories/routes.ts.
+// C row Pages, Chapter title, Scene; routes: stories/routes.ts.
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { expect, fn } from 'storybook/test';
 import { ChapterPage } from '../book/sections.tsx';

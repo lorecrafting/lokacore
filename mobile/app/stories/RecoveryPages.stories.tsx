@@ -1,4 +1,4 @@
-// C row Pages, Recovery (design-input-batch-4-2026-10-09.md 1): shell states, hand props over the
+// C row Pages, Recovery: shell states, hand props over the
 // first room's view; SaveError has no game.
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { fn } from 'storybook/test';

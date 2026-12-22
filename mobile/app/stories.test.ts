@@ -1,4 +1,4 @@
-// E5 (storybook-plan-2026-10-08.md): the committed page-story views and live-story saves are what
+// E5: the committed page-story views and live-story saves are what
 // `npm run stories:views` writes now; a route, presenter or rule change that alters one fails here.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';

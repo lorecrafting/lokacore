@@ -17,7 +17,7 @@ Worldbuilding subproject (Beads loka-ikch): the [stub tree](../worldbuilding/REA
   conformance cartridge (its [14](../archive/spec/14-implementation-plan.md) section),
   Builder API [§R11](../archive/spec/14-implementation-plan.md#r11--builder-api-v1-and-script-surface-generalization);
   specs [08](../archive/spec/08-builder-api-ai-factory.md), [09](../archive/spec/09-cartridge-lab-certification.md).
-- [E1 certification](e1-certification.md) is rebuilt with the real chapter; the full Lab remains future work.
+- [E1 certification](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/system/e1-certification.md) is rebuilt with the real chapter; the full Lab remains future work.
 - YAML source after JSON ([record](../archive/decisions/owner-decisions-r4-2026-09-25.md)); downloadable
   content after the store-policy review ([PREP-03](../archive/decisions/owner-decision-prep-03-2026-09-24.md)).
 

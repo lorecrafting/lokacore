@@ -1,6 +1,6 @@
 # PM decision: M1-A elapsed authority contract — 2026-10-04
 
-Under the [owner delegation](owner-decision-autonomous-mechanics-2026-10-03.md) and [adopted mechanics plan](pm-decision-mechanics-continuation-plan-2026-10-03.md), the PM selects this additive M1-A contract. These are PM choices, not exact owner preferences.
+Under the [owner delegation](owner-decision-autonomous-mechanics-2026-10-03.md) and [adopted mechanics plan](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/decisions/pm-decision-mechanics-continuation-plan-2026-10-03.md), the PM selects this additive M1-A contract. These are PM choices, not exact owner preferences.
 
 - `manifest.time_policy = {profile: "real_elapsed", rate: positive safe integer}` opts into elapsed logical seconds per real second. Absence retains frozen legacy `play_time`. An elapsed manifest requires kernel API `at_least >= 1.1` and `schedule@1`; the installed kernel API becomes 1.1. Existing fixture locks, durations and hashes stay unchanged.
 - Schedule owns authority-only `elapsed {actor_id, run_id, from, until}`. Its CommandId is UUIDv8 over canonical `["loka-elapsed-command-v1", run_id, world_context_id, from, until]`, using the existing IdSource SHA-256/version/variant algorithm. `run_id` is durable save identity, never session or physical authority placement. No World field is added.

@@ -24,4 +24,11 @@ codify it and put in design guides if not already, and please repeat that you kn
   removal (`loka-x6t.125`), both 2026-10-23.
 - Spec: [Book UI, Room page anatomy](../system/book-ui.md#room-page-anatomy).
 
-The batch that built it, with the owner's words: [room fixtures](../briefs/room-fixtures/README.md).
+The owner's words for the batch that built it (same session, quoted):
+
+- Actions: "we shouldn't have impromptu actions like that, yet, in the world main pane. If we want to gather sometime it
+  shoudl be an item, or a furtniture fixture in the roomd escription, adn they have to click in to the detail page before
+  they can do an action on it, like 'gather' or 'harvest'"; "wait no random one off room actions, unless its on a
+  description room fixture/furniture, or npc/pc and item". Chop wood: "nah keep chop wood".
+- Asides: "What are asides, we should get rid of asides, and if we want more 'depth' in the room it has to be in the
+  descrioption as a clickable fixtgure or 'furnitre'".

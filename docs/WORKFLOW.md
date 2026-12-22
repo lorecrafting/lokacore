@@ -154,6 +154,8 @@ PM, developer, reviewer and designer alike. Each line is a fact about this machi
 
 ## Token hygiene
 
+- Never reread a document already in your context because another link names it; reopen only the part that changed or
+  was cut short.
 - Big outputs stay out of every agent's context: send logs and check output to a file and read the failing
   lines. Diffs are read per file or hunk, never by tail.
 - Mutants: a full-suite sweep runs only at release-candidate certification and the E3 gate on that candidate.

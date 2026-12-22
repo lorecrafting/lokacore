@@ -219,7 +219,7 @@ at `997a7a8` on GitHub. Nothing else changed. `rewrites` counts changed links.
 | [spec/10-mobile-commerce-release.md](../archive/spec/10-mobile-commerce-release.md) | `docs/rewrite-v3/10-mobile-commerce-release.md` | `e78bf9dfbf19719081bb84c00e42d810ae4718ff3cb27028cb5f50cc0f701e4b` | 0 |
 | [spec/11-security-observability-operations.md](../archive/spec/11-security-observability-operations.md) | `docs/rewrite-v3/11-security-observability-operations.md` | `140d7a93110f84f295b9f3697b9188635551f75f210ef2484bdc2a734ff22831` | 0 |
 | [spec/14-implementation-plan.md](../archive/spec/14-implementation-plan.md) | `docs/rewrite-v3/14-implementation-plan.md` | `0578fd7404b59a3c37819ebd4edc5fae75fda413431076d03e1b75b234c865e4` | 1 |
-| [spec/15-acceptance-scenarios.md](../archive/spec/15-acceptance-scenarios.md) | `docs/rewrite-v3/15-acceptance-scenarios.md` | `104e66dcebb6639394386e3487af61b382ee563501d6876b74ea8540aeef2436` | 0 |
+| [spec/15-acceptance-scenarios.md](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/archive/spec/15-acceptance-scenarios.md) | `docs/rewrite-v3/15-acceptance-scenarios.md` | `104e66dcebb6639394386e3487af61b382ee563501d6876b74ea8540aeef2436` | 0 |
 | [spec/16-decision-register.md](../archive/spec/16-decision-register.md) | `docs/rewrite-v3/16-decision-register.md` | `e949d65e3e5ce8d9a17b7b2734451e3f0ef3d4d8c8a8c8ab13f3db91965c460d` | 0 |
 | [spec/19-quest-sharing-instancing-capacity.md](../archive/spec/19-quest-sharing-instancing-capacity.md) | `docs/rewrite-v3/19-quest-sharing-instancing-capacity.md` | `f6e597fd7ebc1d3410e43cba3b9df1a8d870a42f73b1794ad8d029b105ed5bb5` | 0 |
 | [spec/21-composable-world-primitives.md](../archive/spec/21-composable-world-primitives.md) | `docs/rewrite-v3/21-composable-world-primitives.md` | `959d2b9ba411cb2c03fb6a4c022a1e17ea611471d65c2a3f59582795b1a63164` | 0 |
@@ -241,4 +241,4 @@ at `997a7a8` on GitHub. Nothing else changed. `rewrites` counts changed links.
 | [spec/pre-release-proof.md](../archive/spec/pre-release-proof.md) | `docs/rewrite-v3/pre-release-proof.md` | `b41d8689ae4207d56e494354a5ceca2beb9835bfb74d9e973dd021434ecd9e4a` | 0 |
 | [spec/r1-acceptance-envelope.md](../archive/spec/r1-acceptance-envelope.md) | `docs/rewrite-v3/r1-acceptance-envelope.md` | `11a81f8e4ce4d9c8d4614e08a99469c4f28d086452c87015066516a2889dd5f6` | 1 |
 | [spec/release-scope.json](release-scope.json) | `docs/rewrite-v3/release-scope.json` | `3e44ad12522f06d5af470ea1c77651df37c11a2bee6f2808c04534ce1accdbd9` | 0 |
-| [spec/release-scope.md](release-scope.md) | `docs/rewrite-v3/release-scope.md` | `25a49818a6fde1d21a5953d9d6d4e0a7903cac14259cce57c4c05280111ba51d` | 0 |
+| [spec/release-scope.md](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/spec/release-scope.md) | `docs/rewrite-v3/release-scope.md` | `25a49818a6fde1d21a5953d9d6d4e0a7903cac14259cce57c4c05280111ba51d` | 0 |

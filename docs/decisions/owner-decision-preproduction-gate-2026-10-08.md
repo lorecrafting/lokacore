@@ -29,6 +29,6 @@ recommendation below:
 6. The admin backdoor stays: the owner, or the PM when the owner asks or for status-only commits,
    may push to `main` or merge directly, never for unreviewed code or past a red check.
 
-Supersedes the [required-checks merge decision](owner-decision-required-checks-merge-2026-10-08.md)
+Supersedes the [required-checks merge decision](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/decisions/owner-decision-required-checks-merge-2026-10-08.md)
 and the CI-green-before-review part of [workflow step 4](../PM.md#loop). Review, exact-head
 and owner-reserved rules are unchanged.
