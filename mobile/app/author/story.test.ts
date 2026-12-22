@@ -473,7 +473,7 @@ test('a typed title is kept with the sheets’ drafts until the story shows it',
   }
 });
 
-// Breaks: Add beat takes the removed beat's number again, and Retitle on it sends the old beat's typed title.
+// Breaks: Add beat takes the removed beat's number again, and Retitle sends the old one's typed title (or a removed part's).
 test('a removed beat leaves no typed title', async () => {
   const { drafts } = await import('./build/formwrite.ts');
   await press('1  Meet Nell');
@@ -481,6 +481,10 @@ test('a removed beat leaves no typed title', async () => {
   assert.ok([...drafts.values()].includes('Gone beat'));
   await press('Remove');
   assert.ok(![...drafts.values()].includes('Gone beat'));
+  type('title', 'Gone with its part');
+  await press('Part 1  Arrival');
+  await press('Remove');
+  assert.ok(![...drafts.values()].includes('Gone with its part'));
 });
 
 test('Seeds, opened, offers no Retitle or Remove', async () => {

@@ -187,6 +187,8 @@ function partActs(r: L.Row, s: L.Story) {
     // ponytail: open/shut folds keep their ids (looks only); shift them if authors notice
     numbers.clear();
     [...drafts.keys()].filter((k) => k.startsWith(title('part:'))).forEach((k) => drafts.delete(k));
+    for (const b of L.outlineOf(s)?.beats ?? [])
+      b.part === part && drafts.delete(title(`beat:${b.n}`));
   };
   return [
     <View key="edit" style={row}>
