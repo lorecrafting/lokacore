@@ -214,7 +214,7 @@ test("the room's title has one line per hidden thing, with its reason; the Room 
   assert.equal(top(), 'def:actions/dig.json');
   button('Back')?.props.onPress();
   button('Back')?.props.onPress();
-  button('✎ Build').props.onPress(); // Build off
+  button('✎').props.onPress(); // Build off
   assert.deepEqual(ghosts(), [], 'a ghost out of Build');
   button('Build').props.onPress();
 });
@@ -266,7 +266,7 @@ test("in Build each thing's room line draws after its sentence and edits in plac
   delete overlay['npc.bram.room'];
   assert.deepEqual([part, partTilde], ['[Bram] waits by ~ the rope., edit', false]);
 
-  button('✎ Build').props.onPress(); // Build off: the player's Book
+  button('✎').props.onPress(); // Build off: the player's Book
   const out = [words(BRAM_AT.words), words('A [brass lantern] sits on a coil of rope.')]; // the Book's own sentence carries no brackets
   button('Build').props.onPress();
   assert.deepEqual(out, [false, false], 'a room line drawn out of Build');

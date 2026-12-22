@@ -1,4 +1,4 @@
-// size: allow 624, the strip, sheets, Checks count, timing and keep-my-place cases share one mocked Build module state
+// size: allow 628, the strip, sheets, Checks count, timing and keep-my-place cases share one mocked Build module state
 // Build mode (docs/system/book-ui.md#author-mode; slice 1.2): the toggle leaves the game alone,
 // and the builder state a compile's reload restores. The auto-hold: hold.test.ts.
 import assert from 'node:assert/strict';
@@ -61,7 +61,11 @@ test('the Build switch changes no game state; the strip says what the Hold parks
     assert.ok(
       place('Checks') > 0 && place('Checks') < strip.findIndex((n) => n.props?.['aria-live']),
     );
-    assert.equal(label(), '✎ Build', 'Build on shown by colour alone (WCAG 1.4.1)');
+    // Breaks (loka-4ndk5): a status in the strip's row, which would push the page down under a finger.
+    const hung = strip.filter((n) => n.props?.style?.position === 'absolute');
+    const news = hung.flatMap((n) => nodes(n.props.children));
+    assert.ok(strip.filter((n) => n.props?.['aria-live']).every((n) => news.includes(n)));
+    assert.equal(label(), '✎', 'Build on shown by colour alone (WCAG 1.4.1)');
     keep(s, { on: true, sheets: ['stand-in'], scroll: 40 });
     toggle();
     assert.deepEqual([host.game.view(), tables(), s.others()], before);

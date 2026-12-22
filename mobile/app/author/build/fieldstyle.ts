@@ -14,7 +14,7 @@ export const CAPTION = { ...type.label, color: ink('dim') };
 export const RULED = {
   minHeight: size.touch, // mutate-skip: layout
   borderBottomWidth: size.rule, // mutate-skip: layout
-  borderColor: ink('action'), // mutate-skip: layout
+  borderColor: ink('dim'), // mutate-skip: layout
 };
 /** Build's in-place field on a Book line: the line's own height, so opening it reflows nothing. */
 export const FIELD = {

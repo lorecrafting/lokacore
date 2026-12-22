@@ -44,7 +44,7 @@ export const glyph = (
     <Text
       style={{
         ...type.control,
-        color: ink(run ? 'action' : 'dim'),
+        color: ink(run ? 'fg' : 'dim'),
         transform: [{ translateY: g.drop ?? 0 }],
       }}
     >

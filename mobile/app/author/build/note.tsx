@@ -5,9 +5,9 @@ import { type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 
 /** A field's description: a dim sentence under its name, wrapped whole. */
-export const note = (about?: string, picked?: boolean) =>
+export const note = (about?: string) =>
   about ? (
-    <Text key="a" style={{ ...type.small, color: ink(picked ? 'bg' : 'dim') }}>
+    <Text key="a" style={{ ...type.small, color: ink('dim') }}>
       {about}
     </Text>
   ) : null;

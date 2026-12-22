@@ -5,11 +5,12 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { focusTitle } from '../../book/title.ts';
 import { motion, size, space, type } from '../../book/tokens.ts';
 import { ink, type Builder } from './build.ts';
-import { hint, note } from './note.tsx';
+import { act, greyed, main, pressing, rare, tabbed } from './act.tsx';
 import { openSource } from './source.ts';
 import { CONTROL, DOCK, Grip, usePane } from './pane.tsx';
 
 const WORDS = { close: 'Back', shut: 'Close' };
+export { act, greyed, main, pressing, rare, tabbed };
 export { CONTROL, DOCK }; // pane.tsx's: a control's touch target; where a sheet docks, and how wide
 
 /** Sheet kinds by the id's head (`room:cellar` is `room` with `cellar`); `back`, the id Back shows
@@ -43,71 +44,6 @@ const titled = (id: string) => {
   return s?.title(arg) ?? id;
 };
 
-// the current pick: Map's selected box, the action fill with its words in the background colour
-const INSET = space.sm; // mutate-skip: layout only (the fill's inset)
-const PICKED = { ...CONTROL, backgroundColor: ink('action'), paddingHorizontal: INSET };
-/** The label of the act whose press is running: `run` names the Undo chip by it (roomedit.tsx). */
-export let pressing = '';
-// a long name (a file path) breaks where it would overflow the sheet, never past its edge (loka-hcnlh.68)
-const WRAP = { wordBreak: 'break-word' } as object;
-export const act = (
-  label: string,
-  run: () => void,
-  expanded?: boolean,
-  key = label,
-  selected?: boolean,
-  about?: string, // a field's schema description, beneath its name (form.tsx `about`)
-) => {
-  const name = (
-    <Text key="n" style={{ ...type.control, ...WRAP, color: ink(selected ? 'bg' : 'action') }}>
-      {label}
-    </Text>
-  );
-  // one child without a description: tests and callers read `children.props` of a plain button
-  return (
-    <Pressable
-      key={key}
-      accessibilityRole="button"
-      {...hint(label, about)}
-      accessibilityState={
-        expanded === undefined && selected === undefined
-          ? undefined
-          : {
-              ...(expanded !== undefined && { expanded }),
-              ...(selected !== undefined && { selected }),
-            }
-      }
-      onPress={() => void ((pressing = label), run(), (pressing = ''))} // a write started later is unnamed
-      style={selected ? PICKED : CONTROL}
-    >
-      {about ? [name, note(about, selected)] : name}
-    </Pressable>
-  );
-};
-
-/** A control that cannot act yet, dim with why; pressable only given `run` (a greyed Mechanics row of Add… turns one on). */
-export const greyed = (
-  label: string,
-  why: string,
-  key: string,
-  run?: () => void,
-  about?: string, // as `act`'s, beneath the reason
-) => (
-  <Pressable
-    key={key}
-    accessibilityRole="button"
-    {...hint(`${label}, ${why}`, about)}
-    accessibilityState={{ disabled: !run }}
-    disabled={!run}
-    onPress={run}
-    style={CONTROL}
-  >
-    <Text style={{ ...type.control, color: ink('dim') }}>{label}</Text>
-    <Text style={{ ...type.label, color: ink(run ? 'action' : 'dim') }}>{why}</Text>
-    {note(about)}
-  </Pressable>
-);
-
 const foot = (file?: string) => (file ? <Foot key="source" file={file} /> : null);
 type Stack = { open: Builder; saved: (next: Builder) => void };
 /** The source footer: the path, a button that opens it in the owner's editor; a refusal under it
@@ -122,7 +58,7 @@ export function Foot({ file }: { file: string }) {
         onPress={() => (say(''), void openSource({ file }).then(say))}
         style={CONTROL}
       >
-        <Text style={{ ...type.small, color: ink('action') }}>{file}</Text>
+        <Text style={{ ...type.small, color: ink('dim') }}>{file}</Text>
       </Pressable>
       <Text aria-live="polite" style={{ ...type.small, color: ink('warning') }}>
         {note}
@@ -199,9 +135,9 @@ export function Frame({ open, saved, back, close }: Framed) {
     >
       {docked ? edge : <Grip full={full} grow={grow} back={back} />}
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md }}>
-        {act(WORDS.close, back)}
+        {tabbed(WORDS.close, back)}
         {crumbs(titles.slice(0, -1))}
-        {act(WORDS.shut, close)}
+        {tabbed(WORDS.shut, close)}
       </View>
       <Text
         key={ids.at(-1)} // a new top sheet mounts a new title, which takes the focus
@@ -237,7 +173,7 @@ export function Column({ open, saved, close, held }: Column) {
       ]}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md }}>
-        {act(WORDS.shut, close)}
+        {tabbed(WORDS.shut, close)}
       </View>
       <Text
         ref={focusTitle}

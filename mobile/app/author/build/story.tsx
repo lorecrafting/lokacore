@@ -13,7 +13,7 @@ import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { known } from './room.tsx';
 import { ed, inRow, refusal, row, run } from './roomedit.tsx';
-import { act, sheets } from './sheet.tsx';
+import { act, sheets, rare } from './sheet.tsx';
 
 const WORDS = {
   unwritten: (n = 0) => (n ? `${n} unwritten` : 'unwritten'), // never `~` (ruling 9)
@@ -150,7 +150,7 @@ function beatActs(r: L.Row, s: L.Story) {
         WORDS.retitle,
         () => void run(() => ed.titleBeat(part, r.n!, titles.get(r.id) ?? r.label)),
       )}
-      {act(WORDS.remove, () => void run(() => ed.dropBeat(part, r.n!)))}
+      {rare(WORDS.remove, () => void run(() => ed.dropBeat(part, r.n!)))}
       {act(WORDS.knowledge, () => known.open(`knowledge:${r.n}`))}
       {act(WORDS.binds, fold, binding === r.id)}
     </View>,
@@ -187,7 +187,7 @@ function partActs(r: L.Row, s: L.Story) {
         WORDS.retitle,
         () => void run(() => ed.titlePart(part, titles.get(r.id) ?? shown ?? '')),
       )}
-      {act(WORDS.remove, () => void run(drop))}
+      {rare(WORDS.remove, () => void run(drop))}
     </View>,
   ];
 }

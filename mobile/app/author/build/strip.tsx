@@ -1,25 +1,25 @@
 // The Build strip's look (docs/system/book-ui.md#author-mode): its row, its warnings, the Build switch
 // and the keep-my-place notice; Build.tsx holds the state they draw.
-import type { ReactNode } from 'react';
+import { createElement, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { opacity, size, space, type } from '../../book/tokens.ts';
 import { ink, playsLastGood, refusal, said } from './build.ts';
 import { nameOf } from './refs.ts';
 import { known } from './room.tsx';
 import type { Message } from '../live.ts';
-import { act, CONTROL } from './sheet.tsx';
+import { act, CONTROL, tabbed } from './sheet.tsx';
 import type { Place } from './Build.tsx';
 
 const WORDS = {
   build: 'Build',
-  on: '✎ Build',
+  on: '✎',
   drop: 'Drop the rest',
   back: 'Back to checkpoint',
   room: 'Start in this room',
   lastGood: 'Playing the last good build',
   building: 'Building…',
 };
-export const STRIP = {
+const STRIP = {
   minHeight: size.touch,
   flexDirection: 'row',
   alignItems: 'center',
@@ -30,7 +30,37 @@ export const STRIP = {
   paddingRight: `max(${space.md}px, env(safe-area-inset-right))` as never,
   borderBottomWidth: size.rule,
 } as const;
-export const TOP = { paddingTop: 'env(safe-area-inset-top)' as never }; // the top strip only, not the Notice under it
+/** The top strip only, not the Notice under it: one row, over the Book so its news can hang below. */
+export const BAR = {
+  ...STRIP,
+  backgroundColor: ink('bg'),
+  borderColor: ink('line'),
+  flexWrap: 'nowrap',
+  gap: space.sm,
+  zIndex: 1,
+  paddingTop: 'env(safe-area-inset-top)' as never,
+} as const;
+const NEWS = {
+  position: 'absolute',
+  top: '100%',
+  right: 0,
+  maxWidth: '100%',
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  columnGap: space.md,
+  paddingHorizontal: space.md,
+  backgroundColor: ink('bg'),
+} as const;
+/** What comes and goes: under the strip's right end, over the page, taking no room (loka-4ndk5: a page that
+ * moves loses the press on it). */
+export const news = (...items: ReactNode[]) => createElement(View, { style: NEWS }, ...items);
+/** Undo's own place at the strip's right end, kept while there is nothing to undo; ink, as it can be pressed now. */
+export const undoing = (label: string | undefined, press: () => void) => (
+  <View key="undo" style={{ marginLeft: 'auto', flexShrink: 1, minWidth: size.touch }}>
+    {label ? act(label, press, undefined, label, undefined, undefined, 'undo') : null}
+  </View>
+);
 export const warn = (text: ReactNode) => (
   <Text aria-live="polite" style={{ ...type.small, color: ink('warning') }}>
     {text}
@@ -40,7 +70,7 @@ export const warn = (text: ReactNode) => (
 export const lastGood = (m: Pick<Message, 'diagnostics' | 'kept'>) =>
   playsLastGood(m) && warn(WORDS.lastGood);
 /** A gesture's compile not yet answered (audit F3.5): `Building…`, and the old page dimmed under it. */
-export const building = (on: boolean) => (on ? WORDS.building : '');
+export const busy = (on: boolean) => (on ? WORDS.building : '');
 export const page = (on: boolean) => [PAGE, on && DIM];
 const PAGE = { flex: 1 }; // mutate-skip: layout
 const DIM = { opacity: opacity.disabled };

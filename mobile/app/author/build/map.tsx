@@ -254,7 +254,7 @@ function plusses(s: Seen) {
             height: cell,
           }}
         >
-          <Text style={{ ...type.control, color: ink('action') }}>{WORDS.plus}</Text>
+          <Text style={{ ...type.control, color: ink('fg') }}>{WORDS.plus}</Text>
         </Pressable>
       );
     });

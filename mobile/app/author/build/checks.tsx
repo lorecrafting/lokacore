@@ -48,7 +48,7 @@ export function checked(heard: Message & Said, api: Api, close: () => void, redr
             }}
             style={LINK}
           >
-            <Text style={{ ...type.small, color: ink('action') }}>{c.label}</Text>
+            <Text style={{ ...type.small, color: ink('fg') }}>{c.label}</Text>
           </Pressable>
         ) : (
           <Text key={i} style={{ ...type.small, color: ink('fg'), padding: space.md }}>
@@ -95,7 +95,7 @@ const fileRows = ({ file, placeholders }: Todo) => {
   const name = fileName(own, known.files, known.story, known.rooms);
   const link = (key: string, label: string, run: () => void) => (
     <Pressable key={key} accessibilityRole="link" onPress={run} style={LINK}>
-      <Text style={{ ...type.small, color: ink('action') }}>{label}</Text>
+      <Text style={{ ...type.small, color: ink('fg') }}>{label}</Text>
     </Pressable>
   );
   return [

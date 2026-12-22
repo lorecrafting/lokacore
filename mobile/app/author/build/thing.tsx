@@ -13,7 +13,7 @@ import { known, pen } from './room.tsx';
 import { ed, foot, io, keptOpen, refusal, row, run } from './roomedit.tsx';
 import { nameOf, ordered } from './refs.ts';
 import { field } from './world.tsx';
-import { act, sheets } from './sheet.tsx';
+import { act, sheets, rare } from './sheet.tsx';
 import { turned } from './choices.tsx';
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
 import { aimAt, id, opened, unaim, type At } from './formwrite.ts';
@@ -109,7 +109,7 @@ function body(dir: Dir, key: string) {
     >{`${WORDS.holder[now.kind] ?? now.kind} · ${now.key === undefined ? '' : named(now.kind, String(now.key))}`}</Text>,
     now.kind === 'template' ? null : holderForm(dir, key, file, now),
     <View key="acts" style={row}>
-      {now.key === undefined ? null : act(WORDS.unput, () => void run(() => ed.unput(file, dir)))}
+      {now.key === undefined ? null : rare(WORDS.unput, () => void run(() => ed.unput(file, dir)))}
       {dir === 'npcs' ? act(WORDS.dialogue, () => talk(key), undefined, `dialogue ${key}`) : null}
       {dir === 'npcs' ? act(WORDS.shop, () => shop(key), undefined, `shop ${key}`) : null}
       {act(WORDS.fields, () => known.open(`def:${file}`))}

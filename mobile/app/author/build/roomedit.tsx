@@ -21,7 +21,7 @@ import { hold, question } from './hold.ts';
 import { referredBy } from './find.tsx';
 import { strip } from './source.ts';
 import { stem } from './refs.ts';
-import { act, greyed, pressing } from './sheet.tsx';
+import { act, greyed, pressing, main, rare } from './sheet.tsx';
 
 // placeholders: the owner writes these words
 const WORDS = {
@@ -290,7 +290,7 @@ export function foot(key: string, file: string | undefined, shut: string, refs?:
     return (
       <View key="foot" style={row}>
         <Text style={inRow}>{WORDS.also(files)}</Text>
-        {act(WORDS.yes, say(true))}
+        {main(WORDS.yes, say(true))}
         {act(WORDS.no, say(false))}
       </View>
     );
@@ -302,7 +302,7 @@ export function foot(key: string, file: string | undefined, shut: string, refs?:
     <View key="foot" style={{ ...row, columnGap: space.page }}>
       {refs
         ? greyed(WORDS.drop(key), WORDS.refs(refs), 'drop', press)
-        : act(WORDS.drop(key, refs), press)}
+        : rare(WORDS.drop(key, refs), press)}
       {refs && file ? referredBy(file) : null}
     </View>
   );

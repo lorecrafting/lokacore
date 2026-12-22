@@ -3,7 +3,7 @@
 import type { MapRoom } from '../../../../kernel/ts/play/map.ts';
 import { BACK, freeKey } from '../../../../kernel/ts/play/mapedit.ts';
 import { ed, run, type Node } from './roomedit.tsx';
-import { act, greyed } from './sheet.tsx';
+import { act, greyed, rare } from './sheet.tsx';
 
 // placeholders: the owner writes these words
 const WORDS = {
@@ -36,6 +36,6 @@ export const exitActs = (r: MapRoom, dir: string, rooms: MapRoom[], nodes: Node[
     bar(WORDS.door, false),
     bar(WORDS.lock, true),
     act(WORDS.oneWay, () => void run(() => ed.oneWay(r, dir, rooms))),
-    act(WORDS.unlink, () => void run(() => ed.unlink(r, dir, rooms))),
+    rare(WORDS.unlink, () => void run(() => ed.unlink(r, dir, rooms))),
   ];
 };

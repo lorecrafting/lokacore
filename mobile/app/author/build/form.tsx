@@ -59,7 +59,7 @@ export const INPUT = {
   minWidth: 0, // mutate-skip: layout; a row may shrink the field below its own width, to the docked sheet's
   minHeight: size.touch, // mutate-skip: layout; a touch target (audit F13.3)
   borderBottomWidth: size.rule, // mutate-skip: layout
-  borderColor: ink('action'), // mutate-skip: layout
+  borderColor: ink('dim'), // mutate-skip: layout
 }; // mutate-skip: layout; ruled as the Room sheet's Move field
 
 /** `value` at `path` drawn as `node` says. */

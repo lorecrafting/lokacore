@@ -10,7 +10,7 @@ import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { known } from './room.tsx';
 import { inRow, io, refusal, row, run } from './roomedit.tsx';
-import { act, sheets } from './sheet.tsx';
+import { act, sheets, tabbed } from './sheet.tsx';
 import { load } from './generic.tsx';
 import { goTo, storyRows } from './story.tsx';
 import { WORDS as WORLD, worldRows } from './worldtab.tsx';
@@ -70,11 +70,10 @@ sheets.contents = {
   body: () => [
     <View key="tabs" style={row}>
       {WORDS.tabs.map((t) =>
-        act(
+        tabbed(
           t,
           () => ((tab = t), globalThis.localStorage?.setItem(TAB, t), known.redraw()),
           undefined,
-          t,
           tab === t,
         ),
       )}

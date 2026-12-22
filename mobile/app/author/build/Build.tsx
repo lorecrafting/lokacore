@@ -34,9 +34,9 @@ import { WORDS as RECENT } from './recent.tsx';
 import { undo as putBackIds } from '../../../../kernel/ts/play/mapedit.ts';
 import { compiled, io, onSaved, onWrite, refused, run, running, working } from './roomedit.tsx';
 import { checked, reheard, unrefuse } from './checks.tsx';
-import { act, Column, DOCK, Frame, parts, sheets, stack, stepBack } from './sheet.tsx';
+import { act, Column, DOCK, Frame, parts, sheets, stack, stepBack, tabbed } from './sheet.tsx';
 import { strip } from './source.ts';
-import { building, buildSwitch, lastGood, page, Notice, STRIP, TOP, warn } from './strip.tsx';
+import { BAR, busy, buildSwitch, lastGood, news, page, Notice, undoing, warn } from './strip.tsx';
 export { Sheet, sheets } from './sheet.tsx';
 export { drawn, unsee } from './seeas.tsx';
 export { updated } from './tools.tsx';
@@ -214,11 +214,10 @@ function column() {
   if (!open) notebookChip?.focus?.();
 }
 const CHIP = { ref: (el: typeof notebookChip) => void (notebookChip = el) } as object;
-const columnChip = (on: boolean) =>
-  cloneElement(act(CONTENTS.contents, column, on, undefined, on), CHIP);
+const columnChip = (on: boolean) => cloneElement(tabbed(CONTENTS.contents, column, on, on), CHIP);
 /** A strip chip that opens sheet `id`, or closes it when it is the top sheet. */
 const pad = (label: string, id: string, top?: string) =>
-  act(label, () => (top === id ? back(id) : open(id)), top === id);
+  tabbed(label, () => (top === id ? back(id) : open(id)), top === id);
 /** Add, Notebook (a column chip when wide, else a sheet chip), Map and Checks. */
 const sheetChips = (wide: boolean, top?: string) => (
   <>
@@ -228,7 +227,6 @@ const sheetChips = (wide: boolean, top?: string) => (
       : cloneElement(pad(CONTENTS.contents, 'contents', top), CHIP)}
     {pad(MAP.map, 'map', top)}
     {pad(count(heard), 'checks', top)}
-    {lastGood(heard)}
   </>
 );
 const scrolled = (n: Builder) => set({ ...builder, scroll: n.scroll }); // the stack's, not the column's
@@ -256,7 +254,8 @@ function useWide() {
   });
   return wide;
 }
-/** The strip at `size.touch`: Build, Add, Notebook, Map, Checks, then what comes and goes, so it moves none of them. */
+/** The strip at `size.touch`: Build, Add, Notebook, Map, Checks, then Undo at the right
+ * end. What comes and goes hangs under it, over the Book, so it moves nothing. */
 export function Strip({ children }: { children: ReactNode }) {
   const [, redraw] = useState({});
   redrawStrip = strip.redraw = () => redraw({});
@@ -265,16 +264,18 @@ export function Strip({ children }: { children: ReactNode }) {
   const top = builder.sheets?.at(-1);
   return (
     <View style={{ flex: 1 }} /* mutate-skip: layout */>
-      <View style={{ ...STRIP, ...TOP, backgroundColor: ink('bg'), borderColor: ink('line') }}>
+      <View style={BAR}>
         {buildSwitch(builder.on, () => (builder.on && leave(), change(toggled(builder))))}
         {builder.on ? sheetChips(wide, top) : null}
-        {undo ? act(WORDS.undo(undo), () => void putBack(undo!)) : null}
-        {chip()}
-        {warn(heard.held && heard.pending && !running() ? WORDS.held : building(working()))}
-        {notBack ? warn(RECENT.notUndone(notBack.file)) : null}
-        {stopped ? warn(stopped) : null}
-        {notBack ? act(WORDS.source, openBack) : null}
-        {strip.note ? warn(strip.note) : null}
+        {undoing(undo && WORDS.undo(undo), () => void putBack(undo!))}
+        {news(
+          builder.on && lastGood(heard),
+          chip(),
+          warn(heard.held && heard.pending && !running() ? WORDS.held : busy(working())),
+          notBack && warn(RECENT.notUndone(notBack.file)),
+          notBack && act(WORDS.source, openBack),
+          ...[stopped, strip.note].map((t) => t && warn(t)),
+        )}
       </View>
       <Notice placed={placed} room={builder.room} />
       <View

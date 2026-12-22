@@ -251,7 +251,7 @@ test('an unwritten link is a blank captioned line that still plays, in Build and
   assert.equal(on.props.children.props.children, 'name', 'the caption, no `~`');
   assert.equal(on.props.accessibilityLabel, 'Unwritten name, open');
   assert.ok(on.props.style.flat().some((s: any) => s?.borderBottomWidth)); // ruled
-  button('✎ Build').props.onPress(); // Build off
+  button('✎').props.onPress(); // Build off
   const off = link(page('A [~](hearth) smokes.'));
   button('Build').props.onPress();
   assert.equal(off.props.children.props.children, 'name', 'out of Build too: the caption, no `~`');
@@ -388,7 +388,7 @@ test('Checks: the badge opens the list, each row goes to its line', async () => 
   );
   seen.delete('Loft');
   button('Checks 4').props.onPress();
-  button('✎ Build').props.onPress(); // Build off
+  button('✎').props.onPress(); // Build off
   assert.equal(button(BADGE), undefined, 'the badge shows outside Build');
   button('Build').props.onPress();
   build.hear({ text: {}, said: [] });

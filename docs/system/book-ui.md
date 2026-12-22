@@ -997,9 +997,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   last compile refused carries Confirming's unconfirmed mark. Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
 - **Build: Undo, Checks, keep my place** (slice 1.4, [builder mode §4.1, §5](../rnd/in-game-builder-mode-2026-11-19.md)).
-  The strip wraps to more rows when its items do not fit; Build, `Add`, `Notebook`, `Map` and
-  `Checks N` fit one row on a 390-wide phone (audit F2.4), always first and in this order; a status, Undo,
-  a replay note or `Playing the last good build` comes after them, so it wraps the strip and moves none; looks:
+  The strip is one row: Build, `Add`, `Notebook`, `Map` and `Checks N`, always in this order, then Undo at its
+  right end, its name cut short where the phone has no room. A status, a replay note, `Seeing: …` or
+  `Playing the last good build` hangs under it, over the page, and moves nothing (loka-4ndk5); looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Undo** (loka-hcnlh.132). After each saved Build write a button `Undo <what>` shows on the strip
     until the next write (which takes it over) or leaving Build; `<what>` names the write
