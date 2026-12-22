@@ -1,4 +1,4 @@
-// The notebook's Numbers reader (slice 6.2b, the panel's numbers.tsx): the watcher's balancing reports
+// The notebook's Numbers reader (slice 6.2b): the watcher's balancing reports
 // over GET /__author/numbers, asked on Run. Read-only; anything unknown says so.
 import { Text, View } from 'react-native';
 import {

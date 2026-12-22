@@ -169,7 +169,7 @@ test('a reaction on a quest event counts unless that quest is repeatable', () =>
   assert.equal(reach(ring('demo@1:quest/missing'), { [once]: q() }), 11); // missing quest
 });
 
-// The panel's view of a Story: `factRows` keeps `factUsage`'s order (worst first) and its range.
+// Build's view of a Story: `factRows` keeps `factUsage`'s order (worst first) and its range.
 test('factRows keeps the sort and copies the range', () => {
   const s = { facts: rows } as unknown as Story;
   assert.deepEqual(

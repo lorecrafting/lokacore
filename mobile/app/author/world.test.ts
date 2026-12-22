@@ -442,10 +442,10 @@ async function compiled(n: typeof storyNodes, file: string, label: string) {
   return { s, input, typed, picks, said };
 }
 
-// break: the Book offers another area's item or one its area bundles (not the panel's reachable list),
+// break: the Book offers another area's item or one its area bundles (not in the reachable list),
 // a non-key leaves the field or refuses at the sheet's top, a press on another field's match drops
 // this field's blur write, or a field with no keys of its kind refuses
-test('a population corpse picks the keys the panel offers; nope stays at the field; with no items, free text', async (t) => {
+test('a population corpse picks the reachable keys; nope stays at the field; with no items, free text', async (t) => {
   t.after(
     () => ((storyFiles = {}), (storyBundled = {}), (storyNodes = [{ ref: 'r1', kind: 'room' }])),
   );
@@ -458,7 +458,7 @@ test('a population corpse picks the keys the panel offers; nope stays at the fie
     kind: ref[0] === 'r' ? 'room' : 'item',
   }));
   const f = await compiled(n, file, 'corpse');
-  // the panel's right.tsx:37 list for these files: reachable() in kernel/ts/play/world_card.ts, which world.tsx calls too
+  // the list for these files: reachable() in kernel/ts/play/world_card.ts, which world.tsx calls too
   assert.deepEqual(f.picks(['corpse']), ['i_a', 'i_top']);
   sent();
   await f.typed('nope');

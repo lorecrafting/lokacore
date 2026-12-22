@@ -1,19 +1,13 @@
 // The editor's edit model (docs/rnd/gui-editor-design-2026-11-04.md §11): ops and their undo on
-// every real cartridge source file, the refused paths, and the kind schema's verdict.
+// every real cartridge source file, and the refused paths.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { apply, change, Refused, type Op } from '../play/edit_model.ts';
-import { validator } from '../play/edit_validator.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const json = (v: unknown) => JSON.stringify(v, null, 2) + '\n';
-const schemas = (dir = join(ROOT, 'schemas/source')) =>
-  Object.fromEntries(
-    readdirSync(dir).map((f) => [f, JSON.parse(readFileSync(join(dir, f), 'utf8'))]),
-  );
-
 /** Edits that touch every undo shape the file allows: a key delete, a set over a key and a new key,
  *  an array element delete and an append. */
 function edits(doc: unknown): Op[] {
@@ -116,17 +110,4 @@ test('a path that names no field of the file is refused and changes nothing', ()
   apply(doc, { path: ['l', 2], value: 'c' });
   apply(doc, { path: ['l', 1], delete: true });
   assert.deepEqual(doc, { n: 1, l: ['a', 'c'] });
-});
-
-// Breaks: the validator answers [] for every file (an edit that breaks the schema is saved), or
-// checks against the wrong kind's schema, or takes `defs` (whose root accepts anything) for a kind.
-test("an edited file is checked against its kind's source schema", () => {
-  const valid = validator(schemas());
-  const room = { name: 'room.a.title', description: 'room.a.description', exits: {} };
-  assert.deepEqual(valid('rooms', room), []);
-  const errors = valid('rooms', { description: 'room.a.description', exits: {} });
-  assert.ok(errors.includes("/ must have required property 'name'"), errors.join('\n'));
-  assert.notDeepEqual(valid('items', room), []);
-  assert.throws(() => valid('nosuch', room), Refused);
-  assert.throws(() => valid('defs', room), Refused);
 });

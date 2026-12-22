@@ -27,7 +27,7 @@ export type Model = {
   report: { orphan_facts: { unused: string[]; write_only: string[]; read_only: string[] } };
 };
 
-const CAP = 20; // how many readers the panel lists; `more` says how many it left out
+const CAP = 20; // how many readers Build lists; `more` says how many it left out
 const key = (ref: string) => ref.slice(ref.lastIndexOf('/') + 1);
 /** `<node>#<choice>` names one choice of a dialogue, a bare ref the node's own steps (a scene's
  * `on_end`, a reaction's steps, a story point's outcome). */

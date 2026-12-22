@@ -1,4 +1,4 @@
-// The Tools tab's Worlds (slice 6.3b, the panel's world.tsx picker): GET /world's list, a press
+// The Tools tab's Worlds (slice 6.3b): GET /world's list, a press
 // switches to that world, or a new one, blank or a copy of a listed one (POST /world, worlds.ts).
 // The watcher restarts on it, so the Book waits for /world to name it, then reloads holding nothing
 // of the world left: no place, pinned start, open sheet or Undo chip (journal ids restart).

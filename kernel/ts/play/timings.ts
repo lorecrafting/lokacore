@@ -1,6 +1,6 @@
 // An edit's milliseconds against the brief's budgets (docs/design/story-tooling.md): the watcher
-// sends the last compile's Timings; the panel and the Book's builder strip judge them here. No node
-// imports, so the Book can bundle it.
+// sends the last compile's Timings; the Book's builder strip judges them here. No node imports, so
+// the Book can bundle it.
 /** One compile's milliseconds: the compile, then its push or write (a refusal: its notice). */
 export type Timings = {
   at: number;
@@ -13,9 +13,6 @@ export const BUDGET = {
   prose: 300,
   structural: 1500,
   refusal: 1000,
-  card: 100, // mutate-skip: the panel's flow budget (flow.tsx), uncalibrated
-  flowOpen: 300, // mutate-skip: the panel's flow budget (flow.tsx), uncalibrated
-  flowUpdate: 100, // mutate-skip: the panel's flow budget (flow.tsx), uncalibrated
 }; // mutate-skip: uncalibrated design value
 /** One edit's milliseconds: compile and publish, and for a structural edit the Book's load until `ready`. */
 export const total = (t: Timings, load: number) => t.compile + t.publish + load;

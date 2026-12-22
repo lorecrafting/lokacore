@@ -181,7 +181,7 @@ defmodule Loka.Content.Explain do
     diags
     |> Enum.map(&scene_fact(&1, index, dir))
     |> without_follow_ons()
-    # Errors first: readers (the author panel) take the first line for the build's state.
+    # Errors first: readers (Build) take the first line for the build's state.
     |> Enum.sort_by(&(&1["severity"] != "error"))
     |> Enum.map(&row(&1, index))
     |> Enum.uniq()

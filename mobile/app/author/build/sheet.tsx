@@ -14,7 +14,7 @@ export { CONTROL, DOCK }; // pane.tsx's: a control's touch target; where a sheet
 
 /** Sheet kinds by the id's head (`room:cellar` is `room` with `cellar`); `back`, the id Back shows
  * in this sheet's place instead of closing it (the Flow walk's trail); `file`, the source file its
- * foot names (the panel's source footer). */
+ * foot names (Open source). */
 export const sheets: Record<
   string,
   {

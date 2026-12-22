@@ -1,6 +1,6 @@
 // size: allow 328, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
 // The map's edits (editor-map-and-story-rulings.md, Left to E3b; gui-editor-design §3): each gesture
-// as write-route calls (§5.1) in order, undone together. No React or fetch here: the panel passes its
+// as write-route calls (§5.1) in order, undone together. No React or fetch here: Build passes its
 // routes in; tested from kernel/ts/test/author_mapedit.test.ts.
 import { placed } from './card.ts';
 import type { At, MapRoom } from './map.ts';
@@ -270,7 +270,7 @@ async function gesture<T>(io: Io, done: Done[], steps: (s: Run) => Promise<T>) {
   return out;
 }
 
-/** The map's gestures over the panel's routes, and an undo of the last whole gesture. */
+/** The map's gestures over the caller's routes, and an undo of the last whole gesture. */
 // size: allow 53, a flat table: one line per gesture the builder's sheets run
 export function editor(io: Io) {
   const done: Done[] = []; // each gesture's journal ids and files, oldest first

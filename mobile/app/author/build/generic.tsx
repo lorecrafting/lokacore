@@ -1,6 +1,6 @@
 // The generic sheet (design §6.4, slice 2.3): any source file's fields, drawn from its kind's schema
-// by form.tsx (`def:<file>`). The file and its `/schema/<dir>` are read as the panel's Generic card
-// reads them; the server validates each write.
+// by form.tsx (`def:<file>`). The file and its `/schema/<dir>` are read from the
+// watcher; the server validates each write.
 import { paired, menuOf } from '../../../../kernel/ts/play/action.ts';
 import { cardMenuWith, lacking, turnOn } from '../../../../kernel/ts/play/allowed.ts';
 import { added, addable, definitionOf, funded, stock } from '../../../../kernel/ts/play/card.ts';
@@ -84,7 +84,7 @@ function mechanics(kind: string, doc: Record<string, unknown>, defs: Defs): Mech
   };
 }
 
-const COMMAND = 'source.ActionDefinition'; // a command action's own definition (the panel's Action card)
+const COMMAND = 'source.ActionDefinition'; // a command action's own definition
 
 type Row = { book?: { edit?: string } };
 /** The root fields a block draws instead of the form: the registry row's Book edit file. */
@@ -105,7 +105,7 @@ function claims(kind: string, doc: Record<string, unknown>) {
 }
 
 /** A write whose policy op cartridge.json does not declare is not sent (allowed.ts `lacking`). A dialogue's
- * writes pass the compiler's dialogue rules first (choice.ts `refuseNew`, the panel's useGated): a write
+ * writes pass the compiler's dialogue rules first (choice.ts `refuseNew`): a write
  * that adds a refusal is not sent; one whose ops do not apply is left to the server. */
 /** Room-line words `o` writes or changes (a room line, or a room-line variant's description), as the field
  * sends them, {prose} (form.tsx; a bare string is a text key, its words in text.json). */
@@ -155,7 +155,7 @@ export const gate =
   };
 
 /** A scripted action's write brings its failure outcome with its check, or drops it with the check
- * (action.ts `paired`, the panel's Action card): one more op on `outcomes`, in the same /change.
+ * (action.ts `paired`): one more op on `outcomes`, in the same /change.
  * An NPC's write to its shop brings the resource's start (seed.ts `funded`): one on `resource_starts`;
  * any other write (a delete of the start) is sent as it is; `paid` is undefined when the shop is a parent's. */
 // only an action has a root `outcomes`, only a shop a resource (each leaves every other doc as it is)

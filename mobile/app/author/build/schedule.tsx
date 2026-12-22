@@ -1,4 +1,4 @@
-// The generic sheet's Schedule block (design §6.4, slice 2.4; the panel's blocks/Schedule.tsx): the
+// The generic sheet's Schedule block (design §6.4, slice 2.4): the
 // day's hours down, each hour's number (moved on leaving it), its room or cases as the form draws
 // them, and its Remove; then Add hour. The logic is kernel/ts/play/blocks.ts. Labels are placeholders.
 import { TextInput, View } from 'react-native';

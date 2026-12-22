@@ -1,5 +1,5 @@
 // A modal scene's or a dream's trigger in Build (slice 5.2, scene-structure-rulings §4, loka-hcnlh.153;
-// scene_trigger.ts, the panel's ModalScene): its kinds, values and outcomes as picks, each writing the whole new on, a
+// scene_trigger.ts): its kinds, values and outcomes as picks, each writing the whole new on, a
 // quest's typed outcome, and the quest a switch left. Labels are placeholders.
 import { Text, TextInput, View } from 'react-native';
 import {
@@ -44,7 +44,7 @@ const KINDS: Kind[] = [
 ];
 const LABEL = { ...type.label, color: ink('dim') };
 
-/** A row of trigger picks, `now` lit (first when none offers it, as the panel's Pick); a pick puts
+/** A row of trigger picks, `now` lit (first when none offers it); a pick puts
  * `next(v)`. */
 const picks = (
   put: (o: On | undefined) => unknown,

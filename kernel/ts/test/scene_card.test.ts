@@ -1,4 +1,4 @@
-// POST /set and the Scene card's lines (kernel/ts/play/scene_card.ts): a `.scene` value line
+// POST /set (kernel/ts/play/scene_card.ts): a `.scene` value line
 // changed in place to a real key, everything else refused; the file's other bytes kept.
 import assert from 'node:assert/strict';
 import {
@@ -20,7 +20,6 @@ import { artifactBytes, compiled } from '../play/compiled.ts';
 import { serve } from '../play/live.ts';
 import type { Refused } from '../play/guard.ts';
 import { ids, set } from '../play/scene_card.ts';
-import { sceneLines, scened } from '../play/scene_lines.ts';
 import type { Change } from '../play/write.ts';
 
 const SAMPLER = resolve(import.meta.dirname, '../../../cartridges/identity_sampler');
@@ -204,37 +203,6 @@ test('a then: takes a compiled dialogue a then enters, or end; a with: an NPC ke
   const speech = ids(loaded(resolve(SAMPLER, '../speech_sampler')));
   assert.deepEqual(speech.npc, ['elder', 'miller', 'smith', 'watchman']);
   assert.deepEqual(speech.then, ['end']); // not elder_ward
-});
-
-// Break: the card shows a `* ` line without the text key the Book edits, or a key line or a
-// `<role>: ` line (POST /edit refuses both, prose.ts) with one.
-test("the card's lines: each value line its verb, each words line its text key", () => {
-  const bytes =
-    'npc: stranger\n\n* The stranger waits.\n- Ask\n  sets: knows\n  stranger: Tamsin.\n';
-  const text = {
-    'dialogue.stranger_talk_old.prompt': 'The stranger waits.', // a sibling file, listed first
-    'dialogue.stranger_talk.prompt': 'The stranger waits.',
-    'dialogue.stranger_talk.choices.ask.reply': 'Tamsin.',
-    'dialogue.other.prompt': 'Tamsin.',
-  };
-  const lines = sceneLines(SCENE, bytes, 'dialogue', text, {});
-  assert.deepEqual(
-    lines.map((l) => [l.n, l.verb ?? l.key ?? null]),
-    [
-      [1, 'npc'],
-      [2, null],
-      [3, 'dialogue.stranger_talk.prompt'],
-      [4, null],
-      [5, null],
-      [6, null], // a role line: its words, but no Edit in Book
-      [7, null],
-    ],
-  );
-  assert.equal(lines[0].value, 'stranger');
-  const placeholder = sceneLines(SCENE, '* ~\n', 'dialogue', {}, { 'dialogue.x.p': `${SCENE}:1` });
-  assert.equal(placeholder[0].key, 'dialogue.x.p'); // a `~` line by the compile's map
-  const opens = ['scenes/a.scene', 'areas/n/dialogues/b.scene', 'rooms/a.scene', 'scenes/a.cut'];
-  assert.deepEqual(opens.map(scened), [true, true, false, false]); // the card's files
 });
 
 // Break: the modal scene card's treatment picker offers a value the compiler refuses, or the one it

@@ -155,7 +155,7 @@ test('Save PUTs the Book steps and Replay gate puts the file steps in the Book',
   assert.deepEqual(JSON.parse(JSON.stringify(hooks.place().steps)), file);
 });
 
-// Break: a pin only the panel reads (Build's place never starts it, so the Book ignores it), a pin
+// Break: a pin the place never starts, so the Book ignores it, a pin
 // replayed over a Book that already has steps, or replayed again on the same load.
 test('a Book pinned to gate replays it once, only while it has no steps', async () => {
   const { place } = await import('./build/Build.tsx');

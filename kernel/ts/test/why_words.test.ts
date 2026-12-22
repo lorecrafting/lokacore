@@ -1,4 +1,4 @@
-// The explainer's report as the author panel's sentences (docs/system/cartridge.md#author-preview).
+// The explainer's report as Build's sentences (docs/system/cartridge.md#author-preview).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { sentences } from '../play/why_words.ts';

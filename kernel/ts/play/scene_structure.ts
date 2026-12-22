@@ -1,6 +1,6 @@
 // A `.cut` file's page ops and a `.scene` file's line ops (docs/design/scene-structure-rulings.md
-// §1, §3, §4): the pure functions POST /restructure and the Scene card both call. No node:fs: the
-// panel reads it. Every untouched byte is kept, and every refusal is checked here.
+// §1, §3, §4): the pure functions POST /restructure and the Scene card both call. No node:fs:
+// Build reads it. Every untouched byte is kept, and every refusal is checked here.
 import { freeKey, reword, rows, TODO, type Row } from './scene_choice.ts';
 export { choiceKey, choiceLabel, rewordedChoice, rows } from './scene_choice.ts';
 /** `n` is a file line (from 1); a reword names its choice by `line` and the words it becomes. */

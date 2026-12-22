@@ -20,8 +20,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import Ajv2020 from 'ajv/dist/2020.js';
-import { unready } from '../play/allowed.ts';
-import { added, allowed, apart, definitionOf, diff } from '../play/card.ts';
+import { added, allowed, definitionOf } from '../play/card.ts';
 import { compiled } from '../play/compiled.ts';
 import { placed, REPO, SCHEMAS } from '../play/guard.ts';
 import { writer } from '../play/write.ts';
@@ -50,6 +49,10 @@ const GAPS: Record<string, string> = {
   // no palette New: the kind is written by hand or by its card's parent
   'treatment:reverie create': 'loka-wfrgk.86.1',
   'treatment:reverie delete': 'loka-wfrgk.86.1',
+  // Build writes the seed before the author's pick, so the compiler refuses it until then
+  'quests.offer edit': 'awaits its target (quests.ex:63-66)',
+  'npcs.locks edit': 'an empty object, awaits its `get`',
+  'statuses.perception edit': 'an empty object, awaits its `sight` or `hearing`',
 };
 
 const dir = realpathSync(mkdtempSync(join(tmpdir(), 'loka-crud-')));
@@ -125,7 +128,7 @@ before(() => {
   chmodSync(join(dir, 'bin/mise'), 0o755);
   process.env.PATH = `${join(dir, 'bin')}:${process.env.PATH}`;
   execFileSync('mix', ['loka.new', 'cartridge', pristine], { cwd: REPO, stdio: 'ignore' });
-  // the capabilities no /new locks, so items.edible, items.readable, rooms.dark and reactions.once
+  // the capabilities no /new locks, so items.readable, rooms.dark and reactions.once
   // (its guard sits in `when`) are offered and tried
   const cart = JSON.parse(readFileSync(join(pristine, 'cartridge.json'), 'utf8'));
   Object.assign(cart.requires.capabilities, { food: 1, readable: 1, light: 1, policy: 1 });
@@ -187,7 +190,7 @@ test('every field a card draws takes its add-menu value through /change and comp
         .map((r) => r.slice(k.length + 1))) {
         const gap = GAPS[`${k}.${f} edit`];
         const { doc, was } = await open(file);
-        // the card's menu (Entity.tsx, Action.tsx: the whole cartridge.json as its world)
+        // the card's menu (an action's reads the whole cartridge.json as its world)
         const cart = JSON.parse(read('cartridge.json'));
         const caps = cart.requires?.capabilities ?? {};
         if (!allowed(k, [f], caps, doc, k === 'actions' ? cart : cart.world).length) {
@@ -197,10 +200,10 @@ test('every field a card draws takes its add-menu value through /change and comp
         }
         const edited = added(doc, f, defs, definitionOf(defs, k, doc));
         if (!edited) continue; // present, or the author picks it (a string, an enum, a key)
-        // the card holds what the compiler refuses until the author picks it (Generic.tsx send)
-        const all = diff(doc, edited);
-        const ops = apart(all, unready(edited));
-        if (all.length && !ops.length) continue;
+        // Build's add: one op per field the seed writes (mechanic.tsx rows)
+        const ops = Object.keys(edited)
+          .filter((x) => edited[x] !== doc[x])
+          .map((x) => ({ path: [x], value: edited[x] }));
         const r = await post('/change', { file, was, ops });
         posted.add(`${k}.${f}`);
         if (!r.ok) {
@@ -214,7 +217,9 @@ test('every field a card draws takes its add-menu value through /change and comp
           if (reds.length > before) reds.length = before;
           else reds.push(`${k}.${f} edit: compiles now, drop its GAPS row (${gap})`);
         }
-        if (reds.length > before || gap) await post('/undo', { id: r.told.id }); // the next field starts green
+        // the next field starts green, and without an empty object (`disposition` bars `spawn_template`, standing.ex:67)
+        if (reds.length > before || gap || JSON.stringify(edited[f]) === '{}')
+          await post('/undo', { id: r.told.id });
       }
       rmSync(at.src, { recursive: true });
     }

@@ -105,10 +105,3 @@ export const rootNames = (docs: unknown[]): Record<string, string[]> =>
       Object.keys(((docs[i] ?? {}) as Obj)[field] ?? {}),
     ]),
   );
-
-/** What changes when a ROOTS file is written, so the card refetches its keys then only. */
-export const rootStamp = (changes: { file: string; sha256: string }[]) =>
-  changes
-    .filter((c) => ROOTS.some((r) => r.rel === c.file))
-    .map((c) => c.sha256)
-    .join();

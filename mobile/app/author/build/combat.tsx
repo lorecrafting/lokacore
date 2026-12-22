@@ -1,4 +1,4 @@
-// The generic sheet's Combat block (design §6.4, slice 2.4; the panel's blocks/Combat.tsx): hp,
+// The generic sheet's Combat block (design §6.4, slice 2.4): hp,
 // attack and weapon drawn as the form draws them, then for an NPC's attack or an item's weapon the
 // fight rows of GET /fights, measured on asking (seconds, loka-wfrgk.79). The logic is
 // kernel/ts/play/blocks.ts. Labels are placeholders.

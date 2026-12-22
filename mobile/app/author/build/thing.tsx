@@ -1,6 +1,6 @@
 // The Person and Item sheets, with placement, and the pencil after a person's or item's name that
-// opens them (design §7, slice 2.2). Placement is the panel's (Entity.tsx: card.ts `placement`,
-// world_card.ts `choices`, picked from world.tsx `field`), written by mapedit.ts `put`; no words are written here.
+// opens them (design §7, slice 2.2). Placement (card.ts `placement`,
+// world_card.ts `choices`, picked from world.tsx `field`) is written by mapedit.ts `put`; no words are written here.
 import { Text, View } from 'react-native';
 import CAPS from '../../../../protocol/capability_registry.json' with { type: 'json' };
 import { stock } from '../../../../kernel/ts/play/seed.ts';
@@ -156,7 +156,7 @@ export function shop(key: string) {
 const COMMERCE = CAPS.find((c) => c.key === 'commerce')!.version;
 
 /** An item's holder kinds, then the holder field: a pick of the keys of that kind the file may
- * name, a press or an exact key moving it there (the panel's Placement, Entity.tsx). */
+ * name, a press or an exact key moving it there. */
 function holderForm(dir: Dir, key: string, file: string, now: { kind: string; key?: unknown }) {
   const holder = chosen.get(`${dir}:${key}`) ?? now.kind;
   const keys = choices(holder, reachable(known.nodes, known.story, file)).filter(

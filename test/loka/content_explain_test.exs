@@ -322,7 +322,7 @@ defmodule Loka.ContentExplainTest do
     refute line =~ "?"
   end
 
-  # Break: a warning at an earlier path comes first and the author panel badges a broken build "compiled".
+  # Break: a warning at an earlier path comes first and a reader of the first line takes a broken build for a compiled one.
   test "errors print before warnings", %{tmp_dir: dir} do
     diag = %{"code" => "UNKNOWN_FIELD", "path" => "a.b", "data" => %{}}
     warning = Map.put(diag, "severity", "warning")

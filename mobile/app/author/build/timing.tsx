@@ -22,7 +22,7 @@ export const PURPOSE: Record<string, string> = {
   Worlds: 'Switch to another world, or make a new one.',
 };
 
-/** The last edit, as the panel's Timing (centre.tsx): dim ink within its budget (no `ok` token), `warning` over. */
+/** The last edit: dim ink within its budget (no `ok` token), `warning` over. */
 export function timing(t: Timings | undefined, loaded?: Loaded) {
   if (!t) return null;
   const load = loadOf(t, loaded);

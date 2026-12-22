@@ -77,7 +77,7 @@ const planted = story({
 const ids = (s: Story, st: list.ListState) => list.rows(s, st).map((r) => r.id);
 
 // Break: with no outline.json the list is empty, or a room joins the story nodes.
-test('with no outline every story node is Unplaced, open, and the note says why', () => {
+test('with no outline every story node is Unplaced and open', () => {
   const bare = story(null);
   const rows = list.rows(bare, list.LIST);
   assert.deepEqual(
@@ -88,7 +88,6 @@ test('with no outline every story node is Unplaced, open, and the note says why'
     rows.map((r) => r.level),
     [1, 2, 2, 2, 2, 2],
   );
-  assert.equal(list.note(bare), 'No outline.json; every node is unplaced.');
 });
 
 // Break: beats start open, a leaf beat claims an arrow, the Seeds part is lost, or a fold is not kept.
@@ -140,21 +139,6 @@ test('a beat names its status and what is missing; a bound node its refusals, ~ 
   assert.equal(by[`beat:1/${d1}`]!.title, 'unknown_ref /a\nshape /b');
 });
 
-// Break: a selection on the map or in the Book leaves its row shut inside a folded part and beat,
-// or a click on a node's second beat jumps the focus to its first or leaves that beat shut.
-test('a selection opens the folded part and beat that hold it and focuses its row', () => {
-  const shut = list.toggle(list.LIST, 'part:0');
-  const st = list.reveal(planted, shut, d1);
-  assert.equal(st.focus, `beat:1/${d1}`);
-  assert.ok(ids(planted, st).includes(`beat:1/${d1}`));
-  const loose = list.reveal(planted, list.LIST, f1);
-  assert.ok(ids(planted, loose).includes(`unplaced/${f1}`));
-  assert.equal(list.reveal(planted, shut, ref('room', 'hall')), shut);
-  const clicked = list.reveal(planted, { ...list.LIST, focus: `beat:3/${d1}` }, d1);
-  assert.equal(clicked.focus, `beat:3/${d1}`);
-  assert.ok(ids(planted, clicked).includes(`beat:3/${d1}`));
-});
-
 // Break: Trace mixes writers with readers, loses the reader's beat or the clock read's dash, lists
 // a node once per step that sets the fact, drops a node that both sets and reads it, or says
 // nothing of a fact no one sets.
@@ -176,15 +160,10 @@ test('Trace follows a fact from where it is set to where it is read, with each b
   );
 });
 
-// Break: a palette row lands on a shut beat or part, or `trace` does not open Trace.
-test('the palette goes to a beat or a node, and traces a fact', () => {
+// Break: a beat is not found by its number, or `trace` is offered on a kind Trace has no rows for.
+test('the palette finds a beat, and offers a trace on facts, quests and story points', () => {
   const [top] = rank('beat 3', list.storyItems(planted));
   assert.equal(top!.id, 'beat:3');
-  const st = list.go(planted, list.toggle(list.LIST, 'part:1'), top!.id);
-  assert.equal(st.focus, 'beat:3');
-  assert.ok(ids(planted, st).includes('beat:3'));
-  const traced = list.go(planted, list.LIST, `trace:${f1}`);
-  assert.deepEqual([traced.lower, traced.focus], [{ panel: 'trace', at: f1 }, `unplaced/${f1}`]);
   assert.deepEqual(
     list
       .storyItems(planted)
@@ -192,25 +171,6 @@ test('the palette goes to a beat or a node, and traces a fact', () => {
       .map((i) => i.label),
     ['trace q1', 'trace f1', 'trace f2', 'trace sp'],
   );
-});
-
-// Break: an arrow moves past the list's ends, Right on a shut row skips opening it, or Left on a
-// child does not climb to its parent.
-test('the arrows walk the tree: down, open, into, back to the parent, shut', () => {
-  let st = list.LIST;
-  const at = (id: string, key: string) => list.move(list.rows(planted, st), id, key);
-  assert.deepEqual(at('part:0', 'ArrowUp'), { focus: undefined });
-  assert.deepEqual(at('part:0', 'ArrowDown'), { focus: 'beat:1' });
-  assert.deepEqual(at('beat:1', 'ArrowRight'), { toggle: 'beat:1' });
-  st = list.toggle(st, 'beat:1');
-  assert.deepEqual(at('beat:1', 'ArrowRight'), { focus: `beat:1/${q1}` });
-  assert.equal(list.rows(planted, st)[2]?.level, 3);
-  assert.deepEqual(at('beat:1', 'ArrowUp'), { focus: 'part:0' });
-  assert.deepEqual(at('gone', 'ArrowDown'), {});
-  assert.deepEqual(at('beat:1', 'Home'), {});
-  assert.deepEqual(at(`beat:1/${q1}`, 'ArrowLeft'), { focus: 'beat:1' });
-  assert.deepEqual(at('beat:1', 'ArrowLeft'), { toggle: 'beat:1' });
-  assert.deepEqual(at('beat:2', 'ArrowRight'), {});
 });
 
 // Break: Knowledge counts one choice of two as known, misses an on_end or a topic grant, lets a
@@ -333,7 +293,7 @@ test('pacing: words per part over its bound nodes, the thin part first', () => {
   );
 });
 
-// Break: the Consequences panel lists a dialogue's choices as rows without their own writes, walks a
+// Break: the Consequences sheet lists a dialogue's choices as rows without their own writes, walks a
 // bare node where a choice row should walk that choice, or drops the never-read row.
 test('Consequences: a dialogue lists each choice with what it writes; a choice row walks its two hops', () => {
   const leaf = {
@@ -369,7 +329,7 @@ test('Consequences: a dialogue lists each choice with what it writes; a choice r
     report: { ...planted.report, orphan_facts: { unused: [], write_only: [f2], read_only: [] } },
   };
   assert.deepEqual(choicesOf(s, d1), ['yes', 'no']);
-  // the dialogue's own panel: each choice heads a group, its writes sit under it
+  // the dialogue's own rows: each choice heads a group, its writes sit under it
   assert.deepEqual(
     consequenceRows(s, d1).map((r) => [r.label, r.at ?? r.key, r.depth]),
     [
@@ -398,9 +358,8 @@ test('Consequences: a dialogue lists each choice with what it writes; a choice r
   );
 });
 
-// Break: the palette's `facts` row opens nothing, or opens a panel keyed to a ref instead of F1's
-// table (design F1: Cmd-K `facts` opens it).
-test('the palette offers facts once and opens the table', () => {
+// Break: the palette's `facts` row is missing, doubled or keyed to a ref (design F1).
+test('the palette offers facts once', () => {
   assert.deepEqual(
     list
       .storyItems(planted)
@@ -408,14 +367,10 @@ test('the palette offers facts once and opens the table', () => {
       .map((i) => i.id),
     ['facts:'],
   );
-  assert.deepEqual(list.go(planted, list.LIST, 'facts:').lower, { panel: 'facts' });
 });
 
-// Break: the palette offers Consequences on a node that writes nothing, or `consequences` opens
-// Trace (or nothing) instead of the panel keyed to that ref.
-test('the palette offers Consequences on the nodes that write and opens it on them', () => {
-  const st = list.go(planted, list.LIST, `consequences:${d1}`);
-  assert.deepEqual([st.lower, st.focus], [{ panel: 'consequences', at: d1 }, `beat:1/${d1}`]);
+// Break: the palette offers Consequences on a node that writes nothing.
+test('the palette offers Consequences on the nodes that write', () => {
   assert.deepEqual(
     list
       .storyItems(planted)

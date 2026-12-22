@@ -133,25 +133,6 @@ export const teaches = (doc: Obj, hidden: string[]) =>
 const linked = (doc: Obj) =>
   choicesOf(doc).some((c) => ['then', 'then_failed'].some((f) => c[f] && c[f] !== 'end'));
 
-/** A field `added` seeds into the draft only: written with the author's pick (a targetless offer: quests.ex:63-66;
- * food without a restore, cure or status: food.ex:21 effect?). */
-export const awaits = (def: string, f: string) =>
-  ['source.QuestDefinition.offer', 'source.ItemDefinition.edible'].includes(`${def}.${f}`);
-/** What the schema takes and the compiler refuses, as errors `apart` holds the fields by: food
- * with no restore, cure or status (food.ex:21 effect?, a `[]` none); an offer with no target (quests.ex:63-66). */
-export const unready = (doc: Obj) => {
-  const e = doc?.edible as Obj | undefined;
-  const some = (v: unknown) => v != null && !(Array.isArray(v) && !v.length);
-  return [
-    ...(e && !['resource', 'cures', 'applies'].some((k) => some(e[k]))
-      ? [{ property: '.edible', message: 'needs a resource, cures or applies' }]
-      : []),
-    ...(doc?.offer && !(doc.offer as Obj).target
-      ? [{ property: '.offer', message: 'needs a target' }]
-      : []),
-  ];
-};
-
 /** Why a field the registry holds is not in a card's add menu: the owning capabilities the cartridge
  * lacks (`caps`), and whether one of the field's own needs fails (`needs`: a field the definition
  * lacks, or the world's shape — the card names the first only). */
@@ -210,36 +191,6 @@ export const lacking = (value: unknown, caps: object) => {
   walk(value);
   return [...out];
 };
-
-// rjsf names an added map row `newKey`, which requires.capabilities refuses (requires.ex:52
-// UNKNOWN_CAPABILITY): the row takes the registry's first portable capability not yet listed, at its version
-export const capabilityRow = (doc: Obj) => {
-  const caps = ((doc.requires as Obj | undefined)?.capabilities ?? {}) as Obj;
-  if (!Object.hasOwn(caps, 'newKey')) return doc;
-  const { newKey: _row, ...rest } = caps;
-  const next = REGISTRY.find((c) => c.portability !== 'server_only' && !Object.hasOwn(rest, c.key));
-  if (!next) return doc; // every capability listed: the schema refuses newKey at the field
-  return {
-    ...doc,
-    requires: { ...(doc.requires as Obj), capabilities: { ...rest, [next.key]: next.version } },
-  };
-};
-
-/** `allowed` and `blocked` in one pass, the two halves of one menu (a card draws them together). */
-export const gate = (
-  kind: string,
-  menu: string[],
-  caps: object | undefined,
-  doc: Obj = {},
-  world: Obj = {},
-  hidden: string[] = [],
-): { allowed: string[]; blocked: Blocked[] } =>
-  caps
-    ? {
-        allowed: allowed(kind, menu, caps, doc, world, hidden),
-        blocked: blocked(kind, menu, caps, doc, world, hidden),
-      }
-    : { allowed: [], blocked: [] };
 
 /** The add menu of a card whose registry fields `addable` yields: the fields the cartridge takes, and the
  * ones it refuses with why. `cart` absent means cartridge.json is unread, so the menu stays empty. */

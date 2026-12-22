@@ -1,4 +1,4 @@
-// The notebook's Tools tab (slice 6.2a, the panel's Play column): the Hold, named checkpoints with
+// The notebook's Tools tab (slice 6.2a): the Hold, named checkpoints with
 // their replayed verdicts, Advance time and the cheats, all through panel.tsx's own paths (placeHooks):
 // a cheat is a recorded step, a replay starts the game over. The last edit's timing shows in Play.
 import { Pressable, Text, TextInput, View } from 'react-native';
@@ -80,7 +80,7 @@ const field = (label: string, key: string, numeric = false) => (
     placeholder={label}
     placeholderTextColor={ink('dim')}
     defaultValue={typed[key]}
-    selectTextOnFocus={numeric} // typing replaces a number, as the panel's minutes field did
+    selectTextOnFocus={numeric} // typing replaces a number
     inputMode={numeric ? 'numeric' : undefined}
     onChangeText={(v) => void ((typed[key] = v), known.redraw())}
     style={{ ...inRow, minWidth: size.touch * 2, ...RULED }} // mutate-skip: layout; ruled as Contents' name field
@@ -132,7 +132,7 @@ const pin = (name: string) => {
   known.redraw();
 };
 let started = false; // the pinned start is replayed once per load
-/** A fresh Book (no steps yet) replays the pinned start checkpoint, as the panel's useStart (App.tsx). */
+/** A fresh Book (no steps yet) replays the pinned start checkpoint. */
 export function startPinned(game: Game) {
   const name = localStorage.getItem(START);
   if (started || !name || game.place().steps.length) return;
@@ -142,7 +142,7 @@ export function startPinned(game: Game) {
     .then(({ steps }: { steps?: Step[] }) => Array.isArray(steps) && game.jump(steps))
     .catch(() => {}); // a missing pin starts as unpinned
 }
-/** true, false, a number or a "quoted" string as typed; a bare word is an enum's or a string's (cheats.tsx). */
+/** true, false, a number or a "quoted" string as typed; a bare word is an enum's or a string's. */
 function value(text: string) {
   try {
     const v: unknown = JSON.parse(text);

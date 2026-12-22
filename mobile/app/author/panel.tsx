@@ -56,7 +56,7 @@ function saved(): Place | undefined {
 }
 const place: Place = (devClock && saved()) || { hash: chapter.sha256, steps: [] };
 let placeNote = '';
-let refused: number | undefined; // the step a replay was refused at, which the panel can drop
+let refused: number | undefined; // the step a replay was refused at, which Build can drop
 const savePlace = () => localStorage.setItem(PLACE, JSON.stringify(place));
 const keep = (step: Step) => {
   if (place.hash !== chapter.sha256) return; // a broken path waits for the edit that mends it
@@ -168,7 +168,7 @@ type Tools = {
   session: { game: () => Opened | undefined };
   startOver: () => unknown;
 };
-// Jumping to a checkpoint starts the game over and replays the file's steps (the panel fetched them).
+// Jumping to a checkpoint starts the game over and replays the file's steps (Build fetched them).
 function jumpTo(steps: Step[], { session, startOver }: Tools, checkpoint = place.checkpoint) {
   const before = session.game();
   startOver();

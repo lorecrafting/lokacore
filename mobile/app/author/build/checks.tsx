@@ -1,5 +1,5 @@
 // The Checks sheet (docs/system/book-ui.md#author-mode): the last compile's checks, then the files
-// still holding `~` placeholders (GET /todo, the panel's Still to write).
+// still holding `~` placeholders (GET /todo).
 import { Pressable, Text } from 'react-native';
 import { size, space, type } from '../../book/tokens.ts';
 import type { Message } from '../live.ts';

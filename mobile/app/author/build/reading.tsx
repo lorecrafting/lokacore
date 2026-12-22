@@ -1,5 +1,5 @@
-// The notebook's Tools readers (slice 6.2b): State, Why and Step, as the panel's reading.tsx and
-// steptab.tsx. They read panel.tsx's state and trace (placeHooks) and ask the watcher's POST
+// The notebook's Tools readers (slice 6.2b): State, Why and Step.
+// They read panel.tsx's state and trace (placeHooks) and ask the watcher's POST
 // /__author/why; none changes the game. Numbers is numbers.tsx, drawn with the line helpers here.
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
@@ -55,7 +55,7 @@ export const WORDS = {
   asking: 'asking…',
   full: 'Full report',
 };
-const BUDGET = 400; // steps: past this the replay's cost is the story (the panel's steptab.tsx)
+const BUDGET = 400; // steps: past this the replay's cost is the story
 const SLOW_MS = 2000; // a report slower than this says slow; it is not hidden
 
 /** panel.tsx's stateOf, the fields read here. */
@@ -65,7 +65,7 @@ export type State = {
   facts: { row: string; key: string; value?: unknown; set?: boolean }[];
   shown: ReturnType<typeof shown>;
 };
-/** What placeHooks hands in for the readers: the panel's state message and the game's trace. */
+/** What placeHooks hands in for the readers: the state message and the game's trace. */
 export type Reader = { state: () => State; game: { trace: () => string[] } };
 
 type Tone = 'fg' | 'dim' | 'danger';
@@ -144,8 +144,8 @@ const toldLine = (l: Told) => ({
   depth: l.depth,
 });
 let why: { at: string; key: string; lines?: Told[]; report?: unknown; error?: string } | undefined;
-let full = false; // the Full report fold, open or shut (the panel's <details>)
-/** The answer's whole report, folded under its lines (the panel's "Full report" <details>). */
+let full = false; // the Full report fold, open or shut
+/** The answer's whole report, folded under its lines. */
 const fullRows = (report: unknown) => [
   <View key="full" style={row}>
     {act(WORDS.full, () => ((full = !full), known.redraw()), full)}
@@ -214,8 +214,8 @@ function askStep(g: Reader, at: string) {
     )
     .then((t) => t.at === asked && ((report = t), known.redraw())); // a late reply for an older step is dropped
 }
-/** A rule that looked: its name opens its sheet when the last /story named its file (the panel's
- * select), its verdict beside it, red when it did not fire. */
+/** A rule that looked: its name opens its sheet when the last /story named its file,
+ * its verdict beside it, red when it did not fire. */
 function ruleRow(x: Stepped['reactions'][number]) {
   const line = lookedLine(x);
   const tone = line.ok === false ? ('danger' as const) : undefined;

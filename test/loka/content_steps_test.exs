@@ -78,9 +78,9 @@ defmodule Loka.ContentStepsTest do
              refused("dialogues/g.check.failure")
   end
 
-  # Breaks: the author panel's copy of the context table (its steps picker) drifts from @ops, so
+  # Breaks: Build's copy of the context table (kernel/ts/play/rules.ts reads it) drifts from @ops, so
   # it offers an op the compiler refuses or hides one it runs.
-  test "the panel's step contexts are the compiler's" do
+  test "the editor's step contexts are the compiler's" do
     assert "kernel/ts/play/step_contexts.json" |> File.read!() |> Jason.decode!() ==
              Steps.contexts()
   end

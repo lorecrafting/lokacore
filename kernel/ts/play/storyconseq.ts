@@ -1,5 +1,5 @@
 // Consequences (docs/design/story-tooling.md §2 C1): what taking a choice writes, two hops out. The walk
-// is kernel/ts/play/consequences.ts; this maps it to panel rows. No React here: tested from
+// is kernel/ts/play/consequences.ts; this maps it to Build's rows. No React here: tested from
 // kernel/ts/test/author_story.test.ts.
 import { consequences } from './consequences.ts';
 import type { Story } from './storylist.ts';
@@ -43,7 +43,7 @@ function walk(s: Story, at: string): ConsequenceRow[] {
 }
 
 /**
- * The panel's rows for `at`: a dialogue lists each of its choices with what picking it writes, each
+ * The rows for `at`: a dialogue lists each of its choices with what picking it writes, each
  * `choice` row a click walks, then the node's own steps (a scene's `on_end`, a reaction's steps, a
  * story point's outcome). A choice walked (`<node>#<choice>`) is its two hops: what it writes, every
  * reader with its gates, and the writes nothing reads.

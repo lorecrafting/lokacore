@@ -1,4 +1,4 @@
-// The Dialogue sheet's choices block (slice 5.1a, the panel's Choices and Links cards): every choice
+// The Dialogue sheet's choices block (slice 5.1a): every choice
 // drawn open under its label (builder UX audit F7.2); Add choice a typed key's least choice; each choice's own fields, an Add… of those
 // the compiler takes (choice.ts `choiceMenu`), its links and a linked nested set read-only. Every
 // write passes the sheet's gate (generic.tsx); a refused key, link or remove sends nothing.

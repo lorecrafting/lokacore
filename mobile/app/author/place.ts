@@ -10,7 +10,7 @@ export type Place = {
   hash: string;
   steps: Step[];
   stopped?: { hash: string; at?: number; note: string };
-  checkpoint?: Step[]; // the last checkpoint the panel jumped to (its pin, on a fresh Book)
+  checkpoint?: Step[]; // the last checkpoint Build jumped to (its pin, on a fresh Book)
 };
 type Ids = Readonly<Record<string, string>>; // definition ref -> entity id
 type Pulsed = {
@@ -39,7 +39,7 @@ export function caughtUp(game: Pulsed) {
 // time; on the toolbox showcase (rate 50) 60,600 minutes took 14 s and 1094 view emits while 3000 took 0.3 s
 // (loka-wfrgk.55). `bin/loka check` replays off the browser with no budget.
 export const ADVANCE_BUDGET_MINUTES = 3000;
-// The panel's ceil(minutes * 60000 / rate), so the whole budget converts to an ms the limit accepts.
+// ceil(minutes * 60000 / rate), so the whole budget converts to an ms the limit accepts.
 const limit = (rate: number) => Math.ceil((ADVANCE_BUDGET_MINUTES * 60_000) / rate);
 
 /** The dev clock moved by `ms`, delivered now and recorded only if delivered; else what stopped it. */
@@ -117,7 +117,7 @@ const describe = (reply: Reply) => {
       : d.kind;
 };
 
-/** The panel's dev-only ask (docs/system/cartridge.md#author-preview), by definition key. */
+/** Build's dev-only ask (docs/system/cartridge.md#author-preview), by definition key. */
 export type Cheat =
   | { op: 'go_to_room'; room: string }
   | { op: 'set_fact'; fact: string; value: boolean | number | string }
@@ -177,9 +177,6 @@ const LABEL: Record<Cheat['op'], string> = {
   set_fact: 'Set fact',
   set_level: 'Set level',
 };
-/** Whether the panel's message is a cheat the Book sends as an intent. */
-export const isCheat = (asked: { op: string }): asked is Cheat => Object.hasOwn(LABEL, asked.op);
-
 /** The author's plain words for a cheat's reply; empty when it was accepted. */
 export function cheatNote(op: Cheat['op'], reply: Reply) {
   if (reply.kind === 'saved' && reply.decision.kind === 'accepted') return '';
