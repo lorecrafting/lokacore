@@ -24,9 +24,9 @@ const LINK = {
 
 /** `close` shuts the sheet after a check's link went somewhere; `redraw` redraws the strip. */
 export function checked(heard: Message & Said, api: Api, close: () => void, redraw: () => void) {
-  // an unwritten line this page does not draw is its file's row below, not a second one here
-  const rows = checks(heard).filter((c) => !c.unwritten || onPage(c.key!));
   const files = todo(heard, api, redraw);
+  // an unwritten line this page does not draw is its file's row below, once /todo lists it: not a second one here
+  const rows = checks(heard).filter((c) => !c.unwritten || !files.length || onPage(c.key!));
   const said = !rows.length
     ? !files.length && (
         <Text key="nothing" style={{ ...type.small, color: ink('fg'), padding: space.md }}>
