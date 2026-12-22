@@ -1012,7 +1012,8 @@ build. The author tools below are reachable only in that bundle (a production ex
   reports its diagnostics to the page; an edit whose compiled cartridge differs from the page's
   only in text values (inline prose too) is pushed the same way once compiled, and the artifact
   is written on the next structural edit. Any other edit compiles, and the page reloads and
-  replays. The overlay lives in the watcher's memory and the page; no file carries it. A failed compile keeps the last good
+  replays; a page that missed that reload (its Metro socket closed) reloads within seconds of the author
+  stream naming a newer artifact. The overlay lives in the watcher's memory and the page; no file carries it. A failed compile keeps the last good
   artifact and names the fault. Each compile after the first goes to one resident compiler
   (`mix loka.compile --serve`), one at a time in save order, and answers exactly as the one-shot
   would; when it dies, wedges or finds changed engine code, that compile runs one-shot (on the new

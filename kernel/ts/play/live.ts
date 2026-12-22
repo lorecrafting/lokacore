@@ -46,6 +46,7 @@ export type Message = {
   kept?: boolean; // a good build stands: play runs it while the source is refused
   pending?: number; // compiles parked while the editor holds (POST /hold)
   held?: boolean;
+  sha256?: string; // the written artifact's: a page playing another has missed its reload
   changed?: Changed[]; // sent once with its write or burst, never kept for a later message
   // the lines /edit pushed that the last compile refused (file:line); a good compile clears them
   unconfirmed?: { key: string; at: string }[];

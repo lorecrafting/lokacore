@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import type { localSession } from '../../authority/local-story/session';
 import chapter from '../../../protocol/fixtures/toolbox_showcase_hash.json';
-import { listen, overlay, type Message } from './live.ts';
+import { behind, listen, overlay, type Message } from './live.ts';
 import {
   advanced,
   asRefs,
@@ -232,7 +232,8 @@ export function useAuthorPanel(tools: Tools, game: Opened | undefined) {
     // Bindings are per page: a wording drawn here must not cost a later page its field.
     const unsubscribe = game.subscribe((u) => (nextPage(seen), build?.updated(u)));
     redrawBook = () => latest.current.redraw({});
-    const unlisten = listen((message) => (heard(message), redrawBook())); // a text overlay redraws in place
+    const follow = behind(chapter.sha256, () => location.reload(), sessionStorage);
+    const unlisten = listen((message) => (heard(message), follow(message), redrawBook())); // a text overlay redraws in place
     const stop = build?.start();
     build?.place(placeHooks(game, latest));
     return () => {

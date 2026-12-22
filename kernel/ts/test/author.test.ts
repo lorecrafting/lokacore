@@ -111,6 +111,7 @@ test('watch: a text edit is pushed in place, a structural edit is written', asyn
     said: string[];
     compiled: boolean;
     timings?: Timings;
+    sha256?: string;
   }[] = [];
   let said = '';
   watcher.stdout.on('data', (chunk) => (said += chunk));
@@ -146,6 +147,8 @@ test('watch: a text edit is pushed in place, a structural edit is written', asyn
   assert.equal(prose.kind, 'prose');
   assert.ok(prose.compile >= 0 && prose.publish >= 0);
   assert.deepEqual(messages.at(-1)!.text, { 'room.boathouse.description': 'line one' });
+  // Break: the stream names a build no page can load, or none, so a page behind never reloads right.
+  assert.equal(messages.at(-1)!.sha256, kat.sha256, 'the written artifact, not the prose edit');
 
   const rest = read('protocol/fixtures/cartridge_rest_hash.json');
   writeFileSync(
@@ -161,6 +164,7 @@ test('watch: a text edit is pushed in place, a structural edit is written', asyn
   });
   await until(() => messages.at(-1)!.text['room.boathouse.description'] === undefined);
   assert.equal(messages.at(-1)!.compiled, true);
+  assert.equal(messages.at(-1)!.sha256, rest.sha256);
   // Break: a structural timing lacks the sha256 the Book's `ready` is matched against.
   assert.deepEqual(
     [messages.at(-1)!.timings!.kind, messages.at(-1)!.timings!.sha256],
