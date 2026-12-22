@@ -1,4 +1,4 @@
-// size: allow 354, a test suite (one WebKit phone, its servers started once), not app source
+// size: allow 371, a test suite (one WebKit phone, its servers started once), not app source
 // npm run test:phone (loka-hcnlh.61): the builder's phase 1-2 acceptance and the Safari save path in
 // Playwright WebKit with an iPhone profile (touch, 393 px, iOS UA). The e2e runner cannot turn touch
 // on, so this drives Playwright directly, as .storybook/live.ts does. It compiles a copy of
@@ -228,7 +228,13 @@ async function reloads(gesture: () => Promise<unknown>) {
     return sent;
   } catch (e) {
     const shown = await p.locator('[role=dialog]').allInnerTexts(); // a refusal shows at its top
-    const why = `sent ${sent}; answered ${answered}; the sheet: ${shown}; the watcher: ${heard}`;
+    // which build the page plays, and where its last touches landed: a lost press or a lost reload
+    const page = await p.evaluate(() => [
+      (globalThis as { loka_dev_hash?: string }).loka_dev_hash,
+      sessionStorage.getItem('loka-behind'),
+      ...((globalThis as { touches_?: string[] }).touches_ ?? []).slice(-8),
+    ]);
+    const why = `page ${page}; built ${built()}; sent ${sent}; answered ${answered}; the sheet: ${shown}; the watcher: ${heard}`;
     throw new Error(`${(e as Error).message}; ${why}`);
   } finally {
     p.off('request', post).off('response', reply).off('pageerror', fault);
@@ -240,6 +246,18 @@ let opened: Promise<void> | undefined;
 const builder = () =>
   (opened ??= (async () => {
     ctx = await phone('build');
+    await ctx.addInitScript(() => {
+      const seen: string[] = ((globalThis as { touches_?: string[] }).touches_ = []);
+      for (const type of ['touchstart', 'click', 'scroll'])
+        addEventListener(
+          type,
+          (e) => {
+            const on = (e.target as HTMLElement).innerText?.slice(0, 20).replace(/\n/g, ' ');
+            seen.push(`${type} [${on}] ${Math.round(performance.now())}`);
+          },
+          true,
+        );
+    });
     p = ctx.pages()[0] ?? (await ctx.newPage());
     await p.goto(`${url}?dev=1`, LONG);
     await p.getByRole('switch', { name: 'Build' }).tap(LONG);
