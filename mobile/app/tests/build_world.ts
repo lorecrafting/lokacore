@@ -112,7 +112,7 @@ test('a room is added and joined to the start by an exit', CASE, async () => {
 // leaving part of it.
 test('a lock lands whole with its key, compiles, and Undo takes all of it back', CASE, async () => {
   await onMap('start');
-  await button('Edit').click();
+  await sheet(p).getByRole('button', { name: 'Edit', exact: true }).click();
   const faces = () => [
     yard('rooms/start.json').exits.east.barrier,
     yard('rooms/room_1.json').exits.west.barrier,
@@ -161,7 +161,7 @@ const talk = 'dialogues/dialogue_1.json';
 // sheet's Add choice.
 test('a person with a dialogue choice is added', CASE, async () => {
   await onMap('start');
-  await button('Edit').click();
+  await sheet(p).getByRole('button', { name: 'Edit', exact: true }).click();
   await wrote(
     () => button('Person').click(),
     () => has('npcs/npc_1.json'),
@@ -245,7 +245,7 @@ test('a resource is made and its numbers set', CASE, async () => {
 test('an item is added to the room, then put on the person', CASE, async () => {
   await shut();
   await onMap('start');
-  await button('Edit').click();
+  await sheet(p).getByRole('button', { name: 'Edit', exact: true }).click();
   const item = 'items/item_1.json';
   await wrote(
     () => button('Item').click(),
