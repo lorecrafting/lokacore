@@ -35,7 +35,7 @@ defmodule Loka.Content.Starters.Templates do
   defp kind("quests"), do: {~w(quest), ~w(items), &quest/2}
   defp kind("reactions"), do: {~w(reaction narration), ~w(items), &reaction/2}
   defp kind("replenish"), do: {[], ~w(items entry npcs), &replenish/2}
-  defp kind("resources"), do: {~w(resource), [], single("resources", resource())}
+  defp kind("resources"), do: {~w(resource), [], single("resources", coin())}
   defp kind("rooms"), do: {~w(movement), [], &new_room/2}
   defp kind("cutscene"), do: {~w(scene quest), ~w(entry), &scene/2}
   defp kind("services"), do: {~w(service), ~w(npcs resources), &service/2}

@@ -25,6 +25,7 @@ import { playsWhen, trigger } from './trigger.tsx';
 import { valued } from './value.tsx';
 
 export const WORDS = {
+  unwritten: 'Unwritten', // ruling 9: never `~`
   add: (n: number) => `Add after line ${n}`,
   up: (n: number) => `Move up line ${n}`,
   down: (n: number) => `Move down line ${n}`,
@@ -161,7 +162,9 @@ function line(key: string, text: string, keys: Record<string, () => void>, inden
         justifyContent: 'center',
       }} // mutate-skip: layout only
     >
-      <Text style={{ ...type.small, color: ink('fg') }}>{text.trim()}</Text>
+      <Text style={{ ...type.small, color: ink('fg') }}>
+        {text.trim().replace(/(^|\s)~$/, `$1${WORDS.unwritten}`)}
+      </Text>
     </Pressable>
   );
 }
@@ -253,16 +256,11 @@ export function pages(file: string, steps: boolean) {
 }
 
 /** Line `n` of page `p` (its `k`th): the first a page's Add after, Move up and down, Join and Remove,
- * a later one Split; checked by cut() on `s`. The end mark (`p` 0) has none. */
+ * a later one Split; checked by cut() on `s`. The end mark (`p` 0) is not drawn. */
 function cutRow(file: string, s: Src, steps: boolean, p: number, n: number, k: number) {
   const key = `${file}:${n}`;
   const text = s.bytes.split('\n')[n - 1];
-  if (!p)
-    return (
-      <Text key={key} style={{ ...LABEL, paddingLeft: space.md }}>
-        {text}
-      </Text>
-    );
+  if (!p) return null; // the end mark is the file's, not the author's
   const ops: [string, Op][] = k
     ? [[WORDS.split(p, n), { split: n }]]
     : [

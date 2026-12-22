@@ -1,13 +1,11 @@
-// size: allow 750, the strip, sheets, Hold, Checks count, timing and keep-my-place cases share one mocked Build module state
+// size: allow 619, the strip, sheets, Checks count, timing and keep-my-place cases share one mocked Build module state
 // Build mode (docs/system/book-ui.md#author-mode; slice 1.2): the toggle leaves the game alone,
-// auto-hold (ruling 7) and the builder state a compile's reload restores. The server parks a
-// compile while held: kernel/ts/test/author.test.ts.
+// and the builder state a compile's reload restores. The auto-hold: hold.test.ts.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { elapsedHost } from '../../authority/local-story/__tests__/elapsed-host.test.ts';
 import { nodes } from '../book/__tests__/combat-book.test.ts'; // the React Native stand-ins Build.tsx draws with
 import {
-  autoHold,
   badge,
   BUILD,
   count,
@@ -57,6 +55,12 @@ test('the Build switch changes no game state; the strip says what the Hold parks
     assert.equal(label(), 'Build');
     toggle();
     assert.deepEqual(restored(s), { on: true });
+    // Breaks: a status or an Undo that comes and goes before the buttons, so a press meant for one lands on another.
+    const strip = drawn();
+    const place = (t: string) => strip.findIndex((n) => n.props?.children === t);
+    assert.ok(
+      place('Checks') > 0 && place('Checks') < strip.findIndex((n) => n.props?.['aria-live']),
+    );
     assert.equal(label(), '✎ Build', 'Build on shown by colour alone (WCAG 1.4.1)');
     keep(s, { on: true, sheets: ['stand-in'], scroll: 40 });
     toggle();
@@ -122,156 +126,6 @@ test('the Build switch changes no game state; the strip says what the Hold parks
   } finally {
     host.sql.close();
   }
-});
-
-const recorded = () => {
-  const posts: boolean[] = [];
-  let beacons = 0;
-  const hold = autoHold(
-    (on) => posts.push(on),
-    () => beacons++,
-    (f) => f(),
-  );
-  return { hold, posts, beacons: () => beacons };
-};
-
-// Breaks: a structural compile reloading the Book under a field being typed in (no Hold taken),
-// or a Hold left on after the field commits, so every later compile waits.
-test('a focused builder field holds compiles until it commits', () => {
-  const { hold, posts } = recorded();
-  hold.focus();
-  hold.heard(undefined); // a compile's message before the Hold's own lands
-  hold.heard(true);
-  hold.focus(); // a second field while held asks nothing
-  hold.commit();
-  assert.deepEqual(posts, [true, false]);
-});
-
-// Breaks: tabbing to the next field dropping the Hold for a moment (its blur releases, the server
-// writes the parked compile, the Book reloads under the new field), or a field left unheld when the
-// Hold another page took is released.
-test('the next field keeps the Hold; a field re-takes it when another page releases its own', () => {
-  const queued: (() => void)[] = [];
-  const posts: boolean[] = [];
-  const hold = autoHold(
-    (on) => posts.push(on),
-    () => {},
-    (f) => queued.push(f),
-  );
-  hold.focus();
-  hold.heard(true);
-  hold.commit(); // blur of the first field
-  hold.focus(); // focus of the next, in the same task
-  queued.splice(0).forEach((f) => f());
-  assert.deepEqual(posts, [true], 'tabbing between fields');
-  hold.commit();
-  queued.splice(0).forEach((f) => f());
-  hold.heard(false);
-  assert.deepEqual(posts, [true, false]);
-
-  hold.heard(true); // another page's Hold
-  hold.focus();
-  hold.heard(false); // released there
-  assert.deepEqual(posts, [true, false, true], 'the field takes the Hold over');
-});
-
-// Breaks: a field's commit, or another writer's release, ending the Hold while a gesture still writes;
-// the gesture's end dropping a Hold a field or the Tools tab still needs.
-test('a gesture keeps the Hold until its last write, and leaves one still needed', () => {
-  const { hold, posts } = recorded();
-  hold.focus();
-  hold.write(true);
-  hold.commit();
-  assert.deepEqual(posts, [true], 'the commit waits for the gesture');
-  hold.heard(true);
-  hold.heard(false);
-  assert.deepEqual(posts, [true, true], 'let go by another: taken back');
-  hold.focus();
-  hold.write(false);
-  assert.deepEqual(posts, [true, true], 'the field still needs it');
-  hold.commit();
-  assert.deepEqual(posts, [true, true, false]);
-});
-
-// Breaks: a page closed or reloaded before its release reaches the server leaving the Hold on, so every
-// later compile waits with no page to let go; a release that arrived sent again, ending another's Hold.
-test('a page leaving with its release unanswered sends it as a beacon', async () => {
-  let answer = () => {};
-  let beacons = 0;
-  const hold = autoHold(
-    () => new Promise<void>((done) => (answer = done)),
-    () => beacons++,
-    (f) => f(),
-  );
-  hold.write(true);
-  hold.write(false);
-  hold.leave();
-  assert.equal(beacons, 1);
-  answer();
-  await new Promise((r) => setTimeout(r));
-  hold.leave();
-  assert.equal(beacons, 1, "answered: no longer this page's to release");
-});
-
-// Breaks: holding with no field focused, so a compile no longer reloads as today.
-test('with no focused field nothing is held', () => {
-  const { hold, posts } = recorded();
-  hold.heard(false);
-  hold.commit();
-  hold.leave();
-  assert.deepEqual(posts, []);
-});
-
-// Breaks: a builder field releasing a Hold another page took (POST /hold is one flag on the server).
-test('a field never releases a Hold it did not take', () => {
-  const { hold, posts, beacons } = recorded();
-  hold.heard(true);
-  hold.focus();
-  hold.commit();
-  hold.leave();
-  assert.deepEqual([posts, beacons()], [[], 0]);
-});
-
-// Breaks: the Tools tab's Hold toggled off releasing the Hold a focused field took (one flag on the
-// server: the Book would reload under the field), a pinned Hold dropped when the field commits, another
-// page's Hold released by the tab, or the tab reading pinned after the Hold was released elsewhere.
-test("the Tools tab's Hold leaves a field's own Hold alone, and outlives its commit", () => {
-  const { hold, posts } = recorded();
-  hold.focus();
-  hold.heard(true);
-  hold.toggle(); // on, under the field's Hold
-  hold.toggle(); // off: still the field's
-  assert.deepEqual(posts, [true]);
-  hold.toggle();
-  hold.commit(); // the field lets go; the pinned Hold stays
-  assert.deepEqual(posts, [true]);
-  hold.toggle(); // off with no field: released
-  assert.deepEqual(posts, [true, false]);
-  hold.heard(false);
-  hold.heard(true); // another page's Hold
-  hold.toggle();
-  hold.toggle();
-  assert.deepEqual(posts, [true, false]); // neither taken nor released
-  hold.heard(false);
-  hold.toggle(); // a free Hold: taken
-  hold.heard(true);
-  hold.heard(false); // released elsewhere: the tab's toggle reads off
-  assert.equal(hold.pinned(), false);
-  assert.deepEqual(posts, [true, false, true]);
-});
-
-// Breaks: a page closed mid-edit leaving the server held, or a beacon after the field let go.
-test('leaving the page releases a Hold the field took, by beacon', async () => {
-  const { hold, posts, beacons } = recorded();
-  hold.focus();
-  hold.heard(true);
-  hold.leave();
-  assert.equal(beacons(), 1);
-  hold.commit();
-  await Promise.resolve(); // the release is answered
-  hold.heard(false);
-  hold.leave();
-  assert.deepEqual([posts, beacons()], [[true, false], 1]);
 });
 
 // Breaks: a reload losing the open sheet or its scroll, or reopening a sheet outside Build; or the
@@ -447,7 +301,11 @@ test('Checks lists refusals, unconfirmed and unwritten lines; the badge counts e
     { label: 'world/loft.md: exits.north: no such room', file: 'world/loft.md' },
     { label: 'cartridge: no start room' },
     { label: 'room.loft.title: not confirmed', key: 'room.loft.title' },
-    { label: 'room.cellar.description: unwritten', key: 'room.cellar.description' },
+    {
+      label: 'room.cellar.description: unwritten',
+      key: 'room.cellar.description',
+      unwritten: true,
+    },
   ]);
   assert.equal(badge(m), 'Checks · 2 refused · 1 not confirmed · 1 unwritten');
   assert.equal(badge({ placeholders: m.placeholders }), 'Checks · 1 unwritten');
@@ -460,24 +318,24 @@ test('Checks lists refusals, unconfirmed and unwritten lines; the badge counts e
 });
 
 // Breaks: Checks not listing /todo's files (or not asking again after a compile), a file row counting the words
-// written rather than the `~` lines left, its lines inside its touch target, a file row opening another file,
+// written rather than the `~` lines left, a row opening the owner's editor, or its line not aimed at,
 // `Nothing to check.` beside the files or missing with both lists empty, the rows emptying while it asks again,
-// or a failed /todo listing a stale file.
-test("Checks lists /todo's files, each a link with its `~` lines under it; a failed /todo lists none", async () => {
+// or a failed /todo listing a stale file; an unwritten line off this page listed twice (its file's row has it).
+test("Checks lists /todo's files, each line a link to its field in the thing's sheet; a failed /todo lists none", async () => {
   const { hear, install, sheets } = await import('./build/Build.tsx');
   const sent: unknown[] = [];
   let todo: [number, unknown] = [
     200,
     [
       {
-        file: 'world/cellar.md',
+        file: 'npcs/hen.json',
         words: 3,
-        placeholders: ['world/cellar.md:4', 'world/cellar.md:9'],
+        placeholders: ['name', 'shop.0.sold'],
       },
     ],
   ];
   install({
-    seen: new Map(),
+    seen: new Map([['The hall.', 'room.hall.description']]),
     said: new Map(),
     redraw() {},
     api: async (path, body) =>
@@ -498,19 +356,30 @@ test("Checks lists /todo's files, each a link with its `~` lines under it; a fai
   assert.deepEqual(
     said().map((n) => [n.props.children, !!n.props.onPress]),
     [
-      ['world/cellar.md · 2 unwritten', false],
-      ['world/cellar.md:4', false],
-      ['world/cellar.md:9', false],
+      ['hen · 2 unwritten', false],
+      ['name', false],
+      ['shop › 1 › sold', false],
     ],
   );
-  const row = shown().find((n) => n.key === 'todo world/cellar.md');
-  assert.equal(
-    nodes(row).filter((n) => typeof n?.props?.children === 'string').length,
-    1,
-    'the link holds its own line only',
+  const placeholders = { 'room.hall.description': 'a:1', 'npc.hen.name': 'b:1' };
+  hear({ text: {}, said: [], placeholders });
+  const lines = said().map((n) => n.props.children);
+  assert.deepEqual(
+    lines.filter((l) => l.endsWith(': unwritten')),
+    ['room.hall.description: unwritten'],
   );
-  row.props.onPress();
-  assert.deepEqual(sent, [['/open', { file: 'world/cellar.md' }]]);
+  const { known } = await import('./build/room.tsx');
+  const { aim } = await import('./build/formwrite.ts');
+  const [open, opens] = [known.open, [] as string[]];
+  known.open = (id) => void opens.push(id);
+  const row = (key: string) => shown().find((n) => n.key === `todo npcs/hen.json${key}`);
+  row('').props.onPress();
+  assert.equal(aim.key, '');
+  row(' shop.0.sold').props.onPress();
+  known.open = open;
+  assert.deepEqual(opens, ['def:npcs/hen.json', 'def:npcs/hen.json']);
+  assert.equal(aim.key, 'npcs/hen.json:["shop",0,"sold"]');
+  assert.deepEqual(sent, []); // the owner's editor stays shut
   const listed = () => shown().filter((n) => n.props?.accessibilityRole === 'link').length;
   for (const failed of [
     [500, null],
@@ -518,7 +387,7 @@ test("Checks lists /todo's files, each a link with its `~` lines under it; a fai
   ] as [number, unknown][]) {
     todo = failed; // a 500, then a rejected ask
     hear({ text: {}, said: [] }); // a new compile asks again
-    assert.equal(listed(), 1); // the last rows stay until it answers
+    assert.ok(listed() > 0); // the last rows stay until it answers
     await new Promise((r) => setTimeout(r));
     assert.equal(listed(), 0);
     todo = [200, [{ file: 'world/cellar.md', words: 3, placeholders: [] }]];

@@ -1,5 +1,7 @@
 # Builder UX audit (2026-12-02)
 
+Followed by the [2026-12-21 audit](builder-ux-audit-2026-12-21.md) of a new, small world.
+
 Designer audit for Builder 6.7, the owner walk (loka-hcnlh.34). The gate: can the owner author a whole
 session in Build alone, without the panel? I walked the 11 steps of the PM brief on the dev Book
 (`?dev=1`, `cartridges/prologue/`) at 390x844 with touch, then at 1440x900. Every audit change was

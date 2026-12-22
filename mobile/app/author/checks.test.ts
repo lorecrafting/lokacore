@@ -61,9 +61,13 @@ test('a heard compile keeps the outline while a row refuses its field, and ends 
   const { reheard } = await import('./build/checks.tsx');
   const { aim, aimAt } = await import('./build/formwrite.ts');
   const refused = { diagnostics: [{ rel: 'items/cup.json', path: 'items/cup.mass_grams' }] };
+  const cup = 'items/cup.json:["mass_grams"]';
   aimAt('items/cup.json', ['mass_grams']);
-  reheard(refused);
-  assert.equal(aim.key, 'items/cup.json:["mass_grams"]', 'still refused: still outlined');
   reheard({ diagnostics: [] });
+  assert.equal(aim.key, cup, 'not scrolled to yet (a new shop, drawn after the reload): kept');
+  aim.due = false; // the sheet drew it
+  reheard(refused);
+  assert.equal(aim.key, cup, 'still refused: still outlined');
+  reheard({ diagnostics: [{ rel: 'items/cup.json', path: 'items/cup.name' }] });
   assert.equal(aim.key, '', 'the refusal gone (an Undo): no outline');
 });

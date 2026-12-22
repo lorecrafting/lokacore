@@ -1,4 +1,4 @@
-// size: allow 692, one scaffolded cartridge the tests edit in turn and the last undoes; a split needs a second scaffold
+// size: allow 725, one scaffolded cartridge the tests edit in turn and the last undoes; a split needs a second scaffold
 // The editor map's edits (kernel/ts/play/mapedit.ts) through the real write routes
 // (play/write.ts) and the real `mix loka.new`, on one scaffolded cartridge the tests edit in turn;
 // the last one undoes every gesture. Expected files are written by hand.
@@ -355,6 +355,47 @@ test("a new NPC or item lands in the selected room's area, placed in that room",
   assert.deepEqual([pail.location, pail.room], [{ in: 'room', room: 'c' }, undefined]);
   assert.equal(existsSync(join(src, 'npcs/hen.json')), false);
   assert.equal(existsSync(join(src, 'items/pail.json')), false);
+});
+
+test('Shop makes the coin and the ware a person lacks, then a shop that compiles; a second uses both', async () => {
+  // Breaks: a part missing (no coin, no ware, no commerce: the compile refuses each), the ware made
+  // off the person or out of their area, a coin that fills at once so nothing can be bought, a body
+  // pool taken for the coin, a coin or ware made again when there is one, or a shop on disk replaced.
+  const file = 'areas/yard/npcs/hen.json';
+  const free = { item: 'item_7', resource: 'resource_7' };
+  const of = { file, key: 'hen', area: 'yard', free, commerce: 1 };
+  await ed.shop(of);
+  const made = json('resources.json').resources.resource_7;
+  assert.ok(made.maximum > 2 * made.start, 'room to earn');
+  assert.deepEqual(json('areas/yard/items/item_7.json').location, { in: 'npc', npc: 'hen' });
+  const hen = json(file);
+  assert.deepEqual(
+    [hen.shop.resource, hen.shop.offers, hen.resource_starts],
+    ['resource_7', [{ item: 'item_7', buy: 1, sell: 1 }], { resource_7: made.start }],
+  );
+  const args = ['loka.compile', src, join(dir, 'shop.json'), '--allow-placeholders'];
+  const compiled = spawnSync('mix', args, { cwd: REPO, encoding: 'utf8' });
+  assert.equal(compiled.status, 0, compiled.stdout + compiled.stderr);
+  await ed.undo();
+  assert.deepEqual(
+    [json(file).shop, existsSync(join(src, 'areas/yard/items/item_7.json'))],
+    [undefined, false],
+  );
+  const was = existsSync(join(src, 'resources.json')) && read('resources.json');
+  const pool = { minimum: 0, maximum: 9, start: 3, gain: 0 };
+  writeFileSync(
+    join(src, 'resources.json'),
+    JSON.stringify({ resources: { hp: pool, gold: pool } }),
+  );
+  await ed.shop({ ...of, item: 'pail' });
+  assert.deepEqual([json(file).shop.resource, json(file).shop.offers[0].item], ['gold', 'pail']);
+  assert.deepEqual(Object.keys(json('resources.json').resources), ['hp', 'gold']);
+  await assert.rejects(ed.shop(of), /hen already has a shop/);
+  assert.equal(json(file).shop.offers[0].item, 'pail');
+  assert.equal(existsSync(join(src, 'areas/yard/items/item_7.json')), false);
+  await ed.undo();
+  if (was) writeFileSync(join(src, 'resources.json'), was);
+  else rmSync(join(src, 'resources.json'));
 });
 
 test("placement moves an NPC's room and replaces an item's whole location; undo puts it back", async () => {

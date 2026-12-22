@@ -225,11 +225,13 @@ export function opens(shown: string, i = 0) {
   if (key) void edit(h, key, i);
   return !!key;
 }
-/** A Checks row's line: its field when this page draws the key, else the source in the owner's
- * editor, `refused` told why it could not open. False: not on this page. */
+/** Whether this page draws `key` as a field, as keyOf draws. */
+export const onPage = (key: string) =>
+  EDITS.test(key) && !!hooks && [...hooks.seen.values()].includes(key);
+/** A Checks row's line: its field, else (false) the source in the owner's editor, `refused` told why not. */
 export function go(key: string, refused: (note: string) => void = () => {}) {
   const h = hooks!; // install attaches it before Build can open the Checks sheet
-  const here = EDITS.test(key) && [...h.seen.values()].includes(key); // as keyOf draws
+  const here = onPage(key);
   if (here) void edit(h, key);
   else
     void h.api('/open', { key, words: h.said.get(key) ?? '' }).then(([status]) => {

@@ -194,6 +194,12 @@ test("the room's title has one line per hidden thing, with its reason; the Room 
     'An old elm shades a patch of trodden grass., only when: the time of day is from 20 to 6', // this sheet: See as only
     'dig, not here now, edit',
   ]);
+  // Breaks (ruling 9): an unwritten ghost drawn and read aloud as `~`.
+  overlay['npc.shade.short'] = '~';
+  const blank = rows()[0].props;
+  delete overlay['npc.shade.short'];
+  assert.equal(blank.accessibilityLabel, 'shade short, hidden: until fact saw_shade, edit');
+  assert.match(String(blank.children), /^shade short · /);
   const files = known.files; // a ghost with no sheet is no button and says no edit
   known.files = Object.fromEntries(
     Object.entries(files).filter(([, f]) => f !== 'actions/dig.json'),

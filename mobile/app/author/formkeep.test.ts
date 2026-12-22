@@ -17,6 +17,7 @@ test('the open blocks, drafts and focused field outlive a page reload', async ()
   const page = (n: number) =>
     import(`./build/formwrite.ts?page=${n}`) as Promise<typeof import('./build/formwrite.ts')>;
   const before = await page(1);
+  const hide = hides.at(-1)!; // page 1's
   before.opened.add('npcs/warden.json:["daily_schedule"]');
   before.drafts.set('npcs/warden.json:["name"]', 'Ward');
   before.focusing('npcs/warden.json:["name"]', () => {}).onFocus();
@@ -31,6 +32,15 @@ test('the open blocks, drafts and focused field outlive a page reload', async ()
   hides.forEach((f) => f());
   assert.equal(wrote, 1);
   assert.equal((await page(3)).focusing('npcs/warden.json:["name"]', () => {}).autoFocus, false);
+  // Breaks: a new shop's sheet not scrolled to the shop, whose write reloads the page before it is drawn;
+  // or a field already scrolled to pulling the sheet back on every later reload.
+  before.aimAt('npcs/warden.json', ['shop']);
+  hide();
+  const fresh = await page(4);
+  assert.deepEqual(fresh.aim, { key: 'npcs/warden.json:["shop"]', due: true });
+  before.aim.due = false; // scrolled to
+  hide();
+  assert.equal((await page(5)).aim.key, '');
 });
 
 // Breaks (audit F4.5): the reload a write causes wiping its Saved, so on web the author never sees it;

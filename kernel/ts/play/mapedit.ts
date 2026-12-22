@@ -1,4 +1,4 @@
-// size: allow 325, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
+// size: allow 328, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
 // The map's edits (editor-map-and-story-rulings.md, Left to E3b; gui-editor-design §3): each gesture
 // as write-route calls (§5.1) in order, undone together. No React or fetch here: Build passes its
 // routes in; tested from kernel/ts/test/author_mapedit.test.ts.
@@ -6,6 +6,7 @@ import { placed } from './card.ts';
 import type { At, MapRoom } from './map.ts';
 import { freeKey, NAMED, nodeOf } from './keys.ts';
 export { childKey, freeKey, NAMED, nodeOf } from './keys.ts';
+import { shop, type Shop } from './shopedit.ts';
 import { addBeat, addPart, bind, dropBeat, dropPart, titleBeat, titlePart } from './outlineedit.ts';
 
 type Told = { ok: boolean; told: unknown };
@@ -270,7 +271,7 @@ async function gesture<T>(io: Io, done: Done[], steps: (s: Run) => Promise<T>) {
 }
 
 /** The map's gestures over the caller's routes, and an undo of the last whole gesture. */
-// size: allow 51, a flat table: one line per gesture the builder's sheets run
+// size: allow 53, a flat table: one line per gesture the builder's sheets run
 export function editor(io: Io) {
   const done: Done[] = []; // each gesture's journal ids and files, oldest first
   const run = <T>(steps: (s: Run) => Promise<T>) => gesture(io, done, steps);
@@ -306,6 +307,8 @@ export function editor(io: Io) {
     move: (r: MapRoom, area: string | null) => run((s) => move(s, r, area)),
     /** Add dialogue (the Person sheet): a new dialogue `npc` speaks; resolves its file. */
     talk: (npc: string, name: string) => run((s) => talk(s, npc, name)),
+    /** Shop (the Person sheet): the coin and ware it lacks, then the shop. */
+    shop: (of: Shop) => run((s) => shop(s, of)),
     call: (route: string, sent: object) => run((s) => s.call(route, sent)), // one route, one gesture
     /** Each `[file, was, ops]` written in order, as one gesture (a refusal undoes the earlier ones). */
     change: (...writes: [string, string, Op[]][]) =>
