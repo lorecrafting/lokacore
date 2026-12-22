@@ -1,6 +1,6 @@
 # Missing Child Chapter 1 completion plan
 
-This is the current delivery plan, not a claim that the chapter is complete. The
+Archived: the chapter was deleted on 2026-10-21. It was the delivery plan, not a claim that the chapter is complete. The
 [roadmap](../ROADMAP.md) records merged status; the [33 provisional implementation and proof briefs](../briefs/chapter-one/README.md) give candidate slice detail; [the mechanics queue](https://github.com/lorecrafting/lokacore/blob/f8513671ea7dd84d681876b2e36850129a4b0564/docs/archive/NEXT-MECHANICS-2026-10-06.md)
 records the reusable capabilities. Each row below is one proposed player-visible PR
 after **Q2-C-rescue (Wren's escorted return to Elspeth)**. A row starts only after its

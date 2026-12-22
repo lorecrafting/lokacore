@@ -21,5 +21,5 @@ Written 2026-10-21 in Claude Code by anthropic/claude-opus-5-5 (developer).
   explicitly. Until then they stay, with the E1 recorder that certified the
   [retired chapter](https://github.com/lorecrafting/lokacore/blob/9b94cb5f094175727ff8cd7f7b26db44775c7a4d/docs/system/cartridge.md#retired-first-chapter-e1-candidate).
 - Phase 2 (`loka-4hik.2`, lean option chosen by the owner the same day) follows the
-  [phase-2 brief](../briefs/retire-ashmere-2/README.md).
+  [phase-2 brief](https://github.com/lorecrafting/lokacore/blob/7a424d559b75965297554f106127ba89317e0243/docs/briefs/retire-ashmere-2/README.md).
 - The first release will bundle the real game's chapter, rebuilt from zero after UI polish.

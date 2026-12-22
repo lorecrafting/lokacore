@@ -167,14 +167,14 @@ order); no device clock.
 
 ## Pins the build writes
 
-- `kernel/ts/test/showcase_law.test.ts` law 1 to 10 as above: the books after each bank step
+- `kernel/ts/test/showcase_economy.test.ts` law 1 to 10 as above: the books after each bank step
   (player, vault, clerk A, clerk B, `savings`), `service.no_funds`; the price table 2, 3 and 1 (four
   held) and the stale quote; the escrow custody, `service.not_ready`, the cancel; the shelf refill at 08:00;
   the unseen kinds list and the seen one; `permission_denied` on the fence's purse and on the
   key; the fence's `invalid_state` on the clean beeswax; `exit_locked` then the enter lock with the door forced open; the fine's `wanted` flip; the
   red control (fence lock removed, the purse sold twice).
 - `protocol/fixtures/toolbox_showcase_hash.json`; `showcase_body.test.ts`'s hub exit count.
-- Book e2e `mobile/app/tests/showcase_law.e2e.ts`, the happy path at phone width: Deposit and
+- Not built (one e2e, `mobile/app/tests/showcase.e2e.ts`, covers the showcase): Book e2e `mobile/app/tests/showcase_law.e2e.ts`, the happy path at phone width: Deposit and
   Withdraw offers (fee labels), Buy 2p, the Commission, Claim after the dev clock's hour, Hide
   (a place action card), Take from the merchant's Held list, Sell 3p to the fence, Buy the
   strongroom, Take the key, Unlock, Open, south, Put, Take. Lock and Unlock are Book cards on a
