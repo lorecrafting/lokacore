@@ -1,4 +1,4 @@
-// size: allow 320, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
+// size: allow 325, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
 // The map's edits (editor-map-and-story-rulings.md, Left to E3b; gui-editor-design §3): each gesture
 // as write-route calls (§5.1) in order, undone together. No React or fetch here: Build passes its
 // routes in; tested from kernel/ts/test/author_mapedit.test.ts.
@@ -118,7 +118,8 @@ async function oneWay(s: Run, a: MapRoom, dir: string, rooms: MapRoom[]) {
   });
 }
 
-/** Barrier drop: a new barrier `key` (`~` words, closed or locked) named on both faces of the exit. */
+/** Barrier drop: a new barrier `key` (`~` words, closed or locked) named on both faces of the exit; a locked
+ * one with its key, a new item in room `a`. */
 async function barrier(
   s: Run,
   a: MapRoom,
@@ -134,12 +135,16 @@ async function barrier(
   if (toKey(reverse) !== a.key) no('a barrier needs the exit both ways: a one-way exit has none');
   // in the rooms' shared area folder, else at the root (border rule); a bundled pair's at the root too
   const area = a.area === b.area && !bundled(a) ? a.area : null;
-  const made = await s.call('new', { kind: 'barriers', name: key, ...(area ? { area } : {}) });
-  const file = made.files?.find((f) => f.endsWith(`barriers/${key}.json`));
-  if (locked)
+  const told = await s.call('new', { kind: 'barriers', name: key, ...(area ? { area } : {}) });
+  const file = told.files?.find((f) => f.endsWith(`barriers/${key}.json`));
+  if (locked) {
+    // its key lies on this side: a lock no reachable key opens is refused (BARRIER_UNREACHABLE_KEY)
+    await made(s, a, 'items', `${key}_key`);
     await s.change(file ?? no(`no barriers/${key}.json was made`), () => [
       { path: ['initial'], value: 'locked' },
+      { path: ['key_item'], value: `${key}_key` },
     ]);
+  }
   await s.change(fileOf(a), () => [{ path: [...exitsAt(a), dir, 'barrier'], value: key }]);
   await s.change(fileOf(b), () => [{ path: [...exitsAt(b), back(dir), 'barrier'], value: key }]);
 }

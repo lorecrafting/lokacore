@@ -1,4 +1,4 @@
-// size: allow 690, one scaffolded cartridge the tests edit in turn and the last undoes; a split needs a second scaffold
+// size: allow 692, one scaffolded cartridge the tests edit in turn and the last undoes; a split needs a second scaffold
 // The editor map's edits (kernel/ts/play/mapedit.ts) through the real write routes
 // (play/write.ts) and the real `mix loka.new`, on one scaffolded cartridge the tests edit in turn;
 // the last one undoes every gesture. Expected files are written by hand.
@@ -321,13 +321,15 @@ test('a template dropped on a room makes its child there; a refused drop writes 
 
 test('a barrier drop writes a locked barrier named on both faces, and refuses a one-way exit', async () => {
   // Breaks: one face left without the barrier (BARRIER_MISMATCH); `initial` not locked; a barrier
-  // on a one-way exit.
+  // on a one-way exit; a lock made with no key, or its key on the far side (BARRIER_UNREACHABLE_KEY).
   await ed.barrier(start, 'south', rooms(), 'hatch', true);
   assert.deepEqual(json('barriers/hatch.json'), {
     keywords: ['hatch'],
     name: { prose: '~' },
     initial: 'locked',
+    key_item: 'hatch_key',
   });
+  assert.deepEqual(json('items/hatch_key.json').location, { in: 'room', room: 'start' });
   assert.deepEqual(json('rooms/start.json').exits.south, { to: 'cellar', barrier: 'hatch' });
   assert.deepEqual(json('rooms/cellar.json').exits.north, { to: 'start', barrier: 'hatch' });
   await assert.rejects(ed.barrier(c, 'south', rooms(), 'gate', false), /needs the exit both ways/);

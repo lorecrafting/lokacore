@@ -37,8 +37,8 @@ handoff); [building mechanics by composition](../system/architecture.md#building
 
 ## Handback
 
-Under 250 words: head sha; check table; `/code-review medium` result (range named); Realm answers (engine rows);
-open questions (the PM rules on them as follow-ups); harness problems; COST (your token count).
+Only what the PM acts on: head sha; check table; `/code-review medium` result (range named); Realm answers (engine rows);
+open questions (the PM rules on them as follow-ups); harness problems.
 
 ## Realm checklist
 

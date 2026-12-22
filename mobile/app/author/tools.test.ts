@@ -61,7 +61,7 @@ function panel() {
     react: { useRef: (v: unknown) => ({ current: v }), useEffect: (f: () => void) => f() },
     'react-native': { Platform: { OS: 'web' } },
     '../../../protocol/fixtures/toolbox_showcase_hash.json': { sha256: 'h', canonical },
-    './live.ts': { listen: () => () => {}, overlay: {} },
+    './live.ts': { listen: () => () => {}, behind: () => () => {}, overlay: {} },
     './place.ts': place,
     './shown.ts': shown,
     '../book/words.ts': { worded: {} },

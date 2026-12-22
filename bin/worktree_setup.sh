@@ -1,8 +1,9 @@
 #!/bin/sh
 # Make a new worktree checkable and pushable (docs/WORKFLOW.md, Git hygiene): the Elixir deps
-# bin/check_all.sh needs, and node_modules wherever a package-lock.json exists.
+# bin/check_all.sh needs, and node_modules wherever a package-lock.json exists. Sets up the worktree
+# named by the argument, else the one this copy of the script is in.
 set -eu
-cd "$(dirname "$0")/.."
+cd "${1:-$(dirname "$0")/..}"
 # A symlinked deps/_build is not covered by .gitignore's older '/_build/' (a trailing slash matches
 # directories only, and a link is not one), so `git add -A` stages an absolute home path; on a fresh
 # runner mix then finds a file where it needs its build directory (loka-wfrgk.94).

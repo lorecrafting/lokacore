@@ -182,21 +182,30 @@ export function count(m: Pick<Message, 'diagnostics' | 'unconfirmed' | 'placehol
 /** Ruling 7: a builder field holds compiles from focus to commit, through the server's Hold
  * (POST /__author/hold). It releases only a Hold it took: another page's stays. A
  * commit releases on `later`, so tabbing to the next field (blur, then focus) keeps the Hold. */
+// size: allow 53, one closure over the Hold's state: who took it and who still needs it
 export function autoHold(
-  post: (on: boolean) => void,
+  post: (on: boolean) => unknown,
   beacon: () => void,
   later: (f: () => void) => void,
 ) {
   let held = false; // as the stream last said
   let mine = false;
   let focused = false;
+  let writing = false; // a gesture's writes: a compile between two reloads the page and cuts the rest
   let pinned = false; // the Tools tab's Hold
   const take = () => ((mine = true), post(true));
+  let owed = 0; // releases asked, not yet answered
+  const drop = () => {
+    if (!mine || focused || writing || pinned) return;
+    mine = false;
+    owed++;
+    void Promise.resolve(post(false)).then(() => owed--);
+  };
   return {
     heard(now?: boolean) {
       if (held && !now) mine = pinned = false; // released, by anyone; a message before ours lands keeps `mine`
       held = !!now;
-      if (!held && focused && !mine) take(); // another page let go while a field is still open
+      if (!held && (focused || writing) && !mine) take(); // another page let go while a field is still open
     },
     focus() {
       focused = true;
@@ -204,20 +213,25 @@ export function autoHold(
     },
     commit() {
       focused = false;
-      later(() => {
-        if (!focused && mine && !pinned) void ((mine = false), post(false)); // a pinned Hold outlives the field
-      });
+      later(drop); // a pinned Hold outlives the field
+    },
+    /** One gesture's writes, from before the first to after the last. */
+    write(on: boolean) {
+      writing = on;
+      if (!on) drop();
+      else if (!held && !mine) take();
     },
     /** The Tools tab's Hold: takes a free Hold, keeps a field's past its commit, never drops another page's. */
     toggle() {
       pinned = !pinned;
       if (pinned && !held && !mine) take();
-      else if (!pinned && mine && !focused) void ((mine = false), post(false));
+      else if (!pinned) drop();
     },
     pinned: () => pinned,
-    /** pagehide: a request in flight would be cut off, so the release goes as a beacon */
+    /** pagehide: a request in flight or queued is cut off, so the release goes as a beacon: a Hold no page
+     * releases parks every later compile */
     leave() {
-      if (mine) beacon();
+      if (mine || owed) beacon();
     },
   };
 }

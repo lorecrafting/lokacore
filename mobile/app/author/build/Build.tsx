@@ -267,7 +267,7 @@ export function Strip({ children }: { children: ReactNode }) {
     <View style={{ flex: 1 }} /* mutate-skip: layout */>
       <View style={{ ...STRIP, ...TOP, backgroundColor: ink('bg'), borderColor: ink('line') }}>
         {buildSwitch(builder.on, () => (builder.on && leave(), change(toggled(builder))))}
-        {warn(heard.held && heard.pending ? WORDS.held : building(compiling))}
+        {warn(heard.held && heard.pending && !running() ? WORDS.held : building(compiling))}
         {chip()}
         {undo ? act(WORDS.undo(undo), () => void putBack(undo!)) : null}
         {notBack ? warn(RECENT.notUndone(notBack.file)) : null}

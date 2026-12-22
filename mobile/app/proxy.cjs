@@ -35,6 +35,7 @@ function proxy({ pair, metroPort, authorPort, tls }) {
         result.pipe(response);
       },
     );
+    response.on('close', () => upstream.destroy()); // a page gone, answered or not: its stream ends
     upstream.on('error', () => {
       if (response.headersSent) response.destroy();
       else {
