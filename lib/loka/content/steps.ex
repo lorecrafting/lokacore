@@ -62,6 +62,17 @@ defmodule Loka.Content.Steps do
         {op, cs |> Map.keys() |> Enum.map(&to_string/1) |> Enum.sort()}
       end)
 
+  @doc "The fields besides op of each step a context runs only in part; kernel/ts/play/step_fields.json is its copy."
+  def fields,
+    do:
+      for(
+        {op, {_, cs}} <- @ops,
+        some = for({c, fs} <- cs, is_list(fs), into: %{}, do: {to_string(c), fs}),
+        some != %{},
+        into: %{},
+        do: {op, some}
+      )
+
   @doc """
   `steps` (a list, or one step such as a service's benefit) at `path` of `rel` in `context`
   (:reaction, :action, :choice or :service): SCHEMA_VIOLATION invalid_value at an op or field

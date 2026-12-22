@@ -3,14 +3,15 @@
 // is kernel/ts/play/generic.ts `shapeOf`; the server validates. Labels are placeholders.
 import type { ReactElement, ReactNode } from 'react';
 import { Text, TextInput, View } from 'react-native';
-import { entered, plain } from '../../../../kernel/ts/play/card.ts';
+import { entered as typedIn, plain } from '../../../../kernel/ts/play/card.ts';
 import { least, moved, shapeOf, type Shape } from '../../../../kernel/ts/play/generic.ts';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink, inRow } from './build.ts';
 import { reveals } from './reveal.ts';
 import { row } from './roomedit.tsx';
 import { adds } from './mechanic.tsx';
-import { later, rules } from './rules.tsx';
+import { rules } from './rules.tsx';
+import { headed, sentence, steps } from './sentence.tsx';
 import {
   drafts,
   focusing,
@@ -29,8 +30,9 @@ import {
   isSaved,
   still,
   wrote,
+  runs,
 } from './formwrite.ts';
-import { byUse, caption, singular } from './order.ts';
+import { asRule, byUse, caption, singular } from './order.ts';
 import { note } from './note.tsx';
 import { act } from './sheet.tsx';
 
@@ -76,8 +78,14 @@ export function field(at: At, path: Step[], node: Obj | undefined, value: unknow
     ...(path.length && { seed: undefined, mech: undefined, claim: undefined }),
   };
   if (s.as === 'object') return object(inner, path, s, value);
-  if (s.as === 'array') return array(inner, path, s.items, value, at.keyed);
-  if (s.as === 'union') return rules({ ...inner, keyed: at.keyed }, path, s.branches, value); // a keyed list may sit in a branch
+  if (s.as === 'array')
+    return steps(inner, path, s.items, value) ?? array(inner, path, s.items, value, at.keyed);
+  if (s.as === 'union')
+    // a keyed list may sit in a branch
+    return (
+      sentence(inner, path, s.branches, value) ??
+      rules({ ...inner, keyed: at.keyed }, path, s.branches, value)
+    );
   if (s.as === 'enum') return picks(at, path, s.options, value);
   if (s.as === 'const') return <Text style={inRow}>{String(s.value)}</Text>;
   if (s.as === 'scalar' && s.type === 'boolean') return picks(at, path, [true, false], value);
@@ -110,8 +118,8 @@ export function block(
 ) {
   const key = id(at, path);
   const [s] = shapeOf(node, value, at.defs, at.seen);
-  const shut = (s.as === 'object' || s.as === 'array') && !head; // folds
-  const name = caption(path, value);
+  const { told, name } = headed(at, path, s, value);
+  const shut = (s.as === 'object' || s.as === 'array') && !head && told !== 'then'; // folds; a sentence never
   const flag = s.as === 'const' && removable; // an On/Off switch
   return (
     <View key={key} {...aiming(key, { paddingLeft: space.md, paddingRight: edge(path) })}>
@@ -133,26 +141,35 @@ export function block(
             )
           : null}
       </View>
-      {note(about(at, node))}
+      {told ? null : note(about(at, node))}
       {flag || (shut && !opened.has(key)) ? null : drawn()}
     </View>
   );
 }
 
+/** `at` inside an area bundle's entry (`reactions.<key>`): the entry's own kind and how it runs, not the file's. */
+const entered = (at: At, path: Step[], v: Obj): At =>
+  at.kind === 'areas' && path.length === 2
+    ? { ...at, kind: String(path[0]), entry: 2, ...runs(String(path[0]), v) }
+    : at;
+
 /** An object's present fields, then Add… (mechanic.tsx) for the absent ones (a map: a typed key's new entry). */
-function object(at: At, path: Step[], s: Extract<Shape, { as: 'object' }>, value: unknown) {
+function object(from: At, path: Step[], s: Extract<Shape, { as: 'object' }>, value: unknown) {
   const v: Obj = plain(value) ? value : {};
-  const shown = (k: string) => Object.hasOwn(v, k) || reveals().includes(id(at, [...path, k]));
+  const at = entered(from, path, v);
+  const rule = at.kind === 'reactions' && path.length === (at.entry ?? 0);
+  const shown = (k: string) =>
+    (rule && k === 'when') || Object.hasOwn(v, k) || reveals().includes(id(at, [...path, k]));
   const drawn = (k: string) => shown(k) && !at.hide?.includes(id(at, [...path, k])); // At.hide
   const keys = [...new Set([...Object.keys(v), ...Object.keys(s.props)])].filter(drawn);
   return [
-    ...byUse(keys, s.props, at.mech?.fields ?? []).map((k) =>
+    ...(rule ? asRule(keys) : byUse(keys, s.props, at.mech?.fields ?? [])).map((k) =>
       (at.claim?.(k) ?? block)(
         Object.hasOwn(s.props, k) ? at : { ...at, keyed: true },
         [...path, k],
         s.props[k] ?? s.each,
         v[k],
-        !s.required.includes(k),
+        !s.required.includes(k) && (v[k] !== undefined || k !== 'when'), // an empty Only if has nothing to remove
       ),
     ),
     ...adds(at, path, s, shown),
@@ -203,7 +220,6 @@ function array(at: At, path: Step[], items: Obj, value: unknown, keyed?: true) {
   return [
     ...list.map((el, i) => (
       <View key={id(at, [...path, i])}>
-        {later(at, [...path, i], el)}
         {block(at, [...path, i], items, el, true)}
         <View style={row}>
           {i > 0 && path.length
@@ -257,7 +273,7 @@ function typed(at: At, path: Step[], s: Shape, value: unknown) {
     (plain(value) ? String(value.prose ?? '') : value === undefined ? '' : String(value));
   const write = () => {
     const t = drafts.get(key);
-    const v = t === undefined ? undefined : entered(t, number);
+    const v = t === undefined ? undefined : typedIn(t, number);
     drafts.delete(key);
     if (v !== undefined && !Number.isNaN(v) && String(v) !== shown)
       void set(own.at, own.path, prose ? { prose: v } : v, BUSY)?.then(

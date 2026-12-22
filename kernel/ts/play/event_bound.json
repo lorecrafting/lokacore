@@ -1,0 +1,17 @@
+{
+  "ops": [
+    "barrier.set",
+    "end_talk",
+    "event.emit",
+    "item.move",
+    "npc.move",
+    "population.suppress",
+    "quest.activate",
+    "quest.resolve",
+    "quest.fail",
+    "replenish.run"
+  ],
+  "fields": {
+    "status.apply": ["co_present", "tag"]
+  }
+}

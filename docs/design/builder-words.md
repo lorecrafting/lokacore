@@ -165,6 +165,8 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
     `you ·` and `from <file>` are gone. `notUndone`: `<name> changed since; not undone.`
   - `rules.tsx` `in`: an item's location picks `In a room`, `Carried by a person`, `Inside an
     item`, `Copy source only` (were `room`, `npc`, `item`, `template`).
+  - `say_words.ts` (loka-hcnlh.184.5): every condition, event and step as a sentence, with the picker's groups; the words
+    for a closed list's values too (`sound`: *hear*). A definition with no name reads as its key with spaces.
   - `strip.tsx` keep-my-place (audit F12.3): `Discard the rest` drops the
     refused step and every step after it; the notice's step reads `go to <room>`, `talk to <name>`,
     else the action's words and its targets' names (`take Old Bram`).

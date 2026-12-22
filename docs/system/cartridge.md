@@ -1095,13 +1095,12 @@ build. The author tools below are reachable only in that bundle (a production ex
   ma and mv, and attributes from their root files) and refuses any other key at the field, before it is
   written; with no keys known yet (no good compile) it takes any text. A new resource or attribute gets a
   lowercase key of at most 64 characters that no entry has, with its required numbers at 0.
-- **Rules block** ([GUI editor design §4.5](../rnd/gui-editor-design-2026-11-04.md), E6c): an
-  action's policy and check and a reaction's trigger, condition and steps are edited by one block
-  ([`build/rules.tsx`](../../mobile/app/author/build/rules.tsx)) inside the room's sheet. It draws the branch
-  the value's tag names (`op`, `event` or `kind`); picking another branch writes that tag and keeps
-  only the fields the new branch declares with the same shape (a check's `key` survives a switch of
-  kind); a branch that only states which fields are required draws nothing. Adding or removing a
-  check stays with the generic card, since a check needs its `failure` outcome.
+- **Rules** are written as sentences ([Build: the sentence](book-ui.md#author-mode-dev-only)): a condition, a rule's event
+  and its steps. A check, and any other union, is edited by its branch picker
+  ([`build/rules.tsx`](../../mobile/app/author/build/rules.tsx)): it draws the branch the value's tag names (`kind`, `type`,
+  `in`); picking another writes that tag and keeps only the fields the new branch declares with the same shape (a
+  check's `key` survives a switch of kind); a branch that only states which fields are required draws nothing.
+  Adding or removing a check stays with the generic card, since a check needs its `failure` outcome.
 - **Go to room, set fact, set level** ([owner decision](../decisions/owner-decision-authoring-readiness-2026-10-31.md), dev@1): the Project panel's Tools tab sends them as ordinary invocations `dev_go_to_room`, `dev_set_fact` and `dev_set_level` the session decides, saves as receipts and records as steps, so a reopen and `bin/loka check` re-decide them under the fixed seed and clock and a checkpoint may hold them. Only a host with `dev` set (the preview, `bin/loka check`) reaches `stepDev`; any other host answers `unsupported_capability`, `step` answers `permission_denied`, and no cartridge action can name them. Go to room moves the body alone and is refused `invalid_state` when that would leave a world invariant wrong: already there, engaged, not standing, in water, with an escort, mount or group that would come along, on a patrol or expedition, in a modal scene or at an open choice. It runs no entry sight or arrival line. Set fact is refused `invalid_state` for a per-subject fact, a value of the wrong type or range, the value it already has, the position and scene facts, and a fact another mechanic owns. Set level writes the actor's levelling row (toolbox row 4): experience becomes the threshold of the given level (0 at level 1), and each listed attribute's allocated points become the given count. It sets the row and nothing more, like the other cheats that set state: no gained, level up or death penalty line, and no `level_reached`, so no level reaction springs. It is refused `not_found` for an attribute the cartridge does not declare, and `invalid_state` with no levelling, a level above the last threshold's, a count below the points already allocated, more points than the level grants, or the row it already holds. The Tools tab states each refusal in one plain sentence.
 - **Still to write.** A text value with a line that trims to `~` is a placeholder, in JSON or in
   a scene file. `bin/loka todo <cartridge dir>` lists placeholders grouped by the beat (file) that

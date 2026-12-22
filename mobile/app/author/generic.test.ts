@@ -165,7 +165,8 @@ async function gesture(kind: string, f: string, op: string, doc: Record<string, 
     if (!offer()) await s.press(`add ${s.file}:["+"]`); // the first Add… was a nested one: the root's opens it
     const b = offer();
     // a field only a union branch requires (a scene's name): picking that branch writes it
-    if (!b) return switched(s, f);
+    // a rule's `when` needs no Add…: it stands there, Always
+    if (!b) return (await edit(s, [f]), posts.length) ? sent() : switched(s, f);
     b.props.onPress();
     await settle();
     const got = sent();
@@ -193,6 +194,11 @@ async function edit(s: { file: string; shown: () => any[] }, path: unknown[], th
   const press = async (x: any) => x && (x.props.onPress(), await settle(), true);
   await press(hit((x) => String(x.key) === `fold ${key}` && !x.props.accessibilityState?.expanded));
   if (then) return then();
+  // a sentence (sentence.tsx): its verb, or Add condition, opens the picker; another branch is the edit
+  if (await press(hit((x) => /^say .* (\+\w+.*)?$|^say .*\+all"\] $/.test(String(x.key)))))
+    return void (await press(
+      hit((x) => String(x.key).startsWith('branch ') && !x.props.accessibilityState?.selected),
+    ));
   const typed = inside().find((x) => x.props?.onBlur);
   const t = typed?.props.defaultValue === '7' ? '8' : path[0] === 'room_line' ? '[7]' : '7'; // a change (same words write nothing); a room line links itself (generic.tsx gate)
   if (await press(hit((x) => x.props.accessibilityState?.selected === false))) return; // a pick before typed words (a world file's currency)
@@ -200,7 +206,10 @@ async function edit(s: { file: string; shown: () => any[] }, path: unknown[], th
   const named = inside().find((x) => x.props?.accessibilityLabel === 'Key');
   if (named) named.props.onChangeText('k');
   if (named && (await press(hit((x) => String(x.key).startsWith('entry '))))) return;
-  if (await press(hit((x) => String(x.key).startsWith('item ')))) return; // a list's Add <one>
+  if (await press(hit((x) => String(x.key).startsWith('item ')))) {
+    if (!posts.length) await press(hit((x) => String(x.key).startsWith('branch '))); // a step is picked first
+    return; // a list's Add <one>
+  }
   if (await press(hit((x) => words(x) === HOURS.add))) return;
   if (await press(hit((x) => words(x) === CUT.step))) return; // a scene's steps (cutscene.tsx)
   if (!(await press(hit((x) => words(x) === WORDS.add)))) return;
@@ -612,62 +621,6 @@ test('Schedule: an hour left while another gesture writes says so; leaving it ag
   assert.deepEqual(sent(), [{ path: ['daily_schedule'], value: { 0: 'inn', 5: 'yard' } }]);
 });
 
-// The Rules block (author/build/rules.tsx, slice 5.3): every union of the form, offered as the compiler
-// takes it in the sheet's kind (rules.ts `offered`).
-const RULES = (await import('./build/rules.tsx')).WORDS;
-/** The words of the branch picks inside the block at `path`, its folds opened. */
-async function picks(s: Awaited<ReturnType<typeof opened>>, path: unknown[]) {
-  for (let i = 1; i <= path.length; i++) await edit(s, path.slice(0, i), () => {});
-  return within(s, path)
-    .filter((x) => String(x.key).startsWith('branch '))
-    .map((x) => words(x));
-}
-
-// Breaks: a reaction offered a step its compiler refuses (steps.ex:14 @ops; red: the offered() filter dropped).
-test("a reaction's steps picker lists no damage", async () => {
-  const s = await opened('reactions', { steps: [{ op: 'narrate', text: { prose: '~' } }] });
-  const got = await picks(s, ['steps', 0]);
-  assert.ok(got.includes('narrate') && got.includes('fact.assign'));
-  assert.ok(!got.includes('damage'));
-});
-
-// Breaks: a reaction's trigger drawn as its label only, with no event picker (the New reaction's `on`).
-test("a reaction's on draws its event picker, the picked event lit", async () => {
-  const s = await opened('reactions', { on: { event: 'item_dropped', item: 'anvil' }, steps: [] });
-  const got = await picks(s, ['on']);
-  assert.ok(got.includes('entity_entered_room') && got.includes('item_dropped'), String(got));
-});
-
-// Breaks: a dialogue offering a step outside the choice context, or the kind not read from the sheet's dir.
-test("a dialogue choice's does picker lists exactly the choice-context ops", async () => {
-  const s = await opened('dialogues', {
-    choices: { c: { steps: [{ op: 'narrate', text: { prose: '~' } }] } },
-  });
-  assert.deepEqual(await picks(s, ['choices', 'c', 'steps', 0]), [
-    'fact.assign',
-    'fact.adjust',
-    'narrate',
-    'skill.acquire',
-    'topic.grant',
-  ]);
-});
-
-// Breaks: a switch dropping the field both branches have, keeping the old tag, or sent as two writes.
-test('a branch switch sends one /change with the new tag and a kept shared field', async () => {
-  const s = await opened('reactions', { steps: [{ op: 'fact.assign', fact: 'f', value: 1 }] });
-  await picks(s, ['steps', 0]);
-  sent();
-  within(s, ['steps', 0])
-    .find((x) => String(x.key).startsWith('branch ') && words(x) === 'fact.adjust')
-    .props.onPress();
-  await settle();
-  assert.equal(posts.length, 1);
-  const [o] = sent();
-  assert.deepEqual(o.path, ['steps', 0]);
-  assert.equal((o.value as any).op, 'fact.adjust');
-  assert.equal((o.value as any).fact, 'f');
-});
-
 // Breaks: check written without its failure outcome (or after it, as a second /change), or a removed
 // check leaving failure behind (paired() not applied to the write).
 test("adding an action's check writes its failure in the same /change; removing it drops both", async () => {
@@ -712,28 +665,6 @@ test("an action's Add… offers no field of the other action definition", async 
       offers.join(),
     );
   }
-});
-
-// Breaks: no divider before a wait's later steps, one drawn before every step, or one under the
-// wait's own name and Remove instead of above the whole item; a step headed by its place, not its tag (F4.8).
-test('a wait step draws the later-rules divider and a narrate step does not', async () => {
-  const s = await opened('reactions', {
-    steps: [
-      { op: 'narrate', text: { prose: '~' } },
-      { op: 'wait', seconds: 5 },
-    ],
-  });
-  await picks(s, ['steps', 1]);
-  await picks(s, ['steps', 0]);
-  const later = (i: number) =>
-    within(s, ['steps', i]).filter(
-      (x) => String(x.key).startsWith('later ') && words(x) === RULES.later,
-    );
-  assert.equal(later(1).length, 1);
-  assert.equal(later(0).length, 0);
-  assert.ok(String(within(s, ['steps', 1])[0]?.key).startsWith('later '));
-  const head = (i: number) => within(s, ['steps', i]).find((x) => x.props?.style === LABEL);
-  assert.deepEqual([words(head(0)), words(head(1))], ['narrate', 'wait']);
 });
 
 // Breaks: a definition's sheet with no Delete or no count from the server's gate (/users), or a root file's (a bundle's too) with one.

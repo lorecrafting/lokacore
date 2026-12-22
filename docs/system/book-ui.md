@@ -1444,8 +1444,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     constant `type` or `in`, the branch its value names); a press writes it, and a union then
     shows the picked branch's own fields. A union offers only the branches the compiler takes in
     the file's kind, plus the one present (slice 5.3); a switch is one write that sets the new tag
-    and keeps the fields the two branches share. A rule's event that needs a room (`entity_entered_room`,
-    `rested`) starts at the Book's room. A new step says a line (`narrate`). A union that only constrains (a missing or second
+    and keeps the fields the two branches share. Conditions, events and steps are [sentences](#author-mode-dev-only), not
+    Picks (*Build: the sentence*, below). A union that only constrains (a missing or second
     subject) draws nothing; the compiler reports it.
   - **Typed fields** (a string, a number, a text's words, a definition's key) show the present
     value on a ruled line and write when they lose focus, only when changed; a number field that
@@ -1774,32 +1774,44 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     entering that room; with that room taken by another scene, it starts on its own quest
     (loka-hcnlh.136).
   - Labels here are placeholder words, the owner's to replace.
-- **Build: the Rules block** (slice 5.3, [builder mode §4.6, §6.4](../rnd/in-game-builder-mode-2026-11-19.md)).
-  A reaction's, action's or quest's `def:<file>` sheet is [the generic sheet](#author-mode-dev-only);
-  its Policy, Steps, Trigger and Check fields are unions drawn as its Picks. Looks:
-  [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
-  - **The picked tag.** A picked branch's fixed field (its tag, e.g. `op` or a step's `type`) is
-    not drawn again under the picks; the picks already show it (loka-hcnlh.57).
-  - **Branch names.** Each branch is named by its tag (`op`, `event` or `kind`) or its definition's
-    name; never `option N` where the branch has a tag of its own (a `wait` step reads `wait`).
-  - **List items** (loka-hcnlh.158, audit F4.8). A list's item is headed by its tag (`op`, `type`,
-    `event`, `kind`), else its name or title, else the definition it names (an offer reads its
-    item's key); only an item with none of these reads its place (`0`). A list's add button is
-    `Add <one>`, the list's field made singular by its ending (`Add step`, `Add offer`), so a verb
-    field reads as its stem (`modifies` → `Add modify`); a list under an author's key (a map entry,
-    a schedule hour) reads `Add item`.
-  - **Later rules.** A `wait` step starts the steps that run later: above that step's whole item
-    (its name and Remove included), a dashed rule and `later rules`; the steps below it are the
-    later rule's. No other step draws it.
+- **Build: the sentence** (slice 5 of [the open page](../design/build-open-page.md#the-sentence)). Every condition,
+  every event a rule waits for and every list of steps is drawn as sentences, wherever the form meets one.
+  [`say.ts`](../../kernel/ts/play/say.ts) makes them from the patterns in
+  [`say_words.ts`](../../kernel/ts/play/say_words.ts); `sentence.tsx` draws them and `sentencepick.tsx` changes them.
+  - **A rule** reads `When`, `Only if`, `Then`, in that order, then `Once`, `Not again for (seconds)`, `After (seconds)`.
+    `Only if` always stands; with no condition it reads `Always`. A definition that extends another and
+    writes no part of its own reads `As in its pattern`.
+  - **Words.** A thing is said by its name; one with no name by its key, spaces for `_`. An open filter reads as
+    the widest word (*anyone*, *any room*). A word that can change carries a faint rule and is an inline link; the
+    sentence's first other words are its verb.
+  - **A press** on a word opens its picker under its line, one at a time; a second press shuts it, and on a phone the sheet
+    rises to full height. A pick is one write, and closes it. A field that may stay open offers its widest word too;
+    a part the sentence does not say yet is `＋ <part>`. Of parts that exclude each other, writing one takes
+    the others away in the same write.
+  - **The verb's picker** has a search field over groups, each entry as it would read. It offers only what the compiler takes
+    in that place (`rules.ts` `offered`; after a wait or `After`, `waits`, with the reason above the list), plus
+    the present one. A switch keeps the fields both take; a reference starts at the first the file may name. A
+    rule's event that needs a room (`entity_entered_room`, `rested`) starts at the Book's room.
+  - **Conditions** join by `and…` and `or…` after the last line. A group reads `one of these:`, `all of these:`, `none of
+    these:` or `not all of these:`, its lines set in; one two groups deep shows its first line and `+N more`. `Not` turns a
+    line round, `Remove` takes it away, and a group left with one line is that line.
+  - **Steps** stand in the order they run, each with `Move up`, `Copy` and `Remove` while open; `Add step` asks which first.
+    A `narrate` step's words are written under it, in `text.json` when it names a key. A `wait` reads *later, after …* under
+    a dashed rule: the steps below it run then.
+  - **Other unions** (a check, an item's location) keep the [generic sheet](#author-mode-dev-only)'s Picks; a picked
+    branch's fixed field is not drawn again under them (loka-hcnlh.57).
+  - **List items** (loka-hcnlh.158, audit F4.8). Another list's item is headed by its tag (`type`, `kind`), else its
+    name or title, else the definition it names (an offer reads its item's key); only an item with none of these reads
+    its place (`0`). A list's add button is `Add <one>`, the list's field made singular by its ending (`Add offer`), so
+    a verb field reads as its stem (`modifies` → `Add modify`); a list under an author's key (a map entry, a schedule
+    hour) reads `Add item`.
   - **Check and failure.** On a scripted action a check and its failure outcome come and go
     together: the write that adds `check` also writes the failure outcome (its words `~`), the one
     that removes `check` removes it; one `/change`, one Undo. An action whose `extends` parent may
-    hold either is left as written.
+    hold either is left as written. A failure outcome added or removed by hand against its check is rewritten silently
+    to match, with no reason shown.
   - **One definition's fields.** Once an action has `command` or `outcomes`, its `Add…` offers
     only that definition's fields; a new action, with neither, is offered both.
-  - Not in 5.3: a dialogue's `policy` (its row stays todo); a failure outcome added or removed by
-    hand against its check is rewritten silently to match, with no reason shown.
-  - Labels here are placeholder words, the owner's to replace.
 - **Build: the palette and keys** (slice 6.5b, [builder mode §5, ruling 7](../rnd/in-game-builder-mode-2026-11-19.md);
   its rows are `kernel/ts/play/palette.ts`'s). Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).

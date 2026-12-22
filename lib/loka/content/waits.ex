@@ -15,14 +15,20 @@ defmodule Loka.Content.Waits do
 
   # The fired job keeps its actor, not the subject RS-4's quest steps read (NPC no-op, trigger holder).
   @event_bound ~w(barrier.set end_talk event.emit item.move npc.move population.suppress quest.activate quest.resolve quest.fail replenish.run)
+  # A step a delayed rule runs, but not with these fields.
+  @event_bound_fields %{"status.apply" => ~w(co_present tag)}
   # The schema's `after` maximum.
   @max 2_147_483_647
+
+  @doc "What a delayed rule refuses, by op and by field; kernel/ts/play/event_bound.json is its copy for Build."
+  @spec event_bound() :: map()
+  def event_bound, do: %{"ops" => @event_bound, "fields" => @event_bound_fields}
 
   @doc "Whether a step reads the event that caused its rule, so it cannot run on a delayed rule."
   @spec event_bound?(map()) :: boolean()
   def event_bound?(s) do
     s["op"] in @event_bound or
-      (s["op"] == "status.apply" and (Map.has_key?(s, "co_present") or Map.has_key?(s, "tag")))
+      Enum.any?(Map.get(@event_bound_fields, s["op"], []), &Map.has_key?(s, &1))
   end
 
   @doc "Every reaction with a wait replaced by its rules; any other `wait` step is refused."

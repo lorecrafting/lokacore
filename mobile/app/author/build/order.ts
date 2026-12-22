@@ -26,6 +26,21 @@ export const byUse = (keys: string[], own: object, mechanics: string[]) =>
     .sort((a, b) => a[0] - b[0])
     .map(([, k]) => k);
 
+/** A rule's fields as it reads: when, only if (drawn while empty too: `Always`), then, and how often. */
+export const asRule = (keys: string[]) => {
+  const read = ['on', 'when', 'steps', 'once', 'cooldown', 'after'];
+  const rest = keys.filter((k) => !read.includes(k));
+  return [...read.filter((k) => k === 'when' || keys.includes(k)), ...rest];
+};
+/** A rule's own fields' captions. */
+export const RULE: Record<string, string> = {
+  once: 'Once',
+  cooldown: 'Not again for (seconds)',
+  after: 'After (seconds)',
+  silent: 'Quiet',
+  zone: 'Every room of zone',
+};
+
 // a list item's head (audit F4.8): its tag, its name, else the definition it names (an offer's item)
 const HEADS = ['op', 'type', 'event', 'kind', 'name', 'title', 'item'];
 const head = (value: unknown) =>
