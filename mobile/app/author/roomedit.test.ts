@@ -1,4 +1,4 @@
-// size: allow 635, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
+// size: allow 662, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
 // The Room sheet's edits (author/build/roomedit.tsx; design §7, slice 2.1): which press sends which
 // write-route calls over the builder's api. The gestures' own rules are mapedit's
 // (kernel/ts/test/author_mapedit.test.ts) and drop's (author_drop.test.ts).
@@ -137,11 +137,33 @@ test('＋ grows a new room on a free side only; One-way and Delete reach their o
   assert.deepEqual(changed(), ['/change rooms/hall.json', '/change rooms/loft.json']);
 });
 
+// Breaks: a gesture of several writes sent with no Hold, or released before its last: in a small world
+// the first write's compile reloads the page and cuts the rest (a lock on one side of its door).
+test('a gesture holds compiles from before its first write until after its last', async () => {
+  const s = await opened(); // its /new and /change answers
+  const asked: string[] = [];
+  const real = globalThis.fetch;
+  globalThis.fetch = (async (url: string, sent: { body: string }) => {
+    asked.push(`${url} ${sent.body} after ${s.posts.length} writes`);
+    return new Response('{}');
+  }) as typeof fetch;
+  try {
+    await s.press('One-way');
+    await settle();
+  } finally {
+    globalThis.fetch = real;
+  }
+  assert.deepEqual(asked, [
+    '/__author/hold {"on":true} after 0 writes',
+    '/__author/hold {"on":false} after 1 writes',
+  ]);
+});
+
 // Breaks: Door or Lock naming the barrier on one face only, Lock leaving the barrier closed, or either
 // offered on an exit with no way back (mapedit `barrier` refuses it).
 test('Door and Lock name a new barrier on both faces; Lock starts it locked; one-way greys both', async () => {
   const made = (path: string, b: any): [number, unknown] =>
-    path === '/new' ? [200, { files: [`areas/yard/barriers/${b.name}.json`] }] : [200, { id: 1 }];
+    path === '/new' ? [200, { files: [`areas/yard/${b.kind}/${b.name}.json`] }] : [200, { id: 1 }];
   const s = await opened(made);
   const sent = () => s.posts.splice(0).map(([path, b]) => [path, b.file ?? b.name, b.ops]);
   await s.press('Door');
@@ -150,12 +172,22 @@ test('Door and Lock name a new barrier on both faces; Lock starts it locked; one
     ['/change', 'rooms/loft.json', [{ path: ['exits', 'south', 'barrier'], value: 'barrier_1' }]],
   ];
   assert.deepEqual(sent(), [['/new', 'barrier_1', undefined], ...faces]);
-  (doc as Record<string, object>)['areas/yard/barriers/barrier_2.json'] = {}; // the new barrier's source
+  // the new barrier's and its key's sources
+  Object.assign(doc, {
+    'areas/yard/barriers/barrier_2.json': {},
+    'areas/yard/items/barrier_2_key.json': {},
+  });
   await s.press('Lock');
-  const locked = [{ path: ['initial'], value: 'locked' }];
+  const locked = [
+    { path: ['initial'], value: 'locked' },
+    { path: ['key_item'], value: 'barrier_2_key' },
+  ];
+  const keyed = [{ path: ['location'], value: { in: 'room', room: 'hall' } }]; // on this side
   const two = (o: unknown) => (o as object[]).map((x) => ({ ...x, value: 'barrier_2' }));
   assert.deepEqual(sent(), [
     ['/new', 'barrier_2', undefined],
+    ['/new', 'barrier_2_key', undefined],
+    ['/change', 'areas/yard/items/barrier_2_key.json', keyed],
     ['/change', 'areas/yard/barriers/barrier_2.json', locked],
     ...faces.map(([p, f, o]) => [p, f, two(o)]),
   ]);

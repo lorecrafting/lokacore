@@ -1,6 +1,6 @@
 // npm run test:world (loka-hcnlh.129), the 6.7 gate: from a blank world, authored through Build only
 // (no panel, no file write), played and reloaded. The cases share one page and run in order.
-// size: allow 315, the gate's cases share one page, run in order and share its helpers
+// size: allow 342, the gate's cases share one page, run in order and share its helpers
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -103,6 +103,36 @@ test('a room is added and joined to the start by an exit', CASE, async () => {
     'the exit',
   );
   await button(/^start, .*exits: east to room_1/).waitFor();
+  await shut();
+});
+
+// Breaks: Lock's own first compile reloading the page and cutting the rest (a barrier on one face, or
+// on none; the showcase compiles too slowly to show it), a lock refused for want of a key, or Undo
+// leaving part of it.
+test('a lock lands whole with its key, compiles, and Undo takes all of it back', CASE, async () => {
+  await onMap('start');
+  await button('Sheet').click();
+  const faces = () => [
+    yard('rooms/start.json').exits.east.barrier,
+    yard('rooms/room_1.json').exits.west.barrier,
+  ];
+  await chipped(p, () =>
+    wrote(
+      () => sheet(p).getByRole('button', { name: 'Lock', exact: true }).click(),
+      () => faces().join() === 'barrier_1,barrier_1',
+      'the lock, on both sides',
+    ),
+  );
+  await sheet(p)
+    .getByText(/already has barrier_1/)
+    .waitFor();
+  assert.equal(yard('barriers/barrier_1.json').key_item, 'barrier_1_key');
+  assert.equal(await p.getByText('Playing the last good build').count(), 0, 'compiled'); // strip.tsx
+  await wrote(
+    () => undo(p).click(),
+    () => !has('barriers/barrier_1.json') && !has('items/barrier_1_key.json') && !faces().join(''),
+    'Undo took the lock back',
+  );
   await shut();
 });
 

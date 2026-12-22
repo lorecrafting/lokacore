@@ -1,4 +1,4 @@
-// size: allow 706, the strip, sheets, Hold, Checks count, timing and keep-my-place cases share one mocked Build module state
+// size: allow 723, the strip, sheets, Hold, Checks count, timing and keep-my-place cases share one mocked Build module state
 // Build mode (docs/system/book-ui.md#author-mode; slice 1.2): the toggle leaves the game alone,
 // auto-hold (ruling 7) and the builder state a compile's reload restores. The server parks a
 // compile while held: kernel/ts/test/author.test.ts.
@@ -173,6 +173,24 @@ test('the next field keeps the Hold; a field re-takes it when the panel lets go'
   hold.focus();
   hold.heard(false); // the panel lets go
   assert.deepEqual(posts, [true, false, true], 'the field takes the Hold over');
+});
+
+// Breaks: a field's commit, or another writer's release, ending the Hold while a gesture still writes;
+// the gesture's end dropping a Hold a field or the Tools tab still needs.
+test('a gesture keeps the Hold until its last write, and leaves one still needed', () => {
+  const { hold, posts } = recorded();
+  hold.focus();
+  hold.write(true);
+  hold.commit();
+  assert.deepEqual(posts, [true], 'the commit waits for the gesture');
+  hold.heard(true);
+  hold.heard(false);
+  assert.deepEqual(posts, [true, true], 'let go by another: taken back');
+  hold.focus();
+  hold.write(false);
+  assert.deepEqual(posts, [true, true], 'the field still needs it');
+  hold.commit();
+  assert.deepEqual(posts, [true, true, false]);
 });
 
 // Breaks: holding with no field focused, so a compile no longer reloads as today.
