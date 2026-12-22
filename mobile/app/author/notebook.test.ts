@@ -193,8 +193,14 @@ test("the edges: a clean put-back, an outside entry, a refused Find, a sheet's r
   recentRows();
   await settle();
   roomedit.compiled();
+  // Breaks: a slow server's write showing nothing until it answers, so the author presses again.
+  const slow = roomedit.io.post('undo', {});
+  assert.ok(roomedit.working(), 'from the press');
+  await slow;
+  roomedit.compiled();
+  assert.ok(!roomedit.working());
   await s.press(recentRows, 'Undo');
-  assert.ok(roomedit.compiling, "Recent's Undo dims under Building…, as any Build write (#864 S2)");
+  assert.ok(roomedit.working(), "Recent's Undo dims under Building…, as any Build write (#864 S2)");
   const said = nodes(recentRows()).map(words);
   assert.ok(!said.some((w) => w.includes('not undone')), said.join('|'));
   const first = nodes(recentRows()).find((n) => n.type === 'Text' && words(n).includes(' · '))!;

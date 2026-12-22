@@ -65,5 +65,12 @@ test('a heard compile keeps the outline while a row refuses its field, and ends 
   reheard(refused);
   assert.equal(aim.key, 'items/cup.json:["mass_grams"]', 'still refused: still outlined');
   reheard({ diagnostics: [] });
+  assert.notEqual(
+    aim.key,
+    '',
+    'not scrolled to yet (a new shop, its sheet drawn after the reload): kept',
+  );
+  aim.due = false; // the sheet drew it
+  reheard({ diagnostics: [] });
   assert.equal(aim.key, '', 'the refusal gone (an Undo): no outline');
 });
