@@ -17,5 +17,5 @@ The merged A–D briefs are in the [tree at `f8513671`](https://github.com/lorec
 ## E. Proof and closure
 
 - **E1:** [E1 — Repeatable R9 headless/browser certification](chapter-one-e1-r9-certification-brief-2026-10-05.md)
-- **E2:** [E2 — Compact R9C interaction cartridge](chapter-one-e2-r9c-interactions-brief-2026-10-05.md); S5 closing evidence: [2026-10-08-e2-r9c](../../evidence/2026-10-08-e2-r9c/README.md); [gate checklist](chapter-one-e2-gate-checklist-2026-10-08.md)
+- **E2:** [E2 — Compact R9C interaction cartridge](chapter-one-e2-r9c-interactions-brief-2026-10-05.md); S5 closing evidence: [2026-10-08-e2-r9c](https://github.com/lorecrafting/lokacore/blob/7a424d559b75965297554f106127ba89317e0243/docs/evidence/2026-10-08-e2-r9c/README.md); [gate checklist](chapter-one-e2-gate-checklist-2026-10-08.md)
 - **E3:** [E3 — Full-chapter R10 browser content gate](chapter-one-e3-r10-browser-gate-brief-2026-10-05.md)

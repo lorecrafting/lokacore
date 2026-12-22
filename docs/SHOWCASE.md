@@ -6,8 +6,7 @@
 `protocol/fixtures/toolbox_showcase_hash.json`, held by `test/loka/content_showcase_test.exs`) is the composition proof for the [mechanics toolbox](MECHANICS-TOOLBOX.md):
 one playable cartridge where finished mechanics meet each other, so a pair that only works in its
 own sampler shows up here ([owner decision](decisions/owner-decision-showcase-2026-10-10.md)).
-Integration rows such as W22 Fire live in it. It replaces Chapter 1 as the regression fixture once
-it covers Chapter 1's play families (see [Retiring Chapter 1](#retiring-chapter-1)).
+Integration rows such as W22 Fire live in it. It replaced the retired first chapter as the regression fixture.
 
 **Coverage** (2026-11-01, Beads `loka-kgd.197`, `node kernel/ts/play/coverage.ts <artifact>` over the 30
 showcase transcripts, `walk_*` included): 127 of 139 reactions fired, 49 of 52 scripted actions completed,
@@ -135,13 +134,7 @@ goes back to the batch as a finding, not into the showcase.
    ([pass 1](playtests/2026-10-21-pass1/README.md)); tag each row with a cause family and add
    new authoring rules to the [area authoring checklist](guides/area-authoring.md).
 
-## Retiring Chapter 1
-
-Chapter 1 stays frozen (no story or content work; Book UI polish continues, see the
-[decision](decisions/owner-decision-showcase-2026-10-10.md)) until the showcase covers each of its play
-families: combat, death, commerce, quests, scenes and dialogue. Then Chapter 1 is retired and its
-Chapter-1-specific pins (end-to-end tests, hash fixtures) are replaced by showcase pins; the E1 coverage recorder is deleted and
-rebuilt with the real chapter ([owner rules](system/owner-rules.md)). Story-independent tests and fixtures stay.
+## Coverage limits
 
 Death and commerce coverage is limited to what the toolbox has rows for. Row 47 (death penalty
 options) covers XP loss and item drop, not ghost-walk death, which needs a toolbox row before the

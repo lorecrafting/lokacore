@@ -1,6 +1,6 @@
 #!/bin/sh
 # The lane control (bin/main_guard.py): a push to main carries status-only and documentation
-# commits, never code, because ci.yml does not run on main (docs/PM.md:92, two-lane decision).
+# commits, never code, because ci.yml does not run on main (docs/PM.md, Merging, two-lane decision).
 # One lane per case; a failure names the case it broke.
 set -eu
 . "$(dirname "$0")/lib/clean_git_env.sh"

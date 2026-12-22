@@ -61,7 +61,7 @@ order is a bug, not a variation ([owner, 2026-10-23](../decisions/owner-decision
   own take or put line (quiet: the contents list is the feedback).
 - Source: owner, quoted: "Yeah make they need to open it first" (loka-x6t.121 notes); engine
   lids exist; Book half in progress.
-- Enforcement: none yet (slice loka-x6t.121 adds its test).
+- Enforcement: `mobile/app/book/inside.test.ts` (loka-x6t.121).
 
 ### Shop (buy and sell)
 
@@ -280,7 +280,7 @@ order is a bug, not a variation ([owner, 2026-10-23](../decisions/owner-decision
 ### Closed containers
 
 - Rule: Open first; contents are hidden until opened (see [Container](#container)).
-- Enforcement: none yet (loka-x6t.121).
+- Enforcement: `mobile/app/book/inside.test.ts` (loka-x6t.121).
 
 ## 6. Wording conventions
 
@@ -349,7 +349,7 @@ For a brief that adds or changes anything the player sees or taps
 
 Conflicts (code or spec contradicts a pattern above):
 
-- Containers show contents without Open: loka-x6t.121 (in progress).
+- Containers show contents without Open: loka-x6t.121 (done, #463).
 
 Gaps (no pattern or no check yet):
 
