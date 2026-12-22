@@ -128,7 +128,7 @@ before(() => {
   chmodSync(join(dir, 'bin/mise'), 0o755);
   process.env.PATH = `${join(dir, 'bin')}:${process.env.PATH}`;
   execFileSync('mix', ['loka.new', 'cartridge', pristine], { cwd: REPO, stdio: 'ignore' });
-  // the capabilities no /new locks, so items.edible, items.readable, rooms.dark and reactions.once
+  // the capabilities no /new locks, so items.readable, rooms.dark and reactions.once
   // (its guard sits in `when`) are offered and tried
   const cart = JSON.parse(readFileSync(join(pristine, 'cartridge.json'), 'utf8'));
   Object.assign(cart.requires.capabilities, { food: 1, readable: 1, light: 1, policy: 1 });
@@ -217,7 +217,7 @@ test('every field a card draws takes its add-menu value through /change and comp
           if (reds.length > before) reds.length = before;
           else reds.push(`${k}.${f} edit: compiles now, drop its GAPS row (${gap})`);
         }
-        // the next field starts green, and without an empty object (`disposition` bars `spawn_template`, combat.ex:100)
+        // the next field starts green, and without an empty object (`disposition` bars `spawn_template`, standing.ex:67)
         if (reds.length > before || gap || JSON.stringify(edited[f]) === '{}')
           await post('/undo', { id: r.told.id });
       }

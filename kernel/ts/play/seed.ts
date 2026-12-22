@@ -57,7 +57,7 @@ const t = () => ({ prose: '~' });
 // a `~` per exit direction: every one out of an area room needs a key (population.ex:139, :149), others are let be
 const away = () =>
   Object.fromEntries(['north', 'south', 'east', 'west', 'up', 'down'].map((d) => [d, t()]));
-// keyed by definition and field, as `awaits` is: an item's or a room's field of the same name is not an NPC's
+// keyed by definition and field: an item's or a room's field of the same name is not an NPC's
 type Seed = (
   doc: Obj,
   held: number,
