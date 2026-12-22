@@ -1,4 +1,4 @@
-// size: allow 711, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
+// size: allow 714, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
 // The Room sheet's edits (author/build/roomedit.tsx; design §7, slice 2.1): which press sends which
 // write-route calls over the builder's api. The gestures' own rules are mapedit's
 // (kernel/ts/test/author_mapedit.test.ts) and drop's (author_drop.test.ts).
@@ -692,7 +692,8 @@ test('the sheet redraws when /story fails', async () => {
 });
 
 // Breaks (loka-4ndk5): a Room or Person sheet drawing its buttons before its name and description are read,
-// so the fields push One-way from under a finger; or one whose file cannot be read never drawing them.
+// so the fields push One-way from under a finger; one whose file cannot be read never drawing them; or a
+// room moved to another area losing its rows while its new path is read.
 test('a sheet draws its buttons once its fields are read, or cannot be', async () => {
   await opened();
   known.rooms = [...known.rooms, room('attic', [{ dir: 'down', to: 'hall' }])];
@@ -706,5 +707,7 @@ test('a sheet draws its buttons once its fields are read, or cannot be', async (
   known.redraw = () => void fox.push(buttons('npc', 'fox'));
   await settle(); // this api has no /schema: neither can be read
   assert.equal(fox[0], 0, "the person's file is read, its fields are not yet");
-  assert.ok(buttons('room', 'attic') && buttons('npc', 'fox'));
+  assert.ok(buttons('room', 'attic') && fox.at(-1), 'drawn, and by a redraw of its own');
+  known.rooms.at(-1)!.file = 'areas/loft/rooms/attic.json'; // Move to area: a path not read yet
+  assert.ok(buttons('room', 'attic'), 'a moved room keeps its rows');
 });

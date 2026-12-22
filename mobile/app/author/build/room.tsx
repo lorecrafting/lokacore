@@ -184,6 +184,7 @@ const PENCIL = {
   verticalAlign: 'middle',
 } as const;
 
+let last: { ref: string; first: ReactNode } | undefined; // the fields last drawn, and whose
 /** The Room sheet: a refusal, its summary, its exits with their actions, `＋`, Move and Delete. */
 sheets.room = {
   file: (key) => find(key)?.file,
@@ -195,7 +196,10 @@ sheets.room = {
     const r = find(key);
     if (!r) return null;
     const text = { ...type.small, color: ink('fg'), paddingHorizontal: space.md };
-    const first = r.file ? known.first(r.file) : null;
+    // moved to another area its file has a new path: its last fields stand while that one is read
+    let first = r.file ? known.first(r.file) : null;
+    if (first === undefined && last && last.ref === r.ref) first = last.first;
+    last = { ref: r.ref, first };
     if (first === undefined) return [inspected(r.file, r.ref), refusal()];
     return [
       inspected(r.file, r.ref),
