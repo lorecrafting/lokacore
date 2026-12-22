@@ -17,6 +17,8 @@ let on = false;
 let coarse = false;
 let reply: (path: string) => [number, object] | undefined = () => undefined; // else 200
 let down = false; // the dev server rebooting: every fetch rejects
+let asked: string | undefined; // the world the last request named
+let named: string | null = null; // the world the server has open, on its answers
 let held: Promise<void> | undefined; // an /edit answered only when released
 const body = { parentElement: null };
 Object.assign(globalThis, {
@@ -43,18 +45,20 @@ Object.assign(globalThis, {
     observe() {}
     disconnect() {}
   },
-  fetch: async (path: string, init?: { body: string }) => {
+  fetch: async (path: string, init?: { body?: string; headers?: Record<string, string> }) => {
+    asked = init?.headers?.['x-loka-world'];
     if (path.includes('/edit')) await held;
     if (down) throw new TypeError('Failed to fetch');
-    sent.push([path.split('?')[0], init && JSON.parse(init.body)]);
+    sent.push([path.split('?')[0], init?.body && JSON.parse(init.body)]);
     const [status, given] = reply(path) ?? [200];
     if (given) return { status, json: async () => given };
     const answer = path.startsWith('/__author/line')
       ? { file: 'world/loft.md', line: 4, was: 'A low loft.', words: 'A low loft.' }
       : { id: 1 };
-    return { status, json: async () => answer };
+    return { status, json: async () => answer, headers: { get: () => named } };
   },
 });
+const { plays } = await import('./build/formwrite.ts');
 const { api, start } = await import('./build/page.ts');
 const { attach, boxes, changed, go, line, shut } = await import('./build/field.tsx');
 const { badge } = await import('./build/build.ts');
@@ -435,4 +439,23 @@ test('after a stop and a new start, a repaint still sets the palette', async () 
   await tick();
   assert.equal(vars.get('--loka-fg'), color.light.fg);
   again();
+});
+
+// Breaks: a page still showing the farm, its server switched to the mill, writing a line's words or a sheet's
+// field with no world named, so in whichever is open; or, a reload later, a mill that does not compile
+// kept from being mended in its sheets.
+test('a request names the world it is of', async () => {
+  const of = async (path: string, sent?: object, world?: string) => {
+    await api(path, sent, world);
+    return asked;
+  };
+  plays('farm');
+  assert.equal(await of('/edit', {}), 'farm'); // before any answer named one
+  named = 'mill';
+  assert.equal(await of('/todo'), undefined); // a read may learn which
+  assert.equal(await of('/change', {}), 'mill');
+  assert.equal(await of('/edit', {}, 'farm'), 'farm'); // a Book line
+  named = 'farm';
+  await api('/todo');
+  assert.equal(await of('/change', {}), 'mill'); // the sheets were drawn from the mill
 });

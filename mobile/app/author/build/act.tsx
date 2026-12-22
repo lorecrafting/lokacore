@@ -13,6 +13,7 @@ const FACE = {
   main: { ...type.control, color: ink('action'), textDecorationColor: ink('action') },
   rare: { ...type.small, color: ink('dim'), textDecorationColor: 'transparent' },
   tab: { ...type.control, color: ink('dim'), textDecorationColor: 'transparent' },
+  alarm: { ...type.control, color: ink('warning'), textDecorationColor: 'transparent' }, // a tab with words not saved
   undo: { ...type.control, color: ink('fg'), textDecorationColor: 'transparent' }, // the strip's one act
 } as const;
 type Weight = keyof typeof FACE;
@@ -30,6 +31,18 @@ const chosen = (on: boolean) => ({
 export let pressing = '';
 // a long name (a file path) breaks where it would overflow the sheet, never past its edge (loka-hcnlh.68)
 const WRAP = { wordBreak: 'break-word' } as object;
+const face = (weight: Weight, on?: boolean) => ({
+  ...FACE[weight],
+  ...RULE,
+  ...WRAP,
+  ...(on !== undefined && chosen(on)),
+  ...(weight === 'alarm' && { color: FACE.alarm.color }), // open or shut
+});
+/** The state a button says, or none. */
+const state = (expanded?: boolean, selected?: boolean) =>
+  expanded === undefined && selected === undefined
+    ? undefined
+    : { ...(expanded !== undefined && { expanded }), ...(selected !== undefined && { selected }) };
 export const act = (
   label: string,
   run: () => void,
@@ -39,13 +52,10 @@ export const act = (
   about?: string, // a field's schema description, beneath its name (form.tsx `about`)
   weight: Weight = 'plain',
 ) => {
-  const on = weight === 'tab' ? !!(selected ?? expanded) : selected;
+  const tab = weight === 'tab' || weight === 'alarm';
+  const on = tab ? !!(selected ?? expanded) : selected;
   const name = (
-    <Text
-      key="n"
-      numberOfLines={weight === 'tab' || weight === 'undo' ? 1 : undefined}
-      style={{ ...FACE[weight], ...RULE, ...WRAP, ...(on !== undefined && chosen(on)) }}
-    >
+    <Text key="n" numberOfLines={tab || weight === 'undo' ? 1 : undefined} style={face(weight, on)}>
       {label}
     </Text>
   );
@@ -55,16 +65,9 @@ export const act = (
       key={key}
       accessibilityRole="button"
       {...hint(label, about)}
-      accessibilityState={
-        expanded === undefined && selected === undefined
-          ? undefined
-          : {
-              ...(expanded !== undefined && { expanded }),
-              ...(selected !== undefined && { selected }),
-            }
-      }
+      accessibilityState={state(expanded, selected)}
       onPress={() => void ((pressing = label), run(), (pressing = ''))} // a write started later is unnamed
-      style={weight === 'tab' ? TAB : CONTROL}
+      style={tab ? TAB : CONTROL}
     >
       {about ? [name, note(about)] : name}
     </Pressable>

@@ -298,6 +298,7 @@ and colour: the four weights of act (`FACE` in `mobile/app/author/build/act.tsx`
   dim, the open tab or picked option ink over a full rule: a choice is never told by colour alone.
 - **Nothing that arrives late takes room above something that can be pressed** (loka-4ndk5). A status hangs over
   the page, Undo has its place while there is nothing to undo, and a sheet waits for its fields.
+- `warning` marks words not saved: their row in Checks, and the strip's `Checks N` while there is one.
 - A touch target is `size.touch` in both axes, however small its words; rows wrap, and nothing scrolls sideways at
   390 px or in the docked sheet.
 - An unwritten line's rule is solid, a ghost line's bar dashed: words to write against words shown only sometimes.

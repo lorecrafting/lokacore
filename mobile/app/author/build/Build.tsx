@@ -1,3 +1,4 @@
+// size: allow 310, the chrome: the strip, the sheet host and the seam are one closure over the builder state
 // Build mode's chrome (docs/system/book-ui.md#author-mode; slice 1.2): the Build toggle and strip,
 // the sheet host, auto-hold. Only the author preview requires it (author/seam.test.ts: `BUILD`).
 import { cloneElement, useEffect, useState, type ReactNode } from 'react';
@@ -6,7 +7,8 @@ import type { Message } from '../live.ts';
 import type { Step } from '../place.ts';
 import { install as seam } from './seam.ts';
 import { paletteWith } from './palette.tsx';
-import { changed, heard as told, shut, type Hooks, type Wrote } from './field.tsx';
+import { changed, heard as told, notSaved, settle, shut } from './field.tsx';
+import type { Hooks, Wrote } from './field.tsx';
 import {
   badge,
   cleared,
@@ -42,7 +44,8 @@ export { drawn, unsee } from './seeas.tsx';
 export { updated } from './tools.tsx';
 export { altClick } from './source.ts';
 export { api, start } from './page.ts';
-import { kept } from './page.ts';
+import { api as fetched, kept } from './page.ts';
+import { plays, world } from './formwrite.ts';
 import { hold } from './hold.ts';
 export { tagged } from '../prose_rules.ts';
 const WORDS = {
@@ -111,11 +114,15 @@ function back(id?: string) {
   redrawStrip();
   if (!builder.sheets) opener?.focus?.();
 }
-/** `book`: the Book's word bindings, redraw and page.ts's api (panel.tsx), for the field. */
-export function install(book: Pick<Hooks, 'seen' | 'said' | 'redraw' | 'api'>) {
+/** `book`: the Book's word bindings, redraw, page.ts's api and the world it shows (panel.tsx), for the field. */
+export function install(
+  book: Pick<Hooks, 'seen' | 'said' | 'redraw'> & { api: typeof fetched; world: string },
+) {
+  plays(book.world);
   api = book.api;
   seam({
     ...book,
+    api: (path, sent) => book.api(path, sent, world.page), // a line's words go to its own world only
     on: () => builder.on,
     focus: hold.focus,
     commit: hold.commit,
@@ -150,6 +157,7 @@ export function hear(message: Message & Said) {
   hold.heard(message.held);
   told(message.unconfirmed?.map((u) => u.key));
   changed(message.changed);
+  void settle();
   story(api, mapped, back, open); // a compile may have added, moved or renamed rooms
 }
 const set = (next: Builder) => {
@@ -193,7 +201,7 @@ const openBack = () => void api!('/open', { key: notBack!.key, words: notBack!.w
 /** Checks, titled with each kind's count: each row goes to its line; one on this page closes the
  * sheets to show its field, unless wide (docked sheets cover no Book). */
 sheets.checks = {
-  title: () => badge(heard, strip.drawn),
+  title: () => badge(heard, strip.drawn, notSaved()),
   body: () =>
     checked(heard, api!, () => !wideNow && set({ ...builder, sheets: undefined }), redrawStrip),
 };
@@ -216,8 +224,10 @@ function column() {
 const CHIP = { ref: (el: typeof notebookChip) => void (notebookChip = el) } as object;
 const columnChip = (on: boolean) => cloneElement(tabbed(CONTENTS.contents, column, on, on), CHIP);
 /** A strip chip that opens sheet `id`, or closes it when it is the top sheet. */
-const pad = (label: string, id: string, top?: string) =>
-  tabbed(label, () => (top === id ? back(id) : open(id)), top === id);
+const pad = (label: string, id: string, top?: string, weight?: 'alarm') => {
+  const press = () => (top === id ? back(id) : open(id));
+  return act(label, press, top === id, label, undefined, undefined, weight ?? 'tab');
+};
 /** Add, Notebook (a column chip when wide, else a sheet chip), Map and Checks. */
 const sheetChips = (wide: boolean, top?: string) => (
   <>
@@ -226,7 +236,7 @@ const sheetChips = (wide: boolean, top?: string) => (
       ? columnChip(builder.notebook !== undefined)
       : cloneElement(pad(CONTENTS.contents, 'contents', top), CHIP)}
     {pad(MAP.map, 'map', top)}
-    {pad(count(heard), 'checks', top)}
+    {pad(count(heard, notSaved()), 'checks', top, notSaved() ? 'alarm' : undefined)}
   </>
 );
 const scrolled = (n: Builder) => set({ ...builder, scroll: n.scroll }); // the stack's, not the column's

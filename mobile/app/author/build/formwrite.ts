@@ -42,29 +42,67 @@ export type At = {
   hide?: string[]; // fields drawn elsewhere, by id: a picked branch's tag (rules.tsx), a step's words (cutscene.tsx)
 };
 // Web reloads the page on each compiled write (App.tsx): what the form held comes back from
-// sessionStorage, saved as the page hides (loka-hcnlh.102 F19); native neither reloads nor saves.
+// sessionStorage, saved as the page hides (loka-hcnlh.102 F19), each world's under its id, as another world
+// may have the same files and keys; native neither reloads nor saves.
 const FORM = 'loka-build-form';
-const was = JSON.parse(globalThis.sessionStorage?.getItem(FORM) ?? '{}');
-export const opened = new Set<string>(was.opened); // the folded blocks and Add… menus open, by file and path
-export const drafts = new Map<string, string>(was.drafts); // each typed field, as typed
-let focused: string | undefined = was.focused; // the typed field with the cursor, by file and path
-const saved = new Map<string, number>(was.saved); // each field written lately, by file and path: until when
+type Kept = {
+  opened?: string[];
+  drafts?: [string, string][];
+  focused?: string;
+  saved?: [string, number][];
+  aim?: { key: string; due: boolean };
+  lines?: [string, string][];
+};
+const kept: Record<string, Kept> = JSON.parse(globalThis.sessionStorage?.getItem(FORM) ?? '{}');
+export const opened = new Set<string>(); // the folded blocks and Add… menus open, by file and path
+export const drafts = new Map<string, string>(); // each typed field, as typed
+export const lines = new Map<string, string>(); // each Book line's unsaved words (linedraft.ts)
+let focused: string | undefined; // the typed field with the cursor, by file and path
+const saved = new Map<string, number>(); // each field written lately, by file and path: until when
 /** `key`'s caption says Saved: written less than 2 s ago (audit F4.5). */
 export const isSaved = (key: string) => (saved.get(key) ?? 0) > Date.now();
-globalThis.addEventListener?.('pagehide', () =>
-  globalThis.sessionStorage?.setItem(
-    FORM,
-    JSON.stringify({
-      opened: [...opened],
-      drafts: [...drafts],
-      focused,
-      saved: [...saved].filter(([k]) => isSaved(k)),
-      ...(aim.due && { aim }), // a new shop's sheet scrolls to it once the reload draws it
-    }),
-  ),
-);
+/** The world the page's Book shows, which its lines are of, and the one the author server named first, which the
+ * sheets are of: they differ after a switch until the new world compiles. Neither changes until a reload. */
+export const world: { page?: string; sheets?: string } = {};
+const put = (id: string | undefined, now: Kept) =>
+  void (id && (kept[id] = { ...kept[id], ...now }));
+const putSheets = () =>
+  put(world.sheets ?? world.page, {
+    opened: [...opened],
+    drafts: [...drafts],
+    focused,
+    saved: [...saved].filter(([k]) => isSaved(k)),
+    aim: aim.due ? { ...aim } : undefined, // a new shop's sheet scrolls to it once the reload draws it
+  });
+function take(id: string) {
+  const was = kept[id] ?? {};
+  for (const m of [opened, drafts, saved]) m.clear(); // in place: the sheets hold them
+  was.opened?.forEach((k) => opened.add(k));
+  was.drafts?.forEach(([k, v]) => drafts.set(k, v));
+  was.saved?.forEach(([k, v]) => (saved.set(k, v), fade(k))); // a write's reload: the rest of its 2 s
+  focused = was.focused;
+  Object.assign(aim, was.aim ?? { key: '', due: false });
+}
+/** The page's Book is of world `id` (Build.tsx `install`). The first holds: a hot update runs this again with
+ * the next build's world while the page still shows this one's Book. */
+export function plays(id: string) {
+  if (world.page) return;
+  world.page = id;
+  kept[id]?.lines?.forEach(([k, v]) => lines.set(k, v));
+  take(id);
+}
+/** The author server named world `id` on an answer (page.ts `api`), before a sheet draws from it. */
+export function serves(id: string) {
+  if (world.sheets) return;
+  if (id !== world.page) (putSheets(), take(id));
+  world.sheets = id;
+}
+globalThis.addEventListener?.('pagehide', () => {
+  putSheets();
+  put(world.page, { lines: [...lines] });
+  globalThis.sessionStorage?.setItem(FORM, JSON.stringify(kept));
+});
 const fade = (key: string) => setTimeout(() => known.redraw(), (saved.get(key) ?? 0) - Date.now());
-[...saved.keys()].forEach(fade); // a write's reload: the rest of its 2 s
 /** A field's write went through: its caption says Saved for 2 s (audit F4.5), across the reload. */
 export const wrote = (key: string) => (
   saved.set(key, Date.now() + 2000),
@@ -81,7 +119,7 @@ export const focusing = (key: string, onBlur: () => void) => ({
 export const keep = (key: string, v: string) => drafts.has(key) || void drafts.set(key, v);
 export const id = (at: At, path: Step[]) => `${at.file}:${JSON.stringify(path)}`;
 /** The field a Checks refusal row points at (checks.tsx): outlined, and scrolled to once (form.tsx). */
-export const aim: { key: string; due: boolean } = was.aim ?? { key: '', due: false };
+export const aim: { key: string; due: boolean } = { key: '', due: false };
 export function aimAt(file: string, path: Step[]) {
   path.forEach((_, i) => opened.add(id({ file } as At, path.slice(0, i)))); // its folds open
   Object.assign(aim, { key: id({ file } as At, path), due: true });
