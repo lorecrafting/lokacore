@@ -11,6 +11,7 @@ their summaries are in [this index at `15c7d41b`](https://github.com/lorecraftin
 What each rule in force says: [owner-rules.md](../system/owner-rules.md). A new record adds one
 dated line below, newest first.
 
+- 2026-12-21 [Owner decision: fit the harness to Opus 5.6](owner-decision-harness-opus-5-6-2026-12-21.md): scheduled retros, COST notes, return word caps and four finished one-time rules removed; both reviews kept on the evidence; no comment-deleting sweep
 - 2026-12-10 [PM decision on owner delegation: four open questions](pm-decision-owner-delegated-2026-12-10.md): an unwritten name never shows `~` out of Build (F5.1); a thing's room line becomes an editable ghost line in Build (F5.3, loka-hcnlh.152); dev hidden from Turn on (loka-hcnlh.65); three retro items approved
 - 2026-12-09 [Owner decision: less harness structure, real budget signals](owner-decision-harness-unhobble-2026-12-09.md): Build slices are one developer with spec text in the same PR, designer for decisions only, no review of docs-only PRs, mutation runs for engine changes only, briefs state the budget, docs check on tracked files only; second pass: delegation optional, polish gated by the owner's approval, no reviewer claim rerun, Realm checklist for engine rows
 - 2026-11-20 [Owner decision: the Build strip is author chrome over the Book](owner-decision-build-strip-2026-11-20.md): a dev-only bar from `mobile/app/author/` above the Book, outside its page and chrome row, in Book tokens and palette; Build switch and status; shown in the author preview with Build on or off

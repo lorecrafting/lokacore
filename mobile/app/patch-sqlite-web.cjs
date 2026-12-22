@@ -124,14 +124,27 @@ function warmed(accessHandle) {
   accessHandle.truncate(size);
   return accessHandle;
 }
-`;
-if (!poolSource.endsWith(warm)) {
-  if (poolSource.includes('warmed('))
-    throw new Error('Reinstall expo-sqlite: an older warm-up is patched in');
-  if (poolSource.split(open).length - 1 !== 2)
-    throw new Error('Review the SQLite web pool upstream');
-  fs.writeFileSync(pool, poolSource.replaceAll(open, `warmed(${open})`) + warm);
+// loka-hcnlh.117: a reload can open before the browser frees the page before's handles. Two seconds, then
+// it is another tab.
+async function opened(handle) {
+  for (let tries = 1; ; tries++)
+    try {
+      return await handle.createSyncAccessHandle();
+    } catch (e) {
+      if (tries === 10) throw e;
+      await new Promise((done) => setTimeout(done, 200));
+    }
 }
+`;
+// An install patched before is taken back to upstream's first, so a changed patch needs no reinstall.
+const opens = 'warmed(await opened(handle))';
+const unpatched = poolSource
+  .split('\n// loka-hcnlh.19.2 warm-up')[0]
+  .replaceAll(`warmed(${open})`, open)
+  .replaceAll(opens, open);
+if (unpatched.split(open).length - 1 !== 2) throw new Error('Review the SQLite web pool upstream');
+const pooled = unpatched.replaceAll(open, opens) + warm;
+if (pooled !== poolSource) fs.writeFileSync(pool, pooled);
 
 // A page kept in the back/forward cache keeps its worker, and the pool keeps every save file's OPFS
 // handle until the worker ends (closing the database does not free them): the Book opened again

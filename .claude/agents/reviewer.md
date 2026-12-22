@@ -48,7 +48,7 @@ the worktree and return the sha; never push the record. Every other slice: one P
 (`gh pr review <N> --comment -b ...`), no record ([two-lane CI](../../docs/decisions/owner-decision-two-lane-ci-2026-10-09.md));
 a fix re-check is a further comment.
 
-**Return** under 300 words: verdict and findings, paths with `file:line`, decisions with a reason, open items, no
+**Return** only what the PM acts on: verdict and findings, paths with `file:line`, decisions with a reason, open items, no
 narrative. **A re-check** reviews only the fix commits: each disposition, the code each fix touched and that code's
 direct callers; no reopening settled parts or new nits elsewhere unless the PM asks for a broad re-review. Append
 the result to the same record.

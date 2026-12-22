@@ -124,12 +124,10 @@ item or too much complexity. Mechanics, save, protocol or engine items leave the
   `seven_day` `used_percentage`, `resets_at`, `written_at`; the owner's status line writes it; stale when
   `written_at` is old, loka-8zqg). Above about 80% weekly, show the owner the remaining-work matrix before a Fable
   run (loka-wdkt).
-- At each handback and review completion, append a Beads note `COST <role> <model> <tokens>` from the completion
-  notice; the batch merge note sums them.
 - Wait for CI with `bin/wait_ci.sh <sha|branch>` in the background; on red, `bin/ci_fail.sh <sha|branch>` prints
   only the failing lines, which go back as the finding.
 - Before clearing or starting a new session, write the [handoff](HANDOFF.md) (exact heads, open findings, any
-  agent still running) and the [retro](#retro-and-housekeeping-queue). The handoff is labeled "AS OF" a commit,
+  agent still running). The handoff is labeled "AS OF" a commit,
   cites every PR as #N (Beads id, short description), quotes the owner verbatim or marks "(paraphrased)", keeps
   `file:line` pointers and exact errors, and drops spent exploration. On takeover, read it once.
 - No `CLAUDE.md` changes mid-session (they bust the prompt cache). Plugin changes are allowed.
@@ -148,16 +146,15 @@ catch-all. Findings are fixed in the gate PR. The checklist also records the pat
 ## Retro and housekeeping queue
 
 A retro item is an improvement candidate backed by evidence (run id, token count or `file:line`) and an expected
-saving; at most 5 per retro ([owner decision](decisions/owner-decision-process-tightening-2026-10-08.md)).
-- **When:** at every handoff, including an early clear the owner asks for. At each milestone gate (E3,
-  release-candidate certification, release) a pattern retro: a subagent reads the housekeeping issues, review
-  records and `gh` CI timings since the last gate and proposes at most 5 cross-session items.
+saving ([owner decision](decisions/owner-decision-harness-opus-5-6-2026-12-21.md)).
+- **When:** as soon as something costs the session time, once the current code is checked for the fault (a third
+  of past items were already fixed or not actionable). A session that lost no time files none. At each milestone
+  gate (E3, release-candidate certification, release) a pattern retro: a subagent reads the housekeeping issues,
+  review records and `gh` CI timings since the last gate and proposes at most 5 cross-session items.
 - **Beads:** `bin/br_create.sh -l housekeeping --description-file <file>`; `br list -l housekeeping` shows the
   queue. The owner approves: approved items go to the next housekeeping PR, rejected ones to `br close` with the
   reason.
-- **Reminders:** `bin/session_status.sh` counts open housekeeping issues, prints "Before you clear: ask the PM for
-  handoff + retro", and notes a missed retro when no housekeeping issue is newer than the last merge on
-  `origin/main`.
+- `bin/session_status.sh` counts the open housekeeping issues.
 - If a step keeps finding nothing across slices, propose dropping it to the owner.
 
 ## Merge bookkeeping
