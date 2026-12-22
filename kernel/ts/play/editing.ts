@@ -87,5 +87,5 @@ export function editing(source: string, said: Said, once: Push, on: Hooks, artif
       response.on('close', () => on.leave?.(join(dirname(realpathSync(source)), sent.name))); // as write.ts's root
     return true;
   }
-  return { route, held: () => held, seen: editor.seen, busy: editor.busy };
+  return { route, hold, held: () => held, seen: editor.seen, busy: editor.busy };
 }

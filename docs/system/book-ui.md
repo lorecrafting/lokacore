@@ -963,7 +963,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   this page is behind the cartridge.` (placeholder words, the owner's to replace). Nothing opens.
 - **Hold** shows on the Build strip (`Saving paused while you type` while writes wait under it,
   nothing while none do; audit F2.6) and (6.2a) on the Notebook's Tools tab,
-  never in the Book; leaving the page releases a Hold it set.
+  never in the Book; leaving the page releases a Hold it set, and the author server ends any Hold
+  once no page listens to it (a tab killed with no word).
 - **Build** (the in-game builder, [builder mode §4.1, §5](../rnd/in-game-builder-mode-2026-11-19.md)).
   A strip a touch target tall sits above the Book, outside its page and chrome row, in the Book's
   current palette, night included, as do its sheets. It carries the Build switch (a switch named `Build`, its on state shown by more
@@ -1158,7 +1159,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     in the catalogue); the dark and variants parts are actions opening the room's `def:` sheet, the
     exits plain (their rows are below). The area is not in it: the `Area` field holds it. Then a row
     per exit, `<dir> → <room>`, with `Door` and `Lock` (a new closed or locked barrier on both faces,
-    under a generated `barrier_N` key), `One-way` (drops the way back) and `Remove` (removes both
+    under a generated `barrier_N` key; Lock also makes its key, an item `barrier_N_key` in this room, every
+    word unwritten, since a lock no reachable key opens is refused), `One-way` (drops the way back) and `Remove` (removes both
     ways); Door and Lock are greyed, with one reason shown once (`already has <key>`, `one-way: no way back`), on an exit that already has a
     barrier or has no way back. Then `＋ <dir>` for each side with no exit (for
     a room on the map grid, also none toward a cell another room holds): it makes a new room
@@ -1169,7 +1171,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     typed area (empty: the root). Then `Fields`, opening the room's `def:` sheet. Last, `Delete <key>`. A room with an unwritten title shows its
     key wherever the sheet names it (title, breadcrumb, exit rows, `Edit <key>`; ruling 9), never
     `~`.
-  - **Room sheet edits.** One runs at a time; a press while one runs does nothing. A refusal (the
+  - **Room sheet edits.** One runs at a time; a press while one runs does nothing. Each holds compiles
+    (the Hold, under Build above) from before its first write to after its last, so its own compile never
+    reloads the page part way; meanwhile the strip says `Building…`. A refusal (the
     server's words, or `<key>: no source file` for a room with none) shows, as an alert, at the
     sheet's top until the next press. When Delete would take other files, the foot reads `Also
     deletes <files>` with `Delete all` and `Cancel`; any other press on a sheet answers Cancel first,

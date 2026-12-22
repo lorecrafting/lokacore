@@ -73,7 +73,8 @@ const top = () =>
     (e) => e.scrollHeight > e.clientHeight + 50 && getComputedStyle(e).overflowY !== 'visible',
   );
 // Breaks (F17): the restore running once, at the first size change, before the body's rows load,
-// so a reload brings the stack back at the top.
+// so a reload brings the stack back at the top; the head's lines coming with a late /story and
+// pushing the place down by their height, a little more on each reload.
 test('a reload brings the sheet back where it was scrolled', LONG, async () => {
   const p = await book(390);
   await p.getByRole('button', { name: 'Notebook' }).click(LONG);
@@ -82,8 +83,18 @@ test('a reload brings the sheet back where it was scrolled', LONG, async () => {
   await p.waitForFunction(top);
   await p.evaluate(`(${top})().scrollTop = 300`);
   await p.waitForFunction(() => localStorage.getItem('loka-build')?.includes('"scroll":300'));
+  await p.route(/__author\/story/, (r) => setTimeout(() => void r.continue(), 2000));
   await p.reload();
-  await p.waitForFunction(`(${top})()?.scrollTop === 300`, undefined, { timeout: 15_000 });
+  await sheet(p)
+    .getByText(/unwritten ·/)
+    .waitFor();
+  await p
+    .waitForFunction(`(${top})()?.scrollTop === 300`, undefined, { timeout: 15_000 })
+    .catch(async () => {
+      const at = `(${top})() ?? {}`;
+      const now = `(({ scrollTop, scrollHeight, clientHeight, innerText }) => [scrollTop, scrollHeight, clientHeight, innerText])(${at})`;
+      throw new Error(`not back at 300: ${JSON.stringify(await p.evaluate(now))}`);
+    });
   await p.close();
 });
 

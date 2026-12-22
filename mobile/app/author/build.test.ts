@@ -1,4 +1,4 @@
-// size: allow 706, the strip, sheets, Hold, Checks count, timing and keep-my-place cases share one mocked Build module state
+// size: allow 750, the strip, sheets, Hold, Checks count, timing and keep-my-place cases share one mocked Build module state
 // Build mode (docs/system/book-ui.md#author-mode; slice 1.2): the toggle leaves the game alone,
 // auto-hold (ruling 7) and the builder state a compile's reload restores. The server parks a
 // compile while held: kernel/ts/test/author.test.ts.
@@ -175,6 +175,44 @@ test('the next field keeps the Hold; a field re-takes it when the panel lets go'
   assert.deepEqual(posts, [true, false, true], 'the field takes the Hold over');
 });
 
+// Breaks: a field's commit, or another writer's release, ending the Hold while a gesture still writes;
+// the gesture's end dropping a Hold a field or the Tools tab still needs.
+test('a gesture keeps the Hold until its last write, and leaves one still needed', () => {
+  const { hold, posts } = recorded();
+  hold.focus();
+  hold.write(true);
+  hold.commit();
+  assert.deepEqual(posts, [true], 'the commit waits for the gesture');
+  hold.heard(true);
+  hold.heard(false);
+  assert.deepEqual(posts, [true, true], 'let go by another: taken back');
+  hold.focus();
+  hold.write(false);
+  assert.deepEqual(posts, [true, true], 'the field still needs it');
+  hold.commit();
+  assert.deepEqual(posts, [true, true, false]);
+});
+
+// Breaks: a page closed or reloaded before its release reaches the server leaving the Hold on, so every
+// later compile waits with no page to let go; a release that arrived sent again, ending another's Hold.
+test('a page leaving with its release unanswered sends it as a beacon', async () => {
+  let answer = () => {};
+  let beacons = 0;
+  const hold = autoHold(
+    () => new Promise<void>((done) => (answer = done)),
+    () => beacons++,
+    (f) => f(),
+  );
+  hold.write(true);
+  hold.write(false);
+  hold.leave();
+  assert.equal(beacons, 1);
+  answer();
+  await new Promise((r) => setTimeout(r));
+  hold.leave();
+  assert.equal(beacons, 1, "answered: no longer this page's to release");
+});
+
 // Breaks: holding with no field focused, so a compile no longer reloads as today.
 test('with no focused field nothing is held', () => {
   const { hold, posts } = recorded();
@@ -223,13 +261,14 @@ test("the Tools tab's Hold leaves a field's own Hold alone, and outlives its com
 });
 
 // Breaks: a page closed mid-edit leaving the server held, or a beacon after the field let go.
-test('leaving the page releases a Hold the field took, by beacon', () => {
+test('leaving the page releases a Hold the field took, by beacon', async () => {
   const { hold, posts, beacons } = recorded();
   hold.focus();
   hold.heard(true);
   hold.leave();
   assert.equal(beacons(), 1);
   hold.commit();
+  await Promise.resolve(); // the release is answered
   hold.heard(false);
   hold.leave();
   assert.deepEqual([posts, beacons()], [[true, false], 1]);
@@ -260,8 +299,14 @@ test('a reload brings back the open sheet, scrolled where it was, its source fil
   to = undefined;
   drawn.props.onContentSizeChange(); // the body's rows arrive, still unscrolled (loka-hcnlh.103)
   assert.deepEqual(to, { y: 120, animated: false }, 'rows loaded later are not scrolled to');
-  drawn.props.onScroll({ nativeEvent: { contentOffset: { y: 300 } } });
-  assert.deepEqual(saved, { on: true, sheets: ['stand-in'], scroll: 300 });
+  drawn.props.onScroll({ nativeEvent: { contentOffset: { y: 0 } } }); // cut short by a part-loaded body
+  assert.equal(saved, undefined, 'the place overwritten');
+  to = undefined;
+  drawn.props.onLayout(); // Break: a sheet shrinking to half height over a whole body stays at its top
+  assert.deepEqual(to, { y: 120, animated: false });
+  drawn.props.onWheel();
+  drawn.props.onScroll({ nativeEvent: { contentOffset: { y: 20 } } }); // up, past the restore
+  assert.deepEqual(saved, { on: true, sheets: ['stand-in'], scroll: 20 });
   to = undefined;
   drawn.props.onContentSizeChange(); // the sheet grows after the author scrolled
   assert.equal(to, undefined, 'a later size change scrolls back to the saved place');

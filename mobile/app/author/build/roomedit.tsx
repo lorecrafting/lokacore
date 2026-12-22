@@ -1,6 +1,5 @@
 // The Room sheet's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
-// free side (born `~`), Move to area and Delete room. The gestures are the panel's own
-// (kernel/ts/play/mapedit.ts, drop.ts) over the same write routes; no words are written here.
+// free side (born `~`), Move to area and Delete room, by the gestures in kernel/ts/play/mapedit.ts.
 import { Text, View } from 'react-native';
 import { grows as sides, type MapRoom } from '../../../../kernel/ts/play/map.ts';
 import {
@@ -17,6 +16,7 @@ import { ink, inRow } from './build.ts';
 import { journaled } from './page.ts';
 import type { Hooks } from './field.tsx';
 import { focusing, id, type At } from './formwrite.ts';
+import { hold, question } from './hold.ts';
 import { referredBy } from './find.tsx';
 import { stem } from './refs.ts';
 import { act, greyed, pressing } from './sheet.tsx';
@@ -128,6 +128,7 @@ export async function run(
   if (!api) return false;
   if (busy) return (busyNote && tell(busyNote), false);
   busy = true;
+  hold.write(true);
   said = '';
   let wrote = false;
   now = { ids: [], what, made: false };
@@ -141,6 +142,7 @@ export async function run(
     } finally {
       busy = false;
       now = undefined;
+      hold.write(false);
       after();
     }
   })();
@@ -246,7 +248,7 @@ export const dropIn = (key: string, file: string | undefined, shut: string) =>
   run(async () => {
     if (!file) return WORDS.noFile(key);
     const ask = (files: string[]) =>
-      new Promise<boolean>((answer) => ((asking = { key: shut, files, answer }), after()));
+      question((answer) => ((asking = { key: shut, files, answer }), after()));
     let yes = true;
     let also: string[] = []; // the other files the delete takes, once asked
     let id: number | undefined; // the delete's journal id: the Undo chip puts it back as Recent does

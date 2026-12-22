@@ -12,7 +12,41 @@ export type Message = {
   changed?: { file: string }[];
   held?: boolean; // the server's Hold (POST /__author/hold) is on
   pending?: number; // compiles parked while it holds
+  sha256?: string; // the artifact the preview serves (kernel/ts/play/live.ts)
 };
+
+const TRIED = 'loka-behind'; // `<sha256> <tries>`, across this tab's reloads
+/** Reloads a page still playing artifact `mine` once the stream names another. Metro reloads it sooner,
+ * but its socket never reopens once closed (a phone locked, a build landing while the page loads the last),
+ * and the page would play the old world under current Checks. Metro may still serve the old one, so each
+ * try for an artifact waits twice as long as the last. */
+export function behind(
+  mine: string,
+  reload: () => void,
+  tried: () => Pick<Storage, 'getItem' | 'setItem'>, // asked when due: a page may have none
+  later: (f: () => void, ms: number) => unknown = setTimeout,
+) {
+  let last: Pick<Message, 'sha256' | 'held'> = {};
+  const tries = (sha256: string) => {
+    const [of, n] = (tried().getItem(TRIED) ?? '').split(' ');
+    return of === sha256 ? Number(n) : 0;
+  };
+  const check = (sha256: string, n: number) => {
+    if (last.sha256 !== sha256) return;
+    if (last.held) return void later(() => check(sha256, n), 1000); // a field is open
+    tried().setItem(TRIED, `${sha256} ${n + 1}`);
+    reload();
+  };
+  return (now: Pick<Message, 'sha256' | 'held'>) => {
+    const { sha256 } = now;
+    const told = last.sha256;
+    last = now;
+    if (!sha256 || sha256 === told) return;
+    if (sha256 === mine) return tried().setItem(TRIED, ''); // caught up: an Undo may name it again
+    const n = tries(sha256);
+    later(() => check(sha256, n), 1000 * 2 ** n);
+  };
+}
 
 /** Follows the stream until the returned function is called; `onMessage` gets each message. */
 export function listen(onMessage: (message: Message) => void) {

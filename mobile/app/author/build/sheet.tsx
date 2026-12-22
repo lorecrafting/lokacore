@@ -133,21 +133,30 @@ export function Foot({ file }: { file: string }) {
 /** The open sheet, scrolled back to where it was when it is drawn again after a reload. */
 export function Sheet({ open, saved }: Stack) {
   const scroller = useRef<ScrollView>(null); // one across renders: a body's rows redraw it
-  // Restored on each size change till the first scroll, its own or the author's: a body loads its
-  // rows after its first drawing. ponytail: a restore clamped short of the place by a part-loaded
-  // body stops there; keep scrolling past such a scroll if a sheet loads in steps.
+  // Restored on each size change, its body's or its own, till the author's own scroll: a body loads its
+  // rows in steps, and one part loaded, or a sheet not yet at half height, stops the restore short.
   const want = useRef(open.scroll);
+  const theirs = () => void (want.current = undefined);
+  const restore = () =>
+    want.current && scroller.current?.scrollTo({ y: want.current, animated: false });
   return (
     <ScrollView
       ref={scroller}
       // A sheet is card paper (§5).
       style={[StyleSheet.absoluteFill, { backgroundColor: ink('card') }]}
-      onContentSizeChange={() =>
-        want.current && scroller.current?.scrollTo({ y: want.current, animated: false })
-      }
+      onContentSizeChange={restore}
+      onLayout={restore}
+      {...({
+        onWheel: theirs,
+        onTouchMove: theirs,
+        onMouseDown: theirs,
+        onKeyDown: theirs,
+      } as object)}
       onScroll={(e) => {
-        want.current = undefined;
-        saved({ ...open, scroll: e.nativeEvent.contentOffset.y });
+        const { y } = e.nativeEvent.contentOffset;
+        if (want.current && y <= want.current) return; // the restore's own, whole or cut short
+        theirs();
+        saved({ ...open, scroll: y });
       }}
     >
       {(([s, arg]) => (

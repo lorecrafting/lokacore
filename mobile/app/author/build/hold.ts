@@ -7,7 +7,7 @@ let asked: Promise<unknown> = Promise.resolve();
  * A refused or failed request shows as no Held in the strip. */
 const ask = (on: boolean) => {
   const send = () => fetch('/__author/hold', { method: 'POST', body: JSON.stringify({ on }) });
-  asked = asked.then(send).catch(() => {});
+  return (asked = asked.then(send).catch(() => {}));
 };
 /** A builder field calls `focus` and `commit` (Enter, blur, a picker closing). */
 export const hold = autoHold(
@@ -15,3 +15,8 @@ export const hold = autoHold(
   () => navigator.sendBeacon('/__author/hold', JSON.stringify({ on: false })),
   (release) => setTimeout(release),
 );
+/** A question asked within a gesture: compiles must not wait while the author thinks. */
+export function question(ask: (answer: (yes: boolean) => void) => void) {
+  hold.write(false);
+  return new Promise<boolean>(ask).finally(() => hold.write(true));
+}

@@ -46,6 +46,7 @@ export type Message = {
   kept?: boolean; // a good build stands: play runs it while the source is refused
   pending?: number; // compiles parked while the editor holds (POST /hold)
   held?: boolean;
+  sha256?: string; // the written artifact's: a page playing another has missed its reload
   changed?: Changed[]; // sent once with its write or burst, never kept for a later message
   // the lines /edit pushed that the last compile refused (file:line); a good compile clears them
   unconfirmed?: { key: string; at: string }[];
@@ -223,6 +224,22 @@ const bound = (server: Server) => ({
   ),
 });
 
+/** A page's event stream, among `clients`. With none open no one is left to release a Hold (a tab
+ * killed, its beacon lost), and every later compile would wait under it: it ends then, or before the
+ * next page when it was set late, by a page already gone. */
+function listens(
+  clients: Set<ServerResponse>,
+  request: IncomingMessage,
+  response: ServerResponse,
+  editor: ReturnType<typeof editing>,
+) {
+  const ownerless = () => void (!clients.size && editor.held() && editor.hold({ on: false }));
+  ownerless();
+  response.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' });
+  clients.add(response);
+  request.on('close', () => (clients.delete(response), ownerless()));
+}
+
 /** Serves `GET /events` (each client gets the current message on connect and every push after),
  * the checkpoint routes over `source`, `GET /todo` (todo.ts), `GET /find?q=` (find.ts), `GET /users?file=` (find.ts gate), `GET /numbers`, `GET /fights` (the fight rows alone), the column's `POST /open` and
  * `POST /why`, `GET /story` (story.ts), and the editor's routes (editing.ts) after its Host and Origin checks. */
@@ -246,10 +263,8 @@ export function serve(port: number, source: string, artifact: string, on: Hooks 
     const answered = column(request, response, source, artifact, editor.busy);
     if (answered !== false) return answered;
     if (request.url !== '/events') return response.writeHead(404).end();
-    response.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' });
+    listens(clients, request, response, editor);
     send(response);
-    clients.add(response);
-    request.on('close', () => clients.delete(response));
   };
   // A bad file is the author's to fix, not the watcher's to die of; a throw after an answer: logged.
   const server = createServer((request, response) =>
