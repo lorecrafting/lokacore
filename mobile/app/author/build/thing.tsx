@@ -208,7 +208,7 @@ function inside(p: Part, kind: Kind, key: string, file: string, d: Doc): ReactNo
 }
 
 /** A new dialogue spoken by person `key`, one Undo step (mapedit.ts `talk`), its sheet opened first
- * (as Add here's, loka-hcnlh.163), saying so when it turned conversations on. */
+ * (as Add's, loka-hcnlh.163), saying so when it turned conversations on. */
 export const talk = (key: string) =>
   run(async () => {
     const name = freeKey('dialogue', nodeOf('dialogues'), known.nodes, []);
