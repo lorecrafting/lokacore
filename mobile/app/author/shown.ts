@@ -1,4 +1,4 @@
-// What the author panel's State and Why tabs read (docs/system/cartridge.md#author-preview): the view
+// What Build's State and Why tabs read (docs/system/cartridge.md#author-preview): the view
 // with its text keys resolved, and the scripted actions and dialogues this room could offer. Those
 // come from the cartridge, not the view: a failing policy is exactly what hides one from the view.
 import type { GameView } from '../../packages/game-view/session.ts';

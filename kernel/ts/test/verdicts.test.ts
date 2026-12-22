@@ -1,4 +1,4 @@
-// R1's panel rendering (docs/design/story-tooling.md §2): each checkpoint name gets a status word,
+// R1's rendering (docs/design/story-tooling.md §2): each checkpoint name gets a status word,
 // `ok`, `not replayed yet`, or the refused step with its words. The watcher pushes `Checked[]`
 // (kernel/ts/play/checkpoints.ts); this maps it onto the list the Play tab already draws.
 import assert from 'node:assert/strict';

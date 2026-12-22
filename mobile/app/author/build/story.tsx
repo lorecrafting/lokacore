@@ -1,5 +1,5 @@
 // size: allow 340, the rows, their part and beat edits and the sheets share the tab's drafts and pick (Add beat's next number too)
-// The notebook's Story tab (design §4.8, slice 5.4b): the panel's Story list (kernel/ts/play/storylist.ts `rows`)
+// The notebook's Story tab (design §4.8, slice 5.4b): the Story list (kernel/ts/play/storylist.ts `rows`)
 // as rows. A node row has Go there, Sheet, Trace, Consequences and Flow (flow.tsx); Add part starts the outline or adds a
 // part; a part adds a beat, is retitled and removed; a beat binds, retitles, is removed and shows Knowledge. Trace, Consequences, Knowledge, Facts and Pacing are sheets.
 import { Text, TextInput, View } from 'react-native';
@@ -55,7 +55,7 @@ let go = (_room: string) => {};
 
 const column = { ...row, flexDirection: 'column', alignItems: 'flex-start' } as const; // mutate-skip: layout; padded as a row, one line each
 const keyOf = (ref: string) => L.fromRef(ref)?.key ?? ref;
-const partNo = (id: string) => Number(id.slice('part:'.length)); // the panel's: `part:<i>`, 0-based
+const partNo = (id: string) => Number(id.slice('part:'.length)); // `part:<i>`, 0-based
 const line = (words: string, key: string) => (
   <Text key={key} style={{ ...inRow, color: ink('fg') }}>
     {words}
@@ -114,7 +114,7 @@ const bound = (short: string, refs: string[]) => {
 
 const CARDS = new Set(['room', 'npc', 'item']); // the kinds with their own sheet (room.tsx, thing.tsx)
 /** A node row's actions: each one a sheet or the room it plays in. Sheet is its card (its own sheet,
- * else its fields), Source its fields beside a card (the panel's click and Alt-click). */
+ * else its fields), Source its fields beside a card. */
 function nodeActs(r: L.Row) {
   const room = roomOf(r.ref!);
   const source = sheetOf(r.ref);

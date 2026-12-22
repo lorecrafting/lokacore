@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { Ajv2020 } from 'ajv/dist/2020.js';
-import { added, allowed, blocked, held, SEEDS } from '../play/card.ts';
+import { added, allowed, blocked, SEEDS } from '../play/card.ts';
 import { contentGraph } from '../play/reach.ts';
 import { lacking, turnOn } from '../play/allowed.ts';
 
@@ -110,28 +110,11 @@ test('a policy field waits for policy and an ambient for emote', () => {
 });
 
 // Break: an added capacity is 1 on a container already holding two items, which the compiler refuses
-// (CAPACITY_EXCEEDED, entities.ex:250-253), or the count takes a room's items as the container's.
-test('an added capacity starts at the items the compiled graph places inside, at least 1', () => {
-  const ref = (kind: string, key: string) => ({
-    cartridge_id: 'c',
-    cartridge_version: '1',
-    kind,
-    key,
-  });
-  const inBox = { location: { in: 'item', item: ref('item', 'box') } };
-  const inHall = { location: { in: 'room', room: ref('room', 'hall') } };
-  const { edges } = contentGraph({
-    items: {
-      'c@1:item/box': inHall,
-      'c@1:item/jar': inHall,
-      'c@1:item/a': inBox,
-      'c@1:item/b': inBox,
-    },
-  });
-  const cap = (r: string) => added({}, 'capacity', defs, 'source.ItemDefinition', held(edges, r));
-  assert.deepEqual(cap('c@1:item/box'), { capacity: 2 });
-  assert.deepEqual(cap('c@1:item/a'), { capacity: 1 }); // holds nothing
-  assert.deepEqual(cap('c@1:room/hall'), { capacity: 1 }); // the box and jar are in the hall, not items in it
+// (CAPACITY_EXCEEDED, entities.ex:250-253), or 0 on an empty one.
+test('an added capacity starts at the items held inside, at least 1', () => {
+  const cap = (held: number) => added({}, 'capacity', defs, 'source.ItemDefinition', held);
+  assert.deepEqual(cap(2), { capacity: 2 });
+  assert.deepEqual(cap(0), { capacity: 1 }); // holds nothing
 });
 
 // Break: an added object field with no whole least value comes back empty, so the author adds each

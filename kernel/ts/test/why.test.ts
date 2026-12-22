@@ -131,7 +131,7 @@ test('W3, W4: a broken guard names its failing leaf; rule-key order holds', () =
   });
 });
 
-// Breaks: `now` ignored, so the panel answers for the world before the last step; a fact leaf's value
+// Breaks: `now` ignored, so Build answers for the world before the last step; a fact leaf's value
 // missing or read on the wrong world; the last step (7) past the end of the replay.
 test('now: a policy reads on the world after the step, a fact leaf saying its value', () => {
   const c = load((c) => {

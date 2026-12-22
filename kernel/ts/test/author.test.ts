@@ -171,7 +171,7 @@ test('watch: a text edit is pushed in place, a structural edit is written', asyn
     () => (messages.at(-1) as { lint?: string[] }).lint?.[0] === 'items/x.json: lint of rest.json',
   );
 
-  // Break: a kernel refusal has no `error:` line, so a panel reading the lines badges it compiled.
+  // Break: a kernel refusal has no `error:` line, so a reader of the lines badges it compiled.
   writeFileSync(join(dir, 'refused.json'), '{"cartridge":{},"content_hash":"00"}');
   writeFileSync(which, join(dir, 'refused.json'));
   writeFileSync(join(src, 'rooms.json'), '{ }');

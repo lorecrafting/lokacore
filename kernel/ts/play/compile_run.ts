@@ -7,6 +7,8 @@ import { dirname, join, resolve } from 'node:path';
 import { steps } from './card.ts';
 
 const root = resolve(import.meta.dirname, '../../..');
+// The preview allows `~` placeholders; a release compile refuses them (mix loka.compile). Not
+// spawnSync: the watcher answers /source, /events and writes while it runs.
 const MIX = ['exec', '--', 'mix', 'loka.compile'];
 /** The grep-able name of an error that has not run: `lint` and the editor pass it on. */
 export type Run = { status: number | null; stderr: string; error?: Error };

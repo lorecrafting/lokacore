@@ -21,9 +21,7 @@ import { join } from 'node:path';
 import { INSTALLED, loadCartridge, type Cartridge } from '../src/index.ts';
 import { artifactBytes } from './compiled.ts';
 import type { Fights, FightsReport, LevelRows, Numbers, PoolsReport, Section } from './numbers.ts';
-import { limited, numbers } from './reports.ts';
-// Re-exported: the panel's own tests import `limited` from here, its long-standing home.
-export { limited };
+import { numbers } from './reports.ts';
 import { replayRecords } from './replay.ts';
 import { todo } from './todo.ts';
 import { find, gate } from './find.ts';

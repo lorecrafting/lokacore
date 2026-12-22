@@ -1,4 +1,4 @@
-// The author panel's find (docs/system/cartridge.md#author-preview): a key or words to each source
+// Build's find (docs/system/cartridge.md#author-preview): a key or words to each source
 // file:line, and each definition whose refs name that key. The refs come from the compiled artifact,
 // where the compiler has already expanded every short ref (lib/loka/content/leaf_refs.ex, resolve.ex).
 import { existsSync, readFileSync } from 'node:fs';

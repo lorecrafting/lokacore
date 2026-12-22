@@ -1,6 +1,6 @@
 // The Room sheet's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
-// free side (born `~`), Move to area and Delete room. The gestures are the panel's own
-// (kernel/ts/play/mapedit.ts, drop.ts) over the same write routes; no words are written here.
+// free side (born `~`), Move to area and Delete room. The gestures are
+// kernel/ts/play/mapedit.ts's and drop.ts's over the same write routes; no words are written here.
 import { Text, View } from 'react-native';
 import { grows as sides, type MapRoom } from '../../../../kernel/ts/play/map.ts';
 import {
@@ -50,7 +50,7 @@ let saved = (_ids: number[], _what: string) => {}; // Build.tsx's Undo chip
 export let compiling = false;
 export const compiled = () => void (compiling = false);
 
-/** mapedit's Io over the builder's /__author calls: a missing source rejects, as the panel's does. */
+/** mapedit's Io over the builder's /__author calls: a missing source rejects. */
 let written = (_hide?: boolean) => {}; // `hide`: off this page only, still stored
 export const onWrite = (f: (hide?: boolean) => void) => void (written = f);
 export const io: Io = {

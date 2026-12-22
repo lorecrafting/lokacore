@@ -14,7 +14,7 @@ export type Nodes = { ref: string; kind: string }[];
 
 /** A condition, at the root or inside an area's bundle (`source.ex:255` places both). */
 const CONDITION = /^(?:areas\/[a-z0-9_]+\/)?conditions\/([a-z0-9_]+)\.json$/;
-/** A condition's node ref, in a definition's own shape, so places() and shell.ts find it. */
+/** A condition's node ref, in a definition's own shape, so places() finds it. */
 const ref = (cartridge: string, key: string) => `${cartridge}:condition/${key}`;
 
 /** A source file's parsed value, or undefined when the file is not JSON (the compiler's diagnostic). */

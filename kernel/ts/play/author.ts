@@ -144,9 +144,6 @@ function write(canonicalText: string, sha256: string, said: string[], timings?: 
   pending = 0;
   live?.push({ text: {}, said, compiled: true, pending, ...(timings && { timings }) });
 }
-// The preview allows `~` placeholders; a release compile refuses them (mix loka.compile). Not
-// spawnSync: the watcher answers /source, /events and writes while it runs.
-const MIX = ['exec', '--', 'mix', 'loka.compile'];
 const parsed = (file: string, none: unknown) =>
   existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : none;
 // The last lint read older source, so it goes with the failed compile.

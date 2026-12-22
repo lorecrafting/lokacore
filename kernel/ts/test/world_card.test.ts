@@ -1,12 +1,10 @@
-// The World card's writes (kernel/ts/play/world_card.ts): its form's draft goes
-// through the card's diff into POST /change on cartridge.json and resources.json, then /undo.
+// The World sheet's writes: its ops go through POST /change on cartridge.json and resources.json, then /undo.
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { diff } from '../play/card.ts';
 import { sha256 } from '../play/guard.ts';
 import { serve } from '../play/live.ts';
 import { reachable } from '../play/world_card.ts';
@@ -17,7 +15,7 @@ const RESOURCES = '{ "resources": { "coin": {"minimum":0,"maximum":9,"start":1,"
 
 test('a World card edit round-trips to its file and undo restores the bytes', async (t) => {
   // Breaks: a nested setting or an added resource lost or misplaced on the way to the file
-  // (the card's diff, /change's op path), or undo leaving the rewritten layout behind.
+  // (/change's op path), or undo leaving the rewritten layout behind.
   const src = realpathSync(mkdtempSync(join(tmpdir(), 'loka-world-')));
   writeFileSync(join(src, 'cartridge.json'), CARTRIDGE);
   writeFileSync(join(src, 'resources.json'), RESOURCES);
@@ -39,11 +37,13 @@ test('a World card edit round-trips to its file and undo restores the bytes', as
     [
       'cartridge.json',
       CARTRIDGE,
+      [{ path: ['world', 'theft', 'attribute'], value: 'nerve' }],
       { id: 'c', title: 't', world: { theft: { attribute: 'nerve' } } },
     ],
     [
       'resources.json',
       RESOURCES,
+      [{ path: ['resources', 'wood'], value: { minimum: 0, maximum: 0, start: 0, gain: 0 } }],
       {
         resources: {
           coin: { minimum: 0, maximum: 9, start: 1, gain: 0 },
@@ -52,8 +52,7 @@ test('a World card edit round-trips to its file and undo restores the bytes', as
       },
     ],
   ] as const;
-  for (const [file, bytes, draft] of edits) {
-    const ops = diff(JSON.parse(bytes), draft);
+  for (const [file, bytes, ops, draft] of edits) {
     const done = await ask('/change', { file, was: sha256(bytes), ops });
     assert.equal(done.status, 200, file);
     assert.deepEqual(JSON.parse(read(file)), draft, file);

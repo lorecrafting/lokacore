@@ -6,17 +6,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { Ajv2020 } from 'ajv/dist/2020.js';
-import {
-  addHour,
-  fightOf,
-  fightsShown,
-  NOT_TARGET,
-  NO_TARGETS,
-  rehour,
-  roomPicks,
-} from '../play/blocks.ts';
+import { addHour, fightOf, fightsShown, NOT_TARGET, NO_TARGETS, rehour } from '../play/blocks.ts';
 import { added, allowed, pickKind } from '../play/card.ts';
-import { uiSchema } from '../play/ui_schema.ts';
+import {} from '../play/ui_schema.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const read = (f: string) => JSON.parse(readFileSync(join(ROOT, f), 'utf8'));
@@ -91,23 +83,12 @@ test("an NPC's fight rows are its own target's", () => {
   assert.equal(fightOf(report, 'rat'), undefined);
   assert.equal(fightOf({ why: 'no world' }, 'warden'), 'no world');
   // Break: a weapon shown one NPC's rows, an NPC every target, a missing target or an empty world
-  // shown nothing, or a failed run's reason dropped (the panel's and the builder's Combat block).
+  // shown nothing, or a failed run's reason dropped (Build's Combat block).
   assert.deepEqual(fightsShown(report, 'warden', false), t('c@1:npc/warden'));
   assert.equal(fightsShown(report, 'rat', false), NOT_TARGET);
   assert.deepEqual(fightsShown(report, 'warden', true), report.report.targets);
   assert.equal(fightsShown({ report: { ...report.report, targets: [] } }, 'x', true), NO_TARGETS);
   assert.equal(fightsShown({ why: 'no world' }, 'warden', true), 'no world');
-});
-
-// Break: an hour's room key (a lone room, a case list's fallback) stays free text, or the
-// walker's other branches (a walking case, a case's own room picker) lose their claims.
-test("an hour's room keys are drawn by the room picker", () => {
-  const hour = uiSchema(npcs, defs).daily_schedule.additionalProperties;
-  const ui = roomPicks(hour);
-  assert.equal(ui.anyOf[0]['ui:field'], 'DefinitionRef');
-  assert.equal(ui.anyOf[3].items.anyOf[0]['ui:field'], 'DefinitionRef');
-  assert.deepEqual(ui.anyOf[1], hour.anyOf[1]);
-  assert.deepEqual(ui.anyOf[3].items.anyOf[1], hour.anyOf[3].items.anyOf[1]);
 });
 
 // Break: the add menu offers a block's field the compiler refuses (skills.ex weapon: a weapon names

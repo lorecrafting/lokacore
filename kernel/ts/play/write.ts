@@ -77,7 +77,7 @@ function done(t: Tree, what: string, changes: Change[]): Answer {
   const id = record(t, what, 'editor', changes);
   return [200, { id, file: changes[0].file, sha256: sha256(changes[0].after) }];
 }
-/** The file's bytes, if the panel's `was` is still their sha256; else a 409 with them. */
+/** The file's bytes, if the caller's `was` is still their sha256; else a 409 with them. */
 function fresh(path: string, was: unknown) {
   const bytes = readFileSync(path, 'utf8');
   return sha256(bytes) === was ? bytes : stale(bytes);

@@ -33,7 +33,7 @@ const label = (n: any) => n.props?.children?.props?.children;
 const press = (all: any[], name: string) =>
   all.find((n) => n.type === 'Pressable' && label(n) === name).props.onPress();
 
-// Breaks: a route sending no /open or two (the panel relay kept beside the Book's own post, or the
+// Breaks: a route sending no /open or two (a relay kept beside the Book's own post, or the
 // Book line's own press also firing), Alt-click outside the Book or on touch, a refusal unsaid
 // or outliving the next press, or the foot's path drawn in small caps (its case lost).
 test('the foot and Alt-click each send one /open; a refusal shows until the next press', async () => {

@@ -3,7 +3,7 @@
 // NPC; glow, find and dark read lamp_lit (glow's edge listed before gate's).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { FILTERS } from '../play/flow.ts';
+import { FILTERS, shownOf } from '../play/flow.ts';
 import { walk } from '../play/flowwalk.ts';
 import { model, ref } from './author_flow_fixture.ts';
 
@@ -76,4 +76,21 @@ test('each Flow filter changes what the walk shows', () => {
     const [at, want] = BY[filter]!;
     assert.deepEqual(walk(S, at, [filter]), want, filter);
   }
+});
+
+// Breaks: `potential problems` keeps only refused nodes: an orphan fact or an unreachable node drops.
+test('potential problems also keeps an orphan fact and an unreachable node', () => {
+  const report = {
+    ...S.report,
+    unreachable: { quest: [qq] },
+    orphan_facts: { ...S.report.orphan_facts, read_only: [lit] },
+  };
+  const kept = shownOf({ ...S, report }, { filters: ['potential problems'] }, [
+    dlg,
+    lit,
+    rx,
+    qq,
+    cnd,
+  ]);
+  assert.deepEqual(kept, [lit, qq, cnd]);
 });

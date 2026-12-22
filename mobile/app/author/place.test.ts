@@ -9,7 +9,6 @@ import {
   asRefs,
   cheatIntent,
   cheatNote,
-  isCheat,
   sendCheat,
   steps,
   caughtUp,
@@ -254,7 +253,7 @@ test('an advance whose delivery does not end ready stops the replay at that step
   });
 });
 
-// Break: the panel offers to drop a valid step that only caught a pending reply or a fault.
+// Break: Build offers to drop a valid step that only caught a pending reply or a fault.
 test('only a step the game refused is marked refused', () => {
   const once = (reply: unknown, ids: Record<string, string> = { [NPC]: 'b1' }) =>
     replay([{ intent: intent([NPC]) }], session(ids, [reply as Reply]).game, () => {}).refused;
@@ -286,7 +285,7 @@ test('a step with both kinds, or an unreadable intent, stops by number', () => {
   }
 });
 
-// Break: the panel's keys reach the session as anything but the refs the schema takes, or a cheat
+// Break: a cheat's keys reach the session as anything but the refs the schema takes, or a cheat
 // reads as another (wrong action key, wrong kind).
 test('a cheat is the ordinary invocation, by definition ref', () => {
   const m = { id: 'sampler', version: '0.0.1' };
@@ -314,16 +313,6 @@ test('a cheat is the ordinary invocation, by definition ref', () => {
     input: { level: 2, allocated: [{ attribute: ref('attribute', 'cha'), points: 1 }] },
     view_freshness_token: 't',
   });
-});
-
-// Break: the Book drops a panel cheat (set_level never sent) or treats a panel op as a cheat.
-test('only the cheat ops are sent as cheats', () => {
-  assert.deepEqual(
-    ['go_to_room', 'set_fact', 'set_level', 'hello', 'jump', 'toString'].map((op) =>
-      isCheat({ op }),
-    ),
-    [true, true, true, false, false, false],
-  );
 });
 
 // Break: an accepted cheat shows a refusal, or a refusal comes back blank or as a bare code.

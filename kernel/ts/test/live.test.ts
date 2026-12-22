@@ -16,7 +16,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { ROOT } from '../play/obs.ts';
-import { lastRun, limited, lintLines, serve, textOnly } from '../play/live.ts';
+import { lastRun, lintLines, serve, textOnly } from '../play/live.ts';
+import { limited } from '../play/reports.ts';
 import { openAt, sourceOf, sourcesOf } from '../play/prose.ts';
 
 const was = { format: 1, rooms: { a: { name: 'room.a' } }, text: { 'room.a': 'line one' } };
@@ -325,7 +326,7 @@ test('GET /numbers: reports on the dev artifact', async (t) => {
 });
 
 test('limited: a report past its limit is killed and says so; a failing one gives its words', async () => {
-  // Break: no kill, so a slow cartridge hangs the panel; or a failure shown as an empty report.
+  // Break: no kill, so a slow cartridge hangs the reader; or a failure shown as an empty report.
   const slow = await limited(['-e', 'setTimeout(() => {}, 9000)'], 1);
   assert.ok('why' in slow && /^timed out after 1 s/.test(slow.why), JSON.stringify(slow));
   const bad = await limited(['-e', 'console.error("no such foe"); process.exit(1)'], 5);

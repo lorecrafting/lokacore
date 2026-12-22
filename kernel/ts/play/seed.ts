@@ -1,4 +1,4 @@
-// A newly added field's least value (the generic and panel cards' Add…): the schema's least value,
+// A newly added field's least value (Add… in Build's sheets): the schema's least value,
 // or a seed where that value does not compile.
 
 type Obj = Record<string, unknown>;
@@ -97,10 +97,6 @@ export const SEEDS: Record<string, Seed> = {
   'source.SkillDefinition.ranks': (doc) =>
     ((doc.growth ?? []) as unknown[]).concat([0]).map(() => ({ name: t() })),
 };
-
-/** The items the compiled story graph places in `ref` (an edge per item's `location.item`). */
-export const held = (edges: { to: string; path: string }[] = [], ref?: string) =>
-  edges.filter((e) => e.to === ref && e.path === '.location.item').length;
 
 /** The keys of the items the compiled story graph places with NPC `ref` (an edge per item's `location.npc`). */
 export const stock = (edges: { from: string; to: string; path: string }[] = [], ref?: string) =>

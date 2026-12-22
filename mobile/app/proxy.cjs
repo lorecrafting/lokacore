@@ -30,7 +30,7 @@ function proxy({ pair, metroPort, authorPort, tls }) {
           ...result.headers,
           'cross-origin-opener-policy': 'same-origin',
           'cross-origin-embedder-policy': 'require-corp',
-          'cross-origin-resource-policy': 'same-site', // the author panel page (another port) frames it
+          'cross-origin-resource-policy': 'same-site', // a page on another port may frame it
         });
         result.pipe(response);
       },

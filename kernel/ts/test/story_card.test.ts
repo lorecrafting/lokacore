@@ -5,9 +5,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { Ajv2020 } from 'ajv/dist/2020.js';
-import { added, allowed, apart, awaits, diff, minimal, pickKind } from '../play/card.ts';
-import { unready } from '../play/allowed.ts';
-import { choiceMenu, nested, refuseChoices, refuseNew, refuseRemove } from '../play/choice.ts';
+import { added, allowed, minimal, pickKind } from '../play/card.ts';
+import { choiceMenu, nested, refuseNew, refuseRemove } from '../play/choice.ts';
 import { refuseLink } from '../play/link.ts';
 import { hiddenSkills, unlinkable } from '../play/story_counts.ts';
 
@@ -39,7 +38,7 @@ test("a quest's and a dialogue's reference fields pick their kind", () => {
 });
 
 // Break: the Quest or Dialogue card's add writes a value the compiler refuses (an offer without its
-// target: quests.ex:63-66, so it waits in the draft for the target pick), or invents a key
+// target: quests.ex:63-66, so the author picks it next), or invents a key
 // the author picks. Each written value was compiled into the showcase (mix loka.compile, no diagnostic).
 test("a quest's and a dialogue's added fields are the least valid ones, their words `~`", () => {
   const tilde = { prose: '~' };
@@ -61,7 +60,7 @@ test("a quest's and a dialogue's added fields are the least valid ones, their wo
           failed: tilde,
           abandoned: tilde,
         },
-        offer: { label: tilde }, // the target is the author's: written with it (awaits)
+        offer: { label: tilde }, // the target is the author's: written after it
         patrol: undefined,
         repeatable: true, // offered only with an exchange (allowed)
       },
@@ -105,29 +104,10 @@ test("a quest's and a dialogue's added fields are the least valid ones, their wo
       dialogues({ ...dialogue, choices: { a: take(f) } }),
       `${f}: ${JSON.stringify(dialogues.errors)}`,
     );
-  assert.ok(awaits('source.QuestDefinition', 'offer'));
-  assert.ok(!awaits('source.QuestDefinition', 'journal'));
-  assert.ok(awaits('source.ItemDefinition', 'edible')); // food.ex:21: its label and narration alone do not compile
-  // Breaks (food.ex:21 effect?): the seeded edible goes out with the next blur's edit elsewhere.
-  const seeded = { mass_grams: 2, edible: { label: { prose: '~' }, narration: { prose: '~' } } };
-  const ops = diff({ mass_grams: 1 }, seeded);
-  assert.deepEqual(apart(ops, unready(seeded)), [ops.find((o) => o.path[0] === 'mass_grams')]);
-  assert.equal(unready({ edible: { ...seeded.edible, cures: [] } }).length, 1);
-  for (const k of ['resource', 'cures', 'applies'])
-    assert.deepEqual(
-      unready({ edible: { ...seeded.edible, [k]: k === 'resource' ? 'hp' : ['x'] } }),
-      [],
-    );
   const target = { kind: 'npc', npc: 'bess' }; // the pick: compiled into the showcase's carry_letter
   const offered = added(quest, 'offer', defs, 'source.QuestDefinition')!;
   const picked = { ...offered, offer: { ...(offered.offer as object), target } };
   assert.ok(new Ajv2020({ strict: false }).compile(served('quests'))(picked));
-  // Breaks (quests.ex:63-66): the seeded targetless offer goes out with the next blur's edit elsewhere.
-  const late = diff(quest, { ...offered, name: 'quest.x' });
-  assert.deepEqual(apart(late, unready({ ...offered, name: 'quest.x' })), [
-    late.find((o) => o.path[0] === 'name'),
-  ]);
-  assert.deepEqual(unready(picked), []);
 });
 
 // Break: the Quest card offers an expedition or patrol the cartridge's capabilities do not declare
@@ -247,7 +227,7 @@ test('the hidden skills and the dialogues no then enters, by key', () => {
 // pair beside its cite (dialogues.ex, dialogue_links.ex, dialogue_asked.ex, skills.ex), refused one
 // way and accepted with either side gone.
 test("a dialogue's choices are refused as the compiler refuses them, and only then", () => {
-  const one = (c: object, d: object = {}) => refuseChoices({ ...d, choices: { a: c } });
+  const one = (c: object, d: object = {}) => refuseNew({}, { ...d, choices: { a: c } });
   assert.equal(
     one({ accept: 'q' }, { quest: 'q' }),
     "a: accept would resolve this dialogue's own quest",
@@ -274,21 +254,21 @@ test("a dialogue's choices are refused as the compiler refuses them, and only th
   assert.equal(one({ asked: false }, riddle), undefined); // :41 asks only `true`
   const teach = { steps: [{ op: 'skill.acquire', skill: 'joinery' }] };
   assert.equal(
-    refuseChoices({ name: 'n', choices: { a: teach } }, ['joinery']),
+    refuseNew({}, { name: 'n', choices: { a: teach } }, ['joinery']),
     'a dialogue with a name teaches no hidden skill',
   ); // skills.ex:157-158
   assert.equal(
-    refuseChoices({ riddle: {}, choices: { a: teach } }, ['joinery']),
+    refuseNew({}, { riddle: {}, choices: { a: teach } }, ['joinery']),
     'a dialogue with a riddle teaches no hidden skill',
   );
-  assert.equal(refuseChoices({ name: 'n', choices: { a: teach } }, ['carving']), undefined);
-  assert.equal(refuseChoices({ choices: { a: teach } }, ['joinery']), undefined);
+  assert.equal(refuseNew({}, { name: 'n', choices: { a: teach } }, ['carving']), undefined);
+  assert.equal(refuseNew({}, { choices: { a: teach } }, ['joinery']), undefined);
 });
 
 // Break: a check, patrol or lesson choice compiles in the card but not in the compiler, or is
 // refused where the compiler accepts it: refused one way, accepted with either side gone.
 test('a check, patrol or lesson choice is refused beside what the compiler refuses it with', () => {
-  const one = (c: object, d: object = {}) => refuseChoices({ ...d, choices: { a: c } });
+  const one = (c: object, d: object = {}) => refuseNew({}, { ...d, choices: { a: c } });
   const check = { check: {}, label: 'k', steps: [], then: 'x', then_failed: 'y', policy: {} };
   assert.equal(one(check), undefined); // check_kinds.ex:18
   assert.equal(one({ ...check, once: true }), 'a: a check choice carries no once'); // :151-157

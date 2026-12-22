@@ -1,4 +1,4 @@
-// A new definition's key and graph kind (mapedit.ts `create`, the panel's and the builder's New, a
+// A new definition's key and graph kind (mapedit.ts `create`, Build's New, a
 // template's child): pure, no routes.
 
 const minted = new Set<string>(); // `kind/key` handed out here: a second New before the recompile skips the first

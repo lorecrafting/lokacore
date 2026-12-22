@@ -1,130 +1,14 @@
-// size: allow 375, every card's logic lives here (cards hold no logic): the generic, Room, World, NPC, item, Action and Reaction cards' steps; the Action pairing is in action.ts, the World card's in world_card.ts, the room details' in room_card.ts; the Add… seeds in seed.ts
 // The generic inspector card's logic (docs/rnd/gui-editor-design-2026-11-04.md sections 6 and 11;
-// owner decision 2026-11-04 "cards hold no logic"): the panel's rjsf form only draws, and every
-// value-to-ops, refusal-to-field and registry-to-menu step is a plain function here.
+// owner decision 2026-11-04 "cards hold no logic"): Build's cards only draw, and what a
+// field offers, starts from and is named is a plain function here.
 import { PICK_NAMES } from './rules.ts';
-import { change, type Op, type Step } from './edit_model.ts';
-import type { Ui } from './ui_schema.ts';
+import { type Step } from './edit_model.ts';
 import { minimal } from './seed.ts';
 
 type Obj = Record<string, unknown>;
 /** A plain object (not null, not an array): the shape a draft and a definition both are. */
 export const plain = (v: unknown): v is Obj =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
-// rjsf fills each drawn absent object field with `{}` (nested), which no author wrote
-const empty = (v: unknown): boolean =>
-  v === undefined || (plain(v) && Object.values(v).every(empty));
-
-/** rjsf's default-state options: nothing invented, not a schema default nor a `const` (`dark`). */
-export const FORM_DEFAULTS = {
-  emptyObjectFields: 'skipDefaults',
-  constAsDefaults: 'never',
-} as const;
-
-/**
- * The ops that turn `saved` into `draft`: plain objects are walked key by key (a key the draft
- * dropped is deleted, an added tree of empty objects is not added), arrays item by item (a new
- * item is appended, a dropped one deleted from the end); any other value that differs is replaced.
- */
-export function diff(saved: unknown, draft: unknown, path: Step[] = []): Op[] {
-  if (plain(saved) && plain(draft)) {
-    const keys = new Set([...Object.keys(saved), ...Object.keys(draft)]);
-    return [...keys].flatMap((k): Op[] =>
-      draft[k] === undefined
-        ? Object.hasOwn(saved, k)
-          ? [{ path: [...path, k], delete: true }]
-          : []
-        : Object.hasOwn(saved, k)
-          ? diff(saved[k], draft[k], [...path, k])
-          : empty(draft[k])
-            ? []
-            : [{ path: [...path, k], value: draft[k] }],
-    );
-  }
-  if (Array.isArray(saved) && Array.isArray(draft))
-    return [
-      ...saved.slice(0, draft.length).flatMap((s, i) => diff(s, draft[i], [...path, i])),
-      ...draft
-        .slice(saved.length)
-        .flatMap((value, j) =>
-          value === undefined ? [] : [{ path: [...path, saved.length + j], value }],
-        ),
-      ...saved
-        .slice(draft.length)
-        .map((_, j) => ({ path: [...path, saved.length - 1 - j], delete: true })),
-    ];
-  return JSON.stringify(saved) === JSON.stringify(draft) ? [] : [{ path, value: draft }];
-}
-
-/** `saved` with the ops to `draft` applied: the card's draft, which rjsf's `{}` fills never reach. */
-export function applied(saved: unknown, draft: unknown): unknown {
-  const out = structuredClone(saved);
-  change(out, diff(saved, draft));
-  return out;
-}
-
-/**
- * `doc` without each optional list the author emptied whose schema wants at least one item: a
- * room's last variant removed deletes the field (loka-wfrgk.78), which `[]` would hold refused.
- */
-export function unlisted(doc: unknown, node: Obj, defs: Record<string, Obj>): unknown {
-  if (!plain(doc)) return doc;
-  const n = deref(node, defs);
-  const props = (n.properties ?? {}) as Record<string, Obj>;
-  const each = plain(n.additionalProperties) ? n.additionalProperties : {};
-  const required = (n.required ?? []) as string[];
-  return Object.fromEntries(
-    Object.entries(doc).flatMap(([k, v]) => {
-      const s = deref(props[k] ?? each, defs);
-      const gone =
-        Array.isArray(v) && !v.length && (s.minItems as number) >= 1 && !required.includes(k);
-      return gone ? [] : [[k, unlisted(v, s, defs)]];
-    }),
-  );
-}
-const deref = (s: Obj, defs: Record<string, Obj>): Obj => {
-  const ref = s.$ref as string | undefined;
-  return ref ? deref(defs[ref.slice(ref.lastIndexOf('/') + 1)] ?? {}, defs) : s;
-};
-/** Field `f` of definition `def`: its schema description, else its `$ref` target's (the add menu's line). */
-export function described(defs: Record<string, Obj>, def: string, f: string): string | undefined {
-  const s = (defs[def]?.properties as Record<string, Obj> | undefined)?.[f];
-  return s && ((s.description ?? deref(s, defs).description) as string | undefined);
-}
-
-/**
- * The draft after a reload: the reloaded `doc` with the edits from `base` to `now` that were not
- * `sent` (typed while a post was in flight, or held back by `apart`); `doc` alone if they no longer apply.
- */
-export function rebase(base: unknown, now: unknown, doc: unknown, sent: Op[]): unknown {
-  const done = new Set(sent.map((o) => JSON.stringify(o)));
-  const out = structuredClone(doc);
-  try {
-    change(
-      out,
-      diff(base, now).filter((o) => !done.has(JSON.stringify(o))),
-    );
-  } catch {
-    // refused: change applies all or nothing, so `out` is still the reloaded file
-  }
-  return out;
-}
-
-/**
- * The ops a schema error does not hold: those outside every errored top-level field (`property`
- * is rjsf's `.policy.items`, `.0.room`), so a half-made branch never blocks an edit elsewhere.
- * A root error (`if`/`else` restating a field's) holds everything only when no field is named.
- */
-export function apart(ops: Op[], errors: { property?: string }[]): Op[] {
-  const held = errors
-    .map((e) => (e.property ?? '').replace(/^\./, '').split('.')[0])
-    .filter(Boolean);
-  if (errors.length && !held.length) return [];
-  return ops.filter((o) => !held.includes(String(o.path[0])));
-}
-
-type Diagnostic = { rel?: string | null; path?: string; words?: string }; // null: a row with no file
-export type Errors = { __errors?: string[]; [field: string]: Errors | string[] | undefined };
 
 // Source.at: a plain stem (`npcs/ada`) or the quoted file name, then `.name`, `[0]` or `["lit"]`.
 const NAME = /^[a-z0-9_]+$/;
@@ -145,18 +29,6 @@ export function steps(path: string, rel: string): Step[] | null {
   return out;
 }
 
-/** The compiler's diagnostics for `rel` as rjsf's ErrorSchema: each at its field, else at the top. */
-export function fieldErrors(diagnostics: Diagnostic[], rel: string): Errors {
-  const out: Errors = {};
-  for (const d of diagnostics) {
-    if (d.rel !== rel) continue;
-    let at = out;
-    for (const s of steps(d.path ?? '', rel) ?? []) at = (at[s] ??= {}) as Errors;
-    (at.__errors ??= []).push(d.words ?? '');
-  }
-  return out;
-}
-
 /** The registry's fields of `kind` the definition does not have yet: the card's add menu. */
 export function addable(
   kind: string,
@@ -169,20 +41,6 @@ export function addable(
     .filter((path) => path.startsWith(`${kind}.`))
     .map((path) => path.slice(kind.length + 1))
     .filter((f) => !Object.hasOwn(doc, f) && !revealed.includes(f));
-}
-
-/** `ui` with each addable field hidden; a field the walker or registry claimed keeps its card once shown. */
-export function hidden(
-  ui: Ui,
-  kind: string,
-  registry: Record<string, unknown>,
-  doc: unknown,
-  revealed: string[],
-): Ui {
-  const out = { ...ui };
-  for (const f of addable(kind, registry, doc, revealed))
-    out[f] = { 'ui:field': 'Hidden', 'ui:widget': 'hidden' }; // the widget drops rjsf's label row too
-  return out;
 }
 
 /** The node kind a reference field at `path` picks: its last named step, parent first (`patrol.route.0`). */
@@ -299,25 +157,11 @@ export function start(
 export const constraintOnly = (branches: Obj[]) =>
   branches.every((b) => !b.type && !b.properties && !b.anyOf && !b.oneOf && !b.$ref);
 
-/** A branch's own tag field is drawn by the picker, so its form hides it. */
-export const tagHidden = (branches: Obj[], k = tagOf(branches)) =>
-  k ? { [k]: { 'ui:widget': 'hidden' } } : {};
-
-/** Whether `branch` is a `Policy`'s `named` leaf (K1): its tag const is `named`. */
-export const isNamed = (branch: Obj | undefined) => constOf(branch, 'op') === 'named';
-
-/** The card's state label: Hold first, then a compile in flight, then an artifact older than the source. */
-export const status = (held: boolean, pending: boolean, compiled: boolean) =>
-  held ? 'held' : pending ? 'compiling' : compiled ? null : 'stale';
-
 /** The text key a prose field's value names (cartridge.md "Inline prose"): its own string, else generated. */
 export const proseKey = (value: unknown, kind: string, key: string, path: Step[]) =>
   typeof value === 'string'
     ? value
     : [kind, key, ...path.map((s) => (s === 'room_line' ? 'room' : s))].join('.');
-
-/** Only a definition's `.json` source has a card; a `.scene` or `.cut` is edited as text. */
-export const editable = (rel: string | undefined) => rel?.endsWith('.json') === true;
 
 /** The definition `doc` of `kind` is (`source.items` → `source.ItemDefinition`): the generated
  * if/then/else on its present fields (`abstract`, `extends`, `command`) followed to its `$ref`. */
@@ -343,33 +187,8 @@ export const removed = (doc: Obj, f: string): Obj => {
   return rest;
 };
 
-/** The field a Book "Add here" pick adds to the room `key`: only its own room's, only one on offer. */
-export const addedHere = (a: { kind: string; room: string }, key: string, menu: string[]) =>
-  a.room === key && menu.includes(a.kind) ? a.kind : undefined;
+import { allowed, blocked, type Blocked } from './allowed.ts';
+export { allowed, blocked, type Blocked };
 
-import { allowed, awaits, blocked, gate, type Blocked } from './allowed.ts';
-export { allowed, awaits, blocked, gate, type Blocked };
-
-/** The generic card's add menu (a command action's, right.tsx's fallback): `only` narrows the
- * registry's fields, then the cartridge's capabilities gate them as the compiler does
- * (UNDECLARED_CAPABILITY); none until cartridge.json is read. */
-export const cardMenu = (
-  kind: string,
-  registry: Record<string, unknown>,
-  doc: unknown,
-  revealed: string[],
-  cart: { requires?: { capabilities?: object }; world?: Record<string, unknown> } | undefined,
-  only = (fields: string[]) => fields,
-) =>
-  cart
-    ? allowed(
-        kind,
-        only(addable(kind, registry, doc, revealed)),
-        cart.requires?.capabilities ?? {},
-        plain(doc) ? doc : {},
-        cart.world,
-      )
-    : [];
 export * from './world_card.ts';
-export * from './room_card.ts';
 export * from './seed.ts';

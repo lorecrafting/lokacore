@@ -1,4 +1,4 @@
-// Find (slice 6.3b, the panel's reading.tsx Find): a key or words to every source line (GET /find,
+// Find (slice 6.3b): a key or words to every source line (GET /find,
 // find.ts `find`) and the definitions referring to that key; a sheet's own referrers (GET /users,
 // the delete gate find.ts `users`). Each one opens: a JSON source its sheet, any other file as
 // Checks opens one (POST /open).

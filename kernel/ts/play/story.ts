@@ -163,7 +163,7 @@ export function story(source: string, dev: Dev, diagnostics: Diagnostic[], text:
     files: sources,
     bundled: inBundle,
     report,
-    facts: factUsage(c), // F1's table (storyfacts.ts); `range` is the compiler's, added by the panel
+    facts: factUsage(c), // F1's table (storyfacts.ts); `range` is the compiler's
     todo: todos,
     diagnostics: byNode,
     outline: beats(source, { refs, defs, todos, unreached }),

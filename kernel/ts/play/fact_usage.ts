@@ -1,5 +1,5 @@
 // A fact's row in F1's table (docs/design/story-tooling.md F1 and W4), shared by reach.ts's
-// `factUsage` and the author panel's Facts table (no imports, so the panel can load it).
+// `factUsage` and Build's Facts sheet (no imports, so Build can load it).
 export type FactUsage = {
   ref: string;
   key: string;

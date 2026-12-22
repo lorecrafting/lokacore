@@ -1,4 +1,4 @@
-// The notebook's Recent tab (slice 6.3b, the panel's change feed and undo): the editor's journal
+// The notebook's Recent tab (slice 6.3b): the editor's journal
 // (GET /journal, write.ts), newest first, each change `HH:MM · <name>: <what>` (loka-hcnlh.131), an
 // outside one in warning ink, each one undone by its own id (POST /undo); a file changed since is
 // refused and named (in-game-builder-mode §5).

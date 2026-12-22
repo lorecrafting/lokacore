@@ -13,7 +13,7 @@ import { after, before, test } from 'node:test';
 import { added } from '../play/card.ts';
 import { paired } from '../play/action.ts';
 import { serve } from '../play/live.ts';
-import { cellAt, dragged, toward, type MapRoom } from '../play/map.ts';
+import { cellAt, toward, type MapRoom } from '../play/map.ts';
 import { create, editor, freeKey, type Editor, type Io } from '../play/mapedit.ts';
 
 const REPO = join(import.meta.dirname, '../../..');
@@ -382,7 +382,7 @@ test('two New item in a row, before a recompile, write item_1 then item_2', asyn
 });
 
 test('a map point maps to its layout cell, and a drag between cells to a compass direction', () => {
-  // Breaks: the cell size or pan offset wrong in the inverse of mapdraw.tsx; a diagonal or
+  // Breaks: the cell size or pan offset wrong in the inverse of `centre`; a diagonal or
   // cross-level drag read as an exit.
   assert.deepEqual(cellAt({ zoom: 1, x: 10, y: 20 }, { x: 74, y: 84 }), { x: 1, y: 1 });
   assert.deepEqual(cellAt({ zoom: 2, x: 0, y: 0 }, { x: 127, y: 128 }), { x: 0, y: 1 });
@@ -401,20 +401,6 @@ test('a map point maps to its layout cell, and a drag between cells to a compass
       to(0, 0),
     ],
     ['east', 'west', 'south', 'north', 'east', 'west', 'north', undefined, undefined],
-  );
-});
-
-test('a press that stays within 4 px is a click (it selects); one that leaves is a drag', () => {
-  // Breaks: a hand's slip read as a drag (a click writes layout.json), or a real drag read as a click.
-  const o = { x: 10, y: 10 };
-  assert.deepEqual(
-    [
-      dragged(o, o),
-      dragged(o, { x: 13, y: 10 }),
-      dragged(o, { x: 14, y: 10 }),
-      dragged(o, { x: 13, y: 13 }),
-    ],
-    [false, false, true, true],
   );
 });
 

@@ -15,7 +15,7 @@ import { bundled, files } from './todo.ts';
 import { crossed } from './world_card.ts';
 import type { Answer, Change } from './write.ts';
 
-/** The last good compile's cartridge, loaded as the panel's story model loads it (story.ts). */
+/** The last good compile's cartridge, loaded as the story model loads it (story.ts). */
 export function compiledCartridge(artifact: string | undefined) {
   if (!artifact || !existsSync(artifact)) return undefined;
   const loaded = loadCartridge(
@@ -120,7 +120,7 @@ function renamed(
   if (at.key !== from) refuse(400, `${file} is not ${from}`);
   const target = `${at.area ? `areas/${at.area}/` : ''}${at.dir}/${to}.${at.ext}`;
   guarded(root, target, 'create');
-  // the new file first: the panel's staleness check reads changes[0]'s bytes
+  // the new file first: Build's staleness check reads changes[0]'s bytes
   const changes: Change[] = [
     { file: target, before: null, after: before },
     { file, before, after: null },

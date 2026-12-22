@@ -1,7 +1,6 @@
 // The NPC and Item cards' Combat and Schedule blocks (docs/rnd/gui-editor-design-2026-11-04.md §4.2,
 // §4.3): what they write and read; the blocks draw only (mobile/app/author/build/combat.tsx, schedule.tsx).
 import type { FightsReport, Section, Target } from './numbers.ts';
-import type { Ui } from './ui_schema.ts';
 
 type Schedule = Record<string, unknown>;
 
@@ -44,15 +43,4 @@ export function fightsShown(
   if ('why' in fights) return fights.why;
   if (wield) return fights.report.targets.length ? fights.report.targets : NO_TARGETS;
   return fightOf(fights, key) ?? NOT_TARGET;
-}
-
-/** An hour's walker ui with its room keys (a lone room, a case list's fallback) drawn by the room picker. */
-export function roomPicks(ui: Ui): Ui {
-  const each = (b: Ui): Ui =>
-    ['room key', 'Key'].includes(b?.['ui:title'] as string) // a lone room (source.ex), a case's fallback
-      ? { ...b, 'ui:field': 'DefinitionRef' }
-      : b?.items
-        ? { ...b, items: roomPicks(b.items) }
-        : b;
-  return { ...ui, anyOf: ui.anyOf?.map(each) };
 }

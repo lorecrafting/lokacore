@@ -241,7 +241,7 @@ test("Trace of met_nell lists its setter then its reader; a listed row opens tha
 });
 
 // Break: Sheet on a person opening her fields instead of her own sheet, no Source beside it, or a
-// Source on a dialogue, whose fields are its only sheet (the panel's click and Alt-click).
+// Source on a dialogue, whose fields are its only sheet.
 test("a person's row opens her own sheet and her source; a dialogue's, its fields only", async () => {
   await press('nell');
   await press('Sheet');

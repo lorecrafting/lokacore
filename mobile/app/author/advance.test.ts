@@ -1,12 +1,12 @@
 // The browser's budget for one advance (loka-wfrgk.55): delivery is synchronous and its cost follows
-// game time, so an advance far over it froze the tab, and the panel's restore replayed it on every boot.
+// game time, so an advance far over it froze the tab, and the restore replayed it on every boot.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { advanced, replay, type Replayable, type Step } from './place.ts';
 
 // Break: the budget is real ms, not game minutes (a rate-1 hour refused, a rate-2400 week accepted);
 // an advance over it reaches the clock, on record or on restore; or the budget refuses its own last
-// minute (3000 minutes at rate 7 is the panel's ceil of 25,714,285.7 ms).
+// minute (3000 minutes at rate 7 is the limit's ceil of 25,714,285.7 ms).
 test('an advance over 3000 game minutes is refused before the clock, recorded or replayed', () => {
   const moved: number[] = [];
   const steps: Step[] = [];
