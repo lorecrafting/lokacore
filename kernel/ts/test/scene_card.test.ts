@@ -1,4 +1,4 @@
-// POST /set and the Scene card's lines (kernel/ts/play/scene_card.ts): a `.scene` value line
+// POST /set (kernel/ts/play/scene_card.ts): a `.scene` value line
 // changed in place to a real key, everything else refused; the file's other bytes kept.
 import assert from 'node:assert/strict';
 import {

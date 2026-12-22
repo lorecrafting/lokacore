@@ -8,7 +8,6 @@ import { test } from 'node:test';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import { addHour, fightOf, fightsShown, NOT_TARGET, NO_TARGETS, rehour } from '../play/blocks.ts';
 import { added, allowed, pickKind } from '../play/card.ts';
-import {} from '../play/ui_schema.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const read = (f: string) => JSON.parse(readFileSync(join(ROOT, f), 'utf8'));

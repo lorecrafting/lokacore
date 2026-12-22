@@ -90,7 +90,7 @@ test("a quest's and a dialogue's added fields are the least valid ones, their wo
       if (next) assert.ok(validate(next), `${f}: ${JSON.stringify(validate.errors)}`);
     }
   }
-  // the choice tree's adds (Choices.tsx): a new choice, then each field the folded block adds;
+  // the choice tree's adds (choices.tsx): a new choice, then each field the folded block adds;
   // all compiled into the showcase's bess_talk
   const choice = minimal(defs.DialogueChoice, defs);
   assert.deepEqual(choice, { label: tilde, narration: tilde });
