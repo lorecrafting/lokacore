@@ -1,7 +1,7 @@
 # Review: Retire Ashmere 2, M1 delete bell/finale save code (loka-4hik.9)
 
 - Branch `retire/ashmere-2-m1`, exact commit `108ce16d5e767a4ef1bc500e733d7cbe6454e31e`, base `f366e22ea4ce2b09bbaacdc8af5ab6657ac02d9f` (three-dot diff; the branch merges L3).
-- Governing: [plan README](../briefs/retire-ashmere-2/README.md) (owner, quoted: "Fully gone now"), [full-plan.md](../briefs/retire-ashmere-2/full-plan.md) slice row M1 and its psv rows, [AGENTS.md pre-production](../../AGENTS.md) (save integrity, no silent save deletion), [Writing tests](../../AGENTS.md#writing-tests-every-change-every-agent).
+- Governing: [plan README](https://github.com/lorecrafting/lokacore/blob/7a424d559b75965297554f106127ba89317e0243/docs/briefs/retire-ashmere-2/README.md) (owner, quoted: "Fully gone now"), [full-plan.md](https://github.com/lorecrafting/lokacore/blob/7a424d559b75965297554f106127ba89317e0243/docs/briefs/retire-ashmere-2/full-plan.md) slice row M1 and its psv rows, [AGENTS.md pre-production](../../AGENTS.md) (save integrity, no silent save deletion), [Writing tests](../../AGENTS.md#writing-tests-every-change-every-agent).
 - Reviewer: anthropic/claude-opus-5-5, independent, authored none of the work.
 - **Verdict: APPROVE WITH NOTES**
 
