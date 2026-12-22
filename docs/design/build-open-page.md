@@ -229,8 +229,9 @@ says*, *It takes* (time, pools, a wait before again), *They must pass* (a check)
 fail*. A recipe adds *Uses up* and *Makes*.
 
 **Cutscene** (own page; now `cutscene.tsx`, `scene.tsx`). *Plays when …, once.* Then its pages one under another,
-each as the reader sees it. `Add a page` between any two. At the foot *Then …* (`on_end`). `Read it` plays it. The
-player cannot skip it and it never plays again; the page says so. A dream (`presentation_only`) is the same page.
+each as the reader sees it. `Add a page` between any two. At the foot *Then …* (`on_end`). `Read it` turns
+its pages as the player will, and changes nothing in the play. The player cannot skip it and it never plays again; the
+page says so. A dream (`presentation_only`) is the same page.
 
 **Their day** (person's page; now `schedule.tsx`). One line an hour that is listed: *From 6: Room name.* With `walks
 there` or not, a case (*if it rains: Room name instead*) and the words told as they leave. *Between these hours they stay
