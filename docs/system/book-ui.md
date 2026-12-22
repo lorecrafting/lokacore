@@ -1190,7 +1190,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     exit: an exit that way to the typed room and its way back, on any level, no layout needed (builder
     §4.3 exits); an unknown key refuses `No room <key>`, nothing typed sends nothing. Then an
     `Area` field, shown holding the room's area, and `Move to area`, which moves the room to the
-    typed area (empty: the root). Then `Fields`, opening the room's `def:` sheet. Last, `Delete <key>`. A room with an unwritten title shows its
+    typed area (empty: the root). Then `Fields`, opening the room's `def:` sheet. Last, `Delete <name>`. A room with an unwritten title shows its
     key wherever the sheet names it (title, breadcrumb, exit rows, `Edit <key>`; ruling 9), never
     `~`.
   - **Room sheet edits.** One runs at a time; a press while one runs does nothing. Each holds compiles

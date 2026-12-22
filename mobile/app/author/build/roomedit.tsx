@@ -1,4 +1,4 @@
-// size: allow 318, one gesture's state (busy, said, asking, now) is shared by every edit here
+// size: allow 320, one gesture's state (busy, said, asking, now) is shared by every edit here
 // The Room sheet's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
 // free side (born `~`), Move to area and Delete room, by the gestures in kernel/ts/play/mapedit.ts.
 import { Text, View } from 'react-native';
@@ -20,7 +20,7 @@ import { focusing, id, type At } from './formwrite.ts';
 import { hold, question } from './hold.ts';
 import { referredBy } from './find.tsx';
 import { strip } from './source.ts';
-import { fileName, nameKind, refOf, stem } from './refs.ts';
+import { fileName, refOf, stem } from './refs.ts';
 import { known } from './room.tsx'; // read at render: room.tsx imports this file
 import { act, greyed, pressing, main, rare } from './sheet.tsx';
 
@@ -43,7 +43,9 @@ const called = (file: string) => fileName(file, known.files, known.story, known.
 // what a delete takes with it: each thing's kind too, as a room and a person may share a name
 const kinded = (file: string) => {
   const ref = refOf(file, known.files);
-  return ref ? nameKind(ref, known.story, known.rooms) : stem(file);
+  return ref
+    ? `${called(file)} · ${ref.slice(ref.indexOf(':') + 1, ref.lastIndexOf('/'))}`
+    : stem(file);
 };
 export type Node = { kind: string; ref: string };
 export type Template = { dir: 'npcs' | 'items'; key: string }; // /templates' abstract NPC or item

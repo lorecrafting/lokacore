@@ -1,4 +1,4 @@
-// size: allow 714, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
+// size: allow 723, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
 // The Room sheet's edits (author/build/roomedit.tsx; design §7, slice 2.1): which press sends which
 // write-route calls over the builder's api. The gestures' own rules are mapedit's
 // (kernel/ts/test/author_mapedit.test.ts) and drop's (author_drop.test.ts).
@@ -605,6 +605,16 @@ test("Contents' room file offers Go to each room it defines", async () => {
   );
   await s.press('Go there');
   assert.deepEqual(gone, ['hall']);
+});
+
+// Breaks: a delete that takes two of one name asking about them in the same words (#921's review).
+test('Delete tells two things of one name apart', async () => {
+  const both = ['npcs/hen.json', 'areas/yard/npcs/goat.json'];
+  const s = await opened(() => [409, { set: both.map((file) => ({ file, sha256: 'x' })) }]);
+  await s.press('Delete hall');
+  known.story = { ...known.story!, names: { 's:npc/hen': 'Old Hen', 's:npc/goat': 'Old Hen' } };
+  assert.ok(words(s.shown()).includes('Also deletes Old Hen (hen) · npc, Old Hen (goat) · npc'));
+  await s.press('Cancel');
 });
 
 // Breaks: the other files a delete takes sent without asking, a Cancel still deleting, or a refusal
