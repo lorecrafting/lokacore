@@ -1,6 +1,7 @@
 // Build mode's state and auto-hold (docs/system/book-ui.md#author-mode; ruling 7 of
 // docs/design/prose-in-the-book-rulings.md). Pure: the storage and the hold requests are passed in.
 
+import type { ReactNode } from 'react';
 import { color, type } from '../../book/tokens.ts';
 import type { Message } from '../live.ts';
 import { steps } from '../../../../kernel/ts/play/card.ts';
@@ -11,6 +12,19 @@ import { named, type Step } from '../place.ts';
 export const ink = (role: keyof typeof color.light) => `var(--loka-${role}, ${color.light[role]})`;
 // here, not in roomedit.tsx: form.tsx spreads it while loading, inside the roomedit -> room -> thing -> world -> form import cycle
 export const inRow = { ...type.small, color: ink('fg'), paddingHorizontal: 0 }; // mutate-skip: layout; a row already pads its edges
+/** Sheet kinds by the id's head (`room:cellar` is `room` with `cellar`); `back`, the id Back shows
+ * in this sheet's place instead of closing it (the Flow walk's trail); `file`, the source file its
+ * foot names (Open source). Here, outside the import cycle, as room.tsx and thing.tsx write into it while
+ * they load, whichever file came first (loka-sfmwc). */
+export const sheets: Record<
+  string,
+  {
+    title: (arg: string) => string;
+    body: (arg: string) => ReactNode;
+    back?: (arg: string) => string | undefined;
+    file?: (arg: string) => string | undefined;
+  }
+> = {};
 /** Where the builder state is kept, beside the place (`loka-place`), so a reload restores it. */
 export const BUILD = 'loka-build';
 /** Build on or off, and the open sheets (bottom first, ids like `checks` or `room:<key>`) with the
@@ -148,7 +162,7 @@ export function checks(
     ...((m.diagnostics ?? []) as Diagnostic[]).map((d) => {
       const at = d.rel ? steps(d.path ?? '', d.rel) : undefined; // none: not a field under the file
       return {
-        label: [d.rel ? thing(d.rel) : 'cartridge', field(d), plain(d.words)]
+        label: [d.rel ? thing(d.rel) : 'world', field(d), plain(d.words)]
           .filter(Boolean)
           .join(': '),
         ...(d.rel && { file: d.rel }),

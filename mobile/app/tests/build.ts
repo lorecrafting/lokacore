@@ -14,19 +14,19 @@ import { book, cart, chipped, file, LONG, palette, quiet, sheet, undo, until } f
 
 // Breaks: a Build control or sheet losing its accessible name, label or contrast (axe
 // serious or critical), at the phone width or the wide one (the notebook a column there); and
-// (audit F2.4) the phone strip's Build, Add, Notebook, Map and Checks wrapping to a second row.
+// (audit F2.4) the phone strip's Build, Add, Project, Map and Checks wrapping to a second row.
 test('Build on, its strip and a sheet add no serious or critical axe violation', LONG, async () => {
   const found: string[] = [];
   for (const width of [390, 1280]) {
     const p = await book(width);
     const chips = [
       p.getByRole('switch', { name: 'Build' }),
-      ...['Add', 'Notebook', 'Map'].map((name) => p.getByRole('button', { name, exact: true })),
+      ...['Add', 'Project', 'Map'].map((name) => p.getByRole('button', { name, exact: true })),
       p.getByRole('button', { name: /^Checks( \d+)?$/ }),
     ];
     const tops = await Promise.all(chips.map(async (c) => (await c.first().boundingBox())!.y));
     assert.equal(new Set(tops).size, 1, `${width}: the strip's chips on one row, not ${tops}`);
-    await p.getByRole('button', { name: 'Notebook' }).click();
+    await p.getByRole('button', { name: 'Project' }).click();
     await p.getByRole('button', { name: 'Edit Crossroads Inn' }).click();
     await p.getByRole('dialog', { name: 'Crossroads Inn' }).waitFor();
     await p.addScriptTag({ content: axe.source });
@@ -54,7 +54,7 @@ test('Build on, its strip and a sheet add no serious or critical axe violation',
 // Breaks (loka-hcnlh.87): a click into Tools minutes keeping its value, so typing appends (605).
 test('typing into the Tools minutes field replaces its value', LONG, async () => {
   const p = await book(390); // mutate-skip: the phone width
-  await p.getByRole('button', { name: 'Notebook' }).click();
+  await p.getByRole('button', { name: 'Project' }).click();
   await p.getByRole('button', { name: 'Tools', exact: true }).first().click();
   const minutes = p.getByRole('textbox', { name: 'minutes' });
   assert.equal(await minutes.inputValue(), '60');
@@ -183,7 +183,7 @@ test("a slow read of a link's old target never shows under its new one", LONG, a
 });
 
 // Breaks: the warden's Combat or Schedule block not drawn on the showcase's own file
-// and schema; Run fights not saying it runs, or offered twice; Add hour not writing the
+// and schema; Simulate fights not saying it runs, or offered twice; Add hour not writing the
 // first free hour, or Undo not taking the last write back; the hour field drawn too narrow to type in
 // (loka-hcnlh.89), or an hour past the day written.
 test("the warden's Combat and Schedule blocks run and write on the showcase", LONG, async () => {
@@ -198,9 +198,9 @@ test("the warden's Combat and Schedule blocks run and write on the showcase", LO
       await new Promise((t) => setTimeout(t, 800));
       await r.fulfill({ json: { fights: { why: 'no world' } } });
     });
-    const run = sheet(p).getByRole('button', { name: 'Run fights' });
+    const run = sheet(p).getByRole('button', { name: 'Simulate fights' });
     await run.click();
-    await sheet(p).getByText('running the fights…').waitFor();
+    await sheet(p).getByText('Simulating…').waitFor();
     assert.equal(await run.count(), 0); // one run at a time
     await sheet(p).getByText('no world').waitFor();
     await sheet(p).getByRole('button', { name: 'daily_schedule' }).click();
@@ -311,7 +311,7 @@ test('the Undo chip and Recent put back the file Delete removed', LONG, async ()
     await p.close();
     p = await book(390); // mutate-skip: the phone width; a page that the put-back's compile no longer reloads
     await remove(p);
-    await p.getByRole('button', { name: 'Notebook' }).click();
+    await p.getByRole('button', { name: 'Project' }).click();
     await p.getByRole('button', { name: 'Recent', exact: true }).first().click();
     const back = sheet(p)
       .getByText(/ · boar_gore: deleted$/) // loka-hcnlh.131: a deleted file's name is its stem

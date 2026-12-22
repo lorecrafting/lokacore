@@ -44,7 +44,7 @@ test('a refusal row names the file, field and key in builder words, never a sche
   assert.equal(whole[0]!.at, undefined, 'the whole file: no field to aim at');
   assert.equal(
     checks({ diagnostics: [{ path: 'items.nail', words: 'No.' }] })[0]!.label,
-    'cartridge: items.nail: No.',
+    'world: items.nail: No.',
   );
   assert.equal(standing({ diagnostics: [{}] }), true);
   assert.equal(standing({ diagnostics: [{ severity: 'warning' }] }), false); // a warning compiles

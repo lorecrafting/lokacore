@@ -108,15 +108,15 @@ test('from 1152 Notebook opens a column beside the Book and the docked sheet; na
   Object.assign(globalThis, { innerWidth: DOCK.at });
   const drawn = () => nodes(Strip({ children: 'book' }));
   const column = () =>
-    drawn().find((n) => n.props?.['aria-label'] === 'Notebook' && n.props.role === 'region');
+    drawn().find((n) => n.props?.['aria-label'] === 'Project' && n.props.role === 'region');
   const chip = () =>
-    drawn().find((n) => n.type === 'Pressable' && label(n) === 'Notebook').props.accessibilityState;
+    drawn().find((n) => n.type === 'Pressable' && label(n) === 'Project').props.accessibilityState;
   const scrolled = (all: any[], y: number) =>
     all.find((n) => n.props?.onScroll).props.onScroll({ nativeEvent: { contentOffset: { y } } });
   open('checks');
   const sheet = () => nodes(drawn().find((n) => n.props?.role === 'dialog'));
   scrolled(sheet(), 40);
-  press(drawn(), 'Notebook');
+  press(drawn(), 'Project');
   assert.deepEqual(restored(localStorage), {
     on: true,
     sheets: ['checks'],
@@ -135,9 +135,9 @@ test('from 1152 Notebook opens a column beside the Book and the docked sheet; na
     .find((n) => n.props?.accessibilityRole === 'link')
     .props.onPress();
   assert.deepEqual(restored(localStorage).sheets, ['checks'], 'a wide check keeps the stack');
-  press(drawn(), 'Notebook');
+  press(drawn(), 'Project');
   open('contents');
-  press(drawn(), 'Notebook');
+  press(drawn(), 'Project');
   assert.deepEqual(restored(localStorage).sheets, ['checks'], 'the notebook sheet gives way');
   const slid = column().props.style.at(-1).animationKeyframes[0].from.transform;
   assert.equal(slid, 'translateX(-100%)', 'the column slides in from the left');
@@ -150,7 +150,7 @@ test('from 1152 Notebook opens a column beside the Book and the docked sheet; na
   assert.equal(dialog.props['aria-modal'], false);
   const at = (find: (n: any) => boolean) => drawn().findIndex(find);
   const order = [
-    at((n) => n.props?.['aria-label'] === 'Notebook' && n.props.role === 'region'),
+    at((n) => n.props?.['aria-label'] === 'Project' && n.props.role === 'region'),
     at((n) => n.props?.testID === 'loka-book'),
     at((n) => n.props?.role === 'dialog'),
   ];
@@ -164,7 +164,7 @@ test('from 1152 Notebook opens a column beside the Book and the docked sheet; na
   assert.ok(column(), 'Back closes the sheet, not the column');
   assert.equal(restored(localStorage).notebook, 0, 'a reload brings the column back');
   drawn() // a reload: the chip is drawn again, nothing remembered of the press that opened the column
-    .find((n) => n.type === 'Pressable' && label(n) === 'Notebook')
+    .find((n) => n.type === 'Pressable' && label(n) === 'Project')
     .props.ref({ focus: () => focused++ });
   press(nodes(column()), 'Close');
   assert.deepEqual(
@@ -180,22 +180,22 @@ test('from 1152 Notebook opens a column beside the Book and the docked sheet; na
   const narrowed = (focus: object) => {
     Object.assign(globalThis, { innerWidth: DOCK.at - 1 });
     drawn() // React attaches the narrow chip's ref, then runs the effects
-      .find((n) => n.type === 'Pressable' && label(n) === 'Notebook')
+      .find((n) => n.type === 'Pressable' && label(n) === 'Project')
       .props.ref(focus);
     effects.splice(0).forEach((f) => f());
   };
-  press(drawn(), 'Notebook');
+  press(drawn(), 'Project');
   narrowed({ focus: () => focused++ });
   assert.deepEqual([column(), focused], [undefined, 1], 'a focus outside the column stays put');
-  press(drawn(), 'Notebook');
+  press(drawn(), 'Project');
   assert.equal(
     drawn().find((n) => n.props?.role === 'dialog').props['aria-label'],
-    'Notebook',
+    'Project',
     'below 1152 the notebook is a sheet',
   );
   Object.assign(globalThis, { innerWidth: DOCK.at });
   assert.equal(column(), undefined, 'widening again does not reopen it');
-  press(drawn(), 'Notebook');
+  press(drawn(), 'Project');
   column().props.onFocus(); // a control inside the column holds the focus
   narrowed({ focus: () => focused++ });
   assert.equal(focused, 2, 'narrowing hands the focus to the Notebook chip');

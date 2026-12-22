@@ -28,7 +28,7 @@ test(
   LONG,
   async () => {
     const p = await book(390);
-    await p.getByRole('button', { name: 'Notebook' }).click(LONG);
+    await p.getByRole('button', { name: 'Project' }).click(LONG);
     await p.getByRole('button', { name: 'Map', exact: true }).first().click();
     await p.getByRole('button', { name: 'Level down' }).click();
     await p.getByRole('button', { name: 'Level down' }).click();
@@ -77,7 +77,7 @@ const top = () =>
 // pushing the place down by their height, a little more on each reload.
 test('a reload brings the sheet back where it was scrolled', LONG, async () => {
   const p = await book(390);
-  await p.getByRole('button', { name: 'Notebook' }).click(LONG);
+  await p.getByRole('button', { name: 'Project' }).click(LONG);
   await p.getByRole('button', { name: 'Edit Crossroads Inn' }).click();
   await sheet(p).getByRole('button', { name: 'Fields' }).click();
   await p.waitForFunction(top);
@@ -144,7 +144,7 @@ test(
       `the sheet ends at ${edge}`,
     );
     assert.deepEqual(await small(p), []);
-    await p.getByRole('button', { name: 'Notebook' }).click();
+    await p.getByRole('button', { name: 'Project' }).click();
     assert.equal(
       await wide(p),
       384,

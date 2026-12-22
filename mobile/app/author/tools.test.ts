@@ -262,12 +262,12 @@ test('the tools gate their acts on what they need and send what was typed', asyn
   assert.equal(jumps.length, 0);
   globalThis.fetch = real;
 
-  press('Pin');
+  press('Set as start');
   assert.equal(stored.get('loka.editor.start'), 'gate');
   const pin = () =>
-    drawn().find((n) => n.props?.accessibilityRole === 'button' && words(n) === 'Pin');
+    drawn().find((n) => n.props?.accessibilityRole === 'button' && words(n) === 'Set as start');
   assert.equal(pin().props.accessibilityState.selected, true);
-  press('Pin');
+  press('Set as start');
   assert.equal(stored.has('loka.editor.start'), false);
   assert.equal(pin().props.accessibilityState.selected, false);
 

@@ -268,7 +268,7 @@ test('a Checks row whose line /open refuses says why', async () => {
   );
   await tick();
   reply = () => undefined;
-  assert.equal(note, 'Changed since the last compile: this page is behind the cartridge.');
+  assert.equal(note, 'Out of date: this line changed since the last compile.');
 });
 
 // Breaks: the palette setter dropped or run only in Build: ink() falls back to its light colour,

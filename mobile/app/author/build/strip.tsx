@@ -13,7 +13,7 @@ import type { Place } from './Build.tsx';
 const WORDS = {
   build: 'Build',
   on: '✎',
-  drop: 'Drop the rest',
+  drop: 'Discard the rest',
   back: 'Back to checkpoint',
   room: 'Start in this room',
   lastGood: 'Playing the last good build',

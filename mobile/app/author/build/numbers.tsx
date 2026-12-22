@@ -19,17 +19,17 @@ import { act } from './sheet.tsx';
 
 // Placeholders: the owner writes the words.
 export const WORDS = {
-  tab: 'Numbers',
+  tab: 'Balance',
   pools: 'Pools',
   run: 'Run',
   running: 'Running, up to 90 s', // the wording of live.ts SECONDS
-  failed: (why: string) => `Numbers failed: ${why}`,
-  stale: 'Older than the cartridge in the Book: run again.',
+  failed: (why: string) => `Report failed: ${why}`,
+  stale: 'Out of date: run again.',
   levels: 'Levels',
   fights: 'Fights',
   noPools: 'No pools in the view.',
   measured: (r: PoolsReport) =>
-    `The measured-flows worker (${r.seeds} seeds, ${r.days} game days; median ${hours(r.hours_played)} played). It does not eat or rest on purpose. Hours are medians of the seeds counted.`,
+    `A simulated player (${r.seeds} seeds, ${r.days} game days; median ${hours(r.hours_played)} played). It does not eat or rest on purpose. Hours are medians of the seeds counted.`,
   pool: (p: PoolsReport['pools'][number], r: PoolsReport) =>
     `${p.start} to ${p.end}, lowest ${p.lowest}, max ${p.maximum}. ${
       p.empty
@@ -40,11 +40,11 @@ export const WORDS = {
     p.bands.map((b) => `${b.band} hour ${b.hour} (${b.seeds}/${seeds})`).join(', '),
   levelHead: ['level', 'XP', 'step', 'points', 'kills for the step'],
   noXp: 'no XP',
-  noKill: 'no kill pays XP',
-  noLevels: 'No levelling in this cartridge.',
+  noKill: 'no kill gives XP',
+  noLevels: 'No levelling in this world.',
   fought: (seeds: number, rounds: number) =>
     `${seeds} seeds, level by level, with no attribute points spent. Up to ${rounds} rounds. ${FIGHT_LIMITS} Rates count only fights that happened.`,
-  noFoes: 'No armed foes in this cartridge.',
+  noFoes: 'No armed foes in this world.',
 };
 
 let numbers: { running?: boolean; report?: Report; note?: string } = {};

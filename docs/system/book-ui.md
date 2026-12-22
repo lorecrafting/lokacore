@@ -919,7 +919,8 @@ rule above changes, and nothing here is drawn by a component in `mobile/app/book
 over the Book from `mobile/app/author/`, with its words there too. The one exception is the
 author seam (owner ruling 2, [builder mode §9](../rnd/in-game-builder-mode-2026-11-19.md)): `book/Text.tsx` exports
 `authorSeam`, whose hook the author preview alone sets, to see each Book line and add to that
-line's own text element (never a wrapper). Unset, every line renders exactly as without it; a
+line's own text element (never a wrapper), and to draw around the footer's small map
+(`aroundMap`: the ways out, below). Unset, every line and the footer render exactly as without it; a
 release build holds none of the code that sets it, and the plain dev preview never sets it. No
 other Book file names the seam or imports author code (lint `mobile-book-author-seam`). Looks: [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue);
 reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-rulings.md).
@@ -946,13 +947,13 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 - **Confirming.** The new words show at once; nothing marks the line while the compile runs. A
   refused compile marks the line unconfirmed (accessible name adds `unconfirmed`) until a good
   compile.
-- **Undo.** No key undoes a write: Build's Undo and the notebook's Recent do (below).
+- **Undo.** No key undoes a write: Build's Undo and the Project panel's Recent do (below).
   Cmd-Z (Ctrl-Z) presses the strip's Undo while it shows (slice 6.5b, ruling 7); with no Undo
   showing it does nothing. Inside a field it is the field's own undo.
   Recent lists the journal newest first, each row `HH:MM · <name>: <what>` (loka-hcnlh.131, audit
   F11.3): the name of the thing its file defines (else the file's key; a row deleted from a list
   file, that row's key), then `<fields> changed` for a sheet's write (the fields its ops touch,
-  as the journal records them), else `new`, `deleted`, `moved`, `renamed`, `undone`, `changed
+  as the journal records them), else `new`, `deleted`, `moved`, `undone`, `changed
   outside` or `changed`. Never a path.
 - **Walk keys** (Build, a hardware keyboard; [builder mode §5](../rnd/in-game-builder-mode-2026-11-19.md)).
   `]` and `[` walk the page's unwritten lines (wrapping), `}` and `{` every line Build draws as a
@@ -969,7 +970,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   its own (the No-field note's look and timing), read politely: `Changed since the last compile:
   this page is behind the cartridge.` (placeholder words, the owner's to replace). Nothing opens.
 - **Hold** shows on the Build strip (`Saving paused while you type` while writes wait under it,
-  nothing while none do; audit F2.6) and (6.2a) on the Notebook's Tools tab,
+  nothing while none do; audit F2.6) and (6.2a) on the Project panel's Tools tab,
   never in the Book; leaving the page releases a Hold it set, and the author server ends any Hold
   once no page listens to it (a tab killed with no word).
 - **Build** (the in-game builder, [builder mode §4.1, §5](../rnd/in-game-builder-mode-2026-11-19.md)).
@@ -981,7 +982,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   every Undo included (the strip's chip and Recent's), until
   the server's next message, else nothing. From that write to that message the Book under the strip
   stays drawn and pressable but dims, Held or not (audit F3.5). While Build is on its buttons follow:
-  `Add`, `Notebook`, `Map` and `Checks N` (below). The last compile's timing is Tools' Play's, not
+  `Add`, `Project`, `Map` and `Checks N` (below). The last compile's timing is Tools' Play's, not
   the strip's (audit F2.1). Turning Build on or off changes no game state; leaving Build closes every sheet. A
   builder field holds compiles from its focus to its commit (Enter, blur, a picker closing) and
   releases only a Hold it took; tabbing to the next field keeps it. With no field focused, a
@@ -1004,9 +1005,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   last compile refused carries Confirming's unconfirmed mark. Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
 - **Build: Undo, Checks, keep my place** (slice 1.4, [builder mode §4.1, §5](../rnd/in-game-builder-mode-2026-11-19.md)).
-  The strip is one row: Build, `Add`, `Notebook`, `Map` and `Checks N`, always in this order, then Undo at its
+  The strip is one row: Build, `Add`, `Project`, `Map` and `Checks N`, always in this order, then Undo at its
   right end, its name cut short where the phone has no room. Under it stands the
-  news line, always there while Build is on: a status, a replay note, `Seeing: …` or `Playing the last good build` comes
+  news line, always there while Build is on: a status, a replay note, `Previewing: …` or `Playing the last good build` comes
   and goes in it, so it moves nothing (loka-4ndk5) and covers nothing; only a long refusal takes a second line. A line left
   unsaved adds only its count in `Checks N`. Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
@@ -1025,7 +1026,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     says nothing (the line's old words return). A refused or unsent undo shows, politely,
     `<name> changed since; not undone.` on the news line and `Open source` in Undo's place, until the next write. No redo.
   - **Add** (audit F2.3, F7.1, F8.1, F10.1). While Build is on the strip carries a button `Add`
-    before `Notebook`; it opens the Add sheet, or closes it when that is the top sheet. Its rows,
+    before `Project`; it opens the Add sheet, or closes it when that is the top sheet. Its rows,
     each the path that already makes the thing: `Room next to this` over the Book's room's `＋` per
     open side (the Room sheet's); `Person here` and `Item here` (its `＋ Add here`, no templates);
     `Conversation` and `Shop` for the newest person sheet on the stack (the Person sheet's
@@ -1033,7 +1034,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     each saying `spoken by <key>` or `sold by <key>` under it; with no person sheet open both are
     greyed (`open a person first`), since a dialogue needs a speaker and Contents' New would bind
     the world's first person; then `Cutscene` and `Rule (when X happens, do Y)` (Contents' New cutscene and
-    New reactions) and `More…`, which opens the Notebook on Contents. With no room in the Book the
+    New reactions) and `More…`, which opens the Project panel on Contents. With no room in the Book the
     room rows are greyed (`the Book shows no room yet`). The Add sheet stays under the sheet a row
     opens, so Back returns to it.
   - **Checks.** While Build is on the strip carries a button `Checks N`, N the not
@@ -1060,7 +1061,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     unsaved: `<key>: not saved` (` › 2` after the key for a many-line page's second line) over the
     words typed, so they can be read when no page draws the line any more. A press opens the line with
     them in it, as an `unwritten` row does. `Discard` on the row drops them and turns, in its place, into
-    `Put back` (the row then reads `<key>: discarded`), until the line is next edited or the page
+    `Restore` (the row then reads `<key>: discarded`), until the line is next edited or the page
     reloads. Then, in
     that order: `<file>: <path>: <words>` per refusal (`cartridge` when it has no file), `<key>: not
     confirmed`, `<key>: unwritten` (only a key this page draws; the rest are in the list below, once). A row whose key this page draws as a field closes every open
@@ -1077,8 +1078,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     row reads, politely, `Couldn't keep your place: step N, <step>, was refused.` (`step N was
     refused.` when the step has no name), with Build on or off. `<step>` is in words: `go to <room>`,
     `talk to <name>`, else the action and its targets' names (`take Old Bram`), never a ref
-    (loka-hcnlh.131). It offers `Drop the rest`, which drops the refused step and every step after it;
-    `Back to checkpoint`, only once a checkpoint was replayed (the Notebook's Tools tab), replays
+    (loka-hcnlh.131). It offers `Discard the rest`, which drops the refused step and every step after it;
+    `Back to checkpoint`, only once a checkpoint was replayed (the Project panel's Tools tab), replays
     the last one; `Start in this room`, only after a Build write, starts over in the room of the
     last write. It goes when the game starts over or a later replay is not refused.
 - **Build: sheets, the title pencil, the Room sheet** (slice 2.1, [builder mode §4.3, §4.9, §5,
@@ -1116,7 +1117,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     beside it (the page column and half of it again), the sheet docks at the Book's right edge,
     not modal, as wide as the Book's full column leaves it, from half a page column up to a
     widest (audit F14.1; the Map is wider, under Wide layout), and the Book beside it keeps its full column, unless
-    the notebook column is open too (Wide layout below), and stays playable. In a narrower window it rises over the Book's lower half, modal, with a grip (a
+    the Project column is open too (Wide layout below), and stays playable. In a narrower window it rises over the Book's lower half, modal, with a grip (a
     button named `Full height`, expanded when full): a drag up makes it full height, a drag down
     from full halves it, from half closes it as Back does, and a tap or Enter toggles the height.
     A sheet slides in from the side it docks on (from below on a phone); under reduced motion it
@@ -1126,13 +1127,13 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     cues (audit F13.3, F13.4, F14.2).
   - **Wide layout** (6.5a, ruling 7). The breakpoint is Two
     layouts' (`DOCK.at`, the page column and half of it again; no other). From it:
-    - **Notebook column.** The strip's `Notebook` opens the notebook as a column docked at the
+    - **Project panel column.** The strip's `Project` opens the Project panel as a column docked at the
       Book's left edge, half a page column wide, not modal, never in the sheet stack; pressed
       again, or its own `Close` in Back's place in its header, it closes. Left to right: the
       column, the Book, a docked sheet. The column stays open while sheets open, stack and close
       beside it; a sheet it opens docks at the Book's right edge, and Back closes only sheets.
-      Its header (title `Notebook`, then the tabs) takes focus when it opens; closing returns
-      focus to `Notebook`, which shows selected while the column is open. Its open state, tab and
+      Its header (title `Project`, then the tabs) takes focus when it opens; closing returns
+      focus to `Project`, which shows selected while the column is open. Its open state, tab and
       scroll survive a reload as the stack does; leaving Build closes it. It slides in from the
       left and closes as a sheet does.
     - **The Book** takes what the open column and sheet leave, its page column still centred and
@@ -1140,16 +1141,16 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       down to half a page column (a phone's width) at the breakpoint, and lays out as on a phone
       of that width. It stays playable, links and walk keys included.
     - **Map pane.** Docked, the map sheet is a pane half the free width (the window less an open
-      notebook column) or wider: its left edge is a separator named `Map width`. A drag moves it,
+      Project column) or wider: its left edge is a separator named `Map width`. A drag moves it,
       and so do the Left and Right keys, a touch target's width a press, out until the Book keeps
       half a page column (a phone's width). The width holds for the session only: nothing writes it, and a
       reload starts at half again (audit F14.1).
     - **Crossing the breakpoint.** Narrowing closes the column (a focus inside it goes to
-      `Notebook`); open sheets stay and rise over the Book. Widening opens nothing.
-    - Below the breakpoint nothing changes: the Notebook is a sheet and every sheet rises over
+      `Project`); open sheets stay and rise over the Book. Widening opens nothing.
+    - Below the breakpoint nothing changes: the Project panel is a sheet and every sheet rises over
       the Book.
   - **Device size**. The builder follows the window: a
-    window, or the browser's responsive device mode, at a phone's width is the phone layout (sheets rising, the Notebook a sheet),
+    window, or the browser's responsive device mode, at a phone's width is the phone layout (sheets rising, the Project panel a sheet),
     so no control previews the Book at a phone's width inside a wide window, where it would sit
     beside docked sheets no phone shows (designer ruling 2026-11-26; the owner may overrule).
   - **Open source** (6.5a). At every width, never only when wide, as
@@ -1162,6 +1163,16 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Title pencil.** In Build the room page's own title is followed by a pencil button named
     `Edit <title>`, which opens that room's sheet (2.2 adds the name pencil). An unwritten title shows its field
     name `title`, as Build's in-place field draws an unwritten line.
+  - **The ways out** (`ways.tsx`; [the open page](../design/build-open-page.md#the-page), slice 3). In Build the
+    footer's small map, its drag and its tap unchanged, stands in a cross without its two hairlines: at each
+    side the name of the room the exit leads to (two lines at most) over `a door` or `one way`, or the bare
+    direction, dim and dashed. One side opens at a time, under the cross; a second press or `Close` shuts it,
+    and it stays open over the reload its own edit brings. A way says where it leads and whether there is a
+    way back, then `Go there` (play from that room) and the Room sheet's exit acts; with a door on it, `A door`
+    (its barrier's sheet) and `Remove` only. An empty side offers `New room` (as `＋ <dir>`, with the same limit), the room the map has on that cell, and a field that finds a room
+    by its title or key, five at most, each joined both ways by a press; one whose own side back is taken is
+    greyed, with where that side leads. A refusal shows there as in the sheet. A room the last `/story` does not know keeps the
+    plain footer.
   - **Room sheet.** Titled by the room's title. At its top, under the sheet head and the refusal line,
     the file's `Name` and `description` fields, drawn and written as its generic sheet's blocks are
     (loka-hcnlh.133, audit F4.1); none for a room defined in an area bundle. Then a summary line
@@ -1179,7 +1190,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     exit: an exit that way to the typed room and its way back, on any level, no layout needed (builder
     §4.3 exits); an unknown key refuses `No room <key>`, nothing typed sends nothing. Then an
     `Area` field, shown holding the room's area, and `Move to area`, which moves the room to the
-    typed area (empty: the root). Then `Fields`, opening the room's `def:` sheet. Last, `Delete <key>`. A room with an unwritten title shows its
+    typed area (empty: the root). Then `Fields`, opening the room's `def:` sheet. Last, `Delete <name>`. A room with an unwritten title shows its
     key wherever the sheet names it (title, breadcrumb, exit rows, `Edit <key>`; ruling 9), never
     `~`.
   - **Room sheet edits.** One runs at a time; a press while one runs does nothing. Each holds compiles
@@ -1224,8 +1235,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     it in [brackets]` (the compiler would only warn, TOUCH_LINK_MISSING; loka-hcnlh.138).
     A placed thing also offers `Remove placement` (6.3a; removes where it starts), then `Fields`
     (its `def:` sheet), then the Delete foot.
-  - **Contents (minimal).** While Build is on the strip carries a button `Notebook` before
-    `Checks`; it opens the Notebook sheet, or closes it when that is the top sheet. One row per
+  - **Contents (minimal).** While Build is on the strip carries a button `Project` before
+    `Checks`; it opens the Project panel sheet, or closes it when that is the top sheet. One row per
     kind a starter exists for, each with `New <kind>`, under its group's dim heading: `Places`,
     `People and things`, `Talk`, `Rules`, `World settings` (audit F11.4, loka-hcnlh.137). A kind the
     world has no file of yet sits folded under one act, `More kinds (n)`, which opens them in their
@@ -1237,23 +1248,23 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     their keys); a press opens the thing's `def:<file>` sheet on top. A place stands on a row of its own, with
     `Go there` (6.3a; read aloud with the place's name), which plays from that room.
   - **Story (5.4b, [builder mode §4.8](../rnd/in-game-builder-mode-2026-11-19.md#48-the-story-on-a-phone)).**
-    The Notebook sheet has five tabs, `Contents`, `Story`, `World` (6.1a), `Recent` and `Tools` (6.2a); the open tab is marked selected. Checks is the strip's, not a tab (audit F2.5). Story
+    The Project panel sheet has five tabs, `Contents`, `Story`, `World` (6.1a), `Recent` and `Tools` (6.2a); the open tab is marked selected. Checks is the strip's, not a tab (audit F2.5). Story
     shows the refusal line, then `Facts` and `Pacing`, then each part (`Part n Title`) with a number
     field and `Add beat` (with the number empty it takes the outline's highest beat number + 1), its beats (`n Title`, `· unwritten` when a definition it binds holds a line still to write, `· missing`
     when unbuilt), each beat's bound definitions, Seeds as plain lines that are not buttons, and
-    `Unplaced (n)`. A row is marked built, missing or unreached, with its refusal count, and never
+    `Unplaced (n)`. A row is marked built, missing or unreachable, with its refusal count, and never
     `~`. Open and selected are one state: the first press on a part or beat opens and selects it, a
     press on the selected row shuts and deselects it, and a press on an open row that is not
     selected only selects it. A definition row is selected without opening. Only the selected row
     shows its acts, in rows of their own under it. A definition offers `Go there` (the room a
-    placement edge, `.room` or `.items`, joins it to; none, no Go there), `Sheet` (a room's, person's
+    placement edge, `.room` or `.items`, joins it to; none, no Go there), `Edit` (a room's, person's
     or item's own sheet, else its file's generic sheet), `File` (only beside a room's, person's or
     item's own sheet: its file's generic sheet), `Trace` (a fact's
     setters, then its readers, each naming a definition opening its sheet), `Consequences` and,
     for a node the Flow draws, `Flow` (the walk centred on it). A
-    beat offers a title field with `Retitle` (empty removes the title), `Remove` (no confirm: the
-    Undo chip covers it), `Knowledge` (the facts set before it, as words) and `Bind…`, a fold of
-    `Bind <short>` per short ref. A part offers a title field with `Retitle` (empty removes the
+    beat offers a title field with `Rename` (empty removes the title), `Remove` (no confirm: the
+    Undo chip covers it), `Knowledge` (the facts set before it, as words) and `Link…`, a fold of
+    `Link <short>` per short ref. A part offers a title field with `Rename` (empty removes the
     title) and `Remove` (its beats with it). `Add part` follows `Pacing`: it appends an untitled
     part, or with no outline asks /new for the starter; it is hidden while the last compile
     refused outline.json. Each edit is one gesture with one Undo. A typed title is kept as a sheet's
@@ -1283,25 +1294,25 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     Undo takes back, no confirm; it leaves the row after the reread. A write sent from an old read
     is refused as the generic sheet's are, never overwritten.
   - **Tools (6.2a-b, [builder mode §4.3 item 3, §5](../rnd/in-game-builder-mode-2026-11-19.md)).**
-    First a row of the tab's readers, `Play`, `State`, `Why`, `Step`, `Numbers` (6.2b) and `Worlds` (6.3b); the open
+    First a row of the tab's readers, `Play`, `State`, `Why`, `Step`, `Balance` (6.2b) and `Worlds` (6.3b); the open
     one is marked selected, `Play` at first. Then one plain line saying what the open reader is for
-    (audit F2.5): Play `Change this play: checkpoints, time, room, facts and level.`, State `What
-    the game holds now: room, people, pools, quests and facts.`, Why `Why each action or
-    conversation here is offered or not.`, Step `What the last step changed, and every rule that
-    looked.`, Numbers `Balance reports for pools, levels and fights.`, Worlds `Switch to another
+    (audit F2.5): Play `Change the playtest: checkpoints, time, room, facts and level.`, State
+    `Current game state: room, people, pools, quests and facts.`, Why `Why each action or
+    conversation here is offered or not.`, Step `What the last step changed, and every rule
+    checked.`, Balance `Reports on pools, levels and fights.`, Worlds `Switch to another
     world, or make a new one.` Then the open reader's rows. None but Play changes the
     game. With no game or no state yet, State, Why and Step show one plain line saying so.
     **Play** (6.2a): the refusal line, the last compile's timing (from the strip, audit F2.1):
     `<kind> <compile> + <publish> [+ <load>] = <total> ms`, marked over budget by colour and by its
     spoken name (`Last edit timing, within|over <budget> ms`), none on a Book opened with no compile
     since; then in order:
-    - `Hold`, a toggle shown selected while on; it sets and releases only its own hold, never a
+    - `Pause updates`, a toggle shown selected while on; it sets and releases only its own hold, never a
       field's.
     - A name field and `Save checkpoint`, which saves this play's steps under the name; it is
       greyed until the name is valid and there is a step. An invalid name shows the name rule as a
       plain line under it. While any checkpoint fails, the row ends `N checkpoints fail` (`1 checkpoint fails`).
     - One row per saved checkpoint, listed afresh each time the tab opens and after a save:
-      `Replay <name>`, `Pin` (selected for the pinned one) and its verdict. Replay replaces this
+      `Replay <name>`, `Set as start` (selected for the pinned one) and its verdict. Replay replaces this
       play with the checkpoint's steps; a refused read or a file with no steps changes nothing and
       says so on the refusal line. Pin marks the checkpoint a fresh Book (no steps yet) replays
       once on load; pressing the pinned one unpins it. With none saved,
@@ -1332,9 +1343,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       verdict, the verdict alone in the danger tone when the rule did not
       fire; with no sheet, one plain line of both, wholly in the danger tone when it did not fire. An empty list shows `none`; the
       rules show `asking…` until the answer comes, then `none matched`. It asks once per step; a
-      step taken with the notebook shut still pairs with the state before it. A refused ask says
+      step taken with the Project panel shut still pairs with the state before it. A refused ask says
       why in the danger tone.
-    - **Numbers** (6.2b): `Run`, which asks the watcher's balancing reports; while they run a plain
+    - **Balance** (6.2b): `Run`, which asks the watcher's balancing reports; while they run a plain
       line stands in its place. A failure, and a report older than the cartridge in the Book, each
       say so in the danger tone. Then the reports under `Pools`, `Levels` and `Fights` headings,
       each table row one line ([looks](../BOOK-UI-COMPONENTS.md#component-catalogue)); a section
@@ -1355,13 +1366,13 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     The filters on are kept from walk to walk until the Book reloads. Then `Leads here` (the nodes
     with an edge into the centre), the centre, `Unlocks` (the nodes it leads to); a band with no
     nodes is not drawn. For a fact the bands are its thread, as Trace's: `Set by`, then `Read by`.
-    A band's node is `<kind> <key>`, a press re-centres the walk on it, with `Sheet` when /story
-    named its file. The centre offers `Sheet`, each person and item an edge joins it to (opening
+    A band's node is `<kind> <key>`, a press re-centres the walk on it, with `Edit` when /story
+    named its file. The centre offers `Edit`, each person and item an edge joins it to (opening
     their own sheets) and `Go to <room>` for each room. A press on a node already on the trail
     cuts the trail back to it (never a loop). Re-centring keeps the walk one sheet: the stack
     neither grows nor reorders, and the body starts at its top. Back, and the grip's drag down
     from half height (Back, Two layouts), step back one trail step; on the first they close it. With
-    the docked layout (Two layouts) the walk adds two hops: `Two steps out` above `Leads here`
+    the docked layout (Two layouts) the walk adds two hops: `2 steps away` above `Leads here`
     (what leads to those nodes) and below `Unlocks` (what those nodes lead to), each node a band
     node, the filters applied; the phone draws none. With no story the sheet says Nothing here.
   - **Unwritten links.** In Build a link whose words are unwritten draws as an unwritten line
@@ -1450,9 +1461,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     row). On a person's sheet `hp`, `attack` and `daily_schedule`, and on an item's sheet `weapon`,
     are each drawn by a block; every other field is drawn as above.
     - **Combat.** The field's block as above; `hp` has nothing more. Under a present `attack` or
-      `weapon`, folded or open, `Run fights` asks the fight report: for an attack the person's own
+      `weapon`, folded or open, `Simulate fights` asks the fight report: for an attack the person's own
       rows, for a weapon every target's (the weapon in the player's hand). While it runs,
-      `running the fights…` stands in for the button and the last answer is gone. The answer is,
+      `Simulating…` stands in for the button and the last answer is gone. The answer is,
       per target, its name, its verdict, then its no-build table: a header row, then one row per
       level, each row one line of its cells joined by ` · `. Or one line saying why there are
       none: the report's own reason, `not a fight target…`, `no fight targets in this world`, or
@@ -1512,7 +1523,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       the field). Leaving a field holding a thing's name, not its key, refuses it (`no npc Hen`)
       though its match shows; press the match (loka-hcnlh.128 open).
   - Labels here are placeholder words, the owner's to replace.
-- **Build: ghost lines and See as…** (slice 2.5, [builder mode §4.5](../rnd/in-game-builder-mode-2026-11-19.md)).
+- **Build: ghost lines and Preview as…** (slice 2.5, [builder mode §4.5](../rnd/in-game-builder-mode-2026-11-19.md)).
   Looks: [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Ghost lines** (Build only; with room lines below, Build's exceptions to the
     [room page anatomy](#room-page-anatomy)). On the room page, after the title and before the
@@ -1541,16 +1552,16 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Room sheet ghosts.** On the Room sheet of the page's own room, after the exit rows, every
     ghost is a row, `<words> · <reason>`, wrapping whole so the reason is never cut, opening its
     own sheet as its ghost line does; a variant's row opens no sheet (it is this one).
-  - **See as…** A variant's row carries only `See as`. A press redraws the room's words with that variant's
-    words, writing nothing, and the strip shows a chip, `Seeing: <reason> · Back`, whose press
+  - **Preview as…** A variant's row carries only `Preview as`. A press redraws the room's words with that variant's
+    words, writing nothing, and the strip shows a chip, `Previewing: <reason> · Exit`, whose press
     ends it. A same-room act does not end it, nor do the clock's pulses. Any write, a hear (a live
     message), the Build toggle, a tap on a line, a new room, new words in force or a new game end
-    it. A tap on a line while See as is on only ends it, so the true words show before any field
+    it. A tap on a line while Preview as is on only ends it, so the true words show before any field
     opens. It never writes to the save.
   - Labels here are placeholder words, the owner's to replace.
 - **Build: the Build map** (slice 4.2, [builder mode §4.7](../rnd/in-game-builder-mode-2026-11-19.md)).
   Looks: [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue). While Build is on the
-  strip carries `Map` between `Notebook` and `Checks`; it opens the map sheet, or closes it when
+  strip carries `Map` between `Project` and `Checks`; it opens the map sheet, or closes it when
   that is the top sheet. The map is the builder's drawing of every placed room in the story's
   layout, not the player's discovered [Map](#minimap-map-and-presentation-controls), which keeps
   its rule against actions.
@@ -1580,11 +1591,11 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     tap's slop pans and selects nothing.
   - **Selection.** A tap selects a room and never plays. A bar under the drawing reads
     `<title> — selected` (the box's words), then `Go there` (play starts in that room, as `Start in this room` does) and
-    `Sheet` (its Room sheet opens on top). On a phone the bar shows without scrolling the sheet, at
+    `Edit` (its Room sheet opens on top). On a phone the bar shows without scrolling the sheet, at
     half height or full. A selected room that is renamed or deleted is no longer selected.
   - **Unplaced.** Rooms with no cell are a row under the drawing: `Unplaced (n):`, then one button
     per room, in the box's words; a press selects that room as a tap on its box does.
-  - **Edits** (slice 4.3). After `Sheet` the bar carries `Join…` (when the room is on the level
+  - **Edits** (slice 4.3). After `Edit` the bar carries `Join…` (when the room is on the level
     shown), `Move…` (when it is placed), `Area…`, and `＋ up` `＋ down` for each free side up or
     down. On the drawing a `＋` sits in each free cell north, east, south or west of the selected
     room, else (nothing selected, audit F3.1) of the current room when it is on the level shown; a side is free when the room has no exit that way and no room holds the cell. A tap on
@@ -1711,7 +1722,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     loka-hcnlh.53). After a move the row keeps focus
     and its acts stay open at its new place; an added row takes focus at its `~` field.
   - **A selected act.** Where acts are picks (a trigger's kind, value and outcome; an enum's
-    values; a link's target; the Notebook tabs), the current one is drawn selected and announced as
+    values; a link's target; the Project panel tabs), the current one is drawn selected and announced as
     selected; the others stay acts.
   - **A modal scene's trigger.** Its first line says when the scene plays, `Plays when: <when>`:
     `the world starts`, `the player enters <room>`, `the player enters area <area>`, `<point> reaches

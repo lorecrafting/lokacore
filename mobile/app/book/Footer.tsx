@@ -1,9 +1,9 @@
 // The footer: the map joystick between two hairline rules (the drawing: MapDrawing.tsx; the drag
 // maths: joystick.ts). Press to zoom, drag toward a path to light it, release to walk, drag back
 // to the middle to cancel; a tap opens the Map page. RN Animated and PanResponder only.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Animated, PanResponder, View } from 'react-native';
-import { Text } from './Text.tsx';
+import { aroundMap, Text } from './Text.tsx';
 import type { GameView } from '../../packages/game-view/session.ts';
 import { gesture, sideOf, SPOT, type Ui } from './joystick.ts';
 import { MapDrawing } from './MapDrawing.tsx';
@@ -41,6 +41,13 @@ const row = {
   justifyContent: 'center',
   columnGap: space.sm,
 } as const;
+const flanked = (map: ReactNode, c: Palette) => (
+  <View style={row}>
+    <View style={rule(c)} />
+    {map}
+    <View style={rule(c)} />
+  </View>
+);
 const keys: Record<string, string> = {
   ArrowUp: 'north',
   ArrowDown: 'south',
@@ -86,21 +93,21 @@ export function Footer(p: Props) {
   const [pan] = useState(() => responder({ now, walk, openMap, setLit, setNote }, zoom, setKnob));
   const e = p.exits.find((x) => x.direction === lit);
   const said = e ? `${e.direction}${e.available ? '' : ` · ${why(e, p.text)}`}` : note;
+  const map = (
+    <View
+      key="map"
+      style={{ width: size.minimap, height: size.minimap, zIndex: 1 }} // above the rules: the zoomed map covers them
+      {...readerActions(p, said, (d) => walk(d, p), openMap)}
+      {...pan.panHandlers}
+    >
+      <MapDrawing room={p.room} exits={p.exits} lit={lit} zoom={zoom} knob={knob} />
+      {saidLabel(said, sideOf(lit))}
+    </View>
+  );
   return (
     <View>
       {tip && <Tip dismiss={learn} />}
-      <View style={row}>
-        <View style={rule(c)} />
-        <View
-          style={{ width: size.minimap, height: size.minimap, zIndex: 1 }} // above the rules: the zoomed map covers them
-          {...readerActions(p, said, (d) => walk(d, p), openMap)}
-          {...pan.panHandlers}
-        >
-          <MapDrawing room={p.room} exits={p.exits} lit={lit} zoom={zoom} knob={knob} />
-          {saidLabel(said, sideOf(lit))}
-        </View>
-        <View style={rule(c)} />
-      </View>
+      {aroundMap(map) ?? flanked(map, c)}
     </View>
   );
 }

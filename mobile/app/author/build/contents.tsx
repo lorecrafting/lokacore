@@ -22,7 +22,7 @@ import { findRows } from './find.tsx';
 import { WORDS as RECENT, recentRows } from './recent.tsx';
 
 const WORDS = {
-  contents: 'Notebook',
+  contents: 'Project',
   tabs: ['Contents', 'Story', WORLD.tab, RECENT.tab, TOOLS.tab],
   new: (kind: string) => `New ${kind}`,
   more: (n: number) => `More kinds (${n})`,

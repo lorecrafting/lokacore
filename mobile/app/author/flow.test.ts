@@ -151,7 +151,7 @@ test("the centre offers its file's Sheet, its person's sheet and its room's Go t
   press('nell'); // nell's edge leads into the centre
   assert.equal(stack().at(-1), 'npc:nell');
   build.open(`flow:${R('dialogue', 'greet')}`);
-  press('Sheet');
+  press('Edit');
   assert.equal(stack().at(-1), 'def:dialogues/greet.json');
 });
 
@@ -161,7 +161,7 @@ test('from DOCK.at the walk adds the second hop by direction: above farewell, gr
   build.open(`flow:${R('dialogue', 'farewell')}`);
   Object.assign(globalThis, { innerWidth: 1152 });
   assert.deepEqual(drawn(), [
-    'Two steps out',
+    '2 steps away',
     'dialogue greet',
     'Leads here',
     'fact met_nell',
@@ -170,16 +170,16 @@ test('from DOCK.at the walk adds the second hop by direction: above farewell, gr
   build.open(`flow:${R('dialogue', 'greet')}`);
   assert.deepEqual(drawn().slice(-4), [
     'fact met_nell',
-    'Two steps out',
+    '2 steps away',
     'dialogue farewell',
     'dialogue chat',
   ]);
   Object.assign(globalThis, { innerWidth: 1151 });
-  assert.equal(drawn().includes('Two steps out'), false);
+  assert.equal(drawn().includes('2 steps away'), false);
   Object.assign(globalThis, { innerWidth: 1152 });
   press('Filters…');
   press('fact');
-  assert.equal(drawn().includes('Two steps out'), false, 'no second hop through a hidden node');
+  assert.equal(drawn().includes('2 steps away'), false, 'no second hop through a hidden node');
   press('fact');
   press('Filters…');
   Object.assign(globalThis, { innerWidth: 390 });
@@ -212,7 +212,7 @@ test("a dialogue centred draws each choice's link, then counts those with no the
       'dialogue farewell',
       'say hi',
       'dialogue greet',
-      'Sheet', // greet's file
+      'Edit', // greet's file
       '2 more with no then',
     ]);
     story.choices[chat] = 2; // every choice linked: no count

@@ -21,7 +21,7 @@ export const WORDS = {
   cutscene: 'Cutscene',
   rule: 'Rule (when X happens, do Y)',
   more: 'More…',
-  noRoom: 'the Book shows no room yet',
+  noRoom: 'no room loaded yet',
   noPerson: 'open a person first',
   spoken: (key: string) => `spoken by ${key}`,
   sold: (key: string) => `sold by ${key}`,

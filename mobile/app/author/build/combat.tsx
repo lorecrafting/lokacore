@@ -12,7 +12,7 @@ import { known } from './room.tsx';
 import { inRow, row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 
-export const WORDS = { run: 'Run fights', running: 'running the fights…' };
+export const WORDS = { run: 'Simulate fights', running: 'Simulating…' };
 type Shown = ReturnType<typeof fightsShown>;
 /** Each file's last answer, under the /story it was asked in: a write's new /story clears it. */
 const ran = new Map<string, { of: unknown; shown?: Shown }>();

@@ -31,7 +31,7 @@ const WORDS = {
   unplaced: (n: number) => `Unplaced (${n}):`,
   selected: (name: string) => `${name} — selected`,
   go: 'Go there',
-  sheet: 'Sheet',
+  sheet: 'Edit',
   grow: (dir: string) => `New room ${dir}`,
   plus: '＋',
   growAct: (dir: string) => `＋ ${dir}`,

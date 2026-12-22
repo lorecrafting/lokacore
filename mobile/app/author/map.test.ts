@@ -124,7 +124,7 @@ test('a tap selects and plays nothing; Go there starts in that room, Sheet opens
   press('Fit');
   press('Go there');
   assert.deepEqual(went, ['smithy']);
-  press('Sheet');
+  press('Edit');
   assert.equal(JSON.parse(kept.get(BUILD)!).sheets.at(-1), 'room:smithy');
   build.open('map');
   (await import('./build/palette.tsx')).RUN['map-unlink']!();

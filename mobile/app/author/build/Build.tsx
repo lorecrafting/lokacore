@@ -1,4 +1,4 @@
-// size: allow 315, the chrome: the strip, the sheet host and the seam are one closure over the builder state
+// size: allow 317, the chrome: the strip, the sheet host and the seam are one closure over the builder state
 // Build mode's chrome (docs/system/book-ui.md#author-mode; slice 1.2): the Build toggle and strip,
 // the sheet host, auto-hold. Only the author preview requires it (author/seam.test.ts: `BUILD`).
 import { cloneElement, useEffect, useState, type ReactNode } from 'react';
@@ -25,6 +25,7 @@ import {
 import { ghostSheet, known, pencil, story } from './room.tsx';
 import { chip, ghostLines, seeWith, unsee, type Game } from './seeas.tsx';
 import { icons, sceneLine, titled } from './talk.tsx';
+import { ways } from './ways.tsx';
 import { CONTENTS, toContents } from './contents.tsx';
 import { startPinned, toolsWith, type Hooks as Tools, type Said } from './tools.tsx';
 import { addWith, WORDS as ADD } from './add.tsx';
@@ -65,7 +66,7 @@ let redrawStrip = () => {};
 let mapped = () => {}; // the map has come: the strip and the Book's pencil draw again
 let notebookChip: { focus?: () => void } | null = null; // Close hands the focus back here
 let inColumn = false; // the focus is inside the notebook column
-let refocus = false; // narrowing closed the column with the focus in it: Notebook takes it
+let refocus = false; // narrowing closed the column with the focus in it: Project takes it
 let wideNow = false; // the last Strip drew wide (the notebook a column)
 let opener: { focus?: () => void } | null | undefined; // what had focus before the first sheet opened
 /** What the keep-my-place notice reads and does; panel.tsx hands it in per game. */
@@ -114,13 +115,14 @@ function back(id?: string) {
   redrawStrip();
   if (!builder.sheets) opener?.focus?.();
 }
+const around = (map: ReactNode) => (builder.on ? ways(map) : undefined);
 /** `book`: the Book's word bindings, redraw, page.ts's api and the world it shows (panel.tsx), for the field. */
 export function install(
   book: Pick<Hooks, 'seen' | 'said' | 'redraw'> & { api: typeof fetched; world: string },
 ) {
   plays(book.world);
   api = book.api;
-  seam({
+  seam(around, {
     ...book,
     api: (path, sent) => book.api(path, sent, world.page), // a line's words go to its own world only
     on: () => builder.on,
@@ -212,7 +214,7 @@ function more() {
   else if (builder.notebook === undefined) column();
 }
 addWith({ stack: () => builder.sheets, more });
-/** The strip's `Notebook` from DOCK.at: opens or closes the column (a notebook sheet gives way to it);
+/** The strip's `Project` from DOCK.at: opens or closes the column (a Project sheet gives way to it);
  * closing returns the focus to it, after a reload too. */
 function column() {
   const open = builder.notebook === undefined;
@@ -228,7 +230,7 @@ const pad = (label: string, id: string, top?: string, weight?: 'alarm') => {
   const press = () => (top === id ? back(id) : open(id));
   return act(label, press, top === id, label, undefined, undefined, weight ?? 'tab');
 };
-/** Add, Notebook (a column chip when wide, else a sheet chip), Map and Checks. */
+/** Add, Project (a column chip when wide, else a sheet chip), Map and Checks. */
 const sheetChips = (wide: boolean, top?: string) => (
   <>
     {pad(ADD.add, 'add', top)}
@@ -249,7 +251,7 @@ const notebook = () =>
       held={(inside) => void (inColumn = inside)}
     />
   );
-/** Wide from DOCK.at; narrowing closes the column, and the focus inside it goes to Notebook. */
+/** Wide from DOCK.at; narrowing closes the column, and the focus inside it goes to Project. */
 function useWide() {
   const wide = (wideNow = useWindowDimensions().width >= DOCK.at);
   if (!wide && builder.notebook !== undefined) {
@@ -276,7 +278,7 @@ function newsLine() {
   ];
   return builder.on || told.some(Boolean) ? news(...told) : null;
 }
-/** The strip at `size.touch`: Build, Add, Notebook, Map, Checks, then Undo at the right
+/** The strip at `size.touch`: Build, Add, Project, Map, Checks, then Undo at the right
  * end, then the news line. */
 export function Strip({ children }: { children: ReactNode }) {
   const [, redraw] = useState({});

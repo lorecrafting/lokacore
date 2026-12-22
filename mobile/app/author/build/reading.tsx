@@ -25,10 +25,10 @@ import { sheetOf } from './story.tsx';
 // Placeholders: the owner writes the words.
 export const WORDS = {
   tabs: ['State', 'Why', 'Step'],
-  noBook: 'No Book yet',
+  noBook: 'Game not loaded',
   room: 'Room',
   people: 'People',
-  held: 'Held',
+  held: 'Inventory',
   unwritten: 'Unwritten', // ruling 9: never `~`
   pools: 'Pools',
   statuses: 'Statuses',
@@ -41,7 +41,7 @@ export const WORDS = {
   whyHere: 'Why, in this room',
   noOffers: 'No actions or dialogues here.',
   answer: (ok: Told['ok']) => (ok === 'depends' ? 'depends on the target' : ok ? 'yes' : 'no'),
-  firstStep: 'Take a step in the Book first.',
+  firstStep: 'Take a step in the game first.',
   offPast: (n: number) =>
     `Step is off past ${n} steps; jump to a checkpoint. The replay re-runs the whole path each step.`,
   step: (n: number, told?: Stepped) =>
@@ -49,10 +49,10 @@ export const WORDS = {
   asked: (ms: number, slow: boolean) => `asked in ${ms} ms${slow ? ' (slow)' : ''}`,
   factsChanged: (n: number) => `Facts changed (${n})`,
   questsChanged: (n: number) => `Quests changed (${n})`,
-  rulesLooked: (n: number) => `Rules that looked (${n})`,
+  rulesLooked: (n: number) => `Rules checked (${n})`,
   none: 'none',
   noneMatched: 'none matched',
-  asking: 'asking…',
+  asking: 'Loading…',
   full: 'Full report',
 };
 const BUDGET = 400; // steps: past this the replay's cost is the story
