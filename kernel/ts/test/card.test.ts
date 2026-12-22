@@ -1,31 +1,19 @@
-// size: allow 750, one suite per card step; the generic, Room, World, NPC, item, Action and Reaction cards and the Rules block share the pure helpers
+// size: allow 540, one suite per card step; the generic, Room, World, NPC, item, Action and Reaction cards and the Rules block share the pure helpers
 // The generic card's logic (play/card.ts): every expected answer is a hand-checked literal, the
 // diagnostics are copied from `mix loka.compile --json`, the branches from schemas/source.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { getDefaultFormState, type RJSFSchema } from '@rjsf/utils';
-import { customizeValidator } from '@rjsf/validator-ajv8';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import {
-  FORM_DEFAULTS,
   addable,
-  isNamed,
   added,
-  addedHere,
   definitionOf,
   allowed,
-  cardMenu,
-  apart,
-  applied,
   branchOf,
   choices,
-  diff,
-  editable,
   entered,
-  fieldErrors,
-  hidden,
   minimal,
   newEntry,
   pickKind,
@@ -33,22 +21,19 @@ import {
   placed,
   placement,
   proseKey,
-  rebase,
   refuseKey,
   refusePick,
   removed,
   rootNames,
-  rootStamp,
   ROOTS,
   start,
+  steps,
   constraintOnly,
-  tagHidden,
   worldFile,
-  unlisted,
 } from '../play/card.ts';
 import { paired, menuOf } from '../play/action.ts';
 import { change } from '../play/edit_model.ts';
-import { capabilityRow, blocked } from '../play/allowed.ts';
+import { blocked } from '../play/allowed.ts';
 import { json } from '../play/write.ts';
 
 const SOURCE = join(import.meta.dirname, '../../../schemas/source');
@@ -60,143 +45,21 @@ const served = (dir: string) => {
   return { ...stub, $ref: stub.$ref.replace(/^defs\.schema\.json/, ''), $defs: defs };
 };
 
-// Break: rjsf invents values in a definition nobody wrote (a `const` such as `dark: true`, an empty
-// `exits.*.locks` tree), which the first blur would post. Red controls: without constAsDefaults
-// the room is dark; without emptyObjectFields it grows exits.
-test("an empty room's defaults are {}", () => {
-  const room = served('rooms') as RJSFSchema;
-  const validator = customizeValidator<unknown, RJSFSchema>({ AjvClass: Ajv2020 });
-  assert.deepEqual(
-    getDefaultFormState<unknown, RJSFSchema>(validator, room, {}, room, false, FORM_DEFAULTS),
-    {},
-  );
-});
-
-// Break: an edit posts the whole document (or a sibling) instead of the one field, a dropped key is
-// not deleted, a new key is not added, or rjsf's `{}` for a drawn absent object field is written.
-test('an edit through the card round-trips to the file, one op per changed field', () => {
-  const bytes =
-    '{\n  "name": "npc.ada.name",\n  "hp": {\n    "start": 10,\n    "maximum": 10\n  },\n  "room": "square"\n}\n';
-  const doc = JSON.parse(bytes);
-  const draft = { name: 'npc.ada.name', hp: { start: 7, maximum: 10 }, short: 'npc.ada.short' };
-  const ops = diff(doc, draft);
-  assert.deepEqual(ops, [
-    { path: ['hp', 'start'], value: 7 },
-    { path: ['room'], delete: true },
-    { path: ['short'], value: 'npc.ada.short' },
-  ]);
-  change(doc, ops);
-  assert.equal(
-    json(doc),
-    '{\n  "name": "npc.ada.name",\n  "hp": {\n    "start": 7,\n    "maximum": 10\n  },\n  "short": "npc.ada.short"\n}\n',
-  );
-  assert.deepEqual(diff(doc, structuredClone(doc)), []);
-  assert.deepEqual(
-    diff(doc, { ...doc, ask: {}, attack: { crit: {}, on_hit: { x: undefined } } }),
-    [],
-  );
-  assert.deepEqual(diff({ hp: { start: 1 } }, { hp: 3 }), [{ path: ['hp'], value: 3 }]);
-  assert.deepEqual(applied(doc, { ...doc, room: 'gate', ask: {} }), { ...doc, room: 'gate' });
-  // an array item's fills are not written; an item's change is one op at its index
-  const steps = { steps: [{ op: 'wait' }, { op: 'say', n: 1 }] };
-  assert.deepEqual(
-    diff(steps, {
-      steps: [
-        { op: 'wait', at: {} },
-        { op: 'say', n: 2 },
-      ],
-    }),
-    [{ path: ['steps', 1, 'n'], value: 2 }],
-  );
-  assert.deepEqual(diff(steps, { steps: [{ op: 'wait' }] }), [
-    { path: ['steps', 1], delete: true },
-  ]);
-});
-
-// Break: an array whose length changed diffs to one replace at its own path, which is [] for a
-// file that is an array (layout, scenes, outline) and the edit model refuses, so no row is added.
-test('a row added to or dropped from an array is one op the edit model applies, root arrays too', () => {
-  const rows = [{ a: 1 }, { a: 2 }, { a: 3 }];
-  assert.deepEqual(diff(rows, [...rows, { a: 4, b: {} }]), [{ path: [3], value: { a: 4, b: {} } }]);
-  assert.deepEqual(diff(rows, [{ a: 1 }]), [
-    { path: [2], delete: true },
-    { path: [1], delete: true },
-  ]);
-  for (const draft of [[...rows, { a: 4 }, { a: 5 }], [{ a: 9 }], []]) {
-    const doc = structuredClone(rows);
-    change(doc, diff(rows, draft));
-    assert.deepEqual(doc, draft);
-  }
-});
-
-// Break: the reload after a post sets the file over the draft, so what was typed into the next
-// field while the post was in flight is lost; or an edit the file refused comes back.
-test('a reload keeps the edits that were not sent and drops the sent ones', () => {
-  const base = { value: 5, keywords: ['weak'] };
-  const now = { value: 8, keywords: ['weakzz'] };
-  const sent = diff(base, { value: 8, keywords: ['weak'] });
-  assert.deepEqual(rebase(base, now, { value: 8, keywords: ['weak'] }, sent), now);
-  // a refused send: the file is unchanged, the sent edit is dropped, the later one kept
-  assert.deepEqual(rebase(base, now, base, sent), { value: 5, keywords: ['weakzz'] });
-  // the file lost what the kept edit changes: the reloaded file alone
-  assert.deepEqual(rebase(base, now, { value: 8 }, sent), { value: 8 });
-  assert.deepEqual(rebase(undefined, undefined, base, []), base);
-});
-
-// Break: a half-made branch's schema error holds every later edit, so a step edit is never written;
-// or an edit inside the errored field, or a root error, is written anyway.
-test('a schema error holds only the edits inside its top-level field', () => {
-  const ops = diff(
-    { policy: { items: 'any' }, steps: [{ fact: 'a' }] },
-    { policy: { items: {} }, steps: [{ fact: 'b' }] },
-  );
-  assert.deepEqual(apart(ops, [{ property: '.policy.items' }]), [
-    { path: ['steps', 0, 'fact'], value: 'b' },
-  ]);
-  assert.deepEqual(apart(ops, []), ops);
-  assert.deepEqual(apart(ops, [{ property: '' }]), []);
-  // the root `if`/`else` errors Ajv adds for a branch's error do not hold the step
-  assert.deepEqual(apart(ops, [{ property: '.policy.items' }, { property: '' }]), [
-    { path: ['steps', 0, 'fact'], value: 'b' },
-  ]);
-  assert.deepEqual(
-    apart(diff([{ x: 1 }, { x: 2 }], [{ x: 0 }, { x: 3 }]), [{ property: '.0.x' }]),
-    [{ path: [1, 'x'], value: 3 }],
-  );
-});
-
-// Break: a refusal lands on the wrong field or is lost (another file's, a quoted file name, an
-// index or a quoted step misread), or one that names no field is dropped instead of shown on top.
-test("the compiler's refusals show at their field", () => {
-  const hp =
-    '`hp` must be an object with fields: gain, maximum, minimum, start. The full shape is in schemas/source/defs.schema.json.';
-  const room = 'Nothing defines the room `nowhere`. Create it or fix the spelling.';
+// Break: a compiler refusal's path is misread (another file's, a quoted file name, an index or a quoted
+// step), so the words over the value it names are lost or a different value's (compile_run.ts valued).
+test("a refusal's path is read into the steps to its field", () => {
   const rel = 'npcs/ada.json';
-  const errors = fieldErrors(
-    [
-      { path: 'npcs/ada.hp', rel, words: hp },
-      { path: 'npcs/ada.room', rel, words: room },
-      { path: 'npcs/ada.ask.answers[2]["odd key"]', rel, words: 'deep' },
-      { path: 'npcs/ada', rel, words: 'whole' },
-      { path: 'npcs/bob.hp', rel, words: 'other source' },
-      { path: 'npcs/ada!', rel, words: 'unread step' },
-      { path: 'npcs/bram.hp', rel: 'npcs/bram.json', words: 'other file' },
-    ],
-    rel,
-  );
-  assert.deepEqual(errors, {
-    hp: { __errors: [hp] },
-    room: { __errors: [room] },
-    ask: { answers: { 2: { 'odd key': { __errors: ['deep'] } } } },
-    __errors: ['whole', 'other source', 'unread step'],
-  });
   assert.deepEqual(
-    fieldErrors(
-      [{ path: '"npcs/Ada.json".hp', rel: 'npcs/Ada.json', words: 'w' }],
-      'npcs/Ada.json',
-    ),
-    { hp: { __errors: ['w'] } },
+    [
+      'npcs/ada.hp',
+      'npcs/ada.ask.answers[2]["odd key"]',
+      'npcs/ada',
+      'npcs/bob.hp',
+      'npcs/ada!',
+    ].map((path) => steps(path, rel)),
+    [['hp'], ['ask', 'answers', 2, 'odd key'], [], null, null],
   );
+  assert.deepEqual(steps('"npcs/Ada.json".hp', 'npcs/Ada.json'), ['hp']);
 });
 
 const card = { create: 'generic', edit: 'generic', delete: 'generic' };
@@ -214,16 +77,6 @@ const registry = {
 test("the add menu lists exactly the registry's fields the definition lacks", () => {
   assert.deepEqual(addable('npcs', registry, { room: 'square' }, ['short']), ['hp']);
   assert.deepEqual(addable('npcs', registry, [], []), []);
-});
-
-// Break: an absent field is drawn as an empty input, or a revealed field loses the walker's card.
-test('absent fields are hidden until revealed; a revealed one keeps its card', () => {
-  const ui = { room: { 'ui:field': 'DefinitionRef' }, short: { 'ui:field': 'TextKey' } };
-  assert.deepEqual(hidden(ui, 'npcs', registry, { room: 'square' }, ['short']), {
-    room: { 'ui:field': 'DefinitionRef' },
-    short: { 'ui:field': 'TextKey' },
-    hp: { 'ui:field': 'Hidden', 'ui:widget': 'hidden' },
-  });
 });
 
 // Break: a step is drawn as the wrong op (first branch, or by shape), a `wait` is not told apart
@@ -263,7 +116,7 @@ test('an hour switched to another kind keeps its room', () => {
   const hour = defs[
     'source.NpcDefinition'
   ].properties.daily_schedule.additionalProperties.anyOf.map(
-    (b: any) => (b.$ref ? defs.Key : b), // rjsf hands the picker its branches resolved
+    (b: any) => (b.$ref ? defs.Key : b), // the picker reads its branches resolved
   );
   assert.deepEqual(start(hour, 1, 'gate', defs), { room: 'gate', walks: true });
   assert.equal(start(hour, 2, 'gate', defs), 'gate'); // a room ref needs its cartridge, not invented
@@ -279,19 +132,9 @@ test('an hour switched to another kind keeps its room', () => {
   assert.equal(start(hour, 0, list, defs), 'gate');
 });
 
-// Break: removing the last variant leaves `variants: []`, which minItems 1 refuses, so nothing is
-// written (loka-wfrgk.78); a required list (a detail's aliases) or one with no minimum stays.
-test('an emptied optional list leaves the file', () => {
-  const doc = { variants: [], details: { well: { aliases: [], variants: [] } }, zones: [] };
-  assert.deepEqual(unlisted(doc, defs['source.RoomDefinition'], defs), {
-    details: { well: { aliases: [] } },
-    zones: [],
-  });
-});
-
 // Break: an `extends` partial naming no kind (`check: {chance: 70}`) draws only the picker and
 // hides its fields; a switch from a value no branch fits drops its fields; a field whose schema
-// differs between the two branches is kept; an untagged union hides an `op` field; a prototype key
+// differs between the two branches is kept; a prototype key
 // (`constructor`) counts as a declared field.
 test('a tagless or unknown value keeps its fields', () => {
   assert.equal(branchOf(defs['partial.Check'].anyOf, { chance: 70 }), 0);
@@ -307,11 +150,10 @@ test('a tagless or unknown value keeps its fields', () => {
     { properties: { kind: { const: 'b' }, n: { type: 'integer' } } },
   ];
   assert.deepEqual(start(two, 1, { kind: 'a', n: 'x' }), { kind: 'b' });
-  assert.deepEqual(tagHidden([{ type: 'object', properties: { op: { type: 'string' } } }]), {});
 });
 
 // Break: has_tag's one-subject rule (branches that only require a field) is drawn as a picker of
-// empty forms, which rjsf cannot draw.
+// empty forms, which says nothing.
 test('a union of bare requirements draws nothing', () => {
   assert.equal(constraintOnly([{ required: ['subject'] }, { required: ['item'] }]), true);
   assert.equal(constraintOnly(defs.Check.anyOf), false);
@@ -371,8 +213,7 @@ test('a World picker refuses an unknown id at the field; a new entry key must be
 });
 
 // Break: the World card opens the wrong files (a room, or a nested population folder missed), reads
-// its picker's keys from the wrong field, misses a root-file write (stale keys) or refetches on any
-// write, writes '' into an emptied field, a new entry starts at an invented non-zero amount, or a
+// its picker's keys from the wrong field, writes '' into an emptied field, a new entry starts at an invented non-zero amount, or a
 // new default pool (`ma`) writes numbers over the compiler's @defaults (resources.ex:15-19).
 test('the World card opens the world files, keys its pickers from the root files, and enters typed values', () => {
   assert.deepEqual(
@@ -393,9 +234,6 @@ test('the World card opens the world files, keys its pickers from the root files
     resource: ['coin'],
     attribute: [],
   });
-  const write = (file: string) => ({ file, sha256: file.length.toString() });
-  assert.equal(rootStamp([write('rooms/hut.json')]), '');
-  assert.notEqual(rootStamp([write('attributes.json')]), '');
   assert.deepEqual(
     [entered(''), entered('a'), entered('', true), entered('7', true)],
     [undefined, 'a', undefined, 7],
@@ -407,18 +245,13 @@ test('the World card opens the world files, keys its pickers from the root files
   );
 });
 
-// Break: a reference field offers another kind's keys, or the ref's cartridge prefix; a `.scene`
-// (or no file) gets a card.
-test('a picker offers the bare keys of its kind; only .json files have a card', () => {
+// Break: a reference field offers another kind's keys, or the ref's cartridge prefix.
+test('a picker offers the bare keys of its kind', () => {
   const nodes = [
     { ref: 'c@0.1:room/square', kind: 'room' },
     { ref: 'c@0.1:npc/ada', kind: 'npc' },
   ];
   assert.deepEqual(choices('room', nodes), ['square']);
-  assert.deepEqual(
-    [editable('npcs/a.json'), editable('rooms/a.scene'), editable(undefined)],
-    [true, false, false],
-  );
 });
 
 // Break: the in-Book edit opens the wrong text key (plural kind, a missing `room_line` alias, an
@@ -477,8 +310,8 @@ test("a room mechanic's added value is the least valid one, its words `~`", () =
 
 // Break: the Room card's add overwrites a present field or writes one the author must choose, an NPC's hp
 // starts below zero, its
-// remove drops another field, or a Book "Add here" pick adds to another room or a field not offered.
-test('a field is added once (hp at the sampler pool), removed alone, added here only in its room', () => {
+// remove drops another field.
+test('a field is added once (hp at the sampler pool), removed alone', () => {
   const doc = { name: 'room.a.name', dark: false };
   const R = 'source.RoomDefinition';
   assert.deepEqual(added(doc, 'sanctuary', defs, R), { ...doc, sanctuary: true });
@@ -496,9 +329,6 @@ test('a field is added once (hp at the sampler pool), removed alone, added here 
   const other = { ...defs, 'source.X': { properties: { hp: { type: 'integer', minimum: 3 } } } };
   assert.deepEqual(added({}, 'hp', other, 'source.X'), { hp: 3 });
   assert.deepEqual(removed(doc, 'dark'), { name: 'room.a.name' });
-  assert.equal(addedHere({ kind: 'dark', room: 'lane' }, 'lane', ['dark']), 'dark');
-  assert.equal(addedHere({ kind: 'dark', room: 'well' }, 'lane', ['dark']), undefined);
-  assert.equal(addedHere({ kind: 'tags', room: 'lane' }, 'lane', ['dark']), undefined);
 });
 
 // Break: the generic card's add seeds a field from the wrong definition (a prose field's key never
@@ -585,15 +415,6 @@ test("an NPC's and an item's add menus offer only fields every owning capability
   assert.deepEqual(allowed('items', ['container'], caps, { edible: {} }), []);
 });
 
-// Break: an added capability row stays `newKey` (UNKNOWN_CAPABILITY, requires.ex:52), takes a key already
-// listed, or a doc with no new row gains one.
-test('an added capability row takes the first registry key not yet listed', () => {
-  const doc = (caps: object) => ({ requires: { capabilities: caps } });
-  assert.deepEqual(capabilityRow(doc({ dev: 1, newKey: 1 })), doc({ dev: 1, movement: 1 }));
-  const kept = doc({ dev: 1 });
-  assert.equal(capabilityRow(kept), kept);
-});
-
 // Break: an action or reaction card's add menu offers a field the compiler refuses: a check without
 // the check capability (scripted_actions.ex:125), a tip without fact (action_tips.ex:40), a duration
 // under a top-level time_policy (scripted_actions.ex:88) or beside a status.apply step (:94), craft on a spell (replenish.ex:59), or a
@@ -646,11 +467,6 @@ test("a scripted action's add menu offers only ScriptedAction fields", () => {
     ['check', 'outcomes', 'input', 'abstract'].map((f) => command.includes(f)),
     [false, false, true, true],
   );
-  // Break: the generic card offers an undeclared capability's field, or any before cartridge.json is read
-  const on = (c?: object) =>
-    cardMenu('actions', registry, {}, [], c && { requires: { capabilities: c } }, () => command);
-  const offered = [on({ policy: 1 }), on({}), on()].map((m) => m.includes('policy'));
-  assert.deepEqual(offered, [true, false, false]);
 });
 
 // Break: an action's check is added or removed but its failure outcome is not (OUTCOME_MISMATCH,
@@ -680,32 +496,6 @@ test("an action's failure outcome comes and goes with its check", () => {
   });
 });
 
-// Break: a reorder, remove or add of shop offer rows diffs to ops that leave a moved row's field
-// behind (a stock on the wrong offer) or drop the wrong row, so the file is not the table drawn.
-test('offer rows reordered, removed or added write exactly the table drawn', () => {
-  const rope = { item: 'rope', buy: 3, sell: 1 };
-  const lamp = { item: 'lamp', buy: 5, sell: 2, stock: { items: ['lamp_1'] } };
-  const saved = { name: 'npc.smith.name', shop: { offers: [rope, lamp] } };
-  const shop = (offers: object[]) => ({ ...saved, shop: { offers } });
-  const at = (...p: (string | number)[]) => ['shop', 'offers', ...p];
-  assert.deepEqual(diff(saved, shop([lamp, rope])), [
-    { path: at(0, 'item'), value: 'lamp' },
-    { path: at(0, 'buy'), value: 5 },
-    { path: at(0, 'sell'), value: 2 },
-    { path: at(0, 'stock'), value: { items: ['lamp_1'] } },
-    { path: at(1, 'item'), value: 'rope' },
-    { path: at(1, 'buy'), value: 3 },
-    { path: at(1, 'sell'), value: 1 },
-    { path: at(1, 'stock'), delete: true },
-  ]);
-  const kit = { item: 'kit', buy: 9, sell: 4 };
-  for (const draft of [shop([lamp, rope]), shop([lamp]), shop([rope, lamp, kit])]) {
-    const doc = structuredClone(saved);
-    change(doc, diff(saved, draft));
-    assert.deepEqual(doc, draft);
-  }
-});
-
 // Break: placing an item keeps its old holder (location.npc beside location.room, which the schema
 // refuses), writes the key under the wrong kind, an NPC is placed through an item's location, or the
 // card shows a holder other than the file's (training_sword held by aldous over an empty room box).
@@ -713,9 +503,6 @@ test('placement writes one holder of the kind picked and reads back the file', (
   const sword = { name: 'item.sword.name', location: { in: 'npc', npc: 'smith' } };
   const draft = placed(sword, 'items', 'room', 'yard');
   assert.deepEqual(draft, { name: 'item.sword.name', location: { in: 'room', room: 'yard' } });
-  const doc = structuredClone(sword);
-  change(doc, diff(sword, draft));
-  assert.deepEqual(doc, draft);
   assert.deepEqual(placed(draft, 'items', 'item', 'chest').location, { in: 'item', item: 'chest' });
   assert.deepEqual(placed({ room: 'start' }, 'npcs', 'room', 'yard'), { room: 'yard' });
   assert.deepEqual(placement(sword, 'items'), { kind: 'npc', key: 'smith' });

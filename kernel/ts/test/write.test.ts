@@ -85,7 +85,7 @@ test('a path outside the source tree is refused before any file is read', async 
 });
 
 test('GET /schema/<kind> is the source schema with its defs inlined; another name is a 404', async (t) => {
-  // Break: the panel's form validating against a schema whose $ref points at a file it cannot load.
+  // Break: a form validating against a schema whose $ref points at a file it cannot load.
   const { ask } = await tree(t);
   const rooms = await ask('/schema/rooms');
   assert.deepEqual(
@@ -137,7 +137,7 @@ test('only the author page may ask: a foreign Host on any route, a foreign Origi
 });
 
 test('a stale whole-file was is a 409 with the current bytes, and nothing is written', async (t) => {
-  // Break: a change applied over an outside edit the panel never saw, losing it.
+  // Break: a change applied over an outside edit the caller never saw, losing it.
   const { ask, read, src } = await tree(t);
   const was = sha256(ROOM);
   writeFileSync(join(src, 'rooms/a.json'), ROOM.replace('{}', '{ "north": "b" }'));
@@ -373,7 +373,7 @@ test('a delete takes the set a /new wrote with it, or refuses naming the set', a
 test('undo puts the files back, refuses one changed since, and knows no other id', async (t) => {
   // Breaks: undo over a newer edit (losing it), or a delete's layout row not coming back; the
   // last row's delete leaving `[]`, which the layout schema refuses (minItems 1).
-  // The 409 carries sha256 as /change's does, so the panel rebases the same way.
+  // The 409 carries sha256 as /change's does, so Build rebases the same way.
   const { ask, read, src } = await tree(t);
   const layout = read('layout.json');
   const gone = await ask('/delete', { file: 'rooms/a.json', was: sha256(ROOM) });

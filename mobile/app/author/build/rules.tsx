@@ -1,4 +1,4 @@
-// The Rules block (slice 5.3, the panel's blocks/Rules.tsx): Policy, Steps, Trigger and Check are one
+// The Rules block (slice 5.3): Policy, Steps, Trigger and Check are one
 // union picker told apart by their tag (`op`, `event`, `kind`), and every other union in the generic
 // form is drawn by it too (form.tsx `field`). It offers only the branches the compiler takes in the
 // sheet's kind (rules.ts `offered`), plus the one picked; a switch keeps the tag and the shared
@@ -64,7 +64,7 @@ export function fixed(at: At, path: Step[], branch: Obj | undefined) {
   return [...(at.hide ?? []), ...one.map((k) => id(at, [...path, k]))];
 }
 
-/** A union's branch picker, titled as the panel's: the branches offered and the one picked. */
+/** A union's branch picker: the branches offered and the one picked. */
 export function picker(at: At, path: Step[], branches: Obj[], value: unknown) {
   const i = branchOf(branches, value);
   const tag = (b: Obj) => (b.properties as { in?: { const?: string } } | undefined)?.in?.const;

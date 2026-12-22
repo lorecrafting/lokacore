@@ -1,4 +1,4 @@
-// The World card's block (slices 6.1a-b, the panel's World card), which a root field the registry gives to
+// The World card's block (slices 6.1a-b), which a root field the registry gives to
 // world.tsx draws as (generic.tsx `claims`), and its long-list field; the World tab is worldtab.tsx's.
 import { cloneElement, type ReactElement } from 'react';
 import { Text, TextInput, View } from 'react-native';
@@ -54,7 +54,7 @@ export const world =
         removable,
       );
     const named = rootKeys(read);
-    // the keys this file may name (the panel's `reachable` list); a resource or attribute refuses at the sheet's top
+    // the keys this file may name (world_card.ts `reachable`); a resource or attribute refuses at the sheet's top
     const nodes = reachable(known.nodes, known.story, at.file);
     const pick = (p: Step[], v: unknown) => {
       const got = pickable(p, nodes, named, v);

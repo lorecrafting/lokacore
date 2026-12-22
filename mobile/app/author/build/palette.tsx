@@ -1,4 +1,4 @@
-// The Builder's Cmd-K palette (slice 6.5b, the panel's palette.tsx): kernel palette.ts's rows (each
+// The Builder's Cmd-K palette (slice 6.5b): kernel palette.ts's rows (each
 // command, the definitions, /find's text keys and the unwritten lines) and the Story's beats, each run as
 // the Builder gesture it names. Its keys, over the Book while Build is on: Cmd-K opens it, Esc
 // closes it, Cmd-Z presses the Undo chip, Cmd-E opens the top sheet's source (POST /open).
@@ -102,7 +102,7 @@ export function pick(i: Item) {
   return sheetStack.swap(i.id); // trace:, consequences:, facts: are sheets of their own
 }
 
-/** /find's text keys for `q`, one ask per pause (the panel's useFound). */
+/** /find's text keys for `q`, one ask per pause. */
 function useFound(q: string) {
   const [text, setText] = useState<Record<string, string>>({});
   useEffect(() => {
@@ -167,7 +167,7 @@ function Palette() {
 sheets.palette = { title: () => WORDS.title, body: () => <Palette /> };
 
 const mod = (e: KeyboardEvent) => (e.metaKey || e.ctrlKey) && !e.altKey;
-/** Whether the Builder took key `e`: off Build, or with nothing to do, the Book and panel get it. */
+/** Whether the Builder took key `e`: off Build, or with nothing to do, the Book gets it. */
 function took(e: KeyboardEvent) {
   const k = e.key.toLowerCase();
   if (!hooks.state().on) return false;

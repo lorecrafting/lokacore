@@ -18,7 +18,7 @@ import { replayRecords } from './replay.ts';
 import { replayEntry, start, type Run } from './run.ts';
 
 type Trace = ReturnType<typeof replayRecords>;
-// now: read the asked policy on the world after the step, as the author panel asks about what could be done next.
+// now: read the asked policy on the world after the step, as Build asks about what could be done next.
 type Asked = { action?: string; dialogue?: string; now?: true };
 const leaves = (p: Policy): Policy[] =>
   p.op === 'all' || p.op === 'any'

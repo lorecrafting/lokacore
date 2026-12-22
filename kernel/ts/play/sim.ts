@@ -1,7 +1,7 @@
 // `bin/loka sim <cartridge dir> [--seeds N] [--days D]`: the balancing numbers of a cartridge source,
 // compiled to a temp dir, never written back (docs/system/cartridge.md#author-preview). Each pool
 // over game hours under the measured-flows worker, the XP per level and the fight matrix.
-// `--artifact <file>` prints the pools and levels as JSON for the author panel.
+// `--artifact <file>` prints the pools and levels as JSON for Build.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { encode, type Json } from '../src/foundation/canonical.ts';

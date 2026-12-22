@@ -1,4 +1,4 @@
-// The notebook's World tab (slices 6.1a-b, the panel's World button; split from world.tsx): the root files, then
+// The notebook's World tab (slices 6.1a-b; split from world.tsx): the root files, then
 // the populations, transports and barriers, each opening its def:<file> sheet, then the capabilities cartridge.json
 // lacks that this world's kinds need, each with its Turn on, and `All modules…` for the rest (audit F11.5).
 import { View } from 'react-native';

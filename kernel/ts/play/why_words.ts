@@ -1,4 +1,4 @@
-// The rule explainer's policy report as sentences for the author panel
+// The rule explainer's policy report as sentences for Build
 // (docs/system/cartridge.md#author-preview). The record below names every policy leaf, so a new
 // leaf does not compile until it has its sentence.
 import type { Policy } from '../src/contracts.gen.ts';

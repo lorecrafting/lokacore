@@ -1,4 +1,4 @@
-// The author panel's find (docs/system/cartridge.md#author-preview), over a controlled source tree.
+// Build's find (docs/system/cartridge.md#author-preview), over a controlled source tree.
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -83,7 +83,7 @@ test('a referrer with no line for the key is not located', (t) => {
   ]);
 });
 
-// Breaks: a search matching everything floods the panel; an empty search lists every line; no
+// Breaks: a search matching everything floods the sheet; an empty search lists every line; no
 // artifact yet fails the words too.
 test('the list is capped with its total, empty asks nothing, no artifact still finds words', (t) => {
   const { source, artifact } = tree(t);

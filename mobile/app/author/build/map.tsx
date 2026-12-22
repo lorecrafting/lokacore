@@ -2,7 +2,7 @@
 // The Build map (docs/rnd/in-game-builder-mode-2026-11-19.md §4.7, slice 4.2): the /story map's rooms on
 // one level as boxes at their cells, exits as lines, the current room marked. A tap selects and never
 // plays; Go there and Sheet act on the selection. ⌃ ⌄ step levels; − + ⤢, drag on empty ground, pinch
-// and wheel move the view with the panel's math (kernel/ts/play/map.ts, as areamap.tsx's useLevel).
+// and wheel move the view with kernel/ts/play/map.ts's math.
 // Slice 4.3: ＋, Join…, Move…, a tap placing an unplaced room, Area…: roomedit's `ed`, one Undo each.
 import { useState } from 'react';
 import { Pressable, Text, useWindowDimensions, View } from 'react-native';
@@ -153,7 +153,7 @@ function put(p: Point) {
   mode = undefined;
   void run(() => (rooms().some((o) => o.at) ? ed.place(r, at) : ed.first()), '', WORDS.placed);
 }
-/** The wheel zooms about the cursor (the panel's factor); React Native Web forwards no onWheel. */
+/** The wheel zooms about the cursor; React Native Web forwards no onWheel. */
 const wheel = (e: WheelEvent) => {
   e.preventDefault();
   zoom(Math.exp(-e.deltaY / 100), pointer(e, e.currentTarget as HTMLElement));
@@ -213,7 +213,7 @@ const keyed = (e: KeyboardEvent) =>
   !mode &&
   (e.target === e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) &&
   mapKey(e, rooms(), level(), selected, hooks.here(), { pick, goTo, step, zoom, fit });
-/** Join… then a tap on `b`: an exit from the selection toward it and the way back (the panel's Shift-drag). */
+/** Join… then a tap on `b`: an exit from the selection toward it and the way back. */
 function join(b: map.MapRoom) {
   const a = chosen()!;
   const dir = map.toward(a.at!, b.at!);

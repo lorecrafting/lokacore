@@ -149,8 +149,8 @@ test('a focused builder field holds compiles until it commits', () => {
 
 // Breaks: tabbing to the next field dropping the Hold for a moment (its blur releases, the server
 // writes the parked compile, the Book reloads under the new field), or a field left unheld when the
-// panel lets go of its own Hold.
-test('the next field keeps the Hold; a field re-takes it when the panel lets go', () => {
+// Hold another page took is released.
+test('the next field keeps the Hold; a field re-takes it when another page releases its own', () => {
   const queued: (() => void)[] = [];
   const posts: boolean[] = [];
   const hold = autoHold(
@@ -169,9 +169,9 @@ test('the next field keeps the Hold; a field re-takes it when the panel lets go'
   hold.heard(false);
   assert.deepEqual(posts, [true, false]);
 
-  hold.heard(true); // the panel's Hold
+  hold.heard(true); // another page's Hold
   hold.focus();
-  hold.heard(false); // the panel lets go
+  hold.heard(false); // released there
   assert.deepEqual(posts, [true, false, true], 'the field takes the Hold over');
 });
 
@@ -222,7 +222,7 @@ test('with no focused field nothing is held', () => {
   assert.deepEqual(posts, []);
 });
 
-// Breaks: a builder field releasing the Hold the panel took (POST /hold is one flag on the server).
+// Breaks: a builder field releasing a Hold another page took (POST /hold is one flag on the server).
 test('a field never releases a Hold it did not take', () => {
   const { hold, posts, beacons } = recorded();
   hold.heard(true);
@@ -233,8 +233,8 @@ test('a field never releases a Hold it did not take', () => {
 });
 
 // Breaks: the Tools tab's Hold toggled off releasing the Hold a focused field took (one flag on the
-// server: the Book would reload under the field), a pinned Hold dropped when the field commits, the
-// panel's Hold released by the tab, or the tab reading pinned after the Hold was released elsewhere.
+// server: the Book would reload under the field), a pinned Hold dropped when the field commits, another
+// page's Hold released by the tab, or the tab reading pinned after the Hold was released elsewhere.
 test("the Tools tab's Hold leaves a field's own Hold alone, and outlives its commit", () => {
   const { hold, posts } = recorded();
   hold.focus();
@@ -248,7 +248,7 @@ test("the Tools tab's Hold leaves a field's own Hold alone, and outlives its com
   hold.toggle(); // off with no field: released
   assert.deepEqual(posts, [true, false]);
   hold.heard(false);
-  hold.heard(true); // the panel's Hold
+  hold.heard(true); // another page's Hold
   hold.toggle();
   hold.toggle();
   assert.deepEqual(posts, [true, false]); // neither taken nor released

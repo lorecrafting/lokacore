@@ -14,7 +14,7 @@ export function walk(s: Story, ref: string, filters: string[] = []) {
   const keep = (refs: string[]) =>
     shownOf(
       s,
-      { fold: [], filters },
+      { filters },
       [...new Set(refs)].filter((r) => r !== ref && laneOf(r)),
     );
   const edges = s.graph.edges.map((e) =>

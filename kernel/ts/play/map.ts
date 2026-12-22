@@ -1,5 +1,5 @@
 // The editor map's rules (docs/design/editor-map-and-story-rulings.md E3a): which rooms a level
-// draws, its edges, stubs and hulls, labels, the view's zoom and pan, the arrow keys' next room and
+// draws, its edges, labels, the view's zoom and pan, the arrow keys' next room and
 // each room's accessible name. No React here: tested from kernel/ts/test/author_map.test.ts.
 
 /** A room as the map draws it (kernel/ts/play/story.ts `rooms`): `at` is absent when unplaced. */
@@ -20,19 +20,10 @@ export const M = {
   h: 24,
   char: 7.2, // type.code's mono advance
   inset: 4, // mutate-skip: uncalibrated design value
-  disc: 6, // mutate-skip: uncalibrated design value
-  stub: 12, // mutate-skip: uncalibrated design value
-  tri: 5, // mutate-skip: uncalibrated design value
-  tick: 6, // mutate-skip: uncalibrated design value
-  lock: 14, // mutate-skip: uncalibrated design value
-  plus: 7, // mutate-skip: uncalibrated design value (a grow handle's radius)
-  pad: 12, // space.lg
   min: 0.25,
-  floor: 0.1, // the map's least zoom when a level fits only below `min` (map rulings, minimum zoom)
   max: 3,
   step: 1.25,
   labels: 1, // labels hide below this zoom
-  overview: 0.5, // rooms are discs below this zoom
 }; // mutate-skip: uncalibrated design value
 
 export type At = NonNullable<MapRoom['at']>;
@@ -87,36 +78,12 @@ export function edges(level: MapRoom[]) {
   return out;
 }
 
-/** Every area id, sorted: its index picks the hue (mod 6), and the seventh on draw dashed. */
-export const areas = (rooms: MapRoom[]) =>
-  [...new Set(rooms.flatMap((r) => (r.area ? [r.area] : [])))].sort(cmp);
-
-/** One rect per area on the level: its rooms' boxes padded `space.lg`. */
-export function hulls(level: MapRoom[], all: string[]) {
-  return all.flatMap((area, i) => {
-    const mine = level.filter((r) => r.area === area).map((r) => centre(r.at!));
-    if (!mine.length) return [];
-    const x = Math.min(...mine.map((c) => c.x)) - M.w / 2 - M.pad;
-    const y = Math.min(...mine.map((c) => c.y)) - M.h / 2 - M.pad;
-    const w = Math.max(...mine.map((c) => c.x)) + M.w / 2 + M.pad - x;
-    const h = Math.max(...mine.map((c) => c.y)) + M.h / 2 + M.pad - y;
-    return [{ area, x, y, w, h, hue: (i % 6) + 1, dashed: i >= 6 }];
-  });
-}
-
 /** A room's label at `zoom`: from zoom 1 the key clipped to its box with `…`, else none. */
 export function label(key: string, zoom: number) {
   if (zoom < M.labels) return undefined;
   const fits = Math.floor((M.w * zoom - 2 * M.inset) / M.char);
   return { text: key.length <= fits ? key : `${key.slice(0, Math.max(fits - 1, 0))}…` };
 }
-/** A marked room's pill: where its box shows no whole key; the current room's box draws the pin, not its key. */
-export const pill = (key: string, zoom: number, here: boolean) =>
-  here || label(key, zoom)?.text !== key;
-
-/** A failed /story that keeps the last map (map ruling: only a refusal replaces it): no answer, or
- * vite's 502 with the watcher down. The watcher's own refusal is its 500 with the sentence. */
-export const kept = (e: Error & { status?: number }) => e.status === undefined || e.status >= 502;
 
 const clampZoom = (z: number, min: number) => Math.min(M.max, Math.max(min, z));
 const within = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -154,22 +121,11 @@ export function keep(v: View, b: Bounds, box: Box): View {
   };
 }
 
-/** The map's minimum zoom: `min`, or the level's fit in `box` where that is less, down to `floor`. */
-export const least = (b: Bounds, box: Box) => Math.min(M.min, fit(b, box, M.floor).zoom);
-
 /** Zoom by `factor` about the screen point `p`, within `min` to 3. */
 export function zoomAt(v: View, factor: number, p: { x: number; y: number }, min = M.min): View {
   const zoom = clampZoom(v.zoom * factor, Math.min(min, v.zoom)); // a view under `min` only zooms in
   const k = zoom / v.zoom;
   return { zoom, x: p.x - (p.x - v.x) * k, y: p.y - (p.y - v.y) * k };
-}
-
-/** `v` unchanged when the room's centre is on screen, else centred on it. */
-export function show(v: View, box: Box, at: At): View {
-  const c = centre(at);
-  const [sx, sy] = [c.x * v.zoom + v.x, c.y * v.zoom + v.y];
-  if (sx >= 0 && sx <= box.w && sy >= 0 && sy <= box.h) return v;
-  return { zoom: v.zoom, x: box.w / 2 - c.x * v.zoom, y: box.h / 2 - c.y * v.zoom };
 }
 
 /** Each arrow key's offset turned to (ahead, aside); layout y grows south. */
@@ -216,24 +172,6 @@ export function name(r: MapRoom, m: Marks) {
     .join(', ');
 }
 
-/** The footer: rooms, areas, unreached, behind lock, unplaced; a zero count is left out. */
-export function footer(rooms: MapRoom[], unreached: Set<string>, locked: Set<string>) {
-  const n = (count: number, one: string, many = one) =>
-    count ? `${count} ${count === 1 ? one : many}` : '';
-  return [
-    n(rooms.length, 'room', 'rooms'),
-    n(areas(rooms).length, 'area', 'areas'),
-    n(rooms.filter((r) => unreached.has(r.ref)).length, 'unreached'),
-    n(rooms.filter((r) => locked.has(r.ref)).length, 'behind lock'),
-    n(rooms.filter((r) => !r.at).length, 'unplaced'),
-  ]
-    .filter(Boolean)
-    .join(' · ');
-}
-
-/** The shared selection a room click makes (the hierarchy and Book follow it). */
-export const select = (r: MapRoom) => ({ file: r.file, kind: 'room', key: r.key });
-
 /** The cell one step away, as `templates.ex` places a grown room (north is -y). */
 export const STEP: Record<string, [number, number, number]> = {
   north: [0, -1, 0],
@@ -257,15 +195,11 @@ export function grows(r: MapRoom, rooms: MapRoom[]) {
     .map(([dir]) => dir);
 }
 
-/** The layout cell under a point of the map's SVG (the inverse of mapdraw.tsx `at`). */
+/** The layout cell under a point of the drawn map (the inverse of `centre`). */
 export const cellAt = (v: { zoom: number; x: number; y: number }, p: { x: number; y: number }) => ({
   x: Math.floor((p.x - v.x) / (v.zoom * M.cell)),
   y: Math.floor((p.y - v.y) / (v.zoom * M.cell)),
 });
-const DRAG = 4; // mutate-skip: px a press moves before it is a drag, uncalibrated design value
-/** A press released this far from where it began is a drag; nearer, it is a click (it selects). */
-export const dragged = (a: { x: number; y: number }, b: { x: number; y: number }) =>
-  Math.hypot(b.x - a.x, b.y - a.y) >= DRAG;
 /** The compass direction from one cell toward another on the same level: the larger axis wins. */
 export function toward(a: At, b: At) {
   const [dx, dy] = [b.x - a.x, b.y - a.y];

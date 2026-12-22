@@ -1,8 +1,8 @@
 // The Story list and Trace (docs/design/editor-map-and-story-rulings.md S2): the tree's visible
-// rows, the arrow keys' moves, which rows a selection or a palette row opens, a trace's rows and
-// the palette's story rows. No React here: tested from kernel/ts/test/author_story.test.ts.
-// size: allow 397, the kernel's prettier reflow and fromRef (moved with this file, builder 5.4a);
-// the trace panel and palette rows come out together when this next needs room
+// rows, a trace's rows and the palette's story rows. No React here: tested from
+// kernel/ts/test/author_story.test.ts.
+// size: allow 320, the kernel's prettier reflow and fromRef (moved with this file, builder 5.4a);
+// the trace rows and palette rows come out together when this next needs room
 import { reads } from './reads.ts';
 import type { Edge } from './consequences.ts';
 import type { FactUsage } from './fact_usage.ts';
@@ -11,7 +11,7 @@ import type { MapRoom } from './map.ts';
 import type { Covered } from './covered_type.ts';
 
 export type { Edge };
-/** The editor's one selection (moved from the panel's shell.ts, which re-exports it). */
+/** The editor's one selection. */
 export type Selection = { file?: string; kind: string; key: string };
 export type Item = {
   kind: 'command' | 'key' | 'text' | 'todo' | 'story';
@@ -57,7 +57,7 @@ export type Story = {
   bundled: Record<string, string>; // a bundle member's ref => its areas/<a>.json
   map: MapRoom[];
   words: Record<string, number>; // written words by node (Pacing)
-  names: Record<string, string>; // written name by node, none for `~` (shell.ts `named`)
+  names: Record<string, string>; // written name by node, none for `~`
   choices: Record<string, number>; // choice count by dialogue (Knowledge)
   hidden: string[]; // hidden skills' keys
   unlinkable: Record<string, string>; // dialogue key => the keyword, quest or riddle no then enters
@@ -92,24 +92,9 @@ export type Row = {
   covered?: string[]; // R2: the checkpoint names that reach it; absent when none do
   uncovered?: boolean; // R2: nothing reaches it (the `uncovered` filter and the chip's colour)
 };
-/** The lower section's one panel (rulings S2; C1 adds Consequences, F1 adds Facts): Trace of a ref,
- * Consequences of a choice or node, Knowledge at a beat, Pacing, or the Facts table. */
-export type Lower =
-  | { panel: 'trace'; at: string }
-  | { panel: 'consequences'; at: string }
-  | { panel: 'knowledge'; n: number }
-  | { panel: 'facts' }
-  | { panel: 'pacing' };
-/** The list's kept state (Layout.story): the ids toggled from their default, the lower panel, the row to focus. */
-// chosen: the palette picked the focus, so the selection's reveal on mount yields to it once
+/** The list's kept state: the ids toggled from their default. */
 // only: R2's `uncovered` filter (docs/design/story-tooling.md `### R2`)
-export type ListState = {
-  fold: string[];
-  lower?: Lower;
-  focus?: string;
-  chosen?: true;
-  only?: 'uncovered';
-};
+export type ListState = { fold: string[]; only?: 'uncovered' };
 export const LIST: ListState = { fold: [] };
 
 export const outlineOf = (s: Story) => (s.outline && 'beats' in s.outline ? s.outline : undefined);
@@ -122,14 +107,6 @@ export const toggle = (st: ListState, id: string): ListState => ({
   ...st,
   fold: st.fold.includes(id) ? st.fold.filter((f) => f !== id) : [...st.fold, id],
 });
-
-/** The swatch a beat's status draws (chrome rulings section 4's chip rule, at 16 px). */
-export const SWATCH: Record<string, string> = {
-  built: 'bg-card border border-input',
-  '~': 'bg-warning-soft border border-warning',
-  missing: 'hatch border border-dashed border-muted-foreground',
-  unreached: 'border border-dashed border-muted-foreground',
-};
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
@@ -265,62 +242,6 @@ function uncoveredRows(c: Ctx, o: Outline | undefined): Row[] {
       ]
     : [];
   return [...parts, ...tail];
-}
-
-/** The `dim` line over the list: why there are no beats, if there are none. */
-export const note = (s: Story) =>
-  !s.outline
-    ? 'No outline.json; every node is unplaced.'
-    : 'refused' in s.outline
-      ? s.outline.refused
-      : undefined;
-
-/** An arrow key on the focused row (WAI-ARIA tree): the row to focus, or the row to open or shut. */
-export function move(list: Row[], id: string, key: string): { focus?: string; toggle?: string } {
-  const i = list.findIndex((r) => r.id === id);
-  const r = list[i];
-  if (!r) return {};
-  if (key === 'ArrowDown') return { focus: list[i + 1]?.id };
-  if (key === 'ArrowUp') return { focus: list[i - 1]?.id };
-  if (key === 'ArrowRight')
-    return r.open === false ? { toggle: id } : r.open ? { focus: list[i + 1]?.id } : {};
-  if (key === 'ArrowLeft') return r.open ? { toggle: id } : { focus: r.parent };
-  return {};
-}
-
-// Open each of `path` that is shut and focus `id`.
-const opened = (st: ListState, path: string[], id: string, outlined: boolean) =>
-  path.reduce<ListState>((acc, p) => (isOpen(acc, p, outlined) ? acc : toggle(acc, p)), {
-    ...st,
-    focus: id,
-  });
-
-/** A selection from elsewhere: open the node's first beat (or Unplaced) and focus its row; a kind the list does not hold changes nothing. */
-export function reveal(s: Story, st: ListState, ref: string): ListState {
-  const o = outlineOf(s);
-  // the row clicked keeps its beat, not the node's first one
-  const b =
-    o?.beats.find((x) => st.focus === `beat:${x.n}/${ref}` && x.nodes.includes(ref)) ??
-    o?.beats.find((x) => x.nodes.includes(ref));
-  if (b) return opened(st, [`part:${b.part}`, `beat:${b.n}`], `beat:${b.n}/${ref}`, true);
-  const kind = s.graph.nodes.find((n) => n.ref === ref)?.kind;
-  return kind && KINDS.includes(kind) ? opened(st, ['unplaced'], `unplaced/${ref}`, !!o) : st;
-}
-
-/** A palette story row (`facts:`, `beat:<n>`, `story:<ref>`, `trace:<ref>`, `consequences:<ref>`): open the
- * table, or open and focus its row and its third or fourth panel. */
-export function go(s: Story, st: ListState, id: string): ListState {
-  const [what, ...rest] = id.split(':');
-  const target = rest.join(':');
-  if (what === 'facts') return { ...st, lower: { panel: 'facts' } };
-  if (what === 'beat') {
-    const b = outlineOf(s)?.beats.find((x) => String(x.n) === target);
-    return b ? opened(st, [`part:${b.part}`], `beat:${b.n}`, true) : st;
-  }
-  const next = reveal(s, st, target);
-  if (what === 'trace') return { ...next, lower: { panel: 'trace', at: target } };
-  if (what === 'consequences') return { ...next, lower: { panel: 'consequences', at: target } };
-  return next;
 }
 
 export type TraceRow = {

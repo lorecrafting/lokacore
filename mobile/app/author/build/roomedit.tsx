@@ -50,7 +50,7 @@ let saved = (_ids: number[], _what: string) => {}; // Build.tsx's Undo chip
 export let compiling = false;
 export const compiled = () => void (compiling = false);
 
-/** mapedit's Io over the builder's /__author calls: a missing source rejects, as the panel's does. */
+/** mapedit's Io over the builder's /__author calls: a missing source rejects. */
 let written = (_hide?: boolean) => {}; // `hide`: off this page only, still stored
 export const onWrite = (f: (hide?: boolean) => void) => void (written = f);
 export const io: Io = {

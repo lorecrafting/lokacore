@@ -1,12 +1,5 @@
-// The schema walker (docs/rnd/gui-editor-design-2026-11-04.md §11): a source kind's rjsf uiSchema.
-// It claims a field for a hand-built widget by `$ref` (TextKey, DefinitionRef, Policy, Step) and
-// titles each `anyOf` branch; rjsf draws the rest. The coverage gate
-// (bin/toolbox_page.exs) lists the same top-level fields by the same rule from the same schemas.
+// The names an `anyOf`'s branches are picked by (docs/rnd/gui-editor-design-2026-11-04.md §11).
 type Node = Record<string, any>;
-export type Ui = Record<string, any>;
-
-const CLAIMED = /^(?:partial\.)?(TextKey|DefinitionRef|Policy|Step)$/;
-const DEPTH = 3;
 const named = (ref: string) => ref.slice(ref.lastIndexOf('/') + 1);
 
 /**
@@ -37,40 +30,4 @@ export function titles(branches: Node[], defs: Record<string, Node>): string[] {
   return names.map((n, i) =>
     n && names.indexOf(n) === names.lastIndexOf(n) ? n : `option ${i + 1}`,
   );
-}
-
-function walk(node: unknown, defs: Record<string, Node>, seen: string[]): Ui {
-  if (typeof node !== 'object' || node === null) return {};
-  const n = node as Node;
-  if (n.$ref) {
-    const ref = named(n.$ref);
-    const claim = CLAIMED.exec(ref);
-    // the hand-built field draws the whole union (TextKey, DefinitionRef, Policy and Step are anyOf), not under rjsf's selector
-    if (claim) return { 'ui:field': claim[1], 'ui:fieldReplacesAnyOrOneOf': true };
-    // a recursive definition is drawn DEPTH levels deep, then ends (no real kind recurses today)
-    if (seen.filter((s) => s === ref).length >= DEPTH) return {};
-    return walk(defs[ref], defs, [...seen, ref]);
-  }
-  const ui: Ui = {};
-  const put = (k: string, v: Ui) => Object.keys(v).length && !(k in ui) && (ui[k] = v);
-  for (const [k, v] of Object.entries(n.properties ?? {})) put(k, walk(v, defs, seen));
-  put('items', walk(n.items, defs, seen));
-  put('additionalProperties', walk(n.additionalProperties, defs, seen));
-  // an if/then/else or allOf adds fields at this level: the first branch naming one draws it
-  for (const b of [...(n.allOf ?? []), n.then, n.else])
-    for (const [k, v] of Object.entries(walk(b, defs, seen))) put(k, v as Ui);
-  const branches: Node[] | undefined = n.anyOf ?? n.oneOf;
-  if (branches) {
-    const t = titles(branches, defs);
-    ui[n.anyOf ? 'anyOf' : 'oneOf'] = branches.map((b, i) => ({
-      ...walk(b, defs, seen),
-      'ui:title': t[i],
-    }));
-  }
-  return ui;
-}
-
-/** The uiSchema of `schema`, a `schemas/source/<kind>.schema.json`; `defs` the `$defs` of defs.schema.json. */
-export function uiSchema(schema: Node, defs: Record<string, Node>): Ui {
-  return walk(schema, defs, []);
 }

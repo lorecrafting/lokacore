@@ -1,5 +1,4 @@
-// A field's schema description in the generic sheet (form.tsx `about`, loka-hcnlh.84): the panel's
-// cards.test.ts :44, :70 and :104 ported. The expected words are the schema's own, read here. Also
+// A field's schema description in the generic sheet (form.tsx `about`, loka-hcnlh.84). The expected words are the schema's own, read here. Also
 // Add…'s two groups (mechanic.tsx, audit F4.7).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

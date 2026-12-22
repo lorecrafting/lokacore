@@ -7,7 +7,7 @@ import type { Step } from './edit_model.ts';
 type Obj = Record<string, unknown>;
 export type Defs = Record<string, Obj>;
 
-const DEPTH = 3; // a recursive definition is drawn this many levels deep (ui_schema.ts DEPTH)
+const DEPTH = 3; // a recursive definition is drawn this many levels deep
 const CLAIMED = /^(?:partial\.)?(TextKey|DefinitionRef)$/;
 const named = (ref: string) => ref.slice(ref.lastIndexOf('/') + 1);
 

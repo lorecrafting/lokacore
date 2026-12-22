@@ -1,4 +1,4 @@
-// Open source (docs/system/book-ui.md#build-sheets, slice 6.5a; the panel's source footer): the
+// Open source (docs/system/book-ui.md#build-sheets, slice 6.5a): the
 // owner's editor opens a file or a Book line (POST /open), from a Sheet foot's path, an Alt-click on
 // a Book line, and Cmd-E (6.5b). A refusal is said where it was asked; success says nothing.
 import type { clicked } from '../prose_rules.ts';

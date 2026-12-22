@@ -17,8 +17,6 @@ if (!loaded.ok) throw new Error(JSON.stringify(loaded));
 const { hash } = loaded;
 const cartridge = loaded.cartridge as Cartridge;
 const RUN = 'aaaaaaaa-0000-4000-8000-000000000002';
-export const HOUR = 3600;
-export const DAY = 24 * HOUR;
 type Expect = 'accepted' | 'rejected' | 'any';
 
 export class Rec {

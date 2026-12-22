@@ -77,7 +77,7 @@ const rule = (over: Partial<Report['reactions'][number]> = {}): Report['reaction
   ...over,
 });
 
-// Breaks: every reaction the explainer lists is shown, so a step's panel names rules whose trigger
+// Breaks: every reaction the explainer lists is shown, so a step's report names rules whose trigger
 // never matched — the spec says a rule that matched no trigger is not listed.
 test('a reaction that matched no trigger is not listed', () => {
   const report: Report = {
@@ -116,7 +116,7 @@ test('a matched rule that did not fire names the first leaf that did not hold', 
   assert.match(line.text, /lamp_oil/);
 });
 
-// Breaks: a rule that fired reports a leaf instead of the word the panel keys its styling off.
+// Breaks: a rule that fired reports a leaf instead of the word Build keys its styling off.
 test('a rule that fired reads as fired', () => {
   assert.deepEqual(lookedLine(rule({ causes: [{ event: 'x' }], fired: 1 })), {
     text: 'fired',
@@ -150,7 +150,7 @@ test('a step at a new artifact starts a new pair', () => {
   assert.deepEqual(two.after, b);
 });
 
-// Breaks: a rule delivered twice reads as "fired", so the panel hides that a step ran it more than
+// Breaks: a rule delivered twice reads as "fired", so Build hides that a step ran it more than
 // once — which is what a duplicate trigger looks like and is worth seeing.
 test('a rule that fired more than once says how many times', () => {
   assert.equal(lookedLine(rule({ causes: [{ event: 'x' }], fired: 2 })).text, 'fired 2 times');

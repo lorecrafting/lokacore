@@ -13,7 +13,7 @@ export const COMMANDS: Item[] = [
   ['hold', 'Hold or release compiles'],
   ['undo', 'Undo the last edit'],
   ['go', 'Go to room'],
-  // the map's edits on the selected room (mapwire.ts `mapCommand`)
+  // the map's edits on the selected room (roomedit.tsx)
   ['map-grow', 'New room from here'],
   ['map-area', 'Move room to area'],
   ['map-npc', 'New NPC here'],

@@ -55,7 +55,7 @@ defmodule Loka.Content.Steps do
   @doc "The registered ops (step.schema.json Step's branches)."
   def ops, do: Map.keys(@ops)
 
-  @doc "Each op's contexts, sorted; kernel/ts/play/step_contexts.json is its copy for the panel."
+  @doc "Each op's contexts, sorted; kernel/ts/play/step_contexts.json is its copy for Build."
   def contexts,
     do:
       Map.new(@ops, fn {op, {_, cs}} ->

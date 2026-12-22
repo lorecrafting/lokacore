@@ -101,6 +101,15 @@ test("a choice's consequences list what it writes, then who reads it", () => {
   assert.deepEqual(c.neverRead, ['silent']);
 });
 
+// Break: a cap off by one, or readers dropped past it without being counted.
+test('a choice with 21 readers lists 20 and counts the other', () => {
+  const c = cartridge();
+  const talk = c.dialogues[ref('dialogue', 'bram_talk')];
+  for (let i = 0; i < 18; i++) talk.choices[`read_${i}`] = { policy: compare('asked') };
+  const { hop2, more } = consequences(model(c), `${bram}#ask`);
+  assert.deepEqual([hop2.length, more], [20, 1]); // the 18 and the three the test above names
+});
+
 test('a gate hop 1 settles says holds or fails, a gate on anything else is only a hint', () => {
   const c = consequences(model(), `${bram}#ask`);
   const keep = c.hop2.find((r) => r.key === 'bram_talk#keep')!;

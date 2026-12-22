@@ -1,6 +1,6 @@
 // Still to write: every `~` placeholder in a cartridge source, grouped by the file (beat) that
 // owns it, with the words already written there (docs/system/cartridge.md#still-to-write).
-// `bin/loka todo <cartridge dir>` prints the list; the author panel's Write tab reads it over
+// `bin/loka todo <cartridge dir>` prints the list; Build's Checks sheet reads it over
 // live.ts `GET /todo`. The release compile's refusal is mix loka.compile's (text keys, after
 // lowering); this is the writer's list, so it reads the source as written, by the same line rule.
 import { readdirSync, readFileSync } from 'node:fs';

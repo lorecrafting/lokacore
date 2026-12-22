@@ -151,7 +151,7 @@ test('a refused key, link, remove or gated write sends nothing and shows why', a
   );
 });
 
-// Breaks (the panel's broken-dialogue case): generic.tsx's gate counting a refusal the file
+// Breaks: generic.tsx's gate counting a refusal the file
 // already had as new, so a dialogue broken twice refuses the edit that fixes one break.
 test('a dialogue already broken takes the edit that fixes it', async () => {
   const a = { ...ONE.choices.a, then: 'side_set' }; // no then in a quest dialogue

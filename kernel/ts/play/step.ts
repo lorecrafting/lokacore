@@ -1,5 +1,5 @@
 // The Step tab's report: what the last step changed and which rules looked at it, per
-// docs/design/story-tooling.md §D1. The facts and quests come from the two views the panel already
+// docs/design/story-tooling.md §D1. The facts and quests come from the two views Build already
 // holds (its last two `state` messages, no engine work); the reaction rows are the explainer's
 // (kernel/ts/play/why.ts), and a failing leaf is worded by why_words.ts so the two cannot drift.
 import { sentences, type Row } from './why_words.ts';

@@ -116,7 +116,7 @@ test('a double-click outside Build opens the line, and its Enter sends one /edit
   shut();
 });
 
-// Breaks (ported from the retired author panel's words.test.ts): a fetch that never answers
+// Breaks: a fetch that never answers
 // taken as a line (an unhandled rejection, the field left shut with nothing said, or a tap that
 // cannot read it again); a save that never answers closing the field with nothing said; or words
 // typed while a save is out lost (the field not read-only while it saves).
@@ -212,7 +212,7 @@ test('a double-click in a text field, or with a coarse pointer, opens nothing', 
 });
 
 // Breaks: a title two keys draw alike opening one key's field (Enter would write the other key's
-// line), or opening nothing with no word why (inbook.test.ts:203 before 6.4).
+// line), or opening nothing with no word why.
 test('words two keys draw alike open no field and say why under the line', async () => {
   said.set('item.oar.short', 'The lost oar').set('quest.oar.title', 'The lost oar');
   const before = sent.length;
@@ -226,7 +226,7 @@ test('words two keys draw alike open no field and say why under the line', async
 });
 
 // Breaks: a field open off Build missing the notice when its file changes under it, or a change
-// to another file re-asking its line (inbook.test.ts:512 before 6.4).
+// to another file re-asking its line.
 test("a change to the open field's file opens the notice unasked; another file's does not", async () => {
   const words = el({ textContent: 'A low loft.', parentElement: body });
   listeners.get('dblclick')!({ target: words });
@@ -254,7 +254,7 @@ test("a change to the open field's file opens the notice unasked; another file's
 });
 
 // Breaks: a Checks row whose /open is refused (the page is behind the compile) doing nothing
-// silently (inbook.test.ts:686 before 6.4).
+// silently.
 test('a Checks row whose line /open refuses says why', async () => {
   reply = (path) => (path.startsWith('/__author/open') ? [404, { kept: [] }] : undefined);
   let note = '';

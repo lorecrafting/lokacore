@@ -1,6 +1,5 @@
 // size: allow 335, a test suite (one Chrome, its servers started once), not app source
-// npm run test:build (loka-hcnlh.33): the in-game builder's browser cases (ported from the retired
-// author panel's panel.test.ts and map.test.ts).
+// npm run test:build (loka-hcnlh.33): the in-game builder's browser cases.
 // It compiles a copy of toolbox_showcase with `bin/loka dev --watch`, serves the author preview on
 // free ports, and drives the Book with Build on in stable Chrome at 390 and 1280 px, as phone.ts does
 // in WebKit. Each case writes the copy, so the cases run in order and put back what they change.
@@ -13,7 +12,7 @@ import axe from 'axe-core';
 import type { Page } from 'playwright';
 import { book, cart, chipped, file, LONG, palette, quiet, sheet, undo, until } from './builder.ts';
 
-// Breaks (panel :301): a Build control or sheet losing its accessible name, label or contrast (axe
+// Breaks: a Build control or sheet losing its accessible name, label or contrast (axe
 // serious or critical), at the phone width or the wide one (the notebook a column there); and
 // (audit F2.4) the phone strip's Build, Add, Notebook, Map and Checks wrapping to a second row.
 test('Build on, its strip and a sheet add no serious or critical axe violation', LONG, async () => {
@@ -92,7 +91,7 @@ async function refusal(p: Page) {
   return [refused, lastGood];
 }
 
-// Breaks (panel :199, on the builder's terms: a bad value is written and the compile refuses it,
+// Breaks (on the builder's terms: a bad value is written and the compile refuses it,
 // nothing is held): Undo putting back anything but the last good value, or the refusal outliving
 // it; a refused write (409) or a failed one (a 500 not JSON) not shown, or clearing the last
 // write's Undo; the Undo chip lost by a reload; the real refusal's row citing a schema, `.json` or
@@ -141,7 +140,7 @@ test(
   },
 );
 
-// Breaks (panel :276): a nested set read late, after its link moved to another dialogue, shows
+// Breaks: a nested set read late, after its link moved to another dialogue, shows
 // under that one (generic.tsx load() filing the late read under the newest file).
 test("a slow read of a link's old target never shows under its new one", LONG, async () => {
   const p = await book(390);
@@ -183,7 +182,7 @@ test("a slow read of a link's old target never shows under its new one", LONG, a
   await p.close();
 });
 
-// Breaks (panel :331): the warden's Combat or Schedule block not drawn on the showcase's own file
+// Breaks: the warden's Combat or Schedule block not drawn on the showcase's own file
 // and schema; Run fights not saying it runs, or offered twice; Add hour not writing the
 // first free hour, or Undo not taking the last write back; the hour field drawn too narrow to type in
 // (loka-hcnlh.89), or an hour past the day written.
@@ -227,7 +226,7 @@ test("the warden's Combat and Schedule blocks run and write on the showcase", LO
   await p.close();
 });
 
-// Breaks (panel :519): One-way writing only one room, or Undo not putting back both legs.
+// Breaks: One-way writing only one room, or Undo not putting back both legs.
 test("a one-way exit's reverse comes back by Undo", LONG, async () => {
   const p = await book(390);
   const top = join(cart, 'areas/tidewater/rooms/cliff_top.json');
@@ -248,7 +247,7 @@ test("a one-way exit's reverse comes back by Undo", LONG, async () => {
   await p.close();
 });
 
-// Breaks (panel :548): palette New sending a kind the server does not know, or asking for a key;
+// Breaks: palette New sending a kind the server does not know, or asking for a key;
 // Delete sending another file or an unread `was`; any of their refusals hidden.
 test(
   'palette New and Delete send the starter and the selected file; refusals show',
@@ -298,7 +297,7 @@ async function remove(p: Page) {
   await compiled;
 }
 
-// Last: it deletes a file. Breaks (panel :592): a Delete only git brings back; no Undo chip after a
+// Last: it deletes a file. Breaks: a Delete only git brings back; no Undo chip after a
 // Delete (loka-hcnlh.88); a refused put-back (409) not shown.
 test('the Undo chip and Recent put back the file Delete removed', LONG, async () => {
   let p = await book(390); // mutate-skip: the phone width

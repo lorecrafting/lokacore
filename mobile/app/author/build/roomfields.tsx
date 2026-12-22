@@ -41,7 +41,7 @@ export const moveTo = (r: MapRoom) => (
   </View>
 );
 
-/** Join: an exit each free way to the typed room and back, any level, no layout (panel linkTo). */
+/** Join: an exit each free way to the typed room and back, any level, no layout. */
 export const joinTo = (r: MapRoom, rooms: MapRoom[]) => (
   <View key={`join:${r.key}`} style={row}>
     <TextInput

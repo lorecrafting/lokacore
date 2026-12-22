@@ -47,12 +47,6 @@ test('selecting a room shows its level; an unplaced or unknown key keeps the one
   assert.equal(map.levelOf(ROOMS, 'zz', 0), 0);
 });
 
-// Breaks: a map click selects a wrong kind, or the ref where the key belongs. (The panel's
-// hierarchy sync, shell.ts `places`, is panel-only and retired with the panel's import, 6.6b.)
-test('a room click selects the room by file, kind and key', () => {
-  assert.deepEqual(map.select(B), { file: 'areas/north/b.json', kind: 'room', key: 'b' });
-});
-
 // Breaks: a reciprocal pair draws twice, a one-way loses its arrow, a barrier set on the far side
 // or a hidden exit is lost, or up/down draw as lines.
 test('one line per reciprocal pair, one-way, barrier and hidden marked, up and down left out', () => {
@@ -84,24 +78,7 @@ test('one line per reciprocal pair, one-way, barrier and hidden marked, up and d
   ]);
 });
 
-// Breaks: rooms are not 64 px apart, a hull is not padded 12 px past its rooms, or the seventh area
-// reuses the first hue without a dash.
-test('one hull per area on the level, padded, hue by area index, dashed from the seventh', () => {
-  assert.deepEqual(map.hulls(LEVEL0, map.areas(ROOMS)), [
-    { area: 'north', x: -4, y: 8, w: 136, h: 48, hue: 1, dashed: false },
-    { area: 'south', x: 60, y: 72, w: 72, h: 48, hue: 2, dashed: false },
-  ]);
-  const seven = [0, 1, 2, 3, 4, 5, 6].map((i) => room(`k${i}`, `z${i}`, { x: i, y: 0, z: 0 }));
-  const h = map.hulls(seven, map.areas(seven));
-  assert.deepEqual([h[5].hue, h[5].dashed, h[6].hue, h[6].dashed], [6, false, 1, true]);
-  // an area with no room on the level draws no hull and keeps its hue's place
-  assert.deepEqual(map.hulls(map.onLevel(ROOMS, 1), ['a_empty', 'north']), [
-    { area: 'north', x: -4, y: 8, w: 72, h: 48, hue: 2, dashed: false },
-  ]);
-});
-
-// Breaks: labels show below zoom 1, the clip ignores the zoom or overflows the box, or a marked
-// room loses its full-key pill.
+// Breaks: labels show below zoom 1, or the clip ignores the zoom or overflows the box.
 test('labels: the key clipped to its box from zoom 1, none below', () => {
   assert.deepEqual(map.label('hut', 1), { text: 'hut' });
   assert.deepEqual(map.label('cells', 1), { text: 'cells' }); // exactly the five that fit
@@ -110,36 +87,22 @@ test('labels: the key clipped to its box from zoom 1, none below', () => {
   assert.equal(map.label('village_green', 0.5), undefined);
 });
 
-// Breaks (map rulings, minimum zoom): `0` leaves a level the slot fits only below 0.25 cut off, `-`
-// shrinks it past its fit or lifts a view under it, the floor lets a huge level vanish, or a level
-// that fits keeps no 0.25.
+// Breaks (map rulings, minimum zoom): `0` leaves a level the slot fits only below 0.25 cut off, or
+// `-` shrinks it past its fit or lifts a view under it.
 test('the map zooms out to fit the showcase level, and no further', () => {
   const b = { x0: 0, y0: 0, x1: 13 * map.M.cell, y1: 13 * map.M.cell }; // showcase level 0: 13 by 13 cells
-  const box = { w: 280, h: 184 };
-  const whole = map.fit(b, box, map.M.floor);
+  const whole = map.fit(b, { w: 280, h: 184 }, 0.1);
   assert.equal(whole.zoom, 184 / 832); // about 0.22
-  assert.equal(map.least(b, box), whole.zoom);
-  assert.deepEqual(map.zoomAt(whole, 1 / map.M.step, { x: 140, y: 92 }, map.least(b, box)), whole);
-  assert.equal(map.least(b, { w: 16, h: 16 }), map.M.floor);
+  assert.deepEqual(map.zoomAt(whole, 1 / map.M.step, { x: 140, y: 92 }, whole.zoom), whole);
   assert.equal(
     map.zoomAt({ ...whole, zoom: 0.15 }, 1 / map.M.step, { x: 0, y: 0 }, 0.25).zoom,
     0.15,
   );
-  assert.equal(map.least(map.bounds(LEVEL0), { w: 256, h: 128 }), map.M.min);
-});
-
-// Breaks: the pill repeats a whole in-box key (loka-vduxr.73), or a clipped, hidden or current
-// room's key loses its pill.
-test('pill: only where the box shows no whole key, and always on the current room', () => {
-  assert.equal(map.pill('hut', 1, false), false);
-  assert.equal(map.pill('village_green', 1, false), true); // clipped
-  assert.equal(map.pill('hut', 0.5, false), true); // no label below zoom 1
-  assert.equal(map.pill('hut', 1, true), true); // its box draws the pin
 });
 
 // Breaks: fit leaves the level off-centre or past the zoom limits, keep lets the level leave the
-// view, a cursor zoom drifts the point under the cursor, or follow-here moves a visible room.
-test('the view: fit, keep one cell in, zoom about the cursor, show an off-screen room', () => {
+// view, or a cursor zoom drifts the point under the cursor.
+test('the view: fit, keep one cell in, zoom about the cursor', () => {
   const b = map.bounds(LEVEL0);
   assert.deepEqual(map.fit(b, { w: 256, h: 128 }), { zoom: 1, x: 64, y: 0 });
   assert.deepEqual(map.fit(b, { w: 2000, h: 2000 }), { zoom: 3, x: 808, y: 808 });
@@ -164,19 +127,6 @@ test('the view: fit, keep one cell in, zoom about the cursor, show an off-screen
     zoom: 3,
     x: 0,
     y: 0,
-  });
-  const v = { zoom: 1, x: 0, y: 0 };
-  assert.equal(map.show(v, { w: 256, h: 128 }, { x: 1, y: 1, z: 0 }), v);
-  // a centre on any edge is on screen; off only past the right, or only past the bottom, is not
-  const edge = { zoom: 1, x: -32, y: -32 };
-  assert.equal(map.show(edge, { w: 256, h: 128 }, { x: 0, y: 0, z: 0 }), edge);
-  assert.equal(map.show(edge, { w: 256, h: 128 }, { x: 4, y: 2, z: 0 }), edge);
-  assert.notEqual(map.show(edge, { w: 256, h: 128 }, { x: 5, y: 0, z: 0 }), edge);
-  assert.notEqual(map.show(edge, { w: 256, h: 128 }, { x: 0, y: 3, z: 0 }), edge);
-  assert.deepEqual(map.show(v, { w: 256, h: 128 }, { x: 5, y: 5, z: 0 }), {
-    zoom: 1,
-    x: -224,
-    y: -288,
   });
 });
 
@@ -224,26 +174,11 @@ test('grow handles: every side with no exit and a free cell, up and down a level
   assert.deepEqual(map.grows(U, all), []);
 });
 
-// Breaks: a screen reader loses a room's exits or marks, or the footer shows a zero count.
-test("a room's accessible name and the footer's counts", () => {
+// Breaks: a screen reader loses a room's exits or marks.
+test("a room's accessible name", () => {
   assert.equal(
     map.name(B, { here: true, selected: true }),
     'b, B, north, level 0, exits: west to a, south to d, here, selected',
   );
   assert.equal(map.name(U, { unreached: true, locked: true }), 'u, U, unreached, behind a lock');
-  assert.equal(
-    map.footer(ROOMS, new Set([U.ref, D.ref]), new Set([C.ref])),
-    '5 rooms · 2 areas · 2 unreached · 1 behind lock · 1 unplaced',
-  );
-  assert.equal(map.footer([A], new Set(), new Set()), '1 room · 1 area');
-});
-
-// Breaks: a /story failure with no answer or vite's 502 replaces the map, or the watcher's own
-// refusal (its 500) keeps the stale map (loka-vduxr.76).
-test('a /story failure keeps the map unless the watcher refused', () => {
-  const failed = (status?: number) => Object.assign(new Error('x'), { status });
-  assert.deepEqual(
-    [undefined, 502, 504, 500].map((s) => map.kept(failed(s))),
-    [true, true, true, false],
-  );
 });

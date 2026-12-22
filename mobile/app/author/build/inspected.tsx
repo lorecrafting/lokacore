@@ -20,7 +20,7 @@ const head = (lines: ReactNode) => (
     {lines}
   </View>
 );
-/** A sheet's head, as the panel inspector's: `<name> (<kind>)` of the ref its file defines (a World
+/** A sheet's head: `<name> (<kind>)` of the ref its file defines (a World
  * file, its name: never a raw ref or a path, loka-hcnlh.131), how
  * many unwritten and diagnostics the last /story counted there, and unreached from the start. */
 export function inspected(
@@ -39,7 +39,7 @@ export function inspected(
         {blank}
       </>,
     );
-  // unwritten counts placeholders, as the Story rows do (storylist.ts), not the panel's todo entries
+  // unwritten counts placeholders, as the Story rows do (storylist.ts), not todo entries
   const todo = (ref && s.todo?.[ref]?.reduce((n, t) => n + t.placeholders.length, 0)) || 0;
   const diagnostics = (ref && s.diagnostics?.[ref]?.length) || 0;
   const off =

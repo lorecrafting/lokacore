@@ -1,4 +1,4 @@
-// The Build map's controls (map.tsx): its glyphs, and (slice 6.5b, the panel's mapsvg.tsx `keys`)
+// The Build map's controls (map.tsx): its glyphs, and (slice 6.5b)
 // its keys on the ground while it has the focus: an arrow selects the nearest room that way, Enter selects, Shift-Enter goes there,
 // PageUp and PageDown step levels, `+` `-` zoom by M.step and `0` fits. map.tsx hands in its acts.
 import { Pressable, Text } from 'react-native';

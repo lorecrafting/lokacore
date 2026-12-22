@@ -1,6 +1,6 @@
-// The shape of the balancing reports, free of node and the kernel so the author panel can compile
+// The shape of the balancing reports, free of node and the kernel so Build can compile
 // against it. `fights`, `pools` and `levels` are annotated with these types, so `tsc -p play` holds
-// the reports to them and the panel reads the real shape, not a copy of it.
+// the reports to them and Build reads the real shape, not a copy of it.
 export type Section<T> = { report: T } | { why: string };
 
 export type PoolsReport = {

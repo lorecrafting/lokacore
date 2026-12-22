@@ -7,9 +7,6 @@ type Obj = Record<string, unknown>;
 const has = (o: Obj, f: string) => Object.hasOwn(o, f);
 const choicesOf = (doc: Obj) => (doc.choices ?? {}) as Record<string, Obj>;
 
-/** The badges a folded choice shows: what gates or charges taking it. */
-export const BADGES = ['policy', 'once', 'accept', 'hand_over', 'payment'];
-
 // a .scene choice's slug is its words (loka-vduxr.51); links, story points, reactions and saves name
 // the key, so it is never renamed: one line under the greyed Rename (builder UX audit F7.3)
 export const RENAME = 'Saves and links name it by its key; add a choice instead.';
@@ -77,9 +74,6 @@ function refusals(doc: Obj, hidden: string[]): string[] {
   if (teaches(doc, hidden) && named) why.push(`a dialogue with a ${named} teaches no hidden skill`);
   return why;
 }
-
-/** Why the dialogue `doc` would not compile for what its choices hold; undefined when it would. */
-export const refuseChoices = (doc: Obj, hidden: string[] = []) => refusals(doc, hidden)[0];
 
 /** The first refusal `after` has that `before` has not: a dialogue already broken stays editable. */
 export function refuseNew(before: Obj, after: Obj, hidden: string[] = []): string | undefined {

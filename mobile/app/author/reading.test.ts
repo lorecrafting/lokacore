@@ -156,7 +156,7 @@ test('Step after a move lists exactly the facts it changed and the rule that loo
 });
 
 // Break: the answer's whole report dropped (only its lines kept), the fold drawn open before a press,
-// or the press not shutting it again (the panel's "Full report" <details>).
+// or the press not shutting it again.
 test('Why folds the whole report under its lines, shut until pressed and on each answer', async () => {
   at(1, false);
   const told = {
@@ -177,7 +177,7 @@ test('Why folds the whole report under its lines, shut until pressed and on each
 });
 
 // Break: a rule that looked drawn as plain words when the last /story named its file (no way to its
-// sheet, the panel's select), the wrong rule's file opened, or its verdict losing its red.
+// sheet), the wrong rule's file opened, or its verdict losing its red.
 test('Step: a rule that looked opens its sheet; its verdict keeps its tone', async (t) => {
   build.updated((at(7, true), { kind: 'pulse' }) as never);
   known.files = {

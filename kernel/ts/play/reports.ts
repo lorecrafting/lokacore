@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { artifactBytes } from './compiled.ts';
 import type { Fights, FightsReport, LevelRows, Numbers, PoolsReport, Section } from './numbers.ts';
 
-// The panel waits this long per report: fight.ts --seeds 8 took 46 s on the showcase (M1, loka-wfrgk.79).
+// Build waits this long per report: fight.ts --seeds 8 took 46 s on the showcase (M1, loka-wfrgk.79).
 const OPTS = { maxBuffer: 256 * 1024 * 1024, killSignal: 'SIGKILL' } as const;
 
 /** A report in a child, so a slow cartridge blocks no other route and is killed at the limit. */
@@ -30,7 +30,7 @@ export const limited = <T>(args: string[], seconds: number) =>
     });
   });
 
-const SECONDS = 90; // the panel waits this long per report: fight.ts --seeds 8 took 46 s on the showcase (M1, loka-wfrgk.79); mutate-skip: a measured limit
+const SECONDS = 90; // Build waits this long per report: fight.ts --seeds 8 took 46 s on the showcase (M1, loka-wfrgk.79); mutate-skip: a measured limit
 
 export async function numbers(
   artifact: string,

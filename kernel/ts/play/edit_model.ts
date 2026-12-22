@@ -1,6 +1,6 @@
 // The editor's edit model (docs/rnd/gui-editor-design-2026-11-04.md §11): path ops on a parsed
-// source file and the ops that undo them (the kind schema's verdict is edit_validator.ts). Pure,
-// browser-safe and dependency-free: write.ts applies ops for `POST /change`, the author panel's
+// source file and the ops that undo them. Pure,
+// browser-safe and dependency-free: write.ts applies ops for `POST /change`, Build's
 // cards build them.
 
 export type Step = string | number;

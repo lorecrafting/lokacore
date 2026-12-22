@@ -1,5 +1,5 @@
-// Delete (POST /delete; in-game-builder-mode §4.9): shared by the panel's palette and the builder's
-// sheet foot, over the same Io as the map's edits. Tested from kernel/ts/test/author_drop.test.ts.
+// Delete (POST /delete; in-game-builder-mode §4.9): the sheet foot's
+// Delete, over the same Io as the map's edits. Tested from kernel/ts/test/author_drop.test.ts.
 import type { Io } from './mapedit.ts';
 
 /** Deletes `key`'s file, or its row of a root file. A delete that takes other files (a return leg,
