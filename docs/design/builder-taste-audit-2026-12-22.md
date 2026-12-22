@@ -3,7 +3,7 @@
 Would a person with good taste enjoy using Build, and what would make it feel designed? (loka-hcnlh.182.)
 Walked at 390x844 with touch and at 1440x900 on a small test world. What Build can and cannot do is in the
 [2026-12-21 audit](builder-ux-audit-2026-12-21.md); its open rows (loka-hcnlh.174, .175, .176, .91) are not
-repeated here. Nothing on this page is decided: the owner picks.
+repeated here. **The owner picked direction A** (2026-12-22): [its design](build-open-page.md).
 
 **The pictures:** [today and the three directions, side by side](builder-taste-audit-2026-12-22.html), phone and
 desktop, at five moments. One file, no outside requests: open it in a browser.
@@ -75,42 +75,14 @@ capitals. A better dress fixes the red and the crowding. It does not fix the for
 Done alone, this answers faults 3, 7, 10 and 11, and softens 9. It leaves 1, 2, 4, 5 and 6: Build would look
 designed and still work like a form.
 
-## Direction A: the open page (recommended)
+## Direction A: the open page (recommended, and picked)
 
 **In Build, the page shows its own parts, and each part opens under its own line.** What Talk does today, for
-the whole room.
+the whole room. The owner picked it on 2026-12-22; its design, the living world and its slices included, is
+[Build: the open page](build-open-page.md).
 
-- **Moving about.** One row, always the same: `Page`, `Map`, `Index`, `Checks 3`, and `Undo` at the right end.
-  On the phone each is a full screen, never half of one. `Page` is home and keeps its place.
-- **The page.** The room as the player reads it. Under it, in one author's hand (small, dim, a thin dashed rule
-  at the left, as Build marks its lines today): a dashed line to add someone or something; the ways out as a small
-  cross with the names of the rooms, an empty side dashed; last and dim, `About this room` (area, what points here,
-  delete, source). The page's own lines (*A person is here.*) are the list of who is here; it is not said twice. The
-  cross stands where the [small map](../system/book-ui.md#minimap-map-and-presentation-controls) stands, only while
-  Build is on, and keeps its gesture: drag from the centre to walk. An open side also says `Go there`.
-- **Editing.** Tap a side: it opens under the cross, with its door, lock, one-way, remove. Tap an empty side:
-  a new room, or pick one by name. Tap a person: their name, their words, where they stand, conversation, shop.
-  What is open is said in sentences with the changeable words underlined, not in fields. One thing is
-  open at a time; opening another closes it.
-- **Checks.** A missing line opens the page at that line, with `1 of 6 · Next` above the keyboard to go through them
-  one after another. On the desktop the list stays in the pane.
-- **Index.** One list of names under one search field: places, people and things, talk, rules, the world. It
-  replaces Contents, Story, Find and Recent, and is the palette on the phone. `New…` stands at the end of each group.
-- **What has no line in the Book** (a rule, a quest, a resource, a cutscene's order) opens from the Index as a full
-  page on the phone and in the side pane on the desktop. It keeps today's sheet, dressed and at full height, not a
-  new screen: this part of Build stays closest to a form.
-- **Desktop.** The page stands at the left and never moves. One pane at its right: Map, Index or Checks.
-- **Replaces:** the Room, Person and Item sheets; the strip's order and `Add`; the pencil on the title; the
-  Notebook column beside a docked sheet; the small map at the foot of the page, in Build only.
-  Rulings: R&D design §1 ("everything a thing owns lives on its sheet",
-  "nothing on the page is a chip"), §9 decision 4 (hidden data in the sheet's head), and the wide layout half of
-  §10 ruling 7; in [book-ui.md, Author mode](../system/book-ui.md#author-mode-dev-only) the bullets Add, Two
-  layouts, Wide layout, Title pencil, Room sheet, Room sheet edits, Add here, Name pencil, Person and Item sheets.
-- **Cost: 8 slices.** The dress (2); ways out on the page; people and things open in place; `About this room` and
-  the Room sheet's end; Index; Checks; the desktop's two halves. After each one Build still works, and the owner
-  can stop after any.
-- **Risk.** The page shows more than the player sees. The author's hand and one tap on `Build` answer that: off,
-  the page is the player's. A busy room gets long; that is why only one part is open at a time.
+**Cost** as judged here: 8 slices, for the place half only. B's 11 and C's 9 count about the same half, so the three
+compare; none of them holds quests, rules, days and fights, which A's design now does.
 
 ## Direction B: the back of the leaf
 
