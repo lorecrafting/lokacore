@@ -64,7 +64,7 @@ beforeEach(() => {
   [posts, opens, refuse, read] = [[], [], false, new Set(['npcs/hen.json', 'items/cup.json'])];
   give({
     game: {
-      view: () => ({ view: { entities: [{ id: 'e1' }, { id: 'e2' }, { id: 'e3' }] } }) as never,
+      view: () => ({}) as never,
       text: () => undefined,
       entityIds: () => ({
         [HEN]: 'e1',
@@ -126,8 +126,8 @@ test('a pencil opens its person or item in place, one at a time with the exits',
   assert.deepEqual(labels(), ['Add a person or item']);
 });
 
-// Breaks: a pencil on what no file here makes (the player), or on a thing not in this room.
-test('only what the story defines and the room holds has a pencil', () => {
+// Breaks: a pencil on what no file here makes: the player, or a thing the compiled game lacks.
+test('only what the story defines has a pencil', () => {
   assert.deepEqual(
     ['e1', 'e2', 'e3', 'e4'].map((id) => !!after(id)),
     [true, true, false, false],

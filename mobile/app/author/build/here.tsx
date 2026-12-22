@@ -24,8 +24,7 @@ export function after(id: string): ReactNode {
   const room = known.here();
   const ref = Object.entries(given?.game.entityIds() ?? {}).find(([, e]) => e === id)?.[0];
   const [, thing] = /:((?:npc|item)\/\w+)$/.exec(ref ?? '') ?? [];
-  if (!room || !thing || !given!.game.view().view.entities.some((e) => e.id === id))
-    return undefined;
+  if (!room || !thing) return undefined;
   const one = `${room}:${thing.replace('/', ':')}`;
   const [kind, key] = thing.split('/') as [Kind, string];
   return compiledOf(kind, key)
