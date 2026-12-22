@@ -88,7 +88,13 @@ test('a reload brings the sheet back where it was scrolled', LONG, async () => {
   await sheet(p)
     .getByText(/unwritten ·/)
     .waitFor();
-  await p.waitForFunction(`(${top})()?.scrollTop === 300`, undefined, { timeout: 15_000 });
+  await p
+    .waitForFunction(`(${top})()?.scrollTop === 300`, undefined, { timeout: 15_000 })
+    .catch(async () => {
+      const at = `(${top})() ?? {}`;
+      const now = `(({ scrollTop, scrollHeight, clientHeight, innerText }) => [scrollTop, scrollHeight, clientHeight, innerText])(${at})`;
+      throw new Error(`not back at 300: ${JSON.stringify(await p.evaluate(now))}`);
+    });
   await p.close();
 });
 
