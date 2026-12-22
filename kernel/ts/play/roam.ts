@@ -17,7 +17,7 @@ import { marked } from './coverage.ts';
 import { roamBytes, shrinkSteps } from './walk.ts';
 
 // The CLI and the test both read the walk's verdict rules from here: roam.ts is this tool's public face.
-export { verdictOf, type Verdict } from './walk.ts';
+export { verdictOf } from './walk.ts';
 
 /** A cartridge directory roamed: the report the CLI prints, with each break's steps (not written to
  * disk — the CLI does that). Exported for kernel/ts/test/roam.test.ts. */
