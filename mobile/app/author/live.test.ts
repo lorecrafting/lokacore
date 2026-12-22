@@ -1,6 +1,7 @@
 // The author stream's client (live.ts): a page that missed its reload.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { hold } from './build/hold.ts';
 import { behind } from './live.ts';
 
 const page = (tried = new Map<string, string>()) => {
@@ -47,4 +48,23 @@ test('it waits out a Hold, and drops an artifact since replaced', () => {
   back.hear({ sha256: 'a' });
   back.wait();
   assert.equal(back.reloads(), 0);
+});
+
+// Breaks: hold.ts not handing back its request, so a release still unanswered as the page goes counts as
+// answered, no beacon is sent, and the Hold stays on.
+test('a page going with its release unanswered sends it again as a beacon', async () => {
+  const [fetched, beacon] = [globalThis.fetch, navigator.sendBeacon];
+  const beacons: string[] = [];
+  globalThis.fetch = () => new Promise(() => {}); // never answers
+  Object.assign(navigator, { sendBeacon: (_: string, body: string) => !!beacons.push(body) });
+  try {
+    hold.write(true);
+    hold.write(false);
+    await new Promise((r) => setTimeout(r));
+    hold.leave();
+  } finally {
+    globalThis.fetch = fetched;
+    Object.assign(navigator, { sendBeacon: beacon });
+  }
+  assert.deepEqual(beacons, ['{"on":false}']);
 });

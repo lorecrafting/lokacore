@@ -16,7 +16,7 @@ import { ink, inRow } from './build.ts';
 import { journaled } from './page.ts';
 import type { Hooks } from './field.tsx';
 import { focusing, id, type At } from './formwrite.ts';
-import { hold } from './hold.ts';
+import { hold, question } from './hold.ts';
 import { referredBy } from './find.tsx';
 import { stem } from './refs.ts';
 import { act, greyed, pressing } from './sheet.tsx';
@@ -248,7 +248,7 @@ export const dropIn = (key: string, file: string | undefined, shut: string) =>
   run(async () => {
     if (!file) return WORDS.noFile(key);
     const ask = (files: string[]) =>
-      new Promise<boolean>((answer) => ((asking = { key: shut, files, answer }), after()));
+      question((answer) => ((asking = { key: shut, files, answer }), after()));
     let yes = true;
     let also: string[] = []; // the other files the delete takes, once asked
     let id: number | undefined; // the delete's journal id: the Undo chip puts it back as Recent does
