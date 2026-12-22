@@ -14,6 +14,7 @@ await import('./build/Build.tsx'); // the app's registration of the def: sheet
 const { WORDS } = await import('./build/sentence.tsx');
 const PICK = (await import('./build/sentencepick.tsx')).WORDS;
 const { opened: openPickers } = await import('./build/formwrite.ts');
+const { asRule } = await import('./build/order.ts');
 
 const root = new URL('../../../', import.meta.url);
 const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'));
@@ -239,6 +240,34 @@ test('a group two deep folds to its first line and a count', async () => {
   assert.ok(!s.said(['when']).includes('it is dark here'));
   await s.press(WORDS.more(2));
   assert.ok(s.said(['when']).includes('it is dark here'));
+  // the fold keeps its first line, and counts none of a group beside it
+  const pair = (a: object) => ({ op: 'any', items: [a, HAS] });
+  const inner = { op: 'all', items: [HAS, pair({ op: 'light_off' }), pair(HERE)] };
+  const sides = { op: 'any', items: [HERE, inner] };
+  const t = await opened('reactions', { on: { event: 'clock_hour' }, when: sides, steps: [] });
+  assert.ok(t.said(['when']).includes('it is dark here'), t.said(['when']));
+  assert.ok(t.button(WORDS.more(1), 1) && !t.button(WORDS.more(1), 2), t.said(['when']));
+});
+
+// Breaks: a group's head shut under a press, showing the other of All and One as chosen, or a pick writing neither.
+test('a group’s head says which it is and is changed', async () => {
+  const when = { op: 'any', items: [HERE, HAS] };
+  const s = await opened('reactions', { on: { event: 'clock_hour' }, when, steps: [] });
+  assert.equal(s.button(WORDS.all), undefined, 'shut until pressed');
+  await s.press('one of these:');
+  const on = (l: string) => s.button(l)?.props.accessibilityState?.selected;
+  assert.deepEqual([on(WORDS.all), on(WORDS.any)], [false, true]);
+  assert.deepEqual(await s.press(WORDS.all), [
+    { path: ['when'], value: { op: 'all', items: [HERE, HAS] } },
+  ]);
+  const not = { op: 'not', item: when };
+  const t = await opened('reactions', { on: { event: 'clock_hour' }, when: not, steps: [] });
+  assert.ok(t.said(['when']).includes('none of these:'), t.said(['when']));
+});
+
+// Breaks: a rule's parts out of the order it is said in, or its `Only if` gone while it has none.
+test('a rule’s fields come as it is said, only if always among them', () => {
+  assert.deepEqual(asRule(['zone', 'steps', 'on']), ['on', 'when', 'steps', 'zone']);
 });
 
 // Breaks: a conversation's step offering whose fact it sets, which its compiler refuses (steps.ex @ops).
@@ -335,6 +364,11 @@ test('a rule that runs later is offered no part that reads its event', async () 
   assert.deepEqual(await offers({ after: 60 }), [false, false]);
   const wait = [{ op: 'wait', seconds: 5 }, ...steps];
   assert.deepEqual(await offers({ steps: wait }), [false, false]);
+  // a condition whose one other `who` is the event's
+  const hp = { op: 'resource_compare', resource: 'hp', at_least: 5 };
+  const s = await opened('reactions', { on: { event: 'clock_hour' }, when: hp, steps, after: 60 });
+  await s.press('the player');
+  assert.ok(!s.button('the one it is about') && s.said(['when']).includes(PICK.alone));
 });
 
 // Breaks: a rule kept in an area's one file read as no rule: no Always, or every step offered it.
@@ -384,4 +418,8 @@ test('a new verb is whole, or asks for what it lacks', async () => {
   await s.press(WORDS.and);
   await s.press('it has been … or more since …');
   assert.ok(asks(['when', 'items', 1]), [...openPickers].join());
+  // the sky's moon, weather, season or tide: one of them, so all are there to pick
+  await s.press('the player has');
+  await s.press('it is …');
+  assert.ok(openPickers.has(`say ${s.file}:["when"] `), [...openPickers].join());
 });

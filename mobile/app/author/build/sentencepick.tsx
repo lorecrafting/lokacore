@@ -46,6 +46,7 @@ export const WORDS = {
   no: 'no',
   // a rule that runs later (waits.ex: it reads no event)
   late: 'After a wait, a rule cannot move anyone or anything, change a quest or a door, stop spawns, restock, trigger an event or end the conversation.',
+  alone: 'After a wait, it can only be the player.', // its event, and whoever that was about, are gone
   // a part a sentence may still take
   part: {
     npc: 'a person',
@@ -135,6 +136,13 @@ function offers(l: Leaf, asked: string) {
   });
   return { groups, tags, now, reads };
 }
+/** The picker of the part a new line needs and nothing could fill; of a set, its verb's: the parts it may take. */
+function lacking(l: Leaf, next: Obj) {
+  const lacks = (k: string) => next[k] === undefined;
+  const [, need, set] = propsOf({ ...l, v: next });
+  const f = need.find(lacks) ?? (set.length && set.every(lacks) ? '' : undefined);
+  return f === undefined ? f : wordKey(l.at, l.added ?? l.path, f);
+}
 /** The verb's picker: every condition, event or step the compiler takes here, by group, as it would read. */
 export function verbs(l: Leaf) {
   const key = wordKey(l.at, l.path);
@@ -144,10 +152,7 @@ export function verbs(l: Leaf) {
     if (tags.indexOf(op) === now) return openOnly();
     const next = start(l, tags.indexOf(op));
     drafts.delete(key);
-    // a part it needs and nothing could fill is asked for at once
-    const need = (l.branches[tags.indexOf(op)]!.required ?? []) as string[];
-    const f = need.find((k) => next[k] === undefined);
-    done(l.put(next) as Promise<boolean> | undefined, f && wordKey(l.at, l.added ?? l.path, f));
+    done(l.put(next) as Promise<boolean> | undefined, lacking(l, next));
   };
   return (
     <View key={`verbs ${key}`} style={{ paddingLeft: space.md }}>
@@ -159,7 +164,7 @@ export function verbs(l: Leaf) {
         value={drafts.get(key) ?? ''}
         onChangeText={(t) => (drafts.set(key, t), known.redraw())}
       />
-      {l.kind === 'then' && l.late ? <Text style={NOTE}>{WORDS.late}</Text> : null}
+      {l.kind === 'then' && l.late ? noted(WORDS.late) : null}
       {groups.map(([title, its]) =>
         its.length ? (
           <View key={title}>
@@ -170,36 +175,35 @@ export function verbs(l: Leaf) {
           </View>
         ) : null,
       )}
-      {groups.every(([, its]) => !its.length) ? <Text style={NOTE}>{WORDS.none}</Text> : null}
+      {groups.every(([, its]) => !its.length) ? noted(WORDS.none) : null}
     </View>
   );
 }
-const NOTE = { ...type.small, color: ink('dim') };
+const noted = (words: string) => <Text style={{ ...type.small, color: ink('dim') }}>{words}</Text>;
 
 const propsOf = (l: Leaf) => {
   const b = l.branches[branchOf(l.branches, l.v)] ?? {};
-  return [(b.properties ?? {}) as Record<string, Obj>, (b.required ?? []) as string[]] as const;
-};
-
-/** The fields of which the branch must hold exactly one: none of them may be left open. */
-const oneOf = (l: Leaf) => {
-  const b = l.branches[branchOf(l.branches, l.v)];
-  const all = (b?.allOf ?? []) as { oneOf?: { required: string[] }[] }[];
-  return all.flatMap((a) => a.oneOf ?? []).flatMap((o) => o.required);
+  const all = (b.allOf ?? []) as { oneOf?: { required: string[] }[] }[];
+  const one = all.flatMap((a) => a.oneOf?.flatMap((o) => o.required) ?? []); // of which it holds exactly one
+  return [
+    (b.properties ?? {}) as Record<string, Obj>,
+    (b.required ?? []) as string[],
+    one,
+  ] as const;
 };
 /** The values a closed field takes; undefined for any other. */
 function closed(node: Obj | undefined, value: unknown, at: At, late = false) {
   const [s] = shapeOf(node, value, at.defs, at.seen);
   // run later, the event and whoever it was about are gone (delayed.ex `subjective`, waits.ex `subjects`)
-  if (s.as === 'enum') return s.options.filter((o) => !(late && o === 'subject') || o === value);
-  if (s.as === 'const') return [s.value];
+  const list = s.as === 'enum' ? s.options : s.as === 'const' ? [s.value] : undefined;
+  if (list) return list.filter((o) => !(late && o === 'subject') || o === value);
   return s.as === 'scalar' && s.type === 'boolean' ? [true, false] : undefined;
 }
 
 /** One field of the line: a closed list in words, a fact's value, else the form's own field (a definition's
  * search, a number, a word). One of a set takes the others away in the same write. */
 export function wordField(l: Leaf, f: string) {
-  const [props, need] = propsOf(l);
+  const [props, need, one] = propsOf(l);
   const path = [...l.path, f];
   const value = l.v[f];
   const gone = ousted(l.v, f).map((k) => ({ path: [...l.path, k], delete: true as const }));
@@ -211,11 +215,13 @@ export function wordField(l: Leaf, f: string) {
     l.not,
   );
   const open = without.find((p) => p.field === f)?.text ?? WORDS.drop; // *anyone*, *any room*
-  const free = value !== undefined && !need.includes(f) && !oneOf(l).includes(f);
+  const free = value !== undefined && !need.includes(f) && !one.includes(f);
   return (
     <View key={`field ${f}`} style={{ paddingLeft: space.md }}>
       {list
-        ? picks(l, path, at, list)
+        ? list.length
+          ? picks(l, path, at, list)
+          : noted(WORDS.alone)
         : f === 'equals' || f === 'value'
           ? factValue(l, path, at)
           : field(at, path, props[f], value)}

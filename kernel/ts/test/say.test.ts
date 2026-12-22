@@ -6,6 +6,7 @@ import {
   ALWAYS,
   GROUPS,
   joined,
+  joinedAt,
   lines,
   ONE_OF,
   OPEN,
@@ -166,10 +167,58 @@ test('a line is removed, joined and turned round', () => {
   assert.deepEqual(joined(ALWAYS, 'any', item('a')), item('a'));
   assert.deepEqual(joined(both, 'any', item('c')).items, [item('a'), item('b'), item('c')]);
   assert.deepEqual(joined(both, 'all', item('c')), { op: 'all', items: [both, item('c')] });
+  // Breaks: the line added looked for where another stands, so its picker opens on the wrong one
+  const c = item('c');
+  for (const [root, op, path] of [
+    [undefined, 'all', []],
+    [item('a'), 'all', []],
+    [both, 'any', []],
+    [both, 'all', []],
+    [nested, 'any', ['items', 1, 'item']],
+  ] as [Obj | undefined, 'all' | 'any', (string | number)[]][]) {
+    const found = joinedAt(root, op, path).reduce((v: any, k) => v[k], joined(root, op, c, path));
+    assert.equal(found, c, `${op} ${path.join()}`);
+  }
   const once = turned(both, ['items', 1]);
   assert.deepEqual(once.items, [item('a'), { op: 'not', item: item('b') }]);
   assert.deepEqual(turned(once, ['items', 1]), both);
   assert.deepEqual(both.items, [item('a'), item('b')], 'the condition read is not changed');
+});
+
+// Breaks: a time said in seconds or a wrong unit, an hour said as a bare number, a loss said as a gain, `1 times`, or
+// a kind of damage taken for a person's name.
+test('numbers, times and amounts read as an author says them', () => {
+  const met = (at_least: number) => text({ op: 'time_since', fact: 'met', at_least });
+  assert.equal(met(60), 'it has been 1 minute or more since met');
+  assert.equal(met(7200), 'it has been 2 hours or more since met');
+  assert.equal(met(61), 'it has been 61 seconds or more since met');
+  assert.equal(met(0), 'it has been 0 seconds or more since met');
+  const reads: [Obj, string][] = [
+    [
+      { op: 'visited_count', room: 'x', at_least: 1 },
+      'the player has been in Old Bram 1 time or more',
+    ],
+    [{ op: 'time_window', from: 6, to: 21 }, 'it is between 6:00 and 21:00'],
+    [
+      { op: 'resource_compare', resource: 'hp', at_least_percent: 50 },
+      'the player has 50% of full hp or more',
+    ],
+    [{ event: 'level_reached', level: 3 }, 'the player reaches level 3'],
+    [{ op: 'fact.adjust', fact: 'gold', amount: -2 }, 'subtract 2 from gold'],
+    [{ op: 'fact.adjust', fact: 'gold', amount: 0 }, 'add 0 to gold'],
+    [{ op: 'fact.adjust', fact: 'gold' }, 'add … to gold'],
+    [{ op: 'fact.assign', fact: 'gold', value: -2 }, 'set gold to -2'],
+    [{ op: 'fact_at_least', fact: 'mood', at_least: -3 }, 'mood is -3 or more'],
+    [{ op: 'status_active', status: 'wet', subject: 'subject' }, 'the one it is about has wet'],
+    [{ op: 'damage', kind: 'x', amount: 3, npc: 'x' }, 'deal 3 x damage to Old Bram'],
+    [
+      { op: 'entitlement', fact: 'deed', escrow: { quantity: 2, items: ['plank', 'x'] } },
+      'a right to use, kept as deed, paid with 2 plank or Old Bram',
+    ],
+    [{ op: 'event.emit', event: 'bell_rung' }, 'trigger bell rung'],
+  ];
+  for (const [v, words] of reads) assert.equal(text(v), words);
+  assert.equal(lines({ op: 'not' }, name).length, 1, 'a not with nothing in it is still drawn');
 });
 
 // Breaks: a second scope written beside the first, which the compiler refuses; a co_present's tag taken by itself.

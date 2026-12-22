@@ -45,9 +45,7 @@ export function worded(
     if (tag === 'visited_count') return count(value, 'time');
     if (field === 'at_least_percent') return `${value}%`;
     if (field === 'level') return `level ${value}`;
-    return String(
-      ['amount', 'by'].includes(field) && tag !== 'fact.assign' ? Math.abs(value) : value,
-    );
+    return String(['amount', 'by'].includes(field) ? Math.abs(value) : value); // `add` and `subtract` say its sign
   }
   if (field === 'escrow' && plain(value)) {
     const items = (value.items as unknown[] | undefined) ?? [];
