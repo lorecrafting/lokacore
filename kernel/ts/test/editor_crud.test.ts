@@ -51,6 +51,8 @@ const GAPS: Record<string, string> = {
   'treatment:reverie delete': 'loka-wfrgk.86.1',
   // Build writes the seed before the author's pick, so the compiler refuses it until then
   'quests.offer edit': 'awaits its target (quests.ex:63-66)',
+  'npcs.locks edit': 'an empty object, awaits its `get`',
+  'statuses.perception edit': 'an empty object, awaits its `sight` or `hearing`',
 };
 
 const dir = realpathSync(mkdtempSync(join(tmpdir(), 'loka-crud-')));
@@ -215,7 +217,9 @@ test('every field a card draws takes its add-menu value through /change and comp
           if (reds.length > before) reds.length = before;
           else reds.push(`${k}.${f} edit: compiles now, drop its GAPS row (${gap})`);
         }
-        if (reds.length > before || gap) await post('/undo', { id: r.told.id }); // the next field starts green
+        // the next field starts green, and without an empty object (`disposition` bars `spawn_template`, combat.ex:100)
+        if (reds.length > before || gap || JSON.stringify(edited[f]) === '{}')
+          await post('/undo', { id: r.told.id });
       }
       rmSync(at.src, { recursive: true });
     }
