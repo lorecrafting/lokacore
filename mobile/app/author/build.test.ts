@@ -311,7 +311,7 @@ test('Checks lists refusals, unconfirmed and unwritten lines; the badge counts e
   };
   assert.deepEqual(checks(m), [
     { label: 'world/loft.md: exits.north: no such room', file: 'world/loft.md' },
-    { label: 'cartridge: no start room' },
+    { label: 'world: no start room' },
     { label: 'room.loft.title: not confirmed', key: 'room.loft.title' },
     {
       label: 'room.cellar.description: unwritten',

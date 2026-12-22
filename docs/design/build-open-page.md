@@ -17,7 +17,7 @@ replaces.
 6. [Seeing the world alive](#seeing-the-world-alive)
 7. [A large world](#a-large-world)
 8. [Coverage](#coverage), [what no author can reach](#what-no-author-can-reach)
-9. [Slices](#slices), [rulings replaced](#rulings-replaced), [open questions](#answered-by-the-owner-2026-12-22)
+9. [Slices](#slices), [rulings replaced](#rulings-replaced), [the owner's answers](#answered-by-the-owner-2026-12-22)
 
 ## In one page
 

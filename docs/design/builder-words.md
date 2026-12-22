@@ -67,8 +67,8 @@ One word per concept in every builder file:
 Audit F2.2, F8.2, F8.3, F12.1 (`builder-ux-audit-2026-12-02.md`). Agent-written; the designer
 approves the book-ui.md Checks text.
 
-- A Checks refusal row reads `<file>: <field> <key>: <words>`. `<file>` drops `.json`
-  (`npcs/smith`). `<field>` is the sheets' breadcrumb, with lists counted from 1
+- A Checks refusal row reads `<name>: <field> <key>: <words>`. `<name>` is the thing's, with its key when
+  another of its kind has the same; `world` when no file is at fault. `<field>` is the sheets' breadcrumb, with lists counted from 1
   (`shop › offers › 1 › items › 2`). `<key>` is the text that field holds, in backticks, when it
   holds text (`` `iron_nail` ``). Each part is left out when there is none.
 - `<words>` are the compiler's words without the schema-path sentence (`The full shape is in

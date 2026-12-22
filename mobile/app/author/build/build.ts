@@ -162,7 +162,7 @@ export function checks(
     ...((m.diagnostics ?? []) as Diagnostic[]).map((d) => {
       const at = d.rel ? steps(d.path ?? '', d.rel) : undefined; // none: not a field under the file
       return {
-        label: [d.rel ? thing(d.rel) : 'cartridge', field(d), plain(d.words)]
+        label: [d.rel ? thing(d.rel) : 'world', field(d), plain(d.words)]
           .filter(Boolean)
           .join(': '),
         ...(d.rel && { file: d.rel }),
