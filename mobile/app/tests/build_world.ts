@@ -133,6 +133,8 @@ test('a lock lands whole with its key, compiles, and Undo takes all of it back',
     () => !has('barriers/barrier_1.json') && !has('items/barrier_1_key.json') && !faces().join(''),
     'Undo took the lock back',
   );
+  // the page too: its key is gone from the room, though this build came while the page loaded the last
+  await button('Unwritten name, open').waitFor({ state: 'hidden', timeout: 30_000 });
   await shut();
 });
 

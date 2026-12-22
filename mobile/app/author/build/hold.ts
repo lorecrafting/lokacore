@@ -15,3 +15,8 @@ export const hold = autoHold(
   () => navigator.sendBeacon('/__author/hold', JSON.stringify({ on: false })),
   (release) => setTimeout(release),
 );
+/** A question asked within a gesture: compiles must not wait while the author thinks. */
+export function question(ask: (answer: (yes: boolean) => void) => void) {
+  hold.write(false);
+  return new Promise<boolean>(ask).finally(() => hold.write(true));
+}

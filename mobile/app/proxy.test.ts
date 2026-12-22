@@ -99,3 +99,21 @@ test('a page that goes ends its stream at the author server', async (t) => {
   const late = new Promise((done) => setTimeout(done, 2000, 'still open'));
   assert.equal(await Promise.race([over, late]), 'ended');
 });
+
+// Breaks: the same for a page gone before the author server answered: the answer's own close came first.
+test('a page that goes before its stream answers ends it too', async (t) => {
+  let ended = () => {};
+  const over = new Promise<string>((done) => (ended = () => done('ended')));
+  const author = createServer((req, res) => {
+    req.on('close', ended);
+    page.destroy();
+    setTimeout(() => res.writeHead(200).write('data'), 200);
+  });
+  const server = proxy({ metroPort: 1, authorPort: await listen(author) });
+  const port = await listen(server);
+  t.after(() => [server, author].forEach((s) => (s.closeAllConnections(), s.close())));
+  const page = request({ port, path: '/__author/events', agent: false });
+  page.on('error', () => {}).end();
+  const late = new Promise((done) => setTimeout(done, 2000, 'still open'));
+  assert.equal(await Promise.race([over, late]), 'ended');
+});

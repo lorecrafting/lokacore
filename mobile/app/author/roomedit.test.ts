@@ -1,4 +1,4 @@
-// size: allow 662, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
+// size: allow 667, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
 // The Room sheet's edits (author/build/roomedit.tsx; design §7, slice 2.1): which press sends which
 // write-route calls over the builder's api. The gestures' own rules are mapedit's
 // (kernel/ts/test/author_mapedit.test.ts) and drop's (author_drop.test.ts).
@@ -140,8 +140,10 @@ test('＋ grows a new room on a free side only; One-way and Delete reach their o
 // Breaks: a gesture of several writes sent with no Hold, or released before its last: in a small world
 // the first write's compile reloads the page and cuts the rest (a lock on one side of its door).
 test('a gesture holds compiles from before its first write until after its last', async () => {
-  const s = await opened(); // its /new and /change answers
+  const asks = { set: [{ file: 'rooms/loft.json', sha256: 'L' }] };
+  const s = await opened((path, b) => (path === '/delete' ? [409, asks] : made(path, b)));
   const asked: string[] = [];
+  const [on, off] = [true, false].map((o) => `/__author/hold {"on":${o}}`);
   const real = globalThis.fetch;
   globalThis.fetch = (async (url: string, sent: { body: string }) => {
     asked.push(`${url} ${sent.body} after ${s.posts.length} writes`);
@@ -150,13 +152,16 @@ test('a gesture holds compiles from before its first write until after its last'
   try {
     await s.press('One-way');
     await settle();
+    await s.press('Delete hall'); // asks: compiles go on while the author thinks
+    await settle();
+    assert.deepEqual(asked.splice(2), [`${on} after 1 writes`, `${off} after 2 writes`]);
+    await s.press('Cancel');
+    await settle();
+    assert.deepEqual(asked.splice(2), [`${on} after 2 writes`, `${off} after 2 writes`]);
   } finally {
     globalThis.fetch = real;
   }
-  assert.deepEqual(asked, [
-    '/__author/hold {"on":true} after 0 writes',
-    '/__author/hold {"on":false} after 1 writes',
-  ]);
+  assert.deepEqual(asked, [`${on} after 0 writes`, `${off} after 1 writes`]);
 });
 
 // Breaks: Door or Lock naming the barrier on one face only, Lock leaving the barrier closed, or either
