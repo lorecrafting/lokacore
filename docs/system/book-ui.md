@@ -1167,8 +1167,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     side the name of the room the exit leads to (two lines at most) over `a door` or `one way`, or the bare
     direction, dim and dashed. One side opens at a time, under the cross; a second press or `Close` shuts it,
     and it stays open over the reload its own edit brings. A way says where it leads and whether there is a
-    way back, then `Go there` (play from that room), `A door` (its barrier's sheet) and the Room sheet's exit
-    acts. An empty side offers `New room` (as `＋ <dir>`, with the same limit), the room the map has on that cell, and a field that finds a room
+    way back, then `Go there` (play from that room) and the Room sheet's exit acts; with a door on it, `A door`
+    (its barrier's sheet) and `Remove` only. An empty side offers `New room` (as `＋ <dir>`, with the same limit), the room the map has on that cell, and a field that finds a room
     by its title or key, five at most, each joined both ways by a press; one whose own side back is taken is
     greyed, with where that side leads. A refusal shows there as in the sheet. A room the last `/story` does not know keeps the
     plain footer.

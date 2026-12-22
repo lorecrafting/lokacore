@@ -54,7 +54,12 @@ beforeEach(() => {
     () => {},
     () => {},
   );
-  Object.assign(known, { redraw() {}, api, nodes: [], files: {} });
+  Object.assign(known, {
+    redraw() {},
+    api,
+    nodes: [],
+    files: { 's:barrier/gate': 'barriers/gate.json' },
+  });
   known.rooms = [
     room(
       'hall',
@@ -92,7 +97,11 @@ test('each side says where it leads, or that nothing is there', () => {
 // gesture's compile brings, or Remove leaving the way back.
 test('a way opens under the cross and is removed on both sides', async () => {
   await press('North leads to The Loft, a door.');
-  assert.ok(named('Go there') && named('Remove'));
+  assert.ok(named('Go there') && named('A door') && named('Remove'));
+  assert.ok(
+    !buttons().some((n) => /^(Door|Lock|One-way)/.test(words(n))),
+    'refused while a door stands',
+  );
   assert.equal(kept.get('loka-build-way'), 'hall:north', 'kept for the reload');
   await press('Remove');
   assert.deepEqual(posts, ['/change rooms/hall.json', '/change rooms/loft.json']);

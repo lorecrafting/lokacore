@@ -28,6 +28,7 @@ const WORDS = {
   grow: 'New room',
   find: 'or a room by name',
   none: 'No room by that name.',
+  join: 'join', // its Undo's name
   taken: (dir: string, to: string) => `its way ${dir} leads to ${to}`,
   close: 'Close',
 };
@@ -103,7 +104,8 @@ function way(r: MapRoom, dir: string, to: string) {
     <View key="acts" style={row}>
       {act(WORDS.go, () => goTo(to))}
       {barrier && file ? act(cap(WORDS.door), () => known.open(`def:${file}`)) : null}
-      {exitActs(r, dir, known.rooms, known.nodes)}
+      {/* a door shuts out another and One-way (mapedit.ts): Remove is left, the last */}
+      {exitActs(r, dir, known.rooms, known.nodes).slice(barrier ? -1 : 0)}
       {rare(WORDS.close, () => turn(opened()))}
     </View>,
   ];
@@ -133,6 +135,7 @@ function free(r: MapRoom, dir: string) {
         key={`${r.key}:${dir}`}
         defaultValue={typed}
         placeholder={WORDS.find}
+        placeholderTextColor={ink('dim')}
         accessibilityLabel={WORDS.find}
         onChangeText={(v) => ((typed = v), known.redraw())}
         style={{ ...inRow, flex: 1, ...RULED }} // mutate-skip: layout
@@ -144,13 +147,24 @@ function free(r: MapRoom, dir: string) {
         const taken = exitOf(o, BACK[dir]); // the way back needs that side of it free
         return taken
           ? greyed(named(o), WORDS.taken(BACK[dir], nameOf(taken.to)), o.key)
-          : act(named(o), () => void run(() => ed.link(r, dir, o)), undefined, o.key);
+          : act(
+              named(o),
+              () => void run(() => ed.link(r, dir, o), '', WORDS.join),
+              undefined,
+              o.key,
+            );
       })}
       {typed.trim() && !found.length ? line(WORDS.none) : null}
     </View>,
   ];
 }
 
+const OPEN = {
+  borderTopWidth: size.rule,
+  borderColor: ink('line'),
+  paddingTop: space.md,
+  rowGap: space.sm,
+} as const;
 const ROW = { flexDirection: 'row', alignItems: 'center', columnGap: space.md } as const;
 const HALF = { flex: 1, minWidth: 0 } as const; // the map stays in the middle whatever the names' lengths
 /** The cross around the footer's `map` while Build is on, in a room the last /story knows; else undefined. */
@@ -173,7 +187,7 @@ export function ways(map: ReactNode, here = known.here()) {
         <View style={{ ...HALF, alignItems: 'flex-start' }}>{side(r, 'down')}</View>
       </View>
       {dir ? (
-        <View key="open" style={{ borderTopWidth: size.rule, borderColor: ink('line') }}>
+        <View key="open" style={OPEN}>
           {refusal()}
           {to ? way(r, dir, to) : free(r, dir)}
         </View>
