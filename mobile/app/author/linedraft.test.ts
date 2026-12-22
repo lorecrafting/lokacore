@@ -2,6 +2,7 @@
 // linedraft.ts). The page here loads as after a reload: sessionStorage already holds a line's words.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { createElement } from 'react';
 import { nodes } from '../book/__tests__/combat-book.test.ts'; // the React Native stand-ins
 import { BUILD, ink } from './build/build.ts';
 import { bind, tagged } from './prose_rules.ts';
@@ -25,8 +26,9 @@ Object.assign(globalThis, {
   addEventListener: (type: string, f: () => void) => type === 'pagehide' && hides.push(f),
 });
 const build = await import('./build/Build.tsx');
-const { line, shut } = await import('./build/field.tsx');
+const { go, line, shut } = await import('./build/field.tsx');
 const { strip } = await import('./build/source.ts');
+const { give } = await import('./build/given.ts');
 const seen = new Map<string, string>();
 const said = new Map([
   [LOFT, 'A low loft.'],
@@ -127,6 +129,46 @@ test('a refused save, then a tap on another line: the words come back', async ()
   const input = field();
   assert.equal(input.defaultValue, 'A bare loft.');
   input.onKeyPress({ nativeEvent: { key: 'Escape' } });
+});
+
+// Breaks: a row of a room line, which Build draws under a name link and no page binds, asking the
+// owner's editor for its source.
+test("a room line's row opens it in the page", async () => {
+  const [NAME, ROOM] = ['npc.thief.name', 'npc.thief.room'];
+  said.set(NAME, 'Sly Tom');
+  bind(seen, 'Sly Tom', NAME);
+  give({
+    game: {
+      view: () => ({ view: { entities: [{ id: 'e1', name: NAME, kind: 'npc' }] } }),
+      text: () => 'Sly Tom leans here.',
+      entityIds: () => ({ 'c@1:npc/thief': 'e1' }),
+    },
+    canon: () => ({ npcs: { 'c@1:npc/thief': { name: NAME, room_line: ROOM } } }),
+    here: () => 'loft',
+  } as never);
+  const name = createElement('a', { onPress() {} } as object, 'Sly Tom');
+  const page = () => nodes((line({ children: ['A thief: ', name] } as never) as any).children);
+  const own = page().find((n: any) => n.key === `room ${ROOM}`);
+  own.props.ref({}); // as React draws it
+  answers = [[200, at('Sly Tom leans here.')]];
+  assert.equal(go(ROOM), true, 'its source was asked for');
+  await tick();
+  assert.equal(
+    page().find((n: any) => n.type === 'TextInput')?.props.defaultValue,
+    'Sly Tom leans here.',
+  );
+  shut();
+});
+
+// Breaks: a line tapped while the server has another world open called no line of words.
+test('a line of a world the server has closed says so', async () => {
+  answers = [[421, 'This page shows farm.']];
+  drawn(LOFT).onPress();
+  await tick();
+  assert.ok(
+    nodes(drawn(LOFT).children).some((n: any) => n.props?.children === '\nThis page shows farm.'),
+  );
+  shut();
 });
 
 // Breaks: a refusal that comes after its field closed saying nothing (Build turned off meanwhile).

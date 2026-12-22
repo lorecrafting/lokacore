@@ -1811,7 +1811,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   (either key's field would write the other's line), opens nothing; a note under it, in a
   row of its own (the lines below move down by its height while it shows and back when it goes,
   with no motion; a note never covers a line, loka-wfrgk.39), until the next click or key, read politely: `A choice's words are edited in the scene card. Alt-click opens the scene.`,
-  `The engine writes this line.`, else `Not a line of words. Alt-click opens its source.`
+  `The engine writes this line.`, else `Not a line of words. Alt-click opens its source.` While the author
+  server has another world open than the page shows (one that does not compile keeps the page before it),
+  the note says so, and nothing is read or written.
 - Nothing here animates but a sheet coming in (above); the scroll to a landed line is instant under
   reduced motion.
 

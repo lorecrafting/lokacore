@@ -263,11 +263,11 @@ export function opens(shown: string, i = 0) {
 /** Whether this page draws `key` as a field, as keyOf draws. */
 export const onPage = (key: string) =>
   EDITS.test(key) && !!hooks && [...hooks.seen.values()].includes(key);
-/** A Checks row's line (a many-line page's line `i`): its field, else (false) the source in the owner's
- * editor, `refused` told why not. */
+/** A Checks row's line (a many-line page's line `i`): its field, else (false) the source in the
+ * editor, `refused` told why not. No page binds a room line, Build draws it: its box tells. */
 export function go(key: string, refused: (note: string) => void = () => {}, i = 0) {
   const h = hooks!; // install attaches it before Build can open the Checks sheet
-  const here = onPage(key);
+  const here = onPage(key) || [...boxes.values()].some((b) => !b.label && b.key === key);
   if (here) void edit(h, key, i);
   else
     void h.api('/open', { key, words: h.said.get(key) ?? '' }).then(([status]) => {

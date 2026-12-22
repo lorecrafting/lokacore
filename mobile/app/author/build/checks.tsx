@@ -85,7 +85,7 @@ function typedRow(
   const swap = () => ((dropped ? putBack : discard)(id), redraw());
   return (
     <View key={`typed ${id}`}>
-      <View style={{ flexDirection: 'row' }}>
+      <View style={{ flexDirection: 'row', paddingRight: space.md }}>
         <Pressable accessibilityRole="link" onPress={press} style={{ ...LINK, flex: 1 }}>
           <Text style={{ ...type.small, color: ink(dropped ? 'dim' : 'warning') }}>
             {dropped ? WORDS.dropped(line) : WORDS.unsaved(line)}
