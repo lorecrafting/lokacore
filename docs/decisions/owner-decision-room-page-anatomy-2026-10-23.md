@@ -23,3 +23,5 @@ codify it and put in design guides if not already, and please repeat that you kn
 - Builds on owner picks mvlyd5tkelmt (no impromptu room actions, `loka-x6t.120`) and the asides
   removal (`loka-x6t.125`), both 2026-10-23.
 - Spec: [Book UI, Room page anatomy](../system/book-ui.md#room-page-anatomy).
+
+The batch that built it, with the owner's words: [room fixtures](../briefs/room-fixtures/README.md).
