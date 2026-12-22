@@ -1,4 +1,4 @@
-// size: allow 676, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
+// size: allow 683, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
 // The Room sheet's edits (author/build/roomedit.tsx; design §7, slice 2.1): which press sends which
 // write-route calls over the builder's api. The gestures' own rules are mapedit's
 // (kernel/ts/test/author_mapedit.test.ts) and drop's (author_drop.test.ts).
@@ -38,7 +38,10 @@ const doc = {
 const settle = () => new Promise((r) => setTimeout(r));
 
 /** A builder api: /story's map, each file's source, `answer` for the posts; `posts` as sent. */
-async function opened(answer: (path: string, sent: any) => [number, unknown] = made) {
+async function opened(
+  answer: (path: string, sent: any) => [number, unknown] = made,
+  down = { on: false }, // the author server: every read a 502
+) {
   const posts: [string, any][] = [];
   const api = async (path: string, sent?: object): Promise<[number, any]> => {
     if (sent) return (posts.push([path, sent]), answer(path, sent));
@@ -83,6 +86,7 @@ async function opened(answer: (path: string, sent: any) => [number, unknown] = m
           { dir: 'items', key: 'item_1' }, // an item template's key: a new item is item_2
         ],
       ];
+    if (down.on) return [502, null];
     const file = decodeURIComponent(path.split('file=')[1]) as keyof typeof doc;
     return doc[file] ? [200, { bytes: JSON.stringify(doc[file]), sha256: 'S' }] : [404, null];
   };
@@ -632,10 +636,13 @@ test('Delete room asks in the sheet about the files it also takes; refusals show
 // Breaks: a stopped author server read as the room's file being gone.
 test('with the author server stopped a press says so', async () => {
   Object.assign(doc, { 'rooms/hall.json': { exits: { north: { to: 'loft' } } } });
-  const s = await opened(() => [502, null]);
-  await s.press('One-way');
-  const alert = s.shown().find((n) => n.props?.accessibilityRole === 'alert');
-  assert.match(words(alert), /server has stopped/);
+  const down = { on: false };
+  const s = await opened(() => [502, null], down);
+  for (down.on of [false, true]) {
+    await s.press('One-way'); // the write unanswered, then its read
+    const alert = s.shown().find((n) => n.props?.accessibilityRole === 'alert');
+    assert.match(words(alert), /server has stopped/);
+  }
 });
 
 // Breaks: a Delete question left unanswered locking every later press (the code-review lock), the
