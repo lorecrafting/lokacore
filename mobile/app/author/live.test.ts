@@ -73,3 +73,18 @@ test('a page going with its release unanswered sends it again as a beacon', asyn
   }
   assert.deepEqual(beacons, ['{"on":false}']);
 });
+
+// Breaks: a hot update of the next build taken for the page having loaded it: when its reload is lost too,
+// the Book plays the old world for good.
+test('a hot update does not count as loaded', () => {
+  const g = globalThis as { loka_dev_hash?: string };
+  g.loka_dev_hash = 'a';
+  try {
+    const p = page('b');
+    p.hear({ sha256: 'b' });
+    p.wait();
+    assert.equal(p.reloads(), 1);
+  } finally {
+    delete g.loka_dev_hash;
+  }
+});

@@ -240,7 +240,7 @@ time through the dev panel's control (`?dev=1`, [writing the game](../guides/wri
   `SCHEMA_VIOLATION` at `dialogues/carpenter_lessons.label`.
 - `protocol/fixtures/toolbox_showcase_hash.json` (held by `test/loka/content_showcase_test.exs`).
 - `showcase_body.test.ts`'s `fell_gate` exits (west added, if a pin counts them).
-- Book e2e `mobile/app/tests/showcase_homestead.e2e.ts`, the happy path in the real UI at phone
+- Not built (one e2e, `mobile/app/tests/showcase.e2e.ts`, covers the showcase): Book e2e `mobile/app/tests/showcase_homestead.e2e.ts`, the happy path in the real UI at phone
   width: the two free lessons (Talk cards), Take, three Carve cards, the Carving lesson, two Chop,
   the Carpentry lesson, two Saw, Raise, north into the new room, Drop the cot, Rest, the Conditions
   ring listing Well rested, Give the apple (the Give card, Beads `loka-x6t.31` closed), the barter

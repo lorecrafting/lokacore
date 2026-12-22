@@ -156,7 +156,7 @@ sit on world entities, so one character's drop or quench holds for all.
   the warded blow of 1; the bier's `burning` and the stair's smoke cue; the quench with water
   unchanged; the elements chain's hp 17 and 19.
 - `protocol/fixtures/toolbox_showcase_hash.json`; `showcase_body.test.ts`'s hub exit count.
-- Book e2e `mobile/app/tests/showcase_magic.e2e.ts`, the happy path at phone width: the Talk
+- Not built (one e2e, `mobile/app/tests/showcase.e2e.ts`, covers the showcase): Book e2e `mobile/app/tests/showcase_magic.e2e.ts`, the happy path at phone width: the Talk
   card, the lantern's "lux" card after Gather, the hushed chips, Read, Accept,
   Raise, "ward", the use card "Oil the winch", Open, down, the wight's "flamma" card, Flee, down, the wight's "flamma" card, "Douse
   the bier", the three Drops in the yard. The Book casts the second bolt after Flee-and-return

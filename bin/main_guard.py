@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refuse a push that puts unreviewed code on main (docs/PM.md:92).
+"""Refuse a push that puts unreviewed code on main (docs/PM.md, Merging).
 
 The two-lane decision (docs/decisions/owner-decision-two-lane-ci-2026-10-09.md) makes a green run
 on a *branch* head the merge gate, and ci.yml deliberately does not run on a push to main
