@@ -1,4 +1,4 @@
-// size: allow 350, the rows, their part and beat edits and the sheets share the tab's drafts and pick (Add beat's next number too)
+// size: allow 355, the rows, their part and beat edits and the sheets share the tab's drafts and pick (Add beat's next number too)
 // The notebook's Story tab (design §4.8, slice 5.4b): the Story list (kernel/ts/play/storylist.ts `rows`)
 // as rows. A node row has Go there, Sheet, Trace, Consequences and Flow (flow.tsx); Add part starts the outline or adds a
 // part; a part adds a beat, is retitled and removed; a beat binds, retitles, is removed and shows Knowledge. Trace, Consequences, Knowledge, Facts and Pacing are sheets.
@@ -92,21 +92,17 @@ const field = (
   id: string,
   shown?: string,
   width: object = { flex: 1 }, // mutate-skip: layout
-) => {
-  // kept until the story shows it, not until its write: typed on or pressed again meanwhile, it still counts
-  if (typed.get(id) === (shown ?? '')) typed.delete(id);
-  return (
-    <TextInput
-      key={`${label}:${id}`}
-      accessibilityLabel={label}
-      placeholder={label}
-      placeholderTextColor={ink('dim')}
-      defaultValue={typed.get(id) ?? shown}
-      onChangeText={(v) => void typed.set(id, v)}
-      style={{ ...inRow, ...width, ...RULED }} // mutate-skip: layout; ruled as the Room sheet's Move field
-    />
-  );
-};
+) => (
+  <TextInput
+    key={`${label}:${id}`}
+    accessibilityLabel={label}
+    placeholder={label}
+    placeholderTextColor={ink('dim')}
+    defaultValue={typed.get(id) ?? shown}
+    onChangeText={(v) => void typed.set(id, v)}
+    style={{ ...inRow, ...width, ...RULED }} // mutate-skip: layout; ruled as the Room sheet's Move field
+  />
+);
 // ponytail: /story gives a beat's refs, not its shorts; `dir/key` is bound when the beat binds that key
 // under a kind `dir` starts with (npcs: npc), a dialogue's choice as its dialogue
 const bound = (short: string, refs: string[]) => {
@@ -253,12 +249,21 @@ function storyRow(r: L.Row, s: L.Story) {
 const addPart = (s: L.Story) =>
   s.outline ? ed.addPart() : ed.call('new', { kind: 'outline', name: 'outline' });
 
+/** A typed title is kept until the story shows it, not until its write: typed on or pressed again meanwhile,
+ * it still counts. Every row's, as a reload forgets which was picked. */
+function settled(o: ReturnType<typeof L.outlineOf>) {
+  const shown = (id: string, now: string) => drafts.get(id) === now && drafts.delete(id);
+  o?.parts.forEach((name, i) => shown(title(`part:${i}`), name ?? ''));
+  o?.beats.forEach((b) => shown(title(`beat:${b.n}`), b.title ?? ''));
+}
+
 /** The Story tab's body: the refusal, Facts, Pacing and Add part, why there are no beats, then the rows;
  * no story or no parts, the plain line. Add part starts outline.json (/new's outline starter, one part)
  * when there is none, and is not offered over an outline.json the last /story refused. */
 export function storyRows() {
   const s = known.story;
   if (!s) return [refusal(), line(WORDS.none, 'none')];
+  settled(L.outlineOf(s));
   const why = s.outline && 'refused' in s.outline ? s.outline.refused : undefined;
   const bare = !L.outlineOf(s)?.parts.length;
   return [
