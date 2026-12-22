@@ -50,7 +50,6 @@ const GAPS: Record<string, string> = {
   'treatment:reverie create': 'loka-wfrgk.86.1',
   'treatment:reverie delete': 'loka-wfrgk.86.1',
   // Build writes the seed before the author's pick, so the compiler refuses it until then
-  'items.edible edit': 'awaits its resource, cures or applies (food.ex:21 effect?)',
   'quests.offer edit': 'awaits its target (quests.ex:63-66)',
 };
 
@@ -199,10 +198,12 @@ test('every field a card draws takes its add-menu value through /change and comp
         }
         const edited = added(doc, f, defs, definitionOf(defs, k, doc));
         if (!edited) continue; // present, or the author picks it (a string, an enum, a key)
-        // Build's add: one op per field the seed writes (mechanic.tsx rows)
+        // Build's add: one op per field the seed writes (mechanic.tsx rows). An empty object is not
+        // sent here: the author fills it next, and `locks` and `perception` do not compile until then.
         const ops = Object.keys(edited)
-          .filter((x) => edited[x] !== doc[x])
+          .filter((x) => edited[x] !== doc[x] && JSON.stringify(edited[x]) !== '{}')
           .map((x) => ({ path: [x], value: edited[x] }));
+        if (!ops.length) continue;
         const r = await post('/change', { file, was, ops });
         posted.add(`${k}.${f}`);
         if (!r.ok) {
