@@ -166,6 +166,7 @@ const OPEN = {
   rowGap: space.sm,
 } as const;
 const ROW = { flexDirection: 'row', alignItems: 'center', columnGap: space.md } as const;
+const MIDDLE = { ...ROW, zIndex: 1 } as const; // the zoomed map covers the names above and below it
 const HALF = { flex: 1, minWidth: 0 } as const; // the map stays in the middle whatever the names' lengths
 /** The cross around the footer's `map` while Build is on, in a room the last /story knows; else undefined. */
 export function ways(map: ReactNode, here = known.here()) {
@@ -176,7 +177,7 @@ export function ways(map: ReactNode, here = known.here()) {
   return (
     <View testID="loka-ways">
       <View style={{ alignItems: 'center' }}>{side(r, 'north', { alignItems: 'center' })}</View>
-      <View style={ROW}>
+      <View style={MIDDLE}>
         <View style={{ ...HALF, alignItems: 'flex-end' }}>{side(r, 'west')}</View>
         {map}
         <View style={{ ...HALF, alignItems: 'flex-start' }}>{side(r, 'east')}</View>

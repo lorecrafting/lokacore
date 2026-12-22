@@ -20,6 +20,7 @@ const room = (key: string, title: string, exits: Exit[], at?: object) =>
   ({ ref: `s:room/${key}`, key, file: `rooms/${key}.json`, area: null, title, exits, at }) as never;
 const { ways } = await import('./build/ways.tsx');
 const { known } = await import('./build/room.tsx');
+const { storySheet } = await import('./build/story.tsx');
 const { wire } = await import('./build/roomedit.tsx');
 
 let posts: string[] = [];
@@ -91,13 +92,22 @@ test('each side says where it leads, or that nothing is there', () => {
     ],
   );
   assert.equal(ways('the map', 'elsewhere'), undefined, 'a room the story does not know');
+  // an ordinary exit, with its way back and no door, is marked neither when shut nor when open
+  kept.set('loka-build-way', 'loft:south');
+  const loft = nodes(ways('the map', 'loft'));
+  assert.ok(loft.some((n) => n.props?.accessibilityLabel === 'South leads to The Hall.'));
+  assert.ok(loft.some((n) => words(n) === 'South leads to The Hall.'));
 });
 
-// Breaks: a side opening another's acts, a second press not closing it, the open side lost to the reload a
+// Breaks: Go there starting in another room than the exit's; a side opening another's acts, a second press not closing it, the open side lost to the reload a
 // gesture's compile brings, or Remove leaving the way back.
 test('a way opens under the cross and is removed on both sides', async () => {
   await press('North leads to The Loft, a door.');
-  assert.ok(named('Go there') && named('A door') && named('Remove'));
+  assert.ok(named('A door') && named('Remove'));
+  const gone: string[] = [];
+  storySheet((r) => void gone.push(r));
+  await press('Go there');
+  assert.deepEqual(gone, ['loft']);
   assert.ok(
     !buttons().some((n) => /^(Door|Lock|One-way)/.test(words(n))),
     'refused while a door stands',
@@ -134,7 +144,8 @@ test('an empty side takes a new room, the one beside it, or one by name', async 
   assert.ok(barn.props.disabled && words(barn).includes('its exit down leads to The Yard'));
 });
 
-// Breaks: the cross drawn with Build off, or in play, where no builder is installed.
+// Breaks: the cross drawn with Build off, or in play, where no builder is installed; or the names
+// round the map drawn over it as it zooms.
 test('the footer is the small map alone unless Build is on', async () => {
   const { aroundMap } = await import('../book/Text.tsx');
   const build = await import('./build/Build.tsx');
@@ -149,4 +160,7 @@ test('the footer is the small map alone unless Build is on', async () => {
   };
   assert.equal(at(false), undefined);
   assert.ok(nodes(at(true)).length);
+  // its row stands over the names round it, so a zoomed map is not drawn through them (#924's review)
+  const row = nodes(at(true)).find((n) => [n.props?.children].flat().includes('the map'));
+  assert.equal(row.props.style.zIndex, 1);
 });

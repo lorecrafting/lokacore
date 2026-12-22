@@ -1,4 +1,4 @@
-// size: allow 675, the Book keyboard, tooltip and status-icon cases share one set of React and native shims
+// size: allow 683, the Book keyboard, tooltip and status-icon cases share one set of React and native shims
 import { reactShim } from './__tests__/react-shim.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -168,6 +168,18 @@ test('web keyboard uses offered exits and keeps focused controls', (t) => {
     (n.props.accessibilityActions ?? [n.props.children].flat().map(reader).find(Boolean));
   const labels = reader(Footer(props)).map((a: any) => a.label);
   assert.deepEqual(labels.slice(1, 3), ['Go north, locked', 'Go south']);
+});
+
+// Breaks: the footer not handing its map to Build, so the exits round it never show (author/build/ways.tsx), or
+// keeping them once Build is gone.
+test('the footer draws what Build puts round its map', async () => {
+  const { authorSeam } = await import('./Text.tsx');
+  const props = { exits: [], text: String, learned: { seen: () => true, see() {} } } as any;
+  const drawn = () => [(Footer(props) as any).props.children].flat();
+  authorSeam.ways = (map: any) => `round ${map.key}`;
+  assert.ok(drawn().includes('round map'));
+  authorSeam.ways = undefined;
+  assert.ok(!drawn().includes('round map'));
 });
 
 // Breaks: Book installs a World keyboard handler while a detail or save state owns input.

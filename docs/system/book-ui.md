@@ -1296,10 +1296,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Tools (6.2a-b, [builder mode §4.3 item 3, §5](../rnd/in-game-builder-mode-2026-11-19.md)).**
     First a row of the tab's readers, `Play`, `State`, `Why`, `Step`, `Balance` (6.2b) and `Worlds` (6.3b); the open
     one is marked selected, `Play` at first. Then one plain line saying what the open reader is for
-    (audit F2.5): Play `Change this play: checkpoints, time, room, facts and level.`, State `What
-    the game holds now: room, people, pools, quests and facts.`, Why `Why each action or
-    conversation here is offered or not.`, Step `What the last step changed, and every rule that
-    looked.`, Numbers `Balance reports for pools, levels and fights.`, Worlds `Switch to another
+    (audit F2.5): Play `Change the playtest: checkpoints, time, room, facts and level.`, State
+    `Current game state: room, people, pools, quests and facts.`, Why `Why each action or
+    conversation here is offered or not.`, Step `What the last step changed, and every rule
+    checked.`, Balance `Reports on pools, levels and fights.`, Worlds `Switch to another
     world, or make a new one.` Then the open reader's rows. None but Play changes the
     game. With no game or no state yet, State, Why and Step show one plain line saying so.
     **Play** (6.2a): the refusal line, the last compile's timing (from the strip, audit F2.1):
@@ -1345,7 +1345,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       rules show `asking…` until the answer comes, then `none matched`. It asks once per step; a
       step taken with the Project panel shut still pairs with the state before it. A refused ask says
       why in the danger tone.
-    - **Numbers** (6.2b): `Run`, which asks the watcher's balancing reports; while they run a plain
+    - **Balance** (6.2b): `Run`, which asks the watcher's balancing reports; while they run a plain
       line stands in its place. A failure, and a report older than the cartridge in the Book, each
       say so in the danger tone. Then the reports under `Pools`, `Levels` and `Fights` headings,
       each table row one line ([looks](../BOOK-UI-COMPONENTS.md#component-catalogue)); a section
