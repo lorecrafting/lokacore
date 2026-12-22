@@ -8,8 +8,13 @@ type Props = ComponentProps<typeof Text>;
  * props to its own Text, never a wrapper. A release never sets it: one property read per line. Lint
  * mobile-book-author-seam keeps every other Book file off it.
  */
-const authorSeam: { line?: (p: Props) => Props } = {};
+const authorSeam: {
+  line?: (p: Props) => Props;
+  ways?: (map: ReactNode) => ReactNode | undefined;
+} = {};
 export { authorSeam };
+/** The footer's small map with what the builder draws around it; undefined in play and in a release. */
+export const aroundMap = (map: ReactNode) => authorSeam.ways?.(map);
 // The owner's `~` (words still to write) as a word of its own: never shown, in play or Build (ruling 9,
 // owner 2026-12-10 "no ~ anywhere"). A ruled gap stands in; the builder's marks after it stay.
 const MARK = /(?<![\p{L}\p{N}])~(?![\p{L}\p{N}])/gu;

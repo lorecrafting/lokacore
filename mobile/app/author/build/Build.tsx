@@ -23,6 +23,7 @@ import {
 import { ghostSheet, known, pencil, story } from './room.tsx';
 import { chip, ghostLines, seeWith, unsee, type Game } from './seeas.tsx';
 import { icons, sceneLine, titled } from './talk.tsx';
+import { ways } from './ways.tsx';
 import { CONTENTS, toContents } from './contents.tsx';
 import { startPinned, toolsWith, type Hooks as Tools, type Said } from './tools.tsx';
 import { addWith, WORDS as ADD } from './add.tsx';
@@ -111,10 +112,11 @@ function back(id?: string) {
   redrawStrip();
   if (!builder.sheets) opener?.focus?.();
 }
+const around = (map: ReactNode) => (builder.on ? ways(map) : undefined);
 /** `book`: the Book's word bindings, redraw and page.ts's api (panel.tsx), for the field. */
 export function install(book: Pick<Hooks, 'seen' | 'said' | 'redraw' | 'api'>) {
   api = book.api;
-  seam({
+  seam(around, {
     ...book,
     on: () => builder.on,
     focus: hold.focus,

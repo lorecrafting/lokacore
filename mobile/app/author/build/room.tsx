@@ -109,7 +109,7 @@ type Story = {
 let asked = 0; // mutate-skip: any start value counts the same
 export const find = (key: string | undefined) => known.rooms.find((x) => x.key === key);
 // An unwritten title shows the key, never `~` (ruling 9).
-const named = (r: Room) => (unwritten(r.title) ? r.key : r.title);
+export const named = (r: Room) => (unwritten(r.title) ? r.key : r.title);
 
 /** Reads the map again; `redraw` once it has come. `close` shuts a sheet by id (a deleted room's),
  * `open` opens one (a new person's). */

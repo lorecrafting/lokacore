@@ -919,7 +919,8 @@ rule above changes, and nothing here is drawn by a component in `mobile/app/book
 over the Book from `mobile/app/author/`, with its words there too. The one exception is the
 author seam (owner ruling 2, [builder mode §9](../rnd/in-game-builder-mode-2026-11-19.md)): `book/Text.tsx` exports
 `authorSeam`, whose hook the author preview alone sets, to see each Book line and add to that
-line's own text element (never a wrapper). Unset, every line renders exactly as without it; a
+line's own text element (never a wrapper), and to draw around the footer's small map
+(`aroundMap`: the ways out, below). Unset, every line and the footer render exactly as without it; a
 release build holds none of the code that sets it, and the plain dev preview never sets it. No
 other Book file names the seam or imports author code (lint `mobile-book-author-seam`). Looks: [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue);
 reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-rulings.md).
@@ -1146,6 +1147,16 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Title pencil.** In Build the room page's own title is followed by a pencil button named
     `Edit <title>`, which opens that room's sheet (2.2 adds the name pencil). An unwritten title shows its field
     name `title`, as Build's in-place field draws an unwritten line.
+  - **The ways out** (`ways.tsx`; [the open page](../design/build-open-page.md#the-page), slice 3). In Build the
+    footer's small map, its drag and its tap unchanged, stands in a cross without its two hairlines: at each
+    side the name of the room the exit leads to (two lines at most) over `a door` or `one way`, or the bare
+    direction, dim and dashed. One side opens at a time, under the cross; a second press or `Close` shuts it,
+    and it stays open over the reload its own edit brings. A way says where it leads and whether there is a
+    way back, then `Go there` (play from that room), `A door` (its barrier's sheet) and the Room sheet's exit
+    acts. An empty side offers `New room` (as `＋ <dir>`, with the same limit), the room the map has on that cell, and a field that finds a room
+    by its title or key, five at most, each joined both ways by a press; one whose own side back is taken is
+    greyed, with where that side leads. A refusal shows there as in the sheet. A room the last `/story` does not know keeps the
+    plain footer.
   - **Room sheet.** Titled by the room's title. At its top, under the sheet head and the refusal line,
     the file's `Name` and `description` fields, drawn and written as its generic sheet's blocks are
     (loka-hcnlh.133, audit F4.1); none for a room defined in an area bundle. Then a summary line
