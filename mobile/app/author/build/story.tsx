@@ -55,7 +55,7 @@ let go = (_room: string) => {};
 
 const column = { ...row, flexDirection: 'column', alignItems: 'flex-start' } as const; // mutate-skip: layout; padded as a row, one line each
 const keyOf = (ref: string) => L.fromRef(ref)?.key ?? ref;
-const partNo = (id: string) => Number(id.slice('part:'.length)); // `part:<i>`, 0-based
+const partNo = (id: string) => Number(id.slice('part:'.length)); // `part:<i>`, counted from zero
 const line = (words: string, key: string) => (
   <Text key={key} style={{ ...inRow, color: ink('fg') }}>
     {words}

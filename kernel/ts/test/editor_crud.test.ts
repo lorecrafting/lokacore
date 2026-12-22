@@ -198,12 +198,10 @@ test('every field a card draws takes its add-menu value through /change and comp
         }
         const edited = added(doc, f, defs, definitionOf(defs, k, doc));
         if (!edited) continue; // present, or the author picks it (a string, an enum, a key)
-        // Build's add: one op per field the seed writes (mechanic.tsx rows). An empty object is not
-        // sent here: the author fills it next, and `locks` and `perception` do not compile until then.
+        // Build's add: one op per field the seed writes (mechanic.tsx rows)
         const ops = Object.keys(edited)
-          .filter((x) => edited[x] !== doc[x] && JSON.stringify(edited[x]) !== '{}')
+          .filter((x) => edited[x] !== doc[x])
           .map((x) => ({ path: [x], value: edited[x] }));
-        if (!ops.length) continue;
         const r = await post('/change', { file, was, ops });
         posted.add(`${k}.${f}`);
         if (!r.ok) {
