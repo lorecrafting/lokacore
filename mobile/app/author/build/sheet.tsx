@@ -144,7 +144,7 @@ export function Frame({ open, saved, back, close }: Framed) {
         ref={focusTitle}
         {...({ tabIndex: -1 } as object)} // mutate-skip: any negative tabIndex is the same
         accessibilityRole="header"
-        style={{ ...type.control, color: ink('fg'), paddingHorizontal: space.md }}
+        style={{ ...type.sectionTitle, color: ink('fg'), paddingHorizontal: space.md }}
       >
         {titles.at(-1)}
       </Text>
@@ -179,7 +179,7 @@ export function Column({ open, saved, close, held }: Column) {
         ref={focusTitle}
         {...({ tabIndex: -1 } as object)} // mutate-skip: any negative tabIndex is the same
         accessibilityRole="header"
-        style={{ ...type.control, color: ink('fg'), paddingHorizontal: space.md }}
+        style={{ ...type.sectionTitle, color: ink('fg'), paddingHorizontal: space.md }}
       >
         {title}
       </Text>

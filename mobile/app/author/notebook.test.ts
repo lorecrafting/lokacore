@@ -237,8 +237,8 @@ test('the Contents tab lists a cutscene file under New cutscene', async () => {
   await import('./build/contents.tsx');
   const { opens, press } = await opened({});
   await press(() => sheets.contents.body(''), 'Contents');
-  known.files = { 'scene.x': 'scenes/x.json', 'room.y': 'rooms/y.json' };
-  await press(() => sheets.contents.body(''), 'scenes/x.json');
+  known.files = { 's:scene/x': 'scenes/x.json', 's:room/y': 'rooms/y.json' };
+  await press(() => sheets.contents.body(''), 'x');
   assert.deepEqual(opens, ['def:scenes/x.json']);
 });
 

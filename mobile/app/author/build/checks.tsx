@@ -22,6 +22,9 @@ const LINK = {
   paddingHorizontal: space.md,
 } as const;
 
+// a thing heads its missing lines, which stand in under it
+const THING = { ...LINK, borderTopWidth: size.rule, borderColor: ink('line') };
+const LINE = { ...LINK, paddingLeft: space.md + space.page };
 /** `close` shuts the sheet after a check's link went somewhere; `redraw` redraws the strip. */
 export function checked(heard: Message & Said, api: Api, close: () => void, redraw: () => void) {
   const files = todo(heard, api, redraw);
@@ -93,21 +96,33 @@ const fileRows = ({ file, placeholders }: Todo) => {
   const own = file.replace(/\.cut$/, '.json'); // a cutscene's pages are on its scene's sheet
   const sheet = `def:${own}`;
   const name = fileName(own, known.files, known.story, known.rooms);
-  const link = (key: string, label: string, run: () => void) => (
-    <Pressable key={key} accessibilityRole="link" onPress={run} style={LINK}>
-      <Text style={{ ...type.small, color: ink('fg') }}>{label}</Text>
+  const link = (key: string, label: string, run: () => void, look: object, face: object) => (
+    <Pressable key={key} accessibilityRole="link" onPress={run} style={look}>
+      <Text style={{ ...face, color: ink('fg') }}>{label}</Text>
     </Pressable>
   );
   return [
-    link(`todo ${file}`, WORDS.todo(name, placeholders.length), () => known.open(sheet)),
+    link(
+      `todo ${file}`,
+      WORDS.todo(name, placeholders.length),
+      () => known.open(sheet),
+      THING,
+      type.control,
+    ),
     ...placeholders.map((at) => {
       const path =
         file === 'text.json' ? [at] : at.split('.').map((s) => (/^\d+$/.test(s) ? +s : s));
       const words = path.map((s) => (typeof s === 'number' ? s + 1 : s)).join(' › ');
-      return link(`todo ${file} ${at}`, words, () => {
-        if (file.endsWith('.json')) aimAt(file, path);
-        known.open(sheet);
-      });
+      return link(
+        `todo ${file} ${at}`,
+        words,
+        () => {
+          if (file.endsWith('.json')) aimAt(file, path);
+          known.open(sheet);
+        },
+        LINE,
+        type.small,
+      );
     }),
   ];
 };

@@ -91,7 +91,7 @@ test('no builder label shows a ref, a schema path, a file name or ~', async () =
   assert.deepEqual(bad, [], labels.join(' | '));
   for (const named of [
     'Old Bram',
-    'Old Bram (npc)',
+    'person',
     'The Gate (room)',
     'talk_1 (room)',
     'fire (room)',

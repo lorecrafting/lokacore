@@ -1091,18 +1091,11 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     a path (Find's line hits are the other place in Build; loka-hcnlh.131); a sheet drawing no single file has none. Above it (6.3a, §4.9) every sheet of one
     deletable definition (Room, Person, Item, and the generic sheet of a file under a folder; never
     a root file) ends with `Delete <key>`, as Room sheet edits run it.
-  - **Sheet head** (parity gaps, loka-hcnlh.71). Once a story has arrived, a sheet of one
-    definition (Room, Person, Item, and the generic sheet of a file that defines one; a bundle
-    member by its ref, as it has no file of its own) starts its body, above the refusal line, with
-    the definition's `<name> (<kind>)` (its written name or room title, else its key; never its
-    ref, a path or `~`; loka-hcnlh.131, audit F4.2), then one line of its counts from the last story, `N unwritten · N
-    diagnostics` (`1 diagnostic`) (placeholder words; both always shown, zero included), then, only when the story
-    finds it unreachable from the start, an unreached line (placeholder words). Unwritten counts the
-    `~` lines still to write that the definition's own file and the `text.json` keys it names hold,
-    as Checks counts a file's (6.3a); never `~` (ruling 9). A sheet of
-    no definition (a root file's) heads with its file's key alone (its name without the folder or
-    extension). The head is
-    read only, nothing in it pressable.
+  - **Sheet head** (loka-hcnlh.71, .184.2). Under a sheet's title, one read-only line: the kind of thing its
+    definition is, then `N unwritten` and `N problems` where the last story counts any, by the definition's own
+    file and the `text.json` keys it names (as Checks counts); then a line when the story finds it unreachable
+    from the start. A sheet of no definition (a root file's) has none. A title or head never shows a ref, a
+    path or `~` (ruling 9, loka-hcnlh.131).
   - **Two layouts** (ruling 7). Where the window holds the full page column with a docked sheet
     beside it (the page column and half of it again), the sheet docks at the Book's right edge,
     not modal, as wide as the Book's full column leaves it, from half a page column up to a
@@ -1224,10 +1217,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     behaviours) has a field named by the kind before it, and New with it empty does nothing. New
     makes the kind's starter under a free key (or the typed one); a person or item opens its
     sheet, any other kind opens the `def:<file>` sheet of the file it wrote (its own, else the one it
-    changed). Under each kind's row, in a row of its own, its JSON
-    source files the latest story names, sorted by path; a file opens its `def:<file>` sheet
-    (Build: the generic sheet) on top. A file that defines rooms is followed by `Go to <room>` per
-    room (6.3a), which plays from that room.
+    changed). Under it, the things of that kind the latest story names, by name (two in the same words, with
+    their keys); a press opens the thing's `def:<file>` sheet on top. A place stands on a row of its own, with
+    `Go to <room>` (6.3a), which plays from that room.
   - **Story (5.4b, [builder mode §4.8](../rnd/in-game-builder-mode-2026-11-19.md#48-the-story-on-a-phone)).**
     The Notebook sheet has five tabs, `Contents`, `Story`, `World` (6.1a), `Recent` and `Tools` (6.2a); the open tab is marked selected. Checks is the strip's, not a tab (audit F2.5). Story
     shows the refusal line, then `Facts` and `Pacing`, then each part (`Part n Title`) with a number

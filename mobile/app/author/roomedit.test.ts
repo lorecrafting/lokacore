@@ -568,7 +568,8 @@ test("Contents' New makes a person under a free key and opens it; a named kind n
 
 // Breaks: Contents listing no file, a file under the wrong kind (an area's by `areas`), a `.scene`
 // (no schema sheet), or a file row not opening its `def:<file>` sheet; a kind with files not under its
-// group's heading, or a kind with none not folded under More kinds (audit F11.4).
+// group's heading, or a kind with none not folded under More kinds (audit F11.4); two in the same words
+// told apart by nothing.
 test("Contents lists each kind's JSON files after its New; a file opens its sheet", async () => {
   const s = await opened();
   s.on(() => sheets.contents.body(''));
@@ -577,16 +578,14 @@ test("Contents lists each kind's JSON files after its New; a file opens its shee
     .filter((n) => n.props?.accessibilityRole === 'button')
     .map(words);
   const after = (w: string) => labels[labels.indexOf(w) + 1];
-  assert.deepEqual(
-    [after('New npcs'), after('areas/yard/npcs/goat.json')],
-    ['areas/yard/npcs/goat.json', 'npcs/hen.json'],
-  );
+  assert.deepEqual([after('New npcs'), after('goat')], ['goat', 'hen']);
   const heads = s
     .shown()
     .filter((n) => n.props?.accessibilityRole === 'header')
     .map(words);
   assert.ok(heads.includes('People and things') && !labels.includes('New dialogues'));
-  await s.press('npcs/hen.json');
+  known.story = { ...known.story!, names: { 's:npc/hen': 'Old Hen', 's:npc/goat': 'Old Hen' } };
+  await s.press('Old Hen (hen)');
   assert.deepEqual(s.opens.at(-1), 'def:npcs/hen.json');
 });
 

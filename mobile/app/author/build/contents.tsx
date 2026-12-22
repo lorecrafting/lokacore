@@ -6,11 +6,13 @@ import { Text, TextInput, View } from 'react-native';
 import NEW from '../../../../kernel/ts/play/new.json' with { type: 'json' };
 import { create, NAMED, nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
 import { space, type } from '../../book/tokens.ts';
+import { unwritten } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
+import { fileName, stem } from './refs.ts';
 import { known } from './room.tsx';
 import { inRow, io, refusal, row, run } from './roomedit.tsx';
-import { act, sheets, tabbed } from './sheet.tsx';
+import { act, rare, sheets, tabbed } from './sheet.tsx';
 import { load } from './generic.tsx';
 import { goTo, storyRows } from './story.tsx';
 import { WORDS as WORLD, worldRows } from './worldtab.tsx';
@@ -144,6 +146,13 @@ const kinds = () => {
     ...(more ? empty.flatMap(kindRows) : []),
   ];
 };
+const roomsIn = (file: string) => known.rooms.filter((r) => r.file === file); // play from here
+const name = (file: string) => fileName(file, known.files, known.story, known.rooms);
+/** A file by its thing's name; two of a kind in the same words, by their keys too. */
+const called = (file: string, kind: string) =>
+  filesOf(kind).some((f) => f !== file && name(f) === name(file))
+    ? `${name(file)} (${stem(file)})`
+    : name(file);
 const kindRows = (kind: string) => [
   <View key={kind} style={row}>
     {NAMED.includes(kind) ? (
@@ -157,13 +166,19 @@ const kindRows = (kind: string) => [
     ) : null}
     {act(WORDS.new(kind), () => void made(kind))}
   </View>,
-  <View key={`${kind}/`} style={row}>
-    {filesOf(kind).flatMap((f) => [
-      act(f, () => known.open(`def:${f}`)),
-      ...known.rooms
-        .filter((r) => r.file === f) // play from here: the rooms this file defines
-        .map((r) => act(WORDS.go(r.key), () => goTo(r.key), undefined, `go ${r.key}`)),
-    ])}
-  </View>,
+  // a place on a row of its own, with the way there; anything else beside its like
+  ...(filesOf(kind).some((f) => roomsIn(f).length)
+    ? filesOf(kind).map((f) => [f])
+    : [filesOf(kind)]
+  ).map((files) => (
+    <View key={`${kind}/ ${files[0]}`} style={row}>
+      {files.flatMap((f) => [
+        act(called(f, kind), () => known.open(`def:${f}`), undefined, f),
+        ...roomsIn(f).map((r) =>
+          rare(WORDS.go(unwritten(r.title) ? r.key : r.title), () => goTo(r.key), `go ${r.key}`),
+        ),
+      ])}
+    </View>
+  )),
 ];
 export { WORDS as CONTENTS };
