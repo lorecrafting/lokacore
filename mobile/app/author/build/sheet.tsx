@@ -4,7 +4,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { focusTitle } from '../../book/title.ts';
 import { motion, size, space, type } from '../../book/tokens.ts';
-import { ink, type Builder } from './build.ts';
+import { ink, type Builder, sheets } from './build.ts';
 import { act, greyed, main, pressing, rare, tabbed } from './act.tsx';
 import { openSource } from './source.ts';
 import { CONTROL, DOCK, Grip, usePane } from './pane.tsx';
@@ -13,18 +13,7 @@ const WORDS = { close: 'Back', shut: 'Close' };
 export { act, greyed, main, pressing, rare, tabbed };
 export { CONTROL, DOCK }; // pane.tsx's: a control's touch target; where a sheet docks, and how wide
 
-/** Sheet kinds by the id's head (`room:cellar` is `room` with `cellar`); `back`, the id Back shows
- * in this sheet's place instead of closing it (the Flow walk's trail); `file`, the source file its
- * foot names (Open source). */
-export const sheets: Record<
-  string,
-  {
-    title: (arg: string) => string;
-    body: (arg: string) => ReactNode;
-    back?: (arg: string) => string | undefined;
-    file?: (arg: string) => string | undefined;
-  }
-> = {};
+export { sheets } from './build.ts';
 export const parts = (id: string) => {
   const [kind, arg = ''] = id.split(/:(.*)/);
   return [sheets[kind], arg] as const;
