@@ -228,13 +228,8 @@ those two facts composed, not a separate test of the composition.
 
 ### W2: a rename rewrites the checkpoints (survey row 12)
 
-For the owner: renaming a room, NPC or dialogue does not rot the recorded paths. Ink's order-based paths and
-CDPR's deletion markers are the two sides of the lesson.
-
-| Ruling | Why | Test |
-|---|---|---|
-| **In the `/restructure` route** (in flight, another session): when a key is renamed, every `checkpoints/*.json` step whose intent names the old key (a room, NPC, item, dialogue, choice or fact ref) is rewritten in the same write; the response adds `checkpoints: n` | The editor knows the rename; the checkpoint is `{steps: [{intent} | {advance}]}` (`mobile/app/author/place.ts:7`) and names keys | Rename a room a checkpoint walks into: the file changes, `bin/loka check` stays `ok`; a checkpoint that never names it is byte-identical |
-| **Undo covers it**: the route's undo restores the checkpoint bytes with the source | One undo, one write | Undo after the rename restores both |
+Built, never used, deleted 2026-12-22 with the owner's yes: it left the links to the old key broken. A real rename is built only
+if it is missed.
 
 ### L2: three lint rows (survey rows 6, 8, 7)
 
@@ -322,7 +317,6 @@ survey's rows, not the build order. No protocol or kernel change except E1.
 | 7 | **W1** roam | M | The one QA tool every shipping studio built; reuses `flows.ts`, `coverage.ts`, `sim.ts`; a found fault becomes a checkpoint R1 guards | The W1 tests; the showcase timing recorded |
 | 8 | **K2** `once` and `cooldown` on reactions | S | The first reactive lines are one-shot rules; same lowering as a choice's `once` | The K2 tests; the compiled artifact of a cartridge without the fields is byte-identical |
 | 9 | **L2** rows a, b, c | S | Joins L1's Elixir slice when it runs, else its own, one reviewer | One ExUnit test per row with a red control; the baseline grows by listed rows only |
-| 10 | **W2** rename rewrites checkpoints | S | With or after the `/restructure` route | The W2 tests |
 | 11 | **W4** F1 columns `meaning`, reachable range | XS | Reads what L2a computes | The F1 test lists the range |
 | 12 | **K1** named conditions | S | Before v1; now if Part 1's second area repeats a gate | The K1 tests |
 | 13 | **W3** lines sheet | S | Before v1; proofreading first | The W3 test |
