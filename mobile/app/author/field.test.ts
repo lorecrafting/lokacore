@@ -541,6 +541,7 @@ test("the room title's pencil opens its Room sheet: summary and exits", async ()
   let looked = true;
   pen.props.onPress({ stopPropagation: () => (looked = false) });
   assert.equal(looked, false, "the pencil's press also looks");
+  (dialog(), await tick()); // the sheet's rows come with its file
   const words = nodes(dialog())
     .map((n) => n.props?.children)
     .filter((c) => typeof c === 'string');

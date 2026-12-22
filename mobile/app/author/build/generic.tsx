@@ -26,6 +26,7 @@ import { refs, world } from './world.tsx';
 type Got = { doc: unknown; was: string; kind: string; defs: Defs; root: Record<string, unknown> };
 const got = new Map<string, Got>(); // each file with its schema, as last read
 const fresh = new Set<string>(); // the files read under the latest /story
+const missed = new Set<string>(); // the files a read failed for; one read since is in `got`
 let of: unknown; // that /story: a new one reads each file again, showing the old until then
 type Cart = Parameters<typeof turnOn>[2] & { calendar?: { hours_per_day?: number } }; // mutate-skip: a type, erased at run time
 let cart: { doc: Cart; was: string } | undefined; // cartridge.json as last read: its capabilities gate Add…'s Mechanics
@@ -46,7 +47,7 @@ export function load(file: string) {
         root: { $ref: schema.$ref },
       });
       known.redraw();
-    })().catch(() => {}); // gone or half-written since the /story, or no /schema for its kind: the next /story reads it again
+    })().catch(() => (missed.add(file), known.redraw())); // gone or half-written since the /story, or no /schema for its kind: the next /story reads it again
   }
   return got.get(file);
 }
@@ -236,10 +237,12 @@ function atOf(file: string, g: Got) {
 }
 
 /** A Room, Person or Item sheet's first fields (audit F4.1): its file's name and description, as its
- * Fields sheet draws them; none until the file is read, or when they are not its own (an area bundle).
+ * Fields sheet draws them; none when they are not its own (an area bundle) or it cannot be read. Undefined
+ * while it is read: the sheet draws no rows yet, as the fields would push them from under a finger (loka-4ndk5).
  * A file that extends another shows only those it writes: an absent one is its parent's. */
 function firstFields(file: string) {
   const g = load(file);
+  if (!g && !missed.has(file)) return undefined;
   const def = g?.defs[definitionOf(g.defs, g.kind, g.doc)];
   const props = def?.properties as Record<string, Obj> | undefined;
   if (!g || !props) return [];
