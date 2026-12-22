@@ -133,7 +133,7 @@ export function Foot({ file }: { file: string }) {
 /** The open sheet, scrolled back to where it was when it is drawn again after a reload. */
 export function Sheet({ open, saved }: Stack) {
   const scroller = useRef<ScrollView>(null); // one across renders: a body's rows redraw it
-  // Restored on each size change, its body's or its own, till the author's own scroll: a body loads its
+  // Restored on each size change, its body's or its own, till the author's own scroll or press (a control must not move under a finger): a body loads its
   // rows in steps, and one part loaded, or a sheet not yet at half height, stops the restore short.
   const want = useRef(open.scroll);
   const theirs = () => void (want.current = undefined);
@@ -148,7 +148,7 @@ export function Sheet({ open, saved }: Stack) {
       onLayout={restore}
       {...({
         onWheel: theirs,
-        onTouchMove: theirs,
+        onTouchStart: theirs,
         onMouseDown: theirs,
         onKeyDown: theirs,
       } as object)}

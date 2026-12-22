@@ -1,4 +1,4 @@
-// size: allow 619, the strip, sheets, Checks count, timing and keep-my-place cases share one mocked Build module state
+// size: allow 624, the strip, sheets, Checks count, timing and keep-my-place cases share one mocked Build module state
 // Build mode (docs/system/book-ui.md#author-mode; slice 1.2): the toggle leaves the game alone,
 // and the builder state a compile's reload restores. The auto-hold: hold.test.ts.
 import assert from 'node:assert/strict';
@@ -164,6 +164,11 @@ test('a reload brings back the open sheet, scrolled where it was, its source fil
   to = undefined;
   drawn.props.onContentSizeChange(); // the sheet grows after the author scrolled
   assert.equal(to, undefined, 'a later size change scrolls back to the saved place');
+  const pressed = Sheet({ open, saved() {} }) as any;
+  pressed.props.ref.current = { scrollTo: (at: unknown) => (to = at) };
+  pressed.props.onTouchStart();
+  pressed.props.onContentSizeChange(); // Break: the control under a finger scrolled away before it lifts
+  assert.equal(to, undefined);
 
   assert.deepEqual(restored(store({ [BUILD]: '{"on":false,"sheets":["stand-in"]}' })), {
     on: false,
