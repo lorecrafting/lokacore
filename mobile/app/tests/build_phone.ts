@@ -125,7 +125,7 @@ test(
     assert.equal(await wide(p), 480, '1280 less the 768 column, at most 480');
     const by = (await sheet(p).getByRole('button', { name: 'Referred to by' }).boundingBox())!;
     const drop = (await sheet(p)
-      .getByRole('button', { name: /^Delete crossroads_inn/ })
+      .getByRole('button', { name: /^Delete (?!all)/ })
       .boundingBox())!;
     assert.ok(
       by.x - (drop.x + drop.width) >= 24,

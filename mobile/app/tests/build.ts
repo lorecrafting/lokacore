@@ -84,7 +84,7 @@ async function refusal(p: Page) {
   assert.ok(!(await box().evaluate(ringed)), 'no outline before the row is followed');
   await refused.click();
   await p.getByText(/Checks · 1 refused/).waitFor();
-  const row = p.getByRole('link', { name: /^areas\/fell_road\/items\/oilskin: mass_grams: / });
+  const row = p.getByRole('link', { name: /^an oilskin coat \(oilskin\): mass_grams: / });
   assert.doesNotMatch(await row.innerText(), /prologue@|schemas\/|\.json\b/);
   await row.click(); // its file's sheet, the field at fault outlined (form.tsx aiming)
   assert.ok(await box().evaluate(ringed), 'the field at fault is outlined');
