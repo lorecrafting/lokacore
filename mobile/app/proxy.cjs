@@ -33,6 +33,7 @@ function proxy({ pair, metroPort, authorPort, tls }) {
           'cross-origin-resource-policy': 'same-site', // the author panel page (another port) frames it
         });
         result.pipe(response);
+        response.on('close', () => result.destroy()); // a page gone: the author server ends its stream
       },
     );
     upstream.on('error', () => {

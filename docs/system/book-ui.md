@@ -963,7 +963,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   this page is behind the cartridge.` (placeholder words, the owner's to replace). Nothing opens.
 - **Hold** shows on the Build strip (`Saving paused while you type` while writes wait under it,
   nothing while none do; audit F2.6) and (6.2a) on the Notebook's Tools tab,
-  never in the Book; leaving the page releases a Hold it set.
+  never in the Book; leaving the page releases a Hold it set, and the author server ends any Hold
+  once no page listens to it (a tab killed with no word).
 - **Build** (the in-game builder, [builder mode §4.1, §5](../rnd/in-game-builder-mode-2026-11-19.md)).
   A strip a touch target tall sits above the Book, outside its page and chrome row, in the Book's
   current palette, night included, as do its sheets. It carries the Build switch (a switch named `Build`, its on state shown by more
