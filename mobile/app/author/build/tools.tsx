@@ -14,7 +14,7 @@ import { numberRows, WORDS as NUMBERS } from './numbers.tsx';
 import { readRows, stepped, WORDS as READING, type Reader } from './reading.tsx';
 import { updated as seeUpdated } from './seeas.tsx';
 import { worldRows, WORDS as WORLDS } from './worlds.tsx';
-import { act, CONTROL } from './sheet.tsx';
+import { act, CONTROL, tabbed } from './sheet.tsx';
 import { PURPOSE, timing } from './timing.tsx';
 
 // Placeholders: the owner writes the words.
@@ -162,7 +162,7 @@ export function toolRows() {
   return [
     <View key="tools" style={row}>
       {shelf.map((t) =>
-        act(t, () => ((open = t), known.redraw()), undefined, `tool ${t}`, open === t),
+        tabbed(t, () => ((open = t), known.redraw()), undefined, open === t, `tool ${t}`),
       )}
     </View>,
     <View key="purpose" style={row}>

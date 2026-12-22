@@ -7,10 +7,10 @@ import { checks, ink } from './build.ts';
 import { go, onPage, unsaved, type Hooks } from './field.tsx';
 import { aim, aimAt, id, unaim, type At } from './formwrite.ts';
 import { discard, putBack } from './linedraft.ts';
-import { fileName } from './refs.ts';
+import { fileName, lineName } from './refs.ts';
 import { known } from './room.tsx';
 import { unwritten } from '../prose_rules.ts';
-import { act } from './sheet.tsx';
+import { act, rare } from './sheet.tsx';
 import type { Said } from './tools.tsx';
 
 const WORDS = {
@@ -23,17 +23,24 @@ const WORDS = {
   todo: (name: string, n: number) => `${name} · ${n} unwritten`,
 };
 type Api = Hooks['api'];
+const thing = (file: string) => fileName(file, known.files, known.story, known.rooms);
+const lineOf = (key: string) => lineName(key, known.files, known.story, known.rooms);
 const LINK = {
   minHeight: size.touch,
   justifyContent: 'center',
   paddingHorizontal: space.md,
 } as const;
 
+// a thing heads its missing lines, which stand in under it
+const THING = { ...LINK, borderTopWidth: size.rule, borderColor: ink('line') };
+const LINE = { ...LINK, paddingLeft: space.md + space.page };
 /** `close` shuts the sheet after a check's link went somewhere; `redraw` redraws the strip. */
 export function checked(heard: Message & Said, api: Api, close: () => void, redraw: () => void) {
   const files = todo(heard, api, redraw);
   // an unwritten line this page does not draw is its file's row below, once /todo lists it: not a second one here
-  const rows = checks(heard).filter((c) => !c.unwritten || !files.length || onPage(c.key!));
+  const rows = checks(heard, thing, lineOf).filter(
+    (c) => !c.unwritten || !files.length || onPage(c.key!),
+  );
   const typed = unsaved().map((l) => typedRow(l, close, redraw));
   const said = !rows.length
     ? !files.length &&
@@ -57,7 +64,7 @@ export function checked(heard: Message & Said, api: Api, close: () => void, redr
             }}
             style={LINK}
           >
-            <Text style={{ ...type.small, color: ink('action') }}>{c.label}</Text>
+            <Text style={{ ...type.small, color: ink('fg') }}>{c.label}</Text>
           </Pressable>
         ) : (
           <Text key={i} style={{ ...type.small, color: ink('fg'), padding: space.md }}>
@@ -76,7 +83,7 @@ function typedRow(
   redraw: () => void,
 ) {
   const [key, i] = id.split('\n');
-  const line = i ? `${key} › ${+i + 1}` : key;
+  const line = i ? `${lineOf(key)} › ${+i + 1}` : lineOf(key);
   const press = () => {
     unrefuse();
     if (go(key, (note) => ((refusal = { at: id, note }), redraw()), +(i ?? 0))) close();
@@ -94,7 +101,9 @@ function typedRow(
             {unwritten(typed) ? 'unwritten' : typed}
           </Text>
         </Pressable>
-        {act(dropped ? WORDS.putBack : WORDS.discard, swap, undefined, 'discard')}
+        {dropped
+          ? act(WORDS.putBack, swap, undefined, 'discard')
+          : rare(WORDS.discard, swap, 'discard')}
       </View>
       {told(id)}
     </View>
@@ -135,22 +144,37 @@ function todo(heard: Message, api: Api, redraw: () => void) {
 const fileRows = ({ file, placeholders }: Todo) => {
   const own = file.replace(/\.cut$/, '.json'); // a cutscene's pages are on its scene's sheet
   const sheet = `def:${own}`;
-  const name = fileName(own, known.files, known.story, known.rooms);
-  const link = (key: string, label: string, run: () => void) => (
-    <Pressable key={key} accessibilityRole="link" onPress={run} style={LINK}>
-      <Text style={{ ...type.small, color: ink('action') }}>{label}</Text>
+  const name = thing(own);
+  const link = (key: string, label: string, run: () => void, look: object, face: object) => (
+    <Pressable key={key} accessibilityRole="link" onPress={run} style={look}>
+      <Text style={{ ...face, color: ink('fg') }}>{label}</Text>
     </Pressable>
   );
   return [
-    link(`todo ${file}`, WORDS.todo(name, placeholders.length), () => known.open(sheet)),
+    link(
+      `todo ${file}`,
+      WORDS.todo(name, placeholders.length),
+      () => known.open(sheet),
+      THING,
+      type.control,
+    ),
     ...placeholders.map((at) => {
       const path =
         file === 'text.json' ? [at] : at.split('.').map((s) => (/^\d+$/.test(s) ? +s : s));
-      const words = path.map((s) => (typeof s === 'number' ? s + 1 : s)).join(' › ');
-      return link(`todo ${file} ${at}`, words, () => {
-        if (file.endsWith('.json')) aimAt(file, path);
-        known.open(sheet);
-      });
+      const words =
+        file === 'text.json'
+          ? lineOf(at)
+          : path.map((s) => (typeof s === 'number' ? s + 1 : s)).join(' › ');
+      return link(
+        `todo ${file} ${at}`,
+        words,
+        () => {
+          if (file.endsWith('.json')) aimAt(file, path);
+          known.open(sheet);
+        },
+        LINE,
+        type.small,
+      );
     }),
   ];
 };

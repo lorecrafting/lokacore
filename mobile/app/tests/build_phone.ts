@@ -85,9 +85,7 @@ test('a reload brings the sheet back where it was scrolled', LONG, async () => {
   await p.waitForFunction(() => localStorage.getItem('loka-build')?.includes('"scroll":300'));
   await p.route(/__author\/story/, (r) => setTimeout(() => void r.continue(), 2000));
   await p.reload();
-  await sheet(p)
-    .getByText(/unwritten ·/)
-    .waitFor();
+  await sheet(p).getByRole('textbox').first().waitFor();
   await p
     .waitForFunction(`(${top})()?.scrollTop === 300`, undefined, { timeout: 15_000 })
     .catch(async () => {
@@ -127,7 +125,7 @@ test(
     assert.equal(await wide(p), 480, '1280 less the 768 column, at most 480');
     const by = (await sheet(p).getByRole('button', { name: 'Referred to by' }).boundingBox())!;
     const drop = (await sheet(p)
-      .getByRole('button', { name: /^Delete crossroads_inn/ })
+      .getByRole('button', { name: /^Delete (?!all)/ })
       .boundingBox())!;
     assert.ok(
       by.x - (drop.x + drop.width) >= 24,

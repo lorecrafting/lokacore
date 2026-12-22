@@ -31,7 +31,7 @@ import { reveals } from './reveal.ts';
 import { known } from './room.tsx';
 import { ordered } from './refs.ts';
 import { row, tell } from './roomedit.tsx';
-import { act, greyed } from './sheet.tsx';
+import { act, greyed, rare } from './sheet.tsx';
 import { field } from './world.tsx';
 
 export const WORDS = {
@@ -210,7 +210,7 @@ function edits(
   return (
     <View key={`edit ${key}`} style={row}>
       {greyed(WORDS.rename, RENAME, `rename ${key}`)}
-      {act(WORDS.remove, remove, undefined, `remove choice ${key}`)}
+      {rare(WORDS.remove, remove, `remove choice ${key}`)}
       {ref ? act(WORDS.flow, () => known.open(`flow:${ref}`), undefined, `flow ${key}`) : null}
     </View>
   );

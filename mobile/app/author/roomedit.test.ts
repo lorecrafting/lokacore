@@ -568,7 +568,8 @@ test("Contents' New makes a person under a free key and opens it; a named kind n
 
 // Breaks: Contents listing no file, a file under the wrong kind (an area's by `areas`), a `.scene`
 // (no schema sheet), or a file row not opening its `def:<file>` sheet; a kind with files not under its
-// group's heading, or a kind with none not folded under More kinds (audit F11.4).
+// group's heading, or a kind with none not folded under More kinds (audit F11.4); two in the same words
+// told apart by nothing.
 test("Contents lists each kind's JSON files after its New; a file opens its sheet", async () => {
   const s = await opened();
   s.on(() => sheets.contents.body(''));
@@ -577,16 +578,14 @@ test("Contents lists each kind's JSON files after its New; a file opens its shee
     .filter((n) => n.props?.accessibilityRole === 'button')
     .map(words);
   const after = (w: string) => labels[labels.indexOf(w) + 1];
-  assert.deepEqual(
-    [after('New npcs'), after('areas/yard/npcs/goat.json')],
-    ['areas/yard/npcs/goat.json', 'npcs/hen.json'],
-  );
+  assert.deepEqual([after('New npcs'), after('goat')], ['goat', 'hen']);
   const heads = s
     .shown()
     .filter((n) => n.props?.accessibilityRole === 'header')
     .map(words);
   assert.ok(heads.includes('People and things') && !labels.includes('New dialogues'));
-  await s.press('npcs/hen.json');
+  known.story = { ...known.story!, names: { 's:npc/hen': 'Old Hen', 's:npc/goat': 'Old Hen' } };
+  await s.press('Old Hen (hen)');
   assert.deepEqual(s.opens.at(-1), 'def:npcs/hen.json');
 });
 
@@ -599,12 +598,12 @@ test("Contents' room file offers Go to each room it defines", async () => {
   const labels = s
     .shown()
     .filter((n) => n.props?.accessibilityRole === 'button')
-    .map(words);
+    .map((n) => String(n.props.accessibilityLabel)); // the words are `Go there`, beside its name
   assert.deepEqual(
-    labels.filter((w) => w.startsWith('Go to ')),
-    ['Go to hall'], // rooms/hall.json holds hall; loft's file is not a node's
+    labels.filter((w) => w.startsWith('Go ')),
+    ['Go there: hall'], // rooms/hall.json holds hall; loft's file is not a node's
   );
-  await s.press('Go to hall');
+  await s.press('Go there');
   assert.deepEqual(gone, ['hall']);
 });
 
@@ -616,7 +615,7 @@ test('Delete room asks in the sheet about the files it also takes; refusals show
   const s = await opened(() => (++n === 3 ? [400, 'start still names hall'] : [409, set]));
   const alert = () => s.shown().find((n) => n.props?.accessibilityRole === 'alert');
   await s.press('Delete hall');
-  assert.ok(words(s.shown()).includes('Also deletes rooms/loft.json'));
+  assert.ok(words(s.shown()).includes('Also deletes loft'));
   assert.ok(!words(nodes(sheets.room.body('loft'))).includes('Also deletes')); // hall's question
   await s.press('Cancel');
   assert.equal(s.posts.length, 1);
@@ -667,7 +666,7 @@ test('a confirmed delete closes its own sheet; another press answers a pending q
   (doc as Record<string, unknown>)['rooms/hall.json'] = { exits: { north: { to: 'loft' } } };
   await s.press('Delete hall');
   await s.press('One-way'); // answers Cancel, then goes on
-  assert.ok(!words(s.shown()).includes('Also deletes rooms/loft.json'));
+  assert.ok(!words(s.shown()).includes('Also deletes'));
   assert.deepEqual(
     s.posts.map(([path]) => path),
     ['/delete', '/change'],

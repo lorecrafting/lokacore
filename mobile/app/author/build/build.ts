@@ -138,22 +138,26 @@ const field = (d: Diagnostic) =>
         .filter(Boolean)
         .join(' ');
 /** The Checks tab's rows from the pushed message: the compile's refusals, then the lines it did not
- * take (unconfirmed), then the unwritten ones. Ruling 9: an unwritten line is never shown as `~`. */
-export function checks(m: Pick<Message, 'diagnostics' | 'unconfirmed' | 'placeholders'>): Check[] {
+ * take (unconfirmed), then the unwritten ones; `thing` and `line` name a file and a text key. Ruling 9: an unwritten line is never shown as `~`. */
+export function checks(
+  m: Pick<Message, 'diagnostics' | 'unconfirmed' | 'placeholders'>,
+  thing = (file: string) => file.replace(/\.json$/, ''),
+  line = (key: string) => key,
+): Check[] {
   return [
     ...((m.diagnostics ?? []) as Diagnostic[]).map((d) => {
       const at = d.rel ? steps(d.path ?? '', d.rel) : undefined; // none: not a field under the file
       return {
-        label: [d.rel?.replace(/\.json$/, '') ?? 'cartridge', field(d), plain(d.words)]
+        label: [d.rel ? thing(d.rel) : 'cartridge', field(d), plain(d.words)]
           .filter(Boolean)
           .join(': '),
         ...(d.rel && { file: d.rel }),
         ...(at?.length && { at }),
       };
     }),
-    ...(m.unconfirmed ?? []).map(({ key }) => ({ label: `${key}: not confirmed`, key })),
+    ...(m.unconfirmed ?? []).map(({ key }) => ({ label: `${line(key)}: not confirmed`, key })),
     ...Object.keys(m.placeholders ?? {}).map((key) => ({
-      label: `${key}: unwritten`,
+      label: `${line(key)}: unwritten`,
       key,
       unwritten: true as const,
     })),

@@ -386,12 +386,13 @@ test('a point trigger: its kinds, values and outcomes lit and each pick writes i
     [lit(all.find((x) => x.key === 'value p')), lit(all.find((x) => x.key === 'value q'))],
     [true, false],
   );
-  const box = (x: any) => [x.props.style.backgroundColor, x.props.children.props.style.color];
+  const face = ({ color, textDecorationColor }: any) => [color, textDecorationColor];
+  const box = (x: any) => face(x.props.children.props.style); // the pick ruled, not by colour alone
   assert.deepEqual(
     ['value p', 'value q'].map((k) => box(all.find((x) => x.key === k))),
     [
-      [ink('action'), ink('bg')],
-      [undefined, ink('action')],
+      [ink('fg'), ink('fg')],
+      [ink('dim'), 'transparent'],
     ],
   );
   for (const k of ['kind story_point', 'value p', 'outcome b'])

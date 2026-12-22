@@ -1,6 +1,6 @@
 // npm run test:world (loka-hcnlh.129), the 6.7 gate: from a blank world, authored through Build only
 // (no panel, no file write), played and reloaded. The cases share one page and run in order.
-// size: allow 358, the gate's cases share one page, run in order and share its helpers
+// size: allow 359, the gate's cases share one page, run in order and share its helpers
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -33,8 +33,9 @@ async function contents(entry?: string) {
   await button('Contents').click();
   if (!entry) return;
   // a kind this world has no file of is folded under More kinds (loka-hcnlh.137)
-  if (!(await button(entry).count())) await p.getByRole('button', { name: /^More kinds/ }).click();
-  await button(entry).click();
+  const row = p.getByRole('button', { name: entry, exact: true }).first(); // not the strip's `Undo npc_1`
+  if (!(await row.count())) await p.getByRole('button', { name: /^More kinds/ }).click();
+  await row.click();
 }
 /** `key`'s sheet by its palette row (last word `kind`); reopened: an open palette keeps its /story. */
 async function find(key: string, kind: string) {
@@ -54,10 +55,10 @@ async function find(key: string, kind: string) {
     assert.ok(i < 4, `${key} in the palette`); // mutate-skip: a retry bound
   }
 }
-/** The sheet of file `rel`, opened from Contents: titled by its key while unnamed (loka-hcnlh.131). */
+/** The sheet of file `rel`, opened from Contents: both name it by its key while unnamed (loka-hcnlh.131). */
 async function opened(rel: string) {
-  await contents(rel);
   const key = rel.slice(rel.lastIndexOf('/') + 1, -'.json'.length);
+  await contents(key);
   await sheet(p).getByRole('heading', { name: key, exact: true }).waitFor();
 }
 /** The player's numbers on the Character page, then back to the room. */

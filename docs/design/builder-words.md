@@ -25,7 +25,7 @@ One word per concept in every builder file:
   (ruling 9).
 - **turned on**: a mechanic a cartridge has not locked yet; a gate reads `needs <caps> turned on`,
   and `. Turn on` where its row turns them on (loka-hcnlh.137); never `in cartridge.json`.
-- Counts agree in number (`1 referrer`, `1 word`, `1 diagnostic`, `1 checkpoint fails`).
+- Counts agree in number (`1 referrer`, `1 word`, `1 problem`, `1 checkpoint fails`).
 
 ## Changed
 
@@ -36,7 +36,6 @@ Of the 9 words outside a `WORDS` block, 2 change; the second is the same string 
 |---|---|---|---|
 | `checks.tsx:13` | `todo` | `` `${file} · ${n} words still to write` `` | `` `${file} · ${n} unwritten` `` |
 | `flow.tsx:24` | `go` | `` `Go there: ${room}` `` | `` `Go to ${room}` `` |
-| `inspected.tsx:11` | `counts` | `` `${todo} unwritten · ${diagnostics} diagnostics` `` | `` `${todo} unwritten · ${diagnostics} ${diagnostics === 1 ? 'diagnostic' : 'diagnostics'}` `` |
 | `map.tsx:33` | `go` | `'Go here'` | `'Go there'` |
 | `reading.tsx:43` | `offPast` | `` `Why is off past ${n} steps; …` `` (shown by Step) | `` `Step is off past ${n} steps; …` `` (rest unchanged) |
 | `recent.tsx:15` | `back` | `'Put back'` | `'Undo'` |
@@ -85,7 +84,6 @@ Written by the designer; the developer lands it with the code in the same PR.
 - :984-986 `puts back exactly that write` becomes `undoes exactly that write`; `unsent put-back`
   becomes `unsent undo`; `` `<file> changed since; not put back.` `` becomes
   `` `<file> changed since; not undone.` ``.
-- :1021-1022 after `` `N unwritten · N diagnostics` `` add `` (`1 diagnostic`) ``.
 - :1074 the exit row's `` `Delete` (removes both ways) `` becomes `` `Remove` (removes both ways) ``; :1075
   add after "one reason shown once": `` (`already has <key>`, `one-way: no way back`) ``.
 - :1088 `` `Delete all` and `Keep`; any other press on a sheet answers Keep first `` becomes

@@ -11,9 +11,9 @@ import { space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { known, pen } from './room.tsx';
 import { ed, foot, io, keptOpen, refusal, row, run } from './roomedit.tsx';
-import { nameOf, ordered } from './refs.ts';
+import { oneName, ordered } from './refs.ts';
 import { field } from './world.tsx';
-import { act, sheets } from './sheet.tsx';
+import { act, sheets, rare } from './sheet.tsx';
 import { turned } from './choices.tsx';
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
 import { aimAt, id, opened, unaim, type At } from './formwrite.ts';
@@ -79,7 +79,7 @@ const fileOf = (dir: Dir, key: string) => known.files[refOf(dir, key) ?? ''];
 /** A `kind`'s `key` in words (loka-hcnlh.131): its name, else the key. */
 const named = (kind: string, key: string) => {
   const ref = known.nodes.find((n) => n.kind === kind && n.ref.endsWith(`/${key}`))?.ref;
-  return ref ? nameOf(ref, known.story, known.rooms) : key;
+  return ref ? oneName(ref, known.files, known.story, known.rooms) : key;
 };
 function body(dir: Dir, key: string) {
   const file = fileOf(dir, key);
@@ -109,7 +109,7 @@ function body(dir: Dir, key: string) {
     >{`${WORDS.holder[now.kind] ?? now.kind} · ${now.key === undefined ? '' : named(now.kind, String(now.key))}`}</Text>,
     now.kind === 'template' ? null : holderForm(dir, key, file, now),
     <View key="acts" style={row}>
-      {now.key === undefined ? null : act(WORDS.unput, () => void run(() => ed.unput(file, dir)))}
+      {now.key === undefined ? null : rare(WORDS.unput, () => void run(() => ed.unput(file, dir)))}
       {dir === 'npcs' ? act(WORDS.dialogue, () => talk(key), undefined, `dialogue ${key}`) : null}
       {dir === 'npcs' ? act(WORDS.shop, () => shop(key), undefined, `shop ${key}`) : null}
       {act(WORDS.fields, () => known.open(`def:${file}`))}

@@ -251,7 +251,7 @@ test('an unwritten link is a blank captioned line that still plays, in Build and
   assert.equal(on.props.children.props.children, 'name', 'the caption, no `~`');
   assert.equal(on.props.accessibilityLabel, 'Unwritten name, open');
   assert.ok(on.props.style.flat().some((s: any) => s?.borderBottomWidth)); // ruled
-  button('✎ Build').props.onPress(); // Build off
+  button('✎').props.onPress(); // Build off
   const off = link(page('A [~](hearth) smokes.'));
   button('Build').props.onPress();
   assert.equal(off.props.children.props.children, 'name', 'out of Build too: the caption, no `~`');
@@ -370,7 +370,7 @@ test('Checks: the badge opens the list, each row goes to its line', async () => 
     [200, null],
   ];
   row('room.cellar.description: unwritten').props.onPress();
-  row('world/loft.md: bad').props.onPress();
+  row('loft: bad').props.onPress();
   row('room.loft.name: not confirmed').props.onPress();
   await tick();
   assert.deepEqual(
@@ -388,7 +388,7 @@ test('Checks: the badge opens the list, each row goes to its line', async () => 
   );
   seen.delete('Loft');
   button('Checks 4').props.onPress();
-  button('✎ Build').props.onPress(); // Build off
+  button('✎').props.onPress(); // Build off
   assert.equal(button(BADGE), undefined, 'the badge shows outside Build');
   button('Build').props.onPress();
   build.hear({ text: {}, said: [] });
@@ -545,8 +545,8 @@ test("the room title's pencil opens its Room sheet: summary and exits", async ()
   const words = nodes(dialog())
     .map((n) => n.props?.children)
     .filter((c) => typeof c === 'string');
-  const at = words.indexOf('1 exit') - 2; // the head (title, file), then the summary, above the edits
-  assert.deepEqual(words.slice(at, at + 4), ['Loft', 'L', '1 exit', 'down → cellar']);
+  const at = words.indexOf('1 exit') - 1; // the title, then the summary, above the edits
+  assert.deepEqual(words.slice(at, at + 3), ['Loft', '1 exit', 'down → cellar']);
   assert.equal(words.includes('L'), true, "the sheet's foot names the room's file");
   here = 'cellar';
   const drawn = page('A low loft.', '~');

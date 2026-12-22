@@ -20,7 +20,7 @@ import {
   type Step,
 } from './formwrite.ts';
 import { ed, row, run } from './roomedit.tsx';
-import { act, greyed } from './sheet.tsx';
+import { act, greyed, rare } from './sheet.tsx';
 
 export const WORDS = { add: 'Add hour', hour: (h: string) => `hour ${h}` };
 const HOUR = { ...INPUT, flexGrow: 0, flexBasis: size.touch }; // mutate-skip: a style; basis 0 drew it 0 px
@@ -49,7 +49,7 @@ function hour(at: At, path: Step[], sched: Obj, h: string, each: Obj | undefined
         onBlur={move}
       />
       {field({ ...at, keyed: true }, [...path, h], each, sched[h])}
-      {act(FORM.remove, () => drop(at, [...path, h], sched[h]), undefined, `remove ${key}`)}
+      {rare(FORM.remove, () => drop(at, [...path, h], sched[h]), `remove ${key}`)}
     </View>
   );
 }

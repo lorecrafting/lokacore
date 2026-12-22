@@ -2,15 +2,18 @@
 // each with its New, then its files; a person or item made, or a file, opens its sheet. Story is story.tsx's,
 // World worldtab.tsx's (slice 6.1a), Recent recent.tsx's (slice 6.3b); Checks is the strip's (audit F2.5).
 // Contents opens with Find (find.tsx).
+import { cloneElement } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import NEW from '../../../../kernel/ts/play/new.json' with { type: 'json' };
 import { create, NAMED, nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
 import { space, type } from '../../book/tokens.ts';
+import { unwritten } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
+import { fileName } from './refs.ts';
 import { known } from './room.tsx';
 import { inRow, io, refusal, row, run } from './roomedit.tsx';
-import { act, sheets } from './sheet.tsx';
+import { act, rare, sheets, tabbed } from './sheet.tsx';
 import { load } from './generic.tsx';
 import { goTo, storyRows } from './story.tsx';
 import { WORDS as WORLD, worldRows } from './worldtab.tsx';
@@ -26,6 +29,7 @@ const WORDS = {
   fewer: 'Fewer kinds',
   // placeholder: the owner writes these words
   go: (room: string) => `Go to ${room}`,
+  there: 'Go there',
 };
 const TAB = 'loka-build-tab'; // the open tab survives a reload, as the stack does
 let tab = WORDS.tabs.find((t) => t === globalThis.localStorage?.getItem(TAB)) ?? WORDS.tabs[0];
@@ -70,11 +74,10 @@ sheets.contents = {
   body: () => [
     <View key="tabs" style={row}>
       {WORDS.tabs.map((t) =>
-        act(
+        tabbed(
           t,
           () => ((tab = t), globalThis.localStorage?.setItem(TAB, t), known.redraw()),
           undefined,
-          t,
           tab === t,
         ),
       )}
@@ -122,7 +125,7 @@ const kinds = () => {
     ...type.label,
     color: ink('dim'),
     paddingHorizontal: space.md,
-    paddingTop: space.sm,
+    paddingTop: space.xl,
   };
   return [
     refusal(),
@@ -145,6 +148,8 @@ const kinds = () => {
     ...(more ? empty.flatMap(kindRows) : []),
   ];
 };
+const roomsIn = (file: string) => known.rooms.filter((r) => r.file === file); // play from here
+const name = (file: string) => fileName(file, known.files, known.story, known.rooms);
 const kindRows = (kind: string) => [
   <View key={kind} style={row}>
     {NAMED.includes(kind) ? (
@@ -158,13 +163,28 @@ const kindRows = (kind: string) => [
     ) : null}
     {act(WORDS.new(kind), () => void made(kind))}
   </View>,
-  <View key={`${kind}/`} style={row}>
-    {filesOf(kind).flatMap((f) => [
-      act(f, () => known.open(`def:${f}`)),
-      ...known.rooms
-        .filter((r) => r.file === f) // play from here: the rooms this file defines
-        .map((r) => act(WORDS.go(r.key), () => goTo(r.key), undefined, `go ${r.key}`)),
-    ])}
-  </View>,
+  // a place on a row of its own, with the way there; anything else beside its like
+  ...(filesOf(kind).some((f) => roomsIn(f).length)
+    ? filesOf(kind).map((f) => [f])
+    : [filesOf(kind)]
+  ).map((files) => (
+    <View key={`${kind}/ ${files[0]}`} style={row}>
+      {files.flatMap((f) => [
+        act(name(f), () => known.open(`def:${f}`), undefined, f),
+        ...roomsIn(f).map((r, _, all) => {
+          const to = unwritten(r.title) ? r.key : r.title;
+          // beside its own name the words need not say it again; a screen reader still hears which
+          return all.length > 1
+            ? rare(WORDS.go(to), () => goTo(r.key), `go ${r.key}`)
+            : cloneElement(
+                rare(WORDS.there, () => goTo(r.key), `go ${r.key}`),
+                {
+                  accessibilityLabel: `${WORDS.there}: ${to}`,
+                } as object,
+              );
+        }),
+      ])}
+    </View>
+  )),
 ];
 export { WORDS as CONTENTS };

@@ -1,4 +1,4 @@
-// size: allow 310, the chrome: the strip, the sheet host and the seam are one closure over the builder state
+// size: allow 315, the chrome: the strip, the sheet host and the seam are one closure over the builder state
 // Build mode's chrome (docs/system/book-ui.md#author-mode; slice 1.2): the Build toggle and strip,
 // the sheet host, auto-hold. Only the author preview requires it (author/seam.test.ts: `BUILD`).
 import { cloneElement, useEffect, useState, type ReactNode } from 'react';
@@ -36,10 +36,9 @@ import { WORDS as RECENT } from './recent.tsx';
 import { undo as putBackIds } from '../../../../kernel/ts/play/mapedit.ts';
 import { compiled, io, onSaved, onWrite, refused, run, running, working } from './roomedit.tsx';
 import { checked, reheard, unrefuse } from './checks.tsx';
-import { act, Column, DOCK, Frame, parts, sheets, stack, stepBack } from './sheet.tsx';
+import { act, Column, DOCK, Frame, parts, sheets, stack, stepBack, tabbed } from './sheet.tsx';
 import { strip } from './source.ts';
-import { building, buildSwitch, lastGood, page } from './strip.tsx';
-import { Notice, STRIP, TOP, warn } from './strip.tsx';
+import { BAR, busy, buildSwitch, lastGood, news, page, Notice, undoing, warn } from './strip.tsx';
 export { Sheet, sheets } from './sheet.tsx';
 export { drawn, unsee } from './seeas.tsx';
 export { updated } from './tools.tsx';
@@ -223,12 +222,11 @@ function column() {
   if (!open) notebookChip?.focus?.();
 }
 const CHIP = { ref: (el: typeof notebookChip) => void (notebookChip = el) } as object;
-const columnChip = (on: boolean) =>
-  cloneElement(act(CONTENTS.contents, column, on, undefined, on), CHIP);
+const columnChip = (on: boolean) => cloneElement(tabbed(CONTENTS.contents, column, on, on), CHIP);
 /** A strip chip that opens sheet `id`, or closes it when it is the top sheet. */
-const pad = (label: string, id: string, top?: string, tone?: 'warning') => {
+const pad = (label: string, id: string, top?: string, weight?: 'alarm') => {
   const press = () => (top === id ? back(id) : open(id));
-  return act(label, press, top === id, undefined, undefined, undefined, tone);
+  return act(label, press, top === id, label, undefined, undefined, weight ?? 'tab');
 };
 /** Add, Notebook (a column chip when wide, else a sheet chip), Map and Checks. */
 const sheetChips = (wide: boolean, top?: string) => (
@@ -238,8 +236,7 @@ const sheetChips = (wide: boolean, top?: string) => (
       ? columnChip(builder.notebook !== undefined)
       : cloneElement(pad(CONTENTS.contents, 'contents', top), CHIP)}
     {pad(MAP.map, 'map', top)}
-    {pad(count(heard, notSaved()), 'checks', top, notSaved() ? 'warning' : undefined)}
-    {lastGood(heard)}
+    {pad(count(heard, notSaved()), 'checks', top, notSaved() ? 'alarm' : undefined)}
   </>
 );
 const scrolled = (n: Builder) => set({ ...builder, scroll: n.scroll }); // the stack's, not the column's
@@ -267,7 +264,20 @@ function useWide() {
   });
   return wide;
 }
-/** The strip at `size.touch`: Build, Add, Notebook, Map, Checks, then what comes and goes, so it moves none of them. */
+/** The news line: there while Build is on, else only with something to say. */
+function newsLine() {
+  const status = heard.held && heard.pending && !running() ? WORDS.held : busy(working());
+  const told = [
+    builder.on && lastGood(heard),
+    chip(),
+    (builder.on || status) && warn(status), // empty too: a live region is read only when it was there before
+    notBack && warn(RECENT.notUndone(notBack.file)),
+    ...[stopped, strip.note].map((t) => t && warn(t)),
+  ];
+  return builder.on || told.some(Boolean) ? news(...told) : null;
+}
+/** The strip at `size.touch`: Build, Add, Notebook, Map, Checks, then Undo at the right
+ * end, then the news line. */
 export function Strip({ children }: { children: ReactNode }) {
   const [, redraw] = useState({});
   redrawStrip = strip.redraw = () => redraw({});
@@ -276,17 +286,14 @@ export function Strip({ children }: { children: ReactNode }) {
   const top = builder.sheets?.at(-1);
   return (
     <View style={{ flex: 1 }} /* mutate-skip: layout */>
-      <View style={{ ...STRIP, ...TOP, backgroundColor: ink('bg'), borderColor: ink('line') }}>
+      <View style={BAR}>
         {buildSwitch(builder.on, () => (builder.on && leave(), change(toggled(builder))))}
         {builder.on ? sheetChips(wide, top) : null}
-        {undo ? act(WORDS.undo(undo), () => void putBack(undo!)) : null}
-        {chip()}
-        {warn(heard.held && heard.pending && !running() ? WORDS.held : building(working()))}
-        {notBack ? warn(RECENT.notUndone(notBack.file)) : null}
-        {stopped ? warn(stopped) : null}
-        {notBack ? act(WORDS.source, openBack) : null}
-        {strip.note ? warn(strip.note) : null}
+        {undo || !notBack
+          ? undoing(undo && WORDS.undo(undo), () => void putBack(undo!))
+          : undoing(WORDS.source, openBack)}
       </View>
+      {newsLine()}
       <Notice placed={placed} room={builder.room} />
       <View
         style={{ flex: 1, flexDirection: 'row' }} /* mutate-skip: layout */

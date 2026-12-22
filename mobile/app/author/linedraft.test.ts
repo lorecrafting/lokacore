@@ -177,7 +177,7 @@ test('a line of a world the server has closed says so', async () => {
 test('a save refused after its field closed is counted on the strip; one that went through is not', async () => {
   for (const [status, count] of [
     [500, `Checks 1 ${ink('warning')}`],
-    [200, `Checks ${ink('action')}`],
+    [200, `Checks ${ink('dim')}`],
   ] as const) {
     const input = await tap();
     input.onChangeText('A bare loft.');
@@ -297,6 +297,6 @@ test('a message drops the words the file already holds, and no others', async ()
     await tick();
     assert.deepEqual(asked, words);
     assert.equal(kept().length, +stays);
-    assert.equal(checks(), stays ? `Checks 1 ${ink('warning')}` : `Checks ${ink('action')}`);
+    assert.equal(checks(), stays ? `Checks 1 ${ink('warning')}` : `Checks ${ink('dim')}`);
   }
 });

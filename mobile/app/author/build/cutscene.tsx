@@ -13,7 +13,7 @@ import { known } from './room.tsx';
 import { row } from './roomedit.tsx';
 import { fixed, picker } from './rules.tsx';
 import { pages } from './scene.tsx';
-import { act } from './sheet.tsx';
+import { act, rare } from './sheet.tsx';
 import { playsWhen, trigger } from './trigger.tsx';
 
 export const WORDS = {
@@ -101,7 +101,7 @@ function step(at: At, items: Obj, list: unknown[], i: number) {
       )}
       <View style={PAD}>
         {act(WORDS.change, () => toggle(change), opened.has(change), `change ${key}`)}
-        {act(FORM.remove, () => drop(at, path, el), undefined, `remove ${key}`)}
+        {rare(FORM.remove, () => drop(at, path, el), `remove ${key}`)}
         {i > 0 ? act(FORM.up, () => whole(moved(list, i, i - 1)), undefined, `up ${key}`) : null}
         {act(FORM.copy, () => whole(moved(list, i)), undefined, `copy ${key}`)}
       </View>

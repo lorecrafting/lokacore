@@ -53,13 +53,16 @@ export const WORDS = {
   saved: 'Saved',
 };
 export const LABEL = { ...type.label, color: ink('dim') }; // a field's visible caption
+// a block's name: in line with its value and nearer to it than to the field above; read at render, as `row`
+// is not set yet when an import cycle loads this file first
+const nameRow = () => ({ ...row, paddingHorizontal: 0, marginTop: space.lg }); // mutate-skip: layout
 export const INPUT = {
   ...inRow,
   flex: 1, // mutate-skip: layout
   minWidth: 0, // mutate-skip: layout; a row may shrink the field below its own width, to the docked sheet's
   minHeight: size.touch, // mutate-skip: layout; a touch target (audit F13.3)
   borderBottomWidth: size.rule, // mutate-skip: layout
-  borderColor: ink('action'), // mutate-skip: layout
+  borderColor: ink('dim'), // mutate-skip: layout
 }; // mutate-skip: layout; ruled as the Room sheet's Move field
 
 /** `value` at `path` drawn as `node` says. */
@@ -111,7 +114,7 @@ export function block(
   const flag = s.as === 'const' && removable; // an On/Off switch
   return (
     <View key={key} {...aiming(key, { paddingLeft: space.md, paddingRight: edge(path) })}>
-      <View style={row}>
+      <View style={nameRow()}>
         {shut
           ? act(name, () => toggle(key), opened.has(key), `fold ${key}`)
           : (head ?? <Text style={LABEL}>{name}</Text>)}
