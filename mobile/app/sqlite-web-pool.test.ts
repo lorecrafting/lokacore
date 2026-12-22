@@ -76,20 +76,23 @@ const syncHandle = (f: File) => ({
 });
 // An existing save: a pool file whose header names the main database (upstream's on-disk format:
 // path, flags SQLITE_OPEN_MAIN_DB, then its digest), with one 4 KB page after the header.
-const header = new Uint8Array(8192);
-new TextEncoder().encodeInto('/loka.db', header);
-new DataView(header.buffer).setUint32(512, 0x100);
-let [h1, h2] = [0xdeadbeef, 0x41c6ce57];
-for (const value of header.subarray(0, 516)) {
-  h1 = Math.imul(h1 ^ value, 2654435761);
-  h2 = Math.imul(h2 ^ value, 1597334677);
+function header(path: string) {
+  const header = new Uint8Array(8192);
+  new TextEncoder().encodeInto(path, header);
+  new DataView(header.buffer).setUint32(512, 0x100);
+  let [h1, h2] = [0xdeadbeef, 0x41c6ce57];
+  for (const value of header.subarray(0, 516)) {
+    h1 = Math.imul(h1 ^ value, 2654435761);
+    h2 = Math.imul(h2 ^ value, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  header.set(new Uint8Array(new Uint32Array([h1 >>> 0, h2 >>> 0]).buffer), 516);
+  return header;
 }
-h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-header.set(new Uint8Array(new Uint32Array([h1 >>> 0, h2 >>> 0]).buffer), 516);
 
-// A fresh browser with that save, and a pool module evaluated under its user agent.
-async function opened(userAgent: string, held = 0) {
+// A fresh browser with those `saves`, and a pool module evaluated under its user agent.
+async function opened(userAgent: string, held = 0, saves = ['/loka.db']) {
   spinning = false;
   const files: File[] = [];
   const file = (f: File) => (
@@ -102,12 +105,12 @@ async function opened(userAgent: string, held = 0) {
       },
     }
   );
-  const saved = file({ size: 8192, capacity: 8192, data: header.slice() });
+  const saved = saves.map((path) => file({ size: 8192, capacity: 8192, data: header(path) }));
   const dir = {
     getDirectoryHandle: async () => dir,
     getFileHandle: async () => file({ size: 0, capacity: 0, data: new Uint8Array(0) }),
     async *[Symbol.asyncIterator]() {
-      yield ['saved', saved];
+      yield* saved.map((f, i) => [`saved${i}`, f]);
     },
   };
   const storage = { getDirectory: async () => dir };
@@ -151,6 +154,20 @@ test('a save still held by the page before opens once it is let go; a held one i
   const { vfs } = await opened(CHROME, 5);
   assert.equal(vfs.jOpen('/loka.db', 1, 0x100 | 0x2, flags), 0);
   await assert.rejects(opened(CHROME, Infinity), { name: 'NoModificationAllowedError' });
+});
+
+// Breaks: a browser whose six pool files each hold a save (one per kernel_api) opening no new one, `unable to
+// open database file`; or an old save's file given to the new one.
+test('a pool full of old saves makes room for a new save and the hints, each with its journal', async () => {
+  const saves = [1, 2, 3, 4, 5, 6].map((n) => `/loka-dev-${n}.db`);
+  const { vfs } = await opened(CHROME, 0, saves);
+  const made = ['/loka-dev-7.db', '/loka-dev-7.db-journal', '/hints', '/hints-journal'];
+  assert.deepEqual(
+    [...made, ...saves].map((path, i) =>
+      vfs.jOpen(path, i, i < 4 ? 0x100 | 0x4 | 0x2 : 0x100 | 0x2, flags),
+    ),
+    Array(10).fill(0),
+  );
 });
 
 // Breaks: Chromium, which grants growth inside the worker, pays a 32 MB write per pool file per open.

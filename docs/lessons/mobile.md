@@ -27,6 +27,9 @@ shared client. Neither closes deferred native proof or the known UI blur carry.
   for SharedArrayBuffer.
 - expo-sqlite 57.0.3 on web: closing the database does not free Safari's OPFS save files; only ending
   the worker does (#789, #803).
+- expo-sqlite 57.0.3 on web: the pool of save files is made once, six of them, and every save name keeps one for good; a
+  full pool reads `Error code 14: unable to open database file`. The patch adds files when fewer than four are free, so
+  a new save name (one per `kernel_api` in the author preview) never needs an old save deleted.
 - expo-sqlite 57.0.3 on Android: opening the same database file twice gives both JS
   handles one native database, and garbage collection of either closes it. Symptom:
   `NativeDatabase.execSync` rejected, `NullPointerException`. Open each database once

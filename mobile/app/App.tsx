@@ -52,7 +52,7 @@ export const fonts = {
 // refusal offers Start over; earlier chapters' saves stay untouched.
 // ponytail: no story picker until the approved release needs one.
 // The author preview (metro.config.js) keeps one save per kernel_api and clock, never the release save: the
-// browser's save pool holds six files, so a save per edit filled it within four edits (loka-wfrgk.58). A
+// browser keeps a pool file for each save for good, so a save per edit would pile up (loka-wfrgk.58). A
 // dev save pinned to another edit starts over (its file and trace stay) and the place replays.
 const devCartridge = process.env.EXPO_PUBLIC_LOKA_DEV_CARTRIDGE === '1';
 if (devCartridge && !__DEV__) throw new Error('a release build must bundle the pinned chapter');
