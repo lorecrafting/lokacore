@@ -41,6 +41,8 @@ jobs:
           python3 bin/graph_diff.py "$base" "$graph" > "$RUNNER_TEMP/body.md"
           id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
             --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- system-graph-diff -->"))) | .id' | head -n 1)
+          # A PR that changes nothing gets no comment; one whose change went away has its comment updated.
+          if [ -z "$id" ] && grep -qxF 'No node or edge changes.' "$RUNNER_TEMP/body.md"; then exit 0; fi
           if [ -n "$id" ]; then
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F "body=@$RUNNER_TEMP/body.md" > /dev/null
           else

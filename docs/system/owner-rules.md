@@ -200,12 +200,6 @@ and not repeated here.
 
 - Update canonical Book interaction rules in the same mechanic slice that changes them, reuse the component language, and fix obvious navigation/UI correctness defects before that slice completes; use E3 for the larger visual consistency pass ([owner decision](../decisions/owner-decision-book-ui-as-you-build-2026-10-05.md)).
 
-- The one-time Chapter 1 [docs audit](../evidence/2026-10-06-chapter-one-docs-audit.md) and [architecture audit](../evidence/2026-10-06-post-d10-architecture-audit.md) are done and their repairs closed ([docs record](../decisions/owner-decision-chapter-one-docs-audit-2026-10-05.md), [architecture record](../decisions/owner-decision-chapter-one-architecture-audit-2026-10-05.md)); the architecture follow-ups stay Beads issues.
-
-- After PRs #200–#204, use local branches as draft PRs. Complete units may merge provisionally into local `main` after focused checks and self-review while independent review runs in parallel; only reviewed units count as complete. Publish accumulated local history periodically after full checks and closed reviews; the [pre-production gate](../decisions/owner-decision-preproduction-gate-2026-10-08.md) governs later remote merges ([fast lane](../decisions/owner-decision-local-provisional-integration-2026-10-05.md), [original local cadence](../decisions/owner-decision-local-draft-pr-cadence-2026-10-05.md)). The owner authorized a one-time hosted-CI exception only for PRs #200–#204 during GitHub's runner incident.
-
-- Reuse documents already loaded in each agent's context when following repeated links; reopen only when changed, truncated or missing a needed detail ([record](../decisions/owner-decision-read-once-docs-2026-10-05.md)).
-
 - The PM may decide mechanics design/policy, adopt and extend slices beyond the M list, use Fable for gate-level audits and assign useful parallel work without waiting for owner input, records each call in Beads and starts the next row without asking (owner 2026-10-09); normal review, checks, merge, privacy and no-paid-service requirements remain ([delegation](../decisions/owner-decision-autonomous-mechanics-2026-10-03.md)).
 
 - A blind playtest in the web Book (phone width, screenshots) runs before the owner plays each new district (owner 2026-10-10); at high weekly usage Opus builds and reviews, then one sweeping blind Fable playtest (owner 2026-10-16, paraphrased).
@@ -248,7 +242,7 @@ The workflow itself is [WORKFLOW.md](../WORKFLOW.md); these records are its sour
   ([record](../archive/decisions/owner-decision-review-rules-2026-10-01.md)).
 - Plugin changes are allowed mid-session, and `bin/sync_pr.sh` merges `main` into each open PR once after the last of several close merges ([record](../decisions/owner-decision-agent-tooling-2026-10-08.md)).
 - Self-review is one pass, `/code-review medium`, reported in the PR description (the reviewer notes a missing one). Full-suite mutant sweeps run only at release-candidate certification and the E3 gate; elsewhere `bin/mutate.sh` runs narrow first, reviewers sample 2-3 mutants, and any run expected over ~10 minutes is announced to the owner first ([record](../decisions/owner-decision-process-tightening-2026-10-08.md)).
-- A retro (at most 5 evidence-backed items, kept as `housekeeping` Beads issues) is written at every handoff and as a pattern retro at each milestone gate; `bin/session_status.sh` reminds; no weekly routine (owner 2026-10-08) ([record](../decisions/owner-decision-process-tightening-2026-10-08.md)).
+- A retro item is a `housekeeping` Beads issue filed when something costs a session time, after checking the current code still has the fault; a session that lost none files none; a pattern retro (at most 5 items) runs at each milestone gate ([record](../decisions/owner-decision-harness-opus-5-6-2026-12-21.md)).
 - PR-body claims ("catches", "only here", "every") and `file:line` cites come from a same-turn run listed in the PR; doc-only nit fixes need no re-review agent; briefs are stored durably and link process rules; every PR cited to the owner carries its Beads id and a short description; the review index is generated from the records ([record](../decisions/owner-decision-process-tightening-2026-10-08.md)).
   2026-10-28 owner, quoted: "yes to all the process speedups" (loka-n0ng): a reviewer fixes a no-logic should-fix of about 10 lines or fewer in place during the re-check.
 - The TypeScript tests are type-checked (`kernel/ts` `npm run typecheck`, [CHECKS](../CHECKS.md))
@@ -259,8 +253,6 @@ The workflow itself is [WORKFLOW.md](../WORKFLOW.md); these records are its sour
   `docs/system` first, then the code. `docs/archive/` holds only cited older records; new
   decision records go in `docs/decisions/` and add a line here
   ([record](../decisions/owner-decision-docs-compaction-2026-10-02.md#decisions-for-the-move-2026-10-02)).
-- C5 PR #255 alone has one owner-approved third fix round for SO7/SO8, with scoped independent
-  re-reviews and exact-head CI before merge ([record](../decisions/owner-decision-c5-third-fix-round-2026-10-06.md)); the general workflow cap remains.
 
 - Latest Book UI polish supersedes the earlier fixed viewport-bottom NPC dock, pending-choice-preserving Leave and position detail page; follow [Book UI](book-ui.md) and the [new record](../decisions/owner-decision-c1-journal-position-polish-2026-10-03.md). Description projection is coordinated separately; no invented player presence or description keys.
 

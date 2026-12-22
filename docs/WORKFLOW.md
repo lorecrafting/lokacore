@@ -149,8 +149,8 @@ PM, developer, reviewer and designer alike. Each line is a fact about this machi
   worktree (parallel agents overwrote and removed each other's, loka-yqde, loka-rndo7). Check and push output
   goes there too; read only the exit status, the failing lines and the tail.
 - A subagent's tokens count against its spawner's budget (a triage analyst forked four and spent 500k of a 150k
-  budget, loka-u8ey). Returns are under 250 words (reviewer 300): paths with `file:line`, decisions with a
-  reason, open items, no narrative.
+  budget, loka-u8ey). A return holds only what the spawner acts on: paths with `file:line`,
+  decisions with a reason, open items; no narrative.
 
 ## Token hygiene
 
