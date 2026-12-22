@@ -299,7 +299,7 @@ test('See as at night redraws the words and leaves the save hash unchanged', asy
   const seeAs = () => {
     ghosts()[1].props.onPress({ stopPropagation() {} }); // the variant's line opens the Room sheet
     assert.equal(top(), 'room:ferry_landing');
-    button('See as').props.onPress();
+    button('Preview as').props.onPress();
     assert.ok(
       drawn(night) && build.drawn('room.x') === 'room.x',
       "the night's words not drawn, or not only there",
@@ -307,7 +307,7 @@ test('See as at night redraws the words and leaves the save hash unchanged', asy
   };
   seeAs();
   assert.ok(!drawn(day), "the day's words still drawn");
-  button('Seeing: only when: the time of day is from 20 to 6 · Back').props.onPress();
+  button('Previewing: only when: the time of day is from 20 to 6 · Exit').props.onPress();
   assert.equal(build.drawn(description), description);
   assert.equal(hash(), before, 'See as changed the save');
 
@@ -328,7 +328,7 @@ test("See as lasts through the clock's pulses and ends on a new room or a new ga
   const description = game.view().view.place.description.key;
   const seeAs = () => {
     ghosts()[1].props.onPress({ stopPropagation() {} });
-    button('See as').props.onPress();
+    button('Preview as').props.onPress();
   };
   seeAs();
   build.place(hooks);

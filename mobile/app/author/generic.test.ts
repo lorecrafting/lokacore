@@ -503,9 +503,9 @@ test('a turn-on refused as stale writes nothing and shows the refusal', async ()
 });
 
 // Breaks: an attack asking with ?wield or a weapon without it, or its key not the file's name; an
-// NPC shown another's rows or a weapon only one target's; hp with Run fights; rows kept after a
+// NPC shown another's rows or a weapon only one target's; hp with Simulate fights; rows kept after a
 // write's new /story (stale numbers beside the new values).
-test('Combat: Run fights asks GET /fights and shows the rows it answers, until the next /story', async () => {
+test('Combat: Simulate fights asks GET /fights and shows the rows it answers, until the next /story', async () => {
   const at = (key: string, wins: number) => ({
     target: `c:npc/${key}`,
     rating: { first_win_level: null, first_win_build: null },
@@ -522,7 +522,7 @@ test('Combat: Run fights asks GET /fights and shows the rows it answers, until t
   const key = npc.file.replace(/^npcs\/|\.json$/g, '');
   fights = { report: { seeds: 4, rounds: 9, targets: [at('other', 2), at(key, 1)] } };
   assert.equal(
-    (await opened('npcs', { hp: 5 })).shown().filter((x) => words(x) === 'Run fights').length,
+    (await opened('npcs', { hp: 5 })).shown().filter((x) => words(x) === 'Simulate fights').length,
     0,
   ); // hp alone
   asked.length = 0;

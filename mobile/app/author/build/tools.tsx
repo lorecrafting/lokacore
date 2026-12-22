@@ -21,7 +21,7 @@ import { PURPOSE, timing } from './timing.tsx';
 export const WORDS = {
   tab: 'Tools',
   play: 'Play', // the 6.2a rows' own tab, beside the readers'
-  hold: 'Hold',
+  hold: 'Pause updates',
   name: 'checkpoint name',
   save: 'Save checkpoint',
   notSaved: (status: number) => `Not saved: ${status}`,
@@ -30,7 +30,7 @@ export const WORDS = {
     'A name is up to 64 lower-case letters, digits, - and _, starting with a letter or digit.',
   noSteps: 'That checkpoint has no steps list; nothing changed.',
   replay: (name: string) => `Replay ${name}`,
-  pin: 'Pin',
+  pin: 'Set as start',
   empty:
     'No checkpoints yet. Play to a point, name it, Save checkpoint; pick it later to replay there.',
   failed: (n: number) => `${n} ${n === 1 ? 'checkpoint fails' : 'checkpoints fail'}`,
@@ -68,7 +68,7 @@ export type Said = { checkpoints?: Checked[]; timings?: Timings };
 let hooks: Hooks | undefined;
 export const toolsWith = (given: Hooks) => void (hooks = given);
 /** Build's game update: the Step reader folds this state into its before and after, so a step taken
- * with the notebook shut still pairs with the one before it; then See as may end (seeas.tsx). */
+ * with the Project panel shut still pairs with the one before it; then Preview as may end (seeas.tsx). */
 export const updated: typeof seeUpdated = (u) => (stepped(hooks?.game()), seeUpdated(u));
 
 const typed: Record<string, string> = { minutes: '60' };

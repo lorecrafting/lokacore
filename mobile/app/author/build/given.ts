@@ -1,4 +1,4 @@
-// The game Build reads, handed in per game (seeas.tsx's seeWith): seeas.tsx's ghosts and See as, and
+// The game Build reads, handed in per game (seeas.tsx's seeWith): seeas.tsx's ghosts and Preview as, and
 // field.tsx's room lines. Apart from seeas.tsx so field.tsx reads it without the sheets seeas.tsx draws.
 import type { GameView } from '../../../packages/game-view/session.ts';
 import type { Cartridge } from '../../../../kernel/ts/play/ghosts.ts';

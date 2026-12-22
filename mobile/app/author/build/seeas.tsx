@@ -1,6 +1,6 @@
-// Ghost lines and See as (docs/rnd/in-game-builder-mode-2026-11-19.md §4.5, slice 2.5): under the
+// Ghost lines and Preview as (docs/rnd/in-game-builder-mode-2026-11-19.md §4.5, slice 2.5): under the
 // room page's title in Build, what this room holds that the page does not draw, each opening its
-// sheet; on the Room sheet, each variant not in force redraws the room's words as it would. See as
+// sheet; on the Room sheet, each variant not in force redraws the room's words as it would. Preview as
 // only swaps the words the Book reads (panel.tsx `played`); it never writes, invokes or ticks, and
 // any write, page change or live message ends it. Labels are placeholders, the owner's to replace.
 import { Text, View } from 'react-native';
@@ -14,8 +14,8 @@ import { unwritten } from '../prose_rules.ts';
 
 export type { Game };
 const WORDS = {
-  see: 'See as',
-  seeing: (when: string) => `Seeing: ${when} · Back`,
+  see: 'Preview as',
+  seeing: (when: string) => `Previewing: ${when} · Exit`,
   ghost: (words: string, reason: string, edit: boolean) =>
     `${words}, ${reason}${edit ? ', edit' : ''}`,
 };
@@ -35,16 +35,16 @@ function here(): Ghost[] {
   return ghosts(game.view().view, canon(), room, game.entityIds());
 }
 
-/** The key the Book draws for `key`: while See as is on, the variant's in place of the room's words. */
+/** The key the Book draws for `key`: while Preview as is on, the variant's in place of the room's words. */
 export const drawn = (key: string) => (as?.base === key ? as.ghost.words : key);
-/** Ends See as; true when it was on (the press that ended it does nothing more). */
+/** Ends Preview as; true when it was on (the press that ended it does nothing more). */
 export function unsee() {
   if (!as) return false;
   as = undefined;
   redraw();
   return true;
 }
-/** A game update: a new room (a page change) or new words in force end See as; the clock's pulses do not. */
+/** A game update: a new room (a page change) or new words in force end Preview as; the clock's pulses do not. */
 export const updated = (u: GameSubscription) =>
   u.kind === 'state' &&
   (u.projection.view.place.id !== as?.at || u.projection.view.place.description.key !== as?.base) &&
@@ -53,7 +53,7 @@ export const updated = (u: GameSubscription) =>
 type Open = (id: string) => void;
 type Sheet = (g: Ghost) => string | undefined;
 /** The Room sheet's ghost rows for `room`, wrapped whole, each opening its sheet, a variant's (this
- * sheet) none but See as; only for the page's own room. */
+ * sheet) none but Preview as; only for the page's own room. */
 export function ghostRows(room: string, open: Open, sheet: Sheet) {
   const shown = room === given?.here() ? here() : [];
   if (!shown.length) return [];
@@ -69,7 +69,7 @@ export function ghostRows(room: string, open: Open, sheet: Sheet) {
 }
 
 const see = (base: string, ghost: Ghost, at: string) => ((as = { base, ghost, at }), redraw());
-/** The strip's chip while See as is on: what is seen, and a press goes back to the page's words. */
+/** The strip's chip while Preview as is on: what is seen, and a press goes back to the page's words. */
 export const chip = () => (as ? act(WORDS.seeing(as.ghost.reason), unsee) : null);
 
 /** Under the room title, one line per ghost, each cut to one line (owner, 2026-11-23: every ghost

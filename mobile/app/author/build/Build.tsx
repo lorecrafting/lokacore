@@ -66,7 +66,7 @@ let redrawStrip = () => {};
 let mapped = () => {}; // the map has come: the strip and the Book's pencil draw again
 let notebookChip: { focus?: () => void } | null = null; // Close hands the focus back here
 let inColumn = false; // the focus is inside the notebook column
-let refocus = false; // narrowing closed the column with the focus in it: Notebook takes it
+let refocus = false; // narrowing closed the column with the focus in it: Project takes it
 let wideNow = false; // the last Strip drew wide (the notebook a column)
 let opener: { focus?: () => void } | null | undefined; // what had focus before the first sheet opened
 /** What the keep-my-place notice reads and does; panel.tsx hands it in per game. */
@@ -214,7 +214,7 @@ function more() {
   else if (builder.notebook === undefined) column();
 }
 addWith({ stack: () => builder.sheets, more });
-/** The strip's `Notebook` from DOCK.at: opens or closes the column (a notebook sheet gives way to it);
+/** The strip's `Project` from DOCK.at: opens or closes the column (a Project sheet gives way to it);
  * closing returns the focus to it, after a reload too. */
 function column() {
   const open = builder.notebook === undefined;
@@ -230,7 +230,7 @@ const pad = (label: string, id: string, top?: string, weight?: 'alarm') => {
   const press = () => (top === id ? back(id) : open(id));
   return act(label, press, top === id, label, undefined, undefined, weight ?? 'tab');
 };
-/** Add, Notebook (a column chip when wide, else a sheet chip), Map and Checks. */
+/** Add, Project (a column chip when wide, else a sheet chip), Map and Checks. */
 const sheetChips = (wide: boolean, top?: string) => (
   <>
     {pad(ADD.add, 'add', top)}
@@ -251,7 +251,7 @@ const notebook = () =>
       held={(inside) => void (inColumn = inside)}
     />
   );
-/** Wide from DOCK.at; narrowing closes the column, and the focus inside it goes to Notebook. */
+/** Wide from DOCK.at; narrowing closes the column, and the focus inside it goes to Project. */
 function useWide() {
   const wide = (wideNow = useWindowDimensions().width >= DOCK.at);
   if (!wide && builder.notebook !== undefined) {
@@ -278,7 +278,7 @@ function newsLine() {
   ];
   return builder.on || told.some(Boolean) ? news(...told) : null;
 }
-/** The strip at `size.touch`: Build, Add, Notebook, Map, Checks, then Undo at the right
+/** The strip at `size.touch`: Build, Add, Project, Map, Checks, then Undo at the right
  * end, then the news line. */
 export function Strip({ children }: { children: ReactNode }) {
   const [, redraw] = useState({});

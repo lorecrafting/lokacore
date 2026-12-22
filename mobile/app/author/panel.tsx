@@ -121,7 +121,7 @@ export function restorePlace(game: Opened | undefined, renewed = false) {
   const { done, failed } = outcome;
   if (failed) {
     refused = outcome.refused && done;
-    placeNote = `Place: ${failed}; stopped after ${done} of ${steps(place.steps.length)}. Mend the edit, or Start over to record afresh.`;
+    placeNote = `Place: ${failed}; stopped after ${done} of ${steps(place.steps.length)}. Fix the edit, or Start over to record again.`;
     console.warn(placeNote);
     place.stopped = { hash: chapter.sha256, at: refused, note: placeNote };
     savePlace();
@@ -140,7 +140,7 @@ export function played(game: Opened | undefined) {
     recorded.set(game, {
       ...game,
       text: (asked) => {
-        const key = build?.drawn(asked) ?? asked; // See as: a variant's words, bound as its own
+        const key = build?.drawn(asked) ?? asked; // Preview as: a variant's words, bound as its own
         const words = overlay[key] ?? game.text(key);
         const shown = build?.tagged(key, words) ?? words; // two `~` lines show apart
         bind(seen, shown, key);
@@ -156,8 +156,7 @@ export function played(game: Opened | undefined) {
 // elapsed path delivers the time (none before D11 selection).
 function advance(minutes: number, game: Opened) {
   const rate = canon().manifest.time_policy?.rate;
-  if (!rate)
-    placeNote = 'This cartridge has no clock (no time_policy); there is no time to advance.';
+  if (!rate) placeNote = 'This world has no clock (no time_policy); there is no time to advance.';
   if (!rate || !Number.isSafeInteger(minutes) || minutes <= 0) return;
   const ms = Math.ceil((minutes * 60_000) / rate);
   const stopped = advanced(ms, (by) => (g.loka_dev_skew = skew() + by), game, keep, rate);
@@ -208,7 +207,7 @@ const askCheat = (game: Opened, cheat: Cheat) =>
 const heard = (message: Message) => build?.hear(message);
 const loaded = { sha256: chapter.sha256, at: Date.now() }; // this Book's load (timings.ts loadOf)
 const placeHooks = (game: Opened, latest: { current: Tools }) => ({
-  ...{ game, canon, loaded, state: () => stateOf(game) }, // ghost lines', See as's, Timing's, readers'
+  ...{ game, canon, loaded, state: () => stateOf(game) }, // ghost lines', Preview as's, Timing's, readers'
   place: () => ({ steps: place.steps, refused, checkpoint: place.checkpoint }),
   jump: (steps: Step[]) => jumpTo(steps, latest.current, steps),
   advance: (minutes: number) => ((placeNote = ''), advance(minutes, game), placeNote),

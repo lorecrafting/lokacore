@@ -18,7 +18,7 @@ const WORDS = {
   unsaved: (line: string) => `${line}: not saved`,
   dropped: (line: string) => `${line}: discarded`,
   discard: 'Discard',
-  putBack: 'Put back',
+  putBack: 'Restore',
   // placeholder: the owner writes these words
   todo: (name: string, n: number) => `${name} · ${n} unwritten`,
 };
@@ -76,7 +76,7 @@ export function checked(heard: Message & Said, api: Api, close: () => void, redr
   return [...typed, said, ...files.flatMap(fileRows)];
 }
 /** A Book line left with what was typed in it unsaved, those words with it (no page may draw the line now),
- * and Discard; once discarded, Put back in the same place, so a second quick tap harms nothing. */
+ * and Discard; once discarded, Restore in the same place, so a second quick tap harms nothing. */
 function typedRow(
   { id, typed, dropped }: ReturnType<typeof unsaved>[number],
   close: () => void,

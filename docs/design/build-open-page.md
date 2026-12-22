@@ -17,33 +17,37 @@ replaces.
 6. [Seeing the world alive](#seeing-the-world-alive)
 7. [A large world](#a-large-world)
 8. [Coverage](#coverage), [what no author can reach](#what-no-author-can-reach)
-9. [Slices](#slices), [rulings replaced](#rulings-replaced), [open questions](#open-questions)
+9. [Slices](#slices), [rulings replaced](#rulings-replaced), [open questions](#answered-by-the-owner-2026-12-22)
 
 ## In one page
 
-- The room's page is home. Its lines, its people and its ways out open where they stand.
-- Everything that belongs to a place, person or thing is on that one's page. The rest is in the Index. A thing
+**Labels (owner, 2026-12-22, paraphrased):** Build is a tool, so its labels are the words people know from other tools
+([builder words](builder-words.md)). The [pictures](build-open-page.html) were drawn before that and still show the older,
+bookish labels; where they differ, this text holds.
+
+- The room's page is home. Its lines, its people and its exits open where they stand.
+- Everything that belongs to a place, person or thing is on that one's page. The rest is in the Project panel. A thing
   has one home; anywhere else it is a link.
 - When, only if and then are written as sentences, by one editor, wherever they occur.
 - The page says at its top when and how the author is playing, and any line that is not there says why.
 - Nothing is a bare form. A number, a word or a yes/no that no sentence needs is a plain row with a plain name.
 
-All labels here are builder labels: agents write them, by the terms in [builder words](builder-words.md).
+All labels here are builder labels: agents write them.
 
 ## Moving about
 
-One row, always the same: `Page`, `Map`, `Index`, `Checks 3`, and `Undo` at the right end.
+One row, always the same: `Page`, `Map`, `Project`, `Checks 3`, and `Undo` at the right end.
 
 - **Phone.** Each is a full screen. `Page` is home and keeps its scroll and what was open. A page of its own (a
   person, a quest, a rule) comes over it with one `‹ Room name` at its top: that is the only Back, and it leads to
   where the author came from.
 - **Desktop.** The Book's page stands at the left and never moves. One pane at its right shows the Map, the
-  Index, Checks, or the open thing. What the author presses on the page opens in the pane when it has a page of its
+  Project panel, Checks, or the open thing. What the author presses on the page opens in the pane when it has a page of its
   own, and in place when it is a line.
-- **Index.** One list of names under one search field. It replaces Contents, Story, Find and Recent, and is the
+- **Project.** One list of names under one search field. It replaces Contents, Story, Find and Recent, and is the
   palette on the phone (`Cmd-K` puts the cursor in it). Before a search it shows the last five things opened, then
-  the groups: *Story*, *Places*, *People*, *Things*, *Talk*, *Quests and scenes*, *Rules*, *What people can do*
-  (actions, spells, skills, emotes), *What can happen to them* (statuses, bleeds), *Facts and topics*, *World*.
+  the groups: *Story*, *Places*, *People*, *Items*, *Conversations*, *Quests and scenes*, *Rules*, *Actions*
+  (actions, spells, skills, emotes), *Effects* (statuses, bleeds), *Facts and topics*, *World*.
   Each group has its count and ends with `New…`.
 - **Checks.** Grouped by the thing, by its name. A row opens the page at that line; above the keyboard stand
   `1 of 6 · Next`. On the desktop the list stays in the pane.
@@ -59,14 +63,13 @@ The room as the player reads it, then, in the author's hand (small, dim, a thin 
    condition.
 4. **Who and what is here** is the page's own list (*A person is here.*), not said twice. Under it, dashed: `Add
    someone or something`.
-5. **The ways out**, a small cross with the rooms' names, an empty side dashed. It stands where the
+5. **The exits**, a small cross with the rooms' names, an empty side dashed. It stands where the
    [small map](../system/book-ui.md#minimap-map-and-presentation-controls) stands, only while Build is on, and keeps
    its gesture: drag from the centre to walk. A side opens under the cross: `Go there`, the door, the lock, one-way,
    `Remove`. An empty side: a new room, or pick one by name.
-6. **What happens here**: this room's rules, actions, details and who comes, each one line, folded past five.
-7. **A day here** ([the forecast](#a-day-here)), one line, closed.
-8. **About this room**, last: area, dark, light and sound, tags, who may come in, the site for building, what
-   points here, `Open source`, `Delete`.
+6. **Rules and actions here**: this room's rules, actions, details and who comes, each one line, folded past five.
+7. **Day forecast** ([below](#day-forecast)), one line, closed.
+8. **About this room**, last: area, dark, light and sound, tags, who may come in, the site for building, used by, `Open source`, `Delete`.
 
 **Three weights of act.** Main, one to a screen, in small red capitals over a rule. Plain, in ink with a faint
 rule. Rare, dim and last. The row's names and `Undo` are the row's own and are none of these. (Slice 1 builds
@@ -74,9 +77,9 @@ these as `main`, `plain`, `rare`, `tab` and `undo`; that is this design.)
 
 ## What opens where
 
-- **A line opens in place.** The words of a room, a detail, a person's name and look, a way out. One thing is open
+- **A line opens in place.** The words of a room, a detail, a person's name and look, an exit. One thing is open
   at a time; opening another closes it.
-- **A thing opens in place as far as its words**, then as one summary line per part: *Talk: 3 conversations.* *Their
+- **A thing opens in place as far as its words**, then as one summary line per part: *Conversations: 3.* *Their
   day: 3 rooms.* *Sells 4 things.* *Fights.* A part it does not have is not listed; `Add…` ends the list. This keeps
   a crowded room readable.
 - **A summary line opens the thing's own page** at that part. There, too, one part is open and the others are
@@ -91,30 +94,30 @@ One home, so there is one place to change it. The first row that fits decides:
 | The thing | Its home |
 |---|---|
 | Room, person, item | its own page; a person or item also opens in the room it starts in |
-| Conversation, their day, shop, fight, drops, temper | the person |
-| Way out, and the barrier on it | the room; a barrier on an item, the item |
-| Rule | what its *when* names: a room, a person (who dies, attacks, is asked), an item, a quest, a scene, a barrier, a status, a fact; else its zone's area; else the Index |
+| Conversation, schedule, shop, fight, drops, temper | the person |
+| Exit, and the barrier on it | the room; a barrier on an item, the item |
+| Rule | what its *when* names: a room, a person (who dies, attacks, is asked), an item, a quest, a scene, a barrier, a status, a fact; else its zone's area; else the Project panel |
 | Rule that came from a behaviour | the behaviour; on the person or item it reads `from Behaviour name` |
-| Action | the room that lists it, or that holds the detail it acts on; used on an item, the item; a spell or a general act, the Index |
+| Action | the room that lists it, or that holds the detail it acts on; used on an item, the item; a spell or a general act, the Project panel |
 | Quest | its own page; a line on whoever offers it and in each conversation that starts or ends it |
 | Scene | its own page; a line on the room, quest, action or story point that starts it |
-| Who comes (a population) | the room it calls home; a line on the second room |
+| Spawns (a population) | the room it calls home; a line on the second room |
 | Service | the person who does it |
 | Transport | the room it boards in; a line on the other end |
 | Restock (replenish) | the shop, holder or room it fills |
-| Structure | the Index; a line on each room it may be built from |
-| Skill, status, bleed, liquid, emote, topic, fact, pool, attribute, behaviour, named condition | the Index |
+| Structure | the Project panel; a line on each room it may be built from |
+| Skill, status, bleed, liquid, emote, topic, fact, pool, attribute, behaviour, named condition | the Project panel |
 | Words with a key of their own | the line that shows them |
 | Map places | the Map |
-| Story parts and beats | the Index, *Story* |
-| Everything true of the whole game | the Index, *World* |
+| Story parts and beats | the Project panel, *Story* |
+| Everything true of the whole game | the Project panel, *World* |
 
 - **Shared rules.** A rule of an area shows on every room of it as `In every room of Area name`, dim. Opening it
   opens the area's page: a change there changes all of them, and the page says so before it is made.
 - **From a pattern.** A person or thing that `extends` another shows what it takes from it dim, `from Pattern
   name`. Writing over a dim line makes it this one's own; `Remove` gives the pattern's back. The pattern's own page
   lists who follows it.
-- **What points here**, at the foot of each page, lists everything that names this thing from another home: that
+- **Used by**, at the foot of each page, lists everything that names this thing from another home: that
   is how a rule that only *changes* a room is found from the room.
 
 ## The sentence
@@ -132,7 +135,7 @@ keyboard would be; desktop: under the word). Choosing closes it and the sentence
 | `any` | *one of these:* and the lines set in under it, joined by *or* |
 | `not` on one | the verb turned round: *does not have*, *is not here* |
 | `not` on `all`, `any` | *not all of these:*, *none of these:* |
-| deeper than two | the inner group folds to its first line and a count; tap to open. Offer `Name this` once [named conditions](#what-no-author-can-reach) can be written |
+| deeper than two | the inner group folds to its first line and a count; tap to open. Offer `Save as named condition` once [named conditions](#what-no-author-can-reach) can be written |
 
 `and…` and `or…` stand after the last line, `Remove` in each line's picker. The empty state is `Always`.
 
@@ -152,9 +155,9 @@ pick}`). It knows no React, so it is tested by itself, and `Why` and the lists u
 
 | Group | Condition: reads |
 |---|---|
-| The player | `has_item`: you have {item} · `wearing`: you wear something {tag} · `level_compare`: you are level {at_least} or more · `stat_compare`: your {attribute} is {at_least} or more · `skill_compare`: your {skill} is {at_least} or more · `resource_compare`: {subject} has {at_least} {resource} or more, or {at_least_percent} in a hundred · `status_active`: {subject} is under {status} · `visited_count`: you have been in {room} {at_least} times or more · `light_off`: you carry no light |
-| What has happened | `quest_state`: {quest} is {state} · `fact_compare`: {fact} is {equals} · `fact_at_least`: {fact} is {at_least} or more · `time_since`: {at_least} have passed since {fact} · `escort_state`: the one you lead in {quest} is {state} |
-| Here and now | `npc_present`: {npc} is here · `item_present`: something {tag} is here · `population_count`: {at_least} or more of {plan} are alive · `cue_perceived`: {npc} can {sense} it · `barrier_state`: {barrier} is {equals} · `target_present`: what it acts on is still here · `has_tag`: {room}, {item}, {barrier} or {subject} is {tag} |
+| The player | `has_item`: the player has {item} · `wearing`: the player wears something {tag} · `level_compare`: the player is level {at_least} or more · `stat_compare`: the player's {attribute} is {at_least} or more · `skill_compare`: the player's {skill} is {at_least} or more · `resource_compare`: {subject} has {at_least} {resource} or more, or {at_least_percent}% · `status_active`: {subject} has {status} · `visited_count`: the player has been in {room} {at_least} times or more · `light_off`: the player carries no light |
+| What has happened | `quest_state`: {quest} is {state} · `fact_compare`: {fact} is {equals} · `fact_at_least`: {fact} is {at_least} or more · `time_since`: {at_least} have passed since {fact} · `escort_state`: the escort in {quest} is {state} |
+| Here and now | `npc_present`: {npc} is here · `item_present`: something {tag} is here · `population_count`: {at_least} or more of {plan} are alive · `cue_perceived`: {npc} can {sense} it · `barrier_state`: {barrier} is {equals} · `target_present`: the target is still here · `has_tag`: {room}, {item}, {barrier} or {subject} is {tag} |
 | Sky and hour | `time_window`: it is between {from} and {to} · `sky`: it is {weather}, {tide}, {season}, {lunar} |
 | Named | `named`: {key} |
 
@@ -165,12 +168,12 @@ A fact held by a person, an item or between two people adds whose it is: *for {n
 
 | Group | Event: reads |
 |---|---|
-| Someone moves | `entity_entered_room`: you or {npc} come into {room} · `rested`: you rest in {room} |
-| Someone speaks | `spoken`: you say {word} near {npc}, {loudness} · `asked`: you ask {npc} about {topic}, {answered} · `choice_opened`: a talk opens · `choice_resolved`: you answer {choice} |
-| Things | `item_acquired`: you take {item} · `item_dropped`: you drop {item} in {room} · `shooed`: you shoo off the one carrying {item} in {room} · `barrier_changed`: {barrier} becomes {to} · `filled`, `poured`, `drank`: you fill, pour out, drink {kind} |
-| The story | `quest_activated`: {quest} begins · `quest_resolved`: {quest} ends with {outcome} · `quest_failed`: {quest} fails with {outcome} · `scene_ended`: {scene} ends · `story_point_reached`: {story_point} is reached, {outcome} · `fact_changed`: {fact} changes · `custom_event`: {custom} is called |
-| Doing | `action_completed`: you do {action} · `check_passed`, `check_failed`: you pass, you fail {check} · `level_reached`: you reach level {level} |
-| Body and fight | `attack_result`: {attacker} strikes at {target}, {hit} · `entity_died`: {victim} dies in {room} · `status_applied`, `status_ticked`, `status_expired`: {status} takes hold, works, ends |
+| Someone moves | `entity_entered_room`: the player or {npc} enters {room} · `rested`: the player rests in {room} |
+| Someone speaks | `spoken`: the player says {word} near {npc}, {loudness} · `asked`: the player asks {npc} about {topic}, {answered} · `choice_opened`: a conversation starts · `choice_resolved`: the player picks {choice} |
+| Things | `item_acquired`: the player takes {item} · `item_dropped`: the player drops {item} in {room} · `shooed`: the player shoos off the one carrying {item} in {room} · `barrier_changed`: {barrier} becomes {to} · `filled`, `poured`, `drank`: the player fills, pours, drinks {kind} |
+| The story | `quest_activated`: {quest} starts · `quest_resolved`: {quest} ends with {outcome} · `quest_failed`: {quest} fails with {outcome} · `scene_ended`: {scene} ends · `story_point_reached`: {story_point} is reached, {outcome} · `fact_changed`: {fact} changes · `custom_event`: custom event {custom} |
+| Doing | `action_completed`: the player does {action} · `check_passed`, `check_failed`: the player passes, fails {check} · `level_reached`: the player reaches level {level} |
+| Body and fight | `attack_result`: {attacker} attacks {target}, {hit} · `entity_died`: {victim} dies in {room} · `status_applied`, `status_ticked`, `status_expired`: {status} starts, ticks, ends |
 | Time | `clock_hour`: every hour |
 
 A filter left open reads as the widest word (*anyone*, *anywhere*, *anything*) and is changed like any other. Where
@@ -180,12 +183,12 @@ an event takes one, `witness` adds *and {witness} sees it*.
 
 | Group | Step: reads |
 |---|---|
-| Remember | `fact.assign`: {fact} becomes {value} · `fact.adjust`: {fact} goes up by {amount} (down, when less than nothing) · `fact.stamp`: remember now as {fact} |
-| Quest | `quest.activate`: {quest} begins · `quest.resolve`: {quest} ends with {outcome} · `quest.fail`: {quest} fails with {outcome} |
-| Tell | `narrate`: the words themselves, written in place · `emote`: {npc} does {emote} to {to} |
-| People and things | `npc.move`: {npc}, or one of {plan}, goes to {room} · `item.move`: it goes to {room} · `population.spawn`: one of {plan} comes · `population.suppress`: none of {plan} come for {duration} · `replenish.run`: {replenish} fills up · `barrier.set`: {barrier}, or every one {tag}, becomes {to} |
-| The player | `status.apply`: {status} takes hold of you, {npc}, {item}, {room}, everyone here ({co_present}), or those {tag} · `status.cure`: {status} ends · `resource.adjust`: your {resource} goes up by {by} · `damage`: {amount} {kind} harm to {npc} · `experience.grant`: you learn {amount} · `skill.acquire`: you learn {skill} · `topic.grant`: you can ask about {topic} · `light.ignite`: {item} lights |
-| Other | `event.emit`: call {event} · `end_talk`: the talk ends · `build`: {structure} goes up to the {direction}, on {site}, paid from {escrow}, kept as {fact} · `wait`: a rule across the list, *later, after {after}* |
+| Facts | `fact.assign`: set {fact} to {value} · `fact.adjust`: add {amount} to {fact} (subtract, when negative) · `fact.stamp`: set {fact} to the current time |
+| Quest | `quest.activate`: start {quest} · `quest.resolve`: end {quest} with {outcome} · `quest.fail`: fail {quest} with {outcome} |
+| Text | `narrate`: show text, written in place · `emote`: {npc} plays {emote} to {to} |
+| People and things | `npc.move`: move {npc}, or one of {plan}, to {room} · `item.move`: move the item to {room} · `population.spawn`: spawn one of {plan} · `population.suppress`: stop {plan} spawning for {duration} · `replenish.run`: restock {replenish} · `barrier.set`: set {barrier}, or every one {tag}, to {to} |
+| The player | `status.apply`: apply {status} to the player, {npc}, {item}, {room}, everyone here ({co_present}), or those {tag} · `status.cure`: remove {status} · `resource.adjust`: add {by} to {resource} · `damage`: deal {amount} {kind} damage to {npc} · `experience.grant`: give {amount} XP · `skill.acquire`: teach {skill} · `topic.grant`: unlock topic {topic} · `light.ignite`: light {item} |
+| Other | `event.emit`: trigger {event} · `end_talk`: end the conversation · `build`: build {structure} to the {direction}, on {site}, paid from {escrow}, kept as {fact} · `wait`: a rule across the list, *later, after {after}* |
 
 What a service gives has its own ten, offered only there: `entitlement`: a right to use, {fact}, held in {escrow} ·
 `meal`: a meal from {stock}, taking {debit}, {amount}, giving {recovery} · `drink`: {amount} of {liquid} from {vessel},
@@ -197,25 +200,25 @@ mended (from {escrow}), pulled down.
 
 Each keeps today's writes; what changes is how it is shown. *Now* names the file that is taken over.
 
-**Conversation** (person's page, *Talk*; now `talk.tsx`, `choices.tsx`). A script: what they say, then the answers
-in their order, each with, in the author's hand, `only if`, `then` and `goes to`. `goes to` offers this talk's other
+**Conversation** (person's page, *Conversations*; now `talk.tsx`, `choices.tsx`). A script: what they say, then the answers
+in their order, each with, in the author's hand, `only if`, `then` and `goes to`. `goes to` offers this conversation's other
 lines, a new line, back to the answers, or the end. The parts used rarely wait in the answer's `More…`: once, a
 test, a price, giving or getting something, starting a quest, an hour it is open, sitting, a story point, leading
-someone, a patrol, a lesson. A person with several conversations shows them in the order the engine tries them: *They
-open with the first that fits.* One marked `entry` always opens first; one with a `keyword` opens only when that
-word is said. `See it as…` stays: it plays the talk with the facts the author picks.
+someone, a patrol, a lesson. A person with several conversations shows them in the order the engine tries them, headed
+*The first that fits is used.* One marked `entry` always opens first; one with a `keyword` opens only when that
+word is said. `Preview as…` stays: it plays the talk with the facts the author picks.
 
 **Quest** (own page; new layout over `generic.tsx`). Five parts, in the order a player lives it:
 
-1. *How it begins*: offered by {someone}, or by an answer, or by a rule; each a link. `only if`.
-2. *What must be done*: one goal. Something that must be true (a sentence), something that must happen after it
+1. *Start*: offered by {someone}, or by an answer, or by a rule; each a link. `only if`.
+2. *Goal*: one goal. Something that must be true (a sentence), something that must happen after it
    begins (a *when*), a patrol, or an expedition.
-3. *How it ends*: each ending by name, and the answer or rule that brings it about.
-4. *What can go wrong*: a time limit, and the rules that fail it. `Can be done again`.
-5. *What the journal says*: the five entries in the Book's own journal face; the words for one ending, entries that
+3. *Endings*: each ending by name, and the answer or rule that brings it about.
+4. *Failure*: a time limit, and the rules that fail it. `Repeatable`.
+5. *Journal*: the five entries in the Book's own journal face; the words for one ending, entries that
    change, and a hint after so many real minutes stand under the entry they belong to.
 
-At its head, `The way through it`: a read list of the steps a player goes through, from who offers it to each ending,
+At its head, `Walkthrough`: a read list of the steps a player goes through, from who offers it to each ending,
 made from what the world holds (today's `flow`). Many steps are many rules and answers, not many goals: the engine
 gives a quest one goal. The list is how a long quest is seen, and each line opens its home.
 
@@ -229,38 +232,37 @@ says*, *It takes* (time, pools, a wait before again), *They must pass* (a check)
 fail*. A recipe adds *Uses up* and *Makes*.
 
 **Cutscene** (own page; now `cutscene.tsx`, `scene.tsx`). *Plays when …, once.* Then its pages one under another,
-each as the reader sees it. `Add a page` between any two. At the foot *Then …* (`on_end`). `Read it` turns
+each as the reader sees it. `Add a page` between any two. At the foot *Then …* (`on_end`). `Preview` turns
 its pages as the player will, and changes nothing in the play. The player cannot skip it and it never plays again; the
 page says so. A dream (`presentation_only`) is the same page.
 
-**Their day** (person's page; now `schedule.tsx`). One line an hour that is listed: *From 6: Room name.* With `walks
+**Schedule** (person's page; now `schedule.tsx`). One line an hour that is listed: *From 6: Room name.* With `walks
 there` or not, a case (*if it rains: Room name instead*) and the words told as they leave. *Between these hours they stay
 where they are; a change takes hold at the next one.* A case reads only the world, never one player, so its picker offers
 only facts of the world, the hour and the sky. Someone who comes by a population has no day; the line says so and
 links to it.
 
-**Who comes** (home room's page). *Up to {cap} of {person} live between {room} and {room}. By day {n}, by night {n};
-night is {20} to {6}. One that falls is replaced after {time}. They wander every {time}.* Only two joined rooms with no door
-between can be picked, and the picker says why. Under `also`: only if, a chance instead of a count, always at least, what
-they carry, pack, hunts, flees at sight, leaves a trail, picks things up, what they leave behind.
+**Spawns** (home room's page). Rows: *Who*, *Rooms* (two), *Max alive*, *Active by day* and *by night* with the night's hours,
+*Respawn time*, *Wander interval*. Only two joined rooms with no door between can be picked, and the picker says why.
+Under *More*: only if, a spawn chance instead of a count, a minimum, what they carry, pack, hunts, flees at sight, leaves a
+trail, picks things up, what they leave behind.
 
-**Fight** (person's page, *How they fight*; now `combat.tsx`). *They have {hp}. They strike {attacks} times a round, {chance} in
-a hundred, for {min} to {max}.* What they shrug off, what never takes hold, what they drop with the chance of each. *How
-they take to you*: hostile if, friendly if, else wary; the words as they attack, refuse, or arrest. `Run the fight` plays it
-many times at each level and says how often the player wins, how long it takes and what is left. It is the fight's own,
-not a tool's.
+**Combat** (person's page; now `combat.tsx`). Rows: *HP*, *Attacks per round*, *Hit chance*, *Damage* (min to max),
+*Resistances*, *Immunities*, *Drops* with the chance of each. *Attitude*: hostile if, friendly if, else wary; the
+words as they attack, refuse, or arrest. `Simulate fight` plays it many times at each level and says how often the player
+wins, how long it takes and what is left. It stands with the fight, not among the tools.
 
 **Shop and service** (person's page). *Sells*: a row a thing, name and price. *Buys*: the same. *Restocked every … up to
 …* is the replenish, in place. A service: *{Name}, for {price} {currency}: …* and what it gives, as a *then*.
 
-**Status** (own page). *Lasts {time}*, or *until cured*. *Every {time}: {pool} goes down by {n}.* *While it lasts*: their
-{attribute} is {n} more, they cannot {act}, they see in the dark, they cannot be seen, unless … *Ended by*: links to
-what cures it. *Told*: as it takes hold, works, ends. `Try it on me` puts it on the player now (as a dev step; needs
+**Status** (own page). Rows: *Duration* (or *until cured*), *Tick every*, *Per tick* (pool and amount), *Modifies*
+(attributes), *Blocks* and *Allows* (actions), *Sight and hiding*. *Cured by*: links. *Messages*: on start, on tick, on end.
+`Apply to player` puts it on the player now (as a dev step; needs
 [a new cheat](#slices), slice 8).
 
-**Spell** (own page, *What people can do*): an action whose target is a word. *Said as {word}. Known once {fact}; learned
-from …* with the links that set the fact, or *nothing teaches this yet*. *It takes {mana}.* *Then …* offers what only a spell can
-do: harm, a status, light. *If they cannot yet*: the words.
+**Spell** (own page, *Actions*): an action whose target is a word. Rows: *Spoken word*, *Learned from* (links
+that set the fact, or *nothing teaches this yet*), *Cost*. *Then* also offers what only a spell can do: damage, a status,
+light. *If not learned yet*: the words.
 
 **Skill** (own page). *Learned from …*; *can be learned if …*; *works only if …*; *grows after {n}, {n}, {n} uses*, with
 each rank's name.
@@ -272,22 +274,22 @@ and tags are plain rows. The same shape serves *a liquid*.
 **Area** (own page, from *About this room* or the Map). Its rooms, its rules for every room, its people and quests as
 links, `Move…`, `Delete`. An area kept as one file (`areas/<name>.json`) looks the same; the file is only in `Open source`.
 
-**Leading and travelling.** Escort: said on the answers that start, take up again and end it (*{Person} comes with you, for
+**Leading and travelling.** Escort: said on the answers that start, take up again and end it (*{Person} joins the player, for
 {quest}*). Patrol: said in the quest's goal, as a list of rooms walked in order with the marks among them; the room picker
 offers only rooms next to the last. Expedition: the same list, with its shelter. Transport: *From {detail} in {room} to
 {room} and back, for {fare}*, and where a stranded player is set down.
 
-**Factions and standing** have no kind of their own: standing is a number fact, one for the world, a person, or
-between two people. The Index lists such facts under *Standing*, each with what raises it, what lowers it and what reads it. On
-a person, *How they take to you* uses it: *friendly if {Standing} is 3 or more*. `New standing…` makes the fact; a gift
-that raises it is a rule on the person, *when you give …*, offered as a starting sentence.
+**Factions and reputation** have no kind of their own: reputation is a number fact, one for the world, a person, or
+between two people. The Project panel lists such facts under *Reputation*, each with what raises it, what lowers it and what reads it. On
+a person, *Attitude* uses it: *friendly if {Reputation} is 3 or more*. `New reputation…` makes the fact; a gift
+that raises it is a rule on the person, *when the player gives …*, offered as a starting sentence.
 
 **Words that are not told by a thing** (rumours): a fact carried by a person, passed by a rule when two meet. It is
 written as those rules; there is no picture of it and no promise of one.
 
-**World** (Index, last group; now `world.tsx`). Seven short pages, in sentences: *Time and calendar*, *Weather and tides*,
-*Body* (pools, attributes, carrying, water, food), *Fights and death*, *Levels*, *Going about* (moving, mounts, trails),
-*The game* (title, version, start, chapters, what is turned on). Pools show their curve at each level (now *Numbers*).
+**World** (Project panel, last group; now `world.tsx`). Seven short pages, in sentences: *Time and calendar*, *Weather and tides*,
+*Stats* (pools, attributes, carrying, water, food), *Combat and death*, *Levels*, *Movement* (moving, mounts, trails),
+*The game* (title, version, start, chapters, what is turned on). Pools show their curve at each level (now *Balance*).
 
 **Structures.** *Can be built from {rooms}, by {service}.* What it is, what it costs, one each or more, how it wears, what it
 is when it falls.
@@ -303,17 +305,17 @@ Notebook's tools:
 
 | Today | Here |
 |---|---|
-| Advance | *It is evening, day 2.* `Later…`: an hour, until morning, a number of minutes. Time only goes forward |
-| Checkpoints | *Saved points*: `Save this point`, `Play from here`, `Start here each time` (pin), and which no longer play through |
-| Go to room, Set fact, Set level | `Change something…`: where you are, what is true, your level |
-| State | *What is true now*: quests, facts, pools, statuses, by name, search; a row opens its home |
-| Step | *What just happened*: the last step only, in sentences. No history: the engine keeps none for this |
+| Advance | *It is evening, day 2.* `Advance time…`: an hour, until morning, a number of minutes. Time only goes forward |
+| Checkpoints | *Checkpoints*: `Save checkpoint`, `Play from here`, `Set as start` (pin), and which no longer play through |
+| Go to room, Set fact, Set level | `Edit state…`: room, facts, level |
+| State | *Game state*: quests, facts, pools, statuses, by name, search; a row opens its home |
+| Step | *Last step*: the last step only, in sentences. No history: the engine keeps none for this |
 | Hold | not here: while a line is open for writing, saving waits, and the open line says so |
 | Why | [on the line it is about](#why-not) |
 | Numbers | with the fight, the pool, the level |
-| Worlds | the Index, *World* |
+| Worlds | the Project panel, *World* |
 
-`See as…` stays at the head of the page's ghost lines: it only draws, and changes nothing in play.
+`Preview as…` stays at the head of the page's ghost lines: it only draws, and changes nothing in play.
 
 ### Why not
 
@@ -322,9 +324,9 @@ conditions in the sentence's own words, each `yes` or `no`, with what is so now:
 more. No: once.* The first *no* stands first.
 
 - It answers **would it happen now**, not *why did it not happen then*. The page says so.
-- Beside a *no*, where the play can be changed: `Make it so` (a fact, a level, a place, a later hour; an item or a status once slice 8 adds
+- Beside a *no*, where the play can be changed: `Set now` (a fact, a level, a place, a later hour; an item or a status once slice 8 adds
   those two cheats, which the engine's `dev` rule does not have today). That is a cheat,
-  as now: a recorded step. `Back to before` takes the play back to the step before. Else, what would bring it about, as links: *Set by:
+  as now: a recorded step. `Undo step` takes the play back to the step before. Else, what would bring it about, as links: *Set by:
   an answer in Conversation name.*
 - For a **person who is not here**: where they are and which hour put them there, or that nobody has come yet, or that
   they are dead. For a **rule**: whether its *when* can still come, then its conditions, then `once` or the wait before
@@ -332,36 +334,36 @@ more. No: once.* The first *no* stands first.
   played.
 - Extends `kernel/ts/play/why.ts`, which today answers for actions and conversations.
 
-### A day here
+### Day forecast
 
 At the foot of a room's page, from hour to hour: who comes and goes, how many wander in, when the words and sounds
-change, what the sky does, which rules the hour can start. Tap a line: its home. `Later` on an hour plays to it.
+change, what the sky does, which rules the hour can start. Tap a line: its home. `Advance to here` on an hour plays to it.
 
 It is a **forecast**, headed *If nothing is changed*. It takes today's facts as they are. It cannot know chance, what the player
 does, who gets killed, or a rule that changes a fact in between; a line that depends on one says *may*. It reads `daily_schedule`,
 populations, hours and sky in conditions (weather is decided by the play's seed and the day, so it can be told). A new read,
-`kernel/ts/play/day.ts`. The same read, for one person, is the *Their day* line; for a whole area, a day in each room, on
+`kernel/ts/play/day.ts`. The same read, for one person, is the *Schedule* line; for a whole area, a day in each room, on
 the area's page, comes last and only if wanted.
 
-### What it touches
+### Dependencies
 
 On a quest, fact, person and scene: *Changed by* and *Read by*, one line each, as links (today's `reach.ts` and
-`consequences.ts`). After a write, `Now also different` lists what the change reached, as now, under the open part.
+`consequences.ts`). After a write, `Also changed` lists what the change reached, as now, under the open part.
 
 ## A large world
 
-- **A crowded room.** The page's own list stays; the author's hand does not repeat it. *What happens here* groups its rules by
+- **A crowded room.** The page's own list stays; the author's hand does not repeat it. *Rules and actions here* groups its rules by
   their *when* with counts, folded: *When someone comes in, 12.* Opening a group shows the first lines of four rules, then how many more. Past twelve rules a
-  `Find among these` field stands over them. Rules shared by the area are one line.
+  `Filter` field stands over them. Rules shared by the area are one line.
 - **People who are not here** stand as ghost lines up to one; from two they fold into *Two more people are not here now. See
   who and why.*
-- **Long names** wrap to two lines on the page and in the Index, never cut. In the cross a name takes two lines of about
+- **Long names** wrap to two lines on the page and in the Project panel, never cut. In the cross a name takes two lines of about
   twelve letters and then ends in `…`; the side opened under it says it whole.
-- **Many of the same name** (six guards): the Index and every picker add the room, and then the number: *Guard, Gate room*.
-- **The Index** opens closed groups with counts; *Places* folds by area; a group shows twenty at a time. Search is over names and
+- **Many of the same name** (six guards): the Project panel and every picker add the room, and then the number: *Guard, Gate room*.
+- **The Project panel** opens closed groups with counts; *Places* folds by area; a group shows twenty at a time. Search is over names and
   words, so the author can find a person by something they say.
 - **A picker** shows what is here, then what was used last, then a search field. Never the whole list.
-- **A long quest**: *The way through it* folds each part to its first line, with the one the play stands at open.
+- **A long quest**: *Walkthrough* folds each part to its first line, with the one the play stands at open.
 - **A long conversation**: each line folds to its first line of words, with what leads to it; the open one is whole.
 
 ## Coverage
@@ -373,39 +375,39 @@ each is one number, word, yes/no or short list that a sentence would only make l
 
 | Kind | Lives | Said | Plain rows |
 |---|---|---|---|
-| `actions` | room, item or Index | `name` `policy` `reason` `target` `input` `check` `outcomes` `costs` `cooldown` `duration` `craft` `tip` | `abstract` `accessibility` `aliases` `command` `priority` |
-| `attributes` | Index, World: Body | `attributes` | |
-| `barriers` | way out or item | `name` `initial` `key_item` `opens_when` | `abstract` `keywords` `tags` |
-| `behaviours` | Index, Rules | `reactions` | `params` |
-| `bleeds` | Index | `duration` `hp_loss` `narration` `tick_every` | `abstract` |
-| `cartridge` | Index, World | `title` `entry` `calendar` `time_policy` `chapters` `ancestries` `alternates` `speech` `world` | `id` `version` `requires` `supported_profiles` `api_version` (read only) |
+| `actions` | room, item or Project | `name` `policy` `reason` `target` `input` `check` `outcomes` `costs` `cooldown` `duration` `craft` `tip` | `abstract` `accessibility` `aliases` `command` `priority` |
+| `attributes` | Project, World: Stats | `attributes` | |
+| `barriers` | exit or item | `name` `initial` `key_item` `opens_when` | `abstract` `keywords` `tags` |
+| `behaviours` | Project, Rules | `reactions` | `params` |
+| `bleeds` | Project | `duration` `hp_loss` `narration` `tick_every` | `abstract` |
+| `cartridge` | Project, World | `title` `entry` `calendar` `time_policy` `chapters` `ancestries` `alternates` `speech` `world` | `id` `version` `requires` `supported_profiles` `api_version` (read only) |
 | `dialogues` | person | `prompt` `choices` `policy` `entry` `keyword` `quest` `riddle` `npc` | `abstract` `name` `roles` |
-| `emotes` | Index | `others` `to` | `abstract` |
-| `facts` | Index | `facts` | |
+| `emotes` | Project | `others` `to` | `abstract` |
+| `facts` | Project | `facts` | |
 | `items` | own page | `name` `description` `room_line` `location` `name_variants` `description_variants` `room_line_variants` `readable` `edible` `equip` `slot` `affects` `weapon` `vessel` `fuel` `bandage` `container` `capacity` `barrier` `locks` `ambient` `cues` `behaviours` `identified` | `abstract` `block_chance` `give_allowed` `immune` `intended_level` `keywords` `mass_grams` `tags` `words` |
 | `layout` | the Map | `room` `x` `y` `z` | |
-| `liquids` | Index, Things | `name` `applies` `cures` `drink_amount` `resource` `amount` | `abstract` `grams_per_unit` `unit_label` |
+| `liquids` | Project, Items | `name` `applies` `cures` `drink_amount` `resource` `amount` | `abstract` `grams_per_unit` `unit_label` |
 | `npcs` | own page | `name` `description` `room_line` `room` `name_variants` `description_variants` `ambient` `ask` `daily_schedule` `shop` `services` `attack` `hp` `disposition` `drops` `resistances` `immune` `locks` `perception` `mount` `cues` `behaviours` `spawn_template` | `abstract` `attributes` `capacity` `keywords` `resource_starts` `unattackable` `words` |
-| `outline` | Index, Story | `parts` | |
+| `outline` | Project, Story | `parts` | |
 | `populations` | home room | `npc` `area` `home` `cap` `day_target` `night_target` `night_start` `night_end` `replacement_delay` `wander_interval` `birth_when` `wander_when` `chance` `floor` `item` `corpse` `pack` `scavenge` `sight` | `abstract` `hunts` `member_role` `trail` `walks` |
 | `quests` | own page | `name` `offer` `objective` `journal` `deadline` `exchange` `patrol` `expedition` `repeatable` | `abstract` |
 | `reactions` | by its *when* | `on` `when` `steps` `after` `once` `cooldown` `zone` `silent` | `abstract` |
 | `replenish` | what it fills | `items` `from` `to` `cap` `count` `every` | `abstract` |
-| `resources` | Index, World: Body | `resources` | |
+| `resources` | Project, World: Stats | `resources` | |
 | `rooms` | the page | `name` `description` `variants` `dark` `dark_description` `exits` `details` `actions` `ambient` `cues` `locks` `site` `zones` | `abstract` `sanctuary` `sound` `tags` |
 | `scenes` | own page | `on` `steps` `treatment` `description` `on_end` `name` | `abstract` `control` |
 | `services` | person | `provider` `name` `price` `currency` `benefit` `narration` | `abstract` `action` |
-| `skills` | Index | `name` `prerequisite` `qualification` `growth` `ranks` `learned` `profession` | `abstract` `hidden` `requirement` |
-| `statuses` | Index | `name` `duration` `tick_every` `resource` `per_tick` `ticks` `modifies` `allows` `blocks` `movement` `perception` `resistances` `concealment` `pierced_by` `narration` `cues` | `abstract` `fear` `kind` |
-| `structures` | Index | `name` `description` `variants` `locks` `ruin` `weathering` `max_per_owner` | `abstract` `tags` |
+| `skills` | Project | `name` `prerequisite` `qualification` `growth` `ranks` `learned` `profession` | `abstract` `hidden` `requirement` |
+| `statuses` | Project | `name` `duration` `tick_every` `resource` `per_tick` `ticks` `modifies` `allows` `blocks` `movement` `perception` `resistances` `concealment` `pierced_by` `narration` `cues` | `abstract` `fear` `kind` |
+| `structures` | Project | `name` `description` `variants` `locks` `ruin` `weathering` `max_per_owner` | `abstract` `tags` |
 | `text` | the line that shows it | `text` | |
-| `topics` | Index | `name` `fact` | `abstract` |
+| `topics` | Project | `name` `fact` | `abstract` |
 | `transports` | boarding room | `room` `detail` `destination` `reverse` `fare` `currency` `recipient` `recovery_rooms` `name` `narration` | `abstract` `action` |
 | `treatment:reverie` | the scene | `treatment:reverie` | |
 | `areas` (not in the registry) | own page | its rooms, rules and links | |
-| `conditions` (not in the registry) | Index, Rules | a sentence with a name | |
+| `conditions` (not in the registry) | Project, Rules | a sentence with a name | |
 
-`cartridge` `world` is one row there and seventeen settings here: *Body* derived, carry, water; *Fights and death* combat, bands,
+`cartridge` `world` is one row there and seventeen settings here: *Body* derived, carry, water; *Combat and death* combat, bands,
 death, death_credit, theft, group, gear_budget; *Levels* levelling; *Going about* movement, mount, trails; *Weather and tides* bell_cue; *The
 game* identity, construction.
 
@@ -439,34 +441,35 @@ Each leaves Build working and whole: what has no new page yet opens as today's s
 the author uses most first**, by what the largest sampler holds (`toolbox_showcase`: 144 rules, 139 items, 66
 actions, 64 rooms, 43 people, 32 statuses, 21 conversations, 17 services, 11 skills, 5 populations, 3 quests, 2 cutscenes),
 moved up where a story leans on it more than a sampler does (conversation, quest), and after what it stands on. 1 to 3 are
-Beads `loka-hcnlh.184.1` to `.3`.
+Beads `loka-hcnlh.184.1` to `.3`. **Built in this order: 1 to 9, 14, 15, 16, 10, then the rest** (owner); a number names a
+slice, not its turn.
 
 | # | Slice | Stands on | Takes over (`mobile/app/author/build/`) | Done when |
 |---|---|---|---|---|
 | 1 | The row, `Undo`, weights of act | | `strip`, `act` | one row at 390, nothing moves when news comes |
 | 2 | Titles, groups, names not keys, Checks by thing | 1 | `sheet`, `contents`, `checks` | no file path or key on those screens outside `Open source` |
-| 3 | Ways out on the page | 1 | `roomedit`, `exits` | a room is joined, locked, unjoined without a sheet |
+| 3 | Exits on the page | 1 | `roomedit`, `exits` | a room is joined, locked, unjoined without a sheet |
 | 4 | People and things open in place; their own page; summary lines | 3 | `thing`, `add`, `page` | `Person` and `Item` sheets are gone |
 | 5 | **The sentence**, first in rules | 2 | `rules`; new `play/say.ts` | the schema test passes for all conditions, events, steps |
 | 6 | Conversation | 4, 5 | `talk`, `choices` | a talk with three lines, two conditions and a quest start is written without leaving the page |
-| 7 | *What happens here*, About this room, homes, areas | 4, 5 | `room`, `roomfields`; new `play/home.ts` | every rule and action in the sampler has one home; `Room` sheet is gone |
-| 8 | The play line, *Why not*, `Make it so` | 5 | `tools`, `reading`, `seeas`; extends `play/why.ts`; two new `dev` cheats: hold an item, take a status | `Tools` tab is gone; each ghost line says why and can be made so where a cheat exists |
+| 7 | *Rules and actions here*, About this room, homes, areas | 4, 5 | `room`, `roomfields`; new `play/home.ts` | every rule and action in the sampler has one home; `Room` sheet is gone |
+| 8 | The play line, *Why not*, `Set now` | 5 | `tools`, `reading`, `seeas`; extends `play/why.ts`; two new `dev` cheats: hold an item, take a status | `Tools` tab is gone; each ghost line says why and can be made so where a cheat exists |
 | 9 | Quest | 5, 6 | `generic` for quests, `flow` | one is written from offer to two endings on its page |
-| 10 | Index | 7 | `contents`, `find`, `recent`, `palette`, `story` | one search finds any thing by name or words |
+| 10 | Project panel | 7 | `contents`, `find`, `recent`, `palette`, `story` | one search finds any thing by name or words |
 | 11 | Items: what it is | 4, 5 | `thing`, `generic` for items | every item field is on the page |
 | 12 | Cutscene | 5 | `cutscene`, `scene`, `trigger` | pages read as the player sees them; a pattern too |
 | 13 | Actions, spells, skills, statuses | 5, 7 | `generic` for the four | a spell is made, learned and cast in one sitting |
-| 14 | Person: their day, fight, temper, shop, restock, services | 4, 5 | `schedule`, `combat`, `numbers` | `Run the fight` stands with the fight |
-| 15 | Who comes | 7, 14 | `generic` for populations | the picker offers only pairs that compile |
-| 16 | A day here | 14, 15 | new `play/day.ts` | the forecast agrees with a played day in `schedule_sampler` |
+| 14 | Person: schedule, fight, temper, shop, restock, services | 4, 5 | `schedule`, `combat`, `numbers` | `Simulate fight` stands with the fight |
+| 15 | Spawns | 7, 14 | `generic` for populations | the picker offers only pairs that compile |
+| 16 | Day forecast | 14, 15 | new `play/day.ts` | the forecast agrees with a played day in `schedule_sampler` |
 | 17 | Checks one after another | 4 | `checks` | six missing lines are written with `Next` alone |
 | 18 | Desktop: page left, one pane right | 10 | `pane`, `Build` | the page never moves; two sheets are never open |
 | 19 | World, transports, structures, liquids, bleeds, leading and travelling | 5 | `world`, `worldtab`, `worlds` | none of these opens as the generic form |
-| 20 | Patterns, behaviours, named conditions, facts and standing, topics, emotes; the generic form goes | all | `generic`, `form`, `mechanic`; `new.json`, a `conditions` schema | the coverage table is a test: a field in the registry with no place here fails |
+| 20 | Patterns, behaviours, named conditions, facts and reputation, topics, emotes; the generic form goes | all | `generic`, `form`, `mechanic`; `new.json`, a `conditions` schema | the coverage table is a test: a field in the registry with no place here fails |
 
 That is 20 slices: 17 beyond the three already planned. The audit's figure of 8 for this direction counted only the
-place, its people and things, the Index, Checks and the desktop (here 1 to 4, 7, 10, 17 and 18); the living world is the other 12. Good places to
-stop: after 4 (a place is made by hand), after 9 (a story is), after 16 (the world can be seen going round).
+place, its people and things, the Project panel, Checks and the desktop (here 1 to 4, 7, 10, 17 and 18); the living world is the other 12. Good places to
+stop: after 4 (a place is made by hand), after 9 (a story is), after 16 (the world can be seen running).
 
 ## Rulings replaced
 
@@ -479,19 +482,16 @@ stop: after 4 (a place is made by hand), after 9 (a story is), after 16 (the wor
   (8); the generic sheet (20).
 - Kept: writing in place, `Undo` a gesture, keep-my-place, changed on disk, the Build map, the walk keys.
 
-## Open questions
+## Answered by the owner, 2026-12-22
 
-For the owner:
+[Record](../decisions/owner-decision-build-redesign-answers-2026-12-22.md).
 
-1. **A person's page.** In the room, a person opens to their words and one line a part, and talk opens on their own page.
-   Is that one step too many for the talk, which today opens in the room?
-2. **Order of conversations.** Is it worth an engine change so that they can be put in order by hand, or is *the first
-   that fits* enough?
-3. **`Make it so`** changes the play the author is in. Should it ask first, or is `Back to before` enough? This design
-   does not ask.
-4. **Stop at 9 first?** Writing the prologue may need who comes and a day here (15, 16) sooner than the Index (10).
+1. A person's conversations open on the person's own page.
+2. Ordering conversations by hand: not now; *the first that fits* stays.
+3. `Set now` does not ask first; `Undo step` takes it back.
+4. 14, 15 and 16 come after 9 and before 10.
 
-For the PM: whether the command-line reports are wanted in Build at all.
+Open, for the PM: whether the command-line reports are wanted in Build at all.
 
 ## Not checked
 

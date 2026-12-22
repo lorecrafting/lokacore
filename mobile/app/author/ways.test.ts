@@ -83,11 +83,11 @@ test('each side says where it leads, or that nothing is there', () => {
     buttons().map((n) => [n.props.accessibilityLabel, words(n)]),
     [
       ['North leads to The Loft, a door.', 'The Lofta door'],
-      ['Nothing west yet.', 'west'],
+      ['No exit west.', 'west'],
       ['East leads to The Yard, one way.', 'The Yardone way'],
-      ['Nothing up yet.', 'up'],
-      ['Nothing south yet.', 'south'],
-      ['Nothing down yet.', 'down'],
+      ['No exit up.', 'up'],
+      ['No exit south.', 'south'],
+      ['No exit down.', 'down'],
     ],
   );
   assert.equal(ways('the map', 'elsewhere'), undefined, 'a room the story does not know');
@@ -112,7 +112,7 @@ test('a way opens under the cross and is removed on both sides', async () => {
 // Breaks: a new room offered on a cell another room holds (the server would set it elsewhere), that room not
 // offered, a typed name finding nothing, or a room whose way back is taken pressable and then refused.
 test('an empty side takes a new room, the one beside it, or one by name', async () => {
-  await press('Nothing south yet.');
+  await press('No exit south.');
   assert.equal(named('New room'), undefined, 'the Barn stands there');
   await press('The Barn');
   assert.deepEqual(posts.splice(0), ['/change rooms/hall.json', '/change rooms/barn.json']);
@@ -124,14 +124,14 @@ test('an empty side takes a new room, the one beside it, or one by name', async 
   assert.ok(named('The Yard') && !named('The Barn'));
   type('zzz');
   assert.ok(drawn().some((n) => words(n) === 'No room by that name.'));
-  await press('Nothing west yet.');
+  await press('No exit west.');
   await press('New room');
   assert.deepEqual(posts.splice(0), ['/new rooms']);
-  await press('Nothing up yet.');
+  await press('No exit up.');
   known.rooms.find((r) => r.key === 'barn')!.exits.push({ dir: 'down', to: 'yard' });
   type('barn');
   const barn = buttons().find((n) => words(n).startsWith('The Barn'))!;
-  assert.ok(barn.props.disabled && words(barn).includes('its way down leads to The Yard'));
+  assert.ok(barn.props.disabled && words(barn).includes('its exit down leads to The Yard'));
 });
 
 // Breaks: the cross drawn with Build off, or in play, where no builder is installed.

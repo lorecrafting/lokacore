@@ -14,11 +14,11 @@ import { ink } from './build.ts';
 
 /** What each Tools reader is for, by its tab's word (tools.tsx shelf). Builder words, agent-written. */
 export const PURPOSE: Record<string, string> = {
-  Play: 'Change this play: checkpoints, time, room, facts and level.',
-  State: 'What the game holds now: room, people, pools, quests and facts.',
+  Play: 'Change the playtest: checkpoints, time, room, facts and level.',
+  State: 'Current game state: room, people, pools, quests and facts.',
   Why: 'Why each action or conversation here is offered or not.',
-  Step: 'What the last step changed, and every rule that looked.',
-  Numbers: 'Balance reports for pools, levels and fights.',
+  Step: 'What the last step changed, and every rule checked.',
+  Balance: 'Reports on pools, levels and fights.',
   Worlds: 'Switch to another world, or make a new one.',
 };
 

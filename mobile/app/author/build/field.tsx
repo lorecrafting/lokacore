@@ -41,7 +41,7 @@ export type Hooks = {
   commit: () => void;
   api: typeof api; // page.ts's, handed in by panel.tsx behind its require gate
   wrote: (w: Wrote) => void; // a saved write, for the strip's Undo chip
-  unsee?: () => boolean; // ends See as (seeas.tsx); true when it was on
+  unsee?: () => boolean; // ends Preview as (seeas.tsx); true when it was on
   pencil?: (shown: string, key?: string) => ReactNode; // the title pencil: a room page's own title, a person's or item's name
   icons?: (key: string, words: () => void) => ReactNode; // a choice label's icon row (talk.tsx)
   scene?: (key: string) => Promise<At | undefined>; // a `.scene` choice label's line, else none
@@ -198,7 +198,7 @@ const read = (h: Hooks, key: string, words: string): Promise<[number, any]> =>
     )
     .catch(down);
 async function edit(h: Hooks, key: string, i = 0) {
-  if (h.unsee?.()) return; // the words See as shows are not the key's: a tap first shows them again
+  if (h.unsee?.()) return; // the words Preview as shows are not the key's: a tap first shows them again
   if (busy) return; // a tap elsewhere replaces a field left open (a notice, another page)
   busy = true;
   const words = h.said.get(key) ?? '';
@@ -277,7 +277,7 @@ export function go(key: string, refused: (note: string) => void = () => {}, i = 
     });
   return here;
 }
-const STALE = 'Changed since the last compile: this page is behind the cartridge.';
+const STALE = 'Out of date: this line changed since the last compile.';
 /** A pushed message's changed files: the open field's file changed, and its line with it, opens
  * the notice unasked. */
 export function changed(files: { file: string }[] = []) {

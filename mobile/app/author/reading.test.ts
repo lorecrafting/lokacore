@@ -96,7 +96,7 @@ test('Why on an action names the failed condition in its words; a failure says w
       ['State', false],
       ['Why', true],
       ['Step', false],
-      ['Numbers', false],
+      ['Balance', false],
       ['Worlds', false],
     ],
   );
@@ -137,7 +137,7 @@ test('Step after a move lists exactly the facts it changed and the rule that loo
   assert.equal(sent.at(-1)!.url, '/__author/why');
   assert.match(
     text(),
-    /Step 2 · light lamp accepted\|asked in 2000 ms\|Facts changed \(1\)\|lamp_lit unset → true\|Quests changed \(0\)\|none\|Rules that looked \(2\)\|glow fired\|hush no when leaf held$/,
+    /Step 2 · light lamp accepted\|asked in 2000 ms\|Facts changed \(1\)\|lamp_lit unset → true\|Quests changed \(0\)\|none\|Rules checked \(2\)\|glow fired\|hush no when leaf held$/,
   );
   assert.equal(tone('glow fired'), ink('fg'));
   assert.equal(tone('hush no when leaf held'), ink('danger'));
@@ -231,7 +231,7 @@ test('Step before the first step and past 400 steps says so without asking', asy
   at(0, false);
   sent = [];
   await pressed('Step');
-  assert.match(text(), /\|Take a step in the Book first\.$/);
+  assert.match(text(), /\|Take a step in the game first\.$/);
   at(400, false);
   await pressed('Step');
   assert.match(text(), /\|Step 400\|/);
@@ -259,25 +259,25 @@ const report = {
 // older cartridge drawn as current.
 test('Numbers draws one row per level under its header; a failure and a stale report say so', async () => {
   answer = replies(true, report);
-  await pressed('Numbers', 'Run');
+  await pressed('Balance', 'Run');
   assert.equal(sent.at(-1)!.url, '/__author/numbers');
   const levels = text().split('|Levels|')[1].split('|Fights|')[0].split('|');
   assert.deepEqual(levels, [
     'level · XP · step · points · kills for the step',
-    '1 · 0 · 10 · 1 · no kill pays XP',
-    '2 · 10 · 20 · 1 · no kill pays XP',
-    '3 · 30 · 30 · 2 · no kill pays XP',
+    '1 · 0 · 10 · 1 · no kill gives XP',
+    '2 · 10 · 20 · 1 · no kill gives XP',
+    '3 · 30 · 30 · 2 · no kill gives XP',
   ]);
   assert.match(text(), /\|Fights\|no fight sim here$/);
   assert.doesNotMatch(text(), /Older than/);
   at(1, true, 'h2');
-  assert.match(text(), /Older than the cartridge in the Book/);
+  assert.match(text(), /Out of date: run again/);
   answer = replies(false, 'sim crashed');
   await pressed('Run');
-  assert.match(text(), /Numbers failed: sim crashed/);
+  assert.match(text(), /Report failed: sim crashed/);
   answer = refused;
   await pressed('Run');
-  assert.match(text(), /Numbers failed: watcher down/);
+  assert.match(text(), /Report failed: watcher down/);
 });
 
 // Break: a fact at its declared default read as set by play, the room or a section lost, or an
@@ -287,7 +287,7 @@ test('State reads the room and each fact, marking one at its default', async () 
   await pressed('State');
   assert.match(
     text(),
-    /\|Room\|Hall\|People\|none\|Held\|none\|Pools\|none\|Statuses\|none\|Clock\|.+\|Quests\|none\|Facts\|lamp_lit: false\|door_open: false \(default\)$/,
+    /\|Room\|Hall\|People\|none\|Inventory\|none\|Pools\|none\|Statuses\|none\|Clock\|.+\|Quests\|none\|Facts\|lamp_lit: false\|door_open: false \(default\)$/,
   );
 });
 
@@ -295,9 +295,9 @@ test('State reads the room and each fact, marking one at its default', async () 
 test('with no game or no state yet, the readers say so and an update is harmless', async () => {
   build.place(undefined as never);
   build.updated({ kind: 'pulse' } as never);
-  assert.match(text(), /\|No Book yet$/);
+  assert.match(text(), /\|Game not loaded$/);
   build.place({ ...game, state: () => undefined } as never);
   build.updated({ kind: 'pulse' } as never);
-  assert.match(text(), /\|No Book yet$/);
+  assert.match(text(), /\|Game not loaded$/);
   build.place(game as never);
 });

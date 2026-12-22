@@ -20,8 +20,8 @@ const WORDS = {
   // `mark`, as the side shows it: a spoken name holds the words seen
   leads: (dir: string, to: string, mark = '') =>
     `${cap(dir)} leads to ${to}${mark && `, ${mark}`}.`,
-  empty: (dir: string) => `Nothing ${dir} yet.`,
-  noBack: 'There is no way back.',
+  empty: (dir: string) => `No exit ${dir}.`,
+  noBack: 'One-way exit.',
   door: 'a door',
   oneWay: 'one way',
   go: 'Go there',
@@ -29,7 +29,7 @@ const WORDS = {
   find: 'or a room by name',
   none: 'No room by that name.',
   join: 'join', // its Undo's name
-  taken: (dir: string, to: string) => `its way ${dir} leads to ${to}`,
+  taken: (dir: string, to: string) => `its exit ${dir} leads to ${to}`,
   close: 'Close',
 };
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);

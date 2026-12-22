@@ -13,7 +13,7 @@ const WORDS = {
   person: 'person',
   todo: (n: number) => `${n} unwritten`,
   problems: (n: number) => `${n} ${n === 1 ? 'problem' : 'problems'}`,
-  unreached: 'unreached from the start',
+  unreached: 'unreachable from the start',
 };
 
 const head = (lines: ReactNode) => (

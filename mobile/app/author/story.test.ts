@@ -162,7 +162,7 @@ test('the Story tab marks a beat unwritten, a node with its refusals, unwritten 
     'greet · 1 refusal',
     'met_nell',
     'nell',
-    'farewell · 2 unwritten · unreached',
+    'farewell · 2 unwritten · unreachable',
   ])
     assert.equal(all(row).length, 1, row);
   const selected = (name: string) => all(name)[0].props.accessibilityState.selected;
@@ -208,19 +208,19 @@ test("Retitle with the field emptied removes beat 1's title; one Undo puts back 
   await press('1  Meet Nell'); // beat 1 open, now picked
   posts = [];
   type('title', '');
-  await press('Retitle');
+  await press('Rename');
   assert.deepEqual(posts, [change([{ path: ['parts', 0, 'beats', 0, 'title'], delete: true }])]);
   const last = id;
   posts = [];
-  await press('Undo Retitle', 0, nodes(build.Strip({ children: 'book' })));
+  await press('Undo Rename', 0, nodes(build.Strip({ children: 'book' })));
   assert.deepEqual(posts, [['/undo', { id: last }]]);
 });
 
-test('Bind on beat 2 (part:1) adds the short ref pressed to its nodes', async () => {
+test('Link on beat 2 (part:1) adds the short ref pressed to its nodes', async () => {
   await press('2 · unwritten'); // beat 2 open, now picked
-  await press('Bind…');
+  await press('Link…');
   posts = [];
-  await press('Bind npcs/nell');
+  await press('Link npcs/nell');
   assert.deepEqual(posts, [
     change([
       { path: ['parts', 1, 'beats', 0, 'nodes'], value: ['dialogues/farewell', 'npcs/nell'] },
@@ -246,13 +246,13 @@ test("Trace of met_nell lists its setter then its reader; a listed row opens tha
 // Source on a dialogue, whose fields are its only sheet.
 test("a person's row opens her own sheet and her source; a dialogue's, its fields only", async () => {
   await press('nell');
-  await press('Sheet');
+  await press('Edit');
   assert.equal(top(), 'npc:nell');
   await press('File');
   assert.equal(top(), 'def:npcs/nell.json');
   await press('greet · 1 refusal');
   assert.equal(all('File').length, 0);
-  await press('Sheet');
+  await press('Edit');
   assert.equal(top(), 'def:dialogues/greet.json');
 });
 
@@ -270,7 +270,7 @@ test("each node sheet's head names its kind, what is unwritten or refused, and u
       )
       .slice(0, 1);
   assert.deepEqual(head('def', 'dialogues/farewell.json'), [
-    'dialogue · 2 unwritten · unreached from the start',
+    'dialogue · 2 unwritten · unreachable from the start',
   ]);
   assert.equal(head('def', 'dialogues/greet.json')[0], 'dialogue · 1 problem');
   assert.deepEqual(head('def', 'cartridge.json'), [], 'no ref: its title says it all');
@@ -297,7 +297,7 @@ test('Go there starts in the room a story edge joins the node to, either way: ne
 test('Flow on a node row opens its walk; a person, not a node of the walk, has none', async () => {
   await press('nell');
   assert.equal(all('Flow').length, 0);
-  await press('farewell · 2 unwritten · unreached');
+  await press('farewell · 2 unwritten · unreachable');
   await press('Flow');
   assert.equal(top(), `flow:${R('dialogue', 'farewell')}`);
 });
@@ -321,17 +321,17 @@ const words = (n: any[]) => n.filter((e) => e.type === 'Text').map((e) => e.prop
 test('one press on the picked beat shuts it and drops the pick; on an open, unpicked beat it only picks', async () => {
   await press('nell'); // a node under open beat 1 picked
   await press('1  Meet Nell');
-  assert.deepEqual([all('met_nell').length, all('Retitle').length], [1, 1]);
+  assert.deepEqual([all('met_nell').length, all('Rename').length], [1, 1]);
   await press('1  Meet Nell');
-  assert.deepEqual([all('met_nell').length, all('Retitle').length], [0, 0]);
+  assert.deepEqual([all('met_nell').length, all('Rename').length], [0, 0]);
 });
 
-test('Bind… folds the binds: shut, none; open, only the shorts beat 1 binds no node of', async () => {
+test('Link… folds the links: shut, none; open, only the shorts beat 1 has no node of', async () => {
   await press('1  Meet Nell'); // shut: opens and is picked
-  const binds = () => sheet().filter((e) => e.type === 'Pressable' && /^Bind /.test(label(e)));
+  const binds = () => sheet().filter((e) => e.type === 'Pressable' && /^Link /.test(label(e)));
   assert.deepEqual(binds().map(label), []);
-  await press('Bind…');
-  assert.deepEqual(binds().map(label), ['Bind dialogues/farewell']);
+  await press('Link…');
+  assert.deepEqual(binds().map(label), ['Link dialogues/farewell']);
 });
 
 test('a story with no outline shows the plain no-story line and no Add beat; Add part asks /new for the outline starter', async () => {
@@ -367,7 +367,7 @@ test('a titled part opens with its title in the Retitle field, and an untouched 
     (e) => e.type === 'TextInput' && e.props.accessibilityLabel === 'title',
   );
   posts = [];
-  await press('Retitle');
+  await press('Rename');
   assert.deepEqual(
     [field.props.defaultValue, posts],
     ['Arrival', [change([{ path: ['parts', 0, 'title'], value: 'Arrival' }])]],
@@ -381,7 +381,7 @@ test('Add part appends an empty part; Retitle writes the typed title on part 1, 
   await press('Add part');
   await press('Part 1  Arrival'); // open: now picked
   type('title', 'Placeholder one');
-  await press('Retitle');
+  await press('Rename');
   await press('Part 2');
   await press('Remove');
   assert.deepEqual(posts, [
@@ -401,7 +401,7 @@ test("after Remove, a later part's typed title and beat number do not follow its
   await press('Remove');
   posts = [];
   await press('Part 2');
-  await press('Retitle');
+  await press('Rename');
   await press('Add beat', 1);
   const sent = JSON.stringify(posts);
   assert.deepEqual([sent.includes('Typed for old part 2'), sent.includes('"n":7')], [false, false]);
@@ -439,12 +439,12 @@ test('a typed title is kept with the sheets’ drafts until the story shows it',
   type('title', 'The cellar');
   assert.ok(kept(), 'a reload loses the title');
   answer = [409, 'changed on disk'];
-  await press('Retitle');
+  await press('Rename');
   assert.ok(kept(), 'a refused Retitle dropped the title');
   answer = undefined;
   posts = [];
-  await press('Retitle');
-  await press('Retitle');
+  await press('Rename');
+  await press('Rename');
   const write = change([{ path: ['parts', 1, 'title'], value: 'The cellar' }]);
   assert.deepEqual(posts, [write, write]);
   await press('Part 2');
@@ -491,7 +491,7 @@ test('Seeds, opened, offers no Retitle or Remove', async () => {
   } as never;
   try {
     await press('Seeds');
-    assert.deepEqual([all('Retitle').length, all('Remove').length], [0, 0]);
+    assert.deepEqual([all('Rename').length, all('Remove').length], [0, 0]);
   } finally {
     known.story = s;
   }

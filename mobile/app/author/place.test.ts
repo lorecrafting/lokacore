@@ -323,14 +323,14 @@ test('a refused cheat says why in plain words', () => {
       kind: 'saved',
       decision: { kind: 'rejected', error: { code: 'not_found' } },
     } as Reply),
-    'Set fact refused: no such fact in this cartridge.',
+    'Set fact refused: no such fact in this world.',
   );
   assert.equal(
     cheatNote('set_level', {
       kind: 'saved',
       decision: { kind: 'rejected', error: { code: 'not_found' } },
     } as Reply),
-    'Set level refused: no such attribute in this cartridge.',
+    'Set level refused: no such attribute in this world.',
   );
   assert.equal(
     cheatNote('go_to_room', { kind: 'saved', decision: { kind: 'fault', code: 'x' } } as Reply),

@@ -423,8 +423,7 @@ test('Checks says why a row cannot open; a changed file under the open field say
   await tick();
   const drawn = strip();
   const note = drawn.findIndex(
-    (n) =>
-      n.props?.children === 'Changed since the last compile: this page is behind the cartridge.',
+    (n) => n.props?.children === 'Out of date: this line changed since the last compile.',
   );
   assert.ok(
     note > 0 && drawn[note - 1].props.children === 'room.cellar.description: unwritten',
@@ -479,13 +478,13 @@ test('the keep-my-place notice offers its three ways back', async () => {
     state = { steps: [go], refused: 0 };
     assert.ok(shows(NOTICE));
     assert.deepEqual(
-      ['Drop the rest', 'Back to checkpoint', 'Start in this room'].map((l) => !!button(l)),
+      ['Discard the rest', 'Back to checkpoint', 'Start in this room'].map((l) => !!button(l)),
       [true, false, false],
     );
     await write(10); // the write records the room it was made in
     build.install({ seen, said, redraw() {}, api }); // the reload a structural compile causes
     state = { steps: [go], refused: 0, checkpoint: [] };
-    ['Drop the rest', 'Back to checkpoint', 'Start in this room'].forEach((l) =>
+    ['Discard the rest', 'Back to checkpoint', 'Start in this room'].forEach((l) =>
       button(l).props.onPress(),
     );
     assert.deepEqual(calls, ['drop', 'back', 'room loft']);

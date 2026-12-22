@@ -157,17 +157,17 @@ export function cheatIntent(
 
 const REFUSED: Record<Cheat['op'], Record<string, string>> = {
   go_to_room: {
-    not_found: 'no such room in this cartridge',
+    not_found: 'no such room in this world',
     invalid_state:
       'already there, the room is underwater, or in a fight, not standing, in water, riding, escorting, leading a group, on a patrol or expedition, in a scene, at an open choice or before the ancestry choice; finish that first',
   },
   set_fact: {
-    not_found: 'no such fact in this cartridge',
+    not_found: 'no such fact in this world',
     invalid_state:
       'already that value, the wrong type or range, per subject, owned by a mechanic, or the ancestry choice is still open',
   },
   set_level: {
-    not_found: 'no such attribute in this cartridge',
+    not_found: 'no such attribute in this world',
     invalid_state:
       'already that level and those points, no levelling, past the top level, fewer points than already allocated, or more points than the level grants',
   },
@@ -218,7 +218,7 @@ function send(i: number, intent: Intent, game: Replayable): Omit<Outcome, 'done'
   const ids = game.entityIds();
   const name = `step ${i + 1} (${named({ intent })})`;
   const missing = intent.target_ids.find((t) => isRef(t) && !(t in ids));
-  if (missing) return { failed: `${name}: no ${missing} in this cartridge`, refused: true };
+  if (missing) return { failed: `${name}: no ${missing} in this world`, refused: true };
   const { view, token } = game.view();
   // A choice names its continuation, which this run issued afresh.
   const input =

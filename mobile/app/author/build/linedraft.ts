@@ -7,7 +7,7 @@
 import { oneLine, saving } from '../prose_rules.ts';
 import { lines } from './formwrite.ts';
 
-/** What Discard took, for Put back: until the line's next edit or a reload. */
+/** What Discard took, for Restore: until the line's next edit or a reload. */
 const dropped = new Map<string, string>();
 const move = (id: string, from: typeof lines, to: typeof lines) => {
   to.set(id, from.get(id)!);

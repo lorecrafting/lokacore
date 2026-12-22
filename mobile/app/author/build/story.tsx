@@ -19,9 +19,9 @@ import { act, sheets, rare } from './sheet.tsx';
 const WORDS = {
   unwritten: (n = 0) => (n ? `${n} unwritten` : 'unwritten'), // never `~` (ruling 9)
   refusals: (n: number) => (n === 1 ? '1 refusal' : `${n} refusals`),
-  unreached: 'unreached',
+  unreached: 'unreachable',
   go: 'Go there',
-  sheet: 'Sheet',
+  sheet: 'Edit',
   source: 'File',
   trace: 'Trace',
   consequences: 'Consequences',
@@ -33,10 +33,10 @@ const WORDS = {
   addPart: 'Add part', // placeholder words: the owner writes the line
   number: 'number',
   title: 'title',
-  retitle: 'Retitle',
+  retitle: 'Rename',
   remove: 'Remove',
-  binds: 'Bind…',
-  bind: (short: string) => `Bind ${short}`,
+  binds: 'Link…',
+  bind: (short: string) => `Link ${short}`,
   beat: (n: number) => `Beat ${n}`,
   knows: 'Knows',
   may: 'May know',
@@ -49,7 +49,7 @@ const WORDS = {
 
 let st: L.ListState = L.LIST; // the parts and beats opened or shut
 let picked: string | undefined; // the row whose actions show under it
-let binding: string | undefined; // the beat whose Bind… fold is open
+let binding: string | undefined; // the beat whose Link… fold is open
 const numbers = new Map<string, string>(); // a part's new beat number, as typed
 let go = (_room: string) => {};
 
@@ -135,8 +135,8 @@ function nodeActs(r: L.Row) {
   ];
 }
 
-/** A beat's edits, each one gesture (one Undo): Retitle ('' removes the title), Remove, and in the
- * Bind… fold, Bind each short ref the beat does not bind yet. */
+/** A beat's edits, each one gesture (one Undo): Rename ('' removes the title), Remove, and in the
+ * Link… fold, Link each short ref the beat does not bind yet. */
 function beatActs(r: L.Row, s: L.Story) {
   const part = partNo(r.parent!);
   const refs = L.outlineOf(s)?.beats.find((b) => b.n === r.n)?.nodes ?? [];
@@ -171,7 +171,7 @@ function beatActs(r: L.Row, s: L.Story) {
   ];
 }
 
-/** A part's edits, each one gesture: Retitle ('' removes the title) and Remove, its beats with it. */
+/** A part's edits, each one gesture: Rename ('' removes the title) and Remove, its beats with it. */
 function partActs(r: L.Row, s: L.Story) {
   if (!r.id.startsWith('part:')) return []; // Seeds and Unplaced: no outline part to edit
   const part = partNo(r.id);
