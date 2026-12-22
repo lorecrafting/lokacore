@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { INSTALLED, loadCartridge } from '../src/index.ts';
 import { isObj, type Obj } from '../src/content/cartridge_refs.ts';
 import { artifactBytes, compiled } from './compiled.ts';
+import { saidLine } from './scene_choice.ts';
 import { files, blank, words } from './todo.ts';
 import { sentences } from './why_words.ts';
 
@@ -77,7 +78,7 @@ function index(source: string) {
         const at = `${rel}:${i + 1}`;
         const named = /"([^"]+)":/.exec(line);
         if (!scene && named && !keys.has(named[1]!)) keys.set(named[1]!, at);
-        if (scene) prose.push({ at, text: line.trim() });
+        if (scene) prose.push({ at, text: saidLine(line.trim()) });
       });
   }
   const said = (first: string) =>

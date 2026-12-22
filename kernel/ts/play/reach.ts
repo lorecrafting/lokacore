@@ -161,17 +161,28 @@ const TROUBLE = ['read_only', 'write_only', 'unused'];
 // (lib/loka/content/lint_facts.ex:14)
 const ONCE = new Set(['quest_resolved', 'quest_failed', 'quest_activated', 'level_reached']);
 
+/** Whether `when` holds the guard the compiler lowers a rule's `once` to: not yet `done`
+ * (lib/loka/content/reaction_once.ex `done_guard`, alone or in the outermost `all`). */
+const guarded = (when: unknown, done: string): boolean => {
+  if (!isObj(when)) return false;
+  if (when.op === 'all') return (when.items as unknown[]).some((x) => guarded(x, done));
+  const item = when.op === 'not' && (when.item as Obj);
+  return (
+    !!item && item.op === 'fact_compare' && item.equals === true && (item.fact as Obj).key === done
+  );
+};
+
 /** Whether one definition's `fact.adjust` may run more than once, L2a's rule
  * (`lib/loka/content/lint_facts.ex:64-120`): a scene's write happens once, a quest's repeats only
  * when it is `repeatable`, and a reaction's repeats unless it is `once` or sits on a one-shot event
  * (`@once` there) of a quest that is not repeatable. Anything else — a dialogue choice, an action —
  * may repeat. ponytail: a dialogue choice's `once` is not attributed here either, so those count as
  * repeating, like L2a. */
-function repeats(c: Obj, section: string, def: Obj): boolean {
+function repeats(c: Obj, section: string, ref: string, def: Obj): boolean {
   if (section === 'scenes') return false;
   if (section === 'quests') return def.repeatable === true;
   if (section !== 'reactions') return true;
-  if (def.once === true) return false;
+  if (guarded(def.when, `${ref.slice(ref.lastIndexOf('/') + 1)}_done`)) return false;
   const on = def.on as Obj | undefined;
   if (!isObj(on) || !ONCE.has(String(on.event))) return true;
   const q = isObj(on.quest) ? refString(on.quest as never) : undefined;
@@ -196,7 +207,7 @@ function onceAmounts(c: Obj): Map<string, number> {
   for (const [section, v] of Object.entries(c))
     if (isObj(v))
       for (const [ref, def] of Object.entries(v))
-        if (REF.test(ref) && isObj(def) && !repeats(c, section, def)) amounts(def, out);
+        if (REF.test(ref) && isObj(def) && !repeats(c, section, ref, def)) amounts(def, out);
   return out;
 }
 

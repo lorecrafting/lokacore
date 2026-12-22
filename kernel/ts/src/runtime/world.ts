@@ -237,7 +237,7 @@ export function holds(id: string, world: World): boolean {
   return INVARIANTS[id](world);
 }
 
-export { admit, adopt, type Admitted } from './proposal.ts';
+export { admit, adopt } from './proposal.ts';
 export { gameView } from '../view/view.ts';
 export { newWorld };
 export { row } from './decision.ts';

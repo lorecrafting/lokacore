@@ -1,5 +1,6 @@
 // The add menu's gates: which fields a card offers, as the compiler accepts them (split from card.ts).
 import REGISTRY from '../../../protocol/capability_registry.json' with { type: 'json' };
+export { INSTALLED } from '../src/index.ts'; // Build reaches the kernel through play/ only
 
 type Obj = Record<string, unknown>;
 

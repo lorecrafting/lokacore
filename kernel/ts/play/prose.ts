@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { guarded, placed, refuse, stale } from './guard.ts';
+import { saidLine } from './scene_choice.ts';
 import { bundled, files } from './todo.ts';
 import type { Answer, Change } from './write.ts';
 
@@ -90,7 +91,7 @@ export function sourcesOf(source: string, key: string, words?: string) {
     ...find(
       (l) =>
         l.trimEnd().endsWith(`: ${first}`) ||
-        [`- ${first}`, `* ${first}`, first].includes(l.trim()),
+        [`- ${first}`, `* ${first}`, first].includes(saidLine(l.trim())),
       all.filter((rel) => /\.(scene|cut)$/.test(rel)),
     ),
   ];
