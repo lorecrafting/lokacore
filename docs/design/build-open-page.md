@@ -322,7 +322,8 @@ conditions in the sentence's own words, each `yes` or `no`, with what is so now:
 more. No: once.* The first *no* stands first.
 
 - It answers **would it happen now**, not *why did it not happen then*. The page says so.
-- Beside a *no*, where the play can be changed: `Make it so` (a fact, a level, a place, a later hour). That is a cheat,
+- Beside a *no*, where the play can be changed: `Make it so` (a fact, a level, a place, a later hour; an item or a status once slice 8 adds
+  those two cheats, which the engine's `dev` rule does not have today). That is a cheat,
   as now: a recorded step. `Back to before` takes the play back to the step before. Else, what would bring it about, as links: *Set by:
   an answer in Conversation name.*
 - For a **person who is not here**: where they are and which hour put them there, or that nobody has come yet, or that
@@ -350,8 +351,10 @@ On a quest, fact, person and scene: *Changed by* and *Read by*, one line each, a
 ## A large world
 
 - **A crowded room.** The page's own list stays; the author's hand does not repeat it. *What happens here* groups its rules by
-  their *when* with counts, folded: *When someone comes in, 12.* Opening a group shows first lines only. Past twelve rules a
+  their *when* with counts, folded: *When someone comes in, 12.* Opening a group shows the first lines of four rules, then how many more. Past twelve rules a
   `Find among these` field stands over them. Rules shared by the area are one line.
+- **People who are not here** stand as ghost lines up to one; from two they fold into *Two more people are not here now. See
+  who and why.*
 - **Long names** wrap to two lines on the page and in the Index, never cut. In the cross a name takes two lines of about
   twelve letters and then ends in `…`; the side opened under it says it whole.
 - **Many of the same name** (six guards): the Index and every picker add the room, and then the number: *Guard, Gate room*.
@@ -447,7 +450,7 @@ Beads `loka-hcnlh.184.1` to `.3`.
 | 5 | **The sentence**, first in rules | 2 | `rules`; new `play/say.ts` | the schema test passes for all conditions, events, steps |
 | 6 | Conversation | 4, 5 | `talk`, `choices` | a talk with three lines, two conditions and a quest start is written without leaving the page |
 | 7 | *What happens here*, About this room, homes, areas | 4, 5 | `room`, `roomfields`; new `play/home.ts` | every rule and action in the sampler has one home; `Room` sheet is gone |
-| 8 | The play line, *Why not*, `Make it so` | 5 | `tools`, `reading`, `seeas`; extends `play/why.ts`; a cheat for a status | `Tools` tab is gone; each ghost line says why and can be made so where a cheat exists |
+| 8 | The play line, *Why not*, `Make it so` | 5 | `tools`, `reading`, `seeas`; extends `play/why.ts`; two new `dev` cheats: hold an item, take a status | `Tools` tab is gone; each ghost line says why and can be made so where a cheat exists |
 | 9 | Quest | 5, 6 | `generic` for quests, `flow` | one is written from offer to two endings on its page |
 | 10 | Index | 7 | `contents`, `find`, `recent`, `palette`, `story` | one search finds any thing by name or words |
 | 11 | Items: what it is | 4, 5 | `thing`, `generic` for items | every item field is on the page |
