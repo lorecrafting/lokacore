@@ -299,6 +299,8 @@ and colour: the four weights of act (`FACE` in `mobile/app/author/build/act.tsx`
 - **Nothing that arrives late takes room above something that can be pressed** (loka-4ndk5). A status has its
   own line, there before it comes, Undo has its place while there is nothing to undo, and a sheet waits for its fields.
 - **Nothing hangs over what can be pressed**: news covered Close and the room's pencil when it did (#921).
+- **A pencil within a sentence** (`INLINE`, `room.tsx`) takes its touch room from padding the line does not count, so the
+  sentence breaks and stops where the reader's does; one after a title is a full touch target.
 - At full height on a 390 px phone with the keyboard up, a long pick's field, its refusal and its first matches show; the
   Build map is never so tall that its selection bar falls below the sheet.
 - Two of a kind in the same words carry their keys, in titles, Contents and Checks alike (`oneName`, `refs.ts`).

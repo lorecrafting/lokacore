@@ -222,10 +222,10 @@ test(
   LONG,
   async () => {
     const p = await book(390);
+    await p.setViewportSize({ width: 390, height: 560 }); // half of it holds the name and look alone
     await p.getByRole('button', { name: 'Edit hob' }).click();
-    const block = p.getByTestId('loka-open');
     const place = { name: 'Placement: Crossroads Inn' };
-    const line = block.getByRole('button', place);
+    const line = p.getByTestId('loka-open').getByRole('button', place);
     const name = 'Hob, the innkeeper';
     const says = (k: string) => file('text.json')['npc.hob.short'] === k;
     for (let i = 0; i < 2; i++) {
