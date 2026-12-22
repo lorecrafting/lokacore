@@ -296,8 +296,12 @@ and colour: the four weights of act (`FACE` in `mobile/app/author/build/act.tsx`
 - **Red means one thing.** On the page it is the player's own links and acts; in Build, a screen's one main act and
   the in-place field that is open. Every other act is ink with a faint rule, a seldom or removing one small and
   dim, the open tab or picked option ink over a full rule: a choice is never told by colour alone.
-- **Nothing that arrives late takes room above something that can be pressed** (loka-4ndk5). A status hangs over
-  the page, Undo has its place while there is nothing to undo, and a sheet waits for its fields.
+- **Nothing that arrives late takes room above something that can be pressed** (loka-4ndk5). A status has its
+  own line, there before it comes, Undo has its place while there is nothing to undo, and a sheet waits for its fields.
+- **Nothing hangs over what can be pressed**: news covered Close and the room's pencil when it did (#921).
+- At full height on a 390 px phone with the keyboard up, a long pick's field, its refusal and its first matches show; the
+  Build map is never so tall that its selection bar falls below the sheet.
+- Two of a kind in the same words carry their keys, in titles, Contents and Checks alike (`oneName`, `refs.ts`).
 - `warning` marks words not saved: their row in Checks, and the strip's `Checks N` while there is one.
 - A touch target is `size.touch` in both axes, however small its words; rows wrap, and nothing scrolls sideways at
   390 px or in the docked sheet.

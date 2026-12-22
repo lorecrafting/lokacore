@@ -370,7 +370,7 @@ test('Checks: the badge opens the list, each row goes to its line', async () => 
     [200, null],
   ];
   row('room.cellar.description: unwritten').props.onPress();
-  row('world/loft.md: bad').props.onPress();
+  row('loft: bad').props.onPress();
   row('room.loft.name: not confirmed').props.onPress();
   await tick();
   assert.deepEqual(

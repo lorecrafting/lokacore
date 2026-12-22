@@ -30,32 +30,31 @@ const STRIP = {
   paddingRight: `max(${space.md}px, env(safe-area-inset-right))` as never,
   borderBottomWidth: size.rule,
 } as const;
-/** The top strip only, not the Notice under it: one row, over the Book so its news can hang below. */
+/** The top strip only, not the Notice under it: one row. */
 export const BAR = {
   ...STRIP,
   backgroundColor: ink('bg'),
   borderColor: ink('line'),
   flexWrap: 'nowrap',
   gap: space.sm,
-  zIndex: 1,
   paddingTop: 'env(safe-area-inset-top)' as never,
 } as const;
 const NEWS = {
-  position: 'absolute',
-  top: '100%',
-  right: 0,
-  maxWidth: '100%',
+  minHeight: type.small.lineHeight + space.xs,
   flexDirection: 'row',
   flexWrap: 'wrap',
   alignItems: 'center',
+  justifyContent: 'flex-end',
   columnGap: space.md,
   paddingHorizontal: space.md,
   backgroundColor: ink('bg'),
 } as const;
-/** What comes and goes: under the strip's right end, over the page, taking no room (loka-4ndk5: a page that
- * moves loses the press on it). */
-export const news = (...items: ReactNode[]) => createElement(View, { style: NEWS }, ...items);
-/** Undo's own place at the strip's right end, kept while there is nothing to undo; ink, as it can be pressed now. */
+/** What comes and goes: a line under the strip that is always there, so news neither moves the page (a page that
+ * moves loses the press on it, loka-4ndk5) nor covers what can be pressed. */
+export const news = (...items: ReactNode[]) =>
+  createElement(View, { key: 'news', testID: 'loka-news', style: NEWS }, ...items);
+/** Undo's own place at the strip's right end, kept while there is nothing to undo; ink, as it can be pressed now.
+ * After a refused Undo, Open source stands there. */
 export const undoing = (label: string | undefined, press: () => void) => (
   <View key="undo" style={{ marginLeft: 'auto', flexShrink: 1, minWidth: size.touch }}>
     {label ? act(label, press, undefined, label, undefined, undefined, 'undo') : null}

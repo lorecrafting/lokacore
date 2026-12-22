@@ -615,7 +615,7 @@ test('Delete room asks in the sheet about the files it also takes; refusals show
   const s = await opened(() => (++n === 3 ? [400, 'start still names hall'] : [409, set]));
   const alert = () => s.shown().find((n) => n.props?.accessibilityRole === 'alert');
   await s.press('Delete hall');
-  assert.ok(words(s.shown()).includes('Also deletes rooms/loft.json'));
+  assert.ok(words(s.shown()).includes('Also deletes loft'));
   assert.ok(!words(nodes(sheets.room.body('loft'))).includes('Also deletes')); // hall's question
   await s.press('Cancel');
   assert.equal(s.posts.length, 1);
@@ -666,7 +666,7 @@ test('a confirmed delete closes its own sheet; another press answers a pending q
   (doc as Record<string, unknown>)['rooms/hall.json'] = { exits: { north: { to: 'loft' } } };
   await s.press('Delete hall');
   await s.press('One-way'); // answers Cancel, then goes on
-  assert.ok(!words(s.shown()).includes('Also deletes rooms/loft.json'));
+  assert.ok(!words(s.shown()).includes('Also deletes'));
   assert.deepEqual(
     s.posts.map(([path]) => path),
     ['/delete', '/change'],

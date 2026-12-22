@@ -261,15 +261,18 @@ test("a person's row opens her own sheet and her source; a dialogue's, its field
 test("each node sheet's head names its kind, what is unwritten or refused, and unreached", (t) => {
   const head = (kind: string, arg: string) =>
     nodes(build.sheets[kind].body(arg))
-      .filter((e) => e.type === 'Text' && typeof e.props.children === 'string')
-      .map((e) => e.props.children)
-      .slice(0, 2);
+      .filter((e) => e.type === 'Text')
+      .map((e) =>
+        [e.props.children]
+          .flat()
+          .map((c) => c?.props?.children ?? c ?? '')
+          .join(''),
+      )
+      .slice(0, 1);
   assert.deepEqual(head('def', 'dialogues/farewell.json'), [
-    'dialogue · 2 unwritten',
-    'unreached from the start',
+    'dialogue · 2 unwritten · unreached from the start',
   ]);
   assert.equal(head('def', 'dialogues/greet.json')[0], 'dialogue · 1 problem');
-  assert.notEqual(head('def', 'dialogues/greet.json')[1], 'unreached from the start');
   assert.deepEqual(head('def', 'cartridge.json'), [], 'no ref: its title says it all');
   assert.equal(head('npc', 'nell')[0], 'person');
   assert.deepEqual(head('npc', 'nobody'), [], "another person's head is not hers");
