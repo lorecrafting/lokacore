@@ -10,7 +10,6 @@ records and [docs/archive/](../archive/README.md).
 | File | Covers |
 |---|---|
 | [architecture.md](architecture.md) | repository layout, primitive composition and layer ownership, the compile-checked boundaries, hosts, checks, observability |
-| [e1-certification.md](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/system/e1-certification.md) | pointer: E1 certification is rebuilt with the real chapter |
 | [book-ui.md](book-ui.md) | book views, entries, actions/logs, destinations, scene/state rules |
 | [Book component guide](../BOOK-UI-COMPONENTS.md) | current shared-client pieces and the page pattern to reuse for a new mechanic; Book UI above remains normative |
 | [protocol.md](protocol.md) | contracts, the numeric profile, the decision loop, budgets, invariants, ActionSet, GameView |

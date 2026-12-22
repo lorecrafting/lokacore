@@ -18,4 +18,4 @@ Merge status lines (`bin/after_merge.sh` with a ROADMAP subject) go here.
 ## Polish records
 
 [Design input, batch 4](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/briefs/polish/design-input-batch-4-2026-10-09.md) and the
-[Storybook plan](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/briefs/polish/storybook-plan-2026-10-08.md); story comments cite both.
+[Storybook plan](https://github.com/lorecrafting/lokacore/blob/61254feec2c559c4bd800b72a72abced275bb476/docs/briefs/polish/storybook-plan-2026-10-08.md).
