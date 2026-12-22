@@ -2,7 +2,7 @@
 // the populations, transports and barriers, each opening its def:<file> sheet, then the capabilities cartridge.json
 // lacks that this world's kinds need, each with its Turn on, and `All modules…` for the rest (audit F11.5).
 import { View } from 'react-native';
-import { blocked } from '../../../../kernel/ts/play/allowed.ts';
+import { blocked, INSTALLED } from '../../../../kernel/ts/play/allowed.ts';
 import { addable } from '../../../../kernel/ts/play/card.ts';
 import { nodeOf } from '../../../../kernel/ts/play/keys.ts';
 import REGISTRY from '../../../../kernel/ts/play/registry.json' with { type: 'json' };
@@ -66,11 +66,17 @@ export function worldRows(read: Read) {
   ];
 }
 
-/** Turn on each capability the cartridge lacks but `dev` (loka-hcnlh.65) that this world needs, then
+/** Turn on each capability the cartridge lacks but `dev` (loka-hcnlh.65), and those no kernel rule runs yet, as
+ * the kernel then refuses the whole world (loka-hcnlh.188), that this world needs, then
  * `All modules…` for the rest, in registry order. */
 function modules(cart: { doc: unknown; was: string }) {
   const caps = (cart.doc as Cart).requires?.capabilities ?? {};
-  const lack = CAPS.filter((c) => c.key !== 'dev' && !Object.hasOwn(caps, c.key));
+  const lack = CAPS.filter(
+    (c) =>
+      c.key !== 'dev' &&
+      Object.hasOwn(INSTALLED.capabilities, c.key) &&
+      !Object.hasOwn(caps, c.key),
+  );
   const need = needed(caps);
   const on = (c: (typeof CAPS)[number]) =>
     act(

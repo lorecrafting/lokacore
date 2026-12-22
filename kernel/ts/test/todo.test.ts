@@ -40,6 +40,17 @@ test('placeholders by file with the words written; checkpoints and done files ar
   assert.deepEqual(await got.json(), rows);
 });
 
+test('a choice the scene card adds is listed before its words are written, its key and `once:` no words', () => {
+  // Break: the card's ` #<key>` read as words, so Checks never names the choice (loka-hcnlh.187).
+  const dir = mkdtempSync(join(tmpdir(), 'loka-todo-'));
+  mkdirSync(join(dir, 'scenes'));
+  writeFileSync(
+    join(dir, 'scenes/a.scene'),
+    'npc: elder\nelder: Hello.\n- ~ #choice_1\n  once: sitting\n- Go now #choice_2\n',
+  );
+  assert.deepEqual(todo(dir), [{ file: 'scenes/a.scene', words: 3, placeholders: ['line 3'] }]);
+});
+
 test('a scene placeholder is listed in every form the release compile refuses', () => {
   // Break: todo says "Nothing left to write" over a scene the release compile refuses (scene files
   // skipped), a `~` joined under a written line missed, or a scene's keys counted as prose.

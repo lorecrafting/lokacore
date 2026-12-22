@@ -23,6 +23,8 @@ export const choiceKey = (label: string, n: number) =>
 
 /** The words of a `- ` line, without its ` #<key>` suffix (scene_lines.ex `label/1`). */
 export const choiceLabel = (label: string) => label.replace(EXPLICIT, '').trimEnd();
+/** A trimmed scene line as said: a `- ` line without its key, any other line as it is. */
+export const saidLine = (line: string) => (line.startsWith('- ') ? choiceLabel(line) : line);
 
 /** The next free `choice_<n>` in a file (rulings §2): 1 when no choice claims it, else one past the
  * highest. A `~` placeholder's `todo__<n>` is not a `choice_<n>`, so it never blocks one. */

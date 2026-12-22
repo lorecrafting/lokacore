@@ -226,7 +226,8 @@ test('Turn on commerce: one op at requires.capabilities.commerce, then npcs.shop
 test('the World tab offers commerce, which npcs.shop needs, and patrol only under All modules…', async (t) => {
   const cart = structuredClone(files.get('cartridge.json'));
   t.after(() => ((storyFiles = {}), files.set('cartridge.json', cart)));
-  const { commerce: _c, patrol: _p, ...on } = cart.requires.capabilities;
+  assert.ok(caps.tide, 'a registry row no kernel rule runs yet: never offered (loka-hcnlh.188)');
+  const { commerce: _c, patrol: _p, tide: _t, ...on } = cart.requires.capabilities;
   files.set('cartridge.json', { ...cart, requires: { capabilities: on } });
   storyFiles = { 't@1:npc/n': 'npcs/n.json' }; // patrol owns only quests.patrol (allowed.ts OWNERS); no quest here
   const no = () => {};

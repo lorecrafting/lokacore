@@ -7,6 +7,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { blank } from '../src/mechanics/line.ts';
+import { saidLine } from './scene_choice.ts';
 
 export type Todo = { file: string; words: number; placeholders: string[] };
 
@@ -51,7 +52,7 @@ const catalog = (value: unknown): Prose[] =>
   Object.entries(value ?? {}).filter((e): e is Prose => typeof e[1] === 'string');
 
 // A scene's prose: each speaker line, narration line and choice label by line number, `npc:`,
-// `when:`, `with:`, `gives:`, `sets:`, `quest:`, `needs:` and `then:` being keys (lib/loka/content/scene_files.ex).
+// `when:`, `with:`, `gives:`, `sets:`, `quest:`, `needs:`, `once:` and `then:` being keys (lib/loka/content/scene_files.ex).
 const sceneLines = (text: string): Prose[] =>
   text.split('\n').flatMap((raw, i): Prose[] => {
     // A `~` standing for a key still needs writing, and the compile refuses it until then.
@@ -59,8 +60,8 @@ const sceneLines = (text: string): Prose[] =>
       return [[`line ${i + 1}`, '~']];
     }
     const said =
-      /^(?:- |\* |(?!npc:|when:|with:|gives:|sets:|quest:|needs:|then:)[^:\s]+:\s)(.*)$/.exec(
-        raw.trim(),
+      /^(?:- |\* |(?!npc:|when:|with:|gives:|sets:|quest:|needs:|once:|then:)[^:\s]+:\s)(.*)$/.exec(
+        saidLine(raw.trim()),
       );
     return said ? [[`line ${i + 1}`, said[1]]] : [];
   });
