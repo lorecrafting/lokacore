@@ -33,7 +33,7 @@ for (const name of ['FacadeVFS', 'VFS', 'sqlite-constants']) {
 const open = 'await handle.createSyncAccessHandle()';
 const pool = join(moduleRoot, 'web/wa-sqlite/AccessHandlePoolVFS.js');
 const upstream = readFileSync(join(installed, 'web/wa-sqlite/AccessHandlePoolVFS.js'), 'utf8')
-  .replaceAll(`warmed(${open})`, open)
+  .replaceAll(/warmed\(await [^;]*\);/g, `${open};`)
   .split('\n// loka-hcnlh.19.2 warm-up')[0];
 assert.ok(!upstream.includes('warmed'));
 writeFileSync(pool, upstream);
@@ -89,12 +89,18 @@ h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 32664
 header.set(new Uint8Array(new Uint32Array([h1 >>> 0, h2 >>> 0]).buffer), 516);
 
 // A fresh browser with that save, and a pool module evaluated under its user agent.
-async function opened(userAgent: string) {
+async function opened(userAgent: string, held = 0) {
   spinning = false;
   const files: File[] = [];
   const file = (f: File) => (
     files.push(f),
-    { kind: 'file', createSyncAccessHandle: async () => syncHandle(f) }
+    {
+      kind: 'file',
+      createSyncAccessHandle: async () => {
+        if (held-- > 0) throw new DOMException('held', 'NoModificationAllowedError');
+        return syncHandle(f);
+      },
+    }
   );
   const saved = file({ size: 8192, capacity: 8192, data: header.slice() });
   const dir = {
@@ -134,6 +140,17 @@ test('on Safari the save and a new journal grow by sync writes, and the save kee
   assert.equal(vfs.jWrite(1, new Uint8Array(4096), 31 * 1024 * 1024), 0);
   assert.equal(vfs.jOpen('/loka.db-journal', 2, 0x800 | 0x4 | 0x2, flags), 0);
   assert.equal(vfs.jWrite(2, new Uint8Array(64 * 1024), 0), 0);
+});
+
+// Breaks (loka-hcnlh.117): a reload that opens the save before the page before has let go of it reads
+// "already open in another tab" with one tab open; or a save another tab does hold is waited on for good.
+test('a save still held by the page before opens once it is let go; a held one is refused', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const ticking = setInterval(() => t.mock.timers.tick(200), 1);
+  t.after(() => clearInterval(ticking));
+  const { vfs } = await opened(CHROME, 5);
+  assert.equal(vfs.jOpen('/loka.db', 1, 0x100 | 0x2, flags), 0);
+  await assert.rejects(opened(CHROME, Infinity), { name: 'NoModificationAllowedError' });
 });
 
 // Breaks: Chromium, which grants growth inside the worker, pays a 32 MB write per pool file per open.
