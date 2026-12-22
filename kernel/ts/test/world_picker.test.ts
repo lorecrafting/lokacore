@@ -123,6 +123,41 @@ test('/world lists real worlds, refuses names that are paths, and makes one as b
   assert.deepEqual(left, [`${worlds_}/d`]);
 });
 
+test('a page of another world reads and writes nothing in the open one', async (t) => {
+  const { dir, a } = worlds(t);
+  const live = serve(0, a, join(dir, 'none.json'));
+  t.after(() => live.close());
+  const url = `http://127.0.0.1:${await live.port}`;
+  const file = join(a, 'rooms/start.json');
+  const change = { file: 'rooms/start.json', was: sha256(ROOM), ops: [{ path: ['x'], value: 1 }] };
+  const from = async (world: string | undefined, path: string, sent?: object) => {
+    const r = await fetch(url + path, {
+      headers: { ...(world && { 'x-loka-world': world }) },
+      ...(sent && { method: 'POST', body: JSON.stringify(sent) }),
+    });
+    return [r.status, r.headers.get('x-loka-world'), await r.json()] as const;
+  };
+  // Break: a copy has the same files, so a page still on world b writes its words into world a's.
+  assert.deepEqual(await from('b', '/change', change), [
+    421,
+    'a',
+    'This page shows b, but the author server has a open: reload.',
+  ]);
+  assert.equal(readFileSync(file, 'utf8'), ROOM);
+  assert.equal((await from('b', '/todo'))[0], 421); // a read too: b's page draws none of a's lines
+  // Break: b's page cannot learn which world opened, so its switch never ends.
+  assert.equal((await from('b', '/world'))[0], 200);
+  // Break: a cartridge.json caught half saved, or an id no header can carry, lets b's page in.
+  for (const text of ['{"id": ', '{"id": "\u4e16"}']) {
+    writeFileSync(join(a, 'cartridge.json'), text);
+    assert.equal((await from('b', '/change', change))[0], 421, text);
+  }
+  assert.equal(readFileSync(file, 'utf8'), ROOM);
+  // Break: the open world's own page refused, or a request that names no world (curl, the Hold).
+  assert.equal((await from('a', '/todo'))[0], 200);
+  assert.equal((await from(undefined, '/change', change))[0], 200);
+});
+
 test('a switch whose client is gone before the 200 flushes still restarts', async (t) => {
   // Breaks: leave waiting for 'finish', which a closed connection never sends: busy stays raised.
   const { dir, a } = worlds(t);

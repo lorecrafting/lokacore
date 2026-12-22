@@ -3,17 +3,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { nodes } from '../book/__tests__/combat-book.test.ts'; // the React Native stand-ins
-import { BUILD } from './build/build.ts';
+import { BUILD, ink } from './build/build.ts';
 import { bind, tagged } from './prose_rules.ts';
 
 const LOFT = 'room.loft.description';
 const HALL = 'room.hall.description';
 const FORM = 'loka-build-form';
 const stored = new Map([
-  [FORM, JSON.stringify({ drafts: [[`line:${LOFT}`, '["A low loft.","A high loft."]']] })],
+  [FORM, JSON.stringify({ farm: { lines: [[LOFT, '["A low loft.","A high loft."]']] } })],
 ]);
 const hides: (() => void)[] = [];
 const edits: any[] = [];
+const asked: string[] = []; // the words of each /line
 let answers: ([number, unknown] | Promise<[number, unknown]>)[] = []; // the next /line and /edit answers, in order
 Object.assign(globalThis, {
   localStorage: { getItem: (k: string) => (k === BUILD ? '{"on":true}' : null), setItem() {} },
@@ -31,14 +32,17 @@ const said = new Map([
   [LOFT, 'A low loft.'],
   [HALL, 'A wide hall.'],
 ]);
-const api = async (path: string, body?: object): Promise<[number, any]> => {
+const api = async (path: string, body?: object, world?: string): Promise<[number, any]> => {
+  // Breaks: a line asked of, or written in, whichever world the server has open.
+  if (/^\/(line|edit)/.test(path)) assert.equal(world, 'farm');
+  if (path.startsWith('/line')) asked.push(new URLSearchParams(path.slice(6)).get('words')!);
   if (path === '/story') return [200, { map: [] }];
   if (path === '/todo') return [200, []];
   if (path === '/hold') return [200, null];
   if (path === '/edit') edits.push(body);
   return answers.shift()!;
 };
-build.install({ seen, said, redraw() {}, api } as never);
+build.install({ seen, said, redraw() {}, api, world: 'farm' } as never);
 
 const tick = () => new Promise((r) => setTimeout(r));
 const at = (words: string) => ({ file: 'world/loft.md', line: 4, was: words, words });
@@ -60,60 +64,76 @@ const press = (label: string) =>
   nodes(drawn(LOFT).children)
     .find((n: any) => n.props?.accessibilityRole === 'button' && n.props.children === label)
     .props.onPress();
-const NOTE = `${LOFT}: not saved. Open the line for your words.`;
-let shown = false;
-let discard: () => void; // its press, while the strip names a line
-/** Draws the strip: `noted` is what it drew last, so words changed with no redraw stay on it. */
+/** The strip's words, Checks' count and ink last, as it drew itself last: a change with no redraw stays off it. */
+let chips: string[] = [];
 const draws = () => {
-  const on = nodes(build.Strip({ children: 'book' }));
-  shown = on.some((n: any) => n.props?.children === NOTE);
-  discard = on.find((n: any) => n.key === 'Discard')?.props.onPress;
+  const on = nodes(build.Strip({ children: 'book' })).filter(
+    (n: any) => typeof n.props?.children === 'string',
+  );
+  chips = on.map((n: any) => `${n.props.children} ${n.props.style?.color}`);
   strip.redraw = draws;
 };
 draws();
-const noted = () => shown;
+const checks = () => chips.find((c) => c.startsWith('Checks'));
+/** Checks' rows for the lines not saved: what each says, and its button's press. */
+const rows = () =>
+  [build.sheets.checks.body()]
+    .flat()
+    .filter((r: any) => r?.key?.startsWith('typed '))
+    .map((r: any) => {
+      const [link, button] = nodes(r).filter((n: any) => n.props?.onPress);
+      const says = nodes(link)
+        .map((n: any) => n.props?.children)
+        .filter((c) => typeof c === 'string');
+      return { says, open: link.props.onPress, press: button.props.onPress };
+    });
+const says = () => rows().map((r) => r.says);
+const LEFT = (words: string, key = LOFT) => [`${key}: not saved`, words];
 /** The Book lines' words a reload would bring back now. */
 const kept = () => {
   hides.forEach((f) => f());
-  return JSON.parse(stored.get(FORM)!).drafts;
+  return JSON.parse(stored.get(FORM)!).farm.lines;
 };
 /** Types in the loft's field and leaves it for the hall's, its save refused. */
-async function leave(typed: string) {
-  const input = await tap();
+async function leave(typed: string, key = LOFT, next = HALL) {
+  shut();
+  const input = await tap(key);
   input.onChangeText(typed);
   answers = [[500, 'no such file']];
   input.onBlur();
   await tick();
-  await tap(HALL);
-  assert.equal(field(), undefined, 'the tap on another line was refused');
+  await tap(next);
+  assert.equal(field(key), undefined, 'the tap on another line was refused');
 }
 
 // Breaks: a reload dropping the typed words, or bringing them back with nothing said; the pagehide
 // store missing words typed since.
-test('typed words outlive a reload, and the strip names their line', async () => {
-  assert.ok(noted(), 'nothing says the line was not saved');
+test('typed words outlive a reload, and Checks names their line', async () => {
+  assert.deepEqual(says(), [LEFT('A high loft.')], 'nothing says the line was not saved');
   const input = await tap();
   assert.equal(input.defaultValue, 'A high loft.');
-  assert.ok(!noted(), 'the strip names the line whose field shows the words');
+  assert.deepEqual(says(), [], 'Checks names the line whose field shows the words');
   input.onChangeText('A bare loft.');
-  assert.deepEqual(kept(), [[`line:${LOFT}`, '["A low loft.","A bare loft."]']]);
+  assert.deepEqual(kept(), [[LOFT, '["A low loft.","A bare loft."]']]);
   input.onKeyPress({ nativeEvent: { key: 'Escape' } });
 });
 
 // Breaks: a refused save's words lost at the tap on another line, or lost with nothing said.
 test('a refused save, then a tap on another line: the words come back', async () => {
   await leave('A bare loft.');
-  assert.ok(noted(), 'nothing says the line was not saved');
-  const input = await tap();
+  answers = [[200, at('A low loft.')]];
+  rows()[0].open(); // its row opens it, as a tap on it does
+  await tick();
+  const input = field();
   assert.equal(input.defaultValue, 'A bare loft.');
   input.onKeyPress({ nativeEvent: { key: 'Escape' } });
 });
 
 // Breaks: a refusal that comes after its field closed saying nothing (Build turned off meanwhile).
-test('a save refused after its field closed is named in the strip; one that went through is not', async () => {
-  for (const [status, says] of [
-    [500, true],
-    [200, false],
+test('a save refused after its field closed is counted on the strip; one that went through is not', async () => {
+  for (const [status, count] of [
+    [500, `Checks 1 ${ink('warning')}`],
+    [200, `Checks ${ink('action')}`],
   ] as const) {
     const input = await tap();
     input.onChangeText('A bare loft.');
@@ -124,7 +144,7 @@ test('a save refused after its field closed is named in the strip; one that went
     answer([status, { id: 1 }]);
     await tick();
     draws(); // as Build.tsx `wrote` does
-    assert.equal(noted(), says, `${status}`);
+    assert.equal(checks(), count, `${status}`);
   }
   assert.deepEqual(kept(), []);
 });
@@ -163,10 +183,6 @@ test('a saved or cancelled line keeps no words', async (t) => {
   };
   Object.assign(globalThis, { matchMedia: () => ({ matches: true }) }); // a phone: it shows Cancel
   t.after(() => delete (globalThis as { matchMedia?: unknown }).matchMedia);
-  await leave('A bare loft.');
-  discard(); // Breaks: a line renamed or removed since named on the strip for good
-  assert.ok(!noted(), 'Discard left the note');
-  assert.deepEqual(kept(), [], 'Discard');
   for (const [how, end] of Object.entries(ends)) {
     const input = await tap();
     input.onChangeText('A bare loft.');
@@ -179,4 +195,64 @@ test('a saved or cancelled line keeps no words', async (t) => {
   await leave('A bare loft.');
   await tap(LOFT, 'A bare loft.');
   assert.deepEqual(kept(), [], 'saved, no answer');
+});
+
+// Breaks: the page moving under a finger as a line is left unsaved, opened or discarded: the strip above it
+// gaining a note or a button (loka-4ndk5: the press on what moved is lost).
+test('the strip draws the same controls with a line unsaved as with none', async () => {
+  await tap(HALL);
+  const calm = chips;
+  await leave('A bare loft.');
+  assert.deepEqual(
+    chips,
+    calm.map((c) => (c.startsWith('Checks') ? `Checks 1 ${ink('warning')}` : c)),
+  );
+  rows()[0].press();
+  draws();
+  assert.deepEqual(chips, calm, 'discarded');
+});
+
+// Breaks: a double tap on Discard dropping the next line's words too, or no way back from it; a reload, or an
+// edit since, bringing back what was discarded.
+test('two taps on Discard drop no line; one drops its own, until the next edit', async () => {
+  await leave('A bare loft.');
+  await leave('A long hall.', HALL, LOFT);
+  shut();
+  const both = [LEFT('A long hall.', HALL), LEFT('A bare loft.')];
+  assert.deepEqual(says(), both);
+  rows()[0].press();
+  assert.deepEqual(says(), [[`${HALL}: discarded`, 'A long hall.'], both[1]]);
+  assert.equal(kept().length, 1);
+  rows()[0].press();
+  assert.deepEqual(says(), both);
+  assert.equal(kept().length, 2);
+  for (const row of rows()) row.press();
+  (await tap()).onChangeText('A low loft, again.');
+  shut();
+  assert.deepEqual(says(), [[`${HALL}: discarded`, 'A long hall.'], LEFT('A low loft, again.')]);
+  rows()[1].press();
+});
+
+// Breaks: a line named unsaved for good though its save landed, only the answer lost; its words dropped while
+// the file holds others, or on a server that is down, or for another line's same words.
+test('a message drops the words the file already holds, and no others', async () => {
+  const none: [number, unknown] = [404, 'no source line'];
+  const down = Promise.reject(new Error('down'));
+  down.catch(() => {});
+  const cases: [typeof answers, string[], boolean][] = [
+    [[none, [200, at('A bare loft.')]], ['A low loft.', 'A bare loft.'], false],
+    [[[200, at('A low loft.')]], ['A low loft.'], true],
+    [[none, none], ['A low loft.', 'A bare loft.'], true],
+    [[down], ['A low loft.'], true],
+  ];
+  for (const [answer, words, stays] of cases) {
+    await leave('A bare loft.');
+    asked.length = 0;
+    answers = answer;
+    build.hear({} as never);
+    await tick();
+    assert.deepEqual(asked, words);
+    assert.equal(kept().length, +stays);
+    assert.equal(checks(), stays ? `Checks 1 ${ink('warning')}` : `Checks ${ink('action')}`);
+  }
 });

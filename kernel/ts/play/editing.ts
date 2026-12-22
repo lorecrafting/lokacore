@@ -1,7 +1,7 @@
 // The author server's HTTP side of the editor (docs/system/cartridge.md#author-preview): who may
 // ask at all (Host, Origin), the write routes (write.ts) and the Hold the watcher parks under.
 import { timingSafeEqual } from 'node:crypto';
-import { realpathSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { dirname, join } from 'node:path';
 import { type Answer, type Changed, writer, writes } from './write.ts';
@@ -35,6 +35,25 @@ export function foreign(request: IncomingMessage, response: ServerResponse, pair
     json(response, 403, `not from the author page: ${origin}`);
   else return false;
   return true;
+}
+
+/** Names the open world on every answer (`x-loka-world`, its cartridge.json id) and answers 421 (and is
+ * true) for a request naming another: a page left open over a switch, whose files and lines may have
+ * the same names (`loka.new --from`). /world answers any page. A half-saved cartridge.json keeps the last id.
+ * ponytail: a world folder copied by hand keeps its id, so it is not told apart; compare folders if one is. */
+export function elsewhere(source: string) {
+  let open: string | undefined;
+  return (request: IncomingMessage, response: ServerResponse) => {
+    try {
+      const { id } = JSON.parse(readFileSync(join(source, 'cartridge.json'), 'utf8'));
+      if (/^[\w.-]+$/.test(id)) open = id; // what a header can carry
+    } catch {}
+    if (open) response.setHeader('x-loka-world', open);
+    const page = request.headers['x-loka-world'];
+    if (!open || !page || page === open || request.url === '/world') return false;
+    json(response, 421, `This page shows ${page}, but the author server has ${open} open: reload.`);
+    return true;
+  };
 }
 
 type Push = (message: { held?: boolean; changed?: Changed[] }) => void;

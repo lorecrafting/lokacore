@@ -27,7 +27,7 @@ import { todo } from './todo.ts';
 import { find, gate } from './find.ts';
 import { why } from './why.ts';
 import { storyRoute } from './story.ts';
-import { body, editing, foreign, type Hooks, json } from './editing.ts';
+import { body, editing, elsewhere, foreign, type Hooks, json } from './editing.ts';
 import { openAt } from './prose.ts';
 import type { Changed } from './write.ts';
 import { sentences } from './why_words.ts';
@@ -255,8 +255,10 @@ export function serve(port: number, source: string, artifact: string, on: Hooks 
     for (const client of clients) send(client);
   }, source);
   const editor = editing(source, said, (o) => clients.forEach((c) => send(c, o)), on, artifact);
+  const other = elsewhere(source);
   const route = async (request: IncomingMessage, response: ServerResponse) => {
-    if (foreign(request, response, on.pair) || (await editor.route(request, response))) return;
+    if (foreign(request, response, on.pair) || other(request, response)) return;
+    if (await editor.route(request, response)) return;
     if (request.url === '/story') return map.answer(request, response, last.diagnostics ?? []);
     const answered = column(request, response, source, artifact, editor.busy);
     if (answered !== false) return answered;

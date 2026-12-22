@@ -107,7 +107,7 @@ test('Find `cellar` lists the two referrers; each opens its sheet', async () => 
 });
 
 // Breaks: a world press posting the current world's key or none, or the Book reloading before
-// /world names the picked world, or keeping the world left's place or typed words, or a refused GET never asked again,
+// /world names the picked world, or keeping the world left's place, or a refused GET never asked again,
 // or the keys cleared before the POST, or a switch polling with no line or swallowing a press, or a
 // sampler among the real worlds or their copies, or the Samples fold open unasked or not toggling
 // on a press (worlds.test.ts: open).
@@ -134,7 +134,7 @@ test('switching worlds posts the picked key, then reloads once /world names it',
               },
             ],
   });
-  drafts.set('line:room.hall.description', '["A hall.","A wide hall."]');
+  drafts.set('npcs/rat.json:name', 'Ratty'); // Breaks: a switch losing what was typed (formkeep.test.ts)
   worldRows();
   await settle();
   worldRows();
@@ -161,7 +161,6 @@ test('switching worlds posts the picked key, then reloads once /world names it',
   await s.press(worldRows, 'Mill');
   assert.ok(nodes(worldRows()).map(words).includes('busy'));
   assert.equal(reloads, 0);
-  assert.equal(drafts.size, 1);
   assert.deepEqual(removed, []); // the world left's keys go only right before the reload
   await s.press(worldRows, 'Mill');
   assert.ok(nodes(worldRows()).map(words).includes('Opening mill…'));
@@ -176,7 +175,8 @@ test('switching worlds posts the picked key, then reloads once /world names it',
   ]);
   assert.equal(reloads, 1);
   assert.ok(removed.includes('loka-place'));
-  assert.equal(drafts.size, 0);
+  assert.equal(drafts.size, 1);
+  drafts.clear();
 });
 
 // Breaks: a put-back that worked still showing a refusal, the outside writer read as you, a Find
