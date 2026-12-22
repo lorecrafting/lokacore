@@ -63,7 +63,6 @@ Keep lessons in area files; link here only when relevant to all work.
   shortcuts, not repeated JSON; verify via `coverage.ts`/`why.ts`.
 
 **All work**
-- Read documents once per agent; [exceptions](docs/decisions/owner-decision-read-once-docs-2026-10-05.md).
 - Never print or commit home, scratch or worktree paths; device identifiers: [mobile lessons](docs/lessons/mobile.md).
 - Nothing invented; unknowns stay null.
 - zsh does not word-split `$VAR`: wrap repeated commands in `function name { ...; }`.
@@ -88,7 +87,9 @@ Keep lessons in area files; link here only when relevant to all work.
 Follow the installed Ponytail skill: the least code that correctly does the job. It never
 simplifies away validation at trust boundaries, data-loss handling, security or anything the
 spec requires. Self-review once, as [developer.md](.claude/agents/developer.md) says, and put
-the result in the PR. [Mechanic composition](docs/system/architecture.md#building-mechanics-by-composition).
+the result in the PR. Comment only what code cannot show (a constraint, hazard, test's break, tool marker),
+never a change's origin or the next line's effect
+([why](docs/decisions/owner-decision-harness-opus-5-6-2026-12-21.md#code-comments)). [Mechanic composition](docs/system/architecture.md#building-mechanics-by-composition).
 
 ## Writing tests (every change, every agent)
 

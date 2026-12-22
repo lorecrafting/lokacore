@@ -1,6 +1,6 @@
 #!/bin/sh
 # SessionStart context: only what the next action depends on; empty sections print nothing.
-# `--full` adds the old detail (compaction mode, housekeeping list, every worktree, green CI, drift "none").
+# `--full` adds the old detail (housekeeping list, every worktree, green CI, drift "none").
 # Read-only; a missing tool or network prints a note instead of failing the session. Slow calls are
 # capped (perl alarm; macOS has no `timeout`) and run in parallel, each section into a file, printed in order.
 cd "$(dirname "$0")/.." || exit 0
@@ -61,24 +61,18 @@ nightly() { # a red nightly is the session's first job (docs/decisions/owner-dec
   wait; cat "$tmp"/n*
 }
 
-housekeeping() { # one br query (open ids/titles and the newest created_at) and one git query
-  hk=; [ -z "$have_br" ] || hk=$(brq list -l housekeeping --status all --json | python3 -I -c '
+housekeeping() { # open ids and titles
+  hk=; [ -z "$have_br" ] || hk=$(brq list -l housekeeping --json | python3 -I -c '
 import json, sys
 issues = json.load(sys.stdin)["issues"]
 open_ = [i for i in issues if i["status"] != "closed"]
 print("housekeeping: %d open (br list -l housekeeping)" % len(open_))
 for i in open_:
     print("  %s %s" % (i["id"], i["title"]))
-print("newest=" + max([i["created_at"][:19] for i in issues] or [""]))
 ' 2>/dev/null)
   if [ -z "$hk" ]; then echo "housekeeping queue unavailable (br or json error)"; return; fi
   # the first line is the count, the rest the list: the list prints only with --full
-  { printf '%s\n' "$hk" | sed -n 1p | grep -v ': 0 open'; [ -z "$full" ] || printf '%s\n' "$hk" | sed '1d' | grep -v '^newest='; }
-  newest=$(printf '%s\n' "$hk" | sed -n 's/^newest=//p')
-  merged=$(TZ=UTC git log -1 --merges --date=format-local:%Y-%m-%dT%H:%M:%S --format=%cd origin/main 2>/dev/null)
-  if [ -n "$merged" ] && [ "$(printf '%s\n%s\n' "$newest" "$merged" | sort | tail -1)" = "$merged" ] && [ "$newest" != "$merged" ]; then
-    echo "last session may have ended without a retro: write one from merged PRs, review records and CI since then"
-  fi
+  { printf '%s\n' "$hk" | sed -n 1p | grep -v ': 0 open'; [ -z "$full" ] || printf '%s\n' "$hk" | sed '1d'; }
 }
 
 leftovers() { # linked worktrees already merged into origin/main or prunable, stashes, merged review-<N> refs (local git only)
@@ -105,25 +99,9 @@ leftovers() { # linked worktrees already merged into origin/main or prunable, st
   done
 }
 
-compaction() { # newest subagent compact_boundary; durationMs < 1000 = hook (loka-oy8i; bin/send_guard.py enforces it)
-  # Project dir name: repo path with / and . replaced by - (Claude Code's rule). Prints no paths.
-  pd="$HOME/.claude/projects/$(git rev-parse --git-common-dir | xargs -I{} sh -c 'cd "{}/.." && pwd -P' | tr '/.' '--')"
-  # Newest 100 transcripts only: grepping all of them takes ~10 s.
-  f=$(ls -t "$pd"/*/subagents/*.jsonl 2>/dev/null | head -100 | xargs grep -l '"subtype":"compact_boundary"' 2>/dev/null | xargs ls -t 2>/dev/null | head -1)
-  if [ -z "$f" ]; then echo "compaction: none seen"; return; fi
-  grep '"subtype":"compact_boundary"' "$f" | tail -1 | python3 -I -c '
-import json, sys, time
-from datetime import datetime
-e = json.loads(sys.stdin.readline())
-d = e["compactMetadata"]["durationMs"]
-age = int((time.time() - datetime.fromisoformat(e["timestamp"].replace("Z", "+00:00")).timestamp()) / 60)
-print("compaction: built-in (%d s, %d min ago)" % (d / 1000, age) if d >= 1000 else "compaction: HOOK? (~%d ms, %d min ago) - stop spawning" % (d, age))
-' 2>/dev/null || echo "compaction: unreadable"
-}
-
-jobs="beads orphans prs nightly housekeeping leftovers"; [ -z "$full" ] || jobs="compaction $jobs"
+jobs="beads orphans prs nightly housekeeping leftovers"
 for j in $jobs; do $j > "$tmp/out.$j" 2>&1 & done
 wait
 for j in $jobs; do cat "$tmp/out.$j"; done
-echo "Before you clear: ask the PM for handoff + retro"
+echo "Before you clear: ask the PM for the handoff"
 exit 0

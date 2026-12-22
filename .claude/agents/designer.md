@@ -46,5 +46,5 @@ Report CI as one `gh run list --commit <full sha>` shows it; never wait on CI.
 worktree you may edit style code, tokens and the component doc comment, and you commit each accepted tweak;
 never mechanics, save, protocol or engine code (those go back to the PM as Beads items).
 
-Return under 250 words, rules-shaped: the job done, paths with `file:line`, findings with
+Return only what the PM acts on, rules-shaped: the job done, paths with `file:line`, findings with
 severity, spec text written (path and section), proposed checks, open questions. No narrative.

@@ -39,7 +39,7 @@ the PM, who spawns the designer.
 - A mechanic slice includes the [composition record](../../docs/system/architecture.md#building-mechanics-by-composition);
   a content or economy slice, an item loop table (item, source, sink or cap).
 
-**Handback**, under 250 words: what changed, branch and head SHA, commands run with exit status, open
+**Handback**, only what the PM acts on: what changed, branch and head SHA, commands run with exit status, open
 `/code-review` items each with `file:line`, deviations from the brief, open questions, and any harness problem
 (a hook, script, check or doc that blocked you wrongly or misled you; the PM files it as a `housekeeping` issue).
 

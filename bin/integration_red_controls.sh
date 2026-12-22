@@ -253,15 +253,14 @@ done; done
 rc=0; MUTATE_MINUTES= capped sh "$bin/mutate.sh" m.tsv true > out 2>&1 || rc=$?
 [ "$rc" = 0 ] && grep -q '^SURVIVED' out || { bad "mutate empty MUTATE_MINUTES: exit $rc, want 0 and the default budget"; cat out; }
 # --- session_status.sh ----------------------------------------------------------------------
-# A repo whose origin/main last merge is 2026-10-08T12:00Z; stub br prints $HK, stub gh fails.
-# Break: a missing/failing br fails the session start; the retro note fires when a housekeeping
-# issue is newer than the last merge, or stays silent when none is; closed issues counted as open;
+# Stub br prints $HK, stub gh fails.
+# Break: a missing/failing br fails the session start; closed issues counted as open;
 # the ready/blocked counts line misreads br's JSON.
 printf '#!/bin/sh\ncase "$*" in *housekeeping*) cat "$HK" ;; *"ready --json") echo "[{},{}]" ;; *"blocked --json") echo "{\\"total\\":3}" ;; *) exit 1 ;; esac\n' > "$tmp/stub/br"
 printf '#!/bin/sh\nexit 1\n' > "$tmp/stub/gh"; chmod +x "$tmp/stub/br" "$tmp/stub/gh"
 R=$(mktemp -d); cd "$R"; git init -q -b main; mkdir bin; cp "$bin/session_status.sh" bin/
 echo a > a; git add . && git commit -qm base; git checkout -qb x; echo b > a; git commit -qam x; git checkout -q main
-GIT_COMMITTER_DATE='2026-10-08T12:00:00+00:00' git merge -q --no-ff x -m merge; git update-ref refs/remotes/origin/main HEAD
+git merge -q --no-ff x -m merge; git update-ref refs/remotes/origin/main HEAD
 ss() { # <case> <issues-json> <must-match> <must-not-match>
   printf '{"issues":%s}' "$2" > hk.json
   rc=0; HK=hk.json PATH="$tmp/stub:$PATH" capped sh bin/session_status.sh > out 2>&1 || rc=$?
@@ -271,14 +270,13 @@ ss() { # <case> <issues-json> <must-match> <must-not-match>
 }
 new='{"id":"hk-1","title":"Open one","status":"open","created_at":"2026-10-08T13:00:00.5Z"}'
 old='{"id":"hk-2","title":"Old closed","status":"closed","created_at":"2026-10-08T11:00:00Z"}'
-ss fresh-open "[$new,$old]" 'housekeeping: 1 open (br list -l housekeeping)' 'without a retro\|hk-1'
+ss fresh-open "[$new,$old]" 'housekeeping: 1 open (br list -l housekeeping)' 'hk-1'
 ss stale "[$old]" 'Before you clear' 'housekeeping: 0\|hk-2 Old closed'
-ss stale-note "[$old]" 'ended without a retro' 'NEVER'
 grep -q 'ready: 2, blocked: 3' out || bad 'session_status: wrong ready/blocked counts'
-ss none "[]" 'ended without a retro' 'NEVER'
+ss none "[]" 'Before you clear' 'housekeeping:'
 printf 'x' > hk.json; rc=0; HK=hk.json PATH="$tmp/stub:$PATH" capped sh bin/session_status.sh > out 2>&1 || rc=$?
 [ "$rc" = 0 ] && grep -q 'queue unavailable' out || bad 'session_status bad-json: failed or no note'
-grep -q 'Before you clear: ask the PM for handoff + retro' out || bad 'session_status: no clear reminder'
+grep -q 'Before you clear: ask the PM for the handoff' out || bad 'session_status: no clear reminder'
 # Break: a worktree already merged into origin/main (branch x), a stash or a merged review ref goes unlisted; the
 # session's own checkout, a live unmerged worktree (branch y) or an unmerged review ref is listed.
 git branch review-1 x; git checkout -qb y; echo c > a; git commit -qam y; git branch review-2; git checkout -q main

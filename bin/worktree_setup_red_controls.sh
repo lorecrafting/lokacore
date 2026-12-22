@@ -24,6 +24,8 @@ PATH="$t/stub:$PATH" sh bin/worktree_setup.sh
 echo stale > node_modules/.loka-lock-cksum
 PATH="$t/stub:$PATH" sh bin/worktree_setup.sh
 cmp -s node_modules/.loka-lock-cksum "$t/main/node_modules/.loka-lock-cksum" || { echo 'worktree_setup control failed: stale clone kept' >&2; exit 1; }
+rm -rf node_modules && (cd "$t/main" && PATH="$t/stub:$PATH" sh bin/worktree_setup.sh "$t/wt") # named from main (loka-h7vmp)
+[ -d node_modules ] || { echo 'worktree_setup control failed: the named worktree was not set up' >&2; exit 1; }
 rm -rf node_modules && ln -s "$t/main/node_modules" node_modules # an older worktree's link
 PATH="$t/stub:$PATH" sh bin/worktree_setup.sh
 [ ! -L node_modules ] || { echo 'worktree_setup control failed: older link kept' >&2; exit 1; }
