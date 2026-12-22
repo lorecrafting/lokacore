@@ -1,14 +1,14 @@
 // The Tools tab's Worlds (slice 6.3b): GET /world's list, a press
 // switches to that world, or a new one, blank or a copy of a listed one (POST /world, worlds.ts).
 // The watcher restarts on it, so the Book waits for /world to name it, then reloads holding nothing
-// of the world left: no place, pinned start, open sheet or Undo chip (journal ids restart).
+// of the world left: no place, pinned start, open sheet, typed words or Undo chip (journal ids restart).
 import { Text, TextInput, View } from 'react-native';
 import { space } from '../../book/tokens.ts';
 import { keep } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { known } from './room.tsx';
 import { inRow, refusal, row, run, tell } from './roomedit.tsx';
-import { opened as open, toggle } from './formwrite.ts';
+import { drafts, opened as open, toggle } from './formwrite.ts';
 import { act } from './sheet.tsx';
 
 // placeholder: the owner writes these words
@@ -51,6 +51,7 @@ async function go(sent: { name: string; new?: true; from?: string }) {
     if (now?.current !== sent.name) continue;
     // cleared last: a step or a draw while the watcher restarts writes them again
     LEFT.forEach((k) => localStorage.removeItem(k));
+    drafts.clear(); // typed for the world left: the next may have the same keys and files
     keep(localStorage, { on: true });
     opening = '';
     return void location.reload();

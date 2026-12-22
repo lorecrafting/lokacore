@@ -36,7 +36,8 @@ import { compiled, io, onSaved, onWrite, refused, run, running, working } from '
 import { checked, reheard, unrefuse } from './checks.tsx';
 import { act, Column, DOCK, Frame, parts, sheets, stack, stepBack } from './sheet.tsx';
 import { strip } from './source.ts';
-import { building, buildSwitch, lastGood, page, Notice, STRIP, TOP, warn } from './strip.tsx';
+import { building, buildSwitch, lastGood, leftLine, page } from './strip.tsx';
+import { Notice, STRIP, TOP, warn } from './strip.tsx';
 export { Sheet, sheets } from './sheet.tsx';
 export { drawn, unsee } from './seeas.tsx';
 export { updated } from './tools.tsx';
@@ -275,7 +276,7 @@ export function Strip({ children }: { children: ReactNode }) {
         {stopped ? warn(stopped) : null}
         {notBack ? act(WORDS.source, openBack) : null}
         {strip.note ? warn(strip.note) : null}
-        {leftUnsaved() ? warn(leftUnsaved()) : null}
+        {leftLine(leftUnsaved())}
       </View>
       <Notice placed={placed} room={builder.room} />
       <View

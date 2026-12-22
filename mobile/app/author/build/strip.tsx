@@ -7,7 +7,9 @@ import { ink, playsLastGood, refusal, said } from './build.ts';
 import { nameOf } from './refs.ts';
 import { known } from './room.tsx';
 import type { Message } from '../live.ts';
+import { dropLine, WORDS as LEFT } from './linedraft.ts';
 import { act, CONTROL } from './sheet.tsx';
+import { strip } from './source.ts';
 import type { Place } from './Build.tsx';
 
 const WORDS = {
@@ -36,6 +38,14 @@ export const warn = (text: ReactNode) => (
     {text}
   </Text>
 );
+/** A Book line left with what was typed in it unsaved, and Discard for those words. */
+export const leftLine = (id?: string) =>
+  id ? (
+    <>
+      {warn(LEFT.unsaved(id))}
+      {act(LEFT.discard, () => (dropLine(id), strip.redraw()))}
+    </>
+  ) : null;
 /** Beside Checks while a refusal stands (audit F2.2): play has not taken the refused change. */
 export const lastGood = (m: Pick<Message, 'diagnostics' | 'kept'>) =>
   playsLastGood(m) && warn(WORDS.lastGood);

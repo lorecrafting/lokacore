@@ -223,10 +223,10 @@ async function edit(h: Hooks, key: string, i = 0) {
   if (kept && kept.over !== at.words) conflict(h, f, [200, at]);
   draw(h);
 }
-let named: string | undefined; // the strip's words for a line left unsaved, as it drew them last
+let named: string | undefined; // the line left unsaved that the strip drew last
 /** The Book, and the strip where the line it names is another now. */
 const draw = (h: Hooks) => (h.redraw(), named !== leftUnsaved() && strip.redraw());
-/** The strip's words for a line left with what was typed in it unsaved. */
+/** The line the strip names: left with what was typed in it unsaved. */
 export const leftUnsaved = () => (named = unsaved(field?.id));
 /** A double-click outside Build (page.ts) on line `i` of the Text drawing `shown`: its field. */
 export function opens(shown: string, i = 0) {

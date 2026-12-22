@@ -62,9 +62,12 @@ const press = (label: string) =>
     .props.onPress();
 const NOTE = `${LOFT}: not saved. Open the line for your words.`;
 let shown = false;
+let discard: () => void; // its press, while the strip names a line
 /** Draws the strip: `noted` is what it drew last, so words changed with no redraw stay on it. */
 const draws = () => {
-  shown = nodes(build.Strip({ children: 'book' })).some((n: any) => n.props?.children === NOTE);
+  const on = nodes(build.Strip({ children: 'book' }));
+  shown = on.some((n: any) => n.props?.children === NOTE);
+  discard = on.find((n: any) => n.key === 'Discard')?.props.onPress;
   strip.redraw = draws;
 };
 draws();
@@ -160,6 +163,10 @@ test('a saved or cancelled line keeps no words', async (t) => {
   };
   Object.assign(globalThis, { matchMedia: () => ({ matches: true }) }); // a phone: it shows Cancel
   t.after(() => delete (globalThis as { matchMedia?: unknown }).matchMedia);
+  await leave('A bare loft.');
+  discard(); // Breaks: a line renamed or removed since named on the strip for good
+  assert.ok(!noted(), 'Discard left the note');
+  assert.deepEqual(kept(), [], 'Discard');
   for (const [how, end] of Object.entries(ends)) {
     const input = await tap();
     input.onChangeText('A bare loft.');

@@ -1,4 +1,4 @@
-// size: allow 345, the rows, their part and beat edits and the sheets share the tab's drafts and pick (Add beat's next number too)
+// size: allow 350, the rows, their part and beat edits and the sheets share the tab's drafts and pick (Add beat's next number too)
 // The notebook's Story tab (design §4.8, slice 5.4b): the Story list (kernel/ts/play/storylist.ts `rows`)
 // as rows. A node row has Go there, Sheet, Trace, Consequences and Flow (flow.tsx); Add part starts the outline or adds a
 // part; a part adds a beat, is retitled and removed; a beat binds, retitles, is removed and shows Knowledge. Trace, Consequences, Knowledge, Facts and Pacing are sheets.
@@ -85,9 +85,6 @@ const marks = (r: L.Row) =>
         r.unreached ? WORDS.unreached : '',
       ];
 const title = (id: string) => `title:${id}`; // a beat's or part's typed title, kept with the sheets' drafts
-/** One gesture that is done with the title typed for `id`; refused, the title stays. */
-const titled = (id: string, write: () => Promise<unknown>) =>
-  void run(write).then((wrote) => wrote && drafts.delete(title(id)));
 const TWO = { flex: 0, width: size.touch }; // mutate-skip: layout; two digits, as Schedule's hour field
 const field = (
   label: string,
@@ -95,17 +92,21 @@ const field = (
   id: string,
   shown?: string,
   width: object = { flex: 1 }, // mutate-skip: layout
-) => (
-  <TextInput
-    key={`${label}:${id}`}
-    accessibilityLabel={label}
-    placeholder={label}
-    placeholderTextColor={ink('dim')}
-    defaultValue={typed.get(id) ?? shown}
-    onChangeText={(v) => void typed.set(id, v)}
-    style={{ ...inRow, ...width, ...RULED }} // mutate-skip: layout; ruled as the Room sheet's Move field
-  />
-);
+) => {
+  // kept until the story shows it, not until its write: typed on or pressed again meanwhile, it still counts
+  if (typed.get(id) === (shown ?? '')) typed.delete(id);
+  return (
+    <TextInput
+      key={`${label}:${id}`}
+      accessibilityLabel={label}
+      placeholder={label}
+      placeholderTextColor={ink('dim')}
+      defaultValue={typed.get(id) ?? shown}
+      onChangeText={(v) => void typed.set(id, v)}
+      style={{ ...inRow, ...width, ...RULED }} // mutate-skip: layout; ruled as the Room sheet's Move field
+    />
+  );
+};
 // ponytail: /story gives a beat's refs, not its shorts; `dir/key` is bound when the beat binds that key
 // under a kind `dir` starts with (npcs: npc), a dialogue's choice as its dialogue
 const bound = (short: string, refs: string[]) => {
@@ -143,6 +144,10 @@ function nodeActs(r: L.Row) {
 function beatActs(r: L.Row, s: L.Story) {
   const part = partNo(r.parent!);
   const refs = L.outlineOf(s)?.beats.find((b) => b.n === r.n)?.nodes ?? [];
+  const drop = async () => {
+    await ed.dropBeat(part, r.n!); // refused: throws, the typed title stays
+    drafts.delete(title(r.id));
+  };
   const fold = () => {
     binding = binding === r.id ? undefined : r.id;
     known.redraw();
@@ -150,10 +155,11 @@ function beatActs(r: L.Row, s: L.Story) {
   return [
     <View key="edit" style={row}>
       {field(WORDS.title, drafts, title(r.id), r.label)}
-      {act(WORDS.retitle, () =>
-        titled(r.id, () => ed.titleBeat(part, r.n!, drafts.get(title(r.id)) ?? r.label)),
+      {act(
+        WORDS.retitle,
+        () => void run(() => ed.titleBeat(part, r.n!, drafts.get(title(r.id)) ?? r.label)),
       )}
-      {act(WORDS.remove, () => titled(r.id, () => ed.dropBeat(part, r.n!)))}
+      {act(WORDS.remove, () => void run(drop))}
       {act(WORDS.knowledge, () => known.open(`knowledge:${r.n}`))}
       {act(WORDS.binds, fold, binding === r.id)}
     </View>,
@@ -185,8 +191,9 @@ function partActs(r: L.Row, s: L.Story) {
   return [
     <View key="edit" style={row}>
       {field(WORDS.title, drafts, title(r.id), shown)}
-      {act(WORDS.retitle, () =>
-        titled(r.id, () => ed.titlePart(part, drafts.get(title(r.id)) ?? shown ?? '')),
+      {act(
+        WORDS.retitle,
+        () => void run(() => ed.titlePart(part, drafts.get(title(r.id)) ?? shown ?? '')),
       )}
       {act(WORDS.remove, () => void run(drop))}
     </View>,
