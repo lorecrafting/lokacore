@@ -1,6 +1,6 @@
 // npm run test:world (loka-hcnlh.129), the 6.7 gate: from a blank world, authored through Build only
 // (no panel, no file write), played and reloaded. The cases share one page and run in order.
-// size: allow 342, the gate's cases share one page, run in order and share its helpers
+// size: allow 353, the gate's cases share one page, run in order and share its helpers
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -174,11 +174,20 @@ test('a person with a dialogue choice is added', CASE, async () => {
   );
 });
 
+/** Talk to the person; opened again when a late compile's reload drew the room again (loka-4ndk5). */
+async function talking() {
+  const offered = () => button(/^Talk/).waitFor(SHORT);
+  for (let i = 0; ; i++) {
+    if (await button('Unwritten name, open').count()) await button('Unwritten name, open').click();
+    if (await offered().then(() => true, () => false)) return button(/^Talk/).click(); // prettier-ignore
+    assert.ok(i < 3, `no Talk: ${await p.evaluate('document.body.innerText')}`); // mutate-skip: a retry bound
+  }
+}
+
 // Breaks: the conversation's in-place words; a written choice not offered in play.
 test('the choice is worded in place and offered in play', CASE, async () => {
   await shut();
-  await button('Unwritten name, open').click();
-  await button(/^Talk/).click();
+  await talking();
   const choices = Object.keys(yard(talk).choices).length; // each drawn choice has its own `when`
   await p
     .getByRole('button', { name: 'when', exact: true })

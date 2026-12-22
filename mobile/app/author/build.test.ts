@@ -1,4 +1,4 @@
-// size: allow 723, the strip, sheets, Hold, Checks count, timing and keep-my-place cases share one mocked Build module state
+// size: allow 744, the strip, sheets, Hold, Checks count, timing and keep-my-place cases share one mocked Build module state
 // Build mode (docs/system/book-ui.md#author-mode; slice 1.2): the toggle leaves the game alone,
 // auto-hold (ruling 7) and the builder state a compile's reload restores. The server parks a
 // compile while held: kernel/ts/test/author.test.ts.
@@ -193,6 +193,26 @@ test('a gesture keeps the Hold until its last write, and leaves one still needed
   assert.deepEqual(posts, [true, true, false]);
 });
 
+// Breaks: a page closed or reloaded before its release reaches the server leaving the Hold on, so every
+// later compile waits with no page to let go; a release that arrived sent again, ending another's Hold.
+test('a page leaving with its release unanswered sends it as a beacon', async () => {
+  let answer = () => {};
+  let beacons = 0;
+  const hold = autoHold(
+    () => new Promise<void>((done) => (answer = done)),
+    () => beacons++,
+    (f) => f(),
+  );
+  hold.write(true);
+  hold.write(false);
+  hold.leave();
+  assert.equal(beacons, 1);
+  answer();
+  await new Promise((r) => setTimeout(r));
+  hold.leave();
+  assert.equal(beacons, 1, "answered: no longer this page's to release");
+});
+
 // Breaks: holding with no field focused, so a compile no longer reloads as today.
 test('with no focused field nothing is held', () => {
   const { hold, posts } = recorded();
@@ -241,13 +261,14 @@ test("the Tools tab's Hold leaves a field's own Hold alone, and outlives its com
 });
 
 // Breaks: a page closed mid-edit leaving the server held, or a beacon after the field let go.
-test('leaving the page releases a Hold the field took, by beacon', () => {
+test('leaving the page releases a Hold the field took, by beacon', async () => {
   const { hold, posts, beacons } = recorded();
   hold.focus();
   hold.heard(true);
   hold.leave();
   assert.equal(beacons(), 1);
   hold.commit();
+  await Promise.resolve(); // the release is answered
   hold.heard(false);
   hold.leave();
   assert.deepEqual([posts, beacons()], [[true, false], 1]);
