@@ -239,17 +239,18 @@ function atOf(file: string, g: Got) {
 /** A Room, Person or Item sheet's first fields (audit F4.1): its file's name and description, as its
  * Fields sheet draws them; none when they are not its own (an area bundle) or it cannot be read. Undefined
  * while it is read: the sheet draws no rows yet, as the fields would push them from under a finger (loka-4ndk5).
- * A file that extends another shows only those it writes: an absent one is its parent's. */
-function firstFields(file: string) {
+ * A file that extends another shows only those it writes: an absent one is its parent's. `fields`: those of
+ * one of its parts instead (parts.ts). */
+function firstFields(file: string, fields = ['name', 'description']) {
   const g = load(file);
   if (!g && !missed.has(file)) return undefined;
   const def = g?.defs[definitionOf(g.defs, g.kind, g.doc)];
   const props = def?.properties as Record<string, Obj> | undefined;
   if (!g || !props) return [];
   const [doc, at, need] = [g.doc as Obj, atOf(file, g), (def?.required ?? []) as string[]];
-  return ['name', 'description']
+  return fields
     .filter((k) => Object.hasOwn(props, k) && (Object.hasOwn(doc, k) || need.includes(k)))
-    .map((k) => block(at, [k], props[k], doc[k], !need.includes(k)));
+    .map((k) => (at.claim?.(k) ?? block)(at, [k], props[k], doc[k], !need.includes(k)));
 }
 
 function body(file: string) {

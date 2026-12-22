@@ -1,0 +1,251 @@
+// People and things open in place, and their own page's parts (author/build/here.tsx, thing.tsx, parts.ts,
+// loka-hcnlh.184.4). The writes' own rules are mapedit's (kernel/ts/test/author_mapedit.test.ts).
+import assert from 'node:assert/strict';
+import { beforeEach, test } from 'node:test';
+import { nodes, words } from '../book/__tests__/combat-book.test.ts';
+
+const kept = new Map<string, string>();
+Object.assign(globalThis, {
+  localStorage: { getItem: () => null, setItem() {} },
+  addEventListener() {},
+  sessionStorage: {
+    getItem: (k: string) => kept.get(k) ?? null,
+    setItem: (k: string, v: string) => void kept.set(k, v),
+  },
+});
+const { after, under } = await import('./build/here.tsx');
+const { ways } = await import('./build/ways.tsx');
+const { known } = await import('./build/room.tsx');
+const { wire } = await import('./build/roomedit.tsx');
+const { sheets } = await import('./build/sheet.tsx');
+const { give } = await import('./build/given.ts');
+const { partsOf } = await import('./build/parts.ts');
+const { addWith } = await import('./build/add.tsx');
+
+const at = (kind: string, key: string) => ({
+  cartridge_id: 's',
+  cartridge_version: '1',
+  kind,
+  key,
+});
+const HEN = 's@1:npc/hen';
+const canon = {
+  npcs: { [HEN]: { key: 'hen', room: at('room', 'hall'), shop: { offers: { a: {}, b: {} } } } },
+  items: { 's@1:item/cup': { key: 'cup', location: { in: 'room', room: at('room', 'hall') } } },
+  dialogues: { 's@1:dialogue/hello': { npc: at('npc', 'hen') } },
+};
+const HALL = {
+  ref: 's@1:room/hall',
+  key: 'hall',
+  file: 'rooms/hall.json',
+  area: 'yard',
+  title: 'The Hall',
+  exits: [{ dir: 'north', to: 'loft' }],
+};
+let posts: [string, any][] = [];
+let opens: string[] = [];
+let refuse = false;
+let read: Set<string>; // the files whose words are read
+const settle = () => new Promise((r) => setTimeout(r, 5));
+const buttons = (tree: unknown) =>
+  nodes(tree).filter((n) => n.props?.accessibilityRole === 'button');
+const named = (tree: unknown, label: string) =>
+  buttons(tree).find((n) => (n.props.accessibilityLabel ?? words(n)) === label);
+const pencil = (id: string) => nodes(after(id))[0]?.props.onPress({ stopPropagation() {} });
+const press = async (label: string) => {
+  named(under(), label)!.props.onPress();
+  await settle();
+};
+const labels = () => buttons(under()).map(words);
+const OPEN = 'loka-build-way';
+
+beforeEach(() => {
+  kept.clear();
+  [posts, opens, refuse, read] = [[], [], false, new Set(['npcs/hen.json', 'items/cup.json'])];
+  give({
+    game: {
+      view: () => ({ view: { entities: [{ id: 'e1' }, { id: 'e2' }, { id: 'e3' }] } }) as never,
+      text: () => undefined,
+      entityIds: () => ({
+        [HEN]: 'e1',
+        's@1:item/cup': 'e2',
+        'player:me': 'e3',
+        's@1:npc/far': 'e4',
+      }),
+    },
+    canon: () => canon as never,
+    here: () => 'hall',
+  });
+  const api = async (path: string, sent?: any): Promise<[number, any]> => {
+    if (path === '/templates') return [200, known.held];
+    if (!sent) return [200, { bytes: '{"room":"hall"}', sha256: 'S' }];
+    posts.push([path, sent]);
+    if (refuse) return [422, 'no'];
+    return path === '/new'
+      ? [200, { files: [`${sent.kind}/${sent.name}.json`] }]
+      : [200, { id: posts.length }];
+  };
+  wire(
+    api,
+    () => {},
+    () => {},
+  );
+  Object.assign(known, {
+    redraw() {},
+    api,
+    open: (id: string) => opens.push(id),
+    here: () => 'hall',
+    first: (file: string) => (read.has(file) ? [`the words of ${file}`] : undefined),
+    rooms: [HALL],
+    nodes: [
+      { kind: 'npc', ref: HEN },
+      { kind: 'room', ref: HALL.ref },
+      { kind: 'item', ref: 's@1:item/cup' },
+    ],
+    files: { [HEN]: 'npcs/hen.json', 's@1:item/cup': 'items/cup.json' },
+    held: [{ dir: 'npcs', key: 'goose' }],
+  });
+});
+
+// Breaks: two things open at once (a person over an open exit, an item over a person), the open one not
+// kept for the reload a compile brings, a second press not shutting it, or an exit's acts drawn for a person.
+test('a pencil opens its person or item in place, one at a time with the exits', () => {
+  kept.set(OPEN, 'hall:north');
+  assert.ok(named(ways('map', 'hall'), 'Remove'), 'the exit is open');
+  pencil('e1');
+  assert.equal(kept.get(OPEN), 'hall:npc:hen');
+  assert.ok(!named(ways('map', 'hall'), 'Remove') && !named(ways('map', 'hall'), 'Add exit'));
+  assert.ok(JSON.stringify(nodes(under())).includes('the words of npcs/hen.json'));
+  pencil('e2');
+  const text = JSON.stringify(nodes(under()));
+  assert.ok(text.includes('items/cup.json') && !text.includes('npcs/hen.json'));
+  buttons(ways('map', 'hall'))[0].props.onPress();
+  assert.deepEqual(labels(), ['Add a person or item'], 'the exit shut the item');
+  pencil('e1');
+  pencil('e1');
+  assert.deepEqual(labels(), ['Add a person or item']);
+});
+
+// Breaks: a pencil on what no file here makes (the player), or on a thing not in this room.
+test('only what the story defines and the room holds has a pencil', () => {
+  assert.deepEqual(
+    ['e1', 'e2', 'e3', 'e4'].map((id) => !!after(id)),
+    [true, true, false, false],
+  );
+});
+
+// Breaks: a part she lacks given a line, a line's count or place wrong, a line opening another thing's page
+// or the page at another part, or Add… opening it with a part's fields between it and the page's Adds.
+test('each part she has is a line that opens her own page there; Add… is last', async () => {
+  pencil('e1');
+  assert.deepEqual(labels(), [
+    'Placement: The Hall',
+    'Conversations: 1',
+    'Shop: 2 items',
+    'Add…',
+    'Close',
+    'Add a person or item',
+  ]);
+  sheets.npc.body('hen'); // reads its source
+  await settle();
+  const open = () =>
+    buttons(sheets.npc.body('hen'))
+      .filter((n) => n.props.accessibilityState?.expanded)
+      .map(words);
+  for (const part of ['Shop: 2 items', 'Conversations: 1', 'Placement: The Hall']) {
+    await press(part);
+    assert.deepEqual(open(), [part]);
+  }
+  await press('Add…');
+  assert.deepEqual(open(), []);
+  assert.deepEqual(new Set(opens), new Set(['npc:hen']));
+  assert.ok(named(sheets.npc.body('hen'), '＋ Add dialogue'));
+  assert.ok(!named(sheets.npc.body('hen'), '＋ Add shop'), 'she has one');
+});
+
+// Breaks: a schedule counted by its hours or without its cases' rooms, one part's fields each a line, or
+// a temper alone called Combat.
+test('parts are counted by what they hold', () => {
+  const [hall, loft, yard] = ['hall', 'loft', 'yard'].map((k) => at('room', k));
+  const lines = (d: object, kind: 'npc' | 'item' = 'npc') =>
+    partsOf(kind, HEN, d as never).map((p) => p.line);
+  assert.deepEqual(
+    lines({
+      daily_schedule: { 6: hall, 9: loft, 18: hall },
+      schedule_cases: { 9: [{ when: {}, room: yard }] },
+      attack: {},
+      hp: 3,
+      disposition: 'aggressive',
+      name_variants: [{}],
+      description_variants: [{}, {}],
+    }),
+    ['Schedule: 3 rooms', 'Combat', 'Variants: 3'],
+  );
+  assert.deepEqual(lines({ disposition: 'aggressive', shop: { offers: { a: {} } } }), [
+    'Shop: 1 item',
+  ]);
+  assert.deepEqual(lines({ slot: 'head', equip: {}, edible: {} }, 'item'), ['Edible', 'Worn']);
+});
+
+// Breaks: the Add line coming only once the story is read, so it pushes what is under it; or the words
+// coming late to a block that shut its room meanwhile, on the reload after a write.
+test('Add stands before the story is read, and late words keep the room they had', () => {
+  const room = () => nodes(under()).find((n) => n.props?.testID === 'loka-open')!.props;
+  pencil('e1');
+  room().onLayout({ nativeEvent: { layout: { height: 240 } } });
+  assert.equal(room().style.minHeight, undefined, 'free to shrink once read');
+  read.clear();
+  assert.equal(room().style.minHeight, 240);
+  assert.deepEqual(labels(), ['Add a person or item'], 'no acts to push from under a finger');
+  pencil('e2');
+  assert.equal(room().style.minHeight, undefined, "another's height");
+  kept.clear();
+  known.rooms = [];
+  assert.deepEqual(labels(), ['Add a person or item']);
+});
+
+// Breaks: Add making the person outside this room or with no area, an item under the person's kind, a
+// template's act missing or making a plain person, or the new one not left open here.
+test('Add makes a person, an item or a child of a template in this room, open in place', async () => {
+  await press('Add a person or item');
+  assert.deepEqual(labels(), ['Person', 'Item', 'goose', 'Close', 'Add a person or item']);
+  await press('Person');
+  assert.deepEqual(posts[0], ['/new', { kind: 'npcs', name: 'npc_1', area: 'yard' }]);
+  assert.deepEqual(
+    [posts[1][1].file, posts[1][1].ops],
+    ['npcs/npc_1.json', [{ path: ['room'], value: 'hall' }]],
+  );
+  assert.equal(kept.get(OPEN), 'hall:npc:npc_1');
+  await press('Add a person or item');
+  await press('goose');
+  assert.deepEqual(posts[2][1], { kind: 'npcs', name: 'goose_1', area: 'yard', extends: 'goose' });
+  await press('Add a person or item');
+  await press('Item');
+  assert.equal(kept.get(OPEN), 'hall:item:item_1');
+});
+
+// Breaks: a refused Add leaving a person open that does not exist, its reason nowhere, or no way to try again.
+test('a refused Add says why, with its choices still there', async () => {
+  await press('Add a person or item');
+  refuse = true;
+  await press('Person');
+  assert.equal(kept.get(OPEN), 'hall:add');
+  assert.ok(nodes(under()).some((n) => n.props?.accessibilityRole === 'alert'));
+  refuse = false;
+  await press('Person');
+  assert.match(kept.get(OPEN)!, /^hall:npc:npc_\d$/);
+});
+
+// Breaks: Add's Conversation greyed while its person is open on the page, or made for whoever else.
+test("the Add sheet's Conversation is for the person open in place", async () => {
+  addWith({ stack: () => ['add:'], more() {} });
+  const talk = () => buttons(sheets.add.body('')).find((n) => words(n).startsWith('Conversation'))!;
+  assert.equal(talk().props.disabled, true);
+  pencil('e1');
+  talk().props.onPress();
+  await settle();
+  assert.deepEqual(posts.find(([p]) => p === '/change')?.[1].ops[0], {
+    path: ['npc'],
+    value: 'hen',
+  });
+});

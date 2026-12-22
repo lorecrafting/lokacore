@@ -1,6 +1,6 @@
 // The room's people and items as sentences, and who just came or is going (book-ui.md, Page life).
 import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react';
-import { Text } from './Text.tsx';
+import { afterName, Text } from './Text.tsx';
 import type { GameView } from '../../packages/game-view/session.ts';
 import { victimWords } from '../../packages/game-view/line_words.ts';
 import { COUNT } from './labels.ts';
@@ -142,6 +142,7 @@ function Present(p: Group) {
               <Stayed fresh={p.came?.has(l.id)}>
                 {word}
                 {nameLink(said, () => p.open(l.id))}
+                {!p.carrier && afterName(l.id)}
               </Stayed>
             )}
           </Fragment>

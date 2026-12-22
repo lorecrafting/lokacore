@@ -122,17 +122,17 @@ test('Cutscene and Rule make their kind; More… asks Build for Contents', async
   assert.equal(mores, 1);
 });
 
-// Breaks (audit F8.1): the Person sheet's Shop missing; making a second shop over the one there; making
+// Breaks (audit F8.1): a person's page's Add shop missing; making a second shop over the one there; making
 // one on a person whose parent may hold it (that one opens at Add…); not opening the sheet at the shop;
 // or a refused one still due its scroll, so a later shop jumps there.
-test("the Person sheet's Shop makes one, or opens the one there; one that extends opens at Add…", async () => {
+test("Add shop on a person's page makes one, or opens the one there; one that extends opens at Add…", async () => {
   const at = (path: string[]) => id({ file: 'npcs/hen.json' } as never, path);
   const press = async (doc: object) => {
     hen = doc;
     reread();
     for (let i = 0; i < 3; i++) (sheets.npc.body('hen'), await settle());
     [opened.delete(at(['+'])), opened.delete(at(['shop'])), (opens.length = 0), (posts.length = 0)];
-    button(sheets.npc.body('hen'), 'Shop')!.props.onPress();
+    button(sheets.npc.body('hen'), '＋ Add shop')!.props.onPress();
     for (let i = 0; i < 20; i++) await settle();
     assert.deepEqual(opens, ['def:npcs/hen.json']);
     return [opened.has(at(['+'])), opened.has(at(['shop'])), posts.length > 0];

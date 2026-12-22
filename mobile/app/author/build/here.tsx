@@ -1,0 +1,111 @@
+// People and things open in place (docs/design/build-open-page.md, The page; slice 4): in Build each name in
+// the page's list has a pencil, and under the list stands what it opened: the name and look to write, a line
+// for each part, each opening the own page (thing.tsx) there. Then the room's Add. One stands open (one.ts).
+import type { ReactNode } from 'react';
+import { View } from 'react-native';
+import { space } from '../../book/tokens.ts';
+import { given } from './given.ts';
+import { openIn, opened, opens, turn } from './one.ts';
+import { find, held, known, pen } from './room.tsx';
+import { addTo, refusal, row, type Template } from './roomedit.tsx';
+import { act, rare } from './sheet.tsx';
+import { compiledOf, editing, fileAt, partLines, ownPage, type Kind } from './thing.tsx';
+
+const WORDS = {
+  add: 'Add a person or item',
+  npcs: 'Person',
+  items: 'Item',
+  more: 'Add…',
+  close: 'Close',
+};
+
+/** The pencil after the name of entity `id`; none after what no file here defines (another player). */
+export function after(id: string): ReactNode {
+  const room = known.here();
+  const ref = Object.entries(given?.game.entityIds() ?? {}).find(([, e]) => e === id)?.[0];
+  const [, thing] = /:((?:npc|item)\/\w+)$/.exec(ref ?? '') ?? [];
+  if (!room || !thing || !given!.game.view().view.entities.some((e) => e.id === id))
+    return undefined;
+  const one = `${room}:${thing.replace('/', ':')}`;
+  const [kind, key] = thing.split('/') as [Kind, string];
+  return compiledOf(kind, key)
+    ? pen(editing(key), () => turn(one), undefined, opened() === one, opened() === one)
+    : undefined;
+}
+
+const TALL = 'loka-build-way-tall'; // the open block's id and height, stored: see `block`
+const tall = (): [string?, number?] => JSON.parse(sessionStorage.getItem(TALL) ?? '[]');
+/** What stands open, `late` while its words are read: on a reload it keeps the room it had, so
+ * nothing under it moves when they come. */
+function block(late: boolean, lines: ReactNode) {
+  const [id, height] = tall();
+  return (
+    <View
+      key={opened()}
+      testID="loka-open"
+      style={{ minHeight: late && id === opened() ? height : undefined }}
+      onLayout={(e) =>
+        late ||
+        sessionStorage.setItem(TALL, JSON.stringify([opened(), e.nativeEvent.layout.height]))
+      }
+    >
+      {late ? null : lines}
+    </View>
+  );
+}
+const shut = () => rare(WORDS.close, () => opens(''));
+
+function thing(kind: Kind, key: string) {
+  if (!compiledOf(kind, key)) return null; // undone, or not compiled yet
+  const file = fileAt(kind, key);
+  const words = file && known.first(file);
+  const open = (part: string) => () => ownPage(`${kind}:${key}`, part);
+  return block(!words, [
+    refusal(),
+    <View key="words">{words}</View>,
+    <View key="parts" style={row}>
+      {partLines(kind, key).map((p) => act(p.line, open(p.id), undefined, p.id))}
+      {act(WORDS.more, open(''))}
+      {shut()}
+    </View>,
+  ]);
+}
+
+/** Person, Item, then a child of each template, made in this room and left open here. */
+function adds(room: string) {
+  const r = find(room);
+  const add = (dir: Template['dir'], up?: string) =>
+    act(
+      up ?? WORDS[dir],
+      () =>
+        r &&
+        void addTo(r, dir, known.nodes, held(), (id) => opens(`${room}:${id}`), up).then(
+          (ok) => ok || opened() || opens(`${room}:add`), // refused: why shows here
+        ),
+      undefined,
+      `${dir}:${up ?? ''}`, // a template named in both kinds, or `Person`, keeps its own button
+    );
+  return block(!r, [
+    refusal(),
+    <View key="adds" style={row}>
+      {add('npcs')}
+      {add('items')}
+      {known.held.map((t) => add(t.dir, t.key))}
+      {shut()}
+    </View>,
+  ]);
+}
+
+/** Under the page's list: what is open there, and the room's Add. */
+export function under(): ReactNode {
+  const room = known.here();
+  if (!room) return undefined;
+  held(); // read before Add opens: its templates come with it
+  const [kind, key] = openIn(room).split(':');
+  return (
+    <View testID="loka-here" style={{ marginHorizontal: -space.md /* mutate-skip: layout */ }}>
+      {kind === 'npc' || kind === 'item' ? thing(kind, key) : kind === 'add' && adds(room)}
+      <View style={row}>{act(WORDS.add, () => turn(`${room}:add`), kind === 'add')}</View>
+    </View>
+  );
+}

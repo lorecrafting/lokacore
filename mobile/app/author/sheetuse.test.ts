@@ -140,7 +140,7 @@ test('the rest come before the mechanics; a map keeps its keys in order; a root 
   assert.ok(!captions('cartridge.json').includes('title'));
 });
 
-// Breaks (audit F4.1): the Room and Person sheets opening on a summary, their name and description
+// Breaks (audit F4.1): the Room sheet and a person's page opening on a summary or its parts, their name and description
 // only behind Fields; a room with no name yet not offered one to write; or a person extending another
 // shown an empty description it inherits.
 test('the Room and Person sheets show Name and Description first, written as the Fields sheet writes them', async () => {
@@ -161,7 +161,7 @@ test('the Room and Person sheets show Name and Description first, written as the
     ['name', 'description'],
   );
   const at = (k: string) => person.findIndex((n) => String(n.key).startsWith(k));
-  assert.ok(at('npcs/wren.json:["name"]') < at('summary'), 'above the summary');
+  assert.ok(at('npcs/wren.json:["name"]') < at('Placement'), 'above its parts');
   const name = person.find((n) => n.props?.accessibilityLabel === 'name' && n.props.onBlur);
   name.props.onChangeText('Jenny Wren');
   name.props.onBlur();

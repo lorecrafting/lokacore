@@ -1,6 +1,6 @@
 import { useContext, useRef } from 'react';
 import { View } from 'react-native';
-import { Text } from './Text.tsx';
+import { Text, underList } from './Text.tsx';
 import { DreamPage } from './DreamPage.tsx';
 import { JournalPage } from './journal.tsx';
 // Page dispatch for the current Book view and local detail stack, and the room page it renders.
@@ -228,6 +228,7 @@ export function RoomPage(p: {
         <View style={{ gap: space.lg }}>
           {paragraphs(c, t, p.text(p.view.place.description.key), p.links)}
           {!p.spirit && <Here view={p.view} text={p.text} open={p.open} />}
+          {underList()}
         </View>
         {!!p.log.length && (
           <View>

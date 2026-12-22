@@ -1,6 +1,8 @@
-// The Person and Item sheets, with placement, and the pencil after a person's or item's name that
-// opens them (design §7, slice 2.2). Placement (card.ts `placement`,
-// world_card.ts `choices`, picked from world.tsx `field`) is written by mapedit.ts `put`; no words are written here.
+// A person's or item's own page (docs/design/build-open-page.md, Moving about; slice 4): its name and look,
+// where it starts and its parts, one open at a time; and the pencil on its Look page, which opens it.
+// Placement (card.ts `placement`, world_card.ts `choices`, picked from world.tsx `field`) is written by
+// mapedit.ts `put`; no words are written here.
+import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import CAPS from '../../../../protocol/capability_registry.json' with { type: 'json' };
 import { stock } from '../../../../kernel/ts/play/seed.ts';
@@ -11,6 +13,8 @@ import { space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { known, pen } from './room.tsx';
 import { ed, foot, io, keptOpen, refusal, row, run } from './roomedit.tsx';
+import { given } from './given.ts';
+import { partsOf, talksOf, type Part, type Talks } from './parts.ts';
 import { oneName, ordered } from './refs.ts';
 import { field } from './world.tsx';
 import { act, sheets, rare } from './sheet.tsx';
@@ -21,9 +25,11 @@ import { aimAt, id, opened, unaim, type At } from './formwrite.ts';
 const WORDS = {
   edit: (key: string) => `Edit ${key}`,
   holder: { room: 'Room', npc: 'Person', item: 'Item' } as Record<string, string>,
-  spawned: (by: string) => `Spawned by ${by}`,
+  spawned: 'by its spawns',
+  nowhere: 'none',
+  inherited: 'Written in another file: see Fields.',
   dialogue: '＋ Add dialogue',
-  shop: 'Shop', // builder word (audit F8.1)
+  shop: '＋ Add shop',
   // placeholders: the owner writes these words
   unput: 'Remove placement',
   fields: 'Fields',
@@ -38,7 +44,8 @@ const chosen = new Map<string, string>(); // an item's holder kind picked (by `d
 /** The pencil after a person's or item's name (`npc.<key>.name`), which opens its sheet. */
 export function thingPen(key: string | undefined, open: (id: string) => void) {
   const [, kind, k] = /^(npc|item)\.(\w+)\.name$/.exec(key ?? '') ?? [];
-  return k ? pen(WORDS.edit(k), () => open(`${kind}:${k}`)) : undefined;
+  const id = `${kind}:${k}`;
+  return k ? pen(WORDS.edit(k), () => (setPart(id, PLACED), open(id))) : undefined;
 }
 
 /** `file`'s JSON as last read; read again under a new /story, then the Book redraws. */
@@ -72,7 +79,6 @@ export function referrers(file: string) {
   return counts.get(file);
 }
 
-/** A person's or item's sheet: where it starts and, unless a spawn places it, a holder to move it to. */
 const refOf = (dir: Dir, key: string) =>
   known.nodes.find((n) => n.kind === nodeOf(dir) && n.ref.endsWith(`/${key}`))?.ref;
 const fileOf = (dir: Dir, key: string) => known.files[refOf(dir, key) ?? ''];
@@ -81,41 +87,114 @@ const named = (kind: string, key: string) => {
   const ref = known.nodes.find((n) => n.kind === kind && n.ref.endsWith(`/${key}`))?.ref;
   return ref ? oneName(ref, known.files, known.story, known.rooms) : key;
 };
-function body(dir: Dir, key: string) {
+type Made = { ref: string; def: Doc };
+export type Kind = 'npc' | 'item';
+const dirOf = (kind: Kind): Dir => (kind === 'npc' ? 'npcs' : 'items');
+/** Person or item `key` in the compiled game, read at once (the source comes later); undefined before it is in one. */
+export function compiledOf(kind: Kind, key: string): Made | undefined {
+  const all = (given?.canon() as Record<Dir, Record<string, Doc> | undefined> | undefined)?.[
+    dirOf(kind)
+  ];
+  const ref = Object.keys(all ?? {}).find((r) => r.endsWith(`:${kind}/${key}`));
+  return ref ? { ref, def: all![ref] } : undefined;
+}
+export const fileAt = (kind: Kind, key: string) => fileOf(dirOf(kind), key);
+export const editing = (key: string) => WORDS.edit(key);
+
+const PLACED = 'Placement';
+const KEPT = 'loka-build-part'; // `<sheet id>:<part>`, stored: a write's compile reloads the Book
+/** Which part of its own page `id` stands open: where it starts, until another is pressed. */
+const partOf = (id: string) => {
+  const kept = globalThis.sessionStorage?.getItem(KEPT) ?? '';
+  return kept.startsWith(`${id}:`) ? kept.slice(id.length + 1) : PLACED;
+};
+const setPart = (id: string, part: string) =>
+  globalThis.sessionStorage?.setItem(KEPT, `${id}:${part}`);
+/** Opens the own page of `id` (`npc:<key>`) at `part`; '' with every part shut, its Adds in view. */
+export const ownPage = (id: string, part: string) => (setPart(id, part), known.open(id));
+
+/** Where it starts, then a line for each part it has; `d` its source where that is read, else as compiled. */
+export function partLines(kind: Kind, key: string, d?: Doc): Part[] {
+  const made = compiledOf(kind, key);
+  const def = d ?? made?.def ?? {};
+  const at = where(def, dirOf(kind));
+  const to = at.key === undefined ? WORDS.nowhere : named(at.kind, String(at.key));
+  const line = `${PLACED}: ${spawned(def) ? WORDS.spawned : to}`;
+  return [
+    { id: PLACED, line, fields: [] },
+    ...(made ? partsOf(kind, made.ref, made.def, talks()) : []),
+  ];
+}
+const talks = () => given?.canon().dialogues as Talks | undefined;
+function where(d: Doc, dir: Dir) {
+  const at = placement(d, dir);
+  return { ...at, key: plain(at.key) ? at.key.key : at.key }; // an object ref shows its key
+}
+const spawned = (d: Doc) =>
+  d.spawn_template !== undefined || (d.location as Doc | undefined)?.in === 'template';
+
+/** A person's or item's own page: its name and look, then its parts, one open at a time. */
+function body(kind: Kind, key: string) {
+  const dir = dirOf(kind);
   const file = fileOf(dir, key);
   const d = file && doc(file);
   const first = file && known.first(file); // read beside `d`, not after it
-  if (!file || !d) return refusal();
-  const text = { ...type.small, color: ink('dim'), paddingHorizontal: space.md };
-  if (d.spawn_template !== undefined)
-    return [
-      refusal(),
-      <Text key="spawned" style={text}>
-        {WORDS.spawned(String(d.spawn_template))}
-      </Text>,
-      <View key="fields" style={row}>
-        {act(WORDS.fields, () => known.open(`def:${file}`))}
-      </View>,
-    ];
-  if (first === undefined) return refusal();
-  const at = placement(d, dir);
-  const now = { ...at, key: plain(at.key) ? at.key.key : at.key }; // an object ref shows its key
+  if (!file || !d || first === undefined) return refusal();
+  const id = `${kind}:${key}`;
+  const parts = partLines(kind, key, d);
+  const open = partOf(id);
+  const turn = (part: string) => () => (setPart(id, part === open ? '' : part), known.redraw());
   return [
     refusal(),
     first,
-    <Text
-      key="summary"
-      style={text}
-    >{`${WORDS.holder[now.kind] ?? now.kind} · ${now.key === undefined ? '' : named(now.kind, String(now.key))}`}</Text>,
-    now.kind === 'template' ? null : holderForm(dir, key, file, now),
+    ...parts.map((p) => (
+      <View key={p.id}>
+        <View style={row}>{act(p.line, turn(p.id), p.id === open)}</View>
+        {p.id === open && inside(p, kind, key, file, d)}
+      </View>
+    )),
     <View key="acts" style={row}>
-      {now.key === undefined ? null : rare(WORDS.unput, () => void run(() => ed.unput(file, dir)))}
       {dir === 'npcs' ? act(WORDS.dialogue, () => talk(key), undefined, `dialogue ${key}`) : null}
-      {dir === 'npcs' ? act(WORDS.shop, () => shop(key), undefined, `shop ${key}`) : null}
+      {dir === 'npcs' && !parts.some((p) => p.id === 'Shop')
+        ? act(WORDS.shop, () => shop(key), undefined, `shop ${key}`)
+        : null}
       {act(WORDS.fields, () => known.open(`def:${file}`))}
     </View>,
-    foot(key, file, `${nodeOf(dir)}:${key}`, file ? referrers(file) : undefined),
+    foot(key, file, id, referrers(file)),
   ];
+}
+
+/** What an open part shows: the holder to move it to, its dialogues, or the part's own fields. */
+function inside(p: Part, kind: Kind, key: string, file: string, d: Doc): ReactNode {
+  const dir = dirOf(kind);
+  if (p.id === PLACED) {
+    if (spawned(d)) return null;
+    const now = where(d, dir);
+    return [
+      holderForm(dir, key, file, now),
+      now.key === undefined ? null : (
+        <View key="unput" style={row}>
+          {rare(WORDS.unput, () => void run(() => ed.unput(file, dir)))}
+        </View>
+      ),
+    ];
+  }
+  if (p.id === 'Conversations')
+    return (
+      <View style={row}>
+        {talksOf(compiledOf(kind, key)!.ref, talks()).map((t) =>
+          act(
+            oneName(t, known.files, known.story, known.rooms),
+            () => known.open(`def:${known.files[t]}`),
+            undefined,
+            t,
+          ),
+        )}
+      </View>
+    );
+  const own = known.first(file, p.fields);
+  const dim = { ...type.small, color: ink('dim'), paddingHorizontal: space.md };
+  return own?.length ? own : <Text style={dim}>{WORDS.inherited}</Text>;
 }
 
 /** A new dialogue spoken by person `key`, one Undo step (mapedit.ts `talk`), its sheet opened first
@@ -196,13 +275,9 @@ function holderForm(dir: Dir, key: string, file: string, now: { kind: string; ke
   ];
 }
 
-sheets.npc = {
-  title: (key) => named('npc', key),
-  body: (key) => [inspected(fileOf('npcs', key), refOf('npcs', key)), body('npcs', key)],
-  file: (key) => fileOf('npcs', key),
-};
-sheets.item = {
-  title: (key) => named('item', key),
-  body: (key) => [inspected(fileOf('items', key), refOf('items', key)), body('items', key)],
-  file: (key) => fileOf('items', key),
-};
+for (const kind of ['npc', 'item'] as const)
+  sheets[kind] = {
+    title: (key) => named(kind, key),
+    body: (key) => [inspected(fileAt(kind, key), refOf(dirOf(kind), key)), body(kind, key)],
+    file: (key) => fileAt(kind, key),
+  };

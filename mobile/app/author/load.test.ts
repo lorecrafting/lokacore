@@ -8,8 +8,8 @@ import { promisify } from 'node:util';
 const run = promisify(execFile);
 const SETUP = `await import('./book/__tests__/combat-book.test.ts');
 Object.assign(globalThis, { localStorage: { getItem: () => null, setItem() {} }, addEventListener() {} });`;
-// ponytail: the files that crashed, and the two whose constants others spread; all 58 take 87 s of CPU
-const files = ['sheet.tsx', 'seeas.tsx', 'map.tsx', 'form.tsx', 'roomedit.tsx'];
+// ponytail: the files that crashed, the two whose constants others spread, and the seam's newest; all 61 take 87 s of CPU
+const files = ['sheet.tsx', 'seeas.tsx', 'map.tsx', 'form.tsx', 'roomedit.tsx', 'here.tsx'];
 
 test('Build loads whichever of its modules comes first', async () => {
   const failed: string[] = [];

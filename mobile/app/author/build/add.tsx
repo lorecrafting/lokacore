@@ -1,9 +1,11 @@
 // The strip's Add (audit F2.3, F7.1, F8.1, F10.1; docs/system/book-ui.md#author-mode-dev-only, Build
 // strip): one short list of what an author makes most, each through the path that already makes it.
-// The room, person and item rows are the Room sheet's `＋` and `＋ Add here`; Conversation and Shop are
-// the Person sheet's, for the newest person sheet on the stack; the rest are Contents' New.
+// The room row is the Room sheet's `＋`, the person and item rows the page's Add (here.tsx); Conversation
+// and Shop are the person's own page's, for the newest such page on the stack, else the person open
+// in place; the rest are Contents' New.
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
+import { openIn } from './one.ts';
 import { find, held, known } from './room.tsx';
 import { addTo, grows, inRow, refusal, row } from './roomedit.tsx';
 import { made } from './contents.tsx';
@@ -55,12 +57,11 @@ function roomRows() {
   ];
 }
 
-/** Conversation and Shop for the newest person sheet on the stack; without one both are greyed (a
+/** Conversation and Shop for the newest person sheet on the stack, else the one open in place; without one both are greyed (a
  * dialogue's speaker is required, and Contents' New would bind the world's first person). */
 function personRow() {
-  const person = hooks
-    .stack()
-    ?.findLast((id) => id.startsWith('npc:'))
+  const person = [openIn(known.here() ?? ''), ...(hooks.stack() ?? [])]
+    .findLast((id) => id.startsWith('npc:'))
     ?.slice('npc:'.length);
   return line('person', [
     person
