@@ -57,9 +57,10 @@ export const act = (
   key = label,
   selected?: boolean,
   about?: string, // a field's schema description, beneath its name (form.tsx `about`)
+  tone: 'action' | 'warning' = 'action',
 ) => {
   const name = (
-    <Text key="n" style={{ ...type.control, ...WRAP, color: ink(selected ? 'bg' : 'action') }}>
+    <Text key="n" style={{ ...type.control, ...WRAP, color: ink(selected ? 'bg' : tone) }}>
       {label}
     </Text>
   );

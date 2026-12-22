@@ -161,6 +161,10 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 
 ## Added
 
+- `checks.tsx` `WORDS` (loka-hcnlh.178): `<key>: not saved` with its act `Discard`, then `<key>: discarded`
+  with `Put back`, on the Checks row of a line whose field closed with its typed words unsaved; `build.ts`
+  `badge`: `N not saved`. Rule: [Book UI,
+  Edit in place and Build: Undo, Checks, keep my place](../system/book-ui.md#author-mode-dev-only).
 - `form.tsx` `fields`, `mechanics` (loka-hcnlh.157, audit F4.7): `Fields` and `Mechanics`, the two
   headed groups of the root's one `Add…`, replacing the separate `Add mechanic…` list. Rule:
   [Book UI, Build: the generic sheet](../system/book-ui.md#author-mode-dev-only).
@@ -198,8 +202,8 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   greyed reasons `the Book shows no room yet` and `open a person first`; the abouts `spoken by <key>` and
   `sold by <key>`. `thing.tsx` `shop`: `Shop` on the Person sheet. Rule:
   [Book UI, Build strip](../system/book-ui.md#author-mode-dev-only).
-- `build.ts` `count` (loka-hcnlh.130): the strip's checks chip is `Checks N` (diagnostics, unconfirmed
-  and unwritten together), or `Checks` at none; the long `badge` is now the Checks sheet's title.
+- `build.ts` `count` (loka-hcnlh.130): the strip's checks chip is `Checks N` (lines not saved, diagnostics,
+  unconfirmed and unwritten together), or `Checks` at none; the long `badge` is now the Checks sheet's title.
 - `Build.tsx` `held` (loka-hcnlh.130): `Saving paused while you type`, replacing `Held · N waiting`;
   nothing shows at none waiting.
 - `timing.tsx` `PURPOSE` (loka-hcnlh.130): one line under each Tools reader's tab: Play `Change this

@@ -936,6 +936,13 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   inserted, a pasted break or tab is a space, unchanged words write nothing, an empty field stays
   open saying `Empty. Write ~ to leave it unwritten.`, on a fine pointer followed by ` Esc cancels.`
   (the note stands in the caption's place; on touch the Cancel act stays under it).
+  What is typed is kept by line until it is saved or cancelled (loka-hcnlh.178): a refused or unsent
+  save, a tap on another line, a sheet and a reload (on web, for the browser session) lose none of it,
+  and opening the line again shows it. A save, Esc, Cancel, Take theirs, the `Discard` on its row in
+  Checks (below), or the line's own words, typed back or found in the file on the next message from the
+  author server, clear it. If the line's words have changed since, opening it asks Changed on disk's
+  question. Typed words, a sheet's too, belong to their world (its `cartridge.json` id): a switch
+  neither clears them nor shows or writes them in the other world, and opening the world again shows them.
 - **Confirming.** The new words show at once; nothing marks the line while the compile runs. A
   refused compile marks the line unconfirmed (accessible name adds `unconfirmed`) until a good
   compile.
@@ -999,7 +1006,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 - **Build: Undo, Checks, keep my place** (slice 1.4, [builder mode §4.1, §5](../rnd/in-game-builder-mode-2026-11-19.md)).
   The strip wraps to more rows when its items do not fit; Build, `Add`, `Notebook`, `Map` and
   `Checks N` fit one row on a 390-wide phone (audit F2.4), always first and in this order; a status, Undo,
-  a replay note or `Playing the last good build` comes after them, so it wraps the strip and moves none; looks:
+  a replay note or `Playing the last good build` comes after them, so it wraps the strip and moves none.
+  A line left unsaved adds nothing to the strip but its count in `Checks N`, so the page never moves
+  under a press when a save fails. Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Undo** (loka-hcnlh.132). After each saved Build write a button `Undo <what>` shows on the strip
     until the next write (which takes it over) or leaving Build; `<what>` names the write
@@ -1027,10 +1036,11 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     New reactions) and `More…`, which opens the Notebook on Contents. With no room in the Book the
     room rows are greyed (`the Book shows no room yet`). The Add sheet stays under the sheet a row
     opens, so Back returns to it.
-  - **Checks.** While Build is on the strip carries a button `Checks N`, N the refused, not
-    confirmed and unwritten counts together, plain `Checks` at none (audit F2.4, F13.1). It opens
+  - **Checks.** While Build is on the strip carries a button `Checks N`, N the not
+    saved, refused, not confirmed and unwritten counts together, plain `Checks` at none (audit F2.4,
+    F13.1); it stands out while a line is not saved ([author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue)). It opens
     the Checks sheet, or closes it when open. The sheet's title is the badge: `Checks`, then
-    ` · N refused`, ` · N not confirmed`, ` · N unwritten` for each nonzero count, in that order
+    ` · N not saved`, ` · N refused`, ` · N not confirmed`, ` · N unwritten` for each nonzero count, in that order
     (never `~`, ruling 9; this and the page count below replace §4.1's `~ 4 here · 41`).
     **Page count** (loka-hcnlh.147, the owner's writing gauge): after ` · N unwritten`, ` · M here`,
     M the unwritten text keys the drawn page holds, a choice's label and a line whose field is open
@@ -1045,7 +1055,13 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     or focus move: the landed line's focus is the walk's place (no `2 of 5`, unlike the Counts row
     of [prose in the Book rulings](../design/prose-in-the-book-rulings.md), which this replaces).
     It is the badge's own text, in no live region, and adds no press: the strip's `Checks N`
-    opens Checks, whose rows open this page's unwritten fields, and `]` reaches the first. Rows, in
+    opens Checks, whose rows open this page's unwritten fields, and `]` reaches the first.
+    **Not saved** (loka-hcnlh.178). First, a row per Book line whose field closed with its typed words
+    unsaved: `<key>: not saved` (` › 2` after the key for a many-line page's second line) over the
+    words typed, so they can be read when no page draws the line any more. A press opens the line with
+    them in it, as an `unwritten` row does. `Discard` on the row drops them and turns, in its place, into
+    `Put back` (the row then reads `<key>: discarded`), until the line is next edited or the page
+    reloads. Then, in
     that order: `<file>: <path>: <words>` per refusal (`cartridge` when it has no file), `<key>: not
     confirmed`, `<key>: unwritten` (only a key this page draws; the rest are in the list below, once). A row whose key this page draws as a field closes every open
     sheet (on a phone one left open would cover the line; from `DOCK.at` docked sheets cover
@@ -1248,7 +1264,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `Bind <short>` per short ref. A part offers a title field with `Retitle` (empty removes the
     title) and `Remove` (its beats with it). `Add part` follows `Pacing`: it appends an untitled
     part, or with no outline asks /new for the starter; it is hidden while the last compile
-    refused outline.json. Each edit is one gesture with one Undo. Facts, Pacing, Trace,
+    refused outline.json. Each edit is one gesture with one Undo. A typed title is kept as a sheet's
+    typed values are until the story shows it or its Remove is written; removing a part drops every
+    part's typed title, as each later part takes the number before its own. Facts, Pacing, Trace,
     Consequences and Knowledge open as sheets.
     - **No story yet.** Until a story arrives, or while the compile is refused, the tab shows the
       refusal line (if any) and one plain line saying there is no story yet, never a blank tab.
@@ -1793,7 +1811,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   (either key's field would write the other's line), opens nothing; a note under it, in a
   row of its own (the lines below move down by its height while it shows and back when it goes,
   with no motion; a note never covers a line, loka-wfrgk.39), until the next click or key, read politely: `A choice's words are edited in the scene card. Alt-click opens the scene.`,
-  `The engine writes this line.`, else `Not a line of words. Alt-click opens its source.`
+  `The engine writes this line.`, else `Not a line of words. Alt-click opens its source.` While the author
+  server has another world open than the page shows (one that does not compile keeps the page before it),
+  the note says so, and nothing is read or written.
 - Nothing here animates but a sheet coming in (above); the scroll to a landed line is instant under
   reduced motion.
 

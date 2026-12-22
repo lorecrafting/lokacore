@@ -5,7 +5,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { nodes } from '../book/__tests__/polish-book.test.ts';
+import { nodes } from '../book/__tests__/combat-book.test.ts';
 import { BUILD } from './build/build.ts';
 
 // Breaks: a Book line skips the seam (Text.tsx drawing without asking it), so the builder cannot see

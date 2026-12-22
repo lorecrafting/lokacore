@@ -1,7 +1,8 @@
 // The Tools tab's Worlds (slice 6.3b): GET /world's list, a press
 // switches to that world, or a new one, blank or a copy of a listed one (POST /world, worlds.ts).
 // The watcher restarts on it, so the Book waits for /world to name it, then reloads holding nothing
-// of the world left: no place, pinned start, open sheet or Undo chip (journal ids restart).
+// of the world left: no place, pinned start, open sheet or Undo chip (journal ids restart). Typed words
+// stay with their world, shown again when it is opened again (formwrite.ts).
 import { Text, TextInput, View } from 'react-native';
 import { space } from '../../book/tokens.ts';
 import { keep } from './build.ts';

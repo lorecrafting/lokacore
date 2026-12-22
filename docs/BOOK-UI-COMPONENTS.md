@@ -291,7 +291,9 @@ keep-my-place notice, a second row of the same look): `bg`, a `size.rule` rule i
 three) `type.control` in `action`, each a touch target in both axes, no border or fill; its status
 and notices (Held, not undone, couldn't keep your place) `type.small` in `warning`. While `Building…` shows, the Book under the strip is drawn at `opacity.disabled`. The Build map's control name (F3.3): `type.label` in `dim`, filling the controls row's left. The Checks
 sheet: `card` paper, rows `type.small` with `space.md` sides; a row that goes somewhere is a touch
-target tall in `action`, a plain row and `Nothing to check.` `fg` with `space.md` padding. Builder
+target tall in `action`, a plain row and `Nothing to check.` `fg` with `space.md` padding; a line not saved is named in `warning`
+(`dim` once discarded) over its typed words in `fg`, its act beside them, and the Checks badge is
+`warning` while there is one. Builder
 sheets (2.1): `card` paper; docked, the window less the Book's `size.column` wide, from half a
 `size.column` up to 480 px (audit F14.1), with a `size.rule` `line` rule on its
 Book side, from a window `size.column` and a half wide (so the Book keeps its full column, the

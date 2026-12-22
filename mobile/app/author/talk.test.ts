@@ -8,6 +8,7 @@ import { bind, tagged } from './prose_rules.ts';
 Object.assign(globalThis, { localStorage: { getItem: () => null, setItem() {} } });
 const { attach, go, line, shut } = await import('./build/field.tsx');
 const { header, icons, sceneLine, titled } = await import('./build/talk.tsx');
+const { dropLine } = await import('./build/linedraft.ts');
 const { known } = await import('./build/room.tsx');
 const { ed, refused, running, wire } = await import('./build/roomedit.tsx');
 const { ink } = await import('./build/build.ts');
@@ -203,6 +204,7 @@ test('a .scene label that changed on disk shows their words, or Open source when
     'Changed on disk since you opened it. Ask about cod',
   );
   shut();
+  dropLine(KEY); // what was typed outlives the field
   assert.equal(note(await stale('- Other #second\n')), 'Changed on disk since you opened it.');
   shut();
   SCENE = was;

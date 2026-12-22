@@ -1,4 +1,4 @@
-// size: allow 624, the strip, sheets, Checks count, timing and keep-my-place cases share one mocked Build module state
+// size: allow 627, the strip, sheets, Checks count, timing and keep-my-place cases share one mocked Build module state
 // Build mode (docs/system/book-ui.md#author-mode; slice 1.2): the toggle leaves the game alone,
 // and the builder state a compile's reload restores. The auto-hold: hold.test.ts.
 import assert from 'node:assert/strict';
@@ -317,6 +317,9 @@ test('Checks lists refusals, unconfirmed and unwritten lines; the badge counts e
   assert.equal(badge({}), 'Checks');
   const drawn = new Set(['room.cellar.description', 'room.loft.title', 'room.new.description']);
   assert.equal(badge({ placeholders: m.placeholders }, drawn), 'Checks · 1 unwritten · 1 here'); // never above N
+  // Breaks: a Book line left unsaved not counted.
+  assert.equal(badge({}, undefined, 2), 'Checks · 2 not saved');
+  assert.equal(count(m, 2), 'Checks 6');
   // Breaks (audit F2.4): the strip's one count leaving a kind out, or not plain `Checks` at none.
   assert.equal(count(m), 'Checks 4');
   assert.equal(count({}), 'Checks');
