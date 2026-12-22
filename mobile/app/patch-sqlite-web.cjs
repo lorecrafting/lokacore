@@ -136,14 +136,21 @@ async function opened(handle) {
     }
 }
 `;
+// Upstream makes six pool files once and never more, and each save keeps one for good: a browser holding the
+// saves of several kernel_api versions could open no new one (`unable to open database file`). Four free: a
+// new save and the hints' store, each with its journal.
+const empty = 'if (this.getCapacity() === 0) {';
+const short = 'if (this.getCapacity() - this.getSize() < 4) {';
 // An install patched before is taken back to upstream's first, so a changed patch needs no reinstall.
 const opens = 'warmed(await opened(handle))';
 const unpatched = poolSource
   .split('\n// loka-hcnlh.19.2 warm-up')[0]
   .replaceAll(`warmed(${open})`, open)
-  .replaceAll(opens, open);
-if (unpatched.split(open).length - 1 !== 2) throw new Error('Review the SQLite web pool upstream');
-const pooled = unpatched.replaceAll(open, opens) + warm;
+  .replaceAll(opens, open)
+  .replace(short, empty);
+if (unpatched.split(open).length - 1 !== 2 || unpatched.split(empty).length - 1 !== 1)
+  throw new Error('Review the SQLite web pool upstream');
+const pooled = unpatched.replaceAll(open, opens).replace(empty, short) + warm;
 if (pooled !== poolSource) fs.writeFileSync(pool, pooled);
 
 // A page kept in the back/forward cache keeps its worker, and the pool keeps every save file's OPFS
