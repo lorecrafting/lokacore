@@ -1,6 +1,8 @@
 // The sentence as Build draws and writes it (author/build/sentence.tsx, sentencepick.tsx) on rules, conditions
 // and a conversation's steps; the words themselves are kernel/ts/test/say.test.ts's.
-// mutate-covers: author/build/sentence.tsx author/build/condition.tsx author/build/sentencepick.tsx
+// mutate-covers: author/build/sentence.tsx
+// mutate-covers: author/build/condition.tsx
+// mutate-covers: author/build/sentencepick.tsx
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -215,6 +217,29 @@ test('a group two deep folds to its first line and a count', async () => {
   assert.ok(!s.said(['when']).includes('it is dark here'));
   await s.press(WORDS.more(2));
   assert.ok(s.said(['when']).includes('it is dark here'));
+});
+
+// Breaks: a conversation's step offering whose fact it sets, which its compiler refuses (steps.ex @ops).
+test('a step offers only the parts its place takes', async () => {
+  const steps = [{ op: 'fact.adjust', fact: 'debt', amount: 1 }];
+  const parts = async (kind: string, doc: object, folds: unknown[][]) => {
+    const s = await opened(kind, doc);
+    for (const p of folds) {
+      const fold = s.shown().find((x) => x.key === `fold ${s.file}:${JSON.stringify(p)}`);
+      if (!s.said([...p, 'c']) && fold) (fold.props.onPress(), await settle());
+    }
+    await s.press('add');
+    return s
+      .shown()
+      .filter((x) => String(x.key).startsWith('part '))
+      .map((x) => String(x.key).slice(5));
+  };
+  assert.deepEqual((await parts('reactions', { on: { event: 'clock_hour' }, steps }, [])).sort(), [
+    'item',
+    'npc',
+    'with',
+  ]);
+  assert.deepEqual(await parts('dialogues', { choices: { c: { steps } } }, [['choices']]), []);
 });
 
 // Breaks: a second scope written beside the first (the compiler refuses both), or as a second write.

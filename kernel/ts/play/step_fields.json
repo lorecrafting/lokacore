@@ -1,0 +1,15 @@
+{
+  "build": {
+    "action": ["direction", "structure"]
+  },
+  "fact.adjust": {
+    "choice": ["amount", "fact"]
+  },
+  "fact.assign": {
+    "action": ["fact", "value"],
+    "choice": ["fact", "value"]
+  },
+  "status.apply": {
+    "action": ["npc", "status"]
+  }
+}

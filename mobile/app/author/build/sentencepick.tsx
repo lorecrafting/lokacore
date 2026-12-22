@@ -3,7 +3,7 @@
 import { Text, TextInput, View } from 'react-native';
 import { branchOf, pickKind } from '../../../../kernel/ts/play/card.ts';
 import { picked, shapeOf } from '../../../../kernel/ts/play/generic.ts';
-import { offered, waits } from '../../../../kernel/ts/play/rules.ts';
+import { offered, takes, waits } from '../../../../kernel/ts/play/rules.ts';
 import {
   GROUPS,
   OPEN,
@@ -111,9 +111,10 @@ function start(l: Leaf, j: number) {
   return { ...(need && extra), ...v, ...(at && { room: at }) };
 }
 
+const kindOf = (l: Leaf) => (l.at.kind ?? '').replace(/s$/, ''); // the file's dir is its node kind plural (`reactions`)
 /** The branches the compiler takes at `l` that hold `asked`, by group; the present one always may stand. */
 function offers(l: Leaf, asked: string) {
-  const dir = (l.at.kind ?? '').replace(/s$/, ''); // the file's dir is its node kind plural (`reactions`)
+  const dir = kindOf(l);
   const now = branchOf(l.branches, l.v);
   const tags = l.branches.map((b) => {
     const p = b.properties as Record<string, { const?: unknown }>;
@@ -266,6 +267,7 @@ export function absent(l: Leaf, pieces: Piece[]) {
   const said = (f: string) => pieces.some((p) => p.field === f) || OPEN[tagOf(l.v)]?.includes(f);
   return Object.keys(props)
     .filter((f) => f !== 'op' && f !== 'event' && l.v[f] === undefined && !said(f))
+    .filter((f) => l.kind !== 'then' || takes(tagOf(l.v), f, kindOf(l)))
     .filter((f) => !(tagOf(l.v) === 'status.apply' && f === 'tag' && !l.v.co_present))
     .map((f) =>
       act(

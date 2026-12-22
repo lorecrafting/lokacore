@@ -85,6 +85,12 @@ defmodule Loka.ContentStepsTest do
              Steps.contexts()
   end
 
+  # Breaks: Build's copy of the fields a context runs drifts, so a conversation's step offers a part it refuses.
+  test "the editor's step fields are the compiler's" do
+    assert "kernel/ts/play/step_fields.json" |> File.read!() |> Jason.decode!() ==
+             Steps.fields()
+  end
+
   # Breaks: Build's copy of the steps a delayed rule refuses drifts from Waits', so its picker offers one
   # after a wait that does not compile.
   test "the editor's steps bound to their event are the compiler's" do

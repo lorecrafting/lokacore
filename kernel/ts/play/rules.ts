@@ -1,6 +1,7 @@
 // The Rules block's tables (docs/rnd/gui-editor-design-2026-11-04.md §4.5); its logic is card.ts.
 import EVENT_BOUND from './event_bound.json' with { type: 'json' };
 import STEP_CONTEXTS from './step_contexts.json' with { type: 'json' };
+import STEP_FIELDS from './step_fields.json' with { type: 'json' };
 
 // a field named other than its kind (content/leaf_refs.ex: a policy's or step's `with`, `plan`;
 // content/reactions.ex:36: a trigger's filters; the quest schema's descriptions: an expedition's,
@@ -63,3 +64,9 @@ export function offered(b: { properties?: { op?: { const?: unknown } } }, kind: 
 
 /** Whether a rule that runs later (its `after`, or a `wait` before the step) may take step `op` (content/waits.ex). */
 export const waits = (op: string) => !EVENT_BOUND.includes(op);
+
+/** Whether step `op` takes `field` on a `kind` node: a context may run a step only in part (content/steps.ex). */
+export function takes(op: string, field: string, kind: string) {
+  const some = (STEP_FIELDS as Record<string, Record<string, string[]>>)[op]?.[CONTEXT[kind] ?? ''];
+  return !some || some.includes(field);
+}
