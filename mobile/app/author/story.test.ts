@@ -112,8 +112,9 @@ const outline = {
 };
 let posts: [string, any][] = [];
 let id = 0;
+let answer: [number, unknown] | undefined; // a write's, when not taken
 const api = async (path: string, sent?: object): Promise<[number, any]> => {
-  if (sent) return (posts.push([path, sent]), [200, { id: ++id }]);
+  if (sent) return (posts.push([path, sent]), answer ?? [200, { id: ++id }]);
   if (path === '/story') return [200, story];
   return path === '/source?file=outline.json'
     ? [200, { bytes: JSON.stringify(outline), sha256: 'S' }]
@@ -438,6 +439,22 @@ test('a refused Remove keeps the part picked and its typed title', async () => {
     roomedit.tell(''); // clear the refusal for the tests after
     await settle();
   }
+});
+
+// Breaks: a typed title kept apart from the sheets' drafts, which a reload brings back (formwrite.ts), lost
+// to a refused Retitle, or left after one that went through.
+test('a typed title is kept with the sheets’ drafts until Retitle writes it', async () => {
+  const { drafts } = await import('./build/formwrite.ts');
+  const kept = () => [...drafts.values()].includes('The cellar');
+  if (!sheet().some((e) => e.props?.accessibilityLabel === 'title')) await press('Part 2');
+  type('title', 'The cellar');
+  assert.ok(kept(), 'a reload loses the title');
+  answer = [409, 'changed on disk'];
+  await press('Retitle');
+  assert.ok(kept(), 'a refused Retitle dropped the title');
+  answer = undefined;
+  await press('Retitle');
+  assert.ok(!kept(), 'a written title is still kept');
 });
 
 test('Seeds, opened, offers no Retitle or Remove', async () => {

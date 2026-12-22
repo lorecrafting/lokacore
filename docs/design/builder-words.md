@@ -161,6 +161,9 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 
 ## Added
 
+- `linedraft.ts` `unsaved` (loka-hcnlh.178): `<key>: not saved. Open the line for your words.`, on the
+  strip for a line whose field closed with its typed words unsaved. Rule: [Book UI, Edit in place and
+  Build: Undo, Checks, keep my place](../system/book-ui.md#author-mode-dev-only).
 - `form.tsx` `fields`, `mechanics` (loka-hcnlh.157, audit F4.7): `Fields` and `Mechanics`, the two
   headed groups of the root's one `Add…`, replacing the separate `Add mechanic…` list. Rule:
   [Book UI, Build: the generic sheet](../system/book-ui.md#author-mode-dev-only).

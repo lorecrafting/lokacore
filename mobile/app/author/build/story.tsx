@@ -1,4 +1,4 @@
-// size: allow 340, the rows, their part and beat edits and the sheets share the tab's drafts and pick (Add beat's next number too)
+// size: allow 345, the rows, their part and beat edits and the sheets share the tab's drafts and pick (Add beat's next number too)
 // The notebook's Story tab (design §4.8, slice 5.4b): the Story list (kernel/ts/play/storylist.ts `rows`)
 // as rows. A node row has Go there, Sheet, Trace, Consequences and Flow (flow.tsx); Add part starts the outline or adds a
 // part; a part adds a beat, is retitled and removed; a beat binds, retitles, is removed and shows Knowledge. Trace, Consequences, Knowledge, Facts and Pacing are sheets.
@@ -11,6 +11,7 @@ import { knowledge, pacing } from '../../../../kernel/ts/play/storyknow.ts';
 import { size } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
+import { drafts } from './formwrite.ts';
 import { known } from './room.tsx';
 import { ed, inRow, refusal, row, run } from './roomedit.tsx';
 import { act, sheets } from './sheet.tsx';
@@ -50,7 +51,6 @@ let st: L.ListState = L.LIST; // the parts and beats opened or shut
 let picked: string | undefined; // the row whose actions show under it
 let binding: string | undefined; // the beat whose Bind… fold is open
 const numbers = new Map<string, string>(); // a part's new beat number, as typed
-const titles = new Map<string, string>(); // a beat's new title, as typed
 let go = (_room: string) => {};
 
 const column = { ...row, flexDirection: 'column', alignItems: 'flex-start' } as const; // mutate-skip: layout; padded as a row, one line each
@@ -84,10 +84,14 @@ const marks = (r: L.Row) =>
         r.todo ? WORDS.unwritten(r.todo) : '',
         r.unreached ? WORDS.unreached : '',
       ];
+const title = (id: string) => `title:${id}`; // a beat's or part's typed title, kept with the sheets' drafts
+/** One gesture that is done with the title typed for `id`; refused, the title stays. */
+const titled = (id: string, write: () => Promise<unknown>) =>
+  void run(write).then((wrote) => wrote && drafts.delete(title(id)));
 const TWO = { flex: 0, width: size.touch }; // mutate-skip: layout; two digits, as Schedule's hour field
 const field = (
   label: string,
-  drafts: Map<string, string>,
+  typed: Map<string, string>,
   id: string,
   shown?: string,
   width: object = { flex: 1 }, // mutate-skip: layout
@@ -97,8 +101,8 @@ const field = (
     accessibilityLabel={label}
     placeholder={label}
     placeholderTextColor={ink('dim')}
-    defaultValue={drafts.get(id) ?? shown}
-    onChangeText={(v) => void drafts.set(id, v)}
+    defaultValue={typed.get(id) ?? shown}
+    onChangeText={(v) => void typed.set(id, v)}
     style={{ ...inRow, ...width, ...RULED }} // mutate-skip: layout; ruled as the Room sheet's Move field
   />
 );
@@ -145,12 +149,11 @@ function beatActs(r: L.Row, s: L.Story) {
   };
   return [
     <View key="edit" style={row}>
-      {field(WORDS.title, titles, r.id, r.label)}
-      {act(
-        WORDS.retitle,
-        () => void run(() => ed.titleBeat(part, r.n!, titles.get(r.id) ?? r.label)),
+      {field(WORDS.title, drafts, title(r.id), r.label)}
+      {act(WORDS.retitle, () =>
+        titled(r.id, () => ed.titleBeat(part, r.n!, drafts.get(title(r.id)) ?? r.label)),
       )}
-      {act(WORDS.remove, () => void run(() => ed.dropBeat(part, r.n!)))}
+      {act(WORDS.remove, () => titled(r.id, () => ed.dropBeat(part, r.n!)))}
       {act(WORDS.knowledge, () => known.open(`knowledge:${r.n}`))}
       {act(WORDS.binds, fold, binding === r.id)}
     </View>,
@@ -176,16 +179,14 @@ function partActs(r: L.Row, s: L.Story) {
     picked = undefined;
     // every later part takes the next lower id: drop the part-keyed drafts rather than shift them
     // ponytail: open/shut folds keep their ids (looks only); shift them if authors notice
-    [titles, numbers].forEach((m) =>
-      [...m.keys()].filter((k) => k.startsWith('part:')).forEach((k) => m.delete(k)),
-    );
+    numbers.clear();
+    [...drafts.keys()].filter((k) => k.startsWith(title('part:'))).forEach((k) => drafts.delete(k));
   };
   return [
     <View key="edit" style={row}>
-      {field(WORDS.title, titles, r.id, shown)}
-      {act(
-        WORDS.retitle,
-        () => void run(() => ed.titlePart(part, titles.get(r.id) ?? shown ?? '')),
+      {field(WORDS.title, drafts, title(r.id), shown)}
+      {act(WORDS.retitle, () =>
+        titled(r.id, () => ed.titlePart(part, drafts.get(title(r.id)) ?? shown ?? '')),
       )}
       {act(WORDS.remove, () => void run(drop))}
     </View>,

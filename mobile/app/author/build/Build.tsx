@@ -6,7 +6,7 @@ import type { Message } from '../live.ts';
 import type { Step } from '../place.ts';
 import { install as seam } from './seam.ts';
 import { paletteWith } from './palette.tsx';
-import { changed, heard as told, shut, type Hooks, type Wrote } from './field.tsx';
+import { changed, heard as told, leftUnsaved, shut, type Hooks, type Wrote } from './field.tsx';
 import {
   badge,
   cleared,
@@ -275,6 +275,7 @@ export function Strip({ children }: { children: ReactNode }) {
         {stopped ? warn(stopped) : null}
         {notBack ? act(WORDS.source, openBack) : null}
         {strip.note ? warn(strip.note) : null}
+        {leftUnsaved() ? warn(leftUnsaved()) : null}
       </View>
       <Notice placed={placed} room={builder.room} />
       <View

@@ -936,6 +936,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   inserted, a pasted break or tab is a space, unchanged words write nothing, an empty field stays
   open saying `Empty. Write ~ to leave it unwritten.`, on a fine pointer followed by ` Esc cancels.`
   (the note stands in the caption's place; on touch the Cancel act stays under it).
+  What is typed is kept by line until it is saved or cancelled (loka-hcnlh.178): a refused or unsent
+  save, a tap on another line, a sheet and a reload (on web, for the browser session) lose none of it,
+  and opening the line again shows it. A save, Esc, Cancel, Take theirs or the line's own words typed
+  back clear it. If the line's words have changed since, opening it asks Changed on disk's question.
 - **Confirming.** The new words show at once; nothing marks the line while the compile runs. A
   refused compile marks the line unconfirmed (accessible name adds `unconfirmed`) until a good
   compile.
@@ -999,7 +1003,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 - **Build: Undo, Checks, keep my place** (slice 1.4, [builder mode §4.1, §5](../rnd/in-game-builder-mode-2026-11-19.md)).
   The strip wraps to more rows when its items do not fit; Build, `Add`, `Notebook`, `Map` and
   `Checks N` fit one row on a 390-wide phone (audit F2.4), always first and in this order; a status, Undo,
-  a replay note or `Playing the last good build` comes after them, so it wraps the strip and moves none; looks:
+  a replay note, `Playing the last good build` or a line left unsaved comes after them, so it wraps the
+  strip and moves none. The last names the first line whose typed words are kept while its field is
+  closed, by its key, Build on or off: `<key>: not saved. Open the line for your words.` Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Undo** (loka-hcnlh.132). After each saved Build write a button `Undo <what>` shows on the strip
     until the next write (which takes it over) or leaving Build; `<what>` names the write
@@ -1248,7 +1254,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `Bind <short>` per short ref. A part offers a title field with `Retitle` (empty removes the
     title) and `Remove` (its beats with it). `Add part` follows `Pacing`: it appends an untitled
     part, or with no outline asks /new for the starter; it is hidden while the last compile
-    refused outline.json. Each edit is one gesture with one Undo. Facts, Pacing, Trace,
+    refused outline.json. Each edit is one gesture with one Undo. A typed title is kept as a sheet's
+    typed values are until its Retitle or Remove is written. Facts, Pacing, Trace,
     Consequences and Knowledge open as sheets.
     - **No story yet.** Until a story arrives, or while the compile is refused, the tab shows the
       refusal line (if any) and one plain line saying there is no story yet, never a blank tab.

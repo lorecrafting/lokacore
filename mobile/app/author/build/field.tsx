@@ -1,4 +1,4 @@
-// size: allow 360, the walk's lines and the double-click's field share the field's module state
+// size: allow 385, the walk's lines, the double-click's field and the draft a line keeps share the field's module state
 // Build's in-place field (docs/system/book-ui.md#author-mode; slice 1.3 of
 // docs/rnd/in-game-builder-mode-2026-11-19.md §7): in Build a tap on a description's plain words
 // opens a field on that line, through the Book seam; outside Build a double-click does (page.ts). A
@@ -14,13 +14,16 @@ import { noFieldNote, oneLine, saving, unwritten } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { BLANK, CAPTION, CHOICE, FIELD, GHOST, MARKED, NOTE, WORDS } from './fieldstyle.ts';
 import { EDITS, flat, keyOf, keysOf, LABEL, nameKey } from './linekey.ts';
+import { dropLine, keepLine, keptLine, unsaved } from './linedraft.ts';
 import { lineOf, PAGE, pressed, rows, withLine } from './pagelines.tsx';
 import { roomLine } from './given.ts';
+import { strip } from './source.ts';
 
 type Props = ComponentProps<typeof Text>;
 type At = { file: string; line: number; was: string; words: string; scene?: true }; // scene: a `.scene` choice line
 type Field = {
   key: string;
+  id?: string; // its line's: the key, and a many-line page's line
   at?: At;
   draft: string;
   note?: string;
@@ -201,16 +204,30 @@ async function edit(h: Hooks, key: string, i = 0) {
     )
     .catch(down)
     .finally(() => (busy = false));
-  field =
+  const kept = status === 200 ? keptLine(its, at.words) : undefined;
+  const f: Field = (field =
     status === 200
-      ? { key, at, draft: unwritten(at.words) ? '' : at.words, tall, i }
+      ? {
+          key,
+          id: its,
+          at: kept ? { ...at, words: kept.over } : at, // until Keep mine, still typed over those
+          draft: kept?.typed ?? (unwritten(at.words) ? '' : at.words),
+          tall,
+          i,
+        }
       : {
           key,
           draft: '',
           note: status ? noFieldNote(key, typeof at === 'string' ? at : undefined) : at,
-        };
-  h.redraw();
+        });
+  if (kept && kept.over !== at.words) conflict(h, f, [200, at]);
+  draw(h);
 }
+let named: string | undefined; // the strip's words for a line left unsaved, as it drew them last
+/** The Book, and the strip where the line it names is another now. */
+const draw = (h: Hooks) => (h.redraw(), named !== leftUnsaved() && strip.redraw());
+/** The strip's words for a line left with what was typed in it unsaved. */
+export const leftUnsaved = () => (named = unsaved(field?.id));
 /** A double-click outside Build (page.ts) on line `i` of the Text drawing `shown`: its field. */
 export function opens(shown: string, i = 0) {
   const h = hooks;
@@ -218,7 +235,7 @@ export function opens(shown: string, i = 0) {
   if (keysOf(h, shown).length > 1) {
     // words two keys draw alike: opening one would write the other's line, so say why none opens
     field = { key: '', shown, draft: '', note: noFieldNote(undefined) };
-    h.redraw();
+    draw(h);
     return true;
   }
   const key = keyOf(h, shown);
@@ -249,13 +266,15 @@ export function changed(files: { file: string }[] = []) {
   if (!h || !f?.at || f.choices || busy || !files.some((c) => c.file === f.at!.file)) return;
   void theirs(h, f).then((t) => field === f && t[1]?.was !== f.at!.was && conflict(h, f, t));
 }
-/** Build turned on or off: no field stays open, and the Book redraws its lines. */
+/** Build turned on or off: no field stays open, and the Book redraws its lines. What is typed is kept. */
 export const shut = () => hooks && close(hooks);
 function close(h: Hooks) {
   field = undefined;
   h.commit();
-  h.redraw();
+  draw(h);
 }
+/** The field closed with nothing to keep: saved, or cancelled. */
+const done = (h: Hooks, f: Field) => (dropLine(f.id!), close(h));
 function say(h: Hooks, f: Field, note: string, choices?: Field['choices']) {
   Object.assign(f, { note, choices });
   h.redraw();
@@ -266,7 +285,7 @@ async function save(h: Hooks, f: Field) {
   const draft = oneLine(f.draft);
   // ruling 9: an unwritten line left empty stays `~`
   const choice = unwritten(at.words) && !draft.trim() ? 'unchanged' : saving(draft, at.words);
-  if (choice === 'unchanged') return close(h);
+  if (choice === 'unchanged') return done(h, f);
   if (choice === 'empty')
     return say(h, f, `Empty. Write ~ to leave it unwritten.${coarse() ? '' : ' Esc cancels.'}`);
   const page = (line: string) => withLine(f.key, h.said.get(f.key), f.i, line); // shown at once
@@ -283,9 +302,11 @@ async function save(h: Hooks, f: Field) {
     )
     .catch(down)
     .finally(() => (busy = false));
-  if (status === 200)
+  if (status === 200) {
+    dropLine(f.id!); // first: `wrote` draws the strip
     h.wrote({ id: answer.id, key: f.key, words: page(at.words) ?? at.words, file });
-  if (field !== f) return; // closed (Esc) while it saved
+  }
+  if (field !== f) return; // closed (Esc, a sheet) while it saved
   if (status === 200) return close(h); // the server sends the new words at once (kernel/ts/play/told.ts)
   if (status !== 409)
     return say(h, f, typeof answer === 'string' ? answer : `Not saved (${status}).`);
@@ -304,7 +325,7 @@ function conflict(h: Hooks, f: Field, [got, now]: [number, At | undefined]) {
     ]);
   say(h, f, `Changed on disk since you opened it. ${now.words}`, [
     ['Keep mine', () => ((f.at = now), (f.choices = undefined), void save(h, f))],
-    ['Take theirs', () => close(h)],
+    ['Take theirs', () => done(h, f)],
   ]);
 }
 
@@ -321,12 +342,12 @@ function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
       placeholder={`Unwritten: ${name}`}
       accessibilityLabel={name}
       onFocus={h.focus}
-      onChangeText={(d) => void (f.draft = d)}
+      onChangeText={(d) => (keepLine(f.id!, at.words, d), void (f.draft = d))}
       onSubmitEditing={() => void save(h, f)}
       onBlur={() => (h.commit(), void save(h, f))} // the Hold lasts while it has focus
       onKeyPress={(e) => {
         const k = e.nativeEvent as { key: string; shiftKey?: boolean };
-        if (k.key === 'Escape') close(h);
+        if (k.key === 'Escape') done(h, f);
         if (k.key === 'Enter' && k.shiftKey) e.preventDefault(); // one line
       }}
       style={[p.style, FIELD, { height: f.tall }]}
@@ -355,6 +376,6 @@ const acts = (h: Hooks, f: Field): NonNullable<Field['choices']> =>
   (coarse()
     ? [
         [WORDS.save, () => void save(h, f)],
-        [WORDS.cancel, () => close(h)],
+        [WORDS.cancel, () => done(h, f)],
       ]
     : []);
