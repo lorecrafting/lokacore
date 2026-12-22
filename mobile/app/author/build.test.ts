@@ -1,4 +1,4 @@
-// size: allow 610, the strip, sheets, Checks count, timing and keep-my-place cases share one mocked Build module state
+// size: allow 612, the strip, sheets, Checks count, timing and keep-my-place cases share one mocked Build module state
 // Build mode (docs/system/book-ui.md#author-mode; slice 1.2): the toggle leaves the game alone,
 // and the builder state a compile's reload restores. The auto-hold: hold.test.ts.
 import assert from 'node:assert/strict';
@@ -153,9 +153,11 @@ test('a reload brings back the open sheet, scrolled where it was, its source fil
   to = undefined;
   drawn.props.onContentSizeChange(); // the body's rows arrive, still unscrolled (loka-hcnlh.103)
   assert.deepEqual(to, { y: 120, animated: false }, 'rows loaded later are not scrolled to');
-  // Break: a restore cut short by a part-loaded body taken for the author's scroll (loka-hcnlh.172)
-  drawn.props.onScroll({ nativeEvent: { contentOffset: { y: 0 } } });
+  drawn.props.onScroll({ nativeEvent: { contentOffset: { y: 0 } } }); // cut short by a part-loaded body
   assert.equal(saved, undefined, 'the place overwritten');
+  to = undefined;
+  drawn.props.onLayout(); // Break: a sheet shrinking to half height over a whole body stays at its top
+  assert.deepEqual(to, { y: 120, animated: false });
   drawn.props.onWheel();
   drawn.props.onScroll({ nativeEvent: { contentOffset: { y: 20 } } }); // up, past the restore
   assert.deepEqual(saved, { on: true, sheets: ['stand-in'], scroll: 20 });

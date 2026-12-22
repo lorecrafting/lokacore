@@ -1,13 +1,13 @@
 // npm run test:world (loka-hcnlh.129), the 6.7 gate: from a blank world, authored through Build only
 // (no panel, no file write), played and reloaded. The cases share one page and run in order.
-// size: allow 353, the gate's cases share one page, run in order and share its helpers
+// size: allow 358, the gate's cases share one page, run in order and share its helpers
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Page } from 'playwright';
 import { LABEL } from '../book/labels.ts';
-import { book, cart, chipped, LONG, sheet, undo, wrote } from './builder.ts';
+import { book, cart, chipped, LONG, quiet, sheet, undo, wrote } from './builder.ts';
 
 const world = join(dirname(cart), 'yard'); // New blank world makes it beside the harness's copy
 const yard = (rel: string) => JSON.parse(readFileSync(join(world, rel), 'utf8'));
@@ -134,7 +134,9 @@ test('a lock lands whole with its key, compiles, and Undo takes all of it back',
     'Undo took the lock back',
   );
   // the page too: its key is gone from the room, though this build came while the page loaded the last
-  await button('Unwritten name, open').waitFor({ state: 'hidden', timeout: 30_000 });
+  await quiet();
+  await button('Edit start').waitFor();
+  await button('Unwritten name, open').waitFor({ state: 'hidden' });
   await shut();
 });
 
@@ -147,7 +149,10 @@ test("the room's words are written in place", CASE, async () => {
     () => yard('rooms/start.json').description.prose === 'A bare yard.',
     'the words',
   );
-  await p.getByText('A bare yard.').waitFor();
+  await p
+    .getByText('A bare yard.')
+    .waitFor()
+    .catch(async () => assert.fail(`not drawn: ${await p.evaluate('document.body.innerHTML')}`));
 });
 
 const talk = 'dialogues/dialogue_1.json';

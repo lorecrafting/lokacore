@@ -222,6 +222,11 @@ const placeHooks = (game: Opened, latest: { current: Tools }) => ({
     if (fresh && fresh !== before) askCheat(fresh, { op: 'go_to_room', room }); // a refused start over stays put
   },
 });
+const follow = behind(
+  chapter.sha256,
+  () => location.reload(),
+  () => sessionStorage,
+);
 /** Runs Build's place hooks, clicked lines and live overlay for `game` while mounted; App calls it only in the author preview. */
 export function useAuthorPanel(tools: Tools, game: Opened | undefined) {
   const latest = useRef(tools); // App's closures change per render; the hooks live per game
@@ -232,7 +237,6 @@ export function useAuthorPanel(tools: Tools, game: Opened | undefined) {
     // Bindings are per page: a wording drawn here must not cost a later page its field.
     const unsubscribe = game.subscribe((u) => (nextPage(seen), build?.updated(u)));
     redrawBook = () => latest.current.redraw({});
-    const follow = behind(chapter.sha256, () => location.reload(), sessionStorage);
     const unlisten = listen((message) => (heard(message), follow(message), redrawBook())); // a text overlay redraws in place
     const stop = build?.start();
     build?.place(placeHooks(game, latest));

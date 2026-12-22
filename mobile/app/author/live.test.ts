@@ -4,33 +4,38 @@ import { test } from 'node:test';
 import { hold } from './build/hold.ts';
 import { behind } from './live.ts';
 
-const page = (tried = new Map<string, string>()) => {
-  const due: (() => void)[] = [];
+const page = (mine = 'a', tried = new Map<string, string>()) => {
+  const due: [() => void, number][] = [];
   let reloads = 0;
   const store = {
     getItem: (k: string) => tried.get(k) ?? null,
     setItem: (k: string, v: string) => void tried.set(k, v),
   };
-  const hear = behind('a', () => reloads++, store, (f) => due.push(f)); // prettier-ignore
-  const wait = () => due.splice(0).forEach((f) => f());
+  const later = (f: () => void, ms: number) => due.push([f, ms]);
+  const hear = behind(mine, () => reloads++, () => store, later); // prettier-ignore
+  /** Runs what is due; its waits. */
+  const wait = () => due.splice(0).map(([f, ms]) => (f(), ms));
   return { hear, wait, reloads: () => reloads };
 };
 
-// Breaks: the Book playing an old build for good once Metro's socket has closed.
-test('a page still on another artifact reloads, once for each', () => {
+// Breaks: the Book playing an old build for good once Metro's socket has closed; a preview still serving
+// the old one reloaded without rest; an Undo back to a build once tried for never followed again.
+test('a page on another artifact than the stream names reloads, each try later', () => {
   const tried = new Map<string, string>();
-  const p = page(tried);
+  const p = page('a', tried);
   p.hear({ sha256: 'a' });
   p.hear({});
-  p.wait();
-  assert.equal(p.reloads(), 0, 'its own artifact, or none named');
-  p.hear({ sha256: 'b' });
-  p.wait();
-  assert.equal(p.reloads(), 1);
-  const again = page(tried); // the preview still served `a`
+  assert.deepEqual([p.wait(), p.reloads()], [[], 0], 'its own artifact, or none named');
+  for (const ms of [1000, 2000, 4000]) {
+    const old = page('a', tried); // the preview still serves `a`
+    old.hear({ sha256: 'b' });
+    old.hear({ sha256: 'b' });
+    assert.deepEqual([old.wait(), old.reloads()], [[ms], 1]);
+  }
+  page('b', tried).hear({ sha256: 'b' }); // caught up
+  const again = page('a', tried);
   again.hear({ sha256: 'b' });
-  again.wait();
-  assert.equal(again.reloads(), 0, 'no loop');
+  assert.deepEqual([again.wait(), again.reloads()], [[1000], 1]);
 });
 
 // Breaks: that reload cutting words being typed, or coming after an Undo back to the page's own build.
