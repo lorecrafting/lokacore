@@ -18,16 +18,9 @@ and not repeated here.
 
 - Beads may include concrete, evidence-linked audit follow-up tasks alongside the slices; the PM owns tracker writes and reviewed merges own closure ([record](../decisions/owner-decision-beads-audit-followups-2026-10-06.md)).
 
-- D1 uses a conserved paid outbound ferry, a free return and owned-corpse fare
-  waiver; Sedge teaches swim immediately for free while the Chapel remains the
-  death destination ([PM adoption](../decisions/pm-decision-d1-ferry-isle-2026-10-05.md)).
 
-- B7 uses the public well and two finite Peg waterskins for mass-accounted Fill/Pour/Drink, without a passive need or resource benefit ([PM adoption](../decisions/pm-decision-b7-well-waterskin-2026-10-05.md)).
 
-- B1 uses the delegated [chapter calendar/status selection](../decisions/pm-decision-b1-calendar-status-2026-10-05.md): cartridge time units and sky phases drive confirmed Book/CLI status; deadline effects follow in B2.
 
-- B3 Peg's shop starts with a finite four-item authored shelf, exact conserved penny exchange,
-  same-ID buyback and no restock ([PM adoption](../decisions/pm-decision-b3-pegs-shop-2026-10-05.md)).
 
 - Only authored receptacles can hold items ([record](../decisions/owner-decision-container-eligibility-2026-10-05.md)).
 
@@ -69,15 +62,11 @@ and not repeated here.
 - Realm seams: new rules read the actor from the command, new jobs store their owner, and no new row adds a single-player assumption ([record](../decisions/owner-decision-realm-seams-2026-10-13.md)).
 - Every new toolbox mechanic is opt-in by a cartridge field; Chapter 1 and the seeded corpus stay
   unchanged. The toolbox is ranked vocabulary first ([record](../decisions/owner-decision-toolbox-rerank-2026-10-09.md)).
-- Close C1 after its reviewed checklist and merges under the owner's Simulator acceptance; deferred UI work remains tracked at the next UI checkpoint ([record](../decisions/owner-decision-c1-gate-ui-deferral-2026-10-03.md)).
 
-- The development sampler chapel approach follows the [delegated PM content selection](../decisions/pm-decision-sampler-shrine-approach-2026-10-04.md).
 - NPC dialogue/actions use a stable scrolling history with bottom-anchored offered controls; NPC/items use Leave and ordinary confirmed Take returns to World with named pickup narration; the status entry opens Contents with the five existing sections ([record](../decisions/owner-decision-c1-dialogue-contents-polish-2026-10-03.md)).
 - Confirmed Take from a corpse's Contents stays on that corpse detail with Back to World and one local pickup line ([record](../decisions/owner-decision-corpse-loot-take-detail-2026-10-06.md)).
 - C1 room output stays focused; NPCs open full details, section detail returns say Back to World, and position changes open only from the room status label ([record](../decisions/owner-decision-c1-playtest-polish-2026-10-03.md)).
 
-- The sampler reuses existing UI labels and default band settings for its approved content-owned phrase/tone acceptance ([PM repair](../decisions/pm-decision-sampler-bands-2026-10-03.md)); descriptions, action text and other in-game copy are now PM-delegated without per-batch owner approval ([superseding decision](../decisions/owner-decision-copy-delegation-2026-10-04.md)).
-- Sampler identity and complete prose follow the [owner delegation and PM selections](../decisions/owner-decision-sampler-batch-2026-10-03.md).
 
 - World time continues during dialogue, menus and cutscenes; reading-speed fairness needs intentional timed choices and protection or an escape option while controls are restricted ([record](../decisions/owner-decision-reading-time-2026-10-03.md)).
 - The first release bundles its chapter; downloadable story content waits for the pre-launch
@@ -196,7 +185,7 @@ and not repeated here.
 
 - E1 credits an `any` child only when it evaluates true at the accepted action and never credits a negated guard for staying false; an unfireable guard closes only by a reviewed disposition reported apart from witnessed paths ([owner decision](../decisions/owner-decision-e1-branch-evidence-2026-10-07.md)).
 
-- Web stays active through game completion: C2 has focused fresh Book proof, browser fatal/Restart remains due by the E3 browser walk, and the preserved terminal save has twice-reopened evidence after the separate Web fix; native verification follows the existing pause ([record](../decisions/owner-decision-c2-staged-browser-proof-2026-10-05.md)).
+- Web stays active through game completion; native verification follows the existing pause ([record](../decisions/owner-decision-c2-staged-browser-proof-2026-10-05.md)).
 
 - Update canonical Book interaction rules in the same mechanic slice that changes them, reuse the component language, and fix obvious navigation/UI correctness defects before that slice completes; use E3 for the larger visual consistency pass ([owner decision](../decisions/owner-decision-book-ui-as-you-build-2026-10-05.md)).
 
@@ -209,7 +198,7 @@ and not repeated here.
 - Status reports to the owner are in ASD-STE100; design choices and risks in plain English (owner 2026-10-07).
 - Beads: short reads (`| head -5`), quiet writes (`br -q`), notes of one or two lines; mark `in_progress` when work starts (owner 2026-10-08).
 - Browser automation uses the local `browser-use` skill (`bu.sh`); Claude in Chrome is denied in settings (owner 2026-10-21).
-- Lean default: one session works directly, independent review only for an engine change, HANDOFF once per session ([record](../decisions/owner-decision-lean-workflow-2026-10-31.md), 2026-10-31).
+- Lean default: one session works directly, independent review only for an engine change or Build behavior, HANDOFF once per session ([record](../decisions/owner-decision-lean-workflow-2026-10-31.md), 2026-10-31).
 - Agent caps (the single home): at most 5 agents at once (owner 2026-11-05, up from 3), of them at most two developers, on non-overlapping slices (owner 2026-11-25), at most 3 running tests, and no spawn while the 5-minute load is 8 or more, or the 1-minute load 12 or more (`bin/agent_load_gate.sh`; owner 2026-10-10; averaging, loka-zzgsf, 2026-12-09).
 - Budget: the weekly allowance resets Wednesdays 05:00 HST; near the cap, keep to 1 or 2 agents (2026-10-13).
 - The session's judgement: lanes, batching, which roles to use, whether to spawn and which model each agent gets; the owner's reserved decisions, independent review where required, the gates and the machine's hazards stay fixed ([third pass](../decisions/owner-decision-harness-unhobble-2026-12-09.md#third-pass-same-day), 2026-12-09).
@@ -256,7 +245,6 @@ The workflow itself is [WORKFLOW.md](../WORKFLOW.md); these records are its sour
 
 - Latest Book UI polish supersedes the earlier fixed viewport-bottom NPC dock, pending-choice-preserving Leave and position detail page; follow [Book UI](book-ui.md) and the [new record](../decisions/owner-decision-c1-journal-position-polish-2026-10-03.md). Description projection is coordinated separately; no invented player presence or description keys.
 
-- PM decision under mechanics delegation: [first cellar encounter](../decisions/pm-decision-first-encounter-2026-10-03.md), installed through M5/M6; new combat equations are not silently inherited from draft PR #136.
 
 - PM reconciliation under mechanics delegation: [current Legend/M mechanics and chapter selections](../decisions/pm-decision-legend-mechanics-reconciliation-2026-10-04.md); original owner records and provisional alternatives remain dated history.
 
@@ -265,15 +253,12 @@ The workflow itself is [WORKFLOW.md](../WORKFLOW.md); these records are its sour
 - Current [mobile pause](../decisions/owner-decision-web-first-mobile-pause-2026-10-05.md): no Android/iOS development, builds or verification until the owner resumes it; retain the Node TypeScript game simulator as an engine correctness check. These resume with native work: [agent-device UI walks](../archive/decisions/owner-decision-agent-device-2026-10-01.md), [iPhone 11 at gates](../decisions/owner-decision-simulator-device-rows-2026-10-02.md), [simulator-first validation](../decisions/owner-decision-simulator-first-validation-2026-10-04.md).
 
 - Carrying admission follows the [M3-A PM selection](../decisions/pm-decision-m3-a-carrying-ceiling-2026-10-04.md) under mechanics delegation.
-- First live fight narration and the corrected brass-key room line use the [owner-approved seven-line copy batch](../decisions/owner-decision-m6-a-combat-copy-2026-10-04.md).
 - Combat uses its own Book page like dialogue, following the [owner combat-page decision](../decisions/owner-decision-m6-a-combat-pane-2026-10-04.md) and [active Book interaction contract](book-ui.md#live-combat-response-m6-a).
 - Flee takes no player direction and chooses a legal exit through the [owner-approved random-Flee rule](../decisions/owner-decision-m6-a-random-flee-2026-10-04.md).
 
 - Open encounters apply the [owner-approved focused combat ActionSet](../decisions/owner-decision-m6-a-combat-actions-2026-10-04.md) after ordinary contributions, with shared admission/projection and normal restoration on close.
 
-- Nested chapter notice board: [M12-B owner direction](../decisions/owner-decision-m12-b-notice-board-2026-10-05.md).
 
-- Opening room NPC for conversation and directions: [owner direction and PM selection of the opening NPC](../decisions/owner-decision-opening-npc-2026-10-05.md).
 
 - Authoring editor: six promises; three columns (hierarchy and map, the Book strip, inspector and console); no modes; agents' edits shown live; named Book treatments (`spirit`, `reverie`) hosted by modal scenes and revival; a generic rjsf card for the existing backlog only, a new mechanic ships its hand-built editor; slice order: [owner decision](../decisions/owner-decision-authoring-editor-plan-2026-11-04.md).
 - Cartridge source by world area: `areas/<area>/<dir>/` folders; a file names its own area, the root and any area's rooms, all else via the root (a compiler error); the folder is an implicit zone; no area field or key prefix: [owner decision](../decisions/owner-decision-area-layout-2026-11-04.md).

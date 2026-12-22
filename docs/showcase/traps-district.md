@@ -170,7 +170,7 @@ units (7200, 600, the `clock_hour` job); no device clock.
   goblins in `plate_passage` with no status row after the shout and after the chief's death; the
   calm control; the hub sign's key unchanged (combat 1 pins the drill yard sign key).
 - `protocol/fixtures/toolbox_showcase_hash.json` (held by `test/loka/content_showcase_test.exs`).
-- Book e2e `mobile/app/tests/showcase_traps.e2e.ts`, the happy path in the real UI at phone width:
+- Not built (one e2e, `mobile/app/tests/showcase.e2e.ts`, covers the showcase): Book e2e `mobile/app/tests/showcase_traps.e2e.ts`, the happy path in the real UI at phone width:
   Aldous's Talk and the wield, down, Search and Disarm cards (twice), north, Read the note, the
   three Pull cards, Open, Read the slate, five Turn cards, Open, Take, Drink, north twice, the
   Shout "Begone!" card, Attack, and the two "flees" lines. Every verb here is a card or a

@@ -151,6 +151,5 @@ full suite ([Every agent](docs/WORKFLOW.md#ci-is-the-full-suite)).
   only an engine change or a Build behavior change gets one: [lean default](docs/WORKFLOW.md#lean-default).
 - Each fact lives in one place; other docs link to it rather than restate it.
 - Follow [token hygiene](docs/WORKFLOW.md#token-hygiene).
-- Expected failing readiness probes need no fix.
 - The owner wants nothing paid (no EAS); headless work runs on GitHub Actions, iPhone
   and UI work on the owner's M1.

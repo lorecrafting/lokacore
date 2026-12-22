@@ -166,6 +166,8 @@ first cartridge its status names.
 | 43a | Terrain movement costs (C3-M10) | [terrain_sampler](../cartridges/terrain_sampler/) | [mechanics](system/mechanics.md#terrain-movement-costs-toolbox-row-43a) |
 | 43b | Mount relation (C3-M10) | [mount_sampler](../cartridges/mount_sampler/) | [mechanics](system/mechanics.md#mounts-toolbox-row-43b) |
 | 47 | Death penalty options: XP loss, item drop | [penalty_sampler](../cartridges/penalty_sampler/) | [mechanics](system/mechanics.md#death-penalties-toolbox-row-47) |
+| FD6 | Chronicle: a Journal projection of receipts' narration keys and `story_point_reached`, grouped by game day (gap 6) | — | — |
+| S2 | Construction: build a structure or room addition from materials and labour over real elapsed time, creating a new room and exit at runtime | — | [mechanics](system/mechanics.md#built-rooms-toolbox-row-s2-foundation) |
 | .108.1 | Farming (hs-2): sow a seed in a bed, growth stages over game days, water, harvest the crop | [farm_sampler](../cartridges/farm_sampler/) | [mechanics](system/mechanics.md#farming-homestead-hs-2) |
 | .108.3 | Fishing (hs-3): cast a rod at water; a luck check, then the hour and weather choose what bites from a bounded stock | [fishing_sampler](../cartridges/fishing_sampler/) | [mechanics](system/mechanics.md#fishing-homestead-hs-3) |
 | .108.2 | Animals (hs-4): hens in an owned pen; fill the trough; fed hens lay eggs on a job; they breed to a cap | [pen_sampler](../cartridges/pen_sampler/) | [mechanics](system/mechanics.md#animals-homestead-hs-4) |
