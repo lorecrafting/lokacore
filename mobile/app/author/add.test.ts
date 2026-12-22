@@ -8,7 +8,7 @@ import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also re
 const { known, story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 const { addWith } = await import('./build/add.tsx');
-const { id, opened } = await import('./build/formwrite.ts');
+const { aim, id, opened } = await import('./build/formwrite.ts');
 await import('./build/thing.tsx');
 
 const room = (key: string, exits: { dir: string; to: string }[]) => ({
@@ -24,10 +24,12 @@ const posts: [string, any][] = [];
 const opens: string[] = [];
 let mores = 0;
 let hen: object = {};
+let refuse = false; // every write a 422
 let stack: string[] | undefined;
 async function api(path: string, sent?: { kind?: string; name?: string }): Promise<[number, any]> {
   if (sent) {
     posts.push([path, sent]);
+    if (refuse) return [422, 'no'];
     return path === '/new'
       ? [200, { files: [`${sent.kind}/${sent.name}.json`] }]
       : [200, { id: 1 }];
@@ -121,7 +123,8 @@ test('Cutscene and Rule make their kind; More… asks Build for Contents', async
 });
 
 // Breaks (audit F8.1): the Person sheet's Shop missing; making a second shop over the one there; making
-// one on a person whose parent may hold it (that one opens at Add…); not opening the sheet at the shop.
+// one on a person whose parent may hold it (that one opens at Add…); not opening the sheet at the shop;
+// or a refused one still due its scroll, so a later shop jumps there.
 test("the Person sheet's Shop makes one, or opens the one there; one that extends opens at Add…", async () => {
   const at = (path: string[]) => id({ file: 'npcs/hen.json' } as never, path);
   const press = async (doc: object) => {
@@ -137,4 +140,8 @@ test("the Person sheet's Shop makes one, or opens the one there; one that extend
   assert.deepEqual(await press({ shop: {} }), [false, true, false]);
   assert.deepEqual(await press({ extends: 'bird' }), [true, false, false]);
   assert.deepEqual(await press({}), [false, true, true]);
+  assert.equal(aim.due, true);
+  refuse = true;
+  await press({});
+  assert.equal(aim.due, false);
 });

@@ -50,6 +50,7 @@ export async function shop(s: Run, { file, key, area, item, free, commerce }: Sh
   const offers = [{ item: item ?? free.item, buy: 1, sell: 1 }];
   const sells = { resource, offers, bought: words(), sold: words() };
   await s.change<Record<string, unknown>>(file, (doc) => {
+    if (doc.shop) throw new Error(`${key} already has a shop`); // the page's copy was older
     const { resource_starts } = funded({ ...doc, shop: sells }, resources);
     return [
       { path: ['shop'], value: sells },

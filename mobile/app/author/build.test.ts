@@ -1,4 +1,4 @@
-// size: allow 612, the strip, sheets, Checks count, timing and keep-my-place cases share one mocked Build module state
+// size: allow 619, the strip, sheets, Checks count, timing and keep-my-place cases share one mocked Build module state
 // Build mode (docs/system/book-ui.md#author-mode; slice 1.2): the toggle leaves the game alone,
 // and the builder state a compile's reload restores. The auto-hold: hold.test.ts.
 import assert from 'node:assert/strict';
@@ -320,7 +320,7 @@ test('Checks lists refusals, unconfirmed and unwritten lines; the badge counts e
 // Breaks: Checks not listing /todo's files (or not asking again after a compile), a file row counting the words
 // written rather than the `~` lines left, a row opening the owner's editor, or its line not aimed at,
 // `Nothing to check.` beside the files or missing with both lists empty, the rows emptying while it asks again,
-// or a failed /todo listing a stale file.
+// or a failed /todo listing a stale file; an unwritten line off this page listed twice (its file's row has it).
 test("Checks lists /todo's files, each line a link to its field in the thing's sheet; a failed /todo lists none", async () => {
   const { hear, install, sheets } = await import('./build/Build.tsx');
   const sent: unknown[] = [];
@@ -335,7 +335,7 @@ test("Checks lists /todo's files, each line a link to its field in the thing's s
     ],
   ];
   install({
-    seen: new Map(),
+    seen: new Map([['The hall.', 'room.hall.description']]),
     said: new Map(),
     redraw() {},
     api: async (path, body) =>
@@ -360,6 +360,13 @@ test("Checks lists /todo's files, each line a link to its field in the thing's s
       ['name', false],
       ['shop › 1 › sold', false],
     ],
+  );
+  const placeholders = { 'room.hall.description': 'a:1', 'npc.hen.name': 'b:1' };
+  hear({ text: {}, said: [], placeholders });
+  const lines = said().map((n) => n.props.children);
+  assert.deepEqual(
+    lines.filter((l) => l.endsWith(': unwritten')),
+    ['room.hall.description: unwritten'],
   );
   const { known } = await import('./build/room.tsx');
   const { aim } = await import('./build/formwrite.ts');
