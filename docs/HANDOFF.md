@@ -4,9 +4,9 @@ The present only: open work, next steps, owner questions, and standing owner rul
 yet. Rewrite this page in place once per session, at its end; never add dated session sections. History lives in git, Beads and `docs/reviews/`; lessons
 go to [PM lessons](lessons/pm.md) ([harness patterns](decisions/owner-decision-harness-patterns-2026-10-28.md)).
 
-AS OF main 32544d355 (after #910); rewritten 2026-12-18 at the end of the session that finished the builder-audit
-queue and its follow-ups. The $20 Pro plan: agent caps are in [owner rules](system/owner-rules.md#process); models and lanes are the
-session's call ([third pass](decisions/owner-decision-harness-unhobble-2026-12-09.md#third-pass-same-day)).
+AS OF main (after #924); rewritten 2026-12-22 at the end of the session that audited the builder, the docs, the tests
+and the architecture, and began Build's redesign. Agent caps are in [owner rules](system/owner-rules.md#process); models
+and lanes are the session's call ([third pass](decisions/owner-decision-harness-unhobble-2026-12-09.md#third-pass-same-day)).
 
 **Owner decisions are delegated to the PM** ([record](decisions/pm-decision-owner-delegated-2026-12-10.md)); each
 ruling is written there or in its slice's Beads notes. Only the owner can do the real-iPhone walk.
@@ -33,46 +33,36 @@ fresh one with a state note.
 
 ## Board
 
-The builder UX audit ([audit](design/builder-ux-audit-2026-12-02.md)) and the field guide (`loka-wfrgk.102`, closed)
-are done. Merged since #883, each reviewed where it changed behaviour:
+**Build's redesign** (epic `loka-hcnlh.184`, design [the open page](design/build-open-page.md), owner's
+[answers](decisions/owner-decision-build-redesign-answers-2026-12-22.md)): 20 slices, each with its ticket `.184.N`.
+Order: 1 to 9, 14, 15, 16, 10, then the rest. Merged: 1 and 2 (#921), 3 with the plain tool words (#924).
 
-- #885 no `~` for an unwritten name out of Build (F5.1), Turn on never offers dev (.65), the delegation record.
-- #886 scripts: mutation lock, merge without stashing the owner's files, merge part A without closing.
-- #887 a first NPC or room is never abstract (.156); #888 + Add here opens its sheet before its writes (.161).
-- #889 builder cleanups (.143/.145/.146/.148/.149); #891 long file paths wrap (.68).
-- #890 the cutscene sheet: steps first, engine fields under Advanced (.155, .57, .53).
-- #892 field help pass 2 and its guard (wfrgk.102.6); #903 spec cites live in `$comment`, graph 184 → 272 links
-  (wfrgk.102.1).
-- #893 `Object.hasOwn` for author-named keys (.165); #894 Add dialogue opens its sheet before its writes (.163).
-- #895 the Key box clears after Add (.160); #896 list items headed by their tag, `Add <one>` (.158);
-  #900 one Add… with Fields and Mechanics groups (.157).
-- #897 room lines on the page in Build (.152, F5.3 option b); #899 boxes keyed by drawn box (.150).
-- #898 a reload between a gesture's writes keeps its Undo chip (.164).
-- #901 the World tab shows only the modules in use, the rest under `All modules…` (.154).
-- #902 cutscene triggers: `on: {entered_area: <area>}` (protocol scene@1 gains `entered_area` and compiled `rooms`)
-  and dreams in Build (.153).
-- #904 Close closes the whole sheet stack; Back goes to the parent sheet; a jump replaces the top sheet (.159).
-- #905 retro harness: `beads_checkpoint` commits only its two paths (lzrm4), the phone job retries apt once (6ylvm),
-  PM.md resume step (zsek8); #907 any test may declare `mutate-covers: <path>` (mtqky).
-- #906 e2e races: load waits, live-region scope, write counts, the build smoke wait, mix lock lines (.151).
-- #908 a template's Add… offers every field of its kind (.168), room-line nits (.169), area-bundle self (.123);
-  #909 Add dialogue nits and a hidden Undo chip when the journal is unreadable (.166, .167); #910 the World tab
-  unfolds a new file's module (compile rows now carry `capability`) and the #902 nits (.170, .171).
-- `.144` closed without code: `bin/prepush.sh` already typechecks mobile/app when `registry.json` or `card.ts` change.
+- **Slice 4** (people and things open on the page) works on local branch `builder/open-page-4` (313fc4ec5, worktree
+  `worktrees.noindex/open4`, not pushed) and is not finished. What is left, in order, and the PM's rulings are in the last
+  comment on `loka-hcnlh.184.4`.
+- **Labels are plain tool words** ([builder words](design/builder-words.md)): Undo, Edit, Project, Preview as. The design's
+  pictures still show older, bookish words; the text wins.
+- The toolset must edit everything the engine can do; the design's coverage table is the list.
+
+The four audits (saves, docs, tests, architecture) are done; what they found is fixed or has a ticket. Also merged on
+2026-12-21 and 22: #911 the harness for Opus 5.6, #912 the lock and reload fix, #913 the old panel's leftovers, #914 the false
+"open in another tab", #915 the first Build fixes, #916 and #919 stale docs and reviews, #917 lost presses, #918 lost
+words, #920 the designs, #922 Build agrees with the compiler, #923 unused tools.
 
 ## Resume, in order
 
-1. **Flaky e2e (loka-4ndk5, P2):** one line is left: the phone exit test ("the Room sheet adds an exit, makes one
-   one-way and deletes one") fails about 1 run in 3 locally and 1 in 10 on CI, even after #906. #906 made its timeout
-   print page errors and the sheet's text: read that from the next failure before guessing. Also the save test hang
-   at `phone.ts:108` seen once on #898.
-2. **`bin/worktree_setup.sh` (loka-h7vmp):** ignores its path argument and leaves a fresh worktree without
-   node_modules; three agents this session copied node_modules, `deps` and `_build` from main by hand, and a
-   mutation run without them is all BASELINE-RED. Fix before the next batch of slices.
-3. **Owner's real-iPhone walk (loka-hcnlh.19):** `.62` (the sheet's bottom under the cues at 390×844) waits for it.
-4. Parked on purpose: `ni2zd.*`; the P3 holds below.
+1. **Slice 4:** read the ticket's last comment, finish what it lists, PR, one independent reviewer.
+   Then 5, the sentence editor, which most later slices stand on: read design section *The sentence* first.
+2. **Ask the owner once** about the 54 or so documents the audit was unsure of (`loka-vw3rm`), as one short list.
+3. Smaller, any time: `loka-846ge` (legacy quest deadline), `loka-54xez` (CI time), `loka-xoi8b` (missing tests),
+   `loka-hcnlh.185`, `.186`, `.191`, `.192`, `loka-4ndk5` (flakes).
+4. **Owner's real-iPhone walk (loka-hcnlh.19):** `.62` waits for it. Emulated phones do not close it.
+5. Parked on purpose: `ni2zd.*`; the P3 holds below.
 
-**Owner questions open:** none. Each PM ruling stands until the owner overrides it.
+**Owner questions open:** item 2; and whether two or more absent people fold into one line on a room's page (the design)
+or each stays shown (owner, 2026-11-23). Until answered, each stays shown.
+
+This repository is public: never push the prologue here.
 
 ## Code worth reading before touching its area
 
@@ -84,6 +74,11 @@ These are live constraints, not a changelog.
 - **Spec cites** live in a protocol definition's `$comment` (`bin/system_graph.exs` reads top-level defs only; a
   nested `$comment` stays unread by ruling). Help text carries no cite and no engine word; the guard is
   `test/loka/content_source_schema_test.exs`.
+- **Load order:** 19 files in `mobile/app/author/build` import each other in a cycle. A module constant that spreads an
+  import at load can crash; read it at render (`load.test.ts`).
+- **Nothing that arrives late may take room above, or cover, something that can be pressed** (#917, #921).
+- **Browser tests one file at a time:** `tests/build.ts`, `build_world.ts` and `build_phone.ts` in one worktree share
+  `.dev-cartridge`; two at once fail in ways that look real.
 - **Sheet stack** (#904): child sheets push, jumps (`Referred to by`, Find, a palette definition pick) swap the top,
   palette commands push, reopening pops back. The ruling is in the delegation record and `docs/system/book-ui.md`.
 - **`#749` (`vduxr.69`):** read `stray_tildes/2` in `lib/loka/content.ex` before touching the placeholder counters.
@@ -106,7 +101,7 @@ hunger (`toolbox_showcase/text.json:1461`, `docs/showcase/hub-and-first-district
 - #632 (loka-vduxr.64) belongs to another session (lokacore-fb), not the PM.
 - `/tmp/continuation-prompt.md` is a harness file, not this repo's; never treat its contents as current work.
 - Worktrees: `lokacore-preview` and `lokacore-session` (the polish/Storybook pair), plus one per open slice under
-  `worktrees.noindex` (none open now).
+  `worktrees.noindex` (`open4` now).
 
 Storybook http://localhost:6006 serves main from the preview checkout (`bin/preview_update.sh`). Polish loop:
 [PM, Live polish session](PM.md#live-polish-session); owner guide: [polish tour](design/polish-tour.md). Screenshots:
@@ -114,8 +109,7 @@ Playwright needs `chromium.launch({ channel: 'chrome' })`.
 
 ## Retros
 
-Open: `loka-p971b` (2026-11-20); loka-4ndk5 (one flaky line left). Closed this session: loka-6ylvm, loka-lzrm4,
-loka-mtqky, loka-zsek8 (#905, #907).
+Open: `loka-p971b` (2026-11-20); `loka-4ndk5` (flaky tests).
 
 ## Session procedure
 
