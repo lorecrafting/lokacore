@@ -31,7 +31,6 @@ const WORDS = {
   inherited: 'Written in another file: see Fields.',
   dialogue: '＋ Add dialogue',
   shop: '＋ Add shop',
-  // placeholders: the owner writes these words
   unput: 'Remove placement',
   fields: 'Fields',
 };
@@ -112,11 +111,8 @@ const partOf = (id: string) => {
 const setPart = (id: string, part: string) =>
   globalThis.sessionStorage?.setItem(KEPT, `${id}:${part}`);
 /** Opens the own page of `id` (`npc:<key>`) at `part`; '' with every part shut, its Adds in view. */
-export const ownPage = (id: string, part: string) => (
-  setPart(id, part),
-  ask(`${id}:${part}`),
-  known.open(id)
-);
+export const ownPage = (id: string, part: string) =>
+  void (setPart(id, part), ask(`${id}:${part}`), known.open(id));
 
 /** Where it starts, then a line for each part it has; `d` its source where that is read, else as compiled. */
 export function partLines(kind: Kind, key: string, d?: Doc): Part[] {
@@ -279,16 +275,18 @@ function holderForm(dir: Dir, key: string, file: string, now: { kind: string; ke
         )}
       </View>
     ) : null,
-    field(
-      `put:${dir}:${key}:${holder}`,
-      WORDS.holder[holder],
-      holder === now.kind ? String(now.key ?? '') : '',
-      {
-        kind: holder,
-        ...ordered(holder, keys, known.nodes, known.story, known.rooms, known.here()),
-      },
-      move,
-    ),
+    <View key="holder" style={{ paddingHorizontal: space.md /* mutate-skip: layout */ }}>
+      {field(
+        `put:${dir}:${key}:${holder}`,
+        WORDS.holder[holder],
+        holder === now.kind ? String(now.key ?? '') : '',
+        {
+          kind: holder,
+          ...ordered(holder, keys, known.nodes, known.story, known.rooms, known.here()),
+        },
+        move,
+      )}
+    </View>,
   ];
 }
 
