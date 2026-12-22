@@ -79,9 +79,9 @@ async function leave(world: string) {
 let parked: [canonicalText: string, sha256: string, said: string[]] | undefined;
 let pending = 0; // mutate-skip: the startup write resets it before any Hold can start
 // the canonical the page runs (the written artifact), the base of every overlay
-let written: Canonical | undefined = existsSync(out)
-  ? JSON.parse(JSON.parse(readFileSync(out, 'utf8')).canonical)
-  : undefined;
+const stood = existsSync(out) ? JSON.parse(readFileSync(out, 'utf8')) : undefined;
+let written: Canonical | undefined = stood && JSON.parse(stood.canonical);
+live?.push({ sha256: stood?.sha256 });
 
 const keeps = 'the preview keeps the last good cartridge.';
 // A `text.json` save shows before its compile: the written words, overlaid with the file's.
@@ -142,7 +142,7 @@ function write(canonicalText: string, sha256: string, said: string[], timings?: 
   written = JSON.parse(canonicalText);
   parked = undefined;
   pending = 0;
-  live?.push({ text: {}, said, compiled: true, pending, ...(timings && { timings }) });
+  live?.push({ text: {}, said, compiled: true, pending, sha256, ...(timings && { timings }) });
 }
 // The preview allows `~` placeholders; a release compile refuses them (mix loka.compile). Not
 // spawnSync: the watcher answers /source, /events and writes while it runs.
