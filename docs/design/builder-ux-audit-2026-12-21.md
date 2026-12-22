@@ -32,6 +32,7 @@ fixed. What is left is wording: Build still speaks in file names and engine word
 | 12 | The second line of a chosen pick was dim grey on red, unreadable | S | loka-hcnlh.173 |
 | 13 | After a missed reload (a phone locked, or a second change while the page loads the first) the Book played the old world under current Checks and Undo | B | loka-hcnlh.172 |
 | 14 | With the author server stopped, a save said the room's file was `not found` | S | loka-hcnlh.173 |
+| 15 | After a change that reloads the page, `Loka is already open in another tab` could show with one tab open, until Try again | S | loka-hcnlh.117 |
 
 ## Open
 
@@ -39,27 +40,26 @@ Ranked by what an author meets first.
 
 | # | What happens | Sev | Ticket |
 |---|---|---|---|
-| 1 | After a change that reloads the page, `Loka is already open in another tab` can show with one tab open. The save's file is still held by the page that left; the open gives up at the first refusal | S | loka-hcnlh.117 |
-| 2 | Two new people or things in a room both read `name`, with a `room` box each: nothing tells which is which | S | loka-hcnlh.174 |
-| 3 | Fields: a label sits nearer the field above than its own; `Name` but `description`; help such as `The words for its name.` says nothing new; the head repeats the title and `0 diagnostics` | S | loka-hcnlh.176 |
-| 4 | Engine words as labels: `room_line`, `keywords`, `entity_entered_room`, `referrers`, `diagnostics`; the event list is 27 of them | S | loka-hcnlh.176 |
-| 5 | An exit's row does not open its door or lock, offers no way to take one off, and greys `Lock` with no reason. `One-way` can be pressed where it will be refused | S | loka-hcnlh.175 |
-| 6 | A new choice needs an invented `Choice key`, and the sheet does not scroll to it | S | loka-hcnlh.176 |
-| 7 | `＋ east` opens the plain Fields, not the Room sheet; a new person or item does not start on its name | S | loka-hcnlh.174 |
-| 8 | After Undo of a new room its empty sheet stays open | S | loka-hcnlh.174 |
-| 9 | `Conversation` and `Shop` in Add say `open a person first` even with one person in the room | P | loka-hcnlh.91 |
-| 10 | On the phone the map gets about 100 px of the half-height sheet; its actions wrap to two rows under it | P | loka-hcnlh.91 |
-| 11 | `New blank world` with no name does nothing and says nothing; `Join` is offered in a world of one room | P | loka-hcnlh.91 |
-| 12 | Undo's label can be `Undo two` or `Undo edit`: a key or a kind, not what was done | P | loka-hcnlh.176 |
-| 13 | Prices read `p` and `penny` for any coin; a coin's State row says `perfect health` | P | loka-hcnlh.119 |
-| 14 | `~` is still read aloud (`Take ~`), and the room name's pencil is a button inside a button, the one serious fault of the automated scan | P | loka-hcnlh.105 |
+| 1 | Two new people or things in a room both read `name`, with a `room` box each: nothing tells which is which | S | loka-hcnlh.174 |
+| 2 | Fields: a label sits nearer the field above than its own; `Name` but `description`; help such as `The words for its name.` says nothing new; the head repeats the title and `0 diagnostics` | S | loka-hcnlh.176 |
+| 3 | Engine words as labels: `room_line`, `keywords`, `entity_entered_room`, `referrers`, `diagnostics`; the event list is 27 of them | S | loka-hcnlh.176 |
+| 4 | An exit's row does not open its door or lock, offers no way to take one off, and greys `Lock` with no reason. `One-way` can be pressed where it will be refused | S | loka-hcnlh.175 |
+| 5 | A new choice needs an invented `Choice key`, and the sheet does not scroll to it | S | loka-hcnlh.176 |
+| 6 | `＋ east` opens the plain Fields, not the Room sheet; a new person or item does not start on its name | S | loka-hcnlh.174 |
+| 7 | After Undo of a new room its empty sheet stays open | S | loka-hcnlh.174 |
+| 8 | `Conversation` and `Shop` in Add say `open a person first` even with one person in the room | P | loka-hcnlh.91 |
+| 9 | On the phone the map gets about 100 px of the half-height sheet; its actions wrap to two rows under it | P | loka-hcnlh.91 |
+| 10 | `New blank world` with no name does nothing and says nothing; `Join` is offered in a world of one room | P | loka-hcnlh.91 |
+| 11 | Undo's label can be `Undo two` or `Undo edit`: a key or a kind, not what was done | P | loka-hcnlh.176 |
+| 12 | Prices read `p` and `penny` for any coin; a coin's State row says `perfect health` | P | loka-hcnlh.119 |
+| 13 | `~` is still read aloud (`Take ~`), and the room name's pencil is a button inside a button, the one serious fault of the automated scan | P | loka-hcnlh.105 |
 
 ## Tried and sound
 
 A purchase from the new shop; a double press (one person made); a file changed on disk under an open field
 (both changes kept); a refused world mended from Checks alone (one press to the field, the real rooms offered);
 panning and pinching the map; the page by keyboard with a visible focus; the automated accessibility scan of
-the page, the Room sheet, Checks, the Map and the Notebook (contrast and labels clean but for row 14).
+the page, the Room sheet, Checks, the Map and the Notebook (contrast and labels clean but for the last row above).
 
 ## Not tried
 
