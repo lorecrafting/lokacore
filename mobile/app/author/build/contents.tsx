@@ -2,6 +2,7 @@
 // each with its New, then its files; a person or item made, or a file, opens its sheet. Story is story.tsx's,
 // World worldtab.tsx's (slice 6.1a), Recent recent.tsx's (slice 6.3b); Checks is the strip's (audit F2.5).
 // Contents opens with Find (find.tsx).
+import { cloneElement } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import NEW from '../../../../kernel/ts/play/new.json' with { type: 'json' };
 import { create, NAMED, nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
@@ -28,6 +29,7 @@ const WORDS = {
   fewer: 'Fewer kinds',
   // placeholder: the owner writes these words
   go: (room: string) => `Go to ${room}`,
+  there: 'Go there',
 };
 const TAB = 'loka-build-tab'; // the open tab survives a reload, as the stack does
 let tab = WORDS.tabs.find((t) => t === globalThis.localStorage?.getItem(TAB)) ?? WORDS.tabs[0];
@@ -123,7 +125,7 @@ const kinds = () => {
     ...type.label,
     color: ink('dim'),
     paddingHorizontal: space.md,
-    paddingTop: space.sm,
+    paddingTop: space.xl,
   };
   return [
     refusal(),
@@ -174,9 +176,14 @@ const kindRows = (kind: string) => [
     <View key={`${kind}/ ${files[0]}`} style={row}>
       {files.flatMap((f) => [
         act(called(f, kind), () => known.open(`def:${f}`), undefined, f),
-        ...roomsIn(f).map((r) =>
-          rare(WORDS.go(unwritten(r.title) ? r.key : r.title), () => goTo(r.key), `go ${r.key}`),
-        ),
+        ...roomsIn(f).map((r, _, all) => {
+          const go = WORDS.go(unwritten(r.title) ? r.key : r.title);
+          // beside its own name the words need not say it again; a screen reader still hears which
+          return cloneElement(
+            rare(all.length > 1 ? go : WORDS.there, () => goTo(r.key), `go ${r.key}`),
+            { accessibilityLabel: go } as object,
+          );
+        }),
       ])}
     </View>
   )),

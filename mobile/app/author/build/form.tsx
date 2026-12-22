@@ -53,6 +53,8 @@ export const WORDS = {
   saved: 'Saved',
 };
 export const LABEL = { ...type.label, color: ink('dim') }; // a field's visible caption
+// a block's name: in line with its value and nearer to it than to the field above
+const HEAD = { ...row, paddingHorizontal: 0, marginTop: space.lg }; // mutate-skip: layout
 export const INPUT = {
   ...inRow,
   flex: 1, // mutate-skip: layout
@@ -111,7 +113,7 @@ export function block(
   const flag = s.as === 'const' && removable; // an On/Off switch
   return (
     <View key={key} {...aiming(key, { paddingLeft: space.md, paddingRight: edge(path) })}>
-      <View style={row}>
+      <View style={HEAD}>
         {shut
           ? act(name, () => toggle(key), opened.has(key), `fold ${key}`)
           : (head ?? <Text style={LABEL}>{name}</Text>)}
