@@ -325,18 +325,17 @@ test('the Room sheet adds an exit, makes one one-way and deletes one', LONG, asy
   assert.equal(exits(grown).north, undefined, 'the far face goes too');
 });
 
-// Catches: + Add here not making the thing, not opening its sheet, or the reload its compile
-// brings losing that sheet.
-test('+ Add here makes a person and opens its sheet', LONG, async () => {
+// Catches: the page's Add not making a person in this room, or its compile's reload shutting the new one.
+test("the page's Add makes a person and opens it in place", LONG, async () => {
   await builder();
-  // a new person is a structural compile: the Book reloads, keeping its sheets
-  await reloads(async () => {
-    await sheet().getByRole('button', { name: 'Person' }).tap();
-    await sheet().getByText('npcs/npc_1.json').waitFor();
-  });
-  await sheet().getByText('npcs/npc_1.json').waitFor();
-  await sheet().getByRole('button', { name: LABEL.back }).tap();
-  await sheet().getByText('rooms/ferry_landing.json').waitFor();
+  await sheet()
+    .getByRole('button', { name: /^Close$/ })
+    .tap(); // the Room sheet, over the page
+  const press = (name: string) =>
+    p.getByTestId('loka-here').getByRole('button', { name, exact: true }).tap();
+  await press('Add a person or item');
+  await reloads(() => press('Person')); // a structural compile
+  await p.getByRole('button', { name: 'Placement: Ferry Landing' }).waitFor();
 });
 
 // Catches: a match tap after typing letting the field's blur (which a browser sends before the

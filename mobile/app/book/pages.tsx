@@ -3,7 +3,7 @@
 // Each is only drawing; what a tap does is passed in by Book.tsx.
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { Text } from './Text.tsx';
+import { staysPut, Text } from './Text.tsx';
 import type { GameView } from '../../packages/game-view/session.ts';
 import { InkText, Reanimated, useAnimatedStyle } from './fade.ts';
 import { LevelWash } from './LevelWash.tsx';
@@ -187,7 +187,8 @@ function useFollow() {
   };
   // A log that shrinks to the view sends no scroll; its size alone re-arms the follow.
   const grown = (h: number) => atEnd.current || near(h);
-  return { track, grown, press: () => ((atEnd.current = true), false) };
+  const press = (e?: { target: unknown }) => ((atEnd.current = !staysPut(e?.target)), false);
+  return { track, grown, press };
 }
 
 // A header that takes the arriving focus; the room's is fixed, and a tap on it looks.

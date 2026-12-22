@@ -39,6 +39,9 @@ export type At = {
   long?: (at: At, path: Step[], value: unknown, s: Shape) => ReactNode; // a long-list field, drawn whole (world.tsx); undefined: typed
   fresh?: (path: Step[], key: string) => unknown; // a map's new entry, when not its least value (world.tsx)
   keyed?: true; // drawing a map entry's value: a list there is named by no field (form.tsx field)
+  words?: (key: string) => { at: At; words: string } | undefined; // a text key's words, and the file to write them in (generic.tsx)
+  spot?: string; // where a field is drawn a second time: the page's, under its own page (here.tsx)
+  undo?: string; // the Undo chip's name for a write, when not its path's last name
   hide?: string[]; // fields drawn elsewhere, by id: a picked branch's tag (rules.tsx), a step's words (cutscene.tsx)
 };
 // Web reloads the page on each compiled write (App.tsx): what the form held comes back from
@@ -115,6 +118,12 @@ export const focusing = (key: string, onBlur: () => void) => ({
   onFocus: () => void (focused = key),
   onBlur: () => (focused === key && (focused = undefined), onBlur()),
 });
+const drawn = new Map<string, string>();
+/** The words typed field `key`'s box was made for: `shown`, but not while it has the cursor (a new box would lose it). */
+export const still = (key: string, shown: string) => (
+  focused === key || drawn.set(key, shown),
+  drawn.get(key) ?? shown
+);
 /** A refused write's text, kept for the next try unless newer typing replaced it (a late refusal). */
 export const keep = (key: string, v: string) => drafts.has(key) || void drafts.set(key, v);
 export const id = (at: At, path: Step[]) => `${at.file}:${JSON.stringify(path)}`;
@@ -147,7 +156,7 @@ export const own = (at: At, o: Ops) => at.pair?.(o) ?? o;
  * Its Undo chip names the field written (its path's last name), as the sheet shows it. */
 export const send = (at: At, o: Ops, then = () => {}, busy = '') => {
   const w = own(at, o);
-  const what = o[0]?.path.findLast((s): s is string => typeof s === 'string');
+  const what = at.undo ?? o[0]?.path.findLast((s): s is string => typeof s === 'string');
   return run(async () => at.gate?.(w) ?? ed.change([at.file, at.was, w]).then(then), busy, what);
 };
 /** A write at `path`; at the root (a picked branch, a whole list) one op per top-level field. */

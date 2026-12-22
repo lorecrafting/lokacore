@@ -1,4 +1,3 @@
-// size: allow 320, one gesture's state (busy, said, asking, now) is shared by every edit here
 // The Room sheet's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
 // free side (born `~`), Move to area and Delete room, by the gestures in kernel/ts/play/mapedit.ts.
 import { Text, View } from 'react-native';
@@ -21,6 +20,7 @@ import { hold, question } from './hold.ts';
 import { referredBy } from './find.tsx';
 import { strip } from './source.ts';
 import { fileName, refOf, stem } from './refs.ts';
+import { shutOne } from './one.ts';
 import { known } from './room.tsx'; // read at render: room.tsx imports this file
 import { act, greyed, pressing, main, rare } from './sheet.tsx';
 
@@ -35,9 +35,6 @@ const WORDS = {
   no: 'Cancel',
   noFile: (key: string) => `${key}: no source file`,
   down: 'The author server has stopped. Start it, then try again.', // the proxy's 502
-  add: '＋ Add here',
-  npcs: 'Person',
-  items: 'Item',
 };
 const called = (file: string) => fileName(file, known.files, known.story, known.rooms);
 // what a delete takes with it: each thing's kind too, as a room and a person may share a name
@@ -116,7 +113,7 @@ export const ed = editor({
 export function wire(a: Hooks['api'] | undefined, then: () => void, shut: (id: string) => void) {
   api = a;
   after = then;
-  close = shut;
+  close = (id) => (shutOne(id), shut(id));
 }
 
 /** Build.tsx's Undo chip: shown as each of a gesture's writes answers, naming them all so far. */
@@ -208,26 +205,6 @@ export const grows = (r: MapRoom, nodes: Node[], rooms: MapRoom[], open: (id: st
     )}
   </View>
 );
-
-/** `＋ Add here`: a new person or item (`npc_<n>`, `item_<n>`), or a child of each template
- * (`<template>_<n>`), placed in this room, its words `~`; then its sheet opens. */
-export function addHere(r: MapRoom, nodes: Node[], held: Template[], open: (id: string) => void) {
-  const add = (dir: Template['dir'], up?: string) =>
-    act(
-      up ?? WORDS[dir],
-      () => void addTo(r, dir, nodes, held, open, up),
-      undefined,
-      `${dir}:${up ?? ''}`, // a template named in both kinds, or `Person`, keeps its own button
-    );
-  return (
-    <View key="add" style={row}>
-      <Text style={inRow}>{WORDS.add}</Text>
-      {add('npcs')}
-      {add('items')}
-      {held.map((t) => add(t.dir, t.key))}
-    </View>
-  );
-}
 
 /** Adds to room `r` a new `dir` (or a child of template `up`), its words `~`, its sheet kept open. */
 export const addTo = (

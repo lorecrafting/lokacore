@@ -14,17 +14,7 @@ import { act, sheets } from './sheet.tsx';
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
 import { doc, referrers } from './thing.tsx'; // a cycle: read at render time only
 import { exitActs } from './exits.tsx';
-import {
-  foot,
-  grows,
-  inRow,
-  refusal,
-  row,
-  addHere,
-  wire,
-  type Node,
-  type Template,
-} from './roomedit.tsx';
+import { foot, grows, inRow, refusal, row, wire, type Node, type Template } from './roomedit.tsx';
 import { joinTo, moveTo } from './roomfields.tsx';
 
 // placeholders: the owner writes these words
@@ -81,7 +71,7 @@ export const known = {
   redraw: () => {},
   open: (_id: string) => {},
   here: (): string | undefined => undefined, // the Book's room key (Build.tsx sets it)
-  first: (_file: string): ReactNode => null, // a sheet's Name and Description fields, undefined while read (generic.tsx sets it)
+  first: (_file: string, _fields?: string[], _spot?: string): ReactNode[] | undefined => [], // a sheet's Name and Description fields (or those named), undefined while read (generic.tsx sets it)
   api: undefined as Hooks['api'] | undefined,
 };
 let listed: object | undefined; // the /story the templates were asked under
@@ -93,7 +83,7 @@ export function held() {
     void known.api?.('/templates').then(
       ([status, all]) =>
         status === 200 && Array.isArray(all) && ((known.held = all), known.redraw()),
-      () => {}, // the server down: Add here offers no templates until the next /story
+      () => {}, // the server down: Add offers no templates until the next /story
     );
   }
   return known.held;
@@ -160,20 +150,23 @@ export function ghostSheet(g: Ghost) {
 }
 
 /** A pencil labelled `label` after a page title, pressed by touch, click, Enter or Space; `glyph`
- * and `lit` (else dim) draw the conversation's icons the same way (talk.tsx). */
-export function pen(label: string, press: () => void, glyph = '✎', lit = true) {
+ * and `lit` (else dim) draw the conversation's icons the same way (talk.tsx). `expanded`: one within a
+ * sentence, that opens in place (here.tsx). */
+export function pen(label: string, press: () => void, glyph = '✎', lit = true, expanded?: boolean) {
   return (
     <Text
       key={label}
+      testID={expanded === undefined ? undefined : 'loka-pen'}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={expanded === undefined ? undefined : { expanded }}
       onPress={(e) => (e.stopPropagation(), press())} // not the title's own look
       {...({
         onKeyDown: (e: KeyboardEvent) =>
           (e.key === 'Enter' || e.key === ' ') &&
           (e.preventDefault(), e.stopPropagation(), press()),
       } as object)}
-      style={{ ...PENCIL, color: ink(lit ? 'action' : 'dim') }}
+      style={{ ...(expanded === undefined ? PENCIL : INLINE), color: ink(lit ? 'action' : 'dim') }}
     >
       {glyph}
     </Text>
@@ -189,7 +182,16 @@ const PENCIL = {
   verticalAlign: 'middle',
 } as const;
 
-let last: { ref: string; first: ReactNode } | undefined; // the fields last drawn, and whose
+// an inline box's padding takes a press and leaves the sentence's lines where they were
+// (what follows, a comma, stands where it would without it)
+const INLINE = {
+  ...type.control,
+  paddingHorizontal: space.sm,
+  marginRight: -space.sm,
+  paddingVertical: space.xs,
+} as const; // mutate-skip: layout
+
+let last: { ref: string; first?: ReactNode[] | null } | undefined; // the fields last drawn, and whose
 /** The Room sheet: a refusal, its summary, its exits with their actions, `＋`, Move and Delete. */
 sheets.room = {
   file: (key) => find(key)?.file,
@@ -225,7 +227,6 @@ sheets.room = {
       ...ghostRows(r.key, known.open, ghostSheet),
       grows(r, known.nodes, known.rooms, known.open),
       joinTo(r, known.rooms),
-      addHere(r, known.nodes, held(), known.open),
       moveTo(r),
       r.file ? (
         <View key="fields" style={row}>

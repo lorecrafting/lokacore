@@ -64,8 +64,9 @@ log follows to its end, so the pop is seen on a full page. It does not rise unde
 log line stays the record.
 
 In Build only (author preview, `?dev=1`; PM, 2026-11-23): the [ghost lines](#author-mode-dev-only)
-under the title, one line each, never in the record or the save; and each person's and item's
-room line after the sentence that names it (F5.3), which the Book never draws outside Build.
+under the title, one line each, never in the record or the save; each person's and item's
+room line after the sentence that names it (F5.3), which the Book never draws outside Build; and, under the items
+paragraph, [people and things in place](#author-mode-dev-only): a pencil after each name, what it opened, and Add.
 
 Under-ink layers (night sky, lamp glow, low-health vignette, lightning, wind flutter) are paper, not
 parts: they draw no block, hold no words and take no touch.
@@ -1017,7 +1018,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     but only while Build is on and the author server's journal still holds every write of it as its
     newest Build writes (journal ids never repeat across server restarts), so a kept chip never undoes
     another write; any other write (Recent's undo too) ends it, a refused one does not.
-    A gesture of several writes (`＋ Add here`'s make and place, `Join…`, a barrier) shows it as each
+    A gesture of several writes (Add's make and place, `Join…`, a barrier) shows it as each
     write answers, naming every write so far, so a reload or a cut call before the next write lands
     leaves a chip that puts back what was written, whole. A cut write ends it when the journal shows
     it landed after all, as any other write does; a journal that cannot be read hides it on the open
@@ -1028,10 +1029,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Add** (audit F2.3, F7.1, F8.1, F10.1). While Build is on the strip carries a button `Add`
     before `Project`; it opens the Add sheet, or closes it when that is the top sheet. Its rows,
     each the path that already makes the thing: `Room next to this` over the Book's room's `＋` per
-    open side (the Room sheet's); `Person here` and `Item here` (its `＋ Add here`, no templates);
-    `Conversation` and `Shop` for the newest person sheet on the stack (the Person sheet's
-    `＋ Add dialogue`, and its `Shop`, Dialogue sheet below),
-    each saying `spoken by <key>` or `sold by <key>` under it; with no person sheet open both are
+    open side (the Room sheet's); `Person here` and `Item here` (the page's Add, no templates);
+    `Conversation` and `Shop` for the newest person's own page on the stack, else the person open in place
+    (that page's `＋ Add dialogue` and `＋ Add shop`, Dialogue sheet below),
+    each saying `spoken by <key>` or `sold by <key>` under it; with no person open both are
     greyed (`open a person first`), since a dialogue needs a speaker and Contents' New would bind
     the world's first person; then `Cutscene` and `Rule (when X happens, do Y)` (Contents' New cutscene and
     New reactions) and `More…`, which opens the Project panel on Contents. With no room in the Book the
@@ -1089,7 +1090,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     joined ` › `), a `Close` at its top right, and its title, a header that takes focus whenever a
     new sheet comes on top (but a `＋`'s new room, whose `name` field takes it, Build map below); its
     body scrolls, from its start when it comes on top. Sheets stack, at most four. A sheet opened
-    from another as its child goes on top of it: Fields over its Room, Person or Item sheet, a
+    from another as its child goes on top of it: Fields over its Room sheet or a person's or item's own page, a
     dialogue over its Person, a part, list item or mechanic sheet over its owner, a row of Contents,
     the Map or Checks over that sheet, a palette command's over the sheet under the palette. A jump
     to another definition (a Find hit, a `Referred to by` row, a palette row but a command) replaces
@@ -1204,37 +1205,52 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `users()`, `extends` included); while N > 0 it is greyed, its reason the count, and still pressable,
     so the server's refusal names the referrers. A deleted room's sheet, and the sheet of each file `Delete all` also took, closes wherever it sits in the stack. Labels here are
     placeholder words, the owner's to replace.
-- **Build: Add here, the Person and Item sheets, Contents, unwritten links** (slice 2.2,
+- **Build: people and things in place, their own pages, Contents, unwritten links** (slice 2.2,
   [builder mode §4.4, §4.9, ruling 9](../rnd/in-game-builder-mode-2026-11-19.md)). Every edit here
   runs, refuses and answers a pending Delete question as Room sheet edits do. Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
-  - **Add here.** On the Room sheet, after the `＋ <dir>` row: `＋ Add here`, then `Person`,
-    `Item` and one button per template (abstract person or item), named by its key. Each makes a
-    new thing placed in this room, keyed `npc_N`, `item_N` or `<template>_N`, every word
-    unwritten, and opens its sheet on top. The sheet closes when nothing of it is left: the make refused,
-    cut or never sent (a cut make cannot be told from an unsent one), or a refused place putting it
-    back. Once the make answered ok, even with its body lost, the sheet stays.
+  - **People and things in place** (`here.tsx`, `one.ts`; [the open page](../design/build-open-page.md#what-opens-where),
+    slice 4). In Build each name in the page's people and items sentences that the story defines (another player has none) is followed by
+    a pencil named `Edit <key>`. A press opens the thing under the
+    list; a second press or `Close` shuts it. One thing is open on the page at a time, a side of the ways out counted, and it stays
+    open over the reload its own edit brings. It shows the refusal line, the file's `Name` and `description` fields
+    (loka-hcnlh.133), then a line for each part the thing has, with how many it holds (`Placement: <where>`,
+    `Conversations: 1`, `Shop: 2 items`, `Schedule: 3 rooms`), then `Add…`. A part opens its own page there; `Add…` opens it with every
+    part shut. A name the file leaves to its parent is said dim over the fields. A thing an area's one file
+    holds has no fields here: its name, and `Fields`, which opens that file. While its words are read again it keeps the room it had.
+  - **Text keys.** A name, description or part's words that the file gives as a text key show the key's words from
+    `text.json` and are written there, a key it lacks as unwritten; while `text.json` cannot be read they show the key and take no
+    writing. The `Fields` sheet shows the key. Things that share a key share its words.
+  - **Add.** Under the list, `Add a person or item`: `Person`, `Item` and one button per template (abstract
+    person or item), named by its key. Each makes a new thing placed in this room, keyed `npc_N`, `item_N` or
+    `<template>_N`, every word unwritten, and leaves it open in place. It shuts when nothing of it is left: the make
+    refused, cut or never sent (a cut make cannot be told from an unsent one), or a refused place putting it back; a
+    refusal shows with Add's choices still there. Once the make answered ok, even with its body lost, it stays; while the world is refused it reads `<key> is not in the game yet: see
+    Checks.` A room the author is not standing in has
+    no Add: `Go there` first.
   - **Name pencil.** In Build a page title that is exactly one person's or item's name (unless it
-    is this room's own title) is followed by a pencil named `Edit <key>`, which opens its Person or Item sheet. The
+    is this room's own title) is followed by a pencil named `Edit <key>`, which opens its own page. The
     name is the one the page drew those words for (a new thing's unwritten name, a refused compile's
     old words), else the one name whose file words they are; two things drawn in the same words get
     none. A thing's name never takes the room title's pencil, both unwritten included.
-  - **Person and Item sheets.** Titled by the name, else the key (loka-hcnlh.131). First the file's
-    `Name` and `description` fields, as on the Room sheet (loka-hcnlh.133). Then a summary line
-    names where it starts: `Room · <name>`, `Person · <name>` or `Item · <name>`, each else its key. A person then has a `Room` field; an item
+  - **A person's or item's own page** (`thing.tsx`). A sheet titled by the name, else the key (loka-hcnlh.131): the
+    `Name` and `description` fields, then the same part lines as in place, one open at a time, kept over a reload. Opened from
+    the page at a part, it is scrolled to that part once, and the page behind stands still. An open part shows
+    its fields; `Conversations`, a button for each. A part its file leaves to a parent says so. `Placement`, open unless another was asked
+    for, is where it starts, its parent's place when only the parent gives one. A person has a `Room` field; an item
     has `Room`, `Person` and `Item`, which pick the holder's kind, then a field named by that kind.
     The field shows the current holder while its kind is the current one, else empty. It is a
     long-list pick (below; loka-hcnlh.128) of the keys of that kind this file may name, an item
     never offered as its own holder; there is no Move button: a pick, or an exact key typed and
     left, moves the thing at once, one write one Undo takes back. Emptied and left, the field
     shows the current holder again and writes nothing; a key no definition of that kind holds is
-    refused at the field without a write; the sheet stays on the thing after the move. A thing a spawn places shows `Spawned by <template>` instead, with no field.
+    refused at the field without a write; the sheet stays on the thing after the move. A thing a spawn places says `by its spawns`, with no field.
     Room-line words a write sets or changes (a `room_line`, or a `room_line_variants` entry's
     `description`; not a text key, not a bare `~`) that do not link the thing itself (`[words]`, or
     `[words](<its key>)`) are refused without a write, `needs a link to itself: put the words that name
     it in [brackets]` (the compiler would only warn, TOUCH_LINK_MISSING; loka-hcnlh.138).
-    A placed thing also offers `Remove placement` (6.3a; removes where it starts), then `Fields`
-    (its `def:` sheet), then the Delete foot.
+    One its own file places also offers `Remove placement` (6.3a; removes where it starts). Last on the page: for a person
+    `＋ Add dialogue` and, with no shop, `＋ Add shop`; `Fields` (its `def:` sheet); the Delete foot.
   - **Contents (minimal).** While Build is on the strip carries a button `Project` before
     `Checks`; it opens the Project panel sheet, or closes it when that is the top sheet. One row per
     kind a starter exists for, each with `New <kind>`, under its group's dim heading: `Places`,

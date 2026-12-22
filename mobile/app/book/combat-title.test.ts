@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { combatTitle } from './combat-title.ts';
 import { view } from './__tests__/combat-book.test.ts';
 import { mounted } from './__tests__/mounted.ts';
+const { authorSeam } = await import('./Text.tsx'); // after the .tsx loader
 
 const TITLE = 'You attack a marsh rat!';
 
@@ -91,4 +92,30 @@ test('a fight keeps its title while its opener is unread; the next fight has its
   } finally {
     h.close();
   }
+});
+
+// Breaks: a pencil or a press in what it opened, which grows the page above the log, throwing the page to its
+// last line; or the page no longer following its own result after an ordinary press.
+test('a page follows its end for a press on it, not for one on what the builder draws', (t) => {
+  const rat = { encounter_id: 'fight', opponent_id: 'rat', name: 'npc.rat', interval: 150 };
+  const fighting = view({
+    combat: { ...rat, active_opponents: [{ id: 'rat', name: 'npc.rat' }] },
+  });
+  const h = mounted(fighting);
+  t.after(() => (delete authorSeam.still, h.close()));
+  h.publish(fighting, 'combat.hit'); // a line: something to follow
+  const moved = (pressed: string) => {
+    h.node((n) => n.props?.onStartShouldSetResponderCapture).props.onStartShouldSetResponderCapture(
+      {
+        target: pressed,
+      },
+    );
+    const list = h.node((n) => n.props?.onContentSizeChange);
+    let to = false;
+    list.ref.current = { scrollToEnd: () => (to = true) };
+    list.props.onContentSizeChange(0, 1000);
+    return to;
+  };
+  authorSeam.still = (pressed) => pressed === 'pencil';
+  assert.deepEqual([moved('pencil'), moved('page')], [false, true]);
 });

@@ -157,17 +157,18 @@ test("the room's words are written in place", CASE, async () => {
 });
 
 const talk = 'dialogues/dialogue_1.json';
-// Breaks: the Room sheet's ＋ Add here Person, the Person sheet's ＋ Add dialogue or the dialogue
-// sheet's Add choice.
+// Breaks: the page's Add not making the person, or not leaving it open in place over the reload its
+// compile brings; its Add… not opening its own page; ＋ Add dialogue or the dialogue sheet's Add choice.
 test('a person with a dialogue choice is added', CASE, async () => {
-  await onMap('start');
-  await sheet(p).getByRole('button', { name: 'Edit', exact: true }).click();
+  await shut();
+  await button('Add a person or item').click();
   await wrote(
     () => button('Person').click(),
     () => has('npcs/npc_1.json'),
     'the person',
   );
-  await find('npc_1', 'npc');
+  await quiet();
+  await p.getByTestId('loka-open').getByRole('button', { name: 'Add…', exact: true }).click();
   await wrote(
     () => button('＋ Add dialogue').click(),
     () => has(talk) && yard(talk).npc === 'npc_1', // the second of its two writes
@@ -241,11 +242,10 @@ test('a resource is made and its numbers set', CASE, async () => {
   );
 });
 
-// Breaks: the Room sheet's ＋ Add here Item, or the Item sheet's Person pick (loka-hcnlh.128) not moving it.
+// Breaks: the page's Add not making the item in this room, or its own page's Person pick (loka-hcnlh.128) not moving it.
 test('an item is added to the room, then put on the person', CASE, async () => {
   await shut();
-  await onMap('start');
-  await sheet(p).getByRole('button', { name: 'Edit', exact: true }).click();
+  await button('Add a person or item').click();
   const item = 'items/item_1.json';
   await wrote(
     () => button('Item').click(),

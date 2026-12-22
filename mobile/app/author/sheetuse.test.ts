@@ -5,8 +5,9 @@ import { readFileSync } from 'node:fs';
 import { mock, test } from 'node:test';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
+const { field } = await import('./build/form.tsx');
 const { opened } = await import('./build/formwrite.ts');
-const { story } = await import('./build/room.tsx');
+const { known, story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 await import('./build/Build.tsx'); // the app's registration of the def:, npc: and room: sheets
 
@@ -40,6 +41,8 @@ const files = new Map<string, unknown>([
     },
   ], // its description is Wren's; a map keyed `name`
   ['rooms/hut.json', { exits: {}, description: { prose: 'A hut.' } }], // no name yet: a room needs one
+  ['npcs/hob.json', { room: 'hut', name: 'npc.hob.short', description: 'npc.hob.look' }], // text keys
+  ['text.json', { 'npc.hob.short': 'Hob' }], // his look's words are missing
 ]);
 const posts: { file: string; ops: unknown[] }[] = [];
 let refuse = false; // the next writes answer 409: not written
@@ -57,10 +60,15 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
           nodes: [
             { kind: 'npc', ref: 's:npc/wren' },
             { kind: 'npc', ref: 's:npc/chick' },
+            { kind: 'npc', ref: 's:npc/hob' },
           ],
           edges: [],
         },
-        files: { 's:npc/wren': 'npcs/wren.json', 's:npc/chick': 'npcs/chick.json' },
+        files: {
+          's:npc/wren': 'npcs/wren.json',
+          's:npc/chick': 'npcs/chick.json',
+          's:npc/hob': 'npcs/hob.json',
+        },
       },
     ];
   if (path === '/templates' || path.startsWith('/users?')) return [200, []];
@@ -75,12 +83,14 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
     : [404, null];
 }
 let redraws = 0; // the Book's redraws: a Saved goes only when one comes after its 2 s
-story(
-  api,
-  () => void redraws++,
-  () => {},
-  () => {},
-);
+const reread = () =>
+  story(
+    api,
+    () => void redraws++,
+    () => {},
+    () => {},
+  );
+reread();
 await settle();
 
 /** The root fields `body` draws, in order, by their blocks' keys (form.tsx `block`). */
@@ -140,7 +150,7 @@ test('the rest come before the mechanics; a map keeps its keys in order; a root 
   assert.ok(!captions('cartridge.json').includes('title'));
 });
 
-// Breaks (audit F4.1): the Room and Person sheets opening on a summary, their name and description
+// Breaks (audit F4.1): the Room sheet and a person's page opening on a summary or its parts, their name and description
 // only behind Fields; a room with no name yet not offered one to write; or a person extending another
 // shown an empty description it inherits.
 test('the Room and Person sheets show Name and Description first, written as the Fields sheet writes them', async () => {
@@ -161,7 +171,7 @@ test('the Room and Person sheets show Name and Description first, written as the
     ['name', 'description'],
   );
   const at = (k: string) => person.findIndex((n) => String(n.key).startsWith(k));
-  assert.ok(at('npcs/wren.json:["name"]') < at('summary'), 'above the summary');
+  assert.ok(at('npcs/wren.json:["name"]') < at('Placement'), 'above its parts');
   const name = person.find((n) => n.props?.accessibilityLabel === 'name' && n.props.onBlur);
   name.props.onChangeText('Jenny Wren');
   name.props.onBlur();
@@ -175,6 +185,77 @@ test('the Room and Person sheets show Name and Description first, written as the
     fields(() => sheets.npc.body('chick'), 'npcs/chick.json'),
     ['name'],
   );
+});
+
+// Breaks: a name kept in text.json shown as its key; its new words written over the key in his own file, or
+// their Undo named by the key; or a box kept when its words change elsewhere, so it shows the old ones.
+test('a text key shows its words, written where they stand; new words bring a new box', async () => {
+  const box = (label: string) =>
+    nodes(sheets.npc.body('hob')).find(
+      (n) => n.props?.accessibilityLabel === label && n.props.onBlur,
+    )!;
+  for (let i = 0; i < 2; i++) (sheets.npc.body('hob'), await settle());
+  assert.equal(box('description').props.placeholder, 'Unwritten: description', 'none yet');
+  box('description').props.onChangeText('He wipes the bar.');
+  box('description').props.onBlur();
+  await settle();
+  const ops = [{ path: ['npc.hob.look'], value: 'He wipes the bar.' }];
+  assert.deepEqual(posts.at(-1), { file: 'text.json', was: 'S', ops });
+  const was = box('name');
+  assert.equal(was.props.defaultValue, 'Hob');
+  was.props.onChangeText('Old Hob');
+  was.props.onBlur();
+  await settle();
+  assert.deepEqual(posts.at(-1), {
+    file: 'text.json',
+    was: 'S',
+    ops: [{ path: ['npc.hob.short'], value: 'Old Hob' }],
+  });
+  files.set('text.json', { 'npc.hob.short': 'Old Hob' });
+  reread();
+  await settle();
+  sheets.npc.body('hob');
+  await settle();
+  assert.equal(box('name').props.defaultValue, 'Old Hob');
+  assert.notEqual(box('name').key, was.key);
+});
+
+// Breaks: words refused for a name kept as the draft of its key, so Fields writes them over the key; the box
+// being typed in replaced when the words come back changed; or the page's copy of it taking the cursor too.
+test("a text key's words keep their own draft; the box with the cursor stays, and alone has it", async () => {
+  const name = (tree: unknown) =>
+    nodes(tree).find((n) => n.props?.accessibilityLabel === 'name' && n.props.onBlur)!;
+  const page = () => name(sheets.npc.body('hob'));
+  page();
+  await settle();
+  refuse = true;
+  page().props.onChangeText('Hobb');
+  page().props.onBlur();
+  await settle();
+  refuse = false;
+  assert.equal(page().props.defaultValue, 'Hobb', 'kept for another try');
+  def('npcs/hob.json')();
+  await settle();
+  assert.equal(input('npcs/hob.json', 'name').props.defaultValue, 'npc.hob.short');
+  page().props.onFocus();
+  const was = page().key;
+  files.set('text.json', { 'npc.hob.short': 'Hob again' });
+  reread();
+  await settle();
+  page();
+  await settle();
+  assert.equal(page().key, was);
+  const here = name(known.first('npcs/hob.json', undefined, 'page'));
+  assert.deepEqual([page().props.autoFocus, here.props.autoFocus], [true, false]);
+  page().props.onBlur();
+});
+
+// Breaks: with text.json unreadable a key drawn as a field, so words typed there are written over it.
+test('a text key whose words cannot be read is no field', () => {
+  const at = { file: 'npcs/hob.json', was: 'S', defs, seen: [], words: () => undefined };
+  const drawn = nodes(field(at, ['name'], { $ref: '#/$defs/TextKey' }, 'npc.hob.short'));
+  assert.deepEqual(drawn.map(words), ['npc.hob.short']);
+  assert.ok(!drawn.some((n) => n.props.onBlur));
 });
 
 // Breaks (audit F4.5): a written field showing nothing, so the author cannot tell a blur wrote it; or

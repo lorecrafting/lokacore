@@ -11,6 +11,7 @@ import { ink, inRow } from './build.ts';
 import { exitActs } from './exits.tsx';
 import { RULED } from './fieldstyle.ts';
 import { CONTROL } from './pane.tsx';
+import { openIn, opened, turn } from './one.ts';
 import { find, known, named } from './room.tsx';
 import { ed, openNamed, refusal, row, run } from './roomedit.tsx';
 import { act, greyed, rare } from './sheet.tsx';
@@ -34,15 +35,8 @@ const WORDS = {
 };
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 const SHOWN = 5; // rooms a typed name offers: never the whole list
-const KEPT = 'loka-build-way'; // the open side: a gesture's compile reloads the Book
 let typed = ''; // the name being looked for
-
-const opened = () => globalThis.sessionStorage?.getItem(KEPT) ?? '';
-function turn(id: string) {
-  typed = '';
-  globalThis.sessionStorage?.setItem(KEPT, opened() === id ? '' : id);
-  known.redraw();
-}
+const press = (id: string) => ((typed = ''), turn(id));
 const exitOf = (r: MapRoom, dir: string) => r.exits.find((e) => e.dir === dir);
 const back = (r: MapRoom, dir: string, to?: MapRoom) =>
   !!to?.exits.some((e) => e.dir === BACK[dir] && e.to === r.key);
@@ -63,7 +57,7 @@ function side(r: MapRoom, dir: string, look: ViewStyle = {}) {
       accessibilityRole="button"
       accessibilityLabel={e ? WORDS.leads(dir, nameOf(e.to), mark) : WORDS.empty(dir)}
       accessibilityState={{ expanded: on }}
-      onPress={() => turn(id)}
+      onPress={() => press(id)}
       style={{ ...CONTROL, ...look }}
     >
       <Text
@@ -106,7 +100,7 @@ function way(r: MapRoom, dir: string, to: string) {
       {barrier && file ? act(cap(WORDS.door), () => known.open(`def:${file}`)) : null}
       {/* a door shuts out another and One-way (mapedit.ts): Remove is left, the last */}
       {exitActs(r, dir, known.rooms, known.nodes).slice(barrier ? -1 : 0)}
-      {rare(WORDS.close, () => turn(opened()))}
+      {rare(WORDS.close, () => press(opened()))}
     </View>,
   ];
 }
@@ -140,7 +134,7 @@ function free(r: MapRoom, dir: string) {
         onChangeText={(v) => ((typed = v), known.redraw())}
         style={{ ...inRow, flex: 1, ...RULED }} // mutate-skip: layout
       />
-      {rare(WORDS.close, () => turn(opened()))}
+      {rare(WORDS.close, () => press(opened()))}
     </View>,
     <View key="found" style={row}>
       {found.slice(0, SHOWN).map((o) => {
@@ -172,7 +166,7 @@ const HALF = { flex: 1, minWidth: 0 } as const; // the map stays in the middle w
 export function ways(map: ReactNode, here = known.here()) {
   const r = find(here);
   if (!r) return undefined;
-  const dir = opened().startsWith(`${r.key}:`) ? opened().slice(r.key.length + 1) : '';
+  const dir = openIn(r.key) in BACK ? openIn(r.key) : ''; // else a person's, an item's or Add's (here.tsx)
   const to = exitOf(r, dir)?.to;
   return (
     <View testID="loka-ways">

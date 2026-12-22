@@ -234,13 +234,15 @@ test("in Build each thing's room line draws after its sentence and edits in plac
   const words = (w: string) => page().some((n) => flat(n.props?.children).includes(w));
   // the words as text.json writes them: one sentence names Bram then Mira, their lines follow in that order
   const i = labels().indexOf('Bram the ferryman, open');
-  assert.deepEqual(labels().slice(i, i + 4), [
+  assert.deepEqual(labels().slice(i, i + 6), [
     'Bram the ferryman, open',
+    'Edit bram',
     'Mira, open',
+    'Edit mira',
     '[Bram] the ferryman is here., edit',
     '[Mira] mends a net., edit',
   ]);
-  assert.equal(after('A brass lantern, open'), 'A [brass lantern] sits on a coil of rope., edit');
+  assert.equal(after('Edit lantern'), 'A [brass lantern] sits on a coil of rope., edit');
   const read = (e: any): string =>
     // the page's words as drawn, each component drawn
     Array.isArray(e)
@@ -252,17 +254,17 @@ test("in Build each thing's room line draws after its sentence and edits in plac
           : read(e?.props?.children ?? []);
   assert.ok(
     read(page()[0]).includes(
-      'Bram the ferryman and Mira are here.[Bram] the ferryman is here.[Mira] mends a net.',
+      'Bram the ferryman✎ and Mira✎ are here.[Bram] the ferryman is here.[Mira] mends a net.',
     ),
     'a room line drawn inside the sentence',
   );
 
   overlay['npc.bram.room'] = '~';
-  const [blank, tilde] = [after('Mira, open'), words('~')];
+  const [blank, tilde] = [after('Edit mira'), words('~')];
   delete overlay['npc.bram.room'];
   assert.deepEqual([blank, tilde], ['Unwritten room, edit', false]);
   overlay['npc.bram.room'] = '[Bram] waits by ~ the rope.';
-  const [part, partTilde] = [after('Mira, open'), words('~')];
+  const [part, partTilde] = [after('Edit mira'), words('~')];
   delete overlay['npc.bram.room'];
   assert.deepEqual([part, partTilde], ['[Bram] waits by ~ the rope., edit', false]);
 

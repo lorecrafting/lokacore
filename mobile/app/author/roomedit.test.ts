@@ -1,4 +1,4 @@
-// size: allow 723, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
+// size: allow 694, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
 // The Room sheet's edits (author/build/roomedit.tsx; design §7, slice 2.1): which press sends which
 // write-route calls over the builder's api. The gestures' own rules are mapedit's
 // (kernel/ts/test/author_mapedit.test.ts) and drop's (author_drop.test.ts).
@@ -327,39 +327,10 @@ test('Join writes the exit and its way back, up to down, with no layout; an unkn
 const made = (path: string, sent: { kind: string; name: string }): [number, unknown] =>
   path === '/new' ? [200, { files: [`${sent.kind}/${sent.name}.json`] }] : [200, { id: 1 }];
 
-// Breaks: Add here making the person outside this room (no `room`, another room, no area), under
-// a key the graph holds or an item under an item template's key, or not opening the sheet.
-test('Add here makes a person in this room under a free key and opens its sheet', async () => {
-  const s = await opened(made);
-  await s.press('Person');
-  assert.deepEqual(s.posts[0], ['/new', { kind: 'npcs', name: 'npc_1', area: 'yard' }]);
-  assert.equal(s.posts[1][0], '/change');
-  assert.equal(s.posts[1][1].file, 'npcs/npc_1.json');
-  assert.deepEqual(s.posts[1][1].ops, [{ path: ['room'], value: 'hall' }]);
-  assert.deepEqual(s.opens, ['npc:npc_1']);
-  s.shown(); // asks /templates
-  await settle();
-  await s.press('Item');
-  assert.equal(s.posts[2][1].name, 'item_2');
-});
-
-// Breaks: a template's act missing from Add here, or making a plain person instead of the
-// template's child (no `extends`, a key not the template's).
-test("Add here offers each template, whose act makes the template's child here", async () => {
-  const s = await opened(made);
-  s.shown(); // asks /templates
-  await settle();
-  await s.press('goose');
-  assert.deepEqual(s.posts[0], [
-    '/new',
-    { kind: 'npcs', name: 'goose_1', area: 'yard', extends: 'goose' },
-  ]);
-});
-
 // Breaks: a typed holder no compiled node holds written (or an emptied one), a person's move writing
 // anything but its `room`, the sheet showing another person's node, an item's holder kinds, the
 // field not holding today's room, or the sheet not reading the file again after the move.
-test("a person's sheet refuses a room no node holds without writing, and moves to one that is", async () => {
+test("a person's page refuses a room no node holds without writing, and moves to one that is", async () => {
   const hen = doc['npcs/hen.json'];
   const s = await opened(
     (path) => ((doc['npcs/hen.json'] = { room: 'loft' }), [200, { id: path }]),
@@ -387,7 +358,7 @@ test("a person's sheet refuses a room no node holds without writing, and moves t
   );
   s.shown(); // read again under the move's /story
   await settle();
-  assert.ok(s.shown().some((n) => words(n) === 'Room · loft'));
+  assert.ok(s.shown().some((n) => words(n) === 'Placement: loft'));
   doc['npcs/hen.json'] = hen;
 });
 
@@ -402,7 +373,7 @@ test("the Item sheet's Person pick moves the cup to hen with no typing; a typed 
   s.on(() => sheets.item.body('cup'));
   s.shown(); // reads its source
   await settle();
-  assert.ok(s.shown().some((n) => words(n) === 'Room · hall'));
+  assert.ok(s.shown().some((n) => words(n) === 'Placement: hall'));
   await s.press('Person');
   const picks = () =>
     s.shown().find((n) => String(n.key).startsWith('picks put:items:cup:npc'))?.props.children;
@@ -552,7 +523,7 @@ test("Contents' New makes a person under a free key and opens it; a named kind n
   await s.press('New npcs');
   const [[path, sent], ...more] = s.posts; // New text, unnamed, sent nothing
   assert.deepEqual([path, sent.kind, more], ['/new', 'npcs', []]);
-  assert.match(sent.name, /^npc_\d+$/); // free: the key Add here made before is taken
+  assert.match(sent.name, /^npc_\d+$/); // free
   s.shown()
     .find((n) => n.props?.accessibilityLabel === 'text')
     .props.onChangeText('intro');
@@ -560,9 +531,9 @@ test("Contents' New makes a person under a free key and opens it; a named kind n
   await s.press('New items');
   assert.deepEqual(
     s.posts.slice(1).map(([, sent]) => sent.name),
-    ['intro', 'item_3'], // item_2 is Add here's
+    ['intro', 'item_2'], // item_1 is a template's
   );
-  assert.deepEqual(s.opens, [`npc:${sent.name}`, 'def:text/intro.json', 'item:item_3']);
+  assert.deepEqual(s.opens, [`npc:${sent.name}`, 'def:text/intro.json', 'item:item_2']);
   await s.press('Fewer kinds'); // folded again for the next test
 });
 
