@@ -84,6 +84,7 @@ const named = (kind: string, key: string) => {
 function body(dir: Dir, key: string) {
   const file = fileOf(dir, key);
   const d = file && doc(file);
+  const first = file && known.first(file); // read beside `d`, not after it
   if (!file || !d) return refusal();
   const text = { ...type.small, color: ink('dim'), paddingHorizontal: space.md };
   if (d.spawn_template !== undefined)
@@ -96,11 +97,12 @@ function body(dir: Dir, key: string) {
         {act(WORDS.fields, () => known.open(`def:${file}`))}
       </View>,
     ];
+  if (first === undefined) return refusal();
   const at = placement(d, dir);
   const now = { ...at, key: plain(at.key) ? at.key.key : at.key }; // an object ref shows its key
   return [
     refusal(),
-    known.first(file),
+    first,
     <Text
       key="summary"
       style={text}
