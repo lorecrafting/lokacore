@@ -149,6 +149,12 @@ export function joined(root: unknown, op: 'all' | 'any', leaf: Obj, path: Step[]
     node.op === op ? { ...node, items: [...items(node), leaf] } : { op, items: [node, leaf] };
   return replaced(root, path, next);
 }
+/** Where `joined` puts the line it adds. */
+export function joinedAt(root: unknown, op: 'all' | 'any', path: Step[] = []): Step[] {
+  if (!plain(root) || !lines(root, () => undefined).length) return [];
+  const node = at(root, path);
+  return [...path, 'items', node.op === op ? items(node).length : 1];
+}
 /** `root` with the line at `path` turned round: its `not` taken off, or put on. */
 export function turned(root: Obj, path: Step[]): Obj {
   const node = at(root, path);

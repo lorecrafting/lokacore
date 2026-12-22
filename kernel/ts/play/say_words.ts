@@ -9,11 +9,14 @@ const WHOSE = '[ for {npc}][ for {item}][ for {subject}][ toward {with}]';
 const SEEN = '[ and {witness} sees it]';
 const less = (v: Obj, f: string) => typeof v[f] === 'number' && (v[f] as number) < 0;
 const tagged = (v: Obj) => ['item', 'barrier', 'room'].find((f) => has(v, f)) ?? 'subject';
-const sky = (v: Obj) => {
-  const on = ['season', 'weather', 'tide', 'lunar'].filter((f) => has(v, f));
-  const after: Record<string, string> = { tide: ' tide', lunar: ' moon' };
-  return (on.length ? on : ['weather']).map((f) => `{${f}}${after[f] ?? ''}`).join(', ');
-};
+const sky = (v: Obj) =>
+  has(v, 'season')
+    ? '{season}'
+    : has(v, 'tide')
+      ? '{tide} tide'
+      : has(v, 'lunar')
+        ? '{lunar} moon'
+        : '{weather}';
 const pool = (v: Obj) =>
   has(v, 'at_least_percent') ? '{at_least_percent} of full {resource}' : '{at_least} {resource}';
 
@@ -69,7 +72,7 @@ export const WHEN: Record<string, Pattern> = {
   rested: 'the player rests in {room|any room}',
   spoken: 'the player says {word|anything} near {npc|anyone}[, {loudness}]',
   asked: 'the player asks {npc|anyone} about {topic|anything}[, {answered}]',
-  choice_opened: 'a conversation starts',
+  choice_opened: 'the player is given a choice',
   choice_resolved: 'the player picks {choice|any answer}',
   item_acquired: `someone takes {item|anything}${SEEN}`,
   item_dropped: `the player drops {item|anything} in {room|any room}${SEEN}`,
@@ -151,6 +154,7 @@ export const OPEN: Record<string, string[]> = { narrate: ['text'] };
 export const ONE_OF: Record<string, string[][]> = {
   resource_compare: [['at_least'], ['at_least_percent']],
   has_tag: [['subject'], ['item'], ['barrier'], ['room']],
+  sky: [['lunar'], ['weather'], ['season'], ['tide']],
   fact_compare: [['npc'], ['item'], ['subject']],
   fact_at_least: [['npc'], ['item'], ['subject']],
   time_since: [['npc'], ['item']],

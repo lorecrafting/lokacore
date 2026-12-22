@@ -1779,7 +1779,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   [`say.ts`](../../kernel/ts/play/say.ts) makes them from the patterns in
   [`say_words.ts`](../../kernel/ts/play/say_words.ts); `sentence.tsx` draws them and `sentencepick.tsx` changes them.
   - **A rule** reads `When`, `Only if`, `Then`, in that order, then `Once`, `Not again for (seconds)`, `After (seconds)`.
-    `Only if` always stands; with no condition it reads `Always`.
+    `Only if` always stands; with no condition it reads `Always`. A definition that extends another and
+    writes no part of its own reads `As in its pattern`.
   - **Words.** A thing is said by its name; one with no name by its key, spaces for `_`. An open filter reads as
     the widest word (*anyone*, *any room*). A word that can change carries a faint rule and is an inline link; the
     sentence's first other words are its verb.

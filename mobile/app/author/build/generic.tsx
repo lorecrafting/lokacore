@@ -12,7 +12,7 @@ import { choices } from './choices.tsx';
 import { combat } from './combat.tsx';
 import { cutscene } from './cutscene.tsx';
 import { block, field, WORDS } from './form.tsx';
-import type { Block, Mechanics, Obj, Ops, Write } from './formwrite.ts';
+import { runs, type Block, type Mechanics, type Obj, type Ops, type Write } from './formwrite.ts';
 import { fileName } from './refs.ts';
 import { known } from './room.tsx';
 import { foot, io, refusal } from './roomedit.tsx';
@@ -240,7 +240,7 @@ function atOf(file: string, g: Got) {
     pair: pair(doc, g.defs, npc && ownShop(file, doc) ? paid : undefined),
     kind: g.kind,
     told: textWords,
-    late: g.kind === 'reactions' && Object.hasOwn(doc, 'after'),
+    ...runs(g.kind, doc),
     long: refs((f) => load(f)?.doc), // each definition reference a pick (loka-hcnlh.128)
   };
 }

@@ -13,6 +13,7 @@ const { sheets } = await import('./build/sheet.tsx');
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
 const { WORDS } = await import('./build/sentence.tsx');
 const PICK = (await import('./build/sentencepick.tsx')).WORDS;
+const { opened: openPickers } = await import('./build/formwrite.ts');
 
 const root = new URL('../../../', import.meta.url);
 const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'));
@@ -66,13 +67,34 @@ async function opened(kind: string, doc: object) {
     (b.props.onPress(), await settle());
     return posts.splice(0).flatMap((p) => p.ops);
   };
+  /** Presses the control whose key starts with `key`, whatever it says. */
+  const tap = async (key: string) => {
+    const b = shown().find((x) => x.props?.onPress && String(x.key).startsWith(key));
+    assert.ok(b, `no ${key}`);
+    (b.props.onPress(), await settle());
+    return posts.splice(0).flatMap((p) => p.ops);
+  };
+  const parts = () =>
+    shown()
+      .filter((x) => String(x.key).startsWith('part '))
+      .map((x) => String(x.key).slice(5))
+      .sort();
   const block = (path: unknown[]) =>
     shown().find((x) => x.key === `${file}:${JSON.stringify(path)}`);
   const picks = () =>
     shown()
       .filter((x) => String(x.key).startsWith('branch '))
       .map((x) => String(x.key).slice(7));
-  return { file, shown, button, press, picks, said: (path: unknown[]) => words(block(path)) };
+  return {
+    file,
+    shown,
+    button,
+    press,
+    tap,
+    parts,
+    picks,
+    said: (path: unknown[]) => words(block(path)),
+  };
 }
 const HAS = { op: 'has_item', item: 'key' };
 const HERE = { op: 'npc_present', npc: 'bram' };
@@ -280,4 +302,86 @@ test('a step’s words are written in place and a fact’s value typed', async (
   await s.press('yes');
   const [q] = await type(PICK.value, '12');
   assert.deepEqual(q!.ops, [{ path: ['steps', 1, 'value'], value: 12 }]);
+});
+
+// Breaks: a step's Move up, Copy or Remove writing nothing, or another step than the one open.
+test('an open step moves up, is copied, and is taken away', async () => {
+  const xp = (amount: number) => ({ op: 'experience.grant', amount });
+  const steps = [xp(1), xp(2), xp(3)];
+  const s = await opened('reactions', { on: { event: 'clock_hour' }, steps });
+  await s.press('2');
+  assert.deepEqual(await s.press(WORDS.up), [{ path: ['steps'], value: [xp(2), xp(1), xp(3)] }]);
+  assert.deepEqual(await s.press(WORDS.copy), [
+    { path: ['steps'], value: [xp(1), xp(2), xp(2), xp(3)] },
+  ]);
+  const gone = `remove ${s.file}:${JSON.stringify(['steps', 1])}`;
+  assert.deepEqual(await s.tap(gone), [{ path: ['steps', 1], delete: true }]);
+  await s.press('1');
+  assert.equal(s.button(WORDS.up), undefined, 'the first has nowhere to go');
+});
+
+// Breaks: a rule that runs later offered a part, or whom an event was about, that its compiler refuses.
+test('a rule that runs later is offered no part that reads its event', async () => {
+  const when = { op: 'status_active', status: 'wet', subject: 'self' };
+  const steps = [{ op: 'status.apply', status: 'wet', npc: 'bram' }];
+  const offers = async (more: object) => {
+    const s = await opened('reactions', { on: { event: 'clock_hour' }, when, steps, ...more });
+    await s.press('apply');
+    const parts = s.parts();
+    await s.press('the player');
+    return [parts.includes('co_present'), !!s.button('the one it is about')];
+  };
+  assert.deepEqual(await offers({}), [true, true]);
+  assert.deepEqual(await offers({ after: 60 }), [false, false]);
+  const wait = [{ op: 'wait', seconds: 5 }, ...steps];
+  assert.deepEqual(await offers({ steps: wait }), [false, false]);
+});
+
+// Breaks: a rule kept in an area's one file read as no rule: no Always, or every step offered it.
+test('a rule inside an area file is a rule', async () => {
+  const rule = { on: { event: 'clock_hour' }, after: 60, steps: [] };
+  const s = await opened('areas', { reactions: { r: rule } });
+  for (const p of [['reactions'], ['reactions', 'r']])
+    if (!s.said(['reactions', 'r', 'when'])) await s.tap(`fold ${s.file}:${JSON.stringify(p)}`);
+  assert.ok(s.said(['reactions', 'r', 'when']).includes(WORDS.always));
+  await s.press(WORDS.step);
+  assert.ok(s.picks().includes('narrate') && !s.picks().includes('npc.move'), String(s.picks()));
+  assert.ok(!s.picks().includes('damage'));
+});
+
+// Breaks: a definition that extends another said to hold Always though its pattern may ask more, or the
+// part it does write drawn as no condition and lost to the first one added.
+test('an extending definition says its pattern’s, and keeps the part it writes', async () => {
+  const none = await opened('reactions', { extends: 'p', on: { event: 'clock_hour' }, steps: [] });
+  assert.ok(
+    none.said(['when']).includes(WORDS.pattern) && !none.said(['when']).includes(WORDS.always),
+  );
+  const some = await opened('reactions', { extends: 'p', when: { at_least: 5 }, steps: [] });
+  assert.equal(some.button(WORDS.condition), undefined);
+  const box = some.shown().find((x) => x.props?.accessibilityLabel === 'at_least');
+  assert.equal(box?.props.defaultValue, '5', 'its own part is there to change');
+});
+
+// Breaks: a door's new state seeded with a room's key; the one value a branch must hold offered to be left
+// open; or a verb needing what nothing can fill leaving its author to find the gap.
+test('a new verb is whole, or asks for what it lacks', async () => {
+  const steps = [{ op: 'end_talk' }];
+  const s = await opened('reactions', { on: { event: 'clock_hour' }, when: HAS, steps });
+  await s.press('end the conversation');
+  const [door] = await s.press('set … to …', 1);
+  assert.equal(door!.value.to, 'open');
+  await s.press('the player has');
+  const [pool] = await s.press('the player has … … or more');
+  assert.equal(pool!.value.at_least, 1);
+  const p = await opened('reactions', { on: { event: 'clock_hour' }, when: pool!.value, steps });
+  await p.press('1');
+  assert.ok(!p.shown().some((x) => x.key === 'open at_least'));
+  // this world has no fact to put in: the fact's own picker is open, where the new line will stand
+  const asks = (path: unknown[]) => openPickers.has(`say ${s.file}:${JSON.stringify(path)} fact`);
+  await s.press('the player has');
+  await s.press('it has been … or more since …');
+  assert.ok(asks(['when']), [...openPickers].join());
+  await s.press(WORDS.and);
+  await s.press('it has been … or more since …');
+  assert.ok(asks(['when', 'items', 1]), [...openPickers].join());
 });

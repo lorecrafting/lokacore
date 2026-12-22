@@ -110,7 +110,7 @@ test('a sentence reads in names and words', () => {
   assert.equal(text({ op: 'wait', seconds: 90 }), 'later, after 90 seconds');
   assert.equal(text({ op: 'fact.adjust', fact: 'trust', amount: -1 }), 'subtract 1 from trust');
   assert.equal(text({ op: 'fact.assign', fact: 'debt', value: -1 }), 'set debt to -1');
-  assert.equal(text({ op: 'sky', season: 'winter', lunar: 'full' }), 'it is winter, full moon');
+  assert.equal(text({ op: 'sky', lunar: 'full' }), 'it is full moon');
   assert.equal(
     text({
       op: 'quest_state',
@@ -178,6 +178,12 @@ test('writing one of a set takes the others away', () => {
   assert.deepEqual(ousted(v, 'npc'), ['co_present', 'tag']);
   assert.deepEqual(ousted(v, 'tag'), []);
   assert.deepEqual(ousted({ op: 'has_item', item: 'x' }, 'item'), []);
+  // Breaks: a set the schema asks for one of, missing here, so a pick writes two and is refused
+  for (const b of [...BRANCHES.if, ...BRANCHES.then] as (Branch & { allOf?: any[] })[])
+    for (const sets of (b.allOf ?? []).flatMap((a) =>
+      a.oneOf ? [a.oneOf.map((o: any) => o.required)] : [],
+    ))
+      assert.deepEqual([...(ONE_OF[tag(b)] ?? [])].sort(), sets.sort(), tag(b));
   for (const [t, sets] of Object.entries(ONE_OF)) {
     const b = [...BRANCHES.if, ...BRANCHES.then].find((x) => tag(x) === t)!;
     for (const f of sets.flat()) assert.ok(f in b.properties, `${t}.${f}`);

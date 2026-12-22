@@ -3,7 +3,7 @@
 // opens under its line. The picker offers what the compiler takes there (rules.ts `offered`, `waits`).
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import { branchOf } from '../../../../kernel/ts/play/card.ts';
+import { branchOf, plain } from '../../../../kernel/ts/play/card.ts';
 import { moved, resolve, type Shape } from '../../../../kernel/ts/play/generic.ts';
 import { OPEN, say, tagOf, type GROUPS, type Piece } from '../../../../kernel/ts/play/say.ts';
 import { size, space, type } from '../../book/tokens.ts';
@@ -21,6 +21,7 @@ export const WORDS = {
   if: 'Only if',
   then: 'Then',
   always: 'Always',
+  pattern: 'As in its pattern', // it `extends` another, and writes none of its own
   condition: 'Add condition',
   and: 'and…',
   or: 'or…',
@@ -47,6 +48,9 @@ const flat = (at: At, branches: Obj[]): Obj[] =>
     const r = resolve(b, at.defs, [])?.[0] ?? {};
     return r.properties ? [r] : flat(at, (r.anyOf ?? r.oneOf ?? []) as Obj[]);
   });
+/** Whether `branches` are an extending definition's, whose absent fields are its pattern's (extends.ex). */
+export const extending = (branches: Obj[]) =>
+  !((branches[0]?.required ?? []) as string[]).some((f) => f === 'op' || f === 'event');
 /** Which sentence `branches` are: a condition, an event, steps; undefined for any other union. */
 export function kindOf(at: At, branches: Obj[]): Kind | undefined {
   const has = (tag: string) =>
@@ -72,7 +76,11 @@ export function headed(at: At, path: Step[], s: Shape, value: unknown) {
       : s.as === 'array'
         ? kindOf(at, [s.items])
         : undefined;
-  const own = told ? HEADED : at.kind === 'reactions' && path.length === 1 ? RULE : {};
+  const own = told
+    ? HEADED
+    : at.kind === 'reactions' && path.length === (at.entry ?? 0) + 1
+      ? RULE
+      : {};
   return { told, name: own[String(path.at(-1))] ?? caption(path, value) };
 }
 
@@ -87,6 +95,7 @@ export type Leaf = {
   late: boolean; // it runs later: after a `wait`, or in a rule with `after`
   acts: ReactNode[]; // the line's own: Not, Remove, Move up, Copy
   put: (next: Obj) => unknown; // another branch in its place
+  added?: Step[]; // where a new line will stand, when not at `path`
 };
 /** The key a line's open picker is kept under: a field's, or its verb's (none named). */
 export const wordKey = (at: At, path: Step[], f = '') => `say ${id(at, path)} ${f}`;
@@ -176,7 +185,8 @@ function event(at: At, path: Step[], branches: Obj[], value: unknown) {
   const v = (value ?? {}) as Obj;
   const put = (next: Obj) => set(at, path, next);
   const it: Leaf = { at, path, v, branches, kind: 'when', not: false, late: false, acts: [], put };
-  const pieces: Piece[] = v.event ? say(v, names) : [{ text: '…', verb: true }];
+  const none = extending(branches) ? WORDS.pattern : '…';
+  const pieces: Piece[] = v.event ? say(v, names) : [{ text: none, verb: true }];
   const [said, under] = leaf(it, pieces);
   return line(at, path, 0, said, under);
 }
@@ -191,6 +201,8 @@ const LATER = {
 /** A union that is a sentence, drawn as one; undefined for any other. */
 export function sentence(at: At, path: Step[], branches: Obj[], value: unknown) {
   const kind = kindOf(at, branches);
+  // a part of the pattern's own (`extends`), with no verb to say: its fields, as the form draws them
+  if (plain(value) && Object.keys(value).length && !value.op && !value.event) return undefined;
   if (kind === 'if') return condition(at, path, flat(at, branches), value);
   if (kind === 'when') return event(at, path, flat(at, branches), value);
   return undefined;

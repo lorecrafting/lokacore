@@ -62,8 +62,11 @@ export function offered(b: { properties?: { op?: { const?: unknown } } }, kind: 
   return !ctx || !Object.hasOwn(STEP_CONTEXTS, op) || where.includes(ctx);
 }
 
-/** Whether a rule that runs later (its `after`, or a `wait` before the step) may take step `op` (content/waits.ex). */
-export const waits = (op: string) => !EVENT_BOUND.includes(op);
+/** Whether a rule that runs later (its `after`, or a `wait` before the step) may take step `op`, or its `field`
+ * (content/waits.ex). */
+export const waits = (op: string, field = '') =>
+  !EVENT_BOUND.ops.includes(op) &&
+  !(EVENT_BOUND.fields as Record<string, string[]>)[op]?.includes(field);
 
 /** Whether step `op` takes `field` on a `kind` node: a context may run a step only in part (content/steps.ex). */
 export function takes(op: string, field: string, kind: string) {

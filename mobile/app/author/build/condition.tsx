@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import {
   joined,
+  joinedAt,
   lines,
   replaced,
   turned,
@@ -12,7 +13,7 @@ import {
   type Line,
 } from '../../../../kernel/ts/play/say.ts';
 import { id, opened, set, toggle, type At, type Obj, type Step } from './formwrite.ts';
-import { acts, button, leaf, line, PROSE, word, wordKey, WORDS } from './sentence.tsx'; // a cycle: read at render time only
+import { acts, button, extending, leaf, line, PROSE, word, wordKey, WORDS } from './sentence.tsx'; // a cycle: read at render time only
 import { act } from './sheet.tsx';
 import { names, openOnly, verbs } from './sentencepick.tsx';
 
@@ -24,10 +25,11 @@ function adder(c: Whole, op: 'all' | 'any', label: string, to: Step[] = []) {
   const key = wordKey(c.at, path);
   const open = opened.has(key);
   const put = (fresh: Obj) => c.put(joined(c.root, op, fresh, to));
-  const l = { at: c.at, path, v: {}, branches: c.branches, kind: 'if' as const, put };
+  const added = [...c.path, ...joinedAt(c.root, op, to)];
+  const l = { at: c.at, path, v: {}, branches: c.branches, kind: 'if' as const, put, added };
   return [
     act(label, () => openOnly(open ? undefined : key), open, key),
-    open && verbs({ ...l, not: false, late: false, acts: [] }),
+    open && verbs({ ...l, not: false, late: !!c.at.waits, acts: [] }),
   ] as const;
 }
 /** What any line can do: turn round, go. */
@@ -66,7 +68,7 @@ function drawn(c: Whole, l: Line) {
   const path = [...c.path, ...l.at];
   const put = (next: Obj) => c.put(replaced(c.root, l.at, next));
   const it = { at: c.at, path, v: nodeAt(c, l), branches: c.branches, kind: 'if' as const };
-  const more = { not: l.not, late: false, acts: own(c, l), put };
+  const more = { not: l.not, late: !!c.at.waits, acts: own(c, l), put };
   const [said, under] = leaf({ ...it, ...more }, l.pieces);
   return line(c.at, path, l.depth, [joint, said], under);
 }
@@ -75,12 +77,13 @@ function drawn(c: Whole, l: Line) {
 export function condition(at: At, path: Step[], branches: Obj[], value: unknown) {
   const all = lines(value, names);
   const put = (next: Obj) => set(at, path, next);
+  const none = value === undefined && extending(branches) ? WORDS.pattern : WORDS.always;
   const c: Whole = { at, path, branches, root: value as Obj, put };
   const [and, pickAnd] = adder(c, 'all', all.length ? WORDS.and : WORDS.condition);
   const [or, pickOr] = adder(c, 'any', WORDS.or);
   return (
     <View key={`say ${id(at, path)}`}>
-      {all.length ? folded(c, all) : <Text style={PROSE}>{WORDS.always}</Text>}
+      {all.length ? folded(c, all) : <Text style={PROSE}>{none}</Text>}
       {acts('add', [and, all.length ? or : null])}
       {pickAnd}
       {pickOr}

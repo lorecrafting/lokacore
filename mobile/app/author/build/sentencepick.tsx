@@ -91,7 +91,10 @@ const ROOMED = ['entity_entered_room', 'rested'];
  * schema asks for beside its required ones. */
 function start(l: Leaf, j: number) {
   const nodes = reachable(known.nodes, known.story, l.at.file);
+  const props = (l.branches[j]!.properties ?? {}) as Record<string, Obj>;
   const key = (f: string) => {
+    const list = closed(props[f], undefined, l.at); // a closed list's first (a door's `to`), never a room so named
+    if (list) return list[0];
     const kind = pickKind([f]);
     return kind === 'resource' ? 'hp' : choices(kind, nodes)[0];
   };
@@ -108,7 +111,7 @@ function start(l: Leaf, j: number) {
   const here = known.here() ?? '';
   const room = ROOMED.includes(String(v.event)) && !v.room;
   const at = room && (choices('room', nodes).includes(here) ? here : key('room'));
-  return { ...(need && extra), ...v, ...(at && { room: at }) };
+  return { ...(need && extra), ...v, ...(at ? { room: at } : {}) } as Obj;
 }
 
 const kindOf = (l: Leaf) => (l.at.kind ?? '').replace(/s$/, ''); // the file's dir is its node kind plural (`reactions`)
@@ -141,7 +144,10 @@ export function verbs(l: Leaf) {
     if (tags.indexOf(op) === now) return openOnly();
     const next = start(l, tags.indexOf(op));
     drafts.delete(key);
-    done(l.put(next) as Promise<boolean> | undefined);
+    // a part it needs and nothing could fill is asked for at once
+    const need = (l.branches[tags.indexOf(op)]!.required ?? []) as string[];
+    const f = need.find((k) => next[k] === undefined);
+    done(l.put(next) as Promise<boolean> | undefined, f && wordKey(l.at, l.added ?? l.path, f));
   };
   return (
     <View key={`verbs ${key}`} style={{ paddingLeft: space.md }}>
@@ -175,10 +181,17 @@ const propsOf = (l: Leaf) => {
   return [(b.properties ?? {}) as Record<string, Obj>, (b.required ?? []) as string[]] as const;
 };
 
+/** The fields of which the branch must hold exactly one: none of them may be left open. */
+const oneOf = (l: Leaf) => {
+  const b = l.branches[branchOf(l.branches, l.v)];
+  const all = (b?.allOf ?? []) as { oneOf?: { required: string[] }[] }[];
+  return all.flatMap((a) => a.oneOf ?? []).flatMap((o) => o.required);
+};
 /** The values a closed field takes; undefined for any other. */
-function closed(node: Obj | undefined, value: unknown, at: At) {
+function closed(node: Obj | undefined, value: unknown, at: At, late = false) {
   const [s] = shapeOf(node, value, at.defs, at.seen);
-  if (s.as === 'enum') return s.options;
+  // run later, the event and whoever it was about are gone (delayed.ex `subjective`, waits.ex `subjects`)
+  if (s.as === 'enum') return s.options.filter((o) => !(late && o === 'subject') || o === value);
   if (s.as === 'const') return [s.value];
   return s.as === 'scalar' && s.type === 'boolean' ? [true, false] : undefined;
 }
@@ -191,14 +204,14 @@ export function wordField(l: Leaf, f: string) {
   const value = l.v[f];
   const gone = ousted(l.v, f).map((k) => ({ path: [...l.path, k], delete: true as const }));
   const at: At = { ...l.at, pair: (o) => [...(l.at.pair?.(o) ?? o), ...gone] };
-  const list = closed(props[f], value, at);
+  const list = closed(props[f], value, at, l.late && l.kind === 'if');
   const without = say(
     Object.fromEntries(Object.entries(l.v).filter(([k]) => k !== f)),
     names,
     l.not,
   );
   const open = without.find((p) => p.field === f)?.text ?? WORDS.drop; // *anyone*, *any room*
-  const free = value !== undefined && !need.includes(f);
+  const free = value !== undefined && !need.includes(f) && !oneOf(l).includes(f);
   return (
     <View key={`field ${f}`} style={{ paddingLeft: space.md }}>
       {list
@@ -268,6 +281,7 @@ export function absent(l: Leaf, pieces: Piece[]) {
   return Object.keys(props)
     .filter((f) => f !== 'op' && f !== 'event' && l.v[f] === undefined && !said(f))
     .filter((f) => l.kind !== 'then' || takes(tagOf(l.v), f, kindOf(l)))
+    .filter((f) => !l.late || waits(tagOf(l.v), f))
     .filter((f) => !(tagOf(l.v) === 'status.apply' && f === 'tag' && !l.v.co_present))
     .map((f) =>
       act(

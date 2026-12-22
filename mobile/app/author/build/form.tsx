@@ -3,7 +3,7 @@
 // is kernel/ts/play/generic.ts `shapeOf`; the server validates. Labels are placeholders.
 import type { ReactElement, ReactNode } from 'react';
 import { Text, TextInput, View } from 'react-native';
-import { entered, plain } from '../../../../kernel/ts/play/card.ts';
+import { entered as typedIn, plain } from '../../../../kernel/ts/play/card.ts';
 import { least, moved, shapeOf, type Shape } from '../../../../kernel/ts/play/generic.ts';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink, inRow } from './build.ts';
@@ -30,6 +30,7 @@ import {
   isSaved,
   still,
   wrote,
+  runs,
 } from './formwrite.ts';
 import { asRule, byUse, caption, singular } from './order.ts';
 import { note } from './note.tsx';
@@ -146,10 +147,17 @@ export function block(
   );
 }
 
+/** `at` inside an area bundle's entry (`reactions.<key>`): the entry's own kind and how it runs, not the file's. */
+const entered = (at: At, path: Step[], v: Obj): At =>
+  at.kind === 'areas' && path.length === 2
+    ? { ...at, kind: String(path[0]), entry: 2, ...runs(String(path[0]), v) }
+    : at;
+
 /** An object's present fields, then Add… (mechanic.tsx) for the absent ones (a map: a typed key's new entry). */
-function object(at: At, path: Step[], s: Extract<Shape, { as: 'object' }>, value: unknown) {
+function object(from: At, path: Step[], s: Extract<Shape, { as: 'object' }>, value: unknown) {
   const v: Obj = plain(value) ? value : {};
-  const rule = at.kind === 'reactions' && !path.length;
+  const at = entered(from, path, v);
+  const rule = at.kind === 'reactions' && path.length === (at.entry ?? 0);
   const shown = (k: string) =>
     (rule && k === 'when') || Object.hasOwn(v, k) || reveals().includes(id(at, [...path, k]));
   const drawn = (k: string) => shown(k) && !at.hide?.includes(id(at, [...path, k])); // At.hide
@@ -265,7 +273,7 @@ function typed(at: At, path: Step[], s: Shape, value: unknown) {
     (plain(value) ? String(value.prose ?? '') : value === undefined ? '' : String(value));
   const write = () => {
     const t = drafts.get(key);
-    const v = t === undefined ? undefined : entered(t, number);
+    const v = t === undefined ? undefined : typedIn(t, number);
     drafts.delete(key);
     if (v !== undefined && !Number.isNaN(v) && String(v) !== shown)
       void set(own.at, own.path, prose ? { prose: v } : v, BUSY)?.then(
