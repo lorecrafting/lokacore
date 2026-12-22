@@ -2,7 +2,8 @@
 // cancelled or discarded (docs/system/book-ui.md#author-mode, Edit in place). Kept with the line's words it was typed
 // over: over other words since, the field asks before it writes (field.tsx `conflict`).
 // ponytail: a cutscene page's line is known by its place, so one added above it on disk since brings its words
-// up on its neighbour, with that question; find a page's line by its words if authors meet it.
+// up on its neighbour, with that question, and a page's one line's words stay in Checks alone once it has several;
+// find a page's line by its words if authors meet it.
 import { oneLine, saving } from '../prose_rules.ts';
 import { lines } from './formwrite.ts';
 

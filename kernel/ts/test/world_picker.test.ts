@@ -147,8 +147,8 @@ test('a page of another world reads and writes nothing in the open one', async (
   assert.equal((await from('b', '/todo'))[0], 421); // a read too: b's page draws none of a's lines
   // Break: b's page cannot learn which world opened, so its switch never ends.
   assert.equal((await from('b', '/world'))[0], 200);
-  // Break: a cartridge.json caught half saved, or an id no header can carry, lets b's page in.
-  for (const text of ['{"id": ', '{"id": "\u4e16"}']) {
+  // Break: a cartridge.json caught half saved or with no id, or an id no header can carry, lets b's page in.
+  for (const text of ['{"id": ', '{}', '{"id": "\u4e16"}']) {
     writeFileSync(join(a, 'cartridge.json'), text);
     assert.equal((await from('b', '/change', change))[0], 421, text);
   }

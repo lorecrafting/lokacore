@@ -46,7 +46,7 @@ export function elsewhere(source: string) {
   return (request: IncomingMessage, response: ServerResponse) => {
     try {
       const { id } = JSON.parse(readFileSync(join(source, 'cartridge.json'), 'utf8'));
-      if (/^[\w.-]+$/.test(id)) open = id; // what a header can carry
+      if (typeof id === 'string' && /^[\w.-]+$/.test(id)) open = id; // what a header can carry
     } catch {}
     if (open) response.setHeader('x-loka-world', open);
     const page = request.headers['x-loka-world'];

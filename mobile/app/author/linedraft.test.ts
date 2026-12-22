@@ -45,6 +45,8 @@ const api = async (path: string, body?: object, world?: string): Promise<[number
   return answers.shift()!;
 };
 build.install({ seen, said, redraw() {}, api, world: 'farm' } as never);
+// Breaks: after a hot update with the next world's build, the farm's lines sent to that world (`api` above).
+build.install({ seen, said, redraw() {}, api, world: 'mill' } as never);
 
 const tick = () => new Promise((r) => setTimeout(r));
 const at = (words: string) => ({ file: 'world/loft.md', line: 4, was: words, words });

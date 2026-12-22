@@ -46,7 +46,7 @@ export { updated } from './tools.tsx';
 export { altClick } from './source.ts';
 export { api, start } from './page.ts';
 import { api as fetched, kept } from './page.ts';
-import { plays } from './formwrite.ts';
+import { plays, world } from './formwrite.ts';
 import { hold } from './hold.ts';
 export { tagged } from '../prose_rules.ts';
 const WORDS = {
@@ -123,7 +123,7 @@ export function install(
   api = book.api;
   seam({
     ...book,
-    api: (path, sent) => book.api(path, sent, book.world), // a line's words go to its own world only
+    api: (path, sent) => book.api(path, sent, world.page), // a line's words go to its own world only
     on: () => builder.on,
     focus: hold.focus,
     commit: hold.commit,
