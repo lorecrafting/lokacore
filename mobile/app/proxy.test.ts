@@ -79,3 +79,23 @@ test('the proxy answers with the guard, forwards its header to the author server
   assert.equal(upgraded, 1);
   assert.equal(watched.length, 7); // one per connection: five requests (no keep-alive agent), two upgrades
 });
+
+// Breaks: a closed page's event stream held open behind the proxy, so the author server never sees the
+// last page go and its Hold stays on (live.ts `ownerless`).
+test('a page that goes ends its stream at the author server', async (t) => {
+  let ended = () => {};
+  const over = new Promise<string>((done) => (ended = () => done('ended')));
+  const author = createServer((req, res) => {
+    req.on('close', ended);
+    res.writeHead(200).write('data');
+  });
+  const server = proxy({ metroPort: 1, authorPort: await listen(author) });
+  const port = await listen(server);
+  t.after(() => [server, author].forEach((s) => (s.closeAllConnections(), s.close())));
+  const page = request({ port, path: '/__author/events', agent: false }, (res) =>
+    res.once('data', () => page.destroy()),
+  );
+  page.on('error', () => {}).end();
+  const late = new Promise((done) => setTimeout(done, 2000, 'still open'));
+  assert.equal(await Promise.race([over, late]), 'ended');
+});

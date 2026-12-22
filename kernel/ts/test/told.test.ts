@@ -35,7 +35,7 @@ async function served(t: TestContext, release = () => {}) {
   const ask = async (path: string, sent: unknown) =>
     (await call(path, JSON.stringify(sent))).status;
   const events = async () => JSON.parse((await call('/events')).text.replace(/^data: /, ''));
-  return { live, call, ask, events, src };
+  return { live, call, ask, events, src, port };
 }
 
 test('/edit shows its words before the compile, marks them on a refused one, clears on a good one', async (t) => {
@@ -75,6 +75,42 @@ test('a pagehide beacon (text/plain, the page origin) releases the Hold', async 
   const beacon = { origin: 'http://localhost:19006', 'content-type': 'text/plain;charset=UTF-8' };
   assert.equal((await call('/hold', '{"on":false}', beacon)).status, 200);
   assert.deepEqual([live.held(), released], [false, 1]);
+});
+
+test('a Hold ends with the last page that listens, and a late one before the next page', async (t) => {
+  // Break: a page killed with no beacon leaving the Hold on, so every later compile waits with no page
+  // to release it; or one page leaving ending the Hold while another is open.
+  let released = 0;
+  const { live, ask, port } = await served(t, () => released++);
+  const page = () =>
+    new Promise<{ leave: () => void; held?: boolean }>((open) => {
+      const headers = { host: `localhost:${port}` };
+      const req = request({ port, path: '/events', headers }, (res) =>
+        res.once('data', (first) =>
+          open({
+            leave: () => void req.destroy(),
+            held: JSON.parse(String(first).replace(/^data: /, '')).held,
+          }),
+        ),
+      );
+      req.on('error', () => {}).end(); // destroyed on leaving
+      t.after(() => req.destroy()); // a failed case still ends
+    });
+  const until = async (ok: () => boolean) => {
+    for (let i = 0; i < 100 && !ok(); i++) await new Promise((r) => setTimeout(r, 10));
+  };
+  const [a, b] = [await page(), await page()];
+  await ask('/hold', { on: true });
+  a.leave();
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(live.held(), true, 'another page is open');
+  b.leave();
+  await until(() => !live.held());
+  assert.deepEqual([live.held(), released], [false, 1]);
+  await ask('/hold', { on: true }); // the dead page's request, come late
+  const c = await page();
+  assert.deepEqual([c.held, live.held(), released], [false, false, 2]);
+  c.leave();
 });
 
 test('/line answers the source line a Book line writes, its words unbound, or why it has none', async (t) => {
