@@ -331,7 +331,8 @@ test("the page's Add makes a person and opens it in place", LONG, async () => {
   await sheet()
     .getByRole('button', { name: /^Close$/ })
     .tap(); // the Room sheet, over the page
-  const press = (name: string) => p.getByTestId('loka-here').getByRole('button', { name }).tap();
+  const press = (name: string) =>
+    p.getByTestId('loka-here').getByRole('button', { name, exact: true }).tap();
   await press('Add a person or item');
   await reloads(() => press('Person')); // a structural compile
   await p.getByRole('button', { name: 'Placement: Ferry Landing' }).waitFor();
