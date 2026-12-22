@@ -1273,7 +1273,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     source files: those the latest story names, sorted by path, so a file the story compiles no
     node from (an abstract one) is not listed (open item). Each opens its `def:<file>` sheet on
     top, drawn with the World block. Once `cartridge.json` is read, a row of
-    `Turn on <key>`, one per capability in the registry the cartridge lacks but `dev` (the host's own tooling, never an author's; loka-hcnlh.65), in registry order,
+    `Turn on <key>`, one per capability in the registry the cartridge lacks but `dev` (the host's own tooling, never an author's; loka-hcnlh.65) and those the kernel has no rules for yet (it would refuse the whole world), in registry order,
     that a kind this world has (a source file's dir, or a node of the latest story, a bundled member too) needs:
     an owner of a field Add…'s Mechanics greys on that kind, or one the latest compile's `UNDECLARED_CAPABILITY`
     names in its `capability`, the diagnostics the Checks tab lists, so a new file's refusal counts too (audit F11.5, loka-hcnlh.154, loka-hcnlh.170).

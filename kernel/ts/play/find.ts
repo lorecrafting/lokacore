@@ -70,23 +70,49 @@ export function find(source: string, artifact: string, q: string) {
   return { hits, total, refs: referrers(source, artifact, q, rels) };
 }
 
+/** Whether a definition's `behaviours` (names, or `{behaviour, with}`) hold `key`. */
+const takes = (list: unknown, key: string) =>
+  Array.isArray(list) && list.some((b) => (b?.behaviour ?? b) === key);
+/** Every definition as written, a file's own and an `areas/<a>.json` bundle's, with its folder and place. */
+function sourceDefs(source: string, rels: string[]) {
+  type Def = Record<string, unknown>;
+  return rels.flatMap((rel): { dir: string; by: string; at: string; def: Def }[] => {
+    const own = placed(rel);
+    const bundle = /^areas\/[a-z0-9_]+\.json$/.test(rel);
+    if (!bundle && own?.ext !== 'json') return [];
+    let doc: Def;
+    try {
+      doc = JSON.parse(readFileSync(join(source, rel), 'utf8')) ?? {};
+    } catch {
+      return []; // a file that is not JSON is the compile's to report
+    }
+    if (!bundle)
+      return [{ dir: own!.dir, by: rel.replace(/\.json$/, ''), at: `${rel}:1`, def: doc }];
+    return Object.entries(doc).flatMap(([dir, defs]) =>
+      Object.entries((defs ?? {}) as Record<string, Def>).map(([k, def]) => {
+        const n = lineOf(join(source, rel), `"${k}"`);
+        return { dir, by: `${dir}/${k}`, at: `${rel}:${n || 1}`, def };
+      }),
+    );
+  });
+}
 /** What a delete of `section/key` would leave dangling, so the compile would refuse it: the other
  * definitions whose refs name it as its own kind, and the source files that extend it.
  * ponytail: reads the last good compile, so a definition added under Hold or since a refused compile
- * is not seen; recompile first when that bites. */
+ * is not seen; recompile first when that bites. Nor is a behaviour a child hands its parent through `with`
+ * (`{"param"}`, no world does it yet): the compile refuses that delete, and Undo takes it back. */
 export function users(source: string, artifact: string, section: string, key: string): Referrer[] {
   const rels = files(source);
-  const extending = rels
-    .filter((rel) => placed(rel)?.dir === section && placed(rel)?.ext === 'json')
-    .filter((rel) => {
-      try {
-        return JSON.parse(readFileSync(join(source, rel), 'utf8'))?.extends === key;
-      } catch {
-        return false; // a file that is not JSON is the compile's to report
-      }
-    })
-    .map((rel) => ({ kind: 'extends', by: rel.replace(/\.json$/, ''), at: `${rel}:1` }));
-  if (!existsSync(artifact)) return extending;
+  // what the compiler expands away, read in the source: a parent, and a behaviour a thing takes
+  const names = (dir: string, def: Record<string, unknown>) =>
+    dir === section && def?.extends === key
+      ? 'extends'
+      : section === 'behaviours' && takes(def?.behaviours, key) && 'behaviour';
+  const expanded = sourceDefs(source, rels).flatMap(({ dir, by, at, def }) => {
+    const kind = names(dir, def);
+    return kind ? [{ kind, by, at }] : [];
+  });
+  if (!existsSync(artifact)) return expanded;
   const c = JSON.parse(JSON.parse(readFileSync(artifact, 'utf8')).canonical);
   const defs = { ...c[section], ...(section === 'actions' && c.scripted_actions) }; // scripted actions are authored under actions/
   const own = Object.keys(defs).find((k) => k.endsWith(`/${key}`)); // `<cartridge>@<version>:<kind>/<key>`
@@ -98,7 +124,7 @@ export function users(source: string, artifact: string, section: string, key: st
       r.by.replace(/^scripted_actions\//, 'actions/') !== `${section}/${key}` &&
       r.by !== 'layout',
   );
-  return [...refs, ...extending];
+  return [...refs, ...expanded];
 }
 
 const read = (source: string, rel: string) => {

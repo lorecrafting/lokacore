@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, test } from 'node:test';
 import { csv, lines } from '../play/lines.ts';
+import { sourcesOf } from '../play/prose.ts';
 
 const root = resolve(import.meta.dirname, '../../..');
 const dir = mkdtempSync(join(tmpdir(), 'loka-lines-'));
@@ -122,7 +123,10 @@ put('dialogues/fen.json', {
   roles: { fen: { role: 'npc', npc: 'fen' } },
   choices: { leave: { label: 'dialogue.fen.leave', narration: 'narration.fen.leave' } },
 });
-put('scenes/wave.scene', 'npc: fen\n\n* Fen waves you over.\n- Wave back\n  * You wave back.\n');
+put(
+  'scenes/wave.scene',
+  'npc: fen\n\n* Fen waves you over.\n- Wave back #wave_back\n  * You wave back.\n',
+);
 const artifact = join(dir, 'artifact.json');
 execFileSync('mix', ['loka.compile', src, artifact, '--allow-placeholders'], {
   cwd: root,
@@ -235,4 +239,11 @@ test('bin/loka lines prints the sheet, CSV on --csv', () => {
     env,
   });
   assert.equal(near.stdout, out.stdout);
+});
+
+// Break: a choice line that carries its ` #<key>` (as the scene card writes one) is not found by its words,
+// so `bin/loka lines` and Open source name no line for it (loka-hcnlh.187).
+test('a choice with its key written beside it names its source line', () => {
+  assert.equal(rows.find((r) => r.at === 'scenes/wave.scene:4')?.words, 2);
+  assert.deepEqual(sourcesOf(src, 'no.such.key', 'Wave back'), ['scenes/wave.scene:4']);
 });

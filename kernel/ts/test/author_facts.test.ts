@@ -53,7 +53,11 @@ const planted = {
   },
   reactions: {
     [ref('reaction', 'ring')]: {
-      once: true,
+      // a source rule's `once: true` as the compiler writes it (reaction_once.ex, read from a compile)
+      when: {
+        op: 'not',
+        item: { op: 'fact_compare', fact: to(ref('fact', 'ring_done')), equals: true },
+      },
       steps: [
         { op: 'fact.adjust', fact: to(gold), amount: 5 },
         { op: 'fact.adjust', fact: to(gold), amount: -3 },
@@ -82,13 +86,33 @@ test('worst first: read only, write only, unused, then the rest by key', () => {
 });
 
 // Break: W4's ceiling taken from the declared maximum (100), from every adjust including the
-// negative (13), from a rule that may run again (23), or one that drops a scene's write (12),
+// negative (13), from a rule that may run again (23), or one that drops a scene's write (12) or a lowered `once` rule's (6),
 // instead of the once-only positive ones (2 + 5 + 5 + 4 = 16). L2a's sum, so the lint and the
 // table cannot disagree.
 test('reach is the default plus the once-only positive adjusts; range is the minimum to it', () => {
   assert.equal(by.gold!.reach, 16);
   assert.equal(F.range(by.gold!), '0..16');
   assert.equal(F.range(by.mood!), '-5..1');
+});
+
+// Break: a `once` rule that has a condition or a cooldown too (its guard then stands in an `all`) left out, or
+// a rule that may run again counted as once because it asks `not` of some other fact.
+test("a once guard counts inside an all, and only the rule's own", () => {
+  const not = (key: string) => ({
+    op: 'not',
+    item: { op: 'fact_compare', fact: to(ref('fact', key)), equals: true },
+  });
+  const adds = (when: object, amount: number) => ({
+    when,
+    steps: [{ op: 'fact.adjust', fact: to(gold), amount }],
+  });
+  const reactions = {
+    ...planted.reactions,
+    [ref('reaction', 'bell')]: adds({ op: 'all', items: [not('bell_done'), not('seen')] }, 3),
+    [ref('reaction', 'toll')]: adds(not('seen'), 50),
+  };
+  const row = factUsage({ ...planted, reactions }).find((r) => r.key === 'gold')!;
+  assert.equal(row.reach, 16 + 3);
 });
 
 // Break: a fact with no declared minimum, or not an int, invents a range instead of showing none.

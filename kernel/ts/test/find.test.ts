@@ -122,3 +122,32 @@ test('a definition is used by refs to it as its kind and by the files extending 
   ]);
   assert.deepEqual(users(source, artifact, 'rooms', 'yard'), []); // its layout row goes with it
 });
+
+// Breaks (loka-hcnlh.190): a behaviour deleted while a thing takes it, by name or with values, or a parent
+// while a child inside an area bundle extends it: the compiler expands both away, and refuses the world after.
+test('a behaviour is used by the things that take it, a parent by a child in a bundle too', (t) => {
+  const { source, artifact } = tree(t);
+  for (const dir of ['items', 'npcs', 'areas']) mkdirSync(join(source, dir));
+  writeFileSync(join(source, 'items/eel.json'), '{ "behaviours": ["spoils"] }\n');
+  writeFileSync(join(source, 'items/oar.json'), '{ "behaviours": ["floats"] }\n');
+  const bundle = {
+    npcs: {
+      cook: { behaviours: [{ behaviour: 'spoils', with: { hours: 2 } }] },
+      boy: { extends: 'maud' },
+    },
+  };
+  writeFileSync(join(source, 'areas/inn.json'), JSON.stringify(bundle, null, 2));
+  assert.deepEqual(users(source, artifact, 'behaviours', 'spoils'), [
+    { kind: 'behaviour', by: 'npcs/cook', at: 'areas/inn.json:3' },
+    { kind: 'behaviour', by: 'items/eel', at: 'items/eel.json:1' },
+  ]);
+  assert.deepEqual(
+    users(source, artifact, 'npcs', 'maud').filter((r) => r.kind === 'extends'),
+    [{ kind: 'extends', by: 'npcs/boy', at: 'areas/inn.json:13' }],
+  );
+  assert.deepEqual(
+    users(source, artifact, 'items', 'spoils'),
+    [],
+    'an item of that name is another thing',
+  );
+});
