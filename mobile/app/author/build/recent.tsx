@@ -19,7 +19,6 @@ export const WORDS = {
     new: 'new',
     delete: 'deleted',
     move: 'moved',
-    rename: 'renamed',
     undo: 'undone',
     outside: 'changed outside',
   } as Record<string, string>,

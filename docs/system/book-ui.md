@@ -953,7 +953,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   Recent lists the journal newest first, each row `HH:MM · <name>: <what>` (loka-hcnlh.131, audit
   F11.3): the name of the thing its file defines (else the file's key; a row deleted from a list
   file, that row's key), then `<fields> changed` for a sheet's write (the fields its ops touch,
-  as the journal records them), else `new`, `deleted`, `moved`, `renamed`, `undone`, `changed
+  as the journal records them), else `new`, `deleted`, `moved`, `undone`, `changed
   outside` or `changed`. Never a path.
 - **Walk keys** (Build, a hardware keyboard; [builder mode §5](../rnd/in-game-builder-mode-2026-11-19.md)).
   `]` and `[` walk the page's unwritten lines (wrapping), `}` and `{` every line Build draws as a
