@@ -192,9 +192,9 @@ export function count(m: Pick<Message, 'diagnostics' | 'unconfirmed' | 'placehol
 /** Ruling 7: a builder field holds compiles from focus to commit, through the server's Hold
  * (POST /__author/hold). It releases only a Hold it took: the panel's own stays the panel's. A
  * commit releases on `later`, so tabbing to the next field (blur, then focus) keeps the Hold. */
-// size: allow 47, one closure over the Hold's state: who took it and who still needs it
+// size: allow 53, one closure over the Hold's state: who took it and who still needs it
 export function autoHold(
-  post: (on: boolean) => void,
+  post: (on: boolean) => unknown,
   beacon: () => void,
   later: (f: () => void) => void,
 ) {
@@ -204,8 +204,12 @@ export function autoHold(
   let writing = false; // a gesture's writes: a compile between two reloads the page and cuts the rest
   let pinned = false; // the Tools tab's Hold
   const take = () => ((mine = true), post(true));
+  let owed = 0; // releases asked, not yet answered
   const drop = () => {
-    if (mine && !focused && !writing && !pinned) void ((mine = false), post(false));
+    if (!mine || focused || writing || pinned) return;
+    mine = false;
+    owed++;
+    void Promise.resolve(post(false)).then(() => owed--);
   };
   return {
     heard(now?: boolean) {
@@ -234,9 +238,10 @@ export function autoHold(
       else if (!pinned) drop();
     },
     pinned: () => pinned,
-    /** pagehide: a request in flight would be cut off, so the release goes as a beacon */
+    /** pagehide: a request in flight or queued is cut off, so the release goes as a beacon: a Hold no page
+     * releases parks every later compile */
     leave() {
-      if (mine) beacon();
+      if (mine || owed) beacon();
     },
   };
 }

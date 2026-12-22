@@ -1,13 +1,11 @@
-// size: allow 737, the strip, sheets, Hold, Checks count, timing and keep-my-place cases share one mocked Build module state
+// size: allow 606, the strip, sheets, Checks count, timing and keep-my-place cases share one mocked Build module state
 // Build mode (docs/system/book-ui.md#author-mode; slice 1.2): the toggle leaves the game alone,
-// auto-hold (ruling 7) and the builder state a compile's reload restores. The server parks a
-// compile while held: kernel/ts/test/author.test.ts.
+// and the builder state a compile's reload restores. The auto-hold: hold.test.ts.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { elapsedHost } from '../../authority/local-story/__tests__/elapsed-host.test.ts';
 import { nodes } from '../book/__tests__/combat-book.test.ts'; // the React Native stand-ins Build.tsx draws with
 import {
-  autoHold,
   badge,
   BUILD,
   count,
@@ -128,135 +126,6 @@ test('the Build switch changes no game state; the strip says what the Hold parks
   } finally {
     host.sql.close();
   }
-});
-
-const recorded = () => {
-  const posts: boolean[] = [];
-  let beacons = 0;
-  const hold = autoHold(
-    (on) => posts.push(on),
-    () => beacons++,
-    (f) => f(),
-  );
-  return { hold, posts, beacons: () => beacons };
-};
-
-// Breaks: a structural compile reloading the Book under a field being typed in (no Hold taken),
-// or a Hold left on after the field commits, so every later compile waits.
-test('a focused builder field holds compiles until it commits', () => {
-  const { hold, posts } = recorded();
-  hold.focus();
-  hold.heard(undefined); // a compile's message before the Hold's own lands
-  hold.heard(true);
-  hold.focus(); // a second field while held asks nothing
-  hold.commit();
-  assert.deepEqual(posts, [true, false]);
-});
-
-// Breaks: tabbing to the next field dropping the Hold for a moment (its blur releases, the server
-// writes the parked compile, the Book reloads under the new field), or a field left unheld when the
-// panel lets go of its own Hold.
-test('the next field keeps the Hold; a field re-takes it when the panel lets go', () => {
-  const queued: (() => void)[] = [];
-  const posts: boolean[] = [];
-  const hold = autoHold(
-    (on) => posts.push(on),
-    () => {},
-    (f) => queued.push(f),
-  );
-  hold.focus();
-  hold.heard(true);
-  hold.commit(); // blur of the first field
-  hold.focus(); // focus of the next, in the same task
-  queued.splice(0).forEach((f) => f());
-  assert.deepEqual(posts, [true], 'tabbing between fields');
-  hold.commit();
-  queued.splice(0).forEach((f) => f());
-  hold.heard(false);
-  assert.deepEqual(posts, [true, false]);
-
-  hold.heard(true); // the panel's Hold
-  hold.focus();
-  hold.heard(false); // the panel lets go
-  assert.deepEqual(posts, [true, false, true], 'the field takes the Hold over');
-});
-
-// Breaks: a field's commit, or another writer's release, ending the Hold while a gesture still writes;
-// the gesture's end dropping a Hold a field or the Tools tab still needs.
-test('a gesture keeps the Hold until its last write, and leaves one still needed', () => {
-  const { hold, posts } = recorded();
-  hold.focus();
-  hold.write(true);
-  hold.commit();
-  assert.deepEqual(posts, [true], 'the commit waits for the gesture');
-  hold.heard(true);
-  hold.heard(false);
-  assert.deepEqual(posts, [true, true], 'let go by another: taken back');
-  hold.focus();
-  hold.write(false);
-  assert.deepEqual(posts, [true, true], 'the field still needs it');
-  hold.commit();
-  assert.deepEqual(posts, [true, true, false]);
-});
-
-// Breaks: holding with no field focused, so a compile no longer reloads as today.
-test('with no focused field nothing is held', () => {
-  const { hold, posts } = recorded();
-  hold.heard(false);
-  hold.commit();
-  hold.leave();
-  assert.deepEqual(posts, []);
-});
-
-// Breaks: a builder field releasing the Hold the panel took (POST /hold is one flag on the server).
-test('a field never releases a Hold it did not take', () => {
-  const { hold, posts, beacons } = recorded();
-  hold.heard(true);
-  hold.focus();
-  hold.commit();
-  hold.leave();
-  assert.deepEqual([posts, beacons()], [[], 0]);
-});
-
-// Breaks: the Tools tab's Hold toggled off releasing the Hold a focused field took (one flag on the
-// server: the Book would reload under the field), a pinned Hold dropped when the field commits, the
-// panel's Hold released by the tab, or the tab reading pinned after the Hold was released elsewhere.
-test("the Tools tab's Hold leaves a field's own Hold alone, and outlives its commit", () => {
-  const { hold, posts } = recorded();
-  hold.focus();
-  hold.heard(true);
-  hold.toggle(); // on, under the field's Hold
-  hold.toggle(); // off: still the field's
-  assert.deepEqual(posts, [true]);
-  hold.toggle();
-  hold.commit(); // the field lets go; the pinned Hold stays
-  assert.deepEqual(posts, [true]);
-  hold.toggle(); // off with no field: released
-  assert.deepEqual(posts, [true, false]);
-  hold.heard(false);
-  hold.heard(true); // the panel's Hold
-  hold.toggle();
-  hold.toggle();
-  assert.deepEqual(posts, [true, false]); // neither taken nor released
-  hold.heard(false);
-  hold.toggle(); // a free Hold: taken
-  hold.heard(true);
-  hold.heard(false); // released elsewhere: the tab's toggle reads off
-  assert.equal(hold.pinned(), false);
-  assert.deepEqual(posts, [true, false, true]);
-});
-
-// Breaks: a page closed mid-edit leaving the server held, or a beacon after the field let go.
-test('leaving the page releases a Hold the field took, by beacon', () => {
-  const { hold, posts, beacons } = recorded();
-  hold.focus();
-  hold.heard(true);
-  hold.leave();
-  assert.equal(beacons(), 1);
-  hold.commit();
-  hold.heard(false);
-  hold.leave();
-  assert.deepEqual([posts, beacons()], [[true, false], 1]);
 });
 
 // Breaks: a reload losing the open sheet or its scroll, or reopening a sheet outside Build; or the

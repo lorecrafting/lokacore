@@ -7,7 +7,7 @@ let asked: Promise<unknown> = Promise.resolve();
  * A refused or failed request shows as no Held in the strip. */
 const ask = (on: boolean) => {
   const send = () => fetch('/__author/hold', { method: 'POST', body: JSON.stringify({ on }) });
-  asked = asked.then(send).catch(() => {});
+  return (asked = asked.then(send).catch(() => {}));
 };
 /** A builder field calls `focus` and `commit` (Enter, blur, a picker closing). */
 export const hold = autoHold(
