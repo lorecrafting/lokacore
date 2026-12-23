@@ -1,7 +1,9 @@
 // Build mode's ghost lines (kernel/ts/play/ghosts.ts) on a hand-made cartridge and view.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ghosts, NOT_HERE, NOT_OFFERED, type Cartridge } from '../play/ghosts.ts';
+import { DARK, ghosts, NOT_HERE, NOT_OFFERED, UNSEEN, type Cartridge } from '../play/ghosts.ts';
+import { gameView } from '../src/index.ts';
+import { fragment } from './fragment.ts';
 import type { GameView } from '../src/contracts.gen.ts';
 
 const ref = (kind: string, key: string) => ({
@@ -160,4 +162,54 @@ test('ghosts: a dialogue ghost is the way in the kernel would offer', () => {
     talks.filter((g) => g.kind === 'dialogue').map((g) => g.key),
     ['greet'],
   );
+});
+
+// Breaks: whoever is in the room but unseen said to be elsewhere, in the dark or by their own hiding; a condition met
+// already still given as what hides them, or one not met lost to the dark; an action given the dark in a lit room.
+test('ghosts: who is here but unseen says so, and a condition that holds is no reason', () => {
+  const ferry = fragment('protocol/fixtures/cartridge_ferry_hash.json');
+  const here = 'ferry_landing';
+  const BRAM = `${ferry.prefix}:npc/bram`;
+  const FOUND = `${ferry.prefix}:fact/found`;
+  /** Each ghost's reason where the cartridge has `change`; `gone`: Bram has walked to the green; `blank`: none is drawn. */
+  const reasons = (change: (c: any) => void, { gone = false, blank = false } = {}) => {
+    const start = ferry.genesis((c) => {
+      c.facts[FOUND] = {
+        key: 'found',
+        meaning: 'Bram was found.',
+        scopes: ['player'],
+        value_type: { type: 'bool', default: true },
+        version: 1,
+      };
+      change(c);
+    });
+    const green = start.roomIds[`${ferry.prefix}:room/village_green`]!;
+    const containers = { ...start.state.containers, [start.entityIds[BRAM]!]: green };
+    const w = gone ? { ...start, state: { ...start.state, containers } } : start;
+    const view = gameView(w);
+    const c = w.cartridge as unknown as Cartridge;
+    const seen = blank ? { ...view, entities: [] } : view;
+    const all = ghosts(seen, c, here, w.entityIds, undefined, w);
+    return Object.fromEntries(all.map((g) => [g.key, g.reason]));
+  };
+  const dark = (c: any) => (c.rooms[`${ferry.prefix}:room/${here}`].dark = true);
+  const found = (met: boolean) => (c: any) => {
+    c.npcs[BRAM].perception = { discovered: ferry.ref('fact', 'found') };
+    c.facts[FOUND].value_type.default = met;
+  };
+  const hidden = 'hidden until found is yes';
+  const none = () => {};
+  assert.equal(reasons(none).bram, undefined);
+  const unlit = reasons(dark);
+  assert.deepEqual([unlit.bram, unlit.lantern, unlit.coil_rope], [DARK, DARK, DARK]);
+  const nightly = (c: any) => {
+    dark(c); // and its own condition, which is a no: the first thing to say
+    c.scripted_actions[`${ferry.prefix}:action/coil_rope`].policy = NIGHT;
+  };
+  assert.equal(reasons(nightly).coil_rope, 'only when: it is between 20:00 and 6:00');
+  assert.equal(reasons(dark, { gone: true }).bram, NOT_HERE);
+  assert.equal(reasons((c) => (dark(c), found(false)(c))).bram, hidden);
+  assert.equal(reasons(found(false)).bram, hidden);
+  assert.equal(reasons(found(true), { gone: true }).bram, NOT_HERE);
+  assert.equal(reasons(none, { blank: true }).bram, UNSEEN);
 });

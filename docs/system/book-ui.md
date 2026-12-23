@@ -1526,7 +1526,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     [room page anatomy](#room-page-anatomy)). On the room page, after the title and before the
     description, each person, item, description variant, detail action or way into a dialogue
     that this room holds and the page does not show is one line: `<words> · <reason>`, the reason
-    `hidden until …`, `only when: …` (the condition in [the sentence](#author-mode-dev-only)'s words), `not here now` or
+    `hidden until …`, `only when: …` (the condition in [the sentence](#author-mode-dev-only)'s words), `not here now`, `too dark to see` or `here, but not seen` for who is in the
+    room as the game stands, or
     `not offered now`. They sit under the fixed title (the seam's only room-level anchor), each cut to one line, the
     words giving way before the reason; a link in the words shows as its own word. Two or more people who are not here
     are one line, `N people not here now: <names>`, which opens to each one's line (owner, 2026-12-22, paraphrased,

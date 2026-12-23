@@ -4,12 +4,13 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { now, verdict, whereIs } from '../play/now.ts';
+import { now, verdict, whereIs, type DefinitionRef, type Policy } from '../play/now.ts';
 import { ROOT } from '../play/obs.ts';
 import { replayRecords } from '../play/replay.ts';
 import { replayEntry, start } from '../play/run.ts';
 import { encode } from '../src/foundation/canonical.ts';
 import { INSTALLED, loadCartridge, type Cartridge } from '../src/index.ts';
+import { fragment } from './fragment.ts';
 import { read } from './read.ts';
 
 const S = 'scene_sampler@0.0.1:';
@@ -39,11 +40,11 @@ const after = (n: number) => {
   return r.world;
 };
 const ref = (kind: string, key: string) =>
-  ({ cartridge_id: 'scene_sampler', cartridge_version: '0.0.1', kind, key }) as never;
+  ({ cartridge_id: 'scene_sampler', cartridge_version: '0.0.1', kind, key }) as DefinitionRef;
 const lantern = ref('item', 'lantern');
 const has = { op: 'has_item', item: lantern } as const;
 const rung = (equals: unknown) =>
-  ({ op: 'fact_compare', fact: ref('fact', 'scene_bell_rung'), equals }) as never;
+  ({ op: 'fact_compare', fact: ref('fact', 'scene_bell_rung'), equals }) as Policy;
 const here = { op: 'target_present' } as const;
 
 // Breaks: a leaf that does not read the target answers 'depends' too (it can be known), or one
@@ -69,7 +70,7 @@ test('only the leaves admission reads at a target depend on it', () => {
     [{ ...wet, item: lantern }, false],
     [{ ...wet, barrier: ref('barrier', 'gate') }, false],
   ];
-  for (const [p, answer] of rows) assert.equal(verdict(w, p as never), answer, JSON.stringify(p));
+  for (const [p, answer] of rows) assert.equal(verdict(w, p as Policy), answer, JSON.stringify(p));
   const bram = w.entityIds[`${S}npc/bram`];
   assert.equal(verdict(w, here, bram), true); // step 3 is `talk`: he is here
 });
@@ -79,8 +80,8 @@ test('only the leaves admission reads at a target depend on it', () => {
 test('groups and not: one line settles what it can, the rest depends', () => {
   const w = after(2); // the lantern is held
   const no = { op: 'not', item: has } as const;
-  const all = (...items: object[]) => verdict(w, { op: 'all', items } as never);
-  const any = (...items: object[]) => verdict(w, { op: 'any', items } as never);
+  const all = (...items: object[]) => verdict(w, { op: 'all', items } as Policy);
+  const any = (...items: object[]) => verdict(w, { op: 'any', items } as Policy);
   assert.deepEqual([verdict(w, has), verdict(w, no)], [true, false]);
   assert.deepEqual(
     [all(has, here), all(no, here), all(has, has), all(has, no)],
@@ -95,14 +96,14 @@ test('groups and not: one line settles what it can, the rest depends', () => {
 
 // Break: the value read before the last step, or of another thing; a quest not started given a state.
 test('what is so now is the world as it stands', () => {
-  const quest = { op: 'quest_state', quest: ref('quest', 'lantern'), state: 'active' } as never;
+  const quest = { op: 'quest_state', quest: ref('quest', 'lantern'), state: 'active' } as Policy;
   assert.deepEqual(
     [now(after(0), quest), now(after(1), quest), now(after(4), quest)],
     [undefined, 'active', 'resolved'],
   );
   assert.deepEqual([now(after(3), rung(1)), now(after(4), rung(1))], [0, 1]);
   assert.equal(now(after(2), has), undefined);
-  assert.equal(now(after(3), { ...(rung(1) as object), subject: 'target' } as never), undefined);
+  assert.equal(now(after(3), { ...(rung(1) as object), subject: 'target' } as Policy), undefined);
 });
 
 // Break: an item taken still said to be in its room, or a thing the world never made said to be somewhere.
@@ -112,4 +113,12 @@ test('where a thing is: in its room, with whoever holds it, or nowhere', () => {
   assert.deepEqual(at(0), { room: `${S}room/${room}` });
   assert.deepEqual(at(2), { held: 'player' });
   assert.equal(at(0, `${S}item/none`), 'none');
+  // Break: someone who has died said to be in their room
+  const { genesis, prefix } = fragment('protocol/fixtures/toolbox_showcase_hash.json');
+  const w = genesis();
+  const boar = `${prefix}:npc/boar`;
+  const hp = Object.entries(w.state.resources ?? {}).find(([k]) => k.includes(w.entityIds[boar]!));
+  assert.ok(hp && whereIs(w, boar) !== 'dead');
+  const resources = { ...w.state.resources, [hp[0]]: { ...hp[1], value: 0 } };
+  assert.equal(whereIs({ ...w, state: { ...w.state, resources } }, boar), 'dead');
 });

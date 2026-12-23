@@ -2,7 +2,9 @@
 // cartridge places in this room that the view does not draw, each with why. Pure; dev only. The
 // reasons are builder chrome, placeholder words the owner replaces.
 import type { DefinitionRef, GameView, Policy } from '../src/contracts.gen.ts';
-import { refString } from '../src/runtime/decision.ts';
+import { dark as darkFor } from '../src/mechanics/light/shared.ts';
+import { refString, type World } from '../src/runtime/decision.ts';
+import { verdict, whereIs } from './now.ts';
 import { lines, told, type Names } from './say.ts';
 
 type Ref = { cartridge_id: string; cartridge_version: string; kind: string; key: string };
@@ -33,6 +35,8 @@ export type Ghost = {
   about?: string; // the ref `when` is asked at: a dialogue's speaker
 };
 export const NOT_HERE = 'not here now';
+export const DARK = 'too dark to see';
+export const UNSEEN = 'here, but not seen';
 export const NOT_OFFERED = 'not offered now';
 const HEAD = { all: ['all of these', 'not all of these'], any: ['one of these', 'none of these'] };
 /** A condition on one line, in the sentence's words (say.ts). */
@@ -47,18 +51,23 @@ type Seen = {
   seen: (ref: string) => boolean;
   offered: (key: string) => boolean;
   names: Names;
+  near: (ref: string) => boolean; // in this room as the game stands, seen or not
+  met: (p?: Policy) => boolean; // no condition, or one that holds now
+  dark: boolean;
 };
 const list = <T>(r?: Record<string, T>) => Object.entries(r ?? {});
 
 /** The ghost lines of room `here` (its key): people and items placed here the view lacks, the room's
  * variants not in force, the detail actions here the view does not offer, and the ways into talk
- * with someone drawn who offers none. `ids` is the game's entity id per ref string, `names` a definition's written name. */
+ * with someone drawn who offers none. `ids` is the game's entity id per ref string, `names` a definition's written name,
+ * `world` the game as it stands: without it, who is here but unseen reads as not here. */
 export function ghosts(
   view: GameView,
   cartridge: Cartridge,
   here: string,
   ids: Readonly<Record<string, string>>,
   names: Names = () => undefined,
+  world?: World,
 ): Ghost[] {
   // A talk is offered on its person, a detail action on its notice, the rest on the place.
   const notices = [
@@ -74,6 +83,12 @@ export function ghosts(
     seen: (ref) => view.entities.some((e) => e.id === ids[ref]),
     offered: (key) => keys.has(key),
     names,
+    near: (ref) => {
+      const is = world && whereIs(world, ref);
+      return typeof is === 'object' && 'room' in is && is.room.endsWith(`/${here}`);
+    },
+    met: (p) => !p || (!!world && verdict(world, p) === true),
+    dark: !!world && darkFor(world, world.character),
   };
   const shown = view.place.description.key;
   return [
@@ -83,15 +98,21 @@ export function ghosts(
   ];
 }
 
-function placed(c: Cartridge, here: string, { seen, names }: Seen): Ghost[] {
+function placed(c: Cartridge, here: string, { seen, names, near, met, dark }: Seen): Ghost[] {
+  const missing = (ref: string) => {
+    if (!near(ref)) return { reason: NOT_HERE };
+    return { reason: dark ? DARK : UNSEEN };
+  };
   const people = list(c.npcs)
     .filter(([ref, n]) => n.room?.key === here && !seen(ref))
     .map(([ref, n]): Ghost => {
       const fact = n.perception?.discovered as DefinitionRef | undefined;
       const gate: Policy | undefined = fact && { op: 'fact_compare', fact, equals: true };
-      const reason = gate ? `hidden until ${inLine(gate, names)}` : NOT_HERE;
-      const its = { key: n.key, ref, words: n.name ?? n.key, reason };
-      return { kind: 'npc', ...its, ...(gate && { when: gate }) };
+      const why =
+        gate && !met(gate)
+          ? { reason: `hidden until ${inLine(gate, names)}`, when: gate }
+          : missing(ref);
+      return { kind: 'npc', key: n.key, ref, words: n.name ?? n.key, ...why };
     });
   const things = list(c.items)
     .filter(([ref, i]) => i.location.in === 'room' && i.location.room?.key === here && !seen(ref))
@@ -100,7 +121,7 @@ function placed(c: Cartridge, here: string, { seen, names }: Seen): Ghost[] {
       key: i.key,
       ref,
       words: i.name ?? i.key,
-      reason: NOT_HERE,
+      ...missing(ref),
     }));
   return [...people, ...things];
 }
@@ -122,7 +143,7 @@ const variants = (c: Cartridge, here: string, shown: string, names: Names) =>
         })),
     );
 
-function unoffered(c: Cartridge, here: string, { seen, offered, names }: Seen): Ghost[] {
+function unoffered(c: Cartridge, here: string, { seen, offered, names, met, dark }: Seen): Ghost[] {
   const actions = list(c.scripted_actions)
     .filter(
       ([, a]) => a.target?.kind === 'detail' && a.target.room?.key === here && !offered(a.key),
@@ -132,8 +153,9 @@ function unoffered(c: Cartridge, here: string, { seen, offered, names }: Seen): 
       key: a.key,
       ref,
       words: a.name ?? a.key,
-      reason: when(names, a.policy),
-      ...(a.policy && { when: a.policy }),
+      ...(dark && met(a.policy)
+        ? { reason: DARK }
+        : { reason: when(names, a.policy, NOT_OFFERED), ...(a.policy && { when: a.policy }) }),
     }));
   // A drawn speaker offers one talk, and only a way in, as the kernel's `entries` and `talks` (selection.ts):
   // never a keyword one (G9) or `entry: false`; an `entry: true` one, else one no answer leads to.

@@ -5,7 +5,7 @@
 // any write, page change or live message ends it. Labels are placeholders, the owner's to replace.
 import { Text, View } from 'react-native';
 import type { GameSubscription } from '../../../packages/game-view/session.ts';
-import { ghosts, NOT_HERE, type Ghost } from '../../../../kernel/ts/play/ghosts.ts';
+import { DARK, ghosts, NOT_HERE, type Ghost } from '../../../../kernel/ts/play/ghosts.ts';
 import { plain } from '../../../../kernel/ts/play/text.ts';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
@@ -27,6 +27,8 @@ const WORDS = {
   why: (reason: string, words: string) => `${reason}: why, ${words}`,
   where: (is: string) => `Now: ${is}.`,
   free: 'Nothing keeps it back but another conversation, or its place in one.',
+  dark: 'It is dark, or the player is blinded. A lit light shows what is only in the dark.',
+  idle: 'It has no condition. A cost, a wait or something it needs may keep it back.',
   away: (all: string[]) => `${all.length} people not here now: ${all.join(', ')}`,
 };
 let redraw = () => {};
@@ -42,7 +44,7 @@ function here(): Ghost[] {
   const room = given?.here();
   if (!given?.game || !room) return [];
   const { game, canon } = given;
-  return ghosts(game.view().view, canon(), room, game.entityIds(), names);
+  return ghosts(game.view().view, canon(), room, game.entityIds(), names, game.world?.());
 }
 
 /** The key the Book draws for `key`: while Preview as is on, the variant's in place of the room's words. */
@@ -166,9 +168,14 @@ function why(g: Ghost) {
           {goThere(w, g.ref, g.ref)}
         </View>
       )}
-      {g.when ? whyRows(g.when, g.about) : placed ? null : <Text style={SAID}>{WORDS.free}</Text>}
+      {g.when ? whyRows(g.when, g.about) : bare(g, placed)}
     </View>
   );
+}
+/** What keeps back a ghost with no condition of its own; a placed one's place has said it, but for the dark. */
+function bare(g: Ghost, placed: boolean) {
+  if (g.reason === DARK) return <Text style={SAID}>{WORDS.dark}</Text>;
+  return placed ? null : <Text style={SAID}>{g.kind === 'action' ? WORDS.idle : WORDS.free}</Text>;
 }
 function ghostLine(g: Ghost, wrap: object) {
   const words = wordsOf(g);

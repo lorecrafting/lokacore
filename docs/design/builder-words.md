@@ -155,7 +155,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   item`, `Apply a status`, `Set level`), `Game state`, `Last step`. The Project panel's `Tools` tab is gone; `Balance` and `Worlds` are on its `World`
   tab. Rule: [Book UI, Playtest](../system/book-ui.md#author-mode-dev-only).
 - `whynot.tsx`, `seeas.tsx` (loka-hcnlh.184.8, .184.23): `Would it happen now?`; `yes`, `no`, `depends on who it is about`; `Now: …`; `Set now`,
-  `Advance to H:00`, `Go there`, `What sets it`, `Open`; `N people not here now: …`. Rule: [Book UI, Why not](../system/book-ui.md#author-mode-dev-only).
+  `Advance to H:00`, `Go there`, `What sets it`, `Open`; `N people not here now: …`; `too dark to see`, `here, but not seen`. Rule: [Book UI, Why not](../system/book-ui.md#author-mode-dev-only).
 - Names, not keys or paths (loka-hcnlh.131, audit F3.2, F4.2, F5.4, F11.3, F14.3). A thing's name
   is its written name or room title, else its key; never a ref, a path or `~`. Rule: [Book UI,
   Author mode](../system/book-ui.md#author-mode-dev-only).

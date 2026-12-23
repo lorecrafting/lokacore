@@ -31,6 +31,13 @@ c.facts = {
     value_type: { default: false, type: 'bool' },
     version: 1,
   },
+  [`${S}fact/coins`]: {
+    key: 'coins',
+    meaning: 'How many coins were counted.',
+    scopes: ['player'],
+    value_type: { default: 5, type: 'int' },
+    version: 1,
+  },
 };
 const { game } = elapsedHost(undefined, undefined, bundled(c));
 const sent: unknown[] = [];
@@ -112,6 +119,9 @@ test('Set now stands beside a no that keeps it from holding, and sends what the 
   } as never);
   assert.deepEqual(said(not(has)), ['no: the player does not have lantern.']);
   assert.deepEqual(buttons(not(has)), []);
+  sent.length = 0;
+  press(not({ op: 'fact_at_least', fact: ref('fact', 'coins'), at_least: 3 }), 'Set now'); // the most that is not enough
+  assert.deepEqual(sent, [{ op: 'set_fact', fact: 'coins', value: 2 }]);
 });
 
 // Breaks (self-review): a no in a group that holds, inside one that does not, given a Set now that changes nothing; a

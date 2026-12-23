@@ -68,6 +68,13 @@ const mira = {
 delete mira.daily_schedule;
 c.npcs['ferry_sampler@0.0.1:npc/mira'] = mira;
 Object.assign(c.text, { 'npc.mira.short': 'Mira', 'npc.mira.room': '[Mira] mends a net.' });
+c.facts['ferry_sampler@0.0.1:fact/saw_shade'] = {
+  key: 'saw_shade',
+  meaning: 'Whether the shade was found.',
+  scopes: ['player'],
+  value_type: { default: false, type: 'bool' },
+  version: 1,
+};
 const host = elapsedHost(undefined, undefined, bundled(c)); // the kernel's canonical text
 const { game } = host;
 const ref = (kind: string, key: string) => ({
@@ -163,7 +170,7 @@ const back = () =>
   strip()
     .find((n) => n.props?.accessibilityLabel?.startsWith('Back to '))
     .props.onPress();
-const GHOST = /, (hidden|only when|not here)/;
+const GHOST = /, (hidden|only when|not here|not offered)/;
 const ghosts = () =>
   page().filter((n) => n.props?.accessibilityLabel?.match(GHOST) && n.props.numberOfLines); // under the title, each cut to one line
 const rows = () => strip().filter((n) => n.props?.accessibilityLabel?.match(GHOST)); // About this room's
@@ -193,7 +200,7 @@ test("the room's title has one line per hidden thing, with its reason; About lis
       'An old elm shades a patch of trodden grass., only when: it is between 20:00 and 6:00, edit',
       1,
     ],
-    ['dig, not here now, edit', 1],
+    ['dig, not offered now, edit', 1],
   ]);
   ghosts()[0].props.onPress({ stopPropagation() {} });
   assert.equal(top(), 'npc:shade');
@@ -220,7 +227,7 @@ test("the room's title has one line per hidden thing, with its reason; About lis
   known.files = files;
   assert.deepEqual(
     [dig.props.accessibilityLabel, dig.props.accessibilityRole, dig.props.onPress],
-    ['dig, not here now', undefined, undefined],
+    ['dig, not offered now', undefined, undefined],
   );
   ghosts()[2].props.onPress({ stopPropagation() {} }); // an action's sheet is its file's
   assert.equal(top(), 'def:actions/dig.json');
@@ -281,9 +288,21 @@ test('a reason opens why: yes or no with what is so now, and Set now makes a no 
   await tick();
   assert.ok(under().includes('Not sent, the game is still catching up.'), String(under()));
   pressOn(/^only when: it is between 20:00 and 6:00: why/);
-  pressOn(/^not here now: why, dig/); // no condition: says so, with nothing to set
-  assert.equal(under().length, 1);
-  pressOn(/^not here now: why, dig/);
+  pressOn(/^not offered now: why, dig/); // an action's own words, not a talk's, with nothing to set
+  assert.deepEqual(under(), [
+    'It has no condition. A cost, a wait or something it needs may keep it back.',
+  ]);
+  pressOn(/^not offered now: why, dig/);
+  // Break: in the dark, a person said to be here with no word of why they are not seen
+  const dark = structuredClone(c);
+  dark.rooms[LANDING.ref].dark = true;
+  build.place({ ...hooks, game: elapsedHost(undefined, undefined, bundled(dark)).game });
+  pressOn(/^too dark to see: why, Mira/);
+  assert.deepEqual(under(), [
+    'Now: in Ferry Landing.',
+    'It is dark, or the player is blinded. A lit light shows what is only in the dark.',
+  ]);
+  pressOn(/^too dark to see: why, Mira/);
   build.place(hooks);
 });
 
