@@ -219,7 +219,11 @@ test('numbers that would not compile are not written, and say why', async () => 
 // Breaks: one that extends another picked for from the half it writes; or the room they walk to changed though it still serves.
 test('a spawn of a template keeps its plain fields, and a room that still serves stays', async () => {
   source = { extends: 'vermin', home: 'hall' };
-  assert.doesNotMatch(await page(), /And walk to|Another spawn|Nobody here/);
+  await page();
+  assert.ok(
+    picks('home').some((n) => n.key === 'bog'),
+    'any room: the rest is its parent’s',
+  );
   source = { ...PLAN, area: ['hall', 'pit'] };
   canon.npcs[at('npc', 'bat')].room.key = 'loft';
   known.rooms.find((r) => r.key === 'loft')!.exits.push({ dir: 'west', to: 'pit' });
