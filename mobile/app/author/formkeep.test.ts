@@ -65,7 +65,7 @@ test("a write's Saved outlives the reload it causes, for the rest of its 2 s", a
   });
   (await page(1)).wrote('rooms/hut.json:["name"]');
   hides.splice(0).forEach((f) => f());
-  const { known } = await import('./build/room.tsx');
+  const { known } = await import('./build/known.ts');
   let redraws = 0;
   known.redraw = () => void redraws++;
   mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() });

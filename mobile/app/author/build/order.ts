@@ -41,6 +41,23 @@ export const RULE: Record<string, string> = {
   zone: 'Every room of zone',
 };
 
+/** A room's own fields' captions. */
+export const ROOM: Record<string, string> = {
+  dark: 'Dark',
+  dark_description: 'Description in the dark',
+  variants: 'Other descriptions',
+  sound: 'Sound',
+  ambient: 'Ambient lines',
+  cues: 'Cues',
+  tags: 'Tags',
+  sanctuary: 'No fighting',
+  site: 'Building site',
+  locks: 'Locks',
+  actions: 'Actions offered',
+  zones: 'Zones',
+  details: 'Details',
+};
+
 /** A conversation's fields' captions, a line's and an answer's. */
 export const TALK: Record<string, string> = {
   prompt: 'They say',
@@ -79,7 +96,9 @@ const head = (value: unknown) =>
 export const caption = (path: Step[], value?: unknown) =>
   path.length === 1 && (path[0] === 'name' || path[0] === 'title')
     ? 'Name'
-    : (typeof path.at(-1) === 'number' && head(value)) || String(path.at(-1));
+    : path.length === 1 && path[0] === 'description'
+      ? 'Description'
+      : (typeof path.at(-1) === 'number' && head(value)) || String(path.at(-1));
 /** A list's one element named from the list's field: `steps` a step, `allies` an ally, `passes` a pass. */
 export const singular = (path: Step[]) => {
   const k = path.at(-1);

@@ -71,10 +71,11 @@ export function find(source: string, artifact: string, q: string) {
 }
 
 /** Whether a definition's `behaviours` (names, or `{behaviour, with}`) hold `key`. */
-const takes = (list: unknown, key: string) =>
+/** Whether `list`, a thing's `behaviours` as written, takes behaviour `key`. */
+export const takes = (list: unknown, key: string) =>
   Array.isArray(list) && list.some((b) => (b?.behaviour ?? b) === key);
 /** Every definition as written, a file's own and an `areas/<a>.json` bundle's, with its folder and place. */
-function sourceDefs(source: string, rels: string[]) {
+export function sourceDefs(source: string, rels: string[]) {
   type Def = Record<string, unknown>;
   return rels.flatMap((rel): { dir: string; by: string; at: string; def: Def }[] => {
     const own = placed(rel);

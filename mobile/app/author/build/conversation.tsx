@@ -15,7 +15,7 @@ import { arrive, ask } from './arrive.ts';
 import { ink } from './build.ts';
 import { BUSY, focusing, id, opened, type At } from './formwrite.ts';
 import { given } from './given.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { lost, row, run } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 import { doc, ownPage } from './thing.tsx'; // a cycle: read at render time only

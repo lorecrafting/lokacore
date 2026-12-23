@@ -19,7 +19,7 @@ type Exit = { dir: string; to: string; barrier?: string };
 const room = (key: string, title: string, exits: Exit[], at?: object) =>
   ({ ref: `s:room/${key}`, key, file: `rooms/${key}.json`, area: null, title, exits, at }) as never;
 const { ways } = await import('./build/ways.tsx');
-const { known } = await import('./build/room.tsx');
+const { known } = await import('./build/known.ts');
 const { storySheet } = await import('./build/story.tsx');
 const { wire } = await import('./build/roomedit.tsx');
 

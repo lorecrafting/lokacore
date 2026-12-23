@@ -12,7 +12,7 @@ import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { opened, toggle } from './formwrite.ts';
 import { fileName } from './refs.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { inRow, io, refusal, row, run } from './roomedit.tsx';
 import { act, rare, sheets, tabbed } from './sheet.tsx';
 import { load } from './generic.tsx';
@@ -170,7 +170,7 @@ const kindRows = (kind: string) => [
         placeholder={kind}
         defaultValue={names.get(kind)}
         onChangeText={(v) => void names.set(kind, v)}
-        style={{ ...inRow, flex: 1, ...RULED }} // mutate-skip: layout; ruled as the Room sheet's Move field
+        style={{ ...inRow, flex: 1, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
       />
     ) : null}
     {act(WORDS.new(kind), () => void made(kind))}

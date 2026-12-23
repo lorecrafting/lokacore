@@ -6,12 +6,19 @@ import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
 import { book, chipped, file, LONG, palette, sheet, undo, until } from './builder.ts';
 
-// Breaks (F3): the six Join buttons of a room with no exit squeezing its Exit to field (5.8 px).
-test('a room with every side free keeps a usable Exit to field at 390', LONG, async () => {
+/** A room's own page: About this room open, down to what uses it. */
+const rest = async (p: Page) => {
+  await sheet(p).getByRole('button', { name: 'About this room' }).click();
+  await sheet(p).getByRole('button', { name: 'Referred to by' }).waitFor();
+};
+
+// Breaks (F3): an open side's acts squeezing the field that finds a room by name (it was 5.8 px).
+test('a free side keeps a usable field at 390', LONG, async () => {
   const p = await book(390);
   await palette(p, 'larder');
-  const box = await sheet(p).getByRole('textbox', { name: 'Exit to' }).boundingBox();
-  assert.ok(box!.width >= 150, `Exit to is ${box!.width} px`);
+  await sheet(p).getByRole('button', { name: 'No exit south.' }).click();
+  const box = await sheet(p).getByRole('textbox', { name: 'or a room by name' }).boundingBox();
+  assert.ok(box!.width >= 150, `the field is ${box!.width} px`);
   await p.close();
 });
 
@@ -74,21 +81,23 @@ const top = () =>
 // pushing the place down by their height, a little more on each reload.
 test('a reload brings the sheet back where it was scrolled', LONG, async () => {
   const p = await book(390);
-  await p.setViewportSize({ width: 390, height: 480 }); // more than 300 px of it under the foot
-  await p.getByRole('button', { name: 'Edit Crossroads Inn' }).click(LONG);
+  await p.setViewportSize({ width: 390, height: 480 }); // more than 150 px of it under the foot
+  await palette(p, 'crossroads_inn');
+  await rest(p);
   await sheet(p).getByRole('button', { name: 'Fields' }).click();
+  await sheet(p).getByRole('button', { name: 'Back to Crossroads Inn' }).waitFor(); // not the page it opened from
   await p.waitForFunction(top);
-  await p.evaluate(`(${top})().scrollTop = 300`);
-  await p.waitForFunction(() => localStorage.getItem('loka-build')?.includes(':300'));
+  await p.evaluate(`(${top})().scrollTop = 150`);
+  await p.waitForFunction(() => localStorage.getItem('loka-build')?.includes(':150'));
   await p.route(/__author\/story/, (r) => setTimeout(() => void r.continue(), 2000));
   await p.reload();
   await sheet(p).getByRole('textbox').first().waitFor();
   await p
-    .waitForFunction(`(${top})()?.scrollTop === 300`, undefined, { timeout: 15_000 })
+    .waitForFunction(`(${top})()?.scrollTop === 150`, undefined, { timeout: 15_000 })
     .catch(async () => {
       const at = `(${top})() ?? {}`;
       const now = `(({ scrollTop, scrollHeight, clientHeight, innerText }) => [scrollTop, scrollHeight, clientHeight, innerText])(${at})`;
-      throw new Error(`not back at 300: ${JSON.stringify(await p.evaluate(now))}`);
+      throw new Error(`not back at 150: ${JSON.stringify(await p.evaluate(now))}`);
     });
   await p.close();
 });
@@ -130,6 +139,7 @@ test('beside the page the pane keeps its place and its margins', LONG, async () 
   assert.equal(await text('Project'), left + 25, 'the first tab stands on the margin');
   await palette(p, 'crossroads_inn');
   assert.deepEqual(await words.boundingBox(), was, 'a sheet moves the page');
+  await rest(p);
   const by = (await sheet(p).getByRole('button', { name: 'Referred to by' }).boundingBox())!;
   const drop = (await sheet(p)
     .getByRole('button', { name: /^Delete (?!all)/ })
@@ -154,11 +164,11 @@ test('beside the page the pane keeps its place and its margins', LONG, async () 
   await p.close();
 });
 
-// Breaks (audit F13.3): a Room sheet or Fields control under 44 px on a phone (the fields were 20).
-test('at 390 every Room sheet and Fields control is a touch target', LONG, async () => {
+// Breaks (audit F13.3): a control of a room's own page or its Fields under 44 px on a phone (the fields were 20).
+test("at 390 every control of a room's page and its Fields is a touch target", LONG, async () => {
   const p = await book(390);
   await palette(p, 'crossroads_inn');
-  await sheet(p).getByRole('button', { name: 'Referred to by' }).waitFor();
+  await rest(p);
   assert.deepEqual(await small(p), []);
   await sheet(p).getByRole('button', { name: 'Fields' }).click();
   await sheet(p).locator('input').first().waitFor();
@@ -172,6 +182,7 @@ test("a long sheet's last control can be scrolled to and pressed", LONG, async (
   const p = await book(390);
   await p.setViewportSize({ width: 390, height: 844 });
   await palette(p, 'crossroads_inn');
+  await rest(p);
   await sheet(p).getByRole('button', { name: 'Fields' }).click();
   await sheet(p).locator('input').first().waitFor();
   const last = sheet(p).locator('[role=button], input').last();

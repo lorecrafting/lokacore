@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
 const { story } = await import('./build/room.tsx');
-const { known } = await import('./build/room.tsx');
+const { known } = await import('./build/known.ts');
 const { stack } = await import('./build/sheet.tsx');
 const { ink } = await import('./build/build.ts');
 const { findRows, referredBy } = await import('./build/find.tsx');

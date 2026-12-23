@@ -17,18 +17,27 @@ export const LABEL = /^dialogue\.\w+\.choices\.\w+\.label$/; // drawn inside its
 export const EDITS =
   /\.description$|^dialogue\.\w+\.(prompt|choices\.\w+\.label)$|^scene\.\w+\.steps\.\d+\.text$/;
 /** The key a line draws whole (a description, a dialogue's prompt or a choice's label): its bound
- * words, else its source with links as words; or one paragraph of them. */
+ * words, else its source with links as words; or one paragraph of them, when their first, whose place the field
+ * takes, is theirs alone too. */
 export function keyOf(h: Bound, shown: string) {
-  const parts = [...h.seen].flatMap(([w, k]) => (k && partOf(w, shown) >= 0 ? [k] : []));
-  const keys = [...new Set([...keysOf(h, shown), ...parts])]; // two claim it: no field, as bind()
-  return keys.length === 1 && EDITS.test(keys[0]) ? keys[0] : undefined;
+  const [key, ...more] = claims(h, shown);
+  if (!key || more.length || !EDITS.test(key)) return undefined;
+  const whole = [...h.seen].find(([w, k]) => k === key && partOf(w, shown) > 0)?.[0];
+  return whole && claims(h, parted(whole)[0]!).length > 1 ? undefined : key;
 }
+/** The keys whose words, or a paragraph of them, `shown` is; two and none is meant (a wrong write is worse than no field). */
+const claims = (h: Bound, shown: string) => {
+  const parts = [...h.seen].flatMap(([w, k]) => (k && partOf(w, shown) >= 0 ? [k] : []));
+  return [...new Set([...keysOf(h, shown), ...parts])];
+};
+const parted = (words: string) =>
+  plain(words)
+    .trim()
+    .split(/\s*\n\s*\n\s*/);
 /** Which paragraph of `words` `shown` is, as the Book parts them (book/Body.tsx); -1 for none, or words of one, or that
  * say a paragraph twice: which one was pressed cannot be told, so none opens. */
 export function partOf(words: string, shown: string) {
-  const parts = plain(words)
-    .trim()
-    .split(/\s*\n\s*\n\s*/);
+  const parts = parted(words);
   return parts.length > 1 && new Set(parts).size === parts.length
     ? parts.indexOf(shown.trim())
     : -1;

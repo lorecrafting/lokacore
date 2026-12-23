@@ -169,7 +169,7 @@ test('what a field saves: paragraphs where the words may hold them, and untouche
     assert.equal(asSaved(LOOK, 'a.json', words, words), words);
 });
 
-// Breaks: a paragraph opening another line that has its words, or one of two alike; or part of a paragraph taken for a whole.
+// Breaks: a paragraph opening another line that has its words, or one of two alike, or gone with no field in its place; or part of a paragraph taken for a whole.
 test('a paragraph opens its description, unless what it opens cannot be told', () => {
   const seen = new Map([['A loft.\n\nIt drips.\n\nIt creaks.\nAnd leans.', 'room.a.description']]);
   const key = (shown: string) => keyOf({ seen, said: new Map() }, shown);
@@ -178,6 +178,14 @@ test('a paragraph opens its description, unless what it opens cannot be told', (
   seen.set('It drips.', 'item.a.description');
   assert.equal(key('It drips.'), undefined, 'two claim it');
   assert.equal(key('A loft.'), 'room.a.description');
+  seen.delete('It drips.');
+  assert.equal(key('It drips.'), 'room.a.description');
+  seen.set('A loft.', 'room.b.description');
+  assert.equal(
+    key('It drips.'),
+    undefined,
+    'its field would take the place of a line that is not its own',
+  );
   const twice = new Map([['Drip.\n\nDrip.', 'room.a.description']]);
   assert.equal(keyOf({ seen: twice, said: new Map() }, 'Drip.'), undefined);
 });

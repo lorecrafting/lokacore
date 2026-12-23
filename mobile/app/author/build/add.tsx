@@ -1,12 +1,12 @@
 // The strip's Add (audit F2.3, F7.1, F8.1, F10.1; docs/system/book-ui.md#author-mode-dev-only, Build
 // strip): one short list of what an author makes most, each through the path that already makes it.
-// The room row is the Room sheet's `＋`, the person and item rows the page's Add (here.tsx); Conversation
+// The room row is ways.tsx's `＋`, the person and item rows the page's Add (here.tsx); Conversation
 // and Shop are the person's own page's, for the newest such page on the stack, else the person open
 // in place; the rest are Contents' New.
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { openIn } from './one.ts';
-import { find, held, known } from './room.tsx';
+import { find, held, known } from './known.ts';
 import { addTo, grows, inRow, refusal, row } from './roomedit.tsx';
 import { made } from './contents.tsx';
 import { shop, talk } from './thing.tsx';

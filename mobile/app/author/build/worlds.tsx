@@ -7,7 +7,7 @@ import { Text, TextInput, View } from 'react-native';
 import { space } from '../../book/tokens.ts';
 import { keep } from './build.ts';
 import { RULED } from './fieldstyle.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { inRow, refusal, row, run, tell } from './roomedit.tsx';
 import { opened as open, toggle } from './formwrite.ts';
 import { act } from './sheet.tsx';
@@ -134,7 +134,7 @@ export function worldRows() {
         placeholder={WORDS.name}
         defaultValue={name}
         onChangeText={(v) => void (name = v)}
-        style={{ ...inRow, flex: 1, ...RULED }} // mutate-skip: layout; ruled as the Room sheet's Move field
+        style={{ ...inRow, flex: 1, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
       />
       {act(
         WORDS.blank,

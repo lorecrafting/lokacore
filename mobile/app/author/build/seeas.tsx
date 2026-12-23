@@ -1,6 +1,6 @@
 // Ghost lines and Preview as (docs/rnd/in-game-builder-mode-2026-11-19.md §4.5, slice 2.5): under the
 // room page's title in Build, what this room holds that the page does not draw, each opening its
-// sheet; on the Room sheet, each variant not in force redraws the room's words as it would. Preview as
+// sheet; under About this room, each variant not in force redraws the room's words as it would. Preview as
 // only swaps the words the Book reads (panel.tsx `played`); it never writes, invokes or ticks, and
 // any write, page change or live message ends it. Labels are placeholders, the owner's to replace.
 import { Text, View } from 'react-native';
@@ -52,18 +52,20 @@ export const updated = (u: GameSubscription) =>
 
 type Open = (id: string) => void;
 type Sheet = (g: Ghost) => string | undefined;
-/** The Room sheet's ghost rows for `room`, wrapped whole, each opening its sheet, a variant's (this
- * sheet) none but Preview as; only for the page's own room. */
-export function ghostRows(room: string, open: Open, sheet: Sheet) {
-  const shown = room === given?.here() ? here() : [];
+/** Room `room`'s other descriptions, each with why it is not in force and Preview as; only for the page's own room. */
+export function variantRows(room: string) {
+  const shown = room === given?.here() ? here().filter((g) => g.kind === 'variant') : [];
   if (!shown.length) return [];
   const { place } = given!.game.view().view;
-  const elsewhere: Sheet = (g) => (g.kind === 'variant' ? undefined : sheet(g));
   return shown.map((g, i) => (
     <View key={`as:${i}`} style={ROW}>
-      {ghostLine(g, open, elsewhere, WRAP)}
-      {g.kind === 'variant' &&
-        act(WORDS.see, () => see(place.description.key, g, place.id), undefined, `see:${i}`)}
+      {ghostLine(
+        g,
+        () => {},
+        () => undefined,
+        WRAP,
+      )}
+      {act(WORDS.see, () => see(place.description.key, g, place.id), undefined, `see:${i}`)}
     </View>
   ));
 }

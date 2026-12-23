@@ -9,7 +9,7 @@ import REGISTRY from '../../../../kernel/ts/play/registry.json' with { type: 'js
 import { worldFile } from '../../../../kernel/ts/play/world_card.ts';
 import CAPS from '../../../../protocol/capability_registry.json' with { type: 'json' };
 import { fileName } from './refs.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { ed, refusal, row, run } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 

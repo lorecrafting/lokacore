@@ -1,5 +1,5 @@
 // size: allow 694, one mocked /story and /write harness serves the Room, Person and Item sheets' edits
-// The Room sheet's edits (author/build/roomedit.tsx; design §7, slice 2.1): which press sends which
+// A room's own page's edits (author/build/room.tsx, roomedit.tsx, ways.tsx, about.tsx): which press sends which
 // write-route calls over the builder's api. The gestures' own rules are mapedit's
 // (kernel/ts/test/author_mapedit.test.ts) and drop's (author_drop.test.ts).
 import assert from 'node:assert/strict';
@@ -7,10 +7,11 @@ import { test } from 'node:test';
 import { ink } from './build/build.ts';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
-const { known, story } = await import('./build/room.tsx');
+const { known } = await import('./build/known.ts');
+const { story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
-const { foot, onSaved } = await import('./build/roomedit.tsx');
-const { focusing, id } = await import('./build/formwrite.ts');
+const { foot, grows, onSaved, refusal } = await import('./build/roomedit.tsx');
+const { focusing, id, opened: folds } = await import('./build/formwrite.ts');
 const { thingPen } = await import('./build/thing.tsx');
 await import('./build/contents.tsx');
 const { storySheet } = await import('./build/story.tsx');
@@ -35,6 +36,15 @@ const doc = {
   'items/cup.json': { location: { in: 'room', room: 'hall' } },
   'areas/a/items/jar.json': { location: { in: 'item', item: 'cup' } },
 };
+// each room's page with a way open, and About this room
+const kept = new Map([['loka-build-way', 'hall:north']]);
+Object.assign(globalThis, {
+  sessionStorage: {
+    getItem: (k: string) => kept.get(k) ?? null,
+    setItem: (k: string, v: string) => void kept.set(k, v),
+  },
+});
+folds.add('about hall').add('about loft');
 const settle = () => new Promise((r) => setTimeout(r));
 
 /** A builder api: /story's map, each file's source, `answer` for the posts; `posts` as sent. */
@@ -115,14 +125,13 @@ async function opened(
 
 // Breaks: a `＋` on a side that has an exit, a new room taking a key the graph holds or outside this
 // room's area, a second press while one runs sending a second room, its file said as a refusal with
-// no Undo chip, its sheet not opened over the Room sheet on its name (F3.4), or One-way and Delete swapped.
+// no Undo chip, its sheet not opened over the room's own page on its name (F3.4), or One-way and Delete swapped.
 test('＋ grows a new room on a free side only; One-way and Delete reach their own legs', async () => {
   const chips: number[][] = [];
   onSaved((ids) => chips.push(ids));
   const s = await opened();
-  const plus = s
-    .shown()
-    .filter((n) => n.props?.accessibilityRole === 'button' && words(n).startsWith('＋'));
+  s.on(() => [refusal(), grows(hall as never, known.nodes, known.rooms, known.open)]);
+  const plus = s.shown().filter((n) => n.props?.accessibilityRole === 'button');
   assert.deepEqual(plus.map(words), ['＋ south', '＋ east', '＋ west', '＋ up', '＋ down']);
   void s.press('＋ east');
   await s.press('＋ east');
@@ -131,12 +140,13 @@ test('＋ grows a new room on a free side only; One-way and Delete reach their o
   assert.ok(!s.shown().some((n) => n.props?.accessibilityRole === 'alert'), 'no refusal shown');
   assert.equal(chips.length, 1, 'the Undo chip');
   assert.deepEqual(s.opens, ['def:rooms/room_2.json'], 'its sheet, on top');
-  assert.deepEqual(s.closed, [], 'the Room sheet stays under it, for Back');
+  assert.deepEqual(s.closed, [], 'the page under it stays, for Back');
   const name = focusing(id({ file: 'rooms/room_2.json' } as never, ['name']), () => {});
   assert.ok(name.autoFocus, 'on its name');
   name.onBlur();
   const changed = () => s.posts.splice(0).map(([path, sent]) => `${path} ${sent.file}`);
   changed();
+  s.on(() => sheets.room.body('hall'));
   await s.press('One-way');
   assert.deepEqual(changed(), ['/change rooms/loft.json']);
   await s.press('Remove');
@@ -211,47 +221,11 @@ test('Door and Lock name a new barrier on both faces; Lock starts it locked; one
     r.exits[0].to = to; // no way back: no room there, or its south leads elsewhere
     try {
       assert.equal(door().props.accessibilityState?.disabled, true, to);
-      const why = s.shown().filter((n) => n.type === 'Text' && words(n).endsWith('no way back'));
-      assert.equal(why.length, 1, to); // under the exit's name
+      const why = s.shown().filter((n) => n.type === 'Text' && words(n).endsWith('One-way exit.'));
+      assert.equal(why.length, 1, to);
     } finally {
       r.exits[0].to = r === hall ? 'loft' : 'hall';
     }
-  }
-});
-
-// Breaks: the header dropping dark, counting a variant that is absent or miscounting one, a dark word that opens no Fields,
-// or its plain words and dots padded inside the row's own padding (an indent, uneven gaps) or not dim.
-test('the header reads dark · 1 exit for a dark one-exit room; dark opens its Fields', async () => {
-  const was = doc['rooms/hall.json'];
-  (doc as Record<string, object>)['rooms/hall.json'] = { ...was, dark: true };
-  try {
-    const s = await opened();
-    s.shown(); // the first draw reads the source
-    await settle();
-    const head = s.shown().find((n) => n.key === 'summary');
-    assert.equal(words(head), 'dark · 1 exit');
-    const plain = nodes(head).filter(
-      (n) => n.type === 'Text' && typeof n.props.children === 'string',
-    );
-    assert.deepEqual(
-      plain
-        .filter((n) => n.props.style.color === ink('dim'))
-        .map((n) => [n.props.children, n.props.style.paddingHorizontal]),
-      [
-        [' · ', 0],
-        ['1 exit', 0],
-      ],
-    );
-    await s.press('dark');
-    await s.press('Fields');
-    assert.deepEqual(s.opens, ['def:rooms/hall.json', 'def:rooms/hall.json']);
-    (doc as Record<string, object>)['rooms/hall.json'] = { ...was, dark: true, variants: [{}] };
-    const v = await opened();
-    v.shown();
-    await settle();
-    assert.equal(words(v.shown().find((n) => n.key === 'summary')), 'dark · 1 variant · 1 exit');
-  } finally {
-    doc['rooms/hall.json'] = was;
   }
 });
 
@@ -261,9 +235,8 @@ test('a placed room offers no ＋ toward a held cell', async () => {
   Object.assign(hall, { at: { x: 0, y: 0, z: 0 } });
   Object.assign(loft, { at: { x: 1, y: 0, z: 0 } }); // east of hall
   const s = await opened();
-  const plus = s
-    .shown()
-    .filter((n) => n.props?.accessibilityRole === 'button' && words(n).startsWith('＋'));
+  s.on(() => grows(hall as never, known.nodes, known.rooms, known.open));
+  const plus = s.shown().filter((n) => n.props?.accessibilityRole === 'button');
   delete (hall as { at?: unknown }).at;
   delete (loft as { at?: unknown }).at;
   assert.deepEqual(plus.map(words), ['＋ south', '＋ west', '＋ up', '＋ down']);
@@ -283,40 +256,6 @@ test('Move to area sends the area as shown, or the typed one; an empty field is 
   assert.deepEqual(
     s.posts.map(([, sent]) => sent.area),
     ['yard', 'cellar', null],
-  );
-});
-
-// Breaks: Join writing one face
-// only or the wrong way back, needing layout cells or one level (map.ts toward), offering a taken
-// side, or writing an exit to a room that is not there.
-test('Join writes the exit and its way back, up to down, with no layout; an unknown room refuses', async () => {
-  const s = await opened();
-  const joins = s
-    .shown()
-    .filter((n) => n.props?.accessibilityRole === 'button' && words(n).startsWith('Join'));
-  assert.deepEqual(joins.map(words), [
-    'Join south',
-    'Join east',
-    'Join west',
-    'Join up',
-    'Join down',
-  ]);
-  const field = () => s.shown().find((n) => n.props?.accessibilityLabel === 'Exit to');
-  await s.press('Join up'); // nothing typed: nothing sent
-  field().props.onChangeText(' nowhere ');
-  await s.press('Join up');
-  assert.deepEqual(s.posts, []);
-  assert.ok(
-    s.shown().some((n) => n.props?.accessibilityRole === 'alert' && words(n) === 'No room nowhere'),
-  );
-  field().props.onChangeText('loft');
-  await s.press('Join up');
-  assert.deepEqual(
-    s.posts.map(([path, sent]) => [path, sent.file, sent.ops]),
-    [
-      ['/change', 'rooms/hall.json', [{ path: ['exits', 'up'], value: { to: 'loft' } }]],
-      ['/change', 'rooms/loft.json', [{ path: ['exits', 'down'], value: { to: 'hall' } }]],
-    ],
   );
 });
 

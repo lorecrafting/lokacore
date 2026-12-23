@@ -1,4 +1,4 @@
-// size: allow 400, a paragraph's field, the walk's lines, the double-click's field and the draft a line keeps share the field's module state
+// size: allow 406, a paragraph's field, the walk's lines, the double-click's field and the draft a line keeps share the field's module state
 // Build's in-place field (docs/system/book-ui.md#author-mode; slice 1.3 of
 // docs/rnd/in-game-builder-mode-2026-11-19.md §7): in Build a tap on a description's plain words
 // opens a field on that line, through the Book seam; outside Build a double-click does (page.ts). A
@@ -42,7 +42,8 @@ export type Hooks = {
   api: typeof api; // page.ts's, handed in by panel.tsx behind its require gate
   wrote: (w: Wrote) => void; // a saved write, for the strip's Undo chip
   unsee?: () => boolean; // ends Preview as (seeas.tsx); true when it was on
-  pencil?: (shown: string, key?: string) => ReactNode; // the title pencil: a room page's own title, a person's or item's name
+  pencil?: (shown: string, key?: string) => ReactNode; // after a person's or item's name
+  title?: (shown: string) => { key: string; after: ReactNode } | undefined; // the room page's own title, and what stands under it
   icons?: (key: string, words: () => void) => ReactNode; // a choice label's icon row (talk.tsx)
   scene?: (key: string) => Promise<At | undefined>; // a `.scene` choice label's line, else none
 };
@@ -86,10 +87,15 @@ export function line(p: Props): Props {
   const counted = drawn.length === 1 ? ({ ref: box(drawn[0], blank, true) } as object) : {};
   if (p.onPress) return blank ? { ...blankName(p), ...counted } : p;
   if (p.accessibilityRole === 'header') {
-    const [thing, pen] = [nameKey(h, shown), h.pencil?.(shown, nameKey(h, shown))];
-    const caption = pen && !thing ? 'title' : 'name'; // a pencil with no thing's key is the room's title
+    const thing = nameKey(h, shown);
+    const own = thing ? undefined : h.title?.(shown);
+    if (own) {
+      const words = editable(h, { children: p.children }, own.key, shown, blank); // within the heading, still one
+      return { ...p, children: [<Text key="own" {...words} />, own.after] };
+    }
+    const pen = h.pencil?.(shown, thing);
     if (pen || blank)
-      return { ...p, ...counted, children: [blank ? hint(caption) : p.children, pen] };
+      return { ...p, ...counted, children: [blank ? hint('name') : p.children, pen] };
   }
   const key = keyOf(h, shown);
   return key ? editable(h, p, key, shown, blank) : roomed(h, p);

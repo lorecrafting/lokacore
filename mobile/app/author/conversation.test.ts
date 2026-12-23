@@ -8,7 +8,7 @@ Object.assign(globalThis, {
   localStorage: { getItem: () => null, setItem() {} },
   addEventListener() {},
 });
-const { known } = await import('./build/room.tsx');
+const { known } = await import('./build/known.ts');
 const { give } = await import('./build/given.ts');
 const { opened } = await import('./build/formwrite.ts');
 await import('./build/generic.tsx'); // the import cycle's root

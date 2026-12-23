@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import type { Blocked } from '../../../../kernel/ts/play/allowed.ts';
 import { resolve, type Defs, type Shape } from '../../../../kernel/ts/play/generic.ts';
 import { reveal } from './reveal.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { ed, run } from './roomedit.tsx';
 
 /** A typed field left while another gesture writes: its text is kept, and this said (loka-x1frg). */

@@ -1,6 +1,7 @@
 // The story model's counts (kernel/ts/play/story.ts): Pacing's words by node and Knowledge's
 // choices by dialogue (docs/design/editor-map-and-story-rulings.md S2); the story cards' gates' facts;
 // the short refs outline.json's beats may name; the editor map's rooms.
+import { say, told } from './say.ts';
 import { isObj, type Obj } from '../src/content/cartridge_refs.ts';
 import { refString } from '../src/runtime/decision.ts';
 import { placed } from './guard.ts';
@@ -71,7 +72,7 @@ export const shorts = (refs: Map<string, string>, defs: Map<string, unknown>) =>
     ...(s.startsWith('dialogues/') ? choicesOf(defs.get(ref)).map((c) => `${s}/${c}`) : []),
   ]);
 
-/** Each node's written name, as the map's room title reads it; none for no name or a `~` one. */
+/** Each node's written name, as the map's room title reads it, a rule's its *when*; none for no name or a `~` one. */
 export function names(defs: Map<string, unknown>, text: Obj) {
   const out: Record<string, string> = {};
   for (const [ref, def] of defs) {
@@ -79,6 +80,13 @@ export function names(defs: Map<string, unknown>, text: Obj) {
     const name = typeof k === 'string' ? text[k] : undefined; // a rejected text.json: none
     if (typeof name === 'string' && name.trim() !== '~') out[ref] = name;
   }
+  // a rule has no name: its *when* is it, in the sentence's words (say.ts)
+  const all = Object.fromEntries(
+    Object.entries(out).map(([r, n]) => [r.slice(r.indexOf(':') + 1), n]),
+  );
+  for (const [ref, def] of defs)
+    if (isObj((def as Obj).on) && ref.includes(':reaction/'))
+      out[ref] = `When ${told(say((def as Obj).on as Obj, (kind, key) => all[`${kind}/${key}`]))}`;
   return out;
 }
 

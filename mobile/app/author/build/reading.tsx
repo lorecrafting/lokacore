@@ -17,7 +17,7 @@ import { space, type } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
 import { clockWords, type shown } from '../shown.ts';
 import { ink } from './build.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { inRow, row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 import { sheetOf } from './story.tsx';

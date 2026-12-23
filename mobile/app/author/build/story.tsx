@@ -12,7 +12,7 @@ import { size } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { drafts } from './formwrite.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { ed, inRow, refusal, row, run } from './roomedit.tsx';
 import { act, sheets, rare } from './sheet.tsx';
 
@@ -100,7 +100,7 @@ const field = (
     placeholderTextColor={ink('dim')}
     defaultValue={typed.get(id) ?? shown}
     onChangeText={(v) => void typed.set(id, v)}
-    style={{ ...inRow, ...width, ...RULED }} // mutate-skip: layout; ruled as the Room sheet's Move field
+    style={{ ...inRow, ...width, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
   />
 );
 // ponytail: /story gives a beat's refs, not its shorts; `dir/key` is bound when the beat binds that key

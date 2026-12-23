@@ -358,7 +358,7 @@ test('Go there lets the map follow the current room again, refitted to the level
 
 // Breaks (loka-hcnlh.131, F14.3): an unwritten title showing as `~`, or as a bare key, on its chip or the bar.
 test('a stepped level that loses its rooms falls back; an unplaced room selects from its chip; a vanished one clears', async () => {
-  const { known } = await import('./build/room.tsx');
+  const { known } = await import('./build/known.ts');
   const all = known.rooms;
   press('Level up'); // from mill's level 1
   assert.equal(title(), 'Level 2');
@@ -396,7 +396,7 @@ test('a stepped level that loses its rooms falls back; an unplaced room selects 
 });
 
 test('an exit runs box edge to box edge, seen through a room between its two rooms', async () => {
-  const { known } = await import('./build/room.tsx');
+  const { known } = await import('./build/known.ts');
   const all = known.rooms;
   const r = (key: string, x: number, exits: object[]) => ({
     ...all[0]!,
@@ -430,7 +430,7 @@ test('an exit runs box edge to box edge, seen through a room between its two roo
 // Breaks: a focused room taking no map keys (a click on a room leaves the arrows dead), Enter on a
 // focused room also running the ground's select, or Join… left open taking arrows.
 test("the ground's keys: a focused room keeps Enter, takes arrows; an open Join… takes no arrow", async () => {
-  const { known } = await import('./build/room.tsx');
+  const { known } = await import('./build/known.ts');
   const all = known.rooms;
   known.rooms = [0, 1].map((x) => ({
     ...all[0]!,
