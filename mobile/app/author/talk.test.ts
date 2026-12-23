@@ -13,6 +13,7 @@ const { known } = await import('./build/room.tsx');
 const { ed, refused, running, wire } = await import('./build/roomedit.tsx');
 const { ink } = await import('./build/build.ts');
 const { opened } = await import('./build/formwrite.ts');
+const { give } = await import('./build/given.ts');
 
 const KEY = 'dialogue.cook_lesson.choices.first.label';
 const REF = 'kit@0.0.1:dialogue/cook_lesson';
@@ -44,9 +45,16 @@ attach({
   commit() {},
   api,
   wrote() {},
-  icons: (key, words) => icons(g, () => {}, key, words),
+  icons: (key, words) => icons(g, key, words),
   scene: sceneLine,
 });
+
+// the compiled game, where the person's page finds who speaks the line
+const COOK = { cartridge_id: 'kit', cartridge_version: '0.0.1', kind: 'npc', key: 'cook' };
+const LESSON = { [REF]: { key: 'cook_lesson', npc: COOK, choices: {} } };
+give({ canon: () => ({ dialogues: LESSON }) } as any);
+const opens: string[] = [];
+known.open = (id) => void opens.push(id);
 
 /** The label's line as the seam hands it, inside its card; `file` is the dialogue's source. */
 function label(file: string, words = 'Ask about fish') {
@@ -146,9 +154,9 @@ test("an icon press and the open field's tap are not the card's press", async ()
   shut();
 });
 
-// Breaks: an empty `then` drawn lit (goes looks set), or a set field drawn dim; goes with no
-// destination opening the Add… menu, which never offers `then` (choices.tsx LINKS).
-test('an empty then draws goes dim and opens the then fold; a set field draws lit', () => {
+// Breaks: an empty `then` drawn lit (goes looks set), a set field drawn dim, or an icon opening anything but the answer
+// on the person's own page.
+test('an empty then draws goes dim, a set field lit; each opens the answer on the person page', () => {
   choice = { steps: [{ say: 'x' }] };
   const p = label('world/cook.json');
   const color = (name: string) => icon(p, name).props.style.color;
@@ -156,7 +164,8 @@ test('an empty then draws goes dim and opens the then fold; a set field draws li
   assert.equal(color('when'), ink('dim'));
   assert.equal(color('does'), ink('action'));
   icon(p, 'goes').props.onPress(stop);
-  assert.ok(opened.has('world/cook.json:["choices","first","then"]'));
+  assert.equal(opens.at(-1), 'npc:cook');
+  assert.ok(opened.has(`line ${REF}`));
   choice = {};
 });
 
@@ -231,8 +240,8 @@ test('the header adds a .scene choice after the last top-level block and words b
   label('world/cook.scene');
   const was = SCENE;
   SCENE = 'One.\nTwo.\n\n- A #first\n  ~\n- B #second\n  - Deep #third\n';
-  const row = header(talking(), () => {})!;
-  assert.deepEqual(pens(row), ['when it is offered', '＋ Add choice', '＋ Add line']);
+  const row = header(talking())!;
+  assert.deepEqual(pens(row), ['when it is offered', '＋ Add answer', '＋ Add line']);
   const words = row.find((n: any) => n?.key === 'when');
   assert.equal(words.props.children, 'Offered when: always · repeats ');
   assert.equal(words.props.accessibilityRole, undefined); // only ⚙→ is the act
@@ -243,29 +252,28 @@ test('the header adds a .scene choice after the last top-level block and words b
     while (running()) await tick();
     return sent[1][1].op.add;
   };
-  assert.deepEqual(await add('＋ Add choice'), { after: 6, kind: 'choice' });
+  assert.deepEqual(await add('＋ Add answer'), { after: 6, kind: 'choice' });
   assert.equal(refused(), 'stale');
   assert.deepEqual(await add('＋ Add line'), { after: 2, kind: 'words' });
   SCENE = '- A #first\n  ~\n'; // a choice on the first line: no words before it
-  assert.deepEqual(await add('＋ Add choice'), { after: 1, kind: 'choice' });
+  assert.deepEqual(await add('＋ Add answer'), { after: 1, kind: 'choice' });
   assert.deepEqual(await add('＋ Add line'), { after: 0, kind: 'words' });
   const undos = ed.undoable();
   await add('＋ Add line', [200, { id: 9 }]);
   assert.deepEqual([ed.undoable() - undos, ed.last()], [1, [9]]); // one Undo entry, as the JSON path
   SCENE = was;
   label('world/cook.json');
-  assert.deepEqual(pens(header(talking(), () => {})!), ['when it is offered', '＋ Add choice']);
+  assert.deepEqual(pens(header(talking())!), ['when it is offered', '＋ Add answer']);
 });
 
-// Breaks: a JSON Add choice not opening the def sheet at its choices; titled drawing a fragment or
+// Breaks: a JSON Add answer not opening the line on the person's page; titled drawing a fragment or
 // nothing when only the header has something to draw, or a header with no talk waiting.
-test('a JSON Add choice opens the choices fold; titled draws the header alone, or nothing', () => {
+test('a JSON Add answer opens the line; titled draws the header alone, or nothing', () => {
   label('world/cook.json');
-  let shown = '';
-  const row = header(talking(), (id) => (shown = id))!;
-  row.find((n: any) => n?.props.accessibilityLabel === '＋ Add choice').props.onPress(stop);
-  assert.equal(shown, 'def:world/cook.json');
-  assert.ok(opened.has('world/cook.json:["choices"]'));
+  opens.length = 0;
+  const row = header(talking())!;
+  row.find((n: any) => n?.props.accessibilityLabel === '＋ Add answer').props.onPress(stop);
+  assert.deepEqual(opens, ['npc:cook']);
   assert.ok(Array.isArray(titled(talking(), () => {})));
   assert.equal(
     titled({ canon: () => ({}) } as any, () => {}),

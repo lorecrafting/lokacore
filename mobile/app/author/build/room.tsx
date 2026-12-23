@@ -73,7 +73,12 @@ export const known = {
   redraw: () => {},
   open: (_id: string) => {},
   here: (): string | undefined => undefined, // the Book's room key (Build.tsx sets it)
-  first: (_file: string, _fields?: string[], _spot?: string): ReactNode[] | undefined => [], // a sheet's Name and Description fields (or those named), undefined while read (generic.tsx sets it)
+  first: (
+    _file: string,
+    _fields?: string[],
+    _spot?: string,
+    _empty?: string[],
+  ): ReactNode[] | undefined => [], // a sheet's Name and Description fields (or those named), undefined while read (generic.tsx sets it)
   api: undefined as Hooks['api'] | undefined,
 };
 let listed: object | undefined; // the /story the templates were asked under

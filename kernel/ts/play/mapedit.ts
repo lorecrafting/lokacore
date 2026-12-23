@@ -7,6 +7,7 @@ import type { At, MapRoom } from './map.ts';
 import { freeKey, NAMED, nodeOf } from './keys.ts';
 export { childKey, freeKey, NAMED, nodeOf } from './keys.ts';
 import { shop, type Shop } from './shopedit.ts';
+import { line, talk, type After } from './talkedit.ts';
 import { addBeat, addPart, bind, dropBeat, dropPart, titleBeat, titlePart } from './outlineedit.ts';
 
 type Told = { ok: boolean; told: unknown };
@@ -199,21 +200,6 @@ export async function create(
   return name;
 }
 
-/** New dialogue `name` (/new's starter; Build names it to open its sheet first, loka-hcnlh.163) spoken
- * by NPC `npc`, one gesture; resolves its file (not files[0]: a world without dialogue gets it in
- * cartridge.json first) and `on`, if it did so. */
-async function talk(s: Run, npc: string, name: string) {
-  const told = await s.call('new', { kind: 'dialogues', name });
-  const file = told.files?.find((f) => f.endsWith(`/${name}.json`)) ?? no(`${name} already exists`);
-  // The speaker must be one of the roles (the compiler's unknown_kind), so the starter's roles go.
-  const role = { role: 'npc', npc };
-  await s.change(file, () => [
-    { path: ['npc'], value: npc },
-    { path: ['roles'], value: { [npc]: role } },
-  ]);
-  return { file, on: told.files!.includes('cartridge.json') };
-}
-
 /** Move to area: the file moves to `areas/<area>/rooms/`, or to the root for null. */
 const move = async (s: Run, r: MapRoom, area: string | null) =>
   s.call('move', { file: fileOf(r), was: (await s.read(fileOf(r))).was, area });
@@ -271,7 +257,7 @@ async function gesture<T>(io: Io, done: Done[], steps: (s: Run) => Promise<T>) {
 }
 
 /** The map's gestures over the caller's routes, and an undo of the last whole gesture. */
-// size: allow 53, a flat table: one line per gesture the builder's sheets run
+// size: allow 55, a flat table: one line per gesture the builder's sheets run
 export function editor(io: Io) {
   const done: Done[] = []; // each gesture's journal ids and files, oldest first
   const run = <T>(steps: (s: Run) => Promise<T>) => gesture(io, done, steps);
@@ -307,6 +293,8 @@ export function editor(io: Io) {
     move: (r: MapRoom, area: string | null) => run((s) => move(s, r, area)),
     /** Add dialogue (the Person sheet): a new dialogue `npc` speaks; resolves its file. */
     talk: (npc: string, name: string) => run((s) => talk(s, npc, name)),
+    /** A new line of a conversation, after the answer that leads to it; resolves its file. */
+    line: (after: After, name: string) => run((s) => line(s, after, name)),
     /** Shop (the Person sheet): the coin and ware it lacks, then the shop. */
     shop: (of: Shop) => run((s) => shop(s, of)),
     call: (route: string, sent: object) => run((s) => s.call(route, sent)), // one route, one gesture

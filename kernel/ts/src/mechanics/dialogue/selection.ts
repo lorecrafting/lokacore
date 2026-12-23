@@ -34,7 +34,7 @@ const links = (d: DialogueDefinition) =>
  * member leading to the most other dialogues (a hub), first by key on a tie. A speaker's `entry: true` dialogue replaces all that speaker's
  * others except keyword ones; an `entry: false` one is never a candidate, only a `then` opens it. A failed default entry falls through (`spokenBy`), past `entry: false`.
  */
-const entries = (world: World) => {
+export const entries = (world: World) => {
   const all = Object.values(world.cartridge.dialogues ?? {}).sort((a, b) => cmp(a.key, b.key));
   const next = new Map<string, string[]>(all.map((d) => [d.key, links(d)]));
   const named = new Set(all.flatMap(links));

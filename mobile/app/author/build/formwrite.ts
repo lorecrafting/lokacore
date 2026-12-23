@@ -34,6 +34,7 @@ export type At = {
   claim?: (f: string) => Block | undefined;
   gate?: (ops: Ops) => string | undefined; // a write's refusal before it is sent (generic.tsx)
   pair?: (ops: Ops) => Ops; // a write with the ops it brings along (generic.tsx: an action's check and failure)
+  turns?: (ops: Ops) => Write[]; // the writes a write needs first: a module its condition needs, turned on (generic.tsx)
   kind?: string; // the file's dir, which the Rules block offers branches by (rules.tsx)
   pick?: (path: Step[], value: unknown) => string[] | undefined; // a reference field's keys (world.tsx)
   long?: (at: At, path: Step[], value: unknown, s: Shape) => ReactNode; // a long-list field, drawn whole (world.tsx); undefined: typed
@@ -161,7 +162,12 @@ export const own = (at: At, o: Ops) => at.pair?.(o) ?? o;
 export const send = (at: At, o: Ops, then = () => {}, busy = '') => {
   const w = own(at, o);
   const what = at.undo ?? o[0]?.path.findLast((s): s is string => typeof s === 'string');
-  return run(async () => at.gate?.(w) ?? ed.change([at.file, at.was, w]).then(then), busy, what);
+  return run(
+    async () =>
+      at.gate?.(w) ?? ed.change(...(at.turns?.(w) ?? []), [at.file, at.was, w]).then(then),
+    busy,
+    what,
+  );
 };
 /** A write at `path`; at the root (a picked branch, a whole list) one op per top-level field. */
 export const ops = (path: Step[], value: unknown) =>

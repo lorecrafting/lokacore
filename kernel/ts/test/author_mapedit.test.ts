@@ -1,4 +1,4 @@
-// size: allow 725, one scaffolded cartridge the tests edit in turn and the last undoes; a split needs a second scaffold
+// size: allow 733, one scaffolded cartridge the tests edit in turn and the last undoes; a split needs a second scaffold
 // The editor map's edits (kernel/ts/play/mapedit.ts) through the real write routes
 // (play/write.ts) and the real `mix loka.new`, on one scaffolded cartridge the tests edit in turn;
 // the last one undoes every gesture. Expected files are written by hand.
@@ -695,7 +695,8 @@ test("Add dialogue in a world without the capability writes the speaker into the
   delete cartridge.requires.capabilities.dialogue;
   writeFileSync(at('cartridge.json'), JSON.stringify(cartridge));
   const s = await open(at());
-  const { file, on } = await editor(s.io).talk('smith', 'dialogue_1').finally(s.close);
+  const e = editor(s.io);
+  const { file, on } = await e.talk('smith', 'dialogue_1');
   const [said, top] = [read(file), read('cartridge.json')];
   assert.deepEqual(
     [file, on, said.npc, said.roles, top.npc, top.roles, top.requires.capabilities.dialogue],
@@ -709,6 +710,19 @@ test("Add dialogue in a world without the capability writes the speaker into the
       1,
     ],
   );
+  // Breaks: a new line that Talk could open, spoken by nobody of this world, not led to, or left behind by one Undo
+  const [choice] = Object.keys(said.choices);
+  const next = await e.line({ file, choice: choice!, link: 'then' }, 'dialogue_2');
+  const { npc, roles, entry } = read(next);
+  assert.deepEqual([npc, roles, entry], ['smith', said.roles, false]);
+  assert.equal(read(file).choices[choice!].then, 'dialogue_2');
+  // Breaks: the line after a failed test led to by the answer that passed
+  await e.line({ file, choice: choice!, link: 'then_failed' }, 'dialogue_3');
+  const { then, then_failed } = read(file).choices[choice!];
+  assert.deepEqual([then, then_failed], ['dialogue_2', 'dialogue_3']);
+  await e.undo();
+  await e.undo().finally(s.close);
+  assert.deepEqual([read(file), existsSync(at(next))], [said, false]);
 });
 
 test('undo puts every gesture back: the files are byte-identical to the start', async () => {

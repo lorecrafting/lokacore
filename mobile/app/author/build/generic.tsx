@@ -2,7 +2,7 @@
 // by form.tsx (`def:<file>`). The file and its `/schema/<dir>` are read from the
 // watcher; the server validates each write.
 import { paired, menuOf } from '../../../../kernel/ts/play/action.ts';
-import { cardMenuWith, lacking, turnOn } from '../../../../kernel/ts/play/allowed.ts';
+import { cardMenuWith, declares, lacking, turnOn } from '../../../../kernel/ts/play/allowed.ts';
 import { added, addable, definitionOf, funded, stock } from '../../../../kernel/ts/play/card.ts';
 import { refuseNew } from '../../../../kernel/ts/play/choice.ts';
 import { change } from '../../../../kernel/ts/play/edit_model.ts';
@@ -93,11 +93,7 @@ function claims(kind: string, doc: Record<string, unknown>) {
   const by: Record<string, Block> = {
     'combat.tsx': combat,
     'schedule.tsx': schedule(doc.room, cart?.doc.calendar?.hours_per_day),
-    'choices.tsx': choices(
-      doc,
-      cart && (cart.doc.requires?.capabilities ?? {}),
-      (f) => load(f)?.doc,
-    ),
+    'choices.tsx': choices(doc, cart && (cart.doc.requires?.capabilities ?? {})),
     'scene.tsx': scenic(doc),
     'rules.tsx': block, // the form's unions are the Rules block already (form.tsx `field`)
     'world.tsx': world((f) => load(f)?.doc),
@@ -105,9 +101,8 @@ function claims(kind: string, doc: Record<string, unknown>) {
   return (f: string) => by[(REGISTRY as Record<string, Row>)[`${kind}.${f}`]?.book?.edit ?? ''];
 }
 
-/** A write whose policy op cartridge.json does not declare is not sent (allowed.ts `lacking`). A dialogue's
- * writes pass the compiler's dialogue rules first (choice.ts `refuseNew`): a write
- * that adds a refusal is not sent; one whose ops do not apply is left to the server. */
+/** A write whose policy op cartridge.json lacks is not sent (allowed.ts `lacking`), but a dialogue's, which declares it
+ * first (`turns`) and passes the compiler's dialogue rules (choice.ts `refuseNew`), unless its ops do not apply. */
 /** Room-line words `o` writes or changes (a room line, or a room-line variant's description), as the field
  * sends them, {prose} (form.tsx; a bare string is a text key, its words in text.json). */
 const lineWords = (o: Ops, doc: unknown) => {
@@ -137,7 +132,8 @@ const linksSelf = (words: string, key: string) =>
 export const gate =
   (kind: string, doc: unknown, key = '') =>
   (o: Ops) => {
-    const lack = cart ? lacking(o, cart.doc.requires?.capabilities ?? {}) : [];
+    const lack =
+      cart && kind !== 'dialogues' ? lacking(o, cart.doc.requires?.capabilities ?? {}) : [];
     if (lack.length) return WORDS.needs(lack);
     // a whole shop seeded without its resource or offer would not compile (seed.ts; commerce.ex funded?, stocked?)
     const shop = o.find((x) => x.path.length === 1 && x.path[0] === 'shop')?.value as
@@ -238,6 +234,7 @@ function atOf(file: string, g: Got) {
     claim,
     gate: gate(g.kind, doc, file.replace(/^.*\//, '').replace(/\.json$/, '')),
     pair: pair(doc, g.defs, npc && ownShop(file, doc) ? paid : undefined),
+    turns: (o: Ops) => (g.kind === 'dialogues' && cart ? declares(o, cart) : []),
     kind: g.kind,
     told: textWords,
     ...runs(g.kind, doc),
@@ -249,8 +246,8 @@ function atOf(file: string, g: Got) {
  * Fields sheet draws them; none when they are not its own (an area bundle) or it cannot be read. Undefined
  * while it is read: the sheet draws no rows yet, as the fields would push them from under a finger (loka-4ndk5).
  * A file that extends another shows only those it writes: an absent one is its parent's. `fields`: those of
- * one of its parts instead (parts.ts). A text key shows its words, written in text.json; Fields shows the key. */
-function firstFields(file: string, fields = ['name', 'description'], spot?: string) {
+ * one of its parts instead (parts.ts); `empty` are drawn though it has none (a condition: `Always`). A text key shows its words, written in text.json; Fields shows the key. */
+function firstFields(file: string, fields = ['name', 'description'], spot = '', empty = ['']) {
   const g = load(file);
   const text = load('text.json');
   if ((!g && !missed.has(file)) || (!text && !missed.has('text.json'))) return undefined;
@@ -260,8 +257,17 @@ function firstFields(file: string, fields = ['name', 'description'], spot?: stri
   const [doc, need] = [g.doc as Obj, (def?.required ?? []) as string[]];
   const at = { ...atOf(file, g), words: textWords, spot };
   return fields
-    .filter((k) => Object.hasOwn(props, k) && (Object.hasOwn(doc, k) || need.includes(k)))
-    .map((k) => (at.claim?.(k) ?? block)(at, [k], props[k], doc[k], !need.includes(k)));
+    .filter((k) => Object.hasOwn(props, k))
+    .filter((k) => Object.hasOwn(doc, k) || need.includes(k) || empty.includes(k))
+    .map((k) =>
+      (at.claim?.(k) ?? block)(
+        at,
+        [k],
+        props[k],
+        doc[k],
+        !need.includes(k) && doc[k] !== undefined,
+      ),
+    );
 }
 
 function body(file: string) {

@@ -41,6 +41,33 @@ export const RULE: Record<string, string> = {
   zone: 'Every room of zone',
 };
 
+/** A conversation's fields' captions, a line's and an answer's. */
+export const TALK: Record<string, string> = {
+  prompt: 'They say',
+  choices: 'Answers',
+  narration: 'Reply',
+  narration_variants: 'Other replies',
+  once: 'Only once',
+  asked: 'Dim once picked',
+  sitting: 'Hidden until the next talk',
+  check: 'Test',
+  payment: 'They pay the player',
+  lesson_payment: 'The player pays',
+  hand_over: 'The player gives an item',
+  receive: 'They give an item',
+  accept: 'Starts a quest',
+  availability: 'Open between',
+  story_point: 'Reaches a story point',
+  escort: 'They follow the player',
+  patrol: 'Patrol',
+  exchange: 'Swaps quest items',
+  order: 'Place in the list',
+  entry: 'Always opens first',
+  keyword: 'Opens on a word',
+  riddle: 'Riddle',
+  quest: 'Settles a quest',
+};
+
 // a list item's head (audit F4.8): its tag, its name, else the definition it names (an offer's item)
 const HEADS = ['op', 'type', 'event', 'kind', 'name', 'title', 'item'];
 const head = (value: unknown) =>

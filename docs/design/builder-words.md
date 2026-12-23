@@ -174,6 +174,14 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   write goes through; a root `name` or `title` field is named `Name` (its hint `Unwritten: Name`).
   The field's accessibility label stays its schema name. Rule: [Book UI, the generic
   sheet](../system/book-ui.md#author-mode-dev-only).
+- A conversation (loka-hcnlh.184.6; `order.ts` `TALK`, `conversation.tsx`, `choices.tsx`), written as a script: `They say`,
+  `Answer N`, `Reply`, `Goes to`, `On a failed test, goes to`, `A new line`, `Back to the answers`, `The end`,
+  `Another conversation…`, `Show that line`, `Add answer`, `Remove answer`, `＋ Add conversation`; `The first that fits is
+  used.`, `after “…”`, `opens on the word “…”`, `always opens first`, `nothing opens it`, `unwritten line`. `Ending` is an
+  answer's key in a quest's conversation. In `More…`: `Starts a quest`, `Test`, `Only once`, `Dim once picked`, `Hidden until
+  the next talk`, `Other replies`, `They give an item`, `The player gives an item`, `They pay the player`, `The player pays`,
+  `Open between`, `Reaches a story point`, `They follow the player`, `Patrol`, `Swaps quest items`. Never `choice`, `prompt`,
+  `narration` or `then` to the author.
 - `contents.tsx` `all` (loka-hcnlh.184.26): `All <n> <kind>`, which opens a kind's list of more than eight and shuts it again.
 - `worldtab.tsx` `FILES` (loka-hcnlh.184.26): `World settings` (`cartridge.json`), `Facts`, `Resources`, `Attributes`, `Text`.
 - `worldtab.tsx` `all`, `fewer` (loka-hcnlh.154, audit F11.5): the World tab's `All modules…`, which

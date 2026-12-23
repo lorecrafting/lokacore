@@ -1,5 +1,6 @@
 // The in-place field's styles and button words (field.tsx), apart so field.tsx keeps its size.
 import { size, space, type } from '../../book/tokens.ts';
+import { oneLine, withBreaks } from '../prose_rules.ts';
 import { ink } from './build.ts';
 
 export const BLANK = { borderBottomWidth: size.rule, borderColor: ink('line') };
@@ -22,6 +23,8 @@ export const FIELD = {
   borderBottomWidth: size.rule,
   borderColor: ink('action'),
 } as const;
+/** One whose words may take more lines than they had. */
+export const GROWS = { fieldSizing: 'content', resize: 'none' } as object;
 export const WORDS = { save: 'Save', cancel: 'Cancel' }; // placeholders: the owner writes these
 export const CHOICE = {
   ...type.control,
@@ -40,3 +43,26 @@ export const GHOST = {
   borderStyle: 'dashed',
   paddingLeft: space.sm,
 } as const;
+/** A conversation's words: in the Book's face, as tall as they are. Leaving the box writes them. An answer's own are
+ * `one` line, and Enter leaves it; in any other Enter starts a new one, and a blank line parts two paragraphs. */
+export const spoken = (input: object, one: boolean) => ({
+  multiline: true,
+  rows: 1,
+  ...(one && { blurOnSubmit: true, onSubmitEditing: () => {} }), // with a handler: react-native-web else takes Enter as a new line
+  style: {
+    ...input,
+    ...type.body,
+    color: ink('fg'),
+    ...GROWS,
+  } as object,
+});
+/** How the words `shown` in `field` of a `kind` file are typed: as `one` line, but not a speech, a description, a longer
+ * text or any that hold a break; in a box as `tall` as they are, those and all of a conversation's. */
+export const typing = (words: boolean, kind: string | undefined, field: string, shown: string) => {
+  const talk = kind === 'dialogues';
+  const long = talk ? field !== 'label' : /(description|text)$/.test(field);
+  const one = !long && !shown.includes('\n');
+  return { one, tall: words && (talk || !one) };
+};
+/** What such a box writes of what is typed in it. */
+export const saidWords = (t: string, one: boolean) => (one ? oneLine(t).trim() : withBreaks(t));

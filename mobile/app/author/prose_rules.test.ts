@@ -4,7 +4,9 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { color } from '../book/tokens.ts';
+import { keyOf } from './build/linekey.ts';
 import {
+  asSaved,
   bind,
   clicked,
   lost,
@@ -21,7 +23,7 @@ import {
 
 // Breaks: a pasted newline reaches /edit (a second line), or an untouched field writes a no-op.
 test('a field saves one line, and only changed, non-empty words', () => {
-  assert.equal(oneLine('a\r\nb\nc\td'), 'a b c d');
+  assert.equal(oneLine('a\r\nb \n c\td'), 'a b c d');
   assert.equal(saving('  ', 'x'), 'empty');
   assert.equal(saving('x', 'x'), 'unchanged');
   assert.equal(saving('x ~', 'x'), 'save');
@@ -147,4 +149,35 @@ test('a page change drops the bindings, so a later page opens its own field', ()
   nextPage(seen);
   bind(seen, 'egg', 'item.egg_03.bare'); // the next page draws one of them
   assert.equal(clicked(seen, new Map(), 'egg').key, 'item.egg_03.bare');
+});
+
+// Breaks: a speech or description joined into one paragraph; words left as they stand rewritten; or a break written where
+// the file's line cannot hold one.
+test('what a field saves: paragraphs where the words may hold them, and untouched words as they stand', () => {
+  const [SPEECH, LOOK] = ['dialogue.a.prompt', 'room.a.description'];
+  const typed = 'One. \r\n\n\nTwo.\tThree.\n';
+  for (const key of [SPEECH, LOOK])
+    assert.equal(asSaved(key, 'a.json', typed, 'Old.'), 'One.\n\nTwo. Three.', key);
+  assert.equal(asSaved('npc.a.name', 'a.json', 'Old\nHob', 'Hob'), 'Old Hob');
+  assert.equal(
+    asSaved('npc.a.name', 'a.json', 'Old\n\nHob', 'A\n\nB'),
+    'Old\n\nHob',
+    'it holds one now',
+  );
+  assert.equal(asSaved(LOOK, 'a.md', 'One.\n\nTwo.', 'Old.'), 'One. Two.');
+  for (const words of ['A loft. ', 'A loft.\n', 'A \nloft.', 'A.\n\n\nB.', 'A\tloft.', 'A.\r\nB.'])
+    assert.equal(asSaved(LOOK, 'a.json', words, words), words);
+});
+
+// Breaks: a paragraph opening another line that has its words, or one of two alike; or part of a paragraph taken for a whole.
+test('a paragraph opens its description, unless what it opens cannot be told', () => {
+  const seen = new Map([['A loft.\n\nIt drips.\n\nIt creaks.\nAnd leans.', 'room.a.description']]);
+  const key = (shown: string) => keyOf({ seen, said: new Map() }, shown);
+  assert.equal(key('It drips.'), 'room.a.description');
+  assert.equal(key('It creaks.'), undefined);
+  seen.set('It drips.', 'item.a.description');
+  assert.equal(key('It drips.'), undefined, 'two claim it');
+  assert.equal(key('A loft.'), 'room.a.description');
+  const twice = new Map([['Drip.\n\nDrip.', 'room.a.description']]);
+  assert.equal(keyOf({ seen: twice, said: new Map() }, 'Drip.'), undefined);
 });

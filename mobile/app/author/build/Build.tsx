@@ -164,7 +164,7 @@ export function install(
         titled(placed, open, key)
       );
     },
-    icons: (key, words) => icons(placed, open, key, words),
+    icons: (key, words) => icons(placed, key, words),
     scene: sceneLine,
   });
   builder = restored(localStorage);

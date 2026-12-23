@@ -1,6 +1,6 @@
 // npm run test:world (loka-hcnlh.129), the 6.7 gate: from a blank world, authored through Build only
 // (no panel, no file write), played and reloaded. The cases share one page and run in order.
-// size: allow 371, the gate's cases share one page, run in order and share its helpers
+// size: allow 419, the gate's cases share one page, run in order and share its helpers
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -143,46 +143,74 @@ test('a lock lands whole with its key, compiles, and Undo takes all of it back',
   await shut();
 });
 
-// Breaks: the page's in-place field not writing the room's words.
+// Breaks: the page's in-place field not writing the room's words, or Enter saving where it starts a paragraph.
 test("the room's words are written in place", CASE, async () => {
   await button('Unwritten description, edit').click();
-  await p.getByRole('textbox', { name: 'description' }).fill('A bare yard.');
+  const box = p.getByRole('textbox', { name: 'description' });
+  await box.fill('A bare yard.');
+  for (const k of ['Enter', 'Enter']) await box.press(k);
+  await p.keyboard.type('It smells of rain.');
   await wrote(
-    () => p.keyboard.press('Enter'),
-    () => yard('rooms/start.json').description.prose === 'A bare yard.',
-    'the words',
+    () => box.blur(),
+    () => yard('rooms/start.json').description.prose === 'A bare yard.\n\nIt smells of rain.',
+    'the words, in two paragraphs',
   );
+  await p.getByRole('button', { name: 'A bare yard., edit' }).waitFor();
   await p
-    .getByText('A bare yard.')
+    .getByText('It smells of rain.', { exact: true })
     .waitFor()
     .catch(async () => assert.fail(`not drawn: ${await p.evaluate('document.body.innerHTML')}`));
 });
 
 const talk = 'dialogues/dialogue_1.json';
+/** Presses `press`, and waits for its write and the compile it brings. */
+const lands = async (press: () => Promise<void>, there: () => boolean, what: string) => {
+  await wrote(press, there, what);
+  await quiet();
+};
+const act = (name: string) => sheet(p).getByRole('button', { name, exact: true }).first();
+const line = (n: number) => yard(`dialogues/dialogue_${n}.json`);
 // Breaks: the page's Add not making the person, or not leaving it open in place over the reload its
-// compile brings; its Add… not opening its own page; ＋ Add dialogue or the dialogue sheet's Add choice.
-test('a person with a dialogue choice is added', CASE, async () => {
+// compile brings; its Add… not opening its own page; ＋ Add conversation or Add answer not writing.
+// Slice 6's gate, with the quest start below: any of a talk's lines or conditions needing another page, a new line not
+// standing open after its write, or a world without the modules they need refusing them.
+test('a person with a talk of three lines and two conditions is added', CASE, async () => {
   await shut();
   await button('Add a person or item').click();
-  await wrote(
+  await lands(
     () => button('Person').click(),
     () => has('npcs/npc_1.json'),
     'the person',
   );
-  await quiet();
   await p.getByTestId('loka-open').getByRole('button', { name: 'Add…', exact: true }).click();
-  await wrote(
-    () => button('＋ Add dialogue').click(),
+  await lands(
+    () => button('＋ Add conversation').click(),
     () => has(talk) && yard(talk).npc === 'npc_1', // the second of its two writes
-    'the dialogue, spoken by the person',
+    'the conversation, spoken by the person',
   );
-  await opened(talk);
-  await sheet(p).getByRole('textbox', { name: 'Choice key' }).fill('ask');
-  await wrote(
-    () => sheet(p).getByRole('button', { name: 'Add choice' }).click(),
-    () => !!yard(talk).choices.ask,
-    'the choice',
+  await lands(
+    () => act('Add answer').click(),
+    () => !!line(1).choices.answer_1,
+    'the answer',
   );
+  for (const n of [2, 3]) {
+    await lands(
+      () => act('A new line').click(),
+      () =>
+        has(`dialogues/dialogue_${n}.json`) &&
+        JSON.stringify(line(n - 1)).includes(`"dialogue_${n}"`),
+      `line ${n}`,
+    );
+    await act('Add condition').click(); // of the line now open: its first answer's
+    await lands(
+      () => act('it is dark here').click(),
+      () => JSON.stringify(line(n)).includes('light_off'),
+      `its condition`,
+    );
+  }
+  assert.deepEqual([line(1).entry, line(2).entry, line(3).entry], [undefined, false, false]);
+  await sheet(p).getByRole('button', { name: 'Conversations: 1' }).waitFor(); // still their page
+  assert.equal(await p.getByText('Playing the last good build').count(), 0, 'compiled'); // strip.tsx
 });
 
 /** Talk to the person; opened again when a late compile's reload drew the room again (loka-4ndk5). */
@@ -204,11 +232,11 @@ test('the choice is worded in place and offered in play', CASE, async () => {
     .getByRole('button', { name: 'when', exact: true })
     .nth(choices - 1)
     .waitFor();
-  await p.getByRole('button', { name: 'words' }).first().click(); // the new choice: `ask` draws before `one`
+  await p.getByRole('button', { name: 'words' }).first().click(); // the new answer: `answer_1` draws before `one`
   await p.getByRole('textbox', { name: 'label' }).fill('Ask the way');
   await wrote(
     () => p.keyboard.press('Enter'),
-    () => JSON.stringify(yard(talk).choices.ask).includes('Ask the way'),
+    () => JSON.stringify(yard(talk).choices.answer_1).includes('Ask the way'),
     'the label',
   );
   await button('Ask the way').waitFor();
@@ -263,6 +291,26 @@ test('an item is added to the room, then put on the person', CASE, async () => {
   );
   // Breaks (F6.2, loka-hcnlh.138): the move or its compile's reload sending the sheet back to the room
   await sheet(p).getByRole('heading', { name: 'item_1', exact: true }).waitFor();
+});
+
+// Breaks: an answer that cannot start a quest from the person's own page.
+test('an answer starts a quest', CASE, async () => {
+  await lands(
+    () => contents('New quests'), // it asks for an item, so not before there is one
+    () => has('quests/quest_1.json'),
+    'the quest',
+  );
+  await find('npc_1', 'npc');
+  await act('Placement: start').click(); // whichever part stood open
+  await act('Conversations: 1').click();
+  await act('More…').click();
+  await act('Starts a quest').click(); // its field, with the quests to pick
+  await lands(
+    () => act('quest_1').click(),
+    () => [1, 2, 3].some((n) => JSON.stringify(line(n)).includes('"accept":"quest_1"')),
+    'the quest start',
+  );
+  assert.equal(await p.getByText('Playing the last good build').count(), 0, 'compiled'); // strip.tsx
 });
 
 // Breaks: Add…'s Mechanics shop not seeding an offer of what the person holds, priced in the resource;

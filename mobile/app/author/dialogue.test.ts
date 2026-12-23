@@ -1,3 +1,4 @@
+// size: allow 539, the answers, the lines and the words of a conversation share one mocked /source and /change harness
 // The Dialogue sheet (author/build/choices.tsx, generic.tsx's gate; slice 5.1a) and the Person
 // sheet's Add dialogue (thing.tsx): each gesture's posts on a fake builder api, literal values.
 import assert from 'node:assert/strict';
@@ -8,7 +9,7 @@ import { nodes } from '../book/__tests__/combat-book.test.ts'; // also registers
 const { known, story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 const { ed, refused } = await import('./build/roomedit.tsx');
-const { BUSY } = await import('./build/formwrite.ts');
+const { BUSY, focusing, opened } = await import('./build/formwrite.ts');
 const store = { getItem: () => null, setItem() {} }; // Build's Undo chip keeps its state there
 Object.assign(globalThis, { localStorage: store });
 await import('./build/Build.tsx'); // the app's registration of the def: and npc: sheets
@@ -99,19 +100,29 @@ async function sheet(doc: object) {
   posts.length = 0;
   return { file, shown, press };
 }
+const QUEST = { quest: 'q', choices: { a: { label: 'x.a', narration: 'x.n' } } }; // its answers' keys are typed
 const ONE = { choices: { a: { label: 'x.a', narration: 'x.n' } } };
 const typeKey = (s: Awaited<ReturnType<typeof sheet>>, k: string) =>
   s
     .shown()
-    .find((x) => x.props?.accessibilityLabel === 'Choice key')
+    .find((x) => x.props?.accessibilityLabel === 'Ending')
     .props.onChangeText(k);
 
-// Breaks: Add choice writing anything but the schema's least choice (both text keys `~`), at
-// another path, or as more than one /change.
-test('Add choice yes sends one /change of the least choice at choices.yes', async () => {
-  const s = await sheet(ONE);
+// Breaks: Add answer writing anything but the schema's least choice (both text keys `~`), at another path, as more
+// than one /change, asking for a key where none matters, or over an answer there.
+test('Add answer writes one least answer: under a free key, or in a quest under the ending typed', async () => {
+  const o = await sheet({ choices: { answer_1: ONE.choices.a } });
+  await o.press(`add answer ${o.file}`);
+  assert.deepEqual(
+    posts.map((p) => p.sent.ops[0].path),
+    [['choices', 'answer_2']],
+  );
+  assert.ok(
+    !o.shown().some((x) => x.type === 'TextInput' && x.props.accessibilityLabel === 'Ending'),
+  );
+  const s = await sheet(QUEST);
   typeKey(s, 'yes ');
-  await s.press(`add choice ${s.file}:["choices","+"]`);
+  await s.press(`add answer ${s.file}`);
   assert.deepEqual(posts, [
     {
       route: 'change',
@@ -129,14 +140,17 @@ test('Add choice yes sends one /change of the least choice at choices.yes', asyn
 // Breaks: a taken key, a link a quest dialogue refuses, the last choice's Remove or a root write
 // adding a compile refusal (generic.tsx's gate) still sent, or its refusal not shown.
 test('a refused key, link, remove or gated write sends nothing and shows why', async () => {
-  const s = await sheet(ONE);
+  const s = await sheet(QUEST);
   typeKey(s, 'a');
-  await s.press(`add choice ${s.file}:["choices","+"]`);
+  await s.press(`add answer ${s.file}`);
   assert.deepEqual([posts.length, refused()], [0, 'already a']);
   await s.press(`remove choice ${s.file}:["choices","a"]`);
   assert.deepEqual([posts.length, refused()], [0, 'a dialogue keeps one choice at least']);
-  const q = await sheet({ ...ONE, quest: 'q' });
+  const q = await sheet(QUEST);
+  await q.press(`other ${q.file}:["choices","a","then"]`);
   await q.press('side_set');
+  assert.deepEqual([posts.length, refused()], [0, 'a quest ends the talk: no then']);
+  await q.press(`new ${q.file}:["choices","a","then"]`);
   assert.deepEqual([posts.length, refused()], [0, 'a quest ends the talk: no then']);
   const c = await sheet({ choices: { a: { label: 'x.a', narration: 'x.n', check: {} } } });
   await c.press(`add ${c.file}:["+"]`);
@@ -157,7 +171,7 @@ test('a dialogue already broken takes the edit that fixes it', async () => {
   const a = { ...ONE.choices.a, then: 'side_set' }; // no then in a quest dialogue
   const b = { ...ONE.choices.a, check: {} }; // no check choice in a quest dialogue
   const s = await sheet({ quest: 'q', choices: { a, b } });
-  await s.press(`clear ${s.file}:["choices","a","then"]`);
+  await s.press(`end ${s.file}:["choices","a","then"]`);
   assert.deepEqual(
     posts.map((p) => p.sent.ops),
     [[{ path: ['choices', 'a', 'then'], delete: true }]],
@@ -177,29 +191,31 @@ test("a choice's Flow opens the walk on its dialogue's node; an unnamed file dra
 });
 
 // Breaks: a picked target not written at the link's path, Clear writing anything but a delete, a
-// choice's own field hidden, the linked target not marked or its nested set not drawn, or
-// then_failed drawn without a check (or hidden with one).
-test("then: 'side_set' is written, and Clear drops the field", async () => {
+// answer's own words hidden, where it goes not marked or not led to, or a failed test's way drawn without a test (or
+// hidden with one).
+test('an answer goes to the line picked, and back to none', async () => {
   const s = await sheet(ONE);
+  await s.press(`other ${s.file}:["choices","a","then"]`);
   await s.press('side_set');
   const set = posts.map((p) => p.sent.ops);
   const t = await sheet({ choices: { a: { label: 'x.a', narration: 'x.n', then: 'side_set' } } });
   const keys = (x: typeof s) => x.shown().map((b) => b.key);
-  const failed = (x: typeof s) => x.shown().some((b) => b.props?.children === 'then_failed');
+  const failed = (x: typeof s) =>
+    x.shown().some((b) => b.props?.children === 'On a failed test, goes to');
   const link = t
     .shown()
-    .find((b) => b.props?.accessibilityRole === 'button' && b.key === 'side_set');
+    .find((b) => b.props?.accessibilityRole === 'button' && b.key === 'goes c:dialogue/side_set');
   assert.deepEqual(
     [
-      keys(s).includes(`${s.file}:["choices","a","label"]`),
+      s.shown().some((b) => b.props?.accessibilityLabel === 'label'),
       link.props.accessibilityState,
-      keys(t).includes('open side_set'),
+      keys(t).includes(`show ${t.file}:["choices","a","then"]`),
       failed(t),
       failed(await sheet({ choices: { a: { ...ONE.choices.a, check: {} } } })),
     ],
     [true, { selected: true }, true, false, true],
   );
-  await t.press(`clear ${t.file}:["choices","a","then"]`);
+  await t.press(`end ${t.file}:["choices","a","then"]`);
   assert.deepEqual(
     [...set, ...posts.map((p) => p.sent.ops)],
     [
@@ -237,7 +253,7 @@ test('Add dialogue posts /new dialogues dialogue_2 past dialogue_1, sets its npc
       },
     },
   ]);
-  assert.deepEqual([ed.last(), opens.at(-1)], [[2, 1], 'def:dialogues/dialogue_2.json']);
+  assert.deepEqual([ed.last(), opens.at(-1)], [[2, 1], 'npc:smith'], 'one Undo, on their page');
 });
 
 // Breaks: a refusal from a press while a save is out dropped (run() returns early when busy).
@@ -245,7 +261,7 @@ test('a refusal pressed while a save is out is kept and shown', async () => {
   const s = await sheet(ONE);
   let release = () => {};
   held = new Promise((r) => (release = r));
-  await s.press('side_set');
+  await s.press(`add answer ${s.file}`);
   await s.press(`remove choice ${s.file}:["choices","a"]`);
   release();
   held = undefined;
@@ -268,11 +284,12 @@ test('the root Add… offers no field the gate would refuse', async () => {
 
 // Breaks: an Add… pick of a choice field written at another path or value, or an asked field
 // (`sitting`) written instead of revealed.
-test("a choice's Add… writes the picked field, and reveals an asked one unwritten", async () => {
+test('More… writes the part picked, and reveals an asked one unwritten', async () => {
   const s = await sheet(ONE);
   const menu = `${s.file}:["choices","a","+"]`;
-  await s.press(`add ${menu}`);
+  await s.press(`more ${menu}`);
   await s.press(`add sitting ${menu}`);
+  await s.press(`more ${menu}`); // a pick shuts it
   await s.press(`add once ${menu}`);
   const op = { path: ['choices', 'a', 'once'], value: true };
   const sitting = s.shown().some((b) => b.key === `${s.file}:["choices","a","sitting"]`);
@@ -281,19 +298,19 @@ test("a choice's Add… writes the picked field, and reveals an asked one unwrit
 });
 
 // Breaks: an Add choice pressed while another save is out losing its typed key (loka-x1frg).
-test('an Add choice pressed while a save is out keeps its key; Add again writes it', async () => {
-  const s = await sheet(ONE);
+test('an Add answer pressed while a save is out keeps its key; Add again writes it', async () => {
+  const s = await sheet({ quest: 'q', choices: { ...QUEST.choices, b: ONE.choices.a } });
   let release = () => {};
   held = new Promise((r) => (release = r));
-  await s.press('side_set');
+  await s.press(`remove choice ${s.file}:["choices","b"]`);
   typeKey(s, 'no');
-  await s.press(`add choice ${s.file}:["choices","+"]`);
+  await s.press(`add answer ${s.file}`);
   assert.equal(refused(), BUSY, 'the dropped Add said nothing');
   release();
   held = undefined;
   await settle();
   posts.length = 0;
-  await s.press(`add choice ${s.file}:["choices","+"]`);
+  await s.press(`add answer ${s.file}`);
   assert.deepEqual(
     posts.map((p) => p.sent.ops[0].path),
     [['choices', 'no']],
@@ -304,19 +321,19 @@ test('an Add choice pressed while a save is out keeps its key; Add again writes 
 // Breaks: a refusal arriving after newer typing puts the old key back over it, so the next Add writes
 // the refused key while the field shows the new one (loka-x1frg review finding 2).
 test('an Add refused after newer typing keeps the newer key; Add again writes it', async (t) => {
-  const s = await sheet(ONE);
+  const s = await sheet(QUEST);
   let release = () => {};
   held = new Promise((r) => (release = r));
   t.after(() => (release(), (held = undefined), (refuseOnce = false))); // a failed assert leaks neither
   refuseOnce = true;
   typeKey(s, 'no');
-  await s.press(`add choice ${s.file}:["choices","+"]`);
+  await s.press(`add answer ${s.file}`);
   typeKey(s, 'maybe');
   release();
   held = undefined;
   await settle();
   posts.length = 0;
-  await s.press(`add choice ${s.file}:["choices","+"]`);
+  await s.press(`add answer ${s.file}`);
   assert.deepEqual(
     posts.map((p) => p.sent.ops[0].path),
     [['choices', 'maybe']],
@@ -324,58 +341,161 @@ test('an Add refused after newer typing keeps the newer key; Add again writes it
   );
 });
 
-// Breaks: a choice folded or headed by its key alone (or by a text.json key, not its words), or an unwritten label drawn as `~` (ruling 9)
-// rather than said unwritten.
-test('every choice is drawn open under its label; an unwritten one says so', async () => {
+// Breaks: an answer hidden or folded, out of the order the player reads them (`order`, then key), its condition or steps
+// not there to add when it has none, an unwritten label drawn as `~` (ruling 9), or the schema's notes for the engine.
+test('every answer is drawn whole, in the order the player reads them', async () => {
   const s = await sheet({
     choices: {
-      a: { label: { prose: 'Hello there' }, narration: 'x.n' },
+      c: { label: { prose: 'First' }, narration: 'x.n', order: 1 },
       b: { label: '~', narration: '~' },
-      c: { label: 'x.c', narration: 'x.n' },
+      a: { label: { prose: 'Second' }, narration: 'x.n', steps: [] },
     },
   });
+  const labels = s.shown().filter((x) => x.props?.accessibilityLabel === 'label');
+  assert.deepEqual(
+    labels.map((x) => x.props.defaultValue),
+    ['First', 'Second', ''],
+  );
   const said = s
     .shown()
     .flatMap((x) => (typeof x.props?.children === 'string' ? [x.props.children] : []));
+  const count = (w: string) => said.filter((x) => x === w).length;
+  assert.deepEqual(['Always', 'Add step', 'Reply', '~'].map(count), [3, 3, 3, 0]);
+  const note = defs.DialogueChoice.properties.narration.description;
+  assert.ok(note && !said.includes(note), note);
+  const removes = s.shown().filter((x) => /^remove .*steps/.test(String(x.key)));
+  assert.equal(removes.length, 0, 'an empty Then has nothing to remove');
+});
+
+// Breaks: `Only if` missing from an answer, or its condition refused, in a world whose module
+// for it is off (each new world's), or that one turned on by another write.
+test('a condition turns on the module it needs, in the same Undo', async () => {
+  const s = await sheet(ONE);
+  const add = s
+    .shown()
+    .filter((x) => x.key?.startsWith(`say ${s.file}:["choices","a","policy","+all"]`));
+  add.find((x) => x.type === 'Pressable').props.onPress();
+  await s.press('branch light_off');
+  assert.equal(ed.last()!.length, 2);
   assert.deepEqual(
+    posts.map((p) => [p.sent.file, p.sent.ops]),
     [
-      said.includes('Hello there'),
-      said.includes('unwritten choice'),
-      said.includes('~'),
-      s.shown().some((x) => x.key === `${s.file}:["choices","b","narration"]`),
-      said.includes('Take the bounty'),
+      ['cartridge.json', [{ path: ['requires', 'capabilities', 'light'], value: 1 }]],
+      [s.file, [{ path: ['choices', 'a', 'policy'], value: { op: 'light_off' } }]],
     ],
-    [true, true, false, true, true],
   );
 });
 
-// Breaks: `end` listed after the dialogues, so a world with more than six (world.tsx SHORT) folds
-// it under "N more" and a choice cannot be made to end the talk in one press.
-test('then offers end among its first picks however many dialogues the world has', async () => {
-  const was = known.nodes;
-  known.nodes = [...'abcdefg'].map((k) => ({ kind: 'dialogue', ref: `c:dialogue/${k}` })) as any;
+// Breaks: a new line written with no answer to it, not left open over the reload its compile brings, or left open when it
+// was refused, never sent (another write out) or asked of a stopped server; the reload cutting the last call (a
+// TypeError) taken for a refusal.
+test('a new line stands open, but not one refused', async () => {
   const s = await sheet(ONE);
-  const end = s.shown().some((b) => b.props?.accessibilityRole === 'button' && b.key === 'end');
-  known.nodes = was;
-  assert.ok(end);
+  const ref = 'c:dialogue/opener';
+  known.files[ref] = s.file;
+  const line = () => [...opened].filter((k) => k.startsWith('line '));
+  const made = () => posts.findLast((x) => x.route === 'new')!.sent.name;
+  const add = async () => {
+    opened.clear();
+    opened.add(`line ${ref}`);
+    await s.press(`new ${s.file}:["choices","a","then"]`);
+    return line();
+  };
+  assert.deepEqual(await add(), [`line c:dialogue/${made()}`]);
+  assert.deepEqual(posts.at(-1)!.sent.ops, [{ path: ['choices', 'a', 'then'], value: made() }]);
+  assert.equal(refused(), '', 'its file said as a refusal');
+  refuseOnce = true;
+  assert.deepEqual(await add(), [`line ${ref}`]);
+  held = Promise.reject(new TypeError('Failed to fetch'));
+  assert.deepEqual(await add(), [`line c:dialogue/${made()}`]);
+  const down = 'The author server has stopped. Start it, then try again.'; // roomedit.tsx, a 502's
+  held = Promise.reject(new TypeError(down));
+  assert.deepEqual(await add(), [`line ${ref}`], 'a stopped server made none');
+  const next = `dialogues/${made()}.json:["prompt"]`; // the words of the last line made
+  assert.ok(
+    !focusing(next, () => {}).autoFocus,
+    'the cursor is asked for by a line that is not there',
+  );
+  let release = () => {};
+  held = new Promise((r) => (release = r));
+  void s.press(`add answer ${s.file}`); // a write still out
+  const sent = posts.length;
+  assert.deepEqual(await add(), [`line ${ref}`], 'a press while one saves made none');
+  assert.equal(posts.length, sent + 1, 'the answer alone was sent');
+  assert.equal(refused(), 'Not written: another change was still saving. Try again.');
+  release();
+  held = undefined;
+  await settle();
+  delete known.files[ref];
+});
+
+// Breaks: the paragraphs of a speech run together (owner, 2026-12-22: breaks are kept), Enter leaving a speech's box, a
+// stray break at its end written, or an answer, a button's words, written with a break in it.
+test('a speech keeps its paragraphs; an answer is one line', async () => {
+  const words = { label: { prose: 'Hi' }, narration: { prose: 'Hm.' } };
+  const s = await sheet({ choices: { a: words } });
+  const box = (name: string) =>
+    s.shown().find((x) => x.props?.accessibilityLabel === name && x.props.onChangeText).props;
+  assert.ok(box('label').blurOnSubmit && box('label').onSubmitEditing, 'Enter leaves an answer');
+  assert.ok(!box('narration').blurOnSubmit && !box('narration').onSubmitEditing, 'not a speech');
+  const typed = async (name: string, t: string) => {
+    box(name).onChangeText(t);
+    box(name).onBlur();
+    await settle();
+    return posts.at(-1)!.sent.ops;
+  };
+  assert.deepEqual(await typed('label', 'Only \n the truth\n'), [
+    { path: ['choices', 'a', 'label'], value: { prose: 'Only the truth' } },
+  ]);
+  assert.deepEqual(await typed('narration', 'He nods.  \r\n\n\n\nHe goes.\nSlowly.\n\n'), [
+    { path: ['choices', 'a', 'narration'], value: { prose: 'He nods.\n\nHe goes.\nSlowly.' } },
+  ]);
+  const old = await sheet({ choices: { a: { label: { prose: 'Yes. \nNo.' } } } }); // written by hand, with a break
+  const label = () =>
+    old.shown().find((x) => x.props?.accessibilityLabel === 'label' && x.props.onChangeText).props;
+  const sent = posts.length;
+  label().onChangeText('Yes. \nNo.');
+  label().onBlur();
+  await settle();
+  assert.equal(posts.length, sent, 'the same words write nothing');
+  label().onChangeText('Yes.\nNever.');
+  label().onBlur();
+  await settle();
+  assert.equal(posts.at(-1)!.sent.ops[0].value.prose, 'Yes.\nNever.', 'its break stands');
+});
+
+// Breaks: an answer that lacks a list of steps writing its first one into a list that is not there (the server refuses).
+test('the first step of an answer with none writes the list', async () => {
+  const s = await sheet(ONE);
+  await s.press(`item ${s.file}:["choices","a","steps"]`);
+  await s.press('branch narrate');
+  const [op] = posts.at(-1)!.sent.ops;
+  assert.deepEqual(
+    [op.path, op.value.length, op.value[0].op],
+    [['choices', 'a', 'steps'], 1, 'narrate'],
+  );
 });
 
 // Breaks: a choice with no then said to end the talk when the dialogue goes back to its choices, or
 // the reverse (behavior.ts `hub`): a lone choice, a quest or riddle, a check, a patrol, an `end`, or a
 // then elsewhere naming this dialogue ends it; another edge into it does not.
 test('a choice with no then says whether it ends the conversation or goes back', async () => {
-  const E = 'Ends the conversation';
-  const B = 'Back to these choices';
+  const E = 'end';
+  const B = 'back';
   const a = ONE.choices.a;
   const captions = async (doc: object, path?: string) => {
     const s = await sheet(doc);
     known.files['c:dialogue/here'] = s.file;
     known.story!.graph.edges = path ? [{ from: 'c:dialogue/x', to: 'c:dialogue/here', path }] : [];
+    // where each answer goes: the way marked as its own
     const said = s
       .shown()
-      .flatMap((x) =>
-        x.props?.children === E || x.props?.children === B ? [x.props.children] : [],
-      );
+      .filter(
+        (x) =>
+          /^(end|back) .*"then(_failed)?"]$/.test(x.key ?? '') &&
+          x.props.accessibilityState?.selected,
+      )
+      .map((x) => x.key.split(' ')[0]);
     delete known.files['c:dialogue/here'];
     known.story!.graph.edges = [];
     return said;
@@ -404,7 +524,7 @@ test('Add dialogue says when it turned conversations on', async () => {
       .find((x) => x.key === 'dialogue smith')
       .props.onPress();
     await settle();
-    const file = opens.at(-1)!.slice('def:'.length);
+    const file = `dialogues/${posts.findLast((p) => p.route === 'new')!.sent.name}.json`;
     sheets.def.body(file); // the first draw reads the file
     await settle();
     return nodes(sheets.def.body(file)).some(

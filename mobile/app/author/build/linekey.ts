@@ -17,11 +17,21 @@ export const LABEL = /^dialogue\.\w+\.choices\.\w+\.label$/; // drawn inside its
 export const EDITS =
   /\.description$|^dialogue\.\w+\.(prompt|choices\.\w+\.label)$|^scene\.\w+\.steps\.\d+\.text$/;
 /** The key a line draws whole (a description, a dialogue's prompt or a choice's label): its bound
- * words, else its source with links as words.
- * ponytail: one paragraph of a many-paragraph description matches no key, so it does not edit. */
+ * words, else its source with links as words; or one paragraph of them. */
 export function keyOf(h: Bound, shown: string) {
-  const keys = keysOf(h, shown);
+  const parts = [...h.seen].flatMap(([w, k]) => (k && partOf(w, shown) >= 0 ? [k] : []));
+  const keys = [...new Set([...keysOf(h, shown), ...parts])]; // two claim it: no field, as bind()
   return keys.length === 1 && EDITS.test(keys[0]) ? keys[0] : undefined;
+}
+/** Which paragraph of `words` `shown` is, as the Book parts them (book/Body.tsx); -1 for none, or words of one, or that
+ * say a paragraph twice: which one was pressed cannot be told, so none opens. */
+export function partOf(words: string, shown: string) {
+  const parts = plain(words)
+    .trim()
+    .split(/\s*\n\s*\n\s*/);
+  return parts.length > 1 && new Set(parts).size === parts.length
+    ? parts.indexOf(shown.trim())
+    : -1;
 }
 export function keysOf(h: Bound, shown: string) {
   const w = drawnWords(h.seen, shown);

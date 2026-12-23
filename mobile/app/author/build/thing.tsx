@@ -15,11 +15,13 @@ import { known, pen } from './room.tsx';
 import { ed, foot, io, keptOpen, refusal, row, run } from './roomedit.tsx';
 import { arrive, ask } from './arrive.ts';
 import { given } from './given.ts';
-import { partsOf, talksOf, type Part, type Talks } from './parts.ts';
+import { partsOf, type Part } from './parts.ts';
+import type { Dialogues } from '../../../../kernel/ts/play/script.ts';
 import { oneName, ordered } from './refs.ts';
 import { field } from './world.tsx';
 import { act, sheets, rare } from './sheet.tsx';
 import { turned } from './choices.tsx';
+import { conversations, making } from './conversation.tsx';
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
 import { aimAt, id, opened, unaim, type At } from './formwrite.ts';
 
@@ -29,7 +31,7 @@ const WORDS = {
   spawned: 'by its spawns',
   nowhere: 'none',
   inherited: 'Written in another file: see Fields.',
-  dialogue: '＋ Add dialogue',
+  dialogue: '＋ Add conversation',
   shop: '＋ Add shop',
   unput: 'Remove placement',
   fields: 'Fields',
@@ -136,7 +138,7 @@ export function inBundle(kind: Kind, key: string) {
   const file = known.story?.bundled?.[refOf(dirOf(kind), key) ?? ''];
   return file && act(WORDS.fields, () => known.open(`def:${file}`));
 }
-const talks = () => given?.canon().dialogues as Talks | undefined;
+const talks = () => given?.canon().dialogues as Dialogues | undefined;
 function where(d: Doc, dir: Dir) {
   const at = placement(d, dir);
   return { ...at, key: plain(at.key) ? at.key.key : at.key }; // an object ref shows its key
@@ -193,29 +195,20 @@ function inside(p: Part, kind: Kind, key: string, file: string, d: Doc): ReactNo
       ),
     ];
   }
-  if (p.id === 'Conversations')
-    return (
-      <View style={row}>
-        {talksOf(compiledOf(kind, key)!.ref, talks()).map((t) => {
-          const at = known.files[t] ?? known.story?.bundled?.[t]; // or its area's one file
-          const name = oneName(t, known.files, known.story, known.rooms);
-          return at && act(name, () => known.open(`def:${at}`), undefined, t);
-        })}
-      </View>
-    );
+  if (p.id === 'Conversations') return conversations(compiledOf(kind, key)!.ref);
   const own = known.first(file, p.fields);
   return own?.length ? own : <Text style={dim}>{WORDS.inherited}</Text>;
 }
 
-/** A new dialogue spoken by person `key`, one Undo step (mapedit.ts `talk`), its sheet opened first
- * (as Add's, loka-hcnlh.163), saying so when it turned conversations on. */
-export const talk = (key: string) =>
-  run(async () => {
-    const name = freeKey('dialogue', nodeOf('dialogues'), known.nodes, []);
-    // /new puts it at the root: guard.ts newRefused refuses a name any area holds
-    const write = () => ed.talk(key, name).then((t) => t.on && turned.add(t.file));
-    await keptOpen(known.open, `def:dialogues/${name}.json`, write);
-  });
+/** A new conversation person `key` speaks, one Undo step (talkedit.ts `talk`), standing open on their page (asked for
+ * first: its compile's reload may come before the answer), saying so when it turned conversations on. */
+export function talk(key: string) {
+  const name = freeKey('dialogue', nodeOf('dialogues'), known.nodes, []);
+  const who = refOf('npcs', key) ?? '';
+  ownPage(`npc:${key}`, 'Conversations');
+  // /new puts it at the root: guard.ts newRefused refuses a name any area holds
+  return making(who, name, () => ed.talk(key, name).then((t) => void (t.on && turned.add(t.file))));
+}
 
 /** Shop for person `key` (audit F8.1): its Fields sheet at its shop, made first when it has none
  * (mapedit.ts `shop`: the coin and ware it lacks too, one Undo). One that extends another opens at

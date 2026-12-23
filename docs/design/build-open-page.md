@@ -451,7 +451,7 @@ slice, not its turn.
 | 3 | Exits on the page | 1 | `roomedit`, `exits` | a room is joined, locked, unjoined without a sheet |
 | 4 | People and things open in place; their own page; summary lines | 3 | `thing`, `add`, `page` | `Person` and `Item` sheets are gone |
 | 5 | **The sentence**, first in rules | 2 | `rules`; new `play/say.ts` | the schema test passes for all conditions, events, steps |
-| 6 | Conversation | 4, 5 | `talk`, `choices` | a talk with three lines, two conditions and a quest start is written without leaving the page |
+| 6 | Conversation. **Built** (loka-hcnlh.184.6) but `Preview as…` for a talk, left to 8 | 4, 5 | `talk`, `choices` | a talk with three lines, two conditions and a quest start is written without leaving the page |
 | 7 | *Rules and actions here*, About this room, homes, areas | 4, 5 | `room`, `roomfields`; new `play/home.ts` | every rule and action in the sampler has one home; `Room` sheet is gone |
 | 8 | The play line, *Why not*, `Set now` | 5 | `tools`, `reading`, `seeas`; extends `play/why.ts`; two new `dev` cheats: hold an item, take a status | `Tools` tab is gone; each ghost line says why and can be made so where a cheat exists |
 | 9 | Quest | 5, 6 | `generic` for quests, `flow` | one is written from offer to two endings on its page |

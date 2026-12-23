@@ -1,24 +1,24 @@
-// The Dialogue sheet's choices block (slice 5.1a): every choice
-// drawn open under its label (builder UX audit F7.2); Add choice a typed key's least choice; each choice's own fields, an Add… of those
-// the compiler takes (choice.ts `choiceMenu`), its links and a linked nested set read-only. Every
-// write passes the sheet's gate (generic.tsx); a refused key, link or remove sends nothing.
-// Labels are placeholders.
+// A line's answers (slice 6; docs/system/book-ui.md, Build: a conversation), in the order the player reads them:
+// what the answer says, the reply, `Only if` and `Then` as sentences, where it goes, and the rarer fields, waiting in
+// `More…` until picked. Every write passes the sheet's gate (generic.tsx); a refused key, link or remove sends nothing.
 import { Text, TextInput, View } from 'react-native';
 import { added, minimal } from '../../../../kernel/ts/play/card.ts';
-import { choiceMenu, nested, refuseRemove, RENAME } from '../../../../kernel/ts/play/choice.ts';
+import { choiceMenu, refuseRemove } from '../../../../kernel/ts/play/choice.ts';
 import type { Defs } from '../../../../kernel/ts/play/generic.ts';
 import { refuseLink } from '../../../../kernel/ts/play/link.ts';
+import { freeKey } from '../../../../kernel/ts/play/mapedit.ts';
 import { choices as named, refuseKey } from '../../../../kernel/ts/play/world_card.ts';
-import { space, type } from '../../book/tokens.ts';
-import { unwritten } from '../prose_rules.ts';
+import { size, space, type } from '../../book/tokens.ts';
+import { arrive } from './arrive.ts';
 import { ink } from './build.ts';
-import { BLANK } from './fieldstyle.ts';
-import { block, INPUT, LABEL } from './form.tsx';
+import { beside, lineName, making, spot, toLine } from './conversation.tsx'; // a cycle: read at render time only
+import { block, field as drawn, INPUT, LABEL } from './form.tsx';
 import {
   drafts,
   keep,
   drop,
   id,
+  isSaved,
   opened,
   set,
   toggle,
@@ -27,97 +27,106 @@ import {
   type Obj,
   BUSY,
 } from './formwrite.ts';
+import { TALK } from './order.ts';
 import { reveals } from './reveal.ts';
 import { known } from './room.tsx';
 import { ordered } from './refs.ts';
-import { row, tell } from './roomedit.tsx';
-import { act, greyed, rare } from './sheet.tsx';
+import { ed, row, run, tell } from './roomedit.tsx';
+import { act, rare } from './sheet.tsx';
 import { field } from './world.tsx';
 
 export const WORDS = {
-  add: 'Add choice',
-  key: 'Choice key',
-  rename: 'Rename',
-  field: 'Add…',
-  remove: 'Remove choice',
-  clear: 'Clear',
-  none: 'none',
-  open: (k: string) => `Open ${k}`,
+  add: 'Add answer',
+  key: 'Ending', // a quest's conversation: an answer's key is the ending it settles the quest with
+  answer: (n: number) => `Answer ${n}`,
+  field: 'More…',
+  remove: 'Remove answer',
   flow: 'Flow',
+  goes: 'Goes to',
+  failed: 'On a failed test, goes to',
+  back: 'Back to the answers',
+  end: 'The end',
+  line: 'A new line',
+  other: 'Another conversation…',
+  show: 'Show that line',
+  saved: 'Saved',
   turned: 'Turned on conversations for this world.',
-  unwritten: 'unwritten choice',
-  ends: 'Ends the conversation',
-  back: 'Back to these choices',
 };
 /** The dialogue files whose Add dialogue turned conversations on (thing.tsx `talk`), said atop their
  * choices. ponytail: this session's only; a page reload forgets it, as it forgets Undo. */
 export const turned = new Set<string>();
 const CHOICE = 'DialogueChoice';
-const LINKS = ['then', 'then_failed'];
+const LINKS = ['then', 'then_failed'] as const;
+type Link = (typeof LINKS)[number];
 const ASKED = ['sitting', 'exchange']; // the compiler asks these at play: revealed, never written
+const ALWAYS = ['policy', 'steps']; // drawn while empty: `Always`, and no step yet
+const FIRST = ['label', 'narration', ...ALWAYS];
 const LINE = { ...type.small, color: ink('dim') };
+type Path = (string | number)[];
+/** What an answer is drawn with: its line's document, the world's capabilities (unread: no More…), its dialogue's ref. */
+type Of = { doc: Obj; caps?: object; ref?: string };
 
-/** The `choices` block of dialogue `doc`: `caps` the cartridge's capabilities (unread: no Add…),
- * `read` a linked file's document as last read. */
+/** The `choices` block of dialogue `doc`. */
 export const choices =
-  (doc: Obj, caps: object | undefined, read: (file: string) => unknown): Block =>
+  (doc: Obj, caps: object | undefined): Block =>
   (at, path, node, value) =>
-    block(
-      at,
-      path,
-      node,
-      value,
-      false,
-      () => listed(at, path, value, doc, caps, read),
-      <Text style={LABEL}>{String(path.at(-1))}</Text>, // mutate-skip: the field's own key as its caption, display only
-    );
+    block(at, path, node, value, false, () => listed(at, path, value, { doc, caps }), <></>);
 
-/** Every choice open under its heading, then a key to Add a choice under. */
-function listed(
-  at: At,
-  path: (string | number)[],
-  value: unknown,
-  doc: Obj,
-  caps: object | undefined,
-  read: (file: string) => unknown,
-) {
+/** The answers as the player reads them: by `order`, then by key (selection.ts). */
+const inOrder = (all: Record<string, Obj>) =>
+  Object.entries(all).sort(
+    ([a, x], [b, y]) =>
+      Number(x.order ?? Infinity) - Number(y.order ?? Infinity) || (a < b ? -1 : 1),
+  );
+function listed(at: At, path: Path, value: unknown, from: Of) {
   const all = (value ?? {}) as Record<string, Obj>;
+  const ref = Object.keys(known.files).find((r) => known.files[r] === at.file); // the dialogue's node
   return [
     turned.has(at.file) ? (
       <Text key="turned" style={LINE}>
         {WORDS.turned}
       </Text>
     ) : null,
-    ...Object.entries(all).map(([k, c]) =>
-      block(
-        at,
-        [...path, k],
-        { $ref: `#/$defs/${CHOICE}` },
-        c,
-        false,
-        () => choice(at, [...path, k], doc, k, c, caps, read),
-        heading(k, c, read),
-      ),
-    ),
-    adder(at, path, all),
+    ...inOrder(all).map(([k, c], i) => (
+      <View key={k} style={ANSWER} ref={arrive(spot(at.file, k))}>
+        {choice(at, [...path, k], i + 1, c, { ...from, ref })}
+      </View>
+    )),
+    from.doc.quest === undefined ? adding(at, path, all) : keyed(at, path, all),
   ];
 }
+const ANSWER = {
+  marginTop: space.lg,
+  paddingTop: space.sm,
+  borderTopWidth: size.rule,
+  borderColor: ink('line'),
+} as const; // mutate-skip: layout
 
-/** A key to type and Add choice: the schema's least choice at it (refuseKey checks the key). */
-function adder(at: At, path: (string | number)[], all: Record<string, Obj>) {
+const least = (at: At, path: Path, k: string) =>
+  set(at, [...path, k], minimal(at.defs[CHOICE]!, at.defs), BUSY);
+/** Add answer, under a key of its own: the author never needs one. */
+function adding(at: At, path: Path, all: Record<string, Obj>) {
+  const free = () => {
+    for (let n = 1; ; n++) if (!Object.hasOwn(all, `answer_${n}`)) return `answer_${n}`;
+  };
+  return (
+    <View key="add" style={{ ...row, paddingHorizontal: 0, marginTop: space.lg }}>
+      {act(WORDS.add, () => void least(at, path, free()), undefined, `add answer ${at.file}`)}
+    </View>
+  );
+}
+/** In a quest's conversation an answer's key names the ending: typed, then Add answer (refuseKey checks it). */
+function keyed(at: At, path: Path, all: Record<string, Obj>) {
   const typed = id(at, [...path, '+']);
   const add = () => {
     const k = (drafts.get(typed) ?? '').trim();
     const why = k && refuseKey(k, all);
     if (why) return tell(why);
     drafts.delete(typed);
-    if (k)
-      void set(at, [...path, k], minimal(at.defs[CHOICE]!, at.defs), BUSY)?.then(
-        (ok) => ok || keep(typed, k), // not written: the typed key waits for another Add
-      );
+    if (k) void least(at, path, k)?.then((ok) => ok || keep(typed, k)); // not written: the typed key waits for another Add
   };
   return (
-    <View key={typed} style={row}>
+    <View key={typed} style={{ ...row, paddingHorizontal: 0 }}>
       <TextInput
         accessibilityLabel={WORDS.key}
         placeholder={WORDS.key}
@@ -127,136 +136,144 @@ function adder(at: At, path: (string | number)[], all: Record<string, Obj>) {
         onChangeText={(t) => drafts.set(typed, t)}
         onSubmitEditing={add}
       />
-      {act(WORDS.add, add, undefined, `add choice ${typed}`)}
+      {act(WORDS.add, add, undefined, `add answer ${at.file}`)}
     </View>
   );
 }
 
-/** A choice's heading: its label's words, an unwritten one a blank line (ruling 9), then its key. */
-function heading(k: string, c: Obj, read: (file: string) => unknown) {
-  const label = c.label;
-  // a string label is a text.json key: its words, the key itself until the catalogue is read
-  const text = typeof label === 'string' ? (read('text.json') as Obj | undefined) : undefined;
-  const words = String(
-    label && typeof label === 'object'
-      ? ((label as Obj).prose ?? '')
-      : (text?.[label as string] ?? label ?? ''),
-  );
-  const blank = !words || unwritten(words);
-  const look = blank && BLANK; // mutate-skip: the unwritten ink, style only
-  return [
-    <Text key="label" style={[{ ...type.control, color: ink('fg') }, look]}>
-      {blank ? WORDS.unwritten : words}
-    </Text>,
-    <Text key="key" style={LINE}>
-      {k}
-    </Text>,
-  ];
-}
+/** Which of the parts answer `k` lacks it can take. */
+const offered = ({ doc, caps }: Of, k: string, lacks: string[]) =>
+  // a condition's module is turned on with it (generic.tsx `turns`), so `Only if` is there without
+  caps ? choiceMenu(doc, k, lacks, { ...caps, policy: 1 }, known.hidden) : [];
 
-/** Choice `k`'s Rename and Remove, its fields, Add… of the absent ones, its links and nested sets. */
-function choice(
-  at: At,
-  path: (string | number)[],
-  doc: Obj,
-  k: string,
-  c: Obj,
-  caps: object | undefined,
-  read: (file: string) => unknown,
-) {
+/** Answer `n` (`c`, at `path`): its words, its parts, More… of those it lacks, where it goes, and Remove. */
+function choice(at: At, path: Path, n: number, c: Obj, from: Of) {
+  const k = String(path.at(-1));
   const def = at.defs[CHOICE] as { properties: Obj; required: string[] };
-  const shown = (f: string) => Object.hasOwn(c, f) || reveals().includes(id(at, [...path, f]));
-  const fields = Object.keys(def.properties).filter((f) => !LINKS.includes(f));
-  const absent = fields.filter((f) => !shown(f));
-  const menu = id(at, [...path, '+']);
-  const pick = (f: string) =>
-    set(
+  const has = (f: string) => Object.hasOwn(c, f) || reveals().includes(id(at, [...path, f]));
+  const all = Object.keys(def.properties).filter((f) => !LINKS.includes(f as Link));
+  const takes = offered(
+    from,
+    k,
+    all.filter((f) => !has(f)),
+  );
+  const shown = (f: string) => has(f) || (ALWAYS.includes(f) && takes.includes(f));
+  const none = (v: unknown) => Array.isArray(v) && !v.length; // an empty Then has nothing to remove
+  const part = (f: string) =>
+    block(
       at,
       [...path, f],
-      ASKED.includes(f) ? undefined : added(c, f, at.defs as Defs, CHOICE)?.[f],
+      def.properties[f] as Obj,
+      c[f],
+      has(f) && !def.required.includes(f) && !none(c[f]),
     );
-  const offered = caps ? choiceMenu(doc, k, absent, caps, known.hidden) : [];
-  const links = LINKS.filter((f) => f === 'then' || c.check !== undefined || c[f] !== undefined);
-  const ref = Object.keys(known.files).find((r) => known.files[r] === at.file); // the dialogue's node
+  const label = [...path, 'label'];
   return [
-    edits(at, path, doc, k, c, ref),
-    ...fields
-      .filter(shown)
-      .map((f) =>
-        block(at, [...path, f], def.properties[f] as Obj, c[f], !def.required.includes(f)),
-      ),
-    offered.length ? act(WORDS.field, () => toggle(menu), opened.has(menu), `add ${menu}`) : null,
-    ...(opened.has(menu)
-      ? offered.map((f) => act(f, () => pick(f), undefined, `add ${f} ${menu}`))
-      : []),
-    ...links.map((f) => link(at, [...path, f], doc, c, f as 'then' | 'then_failed', read, ref)),
+    <Text key="n" style={LABEL}>
+      {isSaved(id(at, label)) ? `${WORDS.answer(n)} · ${WORDS.saved}` : WORDS.answer(n)}
+    </Text>,
+    <View key="label">{drawn(at, label, def.properties.label as Obj, c.label)}</View>,
+    <View key="parts" style={{ marginLeft: -space.md /* mutate-skip: layout; a block is inset */ }}>
+      {FIRST.slice(1).filter(shown).map(part)}
+    </View>,
+    ...LINKS.filter((f) => f === 'then' || c.check !== undefined || c[f] !== undefined).map((f) =>
+      goes(at, [...path, f], c, f, from),
+    ),
+    <View key="rare" style={{ marginLeft: -space.md /* mutate-skip: layout */ }}>
+      {all.filter((f) => !FIRST.includes(f) && has(f)).map(part)}
+    </View>,
+    acts(at, path, c, from, takes),
   ];
 }
 
-/** Rename (a choice's key is its id: refused) and Remove (choice.ts `refuseRemove` checks it). */
-function edits(
-  at: At,
-  path: (string | number)[],
-  doc: Obj,
-  k: string,
-  c: Obj,
-  ref: string | undefined,
-) {
-  const key = id(at, path);
+/** More… (the parts the compiler takes here), Remove (choice.ts `refuseRemove` checks it) and Flow. */
+function acts(at: At, path: Path, c: Obj, { doc, ref }: Of, takes: string[]) {
+  const more = takes.filter((f) => !ALWAYS.includes(f));
+  const [key, k] = [id(at, path), String(path.at(-1))];
+  const menu = id(at, [...path, '+']);
   const remove = () => {
     const why = refuseRemove(doc, k);
     return why ? tell(why) : drop(at, path, c);
   };
-  return (
-    <View key={`edit ${key}`} style={row}>
-      {greyed(WORDS.rename, RENAME, `rename ${key}`)}
-      {rare(WORDS.remove, remove, `remove choice ${key}`)}
+  const pick = (f: string) => {
+    opened.delete(menu);
+    const seed = ASKED.includes(f) ? undefined : added(c, f, at.defs as Defs, CHOICE)?.[f];
+    void set(at, [...path, f], seed);
+  };
+  return [
+    <View key="acts" style={{ ...row, paddingHorizontal: 0 }}>
+      {more.length ? act(WORDS.field, () => toggle(menu), opened.has(menu), `more ${menu}`) : null}
       {ref ? act(WORDS.flow, () => known.open(`flow:${ref}`), undefined, `flow ${key}`) : null}
-    </View>
-  );
+      {rare(WORDS.remove, remove, `remove choice ${key}`)}
+    </View>,
+    opened.has(menu) ? (
+      <View key="more" style={{ ...row, paddingHorizontal: 0 }}>
+        {more.map((f) => act(TALK[f] ?? f, () => pick(f), undefined, `add ${f} ${menu}`))}
+      </View>
+    ) : null,
+  ];
 }
 
-/** A link as a dialogue pick (world.tsx `field`; link.ts `refuseLink` checks it), with where an
- * unnamed or `end` link goes, and Clear; a nested set it names is drawn read-only below. */
-function link(
-  at: At,
-  path: (string | number)[],
-  doc: Obj,
-  c: Obj,
-  f: 'then' | 'then_failed',
-  read: (file: string) => unknown,
-  ref: string | undefined,
-) {
-  const key = id(at, path);
-  const to = c[f] as string | undefined;
+/** Where the answer goes: this conversation's other lines, a new one, back to the answers or the end; any other
+ * conversation is searched for. What the compiler refuses says why (link.ts `refuseLink`). */
+function goes(at: At, path: Path, c: Obj, f: Link, { doc, ref }: Of) {
+  const [key, to, k] = [id(at, path), c[f] as string | undefined, String(path.at(-2))];
+  const ends = f === 'then_failed' || closes(doc, c, ref); // what no link means here
   const keys = named('dialogue', known.nodes);
-  // `end` first, not last (book-ui.md:1490): a field shows only its first SHORT picks
-  const pick = ordered(
-    'dialogue',
-    keys.filter((t) => !Object.hasOwn(known.unlinkable, t)),
-    known.nodes,
-    known.story,
-    known.rooms,
-    known.here(),
-  );
-  pick.keys.unshift('end');
-  const send = (t: string, busy: string) => {
-    const why = refuseLink(f, t, c, doc, keys, known.unlinkable);
+  const refused = (t: string, all = keys) => refuseLink(f, t, c, doc, all, known.unlinkable);
+  const send = (t: string, busy = '') => {
+    const why = refused(t);
     return why ? void tell(why) : set(at, path, t, busy);
   };
-  const ends = to === 'end' || f === 'then_failed' || closes(doc, c, ref);
+  const keyOf = (r: string) => r.slice(r.lastIndexOf('/') + 1);
+  const refTo = to && known.nodes.find((n) => n.kind === 'dialogue' && keyOf(n.ref) === to)?.ref;
+  const lines = (ref ? beside(ref) : []).map((l) => l.ref).filter((r) => r !== ref || r === refTo);
+  if (refTo && !lines.includes(refTo)) lines.push(refTo); // another conversation's: named here too
+  const none = to === undefined ? undefined : () => drop(at, path, to);
+  const search = `other ${key}`;
   return (
-    <View key={key} style={{ paddingLeft: space.md }}>
-      <Text style={LABEL}>{f}</Text>
-      {field(key, f, to ?? '', { kind: 'dialogue', ...pick }, send)}
-      {to && to !== 'end' ? null : <Text style={LINE}>{ends ? WORDS.ends : WORDS.back}</Text>}
-      {to === undefined
-        ? null
-        : act(WORDS.clear, () => drop(at, path, to), undefined, `clear ${key}`)}
-      {to ? linked(to, read) : null}
+    <View key={key} style={{ marginTop: space.lg /* mutate-skip: layout */ }}>
+      <Text style={LABEL}>{f === 'then' ? WORDS.goes : WORDS.failed}</Text>
+      <View style={{ ...row, paddingHorizontal: 0 }}>
+        {lines.map((r) =>
+          act(lineName(r), () => send(keyOf(r)), undefined, `goes ${r}`, r === refTo),
+        )}
+        {act(WORDS.line, () => fresh(at, k, f, ref, refused), undefined, `new ${key}`)}
+        {ends ? null : act(WORDS.back, () => none?.(), undefined, `back ${key}`, !to)}
+        {act(
+          WORDS.end,
+          () => (ends ? none?.() : send('end')),
+          undefined,
+          `end ${key}`,
+          to === 'end' || (!to && ends),
+        )}
+        {act(WORDS.other, () => toggle(search), opened.has(search), search)}
+      </View>
+      {refTo ? act(WORDS.show, () => toLine(refTo), undefined, `show ${key}`) : null}
+      {opened.has(search) ? others(key, to, keys, send) : null}
     </View>
   );
 }
+/** Any other conversation, by its name or key. */
+const others = (
+  key: string,
+  to: string | undefined,
+  keys: string[],
+  send: (t: string, busy: string) => Promise<boolean> | undefined,
+) => {
+  const linkable = keys.filter((t) => !Object.hasOwn(known.unlinkable, t));
+  const { nodes, story, rooms } = known;
+  const pick = ordered('dialogue', linkable, nodes, story, rooms, known.here());
+  return field(key, WORDS.other, to ?? '', { kind: 'dialogue', ...pick }, send);
+};
+/** A new line after answer `k`, left open: one gesture (talkedit.ts `line`). */
+function fresh(at: At, k: string, f: Link, ref: string | undefined, refused: Refuse) {
+  const name = freeKey('dialogue', 'dialogue', known.nodes, []);
+  const why = refused(name, [name]);
+  if (why) return tell(why);
+  void making(ref ?? '', name, () => ed.line({ file: at.file, choice: k, link: f }, name));
+}
+type Refuse = (t: string, all?: string[]) => string | undefined;
 
 /** Whether a choice with no `then` ends the talk (behavior.ts `hub`; mechanics.md:504-507), as far
  * as the source tells: the dialogue does not reopen (selection.ts `reopens`), the choice is a check
@@ -269,23 +286,4 @@ function closes(doc: Obj, c: Obj, ref: string | undefined) {
     (e) => e.to === ref && /\.then(_failed)?$/.test(e.path),
   );
   return !reopens || c.check !== undefined || c.patrol !== undefined || !!entered;
-}
-
-/** Dialogue `to` when a nested set (choice.ts `nested`): Open, its prompt and choice labels read-only. */
-function linked(to: string, read: (file: string) => unknown) {
-  // ponytail: files only; a nested set inside an area bundle (story's `bundled`) draws no preview
-  const ref = known.nodes.find((n) => n.ref.endsWith(`:dialogue/${to}`))?.ref;
-  const file = ref && known.files[ref];
-  const set = file ? nested(read(file) as Obj | undefined, to) : undefined;
-  return set ? (
-    <View style={{ paddingLeft: space.md }}>
-      {act(WORDS.open(to), () => known.open(`def:${file}`), undefined, `open ${to}`)}
-      <Text style={LINE}>{set.prompt}</Text>
-      {set.choices.map((x, i) => (
-        <Text key={i} style={LINE}>
-          {x.label}
-        </Text>
-      ))}
-    </View>
-  ) : null;
 }

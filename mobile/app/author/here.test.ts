@@ -13,6 +13,7 @@ Object.assign(globalThis, {
     setItem: (k: string, v: string) => void kept.set(k, v),
   },
 });
+const { stand } = await import('./build/conversation.tsx');
 const { after, still, under } = await import('./build/here.tsx');
 const { arrive, ask } = await import('./build/arrive.ts');
 const { ways } = await import('./build/ways.tsx');
@@ -33,7 +34,7 @@ const HEN = 's@1:npc/hen';
 const canon = {
   npcs: { [HEN]: { key: 'hen', room: at('room', 'hall'), shop: { offers: { a: {}, b: {} } } } },
   items: { 's@1:item/cup': { key: 'cup', location: { in: 'room', room: at('room', 'hall') } } },
-  dialogues: { 's@1:dialogue/hello': { npc: at('npc', 'hen') } },
+  dialogues: { 's@1:dialogue/hello': { key: 'hello', npc: at('npc', 'hen'), choices: {} } },
 };
 const HALL = {
   ref: 's@1:room/hall',
@@ -179,7 +180,8 @@ test('each part she has is a line that opens her own page there; Add… is last'
   const open = () =>
     buttons(sheets.npc.body('hen'))
       .filter((n) => n.props.accessibilityState?.expanded)
-      .map(words);
+      .map(words)
+      .filter((w) => w !== 'Close'); // her one conversation stands open in its part
   for (const part of ['Shop: 2 items', 'Conversations: 1', 'Placement: The Hall']) {
     await press(part);
     assert.deepEqual(open(), [part]);
@@ -187,7 +189,7 @@ test('each part she has is a line that opens her own page there; Add… is last'
   await press('Add…');
   assert.deepEqual(open(), []);
   assert.deepEqual(new Set(opens), new Set(['npc:hen']));
-  assert.ok(named(sheets.npc.body('hen'), '＋ Add dialogue'));
+  assert.ok(named(sheets.npc.body('hen'), '＋ Add conversation'));
   assert.ok(!named(sheets.npc.body('hen'), '＋ Add shop'), 'she has one');
 });
 
@@ -359,8 +361,17 @@ test('a conversation opens the file that holds it', async () => {
   sheets.npc.body('hen');
   await settle();
   await press('Conversations: 1');
-  named(sheets.npc.body('hen'), 'hello')!.props.onPress();
+  named(sheets.npc.body('hen'), 'Fields')!.props.onPress(); // her one conversation stands open
   assert.equal(opens.at(-1), 'def:areas/yard.json');
+  // Breaks: her conversation shut for good, or by another person's shut one
+  const shut = () => !named(sheets.npc.body('hen'), 'Close');
+  assert.ok(!shut());
+  named(sheets.npc.body('hen'), 'Close')!.props.onPress();
+  assert.ok(shut());
+  named(sheets.npc.body('hen'), 'unwritten line')!.props.onPress();
+  assert.ok(!shut());
+  stand('-s@1:dialogue/of_another');
+  assert.ok(!shut());
 });
 
 // Breaks: a press on a pencil or in its block taken as one on the page, or a press on the page as one of them.
