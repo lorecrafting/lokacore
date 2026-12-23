@@ -11,6 +11,8 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
 - [loka-hcnlh.184.9: a quest's own page, independent review](2026-12-23-quest-page-review.md): **CHANGES REQUIRED**
+- [loka-kgd.225: a told line in another wording, second independent review](2026-12-22-varied-lines-second-review.md): **APPROVE**
+- [loka-kgd.225: told lines in other words, first independent review](2026-12-22-varied-lines-review.md): **APPROVE**
 - [loka-kgd.224: shop custody recovery, second independent review](2026-12-22-shop-custody-second-review.md): **APPROVE WITH NOTES**
 - [loka-kgd.224: shop recovery follows any cause, independent review](2026-12-22-shop-custody-review.md): **APPROVE**
 - [loka-hcnlh.184.8 part 2: the playtest's line and page, independent review](2026-12-22-playtest-page-review.md): **APPROVE**

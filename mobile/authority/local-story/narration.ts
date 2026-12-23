@@ -11,7 +11,7 @@ import { arrival, defenseEvidence } from './combat-receipt.ts';
 import { deedOf } from './deed-receipt.ts';
 import { dialogueDetail } from './dialogue-receipt.ts';
 import { dreamDetail } from './dream-receipt.ts';
-import { eatReceipt } from './food-receipt.ts';
+import { bandageReceipt, eatReceipt } from './food-receipt.ts';
 import { scope, type Story } from './save.ts';
 
 /**
@@ -199,7 +199,8 @@ function receiptDetail(s: Story, r: { command_id: string; command: string }, d: 
     return travelDetail(r, command, d);
   if (command?.payload?.type === 'consume' && d.outcome !== 'drank')
     return eatReceipt(s.world, command, r.command_id, d);
-  if (command?.payload?.type === 'bandage') return bandaged(s, r, command, command.payload, d);
+  if (command?.payload?.type === 'bandage')
+    return bandageReceipt(s.world, command, r.command_id, d);
   if (d.outcome === 'harvested' && command?.payload?.type === 'harvest')
     return command.payload.target_id;
   const p = command?.payload;
@@ -230,29 +231,6 @@ function travelDetail(r: { command_id: string }, command: Command, d: Accepted) 
       throw new Error('malformed JSON: invalid committed service');
     return command.payload.provider_id;
   }
-}
-
-function bandaged(
-  s: Story,
-  r: { command_id: string },
-  command: Command,
-  p: Extract<Command['payload'], { type: 'bandage' }>,
-  d: Accepted,
-) {
-  const item = s.world.entities[p.item_id];
-  if (
-    validate('Command', command).length ||
-    command.id !== r.command_id ||
-    d.outcome !== 'bandaged' ||
-    d.item_id !== p.item_id ||
-    d.effect_generation !== p.effect_generation ||
-    item?.kind !== 'item' ||
-    !item.bandage ||
-    d.narration?.length !== 1 ||
-    d.narration[0].key !== item.bandage.narration
-  )
-    throw new Error('malformed JSON: invalid committed bandage');
-  return undefined;
 }
 
 function readableDetail(s: Story, r: { command_id: string }, command: Command | null, d: Accepted) {
