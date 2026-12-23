@@ -23,6 +23,7 @@ import { field } from './world.tsx';
 import { act, sheets, rare } from './sheet.tsx';
 import { turned } from './choices.tsx';
 import { conversations, stand } from './conversation.tsx';
+import { listed, livesAt, ruleFor, ruleRows } from './homes.tsx';
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
 import { aimAt, id, opened, unaim, type At } from './formwrite.ts';
 
@@ -105,6 +106,7 @@ export const fileAt = (kind: Kind, key: string) => fileOf(dirOf(kind), key);
 export const editing = (key: string) => WORDS.edit(key);
 
 const PLACED = 'Placement';
+const RULES = 'Rules';
 const KEPT = 'loka-build-part'; // `<sheet id>:<part>`, stored: a write's compile reloads the Book
 /** Which part of its own page `id` stands open: where it starts, until another is pressed. */
 const partOf = (id: string) => {
@@ -123,10 +125,12 @@ export function partLines(kind: Kind, key: string, d?: Doc): Part[] {
   const def = saying(kind, key, d);
   const at = where(def, dirOf(kind));
   const to = at.key === undefined ? WORDS.nowhere : named(at.kind, String(at.key));
+  const rules = livesAt(refOf(dirOf(kind), key) ?? '');
   const line = `${PLACED}: ${spawned(def) ? WORDS.spawned : to}`;
   return [
     { id: PLACED, line, fields: [] },
     ...(made ? partsOf(kind, made.ref, made.def, talks()) : []),
+    ...(rules.length ? [{ id: RULES, line: `${RULES}: ${rules.length}`, fields: [] }] : []),
   ];
 }
 /** What says where it starts: its source `d`, else the compiled game, as when only its parent says it. */
@@ -139,6 +143,7 @@ export function inBundle(kind: Kind, key: string) {
   const file = known.story?.bundled?.[refOf(dirOf(kind), key) ?? ''];
   return file && act(WORDS.fields, () => known.open(`def:${file}`));
 }
+const areaOf = (file: string) => /^areas\/([^/]+)\//.exec(file)?.[1] ?? null;
 const talks = () => given?.canon().dialogues as Dialogues | undefined;
 function where(d: Doc, dir: Dir) {
   const at = placement(d, dir);
@@ -174,6 +179,7 @@ function body(kind: Kind, key: string) {
       {dir === 'npcs' && !parts.some((p) => p.id === 'Shop')
         ? act(WORDS.shop, () => shop(key), undefined, `shop ${key}`)
         : null}
+      {ruleFor(kind, key, areaOf(file))}
       {act(WORDS.fields, () => known.open(`def:${file}`))}
     </View>,
     foot(key, file, id, referrers(file)),
@@ -195,6 +201,10 @@ function inside(p: Part, kind: Kind, key: string, file: string, d: Doc): ReactNo
         </View>
       ),
     ];
+  }
+  if (p.id === RULES) {
+    const ref = refOf(dir, key)!;
+    return listed(ref, ruleRows(livesAt(ref)));
   }
   if (p.id === 'Conversations') return conversations(compiledOf(kind, key)!.ref);
   const own = known.first(file, p.fields);
@@ -225,7 +235,7 @@ export function shop(key: string) {
     const ref = refOf('npcs', key);
     const free = (kind: string) => freeKey(kind, kind, known.nodes, []);
     const item = stock(known.story?.graph.edges, ref)[0];
-    const area = /^areas\/([^/]+)\//.exec(file)?.[1];
+    const area = areaOf(file) ?? undefined;
     aimAt(file, ['shop']);
     opened.add(id({ file } as At, ['shop']));
     const make = { file, key, area, item, commerce: COMMERCE };

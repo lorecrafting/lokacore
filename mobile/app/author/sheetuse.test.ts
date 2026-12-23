@@ -196,7 +196,7 @@ test('a text key shows its words, written where they stand; new words bring a ne
       (n) => n.props?.accessibilityLabel === label && n.props.onBlur,
     )!;
   for (let i = 0; i < 2; i++) (sheets.npc.body('hob'), await settle());
-  assert.equal(box('description').props.placeholder, 'Unwritten: description', 'none yet');
+  assert.equal(box('description').props.placeholder, 'Unwritten: Description', 'none yet');
   box('description').props.onChangeText('He wipes the bar.');
   box('description').props.onBlur();
   await settle();

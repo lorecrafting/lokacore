@@ -162,8 +162,8 @@ const OPEN = {
 const ROW = { flexDirection: 'row', alignItems: 'center', columnGap: space.md } as const;
 const MIDDLE = { ...ROW, zIndex: 1 } as const; // the zoomed map covers the names above and below it
 const HALF = { flex: 1, minWidth: 0 } as const; // the map stays in the middle whatever the names' lengths
-/** The cross around the footer's `map` while Build is on, in a room the last /story knows; else undefined. */
-export function ways(map: ReactNode, here = known.here()) {
+/** The cross of room `here`'s ways out, around the footer's `map` on its page, around nothing on the room's own. */
+export function ways(map: ReactNode, here?: string) {
   const r = find(here);
   if (!r) return undefined;
   const dir = openIn(r.key) in BACK ? openIn(r.key) : ''; // else a person's, an item's or Add's (here.tsx)
@@ -173,7 +173,7 @@ export function ways(map: ReactNode, here = known.here()) {
       <View style={{ alignItems: 'center' }}>{side(r, 'north', { alignItems: 'center' })}</View>
       <View style={MIDDLE}>
         <View style={{ ...HALF, alignItems: 'flex-end' }}>{side(r, 'west')}</View>
-        {map}
+        {map ?? <View style={{ width: space.lg }} /* mutate-skip: layout */ />}
         <View style={{ ...HALF, alignItems: 'flex-start' }}>{side(r, 'east')}</View>
       </View>
       <View style={{ ...ROW, alignItems: 'flex-start' }}>

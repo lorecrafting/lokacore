@@ -25,10 +25,10 @@ import {
   type Builder,
 } from './build.ts';
 import { known } from './known.ts';
-import { ghostSheet, pencil, story } from './room.tsx';
+import { ghostSheet, story, titleOf } from './room.tsx';
+import { ways } from './ways.tsx';
 import { chip, ghostLines, seeWith, unsee, type Game } from './seeas.tsx';
 import { icons, sceneLine, titled } from './talk.tsx';
-import { ways } from './ways.tsx';
 import { after, still, under } from './here.tsx';
 import { CONTENTS, toContents } from './contents.tsx';
 import { startPinned, toolsWith, type Hooks as Tools, type Said } from './tools.tsx';
@@ -36,6 +36,7 @@ import { addWith, WORDS as ADD } from './add.tsx';
 import './generic.tsx'; // registers the def:<file> sheet
 import { MAP, mapSheet, unborn } from './map.tsx';
 import { storySheet } from './story.tsx';
+import './area.tsx'; // registers the area:<a> sheet
 import './flow.tsx'; // registers the flow:<ref> sheet
 import { WORDS as RECENT } from './recent.tsx';
 import { undo as putBackIds } from '../../../../kernel/ts/play/mapedit.ts';
@@ -135,7 +136,7 @@ function back(id?: string) {
   if (bare()) refocus(shown(builder, wideNow)[0]); // else the title of the sheet left on top takes it
 }
 const around = {
-  ways: (map: ReactNode) => (builder.on ? ways(map) : undefined),
+  ways: (map: ReactNode) => (builder.on ? ways(map, placed?.here()) : undefined),
   after: (id: string) => (builder.on ? after(id) : undefined),
   under: (ids?: string[]) => (builder.on ? under(ids) : undefined),
   still,
@@ -154,16 +155,10 @@ export function install(
     commit: hold.commit,
     wrote,
     unsee,
-    pencil: (shown, key) => {
-      const room = !key && pencil(shown, placed?.here(), open); // the page's own title (no thing's name key): its ghosts follow
-      return room ? (
-        <>
-          {room}
-          {ghostLines(open, ghostSheet)}
-        </>
-      ) : (
-        titled(placed, open, key)
-      );
+    pencil: (_, key) => titled(placed, open, key),
+    title: (shown) => {
+      const key = titleOf(shown);
+      return key ? { key, after: ghostLines(open, ghostSheet) } : undefined;
     },
     icons: (key, words) => icons(placed, key, words),
     scene: sceneLine,

@@ -32,11 +32,11 @@ defmodule Loka.Content.Starters.Parts do
 
   def starts(_, _, _), do: %{}
 
-  # A cutscene's room (loka-hcnlh.136): `--from <room>`, the room Build's player stands in.
+  # A cutscene's, rule's or action's room (loka-hcnlh.136, .184.7): `--from <room>`, the room it is made in.
   def in_room(c, room),
     do:
       if(room in c["room_list"],
-        do: {:ok, %{c | "entry" => room}},
+        do: {:ok, Map.merge(c, %{"entry" => room, "rooms" => room})},
         else: {:error, "no room #{room}"}
       )
 

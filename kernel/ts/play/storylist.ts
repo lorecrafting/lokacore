@@ -1,7 +1,7 @@
 // The Story list and Trace (docs/design/editor-map-and-story-rulings.md S2): the tree's visible
 // rows, a trace's rows and the palette's story rows. No React here: tested from
 // kernel/ts/test/author_story.test.ts.
-// size: allow 320, the kernel's prettier reflow and fromRef (moved with this file, builder 5.4a);
+// size: allow 322, the kernel's prettier reflow and fromRef (moved with this file, builder 5.4a);
 // the trace rows and palette rows come out together when this next needs room
 import { reads } from './reads.ts';
 import type { Edge } from './consequences.ts';
@@ -41,7 +41,11 @@ export type Outline = {
   unpaid: { seed: string; n: number }[];
   unseeded: { pays: string; n: number }[];
 };
+/** `at`: the ref of the thing it lives with, `area:<a>`, or '' (the Project panel). `from`: the file it is written in
+ * when that is not its own (a behaviour's rule, a rule for every room of an area); `room`: the room such a copy is for. */
+export type Home = { at: string; from?: string; room?: string };
 export type Story = {
+  homes?: Record<string, Home>; // where each rule, action… lives (home.ts)
   hash: string;
   graph: { nodes: { ref: string; kind: string }[]; edges: Edge[] };
   report: {

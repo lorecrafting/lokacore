@@ -1,0 +1,247 @@
+// What lives where (docs/design/build-open-page.md#where-each-thing-lives; slice 7): on a room's page its rules, actions,
+// details, spawns and restocks, one line each; on any other thing's, the rules that name it. Homes are the server's
+// (kernel/ts/play/home.ts). A line opens the one place its thing is written.
+import type { ReactNode } from 'react';
+import { Text, View } from 'react-native';
+import type { MapRoom } from '../../../../kernel/ts/play/map.ts';
+import { freeKey } from '../../../../kernel/ts/play/mapedit.ts';
+import { say, told } from '../../../../kernel/ts/play/say.ts';
+import { space, type } from '../../book/tokens.ts';
+import { unwritten } from '../prose_rules.ts';
+import { ink } from './build.ts';
+import { aimAt, opened, set, toggle, type At, type Obj } from './formwrite.ts';
+import { mute } from '../../../../kernel/ts/play/rules.ts';
+import { note } from './note.tsx';
+import { given, said } from './given.ts';
+import { known } from './known.ts';
+import { oneName } from './refs.ts';
+import { ed, keptOpen, row, run } from './roomedit.tsx';
+import { act, rare } from './sheet.tsx';
+import { names } from './sentencepick.tsx';
+
+const WORDS = {
+  here: 'Rules and actions here',
+  every: (what: string, area: string) => `${what} · in every room of ${area}`,
+  when: (what: string) => `When ${what}`,
+  then: (when: string, step: string) => `${when}: ${step}`,
+  from: (what: string, behaviour: string) => `${what} · from ${behaviour}`,
+  kinds: {
+    action: 'Action',
+    population: 'Spawns',
+    replenish: 'Restock',
+    transport: 'Transport',
+    detail: 'Detail',
+  } as Record<string, string>,
+  all: (n: number) => `All ${n}`,
+  fewer: 'Show fewer',
+  rule: 'Add rule',
+  action: 'Add action',
+  rules: 'Rules',
+  mute: 'This rule changes the game and tells the player nothing.',
+  quiet: 'Quiet',
+};
+const SHORT = 5; // a longer list folds after these. mutate-skip: uncalibrated design value
+const NAMES = 12; // names beside each other take less room. mutate-skip: uncalibrated design value
+/** A line of a list: its words, where it leads, `dim` when it is not this thing's alone. */
+export type Row = { key: string; words: string; open: () => void; dim?: boolean };
+
+const kindOf = (ref: string) => ref.slice(ref.indexOf(':') + 1, ref.lastIndexOf('/'));
+const keyOf = (ref: string) => ref.slice(ref.lastIndexOf('/') + 1);
+/** An area's key in words. */
+export const areaName = (key: string) => key[0]!.toUpperCase() + key.slice(1).replaceAll('_', ' ');
+const nameOf = (ref: string) => oneName(ref, known.files, known.story, known.rooms);
+const homes = () => Object.entries(known.story?.homes ?? {});
+/** What lives with `at` (a ref or `area:<a>`), of `kinds`, in the engine's order. */
+export const livesAt = (at: string, kinds = ['reaction']) =>
+  homes().flatMap(([ref, h]) => (h.at === at && kinds.includes(kindOf(ref)) ? [ref] : []));
+
+/** Opens the file `ref` is written in: a copy's rule, its own, or its area's one file. */
+const opening = (ref: string) => () => {
+  const file =
+    known.story?.homes?.[ref]?.from ?? known.files[ref] ?? known.story?.bundled?.[ref] ?? '';
+  known.open(`def:${file}`);
+};
+type Rule = { on?: Obj; steps?: Obj[] };
+const ruleOf = (ref: string) =>
+  (given?.canon() as { reactions?: Record<string, Rule> } | undefined)?.reactions?.[ref];
+/** Rule `ref`'s *when*, one of every room of an area naming no room. */
+function whenOf(ref: string) {
+  const { room: at, ...on } = ruleOf(ref)?.on ?? {};
+  const every = at && known.story?.homes?.[ref]?.room;
+  return every ? WORDS.when(told(say(on, names))) : (known.story?.names?.[ref] ?? nameOf(ref));
+}
+/** Rules `refs` as lines: each its *when*; two with the same, what each first does too. */
+export const ruleRows = (refs: string[]): Row[] =>
+  refs.map((ref) => {
+    const twin = refs.some((r) => r !== ref && whenOf(r) === whenOf(ref));
+    const step = twin && ruleOf(ref)?.steps?.[0];
+    const words = step ? WORDS.then(whenOf(ref), told(say(step, names))) : whenOf(ref);
+    const from = known.story?.homes?.[ref]?.from ?? '';
+    const [, by] = /(?:^|\/)behaviours\/(\w+)\.json$/.exec(from) ?? [];
+    return { key: ref, words: by ? WORDS.from(words, by) : words, open: opening(ref), dim: !!by };
+  });
+/** Area `key`'s rules, one of every room once: its copies share a file. */
+export function areaRules(key: string): Row[] {
+  const files = new Set<string>();
+  const once = livesAt(`area:${key}`).filter((ref) => {
+    const { from } = known.story!.homes![ref]!;
+    return !from || (!files.has(from) && files.add(from));
+  });
+  return ruleRows(once);
+}
+/** The rules every room of an area runs, as `room` shows them. */
+const shared = (room: string): Row[] =>
+  homes().flatMap(([ref, h]) =>
+    h.room === room
+      ? ruleRows([ref]).map((r) => ({
+          ...r,
+          words: WORDS.every(r.words, areaName(h.at.slice('area:'.length))),
+          dim: true,
+        }))
+      : [],
+  );
+
+/** What a restock or spawns brings: they have no name of their own. */
+function brings(ref: string) {
+  const c = given?.canon() as Record<string, Record<string, Obj>> | undefined;
+  const d = c?.populations?.[ref] ?? c?.replenish?.[ref];
+  const of = [(d?.items as Obj[] | undefined)?.[0], d?.npc as Obj | undefined].find(Boolean);
+  return of ? names(String(of.kind), String(of.key)) : undefined;
+}
+/** Room `r`'s details, each opening its fields there. */
+function details(r: MapRoom): Row[] {
+  const rooms = (given?.canon() as { rooms?: Record<string, Obj> } | undefined)?.rooms;
+  const all = Object.entries((rooms?.[r.ref]?.details ?? {}) as Record<string, { title?: string }>);
+  return all.map(([k, d]) => {
+    const title = d.title ? said(d.title) : '~';
+    const open = () => {
+      if (r.file) aimAt(r.file, ['details', k]);
+      known.open(`def:${r.file}`);
+    };
+    const words = `${WORDS.kinds.detail}: ${unwritten(title) ? k.replaceAll('_', ' ') : title}`;
+    return { key: `detail ${k}`, words, open };
+  });
+}
+
+/** What of `rows` list `id` shows, and its fold when it holds more than `most`. */
+function folded(id: string, rows: Row[], most: number) {
+  const fold = `here ${id}`;
+  const all = opened.has(fold);
+  const more =
+    rows.length > most &&
+    act(all ? WORDS.fewer : WORDS.all(rows.length), () => toggle(fold), all, `all ${id}`);
+  return [all ? rows : rows.slice(0, most), more] as const;
+}
+const line = (r: Row) =>
+  r.dim ? rare(r.words, r.open, r.key) : act(r.words, r.open, undefined, r.key);
+/** `rows`, one line each, folded past five; `id` keeps its own fold. */
+export function listed(id: string, rows: Row[]): ReactNode[] {
+  const [some, more] = folded(id, rows, SHORT);
+  return [
+    ...some.map((r) => (
+      <View key={r.key} style={row}>
+        {line(r)}
+      </View>
+    )),
+    more && (
+      <View key={`all ${id}`} style={row}>
+        {more}
+      </View>
+    ),
+  ];
+}
+/** Names, beside each other, folded past a dozen. */
+export function beside(id: string, rows: Row[]) {
+  const [some, more] = folded(id, rows, NAMES);
+  return (
+    <View key={`beside ${id}`} style={row}>
+      {some.map(line)}
+      {more}
+    </View>
+  );
+}
+export const heading = (words: string) => (
+  <Text key={`head ${words}`} accessibilityRole="header" style={HEAD}>
+    {words}
+  </Text>
+);
+const HEAD = {
+  ...type.label,
+  color: ink('dim'),
+  paddingHorizontal: space.md,
+  paddingTop: space.lg,
+} as const; // mutate-skip: layout
+
+/** A new rule or action, its sheet open before its writes, whose compile may reload the Book between them. */
+function make(
+  kind: 'reactions' | 'actions',
+  area: string | null,
+  write: (name: string) => Promise<unknown>,
+) {
+  const node = kind === 'actions' ? 'action' : 'reaction';
+  const name = freeKey(kind === 'actions' ? 'action' : 'rule', node, known.nodes, []);
+  const file = `${area ? `areas/${area}/` : ''}${kind}/${name}.json`;
+  void run(() => keptOpen(known.open, `def:${file}`, () => write(name)));
+}
+/** Adds a rule that waits for `on`; with `zone`, one for every room of that area. */
+export const addRule = (area: string | null, on: object, zone?: string) =>
+  act(
+    WORDS.rule,
+    () => make('reactions', area, (name) => ed.rule(name, area, on, zone)),
+    undefined,
+    `rule ${JSON.stringify(on)}`,
+  );
+
+/** Adds a rule about person or item `key`, to be changed there. */
+export const ruleFor = (kind: 'npc' | 'item', key: string, area: string | null) =>
+  addRule(
+    area,
+    kind === 'npc'
+      ? { event: 'entity_entered_room', npc: key }
+      : { event: 'item_acquired', item: key },
+  );
+/** Under a definition's fields: a silent rule's question (kernel/ts/play/rules.ts `mute`), and the rules that live with it. */
+export function afterFields(at: At, doc: Obj, ref?: string): ReactNode {
+  if (at.kind === 'reactions' && mute(doc))
+    return (
+      <View key="mute" style={row}>
+        {note(WORDS.mute)}
+        {act(WORDS.quiet, () => void set(at, ['silent'], true))}
+      </View>
+    );
+  const rules = ref ? livesAt(ref) : [];
+  return rules.length ? [heading(WORDS.rules), ...listed(ref!, ruleRows(rules))] : null;
+}
+
+/** Room `r`'s part of its page: what lives here, and what an author adds here. */
+export function happens(r: MapRoom): ReactNode {
+  const doors = known.nodes.filter(
+    (n) => n.kind === 'barrier' && r.exits.some((e) => e.barrier === keyOf(n.ref)),
+  );
+  const rules = [r.ref, ...doors.map((d) => d.ref)].flatMap((at) => livesAt(at));
+  const kinds = ['action', 'population', 'replenish', 'transport'];
+  const others = kinds.flatMap((kind) =>
+    livesAt(r.ref, [kind]).map((ref) => ({
+      key: ref,
+      words: `${WORDS.kinds[kind]}: ${brings(ref) ?? nameOf(ref)}`,
+      open: opening(ref),
+    })),
+  );
+  const add = (kind: 'reactions' | 'actions', label: string) =>
+    act(
+      label,
+      () => make(kind, r.area, (name) => ed.here(kind, name, r)),
+      undefined,
+      `add ${kind}`,
+    );
+  return (
+    <View key="happens" testID="loka-happens">
+      {heading(WORDS.here)}
+      {listed(r.ref, [...ruleRows(rules), ...shared(r.ref), ...others, ...details(r)])}
+      <View style={row}>
+        {add('reactions', WORDS.rule)}
+        {add('actions', WORDS.action)}
+      </View>
+    </View>
+  );
+}

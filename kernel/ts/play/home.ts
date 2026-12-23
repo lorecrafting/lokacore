@@ -5,11 +5,9 @@ import type { Obj } from '../src/content/cartridge_refs.ts';
 import { refString } from '../src/runtime/decision.ts';
 import { sourceDefs } from './find.ts';
 import { placed } from './guard.ts';
+import type { Home } from './storylist.ts';
 import { files } from './todo.ts';
 
-/** `at`: the ref of the thing it lives with, `area:<a>`, or '' (the Project panel). `from`: the file it is written in
- * when that is not its own (a behaviour's rule, a rule for every room of an area); `room`: the room such a copy is for. */
-export type Home = { at: string; from?: string; room?: string };
 type Defs = Record<string, Obj>;
 type Made = Record<string, Obj>; // a section: ref => definition
 

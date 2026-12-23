@@ -262,7 +262,7 @@ function typed(at: At, path: Step[], s: Shape, value: unknown) {
   if (long) return long;
   const number = s.as === 'scalar' && s.type !== 'string';
   const words = s.as === 'claimed' && s.claim === 'TextKey';
-  const tall = words && at.kind === 'dialogues';
+  const tall = words && (at.kind === 'dialogues' || (!!at.words && path.at(-1) !== 'name')); // on a page, as the Book's
   const text = words && typeof value === 'string' ? at.words?.(value) : undefined; // the key's own, in text.json
   if (words && typeof value === 'string' && at.words && !text)
     return <Text style={inRow}>{value}</Text>; // text.json unread: nowhere to write its words

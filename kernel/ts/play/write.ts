@@ -183,7 +183,9 @@ function undo(t: Tree, { id }: Sent) {
 async function create(t: Tree, { kind, name, from, area, extends: up }: Sent): Promise<Answer> {
   const fromOk =
     from === undefined ||
-    (kind === 'cutscene' ? named(from) : named(from?.room) && named(from?.direction));
+    (['cutscene', 'actions', 'reactions'].includes(kind as string)
+      ? named(from)
+      : named(from?.room) && named(from?.direction));
   const optional = (v: unknown) => v == null || named(v);
   if (!named(kind) || !named(name) || !fromOk || !optional(area) || !optional(up))
     refuse(400, 'kind, name, area, extends, from or from.room and from.direction: [a-z0-9_]+');

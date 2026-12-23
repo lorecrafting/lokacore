@@ -22,7 +22,13 @@ const said = new Map<string, string>();
 const tick = () => new Promise((r) => setTimeout(r));
 const FILES = { 'ferry_sampler@0.0.1:action/dig': 'actions/dig.json' };
 const BRAM_AT = { file: 'text.json', line: 8, was: '', words: '[Bram] the ferryman is here.' };
-const LANDING = { key: 'ferry_landing', area: null, title: 'Ferry Landing', exits: [] };
+const LANDING = {
+  ref: 'ferry_sampler@0.0.1:room/ferry_landing',
+  key: 'ferry_landing',
+  area: null,
+  title: 'Ferry Landing',
+  exits: [],
+};
 Object.assign(globalThis, {
   localStorage: {
     getItem: (k: string) => kept.get(k) ?? null,
@@ -42,6 +48,7 @@ Object.assign(globalThis, {
 const build = await import('./build/Build.tsx');
 const { RoomPage } = await import('../book/Body.tsx');
 const { known } = await import('./build/known.ts');
+const { opened: folds } = await import('./build/formwrite.ts');
 const api = async (path: string): Promise<[number, any]> => {
   const r = await fetch(`/__author${path}`);
   return [r.status, await r.json()];
@@ -113,6 +120,7 @@ const CANON = {
   rooms: {
     'ferry_sampler@0.0.1:room/ferry_landing': {
       key: 'ferry_landing',
+      name: 'room.ferry_landing.title',
       variants: [{ when: NIGHT, description: 'room.village_green.description' }],
     },
   },
@@ -130,6 +138,7 @@ const hooks = {
 build.place(hooks);
 build.install({ seen, said, redraw() {}, api });
 await tick(); // the map
+const ABOUT = `about ${LANDING.ref}`; // About this room's fold
 
 /** The room page as panel.tsx draws it: See as's words, else the game's, each line bound. */
 function page() {
@@ -155,8 +164,9 @@ const back = () =>
     .find((n) => n.props?.accessibilityLabel?.startsWith('Back to '))
     .props.onPress();
 const GHOST = /, (hidden|only when|not here)/;
-const ghosts = () => page().filter((n) => n.props?.accessibilityLabel?.match(GHOST)); // under the title
-const rows = () => strip().filter((n) => n.props?.accessibilityLabel?.match(GHOST)); // the Room sheet's
+const ghosts = () =>
+  page().filter((n) => n.props?.accessibilityLabel?.match(GHOST) && n.props.numberOfLines); // under the title, each cut to one line
+const rows = () => strip().filter((n) => n.props?.accessibilityLabel?.match(GHOST)); // About this room's
 const top = () => JSON.parse(kept.get(BUILD)!).sheets?.at(-1);
 const tables = () =>
   (host.sql.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as any[]).map(
@@ -171,9 +181,9 @@ const hash = () =>
 // Breaks: no ghost for a person the room holds but its perception gate hides, the gate's reason not
 // said, a ghost drawn twice (as its own title line too) or out of Build, a talk or detail action the
 // real view offers still ghosted, an action's ghost opening no file, a live edit of the words not shown,
-// a tap opening no sheet or another's, a ghost collapsed or a line not cut to one, a ghost missing
-// from the Room sheet, or a ghost with no sheet still pressable or saying edit.
-test("the room's title has one line per hidden thing, with its reason; the Room sheet lists them too", () => {
+// a tap opening no sheet or another's, a ghost collapsed or a line not cut to one, or a ghost with
+// no sheet still pressable or saying edit; About this room listing more than the room's own other descriptions.
+test("the room's title has one line per hidden thing, with its reason; About lists its other descriptions", () => {
   overlay['npc.shade.short'] = 'Shade, as edited';
   const shown = ghosts().map((n) => [n.props.accessibilityLabel, n.props.numberOfLines]);
   delete overlay['npc.shade.short'];
@@ -188,19 +198,17 @@ test("the room's title has one line per hidden thing, with its reason; the Room 
   ghosts()[0].props.onPress({ stopPropagation() {} });
   assert.equal(top(), 'npc:shade');
   back();
-  ghosts()[1].props.onPress({ stopPropagation() {} }); // the variant's line opens the Room sheet
+  ghosts()[1].props.onPress({ stopPropagation() {} }); // the variant's line opens the room's own page
   assert.equal(top(), 'room:ferry_landing');
-  overlay['npc.shade.short'] = 'Shade, as edited';
-  const lines = rows().map((n) => n.props.accessibilityLabel);
-  delete overlay['npc.shade.short'];
-  assert.deepEqual(lines, [
-    'Shade, as edited, hidden: until fact saw_shade, edit',
-    'An old elm shades a patch of trodden grass., only when: the time of day is from 20 to 6', // this sheet: See as only
-    'dig, not here now, edit',
-  ]);
+  folds.add(ABOUT);
+  assert.deepEqual(
+    rows().map((n) => n.props.accessibilityLabel),
+    ['An old elm shades a patch of trodden grass., only when: the time of day is from 20 to 6'],
+  );
+  folds.delete(ABOUT);
   // Breaks (ruling 9): an unwritten ghost drawn and read aloud as `~`.
   overlay['npc.shade.short'] = '~';
-  const blank = rows()[0].props;
+  const blank = ghosts()[0].props;
   delete overlay['npc.shade.short'];
   assert.equal(blank.accessibilityLabel, 'shade short, hidden: until fact saw_shade, edit');
   assert.match(String(blank.children), /^shade short · /);
@@ -208,13 +216,13 @@ test("the room's title has one line per hidden thing, with its reason; the Room 
   known.files = Object.fromEntries(
     Object.entries(files).filter(([, f]) => f !== 'actions/dig.json'),
   );
-  const dig = rows()[2];
+  const dig = ghosts()[2];
   known.files = files;
   assert.deepEqual(
     [dig.props.accessibilityLabel, dig.props.accessibilityRole, dig.props.onPress],
     ['dig, not here now', undefined, undefined],
   );
-  rows()[2].props.onPress({ stopPropagation() {} }); // an action's sheet is its file's
+  ghosts()[2].props.onPress({ stopPropagation() {} }); // an action's sheet is its file's
   assert.equal(top(), 'def:actions/dig.json');
   back();
   back();
@@ -303,9 +311,11 @@ test('See as at night redraws the words and leaves the save hash unchanged', asy
   const drawn = (words?: string) =>
     page().some((n) => n.props?.accessibilityLabel === `${words}, edit`);
   const seeAs = () => {
-    ghosts()[1].props.onPress({ stopPropagation() {} }); // the variant's line opens the Room sheet
+    ghosts()[1].props.onPress({ stopPropagation() {} }); // the variant's line opens the room's own page
     assert.equal(top(), 'room:ferry_landing');
+    folds.add(ABOUT);
     button('Preview as').props.onPress();
+    folds.delete(ABOUT);
     assert.ok(
       drawn(night) && build.drawn('room.x') === 'room.x',
       "the night's words not drawn, or not only there",
@@ -334,7 +344,9 @@ test("See as lasts through the clock's pulses and ends on a new room or a new ga
   const description = game.view().view.place.description.key;
   const seeAs = () => {
     ghosts()[1].props.onPress({ stopPropagation() {} });
+    folds.add(ABOUT);
     button('Preview as').props.onPress();
+    folds.delete(ABOUT);
   };
   seeAs();
   build.place(hooks);

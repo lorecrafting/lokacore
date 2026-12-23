@@ -61,7 +61,11 @@ const press = async (label: string) => {
   named(under(), label)!.props.onPress();
   await settle();
 };
-const labels = () => buttons(under()).map(words);
+const ROOM = ['Add rule', 'Add action', 'About this room']; // what stands under Add (homes.test.ts)
+const labels = () =>
+  buttons(under())
+    .map(words)
+    .filter((w) => !ROOM.includes(w));
 const OPEN = 'loka-build-way';
 
 beforeEach(() => {

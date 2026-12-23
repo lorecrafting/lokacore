@@ -13,7 +13,8 @@ import { combat } from './combat.tsx';
 import { cutscene } from './cutscene.tsx';
 import { block, field, WORDS } from './form.tsx';
 import { runs, type Block, type Mechanics, type Obj, type Ops, type Write } from './formwrite.ts';
-import { fileName } from './refs.ts';
+import { afterFields } from './homes.tsx';
+import { fileName, refOf } from './refs.ts';
 import { known } from './known.ts';
 import { foot, io, refusal } from './roomedit.tsx';
 import { lines, pages, scenic } from './scene.tsx';
@@ -172,9 +173,7 @@ const pair = (doc: unknown, defs: Defs, paid?: Record<string, never>) => (o: Ops
   ];
 };
 
-/** A source file's sheet: its definition's fields, each written as it is entered. */
-/** A root file (cartridge.json, an areas/<a>.json bundle) is never deleted whole (write.ts remove(),
- * guard.ts rootFile, which needs node:fs): its sheet has no Delete, the palette's Delete passes it by. */
+/** A root file (cartridge.json, areas/<a>.json) has no Delete here or in the palette: write.ts remove() refuses it. */
 export const rootFile = (file: string) =>
   !file.includes('/') || /^areas\/[a-z0-9_]+\.json$/.test(file);
 
@@ -281,7 +280,8 @@ function body(file: string) {
   const cut = g.kind === 'scenes' && pages(file.replace(/\.json$/, '.cut'), 'steps' in doc);
   const key = file.replace(/^.*\//, '').replace(/\.\w+$/, '');
   const drop = !rootFile(file) && foot(key, file, `def:${file}`, referrers(file));
-  return [refusal(), scene || [cut, field(at, [], rootOf(g), g.doc)], drop];
+  const rules = afterFields(at, doc, refOf(file, known.files));
+  return [refusal(), scene || [cut, field(at, [], rootOf(g), g.doc), rules], drop];
 }
 
 /** The form's root: an abstract definition's (its schema branch declares only `abstract`) is its kind's

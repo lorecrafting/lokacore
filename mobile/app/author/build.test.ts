@@ -450,16 +450,17 @@ test('only a dialogue node makes an action key a talk', async () => {
   known.nodes = was;
 });
 
-// Breaks: a slow, older /story answer overwriting the newer map (the pencil and Room sheet showing
-// the room's old title), or a refused or malformed answer leaving a header or Room sheet that throws.
+// Breaks: a slow, older /story answer overwriting the newer map (a room's page showing its
+// old title), or a refused or malformed answer leaving a page that throws.
 test('the newest map wins; a refused answer keeps it, a malformed one empties it', async () => {
-  const { story, pencil } = await import('./build/room.tsx');
+  const { story } = await import('./build/room.tsx');
+  const { find } = await import('./build/known.ts');
   const { sheets } = await import('./build/sheet.tsx');
   const replies: ((a: [number, any]) => void)[] = [];
   const slow = () => new Promise<[number, any]>((r) => replies.push(r));
   let drawn = 0;
   const loft = (title: string) => ({ map: [{ key: 'loft', area: null, title, exits: [] }] });
-  const has = (title: string) => pencil(title, 'loft', () => {}) !== undefined;
+  const has = (title: string) => find('loft')?.title === title;
   story(
     slow,
     () => drawn++,
