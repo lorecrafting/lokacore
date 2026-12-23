@@ -157,9 +157,13 @@ const item = (k: 'item' | 'corpse', fits: (i: Obj) => boolean) => (at: At, doc: 
   const items = canon()?.items ?? {};
   const refAt = (key: unknown) => Object.keys(items).find((r) => keyOf(r) === key) ?? '';
   const standing = (key: string) => startsIn(items[refAt(key)]) === 'room';
+  // one standing in a room that something else names is wanted there; one in its area's one file cannot be written here
+  const movable = (ref: string) =>
+    !!known.files[ref] &&
+    !(known.story?.graph.edges ?? []).some((e) => e.to === ref && known.files[e.from] !== at.file);
   const keys = may(at, 'item').filter((key) => {
     const made = items[refAt(key)];
-    return key === doc[k] || !made || (fits(made) && (!standing(key) || known.files[refAt(key)]));
+    return key === doc[k] || !made || (fits(made) && (!standing(key) || movable(refAt(key))));
   });
   const value = { in: 'template' };
   const also = (key: string) =>

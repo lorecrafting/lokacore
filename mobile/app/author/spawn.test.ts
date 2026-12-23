@@ -42,6 +42,8 @@ let canon: any;
 let writes: [file: string, ops: unknown][] = [];
 const settle = () => new Promise((r) => setTimeout(r, 5));
 const api = async (path: string, sent?: any): Promise<[number, any]> => {
+  // as the server: a write names the hash of the file it was built on
+  if (sent && path === '/change' && sent.was !== `sha of ${sent.file}`) return [409, sent.file];
   if (sent) return (writes.push([sent.file, sent.ops]), [200, { id: writes.length }]);
   const dir = /^\/schema\/(\w+)$/.exec(path)?.[1];
   if (dir) return [200, { $defs: defs, $ref: `#/$defs/source.${dir}` }];
@@ -49,7 +51,7 @@ const api = async (path: string, sent?: any): Promise<[number, any]> => {
   const file = decodeURIComponent(/file=(.*)$/.exec(path)?.[1] ?? '');
   const doc = file === FILE ? source : {};
   const kind = file.includes('/') ? file.split('/')[0] : file.replace('.json', '');
-  return [200, { bytes: JSON.stringify(doc), sha256: 'S', kind }];
+  return [200, { bytes: JSON.stringify(doc), sha256: `sha of ${file}`, kind }];
 };
 const room = (key: string, title: string, ...exits: [string, string, string?][]) => ({
   ref: at('room', key),
@@ -150,6 +152,12 @@ test('a spawn reads who, where, how many and when', async () => {
   const order = ['Who', 'They come in at', 'And walk to', 'Most alive at once', 'Alive by day', 'Alive by night', 'Night begins at hour', 'Night ends at hour', 'Respawn time', 'Time between moves', 'What each leaves behind', 'Item each carries']; // prettier-ignore
   assert.match(said, new RegExp(order.join('.*')));
   assert.doesNotMatch(said, /_|\barea\b|\bcap\b/);
+  const beside = nodes(drawn()).find((n) => n.key === 'numbers');
+  assert.match(
+    words(beside),
+    /^Most alive at once.*Time between moves/,
+    'its numbers side by side',
+  );
 });
 
 // Breaks: a room no spawn may walk to offered, or left out with no reason; the home listed twice or lost from the pair.
@@ -237,6 +245,20 @@ test('what each carries and leaves is picked from what can be', async () => {
   canon.populations[at('population', 'more')] = { npc: { key: 'bat' }, item: { key: 'tail' } };
   assert.doesNotMatch(await page(), /Only this spawn uses tail/);
   assert.ok(cut(), 'one that picks things up carries none');
+  canon.populations = {};
+  canon.world = { death: { npc_corpse: { key: 'bones' }, npc_corpse_decay: 9 } };
+  assert.doesNotMatch(await page(), /Only this spawn uses bones/);
+  known.story!.graph.edges.push({
+    from: at('quest', 'bread'),
+    to: at('item', 'loaf'),
+    path: '.when',
+  });
+  await page();
+  assert.deepEqual(keys('item'), ['new', 'tail'], 'a quest wants the loaf where it stands');
+  known.story!.graph.edges = [];
+  delete known.files[at('item', 'loaf')];
+  await page();
+  assert.deepEqual(keys('item'), ['new', 'tail'], 'kept in its area’s one file');
 });
 
 // Breaks: one that brings things to a nest sent off its way there; a pack moved with no words for its new ways; full
@@ -298,6 +320,12 @@ test('a spawn of a template keeps its plain fields, and a room that still serves
   assert.ok(
     picks('home').some((n) => n.key === 'bog'),
     'any room: the rest is its parent’s',
+  );
+  source = { ...PLAN, abstract: true };
+  await page();
+  assert.ok(
+    picks('home').some((n) => n.key === 'bog'),
+    'nor is a template held to what compiles',
   );
   source = { ...PLAN, area: ['hall', 'pit'] };
   canon.npcs[at('npc', 'bat')].room.key = 'loft';

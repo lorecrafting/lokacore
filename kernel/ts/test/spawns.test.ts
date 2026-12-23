@@ -52,10 +52,17 @@ test('one carries a plain item, and leaves a container of no set size', () => {
     { slot: 'hand' },
     { barrier: {} },
     { capacity: 2 },
+    { vessel: {} },
+    { fuel: {} },
     { location: { in: 'npc' } },
   ])
     assert.ok(!carried({ ...loot, ...more }), JSON.stringify(more));
-  for (const more of [{ capacity: 2 }, { location: { in: 'item' } }])
+  for (const more of [
+    { capacity: 2 },
+    { slot: 'hand' },
+    { barrier: {} },
+    { location: { in: 'item' } },
+  ])
     assert.ok(!remains({ ...corpse, ...more }), JSON.stringify(more));
 });
 
@@ -66,8 +73,8 @@ test('one that flees has words for each way between its rooms', () => {
     room('hall', ['north', 'loft'], ['up', 'loft'], ['east', 'yard']),
     room('loft', ['south', 'hall'], ['down', 'hall']),
   ];
-  const lacks = (p: object) =>
-    fleeing(rooms, p as never, ['hall', 'loft']).map((o) => o.path.join('.'));
+  const lacks = (p: Record<string, unknown>) =>
+    fleeing(rooms, p, ['hall', 'loft']).map((o) => o.path.join('.'));
   const enemy_fled = { north: { prose: 'It bolts.' } };
   assert.deepEqual(lacks({ pack: { narration: { enemy_fled } } }), [
     'pack.narration.enemy_fled.up',
@@ -101,7 +108,11 @@ test('a plan’s numbers are refused by what is wrong with them', () => {
   assert.match(no({ night_start: 24 })!, /within the day/);
   assert.match(no({ wander_interval: 1800 })!, /whole number of hours/);
   assert.match(no({ wander_interval: 10800 })!, /at least the time between moves/);
-  for (const at of [{ cap: 4, night_target: 4, day_target: 4, floor: 4 }, { night_end: 19 }])
+  for (const at of [
+    { cap: 4, night_target: 4, day_target: 4, floor: 4 },
+    { night_end: 19 },
+    { replacement_delay: 3600 },
+  ])
     assert.equal(no(at), undefined);
   assert.match(no({ chance: 5 }, { ...plan, floor: 1 })!, /does not go with a chance/);
   assert.match(no({ item: 'ear' }, { ...plan, scavenge: {} })!, /carries nothing else/);

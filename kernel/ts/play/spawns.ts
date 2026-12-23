@@ -29,11 +29,13 @@ export const spawnable = (npc: Obj | undefined) => !!(npc?.spawn_template && npc
 /** Where compiled item `i` starts: `template`, in no place, copied for each; else `room`, `npc` or `item`. */
 export const startsIn = (i: Obj | undefined) => (i?.location as Obj | undefined)?.in;
 const free = (i: Obj) => ['template', 'room'].includes(String(startsIn(i)));
-/** Whether each of a spawn may carry item `i`, once a template: one not worn, a lid or a container. */
-export const carried = (i: Obj) =>
-  free(i) && [i.container, i.capacity, i.slot, i.barrier].every((v) => v == null);
+/** Whether item `i` may be a template: not worn, locked, lit or filled, nor of a set size. */
+const plain = (i: Obj) =>
+  free(i) && [i.capacity, i.slot, i.barrier, i.vessel, i.fuel].every((v) => v == null);
+/** Whether each of a spawn may carry item `i`, once a template: one that holds nothing. */
+export const carried = (i: Obj) => plain(i) && i.container == null;
 /** Whether it may leave item `i` behind, once a template: one that holds whatever it carried. */
-export const remains = (i: Obj) => free(i) && i.container === true && i.capacity == null;
+export const remains = (i: Obj) => plain(i) && i.container === true;
 
 /** The words plan `p` lacks for fleeing between `pair`, its rooms (population.ex `area_directions`), each unwritten: a pack
  * and one that flees at sight have words for every way between the two. */
