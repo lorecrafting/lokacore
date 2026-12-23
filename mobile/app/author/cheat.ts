@@ -66,7 +66,7 @@ const REFUSED: Record<Cheat['op'], Record<string, string>> = {
   apply_status: {
     not_found: 'no such status in this world',
     invalid_state:
-      'it is already on you for longer, something keeps it off, or the ancestry choice is still open',
+      'it is already on the player for longer or for good, something keeps it off, the player is dead, or the ancestry choice is still open',
   },
 };
 const LABEL: Record<Cheat['op'], string> = {

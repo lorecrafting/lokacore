@@ -356,6 +356,8 @@ test('hold item puts an item in hand from another room, and says it was acquired
 test('hold item refuses what is unknown, held, used up or too heavy', () => {
   const w = fresh();
   assert.equal(code(hold(w, 'nope')), 'not_found');
+  const person = stepDev(w, cmd(w, { type: 'dev_hold_item', item: ref('npc', 'aldous') }), 1);
+  assert.equal(code(person), 'not_found', 'only an item can be held');
   const held = hold(w, 'oilskin').world;
   assert.equal(code(hold(held, 'oilskin')), 'invalid_state');
   const loaf = item(w, 'loaf');

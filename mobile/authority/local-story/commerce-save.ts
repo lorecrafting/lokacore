@@ -1,4 +1,4 @@
-// size: allow 308, reconciles conserved penny receipts and shelf custody at each original commit; both receipt line forms
+// size: allow 314, reconciles conserved penny receipts and shelf custody at each original commit; both receipt line forms
 import type {
   Command,
   DecisionResult,
@@ -215,12 +215,27 @@ function dialoguePayment(world: World, command: Command, currency: DefinitionRef
   return { payer, recipient: world.body, amount: payment.amount };
 }
 
-function custodyEvidence(
-  world: World,
-  command: Command,
-  d: Accepted,
-  op: Extract<DeltaOp, { op: 'entity.transfer' }>,
-) {
+type Transfer = Extract<DeltaOp, { op: 'entity.transfer' }>;
+/** Whether `op` is the move the player's own handling `p` of an item makes. */
+function handled(world: World, p: Command['payload'], op: Transfer) {
+  if (!('item_id' in p) || p.item_id !== op.entity_id || op.writer_group !== 0) return false;
+  if (p.type === 'take') return op.destination_id === world.body;
+  if (p.type === 'drop')
+    return op.source_id === world.body && Object.hasOwn(world.rooms, op.destination_id);
+  if (p.type === 'put') return op.source_id === world.body && op.destination_id === p.container_id;
+  if (p.type === 'give') return op.source_id === world.body && op.destination_id === p.recipient_id;
+  if (p.type === 'wear')
+    return op.source_id === world.body && Object.values(world.slots).includes(op.destination_id);
+  if (p.type === 'remove')
+    return (
+      op.destination_id === world.body &&
+      op.source_id !== null &&
+      Object.values(world.slots).includes(op.source_id)
+    );
+  return false;
+}
+
+function custodyEvidence(world: World, command: Command, d: Accepted, op: Transfer) {
   const p = command.payload;
   if (p.type === 'buy' || p.type === 'sell') return true; // Its own shop's shopReceipt checks the exchange.
   if (p.type === 'recover_corpse')
@@ -230,24 +245,15 @@ function custodyEvidence(
       op.source_id === p.corpse_id &&
       op.destination_id === world.body
     );
-  if (['take', 'drop', 'put', 'give', 'wear', 'remove'].includes(p.type)) {
-    if (!('item_id' in p) || p.item_id !== op.entity_id || op.writer_group !== 0) return false;
-    if (p.type === 'take') return op.destination_id === world.body;
-    if (p.type === 'drop')
-      return op.source_id === world.body && Object.hasOwn(world.rooms, op.destination_id);
-    if (p.type === 'put')
-      return op.source_id === world.body && op.destination_id === p.container_id;
-    if (p.type === 'give')
-      return op.source_id === world.body && op.destination_id === p.recipient_id;
-    if (p.type === 'wear')
-      return op.source_id === world.body && Object.values(world.slots).includes(op.destination_id);
-    if (p.type === 'remove')
-      return (
-        op.destination_id === world.body &&
-        op.source_id !== null &&
-        Object.values(world.slots).includes(op.source_id)
-      );
-  }
+  if (['take', 'drop', 'put', 'give', 'wear', 'remove'].includes(p.type))
+    return handled(world, p, op);
+  // a dev host's alone: a release refuses the save before this (receipt-save.ts)
+  if (p.type === 'dev_hold_item')
+    return (
+      op.writer_group === 0 &&
+      op.destination_id === world.body &&
+      world.entityIds[refString(p.item)] === op.entity_id
+    );
   return (
     ['attack', 'flee', 'elapsed'].includes(p.type) &&
     d.delta.ops.some((o) => o.op === 'entity.create' && o.identity.id === op.destination_id)
