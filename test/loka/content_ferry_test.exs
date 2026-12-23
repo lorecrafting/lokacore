@@ -133,20 +133,21 @@ defmodule Loka.ContentFerryTest do
               ]}
   end
 
-  # Breaks: an action built on run_job compiling (authority-internal, 04 §1: a dead action).
-  test "an action's command is never run_job", %{dir: dir} do
+  # Breaks: an action built on run_job (authority-internal, 04 §1: a dead action) or on a cheat (the author preview's) compiling.
+  test "an action's command is never run_job or a cheat", %{dir: dir} do
     action = %{
       "name" => "actions.coil_rope",
       "accessibility" => "actions.coil_rope",
       "target" => %{"kind" => "none"},
-      "command" => "run_job",
       "priority" => 0,
       "input" => [],
       "policy" => %{"op" => "all", "items" => []}
     }
 
-    assert compile(dir, %{"actions/hurry.json" => action}) ==
-             {:error, [d("UNKNOWN_COMMAND", "actions/hurry.command", %{})]}
+    for command <- ["run_job", "dev_go_to_room", "dev_hold_item", "dev_apply_status"] do
+      assert compile(dir, %{"actions/hurry.json" => Map.put(action, "command", command)}) ==
+               {:error, [d("UNKNOWN_COMMAND", "actions/hurry.command", %{})]}
+    end
   end
 
   # A source file's choices without their story_point declarations.

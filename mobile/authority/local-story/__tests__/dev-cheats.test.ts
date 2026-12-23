@@ -162,6 +162,22 @@ for (const [name, refused] of [
       );
   });
 
+// Break: a load proof that follows an item (a shop's wares, commerce-save.ts) meets a move of it that no receipt it
+// knows made: the save never reopens.
+test('any ware of a shop a cheat hands over reopens', () => {
+  const npcs: Record<string, any> = JSON.parse(canonical).npcs;
+  const offers = Object.values(npcs).flatMap((n) => n.shop?.offers ?? []);
+  const wares = offers.filter((o) => !o.stock);
+  const answers = wares.map(({ item }) => {
+    const a = sqliteHost();
+    const game = openGame(a.db, bundle, { ...a.host, dev: true });
+    const answered = answer(game.invoke(cheat('dev_hold_item', { item }, game.view().token)));
+    if (answered === 'accepted') openGame(a.db, bundle, { ...a.host, dev: true });
+    return answered;
+  });
+  assert.ok(answers.filter((a) => a === 'accepted').length > 2, answers.join());
+});
+
 // Break: a release replays a dev save instead of refusing it (a copied preview file). Both samplers:
 // a cheat on one history-checked cartridge, and on one whose reopen skips the history replay.
 for (const [name, room] of [
