@@ -696,6 +696,9 @@ command's own. A rule's coin joins the group of the purse's last writer too, and
 time it carries (`at`), which a command's own payment never does. No price is due from a failed test
 on a priced answer, a barter or a waived crossing; the last leaves no mark on its receipt but the
 coin it did not take, so a crossing with no payment of its own is read as waived.
+A purse is followed from the row the new game made; a creature a population spawns has none, whatever
+its template says. A sale's line may be any of its
+[wordings](mechanics.md#narration-variety-and-visit-tiers-toolbox-row-w7), as its command picks.
 
 A [stock offer](mechanics.md#stock-sensitive-prices-toolbox-row-w11) (toolbox row W11) is
 reconciled the same way except that its Buy quote is not compared with a static price, its

@@ -172,6 +172,51 @@ for (const [how, event, ware, from] of [
       );
     assert.equal(moves.at(-1).length, 2, 'the rule moved it too');
   });
+// Breaks: a spawned creature's purse, which has no row, looked for in the save.
+test('a world whose spawned creatures carry coin', () =>
+  void played(
+    (c) => (at(c, 'npcs', 'goblin').resource_starts = { pennies: 2 }),
+    (run) => run('look', []),
+  ));
+// Breaks: a sale's line in another of its wordings (row W7) read as no sale's.
+test('a sale told in other words, and no others', () => {
+  const others = ['npc.nell.refuse', 'shop.sold'];
+  const { a, b } = played(
+    (c) => (c.alternates['shop.bought'] = others),
+    (run, id) => {
+      for (let i = 0; i < 3; i++) {
+        buy(run, id);
+        run('sell', [id('npc/nell'), id('item/bread')], { quoted_price: 1 });
+      }
+    },
+  );
+  const sold = () =>
+    a.db
+      .getAllSync<{ command_id: string; command: string; response: string }>(
+        'SELECT * FROM receipt',
+      )
+      .filter((r) => JSON.parse(r.command).payload.type === 'buy');
+  const told = sold().map((r) => JSON.parse(r.response).narration[0].key);
+  assert.ok(
+    told.some((key) => others.includes(key)),
+    String(told),
+  );
+  for (const change of [
+    "json_set(response,'$.narration[0].key','npc.wat.refuse')",
+    "json_remove(response,'$.narration')",
+  ]) {
+    const [was] = sold();
+    a.db.execSync(`UPDATE receipt SET response=${change} WHERE command_id='${was!.command_id}'`);
+    assert.throws(() => openGame(a.db, b, a.host), /save_corrupt/, change);
+    a.db.runSync(
+      'UPDATE receipt SET response=? WHERE command_id=?',
+      was!.response,
+      was!.command_id,
+    );
+    assert.ok(openGame(a.db, b, a.host));
+  }
+});
+
 /** Nell sells an answer for a penny, behind `check`; the rule pays 3 for failing it. */
 const answer = (c: any, check?: object) => {
   const { policy: _, quest: __, ...talk } = at(c, 'dialogues', 'wat_letter');

@@ -218,6 +218,22 @@ test('Book projects an exact boarding control and restores one committed endpoin
 
 // A penniless player with one lantern dies to the hound at north_post and returns at the
 // south_post shrine; south_road's recovery room is north_post.
+const lantern = (c: any) => {
+  (c.items ??= {})[`${prefix}:item/lantern`] = {
+    key: 'lantern',
+    keywords: ['lantern'],
+    name: 'item.lantern.short',
+    description: 'item.lantern.description',
+    room_line: 'item.lantern.room',
+    mass_grams: 10,
+    location: { in: 'room', room: ref('room', 'north_post') },
+  };
+  Object.assign(c.text, {
+    'item.lantern.short': 'a lantern',
+    'item.lantern.description': 'A lantern.',
+    'item.lantern.room': 'A [lantern](lantern) stands here.',
+  });
+};
 function deathSetup(path = ':memory:', more: (c: any) => void = () => {}) {
   return setup(path, (c) => {
     hound(c);
@@ -231,20 +247,7 @@ function deathSetup(path = ':memory:', more: (c: any) => void = () => {}) {
     };
     c.resources[`${prefix}:resource/coins`].start = 0;
     c.resources[`${prefix}:resource/hp`].start = 1;
-    c.items[`${prefix}:item/lantern`] = {
-      key: 'lantern',
-      keywords: ['lantern'],
-      name: 'item.lantern.short',
-      description: 'item.lantern.description',
-      room_line: 'item.lantern.room',
-      mass_grams: 10,
-      location: { in: 'room', room: ref('room', 'north_post') },
-    };
-    Object.assign(c.text, {
-      'item.lantern.short': 'a lantern',
-      'item.lantern.description': 'A lantern.',
-      'item.lantern.room': 'A [lantern](lantern) stands here.',
-    });
+    lantern(c);
     more(c);
   });
 }
@@ -293,17 +296,35 @@ test('actual shrine death return reaches the corpse without coins and retains it
   assert.deepEqual(coins(w), [0, 0]);
 });
 
+/** The carter keeps a shop in the fare's coin, so shop recovery follows both purses. */
+const trade = (c: any, item: string, said: string) => {
+  c.npcs[`${prefix}:npc/carter`].shop = {
+    resource: ref('resource', 'coins'),
+    offers: [{ item: ref('item', item), buy: 1, sell: 1 }],
+    bought: said,
+    sold: said,
+  };
+};
+// Breaks: a paid crossing taken as a waived one, so its price is never held to the route's.
+test('a crossing recorded at another fare is save_corrupt where a shop trades in it', () => {
+  const a = setup(':memory:', (c) => {
+    lantern(c);
+    trade(c, 'lantern', 'item.lantern.short');
+  });
+  a.cross();
+  a.reopen();
+  a.sql.exec(
+    "UPDATE receipt SET command=json_set(command,'$.payload.quoted_fare',2) WHERE json_extract(command,'$.payload.quoted_fare')=3",
+  );
+  assert.equal(a.refuse().kind, 'save_corrupt');
+  a.sql.close();
+});
 // Breaks: shop recovery wants the fare of a waived crossing once a rule moves coin on it.
 test('coin a rule pays on a waived crossing cold-opens where a shop trades in it', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'loka-transport-coin-'));
   t.after(() => rmSync(dir, { recursive: true }));
   const a = deathSetup(join(dir, 'save.db'), (c) => {
-    c.npcs[`${prefix}:npc/carter`].shop = {
-      resource: ref('resource', 'coins'),
-      offers: [{ item: ref('item', 'lantern'), buy: 1, sell: 1 }],
-      bought: 'item.lantern.short',
-      sold: 'item.lantern.short',
-    };
+    trade(c, 'lantern', 'item.lantern.short');
     (c.reactions ??= {})[`${prefix}:reaction/paid`] = {
       key: 'paid',
       on: { event: 'entity_entered_room', room: ref('room', 'north_post') },

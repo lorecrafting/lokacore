@@ -1,4 +1,4 @@
-// size: allow 332, reconciles conserved penny receipts and shelf custody at each original commit; both receipt line forms
+// size: allow 340, reconciles conserved penny receipts and shelf custody at each original commit; both receipt line forms
 import type {
   Command,
   DecisionResult,
@@ -6,9 +6,11 @@ import type {
   DeltaOp,
   EntityId,
   Shop,
+  Text,
 } from '../../../kernel/ts/src/contracts.gen.ts';
 import { key, same } from '../../../kernel/ts/src/foundation/compose.ts';
 import { validate } from '../../../kernel/ts/src/foundation/validate.ts';
+import { vary } from '../../../kernel/ts/src/mechanics/alternates.ts';
 import { refString, type World, type Accepted } from '../../../kernel/ts/src/runtime/decision.ts';
 import type { Db, Meta } from './store.ts';
 import { acquiredOnce } from './shop-event.ts';
@@ -31,7 +33,7 @@ export function commerceSave(fresh: World, world: World, db: Db, meta: Meta, rev
     if (npc.kind !== 'npc' || !npc.shop) continue;
     const shop = npc.shop,
       spec = world.resourceSpecs[key(shop.resource)];
-    const balances = startingBalances(world, shop.resource, spec.start);
+    const balances = startingBalances(fresh, world, shop.resource, spec.start);
     const custody = offerCustody(fresh, shop);
     for (const { command, decision } of (rows ??= receipts(world, db, meta, revision))) {
       const money = decision.delta.ops.filter(
@@ -89,11 +91,13 @@ function offerCustody(fresh: World, shop: Shop): Record<string, EntityId> {
   );
 }
 
-function startingBalances(world: World, resource: DefinitionRef, start: number) {
+/** The player's purse and each NPC's the new game made; one a population spawns has a template's start and no purse. */
+function startingBalances(fresh: World, world: World, resource: DefinitionRef, start: number) {
   const balances: Record<string, number> = { [world.body]: start };
-  for (const [entity, e] of Object.entries(world.entities))
-    if (e.kind === 'npc' && e.resource_starts?.[resource.key] !== undefined)
-      balances[entity] = e.resource_starts[resource.key];
+  for (const [entity_id, e] of Object.entries(world.entities)) {
+    const purse = fresh.state.resources?.[key({ kind: 'resource', resource, entity_id })];
+    if (e.kind === 'npc' && purse) balances[entity_id] = purse.value;
+  }
   return balances;
 }
 
@@ -127,10 +131,14 @@ function receipts(world: World, db: Db, meta: Meta, revision: number) {
   });
 }
 
-// A receipt opens with the shop's own key or the generic line with its actor; never rebuild the short. A rule the exchange
-// set off may say more after it.
-const said = ([l]: NonNullable<Accepted['narration']>, old: string, key: string, actor: EntityId) =>
-  !!l && (same(l, { key: old }) || same([l.key, l.participants ?? null], [key, { actor }]));
+// A receipt opens with the shop's own line or the generic one with its actor, each as the command varies it (row W7);
+// never rebuild the short. A rule the exchange set off may say more after it.
+function said(world: World, { id }: Command, d: Accepted, shop: string, generic: string) {
+  const [line] = d.narration ?? [];
+  const lines = [{ key: shop }, { key: generic, participants: { actor: world.body } }] as Text[];
+  const parts = (l: Text) => [l.key, l.participants ?? null];
+  return !!line && vary(world.cartridge, id, lines).some((l) => same(parts(line), parts(l)));
+}
 
 // An opted Buy quote or stock offer (row W11) depends on the count held then: check only its shape.
 function shopReceipt(
@@ -167,7 +175,7 @@ function shopReceipt(
       destination_id: destination,
     }) ||
     d.outcome !== outcome ||
-    !said(d.narration ?? [], shop[outcome], SAID[p.type], world.body)
+    !said(world, command, d, shop[outcome], SAID[p.type])
   )
     invalid();
   if (!acquiredOnce(world, command, d, moved, destination)) invalid();
@@ -321,7 +329,7 @@ function settle(
       const had = balances[o.entity_id];
       if (had !== undefined && had !== o.from) invalid();
       if (paid && (had === undefined || o.to < minimum || o.to > maximum)) invalid();
-      if (had !== undefined) balances[o.entity_id] = o.to; // a spawned one's purse is not followed
+      if (had !== undefined) balances[o.entity_id] = o.to; // none for a purse no new game made
     }
     if (paid) (due.shift(), i++);
   }
