@@ -17,3 +17,5 @@ Paraphrased from the working session. Design: [the open page](../design/build-op
 - The prologue stays out of this public repository.
 - **Paragraph breaks are kept** in speeches and descriptions, typed or pasted, wherever they are written in Build (later the
   same day, paraphrased).
+- **People who are not here fold.** Two or more on a room's page are one line in Build, which opens to each. This replaces
+  the 2026-11-23 ruling that every such line stays shown; the owner took the PM's recommendation and leaned the same way.

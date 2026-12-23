@@ -113,6 +113,13 @@ test('ghosts: what is placed here and not drawn, each with its reason; nothing d
     'variant:yard room.yard.night | only when: it is between 20:00 and 6:00',
     'action:dig actions.dig | only when: it is between 20:00 and 6:00',
   ]);
+  // Break: a hidden person's condition left out, so why says only where they are
+  const [thief] = ghosts(view([], [], []), CART, 'yard', IDS);
+  assert.deepEqual(thief!.when, {
+    op: 'fact_compare',
+    fact: ref('fact', 'saw_thief'),
+    equals: true,
+  });
 });
 
 // Breaks caught: a detail action offered on a board's notice still ghosted; a dialogue of someone not drawn

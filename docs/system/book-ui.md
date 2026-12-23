@@ -1331,14 +1331,6 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       (`<key in words>: <value>`, `unset` when it has none; what play set first, a value still at its default dim and marked so), each
       folded past five; a quest opens its file or Flow, a fact what sets and reads it. A
       heading with nothing under it shows `none`, never a bare heading.
-    - **Why** (6.2b): under a heading, each action and dialogue this room offers, as a button; none
-      offered is one plain line. A press asks why that one is or is not on offer now and shows the
-      answer under the buttons, its key as the heading, the pressed button marked selected: one
-      line per condition, `yes`, `no` or `depends on the target`, then its words, a nested
-      condition indented one step; a `no` line in the danger tone. Under the lines, `Full report`, a
-      toggle shown selected while open, folds the answer's whole report as indented JSON; a new answer
-      comes with it shut. A refused ask says why in the
-      danger tone. The answer holds only for the state it was asked on; any change drops it.
     - **Last step** (6.2b): what the last step did. Before the first step one plain line says to take
       one; past 400 steps one plain line says Step is off and to jump to a checkpoint, with no ask.
       Otherwise a heading `Step N` (with the step's command and outcome once told), the time the
@@ -1534,14 +1526,32 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     [room page anatomy](#room-page-anatomy)). On the room page, after the title and before the
     description, each person, item, description variant, detail action or way into a dialogue
     that this room holds and the page does not show is one line: `<words> · <reason>`, the reason
-    `hidden: until …`, `only when: …`, `not here now` or `not offered now`. They sit under the
-    fixed title (the seam's only room-level anchor), every ghost its own line (owner, 2026-11-23,
-    paraphrased: make every ghost line visible), each cut to one line with an ellipsis. Unwritten
+    `hidden until …`, `only when: …` (the condition in [the sentence](#author-mode-dev-only)'s words), `not here now` or
+    `not offered now`. They sit under the fixed title (the seam's only room-level anchor), each cut to one line, the
+    words giving way before the reason; a link in the words shows as its own word. Two or more people who are not here
+    are one line, `N people not here now: <names>`, which opens to each one's line (owner, 2026-12-22, paraphrased,
+    [record](../decisions/owner-decision-build-redesign-answers-2026-12-22.md); it replaces the 2026-11-23 ruling that
+    every ghost line be visible); one alone, and one a condition hides, keeps a line. Unwritten
     words read as the thing's key and field (`npc_1 short`), never `~` (ruling 9). The owner
-    accepts the trade-off: the fixed header grows by one touch target per ghost. A ghost's tap
-    opens its sheet (its person's, item's or room's, else its definition file's); a ghost with no
-    sheet is not pressable and its label does not say edit. Ghost lines are never in the log or
-    the save, and leaving Build removes them.
+    accepts the trade-off: the fixed header grows by one touch target per ghost. A press on the words
+    opens its sheet (its person's, item's or room's, else its definition file's); words with no
+    sheet are not pressable and their label does not say edit. A press on the reason opens *why* (next). Ghost lines are
+    never in the log or the save, and leaving Build removes them.
+  - **Why not** (slice 8; `whynot.tsx`, judged by `kernel/ts/play/now.ts` on the game the page runs, no server). Under the
+    ghost's line, on a reason's press; and in every form, `Would it happen now?` under a condition, shut until pressed
+    and absent where the playtest does not run that definition yet. It answers whether the **compiled** condition holds
+    *now*, its named conditions and patterns filled in: one line for each of its lines, `yes: …`, `no: …`, or `depends on
+    who it is about: …` where no target or event is chosen yet, then `Now: …`, what is so, where a yes or no does not
+    say it. At the top level each no and what it heads stand first. Only a no that keeps the whole from holding is in the
+    danger tone and has a way on: not one in a group that holds without it, nor one under a `not` round a group, where a
+    yes would be the wrong way.
+    - `Set now` gives the playtest what the line asks, a recorded step as every cheat is, which `Undo step` takes back: a
+      fact kept once for the player or the world, a level, an item, a status on the player. `Advance to H:00` for hours,
+      `Go there` for a person who is elsewhere. A refusal is said on the refusal line.
+    - Where no cheat can: `What sets it`, the fact's Trace; `Open`, the quest's file. Neither: no press (the sky, visits, a
+      pool, a door).
+    - A person or item on a ghost line first says where it is: `in <room>`, `<name> has it`, `the player has it`, `dead`,
+      or `not in the world now`, with `Go there`.
   - **Room lines** (Build only, audit F5.3, [PM ruling](../decisions/pm-decision-owner-delegated-2026-12-10.md);
     the Book never draws a room line outside Build). The sentence that names people or items (the
     presence sentence) stays whole: after it, each thing it links has its room line as a
