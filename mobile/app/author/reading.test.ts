@@ -253,7 +253,7 @@ test('Game state reads the room and each fact, finds one, and opens it', async (
   await pressed('errand: objectives complete');
   nodes(drawn())
     .find((n) => n.props?.accessibilityLabel === 'Search quests and facts')
-    .props.onChangeText('Door');
+    .props.onChangeText('Door_o'); // as its key, too (review N3)
   assert.deepEqual(labels(), ['door open: no (default)']);
   await pressed('door open: no (default)');
   assert.deepEqual(opens, ['def:quests/errand.json', 'trace:p@1:fact/door_open']);
