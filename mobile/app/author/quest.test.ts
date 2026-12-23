@@ -202,6 +202,15 @@ const type = (el: unknown, label: string, text: string) =>
   nodes(el)
     .find((n) => n.props?.accessibilityLabel === label)!
     .props.onChangeText(text);
+const LOFT = { ...hall, ref: at('room', 'loft'), key: 'loft', title: 'The Loft' };
+/** What rule the Add `label` writes, its box typed in first. */
+const rule = async (label: string, box?: string) => {
+  const draw = await page();
+  if (box) type(draw(), box, 'x');
+  await press(draw(), label);
+  const ops = posts.length ? wrote().at(-1) : [];
+  return Object.fromEntries(ops.map((o: any) => [o.path.join('.'), o.value]));
+};
 const wrote = () => posts.flatMap(([p, s]) => (p === '/change' ? [s.ops] : []));
 
 // Breaks: a quest still opening its plain form, or one kept in its area's one file a page it has no file for.
@@ -234,14 +243,15 @@ test('a typed ending makes the rule that brings it, in a room of its own area', 
   type(draw(), 'New ending', ' 9 lives ');
   await press(draw(), 'Add ending');
   assert.equal(posts.length, 0);
-  type(draw(), 'New ending', ' Ring Sold ');
+  assert.match(words(draw()), /Start the name with a letter/);
+  type(draw(), 'New ending', " Ring's Sold ");
   await press(draw(), 'Add ending');
   assert.equal(posts[0]![1].area, 'keep');
   const fields = Object.fromEntries(wrote()[0].map((o: any) => [o.path.join('.'), o.value]));
   assert.deepEqual(fields, {
     on: { event: 'entity_entered_room', room: 'hall' },
     when: { op: 'all', items: [active, has] },
-    steps: [{ op: 'quest.resolve', outcome: 'ring_sold', quest: 'ring' }],
+    steps: [{ op: 'quest.resolve', outcome: 'rings_sold', quest: 'ring' }],
   });
 });
 
@@ -273,6 +283,52 @@ test('a new ending waits for the goal, however the goal is met', async () => {
   const draw = await page();
   assert.ok(!labels(draw()).includes('Add ending'));
   assert.match(words(draw()), /completed: once the goal is met/);
+});
+
+// Breaks: a rule that starts the quest and one that ends it both set off by one move, which the engine refuses with the move,
+// so the room is shut for good: from the game's rules, or from two made before it compiles.
+test('no one move both starts and ends it', async () => {
+  known.rooms = [yard, hall, LOFT];
+  const start = await rule('＋ Add rule that starts it'); // `keep` ends it in the hall
+  assert.deepEqual(start.on, { event: 'entity_entered_room', room: 'loft' });
+  assert.deepEqual(start.steps, [{ op: 'quest.activate', quest: 'ring' }]);
+  for (const [add, box] of [
+    ['Add ending', 'New ending'],
+    ['Add way to fail', 'New way to fail'],
+  ])
+    assert.equal((await rule(add!, box)).on.room, 'hall');
+  known.rooms = [yard, LOFT];
+  const sent = posts.length;
+  await rule('Add way to fail', 'New way to fail');
+  assert.equal(posts.length, sent);
+  assert.match(words((await page())()), /Add a room first/);
+  game.reactions[at('reaction', 'begin')] = {
+    on: { event: 'entity_entered_room' },
+    steps: [{ op: 'quest.activate', quest }],
+  };
+  known.rooms = [yard, hall];
+  await rule('Add ending', 'New ending');
+  assert.equal(posts.length, sent, 'a rule for any room takes them all');
+});
+
+// Breaks: an ending whose rule leaves out what its parent asks for, or names it as the compiled game does.
+test('a new ending of a quest that extends another waits for the whole goal', async () => {
+  source = { extends: 'old_ring', name: SOURCE.name, objective: { evidence: 'current_state' } };
+  assert.deepEqual((await rule('Add ending', 'New ending')).when, {
+    op: 'all',
+    items: [active, has],
+  });
+  assert.match(words((await page())()), /Time limit: written in the quest it extends/);
+});
+
+// Breaks: an ending offered for a swap, which the engine ends itself; an offer by no one, which does not compile.
+test('an Add the compiler or the engine would refuse is not there', async () => {
+  known.nodes = known.nodes.filter((n) => n.kind !== 'npc');
+  delete (source as any).offer;
+  game.quests[RING].exchange = {};
+  const draw = await page();
+  assert.ok(!labels(draw()).some((l) => /Add ending|Add offer/.test(l)), labels(draw()).join());
+  assert.match(words(draw()), /add a person first/);
 });
 
 // Breaks: a new rule about its end that names no ending, which the schema refuses.

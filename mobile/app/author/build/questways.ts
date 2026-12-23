@@ -20,6 +20,17 @@ const canon = () => (given?.canon() ?? {}) as unknown as Record<string, Record<s
 /** Quest `ref` as compiled; none for one the game does not hold yet. */
 export const madeQuest = (ref: string) => canon().quests?.[ref];
 export const pathOf = (ref: string) => questPath(canon(), ref);
+/** The rooms whose entering sets off a rule of `ways`; every room, for a rule that waits for any. */
+export const entered = (ways: Way[]) =>
+  ways.flatMap(({ ref }) => {
+    const on = canon().reactions?.[ref]?.on as {
+      event: string;
+      room?: DefinitionRef;
+      npc?: object;
+    };
+    if (on?.event !== 'entity_entered_room' || on.npc) return [];
+    return on.room ? [on.room.key] : known.rooms.map((r) => r.key);
+  });
 const speaker = (talk: string) => {
   const npc = canon().dialogues?.[talk]?.npc as DefinitionRef | undefined;
   return npc ? nameOf(refString(npc)) : nameOf(talk);

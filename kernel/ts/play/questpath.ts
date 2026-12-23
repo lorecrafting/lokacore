@@ -80,6 +80,9 @@ export function questPath(c: Obj, ref: string): QuestPath | undefined {
   scenes(c, ref, path);
   const late = (q.deadline as Obj | undefined)?.outcome;
   if (late !== undefined) add(path.failures, late);
+  const begin = ((q.expedition as Obj | undefined)?.actions as Obj | undefined)?.start;
+  for (const [by] of made(c, 'actions'))
+    if (begin && by.endsWith(`/${begin}`)) path.starts.push({ ref: by });
   if (q.patrol || q.expedition) add(path.endings, 'completed'); // patrol/sequence.ts, expedition/sequence.ts
   return path;
 }

@@ -15,11 +15,11 @@ import { known } from './known.ts';
 import { addOne } from './mechanic.tsx';
 import { inherits, journal } from './questjournal.tsx';
 import { endRows, late, line, lined, playLine, walkthrough } from './questwalk.tsx';
-import { madeQuest, nameOf, pathOf, wayRows } from './questways.ts';
+import { entered, madeQuest, nameOf, pathOf, wayRows } from './questways.ts';
 import { calendar, dayOf } from './play.tsx';
 import { questCaption } from './order.ts';
 import { ordered } from './refs.ts';
-import { foot, refusal } from './roomedit.tsx';
+import { foot, refusal, tell } from './roomedit.tsx';
 import { act, sheets } from './sheet.tsx';
 import { referrers } from './thing.tsx';
 
@@ -43,6 +43,9 @@ const WORDS = {
   addFailing: 'Add way to fail',
   noEnding: 'Nothing ends it yet.',
   inherited: (field: string) => `${field}: written in the quest it extends. See Fields.`,
+  noRoom: 'Each room here already has a rule for this quest that would clash. Add a room first.',
+  badName: 'Start the name with a letter, and use only letters, numbers and spaces.',
+  noOfferer: 'To offer it, add a person first.',
   notYet: 'Not in the game yet: see Checks.',
   fields: 'Fields',
 };
@@ -65,12 +68,26 @@ const mayFail = (quest: string, { evidence }: Goal) =>
   evidence === 'post_activation_event'
     ? { op: 'any', items: [running(quest), running(quest, 'objectives_complete')] }
     : running(quest);
-/** A new rule with `step` for `quest`, once `when` holds. */
+/** Compiled references written as a source file does: by key. */
+const byKey = (v: unknown) =>
+  JSON.parse(JSON.stringify(v ?? null), (_, x) => (x?.cartridge_id && x.key) || x);
+const mine: { quest: string; starts: boolean; room: string }[] = []; // the rules made since the page loaded: the game may not hold them yet
+/** A new rule with `step` for `quest`, once `when` holds. It waits for someone to enter a room, which the author may change:
+ * one of the quest's own area where it has one, and none where it would start and end the quest in one move, which the
+ * engine refuses with the move. */
 function ruleThat(quest: string, area: string | null, step: Obj, when?: Obj) {
-  // it waits for someone to enter a room, of the quest's own area where it has one: the author picks what it waits for
-  const here = known.rooms.find((r) => r.key === known.here() && (!area || r.area === area));
-  const room = (here ?? known.rooms.find((r) => r.area === area))?.key;
-  const on = { event: 'entity_entered_room', ...(room && { room }) };
+  const starts = step.op === 'quest.activate';
+  const p = pathOf(refAt(quest));
+  const others = starts ? [...(p?.endings ?? []), ...(p?.failures ?? [])].flatMap((e) => e.by) : p?.starts; // prettier-ignore
+  const taken = [
+    ...entered(others ?? []),
+    ...mine.flatMap((m) => (m.quest === quest && m.starts !== starts ? [m.room] : [])),
+  ];
+  const free = known.rooms.filter((r) => (!area || r.area === area) && !taken.includes(r.key));
+  const room = (free.find((r) => r.key === known.here()) ?? free[0])?.key;
+  if (!room) return void tell(WORDS.noRoom);
+  mine.push({ quest, starts, room });
+  const on = { event: 'entity_entered_room', room };
   newRule(area, on, { ...(when && { when }), steps: [{ ...step, quest }] });
 }
 const KEY = /^[a-z][a-z0-9_]*$/; // an ending's key (the schema's)
@@ -88,8 +105,10 @@ function newEnding(
     const outcome = (drafts.get(box) ?? '')
       .trim()
       .toLowerCase()
+      .replace(/['’]/g, '')
       .replace(/[\s-]+/g, '_');
-    if (!KEY.test(outcome)) return;
+    if (!outcome) return;
+    if (!KEY.test(outcome)) return void tell(WORDS.badName);
     drafts.delete(box);
     ruleThat(quest, area, { op, outcome }, when);
   };
@@ -112,10 +131,10 @@ function newEnding(
 const OPEN = ['offer', 'deadline']; // a few fields that say it all
 /** A new offer: by whoever is on the page's room, else the first person its file may name, as one by no one does not compile. */
 function offered(file: string) {
-  const may = choices('npc', reachable(known.nodes, known.story, file));
-  const [npc] = ordered('npc', may, known.nodes, known.story, known.rooms, known.here()).keys;
-  return { label: { prose: '~' }, ...(npc && { target: { kind: 'npc', npc } }) };
+  const [npc] = ordered('npc', people(file), known.nodes, known.story, known.rooms, known.here()).keys; // prettier-ignore
+  return { label: { prose: '~' }, target: { kind: 'npc', npc } };
 }
+const people = (file: string) => choices('npc', reachable(known.nodes, known.story, file));
 /** What a new field starts as, where the least one would not compile; a limit: a day. */
 const SEEDS: Record<string, ((file: string) => Obj) | undefined> = {
   offer: offered,
@@ -127,6 +146,7 @@ function one(f: Form, k: string, label = '') {
   if (inherits(f, [k])) return line(WORDS.inherited(questCaption([k]) ?? k), k);
   if (Object.hasOwn(f.doc, k)) return deep(f, [k], OPEN.includes(k) ? 'open' : undefined);
   if (!label || !Object.hasOwn(f.props, k)) return null;
+  if (k === 'offer' && !people(f.at.file).length) return line(WORDS.noOfferer, k);
   const root = { as: 'object', props: f.props, required: f.need } as const;
   const seed = SEEDS[k];
   const at = seed ? { ...f.at, seed: () => seed(f.at.file) } : f.at;
@@ -169,7 +189,8 @@ function ends(key: string, f: Form): Parts {
   const p = pathOf(refAt(key));
   const area = areaOf(f.at.file);
   const made = madeQuest(refAt(key));
-  const goal = (f.doc.objective ?? made?.objective ?? {}) as Goal;
+  // one that extends another has its goal from both: only the compiled one is whole
+  const goal = ((f.doc.extends && byKey(made?.objective)) || f.doc.objective || {}) as Goal;
   const itself = ['patrol', 'expedition', 'exchange'].some((k) => (made ?? f.doc)[k]); // the engine ends these
   return [
     [

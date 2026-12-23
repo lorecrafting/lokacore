@@ -84,3 +84,10 @@ test('a dream begins and ends its quest', () => {
   assert.deepEqual(got.starts, [by]);
   assert.deepEqual(got.endings, [{ outcome: 'acknowledged', by: [by] }]);
 });
+
+// Breaks: an expedition said to have no start: the action its quest names begins it.
+test("an expedition's own action starts it", () => {
+  const { source: c, prefix: p } = fragment('protocol/fixtures/expedition_sampler_hash.json');
+  const got = questPath(c, `${p}:quest/night_walk`)!;
+  assert.deepEqual(got.starts, [{ ref: `${p}:action/begin_walk` }]);
+});
