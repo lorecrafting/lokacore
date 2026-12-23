@@ -34,3 +34,16 @@
 - Files run: `varied_line`, `riddle`, `branching_reload`, `hidden_skill`, `escort_repeat`, `c5_bleed`, `infirmary`, `scoped_facts`, `d10_knowledge`, `dialogue_cookbook`, `dialogue_end_talk_save`.
 - By reading only: the one-line proof, the compiler rule, and the search for other comparisons.
 - Not run: the whole authority suite (the author reports 672 pass), browser suites, a phone save.
+
+## Re-check of `1200a4e3d`
+
+Only tests and records changed since `77043b33c`. `varied_line.test.ts`: 5 pass. Each break was planted again.
+
+- **B1 closed:** with `wording` on `option.narration` only, "answered with a reply of its own" is red.
+- **N1 closed:** with any number of lines accepted, "bandaged" is red; the same for a riddle with a try limit (`riddle-receipt.ts:24`), "answered wrong" is red.
+- **N2 closed.** **N3 open** until the PR body gives the `/code-review` result.
+- The second reviewer's note: with any listed wording accepted for an answer, all three "answered" tests are red.
+- **N4 (nit, code this PR does not touch)** `mobile/authority/local-story/dialogue-receipt.ts:106`: the one line of a wrong answer to a riddle with no try limit has no test. With the count loosened, `varied_line` and seven riddle and dialogue files stay green, so a damaged receipt with a second line would be read.
+- CI had not run at this head (not pushed yet). Not run: the whole authority suite, browser suites, a phone save.
+
+Final verdict: **APPROVE**
