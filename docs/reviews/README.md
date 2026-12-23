@@ -10,6 +10,8 @@ of closed work are deleted once their lesson is folded, and linked by permalink
 Reviews before R2 live in the [legacy repository](https://github.com/lorecrafting/lokacore-v2-legacy)
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
+- [loka-kgd.225: a told line in another wording, second independent review](2026-12-22-varied-lines-second-review.md): **APPROVE**
+- [loka-kgd.225: told lines in other words, first independent review](2026-12-22-varied-lines-review.md): **CHANGES REQUIRED**
 - [loka-kgd.224: shop custody recovery, second independent review](2026-12-22-shop-custody-second-review.md): **APPROVE WITH NOTES**
 - [loka-kgd.224: shop recovery follows any cause, independent review](2026-12-22-shop-custody-review.md): **APPROVE**
 - [loka-hcnlh.184.8 part 2: the playtest's line and page, independent review](2026-12-22-playtest-page-review.md): **APPROVE**

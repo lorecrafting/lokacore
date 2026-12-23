@@ -1,5 +1,5 @@
-// The line an action tells may be any of its wordings (`alternates`, toolbox row W7), so what reads it back takes each,
-// and no other's (loka-kgd.225). Each is ordinary play on a release: told, then the save opened again.
+// The line an action tells may be any of its wordings (`alternates`, toolbox row W7), so what reads it back takes the
+// one its command picks, and no other (loka-kgd.225). Each is ordinary play on a release: told, then the save opened again.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { sampler } from '../../../kernel/ts/test/c5_bleed_fixture.ts';
@@ -23,7 +23,7 @@ function varied(
   key: string,
   change: (c: any) => void,
   play: (p: Play) => string,
-  lines = 1,
+  { lines = 1, alone = false } = {}, // how many it tells; whether no rule can add one
 ) {
   let others: string[] = [];
   const b = f.bundle((c) => {
@@ -60,16 +60,21 @@ function varied(
   assert.ok(others.includes(told()[0].key), `${told()[0].key} is another wording`);
   assert.ok(game.lastNarration(command as never), 'told as it is played');
   assert.ok(openGame(a.db, b, a.host).lastNarration(command as never), 'and once opened again');
-  a.db.runSync(
-    "UPDATE receipt SET response=json_set(response,'$.narration[0].key',?) WHERE command_id=?",
-    key,
-    command,
-  );
-  assert.throws(
-    () => game.lastNarration(command as never),
-    /malformed JSON/,
-    'not the wording it told',
-  );
+  const forged = (change: string, ...values: string[]) => {
+    const [{ response }] = [
+      a.db.getFirstSync<{ response: string }>(
+        'SELECT response FROM receipt WHERE command_id=?',
+        command,
+      )!,
+    ];
+    const at = 'WHERE command_id=?';
+    a.db.runSync(`UPDATE receipt SET response=${change} ${at}`, ...values, command);
+    assert.throws(() => game.lastNarration(command as never), /malformed JSON/, values.join());
+    a.db.runSync(`UPDATE receipt SET response=? ${at}`, response, command);
+  };
+  const unpicked = others.find((k) => k !== told()[0].key)!;
+  for (const other of [key, unpicked]) forged("json_set(response,'$.narration[0].key',?)", other);
+  if (alone) forged("json_insert(response,'$.narration[#]',json_object('key',?))", key);
 }
 
 /** Person `who` of `f` offers `choice` in talk `talk`, opening on it. */
@@ -107,7 +112,7 @@ test('eaten', () =>
       run('take', [id('item/loaf')]);
       return run('consume', [id('item/loaf')]);
     },
-    3, // its own, the status's, the rule's
+    { lines: 3 }, // its own, the status's, the rule's
   ));
 
 /** To the sphinx's riddle, answered `answer`. */
@@ -128,7 +133,22 @@ test('answered', () =>
         fact: sphinx.ref('fact', 'riddle_solved'),
       }),
     (p) => riddled(p, 'tide'),
-    2,
+    { lines: 2 },
+  ));
+
+// Breaks: a reply that varies by a condition too, told in another wording, read as no answer's.
+test('answered with a reply of its own', () =>
+  varied(
+    sphinx as unknown as Fixture,
+    'npc.sphinx.room',
+    (c) => {
+      const met = { op: 'quest_state', quest: sphinx.ref('quest', 'lantern'), state: 'active' };
+      c.dialogues[`${sphinx.prefix}:dialogue/riddle`].choices.answer.narration_variants = [
+        { when: met, description: 'npc.sphinx.room' },
+      ];
+      for (const at of [c.manifest.requires, c.lock]) at.capabilities.description_variant = 1;
+    },
+    (p) => riddled(p, 'tide'),
   ));
 
 // Breaks: a wrong answer's line in another wording read as no riddle's.
@@ -138,6 +158,7 @@ test('answered wrong', () =>
     'narration.riddle.wrong',
     () => {},
     (p) => riddled(p, 'diet'),
+    { alone: true },
   ));
 
 // Breaks: a bandage's line in another wording read as no bandage's.
@@ -182,4 +203,5 @@ test('bandaged', () =>
         effect_generation: p.view().bleeding.generation,
       });
     },
+    { alone: true },
   ));
