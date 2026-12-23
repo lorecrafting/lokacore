@@ -372,3 +372,44 @@ test('a cutscene’s words lead to it, and lines left unread are said', async ()
   await p.press('“The sun is late.”dawn');
   assert.deepEqual(p.opens, ['def:scenes/dawn.json']);
 });
+
+// Breaks (review of slice 10): a behaviour left out, or an area's page opened as a room's.
+test('areas and behaviours, which the graph does not hold, are listed and open their pages', async () => {
+  const from = { at: 'npc:nell', rule: '0', from: ['areas/mill/behaviours/greets.json'] };
+  const p = await panel(world({}, { homes: { [R('reaction', 'nell_0')]: from } }));
+  await p.press('Rules · 1');
+  await p.press('greets');
+  await p.type('mill');
+  await p.press('MillArea');
+  assert.deepEqual(p.opens, ['def:areas/mill/behaviours/greets.json', 'area:mill']);
+});
+
+// Breaks (review of slice 10): a thing written in its area's one file left out of the list.
+test('a thing written in an area’s one file opens that file', async () => {
+  const told = world({}, { bundled: { [R('quest', 'flour')]: 'areas/mill.json' } });
+  told.graph.nodes.push({ ref: R('quest', 'flour'), kind: 'quest' });
+  const p = await panel(told);
+  await p.type('flour');
+  await p.press('flourQuest');
+  assert.deepEqual(p.opens, ['def:areas/mill.json']);
+});
+
+// Breaks (review of slice 10): the words found kept as they were when typed, after a write changed them; or the row the
+// author chose lost when they are searched again.
+test('a change to the world is searched again', async () => {
+  let line = 'The oven is hot.';
+  const p = await panel(world(), { '/find?q=oven': () => [200, hits(['text.json:4', `"npc.nell.greeting": "${line}"`], ['npcs/rat_1.json:3', '"prose": "Behind the oven."'])] }); // prettier-ignore
+  await p.type('oven', 200);
+  assert.ok(p.said().includes('“The oven is hot.”'));
+  p.drawn();
+  await settle();
+  assert.equal(p.asked.filter((a) => a.startsWith('/find')).length, 1, 'once for each world');
+  p.field().onKeyPress({ nativeEvent: { key: 'ArrowDown' } });
+  line = 'The oven is cold.';
+  known.story = { ...known.story! };
+  p.drawn();
+  await settle();
+  assert.ok(p.said().includes('“The oven is cold.”'), p.said().join('|'));
+  p.field().onSubmitEditing();
+  assert.deepEqual(p.opens, ['npc:rat_1'], 'the row chosen, not the first');
+});

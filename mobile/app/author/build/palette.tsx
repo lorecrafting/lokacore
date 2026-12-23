@@ -63,10 +63,8 @@ function took(e: KeyboardEvent) {
   const k = e.key.toLowerCase();
   if (!hooks.state().on) return false;
   if (mod(e) && k === 'k') return (known.open('contents'), focusSearch(), true);
-  // a search kept while something else is edited: Esc there is that field's
-  const elsewhere = () => textField(e.target as HTMLElement) && !inSearch(e.target);
-  if (e.key === 'Escape')
-    return top() === 'contents' && !!sought() && !elsewhere() && (seek(''), true);
+  // only from its own field: a search kept while the author is elsewhere leaves Esc to what is there
+  if (e.key === 'Escape') return inSearch(e.target) && !!sought() && (seek(''), true);
   if (mod(e) && k === 'z' && !e.shiftKey)
     return !textField(e.target as HTMLElement) && hooks.undo();
   if (!mod(e) || k !== 'e') return false;

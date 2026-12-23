@@ -28,14 +28,19 @@ export const COMMANDS: Item[] = [
 
 /** A line /find answered with: its words, and the text key they are written under or the file they stand in. */
 export type Line = { words: string; key?: string; file?: string };
-const NAME = /^[\w./:@-]*$/; // a key, a path or a number: names a thing, and says nothing to the player
+const NAME = /^[a-z0-9_./:@-]*$/; // a key, a path or a number: names a thing, and says nothing to the player
+// a .scene's direction (scene_files.ex `line`): what is not a line of it spoken or an answer
+const DIRECTION = /^(npc|when|with|needs|then|gives|sets|quest|once|asked)(:|$)/;
 /** The words holding `q` among /find's hits: a text.json line's under its key, any other file's by its place; a line
  * holding `q` in a key or a reference only has none. */
 export function lines(hits: { at: string; text: string }[], q: string): Line[] {
   const has = (s: string) => s.toLowerCase().includes(q.trim().toLowerCase());
   return hits.flatMap(({ at, text }): Line[] => {
     const file = at.slice(0, at.lastIndexOf(':'));
-    if (/\.(scene|cut)$/.test(file)) return NAME.test(text) ? [] : [{ words: text, file }];
+    if (/\.(scene|cut)$/.test(file))
+      return NAME.test(text) || (file.endsWith('.scene') && DIRECTION.test(text))
+        ? []
+        : [{ words: text, file }];
     if (!file.endsWith('.json')) return []; // an index or a transcript: the player reads neither
     const said = (text.match(/"(?:[^"\\]|\\.)*"/g) ?? []).flatMap((s) => {
       try {

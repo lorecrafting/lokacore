@@ -149,8 +149,10 @@ test('Cmd-K puts the cursor in the search, Esc clears it; Cmd-E posts /open for 
   assert.equal(focused, 1, 'as soon as it is drawn');
   assert.equal(key('k', { metaKey: true }), true);
   assert.equal(focused, 2, 'and while it is');
+  assert.equal(key('Escape', { target: field as never }), false, 'nothing to clear');
   draw().onChangeText('hall');
-  // Breaks (review of slice 10): Esc in another field clearing the search, not cancelling the edit
+  // Breaks (review of slice 10): Esc in another field, or on the Book, clearing the search and stopped there
+  assert.equal(key('Escape'), false);
   assert.equal(key('Escape', { target: { tagName: 'TEXTAREA' } as never }), false);
   assert.equal(draw().value, 'hall');
   assert.equal(key('Escape', { target: field as never }), true, 'in the search itself');
@@ -199,4 +201,12 @@ test('New npcs makes an NPC', async () => {
     sent.slice(posts).find(([p]) => p === '/new'),
     ['/new', { kind: 'npcs', name: 'npc_1' }],
   );
+});
+
+// Breaks: with Build off, Cmd-K opening the panel, or Esc, Cmd-Z and Cmd-E taken from the Book.
+test("off Build, the keys are the Book's", () => {
+  nodes(build.Strip({ children: 'book' }))
+    .find((n) => n.type === 'Pressable')
+    .props.onPress(); // Build off
+  assert.equal(key('k', { metaKey: true }), false);
 });
