@@ -1,4 +1,4 @@
-// size: allow 545, the quest page: its cases share one compiled world and the page over it
+// size: allow 570, the quest page: its cases share one compiled world and the page over it
 // A quest's own page (author/build/quest.tsx, questwalk.tsx, questjournal.tsx, questways.ts; slice 9). What acts on a quest is
 // the kernel's to say (kernel/ts/test/questpath.test.ts); here, how the page says it, where a line leads and what an Add writes.
 import assert from 'node:assert/strict';
@@ -113,6 +113,7 @@ const yard = { ...hall, ref: at('room', 'yard'), key: 'yard', area: 'moor', titl
 
 let [posts, opens]: [[string, any][], string[]] = [[], []];
 let source: Record<string, unknown>;
+let shown: string; // the quest whose page it is
 let game: any; // the compiled one
 let played: { state: string; remaining?: number } | undefined;
 const settle = () => new Promise((r) => setTimeout(r, 5));
@@ -131,7 +132,7 @@ const api = async (path: string, sent?: any): Promise<[number, any]> => {
   return [200, { bytes: JSON.stringify(doc), sha256: 'S', kind }];
 };
 beforeEach(() => {
-  [posts, opens, side, played] = [[], [], '', undefined];
+  [posts, opens, side, played, shown] = [[], [], '', undefined, 'ring'];
   source = structuredClone(SOURCE);
   game = canon();
   opened.clear();
@@ -196,8 +197,8 @@ const press = async (el: unknown, label: string) => {
 /** The page once its file, words and schema are read. */
 const page = async () => {
   known.files = { ...known.files }; // a new /story: each file is read again
-  for (let i = 0; i < 4; i++) (sheets.quest.body('ring'), await settle());
-  return () => sheets.quest.body('ring');
+  for (let i = 0; i < 4; i++) (sheets.quest.body(shown), await settle());
+  return () => sheets.quest.body(shown);
 };
 const type = (el: unknown, label: string, text: string) =>
   nodes(el)
@@ -342,6 +343,30 @@ test('each new ending waits in a room of its own while there is one', async () =
     [await next('Add ending'), await next('Add way to fail'), await next('Add ending')],
     ['nook', 'well', 'hall'],
   );
+});
+
+// Breaks: the endings taking every room of a quest that nothing starts yet, so that Add rule that starts it is refused; or the
+// rules that start it, so that no ending can be added.
+test('the last free room is left for what the quest still lacks', async () => {
+  const START = '＋ Add rule that starts it';
+  const rooms = async (key: string, offer: unknown, ...adds: string[]) => {
+    shown = key; // a quest no other test makes rules for
+    game.quests[at('quest', key)] = { ...game.quests[RING], offer };
+    known.nodes = [...known.nodes, { kind: 'quest', ref: at('quest', key) }] as never;
+    known.files = { ...known.files, [at('quest', key)]: `areas/keep/quests/${key}.json` };
+    const got = [];
+    for (const add of adds)
+      got.push((await rule(add, add === START ? undefined : add.replace('Add', 'New'))).on.room);
+    return got;
+  };
+  known.rooms = [hall, LOFT];
+  const [end, fail] = ['Add ending', 'Add way to fail'];
+  assert.deepEqual(await rooms('lamp', undefined, end, fail, START), ['hall', 'hall', 'loft']);
+  assert.deepEqual(await rooms('bell', undefined, START, START, end), ['hall', 'hall', 'loft']);
+  const { offer } = game.quests[RING]; // starts it, so no room is kept
+  assert.deepEqual(await rooms('book', offer, end, fail), ['hall', 'loft']);
+  known.rooms = [hall];
+  assert.deepEqual(await rooms('coin', undefined, end, fail), ['hall', 'hall']); // the only room is no reason to refuse
 });
 
 // Breaks: an ending whose rule leaves out what its parent asks for, or names it as the compiled game does.
