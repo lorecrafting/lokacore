@@ -15,7 +15,7 @@ import { known } from './known.ts';
 import { addOne } from './mechanic.tsx';
 import { inherits, journal } from './questjournal.tsx';
 import { endRows, late, line, lined, playLine, walkthrough } from './questwalk.tsx';
-import { entered, madeQuest, nameOf, pathOf, wayRows } from './questways.ts';
+import { entered, inGame, madeQuest, nameOf, pathOf, wayRows } from './questways.ts';
 import { calendar, dayOf } from './play.tsx';
 import { ownCaption } from './captions.ts';
 import { ordered } from './refs.ts';
@@ -71,7 +71,7 @@ const mayFail = (quest: string, { evidence }: Goal) =>
 /** Compiled references written as a source file does: by key. */
 const byKey = (v: unknown) =>
   JSON.parse(JSON.stringify(v ?? null), (_, x) => (x?.cartridge_id && x.key) || x);
-const mine: { quest: string; starts: boolean; room: string }[] = []; // the rules made since the page loaded: the game may not hold them yet
+const mine: { quest: string; starts: boolean; room: string; rule: string }[] = []; // the rules made since the page loaded: the game may not hold them yet
 /** A new rule with `step` for `quest`, once `when` holds. It waits for someone to enter a room, which the author may change:
  * one of the quest's own area where it has one, and none where it would start and end the quest in one move, which the
  * engine refuses with the move. */
@@ -81,14 +81,16 @@ function ruleThat(quest: string, area: string | null, step: Obj, when?: Obj) {
   const others = starts ? [...(p?.endings ?? []), ...(p?.failures ?? [])].flatMap((e) => e.by) : p?.starts; // prettier-ignore
   const taken = [
     ...entered(others ?? []),
-    ...mine.flatMap((m) => (m.quest === quest && m.starts !== starts ? [m.room] : [])),
+    ...mine.flatMap((m) =>
+      m.quest === quest && m.starts !== starts && !inGame(m.rule) ? [m.room] : [],
+    ),
   ];
   const free = known.rooms.filter((r) => (!area || r.area === area) && !taken.includes(r.key));
   const room = (free.find((r) => r.key === known.here()) ?? free[0])?.key;
-  if (!room) return void tell(WORDS.noRoom);
-  mine.push({ quest, starts, room });
+  if (!room) return (tell(WORDS.noRoom), false);
   const on = { event: 'entity_entered_room', room };
-  newRule(area, on, { ...(when && { when }), steps: [{ ...step, quest }] });
+  const rule = newRule(area, on, { ...(when && { when }), steps: [{ ...step, quest }] });
+  return !!mine.push({ quest, starts, room, rule });
 }
 const KEY = /^[a-z][a-z0-9_]*$/; // an ending's key (the schema's)
 /** A typed ending, and the rule made that brings it. */
@@ -109,8 +111,7 @@ function newEnding(
       .replace(/[\s-]+/g, '_');
     if (!outcome) return;
     if (!KEY.test(outcome)) return void tell(WORDS.badName);
-    drafts.delete(box);
-    ruleThat(quest, area, { op, outcome }, when);
+    if (ruleThat(quest, area, { op, outcome }, when)) drafts.delete(box);
   };
   return lined(
     box,
@@ -146,11 +147,12 @@ function one(f: Form, k: string, label = '') {
   if (inherits(f, [k])) return line(WORDS.inherited(ownCaption('quests', [k]) ?? k), k);
   if (Object.hasOwn(f.doc, k)) return deep(f, [k], OPEN.includes(k) ? 'open' : undefined);
   if (!label || !Object.hasOwn(f.props, k)) return null;
-  if (k === 'offer' && !people(f.at.file).length) return line(WORDS.noOfferer, k);
   const root = { as: 'object', props: f.props, required: f.need } as const;
   const seed = SEEDS[k];
   const at = seed ? { ...f.at, seed: () => seed(f.at.file) } : f.at;
-  return lined(`add ${k}`, ...addOne(at, root, k, label));
+  const add = addOne(at, root, k, label);
+  if (add.length && k === 'offer' && !people(f.at.file).length) return line(WORDS.noOfferer, k);
+  return lined(`add ${k}`, ...add);
 }
 const outcomes = (of?: Ending[]) => of?.map((e) => e.outcome) ?? [];
 type Parts = [name: string, of: ReactNode][];
@@ -184,6 +186,8 @@ const answering = (quest: string, end?: Ending) =>
   end
     ? { event: 'quest_resolved', quest, outcome: end.outcome }
     : { event: 'quest_activated', quest };
+/** Whether what its parent asks for is still to be known: the game holds a child whole. */
+const unread = (f: Form, made?: object) => f.doc.extends !== undefined && !made;
 /** How it ends, what the journal says of it, and what follows. */
 function ends(key: string, f: Form): Parts {
   const p = pathOf(refAt(key));
@@ -198,7 +202,7 @@ function ends(key: string, f: Form): Parts {
       [
         p && !p.endings.length ? line(WORDS.noEnding, 'none') : null,
         listed(`${key} endings`, endRows(p?.endings ?? [])),
-        itself ? null : newEnding(key, area, 'quest.resolve', mayEnd(key, goal)),
+        itself || unread(f, made) ? null : newEnding(key, area, 'quest.resolve', mayEnd(key, goal)),
       ],
     ],
     [
@@ -206,7 +210,7 @@ function ends(key: string, f: Form): Parts {
       [
         listed(`${key} fails`, endRows(p?.failures ?? [], late(f.doc.deadline ?? made?.deadline))),
         one(f, 'deadline', WORDS.limit),
-        newEnding(key, area, 'quest.fail', mayFail(key, goal)),
+        unread(f, made) ? null : newEnding(key, area, 'quest.fail', mayFail(key, goal)),
         one(f, 'repeatable', WORDS.repeat),
       ],
     ],

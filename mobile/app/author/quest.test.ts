@@ -1,3 +1,4 @@
+// size: allow 530, the quest page: its cases share one compiled world and the page over it
 // A quest's own page (author/build/quest.tsx, questwalk.tsx, questjournal.tsx, questways.ts; slice 9). What acts on a quest is
 // the kernel's to say (kernel/ts/test/questpath.test.ts); here, how the page says it, where a line leads and what an Add writes.
 import assert from 'node:assert/strict';
@@ -301,14 +302,35 @@ test('no one move both starts and ends it', async () => {
   const sent = posts.length;
   await rule('Add way to fail', 'New way to fail');
   assert.equal(posts.length, sent);
-  assert.match(words((await page())()), /Add a room first/);
+  const draw = await page();
+  assert.match(words(draw()), /Add a room first/);
+  const box = nodes(draw()).find((n) => n.props?.accessibilityLabel === 'New way to fail')!;
+  assert.equal(box.props.defaultValue, 'x', 'what was typed is lost');
+  // once the game holds that rule, what it waits for there is what counts
+  const key = posts.find(([, s]) => s.kind === 'reactions')![1].name;
+  game.reactions[at('reaction', key)] = {
+    on: enters('yard'),
+    steps: [{ op: 'quest.activate', quest }],
+  };
+  assert.equal((await rule('Add way to fail', 'New way to fail')).on.room, 'loft');
+  // nor does it start where a rule fails it
+  game.reactions = {
+    [at('reaction', 'slip')]: {
+      on: enters('den'), // where no rule was made here, so only the game says it is taken
+      steps: [{ op: 'quest.fail', quest, outcome: 'fled' }],
+    },
+  } as never;
+  known.rooms = [{ ...hall, ref: at('room', 'den'), key: 'den' }];
+  const now = posts.length;
+  await rule('＋ Add rule that starts it');
+  assert.equal(posts.length, now, 'started where it fails');
   game.reactions[at('reaction', 'begin')] = {
     on: { event: 'entity_entered_room' },
     steps: [{ op: 'quest.activate', quest }],
   };
   known.rooms = [yard, hall];
   await rule('Add ending', 'New ending');
-  assert.equal(posts.length, sent, 'a rule for any room takes them all');
+  assert.equal(posts.length, now, 'a rule for any room takes them all');
 });
 
 // Breaks: an ending whose rule leaves out what its parent asks for, or names it as the compiled game does.
@@ -318,7 +340,15 @@ test('a new ending of a quest that extends another waits for the whole goal', as
     op: 'all',
     items: [active, has],
   });
-  assert.match(words((await page())()), /Time limit: written in the quest it extends/);
+  delete (source as any).objective;
+  assert.match(words((await page())()), /Goal: written in the quest it extends/);
+  delete game.quests[RING]; // not compiled yet: what its parent asks for is not known
+  known.made = { ring: FILE };
+  const draw = await page();
+  assert.ok(
+    !labels(draw()).some((l) => /Add ending|Add way to fail/.test(l)),
+    labels(draw()).join(),
+  );
 });
 
 // Breaks: an ending offered for a swap, which the engine ends itself; an offer by no one, which does not compile.
@@ -329,6 +359,13 @@ test('an Add the compiler or the engine would refuse is not there', async () => 
   const draw = await page();
   assert.ok(!labels(draw()).some((l) => /Add ending|Add offer/.test(l)), labels(draw()).join());
   assert.match(words(draw()), /add a person first/);
+  game.quests[RING].expedition = {};
+  source = { name: SOURCE.name, objective: { evidence: 'expedition' }, expedition: {} };
+  assert.doesNotMatch(
+    words((await page())()),
+    /add a person first/,
+    'an expedition takes no offer',
+  );
 });
 
 // Breaks: a new rule about its end that names no ending, which the schema refuses.

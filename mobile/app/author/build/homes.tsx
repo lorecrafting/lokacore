@@ -204,6 +204,7 @@ function make(
   const name = freeKey(kind === 'actions' ? 'action' : 'rule', node, known.nodes, taken);
   const file = `${area ? `areas/${area}/` : ''}${kind}/${name}.json`;
   void run(() => keptOpen(known.open, `def:${file}`, () => write(name)));
+  return name;
 }
 /** Adds a rule that waits for `on`; with `zone`, one for every room of that area. */
 export const addRule = (area: string | null, on: object, zone?: string) =>
@@ -214,7 +215,7 @@ export const addRule = (area: string | null, on: object, zone?: string) =>
     `rule ${JSON.stringify(on)}`,
   );
 
-/** Makes a rule that waits for `on`, its other fields as `rest` has them. */
+/** Makes a rule that waits for `on`, its other fields as `rest` has them; its key. */
 export const newRule = (area: string | null, on: object, rest: object) =>
   make('reactions', area, (name) => ed.rule(name, area, on, undefined, rest));
 
