@@ -201,13 +201,6 @@ test('open: a text key opens its definition, inline prose its words, in LOKA_EDI
   const none = await toScene({ trace: [rows[0]] });
   assert.equal(none.status, 400);
   assert.equal(await none.json(), 'Take a step in the Book first.');
-  // Break: the page gets no sentences, or the answer for the world before the last step.
-  // Step 1 accepts the lantern quest, so bram's policy holds only after that step.
-  const asked = await toScene({ trace: rows.slice(0, 2), dialogue: 'bram' });
-  assert.equal(asked.status, 200, await asked.clone().text());
-  assert.deepEqual(((await asked.json()) as { lines: unknown }).lines, [
-    { text: 'quest lantern is active', ok: true, depth: 0 },
-  ]);
   // Break: an artifact the kernel will not load reaches the explainer, not its own diagnostic
   writeFileSync(join(dir, 'bad.json'), '{"canonical":"{}","sha256":"x"}');
   const refused = serve(0, dir, join(dir, 'bad.json'));

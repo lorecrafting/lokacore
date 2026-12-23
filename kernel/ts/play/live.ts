@@ -30,7 +30,6 @@ import { storyRoute } from './story.ts';
 import { body, editing, elsewhere, foreign, type Hooks, json } from './editing.ts';
 import { openAt } from './prose.ts';
 import type { Changed } from './write.ts';
-import { sentences } from './why_words.ts';
 import { told } from './told.ts';
 import type { Timings } from './timings.ts';
 
@@ -116,9 +115,8 @@ export function lastRun(rows: string[]) {
   return []; // rows without a header are not a run
 }
 
-type Asked = { action?: string; dialogue?: string };
 // The explainer's report for the last step of `rows`' run, on the artifact the page runs.
-function explain(artifact: string, rows: string[], on: Asked) {
+function explain(artifact: string, rows: string[]) {
   const run = lastRun(rows);
   if (!run.length) throw new Error('no run in the trace');
   const dev = JSON.parse(readFileSync(artifact, 'utf8'));
@@ -131,21 +129,16 @@ function explain(artifact: string, rows: string[], on: Asked) {
     writeFileSync(path, `${run.join('\n')}\n`);
     const trace = replayRecords(path, sha256);
     if (!trace.entries.length) throw new Error('Take a step in the Book first.');
-    const report = why(loaded.cartridge as Cartridge, trace, trace.entries.length, {
-      ...on,
-      now: true,
-    });
-    const told = on.action !== undefined ? report.action : report.dialogue;
-    return { ...report, lines: sentences(told) };
+    return why(loaded.cartridge as Cartridge, trace, trace.entries.length);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
 }
 
-type Sent = Asked & { key?: string; words?: string; trace?: string[] };
+type Sent = { key?: string; words?: string; trace?: string[] };
 /** `POST /open {key, words}` opens the line's source in `LOKA_EDITOR` (default `code --goto`; a
- * command and its flags split on spaces, no shell) and answers `rel:line`; `POST /why {trace,
- * action?, dialogue?}` answers the explainer's report. Only the author's own page may post: a
+ * command and its flags split on spaces, no shell) and answers `rel:line`; `POST /why
+ * {trace}` answers the explainer's report. Only the author's own page may post: a
  * cross-site page's simple POST would carry its Origin and run the editor. */
 async function post(
   request: IncomingMessage,
@@ -169,11 +162,7 @@ async function post(
     return json(response, 200, at);
   }
   try {
-    return json(
-      response,
-      200,
-      explain(artifact, sent.trace ?? [], { action: sent.action, dialogue: sent.dialogue }),
-    );
+    return json(response, 200, explain(artifact, sent.trace ?? []));
   } catch (e) {
     return json(response, 400, (e as Error).message);
   }

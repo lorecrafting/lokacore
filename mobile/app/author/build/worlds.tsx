@@ -1,4 +1,4 @@
-// The Tools tab's Worlds (slice 6.3b): GET /world's list, a press
+// The World tab's Worlds (slice 6.3b): GET /world's list, a press
 // switches to that world, or a new one, blank or a copy of a listed one (POST /world, worlds.ts).
 // The watcher restarts on it, so the Book waits for /world to name it, then reloads holding nothing
 // of the world left: no place, pinned start, open sheet or Undo chip (journal ids restart). Typed words
@@ -24,7 +24,7 @@ export const WORDS = {
   samples: 'Samples',
 };
 type Worlds = { current: string; worlds: { name: string; title: string }[] };
-// the world left's keys (panel.tsx PLACE, tools.tsx START, Build.tsx KEPT, map.tsx PICKED, scene.tsx ROW)
+// the world left's keys (panel.tsx PLACE, play.tsx START, Build.tsx KEPT, map.tsx PICKED, scene.tsx ROW)
 const LEFT = [
   'loka-place',
   'loka.editor.start',

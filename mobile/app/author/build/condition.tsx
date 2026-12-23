@@ -16,6 +16,7 @@ import { id, opened, set, toggle, type At, type Obj, type Step } from './formwri
 import { acts, button, extending, leaf, line, PROSE, word, wordKey, WORDS } from './sentence.tsx'; // a cycle: read at render time only
 import { act } from './sheet.tsx';
 import { names, openOnly, verbs } from './sentencepick.tsx';
+import { askNow } from './whynot.tsx';
 
 type Whole = { at: At; path: Step[]; branches: Obj[]; root: Obj; put: (next: Obj) => unknown };
 
@@ -87,6 +88,7 @@ export function condition(at: At, path: Step[], branches: Obj[], value: unknown)
       {acts('add', [and, all.length ? or : null])}
       {pickAnd}
       {pickOr}
+      {askNow(at, path)}
     </View>
   );
 }

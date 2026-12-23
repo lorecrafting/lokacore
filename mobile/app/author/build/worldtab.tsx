@@ -1,6 +1,7 @@
 // The notebook's World tab (slices 6.1a-b; split from world.tsx): the root files, then
 // the populations, transports and barriers, each opening its def:<file> sheet, then the capabilities cartridge.json
 // lacks that this world's kinds need, each with its Turn on, and `All modules…` for the rest (audit F11.5).
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { blocked, INSTALLED } from '../../../../kernel/ts/play/allowed.ts';
 import { addable } from '../../../../kernel/ts/play/card.ts';
@@ -12,6 +13,9 @@ import { fileName } from './refs.ts';
 import { known } from './known.ts';
 import { ed, refusal, row, run } from './roomedit.tsx';
 import { act } from './sheet.tsx';
+import { opened, toggle } from './formwrite.ts';
+import { numberRows, WORDS as BALANCE } from './numbers.tsx';
+import { worldRows as otherWorlds, WORDS as WORLDS } from './worlds.tsx';
 
 export const WORDS = {
   tab: 'World',
@@ -55,6 +59,16 @@ const needed = (caps: object) => {
   ]);
 };
 
+/** Reports and the other worlds, each shut under its name; `body` is drawn, and asks, only while open. */
+function folded(name: string, body: () => ReactNode) {
+  const key = `world ${name}`;
+  return [
+    <View key={key} style={row}>
+      {act(name, () => toggle(key), opened.has(key), key)}
+    </View>,
+    opened.has(key) && body(),
+  ];
+}
 /** The World tab: each root file `read` finds, the story's world files, then the capabilities cartridge.json lacks. */
 export function worldRows(read: Read) {
   const cart = read('cartridge.json');
@@ -74,6 +88,8 @@ export function worldRows(read: Read) {
     <View key="caps" style={row}>
       {cart && modules(cart)}
     </View>,
+    ...folded(BALANCE.tab, () => numberRows(known.story?.hash)),
+    ...folded(WORLDS.tab, otherWorlds),
   ];
 }
 

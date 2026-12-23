@@ -1,4 +1,4 @@
-// The notebook's Tools readers (slice 6.2b): State, Why and Step.
+// The playtest page's readers (play.tsx; slice 8): Game state and Last step.
 // They read panel.tsx's state and trace (placeHooks) and ask the watcher's POST
 // /__author/why; none changes the game. Numbers is numbers.tsx, drawn with the line helpers here.
 import type { ReactNode } from 'react';
@@ -12,7 +12,6 @@ import {
   type Paired,
   type Report as Stepped,
 } from '../../../../kernel/ts/play/step.ts';
-import type { Row as Told } from '../../../../kernel/ts/play/why_words.ts';
 import { space, type } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
 import { clockWords, type shown } from '../shown.ts';
@@ -21,10 +20,13 @@ import { known } from './known.ts';
 import { inRow, row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 import { sheetOf } from './story.tsx';
+import { fieldOf } from './cheats.tsx';
+import { listed as folded, type Row } from './homes.tsx';
+import { oneName } from './refs.ts';
 
 // Placeholders: the owner writes the words.
 export const WORDS = {
-  tabs: ['State', 'Why', 'Step'],
+  tabs: ['Game state', 'Last step'],
   noBook: 'Game not loaded',
   room: 'Room',
   people: 'People',
@@ -34,13 +36,11 @@ export const WORDS = {
   statuses: 'Statuses',
   clock: 'Clock',
   choice: (prompt: string) => `Choice: ${prompt}`,
+  search: 'Search quests and facts',
   quests: 'Quests',
   facts: 'Facts',
   unset: 'unset',
   byDefault: ' (default)',
-  whyHere: 'Why, in this room',
-  noOffers: 'No actions or dialogues here.',
-  answer: (ok: Told['ok']) => (ok === 'depends' ? 'depends on the target' : ok ? 'yes' : 'no'),
   firstStep: 'Take a step in the game first.',
   offPast: (n: number) =>
     `Step is off past ${n} steps; jump to a checkpoint. The replay re-runs the whole path each step.`,
@@ -53,7 +53,6 @@ export const WORDS = {
   none: 'none',
   noneMatched: 'none matched',
   asking: 'Loading…',
-  full: 'Full report',
 };
 const BUDGET = 400; // steps: past this the replay's cost is the story
 const SLOW_MS = 2000; // a report slower than this says slow; it is not hidden
@@ -62,7 +61,7 @@ const SLOW_MS = 2000; // a report slower than this says slow; it is not hidden
 export type State = {
   hash: string;
   steps: readonly unknown[];
-  facts: { row: string; key: string; value?: unknown; set?: boolean }[];
+  facts: { row: string; id: string; key: string; value?: unknown; set?: boolean }[];
   shown: ReturnType<typeof shown>;
 };
 /** What placeHooks hands in for the readers: the state message and the game's trace. */
@@ -124,76 +123,49 @@ function stateRows({ shown, facts }: State) {
     head(WORDS.clock),
     { text: clockWords(shown.clock) },
     ...(shown.choice ? listed(WORDS.choice(shown.choice.prompt), shown.choice.options) : []),
-    ...listed(
-      WORDS.quests,
-      shown.quests.map((q) => `${q.quest} ${q.state}`),
-    ),
-    ...listed(
-      WORDS.facts,
-      facts.map(
-        (f) =>
-          `${f.key}: ${f.value === undefined ? WORDS.unset : `${JSON.stringify(f.value)}${f.set ? '' : WORDS.byDefault}`}`,
-      ),
-    ),
+    <View key="find" style={row}>
+      {fieldOf(typed)(WORDS.search, 'state')}
+    </View>,
+    ...questRows(shown.quests),
+    ...factRows(facts),
   ];
 }
-
-const toldLine = (l: Told) => ({
-  text: `${WORDS.answer(l.ok)}: ${l.text}`,
-  tone: l.ok === false ? ('danger' as const) : undefined,
-  depth: l.depth,
-});
-let why: { at: string; key: string; lines?: Told[]; report?: unknown; error?: string } | undefined;
-let full = false; // the Full report fold, open or shut
-/** The answer's whole report, folded under its lines. */
-const fullRows = (report: unknown) => [
-  <View key="full" style={row}>
-    {act(WORDS.full, () => ((full = !full), known.redraw()), full)}
-  </View>,
-  ...(full ? [{ text: JSON.stringify(report, null, 1) }] : []),
-];
-/** Why an action or dialogue of this room is or is not on offer now (kernel/ts/play/why.ts). */
-function whyRows(g: Reader, state: State) {
-  const at = JSON.stringify(state);
-  const told = why?.at === at ? why : undefined; // true of the world it was asked on, no other
-  const pick = (on: 'action' | 'dialogue') => (key: string) =>
-    act(
-      key,
-      () =>
-        void Promise.resolve()
-          .then(() => ask({ trace: g.game.trace(), [on]: key }))
-          .then(
-            (r) =>
-              r.ok
-                ? { at, key, lines: (r.told as { lines: Told[] }).lines, report: r.told }
-                : { at, key, error: String(r.told) },
-            (err: Error) => ({ at, key, error: err.message }),
-          )
-          .then((t) => ((why = t), (full = false), known.redraw())), // a new answer, its report shut
-      undefined,
-      `${on} ${key}`,
-      told?.key === key,
-    );
-  const { action, dialogue } = state.shown.offers;
-  return [
-    head(WORDS.whyHere),
-    action.length || dialogue.length ? (
-      <View key="offers" style={row}>
-        {[...action.map(pick('action')), ...dialogue.map(pick('dialogue'))]}
-      </View>
-    ) : (
-      dim(WORDS.noOffers)
-    ),
-    ...(told?.error ? [danger(told.error)] : []),
-    ...(told?.lines ? [head(told.key), ...told.lines.map(toldLine), ...fullRows(told.report)] : []),
-  ];
+const questRows = (quests: State['shown']['quests']) =>
+  sought(
+    WORDS.quests,
+    quests.map((q) => {
+      const ref = known.nodes.find((n) => n.kind === 'quest' && n.ref.endsWith(`/${q.quest}`))?.ref;
+      const name = ref ? oneName(ref, known.files, known.story, known.rooms) : q.quest;
+      const open = () => known.open(sheetOf(ref) ?? `flow:${ref}`);
+      return { key: `quest ${q.quest}`, words: `${name}: ${q.state.replaceAll('_', ' ')}`, open };
+    }),
+  );
+const factRows = (facts: State['facts']) =>
+  sought(
+    WORDS.facts,
+    facts
+      .toSorted((a, b) => Number(b.set ?? false) - Number(a.set ?? false)) // what play set comes first
+      .map((f) => ({
+        key: `fact ${f.row}`,
+        words: `${f.key.replaceAll('_', ' ')}: ${f.value === undefined ? WORDS.unset : `${typeof f.value === 'boolean' ? YES[String(f.value)] : f.value}${f.set ? '' : WORDS.byDefault}`}`,
+        open: () => known.open(`trace:${f.id}`), // what sets it and what reads it
+        dim: !f.set,
+      })),
+  );
+const YES: Record<string, string> = { true: 'yes', false: 'no' };
+const typed: Record<string, string> = {}; // the search's words
+/** `rows` that hold what the search says, folded when there are many; a row opens its home. */
+function sought(title: string, rows: Row[]) {
+  const asked = typed.state?.trim().toLowerCase().replaceAll('_', ' ') ?? ''; // a fact's key reads with spaces, its value may not
+  const hits = rows.filter((r) => r.words.toLowerCase().replaceAll('_', ' ').includes(asked));
+  return [head(title), ...(hits.length ? folded(`state ${title}`, hits) : [dim(WORDS.none)])];
 }
 
 let views: Paired = {};
 let report: { at: string; told?: Stepped; ms?: number; error?: string } | undefined;
 let asked = ''; // the step the report was asked for, once each
 const atOf = (s: State) => `${s.hash}:${s.steps.length}`;
-/** Folds the game's state into the before/after pair; tools.tsx `updated` calls it on every update. */
+/** Folds the game's state into the before/after pair; play.tsx `updated` calls it on every update. */
 export function stepped(g: Reader | undefined) {
   const s = g?.state();
   if (!s) return;
@@ -260,8 +232,6 @@ function stepRows(g: Reader, state: State) {
 export function readRows(tab: string, g: Reader | undefined) {
   const state = g?.state();
   if (!g || !state) return draw([dim(WORDS.noBook)]);
-  const [, whyTab, stepTab] = WORDS.tabs;
-  return draw(
-    tab === whyTab ? whyRows(g, state) : tab === stepTab ? stepRows(g, state) : stateRows(state),
-  );
+  const [, stepTab] = WORDS.tabs;
+  return draw(tab === stepTab ? stepRows(g, state) : stateRows(state));
 }

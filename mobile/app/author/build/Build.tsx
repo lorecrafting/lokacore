@@ -31,7 +31,7 @@ import { chip, ghostLines, seeWith, unsee, type Game } from './seeas.tsx';
 import { icons, sceneLine, titled } from './talk.tsx';
 import { after, still, under } from './here.tsx';
 import { CONTENTS, toContents } from './contents.tsx';
-import { startPinned, toolsWith, type Hooks as Tools, type Said } from './tools.tsx';
+import { playing, playWith, startPinned, type Hooks as Play, type Said } from './play.tsx';
 import { addWith, WORDS as ADD } from './add.tsx';
 import './generic.tsx'; // registers the def:<file> sheet
 import { MAP, mapSheet, unborn } from './map.tsx';
@@ -62,7 +62,7 @@ import {
 } from './strip.tsx';
 export { Sheet, sheets } from './sheet.tsx';
 export { drawn, unsee } from './seeas.tsx';
-export { updated } from './tools.tsx';
+export { updated } from './play.tsx';
 export { altClick } from './source.ts';
 export { api, start } from './page.ts';
 import { api as fetched, kept } from './page.ts';
@@ -92,14 +92,14 @@ export type Place = Game & {
   drop: () => void;
   back: () => void;
   startIn: (room: string) => void;
-} & NonNullable<ReturnType<Tools['game']>>; // the Tools tab's paths
+} & NonNullable<ReturnType<Play['game']>>; // the playtest page's paths
 let placed: Place | undefined;
 export const place = (p: Place) => void ((placed = p), seeWith(p, () => mapped()), startPinned(p));
 mapSheet({ go: (room) => placed?.startIn(room), here: (known.here = () => placed?.here()) });
 storySheet((room) => placed?.startIn(room));
 onSaved((ids, what) => wrote({ ids, what }));
 onWrite((hide) => undo && (hide ? ((undo = undefined), redrawStrip()) : forget())); // any other write (Recent's undo too) ends the chip
-toolsWith({ game: () => placed, hold, heard: () => heard });
+playWith({ game: () => placed, heard: () => heard });
 paletteWith({
   state: () => ({ ...builder, undoable: !!undo, placeholders: heard.placeholders ?? {} }),
   close: () => back('palette'),
@@ -241,8 +241,10 @@ const tabs = (ids: string[]) =>
     const tab = act(label, press, undefined, id, ids[0] === id, undefined, weight);
     return cloneElement(tab, tabRef(id) as object);
   });
-const add = (top?: string) =>
-  act(ADD.add, () => (top === 'add' ? back('add') : open('add')), top === 'add', ADD.add, undefined, undefined, 'tab'); // prettier-ignore
+const top = () => builder.sheets?.at(-1);
+const flip = (id: string) => (top() === id ? back(id) : open(id));
+const add = () =>
+  act(ADD.add, () => flip('add'), top() === 'add', ADD.add, undefined, undefined, 'tab');
 const scrolled = (id: string, y: number) => set({ ...builder, at: { ...builder.at, [id]: y } });
 /** The pane beside the page from WIDE. Narrowed, a place alone there gives the page back, its focus to its tab. */
 function useWide() {
@@ -259,6 +261,7 @@ function useWide() {
 function newsLine(style?: object) {
   const status = heard.held && heard.pending && !running() ? WORDS.held : busy(working());
   const told = [
+    builder.on && playing(top() === 'play', () => flip('play')),
     builder.on && lastGood(heard),
     chip(),
     (builder.on || status) && warn(status), // empty too: a live region is read only when it was there before
@@ -271,12 +274,7 @@ function newsLine(style?: object) {
  * Checks; Undo at the right end. */
 const bar = (spine: number | undefined, ids: string[], flip: () => void) => (
   <View style={spine ? WIDEBAR : BAR}>
-    {over(
-      spine,
-      buildSwitch(builder.on, flip),
-      builder.on && add(builder.sheets?.at(-1)),
-      spine && newsLine(BESIDE),
-    )}
+    {over(spine, buildSwitch(builder.on, flip), builder.on && add(), spine && newsLine(BESIDE))}
     {builder.on && tabs(ids)}
     {undo || !notBack
       ? undoing(undo && WORDS.undo(undo), () => void putBack(undo!))

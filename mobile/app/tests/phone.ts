@@ -228,7 +228,8 @@ test('a sheet covers the page, under the strip, and Back gives it back', LONG, a
   await p.getByRole('button', { name: 'About this room' }).tap();
   await p.getByRole('button', { name: 'Fields', exact: true }).tap();
   const { width, height } = p.viewportSize()!;
-  await until(async () => (await sheet().boundingBox())!.y < height / 8, 'risen'); // its slide
+  // its slide: up to the strip and the play line under it, a touch target each
+  await until(async () => (await sheet().boundingBox())!.y <= 2 * 44 + 2, 'risen');
   const at = (await sheet().boundingBox())!;
   assert.deepEqual([at.x, at.width, Math.round(at.y + at.height)], [0, width, height]);
   const tab = (await p.getByRole('button', { name: 'Map', exact: true }).first().boundingBox())!;

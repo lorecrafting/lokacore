@@ -60,7 +60,6 @@ let sending = 0; // writes not yet answered
 /** Build.tsx dims the Book under `Building…` from a write's press to its compile (F3.5). */
 export const working = () => compiling || sending > 0;
 export const compiled = () => void (compiling = false);
-
 /** Whether a call was cut off unanswered (a compile's reload), not refused, nor the server found stopped. */
 export const lost = (e: unknown) => e instanceof TypeError && e.message !== WORDS.down;
 
@@ -124,6 +123,7 @@ export const onSaved = (chip: (ids: number[], what: string) => void) => void (sa
 /** A gesture still writing, and the last refusal: Build's chip waits on the one and shows the other. */
 export const running = () => busy;
 export const refused = () => said;
+export const unsaid = () => void (said = ''); // what opens next is not what was refused
 
 /** Shows refusal `why`, nothing sent; one arriving while a gesture writes is kept, not dropped. */
 export const tell = (why: string) =>

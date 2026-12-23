@@ -5,11 +5,17 @@
 // any write, page change or live message ends it. Labels are placeholders, the owner's to replace.
 import { Text, View } from 'react-native';
 import type { GameSubscription } from '../../../packages/game-view/session.ts';
-import { ghosts, type Ghost } from '../../../../kernel/ts/play/ghosts.ts';
-import { space, type } from '../../book/tokens.ts';
+import { DARK, ghosts, NOT_HERE, type Ghost } from '../../../../kernel/ts/play/ghosts.ts';
+import { plain } from '../../../../kernel/ts/play/text.ts';
+import { size, space, type } from '../../book/tokens.ts';
+import { ink } from './build.ts';
 import { GHOST } from './fieldstyle.ts';
+import { opened, toggle } from './formwrite.ts';
 import { give, given, said, type Game } from './given.ts';
+import { names } from './sentencepick.tsx';
+import { refusal, unsaid } from './roomedit.tsx';
 import { act } from './sheet.tsx';
+import { goThere, whereWords, whyRows } from './whynot.tsx';
 import { unwritten } from '../prose_rules.ts';
 
 export type { Game };
@@ -18,6 +24,12 @@ const WORDS = {
   seeing: (when: string) => `Previewing: ${when} · Exit`,
   ghost: (words: string, reason: string, edit: boolean) =>
     `${words}, ${reason}${edit ? ', edit' : ''}`,
+  why: (reason: string, words: string) => `${reason}: why, ${words}`,
+  where: (is: string) => `Now: ${is}.`,
+  free: 'Nothing keeps it back but another conversation, or its place in one.',
+  dark: 'It is dark, or the player is blinded. A lit light shows what is only in the dark.',
+  idle: 'It has no condition. A cost, a wait or something it needs may keep it back.',
+  away: (all: string[]) => `${all.length} people not here now: ${all.join(', ')}`,
 };
 let redraw = () => {};
 let as: { base: string; ghost: Ghost; at: string } | undefined; // the drawn words' key, the variant, the place
@@ -32,7 +44,7 @@ function here(): Ghost[] {
   const room = given?.here();
   if (!given?.game || !room) return [];
   const { game, canon } = given;
-  return ghosts(game.view().view, canon(), room, game.entityIds());
+  return ghosts(game.view().view, canon(), room, game.entityIds(), names, game.world?.());
 }
 
 /** The key the Book draws for `key`: while Preview as is on, the variant's in place of the room's words. */
@@ -59,12 +71,7 @@ export function variantRows(room: string) {
   const { place } = given!.game.view().view;
   return shown.map((g, i) => (
     <View key={`as:${i}`} style={ROW}>
-      {ghostLine(
-        g,
-        () => {},
-        () => undefined,
-        WRAP,
-      )}
+      {ghostLine(g, WRAP)}
       {act(WORDS.see, () => see(place.description.key, g, place.id), undefined, `see:${i}`)}
     </View>
   ));
@@ -74,33 +81,130 @@ const see = (base: string, ghost: Ghost, at: string) => ((as = { base, ghost, at
 /** The strip's chip while Preview as is on: what is seen, and a press goes back to the page's words. */
 export const chip = () => (as ? act(WORDS.seeing(as.ghost.reason), unsee) : null);
 
-/** Under the room title, one line per ghost, each cut to one line (owner, 2026-11-23: every ghost
- * shown, not collapsed). */
-export const ghostLines = (open: Open, sheet: Sheet) =>
-  here().map((g) => ghostLine(g, open, sheet));
-function ghostLine(g: Ghost, open: Open, sheet: Sheet, wrap?: object) {
-  const id = sheet(g);
+/** A ghost's words, a link's as its own; unwritten, its key and field: `npc.<key>.room_line` is never `~` (ruling 9). */
+function wordsOf(g: Ghost) {
   const told = said(g.words);
-  const at = g.words.split('.'); // `npc.<key>.room_line`: ruling 9, never `~`
-  const words = unwritten(told) ? `${at[1]} ${at.at(-1)!.replace(/_/g, ' ')}` : told;
-  return line(
-    `${words} · ${g.reason}`,
-    WORDS.ghost(words, g.reason, !!id),
-    id ? () => open(id) : undefined,
-    wrap,
-  );
+  const at = g.words.split('.');
+  return unwritten(told) ? `${at[1]} ${at.at(-1)!.replace(/_/g, ' ')}` : plain(told);
 }
-const line = (shown: string, label: string, press?: () => void, wrap?: object) => (
+const AWAY = 'why away'; // the fold of the people not here
+const whyKey = (g: Ghost) => `why ${g.kind} ${g.ref} ${g.words}`;
+/** Under the room title, one line per ghost, each cut to one line; two or more people not here, one between them
+ * (owner, 2026-12-22, over 2026-11-23's one each), which opens to theirs. */
+export function ghostLines(open: Open, sheet: Sheet) {
+  const all = here();
+  const away = all.filter((g) => g.kind === 'npc' && g.reason === NOT_HERE);
+  const each = (g: Ghost) => [onPage(g, open, sheet), opened.has(whyKey(g)) && why(g)];
+  if (away.length < 2) return all.flatMap(each);
+  const label = WORDS.away(away.map(wordsOf));
+  const shown = opened.has(AWAY);
+  return [
+    part(label, label, () => toggle(AWAY), shown, GHOST, AWAY),
+    ...(shown ? away.flatMap(each) : []),
+    ...all.filter((g) => !away.includes(g)).flatMap(each),
+  ];
+}
+/** One press on a ghost's line, cut to one line; the title it stands in takes no part in it. */
+const part = (
+  shown: string,
+  label: string,
+  press: (() => void) | undefined,
+  expanded: boolean | undefined,
+  style: object,
+  key: string,
+) => (
   <Text
-    key={`ghost:${shown}`}
-    numberOfLines={wrap ? undefined : 1}
+    key={key}
+    numberOfLines={1}
     accessibilityRole={press ? 'button' : undefined}
     accessibilityLabel={label}
+    accessibilityState={expanded === undefined ? undefined : { expanded }}
     onPress={press && ((e) => (e.stopPropagation(), press()))}
-    style={{ ...GHOST, ...wrap }}
+    style={style}
   >
     {shown}
   </Text>
 );
+/** A ghost's line: its words, which open its sheet, then its reason, which opens why. */
+function onPage(g: Ghost, open: Open, sheet: Sheet) {
+  const [id, words, key] = [sheet(g), wordsOf(g), whyKey(g)];
+  const ask = given?.game.world ? () => (unsaid(), toggle(key)) : undefined;
+  return (
+    <View key={`ghost:${key}`} style={LINE}>
+      {part(
+        words,
+        WORDS.ghost(words, g.reason, !!id),
+        id ? () => open(id) : undefined,
+        undefined,
+        CUT,
+        'words',
+      )}
+      {part(
+        `· ${g.reason}`,
+        WORDS.why(g.reason, words),
+        ask,
+        ask && opened.has(key),
+        REASON,
+        'why',
+      )}
+    </View>
+  );
+}
+/** Under a ghost's line, why it is not shown: its conditions, else where it is. */
+function why(g: Ghost) {
+  const w = given?.game.world?.();
+  if (!w) return null;
+  const placed = g.kind === 'npc' || g.kind === 'item';
+  return (
+    <View
+      key={`open:${whyKey(g)}`}
+      {...({ onClick: (e: Event) => e.stopPropagation() } as object)} // a press here is not a Look at the room
+      style={UNDER}
+    >
+      {refusal()}
+      {placed && (
+        <View style={{ ...ROW, paddingHorizontal: 0, columnGap: space.md }}>
+          <Text style={SAID}>{WORDS.where(whereWords(w, g.ref))}</Text>
+          {goThere(w, g.ref, g.ref)}
+        </View>
+      )}
+      {g.when ? whyRows(g.when, g.about) : bare(g, placed)}
+    </View>
+  );
+}
+/** What keeps back a ghost with no condition of its own; a placed one's place has said it, but for the dark. */
+function bare(g: Ghost, placed: boolean) {
+  if (g.reason === DARK) return <Text style={SAID}>{WORDS.dark}</Text>;
+  return placed ? null : <Text style={SAID}>{g.kind === 'action' ? WORDS.idle : WORDS.free}</Text>;
+}
+function ghostLine(g: Ghost, wrap: object) {
+  const words = wordsOf(g);
+  return (
+    <Text
+      key={`ghost:${whyKey(g)}`}
+      accessibilityLabel={WORDS.ghost(words, g.reason, false)}
+      style={{ ...GHOST, ...wrap }}
+    >
+      {`${words} · ${g.reason}`}
+    </Text>
+  );
+}
+const LINE = { ...GHOST, display: 'flex', flexDirection: 'row' } as const; // mutate-skip: style
+const SAID = { ...type.small, color: ink('fg'), textAlign: 'left' } as const; // mutate-skip: style
+const CUT = {
+  ...type.small,
+  color: ink('dim'),
+  lineHeight: GHOST.lineHeight,
+  minWidth: size.touch,
+  textAlign: 'left',
+  flexShrink: 99, // the words give way before the reason, which is what a press asks about
+} as const; // mutate-skip: style
+const REASON = { ...CUT, flexShrink: 1, marginLeft: space.xs } as const; // mutate-skip: style
+const UNDER = {
+  display: 'flex',
+  alignItems: 'flex-start',
+  paddingLeft: space.lg,
+  paddingBottom: space.sm,
+} as const; // mutate-skip: style
 const ROW = { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md } as const;
 const WRAP = { flex: 1, lineHeight: type.small.lineHeight, paddingVertical: space.sm }; // mutate-skip: style

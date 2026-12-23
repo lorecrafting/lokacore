@@ -18,13 +18,12 @@ import { act, rare, sheets, tabbed } from './sheet.tsx';
 import { load } from './generic.tsx';
 import { goTo, storyRows } from './story.tsx';
 import { WORDS as WORLD, worldRows } from './worldtab.tsx';
-import { WORDS as TOOLS, toolRows } from './tools.tsx';
 import { findRows } from './find.tsx';
 import { WORDS as RECENT, recentRows } from './recent.tsx';
 
 const WORDS = {
   contents: 'Project',
-  tabs: ['Contents', 'Story', WORLD.tab, RECENT.tab, TOOLS.tab],
+  tabs: ['Contents', 'Story', WORLD.tab, RECENT.tab],
   new: (kind: string) => `New ${kind}`,
   more: (n: number) => `More kinds (${n})`,
   fewer: 'Fewer kinds',
@@ -88,11 +87,9 @@ sheets.contents = {
       ? storyRows()
       : tab === WORLD.tab
         ? worldRows(load)
-        : tab === TOOLS.tab
-          ? toolRows()
-          : tab === RECENT.tab
-            ? recentRows()
-            : [...findRows(), ...kinds()]),
+        : tab === RECENT.tab
+          ? recentRows()
+          : [...findRows(), ...kinds()]),
   ],
 };
 /** Contents' groups (audit F11.4, loka-hcnlh.137): every New kind in one, by what the author is making. */

@@ -42,7 +42,7 @@ export const IF: Record<string, [Pattern, Pattern]> = {
     'the player has been in {room} {at_least} or more',
     'the player has been in {room} fewer than {at_least}',
   ],
-  light_off: ['it is dark here', 'it is light here'],
+  light_off: ['the player holds no lit light', 'the player holds a lit light'],
   quest_state: ['{quest} is {state}', '{quest} is not {state}'],
   fact_compare: [`{fact}${WHOSE} is {equals}`, `{fact}${WHOSE} is not {equals}`],
   fact_at_least: [`{fact}${WHOSE} is {at_least} or more`, `{fact}${WHOSE} is below {at_least}`],

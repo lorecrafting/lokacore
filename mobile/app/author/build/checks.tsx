@@ -11,7 +11,7 @@ import { fileName, lineName } from './refs.ts';
 import { known } from './known.ts';
 import { unwritten } from '../prose_rules.ts';
 import { act, rare } from './sheet.tsx';
-import type { Said } from './tools.tsx';
+import type { Said } from './play.tsx';
 
 const WORDS = {
   nothing: 'Nothing to check.',
