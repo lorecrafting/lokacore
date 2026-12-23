@@ -8,7 +8,7 @@ import { size, type } from '../../book/tokens.ts';
 import type { Cheat, Step } from '../place.ts';
 import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { inRow, refusal, row, run, tell } from './roomedit.tsx';
 import { numberRows, WORDS as NUMBERS } from './numbers.tsx';
 import { readRows, stepped, WORDS as READING, type Reader } from './reading.tsx';

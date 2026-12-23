@@ -5,7 +5,7 @@
 import { Text, View } from 'react-native';
 import { ink } from './build.ts';
 import { fileName } from './refs.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { inRow, io, refusal, row, run } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 

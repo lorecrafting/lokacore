@@ -22,6 +22,22 @@ defmodule Loka.ContentStartersFreshTest do
     assert {:ok, _, _} = Loka.Content.compile(dir)
   end
 
+  # Breaks (loka-hcnlh.184.7): a rule or action made in a room landing in the world's first one, or a rule
+  # asking for an item before a blank world can hold one.
+  test "a rule and an action are made in the room they are given", %{tmp_dir: tmp} do
+    dir = cartridge(tmp)
+    {:ok, _} = Starters.write(dir, "rooms", "hall", {"start", "north"})
+    {:ok, _} = Starters.write(dir, "reactions", "one", "hall")
+    {:ok, _} = Starters.write(dir, "actions", "two", "hall")
+
+    assert read(dir, "reactions/one.json")["on"] ==
+             %{"event" => "entity_entered_room", "room" => "hall"}
+
+    assert read(dir, "actions/two.json")["target"]["room"] == "hall"
+    assert Map.has_key?(read(dir, "rooms/hall.json")["details"], "two")
+    assert {:ok, _, _} = Loka.Content.compile(dir)
+  end
+
   # Breaks (loka-hcnlh.136): a cutscene not playing on entering the room Build sends, an unknown
   # room written, or a second scene on one room's entry (DUPLICATE_DEFINITION) instead of its own quest.
   test "a cutscene plays on entering the room it is made in, else its own quest", %{tmp_dir: tmp} do

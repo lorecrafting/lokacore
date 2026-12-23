@@ -17,7 +17,7 @@ const { stand } = await import('./build/conversation.tsx');
 const { after, still, under } = await import('./build/here.tsx');
 const { arrive, ask } = await import('./build/arrive.ts');
 const { ways } = await import('./build/ways.tsx');
-const { known } = await import('./build/room.tsx');
+const { known } = await import('./build/known.ts');
 const { run, wire } = await import('./build/roomedit.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 const { give } = await import('./build/given.ts');
@@ -61,7 +61,11 @@ const press = async (label: string) => {
   named(under(), label)!.props.onPress();
   await settle();
 };
-const labels = () => buttons(under()).map(words);
+const ROOM = ['Add rule', 'Add action', 'About this room']; // what stands under Add (homes.test.ts)
+const labels = () =>
+  buttons(under())
+    .map(words)
+    .filter((w) => !ROOM.includes(w));
 const OPEN = 'loka-build-way';
 
 beforeEach(() => {

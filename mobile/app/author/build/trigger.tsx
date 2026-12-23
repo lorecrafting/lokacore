@@ -15,7 +15,7 @@ import { space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { INPUT } from './form.tsx';
 import { BUSY, drafts, id, keep, ops, send, type At, type Step } from './formwrite.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { row, tell } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 

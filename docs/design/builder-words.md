@@ -94,9 +94,14 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 
 ## Added
 
+- `homes.tsx`, `about.tsx`, `area.tsx` (loka-hcnlh.184.7): `Rules and actions here`, `Add rule`, `Add action`, `All N`, `Show fewer`;
+  a line's `… · in every room of <area>`, `… · from <behaviour>`, `Action:`, `Spawns:`, `Restock:`, `Transport:`, `Detail:`;
+  `This rule changes the game and tells the player nothing.` with `Quiet`; `About this room`, `Area: <area>`; an area's
+  `Rooms`, `Rules`, `People`, `Items`, `Quests`, `It runs in every room of the area.` `Description` stands for `description`
+  on a room's page. Rule: [Book UI, a room's own page](../system/book-ui.md#author-mode-dev-only).
 - `here.tsx` (loka-hcnlh.184.4): `Add a person or item`, its `Person` and `Item`, `Add…` (the own page with every part shut),
   `Close`, `<key> is not in the game yet: see Checks.` `thing.tsx`, `parts.ts`: a part's line is its name and what it holds, `Placement: <where>` (`by its spawns`, `none`),
-  `Conversations: N`, `Schedule: N rooms`, `Shop: N items`, `Services: N`, `Combat`, `Variants: N`, `Container`, `Vessel`, `Edible`,
+  `Conversations: N`, `Restock: N`, `Rules: N`, `Schedule: N rooms`, `Shop: N items`, `Services: N`, `Combat`, `Variants: N`, `Container`, `Vessel`, `Edible`,
   `Readable`, `Weapon`, `Worn`, `Light`, `Barrier`. `Written in another file: see Fields.` stands for a part the parent
   writes. Rule: [Book UI, people and things in place](../system/book-ui.md#author-mode-dev-only).
 

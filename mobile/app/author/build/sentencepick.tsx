@@ -32,7 +32,7 @@ import {
   type Step,
 } from './formwrite.ts';
 import { nameOf, oneName } from './refs.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 import { wordKey, type Leaf } from './sentence.tsx'; // a cycle: read at render time only

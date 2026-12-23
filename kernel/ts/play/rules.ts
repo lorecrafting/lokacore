@@ -62,6 +62,15 @@ export function offered(b: { properties?: { op?: { const?: unknown } } }, kind: 
   return !ctx || !Object.hasOwn(STEP_CONTEXTS, op) || where.includes(ctx);
 }
 
+const WRITES = 'status.apply status.cure fact.assign fact.adjust fact.stamp resource.adjust'.split(
+  ' ',
+);
+/** Whether rule `r` changes something, tells the player nothing and is not marked `silent` (content/lint.ex `file`). */
+export function mute(r: { steps?: { op?: string }[]; silent?: boolean }) {
+  const ops = Array.isArray(r.steps) ? r.steps.map((s) => s?.op ?? '') : [];
+  return r.silent !== true && ops.some((o) => WRITES.includes(o)) && !ops.includes('narrate');
+}
+
 /** Whether a rule that runs later (its `after`, or a `wait` before the step) may take step `op`, or its `field`
  * (content/waits.ex). */
 export const waits = (op: string, field = '') =>

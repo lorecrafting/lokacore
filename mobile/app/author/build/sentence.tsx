@@ -10,7 +10,7 @@ import { size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { aiming, field } from './form.tsx';
 import { aim, drop, id, opened, set, type At, type Obj, type Step } from './formwrite.ts';
-import { caption, RULE, TALK } from './order.ts';
+import { caption, ROOM, RULE, TALK } from './order.ts';
 import { row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 import { condition } from './condition.tsx'; // a cycle: read at render time only
@@ -83,9 +83,11 @@ export function headed(at: At, path: Step[], s: Shape, value: unknown) {
       ? RULE
       : talk
         ? TALK
-        : {};
+        : at.kind === 'rooms' && path.length === (at.entry ?? 0) + 1
+          ? ROOM
+          : {};
   const said = own[String(path.at(-1))];
-  return { told, name: said ?? caption(path, value), plain: talk && !!said }; // `plain`: its caption says it all
+  return { told, name: said ?? caption(path, value), plain: (talk || own === ROOM) && !!said }; // `plain`: its caption says it all
 }
 
 /** What a line needs to be drawn and changed. */

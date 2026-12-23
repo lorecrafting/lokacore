@@ -499,79 +499,49 @@ test('the keep-my-place notice offers its three ways back', async () => {
   }
 });
 
-// Breaks: the pencil missing from the room's own title, on another room's or a non-title line, a
-// press (or Enter, Space) opening no Room sheet, another key opening one, its press also looking,
-// no redraw when the map comes, an unwritten title or exit showing `~` (ruling 9), or a person's
-// name pencil keyed by the words drawn (two names in the same words: one gets the other's sheet),
-// a new person's `~` name under a `~` room title opening the Room sheet, or a room's title in a
-// person's name words opening the person's (loka-hcnlh.101).
-test("the room title's pencil opens its Room sheet: summary and exits", async () => {
-  map = [
-    { key: 'loft', area: 'mill', title: 'Loft', file: 'L', exits: [{ dir: 'down', to: 'cellar' }] },
-    { key: 'cellar', area: null, title: '~', exits: [] },
-  ];
+// Breaks: the room's own title not written in place, another room's or a non-title line taken for it, its heading lost,
+// an unwritten one drawn as `~` (ruling 9) or taken for a new person's `~` name, a person's name pencil keyed by the
+// words drawn (two names in the same words: one gets the other's page), or no redraw when the map comes.
+test("the room's title is written in place; a person's name has a pencil", async () => {
+  const LOFT = 's@1:room/loft';
+  const loft = { ref: LOFT, key: 'loft', area: 'mill', title: 'Loft', file: 'L', exits: [] };
+  map = [loft, { ref: 's@1:room/cellar', key: 'cellar', area: null, title: '~', exits: [] }];
+  const rooms = {
+    [LOFT]: { name: 'room.loft.title' },
+    's@1:room/cellar': { name: 'room.cellar.title' },
+  };
   let here = 'loft';
-  build.place({
-    place: () => ({ steps: [] }),
-    here: () => here,
-    drop() {},
-    back() {},
-    startIn() {},
-  });
+  const place = { place: () => ({ steps: [] }), here: () => here, canon: () => ({ rooms }) };
+  build.place({ ...place, drop() {}, back() {}, startIn() {} } as never);
   let redrawn = 0;
   build.install({ seen, said, redraw: () => redrawn++, api });
   await tick();
-  assert.equal(redrawn, 1, 'the map came: the Book draws its pencil');
-  const pencils = (drawn: any[]) =>
-    drawn.filter((n) => n.props?.accessibilityLabel?.startsWith('Edit '));
-  const pencil = (drawn: any[]) => pencils(drawn)[0];
-  const pen = pencil(page('A low loft.'));
-  assert.equal(pen.props.accessibilityLabel, 'Edit Loft');
-  assert.equal(pencils(page('Loft')).length, 1, 'a description in the title words has a pencil');
-  const dialog = () =>
-    nodes(build.Strip({ children: 'book' })).find((n) => n.props?.role === 'dialog');
-  const key = (k: string) =>
-    pen.props.onKeyDown({ key: k, preventDefault() {}, stopPropagation() {} });
-  key('a');
-  assert.equal(dialog(), undefined, 'another key opens no sheet');
-  for (const k of ['Enter', ' ']) {
-    key(k);
-    nodes(dialog())
-      .find((n) => n.props?.accessibilityLabel?.startsWith('Back to '))
-      .props.onPress();
-  }
-  let looked = true;
-  pen.props.onPress({ stopPropagation: () => (looked = false) });
-  assert.equal(looked, false, "the pencil's press also looks");
-  (dialog(), await tick()); // the sheet's rows come with its file
-  const words = nodes(dialog())
-    .map((n) => n.props?.children)
-    .filter((c) => typeof c === 'string');
-  const at = words.indexOf('1 exit') - 1; // the title, then the summary, above the edits
-  assert.deepEqual(words.slice(at, at + 3), ['Loft', '1 exit', 'down → cellar']);
-  assert.equal(words.includes('L'), true, "the sheet's foot names the room's file");
+  assert.equal(redrawn, 1, 'the map came: the Book draws its title');
+  const all = (shown: any) =>
+    nodes(
+      [seamLine({ accessibilityRole: 'header', children: shown } as any)].map((p) => ({
+        type: 'Text',
+        props: p,
+      })),
+    );
+  const press = (shown: any) =>
+    all(shown).find((n) => n.props?.accessibilityLabel?.endsWith(', edit'));
+  assert.equal(press('Loft').props.accessibilityLabel, 'Loft, edit');
+  assert.equal(all('Loft')[0].props.accessibilityRole, 'header', 'still a heading');
+  assert.equal(press('Cellar'), undefined, "another room's title");
   here = 'cellar';
-  const drawn = page('A low loft.', '~');
-  assert.equal(pencil(drawn).props.accessibilityLabel, 'Edit cellar');
-  const title = drawn.find((n) => n.props?.accessibilityRole === 'header');
-  assert.equal(title.props.children[0].props.children, 'title', 'a `~` title drawn');
-  assert.equal(pencil(page('A low loft.', 'Loft')), undefined, "another room's title");
-  const header = (shown: string) =>
-    pencil(nodes(seamLine({ accessibilityRole: 'header', children: shown } as any).children));
-  const hen = (k: string) => (said.set(k, 'Hen'), header('Hen')); // words no key was bound to
+  assert.equal(press('~').props.accessibilityLabel, 'Unwritten title, edit');
+  const pencil = (shown: any) =>
+    all(shown).find((n) => n.props?.accessibilityLabel?.startsWith('Edit '));
+  const hen = (k: string) => (said.set(k, 'Hen'), pencil('Hen')); // words no key was bound to
   assert.equal(hen('npc.hen.name').props.accessibilityLabel, 'Edit hen');
   assert.equal(hen('item.hen.name'), undefined, 'two names in the same words: no pencil');
-  here = 'loft';
-  said.set('npc.miller.name', 'Loft'); // a person named as the room is titled
-  seen.clear(); // a new page (nextPage): the 'Loft' description above shared these words
-  assert.equal(pencil(page('', 'Loft')).props.accessibilityLabel, 'Edit Loft', "the room's title");
-  said.delete('npc.miller.name');
   said.set('npc.wren.name', '~'); // a new person's unwritten name under an unwritten room title
   const wren = tagged('npc.wren.name', '~');
   bind(seen, wren, 'npc.wren.name');
-  const named = nodes(seamLine({ accessibilityRole: 'header', children: wren } as any).children);
-  assert.equal(pencil(named).props.accessibilityLabel, 'Edit wren', "the person's, not the room's");
+  assert.equal(pencil(wren).props.accessibilityLabel, 'Edit wren', "the person's, not the room's");
   said.delete('npc.wren.name');
+  here = '';
   build.install({ seen, said, redraw() {}, api }); // the stored state: no sheet open
 });
 

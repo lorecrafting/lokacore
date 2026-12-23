@@ -7,6 +7,7 @@ import type { At, MapRoom } from './map.ts';
 import { freeKey, NAMED, nodeOf } from './keys.ts';
 export { childKey, freeKey, NAMED, nodeOf } from './keys.ts';
 import { shop, type Shop } from './shopedit.ts';
+import { here, rule } from './homeedit.ts';
 import { line, talk, type After } from './talkedit.ts';
 import { addBeat, addPart, bind, dropBeat, dropPart, titleBeat, titlePart } from './outlineedit.ts';
 
@@ -257,7 +258,7 @@ async function gesture<T>(io: Io, done: Done[], steps: (s: Run) => Promise<T>) {
 }
 
 /** The map's gestures over the caller's routes, and an undo of the last whole gesture. */
-// size: allow 55, a flat table: one line per gesture the builder's sheets run
+// size: allow 60, a flat table: one line per gesture the builder's sheets run
 export function editor(io: Io) {
   const done: Done[] = []; // each gesture's journal ids and files, oldest first
   const run = <T>(steps: (s: Run) => Promise<T>) => gesture(io, done, steps);
@@ -295,6 +296,11 @@ export function editor(io: Io) {
     talk: (npc: string, name: string) => run((s) => talk(s, npc, name)),
     /** A new line of a conversation, after the answer that leads to it; resolves its file. */
     line: (after: After, name: string) => run((s) => line(s, after, name)),
+    /** Rules and actions here: a rule that waits for `on` (for every room of `zone`), or one of room `r`'s own. */
+    rule: (name: string, area: string | null, on: object, zone?: string) =>
+      run((s) => rule(s, name, area, on, zone)),
+    here: (kind: 'reactions' | 'actions', name: string, r: MapRoom) =>
+      run((s) => here(s, kind, name, r)),
     /** Shop (the Person sheet): the coin and ware it lacks, then the shop. */
     shop: (of: Shop) => run((s) => shop(s, of)),
     call: (route: string, sent: object) => run((s) => s.call(route, sent)), // one route, one gesture

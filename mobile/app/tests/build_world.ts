@@ -86,7 +86,7 @@ test('a blank world is made and opened from Build', LONG, async () => {
     () => has('rooms/start.json'),
     'the world',
   );
-  await button('Edit start').waitFor({ timeout: 60_000 }); // its one room, Build still on
+  await button('Unwritten name, edit').waitFor({ timeout: 60_000 }); // its one room, Build still on
 });
 
 // Breaks: Contents New rooms or the map's Join… not writing the room or its exit.
@@ -115,6 +115,7 @@ test('a room is added and joined to the start by an exit', CASE, async () => {
 test('a lock lands whole with its key, compiles, and Undo takes all of it back', CASE, async () => {
   await onMap('start');
   await sheet(p).getByRole('button', { name: 'Edit', exact: true }).click();
+  await sheet(p).getByRole('button', { name: 'East leads to room_1.' }).click();
   const faces = () => [
     yard('rooms/start.json').exits.east.barrier,
     yard('rooms/room_1.json').exits.west.barrier,
@@ -126,9 +127,7 @@ test('a lock lands whole with its key, compiles, and Undo takes all of it back',
       'the lock, on both sides',
     ),
   );
-  await sheet(p)
-    .getByText(/already has barrier_1/)
-    .waitFor();
+  await sheet(p).getByRole('button', { name: 'East leads to room_1, a door.' }).waitFor();
   assert.equal(yard('barriers/barrier_1.json').key_item, 'barrier_1_key');
   assert.equal(await p.getByText('Playing the last good build').count(), 0, 'compiled'); // strip.tsx
   await wrote(
@@ -138,7 +137,7 @@ test('a lock lands whole with its key, compiles, and Undo takes all of it back',
   );
   // the page too: its key is gone from the room, though this build came while the page loaded the last
   await quiet();
-  await button('Edit start').waitFor();
+  await button('Unwritten name, edit').waitFor();
   await button('Unwritten name, open').waitFor({ state: 'hidden' });
   await shut();
 });

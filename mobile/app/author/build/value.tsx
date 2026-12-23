@@ -5,7 +5,7 @@ import { reachable } from '../../../../kernel/ts/play/world_card.ts';
 import { space } from '../../book/tokens.ts';
 import { LABEL } from './form.tsx';
 import { ordered } from './refs.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { ed, run } from './roomedit.tsx';
 import { field } from './world.tsx';
 

@@ -7,7 +7,8 @@ import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also re
 
 const { field } = await import('./build/form.tsx');
 const { opened } = await import('./build/formwrite.ts');
-const { known, story } = await import('./build/room.tsx');
+const { known } = await import('./build/known.ts');
+const { story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 await import('./build/Build.tsx'); // the app's registration of the def:, npc: and room: sheets
 
@@ -150,7 +151,7 @@ test('the rest come before the mechanics; a map keeps its keys in order; a root 
   assert.ok(!captions('cartridge.json').includes('title'));
 });
 
-// Breaks (audit F4.1): the Room sheet and a person's page opening on a summary or its parts, their name and description
+// Breaks (audit F4.1): a room's page and a person's page opening on a summary or its parts, their name and description
 // only behind Fields; a room with no name yet not offered one to write; or a person extending another
 // shown an empty description it inherits.
 test('the Room and Person sheets show Name and Description first, written as the Fields sheet writes them', async () => {
@@ -208,7 +209,7 @@ test('a text key shows its words, written where they stand; new words bring a ne
       (n) => n.props?.accessibilityLabel === label && n.props.onBlur,
     )!;
   for (let i = 0; i < 2; i++) (sheets.npc.body('hob'), await settle());
-  assert.equal(box('description').props.placeholder, 'Unwritten: description', 'none yet');
+  assert.equal(box('description').props.placeholder, 'Unwritten: Description', 'none yet');
   box('description').props.onChangeText('He wipes the bar.');
   box('description').props.onBlur();
   await settle();

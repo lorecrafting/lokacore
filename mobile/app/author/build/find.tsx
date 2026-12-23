@@ -6,7 +6,7 @@ import { Text, TextInput, View } from 'react-native';
 import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { nameKind, nameOf, refOf, stem } from './refs.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { inRow, row } from './roomedit.tsx';
 import { act, stack } from './sheet.tsx';
 
@@ -79,7 +79,7 @@ export function findRows() {
         defaultValue={q}
         onChangeText={(v) => void (q = v)}
         onSubmitEditing={() => void search()}
-        style={{ ...inRow, flex: 1, ...RULED }} // mutate-skip: layout; ruled as the Room sheet's Move field
+        style={{ ...inRow, flex: 1, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
       />
       {act(WORDS.find, () => void search())}
     </View>,

@@ -33,7 +33,7 @@ defmodule Loka.Content.Starters.Templates do
     do: {~w(population calendar combat schedule death position), ~w(rooms), &World.population/2}
 
   defp kind("quests"), do: {~w(quest), ~w(items), &quest/2}
-  defp kind("reactions"), do: {~w(reaction narration), ~w(items), &reaction/2}
+  defp kind("reactions"), do: {~w(reaction narration), ~w(rooms), &reaction/2}
   defp kind("replenish"), do: {[], ~w(items entry npcs), &replenish/2}
   defp kind("resources"), do: {~w(resource), [], single("resources", coin())}
   defp kind("rooms"), do: {~w(movement), [], &new_room/2}
@@ -184,7 +184,7 @@ defmodule Loka.Content.Starters.Templates do
   end
 
   defp reaction(name, c) do
-    on = %{"event" => "item_dropped", "item" => c["items"]}
+    on = %{"event" => "entity_entered_room", "room" => c["rooms"]}
     %{"reactions/#{name}.json" => %{"on" => on, "steps" => [narrate()]}}
   end
 

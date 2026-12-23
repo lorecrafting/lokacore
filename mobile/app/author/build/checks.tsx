@@ -8,7 +8,7 @@ import { go, onPage, unsaved, type Hooks } from './field.tsx';
 import { aim, aimAt, id, unaim, type At } from './formwrite.ts';
 import { discard, putBack } from './linedraft.ts';
 import { fileName, lineName } from './refs.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { unwritten } from '../prose_rules.ts';
 import { act, rare } from './sheet.tsx';
 import type { Said } from './tools.tsx';

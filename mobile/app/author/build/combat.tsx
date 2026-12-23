@@ -8,7 +8,7 @@ import { fightTable, verdict, type Fights } from '../../../../kernel/ts/play/num
 import { shortName } from '../shown.ts';
 import { block } from './form.tsx';
 import type { Block } from './formwrite.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { inRow, row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 

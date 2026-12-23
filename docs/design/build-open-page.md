@@ -96,14 +96,14 @@ One home, so there is one place to change it. The first row that fits decides:
 | Room, person, item | its own page; a person or item also opens in the room it starts in |
 | Conversation, schedule, shop, fight, drops, temper | the person |
 | Exit, and the barrier on it | the room; a barrier on an item, the item |
-| Rule | what its *when* names: a room, a person (who dies, attacks, is asked), an item, a quest, a scene, a barrier, a status, a fact; else its zone's area; else the Project panel |
+| Rule | what its *when* names: a room, a person (who dies, attacks, is asked), an item, a quest, a scene, a barrier, a status, a fact; else the home of the action, check or answer it names; else its zone's area; else the Project panel |
 | Rule that came from a behaviour | the behaviour; on the person or item it reads `from Behaviour name` |
-| Action | the room that lists it, or that holds the detail it acts on; used on an item, the item; a spell or a general act, the Project panel |
+| Action | the room that lists it, or that holds the detail it acts on; one used on an item, a spell or a general act, the Project panel (a use names a tag or a liquid, never one item) |
 | Quest | its own page; a line on whoever offers it and in each conversation that starts or ends it |
 | Scene | its own page; a line on the room, quest, action or story point that starts it |
-| Spawns (a population) | the room it calls home; a line on the second room |
+| Spawns (a population) | the room it calls home; the second room has it under `Referred to by` |
 | Service | the person who does it |
-| Transport | the room it boards in; a line on the other end |
+| Transport | the room it boards in; the other end has it under `Referred to by` |
 | Restock (replenish) | the shop, holder or room it fills |
 | Structure | the Project panel; a line on each room it may be built from |
 | Skill, status, bleed, liquid, emote, topic, fact, pool, attribute, behaviour, named condition | the Project panel |
@@ -452,7 +452,7 @@ slice, not its turn.
 | 4 | People and things open in place; their own page; summary lines | 3 | `thing`, `add`, `page` | `Person` and `Item` sheets are gone |
 | 5 | **The sentence**, first in rules | 2 | `rules`; new `play/say.ts` | the schema test passes for all conditions, events, steps |
 | 6 | Conversation. **Built** (loka-hcnlh.184.6) but `Preview as…` for a talk, left to 8 | 4, 5 | `talk`, `choices` | a talk with three lines, two conditions and a quest start is written without leaving the page |
-| 7 | *Rules and actions here*, About this room, homes, areas | 4, 5 | `room`, `roomfields`; new `play/home.ts` | every rule and action in the sampler has one home; `Room` sheet is gone |
+| 7 | *Rules and actions here*, About this room, homes, areas. **Built** (loka-hcnlh.184.7) | 4, 5 | `room`, `roomfields`; new `play/home.ts` | every rule and action in the sampler has one home; `Room` sheet is gone |
 | 8 | The play line, *Why not*, `Set now` | 5 | `tools`, `reading`, `seeas`; extends `play/why.ts`; two new `dev` cheats: hold an item, take a status | `Tools` tab is gone; each ghost line says why and can be made so where a cheat exists |
 | 9 | Quest | 5, 6 | `generic` for quests, `flow` | one is written from offer to two endings on its page |
 | 10 | Project panel | 7 | `contents`, `find`, `recent`, `palette`, `story` | one search finds any thing by name or words |

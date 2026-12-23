@@ -12,9 +12,9 @@ import { freeKey } from '../../../../kernel/ts/play/mapedit.ts';
 import { boxed, glyph, mapKey, named, titled } from './mapcontrols.tsx';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { ed, openNamed, refusal, run } from './roomedit.tsx';
-import { moveTo } from './roomfields.tsx';
+import { moveTo } from './about.tsx';
 import { act, CONTROL, sheets } from './sheet.tsx';
 
 // ponytail: placeholder chrome; the designer words it (the owner writes player-facing words only).

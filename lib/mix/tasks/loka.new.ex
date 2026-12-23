@@ -124,8 +124,9 @@ defmodule Mix.Tasks.Loka.New do
   defp plan(["--from", room, way | rest], [{"rooms", name, nil, area, up} | done]),
     do: plan(rest, [{"rooms", name, {room, way}, area, up} | done])
 
-  defp plan(["--from", room | rest], [{"cutscene", name, nil, area, up} | done]),
-    do: plan(rest, [{"cutscene", name, room, area, up} | done])
+  defp plan(["--from", room | rest], [{kind, name, nil, area, up} | done])
+       when kind in ~w(cutscene reactions actions),
+       do: plan(rest, [{kind, name, room, area, up} | done])
 
   defp plan(["--from", cartridge | rest], [{"cartridge", path, nil, nil, nil} | done]),
     do: plan(rest, [{"cartridge", path, cartridge, nil, nil} | done])
