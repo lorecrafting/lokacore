@@ -275,6 +275,11 @@ test('one who attacks on arrival does so when its schedule brings it to the play
   // The forecast stops there.
   const seen = forecast(maud(fresh(walks()), 'wrong'));
   assert.deepEqual([seen.hours.at(-1)?.hour, seen.ends], [9, { hour: 9, why: 'fight' }]);
+  assert.deepEqual(
+    seen.hours.at(-1)?.changes.map((c) => c.kind),
+    ['comes', 'told'],
+    'no exit is said to be barred',
+  );
   // A rule brings him: on the apple being taken, which passes no time.
   const called = walks((c) => {
     const step = { op: 'npc.move', npc: { ...ref('guard'), kind: 'npc' }, room: ref('square') };

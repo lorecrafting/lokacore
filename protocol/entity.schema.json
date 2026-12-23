@@ -601,7 +601,7 @@
             "engage": {"description":"Said when this hostile NPC attacks the player.",
               "$ref": "text.schema.json#/$defs/TextKey"
             },
-            "attacks_on_arrival": {"description":"This hostile NPC also attacks when it walks in on the player, by its schedule or a rule that moves it. Needs `engage`.",
+            "attacks_on_arrival": {"description":"This hostile NPC also attacks when it walks in on the player, brought by its schedule or a rule. It needs an attack.",
               "const": true
             },
             "arrest": {"description":"Instead of engage: this hostile NPC stops a player who walks in, and no encounter opens.",

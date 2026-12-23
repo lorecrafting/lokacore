@@ -158,7 +158,8 @@ export function forecast(world: World): Forecast {
     if (decision.kind !== 'accepted' || moved)
       return { hours: out, ends: { hour: h % hours, why: moved ? 'moved' : 'refused' } };
     const told = (decision.narration ?? []).map((t) => worded(w, t));
-    const found = changes(was, now, told);
+    // a fight bars every exit: that is the fight's to say
+    const found = changes(was, now, told).filter((c) => c.kind !== 'exit' || !now.view.combat);
     if (found.length) out.push({ hour: h % hours, until: h * hour, changes: found });
     if (now.view.combat) return { hours: out, ends: { hour: h % hours, why: 'fight' } };
     was = now;

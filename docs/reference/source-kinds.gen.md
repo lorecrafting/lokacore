@@ -296,7 +296,7 @@ A character other than the player: its key, words, name, room line and descripti
 | disposition.arrest | object |  | Instead of engage: this hostile NPC stops a player who walks in, and no encounter opens. |
 | disposition.arrest.narration | [TextKey](source-kinds.gen.md#textkey) | yes | Said when the player is arrested. |
 | disposition.arrest.to | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The room the arrested body goes to. |
-| disposition.attacks_on_arrival | `true` |  | This hostile NPC also attacks when it walks in on the player, by its schedule or a rule that moves it. Needs `engage`. |
+| disposition.attacks_on_arrival | `true` |  | This hostile NPC also attacks when it walks in on the player, brought by its schedule or a rule. It needs an attack. |
 | disposition.engage | [TextKey](source-kinds.gen.md#textkey) |  | Said when this hostile NPC attacks the player. |
 | disposition.friendly | [Policy](vocabulary.gen.md#policy-leaves) |  | While this condition holds (and hostile does not), the NPC is friendly. |
 | disposition.hostile | [Policy](vocabulary.gen.md#policy-leaves) |  | While this condition holds, the NPC is hostile: it will not talk or trade, and may attack. |
