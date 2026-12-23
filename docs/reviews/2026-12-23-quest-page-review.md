@@ -3,7 +3,7 @@
 - PR #938, branch `builder/quest-9`, reviewed at `274e52f94be506ebfb82cc81da05a9716d2dd5d6`.
 - Governing: [build-open-page.md](../design/build-open-page.md) (Quest; What opens where; A large world), [builder-words.md](../design/builder-words.md), [book-ui.md](../system/book-ui.md) (quest and Contents bullets).
 - CI at the head: `ci` red (`kernel (3)`, B1); `book-e2e` and `graph-diff` green.
-- Verdict: **CHANGES REQUIRED** (three blockers, one should-fix).
+- First verdict: **CHANGES REQUIRED** (three blockers, one should-fix).
 
 ## Must be true
 
@@ -33,3 +33,28 @@
 - Other kinds' sheets: read, not drawn. The `first.tsx` split is a move, and the new captions, `typing` and `sheetFor` act on quests only.
 - Every Add's seed read: only `~` reaches a player. The new labels use no engine word.
 - Not run: browser suites, the live page, a patrol or expedition way to fail (read only).
+
+## Re-check at `164f37d27a403c8dac886b90eff5bfb1b61c0f0e`
+
+Fix commits `0e9de77ff` and `339c83dde` only. CI when read: `graph-diff` green, `ci` and `book-e2e` still running.
+
+| Finding | Disposition |
+|---|---|
+| B1 | Fixed; `story_card.test.ts` passes. |
+| B2 | Fixed. On the page, no start rule shares a room with an ending or failure, whether the other rule is compiled or just made. In the engine, a start in one room with two endings and two failures in the other, in either order and with a goal of either kind, never refused a move. |
+| B3 | Three of the four breaks now fail a test. The fourth (`quest.tsx:174`, no `inherits` check) still passes, but only drops the line saying the goal is the parent's: no Add appears and nothing is lost, so a nit. |
+| S1 | Fixed for a compiled child; R3 is what is left. Compiled goals written by key equal their source for all 20 quests in the committed cartridges. |
+| N1 to N4 | Fixed. All 60 fields inside `exchange` and `expedition` have captions. |
+| Question | Agreed: leave it. |
+
+New findings, all in the fixes:
+
+- **R1 (blocker, test only)** `mobile/app/author/quest.test.ts`, for `mobile/app/author/build/quest.tsx:81`: all 16 tests stay green with `...(p?.failures ?? [])` removed. That is B2's own pair, made in the other order: a compiled way to fail in the hall, then `Add rule that starts it`, would shut the hall again. The code is right today (it picks the loft); one case in `no one move both starts and ends it` would hold it.
+- **R2 (should-fix)** `mobile/app/author/build/quest.tsx:74`, `:89`: `mine` never lets go of a room. Add the start rule, change it to wait for an item (the page opens it for that), let it compile, then `Add ending`: where that was the only room, the page refuses with "Each room here already has a rule for this quest that would clash. Add a room first.", which is untrue, until a reload. Undoing the start rule leaves the same entry. Drop an entry once the game holds its rule, or once it is undone.
+- **R3 (should-fix)** `mobile/app/author/build/quest.tsx:193`: for a child quest not in the game yet, the parent's goal is unknown, and `Add ending` still writes a rule that waits only for the quest to be running. Once it compiles, entering that room before the goal is met is refused, as in S1. Offer no `Add ending` while a quest that `extends` is not compiled.
+- **N5 (nit)** `mobile/app/author/build/quest.tsx:112`: the typed name is dropped before `ruleThat` can refuse for want of a room, so it must be typed again.
+- **N6 (nit)** `mobile/app/author/build/quest.tsx:149`: with no person the file may name, an expedition's page says "To offer it, add a person first.", though an expedition takes no offer.
+
+Evidence: `quest.test.ts` 16 of 16; `questpath`, `story_card` and `allowed` tests 24 of 24. Of 14 planted breaks, 9 were caught. Of the five that passed, two are above (R1, B3's fourth), two only make the page avoid more rooms than it must, and one changes nothing. Browser suites and the live page not run.
+
+Verdict: **CHANGES REQUIRED** (R1; one test case closes it).

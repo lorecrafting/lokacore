@@ -20,6 +20,9 @@ const canon = () => (given?.canon() ?? {}) as unknown as Record<string, Record<s
 /** Quest `ref` as compiled; none for one the game does not hold yet. */
 export const madeQuest = (ref: string) => canon().quests?.[ref];
 export const pathOf = (ref: string) => questPath(canon(), ref);
+/** Whether the game holds rule `key` yet. */
+export const inGame = (key: string) =>
+  Object.keys(canon().reactions ?? {}).some((r) => r.endsWith(`/${key}`));
 /** The rooms whose entering sets off a rule of `ways`; every room, for a rule that waits for any. */
 export const entered = (ways: Way[]) =>
   ways.flatMap(({ ref }) => {
