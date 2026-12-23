@@ -1029,7 +1029,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Add** (audit F2.3, F7.1, F8.1, F10.1). While Build is on the strip carries a button `Add`
     before `Project`; it opens the Add sheet, or closes it when that is the top sheet. Its rows,
     each the path that already makes the thing: `Room next to this` over the Book's room's `＋` per
-    open side (the Room sheet's); `Person here` and `Item here` (the page's Add, no templates);
+    open side (its page's `New room`); `Person here` and `Item here` (the page's Add, no templates);
     `Conversation` and `Shop` for the newest person's own page on the stack, else the person open in place
     (that page's `＋ Add conversation` and `＋ Add shop`, a conversation below),
     each saying `spoken by <key>` or `sold by <key>` under it; with no person open both are
@@ -1083,14 +1083,14 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `Back to checkpoint`, only once a checkpoint was replayed (the Project panel's Tools tab), replays
     the last one; `Start in this room`, only after a Build write, starts over in the room of the
     last write. It goes when the game starts over or a later replay is not refused.
-- **Build: sheets, the title pencil, the Room sheet** (slice 2.1, [builder mode §4.3, §4.9, §5,
+- **Build: sheets, the title pencil, a room's own page** (slice 2.1, [builder mode §4.3, §4.9, §5,
   ruling 7](../rnd/in-game-builder-mode-2026-11-19.md)). Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Sheets.** A sheet has its title, a header that takes focus whenever a new sheet comes on top
     (but a `＋`'s new room, whose `name` field takes it, Build map below), over a body that scrolls from its
     start. Over the title stands the one way back, `‹ <title of the sheet under it>` (a place, by its tab's name), read `Back to <title>`; a phone's
     last sheet goes back to `Page`. Sheets stack, at most four. A sheet opened
-    from another as its child goes on top of it: Fields over its Room sheet or a person's or item's own page, a
+    from another as its child goes on top of it: Fields over a room's, person's or item's own page, a
     dialogue over its Person, a part, list item or mechanic sheet over its owner, a row of Contents,
     the Map or Checks over that sheet, a palette command's over the sheet under the palette. A jump
     to another definition (a Find hit, a `Referred to by` row, a palette row but a command) replaces
@@ -1110,7 +1110,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     Person, Item or generic sheet) ends its body with that file's path, the one place a sheet shows
     a path (Find's line hits are the other place in Build; loka-hcnlh.131); a sheet drawing no single file has none. Above it (6.3a, §4.9) every sheet of one
     deletable definition (Room, Person, Item, and the generic sheet of a file under a folder; never
-    a root file) ends with `Delete <key>`, as Room sheet edits run it.
+    a root file) ends with `Delete <key>`, as edits on a room's page run it.
   - **Sheet head** (loka-hcnlh.71, .184.2). Under a sheet's title, one read-only line: the kind of thing its
     definition is, then `N unwritten` and `N problems` where the last story counts any, by the definition's own
     file and the `text.json` keys it names (as Checks counts); then a line when the story finds it unreachable
@@ -1156,32 +1156,35 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     side the name of the room the exit leads to (two lines at most) over `a door` or `one way`, or the bare
     direction, dim and dashed. One side opens at a time, under the cross; a second press or `Close` shuts it,
     and it stays open over the reload its own edit brings. A way says where it leads and whether there is a
-    way back, then `Go there` (play from that room) and the Room sheet's exit acts; with a door on it, `A door`
-    (its barrier's sheet) and `Remove` only. An empty side offers `New room` (as `＋ <dir>`, with the same limit), the room the map has on that cell, and a field that finds a room
+    way back, then `Go there` (play from that room), `Door` and `Lock` (a new closed or locked barrier on both faces,
+    under a generated `barrier_N` key; Lock also makes its key, an item `barrier_N_key` in this room, every word unwritten,
+    since a lock no reachable key opens is refused), `One-way` (drops the way back) and `Remove` (both ways); Door and Lock
+    are greyed with the reason (`one-way: no way back`) where there is no way back. With a door on it, `A door`
+    (its barrier's sheet) and `Remove` only. An empty side offers `New room` (keyed `room_N`, in this room's area, linked both ways, every word unwritten; not toward a cell another room holds on the map), the room the map has on that cell, and a field that finds a room
     by its title or key, five at most, each joined both ways by a press; one whose own side back is taken is
     greyed, with where that side leads. A refusal shows there as in the sheet. A room the last `/story` does not know keeps the
     plain footer.
-  - **Room sheet.** Titled by the room's title. At its top, under the sheet head and the refusal line,
-    the file's `Name` and `description` fields, drawn and written as its generic sheet's blocks are
-    (loka-hcnlh.133, audit F4.1); none for a room defined in an area bundle. Then a summary line
-    (6.3a, §4.3 item 2):
-    `dark · N variants · N exits` (`1 variant`, `1 exit`), each absent part left out (its look
-    in the catalogue); the dark and variants parts are actions opening the room's `def:` sheet, the
-    exits plain (their rows are below). The area is not in it: the `Area` field holds it. Then a row
-    per exit, `<dir> → <room>`, with `Door` and `Lock` (a new closed or locked barrier on both faces,
-    under a generated `barrier_N` key; Lock also makes its key, an item `barrier_N_key` in this room, every
-    word unwritten, since a lock no reachable key opens is refused), `One-way` (drops the way back) and `Remove` (removes both
-    ways); Door and Lock are greyed, with the reason under the exit's name (`already has <key>`, `one-way: no way back`), on an exit that already has a
-    barrier or has no way back. The acts stand in columns down the rows. Then `＋ <dir>` for each side with no exit (for
-    a room on the map grid, also none toward a cell another room holds): it makes a new room
-    there, keyed `room_N`, in this room's area, linked both ways, every word unwritten. Then an `Exit to` field and `Join <dir>` for each side with no
-    exit: an exit that way to the typed room and its way back, on any level, no layout needed (builder
-    §4.3 exits); an unknown key refuses `No room <key>`, nothing typed sends nothing. Then an
-    `Area` field, shown holding the room's area, and `Move to area`, which moves the room to the
-    typed area (empty: the root). Then `Fields`, opening the room's `def:` sheet. Last, `Delete <name>`. A room with an unwritten title shows its
-    key wherever the sheet names it (title, Back, exit rows, `Edit <key>`; ruling 9), never
-    `~`.
-  - **Room sheet edits.** One runs at a time; a press while one runs does nothing. Each holds compiles
+  - **A room's own page** (`room.tsx`, `about.tsx`; [the open page](../design/build-open-page.md), slice 7). Titled by the
+    room's title, or its key while that is unwritten (wherever Build names a room; ruling 9), never `~`. From the top: the
+    refusal line; its file's `Name` and `Description`, drawn and written as its `def:` sheet's fields are (loka-hcnlh.133,
+    audit F4.1; none for a room defined in an area bundle); its ways out, the cross above; what happens here (below); and
+    `About this room`, shut until pressed: `Area: <area>`, opening the area's page; an `Area` field holding the room's area and
+    `Move to area` (empty: the root); the fields used rarely (its other descriptions, darkness, sound, tags and the
+    like); the ghost rows of its other descriptions; `Fields`, its `def:` sheet; and the foot, `Referred to by` and `Delete <key>`.
+    In Build the room page itself has the last two parts, what happens here and `About this room`, under `Add a person or item`,
+    in the page's own scroll, so the pencil by the title is not needed to reach them.
+  - **What happens here** (`homes.tsx`, [`home.ts`](../../kernel/ts/play/home.ts); slice 7). Every rule, action, spawns,
+    restock and transport has one home, the server's answer (`homes` in `/story`), and is listed there only. Under
+    `Rules and actions here`, a line each: the rules of this room and of its doors, each called by its *when* (`When the player enters The Hall`; two
+    with the same *when* add what each does first); the rules every room of the area runs, dim, `… · in every room of <area>`;
+    then `Action:`, `Spawns:`, `Restock:`, `Transport:` and `Detail:` lines. More than five fold under `All N`. A line opens
+    the one file its thing is written in; one a behaviour brought is dim and ends `· from <behaviour>`. `Add rule` makes a
+    rule that waits for someone to enter this room and `Add action` an action here, both in the room's area, unwritten, and
+    open it. Any other thing's own page, and a door's, quest's, status's or fact's `def:` sheet, lists its own rules the same way
+    under `Rules`. A rule that changes the game and tells the player nothing says so on its sheet, with `Quiet`, which marks it as meant.
+  - **An area's page** (`area.tsx`; slice 7). Its rooms, its rules (one of every room listed once), its people, items and
+    quests; names stand beside each other, folded past twelve. Its `Add rule` makes a rule that every room of the area runs.
+  - **Edits on a room's page.** One runs at a time; a press while one runs does nothing. Each holds compiles
     (the Hold, under Build above) from before its first write to after its last, so its own compile never
     reloads the page part way; meanwhile the strip says `Building…`. A refusal (the
     server's words, or `<key>: no source file` for a room with none) shows, as an alert, at the
@@ -1194,7 +1197,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     placeholder words, the owner's to replace.
 - **Build: people and things in place, their own pages, Contents, unwritten links** (slice 2.2,
   [builder mode §4.4, §4.9, ruling 9](../rnd/in-game-builder-mode-2026-11-19.md)). Every edit here
-  runs, refuses and answers a pending Delete question as Room sheet edits do. Looks:
+  runs, refuses and answers a pending Delete question as edits on a room's page do. Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **People and things in place** (`here.tsx`, `one.ts`; [the open page](../design/build-open-page.md#what-opens-where),
     slice 4). In Build each name in the page's people and items sentences that the story defines (another player has none) is followed by
@@ -1389,7 +1392,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - Labels here are placeholder words, the owner's to replace.
 - **Build: the generic sheet** (slice 2.3, [builder mode §6.4](../rnd/in-game-builder-mode-2026-11-19.md)),
   `def:<file>`: any source file's fields, drawn from its kind's schema. Every write runs and refuses
-  as Room sheet edits do; it is sent with the file as the
+  as edits on a room's page do; it is sent with the file as the
   sheet read it, so a file changed since is refused, never overwritten. Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Sheet.** Titled by the name of what the file defines, else the file's key (loka-hcnlh.131;
@@ -1552,9 +1555,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     nit (loka-hcnlh.169). A press opens that thing's line's field in
     place, as on any Build line; an unwritten one reads as Build's other unwritten lines (never
     `~`). Leaving Build removes them.
-  - **Room sheet ghosts.** On the Room sheet of the page's own room, after the exit rows, every
-    ghost is a row, `<words> · <reason>`, wrapping whole so the reason is never cut, opening its
-    own sheet as its ghost line does; a variant's row opens no sheet (it is this one).
+  - **Other descriptions.** Under `About this room` of the page's own room, each other description not in force is a row,
+    `<words> · <reason>`, wrapping whole so the reason is never cut; it opens no sheet.
   - **Preview as…** A variant's row carries only `Preview as`. A press redraws the room's words with that variant's
     words, writing nothing, and the strip shows a chip, `Previewing: <reason> · Exit`, whose press
     ends it. A same-room act does not end it, nor do the clock's pulses. Any write, a hear (a live
@@ -1597,7 +1599,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     tap's slop pans and selects nothing.
   - **Selection.** A tap selects a room and never plays. A bar under the drawing reads
     `<title> — selected` (the box's words), then `Go there` (play starts in that room, as `Start in this room` does) and
-    `Edit` (its Room sheet opens on top). The bar shows without scrolling the sheet. A selected room that is renamed or deleted is no longer selected.
+    `Edit` (its own page opens on top). The bar shows without scrolling the sheet. A selected room that is renamed or deleted is no longer selected.
   - **Unplaced.** Rooms with no cell are a row under the drawing: `Unplaced (n):`, then one button
     per room, in the box's words; a press selects that room as a tap on its box does.
   - **Edits** (slice 4.3). After `Edit` the bar carries `Join…` (when the room is on the level
@@ -1606,8 +1608,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     room, else (nothing selected, audit F3.1) of the current room when it is on the level shown; a side is free when the room has no exit that way and no room holds the cell. A tap on
     `＋` grows `room_<n>` there, in the room's area, with the exit and its way back, selects it,
     and opens its `def:` sheet on top with focus in its `name` field (audit F3.4); Back returns to
-    the map. The Room sheet's `＋ <dir>` opens its new room's `def:` sheet the same way, Back
-    returning to the Room sheet.
+    the map. A side's `New room` (above) opens its new room's `def:` sheet the same way, Back
+    returning to the room's page.
     - `Join…` and `Move…` arm the map: the bar's words read `<title> — tap a room to join` or
       `<title> — tap an empty cell`, read politely when they change; its acts are `Cancel` alone and
       the `＋` hide. In Join… a tap on another room writes the exit toward it (the larger offset's
@@ -1617,7 +1619,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     - An unplaced room picked from its row reads `<title> — tap an empty cell`; a tap on an empty cell
       places it there (on a map with no placed room, every room is laid out, as
       `bin/loka new layout` lays it, the first by key at 0,0,0).
-    - `Area…` shows the Room sheet's Area row under the bar's words, then `Cancel`.
+    - `Area…` shows About this room's Area row under the bar's words, then `Cancel`.
     - `Cancel`, Esc or the sheet closing ends a mode, writing nothing. Every act of the bar, `Cancel`
       included, shows without scrolling the sheet.
     - Each gesture is one step on the strip's Undo chip. The chip and the selection outlast the

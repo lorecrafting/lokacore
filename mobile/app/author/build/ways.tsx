@@ -1,7 +1,7 @@
 // The ways out on the page (docs/design/build-open-page.md, The page; slice 3): in Build the footer's
 // small map stands in a cross of the rooms its exits lead to. A side opens under the cross: a way with its
-// door, lock and return; an empty side with a new room there, or one picked by name. The gestures are the
-// Room sheet's (roomedit.tsx).
+// door, lock and return; an empty side with a new room there, or one picked by name. The gestures are
+// exits.tsx's and roomedit.tsx's.
 import type { ReactNode } from 'react';
 import { Pressable, Text, TextInput, View, type ViewStyle } from 'react-native';
 import { grows, STEP, type MapRoom } from '../../../../kernel/ts/play/map.ts';

@@ -134,7 +134,7 @@ export function worldRows() {
         placeholder={WORDS.name}
         defaultValue={name}
         onChangeText={(v) => void (name = v)}
-        style={{ ...inRow, flex: 1, ...RULED }} // mutate-skip: layout; ruled as the Room sheet's Move field
+        style={{ ...inRow, flex: 1, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
       />
       {act(
         WORDS.blank,

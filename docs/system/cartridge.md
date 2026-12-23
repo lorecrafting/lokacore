@@ -1066,7 +1066,7 @@ build. The author tools below are reachable only in that bundle (a production ex
   `end` before any compile (any other line, value or file is refused 400; `was` is the line's text);
   `/delete {file, was}` (a room's `layout.json` row goes with it); `/move {file, was, area}`;
   `/new {kind, name, from?, area?, extends?}` runs `mix loka.new` (`area` its `--area`, `extends`
-  its `--extends`; refused while any symlink is in the tree) and journals the files it wrote, from
+  its `--extends`, `from` its `--from`, the room a cutscene, rule or action is for; refused while any symlink is in the tree) and journals the files it wrote, from
   a snapshot diff; `/undo {id}`. `GET /templates` lists the abstract NPC and item sources
   (`dir`, `key`), which the compile drops; templates inside an area bundle file are not listed.
   `GET /world` lists the sibling cartridge folders (`name`, the `cartridge.json` title) and the

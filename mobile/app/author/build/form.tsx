@@ -67,7 +67,7 @@ export const INPUT = {
   minHeight: ROW, // mutate-skip: layout; a touch target (audit F13.3)
   borderBottomWidth: size.rule, // mutate-skip: layout
   borderColor: ink('dim'), // mutate-skip: layout
-}; // mutate-skip: layout; ruled as the Room sheet's Move field
+}; // mutate-skip: layout; ruled as about.tsx's Move field
 
 /** `value` at `path` drawn as `node` says. */
 export function field(at: At, path: Step[], node: Obj | undefined, value: unknown): ReactNode {

@@ -151,7 +151,7 @@ test('the rest come before the mechanics; a map keeps its keys in order; a root 
   assert.ok(!captions('cartridge.json').includes('title'));
 });
 
-// Breaks (audit F4.1): the Room sheet and a person's page opening on a summary or its parts, their name and description
+// Breaks (audit F4.1): a room's page and a person's page opening on a summary or its parts, their name and description
 // only behind Fields; a room with no name yet not offered one to write; or a person extending another
 // shown an empty description it inherits.
 test('the Room and Person sheets show Name and Description first, written as the Fields sheet writes them', async () => {

@@ -495,7 +495,7 @@ test('the newest map wins; a refused answer keeps it, a malformed one empties it
 });
 
 // Breaks (loka-hcnlh.161): Add here opening the new person's sheet only once both its writes answer, so
-// the reload the first write's compile can bring first restores the Room sheet without it; or a
+// the reload the first write's compile can bring first restores the room's page without it; or a
 // refused write leaving open the sheet of a person never made, its refusal unshown under it; or the
 // reload's own cut of /change (fetch's TypeError) closing the sheet of a person it kept, or a /new
 // that never answered leaving open the sheet of a person never made. Breaks (loka-hcnlh.164): the

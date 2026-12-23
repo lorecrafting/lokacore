@@ -79,7 +79,7 @@ export function findRows() {
         defaultValue={q}
         onChangeText={(v) => void (q = v)}
         onSubmitEditing={() => void search()}
-        style={{ ...inRow, flex: 1, ...RULED }} // mutate-skip: layout; ruled as the Room sheet's Move field
+        style={{ ...inRow, flex: 1, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
       />
       {act(WORDS.find, () => void search())}
     </View>,

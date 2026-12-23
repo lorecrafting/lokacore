@@ -1,4 +1,4 @@
-// The Room sheet's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
+// A room page's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
 // free side (born `~`), Move to area and Delete room, by the gestures in kernel/ts/play/mapedit.ts.
 import { Text, View } from 'react-native';
 import { grows as sides, type MapRoom } from '../../../../kernel/ts/play/map.ts';

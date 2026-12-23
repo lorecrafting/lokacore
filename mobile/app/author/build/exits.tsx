@@ -1,4 +1,4 @@
-// The Room sheet's exit actions (design §7, slice 2.1): Door, Lock, One-way and Delete, the map's
+// A room page's exit actions (design §7, slice 2.1): Door, Lock, One-way and Delete, the map's
 // gestures (kernel/ts/play/mapedit.ts) run through roomedit.tsx; no words are written here.
 import type { MapRoom } from '../../../../kernel/ts/play/map.ts';
 import { BACK, freeKey } from '../../../../kernel/ts/play/mapedit.ts';
