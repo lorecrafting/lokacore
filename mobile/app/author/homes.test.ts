@@ -4,15 +4,20 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts';
 
+let side = '';
 Object.assign(globalThis, {
   addEventListener() {},
   localStorage: { getItem: () => null, setItem() {} },
+  sessionStorage: {
+    getItem: () => side || null,
+    setItem: (_: string, id: string) => void (side = id),
+  }, // the side open
   fetch: async () => new Response('{}'), // the Hold
 });
 const { known } = await import('./build/known.ts');
 const { give } = await import('./build/given.ts');
-const { wire } = await import('./build/roomedit.tsx');
-const { opened } = await import('./build/formwrite.ts');
+const { wire, tell } = await import('./build/roomedit.tsx');
+const { opened, aim } = await import('./build/formwrite.ts');
 const { happens, afterFields } = await import('./build/homes.tsx');
 const { about } = await import('./build/about.tsx');
 const { sheets } = await import('./build/sheet.tsx');
@@ -65,7 +70,7 @@ const api = async (path: string, sent?: any): Promise<[number, any]> => {
   return [200, { id: posts.length, files: [`areas/keep/${sent.kind}/${sent.name}.json`] }];
 };
 beforeEach(() => {
-  [posts, opens] = [[], []];
+  [posts, opens, side] = [[], [], ''];
   opened.clear();
   wire(
     api,
@@ -94,6 +99,7 @@ beforeEach(() => {
       [at('reaction', 'a')]: 'areas/keep/reactions/a.json',
       [at('action', 'ring')]: 'areas/keep/actions/ring.json',
       [at('npc', 'hen')]: 'areas/keep/npcs/hen.json',
+      [at('npc', 'fox')]: 'areas/moor/npcs/fox.json',
     },
     story: {
       names: {
@@ -104,6 +110,7 @@ beforeEach(() => {
         [at('action', 'ring')]: 'Ring the bell',
         [at('npc', 'rat')]: 'a rat',
         [at('npc', 'hen')]: 'Old Hen',
+        [at('reaction', 'peck_hen')]: 'When someone enters',
       },
       homes: {
         [at('reaction', 'a')]: { at: HALL },
@@ -113,6 +120,7 @@ beforeEach(() => {
         [at('reaction', 'drip_yard')]: { ...every, room: at('room', 'yard') },
         [at('reaction', 'far')]: { at: at('room', 'yard') },
         [at('action', 'ring')]: { at: HALL },
+        [at('reaction', 'peck_hen')]: { at: at('npc', 'hen'), from: 'behaviours/peck.json' },
         [at('population', 'rats')]: { at: HALL },
       },
     },
@@ -144,14 +152,18 @@ test('a room lists what lives there, a line each, folded past five', async () =>
   assert.deepEqual(labels(happens(hall)), [...five, ...rest, 'Show fewer', ...adds]);
 });
 
-// Breaks: a line leading nowhere, or a copy the compiler made opening a file that is not there.
+// Breaks: a line leading nowhere, a copy the compiler made opening a file that is not there, or a detail's room at its top.
 test('a line opens the file its thing is written in', async () => {
   await press(happens(hall), 'Action: Ring the bell');
   await press(happens(hall), 'When anyone enters any room · in every room of Keep');
+  await press(happens(hall), 'All 8');
+  await press(happens(hall), 'Detail: old oak');
   assert.deepEqual(opens, [
     'def:areas/keep/actions/ring.json',
     'def:areas/keep/reactions/drip.json',
+    'def:areas/keep/rooms/hall.json',
   ]);
+  assert.match(aim.key, /details.*old_oak/, 'its own fields, not the top of the room');
 });
 
 // Breaks: a rule or action made in another room or outside its area, or its sheet not open before the write whose
@@ -214,4 +226,24 @@ test('a silent rule is asked about; any other definition lists its rules', () =>
   assert.deepEqual(labels(afterFields({ kind: 'barriers' } as never, {}, GATE)), [
     'When the gate changes',
   ]);
+  // Breaks: a behaviour's rule passed off as this one's own
+  const hen = afterFields({ kind: 'npcs' } as never, {}, at('npc', 'hen'));
+  assert.deepEqual(labels(hen), ['When someone enters · from peck']);
+});
+
+// Breaks: what happens in a room missing from its own page, or a refusal said nowhere, or twice, there.
+test("a room's own page holds what happens there, and says a refusal once", async () => {
+  const page = () => sheets.room.body('hall');
+  assert.ok(labels(page()).includes('Add rule'));
+  tell('No such room');
+  await settle();
+  const said = () =>
+    nodes(page())
+      .filter((n) => n.props?.accessibilityRole === 'alert')
+      .map(words);
+  assert.deepEqual(said(), ['No such room']);
+  await press(page(), 'south');
+  tell('No such room');
+  await settle();
+  assert.deepEqual(said(), ['No such room'], 'under the open side');
 });
