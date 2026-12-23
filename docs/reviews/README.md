@@ -10,8 +10,8 @@ of closed work are deleted once their lesson is folded, and linked by permalink
 Reviews before R2 live in the [legacy repository](https://github.com/lorecrafting/lokacore-v2-legacy)
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
-- [loka-hcnlh.184.8 part 2: the playtest's line and page, independent review](2026-12-22-playtest-page-review.md): **CHANGES REQUIRED**
-- [loka-hcnlh.184.8 part 1: dev cheats hold item and apply status, independent review](2026-12-22-dev-item-status-review.md): **CHANGES REQUIRED**
+- [loka-hcnlh.184.8 part 2: the playtest's line and page, independent review](2026-12-22-playtest-page-review.md): **APPROVE**
+- [loka-hcnlh.184.8 part 1: dev cheats hold item and apply status, independent review](2026-12-22-dev-item-status-review.md): **APPROVE WITH NOTES**
 - [Review: a new cutscene plays on entering its room; its trigger says when it plays (PR #876, loka-hcnlh.136)](2026-12-09-hcnlh136-cutscene-trigger-review.md): **APPROVE WITH NOTES**
 - [Review: Build finishes a shop: typed resources, Add shop seeds an offer and its start (PR #852, loka-hcnlh.127)](2026-12-02-hcnlh127-shop-completable-review.md): **APPROVE WITH NOTES**
 - [Review: a new item carries the mass world.carry requires (PR #810, loka-hcnlh.75)](2026-11-26-new-item-mass-review.md): **APPROVE WITH NOTES**
