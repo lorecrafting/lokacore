@@ -10,6 +10,7 @@ of closed work are deleted once their lesson is folded, and linked by permalink
 Reviews before R2 live in the [legacy repository](https://github.com/lorecrafting/lokacore-v2-legacy)
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
+- [loka-hcnlh.184.15: a spawn's page, independent review](2026-12-23-spawns-page-review.md): **APPROVE WITH NOTES**
 - [loka-hcnlh.184.9: a quest's own page, independent review](2026-12-23-quest-page-review.md): **APPROVE**
 - [loka-kgd.227: a rule for the player alone entering a room, independent review](2026-12-23-player-enters-review.md): **APPROVE WITH NOTES**
 - [loka-hcnlh.184.14: a person's own page, independent review](2026-12-23-person-page-review.md): **APPROVE**
