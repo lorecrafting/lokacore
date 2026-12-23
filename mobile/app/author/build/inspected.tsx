@@ -10,7 +10,7 @@ import { inRow } from './roomedit.tsx';
 
 // Placeholders: the owner writes the words. Never `~` (ruling 9).
 const WORDS = {
-  person: 'person',
+  kinds: { npc: 'person', population: 'spawn' } as Record<string, string>,
   todo: (n: number) => `${n} unwritten`,
   problems: (n: number) => `${n} ${n === 1 ? 'problem' : 'problems'}`,
   unreached: 'unreachable from the start',
@@ -42,7 +42,7 @@ export function inspected(
     <>
       <Text style={dim}>
         {[
-          kind === 'npc' ? WORDS.person : kind.replaceAll('_', ' '),
+          WORDS.kinds[kind] ?? kind.replaceAll('_', ' '),
           todo && WORDS.todo(todo),
           problems && WORDS.problems(problems),
         ]

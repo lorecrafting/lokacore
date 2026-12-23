@@ -26,6 +26,13 @@ export const byUse = (keys: string[], own: object, mechanics: string[]) =>
     .sort((a, b) => a[0] - b[0])
     .map(([, k]) => k);
 
+const SPAWN = 'npc home area cap day_target night_target night_start night_end replacement_delay wander_interval'; // prettier-ignore
+/** A spawn's fields: who, where, how many and when, then the rest as the file has them. */
+export const asSpawn = (keys: string[]) => {
+  const first = SPAWN.split(' ').filter((k) => keys.includes(k));
+  return [...first, ...keys.filter((k) => !first.includes(k))];
+};
+
 /** A rule's fields as it reads: when, only if (drawn while empty too: `Always`), then, and how often. */
 export const asRule = (keys: string[]) => {
   const read = ['on', 'when', 'steps', 'once', 'cooldown', 'after'];
