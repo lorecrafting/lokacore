@@ -77,6 +77,8 @@ test('Maud’s day is told as it is then played', () => {
   const [at8, at12] = [8, 12].map((h) => play(lost, { type: 'wait', until: h * HOUR }));
   assert.equal(maud(at8!), lost.roomIds[`${C}:room/green`]);
   assert.equal(maud(at12!), lost.state.containers[lost.body]);
+  const morning = play(quiet, { type: 'wait', until: 8 * HOUR });
+  assert.equal(told(morning).at(-1), `8 goes npc.maud.short ${C}:room/garden`, 'a whole day on');
   const evening = play(quiet, { type: 'wait', until: 22 * HOUR });
   assert.equal(told(evening)[0], `8 goes npc.maud.short ${C}:room/garden`, 'tomorrow’s');
 });

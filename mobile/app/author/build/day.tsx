@@ -41,8 +41,9 @@ export const WORDS = {
   },
 };
 const LONG = 60; // words of the game are cut there: the page has them whole. mutate-skip: uncalibrated design value
+/** `whole`, cut when long; words still to write, and a name in them, said to be so. */
 const cut = (whole: string) => {
-  const text = unwritten(whole) ? WORDS.unwritten : whole;
+  const text = whole.replaceAll('~', WORDS.unwritten);
   return text.length > LONG ? `${text.slice(0, LONG).trimEnd()}…` : text;
 };
 const keyOf = (ref: string) => ref.slice(ref.lastIndexOf('/') + 1);
@@ -61,8 +62,9 @@ function line(c: Change): [string, (() => void)?] {
     case 'exit':
       return [WORDS.exit(c.direction, c.now)];
   }
-  const who = WORDS.many(said(c.text), c.count);
   const [, kind, key] = /:(npc|item)\/(\w+)$/.exec(c.ref ?? '') ?? [];
+  const name = said(c.text);
+  const who = WORDS.many(unwritten(name) ? (key ?? WORDS.unwritten) : name, c.count);
   const open = kind ? () => known.open(`${kind}:${key}`) : undefined;
   if (c.kind !== 'goes') return [WORDS[c.kind](who), open];
   const room = c.room && keyOf(c.room);

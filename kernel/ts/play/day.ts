@@ -41,7 +41,8 @@ export function minutesOn(w: World, until: number) {
 
 const RUN = id('loka-day', 'run', 0);
 /** `w` with time passed to `until`, or a wait where the world has no clock of its own. ponytail: the host stops at each job
- * on the way; one step said the same in every room of every sample world. Stop too if an hour's jobs outgrow a step. */
+ * on the way; one step said the same in every room of every sample world, but for the
+ * order of two lines told in one hour. Stop too if an hour's jobs outgrow a step. */
 function passed(w: World, until: number) {
   const [world_context_id, actor_id, from] = [w.context, w.character, w.state.clock];
   if (!w.cartridge.manifest.time_policy) {

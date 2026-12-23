@@ -339,8 +339,8 @@ more. No: once.* The first *no* stands first.
 
 ### Day forecast
 
-At the foot of a room's page, from hour to hour: who comes and goes, how many wander in, when the words and sounds
-change, what the sky does, which rules the hour can start. Tap a line: its home. Pressing an hour plays to it.
+At the foot of a room's page, from hour to hour: who comes and goes, how many wander in, when the words change or a sound
+starts, what the sky does. Tap a person's or item's line: their page. Pressing an hour plays to it.
 
 It is a **forecast**, headed *If nothing is changed and the player waits here*. Built (slice 16) by playing the day: the engine itself
 passes the hours on a world of its own, so chance, rules and doors fall as they would in this playtest, and no line needs a *may*. It cannot know what
