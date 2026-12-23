@@ -362,7 +362,8 @@ test('every answer is drawn whole, in the order the player reads them', async ()
   assert.deepEqual(['Always', 'Add step', 'Reply', '~'].map(count), [3, 3, 3, 0]);
   const note = defs.DialogueChoice.properties.narration.description;
   assert.ok(note && !said.includes(note), note);
-  assert.ok(!said.includes('Remove'), 'an empty Then has nothing to remove');
+  const removes = s.shown().filter((x) => /^remove .*steps/.test(String(x.key)));
+  assert.equal(removes.length, 0, 'an empty Then has nothing to remove');
 });
 
 // Breaks: `Only if` missing from an answer, or its condition refused, in a world whose module
