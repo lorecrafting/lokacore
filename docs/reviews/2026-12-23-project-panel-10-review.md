@@ -39,3 +39,24 @@
 - Eleven further planted breaks caught: Esc in another field, a late answer, once per rule, a twin's key, a pool in no file, the cap counted before the filter, the `/find` filter off, Undo always listed, the typing pause, a failed search unsaid, a shared page in Recent.
 - `project.test.ts` 13 of 13, `mobile/app/author/palette.test.ts` 10 of 10, `kernel/ts/test/palette.test.ts` 3 of 3, `find.test.ts` 8 of 8. The changed tests were read: literal expected values.
 - Not run: browser suites (green in CI, not run against the planted breaks), the live page, a phone, a screen reader.
+
+## Re-check at `b189dc5f299a47096a0d122d4515c4932a0ecc8d`
+
+That one commit only. It was not pushed when read, so it has no hosted run: the red `lint` still shown on the PR is the first head's.
+
+- **B1** fixed: `bin/check_as_never.sh` passes.
+- **B2** fixed: all five breaks planted again, each caught.
+- **S1** fixed: words are asked for again when the world changes, once for each world; a failed search does not repeat itself.
+- **S2** fixed: Esc is taken only from the search field.
+- **N1** fixed: a word with a capital is found, and a scan of the committed cartridges shows no key or reference let in by it. A single word all in lower case is still taken for a key; accepted, the two cannot be told apart.
+- **N2** fixed: the directions skipped are those `lib/loka/content/scene_files.ex` reads. **N3** fixed.
+- **Question** answered: `/find` keeps `refs`, documented for tools; what refers to one attribute is a loss now stated in `book-ui.md` and filed as loka-hcnlh.184.38.
+
+New, none blocking:
+
+- **N4 (nit)** `mobile/app/author/build/search.tsx:66`: the second asking also puts the chosen row back to the first. Search `oven`, Down to the second row, a file changes, Enter: another page opens (reproduced: `npc:nell` where `room:hall` was chosen). Reset only when the answer is to a new search.
+- **N5 (nit)** two breaks no test catches; the code is right. `mobile/app/author/build/palette.tsx:67` without `!!sought()`: Esc in an empty search is swallowed. `kernel/ts/play/palette.ts:33` without `(:|$)`: the line of a speaker whose key begins `with` or `once` is lost.
+
+Evidence: 14 planted breaks, 11 caught; the others are the two of N5 and directions skipped in a `.cut` too, which has none. `project.test.ts` 16 of 16, `mobile/app/author/palette.test.ts` 11 of 11, `kernel/ts/test/palette.test.ts` 3 of 3, `find.test.ts` 8 of 8, `live.test.ts` 9 of 9; `bin/check_docs.exs` clean. Browser suites, the lint red controls and the live page not run.
+
+Final verdict: **APPROVED** (nits only), on hosted checks passing at this head.

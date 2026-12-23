@@ -149,6 +149,7 @@ test('Cmd-K puts the cursor in the search, Esc clears it; Cmd-E posts /open for 
   assert.equal(focused, 1, 'as soon as it is drawn');
   assert.equal(key('k', { metaKey: true }), true);
   assert.equal(focused, 2, 'and while it is');
+  assert.equal(key('Escape', { target: field as never }), false, 'nothing to clear');
   draw().onChangeText('hall');
   // Breaks (review of slice 10): Esc in another field, or on the Book, clearing the search and stopped there
   assert.equal(key('Escape'), false);

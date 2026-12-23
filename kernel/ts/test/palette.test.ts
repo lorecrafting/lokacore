@@ -41,6 +41,7 @@ test('the words /find answers with are the player’s, not keys', () => {
     ['dialogues/ann.scene:3', 'Come into the hut.'],
     ['dialogues/ann.scene:1', 'npc: hut_keeper'],
     ['dialogues/ann.scene:5', 'sets: hut_seen'],
+    ['dialogues/ann.scene:6', 'withy: My hut.'],
     ['npcs/ann.json:7', '"prose": "Huts",'],
     ['areas/INDEX.md:7', 'the hut <- rooms/hut'],
     ['text.json:1', '{'],
@@ -50,6 +51,7 @@ test('the words /find answers with are the player’s, not keys', () => {
     { words: 'Say "hut" twice.', file: 'rooms/hut.json' },
     { words: 'Hut, sweet hut', file: 'npcs/ann.json' },
     { words: 'Come into the hut.', file: 'dialogues/ann.scene' },
+    { words: 'withy: My hut.', file: 'dialogues/ann.scene' },
     { words: 'Huts', file: 'npcs/ann.json' },
   ]);
 });

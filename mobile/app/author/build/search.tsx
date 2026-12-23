@@ -59,11 +59,12 @@ async function ask(of: string) {
     (e: Error) => [e.message, null] as const,
   );
   if (of !== sought()) return; // a late answer to an older search
+  const again = said.of === of; // the world changed under it: the choice stays
   said =
     status === 200
       ? { of, lines: lines(body.hits, of), read: body.hits.length, total: body.total }
       : { of, lines: [], read: 0, total: 0, failed: `${status}` };
-  if (said.lines.length) at = 0; // the rows moved: never open one the author did not choose
+  if (said.lines.length && !again) at = 0; // the rows moved: never open one the author did not choose
   known.redraw();
 }
 
