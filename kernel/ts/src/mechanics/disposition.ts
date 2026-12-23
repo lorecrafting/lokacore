@@ -22,7 +22,8 @@ import { jobId } from './schedule/daily.ts';
 import { attacked } from './crow/behavior.ts';
 import { running } from './scene/shared.ts';
 import { activeStatuses, concealed, cureOps } from './status/shared.ts';
-import { separate } from './escort/shared.ts';
+import { escorting, mounted, separate } from './escort/shared.ts';
+import { key, target } from '../foundation/compose.ts';
 
 export type Disposition = 'hostile' | 'wary' | 'friendly';
 
@@ -104,7 +105,8 @@ export const attackers = (world: World, ops: readonly DeltaOp[]) =>
 /**
  * The encounter opened by an NPC that `ops` brought to where the player is, the world after them being
  * `world`, when it declares `disposition.attacks_on_arrival`: as `engage`, but its first round is due an
- * interval after the time passed. A cure joins the writer group of an earlier status write on the body.
+ * interval after the time passed. An op joins the writer group of an earlier write of what it writes (a cure,
+ * of a status this decision gave), as a target has one group (compose.ts).
  */
 export function metBy(
   world: World,
@@ -116,7 +118,12 @@ export function metBy(
 ): { ops: DeltaOp[]; narration: Text[] } {
   const body = bodyOf(world, command.payload.actor_id);
   const there = body && world.state.containers[body];
-  const came = attackers(world, ops);
+  const at = new Map(ops.map((o, i) => [o.op === 'entity.transfer' ? o.entity_id : undefined, i])); // each one's last move
+  const mount = mounted(world, command.payload.actor_id);
+  // One who travels with the player, or whom the player came to last, did not walk in on them.
+  const came = attackers(world, ops).filter(
+    (id) => id !== mount && !escorting(world, id) && at.get(id)! > (at.get(body) ?? -1),
+  );
   if (
     !came.length ||
     !there ||
@@ -125,9 +132,9 @@ export function metBy(
   )
     return { ops: [], narration: [] };
   const met = engage(world, command, body, there, mint, steps, 0, false, new Set(came));
-  const touched = ops.filter((o) => o.op === 'status.transition' && o.body_id === body);
-  const writer_group = touched.at(-1)?.writer_group ?? group;
-  return { ops: met.ops.map((o) => ({ ...o, writer_group })), narration: met.narration };
+  const groups = new Map(met.ops.length ? ops.map((o) => [key(target(o)), o.writer_group]) : []);
+  const joined = (o: DeltaOp) => ({ ...o, writer_group: groups.get(key(target(o))) ?? group });
+  return { ops: met.ops.map(joined), narration: met.narration };
 }
 
 const arrived = (body: EntityId, there: EntityId, to: EntityId) =>

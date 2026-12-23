@@ -40,14 +40,17 @@ const openers = new WeakMap<Story, Map<string, Opener | undefined>>(); // the Co
 
 // The receipt whose encounter.open op opened this encounter (book-ui.md, Live combat response). Attack, cast and
 // perform are the player's commands that open one (combat engage, a spell's fight-back); any other
-// (a move into a hostile, a run job, an expedition) is the NPC's. None after a replaced world.
+// (a move into a hostile, a run job, an expedition) is the NPC's, as is one with an NPC it brought in
+// (disposition.attacks_on_arrival). None after a replaced world.
 export function opener(s: Story, encounter_id: string): Opener | undefined {
   const known = openers.get(s) ?? openers.set(s, new Map()).get(s)!;
   const id = `${scope(s)} ${encounter_id}`; // a new game is a new lineage, its ids minted afresh
   if (known.has(id)) return known.get(id); // an opening receipt never changes
   if (s.db.isInTransactionSync()) return undefined; // its rows may be uncommitted
-  const r = s.db.getFirstSync<{ type: string; npc_id: string }>(
-    `SELECT json_extract(command, '$.payload.type') AS type, json_extract(o.value, '$.npc_id') AS npc_id
+  const r = s.db.getFirstSync<{ type: string; npc_id: string; came: number }>(
+    `SELECT json_extract(command, '$.payload.type') AS type, json_extract(o.value, '$.npc_id') AS npc_id,
+       EXISTS (SELECT 1 FROM json_each(response, '$.delta.ops') m WHERE json_extract(m.value, '$.op') = 'entity.transfer'
+         AND json_extract(m.value, '$.entity_id') = json_extract(o.value, '$.npc_id')) AS came
      FROM receipt, json_each(response, '$.delta.ops') o
      WHERE scope = ? AND instr(response, ?) AND json_extract(o.value, '$.op') = 'encounter.open'
        AND json_extract(o.value, '$.encounter_id') = ?`,
@@ -56,7 +59,7 @@ export function opener(s: Story, encounter_id: string): Opener | undefined {
     encounter_id,
   );
   const found = r
-    ? { npc_id: r.npc_id, player: ['attack', 'cast', 'perform'].includes(r.type) }
+    ? { npc_id: r.npc_id, player: !r.came && ['attack', 'cast', 'perform'].includes(r.type) }
     : undefined;
   known.set(id, found); // asked outside a transaction, its opening receipt is committed or never was
   return found;

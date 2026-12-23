@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { INSTALLED, loadCartridge, newWorld, step } from '../src/index.ts';
 import { refString, type Cartridge, type World } from '../src/runtime/decision.ts';
+import { metBy } from '../src/mechanics/disposition.ts';
 import { concealed, statusKey } from '../src/mechanics/status/shared.ts';
 import { ctx } from './harness.ts';
 
@@ -73,6 +74,35 @@ test('one who hides as the captain is brought in is spotted and attacked', () =>
   const { w, d } = hide(fresh(c));
   assert.deepEqual(opened(d), [npc(w, 'captain')]);
   assert.equal(row(w)?.active, false);
+  // Breaks: the cure joining the last status written on the body, not the one it ends.
+  const there = { ...w.state.containers, [npc(w, 'captain')]: w.state.containers[w.body] };
+  const hid = hide(fresh()).w;
+  const flagged = { ...hid, cartridge: c, entities: w.entities } as World;
+  const write = (key: string, writer_group: number) => ({
+    ...{
+      op: 'status.transition',
+      writer_group,
+      body_id: w.body,
+      status: { ...C, kind: 'status', key },
+    },
+  });
+  const came = { op: 'entity.transfer', writer_group: 5, entity_id: npc(w, 'captain') };
+  const { ops } = metBy(
+    { ...flagged, state: { ...hid.state, containers: there } } as World,
+    { id: id(), payload: { actor_id: hid.character } },
+    [write('hidden', 3), write('dazed', 4), came] as never,
+    id,
+    { n: 0 },
+    9,
+  );
+  assert.deepEqual(
+    ops.map((o) => [o.op, o.writer_group]),
+    [
+      ['encounter.open', 9],
+      ['job.schedule', 9],
+      ['status.transition', 3],
+    ],
+  );
 });
 
 // Breaks: the sentry not hostile or its engage line lost (the control the hidden cases contrast).
