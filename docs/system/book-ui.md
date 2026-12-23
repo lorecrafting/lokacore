@@ -1098,7 +1098,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     opening or jumping to one already in the stack pops back to it, closing the sheets above it, so
     no sheet shows twice; opening one over the palette closes the palette, which acts on the sheet under it. Back goes to
     the parent, closing only the top one, and shows the parent scrolled where it was left
-    (a Flow walk first steps back along its trail, and Back names that step, Flow walk below). On a phone with two sheets or more `Close`, at
+    (a Flow walk first steps back along its trail, and Back names that step, Flow walk below). On a phone with two sheets or more, or a walk with a trail, `Close`, at
     the header's right, closes every sheet, back to the page; with one, Back already does, and beside the page
     there is nothing to close. Closing the last, by either, returns focus to what opened the first, or beside the page,
     when that is no longer drawn, to the tab of the place left showing.

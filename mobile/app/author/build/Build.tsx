@@ -66,7 +66,7 @@ export { api, start } from './page.ts';
 import { api as fetched, kept } from './page.ts';
 import { plays, world } from './formwrite.ts';
 import { hold } from './hold.ts';
-import { narrowed, opens, refocus, tabRef } from './focus.ts';
+import { opens, refocus, tabRef, toTab } from './focus.ts';
 export { tagged } from '../prose_rules.ts';
 const WORDS = {
   held: 'Saving paused while you type', // builder word (audit F2.6): a Hold with writes waiting
@@ -111,6 +111,7 @@ export function open(id: string) {
 stack.swap = (id) => show(swapped(builder, id), id);
 function show(next: Builder, id: string) {
   if (bare()) opens();
+  if (wideNow && PLACES.includes(id)) toTab(id); // its title takes no focus
   if (id === 'checks') unrefuse();
   set(next);
   redrawStrip();
@@ -251,7 +252,7 @@ const scrolled = (id: string, y: number) => set({ ...builder, at: { ...builder.a
 function useWide() {
   const spine = useSpine();
   if (wideNow && !spine && builder.on && bare()) {
-    narrowed(shown(builder, true)[0]!);
+    toTab(shown(builder, true)[0]!);
     set(cleared(builder));
   }
   wideNow = !!spine;
