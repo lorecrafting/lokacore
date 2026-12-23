@@ -15,7 +15,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 - [loka-kgd.227: a rule for the player alone entering a room, independent review](2026-12-23-player-enters-review.md): **APPROVE WITH NOTES**
 - [loka-hcnlh.184.14: a person's own page, independent review](2026-12-23-person-page-review.md): **APPROVE**
 - [loka-hcnlh.184.16: Day forecast, independent review](2026-12-23-day-forecast-16-review.md): **APPROVE**
-- [loka-hcnlh.184.35: a hostile person attacks when they walk in on the player, independent review](2026-12-23-attack-on-arrival-review.md): **CHANGES REQUIRED**
+- [loka-hcnlh.184.35: a hostile person attacks when they walk in on the player, independent review](2026-12-23-attack-on-arrival-review.md): **APPROVE WITH NOTES**
 - [loka-kgd.225: a told line in another wording, second independent review](2026-12-22-varied-lines-second-review.md): **APPROVE**
 - [loka-kgd.225: told lines in other words, first independent review](2026-12-22-varied-lines-review.md): **APPROVE**
 - [loka-kgd.224: shop custody recovery, second independent review](2026-12-22-shop-custody-second-review.md): **APPROVE WITH NOTES**
