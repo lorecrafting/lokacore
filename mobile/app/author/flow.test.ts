@@ -64,10 +64,11 @@ const sheet = () => nodes(build.sheets.flow.body(stack().at(-1)!.slice('flow:'.l
 const label = (e: any) => e.props.children?.props?.children;
 const press = (name: string, n = sheet()) =>
   n.find((e) => e.type === 'Pressable' && label(e) === name).props.onPress();
-const back = () =>
-  nodes(build.Strip({ children: 'book' }))
-    .find((e) => e.props?.accessibilityLabel?.startsWith('Back to '))
-    .props.onPress();
+const way = () =>
+  nodes(build.Strip({ children: 'book' })).find((e) =>
+    e.props?.accessibilityLabel?.startsWith('Back to '),
+  ).props;
+const back = () => way().onPress();
 const texts = () => sheet().flatMap((e) => (e.type === 'Text' ? [e.props.children] : []));
 // the headings and node names drawn, without the filters and the acts beside each node
 const drawn = () =>
@@ -91,7 +92,7 @@ test('a fact centred draws its setter above it and its reader below', () => {
 });
 
 // Breaks: a re-centre that pushes, a tap back onto the trail that lengthens it, or Back closing the
-// walk at once.
+// walk at once or naming the sheet under the walk while it steps back in it.
 test('a tap re-centres in place, Back steps back along the trail to the first ref', () => {
   build.open(`flow:${R('dialogue', 'greet')}`);
   const depth = stack().length;
@@ -106,6 +107,7 @@ test('a tap re-centres in place, Back steps back along the trail to the first re
   assert.equal(stack().at(-1), `flow:${R('dialogue', 'greet')} ${R('fact', 'met_nell')}`, 'cut');
   assert.equal(texts().includes('greet › met_nell'), true, 'the trail as a breadcrumb');
   assert.equal(build.sheets.flow.title(stack().at(-1)!.slice(5)), 'Flow met_nell');
+  assert.equal(way().accessibilityLabel, 'Back to Flow greet');
   back();
   assert.equal(stack().at(-1), `flow:${R('dialogue', 'greet')}`);
   assert.equal(texts().includes('greet'), false, 'no breadcrumb at the first ref');

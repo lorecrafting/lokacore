@@ -53,11 +53,14 @@ export function restored(store: Store): Builder {
     const b = JSON.parse(store.getItem(BUILD) ?? 'null') as Partial<Builder> | null;
     const room = typeof b?.room === 'string' ? { room: b.room } : {};
     if (b?.on !== true) return { on: false, ...room };
-    const sheets = Array.isArray(b.sheets) ? b.sheets.filter((id) => typeof id === 'string') : [];
+    const sheets = (Array.isArray(b.sheets) ? b.sheets : [])
+      .filter((id) => typeof id === 'string')
+      .slice(-STACK)
+      .filter((id, i) => !i || !PLACES.includes(id)); // an older Build stood places on sheets
     const at = Object.entries(b.at ?? {}).filter(([, y]) => typeof y === 'number');
     return kept({
       on: true,
-      ...(sheets.length && { sheets: sheets.slice(-STACK) }),
+      ...(sheets.length && { sheets }),
       ...(at.length && { at: Object.fromEntries(at) }),
       ...(PLACES.includes(b.root!) && { root: b.root }),
       ...room,
@@ -93,7 +96,7 @@ export function shown(b: Builder, wide: boolean): string[] {
 export function opened(b: Builder, id: string): Builder {
   const s = (b.sheets ?? []).filter((x) => x !== 'palette' || id === x); // it acts on the top: none goes over it
   const i = s.indexOf(id);
-  if (i === s.length - 1 && i >= 0) return b;
+  if (b.sheets?.at(-1) === id) return b;
   if (PLACES.includes(id)) return kept({ ...b, root: id, sheets: [id] });
   if (i >= 0) return kept({ ...b, sheets: s.slice(0, i + 1) });
   const under = s.length < STACK ? s : id === 'palette' ? s.slice(1) : s.slice(0, -1);

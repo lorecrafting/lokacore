@@ -282,6 +282,11 @@ test('a full stack: a fifth sheet replaces the top; the palette lands over it, t
   assert.deepEqual(opened(b, 'palette').sheets, ['b', 'c', 'd', 'palette']);
   // Breaks: a sheet opened from the page over the palette, so the next Cmd-K acts on the one before it
   assert.deepEqual(opened({ on: true, sheets: ['a', 'palette'] }, 'b').sheets, ['a', 'b']);
+  assert.deepEqual(
+    opened({ on: true, sheets: ['a', 'palette'] }, 'a').sheets,
+    ['a'],
+    'nor over the one asked for',
+  );
 });
 
 // Breaks: a Checks row dropped or sent to the wrong line (a refusal with no file, a key's row not

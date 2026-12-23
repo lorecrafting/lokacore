@@ -487,7 +487,7 @@ test('a population corpse picks the reachable keys; nope stays at the field; wit
   assert.deepEqual(sent(), [['corpse', 'anything']]);
 });
 
-// break: focus leaves the sheet half height or the field unscrolled, the first six by name or +N more
+// break: focus leaves the field unscrolled, the first six by name or +N more
 // missing before a keystroke or +0 more shows, the held key is not marked, the typed key is sent before the pressed one
 // in a click's or a tap's event order, a non-key leaves the field, the refusal is read per keystroke
 // (also after a refused leave) or at the sheet's top, +N more is off, or a press on the held key or an

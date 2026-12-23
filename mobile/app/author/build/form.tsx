@@ -62,7 +62,7 @@ const nameRow = () => ({ ...row, paddingHorizontal: 0, marginTop: space.lg }); /
 export const INPUT = {
   ...inRow,
   flex: 1, // mutate-skip: layout
-  minWidth: 0, // mutate-skip: layout; a row may shrink the field below its own width, to the docked sheet's
+  minWidth: 0, // mutate-skip: layout; a row may shrink the field below its own width, to a phone's
   minHeight: ROW, // mutate-skip: layout; a touch target (audit F13.3)
   borderBottomWidth: size.rule, // mutate-skip: layout
   borderColor: ink('dim'), // mutate-skip: layout

@@ -1,4 +1,4 @@
-// Wide layout and Open source (docs/system/book-ui.md#wide-layout, #open-source; slice 6.5a): the
+// Wide layout and Open source (docs/system/book-ui.md, Page and pane, #open-source; slice 6.5a): the
 // pane beside the page, and each Open source route sending one /open.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -92,6 +92,15 @@ test('the foot and Alt-click each send one /open; a refusal shows until the next
   answer = [200, {}];
 });
 
+const api = async (path: string) => [
+  200,
+  path.startsWith('/line')
+    ? { words: 'Hall' }
+    : ['/todo', '/journal'].includes(path)
+      ? []
+      : { map: [] },
+];
+
 // Breaks: the pane gone with nothing open or moving the page as things open in it, its place a dialog that takes the
 // focus from its tab, two tabs chosen or none, a tab's press leaving a sheet over its place, a check on this page closing
 // the pane though it covers no page, a place opened when wide left covering the page once narrowed, or the open tab
@@ -99,10 +108,6 @@ test('the foot and Alt-click each send one /open; a refusal shows until the next
 test('beside the page the pane is always there, under the tab it stands on', async () => {
   stored.set(BUILD, '{"on":true}');
   const seen = new Map([[{}, 'room.hall.description']]); // a line on this page
-  const api = async (path: string) => [
-    200,
-    path.startsWith('/line') ? { words: 'Hall' } : path === '/todo' ? [] : { map: [] },
-  ];
   install({ seen, said: new Map(), redraw() {}, api: api as never });
   Object.assign(globalThis, { innerWidth: 1440 });
   const drawn = () => nodes(Strip({ children: 'book' }));
@@ -175,6 +180,54 @@ test('beside the page the pane is always there, under the tab it stands on', asy
   assert.equal(pane().props['aria-label'], 'Add', 'a sheet being worked in stays through both');
 });
 
+// Breaks: beside the page, the focus lost with the sheet Back closes (it stays on what opened it, or, that drawn anew,
+// on its place's tab), moved by a press of the tab already open, or lost with the pane as the window narrows.
+test('beside the page the focus is never left on something gone', async () => {
+  const at: string[] = [];
+  const thing = (name: string, isConnected = true) => ({ isConnected, focus: () => at.push(name) });
+  const active = (el: object | null) => Object.assign(document, { activeElement: el });
+  Object.assign(globalThis, { innerWidth: 1440 });
+  stored.set(BUILD, '{"on":true,"sheets":["map"]}');
+  install({ seen: new Map(), said: new Map(), redraw() {}, api: api as never });
+  const drawn = () => {
+    const all = nodes(Strip({ children: 'book' }));
+    for (const t of ['Project', 'Map', 'Checks'])
+      all.find((n) => n.type === 'Pressable' && label(n) === t).props.ref(thing(t));
+    return all;
+  };
+  const back = () =>
+    drawn()
+      .find((n) => n.props?.accessibilityLabel?.startsWith('Back to '))
+      .props.onPress();
+  drawn();
+  active(thing('pencil'));
+  open('add');
+  active(null);
+  back();
+  assert.deepEqual(at.splice(0), ['pencil']);
+  active(thing('a row of the map', false));
+  open('add');
+  back();
+  assert.deepEqual(at.splice(0), ['Map']);
+  active(thing('tab'));
+  press(drawn(), 'Project');
+  press(drawn(), 'Project');
+  assert.deepEqual([at.splice(0), restored(localStorage).sheets], [[], ['contents']]);
+  for (const [gone, to] of [
+    [true, ['Project']],
+    [false, []],
+  ] as const) {
+    Object.assign(globalThis, { innerWidth: 1440 });
+    press(drawn(), 'Project');
+    active(thing('focused', !gone));
+    Object.assign(globalThis, { innerWidth: 390 });
+    drawn();
+    await settle();
+    assert.deepEqual(at.splice(0), to);
+  }
+  active(null);
+});
+
 // Breaks: Add's More… opening the Story tab, or another.
 test("Add's More… opens Project on Contents", () => {
   open('add');
@@ -219,8 +272,13 @@ test('a place stands alone at the foot, and under every sheet when wide', () => 
   assert.deepEqual(shown({ ...b, root: 'checks' }, true), ['checks', 'room:loft']);
   assert.deepEqual(shown({ ...b, root: 'checks' }, false), ['room:loft']);
   assert.deepEqual(shown({ on: true, root: 'checks' }, false), []);
-  const kept = { getItem: () => '{"on":true,"root":"room:loft"}', setItem() {} };
-  assert.deepEqual(restored(kept), { on: true }, 'no sheet but a place is one');
+  const from = (was: string) => restored({ getItem: () => was, setItem() {} });
+  assert.deepEqual(
+    from('{"on":true,"root":"room:loft"}'),
+    { on: true },
+    'no sheet but a place is one',
+  );
+  assert.deepEqual(from('{"on":true,"sheets":["room:loft","map"]}').sheets, ['room:loft']);
 });
 
 // Breaks: the page narrowed under a phone's width or past its column while the pane is short of one, or the spine

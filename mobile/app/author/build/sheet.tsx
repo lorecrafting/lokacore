@@ -136,7 +136,8 @@ function titling(id: string, title: string, wide: boolean) {
  * place (a cut under reduced motion). `Close` stands only where Back does not already lead to the page. */
 export function Frame({ ids, at, wide, scrolled, back, close }: Framed) {
   const id = ids.at(-1)!;
-  const under = ids.length > 1 ? called(ids.at(-2)!) : wide ? undefined : WORDS.page;
+  const under = stepBack(id) ?? ids.at(-2); // a walk steps back along its trail first
+  const to = under ? called(under) : wide ? undefined : WORDS.page;
   const place = PLACES.includes(id);
   const title = titled(id);
   return (
@@ -150,7 +151,7 @@ export function Frame({ ids, at, wide, scrolled, back, close }: Framed) {
         !wide && rise(),
       ]}
     >
-      {under && way(under, back, !wide && ids.length > 1 ? close : undefined)}
+      {to && way(to, back, !wide && under ? close : undefined)}
       {titling(id, title, wide)}
       <View style={{ flex: 1 }} /* mutate-skip: layout */>
         <Sheet

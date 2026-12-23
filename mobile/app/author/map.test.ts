@@ -285,6 +285,13 @@ test('zoom, pinch and wheel act about their point; a room press within slop taps
   g.onLayout(laid(SIZE + 100, was.y));
   assert.equal(mid('crossroads_inn').x, was.x + 50, 'a wider ground grows on both sides');
   g.onLayout(laid(SIZE));
+  // Breaks: a room picked on another level moving this one
+  press('Level up');
+  const mill = mid('mill');
+  g.onLayout(laid(SIZE, 1));
+  near(mid('mill'), mill, 'the pick is on level 0');
+  g.onLayout(laid(SIZE));
+  press('Level down');
   press('Fit');
   const f = mid('crossroads_inn');
   press('Zoom in'); // about the ground's centre
