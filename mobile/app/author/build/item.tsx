@@ -2,8 +2,8 @@
 // of what it is not yet, and those of an open part.
 import { View } from 'react-native';
 import { ownCaption } from './captions.ts';
-import { formOf } from './first.tsx';
-import { id as idOf, opened, toggle, type Obj } from './formwrite.ts';
+import { formOf, type Form } from './first.tsx';
+import { id as idOf, opened, toggle, type At, type Obj } from './formwrite.ts';
 import { itemPart, STARTS, type Part } from './parts.ts';
 import { add } from './person.tsx'; // a cycle: read at render time only
 import { reveals } from './reveal.ts';
@@ -12,26 +12,36 @@ import { act, greyed } from './sheet.tsx';
 
 const WORDS = {
   add: 'Add…',
-  kept: 'Cannot be given away', // what adding it says: false is the one value it has
-  weapon: 'add Equipment first, worn on “wield”',
 };
-const called = (field: string) =>
-  field === 'give_allowed' ? WORDS.kept : ownCaption('items', [field]);
-/** Two that go only with another field, which kernel allowed.ts does not say (derived.ex `identified`, entities.ex). */
-const NEEDS: Record<string, string> = { identified: 'affects', barrier: 'container' };
+const called = (field: string) => ownCaption('items', [field]);
+/** What a start waits for beyond kernel allowed.ts, and the words that say it: a field of the item, or a thing of the
+ * world it must name (seed.ts starts it with none). None for one that extends another: its parent may have it. */
+function lacks(f: Form | null | undefined, field: string) {
+  const { doc = {}, at } = f ?? {};
+  if (doc.extends !== undefined || doc.abstract || Object.hasOwn(doc, field)) return undefined;
+  if (doc.edible) return undefined; // food is nothing else (food.ex valid?)
+  if (field === 'weapon' && doc.slot !== 'wield' && !doc.bandage)
+    return 'add Equipment first, worn on “wield”';
+  if (field === 'vessel' && doc.mass_grams === undefined && !templated(doc))
+    return 'add its weight first, under Weight and tags';
+  if (at?.mech?.blocked.some((b) => b.field === field) || at?.seed?.(field) !== undefined)
+    return undefined; // kernel allowed.ts says why, or it can start
+  if (field === 'weapon') return 'make a skill first';
+  return field === 'bandage' ? 'make a skill and a kind of bleeding first' : undefined;
+}
+const templated = (doc: Obj) => (doc.location as Obj | undefined)?.in === 'template';
 /** Add…: what the item is not yet, by name; a pick opens its part through `opens`. */
 export function itemAdds(file: string, opens: (part: string) => void) {
   const key = `${file} adds`;
   const f = formOf(file);
   const waits = (field: string) =>
     // greyed with why, so under the rest
-    (field === 'weapon' && f?.doc.slot !== 'wield') ||
-    !!f?.at.mech?.blocked.some((b) => b.field === field);
+    !!lacks(f, field) || !!f?.at.mech?.blocked.some((b) => b.field === field);
   const of = ([part, field]: [string, string]) => {
     const alone = STARTS.filter(([p]) => p === part).length === 1;
-    const name = alone ? part : called(field);
-    if (field === 'weapon' && f && !f.doc.weapon && !f.doc.edible && f.doc.slot !== 'wield')
-      return [greyed(part, WORDS.weapon, `add ${field}`)];
+    const name = (alone ? part : called(field)) ?? field;
+    const why = lacks(f, field);
+    if (why) return [greyed(name, why, `add ${field}`)];
     return add(
       file,
       field,
@@ -62,12 +72,8 @@ export function itemAdds(file: string, opens: (part: string) => void) {
 /** An Add for each field open part `id` lacks and may have. */
 export function itemUnder(id: string, file: string) {
   const f = formOf(file);
-  const doc = f?.doc ?? {};
   const adds = (itemPart(id) ?? [])
-    .filter(
-      (k) =>
-        (!NEEDS[k] || Object.hasOwn(doc, NEEDS[k])) && !(f && reveals().includes(idOf(f.at, [k]))),
-    )
+    .filter((k) => !(f && reveals().includes(idOf(f.at, [k]))))
     .flatMap((k) => add(file, k, called(k)));
   return adds.length ? (
     <View key="under" style={row}>
@@ -75,8 +81,11 @@ export function itemUnder(id: string, file: string) {
     </View>
   ) : null;
 }
-/** `parts`, and the one open though nothing is written in it yet: just picked in Add…. */
-export const withOpen = (kind: string, parts: Part[], open: string): Part[] =>
-  kind !== 'item' || parts.some((p) => p.id === open) || !STARTS.some(([p]) => p === open)
+/** `parts`, and the one open with nothing written in it yet: a field just picked in Add…, still to be filled. */
+export function withOpen(file: string, parts: Part[], open: string): Part[] {
+  const fields = itemPart(open) ?? [];
+  const pending = fields.some((k) => reveals().includes(idOf({ file } as At, [k])));
+  return !pending || parts.some((p) => p.id === open)
     ? parts
-    : [...parts, { id: open, line: open, fields: itemPart(open)! }];
+    : [...parts, { id: open, line: open, fields }];
+}

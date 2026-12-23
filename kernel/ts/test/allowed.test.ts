@@ -159,7 +159,7 @@ test('every SEEDS value validates alone against its field', () => {
   const ajv = new Ajv2020({ strict: false, allErrors: true });
   const refused = Object.keys(SEEDS).flatMap((key) => {
     const [def, f] = [key.slice(0, key.lastIndexOf('.')), key.slice(key.lastIndexOf('.') + 1)];
-    const value = added({}, f, defs, def, 1, coin, ['x'])?.[f];
+    const value = added({}, f, defs, def, 1, coin, ['x'], () => 'k')?.[f];
     const node = defs[def]?.properties?.[f];
     if (value === undefined || !node) return [`${key}: seeds nothing`];
     const ok = ajv.compile({ $defs: defs, ...node });
@@ -235,4 +235,16 @@ test('lacking names the capability each policy op in a value needs and caps lack
   assert.deepEqual(lacking([{ path: ['when'], value: when }], {}), ['policy', 'containment']);
   assert.deepEqual(lacking(when, { policy: 1 }), ['containment']);
   assert.deepEqual(lacking({ op: 'move', to: 'x' }, {}), []);
+});
+
+// Breaks (review of loka-hcnlh.184.11): a vessel offered with no weight, on a template or without liquid@1, each of which
+// the compiler refuses (liquids.ex vessel, mass, requirements).
+test('a vessel waits for its weight and the liquid module, and is no template', () => {
+  const pass = (doc: object, caps: object = { liquid: 1 }) =>
+    allowed('items', ['vessel'], caps, doc as Record<string, unknown>).length;
+  const heavy = { mass_grams: 5 };
+  assert.deepEqual(
+    [pass(heavy), pass({}), pass({ ...heavy, location: { in: 'template' } }), pass(heavy, {})],
+    [1, 0, 0, 0],
+  );
 });

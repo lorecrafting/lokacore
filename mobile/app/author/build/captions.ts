@@ -153,8 +153,8 @@ function itemCaption(path: Step[], value?: unknown) {
   if (at === 'edible.applies')
     return nameOf('status', plain(value) ? (value.status ?? value) : value);
   if (at === 'affects' && plain(value)) {
-    const n = Number(value.modifier);
-    return `${nameOf('attribute', value.attribute)} ${n > 0 ? '+' : ''}${n}`;
+    const n = value.modifier as number | undefined; // none: still to be typed
+    return `${nameOf('attribute', value.attribute)} ${Number(n) > 0 ? '+' : ''}${n ?? '…'}`;
   }
   return undefined;
 }

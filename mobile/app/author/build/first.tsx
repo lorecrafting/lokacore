@@ -53,7 +53,7 @@ function firstFields(
         [k],
         props[k],
         doc[k],
-        !need.includes(k) && doc[k] !== undefined,
+        !need.includes(k) && (doc[k] !== undefined || reveals().includes(id(at, [k]))),
       ),
     );
 }

@@ -35,6 +35,7 @@ const NAMED = {
   ...{ room_line: { prose: 'A pie cools here.' }, location: { in: 'room', room: 'hall' } },
 };
 let source: Record<string, unknown>;
+let made: string[]; // what else the world holds
 let writes: { path: unknown[]; value?: unknown }[][] = [];
 const settle = () => new Promise((r) => setTimeout(r, 5));
 const api = async (path: string, sent?: any): Promise<[number, any]> => {
@@ -56,11 +57,12 @@ beforeEach(() => {
   kept.clear();
   opened.clear();
   source = structuredClone(NAMED);
+  made = [];
 });
 /** The pie's page, `more` written in it and compiled. */
-async function page(more: object = {}) {
+async function page(more: object = {}, compiled: object = more) {
   source = { ...source, ...more };
-  const def = { keywords: ['pie'], location: { in: 'room' }, ...more };
+  const def = { keywords: ['pie'], location: { in: 'room' }, ...compiled };
   const game = { text: (k: string) => k, view: () => ({ view: { entities: [] } }) };
   give({ canon: () => ({ items: { [PIE]: def } }), here: () => 'hall', game } as never);
   wire(
@@ -78,7 +80,10 @@ async function page(more: object = {}) {
       bad: [],
       files: { [PIE]: FILE },
     },
-    nodes: [{ kind: 'item', ref: PIE }],
+    nodes: [
+      { kind: 'item', ref: PIE },
+      ...made.map((ref) => ({ kind: /:(\w+)/.exec(ref)![1]!, ref })),
+    ],
     story: { names: { [PIE]: 'a pie' }, homes: {}, graph: { nodes: [], edges: [] } },
   });
   const draw = () => sheets.item!.body('pie');
@@ -173,4 +178,60 @@ test('an open part offers the rest of its fields', async () => {
   assert.deepEqual(offered(), ['＋ Add most items', '＋ Add lid']);
   p = await page({ container: undefined, capacity: 1 });
   assert.ok(!offered().includes('＋ Add lid'), offered().join('|'));
+});
+
+// Breaks (review of slice 11): Weapon or Bandage written empty, so the game stops compiling till it is filled in.
+test('a weapon starts whole, with a skill the world has; with none it says to make one', async () => {
+  let p = await page({ slot: 'wield' });
+  await p.press('Add…');
+  assert.ok(p.labels().includes('Weaponmake a skill first'), p.labels().join('|'));
+  assert.ok(!p.labels().some((l) => /^(Bandage|Food)/.test(l)), 'nothing worn is either');
+  made = ['w@1:skill/swords'];
+  p = await page({ slot: 'wield' });
+  await p.press('Weapon');
+  const [{ path, value }] = writes[0]! as { path: unknown[]; value: any }[];
+  assert.deepEqual([path, value.skill, typeof value.attack.damage_max], [['weapon'], 'swords', 'number']); // prettier-ignore
+});
+
+// Breaks (review of slice 11): what waits offered to one that has it from its parent, or a thing that can never take it.
+test('what waits says so only where it can come', async () => {
+  const offered = async (more: object) => {
+    source = structuredClone(NAMED);
+    opened.clear();
+    const p = await page(more);
+    if (p.labels().includes('Add…')) await p.press('Add…');
+    return p.labels().filter((l) => /^(Weapon|Holds liquid)/.test(l));
+  };
+  const weight = 'Holds liquidadd its weight first, under Weight and tags';
+  assert.deepEqual(await offered({}), ['Weaponadd Equipment first, worn on “wield”', weight]);
+  assert.deepEqual(await offered({ mass_grams: 5, slot: 'wield' }), ['Holds liquid', 'Weaponmake a skill first']); // prettier-ignore
+  assert.deepEqual(await offered({ edible: { label: 'x', narration: 'y' } }), []);
+  assert.deepEqual(await offered({ extends: 'tart' }), []);
+  assert.deepEqual(await offered({ bandage: { action: 'bandage' }, mass_grams: 5 }), ['Holds liquid']); // prettier-ignore
+});
+
+// Breaks (review of slice 11): an empty part blamed on another file; one just taken away still listed; one the compile
+// refuses lost once another is opened; an added field that cannot be taken back.
+test('a part stands while it is written or still to be filled, whatever compiles', async () => {
+  let p = await page();
+  await p.press('Weight and tags');
+  assert.ok(!p.said().includes('Written in another file'), p.said());
+  kept.set('loka-build-part', 'item:pie:Food'); // its Remove was just pressed
+  assert.ok(!p.labels().includes('Food'), p.labels().join('|'));
+  p = await page({ slot: 'wield', weapon: {} }, {});
+  assert.ok(p.labels().includes('Weapon: … damage'), p.labels().join('|'));
+  p = await page({ slot: 'head', weapon: undefined, affects: [{}] });
+  await p.press('Equipment: head');
+  assert.ok(p.said().includes('… …') && !p.said().includes('NaN'), p.said());
+  const removes = () => p.labels().filter((l) => l === 'Remove').length;
+  const before = removes();
+  await p.press('＋ Add identified if');
+  assert.equal(removes(), before + 1, 'its own');
+});
+
+// Breaks (review of slice 11): what cannot be given away read as what can.
+test('Cannot be given away is on once it is added', async () => {
+  const p = await page({ give_allowed: false });
+  await p.press('Taking and giving');
+  assert.ok(p.said().includes('Cannot be given away') && !p.said().includes('Can be given'));
 });

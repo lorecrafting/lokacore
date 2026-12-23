@@ -130,12 +130,16 @@ export function partLines(kind: Kind, key: string, d?: Doc): Part[] {
   const line = `${PLACED}: ${spawned(def) ? WORDS.spawned : to}`;
   return [
     { id: PLACED, line, fields: [] },
-    ...(made ? partsOf(kind, made.ref, made.def, talks()) : []),
+    ...(made ? partsOf(kind, made.ref, written(kind, made.def, d), talks()) : []),
     ...some(RESTOCK, made?.def.shop ? 0 : livesAt(ref, ['replenish']).length), // a shop's stand in it
     ...some(RULES, livesAt(ref).length),
     ...some(QUESTS, offeredBy(ref).length),
   ];
 }
+/** What an item's lines read: its source `d`, so one the compile refuses still has them all, over what its parent
+ * gives; a person's lines need the compiled references. */
+const written = (kind: Kind, def: Doc, d?: Doc): Doc =>
+  kind !== 'item' || !d ? def : d.extends === undefined ? d : { ...def, ...d };
 /** What says where it starts: its source `d`, else the compiled game, as when only its parent says it. */
 function saying(kind: Kind, key: string, d?: Doc): Doc {
   const parents = d?.extends !== undefined && where(d, dirOf(kind)).key === undefined;
@@ -166,7 +170,7 @@ function body(kind: Kind, key: string) {
   if (!file || !d || first === undefined) return refusal();
   const id = `${kind}:${key}`;
   const open = partOf(id);
-  const parts = withOpen(kind, partLines(kind, key, d), open);
+  const parts = withOpen(file, partLines(kind, key, d), open);
   const turn = (part: string) => () => (setPart(id, part === open ? '' : part), known.redraw());
   return [
     refusal(),
@@ -227,7 +231,11 @@ function inside(p: Part, kind: Kind, key: string, file: string, d: Doc): ReactNo
   );
   return [
     over(p.id, ref),
-    own?.length ? own : <Text style={dim}>{WORDS.inherited}</Text>,
+    own?.length || (kind === 'item' && d.extends === undefined) ? (
+      own
+    ) : (
+      <Text style={dim}>{WORDS.inherited}</Text>
+    ),
     kind === 'item' ? itemUnder(p.id, file) : under(p, file, ref),
   ];
 }

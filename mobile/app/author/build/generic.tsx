@@ -1,6 +1,7 @@
 // The generic sheet (design §6.4, slice 2.3): any source file's fields, drawn from its kind's schema
 // by form.tsx (`def:<file>`). The file and its `/schema/<dir>` are read from the
 // watcher; the server validates each write.
+import { choices as keysOf, reachable } from '../../../../kernel/ts/play/world_card.ts';
 import { paired, menuOf } from '../../../../kernel/ts/play/action.ts';
 import { cardMenuWith, declares, lacking, turnOn } from '../../../../kernel/ts/play/allowed.ts';
 import {
@@ -212,7 +213,7 @@ function ownShop(file: string, doc: Record<string, unknown>) {
 }
 
 /** `added`'s NPC arguments: the def (an extending NPC whose parent has no shop seeds a whole one;
- * seed.ts starts a partial one empty), its resources and the items it holds. */
+ * seed.ts starts a partial one empty), its resources, the items it holds and, for any kind, the first key of another it may name. */
 function npcSeed(
   file: string,
   doc: Record<string, unknown>,
@@ -227,6 +228,7 @@ function npcSeed(
     0, // mutate-skip: held, read only by an item's capacity seed, where Math.max(1, held) makes 0 and 1 alike
     paid,
     stock(known.story?.graph.edges, ref),
+    (kind: string) => keysOf(kind, reachable(known.nodes, known.story, file))[0],
   ] as const;
 }
 

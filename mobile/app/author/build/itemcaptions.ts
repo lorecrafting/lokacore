@@ -77,7 +77,7 @@ export const ITEM: Record<string, string> = {
   locks: 'Conditions to take or fill it',
   'locks.get': 'Can be taken if',
   'locks.put': 'Items can be put in if',
-  give_allowed: 'Can be given away',
+  give_allowed: 'Cannot be given away',
   ambient: 'Lines told now and then',
   cues: 'Noticed from rooms nearby',
   room_line: 'Line in the room',
