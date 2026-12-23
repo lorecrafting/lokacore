@@ -33,6 +33,8 @@ test(
     await p.getByRole('button', { name: 'Fit' }).click();
     const [pane, all] = [(await sheet(p).boundingBox())!, (await ground(p).boundingBox())!];
     assert.ok(all.width === 390 && all.height > pane.height * 0.75, `${all.width}x${all.height}`);
+    const fit = (await p.getByRole('button', { name: 'Fit' }).boundingBox())!;
+    assert.ok(fit.x + fit.width <= 390 - 24, `the controls end at ${fit.x + fit.width}`);
     const plus = ground(p).getByRole('button', { name: /^New room / });
     const off: string[] = [];
     for (const [key, title] of [

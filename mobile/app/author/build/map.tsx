@@ -398,7 +398,13 @@ function controls() {
     </View>
   );
 }
-const TOOLS = { flex: 1, flexDirection: 'row', alignItems: 'center' } as const; // mutate-skip: layout
+// a control's sign stands at its right, so the first's empty left may lie under the title: else a phone's row runs past the margin
+const TOOLS = {
+  flex: 1,
+  flexDirection: 'row',
+  alignItems: 'center',
+  marginLeft: -space.xl,
+} as const; // mutate-skip: layout
 function body() {
   if (rooms().some((r) => r.key === born)) born = undefined;
   if (selected && selected !== born && rooms().length && !rooms().some((r) => r.key === selected))
