@@ -150,8 +150,8 @@ export function under(ids?: string[]): ReactNode {
   const open = openIn(room);
   const [kind, key] = open.split(':');
   const it = kind === 'npc' || kind === 'item' ? () => thing(kind, key!) : undefined;
-  const present = (given?.game.view().view?.entities ?? []).map((e) => e.id);
-  const at = it && present.find((id) => madeFrom(id) === open); // not one still fading as it leaves
+  const present = it && given?.game.view().view?.entities; // not one still fading as it leaves
+  const at = present?.find((e) => madeFrom(e.id) === open)?.id;
   if (ids) return at && ids.includes(at) ? <View {...HERE}>{it!()}</View> : undefined;
   held(); // read before Add opens: its templates come with it
   return (
