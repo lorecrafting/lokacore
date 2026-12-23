@@ -26,6 +26,7 @@ import {
   rooms,
 } from './story_counts.ts';
 import { areasOf, triggers } from './scene_trigger.ts';
+import { homes } from './home.ts';
 
 type Dev = { canonical: string; sha256: string };
 type Diagnostic = { rel?: string | null }; // null: the compiler's row with no file (a text key's)
@@ -156,7 +157,6 @@ export function story(source: string, dev: Dev, diagnostics: Diagnostic[], text:
   for (const d of diagnostics) add(byNode, nodeOf(d.rel, refs), d);
   const unreached = new Set(Object.values(report.unreachable).flat());
   const [sources, inBundle] = [ownFiles(source, refs), bundledRefs(source, refs)];
-  const map = rooms(c, sources, inBundle);
   return {
     hash: dev.sha256,
     graph,
@@ -167,14 +167,15 @@ export function story(source: string, dev: Dev, diagnostics: Diagnostic[], text:
     todo: todos,
     diagnostics: byNode,
     outline: beats(source, { refs, defs, todos, unreached }),
-    map,
+    map: rooms(c, sources, inBundle),
     words: wordsByNode(defs, (c.text ?? {}) as Record<string, unknown>),
     names: names(defs, (c.text ?? {}) as Obj), // the Hierarchy's and palette's `key · name`
     choices: choiceCounts(c),
     hidden: hiddenSkills(c), // the cards' add menus and links (allowed.ts, link.ts)
     unlinkable: unlinkable(c),
     shorts: shorts(refs, defs), // what Bind may write
-    triggers: triggers(c, graph.edges, areasOf(map)), // modal scenes, dreams
+    homes: homes(c, source, { ...sources, ...inBundle }), // where each rule, action… is shown
+    triggers: triggers(c, graph.edges, areasOf(rooms(c, sources, inBundle))), // modal scenes, dreams
   };
 }
 
