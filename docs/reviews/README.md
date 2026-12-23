@@ -11,7 +11,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
 - [loka-kgd.224: shop custody recovery, second independent review](2026-12-22-shop-custody-second-review.md): **CHANGES REQUIRED**
-- [loka-kgd.224: shop recovery follows any cause, independent review](2026-12-22-shop-custody-review.md): **CHANGES REQUIRED**
+- [loka-kgd.224: shop recovery follows any cause, independent review](2026-12-22-shop-custody-review.md): **APPROVE**
 - [loka-hcnlh.184.8 part 1: dev cheats hold item and apply status, independent review](2026-12-22-dev-item-status-review.md): **APPROVE WITH NOTES**
 - [Review: a new cutscene plays on entering its room; its trigger says when it plays (PR #876, loka-hcnlh.136)](2026-12-09-hcnlh136-cutscene-trigger-review.md): **APPROVE WITH NOTES**
 - [Review: Build finishes a shop: typed resources, Add shop seeds an offer and its start (PR #852, loka-hcnlh.127)](2026-12-02-hcnlh127-shop-completable-review.md): **APPROVE WITH NOTES**

@@ -3,7 +3,7 @@
 - PR #935, branch `kernel/shop-custody`, reviewed at `36e9c62c7c52da2d0f3a11c658f9a875e1f5431d`.
 - Governing: [save.md, Shop recovery](../system/save.md), [mechanics.md](../system/mechanics.md) (commerce B3, W7, W11, row 25, hs-1, transport waivers).
 - CI at the head: graph-diff, book-e2e and ci success.
-- Verdict: **CHANGES REQUIRED** (one blocker, a missing test; two should-fix, both older than this PR).
+- Verdict: **APPROVE** after the [re-check](#re-check-of-0d614a781-branch-tip-c14ce8346); at first CHANGES REQUIRED (one blocker, a missing test; two should-fix, both older than this PR).
 
 ## Must be true
 
@@ -30,3 +30,13 @@
 ## Looser than main, judged acceptable
 
 A receipt can now give a false cause for a move that still follows on: a paid crossing rewritten as waived, a priced service or answer with both coin moves removed, a priced answer marked `check_failed`, a ware moved by a command that names no item. Each needs the later receipts and the saved rows edited to agree. It gains a player nothing over editing the rows of their own local save, and accidental damage still breaks the chain.
+
+## Re-check of `0d614a781` (branch tip `c14ce8346`)
+
+Verdict: **APPROVE**. The fix commit and its direct callers only; the branch is not pushed, so there is no CI result for this tip.
+
+- **B1 closed.** `transport.test.ts` "a crossing recorded at another fare is save_corrupt where a shop trades in it" turns red with the original mutant (`!money.some(own)` to `true`).
+- **S1 closed.** `startingBalances` follows only the purse rows of the fresh world, which come from authored starts and not from the save. Following the template's start again turns "a world whose spawned creatures carry coin" red.
+- **S2 closed.** `said` runs both line forms through the same `vary`, with the same command id, that `runtime/proposal.ts:113` commits with, so it accepts only the wording that command picks. Dropping `vary`, or accepting any line, turns "a sale told in other words, and no others" red.
+- `shop_custody` and `transport` pass (22 tests), and five mutants of the new lines each turn a test red. The author's 668-test run was not repeated.
+- **Q1 (question, on main, outside this PR)** `mobile/authority/local-story/narration.ts:251-252`: a committed Bandage must have exactly one line with the item's own key. By reading only, `alternates` on that key, or a rule that says more, would throw here as S2 did. Worth its own issue; not played.
