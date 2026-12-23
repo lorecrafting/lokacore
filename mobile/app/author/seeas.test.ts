@@ -253,7 +253,7 @@ const inUnder = (label: string) =>
 // Breaks (slice 8, Why not): the reason's press opening the sheet, or the words' opening why; a no not first, or without
 // what is so now; Set now sending another cheat than the line asks, or offered beside a yes; a hidden person's own
 // condition not judged, or where they are not said.
-test('a reason opens why: yes or no with what is so now, and Set now makes a no so', () => {
+test('a reason opens why: yes or no with what is so now, and Set now makes a no so', async () => {
   const asked: unknown[] = [];
   const advanced: number[] = [];
   const cheats = {
@@ -267,8 +267,20 @@ test('a reason opens why: yes or no with what is so now, and Set now makes a no 
   assert.deepEqual(under(), ['no: it is between 20:00 and 6:00. Now: 18:00.', 'Advance to 20:00']);
   inUnder('Advance to 20:00')!.props.onPress();
   assert.deepEqual(advanced, [120]); // 18:00 on the sampler's clock
+  await tick(); // its answer, none, is in
   pressOn(/^only when: it is between 20:00 and 6:00: why/); // shut again
   assert.deepEqual(under(), []);
+  // Break (self-review): a refusal said only in a sheet, so the page's own press does nothing and says nothing
+  build.place({
+    ...hooks,
+    ...cheats,
+    advance: () => 'Not sent, the game is still catching up.',
+  } as never);
+  pressOn(/^only when: it is between 20:00 and 6:00: why/);
+  inUnder('Advance to 20:00')!.props.onPress();
+  await tick();
+  assert.ok(under().includes('Not sent, the game is still catching up.'), String(under()));
+  pressOn(/^only when: it is between 20:00 and 6:00: why/);
   pressOn(/^not here now: why, dig/); // no condition: says so, with nothing to set
   assert.equal(under().length, 1);
   pressOn(/^not here now: why, dig/);

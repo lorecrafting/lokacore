@@ -13,6 +13,7 @@ import { GHOST } from './fieldstyle.ts';
 import { opened, toggle } from './formwrite.ts';
 import { give, given, said, type Game } from './given.ts';
 import { names } from './sentencepick.tsx';
+import { refusal, unsaid } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 import { goThere, whereWords, whyRows } from './whynot.tsx';
 import { unwritten } from '../prose_rules.ts';
@@ -125,7 +126,7 @@ const part = (
 /** A ghost's line: its words, which open its sheet, then its reason, which opens why. */
 function onPage(g: Ghost, open: Open, sheet: Sheet) {
   const [id, words, key] = [sheet(g), wordsOf(g), whyKey(g)];
-  const ask = given?.game.world ? () => toggle(key) : undefined;
+  const ask = given?.game.world ? () => (unsaid(), toggle(key)) : undefined;
   return (
     <View key={`ghost:${key}`} style={LINE}>
       {part(
@@ -158,6 +159,7 @@ function why(g: Ghost) {
       {...({ onClick: (e: Event) => e.stopPropagation() } as object)} // a press here is not a Look at the room
       style={UNDER}
     >
+      {refusal()}
       {placed && (
         <View style={{ ...ROW, paddingHorizontal: 0, columnGap: space.md }}>
           <Text style={SAID}>{WORDS.where(whereWords(w, g.ref))}</Text>

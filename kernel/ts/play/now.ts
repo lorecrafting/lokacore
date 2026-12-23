@@ -9,7 +9,7 @@ import { levelling } from '../src/mechanics/levelling/shared.ts';
 import { barrierState, questOf } from '../src/mechanics/lookups.ts';
 import { holds, read } from '../src/mechanics/policy.ts';
 import { livingCount } from '../src/mechanics/population/refs.ts';
-import { level as pool } from '../src/mechanics/resource.ts';
+import { level as pool, resourceSpec } from '../src/mechanics/resource.ts';
 import { level as skill } from '../src/mechanics/skill_level.ts';
 import { bodyOf, refString, type World } from '../src/runtime/decision.ts';
 
@@ -30,18 +30,20 @@ const readsSubject = (p: Policy) =>
   (p.op === 'status_active' && p.subject === 'subject') ||
   (p.op === 'resource_compare' && !!p.subject);
 
-/** Whether `p` holds on `world` for the player; `target` is an entity id, none while none is chosen. */
-export function verdict(world: World, p: Policy, target?: string): Verdict {
+/** Whether `p` holds on `world` for the player; `target` is an entity id, none while none is chosen; `event`: it is a
+ * rule's, whose event brings its own sounds and smells (senses.ts `perceived`). */
+export function verdict(world: World, p: Policy, target?: string, event?: boolean): Verdict {
   if (p.op === 'not') {
-    const v = verdict(world, p.item, target);
+    const v = verdict(world, p.item, target, event);
     return v === 'depends' ? v : !v;
   }
   if (p.op === 'all' || p.op === 'any') {
     const all = p.op === 'all';
-    const kids = p.items.map((k) => verdict(world, k, target));
+    const kids = p.items.map((k) => verdict(world, k, target, event));
     if (kids.includes(!all)) return !all; // one settles it, whatever the target
     return kids.includes('depends') ? 'depends' : all;
   }
+  if (event && p.op === 'cue_perceived') return 'depends';
   if (readsSubject(p) || (!target && readsTarget(p))) return 'depends';
   return holds(world, world.character, p, { target: target as EntityId, steps: { n: 0 } });
 }
@@ -72,7 +74,7 @@ export function now(
     case 'skill_compare':
       return skill(world, me, p.skill);
     case 'resource_compare':
-      return p.subject ? undefined : pool(world, bodyOf(world, me)!, p.resource);
+      return p.subject ? undefined : poolNow(world, p);
     case 'population_count':
       return livingCount(world, p.plan);
     case 'barrier_state':
@@ -83,6 +85,14 @@ export function now(
     }
   }
   return undefined;
+}
+
+/** The player's pool: a percent of its maximum where the leaf asks for one, rounded down as it is met. */
+function poolNow(world: World, p: Extract<Policy, { op: 'resource_compare' }>) {
+  const body = bodyOf(world, world.character)!;
+  const is = pool(world, body, p.resource);
+  if (is === undefined || p.at_least_percent === undefined) return is;
+  return Math.floor((is * 100) / resourceSpec(world, body, p.resource)!.maximum);
 }
 
 /** Where the person or item `ref` is: a room's ref, with whom (`player`, another's ref), `dead`, or nowhere yet. */

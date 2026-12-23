@@ -403,6 +403,13 @@ test('the play line follows the clock', (t) => {
   give({ canon: () => canon, game: { view: () => ({ view: later }) } } as never);
   updated({ kind: 'pulse' } as never);
   assert.deepEqual([redraws, line()], [1, 'Playtest · day 2, 0:00']);
+  // Break (self-review): an open why left as it was while the author plays on within the hour
+  redraws = 0;
+  opened.add('why reactions/x.json when');
+  t.after(() => opened.delete('why reactions/x.json when'));
+  const place = { id: 'yard', description: { key: 'room.yard' } };
+  updated({ kind: 'state', projection: { view: { place } } } as never);
+  assert.equal(redraws, 1);
 });
 
 // Breaks: the time told wrong, a part of the day reached at the wrong hour (one already passed today is tomorrow's, the

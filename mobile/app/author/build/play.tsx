@@ -69,7 +69,8 @@ let shownLine = '';
  * still pairs with the one before it; the play line follows the clock; then Preview as may end (seeas.tsx). */
 export const updated: typeof seeUpdated = (u) => {
   stepped(hooks?.game());
-  if (playLine() !== shownLine) ((shownLine = playLine()), strip.redraw());
+  const asked = u.kind === 'state' && [...opened].some((k) => k.startsWith('why ')); // an open why is of the world now
+  if (asked || playLine() !== shownLine) ((shownLine = playLine()), strip.redraw());
   return seeUpdated(u);
 };
 

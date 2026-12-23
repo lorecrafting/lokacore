@@ -13,7 +13,7 @@ import {
   type Verdict,
   type World,
 } from '../../../../kernel/ts/play/now.ts';
-import { lines, told, worded, type Obj } from '../../../../kernel/ts/play/say.ts';
+import { lines, told, worded, type Line, type Obj } from '../../../../kernel/ts/play/say.ts';
 import { space, type } from '../../book/tokens.ts';
 import type { Cheat } from '../cheat.ts';
 import { ink } from './build.ts';
@@ -75,6 +75,7 @@ function nowWords(w: World, p: Policy, target?: string) {
   if (p.op === 'fact_compare' && is === undefined && !p.subject) return WORDS.unset;
   if (is === undefined || is === null) return undefined;
   if (p.op === 'time_window') return `${is}:00`;
+  if (p.op === 'resource_compare' && p.at_least_percent !== undefined) return `${is}%`;
   if (p.op === 'visited_count') return worded(p.op, 'at_least', is, names);
   if (p.op === 'sky')
     return worded(
@@ -137,8 +138,10 @@ function decides(p: Policy, key: string) {
 const nodeAt = (p: Policy, path: Step[]) => path.reduce((v: any, s) => v[s], p) as Policy;
 /** The condition's lines, each block at the top with a no before those without. `bad`: a no that keeps the whole from
  * holding, not one in a group that holds without it, nor one under a `not`, where a yes would be the wrong way. */
-function ordered(w: World, p: Policy, target?: string) {
-  const all = lines(p, names).map((l) => ({ l, v: verdict(w, nodeAt(p, l.path), target) }));
+function ordered(w: World, p: Policy, target?: string, event?: boolean) {
+  const all = lines(p, names).map((l) => ({ l, v: verdict(w, nodeAt(p, l.path), target, event) }));
+  const within = (x: Line, g: Line) => g.group && g.at.every((s, i) => x.path[i] === s);
+  const holds = (x: Line) => all.some((g) => within(x, g.l) && g.v !== false); // a group round it that is no no
   const blocks: (typeof all)[] = [];
   for (const x of all) x.l.depth === 0 ? blocks.push([x]) : blocks.at(-1)!.push(x);
   return blocks
@@ -146,16 +149,16 @@ function ordered(w: World, p: Policy, target?: string) {
     .flatMap((b) =>
       b.map((x) => ({
         ...x,
-        bad: x.v === false && b[0]!.v === false && !x.l.path.includes('item'),
+        bad: x.v === false && !x.l.path.includes('item') && !holds(x.l),
       })),
     );
 }
-/** Condition `p` in the playtest now; `about` is the ref it is asked at (a dialogue's speaker). */
-export function whyRows(p: Policy, about?: string) {
+/** Condition `p` in the playtest now; `about` is the ref it is asked at (a dialogue's speaker), `event`: a rule's. */
+export function whyRows(p: Policy, about?: string, event?: boolean) {
   const w = world();
   if (!w) return null;
   const target = about ? w.entityIds[about] : undefined;
-  return ordered(w, p, target).map((x) => line(w, p, x, target));
+  return ordered(w, p, target, event).map((x) => line(w, p, x, target));
 }
 type Judged = ReturnType<typeof ordered>[number];
 function line(w: World, p: Policy, { l, v, bad }: Judged, target?: string) {
@@ -164,7 +167,8 @@ function line(w: World, p: Policy, { l, v, bad }: Judged, target?: string) {
   const said = l.pieces ? told(l.pieces) : WORDS.heads[l.group!][l.not ? 1 : 0];
   const is = l.pieces && nowWords(w, leaf, target);
   const fix = l.pieces && bad ? (setNow(w, leaf, !l.not, key) ?? decides(leaf, key)) : null;
-  const more = is === undefined || said.endsWith(` ${is}`) ? '' : WORDS.now(is); // the line has said it
+  const same = SAME.includes(leaf.op) && said.endsWith(` ${is}`); // the line has said it; a limit's last word has not
+  const more = is === undefined || same ? '' : WORDS.now(is);
   return (
     <View
       key={`why ${key}`}
@@ -177,6 +181,7 @@ function line(w: World, p: Policy, { l, v, bad }: Judged, target?: string) {
     </View>
   );
 }
+const SAME = ['fact_compare', 'quest_state', 'barrier_state', 'sky'];
 const SAID = { ...type.small, textAlign: 'left', flexShrink: 1 } as const; // mutate-skip: style
 
 /** The compiled condition at `path` of the definition a form draws, and who it is asked at; none for one the
@@ -209,7 +214,7 @@ export function askNow(at: At, path: Step[]) {
       <View style={{ ...row, paddingHorizontal: 0 }}>
         {act(WORDS.ask, () => toggle(key), open, key)}
       </View>
-      {open ? whyRows(found.p, found.about) : null}
+      {open ? whyRows(found.p, found.about, at.kind === 'reactions') : null}
     </View>
   );
 }
