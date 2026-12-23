@@ -424,3 +424,17 @@ test('a new verb is whole, or asks for what it lacks', async () => {
   await s.press('it is …');
   assert.ok(openPickers.has(`say ${s.file}:["when"] `), [...openPickers].join());
 });
+
+// Breaks: a rule that waits for anyone with no way to make it the player's, or one whose first person stays beside them.
+test('a rule for anyone, or for one person, is made the player’s from its own line', async () => {
+  for (const npc of [undefined, 'bram']) {
+    const on = { event: 'entity_entered_room', room: 'hall', ...(npc && { npc }) };
+    const s = await opened('reactions', { on, steps: [] });
+    await s.press(npc ? 'Old Bram' : 'anyone');
+    await s.press(`＋ ${PICK.part.player}`);
+    assert.deepEqual(await s.press('the player'), [
+      { path: ['on', 'player'], value: true },
+      ...(npc ? [{ path: ['on', 'npc'], delete: true }] : []),
+    ]);
+  }
+});

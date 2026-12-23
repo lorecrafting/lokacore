@@ -42,14 +42,13 @@ export const WORDS = {
   none: 'No match',
   drop: 'Remove this part',
   value: 'A number or a word',
-  yes: 'yes',
-  no: 'no',
   // a rule that runs later (waits.ex: it reads no event)
   late: 'After a wait, a rule cannot move anyone or anything, change a quest or a door, stop spawns, restock, trigger an event or end the conversation.',
   alone: 'After a wait, it can only be the player.', // its event, and whoever that was about, are gone
   // a part a sentence may still take
   part: {
     npc: 'a person',
+    player: 'the player',
     item: 'an item',
     room: 'a room',
     barrier: 'a door',

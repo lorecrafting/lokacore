@@ -40,6 +40,10 @@
                 "npc": {
                   "$ref": "identity.schema.json#/$defs/DefinitionRef",
                   "description": "The one entering is the NPC placed in the world from this definition."
+                },
+                "player": {
+                  "enum": [true],
+                  "description": "The one entering is the player. Without it, a person of the game walking in sets the rule off too. Never with `npc`."
                 }
               },
               "required": [

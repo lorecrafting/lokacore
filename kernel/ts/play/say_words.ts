@@ -68,7 +68,7 @@ export const IF: Record<string, [Pattern, Pattern]> = {
 
 /** Each event a rule waits for. An open filter reads as the widest word. */
 export const WHEN: Record<string, Pattern> = {
-  entity_entered_room: '{npc|anyone} enters {room|any room}',
+  entity_entered_room: (v) => `{${v.player ? 'player' : 'npc'}|anyone} enters {room|any room}`,
   rested: 'the player rests in {room|any room}',
   spoken: 'the player says {word|anything} near {npc|anyone}[, {loudness}]',
   asked: 'the player asks {npc|anyone} about {topic|anything}[, {answered}]',
@@ -161,6 +161,7 @@ export const ONE_OF: Record<string, string[][]> = {
   'fact.assign': [['npc'], ['item']],
   'fact.adjust': [['npc'], ['item']],
   'fact.stamp': [['npc'], ['item']],
+  entity_entered_room: [['npc'], ['player']],
   'npc.move': [['npc'], ['plan']],
   'barrier.set': [['barrier'], ['tag']],
   'status.apply': [['npc'], ['item'], ['room'], ['co_present', 'tag']],
@@ -172,6 +173,7 @@ export const SAID: Record<string, Record<string, string>> = {
   sense: { sound: 'hear', smell: 'smell', heat: 'feel the heat of' },
   loudness: { whisper: 'in a whisper', say: 'in a normal voice', shout: 'in a shout' },
   to: { subject: ONE },
+  player: { true: 'the player' },
   answered: { true: 'and is answered', false: 'and is not answered' },
   hit: { true: 'hits', false: 'misses' },
   direction: Object.fromEntries(

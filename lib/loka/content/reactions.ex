@@ -1,4 +1,4 @@
-# size: allow 305, one clause per reaction op; the consequence table reads together
+# size: allow 311, one clause per reaction op; the consequence table reads together
 defmodule Loka.Content.Reactions do
   @moduledoc """
   Reaction rules in a source (reaction.schema.json ReactionRule; 21 §11; 06 §14):
@@ -113,13 +113,21 @@ defmodule Loka.Content.Reactions do
         reference(rel, ["on"], {f, kind}, on, ctx.m, ctx.defs)
       end)
 
+  # One entering is the player or an NPC, never both: the rule would never run.
+  defp entrant(rel, %{"npc" => _, "player" => true}),
+    do: [
+      diag("SCHEMA_VIOLATION", at(rel, ["on", "player"]), %{"error" => "exclusive_properties"})
+    ]
+
+  defp entrant(_, _), do: []
+
   # A spawn template has no instance to enter (row W3), attack (loka-kgd.79), be hit (row 39) or
   # witness (row FD5).
   defp instances(rel, on, ctx),
     do:
       Enum.flat_map(Map.take(on, ["npc", "attacker", "target", "witness"]), fn {f, n} ->
         instance(at(rel, ["on", f]), n, ctx)
-      end)
+      end) ++ entrant(rel, on)
 
   defp instance(path, n, ctx) do
     case resolve(n, "npc", ctx.m, ctx.defs) do

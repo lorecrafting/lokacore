@@ -46,7 +46,7 @@ sheets.area = {
       heading(WORDS.rules),
       ...listed(`${key} ${WORDS.rules}`, areaRules(key)),
       <View key="add" style={row}>
-        {addRule(key, { event: 'entity_entered_room' }, key)}
+        {addRule(key, { event: 'entity_entered_room', player: true }, key)}
         {note(WORDS.every)}
       </View>,
       ...group(WORDS.people, of(key, 'npc')),

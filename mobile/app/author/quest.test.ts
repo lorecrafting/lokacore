@@ -1,4 +1,4 @@
-// size: allow 530, the quest page: its cases share one compiled world and the page over it
+// size: allow 545, the quest page: its cases share one compiled world and the page over it
 // A quest's own page (author/build/quest.tsx, questwalk.tsx, questjournal.tsx, questways.ts; slice 9). What acts on a quest is
 // the kernel's to say (kernel/ts/test/questpath.test.ts); here, how the page says it, where a line leads and what an Add writes.
 import assert from 'node:assert/strict';
@@ -250,7 +250,7 @@ test('a typed ending makes the rule that brings it, in a room of its own area', 
   assert.equal(posts[0]![1].area, 'keep');
   const fields = Object.fromEntries(wrote()[0].map((o: any) => [o.path.join('.'), o.value]));
   assert.deepEqual(fields, {
-    on: { event: 'entity_entered_room', room: 'hall' },
+    on: { event: 'entity_entered_room', room: 'hall', player: true },
     when: { op: 'all', items: [active, has] },
     steps: [{ op: 'quest.resolve', outcome: 'rings_sold', quest: 'ring' }],
   });
@@ -291,7 +291,7 @@ test('a new ending waits for the goal, however the goal is met', async () => {
 test('no one move both starts and ends it', async () => {
   known.rooms = [yard, hall, LOFT];
   const start = await rule('＋ Add rule that starts it'); // `keep` ends it in the hall
-  assert.deepEqual(start.on, { event: 'entity_entered_room', room: 'loft' });
+  assert.deepEqual(start.on, { event: 'entity_entered_room', room: 'loft', player: true });
   assert.deepEqual(start.steps, [{ op: 'quest.activate', quest: 'ring' }]);
   for (const [add, box] of [
     ['Add ending', 'New ending'],
@@ -331,6 +331,17 @@ test('no one move both starts and ends it', async () => {
   known.rooms = [yard, hall];
   await rule('Add ending', 'New ending');
   assert.equal(posts.length, now, 'a rule for any room takes them all');
+});
+
+// Breaks: two endings set off by the same thing, so that the second never comes; or none at all once each room has one.
+test('each new ending waits in a room of its own while there is one', async () => {
+  const at_ = (key: string) => ({ ...hall, ref: at('room', key), key, title: key });
+  known.rooms = [hall, at_('nook'), at_('well')]; // `keep` ends it in the hall
+  const next = async (add: string) => (await rule(add, add.replace('Add', 'New'))).on.room;
+  assert.deepEqual(
+    [await next('Add ending'), await next('Add way to fail'), await next('Add ending')],
+    ['nook', 'well', 'hall'],
+  );
 });
 
 // Breaks: an ending whose rule leaves out what its parent asks for, or names it as the compiled game does.
