@@ -204,6 +204,12 @@ test("a one-way exit's reverse comes back by Undo", LONG, async () => {
   await p.close();
 });
 
+/** A page's Delete, its last line: it says the thing's own name. */
+const foot = (p: Page) =>
+  sheet(p)
+    .getByRole('button', { name: /^Delete / })
+    .last();
+
 // Breaks: New sending a kind the server does not know, or asking for a key;
 // Delete sending another file or an unread `was`; any of their refusals hidden.
 test(
@@ -223,7 +229,7 @@ test(
     await search(p, 'New room');
     await shown.filter({ hasText: 'refused here' }).waitFor();
     await search(p, 'oilskin');
-    const drop = sheet(p).getByRole('button', { name: 'Delete oilskin' });
+    const drop = foot(p);
     await drop.click();
     await until(() => sent.length === 2, 'Delete sent');
     await shown.filter({ hasText: 'delete refused' }).waitFor();
@@ -251,7 +257,7 @@ async function remove(p: Page) {
   const path = join(cart, gore);
   await search(p, 'boar_gore');
   const compiled = p.waitForEvent('load', LONG);
-  await sheet(p).getByRole('button', { name: 'Delete boar_gore' }).click();
+  await foot(p).click();
   await until(() => !existsSync(path), 'deleted');
   await compiled;
 }
@@ -270,7 +276,7 @@ test('the Undo chip and Recent put back the file Delete removed', LONG, async ()
     await p.close();
     p = await book(390); // mutate-skip: the phone width; a page that the put-back's compile no longer reloads
     await remove(p);
-    await p.getByRole('button', { name: 'Project' }).click();
+    // Project is open still: the page was opened from it
     await p.getByRole('button', { name: 'Recent changes', exact: true }).first().click();
     const back = sheet(p)
       .getByText(/ · boar_gore: deleted$/) // loka-hcnlh.131: a deleted file's name is its stem

@@ -1,7 +1,6 @@
 // The Story list and Trace (docs/design/editor-map-and-story-rulings.md S2): the tree's visible
 // rows, a trace's rows and the palette's story rows. No React here: tested from
 // kernel/ts/test/author_story.test.ts.
-// the trace rows and palette rows come out together when this next needs room
 import { reads } from './reads.ts';
 import type { Edge } from './consequences.ts';
 import type { FactUsage } from './fact_usage.ts';
