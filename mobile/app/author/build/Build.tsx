@@ -133,7 +133,7 @@ function back(id?: string) {
 const around = {
   ways: (map: ReactNode) => (builder.on ? ways(map) : undefined),
   after: (id: string) => (builder.on ? after(id) : undefined),
-  under: () => (builder.on ? under() : undefined),
+  under: (ids?: string[]) => (builder.on ? under(ids) : undefined),
   still,
 };
 /** `book`: the Book's word bindings, redraw, page.ts's api and the world it shows (panel.tsx), for the field. */

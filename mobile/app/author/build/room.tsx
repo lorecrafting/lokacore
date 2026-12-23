@@ -10,7 +10,7 @@ import { ink, ROW } from './build.ts';
 import type { Hooks } from './field.tsx';
 import type { Ghost } from '../../../../kernel/ts/play/ghosts.ts';
 import { ghostRows } from './seeas.tsx';
-import { act, sheets } from './sheet.tsx';
+import { act, CONTROL, sheets } from './sheet.tsx';
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
 import { doc, referrers } from './thing.tsx'; // a cycle: read at render time only
 import { exitActs } from './exits.tsx';
@@ -217,9 +217,9 @@ sheets.room = {
         const to = find(e.to);
         return (
           <View key={e.dir} style={row}>
-            <Text style={{ ...inRow, minHeight: ROW }}>
-              {`${e.dir} → ${to ? named(to) : e.to}`}
-            </Text>
+            <View style={CONTROL /* on the line of its acts */}>
+              <Text style={inRow}>{`${e.dir} → ${to ? named(to) : e.to}`}</Text>
+            </View>
             {exitActs(r, e.dir, known.rooms, known.nodes)}
           </View>
         );

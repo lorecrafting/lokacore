@@ -1197,7 +1197,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **People and things in place** (`here.tsx`, `one.ts`; [the open page](../design/build-open-page.md#what-opens-where),
     slice 4). In Build each name in the page's people and items sentences that the story defines (another player has none) is followed by
     a pencil named `Edit <key>`. A press opens the thing under the
-    list; a second press or `Close` shuts it. One thing is open on the page at a time, a side of the ways out counted, and it stays
+    sentence that names it, or over `Add` when the page does not name it (just made, or hidden now); a second press or `Close` shuts it. One thing is open on the page at a time, a side of the ways out counted, and it stays
     open over the reload its own edit brings. It shows the refusal line, the file's `Name` and `description` fields
     (loka-hcnlh.133), then a line for each part the thing has, with how many it holds (`Placement: <where>`,
     `Conversations: 1`, `Shop: 2 items`, `Schedule: 3 rooms`), then `Add…`. A part opens its own page there; `Add…` opens it with every
@@ -1205,7 +1205,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     holds has no fields here: its name, and `Fields`, which opens that file. While its words are read again it keeps the room it had.
   - **Text keys.** A name, description or part's words that the file gives as a text key show the key's words from
     `text.json` and are written there, a key it lacks as unwritten; while `text.json` cannot be read they show the key and take no
-    writing. The `Fields` sheet shows the key. Things that share a key share its words.
+    writing. The `Fields` sheet shows the key. Things that share a key share its words. A schema note that only repeats its
+    field (`The words for its name.`) is not drawn.
   - **Add.** Under the list, `Add a person or item`: `Person`, `Item` and one button per template (abstract
     person or item), named by its key. Each makes a new thing placed in this room, keyed `npc_N`, `item_N` or
     `<template>_N`, every word unwritten, and leaves it open in place. It shuts when nothing of it is left: the make
@@ -1246,7 +1247,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     makes the kind's starter under a free key (or the typed one); a person or item opens its
     sheet, any other kind opens the `def:<file>` sheet of the file it wrote (its own, else the one it
     changed). Under it, the things of that kind the latest story names, by name (two in the same words, with
-    their keys); a press opens the thing's `def:<file>` sheet on top. A place stands on a row of its own, with
+    their keys); more than eight stand shut under `All <n> <kind>`; a press opens the thing's `def:<file>` sheet on top. A place stands on a row of its own, with
     `Go there` (6.3a; read aloud with the place's name), which plays from that room.
   - **Story (5.4b, [builder mode §4.8](../rnd/in-game-builder-mode-2026-11-19.md#48-the-story-on-a-phone)).**
     The Project panel sheet has five tabs, `Contents`, `Story`, `World` (6.1a), `Recent` and `Tools` (6.2a); the open tab is marked selected. Checks is the strip's, not a tab (audit F2.5). Story
@@ -1279,7 +1280,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       from it with no story says Nothing here.
   - **World (6.1a-b).** The refusal line, then a row of the world's root files that were read, in
     the order `cartridge.json`, `facts.json`, `resources.json`, `attributes.json`, `text.json`; a
-    file absent or not yet read is not listed. A file opens its `def:<file>` sheet on top (on the
+    file absent or not yet read is not listed. They are named `World settings`, `Facts`, `Resources`, `Attributes`
+    and `Text`, the rows after them by the thing's name. A file opens its `def:<file>` sheet on top (on the
     generic sheet; `text.json` has no block). Then (6.1b) a row of the world files, populations,
     transports and barriers (never checkpoints or cheats), chosen as Contents chooses a kind's
     source files: those the latest story names, sorted by path, so a file the story compiles no
