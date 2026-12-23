@@ -194,7 +194,6 @@ const INLINE = {
 } as const; // mutate-skip: layout
 
 let last: { ref: string; first?: ReactNode[] | null } | undefined; // the fields last drawn, and whose
-/** The Room sheet: a refusal, its summary, its exits with their actions, `＋`, Move and Delete. */
 // Every exit's acts stand under the last's: its name has a column, and on a phone gives way (to two lines) before they do.
 const WAY = { ...CONTROL, flexBasis: '45%', flexShrink: 1 } as const; // mutate-skip: layout
 const ACTS = {
@@ -203,6 +202,7 @@ const ACTS = {
   maxWidth: '70%', // mutate-skip: layout; the four fit a phone's, and why one is greyed, which is long, wraps in it
   columnGap: space.sm,
 } as const;
+/** The Room sheet: a refusal, its summary, its exits with their actions, `＋`, Move and Delete. */
 sheets.room = {
   file: (key) => find(key)?.file,
   title: (key) => {

@@ -341,6 +341,7 @@ test("a definition sheet's foot names its file", async () => {
 test('a kind with more than eight files is shut under its count', async () => {
   const { sheets } = await import('./build/sheet.tsx');
   await import('./build/contents.tsx');
+  const { opened: formOpen } = await import('./build/formwrite.ts');
   const { press } = await opened({});
   known.files = Object.fromEntries(
     [...'abcdefghi'].map((k) => [`s:reaction/${k}`, `reactions/${k}.json`]),
@@ -352,6 +353,10 @@ test('a kind with more than eight files is shut under its count', async () => {
   assert.equal(listed(), 0);
   await press(draw, 'All 9 reactions');
   assert.equal(listed(), 9);
+  assert.ok(
+    formOpen.has('long reactions'),
+    'kept over the reload an edit brings, as the folds are',
+  );
   await press(draw, 'All 9 reactions');
   assert.equal(listed(), 0);
   delete known.files['s:reaction/i'];
