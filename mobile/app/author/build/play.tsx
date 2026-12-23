@@ -118,7 +118,7 @@ export function startPinned(game: Game) {
 }
 
 type Cut = { at: number; phase: string };
-type Calendar = { units_per_hour: number; hours_per_day: number; solar?: Cut[] };
+type Calendar = { units_per_hour?: number; hours_per_day?: number; solar?: Cut[] };
 const calendar = () => (given?.canon?.() as { calendar?: Calendar } | undefined)?.calendar;
 const clock = () => given?.game?.view?.().view; // none for a place with no game (a test's)
 /** When it is in the playtest, to the hour: `day 2, 19:00`; '' with no calendar. */
@@ -135,9 +135,11 @@ export const playing = (on: boolean, press: () => void) => (
   </View>
 );
 const MINUTE = 60; // game time is counted in seconds (LogicalTime)
+/** An hour in game time; a calendar may leave its hours to the engine's own (calendar.ts `units`). */
+export const hourOf = (c?: Calendar) => c?.units_per_hour ?? 3600;
 /** The game minutes from `time` to the next start of `cut`. */
-export function until({ at }: Cut, time: number, c: Calendar) {
-  const day = c.units_per_hour * c.hours_per_day;
+export function until({ at }: Pick<Cut, 'at'>, time: number, c?: Calendar) {
+  const day = hourOf(c) * (c?.hours_per_day ?? 24);
   return Math.ceil((((at - (time % day) + day - 1) % day) + 1) / MINUTE);
 }
 /** Time, which only goes on: an hour, to each part of the day, or some minutes; and the last step taken back. */
@@ -151,7 +153,7 @@ function timeRows(game: Game | undefined) {
       </View>
     ) : null,
     <View key="on" style={row}>
-      {maybe(WORDS.anHour, !!game && go((c?.units_per_hour ?? 3600) / MINUTE))}
+      {maybe(WORDS.anHour, !!game && go(hourOf(c) / MINUTE))}
       {game &&
         c &&
         time !== undefined &&

@@ -396,6 +396,8 @@ test('the page says when it is, and goes on to a part of the day', () => {
   const [day, dusk] = calendar.solar as [{ at: number; phase: string }, (typeof calendar.solar)[0]];
   assert.equal(until(dusk, dusk.at, calendar), 24 * 60);
   assert.equal(until(day, day.at - 1, calendar), 1);
+  // Break: a calendar that leaves out its hours, as the format allows, gives no number (NaN)
+  assert.equal(until({ at: 20 * 3600 }, 18 * 3600, { solar: [] }), 120);
   assert.ok(drawn().find((n) => words(n) === 'Undo step' && n.props?.disabled));
   steps = ['look'];
   press('Undo step');
