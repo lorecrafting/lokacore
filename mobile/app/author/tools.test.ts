@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 import * as place from './place.ts';
+import * as cheat from './cheat.ts';
 import * as proseRules from './prose_rules.ts';
 import * as shown from './shown.ts';
 
@@ -63,6 +64,7 @@ function panel() {
     '../../../protocol/fixtures/toolbox_showcase_hash.json': { sha256: 'h', canonical },
     './live.ts': { listen: () => () => {}, behind: () => () => {}, overlay: {} },
     './place.ts': place,
+    './cheat.ts': cheat,
     './shown.ts': shown,
     '../book/words.ts': { worded: {} },
     './prose_rules.ts': proseRules,

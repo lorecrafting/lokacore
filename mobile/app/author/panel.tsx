@@ -12,12 +12,11 @@ import {
   dropRest,
   recording,
   replay,
-  sendCheat,
   steps,
-  type Cheat,
   type Place,
   type Step,
 } from './place.ts';
+import { sendCheat, type Cheat } from './cheat.ts';
 import { factRows, roomKey, shown, type Canon } from './shown.ts';
 import { worded } from '../book/words.ts';
 import { bind, clicked, lost, nextPage } from './prose_rules.ts';

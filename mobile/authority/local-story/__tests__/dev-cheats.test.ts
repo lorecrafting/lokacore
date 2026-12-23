@@ -99,6 +99,26 @@ test('set level is refused without dev and holds across a dev reopen', () => {
   assert.equal(again.attributes?.find((x) => x.attribute.key === 'cha')?.value, 7);
 });
 
+// Break: an item held or a status applied is refused on dev, decided on a release, or lost on a reopen.
+test('hold item and apply status are refused without dev and hold across a dev reopen', () => {
+  const cheats = [
+    ['dev_hold_item', { item: ref('item', 'oilskin') }],
+    ['dev_apply_status', { status: ref('status', 'poisoned') }],
+  ] as const;
+  const a = sqliteHost();
+  const release = openGame(a.db, bundle, a.host);
+  const b = sqliteHost();
+  const game = openGame(b.db, bundle, { ...b.host, dev: true });
+  for (const [key, input] of cheats) {
+    const refused = release.invoke(cheat(key, input, release.view().token));
+    assert.equal(answer(refused), 'unsupported_capability', key);
+    assert.equal(answer(game.invoke(cheat(key, input, game.view().token))), 'accepted', key);
+  }
+  const again = openGame(b.db, bundle, { ...b.host, dev: true }).view().view;
+  assert.ok(again.inventory.some((i) => i.name === 'item.oilskin.short'));
+  assert.ok(again.conditions?.some((s) => s.label === 'condition.poisoned'));
+});
+
 const another = (t: { type: string; default: unknown; values?: unknown[] }) =>
   t.type === 'bool'
     ? !t.default

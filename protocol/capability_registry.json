@@ -5,7 +5,9 @@
     "portability": "portable",
     "residency": "portable_capability",
     "commands": [
+      "dev_apply_status",
       "dev_go_to_room",
+      "dev_hold_item",
       "dev_set_fact",
       "dev_set_level"
     ],

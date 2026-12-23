@@ -47,13 +47,14 @@ and trusted elapsed updates; world time starts at selection.
 
 ## dev@1 (`kernel/ts/src/mechanics/dev/rule.ts`)
 
-The author preview's `dev_go_to_room`, `dev_set_fact` and `dev_set_level`, with their refusals, in
+The author preview's `dev_go_to_room`, `dev_set_fact`, `dev_set_level`, `dev_hold_item` and `dev_apply_status`, with their refusals, in
 [cartridge.md](cartridge.md#author-preview). `stepDev` alone reaches the rule; `step` answers
 `permission_denied`, and only a host with `dev` set calls `stepDev`. Accepted: `dev_moved`
 (`entity.transfer`, `entity_entered_room`, no line, no entry sight), `dev_fact_set` (the fact's
 ordinary assignment) or `dev_level_set` (one `levelling.set`, after the resource maxima settle;
-no levelling line, no `level_reached`). Composes `movement` for the room event and `levelling` for
-the row.
+no levelling line, no `level_reached`), `dev_item_held` (`entity.transfer`, `item_acquired`) or `dev_status_applied`
+(as a rule's `status.apply` on the actor's body, `status_applied` included, but no line). Composes `movement` for the
+room event, `levelling` for the row, `containment` for the item's event and `status` for the status.
 
 ## movement@1 (`kernel/ts/src/mechanics/movement/rule.ts`)
 
