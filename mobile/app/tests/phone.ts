@@ -198,7 +198,7 @@ async function reloads(gesture: () => Promise<unknown>) {
   }
 }
 
-// The builder's page, opened once with Build on and the room's own page up; the checks run in order.
+// The builder's page, opened once with Build on; the checks run in order.
 let opened: Promise<void> | undefined;
 const builder = () =>
   (opened ??= (async () => {
@@ -218,28 +218,26 @@ const builder = () =>
     p = ctx.pages()[0] ?? (await ctx.newPage());
     await p.goto(`${url}?dev=1`, LONG);
     await p.getByRole('switch', { name: 'Build' }).tap(LONG);
-    await p.getByRole('button', { name: 'Edit Ferry Landing' }).tap();
+    await p.getByRole('button', { name: 'About this room' }).waitFor();
   })());
 
 // Catches: the pane standing beside the page at phone width (WIDE), a sheet that leaves some of the page showing under it
 // or hides the strip's tabs, a row overflowing it, or a Back that does not say where it goes.
-test(
-  "a room's own page covers the page, under the strip, and Back gives it back",
-  LONG,
-  async () => {
-    await builder();
-    const { width, height } = p.viewportSize()!;
-    await until(async () => (await sheet().boundingBox())!.y < height / 8, 'risen'); // its slide
-    const at = (await sheet().boundingBox())!;
-    assert.deepEqual([at.x, at.width, Math.round(at.y + at.height)], [0, width, height]);
-    const tab = (await p.getByRole('button', { name: 'Map', exact: true }).first().boundingBox())!;
-    assert.ok(tab.y + tab.height <= at.y, `the tabs end at ${tab.y + tab.height}, over ${at.y}`);
-    assert.equal(await sheet().getAttribute('aria-modal'), 'true');
-    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    await sheet().getByRole('button', { name: 'Back to Page' }).tap();
-    await until(async () => !(await sheet().count()), 'back on the page');
-  },
-);
+test('a sheet covers the page, under the strip, and Back gives it back', LONG, async () => {
+  await builder();
+  await p.getByRole('button', { name: 'About this room' }).tap();
+  await p.getByRole('button', { name: 'Fields', exact: true }).tap();
+  const { width, height } = p.viewportSize()!;
+  await until(async () => (await sheet().boundingBox())!.y < height / 8, 'risen'); // its slide
+  const at = (await sheet().boundingBox())!;
+  assert.deepEqual([at.x, at.width, Math.round(at.y + at.height)], [0, width, height]);
+  const tab = (await p.getByRole('button', { name: 'Map', exact: true }).first().boundingBox())!;
+  assert.ok(tab.y + tab.height <= at.y, `the tabs end at ${tab.y + tab.height}, over ${at.y}`);
+  assert.equal(await sheet().getAttribute('aria-modal'), 'true');
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await sheet().getByRole('button', { name: 'Back to Page' }).tap();
+  await until(async () => !(await sheet().count()), 'back on the page');
+});
 
 // Catches: a tap on a line not opening its in-place field, Save not writing, or Undo not
 // putting the words back.
@@ -257,27 +255,27 @@ test('a line edits in place, and Undo puts it back', LONG, async () => {
   assert.equal(said(), was, 'Undo wrote the old words back');
 });
 
-// Catches: an exit gesture of a room's page that taps but writes nothing, or writes the wrong face.
-test("a room's own page adds an exit, makes one one-way and deletes one", LONG, async () => {
+// Catches: an exit gesture of the page that taps but writes nothing, or writes the wrong face.
+test('the page adds an exit, makes one one-way and deletes one', LONG, async () => {
   await builder();
-  await p.getByRole('button', { name: 'Edit Ferry Landing' }).tap();
+  const ways = () => p.getByTestId('loka-ways');
   // an exit edit is a structural compile: the Book reloads
-  const side = (name: RegExp) => sheet().getByRole('button', { name }).tap();
+  const side = (name: RegExp) => ways().getByRole('button', { name }).tap();
   await side(/^No exit south/);
-  await reloads(() => sheet().getByRole('button', { name: 'New room' }).tap());
-  await sheet().getByRole('button', { name: 'Back to Ferry Landing' }).tap(); // the new room's page opened over it
-  await sheet()
+  await reloads(() => ways().getByRole('button', { name: 'New room' }).tap());
+  await sheet().getByRole('button', { name: 'Back to Page' }).tap(); // the new room's fields opened over it
+  await ways()
     .getByRole('button', { name: /^South leads to / })
     .first()
     .waitFor();
   assert.ok(exits('ferry_landing').south, 'the new exit is in the source');
   await side(/^North leads to Well Lane/);
-  await reloads(() => sheet().getByRole('button', { name: 'One-way' }).tap());
+  await reloads(() => ways().getByRole('button', { name: 'One-way' }).tap());
   await until(() => exits('well_lane').south === undefined, 'one-way');
   assert.ok(exits('ferry_landing').north, 'the near face stays');
   const grown = exits('ferry_landing').south.to;
   await side(/^South leads to /);
-  await reloads(() => sheet().getByRole('button', { name: 'Remove', exact: true }).tap());
+  await reloads(() => ways().getByRole('button', { name: 'Remove', exact: true }).tap());
   await until(() => exits('ferry_landing').south === undefined, 'deleted');
   assert.equal(exits(grown).north, undefined, 'the far face goes too');
 });
@@ -285,7 +283,6 @@ test("a room's own page adds an exit, makes one one-way and deletes one", LONG, 
 // Catches: the page's Add not making a person in this room, or its compile's reload shutting the new one.
 test("the page's Add makes a person and opens it in place", LONG, async () => {
   await builder();
-  await sheet().getByRole('button', { name: 'Back to Page' }).tap(); // the room's own page, over it
   const press = (name: string) =>
     p.getByTestId('loka-here').getByRole('button', { name, exact: true }).tap();
   await press('Add a person or item');

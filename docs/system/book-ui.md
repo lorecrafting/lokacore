@@ -961,7 +961,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   outside` or `changed`. Never a path.
 - **Walk keys** (Build, a hardware keyboard; [builder mode §5](../rnd/in-game-builder-mode-2026-11-19.md)).
   `]` and `[` walk the page's unwritten lines (wrapping), `}` and `{` every line Build draws as a
-  field but a choice's label (titles are their pencils'); the landed line scrolls into view and
+  field but a choice's label (a person's or item's title is its pencil's); the landed line scrolls into view and
   takes focus, and Enter or Space opens its field. The jump never leaves the page; elsewhere is the
   Checks sheet's still-to-write rows. No key fires in a text field (the say field too) or with a
   modifier.
@@ -1086,7 +1086,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `Back to checkpoint`, only once a checkpoint was replayed (the Project panel's Tools tab), replays
     the last one; `Start in this room`, only after a Build write, starts over in the room of the
     last write. It goes when the game starts over or a later replay is not refused.
-- **Build: sheets, the title pencil, a room's own page** (slice 2.1, [builder mode §4.3, §4.9, §5,
+- **Build: sheets, the title, a room's own page** (slice 2.1, [builder mode §4.3, §4.9, §5,
   ruling 7](../rnd/in-game-builder-mode-2026-11-19.md)). Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Sheets.** A sheet has its title, a header that takes focus whenever a new sheet comes on top
@@ -1151,9 +1151,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       opened: <why>` (placeholder words, the owner's to replace); success says nothing.
     - Alt-click (Option-click) on a Book line, a fine pointer, Build on or off, opens its source
       once (one `/open` per click), with Sheet foot's refusal line on the strip.
-  - **Title pencil.** In Build the room page's own title is followed by a pencil button named
-    `Edit <title>`, which opens that room's sheet (2.2 adds the name pencil). An unwritten title shows its field
-    name `title`, as Build's in-place field draws an unwritten line.
+  - **Title.** In Build a press on the room page's own title writes it in place, as a line of the page; unwritten, it shows
+    `Unwritten name`. It has no pencil (slice 7): what the room's sheet held is on the page itself.
   - **The ways out** (`ways.tsx`; [the open page](../design/build-open-page.md#the-page), slice 3). In Build the
     footer's small map, its drag and its tap unchanged, stands in a cross without its two hairlines: at each
     side the name of the room the exit leads to (two lines at most) over `a door` or `one way`, or the bare
@@ -1175,7 +1174,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `Move to area` (empty: the root); the fields used rarely (its other descriptions, darkness, sound, tags and the
     like); the ghost rows of its other descriptions; `Fields`, its `def:` sheet; and the foot, `Referred to by` and `Delete <key>`.
     In Build the room page itself has the last two parts, what happens here and `About this room`, under `Add a person or item`,
-    in the page's own scroll, so the pencil by the title is not needed to reach them.
+    in the page's own scroll. Another room's own page opens from the Map's `Edit`, a list, a search or a link.
   - **What happens here** (`homes.tsx`, [`home.ts`](../../kernel/ts/play/home.ts); slice 7). Every rule, action, spawns,
     restock and transport has one home, the server's answer (`homes` in `/story`), and is listed there only. Under
     `Rules and actions here`, a line each: the rules of this room and of its doors, each called by its *when* (`When the player enters The Hall`; two
@@ -1226,7 +1225,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     is this room's own title) is followed by a pencil named `Edit <key>`, which opens its own page. The
     name is the one the page drew those words for (a new thing's unwritten name, a refused compile's
     old words), else the one name whose file words they are; two things drawn in the same words get
-    none. A thing's name never takes the room title's pencil, both unwritten included.
+    none. A room's own title never takes one, both unwritten included.
   - **A person's or item's own page** (`thing.tsx`). A sheet titled by the name, else the key (loka-hcnlh.131): the
     `Name` and `description` fields, then the same part lines as in place, one open at a time, kept over a reload. Opened from
     the page at a part, it is scrolled to that part once, and the page behind stands still. An open part shows

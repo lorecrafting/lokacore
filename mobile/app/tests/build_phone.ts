@@ -82,7 +82,7 @@ const top = () =>
 test('a reload brings the sheet back where it was scrolled', LONG, async () => {
   const p = await book(390);
   await p.setViewportSize({ width: 390, height: 480 }); // more than 300 px of it under the foot
-  await p.getByRole('button', { name: 'Edit Crossroads Inn' }).click(LONG);
+  await palette(p, 'crossroads_inn');
   await rest(p);
   await sheet(p).getByRole('button', { name: 'Fields' }).click();
   await p.waitForFunction(top);

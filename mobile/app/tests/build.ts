@@ -25,7 +25,7 @@ test('Build on, its strip and a sheet add no serious or critical axe violation',
     ];
     const tops = await Promise.all(chips.map(async (c) => (await c.first().boundingBox())!.y));
     assert.equal(new Set(tops).size, 1, `${width}: the strip's chips on one row, not ${tops}`);
-    await p.getByRole('button', { name: 'Edit Crossroads Inn' }).click();
+    await palette(p, 'crossroads_inn');
     await p.getByRole('dialog', { name: 'Crossroads Inn' }).waitFor();
     await p.addScriptTag({ content: axe.source });
     const seen = await p.evaluate(() =>
@@ -191,7 +191,8 @@ test("a one-way exit's reverse comes back by Undo", LONG, async () => {
   const north = () => 'north' in file('areas/tidewater/rooms/cliff_path.json').exits;
   try {
     await palette(p, 'cliff_path', /^cliff_path · /);
-    await sheet(p).getByRole('button', { name: 'One-way' }).first().click(); // north → Cliff Top
+    await sheet(p).getByRole('button', { name: 'North leads to Cliff Top.' }).click();
+    await sheet(p).getByRole('button', { name: 'One-way' }).click();
     await until(() => !south(), 'the reverse leg removed').then(quiet); // and its reload, before Undo
     assert.ok(north());
     await undo(p).click();
