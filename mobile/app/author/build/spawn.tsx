@@ -2,7 +2,7 @@
 // at and the one they walk to, each picked from what compiles (kernel/ts/play/spawns.ts); generic.tsx draws the rest.
 import type { ReactNode } from 'react';
 import { Text } from 'react-native';
-import { beside, open, spawnable } from '../../../../kernel/ts/play/spawns.ts';
+import { beside, carried, open, remains, spawnable } from '../../../../kernel/ts/play/spawns.ts';
 import { choices, reachable } from '../../../../kernel/ts/play/world_card.ts';
 import { space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
@@ -33,6 +33,7 @@ const roomName = (key: string) => names('room', key) ?? key;
 type Npc = { room?: { key: string } } & Obj;
 type Canon = {
   npcs?: Record<string, Npc>;
+  items?: Record<string, Obj>;
   populations?: Record<string, { npc: { key: string } }>;
 };
 const canon = () => given?.canon() as unknown as Canon | undefined;
@@ -55,10 +56,11 @@ function pick(
     send(at, to(key), undefined, busy),
   );
 }
-/** The rooms of a spawn that comes in at `home`: `second` where they may still walk there, else the first they may. */
-const rooms = (home: string, second: unknown) => {
+/** The rooms of a spawn that comes in at `home`: the first of `was`, its rooms before, it may still walk to, else the first
+ * it may. */
+const rooms = (home: string, ...was: string[]) => {
   const may = open(known.rooms, home);
-  return [home, may.includes(String(second)) ? second : may[0]];
+  return [home, was.find((r) => may.includes(r)) ?? may[0]];
 };
 
 /** Spawn `doc`'s rooms: where it comes in, and the other of its two. */
@@ -81,7 +83,7 @@ function who(at: At, doc: Obj) {
     const room = placed(key);
     const moved = [
       { path: ['home'], value: room },
-      { path: ['area'], value: rooms(room, second) },
+      { path: ['area'], value: rooms(room, second!, home) },
     ];
     return [{ path: ['npc'], value: key }, ...(room === home ? [] : moved)];
   });
@@ -100,7 +102,7 @@ function comesIn(at: At, doc: Obj) {
     const npc = await io.source(file);
     const plan = [
       { path: ['home'], value: to },
-      { path: ['area'], value: rooms(to, second) },
+      { path: ['area'], value: rooms(to, second!, home) },
     ];
     const place = [{ path: ['room'], value: to }];
     return ed.change([at.file, at.was, plan], [file, npc.sha256, place]);
@@ -121,13 +123,23 @@ function walksTo(at: At, doc: Obj) {
   ];
 }
 
+/** Field `k`, an item that `serves`. */
+const item = (k: string, serves: (i: Obj | undefined) => boolean) => (at: At, doc: Obj) => {
+  const items = canon()?.items ?? {};
+  const made = (key: string) => items[Object.keys(items).find((r) => keyOf(r) === key) ?? ''];
+  const keys = may(at, 'item').filter((key) => key === doc[k] || serves(made(key)));
+  return pick(at, k, 'item', doc[k], keys, (key) => [{ path: [k], value: key }]);
+};
+
 /** The blocks of spawn `doc`'s own fields. */
 export function spawnBlocks(doc: Obj): Record<string, Block> {
   const wrap =
     (drawn: (at: At, doc: Obj) => ReactNode): Block =>
-    (at, path, node, value) => {
+    (at, path, node, value, removable) => {
+      const goes = removable && (path[0] !== 'item' || !!doc.scavenge); // it needs one, unless it picks things up
       const name = <Text style={LABEL}>{ownCaption(at.kind, path)}</Text>; // never folded, as a list would be
-      return block(at, path, node, value, false, () => drawn(at, doc), name);
+      return block(at, path, node, value, goes, () => drawn(at, doc), name);
     };
-  return { npc: wrap(who), home: wrap(comesIn), area: wrap(walksTo) };
+  const [holds, leaves] = [wrap(item('item', carried)), wrap(item('corpse', remains))];
+  return { npc: wrap(who), home: wrap(comesIn), area: wrap(walksTo), item: holds, corpse: leaves };
 }

@@ -84,6 +84,12 @@ beforeEach(() => {
       [at('npc', 'hob')]: npc('hall', { attack: undefined }),
     },
     populations: { [at('population', 'rats')]: { npc: { key: 'rat' } } },
+    items: {
+      [at('item', 'tail')]: { location: { in: 'template' } },
+      [at('item', 'bones')]: { location: { in: 'template' }, container: true },
+      [at('item', 'chest')]: { location: { in: 'template' }, container: true, capacity: 4 },
+      [at('item', 'loaf')]: { location: { in: 'room' } },
+    },
   };
   give({ canon: () => canon, here: () => 'hall', game: undefined } as never);
   const keys = ['rat', 'bat', 'owl', 'hob'];
@@ -102,6 +108,7 @@ beforeEach(() => {
     ],
     nodes: [
       ...keys.map((k) => ({ kind: 'npc', ref: at('npc', k) })),
+      ...['tail', 'bones', 'chest', 'loaf'].map((k) => ({ kind: 'item', ref: at('item', k) })),
       ...['hall', 'loft', 'cell', 'pit', 'bog'].map((k) => ({ kind: 'room', ref: at('room', k) })),
     ],
     files: {
@@ -202,6 +209,18 @@ test('another room moves the person too, unless another spawn brings them there'
   assert.deepEqual(picks('home'), []);
 });
 
+// Breaks: an item no spawn may carry or leave behind offered; the one it needs taken away.
+test('what each carries and leaves is picked from what can be', async () => {
+  await page();
+  const keys = (k: string) => picks(k).map((n) => n.key);
+  assert.deepEqual([keys('item'), keys('corpse')], [['tail'], ['bones']]);
+  const cut = () => nodes(drawn()).some((n) => n.key === `remove ${FILE}:["item"]`);
+  assert.ok(!cut());
+  source.scavenge = {};
+  await page();
+  assert.ok(cut(), 'one that picks things up carries none');
+});
+
 // Breaks: numbers that do not compile sent, or refused with no reason; those of a spawn from a template held to rules
 // its parent may meet.
 test('numbers that would not compile are not written, and say why', async () => {
@@ -231,4 +250,12 @@ test('a spawn of a template keeps its plain fields, and a room that still serves
   await page();
   const [[, ops]] = (await press('npc', 'bat')) as [[string, unknown[]]];
   assert.deepEqual(ops.at(-1), { path: ['area'], value: ['loft', 'pit'] });
+  source = { ...PLAN, home: 'loft', area: ['loft', 'pit'] };
+  await page();
+  const [[, swapped]] = (await press('home', 'pit')) as [[string, unknown[]]];
+  assert.deepEqual(
+    swapped.at(-1),
+    { path: ['area'], value: ['pit', 'loft'] },
+    'the two change places',
+  );
 });

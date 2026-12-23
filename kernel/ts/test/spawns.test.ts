@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { MapRoom } from '../play/map.ts';
-import { beside, open, refusePlan, spawnable } from '../play/spawns.ts';
+import { beside, carried, open, refusePlan, remains, spawnable } from '../play/spawns.ts';
 
 const room = (key: string, ...exits: [dir: string, to: string, barrier?: string][]) =>
   ({ key, exits: exits.map(([dir, to, barrier]) => ({ dir, to, barrier })) }) as MapRoom;
@@ -40,6 +40,23 @@ test('one is spawned with hit points, an attack and no body of their own', () =>
   assert.ok(spawnable(npc));
   for (const k of Object.keys(npc)) assert.ok(!spawnable({ ...npc, [k]: undefined }), k);
   assert.ok(!spawnable(undefined));
+});
+
+// Break: an item the compiler refuses in either place offered.
+test('one carries a plain copied item, and leaves a copied container of no set size', () => {
+  const location = { in: 'template' };
+  const [loot, corpse] = [{ location }, { location, container: true }];
+  assert.deepEqual([carried(loot), carried(corpse), remains(corpse), remains(loot)], [true, false, true, false]); // prettier-ignore
+  for (const more of [
+    { slot: 'hand' },
+    { barrier: {} },
+    { capacity: 2 },
+    { location: { in: 'room' } },
+  ])
+    assert.ok(!carried({ ...loot, ...more }), JSON.stringify(more));
+  for (const more of [{ capacity: 2 }, { location: { in: 'room' } }])
+    assert.ok(!remains({ ...corpse, ...more }), JSON.stringify(more));
+  assert.ok(!carried(undefined) && !remains(undefined));
 });
 
 // Break: numbers the compiler refuses written with only `not valid here` said of them; or a write refused for what was

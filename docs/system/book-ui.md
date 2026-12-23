@@ -1234,6 +1234,13 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     same write, as the compile asks for it; unwritten, it goes with either. `Add case` stands a case to fill in before the last. `Shop` heads each ware `<item>: the player pays 4, gets 1`, and ends with
     what restocks it. `Services` is a line for each, `<name>, for 3 pennies` (`for goods` when free), opening its fields. An open
     part's required numbers stand side by side. *Why not* adds, for one where their schedule sent them, `by their schedule from 6:00`.
+  - **A spawn's page** (`spawn.tsx`, [`spawns.ts`](../../kernel/ts/play/spawns.ts); slice 15). A room's `Spawns:` line opens it: `Who`,
+    `They come in at`, `And walk to`, its numbers side by side, then what each carries and leaves behind, and the rest; `Add…` holds what it
+    has not. Each pick offers only what compiles: who has hit points, an attack and is a spawn template placed where a way leads out; a room joined to
+    another both ways with no door; a room next to where they come in, each other one saying why not (`Not The Cell: there is a door between.`).
+    Picking who brings the rooms along; another room to come in at moves the person too, in one gesture, unless another spawn brings them there.
+    Numbers that would not compile are refused with the rule they break (`Alive by day is at most alive by night`). One that extends
+    another, or is kept in its area's one file, has plain fields.
   - **A person's or item's own page** (`thing.tsx`). A sheet titled by the name, else the key (loka-hcnlh.131): the
     `Name` and `description` fields, then the same part lines as in place, one open at a time, kept over a reload. Opened from
     the page at a part, it is scrolled to that part once, and the page behind stands still. An open part shows

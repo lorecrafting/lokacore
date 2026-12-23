@@ -26,6 +26,14 @@ export const open = (rooms: MapRoom[], key: string) =>
 /** Whether compiled person `npc` may be spawned (population.ex `members_valid?`). */
 export const spawnable = (npc: Obj | undefined) => !!(npc?.spawn_template && npc.hp && npc.attack);
 
+const inTemplate = (i: Obj | undefined) => (i?.location as Obj | undefined)?.in === 'template';
+/** Whether each of a spawn may carry compiled item `i`: one copied, that is not worn, a lid or a container. */
+export const carried = (i: Obj | undefined) =>
+  inTemplate(i) && [i!.container, i!.capacity, i!.slot, i!.barrier].every((v) => v == null);
+/** Whether it may leave item `i` behind: one copied, that holds whatever it carried. */
+export const remains = (i: Obj | undefined) =>
+  inTemplate(i) && i!.container === true && i!.capacity == null;
+
 type Clock = { units_per_hour?: number; hours_per_day?: number } | undefined;
 /** Each rule of a plan's numbers, and whether plan `p` breaks it; a number not there breaks none. */
 const RULES: [why: string, broken: (p: Record<string, number>, c: Clock) => boolean][] = [

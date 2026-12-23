@@ -1,4 +1,4 @@
-// size: allow 310, one recursion over a schema: a shape, its fields and its lists
+// size: allow 315, one recursion over a schema: a shape, its fields and its lists
 // The builder's generic schema renderer (design §6.4, slice 2.3): one source file's fields drawn
 // from its kind's schema, each gesture one `/change` op (mapedit.ts `change`). What a node draws as
 // is kernel/ts/play/generic.ts `shapeOf`; the server validates. Labels are placeholders.
@@ -183,9 +183,10 @@ function object(from: At, path: Step[], s: Extract<Shape, { as: 'object' }>, val
     (rule && k === 'when') || Object.hasOwn(v, k) || reveals().includes(id(at, [...path, k]));
   const drawn = (k: string) => shown(k) && !at.hide?.includes(id(at, [...path, k])); // At.hide
   const keys = [...new Set([...Object.keys(v), ...Object.keys(s.props)])].filter(drawn);
+  const spawn = at.kind === 'populations' && root;
   const inOrder = rule
     ? asRule(keys)
-    : at.kind === 'populations' && root
+    : spawn
       ? asSpawn(keys)
       : byUse(keys, s.props, at.mech?.fields ?? []);
   const cell = (k: string) =>
@@ -197,13 +198,16 @@ function object(from: At, path: Step[], s: Extract<Shape, { as: 'object' }>, val
       !s.required.includes(k) && (v[k] !== undefined || k !== 'when'), // an empty Only if has nothing to remove
     );
   // required ones only: Remove beside a name breaks the row. mutate-skip: layout
-  const numbers = at.open
-    ? inOrder.filter((k) => s.required.includes(k) && isNumber(at, s.props[k] ?? s.each, v[k]))
-    : [];
+  const numbers =
+    at.open || spawn
+      ? inOrder.filter((k) => s.required.includes(k) && isNumber(at, s.props[k] ?? s.each, v[k]))
+      : [];
   const first = numbers.length > 1 ? numbers : [];
+  const lead = spawn ? inOrder.slice(0, Math.max(0, inOrder.indexOf(first[0]!))) : []; // who and where come before how many
   return [
+    ...lead.map(cell),
     first.length ? grid(first.map((k) => [k, cell(k)])) : null,
-    ...inOrder.filter((k) => !first.includes(k)).map(cell),
+    ...inOrder.filter((k) => ![...lead, ...first].includes(k)).map(cell),
     ...adds(at, path, s, shown),
     s.each ? entry(at, path, s.each, v) : null,
   ];
