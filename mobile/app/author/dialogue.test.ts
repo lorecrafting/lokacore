@@ -1,4 +1,4 @@
-// size: allow 521, the answers, the lines and the words of a conversation share one mocked /source and /change harness
+// size: allow 539, the answers, the lines and the words of a conversation share one mocked /source and /change harness
 // The Dialogue sheet (author/build/choices.tsx, generic.tsx's gate; slice 5.1a) and the Person
 // sheet's Add dialogue (thing.tsx): each gesture's posts on a fake builder api, literal values.
 import assert from 'node:assert/strict';
@@ -9,7 +9,7 @@ import { nodes } from '../book/__tests__/combat-book.test.ts'; // also registers
 const { known, story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 const { ed, refused } = await import('./build/roomedit.tsx');
-const { BUSY, opened } = await import('./build/formwrite.ts');
+const { BUSY, focusing, opened } = await import('./build/formwrite.ts');
 const store = { getItem: () => null, setItem() {} }; // Build's Undo chip keeps its state there
 Object.assign(globalThis, { localStorage: store });
 await import('./build/Build.tsx'); // the app's registration of the def: and npc: sheets
@@ -411,12 +411,18 @@ test('a new line stands open, but not one refused', async () => {
   const down = 'The author server has stopped. Start it, then try again.'; // roomedit.tsx, a 502's
   held = Promise.reject(new TypeError(down));
   assert.deepEqual(await add(), [`line ${ref}`], 'a stopped server made none');
+  const next = `dialogues/${made()}.json:["prompt"]`; // the words of the last line made
+  assert.ok(
+    !focusing(next, () => {}).autoFocus,
+    'the cursor is asked for by a line that is not there',
+  );
   let release = () => {};
   held = new Promise((r) => (release = r));
   void s.press(`add answer ${s.file}`); // a write still out
   const sent = posts.length;
   assert.deepEqual(await add(), [`line ${ref}`], 'a press while one saves made none');
   assert.equal(posts.length, sent + 1, 'the answer alone was sent');
+  assert.equal(refused(), 'Not written: another change was still saving. Try again.');
   release();
   held = undefined;
   await settle();
@@ -444,6 +450,18 @@ test('a speech keeps its paragraphs; an answer is one line', async () => {
   assert.deepEqual(await typed('narration', 'He nods.  \r\n\n\n\nHe goes.\nSlowly.\n\n'), [
     { path: ['choices', 'a', 'narration'], value: { prose: 'He nods.\n\nHe goes.\nSlowly.' } },
   ]);
+  const old = await sheet({ choices: { a: { label: { prose: 'Yes. \nNo.' } } } }); // written by hand, with a break
+  const label = () =>
+    old.shown().find((x) => x.props?.accessibilityLabel === 'label' && x.props.onChangeText).props;
+  const sent = posts.length;
+  label().onChangeText('Yes. \nNo.');
+  label().onBlur();
+  await settle();
+  assert.equal(posts.length, sent, 'the same words write nothing');
+  label().onChangeText('Yes.\nNever.');
+  label().onBlur();
+  await settle();
+  assert.equal(posts.at(-1)!.sent.ops[0].value.prose, 'Yes.\nNever.', 'its break stands');
 });
 
 // Breaks: an answer that lacks a list of steps writing its first one into a list that is not there (the server refuses).

@@ -58,6 +58,14 @@ test('a conversation says what opens it when that is not a talk', () => {
   assert.equal(said.filter((w) => /^always|opens/.test(w)).length, 2, 'a plain talk says nothing');
 });
 
+// Breaks: one that opens before any other said to open like the rest.
+test('a conversation that always opens first says so', () => {
+  const first = { ...dialogues, ...talk('b_talk', { bye: {} }, { entry: true }) };
+  give({ canon: () => ({ dialogues: first }) } as never);
+  const said = list().map(words);
+  assert.ok(said.includes('always opens first'));
+});
+
 // Breaks: every conversation's lines drawn at once, or those of the one open left shut.
 test('only the open conversation shows its lines', () => {
   assert.deepEqual(lines(), ['a_ale', 'b_talk', 'c_talk', 'lost']);

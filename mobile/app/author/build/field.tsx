@@ -303,7 +303,7 @@ function say(h: Hooks, f: Field, note: string, choices?: Field['choices']) {
 async function save(h: Hooks, f: Field) {
   if (busy || field !== f || f.choices) return; // a blur from pressing Keep mine saves nothing
   const at = f.at!;
-  const draft = asSaved(f.key, at.file, f.draft);
+  const draft = asSaved(f.key, at.file, f.draft, at.words);
   // ruling 9: an unwritten line left empty stays `~`
   const choice = unwritten(at.words) && !draft.trim() ? 'unchanged' : saving(draft, at.words);
   if (choice === 'unchanged') return done(h, f);
@@ -352,7 +352,7 @@ function conflict(h: Hooks, f: Field, [got, now]: [number, At | undefined]) {
 
 /** The open field in the line's own Text: the source words, then its caption or notice. */
 function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
-  const breaks = paragraphed(f.key, at.file); // Enter makes one, and leaving saves
+  const breaks = paragraphed(f.key, at.file, at.words); // Enter makes one, and leaving saves
   return [
     <TextInput
       key="field"
@@ -365,7 +365,7 @@ function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
       accessibilityLabel={name}
       onFocus={h.focus}
       onChangeText={(d) => (
-        keepLine(f.id!, at.words, asSaved(f.key, at.file, d)),
+        keepLine(f.id!, at.words, asSaved(f.key, at.file, d, at.words)),
         void (f.draft = d)
       )}
       onBlur={() => (h.commit(), void save(h, f))} // the Hold lasts while it has focus

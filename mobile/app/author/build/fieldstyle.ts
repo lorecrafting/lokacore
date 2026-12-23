@@ -56,5 +56,13 @@ export const spoken = (input: object, one: boolean) => ({
     ...GROWS,
   } as object,
 });
+/** How the words `shown` in `field` of a `kind` file are typed: as `one` line, but not a speech, a description, a longer
+ * text or any that hold a break; in a box as `tall` as they are, those and all of a conversation's. */
+export const typing = (words: boolean, kind: string | undefined, field: string, shown: string) => {
+  const talk = kind === 'dialogues';
+  const long = talk ? field !== 'label' : /(description|text)$/.test(field);
+  const one = !long && !shown.includes('\n');
+  return { one, tall: words && (talk || !one) };
+};
 /** What such a box writes of what is typed in it. */
 export const saidWords = (t: string, one: boolean) => (one ? oneLine(t).trim() : withBreaks(t));
