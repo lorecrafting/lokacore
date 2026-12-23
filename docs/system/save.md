@@ -684,6 +684,16 @@ and changed-row trust boundary, not a second money ledger or save migration.
 Receipt replay cannot pay or move the item again; malformed current-build truth
 leaves the save intact.
 
+A ware or a coin may also move with no exchange: eaten, crafted, handed over in talk, left by a
+corpse, or moved and paid by a rule. Recovery keeps no list of those causes, because a list refuses
+ordinary play as each mechanic is added (loka-kgd.224). It checks what a receipt can prove: every
+move starts where the last one left the ware or the purse; a command that names the item it moves
+(Take, Drop, Put, Give, Wear, Remove, a corpse's recovery) makes that item's first move as it says;
+a command with a price pays exactly it; a Buy or Sell moves no other ware or coin itself. A rule's
+restock of the ware just moved joins that command's writer group
+([Homestead hs-1](mechanics.md#replenish-on-an-event-homestead-hs-1)), so only the first move is the
+command's own. A failed test on a priced answer pays nothing.
+
 A [stock offer](mechanics.md#stock-sensitive-prices-toolbox-row-w11) (toolbox row W11) is
 reconciled the same way except that its Buy quote is not compared with a static price, its
 moved item must be one of the offer's set, and its set is not tracked as offer custody. Each
