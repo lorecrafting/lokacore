@@ -28,3 +28,22 @@ test('the Samples fold opens when the current world is a sampler', async () => {
   const marked = nodes(worldRows()).filter((n) => n.props?.accessibilityState?.selected);
   assert.deepEqual(marked.map(words), ['Cellar']);
 });
+
+// Breaks: the reports or the other worlds left on no page once the Tools tab went, or drawn (and asked for) while shut.
+test('the World tab has Balance and Worlds, each shut until pressed', async () => {
+  const tab = await import('./build/worldtab.tsx');
+  const page = () => nodes(tab.worldRows(() => undefined));
+  const has = (label: string) => page().some((n) => words(n) === label);
+  const press = (label: string) =>
+    page()
+      .find((n) => n.props?.accessibilityRole === 'button' && words(n) === label)
+      .props.onPress();
+  for (const [name, inside] of [
+    ['Balance', 'Run'],
+    ['Worlds', 'New blank world'],
+  ] as const) {
+    assert.ok(!has(inside), `${name} is shut`);
+    press(name);
+    assert.ok(has(inside), `${name} opens`);
+  }
+});

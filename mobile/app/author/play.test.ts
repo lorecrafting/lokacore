@@ -11,9 +11,11 @@ import * as cheat from './cheat.ts';
 import * as proseRules from './prose_rules.ts';
 import * as shown from './shown.ts';
 
-const { playRows, playWith, until } = await import('./build/play.tsx');
+const { playing, playRows, playWith, until, updated } = await import('./build/play.tsx');
 const { give } = await import('./build/given.ts');
 const { opened } = await import('./build/formwrite.ts');
+const { known } = await import('./build/known.ts');
+const { strip } = await import('./build/source.ts');
 const settle = () => new Promise((r) => setTimeout(r));
 const stored = new Map<string, string>();
 Object.assign(globalThis, {
@@ -313,7 +315,7 @@ test('the tools gate their acts on what they need and send what was typed', asyn
 
 // Breaks: a thing found only by its key typed whole, the search left offering nothing in silence, another kind's cheat
 // sent, or a fact given a value its type does not take.
-test('Edit state finds each thing as it is typed and sends its own cheat', async () => {
+test('Edit state finds each thing as it is typed and sends its own cheat', async (t) => {
   const cheats: unknown[] = [];
   const game = { place: () => ({ steps: [] }), cheat: (c: unknown) => (cheats.push(c), '') };
   playWith({ game: () => game as any, heard: () => ({}) });
@@ -321,10 +323,13 @@ test('Edit state finds each thing as it is typed and sends its own cheat', async
     typeIn(`${label}: search`, typed),
     press(name)
   );
+  const was = known.story;
+  known.story = { names: { [ref('item', 'oar')]: 'a long paddle' } } as never;
+  t.after(() => (known.story = was));
   typeIn('Go to room: search', 'zz');
   assert.ok(drawn().map(words).includes('No match'));
   pick('Go to room', 'IL', 'mill');
-  pick('Give the player an item', 'oa', 'oar');
+  pick('Give the player an item', 'oa', 'a long paddle'); // by its key
   pick('Apply a status', 'we', 'wet');
   pick('Set a fact', 'mood', 'mood');
   press('very angry');
@@ -344,6 +349,34 @@ test('Edit state finds each thing as it is typed and sends its own cheat', async
     { op: 'set_fact', fact: 'mood', value: 'very_angry' },
     { op: 'set_fact', fact: 'coins', value: 7 },
   ]);
+});
+
+// Breaks: a level asked for in a world that has none, which the game always refuses.
+test('Set level is there only in a world with levels', () => {
+  playWith({ game: () => ({ place: () => ({ steps: [] }) }) as any, heard: () => ({}) });
+  assert.ok(drawn().map(words).includes('Set level'));
+  give({ canon: () => ({ ...canon, world: {} }), game: { view: () => ({ view }) } } as never);
+  assert.ok(!drawn().map(words).includes('Set level'));
+});
+
+// Breaks: the line on the strip not saying when it is, left behind as the clock goes on, or redrawn on every pulse.
+test('the play line follows the clock', (t) => {
+  const line = () =>
+    words(nodes(playing(false, () => {})).find((n) => n.key === 'play' && n.props.onPress));
+  const real = strip.redraw;
+  let redraws = 0;
+  strip.redraw = () => void redraws++;
+  t.after(() => (strip.redraw = real));
+  playWith({ game: () => undefined, heard: () => ({}) });
+  updated({ kind: 'pulse' } as never);
+  assert.equal(line(), 'Playtest · day 1, 19:00');
+  redraws = 0;
+  updated({ kind: 'pulse' } as never);
+  assert.equal(redraws, 0);
+  const later = { ...view, calendar_status: { ...view.calendar_status, day: 2, hour: 0 } };
+  give({ canon: () => canon, game: { view: () => ({ view: later }) } } as never);
+  updated({ kind: 'pulse' } as never);
+  assert.deepEqual([redraws, line()], [1, 'Playtest · day 2, 0:00']);
 });
 
 // Breaks: the time told wrong, a part of the day reached at the wrong hour (one already passed today is tomorrow's, the

@@ -286,15 +286,23 @@ test('Game state reads the room and each fact, finds one, and opens it', async (
     /\|?Room\|Hall\|People\|none\|Inventory\|none\|Pools\|none\|Statuses\|none\|Clock\|.+\|Quests\|none\|Facts\|/,
   );
   assert.deepEqual(labels(), ['lamp lit: no', 'door open: no (default)']);
+  state.shown.quests = [{ quest: 'errand', state: 'objectives_complete' }];
+  const ERRAND = 'p@1:quest/errand';
+  Object.assign(known, {
+    nodes: [{ kind: 'quest', ref: ERRAND }],
+    files: { [ERRAND]: 'quests/errand.json' },
+  });
+  t.after(() => Object.assign(known, { nodes: [], files: {} }));
+  const [opens, open]: [string[], typeof known.open] = [[], known.open];
+  known.open = (id: string) => void opens.push(id);
+  t.after(() => (known.open = open));
+  await pressed('errand: objectives complete');
   nodes(drawn())
     .find((n) => n.props?.accessibilityLabel === 'Search quests and facts')
     .props.onChangeText('Door');
   assert.deepEqual(labels(), ['door open: no (default)']);
-  const [opens, open]: [string[], typeof known.open] = [[], known.open];
-  known.open = (id: string) => void opens.push(id);
-  t.after(() => (known.open = open));
   await pressed('door open: no (default)');
-  assert.deepEqual(opens, ['trace:p@1:fact/door_open']);
+  assert.deepEqual(opens, ['def:quests/errand.json', 'trace:p@1:fact/door_open']);
 });
 
 // Break: a reader drawn, or an update folded, before the Book has a game or a state.
