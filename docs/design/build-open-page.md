@@ -155,7 +155,7 @@ pick}`). It knows no React, so it is tested by itself, and `Why` and the lists u
 
 | Group | Condition: reads |
 |---|---|
-| The player | `has_item`: the player has {item} · `wearing`: the player wears something {tag} · `level_compare`: the player is level {at_least} or more · `stat_compare`: the player's {attribute} is {at_least} or more · `skill_compare`: the player's {skill} is {at_least} or more · `resource_compare`: {subject} has {at_least} {resource} or more, or {at_least_percent}% · `status_active`: {subject} has {status} · `visited_count`: the player has been in {room} {at_least} times or more · `light_off`: it is dark here |
+| The player | `has_item`: the player has {item} · `wearing`: the player wears something {tag} · `level_compare`: the player is level {at_least} or more · `stat_compare`: the player's {attribute} is {at_least} or more · `skill_compare`: the player's {skill} is {at_least} or more · `resource_compare`: {subject} has {at_least} {resource} or more, or {at_least_percent}% · `status_active`: {subject} has {status} · `visited_count`: the player has been in {room} {at_least} times or more · `light_off`: the player holds no lit light |
 | What has happened | `quest_state`: {quest} is {state} · `fact_compare`: {fact} is {equals} · `fact_at_least`: {fact} is {at_least} or more · `time_since`: {at_least} have passed since {fact} · `escort_state`: the escort in {quest} is {state} |
 | Here and now | `npc_present`: {npc} is here · `item_present`: something {tag} is here · `population_count`: {at_least} or more of {plan} are alive · `cue_perceived`: {npc} can {sense} it · `barrier_state`: {barrier} is {equals} · `target_present`: the target is still here · `has_tag`: {room}, {item}, {barrier} or {subject} is {tag} |
 | Sky and hour | `time_window`: it is between {from} and {to} · `sky`: it is {weather}, {tide}, {season}, {lunar} |
@@ -327,16 +327,15 @@ Press the reason on a line, person, answer, action, offer, scene or rule that is
 conditions in the sentence's own words, each `yes` or `no`, with what is so now: *You have been in Room name twice or
 more. No: once.* The first *no* stands first.
 
-- It answers **would it happen now**, not *why did it not happen then*. The page says so.
-- Beside a *no*, where the play can be changed: `Set now` (a fact, a level, a place, a later hour; an item or a status once slice 8 adds
-  those two cheats, which the engine's `dev` rule does not have today). That is a cheat,
-  as now: a recorded step. `Undo step` takes the play back to the step before. Else, what would bring it about, as links: *Set by:
-  an answer in Conversation name.*
-- For a **person who is not here**: where they are and which hour put them there, or that nobody has come yet, or that
-  they are dead. For a **rule**: whether its *when* can still come, then its conditions, then `once` or the wait before
-  again. For a **quest**: offer, where it stands, limit. For a **scene**: what starts it, and whether it has already
-  played.
-- Extends `kernel/ts/play/why.ts`, which today answers for actions and conversations.
+- It answers **would it happen now**, not *why did it not happen then*. The question says so.
+- Beside a *no*, where the play can be changed: `Set now`, a recorded step that `Undo step` takes back. Else a link to
+  what decides it.
+- For a **person who is not here**: where they are, or that they are dead or not in the world yet.
+- **Built** (slice 8) on the page's missing lines and under every condition a form draws: rules, actions, answers,
+  conversations, descriptions, a rule's `Once` and its wait among them, as they compile into its condition. Rule:
+  [Book UI, Why not](../system/book-ui.md#author-mode-dev-only). It judges the game the page runs, in the browser.
+- **Left**, each to the slice that builds the thing's page: which hour put a person where they are (14); a quest's offer,
+  state and limit in one answer (9); what starts a scene, and whether it has played (12).
 
 ### Day forecast
 
@@ -455,9 +454,9 @@ slice, not its turn.
 | 3 | Exits on the page | 1 | `roomedit`, `exits` | a room is joined, locked, unjoined without a sheet |
 | 4 | People and things open in place; their own page; summary lines | 3 | `thing`, `add`, `page` | `Person` and `Item` sheets are gone |
 | 5 | **The sentence**, first in rules | 2 | `rules`; new `play/say.ts` | the schema test passes for all conditions, events, steps |
-| 6 | Conversation. **Built** (loka-hcnlh.184.6) but `Preview as…` for a talk, left to 8 | 4, 5 | `talk`, `choices` | a talk with three lines, two conditions and a quest start is written without leaving the page |
+| 6 | Conversation. **Built** (loka-hcnlh.184.6) but `Preview as…` for a talk (loka-hcnlh.184.31) | 4, 5 | `talk`, `choices` | a talk with three lines, two conditions and a quest start is written without leaving the page |
 | 7 | *Rules and actions here*, About this room, homes, areas. **Built** (loka-hcnlh.184.7) | 4, 5 | `room`, `roomfields`; new `play/home.ts` | every rule and action in the sampler has one home; `Room` sheet is gone |
-| 8 | The play line, *Why not*, `Set now` | 5 | `tools`, `reading`, `seeas`; extends `play/why.ts`; two new `dev` cheats: hold an item, take a status | `Tools` tab is gone; each ghost line says why and can be made so where a cheat exists |
+| 8 | The play line, *Why not*, `Set now`. **Built** (loka-hcnlh.184.8) but `Preview as…` for a talk (loka-hcnlh.184.31) | 5 | `tools`, `reading`, `seeas`; extends `play/why.ts`; two new `dev` cheats: hold an item, take a status | `Tools` tab is gone; each ghost line says why and can be made so where a cheat exists |
 | 9 | Quest | 5, 6 | `generic` for quests, `flow` | one is written from offer to two endings on its page |
 | 10 | Project panel | 7 | `contents`, `find`, `recent`, `palette`, `story` | one search finds any thing by name or words |
 | 11 | Items: what it is | 4, 5 | `thing`, `generic` for items | every item field is on the page |

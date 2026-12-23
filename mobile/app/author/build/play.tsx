@@ -69,7 +69,8 @@ let shownLine = '';
  * still pairs with the one before it; the play line follows the clock; then Preview as may end (seeas.tsx). */
 export const updated: typeof seeUpdated = (u) => {
   stepped(hooks?.game());
-  if (playLine() !== shownLine) ((shownLine = playLine()), strip.redraw());
+  const asked = u.kind === 'state' && [...opened].some((k) => k.startsWith('why ')); // an open why is of the world now
+  if (asked || playLine() !== shownLine) ((shownLine = playLine()), strip.redraw());
   return seeUpdated(u);
 };
 
@@ -186,7 +187,7 @@ function section(name: string, body: () => ReactNode) {
 /** The page's rows. */
 export function playRows() {
   const game = hooks?.game();
-  const [state, why, step] = READING.tabs;
+  const [state, step] = READING.tabs;
   return [
     refusal(),
     ...timeRows(game),
@@ -195,7 +196,7 @@ export function playRows() {
       return checkpointRows(game?.place().steps ?? []);
     }),
     ...section(WORDS.edit, () => game && cheatRows((c) => tell(game.cheat(c)))),
-    ...[state!, why!, step!].flatMap((t) => section(t, () => readRows(t, game))),
+    ...[state!, step!].flatMap((t) => section(t, () => readRows(t, game))),
     <View key="timing" style={row}>
       {timing(hooks?.heard().timings, game?.loaded)}
     </View>,

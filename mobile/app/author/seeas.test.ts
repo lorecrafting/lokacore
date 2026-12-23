@@ -68,6 +68,13 @@ const mira = {
 delete mira.daily_schedule;
 c.npcs['ferry_sampler@0.0.1:npc/mira'] = mira;
 Object.assign(c.text, { 'npc.mira.short': 'Mira', 'npc.mira.room': '[Mira] mends a net.' });
+c.facts['ferry_sampler@0.0.1:fact/saw_shade'] = {
+  key: 'saw_shade',
+  meaning: 'Whether the shade was found.',
+  scopes: ['player'],
+  value_type: { default: false, type: 'bool' },
+  version: 1,
+};
 const host = elapsedHost(undefined, undefined, bundled(c)); // the kernel's canonical text
 const { game } = host;
 const ref = (kind: string, key: string) => ({
@@ -163,7 +170,7 @@ const back = () =>
   strip()
     .find((n) => n.props?.accessibilityLabel?.startsWith('Back to '))
     .props.onPress();
-const GHOST = /, (hidden|only when|not here)/;
+const GHOST = /, (hidden|only when|not here|not offered)/;
 const ghosts = () =>
   page().filter((n) => n.props?.accessibilityLabel?.match(GHOST) && n.props.numberOfLines); // under the title, each cut to one line
 const rows = () => strip().filter((n) => n.props?.accessibilityLabel?.match(GHOST)); // About this room's
@@ -188,12 +195,12 @@ test("the room's title has one line per hidden thing, with its reason; About lis
   const shown = ghosts().map((n) => [n.props.accessibilityLabel, n.props.numberOfLines]);
   delete overlay['npc.shade.short'];
   assert.deepEqual(shown, [
-    ['Shade, as edited, hidden: until fact saw_shade, edit', 1],
+    ['Shade, as edited, hidden until saw shade is yes, edit', 1],
     [
-      'An old elm shades a patch of trodden grass., only when: the time of day is from 20 to 6, edit',
+      'An old elm shades a patch of trodden grass., only when: it is between 20:00 and 6:00, edit',
       1,
     ],
-    ['dig, not here now, edit', 1],
+    ['dig, not offered now, edit', 1],
   ]);
   ghosts()[0].props.onPress({ stopPropagation() {} });
   assert.equal(top(), 'npc:shade');
@@ -203,15 +210,15 @@ test("the room's title has one line per hidden thing, with its reason; About lis
   folds.add(ABOUT);
   assert.deepEqual(
     rows().map((n) => n.props.accessibilityLabel),
-    ['An old elm shades a patch of trodden grass., only when: the time of day is from 20 to 6'],
+    ['An old elm shades a patch of trodden grass., only when: it is between 20:00 and 6:00'],
   );
   folds.delete(ABOUT);
   // Breaks (ruling 9): an unwritten ghost drawn and read aloud as `~`.
   overlay['npc.shade.short'] = '~';
   const blank = ghosts()[0].props;
   delete overlay['npc.shade.short'];
-  assert.equal(blank.accessibilityLabel, 'shade short, hidden: until fact saw_shade, edit');
-  assert.match(String(blank.children), /^shade short · /);
+  assert.equal(blank.accessibilityLabel, 'shade short, hidden until saw shade is yes, edit');
+  assert.equal(blank.children, 'shade short');
   const files = known.files; // a ghost with no sheet is no button and says no edit
   known.files = Object.fromEntries(
     Object.entries(files).filter(([, f]) => f !== 'actions/dig.json'),
@@ -220,7 +227,7 @@ test("the room's title has one line per hidden thing, with its reason; About lis
   known.files = files;
   assert.deepEqual(
     [dig.props.accessibilityLabel, dig.props.accessibilityRole, dig.props.onPress],
-    ['dig, not here now', undefined, undefined],
+    ['dig, not offered now', undefined, undefined],
   );
   ghosts()[2].props.onPress({ stopPropagation() {} }); // an action's sheet is its file's
   assert.equal(top(), 'def:actions/dig.json');
@@ -229,6 +236,106 @@ test("the room's title has one line per hidden thing, with its reason; About lis
   button('✎').props.onPress(); // Build off
   assert.deepEqual(ghosts(), [], 'a ghost out of Build');
   button('Build').props.onPress();
+});
+
+/** What is open under the room's title, as words: each line, then each press in it. */
+const under = () => {
+  const open = page().filter((n) => String(n.key ?? '').startsWith('open:why'));
+  return open.flatMap((o) =>
+    nodes(o).flatMap((n) =>
+      n.type === 'Text' && typeof n.props.children === 'string' ? [n.props.children] : [],
+    ),
+  );
+};
+const pressOn = (label: string | RegExp) => {
+  const it = page().find((n) => n.props?.onPress && n.props.accessibilityLabel?.match(label));
+  assert.ok(it, `no press ${label}`);
+  it.props.onPress({ stopPropagation() {} });
+};
+const inUnder = (label: string) =>
+  page()
+    .filter((n) => n.type === 'Pressable')
+    .find((n) => flat(n.props.children) === label || n.props.children?.props?.children === label);
+
+// Breaks (slice 8, Why not): the reason's press opening the sheet, or the words' opening why; a no not first, or without
+// what is so now; Set now sending another cheat than the line asks, or offered beside a yes; a hidden person's own
+// condition not judged, or where they are not said.
+test('a reason opens why: yes or no with what is so now, and Set now makes a no so', async () => {
+  const asked: unknown[] = [];
+  const advanced: number[] = [];
+  const cheats = {
+    cheat: (c: unknown) => (asked.push(c), ''),
+    advance: (n: number) => (advanced.push(n), ''),
+  };
+  build.place({ ...hooks, ...cheats } as never);
+  const was = top();
+  pressOn(/^only when: it is between 20:00 and 6:00: why/);
+  assert.equal(top(), was, 'the reason opened a sheet');
+  assert.deepEqual(under(), ['no: it is between 20:00 and 6:00. Now: 18:00.', 'Advance to 20:00']);
+  inUnder('Advance to 20:00')!.props.onPress();
+  assert.deepEqual(advanced, [120]); // 18:00 on the sampler's clock
+  await tick(); // its answer, none, is in
+  pressOn(/^only when: it is between 20:00 and 6:00: why/); // shut again
+  assert.deepEqual(under(), []);
+  // Break (self-review): a refusal said only in a sheet, so the page's own press does nothing and says nothing
+  build.place({
+    ...hooks,
+    ...cheats,
+    advance: () => 'Not sent, the game is still catching up.',
+  } as never);
+  pressOn(/^only when: it is between 20:00 and 6:00: why/);
+  inUnder('Advance to 20:00')!.props.onPress();
+  await tick();
+  assert.ok(under().includes('Not sent, the game is still catching up.'), String(under()));
+  pressOn(/^only when: it is between 20:00 and 6:00: why/);
+  pressOn(/^not offered now: why, dig/); // an action's own words, not a talk's, with nothing to set
+  assert.deepEqual(under(), [
+    'It has no condition. A cost, a wait or something it needs may keep it back.',
+  ]);
+  pressOn(/^not offered now: why, dig/);
+  // Break: in the dark, a person said to be here with no word of why they are not seen
+  const dark = structuredClone(c);
+  dark.rooms[LANDING.ref].dark = true;
+  build.place({ ...hooks, game: elapsedHost(undefined, undefined, bundled(dark)).game });
+  pressOn(/^too dark to see: why, Mira/);
+  assert.deepEqual(under(), [
+    'Now: in Ferry Landing.',
+    'It is dark, or the player is blinded. A lit light shows what is only in the dark.',
+  ]);
+  pressOn(/^too dark to see: why, Mira/);
+  build.place(hooks);
+});
+
+// Breaks: two absent people each keeping a line; one alone folded; someone hidden by a condition counted as absent; the
+// fold not opening to each, or opening with the people still behind it.
+test('two or more people not here are one line, which opens to each', () => {
+  const npcs = CANON.npcs as Record<string, object>;
+  const away = (key: string) => {
+    npcs[`ferry_sampler@0.0.1:npc/${key}`] = { key, name: `npc.${key}.short`, room: LANDING_AT };
+    overlay[`npc.${key}.short`] = key;
+  };
+  const labels = () =>
+    page()
+      .map((n) => n.props?.accessibilityLabel)
+      .filter((l) => /people not here|^(ann|bo), /.test(l ?? ''));
+  away('ann');
+  const one = labels();
+  away('bo');
+  const two = labels();
+  pressOn(/^2 people not here now/);
+  const open = labels();
+  pressOn(/^2 people not here now/);
+  for (const key of ['ann', 'bo']) {
+    delete npcs[`ferry_sampler@0.0.1:npc/${key}`];
+    delete overlay[`npc.${key}.short`];
+  }
+  assert.deepEqual(one, ['ann, not here now, edit']);
+  assert.deepEqual(two, ['2 people not here now: ann, bo']);
+  assert.deepEqual(open, [
+    '2 people not here now: ann, bo',
+    'ann, not here now, edit',
+    'bo, not here now, edit',
+  ]);
 });
 
 // Breaks (F5.3): a person's or item's room line not drawn right after the sentence that names it in
@@ -323,7 +430,7 @@ test('See as at night redraws the words and leaves the save hash unchanged', asy
   };
   seeAs();
   assert.ok(!drawn(day), "the day's words still drawn");
-  button('Previewing: only when: the time of day is from 20 to 6 · Exit').props.onPress();
+  button('Previewing: only when: it is between 20:00 and 6:00 · Exit').props.onPress();
   assert.equal(build.drawn(description), description);
   assert.equal(hash(), before, 'See as changed the save');
 

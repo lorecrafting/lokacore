@@ -133,7 +133,7 @@ test('a rule with no condition reads Always, between When and Then', async () =>
     .flatMap((x) => /^(?:add|mechanic) (\w+) /.exec(String(x.key))?.[1] ?? []);
   assert.ok(offers.includes('zone') && !offers.includes('when'), `offered again: ${offers}`);
   await s.press(WORDS.condition);
-  assert.deepEqual(await s.press('it is dark here'), [
+  assert.deepEqual(await s.press('the player holds no lit light'), [
     { path: ['when'], value: { op: 'light_off' } },
   ]);
 });
@@ -215,7 +215,7 @@ test('a condition is joined, turned round and taken away', async () => {
   const doc = (when: object) => ({ on: { event: 'clock_hour' }, when, steps: [] });
   const one = await opened('reactions', doc(HERE));
   await one.press(WORDS.or);
-  assert.deepEqual(await one.press('it is dark here'), [
+  assert.deepEqual(await one.press('the player holds no lit light'), [
     { path: ['when'], value: { op: 'any', items: [HERE, { op: 'light_off' }] } },
   ]);
   const two = await opened('reactions', doc({ op: 'all', items: [HERE, HAS] }));
@@ -228,7 +228,7 @@ test('a condition is joined, turned round and taken away', async () => {
   const empty = await opened('reactions', doc({ op: 'all', items: [] }));
   assert.ok(empty.said(['when']).includes(WORDS.always));
   await empty.press(WORDS.condition);
-  assert.deepEqual(await empty.press('it is dark here'), [
+  assert.deepEqual(await empty.press('the player holds no lit light'), [
     { path: ['when'], value: { op: 'light_off' } },
   ]);
 });
@@ -238,15 +238,15 @@ test('a group two deep folds to its first line and a count', async () => {
   const deep = { op: 'any', items: [HERE, { op: 'all', items: [HAS, HERE, { op: 'light_off' }] }] };
   const when = { op: 'all', items: [HERE, { op: 'any', items: [HERE, deep] }] };
   const s = await opened('reactions', { on: { event: 'clock_hour' }, when, steps: [] });
-  assert.ok(!s.said(['when']).includes('it is dark here'));
+  assert.ok(!s.said(['when']).includes('the player holds no lit light'));
   await s.press(WORDS.more(2));
-  assert.ok(s.said(['when']).includes('it is dark here'));
+  assert.ok(s.said(['when']).includes('the player holds no lit light'));
   // the fold keeps its first line, and counts none of a group beside it
   const pair = (a: object) => ({ op: 'any', items: [a, HAS] });
   const inner = { op: 'all', items: [HAS, pair({ op: 'light_off' }), pair(HERE)] };
   const sides = { op: 'any', items: [HERE, inner] };
   const t = await opened('reactions', { on: { event: 'clock_hour' }, when: sides, steps: [] });
-  assert.ok(t.said(['when']).includes('it is dark here'), t.said(['when']));
+  assert.ok(t.said(['when']).includes('the player holds no lit light'), t.said(['when']));
   assert.ok(t.button(WORDS.more(1), 1) && !t.button(WORDS.more(1), 2), t.said(['when']));
 });
 

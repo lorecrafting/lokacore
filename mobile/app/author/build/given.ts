@@ -2,6 +2,8 @@
 // field.tsx's room lines. Apart from seeas.tsx so field.tsx reads it without the sheets seeas.tsx draws.
 import type { GameView } from '../../../packages/game-view/session.ts';
 import type { Cartridge } from '../../../../kernel/ts/play/ghosts.ts';
+import type { World } from '../../../../kernel/ts/play/now.ts';
+import type { Cheat } from '../cheat.ts';
 import { overlay } from '../live.ts';
 
 /** The game and compiled cartridge a ghost reads; panel.tsx hands them in per game. */
@@ -10,9 +12,12 @@ export type Game = {
     view: () => { view: GameView };
     text: (key: string) => string | undefined;
     entityIds: () => Readonly<Record<string, string>>;
+    world?: () => World; // none for a test's
   };
   canon: () => Cartridge;
   here: () => string | undefined; // the Book's room key
+  cheat?: (cheat: Cheat) => string; // why it was refused, '' when it was not
+  advance?: (minutes: number) => string; // as `cheat`
 };
 export let given: Game | undefined;
 export const give = (game: Game) => void (given = game);

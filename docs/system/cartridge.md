@@ -1033,10 +1033,9 @@ build. The author tools below are reachable only in that bundle (a production ex
   invalid JSON adds `:column`), and under them the lint findings, folded behind their count (`mix loka.lint`, run after each
   successful compile; a lint that could not run says so); the game state from the view (room, people,
   held items, pools with their bands, statuses, clock, pending choice and quests) and every declared
-  fact by its short key, a fact never set at its declared default; why a
-  scripted action or dialogue is missing or refused, offered from the current room rather than typed and
-  answered in sentences (`fact met_thera is false; needs true`; [rule explainer](#rule-explainer-loka-kgd1943)
-  on the recorded path, its policy read on the world as it stands after the last step); find (`GET /__author/find?q=`): a key or
+  fact by its short key, a fact never set at its declared default; whether
+  any condition holds now, each line yes or no, judged on the game the page runs ([why not](book-ui.md#author-mode-dev-only));
+  what the last step did ([rule explainer](#rule-explainer-loka-kgd1943), `POST /why`); find (`GET /__author/find?q=`): a key or
   words to every source `file:line`, and each definition of the compiled artifact whose refs name that
   key; Alt-click on a Book line opens its source `file:line` in the owner's editor by the line's text key, a bound or speaker-joined line too (`POST /__author/open`,
   `LOKA_EDITOR`, default `code --goto`); the game-time control, which delivers the time at once and

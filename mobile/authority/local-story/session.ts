@@ -116,6 +116,7 @@ export function openGame(db: Db, bundled: Bundled, host: HostPart) {
 const terminal = (reply: Reply) => reply.kind !== 'pending' && reply.kind !== 'catching_up';
 type Open = Extract<ReturnType<typeof openStory>, { kind: 'open' }>;
 const authorTools = (story: Open) => ({
+  world: () => story.world(), // Build judges a condition on it (kernel/ts/play/now.ts)
   entityIds: () => story.world().entityIds,
   roomIds: () => story.world().roomIds,
   facts: () => story.world().state.facts ?? {},

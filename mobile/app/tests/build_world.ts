@@ -202,7 +202,7 @@ test('a person with a talk of three lines and two conditions is added', CASE, as
     );
     await act('Add condition').click(); // of the line now open: its first answer's
     await lands(
-      () => act('it is dark here').click(),
+      () => act('the player holds no lit light').click(),
       () => JSON.stringify(line(n)).includes('light_off'),
       `its condition`,
     );
