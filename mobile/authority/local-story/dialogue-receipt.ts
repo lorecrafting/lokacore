@@ -11,6 +11,7 @@ import type {
   EntityId,
 } from '../../../kernel/ts/src/contracts.gen.ts';
 import { validate } from '../../../kernel/ts/src/foundation/validate.ts';
+import { wording } from '../../../kernel/ts/src/mechanics/alternates.ts';
 import { same } from '../../../kernel/ts/src/foundation/compose.ts';
 import {
   bodyOf,
@@ -82,7 +83,8 @@ export function dialogueDetail(
   const keys = wrong
     ? [riddle.wrong]
     : [option.narration, ...(option.narration_variants ?? []).map((v) => v.description)];
-  if (!detail || !keys.some((key) => same(d.narration?.[0], { key, participants })))
+  const words = keys.map((k) => wording(s.world.cartridge, command.id, k)); // row W7
+  if (!detail || !words.some((key) => same(d.narration?.[0], { key, participants })))
     return invalid();
   if (!evidence(d, { ...command, payload: p }, row, !!wrong)) return invalid();
   if (!wrong && !consequences(s, command, d, row, source, option, detail)) return invalid();
