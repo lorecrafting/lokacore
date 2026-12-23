@@ -1,10 +1,10 @@
 // The Build map's controls (map.tsx): its glyphs, and (slice 6.5b)
 // its keys on the ground while it has the focus: an arrow selects the nearest room that way, Enter selects, Shift-Enter goes there,
 // PageUp and PageDown step levels, `+` `-` zoom by M.step and `0` fits. map.tsx hands in its acts.
-import { Pressable, Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import * as map from '../../../../kernel/ts/play/map.ts';
 import { M, type MapRoom } from '../../../../kernel/ts/play/map.ts';
-import { type } from '../../book/tokens.ts';
+import { size, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { unwritten } from '../prose_rules.ts';
 import { CONTROL } from './sheet.tsx';
@@ -13,12 +13,49 @@ import { CONTROL } from './sheet.tsx';
 export const titled = (r: MapRoom) =>
   r.title && !unwritten(r.title) ? r.title : `${r.key} · unwritten`;
 
+/** A room's box: see-through, as an exit may pass behind it, but for its name. */
+export function boxed(name: string, zoom: number, is: { here: boolean; selected: boolean }) {
+  const label = map.label(name, zoom);
+  const paper = ink(is.selected ? 'action' : 'card');
+  return (
+    <View
+      style={{
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: M.w * zoom,
+        height: M.h * zoom,
+        ...(is.selected && { backgroundColor: paper }),
+        borderWidth: is.here ? size.speechBar : size.rule, // the ring is Map's
+        borderColor: ink(is.here ? (is.selected ? 'fg' : 'action') : 'dim'),
+      }}
+    >
+      {label && (
+        <Text
+          numberOfLines={label.lines}
+          style={{
+            ...type.label,
+            color: ink(is.selected ? 'bg' : 'fg'),
+            backgroundColor: paper,
+            textAlign: 'center',
+          }}
+        >
+          {label.text}
+        </Text>
+      )}
+    </View>
+  );
+}
+
 /** The name of the control held, hovered or focused, shown beside the controls (F3.3). */
 let tip = '';
 let held = false; // the name a hold set, which letting go clears; a click leaves a hover's or focus's
 const show = (name: string, redraw: () => void) => void (name !== tip && ((tip = name), redraw()));
-const TIP = { ...type.label, color: ink('dim'), flex: 1 }; // mutate-skip: layout, the name fills the row's left
-export const named = () => <Text style={TIP}>{tip}</Text>;
+const TIP = { ...type.label, color: ink('dim'), flex: 1, textAlign: 'right' } as const; // mutate-skip: layout, the name fills the row's left
+export const named = () => (
+  <Text numberOfLines={1} style={TIP}>
+    {tip}
+  </Text>
+);
 /** A control glyph; without `run` it is disabled, in `dim`. A hold, hover or focus sets `tip`, letting
  * go clears it, and `redraw` shows the change. */
 export const glyph = (
@@ -39,7 +76,7 @@ export const glyph = (
     onPressOut={() => held && ((held = false), show('', redraw))}
     onHoverOut={() => show('', redraw)}
     onBlur={() => show('', redraw)}
-    style={CONTROL}
+    style={{ ...CONTROL, alignItems: 'flex-end' }} // the last ends on the pane's margin
   >
     <Text
       style={{

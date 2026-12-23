@@ -463,7 +463,7 @@ slice, not its turn.
 | 15 | Spawns | 7, 14 | `generic` for populations | the picker offers only pairs that compile |
 | 16 | Day forecast | 14, 15 | new `play/day.ts` | the forecast agrees with a played day in `schedule_sampler` |
 | 17 | Checks one after another | 4 | `checks` | six missing lines are written with `Next` alone |
-| 18 | Desktop: page left, one pane right | 10 | `pane`, `Build` | the page never moves; two sheets are never open |
+| 18 | Desktop: page left, one pane right. **Built**, ahead of its turn, with the phone's full-screen pages ([the frame](builder-frame-2026-12-22.md), loka-hcnlh.184.25) | none | `pane`, `sheet`, `Build`, `map` | the page never moves; two sheets are never open |
 | 19 | World, transports, structures, liquids, bleeds, leading and travelling | 5 | `world`, `worldtab`, `worlds` | none of these opens as the generic form |
 | 20 | Patterns, behaviours, named conditions, facts and reputation, topics, emotes; the generic form goes | all | `generic`, `form`, `mechanic`; `new.json`, a `conditions` schema | the coverage table is a test: a field in the registry with no place here fails |
 

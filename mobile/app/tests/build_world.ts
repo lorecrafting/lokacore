@@ -1,6 +1,6 @@
 // npm run test:world (loka-hcnlh.129), the 6.7 gate: from a blank world, authored through Build only
 // (no panel, no file write), played and reloaded. The cases share one page and run in order.
-// size: allow 369, the gate's cases share one page, run in order and share its helpers
+// size: allow 371, the gate's cases share one page, run in order and share its helpers
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -16,25 +16,27 @@ const [SHORT, CASE] = [{ timeout: 5000 }, { timeout: 60_000 }]; // a stuck case 
 
 let p: Page;
 const button = (name: string | RegExp) => p.getByRole('button', { name }).first();
+/** In the pane: the Book beside it has a `Contents` and room names of its own. */
+const inPane = (name: string | RegExp) => sheet(p).getByRole('button', { name }).first();
 const build = () => p.getByRole('switch', { name: 'Build' }).click();
 /** The Build map, `room` selected on it. */
 async function onMap(room: string) {
   await button('Map').click();
-  await button(new RegExp(`^${room}, `)).click();
+  await inPane(new RegExp(`^${room}, `)).click();
 }
-/** Closes every open sheet and the Project, back to the page. */
+/** Closes every open sheet, back to the page. */
 async function shut() {
-  const close = p.getByRole('button', { name: /^(Back|Close)$/ });
+  const close = p.getByRole('button', { name: /^Back to / });
   for (let i = 0; i < 6 && (await close.count()); i++) await close.first().click(); // mutate-skip: a bound on closes
 }
 async function contents(entry?: string) {
   await shut();
   await button('Project').click();
-  await button('Contents').click();
+  await inPane('Contents').click();
   if (!entry) return;
   // a kind this world has no file of is folded under More kinds (loka-hcnlh.137)
-  const row = p.getByRole('button', { name: entry, exact: true }).first(); // not the strip's `Undo npc_1`
-  if (!(await row.count())) await p.getByRole('button', { name: /^More kinds/ }).click();
+  const row = sheet(p).getByRole('button', { name: entry, exact: true }).first();
+  if (!(await row.count())) await inPane(/^More kinds/).click();
   await row.click();
 }
 /** `key`'s sheet by its palette row (last word `kind`); reopened: an open palette keeps its /story. */
@@ -76,11 +78,11 @@ test('a blank world is made and opened from Build', LONG, async () => {
   p = await book(1280); // mutate-skip: a viewport width
   p.setDefaultTimeout(15_000); // a missed control fails in seconds
   await button('Project').click();
-  await button('Tools').click();
-  await button('Worlds').click();
+  await inPane('Tools').click();
+  await inPane('Worlds').click();
   await p.getByRole('textbox', { name: 'new_world' }).fill('yard');
   await wrote(
-    () => button('New blank world').click(),
+    () => inPane('New blank world').click(),
     () => has('rooms/start.json'),
     'the world',
   );
@@ -97,13 +99,13 @@ test('a room is added and joined to the start by an exit', CASE, async () => {
   await onMap('start');
   await wrote(
     async () => {
-      await button('Join…').click();
-      await button(/^room_1, /).click();
+      await inPane('Join…').click();
+      await inPane(/^room_1, /).click();
     },
     () => yard('rooms/start.json').exits?.east?.to === 'room_1',
     'the exit',
   );
-  await button(/^start, .*exits: east to room_1/).waitFor();
+  await inPane(/^start, .*exits: east to room_1/).waitFor();
   await shut();
 });
 
@@ -228,8 +230,8 @@ test('a resource is made and its numbers set', CASE, async () => {
   );
   await contents(); // Contents lists no resources.json, the palette's row opens Contents: Find it
   await p.getByRole('textbox', { name: 'key or words' }).fill('resource_1');
-  await button('Find').click();
-  await button(/^resources\.json:\d+$/).click();
+  await inPane('Find').click();
+  await inPane(/^resources\.json:\d+$/).click();
   await sheet(p).getByRole('heading', { name: 'resources', exact: true }).waitFor(); // a World file: its key
   await sheet(p).getByRole('button', { name: 'resources', exact: true }).click();
   await sheet(p).getByRole('button', { name: 'resource_1', exact: true }).click();
@@ -330,19 +332,19 @@ test('Undo takes back a room made on the map', CASE, async () => {
   const grown = 'rooms/room_2.json';
   await chipped(p, () =>
     wrote(
-      () => button('New room south').click(),
+      () => inPane('New room south').click(),
       () => has(grown),
       'grown',
     ),
   );
   await button(LABEL.back).click(); // ＋ opens the new room's sheet on its name (F3.4)
-  await button(/^room_2, /).waitFor();
+  await inPane(/^room_2, /).waitFor();
   await wrote(
     () => undo(p).click(),
     () => !has(grown) && !yard('rooms/start.json').exits?.south,
     'Undo took the room back',
   );
-  await button(/^room_2, /).waitFor({ state: 'detached' });
+  await inPane(/^room_2, /).waitFor({ state: 'detached' });
 });
 
 // Breaks: any of it living only in the page: the reload starts from what Build wrote and play saved.
@@ -362,7 +364,7 @@ test('after a reload, in play, everything is still there', CASE, async () => {
   await button(LABEL.leave).click();
   await build();
   await onMap('start');
-  await button(/^start, .*exits: east to room_1/).waitFor();
+  await inPane(/^start, .*exits: east to room_1/).waitFor();
   assert.equal(await p.getByText('Playing the last good build').count(), 0, 'compiled'); // strip.tsx
 });
 

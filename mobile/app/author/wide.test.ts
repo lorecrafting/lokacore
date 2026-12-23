@@ -1,5 +1,5 @@
-// Wide layout and Open source (docs/system/book-ui.md#wide-layout, #open-source; slice 6.5a): the
-// notebook column from DOCK.at, and each Open source route sending one /open.
+// Wide layout and Open source (docs/system/book-ui.md, Page and pane, #open-source; slice 6.5a): the
+// pane beside the page, and each Open source route sending one /open.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
@@ -25,9 +25,9 @@ Object.assign(globalThis, {
   },
 });
 const { Strip, install, open, altClick, hear } = await import('./build/Build.tsx');
-const { DOCK, Foot } = await import('./build/sheet.tsx');
+const { Foot } = await import('./build/sheet.tsx');
 const { type } = await import('../book/tokens.ts');
-const { BUILD, restored } = await import('./build/build.ts');
+const { BUILD, closed, opened, restored, shown, swapped } = await import('./build/build.ts');
 const { strip } = await import('./build/source.ts');
 const label = (n: any) => n.props?.children?.props?.children;
 const press = (all: any[], name: string) =>
@@ -92,138 +92,202 @@ test('the foot and Alt-click each send one /open; a refusal shows until the next
   answer = [200, {}];
 });
 
-// Breaks: the column at the wrong width or not 384 wide, opening in the stack (Back closing it), a
-// notebook sheet left under it, staying open (or reopening) after narrowing, losing its tab or
-// scroll on a reload, or Close or narrowing leaving the focus in nowhere (or narrowing taking a
-// focus that was not in the column).
-test('from 1152 Notebook opens a column beside the Book and the docked sheet; narrowing closes it', async () => {
+const api = async (path: string) => [
+  200,
+  path.startsWith('/line')
+    ? { words: 'Hall' }
+    : ['/todo', '/journal'].includes(path)
+      ? []
+      : { map: [] },
+];
+
+// Breaks: the pane gone with nothing open or moving the page as things open in it, its place a dialog that takes the
+// focus from its tab, two tabs chosen or none, a tab's press leaving a sheet over its place, a check on this page closing
+// the pane though it covers no page, a place opened when wide left covering the page once narrowed, or the open tab
+// or a place's scroll lost on a reload.
+test('beside the page the pane is always there, under the tab it stands on', async () => {
   stored.set(BUILD, '{"on":true}');
   const seen = new Map([[{}, 'room.hall.description']]); // a line on this page
-  const api = async (path: string) => [
-    200,
-    path.startsWith('/line') ? { words: 'Hall' } : path === '/todo' ? [] : { map: [] },
-  ];
   install({ seen, said: new Map(), redraw() {}, api: api as never });
-  let focused = 0;
-  Object.assign(globalThis, { innerWidth: DOCK.at });
+  Object.assign(globalThis, { innerWidth: 1440 });
   const drawn = () => nodes(Strip({ children: 'book' }));
-  const column = () =>
-    drawn().find((n) => n.props?.['aria-label'] === 'Project' && n.props.role === 'region');
-  const chip = () =>
-    drawn().find((n) => n.type === 'Pressable' && label(n) === 'Project').props.accessibilityState;
-  const scrolled = (all: any[], y: number) =>
-    all.find((n) => n.props?.onScroll).props.onScroll({ nativeEvent: { contentOffset: { y } } });
-  open('checks');
-  const sheet = () => nodes(drawn().find((n) => n.props?.role === 'dialog'));
-  scrolled(sheet(), 40);
+  const page = () => drawn().find((n) => n.props?.testID === 'loka-book').props.style[0].width;
+  const pane = () => drawn().find((n) => ['region', 'dialog'].includes(n.props?.role));
+  const chosen = () =>
+    ['Project', 'Map', 'Checks'].filter(
+      (t) =>
+        drawn().find((n) => n.type === 'Pressable' && label(n) === t).props.accessibilityState
+          .selected,
+    );
+  const scrolled = (y: number) =>
+    nodes(pane())
+      .find((n) => n.props?.onScroll)
+      .props.onScroll({ nativeEvent: { contentOffset: { y } } });
+  const header = () => nodes(pane()).find((n) => n.props?.accessibilityRole === 'header');
+  const is = (role: string, tab: string) => {
+    assert.deepEqual([pane().props.role, chosen(), page()], [role, [tab], 768]);
+  };
+  is('region', 'Map');
+  const way = () => nodes(pane()).find((n) => n.props?.accessibilityLabel?.startsWith('Back to '));
+  assert.equal(way(), undefined, 'a place beside the page leads back nowhere');
+  assert.equal(
+    pane().props['aria-label'],
+    'Map',
+    'called as its tab is, though titled by its level',
+  );
+  assert.equal(header().props.ref, undefined, 'the focus stays on the tab pressed');
   press(drawn(), 'Project');
+  is('region', 'Project');
+  const tab = nodes(pane()).find((n) => n.props?.accessibilityState?.selected);
+  assert.equal(label(tab), 'World', 'the tab left open comes back');
+  press(nodes(pane()), 'Recent');
+  assert.equal(stored.get('loka-build-tab'), 'Recent');
+  scrolled(60);
+  open('add');
+  is('dialog', 'Project');
+  assert.equal(way().props.accessibilityLabel, 'Back to Project');
+  assert.ok(header().props.ref, 'a sheet takes the focus');
+  press(drawn(), 'Project');
+  is('region', 'Project');
   assert.deepEqual(restored(localStorage), {
     on: true,
-    sheets: ['checks'],
-    scroll: 40,
-    notebook: 0,
+    sheets: ['contents'],
+    root: 'contents',
+    at: { contents: 60 },
   });
-  const selected = nodes(column()).find((n) => n.props?.accessibilityState?.selected);
-  assert.equal(label(selected), 'World', 'the tab left open comes back');
-  const held = sheet(); // drawn before the column scrolls
-  scrolled(nodes(column()), 7);
-  scrolled(held, 50);
-  assert.deepEqual([restored(localStorage).notebook, restored(localStorage).scroll], [7, 50]);
-  // Breaks: a check on this page closing the docked sheets when wide, where none covers the Book.
+  press(drawn(), 'Project');
+  is('region', 'Project'); // its own press shuts nothing here
+  press(drawn(), 'Checks');
   hear({ text: {}, said: [], placeholders: { 'room.hall.description': [] } } as never);
-  sheet()
+  nodes(pane())
     .find((n) => n.props?.accessibilityRole === 'link')
     .props.onPress();
-  assert.deepEqual(restored(localStorage).sheets, ['checks'], 'a wide check keeps the stack');
-  press(drawn(), 'Project');
-  open('contents');
-  press(drawn(), 'Project');
-  assert.deepEqual(restored(localStorage).sheets, ['checks'], 'the notebook sheet gives way');
-  const slid = column().props.style.at(-1).animationKeyframes[0].from.transform;
-  assert.equal(slid, 'translateX(-100%)', 'the column slides in from the left');
-  assert.equal(column().props.style[1].width, 384);
-  assert.deepEqual(chip(), { expanded: true, selected: true });
-  press(nodes(column()), 'Recent');
-  assert.equal(stored.get('loka-build-tab'), 'Recent');
-  open('map');
-  const dialog = drawn().find((n) => n.props?.role === 'dialog');
-  assert.equal(dialog.props['aria-modal'], false);
-  const at = (find: (n: any) => boolean) => drawn().findIndex(find);
-  const order = [
-    at((n) => n.props?.['aria-label'] === 'Project' && n.props.role === 'region'),
-    at((n) => n.props?.testID === 'loka-book'),
-    at((n) => n.props?.role === 'dialog'),
-  ];
-  assert.deepEqual(
-    order,
-    [...order].sort((a, b) => a - b),
-    'notebook, Book, sheet, left to right',
-  );
-  assert.ok(order[0] >= 0);
-  press(nodes(dialog), 'Back');
-  assert.ok(column(), 'Back closes the sheet, not the column');
-  assert.equal(restored(localStorage).notebook, 0, 'a reload brings the column back');
-  drawn() // a reload: the chip is drawn again, nothing remembered of the press that opened the column
-    .find((n) => n.type === 'Pressable' && label(n) === 'Project')
-    .props.ref({ focus: () => focused++ });
-  press(nodes(column()), 'Close');
-  assert.deepEqual(
-    [column(), focused],
-    [undefined, 1],
-    'Close hands the focus to the Notebook chip',
-  );
+  assert.deepEqual(restored(localStorage).sheets, ['checks'], 'a wide check keeps the pane');
+  hear({ text: {}, said: [] } as never);
 
-  const effects: (() => void)[] = [];
-  const effect = Symbol.for('combat-effect');
-  const was = (globalThis as any)[effect];
-  (globalThis as any)[effect] = (f: () => void) => void effects.push(f);
-  const narrowed = (focus: object) => {
-    Object.assign(globalThis, { innerWidth: DOCK.at - 1 });
-    drawn() // React attaches the narrow chip's ref, then runs the effects
-      .find((n) => n.type === 'Pressable' && label(n) === 'Project')
-      .props.ref(focus);
-    effects.splice(0).forEach((f) => f());
-  };
-  press(drawn(), 'Project');
-  narrowed({ focus: () => focused++ });
-  assert.deepEqual([column(), focused], [undefined, 1], 'a focus outside the column stays put');
-  press(drawn(), 'Project');
-  assert.equal(
-    drawn().find((n) => n.props?.role === 'dialog').props['aria-label'],
-    'Project',
-    'below 1152 the notebook is a sheet',
-  );
-  Object.assign(globalThis, { innerWidth: DOCK.at });
-  assert.equal(column(), undefined, 'widening again does not reopen it');
-  press(drawn(), 'Project');
-  column().props.onFocus(); // a control inside the column holds the focus
-  narrowed({ focus: () => focused++ });
-  assert.equal(focused, 2, 'narrowing hands the focus to the Notebook chip');
-  (globalThis as any)[effect] = was;
+  Object.assign(globalThis, { innerWidth: 390 });
+  assert.equal(pane(), undefined, 'narrowed, the page is not covered by the place beside it');
+  assert.deepEqual(chosen(), []);
+  press(drawn(), 'Map');
+  assert.deepEqual([pane().props.role, chosen(), page()], ['dialog', ['Map'], undefined]);
+  press(drawn(), 'Map');
+  assert.equal(pane(), undefined, 'a second press gives the page back');
+  open('checks');
+  open('add'); // over a place
+  Object.assign(globalThis, { innerWidth: 1440 });
+  drawn();
+  Object.assign(globalThis, { innerWidth: 390 });
+  assert.equal(pane().props['aria-label'], 'Add', 'a sheet being worked in stays through both');
 });
 
-// Breaks: Add's More… opening the Story tab (or another), leaving a shut column shut when wide, or
-// taking the Add sheet off the stack, so Back does not return to it (book-ui.md, Build strip: Add).
-test("Add's More… opens Contents on its own tab, in the column when wide, over Add when narrow", () => {
-  const drawn = () => nodes(Strip({ children: 'book' }));
-  const more = () => {
-    open('add');
-    const sheet = nodes(drawn().find((n) => n.props?.role === 'dialog'));
-    sheet.find((n) => n.type === 'Pressable' && words(n) === 'More…').props.onPress();
+// Breaks: beside the page, the focus lost with the sheet Back closes (it stays on what opened it, or, that drawn anew,
+// on its place's tab), moved by a press of the tab already open, or lost with the pane as the window narrows.
+test('beside the page the focus is never left on something gone', async () => {
+  const at: string[] = [];
+  const thing = (name: string, isConnected = true) => ({ isConnected, focus: () => at.push(name) });
+  const active = (el: object | null) => Object.assign(document, { activeElement: el });
+  Object.assign(globalThis, { innerWidth: 1440 });
+  stored.set(BUILD, '{"on":true,"sheets":["map"]}');
+  install({ seen: new Map(), said: new Map(), redraw() {}, api: api as never });
+  const drawn = () => {
+    const all = nodes(Strip({ children: 'book' }));
+    for (const t of ['Project', 'Map', 'Checks'])
+      all.find((n) => n.type === 'Pressable' && label(n) === t).props.ref(thing(t));
+    return all;
   };
-  Object.assign(globalThis, { innerWidth: DOCK.at });
-  assert.equal(restored(localStorage).notebook, undefined, 'the column starts shut');
-  more();
-  assert.equal(restored(localStorage).notebook, 0, 'the column opens');
-  const column = drawn().find((n) => n.props?.role === 'region');
-  const selected = nodes(column).find((n) => n.props?.accessibilityState?.selected);
-  assert.equal(label(selected), 'Contents');
-  assert.deepEqual(restored(localStorage).sheets?.at(-1), 'add', 'Add stays docked');
-  press(nodes(column), 'Close');
-  Object.assign(globalThis, { innerWidth: DOCK.at - 1 });
+  const back = () =>
+    drawn()
+      .find((n) => n.props?.accessibilityLabel?.startsWith('Back to '))
+      .props.onPress();
   drawn();
-  more();
-  assert.deepEqual(restored(localStorage).sheets?.slice(-2), ['add', 'contents']);
-  press(nodes(drawn().find((n) => n.props?.role === 'dialog')), 'Back');
-  assert.equal(restored(localStorage).sheets?.at(-1), 'add', 'Back returns to Add');
+  active(thing('pencil'));
+  open('add');
+  active(null);
+  back();
+  assert.deepEqual(at.splice(0), ['pencil']);
+  active(thing('a row of the map', false));
+  open('add');
+  back();
+  assert.deepEqual(at.splice(0), ['Map']);
+  active(thing('tab'));
+  press(drawn(), 'Project');
+  press(drawn(), 'Project');
+  assert.deepEqual([at.splice(0), restored(localStorage).sheets], [[], ['contents']]);
+  for (const [gone, to] of [
+    [true, ['Project']],
+    [false, []],
+  ] as const) {
+    Object.assign(globalThis, { innerWidth: 1440 });
+    press(drawn(), 'Project');
+    active(thing('focused', !gone));
+    Object.assign(globalThis, { innerWidth: 390 });
+    drawn();
+    await settle();
+    assert.deepEqual(at.splice(0), to);
+  }
+  active(null);
+});
+
+// Breaks: Add's More… opening the Story tab, or another.
+test("Add's More… opens Project on Contents", () => {
+  open('add');
+  const drawn = () => nodes(Strip({ children: 'book' }));
+  nodes(drawn().find((n) => n.props?.role === 'dialog'))
+    .find((n) => n.type === 'Pressable' && words(n) === 'More…')
+    .props.onPress();
+  assert.deepEqual(restored(localStorage).sheets, ['contents']);
+  const pane = drawn().find((n) => n.props?.role === 'dialog');
+  const selected = nodes(pane).find((n) => n.props?.accessibilityState?.selected);
+  assert.equal(label(selected), 'Contents');
+});
+
+// Breaks: low rows under a finger (a tablet's wide window), or high ones left under a mouse.
+test('rows are low only under a mouse, beside the page', async () => {
+  const { roomy } = await import('./build/pane.tsx');
+  const { size } = await import('../book/tokens.ts');
+  const [was, media] = [globalThis.document, globalThis.matchMedia];
+  let row = '';
+  const style = { setProperty: (_: string, v: string) => void (row = v) };
+  const set = (fine: boolean) =>
+    Object.assign(globalThis, {
+      document: { documentElement: { style } },
+      matchMedia: (q: string) => ({ matches: q === '(pointer: fine)' && fine }),
+    });
+  const at = (fine: boolean, wide: boolean) => (set(fine), roomy(wide), row);
+  assert.deepEqual([at(true, true), at(false, true), at(true, false)], ['32px', '44px', '44px']);
+  assert.equal(size.touch, 44);
+  Object.assign(globalThis, { document: was, matchMedia: media });
+});
+
+// Breaks: a place (Project, Map, Checks) pushed over a sheet, so Back leads from a tab into what it was opened over;
+// one losing its scroll while another is open; the pane empty when wide, or a phone's page covered with nothing open.
+test('a place stands alone at the foot, and under every sheet when wide', () => {
+  const b = { on: true, sheets: ['room:loft'], at: { 'room:loft': 9, checks: 70 } };
+  const map = opened(b, 'map');
+  assert.deepEqual(map, { on: true, root: 'map', sheets: ['map'], at: { checks: 70 } });
+  assert.deepEqual(swapped(b, 'checks').sheets, ['checks'], 'a jump to one too');
+  assert.deepEqual(shown(map, true), ['map']);
+  assert.deepEqual(shown(closed(opened(map, 'room:loft')), true), ['map']);
+  assert.deepEqual(shown({ on: true }, true), ['map'], 'the Map until one is opened');
+  assert.deepEqual(shown({ ...b, root: 'checks' }, true), ['checks', 'room:loft']);
+  assert.deepEqual(shown({ ...b, root: 'checks' }, false), ['room:loft']);
+  assert.deepEqual(shown({ on: true, root: 'checks' }, false), []);
+  const from = (was: string) => restored({ getItem: () => was, setItem() {} });
+  assert.deepEqual(
+    from('{"on":true,"root":"room:loft"}'),
+    { on: true },
+    'no sheet but a place is one',
+  );
+  assert.deepEqual(from('{"on":true,"sheets":["room:loft","map"]}').sheets, ['room:loft']);
+});
+
+// Breaks: the page narrowed under a phone's width or past its column while the pane is short of one, or the spine
+// jumping as the window grows (audit 2026-12-22: the page's text stood at five places at one size).
+test('the spine gives the page its column, then halves the window, and never jumps', async () => {
+  const { spine, WIDE } = await import('./build/pane.tsx');
+  assert.deepEqual([WIDE, 1100, 1440, 1536, 1920].map(spine), [475, 605, 768, 768, 960]);
+  for (let w = WIDE; w < 2600; w++) {
+    const step = spine(w + 1) - spine(w);
+    assert.ok(step >= 0 && step <= 1 && w - spine(w) >= 389, `${w}`);
+  }
 });

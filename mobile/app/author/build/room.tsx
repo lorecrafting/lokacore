@@ -6,7 +6,7 @@ import type { MapRoom } from '../../../../kernel/ts/play/map.ts';
 import type { Story as Told } from '../../../../kernel/ts/play/storylist.ts';
 import { size, space, type } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
-import { ink } from './build.ts';
+import { ink, ROW } from './build.ts';
 import type { Hooks } from './field.tsx';
 import type { Ghost } from '../../../../kernel/ts/play/ghosts.ts';
 import { ghostRows } from './seeas.tsx';
@@ -176,7 +176,7 @@ const PENCIL = {
   ...type.control,
   display: 'inline-flex' as 'flex', // web: an inline box can take the touch size
   minWidth: size.touch,
-  minHeight: size.touch,
+  minHeight: ROW,
   alignItems: 'center',
   justifyContent: 'center',
   verticalAlign: 'middle',
@@ -217,7 +217,7 @@ sheets.room = {
         const to = find(e.to);
         return (
           <View key={e.dir} style={row}>
-            <Text style={{ ...inRow, minHeight: size.touch }}>
+            <Text style={{ ...inRow, minHeight: ROW }}>
               {`${e.dir} → ${to ? named(to) : e.to}`}
             </Text>
             {exitActs(r, e.dir, known.rooms, known.nodes)}

@@ -305,10 +305,13 @@ test('the palette: Down moves the active row, a query resets it, Enter runs it o
 // it, not to its parent), or the palette closing after the pick and taking the picked sheet with it
 // (loka-hcnlh.159: a pick is a jump, the top sheet replaced).
 test('a palette pick replaces the sheet the palette was opened over', async () => {
-  const shut = () =>
-    nodes(build.Strip({ children: 'book' }))
-      .find((d) => d.props?.children?.props?.children === 'Close')
-      .props.onPress();
+  const shut = () => {
+    const back = () =>
+      nodes(build.Strip({ children: 'book' })).find((d) =>
+        d.props?.accessibilityLabel?.startsWith('Back to '),
+      );
+    for (let b = back(); b; b = back()) b.props.onPress();
+  };
   shut(); // the earlier tests' sheets
   const shim = Symbol.for('combat-state');
   const was = (globalThis as any)[shim];
@@ -336,7 +339,6 @@ test('a palette pick replaces the sheet the palette was opened over', async () =
     [{ kind: 'key', id: 'c@1:dialogue/d1' }, 'def:dialogue/d1.json'],
     [{ kind: 'line', id: 'story:c@1:dialogue/d1' }, 'def:dialogue/d1.json'],
     [{ kind: 'line', id: 'trace:gate' }, 'trace:gate'],
-    [{ kind: 'line', id: 'beat:1' }, 'contents'],
   ];
   (globalThis as any)[shim] = was;
   for (const [i, to] of rows) {
@@ -346,6 +348,8 @@ test('a palette pick replaces the sheet the palette was opened over', async () =
     pick(i as never);
     assert.deepEqual(stack(), ['map', to], JSON.stringify(i));
   }
+  pick({ kind: 'line', id: 'beat:1' } as never);
+  assert.deepEqual(stack(), ['contents'], 'a place stands on nothing');
 });
 
 test('typing asks /find once, after a pause; a closed palette asks nothing', async () => {

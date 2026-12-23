@@ -15,7 +15,7 @@ import {
 } from '../../../../kernel/ts/play/scene_structure.ts';
 import type { On } from '../../../../kernel/ts/play/scene_trigger.ts';
 import { size, space, type } from '../../book/tokens.ts';
-import { ink } from './build.ts';
+import { ink, ROW as height } from './build.ts';
 import { block } from './form.tsx';
 import { opened, toggle, type Block } from './formwrite.ts';
 import { known } from './room.tsx';
@@ -158,7 +158,7 @@ function line(key: string, text: string, keys: Record<string, () => void>, inden
       }}
       style={{
         paddingLeft: space.md * (indent + 1),
-        minHeight: size.touch,
+        minHeight: height,
         justifyContent: 'center',
       }} // mutate-skip: layout only
     >

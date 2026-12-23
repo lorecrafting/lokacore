@@ -6,7 +6,7 @@ import { Text, TextInput, View } from 'react-native';
 import { entered as typedIn, plain } from '../../../../kernel/ts/play/card.ts';
 import { least, moved, shapeOf, type Shape } from '../../../../kernel/ts/play/generic.ts';
 import { size, space, type } from '../../book/tokens.ts';
-import { ink, inRow } from './build.ts';
+import { ink, inRow, ROW } from './build.ts';
 import { reveals } from './reveal.ts';
 import { row } from './roomedit.tsx';
 import { adds } from './mechanic.tsx';
@@ -62,8 +62,8 @@ const nameRow = () => ({ ...row, paddingHorizontal: 0, marginTop: space.lg }); /
 export const INPUT = {
   ...inRow,
   flex: 1, // mutate-skip: layout
-  minWidth: 0, // mutate-skip: layout; a row may shrink the field below its own width, to the docked sheet's
-  minHeight: size.touch, // mutate-skip: layout; a touch target (audit F13.3)
+  minWidth: 0, // mutate-skip: layout; a row may shrink the field below its own width, to a phone's
+  minHeight: ROW, // mutate-skip: layout; a touch target (audit F13.3)
   borderBottomWidth: size.rule, // mutate-skip: layout
   borderColor: ink('dim'), // mutate-skip: layout
 }; // mutate-skip: layout; ruled as the Room sheet's Move field

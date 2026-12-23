@@ -2,7 +2,7 @@
 // docs/design/prose-in-the-book-rulings.md). Pure: the storage and the hold requests are passed in.
 
 import type { ReactNode } from 'react';
-import { color, type } from '../../book/tokens.ts';
+import { color, size, type } from '../../book/tokens.ts';
 import type { Message } from '../live.ts';
 import { steps } from '../../../../kernel/ts/play/card.ts';
 import { named, type Step } from '../place.ts';
@@ -12,9 +12,11 @@ import { named, type Step } from '../place.ts';
 export const ink = (role: keyof typeof color.light) => `var(--loka-${role}, ${color.light[role]})`;
 // here, not in roomedit.tsx: form.tsx spreads it while loading, inside the roomedit -> room -> thing -> world -> form import cycle
 export const inRow = { ...type.small, color: ink('fg'), paddingHorizontal: 0 }; // mutate-skip: layout; a row already pads its edges
+/** A control's height: a touch target, or a line and its air under a mouse on a wide window (Build.tsx sets it). */
+export const ROW = `var(--loka-row, ${size.touch}px)` as never;
 /** Sheet kinds by the id's head (`room:cellar` is `room` with `cellar`); `back`, the id Back shows
  * in this sheet's place instead of closing it (the Flow walk's trail); `file`, the source file its
- * foot names (Open source). Here, outside the import cycle, as room.tsx and thing.tsx write into it while
+ * foot names (Open source); `bleeds`, a body that fills the pane to its edges and `controls` beside its title (the Map). Here, outside the import cycle, as room.tsx and thing.tsx write into it while
  * they load, whichever file came first (loka-sfmwc). */
 export const sheets: Record<
   string,
@@ -23,20 +25,24 @@ export const sheets: Record<
     body: (arg: string) => ReactNode;
     back?: (arg: string) => string | undefined;
     file?: (arg: string) => string | undefined;
+    bleeds?: true;
+    controls?: () => ReactNode;
   }
 > = {};
 /** Where the builder state is kept, beside the place (`loka-place`), so a reload restores it. */
 export const BUILD = 'loka-build';
-/** Build on or off, and the open sheets (bottom first, ids like `checks` or `room:<key>`) with the
- * top one's scroll offset; sheets are open only in Build.
- * `room`: the room of the last write, which Start in this room goes back to.
- * `notebook`: the notebook column's scroll, there while it is open (Wide layout). */
+/** The strip's places, each a tab: one is always at the pane's foot when wide, and none ever stands on a sheet. */
+export const PLACES = ['contents', 'map', 'checks'];
+/** Build on or off, and the open sheets (bottom first, ids like `checks` or `room:<key>`), open only in Build.
+ * `at`: how far each is scrolled, a place's kept while it is shut.
+ * `root`: the place last opened, under the sheets when wide.
+ * `room`: the room of the last write, which Start in this room goes back to. */
 export type Builder = {
   on: boolean;
   sheets?: string[];
-  scroll?: number;
+  at?: Record<string, number>;
+  root?: string;
   room?: string;
-  notebook?: number;
 };
 /** At most four sheets stack; a fifth replaces the top (design §5). */
 const STACK = 4;
@@ -47,16 +53,18 @@ export function restored(store: Store): Builder {
     const b = JSON.parse(store.getItem(BUILD) ?? 'null') as Partial<Builder> | null;
     const room = typeof b?.room === 'string' ? { room: b.room } : {};
     if (b?.on !== true) return { on: false, ...room };
-    const notebook = typeof b.notebook === 'number' ? { notebook: b.notebook } : {};
-    const sheets = Array.isArray(b.sheets) ? b.sheets.filter((id) => typeof id === 'string') : [];
-    if (!sheets.length) return { on: true, ...room, ...notebook };
-    return {
+    const sheets = (Array.isArray(b.sheets) ? b.sheets : [])
+      .filter((id) => typeof id === 'string')
+      .slice(-STACK)
+      .filter((id, i) => !i || !PLACES.includes(id)); // an older Build stood places on sheets
+    const at = Object.entries(b.at ?? {}).filter(([, y]) => typeof y === 'number');
+    return kept({
       on: true,
-      sheets: sheets.slice(-STACK),
-      scroll: typeof b.scroll === 'number' ? b.scroll : 0,
+      ...(sheets.length && { sheets }),
+      ...(at.length && { at: Object.fromEntries(at) }),
+      ...(PLACES.includes(b.root!) && { root: b.root }),
       ...room,
-      ...notebook,
-    };
+    });
   } catch {
     return { on: false }; // a stale or hand-edited value is forgotten, not fatal to the Book
   }
@@ -64,31 +72,48 @@ export function restored(store: Store): Builder {
 /** Saved on every change: the reload a compile brings is abrupt, with no unload to save on. */
 export const keep = (store: Store, builder: Builder) =>
   store.setItem(BUILD, JSON.stringify(builder));
+/** `b` with the scroll of nothing but its sheets and the places. */
+function kept({ at, ...b }: Builder): Builder {
+  const held = Object.entries(at ?? {}).filter(([id]) =>
+    [...(b.sheets ?? []), ...PLACES].includes(id),
+  );
+  return held.length ? { ...b, at: Object.fromEntries(held) } : b;
+}
 /** Leaving Build closes every sheet. */
-export const toggled = ({ on, room }: Builder): Builder => ({ on: !on, ...(room && { room }) });
-/** `id` on top of the stack, scrolled to its start; already lower, the stack pops back to it (no
- * sheet twice); already on top, nothing changes. A full stack loses its top, but the palette, which
- * acts on the top, drops the lowest. */
+export const toggled = ({ on, room, root }: Builder): Builder => ({
+  on: !on,
+  ...(root && { root }),
+  ...(room && { room }),
+});
+/** What the pane shows, bottom first: when wide the place last opened (the Map, till one is) is under the rest. */
+export function shown(b: Builder, wide: boolean): string[] {
+  const ids = b.sheets ?? [];
+  return wide && !PLACES.includes(ids[0]!) ? [b.root ?? 'map', ...ids] : ids;
+}
+/** `id` on top of the stack, scrolled to its start; already lower, the stack pops back to it as it was left (no
+ * sheet twice); already on top, nothing changes; a place, alone. A full stack loses its top, but the palette,
+ * which acts on the top, drops the lowest. */
 export function opened(b: Builder, id: string): Builder {
-  const s = b.sheets ?? [];
-  const at = s.indexOf(id);
-  if (at === s.length - 1 && at >= 0) return b;
-  if (at >= 0) return { ...b, sheets: s.slice(0, at + 1), scroll: 0 };
-  const kept = s.length < STACK ? s : id === 'palette' ? s.slice(1) : s.slice(0, -1);
-  return { ...b, sheets: [...kept, id], scroll: 0 };
+  const s = (b.sheets ?? []).filter((x) => x !== 'palette' || id === x); // it acts on the top: none goes over it
+  const i = s.indexOf(id);
+  if (b.sheets?.at(-1) === id) return b;
+  if (PLACES.includes(id)) return kept({ ...b, root: id, sheets: [id] });
+  if (i >= 0) return kept({ ...b, sheets: s.slice(0, i + 1) });
+  const under = s.length < STACK ? s : id === 'palette' ? s.slice(1) : s.slice(0, -1);
+  return { ...kept({ ...b, sheets: under }), sheets: [...under, id] }; // none of a closed one's scroll
 }
 /** The top sheet becomes `id` (a jump to another definition; the Flow walk re-centres or steps
  * back): the stack does not grow. `id` already in the stack pops back to it, as `opened`. */
 export const swapped = (b: Builder, id: string): Builder =>
   b.sheets?.includes(id)
     ? opened(b, id)
-    : { ...b, sheets: [...(b.sheets ?? []).slice(0, -1), id], scroll: 0 };
+    : opened({ ...b, sheets: (b.sheets ?? []).slice(0, -1) }, id);
 /** Close: every sheet closes, back to the page. */
-export const cleared = ({ sheets: _, scroll: __, ...b }: Builder): Builder => b;
-/** Back: the top sheet (or sheet `id`) closes, the one under it shows again. */
-export function closed({ sheets, scroll: _, ...b }: Builder, id?: string): Builder {
+export const cleared = ({ sheets: _, ...b }: Builder): Builder => kept(b);
+/** Back: the top sheet (or sheet `id`) closes, the one under it shows again where it was left. */
+export function closed({ sheets, ...b }: Builder, id?: string): Builder {
   const rest = (id ? sheets?.filter((x) => x !== id) : sheets?.slice(0, -1)) ?? [];
-  return rest.length ? { ...b, sheets: rest, scroll: 0 } : b;
+  return kept(rest.length ? { ...b, sheets: rest } : b);
 }
 
 /** A replay step in words (audit F12.3): `go to <room>`, `talk to <name>` (an action that is a

@@ -20,28 +20,22 @@ const ground = (p: Page) =>
     .locator('[style*="touch-action: none"]')
     .filter({ has: p.getByRole('button') });
 // Breaks (F4): the fit padding only the selection, so a room selected after it, in the walker's
-// order (open the map, then tap), has its ＋ handles off the ground; the ground kept at half height
-// when the sheet is full. Level -2 (6 by 2 cells, 8 by 4 with the cell round) fits the full-height
-// ground at 44 px a cell.
+// order (open the map, then tap), has its ＋ handles off the ground; the ground short of the pane it is in, or the
+// selection's bar under the window. Level -2 (6 by 2 cells, 8 by 4 with the cell round) fits the ground at 44 px a cell.
 test(
-  'Full height grows the ground; a room selected after the fit shows its ＋ handles',
+  'the Map fills the phone; a room selected after the fit shows its ＋ handles',
   LONG,
   async () => {
     const p = await book(390);
-    await p.getByRole('button', { name: 'Project' }).click(LONG);
     await p.getByRole('button', { name: 'Map', exact: true }).first().click();
     await p.getByRole('button', { name: 'Level down' }).click();
     await p.getByRole('button', { name: 'Level down' }).click();
-    const half = (await ground(p).boundingBox())!.height;
-    await p.getByRole('button', { name: 'Full height' }).click();
-    await p.waitForFunction((h) => {
-      const e = [...document.querySelectorAll('[role=dialog] [style*="touch-action: none"]')].find(
-        (d) => d.querySelector('[role=button]'),
-      );
-      return e && e.getBoundingClientRect().height > h + 100;
-    }, half);
+    await p.getByRole('button', { name: 'Fit' }).click();
+    const [pane, all] = [(await sheet(p).boundingBox())!, (await ground(p).boundingBox())!];
+    assert.ok(all.width === 390 && all.height > pane.height * 0.75, `${all.width}x${all.height}`);
+    const fit = (await p.getByRole('button', { name: 'Fit' }).boundingBox())!;
+    assert.ok(fit.x + fit.width <= 390 - 24, `the controls end at ${fit.x + fit.width}`);
     const plus = ground(p).getByRole('button', { name: /^New room / });
-    const g = (await ground(p).boundingBox())!;
     const off: string[] = [];
     for (const [key, title] of [
       ['sapper_cellar', "Sappers' Cellar"],
@@ -51,6 +45,7 @@ test(
         .getByRole('button', { name: new RegExp(`^${key}, `) })
         .click();
       await p.getByText(`${title} — selected`).waitFor();
+      const g = (await ground(p).boundingBox())!; // the bar takes its foot
       for (const b of await plus.all()) {
         const r = (await b.boundingBox())!;
         // no slack (F3.1): the map lays out inside the ground's 1 px rule, so a ＋ in its last
@@ -63,7 +58,9 @@ test(
         if (!inside) off.push(`${key}: ${await b.getAttribute('aria-label')} at ${r.x},${r.y}`);
       }
     }
-    assert.deepEqual(off, [], `ground ${g.x},${g.y} ${g.width}x${g.height}`);
+    assert.deepEqual(off, []);
+    const act = (await sheet(p).getByRole('button', { name: 'Go there' }).boundingBox())!;
+    assert.ok(act.y + act.height <= p.viewportSize()!.height, `Go there ends at ${act.y}`);
     await p.close();
   },
 );
@@ -77,12 +74,12 @@ const top = () =>
 // pushing the place down by their height, a little more on each reload.
 test('a reload brings the sheet back where it was scrolled', LONG, async () => {
   const p = await book(390);
-  await p.getByRole('button', { name: 'Project' }).click(LONG);
-  await p.getByRole('button', { name: 'Edit Crossroads Inn' }).click();
+  await p.setViewportSize({ width: 390, height: 480 }); // more than 300 px of it under the foot
+  await p.getByRole('button', { name: 'Edit Crossroads Inn' }).click(LONG);
   await sheet(p).getByRole('button', { name: 'Fields' }).click();
   await p.waitForFunction(top);
   await p.evaluate(`(${top})().scrollTop = 300`);
-  await p.waitForFunction(() => localStorage.getItem('loka-build')?.includes('"scroll":300'));
+  await p.waitForFunction(() => localStorage.getItem('loka-build')?.includes(':300'));
   await p.route(/__author\/story/, (r) => setTimeout(() => void r.continue(), 2000));
   await p.reload();
   await sheet(p).getByRole('textbox').first().waitFor();
@@ -96,83 +93,64 @@ test('a reload brings the sheet back where it was scrolled', LONG, async () => {
   await p.close();
 });
 
-/** The open sheets' controls under a touch target (size.touch, 44 px) on either side. */
-const small = (p: Page) =>
-  p.evaluate(() =>
-    [
-      ...document.querySelectorAll(
-        '[role=dialog] :is([role=button], [role=switch], input, textarea)',
-      ),
-    ]
-      .map(
-        (e) => [e.getAttribute('aria-label') || e.textContent, e.getBoundingClientRect()] as const,
-      )
-      .filter(([, r]) => r.width > 0 && (r.width < 44 || r.height < 44))
-      .map(([name, r]) => `${name} ${r.width}x${r.height}`),
+/** The open sheets' controls under `least` px tall or 44 wide (size.touch, or a mouse's row). */
+const small = (p: Page, least = 44) =>
+  p.evaluate(
+    (least) =>
+      [
+        ...document.querySelectorAll(
+          ':is([role=dialog], [role=region]) :is([role=button], [role=switch], input, textarea)',
+        ),
+      ]
+        .map(
+          (e) =>
+            [e.getAttribute('aria-label') || e.textContent, e.getBoundingClientRect()] as const,
+        )
+        .filter(([, r]) => r.width > 0 && (r.width < 44 || r.height < least))
+        .map(([name, r]) => `${name} ${r.width}x${r.height}`),
+    least,
   );
-const wide = (p: Page) => sheet(p).evaluate((e) => Math.round(e.getBoundingClientRect().width));
 
-// Breaks (audit F14.1, F14.2; book-ui.md Wide layout): the docked sheet kept at 384 when the Book's
-// full column leaves it 480, or kept at 480 once the notebook column takes the room; a field's rule
-// running to the window's edge instead of stopping a space.md (8) short of the sheet's; Delete set an
-// act's gap (8) from "Referred to by" instead of a page margin (24); a field under 44 px tall (F13.3).
-test(
-  'a docked sheet widens to 480 beside the full column; its fields and Delete fit',
-  LONG,
-  async () => {
-    const p = await book(1280);
-    await palette(p, 'crossroads_inn');
-    assert.equal(await wide(p), 480, '1280 less the 768 column, at most 480');
-    const by = (await sheet(p).getByRole('button', { name: 'Referred to by' }).boundingBox())!;
-    const drop = (await sheet(p)
-      .getByRole('button', { name: /^Delete (?!all)/ })
-      .boundingBox())!;
-    assert.ok(
-      by.x - (drop.x + drop.width) >= 24,
-      `Delete ends ${by.x - drop.x - drop.width} px short`,
-    );
-    await sheet(p).getByRole('button', { name: 'Fields' }).click();
-    await sheet(p).locator('input').first().waitFor();
-    const edge = await sheet(p).evaluate((e) => e.getBoundingClientRect().right);
-    const rules = await sheet(p)
-      .locator('input')
-      .evaluateAll((all) => all.map((e) => e.getBoundingClientRect().right));
-    assert.ok(rules.length > 0, `${rules.length} fields`);
-    assert.deepEqual(
-      rules.filter((r) => r > edge - 8),
-      [],
-      `the sheet ends at ${edge}`,
-    );
-    assert.deepEqual(await small(p), []);
-    await p.getByRole('button', { name: 'Project' }).click();
-    assert.equal(
-      await wide(p),
-      384,
-      '1280 less the 384 notebook column leaves less than the 768 column',
-    );
-    await p.close();
-  },
-);
-
-// Breaks (audit F14.1, F13.3): the Map docked at a sheet's 384 instead of half the free width (640);
-// its edge not a named, keyed, dragged separator, or a drag past the Book's half column (1280 less
-// 384); a map control under a touch target.
-test('the docked Map takes half the width, and its edge moves by key and drag', LONG, async () => {
+// Breaks (audit 2026-12-22; book-ui.md, Page and pane): the page moved or narrowed by what is open beside it (its text
+// stood at five places at 1440), the pane's text, its tabs or its fields off the page's own 24 px margin, Delete set an
+// act's gap (8) from "Referred to by" instead of a page margin (24), or a control too low to hit with a mouse (32).
+test('beside the page the pane keeps its place and its margins', LONG, async () => {
   const p = await book(1280);
-  await p.getByRole('button', { name: 'Map', exact: true }).first().click();
-  const edge = p.getByRole('separator', { name: 'Map width' });
-  await edge.waitFor();
-  assert.equal(await wide(p), 640);
-  await edge.focus();
-  await p.keyboard.press('ArrowLeft');
-  assert.equal(await wide(p), 640 + 44, 'a key moves it a touch target');
-  const at = (await edge.boundingBox())!;
-  await p.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
-  await p.mouse.down();
-  await p.mouse.move(at.x - 600, at.y + at.height / 2, { steps: 5 });
-  await p.mouse.up();
-  assert.equal(await wide(p), 1280 - 384, 'dragged far left, the Book keeps half its column');
-  assert.deepEqual(await small(p), []);
+  const words = p.getByText(/^A low inn/).first();
+  const was = await words.boundingBox();
+  const left = (await sheet(p).boundingBox())!.x;
+  assert.equal(left, 704, '11/20 of 1280');
+  const text = async (name: string) =>
+    (await p.getByText(name, { exact: true }).first().boundingBox())!.x;
+  for (const tab of ['Project', 'Checks', 'Map']) {
+    await p.getByRole('button', { name: new RegExp(`^${tab}`) }).first().click(); // prettier-ignore
+    assert.deepEqual(await words.boundingBox(), was, `${tab} moves the page`);
+    assert.equal((await sheet(p).boundingBox())!.x, left, tab);
+  }
+  assert.equal(await text('Project'), left + 25, 'the first tab stands on the margin');
+  await palette(p, 'crossroads_inn');
+  assert.deepEqual(await words.boundingBox(), was, 'a sheet moves the page');
+  const by = (await sheet(p).getByRole('button', { name: 'Referred to by' }).boundingBox())!;
+  const drop = (await sheet(p)
+    .getByRole('button', { name: /^Delete (?!all)/ })
+    .boundingBox())!;
+  assert.equal(drop.x, left + 25, 'its text on the same margin');
+  assert.ok(
+    by.x - (drop.x + drop.width) >= 24,
+    `Delete ends ${by.x - drop.x - drop.width} px short`,
+  );
+  await sheet(p).getByRole('button', { name: 'Fields' }).click();
+  await sheet(p).locator('input').first().waitFor();
+  const rules = await sheet(p)
+    .locator('input')
+    .evaluateAll((all) => all.map((e) => e.getBoundingClientRect().right));
+  assert.ok(rules.length > 0, `${rules.length} fields`);
+  assert.deepEqual(
+    rules.filter((r) => r > 1280 - 24),
+    [],
+    'its fields stop at the margin',
+  );
+  assert.deepEqual(await small(p, 32), []);
   await p.close();
 });
 
@@ -189,30 +167,23 @@ test('at 390 every Room sheet and Fields control is a touch target', LONG, async
 });
 
 // Breaks (audit F13.4, loka-hcnlh.62, not reproduced here): a long sheet's last control below the
-// window or under the cues, so no scroll reaches it, at half height or full, at 390x844.
-test(
-  "a long sheet's last control can be scrolled to and pressed, half and full",
-  LONG,
-  async () => {
-    const p = await book(390);
-    await p.setViewportSize({ width: 390, height: 844 });
-    await palette(p, 'crossroads_inn');
-    await sheet(p).getByRole('button', { name: 'Fields' }).click();
-    await sheet(p).locator('input').first().waitFor();
-    for (const height of ['half', 'full']) {
-      if (height === 'full') await p.getByRole('button', { name: 'Full height' }).click();
-      const last = sheet(p).locator('[role=button], input').last();
-      await last.scrollIntoViewIfNeeded();
-      const hit = await last.evaluate((e) => {
-        const r = e.getBoundingClientRect();
-        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-        return r.bottom <= innerHeight && !!top && e.contains(top);
-      });
-      assert.ok(hit, `${height}: the last control is covered or off the window`);
-    }
-    await p.close();
-  },
-);
+// window or under the cues, so no scroll reaches it, at 390x844.
+test("a long sheet's last control can be scrolled to and pressed", LONG, async () => {
+  const p = await book(390);
+  await p.setViewportSize({ width: 390, height: 844 });
+  await palette(p, 'crossroads_inn');
+  await sheet(p).getByRole('button', { name: 'Fields' }).click();
+  await sheet(p).locator('input').first().waitFor();
+  const last = sheet(p).locator('[role=button], input').last();
+  await last.scrollIntoViewIfNeeded();
+  const hit = await last.evaluate((e) => {
+    const r = e.getBoundingClientRect();
+    const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    return r.bottom <= innerHeight && !!top && e.contains(top);
+  });
+  assert.ok(hit, 'the last control is covered or off the window');
+  await p.close();
+});
 
 // Breaks (loka-hcnlh.184.4): a person's own page opening at its top with the part pressed below the fold, at a
 // first opening or a second (its files read already), or the page behind it scrolled with it; or a name
@@ -222,9 +193,9 @@ test(
   LONG,
   async () => {
     const p = await book(390);
-    await p.setViewportSize({ width: 390, height: 560 }); // half of it holds the name and look alone
+    await p.setViewportSize({ width: 390, height: 560 }); // the part is under its foot
     await p.getByRole('button', { name: 'Edit hob' }).click();
-    const place = { name: 'Placement: Crossroads Inn' };
+    const place = { name: 'Variants: 1' };
     const line = p.getByTestId('loka-open').getByRole('button', place);
     const name = 'Hob, the innkeeper';
     const says = (k: string) => file('text.json')['npc.hob.short'] === k;
@@ -238,10 +209,7 @@ test(
       const [at, frame] = [(await part.boundingBox())!, (await sheet(p).boundingBox())!];
       assert.ok(at.y >= frame.y && at.y + at.height <= frame.y + frame.height, `${i}: in view`);
       assert.deepEqual(await line.boundingBox(), was, `${i}: the page stands`);
-      await p
-        .getByRole('button', { name: /^Close$/ })
-        .last()
-        .click();
+      await sheet(p).getByRole('button', { name: 'Back to Page' }).click();
     }
     await line.click();
     const field = sheet(p).getByRole('textbox', { name: 'name' });

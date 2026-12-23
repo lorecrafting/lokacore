@@ -8,14 +8,16 @@ import { nodes } from '../book/__tests__/combat-book.test.ts'; // the React Nati
 import {
   badge,
   BUILD,
-  count,
   checks,
   closed,
+  count,
   keep,
   opened,
   refusal,
-  said,
   restored,
+  said,
+  shown,
+  swapped,
   toggled,
 } from './build/build.ts';
 import { cheatIntent, named, type Step } from './place.ts';
@@ -145,12 +147,13 @@ test('a reload brings back the open sheet, scrolled where it was, its source fil
     file: () => 'rooms/hall.yaml',
   };
   const s = store();
-  keep(s, { on: true, sheets: ['stand-in'], scroll: 120 });
+  keep(s, { on: true, sheets: ['stand-in'], at: { 'stand-in': 120, gone: 7 } });
   const open = restored(store({ [BUILD]: s.getItem(BUILD)! })); // a fresh page over the same storage
-  assert.deepEqual(open, { on: true, sheets: ['stand-in'], scroll: 120 });
+  assert.deepEqual(open, { on: true, sheets: ['stand-in'], at: { 'stand-in': 120 } });
   let saved: unknown;
-  const drawn = Sheet({ open, saved: (b) => (saved = b) }) as any;
-  const [body, foot] = drawn.props.children.props.children;
+  const shown = { id: 'stand-in', y: open.at!['stand-in'] };
+  const drawn = Sheet({ ...shown, scrolled: (y) => (saved = y) }) as any;
+  const [body, foot] = drawn.props.children;
   assert.equal(body, 'stand-in sheet');
   assert.equal(foot.props.file, 'rooms/hall.yaml');
   let to: unknown;
@@ -163,15 +166,15 @@ test('a reload brings back the open sheet, scrolled where it was, its source fil
   drawn.props.onScroll({ nativeEvent: { contentOffset: { y: 0 } } }); // cut short by a part-loaded body
   assert.equal(saved, undefined, 'the place overwritten');
   to = undefined;
-  drawn.props.onLayout(); // Break: a sheet shrinking to half height over a whole body stays at its top
+  drawn.props.onLayout(); // Break: a sheet shrinking over a whole body stays at its top
   assert.deepEqual(to, { y: 120, animated: false });
   drawn.props.onWheel();
   drawn.props.onScroll({ nativeEvent: { contentOffset: { y: 20 } } }); // up, past the restore
-  assert.deepEqual(saved, { on: true, sheets: ['stand-in'], scroll: 20 });
+  assert.equal(saved, 20);
   to = undefined;
   drawn.props.onContentSizeChange(); // the sheet grows after the author scrolled
   assert.equal(to, undefined, 'a later size change scrolls back to the saved place');
-  const pressed = Sheet({ open, saved() {} }) as any;
+  const pressed = Sheet({ ...shown, scrolled() {} }) as any;
   pressed.props.ref.current = { scrollTo: (at: unknown) => (to = at) };
   pressed.props.onTouchStart();
   pressed.props.onContentSizeChange(); // Break: the control under a finger scrolled away before it lifts
@@ -185,7 +188,6 @@ test('a reload brings back the open sheet, scrolled where it was, its source fil
   assert.deepEqual(restored(store({ [BUILD]: '{"on":true,"sheets":[1,"a","b","c","d","e"]}' })), {
     on: true,
     sheets: ['b', 'c', 'd', 'e'],
-    scroll: 0,
   });
   assert.deepEqual(restored(store({ [BUILD]: '{"on":true,"sheets":"x"}' })), { on: true });
   assert.deepEqual(restored(store({ [BUILD]: '{garbled' })), { on: false });
@@ -200,54 +202,51 @@ test('a reload brings back the open sheet, scrolled where it was, its source fil
   });
 });
 
-// Breaks: a fifth sheet growing the stack or dropping its bottom, Back closing more than the top,
-// the breadcrumb out of order or the dialog named by another sheet, the sheet modal beside the Book (or not modal over it on a phone),
-// docking below 1152 px or floating at it, sliding from the wrong side or under reduced motion,
-// the title and body not keyed by the top sheet (a new one must remount: focus to the title, scroll
-// to the top), or the focus left behind when the last sheet closes.
-test('sheets stack to four, Back closes the top, and the sheet is modal only over the Book', async () => {
+// Breaks: a fifth sheet growing the stack or dropping its bottom, Back closing more than the top or not saying where
+// it goes, the dialog named by another sheet, the sheet modal beside the page (or not modal over it on a phone),
+// sliding under reduced motion or beside the page, the title and body not keyed by the top sheet (a new one must
+// remount: focus to the title, scroll to the top), or the focus left behind when the last sheet closes.
+test('sheets stack to four, Back closes the top, and the sheet is modal only over the page', async () => {
   const { Strip, install, open, sheets } = await import('./build/Build.tsx');
+  const { WIDE } = await import('./build/pane.tsx');
   for (const k of 'abcde') sheets[k] = { title: () => k.toUpperCase(), body: () => k };
   let focused = 0;
   const opener = { focus: () => focused++ };
-  Object.defineProperty(globalThis, 'localStorage', { value: store(), configurable: true });
+  const value = store({ [BUILD]: '{"on":true}' });
+  Object.defineProperty(globalThis, 'localStorage', { value, configurable: true });
   Object.assign(globalThis, { document: { activeElement: opener }, addEventListener() {} });
   install({ seen: new Map(), said: new Map(), redraw() {}, api: async () => [200, { map: [] }] });
   try {
     const drawn = () => nodes(Strip({ children: 'book' }));
     const dialog = () => drawn().find((n) => n.props?.role === 'dialog');
-    const crumbs = () => {
-      const d = nodes(dialog());
-      return [
-        d.find((n) => n.props?.accessibilityRole === 'header').props.children,
-        d.find((n) => typeof n.props?.children === 'string' && n.props.children.includes(' › '))
-          ?.props.children,
-      ];
-    };
+    const back = () =>
+      nodes(dialog()).find((n) => n.props?.accessibilityLabel?.startsWith('Back to '));
+    const head = () => [
+      nodes(dialog()).find((n) => n.props?.accessibilityRole === 'header').props.children,
+      back()?.props.accessibilityLabel,
+    ];
     for (const k of 'abcde') open(k);
-    assert.deepEqual(crumbs(), ['E', 'A › B › C']);
+    assert.deepEqual(head(), ['E', 'Back to C']);
     assert.equal(dialog().props['aria-label'], 'E', 'the dialog is named by its top sheet');
     const title = nodes(dialog()).find((n) => n.props?.accessibilityRole === 'header');
     const body = dialog().props.children.at(-1).props.children; // the unexpanded <Sheet>
     assert.deepEqual([title.key, body.key], ['e', 'e'], 'title and body keyed by the top sheet');
     Object.assign(globalThis, { document: { activeElement: null } }); // focus moved into the sheet
-    nodes(dialog())
-      .find((n) => n.props?.children?.props?.children === 'Back')
-      .props.onPress();
-    assert.deepEqual(crumbs(), ['C', 'A › B']);
+    back().props.onPress();
+    assert.deepEqual(head(), ['C', 'Back to B']);
     const slid = () => dialog().props.style.at(-1);
-    Object.assign(globalThis, { innerWidth: 1151, matchMedia: () => ({ matches: false }) });
-    assert.equal(dialog().props['aria-modal'], true, 'a phone sheet over the Book is modal');
+    Object.assign(globalThis, { innerWidth: WIDE - 1, matchMedia: () => ({ matches: false }) });
+    assert.equal(dialog().props['aria-modal'], true, 'a phone sheet over the page is modal');
     assert.equal(slid().animationKeyframes[0].from.transform, 'translateY(100%)');
-    Object.assign(globalThis, { innerWidth: 1152 });
-    assert.equal(dialog().props['aria-modal'], false, 'a docked sheet leaves the Book playable');
-    assert.equal(slid().animationKeyframes[0].from.transform, 'translateX(100%)');
-    Object.assign(globalThis, { matchMedia: () => ({ matches: true }) });
+    Object.assign(globalThis, { innerWidth: WIDE });
+    assert.equal(dialog().props['aria-modal'], undefined, 'beside it, the page stays playable');
+    assert.equal(slid(), false, 'the pane is always there: nothing slides');
+    Object.assign(globalThis, { innerWidth: 390, matchMedia: () => ({ matches: true }) });
     assert.equal(slid(), false, 'reduced motion cuts the sheet in');
-    for (let i = 0; i < 3; i++)
-      nodes(dialog())
-        .find((n) => n.props?.children?.props?.children === 'Back')
-        .props.onPress();
+    back().props.onPress();
+    back().props.onPress();
+    assert.deepEqual(head(), ['A', 'Back to Page']);
+    back().props.onPress();
     assert.equal(dialog(), undefined);
     assert.equal(focused, 1, 'the last Back returns the focus to what opened the first sheet');
   } finally {
@@ -260,14 +259,19 @@ test('sheets stack to four, Back closes the top, and the sheet is modal only ove
 });
 
 // Breaks: a sheet already lower in the stack opened again as a second copy or moved over the sheets
-// opened from it (loka-hcnlh.159), the top reopened losing its scroll, Back showing the sheet under
-// at the closed one's scroll, or closing a named sheet (a deleted room's) taking the top one instead.
-test('a lower sheet opened again pops back to it; the top reopened keeps its place', () => {
-  const b = { on: true, sheets: ['checks', 'room:loft'], scroll: 300 };
-  assert.deepEqual(opened(b, 'checks'), { on: true, sheets: ['checks'], scroll: 0 });
+// opened from it (loka-hcnlh.159), the sheet under shown at the closed one's scroll or at its top rather than where
+// it was left, a new sheet opened at an old one's scroll, or closing a named sheet (a deleted room's) taking the top one instead.
+test('a lower sheet opened again pops back to it as it was left; the top reopened keeps its place', () => {
+  const b = { on: true, sheets: ['a', 'room:loft'], at: { a: 40, 'room:loft': 300 } };
+  assert.deepEqual(opened(b, 'a'), { on: true, sheets: ['a'], at: { a: 40 } });
   for (const t of [b, { ...b, sheets: ['room:loft'] }]) assert.equal(opened(t, 'room:loft'), t);
-  assert.deepEqual(closed(b), { on: true, sheets: ['checks'], scroll: 0 });
-  assert.deepEqual(closed(b, 'checks'), { on: true, sheets: ['room:loft'], scroll: 0 });
+  assert.deepEqual(closed(b), { on: true, sheets: ['a'], at: { a: 40 } });
+  assert.deepEqual(closed(b, 'a'), { on: true, sheets: ['room:loft'], at: { 'room:loft': 300 } });
+  assert.deepEqual(opened(closed(b), 'room:loft'), {
+    on: true,
+    sheets: ['a', 'room:loft'],
+    at: { a: 40 },
+  });
 });
 
 // Breaks: a fifth sheet keeping the top (the stack grows past four), or the palette, opened on a
@@ -276,25 +280,13 @@ test('a full stack: a fifth sheet replaces the top; the palette lands over it, t
   const b = { on: true, sheets: ['a', 'b', 'c', 'd'] };
   assert.deepEqual(opened(b, 'e').sheets, ['a', 'b', 'c', 'e']);
   assert.deepEqual(opened(b, 'palette').sheets, ['b', 'c', 'd', 'palette']);
-});
-
-// Breaks: a drag on the phone sheet's grip setting the wrong height (up is full, down is half), a
-// drag down from half not closing the sheet as Back does (§5), a short drag (a quarter of the touch size) read as a tap, or a drag also toggling as a tap.
-test('the grip: a drag sets the height by its direction or closes from half, a tap toggles', async () => {
-  const { Grip } = await import('./build/pane.tsx');
-  const grown: (boolean | 'back')[] = [];
-  const press = (full: boolean, from: number, to: number) => {
-    const p = Grip({ full, grow: (f) => grown.push(f), back: () => grown.push('back') }).props;
-    p.onPressIn({ nativeEvent: { pageY: from } });
-    p.onPressOut({ nativeEvent: { pageY: to } });
-    p.onPress();
-  };
-  press(true, 100, 89); // up by 11 = 44 / 4: full (a tap would halve it)
-  press(true, 100, 111); // down from full: half
-  press(false, 100, 111); // down from half: Back (a tap would fill it)
-  press(false, 100, 100); // a tap
-  press(true, 100, 90); // 10 is short of a drag: a tap
-  assert.deepEqual(grown, [true, false, 'back', true, false]);
+  // Breaks: a sheet opened from the page over the palette, so the next Cmd-K acts on the one before it
+  assert.deepEqual(opened({ on: true, sheets: ['a', 'palette'] }, 'b').sheets, ['a', 'b']);
+  assert.deepEqual(
+    opened({ on: true, sheets: ['a', 'palette'] }, 'a').sheets,
+    ['a'],
+    'nor over the one asked for',
+  );
 });
 
 // Breaks: a Checks row dropped or sent to the wrong line (a refusal with no file, a key's row not

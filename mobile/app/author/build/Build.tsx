@@ -1,8 +1,8 @@
 // size: allow 323, the chrome: the strip, the sheet host and the seam are one closure over the builder state
 // Build mode's chrome (docs/system/book-ui.md#author-mode; slice 1.2): the Build toggle and strip,
 // the sheet host, auto-hold. Only the author preview requires it (author/seam.test.ts: `BUILD`).
-import { cloneElement, useEffect, useState, type ReactNode } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { cloneElement, useState, type ReactNode } from 'react';
+import { View } from 'react-native';
 import type { Message } from '../live.ts';
 import type { Step } from '../place.ts';
 import { install as seam } from './seam.ts';
@@ -17,7 +17,9 @@ import {
   ink,
   keep,
   opened,
+  PLACES,
   restored,
+  shown,
   swapped,
   toggled,
   type Builder,
@@ -31,16 +33,31 @@ import { CONTENTS, toContents } from './contents.tsx';
 import { startPinned, toolsWith, type Hooks as Tools, type Said } from './tools.tsx';
 import { addWith, WORDS as ADD } from './add.tsx';
 import './generic.tsx'; // registers the def:<file> sheet
-import { MAP, mapSheet, measured, unborn } from './map.tsx';
+import { MAP, mapSheet, unborn } from './map.tsx';
 import { storySheet } from './story.tsx';
 import './flow.tsx'; // registers the flow:<ref> sheet
 import { WORDS as RECENT } from './recent.tsx';
 import { undo as putBackIds } from '../../../../kernel/ts/play/mapedit.ts';
 import { compiled, io, onSaved, onWrite, refused, run, running, working } from './roomedit.tsx';
 import { checked, reheard, unrefuse } from './checks.tsx';
-import { act, Column, DOCK, Frame, parts, sheets, stack, stepBack, tabbed } from './sheet.tsx';
+import { act, Frame, parts, TABS, sheets, stack, stepBack } from './sheet.tsx';
+import { roomy, useSpine } from './pane.tsx';
 import { strip } from './source.ts';
-import { BAR, busy, buildSwitch, lastGood, news, page, Notice, undoing, warn } from './strip.tsx';
+import {
+  ABOVE,
+  BAR,
+  BESIDE,
+  busy,
+  buildSwitch,
+  lastGood,
+  news,
+  over,
+  page,
+  Notice,
+  undoing,
+  warn,
+  WIDEBAR,
+} from './strip.tsx';
 export { Sheet, sheets } from './sheet.tsx';
 export { drawn, unsee } from './seeas.tsx';
 export { updated } from './tools.tsx';
@@ -49,6 +66,7 @@ export { api, start } from './page.ts';
 import { api as fetched, kept } from './page.ts';
 import { plays, world } from './formwrite.ts';
 import { hold } from './hold.ts';
+import { narrowed, opens, refocus, tabRef } from './focus.ts';
 export { tagged } from '../prose_rules.ts';
 const WORDS = {
   held: 'Saving paused while you type', // builder word (audit F2.6): a Hold with writes waiting
@@ -65,11 +83,7 @@ let notBack: Wrote | undefined; // a refused put-back
 let stopped = ''; // a gesture's put-back refused
 let redrawStrip = () => {};
 let mapped = () => {}; // the map has come: the strip and the Book's pencil draw again
-let notebookChip: { focus?: () => void } | null = null; // Close hands the focus back here
-let inColumn = false; // the focus is inside the notebook column
-let refocus = false; // narrowing closed the column with the focus in it: Project takes it
-let wideNow = false; // the last Strip drew wide (the notebook a column)
-let opener: { focus?: () => void } | null | undefined; // what had focus before the first sheet opened
+let wideNow = false; // the last Strip drew the pane beside the page
 /** What the keep-my-place notice reads and does; panel.tsx hands it in per game. */
 export type Place = Game & {
   place: () => { steps: Step[]; refused?: number; checkpoint?: Step[] };
@@ -96,17 +110,19 @@ export function open(id: string) {
 }
 stack.swap = (id) => show(swapped(builder, id), id);
 function show(next: Builder, id: string) {
-  if (!builder.sheets) opener = globalThis.document?.activeElement as typeof opener;
+  if (bare()) opens();
   if (id === 'checks') unrefuse();
   set(next);
   redrawStrip();
   shut();
 }
-/** Close: every sheet, back to the page, the focus where it was before the first opened. */
+/** No sheet is open: only the page, or the page and a place beside it. */
+const bare = () => shown(builder, wideNow).every((id) => wideNow && PLACES.includes(id));
+/** Close (a phone's): every sheet, back to the page, the focus where it was before the first opened. */
 function close() {
   set(cleared(builder));
   redrawStrip();
-  opener?.focus?.();
+  refocus();
 }
 /** Back: closes the top sheet (or `id`), or shows its kind's step back; the last returns the focus. */
 function back(id?: string) {
@@ -114,7 +130,7 @@ function back(id?: string) {
   if (prev) return stack.swap(prev);
   set(closed(builder, id));
   redrawStrip();
-  if (!builder.sheets) opener?.focus?.();
+  if (bare()) refocus(shown(builder, wideNow)[0]); // else the title of the sheet left on top takes it
 }
 const around = {
   ways: (map: ReactNode) => (builder.on ? ways(map) : undefined),
@@ -207,73 +223,43 @@ async function putBack(w: Wrote | Gesture) {
 }
 const openBack = () => void api!('/open', { key: notBack!.key, words: notBack!.words });
 /** Checks, titled with each kind's count: each row goes to its line; one on this page closes the
- * sheets to show its field, unless wide (docked sheets cover no Book). */
+ * sheets to show its field, unless wide (the pane covers no page). */
 sheets.checks = {
   title: () => badge(heard, strip.drawn, notSaved()),
   body: () =>
     checked(heard, api!, () => !wideNow && set({ ...builder, sheets: undefined }), redrawStrip),
 };
-/** Add's More…: Contents, in the column when wide (opening it when shut), else as a sheet over Add. */
-function more() {
-  toContents();
-  if (!wideNow) open('contents');
-  else if (builder.notebook === undefined) column();
-}
+/** Add's More…: Project on Contents. */
+const more = () => (toContents(), open('contents'));
 addWith({ stack: () => builder.sheets, more });
-/** The strip's `Project` from DOCK.at: opens or closes the column (a Project sheet gives way to it);
- * closing returns the focus to it, after a reload too. */
-function column() {
-  const open = builder.notebook === undefined;
-  const rest = open && builder.sheets?.includes('contents') ? closed(builder, 'contents') : builder;
-  set({ ...rest, notebook: open ? 0 : undefined });
-  redrawStrip();
-  if (!open) notebookChip?.focus?.();
-}
-const CHIP = { ref: (el: typeof notebookChip) => void (notebookChip = el) } as object;
-const columnChip = (on: boolean) => cloneElement(tabbed(CONTENTS.contents, column, on, on), CHIP);
-/** A strip chip that opens sheet `id`, or closes it when it is the top sheet. */
-const pad = (label: string, id: string, top?: string, weight?: 'alarm') => {
-  const press = () => (top === id ? back(id) : open(id));
-  return act(label, press, top === id, label, undefined, undefined, weight ?? 'tab');
-};
-/** Add, Project (a column chip when wide, else a sheet chip), Map and Checks. */
-const sheetChips = (wide: boolean, top?: string) => (
-  <>
-    {pad(ADD.add, 'add', top)}
-    {wide
-      ? columnChip(builder.notebook !== undefined)
-      : cloneElement(pad(CONTENTS.contents, 'contents', top), CHIP)}
-    {pad(MAP.map, 'map', top)}
-    {pad(count(heard, notSaved()), 'checks', top, notSaved() ? 'alarm' : undefined)}
-  </>
-);
-const scrolled = (n: Builder) => set({ ...builder, scroll: n.scroll }); // the stack's, not the column's
-const notebook = () =>
-  builder.notebook === undefined ? null : (
-    <Column
-      open={{ on: true, sheets: ['contents:column'], scroll: builder.notebook }}
-      saved={(n) => set({ ...builder, notebook: n.scroll })}
-      close={column}
-      held={(inside) => void (inColumn = inside)}
-    />
-  );
-/** Wide from DOCK.at; narrowing closes the column, and the focus inside it goes to Project. */
-function useWide() {
-  const wide = (wideNow = useWindowDimensions().width >= DOCK.at);
-  if (!wide && builder.notebook !== undefined) {
-    refocus = inColumn; // narrowed
-    inColumn = false;
-    set({ ...builder, notebook: undefined });
-  }
-  useEffect(() => {
-    if (!refocus) return;
-    refocus = false;
-    notebookChip?.focus?.(); // the narrow chip's ref is set by now: refs attach before effects
+Object.assign(TABS, { contents: CONTENTS.contents, map: MAP.map, checks: count({}) });
+/** The places' tabs: the one at the pane's foot is chosen. Its own press comes back to it from the sheets over it,
+ * and on a phone, once there, shuts it; beside the page, once there, it does nothing. */
+const tabs = (ids: string[]) =>
+  PLACES.map((id) => {
+    const unsaved = id === 'checks' && !!notSaved();
+    const label = id === 'checks' ? count(heard, notSaved()) : TABS[id]!;
+    const press = () => (ids.length > 1 || ids[0] !== id ? open(id) : wideNow || back(id));
+    const weight = unsaved ? 'alarm' : 'tab';
+    const tab = act(label, press, undefined, id, ids[0] === id, undefined, weight);
+    return cloneElement(tab, tabRef(id) as object);
   });
-  return wide;
+const add = (top?: string) =>
+  act(ADD.add, () => (top === 'add' ? back('add') : open('add')), top === 'add', ADD.add, undefined, undefined, 'tab'); // prettier-ignore
+const scrolled = (id: string, y: number) => set({ ...builder, at: { ...builder.at, [id]: y } });
+/** The pane beside the page from WIDE. Narrowed, a place alone there gives the page back, its focus to its tab. */
+function useWide() {
+  const spine = useSpine();
+  if (wideNow && !spine && builder.on && bare()) {
+    narrowed(shown(builder, true)[0]!);
+    set(cleared(builder));
+  }
+  wideNow = !!spine;
+  roomy(wideNow);
+  return builder.on ? spine : undefined;
 }
 /** The news line: there while Build is on, else only with something to say. */
-function newsLine() {
+function newsLine(style?: object) {
   const status = heard.held && heard.pending && !running() ? WORDS.held : busy(working());
   const told = [
     builder.on && lastGood(heard),
@@ -282,40 +268,52 @@ function newsLine() {
     notBack && warn(RECENT.notUndone(notBack.file)),
     ...[stopped, strip.note].map((t) => t && warn(t)),
   ];
-  return builder.on || told.some(Boolean) ? news(...told) : null;
+  return builder.on || told.some(Boolean) ? news(style, ...told) : null;
 }
-/** The strip at `size.touch`: Build, Add, Project, Map, Checks, then Undo at the right
- * end, then the news line. */
+/** The strip at `size.touch`: over the page Build, Add and, when wide, the news; over the pane Project, Map and
+ * Checks; Undo at the right end. */
+const bar = (spine: number | undefined, ids: string[], flip: () => void) => (
+  <View style={spine ? WIDEBAR : BAR}>
+    {over(
+      spine,
+      buildSwitch(builder.on, flip),
+      builder.on && add(builder.sheets?.at(-1)),
+      spine && newsLine(BESIDE),
+    )}
+    {builder.on && tabs(ids)}
+    {undo || !notBack
+      ? undoing(undo && WORDS.undo(undo), () => void putBack(undo!))
+      : undoing(WORDS.source, openBack)}
+  </View>
+);
+/** Build's chrome round the Book, `children`: the strip, the news, the page and its pane. */
 export function Strip({ children }: { children: ReactNode }) {
   const [, redraw] = useState({});
   redrawStrip = strip.redraw = () => redraw({});
-  const wide = useWide();
+  const spine = useWide();
   const change = (next: Builder) => (set(next), unsee(), redraw({}), shut());
-  const top = builder.sheets?.at(-1);
+  const ids = builder.on ? shown(builder, !!spine) : [];
   return (
     <View style={{ flex: 1 }} /* mutate-skip: layout */>
-      <View style={BAR}>
-        {buildSwitch(builder.on, () => (builder.on && leave(), change(toggled(builder))))}
-        {builder.on ? sheetChips(wide, top) : null}
-        {undo || !notBack
-          ? undoing(undo && WORDS.undo(undo), () => void putBack(undo!))
-          : undoing(WORDS.source, openBack)}
-      </View>
-      {newsLine()}
+      {bar(spine, ids, () => (builder.on && leave(), change(toggled(builder))))}
+      {!spine && newsLine(ids.length ? ABOVE : undefined)}
       <Notice placed={placed} room={builder.room} />
-      <View
-        style={{ flex: 1, flexDirection: 'row' }} /* mutate-skip: layout */
-        onLayout={measured('book')} // the phone sheet is half this row
-      >
-        {notebook()}
+      <View style={{ flex: 1, flexDirection: 'row' }} /* mutate-skip: layout */>
         <View
-          style={page(working())} /* the Book keeps its place as sheets open */
+          style={page(working(), spine)} /* the Book keeps its place as sheets open */
           testID="loka-book" /* page.ts reads the page's palette under it */
         >
           {children}
         </View>
-        {top && parts(top)[0] ? (
-          <Frame open={builder} saved={scrolled} back={() => back()} close={close} />
+        {ids.length && parts(ids.at(-1)!)[0] ? (
+          <Frame
+            ids={ids}
+            at={builder.at}
+            wide={!!spine}
+            scrolled={scrolled}
+            back={() => back()}
+            close={close}
+          />
         ) : null}
       </View>
     </View>

@@ -31,7 +31,7 @@ import {
 import { ordered } from './refs.ts';
 import { known } from './room.tsx';
 import { row } from './roomedit.tsx';
-import { act, raise } from './sheet.tsx';
+import { act } from './sheet.tsx';
 
 export const WORDS = {
   more: (n: number) => `+${n} more`,
@@ -213,7 +213,7 @@ function picks(
   ];
 }
 
-/** The field's input: focus raises the sheet; blur writes an exact key, else holds its refusal. */
+/** The field's input: blur writes an exact key, else holds its refusal. */
 function input(
   key: string,
   label: string,
@@ -240,7 +240,6 @@ function input(
       onFocus={(e) => {
         kept.onFocus();
         pressing = undefined;
-        raise.full();
         (e.target as unknown as Element | null)?.scrollIntoView?.({ block: 'start' });
       }}
       onChangeText={(t) => {

@@ -1007,7 +1007,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
 - **Build: Undo, Checks, keep my place** (slice 1.4, [builder mode §4.1, §5](../rnd/in-game-builder-mode-2026-11-19.md)).
   The strip is one row: Build, `Add`, `Project`, `Map` and `Checks N`, always in this order, then Undo at its
-  right end, its name cut short where the phone has no room. Under it stands the
+  right end, its name cut short where the phone has no room. In it over the page, or on a phone under it, stands the
   news line, always there while Build is on: a status, a replay note, `Previewing: …` or `Playing the last good build` comes
   and goes in it, so it moves nothing (loka-4ndk5) and covers nothing; only a long refusal takes a second line. A line left
   unsaved adds only its count in `Checks N`. Looks:
@@ -1066,8 +1066,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     reloads. Then, in
     that order: `<file>: <path>: <words>` per refusal (`cartridge` when it has no file), `<key>: not
     confirmed`, `<key>: unwritten` (only a key this page draws; the rest are in the list below, once). A row whose key this page draws as a field closes every open
-    sheet (on a phone one left open would cover the line; from `DOCK.at` docked sheets cover
-    no Book, so they stay) and opens that field; any other key opens its source, a refusal its file, both leaving the sheet
+    sheet (on a phone one left open would cover the line; beside the page the pane covers
+    nothing, so it stays) and opens that field; any other key opens its source, a refusal its file, both leaving the sheet
     open; a refusal with no file is plain text, not a control. No rows: one line, `Nothing to
     check.` (placeholder words, the owner's to replace). Below them (6.3a), one row per
     source file still holding `~` (GET `/todo`, asked again per compile),
@@ -1086,21 +1086,23 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 - **Build: sheets, the title pencil, the Room sheet** (slice 2.1, [builder mode §4.3, §4.9, §5,
   ruling 7](../rnd/in-game-builder-mode-2026-11-19.md)). Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
-  - **Sheets.** A sheet has a Back button, the breadcrumb of the sheets under it (their titles
-    joined ` › `), a `Close` at its top right, and its title, a header that takes focus whenever a
-    new sheet comes on top (but a `＋`'s new room, whose `name` field takes it, Build map below); its
-    body scrolls, from its start when it comes on top. Sheets stack, at most four. A sheet opened
+  - **Sheets.** A sheet has its title, a header that takes focus whenever a new sheet comes on top
+    (but a `＋`'s new room, whose `name` field takes it, Build map below), over a body that scrolls from its
+    start. Over the title stands the one way back, `‹ <title of the sheet under it>` (a place, by its tab's name), read `Back to <title>`; a phone's
+    last sheet goes back to `Page`. Sheets stack, at most four. A sheet opened
     from another as its child goes on top of it: Fields over its Room sheet or a person's or item's own page, a
     dialogue over its Person, a part, list item or mechanic sheet over its owner, a row of Contents,
     the Map or Checks over that sheet, a palette command's over the sheet under the palette. A jump
     to another definition (a Find hit, a `Referred to by` row, a palette row but a command) replaces
     the top sheet instead. Opening a fifth replaces the top one (the palette excepted, below);
     opening or jumping to one already in the stack pops back to it, closing the sheets above it, so
-    no sheet shows twice. Back goes to the parent, closing only the top one
-    (a Flow walk first steps back along its trail, Flow walk below); `Close` closes every sheet, back
-    to the page. On a phone, where the sheet covers the page's Leave, `Close` is a touch target in
-    the sheet's own header. Closing the last, by either, returns focus to what opened the first.
-    The stack and the top sheet's scroll survive a reload, an emptied stack staying empty; leaving
+    no sheet shows twice; opening one over the palette closes the palette, which acts on the sheet under it. Back goes to
+    the parent, closing only the top one, and shows the parent scrolled where it was left
+    (a Flow walk first steps back along its trail, and Back names that step, Flow walk below). On a phone with two sheets or more `Close`, at
+    the header's right, closes every sheet, back to the page; with one, Back already does, and beside the page
+    there is nothing to close. Closing the last, by either, returns focus to what opened the first, or beside the page,
+    when that is no longer drawn, to the tab of the place left showing.
+    The stack and each sheet's scroll survive a reload, an emptied stack staying empty; leaving
     Build closes every sheet. `Go to <room>` opens no sheet: it starts play in the room. (Ruling: [PM decisions
     delegated by the owner, 2026-12-16](../decisions/pm-decision-owner-delegated-2026-12-10.md#f49-close-and-back-on-the-build-sheets-loka-hcnlh159);
     audit F4.9, F13.2.)
@@ -1114,46 +1116,31 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     file and the `text.json` keys it names (as Checks counts); then a line when the story finds it unreachable
     from the start. A sheet of no definition (a root file's) has none. A title or head never shows a ref, a
     path or `~` (ruling 9, loka-hcnlh.131).
-  - **Two layouts** (ruling 7). Where the window holds the full page column with a docked sheet
-    beside it (the page column and half of it again), the sheet docks at the Book's right edge,
-    not modal, as wide as the Book's full column leaves it, from half a page column up to a
-    widest (audit F14.1; the Map is wider, under Wide layout), and the Book beside it keeps its full column, unless
-    the Project column is open too (Wide layout below), and stays playable. In a narrower window it rises over the Book's lower half, modal, with a grip (a
-    button named `Full height`, expanded when full): a drag up makes it full height, a drag down
-    from full halves it, from half closes it as Back does, and a tap or Enter toggles the height.
-    A sheet slides in from the side it docks on (from below on a phone); under reduced motion it
-    cuts in. Closing never animates. In both, every control is a touch target, a typed field's rule
-    stays inside the sheet with the same inset on either side, the foot's Delete stands clear of
-    `Referred to by`, and a long sheet scrolls to its last control, at either height, clear of the
-    cues (audit F13.3, F13.4, F14.2).
-  - **Wide layout** (6.5a, ruling 7). The breakpoint is Two
-    layouts' (`DOCK.at`, the page column and half of it again; no other). From it:
-    - **Project panel column.** The strip's `Project` opens the Project panel as a column docked at the
-      Book's left edge, half a page column wide, not modal, never in the sheet stack; pressed
-      again, or its own `Close` in Back's place in its header, it closes. Left to right: the
-      column, the Book, a docked sheet. The column stays open while sheets open, stack and close
-      beside it; a sheet it opens docks at the Book's right edge, and Back closes only sheets.
-      Its header (title `Project`, then the tabs) takes focus when it opens; closing returns
-      focus to `Project`, which shows selected while the column is open. Its open state, tab and
-      scroll survive a reload as the stack does; leaving Build closes it. It slides in from the
-      left and closes as a sheet does.
-    - **The Book** takes what the open column and sheet leave, its page column still centred and
-      at most a page column wide: with both open in a window under two page columns it narrows,
-      down to half a page column (a phone's width) at the breakpoint, and lays out as on a phone
-      of that width. It stays playable, links and walk keys included.
-    - **Map pane.** Docked, the map sheet is a pane half the free width (the window less an open
-      Project column) or wider: its left edge is a separator named `Map width`. A drag moves it,
-      and so do the Left and Right keys, a touch target's width a press, out until the Book keeps
-      half a page column (a phone's width). The width holds for the session only: nothing writes it, and a
-      reload starts at half again (audit F14.1).
-    - **Crossing the breakpoint.** Narrowing closes the column (a focus inside it goes to
-      `Project`); open sheets stay and rise over the Book. Widening opens nothing.
-    - Below the breakpoint nothing changes: the Project panel is a sheet and every sheet rises over
-      the Book.
+  - **Page and pane** (loka-hcnlh.184.25; [why](../design/builder-frame-2026-12-22.md)). `Project`, `Map` and `Checks`
+    are places: each a tab on the strip, one chosen at a time, each keeping its scroll while another is open. A place
+    stands on no sheet: opening one closes what is open. Pressing the chosen tab comes back to its place from the sheets
+    over it.
+    - **Beside the page** (from `WIDE`, the page column and four page margins). An open book: the page at the left, one
+      pane at the right, always there while Build is on. The line between them (`spine`) halves the window once half holds the
+      whole page column; until then the page keeps its column, or 11/20 of the window if that is less. What is open
+      never moves it, so the page's words never move. The pane is not modal and the page stays playable, links and walk
+      keys included. With nothing opened the pane shows the place last chosen, the Map at first; a sheet
+      opens over it. On the strip, Build, `Add` and the news stand over the page, the tabs over the pane, their first
+      letter on the line its text starts at, Undo at the far right. A tab pressed keeps the focus;
+      the chosen one, at its place, does nothing. Narrowed to a phone's width, a pane with only a place closes, and focus in it goes to that tab.
+    - **On a phone** (below `WIDE`) the page is alone, and a place or a sheet covers it whole, modal, under the strip. It
+      slides up; under reduced motion it cuts in; closing never animates. Pressing the chosen tab, once at its
+      place, closes it.
+    - **Margins.** The pane's text starts at the page's margin and is at most a page column wide; the Map alone runs to the
+      pane's edges. A place's title shows only when it says more than its tab (`Checks · 2 refused`, the Map's `Level 1`).
+    - **Height.** Every control is a touch target; beside the page, where a mouse points (`pointer: fine`), a row is a line
+      and its air (32) instead. A typed field's rule stops at the margin, the foot's Delete stands clear of `Referred to by`,
+      and a long sheet scrolls to its last control, clear of the cues (audit F13.3, F13.4, F14.2).
+    - **Crossing `WIDE`.** Narrowed, a place alone in the pane gives the page back; an open sheet stays, and covers it.
   - **Device size**. The builder follows the window: a
-    window, or the browser's responsive device mode, at a phone's width is the phone layout (sheets rising, the Project panel a sheet),
+    window, or the browser's responsive device mode, at a phone's width is the phone layout (a sheet covers the page),
     so no control previews the Book at a phone's width inside a wide window, where it would sit
-    beside docked sheets no phone shows (designer ruling 2026-11-26; the owner may overrule).
+    beside a pane no phone shows (designer ruling 2026-11-26; the owner may overrule).
   - **Open source** (6.5a). At every width, never only when wide, as
     the changed-on-disk notice's `Open source` already is:
     - The Sheet foot's path is a button named by the path; a press asks the owner's editor to
@@ -1192,7 +1179,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     §4.3 exits); an unknown key refuses `No room <key>`, nothing typed sends nothing. Then an
     `Area` field, shown holding the room's area, and `Move to area`, which moves the room to the
     typed area (empty: the root). Then `Fields`, opening the room's `def:` sheet. Last, `Delete <name>`. A room with an unwritten title shows its
-    key wherever the sheet names it (title, breadcrumb, exit rows, `Edit <key>`; ruling 9), never
+    key wherever the sheet names it (title, Back, exit rows, `Edit <key>`; ruling 9), never
     `~`.
   - **Room sheet edits.** One runs at a time; a press while one runs does nothing. Each holds compiles
     (the Hold, under Build above) from before its first write to after its last, so its own compile never
@@ -1386,9 +1373,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     named its file. The centre offers `Edit`, each person and item an edge joins it to (opening
     their own sheets) and `Go to <room>` for each room. A press on a node already on the trail
     cuts the trail back to it (never a loop). Re-centring keeps the walk one sheet: the stack
-    neither grows nor reorders, and the body starts at its top. Back, and the grip's drag down
-    from half height (Back, Two layouts), step back one trail step; on the first they close it. With
-    the docked layout (Two layouts) the walk adds two hops: `2 steps away` above `Leads here`
+    neither grows nor reorders, and the body starts at its top. Back steps
+    back one trail step; on the first it closes it. Beside the page (Page and pane) the walk adds two hops: `2 steps away` above `Leads here`
     (what leads to those nodes) and below `Unlocks` (what those nodes lead to), each node a band
     node, the filters applied; the phone draws none. With no story the sheet says Nothing here.
   - **Unwritten links.** In Build a link whose words are unwritten draws as an unwritten line
@@ -1528,9 +1514,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       that takes the focus from the field) writes only that key: the typed text is not sent
       first, even when it is a key itself (`room_1`, then a press on `room_12`), and no refusal
       for it shows.
-    - On a phone, focusing a long-list field raises the sheet to full height (the grip's) and
-      scrolls the field to the top of the body, so the field, the refusal and the first matches
-      sit above the keyboard; the docked sheet only scrolls. Each match is named as above. The
+    - Focusing a long-list field scrolls it to the top of the body, so on a phone the field, the refusal
+      and the first matches sit above the keyboard. Each match is named as above. The
       refusal is read (politely) when the field loses focus holding that text, never per
       keystroke.
     - Open items: nothing marks a picker `stale` while the last compile is refused (its keys are
@@ -1577,27 +1562,30 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - Labels here are placeholder words, the owner's to replace.
 - **Build: the Build map** (slice 4.2, [builder mode §4.7](../rnd/in-game-builder-mode-2026-11-19.md)).
   Looks: [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue). While Build is on the
-  strip carries `Map` between `Project` and `Checks`; it opens the map sheet, or closes it when
-  that is the top sheet. The map is the builder's drawing of every placed room in the story's
+  strip carries `Map` between `Project` and `Checks`; it opens the map, a place (Page and pane). The map is the builder's drawing of every placed room in the story's
   layout, not the player's discovered [Map](#minimap-map-and-presentation-controls), which keeps
   its rule against actions.
-  - **The drawing.** One level at a time, titled `Map · level N`: each room a box at its cell
+  - **The drawing.** One level at a time, titled `Level N`: each room a box at its cell
     showing its title, or `<key> · unwritten` while the title is unwritten (loka-hcnlh.131, audit
     F3.2, F14.3; never `~`), cut with an ellipsis (no words when the box cannot hold any), each exit between
     two rooms on the level a line from centre to centre under the boxes, the current room ringed
     (told by shape as well as colour, as on Map). It opens on the current room's level, fitted, and
     follows the current room until a level step; Go there makes it follow again, refitted.
-  - **Controls.** A row above the drawing: `⌃` `⌄` step up or down a level, fitted; they show only
+  - **Controls.** On the title's row: `⌃` `⌄` step up or down a level; they show only
     when the placed rooms span levels, and at the top (bottom) level `⌃` (`⌄`) is disabled. `−` `+`
     zoom about the drawing's centre; `⤢` fits. Each is a touch target named `Level up`, `Level down`,
-    `Zoom out`, `Zoom in`, `Fit`, and (audit F3.3) shows that name in dim label type at the row's
+    `Zoom out`, `Zoom in`, `Fit`, and (audit F3.3) shows that name in dim label type at their
     left when it is held (a hold never presses it), hovered or focused; it clears when the hold
     ends, the pointer leaves or focus leaves; a press's release clears only a name its hold showed. A disabled control shows none. A one-finger drag on empty ground pans, two fingers
     pinch about their midpoint, and on the web the wheel zooms about the cursor. The view never
     leaves the level: at least one cell of it stays on screen.
+  - **Ground.** The drawing fills the pane, down to the selection's bar. A level opens with its rooms' names readable: fitted
+    when that keeps a box at twice its least labelled size or more, else at that size, centred as a level too big to fit is
+    (Touch, below). A box holds its room's whole title on as many lines as it has, and none below zoom 1. When the bar comes or
+    goes, or the window grows, the rooms stay where they are, but a selection the bar would cover moves up above it.
   - **Touch** (designer ruling, 2026-11-24, after Map's touch-sized dots; the PM may overrule).
     Every room box is a button at least a touch target in both axes: its target is its whole cell,
-    centred on its box. The least zoom, `⤢` and the first fit included, makes a cell a touch target
+    centred on its box. The least zoom, `⤢` included, makes a cell a touch target
     wide, so no two targets overlap and fitting never shrinks a box below one. A fit leaves one
     cell round the level's rooms, so while the fit is shown the `＋` handles (Edits below) are on the
     ground, whichever room has them after it. Nothing on the drawing, a box, line or `＋`, draws over
@@ -1607,8 +1595,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     tap's slop pans and selects nothing.
   - **Selection.** A tap selects a room and never plays. A bar under the drawing reads
     `<title> — selected` (the box's words), then `Go there` (play starts in that room, as `Start in this room` does) and
-    `Edit` (its Room sheet opens on top). On a phone the bar shows without scrolling the sheet, at
-    half height or full. A selected room that is renamed or deleted is no longer selected.
+    `Edit` (its Room sheet opens on top). The bar shows without scrolling the sheet. A selected room that is renamed or deleted is no longer selected.
   - **Unplaced.** Rooms with no cell are a row under the drawing: `Unplaced (n):`, then one button
     per room, in the box's words; a press selects that room as a tap on its box does.
   - **Edits** (slice 4.3). After `Edit` the bar carries `Join…` (when the room is on the level
@@ -1630,13 +1617,13 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       `bin/loka new layout` lays it, the first by key at 0,0,0).
     - `Area…` shows the Room sheet's Area row under the bar's words, then `Cancel`.
     - `Cancel`, Esc or the sheet closing ends a mode, writing nothing. Every act of the bar, `Cancel`
-      included, shows without scrolling the sheet at half height on a phone.
+      included, shows without scrolling the sheet.
     - Each gesture is one step on the strip's Undo chip. The chip and the selection outlast the
       reload a structural compile brings. A refusal shows at the sheet's top; a refused undo on
       the strip.
     - A moved room's exits keep their directions: a line runs centre to centre even when the
       layout contradicts its direction ([E3a Exits](../design/editor-map-and-story-rulings.md)),
-      so it may slant; a line is never hidden by a box that is not one of its two rooms.
+      so it may slant; a line shows through a box that is not one of its two rooms, but for its name, which it never strikes out.
   - **Keys** (6.5b). While focus is on the ground or a room in it and no mode is
     armed: an arrow selects the nearest room that way on the level shown (from the
     selection, else the current room, else the first), Enter selects, Shift-Enter is `Go there`,
@@ -1784,8 +1771,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Words.** A thing is said by its name; one with no name by its key, spaces for `_`. An open filter reads as
     the widest word (*anyone*, *any room*). A word that can change carries a faint rule and is an inline link; the
     sentence's first other words are its verb.
-  - **A press** on a word opens its picker under its line, one at a time; a second press shuts it, and on a phone the sheet
-    rises to full height. A pick is one write, and closes it. A field that may stay open offers its widest word too;
+  - **A press** on a word opens its picker under its line, one at a time; a second press shuts it. A pick is one write, and closes it. A field that may stay open offers its widest word too;
     a part the sentence does not say yet is `＋ <part>`. Of parts that exclude each other, writing one takes
     the others away in the same write.
   - **The verb's picker** has a search field over groups, each entry as it would read. It offers only what the compiler takes

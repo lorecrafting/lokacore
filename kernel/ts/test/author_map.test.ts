@@ -78,12 +78,10 @@ test('one line per reciprocal pair, one-way, barrier and hidden marked, up and d
   ]);
 });
 
-// Breaks: labels show below zoom 1, or the clip ignores the zoom or overflows the box.
-test('labels: the key clipped to its box from zoom 1, none below', () => {
-  assert.deepEqual(map.label('hut', 1), { text: 'hut' });
-  assert.deepEqual(map.label('cells', 1), { text: 'cells' }); // exactly the five that fit
-  assert.deepEqual(map.label('village_green', 1), { text: 'vill…' });
-  assert.deepEqual(map.label('village_green', 2), { text: 'village_gre…' });
+// Breaks: labels show below zoom 1, or a name on more lines than its box holds, or on one where it holds three.
+test('labels: the whole name on the lines its box holds from zoom 1, none below', () => {
+  assert.deepEqual(map.label('village_green', 1), { text: 'village_green', lines: 1 });
+  assert.deepEqual(map.label('village_green', 2), { text: 'village_green', lines: 3 }); // 48 px at 16 a line
   assert.equal(map.label('village_green', 0.5), undefined);
 });
 
@@ -181,4 +179,16 @@ test("a room's accessible name", () => {
     'b, B, north, level 0, exits: west to a, south to d, here, selected',
   );
   assert.equal(map.name(U, { unreached: true, locked: true }), 'u, U, unreached, behind a lock');
+});
+
+// Breaks: a room pressed on the map jumping as its bar comes, or lying under the bar.
+test('a resized box moves no room but one it would cut off, and grows on both sides', () => {
+  const [v, was, at] = [
+    { zoom: 2, x: 10, y: 20 },
+    { w: 300, h: 300 },
+    { x: 0, y: 1, z: 0 },
+  ];
+  assert.deepEqual(map.resized(v, was, { w: 340, h: 280 }, at), { zoom: 2, x: 30, y: 20 }); // its foot: 276
+  assert.deepEqual(map.resized(v, was, { w: 300, h: 250 }, at), { zoom: 2, x: 10, y: -6 });
+  assert.deepEqual(map.resized(v, was, { w: 300, h: 250 }), v);
 });
