@@ -604,6 +604,7 @@ Someone entered a room.
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | npc | [DefinitionRef](source-kinds.gen.md#definitionref) |  | The one entering is the NPC placed in the world from this definition. |
+| player | `true` |  | The one entering is the player. Without it, a person of the game walking in sets the rule off too. Never with `npc`. |
 | room | [DefinitionRef](source-kinds.gen.md#definitionref) |  | Only this room. |
 
 ### `spoken`

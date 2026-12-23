@@ -100,6 +100,7 @@ test('a sentence reads in names and words', () => {
   assert.equal(text(item('x')), 'the player has Old Bram');
   assert.equal(text(item('rusty_key'), true), 'the player does not have rusty key');
   assert.equal(text({ event: 'entity_entered_room' }), 'anyone enters any room');
+  assert.equal(text({ event: 'entity_entered_room', player: true }), 'the player enters any room');
   assert.equal(
     text({ op: 'fact_compare', fact: 'met_her', npc: 'x', equals: true }),
     'met her for Old Bram is yes',
@@ -234,7 +235,7 @@ test('writing one of a set takes the others away', () => {
     ))
       assert.deepEqual([...(ONE_OF[tag(b)] ?? [])].sort(), sets.sort(), tag(b));
   for (const [t, sets] of Object.entries(ONE_OF)) {
-    const b = [...BRANCHES.if, ...BRANCHES.then].find((x) => tag(x) === t)!;
+    const b = [...BRANCHES.if, ...BRANCHES.then, ...BRANCHES.when].find((x) => tag(x) === t)!;
     for (const f of sets.flat()) assert.ok(f in b.properties, `${t}.${f}`);
   }
 });

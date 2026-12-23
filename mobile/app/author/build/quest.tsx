@@ -72,23 +72,31 @@ const mayFail = (quest: string, { evidence }: Goal) =>
 const byKey = (v: unknown) =>
   JSON.parse(JSON.stringify(v ?? null), (_, x) => (x?.cartridge_id && x.key) || x);
 const mine: { quest: string; starts: boolean; room: string; rule: string }[] = []; // the rules made since the page loaded: the game may not hold them yet
-/** A new rule with `step` for `quest`, once `when` holds. It waits for someone to enter a room, which the author may change:
- * one of the quest's own area where it has one, and none where it would start and end the quest in one move, which the
- * engine refuses with the move. */
+/** A new rule with `step` for `quest`, once `when` holds. It waits for the player to enter a room, which the author may
+ * change: one of the quest's own area where it has one, where no rule like it waits yet if one can be spared, so two endings
+ * are told apart; none where it would start and end the quest in one move, which the engine refuses with the move. */
 function ruleThat(quest: string, area: string | null, step: Obj, when?: Obj) {
   const starts = step.op === 'quest.activate';
   const p = pathOf(refAt(quest));
-  const others = starts ? [...(p?.endings ?? []), ...(p?.failures ?? [])].flatMap((e) => e.by) : p?.starts; // prettier-ignore
-  const taken = [
-    ...entered(others ?? []),
+  const ends = [...(p?.endings ?? []), ...(p?.failures ?? [])].flatMap((e) => e.by);
+  /** The rooms where a rule that starts it (`first`), or one that ends it, waits. */
+  const waiting = (first: boolean) => [
+    ...entered(first ? (p?.starts ?? []) : ends),
     ...mine.flatMap((m) =>
-      m.quest === quest && m.starts !== starts && !inGame(m.rule) ? [m.room] : [],
+      m.quest === quest && m.starts === first && !inGame(m.rule) ? [m.room] : [],
     ),
   ];
-  const free = known.rooms.filter((r) => (!area || r.area === area) && !taken.includes(r.key));
+  const [taken, used] = [waiting(!starts), waiting(starts)];
+  const may = known.rooms.filter((r) => (!area || r.area === area) && !taken.includes(r.key));
+  const own = may.filter((r) => !used.includes(r.key));
+  const shared = may.filter((r) => used.includes(r.key));
+  // the last room of its own is left for the other sort of rule, while the quest has none: with no room left it is refused
+  const other = starts ? ends.length : p?.offer || p?.starts.length;
+  const last = own.length === 1 && !taken.length && !other;
+  const free = own.length && !(last && shared.length) ? own : shared;
   const room = (free.find((r) => r.key === known.here()) ?? free[0])?.key;
   if (!room) return (tell(WORDS.noRoom), false);
-  const on = { event: 'entity_entered_room', room };
+  const on = { event: 'entity_entered_room', room, player: true };
   const rule = newRule(area, on, { ...(when && { when }), steps: [{ ...step, quest }] });
   return !!mine.push({ quest, starts, room, rule });
 }
