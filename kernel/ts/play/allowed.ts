@@ -65,7 +65,6 @@ const OWNERS: Record<string, string> = {
 const NEEDS: Record<string, (doc: Obj, world: Obj, hidden: string[]) => boolean> = {
   'npcs.attack': (doc, world) => doc.hp !== undefined && world.combat !== undefined,
   'npcs.daily_schedule': (doc) => doc.spawn_template !== true, // calendar.ex template_schedules
-  'npcs.disposition': (doc) => doc.spawn_template !== true, // standing.ex shapes
   'items.weapon': (doc) => doc.slot === 'wield' && doc.edible === undefined, // skills.ex weapon
   // affects need a slot (derived.ex:77); a bandage is no container, worn or eaten thing (bleed.ex:88-91)
   'items.affects': (doc) => doc.slot !== undefined,

@@ -1,16 +1,20 @@
-# size: allow 309, death@1 decay adds its job binding (loka-kgd.203)
+# size: allow 312, death@1 decay adds its job binding (loka-kgd.203); a pack is found where its moves left it
 defmodule Loka.Core.ComposeEncounter do
   @moduledoc "Portable encounter and bound-job lifecycle over composition's current rows."
   alias Loka.Core.Int
   alias Loka.Core.Canonical
 
-  @spec open(map(), term(), map(), term(), term(), map()) :: {:ok, map()} | {:error, String.t()}
-  def open(op, row, state, body_room, npc_room, encounters) do
+  @spec open(map(), term(), map(), (String.t() -> term()), map()) ::
+          {:ok, map()} | {:error, String.t()}
+  # `room_of`: where an entity stands after the proposal's earlier moves.
+  def open(op, row, state, room_of, encounters) do
     known = Map.get(state, "known_entities", %{})
 
     valid =
-      row == nil and participants?(op, known, body_room, npc_room) and
-        participants_free?(op, encounters) and admission_shape?(op, state)
+      row == nil and
+        participants?(op, known, room_of.(op["body_id"]), room_of.(op["npc_id"])) and
+        participants_free?(op, encounters) and admission_shape?(op, state) and
+        Enum.all?(op["active_ids"] || [], &(room_of.(&1) == op["room_id"]))
 
     if valid,
       do:
@@ -55,7 +59,7 @@ defmodule Loka.Core.ComposeEncounter do
     is_map(origin) and origin["kind"] == "spawned" and origin["role"] == "hunter" and
       is_map(spec) and is_map(get_in(spec, ["plan", "pack"])) and
       roster_shape?(ids, op, spec["cap"]) and
-      Enum.all?(ids, &pack_member?(&1, op["room_id"], origin["by"], state))
+      Enum.all?(ids, &pack_member?(&1, origin["by"], state))
   end
 
   defp roster_shape?(ids, op, cap) do
@@ -64,11 +68,10 @@ defmodule Loka.Core.ComposeEncounter do
       op["npc_id"] in ids and op["next_opponent_id"] == op["npc_id"]
   end
 
-  defp pack_member?(id, room, plan, state) do
+  defp pack_member?(id, plan, state) do
     member = get_in(state, ["created", id, "origin"])
 
     get_in(state, ["known_entities", id, "kind"]) == "npc" and
-      get_in(state, ["containers", id]) == room and
       member_provenance?(member, id, plan) and slot_membership?(member, id, state)
   end
 

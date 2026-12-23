@@ -17,6 +17,7 @@ import {
 import { holds } from './policy.ts';
 import { level, resourceRef } from './resource.ts';
 import { living } from './death/shared.ts';
+import { admission, helperNotes, packPlan } from './combat/behavior.ts';
 import { attackable, engaged, encounterId, npcRef } from './combat/shared.ts';
 import { jobId } from './schedule/daily.ts';
 import { attacked } from './crow/behavior.ts';
@@ -51,7 +52,8 @@ type Actor = { readonly id: CommandId; readonly payload: { readonly actor_id: Ch
  * Attack opens one: the first round at now + the interval, no draw; the receipt says `engage`.
  * An NPC declaring `arrest` (toolbox row 35) instead moves the body to `arrest.to`, saying its
  * narration, with one entity_entered_room at `position`; nothing when `there` is `to` or
- * `arrests` is false (the caller's fall). `only`: the NPCs that may (metBy), else any.
+ * `arrests` is false (the caller's fall). `only`: the NPCs that may (metBy), else any; `out`: of its
+ * pack, who does not join.
  */
 export function engage(
   world: World,
@@ -63,16 +65,15 @@ export function engage(
   position: number,
   arrests = true,
   only?: ReadonlySet<EntityId>,
+  out?: (id: EntityId) => boolean,
 ): { ops: DeltaOp[]; narration: Text[]; events: Event<'entity_entered_room'>[] } {
   const actor = command.payload.actor_id;
   const npc = hostileAt(world, actor, there, steps, arrests, only);
   const d = npc && (world.entities[npc] as NpcEntity).disposition!;
   const to = d?.arrest && world.roomIds[refString(d.arrest.to)];
-  const ops = to
-    ? [arrived(body, there, to), ...separate(world, actor, 0)]
-    : npc
-      ? opened(world, actor, body, npc, mint, world.state.clock)
-      : [];
+  const fight =
+    npc && !to ? opened(world, actor, body, npc, mint, world.state.clock, steps, out) : NONE;
+  const ops = to ? [arrived(body, there, to), ...separate(world, actor, 0)] : fight.ops;
   if (!ops.length) return { ops: [], narration: [], events: [] };
   // Row 16: a spotted entrant is caught; its concealment ends with the encounter or the arrest.
   const hiding = activeStatuses(world, body)
@@ -80,7 +81,7 @@ export function engage(
     .map(({ status }) => status);
   return {
     ops: [...ops, ...cureOps(world, body, hiding)],
-    narration: [{ key: to ? d!.arrest!.narration : d!.engage! }],
+    narration: [{ key: to ? d!.arrest!.narration : d!.engage! }, ...fight.narration],
     events: to
       ? [
           event(world, command, mint, position, {
@@ -114,7 +115,8 @@ export function attackers(prior: World, command: Actor, ops: readonly DeltaOp[])
 /**
  * The encounter one of `came` (`attackers`) opens where the player is, `world` being the world after `ops`: as `engage`,
  * but its first round is due an interval after the time passed. An op joins the writer group of an earlier write of
- * what it writes (a cure, of a status this decision gave), as a target has one group (compose.ts).
+ * what it writes (a cure, of a status this decision gave), as a target has one group (compose.ts). A pack member born
+ * in this decision joins no fight in it.
  */
 export function metBy(
   world: World,
@@ -129,7 +131,10 @@ export function metBy(
   const there = body && world.state.containers[body];
   if (!there || engaged(world, body) || !level(world, body, resourceRef(world, 'hp')))
     return { ops: [], narration: [] };
-  const met = engage(world, command, body, there, mint, steps, 0, false, new Set(came));
+  const born = new Set(ops.flatMap((o) => (o.op === 'entity.create' ? [o.identity.id] : [])));
+  const met = engage(world, command, body, there, mint, steps, 0, false, new Set(came), (id) =>
+    born.has(id),
+  );
   const groups = new Map(met.ops.length ? ops.map((o) => [key(target(o)), o.writer_group]) : []);
   const joined = (o: DeltaOp) => ({ ...o, writer_group: groups.get(key(target(o))) ?? group });
   return { ops: met.ops.map(joined), narration: met.narration };
@@ -184,7 +189,8 @@ function hostileAt(
   return candidates.find((id) => disposition(world, actor, id, steps) === 'hostile');
 }
 
-/** `npc`'s encounter with `actor`'s body in its room, the first round an interval after `from`
+const NONE = { ops: [] as DeltaOp[], narration: [] as Text[] };
+/** `npc`'s encounter with `actor`'s body in its room, its pack beside it but for those `out`, the first round an interval after `from`
  * (row 29b, loka-kgd.101: a spell's hit, from the cast's end); none for an NPC without a round job. */
 export function opened(
   world: World,
@@ -193,12 +199,16 @@ export function opened(
   npc: EntityId,
   mint: Mint,
   from: number,
-): DeltaOp[] {
+  steps: Steps,
+  out: (id: EntityId) => boolean = () => false,
+): { ops: DeltaOp[]; narration: Text[] } {
   const job = npcRef(world, npc);
-  if (!job) return [];
+  const roster = admission(world, npc, steps)?.filter((id) => !out(id));
+  // a pack kept off (population/shared.ts suppressed) fights no one, as Attack refuses it
+  if (!job || (packPlan(world, npc) && !roster?.includes(npc))) return NONE;
   const encounter_id = encounterId(mint);
   const job_id = jobId(mint);
-  return [
+  const ops: DeltaOp[] = [
     {
       op: 'encounter.open',
       writer_group: 0,
@@ -208,6 +218,7 @@ export function opened(
       npc_id: npc,
       room_id: world.state.containers[npc]!,
       job_id,
+      ...(roster && { active_ids: roster, next_opponent_id: npc }),
     },
     {
       op: 'job.schedule',
@@ -219,4 +230,5 @@ export function opened(
     },
     ...attacked(world, npc, encounter_id),
   ];
+  return { ops, narration: helperNotes(world, npc, roster) ?? [] };
 }

@@ -1,0 +1,136 @@
+// A spawn's copies with their template's Attitude (disposition; loka-hcnlh.184.39), on the controlled goblin pack: 18:00,
+// h1 and h2 in the pit, the drill yard north of it, an hourly wander that takes h1 there first. Hostile to a player who
+// has not found the cellar; the lines are the sampler's.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { step, stepElapsed, type World } from '../src/index.ts';
+import { key } from '../src/foundation/compose.ts';
+import { elapsedCommandId } from '../src/foundation/id_source.ts';
+import type { EntityId } from '../src/contracts.gen.ts';
+import { encountersValid } from '../src/mechanics/combat/saved.ts';
+import { level, resourceRef } from '../src/mechanics/resource.ts';
+import { genesis, h1, h2, home, nest, prefix, ref, run, shrine } from './c4_pack_fixture.ts';
+
+const GOBLIN = `${prefix}:npc/goblin`;
+const HOSTILE = { op: 'fact_compare', fact: ref('fact', 'cellar_found'), equals: false };
+const attitude =
+  (more: object = { attacks_on_arrival: true }) =>
+  (c: any) => {
+    c.npcs[GOBLIN].disposition = { hostile: HOSTILE, engage: 'combat.goblin_targeted', ...more };
+  };
+/** The goblins' world, changed by `change`, the player standing at `body` and each entity of `at` in its room. */
+function world(
+  change: (c: any) => void,
+  body: EntityId,
+  at: Record<string, EntityId> = {},
+  start = 64800,
+  wander?: number,
+) {
+  // prettier-ignore
+  const w = genesis(change, start, wander);
+  const containers = { ...w.state.containers, [w.body]: body, [h1]: home, [h2]: home, ...at };
+  return { ...w, state: { ...w.state, containers } } as World;
+}
+let n = 0;
+function act(w: World, payload: object) {
+  const id = `aaaaaaaa-0000-4000-8000-${String(++n).padStart(12, '0')}`;
+  return told(step(w, { id, world_context_id: w.context, payload: { actor_id: w.character, ...payload } } as any, n)); // prettier-ignore
+}
+/** Time passes until `until` while the player stands there. */
+function pass(w: World, until: number) {
+  const from = w.state.clock;
+  const payload = { type: 'elapsed', actor_id: w.character, run_id: run, from, until };
+  const id = elapsedCommandId(run, w.context, from, until);
+  return told(stepElapsed(w, { id, world_context_id: w.context, payload } as any, ++n));
+}
+function told(s: ReturnType<typeof step>) {
+  assert.equal(s.decision.kind, 'accepted', JSON.stringify(s.decision));
+  const d = s.decision as unknown as { narration?: { key: string }[] };
+  const row = Object.values(s.world.state.encounters ?? {}).find((e) => e.status === 'open');
+  assert.ok(encountersValid(s.world), 'the save opens again');
+  return { world: s.world, row, said: (d.narration ?? []).map((t) => t.key) };
+}
+const here = (w: World, room: EntityId) =>
+  [...new Set(Object.values(w.state.created ?? {}).map((c) => c.id as EntityId))]
+    .filter((id) => w.entities[id]?.kind === 'npc' && w.state.containers[id] === room)
+    .sort();
+
+// Breaks: a copy that wanders in on the player attacks no one, or without its pack, or though its Attitude does not say so.
+test('a wandering copy attacks the player it comes upon, its pack beside it', () => {
+  const met = pass(world(attitude(), nest), 68400);
+  assert.ok(met.row, 'a fight');
+  const pack = here(met.world, nest);
+  assert.ok(pack.includes(met.row.npc_id));
+  assert.deepEqual(met.row.active_ids, pack);
+  assert.deepEqual(met.said.slice(0, pack.length), ['combat.goblin_targeted', ...pack.slice(1).map(() => 'combat.goblin_joined')]); // prettier-ignore
+  assert.equal(met.world.state.jobs![met.row.job_id]!.due_time, 68405);
+  assert.equal(pass(world(attitude({}), nest), 68400).row, undefined);
+  const calm = world(() => {}, nest);
+  assert.equal(pass(calm, 68400).row, undefined);
+});
+
+// Breaks: a copy born in the same wait listed among its pack, which the engine rejects as a fault.
+test('one born in the wait joins no fight in it', () => {
+  const met = pass(world(attitude(), home), 72000); // two are born at 20:00, as the others wander back
+  assert.ok(met.row);
+  assert.ok(here(met.world, home).length > met.row.active_ids!.length, 'it is there');
+});
+
+// Breaks: a copy that arrests fights instead, or lets the player by.
+test('a copy may arrest', () => {
+  const taken = { to: ref('room', 'wayside_shrine'), narration: 'combat.goblin_targeted' };
+  const arrests = (c: any) => (c.npcs[GOBLIN].disposition = { hostile: HOSTILE, arrest: taken });
+  const met = act(world(arrests, nest), { type: 'move', direction: 'south' });
+  assert.deepEqual([met.row, met.world.state.containers[met.world.body]], [undefined, shrine]);
+});
+
+// Breaks: a hostile pack lets the player walk in among it, or one of it fights alone, which no save reopens.
+test('a hostile pack attacks the player who walks in on it', () => {
+  const met = act(world(attitude({}), nest), { type: 'move', direction: 'south' });
+  assert.deepEqual(met.row?.active_ids, here(met.world, home));
+  assert.ok(met.row!.active_ids!.length >= 2);
+  const lone = act(world((c) => (attitude({})(c), delete c.populations[`${prefix}:population/goblins`].pack), nest), { type: 'move', direction: 'south' }); // prettier-ignore
+  assert.ok(lone.row && lone.row.active_ids === undefined, 'no pack: one');
+});
+
+// Breaks: a copy born where the player stands attacks at once: it did not walk in.
+test('a copy born in the room does not attack', () => {
+  const away = Object.fromEntries(
+    here(
+      world(() => {}, home),
+      home,
+    ).map((id) => [id, nest]),
+  );
+  const w = world(attitude(), home, away, 68400, 86400); // 19:00; two more come at 20:00
+  const met = pass(w, 72000);
+  assert.equal(here(met.world, home).length, 2);
+  assert.equal(met.row, undefined);
+});
+
+// Breaks: a pack a bell keeps off attacks, a fight Attack refuses and the engine rejects.
+test('a pack kept off attacks no one', () => {
+  const w = world(attitude({}), nest);
+  const plan = key(ref('population', 'goblins'));
+  const row = { ...w.state.population_plans![plan]!, suppression: { ends_at: 90000 } } as any;
+  const population_plans = { ...w.state.population_plans, [plan]: row };
+  const off = { ...w, state: { ...w.state, population_plans } } as World;
+  assert.equal(act(off, { type: 'move', direction: 'south' }).row, undefined);
+});
+
+// Breaks: a damage spell on one of a pack opens a fight without the others, which the engine rejects as a fault.
+test('a pack fights back against a spell', () => {
+  const w = world((c) => {
+    const flamma = `${prefix}:action/flamma`;
+    c.scripted_actions[flamma] = {
+      ...c.scripted_actions[`${prefix}:action/ward`],
+      ...{ key: 'flamma', policy: { op: 'level_compare', at_least: 1 } },
+      target: { kind: 'spell', word: 'flamma', learned: ref('fact', 'ward_taught'), aimed: { scopes: ['room_occupants'] } }, // prettier-ignore
+      outcomes: { success: { steps: [{ op: 'damage', kind: 'fire', amount: 2 }], narration: { actor: 'narration.ward' } } }, // prettier-ignore
+    };
+    c.facts[`${prefix}:fact/ward_taught`].value_type.default = true;
+  }, home);
+  const cast = act(w, { type: 'cast', word: 'flamma', target_id: h2 });
+  assert.equal(level(cast.world, h2, resourceRef(cast.world, 'hp')), 6);
+  assert.deepEqual([cast.row?.npc_id, cast.row?.active_ids], [h2, here(cast.world, home)]);
+  assert.ok(cast.said.includes('combat.goblin_joined'));
+});

@@ -27,8 +27,6 @@ defmodule Loka.ContentStandingTest do
       {[
          {"npcs/peg.json", &put_in(&1, ["disposition", "attacks_on_arrival"], true)}
        ], {"SCHEMA_VIOLATION", "npcs/peg.disposition.attacks_on_arrival"}},
-      {[{"npcs/guard.json", &Map.put(&1, "spawn_template", true)}],
-       {"SCHEMA_VIOLATION", "npcs/guard.disposition"}},
       {[
          {"npcs/peg.json", &update_in(&1, ["disposition"], fn d -> Map.delete(d, "friendly") end)}
        ], {"RESOURCE_SPEC_INVALID", "npcs/peg.shop"}},
