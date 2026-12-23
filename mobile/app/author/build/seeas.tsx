@@ -158,8 +158,12 @@ function why(g: Ghost) {
       {...({ onClick: (e: Event) => e.stopPropagation() } as object)} // a press here is not a Look at the room
       style={UNDER}
     >
-      {placed && <Text style={SAID}>{WORDS.where(whereWords(w, g.ref))}</Text>}
-      {placed && goThere(w, g.ref, g.ref)}
+      {placed && (
+        <View style={{ ...ROW, paddingHorizontal: 0, columnGap: space.md }}>
+          <Text style={SAID}>{WORDS.where(whereWords(w, g.ref))}</Text>
+          {goThere(w, g.ref, g.ref)}
+        </View>
+      )}
       {g.when ? whyRows(g.when, g.about) : placed ? null : <Text style={SAID}>{WORDS.free}</Text>}
     </View>
   );
@@ -182,7 +186,7 @@ const CUT = {
   ...type.small,
   color: ink('dim'),
   lineHeight: GHOST.lineHeight,
-  minWidth: size.touch * 2,
+  minWidth: size.touch,
   textAlign: 'left',
   flexShrink: 99, // the words give way before the reason, which is what a press asks about
 } as const; // mutate-skip: style
