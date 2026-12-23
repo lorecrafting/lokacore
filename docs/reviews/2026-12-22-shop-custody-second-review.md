@@ -41,3 +41,13 @@
 - Damaged saves main refused that now open: extra lines after a sale's first, a ware moved by any other command, rule-stamped coin on any receipt, a paid answer rewritten as failed, a paid crossing as waived. All fall under the PR body's "What is looser". No finding. By reading, not by play.
 - Saves written on main: the kernel is unchanged, so receipts have the same shape. No case found that main opens and this head refuses.
 - Not run: the whole authority suite, a phone save.
+
+## Re-check of the fixes
+
+- Reviewed: fix commit `0d614a781`, at tip `c14ce8346` (not pushed then, so no CI for it). Scope: the fix and its direct callers.
+- **B1 closed.** `said` varies the shop's line and the generic one with the command's id, by the same `vary` the engine commits with. Played again on `toolbox_showcase`, three rounds of buy and sell each, all reopen: alternates on `shop.bought`; on `shop.sold`; on `commerce.bought` and `commerce.sold` with the shop's own text unwritten; each line an alternate of the other; a rule's status line after a varied one. Alternates were told in each.
+- **B2 closed.** Purses come from the rows of the fresh world, and only a new game writes a purse row (births write `hp` only). Played again, all reopen: the hen with a purse, over a later birth too; a spawned purse holder killed; a fixed purse holder killed while a rule pays coin; a spawned template with a shop, with and without a purse (it refuses to buy, `insufficient_resource`). No structure adds an NPC.
+- **Tests bite.** Over `shop_custody.test.ts` and `transport.test.ts` (22 pass clean), each planted break turns exactly its own new test red: the old balances, no `vary`, any line accepted, the crossing's fare check removed.
+- **N1 (nit)** `mobile/authority/local-story/commerce-save.ts:139`: a shop's own line is now compared by key and participants only, so a damaged receipt whose line has an extra field, such as `short`, opens; main refused it. No ware or coin is affected.
+- Not run by me: the whole authority suite (the author reports 668 pass), a phone save.
+- Final verdict: **APPROVE WITH NOTES** (one nit, no change needed to merge).
