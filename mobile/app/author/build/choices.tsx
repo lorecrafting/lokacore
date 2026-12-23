@@ -11,7 +11,7 @@ import { choices as named, refuseKey } from '../../../../kernel/ts/play/world_ca
 import { size, space, type } from '../../book/tokens.ts';
 import { arrive } from './arrive.ts';
 import { ink } from './build.ts';
-import { beside, lineName, spot, stand, toLine } from './conversation.tsx'; // a cycle: read at render time only
+import { beside, lineName, making, spot, toLine } from './conversation.tsx'; // a cycle: read at render time only
 import { block, field as drawn, INPUT, LABEL } from './form.tsx';
 import {
   drafts,
@@ -271,12 +271,7 @@ function fresh(at: At, k: string, f: Link, ref: string | undefined, refused: Ref
   const name = freeKey('dialogue', 'dialogue', known.nodes, []);
   const why = refused(name, [name]);
   if (why) return tell(why);
-  if (ref) stand(`${ref.slice(0, ref.lastIndexOf('/'))}/${name}`); // before the write: its compile's reload may come first
-  const back = (e: unknown) => {
-    if (ref && !(e instanceof TypeError)) stand(ref); // refused; a call the reload cut has its line
-    throw e;
-  };
-  void run(() => ed.line({ file: at.file, choice: k, link: f }, name).catch(back));
+  void making(ref ?? '', name, () => ed.line({ file: at.file, choice: k, link: f }, name));
 }
 type Refuse = (t: string, all?: string[]) => string | undefined;
 

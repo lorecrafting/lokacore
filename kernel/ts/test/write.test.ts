@@ -1,4 +1,4 @@
-// size: allow 730, the write path's guard, journal, /new, /move and /delete (a cutscene's .cut included) cases share the tree helper above them
+// size: allow 732, the write path's guard, journal, /new, /move and /delete (a cutscene's .cut included) cases share the tree helper above them
 // The editor's write path (docs/system/cartridge.md#author-preview): the one path guard, the Host
 // and Origin checks, the whole-file `was`, the journal and undo, on controlled source trees.
 import assert from 'node:assert/strict';
@@ -428,19 +428,22 @@ test('a restarted server never reuses a journal id', async (t) => {
 
 test('/edit replaces only the words of one line, and refuses a line that is not words', async (t) => {
   // Breaks: a quote in the words ends the JSON string; a key or choice line rewritten; an edit
-  // over a line that changed since.
+  // over a line that changed since; a paragraph break refused where a JSON string holds it, or written raw in a scene.
   const { ask, read, src } = await tree(t);
   writeFileSync(join(src, 'text.json'), '{\n  "room.a": "old words",\n  "room.b": "b"\n}\n');
   const edit = (sent: object) =>
     ask('/edit', { file: 'text.json', line: 2, was: '  "room.a": "old words",', ...sent });
-  assert.equal((await edit({ words: 'two\nlines' })).status, 400);
   assert.equal((await edit({ was: '  "room.a": "older",', words: 'x' })).status, 409);
   assert.equal((await edit({ words: 'she said "go"' })).status, 200);
   assert.equal(read('text.json'), '{\n  "room.a": "she said \\"go\\"",\n  "room.b": "b"\n}\n');
+  const was = '  "room.a": "she said \\"go\\"",';
+  assert.equal((await edit({ was, words: 'one\n\ntwo' })).status, 200);
+  assert.equal(read('text.json'), '{\n  "room.a": "one\\n\\ntwo",\n  "room.b": "b"\n}\n');
   mkdirSync(join(src, 'scenes'));
   writeFileSync(join(src, 'scenes/s.scene'), 'npc: stranger\n* hello\n- Go on\n');
-  const scene = (line: number, was: string) =>
-    ask('/edit', { file: 'scenes/s.scene', line, was, words: 'new' });
+  const scene = (line: number, was: string, words = 'new') =>
+    ask('/edit', { file: 'scenes/s.scene', line, was, words });
+  assert.equal((await scene(2, '* hello', 'two\nlines')).status, 400);
   assert.deepEqual(await scene(1, 'npc: stranger'), { status: 400, body: 'a key line' });
   assert.deepEqual(await scene(3, '- Go on'), {
     status: 400,

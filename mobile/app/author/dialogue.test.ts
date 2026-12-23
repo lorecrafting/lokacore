@@ -1,3 +1,4 @@
+// size: allow 521, the answers, the lines and the words of a conversation share one mocked /source and /change harness
 // The Dialogue sheet (author/build/choices.tsx, generic.tsx's gate; slice 5.1a) and the Person
 // sheet's Add dialogue (thing.tsx): each gesture's posts on a fake builder api, literal values.
 import assert from 'node:assert/strict';
@@ -386,7 +387,8 @@ test('a condition turns on the module it needs, in the same Undo', async () => {
 });
 
 // Breaks: a new line written with no answer to it, not left open over the reload its compile brings, or left open when it
-// was refused; that reload cutting the last call (a TypeError) taken for a refusal.
+// was refused, never sent (another write out) or asked of a stopped server; the reload cutting the last call (a
+// TypeError) taken for a refusal.
 test('a new line stands open, but not one refused', async () => {
   const s = await sheet(ONE);
   const ref = 'c:dialogue/opener';
@@ -395,29 +397,52 @@ test('a new line stands open, but not one refused', async () => {
   const made = () => posts.findLast((x) => x.route === 'new')!.sent.name;
   const add = async () => {
     opened.clear();
+    opened.add(`line ${ref}`);
     await s.press(`new ${s.file}:["choices","a","then"]`);
     return line();
   };
   assert.deepEqual(await add(), [`line c:dialogue/${made()}`]);
   assert.deepEqual(posts.at(-1)!.sent.ops, [{ path: ['choices', 'a', 'then'], value: made() }]);
+  assert.equal(refused(), '', 'its file said as a refusal');
   refuseOnce = true;
   assert.deepEqual(await add(), [`line ${ref}`]);
   held = Promise.reject(new TypeError('Failed to fetch'));
   assert.deepEqual(await add(), [`line c:dialogue/${made()}`]);
+  const down = 'The author server has stopped. Start it, then try again.'; // roomedit.tsx, a 502's
+  held = Promise.reject(new TypeError(down));
+  assert.deepEqual(await add(), [`line ${ref}`], 'a stopped server made none');
+  let release = () => {};
+  held = new Promise((r) => (release = r));
+  void s.press(`add answer ${s.file}`); // a write still out
+  const sent = posts.length;
+  assert.deepEqual(await add(), [`line ${ref}`], 'a press while one saves made none');
+  assert.equal(posts.length, sent + 1, 'the answer alone was sent');
+  release();
   held = undefined;
+  await settle();
   delete known.files[ref];
 });
 
-// Breaks: Enter's or a paste's line break written into the words the player reads.
-test('words are one line, whatever is typed', async () => {
-  const s = await sheet({ choices: { a: { label: { prose: 'Hi' }, narration: 'x.n' } } });
-  const label = s.shown().find((x) => x.props?.accessibilityLabel === 'label').props;
-  assert.ok(label.blurOnSubmit && label.onSubmitEditing, 'Enter leaves it');
-  label.onChangeText('Only \n the truth\n');
-  label.onBlur();
-  await settle();
-  assert.deepEqual(posts[0].sent.ops, [
+// Breaks: the paragraphs of a speech run together (owner, 2026-12-22: breaks are kept), Enter leaving a speech's box, a
+// stray break at its end written, or an answer, a button's words, written with a break in it.
+test('a speech keeps its paragraphs; an answer is one line', async () => {
+  const words = { label: { prose: 'Hi' }, narration: { prose: 'Hm.' } };
+  const s = await sheet({ choices: { a: words } });
+  const box = (name: string) =>
+    s.shown().find((x) => x.props?.accessibilityLabel === name && x.props.onChangeText).props;
+  assert.ok(box('label').blurOnSubmit && box('label').onSubmitEditing, 'Enter leaves an answer');
+  assert.ok(!box('narration').blurOnSubmit && !box('narration').onSubmitEditing, 'not a speech');
+  const typed = async (name: string, t: string) => {
+    box(name).onChangeText(t);
+    box(name).onBlur();
+    await settle();
+    return posts.at(-1)!.sent.ops;
+  };
+  assert.deepEqual(await typed('label', 'Only \n the truth\n'), [
     { path: ['choices', 'a', 'label'], value: { prose: 'Only the truth' } },
+  ]);
+  assert.deepEqual(await typed('narration', 'He nods.  \r\n\n\n\nHe goes.\nSlowly.\n\n'), [
+    { path: ['choices', 'a', 'narration'], value: { prose: 'He nods.\n\nHe goes.\nSlowly.' } },
   ]);
 });
 

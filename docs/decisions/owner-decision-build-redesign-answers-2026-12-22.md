@@ -15,3 +15,5 @@ Paraphrased from the working session. Design: [the open page](../design/build-op
   built only if it is missed.
 - The area-splitting script is deleted: its job is done.
 - The prologue stays out of this public repository.
+- **Paragraph breaks are kept** in speeches and descriptions, typed or pasted, wherever they are written in Build (later the
+  same day, paraphrased).

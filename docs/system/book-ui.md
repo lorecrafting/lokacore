@@ -929,13 +929,16 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 - **Edit in place.** A click plays. Outside Build, on a fine pointer, a double-click on a line's
   words (not on a link or card in it, nor inside a text field) opens Build's own field on that line
   (decisions 1 and 5, [builder mode §9](../rnd/in-game-builder-mode-2026-11-19.md); there is one
-  prose editor), in its place, nothing reflowing, captioned `<file>:<line>  Enter saves · Esc cancels`; on a coarse pointer (touch) two acts a
-  touch target tall, Save and Cancel, stand in that caption's place, and Return still saves (owner
+  prose editor), in its place, nothing reflowing, captioned `<file>:<line>  Enter saves · Esc cancels` (`Click away to save` where Enter starts a new line, below); on a coarse pointer (touch) two acts a
+  touch target tall, Save and Cancel, stand in that caption's place, and Return still saves a line of one line (owner
   2026-11-25, paraphrased). The field keeps the line's drawn height; the one caption or acts row
   under it is the only thing that moves the content below. It holds the source words unbound (slots
-  and `~` as written; a speaker-joined line only its quoted words). One line, soft-wrapped: Enter
-  or leaving the field saves, Esc cancels and returns focus to the line, no break is ever
-  inserted, a pasted break or tab is a space, unchanged words write nothing, an empty field stays
+  and `~` as written; a speaker-joined line only its quoted words). A description or a speech written in a JSON file keeps
+  its paragraphs (owner, 2026-12-22, [record](../decisions/owner-decision-build-redesign-answers-2026-12-22.md)): Enter starts
+  a new line, leaving the field saves, its breaks are kept but for those at the ends and past one blank line, and it grows
+  with its words. A press on any paragraph opens them all in the first one's place. Every other line is one line,
+  soft-wrapped: Enter or leaving the field saves, and a pasted break or tab is a space. In both Esc cancels and returns focus
+  to the line, unchanged words write nothing, an empty field stays
   open saying `Empty. Write ~ to leave it unwritten.`, on a fine pointer followed by ` Esc cancels.`
   (the note stands in the caption's place; on touch the Cancel act stays under it).
   What is typed is kept by line until it is saved or cancelled (loka-hcnlh.178): a refused or unsent
@@ -1652,8 +1655,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `More…`, `Flow` and `Remove answer`. `More…` lists by name the parts the compiler takes for it (`Starts a quest`, `Test`,
     `Only once`); a part the compiler asks at play is revealed empty, never written, by its pick. `Remove answer` says why it
     refuses a line's last answer or its riddle's.
-  - **Words** are in the Book's face, in a box as tall as they are. Enter or leaving it saves. They are one line: a pasted
-    break is a space.
+  - **Words** are in the Book's face, in a box as tall as they are. Leaving it saves. Enter starts a new line and a blank
+    line parts two paragraphs, kept as typed (owner, 2026-12-22, paraphrased: yes, paragraph breaks), but none at the ends and
+    never more than one blank line. An answer's own words are one line: Enter saves them, and a pasted break is a space.
   - **Goes to**: this conversation's other lines by their first words, `A new line`, `Back to the answers` where an answer can
     (the last compiled story says), `The end`, and `Another conversation…`, a search. With a test, `On a failed test, goes
     to` too. The one it has is marked; `Show that line` opens it. `A new line` makes a dialogue of the same speaker and

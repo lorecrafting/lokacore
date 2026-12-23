@@ -21,7 +21,7 @@ import {
 
 // Breaks: a pasted newline reaches /edit (a second line), or an untouched field writes a no-op.
 test('a field saves one line, and only changed, non-empty words', () => {
-  assert.equal(oneLine('a\r\nb\nc\td'), 'a b c d');
+  assert.equal(oneLine('a\r\nb \n c\td'), 'a b c d');
   assert.equal(saving('  ', 'x'), 'empty');
   assert.equal(saving('x', 'x'), 'unchanged');
   assert.equal(saving('x ~', 'x'), 'save');

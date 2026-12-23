@@ -1,4 +1,4 @@
-// size: allow 630, a cut page’s caption, the phone field tests, the Checks refusal (shown, cleared) and the name-or-title pencil cases join the field seam’s harness
+// size: allow 665, a cut page’s caption, the phone field tests, the Checks refusal (shown, cleared) and the name-or-title pencil cases join the field seam’s harness
 // Build's in-place field (docs/system/book-ui.md#author-mode; slice 1.3): a room description's
 // line opens its field through the Book seam. The server's /line and /edit: kernel/ts/test/author.test.ts.
 import assert from 'node:assert/strict';
@@ -572,6 +572,44 @@ test("the room title's pencil opens its Room sheet: summary and exits", async ()
   assert.equal(pencil(named).props.accessibilityLabel, 'Edit wren', "the person's, not the room's");
   said.delete('npc.wren.name');
   build.install({ seen, said, redraw() {}, api }); // the stored state: no sheet open
+});
+
+// Breaks (owner, 2026-12-22: paragraphs are kept): a paragraph of a description that no press opens, its field holding
+// that paragraph alone or drawn once in each one's place, its breaks lost by a save, or Enter saving where it starts a
+// new line; a break written where the file's line cannot hold one.
+test('a description of two paragraphs is written in place, breaks and all', async () => {
+  const two = 'A low loft.\n\nA [hearth](hearth) smokes.';
+  const json = { ...at(two), file: 'rooms/loft.json' };
+  const lines = page(two).filter((n) => n.props?.accessibilityLabel?.endsWith(', edit'));
+  assert.deepEqual(
+    lines.map((n) => n.props.accessibilityLabel),
+    ['A low loft., edit', 'A hearth smokes., edit'],
+  );
+  answers = [[200, json]];
+  lines[1].props.onPress();
+  await tick();
+  const fields = page(two).filter((n) => n.type === 'TextInput');
+  assert.deepEqual(
+    fields.map((n) => n.props.defaultValue),
+    [two],
+  );
+  const link = page(two).find((n) => n.props?.accessibilityLabel === 'hearth, open');
+  assert.equal(link, undefined, 'its second paragraph drawn beside its field');
+  const [box] = fields;
+  assert.ok(!box.props.blurOnSubmit && !box.props.onSubmitEditing, 'Enter saves');
+  assert.match(JSON.stringify(page(two)), /Click away to save/);
+  answers = [[200, { id: 9 }]];
+  box.props.onChangeText('One.\n\n\n\nTwo.\nThree.\n');
+  box.props.onBlur();
+  await tick();
+  assert.equal(edits().at(-1)?.words, 'One.\n\nTwo.\nThree.');
+  const other = await opened('A low loft.', at('A low loft.')); // no JSON line: a break has no place in it
+  answers = [[200, { id: 10 }]];
+  other.props.onChangeText('One.\n\nTwo.');
+  other.props.onSubmitEditing();
+  await tick();
+  assert.equal(edits().at(-1)?.words, 'One. Two.');
+  sent.length = 0;
 });
 
 // Breaks: a `.cut` page's line drawn without its caption, or captioned with its step index.
