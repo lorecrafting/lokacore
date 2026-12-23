@@ -21,6 +21,7 @@ const { give } = await import('./build/given.ts');
 const { wire } = await import('./build/roomedit.tsx');
 const { opened } = await import('./build/formwrite.ts');
 const { sheets } = await import('./build/sheet.tsx');
+const { ownCaption } = await import('./build/captions.ts');
 await import('./build/generic.tsx'); // the import cycle's root
 
 const defs = JSON.parse(
@@ -186,8 +187,12 @@ test('Add gives the parts they lack, and opens each', async () => {
   const adds = () => labels().filter((l) => /schedule|combat|attitude/i.test(l) && l[0] === '＋');
   assert.deepEqual(adds(), ['＋ Add schedule', '＋ Add attitude']);
   await press('＋ Add schedule');
-  assert.deepEqual(writes, [[{ path: ['daily_schedule'], value: { 6: 'hall' } }]]);
+  assert.deepEqual(writes, [[{ path: ['daily_schedule'], value: { 0: 'hall' } }]]);
   assert.equal(side, 'npc:hob:Schedule');
+  delete source.room;
+  await page();
+  const none = nodes(drawn()).find((n) => words(n).startsWith('＋ Add schedule'))!;
+  assert.match(words(none), /place the NPC in a room first/);
   source = { ...NAMED, extends: 'folk' };
   await page();
   assert.deepEqual(adds(), []);
@@ -205,7 +210,7 @@ test('a fight and an attitude are parts of their own, in plain words', async () 
   assert.ok(labels().includes('＋ Add attack') && labels().includes('＋ Add immunities'));
   assert.doesNotMatch(said, /set up combat/);
   assert.match(await page('Attitude'), /Attitude: can be hostile.*Hostile if.*fog/);
-  cart.world = {};
+  cart = { requires: { capabilities: { policy: 1 } } }; // no combat at all, as a new game
   said = await page('Combat');
   assert.match(said, /set up combat for this game first/);
   assert.ok(!labels().includes('＋ Add attack'));
@@ -222,7 +227,14 @@ test('a shop says each ware with its prices, and what restocks it', async () => 
   assert.deepEqual(opens, ['def:replenish/shelf.json']);
 });
 
-// Breaks: a service by its key, without its price, or opening nothing; someone a spawn brings given a schedule to add, or
+// Breaks: an area's own file calling each hour `Schedule`, so no hour can be told from another.
+test('a field is named alike wherever it is drawn', () => {
+  assert.equal(ownCaption('npcs', ['daily_schedule', '6'], 'hall'), 'From 6: The Hall');
+  assert.equal(ownCaption('npcs', ['daily_schedule', '6', 1, 'goal']), 'Words as they leave');
+  assert.equal(ownCaption('items', ['shop']), undefined);
+});
+
+// Breaks: a service by its key, without its price, or opening nothing; someone a spawn brings given a schedule or an attitude to add, or
 // no way to that spawn.
 test('a service and a spawn each lead to their own', async () => {
   compiled.services = [ref('service', 'mend')];
@@ -232,7 +244,7 @@ test('a service and a spawn each lead to their own', async () => {
   source = { ...NAMED, spawn_template: true };
   compiled.spawn_template = true;
   assert.match(await page('Placement'), /come by a spawn, so they have no schedule/);
-  assert.ok(!labels().includes('＋ Add schedule'), labels().join());
+  assert.ok(!labels().some((l) => /Add (schedule|attitude)/.test(l)), labels().join());
   await press('Spawns in The Loft');
   assert.deepEqual(opens, ['def:services/mend.json', 'def:populations/hobs.json']);
 });

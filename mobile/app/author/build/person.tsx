@@ -3,6 +3,7 @@
 // that opens its home.
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
+import { addHour, NO_HOUR } from '../../../../kernel/ts/play/blocks.ts';
 import { freeKey } from '../../../../kernel/ts/play/mapedit.ts';
 import { refString, type DefinitionRef } from '../../../../kernel/ts/play/now.ts';
 import { stock } from '../../../../kernel/ts/play/seed.ts';
@@ -17,6 +18,7 @@ import { listed, opening, otherRows } from './homes.tsx';
 import { known } from './known.ts';
 import { addOne } from './mechanic.tsx';
 import { ed, row, run } from './roomedit.tsx';
+import { greyed } from './sheet.tsx';
 import { names } from './sentencepick.tsx';
 import { areaOf, doc, fileAt, ownPage, refOf } from './thing.tsx'; // a cycle: read at render time only
 
@@ -40,15 +42,22 @@ const STARTS: [part: string, field: string][] = [
   ['Combat', 'hp'],
   ['Attitude', 'disposition'],
 ];
+const hoursADay = () =>
+  (given?.canon() as unknown as { calendar?: { hours_per_day?: number } } | undefined)?.calendar
+    ?.hours_per_day;
 /** `field`'s Add in `file`, `opens` run as it is pressed; none for one the file has, or whose parent may have it. */
 function add(file: string, field: string, what?: string, opens?: () => void) {
   const f = formOf(file);
   if (!f || f.doc.extends !== undefined || Object.hasOwn(f.doc, field)) return [];
   if (!Object.hasOwn(f.props, field)) return [];
-  const start = field === 'daily_schedule' && { 6: f.doc.room }; // where they start, for them to be sent from
-  const at = start ? { ...f.at, seed: () => start } : f.at;
+  const label = WORDS.add(what ?? ownCaption('npcs', [field]) ?? field);
+  // a schedule starts with its first hour, as Add hour writes it
+  const start =
+    field === 'daily_schedule' ? { hour: addHour({}, f.doc.room, hoursADay()) } : undefined;
+  const at = start ? { ...f.at, seed: () => start.hour } : f.at;
   const s = { as: 'object', props: f.props, required: f.need } as const;
-  return addOne(at, s, field, WORDS.add(what ?? ownCaption('npcs', [field]) ?? field), opens);
+  const made = addOne(at, s, field, label, opens);
+  return start && !start.hour && made.length ? [greyed(label, NO_HOUR, `add ${field}`)] : made;
 }
 /** The Adds for the parts of `has` the person lacks; `opens` opens the one added. */
 export const partAdds = (file: string, has: string[], opens: (part: string) => void) =>
@@ -78,7 +87,8 @@ export function under(part: { id: string; fields: string[] }, file: string, ref:
   if (part.id === 'Shop') return listed(`${ref} restock`, otherRows(ref, ['replenish']));
   if (part.id !== 'Combat') return null;
   const f = formOf(file);
-  const none = f?.at.mech?.blocked.some((b) => b.field === 'attack' && !b.on && !b.caps.length);
+  // with hit points there, an attack that no turning on would allow lacks the world's combat (allowed.ts NEEDS)
+  const none = f?.at.mech?.blocked.some((b) => b.field === 'attack' && !b.on);
   return [
     none && f?.doc.hp !== undefined ? dim(WORDS.noFights) : null,
     <View key="adds" style={row}>

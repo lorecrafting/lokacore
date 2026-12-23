@@ -198,6 +198,8 @@ test("a menu's refused fields come back with the reason, and the halves partitio
   assert.deepEqual(blocked('npcs', ['daily_schedule'], { schedule: 1 }, { spawn_template: true }), [
     { field: 'daily_schedule', caps: [], needs: true }, // calendar.ex template_schedules
   ]);
+  const spawned = blocked('npcs', ['disposition'], {}, { spawn_template: true });
+  assert.deepEqual(spawned, [{ field: 'disposition', caps: [], needs: true }]); // standing.ex shapes
 });
 
 // Break: Add…'s Mechanics turning on the wrong capability, a stale version, one of several missing, or

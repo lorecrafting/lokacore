@@ -187,7 +187,8 @@ const KEYS: Record<string, string> = {
 };
 function personCaption(path: Step[], value?: unknown) {
   const last = path.at(-1);
-  // an hour stands beside its value (schedule.tsx), so is no part of the name
+  if (path[0] === 'daily_schedule' && path.length === 2) return `From ${last}: ${hourWords(value)}`; // in an area's one file
+  // the hour is over what is in it, so is no part of its name
   const own = path[0] === 'daily_schedule' ? [path[0], ...path.slice(2)] : path;
   const at = own.filter((s) => typeof s === 'string').join('.');
   if (typeof last === 'number') {

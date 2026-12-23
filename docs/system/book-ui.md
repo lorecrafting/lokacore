@@ -1250,7 +1250,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `[words](<its key>)`) are refused without a write, `needs a link to itself: put the words that name
     it in [brackets]` (the compiler would only warn, TOUCH_LINK_MISSING; loka-hcnlh.138).
     One its own file places also offers `Remove placement` (6.3a; removes where it starts). Last on the page: for a person
-    `＋ Add conversation` and, for each they lack, `＋ Add shop`, `＋ Add schedule` (from 6, where they start), `＋ Add combat` (hit points) and
+    `＋ Add conversation` and, for each they lack, `＋ Add shop`, `＋ Add schedule` (one hour, where they start; greyed with no room), `＋ Add combat` (hit points) and
     `＋ Add attitude`, each opening its part, none but the shop's for one that extends another; `Fields` (its `def:` sheet); the Delete foot.
   - **A quest's own page** (`quest.tsx`, `questwalk.tsx`, `questjournal.tsx`; slice 9). Every list, link and `New quests` opens
     it; its plain form is under `Fields`, and one kept in its area's one file has only that. At its head, one line says how
