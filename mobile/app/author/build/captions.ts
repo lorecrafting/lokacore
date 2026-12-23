@@ -115,6 +115,7 @@ const PERSON: Record<string, string> = {
   'disposition.hostile': 'Hostile if',
   'disposition.friendly': 'Friendly if',
   'disposition.engage': 'Words as they attack',
+  'disposition.attacks_on_arrival': 'Attacks when they walk in',
   'disposition.refuse': 'Words while hostile',
   'disposition.arrest': 'Arrests instead of attacking',
   'disposition.arrest.to': 'Room they are taken to',

@@ -143,8 +143,10 @@ export function engaging(doc: Obj): Obj {
   if (!d || doc.extends !== undefined) return doc;
   const fights = !!d.hostile && !!doc.attack && !d.arrest && doc.unattackable !== true;
   if (fights) return d.engage == null ? { ...doc, disposition: { ...d, engage: t() } } : doc;
-  const { engage, ...rest } = d;
-  return (engage as Obj | undefined)?.prose === '~' ? { ...doc, disposition: rest } : doc;
+  const { attacks_on_arrival: onArrival, ...calm } = d; // one who never attacks does not on arrival either
+  const { engage, ...rest } = calm;
+  if ((engage as Obj | undefined)?.prose === '~') return { ...doc, disposition: rest };
+  return onArrival ? { ...doc, disposition: calm } : doc;
 }
 
 /** `doc` with field `f` of definition `def` at its least value; undefined when present or the author must choose it. */

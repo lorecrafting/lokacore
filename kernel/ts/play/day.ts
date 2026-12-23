@@ -149,7 +149,7 @@ export function forecast(world: World): Forecast {
   const first = Math.floor(world.state.clock / hour) + 1;
   const out: Hour[] = [];
   let was: At = { w: world, view: gameView(world) };
-  // only the player starts a fight, never time alone; what comes of one is theirs to say
+  // what comes of a fight is the player's to say
   if (was.view.combat) return { hours: out, ends: { hour: first % hours, why: 'fight' } };
   for (let h = first; h < first + hours; h++) {
     const { decision, world: w } = passed(was.w, h * hour);
@@ -158,8 +158,10 @@ export function forecast(world: World): Forecast {
     if (decision.kind !== 'accepted' || moved)
       return { hours: out, ends: { hour: h % hours, why: moved ? 'moved' : 'refused' } };
     const told = (decision.narration ?? []).map((t) => worded(w, t));
-    const found = changes(was, now, told);
+    // a fight bars every exit: that is the fight's to say
+    const found = changes(was, now, told).filter((c) => c.kind !== 'exit' || !now.view.combat);
     if (found.length) out.push({ hour: h % hours, until: h * hour, changes: found });
+    if (now.view.combat) return { hours: out, ends: { hour: h % hours, why: 'fight' } };
     was = now;
   }
   return { hours: out };

@@ -35,7 +35,7 @@ export const WORDS = {
   exit: (direction: string, now: string) => `Exit ${direction}: ${now}`,
   sky: (words: string[]) => `Sky: ${words.join(', ')}`,
   ends: {
-    fight: (hour: string) => `There is a fight before ${hour}, so it stops there.`,
+    fight: (hour: string) => `There is a fight by ${hour}, so it stops there.`,
     moved: (hour: string) => `By ${hour} the player is somewhere else, so it stops there.`,
     refused: (hour: string) => `The player cannot wait until ${hour} as things are.`,
   },

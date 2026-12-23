@@ -60,3 +60,14 @@ New, none blocking:
 Evidence: 14 planted breaks, 11 caught; the others are the two of N5 and directions skipped in a `.cut` too, which has none. `project.test.ts` 16 of 16, `mobile/app/author/palette.test.ts` 11 of 11, `kernel/ts/test/palette.test.ts` 3 of 3, `find.test.ts` 8 of 8, `live.test.ts` 9 of 9; `bin/check_docs.exs` clean. Browser suites, the lint red controls and the live page not run.
 
 Final verdict: **APPROVED** (nits only), on hosted checks passing at this head.
+
+## Last look at `94da611d69327e05917d97b3e1a0c37523fdbca0`
+
+Only the change since the head above. It has no hosted run either when read.
+
+- **N4** fixed: the same search asked again keeps the chosen row; a test holds it. **N5** fixed: both missing tests are there. All three breaks planted again at this head, each caught.
+- **Remark, no change asked** `mobile/app/author/build/search.tsx:67`: the row is kept by its place, not by what it is. If the file change also adds or removes a row above it, the mark stands on its neighbour (read, not run). The mark shows which row Enter opens.
+
+Evidence: `project.test.ts` 16 of 16, `mobile/app/author/palette.test.ts` 11 of 11, `kernel/ts/test/palette.test.ts` 3 of 3. Browser suites and the live page not run.
+
+Final verdict: **APPROVE**, on hosted checks passing at this head.

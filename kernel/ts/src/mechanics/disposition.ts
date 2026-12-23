@@ -15,13 +15,15 @@ import {
   type NpcEntity,
 } from '../runtime/decision.ts';
 import { holds } from './policy.ts';
+import { level, resourceRef } from './resource.ts';
 import { living } from './death/shared.ts';
 import { attackable, engaged, encounterId, npcRef } from './combat/shared.ts';
 import { jobId } from './schedule/daily.ts';
 import { attacked } from './crow/behavior.ts';
 import { running } from './scene/shared.ts';
 import { activeStatuses, concealed, cureOps } from './status/shared.ts';
-import { separate } from './escort/shared.ts';
+import { escorting, mounted, separate } from './escort/shared.ts';
+import { key, target } from '../foundation/compose.ts';
 
 export type Disposition = 'hostile' | 'wary' | 'friendly';
 
@@ -49,7 +51,7 @@ type Actor = { readonly id: CommandId; readonly payload: { readonly actor_id: Ch
  * Attack opens one: the first round at now + the interval, no draw; the receipt says `engage`.
  * An NPC declaring `arrest` (toolbox row 35) instead moves the body to `arrest.to`, saying its
  * narration, with one entity_entered_room at `position`; nothing when `there` is `to` or
- * `arrests` is false (the caller's fall).
+ * `arrests` is false (the caller's fall). `only`: the NPCs that may (metBy), else any.
  */
 export function engage(
   world: World,
@@ -60,9 +62,10 @@ export function engage(
   steps: Steps,
   position: number,
   arrests = true,
+  only?: ReadonlySet<EntityId>,
 ): { ops: DeltaOp[]; narration: Text[]; events: Event<'entity_entered_room'>[] } {
   const actor = command.payload.actor_id;
-  const npc = hostileAt(world, actor, there, steps, arrests);
+  const npc = hostileAt(world, actor, there, steps, arrests, only);
   const d = npc && (world.entities[npc] as NpcEntity).disposition!;
   const to = d?.arrest && world.roomIds[refString(d.arrest.to)];
   const ops = to
@@ -90,6 +93,48 @@ export function engage(
   };
 }
 
+/** The NPCs `ops` brought from `prior` that declare `disposition.attacks_on_arrival`: not one who travels with the player
+ * (an escort, also as its bond ends; a ridden mount), nor one the player came to last. */
+export function attackers(prior: World, command: Actor, ops: readonly DeltaOp[]) {
+  const { actor_id } = command.payload;
+  const last = new Map(
+    ops.map((o, i) => [o.op === 'entity.transfer' ? o.entity_id : undefined, i]),
+  );
+  return [...last].flatMap(([id, at]) =>
+    id !== undefined &&
+    (prior.entities[id] as NpcEntity)?.disposition?.attacks_on_arrival &&
+    at > (last.get(bodyOf(prior, actor_id)) ?? -1) &&
+    !escorting(prior, id) &&
+    mounted(prior, actor_id) !== id
+      ? [id]
+      : [],
+  );
+}
+
+/**
+ * The encounter one of `came` (`attackers`) opens where the player is, `world` being the world after `ops`: as `engage`,
+ * but its first round is due an interval after the time passed. An op joins the writer group of an earlier write of
+ * what it writes (a cure, of a status this decision gave), as a target has one group (compose.ts).
+ */
+export function metBy(
+  world: World,
+  command: Actor,
+  came: readonly EntityId[],
+  ops: readonly DeltaOp[],
+  mint: Mint,
+  steps: Steps,
+  group: number,
+): { ops: DeltaOp[]; narration: Text[] } {
+  const body = bodyOf(world, command.payload.actor_id);
+  const there = body && world.state.containers[body];
+  if (!there || engaged(world, body) || !level(world, body, resourceRef(world, 'hp')))
+    return { ops: [], narration: [] };
+  const met = engage(world, command, body, there, mint, steps, 0, false, new Set(came));
+  const groups = new Map(met.ops.length ? ops.map((o) => [key(target(o)), o.writer_group]) : []);
+  const joined = (o: DeltaOp) => ({ ...o, writer_group: groups.get(key(target(o))) ?? group });
+  return { ops: met.ops.map(joined), narration: met.narration };
+}
+
 const arrived = (body: EntityId, there: EntityId, to: EntityId) =>
   ({
     op: 'entity.transfer',
@@ -112,6 +157,7 @@ function hostileAt(
   there: EntityId,
   steps: Steps,
   arrests: boolean,
+  only?: ReadonlySet<EntityId>,
 ) {
   if (world.rooms[there]?.sanctuary || running(world, actor)) return;
   const combat = !!world.cartridge.world?.combat;
@@ -120,6 +166,7 @@ function hostileAt(
       const npc = world.entities[id] as NpcEntity;
       return (
         world.state.containers[id] === there &&
+        (!only || only.has(id as EntityId)) &&
         ((combat &&
           attackable(world, actor, id as EntityId) &&
           npc.hp &&
