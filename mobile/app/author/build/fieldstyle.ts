@@ -40,3 +40,16 @@ export const GHOST = {
   borderStyle: 'dashed',
   paddingLeft: space.sm,
 } as const;
+/** A conversation's words: in the Book's face, as tall as they are; Enter saves, as in a line on the page. */
+export const spoken = (input: object) => ({
+  multiline: true,
+  rows: 1,
+  submitBehavior: 'blurAndSubmit' as const,
+  style: {
+    ...input,
+    ...type.body,
+    color: ink('fg'),
+    fieldSizing: 'content',
+    resize: 'none',
+  } as object,
+});

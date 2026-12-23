@@ -223,7 +223,19 @@ export const turnOn = (
   if (need && !need(doc, cart.world ?? {}, [])) return undefined;
   const caps = cart.requires?.capabilities ?? {};
   const missing = (OWNERS[`${kind}.${f}`]?.split(' ') ?? []).filter((o) => !Object.hasOwn(caps, o));
-  const rows = missing.map((o) => REGISTRY.find((c) => c.key === o));
-  if (!rows.length || !rows.every((c) => c)) return undefined;
+  return missing.length ? declaring(missing) : undefined;
+};
+/** The cartridge.json ops that declare `caps`, each at its registry version; none when one is not in the registry. */
+const declaring = (caps: string[]) => {
+  const rows = caps.map((o) => REGISTRY.find((c) => c.key === o));
+  if (!rows.every((c) => c)) return undefined;
   return rows.map((c) => ({ path: ['requires', 'capabilities', c!.key], value: c!.version }));
+};
+/** The writes that go before `value`, as its policy ops need them: cartridge.json's, or none. */
+export const declares = (
+  value: unknown,
+  cart: { doc: { requires?: { capabilities?: object } }; was: string },
+) => {
+  const ops = declaring(lacking(value, cart.doc.requires?.capabilities ?? {}));
+  return ops?.length ? [['cartridge.json', cart.was, ops] as [string, string, typeof ops]] : [];
 };

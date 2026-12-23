@@ -7,6 +7,7 @@ import { entered as typedIn, plain } from '../../../../kernel/ts/play/card.ts';
 import { least, moved, shapeOf, type Shape } from '../../../../kernel/ts/play/generic.ts';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink, inRow, ROW } from './build.ts';
+import { spoken } from './fieldstyle.ts';
 import { reveals } from './reveal.ts';
 import { row } from './roomedit.tsx';
 import { adds } from './mechanic.tsx';
@@ -118,7 +119,7 @@ export function block(
 ) {
   const key = id(at, path);
   const [s] = shapeOf(node, value, at.defs, at.seen);
-  const { told, name } = headed(at, path, s, value);
+  const { told, name, plain: said } = headed(at, path, s, value);
   const shut = (s.as === 'object' || s.as === 'array') && !head && told !== 'then'; // folds; a sentence never
   const flag = s.as === 'const' && removable; // an On/Off switch
   return (
@@ -141,7 +142,7 @@ export function block(
             )
           : null}
       </View>
-      {told ? null : note(about(at, node))}
+      {told || said ? null : note(about(at, node))}
       {flag || (shut && !opened.has(key)) ? null : drawn()}
     </View>
   );
@@ -286,9 +287,9 @@ function typed(at: At, path: Step[], s: Shape, value: unknown) {
       key={`${key} ${still(box, shown)}`} // new words, a new box: a native field keeps its own
       accessibilityLabel={String(path.at(-1))}
       defaultValue={drafts.get(key) ?? (shown === '~' ? '' : shown)} // reopened, it shows a draft not yet written
-      placeholder={shown === '~' ? `Unwritten: ${caption(path)}` : undefined} // ruling 9: typing replaces it
+      placeholder={shown === '~' ? `Unwritten: ${headed(at, path, s, value).name}` : undefined} // ruling 9: typing replaces it
       placeholderTextColor={ink('dim')}
-      style={INPUT}
+      {...(words && at.kind === 'dialogues' ? spoken(INPUT) : { style: INPUT })}
       selectTextOnFocus={number && !drafts.has(key)} // a number is replaced whole (audit F4.6); a draft brought back is not
       onChangeText={(t) => void drafts.set(key, t)}
       {...focusing(box, write)}

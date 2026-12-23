@@ -589,12 +589,12 @@ test("Add here's sheet is kept before its first write, for the reload; a refusal
   assert.deepEqual(back?.ids, [1], 'a reload cutting /change and its journal read keeps Undo');
 });
 
-// Breaks (loka-hcnlh.163): Add dialogue opening its sheet only once both writes answer, so the reload
-// the first write's compile can bring first restores the Person sheet without it; a refused /new
-// leaving open the sheet of a dialogue never made.
-test("Add dialogue's sheet is kept before its first write, for the reload; a refusal closes it", async () => {
+// Breaks (loka-hcnlh.163): a new conversation opened only once both writes answer, so the reload the first
+// write's compile can bring first shows the person's page without it; or a refused /new closing that page.
+test('a new conversation stands open on the page before its first write, for the reload', async () => {
   const { install, open } = await import('./build/Build.tsx');
   const { talk } = await import('./build/thing.tsx');
+  const { opened } = await import('./build/formwrite.ts');
   const s = store();
   keep(s, { on: true });
   Object.defineProperty(globalThis, 'localStorage', { value: s, configurable: true });
@@ -606,7 +606,8 @@ test("Add dialogue's sheet is kept before its first write, for the reload; a ref
     said: new Map(),
     redraw() {},
     api: async (path, sent) => {
-      if (path === '/new') reload = restored(s).sheets;
+      if (path === '/new')
+        reload = [...restored(s).sheets!, ...opened].filter((k) => /^(npc:|line )/.test(k));
       if (path === '/new' && refuse) return [400, 'no dialogue'];
       if (path === '/new') return [200, { id: 1, files: [`dialogues/${(sent as any).name}.json`] }];
       if (path === '/change') return [200, { id: 2 }];
@@ -615,12 +616,8 @@ test("Add dialogue's sheet is kept before its first write, for the reload; a ref
   });
   open('npc:smith');
   assert.equal(await talk('smith'), true, 'both writes landed');
-  assert.deepEqual(reload, ['npc:smith', 'def:dialogues/dialogue_1.json'], 'the reload keeps it');
+  assert.deepEqual(reload, ['npc:smith', 'line :dialogue/dialogue_1'], 'the reload keeps it');
   refuse = true;
   assert.equal(await talk('smith'), false);
-  assert.deepEqual(
-    restored(s).sheets,
-    ['npc:smith', 'def:dialogues/dialogue_1.json'],
-    'refused: closed',
-  );
+  assert.deepEqual(restored(s).sheets, ['npc:smith'], 'refused: their page stays');
 });

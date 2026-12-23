@@ -5,7 +5,7 @@ import { Text } from 'react-native';
 import { sentences } from '../../../../kernel/ts/play/why_words.ts';
 import { choiceLabel, rows } from '../../../../kernel/ts/play/scene_choice.ts';
 import type { Game } from './seeas.tsx';
-import { id, opened, type At as Form } from './formwrite.ts';
+import { toLine } from './conversation.tsx';
 import { known, pen } from './room.tsx';
 import { ed, io, run } from './roomedit.tsx';
 import { ink } from './build.ts';
@@ -20,44 +20,34 @@ export const WORDS = {
   offered: (when: string) => `Offered when: ${when} · repeats `,
   policy: 'when it is offered',
   always: 'always',
-  choice: '＋ Add choice',
+  choice: '＋ Add answer',
   line: '＋ Add line',
 };
 const LABEL = /^dialogue\.(\w+)\.choices\.(\w+)\.label$/;
 type Opens = (id: string) => void;
 
-/** Dialogue `d`'s ref (the canon's key), as choices.tsx `linked` finds it, and its source file. */
+/** Dialogue `d`'s ref (the canon's key), and its source file. */
 const refOf = (d: string) => known.nodes.find((n) => n.ref.endsWith(`:dialogue/${d}`))?.ref ?? '';
 const fileOf = (d: string) => known.files[refOf(d)] as string | undefined;
 
-/** Opens `file`'s sheet with the folds on `path` open and every other choice folded. */
-function sheetAt(file: string, open: Opens, path: string[]) {
-  const at = { file } as Form;
-  for (const k of [...opened]) if (k.startsWith(`${file}:["choices",`)) opened.delete(k);
-  path.forEach((_, i) => opened.add(id(at, path.slice(0, i + 1))));
-  open(`def:${file}`);
-}
-
-/** The icon row of choice label `key` (words, when, does, goes): lit when the choice has it. A
- * `.scene` choice has words only: the def sheet draws JSON. */
-export function icons(g: Game | undefined, open: Opens, key: string, words: () => void) {
+/** The icon row of choice label `key` (words, when, does, goes): lit when the choice has it; each but words opens
+ * the answer on the person's page. A `.scene` choice has words only. */
+export function icons(g: Game | undefined, key: string, words: () => void) {
   const [, d, c] = LABEL.exec(key) ?? [];
   const file = d && fileOf(d);
   const choice = g?.canon().dialogues?.[refOf(d)]?.choices?.[c] as
     Record<string, unknown> | undefined;
   const has = (f: string) => choice?.[f] !== undefined;
-  // the choice's own field when it has one, else its Add… menu
-  const at = (f: string) => (has(f) ? ['choices', c, f] : ['choices', c, '+']);
-  const goes = has('then_failed') && !has('then') ? 'then_failed' : 'then'; // `then` is always drawn
+  const there = () => toLine(refOf(d!), c);
   const json = file && !file.endsWith('.scene');
   return [
     <Text key="row">{'\n'}</Text>,
     pen(WORDS.words, words, '✎ words', true),
     ...(json
       ? [
-          pen(WORDS.when, () => sheetAt(file, open, at('policy')), '  ◇ when', has('policy')),
-          pen(WORDS.does, () => sheetAt(file, open, at('steps')), '  ↦ does', has('steps')),
-          pen(WORDS.goes, () => sheetAt(file, open, ['choices', c, goes]), '  → goes', has(goes)),
+          pen(WORDS.when, there, '  ◇ when', has('policy')),
+          pen(WORDS.does, there, '  ↦ does', has('steps')),
+          pen(WORDS.goes, there, '  → goes', has('then') || has('then_failed')),
         ]
       : []),
   ];
@@ -80,7 +70,7 @@ export async function sceneLine(key: string) {
 
 /** The header line under the person's title while their talk waits: when it is offered, then
  * Add choice, and for a `.scene` Add line. */
-export function header(g: Game | undefined, open: Opens) {
+export function header(g: Game | undefined) {
   const [, d] =
     /^dialogue\.(\w+)\.prompt$/.exec(g?.game?.view().view.choice?.prompt.key ?? '') ?? [];
   const file = d && fileOf(d);
@@ -97,13 +87,9 @@ export function header(g: Game | undefined, open: Opens) {
     <Text key="when" style={{ ...type.small, color: ink('dim') }}>
       {WORDS.offered(when)}
     </Text>,
-    pen(WORDS.policy, () => sheetAt(file, open, ['policy']), '⚙→'),
+    pen(WORDS.policy, () => toLine(refOf(d)), '⚙→'),
     <Text key="choice">{'\n'}</Text>, // the acts start at the title's left edge
-    pen(
-      WORDS.choice,
-      () => (scene ? addTo(file, 'choice') : sheetAt(file, open, ['choices'])),
-      WORDS.choice,
-    ),
+    pen(WORDS.choice, () => (scene ? addTo(file, 'choice') : toLine(refOf(d))), WORDS.choice),
     ...(scene
       ? [<Text key="line">{'\n'}</Text>, pen(WORDS.line, () => addTo(file, 'words'), WORDS.line)]
       : []),
@@ -113,7 +99,7 @@ export function header(g: Game | undefined, open: Opens) {
 /** A person's or item's pencil (thing.tsx) and, while their talk waits, the header line under the
  * title: found by the waiting prompt, not the title's words ("The cook" is not the name "cook"). */
 export function titled(g: Game | undefined, open: Opens, key?: string) {
-  const [pen, talk] = [thingPen(key, open), header(g, open)];
+  const [pen, talk] = [thingPen(key, open), header(g)];
   return pen && talk ? (
     <>
       {pen}
