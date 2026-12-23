@@ -8,6 +8,7 @@ import { nodeOf } from '../../../../kernel/ts/play/keys.ts';
 import REGISTRY from '../../../../kernel/ts/play/registry.json' with { type: 'json' };
 import { worldFile } from '../../../../kernel/ts/play/world_card.ts';
 import CAPS from '../../../../protocol/capability_registry.json' with { type: 'json' };
+import { fileName } from './refs.ts';
 import { known } from './room.tsx';
 import { ed, refusal, row, run } from './roomedit.tsx';
 import { act } from './sheet.tsx';
@@ -18,7 +19,15 @@ export const WORDS = {
   all: 'All modules…',
   fewer: 'Fewer modules',
 };
-const FILES = ['cartridge.json', 'facts.json', 'resources.json', 'attributes.json', 'text.json']; // guard.ts ROOTS, the map's layout aside; the /story names none
+// guard.ts ROOTS, the map's layout aside, by what they hold; the /story names none
+const FILES = {
+  'cartridge.json': 'World settings',
+  'facts.json': 'Facts',
+  'resources.json': 'Resources',
+  'attributes.json': 'Attributes',
+  'text.json': 'Text',
+};
+const name = (file: string) => fileName(file, known.files, known.story, known.rooms);
 type Read = (file: string) => { doc: unknown; was: string } | undefined;
 type Cart = { requires?: { capabilities?: object } };
 let all = false; // All modules… open
@@ -52,13 +61,15 @@ export function worldRows(read: Read) {
   return [
     refusal(),
     <View key="files" style={row}>
-      {FILES.filter((f) => read(f)).map((f) => act(f, () => known.open(`def:${f}`)))}
+      {Object.entries(FILES)
+        .filter(([f]) => read(f))
+        .map(([f, name]) => act(name, () => known.open(`def:${f}`), undefined, f))}
     </View>,
     <View key="world" style={row}>
       {[...new Set(Object.values(known.files))]
         .filter((f) => worldFile(f) && !worldFile(f, true))
         .sort()
-        .map((f) => act(f, () => known.open(`def:${f}`)))}
+        .map((f) => act(name(f), () => known.open(`def:${f}`), undefined, f))}
     </View>,
     <View key="caps" style={row}>
       {cart && modules(cart)}

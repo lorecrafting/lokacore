@@ -12,15 +12,16 @@ const authorSeam: {
   line?: (p: Props) => Props;
   ways?: (map: ReactNode) => ReactNode | undefined;
   after?: (id: string) => ReactNode;
-  under?: () => ReactNode;
+  under?: (ids?: string[]) => ReactNode;
   still?: (pressed: unknown) => boolean;
 } = {};
 export { authorSeam };
 /** The footer's small map with what the builder draws around it; undefined in play and in a release. */
 export const aroundMap = (map: ReactNode) => authorSeam.ways?.(map);
-/** What the builder draws after the name of entity `id` in the page's list, and under that list; as above. */
+/** What the builder draws after the name of entity `id` in the page's list, under the sentence that names `ids`, and
+ * under that list; as above. */
 export const afterName = (id: string) => authorSeam.after?.(id);
-export const underList = () => authorSeam.under?.();
+export const underList = (ids?: string[]) => authorSeam.under?.(ids);
 /** A press on what the builder draws on the page: its page does not follow its end for it. */
 export const staysPut = (pressed: unknown) => !!authorSeam.still?.(pressed);
 // The owner's `~` (words still to write) as a word of its own: never shown, in play or Build (ruling 9,

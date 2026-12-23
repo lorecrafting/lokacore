@@ -11,9 +11,11 @@ import type { Hooks } from './field.tsx';
 import type { Ghost } from '../../../../kernel/ts/play/ghosts.ts';
 import { ghostRows } from './seeas.tsx';
 import { act, sheets } from './sheet.tsx';
+import { CONTROL } from './pane.tsx';
+import { note } from './note.tsx';
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
 import { doc, referrers } from './thing.tsx'; // a cycle: read at render time only
-import { exitActs } from './exits.tsx';
+import { barred, exitActs } from './exits.tsx';
 import { foot, grows, inRow, refusal, row, wire, type Node, type Template } from './roomedit.tsx';
 import { joinTo, moveTo } from './roomfields.tsx';
 
@@ -192,6 +194,14 @@ const INLINE = {
 } as const; // mutate-skip: layout
 
 let last: { ref: string; first?: ReactNode[] | null } | undefined; // the fields last drawn, and whose
+// Every exit's acts stand under the last's: its name has a column, and on a phone gives way (to two lines) before they do.
+const WAY = { ...CONTROL, flexBasis: '45%', flexShrink: 1 } as const; // mutate-skip: layout
+const ACTS = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  maxWidth: '70%', // mutate-skip: layout; the four fit a phone's, and why one is greyed, which is long, wraps in it
+  columnGap: space.sm,
+} as const;
 /** The Room sheet: a refusal, its summary, its exits with their actions, `＋`, Move and Delete. */
 sheets.room = {
   file: (key) => find(key)?.file,
@@ -216,11 +226,12 @@ sheets.room = {
       ...r.exits.map((e) => {
         const to = find(e.to);
         return (
-          <View key={e.dir} style={row}>
-            <Text style={{ ...inRow, minHeight: ROW }}>
-              {`${e.dir} → ${to ? named(to) : e.to}`}
-            </Text>
-            {exitActs(r, e.dir, known.rooms, known.nodes)}
+          <View key={e.dir} style={{ ...row, flexWrap: 'nowrap' }}>
+            <View style={WAY}>
+              <Text style={inRow}>{`${e.dir} → ${to ? named(to) : e.to}`}</Text>
+              {note(barred(r, e.dir, known.rooms))}
+            </View>
+            <View style={ACTS}>{exitActs(r, e.dir, known.rooms, known.nodes)}</View>
           </View>
         );
       }),

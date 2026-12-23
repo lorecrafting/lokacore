@@ -41,13 +41,15 @@ closed and took its room by its own rule. So the page being written moved each t
 This is the design the owner had already agreed ([What opens where, Desktop](build-open-page.md)), moved ahead of its turn (it was
 slice 18), as each later slice would else be drawn for a frame about to go.
 
-## What the frame does not fix
+## Inside the panels
 
-The walk also found faults inside the panels. They come next, as one change:
+The walk also found faults inside the panels. Fixed next, as one small change (loka-hcnlh.184.26):
 
-- Project's Contents is one list of every definition, and Story ends in hundreds of unplaced keys: fold each group, with its count.
-- World names its rows by file (`attributes.json`); they need names.
-- A person opened from the room's page opens at the foot of the list, not under their own line.
-- A Room sheet's exits stand off the line of their buttons, and its description is cut to one line.
-- `The words for its name.` under `Name` says nothing.
-- Tools shows the compile's timing as a sum, in milliseconds.
+- Contents listed every definition, 58 rooms first: a kind with more than eight files is shut under its count, `All 58 rooms`.
+- World named its rows by file (`attributes.json`): they have names.
+- A person opened from the room's page opened at the foot of the list: they open under the sentence that names them.
+- A Room sheet's exits stood off the line of their acts.
+- `The words for its name.` under `Name` said nothing: a note that only repeats its field is not drawn.
+
+Left to the slice that replaces the panel: Story's hundreds of unplaced keys (10), the Room sheet's description on one
+line (7), and the compile's timing in Tools (8).

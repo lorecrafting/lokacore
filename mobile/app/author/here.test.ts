@@ -135,6 +135,25 @@ test('a pencil opens its person or item in place, one at a time with the exits',
   assert.deepEqual(labels(), ['Add a person or item']);
 });
 
+// Breaks: what is open drawn at the foot of the list, away from the words it was opened from, or there as well; or one
+// the page does not name (just made, or hidden now) drawn nowhere.
+test('what is open stands under the sentence that names it, else over Add', () => {
+  entities = [
+    { id: 'e1', name: 'Hen' },
+    { id: 'e2', name: 'Cup' },
+  ];
+  const open = (ids?: string[]) =>
+    nodes(under(ids)).filter((n) => n.props?.testID === 'loka-open').length;
+  const at = () => [open(['e1']), open(['e2']), open()];
+  assert.deepEqual(at(), [0, 0, 0]);
+  pencil('e2');
+  assert.deepEqual(at(), [0, 1, 0]);
+  pencil('e1');
+  assert.deepEqual(at(), [1, 0, 0]);
+  entities = [];
+  assert.deepEqual([open(['e1']), open()], [0, 1], 'gone, its name still fading');
+});
+
 // Breaks: a pencil on what no file here makes: the player, or a thing the compiled game lacks.
 test('only what the story defines has a pencil', () => {
   assert.deepEqual(

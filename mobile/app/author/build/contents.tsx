@@ -10,6 +10,7 @@ import { space, type } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
+import { opened, toggle } from './formwrite.ts';
 import { fileName } from './refs.ts';
 import { known } from './room.tsx';
 import { inRow, io, refusal, row, run } from './roomedit.tsx';
@@ -27,6 +28,7 @@ const WORDS = {
   new: (kind: string) => `New ${kind}`,
   more: (n: number) => `More kinds (${n})`,
   fewer: 'Fewer kinds',
+  all: (n: number, kind: string) => `All ${n} ${kind}`, // a long list, shut until pressed
   // placeholder: the owner writes these words
   go: (room: string) => `Go to ${room}`,
   there: 'Go there',
@@ -148,8 +150,18 @@ const kinds = () => {
     ...(more ? empty.flatMap(kindRows) : []),
   ];
 };
+const SHORT = 8; // a list no longer than this is always open. mutate-skip: uncalibrated design value
+const long = (kind: string) => `long ${kind}`; // a longer one's key while open, kept over a reload
 const roomsIn = (file: string) => known.rooms.filter((r) => r.file === file); // play from here
 const name = (file: string) => fileName(file, known.files, known.story, known.rooms);
+/** `kind`'s files, unless there are many and it is shut: a place on a row of its own, with the way there; anything
+ * else beside its like. */
+const listed = (kind: string, its = filesOf(kind)) =>
+  its.length > SHORT && !opened.has(long(kind))
+    ? []
+    : its.some((f) => roomsIn(f).length)
+      ? its.map((f) => [f])
+      : [its];
 const kindRows = (kind: string) => [
   <View key={kind} style={row}>
     {NAMED.includes(kind) ? (
@@ -162,12 +174,15 @@ const kindRows = (kind: string) => [
       />
     ) : null}
     {act(WORDS.new(kind), () => void made(kind))}
+    {filesOf(kind).length > SHORT &&
+      act(
+        WORDS.all(filesOf(kind).length, kind),
+        () => toggle(long(kind)),
+        opened.has(long(kind)),
+        `all ${kind}`,
+      )}
   </View>,
-  // a place on a row of its own, with the way there; anything else beside its like
-  ...(filesOf(kind).some((f) => roomsIn(f).length)
-    ? filesOf(kind).map((f) => [f])
-    : [filesOf(kind)]
-  ).map((files) => (
+  ...listed(kind).map((files) => (
     <View key={`${kind}/ ${files[0]}`} style={row}>
       {files.flatMap((f) => [
         act(name(f), () => known.open(`def:${f}`), undefined, f),

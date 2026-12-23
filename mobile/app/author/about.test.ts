@@ -86,6 +86,17 @@ test("Add…'s Mechanics options show their field's description", async () => {
   }
 });
 
+// Break: `The words for its name.` drawn again under every `Name`, or a description that says more hidden with it.
+test('a description that only repeats its field is not drawn', async () => {
+  const s = await opened('reactions/hum.json', { on: { event: 'clock_hour' }, cooldown: 5 });
+  const said = (list: any[]) => list.map(words).join('|');
+  const more = defs['source.ReactionRule'].properties.cooldown.description;
+  assert.ok(said(s.shown()).includes(more), said(s.shown()));
+  const t = await opened('items/drum.json', { name: 'drum' });
+  const same = defs['source.ItemDefinition'].properties.name.description;
+  assert.ok(same && !said(t.shown()).includes(same), same);
+});
+
 // Break: a nested Add… menu (an object field's absent fields) shows bare names, or a field's own words
 // beside its `$ref` (resource's, a DefinitionRef) give way to the definition's.
 test("an Add… option shows its field's description", async () => {

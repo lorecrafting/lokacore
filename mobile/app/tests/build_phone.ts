@@ -202,6 +202,8 @@ test(
     for (let i = 0; i < 2; i++) {
       await line.scrollIntoViewIfNeeded();
       const was = await line.boundingBox();
+      const next = await p.getByRole('button', { name: 'Edit loaf' }).boundingBox();
+      assert.ok(was!.y < next!.y, 'he stands open under his own line, over the next');
       await line.click();
       const part = sheet(p).getByRole('button', place);
       await part.waitFor();

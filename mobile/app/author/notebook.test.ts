@@ -335,3 +335,30 @@ test("a definition sheet's foot names its file", async () => {
   await import('./build/generic.tsx');
   assert.equal(sheets.def.file?.('rooms/hall.json'), 'rooms/hall.json');
 });
+
+// Breaks: a long kind's files all listed (audit 2026-12-22: 58 rooms, 10,000 px on a phone), a short one's hidden, or
+// the long one not opening, or not shutting again.
+test('a kind with more than eight files is shut under its count', async () => {
+  const { sheets } = await import('./build/sheet.tsx');
+  await import('./build/contents.tsx');
+  const { opened: formOpen } = await import('./build/formwrite.ts');
+  const { press } = await opened({});
+  known.files = Object.fromEntries(
+    [...'abcdefghi'].map((k) => [`s:reaction/${k}`, `reactions/${k}.json`]),
+  );
+  const draw = () => sheets.contents.body('');
+  const listed = () =>
+    nodes(draw()).filter((n) => n.props?.onPress && String(n.key).startsWith('reactions/')).length;
+  await press(draw, 'Contents');
+  assert.equal(listed(), 0);
+  await press(draw, 'All 9 reactions');
+  assert.equal(listed(), 9);
+  assert.ok(
+    formOpen.has('long reactions'),
+    'kept over the reload an edit brings, as the folds are',
+  );
+  await press(draw, 'All 9 reactions');
+  assert.equal(listed(), 0);
+  delete known.files['s:reaction/i'];
+  assert.equal(listed(), 8);
+});

@@ -205,9 +205,9 @@ test('Turn on commerce: one op at requires.capabilities.commerce, then npcs.shop
   assert.deepEqual(
     c
       .shown()
-      .filter((x) => /\.json$/.test(words(x)) && x.props?.onPress)
+      .filter((x) => /\.json$/.test(String(x.key)) && x.props?.onPress)
       .map(words),
-    ['cartridge.json', 'facts.json', 'resources.json'], // the root files that read, in order
+    ['World settings', 'Facts', 'Resources'], // the root files that read, in order
   );
   sent();
   await c.press('on commerce');
@@ -355,11 +355,15 @@ test('the World tab lists the world files; each sheet writes cap 3, fare 5 and o
   assert.deepEqual(
     c
       .shown()
-      .filter((x) => /\//.test(words(x)) && x.props?.onPress)
-      .map(words),
-    ['barriers/b.json', 'populations/p.json', 'transports/t.json'], // not npcs/n.json
+      .filter((x) => /\/.*json$/.test(String(x.key)) && x.props?.onPress)
+      .map((x) => [x.key, words(x)]),
+    [
+      ['barriers/b.json', 'b'],
+      ['populations/p.json', 'p'],
+      ['transports/t.json', 't'],
+    ], // by name, not npcs/n.json
   );
-  await c.press('populations/p.json');
+  await c.press('p');
   assert.deepEqual(opens, ['def:populations/p.json']);
   sent();
   const type = async (file: string, was: string, t: string) => {

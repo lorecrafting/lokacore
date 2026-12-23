@@ -1,6 +1,6 @@
 // The room's people and items as sentences, and who just came or is going (book-ui.md, Page life).
 import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react';
-import { afterName, Text } from './Text.tsx';
+import { afterName, Text, underList } from './Text.tsx';
 import type { GameView } from '../../packages/game-view/session.ts';
 import { victimWords } from '../../packages/game-view/line_words.ts';
 import { COUNT } from './labels.ts';
@@ -74,10 +74,14 @@ export function Here(p: {
 }) {
   const npcs = usePeople(p.view);
   const items = p.view.entities.filter((e) => e.kind !== 'npc');
-  return [
-    npcs.group.length > 0 && <Present key="npcs" {...npcs} text={p.text} open={p.open} />,
-    items.length > 0 && <Present key="items" group={items} text={p.text} open={p.open} />,
-  ];
+  const said = (key: string, g: Pick<Group, 'group' | 'came' | 'going'>) =>
+    g.group.length > 0 && (
+      <Fragment key={key}>
+        <Present {...g} text={p.text} open={p.open} />
+        {underList(g.group.map((e) => e.id))}
+      </Fragment>
+    );
+  return [said('npcs', npcs), said('items', { group: items })];
 }
 
 // One group as one sentence of inline name links (owner, mvl9864n2qi8, mvl9q99wzm29). With name

@@ -1,6 +1,6 @@
 // People and things open in place (docs/design/build-open-page.md, The page; slice 4): in Build each name in
-// the page's list has a pencil, and under the list stands what it opened: the name and look to write, a line
-// for each part, each opening the own page (thing.tsx) there. Then the room's Add. One stands open (one.ts).
+// the page's list has a pencil, and under its sentence stands what it opened: the name and look to write, a line
+// for each part, each opening the own page (thing.tsx) there. Under the list, the room's Add. One stands open (one.ts).
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { space, type } from '../../book/tokens.ts';
@@ -43,20 +43,21 @@ function spawnedAs(id: string) {
   return name && made.length === 1 ? made[0][0] : undefined;
 }
 
-/** The pencil after the name of entity `id`; none after what no file here defines (another player). */
-export function after(id: string): ReactNode {
-  const room = known.here();
+/** What entity `id` is, `npc:<key>` or `item:<key>`; none for what no file here defines (another player). */
+function madeFrom(id: string) {
   const ids = given?.game.entityIds() ?? {};
   const ref = Object.keys(ids).find((r) => ids[r] === id) ?? spawnedAs(id);
-  const [, thing] = /:((?:npc|item)\/\w+)$/.exec(ref ?? '') ?? [];
-  if (!room || !thing) return undefined;
-  const one = `${room}:${thing.replace('/', ':')}`;
-  const [kind, key] = thing.split('/') as [Kind, string];
-  return compiledOf(kind, key)
-    ? pen(editing(key), () => turn(one), undefined, opened() === one, opened() === one)
-    : undefined;
+  const [, kind, key] = /:(npc|item)\/(\w+)$/.exec(ref ?? '') ?? [];
+  return kind && compiledOf(kind as Kind, key!) ? `${kind}:${key}` : undefined;
 }
 
+/** The pencil after the name of entity `id`, when a file here defines it. */
+export function after(id: string): ReactNode {
+  const [room, thing] = [known.here(), madeFrom(id)];
+  if (!room || !thing) return undefined;
+  const one = `${room}:${thing}`;
+  return pen(editing(thing.split(':')[1]!), () => turn(one), undefined, opened() === one, opened() === one); // prettier-ignore
+}
 const TALL = 'loka-build-way-tall'; // the open block's id and height, stored: see `block`
 const tall = (): [string?, number?] => JSON.parse(sessionStorage.getItem(TALL) ?? '[]');
 /** What stands open, `late` while its words are read: on a reload it keeps the room it had, so
@@ -141,16 +142,23 @@ function adds(room: string) {
 export const still = (el: unknown) =>
   !!(el as Element | null)?.closest?.('[data-testid=loka-pen], [data-testid=loka-here]');
 
-/** Under the page's list: what is open there, and the room's Add. */
-export function under(): ReactNode {
+/** Under the sentence that names `ids`, the one of them that is open; under the page's list, one the page does not
+ * name (hidden now, or just made), and the room's Add. */
+export function under(ids?: string[]): ReactNode {
   const room = known.here();
   if (!room) return undefined;
+  const open = openIn(room);
+  const [kind, key] = open.split(':');
+  const it = kind === 'npc' || kind === 'item' ? () => thing(kind, key!) : undefined;
+  const present = it && given?.game.view().view?.entities; // not one still fading as it leaves
+  const at = present?.find((e) => madeFrom(e.id) === open)?.id;
+  if (ids) return at && ids.includes(at) ? <View {...HERE}>{it!()}</View> : undefined;
   held(); // read before Add opens: its templates come with it
-  const [kind, key] = openIn(room).split(':');
   return (
-    <View testID="loka-here" style={{ marginHorizontal: -space.md /* mutate-skip: layout */ }}>
-      {kind === 'npc' || kind === 'item' ? thing(kind, key) : kind === 'add' && adds(room)}
+    <View {...HERE}>
+      {it ? !at && it() : kind === 'add' && adds(room)}
       <View style={row}>{act(WORDS.add, () => turn(`${room}:add`), kind === 'add')}</View>
     </View>
   );
 }
+const HERE = { testID: 'loka-here', style: { marginHorizontal: -space.md } }; // mutate-skip: layout

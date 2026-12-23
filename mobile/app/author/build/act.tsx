@@ -87,7 +87,7 @@ export const tabbed = (
   key = label,
 ) => act(label, run, expanded, key, selected, undefined, 'tab');
 
-/** A control that cannot act yet, dim with why; pressable only given `run` (a greyed Mechanics row of Add… turns one on). */
+/** A control that cannot act yet, dim with why ('' where it is said beside it); pressable only given `run` (a greyed Mechanics row of Add… turns one on). */
 export const greyed = (
   label: string,
   why: string,
@@ -105,7 +105,7 @@ export const greyed = (
     style={CONTROL}
   >
     <Text style={{ ...type.small, color: ink('dim') }}>{label}</Text>
-    <Text style={{ ...type.label, color: ink(run ? 'fg' : 'dim') }}>{why}</Text>
+    {why ? <Text style={{ ...type.label, color: ink(run ? 'fg' : 'dim') }}>{why}</Text> : null}
     {note(about)}
   </Pressable>
 );

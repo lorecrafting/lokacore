@@ -209,9 +209,15 @@ test('beside the page the focus is never left on something gone', async () => {
   open('add');
   back();
   assert.deepEqual(at.splice(0), ['Map']);
+  active(thing('More…', false)); // of Add, gone as Project opens
+  open('contents');
+  await settle();
+  assert.deepEqual(at.splice(0), ['Project']);
   active(thing('tab'));
+  press(drawn(), 'Map');
   press(drawn(), 'Project');
   press(drawn(), 'Project');
+  await settle();
   assert.deepEqual([at.splice(0), restored(localStorage).sheets], [[], ['contents']]);
   for (const [gone, to] of [
     [true, ['Project']],
