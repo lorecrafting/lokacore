@@ -4,7 +4,7 @@
 // kgd.70)).
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -41,6 +41,13 @@ try {
     n.shop = { resource: 'pennies', offers: [{ item: 'stone', buy: 5, sell: 2 }] };
     Object.assign(n.shop, { bought: 'shop.bought', sold: 'shop.sold' });
   });
+  // and a rule pays coin for the knife: a purse moves on a receipt whose price is nothing
+  mkdirSync(join(src, 'reactions'), { recursive: true });
+  const paid = {
+    on: { event: 'fact_changed', fact: 'traded_knife' },
+    steps: [{ op: 'resource.adjust', resource: 'pennies', by: 1 }],
+  };
+  writeFileSync(join(src, 'reactions/paid.json'), JSON.stringify(paid));
   execFileSync('mix', ['loka.compile', src, file], { cwd: root, stdio: 'pipe' });
   artifact = JSON.parse(readFileSync(file, 'utf8'));
 } finally {
@@ -74,7 +81,7 @@ const truth = (w: World) => [
 ];
 
 // Breaks: save recovery rejects the barter's output transfer out of a room, or commerceSave expects
-// a payment pair from the price-0 barter (either makes cold reopen save_corrupt), the receipt not replayed (a retry is refused order_open), or the gift's pair fact
+// a payment pair from the price-0 barter, a rule's coin on it or none (either makes cold reopen save_corrupt), the receipt not replayed (a retry is refused order_open), or the gift's pair fact
 // not saved.
 test('a gift and a barter survive cold reopen; the barter retry replays', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'loka-gift-saves-'));
