@@ -1185,6 +1185,11 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     rule that waits for someone to enter this room and `Add action` an action here, both in the room's area, unwritten, and
     open it. Any other thing's own page, and a door's, status's or fact's `def:` sheet, lists its own rules the same way
     under `Rules`, and what restocks it: under `Restock` on its own page, as `Restock:` lines there on a sheet. A rule that changes the game and tells the player nothing says so on its sheet, with `Quiet`, which marks it as meant.
+  - **Day forecast** (`day.tsx`, [`day.ts`](../../kernel/ts/play/day.ts); slice 16). One line under what happens here, shut until pressed, in the room the
+    player is in: the hours of the next day when something they see or hear changes, headed `If nothing is changed and the player waits here.` Pressing an hour advances the playtest to it. An hour holds who
+    comes in and who leaves, and for where (`Tam: leaves for The Mill`; several of a spawn once, with how many), the sky, the room's words when they change, and
+    what the player is told; a person's line opens their page. The engine plays the day an hour at a time on a world of its own, so chance falls as it
+    would in this playtest, which is not touched. It stops, saying so, at a fight, when the player is taken elsewhere, or when they cannot wait. It is played when opened, and again once the game moves on.
   - **An area's page** (`area.tsx`; slice 7). Its rooms, its rules (one of every room listed once), its people, items and
     quests; names stand beside each other, folded past twelve. Its `Add rule` makes a rule that every room of the area runs.
   - **Edits on a room's page.** One runs at a time; a press while one runs does nothing. Each holds compiles

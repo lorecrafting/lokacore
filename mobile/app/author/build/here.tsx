@@ -8,6 +8,7 @@ import { space, type } from '../../book/tokens.ts';
 import { ink, standing } from './build.ts';
 import { given } from './given.ts';
 import { openIn, opened, opens, turn } from './one.ts';
+import { day } from './day.tsx';
 import { about } from './about.tsx';
 import { happens } from './homes.tsx';
 import { find, held, known } from './known.ts';
@@ -163,7 +164,7 @@ export function under(ids?: string[]): ReactNode {
     <View {...HERE}>
       {it ? !at && it() : kind === 'add' && adds(room)}
       <View style={row}>{act(WORDS.add, () => turn(`${room}:add`), kind === 'add')}</View>
-      {r && [happens(r), about(r)]}
+      {r && [happens(r), day(r), about(r)]}
     </View>
   );
 }

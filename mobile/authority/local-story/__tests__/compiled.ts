@@ -25,3 +25,6 @@ export function compiled(dir: string) {
 
 /** The author server's /story map of a source cartridge (Build map tests). */
 export const storyMap = (dir: string) => story(join(root, dir), compiled(dir), []).map;
+
+/** A fresh showcase world, and a ref in it, for the app's tests of what reads one (day.test.ts). */
+export { fresh, ref } from '../../../../kernel/ts/test/showcase_fixture.ts';
