@@ -50,7 +50,7 @@ const START = 'loka.editor.start'; // the pinned start checkpoint's storage key
 export type Hooks = {
   game: () =>
     | ({
-        place: () => { steps: Step[]; refused?: number };
+        place: () => { steps: Step[]; stopped?: boolean };
         loaded: Loaded; // this Book's artifact and load time, for a structural edit's timing
         jump: (steps: Step[]) => void;
         undoStep: () => void;
@@ -145,8 +145,8 @@ export function until({ at }: Pick<Cut, 'at'>, time: number, c?: Calendar) {
 /** Time, which only goes on: an hour, to each part of the day, or some minutes; and the last step taken back. */
 function timeRows(game: Game | undefined) {
   const at = game?.place();
-  // a replay that stopped partway: its last step was never played, so none is taken back (the strip offers the rest)
-  const whole = !!at?.steps.length && at.refused === undefined;
+  // a replay that stopped partway: its last step was never played, so none is taken back (a refused one the strip offers to discard)
+  const whole = !!at?.steps.length && !at.stopped;
   const [c, time, minutes] = [calendar(), clock()?.time, Number(typed.minutes)];
   const go = (n: number) => () => tell(game!.advance(n));
   return [

@@ -226,6 +226,18 @@ test('an accepted cheat under an old stop note says nothing', () => {
   stored.clear();
 });
 
+// Break (review S1): a replay stopped by a fault, which names no step to discard, still offering Undo step.
+test('a replay stopped without a refused step is still stopped', () => {
+  for (const stopped of [{ hash: 'h', note: 'Place: a fault' }, undefined]) {
+    stored.clear();
+    stored.set('loka-place', JSON.stringify({ hash: 'h', steps: [], stopped }));
+    const { hooks } = panel();
+    // the page's own path is at `h`, so only a stop recorded for it stands
+    assert.equal(hooks.place().stopped, !!stopped);
+  }
+  stored.clear();
+});
+
 // Break: the tab's minutes reach the clock as ms, as hours, or unscaled by the cartridge's rate.
 test('Advance 90 minutes at rate 1 moves the dev clock 5,400,000 ms', () => {
   const { context } = panel();
@@ -364,6 +376,11 @@ test('Set level is there only in a world with levels', () => {
     typeIn('level', level);
     assert.equal(!off('Set level'), on, level);
   }
+  typeIn('attribute', 'might');
+  typeIn('points', 'abc'); // Break (review N7): its points sent as NaN
+  assert.ok(off('Set level'));
+  typeIn('points', '2');
+  assert.ok(!off('Set level'));
   give({ canon: () => ({ ...canon, world: {} }), game: { view: () => ({ view }) } } as never);
   assert.ok(!drawn().map(words).includes('Set level'));
 });
@@ -393,9 +410,9 @@ test('the play line follows the clock', (t) => {
 test('the page says when it is, and goes on to a part of the day', () => {
   const [advanced, undone]: [number[], number[]] = [[], []];
   let steps: unknown[] = [];
-  let refused: number | undefined;
+  let stopped = false;
   const game = {
-    place: () => ({ steps, refused }),
+    place: () => ({ steps, stopped }),
     advance: (n: number) => (advanced.push(n), ''),
     undoStep: () => undone.push(steps.length),
   };
@@ -413,7 +430,7 @@ test('the page says when it is, and goes on to a part of the day', () => {
   press('Undo step');
   assert.deepEqual(undone, [1]);
   // Break (review S1): a replay stopped partway, and a press loses a step that was never played
-  refused = 0;
+  stopped = true;
   assert.ok(off('Undo step'));
   // Break (review S2): an hour that is no whole number of minutes, which the game does not advance
   give({

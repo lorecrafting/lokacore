@@ -40,3 +40,16 @@ Six planted breaks, each red in `play`, `reading` or `worlds`: a section drawn w
 The author's 17 planted breaks, the type check, the repository's browser suites (hosted CI ran them), a phone, a screen reader. The changes to the browser tests, `parity.json` and `cartridge.md` were read lightly.
 
 Verdict: **CHANGES REQUIRED** (two should-fix, both small; no blocker).
+
+## Re-check at `913cfc321` (fixes `afcd203bb`, `5743ce00d`)
+
+- **S1: partly fixed, still open (should-fix)** `mobile/app/author/build/play.tsx:149`. `Undo step` is greyed when the game refused a step. A replay that stops on a fault or a pending reply sets no `refused` (`panel.tsx:122`, on purpose: `place.ts:26`), so the button stays live and the loss is the same. Reproduced through `panel()`: four steps, the second answering a fault (and, apart, pending); `Undo step` is live, a press leaves three steps and the replay stops at the second again. A timed rule that faults after an edit gets there. `place.stopped` is set for every such stop: with `place()` passing it on and the button greyed by it, the refused, fault and pending cases were all greyed in a trial.
+- **S2: fixed.** A 100-unit hour advances 2 minutes.
+- **`afcd203bb`: right.** The defaults, 3600 and 24, are the engine's own (`kernel/ts/src/mechanics/calendar.ts:6-11`).
+- **N1, N2, N4: fixed. N5:** to be stated in the PR body, not checked.
+- **N3: fixed for keys, with a new nit, N6** `mobile/app/author/build/reading.tsx:164-165`: `_` now reads as a space in what is typed but not in the rows, and a fact's value is shown as written. With a row `mood: very_angry`, the search `very_angry` finds nothing; it did before. `scene_sampler` has such values (`player_led`). Put the rows' words through the same replacement.
+- **N7 (nit)** `mobile/app/author/build/cheats.tsx:156`: with the points check removed, the `play` tests stay green (14 pass), so points of `abc` could be sent as `NaN` again unnoticed.
+
+Ran: `play`, `reading`, `worlds` and `build` test files, 38 pass. Planted breaks: the `refused` condition, the rounding and the 24-hour default each turned `play` red; the points check did not (N7). Not run: any browser, the type check, CI (the head is not pushed).
+
+Verdict: **CHANGES REQUIRED** (S1's remainder, a line or two; N6 and N7 are nits).
