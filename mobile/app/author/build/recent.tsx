@@ -6,12 +6,11 @@ import { Text, View } from 'react-native';
 import { ink } from './build.ts';
 import { fileName } from './refs.ts';
 import { known } from './known.ts';
-import { inRow, io, refusal, row, run } from './roomedit.tsx';
+import { inRow, io, row, run } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 
 // placeholder: the owner writes these words
 export const WORDS = {
-  tab: 'Recent',
   back: 'Undo',
   nothing: 'No change yet.',
   // what each change did, by the journal entry's first word (write.ts `what`); any other changed
@@ -64,7 +63,6 @@ const clock = (at: number) => new Date(at).toTimeString().slice(0, 5); // mutate
 export function recentRows() {
   const rows = entries();
   return [
-    refusal(),
     rows.length ? null : (
       <Text key="nothing" style={{ ...inRow, color: ink('dim') }}>
         {WORDS.nothing}

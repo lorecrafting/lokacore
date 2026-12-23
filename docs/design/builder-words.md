@@ -94,6 +94,10 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 
 ## Added
 
+- `kinds.ts`, `contents.tsx`, `search.tsx` (loka-hcnlh.184.10): one name for each kind, wherever Build names one: `person`, `spawn`, `door`, `building`, `transport`, `item`,
+  `liquid`, `conversation`, `quest`, `cutscene`, `story point`, `rule`, `behaviour`, `service`, `restock`, `named condition`, `action`, `skill`, `emote`, `status`, `bleed`, `fact`,
+  `topic`, `attribute`, `pool`, `text`. Never `npc`, `reaction`, `population`, `barrier`, `replenish` or `resource` to the author. `Search names, words and commands`, `Clear`,
+  `Nothing found.`, `Recently opened`, `Recent changes`, `Show N more`, `In no area`, `About <area>`; the commands' `… the selected room`. Rule: [Book UI, Project](../system/book-ui.md#author-mode-dev-only).
 - `captions.ts` `PERSON`, `person.tsx`, `schedule.tsx`, `parts.ts` (loka-hcnlh.184.14): a person's parts and fields. `Schedule`: `From 6: <room>`, `Goes to`,
   `Walks to`, `It depends`, `Otherwise`, `A room, with more`, `Add case`, `Words as they leave`. `Combat`: `Hit points` (`Lowest`, `Highest`, `Starts at`, `Regains
   each hour`), `Attack` (`Hit chance (%)`, `Least damage`, `Most damage`, `Attacks per round`, `Damage type`, `Critical hits`), `Resistances`, `Immunities`,
@@ -201,9 +205,8 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   the next talk`, `Other replies`, `They give an item`, `The player gives an item`, `They pay the player`, `The player pays`,
   `Open between`, `Reaches a story point`, `They follow the player`, `Patrol`, `Swaps quest items`. Never `choice`, `prompt`,
   `narration` or `then` to the author.
-- `contents.tsx` `all` (loka-hcnlh.184.26): `All <n> <kind>`, which opens a kind's list of more than eight and shuts it again.
-- `worldtab.tsx` `FILES` (loka-hcnlh.184.26): `World settings` (`cartridge.json`), `Facts`, `Resources`, `Attributes`, `Text`.
+- `worldtab.tsx` `FILES` (loka-hcnlh.184.26): `World settings` (`cartridge.json`), `Facts`, `Pools`, `Attributes`, `Text`.
 - `worldtab.tsx` `all`, `fewer` (loka-hcnlh.154, audit F11.5): the World tab's `All modules…`, which
   shows the capabilities this world's kinds need none of, and `Fewer modules`, which folds them again
-  (Contents' `More kinds (n)` and `Fewer kinds` pattern). Rule: [Book UI, the World
+ Rule: [Book UI, the World
   tab](../system/book-ui.md#author-mode-dev-only).

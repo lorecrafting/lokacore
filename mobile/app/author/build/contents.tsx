@@ -1,51 +1,43 @@
-// The notebook (design §7, slice 2.2; tabs, slice 5.4b): Contents lists every kind New makes (kernel/ts/play/new.json),
-// each with its New, then its files; a person or item made, or a file, opens its sheet. Story is story.tsx's,
-// World worldtab.tsx's (slice 6.1a), Recent recent.tsx's (slice 6.3b); Checks is the strip's (audit F2.5).
-// Contents opens with Find (find.tsx).
-import { cloneElement } from 'react';
+// The Project panel (docs/design/build-open-page.md, Project; slice 10): the search (search.tsx), then, while nothing is
+// searched for, the things last opened and every thing of the world in shut groups by what it is (kernel kinds.ts), each
+// kind with its New. The Story group is story.tsx's, World's settings worldtab.tsx's, Recent changes recent.tsx's.
+import { cloneElement, type ReactNode } from 'react';
 import { Text, TextInput, View } from 'react-native';
-import NEW from '../../../../kernel/ts/play/new.json' with { type: 'json' };
+import { GROUPS, makes, type Kind } from '../../../../kernel/ts/play/kinds.ts';
 import { create, NAMED, nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
-import { space, type } from '../../book/tokens.ts';
-import { unwritten } from '../prose_rules.ts';
+import { size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { opened, toggle } from './formwrite.ts';
-import { fileName, sheetFor } from './refs.ts';
 import { known } from './known.ts';
-import { inRow, io, refusal, row, run } from './roomedit.tsx';
-import { act, rare, sheets, tabbed } from './sheet.tsx';
 import { load } from './generic.tsx';
+import { areaName } from './homes.tsx';
+import { note } from './note.tsx';
+import { commandListed, pick } from './palette.tsx';
+import { recentRows } from './recent.tsx';
+import { inRow, io, refusal, row, run } from './roomedit.tsx';
+import { searchRows, sought } from './search.tsx';
+import { act, rare, sheets } from './sheet.tsx';
 import { goTo, storyRows } from './story.tsx';
-import { WORDS as WORLD, worldRows } from './worldtab.tsx';
-import { findRows } from './find.tsx';
-import { WORDS as RECENT, recentRows } from './recent.tsx';
+import { lately, things, visit, type Thing } from './things.ts';
+import { worldRows } from './worldtab.tsx';
 
 const WORDS = {
   contents: 'Project',
-  tabs: ['Contents', 'Story', WORLD.tab, RECENT.tab],
+  lately: 'Recently opened',
+  recent: 'Recent changes',
+  held: (name: string, n: number) => `${name} · ${n}`,
   new: (kind: string) => `New ${kind}`,
-  more: (n: number) => `More kinds (${n})`,
-  fewer: 'Fewer kinds',
-  all: (n: number, kind: string) => `All ${n} ${kind}`, // a long list, shut until pressed
-  // placeholder: the owner writes these words
-  go: (room: string) => `Go to ${room}`,
+  more: (n: number) => `Show ${Math.min(n, PAGE)} more`,
+  nowhere: 'In no area',
+  page: (area: string) => `About ${area}`,
   there: 'Go there',
 };
-const TAB = 'loka-build-tab'; // the open tab survives a reload, as the stack does
-let tab = WORDS.tabs.find((t) => t === globalThis.localStorage?.getItem(TAB)) ?? WORDS.tabs[0];
-/** The palette's beat row: Contents opens on its Story tab. */
-export const toStory = () => void (tab = WORDS.tabs[1]);
-/** Add's More…: Contents opens on its own tab, where every kind's New is. */
-export const toContents = () => void (tab = WORDS.tabs[0]);
 const names = new Map<string, string>(); // a NAMED kind's key, as typed
-/** `kind`'s JSON source files the last /story named (a `.scene` has no schema sheet): `<kind>.json`,
- * `<kind>/<key>.json` or `areas/<area>/<kind>/<key>.json` (guard.ts `placed`); a cutscene's dir is
- * `scenes` (guard.ts newRefused's map). */
-const filesOf = (kind: string, dir = kind === 'cutscene' ? 'scenes' : kind) =>
-  [...new Set(Object.values(known.files))]
-    .filter((f) => f.endsWith('.json') && (f.split('/').at(-2) ?? f.split('.')[0]) === dir)
-    .sort();
+const PAGE = 20; // names shown at a time. mutate-skip: uncalibrated design value
+const fold = (name: string) => `project ${name}`; // an open fold's key, kept over a reload
+/** Opens the panel's Story group, for a beat found. */
+export const toStory = () => void opened.add(fold('Story'));
 
 /** New `kind`: its starter under a free key (or the typed one), then its sheet: a person's or item's, else its file's. */
 export const made = (kind: string) =>
@@ -71,133 +63,148 @@ export const made = (kind: string) =>
     else if (key && own) known.open(`def:${own}`);
   });
 
-sheets.contents = {
-  title: () => WORDS.contents,
-  body: () => [
-    <View key="tabs" style={row}>
-      {WORDS.tabs.map((t) =>
-        tabbed(
-          t,
-          () => ((tab = t), globalThis.localStorage?.setItem(TAB, t), known.redraw()),
-          undefined,
-          tab === t,
-        ),
-      )}
-    </View>,
-    ...(tab === WORDS.tabs[1]
-      ? storyRows()
-      : tab === WORLD.tab
-        ? worldRows(load)
-        : tab === RECENT.tab
-          ? recentRows()
-          : [...findRows(), ...kinds()]),
-  ],
-};
-/** Contents' groups (audit F11.4, loka-hcnlh.137): every New kind in one, by what the author is making. */
-const GROUPS: [string, string[]][] = [
-  ['Places', ['rooms', 'areas', 'layout', 'barriers', 'structures', 'transports']],
-  ['People and things', ['npcs', 'items', 'populations', 'liquids']],
-  ['Talk', ['dialogues', 'topics', 'emotes', 'cutscene', 'text']],
-  [
-    'Rules',
-    [
-      'actions',
-      'reactions',
-      'quests',
-      'skills',
-      'statuses',
-      'bleeds',
-      'behaviours',
-      'services',
-      'replenish',
-    ],
-  ],
-  ['World settings', ['attributes', 'facts', 'resources', 'outline']],
-];
-let more = false; // More kinds open
-/** Each group with the kinds this world has files of; every kind without one under `More kinds`, folded. */
-const kinds = () => {
-  const order = [...GROUPS.flatMap(([, ks]) => ks), ...NEW].filter(
-    (k, i, a) => NEW.includes(k) && a.indexOf(k) === i,
-  );
-  const empty = order.filter((k) => !filesOf(k).length);
-  const head = {
-    ...type.label,
-    color: ink('dim'),
-    paddingHorizontal: space.md,
-    paddingTop: space.xl,
-  };
+const shown = new Map<string, number>(); // how many names of a long list are shown, once more were asked for
+/** `all`, a page at a time. */
+function paged(id: string, all: Thing[], line: (t: Thing) => ReactNode) {
+  const n = shown.get(id) ?? PAGE;
+  const more = () => (shown.set(id, n + PAGE), known.redraw());
   return [
-    refusal(),
-    ...GROUPS.flatMap(([title, ks]) => {
-      const here = ks.filter((k) => NEW.includes(k) && filesOf(k).length);
-      return here.length
-        ? [
-            <Text key={`group ${title}`} accessibilityRole="header" style={head}>
-              {title}
-            </Text>,
-            ...here.flatMap(kindRows),
-          ]
-        : [];
-    }),
-    empty.length ? (
-      <View key="more" style={row}>
-        {act(more ? WORDS.fewer : WORDS.more(empty.length), () => ((more = !more), known.redraw()))}
+    ...all.slice(0, n).map(line),
+    all.length > n ? (
+      <View key={`more ${id}`} style={row}>
+        {rare(WORDS.more(all.length - n), more, `more ${id}`)}
       </View>
     ) : null,
-    ...(more ? empty.flatMap(kindRows) : []),
+  ];
+}
+const DIM = { ...type.label, color: ink('dim') };
+/** A thing by its name, with where it is; a room, with the way there. */
+const thing = (t: Thing) => (
+  <View key={t.ref} style={row}>
+    {act(t.name, () => visit(t.page), undefined, t.ref)}
+    {t.kind.node === 'room' ? there(t) : note(t.where)}
+  </View>
+);
+const there = (t: Thing) =>
+  // beside its own name the words need not say it again; a screen reader still hears which
+  cloneElement(
+    rare(WORDS.there, () => goTo(t.key), `go ${t.key}`),
+    {
+      accessibilityLabel: `${WORDS.there}: ${t.name}`,
+    } as object,
+  );
+/** A fold, `name` with how many it holds. */
+const folded = (name: string, n: number | undefined, id: string, body: () => ReactNode[]) => {
+  const open = opened.has(fold(id));
+  return [
+    <View key={id} style={row}>
+      {act(
+        n === undefined ? name : WORDS.held(name, n),
+        () => toggle(fold(id)),
+        open,
+        `fold ${id}`,
+      )}
+    </View>,
+    open ? (
+      <View key={`${id} body`} style={INSIDE}>
+        {body()}
+      </View>
+    ) : null,
   ];
 };
-const SHORT = 8; // a list no longer than this is always open. mutate-skip: uncalibrated design value
-const long = (kind: string) => `long ${kind}`; // a longer one's key while open, kept over a reload
-const roomsIn = (file: string) => known.rooms.filter((r) => r.file === file); // play from here
-const name = (file: string) => fileName(file, known.files, known.story, known.rooms);
-/** `kind`'s files, unless there are many and it is shut: a place on a row of its own, with the way there; anything
- * else beside its like. */
-const listed = (kind: string, its = filesOf(kind)) =>
-  its.length > SHORT && !opened.has(long(kind))
-    ? []
-    : its.some((f) => roomsIn(f).length)
-      ? its.map((f) => [f])
-      : [its];
-const kindRows = (kind: string) => [
-  <View key={kind} style={row}>
-    {NAMED.includes(kind) ? (
-      <TextInput
-        accessibilityLabel={kind}
-        placeholder={kind}
-        defaultValue={names.get(kind)}
-        onChangeText={(v) => void names.set(kind, v)}
-        style={{ ...inRow, flex: 1, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
-      />
-    ) : null}
-    {act(WORDS.new(kind), () => void made(kind))}
-    {filesOf(kind).length > SHORT &&
-      act(
-        WORDS.all(filesOf(kind).length, kind),
-        () => toggle(long(kind)),
-        opened.has(long(kind)),
-        `all ${kind}`,
-      )}
-  </View>,
-  ...listed(kind).map((files) => (
-    <View key={`${kind}/ ${files[0]}`} style={row}>
-      {files.flatMap((f) => [
-        act(name(f), () => known.open(sheetFor(f, known.files)), undefined, f),
-        ...roomsIn(f).map((r, _, all) => {
-          const to = unwritten(r.title) ? r.key : r.title;
-          // beside its own name the words need not say it again; a screen reader still hears which
-          return all.length > 1
-            ? rare(WORDS.go(to), () => goTo(r.key), `go ${r.key}`)
-            : cloneElement(
-                rare(WORDS.there, () => goTo(r.key), `go ${r.key}`),
-                {
-                  accessibilityLabel: `${WORDS.there}: ${to}`,
-                } as object,
-              );
-        }),
-      ])}
-    </View>
-  )),
+const INSIDE = { paddingLeft: space.lg, paddingBottom: space.md }; // mutate-skip: layout
+
+/** New for `kind`; one whose key is the author's takes it in a field first. */
+const maker = (k: Kind) => [
+  NAMED.includes(k.dir) ? (
+    <TextInput
+      key={`name ${k.dir}`}
+      accessibilityLabel={`${k.one} name`}
+      placeholder={`${k.one} name`}
+      defaultValue={names.get(k.dir)}
+      onChangeText={(v) => void names.set(k.dir, v)}
+      style={{ ...inRow, width: 3 * size.touch, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
+    />
+  ) : null,
+  act(WORDS.new(k.one), () => void made(k.dir), undefined, `new ${k.dir}`),
 ];
+/** The rooms, by area once there is more than one place to look: each area's fold leads to its page too. */
+function rooms(all: Thing[]) {
+  const areas = [...new Set(all.map((t) => t.area))].sort((a, b) =>
+    (a ?? '~').localeCompare(b ?? '~'),
+  );
+  if (areas.length < 2) return paged('rooms', all, thing);
+  return areas.flatMap((area) => {
+    const [name, its] = [area ? areaName(area) : WORDS.nowhere, all.filter((t) => t.area === area)];
+    const about = area && (
+      <View key="about" style={row}>
+        {rare(WORDS.page(name), () => known.open(`area:${area}`))}
+      </View>
+    );
+    return folded(name, its.length, `area ${area ?? ''}`, () => [
+      about,
+      ...paged(`area ${area}`, its, thing),
+    ]);
+  });
+}
+/** `kind`'s things under its name, where its group holds more than one kind; then its New. */
+function kindRows(k: Kind, its: Thing[], alone: boolean) {
+  if (!its.length) return [];
+  return [
+    alone ? null : (
+      <Text key={`kind ${k.dir}`} accessibilityRole="header" style={{ ...DIM, ...HEAD }}>
+        {k.many[0]!.toUpperCase() + k.many.slice(1)}
+      </Text>
+    ),
+    ...(k.dir === 'rooms' ? rooms(its) : paged(k.dir, its, thing)),
+    makes(k) ? (
+      <View key={`make ${k.dir}`} style={row}>
+        {maker(k)}
+      </View>
+    ) : null,
+  ];
+}
+const HEAD = { paddingHorizontal: space.md, paddingTop: space.md } as const;
+/** What stands in a group before its things. */
+const FIRST: Record<string, () => ReactNode[]> = {
+  Story: storyRows,
+  World: () => worldRows(load),
+};
+/** A group: its kinds that have things, then a New for each that has none. */
+function group(title: string, kinds: Kind[]) {
+  // an area is its rooms' fold, and Story's one file is what its rows write
+  const own = things().filter((t) => kinds.includes(t.kind) && t.kind.dir !== 'areas');
+  const of = (k: Kind) => own.filter((t) => t.kind === k);
+  const none = kinds.filter((k) => makes(k) && !of(k).length && k.dir !== 'outline');
+  return folded(title, FIRST[title] ? undefined : own.length, title, () => [
+    ...(FIRST[title]?.() ?? []),
+    ...kinds.flatMap((k) => kindRows(k, of(k), kinds.length === 1)),
+    none.length ? (
+      <View key="none" style={row}>
+        {none.flatMap(maker)}
+      </View>
+    ) : null,
+  ]);
+}
+/** Before a search: what was opened last, the groups, and the changes to undo. */
+function browse() {
+  const last = lately();
+  return [
+    ...(last.length
+      ? [
+          <Text key="lately" accessibilityRole="header" style={{ ...DIM, ...HEAD }}>
+            {WORDS.lately}
+          </Text>,
+          ...last.map(thing),
+          <View key="end" style={{ height: space.lg }} />, // mutate-skip: layout
+        ]
+      : []),
+    ...GROUPS.flatMap(([title, kinds]) => group(title, kinds)),
+    ...folded(WORDS.recent, undefined, WORDS.recent, recentRows),
+  ];
+}
+sheets.contents = {
+  title: () => WORDS.contents,
+  body: () => [refusal(), ...searchRows(commandListed, pick), ...(sought() ? [] : browse())],
+};
 export { WORDS as CONTENTS };

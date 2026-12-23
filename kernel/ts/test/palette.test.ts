@@ -1,69 +1,65 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { items, rank, words } from '../play/palette.ts';
+import { GROUPS, KINDS } from '../play/kinds.ts';
+import { COMMANDS, lines, rank, type Item } from '../play/palette.ts';
+import { content } from './showcase_fixture.ts';
+import { contentGraph } from '../play/reach.ts';
 
-const HUT = 'demo@1:room/hut';
-const NODES = [HUT, 'demo@1:room/barn', 'demo@1:npc/hut_keeper'].map((ref) => ({
-  ref,
-  kind: ref.split(/[:/]/)[1],
-}));
+const row = (label: string, over: Partial<Item> = {}): Item => ({
+  ...{ kind: 'thing', label, detail: '', id: label },
+  ...over,
+});
+const ids = (q: string, all: Item[], max?: number) => rank(q, all, max).map((i) => i.id);
 
-// Breaks: Cmd-K misses a definition key, a text key /find returns or a `~`, takes a definition
-// file's line for a text key, ranks a mere detail match over a name, lists a `~` twice (once as
-// text), `~` does not narrow to the unwritten, a todo's ` · unwritten` suffix missing or matching a search, or the
-// three tiers lose their order.
-test('Cmd-K finds a key, a text key`s words and a `~`, and lists the commands', () => {
-  const text = words([
-    { at: 'text.json:2', text: '"room.hut.title": "A hut.",' },
-    { at: 'text.json:3', text: '"room.barn.title": "~"' },
-    { at: 'rooms/hut.json:2', text: '"name": "room.hut.title",' },
-    { at: 'text.json:1', text: '{' },
-  ]);
-  assert.deepEqual(text, { 'room.hut.title': 'A hut.', 'room.barn.title': '~' });
-  const all = items(NODES, text, { 'room.barn.title': 'a.loka:3' });
-  assert.deepEqual(
-    rank('hut', all).map((i) => [i.kind, i.id]),
-    [
-      ['key', HUT],
-      ['key', 'demo@1:npc/hut_keeper'],
-      ['text', 'room.hut.title'],
-    ],
-  );
-  assert.deepEqual(
-    rank('barn', all).map((i) => [i.kind, i.id]),
-    [
-      ['key', 'demo@1:room/barn'],
-      ['todo', 'room.barn.title'],
-    ],
-  );
-  assert.deepEqual(
-    rank('~', all).map((i) => [i.kind, i.id, i.label, i.detail]),
-    [['todo', 'room.barn.title', 'room.barn.title · unwritten', 'a.loka:3']],
-  );
-  assert.deepEqual(rank('unwritten', all), [], 'a todo ranks on its key, not its suffix');
-  assert.deepEqual(
-    rank('go to', all).map((i) => [i.kind, i.id]),
-    [['command', 'go']],
-  );
-  const row = (label: string, detail: string) => ({
-    kind: 'key' as const,
-    label,
-    detail,
-    id: label,
-  });
-  const tiers = [row('a', 'hut.loka'), row('the hut', ''), row('hut', ''), row('b', '')];
-  assert.deepEqual(
-    rank('hut', tiers).map((i) => i.id),
-    ['hut', 'the hut', 'a'],
-    'a name starting with it, then one holding it, then a detail; input order is the reverse',
-  );
+// Breaks: a name holding what is typed ranked over one that starts with it, or that over one that is it; a key not
+// matched; a detail matched over a name; a row matching nothing kept; a command above a thing that matches as well.
+test('the best match stands first: the very name, one it starts, one that holds it, a detail', () => {
+  const all = [
+    row('b', { detail: 'by the hut' }),
+    row('the hut'),
+    row('huts', { kind: 'command' }),
+    row('hut keeper'),
+    row('Hut'),
+    row('barn', { key: 'hut_2' }),
+    row('mill'),
+  ];
+  assert.deepEqual(ids(' HUT ', all), ['Hut', 'hut keeper', 'barn', 'huts', 'the hut', 'b']);
+  assert.deepEqual(ids('hut', all, 2), ['Hut', 'hut keeper']);
 });
 
-// Break (loka-hcnlh.165): `key in todo` reads the prototype chain, so a written text key named like
-// an Object key (`constructor`) counts as unwritten and drops out of Cmd-K.
-test('a text key named like an Object key is listed', () => {
-  const ids = items([], { constructor: 'A wall.', toString: 'A door.' }, {})
-    .filter((i) => i.kind === 'text')
-    .map((i) => i.id);
-  assert.deepEqual(ids, ['constructor', 'toString']);
+// Breaks: a text.json line without its key, or found for its key alone; another file's words without their file; a key, a
+// reference or a path taken for words; an index or a transcript searched; a line that is no JSON of its own throwing.
+test('the words /find answers with are the player’s, not keys', () => {
+  const hits = [
+    ['text.json:2', '"room.hut.title": "A hut.",'],
+    ['text.json:3', '"room.hut.door": "A door.",'],
+    ['rooms/hut.json:2', '"name": "room.hut.title",'],
+    ['rooms/hut.json:9', '"prose": "Say \\"hut\\" twice.",'],
+    ['npcs/ann.json:4', '"behaviours": ["hut_keeper", "Hut, sweet hut"]'],
+    ['npcs/ann.json:5', '"half a hut'],
+    ['dialogues/ann.scene:3', 'Come into the hut.'],
+    ['dialogues/ann.scene:1', 'npc:hut_keeper'],
+    ['areas/INDEX.md:7', 'the hut <- rooms/hut'],
+    ['text.json:1', '{'],
+  ].map(([at, text]) => ({ at: at!, text: text! }));
+  assert.deepEqual(lines(hits, 'hut'), [
+    { words: 'A hut.', key: 'room.hut.title' },
+    { words: 'Say "hut" twice.', file: 'rooms/hut.json' },
+    { words: 'Hut, sweet hut', file: 'npcs/ann.json' },
+    { words: 'Come into the hut.', file: 'dialogues/ann.scene' },
+  ]);
+});
+
+// Breaks: a kind of thing a world holds, or New makes, that the Project panel has no group for, or two groups for.
+test('every kind stands in one group: New’s, and the graph’s of the showcase', () => {
+  const made = JSON.parse(readFileSync(new URL('../play/new.json', import.meta.url), 'utf8'));
+  const dirs = GROUPS.flatMap(([, kinds]) => kinds.map((k) => k.dir));
+  assert.equal(new Set(dirs).size, dirs.length);
+  assert.deepEqual(made.filter((k: string) => !dirs.includes(k)), []); // prettier-ignore
+  const nodes = new Set(KINDS.map((k) => k.node));
+  const held = new Set(contentGraph(content as never).nodes.map((n) => n.kind));
+  assert.ok(held.size > 15);
+  assert.deepEqual([...held].filter((k) => !nodes.has(k)), []); // prettier-ignore
+  assert.ok(COMMANDS.some((c) => c.id === 'new-npcs' && c.label === 'New person'));
 });

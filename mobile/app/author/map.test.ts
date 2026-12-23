@@ -108,7 +108,7 @@ test('Map opens from the Build strip on the current room level; every room there
   );
 });
 
-// Breaks (last lines): the palette's exit commands opening the Map again instead of the selected room's sheet.
+// Breaks (last lines): the exits command opening the Map again instead of the selected room's sheet.
 // Breaks (loka-hcnlh.131, F3.2): a box or the bar naming the room by its key, not its title.
 test('a tap selects and plays nothing; Go there starts in that room, Sheet opens its sheet', async () => {
   room('smithy').onPress();
@@ -127,7 +127,7 @@ test('a tap selects and plays nothing; Go there starts in that room, Sheet opens
   press('Edit');
   assert.equal(JSON.parse(kept.get(BUILD)!).sheets.at(-1), 'room:smithy');
   build.open('map');
-  (await import('./build/palette.tsx')).RUN['map-unlink']!();
+  (await import('./build/palette.tsx')).RUN['map-exits']!();
   assert.equal(
     JSON.parse(kept.get(BUILD)!).sheets.at(-1),
     'room:smithy',

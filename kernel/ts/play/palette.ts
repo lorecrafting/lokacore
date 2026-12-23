@@ -1,88 +1,74 @@
-// The Cmd-K palette's model, drawn by the Builder (mobile/app/author/build/palette.tsx): the
-// command rows, the rows over definitions and text keys, and their ranking. Tested from kernel/ts/test/palette.test.ts.
+// The Project panel's search (docs/design/build-open-page.md, Project; slice 10), drawn by mobile/app/author/build/search.tsx:
+// the commands, the lines /find answers with, and how rows are ranked. Tested from kernel/ts/test/palette.test.ts.
+import { KINDS, makes } from './kinds.ts';
 
-import { fromRef, type Item } from './storylist.ts';
-import NEW from './new.json' with { type: 'json' };
-
-type Node = { ref: string; kind: string };
+/** A row: `label` its words, `detail` said beside it, `id` what it opens or runs; `key` is matched as the label is. */
+export type Item = {
+  kind: 'thing' | 'words' | 'beat' | 'command';
+  label: string;
+  detail: string;
+  id: string;
+  key?: string;
+};
 
 export const COMMANDS: Item[] = [
   // a starter of every editable kind (`bin/loka new`; test/loka/content_starters_test.exs compiles each)
-  ...NEW.map((kind) => [`new-${kind}`, `New ${kind}`]),
-  ['delete', 'Delete the selected definition'],
-  ['hold', 'Hold or release compiles'],
+  ...KINDS.filter(makes).map((k) => [`new-${k.dir}`, `New ${k.one}`]),
+  ['hold', 'Pause or resume updates'],
   ['undo', 'Undo the last edit'],
-  ['go', 'Go to room'],
+  ['go', 'Go to the room selected on the map'],
   // the map's edits on the selected room (roomedit.tsx)
-  ['map-grow', 'New room from here'],
-  ['map-area', 'Move room to area'],
-  ['map-npc', 'New NPC here'],
-  ['map-item', 'New item here'],
-  ['map-unlink', 'Remove exit'],
-  ['map-one-way', 'One-way exit (toggle)'],
-  ['map-door', 'Door on exit'],
-  ['map-lock', 'Lock on exit'],
-  ['map-undo', 'Undo the last map edit'],
-].map(([id, label]) => ({ kind: 'command', label, detail: 'command', id }));
-/** A definition's row label: `key · name`, the key alone with no written name. */
-export const named = (key: string, name?: string) => (name ? `${key} · ${name}` : key);
+  ['map-grow', 'New room next to the selected one'],
+  ['map-area', 'Move the selected room to an area'],
+  ['map-npc', 'New person in the selected room'],
+  ['map-item', 'New item in the selected room'],
+  ['map-exits', "The selected room's exits, doors and locks"],
+].map(([id, label]) => ({ kind: 'command', label, detail: 'Command', id }));
 
-/** The palette's rows: commands, /story's definitions, /find's text keys and the `~` keys. */
-export function items(
-  nodes: Node[],
-  text: Record<string, string>,
-  todo: Record<string, string>,
-  names: Record<string, string> = {},
-): Item[] {
-  return [
-    ...COMMANDS,
-    ...nodes.flatMap((n) => {
-      const s = fromRef(n.ref);
-      return s
-        ? [{ kind: 'key' as const, label: named(s.key, names[n.ref]), detail: s.kind, id: n.ref }]
-        : [];
-    }),
-    ...Object.entries(todo).map(([key, at]) => ({
-      kind: 'todo' as const,
-      label: `${key} · unwritten`,
-      detail: at,
-      id: key,
-    })),
-    ...Object.entries(text)
-      .filter(([key]) => !Object.hasOwn(todo, key))
-      .map(([key, words]) => ({ kind: 'text' as const, label: words, detail: key, id: key })),
-  ];
+/** A line /find answered with: its words, and the text key they are written under or the file they stand in. */
+export type Line = { words: string; key?: string; file?: string };
+const NAME = /^[\w./:@-]*$/; // a key, a path or a number: names a thing, and says nothing to the player
+/** The words holding `q` among /find's hits: a text.json line's under its key, any other file's by its place; a line
+ * holding `q` in a key or a reference only has none. */
+export function lines(hits: { at: string; text: string }[], q: string): Line[] {
+  const has = (s: string) => s.toLowerCase().includes(q.trim().toLowerCase());
+  return hits.flatMap(({ at, text }): Line[] => {
+    const file = at.slice(0, at.lastIndexOf(':'));
+    if (/\.(scene|cut)$/.test(file)) return NAME.test(text) ? [] : [{ words: text, file }];
+    if (!file.endsWith('.json')) return []; // an index or a transcript: the player reads neither
+    const said = (text.match(/"(?:[^"\\]|\\.)*"/g) ?? []).flatMap((s) => {
+      try {
+        return [JSON.parse(s) as string];
+      } catch {
+        return []; // a value over several lines
+      }
+    });
+    if (file === 'text.json')
+      return said.length === 2 && has(said[1]!) ? [{ words: said[1]!, key: said[0]! }] : [];
+    return said.filter((s) => has(s) && !NAME.test(s)).map((words) => ({ words, file }));
+  });
 }
-/** /find's hits on text.json lines (`"key": "words",`), as key to words; other files hold no text key. */
-export function words(hits: { at: string; text: string }[]) {
-  const out: Record<string, string> = {};
-  for (const { at, text } of hits) {
-    if (!at.startsWith('text.json:')) continue;
-    try {
-      Object.assign(out, JSON.parse(`{${text.replace(/,$/, '')}}`));
-    } catch {} // a brace line or a value over several lines: no row
-  }
-  return out;
-}
-/** Rows holding `q`: a label that starts with it first, then one holding it, then a detail; `~` alone narrows to the unwritten. */
+
+const ORDER = ['thing', 'beat', 'words', 'command'];
+/** The rows holding `q`, best first: one called just that, then a name that starts with it, then one holding it, then
+ * its detail; among equals a thing, then a beat, then words, then a command. */
 export function rank(
   q: string,
   all: Item[],
   max = 50 /* mutate-skip: list length, a design value */,
 ) {
-  const s = q.trim().toLowerCase();
-  const pool = s.startsWith('~') ? all.filter((i) => i.kind === 'todo') : all;
-  const find = s.replace(/^~\s*/, '');
+  const find = q.trim().toLowerCase();
   const score = (i: Item) => {
-    const label = (i.kind === 'todo' ? i.id : i.label).toLowerCase(); // not the ' · unwritten' suffix
-    if (label.startsWith(find)) return 0;
-    if (label.includes(find)) return 1;
-    return i.detail.toLowerCase().includes(find) ? 2 : 3;
+    const names = [i.label, i.key ?? ''].map((s) => s.toLowerCase());
+    if (names.includes(find)) return 0;
+    if (names.some((n) => n.startsWith(find))) return 1;
+    if (names.some((n) => n.includes(find))) return 2;
+    return i.detail.toLowerCase().includes(find) ? 3 : 4;
   };
-  return pool
+  return all
     .map((i) => [score(i), i] as const)
-    .filter(([n]) => n < 3)
-    .sort((a, b) => a[0] - b[0])
+    .filter(([n]) => n < 4)
+    .sort((a, b) => a[0] - b[0] || ORDER.indexOf(a[1].kind) - ORDER.indexOf(b[1].kind))
     .slice(0, max)
     .map(([, i]) => i);
 }

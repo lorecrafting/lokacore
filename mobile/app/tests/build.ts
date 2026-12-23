@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import axe from 'axe-core';
 import type { Page } from 'playwright';
-import { book, cart, chipped, file, LONG, palette, quiet, sheet, undo, until } from './builder.ts';
+import { book, cart, chipped, file, LONG, search, quiet, sheet, undo, until } from './builder.ts';
 
 // Breaks: a Build control or sheet losing its accessible name, label or contrast (axe
 // serious or critical), at the phone width or the wide one; and
@@ -25,7 +25,7 @@ test('Build on, its strip and a sheet add no serious or critical axe violation',
     ];
     const tops = await Promise.all(chips.map(async (c) => (await c.first().boundingBox())!.y));
     assert.equal(new Set(tops).size, 1, `${width}: the strip's chips on one row, not ${tops}`);
-    await palette(p, 'crossroads_inn');
+    await search(p, 'crossroads_inn');
     await p.getByRole('dialog', { name: 'Crossroads Inn' }).waitFor();
     await p.addScriptTag({ content: axe.source });
     const seen = await p.evaluate(() =>
@@ -102,7 +102,7 @@ test(
     const bytes = readFileSync(join(cart, rel), 'utf8');
     const mass = () => file(rel).mass_grams;
     try {
-      await palette(p, 'oilskin');
+      await search(p, 'oilskin');
       await sheet(p).getByRole('button', { name: 'Fields' }).click();
       const field = p.getByRole('textbox', { name: 'mass_grams' });
       const set = async (v: string) => (await field.fill(v), await field.press('Tab'));
@@ -148,7 +148,7 @@ test("the warden's Combat and Schedule blocks run and write on the showcase", LO
   const hours = () => Object.keys(file(rel).daily_schedule);
   const press = (name: RegExp) => sheet(p).getByRole('button', { name }).click();
   try {
-    await palette(p, 'warden', /^warden · the Warden · npc$/);
+    await search(p, 'warden', /^the WardenPerson/);
     await press(/^Combat: /);
     await p.route('**/__author/fights', async (r) => {
       await new Promise((t) => setTimeout(t, 800));
@@ -190,7 +190,7 @@ test("a one-way exit's reverse comes back by Undo", LONG, async () => {
   const south = () => 'south' in JSON.parse(readFileSync(top, 'utf8')).exits;
   const north = () => 'north' in file('areas/tidewater/rooms/cliff_path.json').exits;
   try {
-    await palette(p, 'cliff_path', /^cliff_path · /);
+    await search(p, 'cliff_path', /^Cliff PathRoom/);
     await sheet(p).getByRole('button', { name: 'North leads to Cliff Top.' }).click();
     await sheet(p).getByRole('button', { name: 'One-way' }).click();
     await until(() => !south(), 'the reverse leg removed').then(quiet); // and its reload, before Undo
@@ -204,10 +204,10 @@ test("a one-way exit's reverse comes back by Undo", LONG, async () => {
   await p.close();
 });
 
-// Breaks: palette New sending a kind the server does not know, or asking for a key;
+// Breaks: New sending a kind the server does not know, or asking for a key;
 // Delete sending another file or an unread `was`; any of their refusals hidden.
 test(
-  'palette New and Delete send the starter and the selected file; refusals show',
+  'New found by its name and a page’s Delete send the starter and the file; refusals show',
   LONG,
   async () => {
     const p = await book(390);
@@ -218,18 +218,20 @@ test(
       return r.fulfill({ status: 400, json: del ? 'delete refused' : 'refused here' });
     });
     const rel = 'areas/fell_road/items/oilskin.json';
-    await palette(p, 'oilskin');
+    await search(p, 'oilskin');
     const shown = sheet(p).getByRole('alert');
-    await palette(p, 'New rooms');
+    await search(p, 'New room');
     await shown.filter({ hasText: 'refused here' }).waitFor();
-    await palette(p, 'Delete the selected definition');
+    await search(p, 'oilskin');
+    const drop = sheet(p).getByRole('button', { name: 'Delete oilskin' });
+    await drop.click();
     await until(() => sent.length === 2, 'Delete sent');
     await shown.filter({ hasText: 'delete refused' }).waitFor();
     await p.route('**/__author/source?file=*', (r) => r.fulfill({ status: 404, json: {} }));
-    await palette(p, 'Delete the selected definition');
+    await drop.click();
     await shown.filter({ hasText: 'not found' }).waitFor();
     await p.unroute('**/__author/source?file=*');
-    await palette(p, 'New outline');
+    await search(p, 'New outline');
     await until(() => sent.length === 3, 'New outline sent');
     const was = createHash('sha256')
       .update(readFileSync(join(cart, rel)))
@@ -244,12 +246,12 @@ test(
 );
 
 const gore = 'areas/combat/reactions/boar_gore.json';
-/** Deletes boar_gore from the palette, past the compile's reload. */
+/** Deletes boar_gore from its page, past the compile's reload. */
 async function remove(p: Page) {
   const path = join(cart, gore);
-  await palette(p, 'boar_gore', /^boar_gore · /);
+  await search(p, 'boar_gore');
   const compiled = p.waitForEvent('load', LONG);
-  await palette(p, 'Delete the selected definition');
+  await sheet(p).getByRole('button', { name: 'Delete boar_gore' }).click();
   await until(() => !existsSync(path), 'deleted');
   await compiled;
 }
@@ -269,7 +271,7 @@ test('the Undo chip and Recent put back the file Delete removed', LONG, async ()
     p = await book(390); // mutate-skip: the phone width; a page that the put-back's compile no longer reloads
     await remove(p);
     await p.getByRole('button', { name: 'Project' }).click();
-    await p.getByRole('button', { name: 'Recent', exact: true }).first().click();
+    await p.getByRole('button', { name: 'Recent changes', exact: true }).first().click();
     const back = sheet(p)
       .getByText(/ · boar_gore: deleted$/) // loka-hcnlh.131: a deleted file's name is its stem
       .first() // the newest: the second Delete

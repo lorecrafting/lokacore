@@ -1,4 +1,4 @@
-// The Builder's palette and keys (slice 6.5b): a gesture for every command, Cmd-Z as the Undo chip,
+// Build's commands and keys (slice 6.5b; found by the Project panel's search, project.test.ts): a gesture for every command, Cmd-Z as the Undo chip,
 // and the map's keys on its ground (mapcontrols.tsx `mapKey`). The rows' ranking: kernel/ts/test/palette.test.ts.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -57,7 +57,7 @@ const key = (k: string, mods: Partial<KeyboardEvent> = {}) => {
 };
 const top = () => JSON.parse(kept.get(BUILD)!).sheets?.at(-1);
 
-test('every palette command runs one Builder gesture: one handler per COMMANDS id, none else', () => {
+test('every command runs one Builder gesture: one handler per COMMANDS id, none else', () => {
   assert.deepEqual(Object.keys(RUN).sort(), COMMANDS.map((c) => c.id).sort());
 });
 
@@ -69,19 +69,6 @@ test('Cmd-Z presses the Undo chip: one /undo of the last write, then nothing', a
     sent.filter(([p]) => p === '/undo'),
     [['/undo', { id: 7, key: 'gate', words: 'Old' }]],
   );
-});
-
-test("Delete from the palette drops the top sheet's definition, never a root file", async () => {
-  // a drop reads the file's source first (kernel drop.ts), then posts delete with its sha
-  const asked = (file: string) =>
-    sent.filter(([p]) => p === `/source?file=${encodeURIComponent(file)}`);
-  for (const file of ['text.json', 'rooms/hall.json']) {
-    known.open(`def:${file}`);
-    RUN.delete();
-    await new Promise((r) => setTimeout(r));
-  }
-  assert.equal(asked('text.json').length, 0);
-  assert.notEqual(asked('rooms/hall.json').length, 0);
 });
 
 const room = (key: string, x: number, y: number, z = 0) =>
@@ -150,15 +137,21 @@ test('map keys: PageDown steps down to the cellar and no further, PageUp back up
   assert.equal(takes('+'), true);
 });
 
-test('Cmd-K opens the palette, Esc closes it; Cmd-E posts /open for the top sheet; other keys pass', async () => {
+// Breaks: Cmd-K not opening Project with the cursor in its search, or not taking it back there once open; Esc not clearing
+// the search, or kept from the Book when there is none.
+test('Cmd-K puts the cursor in the search, Esc clears it; Cmd-E posts /open for the top sheet; other keys pass', async () => {
+  let focused = 0;
+  const draw = () => nodes(sheets.contents!.body('')).find((n) => n.props?.onSubmitEditing)!.props;
   assert.equal(key('k', { metaKey: true }), true);
-  assert.equal(top(), 'palette');
-  const typed = (q: string) =>
-    nodes(sheets.palette!.body('')).find((n) => n.props?.onSubmitEditing);
-  assert.ok(typed(''), 'the palette draws its field');
+  assert.equal(top(), 'contents');
+  draw().ref({ focus: () => focused++ });
+  assert.equal(focused, 1, 'as soon as it is drawn');
+  assert.equal(key('k', { metaKey: true }), true);
+  assert.equal(focused, 2, 'and while it is');
+  draw().onChangeText('hall');
   assert.equal(key('Escape'), true);
-  assert.notEqual(top(), 'palette');
-  assert.equal(key('Escape'), false, "Esc with no palette is the Book's");
+  assert.equal(draw().value, '');
+  assert.equal(key('Escape'), false, "Esc with no search is the Book's");
   assert.equal(key('k'), false, 'a plain k is typing');
   known.open('def:rooms/hall.json');
   assert.equal(key('e'), false);
@@ -183,26 +176,9 @@ test("Cmd-Z in a text field is the field's own undo", () => {
   assert.equal(key('z', { metaKey: true, shiftKey: true }), false, 'Shift-Cmd-Z is redo, not ours');
 });
 
-test('a palette row opens what it names, by kind', () => {
-  known.files = { 'c@1:dialogue/d1': 'dialogue/d1.json' };
-  const opened = (i: object) => (pick(i as never), top());
-  assert.equal(opened({ kind: 'command', id: 'map-grow' }), 'map');
-  assert.equal(
-    opened({ kind: 'todo', id: 'gate', detail: 'npcs/ann.json:3' }),
-    'def:npcs/ann.json',
-  );
-  assert.equal(opened({ kind: 'text', id: 'gate' }), 'def:text.json');
-  assert.equal(opened({ kind: 'key', id: 'c@1:room/hall' }), 'room:hall');
-  assert.equal(opened({ kind: 'key', id: 'c@1:dialogue/d1' }), 'def:dialogue/d1.json');
-  assert.equal(opened({ kind: 'key', id: 'c@1:dialogue/none' }), 'contents');
-  assert.equal(opened({ kind: 'line', id: 'story:c@1:dialogue/d1' }), 'def:dialogue/d1.json');
-  assert.equal(opened({ kind: 'line', id: 'trace:gate' }), 'trace:gate');
-  assert.equal(opened({ kind: 'line', id: 'beat:1' }), 'contents');
-  const tabs = nodes(sheets.contents!.body(''));
-  assert.ok(
-    tabs.some((n) => n.key === 'Story' && n.props.accessibilityState?.selected),
-    'on its Story tab',
-  );
+test('a command is run by its row', () => {
+  pick({ kind: 'command', id: 'map-grow', label: '', detail: '' });
+  assert.equal(top(), 'map');
 });
 
 test('the room commands wait for a selected room on the map', () => {
@@ -219,166 +195,4 @@ test('New npcs makes an NPC', async () => {
     sent.slice(posts).find(([p]) => p === '/new'),
     ['/new', { kind: 'npcs', name: 'npc_1' }],
   );
-});
-
-test('the palette: Enter runs the top row; the command rows read as their label', async () => {
-  const drawn = nodes(sheets.palette!.body(''));
-  assert.equal(
-    drawn.find((n) => n.key === 'command new-actions')?.props.children.props.children,
-    'New actions',
-  );
-  const posts = sent.length;
-  drawn.find((n) => n.props?.onSubmitEditing).props.onSubmitEditing();
-  await new Promise((r) => setTimeout(r, 10));
-  assert.equal(sent.slice(posts).find(([p]) => p === '/new')?.[1]?.kind, 'actions');
-});
-
-// Breaks: Down not moving the active row (or it not drawn selected), a new query keeping it, Enter
-// running another row, the palette closed after its row runs (Delete then reads the palette as the
-// top sheet and does nothing), Delete listed over a root file, or an unwritten line read as `~`.
-test('the palette: Down moves the active row, a query resets it, Enter runs it on the sheet under', async () => {
-  const shim = Symbol.for('combat-state');
-  const was = (globalThis as any)[shim];
-  const state: unknown[] = [];
-  let n = 0;
-  (globalThis as any)[shim] = (v: unknown) => {
-    const i = n++;
-    if (!(i in state)) state[i] = v;
-    return [state[i], (x: unknown) => void (state[i] = x)];
-  };
-  const draw = () => ((n = 0), nodes(sheets.palette!.body('')));
-  const rows = () => draw().filter((d) => d.type === 'Pressable');
-  const field = () => draw().find((d) => d.props?.onKeyPress).props;
-  build.hear({ text: {}, said: [], placeholders: { gate: 'npcs/ann.json:3' } } as never);
-  known.open('def:text.json');
-  key('k', { metaKey: true });
-  assert.ok(!rows().some((r) => r.key === 'command delete'), 'no Delete over a root file');
-  known.open('def:scenes/dawn.scene');
-  key('k', { metaKey: true });
-  assert.ok(
-    !rows().some((r) => r.key === 'command delete'),
-    'no Delete over a scene: its sheet has none',
-  );
-  known.open('def:rooms/hall.json');
-  key('k', { metaKey: true });
-  field().onKeyPress({ nativeEvent: { key: 'ArrowUp' } });
-  assert.equal(rows()[0].props.accessibilityState.selected, true, 'Up at the top stays');
-  field().onKeyPress({ nativeEvent: { key: 'ArrowDown' } });
-  field().onChangeText('x');
-  field().onChangeText('');
-  assert.equal(rows()[0].props.accessibilityState.selected, true, 'typed and erased: the first');
-  field().onKeyPress({ nativeEvent: { key: 'ArrowDown' } });
-  const drawn = rows();
-  assert.deepEqual(
-    drawn.slice(0, 2).map((r) => r.props.accessibilityState.selected),
-    [false, true],
-  );
-  build.hear({
-    text: {},
-    said: [],
-    placeholders: { gate: 'npcs/ann.json:3', moat: 'a.json:1' },
-  } as never);
-  assert.equal(
-    rows()[0].props.accessibilityState.selected,
-    true,
-    'new rows, as a late /find: the first',
-  );
-  field().onKeyPress({ nativeEvent: { key: 'ArrowDown' } });
-  field().onChangeText('~');
-  assert.deepEqual(
-    [rows()[0].key, rows()[0].props.children.props.children],
-    ['todo gate', 'gate: unwritten · npcs/ann.json:3'],
-  );
-  const asked = () => sent.filter(([p]) => p === '/source?file=rooms%2Fhall.json').length;
-  const before = asked();
-  field().onChangeText('delete');
-  assert.equal(rows()[0].key, 'command delete');
-  assert.equal(rows()[0].props.accessibilityState.selected, true, 'a new query: the first row');
-  field().onSubmitEditing();
-  await new Promise((r) => setTimeout(r));
-  assert.notEqual(top(), 'palette');
-  assert.equal(asked(), before + 1, 'Delete read the sheet under the palette');
-  (globalThis as any)[shim] = was;
-});
-
-// Breaks: a palette pick pushed over the sheet the palette was opened over (Back would return to
-// it, not to its parent), or the palette closing after the pick and taking the picked sheet with it
-// (loka-hcnlh.159: a pick is a jump, the top sheet replaced).
-test('a palette pick replaces the sheet the palette was opened over', async () => {
-  const shut = () => {
-    const back = () =>
-      nodes(build.Strip({ children: 'book' })).find((d) =>
-        d.props?.accessibilityLabel?.startsWith('Back to '),
-      );
-    for (let b = back(); b; b = back()) b.props.onPress();
-  };
-  shut(); // the earlier tests' sheets
-  const shim = Symbol.for('combat-state');
-  const was = (globalThis as any)[shim];
-  const state: unknown[] = [];
-  let n = 0;
-  (globalThis as any)[shim] = (v: unknown) => {
-    const i = n++;
-    if (!(i in state)) state[i] = v;
-    return [state[i], (x: unknown) => void (state[i] = x)];
-  };
-  const field = () =>
-    ((n = 0), nodes(sheets.palette!.body(''))).find((d) => d.props?.onKeyPress).props;
-  const stack = () => JSON.parse(kept.get(BUILD)!).sheets;
-  build.hear({ text: {}, said: [], placeholders: { gate: 'npcs/ann.json:3' } } as never);
-  known.open('contents');
-  known.open('room:hall');
-  key('k', { metaKey: true });
-  field().onChangeText('~');
-  field().onSubmitEditing(); // the top row: todo gate, npcs/ann.json:3
-  assert.deepEqual(stack(), ['contents', 'def:npcs/ann.json']);
-  known.files = { 'c@1:dialogue/d1': 'dialogue/d1.json' };
-  const rows: [object, string][] = [
-    [{ kind: 'text', id: 'gate' }, 'def:text.json'],
-    [{ kind: 'key', id: 'c@1:room/loft' }, 'room:loft'],
-    [{ kind: 'key', id: 'c@1:dialogue/d1' }, 'def:dialogue/d1.json'],
-    [{ kind: 'line', id: 'story:c@1:dialogue/d1' }, 'def:dialogue/d1.json'],
-    [{ kind: 'line', id: 'trace:gate' }, 'trace:gate'],
-  ];
-  (globalThis as any)[shim] = was;
-  for (const [i, to] of rows) {
-    shut();
-    known.open('map');
-    known.open('room:hall');
-    pick(i as never);
-    assert.deepEqual(stack(), ['map', to], JSON.stringify(i));
-  }
-  pick({ kind: 'line', id: 'beat:1' } as never);
-  assert.deepEqual(stack(), ['contents'], 'a place stands on nothing');
-});
-
-test('typing asks /find once, after a pause; a closed palette asks nothing', async () => {
-  const shim = Symbol.for('combat-state');
-  const was = (globalThis as any)[shim];
-  const set: unknown[] = [];
-  let calls = 0;
-  (globalThis as any)[shim] = (v: unknown) => [
-    calls++ % 3 ? v : 'gate', // the query; the active row and the reply as given
-    (n: unknown) => void set.push(n),
-  ];
-  const stops: (() => void)[] = [];
-  (globalThis as any)[Symbol.for('combat-effect')] = (f: () => () => void) => void stops.push(f());
-  const finds = () => sent.filter(([p]) => p.startsWith('/find')).length;
-  const before = finds();
-  nodes(sheets.palette!.body(''));
-  stops.pop()!(); // closed before the pause
-  await new Promise((r) => setTimeout(r, 200));
-  assert.equal(finds(), before);
-  nodes(sheets.palette!.body(''));
-  await new Promise((r) => setTimeout(r, 200));
-  assert.deepEqual(sent.filter(([p]) => p.startsWith('/find')).at(-1), ['/find?q=gate', undefined]);
-  assert.deepEqual(set, [{}], 'its reply, kept');
-  (globalThis as any)[shim] = was;
-});
-
-test("off Build, the keys are the Book's", () => {
-  nodes(build.Strip({ children: 'book' }))
-    .find((n) => n.type === 'Pressable')
-    .props.onPress(); // Build off
-  assert.equal(key('k', { metaKey: true }), false);
 });

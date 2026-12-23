@@ -14,7 +14,6 @@ const { foot, grows, onSaved, refusal } = await import('./build/roomedit.tsx');
 const { focusing, id, opened: folds } = await import('./build/formwrite.ts');
 const { thingPen } = await import('./build/thing.tsx');
 await import('./build/contents.tsx');
-const { storySheet } = await import('./build/story.tsx');
 
 const room = (key: string, exits: { dir: string; to: string }[], area: string | null = 'yard') => ({
   ref: key,
@@ -446,71 +445,6 @@ test("the pencil after a person's name opens that person's sheet; no other key g
     undefined,
     'only the name',
   );
-});
-
-// Breaks: Contents' New making a named kind under a free key or an item under an item template's
-// key, a new person or item not opening its sheet, or a made named kind not opening its file's.
-test("Contents' New makes a person under a free key and opens it; a named kind needs its name", async () => {
-  const s = await opened(made);
-  s.on(() => sheets.contents.body(''));
-  await s.press(words(s.shown().find((n) => /^More kinds/.test(words(n))))); // text and items have no file yet
-  await s.press('New text');
-  await s.press('New npcs');
-  const [[path, sent], ...more] = s.posts; // New text, unnamed, sent nothing
-  assert.deepEqual([path, sent.kind, more], ['/new', 'npcs', []]);
-  assert.match(sent.name, /^npc_\d+$/); // free
-  s.shown()
-    .find((n) => n.props?.accessibilityLabel === 'text')
-    .props.onChangeText('intro');
-  await s.press('New text'); // a named kind made: its file's sheet opens
-  await s.press('New items');
-  assert.deepEqual(
-    s.posts.slice(1).map(([, sent]) => sent.name),
-    ['intro', 'item_2'], // item_1 is a template's
-  );
-  assert.deepEqual(s.opens, [`npc:${sent.name}`, 'def:text/intro.json', 'item:item_2']);
-  await s.press('Fewer kinds'); // folded again for the next test
-});
-
-// Breaks: Contents listing no file, a file under the wrong kind (an area's by `areas`), a `.scene`
-// (no schema sheet), or a file row not opening its `def:<file>` sheet; a kind with files not under its
-// group's heading, or a kind with none not folded under More kinds (audit F11.4); two in the same words
-// told apart by nothing.
-test("Contents lists each kind's JSON files after its New; a file opens its sheet", async () => {
-  const s = await opened();
-  s.on(() => sheets.contents.body(''));
-  const labels = s
-    .shown()
-    .filter((n) => n.props?.accessibilityRole === 'button')
-    .map(words);
-  const after = (w: string) => labels[labels.indexOf(w) + 1];
-  assert.deepEqual([after('New npcs'), after('goat')], ['goat', 'hen']);
-  const heads = s
-    .shown()
-    .filter((n) => n.props?.accessibilityRole === 'header')
-    .map(words);
-  assert.ok(heads.includes('People and things') && !labels.includes('New dialogues'));
-  known.story = { ...known.story!, names: { 's:npc/hen': 'Old Hen', 's:npc/goat': 'Old Hen' } };
-  await s.press('Old Hen (hen)');
-  assert.deepEqual(s.opens.at(-1), 'def:npcs/hen.json');
-});
-
-// Breaks: a room file's Go to missing, naming a room the file does not define, or not starting there.
-test("Contents' room file offers Go to each room it defines", async () => {
-  const gone: string[] = [];
-  storySheet((room) => void gone.push(room));
-  const s = await opened();
-  s.on(() => sheets.contents.body(''));
-  const labels = s
-    .shown()
-    .filter((n) => n.props?.accessibilityRole === 'button')
-    .map((n) => String(n.props.accessibilityLabel)); // the words are `Go there`, beside its name
-  assert.deepEqual(
-    labels.filter((w) => w.startsWith('Go ')),
-    ['Go there: hall'], // rooms/hall.json holds hall; loft's file is not a node's
-  );
-  await s.press('Go there');
-  assert.deepEqual(gone, ['hall']);
 });
 
 // Breaks: a delete that takes two of one name asking about them in the same words (#921's review).

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
 const settle = () => new Promise((r) => setTimeout(r));
-const stored = new Map([['loka-build-tab', 'World']]); // a tab left open before this page loaded
+const stored = new Map<string, string>();
 Object.assign(globalThis, {
   localStorage: {
     getItem: (k: string) => stored.get(k) ?? null,
@@ -138,10 +138,6 @@ test('beside the page the pane is always there, under the tab it stands on', asy
   assert.equal(header().props.ref, undefined, 'the focus stays on the tab pressed');
   press(drawn(), 'Project');
   is('region', 'Project');
-  const tab = nodes(pane()).find((n) => n.props?.accessibilityState?.selected);
-  assert.equal(label(tab), 'World', 'the tab left open comes back');
-  press(nodes(pane()), 'Recent');
-  assert.equal(stored.get('loka-build-tab'), 'Recent');
   scrolled(60);
   open('add');
   is('dialog', 'Project');
@@ -234,17 +230,14 @@ test('beside the page the focus is never left on something gone', async () => {
   active(null);
 });
 
-// Breaks: Add's More… opening the Story tab, or another.
-test("Add's More… opens Project on Contents", () => {
+// Breaks: Add's More… leading elsewhere than to every kind's New.
+test("Add's More… opens Project", () => {
   open('add');
   const drawn = () => nodes(Strip({ children: 'book' }));
   nodes(drawn().find((n) => n.props?.role === 'dialog'))
     .find((n) => n.type === 'Pressable' && words(n) === 'More…')
     .props.onPress();
   assert.deepEqual(restored(localStorage).sheets, ['contents']);
-  const pane = drawn().find((n) => n.props?.role === 'dialog');
-  const selected = nodes(pane).find((n) => n.props?.accessibilityState?.selected);
-  assert.equal(label(selected), 'Contents');
 });
 
 // Breaks: low rows under a finger (a tablet's wide window), or high ones left under a mouse.

@@ -20,7 +20,6 @@ import { after, test } from 'node:test';
 import { serve } from '../play/live.ts';
 import { story } from '../play/story.ts';
 import { wordsByNode } from '../play/story_counts.ts';
-import { named } from '../play/palette.ts';
 
 const root = resolve(import.meta.dirname, '../../..');
 const dir = mkdtempSync(join(tmpdir(), 'loka-story-'));
@@ -284,12 +283,12 @@ test('words by node count each named key once and skip a ~ line', () => {
   assert.deepEqual(wordsByNode(defs, { k1: 'one two', k2: 'three\n~' }), { 'rooms/a': 3 });
 });
 
-// Break: a row showing the text key or `~` for the written name, or a named row the key alone.
-test("a hierarchy row reads 'item_1 · a rock', and the key alone for a ~ name", () => {
+// Break: a thing named by its text key, or by `~` when it has no words yet.
+test('names holds the written names, and none for a `~`', () => {
   const { names } = story(src, dev, []);
   assert.deepEqual(
-    [named('item_1', names[ref('item', 'item_1')]), named('item_2', names[ref('item', 'item_2')])],
-    ['item_1 · a rock', 'item_2'],
+    [names[ref('item', 'item_1')], names[ref('item', 'item_2')]],
+    ['a rock', undefined],
   );
 });
 

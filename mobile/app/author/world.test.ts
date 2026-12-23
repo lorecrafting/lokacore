@@ -14,7 +14,6 @@ Object.assign(globalThis, { localStorage: { getItem: () => null, setItem() {} } 
 const { hear } = await import('./build/Build.tsx'); // the app's registration of the def: and contents sheets
 const { WORDS } = await import('./build/form.tsx');
 const { WORDS: WORLD, matches, refs } = await import('./build/world.tsx');
-const { WORDS: TAB } = await import('./build/worldtab.tsx');
 const { refused, run } = await import('./build/roomedit.tsx');
 const { BUSY } = await import('./build/formwrite.ts');
 
@@ -196,7 +195,7 @@ test('Turn on commerce: one op at requires.capabilities.commerce, then npcs.shop
   };
   assert.ok('disabled' in (await shop()), 'greyed before');
   const c = await opened('contents');
-  await c.press(TAB.tab);
+  await c.press('fold World');
   const keys = (pre: string) =>
     c
       .shown()
@@ -208,7 +207,7 @@ test('Turn on commerce: one op at requires.capabilities.commerce, then npcs.shop
       .shown()
       .filter((x) => /\.json$/.test(String(x.key)) && x.props?.onPress)
       .map(words),
-    ['World settings', 'Facts', 'Resources'], // the root files that read, in order
+    ['World settings', 'Facts', 'Pools'], // the root files that read, in order
   );
   sent();
   await c.press('on commerce');
@@ -234,7 +233,7 @@ test('the World tab offers commerce, which npcs.shop needs, and patrol only unde
   const no = () => {};
   (story(api, no, no, no), await settle());
   const c = await opened('contents');
-  if (!c.find('on ')) await c.press(TAB.tab);
+  if (!c.find('on ')) await c.press('fold World');
   const keys = () =>
     c
       .shown()
@@ -279,7 +278,7 @@ test("the World tab offers a bundled NPC's commerce and the patrol a new file's 
   });
   (story(api, no, no, no), await settle());
   const c = await opened('contents');
-  if (!c.find('on ')) await c.press(TAB.tab);
+  if (!c.find('on ')) await c.press('fold World');
   if (c.find('all modules').props.accessibilityState?.expanded) await c.press('all modules'); // open from above
   const keys = c.shown().filter((x) => String(x.key).startsWith('on '));
   assert.deepEqual(
@@ -298,7 +297,7 @@ test('the World tab shows no All modules… when every lacking module is needed'
   const no = () => {};
   (story(api, no, no, no), await settle());
   const c = await opened('contents');
-  if (!c.find('on ')) await c.press(TAB.tab);
+  if (!c.find('on ')) await c.press('fold World');
   const keys = c.shown().map((x) => String(x.key));
   assert.deepEqual(
     keys.filter((k) => k.startsWith('on ') || k === 'all modules'),
@@ -328,9 +327,8 @@ test('a cartridge resource field picks hp, ma, mv and resources.json keys', asyn
   );
 });
 
-// break: the World tab lists no population, transport or barrier (or opens no sheet), or a world file's sheet writes
-// the wrong path or value (a number as text, opens_when not the least Policy)
-test('the World tab lists the world files; each sheet writes cap 3, fare 5 and opens_when (a Mechanics row)', async (t) => {
+// break: a world file's sheet writes the wrong path or value (a number as text, opens_when not the least Policy)
+test('a world file’s sheet writes cap 3, fare 5 and opens_when (a Mechanics row)', async (t) => {
   const was = known.open;
   t.after(() => ((storyFiles = {}), (known.open = was))); // the next /story names none again, even on a failure
   files
@@ -343,29 +341,9 @@ test('the World tab lists the world files; each sheet writes cap 3, fare 5 and o
     'x@1/barrier/b': 'barriers/b.json',
     'x@1/npc/n': 'npcs/n.json',
   };
-  const opens: string[] = [];
-  story(
-    api,
-    () => {},
-    () => {},
-    (id) => void opens.push(id),
-  );
+  const no = () => {};
+  story(api, no, no, no);
   await settle();
-  const c = await opened('contents');
-  if (!c.find('on ')) await c.press(TAB.tab);
-  assert.deepEqual(
-    c
-      .shown()
-      .filter((x) => /\/.*json$/.test(String(x.key)) && x.props?.onPress)
-      .map((x) => [x.key, words(x)]),
-    [
-      ['barriers/b.json', 'b'],
-      ['populations/p.json', 'p'],
-      ['transports/t.json', 't'],
-    ], // by name, not npcs/n.json
-  );
-  await c.press('p');
-  assert.deepEqual(opens, ['def:populations/p.json']);
   sent();
   const type = async (file: string, was: string, t: string) => {
     const s = await opened(`def:${file}`);

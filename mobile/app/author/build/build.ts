@@ -91,15 +91,14 @@ export function shown(b: Builder, wide: boolean): string[] {
   return wide && !PLACES.includes(ids[0]!) ? [b.root ?? 'map', ...ids] : ids;
 }
 /** `id` on top of the stack, scrolled to its start; already lower, the stack pops back to it as it was left (no
- * sheet twice); already on top, nothing changes; a place, alone. A full stack loses its top, but the palette,
- * which acts on the top, drops the lowest. */
+ * sheet twice); already on top, nothing changes; a place, alone. A full stack loses its top. */
 export function opened(b: Builder, id: string): Builder {
-  const s = (b.sheets ?? []).filter((x) => x !== 'palette' || id === x); // it acts on the top: none goes over it
+  const s = b.sheets ?? [];
   const i = s.indexOf(id);
   if (b.sheets?.at(-1) === id) return b;
   if (PLACES.includes(id)) return kept({ ...b, root: id, sheets: [id] });
   if (i >= 0) return kept({ ...b, sheets: s.slice(0, i + 1) });
-  const under = s.length < STACK ? s : id === 'palette' ? s.slice(1) : s.slice(0, -1);
+  const under = s.length < STACK ? s : s.slice(0, -1);
   return { ...kept({ ...b, sheets: under }), sheets: [...under, id] }; // none of a closed one's scroll
 }
 /** The top sheet becomes `id` (a jump to another definition; the Flow walk re-centres or steps
