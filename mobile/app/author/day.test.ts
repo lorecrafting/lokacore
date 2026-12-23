@@ -24,8 +24,12 @@ const at = (key: string, more: object = {}) => {
 const room = (key: string) =>
   ({ ref: ref('room', key), key, title: key, area: null, exits: [] }) as never;
 let [opens, advanced, reads]: [string[], number[], number] = [[], [], 0];
-const show = (key: string, world: object | undefined = at(key)) => {
-  const text: Record<string, string> = { 'npc.tam.short': 'Tam', 'npc.hen.short': 'a hen' };
+const show = (key: string, world: object | undefined = at(key), more: object = {}) => {
+  const text: Record<string, string> = {
+    'npc.tam.short': 'Tam',
+    'npc.hen.short': 'a hen',
+    ...more,
+  };
   give({
     canon: () => ({}),
     here: () => key,
@@ -77,6 +81,16 @@ test('the line opens to the hours when something changes', () => {
   press(draw(), 'Tam: comes in');
   press(draw(), '10:00');
   assert.deepEqual([opens, advanced], [['npc:tam'], [60, 60, 60]]);
+  const croft = at('holding_croft');
+  const { cartridge: c } = croft;
+  const hums = { ...c, text: { ...c.text, 'npc.hen.short': '~' } };
+  const unnamed = show('holding_croft', { ...croft, cartridge: hums }, { 'npc.hen.short': '~' });
+  assert.match(words(unnamed()), /hen \(2\): comes in/);
+  assert.doesNotMatch(words(unnamed()), /~/);
+  const top = at('fell_top');
+  const sun = Object.entries(top.cartridge.text).find(([, t]) => /^The sun beats/.test(t))![0];
+  const burns = { ...top.cartridge, text: { ...top.cartridge.text, [sun]: '~ burns.' } };
+  assert.match(words(show('fell_top', { ...top, cartridge: burns })()), /Told: unwritten burns/);
   assert.match(words(show('holding_croft')()), /a hen \(2\): comes in/);
   const { cartridge } = at('mill');
   const manifest = { ...cartridge.manifest, time_policy: undefined };
