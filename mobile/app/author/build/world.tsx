@@ -213,7 +213,7 @@ function picks(
   ];
 }
 
-/** The field's input: focus raises the sheet; blur writes an exact key, else holds its refusal. */
+/** The field's input: blur writes an exact key, else holds its refusal. */
 function input(
   key: string,
   label: string,

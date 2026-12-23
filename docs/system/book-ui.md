@@ -1098,9 +1098,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     opening or jumping to one already in the stack pops back to it, closing the sheets above it, so
     no sheet shows twice; opening one over the palette closes the palette, which acts on the sheet under it. Back goes to
     the parent, closing only the top one, and shows the parent scrolled where it was left
-    (a Flow walk first steps back along its trail, Flow walk below). On a phone with two sheets or more `Close`, at
+    (a Flow walk first steps back along its trail, and Back names that step, Flow walk below). On a phone with two sheets or more `Close`, at
     the header's right, closes every sheet, back to the page; with one, Back already does, and beside the page
-    there is nothing to close. Closing the last, by either, returns focus to what opened the first.
+    there is nothing to close. Closing the last, by either, returns focus to what opened the first, or beside the page,
+    when that is no longer drawn, to the tab of the place left showing.
     The stack and each sheet's scroll survive a reload, an emptied stack staying empty; leaving
     Build closes every sheet. `Go to <room>` opens no sheet: it starts play in the room. (Ruling: [PM decisions
     delegated by the owner, 2026-12-16](../decisions/pm-decision-owner-delegated-2026-12-10.md#f49-close-and-back-on-the-build-sheets-loka-hcnlh159);
@@ -1125,7 +1126,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       never moves it, so the page's words never move. The pane is not modal and the page stays playable, links and walk
       keys included. With nothing opened the pane shows the place last chosen, the Map at first; a sheet
       opens over it. On the strip, Build, `Add` and the news stand over the page, the tabs over the pane, their first
-      letter on the line its text starts at, Undo at the far right. A tab pressed keeps the focus.
+      letter on the line its text starts at, Undo at the far right. A tab pressed keeps the focus;
+      the chosen one, at its place, does nothing. Narrowed to a phone's width, a pane with only a place closes, and focus in it goes to that tab.
     - **On a phone** (below `WIDE`) the page is alone, and a place or a sheet covers it whole, modal, under the strip. It
       slides up; under reduced motion it cuts in; closing never animates. Pressing the chosen tab, once at its
       place, closes it.

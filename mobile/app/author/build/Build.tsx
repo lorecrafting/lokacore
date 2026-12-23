@@ -1,7 +1,7 @@
 // size: allow 323, the chrome: the strip, the sheet host and the seam are one closure over the builder state
 // Build mode's chrome (docs/system/book-ui.md#author-mode; slice 1.2): the Build toggle and strip,
 // the sheet host, auto-hold. Only the author preview requires it (author/seam.test.ts: `BUILD`).
-import { useState, type ReactNode } from 'react';
+import { cloneElement, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import type { Message } from '../live.ts';
 import type { Step } from '../place.ts';
@@ -66,6 +66,7 @@ export { api, start } from './page.ts';
 import { api as fetched, kept } from './page.ts';
 import { plays, world } from './formwrite.ts';
 import { hold } from './hold.ts';
+import { narrowed, opens, refocus, tabRef } from './focus.ts';
 export { tagged } from '../prose_rules.ts';
 const WORDS = {
   held: 'Saving paused while you type', // builder word (audit F2.6): a Hold with writes waiting
@@ -83,7 +84,6 @@ let stopped = ''; // a gesture's put-back refused
 let redrawStrip = () => {};
 let mapped = () => {}; // the map has come: the strip and the Book's pencil draw again
 let wideNow = false; // the last Strip drew the pane beside the page
-let opener: { focus?: () => void } | null | undefined; // what had focus before the first sheet opened
 /** What the keep-my-place notice reads and does; panel.tsx hands it in per game. */
 export type Place = Game & {
   place: () => { steps: Step[]; refused?: number; checkpoint?: Step[] };
@@ -110,17 +110,19 @@ export function open(id: string) {
 }
 stack.swap = (id) => show(swapped(builder, id), id);
 function show(next: Builder, id: string) {
-  if (!builder.sheets) opener = globalThis.document?.activeElement as typeof opener;
+  if (bare()) opens();
   if (id === 'checks') unrefuse();
   set(next);
   redrawStrip();
   shut();
 }
+/** No sheet is open: only the page, or the page and a place beside it. */
+const bare = () => shown(builder, wideNow).every((id) => wideNow && PLACES.includes(id));
 /** Close (a phone's): every sheet, back to the page, the focus where it was before the first opened. */
 function close() {
   set(cleared(builder));
   redrawStrip();
-  opener?.focus?.();
+  refocus();
 }
 /** Back: closes the top sheet (or `id`), or shows its kind's step back; the last returns the focus. */
 function back(id?: string) {
@@ -128,7 +130,7 @@ function back(id?: string) {
   if (prev) return stack.swap(prev);
   set(closed(builder, id));
   redrawStrip();
-  if (!builder.sheets) opener?.focus?.();
+  if (bare()) refocus(shown(builder, wideNow)[0]); // else the title of the sheet left on top takes it
 }
 const around = {
   ways: (map: ReactNode) => (builder.on ? ways(map) : undefined),
@@ -232,22 +234,26 @@ const more = () => (toContents(), open('contents'));
 addWith({ stack: () => builder.sheets, more });
 Object.assign(TABS, { contents: CONTENTS.contents, map: MAP.map, checks: count({}) });
 /** The places' tabs: the one at the pane's foot is chosen. Its own press comes back to it from the sheets over it,
- * and on a phone, once there, shuts it. */
+ * and on a phone, once there, shuts it; beside the page, once there, it does nothing. */
 const tabs = (ids: string[]) =>
   PLACES.map((id) => {
     const unsaved = id === 'checks' && !!notSaved();
     const label = id === 'checks' ? count(heard, notSaved()) : TABS[id]!;
-    const press = () => (ids.length > 1 || ids[0] !== id ? open(id) : back(id));
-    return act(label, press, undefined, id, ids[0] === id, undefined, unsaved ? 'alarm' : 'tab');
+    const press = () => (ids.length > 1 || ids[0] !== id ? open(id) : wideNow || back(id));
+    const weight = unsaved ? 'alarm' : 'tab';
+    const tab = act(label, press, undefined, id, ids[0] === id, undefined, weight);
+    return cloneElement(tab, tabRef(id) as object);
   });
 const add = (top?: string) =>
   act(ADD.add, () => (top === 'add' ? back('add') : open('add')), top === 'add', ADD.add, undefined, undefined, 'tab'); // prettier-ignore
 const scrolled = (id: string, y: number) => set({ ...builder, at: { ...builder.at, [id]: y } });
-/** The pane beside the page from WIDE. Narrowed, a place alone there gives the page back. */
+/** The pane beside the page from WIDE. Narrowed, a place alone there gives the page back, its focus to its tab. */
 function useWide() {
   const spine = useSpine();
-  if (wideNow && !spine && builder.sheets?.length === 1 && PLACES.includes(builder.sheets[0]!))
+  if (wideNow && !spine && builder.on && bare()) {
+    narrowed(shown(builder, true)[0]!);
     set(cleared(builder));
+  }
   wideNow = !!spine;
   roomy(wideNow);
   return builder.on ? spine : undefined;
