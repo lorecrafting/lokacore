@@ -94,6 +94,13 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 
 ## Added
 
+- `quest.tsx`, `questwalk.tsx`, `questjournal.tsx`, `order.ts` `QUEST`, `rules.tsx` (loka-hcnlh.184.9): a quest's page: `Walkthrough`, `Start`, `While it runs`,
+  `Goal`, `Endings`, `Failure`, `Journal`, `What follows`, `… · the playtest is here`; `In the playtest: not started` (`running`, `the goal is met`,
+  `ended`, `failed`, `given up`); `Offered by`, `Words the player presses`, `Who or what offers it` (`A person`, `A thing in a room`); a goal's
+  `Something is true`, `Gets an item after it starts`, `A patrol`, `An expedition`; `Time limit`, `Runs out after`, `Ends as`; `New ending`, `Add ending`, `New way to
+  fail`, `Add way to fail`; the journal's `While it runs`, `Once the goal is met`, `Once it ends`, `Once it fails`, `Once it is given up`, `Hints …`,
+  `Other words while it runs`, `Words for “<ending>”`. Elsewhere `Quests offered`, `Quest: <name>`. Never `objective`, `outcome`, `resolve` or
+  `active` to the author. Rule: [Book UI, a quest's own page](../system/book-ui.md#author-mode-dev-only).
 - `homes.tsx`, `about.tsx`, `area.tsx` (loka-hcnlh.184.7): `Rules and actions here`, `Add rule`, `Add action`, `All N`, `Show fewer`;
   a line's `… · in every room of <area>`, `… · from <behaviour>`, `Action:`, `Spawns:`, `Restock:`, `Transport:`, `Detail:`;
   `This rule changes the game and tells the player nothing.` with `Quiet`; `About this room`, `Area: <area>`; an area's

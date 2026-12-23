@@ -297,8 +297,8 @@ export function editor(io: Io) {
     /** A new line of a conversation, after the answer that leads to it; resolves its file. */
     line: (after: After, name: string) => run((s) => line(s, after, name)),
     /** Rules and actions here: a rule that waits for `on` (for every room of `zone`), or one of room `r`'s own. */
-    rule: (name: string, area: string | null, on: object, zone?: string) =>
-      run((s) => rule(s, name, area, on, zone)),
+    rule: (name: string, area: string | null, on: object, zone?: string, rest?: object) =>
+      run((s) => rule(s, name, area, on, zone, rest)),
     here: (kind: 'reactions' | 'actions', name: string, r: MapRoom) =>
       run((s) => here(s, kind, name, r)),
     /** Shop (the Person sheet): the coin and ware it lacks, then the shop. */

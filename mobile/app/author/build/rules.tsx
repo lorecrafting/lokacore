@@ -22,7 +22,25 @@ export const WORDS = {
     item: 'Inside an item',
     template: 'Copy source only',
   } as Record<string, string>,
+  // a quest's goal by how it is met, and what offers it (quest.tsx)
+  evidence: {
+    current_state: 'Something is true',
+    post_activation_event: 'Gets an item after it starts',
+    patrol: 'A patrol',
+    expedition: 'An expedition',
+  } as Record<string, string>,
+  target: { npc: 'A person', detail: 'A thing in a room' } as Record<string, string>,
 };
+/** The branch's name where its tag has one in words: an item's location, a quest's goal and its offer's target. */
+function tagName(at: At, path: Step[], b: Obj) {
+  const p = b.properties as Record<string, { const?: string } | undefined> | undefined;
+  const target = at.kind === 'quests' && path.at(-1) === 'target' && p?.kind?.const;
+  return (
+    WORDS.in[p?.in?.const ?? ''] ??
+    WORDS.evidence[p?.evidence?.const ?? ''] ??
+    WORDS.target[target || '']
+  );
+}
 /** A branch switch's write; a required field it could not seed (no npc yet) is drawn open, not behind Add…. */
 function switched(at: At, path: Step[], branch: Obj, v: unknown) {
   const req = (resolve(branch, at.defs, [])?.[0].required ?? []) as string[];
@@ -44,8 +62,9 @@ export function fixed(at: At, path: Step[], branch: Obj | undefined) {
 /** A union's branch picker: the branches offered and the one picked. */
 export function picker(at: At, path: Step[], branches: Obj[], value: unknown) {
   const i = branchOf(branches, value);
-  const tag = (b: Obj) => (b.properties as { in?: { const?: string } } | undefined)?.in?.const;
-  const names = titles(branches, at.defs as never).map((n, j) => WORDS.in[tag(branches[j])!] ?? n);
+  const names = titles(branches, at.defs as never).map(
+    (n, j) => tagName(at, path, branches[j]) ?? n,
+  );
   // a reference's first key from the story graph (the first room, npc…), never the item itself (an item in
   // itself): the file's name, or in an area bundle its entry's key (`items.<key>`)
   const area = /^areas\/[^/]+\.json$/.test(at.file);

@@ -1,3 +1,4 @@
+// size: allow 304, a person's and an item's page are one page: its parts share the part that stands open
 // A person's or item's own page (docs/design/build-open-page.md, Moving about; slice 4): its name and look,
 // where it starts and its parts, one open at a time; and the pencil on its Look page, which opens it.
 // Placement (card.ts `placement`, world_card.ts `choices`, picked from world.tsx `field`) is written by
@@ -18,6 +19,7 @@ import { arrive, ask } from './arrive.ts';
 import { given } from './given.ts';
 import { partsOf, type Part } from './parts.ts';
 import type { Dialogues } from '../../../../kernel/ts/play/script.ts';
+import { offeredBy } from './questways.ts';
 import { oneName, ordered } from './refs.ts';
 import { field } from './world.tsx';
 import { act, sheets, rare } from './sheet.tsx';
@@ -106,7 +108,7 @@ export const fileAt = (kind: Kind, key: string) => fileOf(dirOf(kind), key);
 export const editing = (key: string) => WORDS.edit(key);
 
 const PLACED = 'Placement';
-const [RULES, RESTOCK] = ['Rules', 'Restock'];
+const [RULES, RESTOCK, QUESTS] = ['Rules', 'Restock', 'Quests offered'];
 const KEPT = 'loka-build-part'; // `<sheet id>:<part>`, stored: a write's compile reloads the Book
 /** Which part of its own page `id` stands open: where it starts, until another is pressed. */
 const partOf = (id: string) => {
@@ -133,6 +135,7 @@ export function partLines(kind: Kind, key: string, d?: Doc): Part[] {
     ...(made ? partsOf(kind, made.ref, made.def, talks()) : []),
     ...some(RESTOCK, livesAt(ref, ['replenish']).length),
     ...some(RULES, livesAt(ref).length),
+    ...some(QUESTS, offeredBy(ref).length),
   ];
 }
 /** What says where it starts: its source `d`, else the compiled game, as when only its parent says it. */
@@ -206,6 +209,7 @@ function inside(p: Part, kind: Kind, key: string, file: string, d: Doc): ReactNo
   }
   const ref = refOf(dir, key)!;
   if (p.id === RULES) return listed(ref, ruleRows(livesAt(ref)));
+  if (p.id === QUESTS) return listed(`${ref} quests`, offeredBy(ref));
   if (p.id === RESTOCK) return listed(`${ref} restock`, otherRows(ref, ['replenish']));
   if (p.id === 'Conversations') return conversations(compiledOf(kind, key)!.ref);
   const own = known.first(file, p.fields);

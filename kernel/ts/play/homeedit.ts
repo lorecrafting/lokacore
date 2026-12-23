@@ -15,14 +15,22 @@ export const here = async (s: Run, kind: 'reactions' | 'actions', name: string, 
     await s.call('new', { kind, name, from: r.key, ...inArea(r.area) }),
     `${kind}/${name}.json`,
   );
-/** New rule `name` in `area` that waits for `on`, so lives with what that names, or with every room of area `zone`;
- * resolves its file. */
-export async function rule(s: Run, name: string, area: string | null, on: object, zone?: string) {
+/** New rule `name` in `area` that waits for `on`, so lives with what that names, or with every room of area `zone`; its
+ * other fields as `rest` has them, else its starter's. Resolves its file. */
+export async function rule(
+  s: Run,
+  name: string,
+  area: string | null,
+  on: object,
+  zone?: string,
+  rest: object = {},
+) {
   const told = await s.call('new', { kind: 'reactions', name, ...inArea(area) });
   const file = fileOf(told, `reactions/${name}.json`);
   await s.change(file, () => [
     { path: ['on'], value: on },
     ...(zone ? [{ path: ['zone'], value: zone }] : []),
+    ...Object.entries(rest).map(([k, value]) => ({ path: [k], value })),
   ]);
   return file;
 }

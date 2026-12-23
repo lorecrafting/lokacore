@@ -60,7 +60,10 @@ export const spoken = (input: object, one: boolean) => ({
  * text or any that hold a break; in a box as `tall` as they are, those and all of a conversation's. */
 export const typing = (words: boolean, kind: string | undefined, field: string, shown: string) => {
   const talk = kind === 'dialogues';
-  const long = talk ? field !== 'label' : /(description|text)$/.test(field);
+  const long =
+    talk || kind === 'quests'
+      ? !['label', 'name'].includes(field)
+      : /(description|text)$/.test(field);
   const one = !long && !shown.includes('\n');
   return { one, tall: words && (talk || !one) };
 };

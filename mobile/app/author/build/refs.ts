@@ -75,6 +75,11 @@ export const nameKind = (ref: string, story: Told | undefined, rooms: Room[]) =>
 /** A source file's ref under the last /story (`files`: ref → file), if it defines one. */
 export const refOf = (file: string, files: Record<string, string>) =>
   Object.keys(files).find((r) => files[r] === file);
+/** The sheet `file` opens at: a quest's own page, else its fields. An abstract one, in no game, has no page. */
+export const sheetFor = (file: string, files: Record<string, string>) => {
+  const [, quest] = /:quest\/(\w+)$/.exec(refOf(file, files) ?? '') ?? [];
+  return quest ? `quest:${quest}` : `def:${file}`;
+};
 /** A file with no ref in a label: its key, the path's last segment with no extension. */
 export const stem = (file: string) => keyOf(file).replace(/\.\w+$/, '');
 /** A file in a label: its ref's `oneName`, else its stem; never a path. */
