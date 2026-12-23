@@ -40,3 +40,17 @@ Red as wanted: dropping the held, consumed or carry-limit check, the status even
 ## Not checked
 
 The PR's 11 planted breaks and its five samplers that do not reopen; `craft_sampler`, `durability_sampler` and `derived_sampler` refuse every cheat from a fresh game and `escort_sampler` gave no result, so they prove nothing. Not run: a cheat during a fight, scene, escrow or on a dead body, an item in a corpse after a death, any screen, the full suites.
+
+## Re-check at `f73090fd0942d1e0456ceb4583a6f0b87a6e1ffc`
+
+Fix commit `864a400525b9a07d678f853c55a14b18641ca6d8`, and what it touches. CI at the head: graph-diff, book-e2e and ci success.
+
+- **B1 fixed.** `custodyEvidence` accepts a `dev_hold_item` transfer only into the player's body and only of the named item. Each toolbox item and status, and each of `property_sampler`, `standing_sampler` and `theft_sampler`, was applied alone from a fresh game: every accepted one (130 items, 33 statuses) reopens, including the nine first found. Each of those items dropped and held again also reopens. A held `beeswax_candle` sold to its shop and bought back reopens after each trade.
+- **`handled()`** keeps the old conditions in the old order; the final `return false` is the old fall-through for those six types (by reading).
+- **A release still refuses first.** `receiptRecovery` tests `hasDevReceipt` as its first line (`mobile/authority/local-story/receipt-save.ts:35`), before `commerceSave`, whose only caller it is. All 163 saves above fail `save_corrupt` without `dev`.
+- **S1, N1, N4 fixed; N3 corrected in the PR body.**
+- **N2, Q1** stand as known limits in the PR body; agreed. No shipped key or world has either.
+- **N5** open (nit): the PR shows no `/code-review` result.
+- Tests of the tests: removing the new proof case, the `kind` check, the `dev_` prefix check or the release gate each turns a test red. `dev`, `dev-cheats`, `place` and `tools` test files and `content_ferry_test` pass.
+- Not checked: the author's sweep of all 111 worlds and the 648 authority tests (not rerun); selling to the other three toolbox shops, which refuse the ware; any screen; a cheat during a fight or scene.
+- No new finding. Verdict: **APPROVE WITH NOTES**.
