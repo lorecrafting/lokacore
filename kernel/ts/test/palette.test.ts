@@ -39,7 +39,9 @@ test('the words /find answers with are the player’s, not keys', () => {
     ['npcs/ann.json:4', '"behaviours": ["hut_keeper", "Hut, sweet hut"]'],
     ['npcs/ann.json:5', '"half a hut'],
     ['dialogues/ann.scene:3', 'Come into the hut.'],
-    ['dialogues/ann.scene:1', 'npc:hut_keeper'],
+    ['dialogues/ann.scene:1', 'npc: hut_keeper'],
+    ['dialogues/ann.scene:5', 'sets: hut_seen'],
+    ['npcs/ann.json:7', '"prose": "Huts",'],
     ['areas/INDEX.md:7', 'the hut <- rooms/hut'],
     ['text.json:1', '{'],
   ].map(([at, text]) => ({ at: at!, text: text! }));
@@ -48,6 +50,7 @@ test('the words /find answers with are the player’s, not keys', () => {
     { words: 'Say "hut" twice.', file: 'rooms/hut.json' },
     { words: 'Hut, sweet hut', file: 'npcs/ann.json' },
     { words: 'Come into the hut.', file: 'dialogues/ann.scene' },
+    { words: 'Huts', file: 'npcs/ann.json' },
   ]);
 });
 
@@ -58,7 +61,7 @@ test('every kind stands in one group: New’s, and the graph’s of the showcase
   assert.equal(new Set(dirs).size, dirs.length);
   assert.deepEqual(made.filter((k: string) => !dirs.includes(k)), []); // prettier-ignore
   const nodes = new Set(KINDS.map((k) => k.node));
-  const held = new Set(contentGraph(content as never).nodes.map((n) => n.kind));
+  const held = new Set(contentGraph(content as any).nodes.map((n) => n.kind));
   assert.ok(held.size > 15);
   assert.deepEqual([...held].filter((k) => !nodes.has(k)), []); // prettier-ignore
   assert.ok(COMMANDS.some((c) => c.id === 'new-npcs' && c.label === 'New person'));

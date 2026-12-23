@@ -207,6 +207,6 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   `narration` or `then` to the author.
 - `worldtab.tsx` `FILES` (loka-hcnlh.184.26): `World settings` (`cartridge.json`), `Facts`, `Pools`, `Attributes`, `Text`.
 - `worldtab.tsx` `all`, `fewer` (loka-hcnlh.154, audit F11.5): the World tab's `All modules…`, which
-  shows the capabilities this world's kinds need none of, and `Fewer modules`, which folds them again
- Rule: [Book UI, the World
+  shows the capabilities this world's kinds need none of, and `Fewer modules`, which folds them again.
+  Rule: [Book UI, the World
   tab](../system/book-ui.md#author-mode-dev-only).

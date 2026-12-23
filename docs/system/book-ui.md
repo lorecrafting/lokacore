@@ -1299,12 +1299,13 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       A person, item or quest opens its own page, any other the sheet of the file it wrote (its own, else the one it changed).
     - **Search.** Rows are ranked by [`palette.ts`](../../kernel/ts/play/palette.ts): what is called just that, by name or key, then a name or key that starts with it, one that
       holds it, then a row whose detail does (what it is and where). Things come before the story's beats, then the words the player reads (GET `/find`, asked once per
-      typing pause; at most twenty lines, one with a word that starts so first, each with whose words they are), then Build's commands. A key, a reference or an index file is
-      no words, an unwritten line none, and a thing's own name is not listed again as words. Each row has what it is beneath it. A press opens the thing's page, a line no thing owns its field among the texts, a beat the
+      typing pause and again when the world changes; at most twenty lines, one with a word that starts so first, each with whose words they are), then Build's commands. A key, a reference or an index file is
+      no words, an unwritten line none, a script's direction (`sets: …`) none, and a thing's own name is not listed again as words. Each row has what it is beneath it. A press opens the thing's page, a line no thing owns its field among the texts, a beat the
       Story group; a command runs. Undo is offered only while the strip's shows; a room command with no room selected opens the Map to pick one.
       `Clear` empties the field; a refused `/find` says so; nothing found, `Nothing found.`
     - **Keys.** Cmd-K (Ctrl-K) opens Project with the cursor in the field. In it, Up and Down choose a row (the first at each new search, shown as the
-      selected act), Enter opens it, Esc clears the search.
+      selected act), Enter opens it, Esc clears the search; anywhere else Esc is that place's.
+      What refers to one attribute is not shown: all share one page (the old Find's list went with it).
   - **Story (5.4b, [builder mode §4.8](../rnd/in-game-builder-mode-2026-11-19.md#48-the-story-on-a-phone)).**
     Project's `Story` group shows `Facts` and `Pacing`, then each part (`Part n Title`) with a number
     field and `Add beat` (with the number empty it takes the outline's highest beat number + 1), its beats (`n Title`, `· unwritten` when a definition it binds holds a line still to write, `· missing`

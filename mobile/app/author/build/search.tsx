@@ -25,9 +25,9 @@ const WORDS = {
 };
 let q = '';
 let at = 0; // the row Enter opens
-let said: { of: string; lines: Line[]; read: number; total: number; failed?: string } = {
-  ...{ of: '', lines: [], read: 0, total: 0 },
-}; // /find's last answer
+type Said = { of: string; lines: Line[]; read: number; total: number; failed?: string };
+let said: Said = { of: '', lines: [], read: 0, total: 0 }; // /find's last answer
+let under: unknown; // the /story it was asked under
 let typing: ReturnType<typeof setTimeout> | undefined;
 /** What is searched for, '' when nothing is. */
 export const sought = () => q.trim();
@@ -54,6 +54,7 @@ export function seek(text: string) {
   known.redraw();
 }
 async function ask(of: string) {
+  under = known.story;
   const [status, body] = await known.api!(`/find?q=${encodeURIComponent(of)}`).catch(
     (e: Error) => [e.message, null] as const,
   );
@@ -125,6 +126,8 @@ const line = (key: string, words: string) => (
 );
 /** The field, then, while something is searched for, what is found: Up and Down choose a row, Enter opens it. */
 export function searchRows(listed: (i: Item) => boolean, pick: (i: Item) => unknown) {
+  // the world changed since: the words found may have too
+  if (sought() && said.of === sought() && under !== known.story) void ask(sought());
   const rows = sought() ? found(listed) : [];
   const step = (e: { nativeEvent: { key: string }; preventDefault?: () => void }) => {
     const by = { ArrowDown: 1, ArrowUp: -1 }[e.nativeEvent.key];
