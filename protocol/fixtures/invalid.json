@@ -32829,6 +32829,42 @@
     "value": {
       "id": "e5f6a7b8-c9d0-4e1f-8a2b-4c5d6e7f8a9b",
       "world_context_id": "0d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f",
+      "payload": { "type": "dev_hold_item", "actor_id": "0d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f" }
+    },
+    "errors": [{ "path": "/payload/item", "code": "missing_property" }]
+  },
+  {
+    "contract": "Command",
+    "value": {
+      "id": "e5f6a7b8-c9d0-4e1f-8a2b-4c5d6e7f8a9b",
+      "world_context_id": "0d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f",
+      "payload": { "type": "dev_hold_item", "item": { "cartridge_id": "c", "cartridge_version": "1.0.0", "kind": "item", "key": "loaf" } }
+    },
+    "errors": [{ "path": "/payload/actor_id", "code": "missing_property" }]
+  },
+  {
+    "contract": "Command",
+    "value": {
+      "id": "e5f6a7b8-c9d0-4e1f-8a2b-4c5d6e7f8a9b",
+      "world_context_id": "0d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f",
+      "payload": { "type": "dev_apply_status", "actor_id": "0d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f" }
+    },
+    "errors": [{ "path": "/payload/status", "code": "missing_property" }]
+  },
+  {
+    "contract": "Command",
+    "value": {
+      "id": "e5f6a7b8-c9d0-4e1f-8a2b-4c5d6e7f8a9b",
+      "world_context_id": "0d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f",
+      "payload": { "type": "dev_apply_status", "status": { "cartridge_id": "c", "cartridge_version": "1.0.0", "kind": "status", "key": "loaf" } }
+    },
+    "errors": [{ "path": "/payload/actor_id", "code": "missing_property" }]
+  },
+  {
+    "contract": "Command",
+    "value": {
+      "id": "e5f6a7b8-c9d0-4e1f-8a2b-4c5d6e7f8a9b",
+      "world_context_id": "0d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f",
       "payload": { "type": "dev_set_level", "level": 2 }
     },
     "errors": [{ "path": "/payload/actor_id", "code": "missing_property" }]

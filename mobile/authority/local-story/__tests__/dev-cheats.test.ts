@@ -99,6 +99,26 @@ test('set level is refused without dev and holds across a dev reopen', () => {
   assert.equal(again.attributes?.find((x) => x.attribute.key === 'cha')?.value, 7);
 });
 
+// Break: an item held or a status applied is refused on dev, decided on a release, or lost on a reopen.
+test('hold item and apply status are refused without dev and hold across a dev reopen', () => {
+  const cheats = [
+    ['dev_hold_item', { item: ref('item', 'oilskin') }],
+    ['dev_apply_status', { status: ref('status', 'poisoned') }],
+  ] as const;
+  const a = sqliteHost();
+  const release = openGame(a.db, bundle, a.host);
+  const b = sqliteHost();
+  const game = openGame(b.db, bundle, { ...b.host, dev: true });
+  for (const [key, input] of cheats) {
+    const refused = release.invoke(cheat(key, input, release.view().token));
+    assert.equal(answer(refused), 'unsupported_capability', key);
+    assert.equal(answer(game.invoke(cheat(key, input, game.view().token))), 'accepted', key);
+  }
+  const again = openGame(b.db, bundle, { ...b.host, dev: true }).view().view;
+  assert.ok(again.inventory.some((i) => i.name === 'item.oilskin.short'));
+  assert.ok(again.conditions?.some((s) => s.label === 'condition.poisoned'));
+});
+
 const another = (t: { type: string; default: unknown; values?: unknown[] }) =>
   t.type === 'bool'
     ? !t.default
@@ -141,6 +161,65 @@ for (const [name, refused] of [
         [key, 'invalid_state'],
       );
   });
+
+// Break: a load proof that follows an item (a shop's wares, commerce-save.ts) meets a move of it that no receipt it
+// knows made: the save never reopens.
+test('any ware of a shop a cheat hands over reopens', () => {
+  const npcs: Record<string, any> = JSON.parse(canonical).npcs;
+  const offers = Object.values(npcs).flatMap((n) => n.shop?.offers ?? []);
+  const wares = offers.filter((o) => !o.stock);
+  const answers = wares.map(({ item }) => {
+    const a = sqliteHost();
+    const game = openGame(a.db, bundle, { ...a.host, dev: true });
+    const answered = answer(game.invoke(cheat('dev_hold_item', { item }, game.view().token)));
+    if (answered === 'accepted') openGame(a.db, bundle, { ...a.host, dev: true });
+    return answered;
+  });
+  assert.ok(answers.filter((a) => a === 'accepted').length > 2, answers.join());
+});
+
+// Break: any item, or any place it went, taken as the cheat's own (review of #933): a damaged save opens unnoticed.
+test('a hold that is not of its own item, or not into hand, does not reopen', () => {
+  const held = () => {
+    const a = sqliteHost();
+    const game = openGame(a.db, bundle, { ...a.host, dev: true });
+    const item = ref('item', 'bread');
+    assert.equal(
+      answer(game.invoke(cheat('dev_hold_item', { item }, game.view().token))),
+      'accepted',
+    );
+    const bread = game.entityIds()['toolbox_showcase@0.0.1:item/bread'];
+    const at = (column: string) =>
+      a.db.getFirstSync<{ v: string }>(
+        `SELECT ${column} v FROM receipt WHERE command LIKE '%dev_hold_item%'`,
+      )!.v;
+    return { a, bread, room: game.view().view.place.id, at };
+  };
+  const refused = (a: ReturnType<typeof sqliteHost>) =>
+    assert.throws(
+      () => openGame(a.db, bundle, { ...a.host, dev: true }),
+      (e: any) => /inconsistent shop payment/.test(JSON.stringify(e.cause) + e.message),
+    );
+  const other = held();
+  const command = other.at('command');
+  other.a.db.runSync(
+    'UPDATE receipt SET command=? WHERE command=?',
+    command.replace('"key":"bread"', '"key":"beeswax_candle"'),
+    command,
+  );
+  refused(other.a);
+  const away = held();
+  const response = away.at('response');
+  const move = JSON.parse(response).delta.ops.find((o: any) => o.op === 'entity.transfer');
+  const swap = (s: string) => s.replaceAll(move.destination_id, away.room);
+  away.a.db.runSync('UPDATE receipt SET response=? WHERE response=?', swap(response), response);
+  away.a.db.runSync(
+    "UPDATE state_row SET value=? WHERE section='containers' AND key=?", // where it lies agrees
+    JSON.stringify(away.room),
+    away.bread,
+  );
+  refused(away.a);
+});
 
 // Break: a release replays a dev save instead of refusing it (a copied preview file). Both samplers:
 // a cheat on one history-checked cartridge, and on one whose reopen skips the history replay.

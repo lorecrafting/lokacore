@@ -172,9 +172,7 @@ function finish(s: Story, id: Identified): Reply {
 function decided(s: Story, id: Identified) {
   const t0 = s.host.latency?.now();
   // Without host.dev a dev_* key is an action no set holds: resolve answers unsupported_capability.
-  const dev =
-    s.host.dev === true &&
-    ['dev_go_to_room', 'dev_set_fact', 'dev_set_level'].includes(id.invocation.action_key);
+  const dev = s.host.dev === true && id.invocation.action_key.startsWith('dev_');
   const command = dev ? resolveDev(s.world, id) : resolve(s.world, id);
   const next: ReturnType<typeof step> =
     'kind' in command

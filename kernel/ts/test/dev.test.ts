@@ -59,6 +59,8 @@ test('the ordinary step refuses every cheat', () => {
     { type: 'dev_go_to_room', room: ref('room', 'boar_run') },
     { type: 'dev_set_fact', fact: ref('fact', 'cellar_disarmed'), value: true },
     { type: 'dev_set_level', level: 2 },
+    { type: 'dev_hold_item', item: ref('item', 'loaf') },
+    { type: 'dev_apply_status', status: ref('status', 'poisoned') },
   ])
     assert.equal(code(step(w, cmd(w, payload), 1)), 'permission_denied');
 });
@@ -327,4 +329,60 @@ test('set level tells no line and raises no level_reached', () => {
   assert.ok(decision.kind === 'accepted');
   assert.equal(decision.narration, undefined);
   assert.deepEqual(decision.events, []);
+});
+
+const hold = (w: World, key: string) =>
+  stepDev(w, cmd(w, { type: 'dev_hold_item', item: ref('item', key) }), 1);
+const apply = (w: World, key: string) =>
+  stepDev(w, cmd(w, { type: 'dev_apply_status', status: ref('status', key) }), 1);
+const item = (w: World, key: string) => w.entityIds[`toolbox_showcase@0.0.1:item/${key}`]!;
+const heard = ({ decision }: ReturnType<typeof go>) => {
+  assert.ok(decision.kind === 'accepted');
+  assert.equal(decision.narration, undefined);
+  return decision.events.map((e) => e.payload);
+};
+
+// Break: the item stays where it lay, or is held with no item_acquired, so a rule or quest waiting for it never hears.
+test('hold item puts an item in hand from another room, and says it was acquired', () => {
+  const w = fresh();
+  const oilskin = item(w, 'oilskin');
+  assert.notEqual(w.state.containers[oilskin], w.state.containers[body(w)], 'not in reach');
+  const out = hold(w, 'oilskin');
+  assert.equal(out.world.state.containers[oilskin], body(w));
+  assert.deepEqual(heard(out), [{ type: 'item_acquired', item_id: oilskin, holder_id: body(w) }]);
+});
+
+// Break: a refusal dropped lets an item used up come back, one be held twice, or a load no Take allows.
+test('hold item refuses what is unknown, held, used up or too heavy', () => {
+  const w = fresh();
+  assert.equal(code(hold(w, 'nope')), 'not_found');
+  const person = stepDev(w, cmd(w, { type: 'dev_hold_item', item: ref('npc', 'aldous') }), 1);
+  assert.equal(code(person), 'not_found', 'only an item can be held');
+  const held = hold(w, 'oilskin').world;
+  assert.equal(code(hold(held, 'oilskin')), 'invalid_state');
+  const loaf = item(w, 'loaf');
+  const eaten = patched(w, { containers: { ...w.state.containers, [loaf]: w.consumed } });
+  assert.equal(code(hold(eaten, 'loaf')), 'invalid_state');
+  const carry = { max_grams: 1 };
+  const weak = { ...w.cartridge, world: { ...w.cartridge.world, carry } };
+  assert.equal(code(hold({ ...w, cartridge: weak } as World, 'oilskin')), 'invalid_state');
+});
+
+// Break: the status is not on the body, lasts another time than a rule's, or tells its line.
+test('apply status puts it on the body for its own time', () => {
+  const w = fresh();
+  const out = apply(w, 'poisoned');
+  const status = ref('status', 'poisoned');
+  assert.deepEqual(heard(out), [{ type: 'status_applied', body_id: body(w), status }]);
+  const { duration } = w.cartridge.statuses![refString(status as DefinitionRef)]!;
+  const [row] = Object.entries(out.world.state.statuses!).flatMap(([k, v]) =>
+    k.includes('poisoned') ? [v] : [],
+  );
+  assert.equal(row!.active && row!.ends_at, w.state.clock + (duration as number));
+  assert.equal(code(apply(w, 'nope')), 'not_found');
+  // Break: a status that changes nothing is recorded as a step that did.
+  const longer = Object.fromEntries(
+    Object.entries(out.world.state.statuses!).map(([k, v]) => [k, { ...v, ends_at: 999_999_999 }]),
+  );
+  assert.equal(code(apply(patched(out.world, { statuses: longer }), 'poisoned')), 'invalid_state');
 });

@@ -20,7 +20,8 @@ import {
   swapped,
   toggled,
 } from './build/build.ts';
-import { cheatIntent, named, type Step } from './place.ts';
+import { named, type Step } from './place.ts';
+import { cheatIntent } from './cheat.ts';
 
 const store = (entries: Record<string, string> = {}) => {
   const m = new Map(Object.entries(entries));

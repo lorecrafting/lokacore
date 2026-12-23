@@ -219,6 +219,8 @@ The portable semantic Command registry (04 §1, §3, §21; 14 §R3A). Host-only 
   - `elapsed`: Authority-only elapsed logical interval (M1-A); admitted only by stepElapsed, never an invocation. Durable run scopes its distinct CommandId.
   - `dev_go_to_room`: Author preview only (cartridge.md Author preview): put the actor's body in a room. Admitted only by stepDev, which only a dev host calls; step refuses it.
   - `dev_set_fact`: Author preview only (cartridge.md Author preview): set one fact the actor reads. Admitted only by stepDev, which only a dev host calls; step refuses it.
+  - `dev_hold_item`: Author preview only (cartridge.md Author preview): put one item in the actor's inventory. Admitted only by stepDev, which only a dev host calls; step refuses it.
+  - `dev_apply_status`: Author preview only (cartridge.md Author preview): apply one status to the actor's body. Admitted only by stepDev, which only a dev host calls; step refuses it.
   - `dev_set_level`: Author preview only (cartridge.md Author preview): set the actor's level and allocated attribute points (toolbox row 4). Admitted only by stepDev, which only a dev host calls; step refuses it.
   - `attack`
   - `shoo`

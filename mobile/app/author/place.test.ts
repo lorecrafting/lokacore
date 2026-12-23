@@ -7,9 +7,6 @@ import { elapsedHost } from '../../authority/local-story/__tests__/elapsed-host.
 import {
   advanced,
   asRefs,
-  cheatIntent,
-  cheatNote,
-  sendCheat,
   steps,
   caughtUp,
   dropRest,
@@ -19,6 +16,7 @@ import {
   type Replayable,
   type Step,
 } from './place.ts';
+import { cheatIntent, cheatNote, sendCheat } from './cheat.ts';
 
 const NPC = 'sampler@0.0.1:npc/maud';
 const intent = (target_ids: string[], input = {}) =>
@@ -311,6 +309,18 @@ test('a cheat is the ordinary invocation, by definition ref', () => {
     action_key: 'dev_set_level',
     target_ids: [],
     input: { level: 2, allocated: [{ attribute: ref('attribute', 'cha'), points: 1 }] },
+    view_freshness_token: 't',
+  });
+  assert.deepEqual(cheatIntent({ op: 'hold_item', item: 'oar' }, m, 't'), {
+    action_key: 'dev_hold_item',
+    target_ids: [],
+    input: { item: ref('item', 'oar') },
+    view_freshness_token: 't',
+  });
+  assert.deepEqual(cheatIntent({ op: 'apply_status', status: 'wet' }, m, 't'), {
+    action_key: 'dev_apply_status',
+    target_ids: [],
+    input: { status: ref('status', 'wet') },
     view_freshness_token: 't',
   });
 });
