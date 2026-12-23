@@ -6,6 +6,10 @@ import type { CommandId, Text, TextKey } from '../contracts.gen.ts';
 import { sha256, utf8 } from '../foundation/sha256.ts';
 import type { Cartridge } from '../runtime/decision.ts';
 
+/** The one wording of `key` that `command` tells. */
+export const wording = (cartridge: Cartridge, command: CommandId, key: TextKey) =>
+  vary(cartridge, command, [{ key }])[0]!.key;
+
 export function vary(cartridge: Cartridge, command: CommandId, lines: readonly Text[]): Text[] {
   const table = cartridge.alternates;
   return lines.map((line) => {
