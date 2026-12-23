@@ -209,6 +209,12 @@ test('beside the page the focus is never left on something gone', async () => {
   open('contents');
   await settle();
   assert.deepEqual(at.splice(0), ['Project']);
+  // Breaks (review of slice 10): Cmd-K's field losing the focus it took to the tab
+  active(thing('a room’s title', false));
+  open('contents');
+  active(thing('the search'));
+  await settle();
+  assert.deepEqual(at.splice(0), []);
   active(thing('tab'));
   press(drawn(), 'Map');
   press(drawn(), 'Project');

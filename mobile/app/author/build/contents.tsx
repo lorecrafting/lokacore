@@ -81,7 +81,7 @@ const DIM = { ...type.label, color: ink('dim') };
 /** A thing by its name, with where it is; a room, with the way there. */
 const thing = (t: Thing) => (
   <View key={t.ref} style={row}>
-    {act(t.name, () => visit(t.page), undefined, t.ref)}
+    {act(t.name, () => visit(t.page, t.ref), undefined, t.ref)}
     {t.kind.node === 'room' ? there(t) : note(t.where)}
   </View>
 );

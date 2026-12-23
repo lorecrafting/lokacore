@@ -9,6 +9,7 @@ export type Item = {
   detail: string;
   id: string;
   key?: string;
+  ref?: string; // the thing it names, for one whose page others share
 };
 
 export const COMMANDS: Item[] = [

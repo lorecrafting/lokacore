@@ -10,7 +10,7 @@ import { aimAt } from './formwrite.ts';
 import { chosen } from './map.tsx';
 import { held, known } from './known.ts';
 import { addTo } from './roomedit.tsx';
-import { focusSearch, seek, sought } from './search.tsx';
+import { focusSearch, inSearch, seek, sought } from './search.tsx';
 import { parts } from './sheet.tsx';
 import { openFromStrip } from './source.ts';
 import { goTo } from './story.tsx';
@@ -52,7 +52,7 @@ export function pick(i: Item) {
   if (i.kind === 'command') return RUN[i.id]?.();
   if (i.kind === 'beat') return (toStory(), seek(''));
   if (i.kind === 'words' && i.key) aimAt('text.json', [i.key]); // no thing's: its line among the texts
-  return visit(i.id);
+  return visit(i.id, i.ref);
 }
 /** Undo is offered only while there is a write to undo. */
 export const commandListed = (i: Item) => i.id !== 'undo' || hooks.state().undoable;
@@ -63,7 +63,10 @@ function took(e: KeyboardEvent) {
   const k = e.key.toLowerCase();
   if (!hooks.state().on) return false;
   if (mod(e) && k === 'k') return (known.open('contents'), focusSearch(), true);
-  if (e.key === 'Escape') return top() === 'contents' && !!sought() && (seek(''), true);
+  // a search kept while something else is edited: Esc there is that field's
+  const elsewhere = () => textField(e.target as HTMLElement) && !inSearch(e.target);
+  if (e.key === 'Escape')
+    return top() === 'contents' && !!sought() && !elsewhere() && (seek(''), true);
   if (mod(e) && k === 'z' && !e.shiftKey)
     return !textField(e.target as HTMLElement) && hooks.undo();
   if (!mod(e) || k !== 'e') return false;

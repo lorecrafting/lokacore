@@ -66,6 +66,8 @@ const world = (more: object = {}, over: object = {}) => ({
   },
   ...over,
 });
+const source = (doc: object): [number, unknown] => [200, { bytes: JSON.stringify(doc), sha256: 'x', kind: 'resources' }]; // prettier-ignore
+let pools = source({ resources: { coin: {}, silver: {} } });
 type Route = (sent?: any) => [number, unknown] | Promise<[number, unknown]>;
 /** The panel over `told`'s /story; `asked` each GET, `posts` as sent, `opens` as opened. */
 async function panel(told: object = world(), routes: Record<string, Route> = {}) {
@@ -73,12 +75,16 @@ async function panel(told: object = world(), routes: Record<string, Route> = {})
   const api = async (path: string, sent?: object): Promise<[number, any]> => {
     sent ? posts.push([path, sent]) : asked.push(path);
     if (path === '/story') return [200, told];
+    if (path === '/source?file=resources.json') return pools;
+    if (path.startsWith('/schema/')) return [200, { $defs: {}, $ref: '' }];
     return routes[path]?.(sent) ?? [404, null];
   };
   const no = () => {};
   story(api, no, no, (id) => void (opens.push(id), visited(id)));
   let undoable = false;
   paletteWith({ state: () => ({ on: true, undoable }), undo: () => true, hold: { toggle() {} } });
+  await settle();
+  sheets.contents!.body(''); // asks for the pools' file
   await settle();
   folds.clear();
   const drawn = () => nodes(sheets.contents!.body(''));
@@ -324,4 +330,45 @@ test('the last five things opened stand first', async () => {
     'The Loft',
     'Warm bread',
   ]);
+});
+
+// Breaks (review of slice 10): a page several things share remembered as the last of them; a conversation as its speaker.
+test('what was opened from the panel is remembered as itself', async () => {
+  kept.clear();
+  const nodes = world({ [R('resource', 'silver')]: undefined });
+  const p = await panel(nodes);
+  await p.press('World');
+  await p.press('coin');
+  await p.press('Conversations · 1');
+  await p.press('nell_talk');
+  assert.deepEqual(p.labels().slice(0, 2), ['nell_talk', 'coin']);
+  visited('def:resources.json'); // from elsewhere: which of them is not known
+  assert.deepEqual(p.labels().slice(0, 2), ['nell_talk', 'coin']);
+});
+
+// Breaks (review of slice 10): a rule of a whole area listed once for each room; choices the compiler names within another's
+// line, or a pool every world has and no file holds, opening an empty page.
+test('each thing is listed once, and none opens an empty page', async () => {
+  const at = { at: 'area:mill', rule: '0', from: ['areas/mill.json'] };
+  const rules = [R('reaction', 'z_hall'), R('reaction', 'z_loft')];
+  const refs = [...rules, R('dialogue', 'nell_talk_mill'), R('resource', 'hp')];
+  const base = world({}, { homes: Object.fromEntries(rules.map((r) => [r, at])) });
+  const more = refs.map((ref) => ({ ref, kind: /:(\w+)\//.exec(ref)![1]! }));
+  base.graph.nodes.push(...more);
+  const p = await panel(base);
+  assert.ok(p.labels().includes('Rules · 1'), p.labels().join('|'));
+  assert.ok(p.labels().includes('Conversations · 1'));
+  await p.press('World');
+  await p.press('hp');
+  assert.equal(p.opens.at(-1), `trace:${R('resource', 'hp')}`);
+});
+
+// Breaks (review of slice 10): a cutscene's words opening its .cut as fields; more lines than were read, unsaid.
+test('a cutscene’s words lead to it, and lines left unread are said', async () => {
+  const [status, body] = [200, { ...hits(['scenes/dawn.cut:3', 'The sun is late.']), total: 140 }];
+  const p = await panel(world(), { '/find?q=late': () => [status, body] });
+  await p.type('late', 200);
+  assert.ok(p.said().includes('Only the first 1 of 140 lines were looked at.'), p.said().join('|'));
+  await p.press('“The sun is late.”dawn');
+  assert.deepEqual(p.opens, ['def:scenes/dawn.json']);
 });

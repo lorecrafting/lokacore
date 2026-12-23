@@ -144,12 +144,16 @@ test('Cmd-K puts the cursor in the search, Esc clears it; Cmd-E posts /open for 
   const draw = () => nodes(sheets.contents!.body('')).find((n) => n.props?.onSubmitEditing)!.props;
   assert.equal(key('k', { metaKey: true }), true);
   assert.equal(top(), 'contents');
-  draw().ref({ focus: () => focused++ });
+  const field = { tagName: 'INPUT', focus: () => focused++ };
+  draw().ref(field);
   assert.equal(focused, 1, 'as soon as it is drawn');
   assert.equal(key('k', { metaKey: true }), true);
   assert.equal(focused, 2, 'and while it is');
   draw().onChangeText('hall');
-  assert.equal(key('Escape'), true);
+  // Breaks (review of slice 10): Esc in another field clearing the search, not cancelling the edit
+  assert.equal(key('Escape', { target: { tagName: 'TEXTAREA' } as never }), false);
+  assert.equal(draw().value, 'hall');
+  assert.equal(key('Escape', { target: field as never }), true, 'in the search itself');
   assert.equal(draw().value, '');
   assert.equal(key('Escape'), false, "Esc with no search is the Book's");
   assert.equal(key('k'), false, 'a plain k is typing');

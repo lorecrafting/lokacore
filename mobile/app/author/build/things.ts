@@ -2,6 +2,7 @@
 // where it is, and the page it opens. Read from the last /story; a kind is kernel/ts/play/kinds.ts's.
 import { KINDS, type Kind } from '../../../../kernel/ts/play/kinds.ts';
 import { toLine } from './conversation.tsx';
+import { load } from './generic.tsx';
 import { given } from './given.ts';
 import { areaName, brings, ruleRows } from './homes.tsx';
 import { known } from './known.ts';
@@ -26,18 +27,30 @@ const ROOT: Record<string, string> = { attribute: 'attributes.json', resource: '
 const READ = new Set(['fact', 'condition', 'story_point']); // kept with others in one file: what sets and reads it
 const TALK = 'talk:'; // a conversation: a line of its speaker's page, no page of its own
 /** Opens page `id` of a thing. */
-export const visit = (id: string) =>
-  id.startsWith(TALK) ? toLine(id.slice(TALK.length)) : known.open(id);
+export function visit(id: string, ref?: string) {
+  const before = stored();
+  if (id.startsWith(TALK)) toLine(id.slice(TALK.length));
+  else known.open(id);
+  if (ref) keep([ref, ...before]); // the thing itself: its page may be its speaker's, or one it shares
+}
+/** Whether root file `file` holds `key`. */
+const own = (file: string, key: string) => {
+  const doc = load(file)?.doc as Record<string, Record<string, object>> | undefined;
+  return Object.values(doc ?? {}).some((defs) => Object.hasOwn(Object(defs), key));
+};
 /** The page thing `ref` of `node` opens: its own, else its file's; what reads it, for one with neither. */
 function pageOf(ref: string, node: string) {
   const file = known.story?.homes?.[ref]?.from ?? known.files[ref] ?? known.story?.bundled?.[ref];
   if (READ.has(node)) return `trace:${ref}`;
-  if (node === 'dialogue') return `${TALK}${ref}`;
+  if (node === 'dialogue') return file && `${TALK}${ref}`; // else choices written within another's line
   // one kept in its area's one file has no page, but a room: its fields there
   if (node === 'room' || (['npc', 'item'].includes(node) && known.files[ref]))
     return `${node}:${keyOf(ref)}`;
   if (file) return sheetFor(file, known.files);
-  return ROOT[node] && `def:${ROOT[node]}`;
+  const root = ROOT[node];
+  // one of the pools every world has, in no file: what changes it
+  if (node === 'resource' && !own('resources.json', keyOf(ref))) return `trace:${ref}`;
+  return root && `def:${root}`;
 }
 /** Each placed thing's room, by ref (story.tsx `roomOf`'s edges), and each conversation's speaker. */
 function places() {
@@ -84,7 +97,13 @@ function noNode(): Thing[] {
 
 function read(): Thing[] {
   const at = places();
-  const refs = [...new Set(known.nodes.map((n) => n.ref))];
+  const once = new Set<string>();
+  // a rule written once for every room of an area is a rule in each: one thing
+  const refs = [...new Set(known.nodes.map((n) => n.ref))].filter((ref) => {
+    const { at: home, rule } = known.story?.homes?.[ref] ?? {};
+    const written = `${home} ${rule}`;
+    return !rule || (!once.has(written) && once.add(written));
+  });
   const node = (ref: string) => ref.slice(ref.indexOf(':') + 1, ref.lastIndexOf('/'));
   rules = new Map(
     ruleRows(refs.filter((r) => node(r) === 'reaction')).map((r) => [r.key, r.words]),
@@ -116,23 +135,19 @@ function read(): Thing[] {
 let kept: { of: unknown[]; all: Thing[] } | undefined;
 /** Every thing, by name; read again when the world or the game drawn changes, not at each redraw. */
 export function things() {
-  const of = [known.nodes, known.story, known.files, known.rooms, !!given];
+  const of = [known.nodes, known.story, known.files, known.rooms, !!given, load('resources.json')];
   if (!kept || of.some((x, i) => x !== kept!.of[i])) kept = { of, all: read() };
   return kept.all;
 }
 const LATELY = 'loka-build-lately';
 const stored = (): string[] => JSON.parse(globalThis.localStorage?.getItem(LATELY) ?? '[]');
-/** Remembers page `id` as the last opened; one that is no thing's is never listed. */
-export const visited = (id: string) =>
-  id.includes(':') &&
-  globalThis.localStorage?.setItem(
-    LATELY,
-    JSON.stringify([id, ...stored().filter((x) => x !== id)].slice(0, 20)), // mutate-skip: more than are shown, as some are no thing's
-  );
+const keep = (ids: string[]) =>
+  globalThis.localStorage?.setItem(LATELY, JSON.stringify([...new Set(ids)].slice(0, 20))); // mutate-skip: more than are shown, as some are no thing's
+/** Remembers page `id` as the last opened; one that is no thing's, or several things', is never listed. */
+export const visited = (id: string) => id.includes(':') && keep([id, ...stored()]);
 /** The last `most` things opened, the latest first. */
 export function lately(most = 5) {
-  const by = new Map(things().map((t) => [t.page, t]));
-  return stored()
-    .flatMap((id) => by.get(id) ?? [])
-    .slice(0, most);
+  const by = new Map<string, Thing | undefined>();
+  for (const t of things()) by.set(t.page, by.has(t.page) ? undefined : t).set(t.ref, t);
+  return [...new Set(stored().flatMap((id) => by.get(id) ?? []))].slice(0, most);
 }

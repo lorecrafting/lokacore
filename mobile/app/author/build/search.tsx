@@ -18,13 +18,16 @@ const WORDS = {
   find: 'Search names, words and commands',
   clear: 'Clear',
   none: 'Nothing found.',
+  more: (n: number, total: number) => `Only the first ${n} of ${total} lines were looked at.`,
   failed: (why: string | number) => `The words could not be searched: ${why}`,
   beat: (n: number, title = '') => [`Beat ${n}`, title].filter(Boolean).join(': '),
   detail: 'Beat',
 };
 let q = '';
 let at = 0; // the row Enter opens
-let said: { of: string; lines: Line[]; failed?: string } = { of: '', lines: [] }; // /find's last answer
+let said: { of: string; lines: Line[]; read: number; total: number; failed?: string } = {
+  ...{ of: '', lines: [], read: 0, total: 0 },
+}; // /find's last answer
 let typing: ReturnType<typeof setTimeout> | undefined;
 /** What is searched for, '' when nothing is. */
 export const sought = () => q.trim();
@@ -36,6 +39,8 @@ const take = (el: TextInput | null) => {
   box = el;
   if (el && due) focusSearch();
 };
+/** Whether `el` is the field. */
+export const inSearch = (el: unknown) => !!el && el === box;
 export function focusSearch() {
   due = !box;
   box?.focus();
@@ -54,7 +59,9 @@ async function ask(of: string) {
   );
   if (of !== sought()) return; // a late answer to an older search
   said =
-    status === 200 ? { of, lines: lines(body.hits, of) } : { of, lines: [], failed: `${status}` };
+    status === 200
+      ? { of, lines: lines(body.hits, of), read: body.hits.length, total: body.total }
+      : { of, lines: [], read: 0, total: 0, failed: `${status}` };
   if (said.lines.length) at = 0; // the rows moved: never open one the author did not choose
   known.redraw();
 }
@@ -70,13 +77,17 @@ function around(words: string) {
 /** A line's row: its words, whose they are, and the page they are on: the thing's, else the file of every text. */
 function spoken({ words, key = '', file = 'text.json' }: Line): Item {
   const [kind, own] = key.split('.');
+  file = file.replace(/\.cut$/, '.json'); // a cutscene's lines stand beside the file that names it
   const ref = key
     ? things().find((t) => t.ref.endsWith(`:${kind}/${own}`))?.ref
     : refOf(file, known.files);
   const thing = things().find((t) => t.ref === ref);
   const detail = key ? lineName(key, known.files, known.story, known.rooms) : (thing?.name ?? file);
   const id = thing?.page ?? sheetFor(file, known.files);
-  return { kind: 'words', label: around(words), detail, id, ...(!thing && key && { key }) };
+  return {
+    ...{ kind: 'words', label: around(words), detail, id, ref },
+    ...(!thing && key && { key }),
+  };
 }
 const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 /** The lines found, one whose words begin with what is sought first; not a name's own words again. */
@@ -93,8 +104,8 @@ function told(names: Set<string>): Item[] {
 /** The rows found, best first; `listed` leaves out a command with nothing to act on. */
 export function found(listed: (i: Item) => boolean): Item[] {
   const all = things();
-  const names = all.map(({ name, key, kind, where, page }): Item => ({
-    ...{ kind: 'thing', label: name, key, id: page },
+  const names = all.map(({ name, key, kind, where, page, ref }): Item => ({
+    ...{ kind: 'thing', label: name, key, id: page, ref },
     detail: [cap(kind.one), where].filter(Boolean).join(' · '),
   }));
   const beats = ((known.story && outlineOf(known.story)?.beats) ?? []).map(
@@ -142,6 +153,9 @@ export function searchRows(listed: (i: Item) => boolean, pick: (i: Item) => unkn
         {act(i.label, () => void pick(i), undefined, i.id, n === at ? true : undefined, i.detail)}
       </View>
     )),
+    sought() && said.of === sought() && said.total > said.read
+      ? line('more', WORDS.more(said.read, said.total))
+      : null,
     sought() && !rows.length ? line('none', WORDS.none) : null,
     sought() && said.of === sought() && said.failed
       ? line('failed', WORDS.failed(said.failed))

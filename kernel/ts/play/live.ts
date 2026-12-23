@@ -25,6 +25,7 @@ import { numbers } from './reports.ts';
 import { replayRecords } from './replay.ts';
 import { todo } from './todo.ts';
 import { find, gate } from './find.ts';
+import { lines } from './palette.ts';
 import { why } from './why.ts';
 import { storyRoute } from './story.ts';
 import { body, editing, elsewhere, foreign, type Hooks, json } from './editing.ts';
@@ -196,8 +197,15 @@ function column(
     const file = new URL(request.url, 'http://x').searchParams.get('file') ?? '';
     return json(response, 200, gate(source, artifact, file).left); // what a delete of `file` would refuse on
   }
-  if (request.url?.startsWith('/find?'))
-    return json(response, 200, find(source, artifact, asked(request.url)));
+  if (request.url?.startsWith('/find?')) {
+    const q = asked(request.url);
+    // words only, before the cap: a key's many lines never crowd out what the player reads
+    return json(
+      response,
+      200,
+      find(source, artifact, q, (hit) => lines([hit], q).length > 0),
+    );
+  }
   if (request.method === 'POST' && (request.url === '/open' || request.url === '/why'))
     return post(request, response, source, artifact);
   return false;
