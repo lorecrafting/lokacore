@@ -44,27 +44,6 @@ export function shown(
       prompt: say(view.choice.prompt.key),
       options: view.choice.choices.map((c) => say(c.label)),
     },
-    offers: offers(view, canon, ids, roomIds),
-  };
-}
-
-/** What this room offers: its details' actions (and any tool or spell), the dialogues of who is here. */
-function offers(
-  view: GameView,
-  canon: Canon,
-  ids: Readonly<Record<string, string>>,
-  roomIds: Readonly<Record<string, string>>,
-) {
-  return {
-    action: Object.values(canon.scripted_actions ?? {})
-      .filter(
-        ({ target: t }) =>
-          t?.kind !== 'detail' || (t.room && roomIds[refString(t.room)] === view.place.id),
-      )
-      .map((a) => a.key),
-    dialogue: Object.values(canon.dialogues ?? {})
-      .filter((d) => view.entities.some((e) => e.id === ids[refString(d.npc)]))
-      .map((d) => d.key),
   };
 }
 

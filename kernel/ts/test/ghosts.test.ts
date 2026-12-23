@@ -109,9 +109,9 @@ const lines = (v: GameView) =>
 // a non-detail action ghosted in every room; a perception gate said as the generic reason.
 test('ghosts: what is placed here and not drawn, each with its reason; nothing drawn or elsewhere', () => {
   assert.deepEqual(lines(view(['e2', 'e4'], ['haggle'], [])), [
-    'npc:thief npc.thief.short | hidden: until fact saw_thief',
-    'variant:yard room.yard.night | only when: the time of day is from 20 to 6',
-    'action:dig actions.dig | only when: the time of day is from 20 to 6',
+    'npc:thief npc.thief.short | hidden until saw thief is yes',
+    'variant:yard room.yard.night | only when: it is between 20:00 and 6:00',
+    'action:dig actions.dig | only when: it is between 20:00 and 6:00',
   ]);
 });
 
@@ -123,7 +123,7 @@ test('ghosts: the dialogue of who is drawn but not offered; absent people and it
   assert.deepEqual(lines(view(['e1'], [], ['dig'], 'room.yard.night')), [
     `npc:smith npc.smith.short | ${NOT_HERE}`,
     `item:coin item.coin.short | ${NOT_HERE}`,
-    'variant:yard room.yard.moon | only when: the moon is full',
+    'variant:yard room.yard.moon | only when: it is full moon',
     `dialogue:whisper dialogue.whisper.prompt | ${NOT_OFFERED}`,
   ]);
 });

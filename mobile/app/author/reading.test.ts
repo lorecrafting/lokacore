@@ -1,4 +1,4 @@
-// The playtest page's readers (author/build/reading.tsx, slice 8) and Balance (numbers.tsx): Game state, Why, Last step and
+// The playtest page's readers (author/build/reading.tsx, slice 8) and Balance (numbers.tsx): Game state, Last step and
 // the reports as drawn and pressed over a controlled game and watcher.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -48,7 +48,6 @@ const at = (steps: number, lamp: unknown, hash = 'h1') =>
       statuses: [],
       clock: { time: 0 },
       quests: [],
-      offers: { action: ['light_lamp'], dialogue: [] },
     },
   });
 const game = {
@@ -57,7 +56,7 @@ const game = {
   game: { trace: () => ['look', 'n'] },
 };
 build.place(game as never);
-let [reader, book]: [string, unknown] = ['Why', game];
+let [reader, book]: [string, unknown] = ['Game state', game];
 const drawn = () =>
   reader === 'Balance' ? numberRows(state.hash) : readRows(reader, book as never);
 const text = () =>
@@ -72,36 +71,12 @@ const press = (label: string) =>
     .props.onPress();
 const pressed = async (...labels: string[]) => {
   for (const l of labels)
-    if (['Game state', 'Why', 'Last step', 'Balance'].includes(l)) reader = l;
+    if (['Game state', 'Last step', 'Balance'].includes(l)) reader = l;
     else press(l);
   drawn(); // the redraw a press asks for
   await settle();
   await settle();
 };
-
-// Break: the answer's lines dropped or their verdict lost (a failed condition not reading "no"), or
-// the question sent without the game's trace or the action's key, or the open tab or the asked
-// button not marked.
-test('Why on an action names the failed condition in its words; a failure says why', async () => {
-  at(1, false);
-  sent = [];
-  answer = replies(true, { lines: [{ text: 'item lamp is held', ok: false, depth: 0 }] });
-  await pressed('Why', 'light_lamp');
-  assert.deepEqual(sent, [
-    { url: '/__author/why', body: { trace: ['look', 'n'], action: 'light_lamp' } },
-  ]);
-  assert.match(text(), /\|light_lamp\|no: item lamp is held/);
-  assert.equal(tone('no: item lamp is held'), ink('danger'));
-  const asked = nodes(drawn()).find((n) => n.key === 'action light_lamp');
-  assert.equal(asked.props.accessibilityState.selected, true); // the pressed button marked
-  answer = replies(false, 'no such action');
-  await pressed('light_lamp');
-  assert.match(text(), /\|no such action/);
-  assert.doesNotMatch(text(), /no: item lamp/);
-  answer = refused;
-  await pressed('light_lamp');
-  assert.match(text(), /\|watcher down/);
-});
 
 // Break: the before/after pair folded on draw instead of on every update (a step taken with the
 // notebook shut pairs with an older one), a fact that did not change listed, an unset value not read
@@ -145,27 +120,6 @@ test('Step after a move lists exactly the facts it changed and the rule that loo
   answer = refused;
   await pressed('Last step');
   assert.match(text(), /Step 5\|watcher down/);
-});
-
-// Break: the answer's whole report dropped (only its lines kept), the fold drawn open before a press,
-// or the press not shutting it again.
-test('Why folds the whole report under its lines, shut until pressed and on each answer', async () => {
-  at(1, false);
-  const told = {
-    lines: [{ text: 'item lamp is held', ok: false, depth: 0 }],
-    action: 'light_lamp',
-  };
-  answer = replies(true, told);
-  await pressed('Why', 'light_lamp');
-  const json = JSON.stringify(told, null, 1);
-  assert.doesNotMatch(text(), /"action": "light_lamp"/);
-  await pressed('Full report');
-  assert.ok(text().endsWith(`|Full report|${json}`), text());
-  await pressed('Full report');
-  assert.doesNotMatch(text(), /"action": "light_lamp"/);
-  await pressed('Full report');
-  await pressed('light_lamp');
-  assert.doesNotMatch(text(), /"action": "light_lamp"/, 'a new answer starts shut');
 });
 
 // Break: a rule that looked drawn as plain words when the last /story named its file (no way to its
