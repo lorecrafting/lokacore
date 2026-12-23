@@ -14,7 +14,7 @@ import { made, toStory } from './contents.tsx';
 import { opens } from './find.tsx';
 import { rootFile } from './generic.tsx';
 import { chosen } from './map.tsx';
-import { held, known } from './room.tsx';
+import { held, known } from './known.ts';
 import { addTo, dropIn } from './roomedit.tsx';
 import { act, parts, sheets, stack as sheetStack } from './sheet.tsx';
 import { openFromStrip } from './source.ts';

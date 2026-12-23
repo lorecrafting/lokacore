@@ -9,7 +9,7 @@ import { least, moved, shapeOf } from '../../../../kernel/ts/play/generic.ts';
 import { space } from '../../book/tokens.ts';
 import { aiming, block, field, LABEL, side, WORDS as FORM } from './form.tsx';
 import { aim, drop, id, opened, set, toggle, type At, type Obj, type Step } from './formwrite.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { row } from './roomedit.tsx';
 import { fixed, picker } from './rules.tsx';
 import { pages } from './scene.tsx';

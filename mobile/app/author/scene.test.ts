@@ -14,7 +14,7 @@ Object.assign(globalThis, {
   },
 });
 const { lines, pages, scenic } = await import('./build/scene.tsx');
-const { known } = await import('./build/room.tsx');
+const { known } = await import('./build/known.ts');
 const { onSaved, refused, run, running, wire } = await import('./build/roomedit.tsx');
 const { BUSY, opened } = await import('./build/formwrite.ts');
 const { ink } = await import('./build/build.ts');

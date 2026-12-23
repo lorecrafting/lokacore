@@ -6,7 +6,7 @@
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { openIn } from './one.ts';
-import { find, held, known } from './room.tsx';
+import { find, held, known } from './known.ts';
 import { addTo, grows, inRow, refusal, row } from './roomedit.tsx';
 import { made } from './contents.tsx';
 import { shop, talk } from './thing.tsx';

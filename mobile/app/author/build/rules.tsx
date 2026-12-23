@@ -10,7 +10,7 @@ import { pickable, reachable } from '../../../../kernel/ts/play/world_card.ts';
 import { field } from './form.tsx';
 import { id, set, type At, type Obj, type Step } from './formwrite.ts';
 import { reveal } from './reveal.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 

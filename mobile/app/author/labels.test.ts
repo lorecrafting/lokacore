@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
-const { story, known } = await import('./build/room.tsx');
+const { known } = await import('./build/known.ts');
+const { story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 await import('./build/generic.tsx'); // sheets.def
 await import('./build/thing.tsx'); // sheets.npc, sheets.item

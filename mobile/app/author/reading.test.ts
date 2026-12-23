@@ -7,7 +7,7 @@ import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also re
 const { toolRows } = await import('./build/tools.tsx');
 const build = await import('./build/Build.tsx'); // its place() hands the game to the Tools tab
 const { ink } = await import('./build/build.ts');
-const { known } = await import('./build/room.tsx');
+const { known } = await import('./build/known.ts');
 const settle = () => new Promise((r) => setTimeout(r));
 let clock = 0; // performance.now, so a report's timing is the test's
 performance.now = () => clock;

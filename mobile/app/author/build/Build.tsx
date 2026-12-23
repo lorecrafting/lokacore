@@ -24,7 +24,8 @@ import {
   toggled,
   type Builder,
 } from './build.ts';
-import { ghostSheet, known, pencil, story } from './room.tsx';
+import { known } from './known.ts';
+import { ghostSheet, pencil, story } from './room.tsx';
 import { chip, ghostLines, seeWith, unsee, type Game } from './seeas.tsx';
 import { icons, sceneLine, titled } from './talk.tsx';
 import { ways } from './ways.tsx';

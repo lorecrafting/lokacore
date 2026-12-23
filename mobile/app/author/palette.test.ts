@@ -35,7 +35,7 @@ const { COMMANDS, RUN, keys, pick } = await import('./build/palette.tsx');
 const { nodes } = await import('../book/__tests__/combat-book.test.ts');
 const { sheets } = await import('./build/sheet.tsx');
 const { mapKey } = await import('./build/mapcontrols.tsx');
-const { known } = await import('./build/room.tsx');
+const { known } = await import('./build/known.ts');
 const api = async (path: string, body?: unknown): Promise<[number, any]> => (
   sent.push([path, body]),
   [200, path === '/journal' ? [{ id: 7, by: 'editor' }] : null] // the kept chip's write, the newest

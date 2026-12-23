@@ -2,7 +2,6 @@
 // roomedit.tsx's.
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import type { MapRoom } from '../../../../kernel/ts/play/map.ts';
 import type { Story as Told } from '../../../../kernel/ts/play/storylist.ts';
 import { size, space, type } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
@@ -14,9 +13,10 @@ import { act, sheets } from './sheet.tsx';
 import { CONTROL } from './pane.tsx';
 import { note } from './note.tsx';
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
+import { find, known, named, type Room } from './known.ts';
 import { doc, referrers } from './thing.tsx'; // a cycle: read at render time only
 import { barred, exitActs } from './exits.tsx';
-import { foot, grows, inRow, refusal, row, wire, type Node, type Template } from './roomedit.tsx';
+import { foot, grows, inRow, refusal, row, wire, type Node } from './roomedit.tsx';
 import { joinTo, moveTo } from './roomfields.tsx';
 
 // placeholders: the owner writes these words
@@ -28,7 +28,6 @@ const WORDS = {
   dot: ' · ',
   fields: 'Fields',
 };
-type Room = MapRoom; // /story's `map` (kernel/ts/play/story.ts `rooms`)
 /** The header line (§4.3 item 2; the sheet's head is inspected.tsx's, above it): `dark · N variants · N exits`, each absent part left
  * out; dark and the variants open the room's Fields, where their blocks are. */
 function summary(r: Room) {
@@ -59,42 +58,6 @@ function summary(r: Room) {
   );
 }
 
-/** The last /story (the notebook's Story tab reads it whole), its rooms, graph nodes (the keys a new definition must not take) and source file
- * per node ref; /templates' abstract NPCs and items; the Book's redraw, a sheet's open and the api. */
-export const known = {
-  rooms: [] as Room[],
-  nodes: [] as Node[],
-  files: {} as Record<string, string>,
-  story: undefined as Told | undefined,
-  said: [] as unknown[], // the last pushed compile's diagnostics, a new file's too (Build.tsx hear; the Checks tab's)
-  hidden: [] as string[], // skills no add menu offers (story.ts `hidden`)
-  unlinkable: {} as Record<string, string>, // dialogues no then may name, with why (story.ts `unlinkable`)
-  held: [] as Template[],
-  redraw: () => {},
-  open: (_id: string) => {},
-  here: (): string | undefined => undefined, // the Book's room key (Build.tsx sets it)
-  first: (
-    _file: string,
-    _fields?: string[],
-    _spot?: string,
-    _empty?: string[],
-  ): ReactNode[] | undefined => [], // a sheet's Name and Description fields (or those named), undefined while read (generic.tsx sets it)
-  api: undefined as Hooks['api'] | undefined,
-};
-let listed: object | undefined; // the /story the templates were asked under
-
-/** /templates' abstract NPCs and items, asked again once under each new /story; then the Book redraws. */
-export function held() {
-  if (listed !== known.files) {
-    listed = known.files;
-    void known.api?.('/templates').then(
-      ([status, all]) =>
-        status === 200 && Array.isArray(all) && ((known.held = all), known.redraw()),
-      () => {}, // the server down: Add offers no templates until the next /story
-    );
-  }
-  return known.held;
-}
 type Story = {
   map?: Room[];
   graph?: { nodes?: Node[] };
@@ -104,15 +67,6 @@ type Story = {
 };
 // The latest /story request: a slower, older answer is dropped.
 let asked = 0; // mutate-skip: any start value counts the same
-export const find = (key: string | undefined) => known.rooms.find((x) => x.key === key);
-// An unwritten title shows the key, never `~` (ruling 9).
-export const named = (r: Room) =>
-  unwritten(r.title)
-    ? r.key
-    : known.rooms.some((o) => o.key !== r.key && o.title === r.title)
-      ? `${r.title} (${r.key})` // two rooms in the same words
-      : r.title;
-
 /** Reads the map again; `redraw` once it has come. `close` shuts a sheet by id (a deleted room's),
  * `open` opens one (a new person's). */
 export function story(

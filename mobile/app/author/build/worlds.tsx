@@ -7,7 +7,7 @@ import { Text, TextInput, View } from 'react-native';
 import { space } from '../../book/tokens.ts';
 import { keep } from './build.ts';
 import { RULED } from './fieldstyle.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { inRow, refusal, row, run, tell } from './roomedit.tsx';
 import { opened as open, toggle } from './formwrite.ts';
 import { act } from './sheet.tsx';

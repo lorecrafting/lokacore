@@ -1,0 +1,54 @@
+// What every sheet reads of the world being written: the last /story, and Build's own open, redraw and api.
+// A leaf: it imports no sheet, so any of them may read it (Build.tsx and room.tsx `story` fill it).
+import type { ReactNode } from 'react';
+import type { MapRoom } from '../../../../kernel/ts/play/map.ts';
+import type { Story as Told } from '../../../../kernel/ts/play/storylist.ts';
+import { unwritten } from '../prose_rules.ts';
+import type { Hooks } from './field.tsx';
+import type { Node, Template } from './roomedit.tsx';
+
+export type Room = MapRoom; // /story's `map` (kernel/ts/play/story.ts `rooms`)
+/** The last /story (the notebook's Story tab reads it whole), its rooms, graph nodes (the keys a new definition must not take) and source file
+ * per node ref; /templates' abstract NPCs and items; the Book's redraw, a sheet's open and the api. */
+export const known = {
+  rooms: [] as Room[],
+  nodes: [] as Node[],
+  files: {} as Record<string, string>,
+  story: undefined as Told | undefined,
+  said: [] as unknown[], // the last pushed compile's diagnostics, a new file's too (Build.tsx hear; the Checks tab's)
+  hidden: [] as string[], // skills no add menu offers (story.ts `hidden`)
+  unlinkable: {} as Record<string, string>, // dialogues no then may name, with why (story.ts `unlinkable`)
+  held: [] as Template[],
+  redraw: () => {},
+  open: (_id: string) => {},
+  here: (): string | undefined => undefined, // the Book's room key (Build.tsx sets it)
+  first: (
+    _file: string,
+    _fields?: string[],
+    _spot?: string,
+    _empty?: string[],
+  ): ReactNode[] | undefined => [], // a sheet's Name and Description fields (or those named), undefined while read (generic.tsx sets it)
+  api: undefined as Hooks['api'] | undefined,
+};
+let listed: object | undefined; // the /story the templates were asked under
+
+/** /templates' abstract NPCs and items, asked again once under each new /story; then the Book redraws. */
+export function held() {
+  if (listed !== known.files) {
+    listed = known.files;
+    void known.api?.('/templates').then(
+      ([status, all]) =>
+        status === 200 && Array.isArray(all) && ((known.held = all), known.redraw()),
+      () => {}, // the server down: Add offers no templates until the next /story
+    );
+  }
+  return known.held;
+}
+export const find = (key: string | undefined) => known.rooms.find((x) => x.key === key);
+// An unwritten title shows the key, never `~` (ruling 9).
+export const named = (r: Room) =>
+  unwritten(r.title)
+    ? r.key
+    : known.rooms.some((o) => o.key !== r.key && o.title === r.title)
+      ? `${r.title} (${r.key})` // two rooms in the same words
+      : r.title;

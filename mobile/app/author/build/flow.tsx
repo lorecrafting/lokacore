@@ -7,7 +7,7 @@ import { walk } from '../../../../kernel/ts/play/flowwalk.ts';
 import { fromRef } from '../../../../kernel/ts/play/storylist.ts';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { inRow, row } from './roomedit.tsx';
 import { WIDE } from './pane.tsx';
 import { act, sheets, stack } from './sheet.tsx';

@@ -375,7 +375,7 @@ test("Checks lists /todo's files, each line a link to its field in the thing's s
     lines.filter((l) => l.endsWith(': unwritten')),
     ['room.hall.description: unwritten'],
   );
-  const { known } = await import('./build/room.tsx');
+  const { known } = await import('./build/known.ts');
   const { aim } = await import('./build/formwrite.ts');
   const [open, opens] = [known.open, [] as string[]];
   known.open = (id) => void opens.push(id);
@@ -440,7 +440,7 @@ test('the keep-my-place notice names a step in words', () => {
 // has that key, so a refused `take` reads "talk to Old Bram".
 test('only a dialogue node makes an action key a talk', async () => {
   const { talks } = await import('./build/strip.tsx');
-  const { known } = await import('./build/room.tsx');
+  const { known } = await import('./build/known.ts');
   const was = known.nodes;
   known.nodes = [
     { kind: 'dialogue', ref: 'p@0.0.1:dialogue/dialogue_1' },

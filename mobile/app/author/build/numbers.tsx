@@ -13,7 +13,7 @@ import {
 import { shortName } from '../shown.ts';
 import { ink } from './build.ts';
 import { cols, danger, dim, draw, head } from './reading.tsx';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { inRow, row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 

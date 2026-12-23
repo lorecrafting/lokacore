@@ -29,7 +29,7 @@ import {
 } from './formwrite.ts';
 import { TALK } from './order.ts';
 import { reveals } from './reveal.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { ordered } from './refs.ts';
 import { ed, row, run, tell } from './roomedit.tsx';
 import { act, rare } from './sheet.tsx';

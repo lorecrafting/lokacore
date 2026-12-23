@@ -29,7 +29,7 @@ import {
   type Step,
 } from './formwrite.ts';
 import { ordered } from './refs.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 

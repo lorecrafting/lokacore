@@ -6,7 +6,7 @@ import { Text, TextInput, View } from 'react-native';
 import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { nameKind, nameOf, refOf, stem } from './refs.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { inRow, row } from './roomedit.tsx';
 import { act, stack } from './sheet.tsx';
 

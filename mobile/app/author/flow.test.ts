@@ -49,7 +49,7 @@ const api = async (path: string): Promise<[number, any]> =>
   path === '/story' ? [200, story] : [404, null];
 const started: string[] = [];
 const build = await import('./build/Build.tsx');
-const { known } = await import('./build/room.tsx');
+const { known } = await import('./build/known.ts');
 const { WIDE } = await import('./build/pane.tsx');
 build.place({
   place: () => ({ steps: [] }),

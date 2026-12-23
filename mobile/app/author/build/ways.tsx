@@ -12,7 +12,7 @@ import { exitActs } from './exits.tsx';
 import { RULED } from './fieldstyle.ts';
 import { CONTROL } from './pane.tsx';
 import { openIn, opened, turn } from './one.ts';
-import { find, known, named } from './room.tsx';
+import { find, known, named } from './known.ts';
 import { ed, openNamed, refusal, row, run } from './roomedit.tsx';
 import { act, greyed, rare } from './sheet.tsx';
 import { goTo } from './story.tsx';

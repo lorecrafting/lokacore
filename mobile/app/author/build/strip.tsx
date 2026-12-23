@@ -5,7 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { opacity, size, space, type } from '../../book/tokens.ts';
 import { ink, playsLastGood, refusal, said } from './build.ts';
 import { nameOf } from './refs.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import type { Message } from '../live.ts';
 import { act, CONTROL, tabbed } from './sheet.tsx';
 import type { Place } from './Build.tsx';

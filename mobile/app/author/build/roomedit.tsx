@@ -21,7 +21,7 @@ import { referredBy } from './find.tsx';
 import { strip } from './source.ts';
 import { fileName, refOf, stem } from './refs.ts';
 import { shutOne } from './one.ts';
-import { known } from './room.tsx'; // read at render: room.tsx imports this file
+import { known } from './known.ts';
 import { act, greyed, pressing, main, rare } from './sheet.tsx';
 
 // placeholders: the owner writes these words

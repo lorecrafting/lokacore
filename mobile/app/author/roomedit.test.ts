@@ -7,7 +7,8 @@ import { test } from 'node:test';
 import { ink } from './build/build.ts';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
-const { known, story } = await import('./build/room.tsx');
+const { known } = await import('./build/known.ts');
+const { story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 const { foot, onSaved } = await import('./build/roomedit.tsx');
 const { focusing, id } = await import('./build/formwrite.ts');

@@ -12,7 +12,7 @@ import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { opened, toggle } from './formwrite.ts';
 import { fileName } from './refs.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { inRow, io, refusal, row, run } from './roomedit.tsx';
 import { act, rare, sheets, tabbed } from './sheet.tsx';
 import { load } from './generic.tsx';

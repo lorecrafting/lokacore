@@ -1,6 +1,6 @@
 // The one thing open in place on the room's page: a side of the cross (ways.tsx), a person or item, or the
 // room's Add (here.tsx). Its id starts with the room's key, so it stays shut on every other page.
-import { known } from './room.tsx';
+import { known } from './known.ts';
 
 const KEPT = 'loka-build-way'; // stored: a write's compile reloads the Book
 export const opened = () => globalThis.sessionStorage?.getItem(KEPT) ?? '';

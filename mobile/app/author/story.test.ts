@@ -123,7 +123,7 @@ const api = async (path: string, sent?: object): Promise<[number, any]> => {
 };
 const started: string[] = [];
 const build = await import('./build/Build.tsx');
-const { known } = await import('./build/room.tsx');
+const { known } = await import('./build/known.ts');
 const story_ = await import('./build/story.tsx');
 const roomedit = await import('./build/roomedit.tsx');
 build.place({

@@ -18,7 +18,7 @@ import { size, space, type } from '../../book/tokens.ts';
 import { ink, ROW as height } from './build.ts';
 import { block } from './form.tsx';
 import { opened, toggle, type Block } from './formwrite.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { ed, io, row, run, tell } from './roomedit.tsx';
 import { act, greyed } from './sheet.tsx';
 import { playsWhen, trigger } from './trigger.tsx';

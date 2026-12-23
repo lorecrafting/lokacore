@@ -7,7 +7,8 @@ import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also re
 
 const { field } = await import('./build/form.tsx');
 const { opened } = await import('./build/formwrite.ts');
-const { known, story } = await import('./build/room.tsx');
+const { known } = await import('./build/known.ts');
+const { story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 await import('./build/Build.tsx'); // the app's registration of the def:, npc: and room: sheets
 

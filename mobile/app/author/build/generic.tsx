@@ -14,7 +14,7 @@ import { cutscene } from './cutscene.tsx';
 import { block, field, WORDS } from './form.tsx';
 import { runs, type Block, type Mechanics, type Obj, type Ops, type Write } from './formwrite.ts';
 import { fileName } from './refs.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { foot, io, refusal } from './roomedit.tsx';
 import { lines, pages, scenic } from './scene.tsx';
 import { schedule } from './schedule.tsx';

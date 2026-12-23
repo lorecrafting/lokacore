@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { nodes } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
-const { known, story } = await import('./build/room.tsx');
+const { known } = await import('./build/known.ts');
+const { story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 const { ed, refused } = await import('./build/roomedit.tsx');
 const { BUSY, opened } = await import('./build/formwrite.ts');

@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 import { space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { refOf } from './refs.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { inRow } from './roomedit.tsx';
 
 // Placeholders: the owner writes the words. Never `~` (ruling 9).

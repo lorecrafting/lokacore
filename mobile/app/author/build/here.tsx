@@ -7,7 +7,8 @@ import { space, type } from '../../book/tokens.ts';
 import { ink, standing } from './build.ts';
 import { given } from './given.ts';
 import { openIn, opened, opens, turn } from './one.ts';
-import { find, held, known, pen } from './room.tsx';
+import { find, held, known } from './known.ts';
+import { pen } from './room.tsx';
 import { addTo, refusal, row, type Template } from './roomedit.tsx';
 import { act, rare } from './sheet.tsx';
 import {

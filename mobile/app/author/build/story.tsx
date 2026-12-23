@@ -12,7 +12,7 @@ import { size } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { drafts } from './formwrite.ts';
-import { known } from './room.tsx';
+import { known } from './known.ts';
 import { ed, inRow, refusal, row, run } from './roomedit.tsx';
 import { act, sheets, rare } from './sheet.tsx';
 

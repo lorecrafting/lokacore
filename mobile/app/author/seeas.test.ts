@@ -41,7 +41,7 @@ Object.assign(globalThis, {
 });
 const build = await import('./build/Build.tsx');
 const { RoomPage } = await import('../book/Body.tsx');
-const { known } = await import('./build/room.tsx');
+const { known } = await import('./build/known.ts');
 const api = async (path: string): Promise<[number, any]> => {
   const r = await fetch(`/__author${path}`);
   return [r.status, await r.json()];
