@@ -242,6 +242,10 @@ test('an added case is one to fill in, and Remove takes one hour', async () => {
   for (let i = 1; i <= day.length; i++) opened.add(`${file}:${JSON.stringify(day.slice(0, i))}`);
   for (let i = 0; i < 4; i++) (area(), await settle());
   assert.match(words(area()), /Goes to.*It depends/);
+  const otherwise = nodes(area()).find(
+    (n) => n.key === `picks ${file}:${JSON.stringify([...day, 1])}`,
+  );
+  assert.match(words(otherwise), /The Loft/, 'a room to pick, not to type');
   const add = nodes(area()).find((n) => words(n) === 'Add case' && n.props?.onPress)!;
   (add.props.onPress(), await settle());
   assert.deepEqual(writes.pop(), [{ path: day, value: [late, blank, 'hall'] }]);

@@ -66,6 +66,7 @@ test('only a hostile person who fights is given words as they attack', () => {
     { attack, disposition: { hostile, arrest: { to: 'cell' } } },
     { attack, unattackable: true, disposition: { hostile } },
     { attack, extends: 'thug', disposition: { hostile } },
+    { attack, disposition: { hostile, engage: { prose: 'Ha!' } } }, // written: never overwritten
   ])
     assert.equal(engaging(doc), doc);
 });
