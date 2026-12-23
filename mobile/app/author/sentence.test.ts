@@ -162,8 +162,8 @@ test('another verb keeps what both take and starts at the room played', async ()
       steps: [{ op: 'fact.assign', fact: 'debt', value: 1 }],
     });
     await s.press('the player drops');
-    assert.deepEqual(await s.press('anyone enters any room'), [
-      { path: ['on'], value: { event: 'entity_entered_room', room: 'inn' } },
+    assert.deepEqual(await s.press('the player enters any room'), [
+      { path: ['on'], value: { event: 'entity_entered_room', room: 'inn', player: true } },
     ]);
     await s.press('set');
     const [o, ...more] = await s.press('set … to the current time');
@@ -437,4 +437,22 @@ test('a rule for anyone, or for one person, is made the player’s from its own 
       ...(npc ? [{ path: ['on', 'npc'], delete: true }] : []),
     ]);
   }
+});
+
+// Breaks: the way back to anyone not saying that it is one, or a person the old event named dropped for the player.
+test('a rule for the player goes back to anyone by name', async () => {
+  const on = { event: 'entity_entered_room', room: 'hall', player: true };
+  const s = await opened('reactions', { on, steps: [] });
+  await s.press('the player');
+  assert.deepEqual(await s.press('anyone'), [{ path: ['on', 'player'], delete: true }]);
+  const heard = await opened('reactions', { on: { event: 'spoken', npc: 'bram' }, steps: [] });
+  await heard.press('the player says');
+  const [wrote] = await heard.tap('branch entity_entered_room');
+  assert.deepEqual([wrote.value.npc, wrote.value.player], ['bram', undefined]);
+  const anyone = await opened('reactions', { on: { ...on, player: undefined }, steps: [] });
+  await anyone.press('enters');
+  assert.ok(
+    anyone.button('anyone enters any room'),
+    'what the rule already waits for, said as the player',
+  );
 });

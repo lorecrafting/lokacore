@@ -1,3 +1,5 @@
+// size: allow 312, one picker: every part of it reads the same leaf
+
 // The sentence's pickers (sentence.tsx): the verb's, grouped and searched; a word's own field; and the parts a
 // sentence may still take. A pick writes one `/change`, and closes.
 import { Text, TextInput, View } from 'react-native';
@@ -8,6 +10,7 @@ import {
   GROUPS,
   OPEN,
   ousted,
+  ONE_OF,
   say,
   tagOf,
   told,
@@ -86,6 +89,9 @@ export function openOnly(key?: string) {
 const done = (ok: Promise<boolean> | undefined, next?: string) =>
   void ok?.then((went) => went && openOnly(next));
 
+/** Who event `v`, newly picked, waits for: the player alone, as in a new rule (templates.ex), not every villager who
+ * walks in; a person kept from the old event stays. */
+const who = (v: Obj) => v.event === 'entity_entered_room' && !v.npc && { player: true };
 const ROOMED = ['entity_entered_room', 'rested'];
 /** A branch's first value: what the old one shared, a reference its first key, and the one field of a set the
  * schema asks for beside its required ones. */
@@ -111,7 +117,7 @@ function start(l: Leaf, j: number) {
   const here = known.here() ?? '';
   const room = ROOMED.includes(String(v.event)) && !v.room;
   const at = room && (choices('room', nodes).includes(here) ? here : key('room'));
-  return { ...(need && extra), ...v, ...(at ? { room: at } : {}) } as Obj;
+  return { ...(need && extra), ...v, ...(at ? { room: at } : {}), ...who(v) } as Obj;
 }
 
 const kindOf = (l: Leaf) => (l.at.kind ?? '').replace(/s$/, ''); // the file's dir is its node kind plural (`reactions`)
@@ -123,7 +129,11 @@ function offers(l: Leaf, asked: string) {
     const p = b.properties as Record<string, { const?: unknown }>;
     return String((p.op ?? p.event)?.const);
   });
-  const reads = (op: string) => told(say(l.kind === 'when' ? { event: op } : { op }, names, l.not));
+  const event = (op: string) => ({
+    event: op,
+    ...(tags.indexOf(op) !== now && who({ event: op })),
+  });
+  const reads = (op: string) => told(say(l.kind === 'when' ? event(op) : { op }, names, l.not));
   const groups = GROUPS[l.kind].map(([title, ops]) => {
     const its = ops.split(' ').filter((op) => {
       const j = tags.indexOf(op);
@@ -213,7 +223,9 @@ export function wordField(l: Leaf, f: string) {
     names,
     l.not,
   );
-  const open = without.find((p) => p.field === f)?.text ?? WORDS.drop; // *anyone*, *any room*
+  const sets = ONE_OF[tagOf(l.v)] ?? []; // of a set, the open word may be another's: *the player*, once *anyone*
+  const own = sets.some((s) => s.includes(f)) ? [f, ...sets.flat()] : [f];
+  const open = own.flatMap((k) => without.filter((p) => p.field === k))[0]?.text ?? WORDS.drop; // *anyone*, *any room*
   const free = value !== undefined && !need.includes(f) && !one.includes(f);
   return (
     <View key={`field ${f}`} style={{ paddingLeft: space.md }}>
