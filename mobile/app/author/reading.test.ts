@@ -302,6 +302,18 @@ test('Game state reads the room and each fact, finds one, and opens it', async (
     .props.onChangeText('Door_o'); // as its key, too (review N3)
   assert.deepEqual(labels(), ['door open: no (default)']);
   await pressed('door open: no (default)');
+  // Break (review N6): a value with a `_` not found as it reads
+  state.facts.push({
+    row: 'f.mood',
+    id: 'p@1:fact/mood',
+    key: 'mood',
+    value: 'very_angry',
+    set: true,
+  });
+  nodes(drawn())
+    .find((n) => n.props?.accessibilityLabel === 'Search quests and facts')
+    .props.onChangeText('very_angry');
+  assert.deepEqual(labels(), ['mood: very_angry']);
   assert.deepEqual(opens, ['def:quests/errand.json', 'trace:p@1:fact/door_open']);
 });
 

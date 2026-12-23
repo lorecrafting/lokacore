@@ -161,8 +161,8 @@ const YES: Record<string, string> = { true: 'yes', false: 'no' };
 const typed: Record<string, string> = {}; // the search's words
 /** `rows` that hold what the search says, folded when there are many; a row opens its home. */
 function sought(title: string, rows: Row[]) {
-  const asked = typed.state?.trim().toLowerCase().replaceAll('_', ' ') ?? ''; // a fact's key reads with spaces
-  const hits = rows.filter((r) => r.words.toLowerCase().includes(asked));
+  const asked = typed.state?.trim().toLowerCase().replaceAll('_', ' ') ?? ''; // a fact's key reads with spaces, its value may not
+  const hits = rows.filter((r) => r.words.toLowerCase().replaceAll('_', ' ').includes(asked));
   return [head(title), ...(hits.length ? folded(`state ${title}`, hits) : [dim(WORDS.none)])];
 }
 
