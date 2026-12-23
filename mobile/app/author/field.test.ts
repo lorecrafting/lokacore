@@ -1,4 +1,4 @@
-// size: allow 665, a cut page’s caption, the phone field tests, the Checks refusal (shown, cleared) and the name-or-title pencil cases join the field seam’s harness
+// size: allow 668, a cut page’s caption, the phone field tests, the Checks refusal (shown, cleared) and the name-or-title pencil cases join the field seam’s harness
 // Build's in-place field (docs/system/book-ui.md#author-mode; slice 1.3): a room description's
 // line opens its field through the Book seam. The server's /line and /edit: kernel/ts/test/author.test.ts.
 import assert from 'node:assert/strict';
@@ -35,6 +35,7 @@ Object.assign(globalThis, {
 const build = await import('./build/Build.tsx');
 const { RoomPage } = await import('../book/Body.tsx');
 const { line: seamLine, shut } = await import('./build/field.tsx');
+const { keptLine } = await import('./build/linedraft.ts');
 const api = async (path: string, body?: object): Promise<[number, any]> => {
   const r = await fetch(`/__author${path}`, body && { method: 'POST', body: JSON.stringify(body) });
   return [r.status, await r.json()];
@@ -566,6 +567,8 @@ test('a description of two paragraphs is written in place, breaks and all', asyn
   const link = page(two).find((n) => n.props?.accessibilityLabel === 'hearth, open');
   assert.equal(link, undefined, 'its second paragraph drawn beside its field');
   const [box] = fields;
+  box.props.onChangeText('Mine.\n\n\nStill.');
+  assert.equal(keptLine(KEY, two)?.typed, 'Mine.\n\nStill.', 'kept as it would be saved');
   assert.ok(!box.props.blurOnSubmit && !box.props.onSubmitEditing, 'Enter saves');
   assert.match(JSON.stringify(page(two)), /Click away to save/);
   answers = [[200, { id: 9 }]];

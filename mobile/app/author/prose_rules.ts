@@ -12,12 +12,13 @@ export const withBreaks = (typed: string) =>
     .replace(/ *\r?\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
-/** Whether `key`'s words may hold paragraphs: a description or a speech, in a file whose line can hold a break. */
-export const paragraphed = (key: string, file: string) =>
-  file.endsWith('.json') && /\.(description|prompt)$/.test(key);
-/** What a field on `key`'s line in `file` saves of what is `typed`. */
-export const asSaved = (key: string, file: string, typed: string) =>
-  paragraphed(key, file) ? withBreaks(typed) : oneLine(typed);
+/** Whether `key`'s `words` may hold paragraphs: a description, a speech or what holds a break already, in a file whose
+ * line can hold one. */
+export const paragraphed = (key: string, file: string, words: string) =>
+  file.endsWith('.json') && (words.includes('\n') || /\.(description|prompt)$/.test(key));
+/** What a field on `key`'s line in `file`, now `words`, saves of what is `typed`: the same words as they stand. */
+export const asSaved = (key: string, file: string, typed: string, words: string) =>
+  typed === words ? words : paragraphed(key, file, words) ? withBreaks(typed) : oneLine(typed);
 
 /** What leaving the field does with the draft. */
 export const saving = (draft: string, words: string) =>

@@ -936,7 +936,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   and `~` as written; a speaker-joined line only its quoted words). A description or a speech written in a JSON file keeps
   its paragraphs (owner, 2026-12-22, [record](../decisions/owner-decision-build-redesign-answers-2026-12-22.md)): Enter starts
   a new line, leaving the field saves, its breaks are kept but for those at the ends and past one blank line, and it grows
-  with its words. A press on any paragraph opens them all in the first one's place. Every other line is one line,
+  with its words. A press on any paragraph opens them all in the first one's place; one whose words are also another
+  line's, or that its description says twice, opens nothing there (a room's, person's or item's `Description` field does). Every other line, unless it holds a break already, is one line,
   soft-wrapped: Enter or leaving the field saves, and a pasted break or tab is a space. In both Esc cancels and returns focus
   to the line, unchanged words write nothing, an empty field stays
   open saying `Empty. Write ~ to leave it unwritten.`, on a fine pointer followed by ` Esc cancels.`
@@ -1440,6 +1441,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     and keeps the fields the two branches share. Conditions, events and steps are [sentences](#author-mode-dev-only), not
     Picks (*Build: the sentence*, below). A union that only constrains (a missing or second
     subject) draws nothing; the compiler reports it.
+  - **Paragraphs.** A description's, a speech's and a longer text's box, and any whose words hold a break, keeps them, as a
+    conversation's words do (below).
   - **Typed fields** (a string, a number, a text's words, a definition's key) show the present
     value on a ruled line and write when they lose focus, only when changed; a number field that
     does not read as a number writes nothing. One holding `~` opens empty with the hint

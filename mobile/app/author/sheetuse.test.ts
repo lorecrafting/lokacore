@@ -185,6 +185,10 @@ test('the Room and Person sheets show Name and Description first, written as the
   const about = nodes(sheets.npc.body('wren')).find(
     (n) => n.props?.accessibilityLabel === 'description' && n.props.onBlur,
   );
+  assert.ok(
+    about.props.multiline && !about.props.blurOnSubmit,
+    'a one-line box joins its paragraphs',
+  );
   about.props.onChangeText('She hops.\n\nShe sings.\n');
   about.props.onBlur();
   await settle();
