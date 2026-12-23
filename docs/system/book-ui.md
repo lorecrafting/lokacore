@@ -1230,7 +1230,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **A person's parts** (`person.tsx`, `captions.ts`; slice 14). Every field of theirs that a part holds is named in plain words, on
     their page, their Fields sheet and in every Add. `Combat: 8 hit points, 1 to 3 damage`: hit points, attack, resistances,
     immunities and drops, an Add for each they lack, and `Simulate fights`; in a world with no combat it says to set that up first.
-    `Attitude: can be hostile or friendly` is a part of its own. `Shop` heads each ware `<item>: the player pays 4, gets 1`, and ends with
+    `Attitude: can be hostile or friendly` is a part of its own. A hostile person with an attack is given `Words as they attack`, unwritten, in the
+    same write, as the compile asks for it; unwritten, it goes with either. `Add case` stands a case to fill in before the last. `Shop` heads each ware `<item>: the player pays 4, gets 1`, and ends with
     what restocks it. `Services` is a line for each, `<name>, for 3 pennies` (`for goods` when free), opening its fields. An open
     part's required numbers stand side by side. *Why not* adds, for one where their schedule sent them, `by their schedule from 6:00`.
   - **A person's or item's own page** (`thing.tsx`). A sheet titled by the name, else the key (loka-hcnlh.131): the

@@ -1,8 +1,10 @@
+// size: allow 310, one recursion over a schema: a shape, its fields and its lists
 // The builder's generic schema renderer (design §6.4, slice 2.3): one source file's fields drawn
 // from its kind's schema, each gesture one `/change` op (mapedit.ts `change`). What a node draws as
 // is kernel/ts/play/generic.ts `shapeOf`; the server validates. Labels are placeholders.
 import type { ReactElement, ReactNode } from 'react';
 import { Text, TextInput, View } from 'react-native';
+import { addCase } from '../../../../kernel/ts/play/blocks.ts';
 import { entered as typedIn, plain } from '../../../../kernel/ts/play/card.ts';
 import { least, moved, shapeOf, type Shape } from '../../../../kernel/ts/play/generic.ts';
 import { size, space, type } from '../../book/tokens.ts';
@@ -215,6 +217,8 @@ export const side = (path: Step[], el: ReactElement) =>
 function array(at: At, path: Step[], items: Obj, value: unknown, keyed?: true) {
   const list = Array.isArray(value) ? value : [];
   const whole = (next: unknown[]) => set(at, path.length ? path : [], next);
+  const own = path.slice(at.entry ?? 0);
+  const ofHour = at.kind === 'npcs' && own[0] === 'daily_schedule' && own.length === 2; // not a list in a case's condition
   return [
     ...list.map((el, i) => (
       <View key={id(at, [...path, i])}>
@@ -230,8 +234,11 @@ function array(at: At, path: Step[], items: Obj, value: unknown, keyed?: true) {
       </View>
     )),
     act(
-      WORDS.item(singular(path, keyed)),
-      () => set(at, [...path, list.length], least(items, at.defs) ?? ''),
+      WORDS.item(singular(own, keyed)),
+      () =>
+        ofHour
+          ? whole(addCase(list))
+          : set(at, [...path, list.length], least(items, at.defs) ?? ''),
       undefined,
       `item ${id(at, path)}`,
     ),

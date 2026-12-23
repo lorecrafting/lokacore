@@ -112,6 +112,17 @@ export function funded(doc: Obj, resources: Record<string, Obj> = {}): Obj {
   return start == null ? doc : { ...doc, resource_starts: { ...starts, [r]: start } };
 }
 
+/** A hostile NPC with an attack says a line as it attacks, any other none (standing.ex `bad?`): an unwritten one comes
+ * with the two and goes with either. Words the author wrote are never dropped; one that extends another is left be. */
+export function engaging(doc: Obj): Obj {
+  const d = doc.disposition as Obj | undefined;
+  if (!d || doc.extends !== undefined) return doc;
+  const fights = !!d.hostile && !!doc.attack && !d.arrest && doc.unattackable !== true;
+  if (fights) return d.engage == null ? { ...doc, disposition: { ...d, engage: t() } } : doc;
+  const { engage, ...rest } = d;
+  return (engage as Obj | undefined)?.prose === '~' ? { ...doc, disposition: rest } : doc;
+}
+
 /** `doc` with field `f` of definition `def` at its least value; undefined when present or the author must choose it. */
 export function added(
   doc: Obj,

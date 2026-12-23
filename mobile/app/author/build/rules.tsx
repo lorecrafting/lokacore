@@ -38,8 +38,9 @@ export const WORDS = {
 function tagName(at: At, path: Step[], b: Obj) {
   const p = b.properties as Record<string, { const?: string } | undefined> | undefined;
   const target = at.kind === 'quests' && path.at(-1) === 'target' && p?.kind?.const;
-  if (at.kind === 'npcs' && path[0] === 'daily_schedule')
-    return path.length === 2 ? WORDS.hour[String(b.title)] : WORDS.case[b.$ref ? 0 : 1];
+  const own = path.slice(at.entry ?? 0);
+  if (at.kind === 'npcs' && own[0] === 'daily_schedule')
+    return own.length === 2 ? WORDS.hour[String(b.title)] : WORDS.case[b.$ref ? 0 : 1];
   return (
     WORDS.in[p?.in?.const ?? ''] ??
     WORDS.evidence[p?.evidence?.const ?? ''] ??

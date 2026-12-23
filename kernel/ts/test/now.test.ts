@@ -150,6 +150,7 @@ test('the hour that put a person where they are is the last one that names their
     }) as unknown as World;
   const day = { daily_schedule: { 9: gate, 14: green }, schedule_cases: {} };
   assert.equal(scheduledAt(with_(day, 10), warden), 9);
+  assert.equal(scheduledAt(with_(day, 9), warden), 9, 'from the hour itself on');
   assert.equal(scheduledAt(with_(day, 15), warden), undefined, 'he never went');
   assert.equal(scheduledAt(with_(day, 3), warden), undefined, "yesterday's last");
   const cases = { ...day, schedule_cases: { 14: [{ when: {}, room: gate }] } };

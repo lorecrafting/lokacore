@@ -101,8 +101,10 @@ const ref = (at: At, p: Step[], v: string, got: { kind: string; keys: string[] }
 export const refs =
   (read: (file: string) => unknown) => (at: At, p: Step[], v: unknown, s: Shape) => {
     // where an hour or a case of it sends them, written as the room's key alone
-    const alone = p.length === 2 || typeof p.at(-1) === 'number';
-    const hour = at.kind === 'npcs' && p[0] === 'daily_schedule' && alone && typeof v === 'string';
+    const own = p.slice(at.entry ?? 0);
+    const alone = own.length === 2 || typeof p.at(-1) === 'number';
+    const hour =
+      at.kind === 'npcs' && own[0] === 'daily_schedule' && alone && typeof v === 'string';
     // a global ref's object keeps its own form
     if (
       !(hour || (s.as === 'claimed' && s.claim === 'DefinitionRef')) ||

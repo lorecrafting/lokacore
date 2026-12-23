@@ -102,7 +102,7 @@ export const caption = (path: Step[], value?: unknown) =>
 /** A list's one element named from the list's field: `steps` a step, `allies` an ally, `passes` a pass. */
 export const singular = (path: Step[], keyed?: true) => {
   const k = path.at(-1);
-  if (path[0] === 'daily_schedule') return 'case'; // of an hour
+  if (path[0] === 'daily_schedule' && path.length === 2) return 'case'; // of an hour
   if (keyed) return 'item'; // an author's map key is no field name
   if (path.at(-2) === 'hints') return 'hint'; // a quest's, by stage
   if (k === 'active_variants') return 'other words';

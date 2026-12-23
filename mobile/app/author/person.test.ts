@@ -47,6 +47,7 @@ const caps = { schedule: 1, combat: 1, policy: 1, commerce: 1, fact: 1 };
 let source: Record<string, unknown>;
 let compiled: Record<string, unknown>;
 let cart: any;
+let bundle: unknown; // an area's one file
 let writes: { path: unknown[]; value?: unknown }[][] = [];
 let opens: string[] = [];
 const settle = () => new Promise((r) => setTimeout(r, 5));
@@ -56,13 +57,14 @@ const api = async (path: string, sent?: any): Promise<[number, any]> => {
   if (dir) return [200, { $defs: defs, $ref: `#/$defs/source.${dir}` }];
   if (path.startsWith('/users')) return [200, []];
   const file = decodeURIComponent(/file=(.*)$/.exec(path)?.[1] ?? '');
-  const doc = file === FILE ? source : file === 'cartridge.json' ? cart : {};
+  const area = file.startsWith('areas/');
+  const doc = file === FILE ? source : area ? bundle : file === 'cartridge.json' ? cart : {};
   return [
     200,
     {
       bytes: JSON.stringify(doc),
       sha256: 'S',
-      kind: file === FILE ? 'npcs' : file.replace('.json', ''),
+      kind: file === FILE ? 'npcs' : area ? 'areas' : file.replace('.json', ''),
     },
   ];
 };
@@ -214,6 +216,72 @@ test('a fight and an attitude are parts of their own, in plain words', async () 
   said = await page('Combat');
   assert.match(said, /set up combat for this game first/);
   assert.ok(!labels().includes('＋ Add attack'));
+});
+
+// Breaks: a case added after the room for when none holds, or one of an hour in an area's one file by the engine's words;
+// an hour's Remove taking the whole schedule.
+test('an added case is one to fill in, and Remove takes one hour', async () => {
+  compiled.daily_schedule = { 6: ref('room', 'hall') };
+  const late = { room: 'loft', when: { op: 'fact_compare', fact: 'fog', equals: true } };
+  source.daily_schedule = { 6: 'hall', 20: [late, 'hall'] };
+  await page('Schedule');
+  await press('From 20: The Loft, if fog is yes; otherwise: The Hall');
+  await press('Add case');
+  const blank = { room: 'hall', when: { op: 'all', items: [] } };
+  assert.deepEqual(writes.pop(), [
+    { path: ['daily_schedule', '20'], value: [late, blank, 'hall'] },
+  ]);
+  const hour = nodes(drawn()).find((n) => n.key === `remove ${FILE}:["daily_schedule","20","#"]`)!;
+  (hour.props.onPress(), await settle());
+  assert.deepEqual(writes, [[{ path: ['daily_schedule', '20'], delete: true }]]);
+  // someone kept in an area's one file reads and writes the same
+  const file = 'areas/keep.json';
+  bundle = { npcs: { ann: { ...NAMED, daily_schedule: { 20: [late, 'hall'] } } } };
+  const area = () => sheets.def.body(file);
+  const day = ['npcs', 'ann', 'daily_schedule', '20'];
+  for (let i = 1; i <= day.length; i++) opened.add(`${file}:${JSON.stringify(day.slice(0, i))}`);
+  for (let i = 0; i < 4; i++) (area(), await settle());
+  assert.match(words(area()), /Goes to.*It depends/);
+  const add = nodes(area()).find((n) => words(n) === 'Add case' && n.props?.onPress)!;
+  (add.props.onPress(), await settle());
+  assert.deepEqual(writes.pop(), [{ path: day, value: [late, blank, 'hall'] }]);
+});
+
+// Breaks: a hostile person with an attack left without the line said as they attack, which the compiler refuses; one the
+// author wrote dropped or overwritten; an unwritten one left once they no longer fight.
+test('the words as they attack come with a hostile fighter, and go unless written', async () => {
+  const attack = { chance: 50, damage_min: 1, damage_max: 2 };
+  const [hostile, engage] = [{ op: 'fact_compare', fact: 'fog', equals: true }, { prose: '~' }];
+  compiled.hp = { maximum: 8 };
+  compiled.disposition = {};
+  source.hp = { minimum: 0, maximum: 8, start: 8, gain: 0 };
+  source.disposition = { hostile };
+  await page('Combat');
+  await press('＋ Add attack');
+  const attitude = () => writes.pop()!.find((o) => o.path[0] === 'disposition')?.value;
+  assert.deepEqual(attitude(), { hostile, engage });
+  const gone = async (disposition: object) => {
+    [source.attack, source.disposition] = [attack, disposition];
+    await page('Attitude');
+    const all = nodes(drawn()).filter((n) =>
+      /^remove .*\["disposition","hostile"\]/.test(String(n.key)),
+    );
+    (all[0]!.props.onPress(), await settle());
+    return writes.pop();
+  };
+  assert.deepEqual(await gone({ hostile, engage }), [{ path: ['disposition'], value: {} }]);
+  assert.deepEqual(await gone({ hostile, engage: { prose: 'Ha!' } }), [
+    { path: ['disposition', 'hostile'], delete: true },
+  ]);
+  source.disposition = { hostile, engage };
+  await page('Attitude');
+  const line = nodes(drawn()).find((n) => /^remove .*"engage"\]/.test(String(n.key)))!;
+  (line.props.onPress(), await settle());
+  assert.deepEqual(
+    writes,
+    [[{ path: ['disposition', 'engage'], delete: true }]],
+    'put back at once',
+  );
 });
 
 // Breaks: a ware by its place, not its name and prices; a shop's restock in a part away from it.

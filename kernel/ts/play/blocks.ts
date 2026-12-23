@@ -23,6 +23,15 @@ export function addHour(schedule: Schedule, room: unknown, perDay = 24) {
     if (!Object.hasOwn(schedule, String(h))) return { ...schedule, [String(h)]: room };
 }
 
+/** An hour's `cases` with one more to fill in: before the last, which is for when none before it holds, and at its room.
+ * With no last one yet, or one that depends itself, the new one is that last. */
+export function addCase(cases: unknown[]): unknown[] {
+  const last = cases.at(-1);
+  const { room = last, when } = (last && typeof last === 'object' ? last : {}) as Schedule;
+  if (!last || when) return [...cases, room ?? ''];
+  return [...cases.slice(0, -1), { room, when: { op: 'all', items: [] } }, last];
+}
+
 /** The NPC `key`'s fight rows in GET /numbers, or why the report did not run; none when it has no attack. */
 export const fightOf = (fights: Section<FightsReport>, key: string) =>
   'why' in fights
