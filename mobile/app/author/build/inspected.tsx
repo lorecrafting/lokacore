@@ -2,6 +2,7 @@
 // import it and story.tsx sits in their import cycle. known and inRow are read at render time only.
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
+import { KINDS } from '../../../../kernel/ts/play/kinds.ts';
 import { space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { refOf } from './refs.ts';
@@ -10,7 +11,6 @@ import { inRow } from './roomedit.tsx';
 
 // Placeholders: the owner writes the words. Never `~` (ruling 9).
 const WORDS = {
-  kinds: { npc: 'person', population: 'spawn' } as Record<string, string>,
   todo: (n: number) => `${n} unwritten`,
   problems: (n: number) => `${n} ${n === 1 ? 'problem' : 'problems'}`,
   unreached: 'unreachable from the start',
@@ -21,6 +21,7 @@ const head = (lines: ReactNode) => (
     {lines}
   </View>
 );
+const ONE = new Map(KINDS.map((k) => [k.node, k.one])); // each kind's plain name
 const kindOf = (ref: string) => ref.slice(ref.indexOf(':') + 1, ref.lastIndexOf('/'));
 /** A sheet's head, under the title that names it: what kind of thing its file defines, how many lines the last
  * /story counts unwritten and refused there when any are, and unreached from the start; a World file, none. */
@@ -42,7 +43,7 @@ export function inspected(
     <>
       <Text style={dim}>
         {[
-          WORDS.kinds[kind] ?? kind.replaceAll('_', ' '),
+          ONE.get(kind) ?? kind.replaceAll('_', ' '),
           todo && WORDS.todo(todo),
           problems && WORDS.problems(problems),
         ]

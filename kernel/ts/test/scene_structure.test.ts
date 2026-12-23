@@ -52,6 +52,13 @@ const ROWS: [cut: string, op: Op, after: string][] = [
       [{ split: 4 }, 'One.\n\nTwo\n\nlines.\n\n\nThree.\n---\n'],
       [{ join: 1 }, 'One.\nTwo\nlines.\n\n\nThree.\n---\n'],
       [{ join: 3 }, 'One.\n\nTwo\nlines.\nThree.\n---\n'],
+      // words typed over a page: an empty line starts a new one, however many stand together
+      [{ reword: { line: 4, words: 'Both.' } }, 'One.\n\nBoth.\n\n\nThree.\n---\n'],
+      [
+        { reword: { line: 1, words: '\n One\tmore.\r\nHere.\n\n\n\nNext. \n' } },
+        'One more.\nHere.\n\nNext.\n\nTwo\nlines.\n\n\nThree.\n---\n',
+      ],
+      [{ reword: { line: 7, words: ' ' } }, 'One.\n\nTwo\nlines.\n\n\n~\n---\n'],
     ] as const
   ).map(([op, after]) => ['One.\n\nTwo\nlines.\n\n\nThree.\n---\n', op, after] as (typeof ROWS)[0]),
   ...(
@@ -114,10 +121,12 @@ test('/restructure refuses a stale card and writes nothing', async (t) => {
 // compiler takes.
 test('an empty cut and a moved `---` are refused by the card and by the compiler as cut_end', (t) => {
   const page = 'Only.\n---\n';
-  assert.deepEqual(cut(page, { remove: 1 }), { refused: 'a cut needs a page' });
+  assert.deepEqual(cut(page, { remove: 1 }), { refused: 'a cutscene needs a page' });
   assert.ok('refused' in cut(page, { move: 2, by: -1 }));
   assert.ok('refused' in cut(page, { move: 1, by: 1 }));
   assert.ok('refused' in cut('A.\n\nB.\n---\n', { join: 3 })); // B. into `---`
+  assert.ok('refused' in cut(page, { reword: { line: 1, words: 'A.\n---\nB.' } })); // its own end mark
+  assert.ok('refused' in cut(page, { reword: { line: 2, words: 'A.' } })); // over `---`
   // the bytes those ops would write, planted as two modal scenes' cuts
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'loka-cut-end-')));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

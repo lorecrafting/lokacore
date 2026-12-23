@@ -1,6 +1,5 @@
-// A `.cut` file's page ops and a `.scene` file's line ops (docs/design/scene-structure-rulings.md
-// §1, §3, §4): the pure functions POST /restructure and the Scene card both call. No node:fs:
-// Build reads it. Every untouched byte is kept, and every refusal is checked here.
+// A `.cut` file's page ops and a `.scene` file's line ops (docs/design/scene-structure-rulings.md §1, §3, §4): pure, for POST
+// /restructure and Build, so no node:fs. Every untouched byte is kept, and every refusal is checked here.
 import { freeKey, reword, rows, TODO, type Row } from './scene_choice.ts';
 export { rows } from './scene_choice.ts';
 /** `n` is a file line (from 1); a reword names its choice by `line` and the words it becomes. */
@@ -48,7 +47,7 @@ export function blocks(lines: string[]): Block[] {
 /** The compiler's `cut_end` (cut_files.ex:70-79): some page, then `---` once and last. */
 function ended(lines: string[]) {
   const said = lines.map((l) => l.trim()).filter(Boolean);
-  if (!said.some((l) => l !== END)) return 'a cut needs a page';
+  if (!said.some((l) => l !== END)) return 'a cutscene needs a page';
   if (said.at(-1) !== END || said.indexOf(END) !== said.length - 1)
     return '`---` closes the cut, once, under its last page';
 }
@@ -65,15 +64,20 @@ function reorder(lines: string[], out: string[], x: Block, y: Block) {
   );
 }
 
-/** The cut's bytes after `op`, or why it is refused. `steps`: its `scenes/<key>.json` twin carries
- * `steps`, which replace the pages (scene_merge.ex deep merge), so the pages are not the cut's. */
+/** `words` as a cut's lines: an empty line, or more, starts a new page; none, an unwritten page. */
+const paged = (words: string) => {
+  const said = words.replace(/[\t\r]/g, ' ').replace(/ *\n */g, '\n');
+  return (said.replace(/\n{3,}/g, '\n\n').trim() || '~').split('\n');
+};
+
+/** The cut's bytes after `op`, or why it is refused. `steps`: its .json twin's replace the pages (scene_merge.ex). */
 export function cut(bytes: string, op: Op, steps = false): { after: string } | { refused: string } {
   if (steps) return { refused: 'the twin .json carries steps: edit its pages there' };
   const lines = bytes.split('\n');
   const all = blocks(lines);
   const o = (op && typeof op === 'object' ? op : {}) as Record<string, any>;
   if (Object.keys(o).filter((k) => k !== 'by').length !== 1) return { refused: 'one op per write' };
-  const n = 'add' in o ? o.add?.after : (o.remove ?? o.move ?? o.split ?? o.join);
+  const n = 'add' in o ? o.add?.after : (o.reword?.line ?? o.remove ?? o.move ?? o.split ?? o.join);
   const i = all.findIndex(([a, b]) => a <= n - 1 && n - 1 <= b);
   if (!Number.isInteger(n) || i < 0) return { refused: `no page at line ${n}` };
   const [first, last] = all[i];
@@ -99,7 +103,9 @@ export function cut(bytes: string, op: Op, steps = false): { after: string } | {
     const next = all[i + 1];
     if (!next || isEnd(lines, all[i]) || isEnd(lines, next)) return { refused: 'no page below' };
     out.splice(last + 1, next[0] - last - 1);
-  } else return { refused: 'op: add, remove, move, split or join' };
+  } else if ('reword' in o) {
+    out.splice(first, last - first + 1, ...paged(String(o.reword.words ?? '')));
+  } else return { refused: 'op: add, remove, move, split, join or reword' };
   const refused = ended(out);
   return refused ? { refused } : { after: out.join('\n') };
 }

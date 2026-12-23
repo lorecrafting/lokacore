@@ -2,7 +2,7 @@
 // Fields sheets and every Add name a field alike. A field with none shows its schema name and description.
 import { plain } from '../../../../kernel/ts/play/card.ts';
 import type { Obj, Step } from './formwrite.ts';
-import { ANY, ATTACK, HELD, ITEM } from './itemcaptions.ts';
+import { ANY, ATTACK, HELD, ITEM, SCENE } from './itemcaptions.ts';
 import { say, told } from '../../../../kernel/ts/play/say.ts';
 import { names } from './sentencepick.tsx'; // a cycle: read at render time only
 
@@ -265,7 +265,15 @@ function spawnCaption(path: Step[], value?: unknown) {
   if (/^(pack\.narration\.enemy_fled|sight\.narration)\./.test(at)) return `Going ${last}`;
   return SPAWN[at];
 }
+/** A cutscene's; an answer of a dream's by its place. */
+function sceneCaption(path: Step[], value?: unknown) {
+  const at = path.filter((s) => typeof s === 'string').join('.');
+  if (typeof path.at(-1) !== 'number') return SCENE[at];
+  if (at === 'on_end.assign' && plain(value)) return nameOf('fact', value.fact);
+  return at === 'steps.choices' ? `Answer ${Number(path.at(-1)) + 1}` : undefined;
+}
 const OWN: Record<string, typeof personCaption | undefined> = {
+  scenes: sceneCaption,
   quests: questCaption,
   npcs: personCaption,
   items: itemCaption,
