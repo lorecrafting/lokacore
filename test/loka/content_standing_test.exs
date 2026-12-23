@@ -24,6 +24,9 @@ defmodule Loka.ContentStandingTest do
        {"FACT_TYPE_MISMATCH", "reactions/gift_apple.steps[0].fact"}},
       {[{"npcs/guard.json", &Map.delete(&1, "attack")}],
        {"SCHEMA_VIOLATION", "npcs/guard.disposition"}},
+      {[
+         {"npcs/peg.json", &put_in(&1, ["disposition", "attacks_on_arrival"], true)}
+       ], {"SCHEMA_VIOLATION", "npcs/peg.disposition.attacks_on_arrival"}},
       {[{"npcs/guard.json", &Map.put(&1, "spawn_template", true)}],
        {"SCHEMA_VIOLATION", "npcs/guard.disposition"}},
       {[

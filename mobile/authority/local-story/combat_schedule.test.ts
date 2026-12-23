@@ -13,9 +13,11 @@ import {
   type Cartridge,
 } from '../../../kernel/ts/src/index.ts';
 import type { DecisionResult } from '../../../kernel/ts/src/contracts.gen.ts';
+import { engaged } from '../../../kernel/ts/src/mechanics/combat/shared.ts';
 import { level, resourceRef } from '../../../kernel/ts/src/mechanics/resource.ts';
 import { openStory } from './authority.ts';
-import { coldReopen, elapsedHost } from './__tests__/elapsed-host.test.ts';
+import { cartridgeOf } from './session.ts';
+import { bundled, coldReopen, elapsedHost } from './__tests__/elapsed-host.test.ts';
 
 // Breaks: a lawful scheduled departure commits a save that cold reopen or COMMIT recovery rejects.
 test('scheduled opponent departure reopens and reconciles before a harmless due combat round', (t) => {
@@ -96,4 +98,47 @@ test('scheduled opponent departure reopens and reconciles before a harmless due 
   assert.equal(Object.values(after.state.encounters!)[0].status, 'closed');
   assert.equal(after.state.jobs![pending.job_id].status, 'completed');
   coldReopen(path, artifact);
+});
+
+// Breaks: a fight that starts because time brought the attacker (disposition.attacks_on_arrival, loka-hcnlh.184.35)
+// commits a save that cold reopen rejects, or one whose first round never comes due.
+test('one who walks in and attacks as time passes leaves a save that opens, mid-fight', (t) => {
+  const content = structuredClone(bundle.value);
+  content.calendar.start = 3550;
+  const { entry } = content;
+  const name = ref(fresh, 'npc', 'cellar_rat_1');
+  Object.assign(content.npcs[name], {
+    daily_schedule: { '1': entry },
+    disposition: {
+      hostile: { op: 'all', items: [] },
+      engage: content.npcs[name].name,
+      attacks_on_arrival: true,
+    },
+  });
+  const artifact = bundled(content);
+  const dir = mkdtempSync(join(tmpdir(), 'loka-walk-in-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  const path = join(dir, 'save.db');
+  const open = () => {
+    const cartridge = cartridgeOf(artifact);
+    const initial = newWorld(cartridge, fresh.context, [1, 2, 3, 4]);
+    const host = elapsedHost(path, { wall: 10000, mono: 0 }, artifact);
+    const releases = [{ fresh: initial, content_hash: artifact.sha256 }] as const;
+    const story = openStory(host.db, releases, host.host);
+    if (story.kind !== 'open') throw new Error(JSON.stringify(story));
+    return { ...host, story };
+  };
+  const p = open();
+  const pass = (s: typeof p.story, from: number, until: number) =>
+    s.elapsed({ expected_run_id: s.runId(), from, until });
+  assert.equal(pass(p.story, 3550, 3600).kind, 'saved');
+  const fight = engaged(p.story.world(), fresh.body);
+  assert.equal(fight?.row.npc_id, rat(p.story.world()));
+  p.sql.close();
+  const q = open();
+  t.after(() => q.sql.close());
+  assert.equal(engaged(q.story.world(), fresh.body)?.id, fight!.id);
+  const due = q.story.world().state.jobs![fight!.row.job_id]!.due_time;
+  assert.equal(pass(q.story, 3600, due).kind, 'saved');
+  assert.equal(q.story.world().state.jobs![fight!.row.job_id]!.status, 'completed');
 });

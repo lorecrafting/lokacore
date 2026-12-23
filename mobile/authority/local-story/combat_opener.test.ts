@@ -50,6 +50,17 @@ test('the opener of a fight comes from its receipt, survives a cold reopen and i
   copy('move', 'second-fight', rat(fresh, 3)); // the NPC's: a move into a hostile's room
   copy('cast', 'cast-fight', 'cast-npc');
   copy('perform', 'perform-fight', 'perform-npc');
+  copy('perform', 'arrival-fight', 'arrival-npc');
+  copy('attack', 'moved-fight', 'moved-npc');
+  for (const who of ['arrival', 'moved'])
+    p.sql
+      .prepare(
+        `UPDATE receipt SET response = json_insert(response, '$.delta.ops[#]',
+           json_object('op', 'entity.transfer', 'entity_id', ?)) WHERE command_id = ?`,
+      )
+      .run(`${who}-npc`, `${who}-fight`);
+  p.sql.exec(`UPDATE receipt SET command = json_set(command, '$.payload.target_id', 'moved-npc')
+    WHERE command_id = 'moved-fight'`);
   // Breaks: a lookup inside the commit transaction answers with (or caches the miss of) rows that
   // may never commit; the same lookup after COMMIT answers.
   p.sql.exec('BEGIN');
@@ -67,6 +78,10 @@ test('the opener of a fight comes from its receipt, survives a cold reopen and i
   // Breaks: a spell's or a performance's fight-back reads as the foe's attack.
   assert.deepEqual(q.story.opener('cast-fight'), { npc_id: 'cast-npc', player: true });
   assert.deepEqual(q.story.opener('perform-fight'), { npc_id: 'perform-npc', player: true });
+  // Breaks: one a performance brought in, who attacks on arrival, reads as attacked by the player.
+  assert.deepEqual(q.story.opener('arrival-fight'), { npc_id: 'arrival-npc', player: false });
+  // Breaks: one the player attacked, moved by a rule in the same breath, reads as the attacker.
+  assert.deepEqual(q.story.opener('moved-fight'), { npc_id: 'moved-npc', player: true });
   q.sql.close();
 
   // Breaks: an old save with no opening receipt guesses an opener instead of none.

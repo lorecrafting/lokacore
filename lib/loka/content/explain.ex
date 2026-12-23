@@ -1,4 +1,4 @@
-# size: allow 405, one row per refusal a writer can meet; the table reads together (PLACEHOLDER_TILDE, loka-vduxr.69)
+# size: allow 406, one row per refusal a writer can meet; the table reads together (PLACEHOLDER_TILDE, loka-vduxr.69)
 defmodule Loka.Content.Explain do
   @moduledoc """
   Diagnostics in plain words: one line each, `severity: file:line what to do`
@@ -124,6 +124,7 @@ defmodule Loka.Content.Explain do
          cut_steps | `steps` here would replace every word of `scenes/{key}.cut`. | Remove `steps` and keep the words in the `.cut`, or delete the `.cut`.
          cut_scene_line | Line `{text}` looks like a `.scene` line, but a cutscene is only paragraphs, so the player would read it as written. | Move it to a `.scene` file, or reword it if it is meant as words.
          not_utf8 | Line `{text}` is not valid UTF-8 (the odd character marks the byte). | Save the file as UTF-8.
+         arrival_never_attacks | `{rel}` attacks when they walk in, but never attacks anyone. | Give them an attack, a `hostile` condition and an `engage` line instead of an arrest, or remove `disposition.attacks_on_arrival`.
          unattackable_engage | `{rel}` is `unattackable` and has a `disposition.engage` line, which would never play. | Remove `disposition.engage`, or remove `unattackable`.
          unattackable_foe | `{rel}` is `unattackable`, so no one can fight it, and a population's members and a death credit's NPC are there to be fought. | Remove `unattackable`, or name another NPC.
          template_schedule | `npcs/{key}` is a spawn template, so nothing it would schedule exists to walk. | Remove `daily_schedule`, or remove `spawn_template`.

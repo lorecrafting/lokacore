@@ -69,6 +69,16 @@ test('only a hostile person who fights is given words as they attack', () => {
     { attack, disposition: { hostile, engage: { prose: 'Ha!' } } }, // written: never overwritten
   ])
     assert.equal(engaging(doc), doc);
+  // Break: one made calm still set to attack when they walk in, which the compiler refuses (`arrivals`).
+  const comes = { attacks_on_arrival: true, friendly: hostile };
+  assert.deepEqual(engaging({ attack, disposition: { ...comes, engage: { prose: 'Ha!' } } }), {
+    attack,
+    disposition: { friendly: hostile, engage: { prose: 'Ha!' } },
+  });
+  assert.deepEqual(engaging({ attack, disposition: comes }), {
+    attack,
+    disposition: { friendly: hostile },
+  });
 });
 
 // Break: the add overwrites a present hour, invents a room, or runs past the day's last hour.

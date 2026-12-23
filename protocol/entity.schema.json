@@ -598,8 +598,11 @@
             "friendly": {"description":"While this condition holds (and hostile does not), the NPC is friendly.",
               "$ref": "policy.schema.json#/$defs/Policy"
             },
-            "engage": {"description":"Said when this hostile NPC engages a player who walks in.",
+            "engage": {"description":"Said when this hostile NPC attacks the player.",
               "$ref": "text.schema.json#/$defs/TextKey"
+            },
+            "attacks_on_arrival": {"description":"This hostile NPC also attacks when it walks in on the player, brought by its schedule or a rule. It needs an attack.",
+              "const": true
             },
             "arrest": {"description":"Instead of engage: this hostile NPC stops a player who walks in, and no encounter opens.",
               "type": "object",
