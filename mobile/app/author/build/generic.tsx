@@ -3,7 +3,14 @@
 // watcher; the server validates each write.
 import { paired, menuOf } from '../../../../kernel/ts/play/action.ts';
 import { cardMenuWith, declares, lacking, turnOn } from '../../../../kernel/ts/play/allowed.ts';
-import { added, addable, definitionOf, funded, stock } from '../../../../kernel/ts/play/card.ts';
+import {
+  added,
+  addable,
+  definitionOf,
+  engaging,
+  funded,
+  stock,
+} from '../../../../kernel/ts/play/card.ts';
 import { refuseNew } from '../../../../kernel/ts/play/choice.ts';
 import { change } from '../../../../kernel/ts/play/edit_model.ts';
 import { shapeOf, type Defs } from '../../../../kernel/ts/play/generic.ts';
@@ -155,24 +162,32 @@ export const gate =
 
 /** A scripted action's write brings its failure outcome with its check, or drops it with the check
  * (action.ts `paired`): one more op on `outcomes`, in the same /change.
+ * An NPC's to its attack or attitude brings or drops the line said as it attacks (seed.ts `engaging`).
  * An NPC's write to its shop brings the resource's start (seed.ts `funded`): one on `resource_starts`;
  * any other write (a delete of the start) is sent as it is; `paid` is undefined when the shop is a parent's. */
 // only an action has a root `outcomes`, only a shop a resource (each leaves every other doc as it is)
-const pair = (doc: unknown, defs: Defs, paid?: Record<string, never>) => (o: Ops) => {
-  const after = structuredClone(doc) as Record<string, unknown>;
-  try {
-    change(after, o);
-  } catch {
-    return o; // ops that do not apply are left to the server
-  }
-  const shop = o.some((x) => x.path[0] === 'shop');
-  const both = shop ? funded(paired(after, defs as never), paid) : paired(after, defs as never);
-  const more = (['outcomes', 'resource_starts'] as const).filter((f) => both[f] !== after[f]);
-  return [
-    ...o.filter((x) => !more.includes(x.path[0] as never)),
-    ...more.map((f) => ({ path: [f], value: both[f] })),
-  ];
-};
+const pair =
+  (doc: unknown, defs: Defs, npc = false, paid?: Record<string, never>) =>
+  (o: Ops) => {
+    const after = structuredClone(doc) as Record<string, unknown>;
+    try {
+      change(after, o);
+    } catch {
+      return o; // ops that do not apply are left to the server
+    }
+    const shop = o.some((x) => x.path[0] === 'shop');
+    // the line itself, added or removed, is the author's say
+    const line = o.some((x) => x.path[1] === 'engage');
+    const own = npc && !line ? engaging(after) : paired(after, defs as never);
+    const both = shop ? funded(own, paid) : own;
+    const more = (['outcomes', 'resource_starts', 'disposition'] as const).filter(
+      (f) => both[f] !== after[f],
+    );
+    return [
+      ...o.filter((x) => !more.includes(x.path[0] as never)),
+      ...more.map((f) => ({ path: [f], value: both[f] })),
+    ];
+  };
 
 /** A root file (cartridge.json, areas/<a>.json) has no Delete here or in the palette: write.ts remove() refuses it. */
 export const rootFile = (file: string) =>
@@ -233,7 +248,7 @@ export function atOf(file: string, g: Got) {
     mech,
     claim,
     gate: gate(g.kind, doc, file.replace(/^.*\//, '').replace(/\.json$/, '')),
-    pair: pair(doc, g.defs, npc && ownShop(file, doc) ? paid : undefined),
+    pair: pair(doc, g.defs, npc, npc && ownShop(file, doc) ? paid : undefined),
     turns: (o: Ops) => (g.kind === 'dialogues' && cart ? declares(o, cart) : []),
     kind: g.kind,
     told: textWords,

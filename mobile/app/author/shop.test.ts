@@ -111,12 +111,12 @@ test('Add shop is not offered to an NPC holding nothing; a nested shop write is 
   ); // its own shop: funded like any other
 });
 
-// Breaks (audit F4.8): an offer headed by its place (0), not its item; its list's add reads Add item.
+// Breaks (audit F4.8): an offer headed by its place (0), not its item and prices; its list's add reads Add item.
 test('an offer is headed by its item; its list adds by Add offer', async () => {
   const { at } = await pressed({ shop }, ['fold @:["shop"]', 'fold @:["shop","offers"]']);
   assert.deepEqual(
     [words(at('fold @:["shop","offers",0]')), words(at('item @:["shop","offers"]'))],
-    ['x', 'Add offer'],
+    ['x: the player pays 1, gets 1', 'Add offer'],
   );
 });
 

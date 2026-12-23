@@ -4,7 +4,15 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { now, verdict, whereIs, type DefinitionRef, type Policy } from '../play/now.ts';
+import {
+  now,
+  scheduledAt,
+  verdict,
+  whereIs,
+  type DefinitionRef,
+  type Policy,
+  type World,
+} from '../play/now.ts';
 import { ROOT } from '../play/obs.ts';
 import { replayRecords } from '../play/replay.ts';
 import { replayEntry, start } from '../play/run.ts';
@@ -121,4 +129,31 @@ test('where a thing is: in its room, with whoever holds it, or nowhere', () => {
   assert.ok(hp && whereIs(w, boar) !== 'dead');
   const resources = { ...w.state.resources, [hp[0]]: { ...hp[1], value: 0 } };
   assert.equal(whereIs({ ...w, state: { ...w.state, resources } }, boar), 'dead');
+});
+
+// Breaks: an hour given that did not send them there: the next one, one of a day whose room they are not in, or none of
+// yesterday's before the first; an hour's cases left out, its own room alone counted.
+test('the hour that put a person where they are is the last one that names their room', () => {
+  const { genesis, ref: r, prefix } = fragment('protocol/fixtures/toolbox_showcase_hash.json');
+  const w = genesis();
+  const warden = `${prefix}:npc/warden`;
+  const [gate, green] = [r('room', 'warden_gate'), r('room', 'village_green')];
+  const clock = (hour: number) => ({ ...w.state, clock: (24 + hour) * 3600 });
+  const with_ = (npc: object, hour: number) =>
+    ({
+      ...w,
+      state: clock(hour),
+      cartridge: {
+        ...w.cartridge,
+        npcs: { ...w.cartridge.npcs, [warden]: { ...w.cartridge.npcs![warden]!, ...npc } },
+      },
+    }) as unknown as World;
+  const day = { daily_schedule: { 9: gate, 14: green }, schedule_cases: {} };
+  assert.equal(scheduledAt(with_(day, 10), warden), 9);
+  assert.equal(scheduledAt(with_(day, 9), warden), 9, 'from the hour itself on');
+  assert.equal(scheduledAt(with_(day, 15), warden), undefined, 'he never went');
+  assert.equal(scheduledAt(with_(day, 3), warden), undefined, "yesterday's last");
+  const cases = { ...day, schedule_cases: { 14: [{ when: {}, room: gate }] } };
+  assert.equal(scheduledAt(with_(cases, 3), warden), 14);
+  assert.equal(scheduledAt(with_({ daily_schedule: undefined }, 10), warden), undefined);
 });

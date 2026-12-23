@@ -8,9 +8,11 @@ import { moved, resolve, type Shape } from '../../../../kernel/ts/play/generic.t
 import { OPEN, say, tagOf, type GROUPS, type Piece } from '../../../../kernel/ts/play/say.ts';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
-import { aiming, field } from './form.tsx';
+import { aiming } from './fieldstyle.ts';
+import { field } from './form.tsx';
 import { aim, drop, id, opened, set, type At, type Obj, type Step } from './formwrite.ts';
-import { caption, questCaption, ROOM, RULE, TALK } from './order.ts';
+import { caption, ROOM, RULE, TALK } from './order.ts';
+import { ownCaption } from './captions.ts';
 import { row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 import { condition } from './condition.tsx'; // a cycle: read at render time only
@@ -86,12 +88,12 @@ export function headed(at: At, path: Step[], s: Shape, value: unknown) {
         : at.kind === 'rooms' && path.length === (at.entry ?? 0) + 1
           ? ROOM
           : {};
-  const quest = at.kind === 'quests' && questCaption(path.slice(at.entry ?? 0), value);
-  const said = quest || own[String(path.at(-1))];
+  const mine = ownCaption(at.kind, path.slice(at.entry ?? 0), value);
+  const said = mine ?? own[String(path.at(-1))];
   return {
     told,
     name: said ?? caption(path, value),
-    plain: (talk || own === ROOM || !!quest) && !!said,
+    plain: (talk || own === ROOM || !!mine) && !!said,
   }; // `plain`: its caption says it all
 }
 

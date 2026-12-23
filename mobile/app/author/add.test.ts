@@ -9,7 +9,7 @@ const { known } = await import('./build/known.ts');
 const { story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 const { addWith } = await import('./build/add.tsx');
-const { aim, id, opened } = await import('./build/formwrite.ts');
+const { id, opened } = await import('./build/formwrite.ts');
 await import('./build/thing.tsx');
 
 const room = (key: string, exits: { dir: string; to: string }[]) => ({
@@ -25,12 +25,10 @@ const posts: [string, any][] = [];
 const opens: string[] = [];
 let mores = 0;
 let hen: object = {};
-let refuse = false; // every write a 422
 let stack: string[] | undefined;
 async function api(path: string, sent?: { kind?: string; name?: string }): Promise<[number, any]> {
   if (sent) {
     posts.push([path, sent]);
-    if (refuse) return [422, 'no'];
     return path === '/new'
       ? [200, { files: [`${sent.kind}/${sent.name}.json`] }]
       : [200, { id: 1 }];
@@ -124,25 +122,19 @@ test('Cutscene and Rule make their kind; More… asks Build for Contents', async
 });
 
 // Breaks (audit F8.1): a person's page's Add shop missing; making a second shop over the one there; making
-// one on a person whose parent may hold it (that one opens at Add…); not opening the sheet at the shop;
-// or a refused one still due its scroll, so a later shop jumps there.
+// one on a person whose parent may hold it (that one opens at Add…); or opening its Fields, not their page.
 test("Add shop on a person's page makes one, or opens the one there; one that extends opens at Add…", async () => {
   const at = (path: string[]) => id({ file: 'npcs/hen.json' } as never, path);
   const press = async (doc: object) => {
     hen = doc;
     reread();
     for (let i = 0; i < 3; i++) (sheets.npc.body('hen'), await settle());
-    [opened.delete(at(['+'])), opened.delete(at(['shop'])), (opens.length = 0), (posts.length = 0)];
+    [opened.delete(at(['+'])), (opens.length = 0), (posts.length = 0)];
     button(sheets.npc.body('hen'), '＋ Add shop')!.props.onPress();
     for (let i = 0; i < 20; i++) await settle();
-    assert.deepEqual(opens, ['def:npcs/hen.json']);
-    return [opened.has(at(['+'])), opened.has(at(['shop'])), posts.length > 0];
+    return [opens.join(), opened.has(at(['+'])), posts.length > 0];
   };
-  assert.deepEqual(await press({ shop: {} }), [false, true, false]);
-  assert.deepEqual(await press({ extends: 'bird' }), [true, false, false]);
-  assert.deepEqual(await press({}), [false, true, true]);
-  assert.equal(aim.due, true);
-  refuse = true;
-  await press({});
-  assert.equal(aim.due, false);
+  assert.deepEqual(await press({ shop: {} }), ['npc:hen', false, false]);
+  assert.deepEqual(await press({ extends: 'bird' }), ['def:npcs/hen.json', true, false]);
+  assert.deepEqual(await press({}), ['npc:hen', false, true]);
 });

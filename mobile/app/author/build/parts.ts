@@ -18,6 +18,18 @@ const VARIANTS: Row = [
   ['name_variants', 'description_variants'],
   (d) => `Variants: ${size(d.name_variants) + size(d.description_variants)}`,
 ];
+/** A fight in short: how much they can take, and what one hit takes. */
+function fight(d: Def) {
+  const [hp, hit] = [d.hp, d.attack] as (Record<string, number> | undefined)[];
+  const damage = hit && [...new Set([hit.damage_min, hit.damage_max])].join(' to ');
+  return `Combat: ${[hp && `${hp.maximum} hit point${hp.maximum === 1 ? '' : 's'}`, hit && `${damage} damage`].filter(Boolean).join(', ')}`;
+}
+/** How they can take the player; else they are wary. */
+function temper(d: Def) {
+  const t = d.disposition as Def;
+  const can = ['hostile', 'friendly'].filter((k) => t[k]);
+  return can.length ? `Attitude: can be ${can.join(' or ')}` : 'Attitude';
+}
 const PARTS: Record<'npc' | 'item', Row[]> = {
   npc: [
     [
@@ -32,10 +44,9 @@ const PARTS: Record<'npc' | 'item', Row[]> = {
     ],
     ['Shop', ['shop'], (d) => count('Shop', size((d.shop as Def).offers), 'item')],
     ['Services', ['services'], (d) => `Services: ${size(d.services)}`],
-    [
-      'Combat',
-      ['attack', 'hp', 'disposition', 'resource_starts', 'resistances', 'immune', 'drops'],
-    ],
+    ['Combat', ['hp', 'attack', 'resistances', 'immune', 'drops'], fight],
+    ['Attitude', ['disposition'], temper],
+    ['Coin and pools', ['resource_starts']],
     VARIANTS,
   ],
   item: [

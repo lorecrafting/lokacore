@@ -276,9 +276,9 @@ test('Add… greys a field whose policy op cartridge.json lacks, and marks a req
     [when.props.disabled, words(when).includes('needs policy turned on')],
     [true, true],
   );
-  assert.ok(words(option('resource', 'shop')).startsWith('resource (required)'));
+  assert.ok(words(option('resource', 'shop')).startsWith('Currency (required)'));
   const plain = words(option('buy_discount', 'shop'));
-  assert.ok(plain.startsWith('buy_discount') && !plain.includes('(required)'));
+  assert.ok(plain.startsWith('Discount') && !plain.includes('(required)'));
 });
 
 test('a root policy branch whose op cartridge.json lacks is not sent, the gate saying why', async () => {

@@ -574,13 +574,14 @@ test('Schedule: an hour moves within the day, a refusal writes nothing, Add hour
   const s = await opened('npcs', { room: 'inn', daily_schedule: { 0: 'inn', 3: 'yard' } });
   sent();
   (await s.press(`fold ${s.file}:${JSON.stringify(['daily_schedule'])}`), await settle());
+  (await s.press(`fold ${s.file}:${JSON.stringify(['daily_schedule', '3', '#'])}`), await settle());
   const hour = (h: string) => s.shown().find((x) => x.props?.accessibilityLabel === HOURS.hour(h));
   const move = async (h: string, t: string) => (
     hour(h).props.onChangeText(t),
     hour(h).props.onBlur(),
     await settle()
   );
-  assert.ok(s.shown().some((x) => words(x) === 'cases')); // each hour drawn by the schedule's own shape
+  assert.ok(s.shown().some((x) => words(x) === 'It depends')); // each hour drawn by the schedule's own shape
   await move('3', '21');
   assert.deepEqual(sent(), []);
   assert.ok(s.shown().some((x) => words(x) === 'an hour is below 20'));
@@ -598,9 +599,11 @@ test('Schedule: an hour moves within the day, a refusal writes nothing, Add hour
   const lost = await opened('npcs', { daily_schedule: {} });
   (await lost.press(`fold ${lost.file}:${JSON.stringify(['daily_schedule'])}`), await settle());
   assert.ok(lost.shown().some((x) => words(x) === HOURS.add && !x.props?.onPress));
-  const cases = await opened('npcs', { room: 'inn', daily_schedule: { 6: [] } }); // Add item, not Add 6
+  const cases = await opened('npcs', { room: 'inn', daily_schedule: { 6: [] } }); // Add case, not Add 6
   (await cases.press(`fold ${cases.file}:${JSON.stringify(['daily_schedule'])}`), await settle());
-  assert.ok(cases.shown().some((x) => words(x) === WORDS.item('item')));
+  (await cases.press(`fold ${cases.file}:${JSON.stringify(['daily_schedule', '6', '#'])}`),
+    await settle());
+  assert.ok(cases.shown().some((x) => words(x) === WORDS.item('case')));
 });
 
 // Breaks (loka-x1frg review finding 3): an hour left while another gesture writes kept but unsaid,
@@ -608,6 +611,7 @@ test('Schedule: an hour moves within the day, a refusal writes nothing, Add hour
 test('Schedule: an hour left while another gesture writes says so; leaving it again writes it', async (t) => {
   const s = await opened('npcs', { room: 'inn', daily_schedule: { 0: 'inn', 3: 'yard' } });
   (await s.press(`fold ${s.file}:${JSON.stringify(['daily_schedule'])}`), await settle());
+  (await s.press(`fold ${s.file}:${JSON.stringify(['daily_schedule', '3', '#'])}`), await settle());
   const hour = () => s.shown().find((x) => x.props?.accessibilityLabel === HOURS.hour('3'));
   sent();
   let release = () => {};

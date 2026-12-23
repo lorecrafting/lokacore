@@ -1,15 +1,18 @@
+// size: allow 310, one recursion over a schema: a shape, its fields and its lists
 // The builder's generic schema renderer (design §6.4, slice 2.3): one source file's fields drawn
 // from its kind's schema, each gesture one `/change` op (mapedit.ts `change`). What a node draws as
 // is kernel/ts/play/generic.ts `shapeOf`; the server validates. Labels are placeholders.
 import type { ReactElement, ReactNode } from 'react';
 import { Text, TextInput, View } from 'react-native';
+import { addCase } from '../../../../kernel/ts/play/blocks.ts';
 import { entered as typedIn, plain } from '../../../../kernel/ts/play/card.ts';
 import { least, moved, shapeOf, type Shape } from '../../../../kernel/ts/play/generic.ts';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink, inRow, ROW } from './build.ts';
-import { saidWords, spoken, typing } from './fieldstyle.ts';
+import { aiming, saidWords, spoken, typing } from './fieldstyle.ts';
 import { reveals } from './reveal.ts';
 import { row } from './roomedit.tsx';
+import { entry, grid } from './mapentry.tsx';
 import { adds } from './mechanic.tsx';
 import { rules } from './rules.tsx';
 import { headed, sentence, steps } from './sentence.tsx';
@@ -27,7 +30,7 @@ import {
   type Step,
   BUSY,
   about,
-  aim,
+  folds,
   isSaved,
   still,
   wrote,
@@ -93,21 +96,43 @@ export function field(at: At, path: Step[], node: Obj | undefined, value: unknow
   if (s.as === 'scalar' || s.as === 'claimed') return typed(at, path, s, value);
 }
 
-/** The field a Checks refusal row points at (checks.tsx): outlined, and scrolled to once. */
-export const aiming = (key: string, style: object) =>
-  key === aim.key
-    ? {
-        ref: (el: unknown) => {
-          if (el && aim.due)
-            ((aim.due = false), (el as Element).scrollIntoView?.({ block: 'center' }));
-        },
-        style: { ...style, borderWidth: size.rule, borderColor: ink('warning') },
-      }
-    : { style };
 // a sheet's top fields keep off its right edge, as its left; a nested block is inside one already
 const edge = (path: Step[]) => (path.length > 1 ? 0 : space.md);
+/** A block's name (`own`: none, the line that opened it says it), and what acts on the whole field: On and Off, or Remove. */
+function bar(
+  at: At,
+  path: Step[],
+  s: Shape,
+  value: unknown,
+  name: ReactNode,
+  own: string,
+  removable: boolean,
+) {
+  const key = id(at, path);
+  const flag = s.as === 'const' && removable;
+  const cut = own ? `${WORDS.remove} ${own.toLowerCase()}` : WORDS.remove;
+  return (
+    <View key="bar" style={nameRow()}>
+      {own ? null : name}
+      {isSaved(key) ? <Text style={LABEL}>{WORDS.saved}</Text> : null}
+      {flag
+        ? act(WORDS.on, () => set(at, path, s.value), undefined, `on ${key}`, value === s.value)
+        : null}
+      {removable
+        ? act(
+            flag ? WORDS.off : cut,
+            () => drop(at, path, value),
+            undefined,
+            `remove ${key}`,
+            flag ? value !== s.value : undefined,
+          )
+        : null}
+    </View>
+  );
+}
 /** A field's block: its name, Remove when it may go, and its value, folded when it holds fields;
- * an optional constant (a flag such as `hidden`) is an On/Off switch: present or absent. */
+ * an optional constant (a flag such as `hidden`) is an On/Off switch: present or absent. The field an open part is
+ * made of has its Remove last, saying what. */
 export function block(
   at: At,
   path: Step[],
@@ -120,30 +145,20 @@ export function block(
   const key = id(at, path);
   const [s] = shapeOf(node, value, at.defs, at.seen);
   const { told, name, plain: said } = headed(at, path, s, value);
-  const shut = (s.as === 'object' || s.as === 'array') && !head && told !== 'then'; // folds; a sentence never
-  const flag = s.as === 'const' && removable; // an On/Off switch
+  const holds = s.as === 'object' || s.as === 'array';
+  const shut = holds && !head && told !== 'then' && folds(at, path); // a sentence never
+  const named = shut
+    ? act(name, () => toggle(key), opened.has(key), `fold ${key}`)
+    : (head ?? <Text style={LABEL}>{name}</Text>);
+  const own = at.open === name ? name : '';
+  const top = bar(at, path, s, value, named, own, removable);
+  const hidden = (s.as === 'const' && removable) || (shut && !opened.has(key)); // a switch says it all
   return (
     <View key={key} {...aiming(key, { paddingLeft: space.md, paddingRight: edge(path) })}>
-      <View style={nameRow()}>
-        {shut
-          ? act(name, () => toggle(key), opened.has(key), `fold ${key}`)
-          : (head ?? <Text style={LABEL}>{name}</Text>)}
-        {isSaved(key) ? <Text style={LABEL}>{WORDS.saved}</Text> : null}
-        {flag
-          ? act(WORDS.on, () => set(at, path, s.value), undefined, `on ${key}`, value === s.value)
-          : null}
-        {removable
-          ? act(
-              s.as === 'const' ? WORDS.off : WORDS.remove,
-              () => drop(at, path, value),
-              undefined,
-              `remove ${key}`,
-              s.as === 'const' ? value !== s.value : undefined,
-            )
-          : null}
-      </View>
+      {own ? null : top}
       {told || said ? null : note(about(at, node))}
-      {flag || (shut && !opened.has(key)) ? null : drawn()}
+      {hidden ? null : drawn()}
+      {own ? top : null}
     </View>
   );
 }
@@ -154,6 +169,10 @@ const entered = (at: At, path: Step[], v: Obj): At =>
     ? { ...at, kind: String(path[0]), entry: 2, ...runs(String(path[0]), v) }
     : at;
 
+const isNumber = (at: At, node: Obj | undefined, value: unknown) => {
+  const [s] = shapeOf(node, value, at.defs, at.seen);
+  return s.as === 'scalar' && (s.type === 'integer' || s.type === 'number');
+};
 /** An object's present fields, then Add… (mechanic.tsx) for the absent ones (a map: a typed key's new entry). */
 function object(from: At, path: Step[], s: Extract<Shape, { as: 'object' }>, value: unknown) {
   const v: Obj = plain(value) ? value : {};
@@ -163,16 +182,23 @@ function object(from: At, path: Step[], s: Extract<Shape, { as: 'object' }>, val
     (rule && k === 'when') || Object.hasOwn(v, k) || reveals().includes(id(at, [...path, k]));
   const drawn = (k: string) => shown(k) && !at.hide?.includes(id(at, [...path, k])); // At.hide
   const keys = [...new Set([...Object.keys(v), ...Object.keys(s.props)])].filter(drawn);
+  const inOrder = rule ? asRule(keys) : byUse(keys, s.props, at.mech?.fields ?? []);
+  const cell = (k: string) =>
+    (at.claim?.(k) ?? block)(
+      Object.hasOwn(s.props, k) ? at : { ...at, keyed: true },
+      [...path, k],
+      s.props[k] ?? s.each,
+      v[k],
+      !s.required.includes(k) && (v[k] !== undefined || k !== 'when'), // an empty Only if has nothing to remove
+    );
+  // required ones only: Remove beside a name breaks the row. mutate-skip: layout
+  const numbers = at.open
+    ? inOrder.filter((k) => s.required.includes(k) && isNumber(at, s.props[k] ?? s.each, v[k]))
+    : [];
+  const first = numbers.length > 1 ? numbers : [];
   return [
-    ...(rule ? asRule(keys) : byUse(keys, s.props, at.mech?.fields ?? [])).map((k) =>
-      (at.claim?.(k) ?? block)(
-        Object.hasOwn(s.props, k) ? at : { ...at, keyed: true },
-        [...path, k],
-        s.props[k] ?? s.each,
-        v[k],
-        !s.required.includes(k) && (v[k] !== undefined || k !== 'when'), // an empty Only if has nothing to remove
-      ),
-    ),
+    first.length ? grid(first.map((k) => [k, cell(k)])) : null,
+    ...inOrder.filter((k) => !first.includes(k)).map(cell),
     ...adds(at, path, s, shown),
     s.each ? entry(at, path, s.each, v) : null,
   ];
@@ -187,37 +213,12 @@ export const side = (path: Step[], el: ReactElement) =>
       {el}
     </View>
   ); // mutate-skip: layout
-/** A map's new entry: its key typed, then Add writes the entry's least value (an existing key: nothing). */
-function entry(at: At, path: Step[], each: Obj, map: Obj) {
-  const key = id(at, [...path, '+key']);
-  const add = () => {
-    const k = (drafts.get(key) ?? '').trim();
-    drafts.delete(key);
-    if (k && !Object.hasOwn(map, k))
-      void set(at, [...path, k], at.fresh?.(path, k) ?? least(each, at.defs) ?? '', BUSY)?.then(
-        (ok) => ok || keep(key, k), // not written: the typed key waits for another Add
-      );
-  };
-  return (
-    <View key={key} style={row}>
-      <TextInput
-        key={Object.keys(map).length} // a new box once an Add lands: a native field keeps its typed text (audit F4.10)
-        accessibilityLabel={WORDS.key}
-        placeholder={WORDS.key}
-        placeholderTextColor={ink('dim')}
-        style={INPUT}
-        defaultValue={drafts.get(key)}
-        onChangeText={(t) => void drafts.set(key, t)}
-      />
-      {act(WORDS.add, add, undefined, `entry ${key}`)}
-    </View>
-  );
-}
-
 /** A list's elements, each with Remove, Move up and Copy, then Add <one> (Add step). */
 function array(at: At, path: Step[], items: Obj, value: unknown, keyed?: true) {
   const list = Array.isArray(value) ? value : [];
   const whole = (next: unknown[]) => set(at, path.length ? path : [], next);
+  const own = path.slice(at.entry ?? 0);
+  const ofHour = at.kind === 'npcs' && own[0] === 'daily_schedule' && own.length === 2; // not a list in a case's condition
   return [
     ...list.map((el, i) => (
       <View key={id(at, [...path, i])}>
@@ -233,8 +234,11 @@ function array(at: At, path: Step[], items: Obj, value: unknown, keyed?: true) {
       </View>
     )),
     act(
-      WORDS.item(keyed ? 'item' : singular(path)), // an author's map key is no field name
-      () => set(at, [...path, list.length], least(items, at.defs) ?? ''),
+      WORDS.item(singular(own, keyed)),
+      () =>
+        ofHour
+          ? whole(addCase(list))
+          : set(at, [...path, list.length], least(items, at.defs) ?? ''),
       undefined,
       `item ${id(at, path)}`,
     ),

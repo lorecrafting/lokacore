@@ -28,11 +28,18 @@ export function formOf(file: string, spot = ''): Form | null | undefined {
  * Fields sheet draws them; none when they are not its own (an area bundle) or it cannot be read. Undefined
  * while it is read: the sheet draws no rows yet, as the fields would push them from under a finger (loka-4ndk5).
  * A file that extends another shows only those it writes: an absent one is its parent's. `fields`: those of
- * one of its parts instead (parts.ts); `empty` are drawn though it has none (a condition: `Always`). A text key shows its words, written in text.json; Fields shows the key. */
-function firstFields(file: string, fields = ['name', 'description'], spot = '', empty = ['']) {
+ * one of its parts instead (parts.ts); `empty` are drawn though it has none (a condition: `Always`); `open`: the part, drawn unfolded. A text key shows its words, written in text.json; Fields shows the key. */
+function firstFields(
+  file: string,
+  fields = ['name', 'description'],
+  spot = '',
+  empty = [''],
+  open = '',
+) {
   const f = formOf(file, spot);
   if (!f) return f === null ? [] : undefined;
-  const { at, doc, props, need } = f;
+  const { doc, props, need } = f;
+  const at = open ? { ...f.at, open } : f.at;
   return fields
     .filter((k) => Object.hasOwn(props, k))
     .filter((k) => Object.hasOwn(doc, k) || need.includes(k) || empty.includes(k))

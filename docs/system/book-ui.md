@@ -1227,10 +1227,17 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     name is the one the page drew those words for (a new thing's unwritten name, a refused compile's
     old words), else the one name whose file words they are; two things drawn in the same words get
     none. A room's own title never takes one, both unwritten included.
+  - **A person's parts** (`person.tsx`, `captions.ts`; slice 14). Every field of theirs that a part holds is named in plain words, on
+    their page, their Fields sheet and in every Add. `Combat: 8 hit points, 1 to 3 damage`: hit points, attack, resistances,
+    immunities and drops, an Add for each they lack, and `Simulate fights`; in a world with no combat it says to set that up first.
+    `Attitude: can be hostile or friendly` is a part of its own. A hostile person with an attack is given `Words as they attack`, unwritten, in the
+    same write, as the compile asks for it; unwritten, it goes with either. `Add case` stands a case to fill in before the last. `Shop` heads each ware `<item>: the player pays 4, gets 1`, and ends with
+    what restocks it. `Services` is a line for each, `<name>, for 3 pennies` (`for goods` when free), opening its fields. An open
+    part's required numbers stand side by side. *Why not* adds, for one where their schedule sent them, `by their schedule from 6:00`.
   - **A person's or item's own page** (`thing.tsx`). A sheet titled by the name, else the key (loka-hcnlh.131): the
     `Name` and `description` fields, then the same part lines as in place, one open at a time, kept over a reload. Opened from
     the page at a part, it is scrolled to that part once, and the page behind stands still. An open part shows
-    its fields; `Conversations`, a button for each. A part its file leaves to a parent says so. `Placement`, open unless another was asked
+    its fields, unfolded but for a list's entries, and `Remove <part>` last where one field makes it; `Conversations`, a button for each. A part its file leaves to a parent says so. `Placement`, open unless another was asked
     for, is where it starts, its parent's place when only the parent gives one. A person has a `Room` field; an item
     has `Room`, `Person` and `Item`, which pick the holder's kind, then a field named by that kind.
     The field shows the current holder while its kind is the current one, else empty. It is a
@@ -1238,13 +1245,14 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     never offered as its own holder; there is no Move button: a pick, or an exact key typed and
     left, moves the thing at once, one write one Undo takes back. Emptied and left, the field
     shows the current holder again and writes nothing; a key no definition of that kind holds is
-    refused at the field without a write; the sheet stays on the thing after the move. A thing a spawn places says `by its spawns`, with no field.
+    refused at the field without a write; the sheet stays on the thing after the move. A thing a spawn places says `by its spawns`, with no field; a person, that they have no schedule, with a line to each spawn.
     Room-line words a write sets or changes (a `room_line`, or a `room_line_variants` entry's
     `description`; not a text key, not a bare `~`) that do not link the thing itself (`[words]`, or
     `[words](<its key>)`) are refused without a write, `needs a link to itself: put the words that name
     it in [brackets]` (the compiler would only warn, TOUCH_LINK_MISSING; loka-hcnlh.138).
     One its own file places also offers `Remove placement` (6.3a; removes where it starts). Last on the page: for a person
-    `＋ Add conversation` and, with no shop, `＋ Add shop`; `Fields` (its `def:` sheet); the Delete foot.
+    `＋ Add conversation` and, for each they lack, `＋ Add shop`, `＋ Add schedule` (one hour, where they start; greyed with no room), `＋ Add combat` (hit points) and
+    `＋ Add attitude`, each opening its part, none but the shop's for one that extends another; `Fields` (its `def:` sheet); the Delete foot.
   - **A quest's own page** (`quest.tsx`, `questwalk.tsx`, `questjournal.tsx`; slice 9). Every list, link and `New quests` opens
     it; its plain form is under `Fields`, and one kept in its area's one file has only that. At its head, one line says how
     it stands in the playtest: its state, the time left and, not started, where the person who offers it is, with `Go there`. Then its `Name`, and
@@ -1485,15 +1493,17 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       the request's error. The answer stays until the next write anywhere; an answer that arrives
       after a newer run or write is dropped. The table never scrolls sideways or clips: a row
       wider than the sheet wraps, so its cells are read in the header's order.
-    - **Schedule.** The day's hours in hour order, each one row: its number on a short ruled line,
-      its room or cases as the form draws them, and `Remove`. The number moves the hour when it
+    - **Schedule.** The day's hours in hour order, each one line, folded: `From 13: Low Wardle Green, if warden knows is yes;
+      otherwise: The Toll Gate`. Pressed, it opens to its number on a short ruled line with `Remove`, then where it sends
+      them: `Goes to` or `Walks to` a room, picked as any room is, or `It depends`, a list of cases, each headed by its room
+      and condition, the last a plain room for when none holds (`Otherwise`). The number moves the hour when it
       loses focus, only when changed, to a whole number below the cartridge's hours per day (24
-      when it names none) that is not already an hour. A refused move shows its reason as any
+      when it names none) that is not already an hour; it stays open where it went. A refused move shows its reason as any
       refused write does (`an hour is a whole number`, `an hour is below N`, `already N`), writes
       nothing and keeps the typed value, so leaving the field again refuses again. Last,
-      `Add hour` writes the first free hour, sending the person to the room in their own file;
+      `Add hour` writes the first free hour, open, sending the person to the room in their own file;
       with no room there, or every hour taken, it is a disabled greyed row with
-      `place the NPC in a room first, or the day is full`.
+      `place the NPC in a room first, or the day is full`. Under it, that they stay where they are between these hours.
   - **World block** (6.1a, [`world_card.ts`](../../kernel/ts/play/world_card.ts)). In
     `resources.json` and `attributes.json`, a root entry's `Add` writes the World card's new entry
     for that key instead of the least value. Elsewhere, a field that names a resource or an

@@ -17,7 +17,7 @@ import { inherits, journal } from './questjournal.tsx';
 import { endRows, late, line, lined, playLine, walkthrough } from './questwalk.tsx';
 import { entered, inGame, madeQuest, nameOf, pathOf, wayRows } from './questways.ts';
 import { calendar, dayOf } from './play.tsx';
-import { questCaption } from './order.ts';
+import { ownCaption } from './captions.ts';
 import { ordered } from './refs.ts';
 import { foot, refusal, tell } from './roomedit.tsx';
 import { act, sheets } from './sheet.tsx';
@@ -152,7 +152,7 @@ const SEEDS: Record<string, ((file: string) => Obj) | undefined> = {
 /** Field `k` of `f`, or the Add, called `label`, that makes it; one its parent writes says so, as an Add would take its
  * place. */
 function one(f: Form, k: string, label = '') {
-  if (inherits(f, [k])) return line(WORDS.inherited(questCaption([k]) ?? k), k);
+  if (inherits(f, [k])) return line(WORDS.inherited(ownCaption('quests', [k]) ?? k), k);
   if (Object.hasOwn(f.doc, k)) return deep(f, [k], OPEN.includes(k) ? 'open' : undefined);
   if (!label || !Object.hasOwn(f.props, k)) return null;
   const root = { as: 'object', props: f.props, required: f.need } as const;

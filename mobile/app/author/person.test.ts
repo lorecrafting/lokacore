@@ -1,0 +1,322 @@
+// A person's own page (author/build/person.tsx, captions.ts, schedule.tsx, combat.tsx; slice 14): their fields in plain
+// words in the part that holds them, the Adds they lack, and what stands with a shop, a service and a spawn.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { beforeEach, test } from 'node:test';
+import { nodes, words } from '../book/__tests__/combat-book.test.ts';
+
+const PART = 'loka-build-part'; // which part stands open (thing.tsx)
+let side = '';
+Object.assign(globalThis, {
+  addEventListener() {},
+  localStorage: { getItem: () => null, setItem() {} },
+  sessionStorage: {
+    getItem: (k: string) => (k === PART && side) || null,
+    setItem: (k: string, id: string) => void (k === PART && (side = id)),
+  },
+  fetch: async () => new Response('{}'), // the Hold
+});
+const { known } = await import('./build/known.ts');
+const { give } = await import('./build/given.ts');
+const { wire } = await import('./build/roomedit.tsx');
+const { opened } = await import('./build/formwrite.ts');
+const { sheets } = await import('./build/sheet.tsx');
+const { ownCaption } = await import('./build/captions.ts');
+await import('./build/generic.tsx'); // the import cycle's root
+
+const defs = JSON.parse(
+  readFileSync(new URL('../../../schemas/source/defs.schema.json', import.meta.url), 'utf8'),
+).$defs;
+const at = (kind: string, key: string) => `w@1:${kind}/${key}`;
+const ref = (kind: string, key: string) => ({
+  cartridge_id: 'w',
+  cartridge_version: '1',
+  kind,
+  key,
+});
+const [HOB, HALL, LOFT, PIE] = [
+  at('npc', 'hob'),
+  at('room', 'hall'),
+  at('room', 'loft'),
+  at('item', 'pie'),
+];
+const FILE = 'npcs/hob.json';
+const NAMED = { name: { prose: 'Hob' }, description: { prose: 'Tall.' }, room: 'hall' };
+const caps = { schedule: 1, combat: 1, policy: 1, commerce: 1, fact: 1 };
+
+let source: Record<string, unknown>;
+let compiled: Record<string, unknown>;
+let cart: any;
+let bundle: unknown; // an area's one file
+let writes: { path: unknown[]; value?: unknown }[][] = [];
+let opens: string[] = [];
+const settle = () => new Promise((r) => setTimeout(r, 5));
+const api = async (path: string, sent?: any): Promise<[number, any]> => {
+  if (sent) return (writes.push(sent.ops), [200, { id: writes.length }]);
+  const dir = /^\/schema\/(\w+)$/.exec(path)?.[1];
+  if (dir) return [200, { $defs: defs, $ref: `#/$defs/source.${dir}` }];
+  if (path.startsWith('/users')) return [200, []];
+  const file = decodeURIComponent(/file=(.*)$/.exec(path)?.[1] ?? '');
+  const area = file.startsWith('areas/');
+  const doc = file === FILE ? source : area ? bundle : file === 'cartridge.json' ? cart : {};
+  return [
+    200,
+    {
+      bytes: JSON.stringify(doc),
+      sha256: 'S',
+      kind: file === FILE ? 'npcs' : area ? 'areas' : file.replace('.json', ''),
+    },
+  ];
+};
+beforeEach(() => {
+  [writes, opens, side] = [[], [], ''];
+  source = structuredClone(NAMED);
+  compiled = { room: ref('room', 'hall') };
+  cart = { requires: { capabilities: caps }, world: { combat: { narration: {} } } };
+  opened.clear();
+  wire(
+    api,
+    () => {},
+    () => {},
+  );
+  const service = (name: string, price: number) => ({
+    name,
+    price,
+    currency: ref('resource', 'pennies'),
+  });
+  const canon = {
+    npcs: { [HOB]: compiled },
+    services: { [at('service', 'mend')]: service('Mending', 3) },
+    populations: { [at('population', 'hobs')]: { home: ref('room', 'loft') } },
+    replenish: { [at('replenish', 'shelf')]: { items: [ref('item', 'pie')] } },
+  };
+  give({
+    canon: () => canon,
+    here: () => 'hall',
+    game: { text: (k: string) => k, view: () => ({ view: { entities: [] } }) },
+  } as never);
+  const room = (key: string, title: string) => ({
+    ref: at('room', key),
+    key,
+    title,
+    file: `rooms/${key}.json`,
+    exits: [],
+  });
+  Object.assign(known, {
+    redraw() {},
+    api,
+    open: (id: string) => opens.push(id),
+    here: () => 'hall',
+    rooms: [room('hall', 'The Hall'), room('loft', 'The Loft')],
+    nodes: [HOB, HALL, LOFT, PIE].map((r) => ({ kind: /:(\w+)\//.exec(r)![1], ref: r })),
+    files: {
+      [HOB]: FILE,
+      [at('service', 'mend')]: 'services/mend.json',
+      [at('population', 'hobs')]: 'populations/hobs.json',
+      [at('replenish', 'shelf')]: 'replenish/shelf.json',
+    },
+    story: {
+      names: { [HOB]: 'Hob', [PIE]: 'a pie' },
+      homes: { [at('replenish', 'shelf')]: { at: HOB } },
+      graph: { nodes: [], edges: [{ from: at('population', 'hobs'), to: HOB, path: '.npc' }] },
+    },
+  });
+});
+const drawn = () => sheets.npc!.body('hob');
+const buttons = () => nodes(drawn()).filter((n) => n.props?.accessibilityRole === 'button');
+const labels = () => buttons().map(words);
+const press = async (label: string) => {
+  const b = buttons().find((n) => words(n) === label);
+  assert.ok(b, `${label} among ${labels().join(' | ')}`);
+  b.props.onPress();
+  await settle();
+};
+/** The page with `part` open once its file, schema and the world's modules are read. */
+const page = async (part = '') => {
+  side = `npc:hob:${part}`;
+  known.files = { ...known.files }; // a new /story: each file is read again
+  for (let i = 0; i < 4; i++) (drawn(), await settle());
+  return words(drawn());
+};
+const inputs = () => nodes(drawn()).filter((n) => n.props?.onChangeText);
+
+// Breaks: an hour or a case shown by its engine shape or a raw key; where an hour sends them typed, not picked; the words
+// told as they leave offering rooms; an hour just added or moved shut again.
+test('a schedule reads as hours, rooms and cases', async () => {
+  const day = { 6: ref('room', 'hall') };
+  compiled.daily_schedule = day;
+  const late = {
+    room: 'loft',
+    goal: 'hob.goes', // a text key, its words not written yet
+    when: { op: 'fact_compare', fact: 'fog', equals: true },
+  };
+  source.daily_schedule = { 6: 'hall', 20: [late, 'hall'] };
+  await page('Schedule');
+  assert.ok(!labels().includes('Goes to'), 'an hour is one line until pressed');
+  await press('From 6: The Hall');
+  await press('From 20: The Loft, if fog is yes; otherwise: The Hall');
+  const said = words(drawn());
+  for (const w of [
+    'From',
+    'Goes to',
+    'It depends',
+    'The Loft, if fog is yes',
+    'Otherwise: The Hall',
+  ])
+    assert.ok(said.includes(w), `${w} in ${said}`);
+  assert.doesNotMatch(said, /room key|room ref|daily_schedule|cases/);
+  assert.match(said, /a change takes hold at the next one/);
+  const loft = buttons().filter((n) => words(n) === 'The Loftloft'); // its name over its key
+  assert.equal(loft.length, 3, 'a room to pick for 6:00, and for each case');
+  const goal = inputs().find((n) => n.props.placeholder === 'Unwritten: Words as they leave');
+  assert.ok(goal, 'the words are typed');
+  const open = (h: string) => opened.has(`${FILE}:${JSON.stringify(['daily_schedule', h, '#'])}`);
+  const six = inputs().find((n) => n.props.accessibilityLabel === 'hour 6')!;
+  (six.props.onChangeText('7'), six.props.onBlur(), await settle());
+  await press('Add hour');
+  assert.deepEqual([open('7'), open('0'), open('9')], [true, true, false], 'shut on the author');
+  writes = [];
+  await press('Remove schedule');
+  assert.deepEqual(writes, [[{ path: ['daily_schedule'], delete: true }]]);
+});
+
+// Breaks: an Add missing for a part they lack or offered for one they have; one not opening its part; a schedule started
+// with no hour, or away from where they start; one offered on a person whose parent may have it.
+test('Add gives the parts they lack, and opens each', async () => {
+  compiled.hp = { maximum: 8 };
+  source.hp = { minimum: 0, maximum: 8, start: 8, gain: 0 };
+  await page();
+  const adds = () => labels().filter((l) => /schedule|combat|attitude/i.test(l) && l[0] === '＋');
+  assert.deepEqual(adds(), ['＋ Add schedule', '＋ Add attitude']);
+  await press('＋ Add schedule');
+  assert.deepEqual(writes, [[{ path: ['daily_schedule'], value: { 0: 'hall' } }]]);
+  assert.equal(side, 'npc:hob:Schedule');
+  delete source.room;
+  await page();
+  const none = nodes(drawn()).find((n) => words(n).startsWith('＋ Add schedule'))!;
+  assert.match(words(none), /place the NPC in a room first/);
+  source = { ...NAMED, extends: 'folk' };
+  await page();
+  assert.deepEqual(adds(), []);
+});
+
+// Breaks: a fight's fields folded or by their engine names; its Adds missing; a world with no combat silent about why
+// there is no attack to add; an attitude counted as a fight, or lost for a person with none.
+test('a fight and an attitude are parts of their own, in plain words', async () => {
+  compiled.hp = { maximum: 8 };
+  compiled.disposition = { hostile: {} };
+  source.hp = { minimum: 0, maximum: 8, start: 8, gain: 0 };
+  source.disposition = { hostile: { op: 'fact_compare', fact: 'fog', equals: true } };
+  let said = await page('Combat');
+  assert.match(said, /Combat: 8 hit points.*Hit points.*Highest.*Regains each hour/);
+  assert.ok(labels().includes('＋ Add attack') && labels().includes('＋ Add immunities'));
+  assert.doesNotMatch(said, /set up combat/);
+  assert.match(await page('Attitude'), /Attitude: can be hostile.*Hostile if.*fog/);
+  cart = { requires: { capabilities: { policy: 1 } } }; // no combat at all, as a new game
+  said = await page('Combat');
+  assert.match(said, /set up combat for this game first/);
+  assert.ok(!labels().includes('＋ Add attack'));
+});
+
+// Breaks: a case added after the room for when none holds, or one of an hour in an area's one file by the engine's words;
+// an hour's Remove taking the whole schedule.
+test('an added case is one to fill in, and Remove takes one hour', async () => {
+  compiled.daily_schedule = { 6: ref('room', 'hall') };
+  const late = { room: 'loft', when: { op: 'fact_compare', fact: 'fog', equals: true } };
+  source.daily_schedule = { 6: 'hall', 20: [late, 'hall'] };
+  await page('Schedule');
+  await press('From 20: The Loft, if fog is yes; otherwise: The Hall');
+  await press('Add case');
+  const blank = { room: 'hall', when: { op: 'all', items: [] } };
+  assert.deepEqual(writes.pop(), [
+    { path: ['daily_schedule', '20'], value: [late, blank, 'hall'] },
+  ]);
+  const hour = nodes(drawn()).find((n) => n.key === `remove ${FILE}:["daily_schedule","20","#"]`)!;
+  (hour.props.onPress(), await settle());
+  assert.deepEqual(writes, [[{ path: ['daily_schedule', '20'], delete: true }]]);
+  // someone kept in an area's one file reads and writes the same
+  const file = 'areas/keep.json';
+  bundle = { npcs: { ann: { ...NAMED, daily_schedule: { 20: [late, 'hall'] } } } };
+  const area = () => sheets.def.body(file);
+  const day = ['npcs', 'ann', 'daily_schedule', '20'];
+  for (let i = 1; i <= day.length; i++) opened.add(`${file}:${JSON.stringify(day.slice(0, i))}`);
+  for (let i = 0; i < 4; i++) (area(), await settle());
+  assert.match(words(area()), /Goes to.*It depends/);
+  const otherwise = nodes(area()).find(
+    (n) => n.key === `picks ${file}:${JSON.stringify([...day, 1])}`,
+  );
+  assert.match(words(otherwise), /The Loft/, 'a room to pick, not to type');
+  const add = nodes(area()).find((n) => words(n) === 'Add case' && n.props?.onPress)!;
+  (add.props.onPress(), await settle());
+  assert.deepEqual(writes.pop(), [{ path: day, value: [late, blank, 'hall'] }]);
+});
+
+// Breaks: a hostile person with an attack left without the line said as they attack, which the compiler refuses; one the
+// author wrote dropped or overwritten; an unwritten one left once they no longer fight.
+test('the words as they attack come with a hostile fighter, and go unless written', async () => {
+  const attack = { chance: 50, damage_min: 1, damage_max: 2 };
+  const [hostile, engage] = [{ op: 'fact_compare', fact: 'fog', equals: true }, { prose: '~' }];
+  compiled.hp = { maximum: 8 };
+  compiled.disposition = {};
+  source.hp = { minimum: 0, maximum: 8, start: 8, gain: 0 };
+  source.disposition = { hostile };
+  await page('Combat');
+  await press('＋ Add attack');
+  const attitude = () => writes.pop()!.find((o) => o.path[0] === 'disposition')?.value;
+  assert.deepEqual(attitude(), { hostile, engage });
+  const gone = async (disposition: object) => {
+    [source.attack, source.disposition] = [attack, disposition];
+    await page('Attitude');
+    const all = nodes(drawn()).filter((n) =>
+      /^remove .*\["disposition","hostile"\]/.test(String(n.key)),
+    );
+    (all[0]!.props.onPress(), await settle());
+    return writes.pop();
+  };
+  assert.deepEqual(await gone({ hostile, engage }), [{ path: ['disposition'], value: {} }]);
+  assert.deepEqual(await gone({ hostile, engage: { prose: 'Ha!' } }), [
+    { path: ['disposition', 'hostile'], delete: true },
+  ]);
+  source.disposition = { hostile, engage };
+  await page('Attitude');
+  const line = nodes(drawn()).find((n) => /^remove .*"engage"\]/.test(String(n.key)))!;
+  (line.props.onPress(), await settle());
+  assert.deepEqual(
+    writes,
+    [[{ path: ['disposition', 'engage'], delete: true }]],
+    'put back at once',
+  );
+});
+
+// Breaks: a ware by its place, not its name and prices; a shop's restock in a part away from it.
+test('a shop says each ware with its prices, and what restocks it', async () => {
+  compiled.shop = { offers: { pie: {} } };
+  source.shop = { resource: 'pennies', offers: [{ item: 'pie', buy: 4, sell: 1 }] };
+  const said = await page('Shop');
+  assert.match(said, /a pie: the player pays 4, gets 1/);
+  assert.ok(!labels().includes('Restock: 1'));
+  await press('Restock: a pie');
+  assert.deepEqual(opens, ['def:replenish/shelf.json']);
+});
+
+// Breaks: an area's own file calling each hour `Schedule`, so no hour can be told from another.
+test('a field is named alike wherever it is drawn', () => {
+  assert.equal(ownCaption('npcs', ['daily_schedule', '6'], 'hall'), 'From 6: The Hall');
+  assert.equal(ownCaption('npcs', ['daily_schedule', '6', 1, 'goal']), 'Words as they leave');
+  assert.equal(ownCaption('items', ['shop']), undefined);
+});
+
+// Breaks: a service by its key, without its price, or opening nothing; someone a spawn brings given a schedule or an attitude to add, or
+// no way to that spawn.
+test('a service and a spawn each lead to their own', async () => {
+  compiled.services = [ref('service', 'mend')];
+  source.services = ['mend'];
+  await page('Services');
+  await press('Mending, for 3 pennies');
+  source = { ...NAMED, spawn_template: true };
+  compiled.spawn_template = true;
+  assert.match(await page('Placement'), /come by a spawn, so they have no schedule/);
+  assert.ok(!labels().some((l) => /Add (schedule|attitude)/.test(l)), labels().join());
+  await press('Spawns in The Loft');
+  assert.deepEqual(opens, ['def:services/mend.json', 'def:populations/hobs.json']);
+});

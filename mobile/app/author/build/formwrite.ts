@@ -47,8 +47,11 @@ export type At = {
   waits?: boolean; // some of it runs later (`after` or a `wait`), so its condition reads no event
   spot?: string; // where a field is drawn a second time: the page's, under its own page (here.tsx)
   undo?: string; // the Undo chip's name for a write, when not its path's last name
+  open?: string; // drawn as this open part of its own page: only a list's entries fold, and the part's name is not said again
   hide?: string[]; // fields drawn elsewhere, by id: a picked branch's tag (rules.tsx), a step's words (cutscene.tsx)
 };
+/** Whether the block at `path` folds: on its own page an open part shows all but a list's entries. */
+export const folds = (at: At, path: Step[]) => !at.open || typeof path.at(-1) === 'number';
 // Web reloads the page on each compiled write (App.tsx): what the form held comes back from
 // sessionStorage, saved as the page hides (loka-hcnlh.102 F19), each world's under its id, as another world
 // may have the same files and keys; native neither reloads nor saves.

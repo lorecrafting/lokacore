@@ -462,7 +462,7 @@ slice, not its turn.
 | 11 | Items: what it is | 4, 5 | `thing`, `generic` for items | every item field is on the page |
 | 12 | Cutscene | 5 | `cutscene`, `scene`, `trigger` | pages read as the player sees them; a pattern too |
 | 13 | Actions, spells, skills, statuses | 5, 7 | `generic` for the four | a spell is made, learned and cast in one sitting |
-| 14 | Person: schedule, fight, temper, shop, restock, services | 4, 5 | `schedule`, `combat`, `numbers` | `Simulate fight` stands with the fight |
+| 14 | Person: schedule, fight, temper, shop, restock, services. **Built** (loka-hcnlh.184.14) but adding a service, and what one gives said on its line | 4, 5 | `schedule`, `combat`, `numbers` | `Simulate fight` stands with the fight |
 | 15 | Spawns | 7, 14 | `generic` for populations | the picker offers only pairs that compile |
 | 16 | Day forecast | 14, 15 | new `play/day.ts` | the forecast agrees with a played day in `schedule_sampler` |
 | 17 | Checks one after another | 4 | `checks` | six missing lines are written with `Next` alone |

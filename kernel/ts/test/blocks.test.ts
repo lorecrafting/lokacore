@@ -6,8 +6,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { Ajv2020 } from 'ajv/dist/2020.js';
-import { addHour, fightOf, fightsShown, NOT_TARGET, NO_TARGETS, rehour } from '../play/blocks.ts';
-import { added, allowed, pickKind } from '../play/card.ts';
+import {
+  addCase,
+  addHour,
+  fightOf,
+  fightsShown,
+  NOT_TARGET,
+  NO_TARGETS,
+  rehour,
+} from '../play/blocks.ts';
+import { added, allowed, engaging, pickKind } from '../play/card.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const read = (f: string) => JSON.parse(readFileSync(join(ROOT, f), 'utf8'));
@@ -30,6 +38,37 @@ test('an hour moves to a free whole hour below the day, keeping its value', () =
     assert.equal(typeof rehour(s, '8', bad), 'string');
   assert.equal(typeof rehour(s, '8', '24'), 'string'); // no calendar: the compiler's 24
   assert.deepEqual(rehour(s, '8', '23'), { '23': 'gate', '13': 'green' });
+});
+
+// Break: a new case after the room for when none holds, which the compiler refuses in the middle; or a last case that depends.
+test('a new case stands before the last, which is for when none before it holds', () => {
+  const [fog, always] = [
+    { op: 'fact_compare', fact: 'fog', equals: true },
+    { op: 'all', items: [] },
+  ];
+  const loft = { room: 'loft', when: fog };
+  assert.deepEqual(addCase([loft, 'hall']), [loft, { room: 'hall', when: always }, 'hall']);
+  const walk = { room: 'hall', walks: true };
+  assert.deepEqual(addCase([walk]), [{ room: 'hall', when: always }, walk]);
+  assert.deepEqual(addCase([loft]), [loft, 'loft']);
+  assert.deepEqual(addCase([]), ['']);
+});
+
+// Break: a line to attack with given to someone who never attacks, which the compiler refuses (standing.ex `bad?`), or
+// guessed for one whose parent may hold the rest.
+test('only a hostile person who fights is given words as they attack', () => {
+  const [hostile, attack] = [{ op: 'all', items: [] }, { chance: 50 }];
+  const line = { hostile, engage: { prose: '~' } };
+  assert.deepEqual(engaging({ attack, disposition: { hostile } }), { attack, disposition: line });
+  for (const doc of [
+    { disposition: { hostile } },
+    { attack, disposition: { friendly: hostile } },
+    { attack, disposition: { hostile, arrest: { to: 'cell' } } },
+    { attack, unattackable: true, disposition: { hostile } },
+    { attack, extends: 'thug', disposition: { hostile } },
+    { attack, disposition: { hostile, engage: { prose: 'Ha!' } } }, // written: never overwritten
+  ])
+    assert.equal(engaging(doc), doc);
 });
 
 // Break: the add overwrites a present hour, invents a room, or runs past the day's last hour.

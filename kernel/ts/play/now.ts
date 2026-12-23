@@ -95,6 +95,19 @@ function poolNow(world: World, p: Extract<Policy, { op: 'resource_compare' }>) {
   return Math.floor((is * 100) / resourceSpec(world, body, p.resource)!.maximum);
 }
 
+/** The hour person `ref`'s schedule last sent them where they are; undefined where they are somewhere else, or have none. */
+export function scheduledAt(world: World, ref: string): number | undefined {
+  const npc = world.cartridge.npcs?.[ref];
+  const day = npc?.daily_schedule ?? {};
+  const hours = Object.keys(day).map(Number);
+  const at = whereIs(world, ref);
+  if (!hours.length || typeof at === 'string' || !('room' in at)) return undefined;
+  const hour = hourOf(world.cartridge, world.state.clock);
+  const last = Math.max(...(hours.some((h) => h <= hour) ? hours.filter((h) => h <= hour) : hours)); // before the first: yesterday's last
+  const rooms = [day[last]!, ...(npc?.schedule_cases?.[last] ?? []).map((c) => c.room)];
+  return rooms.some((r) => refString(r) === at.room) ? last : undefined;
+}
+
 /** Where the person or item `ref` is: a room's ref, with whom (`player`, another's ref), `dead`, or nowhere yet. */
 export type Where = { room: string } | { held: string } | 'dead' | 'none';
 export function whereIs(world: World, ref: string): Where {

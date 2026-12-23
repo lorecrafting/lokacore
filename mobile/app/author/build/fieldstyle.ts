@@ -2,6 +2,7 @@
 import { size, space, type } from '../../book/tokens.ts';
 import { oneLine, withBreaks } from '../prose_rules.ts';
 import { ink } from './build.ts';
+import { aim } from './formwrite.ts';
 
 export const BLANK = { borderBottomWidth: size.rule, borderColor: ink('line') };
 export const MARKED = {
@@ -69,3 +70,15 @@ export const typing = (words: boolean, kind: string | undefined, field: string, 
 };
 /** What such a box writes of what is typed in it. */
 export const saidWords = (t: string, one: boolean) => (one ? oneLine(t).trim() : withBreaks(t));
+
+/** The field a Checks refusal row points at (checks.tsx): outlined, and scrolled to once. */
+export const aiming = (key: string, style: object) =>
+  key === aim.key
+    ? {
+        ref: (el: unknown) => {
+          if (el && aim.due)
+            ((aim.due = false), (el as Element).scrollIntoView?.({ block: 'center' }));
+        },
+        style: { ...style, borderWidth: size.rule, borderColor: ink('warning') },
+      }
+    : { style };
