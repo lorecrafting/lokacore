@@ -36,7 +36,7 @@ import {
   wrote,
   runs,
 } from './formwrite.ts';
-import { asRule, byUse, caption, singular } from './order.ts';
+import { asRule, asSpawn, byUse, caption, singular } from './order.ts';
 import { note } from './note.tsx';
 import { act } from './sheet.tsx';
 
@@ -177,12 +177,17 @@ const isNumber = (at: At, node: Obj | undefined, value: unknown) => {
 function object(from: At, path: Step[], s: Extract<Shape, { as: 'object' }>, value: unknown) {
   const v: Obj = plain(value) ? value : {};
   const at = entered(from, path, v);
-  const rule = at.kind === 'reactions' && path.length === (at.entry ?? 0);
+  const root = path.length === (at.entry ?? 0);
+  const rule = at.kind === 'reactions' && root;
   const shown = (k: string) =>
     (rule && k === 'when') || Object.hasOwn(v, k) || reveals().includes(id(at, [...path, k]));
   const drawn = (k: string) => shown(k) && !at.hide?.includes(id(at, [...path, k])); // At.hide
   const keys = [...new Set([...Object.keys(v), ...Object.keys(s.props)])].filter(drawn);
-  const inOrder = rule ? asRule(keys) : byUse(keys, s.props, at.mech?.fields ?? []);
+  const inOrder = rule
+    ? asRule(keys)
+    : at.kind === 'populations' && root
+      ? asSpawn(keys)
+      : byUse(keys, s.props, at.mech?.fields ?? []);
   const cell = (k: string) =>
     (at.claim?.(k) ?? block)(
       Object.hasOwn(s.props, k) ? at : { ...at, keyed: true },

@@ -1,4 +1,4 @@
-// The captions of a quest's and a person's fields, in plain words (docs/design/builder-words.md): their own pages, their
+// The captions of a quest's, a person's and a spawn's fields, in plain words (docs/design/builder-words.md): their own pages, their
 // Fields sheets and every Add name a field alike. A field with none shows its schema name and description.
 import { plain } from '../../../../kernel/ts/play/card.ts';
 import type { Obj, Step } from './formwrite.ts';
@@ -202,9 +202,69 @@ function personCaption(path: Step[], value?: unknown) {
   }
   return PERSON[at];
 }
+/** A spawn's, the same way. */
+const SPAWN: Record<string, string> = {
+  npc: 'Who',
+  home: 'They come in at',
+  area: 'And walk to',
+  cap: 'Most alive at once',
+  day_target: 'Alive by day',
+  night_target: 'Alive by night',
+  night_start: 'Night begins at hour',
+  night_end: 'Night ends at hour',
+  replacement_delay: 'Respawn time (seconds of game time)',
+  wander_interval: 'Time between moves (seconds of game time)',
+  item: 'Item each carries',
+  corpse: 'What each leaves behind',
+  floor: 'Always kept alive',
+  chance: 'Chance one comes at each move (%)',
+  birth_when: 'Spawns only if',
+  wander_when: 'Moves only if',
+  member_role: 'Hunter or prey',
+  hunts: 'Follows tracks to the player',
+  trail: 'Leaves tracks',
+  walks: 'Goes through doors',
+  pack: 'Fights as a pack',
+  'pack.flight_below_percent': 'Flees below (% of hit points)',
+  'pack.flight_fare': 'Not used (0)',
+  'pack.narration': 'Words as they fight',
+  'pack.narration.helper_joined': 'As another joins',
+  'pack.narration.primary_changed': 'As the player faces another',
+  'pack.narration.pack_withdrew': 'As the last one goes',
+  'pack.narration.enemy_fled': 'As one flees',
+  sight: 'Flees when it sees the player',
+  'sight.delay': 'After (seconds of game time)',
+  'sight.narration': 'Words as it flees',
+  scavenge: 'Picks things up',
+  'scavenge.items': 'What they pick up',
+  'scavenge.drop_rooms': 'Rooms they pick it up in',
+  'scavenge.nest': 'Container they bring it to',
+  'scavenge.corridor': 'Rooms on the way, in order',
+  'scavenge.interval': 'Time between steps (seconds of game time)',
+  'scavenge.narration': 'Words as they go',
+  'scavenge.narration.acquired': 'As one picks it up',
+  'scavenge.narration.carrying': 'While one carries it',
+  'scavenge.narration.delivered': 'As one puts it away',
+  'scavenge.narration.fallback': 'As one gives up and drops it',
+  'scavenge.narration.shoo': 'As the player shoos one off',
+};
+/** One of a spawn's lists, by its thing's name; an exit's words by its direction. */
+const IN: Record<string, string> = {
+  'scavenge.items': 'item',
+  'scavenge.drop_rooms': 'room',
+  'scavenge.corridor': 'room',
+};
+function spawnCaption(path: Step[], value?: unknown) {
+  const last = path.at(-1);
+  const at = path.filter((s) => typeof s === 'string').join('.');
+  if (typeof last === 'number') return IN[at] && nameOf(IN[at], value);
+  if (/^(pack\.narration\.enemy_fled|sight\.narration)\./.test(at)) return `Going ${last}`;
+  return SPAWN[at];
+}
 const OWN: Record<string, typeof personCaption | undefined> = {
   quests: questCaption,
   npcs: personCaption,
+  populations: spawnCaption,
 };
 /** The caption of the field at `path` of one of `kind`, from its own fields on; none where its schema name stays. */
 export const ownCaption = (kind: string | undefined, path: Step[], value?: unknown) =>

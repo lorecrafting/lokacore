@@ -1,0 +1,230 @@
+// A spawn's own fields (author/build/spawn.tsx, captions.ts, order.ts; slice 15): who and where are picked from what
+// compiles, and written together. What compiles is kernel/ts/play/spawns.ts's to say (kernel/ts/test/spawns.test.ts).
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { beforeEach, test } from 'node:test';
+import { nodes, words } from '../book/__tests__/combat-book.test.ts';
+
+Object.assign(globalThis, {
+  addEventListener() {},
+  localStorage: { getItem: () => null, setItem() {} },
+  sessionStorage: { getItem: () => null, setItem() {} },
+  fetch: async () => new Response('{}'), // the Hold
+});
+const { known } = await import('./build/known.ts');
+const { give } = await import('./build/given.ts');
+const { refused, wire } = await import('./build/roomedit.tsx');
+const { drafts, opened } = await import('./build/formwrite.ts');
+const { sheets } = await import('./build/sheet.tsx');
+await import('./build/generic.tsx'); // the import cycle's root
+
+const defs = JSON.parse(
+  readFileSync(new URL('../../../schemas/source/defs.schema.json', import.meta.url), 'utf8'),
+).$defs;
+const at = (kind: string, key: string) => `w@1:${kind}/${key}`;
+const FILE = 'populations/rats.json';
+const PLAN = {
+  corpse: 'bones',
+  wander_interval: 3600,
+  replacement_delay: 7200,
+  night_start: 20,
+  night_end: 6,
+  day_target: 1,
+  night_target: 2,
+  cap: 2,
+  area: ['hall', 'loft'],
+  home: 'hall',
+  item: 'tail',
+  npc: 'rat',
+};
+let source: Record<string, unknown>;
+let canon: any;
+let writes: [file: string, ops: unknown][] = [];
+const settle = () => new Promise((r) => setTimeout(r, 5));
+const api = async (path: string, sent?: any): Promise<[number, any]> => {
+  if (sent) return (writes.push([sent.file, sent.ops]), [200, { id: writes.length }]);
+  const dir = /^\/schema\/(\w+)$/.exec(path)?.[1];
+  if (dir) return [200, { $defs: defs, $ref: `#/$defs/source.${dir}` }];
+  if (path.startsWith('/users')) return [200, []];
+  const file = decodeURIComponent(/file=(.*)$/.exec(path)?.[1] ?? '');
+  const doc = file === FILE ? source : {};
+  const kind = file.includes('/') ? file.split('/')[0] : file.replace('.json', '');
+  return [200, { bytes: JSON.stringify(doc), sha256: 'S', kind }];
+};
+const room = (key: string, title: string, ...exits: [string, string, string?][]) => ({
+  ref: at('room', key),
+  key,
+  title,
+  file: `rooms/${key}.json`,
+  exits: exits.map(([dir, to, barrier]) => ({ dir, to, barrier })),
+});
+beforeEach(() => {
+  writes = [];
+  source = structuredClone(PLAN);
+  opened.clear();
+  drafts.clear();
+  wire(
+    api,
+    () => {},
+    () => {},
+  );
+  const npc = (key: string, more = {}) => ({
+    spawn_template: true,
+    hp: {},
+    attack: {},
+    room: { key },
+    ...more,
+  });
+  canon = {
+    calendar: { units_per_hour: 3600, hours_per_day: 24 },
+    npcs: {
+      [at('npc', 'rat')]: npc('hall'),
+      [at('npc', 'bat')]: npc('pit'),
+      [at('npc', 'owl')]: npc('cell'), // no way out without a door
+      [at('npc', 'hob')]: npc('hall', { attack: undefined }),
+    },
+    populations: { [at('population', 'rats')]: { npc: { key: 'rat' } } },
+  };
+  give({ canon: () => canon, here: () => 'hall', game: undefined } as never);
+  const keys = ['rat', 'bat', 'owl', 'hob'];
+  const named: Record<string, string> = { rat: 'a rat', bat: 'a bat', owl: 'an owl', hob: 'Hob' };
+  Object.assign(known, {
+    redraw() {},
+    api,
+    open() {},
+    here: () => 'hall',
+    rooms: [
+      room('hall', 'The Hall', ['north', 'loft'], ['east', 'cell', 'gate'], ['down', 'pit'], ['west', 'bog']), // prettier-ignore
+      room('loft', 'The Loft', ['south', 'hall']),
+      room('cell', 'The Cell', ['west', 'hall', 'gate']),
+      room('pit', 'The Pit', ['up', 'hall']),
+      room('bog', 'The Bog'),
+    ],
+    nodes: [
+      ...keys.map((k) => ({ kind: 'npc', ref: at('npc', k) })),
+      ...['hall', 'loft', 'cell', 'pit', 'bog'].map((k) => ({ kind: 'room', ref: at('room', k) })),
+    ],
+    files: {
+      [at('population', 'rats')]: FILE,
+      ...Object.fromEntries(keys.map((k) => [at('npc', k), `npcs/${k}.json`])),
+    },
+    story: {
+      names: Object.fromEntries(keys.map((k) => [at('npc', k), named[k]])),
+      homes: {},
+      graph: { nodes: [], edges: [] },
+    },
+  });
+});
+const drawn = () => sheets.def!.body(FILE);
+const page = async () => {
+  known.files = { ...known.files }; // a new /story: each file is read again
+  for (let i = 0; i < 4; i++) (drawn(), await settle());
+  return words(drawn());
+};
+/** Field `k`'s picks, by key. */
+const picks = (k: string) =>
+  nodes(nodes(drawn()).find((n) => n.key === `picks ${FILE}:["${k}"]`)).filter(
+    (n) => n.props?.accessibilityRole === 'button',
+  );
+const press = async (k: string, key: string) => {
+  const b = picks(k).find((n) => n.key === key);
+  assert.ok(b, `${key} among ${picks(k).map((n) => n.key)}`);
+  (b.props.onPress(), await settle());
+  return writes.splice(0);
+};
+
+// Breaks: a spawn's fields by their schema names, or in the file's order.
+test('a spawn reads who, where, how many and when', async () => {
+  const said = await page();
+  const order = ['Who', 'They come in at', 'And walk to', 'Most alive at once', 'Alive by day', 'Alive by night', 'Night begins at hour', 'Night ends at hour', 'Respawn time', 'Time between moves', 'What each leaves behind', 'Item each carries']; // prettier-ignore
+  assert.match(said, new RegExp(order.join('.*')));
+  assert.doesNotMatch(said, /_|\barea\b|\bcap\b/);
+});
+
+// Breaks: a room no spawn may walk to offered, or left out with no reason; the home listed twice or lost from the pair.
+test('they walk to a room joined with no door, and the others say why not', async () => {
+  const said = await page();
+  assert.deepEqual(
+    picks('area').map((n) => n.key),
+    ['loft', 'pit'],
+  );
+  assert.match(said, /Not The Cell: there is a door between\./);
+  assert.match(said, /Not The Bog: there is no way straight back\./);
+  assert.deepEqual(await press('area', 'pit'), [
+    [FILE, [{ path: ['area'], value: ['hall', 'pit'] }]],
+  ]);
+  source.home = 'cell';
+  assert.match(await page(), /No room is joined to this one both ways without a door/);
+});
+
+// Breaks: someone who cannot be spawned offered; or one placed elsewhere picked without the rooms, which the compiler refuses.
+test('whoever is picked brings the rooms they are placed for', async () => {
+  await page();
+  assert.deepEqual(
+    picks('npc').map((n) => n.key),
+    ['bat', 'rat'],
+  );
+  assert.deepEqual(await press('npc', 'bat'), [
+    [
+      FILE,
+      [
+        { path: ['npc'], value: 'bat' },
+        { path: ['home'], value: 'pit' },
+        { path: ['area'], value: ['pit', 'hall'] },
+      ],
+    ],
+  ]);
+  canon.npcs = {};
+  assert.match(await page(), /Nobody here can be spawned yet/);
+});
+
+// Breaks: the room moved without the person, whose own place must be the same; or moved from under another spawn of them.
+test('another room moves the person too, unless another spawn brings them there', async () => {
+  await page();
+  assert.deepEqual(
+    picks('home')
+      .map((n) => n.key)
+      .sort(),
+    ['hall', 'loft', 'pit'],
+  );
+  assert.deepEqual(await press('home', 'loft'), [
+    [
+      FILE,
+      [
+        { path: ['home'], value: 'loft' },
+        { path: ['area'], value: ['loft', 'hall'] },
+      ],
+    ],
+    ['npcs/rat.json', [{ path: ['room'], value: 'loft' }]],
+  ]);
+  canon.populations[at('population', 'more')] = { npc: { key: 'rat' } };
+  assert.match(await page(), /Another spawn brings a rat in here/);
+  assert.deepEqual(picks('home'), []);
+});
+
+// Breaks: numbers that do not compile sent, or refused with no reason; those of a spawn from a template held to rules
+// its parent may meet.
+test('numbers that would not compile are not written, and say why', async () => {
+  await page();
+  const day = () => nodes(drawn()).find((n) => n.props?.accessibilityLabel === 'day_target')!;
+  const type = async (n: string) => {
+    (day().props.onChangeText(n), day().props.onBlur(), await settle());
+    return writes.splice(0);
+  };
+  assert.deepEqual(await type('3'), []);
+  assert.match(String(refused()), /Alive by day is at most alive by night/);
+  assert.deepEqual(await type('2'), [[FILE, [{ path: ['day_target'], value: 2 }]]]);
+});
+
+// Breaks: one that extends another picked for from the half it writes; or the room they walk to changed though it still serves.
+test('a spawn of a template keeps its plain fields, and a room that still serves stays', async () => {
+  source = { extends: 'vermin', home: 'hall' };
+  assert.doesNotMatch(await page(), /And walk to|Another spawn|Nobody here/);
+  source = { ...PLAN, area: ['hall', 'pit'] };
+  canon.npcs[at('npc', 'bat')].room.key = 'loft';
+  known.rooms.find((r) => r.key === 'loft')!.exits.push({ dir: 'west', to: 'pit' });
+  known.rooms.find((r) => r.key === 'pit')!.exits.push({ dir: 'east', to: 'loft' });
+  await page();
+  const [[, ops]] = (await press('npc', 'bat')) as [[string, unknown[]]];
+  assert.deepEqual(ops.at(-1), { path: ['area'], value: ['loft', 'pit'] });
+});

@@ -26,7 +26,10 @@ import { fileName, refOf } from './refs.ts';
 import { known } from './known.ts';
 import { foot, io, refusal } from './roomedit.tsx';
 import { lines, pages, scenic } from './scene.tsx';
+import { calendar } from './play.tsx';
+import { refusePlan } from '../../../../kernel/ts/play/spawns.ts';
 import { schedule } from './schedule.tsx';
+import { spawnBlocks } from './spawn.tsx'; // a cycle: read at render time only
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
 import { sheets } from './sheet.tsx';
 import { referrers } from './thing.tsx';
@@ -107,7 +110,11 @@ function claims(kind: string, doc: Record<string, unknown>) {
     'rules.tsx': block, // the form's unions are the Rules block already (form.tsx `field`)
     'world.tsx': world((f) => load(f)?.doc),
   };
-  return (f: string) => by[(REGISTRY as Record<string, Row>)[`${kind}.${f}`]?.book?.edit ?? ''];
+  // a spawn its own file writes whole: its people and rooms are picked together (spawn.tsx)
+  const own = kind === 'populations' && doc.extends === undefined && doc.abstract !== true;
+  const spawn = own ? spawnBlocks(doc) : {};
+  return (f: string) =>
+    spawn[f] ?? by[(REGISTRY as Record<string, Row>)[`${kind}.${f}`]?.book?.edit ?? ''];
 }
 
 /** A write whose policy op cartridge.json lacks is not sent (allowed.ts `lacking`), but a dialogue's, which declares it
@@ -150,13 +157,14 @@ export const gate =
     if (shop && Object.keys(shop).length && !(shop.resource && shop.offers)) return WORDS.shop;
     // a room line in words links its own item or person, or it compiles with only a warning (links.ex)
     if (lineWords(o, doc).some((w) => !linksSelf(w, key))) return WORDS.link;
-    if (kind !== 'dialogues') return undefined;
+    if (kind !== 'dialogues' && kind !== 'populations') return undefined;
     const after = structuredClone(doc) as Record<string, unknown>;
     try {
       change(after, o);
     } catch {
       // change() rolls back: `after` stays `doc`, so no refusal is added
     }
+    if (kind === 'populations') return refusePlan(doc as Obj, after, calendar());
     return refuseNew(doc as Record<string, unknown>, after, known.hidden);
   };
 
