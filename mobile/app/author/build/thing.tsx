@@ -1,12 +1,9 @@
-// size: allow 304, a person's and an item's page are one page: its parts share the part that stands open
 // A person's or item's own page (docs/design/build-open-page.md, Moving about; slice 4): its name and look,
 // where it starts and its parts, one open at a time; and the pencil on its Look page, which opens it.
 // Placement (card.ts `placement`, world_card.ts `choices`, picked from world.tsx `field`) is written by
 // mapedit.ts `put`; no words are written here.
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import CAPS from '../../../../protocol/capability_registry.json' with { type: 'json' };
-import { stock } from '../../../../kernel/ts/play/seed.ts';
 import { placement, plain } from '../../../../kernel/ts/play/card.ts';
 import { freeKey, nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
 import { choices, reachable } from '../../../../kernel/ts/play/world_card.ts';
@@ -14,11 +11,12 @@ import { space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { known } from './known.ts';
 import { pen } from './room.tsx';
-import { ed, foot, io, keptOpen, refusal, row, run } from './roomedit.tsx';
+import { ed, foot, io, refusal, row, run } from './roomedit.tsx';
 import { arrive, ask } from './arrive.ts';
 import { given } from './given.ts';
 import { partsOf, type Part } from './parts.ts';
 import type { Dialogues } from '../../../../kernel/ts/play/script.ts';
+import { over, partAdds, shop, spawns, under } from './person.tsx'; // a cycle: read at render time only
 import { offeredBy } from './questways.ts';
 import { oneName, ordered } from './refs.ts';
 import { field } from './world.tsx';
@@ -27,7 +25,6 @@ import { turned } from './choices.tsx';
 import { conversations, making } from './conversation.tsx';
 import { listed, livesAt, otherRows, ruleFor, ruleRows } from './homes.tsx';
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
-import { aimAt, id, opened, unaim, type At } from './formwrite.ts';
 
 const WORDS = {
   edit: (key: string) => `Edit ${key}`,
@@ -85,7 +82,7 @@ export function referrers(file: string) {
   return counts.get(file);
 }
 
-const refOf = (dir: Dir, key: string) =>
+export const refOf = (dir: Dir, key: string) =>
   known.nodes.find((n) => n.kind === nodeOf(dir) && n.ref.endsWith(`/${key}`))?.ref;
 const fileOf = (dir: Dir, key: string) => known.files[refOf(dir, key) ?? ''];
 /** A `kind`'s `key` in words (loka-hcnlh.131): its name, else the key. */
@@ -133,7 +130,7 @@ export function partLines(kind: Kind, key: string, d?: Doc): Part[] {
   return [
     { id: PLACED, line, fields: [] },
     ...(made ? partsOf(kind, made.ref, made.def, talks()) : []),
-    ...some(RESTOCK, livesAt(ref, ['replenish']).length),
+    ...some(RESTOCK, made?.def.shop ? 0 : livesAt(ref, ['replenish']).length), // a shop's stand in it
     ...some(RULES, livesAt(ref).length),
     ...some(QUESTS, offeredBy(ref).length),
   ];
@@ -148,7 +145,7 @@ export function inBundle(kind: Kind, key: string) {
   const file = known.story?.bundled?.[refOf(dirOf(kind), key) ?? ''];
   return file && act(WORDS.fields, () => known.open(`def:${file}`));
 }
-const areaOf = (file: string) => /^areas\/([^/]+)\//.exec(file)?.[1] ?? null;
+export const areaOf = (file: string) => /^areas\/([^/]+)\//.exec(file)?.[1] ?? null;
 const talks = () => given?.canon().dialogues as Dialogues | undefined;
 function where(d: Doc, dir: Dir) {
   const at = placement(d, dir);
@@ -184,6 +181,13 @@ function body(kind: Kind, key: string) {
       {dir === 'npcs' && !parts.some((p) => p.id === 'Shop')
         ? act(WORDS.shop, () => shop(key), undefined, `shop ${key}`)
         : null}
+      {dir === 'npcs'
+        ? partAdds(
+            file,
+            parts.map((p) => p.id),
+            (p) => setPart(id, p),
+          )
+        : null}
       {ruleFor(kind, key, areaOf(file))}
       {act(WORDS.fields, () => known.open(`def:${file}`))}
     </View>,
@@ -197,7 +201,7 @@ function inside(p: Part, kind: Kind, key: string, file: string, d: Doc): ReactNo
   const dim = { ...type.small, color: ink('dim'), paddingHorizontal: space.md };
   if (p.id === PLACED) {
     const says = saying(kind, key, d);
-    if (spawned(says)) return null;
+    if (spawned(says)) return kind === 'npc' ? spawns(refOf(dir, key)!) : null;
     return [
       holderForm(dir, key, file, where(says, dir)),
       where(d, dir).key === undefined ? null : ( // its parent's placement is not its own to remove
@@ -212,8 +216,18 @@ function inside(p: Part, kind: Kind, key: string, file: string, d: Doc): ReactNo
   if (p.id === QUESTS) return listed(`${ref} quests`, offeredBy(ref));
   if (p.id === RESTOCK) return listed(`${ref} restock`, otherRows(ref, ['replenish']));
   if (p.id === 'Conversations') return conversations(compiledOf(kind, key)!.ref);
-  const own = known.first(file, p.fields);
-  return own?.length ? own : <Text style={dim}>{WORDS.inherited}</Text>;
+  const own = known.first(
+    file,
+    p.fields,
+    undefined,
+    undefined,
+    p.id === 'Services' ? undefined : p.id, // each stands over its list already
+  );
+  return [
+    over(p.id, ref),
+    own?.length ? own : <Text style={dim}>{WORDS.inherited}</Text>,
+    under(p, file, ref),
+  ];
 }
 
 /** A new conversation person `key` speaks, one Undo step (talkedit.ts `talk`), standing open on their page (asked for
@@ -225,38 +239,6 @@ export function talk(key: string) {
   // /new puts it at the root: guard.ts newRefused refuses a name any area holds
   return making(who, name, () => ed.talk(key, name).then((t) => void (t.on && turned.add(t.file))));
 }
-
-/** Shop for person `key` (audit F8.1): its Fields sheet at its shop, made first when it has none
- * (mapedit.ts `shop`: the coin and ware it lacks too, one Undo). One that extends another opens at
- * Add…, as the shop may be its parent's. */
-export function shop(key: string) {
-  const file = fileOf('npcs', key);
-  if (!file) return;
-  const d = doc(file);
-  const sheet = `def:${file}`;
-  const own = /(^|\/)npcs\//.test(file); // not in an area bundle, whose fields sit under its key
-  if (d && !d.shop && d.extends === undefined && own) {
-    const ref = refOf('npcs', key);
-    const free = (kind: string) => freeKey(kind, kind, known.nodes, []);
-    const item = stock(known.story?.graph.edges, ref)[0];
-    const area = areaOf(file) ?? undefined;
-    aimAt(file, ['shop']);
-    opened.add(id({ file } as At, ['shop']));
-    const make = { file, key, area, item, commerce: COMMERCE };
-    return void run(() =>
-      keptOpen(known.open, sheet, () =>
-        ed.shop({ ...make, free: { item: free('item'), resource: free('resource') } }),
-      ).catch((e) => {
-        if (!(e instanceof TypeError)) unaim(id({ file } as At, ['shop'])); // refused: no shop to scroll to
-        throw e;
-      }),
-    );
-  }
-  if (d?.shop) (aimAt(file, ['shop']), opened.add(id({ file } as At, ['shop'])));
-  else opened.add(id({ file } as At, ['+']));
-  known.open(sheet);
-}
-const COMMERCE = CAPS.find((c) => c.key === 'commerce')!.version;
 
 /** An item's holder kinds, then the holder field: a pick of the keys of that kind the file may
  * name, a press or an exact key moving it there. */

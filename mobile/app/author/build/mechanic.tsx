@@ -18,7 +18,7 @@ import {
   type Step,
   type Write,
 } from './formwrite.ts';
-import { questCaption } from './order.ts';
+import { ownCaption } from './captions.ts';
 import { reveal } from './reveal.ts';
 import { ed, run } from './roomedit.tsx';
 import { act, greyed } from './sheet.tsx';
@@ -40,12 +40,12 @@ const turn = (at: At, start: (k: string) => unknown, k: string, on: Write) => ()
   });
 };
 
-type Named = Props & { label?: string }; // one field's Add has words of its own (`addOne`)
+type Named = Props & { label?: string; first?: () => void }; // one field's Add has words of its own (`addOne`), and what goes before its write
 /** What Add… calls field `k`. */
 const called = (at: At, path: Step[], s: Named, k: string) =>
   s.label ??
-  (at.kind === 'quests' ? questCaption([...path, k]) : undefined) ??
-  (s.required.includes(k) ? `${k} ${WORDS.required}` : k);
+  (ownCaption(at.kind, [...path.slice(at.entry ?? 0), k]) ?? k) +
+    (s.required.includes(k) ? ` ${WORDS.required}` : '');
 
 /** Add…'s two groups for the object at `path`: its absent fields, and at the root its absent mechanics. */
 function rows(at: At, path: Step[], s: Named, shown: (k: string) => boolean, menu: string) {
@@ -61,7 +61,7 @@ function rows(at: At, path: Step[], s: Named, shown: (k: string) => boolean, men
   const shut = (f: () => unknown) => () => (opened.delete(menu), f()); // a pick closes the list
   const said = (k: string) => (s.label ? undefined : about(at, s.props[k])); // each option's description
   const name = (k: string) => called(at, path, s, k);
-  const pick = (k: string) => shut(() => set(at, [...path, k], start(k)));
+  const pick = (k: string) => shut(() => (s.first?.(), set(at, [...path, k], start(k))));
   const add = (k: string, no = refused(k), key = `add ${k} ${menu}`) =>
     no
       ? greyed(name(k), no, key, undefined, said(k))
@@ -72,7 +72,7 @@ function rows(at: At, path: Step[], s: Named, shown: (k: string) => boolean, men
       name(k),
       why(b),
       `mechanic ${k} ${menu}`,
-      b.on && shut(turn(at, start, k, b.on)),
+      b.on && shut(() => (s.first?.(), turn(at, start, k, b.on!)())),
       said(k),
     );
   return [
@@ -90,9 +90,9 @@ function rows(at: At, path: Step[], s: Named, shown: (k: string) => boolean, men
 
 /** The Add of root field `k` alone, called `label`: nothing where the file has it or cannot take it, or not until it has
  * another field first. */
-export function addOne(at: At, s: Props, k: string, label: string) {
+export function addOne(at: At, s: Props, k: string, label: string, first?: () => void) {
   if (at.mech?.blocked.some((b) => b.field === k && !b.on)) return [];
-  const only = { ...s, props: { [k]: s.props[k]! }, label };
+  const only = { ...s, props: { [k]: s.props[k]! }, label, first };
   return rows(at, [], only, () => false, id(at, ['+', k])).flat();
 }
 

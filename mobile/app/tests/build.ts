@@ -137,7 +137,7 @@ test(
   },
 );
 
-// Breaks: the warden's Combat or Schedule block not drawn on the showcase's own file
+// Breaks: the warden's Combat or Schedule not on his own page, drawn from the showcase's own file
 // and schema; Simulate fights not saying it runs, or offered twice; Add hour not writing the
 // first free hour, or Undo not taking the last write back; the hour field drawn too narrow to type in
 // (loka-hcnlh.89), or an hour past the day written.
@@ -146,9 +146,10 @@ test("the warden's Combat and Schedule blocks run and write on the showcase", LO
   const rel = 'areas/low_wardle/npcs/warden.json';
   const bytes = readFileSync(join(cart, rel), 'utf8');
   const hours = () => Object.keys(file(rel).daily_schedule);
+  const press = (name: RegExp) => sheet(p).getByRole('button', { name }).click();
   try {
     await palette(p, 'warden', /^warden · the Warden · npc$/);
-    await sheet(p).getByRole('button', { name: 'Fields' }).click();
+    await press(/^Combat: /);
     await p.route('**/__author/fights', async (r) => {
       await new Promise((t) => setTimeout(t, 800));
       await r.fulfill({ json: { fights: { why: 'no world' } } });
@@ -158,15 +159,15 @@ test("the warden's Combat and Schedule blocks run and write on the showcase", LO
     await sheet(p).getByText('Simulating…').waitFor();
     assert.equal(await run.count(), 0); // one run at a time
     await sheet(p).getByText('no world').waitFor();
-    await sheet(p).getByRole('button', { name: 'daily_schedule' }).click();
+    await press(/^Schedule: /);
     const compiled = p.waitForEvent('load', LONG);
-    await sheet(p).getByRole('button', { name: 'Add hour' }).click();
+    await press(/^Add hour$/);
     await until(() => hours().length === 3, 'Add hour written');
-    await compiled; // the reload keeps the block open: 'hour 14' below is filled without a re-click (F19)
+    await compiled; // the reload keeps the part open (F19)
     assert.deepEqual(hours(), ['0', '13', '14']);
+    await press(/^From 14: /);
     const hour = sheet(p).getByRole('textbox', { name: 'hour 14' });
-    await hour.fill('99');
-    await hour.blur();
+    await hour.fill('99').then(() => hour.blur());
     await sheet(p).getByText('an hour is below 24').waitFor();
     assert.deepEqual(hours(), ['0', '13', '14']);
     const moved = p.waitForEvent('load', LONG); // a moved hour reloads the Book, as Add hour does

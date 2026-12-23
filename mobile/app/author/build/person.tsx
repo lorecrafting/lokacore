@@ -1,0 +1,126 @@
+// What a person's own page has beside their fields (thing.tsx; docs/design/build-open-page.md, The editors: Schedule,
+// Combat, Shop and service): the Adds of a part they lack, those of an open part, and what stands with it, each a line
+// that opens its home.
+import type { ReactNode } from 'react';
+import { Text, View } from 'react-native';
+import { freeKey } from '../../../../kernel/ts/play/mapedit.ts';
+import { refString, type DefinitionRef } from '../../../../kernel/ts/play/now.ts';
+import { stock } from '../../../../kernel/ts/play/seed.ts';
+import CAPS from '../../../../protocol/capability_registry.json' with { type: 'json' };
+import { space, type } from '../../book/tokens.ts';
+import { ink } from './build.ts';
+import { ownCaption } from './captions.ts';
+import { formOf } from './first.tsx';
+import { id, opened, type At, type Obj } from './formwrite.ts';
+import { given, said } from './given.ts';
+import { listed, opening, otherRows } from './homes.tsx';
+import { known } from './known.ts';
+import { addOne } from './mechanic.tsx';
+import { ed, row, run } from './roomedit.tsx';
+import { names } from './sentencepick.tsx';
+import { areaOf, doc, fileAt, ownPage, refOf } from './thing.tsx'; // a cycle: read at render time only
+
+const WORDS = {
+  add: (what: string) => `＋ Add ${what.toLowerCase()}`,
+  noFights: 'To let them fight, set up combat for this game first: Project, World.',
+  spawned: 'They come by a spawn, so they have no schedule.',
+  spawns: (room: string) => `Spawns in ${room}`,
+  service: (name: string, price: number, coin: string) =>
+    price ? `${name}, for ${price} ${coin}` : `${name}, for goods`,
+};
+const DIM = { ...type.small, color: ink('dim'), paddingHorizontal: space.md };
+const dim = (words: string) => (
+  <Text key={words} style={DIM}>
+    {words}
+  </Text>
+);
+/** The parts a person may be given, by the field each starts with. */
+const STARTS: [part: string, field: string][] = [
+  ['Schedule', 'daily_schedule'],
+  ['Combat', 'hp'],
+  ['Attitude', 'disposition'],
+];
+/** `field`'s Add in `file`, `opens` run as it is pressed; none for one the file has, or whose parent may have it. */
+function add(file: string, field: string, what?: string, opens?: () => void) {
+  const f = formOf(file);
+  if (!f || f.doc.extends !== undefined || Object.hasOwn(f.doc, field)) return [];
+  if (!Object.hasOwn(f.props, field)) return [];
+  const start = field === 'daily_schedule' && { 6: f.doc.room }; // where they start, for them to be sent from
+  const at = start ? { ...f.at, seed: () => start } : f.at;
+  const s = { as: 'object', props: f.props, required: f.need } as const;
+  return addOne(at, s, field, WORDS.add(what ?? ownCaption('npcs', [field]) ?? field), opens);
+}
+/** The Adds for the parts of `has` the person lacks; `opens` opens the one added. */
+export const partAdds = (file: string, has: string[], opens: (part: string) => void) =>
+  STARTS.filter(([part]) => !has.includes(part)).flatMap(([part, field]) =>
+    add(file, field, part, () => opens(part)),
+  );
+
+/** Services person `ref` gives, each opening its fields. */
+const services = (ref: string) => {
+  const c = given?.canon() as unknown as Record<string, Record<string, Obj>> | undefined;
+  return ((c?.npcs?.[ref]?.services ?? []) as DefinitionRef[]).map((of) => {
+    const key = refString(of);
+    const s = c?.services?.[key] as
+      { name: string; price: number; currency: DefinitionRef } | undefined;
+    const name = s ? said(s.name) : of.key;
+    const words = s
+      ? WORDS.service(name, s.price, names('resource', s.currency.key) ?? s.currency.key)
+      : name;
+    return { key, words, open: opening(key) };
+  });
+};
+/** What stands over an open part's fields. */
+export const over = (part: string, ref: string): ReactNode =>
+  part === 'Services' ? listed(`${ref} services`, services(ref)) : null;
+/** What stands under them: an Add for each field the part may have, and a shop's restocks. */
+export function under(part: { id: string; fields: string[] }, file: string, ref: string) {
+  if (part.id === 'Shop') return listed(`${ref} restock`, otherRows(ref, ['replenish']));
+  if (part.id !== 'Combat') return null;
+  const f = formOf(file);
+  const none = f?.at.mech?.blocked.some((b) => b.field === 'attack' && !b.on && !b.caps.length);
+  return [
+    none && f?.doc.hp !== undefined ? dim(WORDS.noFights) : null,
+    <View key="adds" style={row}>
+      {part.fields.flatMap((k) => add(file, k))}
+    </View>,
+  ];
+}
+const homeOf = (population: string) => {
+  const c = given?.canon() as unknown as
+    Record<string, Record<string, { home: DefinitionRef }>> | undefined;
+  return c?.populations?.[population]?.home.key ?? '';
+};
+/** For someone who comes by a spawn: that they have no day, and the spawns that bring them. */
+export function spawns(ref: string) {
+  const from = (known.story?.graph.edges ?? []).flatMap((e) =>
+    e.to === ref && e.from.includes(':population/') ? [e.from] : [],
+  );
+  const rows = [...new Set(from)].map((r) => ({
+    key: r,
+    words: WORDS.spawns(names('room', homeOf(r)) ?? homeOf(r)),
+    open: opening(r),
+  }));
+  return [dim(WORDS.spawned), listed(`${ref} spawns`, rows)];
+}
+
+const COMMERCE = CAPS.find((c) => c.key === 'commerce')!.version;
+/** Shop for person `key` (audit F8.1): their own page at its Shop part, made first when they have none (mapedit.ts `shop`:
+ * the coin and ware they lack too, one Undo). One that extends another opens its Fields at Add…, as the shop may be its
+ * parent's; so does one in an area bundle, whose fields sit under its key. */
+export function shop(key: string) {
+  const file = fileAt('npc', key);
+  if (!file) return;
+  const d = doc(file);
+  const own = /(^|\/)npcs\//.test(file);
+  if (!d || !own || (!d.shop && d.extends !== undefined)) {
+    opened.add(id({ file } as At, ['+']));
+    return known.open(`def:${file}`);
+  }
+  ownPage(`npc:${key}`, 'Shop');
+  if (d.shop) return;
+  const free = (kind: string) => freeKey(kind, kind, known.nodes, []);
+  const item = stock(known.story?.graph.edges, refOf('npcs', key))[0];
+  const make = { file, key, area: areaOf(file) ?? undefined, item, commerce: COMMERCE };
+  void run(() => ed.shop({ ...make, free: { item: free('item'), resource: free('resource') } }));
+}

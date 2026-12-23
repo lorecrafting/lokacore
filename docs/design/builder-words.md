@@ -94,6 +94,12 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 
 ## Added
 
+- `captions.ts` `PERSON`, `person.tsx`, `schedule.tsx`, `parts.ts` (loka-hcnlh.184.14): a person's parts and fields. `Schedule`: `From 6: <room>`, `Goes to`,
+  `Walks to`, `It depends`, `Otherwise`, `A room, with more`, `Add case`, `Words as they leave`. `Combat`: `Hit points` (`Lowest`, `Highest`, `Starts at`, `Regains
+  each hour`), `Attack` (`Hit chance (%)`, `Least damage`, `Most damage`, `Attacks per round`, `Damage type`, `Critical hits`), `Resistances`, `Immunities`,
+  `Drops`. `Attitude`: `Hostile if`, `Friendly if`, `Words as they attack`, `Words while hostile`, `Arrests instead of attacking`. `Shop`: `Currency`, `Sells and
+  buys`, `The player pays`, `The player gets`, `Discount`. `Coin and pools`, `Which services`, `Spawns in <room>`. Never `disposition`, `offers`,
+  `daily_schedule` or `cases` to the author. Rule: [Book UI, a person's parts](../system/book-ui.md#author-mode-dev-only).
 - `quest.tsx`, `questwalk.tsx`, `questjournal.tsx`, `order.ts` `QUEST`, `rules.tsx` (loka-hcnlh.184.9): a quest's page: `Walkthrough`, `Start`, `While it runs`,
   `Goal`, `Endings`, `Failure`, `Journal`, `What follows`, `… · the playtest is here`; `In the playtest: not started` (`running`, `the goal is met`,
   `ended`, `failed`, `given up`); `Offered by`, `Words the player presses`, `Who or what offers it` (`A person`, `A thing in a room`); a goal's

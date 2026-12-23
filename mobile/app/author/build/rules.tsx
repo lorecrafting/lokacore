@@ -30,11 +30,16 @@ export const WORDS = {
     expedition: 'An expedition',
   } as Record<string, string>,
   target: { npc: 'A person', detail: 'A thing in a room' } as Record<string, string>,
+  // an hour of a schedule, and a case of one, by its branch's title or the definition it names
+  hour: { 'room key': 'Goes to', walk: 'Walks to', cases: 'It depends' } as Record<string, string>,
+  case: ['A room', 'A room, with more'],
 };
 /** The branch's name where its tag has one in words: an item's location, a quest's goal and its offer's target. */
 function tagName(at: At, path: Step[], b: Obj) {
   const p = b.properties as Record<string, { const?: string } | undefined> | undefined;
   const target = at.kind === 'quests' && path.at(-1) === 'target' && p?.kind?.const;
+  if (at.kind === 'npcs' && path[0] === 'daily_schedule')
+    return path.length === 2 ? WORDS.hour[String(b.title)] : WORDS.case[b.$ref ? 0 : 1];
   return (
     WORDS.in[p?.in?.const ?? ''] ??
     WORDS.evidence[p?.evidence?.const ?? ''] ??
@@ -79,7 +84,7 @@ export function picker(at: At, path: Step[], branches: Obj[], value: unknown) {
   return (
     <View key={`pick ${id(at, path)}`} style={row}>
       {names.map((n, j) =>
-        j === i || offered(branches[j] as never, kind)
+        j === i || (offered(branches[j] as never, kind) && branches[j].title !== 'room ref') // a key says it
           ? act(
               n,
               () => switched(at, path, branches[j], start(j)),

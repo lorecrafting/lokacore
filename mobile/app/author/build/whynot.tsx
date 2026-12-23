@@ -6,6 +6,7 @@ import { Text, View } from 'react-native';
 import {
   now,
   refString,
+  scheduledAt,
   verdict,
   whereIs,
   type DefinitionRef,
@@ -39,7 +40,8 @@ const WORDS = {
   setBy: 'What sets it',
   open: 'Open',
   heads: { all: ['all of these', 'not all of these'], any: ['one of these', 'none of these'] },
-  room: (name: string) => `in ${name}`,
+  room: (name: string, hour?: number) =>
+    `in ${name}${hour === undefined ? '' : `, by their schedule from ${hour}:00`}`,
   held: (name: string) => `${name} has it`,
   player: 'the player has it',
   dead: 'dead',
@@ -54,7 +56,7 @@ const keyOf = (ref: string) => ref.slice(ref.lastIndexOf('/') + 1);
 export function whereWords(w: World, ref: string) {
   const at = whereIs(w, ref);
   if (typeof at === 'string') return WORDS[at];
-  if ('room' in at) return WORDS.room(nameOf(at.room));
+  if ('room' in at) return WORDS.room(nameOf(at.room), scheduledAt(w, ref));
   return at.held === 'player' ? WORDS.player : WORDS.held(nameOf(at.held));
 }
 const cheat = (c: Cheat) => () => void tell(given?.cheat?.(c) ?? '');

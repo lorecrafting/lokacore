@@ -88,6 +88,7 @@ beforeEach(() => {
   });
   const api = async (path: string, sent?: any): Promise<[number, any]> => {
     if (path === '/templates') return [200, known.held];
+    if (path.startsWith('/schema/')) return [200, { $defs: {} }]; // no field of its own: no Add (person.test.ts)
     if (!sent) return [200, { bytes: source, sha256: 'S' }];
     posts.push([path, sent]);
     if (refuse) return [422, 'no'];
@@ -207,16 +208,22 @@ test('parts are counted by what they hold', () => {
     lines({
       daily_schedule: { 6: hall, 9: loft, 18: hall },
       schedule_cases: { 9: [{ when: {}, room: yard }] },
-      attack: {},
-      hp: 3,
-      disposition: 'aggressive',
+      attack: { damage_min: 1, damage_max: 3 },
+      hp: { maximum: 8 },
+      disposition: { hostile: {}, engage: 'x' },
       name_variants: [{}],
       description_variants: [{}, {}],
     }),
-    ['Schedule: 3 rooms', 'Combat', 'Variants: 3'],
+    [
+      'Schedule: 3 rooms',
+      'Combat: 8 hit points, 1 to 3 damage',
+      'Attitude: can be hostile',
+      'Variants: 3',
+    ],
   );
-  assert.deepEqual(lines({ disposition: 'aggressive', shop: { offers: { a: {} } } }), [
+  assert.deepEqual(lines({ disposition: {}, shop: { offers: { a: {} } } }), [
     'Shop: 1 item',
+    'Attitude',
   ]);
   assert.deepEqual(lines({ slot: 'head', equip: {}, edible: {} }, 'item'), ['Edible', 'Worn']);
 });

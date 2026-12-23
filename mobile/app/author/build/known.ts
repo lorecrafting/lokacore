@@ -28,6 +28,7 @@ export const known = {
     _fields?: string[],
     _spot?: string,
     _empty?: string[],
+    _open?: string,
   ): ReactNode[] | undefined => [], // a sheet's Name and Description fields (or those named), undefined while read (generic.tsx sets it)
   api: undefined as Hooks['api'] | undefined,
 };
