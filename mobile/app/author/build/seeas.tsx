@@ -6,7 +6,8 @@
 import { Text, View } from 'react-native';
 import type { GameSubscription } from '../../../packages/game-view/session.ts';
 import { ghosts, NOT_HERE, type Ghost } from '../../../../kernel/ts/play/ghosts.ts';
-import { space, type } from '../../book/tokens.ts';
+import { plain } from '../../../../kernel/ts/play/text.ts';
+import { size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { GHOST } from './fieldstyle.ts';
 import { opened, toggle } from './formwrite.ts';
@@ -77,11 +78,11 @@ const see = (base: string, ghost: Ghost, at: string) => ((as = { base, ghost, at
 /** The strip's chip while Preview as is on: what is seen, and a press goes back to the page's words. */
 export const chip = () => (as ? act(WORDS.seeing(as.ghost.reason), unsee) : null);
 
-/** A ghost's words; unwritten, its key and field: `npc.<key>.room_line` is never `~` (ruling 9). */
+/** A ghost's words, a link's as its own; unwritten, its key and field: `npc.<key>.room_line` is never `~` (ruling 9). */
 function wordsOf(g: Ghost) {
   const told = said(g.words);
   const at = g.words.split('.');
-  return unwritten(told) ? `${at[1]} ${at.at(-1)!.replace(/_/g, ' ')}` : told;
+  return unwritten(told) ? `${at[1]} ${at.at(-1)!.replace(/_/g, ' ')}` : plain(told);
 }
 const AWAY = 'why away'; // the fold of the people not here
 const whyKey = (g: Ghost) => `why ${g.kind} ${g.ref} ${g.words}`;
@@ -135,7 +136,14 @@ function onPage(g: Ghost, open: Open, sheet: Sheet) {
         CUT,
         'words',
       )}
-      {part(` · ${g.reason}`, WORDS.why(g.reason, words), ask, ask && opened.has(key), CUT, 'why')}
+      {part(
+        `· ${g.reason}`,
+        WORDS.why(g.reason, words),
+        ask,
+        ask && opened.has(key),
+        REASON,
+        'why',
+      )}
     </View>
   );
 }
@@ -150,15 +158,9 @@ function why(g: Ghost) {
       {...({ onClick: (e: Event) => e.stopPropagation() } as object)} // a press here is not a Look at the room
       style={UNDER}
     >
-      {placed && (
-        <Text style={{ ...type.small, color: ink('fg') }}>{WORDS.where(whereWords(w, g.ref))}</Text>
-      )}
+      {placed && <Text style={SAID}>{WORDS.where(whereWords(w, g.ref))}</Text>}
       {placed && goThere(w, g.ref, g.ref)}
-      {g.when ? (
-        whyRows(g.when, g.about)
-      ) : placed ? null : (
-        <Text style={{ ...type.small, color: ink('fg') }}>{WORDS.free}</Text>
-      )}
+      {g.when ? whyRows(g.when, g.about) : placed ? null : <Text style={SAID}>{WORDS.free}</Text>}
     </View>
   );
 }
@@ -175,14 +177,19 @@ function ghostLine(g: Ghost, wrap: object) {
   );
 }
 const LINE = { ...GHOST, display: 'flex', flexDirection: 'row' } as const; // mutate-skip: style
+const SAID = { ...type.small, color: ink('fg'), textAlign: 'left' } as const; // mutate-skip: style
 const CUT = {
   ...type.small,
   color: ink('dim'),
   lineHeight: GHOST.lineHeight,
-  flexShrink: 1,
+  minWidth: size.touch * 2,
+  textAlign: 'left',
+  flexShrink: 99, // the words give way before the reason, which is what a press asks about
 } as const; // mutate-skip: style
+const REASON = { ...CUT, flexShrink: 1, marginLeft: space.xs } as const; // mutate-skip: style
 const UNDER = {
   display: 'flex',
+  alignItems: 'flex-start',
   paddingLeft: space.lg,
   paddingBottom: space.sm,
 } as const; // mutate-skip: style

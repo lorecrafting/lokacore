@@ -166,7 +166,7 @@ function line(w: World, p: Policy, { l, v, bad }: Judged, target?: string) {
   const fix = l.pieces && bad ? (setNow(w, leaf, !l.not, key) ?? decides(leaf, key)) : null;
   return (
     <View key={`why ${key}`} style={{ paddingLeft: l.depth * space.lg }}>
-      <Text style={{ ...type.small, color: ink(bad ? 'danger' : 'fg') }}>
+      <Text style={{ ...type.small, color: ink(bad ? 'danger' : 'fg'), textAlign: 'left' }}>
         {`${WORDS.verdict(v)}: ${said}.${is === undefined ? '' : WORDS.now(is)}`}
       </Text>
       {fix ? <View style={{ ...row, paddingHorizontal: 0 }}>{fix}</View> : null}
