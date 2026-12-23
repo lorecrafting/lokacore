@@ -17,6 +17,8 @@ import { decode, encode } from '../src/foundation/canonical.ts';
 import { pending, spokenBy } from '../src/mechanics/dialogue/shared.ts';
 import { shelf } from '../src/mechanics/commerce/shared.ts';
 import { engaged } from '../src/mechanics/combat/shared.ts';
+import { metBy } from '../src/mechanics/disposition.ts';
+import { forecast } from '../play/day.ts';
 import { ctx } from './harness.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-standing-'));
@@ -201,6 +203,86 @@ test('no engage in a sanctuary or on a flight into a hostile room; a walk-in eng
   });
   w = act(w, { type: 'move', direction: 'west' });
   assert.equal(engaged(w, w.body)?.row.npc_id, id(w, 'npc', 'peg'));
+});
+
+// Breaks (loka-hcnlh.184.35): a hostile NPC who walks in never attacks, or one who does not declare it does; one who
+// came and left, meets a calm player, a sanctuary or a player already fighting attacks; the first round falls inside the wait.
+test('one who attacks on arrival does so when its schedule brings it to the player', () => {
+  const at = (h: number) => ({ type: 'wait', until: h * 3600 });
+  const ref = (key: string) => ({
+    ...{ cartridge_id: 'standing_sampler', cartridge_version: '0.0.1' },
+    ...{ kind: 'room', key },
+  });
+  // The guard walks to the square at 9 and home at 12; the story starts at 7.
+  const walks = (more: (c: any) => void = () => {}) =>
+    variant((c) => {
+      const guard = c.npcs[`${S}:npc/guard`];
+      guard.daily_schedule = { 9: ref('square'), 12: ref('gate') };
+      guard.disposition.attacks_on_arrival = true;
+      more(c);
+    });
+  const waits = (c: Cartridge, h: number, low = true) => {
+    const s = run(low ? maud(fresh(c), 'wrong') : fresh(c), at(h));
+    assert.equal(s.decision.kind, 'accepted', JSON.stringify(s.decision));
+    const said = ((s.decision as any).narration ?? []).map((t: any) => t.key);
+    return [engaged(s.world, s.world.body)?.row, said, s.world] as const;
+  };
+  const [row, said, world] = waits(walks(), 10);
+  assert.equal(row?.npc_id, id(world, 'npc', 'guard'));
+  assert.deepEqual(said, ['npc.guard.engage']);
+  const due = world.state.jobs![row!.job_id]!.due_time;
+  assert.equal(due, 10 * 3600 + content.world!.combat!.interval);
+  assert.equal(
+    world.state.containers[id(world, 'npc', 'guard')],
+    world.roomIds[`${S}:room/square`],
+  );
+  const none = [undefined, []];
+  assert.deepEqual(waits(walks(), 8).slice(0, 2), none, 'not there yet');
+  assert.deepEqual(waits(walks(), 13).slice(0, 2), none, 'came and left');
+  assert.deepEqual(waits(walks(), 10, false).slice(0, 2), none, 'not hostile');
+  const guard = `${S}:npc/guard`;
+  const quiet = walks((c) => delete c.npcs[guard].disposition.attacks_on_arrival);
+  assert.deepEqual(waits(quiet, 10).slice(0, 2), none, 'does not declare it');
+  const safe = walks((c) => (c.rooms[`${S}:room/square`].sanctuary = true));
+  assert.deepEqual(waits(safe, 10).slice(0, 2), none, 'a sanctuary');
+  // Peg, hostile and armed as he is, stood there all along: his coming, calm, sets off no one.
+  const armed = (c: any) => {
+    const peg = c.npcs[`${S}:npc/peg`];
+    Object.assign(peg, { hp: { minimum: 0, maximum: 99, start: 99, gain: 0 } });
+    peg.attack = c.npcs[guard].attack;
+    peg.disposition.engage = c.npcs[guard].disposition.engage;
+  };
+  const calm = walks((c) => (armed(c), delete c.npcs[guard].disposition.hostile));
+  assert.deepEqual(waits(calm, 10).slice(0, 2), none, 'one who was there already');
+  // Real time passes in a fight: brought in then, or to a player with no hp left, he attacks no one.
+  const low = maud(fresh(walks(armed)), 'wrong');
+  const him = id(low, 'npc', 'guard');
+  const square = low.state.containers[low.body]!;
+  const brought = (w: World) => {
+    const there = { ...w.state, containers: { ...w.state.containers, [him]: square } };
+    const came = { op: 'entity.transfer', writer_group: 0, entity_id: him, destination_id: square };
+    const command = { id: CONTEXT, payload: { actor_id: w.character } } as never;
+    const mint = () => '1e5f9b6d-4a2c-4d3b-8f8e-7c6b5d4e3f2b';
+    return metBy({ ...w, state: there }, command, [came as never], mint, { n: 0 }, 1).ops.length;
+  };
+  assert.ok(brought(low) > 0, 'the control');
+  assert.equal(brought(act(low, { type: 'attack', target_id: id(low, 'npc', 'peg') })), 0);
+  const [hp] = Object.keys(low.state.resources!).filter(
+    (k) => k.includes('"hp"') && k.includes(low.body),
+  );
+  const resources = { ...low.state.resources, [hp!]: 0 };
+  assert.equal(brought({ ...low, state: { ...low.state, resources } } as World), 0);
+  // The forecast stops there.
+  const seen = forecast(maud(fresh(walks()), 'wrong'));
+  assert.deepEqual([seen.hours.at(-1)?.hour, seen.ends], [9, { hour: 9, why: 'fight' }]);
+  // A rule brings him: on the apple being taken, which passes no time.
+  const called = walks((c) => {
+    const step = { op: 'npc.move', npc: { ...ref('guard'), kind: 'npc' }, room: ref('square') };
+    c.reactions[`${S}:reaction/gift_apple`].steps.push(step);
+    c.npcs[guard].disposition.hostile = { op: 'all', items: [] };
+  });
+  const fight = act(fresh(called), { type: 'take', item_id: id(fresh(called), 'item', 'apple') });
+  assert.equal(engaged(fight, fight.body)?.row.npc_id, id(fight, 'npc', 'guard'));
 });
 
 // Breaks: the loader admits a friendly discount that names a skill too (the schema's

@@ -40,7 +40,19 @@ defmodule Loka.Content.Standing do
     for {%{"op" => "fact.adjust"} = s, i} <- Enum.with_index(r["steps"] || []), do: {s, i}
   end
 
-  defp unattackable(npcs, m, defs), do: unattackable_engage(npcs) ++ unattackable_members(m, defs)
+  defp unattackable(npcs, m, defs),
+    do: unattackable_engage(npcs) ++ arrivals(npcs) ++ unattackable_members(m, defs)
+
+  # Attacking on arrival is an engage, so it needs the line one is said with (loka-hcnlh.184.35).
+  defp arrivals(npcs) do
+    for {rel, %{"disposition" => %{"attacks_on_arrival" => _} = d}} <- npcs,
+        not is_map_key(d, "engage"),
+        do:
+          diag("SCHEMA_VIOLATION", at(rel, ["disposition", "attacks_on_arrival"]), %{
+            "why" => "arrival_never_attacks",
+            "rel" => rel
+          })
+  end
 
   # An engage line opens a fight, which an unattackable NPC never has (loka-w9id).
   defp unattackable_engage(npcs) do

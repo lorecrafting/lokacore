@@ -59,6 +59,22 @@ const opened = (d: ReturnType<typeof east>['d']) =>
 const lines = (d: ReturnType<typeof east>['d']) => (d.narration ?? []).map((t) => t.key as string);
 const npc = (w: World, key: string) => w.entityIds[refString({ ...C, kind: 'npc', key } as never)]!;
 
+// Breaks: a hider spotted by one who walks in in the same decision faulting it (the cure in a writer group of its own,
+// loka-hcnlh.184.35), or staying hidden in the fight.
+test('one who hides as the captain is brought in is spotted and attacked', () => {
+  const c = structuredClone(content) as any;
+  c.npcs['sneak_sampler@0.0.1:npc/captain'].disposition.attacks_on_arrival = true;
+  const step = {
+    op: 'npc.move',
+    npc: { ...C, kind: 'npc', key: 'captain' },
+    room: { ...C, kind: 'room', key: 'lane' },
+  };
+  (Object.values(c.reactions) as any[])[0].steps.push(step);
+  const { w, d } = hide(fresh(c));
+  assert.deepEqual(opened(d), [npc(w, 'captain')]);
+  assert.equal(row(w)?.active, false);
+});
+
 // Breaks: the sentry not hostile or its engage line lost (the control the hidden cases contrast).
 test('an unhidden player entering the gate is engaged by the sentry', () => {
   const { w, d } = east(fresh());
