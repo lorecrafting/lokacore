@@ -138,19 +138,20 @@ test('the hour that put a person where they are is the last one that names their
   const warden = `${prefix}:npc/warden`;
   const [gate, green] = [r('room', 'warden_gate'), r('room', 'village_green')];
   const clock = (hour: number) => ({ ...w.state, clock: (24 + hour) * 3600 });
-  const with_ = (npc: object, hour: number) => ({
-    ...w,
-    state: clock(hour),
-    cartridge: {
-      ...w.cartridge,
-      npcs: { ...w.cartridge.npcs, [warden]: { ...w.cartridge.npcs![warden]!, ...npc } },
-    },
-  });
+  const with_ = (npc: object, hour: number) =>
+    ({
+      ...w,
+      state: clock(hour),
+      cartridge: {
+        ...w.cartridge,
+        npcs: { ...w.cartridge.npcs, [warden]: { ...w.cartridge.npcs![warden]!, ...npc } },
+      },
+    }) as unknown as World;
   const day = { daily_schedule: { 9: gate, 14: green }, schedule_cases: {} };
-  assert.equal(scheduledAt(with_(day, 10) as never, warden), 9);
-  assert.equal(scheduledAt(with_(day, 15) as never, warden), undefined, 'he never went');
-  assert.equal(scheduledAt(with_(day, 3) as never, warden), undefined, "yesterday's last");
+  assert.equal(scheduledAt(with_(day, 10), warden), 9);
+  assert.equal(scheduledAt(with_(day, 15), warden), undefined, 'he never went');
+  assert.equal(scheduledAt(with_(day, 3), warden), undefined, "yesterday's last");
   const cases = { ...day, schedule_cases: { 14: [{ when: {}, room: gate }] } };
-  assert.equal(scheduledAt(with_(cases, 3) as never, warden), 14);
-  assert.equal(scheduledAt(with_({ daily_schedule: undefined }, 10) as never, warden), undefined);
+  assert.equal(scheduledAt(with_(cases, 3), warden), 14);
+  assert.equal(scheduledAt(with_({ daily_schedule: undefined }, 10), warden), undefined);
 });
