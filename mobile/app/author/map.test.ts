@@ -87,13 +87,13 @@ const LEVEL0 =
 const LEVEL1 = 'crypt_stair golem_yard holding_croft loft mill reading_room wayside_shrine';
 
 test('Map opens from the Build strip on the current room level; every room there draws once, no other', () => {
-  assert.equal(title(), 'Map · level -3'); // before the Book knows its room: the lowest level
+  assert.equal(title(), 'Level -3'); // before the Book knows its room: the lowest level
   here = 'crossroads_inn'; // (0, 0, 0)
   named(strip(), 'Map').props.onPress();
   assert.equal(JSON.parse(kept.get(BUILD)!).sheets.at(-1), 'map');
   assert.deepEqual(drawn(), []); // no size yet
   ground().props.onLayout(laid(SIZE));
-  assert.equal(title(), 'Map · level 0');
+  assert.equal(title(), 'Level 0');
   assert.equal(drawn().sort().join(' '), LEVEL0);
   // Breaks: ＋ only on a selected room, so a fresh map shows none (F3.1)
   here = 'woodpile'; // the (-9, -9) corner: no exit north, south or west
@@ -179,21 +179,21 @@ test('the least zoom makes a cell a touch target; a level too big for it centres
 
 test('⌃ ⌄ step through the levels, disabled at the top and bottom, hidden on one level', () => {
   press('Level up');
-  assert.equal(title(), 'Map · level 1');
+  assert.equal(title(), 'Level 1');
   assert.equal(drawn().sort().join(' '), LEVEL1);
   press('Level up');
-  assert.equal(title(), 'Map · level 2');
+  assert.equal(title(), 'Level 2');
   assert.deepEqual(drawn(), ['loft_attic']);
   const off = (label: string) => named(sheet(), label).props.accessibilityState.disabled;
   assert.deepEqual([off('Level up'), off('Level down')], [true, false], 'the top');
   for (let i = 0; i < 5; i++) press('Level down'); // 2 to -3
-  assert.equal(title(), 'Map · level -3');
+  assert.equal(title(), 'Level -3');
   assert.deepEqual([off('Level up'), off('Level down')], [false, true], 'the bottom');
   press('Level up');
   press('Level up');
-  assert.equal(title(), 'Map · level -1');
+  assert.equal(title(), 'Level -1');
   press('Level up');
-  assert.equal(title(), 'Map · level 0');
+  assert.equal(title(), 'Level 0');
 });
 
 test('fit, then a far drag and a zoom in, keep one cell of the level on screen', () => {
@@ -340,7 +340,7 @@ test('Go there lets the map follow the current room again, refitted to the level
   room(drawn()[0]).onPress();
   press('Go there');
   here = 'mill'; // (level 1): the Book took the stairs
-  assert.equal(title(), 'Map · level 1');
+  assert.equal(title(), 'Level 1');
   assert.deepEqual(
     drawn().filter((k) => room(k).accessibilityLabel.endsWith(', here')),
     ['mill'],
@@ -354,13 +354,13 @@ test('a stepped level that loses its rooms falls back; an unplaced room selects 
   const { known } = await import('./build/room.tsx');
   const all = known.rooms;
   press('Level up'); // from mill's level 1
-  assert.equal(title(), 'Map · level 2');
+  assert.equal(title(), 'Level 2');
   const smithy = all.find((r) => r.key === 'smithy')!;
   known.rooms = [
     ...all.filter((r) => r.key !== 'loft_attic'),
     { ...smithy, key: 'nowhere', title: '~', at: undefined },
   ];
-  assert.equal(title(), 'Map · level 1');
+  assert.equal(title(), 'Level 1');
   press('nowhere · unwritten');
   assert.equal(
     sheet().find((e) => e.key === 'unplaced nowhere').props.accessibilityState.selected,

@@ -125,6 +125,11 @@ test('beside the page the pane is always there, under the tab it stands on', asy
   is('region', 'Map');
   const way = () => nodes(pane()).find((n) => n.props?.accessibilityLabel?.startsWith('Back to '));
   assert.equal(way(), undefined, 'a place beside the page leads back nowhere');
+  assert.equal(
+    pane().props['aria-label'],
+    'Map',
+    'called as its tab is, though titled by its level',
+  );
   assert.equal(header().props.ref, undefined, 'the focus stays on the tab pressed');
   press(drawn(), 'Project');
   is('region', 'Project');
@@ -135,6 +140,7 @@ test('beside the page the pane is always there, under the tab it stands on', asy
   scrolled(60);
   open('add');
   is('dialog', 'Project');
+  assert.equal(way().props.accessibilityLabel, 'Back to Project');
   assert.ok(header().props.ref, 'a sheet takes the focus');
   press(drawn(), 'Project');
   is('region', 'Project');

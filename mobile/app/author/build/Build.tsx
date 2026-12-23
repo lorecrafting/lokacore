@@ -40,7 +40,7 @@ import { WORDS as RECENT } from './recent.tsx';
 import { undo as putBackIds } from '../../../../kernel/ts/play/mapedit.ts';
 import { compiled, io, onSaved, onWrite, refused, run, running, working } from './roomedit.tsx';
 import { checked, reheard, unrefuse } from './checks.tsx';
-import { act, Frame, parts, PLAIN, sheets, stack, stepBack } from './sheet.tsx';
+import { act, Frame, parts, TABS, sheets, stack, stepBack } from './sheet.tsx';
 import { roomy, useSpine } from './pane.tsx';
 import { strip } from './source.ts';
 import {
@@ -230,14 +230,13 @@ sheets.checks = {
 /** Add's More…: Project on Contents. */
 const more = () => (toContents(), open('contents'));
 addWith({ stack: () => builder.sheets, more });
-const ROOTS = [CONTENTS.contents, MAP.map, count({})];
-ROOTS.forEach((name) => PLAIN.add(name));
+Object.assign(TABS, { contents: CONTENTS.contents, map: MAP.map, checks: count({}) });
 /** The places' tabs: the one at the pane's foot is chosen. Its own press comes back to it from the sheets over it,
  * and on a phone, once there, shuts it. */
 const tabs = (ids: string[]) =>
-  PLACES.map((id, i) => {
+  PLACES.map((id) => {
     const unsaved = id === 'checks' && !!notSaved();
-    const label = id === 'checks' ? count(heard, notSaved()) : ROOTS[i]!;
+    const label = id === 'checks' ? count(heard, notSaved()) : TABS[id]!;
     const press = () => (ids.length > 1 || ids[0] !== id ? open(id) : back(id));
     return act(label, press, undefined, id, ids[0] === id, undefined, unsaved ? 'alarm' : 'tab');
   });

@@ -20,7 +20,7 @@ import { act, CONTROL, sheets } from './sheet.tsx';
 // ponytail: placeholder chrome; the designer words it (the owner writes player-facing words only).
 const WORDS = {
   map: 'Map',
-  title: (z: number) => `Map · level ${z}`,
+  title: (z: number) => `Level ${z}`,
   // ponytail: `drop` moves each chevron's ink to the row's (− + ⤢) ink centre, measured in the web
   // Book's fallback font; re-measure if the control font changes.
   up: { glyph: '⌃', name: 'Level up', drop: 4.5 },
@@ -398,12 +398,10 @@ function controls() {
     </View>
   );
 }
-// a control's sign stands at its right, so the first's empty left may lie under the title: else a phone's row runs past the margin
 const TOOLS = {
   flex: 1,
   flexDirection: 'row',
   alignItems: 'center',
-  marginLeft: -space.xl,
 } as const; // mutate-skip: layout
 function body() {
   if (rooms().some((r) => r.key === born)) born = undefined;

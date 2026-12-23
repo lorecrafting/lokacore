@@ -1088,7 +1088,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Sheets.** A sheet has its title, a header that takes focus whenever a new sheet comes on top
     (but a `＋`'s new room, whose `name` field takes it, Build map below), over a body that scrolls from its
-    start. Over the title stands the one way back, `‹ <title of the sheet under it>`, read `Back to <title>`; a phone's
+    start. Over the title stands the one way back, `‹ <title of the sheet under it>` (a place, by its tab's name), read `Back to <title>`; a phone's
     last sheet goes back to `Page`. Sheets stack, at most four. A sheet opened
     from another as its child goes on top of it: Fields over its Room sheet or a person's or item's own page, a
     dialogue over its Person, a part, list item or mechanic sheet over its owner, a row of Contents,
@@ -1130,7 +1130,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       slides up; under reduced motion it cuts in; closing never animates. Pressing the chosen tab, once at its
       place, closes it.
     - **Margins.** The pane's text starts at the page's margin and is at most a page column wide; the Map alone runs to the
-      pane's edges. A place's title shows only when it says more than its tab (`Checks · 2 refused`, `Map · level 1`).
+      pane's edges. A place's title shows only when it says more than its tab (`Checks · 2 refused`, the Map's `Level 1`).
     - **Height.** Every control is a touch target; beside the page, where a mouse points (`pointer: fine`), a row is a line
       and its air (32) instead. A typed field's rule stops at the margin, the foot's Delete stands clear of `Referred to by`,
       and a long sheet scrolls to its last control, clear of the cues (audit F13.3, F13.4, F14.2).
@@ -1563,7 +1563,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   strip carries `Map` between `Project` and `Checks`; it opens the map, a place (Page and pane). The map is the builder's drawing of every placed room in the story's
   layout, not the player's discovered [Map](#minimap-map-and-presentation-controls), which keeps
   its rule against actions.
-  - **The drawing.** One level at a time, titled `Map · level N`: each room a box at its cell
+  - **The drawing.** One level at a time, titled `Level N`: each room a box at its cell
     showing its title, or `<key> · unwritten` while the title is unwritten (loka-hcnlh.131, audit
     F3.2, F14.3; never `~`), cut with an ellipsis (no words when the box cannot hold any), each exit between
     two rooms on the level a line from centre to centre under the boxes, the current room ringed

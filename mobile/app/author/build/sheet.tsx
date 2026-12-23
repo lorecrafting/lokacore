@@ -99,6 +99,7 @@ type Framed = {
   back: () => void;
   close: () => void;
 };
+const called = (id: string) => TABS[id] ?? titled(id);
 /** The one way back, and `Close` where it does not already lead to the page. */
 const way = (under: string, back: () => void, close?: () => void) => (
   <View style={HEAD}>
@@ -111,7 +112,7 @@ const way = (under: string, back: () => void, close?: () => void) => (
 /** The title, with its sheet's controls beside it; a place's that says no more than its tab is only heard. */
 function titling(id: string, title: string, wide: boolean) {
   const place = PLACES.includes(id);
-  const plain = place && PLAIN.has(title);
+  const plain = TABS[id] === title;
   const controls = parts(id)[0]?.controls?.();
   return (
     <View style={{ ...HEAD, ...(place && !plain && { minHeight: ROW }) }}>
@@ -135,14 +136,14 @@ function titling(id: string, title: string, wide: boolean) {
  * place (a cut under reduced motion). `Close` stands only where Back does not already lead to the page. */
 export function Frame({ ids, at, wide, scrolled, back, close }: Framed) {
   const id = ids.at(-1)!;
-  const under = ids.length > 1 ? titled(ids.at(-2)!) : wide ? undefined : WORDS.page;
+  const under = ids.length > 1 ? called(ids.at(-2)!) : wide ? undefined : WORDS.page;
   const place = PLACES.includes(id);
   const title = titled(id);
   return (
     <View
       role={wide && place ? 'region' : 'dialog'}
       aria-modal={wide ? undefined : true}
-      aria-label={title}
+      aria-label={called(id)}
       style={[
         { backgroundColor: ink('card'), borderColor: ink('line') },
         wide ? { flex: 1, borderLeftWidth: size.rule } : COVER,
@@ -162,8 +163,8 @@ export function Frame({ ids, at, wide, scrolled, back, close }: Framed) {
     </View>
   );
 }
-/** The places' own names, which their tabs above already say: such a title is only heard. */
-export const PLAIN = new Set<string>();
+/** The places by the names on their tabs: what Back and a screen reader call them, whatever their titles add. */
+export const TABS: Record<string, string> = {};
 const UNSEEN = {
   position: 'absolute',
   width: size.unseen,
