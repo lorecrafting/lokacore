@@ -25,17 +25,37 @@ const speaker = (talk: string) => {
   return npc ? nameOf(refString(npc)) : nameOf(talk);
 };
 
-/** A line for one thing that acts on a quest. */
-export function wayRow({ ref, answer }: Way): Row {
-  const key = `${ref} ${answer ?? ''}`;
-  const kind = kindOf(ref);
-  if (kind === 'reaction') return { ...ruleRows([ref])[0]!, key };
-  if (kind !== 'dialogue') return { key, words: nameOf(ref), open: opening(ref) };
-  const who = speaker(ref);
-  const words = answer
-    ? WORDS.answer(answerWords(ref, answer), who)
-    : WORDS.says(who, lineName(ref));
-  return { key, words, open: () => toLine(ref, answer) };
+const sections = { reaction: 'reactions' } as Record<string, string>;
+/** The rule as its author wrote it: a stretch after a wait is the rule's (the compiler parts them), a copy for one room of
+ * an area its area's. The name of the first is the second's, so a rule is told once. */
+function written(ref: string) {
+  const own = known.files[ref] ?? known.story?.bundled?.[ref];
+  const whole = own ? ref : ref.replace(/_wait_\d+$/, '');
+  const rule = canon()[sections[kindOf(ref)] ?? '']?.[whole] ? whole : ref;
+  const home = known.story?.homes?.[rule];
+  return { ref: rule, once: home?.rule ? `${home.from} ${home.rule}` : rule };
+}
+/** A line for each thing of `all` that acts on a quest. */
+export function wayRows(all: Way[]): Row[] {
+  const seen = new Set<string>();
+  const ways = all.flatMap(({ ref, answer }) => {
+    const w = written(ref);
+    const once = `${w.once} ${answer ?? ''}`;
+    return seen.has(once) ? [] : (seen.add(once), [{ ref: w.ref, answer }]);
+  });
+  // together, so two with one *when* are told apart
+  const rules = ruleRows(ways.flatMap((w) => (kindOf(w.ref) === 'reaction' ? [w.ref] : [])));
+  return ways.map(({ ref, answer }) => {
+    const key = `${ref} ${answer ?? ''}`;
+    const kind = kindOf(ref);
+    if (kind === 'reaction') return { ...rules.find((r) => r.key === ref)!, key };
+    if (kind !== 'dialogue') return { key, words: nameOf(ref), open: opening(ref) };
+    const who = speaker(ref);
+    const words = answer
+      ? WORDS.answer(answerWords(ref, answer), who)
+      : WORDS.says(who, lineName(ref));
+    return { key, words, open: () => toLine(ref, answer) };
+  });
 }
 /** The line for whoever or whatever offers it: a person's page, or the page of the room it is in. */
 export const offerRow = (ref: string): Row => ({

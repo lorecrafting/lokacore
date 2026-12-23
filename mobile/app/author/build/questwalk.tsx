@@ -12,7 +12,7 @@ import { ink } from './build.ts';
 import { opened, toggle, type Obj } from './formwrite.ts';
 import { given } from './given.ts';
 import { heading, listed, type Row } from './homes.tsx';
-import { between, kindOf, nameOf, offerRow, pathOf, wayRow } from './questways.ts';
+import { between, kindOf, nameOf, offerRow, pathOf, wayRows } from './questways.ts';
 import { row } from './roomedit.tsx';
 import { WORDS as SENTENCE } from './sentence.tsx';
 import { names } from './sentencepick.tsx';
@@ -32,12 +32,13 @@ const WORDS = {
   notStarted: 'not started',
   states: {
     active: 'running',
-    objectives_met: 'the goal is met',
+    objectives_complete: 'the goal is met',
     resolved: 'ended',
     failed: 'failed',
     abandoned: 'given up',
   } as Record<string, string>,
   where: (who: string, at: string) => `${who} is ${at}.`,
+  done: 'once the goal is met',
   late: 'time runs out',
   lateAfter: (time: string) => `time runs out ${time} after it starts`,
   item: (name: string) => `the player gets ${name} after it starts`,
@@ -68,7 +69,7 @@ function played(ref: string) {
 }
 /** Its state in the playtest, its limit, and, not started, where whoever offers it is. */
 export function playLine(ref: string) {
-  const at = played(ref);
+  const at = ref && played(ref);
   if (!at) return null;
   const state = at.state ? (WORDS.states[at.state] ?? spaced(at.state)) : WORDS.notStarted;
   const left = at.left === undefined ? '' : `, ${timeLeft(at.left)}`;
@@ -108,19 +109,21 @@ function goalRows(q: Obj): Row[] {
   return said.map((words, i) => ({ key: `goal ${i}`, words }));
 }
 /** When the time limit `limit` runs out, in words. */
-const late = (limit: unknown) => {
+export const late = (limit: unknown) => {
   const after = (limit as { after?: number } | undefined)?.after;
   return after === undefined ? WORDS.late : WORDS.lateAfter(dur(after));
 };
 type Part = { name: string; rows: Row[]; at: (string | undefined)[] };
-/** The endings, a line for each thing that brings one; `limit`: the quest's own, for the one no thing does. */
-export const endRows = (ends: Ending[], limit?: unknown): Row[] =>
-  ends.flatMap(({ outcome, by }) => {
+/** The endings, a line for each thing that brings one; `itself`: how the engine brings its own. */
+export const endRows = (ends: Ending[], itself: string = WORDS.done): Row[] =>
+  ends.flatMap(({ outcome, by, own }) => {
     const say = (words: string) => `${spaced(outcome)}: ${words}`;
-    const ways = by
-      .map(wayRow)
-      .map((r) => ({ ...r, key: `${outcome} ${r.key}`, words: say(r.words) }));
-    return ways.length ? ways : [{ key: outcome, words: say(late(limit)) }];
+    const ways = wayRows(by).map((r) => ({
+      ...r,
+      key: `${outcome} ${r.key}`,
+      words: say(r.words),
+    }));
+    return own ? [...ways, { key: outcome, words: say(itself) }] : ways;
   });
 /** What a player goes through, part by part; `at`: the states the play stands there in. */
 function steps(ref: string, q: Obj): Part[] {
@@ -128,14 +131,14 @@ function steps(ref: string, q: Obj): Part[] {
   const all: Part[] = [
     {
       name: WORDS.start,
-      rows: [...(p.offer ? [offerRow(p.offer)] : []), ...p.starts.map(wayRow)],
+      rows: [...(p.offer ? [offerRow(p.offer)] : []), ...wayRows(p.starts)],
       at: [undefined],
     },
-    { name: WORDS.between, rows: between(ref).map(wayRow), at: ['active'] },
+    { name: WORDS.between, rows: wayRows(between(ref)), at: ['active'] },
     { name: WORDS.goal, rows: goalRows(q), at: ['active'] },
-    { name: WORDS.endings, rows: endRows(p.endings), at: ['objectives_met', 'resolved'] },
-    { name: WORDS.failure, rows: endRows(p.failures, q.deadline), at: ['failed'] },
-    { name: WORDS.after, rows: p.after.map(wayRow), at: [] },
+    { name: WORDS.endings, rows: endRows(p.endings), at: ['objectives_complete', 'resolved'] },
+    { name: WORDS.failure, rows: endRows(p.failures, late(q.deadline)), at: ['failed'] },
+    { name: WORDS.after, rows: wayRows(p.after), at: [] },
   ];
   return all.filter((s) => s.rows.length);
 }

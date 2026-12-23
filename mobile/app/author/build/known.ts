@@ -19,6 +19,7 @@ export const known = {
   hidden: [] as string[], // skills no add menu offers (story.ts `hidden`)
   unlinkable: {} as Record<string, string>, // dialogues no then may name, with why (story.ts `unlinkable`)
   held: [] as Template[],
+  made: {} as Record<string, string>, // the file of each quest made since the page loaded: no /story names it before it compiles
   redraw: () => {},
   open: (_id: string) => {},
   here: (): string | undefined => undefined, // the Book's room key (Build.tsx sets it)

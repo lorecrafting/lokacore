@@ -13,10 +13,11 @@ import { addRule, listed, newRule } from './homes.tsx';
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
 import { known } from './known.ts';
 import { addOne } from './mechanic.tsx';
-import { journal } from './questjournal.tsx';
-import { endRows, line, lined, playLine, walkthrough } from './questwalk.tsx';
-import { madeQuest, nameOf, pathOf, wayRow } from './questways.ts';
+import { inherits, journal } from './questjournal.tsx';
+import { endRows, late, line, lined, playLine, walkthrough } from './questwalk.tsx';
+import { madeQuest, nameOf, pathOf, wayRows } from './questways.ts';
 import { calendar, dayOf } from './play.tsx';
+import { questCaption } from './order.ts';
 import { ordered } from './refs.ts';
 import { foot, refusal } from './roomedit.tsx';
 import { act, sheets } from './sheet.tsx';
@@ -41,27 +42,48 @@ const WORDS = {
   failing: 'New way to fail',
   addFailing: 'Add way to fail',
   noEnding: 'Nothing ends it yet.',
+  inherited: (field: string) => `${field}: written in the quest it extends. See Fields.`,
+  notYet: 'Not in the game yet: see Checks.',
   fields: 'Fields',
 };
 const refAt = (key: string) => known.nodes.find((n) => n.ref.endsWith(`:quest/${key}`))?.ref ?? '';
+/** Quest `key`'s file: the game's, else, not in it yet, the one it was just made in. */
+const fileOf = (key: string): string | undefined => known.files[refAt(key)] ?? known.made[key];
 const areaOf = (file: string) => /^areas\/([^/]+)\//.exec(file)?.[1] ?? null;
 
-/** A new rule that ends or fails the quest with a typed ending, or starts it. */
-function ruleThat(ref: string, area: string | null, step: Obj, state?: string) {
-  const quest = ref.slice(ref.lastIndexOf('/') + 1);
+type Goal = { evidence?: string; policy?: Obj };
+const running = (quest: string, state = 'active') => ({ op: 'quest_state', quest, state });
+/** What must hold for a rule to end the quest: the engine refuses an ending whose goal is not met, and the whole step with it. */
+function mayEnd(quest: string, { evidence, policy }: Goal) {
+  if (evidence === 'post_activation_event') return running(quest, 'objectives_complete');
+  if (!policy) return running(quest);
+  const goal = policy.op === 'all' ? (policy.items as Obj[]) : [policy];
+  return { op: 'all', items: [running(quest), ...goal] };
+}
+/** And to fail it: that it runs, its goal met or not. */
+const mayFail = (quest: string, { evidence }: Goal) =>
+  evidence === 'post_activation_event'
+    ? { op: 'any', items: [running(quest), running(quest, 'objectives_complete')] }
+    : running(quest);
+/** A new rule with `step` for `quest`, once `when` holds. */
+function ruleThat(quest: string, area: string | null, step: Obj, when?: Obj) {
   // it waits for someone to enter a room, of the quest's own area where it has one: the author picks what it waits for
   const here = known.rooms.find((r) => r.key === known.here() && (!area || r.area === area));
   const room = (here ?? known.rooms.find((r) => r.area === area))?.key;
   const on = { event: 'entity_entered_room', ...(room && { room }) };
-  const when = state && { when: { op: 'quest_state', quest, state } };
-  newRule(area, on, { ...when, steps: [{ ...step, quest }] });
+  newRule(area, on, { ...(when && { when }), steps: [{ ...step, quest }] });
 }
 const KEY = /^[a-z][a-z0-9_]*$/; // an ending's key (the schema's)
 /** A typed ending, and the rule made that brings it. */
-function newEnding(ref: string, area: string | null, op: 'quest.resolve' | 'quest.fail') {
+function newEnding(
+  quest: string,
+  area: string | null,
+  op: 'quest.resolve' | 'quest.fail',
+  when: Obj,
+) {
   const [label, add] =
     op === 'quest.fail' ? [WORDS.failing, WORDS.addFailing] : [WORDS.ending, WORDS.addEnding];
-  const box = `${op} ${ref}`;
+  const box = `${op} ${quest}`;
   const make = () => {
     const outcome = (drafts.get(box) ?? '')
       .trim()
@@ -69,7 +91,7 @@ function newEnding(ref: string, area: string | null, op: 'quest.resolve' | 'ques
       .replace(/[\s-]+/g, '_');
     if (!KEY.test(outcome)) return;
     drafts.delete(box);
-    ruleThat(ref, area, { op, outcome }, 'active');
+    ruleThat(quest, area, { op, outcome }, when);
   };
   return lined(
     box,
@@ -99,8 +121,10 @@ const SEEDS: Record<string, ((file: string) => Obj) | undefined> = {
   offer: offered,
   deadline: () => ({ after: dayOf(calendar()), outcome: 'late' }),
 };
-/** Field `k` of `f`, or the Add, called `label`, that makes it. */
+/** Field `k` of `f`, or the Add, called `label`, that makes it; one its parent writes says so, as an Add would take its
+ * place. */
 function one(f: Form, k: string, label = '') {
+  if (inherits(f, [k])) return line(WORDS.inherited(questCaption([k]) ?? k), k);
   if (Object.hasOwn(f.doc, k)) return deep(f, [k], OPEN.includes(k) ? 'open' : undefined);
   if (!label || !Object.hasOwn(f.props, k)) return null;
   const root = { as: 'object', props: f.props, required: f.need } as const;
@@ -110,16 +134,16 @@ function one(f: Form, k: string, label = '') {
 }
 const outcomes = (of?: Ending[]) => of?.map((e) => e.outcome) ?? [];
 type Parts = [name: string, of: ReactNode][];
-/** How it begins and what the player is to do. */
-function begins(ref: string, f: Form): Parts {
-  const p = pathOf(ref); // none until the game holds it
+/** How quest `key` begins and what the player is to do. */
+function begins(key: string, f: Form): Parts {
+  const p = pathOf(refAt(key)); // none until the game holds it
   const goal = (f.doc.objective as Obj | undefined)?.evidence;
-  const starts = () => ruleThat(ref, areaOf(f.at.file), { op: 'quest.activate' });
+  const starts = () => ruleThat(key, areaOf(f.at.file), { op: 'quest.activate' });
   return [
     [
       WORDS.start,
       [
-        listed(`${ref} starts`, p?.starts.map(wayRow) ?? []),
+        listed(`${key} starts`, wayRows(p?.starts ?? [])),
         one(f, 'offer', WORDS.offer),
         lined('rule', act(WORDS.startRule, starts, undefined, 'starts it')),
       ],
@@ -127,7 +151,7 @@ function begins(ref: string, f: Form): Parts {
     [
       WORDS.goal,
       [
-        deep(f, ['objective'], 'bare'),
+        inherits(f, ['objective']) ? one(f, 'objective') : deep(f, ['objective'], 'bare'),
         one(f, 'patrol', goal === 'patrol' ? WORDS.patrol : ''),
         one(f, 'expedition', goal === 'expedition' ? WORDS.expedition : ''),
         one(f, 'exchange'),
@@ -135,26 +159,33 @@ function begins(ref: string, f: Form): Parts {
     ],
   ];
 }
+/** What a rule that answers quest `key` waits for: an ending, which it must name, or with none yet its start. */
+const answering = (quest: string, end?: Ending) =>
+  end
+    ? { event: 'quest_resolved', quest, outcome: end.outcome }
+    : { event: 'quest_activated', quest };
 /** How it ends, what the journal says of it, and what follows. */
-function ends(ref: string, f: Form): Parts {
-  const p = pathOf(ref);
+function ends(key: string, f: Form): Parts {
+  const p = pathOf(refAt(key));
   const area = areaOf(f.at.file);
-  const key = ref.slice(ref.lastIndexOf('/') + 1);
+  const made = madeQuest(refAt(key));
+  const goal = (f.doc.objective ?? made?.objective ?? {}) as Goal;
+  const itself = ['patrol', 'expedition', 'exchange'].some((k) => (made ?? f.doc)[k]); // the engine ends these
   return [
     [
       WORDS.endings,
       [
         p && !p.endings.length ? line(WORDS.noEnding, 'none') : null,
-        listed(`${ref} endings`, endRows(p?.endings ?? [])),
-        newEnding(ref, area, 'quest.resolve'),
+        listed(`${key} endings`, endRows(p?.endings ?? [])),
+        itself ? null : newEnding(key, area, 'quest.resolve', mayEnd(key, goal)),
       ],
     ],
     [
       WORDS.failure,
       [
-        listed(`${ref} fails`, endRows(p?.failures ?? [], f.doc.deadline)),
+        listed(`${key} fails`, endRows(p?.failures ?? [], late(f.doc.deadline ?? made?.deadline))),
         one(f, 'deadline', WORDS.limit),
-        newEnding(ref, area, 'quest.fail'),
+        newEnding(key, area, 'quest.fail', mayFail(key, goal)),
         one(f, 'repeatable', WORDS.repeat),
       ],
     ],
@@ -167,8 +198,8 @@ function ends(ref: string, f: Form): Parts {
     [
       WORDS.after,
       [
-        listed(`${ref} after`, p?.after.map(wayRow) ?? []),
-        lined('acts', addRule(area, { event: 'quest_resolved', quest: key })),
+        listed(`${key} after`, wayRows(p?.after ?? [])),
+        lined('acts', addRule(area, answering(key, p?.endings[0]))),
       ],
     ],
   ];
@@ -188,16 +219,16 @@ const HEAD = {
 } as const;
 function body(key: string) {
   const ref = refAt(key);
-  const file = known.files[ref];
+  const file = fileOf(key);
   const f = file ? formOf(file) : null;
   const made = madeQuest(ref);
   if (!file || !f) return refusal();
   return [
     refusal(),
-    playLine(ref),
+    made ? playLine(ref) : line(WORDS.notYet, 'not yet'),
     <View key="name">{deep(f, ['name'])}</View>,
     made && walkthrough(ref, made),
-    ...[...begins(ref, f), ...ends(ref, f)].map(([name, of]) => (
+    ...[...begins(key, f), ...ends(key, f)].map(([name, of]) => (
       <View key={name}>
         <View style={RULE} />
         <Text accessibilityRole="header" style={HEAD}>
@@ -217,5 +248,5 @@ function body(key: string) {
 sheets.quest = {
   title: (key) => (refAt(key) ? nameOf(refAt(key)) : key),
   body: (key) => [inspected(known.files[refAt(key)], refAt(key)), body(key)],
-  file: (key) => known.files[refAt(key)],
+  file: fileOf,
 };

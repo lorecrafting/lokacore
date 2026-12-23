@@ -46,6 +46,7 @@ const [RING, OLD, HOB, HALL] = [
 const FILE = 'areas/keep/quests/ring.json';
 const quest = ref('quest', 'ring');
 const has = { op: 'has_item', item: 'ring' };
+const active = { op: 'quest_state', quest: 'ring', state: 'active' };
 const SOURCE = {
   name: { prose: 'The ring' },
   objective: { evidence: 'current_state', policy: has },
@@ -61,7 +62,7 @@ const SOURCE = {
   },
 };
 const enters = (key: string) => ({ event: 'entity_entered_room', room: ref('room', key) });
-const canon = () => ({
+const canon = (): any => ({
   calendar: { units_per_hour: 100, hours_per_day: 10 },
   quests: {
     [RING]: {
@@ -111,6 +112,7 @@ const yard = { ...hall, ref: at('room', 'yard'), key: 'yard', area: 'moor', titl
 
 let [posts, opens]: [[string, any][], string[]] = [[], []];
 let source: Record<string, unknown>;
+let game: any; // the compiled one
 let played: { state: string; remaining?: number } | undefined;
 const settle = () => new Promise((r) => setTimeout(r, 5));
 const api = async (path: string, sent?: any): Promise<[number, any]> => {
@@ -130,6 +132,7 @@ const api = async (path: string, sent?: any): Promise<[number, any]> => {
 beforeEach(() => {
   [posts, opens, side, played] = [[], [], '', undefined];
   source = structuredClone(SOURCE);
+  game = canon();
   opened.clear();
   wire(
     api,
@@ -138,7 +141,7 @@ beforeEach(() => {
   );
   const world = { entityIds: {}, state: {}, cartridge: {} };
   give({
-    canon,
+    canon: () => game,
     here: () => 'yard',
     game: {
       text: () => undefined,
@@ -237,9 +240,104 @@ test('a typed ending makes the rule that brings it, in a room of its own area', 
   const fields = Object.fromEntries(wrote()[0].map((o: any) => [o.path.join('.'), o.value]));
   assert.deepEqual(fields, {
     on: { event: 'entity_entered_room', room: 'hall' },
-    when: { op: 'quest_state', quest: 'ring', state: 'active' },
+    when: { op: 'all', items: [active, has] },
     steps: [{ op: 'quest.resolve', outcome: 'ring_sold', quest: 'ring' }],
   });
+});
+
+// Breaks: a new rule that ends the quest while its goal is not met, whose step the engine refuses with the player's move, or
+// that waits for a state the quest has left; or an ending offered for a quest the engine ends itself.
+test('a new ending waits for the goal, however the goal is met', async () => {
+  const when = async (add: string, box: string) => {
+    const draw = await page();
+    type(draw(), box, 'x');
+    await press(draw(), add);
+    return wrote()
+      .at(-1)
+      .find((o: any) => o.path[0] === 'when').value;
+  };
+  const both = { op: 'all', items: [has, { op: 'has_item', item: 'map' }] };
+  source.objective = { evidence: 'current_state', policy: both };
+  assert.deepEqual(await when('Add ending', 'New ending'), {
+    op: 'all',
+    items: [active, ...both.items],
+  });
+  source.objective = { evidence: 'post_activation_event', item_acquired: 'ring' };
+  const met = { ...active, state: 'objectives_complete' };
+  assert.deepEqual(await when('Add ending', 'New ending'), met);
+  assert.deepEqual(await when('Add way to fail', 'New way to fail'), {
+    op: 'any',
+    items: [active, met],
+  });
+  game.quests[RING].patrol = { npc: ref('npc', 'hob') };
+  const draw = await page();
+  assert.ok(!labels(draw()).includes('Add ending'));
+  assert.match(words(draw()), /completed: once the goal is met/);
+});
+
+// Breaks: a new rule about its end that names no ending, which the schema refuses.
+test('Add rule waits for its first ending, or with none its start', async () => {
+  await press((await page())(), 'Add rule');
+  const on = { event: 'quest_resolved', quest: 'ring', outcome: 'given' };
+  assert.deepEqual(wrote().at(-1)[0].value, on);
+  game.dialogues = game.scripted_actions = game.reactions = {} as never;
+  await press((await page())(), 'Add rule');
+  assert.deepEqual(wrote().at(-1)[0].value, { event: 'quest_activated', quest: 'ring' });
+});
+
+// Breaks: an Add on a quest that extends another writing blanks or a day's limit over what its parent wrote.
+test('what its parent wrote is said to be there, not offered again', async () => {
+  source = { extends: 'old_ring', name: SOURCE.name };
+  let draw = await page();
+  const adds = () => labels(draw()).filter((l) => /journal|offer|time limit|words for/.test(l));
+  assert.deepEqual(adds(), []);
+  assert.match(words(draw()), /Time limit: written in the quest it extends/);
+  source = { ...source, journal: { active: { prose: 'Mine.' } } };
+  draw = await page();
+  assert.deepEqual(adds(), [
+    '＋ Add words for “given”',
+    '＋ Add words for “sold”',
+    '＋ Add words for “late”',
+  ]);
+  await press(draw(), '＋ Add words for “late”');
+  assert.deepEqual(wrote()[0], [
+    { path: ['journal', 'outcomes'], value: { late: { prose: '~' } } },
+  ]);
+});
+
+// Breaks: a rule told once for each room of its area or each stretch after a wait, or leading to a file that is not there.
+test('a rule for every room, or with a wait, is one line to its own file', async () => {
+  const step = { op: 'quest.resolve', quest, outcome: 'kept' };
+  const parts = ['keep_wait_1', 'drip_hall', 'drip_yard'];
+  for (const k of parts) game.reactions[at('reaction', k)] = { on: enters('hall'), steps: [step] };
+  const drip = { at: 'area:keep', from: 'areas/keep/reactions/drip.json', rule: 'drip' };
+  for (const k of ['hall', 'yard'])
+    known.story!.homes![at('reaction', `drip_${k}`)] = { ...drip, room: at('room', k) };
+  const draw = await page();
+  const kept = () => labels(draw()).filter((l) => l.startsWith('kept:'));
+  assert.equal(kept().length, 2, kept().join());
+  for (const l of kept()) await press(draw(), l);
+  assert.deepEqual(opens, [
+    'def:areas/keep/reactions/keep.json',
+    'def:areas/keep/reactions/drip.json',
+  ]);
+});
+
+// Breaks: a quest just made shown as nothing at all while the world does not compile.
+test('a quest not in the game yet shows its fields', async () => {
+  (known.files as any) = {};
+  known.nodes = [];
+  known.made = { ring: FILE };
+  const draw = await page();
+  assert.match(words(draw()), /Not in the game yet: see Checks/);
+  assert.ok(labels(draw()).includes('Fields'));
+});
+
+// Breaks: a room kept in its area's one file opening the area's fields.
+test("an area's room opens its own page, wherever it is kept", async () => {
+  known.story!.bundled![HALL] = 'areas/keep.json';
+  await press(sheets.area.body('keep'), 'The Hall');
+  assert.deepEqual(opens, ['room:hall']);
 });
 
 // Breaks: an Add of a field the file has, or a first value the compiler refuses: an offer by no one, a limit with no end.
@@ -317,7 +415,7 @@ test('the walkthrough tells it in order and marks where the playtest is', async 
     2,
     'the rule that ends it, once',
   );
-  played = { state: 'objectives_met', remaining: 7200 };
+  played = { state: 'objectives_complete', remaining: 7200 };
   assert.match(walk(), /Endings · the playtest is here/);
   assert.match(words(draw()), /the goal is met, 2h left/);
 });

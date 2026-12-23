@@ -66,6 +66,7 @@ export const made = (kind: string) =>
     // its own file (a cutscene's scenes/<key>.json, not its quest), else the one it changed (facts.json)
     const own =
       files.find((f) => f.endsWith(`/${key}.json`)) ?? files.find((f) => f !== 'cartridge.json');
+    if (key && own && kind === 'quests') known.made[key] = own;
     if (key && ['npcs', 'items', 'quests'].includes(kind)) known.open(`${nodeOf(kind)}:${key}`);
     else if (key && own) known.open(`def:${own}`);
   });

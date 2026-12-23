@@ -19,7 +19,7 @@ test('what starts, ends, fails and answers each quest', () => {
       { outcome: 'burn', by: [{ ref: letter, answer: 'burn' }] },
       { outcome: 'deliver', by: [{ ref: letter, answer: 'deliver' }] },
     ],
-    failures: [{ outcome: 'late', by: [] }],
+    failures: [{ outcome: 'late', by: [], own: true }],
     after: [{ ref: at('reaction', 'letter_late') }],
   });
   assert.deepEqual(path('errand')!.endings, [
@@ -59,6 +59,21 @@ test('rules, actions and its own offer', () => {
   const room = { kind: 'detail', room: ref('room', 'loft'), detail: 'x' };
   c.quests[at('quest', 'bounty')].offer = { label: 'x', target: room };
   assert.equal(path('bounty', c)!.offer, at('room', 'loft'));
+});
+
+// Breaks: the time limit lost behind a rule that fails it the same way, or a patrol said to have no end.
+test('what the engine ends itself is said beside what else does', () => {
+  const c = structuredClone(source);
+  const quest = ref('quest', 'carry_letter');
+  c.reactions[at('reaction', 'bounty_done')].steps.push({
+    op: 'quest.fail',
+    quest,
+    outcome: 'late',
+  });
+  const late = { outcome: 'late', by: [{ ref: at('reaction', 'bounty_done') }], own: true };
+  assert.deepEqual(path('carry_letter', c)!.failures, [late]);
+  c.quests[at('quest', 'errand')] = { patrol: {} };
+  assert.ok(path('errand', c)!.endings.some((e) => e.outcome === 'completed' && e.own));
 });
 
 // Breaks: a dream's quest, begun at the rest that brings it and ended by its last page, said to have neither.

@@ -5,12 +5,13 @@ import { refString } from '../src/runtime/decision.ts';
 
 /** A thing that acts on the quest: its ref; the answer, where it is a conversation's; the rule's event, where a rule's. */
 export type Way = { ref: string; answer?: string };
-export type Ending = { outcome: string; by: Way[] };
+/** `own`: the engine brings it about itself: the time limit, or a patrol's or expedition's last step. */
+export type Ending = { outcome: string; by: Way[]; own?: true };
 export type QuestPath = {
   offer?: string; // who or what the quest's own offer stands on: a person's ref, or a room's detail's room
   starts: Way[];
   endings: Ending[]; // by the engine's order of what ends it, each outcome once
-  failures: Ending[]; // the time limit's own has no way: it is the quest's field
+  failures: Ending[];
   after: Way[]; // the rules that answer its start, end or failure
 };
 type Made = Record<string, Obj>;
@@ -20,12 +21,13 @@ const made = (c: Obj, section: string) => Object.entries((c[section] ?? {}) as M
 const is = (v: unknown, ref: string) =>
   !!v && typeof v === 'object' && 'cartridge_id' in v && refString(v as Ref) === ref;
 
-/** Adds way `by` to `outcome` in `to`. */
+/** Adds way `by` to `outcome` in `to`; none: the engine's own. */
 function add(to: Ending[], outcome: unknown, by?: Way) {
   const key = String(outcome);
   let at = to.find((e) => e.outcome === key);
   if (!at) to.push((at = { outcome: key, by: [] }));
-  if (by && !at.by.some((w) => w.ref === by.ref && w.answer === by.answer)) at.by.push(by);
+  if (!by) at.own = true;
+  else if (!at.by.some((w) => w.ref === by.ref && w.answer === by.answer)) at.by.push(by);
 }
 
 /** The conversations: an answer that accepts the quest starts it; in the quest's own, each answer's key is an ending. */
@@ -78,5 +80,6 @@ export function questPath(c: Obj, ref: string): QuestPath | undefined {
   scenes(c, ref, path);
   const late = (q.deadline as Obj | undefined)?.outcome;
   if (late !== undefined) add(path.failures, late);
+  if (q.patrol || q.expedition) add(path.endings, 'completed'); // patrol/sequence.ts, expedition/sequence.ts
   return path;
 }

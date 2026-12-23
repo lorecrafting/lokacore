@@ -1255,8 +1255,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     rule, action or scene that brings it; the time limit), and `Journal`: its five entries, hints, other words and the words for
     one ending each under the entry they belong to. Last, `What follows`: the rules that answer it. An Add stands only where the
     file can take one, and starts as one that compiles: an offer by the first person on the page's room, else the first its
-    file may name; a limit of a day. An ending is typed by name, and makes a rule that brings it while the quest runs, when
-    someone enters the page's room (one of the quest's area, when it has one), and opens it to be changed. Whoever offers a
+    file may name; a limit of a day. An ending is typed by name, and makes a rule that brings it while the quest runs and its goal is met (the
+    engine refuses one whose goal is not, with the player's move), when someone enters the page's room (one of the quest's area, when it has one),
+    and opens it to be changed; a patrol, an expedition and a swap end themselves, so have no such Add. A part the quest it extends writes is
+    said to be there, with no Add. A quest not in the game yet says so, over its fields. Whoever offers a
     quest has it under `Quests offered`, a room under `Rules and actions here`, and a conversation that starts or ends one
     has `Quest: <name>` on its open line.
   - **Contents (minimal).** While Build is on the strip carries a button `Project` before
