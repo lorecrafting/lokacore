@@ -216,7 +216,7 @@ export type Mint = () => string;
  * yield over (item_acquired); a seen theft (row 33) reports its notice as scripted_action@1's custom_event, as a reaction's event.emit does (C3 D7);
  * a meal (row hs-5) lands its `applies`. */
 export const COMPOSES = {
-  dev: ['movement'], // go-to-room's entity_entered_room
+  dev: ['movement', 'containment', 'status'], // go-to-room's entity_entered_room, hold's item_acquired, a status's status_applied
   expedition: ['quest'],
   transport: ['movement'],
   scripted_action: ['check', 'status', 'death', 'containment'],

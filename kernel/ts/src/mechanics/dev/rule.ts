@@ -1,5 +1,5 @@
 // dev@1 (capability_registry.json; cartridge.md Author preview): the author preview's go-to-room,
-// set-fact and set-level. Only stepDev reaches this rule, and only a host that says `dev` calls
+// set-fact, set-level, hold-item and apply-status. Only stepDev reaches this rule, and only a host that says `dev` calls
 // stepDev, so a release refuses them; they are ordinary receipted Commands, so a reopen and `bin/loka check`
 // re-decide them under the same seed and clock. Each refusal keeps a world invariant.
 import { KernelError } from '../../foundation/error.ts';
@@ -8,6 +8,8 @@ import {
   bodyOf,
   entries,
   event,
+  type Event,
+  type Mint,
   refString,
   rejected,
   type Rule,
@@ -16,13 +18,19 @@ import {
 } from '../../runtime/decision.ts';
 import type { CharacterId, Command, EntityId } from '../../contracts.gen.ts';
 import { engaged } from '../combat/shared.ts';
+import { carrying } from '../containment/shared.ts';
 import { travel } from '../escort/shared.ts';
 import { current } from '../expedition/shared.ts';
 import { assigned, subjective, typed, value } from '../fact.ts';
 import { levelling, write } from '../levelling/shared.ts';
+import { held } from '../policy.ts';
 import { standing } from '../position/shared.ts';
 import { settleMaxima } from '../resource.ts';
 import { running } from '../scene/shared.ts';
+import { statusStep } from '../status/shared.ts';
+
+type Payload<T extends Command['payload']['type']> = Extract<Command['payload'], { type: T }>;
+type Sent<T extends Command['payload']['type']> = Command & { payload: Payload<T> };
 
 /** True while moving the body alone would leave a fight, a ride, a group or a walked route wrong. */
 const heldInPlace = (world: World, actor: CharacterId, body: EntityId, here: EntityId) =>
@@ -36,8 +44,6 @@ const heldInPlace = (world: World, actor: CharacterId, body: EntityId, here: Ent
   values(world.state.patrols ?? {}).some(
     (p) => p.actor_id === actor && ['together', 'awaiting'].includes(p.status),
   );
-
-type SetFact = Extract<Command['payload'], { type: 'dev_set_fact' }>;
 
 // A reopen checks these against its mechanic's receipts (mobile expedition-save, deadline-save), so a cheated value would leave the save unopenable.
 const provenFacts = (world: World) => {
@@ -54,7 +60,7 @@ const provenFacts = (world: World) => {
   ];
 };
 
-const setFact = (world: World, payload: SetFact): ReturnType<Rule<'dev'>> => {
+const setFact = (world: World, payload: Payload<'dev_set_fact'>): ReturnType<Rule<'dev'>> => {
   const { actor_id, fact, value: to } = payload;
   const spec = world.cartridge.facts[refString(fact)];
   if (!spec) return rejected('not_found');
@@ -79,12 +85,10 @@ const setFact = (world: World, payload: SetFact): ReturnType<Rule<'dev'>> => {
   }
 };
 
-type SetLevel = Extract<Command['payload'], { type: 'dev_set_level' }>;
-
 // Toolbox row 4: experience at the level's threshold; a count never falls (compose_levelling).
 const setLevel = (
   world: World,
-  { actor_id, level, allocated = [] }: SetLevel,
+  { actor_id, level, allocated = [] }: Payload<'dev_set_level'>,
 ): ReturnType<Rule<'dev'>> => {
   const spec = world.cartridge.world?.levelling;
   const row = levelling(world, actor_id)?.row ?? { experience: 0, allocated: {} };
@@ -104,6 +108,48 @@ const setLevel = (
   if (same || spent > spec.points_per_level * (level - 1)) return rejected('invalid_state');
   const ops = [...settleMaxima(world), write(world, actor_id, { experience, allocated: next }, 0)];
   return accepted(world, 'dev_level_set', ops, []);
+};
+
+// From wherever it lies, without reach, lock or theft; an item used up, or too heavy to carry, stays where it is.
+const holdItem = (
+  world: World,
+  command: Sent<'dev_hold_item'>,
+  mint: Mint,
+): ReturnType<Rule<'dev'>> => {
+  const { actor_id, item } = command.payload;
+  const [body, id] = [bodyOf(world, actor_id), world.entityIds[refString(item)]];
+  if (!body || !id || world.entities[id]?.kind !== 'item') return rejected('not_found');
+  const from = world.state.containers[id];
+  if (!from || from === world.consumed || held(world, id, body)) return rejected('invalid_state');
+  if (carrying(world, body)(id)) return rejected('invalid_state');
+  const op = {
+    op: 'entity.transfer',
+    writer_group: 0,
+    entity_id: id,
+    source_id: from,
+    destination_id: body,
+  } as const;
+  const got = { type: 'item_acquired', item_id: id, holder_id: body } as const;
+  return accepted(world, 'dev_item_held', [op], [event(world, command, mint, 1, got)]);
+};
+
+// As a rule's status.apply, for the status's own time, but its line is not told.
+const applyStatus = (
+  world: World,
+  command: Sent<'dev_apply_status'>,
+  mint: Mint,
+): ReturnType<Rule<'dev'>> => {
+  const { actor_id, status } = command.payload;
+  const body = bodyOf(world, actor_id);
+  if (!body || !world.cartridge.statuses?.[refString(status)]) return rejected('not_found');
+  let events: Event<'status_applied'>[] = [];
+  const own = { holders: new Map(), applied: new Set<string>() };
+  const step = { op: 'status.apply', status } as const;
+  const { ops } = statusStep(world, step, [body], body, 0, own, mint, (e) => {
+    events = [...events, event(world, command, mint, 1, e)];
+  });
+  if (!ops.length) return rejected('invalid_state'); // immune, dead, or it lasts longer already
+  return accepted(world, 'dev_status_applied', ops, events);
 };
 
 export const decide: Rule<'dev'> = (world, command, mint) => {
@@ -134,5 +180,7 @@ export const decide: Rule<'dev'> = (world, command, mint) => {
     });
     return accepted(world, 'dev_moved', [op], [entered]);
   }
+  if (payload.type === 'dev_hold_item') return holdItem(world, { ...command, payload }, mint);
+  if (payload.type === 'dev_apply_status') return applyStatus(world, { ...command, payload }, mint);
   return payload.type === 'dev_set_fact' ? setFact(world, payload) : setLevel(world, payload);
 };
