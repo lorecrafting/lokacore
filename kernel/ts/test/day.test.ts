@@ -170,11 +170,12 @@ test('it says when a door, the sky or a sound changes', () => {
     skies.some((x) => /^0 .*summer/.test(x)),
     skies.join('; '),
   );
-  const mill = inRoom('mill'); // Tam comes there at 10
-  const tam = mill.entityIds[ref('npc', 'tam')]!;
+  const gate = inRoom('warden_gate'); // Tam comes there at 15 and stays
+  const tam = gate.entityIds[ref('npc', 'tam')]!;
   const cues = [{ sense: 'sound', text: 'npc.tam.short', range: 0 }];
-  const loud = { ...mill, entities: { ...mill.entities, [tam]: { ...mill.entities[tam], cues } } } as unknown as World; // prettier-ignore
-  assert.ok(told(loud).includes(`10 cue sound ${mill.cartridge.text['npc.tam.short']}`), told(loud).join('; ')); // prettier-ignore
+  const loud = { ...gate, entities: { ...gate.entities, [tam]: { ...gate.entities[tam], cues } } } as unknown as World; // prettier-ignore
+  const heard = told(loud).filter((x) => x.includes('cue'));
+  assert.deepEqual(heard, [`15 cue sound ${gate.cartridge.text['npc.tam.short']}`]);
 });
 
 // Breaks: someone the dark hides told as leaving for the room they are in, or as coming when they can be seen again.
@@ -191,14 +192,28 @@ test('one the dark hides is not said to leave', () => {
   const fuel = { ...w.state.fuel, [lamp!]: { remaining: 2 * HOUR, lit: true, at: w.state.clock } };
   const lit = { ...w, state: { ...w.state, containers, fuel } } as unknown as World;
   assert.deepEqual(told(lit), ['9 hides npc.reeve.short', '9 hides npc.wight.short', '9 hides item.bier.short', `9 reads ${w.cartridge.text['room.crypt.dark']}`]); // prettier-ignore
+  const green = inRoom('village_green'); // the Reeve is there, not seen till a rule says so
+  const { reactions } = green.cartridge;
+  const steps = Object.values(reactions!).flatMap((x) => x.steps as { op: string; fact: object; value: unknown }[]); // prettier-ignore
+  const found = steps.find((x) => x.op === 'fact.assign' && x.value === true)!;
+  const unseen = { ...green.entities[reeve!], perception: { discovered: found.fact } };
+  const hid = { ...green, entities: { ...green.entities, [reeve!]: unseen } } as unknown as World;
+  assert.deepEqual(told(hourly(hid, [found])).slice(0, 1), ['8 shows npc.reeve.short']);
 });
 
 // Breaks: an engine-worded line told as its key, its slots unfilled, or the same words twice in an hour.
 test('a line is told in the words the player reads', () => {
   const w = start(emotes);
-  const said = new Set(told({ ...w, cartridge: { ...w.cartridge, text: Object.fromEntries(Object.keys(w.cartridge.text).map((k) => [k, k.includes('short') ? 'a goblin' : k.includes('emote') ? '{actor} hums.' : k])) } } as World)); // prettier-ignore
-  assert.ok(said.has('1 told A goblin hums.'), [...said].join('; '));
-  assert.ok(![...said].some((x) => /emote\.performed|\{/.test(x)), [...said].join('; '));
+  const text = Object.fromEntries(
+    Object.keys(w.cartridge.text).map((k) => [
+      k,
+      k.includes('short') ? 'a goblin' : k.includes('emote') ? '{actor} hums.' : 'Drip.',
+    ]),
+  );
+  const lines = told({ ...w, cartridge: { ...w.cartridge, text } } as World);
+  assert.ok(lines.includes('1 told A goblin hums.'), lines.join('; '));
+  assert.equal(new Set(lines).size, lines.length, lines.join('; '));
+  assert.ok(!lines.some((x) => /emote\.performed|\{/.test(x)), lines.join('; '));
 });
 
 // Breaks: a forecast that goes on past where it can know: a fight begun, the player taken elsewhere, or a wait refused.

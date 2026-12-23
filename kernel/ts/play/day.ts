@@ -1,13 +1,10 @@
 // The next day in the player's room if they only wait there (docs/design/build-open-page.md, Day forecast; slice 16):
-// the engine plays it on worlds of its own, an hour at a time and up to each job as the host does, so chance, rules and
-// doors fall as they would, and what the player would see is compared from one hour to the next. The game is not touched:
-// a step returns a new world.
+// the engine plays it on worlds of its own, an hour at a time, so chance, rules and doors fall as they would, and what the
+// player would see is compared from one hour to the next. The game is not touched: a step returns a new world.
 import { fillSlots } from '../../../mobile/packages/game-view/line_words.ts';
-import type { Command, GameView, JobId, Text } from '../src/contracts.gen.ts';
+import type { Command, GameView, Text } from '../src/contracts.gen.ts';
 import { elapsedCommandId, id } from '../src/foundation/id_source.ts';
 import { units } from '../src/mechanics/calendar.ts';
-import { CLOCK_JOB } from '../src/mechanics/schedule/daily.ts';
-import { folds } from '../src/mechanics/status/job.ts';
 import type { World } from '../src/runtime/decision.ts';
 import { gameView, step, stepElapsed } from '../src/runtime/world.ts';
 import { spoken } from './spoken.ts';
@@ -28,9 +25,11 @@ export type Change =
   | { kind: 'exit'; direction: string; now: string }
   | { kind: 'sky'; words: string[] };
 export type Hour = { hour: number; until: number; changes: Change[] }; // `until`: the clock then
-type Why = 'fight' | 'moved' | 'refused';
 /** Why it ends before the day does: a fight, the player moved, or the game would not let them wait. */
-export type Forecast = { hours: Hour[]; ends?: { hour: number; why: Why } };
+export type Forecast = {
+  hours: Hour[];
+  ends?: { hour: number; why: 'fight' | 'moved' | 'refused' };
+};
 
 /** The minutes from now to the next hour, or to `until` if that is sooner: a day is played, and advanced, hour by hour,
  * as rules on the hour run once in whatever is passed at a time. 0 once there. */
@@ -41,16 +40,8 @@ export function minutesOn(w: World, until: number) {
 }
 
 const RUN = id('loka-day', 'run', 0);
-/** Where the host stops on the way to `until`: at the next job due (elapsed.ts `boundary`, which this must match). */
-const stop = (w: World, until: number) =>
-  Object.entries(w.state.jobs ?? {}).reduce(
-    (at, [key, j]) =>
-      j.status === 'pending' && j.job.kind !== CLOCK_JOB && !folds(w, key as JobId, j)
-        ? Math.min(at, Math.max(j.due_time, w.state.clock + 1))
-        : at,
-    until,
-  );
-/** One step of `w` toward `until`, as the host delivers it, or a wait where the world has no clock of its own. */
+/** `w` with time passed to `until`, or a wait where the world has no clock of its own. ponytail: the host stops at each job
+ * on the way; one step said the same in every room of every sample world. Stop too if an hour's jobs outgrow a step. */
 function passed(w: World, until: number) {
   const [world_context_id, actor_id, from] = [w.context, w.character, w.state.clock];
   if (!w.cartridge.manifest.time_policy) {
@@ -61,27 +52,13 @@ function passed(w: World, until: number) {
       from,
     );
   }
-  const to = stop(w, until);
-  const payload = { type: 'elapsed', actor_id, run_id: RUN, from, until: to };
-  const cid = elapsedCommandId(RUN, w.context, from, to);
+  const payload = { type: 'elapsed', actor_id, run_id: RUN, from, until };
+  const cid = elapsedCommandId(RUN, w.context, from, until);
   return stepElapsed(w, { id: cid, world_context_id, payload } as Command, from);
 }
 /** A line in the words the player reads. */
 const worded = (w: World, t: Text) =>
   fillSlots(spoken(w.cartridge, t, w), t.bindings, (v) => say(w.cartridge, String(v)));
-/** `w` at `until`, what the player was told on the way, and why it stopped short. */
-function waited(w: World, until: number): { w: World; told: string[]; why?: Why } {
-  const told: string[] = [];
-  const at = w.state.containers[w.body];
-  while (w.state.clock < until) {
-    const { decision, world } = passed(w, until);
-    if (decision.kind !== 'accepted') return { w, told, why: 'refused' };
-    w = world;
-    told.push(...(decision.narration ?? []).map((t) => worded(world, t)));
-    if (w.state.containers[w.body] !== at) return { w, told, why: 'moved' };
-  }
-  return { w, told };
-}
 
 const refAt = (ids: Readonly<Record<string, string>>, of: string | undefined) =>
   Object.keys(ids).find((r) => ids[r] === of);
@@ -174,9 +151,12 @@ export function forecast(world: World): Forecast {
   // only the player starts a fight, never time alone; what comes of one is theirs to say
   if (was.view.combat) return { hours: out, ends: { hour: first % hours, why: 'fight' } };
   for (let h = first; h < first + hours; h++) {
-    const { w, told, why } = waited(was.w, h * hour);
-    if (why) return { hours: out, ends: { hour: h % hours, why } };
+    const { decision, world: w } = passed(was.w, h * hour);
     const now = { w, view: gameView(w) };
+    const moved = now.view.place.id !== was.view.place.id;
+    if (decision.kind !== 'accepted' || moved)
+      return { hours: out, ends: { hour: h % hours, why: moved ? 'moved' : 'refused' } };
+    const told = (decision.narration ?? []).map((t) => worded(w, t));
     const found = changes(was, now, told);
     if (found.length) out.push({ hour: h % hours, until: h * hour, changes: found });
     was = now;
