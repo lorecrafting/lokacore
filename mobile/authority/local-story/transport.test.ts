@@ -218,7 +218,7 @@ test('Book projects an exact boarding control and restores one committed endpoin
 
 // A penniless player with one lantern dies to the hound at north_post and returns at the
 // south_post shrine; south_road's recovery room is north_post.
-function deathSetup(path = ':memory:') {
+function deathSetup(path = ':memory:', more: (c: any) => void = () => {}) {
   return setup(path, (c) => {
     hound(c);
     // bleed_sampler's clock: the encounter job runs on authority elapsed time.
@@ -245,6 +245,7 @@ function deathSetup(path = ':memory:') {
       'item.lantern.description': 'A lantern.',
       'item.lantern.room': 'A [lantern](lantern) stands here.',
     });
+    more(c);
   });
 }
 function die(a: ReturnType<typeof setup>) {
@@ -290,4 +291,28 @@ test('actual shrine death return reaches the corpse without coins and retains it
   assert.equal(w.state.containers[lantern], w.body);
   assert.equal(w.state.containers[corpse], room(w, 'north_post'));
   assert.deepEqual(coins(w), [0, 0]);
+});
+
+// Breaks: shop recovery wants the fare of a waived crossing once a rule moves coin on it.
+test('coin a rule pays on a waived crossing cold-opens where a shop trades in it', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'loka-transport-coin-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  const a = deathSetup(join(dir, 'save.db'), (c) => {
+    c.npcs[`${prefix}:npc/carter`].shop = {
+      resource: ref('resource', 'coins'),
+      offers: [{ item: ref('item', 'lantern'), buy: 1, sell: 1 }],
+      bought: 'item.lantern.short',
+      sold: 'item.lantern.short',
+    };
+    (c.reactions ??= {})[`${prefix}:reaction/paid`] = {
+      key: 'paid',
+      on: { event: 'entity_entered_room', room: ref('room', 'north_post') },
+      steps: [{ op: 'resource.adjust', resource: ref('resource', 'coins'), by: 1 }],
+    };
+  });
+  t.after(() => a.sql.close());
+  die(a);
+  a.cross('south_road');
+  a.reopen();
+  assert.deepEqual(coins(a.story.world()), [1, 0]);
 });

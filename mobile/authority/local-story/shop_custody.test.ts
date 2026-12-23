@@ -113,19 +113,23 @@ test('bought where a rule answers the sale', () =>
       ),
     buy,
   ));
-test('coin a rule pays', () =>
-  void played(
-    (c) =>
-      rule(
-        c,
-        { event: 'item_dropped', item: ref('item', 'bread') },
-        { op: 'resource.adjust', resource: ref('resource', 'pennies'), by: 3 },
-      ),
-    (run, id) => {
-      buy(run, id);
-      run('drop', [id('item/bread')]);
-    },
-  ));
+// Breaks: a rule's coin, which joins the writer group of the purse's last writer, taken as a sale's second price.
+for (const event of ['item_dropped', 'item_acquired'])
+  test(`coin a rule pays on ${event}`, () =>
+    void played(
+      (c) =>
+        rule(
+          c,
+          { event, item: ref('item', 'bread') },
+          { op: 'resource.adjust', resource: ref('resource', 'pennies'), by: 3 },
+        ),
+      (run, id) => {
+        buy(run, id);
+        run('drop', [id('item/bread')]);
+        run('take', [id('item/bread')]);
+        run('sell', [id('npc/nell'), id('item/bread')], { quoted_price: 1 });
+      },
+    ));
 // Breaks: a rule's restock of the ware the player just moved, which joins that move's writer group (hs-1), or its move of
 // another ware beside it, taken as the player's own.
 const bess = { in: 'npc', npc: ref('npc', 'bess') };
@@ -168,35 +172,51 @@ for (const [how, event, ware, from] of [
       );
     assert.equal(moves.at(-1).length, 2, 'the rule moved it too');
   });
+/** Nell sells an answer for a penny, behind `check`; the rule pays 3 for failing it. */
+const answer = (c: any, check?: object) => {
+  const { policy: _, quest: __, ...talk } = at(c, 'dialogues', 'wat_letter');
+  const { hand_over: ___, ...deliver } = talk.choices.deliver;
+  c.dialogues[`${prefix}:dialogue/nell_bread`] = {
+    ...talk,
+    key: 'nell_bread',
+    npc: ref('npc', 'nell'),
+    roles: { nell: { npc: ref('npc', 'nell'), role: 'npc' } },
+    choices: {
+      deliver: {
+        ...deliver,
+        ...(check && { check }),
+        lesson_payment: { amount: 1, resource: ref('resource', 'pennies'), to: 'nell' },
+      },
+    },
+  };
+  rule(
+    c,
+    { event: 'check_failed', check: 'press_nell_ash' },
+    { op: 'resource.adjust', resource: ref('resource', 'pennies'), by: 3 },
+  );
+};
+type Play = Parameters<typeof played>[1];
+const answered: Play = (run, id, _, choice) => {
+  run('nell_bread', [id('npc/nell')]);
+  run('choose', [], { continuation_id: choice(), choice_id: 'deliver' });
+};
 test('coin a rule pays for a failed test on an answer with a price', () =>
-  void played(
-    (c) => {
-      const { policy: _, quest: __, ...talk } = at(c, 'dialogues', 'wat_letter');
-      const { hand_over: ___, ...deliver } = talk.choices.deliver;
-      c.dialogues[`${prefix}:dialogue/nell_bread`] = {
-        ...talk,
-        key: 'nell_bread',
-        npc: ref('npc', 'nell'),
-        roles: { nell: { npc: ref('npc', 'nell'), role: 'npc' } },
-        choices: {
-          deliver: {
-            ...deliver,
-            check: at(c, 'dialogues', 'nell_ash').choices.press.check,
-            lesson_payment: { amount: 1, resource: ref('resource', 'pennies'), to: 'nell' },
-          },
-        },
-      };
-      rule(
-        c,
-        { event: 'check_failed', check: 'press_nell_ash' },
-        { op: 'resource.adjust', resource: ref('resource', 'pennies'), by: 3 },
-      );
-    },
-    (run, id, _, choice) => {
-      run('nell_bread', [id('npc/nell')]);
-      run('choose', [], { continuation_id: choice(), choice_id: 'deliver' });
-    },
-  ));
+  void played((c) => answer(c, at(c, 'dialogues', 'nell_ash').choices.press.check), answered));
+
+test('coin a rule pays for an answer priced in another coin', () =>
+  void played((c) => {
+    answer(c);
+    const ash = ref('resource', 'ash');
+    at(c, 'resources', 'ash').start = 5;
+    at(c, 'npcs', 'nell').resource_starts.ash = 0;
+    const { choices } = at(c, 'dialogues', 'nell_bread');
+    choices.deliver.lesson_payment.resource = ash;
+    rule(
+      c,
+      { event: 'choice_resolved', choice: 'deliver' },
+      { op: 'resource.adjust', resource: ref('resource', 'pennies'), by: 3 },
+    );
+  }, answered));
 
 // Breaks: a move that does not follow on from the last holder or purse taken as the engine's own; a sale's own coin or
 // ware taken as a rule's.
@@ -207,13 +227,17 @@ test('a record that does not follow on is save_corrupt', () => {
       { event: 'item_dropped', item: ref('item', 'bread') },
       { op: 'resource.adjust', resource: ref('resource', 'pennies'), by: 3 },
     );
-  type Ops = Record<'buy' | 'drop' | 'take', any[]>;
-  const forged = (change: (ops: Ops, id: (ref: string) => string) => void) => {
-    const { a, b, id } = played(pays, (run, id) => {
-      buy(run, id);
-      run('drop', [id('item/bread')]);
-      run('take', [id('item/bread')]);
-    });
+  type Ops = Record<'buy' | 'drop' | 'take' | 'choose', any[]>;
+  const handled: Play = (run, id) => {
+    buy(run, id);
+    run('drop', [id('item/bread')]);
+    run('take', [id('item/bread')]);
+  };
+  const forged = (
+    change: (ops: Ops, id: (ref: string) => string) => void,
+    [world, play]: [(c: any) => void, Play] = [pays, handled],
+  ) => {
+    const { a, b, id } = played(world, play);
     const rows = a.db
       .getAllSync<{ command_id: string; command: string; response: string }>(
         'SELECT * FROM receipt',
@@ -242,6 +266,10 @@ test('a record that does not follow on is save_corrupt', () => {
     ({ buy }) => (money(buy)[0].writer_group = 1), // the price as a rule's
     ({ buy }) => buy.splice(buy.indexOf(money(buy)[1]), 1), // the shop unpaid
     ({ buy, drop, take }) => {
+      move(drop).writer_group = 1; // as below, and called a rule's
+      move(drop).destination_id = move(take).source_id = money(buy)[1].entity_id;
+    },
+    ({ buy, drop, take }) => {
       const nell = money(buy)[1].entity_id; // dropped into the shop's hands, and taken from them
       move(drop).destination_id = move(take).source_id = nell;
     },
@@ -269,4 +297,9 @@ test('a record that does not follow on is save_corrupt', () => {
     },
   ];
   for (const change of refused) assert.throws(forged(change), /save_corrupt/, String(change));
+  const priced: [(c: any) => void, Play] = [(c) => answer(c), answered];
+  assert.ok(forged(none, priced)());
+  const as = (change: object) => (ops: Ops) =>
+    money(ops.choose).forEach((o) => Object.assign(o, change));
+  assert.throws(forged(as({ at: 0, writer_group: 1 }), priced), /save_corrupt/); // an answer's price as a rule's
 });

@@ -381,3 +381,33 @@ test('real SQLite: a riddle left by the dream Continue reopens closed at count o
     ['closed', { count: 1, limit: 3 }],
   );
 });
+
+// Breaks: shop recovery reads a dream's own choice as a talk's answer gone missing, once a rule moves shop coin on it.
+test('coin a rule pays on a dream’s choice cold-opens where a shop trades in it', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'loka-dream-coin-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  const pennies = ref('resource', 'pennies');
+  const a = dreamHost(join(dir, 'save.db'), (c) => {
+    c.npcs[`${prefix}:npc/maud`].shop = {
+      resource: pennies,
+      offers: [{ item: ref('item', 'lantern'), buy: 1, sell: 1 }],
+      bought: 'service.room.used',
+      sold: 'service.room.used',
+    };
+    (c.reactions ??= {})[`${prefix}:reaction/paid`] = {
+      key: 'paid',
+      on: { event: 'choice_resolved', choice: 'follow_fox' },
+      steps: [{ op: 'resource.adjust', resource: pennies, by: 1 }],
+    };
+  });
+  t.after(() => a.sql.close());
+  a.start();
+  for (let i = 0; i < 3; i++) a.next();
+  a.choose();
+  a.reopen();
+  assert.equal(a.dream().branch, 'follow_fox');
+  assert.match(
+    a.sql.prepare('SELECT group_concat(response) AS r FROM receipt').get()!.r as string,
+    /"at":0/,
+  );
+});

@@ -144,7 +144,7 @@ test('room-before-Rest, meal, partial/empty ale reopen and exact retries preserv
 
 // Breaks: the service loader opens a receipt whose service, provider, quote or payment no longer binds, or an unearned entitlement row.
 test('a service receipt that no longer binds, and an unearned entitlement row, refuse without repair', (t) => {
-  for (const mutation of ['service', 'provider', 'quote', 'payment']) {
+  for (const mutation of ['service', 'provider', 'quote', 'payment', 'rule']) {
     const a = setup();
     try {
       a.invoke('kitchen_room');
@@ -161,6 +161,10 @@ test('a service receipt that no longer binds, and an unearned entitlement row, r
       if (mutation === 'provider') command.payload.provider_id = entity(a.initial, 'npc', 'hob');
       if (mutation === 'quote') command.payload.quoted_price = 1;
       if (mutation === 'payment') decision.delta.ops.shift();
+      if (mutation === 'rule')
+        for (const o of decision.delta.ops)
+          // the fee as coin a rule moved
+          if (o.op === 'resource.adjust') Object.assign(o, { writer_group: 1, at: 0 });
       a.sql
         .prepare('UPDATE receipt SET command=?,response=? WHERE invocation_id=?')
         .run(JSON.stringify(command), JSON.stringify(decision), row.invocation_id);

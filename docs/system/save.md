@@ -692,7 +692,10 @@ move starts where the last one left the ware or the purse; a command that names 
 a command with a price pays exactly it; a Buy or Sell moves no other ware or coin itself. A rule's
 restock of the ware just moved joins that command's writer group
 ([Homestead hs-1](mechanics.md#replenish-on-an-event-homestead-hs-1)), so only the first move is the
-command's own. A failed test on a priced answer pays nothing.
+command's own. A rule's coin joins the group of the purse's last writer too, and is told apart by the
+time it carries (`at`), which a command's own payment never does. No price is due from a failed test
+on a priced answer, a barter or a waived crossing; the last leaves no mark on its receipt but the
+coin it did not take, so a crossing with no payment of its own is read as waived.
 
 A [stock offer](mechanics.md#stock-sensitive-prices-toolbox-row-w11) (toolbox row W11) is
 reconciled the same way except that its Buy quote is not compared with a static price, its

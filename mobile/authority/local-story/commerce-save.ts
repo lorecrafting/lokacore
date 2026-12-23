@@ -1,4 +1,4 @@
-// size: allow 314, reconciles conserved penny receipts and shelf custody at each original commit; both receipt line forms
+// size: allow 332, reconciles conserved penny receipts and shelf custody at each original commit; both receipt line forms
 import type {
   Command,
   DecisionResult,
@@ -50,8 +50,8 @@ export function commerceSave(fresh: World, world: World, db: Db, meta: Meta, rev
         ? same(sellerShop.resource, shop.resource)
           ? [{ payer, recipient, amount: p.quoted_price }]
           : []
-        : money.some((o) => o.writer_group === 0)
-          ? owed(world, command, shop.resource)
+        : money.length
+          ? owed(world, command, decision, money)
           : [];
       settle(money, shop.resource, payments, balances, spec, shopped);
       for (const op of decision.delta.ops)
@@ -173,14 +173,19 @@ function shopReceipt(
   if (!acquiredOnce(world, command, d, moved, destination)) invalid();
 }
 
-/** What `command` itself pays in `currency`, each payment exact; none for one with no price in it (a rule's coin, a
- * scripted action's cost), whose moves only have to follow on (`settle`). */
-function owed(world: World, command: Command, currency: DefinitionRef): Payment[] {
+/** Whether the command itself moved the coin of `op`: a rule's is stamped with its time, whatever group it joined. */
+const own = (op: Money) => op.at === undefined;
+
+/** What `command` itself pays in the coin of `money`, each payment exact; none for one with no price in it (a scripted
+ * action's cost), or whose price was not due, whose moves only have to follow on (`settle`). */
+function owed(world: World, command: Command, d: Accepted, money: readonly Money[]): Payment[] {
   const p = command.payload;
+  const currency = money[0]!.resource;
   if (p.type === 'use_transport') {
     const route = world.cartridge.transports?.[refString(p.route)];
     if (!route) invalid();
-    if (!same(route.currency, currency)) return [];
+    // A waived fare leaves no mark on its receipt but the coin it did not take.
+    if (!same(route.currency, currency) || !money.some(own)) return [];
     if (p.quoted_fare !== route.fare) invalid();
     const recipient = world.entityIds[refString(route.recipient)];
     return [{ payer: world.body, recipient, amount: route.fare }];
@@ -195,31 +200,38 @@ function owed(world: World, command: Command, currency: DefinitionRef): Payment[
     )
       invalid();
     const fee = { payer: world.body, recipient: p.provider_id, amount: service.price };
-    return bankPayments(world, command, fee);
+    return service.price ? bankPayments(world, command, fee) : []; // a barter has no fee
   }
-  return p.type === 'choose' ? answerPayment(world, p) : [];
+  return p.type === 'choose' && d.outcome !== 'check_failed'
+    ? answerPayment(world, p, currency)
+    : [];
 }
 
-function answerPayment(world: World, p: Extract<Command['payload'], { type: 'choose' }>) {
+function answerPayment(
+  world: World,
+  p: Extract<Command['payload'], { type: 'choose' }>,
+  currency: DefinitionRef,
+) {
   const choice = world.state.choices?.[p.continuation_id];
-  const dialogue = choice && world.cartridge.dialogues?.[refString(choice.source)];
-  const option = dialogue?.choices[p.choice_id];
-  const lesson = option?.lesson_payment;
-  const payment = option?.payment;
-  if (!lesson && !payment) return [];
-  if (choice?.status !== 'resolved' || choice.choice_id !== p.choice_id) invalid();
+  if (!choice) invalid();
+  if (choice.source.kind === 'scene') return [];
+  const option = world.cartridge.dialogues?.[refString(choice.source)]?.choices[p.choice_id];
+  if (!option) invalid();
+  const { lesson_payment: lesson, payment } = option;
+  const price = lesson ?? payment;
+  if (!price || !same(price.resource, currency)) return [];
+  if (choice.status !== 'resolved' || choice.choice_id !== p.choice_id) invalid();
   const role = (of?: string) => choice.roles.find((r) => r.role === of)?.entity_id;
   const [payer, recipient] = lesson
     ? [world.body, role(lesson.to)]
     : [role(payment!.from), world.body];
   if (!payer || !recipient) invalid();
-  return [{ payer, recipient, amount: (lesson ?? payment)!.amount }];
+  return [{ payer, recipient, amount: price.amount }];
 }
 
 type Transfer = Extract<DeltaOp, { op: 'entity.transfer' }>;
 /** Whether `op` is the move the player's own handling `p` of an item makes. */
 function handled(world: World, p: Command['payload'], op: Transfer) {
-  if (!('item_id' in p) || p.item_id !== op.entity_id) return false;
   if (p.type === 'take') return op.destination_id === world.body;
   if (p.type === 'drop')
     return op.source_id === world.body && Object.hasOwn(world.rooms, op.destination_id);
@@ -242,17 +254,22 @@ function handled(world: World, p: Command['payload'], op: Transfer) {
 // of the causes known here refused honest saves (loka-kgd.224).
 function custodyEvidence(world: World, { payload: p }: Command, d: Accepted, op: Transfer) {
   const first = d.delta.ops.find((o) => o.op === 'entity.transfer' && o.entity_id === op.entity_id);
-  if (op !== first || op.writer_group !== 0) return true; // a rule's, or what followed a death
+  if (op !== first) return true; // a rule's, of what the command has moved
+  const commands = op.writer_group === 0;
   if (p.type === 'recover_corpse')
-    return (
-      d.outcome === 'corpse_recovered' &&
-      op.source_id === p.corpse_id &&
-      op.destination_id === world.body
-    );
+    return op.source_id === p.corpse_id
+      ? commands && d.outcome === 'corpse_recovered' && op.destination_id === world.body
+      : !commands;
   // a dev host's alone: a release refuses the save before this (receipt-save.ts)
   if (p.type === 'dev_hold_item')
-    return op.destination_id === world.body && world.entityIds[refString(p.item)] === op.entity_id;
-  return HANDLED.includes(p.type) ? handled(world, p, op) : true; // buy, sell: shopReceipt checks the exchange
+    return world.entityIds[refString(p.item)] === op.entity_id
+      ? commands && op.destination_id === world.body
+      : !commands;
+  if (HANDLED.includes(p.type))
+    return 'item_id' in p && p.item_id === op.entity_id
+      ? commands && handled(world, p, op)
+      : !commands;
+  return true; // buy, sell: shopReceipt checks the exchange
 }
 const HANDLED: string[] = ['take', 'drop', 'put', 'give', 'wear', 'remove'];
 
@@ -299,7 +316,7 @@ function settle(
     const [next] = due;
     const pair = next && [move(next.payer, -next.amount), move(next.recipient, next.amount)];
     const paid = !!pair && same(ops.slice(i, i + 2), pair);
-    if (!paid && only && op.writer_group === 0) invalid();
+    if (!paid && only && own(op)) invalid();
     for (const o of paid ? ops.slice(i, i + 2) : [op]) {
       const had = balances[o.entity_id];
       if (had !== undefined && had !== o.from) invalid();
