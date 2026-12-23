@@ -243,10 +243,11 @@ export const textWords = (key: string) => {
 export function atOf(file: string, g: Got) {
   const def = definitionOf(g.defs, g.kind, g.doc);
   const doc = g.doc as Record<string, unknown>;
-  const npc = def.endsWith('NpcDefinition'); // only an NPC has a shop, paid in a resource
-  const paid = npc
-    ? (load('resources.json')?.doc as { resources?: Record<string, never> })?.resources
-    : undefined;
+  const npc = def.endsWith('NpcDefinition'); // it has a shop, paid in a resource; an item a food, which restores one
+  const paid =
+    npc || def.endsWith('ItemDefinition')
+      ? (load('resources.json')?.doc as { resources?: Record<string, never> })?.resources
+      : undefined;
   const seed = (f: string) =>
     Array.isArray(doc) ? undefined : added(doc, f, g.defs, ...npcSeed(file, doc, def, paid))?.[f];
   const mech = mechanics(g.kind, doc, g.defs);
