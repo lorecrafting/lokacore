@@ -1,6 +1,6 @@
 import { enteredActors, knowledgeLast, record } from '../mechanics/knowledge/shared.ts';
 import { vary } from '../mechanics/alternates.ts';
-// size: allow 361, typed quest reactions, deadline pairing and group merging share FIFO admission; ambient lines read the advanced state
+// size: allow 373, an attacker on arrival, typed quest reactions, deadline pairing and group merging share FIFO admission; ambient lines read the advanced state
 // Proposal admission, FIFO composition and adoption (04 §5.1-§5.4); runtime/world.ts routes commands here.
 import { populationDeadlinePairs } from './proposal_deadlines.ts';
 import { apply } from './apply.ts';
@@ -21,6 +21,7 @@ import { sequence, triggered } from '../mechanics/reaction.ts';
 import { levelsReached, oneWrite, quiet } from '../mechanics/levelling/shared.ts';
 import { poolWriters } from '../mechanics/resource.ts';
 import { partings } from '../mechanics/escort/shared.ts';
+import { attackers, metBy } from '../mechanics/disposition.ts';
 import { closing, say } from '../mechanics/death/lines.ts';
 import * as schedule from '../mechanics/schedule/rule.ts';
 import { cmp } from '../foundation/validate.ts';
@@ -100,7 +101,7 @@ export function propose(
   const base = { ...cause(p, world.state.clock, command.id), actor_id: command.payload.actor_id };
   let failed = join(p, root.delta.ops, root.events, base, 0, mint) ?? react(p) ?? jobs(p, root);
   const told: Text[] = [];
-  failed ??= farewell(p, () => now(p)) ?? parting(p) ?? ambience(p, told);
+  failed ??= farewell(p, () => now(p)) ?? met(p, mint) ?? parting(p) ?? ambience(p, told);
   if (failed) return { decision: failed, ...(p.limit && { limit: p.limit }) };
   const ops = oneWrite(p.ops);
   p.narration = [...closing(world, command.payload.actor_id, quiet(command, ops), p), ...told];
@@ -113,6 +114,18 @@ export function propose(
       ...(p.narration.length && { narration: vary(world.cartridge, command.id, p.narration) }),
     },
   };
+}
+
+// On the final state: an NPC this decision brought to the player attacks, where it declares so.
+function met(p: P, mint: Mint): Admitted | undefined {
+  const came = attackers(p.world, p.command, p.ops);
+  if (!came.length) return; // composes nothing for a world without one
+  const at = now(p);
+  if (!('cartridge' in at)) return at;
+  const { ops, narration } = metBy(at, p.command, came, p.ops, mint, p.steps, p.group + 1);
+  if (ops.length) p.group++;
+  p.ops.push(...ops);
+  p.narration.push(...narration);
 }
 
 // Last, on the final state: the decision's own writes (a death, a mover, a quest end) may part a

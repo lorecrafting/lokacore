@@ -184,8 +184,8 @@ const pair =
       return o; // ops that do not apply are left to the server
     }
     const shop = o.some((x) => x.path[0] === 'shop');
-    // the line itself, added or removed, is the author's say
-    const line = o.some((x) => x.path[1] === 'engage');
+    // the line itself, or an attack on arrival, added or removed, is the author's say
+    const line = o.some((x) => ['engage', 'attacks_on_arrival'].includes(x.path[1] as string));
     const own = npc && !line ? engaging(after) : paired(after, defs as never);
     const both = shop ? funded(own, paid) : own;
     // one that picks things up carries nothing else (spawns.ts)

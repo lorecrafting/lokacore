@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { INSTALLED, loadCartridge, newWorld, step } from '../src/index.ts';
 import { refString, type Cartridge, type World } from '../src/runtime/decision.ts';
+import { metBy } from '../src/mechanics/disposition.ts';
 import { concealed, statusKey } from '../src/mechanics/status/shared.ts';
 import { ctx } from './harness.ts';
 
@@ -58,6 +59,51 @@ const opened = (d: ReturnType<typeof east>['d']) =>
   d.delta.ops.filter((o) => o.op === 'encounter.open').map((o) => (o as { npc_id: string }).npc_id);
 const lines = (d: ReturnType<typeof east>['d']) => (d.narration ?? []).map((t) => t.key as string);
 const npc = (w: World, key: string) => w.entityIds[refString({ ...C, kind: 'npc', key } as never)]!;
+
+// Breaks: a hider spotted by one who walks in in the same decision faulting it (the cure in a writer group of its own,
+// loka-hcnlh.184.35), or staying hidden in the fight.
+test('one who hides as the captain is brought in is spotted and attacked', () => {
+  const c = structuredClone(content) as any;
+  c.npcs['sneak_sampler@0.0.1:npc/captain'].disposition.attacks_on_arrival = true;
+  const step = {
+    op: 'npc.move',
+    npc: { ...C, kind: 'npc', key: 'captain' },
+    room: { ...C, kind: 'room', key: 'lane' },
+  };
+  (Object.values(c.reactions) as any[])[0].steps.push(step);
+  const { w, d } = hide(fresh(c));
+  assert.deepEqual(opened(d), [npc(w, 'captain')]);
+  assert.equal(row(w)?.active, false);
+  // Breaks: the cure joining the last status written on the body, not the one it ends.
+  const there = { ...w.state.containers, [npc(w, 'captain')]: w.state.containers[w.body] };
+  const hid = hide(fresh()).w;
+  const flagged = { ...hid, cartridge: c, entities: w.entities } as World;
+  const write = (key: string, writer_group: number): any => ({
+    ...{
+      op: 'status.transition',
+      writer_group,
+      body_id: w.body,
+      status: { ...C, kind: 'status', key },
+    },
+  });
+  const { ops } = metBy(
+    { ...flagged, state: { ...hid.state, containers: there } } as World,
+    { id: id(), payload: { actor_id: hid.character } },
+    [npc(w, 'captain')],
+    [write('hidden', 3), write('dazed', 4)],
+    id,
+    { n: 0 },
+    9,
+  );
+  assert.deepEqual(
+    ops.map((o) => [o.op, o.writer_group]),
+    [
+      ['encounter.open', 9],
+      ['job.schedule', 9],
+      ['status.transition', 3],
+    ],
+  );
+});
 
 // Breaks: the sentry not hostile or its engage line lost (the control the hidden cases contrast).
 test('an unhidden player entering the gate is engaged by the sentry', () => {
