@@ -178,6 +178,49 @@ test('any ware of a shop a cheat hands over reopens', () => {
   assert.ok(answers.filter((a) => a === 'accepted').length > 2, answers.join());
 });
 
+// Break: any item, or any place it went, taken as the cheat's own (review of #933): a damaged save opens unnoticed.
+test('a hold that is not of its own item, or not into hand, does not reopen', () => {
+  const held = () => {
+    const a = sqliteHost();
+    const game = openGame(a.db, bundle, { ...a.host, dev: true });
+    const item = ref('item', 'bread');
+    assert.equal(
+      answer(game.invoke(cheat('dev_hold_item', { item }, game.view().token))),
+      'accepted',
+    );
+    const bread = game.entityIds()['toolbox_showcase@0.0.1:item/bread'];
+    const at = (column: string) =>
+      a.db.getFirstSync<{ v: string }>(
+        `SELECT ${column} v FROM receipt WHERE command LIKE '%dev_hold_item%'`,
+      )!.v;
+    return { a, bread, room: game.view().view.place.id, at };
+  };
+  const refused = (a: ReturnType<typeof sqliteHost>) =>
+    assert.throws(
+      () => openGame(a.db, bundle, { ...a.host, dev: true }),
+      (e: any) => /inconsistent shop payment/.test(JSON.stringify(e.cause) + e.message),
+    );
+  const other = held();
+  const command = other.at('command');
+  other.a.db.runSync(
+    'UPDATE receipt SET command=? WHERE command=?',
+    command.replace('"key":"bread"', '"key":"beeswax_candle"'),
+    command,
+  );
+  refused(other.a);
+  const away = held();
+  const response = away.at('response');
+  const move = JSON.parse(response).delta.ops.find((o: any) => o.op === 'entity.transfer');
+  const swap = (s: string) => s.replaceAll(move.destination_id, away.room);
+  away.a.db.runSync('UPDATE receipt SET response=? WHERE response=?', swap(response), response);
+  away.a.db.runSync(
+    "UPDATE state_row SET value=? WHERE section='containers' AND key=?", // where it lies agrees
+    JSON.stringify(away.room),
+    away.bread,
+  );
+  refused(away.a);
+});
+
 // Break: a release replays a dev save instead of refusing it (a copied preview file). Both samplers:
 // a cheat on one history-checked cartridge, and on one whose reopen skips the history replay.
 for (const [name, room] of [
