@@ -305,7 +305,7 @@ test('Undo pressed while a gesture still runs keeps the chip; a refused put-back
 // strip then shows that note as the Undo's failure though the Undo went through.
 test('a field refused while Undo puts back leaves the strip saying nothing about the Undo', async () => {
   await press('Cancel'); // the test before left Join… armed
-  named(strip(), 'Back').props.onPress(); // shut room_1's form (＋ east): a sheet shows the field's note
+  named(strip(), 'Back to Page').props.onPress(); // shut room_1's form (＋ east): a sheet shows the field's note
   pick('hall');
   await press('New room east');
   let release = () => {};

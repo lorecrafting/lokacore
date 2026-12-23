@@ -301,12 +301,12 @@ and colour: the four weights of act (`FACE` in `mobile/app/author/build/act.tsx`
 - **Nothing hangs over what can be pressed**: news covered Close and the room's pencil when it did (#921).
 - **A pencil within a sentence** (`INLINE`, `room.tsx`) takes its touch room from padding the line does not count, so the
   sentence breaks and stops where the reader's does; one after a title is a full touch target.
-- At full height on a 390 px phone with the keyboard up, a long pick's field, its refusal and its first matches show; the
+- On a 390 px phone with the keyboard up, a long pick's field, its refusal and its first matches show; the
   Build map is never so tall that its selection bar falls below the sheet.
 - Two of a kind in the same words carry their keys, in titles, Contents and Checks alike (`oneName`, `refs.ts`).
 - `warning` marks words not saved: their row in Checks, and the strip's `Checks N` while there is one.
-- A touch target is `size.touch` in both axes, however small its words; rows wrap, and nothing scrolls sideways at
-  390 px or in the docked sheet.
+- A touch target is `size.touch` in both axes, however small its words, but a pane's row under a mouse (`ROW`); rows wrap, and nothing scrolls sideways at
+  390 px or in the pane.
 - An unwritten line's rule is solid, a ghost line's bar dashed: words to write against words shown only sometimes.
 - An exit's bar on the map is `dim`, not `line`, which is under 3:1 on `card`. The worst text pair is `warning` on
   `card`, 4.75 in light.

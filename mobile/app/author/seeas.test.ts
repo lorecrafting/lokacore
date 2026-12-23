@@ -150,6 +150,10 @@ function page() {
 const strip = () => nodes(build.Strip({ children: 'book' }));
 const button = (label: string) =>
   strip().find((n) => n.type === 'Pressable' && n.props.children?.props?.children === label);
+const back = () =>
+  strip()
+    .find((n) => n.props?.accessibilityLabel?.startsWith('Back to '))
+    .props.onPress();
 const GHOST = /, (hidden|only when|not here)/;
 const ghosts = () => page().filter((n) => n.props?.accessibilityLabel?.match(GHOST)); // under the title
 const rows = () => strip().filter((n) => n.props?.accessibilityLabel?.match(GHOST)); // the Room sheet's
@@ -183,7 +187,7 @@ test("the room's title has one line per hidden thing, with its reason; the Room 
   ]);
   ghosts()[0].props.onPress({ stopPropagation() {} });
   assert.equal(top(), 'npc:shade');
-  button('Back')?.props.onPress();
+  back();
   ghosts()[1].props.onPress({ stopPropagation() {} }); // the variant's line opens the Room sheet
   assert.equal(top(), 'room:ferry_landing');
   overlay['npc.shade.short'] = 'Shade, as edited';
@@ -212,8 +216,8 @@ test("the room's title has one line per hidden thing, with its reason; the Room 
   );
   rows()[2].props.onPress({ stopPropagation() {} }); // an action's sheet is its file's
   assert.equal(top(), 'def:actions/dig.json');
-  button('Back')?.props.onPress();
-  button('Back')?.props.onPress();
+  back();
+  back();
   button('✎').props.onPress(); // Build off
   assert.deepEqual(ghosts(), [], 'a ghost out of Build');
   button('Build').props.onPress();

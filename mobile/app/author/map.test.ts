@@ -40,7 +40,7 @@ build.install({ seen: new Map(), said: new Map(), redraw: () => books++, api } a
 await new Promise((r) => setTimeout(r)); // the map
 
 const strip = () => nodes(build.Strip({ children: 'book' }));
-const sheet = () => nodes(build.sheets.map.body(''));
+const sheet = () => [...nodes(build.sheets.map.controls!()), ...nodes(build.sheets.map.body(''))];
 const title = () => build.sheets.map.title('');
 const named = (n: any[], label: string) =>
   n.find(
@@ -75,10 +75,10 @@ const near = (a: { x: number; y: number; w: number }, b: typeof a, m: string) =>
     m,
   );
 const ground = () => sheet().find((e) => e.props?.onLayout);
-const SIZE = 384; // the docked sheet's width (sheet.tsx DOCK)
-/** The ground's layout: `w × h` inside its rule (the border the map draws within). */
+const SIZE = 384;
+/** The ground's layout: `w × h` under its rule. */
 const laid = (w: number, h = w) => ({
-  nativeEvent: { layout: { width: w + 2 * size.rule, height: h + 2 * size.rule } },
+  nativeEvent: { layout: { width: w, height: h + size.rule } },
 });
 
 // cartridges/toolbox_showcase/layout.json's z 0, sorted
@@ -118,7 +118,7 @@ test('a tap selects and plays nothing; Go there starts in that room, Sheet opens
     ['smithy'],
   );
   assert.ok(sheet().some((e) => e.type === 'Text' && e.props.children === 'Smithy — selected'));
-  const text = (key: string) => room(key).children.props.children.props.children;
+  const text = (key: string) => room(key).children.props.children?.props.children;
   for (let i = 0; i < 4 && text('smithy') === undefined; i++) press('Zoom in'); // labels from zoom 1
   assert.equal(text('smithy'), 'Smithy', 'its box draws its title, not its key');
   press('Fit');
@@ -149,12 +149,14 @@ test('the least zoom makes a cell a touch target; a level too big for it centres
   assert.deepEqual(ring(), [size.speechBar, ink('fg')], 'in fg on its selected box');
   const g = ground().props;
   g.onLayout(laid(572)); // 13 cells at 44: no cell round
+  press('Fit');
   near(
     mid('crossroads_inn'),
     { x: 286, y: 286, w: 33 },
     'the level without its cell round: centred',
   );
   g.onLayout(laid(660)); // 15 cells at 44: it fits
+  press('Fit');
   near(
     mid('crossroads_inn'),
     { x: 330 + 3 * 44, y: 330 + 3 * 44, w: 33 }, // the level's middle is cell (-2.5, -2.5)
@@ -268,12 +270,20 @@ test('zoom, pinch and wheel act about their point; a room press within slop taps
     { ...c, w: c.w * 2 * Math.exp(0.5) },
     'a same-size layout keeps the view',
   );
-  g.onLayout(laid(SIZE, SIZE / 2));
-  assert.notEqual(
-    mid('crossroads_inn').w.toFixed(3),
-    (c.w * 2 * Math.exp(0.5)).toFixed(3),
-    'a new height refits',
+  // Breaks: the bar rising under a room just pressed moving every room, or covering the one pressed
+  press('Fit');
+  room('crossroads_inn').onPress();
+  const was = mid('crossroads_inn');
+  g.onLayout(laid(SIZE, SIZE - 20));
+  near(mid('crossroads_inn'), was, 'a new height moves nothing still in sight');
+  g.onLayout(laid(SIZE, was.y));
+  near(
+    mid('crossroads_inn'),
+    { ...was, y: was.y - size.touch / 2 },
+    'but keeps the selection in sight',
   );
+  g.onLayout(laid(SIZE + 100, was.y));
+  assert.equal(mid('crossroads_inn').x, was.x + 50, 'a wider ground grows on both sides');
   g.onLayout(laid(SIZE));
   press('Fit');
   const f = mid('crossroads_inn');
@@ -310,30 +320,19 @@ test('a drag, pinch or zoom redraws only the drawing; a level step redraws the B
   press('Level down');
 });
 
-test('on a phone the drawing leaves the selection bar inside the half-height sheet; docked, inside the window', async () => {
-  Object.assign(globalThis, { innerWidth: 390, innerHeight: 844 });
-  // the grip, Back, the title and the controls over it; the bar's rule, gap, words and acts under it
-  // measured in the 390x844 web Book: the sheet is 399.5 high from y 444.5; 153 above the ground, 67
-  // under it to the acts' foot at 844
-  assert.equal(ground().props.style.maxHeight, 399.5 - 153 - 67);
-  // once measured, the Book's row (Undo wraps Build's strip) and the bar (its acts wrap) rule
-  const { measured } = await import('./build/map.tsx');
-  const tall = (part: 'book' | 'bar', height: number) =>
-    measured(part)({ nativeEvent: { layout: { width: 390, height } } });
-  tall('book', 747);
-  tall('bar', 119);
-  assert.equal(ground().props.style.maxHeight, 747 / 2 - 153 - 119);
-  const { raise } = await import('./build/sheet.tsx');
-  raise.on = true; // Full height: the Book's whole height
-  assert.equal(ground().props.style.maxHeight, 747 - 153 - 119);
-  raise.on = false;
-  tall('book', 799);
-  tall('bar', 67);
-  Object.assign(globalThis, { innerWidth: 1152, innerHeight: 800 }); // DOCK.at: docked from here
-  // Breaks: a dragged-wide Map pane (audit F14.1) draws a square taller than the window, the bar under it
-  // and no grip or top rule over it, docked: its chrome is Back, the title and the controls
-  assert.equal(ground().props.style.maxHeight, 799 - (153 - size.rule - size.touch) - 67);
-  Object.assign(globalThis, { innerWidth: undefined, innerHeight: undefined });
+// Breaks: a level opening too small to read a name (audit 2026-12-22), or one that fits larger opened smaller.
+test('a level opens where its names can be read, on the current room; Fit shows it all', () => {
+  press('Level up'); // level 1: 9 by 9 cells with its cell round, over 384 at 64
+  press('Level down');
+  room('crossroads_inn').onPress();
+  press('Level up');
+  press('Level down');
+  near(mid('crossroads_inn'), { x: SIZE / 2, y: SIZE / 2, w: 96 }, 'at twice the size, centred');
+  const name = () => room('village_green').children.props.children?.props;
+  assert.deepEqual([name().children, name().numberOfLines], ['Low Wardle Green', 3]);
+  press('Fit');
+  assert.equal(box('crossroads_inn').width, 33, 'the least zoom');
+  assert.equal(name(), undefined, 'too small to read: none');
 });
 
 test('Go there lets the map follow the current room again, refitted to the level it reaches', () => {
@@ -347,7 +346,7 @@ test('Go there lets the map follow the current room again, refitted to the level
     ['mill'],
   );
   // level 1 is 7 cells wide, 9 with its cell round: past 384 at 44, so centred on the current room
-  near(mid('mill'), { x: SIZE / 2, y: SIZE / 2, w: 33 }, 'refitted on the current room');
+  near(mid('mill'), { x: SIZE / 2, y: SIZE / 2, w: 96 }, 'opened on the current room');
 });
 
 // Breaks (loka-hcnlh.131, F14.3): an unwritten title showing as `~`, or as a bare key, on its chip or the bar.
@@ -389,7 +388,7 @@ test('a stepped level that loses its rooms falls back; an unplaced room selects 
   assert.ok(!bar());
 });
 
-test('an exit runs box edge to box edge over a room between its two rooms', async () => {
+test('an exit runs box edge to box edge, seen through a room between its two rooms', async () => {
   const { known } = await import('./build/room.tsx');
   const all = known.rooms;
   const r = (key: string, x: number, exits: object[]) => ({
@@ -414,9 +413,10 @@ test('an exit runs box edge to box edge over a room between its two rooms', asyn
   );
   assert.deepEqual([line.height, line.backgroundColor], [size.rule, ink('dim')], "Map's line");
   assert.ok(
-    at > n.findIndex((e) => e.props?.accessibilityLabel?.startsWith('m, ')),
-    'drawn after the middle box',
+    at < n.findIndex((e) => e.props?.accessibilityLabel?.startsWith('m, ')),
+    'under the middle box, so it strikes out no name',
   );
+  assert.equal(box('m').backgroundColor, undefined, 'and seen through it: it hides no line');
   known.rooms = all;
 });
 

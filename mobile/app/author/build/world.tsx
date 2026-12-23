@@ -31,7 +31,7 @@ import {
 import { ordered } from './refs.ts';
 import { known } from './room.tsx';
 import { row } from './roomedit.tsx';
-import { act, raise } from './sheet.tsx';
+import { act } from './sheet.tsx';
 
 export const WORDS = {
   more: (n: number) => `+${n} more`,
@@ -240,7 +240,6 @@ function input(
       onFocus={(e) => {
         kept.onFocus();
         pressing = undefined;
-        raise.full();
         (e.target as unknown as Element | null)?.scrollIntoView?.({ block: 'start' });
       }}
       onChangeText={(t) => {

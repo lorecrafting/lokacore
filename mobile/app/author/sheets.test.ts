@@ -17,24 +17,26 @@ const store = () => {
 // sheet jumped from rather than its parent, or jumping to a sheet already lower in the stack
 // adding a second copy rather than popping back to it (loka-hcnlh.159).
 test('a jump replaces the top sheet; to a sheet in the stack it pops back there', () => {
-  const b = { on: true, sheets: ['contents', 'room:hall'], scroll: 300 };
+  const b = { on: true, sheets: ['contents', 'room:hall'], at: { contents: 50, 'room:hall': 300 } };
   assert.deepEqual(swapped(b, 'def:rooms/loft.json'), {
     on: true,
     sheets: ['contents', 'def:rooms/loft.json'],
-    scroll: 0,
+    at: { contents: 50 },
   });
   assert.deepEqual(swapped({ on: true }, 'room:hall').sheets, ['room:hall']);
   assert.deepEqual(swapped(b, 'contents').sheets, ['contents']);
   assert.equal(swapped(b, 'room:hall'), b);
 });
 
-// Breaks: Close shutting only the top sheet (wired as Back), Close missing from the sheet's header
-// row, a reload bringing the closed sheets back, or the focus left inside the gone sheet (loka-hcnlh.159).
+// Breaks: Close shutting only the top sheet (wired as Back), Close missing from a phone's sheet over another, standing
+// beside a Back that already leads to the page or beside the page itself, a reload bringing the closed sheets back, or the focus left inside the gone sheet (loka-hcnlh.159).
 test('Close shuts every sheet back to the page, and a reload keeps them shut', async () => {
   const { Strip, install, open, sheets } = await import('./build/Build.tsx');
+  const { WIDE } = await import('./build/pane.tsx');
   for (const k of 'abc') sheets[k] = { title: () => k.toUpperCase(), body: () => k };
   let focused = 0;
   const s = store();
+  s.setItem(BUILD, '{"on":true}');
   Object.defineProperty(globalThis, 'localStorage', { value: s, configurable: true });
   const opener = { focus: () => focused++ };
   Object.assign(globalThis, { document: { activeElement: opener }, addEventListener() {} });
@@ -43,10 +45,11 @@ test('Close shuts every sheet back to the page, and a reload keeps them shut', a
     const dialog = () => nodes(Strip({ children: 'book' })).find((n) => n.props?.role === 'dialog');
     for (const k of 'abc') (open(k), Object.assign(document, { activeElement: {} })); // focus inside a sheet
     assert.deepEqual(JSON.parse(s.getItem(BUILD)!).sheets, ['a', 'b', 'c']);
-    const head = nodes(dialog()).find((n) => n.props?.style?.flexDirection === 'row');
-    nodes(head)
-      .find((n) => n.props?.children?.props?.children === 'Close')
-      .props.onPress();
+    const close = () => nodes(dialog()).find((n) => n.props?.children?.props?.children === 'Close');
+    Object.assign(globalThis, { innerWidth: WIDE });
+    assert.equal(close(), undefined, 'beside the page nothing need be closed to reach it');
+    Object.assign(globalThis, { innerWidth: 390 });
+    close().props.onPress();
     assert.equal(dialog(), undefined);
     assert.equal(
       JSON.parse(s.getItem(BUILD)!).sheets,
@@ -54,7 +57,9 @@ test('Close shuts every sheet back to the page, and a reload keeps them shut', a
       'no sheet comes back on a reload',
     );
     assert.equal(focused, 1, 'the focus returns to what opened the first sheet');
+    open('a');
+    assert.equal(close(), undefined, 'one sheet: Back is the way to the page');
   } finally {
-    Object.assign(globalThis, { document: undefined });
+    Object.assign(globalThis, { document: undefined, innerWidth: undefined });
   }
 });

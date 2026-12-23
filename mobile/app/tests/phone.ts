@@ -156,53 +156,10 @@ test(
 let ctx: BrowserContext;
 let p: Page;
 const sheet = () => p.getByRole('dialog');
-const grip = () => sheet().getByRole('button', { name: 'Full height' });
-// The sheet's share of the Book's height it floats over: 0.5 half, 1 full, 0 closed.
-const share = () =>
-  p.evaluate(() => {
-    const d = document.querySelector<HTMLElement>('[role=dialog]');
-    return d ? d.offsetHeight / (d.offsetParent as HTMLElement).offsetHeight : 0;
-  });
 const until = async (ok: () => boolean | Promise<boolean>, what: string) => {
   for (const start = performance.now(); !(await ok()); await new Promise((r) => setTimeout(r, 200)))
     if (performance.now() - start > 20_000) throw new Error(`not ${what} in 20 s`);
 };
-// A one-finger drag by `dy` px. Playwright's touchscreen only taps, and WebKit has no Touch
-// constructor, so the touches are made the iOS way (document.createTouch) and dispatched.
-async function drag(l: Locator, dy: number) {
-  const b = (await l.boundingBox())!;
-  const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
-  await l.evaluate(
-    (el, { x, y, dy }) => {
-      const d = document as Document & {
-        createTouch(...a: unknown[]): Touch;
-        createTouchList(...t: Touch[]): Touch[]; // typed as the init's array: WebKit refuses a real one
-      };
-      const list = (yy?: number) =>
-        yy === undefined
-          ? d.createTouchList()
-          : d.createTouchList(d.createTouch(window, el, 1, x, yy, x, yy));
-      const fire = (type: string, yy: number, held: boolean) =>
-        el.dispatchEvent(
-          new TouchEvent(type, {
-            bubbles: true,
-            cancelable: true,
-            touches: list(held ? yy : undefined),
-            targetTouches: list(held ? yy : undefined),
-            changedTouches: list(yy),
-          }),
-        );
-      const pause = () => new Promise((r) => setTimeout(r, 100)); // a finger's pace, past press delays
-      return (async () => {
-        fire('touchstart', y, true);
-        for (const step of [1, 2, 3, 4])
-          await pause().then(() => fire('touchmove', y + (dy * step) / 4, true));
-        await pause().then(() => fire('touchend', y + dy, false));
-      })();
-    },
-    { x, y, dy },
-  );
-}
 const said = () =>
   JSON.parse(readFileSync(join(cart, 'text.json'), 'utf8'))['room.ferry_landing.description'];
 const exits = (key: string) =>
@@ -264,30 +221,21 @@ const builder = () =>
     await p.getByRole('button', { name: 'Edit Ferry Landing' }).tap();
   })());
 
-// Catches: the sheet docking beside the Book at phone width (DOCK.at), or a row overflowing it.
-test('the Room sheet rises over the Book at half height, full width, modal', LONG, async () => {
+// Catches: the pane standing beside the page at phone width (WIDE), a sheet that leaves some of the page showing under it
+// or hides the strip's tabs, a row overflowing it, or a Back that does not say where it goes.
+test('the Room sheet covers the page, under the strip, and Back gives it back', LONG, async () => {
   await builder();
-  assert.equal(Math.round((await sheet().boundingBox())!.width), p.viewportSize()!.width);
-  assert.ok(Math.abs((await share()) - 0.5) < 0.01, `half height, was ${await share()}`);
+  const { width, height } = p.viewportSize()!;
+  await until(async () => (await sheet().boundingBox())!.y < height / 8, 'risen'); // its slide
+  const at = (await sheet().boundingBox())!;
+  assert.deepEqual([at.x, at.width, Math.round(at.y + at.height)], [0, width, height]);
+  const tab = (await p.getByRole('button', { name: 'Map', exact: true }).first().boundingBox())!;
+  assert.ok(tab.y + tab.height <= at.y, `the tabs end at ${tab.y + tab.height}, over ${at.y}`);
   assert.equal(await sheet().getAttribute('aria-modal'), 'true');
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await sheet().getByRole('button', { name: 'Back to Page' }).tap();
+  await until(async () => !(await sheet().count()), 'back on the page');
 });
-
-// Catches: the grip reading a drag as a tap (a drag down from half would fill, not close), or
-// the page taking the drag as a scroll.
-test(
-  'the grip fills the sheet on a drag up and closes it on a drag down from half',
-  LONG,
-  async () => {
-    await builder();
-    await drag(grip(), -100);
-    await until(async () => (await share()) > 0.99, 'full');
-    await drag(grip(), 100);
-    await until(async () => Math.abs((await share()) - 0.5) < 0.01, 'half');
-    await drag(grip(), 100);
-    await until(async () => (await share()) === 0, 'closed');
-  },
-);
 
 // Catches: a tap on a line not opening its in-place field, Save not writing, or Undo not
 // putting the words back.
@@ -311,7 +259,7 @@ test('the Room sheet adds an exit, makes one one-way and deletes one', LONG, asy
   await p.getByRole('button', { name: 'Edit Ferry Landing' }).tap();
   // an exit edit is a structural compile: the Book reloads
   await reloads(() => sheet().getByRole('button', { name: '＋ south' }).tap());
-  await sheet().getByRole('button', { name: LABEL.back }).tap(); // ＋ opened the new room's sheet over it
+  await sheet().getByRole('button', { name: 'Back to Ferry Landing' }).tap(); // ＋ opened the new room's sheet over it
   await sheet()
     .getByText(/^south → /)
     .waitFor();
@@ -328,9 +276,7 @@ test('the Room sheet adds an exit, makes one one-way and deletes one', LONG, asy
 // Catches: the page's Add not making a person in this room, or its compile's reload shutting the new one.
 test("the page's Add makes a person and opens it in place", LONG, async () => {
   await builder();
-  await sheet()
-    .getByRole('button', { name: /^Close$/ })
-    .tap(); // the Room sheet, over the page
+  await sheet().getByRole('button', { name: 'Back to Page' }).tap(); // the Room sheet, over it
   const press = (name: string) =>
     p.getByTestId('loka-here').getByRole('button', { name, exact: true }).tap();
   await press('Add a person or item');

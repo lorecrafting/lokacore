@@ -3,7 +3,7 @@
 import { Pressable, Text, View } from 'react-native';
 import { size, space, type } from '../../book/tokens.ts';
 import type { Message } from '../live.ts';
-import { checks, ink } from './build.ts';
+import { checks, ink, ROW } from './build.ts';
 import { go, onPage, unsaved, type Hooks } from './field.tsx';
 import { aim, aimAt, id, unaim, type At } from './formwrite.ts';
 import { discard, putBack } from './linedraft.ts';
@@ -26,7 +26,7 @@ type Api = Hooks['api'];
 const thing = (file: string) => fileName(file, known.files, known.story, known.rooms);
 const lineOf = (key: string) => lineName(key, known.files, known.story, known.rooms);
 const LINK = {
-  minHeight: size.touch,
+  minHeight: ROW,
   justifyContent: 'center',
   paddingHorizontal: space.md,
 } as const;

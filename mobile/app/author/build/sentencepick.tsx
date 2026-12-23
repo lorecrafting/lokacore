@@ -34,7 +34,7 @@ import {
 import { nameOf, oneName } from './refs.ts';
 import { known } from './room.tsx';
 import { row } from './roomedit.tsx';
-import { act, raise } from './sheet.tsx';
+import { act } from './sheet.tsx';
 import { wordKey, type Leaf } from './sentence.tsx'; // a cycle: read at render time only
 
 export const WORDS = {
@@ -81,7 +81,7 @@ export function names(kind: string, key: string) {
 /** Opens the picker kept under `key`, shutting any other; none, shuts it. */
 export function openOnly(key?: string) {
   for (const k of [...opened]) if (k.startsWith('say ')) opened.delete(k);
-  if (key) (opened.add(key), raise.full()); // a phone's half sheet has no room for a picker
+  if (key) opened.add(key);
   known.redraw();
 }
 const done = (ok: Promise<boolean> | undefined, next?: string) =>

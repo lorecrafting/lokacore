@@ -343,9 +343,9 @@ test('Checks: the badge opens the list, each row goes to its line', async () => 
   const rows = () => strip().filter((n) => n.props?.accessibilityRole === 'link');
   const row = (label: string) => rows().find((n) => n.props.children.props.children === label);
   page(LINKED); // binds KEY on this page
-  assert.deepEqual(button(BADGE).props.accessibilityState, { expanded: false });
+  assert.deepEqual(button(BADGE).props.accessibilityState, { selected: false });
   button(BADGE).props.onPress();
-  assert.deepEqual(button(BADGE).props.accessibilityState, { expanded: true });
+  assert.deepEqual(button(BADGE).props.accessibilityState, { selected: true });
   assert.ok(
     shows('Checks · 1 refused · 1 not confirmed · 1 unwritten'),
     'the sheet lost the kinds',
@@ -536,7 +536,7 @@ test("the room title's pencil opens its Room sheet: summary and exits", async ()
   for (const k of ['Enter', ' ']) {
     key(k);
     nodes(dialog())
-      .find((n) => n.props?.children?.props?.children === 'Back')
+      .find((n) => n.props?.accessibilityLabel?.startsWith('Back to '))
       .props.onPress();
   }
   let looked = true;

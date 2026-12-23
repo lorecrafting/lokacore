@@ -68,7 +68,7 @@ Audit F2.2, F8.2, F8.3, F12.1 (`builder-ux-audit-2026-12-02.md`). Agent-written;
 approves the book-ui.md Checks text.
 
 - A Checks refusal row reads `<name>: <field> <key>: <words>`. `<name>` is the thing's, with its key when
-  another of its kind has the same; `world` when no file is at fault. `<field>` is the sheets' breadcrumb, with lists counted from 1
+  another of its kind has the same; `world` when no file is at fault. `<field>` is the way to it, with lists counted from 1
   (`shop › offers › 1 › items › 2`). `<key>` is the text that field holds, in backticks, when it
   holds text (`` `iron_nail` ``). Each part is left out when there is none.
 - `<words>` are the compiler's words without the schema-path sentence (`The full shape is in
@@ -124,8 +124,8 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 - `build.ts` `badge` (loka-hcnlh.147): `` `${m} here` ``, after `N unwritten`, only when M and N
   are both nonzero (`Checks · 41 unwritten · 5 here`); `here` is this page. Rule:
   [Book UI, Checks](../system/book-ui.md#author-mode-dev-only).
-- `pane.tsx` `edge` (loka-hcnlh.139): `Map width`, the docked Map pane's left edge, a separator a
-  drag or the Left and Right keys move. Rule: [Book UI, Wide layout](../system/book-ui.md#author-mode-dev-only).
+- `sheet.tsx` `back` (loka-hcnlh.184.25): `‹ <where it goes>`, read `Back to <where>`; `Page`, a phone's way back from its last
+  sheet. Rule: [Book UI, Page and pane](../system/book-ui.md#author-mode-dev-only).
 - `strip.tsx` `building` (loka-hcnlh.134): `Building…`, the strip's live status from a Build write
   (any but a line's words) until the server's next message; `Saving paused while you type` wins the text. Rule:
   [Book UI, Build](../system/book-ui.md#author-mode-dev-only).

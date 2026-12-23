@@ -9,7 +9,8 @@ import { size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { known } from './room.tsx';
 import { inRow, row } from './roomedit.tsx';
-import { act, DOCK, sheets, stack } from './sheet.tsx';
+import { WIDE } from './pane.tsx';
+import { act, sheets, stack } from './sheet.tsx';
 import { goTo, sheetOf } from './story.tsx';
 
 const WORDS = {
@@ -142,7 +143,7 @@ const centre = (trail: string[], ref: string) => {
 };
 
 function Walk({ arg }: { arg: string }) {
-  const wide = useWindowDimensions().width >= DOCK.at;
+  const wide = useWindowDimensions().width >= WIDE;
   const s = known.story;
   const trail = arg.split(' ');
   const ref = trail.at(-1)!;

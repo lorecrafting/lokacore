@@ -37,8 +37,11 @@ export const BAR = {
   borderColor: ink('line'),
   flexWrap: 'nowrap',
   gap: space.sm,
+  // the page's margins, so its words, the pane's and the strip's stand on the same lines
+  paddingLeft: `max(${space.page}px, env(safe-area-inset-left))` as never,
   paddingTop: 'env(safe-area-inset-top)' as never,
 } as const;
+export const WIDEBAR = { ...BAR, paddingRight: space.page };
 const NEWS = {
   minHeight: type.small.lineHeight + space.xs,
   flexDirection: 'row',
@@ -49,10 +52,25 @@ const NEWS = {
   paddingHorizontal: space.md,
   backgroundColor: ink('bg'),
 } as const;
-/** What comes and goes: a line under the strip that is always there, so news neither moves the page (a page that
- * moves loses the press on it, loka-4ndk5) nor covers what can be pressed. */
-export const news = (...items: ReactNode[]) =>
-  createElement(View, { key: 'news', testID: 'loka-news', style: NEWS }, ...items);
+/** What comes and goes, in a place that is always there, so news neither moves the page (a page that moves loses the
+ * press on it, loka-4ndk5) nor covers what can be pressed: in the strip over the page when wide, else a line under it. */
+export const news = (style: object | undefined, ...items: ReactNode[]) =>
+  createElement(View, { key: 'news', testID: 'loka-news', style: { ...NEWS, ...style } }, ...items);
+export const BESIDE = { flex: 1 }; // mutate-skip: layout
+export const ABOVE = { backgroundColor: ink('card') }; // over a phone's panel, its own paper
+/** The strip's half over the page, so that the first tab after it stands over the pane's text. */
+export const over = (spine: number | undefined, ...items: ReactNode[]) =>
+  createElement(
+    View,
+    { key: 'over', style: { ...HALF, ...(spine && { width: spine + size.rule - BAR.gap }) } },
+    ...items,
+  );
+const HALF = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: space.md,
+  paddingRight: space.page,
+} as const; // mutate-skip: layout
 /** Undo's own place at the strip's right end, kept while there is nothing to undo; ink, as it can be pressed now.
  * After a refused Undo, Open source stands there. */
 export const undoing = (label: string | undefined, press: () => void) => (
@@ -70,7 +88,7 @@ export const lastGood = (m: Pick<Message, 'diagnostics' | 'kept'>) =>
   playsLastGood(m) && warn(WORDS.lastGood);
 /** A gesture's compile not yet answered (audit F3.5): `Building…`, and the old page dimmed under it. */
 export const busy = (on: boolean) => (on ? WORDS.building : '');
-export const page = (on: boolean) => [PAGE, on && DIM];
+export const page = (on: boolean, spine?: number) => [spine ? { width: spine } : PAGE, on && DIM];
 const PAGE = { flex: 1 }; // mutate-skip: layout
 const DIM = { opacity: opacity.disabled };
 const ref = (r: string) => nameOf(r, known.story, known.rooms);

@@ -18,12 +18,12 @@ export const M = {
   cell: 64,
   w: 48,
   h: 24,
-  char: 7.2, // type.code's mono advance
-  inset: 4, // mutate-skip: uncalibrated design value
+  line: 16, // type.label's line
   min: 0.25,
   max: 3,
   step: 1.25,
   labels: 1, // labels hide below this zoom
+  read: 2, // the zoom a level opens at when it does not fit larger: three lines of a room's name, a dozen letters wide
 }; // mutate-skip: uncalibrated design value
 
 export type At = NonNullable<MapRoom['at']>;
@@ -78,12 +78,9 @@ export function edges(level: MapRoom[]) {
   return out;
 }
 
-/** A room's label at `zoom`: from zoom 1 the key clipped to its box with `…`, else none. */
-export function label(key: string, zoom: number) {
-  if (zoom < M.labels) return undefined;
-  const fits = Math.floor((M.w * zoom - 2 * M.inset) / M.char);
-  return { text: key.length <= fits ? key : `${key.slice(0, Math.max(fits - 1, 0))}…` };
-}
+/** A room's label at `zoom`: from zoom 1 its name on the lines its box holds, else none. */
+export const label = (name: string, zoom: number) =>
+  zoom < M.labels ? undefined : { text: name, lines: Math.floor((M.h * zoom) / M.line) };
 
 const clampZoom = (z: number, min: number) => Math.min(M.max, Math.max(min, z));
 const within = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -109,6 +106,13 @@ export function fit(b: Bounds, box: Box, min = M.min): View {
     x: box.w / 2 - (zoom * (b.x0 + b.x1)) / 2,
     y: box.h / 2 - (zoom * (b.y0 + b.y1)) / 2,
   };
+}
+
+/** `v` in a box resized from `was`: its rooms stay put, but `at`'s cell comes up when `box` ends above its foot. */
+export function resized(v: View, was: Box, box: Box, at?: At): View {
+  const x = v.x + (box.w - was.w) / 2;
+  const under = at ? (centre(at).y + M.cell / 2) * v.zoom + v.y - box.h : 0;
+  return { zoom: v.zoom, x, y: v.y - Math.max(0, under) };
 }
 
 /** `v` moved the least that keeps one cell of the level inside `box`. */

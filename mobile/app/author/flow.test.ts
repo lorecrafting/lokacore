@@ -50,6 +50,7 @@ const api = async (path: string): Promise<[number, any]> =>
 const started: string[] = [];
 const build = await import('./build/Build.tsx');
 const { known } = await import('./build/room.tsx');
+const { WIDE } = await import('./build/pane.tsx');
 build.place({
   place: () => ({ steps: [] }),
   here: () => 'hall',
@@ -63,7 +64,10 @@ const sheet = () => nodes(build.sheets.flow.body(stack().at(-1)!.slice('flow:'.l
 const label = (e: any) => e.props.children?.props?.children;
 const press = (name: string, n = sheet()) =>
   n.find((e) => e.type === 'Pressable' && label(e) === name).props.onPress();
-const back = () => press('Back', nodes(build.Strip({ children: 'book' })));
+const back = () =>
+  nodes(build.Strip({ children: 'book' }))
+    .find((e) => e.props?.accessibilityLabel?.startsWith('Back to '))
+    .props.onPress();
 const texts = () => sheet().flatMap((e) => (e.type === 'Text' ? [e.props.children] : []));
 // the headings and node names drawn, without the filters and the acts beside each node
 const drawn = () =>
@@ -111,10 +115,10 @@ test('a tap re-centres in place, Back steps back along the trail to the first re
 
 // Breaks: a re-centred walk opening scrolled to where the last centre's sheet was.
 test('a re-centre opens the new centre at the top', () => {
-  assert.deepEqual(swapped({ on: true, sheets: ['a', 'flow:x'], scroll: 120 }, 'flow:x y'), {
+  const at = { 'flow:x': 120 };
+  assert.deepEqual(swapped({ on: true, sheets: ['a', 'flow:x'], at }, 'flow:x y'), {
     on: true,
     sheets: ['a', 'flow:x y'],
-    scroll: 0,
   });
 });
 
@@ -157,9 +161,9 @@ test("the centre offers its file's Sheet, its person's sheet and its room's Go t
 
 // Breaks: the second hop drawn on a phone, missing when wide, on the wrong side, taking in a
 // sibling (chat also reads met_nell), or reached through a filtered node.
-test('from DOCK.at the walk adds the second hop by direction: above farewell, greet; below greet, farewell', () => {
+test('beside the page the walk adds the second hop by direction: above farewell, greet; below greet, farewell', () => {
   build.open(`flow:${R('dialogue', 'farewell')}`);
-  Object.assign(globalThis, { innerWidth: 1152 });
+  Object.assign(globalThis, { innerWidth: WIDE });
   assert.deepEqual(drawn(), [
     '2 steps away',
     'dialogue greet',
@@ -174,9 +178,9 @@ test('from DOCK.at the walk adds the second hop by direction: above farewell, gr
     'dialogue farewell',
     'dialogue chat',
   ]);
-  Object.assign(globalThis, { innerWidth: 1151 });
+  Object.assign(globalThis, { innerWidth: WIDE - 1 });
   assert.equal(drawn().includes('2 steps away'), false);
-  Object.assign(globalThis, { innerWidth: 1152 });
+  Object.assign(globalThis, { innerWidth: WIDE });
   press('Filters…');
   press('fact');
   assert.equal(drawn().includes('2 steps away'), false, 'no second hop through a hidden node');

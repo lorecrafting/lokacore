@@ -5,17 +5,17 @@
 // and wheel move the view with kernel/ts/play/map.ts's math.
 // Slice 4.3: ＋, Join…, Move…, a tap placing an unplaced room, Area…: roomedit's `ed`, one Undo each.
 import { useState } from 'react';
-import { Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import * as map from '../../../../kernel/ts/play/map.ts';
 import { M } from '../../../../kernel/ts/play/map.ts';
 import { freeKey } from '../../../../kernel/ts/play/mapedit.ts';
-import { glyph, mapKey, named, titled } from './mapcontrols.tsx';
+import { boxed, glyph, mapKey, named, titled } from './mapcontrols.tsx';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { known } from './room.tsx';
 import { ed, openNamed, refusal, run } from './roomedit.tsx';
 import { moveTo } from './roomfields.tsx';
-import { act, CONTROL, DOCK, raise, sheets } from './sheet.tsx';
+import { act, CONTROL, sheets } from './sheet.tsx';
 
 // ponytail: placeholder chrome; the designer words it (the owner writes player-facing words only).
 const WORDS = {
@@ -49,7 +49,7 @@ const WORDS = {
 type Point = { x: number; y: number };
 /** The least zoom: a cell a touch target wide, so each room's target (its cell) is one and none overlap. */
 const LEAST = size.touch / M.cell;
-const SLOP = size.touch / 4; // a tap's slop, as the sheet's Grip
+const SLOP = size.touch / 4; // a tap's slop
 let z: number | undefined; // the level stepped to; until then the map follows the current room
 let view: { v: map.View; z: number } | undefined; // and the level it shows
 const PICKED = 'loka-build-map'; // the selection, kept across the reload a structural compile brings
@@ -73,20 +73,23 @@ function level() {
   return z !== undefined && all.includes(z) ? z : map.levelOf(rooms(), hooks.here(), all[0] ?? 0);
 }
 const extent = () => map.bounds(map.onLevel(rooms(), level()));
+/** `at`'s cell in the middle of the ground, at `zoom`. */
+const centred = (at: map.At, zoom: number) => {
+  const c = map.centre(at);
+  return { zoom, x: box.w / 2 - c.x * zoom, y: box.h / 2 - c.y * zoom };
+};
 /** The level fitted with one cell round all its rooms, where any selection's ＋ handles sit; one too
- * big at LEAST is shown at it, centred on the selection, else the current room, else its middle. */
-function fitted() {
+ * big at `least` is shown at it, centred on the selection, else the current room, else its middle. */
+function fitted(least = LEAST) {
   const shown = map.onLevel(rooms(), level());
   const at = (shown.find((r) => r.key === selected) ?? shown.find((r) => r.key === hooks.here()))
     ?.at;
   const e = map.bounds(shown);
   const b = { x0: e.x0 - M.cell, y0: e.y0 - M.cell, x1: e.x1 + M.cell, y1: e.y1 + M.cell };
-  if (!at || map.fit(b, box, 0).zoom >= LEAST) return map.fit(b, box, LEAST);
-  const c = map.centre(at);
-  return { zoom: LEAST, x: box.w / 2 - c.x * LEAST, y: box.h / 2 - c.y * LEAST };
+  return !at || map.fit(b, box, 0).zoom >= least ? map.fit(b, box, least) : centred(at, least);
 }
-/** The view, fitted again when the level shown changed under it (the current room took the stairs). */
-const seen = () => (view?.z === level() ? view.v : (view = { v: fitted(), z: level() }).v);
+/** The view; a level newly shown (first, or as the current room took the stairs) opens where its names can be read. */
+const seen = () => (view?.z === level() ? view.v : (view = { v: fitted(M.read), z: level() }).v);
 const set = (v: map.View) => ((view = { v: map.keep(v, extent(), box), z: level() }), paint());
 const centre = (): Point => ({ x: box.w / 2, y: box.h / 2 });
 const zoom = (f: number, p = centre(), from = seen()) => set(map.zoomAt(from, f, p, LEAST));
@@ -172,8 +175,8 @@ function wheeled(node: HTMLElement | null) {
   grab = mode = undefined; // a mode left open ends with the sheet
 }
 
-/** The level's exits as rotated bars (MapDrawing.tsx's Line), box edge to box edge, drawn over the
- * boxes: a room between two joined rooms hides no line. */
+/** The level's exits as rotated bars (MapDrawing.tsx's Line), box edge to box edge, drawn under the
+ * boxes, which it shows through but for the name: a room between two joined rooms hides no line. */
 function lines(s: Seen, drawn: map.MapRoom[]) {
   const [hw, hh] = [(M.w / 2) * s.v.zoom, (M.h / 2) * s.v.zoom];
   return map.edges(drawn).map((e) => {
@@ -281,59 +284,36 @@ function room(s: Seen, r: map.MapRoom) {
         height: cell,
       }}
     >
-      <View
-        style={{
-          ...CENTRED,
-          width: M.w * s.v.zoom,
-          height: M.h * s.v.zoom,
-          backgroundColor: ink(marks.selected ? 'action' : 'card'),
-          borderWidth: marks.here ? size.speechBar : size.rule, // the ring is Map's
-          borderColor: ink(marks.here ? (marks.selected ? 'fg' : 'action') : 'dim'),
-        }}
-      >
-        <Text style={{ ...type.label, color: ink(marks.selected ? 'bg' : 'fg') }}>
-          {map.label(titled(r), s.v.zoom)?.text}
-        </Text>
-      </View>
+      {boxed(titled(r), s.v.zoom, marks)}
     </Pressable>
   );
 }
 
 type Layout = { nativeEvent: { layout: { width: number; height: number } } };
+/** The ground's new size keeps the rooms where they are, but brings a selection the bar now covers back above it. */
 const resized = ({ nativeEvent: { layout: l } }: Layout) => {
-  const [w, h] = [l.width - 2 * size.rule, l.height - 2 * size.rule]; // the map draws inside the rule
+  const [w, h] = [l.width, l.height - size.rule]; // the map draws under the rule
   if (w === box.w && h === box.h) return;
-  box = { w, h };
-  view = undefined; // seen() fits once the level has rooms
-  paint();
-};
-/** A sheet's height over the ground: Back, the title and the controls; a phone's top rule and grip too. */
-const DOCKED = size.touch + type.control.lineHeight + size.touch;
-const CHROME = size.rule + size.touch + DOCKED;
-const STRIP = size.touch + size.rule; // Build.tsx's strip at one row, until the Book's row is measured
-/** Measured on a phone, as each wraps: the Book's row under Build's strip, whose half the sheet
- * is, and the selection bar under the ground (its rule, gap, words and acts at one row first). */
-const tall = { book: 0, bar: size.rule + space.sm + type.label.lineHeight + size.touch };
-export const measured = (part: keyof typeof tall) => (e: Layout) => {
-  if (e.nativeEvent.layout.height === tall[part]) return;
-  tall[part] = e.nativeEvent.layout.height;
+  const next = { w, h };
+  const at = chosen()?.at;
+  const { z = 0, v } = (box.w && view) || {}; // none: seen() fits once the level has rooms
+  view = v && { z, v: map.resized(v, box, next, at?.z === z ? at : undefined) };
+  box = next;
   paint();
 };
 const GROUND = {
-  aspectRatio: 1, // mutate-skip: layout, a square ground (capped by the height it has)
+  flexGrow: 1, // all the height the pane has left
+  flexBasis: size.column / 3, // mutate-skip: layout; its least, the rest scrolls
   overflow: 'hidden',
-  borderWidth: size.rule,
+  borderTopWidth: size.rule,
   borderColor: ink('line'),
   touchAction: 'none', // the page neither scrolls nor zooms under a drag or pinch
 } as object;
 
-/** The level's exits and rooms, once the ground has a size. A component: a gesture redraws only it.
- * It is never so tall that the selection bar falls below the sheet: half or full height on a phone,
- * the window's height docked. */
+/** The level's exits and rooms, once the ground has a size. A component: a gesture redraws only it. */
 function Drawing({ drawn }: { drawn: map.MapRoom[] }) {
   const [, bump] = useState(0); // mutate-skip: any start value redraws the same
   paint = () => bump((n) => n + 1);
-  const window = useWindowDimensions();
   const s: Seen | undefined =
     box.w && drawn.length
       ? { v: seen(), here: hooks.here(), at: new Map(drawn.map((r) => [r.key, r.at!])) }
@@ -346,16 +326,10 @@ function Drawing({ drawn }: { drawn: map.MapRoom[] }) {
       onPointerMove={move as never}
       onPointerUp={lift as never}
       onPointerCancel={((e: Pe) => lift(e, true)) as never}
-      style={{
-        ...GROUND,
-        maxHeight:
-          (window.width >= DOCK.at
-            ? (tall.book || window.height - STRIP) - DOCKED
-            : (tall.book || window.height - STRIP) * (raise.on ? 1 : 0.5) - CHROME) - tall.bar,
-      }}
+      style={GROUND}
     >
-      {s && drawn.map((r) => room(s, r))}
       {s && lines(s, drawn)}
+      {s && drawn.map((r) => room(s, r))}
       {s && plusses(s)}
     </View>
   );
@@ -367,7 +341,7 @@ const row = {
   flexWrap: 'wrap',
   alignItems: 'center',
   gap: space.md,
-  paddingHorizontal: space.md,
+  paddingHorizontal: space.page,
 } as const;
 const BAR = {
   borderTopWidth: size.rule,
@@ -384,10 +358,10 @@ function bar(r: map.MapRoom | undefined) {
         : WORDS.selected;
   const free = r ? map.grows(r, rooms()).filter((dir) => map.STEP[dir]![2]) : [];
   return (
-    <View key="bar" style={BAR} onLayout={measured('bar')}>
+    <View key="bar" style={BAR}>
       <Text
         aria-live="polite"
-        style={{ ...type.label, color: ink('fg'), paddingHorizontal: space.md }}
+        style={{ ...type.label, color: ink('fg'), paddingHorizontal: space.page }}
       >
         {words(r ? titled(r) : selected!)}
       </Text>
@@ -407,17 +381,12 @@ function bar(r: map.MapRoom | undefined) {
     </View>
   );
 }
-function body() {
-  if (rooms().some((r) => r.key === born)) born = undefined;
-  if (selected && selected !== born && rooms().length && !rooms().some((r) => r.key === selected))
-    selected = undefined; // renamed or deleted
-  localStorage.setItem(PICKED, selected ?? '');
-  const unplaced = rooms().filter((r) => !r.at);
+/** Its levels and zoom, on the title's row, the name of the one held or pointed at beside them. */
+function controls() {
   const all = map.levels(rooms());
   const at = all.indexOf(level());
-  return [
-    refusal(),
-    <View key="controls" style={{ ...row, justifyContent: 'flex-end' }}>
+  return (
+    <View style={TOOLS}>
       {named()}
       {all.length > 1 && [
         glyph(WORDS.up, redraw, at < all.length - 1 ? () => step(1) : undefined),
@@ -426,7 +395,18 @@ function body() {
       {glyph(WORDS.out, redraw, () => zoom(1 / M.step))}
       {glyph(WORDS.in, redraw, () => zoom(M.step))}
       {glyph(WORDS.fit, redraw, fit)}
-    </View>,
+    </View>
+  );
+}
+const TOOLS = { flex: 1, flexDirection: 'row', alignItems: 'center' } as const; // mutate-skip: layout
+function body() {
+  if (rooms().some((r) => r.key === born)) born = undefined;
+  if (selected && selected !== born && rooms().length && !rooms().some((r) => r.key === selected))
+    selected = undefined; // renamed or deleted
+  localStorage.setItem(PICKED, selected ?? '');
+  const unplaced = rooms().filter((r) => !r.at);
+  return [
+    refusal(),
     <Drawing key="ground" drawn={map.onLevel(rooms(), level())} />,
     selected ? bar(chosen()) : null,
     unplaced.length ? (
@@ -443,7 +423,7 @@ function body() {
 /** Registers the map sheet; Build.tsx hands in Go there (start in the room) and the Book's room. */
 export function mapSheet(given: typeof hooks) {
   hooks = given;
-  sheets.map = { title: () => WORDS.title(level()), body };
+  sheets.map = { title: () => WORDS.title(level()), body, bleeds: true, controls };
 }
 
 export { WORDS as MAP };

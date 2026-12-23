@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
 const { story, known } = await import('./build/room.tsx');
-const { sheets, raise } = await import('./build/sheet.tsx');
+const { sheets } = await import('./build/sheet.tsx');
 Object.assign(globalThis, { localStorage: { getItem: () => null, setItem() {} } }); // Build's Undo chip
 const { hear } = await import('./build/Build.tsx'); // the app's registration of the def: and contents sheets
 const { WORDS } = await import('./build/form.tsx');
@@ -525,15 +525,9 @@ test('a cartridge entry with 11 rooms: room_1 then a press on room_12 writes onl
   const more = () => g.s.shown().filter((x) => /^\+\d+ more$/.test(words(x))).length;
   const first = ['r1', 'room_1', 'room_12', 'room_2', 'room_3', 'room_4']; // the first six by name
   assert.deepEqual([shown(), more()], [first, 1]); // before a keystroke
-  let raised = 0;
   const scrolled: unknown[] = [];
-  raise.full = () => raised++;
   g.input().props.onFocus({ target: { scrollIntoView: (o: unknown) => scrolled.push(o) } });
-  assert.deepEqual(
-    [raised, scrolled],
-    [1, [{ block: 'start' }]],
-    'focus raises the sheet, the field to its top',
-  );
+  assert.deepEqual(scrolled, [{ block: 'start' }], 'focus brings the field to the top');
   sent();
   await g.typed('room_1', false);
   assert.deepEqual([shown(), more()], [['room_1', 'room_12'], 0]);
