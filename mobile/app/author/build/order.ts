@@ -107,7 +107,11 @@ export const caption = (path: Step[], value?: unknown) =>
       ? 'Description'
       : (typeof path.at(-1) === 'number' && head(value)) || String(path.at(-1));
 // lists whose field names no one thing
-const ONE: Record<string, string> = { applies: 'status', affects: 'bonus', immune: 'immunity' };
+const ONE: Record<string, string> = {
+  ...{ applies: 'status', affects: 'bonus', immune: 'immunity' },
+  ...{ name_variants: 'other name', description_variants: 'other description' },
+  room_line_variants: 'other line in the room',
+};
 /** A list's one element named from the list's field: `steps` a step, `allies` an ally, `passes` a pass. */
 export const singular = (path: Step[], keyed?: true) => {
   const k = path.at(-1);

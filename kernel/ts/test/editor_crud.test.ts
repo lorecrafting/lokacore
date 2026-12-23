@@ -234,6 +234,43 @@ test('every field a card draws takes its add-menu value through /change and comp
   for (const f of ['items.readable', 'rooms.dark']) assert.ok(posted.has(f), `${f} never sent`);
 });
 
+// Breaks (review of #945): a part an item starts with (Add… on its page) that names the wrong kind of thing, or that the
+// compiler refuses until the author does more: a food that does nothing, a vessel of 1 of no liquid.
+test('every part an item can start with compiles as it is added', async () => {
+  reds.length = 0;
+  const src = join(dir, 'parts');
+  cpSync(pristine, src, { recursive: true });
+  at = scratch(src);
+  try {
+    for (const k of ['items', 'skills', 'bleeds', 'attributes', 'statuses', 'liquids'])
+      assert.equal(await make(k), undefined);
+    const first = (kind: string) => at.made.get(kind === 'status' ? 'statuses' : `${kind}s`)?.key;
+    const cart = JSON.parse(read('cartridge.json'));
+    Object.assign(cart.requires.capabilities, { equipment: 1 }); // a slot's
+    writeFileSync(join(src, 'cartridge.json'), JSON.stringify(cart));
+    const caps = cart.requires.capabilities;
+    const { file } = at.made.get('items')!;
+    const plain = JSON.parse(read(file));
+    const needs = {
+      weapon: { slot: 'wield' },
+      affects: { slot: 'neck' },
+      bandage: {},
+      edible: {},
+      vessel: { mass_grams: 100 },
+    };
+    for (const [f, base] of Object.entries(needs)) {
+      const doc = { ...plain, ...base };
+      assert.deepEqual(allowed('items', [f], caps, doc, {}), [f]);
+      const whole = added(doc, f, defs, definitionOf(defs, 'items', doc), 0, {}, [], first);
+      writeFileSync(join(src, file), JSON.stringify(whole));
+      compiles(f);
+    }
+  } finally {
+    at = shared;
+  }
+  assert.deepEqual(reds, []);
+});
+
 test('a definition another names is refused, then every one deletes through /delete and compiles', async () => {
   reds.length = 0; // each test reports its own
   // Breaks: /delete leaving a dangling reference (users() skipped), or not removing the file or row;

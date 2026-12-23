@@ -20,8 +20,9 @@ const VARIANTS: Row = [
 ];
 /** What one hit of attack `a` takes. */
 const damage = (a: unknown) => {
-  const { damage_min: min, damage_max: max } = (a ?? {}) as Record<string, number>; // half written
-  return `${[...new Set([min ?? '…', max ?? '…'])].join(' to ')} damage`;
+  const { damage_min: min, damage_max: max, chance } = (a ?? {}) as Record<string, number>; // half written
+  const never = chance === 0 ? ', never hits' : ''; // as a new one starts
+  return `${[...new Set([min ?? '…', max ?? '…'])].join(' to ')} damage${never}`;
 };
 /** A fight in short: how much they can take, and what one hit takes. */
 function fight(d: Def) {

@@ -36,6 +36,7 @@ const NAMED = {
 };
 let source: Record<string, unknown>;
 let made: string[]; // what else the world holds
+let pools: object; // its resources.json's
 let writes: { path: unknown[]; value?: unknown }[][] = [];
 const settle = () => new Promise((r) => setTimeout(r, 5));
 const api = async (path: string, sent?: any): Promise<[number, any]> => {
@@ -48,7 +49,14 @@ const api = async (path: string, sent?: any): Promise<[number, any]> => {
     requires: { capabilities: Object.fromEntries(caps.map((c) => [c, 1])) },
     world: { combat: { narration: { block: 'x' } } },
   };
-  const doc = file === FILE ? source : file === 'cartridge.json' ? cart : {};
+  const doc =
+    file === FILE
+      ? source
+      : file === 'cartridge.json'
+        ? cart
+        : file === 'resources.json'
+          ? { resources: pools }
+          : {};
   const kind = file === FILE ? 'items' : file.replace('.json', '');
   return [200, { bytes: JSON.stringify(doc), sha256: 'S', kind }];
 };
@@ -58,6 +66,7 @@ beforeEach(() => {
   opened.clear();
   source = structuredClone(NAMED);
   made = [];
+  pools = {};
 });
 /** The pie's page, `more` written in it and compiled. */
 async function page(more: object = {}, compiled: object = more) {
@@ -110,25 +119,42 @@ test('every field an item can have has a place on the page and a name', () => {
   const all = Object.keys(defs['source.ItemDefinition'].properties);
   assert.deepEqual([...placed, ...own].sort(), all.sort());
   assert.deepEqual(placed.filter((k) => !ownCaption('items', [k])), []); // prettier-ignore
+  // and every field inside one, but those a condition, a shop, a map of rooms or a step draws in its own words
+  const inside = (node: any, path: string[], seen: string[]): string[] => {
+    const name = node?.$ref?.split('/').at(-1);
+    if (name && (seen.includes(name) || /Policy|TextKey|Step/.test(name))) return [];
+    if (node?.properties?.cartridge_id) return []; // a reference is picked by name
+    if (name) return inside(defs[name], path, [...seen, name]);
+    const [parts, fields] = [[node?.items, ...(node?.oneOf ?? node?.anyOf ?? [])], node?.properties ?? {}]; // prettier-ignore
+    return [
+      ...parts.filter(Boolean).flatMap((p: any) => inside(p, path, seen)),
+      ...Object.keys(fields).flatMap((k) => [[...path, k].join('.'), ...inside(fields[k], [...path, k], seen)]), // prettier-ignore
+    ];
+  };
+  const deep = placed.flatMap((k) => inside(defs['source.ItemDefinition'].properties[k], [k], []));
+  assert.deepEqual([...new Set(deep)].filter((k) => !ownCaption('items', k.split('.'))), []); // prettier-ignore
 });
 
-// Breaks: a line not saying the one thing worth knowing at a glance, or saying it wrongly.
+// Breaks: a line not saying the one thing worth knowing at a glance, or saying it wrongly: a new weapon, that never hits.
 test('each line says what the item is, and how much', () => {
   const lines = (d: object) => partsOf('item', PIE, d as never).map((p) => p.line);
   assert.deepEqual(lines({}), ['Other text', 'Weight and tags']);
   assert.deepEqual(
     lines({
-      ...{ slot: 'wield', weapon: { attack: { damage_min: 1, damage_max: 3 } } },
+      ...{ slot: 'wield', weapon: { attack: { damage_min: 1, damage_max: 3, chance: 50 } } },
       ...{ fuel: { kind: 'supply' }, container: true, capacity: 1 },
       ...{ mass_grams: 0, tags: ['hot'], name_variants: [{}, {}] },
     }),
     ['Equipment: held to fight', 'Weapon: 1 to 3 damage', 'Light: refills one', 'Container: 1 item at most', 'Other text: 2 variants', 'Weight and tags: 0 g, 1 tag'], // prettier-ignore
   );
+  const fresh = lines({ weapon: { attack: { chance: 0, damage_min: 1, damage_max: 1 } } });
+  assert.ok(fresh.includes('Weapon: 1 damage, never hits'), fresh.join());
 });
 
 // Breaks: Add… offering what the item is already, or a field that goes only with another; a pick not written, or not
 // opening its part.
 test('Add… names what the item is not yet; a pick makes it so and opens there', async () => {
+  made = ['w@1:status/rested'];
   const p = await page({ readable: { label: 'x', text: 'y' } });
   assert.ok(!p.labels().includes('Food'));
   await p.press('Add…');
@@ -191,6 +217,34 @@ test('a weapon starts whole, with a skill the world has; with none it says to ma
   await p.press('Weapon');
   const [{ path, value }] = writes[0]! as { path: unknown[]; value: any }[];
   assert.deepEqual([path, value.skill, typeof value.attack.damage_max], [['weapon'], 'swords', 'number']); // prettier-ignore
+  writes = [];
+  made = ['w@1:skill/axes', 'w@1:skill/swords'];
+  source = structuredClone(NAMED);
+  opened.clear();
+  p = await page({ slot: 'wield' });
+  await p.press('Add…');
+  await p.press('Weapon');
+  assert.equal((writes[0]![0]!.value as any).skill, 'axes', 'the first it has');
+});
+
+// Breaks (review of #945): a food that does nothing, which never compiles, or one restoring a pool that does not come back
+// with rest; nothing to give it, and the page not saying so.
+test('a food starts with something it does', async () => {
+  const food = async () => {
+    [source, writes] = [structuredClone(NAMED), []];
+    opened.clear();
+    const p = await page();
+    await p.press('Add…');
+    const label = p.labels().find((l) => l.startsWith('Food'))!;
+    if (label === 'Food') await p.press('Food');
+    const { label: _, narration: __, ...does } = (writes[0]?.[0]?.value ?? {}) as any;
+    return [label, does];
+  };
+  assert.deepEqual(await food(), ['Foodmake an effect first, for it to give', {}]);
+  made = ['w@1:status/rested'];
+  assert.deepEqual(await food(), ['Food', { applies: [{ status: 'rested' }] }]);
+  pools = { mv: { regen: { by_position: { standing: 18 } } } };
+  assert.deepEqual(await food(), ['Food', { resource: 'mv', amount: 1 }]);
 });
 
 // Breaks (review of slice 11): what waits offered to one that has it from its parent, or a thing that can never take it.
@@ -227,6 +281,14 @@ test('a part stands while it is written or still to be filled, whatever compiles
   const before = removes();
   await p.press('＋ Add identified if');
   assert.equal(removes(), before + 1, 'its own');
+});
+
+// Breaks (review of #945): an item that extends another not showing what its parent gives it, or its own over it.
+test("an item that extends another shows its parent's parts too", async () => {
+  const parent = { mass_grams: 40, container: true, capacity: 3 };
+  const p = await page({ extends: 'box', capacity: 5 }, { ...parent, capacity: 5 });
+  assert.ok(p.labels().includes('Container: 5 items at most'), p.labels().join('|'));
+  assert.ok(p.labels().includes('Weight and tags: 40 g'), p.labels().join('|'));
 });
 
 // Breaks (review of slice 11): what cannot be given away read as what can.

@@ -80,6 +80,14 @@ export const SEEDS: Record<string, Seed> = {
       ...{ effect: first('bleed'), skill: first('skill') },
       ...{ action: 'bandage', narration: t() }, // bleed.ex valid_item?
     },
+  // it does something: it restores mv, where standing does too (food.ex effect?, restores?), else it gives a status
+  'source.ItemDefinition.edible': (_, __, resources, ___, ____, _____, first) => {
+    const regen = resources.mv?.regen as { by_position?: { standing?: number } } | null;
+    const does = regen?.by_position?.standing
+      ? { resource: 'mv', amount: 1 }
+      : first('status') && { applies: [{ status: first('status') }] };
+    return does && { label: t(), narration: t(), ...does };
+  },
   'source.ItemDefinition.affects': (_, __, ___, ____, _____, ______, first) =>
     first('attribute') && [{ attribute: first('attribute'), modifier: 1 }],
   // empty: no kind goes with none of it (liquids.ex vessel)
@@ -156,7 +164,7 @@ export function added(
   defs: Record<string, Obj>,
   def: string,
   held = 0, // the items the definition holds: a capacity's least value
-  resources: Record<string, Obj> = {}, // resources.json's: a shop's resource
+  resources: Record<string, Obj> = {}, // resources.json's: a shop's resource, a food's
   items: string[] = [], // the items the NPC holds (`stock`): a shop's offer
   first: First = () => undefined,
 ): Obj | undefined {
@@ -164,7 +172,7 @@ export function added(
   const node = (defs[def]?.properties as Record<string, Obj> | undefined)?.[f]; // abstract fields only reveal
   const seed = SEEDS[`${def.replace(/^partial\./, '')}.${f}`];
   const value =
-    node && (seed?.(doc, held, resources, node, defs, items, first) ?? minimal(node, defs));
+    node && (seed ? seed(doc, held, resources, node, defs, items, first) : minimal(node, defs));
   if (value === undefined) return undefined;
   return f === 'shop' ? funded({ ...doc, [f]: value }, resources) : { ...doc, [f]: value }; // only a new shop brings a start
 }

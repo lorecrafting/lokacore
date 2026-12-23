@@ -58,6 +58,15 @@ test('a field waits for the field it needs; a seeded one carries every key the c
     held.map((d) => pass('items', 'capacity', d)),
     [false, true, false],
   );
+  // a template holds nothing and is worn by no one (death.ex `template`); nothing eaten burns (food.ex valid?)
+  const at = { location: { in: 'template' } };
+  for (const [f, caps] of [['container', {}], ['slot', { equipment: 1 }], ['barrier', {}]] as const)
+    assert.deepEqual([pass('items', f, { container: true }, caps), pass('items', f, { ...at, container: true }, caps)], [true, false], f); // prettier-ignore
+  const caps = { light: 1 };
+  assert.deepEqual([pass('items', 'fuel', {}, caps), pass('items', 'fuel', { edible: {} }, caps)], [true, false]); // prettier-ignore
+  // what an extending item's parent may have is left to the compiler (review of #945)
+  for (const [f, caps] of [['barrier', {}], ['identified', { policy: 1 }], ['vessel', { liquid: 1 }]] as const) // prettier-ignore
+    assert.deepEqual([pass('items', f, {}, caps), pass('items', f, { extends: 'x' }, caps)], [false, true], f); // prettier-ignore
   const t = { prose: '~' };
   const narrated = { combat: { narration: { block: t } } };
   assert.deepEqual(
