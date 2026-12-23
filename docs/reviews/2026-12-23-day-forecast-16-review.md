@@ -1,8 +1,8 @@
 # loka-hcnlh.184.16: Day forecast, independent review
 
-- PR #942, branch `builder/day-16`, reviewed at `7565b4e9b3081aa88aee43cdaa6bd3e91162bc9e`.
+- PR #942, branch `builder/day-16`, first reviewed at `7565b4e9b3081aa88aee43cdaa6bd3e91162bc9e`, re-checked at `de05ac36006eafce9e621887fba8e7ad872ae5e7`.
 - Governing: [build-open-page.md](../design/build-open-page.md) (Day forecast), [book-ui.md](../system/book-ui.md) (Day forecast), [builder-words.md](../design/builder-words.md) (ruling 9), `mobile/authority/local-story/elapsed.ts`.
-- CI at this head: `ci`, `book-e2e` and `graph-diff` green.
+- CI at the first head: `ci`, `book-e2e` and `graph-diff` green.
 
 ## Must be true
 
@@ -12,7 +12,7 @@
 4. No line states something false, shows `~` or shows a raw key.
 5. Other places where `act` is drawn look as before.
 
-2, 3 and 5 hold as far as checked below. 1 holds but for the order of told lines within one hour (N3). 4 does not: `~` is shown (S1).
+At the first head 2, 3 and 5 hold as far as checked below. 1 holds but for the order of told lines within one hour (N3). 4 does not: `~` is shown (S1).
 
 ## Findings
 
@@ -36,7 +36,20 @@
 - Ten planted breaks, each run against the test file of its own module and reverted. Seven were caught: hidden told as leaving, the moved check skipped, cues repeated, one jump in place of hourly steps, the press stopping after one hour, no cache, the no-clock guard dropped. Three were not: B1, S1's, and `advance` without its refusal check, which changes nothing seen because the clock check also returns.
 - Names: people merge into one line only when they share one text key, so two different people of the same written name are not merged.
 - `act.tsx` `maxWidth`: callers in wrapping rows, plain rows and the strip read; none looks worse for it. Not seen in a browser.
-- `bin/check_as_never.sh` passes; both day test files pass at this head.
+- `bin/check_as_never.sh` passes; both day test files pass at the first head.
 - Not checked: the browser suites locally (hosted CI ran them), screenshots, and the PR's timing claim (about 100 ms typical, 240 ms at worst). My own figures were higher (showcase median 419 ms, worst 1608 ms) but taken on a heavily loaded machine, so they neither confirm nor refute it.
 
-Verdict: **CHANGES REQUIRED**
+First verdict: changes required (B1, S1).
+
+## Re-check at `de05ac360`
+
+The fix commit only, and what it touches.
+
+- **B1 fixed.** `kernel/ts/test/day.test.ts:80-81` expects the last change of a day read at 8:00 to be the next 8:00. A 23 hour day turns the file red, and so does a 25 hour one.
+- **S1 fixed.** `mobile/app/author/build/day.tsx`: an unwritten name shows its key, or `unwritten` for a thing with no page; in the room's words, a cue or a told line each `~` becomes `unwritten`. `warden_gate` with Tam's name unwritten, drawn again, now reads `tam: leaves for mill` and `tam: comes in`. Each guard taken out alone turns `mobile/app/author/day.test.ts` red.
+- **N1, N2, N3 fixed.** Both doc lines and the comment now say what the code does.
+- Looked for and not found: a `~` by another way (the room someone leaves for takes its name from lists that leave `~` out, then falls back to the key); a sample world whose written words hold a `~` in mid-line, which `cut` would now replace.
+- Four planted breaks, all caught and reverted; both day test files pass unbroken. No new findings.
+- CI at this head when read: `graph-diff` green; `ci` and `book-e2e` still running. The merge waits for both.
+
+Verdict: **APPROVE**
