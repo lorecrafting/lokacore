@@ -11,6 +11,7 @@ import REGISTRY from '../../../../kernel/ts/play/registry.json' with { type: 'js
 import { choices } from './choices.tsx';
 import { combat } from './combat.tsx';
 import { cutscene } from './cutscene.tsx';
+import './first.tsx'; // sets known.first
 import { block, field, WORDS } from './form.tsx';
 import { runs, type Block, type Mechanics, type Obj, type Ops, type Write } from './formwrite.ts';
 import { afterFields } from './homes.tsx';
@@ -27,7 +28,7 @@ import { refs, world } from './world.tsx';
 type Got = { doc: unknown; was: string; kind: string; defs: Defs; root: Record<string, unknown> };
 const got = new Map<string, Got>(); // each file with its schema, as last read
 const fresh = new Set<string>(); // the files read under the latest /story
-const missed = new Set<string>(); // the files a read failed for; one read since is in `got`
+export const missed = new Set<string>(); // the files a read failed for; one read since is in `got`
 let of: unknown; // that /story: a new one reads each file again, showing the old until then
 type Cart = Parameters<typeof turnOn>[2] & { calendar?: { hours_per_day?: number } }; // mutate-skip: a type, erased at run time
 let cart: { doc: Cart; was: string } | undefined; // cartridge.json as last read: its capabilities gate Add…'s Mechanics
@@ -205,14 +206,14 @@ function npcSeed(
 }
 
 /** A text key's words and the file to write them in; none while text.json is unread. */
-const textWords = (key: string) => {
+export const textWords = (key: string) => {
   const text = load('text.json');
   const w = (text?.doc as Obj | undefined)?.[key] ?? '~'; // a key text.json lacks: its words are still to write
   return text && { at: atOf('text.json', text), words: String(w) };
 };
 
 /** The form's state for `file` as read (`g`): its seeds, mechanics, claims, gate and pairs. */
-function atOf(file: string, g: Got) {
+export function atOf(file: string, g: Got) {
   const def = definitionOf(g.defs, g.kind, g.doc);
   const doc = g.doc as Record<string, unknown>;
   const npc = def.endsWith('NpcDefinition'); // only an NPC has a shop, paid in a resource
@@ -241,34 +242,6 @@ function atOf(file: string, g: Got) {
   };
 }
 
-/** A Room, Person or Item sheet's first fields (audit F4.1): its file's name and description, as its
- * Fields sheet draws them; none when they are not its own (an area bundle) or it cannot be read. Undefined
- * while it is read: the sheet draws no rows yet, as the fields would push them from under a finger (loka-4ndk5).
- * A file that extends another shows only those it writes: an absent one is its parent's. `fields`: those of
- * one of its parts instead (parts.ts); `empty` are drawn though it has none (a condition: `Always`). A text key shows its words, written in text.json; Fields shows the key. */
-function firstFields(file: string, fields = ['name', 'description'], spot = '', empty = ['']) {
-  const g = load(file);
-  const text = load('text.json');
-  if ((!g && !missed.has(file)) || (!text && !missed.has('text.json'))) return undefined;
-  const def = g?.defs[definitionOf(g.defs, g.kind, g.doc)];
-  const props = def?.properties as Record<string, Obj> | undefined;
-  if (!g || !props) return [];
-  const [doc, need] = [g.doc as Obj, (def?.required ?? []) as string[]];
-  const at = { ...atOf(file, g), words: textWords, spot };
-  return fields
-    .filter((k) => Object.hasOwn(props, k))
-    .filter((k) => Object.hasOwn(doc, k) || need.includes(k) || empty.includes(k))
-    .map((k) =>
-      (at.claim?.(k) ?? block)(
-        at,
-        [k],
-        props[k],
-        doc[k],
-        !need.includes(k) && doc[k] !== undefined,
-      ),
-    );
-}
-
 function body(file: string) {
   if (file.endsWith('.scene')) return [refusal(), lines(file)]; // no JSON: its lines (scene.tsx)
   const g = load(file);
@@ -292,7 +265,6 @@ function rootOf(g: Got): Obj {
   return s?.as === 'object' ? { type: 'object', properties: s.props } : g.root;
 }
 
-known.first = firstFields;
 sheets.def = {
   title: (file) => fileName(file, known.files, known.story, known.rooms),
   body: (file) => [inspected(file), body(file)],

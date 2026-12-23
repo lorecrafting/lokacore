@@ -1183,7 +1183,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     then `Action:`, `Spawns:`, `Restock:`, `Transport:` and `Detail:` lines. More than five fold under `All N`. A line opens
     the one file its thing is written in; one a behaviour brought is dim and ends `· from <behaviour>`. `Add rule` makes a
     rule that waits for someone to enter this room and `Add action` an action here, both in the room's area, unwritten, and
-    open it. Any other thing's own page, and a door's, quest's, status's or fact's `def:` sheet, lists its own rules the same way
+    open it. Any other thing's own page, and a door's, status's or fact's `def:` sheet, lists its own rules the same way
     under `Rules`, and what restocks it: under `Restock` on its own page, as `Restock:` lines there on a sheet. A rule that changes the game and tells the player nothing says so on its sheet, with `Quiet`, which marks it as meant.
   - **An area's page** (`area.tsx`; slice 7). Its rooms, its rules (one of every room listed once), its people, items and
     quests; names stand beside each other, folded past twelve. Its `Add rule` makes a rule that every room of the area runs.
@@ -1245,6 +1245,23 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     it in [brackets]` (the compiler would only warn, TOUCH_LINK_MISSING; loka-hcnlh.138).
     One its own file places also offers `Remove placement` (6.3a; removes where it starts). Last on the page: for a person
     `＋ Add conversation` and, with no shop, `＋ Add shop`; `Fields` (its `def:` sheet); the Delete foot.
+  - **A quest's own page** (`quest.tsx`, `questwalk.tsx`, `questjournal.tsx`; slice 9). Every list, link and `New quests` opens
+    it; its plain form is under `Fields`, and one kept in its area's one file has only that. At its head, one line says how
+    it stands in the playtest: its state, the time left and, not started, where the person who offers it is, with `Go there`. Then its `Name`, and
+    `Walkthrough`, shut until pressed: who or what starts it, what names it `While it runs`, its goal, each ending and failure
+    with what brings it, and `What follows`, each line opening its home, the part the playtest stands at marked; past ten
+    lines every other part folds to its first. Then five parts under their names, in the order a player lives them: `Start`
+    (the answers and rules that start it, its offer), `Goal`, `Endings` and `Failure` (each ending by name with the answer,
+    rule, action or scene that brings it; the time limit), and `Journal`: its five entries, hints, other words and the words for
+    one ending each under the entry they belong to. Last, `What follows`: the rules that answer it. An Add stands only where the
+    file can take one, and starts as one that compiles: an offer by the first person on the page's room, else the first its
+    file may name; a limit of a day. An ending is typed by name, and makes a rule that brings it while the quest runs and its goal is met (the
+    engine refuses one whose goal is not, with the player's move), when someone enters the page's room (else one of the quest's area),
+    and opens it to be changed. A rule that starts it and one that ends or fails it never begin on the same room: the engine
+    refuses the move that would do both. With no other room, it says to add one; a patrol, an expedition and a swap end themselves, so have no such Add. A part the quest it extends writes is
+    said to be there, with no Add. A quest not in the game yet says so, over its fields. Whoever offers a
+    quest has it under `Quests offered`, a room under `Rules and actions here`, and a conversation that starts or ends one
+    has `Quest: <name>` on its open line.
   - **Contents (minimal).** While Build is on the strip carries a button `Project` before
     `Checks`; it opens the Project panel sheet, or closes it when that is the top sheet. One row per
     kind a starter exists for, each with `New <kind>`, under its group's dim heading: `Places`,
@@ -1252,10 +1269,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     world has no file of yet sits folded under one act, `More kinds (n)`, which opens them in their
     groups' order and becomes `Fewer kinds`; a group with nothing shown has no heading. A kind whose key is the author's (text,
     behaviours) has a field named by the kind before it, and New with it empty does nothing. New
-    makes the kind's starter under a free key (or the typed one); a person or item opens its
-    sheet, any other kind opens the `def:<file>` sheet of the file it wrote (its own, else the one it
+    makes the kind's starter under a free key (or the typed one); a person, item or quest opens its
+    own page, any other kind opens the `def:<file>` sheet of the file it wrote (its own, else the one it
     changed). Under it, the things of that kind the latest story names, by name (two in the same words, with
-    their keys); more than eight stand shut under `All <n> <kind>`, and stay as left over a reload; a press opens the thing's `def:<file>` sheet on top. A place stands on a row of its own, with
+    their keys); more than eight stand shut under `All <n> <kind>`, and stay as left over a reload; a press opens the thing's `def:<file>` sheet on top, a quest's own page. A place stands on a row of its own, with
     `Go there` (6.3a; read aloud with the place's name), which plays from that room.
   - **Story (5.4b, [builder mode §4.8](../rnd/in-game-builder-mode-2026-11-19.md#48-the-story-on-a-phone)).**
     The Project panel sheet has four tabs, `Contents`, `Story`, `World` (6.1a) and `Recent`; the open tab is marked selected. Checks is the strip's, not a tab (audit F2.5). Story

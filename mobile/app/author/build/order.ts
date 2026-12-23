@@ -85,6 +85,93 @@ export const TALK: Record<string, string> = {
   quest: 'Settles a quest',
 };
 
+/** A quest's fields' captions, by the names on the way to each (a list's places left out). */
+const QUEST: Record<string, string> = {
+  name: 'Name',
+  offer: 'Offered by',
+  'offer.label': 'Words the player presses',
+  'offer.target': 'Who or what offers it',
+  'offer.target.npc': 'Person',
+  'offer.target.room': 'Room',
+  'offer.target.detail': 'Thing there',
+  'offer.policy': 'Only if',
+  objective: 'Goal',
+  'objective.policy': 'What must be true',
+  'objective.item_acquired': 'Item to get',
+  deadline: 'Time limit',
+  'deadline.after': 'Runs out after (seconds of game time)',
+  'deadline.at': 'Runs out at (seconds of game time)',
+  'deadline.outcome': 'Ends as',
+  repeatable: 'Repeatable',
+  patrol: 'Patrol',
+  'patrol.npc': 'Who leads',
+  'patrol.route': 'Rooms in order',
+  'patrol.initial_cursor': 'Starts at room (the first is 0)',
+  'patrol.checkpoints': 'Marks',
+  'patrol.required': 'Marks needed',
+  'patrol.trust_fact': 'Fact set when it is done',
+  'patrol.narration': 'Words when it is done',
+  expedition: 'Expedition',
+  'expedition.route': 'Steps in order',
+  'expedition.route.from': 'From',
+  'expedition.route.direction': 'Exit',
+  'expedition.route.to': 'To',
+  'expedition.footprint': 'Rooms they may stay in',
+  'expedition.start_room': 'Room it starts in',
+  'expedition.start_detail': 'Thing there that starts it',
+  'expedition.shelter_room': 'Room with shelter',
+  'expedition.shelter_detail': 'Thing there that shelters',
+  'expedition.actions': 'Actions',
+  'expedition.actions.start': 'Action that starts it',
+  'expedition.actions.restart': 'Action that starts it again',
+  'expedition.actions.shelter': 'Action that takes shelter',
+  'expedition.population': 'Spawn that hunts them',
+  'expedition.survived_fact': 'Fact set when it is done',
+  'expedition.faction': 'Standing fact',
+  'expedition.faction_delta': 'Change to it when done',
+  'expedition.narration': 'Words as it goes',
+  'expedition.narration.start': 'As it starts',
+  'expedition.narration.restart': 'As it starts again',
+  'expedition.narration.shelter': 'As they take shelter',
+  'expedition.narration.completed': 'As it is done',
+  'expedition.narration.failed': 'As it fails',
+  exchange: 'Swaps items',
+  'exchange.npc': 'Who swaps',
+  'exchange.outgoing': 'Items the player gives',
+  'exchange.incoming': 'Items the player gets',
+  'exchange.quantity': 'Items each way in one swap',
+  'exchange.contribution': 'Fact that adds up the standing gained',
+  'exchange.faction': 'Standing fact',
+  'exchange.increment': 'Added to standing for each swap',
+  journal: 'Journal',
+  'journal.active': 'While it runs',
+  'journal.active_variants': 'Other words while it runs',
+  'journal.active_variants.when': 'Only if',
+  'journal.active_variants.text': 'Words',
+  'journal.objectives_met': 'Once the goal is met',
+  'journal.resolved': 'Once it ends',
+  'journal.failed': 'Once it fails',
+  'journal.abandoned': 'Once it is given up',
+  'journal.outcomes': 'Words for one ending',
+  'journal.hints': 'Hints',
+  'journal.hints.active': 'Hints while it runs',
+  'journal.hints.active.text': 'Words',
+  'journal.hints.active.after': 'After (real minutes)',
+  'journal.hints.objectives_met': 'Hints once the goal is met',
+  'journal.hints.objectives_met.text': 'Words',
+  'journal.hints.objectives_met.after': 'After (real minutes)',
+};
+/** The caption of a quest's field at `path` (from the quest's own fields on); none where its own name says it. */
+export function questCaption(path: Step[], value?: unknown) {
+  const last = path.at(-1);
+  if (path[0] !== 'journal' || typeof last !== 'number')
+    return path[1] === 'outcomes' && path.length === 3
+      ? `Words for “${String(last).replaceAll('_', ' ')}”`
+      : QUEST[path.filter((s) => typeof s === 'string').join('.')];
+  const after = (value as { after?: number } | null)?.after;
+  return after === undefined ? `Words ${last + 1}` : `After ${after} real minutes`;
+}
+
 // a list item's head (audit F4.8): its tag, its name, else the definition it names (an offer's item)
 const HEADS = ['op', 'type', 'event', 'kind', 'name', 'title', 'item'];
 const head = (value: unknown) =>
@@ -102,6 +189,8 @@ export const caption = (path: Step[], value?: unknown) =>
 /** A list's one element named from the list's field: `steps` a step, `allies` an ally, `passes` a pass. */
 export const singular = (path: Step[]) => {
   const k = path.at(-1);
+  if (path.at(-2) === 'hints') return 'hint'; // a quest's, by stage
+  if (k === 'active_variants') return 'other words';
   return typeof k === 'string'
     ? k.replace(/ies$/, 'y').replace(/(?<=ss|ias)es$|(?<!s)s$/, '')
     : 'item';

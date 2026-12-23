@@ -14,6 +14,7 @@ import { mute } from '../../../../kernel/ts/play/rules.ts';
 import { note } from './note.tsx';
 import { given, said } from './given.ts';
 import { known } from './known.ts';
+import { offeredBy } from './questways.ts'; // a cycle: read at render time only
 import { oneName } from './refs.ts';
 import { ed, keptOpen, row, run } from './roomedit.tsx';
 import { act, rare } from './sheet.tsx';
@@ -31,6 +32,7 @@ const WORDS = {
     replenish: 'Restock',
     transport: 'Transport',
     detail: 'Detail',
+    quest: 'Quest',
   } as Record<string, string>,
   all: (n: number) => `All ${n}`,
   fewer: 'Show fewer',
@@ -42,8 +44,8 @@ const WORDS = {
 };
 const SHORT = 5; // a longer list folds after these. mutate-skip: uncalibrated design value
 const NAMES = 12; // names beside each other take less room. mutate-skip: uncalibrated design value
-/** A line of a list: its words, where it leads, `dim` when it is not this thing's alone. */
-export type Row = { key: string; words: string; open: () => void; dim?: boolean };
+/** A line of a list: its words, where it leads (nowhere: it is read), `dim` when it is not this thing's alone. */
+export type Row = { key: string; words: string; open?: () => void; dim?: boolean };
 
 const kindOf = (ref: string) => ref.slice(ref.indexOf(':') + 1, ref.lastIndexOf('/'));
 const keyOf = (ref: string) => ref.slice(ref.lastIndexOf('/') + 1);
@@ -56,7 +58,7 @@ export const livesAt = (at: string, kinds = ['reaction']) =>
   homes().flatMap(([ref, h]) => (h.at === at && kinds.includes(kindOf(ref)) ? [ref] : []));
 
 /** Opens the file `ref` is written in: a copy's rule, its own, or its area's one file. */
-const opening = (ref: string) => () => {
+export const opening = (ref: string) => () => {
   const file =
     known.story?.homes?.[ref]?.from ?? known.files[ref] ?? known.story?.bundled?.[ref] ?? '';
   known.open(`def:${file}`);
@@ -143,10 +145,18 @@ function folded(id: string, rows: Row[], most: number) {
   return [all ? rows : rows.slice(0, most), more] as const;
 }
 const line = (r: Row) =>
-  r.dim ? rare(r.words, r.open, r.key) : act(r.words, r.open, undefined, r.key);
-/** `rows`, one line each, folded past five; `id` keeps its own fold. */
-export function listed(id: string, rows: Row[]): ReactNode[] {
-  const [some, more] = folded(id, rows, SHORT);
+  !r.open ? (
+    <Text key={r.key} style={{ ...type.small, color: ink('dim') }}>
+      {r.words}
+    </Text>
+  ) : r.dim ? (
+    rare(r.words, r.open, r.key)
+  ) : (
+    act(r.words, r.open, undefined, r.key)
+  );
+/** `rows`, one line each, folded past `most`; `id` keeps its own fold. */
+export function listed(id: string, rows: Row[], most = SHORT): ReactNode[] {
+  const [some, more] = folded(id, rows, most);
   return [
     ...some.map((r) => (
       <View key={r.key} style={row}>
@@ -194,6 +204,7 @@ function make(
   const name = freeKey(kind === 'actions' ? 'action' : 'rule', node, known.nodes, taken);
   const file = `${area ? `areas/${area}/` : ''}${kind}/${name}.json`;
   void run(() => keptOpen(known.open, `def:${file}`, () => write(name)));
+  return name;
 }
 /** Adds a rule that waits for `on`; with `zone`, one for every room of that area. */
 export const addRule = (area: string | null, on: object, zone?: string) =>
@@ -203,6 +214,10 @@ export const addRule = (area: string | null, on: object, zone?: string) =>
     undefined,
     `rule ${JSON.stringify(on)}`,
   );
+
+/** Makes a rule that waits for `on`, its other fields as `rest` has them; its key. */
+export const newRule = (area: string | null, on: object, rest: object) =>
+  make('reactions', area, (name) => ed.rule(name, area, on, undefined, rest));
 
 /** Adds a rule about person or item `key`, to be changed there. */
 export const ruleFor = (kind: 'npc' | 'item', key: string, area: string | null) =>
@@ -225,6 +240,10 @@ export function afterFields(at: At, doc: Obj, ref?: string): ReactNode {
   return rows.length ? [heading(WORDS.rules), ...listed(ref!, rows)] : null;
 }
 
+/** The quests a thing in room `ref` offers. */
+const quests = (ref: string) =>
+  offeredBy(ref).map((q) => ({ ...q, words: `${WORDS.kinds.quest}: ${q.words}` }));
+
 /** Room `r`'s part of its page: what lives here, and what an author adds here. */
 export function happens(r: MapRoom): ReactNode {
   const doors = known.nodes.filter(
@@ -243,7 +262,13 @@ export function happens(r: MapRoom): ReactNode {
   return (
     <View key="happens" testID="loka-happens">
       {heading(WORDS.here)}
-      {listed(r.ref, [...ruleRows(rules), ...shared(r.ref), ...others, ...details(r)])}
+      {listed(r.ref, [
+        ...ruleRows(rules),
+        ...shared(r.ref),
+        ...others,
+        ...details(r),
+        ...quests(r.ref),
+      ])}
       <View style={row}>
         {add('reactions', WORDS.rule)}
         {add('actions', WORDS.action)}

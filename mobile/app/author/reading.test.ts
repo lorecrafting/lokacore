@@ -268,7 +268,7 @@ test('Game state reads the room and each fact, finds one, and opens it', async (
     .find((n) => n.props?.accessibilityLabel === 'Search quests and facts')
     .props.onChangeText('very_angry');
   assert.deepEqual(labels(), ['mood: very_angry']);
-  assert.deepEqual(opens, ['def:quests/errand.json', 'trace:p@1:fact/door_open']);
+  assert.deepEqual(opens, ['quest:errand', 'trace:p@1:fact/door_open']);
 });
 
 // Break: a reader drawn, or an update folded, before the Book has a game or a state.

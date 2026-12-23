@@ -168,6 +168,16 @@ test('every SEEDS value validates alone against its field', () => {
   assert.deepEqual(refused, []);
 });
 
+// Break: a swap quest offered a field the compiler refuses beside it (exchanges.ex valid_quest?), or the other way round.
+test('a swap takes no offer and no time limit, nor they a swap', () => {
+  const fields = ['offer', 'deadline', 'exchange'];
+  const all = { quest: 1, containment: 1, dialogue: 1, fact: 1, schedule: 1 };
+  assert.deepEqual(allowed('quests', fields, all, { exchange: {} }), ['exchange']);
+  assert.ok(!allowed('quests', fields, all, { offer: {} }).includes('exchange'));
+  assert.ok(!allowed('quests', fields, all, { deadline: {} }).includes('exchange'));
+  assert.deepEqual(allowed('quests', fields, all, {}), fields);
+});
+
 // Break: a field the registry holds disappears from the add menu with no reason, so the author cannot
 // tell "your cartridge lacks schedule" from "this card cannot hold it" (loka-wfrgk.94's go/no-go F8).
 // The two halves must partition the menu: nothing listed twice, nothing lost between them.

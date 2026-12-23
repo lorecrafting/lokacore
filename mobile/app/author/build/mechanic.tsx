@@ -18,6 +18,7 @@ import {
   type Step,
   type Write,
 } from './formwrite.ts';
+import { questCaption } from './order.ts';
 import { reveal } from './reveal.ts';
 import { ed, run } from './roomedit.tsx';
 import { act, greyed } from './sheet.tsx';
@@ -39,8 +40,15 @@ const turn = (at: At, start: (k: string) => unknown, k: string, on: Write) => ()
   });
 };
 
+type Named = Props & { label?: string }; // one field's Add has words of its own (`addOne`)
+/** What Add… calls field `k`. */
+const called = (at: At, path: Step[], s: Named, k: string) =>
+  s.label ??
+  (at.kind === 'quests' ? questCaption([...path, k]) : undefined) ??
+  (s.required.includes(k) ? `${k} ${WORDS.required}` : k);
+
 /** Add…'s two groups for the object at `path`: its absent fields, and at the root its absent mechanics. */
-function rows(at: At, path: Step[], s: Props, shown: (k: string) => boolean, menu: string) {
+function rows(at: At, path: Step[], s: Named, shown: (k: string) => boolean, menu: string) {
   const m = at.mech; // the root only (field)
   const blocked = (m?.blocked ?? []).map((b) => b.field); // Mechanics greys these, offering Turn on
   const theirs = new Set([...(m?.allowed ?? []), ...(m?.hide ?? []), ...blocked]);
@@ -51,8 +59,8 @@ function rows(at: At, path: Step[], s: Props, shown: (k: string) => boolean, men
       ? undefined
       : at.gate?.(ops([...path, k], start(k)));
   const shut = (f: () => unknown) => () => (opened.delete(menu), f()); // a pick closes the list
-  const said = (k: string) => about(at, s.props[k]); // each option's description
-  const name = (k: string) => (s.required.includes(k) ? `${k} ${WORDS.required}` : k);
+  const said = (k: string) => (s.label ? undefined : about(at, s.props[k])); // each option's description
+  const name = (k: string) => called(at, path, s, k);
   const pick = (k: string) => shut(() => set(at, [...path, k], start(k)));
   const add = (k: string, no = refused(k), key = `add ${k} ${menu}`) =>
     no
@@ -60,7 +68,13 @@ function rows(at: At, path: Step[], s: Props, shown: (k: string) => boolean, men
       : act(name(k), pick(k), undefined, key, undefined, said(k));
   const hidden = (k: string) => shown(k) || !Object.hasOwn(s.props, k) || !!refused(k);
   const turned = (b: Mechanics['blocked'][number], k = b.field) =>
-    greyed(k, why(b), `mechanic ${k} ${menu}`, b.on && shut(turn(at, start, k, b.on)), said(k));
+    greyed(
+      name(k),
+      why(b),
+      `mechanic ${k} ${menu}`,
+      b.on && shut(turn(at, start, k, b.on)),
+      said(k),
+    );
   return [
     Object.keys(s.props)
       .filter((k) => !shown(k) && !theirs.has(k))
@@ -72,6 +86,14 @@ function rows(at: At, path: Step[], s: Props, shown: (k: string) => boolean, men
       ...(m?.blocked ?? []).filter((b) => !hidden(b.field)).map((b) => turned(b)),
     ],
   ] as const;
+}
+
+/** The Add of root field `k` alone, called `label`: nothing where the file has it or cannot take it, or not until it has
+ * another field first. */
+export function addOne(at: At, s: Props, k: string, label: string) {
+  if (at.mech?.blocked.some((b) => b.field === k && !b.on)) return [];
+  const only = { ...s, props: { [k]: s.props[k]! }, label };
+  return rows(at, [], only, () => false, id(at, ['+', k])).flat();
 }
 
 /** An object's Add…: it opens or closes one list, Fields then Mechanics, each headed at the root. */

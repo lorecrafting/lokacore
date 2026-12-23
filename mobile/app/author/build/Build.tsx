@@ -34,6 +34,7 @@ import { CONTENTS, toContents } from './contents.tsx';
 import { playing, playWith, startPinned, type Hooks as Play, type Said } from './play.tsx';
 import { addWith, WORDS as ADD } from './add.tsx';
 import './generic.tsx'; // registers the def:<file> sheet
+import './quest.tsx'; // and quest:<key>
 import { MAP, mapSheet, unborn } from './map.tsx';
 import { storySheet } from './story.tsx';
 import './area.tsx'; // registers the area:<a> sheet

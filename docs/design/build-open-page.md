@@ -334,8 +334,8 @@ more. No: once.* The first *no* stands first.
 - **Built** (slice 8) on the page's missing lines and under every condition a form draws: rules, actions, answers,
   conversations, descriptions, a rule's `Once` and its wait among them, as they compile into its condition. Rule:
   [Book UI, Why not](../system/book-ui.md#author-mode-dev-only). It judges the game the page runs, in the browser.
-- **Left**, each to the slice that builds the thing's page: which hour put a person where they are (14); a quest's offer,
-  state and limit in one answer (9); what starts a scene, and whether it has played (12).
+- A **quest**'s state, time left and, not started, where whoever offers it is, stand in one line at its page's head (slice 9).
+- **Left**, each to the slice that builds the thing's page: which hour put a person where they are (14); what starts a scene, and whether it has played (12).
 
 ### Day forecast
 
@@ -457,7 +457,7 @@ slice, not its turn.
 | 6 | Conversation. **Built** (loka-hcnlh.184.6) but `Preview as…` for a talk (loka-hcnlh.184.31) | 4, 5 | `talk`, `choices` | a talk with three lines, two conditions and a quest start is written without leaving the page |
 | 7 | *Rules and actions here*, About this room, homes, areas. **Built** (loka-hcnlh.184.7) | 4, 5 | `room`, `roomfields`; new `play/home.ts` | every rule and action in the sampler has one home; `Room` sheet is gone |
 | 8 | The play line, *Why not*, `Set now`. **Built** (loka-hcnlh.184.8) but `Preview as…` for a talk (loka-hcnlh.184.31) | 5 | `tools`, `reading`, `seeas`; extends `play/why.ts`; two new `dev` cheats: hold an item, take a status | `Tools` tab is gone; each ghost line says why and can be made so where a cheat exists |
-| 9 | Quest | 5, 6 | `generic` for quests, `flow` | one is written from offer to two endings on its page |
+| 9 | Quest. **Built** (loka-hcnlh.184.9); *Changed by* and *Read by* are its `Walkthrough` | 5, 6 | `generic` for quests, `flow` | one is written from offer to two endings on its page |
 | 10 | Project panel | 7 | `contents`, `find`, `recent`, `palette`, `story` | one search finds any thing by name or words |
 | 11 | Items: what it is | 4, 5 | `thing`, `generic` for items | every item field is on the page |
 | 12 | Cutscene | 5 | `cutscene`, `scene`, `trigger` | pages read as the player sees them; a pattern too |

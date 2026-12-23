@@ -1,4 +1,4 @@
-// size: allow 355, the rows, their part and beat edits and the sheets share the tab's drafts and pick (Add beat's next number too)
+// size: allow 356, the rows, their part and beat edits and the sheets share the tab's drafts and pick (Add beat's next number too)
 // The notebook's Story tab (design §4.8, slice 5.4b): the Story list (kernel/ts/play/storylist.ts `rows`)
 // as rows. A node row has Go there, Sheet, Trace, Consequences and Flow (flow.tsx); Add part starts the outline or adds a
 // part; a part adds a beat, is retitled and removed; a beat binds, retitles, is removed and shows Knowledge. Trace, Consequences, Knowledge, Facts and Pacing are sheets.
@@ -13,6 +13,7 @@ import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { drafts } from './formwrite.ts';
 import { known } from './known.ts';
+import { sheetFor } from './refs.ts';
 import { ed, inRow, refusal, row, run } from './roomedit.tsx';
 import { act, sheets, rare } from './sheet.tsx';
 
@@ -63,7 +64,7 @@ const line = (words: string, key: string) => (
 );
 /** A row's node's sheet, if the last /story named its file. */
 export const sheetOf = (ref?: string) =>
-  ref && known.files[ref] ? `def:${known.files[ref]}` : undefined;
+  ref && known.files[ref] ? sheetFor(known.files[ref], known.files) : undefined;
 // The room a placement edge joins `ref` to (an NPC's or scene's `.room`, a room's `.items`); none, no Go there.
 // ponytail: a dialogue gets no Go there; follow its speaker when an author asks
 const PLACED = new Set(['.room', '.items']);

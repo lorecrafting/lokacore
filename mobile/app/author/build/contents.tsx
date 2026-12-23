@@ -11,7 +11,7 @@ import { unwritten } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { opened, toggle } from './formwrite.ts';
-import { fileName } from './refs.ts';
+import { fileName, sheetFor } from './refs.ts';
 import { known } from './known.ts';
 import { inRow, io, refusal, row, run } from './roomedit.tsx';
 import { act, rare, sheets, tabbed } from './sheet.tsx';
@@ -66,7 +66,8 @@ export const made = (kind: string) =>
     // its own file (a cutscene's scenes/<key>.json, not its quest), else the one it changed (facts.json)
     const own =
       files.find((f) => f.endsWith(`/${key}.json`)) ?? files.find((f) => f !== 'cartridge.json');
-    if (key && (kind === 'npcs' || kind === 'items')) known.open(`${nodeOf(kind)}:${key}`);
+    if (key && own && kind === 'quests') known.made[key] = own;
+    if (key && ['npcs', 'items', 'quests'].includes(kind)) known.open(`${nodeOf(kind)}:${key}`);
     else if (key && own) known.open(`def:${own}`);
   });
 
@@ -182,7 +183,7 @@ const kindRows = (kind: string) => [
   ...listed(kind).map((files) => (
     <View key={`${kind}/ ${files[0]}`} style={row}>
       {files.flatMap((f) => [
-        act(name(f), () => known.open(`def:${f}`), undefined, f),
+        act(name(f), () => known.open(sheetFor(f, known.files)), undefined, f),
         ...roomsIn(f).map((r, _, all) => {
           const to = unwritten(r.title) ? r.key : r.title;
           // beside its own name the words need not say it again; a screen reader still hears which

@@ -16,6 +16,7 @@ import { ink } from './build.ts';
 import { BUSY, focusing, id, opened, type At } from './formwrite.ts';
 import { given } from './given.ts';
 import { known } from './known.ts';
+import { questsIn } from './questways.ts'; // a cycle: read at render time only
 import { lost, row, run } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 import { doc, ownPage } from './thing.tsx'; // a cycle: read at render time only
@@ -28,6 +29,7 @@ const WORDS = {
   always: 'always opens first',
   word: (w: string) => `opens on the word “${w}”`,
   shut: 'nothing opens it',
+  quest: (name: string) => `Quest: ${name}`,
   fields: 'Fields',
   close: 'Close',
 };
@@ -50,6 +52,10 @@ export function wordsOf(value: unknown) {
   return typeof text === 'string' && !unwritten(text) ? firstWords(text) : '';
 }
 export const lineName = (ref: string) => wordsOf(source(ref)?.prompt) || WORDS.unwritten;
+
+/** The words of answer `answer` of line `ref`. */
+export const answerWords = (ref: string, answer: string) =>
+  wordsOf(source(ref)?.choices?.[answer]?.label) || WORDS.answer;
 
 /** The lines of the conversations dialogue `ref` is in, itself among them. */
 export function beside(ref: string): Line[] {
@@ -139,6 +145,9 @@ function drawn(l: Line, open: boolean) {
       {how ? <Text style={DIM}>{how}</Text> : null}
       <View style={{ ...row, paddingHorizontal: 0 }}>
         {act(open ? WORDS.close : lineName(ref), turn, open, `line ${ref}`)}
+        {open
+          ? questsIn(ref).map((q) => act(WORDS.quest(q.words), q.open, undefined, q.key))
+          : null}
         {open && file ? act(WORDS.fields, () => known.open(`def:${file}`)) : null}
       </View>
       {open && whole(ref, !from)}

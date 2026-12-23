@@ -92,9 +92,10 @@ const NEEDS: Record<string, (doc: Obj, world: Obj, hidden: string[]) => boolean>
   'actions.craft': (doc) => (doc.target as Obj | undefined)?.kind !== 'spell', // replenish.ex:59
   'reactions.zone': (doc) => (doc.on as Obj | undefined)?.room === undefined, // ReactionRule: a zone forbids on.room
   'quests.repeatable': (doc) => doc.exchange !== undefined && !run(doc), // exchanges.ex:94-95
-  'quests.offer': (doc) => !run(doc),
-  'quests.deadline': (doc) => !run(doc),
-  'quests.exchange': (doc) => !run(doc),
+  // exchanges.ex valid_quest?: a swap takes no offer and no deadline
+  'quests.offer': (doc) => !run(doc) && doc.exchange === undefined,
+  'quests.deadline': (doc) => !run(doc) && doc.exchange === undefined,
+  'quests.exchange': (doc) => !run(doc) && doc.offer === undefined && doc.deadline === undefined,
   'liquids.amount': (doc) => doc.resource !== undefined, // dependentRequired, defs.schema.json:11423
   'skills.hidden': (doc) => doc.prerequisite !== undefined, // dependentRequired, defs.schema.json:13641
   'skills.ranks': (doc) => Array.isArray(doc.growth), // skills.ex:107-108; card.ts SEEDS sizes it
