@@ -54,3 +54,9 @@ Fix commit `864a400525b9a07d678f853c55a14b18641ca6d8`, and what it touches. CI a
 - Tests of the tests: removing the new proof case, the `kind` check, the `dev_` prefix check or the release gate each turns a test red. `dev`, `dev-cheats`, `place` and `tools` test files and `content_ferry_test` pass.
 - Not checked: the author's sweep of all 111 worlds and the 648 authority tests (not rerun); selling to the other three toolbox shops, which refuse the ware; any screen; a cheat during a fight or scene.
 - No new finding. Verdict: **APPROVE WITH NOTES**.
+
+## Second opinion, the save side
+
+A second fresh reviewer, at `f73090fd0`: approved. No damaged save, and none without a cheat, passes that was refused
+before. Two conditions of the new branch had no test (the item, the place); the damaged-hold test holds both, and each
+turned it red. It found two ways a normal player's save is lost on `main`, neither from this PR: `loka-kgd.224`.
