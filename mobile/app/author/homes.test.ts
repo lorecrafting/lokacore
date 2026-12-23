@@ -61,7 +61,7 @@ const CANON = {
   },
   populations: { [at('population', 'rats')]: { npc: ref('npc', 'rat') } },
 };
-const every = { at: 'area:keep', from: 'areas/keep/reactions/drip.json' };
+const every = { at: 'area:keep', from: 'areas/keep/reactions/drip.json', rule: 'drip' };
 let [posts, opens]: [[string, any][], string[]] = [[], []];
 const settle = () => new Promise((r) => setTimeout(r, 5));
 const api = async (path: string, sent?: any): Promise<[number, any]> => {
@@ -110,6 +110,7 @@ beforeEach(() => {
         [at('action', 'ring')]: 'Ring the bell',
         [at('npc', 'rat')]: 'a rat',
         [at('npc', 'hen')]: 'Old Hen',
+        [at('replenish', 'eggs')]: 'Eggs',
         [at('reaction', 'peck_hen')]: 'When someone enters',
       },
       homes: {
@@ -120,7 +121,13 @@ beforeEach(() => {
         [at('reaction', 'drip_yard')]: { ...every, room: at('room', 'yard') },
         [at('reaction', 'far')]: { at: at('room', 'yard') },
         [at('action', 'ring')]: { at: HALL },
-        [at('reaction', 'peck_hen')]: { at: at('npc', 'hen'), from: 'behaviours/peck.json' },
+        [at('reaction', 'peck_hen')]: {
+          at: at('npc', 'hen'),
+          from: 'areas/pen.json',
+          rule: 'peck',
+          by: 'peck',
+        },
+        [at('replenish', 'eggs')]: { at: at('npc', 'hen') },
         [at('population', 'rats')]: { at: HALL },
       },
     },
@@ -182,6 +189,31 @@ test('Add rule and Add action make theirs in this room, open at once', async () 
   ]);
 });
 
+// Breaks: a name an area's rule holds offered again, which the server refuses (the game has only its copies).
+test("Add rule passes over a name an area's rule has", async () => {
+  known.story!.homes![at('reaction', 'rule_2_hall')] = { ...every, room: HALL, rule: 'rule_2' };
+  await press(happens(hall), 'Add rule');
+  assert.notEqual(posts[0]![1].name, 'rule_2');
+});
+
+// Breaks: rules kept in an area's one file shown as one, or a detail there aimed at the file's top.
+test("an area's one file holds many rules and rooms, each its own", async () => {
+  const file = 'areas/keep.json';
+  for (const rule of ['drip', 'leak'])
+    for (const room of ['hall', 'yard'])
+      known.story!.homes![at('reaction', `${rule}_${room}`)] = {
+        at: 'area:keep',
+        from: file,
+        room: at('room', room),
+        rule,
+      };
+  const rules = labels(sheets.area.body('keep')).filter((l) => /^When|leak/.test(l));
+  assert.equal(rules.length, 2, rules.join());
+  opened.add(`here ${HALL}`);
+  await press(happens({ ...hall, file }), 'Detail: old oak');
+  assert.match(aim.key, /rooms.*hall.*details.*old_oak/);
+});
+
 // Breaks: an area's rule listed once per room, called by one room's name, or a new one that is not for every room.
 test("an area's page holds its rooms, its people and its rules once each", async () => {
   const page = () => sheets.area.body('keep');
@@ -228,7 +260,18 @@ test('a silent rule is asked about; any other definition lists its rules', () =>
   ]);
   // Breaks: a behaviour's rule passed off as this one's own
   const hen = afterFields({ kind: 'npcs' } as never, {}, at('npc', 'hen'));
-  assert.deepEqual(labels(hen), ['When someone enters · from peck']);
+  // or what restocks it on no page
+  assert.deepEqual(labels(hen), ['When someone enters · from peck', 'Restock: Eggs']);
+});
+
+// Breaks: what restocks a person found on no page.
+test("a person's own page has a line for what restocks them, and lists it", async () => {
+  side = 'npc:hen:Restock';
+  const page = () => sheets.npc.body('hen');
+  page(); // reads the file
+  await settle();
+  const all = labels(page());
+  assert.ok(all.includes('Restock: 1') && all.includes('Restock: Eggs'), all.join());
 });
 
 // Breaks: what happens in a room missing from its own page, or a refusal said nowhere, or twice, there.

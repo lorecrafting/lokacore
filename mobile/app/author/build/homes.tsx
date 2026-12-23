@@ -76,16 +76,15 @@ export const ruleRows = (refs: string[]): Row[] =>
     const twin = refs.some((r) => r !== ref && whenOf(r) === whenOf(ref));
     const step = twin && ruleOf(ref)?.steps?.[0];
     const words = step ? WORDS.then(whenOf(ref), told(say(step, names))) : whenOf(ref);
-    const from = known.story?.homes?.[ref]?.from ?? '';
-    const [, by] = /(?:^|\/)behaviours\/(\w+)\.json$/.exec(from) ?? [];
+    const by = known.story?.homes?.[ref]?.by;
     return { key: ref, words: by ? WORDS.from(words, by) : words, open: opening(ref), dim: !!by };
   });
-/** Area `key`'s rules, one of every room once: its copies share a file. */
+/** Area `key`'s rules, one of every room once: its copies share a name. */
 export function areaRules(key: string): Row[] {
-  const files = new Set<string>();
+  const seen = new Set<string>();
   const once = livesAt(`area:${key}`).filter((ref) => {
-    const { from } = known.story!.homes![ref]!;
-    return !from || (!files.has(from) && files.add(from));
+    const { rule } = known.story!.homes![ref]!;
+    return !rule || (!seen.has(rule) && seen.add(rule));
   });
   return ruleRows(once);
 }
@@ -108,6 +107,15 @@ function brings(ref: string) {
   const of = [(d?.items as Obj[] | undefined)?.[0], d?.npc as Obj | undefined].find(Boolean);
   return of ? names(String(of.kind), String(of.key)) : undefined;
 }
+/** What of `kinds` lives with `at`, a line each. */
+export const otherRows = (at: string, kinds: string[]): Row[] =>
+  kinds.flatMap((kind) =>
+    livesAt(at, [kind]).map((ref) => ({
+      key: ref,
+      words: `${WORDS.kinds[kind]}: ${brings(ref) ?? nameOf(ref)}`,
+      open: opening(ref),
+    })),
+  );
 /** Room `r`'s details, each opening its fields there. */
 function details(r: MapRoom): Row[] {
   const rooms = (given?.canon() as { rooms?: Record<string, Obj> } | undefined)?.rooms;
@@ -115,7 +123,9 @@ function details(r: MapRoom): Row[] {
   return all.map(([k, d]) => {
     const title = d.title ? said(d.title) : '~';
     const open = () => {
-      if (r.file) aimAt(r.file, ['details', k]);
+      // in an area's one file, under its key
+      const top = /^areas\/\w+\.json$/.test(r.file ?? '') ? ['rooms', r.key] : [];
+      if (r.file) aimAt(r.file, [...top, 'details', k]);
       known.open(`def:${r.file}`);
     };
     const words = `${WORDS.kinds.detail}: ${unwritten(title) ? k.replaceAll('_', ' ') : title}`;
@@ -179,7 +189,9 @@ function make(
   write: (name: string) => Promise<unknown>,
 ) {
   const node = kind === 'actions' ? 'action' : 'reaction';
-  const name = freeKey(kind === 'actions' ? 'action' : 'rule', node, known.nodes, []);
+  // a rule of every room is in the game only as its copies, but its name is taken
+  const taken = Object.values(known.story?.homes ?? {}).flatMap((h) => h.rule ?? []);
+  const name = freeKey(kind === 'actions' ? 'action' : 'rule', node, known.nodes, taken);
   const file = `${area ? `areas/${area}/` : ''}${kind}/${name}.json`;
   void run(() => keptOpen(known.open, `def:${file}`, () => write(name)));
 }
@@ -209,8 +221,8 @@ export function afterFields(at: At, doc: Obj, ref?: string): ReactNode {
         {act(WORDS.quiet, () => void set(at, ['silent'], true))}
       </View>
     );
-  const rules = ref ? livesAt(ref) : [];
-  return rules.length ? [heading(WORDS.rules), ...listed(ref!, ruleRows(rules))] : null;
+  const rows = ref ? [...ruleRows(livesAt(ref)), ...otherRows(ref, ['replenish'])] : [];
+  return rows.length ? [heading(WORDS.rules), ...listed(ref!, rows)] : null;
 }
 
 /** Room `r`'s part of its page: what lives here, and what an author adds here. */
@@ -220,13 +232,7 @@ export function happens(r: MapRoom): ReactNode {
   );
   const rules = [r.ref, ...doors.map((d) => d.ref)].flatMap((at) => livesAt(at));
   const kinds = ['action', 'population', 'replenish', 'transport'];
-  const others = kinds.flatMap((kind) =>
-    livesAt(r.ref, [kind]).map((ref) => ({
-      key: ref,
-      words: `${WORDS.kinds[kind]}: ${brings(ref) ?? nameOf(ref)}`,
-      open: opening(ref),
-    })),
-  );
+  const others = otherRows(r.ref, kinds);
   const add = (kind: 'reactions' | 'actions', label: string) =>
     act(
       label,

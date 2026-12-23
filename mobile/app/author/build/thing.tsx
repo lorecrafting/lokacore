@@ -23,7 +23,7 @@ import { field } from './world.tsx';
 import { act, sheets, rare } from './sheet.tsx';
 import { turned } from './choices.tsx';
 import { conversations, making } from './conversation.tsx';
-import { listed, livesAt, ruleFor, ruleRows } from './homes.tsx';
+import { listed, livesAt, otherRows, ruleFor, ruleRows } from './homes.tsx';
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
 import { aimAt, id, opened, unaim, type At } from './formwrite.ts';
 
@@ -106,7 +106,7 @@ export const fileAt = (kind: Kind, key: string) => fileOf(dirOf(kind), key);
 export const editing = (key: string) => WORDS.edit(key);
 
 const PLACED = 'Placement';
-const RULES = 'Rules';
+const [RULES, RESTOCK] = ['Rules', 'Restock'];
 const KEPT = 'loka-build-part'; // `<sheet id>:<part>`, stored: a write's compile reloads the Book
 /** Which part of its own page `id` stands open: where it starts, until another is pressed. */
 const partOf = (id: string) => {
@@ -125,12 +125,14 @@ export function partLines(kind: Kind, key: string, d?: Doc): Part[] {
   const def = saying(kind, key, d);
   const at = where(def, dirOf(kind));
   const to = at.key === undefined ? WORDS.nowhere : named(at.kind, String(at.key));
-  const rules = livesAt(refOf(dirOf(kind), key) ?? '');
+  const ref = refOf(dirOf(kind), key) ?? '';
+  const some = (id: string, n: number) => (n ? [{ id, line: `${id}: ${n}`, fields: [] }] : []);
   const line = `${PLACED}: ${spawned(def) ? WORDS.spawned : to}`;
   return [
     { id: PLACED, line, fields: [] },
     ...(made ? partsOf(kind, made.ref, made.def, talks()) : []),
-    ...(rules.length ? [{ id: RULES, line: `${RULES}: ${rules.length}`, fields: [] }] : []),
+    ...some(RESTOCK, livesAt(ref, ['replenish']).length),
+    ...some(RULES, livesAt(ref).length),
   ];
 }
 /** What says where it starts: its source `d`, else the compiled game, as when only its parent says it. */
@@ -202,10 +204,9 @@ function inside(p: Part, kind: Kind, key: string, file: string, d: Doc): ReactNo
       ),
     ];
   }
-  if (p.id === RULES) {
-    const ref = refOf(dir, key)!;
-    return listed(ref, ruleRows(livesAt(ref)));
-  }
+  const ref = refOf(dir, key)!;
+  if (p.id === RULES) return listed(ref, ruleRows(livesAt(ref)));
+  if (p.id === RESTOCK) return listed(`${ref} restock`, otherRows(ref, ['replenish']));
   if (p.id === 'Conversations') return conversations(compiledOf(kind, key)!.ref);
   const own = known.first(file, p.fields);
   return own?.length ? own : <Text style={dim}>{WORDS.inherited}</Text>;

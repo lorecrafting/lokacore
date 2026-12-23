@@ -3,7 +3,7 @@
 // rule the compiler copied is written in, from the source.
 import type { Obj } from '../src/content/cartridge_refs.ts';
 import { refString } from '../src/runtime/decision.ts';
-import { sourceDefs } from './find.ts';
+import { sourceDefs, takes as takesOne } from './find.ts';
 import { placed } from './guard.ts';
 import type { Home } from './storylist.ts';
 import { files } from './todo.ts';
@@ -24,15 +24,14 @@ const placeOf = (to: Obj | undefined) => {
   return isRef(held) ? refString(held) : '';
 };
 
-/** The one home of each action of compiled game `c`: the room of its detail or that lists it, the item it is used with. */
+/** The one home of each action of compiled game `c`: the room of its detail or that lists it. */
 function actions(c: Obj) {
   const out: Record<string, string> = {};
   const lists = Object.entries((c.rooms ?? {}) as Made);
   for (const ref of [...Object.keys(c.scripted_actions ?? {}), ...Object.keys(c.actions ?? {})]) {
     const t = ((c.scripted_actions as Made)?.[ref]?.target ?? {}) as Obj;
-    const held = [t.room, (t.tool as Obj | undefined)?.item].find(isRef);
     const by = lists.find(([, r]) => ((r.actions ?? []) as unknown[]).includes(keyOf(ref)));
-    out[ref] = held ? refString(held) : (by?.[0] ?? '');
+    out[ref] = isRef(t.room) ? refString(t.room) : (by?.[0] ?? '');
   }
   return out;
 }
@@ -63,27 +62,40 @@ function subject(c: Obj, on: Obj, acts: Record<string, string>): string | undefi
 
 type Source = ReturnType<typeof sourceDefs>;
 const rel = (at: string) => at.replace(/:\d+$/, '');
-/** The rule a copy was made from (zones.ex, behaviours.ex: `<rule>_<room>`, `<rule>_<holder>`). */
+/** The rule a copy was made from (zones.ex, behaviours.ex: `<rule>_<room>`, `<rule>_<holder>`): the file it is written in,
+ * its name there, and the behaviour that holds it. */
 function original(key: string, on: Obj, c: Obj, source: Source): Home | undefined {
   const room = isRef(on.room) ? on.room : undefined;
   const bare = room && key.endsWith(`_${room.key}`) ? key.slice(0, -room.key.length - 1) : key;
   const own = source.find((s) => s.dir === 'reactions' && s.by.endsWith(`/${bare}`));
   if (room && bare !== key && own)
-    return { at: `area:${zoneOf(own, source)}`, from: rel(own.at), room: refString(room) };
+    return {
+      at: `area:${from('zone', own, source)}`,
+      from: rel(own.at),
+      room: refString(room),
+      rule: bare,
+    };
   const holders = Object.keys({ ...(c.npcs as Obj), ...(c.items as Obj) });
+  // two behaviours may name a rule alike: the holder's own is the one it takes
+  const takes = (holder: string, behaviour: string) => {
+    const dir = holder.includes(':npc/') ? 'npcs' : 'items';
+    const d = source.find((s) => s.dir === dir && s.by.endsWith(`/${keyOf(holder)}`));
+    return !!d && takesOne(from('behaviours', d, source), behaviour);
+  };
   for (const b of source.filter((s) => s.dir === 'behaviours'))
     for (const rule of Object.keys((b.def.reactions ?? {}) as Defs))
       for (const k of [key, bare]) {
-        const at = holders.find((h) => k === `${rule}_${keyOf(h)}`);
-        if (at) return { at, from: rel(b.at) };
+        const by = keyOf(b.by);
+        const at = holders.find((h) => k === `${rule}_${keyOf(h)}` && takes(h, by));
+        if (at) return { at, from: rel(b.at), rule, by };
       }
   return undefined;
 }
-/** A rule's `zone`, its own or its pattern's. */
-function zoneOf({ def }: Source[number], source: Source): string {
-  if (typeof def.zone === 'string' || typeof def.extends !== 'string') return String(def.zone);
-  const up = source.find((s) => s.dir === 'reactions' && s.by.endsWith(`/${def.extends}`));
-  return up ? zoneOf(up, source) : '';
+/** `field` of a definition as written, its own or its pattern's. */
+function from(field: string, { dir, def }: Source[number], source: Source): unknown {
+  if (def[field] !== undefined || typeof def.extends !== 'string') return def[field];
+  const up = source.find((s) => s.dir === dir && s.by.endsWith(`/${def.extends}`));
+  return up && from(field, up, source);
 }
 
 /** Every home in compiled game `c`; `own`: each ref's file, its own or the area bundle that holds it. */

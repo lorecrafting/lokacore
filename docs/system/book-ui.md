@@ -1185,7 +1185,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     the one file its thing is written in; one a behaviour brought is dim and ends `· from <behaviour>`. `Add rule` makes a
     rule that waits for someone to enter this room and `Add action` an action here, both in the room's area, unwritten, and
     open it. Any other thing's own page, and a door's, quest's, status's or fact's `def:` sheet, lists its own rules the same way
-    under `Rules`. A rule that changes the game and tells the player nothing says so on its sheet, with `Quiet`, which marks it as meant.
+    under `Rules`, and what restocks it under `Restock`. A rule that changes the game and tells the player nothing says so on its sheet, with `Quiet`, which marks it as meant.
   - **An area's page** (`area.tsx`; slice 7). Its rooms, its rules (one of every room listed once), its people, items and
     quests; names stand beside each other, folded past twelve. Its `Add rule` makes a rule that every room of the area runs.
   - **Edits on a room's page.** One runs at a time; a press while one runs does nothing. Each holds compiles

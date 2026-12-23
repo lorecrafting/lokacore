@@ -16,6 +16,7 @@ const ref = (kind: string, key: string) => ({
   kind,
   key,
 });
+mkdirSync(join(dir, 'areas'));
 const at = (kind: string, key: string) => `w@1:${kind}/${key}`;
 const under = (kind: string, all: Record<string, object>) =>
   Object.fromEntries(Object.entries(all).map(([k, d]) => [at(kind, k), d]));
@@ -110,14 +111,13 @@ test('a rule that names nothing lives in its area, else in the Project panel', (
   });
 });
 
-test('an action lives in the room of its detail or that lists it, or with the item it is used with', () => {
+test('an action lives in the room of its detail or that lists it, else in the Project panel', () => {
   const target = (t: object) => ({ target: t });
   const got = homed(
     {},
     {
       scripted_actions: under('action', {
         turn: target({ kind: 'detail', room: barn, detail: 'wheel' }),
-        toss: target({ kind: 'use', tool: { item: coin } }),
         fish: target({ kind: 'use', tool: { tag: 'rod' } }),
         spark: target({ kind: 'spell', word: 'spark' }),
       }),
@@ -126,7 +126,6 @@ test('an action lives in the room of its detail or that lists it, or with the it
   );
   assert.deepEqual(of(got, 'action'), {
     turn: at('room', 'barn'),
-    toss: at('item', 'coin'),
     fish: '',
     spark: '',
     sing: at('room', 'barn'),
@@ -161,10 +160,12 @@ test('spawns live in their home room, a restock with what it fills, a service wi
 // a rule's stretch after a wait listed as a second rule.
 test('a copied rule names the file it is written in, and a stretch after a wait is not listed', () => {
   const put = (rel: string, doc: object) => writeFileSync(join(dir, rel), JSON.stringify(doc));
-  for (const d of ['reactions', 'behaviours']) mkdirSync(join(dir, d), { recursive: true });
+  for (const d of ['reactions', 'behaviours', 'npcs', 'items'])
+    mkdirSync(join(dir, d), { recursive: true });
   put('reactions/drip.json', { zone: 'cave', ...rule('entity_entered_room') });
   put('reactions/leak.json', { extends: 'drip' });
   put('behaviours/spoils.json', { reactions: { take: rule('item_acquired') } });
+  put('items/coin.json', { behaviours: [{ behaviour: 'spoils', with: {} }] });
   const enters = rule('entity_entered_room', { room: barn });
   const got = homed(
     {
@@ -179,11 +180,36 @@ test('a copied rule names the file it is written in, and a stretch after a wait 
   );
   const every = { at: 'area:cave', room: at('room', 'barn') };
   assert.deepEqual(got, {
-    [at('reaction', 'drip_barn')]: { ...every, from: 'reactions/drip.json' },
-    [at('reaction', 'leak_barn')]: { ...every, from: 'reactions/leak.json' },
-    [at('reaction', 'take_coin')]: { at: at('item', 'coin'), from: 'behaviours/spoils.json' },
+    [at('reaction', 'drip_barn')]: { ...every, from: 'reactions/drip.json', rule: 'drip' },
+    [at('reaction', 'leak_barn')]: { ...every, from: 'reactions/leak.json', rule: 'leak' },
+    [at('reaction', 'take_coin')]: {
+      at: at('item', 'coin'),
+      from: 'behaviours/spoils.json',
+      rule: 'take',
+      by: 'spoils',
+    },
     [at('reaction', 'hour')]: { at: '' },
   });
+});
+
+// Breaks: a rule opening another behaviour's, whose rule has the same name, so an edit changes someone else.
+test("a behaviour's rule names the behaviour its holder takes, its own or its pattern's", () => {
+  const put = (rel: string, doc: object) => writeFileSync(join(dir, rel), JSON.stringify(doc));
+  const greet = { reactions: { greet: rule('asked') } };
+  put('behaviours/gruff.json', greet);
+  put('areas/pen.json', { behaviours: { warm: greet } });
+  put('npcs/kin.json', { abstract: true, behaviours: ['warm'] });
+  put('npcs/ann.json', { behaviours: ['gruff'] });
+  put('npcs/bob.json', { extends: 'kin' });
+  const asked = (key: string) => rule('asked', { npc: ref('npc', key) });
+  const got = homed(
+    { greet_ann: asked('ann'), greet_bob: asked('bob') },
+    { npcs: under('npc', { ann: {}, bob: {} }) },
+    { greet_ann: '', greet_bob: '' },
+  );
+  const [ann, bob] = Object.values(got);
+  assert.deepEqual([ann!.by, ann!.from], ['gruff', 'behaviours/gruff.json']);
+  assert.deepEqual([bob!.by, bob!.from], ['warm', 'areas/pen.json']);
 });
 
 // Slice 7's gate. Breaks: a rule or action no page lists, or one whose home is nothing in the world.

@@ -98,12 +98,12 @@ One home, so there is one place to change it. The first row that fits decides:
 | Exit, and the barrier on it | the room; a barrier on an item, the item |
 | Rule | what its *when* names: a room, a person (who dies, attacks, is asked), an item, a quest, a scene, a barrier, a status, a fact; else the home of the action, check or answer it names; else its zone's area; else the Project panel |
 | Rule that came from a behaviour | the behaviour; on the person or item it reads `from Behaviour name` |
-| Action | the room that lists it, or that holds the detail it acts on; used on an item, the item; a spell or a general act, the Project panel |
+| Action | the room that lists it, or that holds the detail it acts on; one used on an item, a spell or a general act, the Project panel (a use names a tag or a liquid, never one item) |
 | Quest | its own page; a line on whoever offers it and in each conversation that starts or ends it |
 | Scene | its own page; a line on the room, quest, action or story point that starts it |
-| Spawns (a population) | the room it calls home; a line on the second room |
+| Spawns (a population) | the room it calls home; the second room has it under `Referred to by` |
 | Service | the person who does it |
-| Transport | the room it boards in; a line on the other end |
+| Transport | the room it boards in; the other end has it under `Referred to by` |
 | Restock (replenish) | the shop, holder or room it fills |
 | Structure | the Project panel; a line on each room it may be built from |
 | Skill, status, bleed, liquid, emote, topic, fact, pool, attribute, behaviour, named condition | the Project panel |

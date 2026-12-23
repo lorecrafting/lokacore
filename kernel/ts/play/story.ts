@@ -144,19 +144,19 @@ export function story(source: string, dev: Dev, diagnostics: Diagnostic[], text:
   const c = loaded.cartridge as unknown as Obj;
   c.text = { ...(c.text as Obj), ...text };
   const graph = contentGraph(c);
-  graph.edges.push(...links(c));
   const report = reachReport(c);
   const { refs, defs } = shortRefs(c, graph.nodes);
   // a condition is substituted away at compile, so its node and reader edges come from the source;
   // a bundle's members have no file of their own, so `refs` gains their `${section}/${key}` keys
   const { nodes, edges } = conditionGraph(source, cartridgeOf(c), refs, bundled(source));
   graph.nodes.push(...nodes);
-  graph.edges.push(...edges);
+  graph.edges.push(...links(c), ...edges);
   const todos = todoByNode(source, refs, defs);
   const byNode: Record<string, Diagnostic[]> = {};
   for (const d of diagnostics) add(byNode, nodeOf(d.rel, refs), d);
   const unreached = new Set(Object.values(report.unreachable).flat());
   const [sources, inBundle] = [ownFiles(source, refs), bundledRefs(source, refs)];
+  const map = rooms(c, sources, inBundle);
   return {
     hash: dev.sha256,
     graph,
@@ -167,7 +167,7 @@ export function story(source: string, dev: Dev, diagnostics: Diagnostic[], text:
     todo: todos,
     diagnostics: byNode,
     outline: beats(source, { refs, defs, todos, unreached }),
-    map: rooms(c, sources, inBundle),
+    map,
     words: wordsByNode(defs, (c.text ?? {}) as Record<string, unknown>),
     names: names(defs, (c.text ?? {}) as Obj), // the Hierarchy's and palette's `key · name`
     choices: choiceCounts(c),
@@ -175,7 +175,7 @@ export function story(source: string, dev: Dev, diagnostics: Diagnostic[], text:
     unlinkable: unlinkable(c),
     shorts: shorts(refs, defs), // what Bind may write
     homes: homes(c, source, { ...sources, ...inBundle }), // where each rule, action… is shown
-    triggers: triggers(c, graph.edges, areasOf(rooms(c, sources, inBundle))), // modal scenes, dreams
+    triggers: triggers(c, graph.edges, areasOf(map)), // modal scenes, dreams
   };
 }
 

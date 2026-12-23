@@ -43,7 +43,7 @@ export type Outline = {
 };
 /** `at`: the ref of the thing it lives with, `area:<a>`, or '' (the Project panel). `from`: the file it is written in
  * when that is not its own (a behaviour's rule, a rule for every room of an area); `room`: the room such a copy is for. */
-export type Home = { at: string; from?: string; room?: string };
+export type Home = { at: string; from?: string; room?: string; rule?: string; by?: string }; // home.ts `original`
 export type Story = {
   homes?: Record<string, Home>; // where each rule, action… lives (home.ts)
   hash: string;
