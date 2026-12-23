@@ -265,9 +265,11 @@ function fresh(at: At, k: string, f: Link, ref: string | undefined, refused: Ref
   const why = refused(name, [name]);
   if (why) return tell(why);
   if (ref) stand(`${ref.slice(0, ref.lastIndexOf('/'))}/${name}`); // before the write: its compile's reload may come first
-  void run(() => ed.line({ file: at.file, choice: k, link: f }, name)).then(
-    (ok) => ok || (ref && (stand(ref), known.redraw())),
-  );
+  const back = (e: unknown) => {
+    if (ref && !(e instanceof TypeError)) stand(ref); // refused; a call the reload cut has its line
+    throw e;
+  };
+  void run(() => ed.line({ file: at.file, choice: k, link: f }, name).catch(back));
 }
 type Refuse = (t: string, all?: string[]) => string | undefined;
 

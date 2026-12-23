@@ -8,7 +8,7 @@ import { nodes } from '../book/__tests__/combat-book.test.ts'; // also registers
 const { known, story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 const { ed, refused } = await import('./build/roomedit.tsx');
-const { BUSY } = await import('./build/formwrite.ts');
+const { BUSY, opened } = await import('./build/formwrite.ts');
 const store = { getItem: () => null, setItem() {} }; // Build's Undo chip keeps its state there
 Object.assign(globalThis, { localStorage: store });
 await import('./build/Build.tsx'); // the app's registration of the def: and npc: sheets
@@ -381,6 +381,29 @@ test('a condition turns on the module it needs, in the same Undo', async () => {
       [s.file, [{ path: ['choices', 'a', 'policy'], value: { op: 'light_off' } }]],
     ],
   );
+});
+
+// Breaks: a new line written with no answer to it, not left open over the reload its compile brings, or left open when it
+// was refused; that reload cutting the last call (a TypeError) taken for a refusal.
+test('a new line stands open, but not one refused', async () => {
+  const s = await sheet(ONE);
+  const ref = 'c:dialogue/opener';
+  known.files[ref] = s.file;
+  const line = () => [...opened].filter((k) => k.startsWith('line '));
+  const made = () => posts.findLast((x) => x.route === 'new')!.sent.name;
+  const add = async () => {
+    opened.clear();
+    await s.press(`new ${s.file}:["choices","a","then"]`);
+    return line();
+  };
+  assert.deepEqual(await add(), [`line c:dialogue/${made()}`]);
+  assert.deepEqual(posts.at(-1)!.sent.ops, [{ path: ['choices', 'a', 'then'], value: made() }]);
+  refuseOnce = true;
+  assert.deepEqual(await add(), [`line ${ref}`]);
+  held = Promise.reject(new TypeError('Failed to fetch'));
+  assert.deepEqual(await add(), [`line c:dialogue/${made()}`]);
+  held = undefined;
+  delete known.files[ref];
 });
 
 // Breaks: an answer that lacks a list of steps writing its first one into a list that is not there (the server refuses).
