@@ -139,7 +139,9 @@ test("a quest's and a dialogue's add menus offer only what the compiler accepts 
   );
   // the same lines the other way: a patrol or expedition quest takes none of them
   const runs = ['deadline', 'exchange', 'offer', 'repeatable'];
-  assert.deepEqual(allowed('quests', runs, all, by('current_state', { exchange: {} })), runs);
+  // exchanges.ex:144 valid_quest?: a swap is repeatable, with no deadline and no offer
+  const swap = by('current_state', { exchange: {} });
+  assert.deepEqual(allowed('quests', runs, all, swap), ['exchange', 'repeatable']);
   assert.deepEqual(allowed('quests', runs, all, by('patrol', { patrol: {}, exchange: {} })), []);
   assert.deepEqual(
     allowed('quests', runs, all, by('expedition', { expedition: {}, exchange: {} })),
