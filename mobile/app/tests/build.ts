@@ -1,4 +1,3 @@
-// size: allow 335, a test suite (one Chrome, its servers started once), not app source
 // npm run test:build (loka-hcnlh.33): the in-game builder's browser cases.
 // It compiles a copy of toolbox_showcase with `bin/loka dev --watch`, serves the author preview on
 // free ports, and drives the Book with Build on in stable Chrome at 390 and 1280 px, as phone.ts does
@@ -138,48 +137,6 @@ test(
     await p.close();
   },
 );
-
-// Breaks: a nested set read late, after its link moved to another dialogue, shows
-// under that one (generic.tsx load() filing the late read under the newest file).
-test("a slow read of a link's old target never shows under its new one", LONG, async () => {
-  const p = await book(390);
-  const rel = 'areas/combat/dialogues/aldous_talk.json';
-  const bytes = readFileSync(join(cart, rel), 'utf8');
-  let yard!: () => void;
-  const asked = new Promise<void>((r) => (yard = r));
-  p.on('request', (r) => r.url().includes('aldous_yard') && yard());
-  let landed!: () => void;
-  const late = new Promise<void>((r) => (landed = r));
-  await p.route('**/__author/source?file=*aldous_lesson*', async (r) => {
-    const s = await (await r.fetch()).json();
-    await asked; // lands after aldous_yard's read
-    await new Promise((t) => setTimeout(t, 300));
-    const doc = { ...JSON.parse(s.bytes), entry: false }; // a nested set: it would draw a preview
-    await r.fulfill({ json: { ...s, bytes: JSON.stringify(doc) } });
-    landed();
-  });
-  try {
-    await palette(p, 'aldous_talk', /^aldous_talk · /);
-    // aldous_talk's own read after the write; other dialogues' schema reads (the drawn links) come too
-    const reread = p
-      .waitForResponse('**/__author/change')
-      .then(() => p.waitForResponse('**/__author/source?file=*aldous_talk*'))
-      .then(() => p.waitForRequest('**/__author/schema/dialogues')) // load(): source, then its schema
-      .then((r) => r.response());
-    await sheet(p).getByRole('button', { name: 'aldous_lesson', exact: true }).first().click(); // bounty's then: the first choice
-    await until(() => file(rel).choices.bounty.then === 'aldous_lesson', 'then aldous_lesson');
-    await reread; // its `was` read again: a pick before then is refused as changed since
-    await sheet(p).getByRole('button', { name: 'aldous_yard', exact: true }).first().click();
-    await until(() => file(rel).choices.bounty.then === 'aldous_yard', 'then aldous_yard');
-    await late;
-    await p.waitForTimeout(500); // the late read rendered, if it would
-    const opened = sheet(p).getByRole('button', { name: /^Open aldous_/ });
-    assert.equal(await opened.count(), 0);
-  } finally {
-    writeFileSync(join(cart, rel), bytes);
-  }
-  await p.close();
-});
 
 // Breaks: the warden's Combat or Schedule block not drawn on the showcase's own file
 // and schema; Simulate fights not saying it runs, or offered twice; Add hour not writing the

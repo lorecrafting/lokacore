@@ -1,4 +1,4 @@
-// size: allow 728, one scaffolded cartridge the tests edit in turn and the last undoes; a split needs a second scaffold
+// size: allow 733, one scaffolded cartridge the tests edit in turn and the last undoes; a split needs a second scaffold
 // The editor map's edits (kernel/ts/play/mapedit.ts) through the real write routes
 // (play/write.ts) and the real `mix loka.new`, on one scaffolded cartridge the tests edit in turn;
 // the last one undoes every gesture. Expected files are written by hand.
@@ -716,6 +716,11 @@ test("Add dialogue in a world without the capability writes the speaker into the
   const { npc, roles, entry } = read(next);
   assert.deepEqual([npc, roles, entry], ['smith', said.roles, false]);
   assert.equal(read(file).choices[choice!].then, 'dialogue_2');
+  // Breaks: the line after a failed test led to by the answer that passed
+  await e.line({ file, choice: choice!, link: 'then_failed' }, 'dialogue_3');
+  const { then, then_failed } = read(file).choices[choice!];
+  assert.deepEqual([then, then_failed], ['dialogue_2', 'dialogue_3']);
+  await e.undo();
   await e.undo().finally(s.close);
   assert.deepEqual([read(file), existsSync(at(next))], [said, false]);
 });

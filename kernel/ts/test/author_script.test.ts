@@ -57,3 +57,23 @@ test('a line folds to its first words', () => {
   assert.equal(firstWords('Ask [Hob](hob) then.'), 'Ask Hob then.');
   assert.equal(firstWords('one two three', 9), 'one two…');
 });
+
+// Breaks: a loop's head listed after a plain opener with a later key; the engine tries openers by key, however found.
+test('conversations stand in key order, one that heads a loop among them', () => {
+  const all = talk({
+    z_open: ['nell', { bye: {} }],
+    b_more: ['nell', { back: { then: 'a_hub' } }],
+    a_hub: ['nell', { on: { then: 'b_more' }, bye: {} }],
+  });
+  assert.deepEqual(read(all), [['a_hub', 'b_more<on'], ['z_open']]);
+});
+
+// Breaks: one the engine never tries passed off as the next in the order (one marked `entry` shuts it out).
+test('what nothing opens says so', () => {
+  const all = talk({ b: ['nell', { bye: {} }, { entry: true }], c: ['nell', { bye: {} }] });
+  const shut = scripts(all, 'c@1.0.0:npc/nell').map(([l]) => [l!.ref.split('/')[1], l!.shut]);
+  assert.deepEqual(shut, [
+    ['b', undefined],
+    ['c', true],
+  ]);
+});

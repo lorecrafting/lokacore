@@ -1,4 +1,4 @@
-// size: allow 406, the walk's lines, the double-click's field and the draft a line keeps share the field's module state
+// size: allow 406, a paragraph's field, the walk's lines, the double-click's field and the draft a line keeps share the field's module state
 // Build's in-place field (docs/system/book-ui.md#author-mode; slice 1.3 of
 // docs/rnd/in-game-builder-mode-2026-11-19.md §7): in Build a tap on a description's plain words
 // opens a field on that line, through the Book seam; outside Build a double-click does (page.ts). A
@@ -10,10 +10,10 @@ import { plain } from '../../book/model.ts';
 import { ungapped } from '../../book/Text.tsx';
 import { type } from '../../book/tokens.ts';
 import type { api } from './page.ts';
-import { noFieldNote, oneLine, saving, unwritten } from '../prose_rules.ts';
+import { asSaved, noFieldNote, paragraphed, saving, unwritten } from '../prose_rules.ts';
 import { ink } from './build.ts';
-import { BLANK, CAPTION, CHOICE, FIELD, GHOST, MARKED, NOTE, WORDS } from './fieldstyle.ts';
-import { EDITS, flat, keyOf, keysOf, LABEL, nameKey } from './linekey.ts';
+import { BLANK, CAPTION, CHOICE, FIELD, GHOST, MARKED, NOTE, WORDS, GROWS } from './fieldstyle.ts';
+import { EDITS, flat, keyOf, keysOf, LABEL, nameKey, partOf } from './linekey.ts';
 import { dropLine, keepLine, keptLine, left } from './linedraft.ts';
 import { lineOf, PAGE, pressed, rows, withLine } from './pagelines.tsx';
 import { roomLine } from './given.ts';
@@ -133,6 +133,8 @@ function editable(h: Hooks, p: Props, key: string, shown: string, blank: boolean
   const name = key.slice(key.lastIndexOf('.') + 1);
   const label = LABEL.test(key);
   const many = PAGE.test(key) && shown.includes('\n'); // each line its own press (pagelines.tsx)
+  const part = partOf(h.said.get(key) ?? '', shown); // open, all the words stand in the first one's place
+  if (part > 0 && field?.key === key && field.at) return { ...p, children: null };
   if (field?.key === key && field.at && !many)
     return {
       ...p,
@@ -147,7 +149,7 @@ function editable(h: Hooks, p: Props, key: string, shown: string, blank: boolean
   const walk = (i: number) => box(`${key}\n${i}`, false, false); // each line, not the page, walked
   const lines = many && rows(shown, marked, (i) => edit(h, key, i), walk, opened || undefined);
   const own = {
-    ref: box(key, blank, label || many), // 19.4
+    ref: box(key, blank, label || many || part > 0), // 19.4
     style: [p.style, blank && !label && BLANK, marked && MARKED],
     children: [
       PAGE.test(key) && (
@@ -307,7 +309,7 @@ function say(h: Hooks, f: Field, note: string, choices?: Field['choices']) {
 async function save(h: Hooks, f: Field) {
   if (busy || field !== f || f.choices) return; // a blur from pressing Keep mine saves nothing
   const at = f.at!;
-  const draft = oneLine(f.draft);
+  const draft = asSaved(f.key, at.file, f.draft);
   // ruling 9: an unwritten line left empty stays `~`
   const choice = unwritten(at.words) && !draft.trim() ? 'unchanged' : saving(draft, at.words);
   if (choice === 'unchanged') return done(h, f);
@@ -356,45 +358,43 @@ function conflict(h: Hooks, f: Field, [got, now]: [number, At | undefined]) {
 
 /** The open field in the line's own Text: the source words, then its caption or notice. */
 function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
+  const breaks = paragraphed(f.key, at.file); // Enter makes one, and leaving saves
   return [
     <TextInput
       key="field"
       autoFocus
-      multiline // the line wraps as the Book drew it; Enter still saves (blurOnSubmit)
-      blurOnSubmit
+      multiline // the line wraps as the Book drew it
+      {...(!breaks && { blurOnSubmit: true, onSubmitEditing: () => void save(h, f) })}
       defaultValue={f.draft}
       editable={!busy}
       placeholder={`Unwritten: ${name}`}
       accessibilityLabel={name}
       onFocus={h.focus}
-      onChangeText={(d) => (keepLine(f.id!, at.words, d), void (f.draft = d))}
-      onSubmitEditing={() => void save(h, f)}
+      onChangeText={(d) => (
+        keepLine(f.id!, at.words, asSaved(f.key, at.file, d)),
+        void (f.draft = d)
+      )}
       onBlur={() => (h.commit(), void save(h, f))} // the Hold lasts while it has focus
       onKeyPress={(e) => {
         const k = e.nativeEvent as { key: string; shiftKey?: boolean };
         if (k.key === 'Escape') done(h, f);
-        if (k.key === 'Enter' && k.shiftKey) e.preventDefault(); // one line
+        if (k.key === 'Enter' && k.shiftKey && !breaks) e.preventDefault(); // one line
       }}
-      style={[p.style, FIELD, { height: f.tall }]}
+      style={[p.style, FIELD, breaks ? { ...GROWS, minHeight: f.tall } : { height: f.tall }]}
     />,
     (f.note || !coarse()) && (
       <Text key="note" style={f.choices ? NOTE : CAPTION}>
-        {`${f.note ?? `${at.file}:${at.line}  Enter saves · Esc cancels`}`}
+        {`${f.note ?? `${at.file}:${at.line}  ${breaks ? 'Click away to save' : 'Enter saves'} · Esc cancels`}`}
       </Text>
     ),
     ...acts(h, f).map(([label, run]) => (
-      <Text
-        key={label}
-        accessibilityRole="button"
-        onPress={run}
-        {...({ onMouseDown: keep } as object)} // keeps the focus: a blur would save before Cancel
-        style={CHOICE}
-      >
+      <Text key={label} accessibilityRole="button" onPress={run} {...KEEP} style={CHOICE}>
         {label}
       </Text>
     )),
   ];
 }
+const KEEP = { onMouseDown: keep } as object; // keeps the focus: a blur would save before Cancel
 /** The presses under the field: a notice's choices, or a phone's Save and Cancel. */
 const acts = (h: Hooks, f: Field): NonNullable<Field['choices']> =>
   f.choices ??

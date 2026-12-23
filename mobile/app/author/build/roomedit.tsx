@@ -61,6 +61,9 @@ let sending = 0; // writes not yet answered
 export const working = () => compiling || sending > 0;
 export const compiled = () => void (compiling = false);
 
+/** Whether a call was cut off unanswered (a compile's reload), not refused, nor the server found stopped. */
+export const lost = (e: unknown) => e instanceof TypeError && e.message !== WORDS.down;
+
 /** mapedit's Io over the builder's /__author calls: a missing source rejects. */
 let written = (_hide?: boolean) => {}; // `hide`: off this page only, still stored
 export const onWrite = (f: (hide?: boolean) => void) => void (written = f);

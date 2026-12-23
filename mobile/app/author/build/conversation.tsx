@@ -13,10 +13,10 @@ import { size, space, type } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
 import { arrive, ask } from './arrive.ts';
 import { ink } from './build.ts';
-import { opened } from './formwrite.ts';
+import { BUSY, focusing, id, opened, type At } from './formwrite.ts';
 import { given } from './given.ts';
 import { known } from './known.ts';
-import { row } from './roomedit.tsx';
+import { lost, row, run } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 import { doc, ownPage } from './thing.tsx'; // a cycle: read at render time only
 
@@ -73,6 +73,25 @@ export function stand(ref: string) {
   for (const k of [...opened]) if (k.startsWith(OPEN)) opened.delete(k);
   opened.add(OPEN + ref);
 }
+/** Runs `write`, which makes line `name` in the world of `beside`: it stands open, its words asked for, from before (its
+ * compile's reload may come first); not made, what stood open does again. A call the reload cut has made it. */
+export async function making(beside: string, name: string, write: () => Promise<unknown>) {
+  const was = [...opened].find((k) => k.startsWith(OPEN))?.slice(OPEN.length) ?? '';
+  let kept = false;
+  stand(`${beside.slice(0, beside.indexOf(':'))}:dialogue/${name}`);
+  const first = id({ file: `dialogues/${name}.json` } as At, ['prompt']);
+  const focus = focusing(first, () => {});
+  focus.onFocus();
+  const guarded = async () => {
+    await write().catch((e) => ((kept = lost(e)), Promise.reject(e))); // its file is no refusal to show (`run`)
+  };
+  const made = await run(guarded, BUSY);
+  if (made || kept) return made;
+  focus.onBlur();
+  stand(was);
+  known.redraw();
+  return false;
+}
 /** To line `ref` on its speaker's own page, at `answer` when named; one in an area's file, to that file. */
 export function toLine(ref: string, answer = '') {
   const npc = compiled()[ref]?.npc.key;
@@ -99,15 +118,16 @@ export function conversations(who: string): ReactNode {
 }
 
 /** What opens a conversation, when it is not the first that fits. */
-function opens(ref: string) {
+function opens({ ref, shut }: Line) {
   const d = compiled()[ref] as unknown as { entry?: boolean; keyword?: string };
-  if (d.keyword) return WORDS.word(d.keyword);
-  return d.entry ? WORDS.always : d.entry === false ? WORDS.shut : undefined;
+  if (shut) return WORDS.shut;
+  return d.keyword ? WORDS.word(d.keyword) : d.entry && WORDS.always;
 }
 /** Line `l`: how it is reached, its first words, and, open, the whole of it. */
-function drawn({ ref, from }: Line, open: boolean) {
+function drawn(l: Line, open: boolean) {
+  const { ref, from } = l;
   const answer = from && source(from.ref)?.choices?.[from.choice]?.label;
-  const how = from ? WORDS.after(wordsOf(answer) || WORDS.answer) : opens(ref);
+  const how = from ? WORDS.after(wordsOf(answer) || WORDS.answer) : opens(l);
   const file = known.files[ref] ?? known.story?.bundled?.[ref];
   const turn = () => (stand(open ? SHUT + ref : ref), known.redraw());
   return (

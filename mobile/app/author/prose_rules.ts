@@ -3,8 +3,21 @@
 import { LINE_WORDS } from '../../packages/game-view/line_words.ts';
 import { color } from '../book/tokens.ts';
 
-/** A pasted newline or tab is one space: /edit takes one line. */
-export const oneLine = (typed: string) => typed.replace(/\r\n|[\r\n\t]/g, ' ');
+/** A pasted newline, with the spaces round it, or a tab is one space. */
+export const oneLine = (typed: string) => typed.replace(/\s*[\r\n]\s*|\t/g, ' ');
+/** Typed words with their breaks (owner, 2026-12-22: paragraphs are kept): none at the ends, no more than a blank line. */
+export const withBreaks = (typed: string) =>
+  typed
+    .replace(/\t/g, ' ')
+    .replace(/ *\r?\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+/** Whether `key`'s words may hold paragraphs: a description or a speech, in a file whose line can hold a break. */
+export const paragraphed = (key: string, file: string) =>
+  file.endsWith('.json') && /\.(description|prompt)$/.test(key);
+/** What a field on `key`'s line in `file` saves of what is `typed`. */
+export const asSaved = (key: string, file: string, typed: string) =>
+  paragraphed(key, file) ? withBreaks(typed) : oneLine(typed);
 
 /** What leaving the field does with the draft. */
 export const saving = (draft: string, words: string) =>

@@ -35,8 +35,9 @@ export function edit(
   done: (what: string, change: Change) => Answer,
 ) {
   const path = guarded(root, file, 'read');
-  if (typeof was !== 'string' || typeof words !== 'string' || /[\n\r\t]/.test(words))
-    refuse(400, 'was and words: one line each, no tab');
+  const text = typeof was === 'string' && typeof words === 'string';
+  if (!text || /[\r\t]/.test(words) || (words.includes('\n') && !file.endsWith('.json')))
+    refuse(400, 'was and words: one line each, no tab'); // a JSON string holds its breaks on one line
   const before = readFileSync(path, 'utf8');
   const lines = before.split('\n');
   if (!Number.isInteger(line) || line < 1 || line > lines.length) refuse(400, 'no such line');

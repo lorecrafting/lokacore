@@ -22,7 +22,7 @@ import { oneName, ordered } from './refs.ts';
 import { field } from './world.tsx';
 import { act, sheets, rare } from './sheet.tsx';
 import { turned } from './choices.tsx';
-import { conversations, stand } from './conversation.tsx';
+import { conversations, making } from './conversation.tsx';
 import { listed, livesAt, ruleFor, ruleRows } from './homes.tsx';
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
 import { aimAt, id, opened, unaim, type At } from './formwrite.ts';
@@ -216,10 +216,9 @@ function inside(p: Part, kind: Kind, key: string, file: string, d: Doc): ReactNo
 export function talk(key: string) {
   const name = freeKey('dialogue', nodeOf('dialogues'), known.nodes, []);
   const who = refOf('npcs', key) ?? '';
-  stand(`${who.slice(0, who.lastIndexOf(':'))}:dialogue/${name}`);
   ownPage(`npc:${key}`, 'Conversations');
   // /new puts it at the root: guard.ts newRefused refuses a name any area holds
-  return run(() => ed.talk(key, name).then((t) => void (t.on && turned.add(t.file))));
+  return making(who, name, () => ed.talk(key, name).then((t) => void (t.on && turned.add(t.file))));
 }
 
 /** Shop for person `key` (audit F8.1): its Fields sheet at its shop, made first when it has none

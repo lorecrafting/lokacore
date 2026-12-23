@@ -7,7 +7,7 @@ import { entered as typedIn, plain } from '../../../../kernel/ts/play/card.ts';
 import { least, moved, shapeOf, type Shape } from '../../../../kernel/ts/play/generic.ts';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink, inRow, ROW } from './build.ts';
-import { oneLine, spoken } from './fieldstyle.ts';
+import { saidWords, spoken } from './fieldstyle.ts';
 import { reveals } from './reveal.ts';
 import { row } from './roomedit.tsx';
 import { adds } from './mechanic.tsx';
@@ -256,6 +256,7 @@ const written = (
   text?: ReturnType<NonNullable<At['words']>>,
 ) => (text ? { at: { ...text.at, undo: caption(path) }, path: [key as string] } : { at, path });
 
+const LONG = /(description|text)$/; // on a page, the words that keep their paragraphs; the rest are one line
 /** A typed field (a string, a number, a text's words, a definition's key), written when it loses focus. */
 function typed(at: At, path: Step[], s: Shape, value: unknown) {
   const long = at.long?.(at, path, value, s);
@@ -263,6 +264,7 @@ function typed(at: At, path: Step[], s: Shape, value: unknown) {
   const number = s.as === 'scalar' && s.type !== 'string';
   const words = s.as === 'claimed' && s.claim === 'TextKey';
   const tall = words && (at.kind === 'dialogues' || (!!at.words && path.at(-1) !== 'name')); // on a page, as the Book's
+  const one = at.kind === 'dialogues' ? path.at(-1) === 'label' : !LONG.test(String(path.at(-1)));
   const text = words && typeof value === 'string' ? at.words?.(value) : undefined; // the key's own, in text.json
   if (words && typeof value === 'string' && at.words && !text)
     return <Text style={inRow}>{value}</Text>; // text.json unread: nowhere to write its words
@@ -273,7 +275,7 @@ function typed(at: At, path: Step[], s: Shape, value: unknown) {
   const shown = text?.words ?? String((plain(value) ? value.prose : value) ?? '');
   const write = () => {
     const t = drafts.get(key);
-    const v = t === undefined ? undefined : typedIn(tall ? oneLine(t) : t, number);
+    const v = t === undefined ? undefined : typedIn(tall ? saidWords(t, one) : t, number);
     drafts.delete(key);
     if (v !== undefined && !Number.isNaN(v) && String(v) !== shown)
       void set(own.at, own.path, prose ? { prose: v } : v, BUSY)?.then(
@@ -288,7 +290,7 @@ function typed(at: At, path: Step[], s: Shape, value: unknown) {
       defaultValue={drafts.get(key) ?? (shown === '~' ? '' : shown)} // reopened, it shows a draft not yet written
       placeholder={shown === '~' ? `Unwritten: ${headed(at, path, s, value).name}` : undefined} // ruling 9: typing replaces it
       placeholderTextColor={ink('dim')}
-      {...(tall ? spoken(INPUT) : { style: INPUT })}
+      {...(tall ? spoken(INPUT, one) : { style: INPUT })}
       selectTextOnFocus={number && !drafts.has(key)} // a number is replaced whole (audit F4.6); a draft brought back is not
       onChangeText={(t) => void drafts.set(key, t)}
       {...focusing(box, write)}

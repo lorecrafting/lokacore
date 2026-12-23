@@ -182,6 +182,15 @@ test('the Room and Person sheets show Name and Description first, written as the
     was: 'S',
     ops: [{ path: ['name'], value: { prose: 'Jenny Wren' } }],
   });
+  const about = nodes(sheets.npc.body('wren')).find(
+    (n) => n.props?.accessibilityLabel === 'description' && n.props.onBlur,
+  );
+  about.props.onChangeText('She hops.\n\nShe sings.\n');
+  about.props.onBlur();
+  await settle();
+  assert.deepEqual(posts.at(-1)!.ops, [
+    { path: ['description'], value: { prose: 'She hops.\n\nShe sings.' } }, // its paragraphs stand
+  ]);
   assert.deepEqual(
     fields(() => sheets.npc.body('chick'), 'npcs/chick.json'),
     ['name'],
