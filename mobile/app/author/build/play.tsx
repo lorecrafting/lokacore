@@ -50,7 +50,7 @@ const START = 'loka.editor.start'; // the pinned start checkpoint's storage key
 export type Hooks = {
   game: () =>
     | ({
-        place: () => { steps: Step[] };
+        place: () => { steps: Step[]; refused?: number };
         loaded: Loaded; // this Book's artifact and load time, for a structural edit's timing
         jump: (steps: Step[]) => void;
         undoStep: () => void;
@@ -144,6 +144,9 @@ export function until({ at }: Pick<Cut, 'at'>, time: number, c?: Calendar) {
 }
 /** Time, which only goes on: an hour, to each part of the day, or some minutes; and the last step taken back. */
 function timeRows(game: Game | undefined) {
+  const at = game?.place();
+  // a replay that stopped partway: its last step was never played, so none is taken back (the strip offers the rest)
+  const whole = !!at?.steps.length && at.refused === undefined;
   const [c, time, minutes] = [calendar(), clock()?.time, Number(typed.minutes)];
   const go = (n: number) => () => tell(game!.advance(n));
   return [
@@ -153,7 +156,7 @@ function timeRows(game: Game | undefined) {
       </View>
     ) : null,
     <View key="on" style={row}>
-      {maybe(WORDS.anHour, !!game && go(hourOf(c) / MINUTE))}
+      {maybe(WORDS.anHour, !!game && go(Math.ceil(hourOf(c) / MINUTE)))}
       {game &&
         c &&
         time !== undefined &&
@@ -164,7 +167,7 @@ function timeRows(game: Game | undefined) {
     <View key="advance" style={row}>
       {field(WORDS.minutes, 'minutes', true)}
       {maybe(WORDS.advance, !!game && Number.isSafeInteger(minutes) && minutes > 0 && go(minutes))}
-      {maybe(WORDS.undo, !!game?.place().steps.length && game.undoStep)}
+      {maybe(WORDS.undo, whole && game!.undoStep)}
     </View>,
   ];
 }

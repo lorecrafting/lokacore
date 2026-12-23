@@ -1339,7 +1339,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       toggle shown selected while open, folds the answer's whole report as indented JSON; a new answer
       comes with it shut. A refused ask says why in the
       danger tone. The answer holds only for the state it was asked on; any change drops it.
-    - **Step** (6.2b): what the last step did. Before the first step one plain line says to take
+    - **Last step** (6.2b): what the last step did. Before the first step one plain line says to take
       one; past 400 steps one plain line says Step is off and to jump to a checkpoint, with no ask.
       Otherwise a heading `Step N` (with the step's command and outcome once told), the time the
       ask took (marked slow past 2 s, never hidden), then three headed lists, each with its count:

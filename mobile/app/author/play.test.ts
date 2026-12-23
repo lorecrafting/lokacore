@@ -59,6 +59,7 @@ const typeIn = (label: string, text: string) =>
   drawn()
     .find((n) => n.props?.accessibilityLabel === label)
     .props.onChangeText(text);
+const off = (label: string) => drawn().some((n) => words(n) === label && n.props?.disabled);
 const press = (label: string) =>
   drawn()
     .find((n) => n.props?.accessibilityRole === 'button' && words(n) === label)
@@ -335,12 +336,12 @@ test('Edit state finds each thing as it is typed and sends its own cheat', async
   press('very angry');
   pick('Set a fact', 'coin', 'coins');
   typeIn('value', '1.5');
-  assert.ok(
-    drawn().find((n) => words(n) === 'Set' && n.props?.disabled),
-    'a whole number only',
-  );
+  assert.ok(off('Set'), 'a whole number only');
   typeIn('value', '7');
   press('Set');
+  pick('Set a fact', 'coin', 'coins');
+  assert.ok(off('Set'), 'the last fact’s number still there'); // review N2
+  press('Another fact');
   await settle();
   assert.deepEqual(cheats, [
     { op: 'go_to_room', room: 'mill' },
@@ -354,7 +355,15 @@ test('Edit state finds each thing as it is typed and sends its own cheat', async
 // Breaks: a level asked for in a world that has none, which the game always refuses.
 test('Set level is there only in a world with levels', () => {
   playWith({ game: () => ({ place: () => ({ steps: [] }) }) as any, heard: () => ({}) });
-  assert.ok(drawn().map(words).includes('Set level'));
+  for (const field of ['level', 'attribute', 'points']) typeIn(field, ''); // what the tests before typed
+  for (const [level, on] of [
+    ['', false],
+    ['abc', false], // Break (review N1): sent as NaN
+    ['3', true],
+  ] as const) {
+    typeIn('level', level);
+    assert.equal(!off('Set level'), on, level);
+  }
   give({ canon: () => ({ ...canon, world: {} }), game: { view: () => ({ view }) } } as never);
   assert.ok(!drawn().map(words).includes('Set level'));
 });
@@ -384,8 +393,9 @@ test('the play line follows the clock', (t) => {
 test('the page says when it is, and goes on to a part of the day', () => {
   const [advanced, undone]: [number[], number[]] = [[], []];
   let steps: unknown[] = [];
+  let refused: number | undefined;
   const game = {
-    place: () => ({ steps }),
+    place: () => ({ steps, refused }),
     advance: (n: number) => (advanced.push(n), ''),
     undoStep: () => undone.push(steps.length),
   };
@@ -398,10 +408,20 @@ test('the page says when it is, and goes on to a part of the day', () => {
   assert.equal(until(day, day.at - 1, calendar), 1);
   // Break: a calendar that leaves out its hours, as the format allows, gives no number (NaN)
   assert.equal(until({ at: 20 * 3600 }, 18 * 3600, { solar: [] }), 120);
-  assert.ok(drawn().find((n) => words(n) === 'Undo step' && n.props?.disabled));
+  assert.ok(off('Undo step'));
   steps = ['look'];
   press('Undo step');
   assert.deepEqual(undone, [1]);
+  // Break (review S1): a replay stopped partway, and a press loses a step that was never played
+  refused = 0;
+  assert.ok(off('Undo step'));
+  // Break (review S2): an hour that is no whole number of minutes, which the game does not advance
+  give({
+    canon: () => ({ ...canon, calendar: { ...calendar, units_per_hour: 100 } }),
+    game: { view: () => ({ view }) },
+  } as never);
+  press('Advance an hour');
+  assert.equal(advanced.at(-1), 2);
 });
 
 // Break: Undo step dropping more than the last step, or starting the game over without playing the rest.

@@ -96,11 +96,24 @@ function found(id: string, label: string, section: string, take: (key: string) =
   ];
 }
 
+/** Whether `text` is a whole number typed. */
+const whole = (text?: string) => !!text?.trim() && Number.isSafeInteger(Number(text));
+
 let fact: string | undefined; // the fact picked, waiting for its value
 /** A fact by name, then the values its type takes. */
 function factRows(send: (c: Cheat) => void): ReactNode[] {
   const ref = Object.keys(canon()?.facts ?? {}).find((r) => keyOf(r) === fact);
-  if (!fact || !ref) return found('fact', WORDS.fact, 'facts', (k) => ((fact = k), known.redraw()));
+  if (!fact || !ref)
+    return found(
+      'fact',
+      WORDS.fact,
+      'facts',
+      (k) => (
+        (fact = k),
+        delete typed.value,
+        known.redraw() // another fact's number is not this one's
+      ),
+    );
   const key = fact;
   const set = (value: boolean | number | string) => () => (
     (fact = undefined),
@@ -115,7 +128,7 @@ function factRows(send: (c: Cheat) => void): ReactNode[] {
       {kind === 'enum' && values.map((v) => act(v.replaceAll('_', ' '), set(v), undefined, v))}
       {kind === 'int' && [
         field(WORDS.value, 'value', true),
-        maybe(WORDS.set, !!typed.value && Number.isSafeInteger(number) && set(number)),
+        maybe(WORDS.set, whole(typed.value) && set(number)),
       ]}
       {act(WORDS.change, () => ((fact = undefined), known.redraw()))}
     </View>,
@@ -139,8 +152,8 @@ export function cheatRows(send: (c: Cheat) => void): ReactNode[] {
         {field(WORDS.points, 'points', true)}
         {maybe(
           WORDS.setLevel,
-          !!level &&
-            (!attribute || !!points) &&
+          whole(level) &&
+            (!attribute || whole(points)) &&
             (() =>
               send({
                 op: 'set_level',
