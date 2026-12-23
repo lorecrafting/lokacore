@@ -17,6 +17,7 @@ const FACE = {
   undo: { ...type.control, color: ink('fg'), textDecorationColor: 'transparent' }, // the strip's one act
 } as const;
 type Weight = keyof typeof FACE;
+const LINE = { ...CONTROL, maxWidth: '100%' } as const; // a long label wraps in its row, not past the edge. mutate-skip: layout
 const TAB = { ...CONTROL, alignItems: 'center' } as const; // even gaps in a row of short names
 const RULE = {
   textDecorationLine: type.named.textDecorationLine,
@@ -67,7 +68,7 @@ export const act = (
       {...hint(label, about)}
       accessibilityState={state(expanded, selected)}
       onPress={() => void ((pressing = label), run(), (pressing = ''))} // a write started later is unnamed
-      style={tab ? TAB : CONTROL}
+      style={tab ? TAB : LINE}
     >
       {about ? [name, note(about)] : name}
     </Pressable>
