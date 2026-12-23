@@ -1,9 +1,9 @@
-// The notebook's Tools tab (author/build/tools.tsx, slice 6.2a): its rows as drawn and pressed, the
-// cheats and Advance through the real panel.tsx placeHooks over a controlled game.
+// The playtest's page (author/build/play.tsx, cheats.tsx; slice 8): its rows as drawn and pressed, the
+// cheats and time through the real panel.tsx placeHooks over a controlled game.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { test } from 'node:test';
+import { beforeEach, test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 import * as place from './place.ts';
@@ -11,7 +11,9 @@ import * as cheat from './cheat.ts';
 import * as proseRules from './prose_rules.ts';
 import * as shown from './shown.ts';
 
-const { toolRows, toolsWith } = await import('./build/tools.tsx');
+const { playRows, playWith, until } = await import('./build/play.tsx');
+const { give } = await import('./build/given.ts');
+const { opened } = await import('./build/formwrite.ts');
 const settle = () => new Promise((r) => setTimeout(r));
 const stored = new Map<string, string>();
 Object.assign(globalThis, {
@@ -22,8 +24,35 @@ Object.assign(globalThis, {
   },
   fetch: async () => ({ ok: true, json: async () => ['gate'] }),
 });
-const hold = { toggle: () => {}, pinned: () => false };
-const drawn = () => nodes(toolRows());
+for (const s of ['Checkpoints', 'Edit state']) opened.add(`play ${s}`);
+const ref = (kind: string, key: string) => `c@1:${kind}/${key}`;
+const facts = {
+  [ref('fact', 'lit')]: { value_type: { type: 'bool' } },
+  [ref('fact', 'mood')]: { value_type: { type: 'enum', values: ['calm', 'very_angry'] } },
+  [ref('fact', 'coins')]: { value_type: { type: 'int' } },
+};
+const HOUR = 3600;
+const calendar = {
+  units_per_hour: HOUR,
+  hours_per_day: 24,
+  solar: [
+    { at: 6 * HOUR, phase: 'day' },
+    { at: 18 * HOUR, phase: 'dusk' },
+  ],
+};
+const canon = {
+  facts,
+  calendar,
+  rooms: { [ref('room', 'mill')]: {} },
+  items: { [ref('item', 'oar')]: {} },
+  statuses: { [ref('status', 'wet')]: {} },
+  world: { levelling: {} },
+};
+const view = { time: 19 * HOUR, calendar_status: { day: 1, hour: 19, solar: 'dusk' } };
+beforeEach(() =>
+  give({ canon: () => canon, here: () => 'yard', game: { view: () => ({ view }) } } as never),
+);
+const drawn = () => nodes(playRows());
 const typeIn = (label: string, text: string) =>
   drawn()
     .find((n) => n.props?.accessibilityLabel === label)
@@ -36,12 +65,11 @@ const press = (label: string) =>
 // Break: a failed checkpoint's verdict dropped (every row reads its name only) or its step and why
 // lost, or the failed count not counting it.
 test('a checkpoint failed at step 3 says so in its row and counts one failed', async () => {
-  toolsWith({
+  playWith({
     game: () => undefined,
-    hold,
     heard: () => ({ checkpoints: [{ name: 'gate', ok: false, step: 3, why: 'the gate is shut' }] }),
   });
-  toolRows(); // the first draw asks for the names
+  playRows(); // the first draw asks for the names
   await settle();
   const text = drawn().map(words).join('|');
   assert.match(text, /step 3, refused: the gate is shut/);
@@ -103,7 +131,7 @@ function panel() {
   const session = { game: () => game };
   const startOver = () => void (game = opened()); // a fresh game, as App.tsx's start over
   (context.exports as any).useAuthorPanel({ redraw: () => {}, session, startOver }, game);
-  toolsWith({ game: () => hooks, hold, heard: () => ({}) });
+  playWith({ game: () => hooks, heard: () => ({}) });
   return { context, hooks, sent };
 }
 
@@ -111,9 +139,9 @@ function panel() {
 // `bin/loka check` and a reload never replay it), or sent as another cheat.
 test('Set fact lit true is sent once and recorded as one dev_set_fact step', () => {
   const { hooks, sent } = panel();
-  typeIn('fact key', 'lit');
-  typeIn('value', 'true');
-  press('Set fact');
+  typeIn('Set a fact: search', 'li');
+  press('lit');
+  press('yes');
   assert.equal(sent.length, 1);
   const steps = hooks.place().steps;
   assert.equal(steps.length, 1);
@@ -122,8 +150,8 @@ test('Set fact lit true is sent once and recorded as one dev_set_fact step', () 
 });
 
 // Break: Save PUTs other steps than the Book's (one dropped), or Replay jumps to other steps than
-// the file's (none, or one dropped in tools.tsx or panel.tsx's jump).
-test('Save PUTs the Book steps and Replay gate puts the file steps in the Book', async () => {
+// the file's (none, or one dropped in play.tsx or panel.tsx's jump).
+test('Save PUTs the Book steps and Play from gate puts the file steps in the Book', async () => {
   const { wire } = await import('./build/roomedit.tsx');
   wire(
     async () => [200, {}],
@@ -131,9 +159,9 @@ test('Save PUTs the Book steps and Replay gate puts the file steps in the Book',
     () => {},
   ); // run() acts only once wired
   const { hooks } = panel();
-  typeIn('fact key', 'lit');
-  typeIn('value', 'true');
-  press('Set fact');
+  typeIn('Set a fact: search', 'li');
+  press('lit');
+  press('yes');
   await settle();
   const saved = JSON.parse(JSON.stringify(hooks.place().steps)); // out of panel.tsx's realm
   const look = { intent: { action_key: 'look', input: {} } };
@@ -151,7 +179,7 @@ test('Save PUTs the Book steps and Replay gate puts the file steps in the Book',
   press('Save checkpoint');
   await settle();
   assert.deepEqual(puts, [{ steps: saved }]);
-  press('Replay gate');
+  press('Play from gate');
   await settle();
   globalThis.fetch = real;
   assert.deepEqual(JSON.parse(JSON.stringify(hooks.place().steps)), file);
@@ -183,7 +211,7 @@ test('a Book pinned to gate replays it once, only while it has no steps', async 
   assert.deepEqual(jumps, [[0, ['look']]]); // the fresh Book, not the one with steps
 });
 
-// Break: an accepted cheat from the Tools tab returns the Book's old stop note, which the tab then
+// Break: an accepted cheat from the page returns the Book's old stop note, which it then
 // shows as the cheat's refusal.
 test('an accepted cheat under an old stop note says nothing', () => {
   stored.clear();
@@ -223,7 +251,7 @@ test('the tools gate their acts on what they need and send what was typed', asyn
     advance: () => '',
     cheat: (c: unknown) => (cheats.push(c), ''),
   };
-  toolsWith({ game: () => game as any, hold, heard: () => ({}) });
+  playWith({ game: () => game as any, heard: () => ({}) });
   const labels = () =>
     drawn()
       .filter((n) => n.props?.accessibilityRole === 'button' && !n.props.disabled)
@@ -254,11 +282,11 @@ test('the tools gate their acts on what they need and send what was typed', asyn
   await settle();
   assert.match(text(), /Not saved: 409/);
   globalThis.fetch = (async () => ({ ok: false, status: 404, json: async () => ({}) })) as any;
-  press('Replay gate');
+  press('Play from gate');
   await settle();
   assert.match(text(), /Not replayed: 404/);
   globalThis.fetch = (async () => ({ ok: true, json: async () => ({}) })) as any;
-  press('Replay gate');
+  press('Play from gate');
   await settle();
   assert.match(text(), /no steps list/);
   assert.equal(jumps.length, 0);
@@ -277,38 +305,95 @@ test('the tools gate their acts on what they need and send what was typed', asyn
   assert.ok(!labels().includes('Advance'), 'zero minutes');
   typeIn('minutes', '1');
   assert.ok(labels().includes('Advance'), 'one minute');
-  typeIn('room key', '');
-  assert.ok(!labels().includes('Go to room'), 'no room');
-
   typeIn('level', '2');
   press('Set level');
-  typeIn('fact key', 'door');
-  for (const v of ['"5"', 'open', '7']) (typeIn('value', v), press('Set fact'));
+  await settle();
+  assert.deepEqual(cheats, [{ op: 'set_level', level: 2, points: {} }]);
+});
+
+// Breaks: a thing found only by its key typed whole, the search left offering nothing in silence, another kind's cheat
+// sent, or a fact given a value its type does not take.
+test('Edit state finds each thing as it is typed and sends its own cheat', async () => {
+  const cheats: unknown[] = [];
+  const game = { place: () => ({ steps: [] }), cheat: (c: unknown) => (cheats.push(c), '') };
+  playWith({ game: () => game as any, heard: () => ({}) });
+  const pick = (label: string, typed: string, name: string) => (
+    typeIn(`${label}: search`, typed),
+    press(name)
+  );
+  typeIn('Go to room: search', 'zz');
+  assert.ok(drawn().map(words).includes('No match'));
+  pick('Go to room', 'IL', 'mill');
+  pick('Give the player an item', 'oa', 'oar');
+  pick('Apply a status', 'we', 'wet');
+  pick('Set a fact', 'mood', 'mood');
+  press('very angry');
+  pick('Set a fact', 'coin', 'coins');
+  typeIn('value', '1.5');
+  assert.ok(
+    drawn().find((n) => words(n) === 'Set' && n.props?.disabled),
+    'a whole number only',
+  );
+  typeIn('value', '7');
+  press('Set');
   await settle();
   assert.deepEqual(cheats, [
-    { op: 'set_level', level: 2, points: {} },
-    { op: 'set_fact', fact: 'door', value: '5' },
-    { op: 'set_fact', fact: 'door', value: 'open' },
-    { op: 'set_fact', fact: 'door', value: 7 },
+    { op: 'go_to_room', room: 'mill' },
+    { op: 'hold_item', item: 'oar' },
+    { op: 'apply_status', status: 'wet' },
+    { op: 'set_fact', fact: 'mood', value: 'very_angry' },
+    { op: 'set_fact', fact: 'coins', value: 7 },
   ]);
 });
 
-// Breaks (audit F2.1, F2.5): Play not drawing the last edit's timing it took from the strip, or a
-// reader's tab missing its one-line purpose (or showing another reader's).
-test("Play draws the last edit's timing, and each reader says what it is for", async () => {
-  const { PURPOSE } = await import('./build/timing.tsx');
+// Breaks: the time told wrong, a part of the day reached at the wrong hour (one already passed today is tomorrow's, the
+// one starting now is a whole day off), or Undo step offered with nothing to undo.
+test('the page says when it is, and goes on to a part of the day', () => {
+  const [advanced, undone]: [number[], number[]] = [[], []];
+  let steps: unknown[] = [];
+  const game = {
+    place: () => ({ steps }),
+    advance: (n: number) => (advanced.push(n), ''),
+    undoStep: () => undone.push(steps.length),
+  };
+  playWith({ game: () => game as any, heard: () => ({}) });
+  assert.ok(drawn().map(words).includes('It is day 1, 19:00, dusk.'));
+  for (const b of ['Advance an hour', 'Until day', 'Until dusk']) press(b);
+  assert.deepEqual(advanced, [60, 11 * 60, 23 * 60]);
+  const [day, dusk] = calendar.solar as [{ at: number; phase: string }, (typeof calendar.solar)[0]];
+  assert.equal(until(dusk, dusk.at, calendar), 24 * 60);
+  assert.equal(until(day, day.at - 1, calendar), 1);
+  assert.ok(drawn().find((n) => words(n) === 'Undo step' && n.props?.disabled));
+  steps = ['look'];
+  press('Undo step');
+  assert.deepEqual(undone, [1]);
+});
+
+// Break: Undo step dropping more than the last step, or starting the game over without playing the rest.
+test('Undo step plays the game again up to the step before', () => {
+  stored.clear();
+  const { hooks, sent } = panel();
+  for (const value of [true, false]) hooks.cheat({ op: 'set_fact', fact: 'lit', value });
+  assert.equal(sent.length, 2);
+  hooks.undoStep();
+  assert.equal(hooks.place().steps.length, 1);
+  assert.equal((sent.at(-1) as any).input.value, true);
+  stored.clear();
+});
+
+// Breaks: a shut section drawn, so opening the page alone asks the author server for the last step's report.
+test('a section is drawn only while it is open', () => {
+  playWith({ game: () => undefined, heard: () => ({}) });
+  assert.ok(!drawn().map(words).includes('Game not loaded'));
+  press('Last step');
+  assert.ok(drawn().map(words).includes('Game not loaded'));
+  press('Last step');
+});
+
+// Break: the last edit's timing it took from the strip not drawn (audit F2.1).
+test("the page's foot has the last edit's timing", () => {
   const timings = { at: 0, compile: 9, publish: 1, kind: 'prose' };
-  toolsWith({ game: () => undefined, hold, heard: () => ({ timings }) as any });
-  press('Play');
+  playWith({ game: () => undefined, heard: () => ({ timings }) as any });
   const label = (n: any) => n.props?.accessibilityLabel ?? '';
   assert.equal(drawn().filter((n) => label(n) === 'Last edit timing, within 300 ms').length, 1);
-  for (const [tab, said] of Object.entries(PURPOSE)) {
-    press(tab);
-    assert.ok(drawn().map(words).includes(said), `${tab} lacks its purpose`);
-    assert.equal(
-      drawn().filter((n) => /^Last edit timing/.test(label(n))).length,
-      +(tab === 'Play'),
-    );
-  }
-  press('Play');
 });

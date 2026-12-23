@@ -1,0 +1,239 @@
+// The playtest's page (docs/design/build-open-page.md#the-play; slice 8): what time it is there and moving it on,
+// checkpoints, editing its state, and reading it, all through panel.tsx's own paths (placeHooks): a cheat is a
+// recorded step, a replay starts the game over. The play line on the strip opens it.
+import type { ReactNode } from 'react';
+import { Text, View } from 'react-native';
+import type { Loaded, Timings } from '../../../../kernel/ts/play/timings.ts';
+import { verdicts, type Checked } from '../../../../kernel/ts/play/verdicts.ts';
+import type { Cheat } from '../cheat.ts';
+import type { Step } from '../place.ts';
+import { ink, sheets } from './build.ts';
+import { cheatRows, fieldOf, maybe, said } from './cheats.tsx';
+import { opened, toggle } from './formwrite.ts';
+import { given } from './given.ts';
+import { known } from './known.ts';
+import { inRow, refusal, row, run, tell } from './roomedit.tsx';
+import { readRows, stepped, WORDS as READING, type Reader } from './reading.tsx';
+import { updated as seeUpdated } from './seeas.tsx';
+import { act } from './sheet.tsx';
+import { strip } from './source.ts';
+import { timing } from './timing.tsx';
+
+export const WORDS = {
+  play: 'Playtest',
+  line: (at: string) => `Playtest · ${at}`,
+  at: (day: number, hour: number) => `day ${day}, ${hour}:00`,
+  now: (at: string, part = '') => `It is ${[at, part].filter(Boolean).join(', ')}.`,
+  anHour: 'Advance an hour',
+  until: (part: string) => `Until ${part}`,
+  minutes: 'minutes',
+  advance: 'Advance',
+  undo: 'Undo step',
+  checkpoints: 'Checkpoints',
+  edit: 'Edit state',
+  name: 'checkpoint name',
+  save: 'Save checkpoint',
+  notSaved: (status: number) => `Not saved: ${status}`,
+  notReplayed: (status: number) => `Not replayed: ${status}`,
+  badName:
+    'A name is up to 64 lower-case letters, digits, - and _, starting with a letter or digit.',
+  noSteps: 'That checkpoint has no steps list; nothing changed.',
+  replay: (name: string) => `Play from ${name}`,
+  pin: 'Set as start',
+  empty: 'No checkpoints yet. Play to a point, name it and save it, to come back there later.',
+  failed: (n: number) => `${n} ${n === 1 ? 'checkpoint fails' : 'checkpoints fail'}`,
+};
+const NAME = /^[a-z0-9][a-z0-9_-]{0,63}$/; // kernel/ts/play/live.ts NAME
+const START = 'loka.editor.start'; // the pinned start checkpoint's storage key
+
+/** panel.tsx's paths for this game (placeHooks), and the stream's last message (Build.tsx). */
+export type Hooks = {
+  game: () =>
+    | ({
+        place: () => { steps: Step[] };
+        loaded: Loaded; // this Book's artifact and load time, for a structural edit's timing
+        jump: (steps: Step[]) => void;
+        undoStep: () => void;
+        advance: (minutes: number) => string;
+        cheat: (cheat: Cheat) => string;
+      } & Reader)
+    | undefined;
+  heard: () => Said;
+};
+/** The stream's fields this page reads (kernel/ts/play/live.ts), beside live.ts's Message. */
+export type Said = { checkpoints?: Checked[]; timings?: Timings };
+let hooks: Hooks | undefined;
+export const playWith = (given: Hooks) => void (hooks = given);
+let shownLine = '';
+/** Build's game update: Last step folds this state into its before and after, so a step taken with the page shut
+ * still pairs with the one before it; the play line follows the clock; then Preview as may end (seeas.tsx). */
+export const updated: typeof seeUpdated = (u) => {
+  stepped(hooks?.game());
+  if (playLine() !== shownLine) ((shownLine = playLine()), strip.redraw());
+  return seeUpdated(u);
+};
+
+const typed: Record<string, string> = { minutes: '60' };
+const field = fieldOf(typed);
+let names: string[] | undefined; // GET /__author/checkpoints, asked when the page first draws
+
+// not through run: save awaits it inside its own run, which a nested run would skip as busy
+const list = async () => {
+  const r = await fetch('/__author/checkpoints');
+  names = r.ok ? ((await r.json()) as string[]) : [];
+  known.redraw();
+};
+const save = (steps: Step[]) =>
+  run(async () => {
+    const r = await fetch(`/__author/checkpoints/${typed.name}`, {
+      method: 'PUT',
+      body: JSON.stringify({ steps }),
+    });
+    if (!r.ok) return WORDS.notSaved(r.status);
+    await list();
+  });
+const replay = (name: string) =>
+  run(async () => {
+    const r = await fetch(`/__author/checkpoints/${name}`);
+    if (!r.ok) return WORDS.notReplayed(r.status);
+    const { steps } = (await r.json()) as { steps?: Step[] };
+    if (!Array.isArray(steps)) return WORDS.noSteps;
+    hooks?.game()?.jump(steps);
+  });
+const pin = (name: string) => {
+  if (localStorage.getItem(START) === name) localStorage.removeItem(START);
+  else localStorage.setItem(START, name);
+  known.redraw();
+};
+let started = false; // the pinned start is replayed once per load
+/** A fresh Book (no steps yet) replays the pinned start checkpoint. */
+export function startPinned(game: Game) {
+  const name = localStorage.getItem(START);
+  if (started || !name || game.place().steps.length) return;
+  started = true;
+  void fetch(`/__author/checkpoints/${name}`)
+    .then((r) => r.json())
+    .then(({ steps }: { steps?: Step[] }) => Array.isArray(steps) && game.jump(steps))
+    .catch(() => {}); // a missing pin starts as unpinned
+}
+
+type Cut = { at: number; phase: string };
+type Calendar = { units_per_hour: number; hours_per_day: number; solar?: Cut[] };
+const calendar = () => (given?.canon?.() as { calendar?: Calendar } | undefined)?.calendar;
+const clock = () => given?.game?.view?.().view; // none for a place with no game (a test's)
+/** When it is in the playtest, to the hour: `day 2, 19:00`; '' with no calendar. */
+function when() {
+  const c = clock()?.calendar_status;
+  return c ? WORDS.at(c.day, c.hour) : '';
+}
+/** The play line's words. */
+export const playLine = () => (when() ? WORDS.line(when()) : WORDS.play);
+/** The play line, first on the strip's news, and the way to the page. */
+export const playing = (on: boolean, press: () => void) => (
+  <View key="play" style={{ marginRight: 'auto' }} /* mutate-skip: layout */>
+    {act(playLine(), press, on, 'play')}
+  </View>
+);
+const MINUTE = 60; // game time is counted in seconds (LogicalTime)
+/** The game minutes from `time` to the next start of `cut`. */
+export function until({ at }: Cut, time: number, c: Calendar) {
+  const day = c.units_per_hour * c.hours_per_day;
+  return Math.ceil((((at - (time % day) + day - 1) % day) + 1) / MINUTE);
+}
+/** Time, which only goes on: an hour, to each part of the day, or some minutes; and the last step taken back. */
+function timeRows(game: Game | undefined) {
+  const [c, time, minutes] = [calendar(), clock()?.time, Number(typed.minutes)];
+  const go = (n: number) => () => tell(game!.advance(n));
+  return [
+    when() ? (
+      <View key="now" style={row}>
+        {said(WORDS.now(when(), clock()?.calendar_status?.solar?.replaceAll('_', ' ')))}
+      </View>
+    ) : null,
+    <View key="on" style={row}>
+      {maybe(WORDS.anHour, !!game && go((c?.units_per_hour ?? 3600) / MINUTE))}
+      {game &&
+        c &&
+        time !== undefined &&
+        c.solar?.map((cut) =>
+          act(WORDS.until(cut.phase.replaceAll('_', ' ')), go(until(cut, time, c))),
+        )}
+    </View>,
+    <View key="advance" style={row}>
+      {field(WORDS.minutes, 'minutes', true)}
+      {maybe(WORDS.advance, !!game && Number.isSafeInteger(minutes) && minutes > 0 && go(minutes))}
+      {maybe(WORDS.undo, !!game?.place().steps.length && game.undoStep)}
+    </View>,
+  ];
+}
+
+/** Section `name` under its own heading, shut until pressed; `body` is drawn, and asks, only while open. */
+function section(name: string, body: () => ReactNode) {
+  const key = `play ${name}`;
+  const open = opened.has(key);
+  return [
+    <View key={key} style={row}>
+      {act(name, () => toggle(key), open, key)}
+    </View>,
+    open && body(),
+  ];
+}
+/** The page's rows. */
+export function playRows() {
+  const game = hooks?.game();
+  const [state, why, step] = READING.tabs;
+  return [
+    refusal(),
+    ...timeRows(game),
+    ...section(WORDS.checkpoints, () => {
+      if (!names) void ((names = []), list().catch(() => {})); // asked once; unreachable reads as none
+      return checkpointRows(game?.place().steps ?? []);
+    }),
+    ...section(WORDS.edit, () => game && cheatRows((c) => tell(game.cheat(c)))),
+    ...[state!, why!, step!].flatMap((t) => section(t, () => readRows(t, game))),
+    <View key="timing" style={row}>
+      {timing(hooks?.heard().timings, game?.loaded)}
+    </View>,
+  ];
+}
+sheets.play = { title: () => WORDS.play, body: playRows };
+
+type Game = NonNullable<ReturnType<Hooks['game']>>;
+function checkpointRows(steps: Step[]) {
+  const checked = hooks?.heard().checkpoints;
+  const broke = checked?.filter((c) => !c.ok).length ?? 0;
+  return [
+    <View key="save" style={row}>
+      {field(WORDS.name, 'name')}
+      {maybe(
+        WORDS.save,
+        NAME.test(typed.name ?? '') && steps.length > 0 && (() => void save(steps)),
+      )}
+      {broke ? <Text style={{ ...inRow, color: ink('danger') }}>{WORDS.failed(broke)}</Text> : null}
+    </View>,
+    typed.name && !NAME.test(typed.name) ? (
+      <View key="bad" style={row}>
+        {said(WORDS.badName)}
+      </View>
+    ) : null,
+    ...(names?.length
+      ? verdicts(names, checked).map((v) => (
+          <View key={`cp ${v.name}`} style={row}>
+            {act(WORDS.replay(v.name), () => void replay(v.name))}
+            {act(
+              WORDS.pin,
+              () => pin(v.name),
+              undefined,
+              `pin ${v.name}`,
+              localStorage.getItem(START) === v.name,
+            )}
+            <Text style={{ ...inRow, color: ink(v.ok ? 'dim' : 'danger') }}>{v.said}</Text>
+          </View>
+        ))
+      : [
+          <View key="empty" style={row}>
+            {said(WORDS.empty)}
+          </View>,
+        ]),
+  ];
+}

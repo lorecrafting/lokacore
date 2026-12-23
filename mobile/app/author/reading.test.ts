@@ -1,11 +1,12 @@
-// The notebook's Tools readers (author/build/reading.tsx and numbers.tsx, slice 6.2b): Why, Step and
-// Numbers as drawn and pressed over a controlled game and watcher.
+// The playtest page's readers (author/build/reading.tsx, slice 8) and Balance (numbers.tsx): Game state, Why, Last step and
+// the reports as drawn and pressed over a controlled game and watcher.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
-const { toolRows } = await import('./build/tools.tsx');
-const build = await import('./build/Build.tsx'); // its place() hands the game to the Tools tab
+const { readRows } = await import('./build/reading.tsx');
+const { numberRows } = await import('./build/numbers.tsx');
+const build = await import('./build/Build.tsx'); // its updates reach Last step
 const { ink } = await import('./build/build.ts');
 const { known } = await import('./build/known.ts');
 const settle = () => new Promise((r) => setTimeout(r));
@@ -36,8 +37,8 @@ const at = (steps: number, lamp: unknown, hash = 'h1') =>
     hash,
     steps: Array(steps).fill({}),
     facts: [
-      { row: 'f.lamp', key: 'lamp_lit', value: lamp, set: true },
-      { row: 'f.door', key: 'door_open', value: false, set: false },
+      { row: 'f.lamp', id: 'p@1:fact/lamp_lit', key: 'lamp_lit', value: lamp, set: true },
+      { row: 'f.door', id: 'p@1:fact/door_open', key: 'door_open', value: false, set: false },
     ],
     shown: {
       room: 'Hall',
@@ -56,21 +57,24 @@ const game = {
   game: { trace: () => ['look', 'n'] },
 };
 build.place(game as never);
-toolRows(); // the Play tab's first draw asks for the checkpoint names, once
+let [reader, book]: [string, unknown] = ['Why', game];
+const drawn = () =>
+  reader === 'Balance' ? numberRows(state.hash) : readRows(reader, book as never);
 const text = () =>
-  nodes(toolRows())
+  nodes(drawn())
     .filter((n) => typeof n.props?.children === 'string')
     .map((n) => n.props.children)
     .join('|');
-const tone = (t: string) =>
-  nodes(toolRows()).find((n) => n.props?.children === t).props.style.color;
+const tone = (t: string) => nodes(drawn()).find((n) => n.props?.children === t).props.style.color;
 const press = (label: string) =>
-  nodes(toolRows())
+  nodes(drawn())
     .find((n) => n.props?.accessibilityRole === 'button' && words(n) === label)
     .props.onPress();
 const pressed = async (...labels: string[]) => {
-  for (const l of labels) press(l);
-  toolRows(); // the redraw a press asks for
+  for (const l of labels)
+    if (['Game state', 'Why', 'Last step', 'Balance'].includes(l)) reader = l;
+    else press(l);
+  drawn(); // the redraw a press asks for
   await settle();
   await settle();
 };
@@ -88,19 +92,7 @@ test('Why on an action names the failed condition in its words; a failure says w
   ]);
   assert.match(text(), /\|light_lamp\|no: item lamp is held/);
   assert.equal(tone('no: item lamp is held'), ink('danger'));
-  const shelf = nodes(toolRows()).filter((n) => /^tool /.test(n.key ?? ''));
-  assert.deepEqual(
-    shelf.map((n) => [words(n), n.props.accessibilityState.selected]),
-    [
-      ['Play', false],
-      ['State', false],
-      ['Why', true],
-      ['Step', false],
-      ['Balance', false],
-      ['Worlds', false],
-    ],
-  );
-  const asked = nodes(toolRows()).find((n) => n.key === 'action light_lamp');
+  const asked = nodes(drawn()).find((n) => n.key === 'action light_lamp');
   assert.equal(asked.props.accessibilityState.selected, true); // the pressed button marked
   answer = replies(false, 'no such action');
   await pressed('light_lamp');
@@ -133,7 +125,7 @@ test('Step after a move lists exactly the facts it changed and the rule that loo
   };
   const taking = (ms: number) => async () => ((clock += ms), replies(true, told)());
   answer = taking(2000);
-  await pressed('Step');
+  await pressed('Last step');
   assert.equal(sent.at(-1)!.url, '/__author/why');
   assert.match(
     text(),
@@ -143,15 +135,15 @@ test('Step after a move lists exactly the facts it changed and the rule that loo
   assert.equal(tone('hush no when leaf held'), ink('danger'));
   build.updated((at(3, true), { kind: 'pulse' }) as never);
   answer = taking(2001);
-  await pressed('Step');
+  await pressed('Last step');
   assert.match(text(), /\|asked in 2001 ms \(slow\)\|/);
   build.updated((at(4, true), { kind: 'pulse' }) as never);
   answer = replies(false, 'replay failed');
-  await pressed('Step');
+  await pressed('Last step');
   assert.match(text(), /Step 4\|replay failed\|Facts changed \(0\)/);
   build.updated((at(5, true), { kind: 'pulse' }) as never);
   answer = refused;
-  await pressed('Step');
+  await pressed('Last step');
   assert.match(text(), /Step 5\|watcher down/);
 });
 
@@ -196,7 +188,7 @@ test('Step: a rule that looked opens its sheet; its verdict keeps its tone', asy
       { rule: 'p@1:reaction/hush', causes: [1], fired: 0 },
     ],
   });
-  await pressed('Step');
+  await pressed('Last step');
   await pressed('p@1:reaction/hush');
   assert.deepEqual(opened, ['def:reactions/hush.yaml']);
   assert.match(text(), /\|p@1:reaction\/glow fired\|p@1:reaction\/hush\|no when leaf held$/); // glow: no file
@@ -214,14 +206,14 @@ test('Step keeps the newer report when an older reply lands after it', async () 
           r(replies(true, { ordinal: 6, command: 'n', outcome: 'accepted', reactions: [] })())),
     );
   build.updated((at(6, true), { kind: 'pulse' }) as never);
-  await pressed('Step');
+  await pressed('Last step');
   build.updated((at(7, true), { kind: 'pulse' }) as never);
   answer = replies(true, { ordinal: 7, command: 'look', outcome: 'accepted', reactions: [] });
-  await pressed('Step');
+  await pressed('Last step');
   late();
   await settle();
   await settle();
-  assert.match(text(), /\|Step 7 · look accepted\|/);
+  assert.match(text(), /^Step 7 · look accepted\|/);
   answer = refused; // as the test before left it
 });
 
@@ -230,14 +222,14 @@ test('Step keeps the newer report when an older reply lands after it', async () 
 test('Step before the first step and past 400 steps says so without asking', async () => {
   at(0, false);
   sent = [];
-  await pressed('Step');
-  assert.match(text(), /\|Take a step in the game first\.$/);
+  await pressed('Last step');
+  assert.match(text(), /^Take a step in the game first\.$/);
   at(400, false);
-  await pressed('Step');
-  assert.match(text(), /\|Step 400\|/);
+  await pressed('Last step');
+  assert.match(text(), /^Step 400\|/);
   at(401, false);
-  await pressed('Step');
-  assert.match(text(), /\|Step is off past 400 steps/);
+  await pressed('Last step');
+  assert.match(text(), /^Step is off past 400 steps/);
   assert.equal(sent.length, 1); // step 400's, alone
 });
 
@@ -280,24 +272,38 @@ test('Numbers draws one row per level under its header; a failure and a stale re
   assert.match(text(), /Report failed: watcher down/);
 });
 
-// Break: a fact at its declared default read as set by play, the room or a section lost, or an
-// empty section left a bare heading.
-test('State reads the room and each fact, marking one at its default', async () => {
+// Break: a fact at its declared default read as set by play, the room or a section lost, an empty section left a
+// bare heading, a search that hides nothing, or a fact with no way to what sets it.
+test('Game state reads the room and each fact, finds one, and opens it', async (t) => {
   at(1, false);
-  await pressed('State');
+  await pressed('Game state');
+  const labels = () =>
+    nodes(drawn())
+      .filter((n) => n.props?.accessibilityRole === 'button')
+      .map(words);
   assert.match(
     text(),
-    /\|Room\|Hall\|People\|none\|Inventory\|none\|Pools\|none\|Statuses\|none\|Clock\|.+\|Quests\|none\|Facts\|lamp_lit: false\|door_open: false \(default\)$/,
+    /\|?Room\|Hall\|People\|none\|Inventory\|none\|Pools\|none\|Statuses\|none\|Clock\|.+\|Quests\|none\|Facts\|/,
   );
+  assert.deepEqual(labels(), ['lamp lit: no', 'door open: no (default)']);
+  nodes(drawn())
+    .find((n) => n.props?.accessibilityLabel === 'Search quests and facts')
+    .props.onChangeText('Door');
+  assert.deepEqual(labels(), ['door open: no (default)']);
+  const [opens, open]: [string[], typeof known.open] = [[], known.open];
+  known.open = (id: string) => void opens.push(id);
+  t.after(() => (known.open = open));
+  await pressed('door open: no (default)');
+  assert.deepEqual(opens, ['trace:p@1:fact/door_open']);
 });
 
 // Break: a reader drawn, or an update folded, before the Book has a game or a state.
 test('with no game or no state yet, the readers say so and an update is harmless', async () => {
-  build.place(undefined as never);
-  build.updated({ kind: 'pulse' } as never);
-  assert.match(text(), /\|Game not loaded$/);
-  build.place({ ...game, state: () => undefined } as never);
-  build.updated({ kind: 'pulse' } as never);
-  assert.match(text(), /\|Game not loaded$/);
+  for (const none of [undefined, { ...game, state: () => undefined }]) {
+    build.place(none as never);
+    book = none;
+    build.updated({ kind: 'pulse' } as never);
+    assert.match(text(), /Game not loaded$/);
+  }
   build.place(game as never);
 });

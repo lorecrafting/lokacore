@@ -976,8 +976,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   its own (the No-field note's look and timing), read politely: `Changed since the last compile:
   this page is behind the cartridge.` (placeholder words, the owner's to replace). Nothing opens.
 - **Hold** shows on the Build strip (`Saving paused while you type` while writes wait under it,
-  nothing while none do; audit F2.6) and (6.2a) on the Project panel's Tools tab,
-  never in the Book; leaving the page releases a Hold it set, and the author server ends any Hold
+  nothing while none do; audit F2.6), never in the Book; Cmd-K's `Hold or release compiles` pins one; leaving the page releases a Hold it set, and the author server ends any Hold
   once no page listens to it (a tab killed with no word).
 - **Build** (the in-game builder, [builder mode §4.1, §5](../rnd/in-game-builder-mode-2026-11-19.md)).
   A strip a touch target tall sits above the Book, outside its page and chrome row, in the Book's
@@ -988,7 +987,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   every Undo included (the strip's chip and Recent's), until
   the server's next message, else nothing. From that write to that message the Book under the strip
   stays drawn and pressable but dims, Held or not (audit F3.5). While Build is on its buttons follow:
-  `Add`, `Project`, `Map` and `Checks N` (below). The last compile's timing is Tools' Play's, not
+  `Add`, `Project`, `Map` and `Checks N` (below). The last compile's timing is the playtest page's, not
   the strip's (audit F2.1). Turning Build on or off changes no game state; leaving Build closes every sheet. A
   builder field holds compiles from its focus to its commit (Enter, blur, a picker closing) and
   releases only a Hold it took; tabbing to the next field keeps it. With no field focused, a
@@ -1085,7 +1084,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     refused.` when the step has no name), with Build on or off. `<step>` is in words: `go to <room>`,
     `talk to <name>`, else the action and its targets' names (`take Old Bram`), never a ref
     (loka-hcnlh.131). It offers `Discard the rest`, which drops the refused step and every step after it;
-    `Back to checkpoint`, only once a checkpoint was replayed (the Project panel's Tools tab), replays
+    `Back to checkpoint`, only once a checkpoint was replayed (the playtest's page), replays
     the last one; `Start in this room`, only after a Build write, starts over in the room of the
     last write. It goes when the game starts over or a later replay is not refused.
 - **Build: sheets, the title, a room's own page** (slice 2.1, [builder mode §4.3, §4.9, §5,
@@ -1185,7 +1184,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     the one file its thing is written in; one a behaviour brought is dim and ends `· from <behaviour>`. `Add rule` makes a
     rule that waits for someone to enter this room and `Add action` an action here, both in the room's area, unwritten, and
     open it. Any other thing's own page, and a door's, quest's, status's or fact's `def:` sheet, lists its own rules the same way
-    under `Rules`, and what restocks it under `Restock`. A rule that changes the game and tells the player nothing says so on its sheet, with `Quiet`, which marks it as meant.
+    under `Rules`, and what restocks it: under `Restock` on its own page, as `Restock:` lines there on a sheet. A rule that changes the game and tells the player nothing says so on its sheet, with `Quiet`, which marks it as meant.
   - **An area's page** (`area.tsx`; slice 7). Its rooms, its rules (one of every room listed once), its people, items and
     quests; names stand beside each other, folded past twelve. Its `Add rule` makes a rule that every room of the area runs.
   - **Edits on a room's page.** One runs at a time; a press while one runs does nothing. Each holds compiles
@@ -1259,7 +1258,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     their keys); more than eight stand shut under `All <n> <kind>`, and stay as left over a reload; a press opens the thing's `def:<file>` sheet on top. A place stands on a row of its own, with
     `Go there` (6.3a; read aloud with the place's name), which plays from that room.
   - **Story (5.4b, [builder mode §4.8](../rnd/in-game-builder-mode-2026-11-19.md#48-the-story-on-a-phone)).**
-    The Project panel sheet has five tabs, `Contents`, `Story`, `World` (6.1a), `Recent` and `Tools` (6.2a); the open tab is marked selected. Checks is the strip's, not a tab (audit F2.5). Story
+    The Project panel sheet has four tabs, `Contents`, `Story`, `World` (6.1a) and `Recent`; the open tab is marked selected. Checks is the strip's, not a tab (audit F2.5). Story
     shows the refusal line, then `Facts` and `Pacing`, then each part (`Part n Title`) with a number
     field and `Add beat` (with the number empty it takes the outline's highest beat number + 1), its beats (`n Title`, `· unwritten` when a definition it binds holds a line still to write, `· missing`
     when unbuilt), each beat's bound definitions, Seeds as plain lines that are not buttons, and
@@ -1305,38 +1304,32 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     A press writes it into `requires.capabilities` at its registry version, one write that one
     Undo takes back, no confirm; it leaves the row after the reread. A write sent from an old read
     is refused as the generic sheet's are, never overwritten.
-  - **Tools (6.2a-b, [builder mode §4.3 item 3, §5](../rnd/in-game-builder-mode-2026-11-19.md)).**
-    First a row of the tab's readers, `Play`, `State`, `Why`, `Step`, `Balance` (6.2b) and `Worlds` (6.3b); the open
-    one is marked selected, `Play` at first. Then one plain line saying what the open reader is for
-    (audit F2.5): Play `Change the playtest: checkpoints, time, room, facts and level.`, State
-    `Current game state: room, people, pools, quests and facts.`, Why `Why each action or
-    conversation here is offered or not.`, Step `What the last step changed, and every rule
-    checked.`, Balance `Reports on pools, levels and fights.`, Worlds `Switch to another
-    world, or make a new one.` Then the open reader's rows. None but Play changes the
-    game. With no game or no state yet, State, Why and Step show one plain line saying so.
-    **Play** (6.2a): the refusal line, the last compile's timing (from the strip, audit F2.1):
-    `<kind> <compile> + <publish> [+ <load>] = <total> ms`, marked over budget by colour and by its
-    spoken name (`Last edit timing, within|over <budget> ms`), none on a Book opened with no compile
-    since; then in order:
-    - `Pause updates`, a toggle shown selected while on; it sets and releases only its own hold, never a
-      field's.
-    - A name field and `Save checkpoint`, which saves this play's steps under the name; it is
+  - **Playtest (`play.tsx`, `cheats.tsx`; slice 8, [the design](../design/build-open-page.md#the-play)).** While Build is on, the news line
+    begins with the play line, `Playtest · day 2, 19:00` (`Playtest` in a world with no calendar); a press opens the
+    playtest's page, and another shuts it. From the top: the refusal line; `It is day 2, 19:00, dusk.`; `Advance an hour` and `Until <part>`
+    for each part of the day the calendar names, to its next start; a minutes field (60 by default) and `Advance`; `Undo step`, which plays
+    the game again up to the step before the last, greyed with none. Then sections, each shut until pressed and
+    drawn only while open; last, the last compile's timing: `<kind> <compile> + <publish> [+ <load>] = <total> ms`, marked over budget by
+    colour and by its spoken name (`Last edit timing, within|over <budget> ms`), none on a Book opened with no compile since.
+    With no game or no state yet, the readers show one plain line saying so.
+    - **Checkpoints.** A name field and `Save checkpoint`, which saves this play's steps under the name; it is
       greyed until the name is valid and there is a step. An invalid name shows the name rule as a
       plain line under it. While any checkpoint fails, the row ends `N checkpoints fail` (`1 checkpoint fails`).
-    - One row per saved checkpoint, listed afresh each time the tab opens and after a save:
-      `Replay <name>`, `Set as start` (selected for the pinned one) and its verdict. Replay replaces this
+      One row per saved checkpoint, listed when the section first opens and after a save:
+      `Play from <name>`, `Set as start` (selected for the pinned one) and its verdict. Play from replaces this
       play with the checkpoint's steps; a refused read or a file with no steps changes nothing and
-      says so on the refusal line. Pin marks the checkpoint a fresh Book (no steps yet) replays
-      once on load; pressing the pinned one unpins it. With none saved,
-      one plain line says how to make one, never a blank.
-    - A minutes field (60 by default) and `Advance`; `Go to room` with a room key; `Set fact` with a
-      fact key and value; `Set level` with a level, an attribute key and points. Each act is greyed
-      until its fields are filled. Advance and each cheat is one recorded step; a refusal says why
+      says so on the refusal line. Set as start marks the checkpoint a fresh Book (no steps yet) replays
+      once on load; pressing the pinned one unpins it. With none saved, one plain line says how to make one, never a blank.
+    - **Edit state.** `Go to room`, `Set a fact`, `Give the player an item` and `Apply a status` each search by name or
+      key as it is typed and show up to six matches, or `No match`; a press on one sends it. A fact then asks for a value
+      its type takes: `yes` and `no`, its words, or a whole number. In a world with levelling, a level, an attribute key and
+      points, and `Set level`, greyed until filled. Advance and each of these is one recorded step; a refusal says why
       on the refusal line, and an accepted one clears it (never repeating an older stop note).
-    - **State** (6.2b): the game as the view shows it now, each a heading over its lines: the room,
+    - **Game state** (6.2b): the game as the view shows it now, each a heading over its lines: the room,
       people, held things, pools (`<key> <current>/<maximum> <band>`), statuses, the clock, a
-      pending choice's prompt over its options, quests (`<quest> <state>`) and facts
-      (`<key>: <value>`, `unset` when it has none, a value still at its default marked so). A
+      pending choice's prompt over its options; then `Search quests and facts`, the quests (`<name>: <state>`) and the facts
+      (`<key in words>: <value>`, `unset` when it has none; what play set first, a value still at its default dim and marked so), each
+      folded past five; a quest opens its file or Flow, a fact what sets and reads it. A
       heading with nothing under it shows `none`, never a bare heading.
     - **Why** (6.2b): under a heading, each action and dialogue this room offers, as a button; none
       offered is one plain line. A press asks why that one is or is not on offer now and shows the

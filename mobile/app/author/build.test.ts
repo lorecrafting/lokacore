@@ -83,7 +83,7 @@ test('the Build switch changes no game state; the strip says what the Hold parks
     assert.equal(status(), '', 'a Hold with nothing waiting shows words');
     hear({ held: true, pending: 3 } as never);
     assert.equal(status(), 'Saving paused while you type');
-    // Breaks (audit F2.1): the last edit's timing drawn on the strip again (Tools' Play draws it).
+    // Breaks (audit F2.1): the last edit's timing drawn on the strip again (the playtest's page draws it).
     hear({ timings: { at: 0, compile: 9, publish: 1, kind: 'prose' } } as never);
     const timed = drawn().filter((n) =>
       /^Last edit timing/.test(n.props?.accessibilityLabel ?? ''),

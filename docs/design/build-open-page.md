@@ -101,9 +101,9 @@ One home, so there is one place to change it. The first row that fits decides:
 | Action | the room that lists it, or that holds the detail it acts on; one used on an item, a spell or a general act, the Project panel (a use names a tag or a liquid, never one item) |
 | Quest | its own page; a line on whoever offers it and in each conversation that starts or ends it |
 | Scene | its own page; a line on the room, quest, action or story point that starts it |
-| Spawns (a population) | the room it calls home; the second room has it under `Referred to by` |
+| Spawns (a population) | the room it calls home; the second room has it under `Referred to by` (not one kept in an area's one file) |
 | Service | the person who does it |
-| Transport | the room it boards in; the other end has it under `Referred to by` |
+| Transport | the room it boards in; the other end has it under `Referred to by` (as above) |
 | Restock (replenish) | the shop, holder or room it fills |
 | Structure | the Project panel; a line on each room it may be built from |
 | Skill, status, bleed, liquid, emote, topic, fact, pool, attribute, behaviour, named condition | the Project panel |
@@ -299,6 +299,10 @@ is when it falls.
 Three questions, three answers. They are new reads in `kernel/ts/play`, not a new look for old ones, except where said.
 
 ### The play
+
+**Built** (slice 8): the line stands on the news line, not over the title, so it neither scrolls away nor touches the
+game's page; Balance waits on the Project panel's World tab for slices 14 and 19; `Why` stays a section of the page until
+*Why not* takes it.
 
 The line at the top of the page says when it is and that this is play. It opens one page, which takes over the
 Notebook's tools:

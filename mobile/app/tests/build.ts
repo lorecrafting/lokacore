@@ -49,11 +49,10 @@ test('Build on, its strip and a sheet add no serious or critical axe violation',
   );
 });
 
-// Breaks (loka-hcnlh.87): a click into Tools minutes keeping its value, so typing appends (605).
-test('typing into the Tools minutes field replaces its value', LONG, async () => {
+// Breaks (loka-hcnlh.87): a click into the playtest's minutes keeping its value, so typing appends (605).
+test('typing into the minutes field replaces its value', LONG, async () => {
   const p = await book(390); // mutate-skip: the phone width
-  await p.getByRole('button', { name: 'Project' }).click();
-  await p.getByRole('button', { name: 'Tools', exact: true }).first().click();
+  await p.getByRole('button', { name: /^Playtest/ }).click();
   const minutes = p.getByRole('textbox', { name: 'minutes' });
   assert.equal(await minutes.inputValue(), '60');
   await minutes.click();

@@ -1,4 +1,4 @@
-// The notebook's Tools readers (slice 6.2b): State, Why and Step.
+// The playtest page's readers (play.tsx; slice 8): Game state, Why and Last step.
 // They read panel.tsx's state and trace (placeHooks) and ask the watcher's POST
 // /__author/why; none changes the game. Numbers is numbers.tsx, drawn with the line helpers here.
 import type { ReactNode } from 'react';
@@ -21,10 +21,13 @@ import { known } from './known.ts';
 import { inRow, row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 import { sheetOf } from './story.tsx';
+import { fieldOf } from './cheats.tsx';
+import { listed as folded, type Row } from './homes.tsx';
+import { oneName } from './refs.ts';
 
 // Placeholders: the owner writes the words.
 export const WORDS = {
-  tabs: ['State', 'Why', 'Step'],
+  tabs: ['Game state', 'Why', 'Last step'],
   noBook: 'Game not loaded',
   room: 'Room',
   people: 'People',
@@ -34,6 +37,7 @@ export const WORDS = {
   statuses: 'Statuses',
   clock: 'Clock',
   choice: (prompt: string) => `Choice: ${prompt}`,
+  search: 'Search quests and facts',
   quests: 'Quests',
   facts: 'Facts',
   unset: 'unset',
@@ -62,7 +66,7 @@ const SLOW_MS = 2000; // a report slower than this says slow; it is not hidden
 export type State = {
   hash: string;
   steps: readonly unknown[];
-  facts: { row: string; key: string; value?: unknown; set?: boolean }[];
+  facts: { row: string; id: string; key: string; value?: unknown; set?: boolean }[];
   shown: ReturnType<typeof shown>;
 };
 /** What placeHooks hands in for the readers: the state message and the game's trace. */
@@ -124,18 +128,42 @@ function stateRows({ shown, facts }: State) {
     head(WORDS.clock),
     { text: clockWords(shown.clock) },
     ...(shown.choice ? listed(WORDS.choice(shown.choice.prompt), shown.choice.options) : []),
-    ...listed(
-      WORDS.quests,
-      shown.quests.map((q) => `${q.quest} ${q.state}`),
-    ),
-    ...listed(
-      WORDS.facts,
-      facts.map(
-        (f) =>
-          `${f.key}: ${f.value === undefined ? WORDS.unset : `${JSON.stringify(f.value)}${f.set ? '' : WORDS.byDefault}`}`,
-      ),
-    ),
+    <View key="find" style={row}>
+      {fieldOf(typed)(WORDS.search, 'state')}
+    </View>,
+    ...questRows(shown.quests),
+    ...factRows(facts),
   ];
+}
+const questRows = (quests: State['shown']['quests']) =>
+  sought(
+    WORDS.quests,
+    quests.map((q) => {
+      const ref = known.nodes.find((n) => n.kind === 'quest' && n.ref.endsWith(`/${q.quest}`))?.ref;
+      const name = ref ? oneName(ref, known.files, known.story, known.rooms) : q.quest;
+      const open = () => known.open(sheetOf(ref) ?? `flow:${ref}`);
+      return { key: `quest ${q.quest}`, words: `${name}: ${q.state.replaceAll('_', ' ')}`, open };
+    }),
+  );
+const factRows = (facts: State['facts']) =>
+  sought(
+    WORDS.facts,
+    facts
+      .toSorted((a, b) => Number(b.set ?? false) - Number(a.set ?? false)) // what play set comes first
+      .map((f) => ({
+        key: `fact ${f.row}`,
+        words: `${f.key.replaceAll('_', ' ')}: ${f.value === undefined ? WORDS.unset : `${typeof f.value === 'boolean' ? YES[String(f.value)] : f.value}${f.set ? '' : WORDS.byDefault}`}`,
+        open: () => known.open(`trace:${f.id}`), // what sets it and what reads it
+        dim: !f.set,
+      })),
+  );
+const YES: Record<string, string> = { true: 'yes', false: 'no' };
+const typed: Record<string, string> = {}; // the search's words
+/** `rows` that hold what the search says, folded when there are many; a row opens its home. */
+function sought(title: string, rows: Row[]) {
+  const asked = typed.state?.trim().toLowerCase() ?? '';
+  const hits = rows.filter((r) => r.words.toLowerCase().includes(asked));
+  return [head(title), ...(hits.length ? folded(`state ${title}`, hits) : [dim(WORDS.none)])];
 }
 
 const toldLine = (l: Told) => ({
@@ -193,7 +221,7 @@ let views: Paired = {};
 let report: { at: string; told?: Stepped; ms?: number; error?: string } | undefined;
 let asked = ''; // the step the report was asked for, once each
 const atOf = (s: State) => `${s.hash}:${s.steps.length}`;
-/** Folds the game's state into the before/after pair; tools.tsx `updated` calls it on every update. */
+/** Folds the game's state into the before/after pair; play.tsx `updated` calls it on every update. */
 export function stepped(g: Reader | undefined) {
   const s = g?.state();
   if (!s) return;

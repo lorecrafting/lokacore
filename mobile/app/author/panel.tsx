@@ -212,6 +212,7 @@ const placeHooks = (game: Opened, latest: { current: Tools }) => ({
   advance: (minutes: number) => ((placeNote = ''), advance(minutes, game), placeNote),
   cheat: (cheat: Cheat) => (placeNote = sendCheat(played(game)!, cheat, canon().manifest)),
   here: () => roomKey(game.roomIds(), game.view().view.place.id),
+  undoStep: () => jumpTo(dropRest(place.steps, place.steps.length - 1), latest.current),
   drop: () => refused !== undefined && jumpTo(dropRest(place.steps, refused), latest.current),
   back: () => jumpTo(place.checkpoint ?? [], latest.current),
   startIn: (room: string) => {
