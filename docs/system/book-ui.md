@@ -1171,8 +1171,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     per exit, `<dir> → <room>`, with `Door` and `Lock` (a new closed or locked barrier on both faces,
     under a generated `barrier_N` key; Lock also makes its key, an item `barrier_N_key` in this room, every
     word unwritten, since a lock no reachable key opens is refused), `One-way` (drops the way back) and `Remove` (removes both
-    ways); Door and Lock are greyed, with one reason shown once (`already has <key>`, `one-way: no way back`), on an exit that already has a
-    barrier or has no way back. Then `＋ <dir>` for each side with no exit (for
+    ways); Door and Lock are greyed, with the reason under the exit's name (`already has <key>`, `one-way: no way back`), on an exit that already has a
+    barrier or has no way back. The acts stand in columns down the rows. Then `＋ <dir>` for each side with no exit (for
     a room on the map grid, also none toward a cell another room holds): it makes a new room
     there, keyed `room_N`, in this room's area, linked both ways, every word unwritten. Then an `Exit to` field and `Join <dir>` for each side with no
     exit: an exit that way to the typed room and its way back, on any level, no layout needed (builder

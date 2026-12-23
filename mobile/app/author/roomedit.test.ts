@@ -211,12 +211,8 @@ test('Door and Lock name a new barrier on both faces; Lock starts it locked; one
     r.exits[0].to = to; // no way back: no room there, or its south leads elsewhere
     try {
       assert.equal(door().props.accessibilityState?.disabled, true, to);
-      const why = nodes(door()).at(-1).props.children; // the reason, under Door only
-      assert.equal(
-        s.shown().filter((n) => n.type === 'Text' && n.props.children === why).length,
-        1,
-        to,
-      );
+      const why = s.shown().filter((n) => n.type === 'Text' && words(n).endsWith('no way back'));
+      assert.equal(why.length, 1, to); // under the exit's name
     } finally {
       r.exits[0].to = r === hall ? 'loft' : 'hall';
     }
