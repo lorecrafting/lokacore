@@ -31,7 +31,7 @@ defmodule Loka.ContentStartersFreshTest do
     {:ok, _} = Starters.write(dir, "actions", "two", "hall")
 
     assert read(dir, "reactions/one.json")["on"] ==
-             %{"event" => "entity_entered_room", "room" => "hall"}
+             %{"event" => "entity_entered_room", "room" => "hall", "player" => true}
 
     assert read(dir, "actions/two.json")["target"]["room"] == "hall"
     assert Map.has_key?(read(dir, "rooms/hall.json")["details"], "two")

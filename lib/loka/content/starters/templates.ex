@@ -184,7 +184,7 @@ defmodule Loka.Content.Starters.Templates do
   end
 
   defp reaction(name, c) do
-    on = %{"event" => "entity_entered_room", "room" => c["rooms"]}
+    on = %{"event" => "entity_entered_room", "room" => c["rooms"], "player" => true}
     %{"reactions/#{name}.json" => %{"on" => on, "steps" => [narrate()]}}
   end
 

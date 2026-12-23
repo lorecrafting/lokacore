@@ -228,7 +228,7 @@ test("an area's page holds its rooms, its people and its rules once each", async
   assert.deepEqual(opens, ['room:hall', 'npc:hen']);
   await press(page(), 'Add rule');
   assert.deepEqual(posts.at(-1)![1].ops, [
-    { path: ['on'], value: { event: 'entity_entered_room' } },
+    { path: ['on'], value: { event: 'entity_entered_room', player: true } },
     { path: ['zone'], value: 'keep' },
   ]);
 });

@@ -65,6 +65,7 @@ export const FILTERS: Record<string, Match> = {
   // ponytail: the authored instance only; a created item (a harvested pelt) never matches.
   item: (w, want, p) => w.entityIds[refString(want)] === p.item_id,
   npc: (w, want, p) => w.entityIds[refString(want)] === p.entity_id, // the entrant (W3), the hearer (G9)
+  player: (w, _, p) => actorOf(w, p.entity_id) !== undefined, // the entrant is an admitted body
   attacker: (w, want, p) => w.entityIds[refString(want)] === p.attacker_id, // loka-kgd.79
   target: (w, want, p) => w.entityIds[refString(want)] === p.target_id, // row 39
   victim: ref('victim_definition'),
