@@ -46,7 +46,8 @@ export function source(file: string) {
     fresh.add(file);
     io.source(file).then(
       (s) => (got.set(file, s), known.redraw()),
-      () => (got.set(file, null), known.redraw()), // gone (a scene with no .cut)
+      // gone (a scene with no .cut); not reached (a cut call, a stopped server): unread, asked again at the next draw
+      (e) => (e instanceof TypeError ? fresh.delete(file) : (got.set(file, null), known.redraw())),
     );
   }
   return got.get(file);
@@ -83,23 +84,41 @@ const restructure = (
   op: Op,
   now: string,
   starts: (ls: string[]) => number[],
+) => run(() => restructured(file, s, op, now, starts));
+/** `restructure` within a gesture already running. */
+export const restructured = (
+  file: string,
+  s: Src,
+  op: Op,
+  now: string,
+  starts: (ls: string[]) => number[],
 ) =>
-  run(async () => {
-    // after a remove, split or join `${file}:undefined`: no row takes focus
-    const to = `${file}:${landed(op, s.bytes.split('\n'), now.split('\n'), starts)}`;
-    const from = 'move' in op && `${file}:${op.move}`;
-    // kept first, as the reload can come first; so not cleared on success, but ending soon
-    localStorage.setItem(ROW, JSON.stringify([to, from && opened.has(from), Date.now() + 10_000]));
-    try {
-      await ed.call('restructure', { file, was: s.sha256, op, carry: [] }); // a refusal throws
-    } catch (e) {
-      localStorage.setItem(ROW, 'null');
-      throw e;
-    }
-    focus = to;
-    if (from) opened.delete(from) && opened.add(to);
-    else for (const k of opened) if (k.startsWith(`${file}:`)) opened.delete(k); // the lines shifted
+  landing(
+    file,
+    'move' in op ? op.move : undefined,
+    landed(op, s.bytes.split('\n'), now.split('\n'), starts),
+    () => ed.call('restructure', { file, was: s.sha256, op, carry: [] }), // a refusal throws
+  );
+/** Sends `go`, which moves `file`'s row `from` to `to`, or, with no `from`, adds row `to` (none: it only shifts them):
+ * that row takes focus, also past the reload its compile makes, a moved one still open. A refusal passes through. */
+export async function landing(
+  file: string,
+  from: number | undefined,
+  to: number | undefined,
+  go: () => Promise<unknown>,
+) {
+  const [was, next] = [`${file}:${from}`, `${file}:${to}`]; // `:undefined`: no row
+  // kept first, as the reload can come first; so not cleared on success, but ending soon
+  localStorage.setItem(ROW, JSON.stringify([next, opened.has(was), Date.now() + 10_000]));
+  const why = await go().catch((e) => {
+    localStorage.setItem(ROW, 'null');
+    throw e;
   });
+  if (typeof why === 'string') return (localStorage.setItem(ROW, 'null'), why);
+  focus = next;
+  if (from !== undefined) opened.delete(was) && opened.add(next);
+  else for (const k of opened) if (/^\d/.test(k.replace(`${file}:`, ''))) opened.delete(k); // the rows shifted
+}
 /** An act: pressable when `why` is undefined, else greyed with it. */
 const acted = (label: string, why: string | undefined, go: () => void) =>
   why === undefined ? act(label, go) : greyed(label, why, label);

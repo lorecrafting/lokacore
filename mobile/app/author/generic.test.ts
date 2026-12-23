@@ -13,7 +13,6 @@ await import('./build/Build.tsx'); // the app's registration of the def: sheet
 const { LABEL, WORDS } = await import('./build/form.tsx');
 const { BUSY, send } = await import('./build/formwrite.ts');
 const HOURS = (await import('./build/schedule.tsx')).WORDS;
-const CUT = (await import('./build/cutscene.tsx')).WORDS;
 const COMBAT = (await import('./build/combat.tsx')).WORDS;
 const { refused, run } = await import('./build/roomedit.tsx');
 
@@ -211,13 +210,16 @@ async function edit(s: { file: string; shown: () => any[] }, path: unknown[], th
     return; // a list's Add <one>
   }
   if (await press(hit((x) => words(x) === HOURS.add))) return;
-  if (await press(hit((x) => words(x) === CUT.step))) return; // a scene's steps (cutscene.tsx)
   if (!(await press(hit((x) => words(x) === WORDS.add)))) return;
   await press(hit((x) => String(x.key).startsWith('add ') && words(x) !== WORDS.add));
   if (!posts.length) await press(hit((x) => x.props.accessibilityState?.selected === false)); // drawn empty: pick its value
   const empty = !posts.length && inside().find((x) => x.props?.onBlur); // revealed empty: type a word
   if (empty) (empty.props.onChangeText('a'), empty.props.onBlur(), await settle()); // a riddle's answer: letters only
 }
+
+/** The root field's value after write `o`, which may be inside it. */
+const whole = (o: { path: unknown[]; value?: unknown }) =>
+  o.path.slice(1).reduceRight((v, k) => (typeof k === 'number' ? [v] : { [String(k)]: v }), o.value); // prettier-ignore
 
 const rows = Object.entries(read('kernel/ts/play/registry.json') as Record<string, any>).flatMap(
   ([p, r]) =>
@@ -235,7 +237,8 @@ for (const [p, op] of rows) {
     if (!f) return assert.deepEqual(await catalog(kind, op), [kind === 'text' ? 'k' : '?']); // a root map: its typed key
     for (const v of ROOTS.includes(kind) ? [{}] : [...VARIANTS, ...[FIRST[kind] ?? {}].flat()]) {
       ops = await gesture(kind, f, 'create', { ...v });
-      if (op !== 'create') ops = await gesture(kind, f, op, { ...v, [f]: ops[0]?.value ?? '7' });
+      if (op !== 'create')
+        ops = await gesture(kind, f, op, { ...v, [f]: ops[0] ? whole(ops[0]) : '7' });
       if (ops.length) break;
     }
     assert.deepEqual(

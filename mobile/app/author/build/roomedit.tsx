@@ -1,3 +1,4 @@
+// size: allow 305, one gesture runs at a time, so what tells of it shares its state
 // A room page's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
 // free side (born `~`), Move to area and Delete room, by the gestures in kernel/ts/play/mapedit.ts.
 import { Text, View } from 'react-native';
@@ -24,7 +25,6 @@ import { shutOne } from './one.ts';
 import { known } from './known.ts';
 import { act, greyed, pressing, main, rare } from './sheet.tsx';
 
-// placeholders: the owner writes these words
 const WORDS = {
   grow: (dir: string) => `＋ ${dir}`,
   drop: (name: string, refs?: number) =>
@@ -52,6 +52,7 @@ let after = () => {}; // reads the map again and redraws (room.tsx `story`)
 let close = (_id: string) => {}; // closes a sheet by id (Build.tsx `back`)
 let busy = false; // one gesture at a time: a press while one runs does nothing
 let ran: Promise<void> = Promise.resolve(); // the gesture running now
+let field = false; // it writes a typed field as the author leaves it
 let said = ''; // the last refusal, shown at the sheet's top until the next press
 let asking: { key: string; files: string[]; answer: (yes: boolean) => void } | undefined;
 let saved = (_ids: number[], _what: string) => {}; // Build.tsx's Undo chip
@@ -122,6 +123,9 @@ export function wire(a: Hooks['api'] | undefined, then: () => void, shut: (id: s
 export const onSaved = (chip: (ids: number[], what: string) => void) => void (saved = chip);
 /** A gesture still writing, and the last refusal: Build's chip waits on the one and shows the other. */
 export const running = () => busy;
+/** The write of the field an act's press just left, if one runs: settled, and its words kept if it was refused. */
+export const leaving = () =>
+  busy && field ? ran.then(() => new Promise((r) => setTimeout(r))) : undefined;
 export const refused = () => said;
 export const unsaid = () => void (said = ''); // what opens next is not what was refused
 
@@ -146,6 +150,7 @@ export async function run(
   if (!api) return false;
   if (busy) return (busyNote && tell(busyNote), false);
   busy = true;
+  field = !!busyNote;
   hold.write(true);
   said = '';
   let wrote = false;

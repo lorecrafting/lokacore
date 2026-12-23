@@ -31,9 +31,13 @@ import { dreams, playsWhen, trigger } from './trigger.tsx';
 export const WORDS = {
   once: 'It plays once, and the player cannot skip it.',
   parent: 'Its pages are written in the cutscene it extends.',
+  twice:
+    'Its pages are written twice: here and in its .cut file. The world does not build until one is gone.',
+  cut: "Keep the .cut file's",
   advanced: 'Advanced',
 };
 const OWN = ['control', 'on', 'steps']; // drawn by this sheet, not the form's
+const less = (o: Obj) => Object.fromEntries(Object.entries(o).filter(([k]) => !OWN.includes(k)));
 type Props = Record<string, Obj>;
 type Told = Obj & { type?: string };
 
@@ -49,22 +53,23 @@ export function cutscene(at: At, root: Obj, doc: Obj, file: string): ReactNode {
   const raw = { ...at, seen };
   const inner = { ...raw, words: textWords }; // a text key's words, where they are read
   const plays = (kindless || playsWhen(doc)) && !!known.story?.triggers; // trigger() reads them
-  const claim = (f: string) => (OWN.includes(f) ? () => null : at.claim?.(f));
+  const rest = ((branch.required ?? []) as string[]).filter((f) => !OWN.includes(f));
+  const cut = cutPages(file.replace(/\.json$/, '.cut'));
   return [
     plays ? trigger(inner, ['on'], doc.on as On, doc.on_end) : null,
     plays ? side([], <View key="once">{note(WORDS.once)}</View>) : null,
-    pages(inner, props, doc, file),
-    field({ ...inner, claim }, [], branch, doc),
-    advanced(raw, s.branches, props, doc, plays && !dreams(doc)), // a dream's credit, quest
+    pages(inner, props, doc, file, cut),
+    field(inner, [], { ...branch, properties: less(props), required: rest }, less(doc)),
+    advanced(raw, s.branches, props, doc, plays && !dreams(doc), cut === null), // a dream's credit, quest
   ];
 }
 
 /** Its pages, or Preview's one; `Add a page` where one may come. */
-function pages(at: At, props: Props, doc: Obj, file: string) {
+function pages(at: At, props: Props, doc: Obj, file: string, cut: ReturnType<typeof cutPages>) {
   const steps = doc.steps as Told[] | undefined;
-  const cut = cutPages(file.replace(/\.json$/, '.cut'));
   if (steps === undefined && cut === undefined) return null; // unread: whose the pages are is not known yet
-  const own = steps !== undefined || !cut; // its steps stand over a .cut's (scene_merge.ex)
+  const own = steps !== undefined || !cut;
+  const theirs = doc.extends !== undefined && steps === undefined; // a first page here would replace them all
   const all = own ? stepPages(at, props.steps ?? {}, steps ?? []) : cut!;
   const asks = (steps ?? []).findIndex((x) => x?.type === 'choice');
   const shown = preview(
@@ -75,14 +80,21 @@ function pages(at: At, props: Props, doc: Obj, file: string) {
   if (previewing(file)) return shown;
   const last = all.at(-1);
   return [
+    steps && cut
+      ? side(
+          [],
+          <View key="twice">
+            {note(WORDS.twice)}
+            {act(WORDS.cut, () => drop(at, ['steps'], steps), undefined, 'keep the cut')}
+          </View>,
+        )
+      : null,
     ...drawPages(all),
     !own ? side([], <View key="blank">{blankNote()}</View>) : null,
-    !all.length && doc.extends !== undefined
-      ? side([], <View key="parent">{note(WORDS.parent)}</View>)
-      : null,
+    !all.length && theirs ? side([], <View key="parent">{note(WORDS.parent)}</View>) : null,
     asks < 0 ? null : choice(at, props, asks, steps![asks]!),
     <View key="pages" style={row}>
-      {own && grows(steps) && !dreams(doc)
+      {own && grows(steps) && !theirs && !dreams(doc)
         ? act(PAGES.add, () => addStep(at, steps), undefined, 'add a page')
         : null}
       {!own && last ? act(PAGES.add, last.more!, undefined, 'add a page') : null}
@@ -118,9 +130,9 @@ function choice(at: At, props: Props, i: number, step: Told) {
   );
 }
 
-/** Advanced, folded: the cutscene's kind (modal, presentation only), its raw steps and, unless Plays when owns all of it
- * (`owned`), its raw `on`; open while a Checks refusal points inside it (aimAt opens only path folds). */
-function advanced(at: At, branches: Obj[], props: Props, doc: Obj, owned: boolean) {
+/** Advanced, folded: the cutscene's kind (modal, presentation only), its raw steps (none yet: only with no `.cut`, `free`) and,
+ * unless Plays when owns all of it (`owned`), its raw `on`; open while a Checks refusal points inside it (aimAt opens only path folds). */
+function advanced(at: At, branches: Obj[], props: Props, doc: Obj, owned: boolean, free: boolean) {
   const key = id(at, ['+advanced']);
   const steps = Object.hasOwn(doc, 'steps');
   const aimed = (f: string) => aim.key.startsWith(id(at, [f]).slice(0, -1)); // `<file>:["f"`, or under it
@@ -143,7 +155,7 @@ function advanced(at: At, branches: Obj[], props: Props, doc: Obj, owned: boolea
                 )
               : null}
           </View>,
-          steps ? block(at, ['steps'], props.steps, doc.steps, true) : null,
+          steps || free ? block(at, ['steps'], props.steps, doc.steps, steps) : null,
           owned ? null : block(at, ['on'], props.on, doc.on, false),
         ]
       : []),

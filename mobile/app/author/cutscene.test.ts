@@ -9,15 +9,21 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
+Object.assign(globalThis, { localStorage: { getItem: () => null, setItem: () => {} } }); // the row that takes focus
 const { story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
+const { running } = await import('./build/roomedit.tsx');
 const { aim, aimAt, unaim } = await import('./build/formwrite.ts');
 
 const root = new URL('../../../', import.meta.url);
 const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'));
 const defs = read('schemas/source/defs.schema.json').$defs;
 const settle = () => new Promise((r) => setTimeout(r));
+const done = async () => {
+  do await settle();
+  while (running());
+};
 const files = new Map<string, unknown>([['cartridge.json', { requires: { capabilities: {} } }]]);
 const posts: { ops: { path: unknown[]; value?: unknown }[] }[] = [];
 const triggers = {
@@ -75,7 +81,7 @@ async function opened(doc: object) {
   const press = async (key: string) => {
     const b = shown().find((x) => x.props?.onPress && String(x.key) === key);
     assert.ok(b, `an act keyed ${key}`);
-    (posts.splice(0), b.props.onPress(), await settle());
+    (posts.splice(0), b.props.onPress(), await done());
     return posts.flatMap((p) => p.ops);
   };
   const keys = () => shown().map((x) => String(x.key));
@@ -84,7 +90,7 @@ async function opened(doc: object) {
   const label = async (w: string) => {
     const b = shown().find((x) => x.props?.accessibilityRole === 'button' && nodes(x)[1]?.props.children === w); // prettier-ignore
     assert.ok(b, `a button ${w}`);
-    (posts.splice(0), b.props.onPress(), await settle());
+    (posts.splice(0), b.props.onPress(), await done());
     return posts.flatMap((p) => p.ops);
   };
   return { file, shown, press, keys, text, label };
@@ -113,6 +119,7 @@ test('a page is added, moved and removed in its place', async () => {
   assert.deepEqual(await s.label('Add a page'), [{ path: ['steps'], value: [one, two, blank, ...end] }]); // prettier-ignore
   await s.label('Page 1');
   assert.deepEqual(await s.label('Add a page after'), [{ path: ['steps'], value: [one, blank, two, ...end] }]); // prettier-ignore
+  await s.label('Page 1'); // an added page shifts the rows: none stays open
   assert.deepEqual(await s.label('Move down'), [{ path: ['steps'], value: [two, one, ...end] }]);
   assert.ok(s.text().includes('no page below'), 'open where it lands');
   const t = await opened(modal);

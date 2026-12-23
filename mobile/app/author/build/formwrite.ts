@@ -163,14 +163,15 @@ export const own = (at: At, o: Ops) => at.pair?.(o) ?? o;
 /** One `/change` of `o` to the file, unless the gate refuses it: then the refusal shows, nothing sent.
  * Its Undo chip names the field written (its path's last name), as the sheet shows it. */
 export const send = (at: At, o: Ops, then = () => {}, busy = '') => {
-  const w = own(at, o);
   const what = at.undo ?? o[0]?.path.findLast((s): s is string => typeof s === 'string');
-  return run(
-    async () =>
-      at.gate?.(w) ?? ed.change(...(at.turns?.(w) ?? []), [at.file, at.was, w]).then(then),
-    busy,
-    what,
-  );
+  return run(async () => (await sent(at, o)) ?? then(), busy, what);
+};
+/** What `send` writes, within a gesture already running: the gate's refusal, else nothing. */
+export const sent = async (at: At, o: Ops): Promise<string | undefined> => {
+  const w = own(at, o);
+  const no = at.gate?.(w);
+  if (no === undefined) await ed.change(...(at.turns?.(w) ?? []), [at.file, at.was, w]);
+  return no;
 };
 /** A write at `path`; at the root (a picked branch, a whole list) one op per top-level field. */
 export const ops = (path: Step[], value: unknown) =>
