@@ -135,7 +135,7 @@ build.install({ seen: new Map(), said: new Map(), redraw() {}, api } as never);
 const settle = () => new Promise((r) => setTimeout(r));
 await settle(); // /story
 
-const sheet = () => nodes(build.sheets.contents.body(''));
+const sheet = () => nodes(story_.storyRows()); // the Project panel's Story group (project.test.ts)
 const label = (e: any) => e.props.accessibilityLabel ?? e.props.children?.props?.children;
 const all = (name: string, n = sheet()) =>
   n.filter((e) => e.type === 'Pressable' && label(e) === name);
@@ -151,9 +151,8 @@ const top = () => JSON.parse(kept.get(BUILD)!).sheets.at(-1);
 const texts = () =>
   sheet().flatMap((e) => (typeof e.props?.children === 'string' ? [e.props.children] : []));
 const change = (ops: object[]) => ['/change', { file: 'outline.json', was: 'S', ops }];
-await press('Story');
 
-test('the Story tab marks a beat unwritten, a node with its refusals, unwritten count and unreached, and never shows ~', async () => {
+test('the Story group marks a beat unwritten, a node with its refusals, unwritten count and unreached, and never shows ~', async () => {
   await press('1  Meet Nell');
   await press('2 · unwritten');
   for (const row of [
@@ -166,10 +165,7 @@ test('the Story tab marks a beat unwritten, a node with its refusals, unwritten 
   ])
     assert.equal(all(row).length, 1, row);
   const selected = (name: string) => all(name)[0].props.accessibilityState.selected;
-  assert.deepEqual(
-    [selected('Story'), selected('Contents'), selected('2 · unwritten')],
-    [true, false, true],
-  );
+  assert.equal(selected('2 · unwritten'), true);
   assert.deepEqual(
     texts().filter((t) => t.includes('~')),
     [],
@@ -497,7 +493,7 @@ test('Seeds, opened, offers no Retitle or Remove', async () => {
   }
 });
 
-test('a sheet restored before /story arrives says Nothing here, the tab the refusal then the no-story line', async () => {
+test('a sheet restored before /story arrives says Nothing here, the group the no-story line', async () => {
   const s = known.story;
   known.story = undefined;
   try {
@@ -505,7 +501,8 @@ test('a sheet restored before /story arrives says Nothing here, the tab the refu
     roomedit.tell('refused: x');
     await settle();
     known.story = undefined; // the refusal's run fetched /story again
-    assert.deepEqual(words(nodes(story_.storyRows())), ['refused: x', 'No story yet.']);
+    assert.deepEqual(words(nodes(story_.storyRows())), ['No story yet.']);
+    assert.deepEqual(words(nodes(roomedit.refusal())), ['refused: x']);
     for (const head of ['trace', 'consequences', 'knowledge', 'facts', 'pacing'] as const)
       assert.deepEqual(
         nodes(build.sheets[head].body('1'))

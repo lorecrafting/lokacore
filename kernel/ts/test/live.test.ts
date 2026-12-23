@@ -246,10 +246,11 @@ test('find is served from the source and artifact the watcher was given', async 
   const dir = mkdtempSync(join(tmpdir(), 'loka-find-route-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   writeFileSync(join(dir, 'text.json'), '{"a": "Old Maud"}\n');
+  writeFileSync(join(dir, 'facts.json'), '{"maud_met": {}}\n'); // a key: no words the player reads
   const server = serve(0, dir, join(dir, 'none.json'));
   const port = await server.port;
   t.after(() => server.close());
-  const found = await fetch(`http://127.0.0.1:${port}/find?q=${encodeURIComponent('old maud')}`);
+  const found = await fetch(`http://127.0.0.1:${port}/find?q=${encodeURIComponent('maud')}`);
   assert.equal(found.status, 200);
   assert.deepEqual(await found.json(), {
     hits: [{ at: 'text.json:1', text: '{"a": "Old Maud"}' }],

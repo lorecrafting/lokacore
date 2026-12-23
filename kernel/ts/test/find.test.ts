@@ -91,6 +91,9 @@ test('the list is capped with its total, empty asks nothing, no artifact still f
   const many = find(source, artifact, 'word');
   assert.equal(many.total, 101);
   assert.equal(many.hits.length, 100);
+  // Breaks (review of the Project panel): lines nobody asked for using up the cap
+  const kept = find(source, artifact, 'word', (h) => h.at === 'long.json:101');
+  assert.deepEqual([kept.total, kept.hits.length], [1, 1]);
   assert.deepEqual(find(source, artifact, ''), { hits: [], total: 0, refs: [] });
   assert.deepEqual(find(source, join(source, 'none.json'), 'maud').refs, []);
   assert.equal(find(source, join(source, 'none.json'), 'maud').total, 2);

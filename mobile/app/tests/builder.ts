@@ -137,11 +137,13 @@ export async function chipped(p: Page, write: () => Promise<unknown>) {
   await write();
   await p.waitForFunction((w) => localStorage.getItem('loka-build-undo') !== w, was);
 }
-/** Opens the palette on `words`, then the row named `row` (the top row when none). */
-export async function palette(p: Page, words: string, row?: RegExp) {
+/** Searches the Project panel for `words`, then opens the row named `row` (the top row when none). */
+export async function search(p: Page, words: string, row?: RegExp) {
   await p.keyboard.press('Meta+k');
-  await p.getByRole('textbox', { name: 'Type a command, a key or words' }).fill(words);
-  if (row) await p.getByRole('button', { name: row }).first().click();
+  await p.getByRole('textbox', { name: 'Search names, words and commands' }).fill(words);
+  const found = p.getByTestId('loka-found').getByRole('button');
+  await (row ? found.filter({ hasText: row }) : found).first().waitFor(); // once /story names the things
+  if (row) await found.filter({ hasText: row }).first().click();
   else await p.keyboard.press('Enter');
 }
 /** Waits up to 15 s for `ok`: a write reaches the disk after the server's compile. */

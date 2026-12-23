@@ -103,7 +103,7 @@ const shared = (room: string): Row[] =>
   );
 
 /** What a restock or spawns brings: they have no name of their own. */
-function brings(ref: string) {
+export function brings(ref: string) {
   const c = given?.canon() as Record<string, Record<string, Obj>> | undefined;
   const d = c?.populations?.[ref] ?? c?.replenish?.[ref];
   const of = [(d?.items as Obj[] | undefined)?.[0], d?.npc as Obj | undefined].find(Boolean);

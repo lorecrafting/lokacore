@@ -3,7 +3,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Story } from '../play/storylist.ts';
-import { rank } from '../play/palette.ts';
 import * as list from '../play/storylist.ts';
 import { knowledge, pacing } from '../play/storyknow.ts';
 import { choicesOf, consequenceRows } from '../play/storyconseq.ts';
@@ -77,9 +76,10 @@ const planted = story({
 const ids = (s: Story, st: list.ListState) => list.rows(s, st).map((r) => r.id);
 
 // Break: with no outline.json the list is empty, or a room joins the story nodes.
-test('with no outline every story node is Unplaced and open', () => {
+test('with no outline every story node is under Unplaced, shut till pressed', () => {
   const bare = story(null);
-  const rows = list.rows(bare, list.LIST);
+  assert.deepEqual(ids(bare, list.LIST), ['unplaced']);
+  const rows = list.rows(bare, list.toggle(list.LIST, 'unplaced'));
   assert.deepEqual(
     rows.map((r) => r.label),
     ['Unplaced (5)', 'q1', 'd1', 'f1', 'f2', 'sp'],
@@ -157,19 +157,6 @@ test('Trace follows a fact from where it is set to where it is read, with each b
   assert.deepEqual(
     list.trace(planted, q1).map((r) => [r.label, r.key, r.beat]),
     [['quest.start', 'd1', 1]],
-  );
-});
-
-// Break: a beat is not found by its number, or `trace` is offered on a kind Trace has no rows for.
-test('the palette finds a beat, and offers a trace on facts, quests and story points', () => {
-  const [top] = rank('beat 3', list.storyItems(planted));
-  assert.equal(top!.id, 'beat:3');
-  assert.deepEqual(
-    list
-      .storyItems(planted)
-      .filter((i) => i.label.startsWith('trace'))
-      .map((i) => i.label),
-    ['trace q1', 'trace f1', 'trace f2', 'trace sp'],
   );
 });
 
@@ -355,28 +342,6 @@ test('Consequences: a dialogue lists each choice with what it writes; a choice r
       ['sets', 'f2 = true'],
       ['never read', 'f2'],
     ],
-  );
-});
-
-// Break: the palette's `facts` row is missing, doubled or keyed to a ref (design F1).
-test('the palette offers facts once', () => {
-  assert.deepEqual(
-    list
-      .storyItems(planted)
-      .filter((i) => i.label === 'facts')
-      .map((i) => i.id),
-    ['facts:'],
-  );
-});
-
-// Break: the palette offers Consequences on a node that writes nothing.
-test('the palette offers Consequences on the nodes that write', () => {
-  assert.deepEqual(
-    list
-      .storyItems(planted)
-      .filter((i) => i.label.startsWith('consequences'))
-      .map((i) => i.label),
-    ['consequences d1', 'consequences sp'],
   );
 });
 

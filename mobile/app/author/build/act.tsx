@@ -66,6 +66,7 @@ export const act = (
       key={key}
       accessibilityRole="button"
       {...hint(label, about)}
+      aria-expanded={expanded} // the web draws no accessibilityState (loka-hcnlh.59)
       accessibilityState={state(expanded, selected)}
       onPress={() => void ((pressing = label), run(), (pressing = ''))} // a write started later is unnamed
       style={tab ? TAB : LINE}

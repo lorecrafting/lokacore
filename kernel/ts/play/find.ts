@@ -54,8 +54,13 @@ function referrers(source: string, artifact: string, query: string, rels: string
   return found;
 }
 
-/** Every source line holding `q` (case-insensitive) and every definition referring to the key `q`. */
-export function find(source: string, artifact: string, q: string) {
+/** Every source line holding `q` (case-insensitive) that `keep` takes, and every definition referring to the key `q`. */
+export function find(
+  source: string,
+  artifact: string,
+  q: string,
+  keep: (hit: { at: string; text: string }) => boolean = () => true,
+) {
   const rels = files(source);
   const hits: { at: string; text: string }[] = [];
   let total = 0;
@@ -65,7 +70,8 @@ export function find(source: string, artifact: string, q: string) {
       .split('\n')
       .forEach((line, i) => {
         if (!line.toLowerCase().includes(lower)) return;
-        if (++total <= CAP) hits.push({ at: `${rel}:${i + 1}`, text: line.trim() });
+        const hit = { at: `${rel}:${i + 1}`, text: line.trim() };
+        if (keep(hit) && ++total <= CAP) hits.push(hit);
       });
   return { hits, total, refs: referrers(source, artifact, q, rels) };
 }

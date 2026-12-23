@@ -30,7 +30,7 @@ import { ways } from './ways.tsx';
 import { chip, ghostLines, seeWith, unsee, type Game } from './seeas.tsx';
 import { icons, sceneLine, titled } from './talk.tsx';
 import { after, still, under } from './here.tsx';
-import { CONTENTS, toContents } from './contents.tsx';
+import { CONTENTS } from './contents.tsx';
 import { playing, playWith, startPinned, type Hooks as Play, type Said } from './play.tsx';
 import { addWith, WORDS as ADD } from './add.tsx';
 import './generic.tsx'; // registers the def:<file> sheet
@@ -45,6 +45,7 @@ import { compiled, io, onSaved, onWrite, refused, run, running, working } from '
 import { checked, reheard, unrefuse } from './checks.tsx';
 import { act, Frame, parts, TABS, sheets, stack, stepBack } from './sheet.tsx';
 import { roomy, useSpine } from './pane.tsx';
+import { visited } from './things.ts';
 import { strip } from './source.ts';
 import {
   ABOVE,
@@ -102,8 +103,7 @@ onSaved((ids, what) => wrote({ ids, what }));
 onWrite((hide) => undo && (hide ? ((undo = undefined), redrawStrip()) : forget())); // any other write (Recent's undo too) ends the chip
 playWith({ game: () => placed, heard: () => heard });
 paletteWith({
-  state: () => ({ ...builder, undoable: !!undo, placeholders: heard.placeholders ?? {} }),
-  close: () => back('palette'),
+  state: () => ({ ...builder, undoable: !!undo }),
   undo: () => !!undo && (void putBack(undo), true),
   hold,
 });
@@ -116,6 +116,7 @@ function show(next: Builder, id: string) {
   if (bare()) opens();
   if (wideNow && PLACES.includes(id)) toTab(id); // its title takes no focus
   if (id === 'checks') unrefuse();
+  visited(id);
   set(next);
   redrawStrip();
   shut();
@@ -227,9 +228,7 @@ sheets.checks = {
   body: () =>
     checked(heard, api!, () => !wideNow && set({ ...builder, sheets: undefined }), redrawStrip),
 };
-/** Add's More…: Project on Contents. */
-const more = () => (toContents(), open('contents'));
-addWith({ stack: () => builder.sheets, more });
+addWith({ stack: () => builder.sheets, more: () => open('contents') });
 Object.assign(TABS, { contents: CONTENTS.contents, map: MAP.map, checks: count({}) });
 /** The places' tabs: the one at the pane's foot is chosen. Its own press comes back to it from the sheets over it,
  * and on a phone, once there, shuts it; beside the page, once there, it does nothing. */

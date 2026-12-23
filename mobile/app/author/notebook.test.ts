@@ -1,4 +1,4 @@
-// The notebook's Find, Recent and Worlds (author/build/find.tsx, recent.tsx, worlds.tsx; slice 6.3b):
+// Project's Recent changes and Worlds, and a sheet's referrers (author/build/find.tsx, recent.tsx, worlds.tsx; slice 6.3b):
 // which press asks which route over the builder's api, and what the answer shows.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -8,7 +8,7 @@ const { story } = await import('./build/room.tsx');
 const { known } = await import('./build/known.ts');
 const { stack } = await import('./build/sheet.tsx');
 const { ink } = await import('./build/build.ts');
-const { findRows, referredBy } = await import('./build/find.tsx');
+const { referredBy } = await import('./build/find.tsx');
 const { recentRows } = await import('./build/recent.tsx');
 const roomedit = await import('./build/roomedit.tsx');
 const { drafts } = await import('./build/formwrite.ts');
@@ -75,35 +75,8 @@ test('a put-back of a changed file shows `<name> changed since; not undone.`', a
   await settle();
   await s.press(recentRows, 'Undo');
   assert.deepEqual(s.posts, [['/undo', { id: 7 }]]);
-  const said = nodes(recentRows()).map(words);
+  const said = nodes(roomedit.refusal()).map(words);
   assert.ok(said.includes('loft changed since; not undone.'), said.join('|'));
-});
-
-// Breaks: Find asking for other words than typed, dropping a referrer, or a referrer not opening its
-// definition's sheet (a .loka one through POST /open at its key), or opening it as a child pushed
-// over the top sheet rather than a jump in its place (loka-hcnlh.159: Back would return to Find).
-test('Find `cellar` lists the two referrers; each opens its sheet', async () => {
-  const s = await opened({
-    '/find?q=cellar': () => [
-      200,
-      {
-        hits: [{ at: 'rooms/cellar.json:1', text: '"key": "cellar"' }],
-        total: 1,
-        refs: [
-          { kind: 'room', by: 'hall', at: 'rooms/hall.json:4' },
-          { kind: 'npc', by: 'rat', at: 'areas/cellar/rat.loka:2' },
-        ],
-      },
-    ],
-  });
-  const field = nodes(findRows()).find((n) => n.props?.accessibilityLabel === 'key or words')!;
-  field.props.onChangeText('cellar');
-  await s.press(findRows, 'Find');
-  await s.press(findRows, 'hall (room)');
-  await s.press(findRows, 'rat (npc)');
-  assert.ok(nodes(findRows()).map(words).includes('Lines: 1'));
-  assert.deepEqual(s.opens, ['swap def:rooms/hall.json']);
-  assert.deepEqual(s.posts, [['/open', { file: 'areas/cellar/rat.loka', key: 'rat' }]]);
 });
 
 // Breaks: a world press posting the current world's key or none, or the Book reloading before
@@ -179,9 +152,9 @@ test('switching worlds posts the picked key, then reloads once /world names it',
   drafts.clear();
 });
 
-// Breaks: a put-back that worked still showing a refusal, the outside writer read as you, a Find
-// refusal shown as nothing, or a sheet's referrers not asked, not listed, or kept past a new /story.
-test("the edges: a clean put-back, an outside entry, a refused Find, a sheet's referrers", async () => {
+// Breaks: a put-back that worked still showing a refusal, the outside writer read as you, or a sheet's referrers
+// not asked, not listed, not opening theirs, or kept past a new /story.
+test("the edges: a clean put-back, an outside entry, a sheet's referrers", async () => {
   const s = await opened({
     '/journal': () => [
       200,
@@ -191,8 +164,14 @@ test("the edges: a clean put-back, an outside entry, a refused Find, a sheet's r
       ],
     ],
     '/undo': () => [200, { file: 'rooms/hall.json' }],
-    '/find?q=nope': () => [500, null],
-    '/users?file=rooms%2Fhall.json': () => [200, [{ kind: 'room', by: 'loft' }]],
+    '/users?file=rooms%2Fhall.json': () => [
+      200,
+      [
+        { kind: 'room', by: 'loft' },
+        { kind: 'npc', by: 'cat', at: 'npcs/cat.json:4' },
+        { kind: 'npc', by: 'rat', at: 'areas/cellar/rat.loka:2' },
+      ],
+    ],
   });
   recentRows();
   await settle();
@@ -205,45 +184,21 @@ test("the edges: a clean put-back, an outside entry, a refused Find, a sheet's r
   assert.ok(!roomedit.working());
   await s.press(recentRows, 'Undo');
   assert.ok(roomedit.working(), "Recent's Undo dims under Building…, as any Build write (#864 S2)");
-  const said = nodes(recentRows()).map(words);
+  const said = nodes(roomedit.refusal()).map(words);
   assert.ok(!said.some((w) => w.includes('not undone')), said.join('|'));
   const first = nodes(recentRows()).find((n) => n.type === 'Text' && words(n).includes(' · '))!;
   assert.match(words(first), / · hall: changed outside$/); // entry 9, the outside one
   assert.equal(first.props.style.color, ink('warning'));
 
-  nodes(findRows())
-    .find((n) => n.props?.accessibilityLabel === 'key or words')!
-    .props.onChangeText('nope');
-  await s.press(findRows, 'Find');
-  assert.ok(nodes(findRows()).map(words).includes('Find failed: 500'));
-
   const foot = () => referredBy('rooms/hall.json');
   await s.press(foot, 'Referred to by');
   assert.ok(nodes(foot()).map(words).includes('loft (room)'));
+  await s.press(foot, 'cat (npc)'); // a jump in the sheet's place (loka-hcnlh.159)
+  await s.press(foot, 'rat (npc)');
+  assert.deepEqual(s.opens, ['swap def:npcs/cat.json']);
+  assert.deepEqual(s.posts.at(-1), ['/open', { file: 'areas/cellar/rat.loka', key: 'rat' }]);
   known.files = {}; // a new /story: asked again
   assert.ok(nodes(foot()).map(words).includes('Referred to by'));
-});
-
-// Breaks (audit F2.5): the notebook keeping a Checks tab beside the strip's Checks, two doors to one list.
-test('the Project panel has no Checks tab: Contents, Story, World, Recent', async () => {
-  const { sheets } = await import('./build/sheet.tsx');
-  await import('./build/contents.tsx');
-  await opened({});
-  const tabs = nodes(sheets.contents.body(''))
-    .find((n) => n.key === 'tabs')
-    .props.children.map(words);
-  assert.deepEqual(tabs, ['Contents', 'Story', 'World', 'Recent']);
-});
-
-// Breaks: the cutscene row listing no files (filesOf matching the kind name, not its `scenes/` directory).
-test('the Contents tab lists a cutscene file under New cutscene', async () => {
-  const { sheets } = await import('./build/sheet.tsx');
-  await import('./build/contents.tsx');
-  const { opens, press } = await opened({});
-  await press(() => sheets.contents.body(''), 'Contents');
-  known.files = { 's:scene/x': 'scenes/x.json', 's:room/y': 'rooms/y.json' };
-  await press(() => sheets.contents.body(''), 'x');
-  assert.deepEqual(opens, ['def:scenes/x.json']);
 });
 
 // Breaks: a Recent row naming only its file, so a delete reads as an edit of it (F15), a move as
@@ -284,9 +239,9 @@ test('Recent says what each change did to what: new, edit, delete, move, undo', 
   known.story = undefined;
 });
 
-// Breaks: Contents New making a fact or cutscene silently, with no sheet opened, or opening a
+// Breaks: New making a fact or cutscene silently, with no sheet opened, or opening a
 // cutscene's quest or its `.cut` rather than its scene JSON (F14; the sheet edits JSON).
-test("Contents New opens the new thing's file: facts.json, a cutscene's scene", async () => {
+test("New opens the new thing's file: facts.json, a cutscene's scene", async () => {
   const { sheets } = await import('./build/sheet.tsx');
   await import('./build/contents.tsx');
   const wrote: Record<string, string[]> = {
@@ -301,22 +256,13 @@ test("Contents New opens the new thing's file: facts.json, a cutscene's scene", 
     ],
   });
   known.here = () => 'hall'; // the Book's room
-  await press(() => sheets.contents.body(''), 'Contents');
-  // no file of any kind yet: every kind is folded, and More kinds opens exactly that many
-  const buttons = () =>
-    nodes(sheets.contents.body(''))
-      .filter((n) => n.props?.accessibilityRole === 'button')
-      .map(words);
-  const more = buttons().find((w) => /^More kinds \(\d+\)$/.test(w))!;
-  assert.equal(buttons().filter((w) => w.startsWith('New ')).length, 0);
-  await press(() => sheets.contents.body(''), more);
-  const n = Number(more.match(/\d+/)![0]);
-  assert.ok(n > 1);
-  assert.equal(buttons().filter((w) => w.startsWith('New ')).length, n);
-  await press(() => sheets.contents.body(''), 'New facts', 5);
-  await press(() => sheets.contents.body(''), 'New cutscene', 5); // hall is no room of this world
-  known.rooms = [{ key: 'hall' }] as typeof known.rooms;
-  await press(() => sheets.contents.body(''), 'New cutscene', 5);
+  const body = () => sheets.contents.body('');
+  await press(body, 'Facts and topics · 0');
+  await press(body, 'Quests and cutscenes · 0');
+  await press(body, 'New fact', 5);
+  await press(body, 'New cutscene', 5); // hall is no room of this world
+  known.rooms = [{ key: 'hall', ref: 'c@1:room/hall', title: 'Hall' }] as typeof known.rooms;
+  await press(body, 'New cutscene', 5);
   assert.deepEqual(opens.slice(0, 2), ['def:facts.json', 'def:scenes/cutscene_1.json']);
   assert.match(opens[2], /^def:scenes\/cutscene_\d+\.json$/);
   // Breaks (loka-hcnlh.136): a cutscene not made in the room the player stands in, another kind
@@ -334,31 +280,4 @@ test("a definition sheet's foot names its file", async () => {
   const { sheets } = await import('./build/sheet.tsx');
   await import('./build/generic.tsx');
   assert.equal(sheets.def.file?.('rooms/hall.json'), 'rooms/hall.json');
-});
-
-// Breaks: a long kind's files all listed (audit 2026-12-22: 58 rooms, 10,000 px on a phone), a short one's hidden, or
-// the long one not opening, or not shutting again.
-test('a kind with more than eight files is shut under its count', async () => {
-  const { sheets } = await import('./build/sheet.tsx');
-  await import('./build/contents.tsx');
-  const { opened: formOpen } = await import('./build/formwrite.ts');
-  const { press } = await opened({});
-  known.files = Object.fromEntries(
-    [...'abcdefghi'].map((k) => [`s:reaction/${k}`, `reactions/${k}.json`]),
-  );
-  const draw = () => sheets.contents.body('');
-  const listed = () =>
-    nodes(draw()).filter((n) => n.props?.onPress && String(n.key).startsWith('reactions/')).length;
-  await press(draw, 'Contents');
-  assert.equal(listed(), 0);
-  await press(draw, 'All 9 reactions');
-  assert.equal(listed(), 9);
-  assert.ok(
-    formOpen.has('long reactions'),
-    'kept over the reload an edit brings, as the folds are',
-  );
-  await press(draw, 'All 9 reactions');
-  assert.equal(listed(), 0);
-  delete known.files['s:reaction/i'];
-  assert.equal(listed(), 8);
 });

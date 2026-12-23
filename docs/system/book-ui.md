@@ -953,10 +953,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 - **Confirming.** The new words show at once; nothing marks the line while the compile runs. A
   refused compile marks the line unconfirmed (accessible name adds `unconfirmed`) until a good
   compile.
-- **Undo.** No key undoes a write: Build's Undo and the Project panel's Recent do (below).
+- **Undo.** No key undoes a write: Build's Undo and the Project panel's `Recent changes` do (below).
   Cmd-Z (Ctrl-Z) presses the strip's Undo while it shows (slice 6.5b, ruling 7); with no Undo
   showing it does nothing. Inside a field it is the field's own undo.
-  Recent lists the journal newest first, each row `HH:MM · <name>: <what>` (loka-hcnlh.131, audit
+  `Recent changes` lists the journal newest first, each row `HH:MM · <name>: <what>` (loka-hcnlh.131, audit
   F11.3): the name of the thing its file defines (else the file's key; a row deleted from a list
   file, that row's key), then `<fields> changed` for a sheet's write (the fields its ops touch,
   as the journal records them), else `new`, `deleted`, `moved`, `undone`, `changed
@@ -1037,9 +1037,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `Conversation` and `Shop` for the newest person's own page on the stack, else the person open in place
     (that page's `＋ Add conversation` and `＋ Add shop`, a conversation below),
     each saying `spoken by <key>` or `sold by <key>` under it; with no person open both are
-    greyed (`open a person first`), since a dialogue needs a speaker and Contents' New would bind
-    the world's first person; then `Cutscene` and `Rule (when X happens, do Y)` (Contents' New cutscene and
-    New reactions) and `More…`, which opens the Project panel on Contents. With no room in the Book the
+    greyed (`open a person first`), since a dialogue needs a speaker and Project's New would bind
+    the world's first person; then `Cutscene` and `Rule (when X happens, do Y)` (Project's New cutscene and
+    New rule) and `More…`, which opens the Project panel. With no room in the Book the
     room rows are greyed (`the Book shows no room yet`). The Add sheet stays under the sheet a row
     opens, so Back returns to it.
   - **Checks.** While Build is on the strip carries a button `Checks N`, N the not
@@ -1095,12 +1095,11 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     start. Over the title stands the one way back, `‹ <title of the sheet under it>` (a place, by its tab's name), read `Back to <title>`; a phone's
     last sheet goes back to `Page`. Sheets stack, at most four. A sheet opened
     from another as its child goes on top of it: Fields over a room's, person's or item's own page, a
-    dialogue over its Person, a part, list item or mechanic sheet over its owner, a row of Contents,
-    the Map or Checks over that sheet, a palette command's over the sheet under the palette. A jump
-    to another definition (a Find hit, a `Referred to by` row, a palette row but a command) replaces
-    the top sheet instead. Opening a fifth replaces the top one (the palette excepted, below);
+    dialogue over its Person, a part, list item or mechanic sheet over its owner, a row of Project,
+    the Map or Checks over that sheet. A jump to another definition (a `Referred to by` row) replaces
+    the top sheet instead. Opening a fifth replaces the top one;
     opening or jumping to one already in the stack pops back to it, closing the sheets above it, so
-    no sheet shows twice; opening one over the palette closes the palette, which acts on the sheet under it. Back goes to
+    no sheet shows twice. Back goes to
     the parent, closing only the top one, and shows the parent scrolled where it was left
     (a Flow walk first steps back along its trail, and Back names that step, Flow walk below). On a phone with two sheets or more, or a walk with a trail, `Close`, at
     the header's right, closes every sheet, back to the page; with one, Back already does, and beside the page
@@ -1112,7 +1111,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     audit F4.9, F13.2.)
   - **Sheet foot** (6.2b). A sheet that draws one source file (a Room,
     Person, Item or generic sheet) ends its body with that file's path, the one place a sheet shows
-    a path (Find's line hits are the other place in Build; loka-hcnlh.131); a sheet drawing no single file has none. Above it (6.3a, §4.9) every sheet of one
+    a path (loka-hcnlh.131); a sheet drawing no single file has none. Above it (6.3a, §4.9) every sheet of one
     deletable definition (Room, Person, Item, and the generic sheet of a file under a folder; never
     a root file) ends with `Delete <key>`, as edits on a room's page run it.
   - **Sheet head** (loka-hcnlh.71, .184.2). Under a sheet's title, one read-only line: the kind of thing its
@@ -1284,21 +1283,31 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     said to be there, with no Add. A quest not in the game yet says so, over its fields. Whoever offers a
     quest has it under `Quests offered`, a room under `Rules and actions here`, and a conversation that starts or ends one
     has `Quest: <name>` on its open line.
-  - **Contents (minimal).** While Build is on the strip carries a button `Project` before
-    `Checks`; it opens the Project panel sheet, or closes it when that is the top sheet. One row per
-    kind a starter exists for, each with `New <kind>`, under its group's dim heading: `Places`,
-    `People and things`, `Talk`, `Rules`, `World settings` (audit F11.4, loka-hcnlh.137). A kind the
-    world has no file of yet sits folded under one act, `More kinds (n)`, which opens them in their
-    groups' order and becomes `Fewer kinds`; a group with nothing shown has no heading. A kind whose key is the author's (text,
-    behaviours) has a field named by the kind before it, and New with it empty does nothing. New
-    makes the kind's starter under a free key (or the typed one); a person, item or quest opens its
-    own page, any other kind opens the `def:<file>` sheet of the file it wrote (its own, else the one it
-    changed). Under it, the things of that kind the latest story names, by name (two in the same words, with
-    their keys); more than eight stand shut under `All <n> <kind>`, and stay as left over a reload; a press opens the thing's `def:<file>` sheet on top, a quest's own page. A place stands on a row of its own, with
-    `Go there` (6.3a; read aloud with the place's name), which plays from that room.
+  - **Project** (`contents.tsx`, `search.tsx`, `things.ts`; slice 10, [the design](../design/build-open-page.md)). The strip's `Project` opens
+    the panel, or closes it when that is the top sheet. At its top stands one search field, `Search names, words and commands`; under it,
+    while nothing is searched for, `Recently opened` (the last five things opened, the latest first; none, no heading), then the groups, each shut
+    under its name and count and kept as left over a reload: `Story`, `Places`, `People`, `Items`, `Conversations`, `Quests and cutscenes`, `Rules`,
+    `Actions`, `Effects`, `Facts and topics`, `World`, then `Recent changes` (the journal, below). [`kinds.ts`](../../kernel/ts/play/kinds.ts)
+    says which kinds stand in which, and what each is called.
+    - **A group** lists the things of the latest story by name, in name order, under each kind's name where it holds more than one kind; twenty at a time, then
+      `Show <n> more`. A person or item has its room beside it, a conversation its speaker, spawns, a restock, a service or an action where it lives; a rule is
+      its *When*. Two in the same words and the same place have their keys. A press opens the thing's own page, else its `def:<file>` sheet; a conversation, its
+      line on its speaker's page; a fact, a story point or a named condition, what sets and reads it (Trace). Rooms fold by area, once there are two places to look (`In no
+      area` last); an area's fold has `About <area>`, its page. A room has `Go there` (read aloud with its name), which plays from it.
+    - **New** stands after each kind's things (`New person`); the kinds with none have theirs together at the group's end. It makes the kind's
+      starter under a free key; a kind whose key is the author's (text, behaviours) has a field for it before its New, which does nothing while that is empty.
+      A person, item or quest opens its own page, any other the sheet of the file it wrote (its own, else the one it changed).
+    - **Search.** Rows are ranked by [`palette.ts`](../../kernel/ts/play/palette.ts): what is called just that, by name or key, then a name or key that starts with it, one that
+      holds it, then a row whose detail does (what it is and where). Things come before the story's beats, then the words the player reads (GET `/find`, asked once per
+      typing pause and again when the world changes; at most twenty lines, one with a word that starts so first, each with whose words they are), then Build's commands. A key, a reference or an index file is
+      no words, an unwritten line none, a script's direction (`sets: …`) none, and a thing's own name is not listed again as words. Each row has what it is beneath it. A press opens the thing's page, a line no thing owns its field among the texts, a beat the
+      Story group; a command runs. Undo is offered only while the strip's shows; a room command with no room selected opens the Map to pick one.
+      `Clear` empties the field; a refused `/find` says so; nothing found, `Nothing found.`
+    - **Keys.** Cmd-K (Ctrl-K) opens Project with the cursor in the field. In it, Up and Down choose a row (the first at each new search, shown as the
+      selected act), Enter opens it, Esc clears the search; anywhere else Esc is that place's.
+      What refers to one attribute is not shown: all share one page (the old Find's list went with it).
   - **Story (5.4b, [builder mode §4.8](../rnd/in-game-builder-mode-2026-11-19.md#48-the-story-on-a-phone)).**
-    The Project panel sheet has four tabs, `Contents`, `Story`, `World` (6.1a) and `Recent`; the open tab is marked selected. Checks is the strip's, not a tab (audit F2.5). Story
-    shows the refusal line, then `Facts` and `Pacing`, then each part (`Part n Title`) with a number
+    Project's `Story` group shows `Facts` and `Pacing`, then each part (`Part n Title`) with a number
     field and `Add beat` (with the number empty it takes the outline's highest beat number + 1), its beats (`n Title`, `· unwritten` when a definition it binds holds a line still to write, `· missing`
     when unbuilt), each beat's bound definitions, Seeds as plain lines that are not buttons, and
     `Unplaced (n)`. A row is marked built, missing or unreachable, with its refusal count, and never
@@ -1320,20 +1329,16 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     typed values are until the story shows it or its Remove is written; removing a part drops every
     part's typed title, as each later part takes the number before its own. Facts, Pacing, Trace,
     Consequences and Knowledge open as sheets.
-    - **No story yet.** Until a story arrives, or while the compile is refused, the tab shows the
-      refusal line (if any) and one plain line saying there is no story yet, never a blank tab.
+    - **No story yet.** Until a story arrives, or while the compile is refused, the group shows
+      one plain line saying there is no story yet, never a blank tab.
       With a story but no parts (no outline file, or none in it), it shows that plain line under
       `Add part` (placeholder words), which writes the first part. A sheet opened
       from it with no story says Nothing here.
-  - **World (6.1a-b).** The refusal line, then a row of the world's root files that were read, in
+  - **World (6.1a-b).** Project's `World` group: a row of the world's root files that were read, in
     the order `cartridge.json`, `facts.json`, `resources.json`, `attributes.json`, `text.json`; a
-    file absent or not yet read is not listed. They are named `World settings`, `Facts`, `Resources`, `Attributes`
-    and `Text`, the rows after them by the thing's name. A file opens its `def:<file>` sheet on top (on the
-    generic sheet; `text.json` has no block). Then (6.1b) a row of the world files, populations,
-    transports and barriers (never checkpoints or cheats), chosen as Contents chooses a kind's
-    source files: those the latest story names, sorted by path, so a file the story compiles no
-    node from (an abstract one) is not listed (open item). Each opens its `def:<file>` sheet on
-    top, drawn with the World block. Once `cartridge.json` is read, a row of
+    file absent or not yet read is not listed. They are named `World settings`, `Facts`, `Pools`, `Attributes`
+    and `Text`. A file opens its `def:<file>` sheet on top (on the
+    generic sheet; `text.json` has no block). The populations, transports and barriers (6.1b) stand in `People` and `Places`; each one's sheet is drawn with the World block. Once `cartridge.json` is read, a row of
     `Turn on <key>`, one per capability in the registry the cartridge lacks but `dev` (the host's own tooling, never an author's; loka-hcnlh.65) and those the kernel has no rules for yet (it would refuse the whole world), in registry order,
     that a kind this world has (a source file's dir, or a node of the latest story, a bundled member too) needs:
     an owner of a field Add…'s Mechanics greys on that kind, or one the latest compile's `UNDECLARED_CAPABILITY`
@@ -1807,7 +1812,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     saves only that line. The page stays one key: its unconfirmed mark is on every line, and its
     Checks row opens its first line (loka-hcnlh.51).
   - A new cutscene from the starter is a `.cut` (one `~` page) beside its `on`/`control` JSON
-    (loka-hcnlh.50). Contents' New cutscene sends the room the player stands in, so it plays on
+    (loka-hcnlh.50). Project's New cutscene sends the room the player stands in, so it plays on
     entering that room; with that room taken by another scene, it starts on its own quest
     (loka-hcnlh.136).
   - Labels here are placeholder words, the owner's to replace.
@@ -1848,32 +1853,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     to match, with no reason shown.
   - **One definition's fields.** Once an action has `command` or `outcomes`, its `Add…` offers
     only that definition's fields; a new action, with neither, is offered both.
-- **Build: the palette and keys** (slice 6.5b, [builder mode §5, ruling 7](../rnd/in-game-builder-mode-2026-11-19.md);
-  its rows are `kernel/ts/play/palette.ts`'s). Looks:
-  [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
-  - **Opening.** While Build is on, Cmd-K (Ctrl-K) opens the palette as a sheet on top, titled
-    `Commands`; its query field, not its title, takes the focus (the one exception to the header
-    rule). With four sheets open it drops the lowest, never the sheet it was opened over. Esc,
-    Back or a row closes it; focus then follows the stack rule (the sheet under it, else what had
-    focus before the first sheet).
-  - **Rows.** At most 50, ranked: a label starting with the query, then a label holding it, then a
-    detail holding it, rows matching nothing dropped (a line still to write ranked by its key alone), ties in this
-    order: every command, the definitions (`<key> · <name> ·
-    <kind>`), `/find`'s text keys (`<words> · <key>`, asked once per typing pause) and the lines
-    still to write, read as Checks reads them (`<key>: unwritten · <file>`, never `~`, ruling 9);
-    a query starting `~` narrows to those; then the Story's rows. A row runs as the Builder gesture it names: a command
-    its act, a definition its sheet, a line its source, a
-    beat the Story in Contents, a Story row its sheet; a row but a command that opens a sheet is a jump,
-    its sheet in the place of the sheet the palette was opened over (Sheets, above). A command with nothing to act on is not
-    listed: Delete only while the sheet the palette was opened over draws a deletable definition
-    (never a root file), Undo and `Undo the last map edit` only while the strip's Undo shows. A room
-    command with no room selected opens the Map to pick one.
-  - **Keys in it.** Up and Down move the active row (the first when the list changes), shown with
-    the selected act's fill and `aria-selected`; Enter runs it; Tab reaches each row as a button.
-  - **Cmd-E** (Ctrl-E) opens the source of the top sheet's definition (POST `/open`); a sheet with
-    no file does nothing. Cmd-K, Cmd-Z and Cmd-E are Build's only while Build is on; off, the Book's
-    and the browser's.
-  - Labels here are placeholder words, the owner's to replace.
+- **Build: keys** (`palette.tsx`; slice 6.5b, [builder mode §5, ruling 7](../rnd/in-game-builder-mode-2026-11-19.md)). Cmd-K (Ctrl-K) puts the cursor in
+  Project's search (above); Cmd-Z presses Undo (Undo, above); Cmd-E (Ctrl-E) opens the source of the top sheet's definition (POST `/open`), and does nothing on a sheet with
+  no file. They are Build's only while Build is on; off, the Book's and the browser's.
 - **No field.** A double-click on a line that is not words, or on words two keys draw alike
   (either key's field would write the other's line), opens nothing; a note under it, in a
   row of its own (the lines below move down by its height while it shows and back when it goes,

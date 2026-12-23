@@ -275,19 +275,11 @@ test('a lower sheet opened again pops back to it as it was left; the top reopene
   });
 });
 
-// Breaks: a fifth sheet keeping the top (the stack grows past four), or the palette, opened on a
-// full stack, replacing the sheet it acts on (its Delete would hit the sheet underneath).
-test('a full stack: a fifth sheet replaces the top; the palette lands over it, the lowest dropped', () => {
-  const b = { on: true, sheets: ['a', 'b', 'c', 'd'] };
-  assert.deepEqual(opened(b, 'e').sheets, ['a', 'b', 'c', 'e']);
-  assert.deepEqual(opened(b, 'palette').sheets, ['b', 'c', 'd', 'palette']);
-  // Breaks: a sheet opened from the page over the palette, so the next Cmd-K acts on the one before it
-  assert.deepEqual(opened({ on: true, sheets: ['a', 'palette'] }, 'b').sheets, ['a', 'b']);
-  assert.deepEqual(
-    opened({ on: true, sheets: ['a', 'palette'] }, 'a').sheets,
-    ['a'],
-    'nor over the one asked for',
-  );
+// Breaks: a fifth sheet keeping the top: the stack grows past four.
+test('a full stack: a fifth sheet replaces the top', () => {
+  assert.deepEqual(opened({ on: true, sheets: ['a', 'b', 'c', 'd'] }, 'e').sheets, [
+    ...['a', 'b', 'c', 'e'],
+  ]);
 });
 
 // Breaks: a Checks row dropped or sent to the wrong line (a refusal with no file, a key's row not

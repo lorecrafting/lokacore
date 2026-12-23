@@ -182,7 +182,9 @@ const tables = () =>
 /** The save: every table, the view it draws and the other stored keys (the place a reload replays). */
 const hash = () =>
   createHash('sha256')
-    .update(JSON.stringify([tables(), game.view(), [...kept].filter(([k]) => k !== BUILD)]))
+    .update(
+      JSON.stringify([tables(), game.view(), [...kept].filter(([k]) => !k.startsWith(BUILD))]),
+    )
     .digest('hex');
 
 // Breaks: no ghost for a person the room holds but its perception gate hides, the gate's reason not

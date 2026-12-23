@@ -29,38 +29,22 @@ async function shut() {
   const close = p.getByRole('button', { name: /^Back to / });
   for (let i = 0; i < 6 && (await close.count()); i++) await close.first().click(); // mutate-skip: a bound on closes
 }
-async function contents(entry?: string) {
+/** The Project panel, its group `title` open, `entry` in it pressed. */
+async function project(title: string, entry: string) {
   await shut();
   await button('Project').click();
-  await inPane('Contents').click();
-  if (!entry) return;
-  // a kind this world has no file of is folded under More kinds (loka-hcnlh.137)
-  const row = sheet(p).getByRole('button', { name: entry, exact: true }).first();
-  if (!(await row.count())) await inPane(/^More kinds/).click();
+  const group = inPane(new RegExp(`^${title}( · |$)`));
+  if ((await group.getAttribute('aria-expanded')) !== 'true') await group.click();
+  await sheet(p).getByRole('button', { name: entry, exact: true }).first().click();
+}
+/** `key`'s page, found by its key; searched again while /story does not name it yet. */
+async function find(key: string) {
+  const row = p.getByTestId('loka-found').getByRole('button').first();
+  await shut();
+  await p.keyboard.press('Meta+k');
+  await p.getByRole('textbox', { name: 'Search names, words and commands' }).fill(key);
+  await row.waitFor();
   await row.click();
-}
-/** `key`'s sheet by its palette row (last word `kind`); reopened: an open palette keeps its /story. */
-async function find(key: string, kind: string) {
-  const row = p.getByRole('button', { name: new RegExp(`^${key} · .*${kind}$`) }).first();
-  // prettier-ignore
-  for (let i = 0; ; i++, await p.keyboard.press('Escape')) { // mutate-skip: a retry count
-    await shut();
-    await p.keyboard.press('Meta+k'); // builder.ts palette() without a row presses Enter
-    await p.getByRole('textbox', { name: 'Type a command, a key or words' }).fill(key);
-    if (
-      await row.waitFor(SHORT).then(
-        () => true,
-        () => false,
-      )
-    )
-      return row.click();
-    assert.ok(i < 4, `${key} in the palette`); // mutate-skip: a retry bound
-  }
-}
-/** The sheet of file `rel`, opened from Contents: both name it by its key while unnamed (loka-hcnlh.131). */
-async function opened(rel: string) {
-  const key = rel.slice(rel.lastIndexOf('/') + 1, -'.json'.length);
-  await contents(key);
   await sheet(p).getByRole('heading', { name: key, exact: true }).waitFor();
 }
 /** The player's numbers on the Character page, then back to the room. */
@@ -89,10 +73,10 @@ test('a blank world is made and opened from Build', LONG, async () => {
   await button('Unwritten name, edit').waitFor({ timeout: 60_000 }); // its one room, Build still on
 });
 
-// Breaks: Contents New rooms or the map's Join… not writing the room or its exit.
+// Breaks: New room or the map's Join… not writing the room or its exit.
 test('a room is added and joined to the start by an exit', CASE, async () => {
   await wrote(
-    () => contents('New rooms'),
+    () => project('Places', 'New room'),
     () => has('rooms/room_1.json'),
     'the room',
   );
@@ -248,17 +232,14 @@ test('the choice is worded in place and offered in play', CASE, async () => {
   await build();
 });
 
-// Breaks: Contents New resources not writing a resource, or its numbers not taking an edit.
+// Breaks: New pool not writing a resource, or its numbers not taking an edit.
 test('a resource is made and its numbers set', CASE, async () => {
   await wrote(
-    () => contents('New resources'),
+    () => project('World', 'New pool'),
     () => has('resources.json'),
     'the resource',
   );
-  await contents(); // Contents lists no resources.json, the palette's row opens Contents: Find it
-  await p.getByRole('textbox', { name: 'key or words' }).fill('resource_1');
-  await inPane('Find').click();
-  await inPane(/^resources\.json:\d+$/).click();
+  await project('World', 'resource_1'); // kept in the pools' one file
   await sheet(p).getByRole('heading', { name: 'resources', exact: true }).waitFor(); // a World file: its key
   await sheet(p).getByRole('button', { name: 'resources', exact: true }).click();
   await sheet(p).getByRole('button', { name: 'resource_1', exact: true }).click();
@@ -281,7 +262,7 @@ test('an item is added to the room, then put on the person', CASE, async () => {
     () => has(item) && yard(item).location?.room === 'start',
     'the item, in the room',
   );
-  await find('item_1', 'item');
+  await find('item_1');
   await sheet(p).getByRole('button', { name: 'Person', exact: true }).click(); // the kind: no write
   await wrote(
     () => sheet(p).getByRole('button', { name: 'npc_1', exact: true }).click(), // a pick moves it at once
@@ -295,11 +276,11 @@ test('an item is added to the room, then put on the person', CASE, async () => {
 // Breaks: an answer that cannot start a quest from the person's own page.
 test('an answer starts a quest', CASE, async () => {
   await lands(
-    () => contents('New quests'), // it asks for an item, so not before there is one
+    () => project('Quests and cutscenes', 'New quest'), // it asks for an item, so not before there is one
     () => has('quests/quest_1.json'),
     'the quest',
   );
-  await find('npc_1', 'npc');
+  await find('npc_1');
   await act('Placement: start').click(); // whichever part stood open
   await act('Conversations: 1').click();
   await act('More…').click();
@@ -315,10 +296,9 @@ test('an answer starts a quest', CASE, async () => {
 // Breaks: Add…'s Mechanics shop not seeding an offer of what the person holds, priced in the resource;
 // Trade not selling it for that price.
 test('a shop is made with an offer and bought from in play', CASE, async () => {
-  await opened('npcs/npc_1.json');
-  await sheet(p).getByRole('button', { name: 'Add…', exact: true }).last().click(); // the root's, after any nested one
+  await find('npc_1');
   await wrote(
-    () => button(/^Shop, needs/).click(),
+    () => sheet(p).getByRole('button', { name: 'Add shop' }).click(),
     () => !!yard('npcs/npc_1.json').shop,
     'the shop',
   );
@@ -340,10 +320,10 @@ test('a shop is made with an offer and bought from in play', CASE, async () => {
   await build();
 });
 
-// Breaks: Contents New cutscene writing no .cut (loka-hcnlh.50) or New reactions writing no rule.
+// Breaks: New cutscene writing no .cut (loka-hcnlh.50) or New rule writing no rule.
 test('a cutscene and a reaction are made', CASE, async () => {
   await wrote(
-    () => contents('New cutscene'),
+    () => project('Quests and cutscenes', 'New cutscene'),
     () => has('scenes/cutscene_1.cut'),
     'the .cut',
   );
@@ -354,7 +334,7 @@ test('a cutscene and a reaction are made', CASE, async () => {
   );
   const rule = 'reactions/reaction_1.json';
   await wrote(
-    () => contents('New reactions'),
+    () => project('Rules', 'New rule'),
     () => has(rule),
     'the reaction',
   );

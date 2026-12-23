@@ -7,18 +7,15 @@ import { blocked, INSTALLED } from '../../../../kernel/ts/play/allowed.ts';
 import { addable } from '../../../../kernel/ts/play/card.ts';
 import { nodeOf } from '../../../../kernel/ts/play/keys.ts';
 import REGISTRY from '../../../../kernel/ts/play/registry.json' with { type: 'json' };
-import { worldFile } from '../../../../kernel/ts/play/world_card.ts';
 import CAPS from '../../../../protocol/capability_registry.json' with { type: 'json' };
-import { fileName } from './refs.ts';
 import { known } from './known.ts';
-import { ed, refusal, row, run } from './roomedit.tsx';
+import { ed, row, run } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 import { opened, toggle } from './formwrite.ts';
 import { numberRows, WORDS as BALANCE } from './numbers.tsx';
 import { worldRows as otherWorlds, WORDS as WORLDS } from './worlds.tsx';
 
 export const WORDS = {
-  tab: 'World',
   on: (cap: string) => `Turn on ${cap}`,
   all: 'All modules…',
   fewer: 'Fewer modules',
@@ -27,11 +24,10 @@ export const WORDS = {
 const FILES = {
   'cartridge.json': 'World settings',
   'facts.json': 'Facts',
-  'resources.json': 'Resources',
+  'resources.json': 'Pools',
   'attributes.json': 'Attributes',
   'text.json': 'Text',
 };
-const name = (file: string) => fileName(file, known.files, known.story, known.rooms);
 type Read = (file: string) => { doc: unknown; was: string } | undefined;
 type Cart = { requires?: { capabilities?: object } };
 let all = false; // All modules… open
@@ -73,17 +69,10 @@ function folded(name: string, body: () => ReactNode) {
 export function worldRows(read: Read) {
   const cart = read('cartridge.json');
   return [
-    refusal(),
     <View key="files" style={row}>
       {Object.entries(FILES)
         .filter(([f]) => read(f))
         .map(([f, name]) => act(name, () => known.open(`def:${f}`), undefined, f))}
-    </View>,
-    <View key="world" style={row}>
-      {[...new Set(Object.values(known.files))]
-        .filter((f) => worldFile(f) && !worldFile(f, true))
-        .sort()
-        .map((f) => act(name(f), () => known.open(`def:${f}`), undefined, f))}
     </View>,
     <View key="caps" style={row}>
       {cart && modules(cart)}

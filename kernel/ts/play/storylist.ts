@@ -1,8 +1,6 @@
 // The Story list and Trace (docs/design/editor-map-and-story-rulings.md S2): the tree's visible
 // rows, a trace's rows and the palette's story rows. No React here: tested from
 // kernel/ts/test/author_story.test.ts.
-// size: allow 322, the kernel's prettier reflow and fromRef (moved with this file, builder 5.4a);
-// the trace rows and palette rows come out together when this next needs room
 import { reads } from './reads.ts';
 import type { Edge } from './consequences.ts';
 import type { FactUsage } from './fact_usage.ts';
@@ -13,12 +11,6 @@ import type { Covered } from './covered_type.ts';
 export type { Edge };
 /** The editor's one selection. */
 export type Selection = { file?: string; kind: string; key: string };
-export type Item = {
-  kind: 'command' | 'key' | 'text' | 'todo' | 'story';
-  label: string;
-  detail: string;
-  id: string;
-};
 const REF = /^[^@]+@[^:]+:([a-z_]+)\/(.+)$/; // a DefinitionRefString, kernel/ts/play/reach.ts
 /** The selection of a /story node (`id@ver:kind/key`). */
 export const fromRef = (ref: string): Selection | undefined => {
@@ -102,11 +94,9 @@ export type ListState = { fold: string[]; only?: 'uncovered' };
 export const LIST: ListState = { fold: [] };
 
 export const outlineOf = (s: Story) => (s.outline && 'beats' in s.outline ? s.outline : undefined);
-// Parts and Seeds start open, beats shut, Unplaced open only when it is the whole list.
-const opens = (id: string, outlined: boolean) =>
-  id === 'unplaced' ? !outlined : !id.startsWith('beat:');
-export const isOpen = (st: ListState, id: string, outlined: boolean) =>
-  opens(id, outlined) !== st.fold.includes(id);
+// Parts and Seeds start open, beats and Unplaced shut.
+const opens = (id: string) => id !== 'unplaced' && !id.startsWith('beat:');
+export const isOpen = (st: ListState, id: string) => opens(id) !== st.fold.includes(id);
 export const toggle = (st: ListState, id: string): ListState => ({
   ...st,
   fold: st.fold.includes(id) ? st.fold.filter((f) => f !== id) : [...st.fold, id],
@@ -155,10 +145,10 @@ function nodeRow(
   };
 }
 
-type Ctx = { s: Story; st: ListState; outlined: boolean; off: Set<string>; at: Covered };
+type Ctx = { s: Story; st: ListState; off: Set<string>; at: Covered };
 // A row with children: its `open` flag, then its children when open.
 const branch = (c: Ctx, row: Row, kids: () => Row[]): Row[] => {
-  const open = isOpen(c.st, row.id, c.outlined);
+  const open = isOpen(c.st, row.id);
   return [{ ...row, open }, ...(open ? kids() : [])];
 };
 
@@ -202,7 +192,6 @@ export function rows(s: Story, st: ListState, at: Covered = {}): Row[] {
   const c: Ctx = {
     s,
     st,
-    outlined: !!o,
     off: new Set(Object.values(s.report.unreachable).flat()),
     at,
   };
@@ -288,35 +277,4 @@ export function trace(s: Story, ref: string): TraceRow[] {
     ...into.filter((e) => e.set).map((e) => row('set at', e)),
     ...into.filter(read).map((e) => row('read at', e)),
   ];
-}
-
-/** The palette's story rows (rulings S2 Cmd-K): `beat <n> <title>`, F1's `facts`, `story: <key>`,
- * `trace <key>`. */
-export function storyItems(s: Story): Item[] {
-  const beats: Item[] = [
-    ...(outlineOf(s)?.beats ?? []).map((b) => ({
-      kind: 'story' as const,
-      label: [`beat ${b.n}`, b.title].filter(Boolean).join(' '),
-      detail: 'beat',
-      id: `beat:${b.n}`,
-    })),
-    { kind: 'story' as const, label: 'facts', detail: 'facts', id: 'facts:' },
-  ];
-  const nodes = s.graph.nodes
-    .filter((n) => KINDS.includes(n.kind))
-    .flatMap((n) => {
-      const key = fromRef(n.ref)?.key ?? n.ref;
-      const row = (label: string, id: string) => ({
-        kind: 'story' as const,
-        label,
-        detail: n.kind,
-        id,
-      });
-      return [
-        row(`story: ${key}`, `story:${n.ref}`),
-        ...(TRACED.has(n.kind) ? [row(`trace ${key}`, `trace:${n.ref}`)] : []),
-        ...(CONSEQUENCES.has(n.kind) ? [row(`consequences ${key}`, `consequences:${n.ref}`)] : []),
-      ];
-    });
-  return [...beats, ...nodes];
 }

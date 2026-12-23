@@ -14,7 +14,7 @@ import { RULED } from './fieldstyle.ts';
 import { drafts } from './formwrite.ts';
 import { known } from './known.ts';
 import { sheetFor } from './refs.ts';
-import { ed, inRow, refusal, row, run } from './roomedit.tsx';
+import { ed, inRow, row, run } from './roomedit.tsx';
 import { act, sheets, rare } from './sheet.tsx';
 
 const WORDS = {
@@ -258,17 +258,16 @@ function settled(o: ReturnType<typeof L.outlineOf>) {
   o?.beats.forEach((b) => shown(title(`beat:${b.n}`), b.title ?? ''));
 }
 
-/** The Story tab's body: the refusal, Facts, Pacing and Add part, why there are no beats, then the rows;
+/** The Story group's body: Facts, Pacing and Add part, why there are no beats, then the rows;
  * no story or no parts, the plain line. Add part starts outline.json (/new's outline starter, one part)
  * when there is none, and is not offered over an outline.json the last /story refused. */
 export function storyRows() {
   const s = known.story;
-  if (!s) return [refusal(), line(WORDS.none, 'none')];
+  if (!s) return [line(WORDS.none, 'none')];
   settled(L.outlineOf(s));
   const why = s.outline && 'refused' in s.outline ? s.outline.refused : undefined;
   const bare = !L.outlineOf(s)?.parts.length;
   return [
-    refusal(),
     <View key="sheets" style={row}>
       {act(WORDS.facts, () => known.open('facts:'))}
       {act(WORDS.pacing, () => known.open('pacing:'))}

@@ -46,9 +46,9 @@ One row, always the same: `Page`, `Map`, `Project`, `Checks 3`, and `Undo` at th
   own, and in place when it is a line.
 - **Project.** One list of names under one search field. It replaces Contents, Story, Find and Recent, and is the
   palette on the phone (`Cmd-K` puts the cursor in it). Before a search it shows the last five things opened, then
-  the groups: *Story*, *Places*, *People*, *Items*, *Conversations*, *Quests and scenes*, *Rules*, *Actions*
-  (actions, spells, skills, emotes), *Effects* (statuses, bleeds), *Facts and topics*, *World*.
-  Each group has its count and ends with `New…`.
+  the groups: *Story*, *Places*, *People*, *Items*, *Conversations*, *Quests and cutscenes*, *Rules*, *Actions*
+  (actions, spells, skills, emotes), *Effects* (statuses, bleeds), *Facts and topics*, *World*, and the *Recent changes* to undo.
+  Each group has its count and each kind in it its `New`. **Built** (slice 10).
 - **Checks.** Grouped by the thing, by its name. A row opens the page at that line; above the keyboard stand
   `1 of 6 · Next`. On the desktop the list stays in the pane.
 - **Undo** takes back the last saved write, as now. Off, `Build` leaves the player's page as it is.
@@ -361,7 +361,7 @@ On a quest, fact, person and scene: *Changed by* and *Read by*, one line each, a
   who and why.*
 - **Long names** wrap to two lines on the page and in the Project panel, never cut. In the cross a name takes two lines of about
   twelve letters and then ends in `…`; the side opened under it says it whole.
-- **Many of the same name** (six guards): the Project panel and every picker add the room, and then the number: *Guard, Gate room*.
+- **Many of the same name** (six guards): the Project panel has the room beside each, and two in one room their keys; a picker adds the key.
 - **The Project panel** opens closed groups with counts; *Places* folds by area; a group shows twenty at a time. Search is over names and
   words, so the author can find a person by something they say.
 - **A picker** shows what is here, then what was used last, then a search field. Never the whole list.

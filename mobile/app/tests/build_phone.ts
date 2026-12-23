@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { book, chipped, file, LONG, palette, sheet, undo, until } from './builder.ts';
+import { book, chipped, file, LONG, search, sheet, undo, until } from './builder.ts';
 
 /** A room's own page: About this room open, down to what uses it. */
 const rest = async (p: Page) => {
@@ -15,7 +15,7 @@ const rest = async (p: Page) => {
 // Breaks (F3): an open side's acts squeezing the field that finds a room by name (it was 5.8 px).
 test('a free side keeps a usable field at 390', LONG, async () => {
   const p = await book(390);
-  await palette(p, 'larder');
+  await search(p, 'larder');
   await sheet(p).getByRole('button', { name: 'No exit south.' }).click();
   const box = await sheet(p).getByRole('textbox', { name: 'or a room by name' }).boundingBox();
   assert.ok(box!.width >= 150, `the field is ${box!.width} px`);
@@ -82,7 +82,7 @@ const top = () =>
 test('a reload brings the sheet back where it was scrolled', LONG, async () => {
   const p = await book(390);
   await p.setViewportSize({ width: 390, height: 480 }); // more than 150 px of it under the foot
-  await palette(p, 'crossroads_inn');
+  await search(p, 'crossroads_inn');
   await rest(p);
   await sheet(p).getByRole('button', { name: 'Fields' }).click();
   await sheet(p).getByRole('button', { name: 'Back to Crossroads Inn' }).waitFor(); // not the page it opened from
@@ -137,7 +137,7 @@ test('beside the page the pane keeps its place and its margins', LONG, async () 
     assert.equal((await sheet(p).boundingBox())!.x, left, tab);
   }
   assert.equal(await text('Project'), left + 25, 'the first tab stands on the margin');
-  await palette(p, 'crossroads_inn');
+  await search(p, 'crossroads_inn');
   assert.deepEqual(await words.boundingBox(), was, 'a sheet moves the page');
   await rest(p);
   const by = (await sheet(p).getByRole('button', { name: 'Referred to by' }).boundingBox())!;
@@ -167,7 +167,7 @@ test('beside the page the pane keeps its place and its margins', LONG, async () 
 // Breaks (audit F13.3): a control of a room's own page or its Fields under 44 px on a phone (the fields were 20).
 test("at 390 every control of a room's page and its Fields is a touch target", LONG, async () => {
   const p = await book(390);
-  await palette(p, 'crossroads_inn');
+  await search(p, 'crossroads_inn');
   await rest(p);
   assert.deepEqual(await small(p), []);
   await sheet(p).getByRole('button', { name: 'Fields' }).click();
@@ -181,7 +181,7 @@ test("at 390 every control of a room's page and its Fields is a touch target", L
 test("a long sheet's last control can be scrolled to and pressed", LONG, async () => {
   const p = await book(390);
   await p.setViewportSize({ width: 390, height: 844 });
-  await palette(p, 'crossroads_inn');
+  await search(p, 'crossroads_inn');
   await rest(p);
   await sheet(p).getByRole('button', { name: 'Fields' }).click();
   await sheet(p).locator('input').first().waitFor();
