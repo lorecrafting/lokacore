@@ -106,6 +106,20 @@ test('two NPCs firing one reaction in one wait commit', () => {
   assert.equal(knows(play(w, until(17, 30)), 'innkeeper'), true);
 });
 
+// Breaks: `player` ignored, so Ada walking in sets off a rule meant for the player; or matching no one.
+test('a rule for the player is set off by the player alone', () => {
+  const r = reload(source, (c) => {
+    delete c.reactions[TELLS].on.npc;
+    c.reactions[TELLS].on.player = true;
+    delete c.reactions[TELLS].when;
+  });
+  assert.ok(r.ok, JSON.stringify(r));
+  const w = newWorld(r.cartridge as Cartridge, ctx('0d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f'), [1]);
+  const passed = play(play(w, until(16, 30)), until(17, 30)); // Ada walked through the inn, the player in the square
+  assert.equal(knows(passed, 'innkeeper'), false);
+  assert.equal(knows(play(passed, move('west')), 'innkeeper'), true);
+});
+
 // Breaks: the rumour spreads on anyone entering the inn while Ada knows, with Ada elsewhere (a
 // trigger on the room alone), so co-presence is not required.
 test('the player entering the inn while Ada is away carries nothing', () => {
