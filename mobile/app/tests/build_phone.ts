@@ -81,22 +81,23 @@ const top = () =>
 // pushing the place down by their height, a little more on each reload.
 test('a reload brings the sheet back where it was scrolled', LONG, async () => {
   const p = await book(390);
-  await p.setViewportSize({ width: 390, height: 480 }); // more than 300 px of it under the foot
+  await p.setViewportSize({ width: 390, height: 480 }); // more than 150 px of it under the foot
   await palette(p, 'crossroads_inn');
   await rest(p);
   await sheet(p).getByRole('button', { name: 'Fields' }).click();
+  await sheet(p).getByRole('button', { name: 'Back to Crossroads Inn' }).waitFor(); // not the page it opened from
   await p.waitForFunction(top);
-  await p.evaluate(`(${top})().scrollTop = 300`);
-  await p.waitForFunction(() => localStorage.getItem('loka-build')?.includes(':300'));
+  await p.evaluate(`(${top})().scrollTop = 150`);
+  await p.waitForFunction(() => localStorage.getItem('loka-build')?.includes(':150'));
   await p.route(/__author\/story/, (r) => setTimeout(() => void r.continue(), 2000));
   await p.reload();
   await sheet(p).getByRole('textbox').first().waitFor();
   await p
-    .waitForFunction(`(${top})()?.scrollTop === 300`, undefined, { timeout: 15_000 })
+    .waitForFunction(`(${top})()?.scrollTop === 150`, undefined, { timeout: 15_000 })
     .catch(async () => {
       const at = `(${top})() ?? {}`;
       const now = `(({ scrollTop, scrollHeight, clientHeight, innerText }) => [scrollTop, scrollHeight, clientHeight, innerText])(${at})`;
-      throw new Error(`not back at 300: ${JSON.stringify(await p.evaluate(now))}`);
+      throw new Error(`not back at 150: ${JSON.stringify(await p.evaluate(now))}`);
     });
   await p.close();
 });

@@ -246,7 +246,7 @@ test('a line edits in place, and Undo puts it back', LONG, async () => {
   const line = p.getByRole('button', { name: /^Reeds crowd .*, edit$/ });
   const was = said();
   await line.tap();
-  await p.getByRole('textbox').fill('A wet landing.');
+  await p.getByRole('textbox', { name: 'description' }).fill('A wet landing.'); // About this room has its own
   await p.getByRole('button', { name: 'Save' }).tap();
   await p.getByRole('button', { name: 'A wet landing., edit' }).waitFor();
   assert.equal(said(), 'A wet landing.', 'Save wrote the source');
