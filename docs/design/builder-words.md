@@ -98,6 +98,10 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   `liquid`, `conversation`, `quest`, `cutscene`, `story point`, `rule`, `behaviour`, `service`, `restock`, `named condition`, `action`, `skill`, `emote`, `status`, `bleed`, `fact`,
   `topic`, `attribute`, `pool`, `text`. Never `npc`, `reaction`, `population`, `barrier`, `replenish` or `resource` to the author. `Search names, words and commands`, `Clear`,
   `Nothing found.`, `Recently opened`, `Recent changes`, `Show N more`, `In no area`, `About <area>`; the commands' `… the selected room`. Rule: [Book UI, Project](../system/book-ui.md#author-mode-dev-only).
+- `itemcaptions.ts`, `item.tsx`, `parts.ts` (loka-hcnlh.184.11): an item's parts, `Equipment`, `Weapon`, `Food`, `Light`, `Holds liquid`, `Container`, `Readable`,
+  `Bandage`, `Taking and giving`, `Sounds and smells`, `Other text`, `Weight and tags`, and their fields (`Worn on`, `Bonuses while worn`, `Most items`, `Lid`, `Statuses it
+  gives`, `Cannot be given away`). A list's own `Add status`, `Add bonus`, `Add immunity`. Never `slot`, `edible`, `vessel`, `fuel`, `affects`,
+  `applies` or `barrier` to the author. Rule: [Book UI, an item's parts](../system/book-ui.md#author-mode-dev-only).
 - `captions.ts` `PERSON`, `person.tsx`, `schedule.tsx`, `parts.ts` (loka-hcnlh.184.14): a person's parts and fields. `Schedule`: `From 6: <room>`, `Goes to`,
   `Walks to`, `It depends`, `Otherwise`, `A room, with more`, `Add case`, `Words as they leave`. `Combat`: `Hit points` (`Lowest`, `Highest`, `Starts at`, `Regains
   each hour`), `Attack` (`Hit chance (%)`, `Least damage`, `Most damage`, `Attacks per round`, `Damage type`, `Critical hits`), `Resistances`, `Immunities`,
@@ -118,8 +122,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   on a room's page. Rule: [Book UI, a room's own page](../system/book-ui.md#author-mode-dev-only).
 - `here.tsx` (loka-hcnlh.184.4): `Add a person or item`, its `Person` and `Item`, `Add…` (the own page with every part shut),
   `Close`, `<key> is not in the game yet: see Checks.` `thing.tsx`, `parts.ts`: a part's line is its name and what it holds, `Placement: <where>` (`by its spawns`, `none`),
-  `Conversations: N`, `Restock: N`, `Rules: N`, `Schedule: N rooms`, `Shop: N items`, `Services: N`, `Combat`, `Variants: N`, `Container`, `Vessel`, `Edible`,
-  `Readable`, `Weapon`, `Worn`, `Light`, `Barrier`. `Written in another file: see Fields.` stands for a part the parent
+  `Conversations: N`, `Restock: N`, `Rules: N`, `Schedule: N rooms`, `Shop: N items`, `Services: N`, `Combat`; an item's, below. `Written in another file: see Fields.` stands for a part the parent
   writes. Rule: [Book UI, people and things in place](../system/book-ui.md#author-mode-dev-only).
 
 - `checks.tsx` `WORDS` (loka-hcnlh.178): `<key>: not saved` with its act `Discard`, then `<key>: discarded`

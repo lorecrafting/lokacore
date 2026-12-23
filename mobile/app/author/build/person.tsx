@@ -46,11 +46,17 @@ const hoursADay = () =>
   (given?.canon() as unknown as { calendar?: { hours_per_day?: number } } | undefined)?.calendar
     ?.hours_per_day;
 /** `field`'s Add in `file`, `opens` run as it is pressed; none for one the file has, or whose parent may have it. */
-function add(file: string, field: string, what?: string, opens?: () => void) {
+export function add(
+  file: string,
+  field: string,
+  what?: string,
+  opens?: () => void,
+  named = WORDS.add,
+) {
   const f = formOf(file);
   if (!f || f.doc.extends !== undefined || Object.hasOwn(f.doc, field)) return [];
   if (!Object.hasOwn(f.props, field)) return [];
-  const label = WORDS.add(what ?? ownCaption('npcs', [field]) ?? field);
+  const label = named(what ?? ownCaption(f.at.kind, [field]) ?? field);
   // a schedule starts with its first hour, as Add hour writes it
   const start =
     field === 'daily_schedule' ? { hour: addHour({}, f.doc.room, hoursADay()) } : undefined;

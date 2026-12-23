@@ -106,6 +106,8 @@ export const caption = (path: Step[], value?: unknown) =>
     : path.length === 1 && path[0] === 'description'
       ? 'Description'
       : (typeof path.at(-1) === 'number' && head(value)) || String(path.at(-1));
+// lists whose field names no one thing
+const ONE: Record<string, string> = { applies: 'status', affects: 'bonus', immune: 'immunity' };
 /** A list's one element named from the list's field: `steps` a step, `allies` an ally, `passes` a pass. */
 export const singular = (path: Step[], keyed?: true) => {
   const k = path.at(-1);
@@ -113,6 +115,7 @@ export const singular = (path: Step[], keyed?: true) => {
   if (keyed) return 'item'; // an author's map key is no field name
   if (path.at(-2) === 'hints') return 'hint'; // a quest's, by stage
   if (k === 'active_variants') return 'other words';
+  if (typeof k === 'string' && Object.hasOwn(ONE, k)) return ONE[k]!;
   return typeof k === 'string'
     ? k.replace(/ies$/, 'y').replace(/(?<=ss|ias)es$|(?<!s)s$/, '')
     : 'item';

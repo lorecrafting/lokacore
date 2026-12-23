@@ -1238,6 +1238,12 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     same write, as the compile asks for it; unwritten, it goes with either. `Add case` stands a case to fill in before the last. `Shop` heads each ware `<item>: the player pays 4, gets 1`, and ends with
     what restocks it. `Services` is a line for each, `<name>, for 3 pennies` (`for goods` when free), opening its fields. An open
     part's required numbers stand side by side. *Why not* adds, for one where their schedule sent them, `by their schedule from 6:00`.
+  - **An item's parts** (`item.tsx`, `parts.ts`, `captions.ts`; slice 11). Every field an item can have is in one part, named in plain words. A
+    line stands for each thing the item is, with what counts most: `Equipment: held to fight`, `Weapon: 1 to 3 damage`, `Container: 1 item at most`. The last two,
+    `Other text` (its line in the room, the words typed for it, other names) and `Weight and tags: 300 g, 2 tags`, are on every item's own page and not
+    in place on the room's. `Add…` holds what it is not yet: first what can be added now, then, dim, what waits, with why (`Weapon`: `add Equipment first, worn on “wield”`;
+    a module that is off, `Turn on`). A pick writes the least that compiles and opens that part; one with no least value opens for the author to
+    choose, and writes nothing until they do. An open part has an Add for each field it lacks, none before the field it goes with (`identified if` needs a bonus, a lid a container).
   - **A spawn's page** (`spawn.tsx`, [`spawns.ts`](../../kernel/ts/play/spawns.ts); slice 15). A room's `Spawns:` line opens it: `Who`,
     `They come in at`, `And walk to`, its numbers side by side, then what each carries and leaves behind, and the rest; `Add…` holds what it
     has not. Each pick offers only what compiles: who has hit points, an attack and is a spawn template placed where a way leads out; a room joined to
@@ -1263,7 +1269,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `description`; not a text key, not a bare `~`) that do not link the thing itself (`[words]`, or
     `[words](<its key>)`) are refused without a write, `needs a link to itself: put the words that name
     it in [brackets]` (the compiler would only warn, TOUCH_LINK_MISSING; loka-hcnlh.138).
-    One its own file places also offers `Remove placement` (6.3a; removes where it starts). Last on the page: for a person
+    One its own file places also offers `Remove placement` (6.3a; removes where it starts). Last on the page: for an item
+    `Add…` (above); for a person
     `＋ Add conversation` and, for each they lack, `＋ Add shop`, `＋ Add schedule` (one hour, where they start; greyed with no room), `＋ Add combat` (hit points) and
     `＋ Add attitude`, each opening its part, none but the shop's for one that extends another; `Fields` (its `def:` sheet); the Delete foot.
   - **A quest's own page** (`quest.tsx`, `questwalk.tsx`, `questjournal.tsx`; slice 9). Every list, link and `New quests` opens

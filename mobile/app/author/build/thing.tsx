@@ -16,6 +16,7 @@ import { arrive, ask } from './arrive.ts';
 import { given } from './given.ts';
 import { partsOf, type Part } from './parts.ts';
 import type { Dialogues } from '../../../../kernel/ts/play/script.ts';
+import { itemAdds, itemUnder, withOpen } from './item.tsx'; // a cycle: read at render time only
 import { over, partAdds, shop, spawns, under } from './person.tsx'; // a cycle: read at render time only
 import { offeredBy } from './questways.ts';
 import { oneName, ordered } from './refs.ts';
@@ -164,8 +165,8 @@ function body(kind: Kind, key: string) {
   const first = file && known.first(file); // read beside `d`, not after it
   if (!file || !d || first === undefined) return refusal();
   const id = `${kind}:${key}`;
-  const parts = partLines(kind, key, d);
   const open = partOf(id);
+  const parts = withOpen(kind, partLines(kind, key, d), open);
   const turn = (part: string) => () => (setPart(id, part === open ? '' : part), known.redraw());
   return [
     refusal(),
@@ -176,6 +177,7 @@ function body(kind: Kind, key: string) {
         {p.id === open && inside(p, kind, key, file, d)}
       </View>
     )),
+    kind === 'item' && itemAdds(file, (p) => setPart(id, p)),
     <View key="acts" style={row}>
       {dir === 'npcs' ? act(WORDS.dialogue, () => talk(key), undefined, `dialogue ${key}`) : null}
       {dir === 'npcs' && !parts.some((p) => p.id === 'Shop')
@@ -226,7 +228,7 @@ function inside(p: Part, kind: Kind, key: string, file: string, d: Doc): ReactNo
   return [
     over(p.id, ref),
     own?.length ? own : <Text style={dim}>{WORDS.inherited}</Text>,
-    under(p, file, ref),
+    kind === 'item' ? itemUnder(p.id, file) : under(p, file, ref),
   ];
 }
 

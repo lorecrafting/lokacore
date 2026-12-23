@@ -5,7 +5,8 @@ import { Text } from 'react-native';
 import { definitionOf } from '../../../../kernel/ts/play/card.ts';
 import { shapeOf, type Shape } from '../../../../kernel/ts/play/generic.ts';
 import { block, field, LABEL } from './form.tsx';
-import type { At, Obj, Step } from './formwrite.ts';
+import { id, type At, type Obj, type Step } from './formwrite.ts';
+import { reveals } from './reveal.ts';
 import { atOf, load, missed, textWords } from './generic.tsx'; // a cycle: read at render time only
 import { known } from './known.ts';
 import { headed } from './sentence.tsx';
@@ -29,6 +30,9 @@ export function formOf(file: string, spot = ''): Form | null | undefined {
  * while it is read: the sheet draws no rows yet, as the fields would push them from under a finger (loka-4ndk5).
  * A file that extends another shows only those it writes: an absent one is its parent's. `fields`: those of
  * one of its parts instead (parts.ts); `empty` are drawn though it has none (a condition: `Always`); `open`: the part, drawn unfolded. A text key shows its words, written in text.json; Fields shows the key. */
+/** Whether a field with nothing written is drawn: asked for, or added and still to be filled. */
+const shown = (at: At, k: string, empty: string[]) =>
+  empty.includes(k) || reveals().includes(id(at, [k]));
 function firstFields(
   file: string,
   fields = ['name', 'description'],
@@ -42,7 +46,7 @@ function firstFields(
   const at = open ? { ...f.at, open } : f.at;
   return fields
     .filter((k) => Object.hasOwn(props, k))
-    .filter((k) => Object.hasOwn(doc, k) || need.includes(k) || empty.includes(k))
+    .filter((k) => Object.hasOwn(doc, k) || need.includes(k) || shown(at, k, empty))
     .map((k) =>
       (at.claim?.(k) ?? block)(
         at,

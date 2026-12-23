@@ -198,6 +198,12 @@ test('each part she has is a line that opens her own page there; Add… is last'
   assert.ok(!named(sheets.npc.body('hen'), '＋ Add shop'), 'she has one');
 });
 
+// Breaks: an item's text and weight, which every item has, each a line on the room's page.
+test('an item open in place shows what it is, not its plain rows', () => {
+  const open = () => (kept.set(OPEN, 'hall:item:cup'), labels());
+  assert.deepEqual(open(), ['Placement: The Hall', 'Add…', 'Close', 'Add a person or item']);
+});
+
 // Breaks: a schedule counted by its hours or without its cases' rooms, one part's fields each a line, or
 // a temper alone called Combat.
 test('parts are counted by what they hold', () => {
@@ -225,7 +231,12 @@ test('parts are counted by what they hold', () => {
     'Shop: 1 item',
     'Attitude',
   ]);
-  assert.deepEqual(lines({ slot: 'head', equip: {}, edible: {} }, 'item'), ['Edible', 'Worn']);
+  assert.deepEqual(lines({ slot: 'head', equip: {}, edible: {} }, 'item'), [
+    'Equipment: head',
+    'Food',
+    'Other text',
+    'Weight and tags',
+  ]);
 });
 
 // Breaks: the Add line coming only once the story is read, so it pushes what is under it; or the words

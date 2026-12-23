@@ -71,17 +71,17 @@ function hint(b: any) {
 // Break (:44, :104): Add…'s Mechanics shows bare field names, so the author cannot tell what `edible` or
 // `sanctuary` does; or it shows the definition's words (ItemEdible's) for the field's own beside its `$ref`; or its options show with the menu closed; or the hint is dropped (web: aria-description).
 test("Add…'s Mechanics options show their field's description", async () => {
-  for (const [file, f, def] of [
-    ['items/lute.json', 'edible', 'source.ItemDefinition'],
-    ['rooms/top.json', 'sanctuary', 'source.RoomDefinition'],
+  for (const [file, f, def, name] of [
+    ['items/lute.json', 'edible', 'source.ItemDefinition', 'Food'],
+    ['rooms/top.json', 'sanctuary', 'source.RoomDefinition', 'sanctuary'],
   ]) {
     const s = await opened(file, { name: 'x' });
     assert.equal(at(s, `mechanic ${f} `), undefined); // the menu opens closed
     await s.press(`add ${file}:["+"]`);
     const option = at(s, `mechanic ${f} `);
     const d = defs[def].properties[f].description;
-    assert.equal(words(option), `${f}${d}`);
-    assert.equal(option.props.accessibilityLabel, f); // the description is its hint, not its name
+    assert.equal(words(option), `${name}${d}`);
+    assert.equal(option.props.accessibilityLabel, name); // the description is its hint, not its name
     assert.deepEqual(hint(option), [d, d]);
   }
 });
@@ -104,7 +104,10 @@ test("an Add… option shows its field's description", async () => {
   await s.press('fold items/bun.json:["edible"]');
   await s.press('add items/bun.json:["edible","+"]');
   const resource = at(s, 'add resource items/bun.json:["edible","+"]');
-  assert.equal(words(resource), `resource${defs.ItemEdible.properties.resource.description}`);
+  assert.equal(
+    words(resource),
+    `Pool it restores${defs.ItemEdible.properties.resource.description}`,
+  );
 });
 
 // Break (:70): a list item hides its description; the harp's one keyword is a bare `{$ref: Alias}`, so the
@@ -225,7 +228,7 @@ test("a greyed Mechanics row shows its field's description", async () => {
   const row = at(s, 'mechanic edible ');
   const d = defs['source.ItemDefinition'].properties.edible.description;
   assert.ok(nodes(row).some((x) => words(x) === d));
-  assert.equal(row.props.accessibilityLabel, `edible, ${words(row).slice(6, -d.length)}`);
+  assert.equal(row.props.accessibilityLabel, `Food, ${words(row).slice(4, -d.length)}`);
   assert.deepEqual(hint(row), [d, d]);
 });
 
