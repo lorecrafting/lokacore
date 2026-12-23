@@ -57,4 +57,21 @@ New findings, all in the fixes:
 
 Evidence: `quest.test.ts` 16 of 16; `questpath`, `story_card` and `allowed` tests 24 of 24. Of 14 planted breaks, 9 were caught. Of the five that passed, two are above (R1, B3's fourth), two only make the page avoid more rooms than it must, and one changes nothing. Browser suites and the live page not run.
 
-Verdict: **CHANGES REQUIRED** (R1; one test case closes it).
+Verdict of the first re-check: **CHANGES REQUIRED** (R1; one test case closes it).
+
+## Second re-check at `3563c729d589f75d0814f6e6b49009703eae6e6b`
+
+That one commit only. CI when read: `graph-diff` green, `book-e2e` running, `ci` queued.
+
+| Finding | Disposition |
+|---|---|
+| R1 | Fixed: the same break now fails `no one move both starts and ends it`. |
+| R2 | Fixed: a room is held only until the game holds the page's rule. `inGame` looks for the key as the compiler writes it (`toolbox_showcase@0.0.1:reaction/attic_drench`, areas included). An undone rule holds its room until the page reloads: accepted. |
+| R3 | Fixed: neither `Add ending` nor `Add way to fail` shows for a quest that `extends` until the game holds it. |
+| N5, N6, `inherits` line | Fixed; putting each back fails a test. |
+
+- **N7 (nit)** `mobile/app/author/build/quest.tsx:190`: no test covers a new quest that extends nothing. With the `extends` half of `unread` removed all 16 tests pass, and such a quest would show no `Add ending` until it compiles. The code is right.
+
+Evidence: `quest.test.ts` 16 of 16. Of 11 planted breaks, 9 were caught; the other two are N7 and keeping the typed name after a successful Add, which writes nothing wrong. Browser suites and the live page not run.
+
+Final verdict: **APPROVED**
