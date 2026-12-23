@@ -12,13 +12,13 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { INSTALLED, loadCartridge, newWorld, step } from '../src/index.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
-import type { EntityId } from '../src/contracts.gen.ts';
+import type { CommandId, DeltaOp, EntityId } from '../src/contracts.gen.ts';
 import { decode, encode } from '../src/foundation/canonical.ts';
 import { key } from '../src/foundation/compose.ts';
 import { pending, spokenBy } from '../src/mechanics/dialogue/shared.ts';
 import { shelf } from '../src/mechanics/commerce/shared.ts';
 import { engaged } from '../src/mechanics/combat/shared.ts';
-import { metBy } from '../src/mechanics/disposition.ts';
+import { attackers, metBy } from '../src/mechanics/disposition.ts';
 import { forecast } from '../play/day.ts';
 import { ctx } from './harness.ts';
 
@@ -259,17 +259,21 @@ test('one who attacks on arrival does so when its schedule brings it to the play
   const low = maud(fresh(walks(armed)), 'wrong');
   const him = id(low, 'npc', 'guard');
   const square = low.state.containers[low.body]!;
-  const move = (entity_id: EntityId) => ({
+  const from = low.state.containers[him]!;
+  const move = (entity_id: EntityId): DeltaOp => ({
     op: 'entity.transfer',
     writer_group: 0,
     entity_id,
+    source_id: from,
     destination_id: square,
   });
   const brought = (w: World, ops = [move(him)]) => {
     const there = { ...w.state, containers: { ...w.state.containers, [him]: square } };
-    const command = { id: CONTEXT, payload: { actor_id: w.character } } as never;
+    const command = { id: CONTEXT as CommandId, payload: { actor_id: w.character } };
     const mint = () => '1e5f9b6d-4a2c-4d3b-8f8e-7c6b5d4e3f2b';
-    return metBy({ ...w, state: there }, command, ops as never, mint, { n: 0 }, 1).ops.length;
+    const came = attackers(w, command, ops);
+    if (!came.length) return 0;
+    return metBy({ ...w, state: there }, command, came, ops, mint, { n: 0 }, 1).ops.length;
   };
   assert.ok(brought(low) > 0, 'the control');
   assert.equal(brought(act(low, { type: 'attack', target_id: id(low, 'npc', 'peg') })), 0);
@@ -281,16 +285,17 @@ test('one who attacks on arrival does so when its schedule brings it to the play
   // Nor one the player came to last (woken at the shrine he waits in), nor one who travels with them.
   assert.equal(brought(low, [move(him), move(low.body)]), 0);
   assert.ok(brought(low, [move(low.body), move(him)]) > 0, 'he followed');
-  const escorts = { x: { npc_id: him, status: 'following' } };
+  const escorts: any = { x: { npc_id: him, status: 'following' } };
   assert.equal(
-    brought({ ...low, state: { ...low.state, escorts } } as never, [move(low.body), move(him)]),
+    brought({ ...low, state: { ...low.state, escorts } }, [move(low.body), move(him)]),
     0,
   );
   const riding = { ...ref('riding'), kind: 'fact' };
   const value_type = { type: 'bool', default: true };
-  const ridden = {
+  const ridden: any = {
     ...low,
-    factDefaults: { ...low.factDefaults, [key(riding as never)]: true },
+    state: { ...low.state, containers: { ...low.state.containers, [him]: square } }, // beside its rider
+    factDefaults: { ...low.factDefaults, [key(riding)]: true },
     entities: { ...low.entities, [him]: { ...low.entities[him], mount: {} } },
     cartridge: {
       ...low.cartridge,
@@ -300,7 +305,7 @@ test('one who attacks on arrival does so when its schedule brings it to the play
       },
       world: { ...low.cartridge.world, mount: { riding } },
     },
-  } as never;
+  };
   assert.equal(brought(ridden, [move(low.body), move(him)]), 0);
   // The forecast stops there.
   const seen = forecast(maud(fresh(walks()), 'wrong'));

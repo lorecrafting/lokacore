@@ -93,24 +93,33 @@ export function engage(
   };
 }
 
-/** The NPCs `ops` move that declare `disposition.attacks_on_arrival`. */
-export const attackers = (world: World, ops: readonly DeltaOp[]) =>
-  ops.flatMap((o) =>
-    o.op === 'entity.transfer' &&
-    (world.entities[o.entity_id] as NpcEntity)?.disposition?.attacks_on_arrival
-      ? [o.entity_id]
+/** The NPCs `ops` brought from `prior` that declare `disposition.attacks_on_arrival`: not one who travels with the player
+ * (an escort, also as its bond ends; a ridden mount), nor one the player came to last. */
+export function attackers(prior: World, command: Actor, ops: readonly DeltaOp[]) {
+  const { actor_id } = command.payload;
+  const last = new Map(
+    ops.map((o, i) => [o.op === 'entity.transfer' ? o.entity_id : undefined, i]),
+  );
+  return [...last].flatMap(([id, at]) =>
+    id !== undefined &&
+    (prior.entities[id] as NpcEntity)?.disposition?.attacks_on_arrival &&
+    at > (last.get(bodyOf(prior, actor_id)) ?? -1) &&
+    !escorting(prior, id) &&
+    mounted(prior, actor_id) !== id
+      ? [id]
       : [],
   );
+}
 
 /**
- * The encounter opened by an NPC that `ops` brought to where the player is, the world after them being
- * `world`, when it declares `disposition.attacks_on_arrival`: as `engage`, but its first round is due an
- * interval after the time passed. An op joins the writer group of an earlier write of what it writes (a cure,
- * of a status this decision gave), as a target has one group (compose.ts).
+ * The encounter one of `came` (`attackers`) opens where the player is, `world` being the world after `ops`: as `engage`,
+ * but its first round is due an interval after the time passed. An op joins the writer group of an earlier write of
+ * what it writes (a cure, of a status this decision gave), as a target has one group (compose.ts).
  */
 export function metBy(
   world: World,
   command: Actor,
+  came: readonly EntityId[],
   ops: readonly DeltaOp[],
   mint: Mint,
   steps: Steps,
@@ -118,18 +127,7 @@ export function metBy(
 ): { ops: DeltaOp[]; narration: Text[] } {
   const body = bodyOf(world, command.payload.actor_id);
   const there = body && world.state.containers[body];
-  const at = new Map(ops.map((o, i) => [o.op === 'entity.transfer' ? o.entity_id : undefined, i])); // each one's last move
-  const mount = mounted(world, command.payload.actor_id);
-  // One who travels with the player, or whom the player came to last, did not walk in on them.
-  const came = attackers(world, ops).filter(
-    (id) => id !== mount && !escorting(world, id) && at.get(id)! > (at.get(body) ?? -1),
-  );
-  if (
-    !came.length ||
-    !there ||
-    engaged(world, body) ||
-    !level(world, body, resourceRef(world, 'hp'))
-  )
+  if (!there || engaged(world, body) || !level(world, body, resourceRef(world, 'hp')))
     return { ops: [], narration: [] };
   const met = engage(world, command, body, there, mint, steps, 0, false, new Set(came));
   const groups = new Map(met.ops.length ? ops.map((o) => [key(target(o)), o.writer_group]) : []);

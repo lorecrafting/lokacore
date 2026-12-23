@@ -1,6 +1,6 @@
 import { enteredActors, knowledgeLast, record } from '../mechanics/knowledge/shared.ts';
 import { vary } from '../mechanics/alternates.ts';
-// size: allow 372, an attacker on arrival, typed quest reactions, deadline pairing and group merging share FIFO admission; ambient lines read the advanced state
+// size: allow 373, an attacker on arrival, typed quest reactions, deadline pairing and group merging share FIFO admission; ambient lines read the advanced state
 // Proposal admission, FIFO composition and adoption (04 §5.1-§5.4); runtime/world.ts routes commands here.
 import { populationDeadlinePairs } from './proposal_deadlines.ts';
 import { apply } from './apply.ts';
@@ -118,10 +118,11 @@ export function propose(
 
 // On the final state: an NPC this decision brought to the player attacks, where it declares so.
 function met(p: P, mint: Mint): Admitted | undefined {
-  if (!attackers(p.world, p.ops).length) return; // composes nothing for a world without one
+  const came = attackers(p.world, p.command, p.ops);
+  if (!came.length) return; // composes nothing for a world without one
   const at = now(p);
   if (!('cartridge' in at)) return at;
-  const { ops, narration } = metBy(at, p.command, p.ops, mint, p.steps, p.group + 1);
+  const { ops, narration } = metBy(at, p.command, came, p.ops, mint, p.steps, p.group + 1);
   if (ops.length) p.group++;
   p.ops.push(...ops);
   p.narration.push(...narration);

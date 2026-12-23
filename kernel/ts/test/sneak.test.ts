@@ -78,7 +78,7 @@ test('one who hides as the captain is brought in is spotted and attacked', () =>
   const there = { ...w.state.containers, [npc(w, 'captain')]: w.state.containers[w.body] };
   const hid = hide(fresh()).w;
   const flagged = { ...hid, cartridge: c, entities: w.entities } as World;
-  const write = (key: string, writer_group: number) => ({
+  const write = (key: string, writer_group: number): any => ({
     ...{
       op: 'status.transition',
       writer_group,
@@ -86,11 +86,11 @@ test('one who hides as the captain is brought in is spotted and attacked', () =>
       status: { ...C, kind: 'status', key },
     },
   });
-  const came = { op: 'entity.transfer', writer_group: 5, entity_id: npc(w, 'captain') };
   const { ops } = metBy(
     { ...flagged, state: { ...hid.state, containers: there } } as World,
     { id: id(), payload: { actor_id: hid.character } },
-    [write('hidden', 3), write('dazed', 4), came] as never,
+    [npc(w, 'captain')],
+    [write('hidden', 3), write('dazed', 4)],
     id,
     { n: 0 },
     9,
