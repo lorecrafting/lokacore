@@ -40,11 +40,13 @@ export const GHOST = {
   borderStyle: 'dashed',
   paddingLeft: space.sm,
 } as const;
-/** A conversation's words: in the Book's face, as tall as they are; Enter saves, as in a line on the page. */
+/** A conversation's words: in the Book's face, as tall as they are; Enter saves (leaving it writes), as in a line on
+ * the page, whose words are one line too (`oneLine`: a paste's or a Shift+Enter's breaks are spaces). */
 export const spoken = (input: object) => ({
   multiline: true,
   rows: 1,
-  submitBehavior: 'blurAndSubmit' as const,
+  blurOnSubmit: true, // with a handler: react-native-web else takes Enter as a new line
+  onSubmitEditing: () => {},
   style: {
     ...input,
     ...type.body,
@@ -53,3 +55,4 @@ export const spoken = (input: object) => ({
     resize: 'none',
   } as object,
 });
+export const oneLine = (t: string) => t.replace(/\s*\n\s*/g, ' ').trim();

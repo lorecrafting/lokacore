@@ -7,7 +7,7 @@ import { entered as typedIn, plain } from '../../../../kernel/ts/play/card.ts';
 import { least, moved, shapeOf, type Shape } from '../../../../kernel/ts/play/generic.ts';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink, inRow, ROW } from './build.ts';
-import { spoken } from './fieldstyle.ts';
+import { oneLine, spoken } from './fieldstyle.ts';
 import { reveals } from './reveal.ts';
 import { row } from './roomedit.tsx';
 import { adds } from './mechanic.tsx';
@@ -262,6 +262,7 @@ function typed(at: At, path: Step[], s: Shape, value: unknown) {
   if (long) return long;
   const number = s.as === 'scalar' && s.type !== 'string';
   const words = s.as === 'claimed' && s.claim === 'TextKey';
+  const tall = words && at.kind === 'dialogues';
   const text = words && typeof value === 'string' ? at.words?.(value) : undefined; // the key's own, in text.json
   if (words && typeof value === 'string' && at.words && !text)
     return <Text style={inRow}>{value}</Text>; // text.json unread: nowhere to write its words
@@ -269,12 +270,10 @@ function typed(at: At, path: Step[], s: Shape, value: unknown) {
   const key = id(own.at, own.path); // its draft's: words are never kept as the key's
   const box = `${key}${at.spot ?? ''}`; // its focus's: two copies may stand, one takes it back
   const prose = words && (value === undefined || plain(value));
-  const shown =
-    text?.words ??
-    (plain(value) ? String(value.prose ?? '') : value === undefined ? '' : String(value));
+  const shown = text?.words ?? String((plain(value) ? value.prose : value) ?? '');
   const write = () => {
     const t = drafts.get(key);
-    const v = t === undefined ? undefined : typedIn(t, number);
+    const v = t === undefined ? undefined : typedIn(tall ? oneLine(t) : t, number);
     drafts.delete(key);
     if (v !== undefined && !Number.isNaN(v) && String(v) !== shown)
       void set(own.at, own.path, prose ? { prose: v } : v, BUSY)?.then(
@@ -289,7 +288,7 @@ function typed(at: At, path: Step[], s: Shape, value: unknown) {
       defaultValue={drafts.get(key) ?? (shown === '~' ? '' : shown)} // reopened, it shows a draft not yet written
       placeholder={shown === '~' ? `Unwritten: ${headed(at, path, s, value).name}` : undefined} // ruling 9: typing replaces it
       placeholderTextColor={ink('dim')}
-      {...(words && at.kind === 'dialogues' ? spoken(INPUT) : { style: INPUT })}
+      {...(tall ? spoken(INPUT) : { style: INPUT })}
       selectTextOnFocus={number && !drafts.has(key)} // a number is replaced whole (audit F4.6); a draft brought back is not
       onChangeText={(t) => void drafts.set(key, t)}
       {...focusing(box, write)}

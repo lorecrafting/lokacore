@@ -27,7 +27,7 @@ const read = (all: Dialogues) =>
 test('a conversation is its opener and the lines its answers lead to, in the order they are tried', () => {
   const all = talk({
     b_open: ['nell', { ask: { then: 'more' }, try: { then: 'end', then_failed: 'laughs' } }],
-    a_open: ['nell', { bye: {} }],
+    a_open: ['nell', { bye: {}, pass: { then: 'hob_more' } }],
     more: ['nell', { back: { then: 'b_open' }, on: { then: 'last' } }, { entry: false }],
     last: ['nell', { again: { then: 'more' } }, { entry: false }],
     laughs: ['nell', { bye: {} }, { entry: false }],
@@ -42,12 +42,14 @@ test('a conversation is its opener and the lines its answers lead to, in the ord
   ]);
 });
 
+// Breaks: a conversation listed again as a line of one that leads to it.
 test('one marked to open always stands alone: what it shuts out is listed after', () => {
   const all = talk({
     a: ['nell', { bye: {} }],
     b: ['nell', { bye: {} }, { entry: true }],
+    c: ['nell', { on: { then: 'b' } }, { keyword: 'ale' }],
   });
-  assert.deepEqual(read(all), [['b'], ['a']]);
+  assert.deepEqual(read(all), [['b'], ['c'], ['a']]);
 });
 
 // Breaks: a fold as long as its line, cut inside a word, or showing a link's brackets.

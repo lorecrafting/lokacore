@@ -33,6 +33,7 @@ const WORDS = {
 };
 type Doc = Record<string, any>;
 const FIELDS = ['policy', 'prompt', 'choices', 'keyword', 'entry', 'riddle', 'quest', 'name'];
+const INNER = FIELDS.filter((f) => f !== 'entry'); // a line only an answer leads to: it opens nothing
 const PART = 'Conversations'; // parts.ts, its id
 const DIM = { ...type.small, color: ink('dim') };
 
@@ -130,7 +131,8 @@ const whole = (ref: string, opener: boolean) => (
       marginHorizontal: -space.md /* mutate-skip: layout; its fields are inset for a sheet */,
     }}
   >
-    {known.files[ref] && known.first(known.files[ref], FIELDS, undefined, opener ? ['policy'] : [])}
+    {known.files[ref] &&
+      known.first(known.files[ref], opener ? FIELDS : INNER, undefined, opener ? ['policy'] : [])}
   </View>
 );
 const WHOLE = {

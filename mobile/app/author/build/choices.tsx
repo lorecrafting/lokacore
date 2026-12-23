@@ -141,20 +141,32 @@ function keyed(at: At, path: Path, all: Record<string, Obj>) {
   );
 }
 
+/** Which of the parts answer `k` lacks it can take. */
+const offered = ({ doc, caps }: Of, k: string, lacks: string[]) =>
+  // a condition's module is turned on with it (generic.tsx `turns`), so `Only if` is there without
+  caps ? choiceMenu(doc, k, lacks, { ...caps, policy: 1 }, known.hidden) : [];
+
 /** Answer `n` (`c`, at `path`): its words, its parts, More… of those it lacks, where it goes, and Remove. */
 function choice(at: At, path: Path, n: number, c: Obj, from: Of) {
   const k = String(path.at(-1));
   const def = at.defs[CHOICE] as { properties: Obj; required: string[] };
   const has = (f: string) => Object.hasOwn(c, f) || reveals().includes(id(at, [...path, f]));
   const all = Object.keys(def.properties).filter((f) => !LINKS.includes(f as Link));
-  const lacks = all.filter((f) => !has(f));
-  // a condition's module is turned on with it (generic.tsx `turns`), so `Only if` is there without
-  const takes = from.caps
-    ? choiceMenu(from.doc, k, lacks, { ...from.caps, policy: 1 }, known.hidden)
-    : [];
+  const takes = offered(
+    from,
+    k,
+    all.filter((f) => !has(f)),
+  );
   const shown = (f: string) => has(f) || (ALWAYS.includes(f) && takes.includes(f));
+  const none = (v: unknown) => Array.isArray(v) && !v.length; // an empty Then has nothing to remove
   const part = (f: string) =>
-    block(at, [...path, f], def.properties[f] as Obj, c[f], has(f) && !def.required.includes(f));
+    block(
+      at,
+      [...path, f],
+      def.properties[f] as Obj,
+      c[f],
+      has(f) && !def.required.includes(f) && !none(c[f]),
+    );
   const label = [...path, 'label'];
   return [
     <Text key="n" style={LABEL}>
@@ -170,18 +182,13 @@ function choice(at: At, path: Path, n: number, c: Obj, from: Of) {
     <View key="rare" style={{ marginLeft: -space.md /* mutate-skip: layout */ }}>
       {all.filter((f) => !FIRST.includes(f) && has(f)).map(part)}
     </View>,
-    acts(
-      at,
-      path,
-      c,
-      from,
-      takes.filter((f) => !ALWAYS.includes(f)),
-    ),
+    acts(at, path, c, from, takes),
   ];
 }
 
 /** More… (the parts the compiler takes here), Remove (choice.ts `refuseRemove` checks it) and Flow. */
-function acts(at: At, path: Path, c: Obj, { doc, ref }: Of, more: string[]) {
+function acts(at: At, path: Path, c: Obj, { doc, ref }: Of, takes: string[]) {
+  const more = takes.filter((f) => !ALWAYS.includes(f));
   const [key, k] = [id(at, path), String(path.at(-1))];
   const menu = id(at, [...path, '+']);
   const remove = () => {
@@ -229,7 +236,7 @@ function goes(at: At, path: Path, c: Obj, f: Link, { doc, ref }: Of) {
       <Text style={LABEL}>{f === 'then' ? WORDS.goes : WORDS.failed}</Text>
       <View style={{ ...row, paddingHorizontal: 0 }}>
         {lines.map((r) =>
-          act(`“${lineName(r)}”`, () => send(keyOf(r)), undefined, `goes ${r}`, r === refTo),
+          act(lineName(r), () => send(keyOf(r)), undefined, `goes ${r}`, r === refTo),
         )}
         {act(WORDS.line, () => fresh(at, k, f, ref, refused), undefined, `new ${key}`)}
         {ends ? null : act(WORDS.back, () => none?.(), undefined, `back ${key}`, !to)}

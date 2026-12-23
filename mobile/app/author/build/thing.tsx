@@ -15,7 +15,8 @@ import { known, pen } from './room.tsx';
 import { ed, foot, io, keptOpen, refusal, row, run } from './roomedit.tsx';
 import { arrive, ask } from './arrive.ts';
 import { given } from './given.ts';
-import { partsOf, type Part, type Talks } from './parts.ts';
+import { partsOf, type Part } from './parts.ts';
+import type { Dialogues } from '../../../../kernel/ts/play/script.ts';
 import { oneName, ordered } from './refs.ts';
 import { field } from './world.tsx';
 import { act, sheets, rare } from './sheet.tsx';
@@ -137,7 +138,7 @@ export function inBundle(kind: Kind, key: string) {
   const file = known.story?.bundled?.[refOf(dirOf(kind), key) ?? ''];
   return file && act(WORDS.fields, () => known.open(`def:${file}`));
 }
-const talks = () => given?.canon().dialogues as Talks | undefined;
+const talks = () => given?.canon().dialogues as Dialogues | undefined;
 function where(d: Doc, dir: Dir) {
   const at = placement(d, dir);
   return { ...at, key: plain(at.key) ? at.key.key : at.key }; // an object ref shows its key

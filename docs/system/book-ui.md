@@ -1031,7 +1031,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     each the path that already makes the thing: `Room next to this` over the Book's room's `＋` per
     open side (the Room sheet's); `Person here` and `Item here` (the page's Add, no templates);
     `Conversation` and `Shop` for the newest person's own page on the stack, else the person open in place
-    (that page's `＋ Add dialogue` and `＋ Add shop`, Dialogue sheet below),
+    (that page's `＋ Add conversation` and `＋ Add shop`, a conversation below),
     each saying `spoken by <key>` or `sold by <key>` under it; with no person open both are
     greyed (`open a person first`), since a dialogue needs a speaker and Contents' New would bind
     the world's first person; then `Cutscene` and `Rule (when X happens, do Y)` (Contents' New cutscene and
@@ -1238,7 +1238,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `[words](<its key>)`) are refused without a write, `needs a link to itself: put the words that name
     it in [brackets]` (the compiler would only warn, TOUCH_LINK_MISSING; loka-hcnlh.138).
     One its own file places also offers `Remove placement` (6.3a; removes where it starts). Last on the page: for a person
-    `＋ Add dialogue` and, with no shop, `＋ Add shop`; `Fields` (its `def:` sheet); the Delete foot.
+    `＋ Add conversation` and, with no shop, `＋ Add shop`; `Fields` (its `def:` sheet); the Delete foot.
   - **Contents (minimal).** While Build is on the strip carries a button `Project` before
     `Checks`; it opens the Project panel sheet, or closes it when that is the top sheet. One row per
     kind a starter exists for, each with `New <kind>`, under its group's dim heading: `Places`,
@@ -1634,45 +1634,42 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     the browser's. A click on the ground focuses it, drawing no ring (the focus rule); Tab draws it.
   - Not in 4.3: a long-press drag (`Move…` stands in) and the minimap's open gesture.
   - Labels here are placeholder words, the owner's to replace.
-- **Build: the Dialogue sheet** (slice 5.1a, [builder mode §4.6, §6.4](../rnd/in-game-builder-mode-2026-11-19.md)).
-  A JSON dialogue's `def:<file>` sheet is [the generic sheet](#author-mode-dev-only) with its
-  `choices` drawn by a block of its own; every write runs and refuses as the generic sheet's do.
+- **Build: a conversation** (`conversation.tsx`, `choices.tsx`; [the open page](../design/build-open-page.md#the-editors), slice 6).
+  Read and written as a script, on the `Conversations` part of the person's own page. A line is one dialogue; a conversation
+  is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts`, over the engine's own order).
   Looks: [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
-  - **Gate.** Before a dialogue write is sent it is checked against the compiler's dialogue rules: a write that would add a
-    refusal is not sent, and its reason shows on the
-    sheet's refusal line as any refused write's does. A write the rules cannot judge goes to the
-    server, which validates it.
-  - **Choices.** The prompt, then one block per choice, drawn open (never folded), in the file's order,
-    headed by its label (a `text.json` label is looked up; a choice with no label reads as unwritten,
-    never `~`, ruling 9); last, a
-    `Choice key` field and `Add choice`, which adds a least choice (its label and narration `~`)
-    under the trimmed key and clears the field. An empty key adds nothing; a refused key (not
-    lowercase letters, digits and `_`, or already present) shows why and keeps the typed key.
-  - **A choice** lists `Rename`, `Remove choice` and `Flow` (the walk centred on this dialogue, a
-    choice being no node of its own; only once /story has named the dialogue's file), then its fields present, then `Add…` with
-    the absent fields the compiler takes for it. A key is the choice's id, so `Rename` is disabled,
-    with one line under it saying why. `Remove choice` removes it, but not
-    a dialogue's last choice nor its riddle's answer, which show why instead. A field the compiler asks at play (`sitting`, `exchange`) is revealed
-    empty, never written, by its pick.
-  - **Links.** `then`, and `then_failed` when the choice has a check (or already holds one), each a
-    field with picks: `end` first, so it is always among the first picks however many dialogues the
-    world has, then this cartridge's dialogues that may be linked, the linked one picked, then `Clear`
-    when one is linked. A pick the rules refuse shows why; `Clear` removes the field. A choice with no
-    `then`, or `then: end`, is captioned `Ends the conversation` or `Back to these choices`, as the
-    last compiled story says (so it lags an edit until the recompile).
-  - **Nested set.** Under a link to a nested set: `Open <key>`, which opens that file's sheet on top,
-    then the set's prompt and each choice's label, read-only. A set inside an area bundle shows none.
-  - **Add dialogue.** A person's sheet ends with `＋ Add dialogue`: it makes `dialogue_N` from the
-    starter, spoken by that person (its `npc` and its `roles` name them, as the compiler requires),
-    then opens its sheet on top. In a world without conversations it also turns them on and says so
-    once, `Turned on conversations for this world.`, for this session only. Beside it, `Shop` opens
-    the person's Fields at their shop. A person with none gets one, all of it one Undo: it turns commerce on,
+  - **The list.** One row per conversation, in the order the engine tries them, under `The first that fits is used.` when
+    there are more: its first words (at most 60 letters, cut at a word; `unwritten line`), after what opens it when that is
+    not a talk (`opens on the word “ale”`, `always opens first`, `nothing opens it`). `Conversations: N` counts these.
+    One line stands open at a time, kept over a reload; a person's only conversation opens by itself. The conversation of the
+    open line shows its other lines set in under the first, each after `after “<the answer that leads to it>”`; a line two
+    conversations lead to is drawn under the first.
+  - **A line open** has `Close` and `Fields` (its `def:` sheet, with the foot), then `Only if` (an opening line's, `Always`
+    while it has none), `They say`, its answers, and whichever of its rarer fields it has. One held in an area's file has
+    `Fields` alone, which opens that file. Its `def:` sheet draws the answers the same way.
+  - **An answer** (`Answer N`, in the player's order: `order`, then key): its words, `Reply`, `Only if` and `Then` as
+    [sentences](../design/build-open-page.md#the-sentence) (there while empty), `Goes to`, the rarer parts it has, then
+    `More…`, `Flow` and `Remove answer`. `More…` lists by name the parts the compiler takes for it (`Starts a quest`, `Test`,
+    `Only once`); a part the compiler asks at play is revealed empty, never written, by its pick. `Remove answer` says why it
+    refuses a line's last answer or its riddle's.
+  - **Words** are in the Book's face, in a box as tall as they are. Enter or leaving it saves. They are one line: a pasted
+    break is a space.
+  - **Goes to**: this conversation's other lines by their first words, `A new line`, `Back to the answers` where an answer can
+    (the last compiled story says), `The end`, and `Another conversation…`, a search. With a test, `On a failed test, goes
+    to` too. The one it has is marked; `Show that line` opens it. `A new line` makes a dialogue of the same speaker and
+    roles that only this answer opens (`entry: false`) and leads to it, one Undo, and leaves it open; refused, the line it
+    was pressed on stays open. A way the compiler refuses says why and sends nothing.
+  - **Add answer** writes a least answer under a free key (`answer_N`). In a quest's conversation an answer's key is the
+    ending it settles the quest with, so there it is typed (`Ending`): a refused key shows why and stays typed.
+  - **Gate.** Every write is checked against the compiler's dialogue rules first: one that would add a refusal is not sent,
+    and says why. A write the rules cannot judge goes to the server. A condition whose module the world has not turned on turns
+    it on, in the same Undo.
+  - **＋ Add conversation** makes `dialogue_N` spoken by the person and leaves it open there. In a world without
+    conversations it also turns them on and says so once, `Turned on conversations for this world.`
+  - **＋ Add shop.** A person with none gets one, all of it one Undo: it turns commerce on,
     makes a resource when the world has none a shop can be paid in and an item when the person holds none, then
     offers that item at 1. A person that extends another opens at `Add…` instead (the shop may be the parent's).
-  - **Flow** draws a dialogue's choices: each linked choice to its node, then `N more with no then`.
-  - Not in 5.1a: the conversation in Build (§4.6's icon row and in-place words), `.scene`
-    dialogues and their line rows.
-  - Labels here are placeholder words, the owner's to replace.
+  - Not here: `Preview as…` on this page, ordering conversations by hand (the owner: not now), a `.scene`'s lines (below).
 - **Build: the conversation** (slice 5.1b, [builder mode §4.6](../rnd/in-game-builder-mode-2026-11-19.md)).
   In Build, a waiting talk on the Book page gains three things; outside Build it draws as without
   them. Looks: [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
@@ -1684,20 +1681,17 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **The icon row.** Under each choice label, inside its card, one row: `✎ words`, `◇ when`,
     `↦ does`, `→ goes`. An icon is lit when the choice has that field, dim when it does not; words
     is always lit. words turns the label into its field in place (the row goes while it is open).
-    when, does and goes open the dialogue's sheet with that choice's fold open (every other choice
-    folded) at the field, or at its `Add…` when absent; goes opens the `then` fold, which is always
-    drawn (`then_failed` when only that is set). A `.scene` choice has words only.
+    when, does and goes open that answer on the person's own page (above). A `.scene` choice has words only.
   - **The card still plays.** A tap on the card plays the choice; the label takes no press of its
     own, and neither an icon nor the open field is the card's press.
   - **The header line.** Under the person's title, while their talk waits: `Offered when: <the
-    policy in words, or always> · repeats` with `⚙→`, which opens the sheet at `policy`; then
-    `＋ Add choice` (JSON: the sheet at `choices`; `.scene`: a least choice after the last top-level
+    policy in words, or always> · repeats` with `⚙→`, which opens the line on the person's own page; then
+    `＋ Add answer` (JSON: the same; `.scene`: a least choice after the last top-level
     choice's block) and, for a `.scene`, `＋ Add line` (new words after the last line before the
     first choice). A refused add shows its reason.
   - **The reading page stays first.** Nothing here covers or reorders the conversation's lines:
     the header sits between the title and the first line, and the icon row inside its own card.
-  - Not in 5.1b: an authored label key (not `choices.<key>.label`) gets no row; the sheet does not
-    scroll to the choice; `repeats` is constant.
+  - Not in 5.1b: an authored label key (not `choices.<key>.label`) gets no row; `repeats` is constant.
   - Labels here are placeholder words, the owner's to replace.
 - **Build: scene rows** (slice 5.2, [builder mode §4.6, §5](../rnd/in-game-builder-mode-2026-11-19.md),
   [scene-structure rulings](../design/scene-structure-rulings.md)). On a `.scene`'s sheet, and on a

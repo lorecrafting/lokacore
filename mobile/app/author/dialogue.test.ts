@@ -345,15 +345,15 @@ test('an Add refused after newer typing keeps the newer key; Add again writes it
 test('every answer is drawn whole, in the order the player reads them', async () => {
   const s = await sheet({
     choices: {
-      c: { label: { prose: 'Third' }, narration: 'x.n' },
+      c: { label: { prose: 'First' }, narration: 'x.n', order: 1 },
       b: { label: '~', narration: '~' },
-      a: { label: { prose: 'First' }, narration: 'x.n', order: 1 },
+      a: { label: { prose: 'Second' }, narration: 'x.n', steps: [] },
     },
   });
   const labels = s.shown().filter((x) => x.props?.accessibilityLabel === 'label');
   assert.deepEqual(
     labels.map((x) => x.props.defaultValue),
-    ['First', '', 'Third'],
+    ['First', 'Second', ''],
   );
   const said = s
     .shown()
@@ -362,6 +362,7 @@ test('every answer is drawn whole, in the order the player reads them', async ()
   assert.deepEqual(['Always', 'Add step', 'Reply', '~'].map(count), [3, 3, 3, 0]);
   const note = defs.DialogueChoice.properties.narration.description;
   assert.ok(note && !said.includes(note), note);
+  assert.ok(!said.includes('Remove'), 'an empty Then has nothing to remove');
 });
 
 // Breaks: `Only if` missing from an answer, or its condition refused, in a world whose module
@@ -404,6 +405,19 @@ test('a new line stands open, but not one refused', async () => {
   assert.deepEqual(await add(), [`line c:dialogue/${made()}`]);
   held = undefined;
   delete known.files[ref];
+});
+
+// Breaks: Enter's or a paste's line break written into the words the player reads.
+test('words are one line, whatever is typed', async () => {
+  const s = await sheet({ choices: { a: { label: { prose: 'Hi' }, narration: 'x.n' } } });
+  const label = s.shown().find((x) => x.props?.accessibilityLabel === 'label').props;
+  assert.ok(label.blurOnSubmit && label.onSubmitEditing, 'Enter leaves it');
+  label.onChangeText('Only \n the truth\n');
+  label.onBlur();
+  await settle();
+  assert.deepEqual(posts[0].sent.ops, [
+    { path: ['choices', 'a', 'label'], value: { prose: 'Only the truth' } },
+  ]);
 });
 
 // Breaks: an answer that lacks a list of steps writing its first one into a list that is not there (the server refuses).

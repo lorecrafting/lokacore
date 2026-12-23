@@ -205,7 +205,7 @@ test('a person with a talk of three lines and two conditions is added', CASE, as
     );
   }
   assert.deepEqual([line(1).entry, line(2).entry, line(3).entry], [undefined, false, false]);
-  await sheet(p).getByRole('button', { name: 'Conversations: 3' }).waitFor(); // still their page
+  await sheet(p).getByRole('button', { name: 'Conversations: 1' }).waitFor(); // still their page
   assert.equal(await p.getByText('Playing the last good build').count(), 0, 'compiled'); // strip.tsx
 });
 
@@ -298,8 +298,7 @@ test('an answer starts a quest', CASE, async () => {
   );
   await find('npc_1', 'npc');
   await act('Placement: start').click(); // whichever part stood open
-  await act('Conversations: 3').click();
-  await act('unwritten line').click();
+  await act('Conversations: 1').click();
   await act('More…').click();
   await act('Starts a quest').click(); // its field, with the quests to pick
   await lands(
