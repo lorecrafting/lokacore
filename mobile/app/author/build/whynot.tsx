@@ -164,15 +164,20 @@ function line(w: World, p: Policy, { l, v, bad }: Judged, target?: string) {
   const said = l.pieces ? told(l.pieces) : WORDS.heads[l.group!][l.not ? 1 : 0];
   const is = l.pieces && nowWords(w, leaf, target);
   const fix = l.pieces && bad ? (setNow(w, leaf, !l.not, key) ?? decides(leaf, key)) : null;
+  const more = is === undefined || said.endsWith(` ${is}`) ? '' : WORDS.now(is); // the line has said it
   return (
-    <View key={`why ${key}`} style={{ paddingLeft: l.depth * space.lg }}>
-      <Text style={{ ...type.small, color: ink(bad ? 'danger' : 'fg'), textAlign: 'left' }}>
-        {`${WORDS.verdict(v)}: ${said}.${is === undefined ? '' : WORDS.now(is)}`}
+    <View
+      key={`why ${key}`}
+      style={{ ...row, paddingHorizontal: 0, paddingLeft: l.depth * space.lg }}
+    >
+      <Text style={{ ...SAID, color: ink(bad ? 'danger' : 'fg') }}>
+        {`${WORDS.verdict(v)}: ${said}.${more}`}
       </Text>
-      {fix ? <View style={{ ...row, paddingHorizontal: 0 }}>{fix}</View> : null}
+      {fix}
     </View>
   );
 }
+const SAID = { ...type.small, textAlign: 'left', flexShrink: 1 } as const; // mutate-skip: style
 
 /** The compiled condition at `path` of the definition a form draws, and who it is asked at; none for one the
  * playtest does not run yet. The compiled one: its patterns filled in, its named conditions opened. */

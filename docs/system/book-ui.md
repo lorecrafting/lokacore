@@ -1541,8 +1541,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     ghost's line, on a reason's press; and in every form, `Would it happen now?` under a condition, shut until pressed
     and absent where the playtest does not run that definition yet. It answers whether the **compiled** condition holds
     *now*, its named conditions and patterns filled in: one line for each of its lines, `yes: …`, `no: …`, or `depends on
-    who it is about: …` where no target or event is chosen yet, then `Now: …`, what is so, where a yes or no does not
-    say it. At the top level each no and what it heads stand first. Only a no that keeps the whole from holding is in the
+    who it is about: …` where no target or event is chosen yet, then `Now: …`, what is so, where the line has not
+    said it. At the top level each no and what it heads stand first. Only a no that keeps the whole from holding is in the
     danger tone and has a way on: not one in a group that holds without it, nor one under a `not` round a group, where a
     yes would be the wrong way.
     - `Set now` gives the playtest what the line asks, a recorded step as every cheat is, which `Undo step` takes back: a
