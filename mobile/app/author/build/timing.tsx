@@ -1,5 +1,4 @@
-// The Tools tab's small lines (docs/system/book-ui.md#author-mode-dev-only, Tools): each reader's
-// one-line purpose, and the last edit's timing, which Play shows (it left the strip, audit F2.1).
+// The last edit's timing, at the foot of the playtest's page (play.tsx); it left the strip (audit F2.1).
 import { Text } from 'react-native';
 import {
   BUDGET,
@@ -11,16 +10,6 @@ import {
 } from '../../../../kernel/ts/play/timings.ts';
 import { type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
-
-/** What each Tools reader is for, by its tab's word (tools.tsx shelf). Builder words, agent-written. */
-export const PURPOSE: Record<string, string> = {
-  Play: 'Change the playtest: checkpoints, time, room, facts and level.',
-  State: 'Current game state: room, people, pools, quests and facts.',
-  Why: 'Why each action or conversation here is offered or not.',
-  Step: 'What the last step changed, and every rule checked.',
-  Balance: 'Reports on pools, levels and fights.',
-  Worlds: 'Switch to another world, or make a new one.',
-};
 
 /** The last edit: dim ink within its budget (no `ok` token), `warning` over. */
 export function timing(t: Timings | undefined, loaded?: Loaded) {

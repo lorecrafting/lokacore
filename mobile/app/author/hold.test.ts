@@ -56,7 +56,7 @@ test('the next field keeps the Hold; a field re-takes it when another page lets 
 });
 
 // Breaks: a field's commit, or another writer's release, ending the Hold while a gesture still writes;
-// the gesture's end dropping a Hold a field or the Tools tab still needs.
+// the gesture's end dropping a Hold a field or the palette still needs.
 test('a gesture keeps the Hold until its last write, and leaves one still needed', () => {
   const { hold, posts } = recorded();
   hold.focus();
@@ -112,10 +112,10 @@ test('a field never releases a Hold it did not take', () => {
   assert.deepEqual([posts, beacons()], [[], 0]);
 });
 
-// Breaks: the Tools tab's Hold toggled off releasing the Hold a focused field took (one flag on the
+// Breaks: the palette's Hold toggled off releasing the Hold a focused field took (one flag on the
 // server: the Book would reload under the field), a pinned Hold dropped when the field commits, the
-// page's Hold released by the tab, or the tab reading pinned after the Hold was released elsewhere.
-test("the Tools tab's Hold leaves a field's own Hold alone, and outlives its commit", () => {
+// page's Hold released by it, or it reading pinned after the Hold was released elsewhere.
+test("the palette's Hold leaves a field's own Hold alone, and outlives its commit", () => {
   const { hold, posts } = recorded();
   hold.focus();
   hold.heard(true);
@@ -135,7 +135,7 @@ test("the Tools tab's Hold leaves a field's own Hold alone, and outlives its com
   hold.heard(false);
   hold.toggle(); // a free Hold: taken
   hold.heard(true);
-  hold.heard(false); // released elsewhere: the tab's toggle reads off
+  hold.heard(false); // released elsewhere: the toggle reads off
   assert.equal(hold.pinned(), false);
   assert.deepEqual(posts, [true, false, true]);
 });

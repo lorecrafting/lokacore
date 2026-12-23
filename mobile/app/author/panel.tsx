@@ -207,11 +207,17 @@ const heard = (message: Message) => build?.hear(message);
 const loaded = { sha256: chapter.sha256, at: Date.now() }; // this Book's load (timings.ts loadOf)
 const placeHooks = (game: Opened, latest: { current: Tools }) => ({
   ...{ game, canon, loaded, state: () => stateOf(game) }, // ghost lines', Preview as's, Timing's, readers'
-  place: () => ({ steps: place.steps, refused, checkpoint: place.checkpoint }),
+  place: () => ({
+    steps: place.steps,
+    refused,
+    stopped: !!place.stopped,
+    checkpoint: place.checkpoint,
+  }),
   jump: (steps: Step[]) => jumpTo(steps, latest.current, steps),
   advance: (minutes: number) => ((placeNote = ''), advance(minutes, game), placeNote),
   cheat: (cheat: Cheat) => (placeNote = sendCheat(played(game)!, cheat, canon().manifest)),
   here: () => roomKey(game.roomIds(), game.view().view.place.id),
+  undoStep: () => jumpTo(dropRest(place.steps, place.steps.length - 1), latest.current),
   drop: () => refused !== undefined && jumpTo(dropRest(place.steps, refused), latest.current),
   back: () => jumpTo(place.checkpoint ?? [], latest.current),
   startIn: (room: string) => {

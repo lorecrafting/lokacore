@@ -225,14 +225,14 @@ test("the edges: a clean put-back, an outside entry, a refused Find, a sheet's r
 });
 
 // Breaks (audit F2.5): the notebook keeping a Checks tab beside the strip's Checks, two doors to one list.
-test('the notebook has no Checks tab: Contents, Story, World, Recent, Tools', async () => {
+test('the Project panel has no Checks tab: Contents, Story, World, Recent', async () => {
   const { sheets } = await import('./build/sheet.tsx');
   await import('./build/contents.tsx');
   await opened({});
   const tabs = nodes(sheets.contents.body(''))
     .find((n) => n.key === 'tabs')
     .props.children.map(words);
-  assert.deepEqual(tabs, ['Contents', 'Story', 'World', 'Recent', 'Tools']);
+  assert.deepEqual(tabs, ['Contents', 'Story', 'World', 'Recent']);
 });
 
 // Breaks: the cutscene row listing no files (filesOf matching the kind name, not its `scenes/` directory).

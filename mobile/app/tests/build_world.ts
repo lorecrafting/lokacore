@@ -73,12 +73,12 @@ async function character() {
   return text;
 }
 
-// Breaks: Tools · Worlds' New blank world not making a world, or not switching the Book to it.
+// Breaks: World · Worlds' New blank world not making a world, or not switching the Book to it.
 test('a blank world is made and opened from Build', LONG, async () => {
   p = await book(1280); // mutate-skip: a viewport width
   p.setDefaultTimeout(15_000); // a missed control fails in seconds
   await button('Project').click();
-  await inPane('Tools').click();
+  await inPane('World').click();
   await inPane('Worlds').click();
   await p.getByRole('textbox', { name: 'new_world' }).fill('yard');
   await wrote(

@@ -33,11 +33,11 @@
   },
   {
     "id": "last-edit-timing",
-    "book": "tools.tsx"
+    "book": "play.tsx"
   },
   {
     "id": "hold",
-    "book": "tools.tsx"
+    "book": "play.tsx"
   },
   {
     "id": "map-header",
@@ -117,7 +117,7 @@
   },
   {
     "id": "failed-checkpoints",
-    "book": "tools.tsx"
+    "book": "play.tsx"
   },
   {
     "id": "unconfirmed-words",
@@ -133,15 +133,15 @@
   },
   {
     "id": "advance-time",
-    "book": "tools.tsx"
+    "book": "play.tsx"
   },
   {
     "id": "checkpoints",
-    "book": "tools.tsx"
+    "book": "play.tsx"
   },
   {
     "id": "cheats",
-    "book": "tools.tsx"
+    "book": "play.tsx"
   },
   {
     "id": "write-tab",

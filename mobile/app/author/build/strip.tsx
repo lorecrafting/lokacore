@@ -49,14 +49,14 @@ const NEWS = {
   alignItems: 'center',
   justifyContent: 'flex-end',
   columnGap: space.md,
-  paddingHorizontal: space.md,
+  paddingHorizontal: space.page, // the page's margin, under the strip's
   backgroundColor: ink('bg'),
 } as const;
 /** What comes and goes, in a place that is always there, so news neither moves the page (a page that moves loses the
  * press on it, loka-4ndk5) nor covers what can be pressed: in the strip over the page when wide, else a line under it. */
 export const news = (style: object | undefined, ...items: ReactNode[]) =>
   createElement(View, { key: 'news', testID: 'loka-news', style: { ...NEWS, ...style } }, ...items);
-export const BESIDE = { flex: 1 }; // mutate-skip: layout
+export const BESIDE = { flex: 1, paddingHorizontal: 0 }; // mutate-skip: layout
 export const ABOVE = { backgroundColor: ink('card') }; // over a phone's panel, its own paper
 /** The strip's half over the page, so that the first tab after it stands over the pane's text. */
 export const over = (spine: number | undefined, ...items: ReactNode[]) =>

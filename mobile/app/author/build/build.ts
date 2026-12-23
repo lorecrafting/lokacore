@@ -251,7 +251,7 @@ export function autoHold(
   let mine = false;
   let focused = false;
   let writing = false; // a gesture's writes: a compile between two reloads the page and cuts the rest
-  let pinned = false; // the Tools tab's Hold
+  let pinned = false; // the palette's Hold
   const take = () => ((mine = true), post(true));
   let owed = 0; // releases asked, not yet answered
   const drop = () => {
@@ -280,7 +280,7 @@ export function autoHold(
       if (!on) drop();
       else if (!held && !mine) take();
     },
-    /** The Tools tab's Hold: takes a free Hold, keeps a field's past its commit, never drops another page's. */
+    /** The palette's Hold: takes a free Hold, keeps a field's past its commit, never drops another page's. */
     toggle() {
       pinned = !pinned;
       if (pinned && !held && !mine) take();
