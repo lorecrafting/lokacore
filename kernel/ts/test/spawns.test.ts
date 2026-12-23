@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { MapRoom } from '../play/map.ts';
-import { beside, carried, open, refusePlan, remains, spawnable } from '../play/spawns.ts';
+import { beside, carried, fleeing, open, refusePlan, remains, spawnable } from '../play/spawns.ts';
 
 const room = (key: string, ...exits: [dir: string, to: string, barrier?: string][]) =>
   ({ key, exits: exits.map(([dir, to, barrier]) => ({ dir, to, barrier })) }) as MapRoom;
@@ -42,21 +42,40 @@ test('one is spawned with hit points, an attack and no body of their own', () =>
   assert.ok(!spawnable(undefined));
 });
 
-// Break: an item the compiler refuses in either place offered.
-test('one carries a plain copied item, and leaves a copied container of no set size', () => {
+// Break: an item the compiler refuses in either place offered, or one taken from a person or a chest.
+test('one carries a plain item, and leaves a container of no set size', () => {
   const location = { in: 'template' };
   const [loot, corpse] = [{ location }, { location, container: true }];
   assert.deepEqual([carried(loot), carried(corpse), remains(corpse), remains(loot)], [true, false, true, false]); // prettier-ignore
+  assert.ok(carried({ location: { in: 'room' } }), 'made a template as it is picked');
   for (const more of [
     { slot: 'hand' },
     { barrier: {} },
     { capacity: 2 },
-    { location: { in: 'room' } },
+    { location: { in: 'npc' } },
   ])
     assert.ok(!carried({ ...loot, ...more }), JSON.stringify(more));
-  for (const more of [{ capacity: 2 }, { location: { in: 'room' } }])
+  for (const more of [{ capacity: 2 }, { location: { in: 'item' } }])
     assert.ok(!remains({ ...corpse, ...more }), JSON.stringify(more));
-  assert.ok(!carried(undefined) && !remains(undefined));
+});
+
+// Break: a pack or one that flees at sight moved between rooms it has no words for, which the compiler refuses; words the
+// author wrote written over; or words given to one that never flees.
+test('one that flees has words for each way between its rooms', () => {
+  const rooms = [
+    room('hall', ['north', 'loft'], ['up', 'loft'], ['east', 'yard']),
+    room('loft', ['south', 'hall'], ['down', 'hall']),
+  ];
+  const lacks = (p: object) =>
+    fleeing(rooms, p as never, ['hall', 'loft']).map((o) => o.path.join('.'));
+  const enemy_fled = { north: { prose: 'It bolts.' } };
+  assert.deepEqual(lacks({ pack: { narration: { enemy_fled } } }), [
+    'pack.narration.enemy_fled.up',
+    'pack.narration.enemy_fled.south',
+    'pack.narration.enemy_fled.down',
+  ]);
+  assert.deepEqual(lacks({ sight: { narration: { north: 'k', up: 'k', south: 'k' } } }), ['sight.narration.down']); // prettier-ignore
+  assert.deepEqual(lacks({}), []);
 });
 
 // Break: numbers the compiler refuses written with only `not valid here` said of them; or a write refused for what was
@@ -84,5 +103,8 @@ test('a plan’s numbers are refused by what is wrong with them', () => {
   assert.match(no({ wander_interval: 10800 })!, /at least the time between moves/);
   for (const at of [{ cap: 4, night_target: 4, day_target: 4, floor: 4 }, { night_end: 19 }])
     assert.equal(no(at), undefined);
+  assert.match(no({ chance: 5 }, { ...plan, floor: 1 })!, /does not go with a chance/);
+  assert.match(no({ item: 'ear' }, { ...plan, scavenge: {} })!, /carries nothing else/);
+  assert.equal(no({ day_target: 5 }, { ...plan, abstract: true }), undefined, 'a template');
   assert.equal(no({ day_target: 1 }, { ...plan, cap: 3 }), undefined, 'cap was wrong already');
 });

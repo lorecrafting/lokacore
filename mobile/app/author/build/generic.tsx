@@ -188,6 +188,8 @@ const pair =
     const line = o.some((x) => x.path[1] === 'engage');
     const own = npc && !line ? engaging(after) : paired(after, defs as never);
     const both = shop ? funded(own, paid) : own;
+    // one that picks things up carries nothing else (spawns.ts)
+    if (o.some((x) => x.path[0] === 'scavenge' && x.path.length === 1 && !x.delete) && Object.hasOwn(after, 'item')) return [...o, { path: ['item'], delete: true as const }]; // prettier-ignore
     const more = (['outcomes', 'resource_starts', 'disposition'] as const).filter(
       (f) => both[f] !== after[f],
     );

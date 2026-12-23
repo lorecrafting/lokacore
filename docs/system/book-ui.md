@@ -1239,8 +1239,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     has not. Each pick offers only what compiles: who has hit points, an attack and is a spawn template placed where a way leads out; a room joined to
     another both ways with no door; a room next to where they come in, each other one saying why not (`Not The Cell: there is a door between.`).
     Picking who brings the rooms along; another room to come in at moves the person too, in one gesture, unless another spawn brings them there.
-    Numbers that would not compile are refused with the rule they break (`Alive by day is at most alive by night`). One that extends
-    another, or is kept in its area's one file, has plain fields.
+    A move brings the words a pack or one that flees lacks for its new ways, unwritten, and one with a nest keeps to the rooms on its way there. An item
+    picked while it stands in a room is taken from there, made a template in the same gesture; the page says so, and when only this spawn uses the one it has.
+    Fields that would not compile together are refused with the rule they break (`Alive by day is at most alive by night`). One that extends
+    another, names a thing by its full reference or is kept in its area's one file has plain fields.
   - **A person's or item's own page** (`thing.tsx`). A sheet titled by the name, else the key (loka-hcnlh.131): the
     `Name` and `description` fields, then the same part lines as in place, one open at a time, kept over a reload. Opened from
     the page at a part, it is scrolled to that part once, and the page behind stands still. An open part shows

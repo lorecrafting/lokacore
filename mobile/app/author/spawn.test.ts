@@ -108,11 +108,15 @@ beforeEach(() => {
     ],
     nodes: [
       ...keys.map((k) => ({ kind: 'npc', ref: at('npc', k) })),
-      ...['tail', 'bones', 'chest', 'loaf'].map((k) => ({ kind: 'item', ref: at('item', k) })),
+      ...['tail', 'bones', 'chest', 'loaf', 'new'].map((k) => ({
+        kind: 'item',
+        ref: at('item', k),
+      })),
       ...['hall', 'loft', 'cell', 'pit', 'bog'].map((k) => ({ kind: 'room', ref: at('room', k) })),
     ],
     files: {
       [at('population', 'rats')]: FILE,
+      [at('item', 'loaf')]: 'items/loaf.json',
       ...Object.fromEntries(keys.map((k) => [at('npc', k), `npcs/${k}.json`])),
     },
     story: {
@@ -204,21 +208,73 @@ test('another room moves the person too, unless another spawn brings them there'
     ],
     ['npcs/rat.json', [{ path: ['room'], value: 'loft' }]],
   ]);
-  canon.populations[at('population', 'more')] = { npc: { key: 'rat' } };
+  canon.populations = { [at('population', 'more')]: { npc: { key: 'rat' } } }; // its own is not in the game yet
   assert.match(await page(), /Another spawn brings a rat in here/);
   assert.deepEqual(picks('home'), []);
 });
 
-// Breaks: an item no spawn may carry or leave behind offered; the one it needs taken away.
+// Breaks: an item no spawn may carry or leave behind offered; one that stands in a room named and left there, which the
+// compiler refuses; the one it needs taken away; or one only it uses left with no use and no word of it.
 test('what each carries and leaves is picked from what can be', async () => {
-  await page();
+  const said = await page();
   const keys = (k: string) => picks(k).map((n) => n.key);
-  assert.deepEqual([keys('item'), keys('corpse')], [['tail'], ['bones']]);
+  assert.deepEqual(
+    [keys('item'), keys('corpse')],
+    [
+      ['new', 'tail', 'loaf'],
+      ['bones', 'new'],
+    ],
+  );
+  assert.match(said, /Only this spawn uses tail\./);
+  assert.match(said, /taken from there/);
+  assert.deepEqual(await press('item', 'loaf'), [
+    [FILE, [{ path: ['item'], value: 'loaf' }]],
+    ['items/loaf.json', [{ path: ['location'], value: { in: 'template' } }]],
+  ]);
   const cut = () => nodes(drawn()).some((n) => n.key === `remove ${FILE}:["item"]`);
   assert.ok(!cut());
   source.scavenge = {};
-  await page();
+  canon.populations[at('population', 'more')] = { npc: { key: 'bat' }, item: { key: 'tail' } };
+  assert.doesNotMatch(await page(), /Only this spawn uses tail/);
   assert.ok(cut(), 'one that picks things up carries none');
+});
+
+// Breaks: one that brings things to a nest sent off its way there; a pack moved with no words for its new ways; full
+// references drawn as text and written over.
+test('what else a spawn does moves with it, or keeps it', async () => {
+  source.scavenge = { corridor: ['loft', 'hall'] };
+  await page();
+  assert.deepEqual(
+    picks('home')
+      .map((n) => n.key)
+      .sort(),
+    ['hall', 'loft'],
+  );
+  assert.deepEqual(
+    picks('npc').map((n) => n.key),
+    ['rat'],
+    'the bat is placed off the way',
+  );
+  source = { ...PLAN, pack: { narration: { enemy_fled: { north: 'k', south: 'k' } } } };
+  await page();
+  const words_ = ['down', 'up'].map((d) => ({
+    path: ['pack', 'narration', 'enemy_fled', d],
+    value: { prose: '~' },
+  }));
+  assert.deepEqual(await press('area', 'pit'), [
+    [FILE, [{ path: ['area'], value: ['hall', 'pit'] }, ...words_]],
+  ]);
+  const push = async (label: string) => {
+    const b = nodes(drawn()).find((n) => n.props?.onPress && words(n).startsWith(label));
+    assert.ok(b, label);
+    (b.props.onPress(), await settle());
+  };
+  await push('Add…');
+  await push('Picks things up');
+  const [[, ops]] = writes.splice(0) as [[string, { path: string[]; delete?: true }[]]];
+  assert.deepEqual([ops[0]!.path, ops[1]], [['scavenge'], { path: ['item'], delete: true }]);
+  source = { ...PLAN, home: { cartridge_id: 'w', cartridge_version: '1.0.0', kind: 'room', key: 'hall' } }; // prettier-ignore
+  assert.doesNotMatch(await page(), /object Object|No room is joined/);
 });
 
 // Breaks: numbers that do not compile sent, or refused with no reason; those of a spawn from a template held to rules

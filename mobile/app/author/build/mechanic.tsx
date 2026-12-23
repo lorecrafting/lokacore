@@ -57,7 +57,7 @@ function rows(at: At, path: Step[], s: Named, shown: (k: string) => boolean, men
   const refused = (k: string) =>
     start(k) === undefined || blocked.includes(k)
       ? undefined
-      : at.gate?.(ops([...path, k], start(k)));
+      : at.gate?.(own(at, ops([...path, k], start(k)))); // as it would be sent (formwrite.ts `send`)
   const shut = (f: () => unknown) => () => (opened.delete(menu), f()); // a pick closes the list
   const said = (k: string) => (s.label ? undefined : about(at, s.props[k])); // each option's description
   const name = (k: string) => called(at, path, s, k);
