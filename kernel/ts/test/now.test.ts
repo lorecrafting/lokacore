@@ -11,6 +11,7 @@ import {
   whereIs,
   type DefinitionRef,
   type Policy,
+  type World,
 } from '../play/now.ts';
 import { ROOT } from '../play/obs.ts';
 import { replayRecords } from '../play/replay.ts';
