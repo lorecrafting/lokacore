@@ -53,3 +53,12 @@ Verdict: **CHANGES REQUIRED** (two should-fix, both small; no blocker).
 Ran: `play`, `reading`, `worlds` and `build` test files, 38 pass. Planted breaks: the `refused` condition, the rounding and the 24-hour default each turned `play` red; the points check did not (N7). Not run: any browser, the type check, CI (the head is not pushed).
 
 Verdict: **CHANGES REQUIRED** (S1's remainder, a line or two; N6 and N7 are nits).
+
+## Last look at `5d17b87df`
+
+- **S1: fixed.** `place()` passes on `place.stopped`, which every stopped replay sets and a full replay, a reset or an undone edit clears; `Undo step` is greyed by it.
+- **N6, N7: fixed**, each with a test.
+
+Ran: `play` and `reading` test files, 24 pass. No planted break of the reviewer's own this time. Not run: any browser, the type check, CI (the head is not pushed).
+
+Verdict: **APPROVE**
