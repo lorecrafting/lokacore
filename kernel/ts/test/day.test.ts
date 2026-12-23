@@ -15,22 +15,26 @@ import { cmd, ctx, reload } from './harness.ts';
 import { fresh, HOUR, ref } from './showcase_fixture.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-day-'));
-let source: object;
-try {
+/** The world at `cartridges/<name>` as compiled now, `~` words and all. */
+function compiled(name: string): object {
   const file = join(scratch, 'artifact.json');
-  execFileSync('mix', ['loka.compile', 'cartridges/schedule_sampler', file], {
+  execFileSync('mix', ['loka.compile', `cartridges/${name}`, file, '--allow-placeholders'], {
     cwd: fileURLToPath(new URL('../../../', import.meta.url)),
     stdio: 'pipe',
   });
-  source = JSON.parse(readFileSync(file, 'utf8')).cartridge;
+  return JSON.parse(readFileSync(file, 'utf8')).cartridge;
+}
+let [source, emotes]: object[] = [];
+try {
+  [source, emotes] = ['schedule_sampler', 'ambient_emote_sampler'].map(compiled); // prettier-ignore
 } finally {
   rmSync(scratch, { recursive: true });
 }
 const C = 'schedule_sampler@0.0.1';
-const start = () => {
-  const r = reload(source);
+const start = (from = source) => {
+  const r = reload(from!);
   assert.ok(r.ok);
-  return newWorld(r.cartridge as Cartridge, ctx('0d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f'), [1]);
+  return newWorld(r.cartridge as Cartridge, ctx('0d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f'), [1, 2, 3, 4]); // prettier-ignore
 };
 let n = 0;
 function play(w: World, payload: object): World {
@@ -44,13 +48,14 @@ function play(w: World, payload: object): World {
   assert.equal(r.decision.kind, 'accepted', JSON.stringify(r.decision));
   return r.world;
 }
-/** Each hour of the forecast as `<hour> <kind> <text>[ <room>]`, the sky left out. */
+/** Each hour of the forecast as `<hour> <kind> <text or words>[ <room>]`, the sky left out. */
 const told = (w: World) =>
   forecast(w).hours.flatMap(({ hour, changes }) =>
-    changes.flatMap((c: Change) =>
+    changes.flatMap(
+      (c: Change) =>
       c.kind === 'sky'
         ? []
-        : [[hour, c.kind, c.text, 'room' in c && c.room].filter(Boolean).join(' ')],
+        : [Object.entries({ hour, ...c }).flatMap(([k, v]) => (k === 'ref' || k === 'count' ? [] : [v])).join(' ')], // prettier-ignore
     ),
   );
 
@@ -65,7 +70,7 @@ test('Maud’s day is told as it is then played', () => {
   const lost = play(play(quiet, { type: 'move', direction: 'north' }), { type: 'move', direction: 'south' }); // prettier-ignore
   assert.deepEqual(told(lost), [
     `8 goes npc.maud.short ${C}:room/green`,
-    '8 told npc.maud.goal_green',
+    `8 told ${quiet.cartridge.text['npc.maud.goal_green']}`,
     '12 comes npc.maud.short',
   ]);
   const maud = (w: World) => w.state.containers[w.entityIds[`${C}:npc/maud`]!];
@@ -111,7 +116,9 @@ test('who comes and goes in the showcase is who the host brings', () => {
     for (let h = 1; h <= 24; h++) {
       now = delivered(now, (Math.floor(w.state.clock / HOUR) + h) * HOUR);
       const is = gameView(now).entities.map((e) => e.name as string);
-      const told = day.hours.find((x) => x.minutes === h * 60)?.changes ?? [];
+      const told =
+        day.hours.find((x) => x.until === (Math.floor(w.state.clock / HOUR) + h) * HOUR)?.changes ??
+        [];
       for (const name of new Set([...was, ...is])) {
         const count = (kind: string) =>
           told.reduce(
@@ -132,15 +139,66 @@ test('who comes and goes in the showcase is who the host brings', () => {
 
 // Breaks: the room's words changing in the day and the forecast silent, or saying them each hour they stand.
 test('it says when the room reads otherwise', () => {
-  const reads = forecast(inRoom('sea_cave')).hours.flatMap((h) =>
-    h.changes.flatMap((c) => (c.kind === 'reads' ? [`${h.hour} ${c.text}`] : [])),
+  const w = inRoom('sea_cave');
+  const cave = 'A dripping cave. A cleft splits the back wall.';
+  const low = `${cave} The gate to the shore is west.`;
+  const high = `${cave} The tide is in; the gate west will not open until it drops.`;
+  assert.deepEqual(told(w), [`12 reads ${low}`, `18 reads ${high}`, `0 reads ${low}`, `6 reads ${high}`]); // prettier-ignore
+});
+
+/** `w` with `over` in its cartridge, and every hour a rule that does `steps`. */
+const hourly = (w: World, steps: object[], over: object = {}) => {
+  const rules = w.cartridge.reactions!;
+  const [name, rule] = Object.entries(rules).find(([, r]) => (r.on as { event: string }).event === 'clock_hour')!; // prettier-ignore
+  const reactions = { ...rules, [name]: { ...rule, when: { op: 'all', items: [] }, steps } };
+  return { ...w, cartridge: { ...w.cartridge, reactions, ...over } } as World;
+};
+// Breaks: a door a rule shuts, a season, a moon or a sound that begins left out; one left as it was said again each hour.
+test('it says when a door, the sky or a sound changes', () => {
+  const shut = { op: 'barrier.set', barrier: null as unknown, to: 'locked' };
+  const w = inRoom('market_row');
+  const [way, exit] = Object.entries(w.cartridge.rooms[ref('room', 'market_row')]!.exits).find(([, e]) => e.barrier)!; // prettier-ignore
+  shut.barrier = exit.barrier;
+  const was = gameView(w).exits.find((e) => e.direction === way)!.door!.state;
+  assert.notEqual(was, 'locked');
+  const lunar = { period: 48 * HOUR, origin: 0, phases: [{ at: 0, phase: 'full' }, { at: 20 * HOUR, phase: 'half_dark' }] }; // prettier-ignore
+  const day = hourly(w, [shut], { calendar: { ...w.cartridge.calendar, lunar } });
+  assert.deepEqual(told(day), [`8 exit ${way} locked`]);
+  const skies = forecast(day).hours.flatMap((h) => h.changes.flatMap((c) => (c.kind === 'sky' ? [`${h.hour} ${c.words.join(', ')}`] : []))); // prettier-ignore
+  assert.ok(skies.includes('20 night, half dark moon'), skies.join('; '));
+  assert.ok(
+    skies.some((x) => /^0 .*summer/.test(x)),
+    skies.join('; '),
   );
-  assert.deepEqual(reads, [
-    '12 room.sea_cave.description',
-    '18 room.sea_cave.high_tide',
-    '0 room.sea_cave.description',
-    '6 room.sea_cave.high_tide',
-  ]);
+  const mill = inRoom('mill'); // Tam comes there at 10
+  const tam = mill.entityIds[ref('npc', 'tam')]!;
+  const cues = [{ sense: 'sound', text: 'npc.tam.short', range: 0 }];
+  const loud = { ...mill, entities: { ...mill.entities, [tam]: { ...mill.entities[tam], cues } } } as unknown as World; // prettier-ignore
+  assert.ok(told(loud).includes(`10 cue sound ${mill.cartridge.text['npc.tam.short']}`), told(loud).join('; ')); // prettier-ignore
+});
+
+// Breaks: someone the dark hides told as leaving for the room they are in, or as coming when they can be seen again.
+test('one the dark hides is not said to leave', () => {
+  const w = inRoom('crypt');
+  const [lamp, reeve] = [ref('item', 'attic_lantern'), ref('npc', 'reeve')].map(
+    (r) => w.entityIds[r]!,
+  );
+  const containers = {
+    ...w.state.containers,
+    [lamp!]: w.body,
+    [reeve!]: w.state.containers[w.body]!,
+  };
+  const fuel = { ...w.state.fuel, [lamp!]: { remaining: 2 * HOUR, lit: true, at: w.state.clock } };
+  const lit = { ...w, state: { ...w.state, containers, fuel } } as unknown as World;
+  assert.deepEqual(told(lit), ['9 hides npc.reeve.short', '9 hides npc.wight.short', '9 hides item.bier.short', `9 reads ${w.cartridge.text['room.crypt.dark']}`]); // prettier-ignore
+});
+
+// Breaks: an engine-worded line told as its key, its slots unfilled, or the same words twice in an hour.
+test('a line is told in the words the player reads', () => {
+  const w = start(emotes);
+  const said = new Set(told({ ...w, cartridge: { ...w.cartridge, text: Object.fromEntries(Object.keys(w.cartridge.text).map((k) => [k, k.includes('short') ? 'a goblin' : k.includes('emote') ? '{actor} hums.' : k])) } } as World)); // prettier-ignore
+  assert.ok(said.has('1 told A goblin hums.'), [...said].join('; '));
+  assert.ok(![...said].some((x) => /emote\.performed|\{/.test(x)), [...said].join('; '));
 });
 
 // Breaks: a forecast that goes on past where it can know: a fight begun, the player taken elsewhere, or a wait refused.

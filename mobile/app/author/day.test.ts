@@ -29,7 +29,12 @@ const show = (key: string, world: object | undefined = at(key)) => {
   give({
     canon: () => ({}),
     here: () => key,
-    advance: (n: number) => (advanced.push(n), ''),
+    advance: (n: number) => {
+      advanced.push(n);
+      const w = world as { state: { clock: number } };
+      world = { ...w, state: { ...w.state, clock: w.state.clock + n * 60 } };
+      return '';
+    },
     game: {
       text: (k: string) => text[k],
       view: () => ({ view: {} }),
@@ -54,7 +59,7 @@ const press = (el: unknown, label: string) => {
 };
 
 // Breaks: the day played while its line is shut, or again at each redraw; a name with no way to its page; an hour with no
-// way there; a room the player is not in given one.
+// way there, one passed in a single leap (rules on the hour would run once), or one to press where the world has no clock; a room the player is not in given one.
 test('the line opens to the hours when something changes', () => {
   const draw = show('warden_gate');
   assert.equal(words(draw()), 'Day forecast');
@@ -71,8 +76,13 @@ test('the line opens to the hours when something changes', () => {
   assert.ok(performance.now() - t < 2000, 'played again at each redraw');
   press(draw(), 'Tam: comes in');
   press(draw(), '10:00');
-  assert.deepEqual([opens, advanced], [['npc:tam'], [180]]);
+  assert.deepEqual([opens, advanced], [['npc:tam'], [60, 60, 60]]);
   assert.match(words(show('holding_croft')()), /a hen \(2\): comes in/);
+  const { cartridge } = at('mill');
+  const manifest = { ...cartridge.manifest, time_policy: undefined };
+  const clockless = show('mill', at('mill', { cartridge: { ...cartridge, manifest } }))();
+  assert.doesNotMatch(words(clockless), /Press an hour/);
+  assert.ok(!nodes(clockless).some((n) => n.props?.onPress && /:00$/.test(words(n))));
   known.here = () => 'mill';
   assert.equal(day(room('holding_croft')), null);
   opened.clear();
