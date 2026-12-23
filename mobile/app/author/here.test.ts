@@ -152,7 +152,7 @@ test('what is open stands under the sentence that names it, else over Add', () =
   pencil('e1');
   assert.deepEqual(at(), [1, 0, 0]);
   entities = [];
-  assert.deepEqual([open(['e3']), open()], [0, 1], 'gone from the page');
+  assert.deepEqual([open(['e1']), open()], [0, 1], 'gone, its name still fading');
 });
 
 // Breaks: a pencil on what no file here makes: the player, or a thing the compiled game lacks.

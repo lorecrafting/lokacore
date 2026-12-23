@@ -1207,8 +1207,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     holds has no fields here: its name, and `Fields`, which opens that file. While its words are read again it keeps the room it had.
   - **Text keys.** A name, description or part's words that the file gives as a text key show the key's words from
     `text.json` and are written there, a key it lacks as unwritten; while `text.json` cannot be read they show the key and take no
-    writing. The `Fields` sheet shows the key. Things that share a key share its words. A schema note that only repeats its
-    field (`The words for its name.`) is not drawn.
+    writing. The `Fields` sheet shows the key. Things that share a key share its words. A schema note that says no more than its
+    field (`The words for its name.`; under `Name`, `The words for its short description.`) is not drawn.
   - **Add.** Under the list, `Add a person or item`: `Person`, `Item` and one button per template (abstract
     person or item), named by its key. Each makes a new thing placed in this room, keyed `npc_N`, `item_N` or
     `<template>_N`, every word unwritten, and leaves it open in place. It shuts when nothing of it is left: the make
@@ -1249,7 +1249,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     makes the kind's starter under a free key (or the typed one); a person or item opens its
     sheet, any other kind opens the `def:<file>` sheet of the file it wrote (its own, else the one it
     changed). Under it, the things of that kind the latest story names, by name (two in the same words, with
-    their keys); more than eight stand shut under `All <n> <kind>`; a press opens the thing's `def:<file>` sheet on top. A place stands on a row of its own, with
+    their keys); more than eight stand shut under `All <n> <kind>`, and stay as left over a reload; a press opens the thing's `def:<file>` sheet on top. A place stands on a row of its own, with
     `Go there` (6.3a; read aloud with the place's name), which plays from that room.
   - **Story (5.4b, [builder mode §4.8](../rnd/in-game-builder-mode-2026-11-19.md#48-the-story-on-a-phone)).**
     The Project panel sheet has five tabs, `Contents`, `Story`, `World` (6.1a), `Recent` and `Tools` (6.2a); the open tab is marked selected. Checks is the strip's, not a tab (audit F2.5). Story
