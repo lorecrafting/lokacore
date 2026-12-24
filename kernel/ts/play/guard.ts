@@ -107,7 +107,9 @@ export function newRefused(root: string, kind: string, name: string) {
   const all = files(root);
   const link = all.find((rel) => there(join(root, rel))?.isSymbolicLink());
   if (link) return `a symlink on the way to ${link}`;
-  const dir = ({ areas: 'rooms', cutscene: 'scenes' } as Record<string, string>)[kind] ?? kind; // Starters.dir_of
+  const dir =
+    ({ areas: 'rooms', cutscene: 'scenes', spell: 'actions' } as Record<string, string>)[kind] ??
+    kind; // Starters.dir_of
   const area =
     kind === 'areas' &&
     all.find((rel) => rel.startsWith(`areas/${name}/`) || rel === `areas/${name}.json`);

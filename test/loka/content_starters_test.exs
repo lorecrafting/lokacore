@@ -1,4 +1,4 @@
-# size: allow 740, one case per starter kind and refusal; the area and bundle placement, companion, provider start and key order and shape cases join them, and a bundle's merged patches
+# size: allow 745, one case per starter kind and refusal; the area and bundle placement, companion, provider start and key order and shape cases join them, and a bundle's merged patches
 defmodule Loka.ContentStartersTest do
   use ExUnit.Case, async: true
   @moduletag :tmp_dir
@@ -35,7 +35,7 @@ defmodule Loka.ContentStartersTest do
     rest = (Starters.kinds() -- first) -- ~w(cartridge layout)
 
     for kind <- first ++ rest ++ ["layout"],
-        do: assert({:ok, _} = Starters.write(dir, kind, "my_#{kind}"), kind)
+        do: assert({:ok, _} = Starters.write(dir, kind, my(kind)), kind)
 
     # and with no warning: a bare `~` room line asks for no touch link yet, so a new item or NPC
     # is not flagged before a word is written (loka-wfrgk.122)
@@ -271,7 +271,7 @@ defmodule Loka.ContentStartersTest do
   # Breaks: the compile's DUPLICATE_DEFINITION on a shared scene quest or topic fact, or the
   # layout missing the new room of a second rooms, areas or transports.
   test "a second starter of a kind under a new name compiles", %{tmp_dir: tmp} do
-    for kind <- ~w(cutscene topics rooms areas transports) do
+    for kind <- ~w(cutscene topics rooms areas transports spell) do
       dir = cartridge(Path.join(tmp, kind))
       for k <- ~w(items npcs resources layout), do: {:ok, _} = Starters.write(dir, k, "my_#{k}")
       {:ok, _} = Starters.write(dir, kind, "one")
@@ -289,11 +289,11 @@ defmodule Loka.ContentStartersTest do
       ~w(items npcs resources facts quests) ++
         (Starters.kinds() -- ~w(cartridge items npcs resources facts quests layout)) ++ ["layout"]
 
-    for kind <- order, do: {:ok, _} = Starters.write(dir, kind, "my_#{kind}")
+    for kind <- order, do: {:ok, _} = Starters.write(dir, kind, my(kind))
     {:ok, _} = Starters.write(dir, "rooms", "yard", {"start", "up"})
     edit(dir, "cartridge.json", & &1)
     before = snapshot(dir)
-    for kind <- order, do: assert({:ok, []} = Starters.write(dir, kind, "my_#{kind}"), kind)
+    for kind <- order, do: assert({:ok, []} = Starters.write(dir, kind, my(kind)), kind)
     assert {:ok, []} = Starters.write(dir, "rooms", "yard", {"start", "up"})
     assert snapshot(dir) == before
   end
@@ -715,6 +715,10 @@ defmodule Loka.ContentStartersTest do
     refute File.exists?(Path.join(made, "mine.json"))
     refute File.exists?(Path.join(tmp, "gone"))
   end
+
+  # A spell's name is its word, letters alone.
+  defp my("spell"), do: "lumen"
+  defp my(kind), do: "my_#{kind}"
 
   defp cartridge(parent) do
     dir = Path.join(parent, "mine")

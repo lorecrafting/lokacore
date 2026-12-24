@@ -262,7 +262,7 @@ wins, how long it takes and what is left. It stands with the fight, not among th
 
 **Spell** (own page, *Actions*): an action whose target is a word. Rows: *Spoken word*, *Learned from* (links
 that set the fact, or *nothing teaches this yet*), *Cost*. *Then* also offers what only a spell can do: damage, a status,
-light. *If not learned yet*: the words.
+light. An unlearned word is refused as any unknown one is, so there are no words for it.
 
 **Skill** (own page). *Learned from …*; *can be learned if …*; *works only if …*; *grows after {n}, {n}, {n} uses*, with
 each rank's name.
@@ -460,7 +460,7 @@ slice, not its turn.
 | 10 | Project panel | 7 | `contents`, `find`, `recent`, `palette`, `story` | one search finds any thing by name or words |
 | 11 | Items: what it is. **Built** (loka-hcnlh.184.11) | 4, 5 | `thing`, `generic` for items | every item field is on the page |
 | 12 | Cutscene. **Built** (loka-hcnlh.184.12) | 5 | `cutscene`, `scene`, `trigger` | pages read as the player sees them; a pattern too |
-| 13 | Actions, spells, skills, statuses | 5, 7 | `generic` for the four | a spell is made, learned and cast in one sitting |
+| 13 | Actions, spells, skills, statuses. **Built** (loka-hcnlh.184.13) | 5, 7 | `generic` for the four | a spell is made, learned and cast in one sitting |
 | 14 | Person: schedule, fight, temper, shop, restock, services. **Built** (loka-hcnlh.184.14) but adding a service, and what one gives said on its line | 4, 5 | `schedule`, `combat`, `numbers` | `Simulate fight` stands with the fight |
 | 15 | Spawns | 7, 14 | `generic` for populations | the picker offers only pairs that compile |
 | 16 | Day forecast | 14, 15 | new `play/day.ts` | the forecast agrees with a played day in `schedule_sampler` |

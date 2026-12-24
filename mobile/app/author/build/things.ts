@@ -3,7 +3,7 @@
 import { KINDS, type Kind } from '../../../../kernel/ts/play/kinds.ts';
 import { toLine } from './conversation.tsx';
 import { load } from './generic.tsx';
-import { given } from './given.ts';
+import { given, learnedBy } from './given.ts';
 import { areaName, brings, ruleRows } from './homes.tsx';
 import { known } from './known.ts';
 import { nameOf, sheetFor, stem } from './refs.ts';
@@ -110,7 +110,7 @@ function read(): Thing[] {
   );
   const areaOf = new Map(known.rooms.map((r) => [r.ref, r.area ?? undefined]));
   const made = refs.flatMap((ref): Thing[] => {
-    const [kind, page] = [NODE.get(node(ref)), pageOf(ref, node(ref))];
+    const [kind, page] = [NODE.get(learnedBy(ref) ? 'spell' : node(ref)), pageOf(ref, node(ref))];
     if (!kind || !page) return [];
     const home = known.story?.homes?.[ref]?.at;
     const where = home?.startsWith('area:') ? areaName(home.slice(5)) : home || at.get(ref);

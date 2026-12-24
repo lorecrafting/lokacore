@@ -9,6 +9,7 @@ import { say, told } from '../../../../kernel/ts/play/say.ts';
 import { space, type } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
 import { ink } from './build.ts';
+import { ability } from './ability.tsx';
 import { aimAt, opened, set, toggle, type At, type Obj } from './formwrite.ts';
 import { mute } from '../../../../kernel/ts/play/rules.ts';
 import { note } from './note.tsx';
@@ -237,7 +238,9 @@ export function afterFields(at: At, doc: Obj, ref?: string): ReactNode {
       </View>
     );
   const rows = ref ? [...ruleRows(livesAt(ref)), ...otherRows(ref, ['replenish'])] : [];
-  return rows.length ? [heading(WORDS.rules), ...listed(ref!, rows)] : null;
+  const links = ref ? ability(at.kind, ref) : [];
+  if (!rows.length) return links.length ? links : null;
+  return [...links, heading(WORDS.rules), ...listed(ref!, rows)];
 }
 
 /** The quests a thing in room `ref` offers. */

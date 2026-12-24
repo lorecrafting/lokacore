@@ -30,6 +30,16 @@ export const WORDS = {
     expedition: 'An expedition',
   } as Record<string, string>,
   target: { npc: 'A person', detail: 'A thing in a room' } as Record<string, string>,
+  // what an action is done to, its test, and how long a status lasts
+  act: { detail: 'On a thing in a room', use: 'With an item', spell: 'A spell, by its word' } as Record<string, string>, // prettier-ignore
+  check: {
+    luck: 'Luck',
+    threshold: 'Enough of a pool',
+    attribute_threshold: 'A high enough attribute',
+    opposed: 'Against someone',
+    track: 'Finding a trail',
+  } as Record<string, string>,
+  lasts: { integer: 'A time', string: 'Until cured' } as Record<string, string>,
   // an hour of a schedule, and a case of one, by its branch's title or the definition it names
   hour: { 'room key': 'Goes to', walk: 'Walks to', cases: 'It depends' } as Record<string, string>,
   case: ['A room', 'A room, with more'],
@@ -37,8 +47,12 @@ export const WORDS = {
 /** The branch's name where its tag has one in words: an item's location, a quest's goal and its offer's target. */
 function tagName(at: At, path: Step[], b: Obj) {
   const p = b.properties as Record<string, { const?: string } | undefined> | undefined;
-  const target = at.kind === 'quests' && path.at(-1) === 'target' && p?.kind?.const;
   const own = path.slice(at.entry ?? 0);
+  const [last, tag] = [String(path.at(-1)), p?.kind?.const ?? ''];
+  if (at.kind === 'statuses' && own[0] === 'duration') return WORDS.lasts[String(b.type)];
+  if (at.kind === 'actions' && own.length === 1 && ['target', 'check'].includes(last))
+    return WORDS[last === 'check' ? 'check' : 'act'][tag];
+  const target = at.kind === 'quests' && last === 'target' && tag;
   if (at.kind === 'npcs' && own[0] === 'daily_schedule')
     return own.length === 2 ? WORDS.hour[String(b.title)] : WORDS.case[b.$ref ? 0 : 1];
   return (
@@ -106,6 +120,6 @@ export function rules(at: At, path: Step[], branches: Obj[], value: unknown) {
   const hide = i >= 0 ? fixed(at, path, branches[i]) : [];
   return [
     picker(at, path, branches, value),
-    i >= 0 ? field({ ...at, hide }, path, branches[i], value) : null,
+    i >= 0 && !('const' in branches[i]!) ? field({ ...at, hide }, path, branches[i], value) : null, // the pick has said a constant
   ];
 }

@@ -230,6 +230,22 @@ const rows = Object.entries(read('kernel/ts/play/registry.json') as Record<strin
       .map((op) => [p, op]),
 );
 assert.ok(rows.length > 0);
+// Breaks: a name kept under a text key in an area's one file shown as the key, so new words are written over it; or a box
+// for it while text.json is unread, whose words would be. First here: no case has read text.json yet.
+test("a thing in an area's one file keeps its text key; its words are written under it", async () => {
+  const s = await opened('areas', { statuses: { fed: { name: 'k.fed', kind: 'buff' } } });
+  const at = ['statuses', 'fed', 'name'];
+  const box = () => within(s, at).find((x) => x.props?.onBlur);
+  for (const p of [['statuses'], ['statuses', 'fed']])
+    if (!box()) await s.press(`fold ${s.file}:${JSON.stringify(p)}`);
+  assert.deepEqual([!!box(), within(s, at).map(words).includes('k.fed')], [false, true], 'unread');
+  files.set('text.json', { 'k.fed': 'Well fed' });
+  (load(), await settle(), s.shown(), await settle(), s.shown(), await settle());
+  assert.equal(box()?.props.defaultValue, 'Well fed');
+  assert.deepEqual(await typeIn(s, at, 'Full'), [{ path: ['k.fed'], value: 'Full' }]);
+  files.delete('text.json');
+});
+
 for (const [p, op] of rows) {
   const [kind, f] = p.split('.');
   test(`${p}.book.${op}`, async () => {
@@ -288,9 +304,12 @@ test('each gesture writes the exact value at the exact path', async () => {
   });
   sent();
   const tick = within(s, ['tick_every']);
-  assert.ok(tick.some((x) => words(x) === 'tick_every' && !x.props?.onPress)); // its name
+  assert.ok(
+    tick.some((x) => words(x) === 'Takes effect every (seconds of game time)' && !x.props?.onPress),
+  ); // its name
   assert.ok(tick.some((x) => x.props?.accessibilityLabel === 'tick_every')); // its input
-  assert.ok(within(s, ['duration']).some((x) => words(x) === 'permanent')); // a required constant
+  assert.ok(within(s, ['duration']).some((x) => words(x) === 'Until cured')); // a required constant, said once
+  assert.ok(!within(s, ['duration']).some((x) => words(x) === 'permanent'));
   assert.equal(words(button(s, WORDS.off)), WORDS.off);
   assert.equal(
     words(s.shown().find((x) => x.key === `remove ${s.file}:["resource"]`)),
@@ -306,10 +325,8 @@ test('each gesture writes the exact value at the exact path', async () => {
   files.set('resources.json', { resources: { gold: {} } });
   (load(), await settle(), s.shown(), await settle()); // the sheet reads it again
   assert.deepEqual(await typeIn(s, ['resource'], 'gold'), [{ path: ['resource'], value: 'gold' }]);
-  await edit(s, ['narration'], () => {}); // unfolded
-  assert.deepEqual(await typeIn(s, ['narration', 'applied'], 'k.b'), [
-    { path: ['narration', 'applied'], value: 'k.b' },
-  ]);
+  // stands open; words kept under a text key are written there, the key left as it is
+  assert.deepEqual(await typeIn(s, ['narration', 'applied'], 'b'), [{ path: ['k.a'], value: 'b' }]);
   await s.press(`on ${s.file}:["fear"]`);
   await s.press(`remove ${s.file}:["fear"]`);
   assert.deepEqual(sent(), [

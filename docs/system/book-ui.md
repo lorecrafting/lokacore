@@ -1810,6 +1810,12 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     presentation only, as picks: a switch writes the whole new branch), its raw `steps` and, when `Plays when` does not own all of it, its raw `on`. A Checks row aimed at one of these
     opens Advanced. A pattern (abstract), or one that extends another, is the same page; one with no pages of its own says they are in the cutscene it extends
     and offers no first page, which would replace them all: its raw `steps` under Advanced can. One kept in its area's one file (`areas/<a>.json`) is still the plain form.
+  - **A spell's, a skill's and a status's page, and an action's** (`ability.tsx`, `abilitycaptions.ts`; slice 13). The form, its fields named in plain words, in the
+    order they are made, with what an action does and a status's messages open; words kept under a text key are shown and written there. A spell (an action cast
+    by its word) is a kind of its own in Project; its `New spell` takes the word, letters alone, and makes the action with the fact that says it is learned. Under the
+    fields: `Learned from`, every thing that sets that fact to true (a skill's: every answer that teaches it), or a line that nothing does yet and what can; a status's `Given by` and
+    `Cured by`; each opens there. `Learn it in the playtest` and `Apply to player` are recorded steps of the playtest, or a line says the player has it already. A skill has no such press: only an
+    answer teaches one. Nothing says a word to the player for a spell not yet learned: the game refuses it as any unknown word.
   - **ScenePage.** In Build a `.cut` page is captioned `page P` and edits through the seam's field;
     each line of a many-line page is its own press, as an in-place field's line, and opens and
     saves only that line. The page stays one key: its unconfirmed mark is on every line, and its

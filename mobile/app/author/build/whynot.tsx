@@ -59,7 +59,7 @@ export function whereWords(w: World, ref: string) {
   if ('room' in at) return WORDS.room(nameOf(at.room), scheduledAt(w, ref));
   return at.held === 'player' ? WORDS.player : WORDS.held(nameOf(at.held));
 }
-const cheat = (c: Cheat) => () => void tell(given?.cheat?.(c) ?? '');
+export const cheat = (c: Cheat) => () => void tell(given?.cheat?.(c) ?? '');
 /** To the room the person or item `ref` is in; none while they are in the player's, or in none. */
 export function goThere(w: World, ref: string, key: string) {
   const at = whereIs(w, ref);

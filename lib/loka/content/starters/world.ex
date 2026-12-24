@@ -1,7 +1,7 @@
 defmodule Loka.Content.Starters.World do
   @moduledoc false
-  # The starters that bundle several files: a transport pair and a population with the combat,
-  # death and calendar settings the engine requires of it (Templates.kinds lists them).
+  # The starters that bundle several files: a transport pair and a population with the
+  # combat, death and calendar settings the engine requires of it (Templates.kinds lists them).
   import Loka.Content.Starters.Parts
 
   # A pair of routes between the first room and a new far room, each behind a detail.

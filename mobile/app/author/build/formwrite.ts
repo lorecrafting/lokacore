@@ -210,7 +210,7 @@ export type Block = (
   value: unknown,
   removable: boolean,
 ) => ReactNode;
-const SAME = /^The words for its (name|title|(short )?description)\.$/; // says no more than the field's name
+const SAME = /^The words for its ((display )?name|title|(short )?description)\.$/; // says no more than the field's name
 /** A field's schema description, when it adds to its name: beside its `$ref`, else on the definition it names (an Alias item). */
 export function about(at: At, node: Obj | undefined) {
   const d = node?.description ?? resolve(node, at.defs, at.seen)?.[0].description;

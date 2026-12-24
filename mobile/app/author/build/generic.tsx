@@ -22,6 +22,7 @@ import { cutscene } from './cutscene.tsx';
 import './first.tsx'; // sets known.first
 import { block, field, WORDS } from './form.tsx';
 import { runs, type Block, type Mechanics, type Obj, type Ops, type Write } from './formwrite.ts';
+import { READS } from './abilitycaptions.ts';
 import { afterFields } from './homes.tsx';
 import { fileName, refOf } from './refs.ts';
 import { known } from './known.ts';
@@ -275,9 +276,9 @@ function body(file: string) {
   const g = load(file);
   if (!g) return refusal();
   const doc = g.doc as Obj;
-  const at = atOf(file, g);
-  // a scene: its story first (cutscene.tsx)
-  const scene = g.kind === 'scenes' && cutscene(at, g.root, doc, file);
+  const kept = READS[g.kind] || g.kind === 'areas'; // an area's one file has things of every kind in it
+  const at = { ...atOf(file, g), ...(kept && { words: textWords }) }; // their words, not a text key
+  const scene = g.kind === 'scenes' && cutscene(at, g.root, doc, file); // its story first (cutscene.tsx)
   const key = file.replace(/^.*\//, '').replace(/\.\w+$/, '');
   const drop = !rootFile(file) && foot(key, file, `def:${file}`, referrers(file));
   const rules = afterFields(at, doc, refOf(file, known.files));

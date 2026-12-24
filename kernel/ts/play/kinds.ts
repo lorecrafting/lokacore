@@ -45,7 +45,15 @@ export const GROUPS: [string, Kind[]][] = [
       kind('conditions', 'named condition'), // no New makes one
     ],
   ],
-  ['Actions', [kind('actions', 'action'), kind('skills', 'skill'), kind('emotes', 'emote')]],
+  [
+    'Actions',
+    [
+      kind('actions', 'action'),
+      kind('spell', 'spell', 'spells', 'spell'), // an action cast by a word (things.ts tells them apart)
+      kind('skills', 'skill'),
+      kind('emotes', 'emote'),
+    ],
+  ],
   ['Effects', [kind('statuses', 'status', 'statuses'), kind('bleeds', 'bleed')]],
   ['Facts and topics', [kind('facts', 'fact'), kind('topics', 'topic')]],
   [

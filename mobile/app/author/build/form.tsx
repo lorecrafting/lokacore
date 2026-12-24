@@ -1,4 +1,4 @@
-// size: allow 315, one recursion over a schema: a shape, its fields and its lists
+// size: allow 320, one recursion over a schema: a shape, its fields and its lists
 // The builder's generic schema renderer (design §6.4, slice 2.3): one source file's fields drawn
 // from its kind's schema, each gesture one `/change` op (mapedit.ts `change`). What a node draws as
 // is kernel/ts/play/generic.ts `shapeOf`; the server validates. Labels are placeholders.
@@ -36,7 +36,8 @@ import {
   wrote,
   runs,
 } from './formwrite.ts';
-import { asRule, asSpawn, byUse, caption, singular } from './order.ts';
+import { choice, FLAT, READS } from './abilitycaptions.ts';
+import { asRead, asRule, byUse, caption, singular } from './order.ts';
 import { note } from './note.tsx';
 import { act } from './sheet.tsx';
 
@@ -146,7 +147,8 @@ export function block(
   const [s] = shapeOf(node, value, at.defs, at.seen);
   const { told, name, plain: said } = headed(at, path, s, value);
   const holds = s.as === 'object' || s.as === 'array';
-  const shut = holds && !head && told !== 'then' && folds(at, path); // a sentence never
+  const flat = FLAT[at.kind ?? '']?.includes(path.slice(at.entry ?? 0).join('.'));
+  const shut = holds && !head && !flat && told !== 'then' && folds(at, path); // a sentence never
   const named = shut
     ? act(name, () => toggle(key), opened.has(key), `fold ${key}`)
     : (head ?? <Text style={LABEL}>{name}</Text>);
@@ -184,10 +186,11 @@ function object(from: At, path: Step[], s: Extract<Shape, { as: 'object' }>, val
   const drawn = (k: string) => shown(k) && !at.hide?.includes(id(at, [...path, k])); // At.hide
   const keys = [...new Set([...Object.keys(v), ...Object.keys(s.props)])].filter(drawn);
   const spawn = at.kind === 'populations' && root;
+  const reads = READS[[at.kind, ...path.slice(at.entry ?? 0)].join('.')];
   const inOrder = rule
     ? asRule(keys)
-    : spawn
-      ? asSpawn(keys)
+    : reads
+      ? asRead(reads, keys)
       : byUse(keys, s.props, at.mech?.fields ?? []);
   const cell = (k: string) =>
     (at.claim?.(k) ?? block)(
@@ -257,7 +260,9 @@ function array(at: At, path: Step[], items: Obj, value: unknown, keyed?: true) {
 /** An enum's or a boolean's options, the present one selected. */
 const picks = (at: At, path: Step[], options: unknown[], value: unknown) => (
   <View key={`picks ${id(at, path)}`} style={row}>
-    {options.map((o) => act(String(o), () => set(at, path, o), undefined, String(o), o === value))}
+    {options.map((o) =>
+      act(choice(at.kind, o), () => set(at, path, o), undefined, String(o), o === value),
+    )}
   </View>
 );
 
