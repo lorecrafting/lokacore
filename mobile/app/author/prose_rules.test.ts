@@ -9,6 +9,7 @@ import {
   asSaved,
   bind,
   clicked,
+  wordsIn,
   lost,
   nextPage,
   noFieldNote,
@@ -96,6 +97,15 @@ test('only the gated require reaches the builder', () => {
       "author/panel.tsx: process.env.EXPO_PUBLIC_LOKA_DEV_CARTRIDGE === '1' ? require('./build/Build.tsx') : undefined;",
     ],
   );
+});
+
+// Breaks (review of loka-mgcff.4): the pencil Build draws in a line read as its words, so Alt-click finds no key and asks
+// for a line no file has; or a click on the pencil itself asking for nothing.
+test("a drawn line's words are its own, not its pencil's", () => {
+  const line = { textContent: '✎A low inn.', parentElement: null } as never;
+  assert.equal(wordsIn(line), 'A low inn.');
+  assert.equal(wordsIn({ textContent: '✎', parentElement: line } as never), 'A low inn.');
+  assert.equal(wordsIn({ textContent: 'A loaf.', parentElement: line } as never), 'A loaf.');
 });
 
 // Breaks: a click on a title cap() drew selects nothing (exact words only); Alt-click opens the

@@ -123,11 +123,12 @@ function show(next: Builder, id: string) {
 }
 /** No sheet is open: only the page, or the page and a place beside it. */
 const bare = () => (builder.sheets ?? []).every((id) => wideNow && PLACES.includes(id));
-/** Close (a phone's): every sheet, back to the page, the focus where it was before the first opened. */
+/** Close: every sheet, back to the page, the focus where it was before the first opened. */
 function close() {
+  const [foot] = builder.sheets ?? [];
   set(cleared(builder));
   redrawStrip();
-  refocus();
+  refocus(foot);
 }
 /** Back: closes the top sheet (or `id`), or shows its kind's step back; the last returns the focus. */
 function back(id?: string) {
@@ -267,14 +268,18 @@ function newsLine(style?: object) {
   ];
   return builder.on || told.some(Boolean) ? news(style, ...told) : null;
 }
-/** The strip at `size.touch`: Build, Add and, when wide, the news; then Project, Map and Checks; Undo at the right end. */
+const undoes = () =>
+  undo || !notBack
+    ? undoing(undo && WORDS.undo(undo), () => void putBack(undo!))
+    : undoing(WORDS.source, openBack);
+const aside = () => [newsLine(BESIDE), undoes()];
+/** The strip at `size.touch`: Build and Add; when wide the news and Undo, then Project, Map and Checks at the right end, so
+ * nothing that comes or goes moves them; on a phone Undo is last. */
 const bar = (wide: boolean, ids: string[], flip: () => void) => (
   <View style={wide ? WIDEBAR : BAR}>
-    {over(wide, buildSwitch(builder.on, flip), builder.on && add(), wide && newsLine(BESIDE))}
+    {over(wide, buildSwitch(builder.on, flip), builder.on && add(), wide && aside())}
     {builder.on && tabs(ids)}
-    {undo || !notBack
-      ? undoing(undo && WORDS.undo(undo), () => void putBack(undo!))
-      : undoing(WORDS.source, openBack)}
+    {!wide && undoes()}
   </View>
 );
 /** Build's chrome round the Book, `children`: the strip, the news, the page and its pane. */

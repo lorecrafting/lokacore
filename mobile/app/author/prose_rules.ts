@@ -52,6 +52,14 @@ export function drawnWords(seen: Map<string, string>, t: string) {
   return found.length === 1 && seen.get(found[0]) ? found[0] : undefined;
 }
 
+/** Build's pencil, drawn at the start of a line that can be changed (build/field.tsx). */
+export const PEN = '✎';
+/** The words element `el` draws, its pencil apart; for a pencil itself, its line's. */
+export const wordsIn = (el: Pick<Element, 'textContent' | 'parentElement'>): string =>
+  el.textContent === PEN && el.parentElement
+    ? wordsIn(el.parentElement)
+    : (el.textContent ?? '').replace(PEN, '');
+
 /** A clicked line's key, and the words Alt-click opens: the file's, else the drawn text. */
 export function clicked(seen: Map<string, string>, said: Map<string, string>, text: string) {
   const w = drawnWords(seen, text);

@@ -10,7 +10,7 @@ import { plain } from '../../book/model.ts';
 import { ungapped } from '../../book/Text.tsx';
 import { type } from '../../book/tokens.ts';
 import type { api } from './page.ts';
-import { asSaved, noFieldNote, paragraphed, saving, unwritten } from '../prose_rules.ts';
+import { asSaved, noFieldNote, paragraphed, saving, unwritten, PEN } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { BESIDE, BLANK, CAPTION, CHOICE, FIELD, MARKED, NOTE, WORDS, GROWS } from './fieldstyle.ts';
 import { EDITS, flat, keyOf, keysOf, LABEL, nameKey, partOf } from './linekey.ts';
@@ -154,7 +154,7 @@ function editable(h: Hooks, p: Props, key: string, shown: string, blank: boolean
 }
 const pencil = () => (
   <Text key="pen" aria-hidden style={BESIDE}>
-    ✎
+    {PEN}
   </Text>
 );
 const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();

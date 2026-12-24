@@ -13,6 +13,7 @@ import { ownLine } from './field.tsx';
 import { behind } from './behind.tsx';
 import { openIn, opened, opens, turn } from './one.ts';
 import { nameOf } from './refs.ts';
+import { tagged } from '../prose_rules.ts';
 import { find, held, known } from './known.ts';
 import { pen } from './room.tsx';
 import { addTo, refusal, row, type Template } from './roomedit.tsx';
@@ -197,12 +198,14 @@ function adds(room: string) {
   ]);
 }
 
-/** Opens the thing here whose room line is `key`; the line's words, none when it is no one's here. */
+const roomPages = new Set<unknown>(); // the room's page as drawn: none while another page stands in its place
+/** Opens the thing here whose room line is `key`; the line's words, none when it is no one's here or the room's page is
+ * not the one drawn. */
 export function reveal(key: string) {
   const [room, here] = [known.here(), given?.game?.view().view?.entities ?? []];
   const at = here.find((e) => roomLine(e.id)?.key === key);
   const it = at && madeFrom(at.id);
-  if (!room || !it) return undefined;
+  if (!room || !it || !roomPages.size) return undefined;
   if (openIn(room) !== it) opens(`${room}:${it}`);
   return roomLine(at.id)!.words;
 }
@@ -242,8 +245,12 @@ export function under(ids?: string[]): ReactNode {
   globalThis.sessionStorage?.setItem(ON, '');
   held(); // read before Add opens: its templates come with it
   const r = find(room);
+  let page: unknown;
   return (
-    <View {...HERE}>
+    <View
+      {...HERE}
+      ref={(n: unknown) => void (n ? roomPages.add((page = n)) : roomPages.delete(page))}
+    >
       {it && !at && it()}
       {kind === 'add' && adds(room)}
       {behind(room, r, () => (
@@ -282,7 +289,7 @@ export function onItsPage(id: string): ReactNode {
 export function itsTitle(shown: string) {
   const view = given?.game?.view().view;
   const keys = (view && !view.choice ? things(view) : []) // a talk waiting has its own line there (talk.tsx)
-    .filter((t) => cap(said(t.name)) === cap(shown) && madeFrom(t.id))
+    .filter((t) => cap(tagged(t.name, said(t.name))) === cap(shown) && madeFrom(t.id))
     .map((t) => t.name);
   return new Set(keys).size === 1 ? keys[0] : undefined;
 }

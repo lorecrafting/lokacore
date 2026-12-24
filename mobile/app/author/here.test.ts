@@ -27,6 +27,7 @@ const store = await import('./build/given.ts'); // `given` is swapped by `give`
 const { give } = store;
 const { partsOf } = await import('./build/parts.ts');
 const { addWith } = await import('./build/add.tsx');
+const { tagged } = await import('./prose_rules.ts');
 
 const at = (kind: string, key: string) => ({
   cartridge_id: 's',
@@ -267,6 +268,9 @@ test("a page titled by a thing's name has the name's key, unless a talk waits or
     assert.equal(itsTitle('A bird'), undefined);
     show([hen], { prompt: {} });
     assert.equal(itsTitle('A bird'), undefined);
+    at.text = () => '~'; // both still to write: the Book tells them apart by marks no one sees
+    show([hen, cup]);
+    assert.equal(itsTitle(tagged('item.cup.short', '~')), 'item.cup.short');
   } finally {
     at.view = view;
   }

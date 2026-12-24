@@ -1129,7 +1129,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       middle of the window, as wide as in play, so Build turns none of its lines. A pane comes at its right only when one is asked
       for, and the same tab, or `‹ Page`, shuts it. From 1440 it stands in the page's margin and opening it moves nothing; below that the
       page gives way to it. The pane is not modal and the page stays playable, links and walk keys included. On the strip, Build,
-      `Add` and the news stand at the left, the tabs and Undo at the right. A tab pressed keeps the focus.
+      `Add`, the news and Undo stand at the left, the tabs at the right end, where nothing that comes or goes moves them. A tab pressed keeps the focus.
     - **On a phone** (below `WIDE`) the page is alone, and a place or a sheet covers it whole, modal, under the strip. It
       slides up, and its title takes the focus without scrolling the window; under reduced motion it cuts in; closing never animates. Pressing the chosen tab, once at its
       place, closes it.

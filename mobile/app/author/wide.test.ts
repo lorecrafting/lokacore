@@ -204,6 +204,12 @@ test('beside the page the focus is never left on something gone', async () => {
   open('add');
   back();
   assert.deepEqual(at.splice(0), ['Map']);
+  active(thing('Edit on the map', false));
+  open('add');
+  open('play');
+  press(drawn(), 'Close'); // every sheet, what opened the first gone too
+  assert.deepEqual(at.splice(0), ['Map']);
+  open('map');
   active(thing('More…', false)); // of Add, gone as Project opens
   open('contents');
   await settle();

@@ -68,7 +68,7 @@ const HALF = {
   gap: space.md,
   paddingRight: space.page,
 } as const; // mutate-skip: layout
-/** Undo's own place at the strip's right end, kept while there is nothing to undo; ink, as it can be pressed now.
+/** Undo's own place, kept while there is nothing to undo; ink, as it can be pressed now.
  * After a refused Undo, Open source stands there. */
 export const undoing = (label: string | undefined, press: () => void) => (
   <View key="undo" style={{ marginLeft: 'auto', flexShrink: 1, minWidth: size.touch }}>

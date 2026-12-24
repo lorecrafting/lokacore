@@ -26,6 +26,7 @@ Object.assign(globalThis, {
 });
 const build = await import('./build/Build.tsx');
 const { go, line, ownLine, shut } = await import('./build/field.tsx');
+const { under } = await import('./build/here.tsx');
 const { known } = await import('./build/known.ts');
 const { openIn } = await import('./build/one.ts');
 const { strip } = await import('./build/source.ts');
@@ -40,7 +41,7 @@ const api = async (path: string, body?: object, world?: string): Promise<[number
   if (/^\/(line|edit)/.test(path)) assert.equal(world, 'farm');
   if (path.startsWith('/line')) asked.push(new URLSearchParams(path.slice(6)).get('words')!);
   if (path === '/story') return [200, { map: [] }];
-  if (path === '/todo') return [200, []];
+  if (['/todo', '/templates'].includes(path)) return [200, []];
   if (path === '/hold') return [200, null];
   if (path === '/edit') edits.push(body);
   return answers.shift()!;
@@ -149,6 +150,10 @@ test("a room line's row opens it where it stands", async () => {
     canon: () => ({ npcs: { 'c@1:npc/thief': { name: NAME, room_line: ROOM } } }),
     here: () => 'loft',
   } as never);
+  answers = [[200, {}]];
+  assert.equal(go(ROOM), false, 'another page is drawn over the room');
+  const page = nodes(under()).find((n: any) => n.props?.ref).props.ref;
+  page({});
   answers = [[200, at(WORDS)]];
   assert.equal(go(ROOM), true, 'its source was asked for');
   assert.equal(openIn('loft'), 'npc:thief', 'its sentence stands open');
@@ -159,6 +164,7 @@ test("a room line's row opens it where it stands", async () => {
   answers = [[200, {}]];
   assert.equal(go('npc.elsewhere.room'), false);
   await tick();
+  page(null);
   known.here = was;
 });
 

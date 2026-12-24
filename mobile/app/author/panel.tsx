@@ -19,7 +19,7 @@ import {
 import { sendCheat, type Cheat } from './cheat.ts';
 import { factRows, roomKey, shown, type Canon } from './shown.ts';
 import { worded } from '../book/words.ts';
-import { bind, clicked, lost, nextPage } from './prose_rules.ts';
+import { bind, clicked, lost, nextPage, wordsIn } from './prose_rules.ts';
 
 export { frozenClock } from './place.ts';
 
@@ -186,7 +186,7 @@ const stateOf = (game: Opened) => ({
   lost: [...lost].map(([words, keys]) => ({
     words,
     keys: [...keys],
-    onPage: [...document.querySelectorAll('[dir="auto"]')].some((el) => el.textContent === words),
+    onPage: [...document.querySelectorAll('[dir="auto"]')].some((el) => wordsIn(el) === words),
   })),
   hash: chapter.sha256,
   title: canon().manifest.title,
@@ -198,7 +198,7 @@ const stateOf = (game: Opened) => ({
 });
 // Alt-click (Option-click) on a Book line opens its source in the owner's editor (build/source.ts).
 const onClick = (e: MouseEvent) => {
-  build?.altClick(e, clicked(seen, said, (e.target as HTMLElement).textContent ?? ''));
+  build?.altClick(e, clicked(seen, said, wordsIn(e.target as HTMLElement)));
 };
 // Through `played`, so an accepted cheat is a recorded step `bin/loka check` replays.
 const askCheat = (game: Opened, cheat: Cheat) =>
