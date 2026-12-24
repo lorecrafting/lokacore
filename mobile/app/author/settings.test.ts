@@ -123,6 +123,16 @@ test('each part shows its own fields, one part at a time', async () => {
   assert.deepEqual(rest.sort(), ['construction', 'identity'], 'a new one needs its part');
 });
 
+// Breaks: a Checks row's field the file has not, so drawn in no box, holding its part against every press of another.
+test('a part can be left for another while a missing field is pointed at', async () => {
+  const s = await page(CART);
+  aimAt('cartridge.json', ['world', 'death']);
+  const tab = () => s.drawn().find((n) => n?.props?.accessibilityState?.selected);
+  assert.equal(words(tab()), 'Combat and death');
+  await s.press('Movement');
+  assert.equal(words(tab()), 'Movement');
+});
+
 // Breaks: a Checks row's field in a part that stays shut, or the tab's name opening another.
 test('a part opens for the field a Checks row points at, and from Project', async () => {
   const s = await page(CART);

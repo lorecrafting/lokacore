@@ -5,7 +5,7 @@ import type { Shape } from '../../../../kernel/ts/play/generic.ts';
 import { shapeOf } from '../../../../kernel/ts/play/generic.ts';
 import { space } from '../../book/tokens.ts';
 import { field } from './form.tsx'; // a cycle: read at render time only
-import { aim, opened, type At, type Obj, type Ops } from './formwrite.ts';
+import { aim, opened, unaim, type At, type Obj, type Ops } from './formwrite.ts';
 import { known } from './known.ts';
 import { row } from './roomedit.tsx';
 import { act, tabbed } from './sheet.tsx';
@@ -24,8 +24,9 @@ const PARTS: [name: string, own: string[], world: string[]][] = [
 const STATS: [name: string, file: string][] = [['Pools', 'resources.json'], ['Attributes', 'attributes.json']]; // prettier-ignore
 export const NAMES = PARTS.map(([name]) => name);
 const keyOf = (name: string) => `settings ${name}`; // in the sheet's open set, so a reload keeps it
-/** Shows part `name`, and no other. */
-export function show(name: string) {
+/** Picks part `name`: a field a Checks row still points at, which may have no box, no longer says which part shows. */
+export const show = (name: string) => (unaim(aim.key), turnTo(name));
+function turnTo(name: string) {
   for (const n of NAMES) opened.delete(keyOf(n));
   opened.add(keyOf(name));
 }
@@ -57,7 +58,7 @@ const worldly = (world: Obj | undefined) => (o: Ops) => {
 /** cartridge.json's page: its parts' names, then one's fields. `read` reads a root file's doc. */
 export function settings(at: At, root: Obj, doc: Obj, read: (file: string) => unknown) {
   if (aim.due && aim.key.startsWith(`${FILE}:`))
-    show(partOf(JSON.parse(aim.key.slice(FILE.length + 1)))); // a Checks row's field
+    turnTo(partOf(JSON.parse(aim.key.slice(FILE.length + 1)))); // a Checks row's field
   const [s] = shapeOf(root, doc, at.defs, at.seen);
   if (s.as !== 'object') return field(at, [], root, doc);
   const world = (doc.world ?? {}) as Obj;
