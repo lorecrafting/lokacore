@@ -40,9 +40,10 @@ test('Build on, its strip and a sheet add no serious or critical axe violation',
     found.push(...seen.map((v) => `${width}: ${v}`));
     await p.close();
   }
-  // Known, open: the room's look button nests one (Book side, for the designer; loka-hcnlh.96).
+  // Known, open: the room's look button nests one (Book side, for the designer; loka-hcnlh.96), and each line that
+  // Build writes in place nests its links: here the description, Hob's line, the loaf's and the waterskin's (loka-mgcff.12).
   // A new violation, or one more node, fails.
-  const known = ['nested-interactive ×2'];
+  const known = ['nested-interactive ×5'];
   assert.deepEqual(
     found,
     [390, 1280].flatMap((w) => known.map((v) => `${w}: ${v}`)),

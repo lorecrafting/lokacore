@@ -1,7 +1,7 @@
 // Build's room line lookup (F5.3), apart from the page.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { give, roomLine, type Game } from './build/given.ts';
+import { give, needed, roomLine, type Game } from './build/given.ts';
 
 // Breaks: a carried rope given the line of the rope that lies in the room, both drawn in the same words; a room line
 // for a thing that has none, or for one the story lists no id of (a spawned one).
@@ -24,4 +24,18 @@ test("a thing's room line is found by the thing, not its name", () => {
     ['e1', 'e2', 'e3', 'e9'].map((id) => roomLine(id)?.words),
     ['npc.goblin.room words', 'item.rope.room words', undefined, undefined],
   );
+});
+
+// Breaks (loka-a3juf): the Checks tab counting a line a room does without; or leaving out a name or a look beside it, or
+// everything when no game is up yet.
+test('a blank line in a room is nothing to check; a blank name is', () => {
+  const heard = {
+    placeholders: { 'npc.hob.room': 'a:1', 'npc.hob.night': 'a:2', 'npc.hob.name': 'a:3' },
+  };
+  const room_line_variants = [{ description: 'npc.hob.night' }];
+  const hob = { name: 'npc.hob.name', room_line: 'npc.hob.room', room_line_variants };
+  give({ canon: () => ({ npcs: { 'c@1:npc/hob': hob } }) } as never);
+  assert.deepEqual(needed(heard).placeholders, { 'npc.hob.name': 'a:3' });
+  give({ canon: () => undefined } as never);
+  assert.deepEqual(needed(heard), heard);
 });

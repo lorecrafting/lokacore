@@ -24,7 +24,7 @@ export const aroundMap = (map: ReactNode) => authorSeam.ways?.(map);
  * above. */
 export const besideList = (ids: string[]) => authorSeam.beside?.(ids);
 export const underList = (ids?: string[]) => authorSeam.under?.(ids);
-/** What the builder draws at the end of item `id`'s own page; as above. */
+/** What the builder draws at the end of a person's or an item's own page; as above. */
 export const underThing = (id: string) => authorSeam.thing?.(id);
 /** The item whose page was open when the builder's own write reloaded the game; none in play and in a release. */
 export const reopened = () => authorSeam.reopen?.();

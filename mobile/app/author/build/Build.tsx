@@ -23,6 +23,7 @@ import {
   toggled,
   type Builder,
 } from './build.ts';
+import { needed } from './given.ts';
 import { known } from './known.ts';
 import { story, titleOf } from './room.tsx';
 import { ways } from './ways.tsx';
@@ -227,7 +228,7 @@ const openBack = () => void api!('/open', { key: notBack!.key, words: notBack!.w
 /** Checks, titled with each kind's count: each row goes to its line; one on this page closes the
  * sheets to show its field, unless wide (the pane covers no page). */
 sheets.checks = {
-  title: () => badge(heard, strip.drawn, notSaved()),
+  title: () => badge(needed(heard), strip.drawn, notSaved()),
   body: () =>
     checked(heard, api!, () => !wideNow && set({ ...builder, sheets: undefined }), redrawStrip),
 };
@@ -238,7 +239,7 @@ Object.assign(TABS, { contents: CONTENTS.contents, map: MAP.map, checks: count({
 const tabs = (ids: string[]) =>
   PLACES.map((id) => {
     const unsaved = id === 'checks' && !!notSaved();
-    const label = id === 'checks' ? count(heard, notSaved()) : TABS[id]!;
+    const label = id === 'checks' ? count(needed(heard), notSaved()) : TABS[id]!;
     const press = () => (ids.length > 1 || ids[0] !== id ? open(id) : back(id));
     const weight = unsaved ? 'alarm' : 'tab';
     const tab = act(label, press, undefined, id, ids[0] === id, undefined, weight);

@@ -11,6 +11,7 @@ their summaries are in [this index at `15c7d41b`](https://github.com/lorecraftin
 What each rule in force says: [owner-rules.md](../system/owner-rules.md). A new record adds one
 dated line below, newest first.
 
+- 2026-12-24 [Owner decision: a person's and a thing's own line in the room](owner-decision-room-lines-2026-12-24.md): each written room line stands alone, its name the link; the rest are gathered in one sentence; a blank line is allowed
 - 2026-12-24 [PM decision on owner delegation: no one attacks a player who is away](pm-decision-no-attack-while-away-2026-12-24.md): a character who walks in while the app is closed starts no fight; one already open runs on
 - 2026-12-22 [Owner decision: Build's redesign, its open questions and its words](owner-decision-build-redesign-answers-2026-12-22.md): direction A; plain tool words in Build's labels; schedule, spawns and day forecast before the Project panel; the half-finished rename and the area-splitting script are deleted.
 - 2026-12-21 [Owner decision: fit the harness to Opus 5.6](owner-decision-harness-opus-5-6-2026-12-21.md): scheduled retros, COST notes, return word caps and four finished one-time rules removed; both reviews kept on the evidence; no comment-deleting sweep

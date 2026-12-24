@@ -1111,7 +1111,8 @@ build. The author tools below are reachable only in that bundle (a production ex
   owns them with word counts of what is written; Build's Checks lists each file still holding one,
   with its count. A release compile refuses a cartridge with placeholders
   unless `--allow-placeholders` is given: one `placeholder_text` per key, at the source file and
-  line that wrote it (the scene or JSON file of an inline word, else `text.json`). Only a line that
+  line that wrote it (the scene or JSON file of an inline word, else `text.json`). An NPC's or item's
+  `room_line` (or a variant's) may stay `~`: the room then only says it is here, and neither list names it. Only a line that
   trims to `~` alone holds a place: a line that begins `~` and has words after it (`~See the
   quarry`) is prose, ships as written, and draws one `placeholder_tilde` warning naming its file
   and line, so a stray `~` is seen before release and a writer's words are never rewritten.
@@ -1500,7 +1501,7 @@ An action may declare `reason`, a catalog key (`UNRESOLVED_REFERENCE` at `action
 
 ## Entity variant declarations
 
-[Entity variants](mechanics.md#entity-description-variants-toolbox-row-w6) are optional `TextVariants` lists on an NPC or an item (`name_variants`, `description_variants`; an item's `room_line_variants` are older; an NPC declaring `room_line_variants` is UNKNOWN_FIELD), each 1 to 16 `DescriptionVariant` whose text keys and touch links are checked as their base field's (a room-line variant links its own entity); a `name_variants` entry (`NameVariants`) may add `words`, shaped and checked as the entity's own `words` (each key in the text catalog). A policy may use `status_active {subject: "target", status}` (owner status@1) and `npc_present {npc}` (owner target_resolution@1); `status` and `npc` take short keys, expanded through `Loka.Content.LeafRefs` (an NPC's variants by `lib/loka/content/npc_fields.ex`), and an unresolved one is UNRESOLVED_REFERENCE at that member. Sampler: `cartridges/variants_sampler`.
+[Entity variants](mechanics.md#entity-description-variants-toolbox-row-w6) are optional `TextVariants` lists on an NPC or an item (`name_variants`, `description_variants`, `room_line_variants`), each 1 to 16 `DescriptionVariant` whose text keys and touch links are checked as their base field's (a room-line variant links its own entity); a `name_variants` entry (`NameVariants`) may add `words`, shaped and checked as the entity's own `words` (each key in the text catalog). A policy may use `status_active {subject: "target", status}` (owner status@1) and `npc_present {npc}` (owner target_resolution@1); `status` and `npc` take short keys, expanded through `Loka.Content.LeafRefs` (an NPC's variants by `lib/loka/content/npc_fields.ex`), and an unresolved one is UNRESOLVED_REFERENCE at that member. Sampler: `cartridges/variants_sampler`.
 
 ## Name word declarations
 

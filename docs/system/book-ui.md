@@ -103,8 +103,12 @@ draws nothing on World. The selected room-description variant itself must omit
 concealed fixture or exit text until the game reveals it; the Book cannot hide
 an authored phrase after receiving it.
 
-Below the description, present players and NPCs form one sentence and loose room items
-a second, NPCs first (owner, mvl9864n2qi8, mvl9q99wzm29): names joined with a serial
+Below the description stand the people here, then the loose items. Whoever has a line of their own (`EntityView.room_line`,
+[mechanics](mechanics.md#entity-description-variants-toolbox-row-w6)) stands on it, one line each and close together, its
+name the link: "Hob wipes the bar." ([owner, 2026-12-24](../decisions/owner-decision-room-lines-2026-12-24.md)). A line's `[words]` open the thing, `[words]` followed by `(key)` that detail
+where the room has it; a line with neither is pressed whole. A line is not drawn while it is blank (`~`), while another of its
+kind is here, or while another thing here has the same line. The rest of each group follow as one sentence
+(owner, mvl9864n2qi8, mvl9q99wzm29): names joined with a serial
 comma and "and" before the last, the first name capitalised, ending "are here." ("A and B
 are here."; "A is here." for one), for example "Aldous, Bess, and the cook are here." With cartridge name words a person shows its bare name, one shared 'the' per run of adjacent definite
 names, written again after a proper name ('The carpenter, Aldous, and the cook are here.') ('Aldous, Bess, the carpenter, chandler, and cook are here.'; owner 2026-10-23);
@@ -1215,7 +1219,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **People and things in place** (`here.tsx`, `one.ts`; [the open page](../design/build-open-page.md#what-opens-where),
     slice 4; loka-mgcff.4). In Build each of the page's people and items sentences that names something the story defines (another player is not) has a
     pencil in the margin, `Edit who is here` or `Edit the items here`. A press opens, under the sentence, what the room says of each thing it
-    names (`Words in the room`, written in place; none where the thing has none), and of several, each one's name to press. A thing stands open under the
+    names (`Words in the room`, written in place: a line written there is that thing's own from then on), and of several, each one's name to press. A thing stands open under the
     sentence that names it, or over `Behind this page` when the page does not name it (just made, or hidden now); a sentence that names one thing opens it at once; a second press or `Close` shuts it. A Checks row of a room line opens the sentence it stands under. One thing is open on the page at a time, a side of the ways out counted, and it stays
     open over the reload its own edit brings. It shows the refusal line, the file's `Name` and `description` fields
     (loka-hcnlh.133), then a line for each part the thing has, with how many it holds (`Placement: <where>`,
@@ -1592,7 +1596,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - Labels here are placeholder words, the owner's to replace.
 - **Build: ghost lines and Preview as…** (slice 2.5, [builder mode §4.5](../rnd/in-game-builder-mode-2026-11-19.md)).
   Looks: [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
-  - **Ghost lines** (Build only; with room lines below, Build's exceptions to the
+  - **Ghost lines** (Build only, Build's exception to the
     [room page anatomy](#room-page-anatomy)). Behind the page, each person, item, detail action or way into a dialogue
     that this room holds and the page does not show is one line: `<words> · <reason>`, the reason
     `hidden until …`, `not here now`, `too dark to see` or `here, but not seen` for who is in the
@@ -1621,10 +1625,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       pool, a door).
     - A person or item on a ghost line first says where it is: `in <room>`, `<name> has it`, `the player has it`, `dead`,
       or `not in the world now`, with `Go there`.
-  - **Room lines** (Build only, audit F5.3, [PM ruling](../decisions/pm-decision-owner-delegated-2026-12-10.md);
-    the Book never draws a room line outside Build). The sentence that names people or items stays whole; what the room says of each
-    thing in it stands under it once its pencil is pressed (People and things in place), in the sentence's order. An unwritten one reads as
-    Build's other unwritten lines (never `~`).
+  - **Room lines** ([owner, 2026-12-24](../decisions/owner-decision-room-lines-2026-12-24.md)). A line of one's own is a line of the page, with its own pencil, written where it
+    stands. One that is not on the page (blank, or its thing gathered now) stands under the sentence that names the thing once that
+    sentence's pencil is pressed (People and things in place), and reads as Build's other unwritten lines (never `~`). A blank one is
+    not in Checks. The rest of a person who stands on a line is at the end of their own page: a line for each part, then `Add…`.
   - **Other descriptions** (loka-hcnlh.184.34). Behind the page. Two or more not in force are one line, `N other descriptions`, which opens to each one's; one alone is
     drawn at once. Each has its words, cut to one line, whose press opens the room's own page; under them its reason, `only when: …` (the
     condition in [the sentence](#author-mode-dev-only)'s words), never cut, whose press opens *why*; and `Preview as` beside them.

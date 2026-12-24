@@ -1,4 +1,4 @@
-// size: allow 618, containment and carrying behavior share the same minimal custody fixture
+// size: allow 620, containment and carrying behavior share the same minimal custody fixture
 // Containment: take, drop, give, has_item, items and NPCs in the world, target resolution and
 // examine over them (R5 S4; 21 §7, §8; 03 §23; 04 §5.3). The world is built from the items
 // known answer (protocol/fixtures/containers_cartridge_items_hash.json). Ids and the state hash are
@@ -84,6 +84,7 @@ test('a fresh world mints NPCs then items after the details and places each', ()
       id: BRAM,
       name: 'npc.bram.short',
       description: 'npc.bram.description',
+      room_line: 'npc.bram.room',
       kind: 'npc',
       actions: [],
     },
@@ -91,6 +92,7 @@ test('a fresh world mints NPCs then items after the details and places each', ()
       id: SATCHEL,
       name: 'item.satchel.short',
       description: 'item.satchel.description',
+      room_line: 'item.satchel.room',
       kind: 'item',
       actions: [verb('take', 'room_contents')],
       contents: [{ ...OIL_VIEW, actions: [verb('take', 'room_contents')] }],

@@ -529,7 +529,7 @@ defmodule Loka.ContentStartersTest do
     assert out =~ Path.join(dir, "npcs/thera.json") <> "\n"
 
     assert out =~ "Still to write:\n"
-    assert out =~ "\nnpcs/thera.json (0 words written)\n  description\n  name\n  room_line\n"
+    assert out =~ "\nnpcs/thera.json (0 words written)\n  description\n  name\n"
 
     assert String.ends_with?(
              out,

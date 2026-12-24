@@ -144,7 +144,7 @@ export function room(cartridge: Cartridge, world: World, brief = false): string 
     text(describeEntity(world, world.character, id, field));
   const lines = view.entities.map(({ id }) => {
     const [line, name] = [said(id, 'room_line'), said(id, 'short')];
-    return `${blank(line) ? `${capital(name)} is here.` : line}\n`;
+    return `${blank(line) && !blank(name) ? `${capital(name)} is here.` : line}\n`;
   });
   const mark = (e: (typeof view.exits)[number]) => ('reason' in e && BARRED[e.reason.code]) || '';
   const exits = view.exits.map((e) => `${e.direction}${mark(e)}`).join(', ') || 'none';
