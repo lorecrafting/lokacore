@@ -141,8 +141,8 @@ test('a pack fights back against a spell', () => {
     };
     c.facts[`${prefix}:fact/ward_taught`].value_type.default = true;
   }, home);
-  const cast = act(w, { type: 'cast', word: 'flamma', target_id: h2 });
-  assert.equal(level(cast.world, h2, resourceRef(cast.world, 'hp')), 6);
-  assert.deepEqual([cast.row?.npc_id, cast.row?.active_ids], [h2, here(cast.world, home)]);
+  const cast = act(w, { type: 'cast', word: 'flamma', target_id: h1 }); // not the first in order: the round is against it
+  assert.equal(level(cast.world, h1, resourceRef(cast.world, 'hp')), 6);
+  assert.deepEqual([cast.row?.npc_id, cast.row?.active_ids], [h1, here(cast.world, home)]);
   assert.ok(cast.said.includes('combat.goblin_joined'));
 });

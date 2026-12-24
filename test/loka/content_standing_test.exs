@@ -10,7 +10,7 @@ defmodule Loka.ContentStandingTest do
 
   # Breaks (toolbox rows 15 and G11): the
   # compiler accepts a fact.adjust of a non-int fact, an engage line on an NPC without an attack, a
-  # refuse line naming no text or on a never-hostile NPC, a disposition on a spawn template, or a
+  # refuse line naming no text or on a never-hostile NPC, or a
   # friendly discount without a friendly disposition or (schema) with a skill too; or leaves a
   # fact.adjust's npc short reference unexpanded (the loader would reject the artifact).
   test "rows 15 and G11 need an int fact, an engage only with an attack, a friendly NPC" do
@@ -55,6 +55,33 @@ defmodule Loka.ContentStandingTest do
 
     assert hd(c["reactions"]["standing_sampler@0.0.1:reaction/gift_apple"]["steps"])["npc"] ==
              @maud
+  end
+
+  # Breaks (loka-hcnlh.184.39): a spawn template refused a disposition again, which Build offers on one.
+  test "a spawn's creatures may be hostile, and attack where they arrive" do
+    dir = Loka.ContentSource.copy("cartridges/encounter_sampler")
+
+    disposition = %{
+      "hostile" => %{"op" => "all", "items" => []},
+      "engage" => "npc.bandit.room",
+      "attacks_on_arrival" => true
+    }
+
+    manifest = fn c ->
+      c
+      |> put_in(["requires", "kernel_api", "at_least"], "1.163")
+      |> put_in(["requires", "capabilities", "policy"], 1)
+    end
+
+    changes = [
+      {"cartridge.json", manifest},
+      {"npcs/bandit.json", &Map.put(&1, "disposition", disposition)}
+    ]
+
+    assert {:ok, artifact, _} = Loka.ContentSource.compile(dir, changes)
+    npcs = JSON.decode!(artifact)["cartridge"]["npcs"]
+    bandit = Enum.find_value(npcs, fn {ref, n} -> String.ends_with?(ref, "/bandit") && n end)
+    assert %{"spawn_template" => true, "disposition" => %{"attacks_on_arrival" => true}} = bandit
   end
 
   # Breaks (PM ruling on loka-kgd.54): a hostile-capable NPC speaking a dialogue that receives (so

@@ -191,8 +191,8 @@ function hostileAt(
 }
 
 const NONE = { ops: [] as DeltaOp[], narration: [] as Text[] };
-/** `npc`'s encounter with `actor`'s body in its room, its pack beside it but for those `out`, the first round an interval after `from`
- * (row 29b, loka-kgd.101: a spell's hit, from the cast's end); none for an NPC without a round job. */
+/** `npc`'s encounter with `actor`'s body in its room, its pack beside it but for those `out`, the first round an
+ * interval after `from` (row 29b, loka-kgd.101: a spell's hit, from the cast's end); none for an NPC without a round job. */
 export function opened(
   world: World,
   actor: CharacterId,
