@@ -34,6 +34,17 @@ export function attackable(world: World, actor: CharacterId, id: EntityId) {
   return npc?.kind === 'npc' && !!npc.attack && !npc.unattackable && !ally(world, actor, id);
 }
 
+/** Whether `id` is one of a pack a bell keeps off (population/shared.ts `suppress`): it fights no one. */
+export function keptOff(world: World, id: EntityId) {
+  const origin = world.state.created?.[id]?.origin;
+  return (
+    origin?.kind === 'spawned' &&
+    origin.role === 'hunter' &&
+    !!world.populationSpecs[key(origin.by)]?.plan.pack &&
+    suppressed(world, origin.by)
+  );
+}
+
 export function attackRefused(world: World, actor: CharacterId, target: EntityId) {
   const body = bodyOf(world, actor);
   if (!body) return 'not_found' as const;
@@ -52,14 +63,7 @@ export function attackRefused(world: World, actor: CharacterId, target: EntityId
       cause: 'sanctuary',
       message: { key: 'combat.sanctuary' as TextKey },
     } as const;
-  const origin = world.state.created?.[target]?.origin;
-  if (
-    origin?.kind === 'spawned' &&
-    origin.role === 'hunter' &&
-    world.populationSpecs[key(origin.by)]?.plan.pack &&
-    suppressed(world, origin.by)
-  )
-    return 'invalid_state' as const;
+  if (keptOff(world, target)) return 'invalid_state' as const;
   if (
     !living(world, body) ||
     !living(world, target) ||

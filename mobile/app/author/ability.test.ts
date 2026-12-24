@@ -82,6 +82,7 @@ const files = {
   [R('skill', 'axes')]: 'skills/axes.json',
   [R('item', 'pie')]: 'items/pie.json',
   [R('item', 'tart')]: 'items/tart.json',
+  [R('item', 'hut')]: 'items/hut.json',
   [R('reaction', 'forget')]: 'reactions/forget.json',
   [R('dialogue', 'nell_talk')]: 'dialogues/nell_talk.json',
 };
@@ -135,9 +136,12 @@ test('a spell says what teaches it, or that nothing does', () => {
     edge(R('item', 'pie'), known_, { op: 'fact_compare' }),
     edge(lux, known_, { path: '.target.learned' }),
     edge(lux, known_, { op: 'fact.assign', set: true }),
+    edge('world', known_, { path: '.death_credit[0].fact', set: true }), // a kill the world's settings credit
   ];
   const p = under('actions', lux, edges);
-  assert.deepEqual(p.labels(), ['Conversation: nell_talk']);
+  assert.deepEqual(p.labels(), ['Conversation: nell_talk', 'World settings']);
+  p.press('World settings');
+  assert.deepEqual(p.opens, ['def:cartridge.json']);
   assert.ok(p.said().includes('Learned from'));
   assert.match(under('actions', lux, []).said().join(' '), /Nothing teaches this yet/);
   const start = under('actions', lux, [], {
@@ -155,9 +159,10 @@ test('a status says what gives and what cures it; a skill what teaches it', () =
     edge(R('item', 'tart'), fed, { path: '.edible.cures[0]' }),
     edge(R('action', 'dig'), fed, { op: 'status.cure' }),
     edge(R('reaction', 'forget'), fed, { op: 'status_active' }),
+    edge(R('item', 'hut'), fed, { path: '.weathering' }), // a building's
   ]);
   const said = p.said().filter((s) => /^(Given|Cured) by$|^(Item|Action|Rule): \w+$/.test(s));
-  assert.deepEqual([...new Set(said)], ['Given by', 'Item: pie', 'Cured by', 'Item: tart', 'Action: dig']); // prettier-ignore
+  assert.deepEqual([...new Set(said)], ['Given by', 'Item: pie', 'Item: hut', 'Cured by', 'Item: tart', 'Action: dig']); // prettier-ignore
   p.press('Item: pie');
   assert.deepEqual(p.opens, ['item:pie']);
   const axes = R('skill', 'axes');

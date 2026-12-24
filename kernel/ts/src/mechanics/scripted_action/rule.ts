@@ -68,7 +68,7 @@ import { effect, fightBack, type Effected } from './spell.ts';
 import { fresh, trailLead } from '../trail.ts';
 import { created } from '../service/build.ts';
 
-// size: allow 44, the craft's consume and yield join the one scripted action run (Homestead hs-10)
+// size: allow 45, the craft's consume and yield join the one scripted action run (Homestead hs-10)
 export const decide: Rule<'scripted_action'> = (world, command, mint, steps = { n: 0 }) => {
   const p = command.payload;
   const scripted = scriptedOf(world, p);
@@ -94,7 +94,8 @@ export const decide: Rule<'scripted_action'> = (world, command, mint, steps = { 
   const begun = made(world, command, mint, practice, kept);
   const ran = outcome.reduce(step(world, command, mint, subject_id, body), begun);
   const end = duration ? add(from, duration) : from; // a fight's first round never inside the cast
-  const run = tip(world, actor_id, scripted, fightBack(world, actor_id, body, ran, mint, end));
+  const fought = fightBack(world, actor_id, body, ran, mint, end, steps);
+  const run = tip(world, actor_id, scripted, fought);
   const said = { key: narration.actor, ...pinned(world, narration.participants, body) };
   const done = { type: 'action_completed', action, subject_id } as const;
   const completed =

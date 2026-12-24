@@ -7,7 +7,16 @@ import { DatabaseSync } from 'node:sqlite';
 import { encode } from '../../../kernel/ts/src/foundation/canonical.ts';
 import { key } from '../../../kernel/ts/src/foundation/compose.ts';
 import { resourceRef } from '../../../kernel/ts/src/mechanics/resource.ts';
-import { bundle, fixture, h1, h2, nest } from '../../../kernel/ts/test/c4_pack_fixture.ts';
+import {
+  bundle,
+  fixture,
+  genesis,
+  h1,
+  h2,
+  nest,
+  prefix,
+  ref,
+} from '../../../kernel/ts/test/c4_pack_fixture.ts';
 import { openStory } from './authority.ts';
 import type { Db } from './store.ts';
 
@@ -156,5 +165,36 @@ test('failed SQLite flight COMMIT keeps the old pack then exact retry flies once
   const active = Object.values(reopened.world().state.encounters ?? {})[0]!;
   assert.equal(active.status, 'open');
   assert.equal(active.active_ids?.includes(h1), false);
+  q.sql.close();
+});
+
+// Breaks (loka-hcnlh.184.39): a fight a spawned pack opens by itself, coming upon the player, that a cold start calls a
+// corrupt save, or that names the player as who began it.
+test('SQLite reopens a fight a wandering pack began', (t) => {
+  const hostile = (c: any) =>
+    (c.npcs[`${prefix}:npc/goblin`].disposition = {
+      hostile: { op: 'fact_compare', fact: ref('fact', 'cellar_found'), equals: false },
+      ...{ engage: 'combat.goblin_targeted', attacks_on_arrival: true },
+    });
+  const w = genesis(hostile);
+  const containers = { ...w.state.containers, [w.body]: nest };
+  const met = [{ fresh: { ...w, state: { ...w.state, containers } }, content_hash: bundle(hostile).sha256 }] as const; // prettier-ignore
+  const dir = mkdtempSync(join(tmpdir(), 'loka-pack-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  const path = join(dir, 'save.db');
+  const p = host(path);
+  const story = openStory(p.db, met, p.host);
+  assert.equal(story.kind, 'open');
+  if (story.kind !== 'open') return;
+  const hour = story.elapsed({ expected_run_id: story.runId(), from: 64800, until: 68400 });
+  assert.equal(hour.kind, 'saved');
+  const [[id, row]] = Object.entries(story.world().state.encounters ?? {}) as any;
+  assert.ok(row.active_ids.includes(row.npc_id));
+  p.sql.close();
+  const q = host(path);
+  const again = openStory(q.db, met, q.host);
+  assert.equal(again.kind, 'open');
+  if (again.kind !== 'open') return;
+  assert.deepEqual(again.world().state.encounters![id as never], row);
   q.sql.close();
 });

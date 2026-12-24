@@ -32,20 +32,22 @@ defmodule Loka.Content.Starters.Spell do
 
   def free(_, _, _), do: :ok
 
-  # The file of another action cast by `word`; its own (a rerun) has it by name.
+  # The file of another action cast by `word`; its own (a rerun) has the word as its key.
   defp holder(dir, word) do
-    Enum.find_value(actions(dir), fn {f, d} ->
-      if match?(%{"target" => %{"word" => ^word}}, d) and Path.basename(f) != "#{word}.json",
+    Enum.find_value(actions(dir), fn {f, key, d} ->
+      if match?(%{"target" => %{"word" => ^word}}, d) and key != word,
         do: Path.relative_to(f, dir)
     end)
   end
 
-  # Each action with the file it is in: its own, or its area's one file.
+  # Each action with its key and the file it is in: its own, or its area's one file.
   defp actions(dir) do
     own = glob(dir, "actions/*.json") ++ glob(dir, "areas/*/actions/*.json")
 
-    for(f <- own, do: {f, Area.read(f)}) ++
-      for f <- glob(dir, "areas/*.json"), {_, d} <- Area.read(f)["actions"] || %{}, do: {f, d}
+    for(f <- own, do: {f, Path.basename(f, ".json"), Area.read(f)}) ++
+      for f <- glob(dir, "areas/*.json"),
+          {key, d} <- Area.read(f)["actions"] || %{},
+          do: {f, key, d}
   end
 
   defp glob(dir, wild), do: Path.wildcard(Path.join(dir, wild))

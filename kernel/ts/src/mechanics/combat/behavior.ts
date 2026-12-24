@@ -135,6 +135,16 @@ export function packPlan(world: World, id: EntityId) {
   return origin?.kind === 'spawned' ? world.populationSpecs[key(origin.by)]?.plan.pack : undefined;
 }
 
+/** The line each of `roster` but `target` joins the fight with. */
+export function helperNotes(world: World, target: EntityId, roster?: readonly EntityId[]) {
+  return roster
+    ?.filter((id) => id !== target)
+    .map((id) => ({
+      key: packPlan(world, target)!.narration.helper_joined,
+      participants: { enemy: id },
+    }));
+}
+
 /** Row W21: `id` holds an active fear status, so its C4 flight is tried whatever its hp. */
 export const afraid = (world: World, id: EntityId) =>
   Object.values(world.cartridge.statuses ?? {}).some((s) => s.fear) && // no row reads without one
