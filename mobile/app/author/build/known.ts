@@ -30,6 +30,7 @@ export const known = {
     _empty?: string[],
     _open?: string,
   ): ReactNode[] | undefined => [], // a sheet's Name and Description fields (or those named), undefined while read (generic.tsx sets it)
+  caption: (_kind: string | undefined, _path: (string | number)[]): string | undefined => undefined, // a field's own label (captions.ts sets it)
   api: undefined as Hooks['api'] | undefined,
 };
 let listed: object | undefined; // the /story the templates were asked under

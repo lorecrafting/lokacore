@@ -29,6 +29,7 @@ import {
   type Obj,
   type Step,
   BUSY,
+  fieldName,
   about,
   folds,
   isSaved,
@@ -273,7 +274,8 @@ const written = (
   path: Step[],
   key: unknown,
   text?: ReturnType<NonNullable<At['words']>>,
-) => (text ? { at: { ...text.at, undo: caption(path) }, path: [key as string] } : { at, path });
+) =>
+  text ? { at: { ...text.at, undo: fieldName(at, path) }, path: [key as string] } : { at, path };
 
 /** A typed field (a string, a number, a text's words, a definition's key), written when it loses focus. */
 function typed(at: At, path: Step[], s: Shape, value: unknown) {

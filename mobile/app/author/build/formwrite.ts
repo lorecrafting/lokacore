@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import type { Blocked } from '../../../../kernel/ts/play/allowed.ts';
 import { resolve, type Defs, type Shape } from '../../../../kernel/ts/play/generic.ts';
+import { caption } from './order.ts';
 import { reveal } from './reveal.ts';
 import { known } from './known.ts';
 import { ed, run } from './roomedit.tsx';
@@ -46,7 +47,7 @@ export type At = {
   late?: boolean; // the rule runs later (`after`), so its steps are fewer (sentence.tsx)
   waits?: boolean; // some of it runs later (`after` or a `wait`), so its condition reads no event
   spot?: string; // where a field is drawn a second time: the page's, under its own page (here.tsx)
-  undo?: string; // the Undo chip's name for a write, when not its path's last name
+  undo?: string; // the Undo chip's name for a write, when not its field's
   flush?: true; // its own fields line up with the page's edge, though a block holds them (settings.tsx)
   open?: string; // drawn as this open part of its own page: only a list's entries fold, and the part's name is not said again
   hide?: string[]; // fields drawn elsewhere, by id: a picked branch's tag (rules.tsx), a step's words (cutscene.tsx)
@@ -175,10 +176,15 @@ export const set = (
     : send(at, ops(path, value), () => (reveal(id(at, path), false), unaim(id(at, path))), busy);
 /** `o` with the ops it brings along (`At.pair`). */
 export const own = (at: At, o: Ops) => at.pair?.(o) ?? o;
+/** The field at `path` as the sheet labels it, for the Undo chip: a list's one element by its list. */
+export const fieldName = (at: At, path: Step[]) => {
+  const own = path.slice(at.entry ?? 0, path.findLastIndex((s) => typeof s === 'string') + 1);
+  return own.length ? (known.caption(at.kind, own) ?? caption(own).replace(/_/g, ' ')) : undefined;
+};
 /** One `/change` of `o` to the file, unless the gate refuses it: then the refusal shows, nothing sent.
- * Its Undo chip names the field written (its path's last name), as the sheet shows it. */
+ * Its Undo chip names the field written. */
 export const send = (at: At, o: Ops, then = () => {}, busy = '') => {
-  const what = at.undo ?? o[0]?.path.findLast((s): s is string => typeof s === 'string');
+  const what = at.undo ?? (o[0] && fieldName(at, o[0].path));
   return run(async () => (await sent(at, o)) ?? then(), busy, what);
 };
 /** What `send` writes, within a gesture already running: the gate's refusal, else nothing. */

@@ -164,7 +164,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   `Level down`, `Zoom out`, `Zoom in`, `Fit`) now also show beside them. Rule: [Book UI, Build
   map](../system/book-ui.md#author-mode-dev-only).
 - `Build.tsx` `undo` (loka-hcnlh.132): the strip's chip is `Undo <what>`. `<what>` is the label of
-  the button pressed (`Undo Rename`), the field a sheet write changed or removed (`Undo shop`), the
+  the button pressed (`Undo Rename`), the field a sheet write changed or removed, by its label (`Undo Shop`), the
   sheet foot's `Delete <key>`, a map gesture's `New room <dir>`, `Join` or `Place`, or `edit` for a
   Book line (`Undo edit`, Recent's word). A write with none of these keeps plain `Undo`.
 - `add.tsx` (loka-hcnlh.130): the strip's `Add` and its list, `Room next to this`, `Person here`,
