@@ -1076,12 +1076,12 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     check.` (placeholder words, the owner's to replace). Below them (6.3a), one row per
     source file still holding `~` (GET `/todo`, asked again per compile),
     naming its thing (its file's stem when unnamed) and its count of lines still to write, which opens the
-    thing's sheet; under it a row per line, its field's name and its place in a list (`Words when the player sells 1`, `Answers › leave › Reply`), which opens
+    thing's sheet; under it a row per line, its field's name and its place in a list (`Words when the player sells 1`, `Answers › leave › Reply`; two of one name say the whole way), which opens
     that sheet with the cursor in the line's box (a `.scene`'s, the sheet alone). Both open on top of Checks, so
     Back returns to the list; none opens the owner's editor.
     A line opened so, or by `Write all N, one after another` over the files, has a bar at the pane's foot, over a
     phone's keyboard: `1 of 6`, `Next` (`Done` on the last) and `Stop` (loka-hcnlh.184.17). `Next` saves the words typed and opens
-    the next line still missing; refused, it stays and the sheet says why. After the last it goes back to Checks. The bar
+    the next line still missing in the place of the last; not saved, it stays, the cursor back in the box. After the last it goes back to Checks. The bar
     outlives a reload, and stands only under the open line's own sheet. `Nothing to check.` shows only when both lists are empty.
   - **Keep-my-place notice.** While the replay of the recorded path stands refused, a second strip
     row reads, politely, `Couldn't keep your place: step N, <step>, was refused.` (`step N was

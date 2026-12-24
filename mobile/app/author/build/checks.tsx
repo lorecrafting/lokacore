@@ -6,7 +6,7 @@ import type { Message } from '../live.ts';
 import { checks, ink, ROW } from './build.ts';
 import { go, onPage, unsaved, type Hooks } from './field.tsx';
 import { ownCaption } from './captions.ts';
-import { aim, aimAt, id, unaim, type At } from './formwrite.ts';
+import { aim, aimAt, id, unaim, type At, type Step } from './formwrite.ts';
 import { onward, pathOf, sheetOf, type Todo } from './onward.tsx';
 import { caption, TALK } from './order.ts';
 import { discard, putBack } from './linedraft.ts';
@@ -40,7 +40,7 @@ const THING = { ...LINK, borderTopWidth: size.rule, borderColor: ink('line') };
 const LINE = { ...LINK, paddingLeft: space.md + space.page };
 /** `close` shuts the sheet after a check's link went somewhere; `redraw` redraws the strip. */
 export function checked(heard: Message & Said, api: Api, close: () => void, redraw: () => void) {
-  const files = todo(heard, api, redraw);
+  const files = todo(heard, api, redraw) ?? [];
   // an unwritten line this page does not draw is its file's row below, once /todo lists it: not a second one here
   const rows = checks(heard, thing, lineOf).filter(
     (c) => !c.unwritten || !files.length || onPage(c.key!),
@@ -130,34 +130,42 @@ export function reheard(m: Message) {
   if (!aim.due && !checks(m).some((c) => c.at && id({ file: c.file } as At, c.at) === aim.key))
     unaim(aim.key);
 }
-let todos: { of: unknown; rows: Todo[] } = { of: undefined, rows: [] };
-/** GET /todo's files, asked again after each message (the last rows stay until it answers); a failed ask lists none. */
+let todos: { of: unknown; rows?: Todo[] } = { of: undefined };
+/** GET /todo's files, asked again after each message (the last rows stay until it answers); a failed ask lists none,
+ * and none are known before the first answers. */
 function todo(heard: Message, api: Api, redraw: () => void) {
   if (todos.of !== heard) {
     const mine = (todos = { of: heard, rows: todos.rows });
-    const answer = (rows: Todo[]) => todos === mine && ((mine.rows = rows), redraw());
+    const answer = (rows?: Todo[]) => todos === mine && ((mine.rows = rows), redraw());
     api('/todo')
-      .then(([status, rows]) => answer(status === 200 ? (rows as Todo[]) : []))
-      .catch(() => answer([]));
+      .then(([status, rows]) => answer(status === 200 ? (rows as Todo[]) : undefined))
+      .catch(() => answer());
   }
   return todos.rows;
 }
 /** The missing lines as last heard, for the bar that goes through them (onward.tsx). */
 export const missing = (heard: Message, api: Api, redraw: () => void) => todo(heard, api, redraw);
-/** Line `at` of `file` in words: its field's name, with its place in a list, and in an area's one file whose it is. */
-function lineIn(file: string, at: string) {
-  if (file === 'text.json') return lineOf(at);
-  if (!file.endsWith('.json')) return at; // `line 3`
-  const path = pathOf(file, at);
+/** The missing lines `ats` of `file` in words: each its field's name, with its place in a list, and in an area's one file
+ * whose it is; two of one name also say which part of the thing each is in. */
+function linesIn(file: string, ats: string[]) {
+  if (file === 'text.json') return ats.map(lineOf);
+  if (!file.endsWith('.json')) return ats; // `line 3`
   const area = /^areas\/\w+\.json$/.test(file);
+  const paths = ats.map((at) => pathOf(file, at));
+  const short = paths.map((p) => nameIn(area, file, p));
+  return short.map((s, i) =>
+    short.indexOf(s) === short.lastIndexOf(s) ? s : nameIn(area, file, paths[i]!, true),
+  );
+}
+function nameIn(area: boolean, file: string, path: Step[], whole = false) {
   const [kind, own] = area ? [String(path[0]), path.slice(2)] : [file.split('/').at(-2), path];
   const places = own.filter((s) => typeof s === 'number').map((n) => n + 1);
   const name = ownCaption(kind, own) ?? (own.length === 1 ? caption(own) : undefined);
-  const said = name
-    ? [name, ...places].join(' ')
-    : own
-        .map((s) => (typeof s === 'number' ? s + 1 : (kind === 'dialogues' && TALK[s]) || s))
-        .join(' › ');
+  const part = (s: Step, i: number) =>
+    typeof s === 'number'
+      ? s + 1
+      : (ownCaption(kind, own.slice(0, i + 1)) ?? ((kind === 'dialogues' && TALK[s]) || s));
+  const said = name && !whole ? [name, ...places].join(' ') : own.map(part).join(' › ');
   return area ? `${String(path[1]).replaceAll('_', ' ')} › ${said}` : said;
 }
 /** A file's thing with its count of lines still to write, then those lines, each opening the box it is written in
@@ -168,7 +176,7 @@ const fileRows = ({ file, placeholders }: Todo) => {
       <Text style={{ ...face, color: ink('fg') }}>{label}</Text>
     </Pressable>
   );
-  const sheet = sheetOf(file);
+  const [sheet, names] = [sheetOf(file), linesIn(file, placeholders)];
   return [
     link(
       `todo ${file}`,
@@ -178,8 +186,8 @@ const fileRows = ({ file, placeholders }: Todo) => {
       type.control,
     ),
     ...placeholders.map(
-      (at) =>
-      link(`todo ${file} ${at}`, lineIn(file, at), () => onward(todos.rows, file, at), LINE, type.small), // prettier-ignore
+      (at, i) =>
+      link(`todo ${file} ${at}`, names[i]!, () => onward(todos.rows ?? [], file, at), LINE, type.small), // prettier-ignore
     ),
   ];
 };

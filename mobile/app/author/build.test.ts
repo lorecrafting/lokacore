@@ -376,11 +376,7 @@ test("Checks lists /todo's files, each line a link to its field in the thing's s
   const row = (key: string) => shown().find((n) => n.key === `todo npcs/hen.json${key}`);
   row('').props.onPress();
   assert.equal(aim.key, '');
-  const box = {
-    dataset: { aimed: 'npcs/hen.json:["shop",0,"sold"]' },
-    querySelector: () => box,
-    focus() {},
-  };
+  const box = { dataset: { box: 'npcs/hen.json:["shop",0,"sold"]' }, focus() {} };
   Object.assign(globalThis, { document: { querySelectorAll: () => [box] } }); // the walk's cursor lands
   row(' shop.0.sold').props.onPress();
   Object.assign(globalThis, { document: undefined });
