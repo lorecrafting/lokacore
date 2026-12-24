@@ -37,3 +37,21 @@
 Not checked: a phone or a screen reader; the browser between 1088 and 1439 px with a pane open (the side by side test now runs only at 1440); Storybook, lint, type check and the whole suites here (CI's run); the mock-up beyond a glance at the page's looks.
 
 Verdict: **CHANGES REQUIRED**. B1 is a small fix in one place; B2 and S1 are test cases.
+
+## Re-check at `87e9214eca6c70db7591636e32ef0f6a8c1839f4`
+
+Read: the one fix commit, and what it touches. CI at that commit, looked at once: `ci`, `book-e2e` and `graph-diff` green.
+
+- **B1 closed.** A shared line is drawn once, under the first thing that has it. Chrome at 1440 px on the shipped `escrow_sampler`, as before: the forge's four lumps have one `A lump of [ore] lies here.`; pressed, its one text box has the focus at 50, 450 and 1650 ms and takes typing. Drawn for each again, the new case in `here.test.ts` fails.
+- **B2 closed.** `homes.test.ts` asserts all four counts against the numbers its fixture holds. It fails with nothing counted, with wrong numbers and with `3 rule`.
+- **S1 closed.** The same new case fails when one sentence's pencil shuts the other's thing, and when two of one name lose their keys.
+- **N1 closed.** The header says what the file now holds.
+- **N2 closed.** One entry for each definition; the new case fails without it. The entry kept is always the one the whole is drawn for: a second of one definition is known only while the view lists it, so one that is leaving cannot take its place.
+- **N3 closed.** The sentence stays open as its thing shuts; the new case fails without it.
+- **N4 closed.** The partly written line is back in `seeas.test.ts`, and fails when the gap draws its `~`.
+
+Nothing new found. The tests moved to `parts.test.ts` are unchanged.
+
+Run: `here`, `homes`, `seeas`, `parts`, `linedraft` and `wide` tests, 58 pass; nine breaks planted one at a time and restored, all caught. Not run: Storybook, lint, type check and the browser suites here (CI's run); a phone or a screen reader; the browser between 1088 and 1439 px with a pane open.
+
+Verdict: **APPROVE**
