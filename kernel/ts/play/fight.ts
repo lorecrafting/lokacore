@@ -1,4 +1,4 @@
-// `node kernel/ts/play/fight.ts <artifact> [--seeds N] [--rounds R] [--target npc] [--share i/n] [--plain]` (docs/system/cartridge.md#fight-matrix-and-encounter-rating-balance-tool-7):
+// `node kernel/ts/play/fight.ts <artifact> [--seeds N] [--rounds R] [--wield item] [--target npc] [--share i/n] [--plain]` (docs/system/cartridge.md#fight-matrix-and-encounter-rating-balance-tool-7):
 // fights every armed NPC and every population plan at each level and build over many seeds with
 // the real round code, and prints each cell's outcomes and each target's rating as one canonical
 // JSON document. A report for authors, not a check.

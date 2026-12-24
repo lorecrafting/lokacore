@@ -1221,7 +1221,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     holds has no fields here: its name, and `Fields`, which opens that file. While its words are read again it keeps the room it had.
   - **Text keys.** A name, description or part's words that the file gives as a text key show the key's words from
     `text.json` and are written there, a key it lacks as unwritten; while `text.json` cannot be read they show the key and take no
-    writing. The `Fields` sheet shows the key. Things that share a key share its words. A schema note that says no more than its
+    writing. No page shows the key, `Fields` neither. Things that share a key share its words. A schema note that says no more than its
     field (`The words for its name.`; under `Name`, `The words for its short description.`) is not drawn.
   - **Add.** Under the list, `Add a person or item`: `Person`, `Item` and one button per template (abstract
     person or item), named by its key. Each makes a new thing placed in this room, keyed `npc_N`, `item_N` or
@@ -1519,11 +1519,11 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     are each drawn by a block; every other field is drawn as above.
     - **Combat.** The field's block as above; `hp` has nothing more. Under a present `attack` or
       `weapon`, folded or open, `Simulate fights` asks the fight report: for an attack the person's own
-      rows, for a weapon every target's (the weapon in the player's hand). While it runs,
+      rows and those of the spawns that make them, for a weapon every target's (the weapon in the player's hand). While it runs,
       `Simulating…` stands in for the button and the last answer is gone. The answer is,
       per target, its name, its verdict, then its no-build table: a header row, then one row per
       level, each row one line of its cells joined by ` · `. Or one line saying why there are
-      none: the report's own reason, `not a fight target…`, `no fight targets in this world`, or
+      none: the report's own reason, `It has no attack, or no life at the start, and no spawn makes it.`, `Nobody in this world can be fought.`, or
       the request's error. The answer stays until the next write anywhere; an answer that arrives
       after a newer run or write is dropped. The table never scrolls sideways or clips: a row
       wider than the sheet wraps, so its cells are read in the header's order.

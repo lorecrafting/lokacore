@@ -40,16 +40,20 @@ async function together(fight: string[]): Promise<Section<FightsReport>> {
       limited<FightsReport>([...fight, '--share', `${i}/${SIDE}`], SECONDS),
     ),
   );
+  return joined(parts);
+}
+/** Shares as the one run they are, its targets back in its order (share `i` of n holds i, i + n, …); one that failed
+ * fails it, never a report short of a share. */
+export function joined(parts: Section<FightsReport>[]): Section<FightsReport> {
   const reports = [];
   for (const p of parts) {
     if ('why' in p) return p;
     reports.push(p.report);
   }
-  return { report: { ...reports[0]!, targets: dealt(reports.map((r) => r.targets)) } };
+  const [first] = reports;
+  const targets = first!.targets.flatMap((_, k) => reports.flatMap((r) => r.targets[k] ?? []));
+  return { report: { ...first!, targets } };
 }
-/** Shares back in the order one run gives: share `i` of n holds targets i, i + n, … */
-export const dealt = <T>(shares: T[][]) =>
-  shares[0]!.flatMap((_, k) => shares.flatMap((s) => s.slice(k, k + 1)));
 
 export async function numbers(
   artifact: string,

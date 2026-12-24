@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, test } from 'node:test';
 import { fights, pct } from '../play/fight.ts';
-import { dealt, numbers } from '../play/reports.ts';
+import { joined, numbers } from '../play/reports.ts';
 import { decode, encode, type Json } from '../src/foundation/canonical.ts';
 import { INSTALLED, loadCartridge, type Cartridge } from '../src/index.ts';
 import type { FightsReport } from '../play/numbers.ts';
@@ -355,7 +355,8 @@ test('a fight still going at the round cap is a timeout', () => {
 });
 
 // Breaks (loka-hcnlh.184.46): Build's fights for one NPC missing the spawn that makes it, holding anyone else's, or
-// answered with other numbers than the whole run's; a share dropping, repeating or reordering a target once joined.
+// answered with other numbers than the whole run's; those of another
+// whose key ends in theirs; a share dropping, repeating or reordering a target once joined, or lost without a word.
 test('an NPC alone, and a run in shares, give the whole run its own rows', async () => {
   const all = fights(armedClone, { seeds: 8 });
   const ends = (r: FightsReport) => r.targets.map((t) => t.target.split(':')[1]);
@@ -376,6 +377,12 @@ test('an NPC alone, and a run in shares, give the whole run its own rows', async
     ...all,
     targets: all.targets.filter((t) => t.target.endsWith(':npc/x')),
   });
+  assert.ok(ends(all).includes('npc/al'));
+  assert.deepEqual(
+    ends(fights(armedClone, { seeds: 1, target: 'l' })),
+    [],
+    'a whole key, not its end',
+  );
   const bandit = fights(encounters, { seeds: 2 });
   const [plan] = Object.values(encounters.populations!);
   assert.deepEqual(
@@ -387,14 +394,12 @@ test('an NPC alone, and a run in shares, give the whole run its own rows', async
     await told({ wield: 'broadsword' }),
     fights(armedClone, { seeds: 8, wield: 'broadsword' }),
   );
-  assert.deepEqual(
-    dealt([
-      [0, 3, 6],
-      [1, 4],
-      [2, 5],
-    ]),
-    [0, 1, 2, 3, 4, 5, 6],
-  );
+  const share = (...of: string[]) => ({
+    report: { ...all, targets: of.map((target) => ({ ...all.targets[0]!, target })) },
+  });
+  const one = joined([share('a', 'd', 'g'), share('b', 'e'), share('c', 'f')]);
+  assert.equal('report' in one && one.report.targets.map((t) => t.target).join(''), 'abcdefg');
+  assert.deepEqual(joined([share('a'), { why: 'timed out' }, share('c')]), { why: 'timed out' });
 });
 
 // Breaks: an integer percent, a fraction instead of a percent, or rounding other than two places.
