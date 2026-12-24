@@ -402,7 +402,6 @@
     "kind": "npc",
     "actions": [],
     "band": "hurt",
-    "room_line": "npc.boar.room",
     "contents": [
      {
       "id": "7b98f110-721a-8f0b-af5b-eb2bfa6721f6",

@@ -120,7 +120,7 @@ test('Maud is bruised and the sword notched after the 07:00 raid; the guard slee
 });
 
 // Breaks (loka-a3juf): a line of its own shown where it is not true: a thing carried off to another room or into the bag, a
-// sleeper's day line, or one of a spawn; or a line its author wrote for the hour not shown first, or shown where no hour
+// sleeper's or a fighter's day line, or a harvested thing's; a spawned creature with none as it roams, or with it under a mood; or a line its author wrote for the hour not shown first, or shown where no hour
 // of theirs is.
 test('an entity has its own line only where its author put it, and while it is so', () => {
   const [guard, maud, sword] = [`${C}:npc/guard`, `${C}:npc/maud`, `${C}:item/sword`];
@@ -152,8 +152,16 @@ test('an entity has its own line only where its author put it, and while it is s
     'her plain line is for where she starts',
   );
   assert.equal(line(both(day, sword, tavern), sword), 'item.sword.room', 'put back');
-  const created = { [w.entityIds[sword]!]: { origin: { kind: 'population' } } };
-  assert.equal(line({ ...w, state: { ...w.state, created } } as never, sword), undefined);
+  const made = (of: World, ref: string) => {
+    const created = { [of.entityIds[ref]!]: { origin: { kind: 'population' } } };
+    return { ...of, state: { ...of.state, created } } as unknown as World;
+  };
+  assert.equal(line(made(w, sword), sword), undefined);
+  assert.equal(line(made(both(day, guard, yard), guard), guard), 'npc.guard.room', 'as it roams');
+  assert.equal(line(made(both(w, guard, yard), guard), guard), undefined, 'asleep');
+  const row = { status: 'open', body_id: 'another', npc_id: day.entityIds[guard] };
+  const fight = { ...day, state: { ...day.state, encounters: { x: row } } } as unknown as World;
+  assert.equal(line(fight, guard), undefined, 'in a fight');
 });
 
 // Breaks: npc_present ignoring the NPC's room (absent guard), its life (dead guard) or the actor's

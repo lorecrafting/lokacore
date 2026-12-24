@@ -42,7 +42,7 @@ export function roomLine(id: string) {
 type Line = { room_line?: string; room_line_variants?: { description: string }[] };
 /** What is heard but for the blank lines a room does without: `~` there means it only says who is here (loka-a3juf). */
 export function needed<M extends { placeholders?: Record<string, string> }>(m: M): M {
-  const { npcs, items } = (given?.canon() ?? {}) as Record<string, Record<string, Line>>;
+  const { npcs, items } = (given?.canon?.() ?? {}) as Record<string, Record<string, Line>>;
   const free = new Set(
     Object.values({ ...npcs, ...items }).flatMap((e) => [
       e.room_line,

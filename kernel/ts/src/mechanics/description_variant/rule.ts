@@ -82,13 +82,14 @@ function placed(e: World['entities'][string]) {
 /**
  * The line of its own entity `id` has in room `at`, as `actor` sees it (loka-a3juf): the first of its `room_line_variants` that
  * holds, in a room its author puts it in; else its `room_line`, in the first of them, while its name is its plain one (a
- * cowering goblin does not sharpen a knife). None elsewhere, nor for one made in play (a spawn's, a corpse).
+ * cowering goblin does not sharpen a knife). None elsewhere. A creature a spawn made has it wherever it roams; a thing made
+ * in play (a corpse, a harvest) has none.
  */
 export function lineIn(world: World, actor: CharacterId, id: EntityId, at: EntityId, steps: Steps) {
   const e = world.entities[id];
-  if (world.state.created?.[id]) return {};
-  const rooms = placed(e).map((r) => world.roomIds[refString(r)]);
-  if (!rooms.includes(at)) return {};
+  const made = !!world.state.created?.[id];
+  const rooms = made ? [at] : placed(e).map((r) => world.roomIds[refString(r)]);
+  if (!rooms.includes(at) || (made && e.kind === 'item')) return {};
   const room_line = describeEntity(world, actor, id, 'room_line', steps);
   const plain = () =>
     rooms[0] === at && describeEntity(world, actor, id, 'short', steps) === e.short;
