@@ -3,7 +3,8 @@
 - PR #950, branch `builder/world-19`, reviewed at `1372bfa72e62e6e691d50a44d27a751e20ac9a08`, its own diff only (`034f8b7f5...`; #948 and #949 are reviewed elsewhere).
 - Governing: [build-open-page.md](../design/build-open-page.md) (row 19), [book-ui.md](../system/book-ui.md) (World settings), [builder-words.md](../design/builder-words.md).
 - CI at the head: `ci`, `graph-diff` and `book-e2e` green.
-- Verdict: **CHANGES REQUIRED** (one blocker, in the tests; two should-fix). The write path itself is right at this head.
+- First verdict: **CHANGES REQUIRED** (one blocker, in the tests; two should-fix). The write path itself is right at this head.
+- After the re-check below: **APPROVE WITH NOTES** (two nits).
 
 ## Must be true
 
@@ -29,3 +30,19 @@
 - The names of the settings, pools, liquids, bleeds, transports, structures, water, wages, theft and levelling read against the schema and the kernel's rules: they agree, but for N2.
 - The new choice words are in no enum or const of an action, a skill, a status or a population, so those pages do not change. `naming()` and `world()` behave as before the split.
 - Not run: browser suites (green in CI, not run against the planted breaks), the live page, a phone, a screen reader. A setting was not edited against a running server; the writes were read at the client and applied with the kernel's `change`.
+
+## Re-check at `12a135a774cb5835ae75fec9e49a1cd85673ee56`
+
+That one commit only. It had no hosted run when read, so the green CI above is the first head's.
+
+- **B1 closed.** The test adds `trails` beside `mount` and `identity` and expects `['world', 'trails']`; without `!world &&` it is red.
+- **S1 closed.** Rendered again, the rows read `Words as they reach a level` and `The player's name › Name`. Rows of the other kinds rendered (a liquid, a dialogue, `text.json`) keep their names. Without `?? stem(file)` the test is red.
+- **S2 closed.** Stats draws only the links whose file `read` finds; red with the filter taken out and with it turned round.
+- **N1, N2 closed.**
+- **Correction to S1, the reviewer's mistake.** Its example `resources › hp › name` cannot occur: by the schema a pool and an attribute have no `name`, nor any words a player reads, so neither file ever has a missing line. S1 held for `cartridge.json` only.
+- **N3 (nit)** `mobile/app/author/build/worldcaptions.ts:10`, `mobile/app/author/onward.test.ts:45,228`: made for that wrong example, the pool caption `name` and the `POOLS` rows of the test stand for a field the schema refuses. Delete both; the `CART` rows cover the fix.
+- **N4 (nit)** `mobile/app/author/build/checks.tsx:173`: no test covers dropping the leading `world`; with that taken out both files stay green, and a row would read `world › The player's name › Name`.
+
+`settings.test.ts` and `onward.test.ts` 20 of 20, types clean, five planted breaks (four red, N4 not), all put back. The whole suite was not run again, nor a browser.
+
+Verdict: **APPROVE WITH NOTES**.
