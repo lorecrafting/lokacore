@@ -50,7 +50,8 @@ One row, always the same: `Page`, `Map`, `Project`, `Checks 3`, and `Undo` at th
   (actions, spells, skills, emotes), *Effects* (statuses, bleeds), *Facts and topics*, *World*, and the *Recent changes* to undo.
   Each group has its count and each kind in it its `New`. **Built** (slice 10).
 - **Checks.** Grouped by the thing, by its name. A row opens the page at that line; above the keyboard stand
-  `1 of 6 · Next`. On the desktop the list stays in the pane.
+  `1 of 6 · Next`. **Built** (slice 17): the line opens on its thing's sheet in the pane, on the desktop too, and Back
+  returns to the list.
 - **Undo** takes back the last saved write, as now. Off, `Build` leaves the player's page as it is.
 
 ## The page
@@ -464,7 +465,7 @@ slice, not its turn.
 | 14 | Person: schedule, fight, temper, shop, restock, services. **Built** (loka-hcnlh.184.14) but adding a service, and what one gives said on its line | 4, 5 | `schedule`, `combat`, `numbers` | `Simulate fight` stands with the fight |
 | 15 | Spawns | 7, 14 | `generic` for populations | the picker offers only pairs that compile |
 | 16 | Day forecast | 14, 15 | new `play/day.ts` | the forecast agrees with a played day in `schedule_sampler` |
-| 17 | Checks one after another | 4 | `checks` | six missing lines are written with `Next` alone |
+| 17 | Checks one after another. **Built** (loka-hcnlh.184.17) | 4 | `checks` | six missing lines are written with `Next` alone |
 | 18 | Desktop: page left, one pane right. **Built**, ahead of its turn, with the phone's full-screen pages ([the frame](builder-frame-2026-12-22.md), loka-hcnlh.184.25) | none | `pane`, `sheet`, `Build`, `map` | the page never moves; two sheets are never open |
 | 19 | World, transports, structures, liquids, bleeds, leading and travelling | 5 | `world`, `worldtab`, `worlds` | none of these opens as the generic form |
 | 20 | Patterns, behaviours, named conditions, facts and reputation, topics, emotes; the generic form goes | all | `generic`, `form`, `mechanic`; `new.json`, a `conditions` schema | the coverage table is a test: a field in the registry with no place here fails |

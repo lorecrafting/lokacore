@@ -79,6 +79,7 @@ export const aiming = (key: string, style: object) =>
           if (el && aim.due)
             ((aim.due = false), (el as Element).scrollIntoView?.({ block: 'center' }));
         },
+        dataSet: { aimed: key }, // onward.tsx finds its box by it
         style: { ...style, borderWidth: size.rule, borderColor: ink('warning') },
       }
     : { style };

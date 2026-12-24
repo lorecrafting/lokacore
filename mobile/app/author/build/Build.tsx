@@ -42,7 +42,8 @@ import './flow.tsx'; // registers the flow:<ref> sheet
 import { WORDS as RECENT } from './recent.tsx';
 import { undo as putBackIds } from '../../../../kernel/ts/play/mapedit.ts';
 import { compiled, io, onSaved, onWrite, refused, run, running, working } from './roomedit.tsx';
-import { checked, reheard, unrefuse } from './checks.tsx';
+import { checked, missing, reheard, unrefuse } from './checks.tsx';
+import { land, Onward, walking } from './onward.tsx';
 import { act, Frame, parts, TABS, sheets, stack, stepBack } from './sheet.tsx';
 import { roomy, useSpine } from './pane.tsx';
 import { visited } from './things.ts';
@@ -170,6 +171,7 @@ export function install(
   mapped = () => (redrawStrip(), book.redraw());
   story(api, mapped, back, open);
   addEventListener('pagehide', hold.leave);
+  land(); // a line whose box was not drawn yet when the page reloaded
 }
 export function hear(message: Message & Said) {
   heard = message;
@@ -308,6 +310,7 @@ export function Strip({ children }: { children: ReactNode }) {
             scrolled={scrolled}
             back={() => back()}
             close={close}
+            foot={walking(ids.at(-1)!) && <Onward todos={missing(heard, api!, redrawStrip)} />}
           />
         ) : null}
       </View>

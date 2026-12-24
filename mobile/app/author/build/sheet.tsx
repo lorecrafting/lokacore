@@ -98,6 +98,7 @@ type Framed = {
   scrolled: (id: string, y: number) => void;
   back: () => void;
   close: () => void;
+  foot?: ReactNode; // under the sheet, out of its scroll
 };
 const called = (id: string) => TABS[id] ?? titled(id);
 /** The one way back, and `Close` where it does not already lead to the page. */
@@ -134,7 +135,7 @@ function titling(id: string, title: string, wide: boolean) {
 /** The pane (book-ui.md, Page and pane): the top sheet under one way back, which names where it goes. Wide, it is
  * always there beside the page, which stays playable; on a phone it covers the page, modal, and rises into
  * place (a cut under reduced motion). `Close` stands only where Back does not already lead to the page. */
-export function Frame({ ids, at, wide, scrolled, back, close }: Framed) {
+export function Frame({ ids, at, wide, scrolled, back, close, foot }: Framed) {
   const id = ids.at(-1)!;
   const under = stepBack(id) ?? ids.at(-2); // a walk steps back along its trail first
   const to = under ? called(under) : wide ? undefined : WORDS.page;
@@ -161,6 +162,7 @@ export function Frame({ ids, at, wide, scrolled, back, close }: Framed) {
           scrolled={(y) => scrolled(id, y)}
         />
       </View>
+      {foot}
     </View>
   );
 }
