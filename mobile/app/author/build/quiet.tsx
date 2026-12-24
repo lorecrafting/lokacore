@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { radius, size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
+import { BESIDE } from './fieldstyle.ts';
 import { pen } from './room.tsx';
 import { act } from './sheet.tsx';
 
@@ -20,7 +21,29 @@ export const line = (
 ) => (
   <View key={label} style={LINE}>
     <View style={MARGIN}>{run && pen(label, run, undefined, open, open)}</View>
-    <View style={REST}>{children}</View>
+    {children}
+  </View>
+);
+/** A line that is all one press: what it says in short, and under it, open, what it holds. */
+export const fold = (said: string, open: boolean, run: () => void, body: () => ReactNode) => (
+  <View key="fold">
+    <View style={LINE}>
+      {pressed(said, 'said', run, TALL, open)}
+      <View style={MARGIN} pointerEvents="none">
+        <Text
+          aria-hidden
+          style={{
+            ...BESIDE,
+            position: 'static',
+            paddingLeft: space.xs,
+            color: ink(open ? 'action' : 'dim'),
+          }}
+        >
+          ✎
+        </Text>
+      </View>
+    </View>
+    {open && body()}
   </View>
 );
 /** What the player reads, as they read it. */
@@ -88,20 +111,28 @@ export const foot = (add: Fold | undefined, rest: Fold) => (
       {add && act(WORDS.add, add.turn, add.open, 'add')}
       {act(WORDS.rest, rest.turn, rest.open, 'rest')}
     </View>
-    {add?.open && add.body()}
-    {rest.open && rest.body()}
+    <View style={OUT}>
+      {add?.open && add.body()}
+      {rest.open && rest.body()}
+    </View>
   </View>
 );
 
 // mutate-skip: layout and looks, all of it below
-const LINE = { flexDirection: 'row', marginBottom: space.xl } as const;
-// a line of words tall, so the pencil stands level with the first one however tall its touch box is
+const LINE = { marginBottom: space.lg, paddingHorizontal: space.md } as const;
+// a line of words tall, so the pencil stands level with the first one however tall its touch box is; its drawing stands
+// in the page's margin, over which its box reaches
 const MARGIN = {
-  ...{ width: size.touch, marginLeft: -space.md, height: type.body.lineHeight },
+  position: 'absolute',
+  left: space.md - space.page,
+  zIndex: 1,
+  height: type.body.lineHeight,
   justifyContent: 'center',
 } as const;
-const REST = { flex: 1, minWidth: 0 } as const;
 const DIM = { ...type.body, fontSize: type.log.fontSize, color: ink('dim') } as const;
+// a touch target tall, its words where a line's stand
+const AIR = (size.touch - type.body.lineHeight) / 2;
+const TALL = { ...DIM, paddingVertical: AIR, marginVertical: -AIR } as const;
 const RULED = {
   color: ink('fg'),
   textDecorationLine: type.named.textDecorationLine,
@@ -123,9 +154,14 @@ const PATH = {
 } as const;
 const HEAD = { ...type.control, color: ink('dim') } as const;
 const FOOT = {
-  marginLeft: size.touch - space.md, // under the words, clear of the margin
+  marginHorizontal: space.md,
   borderTopWidth: size.rule,
   borderColor: ink('line'),
   paddingTop: space.sm,
 } as const;
-const ROW = { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.page } as const;
+const OUT = { marginHorizontal: -space.md } as const; // what opens there has rows with their own padding
+const ROW = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  columnGap: space.md,
+} as const;

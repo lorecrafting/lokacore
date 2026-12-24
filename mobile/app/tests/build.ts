@@ -103,7 +103,7 @@ test(
     const mass = () => file(rel).mass_grams;
     try {
       await search(p, 'oilskin');
-      for (const name of ['Everything else', 'Fields'])
+      for (const name of ['Edit what it is', 'Everything else', 'Fields'])
         await sheet(p).getByRole('button', { name }).click();
       const field = p.getByRole('textbox', { name: 'mass_grams' });
       const set = async (v: string) => (await field.fill(v), await field.press('Tab'));
@@ -228,7 +228,8 @@ test(
     await shown.filter({ hasText: 'refused here' }).waitFor();
     await search(p, 'oilskin');
     const drop = foot(p);
-    await sheet(p).getByRole('button', { name: 'Everything else' }).click();
+    for (const name of ['Edit what it is', 'Everything else'])
+      await sheet(p).getByRole('button', { name }).click();
     await drop.click();
     await until(() => sent.length === 2, 'Delete sent');
     await shown.filter({ hasText: 'delete refused' }).waitFor();

@@ -169,11 +169,9 @@ const back = () =>
   strip()
     .find((n) => n.props?.accessibilityLabel?.startsWith('Back to '))
     .props.onPress();
-const GHOST = /, (hidden|only when|not here|not offered)/;
+const GHOST = /, (hidden|not here|not offered)/;
 const ghosts = () =>
-  nodes(page().filter((n) => n.props?.accessibilityRole === 'header')).filter(
-    (n) => n.props?.accessibilityLabel?.match(GHOST) && n.props.numberOfLines,
-  ); // under the title, each cut to one line
+  page().filter((n) => n.props?.accessibilityLabel?.match(GHOST) && n.props.numberOfLines); // each cut to one line
 const top = () => JSON.parse(kept.get(BUILD)!).sheets?.at(-1);
 const tables = () =>
   (host.sql.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as any[]).map(
@@ -187,12 +185,26 @@ const hash = () =>
     )
     .digest('hex');
 
+// Breaks (loka-mgcff.4): the page showing, unasked, what its player does not see; its one line not counting it; or that
+// line's press not opening it.
+test('what the page does not say is one line that counts it', () => {
+  const line = () =>
+    page().find((n) => n.props?.accessibilityLabel?.startsWith('Behind this page'));
+  assert.equal(
+    line().props.accessibilityLabel,
+    'Behind this page: 1 other description, 2 not shown now',
+  );
+  assert.deepEqual([ghosts().length, !!inUnder('About this room')], [0, false]);
+  line().props.onPress();
+  assert.deepEqual([ghosts().length, !!inUnder('About this room')], [2, true]);
+});
+
 // Breaks: no ghost for a person the room holds but its perception gate hides, the gate's reason not
 // said, a ghost drawn twice (as its own title line too) or out of Build, a talk or detail action the
 // real view offers still ghosted, an action's ghost opening no file, a live edit of the words not shown,
 // a tap opening no sheet or another's, a ghost collapsed or a line not cut to one, or a ghost with
-// no sheet still pressable or saying edit; another description pinned with the title (loka-hcnlh.184.34).
-test("the room's title has one line per hidden thing, with its reason, and none of its other descriptions", () => {
+// no sheet still pressable or saying edit.
+test('behind the page each hidden thing has one line, with its reason', () => {
   overlay['npc.shade.short'] = 'Shade, as edited';
   const shown = ghosts().map((n) => [n.props.accessibilityLabel, n.props.numberOfLines]);
   delete overlay['npc.shade.short'];
@@ -327,73 +339,63 @@ test('two or more people not here are one line, which opens to each', () => {
   ]);
 });
 
-// Breaks (F5.3): a person's or item's room line not drawn right after the sentence that names it in
-// Build, drawn inside that sentence (PM ruling 2026-12-16: the sentence stays whole) or out of the
-// sentence's order (Bram's line after Mira's), the field asking /line without its drawn words, drawn out of
-// Build (the player's Book never draws one), an unwritten room line drawing its `~` instead of Build's
-// unwritten hint or a partly written one its `~` instead of a gap, or a press on it not opening its
-// field in place, after the sentence.
-test("in Build each thing's room line draws after its sentence and edits in place; out of Build, none", async () => {
+// Breaks (F5.3): what a room says of its people and items drawn before their sentence's pencil is pressed, or never; one
+// of them left out or out of the sentence's order; drawn out of Build (the player's Book never draws one); an unwritten
+// one drawing its `~`; or a press on one not opening its field there, under its own words.
+test("a sentence's pencil opens what the room says of each thing in it, written in place", async () => {
   const labels = () =>
     page()
       .map((n) => n.props?.accessibilityLabel)
       .filter(Boolean);
-  const after = (name: string) => labels()[labels().indexOf(name) + 1];
+  const lines = () => labels().filter((l) => /^\[|^Unwritten room/.test(l));
   const words = (w: string) => page().some((n) => flat(n.props?.children).includes(w));
-  // the words as text.json writes them: one sentence names Bram then Mira, their lines follow in that order
-  const i = labels().indexOf('Bram the ferryman, open');
-  assert.deepEqual(labels().slice(i, i + 6), [
-    'Bram the ferryman, open',
-    'Edit bram',
-    'Mira, open',
-    'Edit mira',
-    '[Bram] the ferryman is here., edit',
-    '[Mira] mends a net., edit',
-  ]);
-  assert.equal(after('Edit lantern'), 'A [brass lantern] sits on a coil of rope., edit');
-  const read = (e: any): string =>
-    // the page's words as drawn, each component drawn
-    Array.isArray(e)
-      ? e.map(read).join('')
-      : typeof e === 'string'
-        ? e
-        : typeof e?.type === 'function'
-          ? read(e.type(e.props))
-          : read(e?.props?.children ?? []);
-  assert.ok(
-    read(page()[0]).includes(
-      'Bram the ferryman✎ and Mira✎ are here.[Bram] the ferryman is here.[Mira] mends a net.',
-    ),
-    'a room line drawn inside the sentence',
-  );
+  assert.deepEqual(lines(), []);
+  pressOn(/^Edit who is here/);
+  const said = ['[Bram] the ferryman is here., edit', '[Mira] mends a net., edit'];
+  assert.deepEqual(lines(), said);
+  const from = labels().indexOf('Edit who is here');
+  assert.ok(labels().indexOf('Mira, open') > from && labels().indexOf(said[0]!) > from);
 
   overlay['npc.bram.room'] = '~';
-  const [blank, tilde] = [after('Edit mira'), words('~')];
+  const [blank, tilde] = [lines()[0], words('~')];
   delete overlay['npc.bram.room'];
   assert.deepEqual([blank, tilde], ['Unwritten room, edit', false]);
-  overlay['npc.bram.room'] = '[Bram] waits by ~ the rope.';
-  const [part, partTilde] = [after('Edit mira'), words('~')];
-  delete overlay['npc.bram.room'];
-  assert.deepEqual([part, partTilde], ['[Bram] waits by ~ the rope., edit', false]);
 
   button('✎').props.onPress(); // Build off: the player's Book
-  const out = [words(BRAM_AT.words), words('A [brass lantern] sits on a coil of rope.')]; // the Book's own sentence carries no brackets
+  const out = words(BRAM_AT.words); // the Book's own sentence carries no brackets
   button('Build').props.onPress();
-  assert.deepEqual(out, [false, false], 'a room line drawn out of Build');
+  assert.equal(out, false, 'drawn out of Build');
 
-  const bram = page().find(
-    (n) => n.props?.accessibilityLabel === '[Bram] the ferryman is here., edit',
-  );
-  bram.props.onPress();
+  pressOn(/^\[Bram\] the ferryman is here., edit/);
   await tick();
-  const drawn = page();
-  const link = drawn.findIndex((n) => n.props?.accessibilityLabel === 'Bram the ferryman, open');
-  const input = drawn.findIndex((n) => n.type === 'TextInput');
-  assert.ok(link >= 0 && input > link, 'no field under the name');
-  assert.equal(drawn[input].props.defaultValue, BRAM_AT.words);
-  drawn[input].props.onKeyPress({ nativeEvent: { key: 'Escape' } }); // closed for the tests after
+  const input = page().find((n) => n.type === 'TextInput');
+  assert.equal(input.props.defaultValue, BRAM_AT.words);
+  input.props.onKeyPress({ nativeEvent: { key: 'Escape' } }); // closed for the tests after
   assert.ok(!page().some((n) => n.type === 'TextInput'));
+  pressOn(/^Edit who is here/);
+  assert.deepEqual(lines(), []);
   sent.length = 0; // See as's test asserts no /line was asked
+});
+
+// Breaks (loka-mgcff.4, the owner's words: not every field has the pencil): a line of the page that can be written with
+// no pencil beside it, two for one, or one read out as its words; or a pencil out of Build.
+test('every line of the page that can be changed has one pencil', () => {
+  const drawn = () => page().filter((n) => n.props?.children === '✎' && n.props['aria-hidden']);
+  const can = () =>
+    page().filter(
+      (n) =>
+        n.type === 'Text' &&
+        /, edit$|^Edit |^Behind this page/.test(n.props.accessibilityLabel ?? '') &&
+        !/hidden|not offered|not here|only when/.test(n.props.accessibilityLabel),
+    );
+  const title = game.text(game.view().view.place.title?.key ?? '') ?? 'Ferry Landing';
+  const all = can().map((n) => n.props.accessibilityLabel);
+  assert.ok(all.includes(`${title}, edit`) && all.includes('Edit the items here'), String(all));
+  assert.equal(drawn().length, all.length, String(all));
+  button('✎').props.onPress();
+  const out = drawn().length;
+  button('Build').props.onPress();
+  assert.equal(out, 0);
 });
 
 // Breaks (loka-hcnlh.184.34): several other descriptions not folded into one line, or that line opening none or one of

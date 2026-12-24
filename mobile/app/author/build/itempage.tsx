@@ -77,7 +77,7 @@ function saying(f: Form, { file, whole: d, place }: Page) {
     ...(place && !place.name ? [WORDS.unplaced, value(WORDS.yet, where), '.'] : []),
   ];
   const any = pieces.some((p) => typeof p !== 'string'); // none: a spawned one, all of it its parent's
-  return quiet.line(
+  const line = quiet.line(
     WORDS.said,
     editing,
     any ? () => openOnly(editing ? undefined : whole) : undefined,
@@ -87,6 +87,7 @@ function saying(f: Form, { file, whole: d, place }: Page) {
       place && opened.has(where) && quiet.picker(place.body()),
     ],
   );
+  return { line, resting: any && !editing };
 }
 export function itemPage(page: Page): ReactNode {
   const { file, whole, adds, rest, there } = page;
@@ -101,6 +102,8 @@ export function itemPage(page: Page): ReactNode {
   const fold = (k: string, body: () => ReactNode) => ({
     ...{ open: opened.has(k), turn: () => toggle(k), body },
   });
+  const { line, resting } = saying(f, page);
+  const more = [words, addsKey(file), restKey(file)];
   return [
     !there &&
       (blank
@@ -111,10 +114,11 @@ export function itemPage(page: Page): ReactNode {
             own.length ? () => openOnly(open ? undefined : words) : undefined,
             open ? fields() : look && quiet.words(look),
           )),
-    saying(f, page),
-    quiet.foot(
-      f.doc.extends === undefined ? fold(addsKey(file), adds) : undefined, // its parent says what it is
-      fold(restKey(file), rest),
-    ),
+    line,
+    !(resting && !more.some((k) => opened.has(k))) && // they come with editing, and stay while one is open
+      quiet.foot(
+        f.doc.extends === undefined ? fold(addsKey(file), adds) : undefined, // its parent says what it is
+        fold(restKey(file), rest),
+      ),
   ];
 }

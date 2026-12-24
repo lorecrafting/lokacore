@@ -63,6 +63,16 @@ export const updated = (u: GameSubscription) =>
   (u.projection.view.place.id !== as?.at || u.projection.view.place.description.key !== as?.base) &&
   unsee();
 
+/** What is not shown now, counted: the room's other descriptions, and who and what else keeps out of sight. */
+export function hidden() {
+  const all = here();
+  const other = all.filter((g) => g.kind === 'variant').length;
+  const rest = all.length - other;
+  return [
+    ...(other ? [`${other} other description${other === 1 ? '' : 's'}`] : []),
+    ...(rest ? [`${rest} not shown now`] : []),
+  ];
+}
 type Open = (id: string) => void;
 type Sheet = (g: Ghost) => string | undefined;
 /** The other descriptions of the page's own room, `room`, in its foot, so they scroll with it: each with why it is not

@@ -19,17 +19,16 @@ import {
   opened,
   PLACES,
   restored,
-  shown,
   swapped,
   toggled,
   type Builder,
 } from './build.ts';
 import { known } from './known.ts';
-import { ghostSheet, story, titleOf } from './room.tsx';
+import { story, titleOf } from './room.tsx';
 import { ways } from './ways.tsx';
-import { chip, ghostLines, seeWith, unsee, type Game } from './seeas.tsx';
+import { chip, seeWith, unsee, type Game } from './seeas.tsx';
 import { icons, sceneLine, titled } from './talk.tsx';
-import { after, goBack, onItsPage, still, under } from './here.tsx';
+import { beside, goBack, itsTitle, onItsPage, reveal, still, under } from './here.tsx';
 import { CONTENTS } from './contents.tsx';
 import { playing, playWith, startPinned, type Hooks as Play, type Said } from './play.tsx';
 import { addWith, WORDS as ADD } from './add.tsx';
@@ -45,7 +44,7 @@ import { compiled, io, onSaved, onWrite, refused, run, running, working } from '
 import { checked, missing, reheard, unrefuse } from './checks.tsx';
 import { land, Onward, walking } from './onward.tsx';
 import { act, Frame, parts, TABS, sheets, stack, stepBack } from './sheet.tsx';
-import { roomy, useSpine } from './pane.tsx';
+import { ASIDE, roomy, useWide } from './pane.tsx';
 import { visited } from './things.ts';
 import { strip } from './source.ts';
 import {
@@ -123,7 +122,7 @@ function show(next: Builder, id: string) {
   shut();
 }
 /** No sheet is open: only the page, or the page and a place beside it. */
-const bare = () => shown(builder, wideNow).every((id) => wideNow && PLACES.includes(id));
+const bare = () => (builder.sheets ?? []).every((id) => wideNow && PLACES.includes(id));
 /** Close (a phone's): every sheet, back to the page, the focus where it was before the first opened. */
 function close() {
   set(cleared(builder));
@@ -134,13 +133,14 @@ function close() {
 function back(id?: string) {
   const prev = !id && stepBack(builder.sheets?.at(-1) ?? '');
   if (prev) return stack.swap(prev);
+  const [foot] = builder.sheets ?? [];
   set(closed(builder, id));
   redrawStrip();
-  if (bare()) refocus(shown(builder, wideNow)[0]); // else the title of the sheet left on top takes it
+  if (bare()) refocus(foot); // else the title of the sheet left on top takes it
 }
 const around = {
   ways: (map: ReactNode) => (builder.on ? ways(map, placed?.here()) : undefined),
-  after: (id: string) => (builder.on ? after(id) : undefined),
+  beside: (ids: string[]) => (builder.on ? beside(ids) : undefined),
   under: (ids?: string[]) => (builder.on ? under(ids) : undefined),
   thing: (id: string) => (builder.on ? onItsPage(id) : undefined),
   reopen: () => goBack(builder.on),
@@ -161,10 +161,8 @@ export function install(
     wrote,
     unsee,
     pencil: (_, key) => titled(placed, open, key),
-    title: (shown) => {
-      const key = titleOf(shown);
-      return key ? { key, after: ghostLines(open, ghostSheet) } : undefined;
-    },
+    title: (shown, thing) => (thing ? undefined : titleOf(shown)) ?? itsTitle(shown),
+    reveal,
     icons: (key, words) => icons(placed, key, words),
     scene: sceneLine,
   });
@@ -234,13 +232,13 @@ sheets.checks = {
 };
 addWith({ stack: () => builder.sheets, more: () => open('contents') });
 Object.assign(TABS, { contents: CONTENTS.contents, map: MAP.map, checks: count({}) });
-/** The places' tabs: the one at the pane's foot is chosen. Its own press comes back to it from the sheets over it,
- * and on a phone, once there, shuts it; beside the page, once there, it does nothing. */
+/** The places' tabs: the one at the pane's foot is chosen. Its own press comes back to it from the sheets over it, and
+ * once there shuts it. */
 const tabs = (ids: string[]) =>
   PLACES.map((id) => {
     const unsaved = id === 'checks' && !!notSaved();
     const label = id === 'checks' ? count(heard, notSaved()) : TABS[id]!;
-    const press = () => (ids.length > 1 || ids[0] !== id ? open(id) : wideNow || back(id));
+    const press = () => (ids.length > 1 || ids[0] !== id ? open(id) : back(id));
     const weight = unsaved ? 'alarm' : 'tab';
     const tab = act(label, press, undefined, id, ids[0] === id, undefined, weight);
     return cloneElement(tab, tabRef(id) as object);
@@ -250,16 +248,11 @@ const flip = (id: string) => (top() === id ? back(id) : open(id));
 const add = () =>
   act(ADD.add, () => flip('add'), top() === 'add', ADD.add, undefined, undefined, 'tab');
 const scrolled = (id: string, y: number) => set({ ...builder, at: { ...builder.at, [id]: y } });
-/** The pane beside the page from WIDE. Narrowed, a place alone there gives the page back, its focus to its tab. */
-function useWide() {
-  const spine = useSpine();
-  if (wideNow && !spine && builder.on && bare()) {
-    toTab(shown(builder, true)[0]!);
-    set(cleared(builder));
-  }
-  wideNow = !!spine;
+/** The pane stands beside the page from WIDE. */
+function useWideNow() {
+  wideNow = useWide();
   roomy(wideNow);
-  return builder.on ? spine : undefined;
+  return builder.on && wideNow;
 }
 /** The news line: there while Build is on, else only with something to say. */
 function newsLine(style?: object) {
@@ -274,11 +267,10 @@ function newsLine(style?: object) {
   ];
   return builder.on || told.some(Boolean) ? news(style, ...told) : null;
 }
-/** The strip at `size.touch`: over the page Build, Add and, when wide, the news; over the pane Project, Map and
- * Checks; Undo at the right end. */
-const bar = (spine: number | undefined, ids: string[], flip: () => void) => (
-  <View style={spine ? WIDEBAR : BAR}>
-    {over(spine, buildSwitch(builder.on, flip), builder.on && add(), spine && newsLine(BESIDE))}
+/** The strip at `size.touch`: Build, Add and, when wide, the news; then Project, Map and Checks; Undo at the right end. */
+const bar = (wide: boolean, ids: string[], flip: () => void) => (
+  <View style={wide ? WIDEBAR : BAR}>
+    {over(wide, buildSwitch(builder.on, flip), builder.on && add(), wide && newsLine(BESIDE))}
     {builder.on && tabs(ids)}
     {undo || !notBack
       ? undoing(undo && WORDS.undo(undo), () => void putBack(undo!))
@@ -289,17 +281,19 @@ const bar = (spine: number | undefined, ids: string[], flip: () => void) => (
 export function Strip({ children }: { children: ReactNode }) {
   const [, redraw] = useState({});
   redrawStrip = strip.redraw = () => redraw({});
-  const spine = useWide();
+  const wide = useWideNow();
   const change = (next: Builder) => (set(next), unsee(), redraw({}), shut());
-  const ids = builder.on ? shown(builder, !!spine) : [];
+  const ids = (builder.on && builder.sheets) || [];
   return (
     <View style={{ flex: 1 }} /* mutate-skip: layout */>
-      {bar(spine, ids, () => (builder.on && leave(), change(toggled(builder))))}
-      {!spine && newsLine(ids.length ? ABOVE : undefined)}
+      {bar(wide, ids, () => (builder.on && leave(), change(toggled(builder))))}
+      {!wide && newsLine(ids.length ? ABOVE : undefined)}
       <Notice placed={placed} room={builder.room} />
       <View style={{ flex: 1, flexDirection: 'row' }} /* mutate-skip: layout */>
+        {wide && <View key="margin" style={ASIDE} />}
         <View
-          style={page(working(), spine)} /* the Book keeps its place as sheets open */
+          key="page"
+          style={page(working(), wide)} /* the Book keeps its place as sheets open */
           testID="loka-book" /* page.ts reads the page's palette under it */
         >
           {children}
@@ -308,13 +302,15 @@ export function Strip({ children }: { children: ReactNode }) {
           <Frame
             ids={ids}
             at={builder.at}
-            wide={!!spine}
+            wide={wide}
             scrolled={scrolled}
             back={() => back()}
             close={close}
             foot={walking(ids.at(-1)!) && <Onward todos={missing(heard, api!, redrawStrip)} />}
           />
-        ) : null}
+        ) : (
+          wide && <View style={ASIDE} />
+        )}
       </View>
     </View>
   );

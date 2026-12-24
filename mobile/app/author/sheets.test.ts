@@ -47,7 +47,7 @@ test('Close shuts every sheet back to the page, and a reload keeps them shut', a
     assert.deepEqual(JSON.parse(s.getItem(BUILD)!).sheets, ['a', 'b', 'c']);
     const close = () => nodes(dialog()).find((n) => n.props?.children?.props?.children === 'Close');
     Object.assign(globalThis, { innerWidth: WIDE });
-    assert.equal(close(), undefined, 'beside the page nothing need be closed to reach it');
+    assert.ok(close(), 'beside the page too, the pane is only there while asked for');
     Object.assign(globalThis, { innerWidth: 390 });
     close().props.onPress();
     assert.equal(dialog(), undefined);

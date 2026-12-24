@@ -4,7 +4,7 @@
 // opens a field on that line, through the Book seam; outside Build a double-click does (page.ts). A
 // link inside keeps its own press. The edit rules are prose_rules.ts's. A release never holds this
 // module (author/seam.test.ts looks for its `Unwritten: ` hint).
-import { type ComponentProps, isValidElement, type ReactNode } from 'react';
+import { type ComponentProps, type ReactNode } from 'react';
 import { Text, TextInput } from 'react-native';
 import { plain } from '../../book/model.ts';
 import { ungapped } from '../../book/Text.tsx';
@@ -12,11 +12,10 @@ import { type } from '../../book/tokens.ts';
 import type { api } from './page.ts';
 import { asSaved, noFieldNote, paragraphed, saving, unwritten } from '../prose_rules.ts';
 import { ink } from './build.ts';
-import { BLANK, CAPTION, CHOICE, FIELD, GHOST, MARKED, NOTE, WORDS, GROWS } from './fieldstyle.ts';
+import { BESIDE, BLANK, CAPTION, CHOICE, FIELD, MARKED, NOTE, WORDS, GROWS } from './fieldstyle.ts';
 import { EDITS, flat, keyOf, keysOf, LABEL, nameKey, partOf } from './linekey.ts';
 import { dropLine, keepLine, keptLine, left } from './linedraft.ts';
 import { lineOf, PAGE, pressed, rows, withLine } from './pagelines.tsx';
-import { roomLine } from './given.ts';
 import { strip } from './source.ts';
 
 type Props = ComponentProps<typeof Text>;
@@ -43,7 +42,8 @@ export type Hooks = {
   wrote: (w: Wrote) => void; // a saved write, for the strip's Undo chip
   unsee?: () => boolean; // ends Preview as (seeas.tsx); true when it was on
   pencil?: (shown: string, key?: string) => ReactNode; // after a person's or item's name
-  title?: (shown: string) => { key: string; after: ReactNode } | undefined; // the room page's own title, and what stands under it
+  title?: (shown: string, thing?: string) => string | undefined; // the key of the page's own title, when it is written there; `thing`: the name's, when it is one
+  reveal?: (key: string) => string | undefined; // opens what the line `key` stands shut in (here.tsx); its words, none for no such line
   icons?: (key: string, words: () => void) => ReactNode; // a choice label's icon row (talk.tsx)
   scene?: (key: string) => Promise<At | undefined>; // a `.scene` choice label's line, else none
 };
@@ -88,45 +88,32 @@ export function line(p: Props): Props {
   if (p.onPress) return blank ? { ...blankName(p), ...counted } : p;
   if (p.accessibilityRole === 'header') {
     const thing = nameKey(h, shown);
-    const own = thing ? undefined : h.title?.(shown);
+    const own = h.title?.(shown, thing);
     if (own) {
-      const words = editable(h, { children: p.children }, own.key, shown, blank); // within the heading, still one
-      return { ...p, children: [<Text key="own" {...words} />, own.after] };
+      // within the heading, still one; `static`: its pencil stands in the page's margin, not beside centred words
+      const at = { style: { position: 'static' as const }, children: p.children };
+      return { ...p, children: <Text key="own" {...editable(h, at, own, shown, blank)} /> };
     }
     const pen = h.pencil?.(shown, thing);
     if (pen || blank)
       return { ...p, ...counted, children: [blank ? hint('name') : p.children, pen] };
   }
   const key = keyOf(h, shown);
-  return key ? editable(h, p, key, shown, blank) : roomed(h, p);
+  return key ? editable(h, p, key, shown, blank) : p;
 }
-/** A line holding name links in Build: after its words, each thing's room line in their order, a
- * ghost line edited in place (F5.3); the sentence stays whole (PM ruling 2026-12-16). */
-function roomed(h: Hooks, p: Props): Props {
-  const lines = linked(p.children).flatMap((name) => {
-    const drawn = keysOf(h, name);
-    const r = drawn.length === 1 ? roomLine(drawn[0]) : undefined;
-    if (!r) return [];
-    h.said.set(r.key, r.words); // edit's words
-    const [blank, shown] = [unwritten(r.words), plain(r.words)];
-    const own = editable(h, { style: GHOST, children: shown }, r.key, shown, blank);
-    return [
-      <Text key={`room ${r.key}`} {...own}>
-        {ungapped(own.children)}
-      </Text>,
-    ];
-  });
-  return lines.length ? { ...p, children: [ungapped(p.children), ...lines] } : p;
+/** The room line `r` as a line of the page, edited in place (here.tsx). */
+export function ownLine(r: { key: string; words: string }, style: object) {
+  const h = hooks;
+  if (!h) return null;
+  h.said.set(r.key, r.words); // edit's words
+  const shown = plain(r.words);
+  const own = editable(h, { style, children: shown }, r.key, shown, unwritten(r.words));
+  return (
+    <Text key={`room ${r.key}`} {...own}>
+      {ungapped(own.children)}
+    </Text>
+  );
 }
-/** The words of each pressable Text inside `c`: the Book's name links (lines.tsx's nameLink). */
-const linked = (c: ReactNode): string[] =>
-  Array.isArray(c)
-    ? c.flatMap(linked)
-    : isValidElement<Props>(c)
-      ? c.props.onPress
-        ? [flat(c.props.children)]
-        : linked(c.props.children)
-      : [];
 /** Line `p` that draws key `key` whole: its field when open, else a press that opens it. A choice's
  * label is inside its card, which plays: the label takes no press, its words icon opens the field. */
 function editable(h: Hooks, p: Props, key: string, shown: string, blank: boolean): Props {
@@ -152,6 +139,7 @@ function editable(h: Hooks, p: Props, key: string, shown: string, blank: boolean
     ref: box(key, blank, label || many || part > 0), // 19.4
     style: [p.style, blank && !label && BLANK, marked && MARKED],
     children: [
+      !label && !many && part < 1 && pencil(),
       PAGE.test(key) && (
         <Text key="page" style={CAPTION}>{`page ${Number(PAGE.exec(key)![1]) + 1}\n`}</Text>
       ),
@@ -164,6 +152,11 @@ function editable(h: Hooks, p: Props, key: string, shown: string, blank: boolean
   if (label || many) return { ...p, ...own };
   return { ...p, ...pressed(blank ? `Unwritten ${name}` : shown, marked, press), ...own };
 }
+const pencil = () => (
+  <Text key="pen" aria-hidden style={BESIDE}>
+    ✎
+  </Text>
+);
 const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
 const keep = (e: { preventDefault: () => void }) => e.preventDefault();
 /** An unwritten line's name in place of its `~` (ruling 9). */
@@ -272,10 +265,12 @@ export function opens(shown: string, i = 0) {
 export const onPage = (key: string) =>
   EDITS.test(key) && !!hooks && [...hooks.seen.values()].includes(key);
 /** A Checks row's line (a many-line page's line `i`): its field, else (false) the source in the
- * editor, `refused` told why not. No page binds a room line, Build draws it: its box tells. */
+ * editor, `refused` told why not. No page binds a room line: Build draws it, under its sentence. */
 export function go(key: string, refused: (note: string) => void = () => {}, i = 0) {
   const h = hooks!; // install attaches it before Build can open the Checks sheet
-  const here = onPage(key) || [...boxes.values()].some((b) => !b.label && b.key === key);
+  const shut = h.reveal?.(key);
+  if (shut !== undefined) h.said.set(key, shut);
+  const here = shut !== undefined || onPage(key);
   if (here) void edit(h, key, i);
   else
     void h.api('/open', { key, words: h.said.get(key) ?? '' }).then(([status]) => {

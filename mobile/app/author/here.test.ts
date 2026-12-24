@@ -15,13 +15,16 @@ Object.assign(globalThis, {
   },
 });
 const { stand } = await import('./build/conversation.tsx');
-const { after, goBack, onItsPage, still, under, wasOn } = await import('./build/here.tsx');
+const { beside, goBack, itsTitle, onItsPage, still, under, wasOn } =
+  await import('./build/here.tsx');
+const { opened } = await import('./build/formwrite.ts');
 const { arrive, ask } = await import('./build/arrive.ts');
 const { ways } = await import('./build/ways.tsx');
 const { known } = await import('./build/known.ts');
 const { run, wire } = await import('./build/roomedit.tsx');
 const { sheets } = await import('./build/sheet.tsx');
-const { give } = await import('./build/given.ts');
+const store = await import('./build/given.ts'); // `given` is swapped by `give`
+const { give } = store;
 const { partsOf } = await import('./build/parts.ts');
 const { addWith } = await import('./build/add.tsx');
 
@@ -60,20 +63,24 @@ const buttons = (tree: unknown) =>
   nodes(tree).filter((n) => n.props?.accessibilityRole === 'button');
 const named = (tree: unknown, label: string) =>
   buttons(tree).find((n) => (n.props.accessibilityLabel ?? words(n)) === label);
-const pencil = (id: string) => nodes(after(id))[0]?.props.onPress({ stopPropagation() {} });
+const pencil = (...ids: string[]) =>
+  buttons(beside(ids))[0]?.props.onPress({ stopPropagation() {} });
 const press = async (label: string) => {
   named(under(), label)!.props.onPress();
   await settle();
 };
-const ROOM = ['Add rule', 'Add action', 'About this room']; // what stands under Add (homes.test.ts)
+const ROOM = ['Add rule', 'Add action', 'About this room']; // what else Behind this page holds (homes.test.ts)
 const labels = () =>
   buttons(under())
+    .filter((n) => !/, edit$/.test(n.props.accessibilityLabel ?? '')) // one of the room not on its page now (seeas.test.ts)
     .map(words)
-    .filter((w) => !ROOM.includes(w));
+    .filter((w) => !ROOM.includes(w) && !w.startsWith('Behind this page'));
 const OPEN = 'loka-build-way';
 
 beforeEach(() => {
   kept.clear();
+  opened.clear();
+  opened.add('behind hall');
   [posts, opens, refuse, read] = [[], [], false, new Set(['npcs/hen.json', 'items/cup.json'])];
   [source, own] = ['{"room":"hall"}', ['name', 'description']];
   give({
@@ -169,7 +176,7 @@ test('what is open stands under the sentence that names it, else over Add', () =
 // Breaks: a pencil on what no file here makes: the player, or a thing the compiled game lacks.
 test('only what the story defines has a pencil', () => {
   assert.deepEqual(
-    ['e1', 'e2', 'e3', 'e4'].map((id) => !!after(id)),
+    ['e1', 'e2', 'e3', 'e4'].map((id) => !!beside([id])),
     [true, true, false, false],
   );
 });
@@ -208,11 +215,11 @@ test('each part she has is a line that opens her own page there; Add… is last'
 test('an item open in the room is its own page, there', async () => {
   pencil('e2');
   for (let i = 0; i < 4; i++) (under(), await settle());
-  assert.deepEqual(labels(), ['✎', '＋ Add to it', 'Everything else', 'Close', 'Add a person or item']); // prettier-ignore
+  assert.deepEqual(labels(), ['✎', 'Close', 'Add a person or item']);
   assert.match(words(under()), /^cup.*It is not placed anywhere yet\./s);
   entities = [{ id: 'e2', name: 'the cup' }];
   const named = under(['e2']); // its sentence names it, and its pencil shuts it
-  assert.deepEqual(buttons(named).map(words), ['✎', '＋ Add to it', 'Everything else']);
+  assert.deepEqual(buttons(named).map(words), ['✎']);
   assert.ok(!words(named).startsWith('cup'));
   entities = [];
 });
@@ -237,6 +244,32 @@ test("the game's own page of an item says what it is, and a reload comes back to
   assert.equal(wasOn(), 'e9', 'a spawned one, which the story lists no id for');
   delete items['s@1:item/mug'];
   entities = [];
+});
+
+// Breaks (loka-mgcff.4): a person's or an item's own page with no pencil at its name; a talk's page, titled by its
+// speaker, taken for one; or two things in the same words, where either's name could be meant.
+test("a page titled by a thing's name has the name's key, unless a talk waits or two share it", () => {
+  const at = store.given!.game as any;
+  const view = at.view;
+  const show = (entities: object[], choice?: object) =>
+    (at.view = () => ({ view: { entities, inventory: [], choice } }));
+  try {
+    at.text = (k: string) => (k ? 'a bird' : undefined);
+    const [hen, cup] = [
+      { id: 'e1', name: 'npc.hen.short' },
+      { id: 'e2', name: 'item.cup.short' },
+    ];
+    show([hen]);
+    assert.deepEqual([itsTitle('A bird'), itsTitle('A cup')], ['npc.hen.short', undefined]);
+    show([cup]);
+    assert.equal(itsTitle('A bird'), 'item.cup.short');
+    show([hen, cup]);
+    assert.equal(itsTitle('A bird'), undefined);
+    show([hen], { prompt: {} });
+    assert.equal(itsTitle('A bird'), undefined);
+  } finally {
+    at.view = view;
+  }
 });
 
 // Breaks: a schedule counted by its hours or without its cases' rooms, one part's fields each a line, or
@@ -384,7 +417,7 @@ test('a spawned one has the pencil of what it was made from, when its name tells
     pencil('e9');
     assert.equal(kept.get(OPEN), 'hall:npc:rat');
     npcs['s@1:npc/big_rat'] = { key: 'big_rat', name: 'npc.rat.short', spawn_template: true };
-    assert.equal(after('e9'), undefined);
+    assert.equal(beside(['e9']), undefined);
   } finally {
     delete npcs[RAT];
     delete npcs['s@1:npc/big_rat'];

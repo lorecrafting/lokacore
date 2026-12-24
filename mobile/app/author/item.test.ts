@@ -176,8 +176,9 @@ test('an item reads as what it is; the pencil makes each value one to change, on
   opened.clear();
   const said = 'A weapon. It hits 60% of the time and does 1 to 2 damage. It needs swords. It is held to fight. It weighs 600 g. It starts in hall.'; // prettier-ignore
   assert.ok(p.said().includes(said), p.said());
-  assert.deepEqual(p.labels(), ['✎', '✎', '＋ Add to it', 'Everything else']);
+  assert.deepEqual(p.labels(), ['✎', '✎']);
   await p.press('✎', 1);
+  assert.deepEqual(p.labels().slice(-2), ['＋ Add to it', 'Everything else']);
   assert.deepEqual(p.labels().slice(2, 9), ['60', '1', '2', 'swords', 'held to fight', '600', 'hall']); // prettier-ignore
   await p.press('60');
   await p.type('75');
@@ -188,6 +189,7 @@ test('an item reads as what it is; the pencil makes each value one to change, on
   assert.deepEqual(writes.at(-1), [{ path: ['mass_grams'], value: 700 }]);
   await p.press('✎', 1);
   assert.equal(p.fields().length, 0);
+  assert.deepEqual(p.labels(), ['✎', '✎'], 'at rest again');
   source = structuredClone(NAMED);
   const child = await page({ extends: 'box', capacity: 5 }, { container: true, capacity: 3, mass_grams: 40 }); // prettier-ignore
   opened.clear();

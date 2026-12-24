@@ -48,17 +48,17 @@ words remain in the cartridge; Book owns layout and navigation.
 
 ## Choose a pattern for a mechanic
 
-| Player interaction | Start with | Check in the mechanic brief |
-|---|---|---|
-| Talk, quest choice or service | NPC detail and offered action list | Exact speaker, available/refused choice, detail-local result, Leave and reopen. |
-| Trade | The NPC's Trade card, its buy page and the buy page's Sell page ([rule](system/book-ui.md#npc-dialogue-and-action-details)) | Exact row and price, refused reason, the page stays after a trade, Leave back to the person. |
-| Inspect, take, equip or use an item/container | Item detail; an open container's `InsidePage` ([`Menu.tsx`](../mobile/app/book/Menu.tsx)), ordinary item → inside detail route ([rule](system/book-ui.md#item-details-and-takedrop)) | Exact item/custody, Look inside, local Close to the item page, contents parent return, current actions and load refusal. |
-| Read a notice or a book | Readable/notice detail | Confirmed Read on entry when specified, no duplicate Read, saved text and parent return. |
-| Fight or flee | Combat foreground page | Combat-only response set, isolated log, closure and restored World route. |
-| Continue a current modal scene, or a chapter card under a screen reader (otherwise the card turns itself and a tap skips) | `ScenePage`/`ChapterPage` | Confirmed continuation or acknowledgement; no premature consequence. |
-| Resume a bed dream | [`DreamPage.tsx`](../mobile/app/book/DreamPage.tsx), ordinary bed → dream detail route | Saved cursor/choice, local Close to bed, Resume after reopen and ordinary World access ([rule](system/book-ui.md#chapters-scenes-and-recovery)). |
-| Use, give or cast with a second thing | Pick list on the target's or the held thing's page ([rule](system/book-ui.md#item-details-and-takedrop)) | Rows only from GameView pairs, option hidden when empty, pick returns to World, refused pick keeps the page. |
-| Show room travel or status | World/status shell | Confirmed room, legal exits, current time/status and no optimistic move. |
+| Player interaction                                                                                                        | Start with                                                                                                                                                                           | Check in the mechanic brief                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Talk, quest choice or service                                                                                             | NPC detail and offered action list                                                                                                                                                   | Exact speaker, available/refused choice, detail-local result, Leave and reopen.                                                                  |
+| Trade                                                                                                                     | The NPC's Trade card, its buy page and the buy page's Sell page ([rule](system/book-ui.md#npc-dialogue-and-action-details))                                                          | Exact row and price, refused reason, the page stays after a trade, Leave back to the person.                                                     |
+| Inspect, take, equip or use an item/container                                                                             | Item detail; an open container's `InsidePage` ([`Menu.tsx`](../mobile/app/book/Menu.tsx)), ordinary item → inside detail route ([rule](system/book-ui.md#item-details-and-takedrop)) | Exact item/custody, Look inside, local Close to the item page, contents parent return, current actions and load refusal.                         |
+| Read a notice or a book                                                                                                   | Readable/notice detail                                                                                                                                                               | Confirmed Read on entry when specified, no duplicate Read, saved text and parent return.                                                         |
+| Fight or flee                                                                                                             | Combat foreground page                                                                                                                                                               | Combat-only response set, isolated log, closure and restored World route.                                                                        |
+| Continue a current modal scene, or a chapter card under a screen reader (otherwise the card turns itself and a tap skips) | `ScenePage`/`ChapterPage`                                                                                                                                                            | Confirmed continuation or acknowledgement; no premature consequence.                                                                             |
+| Resume a bed dream                                                                                                        | [`DreamPage.tsx`](../mobile/app/book/DreamPage.tsx), ordinary bed → dream detail route                                                                                               | Saved cursor/choice, local Close to bed, Resume after reopen and ordinary World access ([rule](system/book-ui.md#chapters-scenes-and-recovery)). |
+| Use, give or cast with a second thing                                                                                     | Pick list on the target's or the held thing's page ([rule](system/book-ui.md#item-details-and-takedrop))                                                                             | Rows only from GameView pairs, option hidden when empty, pick returns to World, refused pick keeps the page.                                     |
+| Show room travel or status                                                                                                | World/status shell                                                                                                                                                                   | Confirmed room, legal exits, current time/status and no optimistic move.                                                                         |
 
 Use the [Book UI rules](system/book-ui.md) for each pattern's exact behavior.
 A resumable dream uses its own anchored detail page; modal `ScenePage` keeps
@@ -83,14 +83,14 @@ off, consolidated; the [Tokens story](../mobile/app/stories/Tokens.stories.tsx) 
   palette keeps its hue, never a brown or grey stand-in. Roles: `bg`, `fg` (ink), `dim`, `line`, `card`, `action`, `danger`,
   `warning`. Use roles, never a hex value. `action` marks what can be pressed; `danger` marks
   what is barred. They are distinct hues in every palette (plum/rose against oxblood/amber), each
-  >=4.5:1 on `bg` and `card`. Every `type` role has a lineHeight and scales with the Reading
-  size; `space` is 2/4/6/8/12/16/24. The text
-  roles (`fg`, `dim`, `action`, `danger`, `warning`) are each at least 4.5:1 on `bg` and on
-  `card` in every palette; `line` is a hairline, not text. Which palette shows follows the
-  in-game solar phase, per the [day and night rule](system/book-ui.md#world-and-status-entry):
-  phase `day` shows `light`, `dawn` `dawn`, `dusk` `dusk`, `night` `dark`; any other phase, a
-  cartridge without a calendar, or no GameView (the save-error screen) shows `light`; never the
-  device's light or dark setting.
+  > =4.5:1 on `bg` and `card`. Every `type` role has a lineHeight and scales with the Reading
+  > size; `space` is 2/4/6/8/12/16/24. The text
+  > roles (`fg`, `dim`, `action`, `danger`, `warning`) are each at least 4.5:1 on `bg` and on
+  > `card` in every palette; `line` is a hairline, not text. Which palette shows follows the
+  > in-game solar phase, per the [day and night rule](system/book-ui.md#world-and-status-entry):
+  > phase `day` shows `light`, `dawn` `dawn`, `dusk` `dusk`, `night` `dark`; any other phase, a
+  > cartridge without a calendar, or no GameView (the save-error screen) shows `light`; never the
+  > device's light or dark setting.
 - **Type.** IM Fell English for titles and letter tiles, EB Garamond for prose, logs and status,
   IM Fell English SC (bundled) for small-caps controls, section titles,
   status labels, tags, speakers and the running head. Use a named style
@@ -168,93 +168,93 @@ export, the file under `mobile/app/`, generated from the doc comments by `bin/re
 [`catalogue.test.ts`](../mobile/app/catalogue.test.ts) fails when a comment is missing or the table is stale. A new mechanic reuses one of these;
 a new component needs a real consumer, its comment and its line here in the same slice.
 
-| Component | File | Story |
-|---|---|---|
-| `Blow` | `book/Blow.tsx` | CombatPage |
-| `Body` | `book/Body.tsx` | RoomPage |
-| `RoomPage` | `book/Body.tsx` | RoomPage |
-| `Book` | `book/Book.tsx` | Live |
-| `BookView` | `book/Book.tsx` | RecoveryPages |
-| `Chip` | `book/Chip.tsx` | Chip |
-| `Row` | `book/Chip.tsx` | Chip |
-| `ReadingSize` | `book/Chip.tsx` | Chip |
-| `EffectSettings` | `book/Chip.tsx` | Chip |
-| `Foot` | `book/Combat.tsx` | CombatPage |
-| `Combat` | `book/Combat.tsx` | CombatPage |
-| `CreditsPage` | `book/CreditsPage.tsx` | SectionPages |
-| `DeadPage` | `book/DeadPage.tsx` | DeadPage |
-| `DiscoveredMap` | `book/DiscoveredMap.tsx` | MapPage |
-| `DreamPage` | `book/DreamPage.tsx` | ChapterPages |
-| `DreamResume` | `book/DreamPage.tsx` | NoticePage |
+| Component        | File                      | Story          |
+| ---------------- | ------------------------- | -------------- |
+| `Blow`           | `book/Blow.tsx`           | CombatPage     |
+| `Body`           | `book/Body.tsx`           | RoomPage       |
+| `RoomPage`       | `book/Body.tsx`           | RoomPage       |
+| `Book`           | `book/Book.tsx`           | Live           |
+| `BookView`       | `book/Book.tsx`           | RecoveryPages  |
+| `Chip`           | `book/Chip.tsx`           | Chip           |
+| `Row`            | `book/Chip.tsx`           | Chip           |
+| `ReadingSize`    | `book/Chip.tsx`           | Chip           |
+| `EffectSettings` | `book/Chip.tsx`           | Chip           |
+| `Foot`           | `book/Combat.tsx`         | CombatPage     |
+| `Combat`         | `book/Combat.tsx`         | CombatPage     |
+| `CreditsPage`    | `book/CreditsPage.tsx`    | SectionPages   |
+| `DeadPage`       | `book/DeadPage.tsx`       | DeadPage       |
+| `DiscoveredMap`  | `book/DiscoveredMap.tsx`  | MapPage        |
+| `DreamPage`      | `book/DreamPage.tsx`      | ChapterPages   |
+| `DreamResume`    | `book/DreamPage.tsx`      | NoticePage     |
 | `ExperienceRule` | `book/ExperienceRule.tsx` | ExperienceRule |
-| `Footer` | `book/Footer.tsx` | Footer |
-| `Tip` | `book/Footer.tsx` | Tip |
-| `GiltLine` | `book/GiltLine.tsx` | LogLines |
-| `Gradient` | `book/Gradient.tsx` | UnderInk |
-| `HapticPulse` | `book/HapticPulse.tsx` | HapticPulse |
-| `Hotbar` | `book/Hotbar.tsx` | CombatPage |
-| `HotbarList` | `book/Hotbar.tsx` | CombatPage |
-| `HotbarGlyph` | `book/HotbarGlyph.tsx` | CombatPage |
-| `ItemPop` | `book/ItemPop.tsx` | LogLines |
-| `Leaf` | `book/Leaf.tsx` | CombatPage |
-| `LevelWash` | `book/LevelWash.tsx` | LevelWash |
-| `MapDrawing` | `book/MapDrawing.tsx` | Footer |
-| `ContentsPage` | `book/Menu.tsx` | SectionPages |
-| `ThingPage` | `book/Menu.tsx` | ItemPage |
-| `InsidePage` | `book/Menu.tsx` | ItemPage |
-| `Item` | `book/Menu.tsx` | ItemPage |
-| `NightSky` | `book/NightSky.tsx` | NightSky |
-| `NpcPage` | `book/Npc.tsx` | NpcPage |
-| `NpcDetail` | `book/Npc.tsx` | NpcPage |
-| `PageTurn` | `book/PageTurn.tsx` | PageTurn |
-| `RightWord` | `book/Riddle.tsx` | Riddle |
-| `Riddle` | `book/Riddle.tsx` | Riddle |
-| `LetterTile` | `book/Riddle.tsx` | LetterTile |
-| `RunningHead` | `book/RunningHead.tsx` | Page |
-| `SayField` | `book/SayField.tsx` | SayField |
-| `ScenePage` | `book/ScenePage.tsx` | ChapterPages |
-| `Scene` | `book/ScenePage.tsx` | ChapterPages |
-| `ShelfPage` | `book/Shelf.tsx` | NpcPage |
-| `StatusLine` | `book/Status.tsx` | StatusLine |
-| `StatusGlyph` | `book/StatusGlyph.tsx` | StatusIcon |
-| `StatusIcons` | `book/StatusIcon.tsx` | StatusIcon |
-| `Ring` | `book/StatusIcon.tsx` | StatusIcon |
-| `Tooltip` | `book/StatusIcon.tsx` | StatusIcon |
-| `Storm` | `book/Storm.tsx` | Storm |
-| `Text` | `book/Text.tsx` | Note |
-| `Unavailable` | `book/Unavailable.tsx` | ActionCard |
-| `UnderInk` | `book/UnderInk.tsx` | UnderInk |
-| `ActionCard` | `book/actions.tsx` | ActionCard |
-| `PickLists` | `book/actions.tsx` | PickList |
-| `Cards` | `book/actions.tsx` | ActionCard |
-| `VerbLine` | `book/actions.tsx` | VerbLine |
-| `ContinueButton` | `book/actions.tsx` | ContinueButton |
-| `JournalPage` | `book/journal.tsx` | SectionPages |
-| `EntityLine` | `book/lines.tsx` | EntityLine |
-| `Note` | `book/lines.tsx` | Note |
-| `LogLines` | `book/lines.tsx` | LogLines |
-| `AwayRecap` | `book/lines.tsx` | AwayRecap |
-| `Heard` | `book/lines.tsx` | Heard |
-| `Fault` | `book/lines.tsx` | Live |
-| `NoticePage` | `book/notices.tsx` | NoticePage |
-| `Tap` | `book/pages.tsx` | VerbLine |
-| `Control` | `book/pages.tsx` | Control |
-| `Page` | `book/pages.tsx` | Page |
-| `PageFoot` | `book/pages.tsx` | PageFoot |
-| `SectionTitle` | `book/pages.tsx` | Page |
-| `Here` | `book/people.tsx` | RoomPage |
-| `CharacterPage` | `book/sections.tsx` | SectionPages |
-| `AncestryPage` | `book/sections.tsx` | SectionPages |
-| `CarryingPage` | `book/sections.tsx` | SectionPages |
-| `MapPage` | `book/sections.tsx` | MapPage |
-| `SettingsPage` | `book/sections.tsx` | SectionPages |
-| `ChapterPage` | `book/sections.tsx` | ChapterPages |
-| `SkillDetails` | `book/skills.tsx` | SectionPages |
-| `SkillsPage` | `book/skills.tsx` | SectionPages |
-| `Professions` | `book/skills.tsx` | SectionPages |
-| `RaiseCards` | `book/skills.tsx` | SectionPages |
-| `ItemDetails` | `book/skills.tsx` | ItemPage |
-| `SaveError` | `SaveError.tsx` | RecoveryPages |
+| `Footer`         | `book/Footer.tsx`         | Footer         |
+| `Tip`            | `book/Footer.tsx`         | Tip            |
+| `GiltLine`       | `book/GiltLine.tsx`       | LogLines       |
+| `Gradient`       | `book/Gradient.tsx`       | UnderInk       |
+| `HapticPulse`    | `book/HapticPulse.tsx`    | HapticPulse    |
+| `Hotbar`         | `book/Hotbar.tsx`         | CombatPage     |
+| `HotbarList`     | `book/Hotbar.tsx`         | CombatPage     |
+| `HotbarGlyph`    | `book/HotbarGlyph.tsx`    | CombatPage     |
+| `ItemPop`        | `book/ItemPop.tsx`        | LogLines       |
+| `Leaf`           | `book/Leaf.tsx`           | CombatPage     |
+| `LevelWash`      | `book/LevelWash.tsx`      | LevelWash      |
+| `MapDrawing`     | `book/MapDrawing.tsx`     | Footer         |
+| `ContentsPage`   | `book/Menu.tsx`           | SectionPages   |
+| `ThingPage`      | `book/Menu.tsx`           | ItemPage       |
+| `InsidePage`     | `book/Menu.tsx`           | ItemPage       |
+| `Item`           | `book/Menu.tsx`           | ItemPage       |
+| `NightSky`       | `book/NightSky.tsx`       | NightSky       |
+| `NpcPage`        | `book/Npc.tsx`            | NpcPage        |
+| `NpcDetail`      | `book/Npc.tsx`            | NpcPage        |
+| `PageTurn`       | `book/PageTurn.tsx`       | PageTurn       |
+| `RightWord`      | `book/Riddle.tsx`         | Riddle         |
+| `Riddle`         | `book/Riddle.tsx`         | Riddle         |
+| `LetterTile`     | `book/Riddle.tsx`         | LetterTile     |
+| `RunningHead`    | `book/RunningHead.tsx`    | Page           |
+| `SayField`       | `book/SayField.tsx`       | SayField       |
+| `ScenePage`      | `book/ScenePage.tsx`      | ChapterPages   |
+| `Scene`          | `book/ScenePage.tsx`      | ChapterPages   |
+| `ShelfPage`      | `book/Shelf.tsx`          | NpcPage        |
+| `StatusLine`     | `book/Status.tsx`         | StatusLine     |
+| `StatusGlyph`    | `book/StatusGlyph.tsx`    | StatusIcon     |
+| `StatusIcons`    | `book/StatusIcon.tsx`     | StatusIcon     |
+| `Ring`           | `book/StatusIcon.tsx`     | StatusIcon     |
+| `Tooltip`        | `book/StatusIcon.tsx`     | StatusIcon     |
+| `Storm`          | `book/Storm.tsx`          | Storm          |
+| `Text`           | `book/Text.tsx`           | Note           |
+| `Unavailable`    | `book/Unavailable.tsx`    | ActionCard     |
+| `UnderInk`       | `book/UnderInk.tsx`       | UnderInk       |
+| `ActionCard`     | `book/actions.tsx`        | ActionCard     |
+| `PickLists`      | `book/actions.tsx`        | PickList       |
+| `Cards`          | `book/actions.tsx`        | ActionCard     |
+| `VerbLine`       | `book/actions.tsx`        | VerbLine       |
+| `ContinueButton` | `book/actions.tsx`        | ContinueButton |
+| `JournalPage`    | `book/journal.tsx`        | SectionPages   |
+| `EntityLine`     | `book/lines.tsx`          | EntityLine     |
+| `Note`           | `book/lines.tsx`          | Note           |
+| `LogLines`       | `book/lines.tsx`          | LogLines       |
+| `AwayRecap`      | `book/lines.tsx`          | AwayRecap      |
+| `Heard`          | `book/lines.tsx`          | Heard          |
+| `Fault`          | `book/lines.tsx`          | Live           |
+| `NoticePage`     | `book/notices.tsx`        | NoticePage     |
+| `Tap`            | `book/pages.tsx`          | VerbLine       |
+| `Control`        | `book/pages.tsx`          | Control        |
+| `Page`           | `book/pages.tsx`          | Page           |
+| `PageFoot`       | `book/pages.tsx`          | PageFoot       |
+| `SectionTitle`   | `book/pages.tsx`          | Page           |
+| `Here`           | `book/people.tsx`         | RoomPage       |
+| `CharacterPage`  | `book/sections.tsx`       | SectionPages   |
+| `AncestryPage`   | `book/sections.tsx`       | SectionPages   |
+| `CarryingPage`   | `book/sections.tsx`       | SectionPages   |
+| `MapPage`        | `book/sections.tsx`       | MapPage        |
+| `SettingsPage`   | `book/sections.tsx`       | SectionPages   |
+| `ChapterPage`    | `book/sections.tsx`       | ChapterPages   |
+| `SkillDetails`   | `book/skills.tsx`         | SectionPages   |
+| `SkillsPage`     | `book/skills.tsx`         | SectionPages   |
+| `Professions`    | `book/skills.tsx`         | SectionPages   |
+| `RaiseCards`     | `book/skills.tsx`         | SectionPages   |
+| `ItemDetails`    | `book/skills.tsx`         | ItemPage       |
+| `SaveError`      | `SaveError.tsx`           | RecoveryPages  |
 
 **Pick list** (owner 2026-10-23; `PickLists` in `book/actions.tsx`, its rows from
 `book/pick.ts`; Cast a spell… joins it with the cast-with-target command). Composed of
@@ -299,8 +299,8 @@ and colour: the four weights of act (`FACE` in `mobile/app/author/build/act.tsx`
 - **Nothing that arrives late takes room above something that can be pressed** (loka-4ndk5). A status has its
   own line, there before it comes, Undo has its place while there is nothing to undo, and a sheet waits for its fields.
 - **Nothing hangs over what can be pressed**: news covered Close and the room's pencil when it did (#921).
-- **A pencil within a sentence** (`INLINE`, `room.tsx`) takes its touch room from padding the line does not count, so the
-  sentence breaks and stops where the reader's does; one after a title is a full touch target.
+- **A pencil stands in the page's margin** (`BESIDE`, `fieldstyle.ts`; `MARGIN`, `room.tsx`), one for each line that can be changed and
+  never within one, so the page breaks and stops where the reader's does. Dim, and in `action` while its line is open.
 - On a 390 px phone with the keyboard up, a long pick's field, its refusal and its first matches show; the
   Build map is never so tall that its selection bar falls below the sheet.
 - Two of a kind in the same words carry their keys, in titles, Contents and Checks alike (`oneName`, `refs.ts`).

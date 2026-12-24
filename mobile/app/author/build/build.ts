@@ -31,17 +31,15 @@ export const sheets: Record<
 > = {};
 /** Where the builder state is kept, beside the place (`loka-place`), so a reload restores it. */
 export const BUILD = 'loka-build';
-/** The strip's places, each a tab: one is always at the pane's foot when wide, and none ever stands on a sheet. */
+/** The strip's places, each a tab; none ever stands on a sheet. */
 export const PLACES = ['contents', 'map', 'checks'];
 /** Build on or off, and the open sheets (bottom first, ids like `checks` or `room:<key>`), open only in Build.
  * `at`: how far each is scrolled, a place's kept while it is shut.
- * `root`: the place last opened, under the sheets when wide.
  * `room`: the room of the last write, which Start in this room goes back to. */
 export type Builder = {
   on: boolean;
   sheets?: string[];
   at?: Record<string, number>;
-  root?: string;
   room?: string;
 };
 /** At most four sheets stack; a fifth replaces the top (design §5). */
@@ -62,7 +60,6 @@ export function restored(store: Store): Builder {
       on: true,
       ...(sheets.length && { sheets }),
       ...(at.length && { at: Object.fromEntries(at) }),
-      ...(PLACES.includes(b.root!) && { root: b.root }),
       ...room,
     });
   } catch {
@@ -80,23 +77,17 @@ function kept({ at, ...b }: Builder): Builder {
   return held.length ? { ...b, at: Object.fromEntries(held) } : b;
 }
 /** Leaving Build closes every sheet. */
-export const toggled = ({ on, room, root }: Builder): Builder => ({
+export const toggled = ({ on, room }: Builder): Builder => ({
   on: !on,
-  ...(root && { root }),
   ...(room && { room }),
 });
-/** What the pane shows, bottom first: when wide the place last opened (the Map, till one is) is under the rest. */
-export function shown(b: Builder, wide: boolean): string[] {
-  const ids = b.sheets ?? [];
-  return wide && !PLACES.includes(ids[0]!) ? [b.root ?? 'map', ...ids] : ids;
-}
 /** `id` on top of the stack, scrolled to its start; already lower, the stack pops back to it as it was left (no
  * sheet twice); already on top, nothing changes; a place, alone. A full stack loses its top. */
 export function opened(b: Builder, id: string): Builder {
   const s = b.sheets ?? [];
   const i = s.indexOf(id);
   if (b.sheets?.at(-1) === id) return b;
-  if (PLACES.includes(id)) return kept({ ...b, root: id, sheets: [id] });
+  if (PLACES.includes(id)) return kept({ ...b, sheets: [id] });
   if (i >= 0) return kept({ ...b, sheets: s.slice(0, i + 1) });
   const under = s.length < STACK ? s : s.slice(0, -1);
   return { ...kept({ ...b, sheets: under }), sheets: [...under, id] }; // none of a closed one's scroll

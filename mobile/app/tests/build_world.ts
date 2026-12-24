@@ -19,6 +19,12 @@ const button = (name: string | RegExp) => p.getByRole('button', { name }).first(
 /** In the pane: the Book beside it has a `Contents` and room names of its own. */
 const inPane = (name: string | RegExp) => sheet(p).getByRole('button', { name }).first();
 const build = () => p.getByRole('switch', { name: 'Build' }).click();
+/** The room's Add, behind its page, which stays open once it is. */
+async function adding() {
+  const behind = button(/^Behind this page/);
+  if ((await behind.getAttribute('aria-expanded')) !== 'true') await behind.click();
+  await button('Add a person or item').click();
+}
 /** The Build map, `room` selected on it. */
 async function onMap(room: string) {
   await button('Map').click();
@@ -159,7 +165,7 @@ const line = (n: number) => yard(`dialogues/dialogue_${n}.json`);
 // standing open after its write, or a world without the modules they need refusing them.
 test('a person with a talk of three lines and two conditions is added', CASE, async () => {
   await shut();
-  await button('Add a person or item').click();
+  await adding();
   await lands(
     () => button('Person').click(),
     () => has('npcs/npc_1.json'),
@@ -254,7 +260,7 @@ test('a resource is made and its numbers set', CASE, async () => {
 // Breaks: the page's Add not making the item in this room, or its own page's Person pick (loka-hcnlh.128) not moving it.
 test('an item is added to the room, then put on the person', CASE, async () => {
   await shut();
-  await button('Add a person or item').click();
+  await adding();
   const item = 'items/item_1.json';
   await wrote(
     () => button('Item').click(),

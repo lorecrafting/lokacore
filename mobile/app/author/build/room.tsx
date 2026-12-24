@@ -73,8 +73,8 @@ export function ghostSheet(g: Ghost) {
 }
 
 /** A pencil labelled `label` after a page title, pressed by touch, click, Enter or Space; `glyph`
- * and `lit` (else dim) draw the conversation's icons the same way (talk.tsx). `expanded`: one within a
- * sentence, that opens in place (here.tsx). */
+ * and `lit` (else dim) draw the conversation's icons the same way (talk.tsx). `expanded`: one in the
+ * margin, that opens in place (quiet.tsx, here.tsx). */
 export function pen(label: string, press: () => void, glyph = '✎', lit = true, expanded?: boolean) {
   return (
     <Text
@@ -90,7 +90,7 @@ export function pen(label: string, press: () => void, glyph = '✎', lit = true,
           (e.key === 'Enter' || e.key === ' ') &&
           (e.preventDefault(), e.stopPropagation(), press()),
       } as object)}
-      style={{ ...(expanded === undefined ? PENCIL : INLINE), color: ink(lit ? 'action' : 'dim') }}
+      style={{ ...(expanded === undefined ? PENCIL : MARGIN), color: ink(lit ? 'action' : 'dim') }}
     >
       <Text aria-hidden>{glyph}</Text>
     </Text>
@@ -106,13 +106,12 @@ const PENCIL = {
   verticalAlign: 'middle',
 } as const;
 
-// an inline box's padding takes a press and leaves the sentence's lines where they were
-// (what follows, a comma, stands where it would without it)
-const INLINE = {
-  ...type.control,
-  paddingHorizontal: space.sm,
-  marginRight: -space.sm,
-  paddingVertical: space.xs,
+// one in the page's margin: a touch box, its drawing at the box's left, in line with every other pencil (fieldstyle.ts BESIDE)
+const MARGIN = {
+  ...PENCIL,
+  minHeight: size.touch,
+  justifyContent: 'flex-start',
+  paddingLeft: space.xs,
 } as const; // mutate-skip: layout
 
 let last: { ref: string; first?: ReactNode[] | null } | undefined; // the fields last drawn, and whose

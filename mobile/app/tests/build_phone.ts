@@ -12,6 +12,23 @@ const rest = async (p: Page) => {
   await sheet(p).getByRole('button', { name: 'Referred to by' }).waitFor();
 };
 
+// Breaks (loka-pi0di): the window scrolled by the focus a sheet's title takes as it rises from under it, the strip gone.
+test('a sheet that rises on a phone scrolls nothing', LONG, async () => {
+  const p = await book(390);
+  await p.evaluate(() => {
+    const w = globalThis as unknown as { moved: number };
+    w.moved = 0;
+    document.addEventListener('scroll', (e) => e.target === document && w.moved++, true);
+  });
+  for (const tab of ['Map', 'Project']) {
+    await p.getByRole('button', { name: tab, exact: true }).first().click();
+    await sheet(p).waitFor();
+    await p.waitForTimeout(500); // the slide in. mutate-skip: timing
+  }
+  assert.equal(await p.evaluate(() => (globalThis as unknown as { moved: number }).moved), 0);
+  await p.close();
+});
+
 // Breaks (F3): an open side's acts squeezing the field that finds a room by name (it was 5.8 px).
 test('a free side keeps a usable field at 390', LONG, async () => {
   const p = await book(390);
@@ -120,49 +137,49 @@ const small = (p: Page, least = 44) =>
     least,
   );
 
-// Breaks (audit 2026-12-22; book-ui.md, Page and pane): the page moved or narrowed by what is open beside it (its text
-// stood at five places at 1440), the pane's text, its tabs or its fields off the page's own 24 px margin, Delete set an
-// act's gap (8) from "Referred to by" instead of a page margin (24), or a control too low to hit with a mouse (32).
-test('beside the page the pane keeps its place and its margins', LONG, async () => {
-  const p = await book(1280);
-  const words = p.getByText(/^A low inn/).first();
-  const was = await words.boundingBox();
-  const left = (await sheet(p).boundingBox())!.x;
-  assert.equal(left, 704, '11/20 of 1280');
-  const text = async (name: string) =>
-    (await p.getByText(name, { exact: true }).first().boundingBox())!.x;
-  for (const tab of ['Project', 'Checks', 'Map']) {
-    await p.getByRole('button', { name: new RegExp(`^${tab}`) }).first().click(); // prettier-ignore
-    assert.deepEqual(await words.boundingBox(), was, `${tab} moves the page`);
-    assert.equal((await sheet(p).boundingBox())!.x, left, tab);
-  }
-  assert.equal(await text('Project'), left + 25, 'the first tab stands on the margin');
-  await search(p, 'crossroads_inn');
-  assert.deepEqual(await words.boundingBox(), was, 'a sheet moves the page');
-  await rest(p);
-  const by = (await sheet(p).getByRole('button', { name: 'Referred to by' }).boundingBox())!;
-  const drop = (await sheet(p)
-    .getByRole('button', { name: /^Delete (?!all)/ })
-    .boundingBox())!;
-  assert.equal(drop.x, left + 25, 'its text on the same margin');
-  assert.ok(
-    by.x - (drop.x + drop.width) >= 24,
-    `Delete ends ${by.x - drop.x - drop.width} px short`,
-  );
-  await sheet(p).getByRole('button', { name: 'Fields' }).click();
-  await sheet(p).locator('input').first().waitFor();
-  const rules = await sheet(p)
-    .locator('input')
-    .evaluateAll((all) => all.map((e) => e.getBoundingClientRect().right));
-  assert.ok(rules.length > 0, `${rules.length} fields`);
-  assert.deepEqual(
-    rules.filter((r) => r > 1280 - 24),
-    [],
-    'its fields stop at the margin',
-  );
-  assert.deepEqual(await small(p, 32), []);
-  await p.close();
-});
+// Breaks (audit 2026-12-22; book-ui.md, Page and pane): a pane beside the page before one is asked for; the page moved,
+// narrowed or its lines turned by Build or by what is open beside it (its text stood at five places at 1440); the pane's
+// text or its fields off the page's own 24 px margin, Delete set an act's gap (8) from "Referred to by" instead of a page
+// margin (24), or a control too low to hit with a mouse (32).
+test(
+  'the page stands where it does in play; the pane comes when asked for, in its margin',
+  LONG,
+  async () => {
+    const p = await book(1440);
+    const words = p.getByText(/A low inn/).first();
+    const was = await words.boundingBox();
+    assert.equal(await sheet(p).count(), 0);
+    await p.getByRole('switch', { name: 'Build' }).click();
+    const plays = await words.boundingBox();
+    assert.deepEqual([plays!.x, plays!.width, plays!.height], [was!.x, was!.width, was!.height]);
+    await p.getByRole('switch', { name: 'Build' }).click();
+    const left = 1440 - (1440 - 768) / 2;
+    for (const tab of ['Project', 'Checks', 'Map']) {
+      await p.getByRole('button', { name: new RegExp(`^${tab}`) }).first().click(); // prettier-ignore
+      assert.deepEqual(await words.boundingBox(), was, `${tab} moves the page`);
+      assert.equal((await sheet(p).boundingBox())!.x, left, tab);
+    }
+    await search(p, 'crossroads_inn');
+    assert.deepEqual(await words.boundingBox(), was, 'a sheet moves the page');
+    await rest(p);
+    const by = (await sheet(p).getByRole('button', { name: 'Referred to by' }).boundingBox())!;
+    const drop = (await sheet(p)
+      .getByRole('button', { name: /^Delete (?!all)/ })
+      .boundingBox())!;
+    assert.equal(drop.x, left + 25, 'its text on the same margin');
+    assert.ok(
+      by.x - (drop.x + drop.width) >= 24,
+      `Delete ends ${by.x - drop.x - drop.width} px short`,
+    );
+    await sheet(p).getByRole('button', { name: 'Fields' }).click();
+    await sheet(p).locator('input').first().waitFor();
+    const ends = (all: Element[]) => all.map((e) => e.getBoundingClientRect().right);
+    const rules = await sheet(p).locator('input').evaluateAll(ends);
+    assert.ok(rules.length > 0 && Math.max(...rules) <= 1440 - 24, `fields end at ${rules}`);
+    assert.deepEqual(await small(p, 32), []);
+    await p.close();
+  },
+);
 
 // Breaks (audit F13.3): a control of a room's own page or its Fields under 44 px on a phone (the fields were 20).
 test("at 390 every control of a room's page and its Fields is a touch target", LONG, async () => {
@@ -205,7 +222,7 @@ test(
   async () => {
     const p = await book(390);
     await p.setViewportSize({ width: 390, height: 560 }); // the part is under its foot
-    await p.getByRole('button', { name: 'Edit hob' }).click();
+    await p.getByRole('button', { name: 'Edit who is here' }).click();
     const place = { name: 'Variants: 1' };
     const line = p.getByTestId('loka-open').getByRole('button', place);
     const name = 'Hob, the innkeeper';
@@ -213,7 +230,7 @@ test(
     for (let i = 0; i < 2; i++) {
       await line.scrollIntoViewIfNeeded();
       const was = await line.boundingBox();
-      const next = await p.getByRole('button', { name: 'Edit loaf' }).boundingBox();
+      const next = await p.getByRole('button', { name: 'Edit the items here' }).boundingBox();
       assert.ok(was!.y < next!.y, 'he stands open under his own line, over the next');
       await line.click();
       const part = sheet(p).getByRole('button', place);

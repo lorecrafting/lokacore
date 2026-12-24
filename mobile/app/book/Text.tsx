@@ -11,7 +11,7 @@ type Props = ComponentProps<typeof Text>;
 const authorSeam: {
   line?: (p: Props) => Props;
   ways?: (map: ReactNode) => ReactNode | undefined;
-  after?: (id: string) => ReactNode;
+  beside?: (ids: string[]) => ReactNode;
   under?: (ids?: string[]) => ReactNode;
   still?: (pressed: unknown) => boolean;
   thing?: (id: string) => ReactNode;
@@ -20,9 +20,9 @@ const authorSeam: {
 export { authorSeam };
 /** The footer's small map with what the builder draws around it; undefined in play and in a release. */
 export const aroundMap = (map: ReactNode) => authorSeam.ways?.(map);
-/** What the builder draws after the name of entity `id` in the page's list, under the sentence that names `ids`, and
- * under that list; as above. */
-export const afterName = (id: string) => authorSeam.after?.(id);
+/** What the builder draws beside the sentence that names `ids` in the page's list, under it, and under that list; as
+ * above. */
+export const besideList = (ids: string[]) => authorSeam.beside?.(ids);
 export const underList = (ids?: string[]) => authorSeam.under?.(ids);
 /** What the builder draws at the end of item `id`'s own page; as above. */
 export const underThing = (id: string) => authorSeam.thing?.(id);
