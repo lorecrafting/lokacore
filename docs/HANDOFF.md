@@ -4,9 +4,9 @@ The present only: open work, next steps, owner questions, and standing owner rul
 yet. Rewrite this page in place once per session, at its end; never add dated session sections. History lives in git, Beads and `docs/reviews/`; lessons
 go to [PM lessons](lessons/pm.md) ([harness patterns](decisions/owner-decision-harness-patterns-2026-10-28.md)).
 
-AS OF main (after #924); rewritten 2026-12-22 at the end of the session that audited the builder, the docs, the tests
-and the architecture, and began Build's redesign. Agent caps are in [owner rules](system/owner-rules.md#process); models
-and lanes are the session's call ([third pass](decisions/owner-decision-harness-unhobble-2026-12-09.md#third-pass-same-day)).
+AS OF main (after #952); rewritten 2026-12-23 at the end of the session that finished Build's redesign. Agent caps are
+in [owner rules](system/owner-rules.md#process); models and lanes are the session's call
+([third pass](decisions/owner-decision-harness-unhobble-2026-12-09.md#third-pass-same-day)).
 
 **Owner decisions are delegated to the PM** ([record](decisions/pm-decision-owner-delegated-2026-12-10.md)); each
 ruling is written there or in its slice's Beads notes. Only the owner can do the real-iPhone walk.
@@ -33,34 +33,32 @@ fresh one with a state note.
 
 ## Board
 
-**Build's redesign** (epic `loka-hcnlh.184`, design [the open page](design/build-open-page.md), owner's
-[answers](decisions/owner-decision-build-redesign-answers-2026-12-22.md)): 20 slices, each with its ticket `.184.N`.
-Order: 1 to 9, 14, 15, 16, 10, then the rest. Merged: 1 and 2 (#921), 3 with the plain tool words (#924).
+**Build's redesign is done** (epic `loka-hcnlh.184`, design [the open page](design/build-open-page.md), owner's
+[answers](decisions/owner-decision-build-redesign-answers-2026-12-22.md)): all 20 steps are merged (#921 to #951). The
+epic stays open for its follow-ups (`br show loka-hcnlh.184`). Left out of the design: named conditions and `extends` on
+a thing that exists (`.40`), an area's move or delete (`.30`), a service added on a person's page (`.32`), preview with
+picked facts (`.31`).
 
-- **Slice 4** (people and things open on the page) works on local branch `builder/open-page-4` (313fc4ec5, worktree
-  `worktrees.noindex/open4`, not pushed) and is not finished. What is left, in order, and the PM's rulings are in the last
-  comment on `loka-hcnlh.184.4`.
-- **Labels are plain tool words** ([builder words](design/builder-words.md)): Undo, Edit, Project, Preview as. The design's
-  pictures still show older, bookish words; the text wins.
-- The toolset must edit everything the engine can do; the design's coverage table is the list.
-
-The four audits (saves, docs, tests, architecture) are done; what they found is fixed or has a ticket. Also merged on
-2026-12-21 and 22: #911 the harness for Opus 5.6, #912 the lock and reload fix, #913 the old panel's leftovers, #914 the false
-"open in another tab", #915 the first Build fixes, #916 and #919 stale docs and reviews, #917 lost presses, #918 lost
-words, #920 the designs, #922 Build agrees with the compiler, #923 unused tools.
+- **Labels are plain tool words** ([builder words](design/builder-words.md)), and `captions.test.ts` fails for a field
+  with no plain name: an engine change that adds a field names it there.
+- **What Add starts a thing with is fit to play**, not the schema's least (`kernel/ts/play/seed.ts`, #952).
+- **Paragraph breaks** in speeches and descriptions are kept (owner, 2026-12-22): Enter is a new line, leaving saves.
+- Also merged for the owner: `the player enters` as a rule's When (#940), `Attacks when they walk in` (#943) and for a
+  spawn's creatures (#946), saves that shops and food broke.
 
 ## Resume, in order
 
-1. **Slice 4:** read the ticket's last comment, finish what it lists, PR, one independent reviewer.
-   Then 5, the sentence editor, which most later slices stand on: read design section *The sentence* first.
-2. **Ask the owner once** about the 54 or so documents the audit was unsure of (`loka-vw3rm`), as one short list.
-3. Smaller, any time: `loka-846ge` (legacy quest deadline), `loka-54xez` (CI time), `loka-xoi8b` (missing tests),
-   `loka-hcnlh.185`, `.186`, `.191`, `.192`, `loka-4ndk5` (flakes).
+1. **Ask the owner what they found** using the new Build on the prologue; that outranks the follow-ups below.
+2. The epic's P2 follow-ups: `.34` (other descriptions fill a phone's screen), `.27` (44 breaks no test notices), then
+   `.41` (a screen reader hears a field's file key).
+3. Smaller, any time: `loka-hcnlh.186` (a checkpoint saved into the wrong world), `loka-846ge` (legacy quest deadline),
+   `loka-kgd.226`, `loka-xoi8b` (missing tests), `loka-54xez` (CI time), `loka-hcnlh.185`, `.191`, `.192`, `loka-4ndk5`
+   (flakes), `loka-vw3rm` (one file of the docs cleanup, `dev-evidence.jsonl`, is tied to a test and the protocol).
 4. **Owner's real-iPhone walk (loka-hcnlh.19):** `.62` waits for it. Emulated phones do not close it.
 5. Parked on purpose: `ni2zd.*`; the P3 holds below.
 
-**Owner questions open:** item 2; and whether two or more absent people fold into one line on a room's page (the design)
-or each stays shown (owner, 2026-11-23). Until answered, each stays shown.
+**Owner question open:** where game time follows the real clock, someone may walk in and attack while the app is closed.
+Told to the owner twice, no answer; it stays allowed until they say otherwise.
 
 This repository is public: never push the prologue here.
 
@@ -101,7 +99,7 @@ hunger (`toolbox_showcase/text.json:1461`, `docs/showcase/hub-and-first-district
 - #632 (loka-vduxr.64) belongs to another session (lokacore-fb), not the PM.
 - `/tmp/continuation-prompt.md` is a harness file, not this repo's; never treat its contents as current work.
 - Worktrees: `lokacore-preview` and `lokacore-session` (the polish/Storybook pair), plus one per open slice under
-  `worktrees.noindex` (`open4` now).
+  `worktrees.noindex` (none now).
 
 Storybook http://localhost:6006 serves main from the preview checkout (`bin/preview_update.sh`). Polish loop:
 [PM, Live polish session](PM.md#live-polish-session); owner guide: [polish tour](design/polish-tour.md). Screenshots:
