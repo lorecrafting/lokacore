@@ -1246,8 +1246,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     line stands for each thing the item is, with what counts most: `Equipment: held to fight`, `Weapon: 1 to 3 damage`, `Container: 1 item at most`. The last two,
     `Other text` (its line in the room, the words typed for it, other names) and `Weight and tags: 300 g, 2 tags`, are on every item's own page and not
     in place on the room's. `Add…` holds what it is not yet: first what can be added now, then, dim, what waits, with why (`Weapon`: `add Equipment first, worn on “wield”`;
-    a module that is off, `Turn on`). A pick writes the least that compiles and opens that part (a weapon or bandage with the first skill the
-    world has; with none, `make a skill first`; a food restores `mv` where standing does, else gives the first status); one with no least value opens for the author to choose, and writes nothing until they do. The lines read the
+    a module that is off, `Turn on`). A pick writes something that compiles and is fit to play, and opens that part. A new weapon hits a little harder than the player's
+    own blow and at least 75% of the time; it and a bandage need the skill most others in the world do, else (a weapon) one an ancestry is born with, else the first; with none, `make a skill first`. A
+    food restores 10 `mv` where standing restores it, else gives a status that does no harm, else cures one that does. A person's new attack hits half the time for 1 to 2; one with no least value opens for the author to choose, and writes nothing until they do. The lines read the
     item's own file, so one that does not compile yet keeps them. An open part has an Add for each field it lacks, none before the field it goes with (`identified if` needs a bonus, a lid a container).
   - **A spawn's page** (`spawn.tsx`, [`spawns.ts`](../../kernel/ts/play/spawns.ts); slice 15). A room's `Spawns:` line opens it: `Who`,
     `They come in at`, `And walk to`, its numbers side by side, then what each carries and leaves behind, and the rest; `Add…` holds what it
