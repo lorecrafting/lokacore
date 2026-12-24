@@ -145,7 +145,6 @@ const hooks = {
 build.place(hooks);
 build.install({ seen, said, redraw() {}, api });
 await tick(); // the map
-const ABOUT = `about ${LANDING.ref}`; // About this room's fold
 
 /** The room page as panel.tsx draws it: See as's words, else the game's, each line bound. */
 function page() {
@@ -172,8 +171,9 @@ const back = () =>
     .props.onPress();
 const GHOST = /, (hidden|only when|not here|not offered)/;
 const ghosts = () =>
-  page().filter((n) => n.props?.accessibilityLabel?.match(GHOST) && n.props.numberOfLines); // under the title, each cut to one line
-const rows = () => strip().filter((n) => n.props?.accessibilityLabel?.match(GHOST)); // About this room's
+  nodes(page().filter((n) => n.props?.accessibilityRole === 'header')).filter(
+    (n) => n.props?.accessibilityLabel?.match(GHOST) && n.props.numberOfLines,
+  ); // under the title, each cut to one line
 const top = () => JSON.parse(kept.get(BUILD)!).sheets?.at(-1);
 const tables = () =>
   (host.sql.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as any[]).map(
@@ -191,30 +191,18 @@ const hash = () =>
 // said, a ghost drawn twice (as its own title line too) or out of Build, a talk or detail action the
 // real view offers still ghosted, an action's ghost opening no file, a live edit of the words not shown,
 // a tap opening no sheet or another's, a ghost collapsed or a line not cut to one, or a ghost with
-// no sheet still pressable or saying edit; About this room listing more than the room's own other descriptions.
-test("the room's title has one line per hidden thing, with its reason; About lists its other descriptions", () => {
+// no sheet still pressable or saying edit; another description pinned with the title (loka-hcnlh.184.34).
+test("the room's title has one line per hidden thing, with its reason, and none of its other descriptions", () => {
   overlay['npc.shade.short'] = 'Shade, as edited';
   const shown = ghosts().map((n) => [n.props.accessibilityLabel, n.props.numberOfLines]);
   delete overlay['npc.shade.short'];
   assert.deepEqual(shown, [
     ['Shade, as edited, hidden until saw shade is yes, edit', 1],
-    [
-      'An old elm shades a patch of trodden grass., only when: it is between 20:00 and 6:00, edit',
-      1,
-    ],
     ['dig, not offered now, edit', 1],
   ]);
   ghosts()[0].props.onPress({ stopPropagation() {} });
   assert.equal(top(), 'npc:shade');
   back();
-  ghosts()[1].props.onPress({ stopPropagation() {} }); // the variant's line opens the room's own page
-  assert.equal(top(), 'room:ferry_landing');
-  folds.add(ABOUT);
-  assert.deepEqual(
-    rows().map((n) => n.props.accessibilityLabel),
-    ['An old elm shades a patch of trodden grass., only when: it is between 20:00 and 6:00'],
-  );
-  folds.delete(ABOUT);
   // Breaks (ruling 9): an unwritten ghost drawn and read aloud as `~`.
   overlay['npc.shade.short'] = '~';
   const blank = ghosts()[0].props;
@@ -225,15 +213,14 @@ test("the room's title has one line per hidden thing, with its reason; About lis
   known.files = Object.fromEntries(
     Object.entries(files).filter(([, f]) => f !== 'actions/dig.json'),
   );
-  const dig = ghosts()[2];
+  const dig = ghosts()[1];
   known.files = files;
   assert.deepEqual(
     [dig.props.accessibilityLabel, dig.props.accessibilityRole, dig.props.onPress],
     ['dig, not offered now', undefined, undefined],
   );
-  ghosts()[2].props.onPress({ stopPropagation() {} }); // an action's sheet is its file's
+  ghosts()[1].props.onPress({ stopPropagation() {} }); // an action's sheet is its file's
   assert.equal(top(), 'def:actions/dig.json');
-  back();
   back();
   button('✎').props.onPress(); // Build off
   assert.deepEqual(ghosts(), [], 'a ghost out of Build');
@@ -409,6 +396,36 @@ test("in Build each thing's room line draws after its sentence and edits in plac
   sent.length = 0; // See as's test asserts no /line was asked
 });
 
+// Breaks (loka-hcnlh.184.34): several other descriptions not folded into one line, or that line opening none or one of
+// them; a reason cut off, or not on a line of its own; the words opening another page than the room's.
+test('other descriptions stand in the foot: one as it is, two or more under one line that opens', () => {
+  const NIGHT_IS = 'only when: it is between 20:00 and 6:00';
+  const reasons = () =>
+    page().filter(
+      (n) => n.props?.accessibilityLabel?.startsWith('only when:') && n.type === 'Text',
+    );
+  assert.deepEqual(
+    reasons().map((n) => [n.props.children, n.props.numberOfLines]),
+    [[NIGHT_IS, 0]],
+  );
+  pressOn(/^An old elm shades a patch of trodden grass., only when/);
+  assert.equal(top(), 'room:ferry_landing');
+  back();
+  const two = structuredClone(CANON);
+  two.rooms['ferry_sampler@0.0.1:room/ferry_landing'].variants.push({
+    when: { ...NIGHT, from: 6, to: 8 } as never,
+    description: 'npc.bram.short',
+  });
+  build.place({ ...hooks, canon: () => two } as never);
+  const see = () => page().filter((n) => n.type === 'Pressable' && flat(n.props.children) === 'Preview as').length; // prettier-ignore
+  assert.deepEqual([reasons().length, see()], [0, 0]);
+  inUnder('2 other descriptions')!.props.onPress();
+  assert.deepEqual([reasons().length, see()], [2, 2]);
+  inUnder('2 other descriptions')!.props.onPress();
+  assert.equal(see(), 0);
+  build.place(hooks as never);
+});
+
 // Breaks: See as writing to the save, ticking the clock or invoking (the hash moves); See as not
 // redrawing the room's words as the night variant draws them; Back not ending it; a tap on the
 // line while seeing opening the field (a /line request) instead of ending See as.
@@ -420,11 +437,7 @@ test('See as at night redraws the words and leaves the save hash unchanged', asy
   const drawn = (words?: string) =>
     page().some((n) => n.props?.accessibilityLabel === `${words}, edit`);
   const seeAs = () => {
-    ghosts()[1].props.onPress({ stopPropagation() {} }); // the variant's line opens the room's own page
-    assert.equal(top(), 'room:ferry_landing');
-    folds.add(ABOUT);
-    button('Preview as').props.onPress();
-    folds.delete(ABOUT);
+    inUnder('Preview as')!.props.onPress();
     assert.ok(
       drawn(night) && build.drawn('room.x') === 'room.x',
       "the night's words not drawn, or not only there",
@@ -452,10 +465,7 @@ test('See as at night redraws the words and leaves the save hash unchanged', asy
 test("See as lasts through the clock's pulses and ends on a new room or a new game", () => {
   const description = game.view().view.place.description.key;
   const seeAs = () => {
-    ghosts()[1].props.onPress({ stopPropagation() {} });
-    folds.add(ABOUT);
-    button('Preview as').props.onPress();
-    folds.delete(ABOUT);
+    inUnder('Preview as')!.props.onPress();
   };
   seeAs();
   build.place(hooks);

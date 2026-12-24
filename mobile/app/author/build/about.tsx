@@ -1,5 +1,5 @@
 // About this room (docs/design/build-open-page.md, The page; slice 7): the last line of its page, shut until pressed: its
-// area, the parts used rarely, its other descriptions, what uses it, and Delete.
+// area, the parts used rarely, what uses it, and Delete.
 import type { ReactNode } from 'react';
 import { TextInput, View } from 'react-native';
 import type { MapRoom } from '../../../../kernel/ts/play/map.ts';
@@ -9,7 +9,6 @@ import { opened, toggle } from './formwrite.ts';
 import { areaName } from './homes.tsx';
 import { known } from './known.ts';
 import { ed, foot, inRow, row, run } from './roomedit.tsx';
-import { variantRows } from './seeas.tsx';
 import { act } from './sheet.tsx';
 import { referrers } from './thing.tsx'; // a cycle: read at render time only
 
@@ -77,7 +76,6 @@ export function about(r: MapRoom): ReactNode {
         ),
         moveTo(r),
         file && known.first(file, RARE),
-        variantRows(r.key),
         file && (
           <View key="fields" style={row}>
             {act(WORDS.fields, () => known.open(`def:${file}`))}

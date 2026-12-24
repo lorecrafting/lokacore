@@ -1,7 +1,7 @@
 // People and things open in place (docs/design/build-open-page.md, The page; slice 4): in Build each name in
 // the page's list has a pencil, and under its sentence stands what it opened: the name and look to write, a line
 // for each part, each opening the own page (thing.tsx) there. Under the list, the room's Add, then
-// what lives here (homes.tsx) and About this room (about.tsx). One stands open (one.ts).
+// its other descriptions (seeas.tsx), what lives here (homes.tsx) and About this room (about.tsx). One stands open (one.ts).
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { space, type } from '../../book/tokens.ts';
@@ -14,6 +14,7 @@ import { happens } from './homes.tsx';
 import { find, held, known } from './known.ts';
 import { pen } from './room.tsx';
 import { addTo, refusal, row, type Template } from './roomedit.tsx';
+import { others } from './seeas.tsx';
 import { act, rare } from './sheet.tsx';
 import { ALWAYS } from './parts.ts';
 import {
@@ -168,6 +169,7 @@ export function under(ids?: string[]): ReactNode {
     <View {...HERE}>
       {it ? !at && it() : kind === 'add' && adds(room)}
       <View style={row}>{act(WORDS.add, () => turn(`${room}:add`), kind === 'add')}</View>
+      {others(room, () => known.open(`room:${room}`))}
       {r && [happens(r), day(r), about(r)]}
     </View>
   );

@@ -1,6 +1,6 @@
 // Ghost lines and Preview as (docs/rnd/in-game-builder-mode-2026-11-19.md §4.5, slice 2.5): under the
 // room page's title in Build, what this room holds that the page does not draw, each opening its
-// sheet; under About this room, each variant not in force redraws the room's words as it would. Preview as
+// sheet; in the page's foot, each other description redraws the room's words as it would. Preview as
 // only swaps the words the Book reads (panel.tsx `played`); it never writes, invokes or ticks, and
 // any write, page change or live message ends it. Labels are placeholders, the owner's to replace.
 import { Text, View } from 'react-native';
@@ -29,6 +29,7 @@ const WORDS = {
   free: 'Nothing keeps it back but another conversation, or its place in one.',
   dark: 'It is dark, or the player is blinded. A lit light shows what is only in the dark.',
   idle: 'It has no condition. A cost, a wait or something it needs may keep it back.',
+  others: (n: number) => `${n} other descriptions`,
   away: (all: string[]) => `${all.length} people not here now: ${all.join(', ')}`,
 };
 let redraw = () => {};
@@ -64,17 +65,33 @@ export const updated = (u: GameSubscription) =>
 
 type Open = (id: string) => void;
 type Sheet = (g: Ghost) => string | undefined;
-/** Room `room`'s other descriptions, each with why it is not in force and Preview as; only for the page's own room. */
-export function variantRows(room: string) {
-  const shown = room === given?.here() ? here().filter((g) => g.kind === 'variant') : [];
-  if (!shown.length) return [];
+/** The other descriptions of the page's own room, `room`, in its foot, so they scroll with it: each with why it is not
+ * in force on a line of its own, and Preview as. Two or more are one line, which opens to theirs. */
+export function others(room: string, open: () => void) {
+  const all = here().filter((g) => g.kind === 'variant');
+  if (!all.length) return null;
   const { place } = given!.game.view().view;
-  return shown.map((g, i) => (
-    <View key={`as:${i}`} style={ROW}>
-      {ghostLine(g, WRAP)}
-      {act(WORDS.see, () => see(place.description.key, g, place.id), undefined, `see:${i}`)}
+  const fold = `others ${room}`;
+  const shown = all.length < 2 || opened.has(fold);
+  return (
+    <View key="others">
+      {all.length > 1 && (
+        <View style={ROW}>
+          {act(WORDS.others(all.length), () => toggle(fold), shown, 'others')}
+        </View>
+      )}
+      {shown &&
+        all.map((g, i) => (
+          <View key={`as:${i}`} style={ASIDE}>
+            <View style={BESIDE}>
+              <View style={BOTH}>{halves(g, open, WHOLE)}</View>
+              {act(WORDS.see, () => see(place.description.key, g, place.id), undefined, `see:${i}`)}
+            </View>
+            {opened.has(whyKey(g)) && why(g)}
+          </View>
+        ))}
     </View>
-  ));
+  );
 }
 
 const see = (base: string, ghost: Ghost, at: string) => ((as = { base, ghost, at }), redraw());
@@ -92,7 +109,7 @@ const whyKey = (g: Ghost) => `why ${g.kind} ${g.ref} ${g.words}`;
 /** Under the room title, one line per ghost, each cut to one line; two or more people not here, one between them
  * (owner, 2026-12-22, over 2026-11-23's one each), which opens to theirs. */
 export function ghostLines(open: Open, sheet: Sheet) {
-  const all = here();
+  const all = here().filter((g) => g.kind !== 'variant'); // the foot's (others)
   const away = all.filter((g) => g.kind === 'npc' && g.reason === NOT_HERE);
   const each = (g: Ghost) => [onPage(g, open, sheet), opened.has(whyKey(g)) && why(g)];
   if (away.length < 2) return all.flatMap(each);
@@ -104,7 +121,7 @@ export function ghostLines(open: Open, sheet: Sheet) {
     ...all.filter((g) => !away.includes(g)).flatMap(each),
   ];
 }
-/** One press on a ghost's line, cut to one line; the title it stands in takes no part in it. */
+/** One press on a ghost's line, cut to one line unless `lines` says; the title it stands in takes no part in it. */
 const part = (
   shown: string,
   label: string,
@@ -112,10 +129,11 @@ const part = (
   expanded: boolean | undefined,
   style: object,
   key: string,
+  lines = 1,
 ) => (
   <Text
     key={key}
-    numberOfLines={1}
+    numberOfLines={lines}
     accessibilityRole={press ? 'button' : undefined}
     accessibilityLabel={label}
     accessibilityState={expanded === undefined ? undefined : { expanded }}
@@ -127,28 +145,25 @@ const part = (
 );
 /** A ghost's line: its words, which open its sheet, then its reason, which opens why. */
 function onPage(g: Ghost, open: Open, sheet: Sheet) {
-  const [id, words, key] = [sheet(g), wordsOf(g), whyKey(g)];
-  const ask = given?.game.world ? () => (unsaid(), toggle(key)) : undefined;
+  const id = sheet(g);
   return (
-    <View key={`ghost:${key}`} style={LINE}>
-      {part(
-        words,
-        WORDS.ghost(words, g.reason, !!id),
-        id ? () => open(id) : undefined,
-        undefined,
-        CUT,
-        'words',
-      )}
-      {part(
-        `· ${g.reason}`,
-        WORDS.why(g.reason, words),
-        ask,
-        ask && opened.has(key),
-        REASON,
-        'why',
-      )}
+    <View key={`ghost:${whyKey(g)}`} style={LINE}>
+      {halves(g, id ? () => open(id) : undefined)}
     </View>
   );
+}
+/** Its words and its reason; the reason after them, or in `whole` under them and never cut. */
+function halves(g: Ghost, open: (() => void) | undefined, whole?: object) {
+  const [words, key] = [wordsOf(g), whyKey(g)];
+  const ask = given?.game.world ? () => (unsaid(), toggle(key)) : undefined;
+  const why = WORDS.why(g.reason, words);
+  const asked = ask && opened.has(key);
+  return [
+    part(words, WORDS.ghost(words, g.reason, !!open), open, undefined, CUT, 'words'),
+    whole
+      ? part(g.reason, why, ask, asked, whole, 'why', 0)
+      : part(`· ${g.reason}`, why, ask, asked, REASON, 'why'),
+  ];
 }
 /** Under a ghost's line, why it is not shown: its conditions, else where it is. */
 function why(g: Ghost) {
@@ -177,18 +192,6 @@ function bare(g: Ghost, placed: boolean) {
   if (g.reason === DARK) return <Text style={SAID}>{WORDS.dark}</Text>;
   return placed ? null : <Text style={SAID}>{g.kind === 'action' ? WORDS.idle : WORDS.free}</Text>;
 }
-function ghostLine(g: Ghost, wrap: object) {
-  const words = wordsOf(g);
-  return (
-    <Text
-      key={`ghost:${whyKey(g)}`}
-      accessibilityLabel={WORDS.ghost(words, g.reason, false)}
-      style={{ ...GHOST, ...wrap }}
-    >
-      {`${words} · ${g.reason}`}
-    </Text>
-  );
-}
 const LINE = { ...GHOST, display: 'flex', flexDirection: 'row' } as const; // mutate-skip: style
 const SAID = { ...type.small, color: ink('fg'), textAlign: 'left' } as const; // mutate-skip: style
 const CUT = {
@@ -207,4 +210,12 @@ const UNDER = {
   paddingBottom: space.sm,
 } as const; // mutate-skip: style
 const ROW = { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md } as const;
-const WRAP = { flex: 1, lineHeight: type.small.lineHeight, paddingVertical: space.sm }; // mutate-skip: style
+const WHOLE = { ...CUT, lineHeight: type.small.lineHeight, paddingBottom: space.sm } as const; // mutate-skip: style
+const BESIDE = { ...ROW, alignItems: 'flex-start', columnGap: space.md } as const; // mutate-skip: layout
+const BOTH = { flex: 1, minWidth: 0 } as const; // mutate-skip: layout
+const ASIDE = {
+  marginLeft: space.md,
+  borderColor: ink('dim'),
+  borderLeftWidth: size.speechBar,
+  borderStyle: 'dashed',
+} as const; // mutate-skip: style
