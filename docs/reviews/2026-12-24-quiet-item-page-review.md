@@ -38,3 +38,24 @@
 Not checked: a browser, a phone or a screen reader; Storybook here (the failure is read from CI); type check, lint and the red control of the new rule (the author's run and CI); the whole suites.
 
 Verdict: **CHANGES REQUIRED**. B1 is one attribute in two places; the other two blockers are test cases.
+
+## Re-check at `bcdc05589a8a68059ec0cae05e05845d047c1fb2`
+
+Read: the fix commits `58a13ba91` and `bcdc05589`, and what they touch. This commit was not yet on the remote when looked at, so it has no CI run; the pull request still stood at the first reviewed commit.
+
+- **B1 closed.** `quiet.tsx` and `room.tsx` set `aria-expanded`, and so do `scene.tsx` and `seeas.tsx`; the story asserts value and pencil. Read here, not run: the Storybook job must be green before the merge.
+- **B2 closed.** The path swap that survived now fails `item.test.ts`. The fuel's `rate` is left out, rightly: the page says it as minutes.
+- **B3 closed.** `inside.test.ts` fails without `pages.length ||`.
+- **S1 closed.** The new spawned item test fails without the guard.
+- **S2 closed.** The specification states the exception.
+- **N1 closed.** No pencil where nothing can be pressed; the test fails when it is always drawn. An item that is not spawned always keeps it, for its place.
+- **N2 closed.** The line is gone, and no caller needed it.
+
+New, both nits:
+
+- **N3** `mobile/app/author/build/itempage.tsx:23`: the comment still says `ownPage` opens the fold, which the deleted line did.
+- **N4** `mobile/app/author/build/sentence.tsx:118`, `mobile/app/author/build/ways.tsx:59`: the fault of B1 remains in these two, older than this change and outside its page. A ticket is enough.
+
+Run: 136 tests of the Build files that reach the changed modules and `inside.test.ts`, all pass; the type check of `mobile/app` is clean; four breaks planted and restored, all caught. Not run: Storybook, lint, the browser suites.
+
+Verdict: **APPROVE WITH NOTES**, on a green `ci` and `book-e2e` at the pushed commit.
