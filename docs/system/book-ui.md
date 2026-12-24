@@ -1076,7 +1076,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     check.` (placeholder words, the owner's to replace). Below them (6.3a), one row per
     source file still holding `~` (GET `/todo`, asked again per compile),
     naming its thing (its file's stem when unnamed) and its count of lines still to write, which opens the
-    thing's sheet; under it a row per line, its field's name and its place in a list (`Words when the player sells 1`), which opens
+    thing's sheet; under it a row per line, its field's name and its place in a list (`Words when the player sells 1`, `Answers › leave › Reply`), which opens
     that sheet with the cursor in the line's box (a `.scene`'s, the sheet alone). Both open on top of Checks, so
     Back returns to the list; none opens the owner's editor.
     A line opened so, or by `Write all N, one after another` over the files, has a bar at the pane's foot, over a

@@ -8,7 +8,7 @@ import { go, onPage, unsaved, type Hooks } from './field.tsx';
 import { ownCaption } from './captions.ts';
 import { aim, aimAt, id, unaim, type At } from './formwrite.ts';
 import { onward, pathOf, sheetOf, type Todo } from './onward.tsx';
-import { caption } from './order.ts';
+import { caption, TALK } from './order.ts';
 import { discard, putBack } from './linedraft.ts';
 import { fileName, lineName } from './refs.ts';
 import { known } from './known.ts';
@@ -155,7 +155,9 @@ function lineIn(file: string, at: string) {
   const name = ownCaption(kind, own) ?? (own.length === 1 ? caption(own) : undefined);
   const said = name
     ? [name, ...places].join(' ')
-    : own.map((s) => (typeof s === 'number' ? s + 1 : s)).join(' › ');
+    : own
+        .map((s) => (typeof s === 'number' ? s + 1 : (kind === 'dialogues' && TALK[s]) || s))
+        .join(' › ');
   return area ? `${String(path[1]).replaceAll('_', ' ')} › ${said}` : said;
 }
 /** A file's thing with its count of lines still to write, then those lines, each opening the box it is written in

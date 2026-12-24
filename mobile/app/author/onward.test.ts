@@ -34,6 +34,8 @@ const loaded = async () => (await import(`./build/onward.tsx?${++page}.tsx`)) as
 const HEN = { file: 'npcs/hen.json', words: 3, placeholders: ['name', 'shop.0.sold'] };
 const DUSK = { file: 'scenes/dusk.cut', words: 9, placeholders: ['line 1', 'line 5'] };
 const TEXT = { file: 'text.json', words: 2, placeholders: ['room.hall.description'] };
+const NELL = { file: 'dialogues/nell.json', words: 2, placeholders: ['choices.leave.narration'] };
+const FEN = { file: 'areas/fen.json', words: 2, placeholders: ['items.old_cup.description'] };
 const opens: string[] = [];
 beforeEach(() => {
   stored.clear();
@@ -128,7 +130,8 @@ test('a refused line stays open, and a double tap goes on once', async () => {
 });
 
 // Breaks: `Write all` starting nothing, the bar missing under the line's own sheet or standing under another, a page
-// reloaded before the box was drawn never putting the cursor in it, or the box not marked for the walk to find.
+// reloaded before the box was drawn never putting the cursor in it, or the box not marked for the walk to find; a
+// conversation's line named by the schema's words, or an area's one file's line without whose it is.
 test('Checks starts at the first line, its sheet has the bar, and a reload puts the cursor in it', async () => {
   const { BUILD } = await import('./build/build.ts');
   const getItem = (k: string) => (k === BUILD ? '{"on":true}' : null);
@@ -143,7 +146,7 @@ test('Checks starts at the first line, its sheet has the bar, and a reload puts 
     redraw() {},
     api: async (path: string): Promise<[number, unknown]> => [
       200,
-      path === '/todo' ? [HEN, TEXT] : { map: [] },
+      path === '/todo' ? [HEN, NELL, FEN, TEXT] : { map: [] },
     ],
   };
   install(hooks);
@@ -151,7 +154,12 @@ test('Checks starts at the first line, its sheet has the bar, and a reload puts 
   sheets.checks!.body('');
   await new Promise((r) => setTimeout(r, 5));
   sheets['def:npcs/hen.json'] = { title: () => 'Hen', body: () => null };
-  const all = nodes(sheets.checks!.body('')).find((n) => n.key === 'onward');
+  const rows = nodes(sheets.checks!.body(''));
+  const row = (at: string) =>
+    rows.find((n) => n.key === `todo ${at}`).props.children.props.children;
+  assert.equal(row('dialogues/nell.json choices.leave.narration'), 'Answers › leave › Reply');
+  assert.equal(row('areas/fen.json items.old_cup.description'), 'old cup › Description');
+  const all = rows.find((n) => n.key === 'onward');
   nodes(all)
     .find((n) => n.props?.onPress)
     .props.onPress();
