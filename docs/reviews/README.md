@@ -11,6 +11,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
 - [loka-hcnlh.184.19: the world's settings in parts, with plain names, independent review](2026-12-23-world-settings-19-review.md): **APPROVE WITH NOTES**
+- [loka-hcnlh.184.42: new weapons, attacks and food start fit to play, independent review](2026-12-23-starting-values-review.md): **APPROVE WITH NOTES**
 - [loka-hcnlh.184.13: actions, spells, skills and statuses, independent review](2026-12-23-spells-page-review.md): **APPROVE WITH NOTES**
 - [loka-hcnlh.184.15: a spawn's page, independent review](2026-12-23-spawns-page-review.md): **APPROVE WITH NOTES**
 - [loka-hcnlh.184.39: a spawn's creatures can have an Attitude, independent review](2026-12-23-spawn-attitude-review.md): **APPROVE**

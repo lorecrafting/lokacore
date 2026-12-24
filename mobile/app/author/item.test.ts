@@ -37,6 +37,8 @@ const NAMED = {
 let source: Record<string, unknown>;
 let made: string[]; // what else the world holds
 let pools: object; // its resources.json's
+let statuses: object; // as compiled
+let edges: object[]; // who names what in it
 let writes: { path: unknown[]; value?: unknown }[][] = [];
 const settle = () => new Promise((r) => setTimeout(r, 5));
 const api = async (path: string, sent?: any): Promise<[number, any]> => {
@@ -47,7 +49,7 @@ const api = async (path: string, sent?: any): Promise<[number, any]> => {
   const file = decodeURIComponent(/file=(.*)$/.exec(path)?.[1] ?? '');
   const cart = {
     requires: { capabilities: Object.fromEntries(caps.map((c) => [c, 1])) },
-    world: { combat: { narration: { block: 'x' } } },
+    world: { combat: { narration: { block: 'x' }, player_attack: { chance: 60, damage_min: 3, damage_max: 3 } } }, // prettier-ignore
   };
   const doc =
     file === FILE
@@ -66,14 +68,14 @@ beforeEach(() => {
   opened.clear();
   source = structuredClone(NAMED);
   made = [];
-  pools = {};
+  [pools, statuses, edges] = [{}, {}, []];
 });
 /** The pie's page, `more` written in it and compiled. */
 async function page(more: object = {}, compiled: object = more) {
   source = { ...source, ...more };
   const def = { keywords: ['pie'], location: { in: 'room' }, ...compiled };
   const game = { text: (k: string) => k, view: () => ({ view: { entities: [] } }) };
-  give({ canon: () => ({ items: { [PIE]: def } }), here: () => 'hall', game } as never);
+  give({ canon: () => ({ items: { [PIE]: def }, statuses }), here: () => 'hall', game } as never);
   wire(
     api,
     () => {},
@@ -93,7 +95,7 @@ async function page(more: object = {}, compiled: object = more) {
       { kind: 'item', ref: PIE },
       ...made.map((ref) => ({ kind: /:(\w+)/.exec(ref)![1]!, ref })),
     ],
-    story: { names: { [PIE]: 'a pie' }, homes: {}, graph: { nodes: [], edges: [] } },
+    story: { names: { [PIE]: 'a pie' }, homes: {}, graph: { nodes: [], edges } },
   });
   const draw = () => sheets.item!.body('pie');
   for (let i = 0; i < 4; i++) (draw(), await settle());
@@ -213,7 +215,8 @@ test('an open part offers the rest of its fields', async () => {
   assert.ok(!offered().includes('＋ Add lid'), offered().join('|'));
 });
 
-// Breaks (review of slice 11): Weapon or Bandage written empty, so the game stops compiling till it is filled in.
+// Breaks (review of slice 11): Weapon or Bandage written empty, so the game stops compiling till it is filled in; or Build
+// not telling the start of the world's own blow, weapons and statuses (kernel starting_values.test.ts has the choice).
 test('a weapon starts whole, with a skill the world has; with none it says to make one', async () => {
   let p = await page({ slot: 'wield' });
   await p.press('Add…');
@@ -232,6 +235,15 @@ test('a weapon starts whole, with a skill the world has; with none it says to ma
   await p.press('Add…');
   await p.press('Weapon');
   assert.equal((writes[0]![0]!.value as any).skill, 'axes', 'the first it has');
+  // better than the player's own blow, 3 at 60%
+  assert.deepEqual((writes[0]![0]!.value as any).attack, { chance: 75, damage_min: 4, damage_max: 6 }); // prettier-ignore
+  edges = [{ from: 'w@1:item/pike', to: 'w@1:skill/swords', path: '.weapon.skill' }];
+  [writes, source] = [[], structuredClone(NAMED)];
+  opened.clear();
+  p = await page({ slot: 'wield' });
+  await p.press('Add…');
+  await p.press('Weapon');
+  assert.equal((writes[0]![0]!.value as any).skill, 'swords', 'as the other weapon');
 });
 
 // Breaks (review of #945): a food that does nothing, which never compiles, or one restoring a pool that does not come back
@@ -250,10 +262,13 @@ test('a food starts with something it does', async () => {
   assert.deepEqual(await food(), ['Foodmake a status first, for it to give', {}]);
   made = ['w@1:status/rested'];
   assert.deepEqual(await food(), ['Food', { applies: [{ status: 'rested' }] }]);
+  statuses = { 'w@1:status/rested': { kind: 'debuff' } }; // tired, say: a food cures it
+  assert.deepEqual(await food(), ['Food', { cures: ['rested'] }]);
+  statuses = {};
   pools = { mv: { regen: { by_position: { resting: 18 } } } }; // not while standing: food may not restore it
   assert.deepEqual(await food(), ['Food', { applies: [{ status: 'rested' }] }]);
   pools = { mv: { regen: { by_position: { standing: 18 } } } };
-  assert.deepEqual(await food(), ['Food', { resource: 'mv', amount: 1 }]);
+  assert.deepEqual(await food(), ['Food', { resource: 'mv', amount: 10 }]);
 });
 
 // Breaks (review of slice 11): what waits offered to one that has it from its parent, or a thing that can never take it.
