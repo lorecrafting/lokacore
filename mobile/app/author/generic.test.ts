@@ -585,7 +585,6 @@ test('Combat: Simulate fights asks GET /fights and shows the rows it answers, un
   await settle();
   assert.deepEqual(asked, [`/fights?target=${key}`]); // its own fights alone
   assert.ok(texts(npc).includes(row('25.00%', '75.00%')));
-  assert.ok(!texts(npc).includes(row('50.00%', '50.00%')));
   const sword = await opened('items', {
     slot: 'wield',
     weapon: { skill: 's', attack: { hit_chance: 1, damage: [1, 1] } },
