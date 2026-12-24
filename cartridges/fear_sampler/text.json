@@ -22,7 +22,7 @@
   "room.den.title": "Den",
   "room.den.description": "A low den that smells of smoke. A burrow runs east.",
   "npc.goblin.short": "a goblin",
-  "npc.goblin.room": "A [[goblin|goblin]] crouches here.",
+  "npc.goblin.room": "A [goblin] crouches here.",
   "npc.goblin.description": "A small, wiry goblin.",
   "combat.goblin_joined": "Another goblin joins the fight.",
   "combat.goblin_targeted": "You turn on the other goblin.",
@@ -39,9 +39,9 @@
   "narration.afraid.expired": "Your fear passes.",
   "combat.goblin_fled_west": "A goblin flees west.",
   "npc.chief.short": "the goblin chief",
-  "npc.chief.room": "The goblin [[chief|chief]] glowers here.",
+  "npc.chief.room": "The goblin [chief] glowers here.",
   "npc.chief.description": "A scarred goblin with a bone crown.",
   "npc.guard.short": "a guard",
-  "npc.guard.room": "A steady [[guard|guard]] stands by you.",
+  "npc.guard.room": "A steady [guard] stands by you.",
   "npc.guard.description": "A guard who has seen worse than goblins."
 }

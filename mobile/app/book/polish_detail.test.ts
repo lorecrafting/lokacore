@@ -16,7 +16,7 @@ import { book, bundle, fixture, nodes, words } from './__tests__/polish-book.tes
 test('only confirmed pickup returns World, including a retry from another page', () => {
   const h = book();
   h.go('north');
-  h.tap('A brass lantern');
+  h.tap('brass lantern');
   assert.deepEqual(
     h.labels().filter((s) => !CONTENTS.test(s)),
     ['Take a brass lantern', 'Leave'],
@@ -65,7 +65,7 @@ test('only confirmed pickup returns World, including a retry from another page',
 test('a held item offers Give to… only a present recipient and logs the confirmed gift once', () => {
   const h = book();
   h.go('north');
-  h.tap('A brass lantern');
+  h.tap('brass lantern');
   h.tap('Take a brass lantern');
   const item = h.game.view().view.inventory[0];
   const gives = () => h.labels().filter((s) => s.startsWith('Give') || s.startsWith('Old Bram'));
@@ -101,9 +101,9 @@ test('a held item offers Give to… only a present recipient and logs the confir
 // item's own Give to… (owner pick mvlymuams73l, 2026-10-23).
 test("the farmer's page has no Give an item…; the apple's page gives to the farmer", () => {
   const h = book(compiled('cartridges/gift_sampler') as never);
-  h.tap(/^An apple, open$/i);
+  h.tap('apple, open');
   h.tap('Take an apple');
-  h.tap(/^The farmer, open$/i);
+  h.tap('farmer, open');
   assert.ok(!h.labels().includes(LABEL.giveAnItem), h.labels().join(' | '));
   h.tap(LABEL.leave);
   h.tap(CONTENTS);
@@ -118,7 +118,7 @@ test("the farmer's page has no Give an item…; the apple's page gives to the fa
 test('inventory Drop returns World with one named event only after confirmation', () => {
   const h = book();
   h.go('north');
-  h.tap('A brass lantern');
+  h.tap('brass lantern');
   h.tap('Take a brass lantern');
   h.tap(CONTENTS);
   h.tap(LABEL.inventory);
@@ -143,7 +143,7 @@ test('inventory Drop returns World with one named event only after confirmation'
   h.sql.exec('PRAGMA query_only = 0');
   h.go('south'); // retries Drop without walking
   assert.deepEqual(h.game.view().view.inventory, []);
-  assert.ok(h.labels().includes('A brass lantern, open'));
+  assert.ok(h.labels().includes('brass lantern, open'));
   assert.ok(h.labels().includes('standing, change position'));
   assert.equal(h.labels().includes('Leave'), false);
   assert.equal(h.p.screen().log.at(-1), 'You drop a brass lantern.');
@@ -162,7 +162,7 @@ test('other item actions retain their detail and show their consequences there',
   );
   const a = elapsedHost(':memory:', { wall: 10000, mono: 0 }, items);
   const h = book(items, a);
-  h.tap('A sewing box');
+  h.tap('box, open');
   h.tap('Open a sewing box');
   assert.equal(h.stack.at(-1)?.kind, 'inside'); // an accepted Open turns to the Inside page (loka-mo0p)
   h.tap('Close a sewing box'); // the Inside page's foot shuts the lid (loka-2qk5)
@@ -171,11 +171,11 @@ test('other item actions retain their detail and show their consequences there',
   assert.ok(h.text().includes("You open the sewing box's lid."));
   assert.equal(h.p.screen().log.filter((l) => l === "You open the sewing box's lid.").length, 1);
   h.tap('Leave');
-  h.tap('A sewing box');
+  h.tap('box, open');
   assert.equal(h.text().includes("You open the sewing box's lid."), false); // a reopened item starts a new visit (loka-x6t.19)
   h.unmount();
   const r = book(items, { ...a, game: openGame(a.db, items, a.host) }); // and after a cold reopen
-  r.tap('A sewing box');
+  r.tap('box, open');
   assert.equal(
     r.text().includes("You open the sewing box's lid."),
     false,
@@ -249,7 +249,7 @@ test('delayed Take returns once with its original item name after a conflicting 
     if (u.kind === 'completion') completed.push(u);
   });
   try {
-    h.tap('A brass lantern');
+    h.tap('brass lantern');
     h.clock.wall += 15984000;
     h.clock.mono = 15984000;
     h.tap('Take a brass lantern');
@@ -344,7 +344,7 @@ test('actual trunk detail explains refused Take and restores its button after Re
     h.go(direction);
   };
   const take = (name: string) => {
-    h.tap(h.labels().find((l: string) => l.toLowerCase() === `${name}, open`)!); // first name capitalised
+    h.tap(`${name.replace('a ', '')}, open`); // as its own line links it
     h.tap(`Take ${name}`);
   };
   go('north');
@@ -364,7 +364,7 @@ test('actual trunk detail explains refused Take and restores its button after Re
   h.tap(LABEL.backToContents); // item Leave returned to Carrying
   h.tap(LABEL.backToWorld);
   go('up');
-  h.tap('An old trunk');
+  h.tap('trunk, open');
   h.refuse('Take');
   assert.ok(h.text().includes("That's more than you can carry."), JSON.stringify(h.text()));
   assert.equal(h.labels().includes('Take an old trunk'), false);
@@ -376,7 +376,7 @@ test('actual trunk detail explains refused Take and restores its button after Re
   h.tap('Drop a wool cloak');
   h.tap(LABEL.backToContents); // a Drop from Contents › Inventory returns to Inventory
   h.tap(LABEL.backToWorld);
-  h.tap('An old trunk');
+  h.tap('trunk, open');
   assert.equal(
     h.text().some((s) => s.includes('more than you can carry')),
     false,

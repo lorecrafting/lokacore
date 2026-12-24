@@ -556,7 +556,8 @@
       "key": "blade",
       "kind": "skill"
      }
-    ]
+    ],
+    "room_line": "npc.aldous.room"
    },
    {
     "id": "5aab89ab-7313-80b2-abb0-ad9e96fc2474",
@@ -581,7 +582,8 @@
       },
       "input": []
      }
-    ]
+    ],
+    "room_line": "item.poultice.room"
    }
   ],
   "inventory": [

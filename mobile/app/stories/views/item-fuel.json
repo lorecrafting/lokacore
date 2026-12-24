@@ -579,6 +579,7 @@
       "input": []
      }
     ],
+    "room_line": "npc.hedge_wizard.room",
     "contents": [
      {
       "id": "fe91520e-73f4-8409-a933-1ef6d86a4055",
@@ -639,7 +640,8 @@
      "remaining": 36000,
      "capacity": 36000,
      "lit": false
-    }
+    },
+    "room_line": "item.lantern.room"
    },
    {
     "id": "9a837e05-6320-8aeb-b91f-7e51d2f48fa7",
@@ -675,7 +677,8 @@
      "capacity": 1,
      "unit_label": "liquid.units",
      "label": "liquid.water"
-    }
+    },
+    "room_line": "item.loft_bucket.room"
    },
    {
     "id": "286a9781-0c21-8be9-88f3-edf8d1a50c34",
@@ -711,7 +714,8 @@
      "capacity": 2,
      "unit_label": "liquid.units",
      "label": "liquid.oil"
-    }
+    },
+    "room_line": "item.oilcan.room"
    }
   ],
   "inventory": [],

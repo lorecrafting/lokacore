@@ -923,6 +923,13 @@
       "delete": "generic.tsx"
     }
   },
+  "npcs.room_line_variants": {
+    "book": {
+      "create": "generic.tsx",
+      "edit": "field.tsx",
+      "delete": "generic.tsx"
+    }
+  },
   "npcs.services": {
     "book": {
       "create": "generic.tsx",

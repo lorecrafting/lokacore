@@ -47,6 +47,16 @@ function markers(value: unknown, at = '', into: Prose[] = []) {
   return into;
 }
 
+// A person's or thing's own line in a room may stay `~`: the room then only says it is here (loka-a3juf).
+const ROOM_LINE = /(^|\.)(room_line|room_line_variants\.\d+\.description)$/;
+/** The text keys `value` names as room lines, by the same paths. */
+const roomLines = (value: unknown, at = ''): string[] =>
+  typeof value === 'string'
+    ? ROOM_LINE.test(at)
+      ? [value]
+      : []
+    : Object.entries(value ?? {}).flatMap(([k, v]) => roomLines(v, at ? `${at}.${k}` : k));
+
 // text.json's prose: every string value by key.
 const catalog = (value: unknown): Prose[] =>
   Object.entries(value ?? {}).filter((e): e is Prose => typeof e[1] === 'string');
@@ -81,24 +91,30 @@ export const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
  * count of its prose already written. A file that is not JSON is the compiler's to report. */
 export function todo(source: string): Todo[] {
   const rows: Todo[] = [];
+  const optional = new Set<string>(); // the catalog's room lines: text.json is read last
   for (const file of files(source)
     .filter((rel) => /\.(json|scene|cut)$/.test(rel))
-    .sort()) {
+    .reverse()) {
     const raw = readFileSync(join(source, file), 'utf8');
     let lines = file.endsWith('.cut') ? cutLines(raw) : sceneLines(raw);
     if (file.endsWith('.json'))
       try {
         const parsed: unknown = JSON.parse(raw);
+        for (const key of file === 'text.json' ? [] : roomLines(parsed)) optional.add(key);
         lines = file === 'text.json' ? catalog(parsed) : markers(parsed);
       } catch {
         continue;
       }
-    const placeholders = lines.filter(([, text]) => text.split('\n').some(blank)).map(([at]) => at);
+    const placeholders = lines
+      .filter(
+        ([at, text]) => text.split('\n').some(blank) && !ROOM_LINE.test(at) && !optional.has(at),
+      )
+      .map(([at]) => at);
     if (!placeholders.length) continue;
     const written = lines.flatMap(([, text]) => text.split('\n').filter((l) => !blank(l)));
     rows.push({ file, words: written.reduce((a, l) => a + words(l), 0), placeholders });
   }
-  return rows;
+  return rows.sort((a, b) => (a.file < b.file ? -1 : 1));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

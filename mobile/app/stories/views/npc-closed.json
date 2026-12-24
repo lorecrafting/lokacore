@@ -467,7 +467,8 @@
       ]
      }
     ],
-    "band": "ready"
+    "band": "ready",
+    "room_line": "npc.wat.room"
    },
    {
     "id": "16c513e4-940c-8c24-9a21-94f7e33adc7d",
@@ -492,7 +493,8 @@
       },
       "input": []
      }
-    ]
+    ],
+    "room_line": "item.hut_loaf.room"
    },
    {
     "id": "c05ae6b4-6a5c-8cc0-a18c-1cd559a2812d",
@@ -529,7 +531,8 @@
      "capacity": 4,
      "unit_label": "liquid.units",
      "label": "liquid.water"
-    }
+    },
+    "room_line": "item.trough_skin.room"
    }
   ],
   "inventory": [],

@@ -188,10 +188,10 @@
         "name_variants": {"description":"Name variants; first match wins.",
           "$ref": "#/$defs/NameVariants"
         },
-        "room_line": {"description":"The words for the line a room shows while it lies there.",
+        "room_line": {"description":"The line of its own a room shows for it, where it starts.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
-        "room_line_variants": {"description":"Room line variants; first match wins.",
+        "room_line_variants": {"description":"Other lines of its own, where it starts; first match wins.",
           "$ref": "#/$defs/TextVariants"
         },
         "description": {"description":"The words examine shows.",
@@ -560,8 +560,11 @@
         "name_variants": {"description":"Name variants, its mood.",
           "$ref": "#/$defs/NameVariants"
         },
-        "room_line": {"description":"The words for the line a room shows.",
+        "room_line": {"description":"The line of its own a room shows for it, where it starts.",
           "$ref": "text.schema.json#/$defs/TextKey"
+        },
+        "room_line_variants": {"description":"Other lines of its own, there and in the rooms of its schedule; first match wins.",
+          "$ref": "#/$defs/TextVariants"
         },
         "description": {"description":"The words examine shows.",
           "$ref": "text.schema.json#/$defs/TextKey"

@@ -8,7 +8,7 @@
   "room.ford.title": "Ford",
   "room.ford.description": "The road fords a mire on laid stones. The yard is north.",
   "npc.horse.short": "horse",
-  "npc.horse.room": "A [[horse|horse]] waits here.",
+  "npc.horse.room": "A [horse] waits here.",
   "npc.horse.description": "A patient bay horse with a worn saddle.",
   "dialogue.horse.prompt": "The horse flicks an ear at you.",
   "dialogue.horse.mount": "Mount the horse",

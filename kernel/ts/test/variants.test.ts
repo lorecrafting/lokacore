@@ -119,6 +119,43 @@ test('Maud is bruised and the sword notched after the 07:00 raid; the guard slee
   );
 });
 
+// Breaks (loka-a3juf): a line of its own shown where it is not true: a thing carried off to another room or into the bag, a
+// sleeper's day line, or one of a spawn; or a line its author wrote for the hour not shown first, or shown where no hour
+// of theirs is.
+test('an entity has its own line only where its author put it, and while it is so', () => {
+  const [guard, maud, sword] = [`${C}:npc/guard`, `${C}:npc/maud`, `${C}:item/sword`];
+  const line = (w: World, ref: string) =>
+    gameView(w).entities.find((e) => e.id === w.entityIds[ref])?.room_line;
+  const wake = (c: Cartridge) => newWorld(c, ctx('0d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f'), [1, 2, 3, 4]); // prettier-ignore
+  const [tavern, yard] = ['tavern', 'yard'].map((k) => fresh().roomIds[`${C}:room/${k}`]!);
+  /** `ref` in room `at`, the player there too. */
+  const both = (w: World, ref: string, at: EntityId) => {
+    const containers = { ...w.state.containers, [w.entityIds[ref]!]: at, [w.body!]: at };
+    return { ...w, state: { ...w.state, containers } } as World;
+  };
+  const w = fresh(); // 05:00
+  assert.equal(line(w, sword), 'item.sword.room');
+  assert.equal(line(w, guard), undefined, 'asleep by his name, he keeps no door');
+  const when = { op: 'time_window', from: 0, to: 6 };
+  const room_line_variants = [{ when, description: 'npc.guard.short_asleep' }];
+  const npcs = { ...content.npcs, [guard]: { ...content.npcs![guard]!, room_line_variants } };
+  const dozing = wake({ ...content, npcs } as Cartridge);
+  assert.equal(line(dozing, guard), 'npc.guard.short_asleep');
+  assert.ok(gameView(both(dozing, guard, yard)).entities.some((e) => e.id === w.entityIds[guard]));
+  assert.equal(line(both(dozing, guard, yard), guard), undefined, 'the yard is no hour of his');
+  const day = wait(w, 3600); // 06:00: awake
+  assert.equal(line(day, guard), 'npc.guard.room');
+  assert.equal(line(both(day, sword, yard), sword), undefined);
+  assert.equal(
+    line(both(day, maud, yard), maud),
+    undefined,
+    'her plain line is for where she starts',
+  );
+  assert.equal(line(both(day, sword, tavern), sword), 'item.sword.room', 'put back');
+  const created = { [w.entityIds[sword]!]: { origin: { kind: 'population' } } };
+  assert.equal(line({ ...w, state: { ...w.state, created } } as never, sword), undefined);
+});
+
 // Breaks: npc_present ignoring the NPC's room (absent guard), its life (dead guard) or the actor's
 // room, or the leaf reading the target detail instead of the named NPC.
 test('the shove at the guard is offered only while the guard is in the taproom and alive', () => {

@@ -661,7 +661,8 @@
        }
       }
      }
-    ]
+    ],
+    "room_line": "npc.smith.room"
    },
    {
     "id": "8cc7de14-8a90-8e87-86ec-1c743f77e9ee",
@@ -686,7 +687,8 @@
       },
       "input": []
      }
-    ]
+    ],
+    "room_line": "item.ore_01.room"
    },
    {
     "id": "5bf18294-67a8-81c3-b59c-296b88fad837",
@@ -711,7 +713,8 @@
       },
       "input": []
      }
-    ]
+    ],
+    "room_line": "item.ore_02.room"
    },
    {
     "id": "a43af65e-41c7-895b-ac08-3360dac98cc2",
@@ -736,7 +739,8 @@
       },
       "input": []
      }
-    ]
+    ],
+    "room_line": "item.ore_03.room"
    },
    {
     "id": "bbcf44ff-8b4a-8113-88d7-fdf1821b0432",
@@ -761,7 +765,8 @@
       },
       "input": []
      }
-    ]
+    ],
+    "room_line": "item.ore_04.room"
    }
   ],
   "inventory": [],

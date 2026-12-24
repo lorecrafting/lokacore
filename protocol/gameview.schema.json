@@ -542,6 +542,10 @@
             true
           ]
         },
+        "room_line": {
+          "description": "The line of its own an entity has in this room (loka-a3juf): its author's, while it is where they put it; absent otherwise, and it stands with the rest in one sentence.",
+          "$ref": "text.schema.json#/$defs/TextKey"
+        },
         "refusal": {
           "description": "Book hostile refusal: the NPC's authored disposition.refuse line, present with hostile when authored.",
           "$ref": "text.schema.json#/$defs/TextKey"

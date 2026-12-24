@@ -3,9 +3,9 @@ defmodule Loka.ContentVoicesTest do
 
   # Breaks (toolbox row FD2; twin of voices.test.ts): the compiler stops walking the
   # skill_compare leaf, so an undeclared skill compiles and fails in play, the leaf loses its
-  # skill@1 owner, or a retired `asides` field or an NPC's `room_line_variants` (retired: an NPC's
-  # mood is its name and description variants, owner 2026-10-30) compiles.
-  test "skill_compare: reference and owner; asides and NPC room_line_variants refused" do
+  # skill@1 owner, or a retired `asides` field compiles; or an NPC's `room_line_variants` do not, their
+  # words' key missing unsaid (the Book draws them, owner 2026-12-24).
+  test "skill_compare: reference and owner; asides refused; an NPC's room_line_variants read" do
     dir = Loka.ContentSource.copy("cartridges/voices_sampler")
     assert {:ok, _, _} = Loka.ContentSource.compile(dir, [])
     no_scripted = {"actions/read_glyphs.json", nil}
@@ -31,8 +31,17 @@ defmodule Loka.ContentVoicesTest do
     assert {:error, diags} = Loka.ContentSource.compile(dir, [asides])
     assert [%{"code" => "UNKNOWN_FIELD", "path" => "rooms/hall.asides"}] = diags
 
-    moods = {"npcs/sage.json", &Map.put(&1, "room_line_variants", [])}
-    assert {:error, diags} = Loka.ContentSource.compile(dir, [moods])
-    assert [%{"code" => "UNKNOWN_FIELD", "path" => "npcs/sage.room_line_variants"}] = diags
+    line = fn key ->
+      variant = %{
+        "when" => %{"op" => "skill_compare", "skill" => "lore", "at_least" => 2},
+        "description" => key
+      }
+
+      {"npcs/sage.json", &Map.put(&1, "room_line_variants", [variant])}
+    end
+
+    assert {:ok, _, _} = Loka.ContentSource.compile(dir, [line.("npc.sage.line")])
+    assert {:error, diags} = Loka.ContentSource.compile(dir, [line.("npc.sage.nothing")])
+    assert [%{"path" => "npcs/sage.room_line_variants[0].description"}] = diags
   end
 end

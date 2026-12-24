@@ -9,7 +9,7 @@
   "detail.north_post.description": "A painted board offers rides to the South Post for three coins.",
   "detail.south_post.description": "A painted board offers rides to the North Post for three coins.",
   "npc.carter.short": "the carter",
-  "npc.carter.room": "The [[carter|carter]] waits by the post.",
+  "npc.carter.room": "The [carter] waits by the post.",
   "npc.carter.description": "A carter with a quick cart, who goes only where you have been before.",
   "transport.ride_south": "Ride south",
   "transport.ride_north": "Ride north",

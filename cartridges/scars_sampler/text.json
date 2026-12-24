@@ -23,7 +23,7 @@
   "room.den.description": "A wolf's den.",
   "npc.wolf.short": "a wolf",
   "npc.wolf.short_scarred": "a scarred wolf",
-  "npc.wolf.room": "A [[wolf|wolf]] growls here.",
+  "npc.wolf.room": "A [wolf] growls here.",
   "npc.wolf.description": "A lean grey wolf.",
   "condition.scarred": "scarred",
   "narration.scar.applied": "The bite will leave a scar.",

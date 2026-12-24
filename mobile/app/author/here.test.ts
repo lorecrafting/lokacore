@@ -224,15 +224,15 @@ test('an item open in the room is its own page, there', async () => {
 });
 
 // Breaks: a write on the game's own page of an item reloading onto the room; a start over opening on the item; a reload
-// after Leave going back to it; or a person's or an unlisted thing's page drawn as an item's.
+// after Leave going back to it; an unlisted thing's page drawn as an item's; or a person's page with no way to
+// their parts.
 test("the game's own page of an item says what it is, and a reload comes back to it once", () => {
   assert.ok(nodes(onItsPage('e2')).length);
   assert.equal(goBack(true), 'e2');
   assert.equal(goBack(true), undefined);
-  assert.deepEqual(
-    [onItsPage('e1'), onItsPage('e9')].map((n) => nodes(n).length),
-    [0, 0],
-  );
+  assert.equal(nodes(onItsPage('e9')).length, 0);
+  const parts = buttons(onItsPage('e1')).map(words);
+  assert.ok(parts[0]!.startsWith('Placement') && parts.at(-1) === 'Add…', String(parts));
   onItsPage('e2');
   under();
   assert.equal(kept.get('loka-build-on'), '');

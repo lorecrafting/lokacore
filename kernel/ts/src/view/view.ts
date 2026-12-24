@@ -1,4 +1,4 @@
-// size: allow 318, row 33 lists an NPC's lock-admitted holdings beside container contents; word bar S2; the Book hostile refusal (loka-x6t.33)
+// size: allow 319, row 33 lists an NPC's lock-admitted holdings beside container contents; word bar S2; the Book hostile refusal (loka-x6t.33); a line of its own (loka-a3juf)
 import { wordViews } from './spells.ts';
 import { knowledgeView } from './knowledge.ts';
 import { movementPlan, planned } from '../mechanics/movement/sequence.ts';
@@ -35,7 +35,7 @@ import { refusal, resolved } from '../commands/actions.ts';
 import { bodyOf, refString, type Entity, type Steps, type World } from '../runtime/decision.ts';
 import { barrierState, exitOf, opened } from '../mechanics/lookups.ts';
 import { choiceView } from '../mechanics/dialogue/shared.ts';
-import { describe, describeEntity } from '../mechanics/description_variant/rule.ts';
+import { describe, describeEntity, lineIn } from '../mechanics/description_variant/rule.ts';
 import * as movement from '../mechanics/movement/rule.ts';
 import { cueViews } from '../mechanics/senses.ts';
 import { holds } from '../mechanics/policy.ts';
@@ -177,6 +177,7 @@ function within(
             : [];
       return {
         ...viewOf(world, actor, id, e, worn ? worn(id) : actions.of(scope, id), steps),
+        ...(world.rooms[holder] && lineIn(world, actor, id as EntityId, holder, steps)),
         ...(dressed.length > 0 && { worn: dressed }),
         ...(contents.length > 0 && { contents }),
       };

@@ -81,7 +81,7 @@ test('a three-hour absence logs one collapsed recap entry at the end, counts by 
   assert.notEqual(line('You shiver.').props.style.color, line(LABEL.awayRecap).props.style.color);
   assert.equal(line('You shiver.').props.accessibilityLabel, undefined);
   // A press in place logs after the entry, which stays; a room change drops it.
-  b.tap('A pebble, open');
+  b.tap('pebble, open');
   b.tap('Take a pebble');
   b.tap(`${LABEL.awayRecap}, show`); // the detail page unmounted the room page: closed again
   shown = b.text();
@@ -97,7 +97,7 @@ test('a two-minute absence shows no recap: its log is as without the field', () 
   const shown = away(2 * 60 * 1000).text();
   assert.equal(count(shown, LABEL.awayRecap), 0);
   const log = shown.slice(
-    shown.indexOf('A pebble') + 1, // the log follows the last room line
+    shown.indexOf('pebble') + 1, // the log follows the last room line
     shown.indexOf('The poison fades from your blood.'),
   );
   assert.deepEqual(log, [

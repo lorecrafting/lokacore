@@ -268,7 +268,7 @@ export const onPage = (key: string) =>
  * editor, `refused` told why not. No page binds a room line: Build draws it, under its sentence. */
 export function go(key: string, refused: (note: string) => void = () => {}, i = 0) {
   const h = hooks!; // install attaches it before Build can open the Checks sheet
-  const shut = h.reveal?.(key);
+  const shut = onPage(key) ? undefined : h.reveal?.(key);
   if (shut !== undefined) h.said.set(key, shut);
   const here = shut !== undefined || onPage(key);
   if (here) void edit(h, key, i);

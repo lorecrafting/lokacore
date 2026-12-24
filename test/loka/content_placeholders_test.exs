@@ -39,6 +39,19 @@ defmodule Loka.ContentPlaceholdersTest do
     assert JSON.decode!(File.read!(out))["cartridge"]["text"]["npc.elder.name"] == "~"
   end
 
+  # Break (loka-a3juf): a release refused for a line the room does without, so every plain egg needs one written.
+  test "a release compile lets a person's own line in a room stay `~`", %{tmp_dir: tmp} do
+    dir = Loka.ContentSource.copy("cartridges/speech_sampler")
+    path = Path.join(dir, "areas/village.json")
+    village = JSON.decode!(File.read!(path))
+    blank = %{"prose" => "~"}
+    File.write!(path, JSON.encode!(put_in(village, ["npcs", "elder", "room_line"], blank)))
+    out = Path.join(tmp, "blank_line.json")
+
+    ExUnit.CaptureIO.capture_io(:stderr, fn -> Mix.Tasks.Loka.Compile.run([dir, out]) end)
+    assert JSON.decode!(File.read!(out))["cartridge"]["text"]["npc.elder.room"] == "~"
+  end
+
   # Break: a scene ships a literal `~` the player reads, since it lowers to a text value that is
   # not exactly `~` (joined under a written line, or holding the extra space).
   # The line after `:` is where the block holding the `~` starts (`npc: elder` is line 1).

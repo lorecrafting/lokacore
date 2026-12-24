@@ -9068,11 +9068,11 @@
         },
         "room_line": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "The words for the line a room shows while it lies there."
+          "description": "The line of its own a room shows for it, where it starts."
         },
         "room_line_variants": {
           "$ref": "#/$defs/TextVariants",
-          "description": "Room line variants; first match wins."
+          "description": "Other lines of its own, where it starts; first match wins."
         },
         "slot": {
           "$ref": "#/$defs/SlotKey",
@@ -9530,7 +9530,11 @@
         },
         "room_line": {
           "$ref": "#/$defs/partial.TextKey",
-          "description": "The words for the line a room shows."
+          "description": "The line of its own a room shows for it, where it starts."
+        },
+        "room_line_variants": {
+          "$ref": "#/$defs/TextVariants",
+          "description": "Other lines of its own, there and in the rooms of its schedule; first match wins."
         },
         "services": {
           "description": "Services this NPC offers.",
@@ -12005,11 +12009,11 @@
         },
         "room_line": {
           "$ref": "#/$defs/TextKey",
-          "description": "The words for the line a room shows while it lies there."
+          "description": "The line of its own a room shows for it, where it starts."
         },
         "room_line_variants": {
           "$ref": "#/$defs/TextVariants",
-          "description": "Room line variants; first match wins."
+          "description": "Other lines of its own, where it starts; first match wins."
         },
         "slot": {
           "$ref": "#/$defs/SlotKey",
@@ -12508,7 +12512,11 @@
         },
         "room_line": {
           "$ref": "#/$defs/TextKey",
-          "description": "The words for the line a room shows."
+          "description": "The line of its own a room shows for it, where it starts."
+        },
+        "room_line_variants": {
+          "$ref": "#/$defs/TextVariants",
+          "description": "Other lines of its own, there and in the rooms of its schedule; first match wins."
         },
         "services": {
           "description": "Services this NPC offers.",

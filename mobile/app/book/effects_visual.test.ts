@@ -74,7 +74,7 @@ test('the pop names what the view just added, on one line, and nothing on a firs
 test('a real Take pops under the log and the live region does not repeat it', async () => {
   const h = book();
   h.go('north');
-  h.tap('A brass lantern');
+  h.tap('brass lantern');
   h.tap('Take a brass lantern');
   // The pickup waits out the page turn's hold (book-ui.md, Queue), on a timer.
   const popped = (shown: any[]) => popText(shown).includes('+ a brass lantern');

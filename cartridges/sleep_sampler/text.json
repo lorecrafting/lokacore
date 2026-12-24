@@ -22,7 +22,7 @@
   "room.camp.title": "Camp",
   "room.camp.description": "A cold fire ring on dry ground. The fen lies west.",
   "npc.hound.short": "a hound",
-  "npc.hound.room": "A gaunt [[hound|hound]] watches you from the reeds.",
+  "npc.hound.room": "A gaunt [hound] watches you from the reeds.",
   "npc.hound.description": "A fen hound, all ribs and teeth.",
   "npc.hound.engage": "The hound sees you lie down and creeps closer.",
   "item.stone.short": "a stone",

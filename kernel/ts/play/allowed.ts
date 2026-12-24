@@ -24,6 +24,7 @@ const OWNERS: Record<string, string> = {
   'items.name_variants': VARIANT,
   'items.readable': 'readable', // resolve.ex:338-344 via entities.ex:54; capability_registry.json:463
   'items.room_line_variants': VARIANT,
+  'npcs.room_line_variants': VARIANT,
   'items.slot': 'equipment',
   'items.tags': 'tag',
   'items.vessel': 'liquid', // liquids.ex gate

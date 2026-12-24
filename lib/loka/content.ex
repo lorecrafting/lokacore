@@ -63,11 +63,21 @@ defmodule Loka.Content do
   @doc """
   The release check (docs/system/cartridge.md, Still to write): one `placeholder_text` per text
   key of artifact `bytes` with a line that trims to `~`, at the path of the source under `dir`
-  that wrote it (an inline word's file, else `text.json`), for `explained/2`.
+  that wrote it (an inline word's file, else `text.json`), for `explained/2`. A person's or
+  thing's own line in a room is no such key: left at `~`, the room only says it is here.
   """
   @spec placeholders(binary(), Path.t()) :: [map()]
   def placeholders(bytes, dir) do
-    for {_key, d} <- held(bytes, dir), do: d
+    lines = room_lines(JSON.decode!(bytes)["cartridge"])
+    for {key, d} <- held(bytes, dir), key not in lines, do: d
+  end
+
+  defp room_lines(cartridge) do
+    for kind <- ~w(npcs items),
+        {_, e} <- Map.get(cartridge, kind, %{}),
+        key <- [e["room_line"] | Enum.map(e["room_line_variants"] || [], & &1["description"])],
+        into: MapSet.new(),
+        do: key
   end
 
   @doc """

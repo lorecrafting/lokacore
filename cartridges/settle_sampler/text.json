@@ -28,6 +28,6 @@
   "room.hills.title": "Hills",
   "room.hills.description": "Bare hills above the road, which lies south.",
   "npc.raider.short": "a raider",
-  "npc.raider.room": "A [[raider|raider]] watches the square.",
+  "npc.raider.room": "A [raider] watches the square.",
   "npc.raider.description": "A raider with a notched knife."
 }

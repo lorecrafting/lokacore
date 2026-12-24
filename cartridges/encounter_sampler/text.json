@@ -22,7 +22,7 @@
   "room.crossroads.title": "Crossroads",
   "room.crossroads.description": "Two tracks cross by a leaning post. A road runs east.",
   "npc.bandit.short": "a bandit",
-  "npc.bandit.room": "A [[bandit|bandit]] waits by the road.",
+  "npc.bandit.room": "A [bandit] waits by the road.",
   "npc.bandit.description": "A lean bandit with a knife.",
   "item.knife.short": "a knife",
   "item.knife.room": "A [knife] lies here.",

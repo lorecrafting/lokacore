@@ -1,6 +1,7 @@
 // Which text key a line the Book draws is (field.tsx's seam): its bound words, else its source words.
 import type { ReactNode } from 'react';
 import { plain } from '../../book/model.ts';
+import { NAMED } from '../../../packages/game-view/line_words.ts';
 import { drawnWords } from '../prose_rules.ts';
 
 type Bound = { seen: Map<string, string>; said: Map<string, string> }; // panel.tsx's, as Hooks has them
@@ -15,7 +16,7 @@ export const flat = (c: ReactNode): string =>
         : '';
 export const LABEL = /^dialogue\.\w+\.choices\.\w+\.label$/; // drawn inside its card, which plays
 export const EDITS =
-  /\.description$|^dialogue\.\w+\.(prompt|choices\.\w+\.label)$|^scene\.\w+\.steps\.\d+\.text$/;
+  /\.description$|^(npc|item)\.\w+\.room$|^dialogue\.\w+\.(prompt|choices\.\w+\.label)$|^scene\.\w+\.steps\.\d+\.text$/;
 /** The key a line draws whole (a description, a dialogue's prompt or a choice's label): its bound
  * words, else its source with links as words; or one paragraph of them, when their first, whose place the field
  * takes, is theirs alone too. */
@@ -46,8 +47,10 @@ export function keysOf(h: Bound, shown: string) {
   const w = drawnWords(h.seen, shown);
   return w
     ? [h.seen.get(w)!]
-    : [...h.said].filter(([, s]) => s && plain(s).trim() === shown.trim()).map(([k]) => k); // a key with no words is undefined
+    : [...h.said].filter(([, s]) => s && drawn(s).includes(shown.trim())).map(([k]) => k); // a key with no words is undefined
 }
+/** How the Book draws `words`: its links as words, a room line's bracketed name too. */
+const drawn = (words: string) => [plain(words), words.replace(NAMED, '$1')].map((w) => w.trim());
 
 const NAME = /^(npc|item)\.\w+\.name$/;
 /** The one person's or item's name in these words: the key the page bound them to (a new `~`'s
