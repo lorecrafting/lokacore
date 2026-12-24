@@ -369,6 +369,24 @@ test('each gesture writes the exact value at the exact path', async () => {
   );
 });
 
+// Breaks: a fact's owner drawn with what the engine refuses, or what the file has left out when it is one of those; or how
+// a conversation opens drawn as a plain yes or no.
+test('a choice is drawn in plain words: what the engine takes, and what the file has', async () => {
+  const facts = { lit: { scopes: ['realm'] }, dim: { scopes: ['player'] } };
+  const f = await opened('facts', { facts });
+  for (const p of [[], ['lit'], ['dim'], ['lit', 'scopes'], ['dim', 'scopes']])
+    await f.press(`fold ${f.file}:${JSON.stringify(['facts', ...p])}`);
+  const picks = (s: { file: string; shown: () => any[] }, path: unknown[]) =>
+    within(s, path)
+      .filter((x) => x.props?.accessibilityState?.selected !== undefined)
+      .map((x) => `${words(x)}${x.props.accessibilityState.selected ? ' ✓' : ''}`);
+  const owner = (k: string) => picks(f, ['facts', k, 'scopes', 0]);
+  assert.deepEqual(owner('dim'), ['each player ✓', 'the whole world']);
+  assert.deepEqual(owner('lit'), ['each player', 'the whole world', 'realm ✓']);
+  const d = await opened('dialogues', { entry: true });
+  assert.deepEqual(picks(d, ['entry']), ['before any other ✓', 'only from another conversation']);
+});
+
 // Breaks: a refused write (write.ts's 409: its file changed behind the sheet) silent once read.
 test('a write refused after the file is read shows in the sheet', async () => {
   const s = await opened('statuses', { tick_every: 5 });

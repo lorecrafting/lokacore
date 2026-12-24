@@ -167,7 +167,7 @@ const OWN: Record<string, Record<string, string>> = {
     'facts.*.value_type.minimum': 'Lowest',
     'facts.*.value_type.maximum': 'Highest',
     'facts.*.per_subject': 'One for each person or thing',
-    'facts.*.npc_pair': 'One for each two people',
+    'facts.*.npc_pair': 'One for each person toward another',
     'facts.*.version': 'Version',
     facts: 'Facts',
   },

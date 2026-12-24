@@ -68,9 +68,20 @@ test('a choice reads in plain words, by what it is of', async () => {
   assert.equal(choice('statuses', 'off_hand'), 'off hand');
   // `false` is no plain no: talking then never opens it (a conversation's `entry`)
   assert.equal(choice('dialogues', false, 'entry'), 'only from another conversation');
+  assert.equal(choice('dialogues', true, 'entry'), 'before any other');
+  assert.deepEqual([choice('facts', 'instance'), choice('npcs', 'union')], ['the whole world', 'added']); // prettier-ignore
+  const step = (type: string) => ownCaption('scenes', ['steps', 0], { type });
+  assert.deepEqual(['narrate', 'choice', 'end'].map(step), ['A page', 'A question', 'The end']);
   assert.equal(ownCaption('behaviours', ['reactions', 'bell', 'when']), 'Only if');
   // the engine refuses a fact of a party's or a realm's
   assert.deepEqual(['player', 'party', 'instance', 'realm'].filter((o) => offered('facts', o)), ['player', 'instance']); // prettier-ignore
+});
+
+// Breaks: an answer that has them follow or walk a patrol naming its quest `Settles a quest`, as an answer's own field is.
+test('an answer that leads names who, the quest and what happens', () => {
+  const of = (lead: string) => (f: string) => ownCaption('dialogues', ['choices', 'go', lead, f]);
+  for (const lead of ['escort', 'patrol'])
+    assert.deepEqual(['npc', 'quest', 'transition'].map(of(lead)), ['Who', 'For quest', 'What it does']); // prettier-ignore
 });
 
 // Breaks: an answer's test, or a fact's kind of value, picked by the engine's words.

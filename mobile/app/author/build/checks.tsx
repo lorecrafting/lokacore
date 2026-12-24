@@ -157,6 +157,14 @@ function linesIn(file: string, ats: string[]) {
     short.indexOf(s) === short.lastIndexOf(s) ? s : nameIn(area, file, paths[i]!, true),
   );
 }
+/** A part of a sentence (sentence.tsx), which has no name of its own on the page: a step's words, a service's. */
+function inSentence(own: Step[], i: number) {
+  if (own[i] === 'steps') return 'Then';
+  if (own[i] === 'benefit') return 'What it gives';
+  return own[i] === 'text' && ['steps', 'benefit'].some((k) => own.includes(k))
+    ? 'Words'
+    : undefined;
+}
 function nameIn(area: boolean, file: string, path: Step[], whole = false) {
   const [kind, own] = area ? [String(path[0]), path.slice(2)] : [file.split('/').at(-2), path];
   const places = own.filter((s) => typeof s === 'number').map((n) => n + 1);
@@ -164,7 +172,9 @@ function nameIn(area: boolean, file: string, path: Step[], whole = false) {
   // under a key of the author's, or an exit's way: the line says whose it is
   const theirs = own.some((s, i) => own[0] === 'exits' || (typeof s === 'string' && !ownCaption(kind, own.slice(0, i + 1)))); // prettier-ignore
   const part = (s: Step, i: number) =>
-    typeof s === 'number' ? s + 1 : (ownCaption(kind, own.slice(0, i + 1)) ?? s);
+    typeof s === 'number'
+      ? s + 1
+      : (ownCaption(kind, own.slice(0, i + 1)) ?? inSentence(own, i) ?? s);
   const said = name && !whole && !theirs ? [name, ...places].join(' ') : own.map(part).join(' › ');
   return area ? `${String(path[1]).replaceAll('_', ' ')} › ${said}` : said;
 }
