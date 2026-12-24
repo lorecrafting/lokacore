@@ -214,10 +214,14 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   the next talk`, `Other replies`, `They give an item`, `The player gives an item`, `They pay the player`, `The player pays`,
   `Open between`, `Reaches a story point`, `They follow the player`, `Patrol`, `Swaps quest items`. Never `choice`, `prompt`,
   `narration` or `then` to the author.
-- `worldtab.tsx` `FILES` (loka-hcnlh.184.26): `World settings` (`cartridge.json`), `Facts`, `Pools`, `Attributes`, `Text`.
+- `refs.ts` `ROOT` (loka-hcnlh.184.26): `World settings` (`cartridge.json`), `Facts`, `Pools`, `Attributes`, `Text`.
 - `worldtab.tsx` `all`, `fewer` (loka-hcnlh.154, audit F11.5): the World tab's `All modules…`, which
   shows the capabilities this world's kinds need none of, and `Fewer modules`, which folds them again.
   Rule: [Book UI, the World
   tab](../system/book-ui.md#author-mode-dev-only).
 - `onward.tsx`, `checks.tsx` (loka-hcnlh.184.17): `Write all N, one after another`; the bar's `1 of 6`, `Next`, `Done`, `Stop`. A missing line is named by its field's name and its place in
   a list, never by a file's path. Rule: [Book UI, Checks](../system/book-ui.md#author-mode-dev-only).
+- `settings.tsx`, `settingscaptions.ts`, `worldcaptions.ts` (loka-hcnlh.184.19): the settings' parts, `The game`, `Time and weather`, `Stats`, `Combat and death`, `Levels`, `Movement`, and a plain name for
+  every field of the settings, of pools and attributes, and of a liquid, a bleed, a transport and a building (`Game seconds in a real second`, `Most the player can carry (grams)`,
+  `Room they wake in`, `Free while their corpse is in`, `Status that mending cures`). A time says its unit. An answer that leads someone: `Who`, `For quest`, `What it does`. Never
+  `cartridge`, `real_elapsed`, `derived`, `levelling`, `units_per_hour` or `bell_cue` to the author. Rule: [Book UI, World settings](../system/book-ui.md#author-mode-dev-only).

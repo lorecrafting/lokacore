@@ -15,6 +15,7 @@ const { BUSY, send } = await import('./build/formwrite.ts');
 const HOURS = (await import('./build/schedule.tsx')).WORDS;
 const COMBAT = (await import('./build/combat.tsx')).WORDS;
 const { refused, run } = await import('./build/roomedit.tsx');
+const { partOf, show } = await import('./build/settings.tsx');
 
 const root = new URL('../../../', import.meta.url);
 const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'));
@@ -138,6 +139,7 @@ async function typeIn(s: { file: string; shown: () => any[] }, path: unknown[], 
 
 /** The writes one gesture on field `f` of `doc` sends, the field found as `op` needs it. */
 async function gesture(kind: string, f: string, op: string, doc: Record<string, unknown>) {
+  if (kind === 'cartridge') show(partOf([f])); // one part of the settings stands open
   const s = await opened(kind, doc);
   sent();
   if (op === 'delete') {
@@ -227,7 +229,8 @@ const rows = Object.entries(read('kernel/ts/play/registry.json') as Record<strin
       .filter((op) =>
         /^(generic|(generic|combat|schedule|rules|world|field)\.tsx)$/.test(r.book[op]),
       ) // the blocks claim a root field (generic.tsx)
-      .map((op) => [p, op]),
+      .map((op) => [p, op])
+      .filter(([p]) => p !== 'cartridge.world'), // a part of the settings for each of its fields: settings.test.ts
 );
 assert.ok(rows.length > 0);
 // Breaks: a name kept under a text key in an area's one file shown as the key, so new words are written over it; or a box

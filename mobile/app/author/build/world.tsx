@@ -53,6 +53,12 @@ export const world =
         value,
         removable,
       );
+    return block(naming(read)(at), path, node, value, removable);
+  };
+/** `at` with each field that names a thing picking its keys, a root file's read by `read`. */
+export const naming =
+  (read: (file: string) => unknown) =>
+  (at: At): At => {
     const named = rootKeys(read);
     // the keys this file may name (world_card.ts `reachable`); a resource or attribute refuses at the sheet's top
     const nodes = reachable(known.nodes, known.story, at.file);
@@ -70,13 +76,7 @@ export const world =
           typeof x.value === 'string' ? refusePick(pick(x.path, x.value), x.value) : undefined,
         )
         .find(Boolean) ?? at.gate?.(o);
-    return block(
-      { ...at, pick: (p, v) => pick(p, v)?.keys, long, gate },
-      path,
-      node,
-      value,
-      removable,
-    );
+    return { ...at, pick: (p, v) => pick(p, v)?.keys, long, gate };
   };
 
 // a root file not read (yet, or at all) names no keys: its field stays free text, refusing nothing

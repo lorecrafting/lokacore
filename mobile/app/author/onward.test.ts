@@ -41,6 +41,8 @@ const FELL = {
   words: 2,
   placeholders: ['name', 'outcomes.success.narration.actor', 'outcomes.failure.narration.actor'],
 };
+const CART = { file: 'cartridge.json', words: 9, placeholders: ['title', 'world.levelling.level_up', 'world.combat.narration.player_hit'] }; // prettier-ignore
+const POOLS = { file: 'resources.json', words: 9, placeholders: ['resources.hp.name', 'resources.mv.name'] }; // prettier-ignore
 const opens: string[] = [];
 beforeEach(() => {
   stored.clear();
@@ -206,7 +208,7 @@ test('Checks starts at the first line, its sheet has the bar, and a reload puts 
     redraw() {},
     api: async (path: string): Promise<[number, unknown]> => [
       200,
-      path === '/todo' ? [HEN, NELL, FEN, FELL, TEXT] : { map: [] },
+      path === '/todo' ? [HEN, NELL, FEN, FELL, CART, POOLS, TEXT] : { map: [] },
     ],
   };
   install(hooks);
@@ -221,6 +223,9 @@ test('Checks starts at the first line, its sheet has the bar, and a reload puts 
   assert.equal(row('dialogues/nell.json choices.leave.narration'), 'Answers › leave › Reply');
   assert.equal(row('areas/fen.json items.old_cup.description'), 'old cup › Description');
   assert.equal(row('actions/fell.json name'), 'Name');
+  const named = (f: typeof CART) => f.placeholders.map((p) => row(`${f.file} ${p}`));
+  assert.deepEqual(named(CART), ['Name', 'Words as they reach a level', 'The player hits']);
+  assert.deepEqual(named(POOLS), ['Pools › hp › Name', 'Pools › mv › Name']);
   const fails = row('actions/fell.json outcomes.failure.narration.actor');
   assert.equal(fails, 'What happens › When the test fails › Words › What the player reads');
   const all = rows.find((n) => n.key === 'onward');
