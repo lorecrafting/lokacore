@@ -37,3 +37,20 @@
 Not checked: a browser or phone; a share timing out for real; the full suites and type checks (CI); cartridges other than the showcase and the tests' own.
 
 Verdict: **CHANGES REQUIRED**. No wrong behaviour was found; two test cases and two specification passages are missing.
+
+## Re-check at `2e148bf5ebe956c05f21ae965245a42be57e8922`
+
+Read: `d8c9ac7ee..2e148bf5e`.
+
+- **B1 closed.** The planted `endsWith(only)` now fails `fight.test.ts` ("a whole key, not its end").
+- **B2 closed.** The planted `continue` past a failed share fails it, and so does a join out of order.
+- **S1, S2 closed.** Both passages and the comment say what the pages do. Saying that a key is shared, and leaving it, are in loka-hcnlh.184.24.
+- **N1, N2 closed. N3** goes to the PR body, not seen here. **Q1** accepted by the PM: author-only, ended by the 90 s limit.
+- **B3 (blocker, new in the fix)** `kernel/ts/play/reports.ts:48`: `npm run typecheck` in `kernel/ts` fails, so CI's kernel job will: `error TS7034: Variable 'reports' implicitly has type 'any[]'`, and TS7005 at line 54, as `joined` now reads `reports` inside a callback. With the `reports.ts` and `fight.test.ts` of `d8c9ac7ee` it passes. `const reports: FightsReport[] = [];` was tried and passes.
+- **N5 (nit)** `kernel/ts/play/fight.ts:47`: the whole-key test covers people only. `plan.npc.key.endsWith(only)` leaves `fight.test.ts` green; one more line, a cut-off key asked of `encounters`, would hold it.
+
+Evidence: `fight`, `blocks` and `live` 28 tests green; the app's `generic`, `sheetuse`, `shop`, `sentence`, `scene` and `cutscene*` 883 green; the app's `tsc` clean. Every break was planted from green and restored.
+
+Not checked: a browser; the full suites; CI, as this head is not pushed.
+
+Verdict: **CHANGES REQUIRED**, for B3 alone.
