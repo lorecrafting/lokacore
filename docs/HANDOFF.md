@@ -4,7 +4,7 @@ The present only: open work, next steps, owner questions, and standing owner rul
 yet. Rewrite this page in place once per session, at its end; never add dated session sections. History lives in git, Beads and `docs/reviews/`; lessons
 go to [PM lessons](lessons/pm.md) ([harness patterns](decisions/owner-decision-harness-patterns-2026-10-28.md)).
 
-AS OF main (after #952); rewritten 2026-12-23 at the end of the session that finished Build's redesign. Agent caps are
+AS OF main (after #953, 2026-12-24); rewritten 2026-12-23 at the end of the session that finished Build's redesign. Agent caps are
 in [owner rules](system/owner-rules.md#process); models and lanes are the session's call
 ([third pass](decisions/owner-decision-harness-unhobble-2026-12-09.md#third-pass-same-day)).
 
@@ -57,8 +57,8 @@ picked facts (`.31`).
 4. **Owner's real-iPhone walk (loka-hcnlh.19):** `.62` waits for it. Emulated phones do not close it.
 5. Parked on purpose: `ni2zd.*`; the P3 holds below.
 
-**Owner question open:** where game time follows the real clock, someone may walk in and attack while the app is closed.
-Told to the owner twice, no answer; it stays allowed until they say otherwise.
+**Answered 2026-12-24 (left to the PM):** no one who walks in while the app is closed starts a fight (#953,
+[decision](decisions/pm-decision-no-attack-while-away-2026-12-24.md)); a stall edge case is loka-hcnlh.185.1.
 
 This repository is public: never push the prologue here.
 
