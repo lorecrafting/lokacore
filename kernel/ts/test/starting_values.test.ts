@@ -83,6 +83,7 @@ test('a new food never gives a status that does harm', () => {
     { blocks: ['remove'] },
     { allows: ['look'] },
     { perception: { sight: 'blind' } },
+    { perception: { hearing: 'deaf' } },
   ];
   for (const s of HARMS) assert.equal(status(s, [eaten('aching')]), 'fed', JSON.stringify(s));
   for (const s of [

@@ -34,3 +34,22 @@
 - Not checked: a browser or phone; how the numbers feel in a fight; Add… from the Fields sheet of an extending item; the whole of `editor_crud.test.ts` (left to CI); a status made since the page loaded, which the compiled statuses may not hold yet.
 
 Verdict: **CHANGES REQUIRED** (S1 and S2, a line each; no blocker).
+
+## Re-check at `b223436c3` (the fix commit `924dfecf0`, and the type-only change in the merge)
+
+- **S1 fixed.** With a food that cures an unmarked `cursed` that blocks `remove`, a new food starts with `blessed` (run through `usual`).
+- **S2 fixed.** Dropping `per_tick` from `HARM` turns the test red (run).
+- **N2 fixed.** `HARM` reads what an unmarked status does, and book-ui.md lists the same. A status marked `buff` is taken at its word, as the page says.
+- **N4 reworded. N1 and N3 left**, agreed: both are nits, and N1 is as the base.
+- **N5 (nit, new)** `kernel/ts/play/seed.ts:156`: an unmarked status whose only effect is dearer moves (`movement.cost_percent` 300) still counts as harmless, so a new food may give it (run). No cartridge in the repository has one, and book-ui.md's list does not claim it.
+- **N6 (nit, new, test only)** `kernel/ts/test/starting_values.test.ts:85`: no row for deafness; the test stays green when `deaf` is dropped from `HARM` (run). The code is right (run).
+
+Evidence: `starting_values` green; `item` and `person` tests 20 of 20; `tsc` clean in the kernel and the app. Eight
+breaks planted from green and restored, seven red: cures counted, `per_tick`, `kind` ignored, `kind` only adding
+harm, any `perception` as harm, `allows`, `resistances`. The other is N6.
+
+CI: `ci` queued and `book-e2e` running when looked at, once.
+
+Not checked: the rest of the merge (step 20); the compile probe and `editor_crud.test.ts` again, as only which status is chosen changed; a browser or phone.
+
+Verdict: **APPROVE WITH NOTES** (N5 and N6 may stay).
