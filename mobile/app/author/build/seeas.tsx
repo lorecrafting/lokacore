@@ -136,6 +136,7 @@ const part = (
     numberOfLines={lines}
     accessibilityRole={press ? 'button' : undefined}
     accessibilityLabel={label}
+    aria-expanded={expanded} // the web draws no accessibilityState (act.tsx)
     accessibilityState={expanded === undefined ? undefined : { expanded }}
     onPress={press && ((e) => (e.stopPropagation(), press()))}
     style={style}

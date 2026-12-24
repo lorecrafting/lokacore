@@ -35,6 +35,7 @@ const pressed = (text: string, key: string, run: () => void, style: object, expa
     key={key}
     accessibilityRole="button"
     accessibilityLabel={text}
+    aria-expanded={expanded} // the web draws no accessibilityState (act.tsx)
     accessibilityState={expanded === undefined ? undefined : { expanded }}
     onPress={run}
     {...({

@@ -82,6 +82,7 @@ export function pen(label: string, press: () => void, glyph = '✎', lit = true,
       testID={expanded === undefined ? undefined : 'loka-pen'}
       accessibilityRole="button"
       accessibilityLabel={label}
+      aria-expanded={expanded} // the web draws no accessibilityState (act.tsx)
       accessibilityState={expanded === undefined ? undefined : { expanded }}
       onPress={(e) => (e.stopPropagation(), press())} // not the title's own look
       {...({
@@ -91,7 +92,7 @@ export function pen(label: string, press: () => void, glyph = '✎', lit = true,
       } as object)}
       style={{ ...(expanded === undefined ? PENCIL : INLINE), color: ink(lit ? 'action' : 'dim') }}
     >
-      {glyph}
+      <Text aria-hidden>{glyph}</Text>
     </Text>
   );
 }
