@@ -10,6 +10,7 @@ of closed work are deleted once their lesson is folded, and linked by permalink
 Reviews before R2 live in the [legacy repository](https://github.com/lorecrafting/lokacore-v2-legacy)
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
+- [loka-hcnlh.184.46 and .44: Simulate fights for one person, and words in place of text keys, independent review](2026-12-24-simulate-fights-words-review.md): **CHANGES REQUIRED**
 - [loka-hcnlh.184.43: no one who walks in while the player is away starts a fight, independent review](2026-12-24-no-attack-while-away-review.md): **APPROVE**
 - [loka-hcnlh.184.43: no attack on arrival while away, contract and kernel, second independent review](2026-12-24-no-attack-while-away-contract-review.md): **CHANGES REQUIRED**
 - [loka-hcnlh.184.19: the world's settings in parts, with plain names, independent review](2026-12-23-world-settings-19-review.md): **APPROVE WITH NOTES**

@@ -171,8 +171,12 @@ async function post(
 
 const asked = (url: string) => new URL(url, 'http://x').searchParams.get('q') ?? '';
 
-const reply = (response: ServerResponse, artifact: string, fights?: boolean, wield?: string) =>
-  numbers(artifact, fights, wield).then((n) => json(response, 200, n));
+const reply = (
+  response: ServerResponse,
+  artifact: string,
+  fights?: boolean,
+  asked?: Parameters<typeof numbers>[2],
+) => numbers(artifact, fights, asked).then((n) => json(response, 200, n));
 
 /** The column's routes, or false for a request that is not one. */
 function column(
@@ -185,14 +189,12 @@ function column(
   if (request.url?.startsWith('/checkpoints')) return checkpoints(request, response, source, busy);
   if (request.url === '/todo') return json(response, 200, todo(source));
   if (request.url === '/numbers') return reply(response, artifact);
-  // `wield` is a query, so match the path: `?wield=` must not 404 the report the card asks for.
-  if (request.url?.split('?')[0] === '/fights')
-    return reply(
-      response,
-      artifact,
-      true,
-      new URL(request.url, 'http://x').searchParams.get('wield') ?? undefined,
-    );
+  // `wield` or `target` is a query, so match the path: `?wield=` must not 404 the report the card asks for.
+  if (request.url?.split('?')[0] === '/fights') {
+    const { searchParams: q } = new URL(request.url, 'http://x');
+    const asked = { wield: q.get('wield') ?? undefined, target: q.get('target') ?? undefined };
+    return reply(response, artifact, true, asked);
+  }
   if (request.url?.startsWith('/users?')) {
     const file = new URL(request.url, 'http://x').searchParams.get('file') ?? '';
     return json(response, 200, gate(source, artifact, file).left); // what a delete of `file` would refuse on
