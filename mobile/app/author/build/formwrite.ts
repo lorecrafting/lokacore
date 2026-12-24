@@ -42,7 +42,6 @@ export type At = {
   fresh?: (path: Step[], key: string) => unknown; // a map's new entry, when not its least value (world.tsx)
   keyed?: true; // drawing a map entry's value: a list there is named by no field (form.tsx field)
   words?: (key: string) => { at: At; words: string } | undefined; // a text key's words, and the file to write them in (generic.tsx)
-  told?: At['words']; // `words` for a step's text, where the form itself shows the key (sentence.tsx)
   entry?: number; // how deep the definition stands in its file: 2 in an area bundle, else 0 (form.tsx `entered`)
   late?: boolean; // the rule runs later (`after`), so its steps are fewer (sentence.tsx)
   waits?: boolean; // some of it runs later (`after` or a `wait`), so its condition reads no event

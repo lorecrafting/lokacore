@@ -235,7 +235,7 @@ test('a text key shows its words, written where they stand; new words bring a ne
   assert.notEqual(box('name').key, was.key);
 });
 
-// Breaks: words refused for a name kept as the draft of its key, so Fields writes them over the key; the box
+// Breaks: words refused for a name lost, or Fields showing the key they stand under as if it were the name; the box
 // being typed in replaced when the words come back changed; or the page's copy of it taking the cursor too.
 test("a text key's words keep their own draft; the box with the cursor stays, and alone has it", async () => {
   const name = (tree: unknown) =>
@@ -251,7 +251,8 @@ test("a text key's words keep their own draft; the box with the cursor stays, an
   assert.equal(page().props.defaultValue, 'Hobb', 'kept for another try');
   def('npcs/hob.json')();
   await settle();
-  assert.equal(input('npcs/hob.json', 'name').props.defaultValue, 'npc.hob.short');
+  // Fields shows the words too, never their key, and the same draft of them (loka-hcnlh.184.44)
+  assert.equal(input('npcs/hob.json', 'name').props.defaultValue, 'Hobb');
   page().props.onFocus();
   const was = page().key;
   files.set('text.json', { 'npc.hob.short': 'Hob again' });

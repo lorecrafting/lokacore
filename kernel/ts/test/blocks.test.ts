@@ -6,15 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { Ajv2020 } from 'ajv/dist/2020.js';
-import {
-  addCase,
-  addHour,
-  fightOf,
-  fightsShown,
-  NOT_TARGET,
-  NO_TARGETS,
-  rehour,
-} from '../play/blocks.ts';
+import { addCase, addHour, fightsShown, NOT_TARGET, NO_TARGETS, rehour } from '../play/blocks.ts';
 import { added, allowed, engaging, pickKind } from '../play/card.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
@@ -112,31 +104,21 @@ test("the blocks' writes keep the showcase warden a valid NPC", () => {
   }
 });
 
-// Break: the Combat block shows another target's numbers (a population of the same key, or a key
-// that only ends like it), or hides why the report did not run.
-test("an NPC's fight rows are its own target's", () => {
+// Break: a weapon or an NPC shown less than its run answered (a spawn's rows beside its own), an empty run shown nothing
+// or the other's words, or a failed run's reason dropped (Build's Combat block).
+test('a Combat block shows every target its run answered, or why there is none', () => {
   const t = (target: string) => ({
     target,
     rating: { first_win_level: 1, first_win_build: null },
     cells: [],
   });
-  const report = {
-    report: {
-      seeds: 1,
-      rounds: 1,
-      targets: [t('c@1:npc/old_warden'), t('c@1:population/warden'), t('c@1:npc/warden')],
-    },
-  };
-  assert.deepEqual(fightOf(report, 'warden'), t('c@1:npc/warden'));
-  assert.equal(fightOf(report, 'rat'), undefined);
-  assert.equal(fightOf({ why: 'no world' }, 'warden'), 'no world');
-  // Break: a weapon shown one NPC's rows, an NPC every target, a missing target or an empty world
-  // shown nothing, or a failed run's reason dropped (Build's Combat block).
-  assert.deepEqual(fightsShown(report, 'warden', false), t('c@1:npc/warden'));
-  assert.equal(fightsShown(report, 'rat', false), NOT_TARGET);
-  assert.deepEqual(fightsShown(report, 'warden', true), report.report.targets);
-  assert.equal(fightsShown({ report: { ...report.report, targets: [] } }, 'x', true), NO_TARGETS);
-  assert.equal(fightsShown({ why: 'no world' }, 'warden', true), 'no world');
+  const targets = [t('c@1:npc/warden'), t('c@1:population/wardens')];
+  const report = (some: typeof targets) => ({ report: { seeds: 1, rounds: 1, targets: some } });
+  assert.deepEqual(fightsShown(report(targets), false), targets);
+  assert.deepEqual(fightsShown(report(targets), true), targets);
+  assert.equal(fightsShown(report([]), false), NOT_TARGET);
+  assert.equal(fightsShown(report([]), true), NO_TARGETS);
+  assert.equal(fightsShown({ why: 'no world' }, true), 'no world');
 });
 
 // Break: the add menu offers a block's field the compiler refuses (skills.ex weapon: a weapon names

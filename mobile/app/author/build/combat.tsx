@@ -21,10 +21,8 @@ function ask(file: string, key: string, wield: boolean) {
   const of = known.files;
   ran.set(file, { of }); // running: the last answer goes while the next runs
   known.redraw();
-  void known.api!(wield ? `/fights?wield=${encodeURIComponent(key)}` : '/fights')
-    .then(([status, r]) =>
-      status === 200 ? fightsShown((r as Fights).fights, key, wield) : String(r),
-    )
+  void known.api!(`/fights?${wield ? 'wield' : 'target'}=${encodeURIComponent(key)}`)
+    .then(([status, r]) => (status === 200 ? fightsShown((r as Fights).fights, wield) : String(r)))
     .catch((e: Error) => e.message)
     .then((shown) => {
       if (ran.get(file)?.of !== of) return; // a later run's, or a later /story's
@@ -33,7 +31,7 @@ function ask(file: string, key: string, wield: boolean) {
     });
 }
 
-const fight = (t: Exclude<Shown, string | unknown[]>) => (
+const fight = (t: Exclude<Shown, string>[number]) => (
   <View key={t.target}>
     <Text style={inRow}>{shortName(t.target)}</Text>
     <Text style={inRow}>{verdict(t)}</Text>
@@ -45,7 +43,7 @@ const fight = (t: Exclude<Shown, string | unknown[]>) => (
   </View>
 );
 
-/** Run fights and the rows it answered: why not, the NPC's own rows, or a weapon's every target. */
+/** Run fights and the rows it answered: why not, the NPC's own rows and its spawns', or a weapon's every target. */
 function rows(file: string, key: string, wield: boolean) {
   const r = ran.get(file);
   const now = r?.of === known.files ? r : undefined;
@@ -62,10 +60,8 @@ function rows(file: string, key: string, wield: boolean) {
       )}
       {s === undefined ? null : typeof s === 'string' ? (
         <Text style={inRow}>{s}</Text>
-      ) : Array.isArray(s) ? (
-        s.map(fight)
       ) : (
-        fight(s)
+        s.map(fight)
       )}
     </View>
   );

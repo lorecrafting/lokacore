@@ -1,70 +1,56 @@
-// `node kernel/ts/play/fight.ts <artifact> [--seeds N] [--rounds R]` (docs/system/cartridge.md#fight-matrix-and-encounter-rating-balance-tool-7):
+// `node kernel/ts/play/fight.ts <artifact> [--seeds N] [--rounds R] [--target npc] [--share i/n] [--plain]` (docs/system/cartridge.md#fight-matrix-and-encounter-rating-balance-tool-7):
 // fights every armed NPC and every population plan at each level and build over many seeds with
 // the real round code, and prints each cell's outcomes and each target's rating as one canonical
 // JSON document. A report for authors, not a check.
 import { readFileSync } from 'node:fs';
 import { type FightsReport } from './numbers.ts';
-import type { Command, DecisionResult, EntityId, PopulationPlan } from '../src/contracts.gen.ts';
+import type { EntityId, PopulationPlan } from '../src/contracts.gen.ts';
 import { decode, encode, type Json } from '../src/foundation/canonical.ts';
-import { elapsedCommandId, id } from '../src/foundation/id_source.ts';
+import { id } from '../src/foundation/id_source.ts';
 import { INSTALLED, loadCartridge, newWorld, type Cartridge, type World } from '../src/index.ts';
 import { units } from '../src/mechanics/calendar.ts';
 import { living } from '../src/mechanics/death/shared.ts';
-import { level, resourceRef } from '../src/mechanics/resource.ts';
 import { refString } from '../src/runtime/decision.ts';
-import { stepElapsed } from '../src/runtime/world.ts';
-import { checked, gen, KERNEL, type Kernel } from '../test/sim.ts';
+import { gen } from '../test/sim.ts';
 import { median } from './flows.ts';
-import { wielded } from './wield.ts';
+import { fight, type Find, type Matrix, type Outcome, type Row } from './one_fight.ts';
 
-type Outcome =
-  | { end: 'win'; rounds: number; hp: number }
-  | { end: 'death' | 'timeout' | 'fled' | 'unborn' }
-  | { end: 'refused'; code: string };
-type Find = (w: World) => EntityId | undefined;
-type Row = { experience: number; allocated: Record<string, number> };
-type Matrix = {
-  c: Cartridge;
-  worlds: World[];
-  rounds: number;
-  builds: string[];
-  wield?: string; // the weapon the player carries into every fight (an item key)
-};
 type Cell = ReturnType<typeof cell>;
 
-const RUN = id('loka-fights', 'run', 0);
-const ELAPSED: Kernel = { ...KERNEL, step: stepElapsed as Kernel['step'] };
 const byKey = ([a]: [string, unknown], [b]: [string, unknown]) => (a < b ? -1 : 1);
 
-/** The fight matrix and ratings (cartridge.md "Fight matrix and encounter rating"). */
-export function fights(
-  c: Cartridge,
-  opts: { seeds?: number; rounds?: number; wield?: string } = {},
-): FightsReport & { cartridge: string } {
-  const { seeds = 32, rounds = 100, wield } = opts;
+type Options = {
+  seeds?: number;
+  rounds?: number;
+  wield?: string;
+  target?: string;
+  plain?: boolean;
+  share?: [i: number, of: number];
+};
+/** The fight matrix and ratings (cartridge.md "Fight matrix and encounter rating"); `target`, an NPC's key: its fights
+ * alone, and those of the plans that make it. `share`: every `of`-th target from the `i`-th, to run them side by side. */
+export function fights(c: Cartridge, opts: Options = {}): FightsReport & { cartridge: string } {
+  const { seeds = 32, rounds = 100, wield, target: only, plain = false } = opts;
+  const [i, of] = opts.share ?? [0, 1];
   const alone = withoutAllies(c);
   const worlds = Array.from({ length: seeds }, (_, s) => genesis(alone, s + 1));
-  const m = {
-    c,
-    worlds,
-    rounds,
-    builds: ['none', ...Object.keys(c.attributes ?? {}).sort()],
-    wield,
-  };
+  const builds = ['none', ...Object.keys(c.attributes ?? {}).sort()];
+  const m = { c, worlds, rounds, builds, wield, plain };
   const w0 = worlds[0]!;
+  type Foe = [name: string, find: Find, plan?: PopulationPlan];
   const npcs = Object.entries(w0.entityIds)
     .filter(([, e]) => w0.entities[e]?.kind === 'npc' && !!w0.entities[e].attack && living(w0, e))
+    .filter(([ref]) => !only || ref.endsWith(`:npc/${only}`))
     .sort(byKey)
-    .map(([ref]) => target(m, ref, (w) => w.entityIds[ref] as EntityId)); // ids differ per seed
+    .map(([ref]): Foe => [ref, (w) => w.entityIds[ref] as EntityId]); // ids differ per seed
   const plans = Object.entries(c.populations ?? {})
+    .filter(([, plan]) => !only || plan.npc.key === only)
     .sort(byKey)
-    .map(([ref, plan]) => target(m, ref, (w) => member(w, ref), plan));
-  return {
-    cartridge: `${c.manifest.id}@${c.manifest.version}`,
-    seeds,
-    rounds,
-    targets: [...npcs, ...plans],
-  };
+    .map(([ref, plan]): Foe => [ref, (w) => member(w, ref), plan]);
+  const targets = [...npcs, ...plans]
+    .filter((_, at) => at % of === i)
+    .map((foe) => target(m, ...foe));
+  return { cartridge: `${c.manifest.id}@${c.manifest.version}`, seeds, rounds, targets };
 }
 
 // One target's cells, level by level, then build by build, and its rating.
@@ -75,7 +61,7 @@ function target(m: Matrix, name: string, find: Find, plan?: PopulationPlan) {
     for (const build of m.builds) {
       const outs = [];
       for (let s = 0; s < m.worlds.length && outs.at(-1)?.end !== 'refused'; s++)
-        outs.push(fight(m.worlds[s]!, s + 1, find, row(m.c, l, build), m.rounds, plan, m.wield));
+        outs.push(fight(m, s, find, row(m.c, l, build), plan));
       cells.push(cell(l, build, outs, !!plan));
     }
   return { target: name, rating: rating(m.c, cells, plan), cells };
@@ -133,95 +119,6 @@ const member = (w: World, plan: string) =>
     )
     .sort()[0] as EntityId | undefined;
 
-// One seed's play: seed 1 keeps every invariant through the simulator's checked step; later seeds
-// take the plain step (checking every step took 359 s on the showcase, cartridge.md).
-function session(w: World, seed: number) {
-  const p = {
-    w,
-    n: 0,
-    play(kernel: Kernel, command: Command): DecisionResult {
-      if (seed > 1) {
-        const s = kernel.step(p.w, command, ++p.n);
-        p.w = s.world;
-        return s.decision;
-      }
-      const r = checked(kernel, p.w, command, ++p.n);
-      if (r.failure)
-        throw new Error(`seed ${seed} step ${p.n}: ${r.failure.id} ${r.failure.detail}`);
-      p.w = r.world;
-      return decode(r.bytes.slice(0, r.bytes.indexOf('\n'))) as unknown as DecisionResult;
-    },
-  };
-  return p;
-}
-type Session = ReturnType<typeof session>;
-
-// One fight: an unborn target is elapsed to a birth, one wander interval at a time; then the
-// player's body joins it with the level's row, and `wield` in hand, and attacks.
-function fight(
-  start: World,
-  seed: number,
-  find: Find,
-  row: Row | undefined,
-  rounds: number,
-  plan?: PopulationPlan,
-  wield?: string,
-): Outcome {
-  const p = session(start, seed);
-  let foe = find(p.w);
-  for (let k = 0; !foe && k < rounds; k++) {
-    p.play(ELAPSED, elapsed(p.w, plan!.wander_interval));
-    foe = find(p.w);
-  }
-  if (!foe) return { end: 'unborn' };
-  const { w } = p;
-  const containers = { ...w.state.containers, [w.body]: w.state.containers[foe]! };
-  const levelling = row && { levelling: { ...w.state.levelling, [w.character]: row } };
-  // The weapon goes into its slot's holder, as `holders` put it in at genesis (fresh.ts): the
-  // item's own location is replaced, so a sword left in another room is still the one in hand.
-  const held = wield && wielded(p.w, wield);
-  // The weapon's own move goes into `containers` the fight just built, not a map of its own: a map
-  // from the untouched state would put the foe's room back as it was.
-  const moved = held ? { ...containers, [held.move[0]]: held.move[1] } : containers;
-  p.w = {
-    ...w,
-    state: { ...w.state, containers: moved, ...levelling, ...(held && { facts: held.facts }) },
-  };
-  const payload = { type: 'attack', actor_id: w.character, target_id: foe };
-  const command = { id: id('loka-fights', String(seed), p.n + 1), world_context_id: w.context };
-  const attack = p.play(KERNEL, { ...command, payload } as Command);
-  if (attack.kind === 'rejected') return { end: 'refused', code: attack.error.code };
-  if (attack.kind === 'fault') return { end: 'refused', code: `fault ${attack.code}` };
-  return combat(p, foe, rounds);
-}
-
-// Each step delivers one combat round, until a death, the target out of the player's room (fled:
-// it fled, or its pack withdrew with it), or the round cap.
-function combat(p: Session, foe: EntityId, rounds: number): Outcome {
-  const body = p.w.body;
-  for (let r = 1; r <= rounds; r++) {
-    const decision = p.play(ELAPSED, elapsed(p.w, p.w.cartridge.world!.combat!.interval));
-    const events = decision.kind === 'accepted' ? decision.events : [];
-    const died = events.flatMap((e) =>
-      e.payload.type === 'entity_died' ? [e.payload.victim_id] : [],
-    );
-    if (died.includes(body)) return { end: 'death' };
-    if (died.includes(foe))
-      return { end: 'win', rounds: r, hp: level(p.w, body, resourceRef(p.w, 'hp'))! };
-    const { containers } = p.w.state;
-    if (containers[foe] !== containers[body]) return { end: 'fled' };
-  }
-  return { end: 'timeout' };
-}
-
-// The authority's elapsed delivery of the next `by` logical seconds.
-function elapsed(w: World, by: number): Command {
-  const [from, until] = [w.state.clock, w.state.clock + by];
-  const payload = { type: 'elapsed', actor_id: w.character, run_id: RUN, from, until };
-  const cid = elapsedCommandId(RUN, w.context, from, until);
-  return { id: cid, world_context_id: w.context, payload } as Command;
-}
-
 function cell(level: number, build: string, outs: Outcome[], plan: boolean) {
   const refused = outs.find((o) => o.end === 'refused');
   if (refused) return { level, build, refused: refused.code };
@@ -262,19 +159,29 @@ if (import.meta.main) {
     return i < 0 ? fallback : Number(rest[i + 1]);
   };
   const [seeds, rounds] = [flag('--seeds', 32), flag('--rounds', 100)];
-  const weapon = rest.includes('--wield') ? rest[rest.indexOf('--wield') + 1] : undefined;
+  const word = (name: string) => (rest.includes(name) ? rest[rest.indexOf(name) + 1] : undefined);
+  const [weapon, npc] = [word('--wield'), word('--target')];
   // `--wield` with no value is a mistyped flag, not "this weapon changes nothing": both would print
   // the bare report, so the author could not tell them apart (review 759 #3). `--seeds` refutes an
   // empty value the same way.
-  if (rest.includes('--wield') && !weapon?.trim()) {
+  for (const [name, value, needs] of [
+    ['--wield', weapon, 'an item'],
+    ['--target', npc, 'an NPC'],
+  ])
+    if (rest.includes(name!) && !value?.trim()) {
+      console.error(
+        `usage: node kernel/ts/play/fight.ts <artifact> [${name} key] needs ${needs} key`,
+      );
+      process.exit(2);
+    }
+  const share = (rest.includes('--share') ? (word('--share') ?? '') : '0/1')
+    .split('/')
+    .map(Number) as [number, number];
+  const shared =
+    share.length === 2 && share.every(Number.isInteger) && share[0] >= 0 && share[0] < share[1];
+  if (!file || !shared || ![seeds, rounds].every((x) => Number.isInteger(x) && x > 0)) {
     console.error(
-      'usage: node kernel/ts/play/fight.ts <artifact> [--wield item] needs an item key',
-    );
-    process.exit(2);
-  }
-  if (!file || ![seeds, rounds].every((x) => Number.isInteger(x) && x > 0)) {
-    console.error(
-      'usage: node kernel/ts/play/fight.ts <artifact> [--seeds N] [--rounds R] [--wield item]',
+      'usage: node kernel/ts/play/fight.ts <artifact> [--seeds N] [--rounds R] [--wield item] [--target npc] [--share i/n] [--plain]',
     );
     process.exit(2);
   }
@@ -285,7 +192,11 @@ if (import.meta.main) {
   }
   console.log(
     encode(
-      fights(loaded.cartridge as Cartridge, { seeds, rounds, wield: weapon }) as unknown as Json,
+      fights(loaded.cartridge as Cartridge, {
+        ...{ seeds, rounds, share, plain: rest.includes('--plain') },
+        ...(weapon && { wield: weapon }),
+        ...(npc && { target: npc }),
+      }) as unknown as Json,
     ),
   );
 }

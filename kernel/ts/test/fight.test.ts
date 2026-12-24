@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, test } from 'node:test';
 import { fights, pct } from '../play/fight.ts';
+import { dealt, numbers } from '../play/reports.ts';
 import { decode, encode, type Json } from '../src/foundation/canonical.ts';
 import { INSTALLED, loadCartridge, type Cartridge } from '../src/index.ts';
 import type { FightsReport } from '../play/numbers.ts';
@@ -353,6 +354,49 @@ test('a fight still going at the round cap is a timeout', () => {
   });
 });
 
+// Breaks (loka-hcnlh.184.46): Build's fights for one NPC missing the spawn that makes it, holding anyone else's, or
+// answered with other numbers than the whole run's; a share dropping, repeating or reordering a target once joined.
+test('an NPC alone, and a run in shares, give the whole run its own rows', async () => {
+  const all = fights(armedClone, { seeds: 8 });
+  const ends = (r: FightsReport) => r.targets.map((t) => t.target.split(':')[1]);
+  const [file, asked] = [
+    join(scratch, 'dev.json'),
+    JSON.parse(readFileSync(armedArtifact, 'utf8')),
+  ];
+  writeFileSync(
+    file,
+    JSON.stringify({ canonical: encode(asked.cartridge), sha256: asked.content_hash }),
+  );
+  const told = async (of: { wield?: string; target?: string }) => {
+    const { fights: f } = await numbers(file, true, of);
+    assert.ok('report' in f, JSON.stringify(f));
+    return f.report;
+  };
+  assert.deepEqual(await told({ target: 'x' }), {
+    ...all,
+    targets: all.targets.filter((t) => t.target.endsWith(':npc/x')),
+  });
+  const bandit = fights(encounters, { seeds: 2 });
+  const [plan] = Object.values(encounters.populations!);
+  assert.deepEqual(
+    ends(fights(encounters, { seeds: 2, target: plan!.npc.key })),
+    ends(bandit).filter((t) => t!.startsWith('population/') || t === `npc/${plan!.npc.key}`),
+  );
+  assert.ok(all.targets.length > 1);
+  assert.deepEqual(
+    await told({ wield: 'broadsword' }),
+    fights(armedClone, { seeds: 8, wield: 'broadsword' }),
+  );
+  assert.deepEqual(
+    dealt([
+      [0, 3, 6],
+      [1, 4],
+      [2, 5],
+    ]),
+    [0, 1, 2, 3, 4, 5, 6],
+  );
+});
+
 // Breaks: an integer percent, a fraction instead of a percent, or rounding other than two places.
 test('pct is k of n as a percent with two decimal places', () => {
   assert.equal(pct(3, 8), '37.50');
@@ -373,7 +417,13 @@ test('the CLI: usage, a refused artifact and one canonical report line', () => {
   assert.match(noKey.stderr, /needs an item key/);
   // Break: `--wield` with no value falls through to the bare report, so a mistyped flag looks like
   // "this weapon changes nothing" (review 759 recheck #2). `--seeds` refutes an empty value too.
-  for (const argv of [['--wield'], ['--wield', '']]) {
+  for (const argv of [
+    ['--wield'],
+    ['--wield', ''],
+    ['--target'],
+    ['--share', '4/4'],
+    ['--share'],
+  ]) {
     const bare = spawnSync('node', [CLI, sampler, '--seeds', '2', ...argv], { encoding: 'utf8' });
     assert.equal(bare.status, 2, argv.join(' '));
   }

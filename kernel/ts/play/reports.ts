@@ -1,7 +1,7 @@
 // The pacing and fight reports on the dev artifact, run as child processes under a time limit
 // (kernel/ts/play/live.ts serves them). `fights` alone skips the pacing sim, which takes minutes
-// (loka-wfrgk.79); `wield` is an item key, so every fight is fought with that weapon in hand
-// (docs/rnd/gui-editor-design-2026-11-04.md §4.2).
+// (loka-wfrgk.79); `asked` holds `wield`, an item key, so every fight is fought with that weapon in hand
+// (docs/rnd/gui-editor-design-2026-11-04.md §4.2), or `target`, an NPC's, so only its own fights run.
 import { execFile } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -9,7 +9,6 @@ import { join } from 'node:path';
 import { artifactBytes } from './compiled.ts';
 import type { Fights, FightsReport, LevelRows, Numbers, PoolsReport, Section } from './numbers.ts';
 
-// Build waits this long per report: fight.ts --seeds 8 took 46 s on the showcase (M1, loka-wfrgk.79).
 const OPTS = { maxBuffer: 256 * 1024 * 1024, killSignal: 'SIGKILL' } as const;
 
 /** A report in a child, so a slow cartridge blocks no other route and is killed at the limit. */
@@ -32,10 +31,30 @@ export const limited = <T>(args: string[], seconds: number) =>
 
 const SECONDS = 90; // Build waits this long per report: fight.ts --seeds 8 took 46 s on the showcase (M1, loka-wfrgk.79); mutate-skip: a measured limit
 
+const SIDE = 4; // runs side by side; ponytail: a fixed count, an M1's fast cores, until a slower machine complains
+/** Every target's fights, shared out over `SIDE` children: a weak weapon's fights mostly run to the round cap, so all of
+ * them in one took 32 s on the showcase (loka-hcnlh.184.46). */
+async function together(fight: string[]): Promise<Section<FightsReport>> {
+  const parts = await Promise.all(
+    Array.from({ length: SIDE }, (_, i) =>
+      limited<FightsReport>([...fight, '--share', `${i}/${SIDE}`], SECONDS),
+    ),
+  );
+  const reports = [];
+  for (const p of parts) {
+    if ('why' in p) return p;
+    reports.push(p.report);
+  }
+  return { report: { ...reports[0]!, targets: dealt(reports.map((r) => r.targets)) } };
+}
+/** Shares back in the order one run gives: share `i` of n holds targets i, i + n, … */
+export const dealt = <T>(shares: T[][]) =>
+  shares[0]!.flatMap((_, k) => shares.flatMap((s) => s.slice(k, k + 1)));
+
 export async function numbers(
   artifact: string,
   fights = false,
-  wield?: string,
+  asked: { wield?: string | undefined; target?: string | undefined } = {},
 ): Promise<Numbers | Fights> {
   const dev = JSON.parse(readFileSync(artifact, 'utf8'));
   const tmp = mkdtempSync(join(tmpdir(), 'loka-numbers-')); // the reports read a compiled artifact
@@ -43,11 +62,9 @@ export async function numbers(
     const file = join(tmp, 'artifact.json');
     writeFileSync(file, artifactBytes(dev));
     const play = (name: string) => join(import.meta.dirname, name);
-    const flag = wield ? ['--wield', wield] : [];
-    const fought = limited<FightsReport>(
-      [play('fight.ts'), file, '--seeds', '8', ...flag],
-      SECONDS,
-    );
+    const flag = Object.entries(asked).flatMap(([k, v]) => (v ? [`--${k}`, v] : []));
+    const fight = [play('fight.ts'), file, '--seeds', '8', '--plain', ...flag];
+    const fought = asked.wield ? together(fight) : limited<FightsReport>(fight, SECONDS);
     if (fights) return { hash: dev.sha256, fights: await fought };
     const pace = [play('sim.ts'), '--artifact', file, '--seeds', '4'];
     const pacing = limited<{ pools: PoolsReport; levels: LevelRows }>(pace, SECONDS);

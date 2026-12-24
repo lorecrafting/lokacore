@@ -169,9 +169,7 @@ export function leaf(l: Leaf, pieces: Piece[]) {
   );
   const props = (l.branches[branchOf(l.branches, l.v)]?.properties ?? {}) as Record<string, Obj>;
   const written = (OPEN[tagOf(l.v)] ?? []).map((f) => (
-    <View key={`open ${f}`}>
-      {field({ ...l.at, words: l.at.told }, [...l.path, f], props[f], l.v[f])}
-    </View>
+    <View key={`open ${f}`}>{field(l.at, [...l.path, f], props[f], l.v[f])}</View>
   ));
   const open = Object.keys(props).find((f) => opened.has(key(f)));
   if (!open && !opened.has(key())) return [said, written] as const;
