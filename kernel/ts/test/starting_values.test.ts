@@ -66,12 +66,37 @@ test('a new weapon needs the skill other weapons do, else one someone is born wi
   assert.equal(skill('weapon', [], []), undefined);
 });
 
-// Breaks: a harmful status given by a new food, as others give it or by its place in the list; or one that only wears
-// a pool down, with no kind to say so, taken for good.
+// Breaks: a harmful status given by a new food, as others give it or by its place in the list, with no kind to say so; one
+// others cure taken for one they give; or a good one marked so passed over.
 test('a new food never gives a status that does harm', () => {
-  const keys = ['bile', 'chill', 'fed', 'glad'];
-  const statuses = { 'w@1:status/bile': { kind: 'debuff' }, 'w@1:status/chill': { ticks: [{ per_tick: -1 }] }, 'w@1:status/fed': {} }; // prettier-ignore
-  const eaten = { from: 'w@1:item/a', to: 'w@1:status/bile', path: '.edible.applies[0].status' };
-  const status = (at?: string, of = keys) => usual('status', of, at, [eaten], statuses);
-  assert.deepEqual([status('edible'), status('edible', ['bile', 'chill']), status()], ['fed', undefined, 'bile']); // prettier-ignore
+  const ref = (key: string) => `w@1:status/${key}`;
+  const eaten = (key: string, path = '.edible.applies[0].status') => ({ from: 'w@1:item/a', to: ref(key), path }); // prettier-ignore
+  const status = (s: object, edges: ReturnType<typeof eaten>[] = [], at = 'edible') =>
+    usual('status', ['aching', 'fed'], at, edges, { [ref('aching')]: s, [ref('fed')]: {} });
+  const HARMS = [
+    { kind: 'debuff' },
+    { per_tick: -1 },
+    { ticks: [{ per_tick: 1 }, { per_tick: -1 }] },
+    { modifies: [{ attribute: 'str', modifier: -1 }] },
+    { resistances: { physical: -100 } },
+    { fear: true },
+    { blocks: ['remove'] },
+    { allows: ['look'] },
+    { perception: { sight: 'blind' } },
+  ];
+  for (const s of HARMS) assert.equal(status(s, [eaten('aching')]), 'fed', JSON.stringify(s));
+  for (const s of [
+    {},
+    { per_tick: 1 },
+    { kind: 'buff', per_tick: -1 },
+    { modifies: [{ modifier: 1 }] },
+  ])
+    assert.equal(status(s), 'aching', JSON.stringify(s));
+  assert.equal(status({}, [eaten('fed')]), 'fed', 'as others give');
+  assert.equal(
+    status({}, [eaten('fed', '.edible.cures[0]')]),
+    'aching',
+    'one others cure is not given',
+  );
+  assert.equal(status(HARMS[0]!, [], ''), 'aching', 'any, for it to cure');
 });

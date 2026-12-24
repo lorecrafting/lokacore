@@ -148,9 +148,14 @@ export const stock = (edges: { from: string; to: string; path: string }[] = [], 
     .map((e) => e.from.slice(e.from.lastIndexOf('/') + 1));
 
 type Edge = { from: string; to: string; path: string };
-const HARM = ({ kind, per_tick, ticks }: Obj) =>
-  kind === 'debuff' ||
-  [{ per_tick }, ...((ticks ?? []) as Obj[])].some((t) => (t.per_tick as number) < 0);
+/** Whether a status does harm: marked bad, or, unmarked, it frightens, stops the player acting or sensing, or lowers a number. */
+const HARM = (s: Obj) => {
+  const each = (f: string, k: string) => ((s[f] ?? []) as Obj[]).map((x) => x[k]);
+  const numbers = [s.per_tick, ...each('ticks', 'per_tick'), ...each('modifies', 'modifier'), ...Object.values(s.resistances ?? {})]; // prettier-ignore
+  const stops =
+    s.fear || s.blocks || s.allows || /blind|deaf/.test(JSON.stringify(s.perception ?? ''));
+  return s.kind ? s.kind === 'debuff' : !!stops || numbers.some((n) => (n as number) < 0);
+};
 /** Of `keys` of `kind`, what a new field `at` (`weapon`, `bandage`, `edible`) starts with: what most others' name there, else
  * for a weapon a skill an ancestry is born with, else the first. A food's never does harm: `statuses` by compiled ref. */
 export function usual(
@@ -168,7 +173,7 @@ export function usual(
     return may.filter(times).sort((a, b) => times(b) - times(a))[0];
   };
   return (
-    (at && most((e) => e.path.startsWith(`.${at}.`))) ||
+    (at && most((e) => e.path.startsWith(`.${at}.`) && !e.path.startsWith('.edible.cures'))) ||
     (at === 'weapon' && most((e) => e.from === 'ancestries')) ||
     may[0]
   );
