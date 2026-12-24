@@ -15,8 +15,7 @@ export function openEncounter(
   op: EncounterOp & { op: 'encounter.open' },
   row: Json | undefined,
   state: State,
-  bodyRoom: Json | undefined,
-  npcRoom: Json | undefined,
+  roomOf: (id: string) => Json | undefined, // after the proposal's earlier moves
   encounters: [string, Json][],
 ): Outcome {
   const roster = op.active_ids;
@@ -25,11 +24,12 @@ export function openEncounter(
   if (
     row !== undefined ||
     !openParticipants(op, state) ||
-    bodyRoom !== op.room_id ||
-    npcRoom !== op.room_id ||
+    roomOf(op.body_id) !== op.room_id ||
+    roomOf(op.npc_id) !== op.room_id ||
     pack !== packOpted(op.npc_id, state) ||
     pack !== (op.next_opponent_id !== undefined) ||
-    (pack && !packMembers(state, roster!, op.npc_id, op.next_opponent_id!, op.room_id)) ||
+    (pack && !packMembers(state, roster!, op.npc_id, op.next_opponent_id!)) ||
+    (pack && roster!.some((id) => roomOf(id) !== op.room_id)) ||
     participantsBusy(encounters, op.body_id, participants)
   )
     return failed;
@@ -84,13 +84,7 @@ function participantsBusy(
   });
 }
 
-function packMembers(
-  state: State,
-  ids: readonly string[],
-  primary: string,
-  next: string,
-  room: string,
-) {
+function packMembers(state: State, ids: readonly string[], primary: string, next: string) {
   if (
     !ids.length ||
     ids.length > 64 ||
@@ -101,7 +95,6 @@ function packMembers(
     return false;
   const known = (state.known_entities ?? {}) as Record<string, Row>;
   const created = (state.created ?? {}) as Record<string, Row>;
-  const containers = (state.containers ?? {}) as Record<string, string>;
   const slots = (state.population_slots ?? {}) as Record<string, Row>;
   const origin = created[primary]?.origin as Row | undefined;
   if (origin?.kind !== 'spawned' || origin.role !== 'hunter') return false;
@@ -112,15 +105,13 @@ function packMembers(
     ids.length > (spec.cap as number)
   )
     return false;
-  return ids.every((id) => packMember(id, room, origin.by, known, containers, created, slots));
+  return ids.every((id) => packMember(id, origin.by, known, created, slots));
 }
 
 function packMember(
   id: string,
-  room: string,
   plan: Json,
   known: Record<string, Row>,
-  containers: Record<string, string>,
   created: Record<string, Row>,
   slots: Record<string, Row>,
 ) {
@@ -129,7 +120,6 @@ function packMember(
     member && slots[encode({ kind: 'population_slot', plan: member.by, slot: member.slot })];
   return (
     known[id]?.kind === 'npc' &&
-    containers[id] === room &&
     member?.kind === 'spawned' &&
     member.role === 'hunter' &&
     member.member_id === id &&

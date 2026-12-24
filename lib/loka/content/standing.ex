@@ -1,7 +1,7 @@
 defmodule Loka.Content.Standing do
   @moduledoc """
   Toolbox rows 15 and G11: a reaction's fact.adjust names a bounded int fact (FACT_TYPE_MISMATCH);
-  an NPC's disposition is on an authored NPC, with an engage line exactly when it is hostile and
+  an NPC's disposition (a spawn template's is each copy's) has an engage line exactly when it is hostile and
   has an attack and is not `unattackable` (SCHEMA_VIOLATION). Row 35: an arrest instead of the engage line needs
   `hostile` and no `engage` (SCHEMA_VIOLATION) and a room to move the body to
   (UNRESOLVED_REFERENCE).
@@ -76,7 +76,7 @@ defmodule Loka.Content.Standing do
 
   defp shapes(npcs) do
     for {rel, %{"disposition" => d} = n} <- npcs,
-        n["spawn_template"] || bad?(d, n) ||
+        bad?(d, n) ||
           (is_map_key(d, "refuse") and not is_map_key(d, "hostile")),
         do: diag("SCHEMA_VIOLATION", at(rel, ["disposition"]), %{"error" => "invalid_value"})
   end

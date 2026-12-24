@@ -17,6 +17,7 @@ import {
   type Event,
   type Mint,
   type Rule,
+  type Steps,
   type World,
 } from '../../runtime/decision.ts';
 import { key, same } from '../../foundation/compose.ts';
@@ -104,6 +105,7 @@ export function fightBack<R extends Effected>(
   r: R,
   mint: Mint,
   end: number,
+  steps: Steps,
 ): R {
   const hurt = r.ops.find(
     (o): o is Extract<DeltaOp, { op: 'resource.adjust' }> =>
@@ -119,7 +121,8 @@ export function fightBack<R extends Effected>(
     attackRefused(world, actor, hurt)
   )
     return r; // never a retarget; an unseen NPC is not present to Attack (hiddenTarget)
-  return { ...r, ops: [...r.ops, ...opened(world, actor, body, hurt, mint, end)] };
+  const fight = opened(world, actor, body, hurt, mint, end, steps);
+  return { ...r, ops: [...r.ops, ...fight.ops], lines: [...r.lines, ...fight.narration] };
 }
 
 // A spell cannot do by a status what it may not do by damage (loka-w9id); a reaction's status can.
