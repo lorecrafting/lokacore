@@ -1,6 +1,6 @@
 # loka-hcnlh.184.39: a spawn's creatures can have an Attitude, independent review
 
-- PR #946, branch `kernel/spawn-attitude`, reviewed at `cb99e46a1501542699dfbe31b41b18b3546f8ae4`.
+- PR #946, branch `kernel/spawn-attitude`, reviewed at `cb99e46a1501542699dfbe31b41b18b3546f8ae4`; re-checked at `0a3c9db6c4b9029f97fcf7c16cbe96768ae43fd2`.
 - Governing: [mechanics.md, disposition](../system/mechanics.md#standing-and-disposition-toolbox-rows-15-and-g11) (A spawn's copies), [C4 packs](../system/mechanics.md#c4-hound-response-pack-assistance-and-flight-selected-contract), [protocol.md](../system/protocol.md#pack-encounter-and-flight-composition) (pack encounter), [cartridge.md](../system/cartridge.md) (NPC fields).
 - CI at the head, read once: `ci`, `book-e2e` and `graph-diff` green.
 
@@ -54,6 +54,25 @@ The code itself needs no change.
 - **Unbroken:** the files above, the other pack, hound, crow, sneak and standing tests, `person.test.ts`, and `bin/check_as_never.sh`.
 - **Not checked:** full suites and browser suites on this machine; the Build page and a fight in the Book by eye; a phone.
 
+First verdict, at `cb99e46a1`: changes required, for B1 and B2.
+
+## Re-check at `0a3c9db6c4b9029f97fcf7c16cbe96768ae43fd2`
+
+Only the fix commit. Its one change to code is N1's comment.
+
+| Finding | Disposition |
+|---|---|
+| B1 | **Fixed.** `test/loka/content_standing_test.exs:61` compiles a hostile spawn template that attacks on arrival. With the old refusal put back, it fails. The stale break is gone from the older test's comment. |
+| B2 | **Fixed.** The spell in `kernel/ts/test/spawn_attitude.test.ts:144` is cast at `h1`. With `roster[0]` as the first to be struck, it fails with the fault B2 names. |
+| S1 | **Fixed.** The clause is gone from `cartridge.md`, and the sentence still reads. |
+| N1 | **Fixed.** |
+
+Both test files pass at this head, before the breaks and after they were restored. No new finding.
+
+The older fault, reproduced on the pack fixture with no Attitude and a `replacement_delay` of 3600: a killing spell of 3600 or 4000 seconds faults; one of 3599 seconds, or one of 4000 that does not kill, is accepted.
+
+CI at this head: not run when read; the commit was not yet pushed.
+
 ## Verdict
 
-**CHANGES REQUIRED**, for B1 and B2: two small tests, no change to the code. S1 should go with them.
+**APPROVE** at `0a3c9db6c4b9029f97fcf7c16cbe96768ae43fd2`, once `ci-green` is green. Nothing of this PR is open.
