@@ -34,8 +34,8 @@ const OWN: Record<string, Record<string, string>> = {
     cures: 'Statuses it cures',
   },
   bleeds: {
-    duration: 'Lasts (seconds)',
-    tick_every: 'Takes hit points every (seconds)',
+    duration: 'Lasts (game seconds)',
+    tick_every: 'Takes hit points every (game seconds)',
     hp_loss: 'Hit points each time',
     narration: 'Messages',
     'narration.applied': 'As it starts',
