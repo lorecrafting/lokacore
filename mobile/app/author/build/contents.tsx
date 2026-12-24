@@ -15,8 +15,8 @@ import { areaName } from './homes.tsx';
 import { note } from './note.tsx';
 import { commandListed, pick } from './palette.tsx';
 import { recentRows } from './recent.tsx';
-import { inRow, io, refusal, row, run } from './roomedit.tsx';
-import { searchRows, sought } from './search.tsx';
+import { inRow, io, refusal, row, run, tell } from './roomedit.tsx';
+import { searchRows, seek, sought } from './search.tsx';
 import { act, rare, sheets } from './sheet.tsx';
 import { goTo, storyRows } from './story.tsx';
 import { lately, things, visit, type Thing } from './things.ts';
@@ -29,6 +29,8 @@ const WORDS = {
   held: (name: string, n: number) => `${name} · ${n}`,
   new: (kind: string) => `New ${kind}`,
   typed: (k: Kind) => (k.dir === 'spell' ? 'the word that casts it' : `${k.one} name`),
+  first: (k: Kind) =>
+    `Type ${k.dir === 'spell' ? WORDS.typed(k) : `the ${WORDS.typed(k)}`} first, then press New ${k.one}.`,
   more: (n: number) => `Show ${Math.min(n, PAGE)} more`,
   nowhere: 'In no area',
   page: (area: string) => `About ${area}`,
@@ -42,6 +44,16 @@ export const toStory = () => void opened.add(fold('Story'));
 
 /** New `kind`: its starter under a free key (or the typed one), then its sheet: a person's or item's, else its file's. */
 export const made = (kind: string) =>
+  NAMED.includes(kind) && !names.get(kind)?.trim() ? asked(kind) : making(kind);
+/** Asks for the name `kind` needs first: the Project panel at its field, saying so (New pressed, or picked by its words). */
+function asked(kind: string) {
+  const [title, kinds] = GROUPS.find(([, all]) => all.some((k) => k.dir === kind))!;
+  opened.add(fold(title));
+  seek('');
+  known.open('contents');
+  tell(WORDS.first(kinds.find((k) => k.dir === kind)!));
+}
+const making = (kind: string) =>
   run(async () => {
     const [, all] = (await known.api?.('/templates')) ?? []; // the templates' keys are taken too
     const temps: { dir: string; key: string }[] = Array.isArray(all) ? all : []; // a refusal is words

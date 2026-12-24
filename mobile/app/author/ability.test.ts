@@ -87,7 +87,7 @@ const files = {
 };
 const fact = { cartridge_id: 'w', cartridge_version: '1', kind: 'fact', key: 'lux_known' };
 /** The links under `ref`'s page, over reference `edges`. In a playtest: whynot.test.ts. */
-function under(kind: string, ref: string, edges: object[]) {
+function under(kind: string, ref: string, edges: object[], canon: object = {}) {
   const opens: string[] = [];
   const refs = Object.keys(files);
   Object.assign(known, {
@@ -104,7 +104,7 @@ function under(kind: string, ref: string, edges: object[]) {
     [R('action', 'dig')]: { target: { kind: 'detail' } },
   };
   give({
-    canon: () => ({ scripted_actions }),
+    canon: () => ({ scripted_actions, ...canon }),
     here: () => 'hall',
     game: { text: (k: string) => k, view: () => ({ view: { entities: [] } }) },
   } as never);
@@ -128,9 +128,10 @@ test('a spell says what teaches it, or that nothing does', () => {
   const [lux, known_] = [R('action', 'lux'), R('fact', 'lux_known')];
   const talk = R('dialogue', 'nell_talk');
   const edges = [
-    edge(talk, known_, { op: 'fact.assign', set: true }),
+    edge(talk, known_, { op: 'fact.assign', set: true, value: true }),
     edge(talk, known_, { op: 'fact.assign', set: true, path: '.y' }),
-    edge(R('reaction', 'forget'), known_, { op: 'fact.assign', set: true, cleared: true }),
+    edge(R('reaction', 'forget'), known_, { op: 'fact.assign', set: true, value: false }),
+    edge(R('item', 'tart'), known_, { path: '.on_end.assign[0].fact', set: true, value: false }), // a cutscene's has no op
     edge(R('item', 'pie'), known_, { op: 'fact_compare' }),
     edge(lux, known_, { path: '.target.learned' }),
     edge(lux, known_, { op: 'fact.assign', set: true }),
@@ -139,6 +140,10 @@ test('a spell says what teaches it, or that nothing does', () => {
   assert.deepEqual(p.labels(), ['Conversation: nell_talk']);
   assert.ok(p.said().includes('Learned from'));
   assert.match(under('actions', lux, []).said().join(' '), /Nothing teaches this yet/);
+  const start = under('actions', lux, [], {
+    facts: { [known_]: { value_type: { default: true } } },
+  });
+  assert.match(start.said().join(' '), /Learned from.*The player knows it from the start\./);
   assert.deepEqual(under('actions', R('action', 'dig'), edges).said(), []);
 });
 
@@ -158,6 +163,10 @@ test('a status says what gives and what cures it; a skill what teaches it', () =
   const axes = R('skill', 'axes');
   const taught = [edge(R('dialogue', 'nell_talk'), axes, { op: 'skill.acquire' }), edge(R('action', 'dig'), axes, { op: 'skill_compare' })]; // prettier-ignore
   assert.deepEqual(under('skills', axes, taught).labels(), ['Conversation: nell_talk']);
+  const skill = { ...fact, kind: 'skill', key: 'axes' };
+  const elf = under('skills', axes, [], { ancestries: { elf: { name: 'Elf', skill }, man: { name: 'Man' } } }); // prettier-ignore
+  assert.deepEqual([elf.said().includes('From birth: Elf'), elf.said().join().includes('Man')], [true, false]); // prettier-ignore
+  assert.ok(!elf.said().join().includes('Nothing teaches'));
 });
 
 // Breaks: a spell listed among the actions, or an action among the spells, in the Project panel.

@@ -9,7 +9,8 @@ import {
   type DefinitionRef,
   type Policy,
 } from '../../../../kernel/ts/play/now.ts';
-import { given, learnedBy } from './given.ts';
+import type { Obj } from './formwrite.ts';
+import { given, learnedBy, said } from './given.ts';
 import { heading, listed, type Row } from './homes.tsx'; // a cycle: read at render time only
 import { known } from './known.ts';
 import { note } from './note.tsx';
@@ -21,6 +22,8 @@ import { cheat } from './whynot.tsx';
 
 const WORDS = {
   learned: 'Learned from',
+  start: 'The player knows it from the start.',
+  birth: (ancestry: string) => `From birth: ${ancestry}`,
   given: 'Given by',
   cured: 'Cured by',
   spell: (fact: string) =>
@@ -33,7 +36,7 @@ const WORDS = {
   apply: 'Apply to player',
   has: 'The player has it in the playtest.',
 };
-type Edge = { from: string; to: string; path: string; op?: string; set?: true; cleared?: true };
+type Edge = { from: string; to: string; path: string; op?: string; set?: true; value?: unknown };
 
 /** The things whose references to `ref` are `kind`, a line each by name, that open there. */
 function from(ref: string, kind: (e: Edge) => boolean): Row[] {
@@ -60,6 +63,10 @@ const part = (title: string, rows: Row[], none?: string) =>
       ]
     : [];
 
+/** The compiled game's `section`. */
+const compiled = (section: string) =>
+  (given?.canon?.() as Record<string, Record<string, Obj>> | undefined)?.[section] ?? {};
+
 /** `so` while the playtest's player passes `p`, else the press that makes it so. */
 function now(p: Policy, so: string, label: string, make: Parameters<typeof cheat>[0]) {
   const w = given?.game.world?.();
@@ -76,18 +83,26 @@ export function ability(kind: string | undefined, ref: string): ReactNode[] {
   if (kind === 'actions') {
     const fact = learnedBy(ref);
     if (!fact) return []; // no spell
-    const teaches = from(refString(fact), (e) => !!e.set && !e.cleared && e.from !== ref);
+    const teaches = from(refString(fact), (e) => !!e.set && e.value !== false && e.from !== ref);
+    const made = compiled('facts')[refString(fact)] as { value_type?: { default?: unknown } };
+    const none =
+      made?.value_type?.default === true
+        ? WORDS.start
+        : WORDS.spell((names('fact', fact.key) ?? fact.key).replaceAll('_', ' '));
     return [
-      ...part(
-        WORDS.learned,
-        teaches,
-        WORDS.spell((names('fact', fact.key) ?? fact.key).replaceAll('_', ' ')),
-      ),
+      ...part(WORDS.learned, teaches, none),
       now({ op: 'fact_compare', fact, equals: true } as Policy, WORDS.knows, WORDS.learn, { op: 'set_fact', fact: fact.key, value: true }), // prettier-ignore
     ];
   }
-  if (kind === 'skills')
-    return part(WORDS.learned, from(ref, (e) => e.op === 'skill.acquire'), WORDS.skill); // prettier-ignore
+  if (kind === 'skills') {
+    const born = Object.entries(compiled('ancestries')).flatMap(([key, a]) =>
+      a.skill && refString(a.skill as DefinitionRef) === ref
+        ? [{ key: `born ${key}`, words: WORDS.birth(said(String(a.name))) }]
+        : [],
+    );
+    const taught = from(ref, (e) => e.op === 'skill.acquire');
+    return part(WORDS.learned, [...taught, ...born], WORDS.skill);
+  }
   if (kind !== 'statuses') return [];
   const gives = (e: Edge) => e.op === 'status.apply' || /\.applies\[|^\.weathering$/.test(e.path); // a raised building's weathering
   const cures = (e: Edge) => e.op === 'status.cure' || /\.cures\[|^\.ruin$/.test(e.path); // mending cures a ruin

@@ -10,7 +10,7 @@ defmodule Loka.ContentStartersFreshTest do
   test "each kind on a fresh cartridge compiles once its refusals are followed", %{tmp_dir: tmp} do
     for kind <- Starters.kinds() -- ["cartridge"] do
       dir = cartridge(Path.join(tmp, kind))
-      follow(dir, kind, "my_#{kind}")
+      follow(dir, kind, if(kind == "spell", do: "lumen", else: "my_#{kind}"))
       assert {:ok, _, _} = Loka.Content.compile(dir), kind
     end
   end

@@ -181,6 +181,16 @@ test('New makes a person and opens it; a text needs its name', async () => {
   await p.press('World');
   await p.press('New text');
   assert.deepEqual(p.posts, []);
+  assert.ok(
+    p.said().includes('Type the text name first, then press New text.'),
+    p.said().join('|'),
+  );
+  // found by its words, it leads to its field (review of slice 13)
+  await p.type('new spell');
+  await p.press('New spellCommand', 5);
+  assert.deepEqual([p.posts, p.opens.splice(0)], [[], ['contents', 'contents']]);
+  assert.ok(p.said().includes('Type the word that casts it first, then press New spell.'));
+  assert.ok(p.drawn().some((n) => n.props?.accessibilityLabel === 'the word that casts it'));
   p.drawn().find((n) => n.props?.accessibilityLabel === 'text name')!.props.onChangeText('intro'); // prettier-ignore
   await p.press('New text', 5);
   await p.press('People · 4');

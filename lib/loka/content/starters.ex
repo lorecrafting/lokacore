@@ -9,7 +9,7 @@ defmodule Loka.Content.Starters do
   starter, before any write. Every starter adds the rows an existing layout.json lacks.
   """
   alias Loka.Content.Barriers
-  alias Loka.Content.Starters.{Area, Child, Copy, Merge, Parts, Templates}
+  alias Loka.Content.Starters.{Area, Child, Copy, Merge, Parts, Spell, Templates}
 
   @doc """
   Writes the starter; `{:ok, paths it changed}` or `{:error, one line for the author}`. `from` is
@@ -49,6 +49,7 @@ defmodule Loka.Content.Starters do
 
   def write(dir, kind, name, from, hook, {area, extends}) do
     with :ok <- valid_name(name, kind),
+         :ok <- Spell.free(dir, kind, name),
          :ok <- in_cartridge(dir),
          {:ok, template} <- Map.fetch(Templates.kinds(), kind) |> or_unknown(kind),
          {:ok, area} <- Area.pick(dir, kind, area, from),

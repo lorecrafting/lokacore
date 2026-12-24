@@ -14,10 +14,33 @@ defmodule Loka.ContentSpellStarterTest do
         do:
           assert({:error, "a spell's name is its word" <> _} = Starters.write(dir, "spell", bad))
 
+    assert {:error, "ignite is a word the game has" <> _} = Starters.write(dir, "spell", "ignite")
     assert {:ok, _} = Starters.write(dir, "spell", "lux")
     target = %{"kind" => "spell", "word" => "lux", "learned" => "lux_known"}
     assert %{"target" => ^target, "aliases" => ["lux"]} = read.("actions/lux.json")
     assert %{"facts" => %{"lux_known" => fact}} = read.("facts.json")
     assert %{"value_type" => %{"default" => false}, "scopes" => ["player"]} = fact
+  end
+
+  # Breaks (review of slice 13): two spells cast by one word, which the compile refuses once both are written; or a
+  # rerun of a spell taken for another.
+  test "a word another spell is cast by is refused, whatever its key and wherever it is", %{
+    tmp_dir: tmp
+  } do
+    for {file, wrap} <- [
+          {"actions/old.json", & &1},
+          {"areas/fen.json", &%{"actions" => %{"old" => &1}}}
+        ] do
+      dir = Path.join(tmp, Path.basename(file, ".json"))
+      assert {:ok, _} = Starters.write(dir, "cartridge", dir)
+      path = Path.join(dir, file)
+      File.mkdir_p!(Path.dirname(path))
+      File.write!(path, JSON.encode!(wrap.(%{"target" => %{"kind" => "spell", "word" => "lux"}})))
+      assert {:error, said} = Starters.write(dir, "spell", "lux")
+      assert said == "#{file} is cast by lux: choose another word"
+      refute File.exists?(Path.join(dir, "actions/lux.json"))
+      assert {:ok, _} = Starters.write(dir, "spell", "nox")
+      assert {:ok, []} = Starters.write(dir, "spell", "nox")
+    end
   end
 end
