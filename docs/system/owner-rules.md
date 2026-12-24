@@ -42,7 +42,8 @@ and not repeated here.
 - Fixed time; no player-driven time skips. The later time model follows elapsed time, and rest or
   retrieval does not jump the clock ([record](../decisions/owner-decision-fixed-time-2026-10-03.md)).
 - Backgrounding does not pause the world; the later time model preserves elapsed combat, recovery
-  and world events ([record](../decisions/owner-decision-background-time-2026-10-03.md)).
+  and world events ([record](../decisions/owner-decision-background-time-2026-10-03.md)). No one who walks in
+  meanwhile starts a fight ([2026-12-24](../decisions/pm-decision-no-attack-while-away-2026-12-24.md)).
   World time starts at first entry (D11 selection); before it there is no world clock to pause
   ([2026-10-08](../decisions/owner-decision-world-time-starts-at-entry-2026-10-08.md)).
 - Two lanes: the mechanics toolbox ([record](../decisions/owner-decision-one-lane-mechanics-2026-10-12.md)) and the Storybook polish lane, reactivated by the owner on 2026-10-22 ("set things up so that its easy for me to do my ui polish there").

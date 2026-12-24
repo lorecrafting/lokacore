@@ -17229,6 +17229,40 @@
     ]
   },
   {
+    "contract": "CommandPayload",
+    "value": {
+      "type": "elapsed",
+      "actor_id": "a7b8c9d0-e1f2-4a3b-9c4d-6e7f8a9b0c1d",
+      "run_id": "6f6f6f6f-1111-4222-8333-444444444444",
+      "from": 21600,
+      "until": 68400,
+      "away": false
+    },
+    "errors": [
+      {
+        "path": "/away",
+        "code": "not_in_enum"
+      }
+    ]
+  },
+  {
+    "contract": "CommandPayload",
+    "value": {
+      "type": "elapsed",
+      "actor_id": "a7b8c9d0-e1f2-4a3b-9c4d-6e7f8a9b0c1d",
+      "run_id": "6f6f6f6f-1111-4222-8333-444444444444",
+      "from": 21600,
+      "until": 68400,
+      "away": 1
+    },
+    "errors": [
+      {
+        "path": "/away",
+        "code": "invalid_type"
+      }
+    ]
+  },
+  {
     "contract": "InspectableDetail",
     "value": {
       "aliases": [

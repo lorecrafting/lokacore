@@ -11,8 +11,10 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { INSTALLED, loadCartridge, newWorld, step } from '../src/index.ts';
+import { stepElapsed } from '../src/runtime/world.ts';
+import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
-import type { CommandId, DeltaOp, EntityId } from '../src/contracts.gen.ts';
+import type { Command, CommandId, DeltaOp, EntityId } from '../src/contracts.gen.ts';
 import { decode, encode } from '../src/foundation/canonical.ts';
 import { key } from '../src/foundation/compose.ts';
 import { pending, spokenBy } from '../src/mechanics/dialogue/shared.ts';
@@ -323,6 +325,26 @@ test('one who attacks on arrival does so when its schedule brings it to the play
   });
   const fight = act(fresh(called), { type: 'take', item_id: id(fresh(called), 'item', 'apple') });
   assert.equal(engaged(fight, fight.body)?.row.npc_id, id(fight, 'npc', 'guard'));
+  // On the real clock he attacks too, but not a player who is away: he only stands there (loka-hcnlh.184.43).
+  const live = walks((c) => (c.manifest.time_policy = { profile: 'real_elapsed', rate: 50 }));
+  const run_id = '6f6f6f6f-1111-4222-8333-444444444444';
+  for (const away of [undefined, true] as const) {
+    const w = maud(fresh(live), 'wrong');
+    const [from, until] = [w.state.clock, 10 * 3600];
+    const payload = {
+      type: 'elapsed',
+      actor_id: w.character,
+      run_id,
+      from,
+      until,
+      ...(away && { away }),
+    };
+    const cid = elapsedCommandId(run_id, w.context, from, until);
+    const next = stepElapsed(w, { id: cid, world_context_id: w.context, payload } as Command, 1);
+    assert.equal(next.decision.kind, 'accepted', JSON.stringify(next.decision));
+    assert.equal(!!engaged(next.world, w.body), !away);
+    assert.equal(next.world.state.containers[id(w, 'npc', 'guard')], w.state.containers[w.body]);
+  }
 });
 
 // Breaks: the loader admits a friendly discount that names a skill too (the schema's
