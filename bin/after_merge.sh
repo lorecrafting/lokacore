@@ -2,6 +2,8 @@
 # PM bookkeeping after a reviewed PR merged (docs/PM.md step 7), in the integration checkout:
 # pull main, close the Beads issue, remove the PR branch's worktree, delete the branch (local and
 # remote) and review-<PR>, commit the Beads export (plus a ROADMAP edit already made) and push main.
+# With nothing else to commit, an export main saved less than a day ago stays uncommitted for the next run or
+# bin/beads_checkpoint.sh: one Beads commit a day, not one a merge (owner, 2026-12-24).
 # A review-<PR> not yet in main whose commits touch only docs/reviews/ is cherry-picked onto main first
 # (a record with no fix round; the PM pushing it into the PR cancelled the developer's CI, loka-o0pw).
 #   bin/after_merge.sh <PR> <beads-id[,beads-id...] | -> [ROADMAP commit subject]   (- closes nothing: loka-etwuk)
@@ -80,6 +82,12 @@ done
 [ -z "$review" ] || git update-ref -d "refs/heads/review-$pr" "$review" || die "review-$pr moved or not deleted"
 [ -z "$remote" ] || git push -q origin --delete "$branch" || die 'remote branch not deleted'
 sh bin/review_index.sh || die 'review index not regenerated'
+if [ -z "$subject$picks" ] && git diff --quiet HEAD -- docs/reviews/README.md \
+  && [ "$(git log -1 --format=%ct -- $j)" -gt $(($(date +%s) - 86400)) ]; then
+  git push -q origin main || die 'push failed'
+  echo "after_merge: #$pr done ($id closed, $branch removed; the Beads export waits for the daily commit)"
+  exit 0
+fi
 git add $j docs/reviews/README.md && { [ -z "$subject" ] || git add docs/ROADMAP.md; } || die 'add failed'
 if [ -n "$picks" ] || ! git diff --cached --quiet; then
   if ! git diff --cached --quiet; then
