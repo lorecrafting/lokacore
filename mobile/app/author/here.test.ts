@@ -1,6 +1,7 @@
 // People and things open in place, and their own page's parts (author/build/here.tsx, thing.tsx, parts.ts,
 // loka-hcnlh.184.4). The writes' own rules are mapedit's (kernel/ts/test/author_mapedit.test.ts).
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { beforeEach, test } from 'node:test';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts';
 
@@ -14,7 +15,7 @@ Object.assign(globalThis, {
   },
 });
 const { stand } = await import('./build/conversation.tsx');
-const { after, still, under } = await import('./build/here.tsx');
+const { after, onItsPage, still, under, wasOn } = await import('./build/here.tsx');
 const { arrive, ask } = await import('./build/arrive.ts');
 const { ways } = await import('./build/ways.tsx');
 const { known } = await import('./build/known.ts');
@@ -36,6 +37,9 @@ const canon = {
   items: { 's@1:item/cup': { key: 'cup', location: { in: 'room', room: at('room', 'hall') } } },
   dialogues: { 's@1:dialogue/hello': { key: 'hello', npc: at('npc', 'hen'), choices: {} } },
 };
+const defs = JSON.parse(
+  readFileSync(new URL('../../../schemas/source/defs.schema.json', import.meta.url), 'utf8'),
+).$defs;
 const HALL = {
   ref: 's@1:room/hall',
   key: 'hall',
@@ -88,8 +92,10 @@ beforeEach(() => {
   });
   const api = async (path: string, sent?: any): Promise<[number, any]> => {
     if (path === '/templates') return [200, known.held];
+    if (path === '/schema/items') return [200, { $defs: defs, $ref: '#/$defs/source.items' }];
     if (path.startsWith('/schema/')) return [200, { $defs: {} }]; // no field of its own: no Add (person.test.ts)
-    if (!sent) return [200, { bytes: source, sha256: 'S' }];
+    const kind = path.includes('items') ? 'items' : undefined;
+    if (!sent) return [200, { bytes: source, sha256: 'S', kind }];
     posts.push([path, sent]);
     if (refuse) return [422, 'no'];
     return path === '/new'
@@ -133,7 +139,7 @@ test('a pencil opens its person or item in place, one at a time with the exits',
   assert.ok(JSON.stringify(nodes(under())).includes('the name of npcs/hen.json'));
   pencil('e2');
   const text = JSON.stringify(nodes(under()));
-  assert.ok(text.includes('items/cup.json') && !text.includes('npcs/hen.json'));
+  assert.ok(text.includes('cup') && !text.includes('npcs/hen.json'));
   buttons(ways('map', 'hall'))[0].props.onPress();
   assert.deepEqual(labels(), ['Add a person or item'], 'the exit shut the item');
   pencil('e1');
@@ -198,10 +204,32 @@ test('each part she has is a line that opens her own page there; Add… is last'
   assert.ok(!named(sheets.npc.body('hen'), '＋ Add shop'), 'she has one');
 });
 
-// Breaks: an item's text and weight, which every item has, each a line on the room's page.
-test('an item open in place shows what it is, not its plain rows', () => {
-  const open = () => (kept.set(OPEN, 'hall:item:cup'), labels());
-  assert.deepEqual(open(), ['Placement: The Hall', 'Add…', 'Close', 'Add a person or item']);
+// Breaks: an item opened in the room drawn as rows, or without its name where the page does not say it, or no way to shut it.
+test('an item open in the room is its own page, there', async () => {
+  pencil('e2');
+  for (let i = 0; i < 4; i++) (under(), await settle());
+  assert.deepEqual(labels(), ['✎', '✎', '＋ Add to it', 'Everything else', 'Close', 'Add a person or item']); // prettier-ignore
+  assert.match(words(under()), /^cup.*It is not placed anywhere yet\./s);
+  entities = [{ id: 'e2', name: 'the cup' }];
+  const named = under(['e2']); // its sentence names it, and its pencil shuts it
+  assert.deepEqual(buttons(named).map(words), ['✎', '✎', '＋ Add to it', 'Everything else']);
+  assert.ok(!words(named).startsWith('cup'));
+  entities = [];
+});
+
+// Breaks: a write on the game's own page of an item reloading onto the room; a start over opening on the item; a reload
+// after Leave going back to it; or a person's or an unlisted thing's page drawn as an item's.
+test("the game's own page of an item says what it is, and a reload comes back to it once", () => {
+  assert.ok(nodes(onItsPage('e2')).length);
+  assert.equal(wasOn(), 'e2');
+  assert.equal(wasOn(), undefined);
+  assert.deepEqual(
+    [onItsPage('e1'), onItsPage('e9')].map((n) => nodes(n).length),
+    [0, 0],
+  );
+  onItsPage('e2');
+  under();
+  assert.equal(kept.get('loka-build-on'), '');
 });
 
 // Breaks: a schedule counted by its hours or without its cases' rooms, one part's fields each a line, or

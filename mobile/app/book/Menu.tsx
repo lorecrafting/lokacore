@@ -9,7 +9,7 @@ import type { GameView } from '../../packages/game-view/session.ts';
 import { victimWords } from '../../packages/game-view/line_words.ts';
 import { EntityLine, LogLines, Note } from './lines.tsx';
 import { carries } from './people.tsx';
-import { Text } from './Text.tsx';
+import { Text, underThing } from './Text.tsx';
 import { prose, usePalette, useType } from './palette.ts';
 import { Control, Page, SectionTitle, type Thing } from './pages.tsx';
 import { ItemDetails } from './skills.tsx';
@@ -105,6 +105,7 @@ const inside = (p: { thing?: Thing; contents: Thing[]; text: Say; open: (id: str
  *   Lift and its Note); worn by a person outside the theft lane (no Take, no Note).
  * - Story: ItemPage.stories.tsx
  */
+// size: allow 41, the page's anatomy in its one order
 export function ThingPage(p: {
   thing?: Thing;
   holder?: string; // a living NPC holding it (pass-1 E14)
@@ -142,6 +143,7 @@ export function ThingPage(p: {
           <ActionCard label={LABEL.lookInside} onPress={p.lookInside} />
         </Cards>
       )}
+      {p.thing && underThing(p.thing.id)}
     </Page>
   );
 }

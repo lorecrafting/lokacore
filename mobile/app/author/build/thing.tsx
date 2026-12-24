@@ -164,7 +164,14 @@ const spawned = (d: Doc) =>
   d.spawn_template !== undefined || (d.location as Doc | undefined)?.in === 'template';
 
 /** An item's page (itempage.tsx), with where it starts, what it may also be and its `lines` for all the rest. */
-function item(key: string, file: string, d: Doc, parts: Part[], lines: (of: Part[]) => ReactNode) {
+function item(
+  key: string,
+  file: string,
+  d: Doc,
+  parts: Part[],
+  lines: (of: Part[]) => ReactNode,
+  there: boolean,
+) {
   const [placed, ...rest] = parts;
   const says = saying('item', key, d);
   const at = where(says, 'items');
@@ -175,12 +182,13 @@ function item(key: string, file: string, d: Doc, parts: Part[], lines: (of: Part
   const added = (p: string) => (opened.add(restKey(file)), setPart(`item:${key}`, p));
   return itemPage({
     ...{ file, whole: written('item', compiledOf('item', key)?.def ?? {}, d) },
-    ...{ adds: () => itemAdds(file, added), rest: () => lines(rest) },
+    ...{ adds: () => itemAdds(file, added), rest: () => lines(rest), there },
     ...(!spawned(says) && { place }),
   });
 }
-/** A person's or item's own page: its name and look, then its parts, one open at a time. */
-function body(kind: Kind, key: string) {
+/** A person's or item's own page: its name and look, then its parts, one open at a time. `there`: on the game's page of it,
+ * which says its words. */
+export function pageOf(kind: Kind, key: string, there = false) {
   const dir = dirOf(kind);
   const file = fileOf(dir, key);
   const bundle = inBundle(kind, key);
@@ -217,7 +225,7 @@ function body(kind: Kind, key: string) {
     foot(key, file, id, referrers(file)),
   ];
   if (kind === 'npc') return [refusal(), first, ...lines(parts)];
-  return [refusal(), item(key, file, d, parts, lines)];
+  return [refusal(), item(key, file, d, parts, lines, there)];
 }
 
 /** What an open part shows: the holder to move it to, its dialogues, or the part's own fields. */
@@ -272,6 +280,6 @@ export function talk(key: string) {
 for (const kind of ['npc', 'item'] as const)
   sheets[kind] = {
     title: (key) => named(kind, key),
-    body: (key) => [inspected(fileAt(kind, key), refOf(dirOf(kind), key)), body(kind, key)],
+    body: (key) => [inspected(fileAt(kind, key), refOf(dirOf(kind), key)), pageOf(kind, key)],
     file: (key) => fileAt(kind, key),
   };

@@ -8,7 +8,8 @@ import { pagesAfter } from './model.ts';
 import { restoredItemPages } from './item-pages.ts';
 
 // after the harness registers its .tsx loader
-const { openTurn, resultPages } = await import('./updates.ts');
+const { firstPages, openTurn, resultPages } = await import('./updates.ts');
+const { authorSeam } = await import('./Text.tsx');
 const showcase = bundle('toolbox_showcase_hash');
 // The Farm Yard's seed sack, opened: one turnip seed inside.
 const openSack = () => {
@@ -167,4 +168,23 @@ test("a person's Look page stays with them, carrying or not", () => {
   const before = view(nell) as never;
   assert.deepEqual(pagesAfter([...look], before, view(nell) as never), look);
   assert.deepEqual(pagesAfter([...look], before, view() as never), []);
+});
+
+// Breaks: Build's reload opening on the room, not the item it was on; on an item no longer here; or over a page the
+// game itself restores.
+test('the first page is the item Build was on, while it can be read and nothing else is open', () => {
+  const h = book(showcase);
+  for (const step of routes['item-too-heavy']!)
+    typeof step === 'function' ? step(h as never) : h.tap(step as string);
+  const s = h.p.screen();
+  const sack = s.view.entities.find((e) => e.kind === 'item')!.id;
+  try {
+    assert.deepEqual(firstPages(s), []);
+    authorSeam.reopen = () => sack;
+    assert.deepEqual(firstPages(s), [{ kind: 'thing', id: sack }]);
+    authorSeam.reopen = () => 'gone';
+    assert.deepEqual(firstPages(s), []);
+  } finally {
+    delete authorSeam.reopen;
+  }
 });

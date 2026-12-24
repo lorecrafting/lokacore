@@ -11,8 +11,10 @@ Use the word other editors use, even a technical one; keep the bookish voice for
 
 - Take the standard word first: Undo, Edit, Rename, Delete, Restore, Filter, Preview, Simulate, Checkpoint, Spawn, Inventory.
 - A button is a verb or the name of what it opens. It is not a phrase that needs its context to be understood.
-- Numbers and switches are labelled rows (*HP*, *Hit chance*, *Duration*), not sentences. Sentences are for *When, Only if,
-  Then*; there it is *the player*, not *you*, and a step is a command: *set*, *start*, *spawn*, *apply*.
+- A quiet page (`quiet.tsx`, loka-mgcff) says what a thing is in short plain sentences, its numbers in them: *It hits 60% of the time and does 1 to 2
+  damage.* Units a person reads: hours, not game seconds. Where a value opens, and on pages not yet moved over, numbers and switches are labelled rows
+  (*HP*, *Hit chance*, *Duration*).
+- In the sentences of *When, Only if, Then* it is *the player*, not *you*, and a step is a command: *set*, *start*, *spawn*, *apply*.
 - Not the project's inside words: *cartridge* is the *world*, *the Book* is the *game* or the *page*, a run of play is the
   *playtest*.
 
@@ -112,6 +114,9 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   `Bandage`, `Taking and giving`, `Sounds and smells`, `Other text`, `Weight and tags`, and their fields (`Worn on`, `Bonuses while worn`, `Most items`, `Lid`, `Statuses it
   gives`, `Cannot be given away`). A list's own `Add status`, `Add bonus`, `Add immunity`. Never `slot`, `edible`, `vessel`, `fuel`, `affects`,
   `applies` or `barrier` to the author. Rule: [Book UI, an item's parts](../system/book-ui.md#author-mode-dev-only).
+- `itempage.tsx`, `itemsaid.ts`, `quiet.tsx` (loka-mgcff.2): the pencils `Edit the words`, `Edit what it is`; `＋ Add to it`, `Everything else`; the sentences, `A weapon.`,
+  `Food. Eating it …`, `A light.`, `A bandage.`, `It holds …`, `It weighs …`, `It starts in <room>`, `It starts with <person>`, `It is not placed anywhere yet`.
+  Rule: [Book UI, an item reads as what it is](../system/book-ui.md#author-mode-dev-only).
 - `captions.ts` `PERSON`, `person.tsx`, `schedule.tsx`, `parts.ts` (loka-hcnlh.184.14): a person's parts and fields. `Schedule`: `From 6: <room>`, `Goes to`,
   `Walks to`, `It depends`, `Otherwise`, `A room, with more`, `Add case`, `Words as they leave`. `Combat`: `Hit points` (`Lowest`, `Highest`, `Starts at`, `Regains
   each hour`), `Attack` (`Hit chance (%)`, `Least damage`, `Most damage`, `Attacks per round`, `Damage type`, `Critical hits`), `Resistances`, `Immunities`,

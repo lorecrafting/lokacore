@@ -1,0 +1,9 @@
+id: mobile-build-quiet-pages
+valid:
+  - "import * as quiet from './quiet.tsx';"
+  - "quiet.line('Edit', open, run, quiet.words(said));"
+invalid:
+  - "import { Text } from 'react-native';"
+  - "import { type } from '../../book/tokens.ts';"
+  - "import { act } from './act.tsx';"
+  - "const t = <View style={{ padding: 4 }} />;"

@@ -16,6 +16,7 @@ cp kernel/ts/src/mechanics/movement/rule.ts kernel/ts/src/mechanics/movement/rul
 [ "$core_only" -eq 1 ] || cp mobile/app/App.tsx mobile/app/App.tsx.red
 [ "$core_only" -eq 1 ] || cp mobile/app/book/DiscoveredMap.tsx mobile/app/book/DiscoveredMap.tsx.red
 [ "$core_only" -eq 1 ] || cp mobile/app/book/sections.tsx mobile/app/book/sections.tsx.red
+[ "$core_only" -eq 1 ] || cp mobile/app/author/build/itempage.tsx mobile/app/author/build/itempage.tsx.red
 cleanup() {
   rm -f $planted
   rmdir lib/loka/core 2>/dev/null
@@ -27,6 +28,7 @@ cleanup() {
   [ "$core_only" -eq 1 ] || mv mobile/app/App.tsx.red mobile/app/App.tsx
   [ "$core_only" -eq 1 ] || mv mobile/app/book/DiscoveredMap.tsx.red mobile/app/book/DiscoveredMap.tsx
   [ "$core_only" -eq 1 ] || mv mobile/app/book/sections.tsx.red mobile/app/book/sections.tsx
+  [ "$core_only" -eq 1 ] || mv mobile/app/author/build/itempage.tsx.red mobile/app/author/build/itempage.tsx
 }
 trap cleanup EXIT
 echo 'defmodule Loka.Core.RedControl do def x, do: File.read!("x") end' > lib/loka/core/red_control.ex
@@ -67,6 +69,8 @@ echo "import { install } from '../author/build/seam.ts';" >> mobile/app/book/red
 # does not (line 2), and kernel/ts/play anywhere else in the app does not (the Book plant's last line).
 printf "import { editor } from '../../../../kernel/ts/play/mapedit.ts';\nimport { decide } from '../../../../kernel/ts/src/index.ts';\n" > mobile/app/author/build/red_control.tsx
 echo "import { editor } from '../../../kernel/ts/play/mapedit.ts';" >> mobile/app/book/red_control.tsx
+# A quiet page laying itself out (mobile-build-quiet-pages).
+echo "import { View } from 'react-native';" >> mobile/app/author/build/itempage.tsx
 # The seam installed outside author code, in a release path (mobile-author-seam-owner).
 echo "import { authorSeam } from './book/Text.tsx'; authorSeam.line = (p) => ({ ...p, accessibilityHint: 'x' });" >> mobile/app/App.tsx
 echo "import type { World } from '../../../kernel/ts/src/index.ts';" >> mobile/packages/game-view/session.ts

@@ -20,6 +20,7 @@ const { give } = await import('./build/given.ts');
 const { wire } = await import('./build/roomedit.tsx');
 const { opened } = await import('./build/formwrite.ts');
 const { sheets } = await import('./build/sheet.tsx');
+const { pageOf } = await import('./build/thing.tsx');
 const { ownCaption } = await import('./build/captions.ts');
 const { itemSaid } = await import('./build/itemsaid.ts');
 const { ALWAYS, itemPart, partsOf, STARTS } = await import('./build/parts.ts');
@@ -36,6 +37,7 @@ const NAMED = {
   ...{ room_line: { prose: 'A pie cools here.' }, location: { in: 'room', room: 'hall' } },
 };
 let source: Record<string, unknown>;
+let look: string; // its description's words
 let made: string[]; // what else the world holds
 let pools: object; // its resources.json's
 let statuses: object; // as compiled
@@ -59,7 +61,9 @@ const api = async (path: string, sent?: any): Promise<[number, any]> => {
         ? cart
         : file === 'resources.json'
           ? { resources: pools }
-          : {};
+          : file === 'text.json'
+            ? { 'item.pie.short': 'a pie', 'item.pie.description': look }
+            : {};
   const kind = file === FILE ? 'items' : file.replace('.json', '');
   return [200, { bytes: JSON.stringify(doc), sha256: 'S', kind }];
 };
@@ -68,6 +72,7 @@ beforeEach(() => {
   kept.clear();
   opened.clear();
   source = structuredClone(NAMED);
+  look = 'A crust gone gold.';
   made = [];
   [pools, statuses, edges] = [{}, {}, []];
 });
@@ -179,6 +184,8 @@ test('an item reads as what it is; the pencil makes each value one to change, on
   assert.deepEqual(writes, [[{ path: ['weapon', 'attack', 'chance'], value: 75 }]]);
   await p.press('600');
   assert.equal(p.fields().length, 1, 'one tray');
+  await p.type('700');
+  assert.deepEqual(writes.at(-1), [{ path: ['mass_grams'], value: 700 }]);
   await p.press('✎', 1);
   assert.equal(p.fields().length, 0);
   source = structuredClone(NAMED);
@@ -188,6 +195,17 @@ test('an item reads as what it is; the pencil makes each value one to change, on
   assert.ok(child.said().includes('5 at most. It weighs 40 g.'), child.said());
   assert.ok(child.labels().includes('5') && !child.labels().includes('40'), child.labels().join());
   assert.ok(!child.labels().includes('＋ Add to it'));
+  const pens = (there: boolean) =>
+    nodes(pageOf('item', 'pie', there)).filter((n) => n.props?.accessibilityLabel === 'Edit the words'); // prettier-ignore
+  assert.deepEqual(
+    [pens(false).length, pens(true).length],
+    [1, 0],
+    "the game's page says its words",
+  );
+  assert.ok(child.said().includes('A crust gone gold.'));
+  look = '~';
+  const blank = await page();
+  assert.equal(blank.fields().length, 2, 'unwritten words stand to be written');
 });
 
 // Breaks: every item of the sample world not said whole: a value missing or a key shown as an object (`…`, `[object`).

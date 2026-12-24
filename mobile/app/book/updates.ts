@@ -14,6 +14,7 @@ import {
 } from './model.ts';
 import { restoredNoticePages } from './notices.tsx';
 import type { presenter } from './presenter.ts';
+import { reopened } from './Text.tsx';
 
 export type Presenter = ReturnType<typeof presenter>;
 type Screen = ReturnType<Presenter['screen']>;
@@ -61,11 +62,15 @@ export function resultPages(next: Page[], screen: ReturnType<Presenter['screen']
   const corpse: Page[] = [{ kind: 'thing', id: screen.returnDetail }];
   return pagesAfter(corpse, screen.view, screen.view);
 }
-export const firstPages = (s: ReturnType<Presenter['screen']>): Page[] => [
-  ...restoredNoticePages(s),
-  ...restoredItemPages(s.view, s.detail),
-  ...initialPages(s.view),
-];
+export function firstPages(s: Screen): Page[] {
+  const pages = [
+    ...restoredNoticePages(s),
+    ...restoredItemPages(s.view, s.detail),
+    ...initialPages(s.view),
+  ];
+  const id = reopened(); // the builder's, when nothing else is open, if it can still be read here
+  return pages.length || !id ? pages : pagesAfter([{ kind: 'thing', id }], s.view, s.view);
+}
 
 const detailId = (page: Page) =>
   page.kind === 'thing' || page.kind === 'notice'
