@@ -6,6 +6,7 @@ import { abilityCaption, percent } from './abilitycaptions.ts';
 import type { Obj, Step } from './formwrite.ts';
 import { ANY, ATTACK, HELD, ITEM, SCENE, STEP } from './itemcaptions.ts';
 import { say, told } from '../../../../kernel/ts/play/say.ts';
+import { known } from './known.ts';
 import { thingCaption } from './thingcaptions.ts';
 import { worldCaption, WORLD_KINDS } from './worldcaptions.ts';
 import { names } from './sentencepick.tsx'; // a cycle: read at render time only
@@ -199,7 +200,8 @@ const KEYS: Record<string, string> = {
 };
 function personCaption(path: Step[], value?: unknown) {
   const last = path.at(-1);
-  if (path[0] === 'daily_schedule' && path.length === 2) return `From ${last}: ${hourWords(value)}`; // in an area's one file
+  if (path[0] === 'daily_schedule' && path.length === 2)
+    return value === undefined ? `From ${last}` : `From ${last}: ${hourWords(value)}`; // in an area's one file
   // the hour is over what is in it, so is no part of its name
   const own = path[0] === 'daily_schedule' ? [path[0], ...path.slice(2)] : path;
   const at = own.filter((s) => typeof s === 'string').join('.');
@@ -300,3 +302,4 @@ const OWN: Record<string, typeof personCaption | undefined> = {
 /** The caption of the field at `path` of one of `kind`, from its own fields on; none where its schema name stays. */
 export const ownCaption = (kind: string | undefined, path: Step[], value?: unknown) =>
   OWN[kind ?? '']?.(path, value) ?? thingCaption(kind ?? '', path, value, nameOf);
+known.caption = ownCaption; // formwrite.ts names a write by it, and cannot import it (a cycle at load)

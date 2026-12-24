@@ -120,8 +120,8 @@ test('an offer is headed by its item; its list adds by Add offer', async () => {
   );
 });
 
-// Breaks (F11.2, loka-hcnlh.132): Fields Remove writing with no Undo chip, a chip not naming the field
-// removed, or its Undo not putting back that write's journal id.
+// Breaks (F11.2, loka-hcnlh.132, .184.36): Fields Remove writing with no Undo chip, a chip not naming the field
+// removed as the sheet labels it, or its Undo not putting back that write's journal id.
 test('Remove gives one Undo named by the field; it puts back that write', async () => {
   const kept = new Map<string, string>();
   const getItem = (k: string) => kept.get(k) ?? null;
@@ -137,7 +137,7 @@ test('Remove gives one Undo named by the field; it puts back that write', async 
     );
   assert.deepEqual(await removed({ shop }, ['shop']), [cut(['shop'])]);
   const id = posts.length; // the api's journal id for that /change
-  assert.equal(chip()?.props.children.props.children, 'Undo shop');
+  assert.equal(chip()?.props.children.props.children, 'Undo Shop');
   chip().props.onPress();
   await settle();
   assert.deepEqual(posts.at(-1), { id });

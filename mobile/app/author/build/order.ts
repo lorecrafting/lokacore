@@ -38,6 +38,13 @@ export const asRule = (keys: string[]) => {
   const rest = keys.filter((k) => !read.includes(k));
   return [...read.filter((k) => k === 'when' || keys.includes(k)), ...rest];
 };
+/** A sentence's field is headed by its part of the rule; one named for what it decides (`opens_when`) keeps its name. */
+export const HEADED: Record<string, string> = {
+  on: 'When',
+  when: 'Only if',
+  policy: 'Only if',
+  steps: 'Then',
+};
 /** A rule's own fields' captions. */
 export const RULE: Record<string, string> = {
   once: 'Once',

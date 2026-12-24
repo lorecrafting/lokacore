@@ -74,7 +74,7 @@ beforeEach(() => {
   [source, own] = ['{"room":"hall"}', ['name', 'description']];
   give({
     game: {
-      view: () => ({ view: { entities } }) as never,
+      view: () => ({ view: { entities, actions: [], place: { description: {} } } }) as never,
       text: () => undefined,
       entityIds: () => ({
         [HEN]: 'e1',

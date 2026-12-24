@@ -129,7 +129,7 @@ export async function book(width: number) {
 
 /** The pane: what is open in it, else, beside the page, the place its tab names. */
 export const sheet = (p: Page) => p.getByRole('dialog').or(p.getByRole('region')).last();
-export const undo = (p: Page) => p.getByRole('button', { name: /^Undo\b/ }); // the chip names its write: 'Undo shop'
+export const undo = (p: Page) => p.getByRole('button', { name: /^Undo\b/ }); // the chip names its write: 'Undo Shop'
 /** Runs `write`, then waits for the Undo chip Build.tsx keeps to be its: the disk and the reply both
  * come before the gesture ends, and a press before then is not this write's (loka-hcnlh.113). */
 export async function chipped(p: Page, write: () => Promise<unknown>) {

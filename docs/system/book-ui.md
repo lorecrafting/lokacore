@@ -1176,7 +1176,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     audit F4.1; none for a room defined in an area bundle); its ways out, the cross above; what happens here (below); and
     `About this room`, shut until pressed: `Area: <area>`, opening the area's page; an `Area` field holding the room's area and
     `Move to area` (empty: the root); the fields used rarely (its other descriptions, darkness, sound, tags and the
-    like); the ghost rows of its other descriptions; `Fields`, its `def:` sheet; and the foot, `Referred to by` and `Delete <key>`.
+    like); `Fields`, its `def:` sheet; and the foot, `Referred to by` and `Delete <key>`.
     In Build the room page itself has the last two parts, what happens here and `About this room`, under `Add a person or item`,
     in the page's own scroll. Another room's own page opens from the Map's `Edit`, a list, a search or a link.
   - **What happens here** (`homes.tsx`, [`home.ts`](../../kernel/ts/play/home.ts); slice 7). Every rule, action, spawns,
@@ -1585,9 +1585,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   Looks: [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Ghost lines** (Build only; with room lines below, Build's exceptions to the
     [room page anatomy](#room-page-anatomy)). On the room page, after the title and before the
-    description, each person, item, description variant, detail action or way into a dialogue
+    description, each person, item, detail action or way into a dialogue
     that this room holds and the page does not show is one line: `<words> · <reason>`, the reason
-    `hidden until …`, `only when: …` (the condition in [the sentence](#author-mode-dev-only)'s words), `not here now`, `too dark to see` or `here, but not seen` for who is in the
+    `hidden until …`, `not here now`, `too dark to see` or `here, but not seen` for who is in the
     room as the game stands, or
     `not offered now`. They sit under the fixed title (the seam's only room-level anchor), each cut to one line, the
     words giving way before the reason; a link in the words shows as its own word. Two or more people who are not here
@@ -1626,9 +1626,11 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     nit (loka-hcnlh.169). A press opens that thing's line's field in
     place, as on any Build line; an unwritten one reads as Build's other unwritten lines (never
     `~`). Leaving Build removes them.
-  - **Other descriptions.** Under `About this room` of the page's own room, each other description not in force is a row,
-    `<words> · <reason>`, wrapping whole so the reason is never cut; it opens no sheet.
-  - **Preview as…** A variant's row carries only `Preview as`. A press redraws the room's words with that variant's
+  - **Other descriptions** (loka-hcnlh.184.34). In the foot of the page's own room, under `Add a person or item`, so they scroll with the page and
+    are never pinned with the title. Two or more not in force are one line, `N other descriptions`, which opens to each one's; one alone is
+    drawn at once. Each has its words, cut to one line, whose press opens the room's own page; under them its reason, `only when: …` (the
+    condition in [the sentence](#author-mode-dev-only)'s words), never cut, whose press opens *why*; and `Preview as` beside them.
+  - **Preview as…** A press redraws the room's words with that variant's
     words, writing nothing, and the strip shows a chip, `Previewing: <reason> · Exit`, whose press
     ends it. A same-room act does not end it, nor do the clock's pulses. Any write, a hear (a live
     message), the Build toggle, a tap on a line, a new room, new words in force or a new game end
