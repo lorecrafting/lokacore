@@ -10,6 +10,7 @@ of closed work are deleted once their lesson is folded, and linked by permalink
 Reviews before R2 live in the [legacy repository](https://github.com/lorecrafting/lokacore-v2-legacy)
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
+- [loka-hcnlh.184.13: actions, spells, skills and statuses, independent review](2026-12-23-spells-page-review.md): **CHANGES REQUIRED**
 - [loka-hcnlh.184.15: a spawn's page, independent review](2026-12-23-spawns-page-review.md): **APPROVE WITH NOTES**
 - [loka-hcnlh.184.9: a quest's own page, independent review](2026-12-23-quest-page-review.md): **APPROVE**
 - [loka-hcnlh.184.10: the Project panel as one list and one search, independent review](2026-12-23-project-panel-10-review.md): **APPROVE**
