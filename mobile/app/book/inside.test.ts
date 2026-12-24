@@ -182,6 +182,8 @@ test('the first page is the item Build was on, while it can be read and nothing 
     assert.deepEqual(firstPages(s), []);
     authorSeam.reopen = () => sack;
     assert.deepEqual(firstPages(s), [{ kind: 'thing', id: sack }]);
+    const title = { ...s, view: { ...s.view, chapter: {} as never } };
+    assert.deepEqual(firstPages(title), [{ kind: 'chapter' }], "the game's own comes first");
     authorSeam.reopen = () => 'gone';
     assert.deepEqual(firstPages(s), []);
   } finally {

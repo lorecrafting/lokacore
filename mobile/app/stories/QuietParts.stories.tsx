@@ -38,7 +38,9 @@ export default meta;
 export const All: StoryObj<typeof meta> = {
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.queryByRole('button', { name: '60' })).toBeNull(); // read, before it is edited
-    await userEvent.click(canvas.getByRole('button', { name: 'Edit what it is' }));
+    const pencil = canvas.getByRole('button', { name: 'Edit what it is' });
+    await userEvent.click(pencil);
+    await expect(pencil).toHaveAttribute('aria-expanded', 'true');
     await userEvent.click(canvas.getByRole('button', { name: '60' }));
     await expect(canvas.getByRole('button', { name: '60' })).toHaveAttribute('aria-expanded', 'true'); // prettier-ignore
   },

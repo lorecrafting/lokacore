@@ -76,11 +76,17 @@ function saying(f: Form, { file, whole: d, place }: Page) {
     ...(place?.name ? [WORDS.starts(place.kind), value(place.name, where), '.'] : []),
     ...(place && !place.name ? [WORDS.unplaced, value(WORDS.yet, where), '.'] : []),
   ];
-  return quiet.line(WORDS.said, editing, () => openOnly(editing ? undefined : whole), [
-    quiet.sentence(pieces, editing),
-    now && quiet.picker(deep(f, now, half(f.doc, now) ? 'open' : undefined)),
-    place && opened.has(where) && quiet.picker(place.body()),
-  ]);
+  const any = pieces.some((p) => typeof p !== 'string'); // none: a spawned one, all of it its parent's
+  return quiet.line(
+    WORDS.said,
+    editing,
+    any ? () => openOnly(editing ? undefined : whole) : undefined,
+    [
+      quiet.sentence(pieces, editing),
+      now && quiet.picker(deep(f, now, half(f.doc, now) ? 'open' : undefined)),
+      place && opened.has(where) && quiet.picker(place.body()),
+    ],
+  );
 }
 export function itemPage(page: Page): ReactNode {
   const { file, whole, adds, rest, there } = page;

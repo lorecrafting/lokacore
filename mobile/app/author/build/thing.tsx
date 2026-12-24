@@ -116,8 +116,6 @@ const setPart = (id: string, part: string) =>
   globalThis.sessionStorage?.setItem(KEPT, `${id}:${part}`);
 /** Opens the own page of `id` (`npc:<key>`) at `part`; '' with every part shut, its Adds in view. */
 export const ownPage = (id: string, part: string) => {
-  const [kind, key] = id.split(':') as [Kind, string];
-  if (kind === 'item' && part && part !== PLACED) opened.add(restKey(fileAt(kind, key) ?? ''));
   setPart(id, part);
   ask(`${id}:${part}`);
   known.open(id);

@@ -1247,7 +1247,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     then a sentence for each thing it is (`Food. Eating it restores 5 mv.` `It weighs 200 g.`) and where it starts, then two folds, shut until pressed:
     `＋ Add to it` (the Add below) and `Everything else` (the part lines below, `Fields`, Delete). A pencil in the margin, always there and faint, stands beside the words and
     beside the sentences. The words' pencil turns them into the `Name` and `Description` fields, which stand open by themselves while either is unwritten. The sentences'
-    pencil marks each value its own file writes; a press on one opens its field below, one at a time. What a parent gives it is said and not marked.
+    pencil marks each value its own file writes; a press on one opens its field below, one at a time. What a parent gives it is said and not marked,
+    but for where it starts: a press there gives it a place of its own.
     The page is the same in the pane, open in the room, and at the end of the game's own page of the item while playing, which already says its words and what the player can do.
     A write there reloads the game back to that page, once; `Leave`, a start over or a jump opens on the room.
   - **An item's parts** (`item.tsx`, `parts.ts`, `captions.ts`; slice 11). Every field an item can have is in one part, named in plain words. A

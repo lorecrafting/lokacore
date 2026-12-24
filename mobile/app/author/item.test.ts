@@ -227,7 +227,20 @@ test('an item reads as what it is; the pencil makes each value one to change, on
   assert.equal(blank.fields().length, 2, 'unwritten words stand to be written');
 });
 
-// Breaks: every item of the sample world not said whole: a value missing or a key shown as an object (`…`, `[object`).
+// Breaks: a spawned item said to be placed nowhere, or a pencil on it that marks nothing.
+test('a spawned item says no place, and with nothing its own has no pencil', async () => {
+  const p = await page({ spawn_template: true, mass_grams: 40 });
+  opened.clear();
+  assert.ok(p.said().includes('It weighs 40 g.') && !/It (starts|is not placed)/.test(p.said()));
+  source = { extends: 'box' };
+  const child = await page({}, { spawn_template: true, mass_grams: 40 });
+  opened.clear();
+  assert.ok(child.said().includes('It weighs 40 g.'));
+  assert.ok(!child.labels().includes('✎'), child.labels().join());
+});
+
+// Breaks: every item of the sample world not said whole: a value missing or a key shown as an object (`…`, `[object`); or a
+// number that a press opens at another's field.
 test('every item of the sample world is said', () => {
   const root = new URL('../../../cartridges/toolbox_showcase/', import.meta.url);
   const files = globSync('**/items/*.json', { cwd: root });
@@ -235,6 +248,10 @@ test('every item of the sample world is said', () => {
   const said = files.map((f) => {
     const d = JSON.parse(readFileSync(new URL(f, root), 'utf8'));
     const all = itemSaid(d, (_, v) => String((v as any)?.key ?? v)).flatMap((s) => s.said);
+    for (const x of all) {
+      const at = typeof x === 'string' ? undefined : x.path.reduce((v, k) => v[k], d);
+      if (typeof at === 'number' && x.path.at(-1) !== 'rate') assert.equal(x.text, String(at), f);
+    }
     return [f, all.map((x) => (typeof x === 'string' ? x : x.text)).join('')];
   });
   assert.deepEqual(said.filter(([, s]) => !s || /…|undefined|\[object/.test(s)), []); // prettier-ignore
