@@ -1,4 +1,3 @@
-// size: allow 310, a person's parts end their own page here until the quiet page of people (loka-mgcff.3)
 // People and things open in place (docs/system/book-ui.md, The quiet page): the pencil beside each sentence that names some,
 // and under it what the room says of each and, of the one that is open, its name, its look and a line for each part. Under
 // the list, one line for the rest (behind.tsx). One stands open (one.ts).
@@ -7,7 +6,7 @@ import { Text, View } from 'react-native';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink, standing } from './build.ts';
 import { cap, things } from '../../book/model.ts';
-import { given, roomLine, said } from './given.ts';
+import { given, madeOf, roomLine, said } from './given.ts';
 import { opened as opened$ } from './formwrite.ts';
 import { ownLine } from './field.tsx';
 import { behind } from './behind.tsx';
@@ -42,24 +41,9 @@ const WORDS = {
   notYet: (key: string) => `${key} is not in the game yet: see Checks.`,
 };
 
-/** The definition a spawn made entity `id` from, by its name's text key; none when two would do. */
-function spawnedAs(id: string) {
-  const { npcs, items } = (given?.canon() ?? {}) as Record<
-    string,
-    Record<string, { name?: string }>
-  >;
-  const name = given?.game.view().view?.entities.find((e) => e.id === id)?.name;
-  const made = Object.entries({ ...npcs, ...items }).filter(
-    ([r, d]) => d.name === name && !(r in given!.game.entityIds()),
-  );
-  return name && made.length === 1 ? made[0][0] : undefined;
-}
-
 /** What entity `id` is, `npc:<key>` or `item:<key>`; none for what no file here defines (another player). */
 function madeFrom(id: string) {
-  const ids = given?.game.entityIds() ?? {};
-  const ref = Object.keys(ids).find((r) => ids[r] === id) ?? spawnedAs(id);
-  const [, kind, key] = /:(npc|item)\/(\w+)$/.exec(ref ?? '') ?? [];
+  const [, kind, key] = /:(npc|item)\/(\w+)$/.exec(madeOf(id)) ?? [];
   return kind && compiledOf(kind as Kind, key!) ? `${kind}:${key}` : undefined;
 }
 

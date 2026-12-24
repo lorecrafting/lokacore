@@ -6,9 +6,9 @@
 // module (author/seam.test.ts looks for its `Unwritten: ` hint).
 import { type ComponentProps, type ReactNode } from 'react';
 import { Text, TextInput } from 'react-native';
-import { plain } from '../../book/model.ts';
 import { ungapped } from '../../book/Text.tsx';
 import { type } from '../../book/tokens.ts';
+import { NAMED } from '../../../packages/game-view/line_words.ts';
 import type { api } from './page.ts';
 import { asSaved, noFieldNote, paragraphed, saving, unwritten, PEN } from '../prose_rules.ts';
 import { ink } from './build.ts';
@@ -106,7 +106,7 @@ export function ownLine(r: { key: string; words: string }, style: object) {
   const h = hooks;
   if (!h) return null;
   h.said.set(r.key, r.words); // edit's words
-  const shown = plain(r.words);
+  const shown = r.words.replace(NAMED, '$1'); // as the page draws it
   const own = editable(h, { style, children: shown }, r.key, shown, unwritten(r.words));
   return (
     <Text key={`room ${r.key}`} {...own}>

@@ -2,7 +2,7 @@
 // field.tsx's room lines. Apart from seeas.tsx so field.tsx reads it without the sheets seeas.tsx draws.
 import type { GameView } from '../../../packages/game-view/session.ts';
 import type { Cartridge } from '../../../../kernel/ts/play/ghosts.ts';
-import type { DefinitionRef, World } from '../../../../kernel/ts/play/now.ts';
+import { refString, type DefinitionRef, type World } from '../../../../kernel/ts/play/now.ts';
 import type { Cheat } from '../cheat.ts';
 import type { Obj } from './formwrite.ts';
 import { overlay } from '../live.ts';
@@ -30,9 +30,15 @@ export const learnedBy = (ref: string) => {
 /** A key's words as the Book draws them: a live edit's, else the game's. */
 export const said = (key: string) => overlay[key] ?? given?.game.text(key) ?? key;
 
+/** The reference of what entity `id` is made from, a spawned one's too; '' for what no file defines. */
+export function madeOf(id: string) {
+  const made = given?.game.world?.().state.created?.[id]?.definition;
+  if (made) return refString(made);
+  return Object.entries(given?.game.entityIds() ?? {}).find(([, of]) => of === id)?.[0] ?? '';
+}
 /** The room line of entity `id`, its key and words; none for one the files give none. */
 export function roomLine(id: string) {
-  const ref = Object.entries(given?.game.entityIds() ?? {}).find(([, of]) => of === id)?.[0] ?? '';
+  const ref = madeOf(id);
   const c = given?.canon() as
     { [k in 'npcs' | 'items']?: Record<string, { room_line?: string }> } | undefined;
   const key = (c?.npcs?.[ref] ?? c?.items?.[ref])?.room_line;

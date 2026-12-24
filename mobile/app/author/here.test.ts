@@ -55,6 +55,13 @@ let opens: string[] = [];
 let refuse = false;
 let read: Set<string>; // the files whose words are read
 let source = ''; // each file's bytes
+/** The world holds `e9`, which a spawn made from `key`; none: no world, as most cases here have none. */
+const spawned = (kind?: string, key?: string) => {
+  const definition = { cartridge_id: 's', cartridge_version: '1', kind, key };
+  (store.given!.game as { world?: unknown }).world = kind
+    ? () => ({ state: { created: { e9: { definition } } } })
+    : undefined;
+};
 let entities: { id: string; name: string }[] = []; // who the page shows
 let own: string[]; // the fields a file writes itself
 const settle = () => new Promise((r) => setTimeout(r, 5));
@@ -239,9 +246,11 @@ test("the game's own page of an item says what it is, and a reload comes back to
   const items = canon.items as Record<string, object>;
   items['s@1:item/mug'] = { key: 'mug', name: 'item.mug.short', spawn_template: true };
   entities = [{ id: 'e9', name: 'item.mug.short' }];
+  spawned('item', 'mug');
   onItsPage('e9');
   assert.equal(wasOn(), 'e9', 'a spawned one, which the story lists no id for');
   delete items['s@1:item/mug'];
+  spawned();
   entities = [];
 });
 
@@ -412,21 +421,22 @@ test("an area bundle's person leads to the file that holds her", () => {
   assert.deepEqual(opens, ['def:areas/yard.json', 'def:areas/yard.json']);
 });
 
-// Breaks: a spawned creature, whose id the story does not list, left with no pencil; or one of two that share a
-// name given the other's file.
-test('a spawned one has the pencil of what it was made from, when its name tells', () => {
+// Breaks: a spawned creature, whose id the story does not list, left with no pencil, or given the file of another of its
+// name (the showcase has four goblins).
+test('a spawned one has the pencil of what it was made from', () => {
   const RAT = 's@1:npc/rat';
   entities = [{ id: 'e9', name: 'npc.rat.short' }];
   const npcs = canon.npcs as Record<string, object>;
   try {
     npcs[RAT] = { key: 'rat', name: 'npc.rat.short', spawn_template: true };
-    pencil('e9');
-    assert.equal(kept.get(OPEN), 'hall:npc:rat');
     npcs['s@1:npc/big_rat'] = { key: 'big_rat', name: 'npc.rat.short', spawn_template: true };
-    assert.equal(beside(['e9']), undefined);
+    spawned('npc', 'big_rat');
+    pencil('e9');
+    assert.equal(kept.get(OPEN), 'hall:npc:big_rat');
   } finally {
     delete npcs[RAT];
     delete npcs['s@1:npc/big_rat'];
+    spawned();
     entities = [];
   }
 });
