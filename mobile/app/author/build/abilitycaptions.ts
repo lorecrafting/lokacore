@@ -64,7 +64,7 @@ const IN_ACTION: [RegExp, string][] = [
   [/\.participants\.\w+\.npc$/, 'Person'],
   [/\.participants\.\w+\.item$/, 'Item'],
   [/\.participants\.\w+\.role$/, 'Kind'],
-  [/^outcomes\.\w+\.cues$/, 'Noticed from rooms nearby'],
+  [/^outcomes\.\w+\.cues$/, 'What people there can notice'],
   [/^craft\.\w+\.(to|from)\.in$/, 'Kind of place'],
   [/^craft\.\w+\.(to|from)\.room$/, 'Room'],
   [/^craft\.\w+\.(to|from)\.npc$/, 'Person'],

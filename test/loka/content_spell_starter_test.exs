@@ -22,17 +22,18 @@ defmodule Loka.ContentSpellStarterTest do
     assert %{"value_type" => %{"default" => false}, "scopes" => ["player"]} = fact
   end
 
-  # Breaks (review of slice 13): two spells cast by one word, which the compile refuses once both are written; or a
-  # rerun of a spell taken for another.
+  # Breaks (review of slice 13): two spells cast by one word, which the compile refuses once both are written; one
+  # in the file of an area named as the word too; or a rerun of a spell taken for another.
   test "a word another spell is cast by is refused, whatever its key and wherever it is", %{
     tmp_dir: tmp
   } do
     for {file, wrap} <- [
           {"actions/old.json", & &1},
           {"areas/fen/actions/far.json", & &1},
-          {"areas/fen.json", &%{"actions" => %{"old" => &1}}}
+          {"areas/fen.json", &%{"actions" => %{"old" => &1}}},
+          {"areas/lux.json", &%{"actions" => %{"old" => &1}}}
         ] do
-      dir = Path.join(tmp, Path.basename(file, ".json"))
+      dir = Path.join(tmp, Path.basename(file, ".json") <> "_world")
       assert {:ok, _} = Starters.write(dir, "cartridge", dir)
       path = Path.join(dir, file)
       File.mkdir_p!(Path.dirname(path))

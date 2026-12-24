@@ -276,7 +276,8 @@ function body(file: string) {
   const g = load(file);
   if (!g) return refusal();
   const doc = g.doc as Obj;
-  const at = { ...atOf(file, g), ...(READS[g.kind] && { words: textWords }) }; // their words, not a text key
+  const kept = READS[g.kind] || g.kind === 'areas'; // an area's one file has things of every kind in it
+  const at = { ...atOf(file, g), ...(kept && { words: textWords }) }; // their words, not a text key
   const scene = g.kind === 'scenes' && cutscene(at, g.root, doc, file); // its story first (cutscene.tsx)
   const key = file.replace(/^.*\//, '').replace(/\.\w+$/, '');
   const drop = !rootFile(file) && foot(key, file, `def:${file}`, referrers(file));
