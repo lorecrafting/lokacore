@@ -26,10 +26,9 @@ export const byUse = (keys: string[], own: object, mechanics: string[]) =>
     .sort((a, b) => a[0] - b[0])
     .map(([, k]) => k);
 
-const SPAWN = 'npc home area cap day_target night_target night_start night_end replacement_delay wander_interval'; // prettier-ignore
-/** A spawn's fields: who, where, how many and when, then the rest as the file has them. */
-export const asSpawn = (keys: string[]) => {
-  const first = SPAWN.split(' ').filter((k) => keys.includes(k));
+/** A definition's fields in its kind's own order `reads`, then the rest as the file has them. */
+export const asRead = (reads: string, keys: string[]) => {
+  const first = reads.split(' ').filter((k) => keys.includes(k));
   return [...first, ...keys.filter((k) => !first.includes(k))];
 };
 
@@ -108,7 +107,9 @@ export const caption = (path: Step[], value?: unknown) =>
       : (typeof path.at(-1) === 'number' && head(value)) || String(path.at(-1));
 // lists whose field names no one thing
 const ONE: Record<string, string> = {
-  ...{ applies: 'status', affects: 'bonus', immune: 'immunity' },
+  ...{ applies: 'status', affects: 'bonus', immune: 'immunity', aliases: 'word' },
+  ...{ modifies: 'attribute', ticks: 'pool', blocks: 'action', allows: 'action', growth: 'level' },
+  ...{ ranks: 'level name', costs: 'cost' },
   ...{ name_variants: 'other name', description_variants: 'other description' },
   room_line_variants: 'other line in the room',
 };

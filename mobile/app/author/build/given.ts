@@ -2,8 +2,9 @@
 // field.tsx's room lines. Apart from seeas.tsx so field.tsx reads it without the sheets seeas.tsx draws.
 import type { GameView } from '../../../packages/game-view/session.ts';
 import type { Cartridge } from '../../../../kernel/ts/play/ghosts.ts';
-import type { World } from '../../../../kernel/ts/play/now.ts';
+import type { DefinitionRef, World } from '../../../../kernel/ts/play/now.ts';
 import type { Cheat } from '../cheat.ts';
+import type { Obj } from './formwrite.ts';
 import { overlay } from '../live.ts';
 
 /** The game and compiled cartridge a ghost reads; panel.tsx hands them in per game. */
@@ -21,6 +22,11 @@ export type Game = {
 };
 export let given: Game | undefined;
 export const give = (game: Game) => void (given = game);
+/** The fact that says spell `ref` is learned; none for any other thing. */
+export const learnedBy = (ref: string) => {
+  const c = given?.canon?.() as { scripted_actions?: Record<string, Obj> } | undefined;
+  return (c?.scripted_actions?.[ref]?.target as { learned?: DefinitionRef } | undefined)?.learned;
+};
 /** A key's words as the Book draws them: a live edit's, else the game's. */
 export const said = (key: string) => overlay[key] ?? given?.game.text(key) ?? key;
 

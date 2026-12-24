@@ -1,4 +1,4 @@
-# size: allow 355, the area folder lookups (a room or starter file in any areas/<area>/), --extends and a cutscene's .cut join the starter writer
+# size: allow 370, a spell named by its word, the area folder lookups (a room or starter file in any areas/<area>/), --extends and a cutscene's .cut join the starter writer
 defmodule Loka.Content.Starters do
   @moduledoc """
   `bin/loka new <kind> <name>`: writes a compiling starter for one source kind with every line a
@@ -103,15 +103,27 @@ defmodule Loka.Content.Starters do
   defp own(dir, kind, name, nil), do: home(dir, "#{dir_of(kind)}/#{name}.json")
   defp own(_, kind, name, area), do: "areas/#{area}/#{dir_of(kind)}/#{name}.json"
 
-  # A cutscene is a `scenes/` file; `scene` would name the writer's `.scene` format.
+  # A cutscene is a `scenes/` file; `scene` would name the writer's `.scene` format. A spell is an action.
   defp dir_of("cutscene"), do: "scenes"
+  defp dir_of("spell"), do: "actions"
   defp dir_of(kind), do: kind
 
   @doc "The kinds `write/4` knows, sorted (the guide's coverage table lists each)."
   def kinds, do: ["cartridge" | Map.keys(Templates.kinds())] |> Enum.sort()
 
+  # A spell's name is the word its caster types.
+  def valid_name(name, kind \\ nil)
+
+  def valid_name(name, "spell") do
+    if name =~ ~r/^[a-z]{1,32}$/,
+      do: :ok,
+      else:
+        {:error,
+         "a spell's name is its word: lowercase letters, 32 at most (got #{inspect(name)})"}
+  end
+
   # A text key may be dotted (`service.unaffordable`); every other name is a file or map key.
-  def valid_name(name, kind \\ nil) do
+  def valid_name(name, kind) do
     pattern = if kind == "text", do: ~r/^[a-z][a-z0-9_.]{0,63}$/, else: ~r/^[a-z][a-z0-9_]{0,63}$/
 
     # A template derives longer keys and text paths from the name; 32 leaves them all under theirs.

@@ -288,9 +288,12 @@ test('each gesture writes the exact value at the exact path', async () => {
   });
   sent();
   const tick = within(s, ['tick_every']);
-  assert.ok(tick.some((x) => words(x) === 'tick_every' && !x.props?.onPress)); // its name
+  assert.ok(
+    tick.some((x) => words(x) === 'Takes effect every (seconds of game time)' && !x.props?.onPress),
+  ); // its name
   assert.ok(tick.some((x) => x.props?.accessibilityLabel === 'tick_every')); // its input
-  assert.ok(within(s, ['duration']).some((x) => words(x) === 'permanent')); // a required constant
+  assert.ok(within(s, ['duration']).some((x) => words(x) === 'Until cured')); // a required constant, said once
+  assert.ok(!within(s, ['duration']).some((x) => words(x) === 'permanent'));
   assert.equal(words(button(s, WORDS.off)), WORDS.off);
   assert.equal(
     words(s.shown().find((x) => x.key === `remove ${s.file}:["resource"]`)),
@@ -306,10 +309,8 @@ test('each gesture writes the exact value at the exact path', async () => {
   files.set('resources.json', { resources: { gold: {} } });
   (load(), await settle(), s.shown(), await settle()); // the sheet reads it again
   assert.deepEqual(await typeIn(s, ['resource'], 'gold'), [{ path: ['resource'], value: 'gold' }]);
-  await edit(s, ['narration'], () => {}); // unfolded
-  assert.deepEqual(await typeIn(s, ['narration', 'applied'], 'k.b'), [
-    { path: ['narration', 'applied'], value: 'k.b' },
-  ]);
+  // stands open; words kept under a text key are written there, the key left as it is
+  assert.deepEqual(await typeIn(s, ['narration', 'applied'], 'b'), [{ path: ['k.a'], value: 'b' }]);
   await s.press(`on ${s.file}:["fear"]`);
   await s.press(`remove ${s.file}:["fear"]`);
   assert.deepEqual(sent(), [

@@ -28,6 +28,7 @@ const WORDS = {
   recent: 'Recent changes',
   held: (name: string, n: number) => `${name} · ${n}`,
   new: (kind: string) => `New ${kind}`,
+  typed: (k: Kind) => (k.dir === 'spell' ? 'the word that casts it' : `${k.one} name`),
   more: (n: number) => `Show ${Math.min(n, PAGE)} more`,
   nowhere: 'In no area',
   page: (area: string) => `About ${area}`,
@@ -119,11 +120,12 @@ const maker = (k: Kind) => [
   NAMED.includes(k.dir) ? (
     <TextInput
       key={`name ${k.dir}`}
-      accessibilityLabel={`${k.one} name`}
-      placeholder={`${k.one} name`}
+      accessibilityLabel={WORDS.typed(k)}
+      placeholder={WORDS.typed(k)}
+      autoCapitalize="none"
       defaultValue={names.get(k.dir)}
       onChangeText={(v) => void names.set(k.dir, v)}
-      style={{ ...inRow, width: 3 * size.touch, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
+      style={{ ...inRow, width: (k.dir === 'spell' ? 5 : 3) * size.touch, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
     />
   ) : null,
   act(WORDS.new(k.one), () => void made(k.dir), undefined, `new ${k.dir}`),

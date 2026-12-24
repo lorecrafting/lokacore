@@ -1,8 +1,25 @@
 defmodule Loka.Content.Starters.World do
   @moduledoc false
-  # The starters that bundle several files: a transport pair and a population with the combat,
-  # death and calendar settings the engine requires of it (Templates.kinds lists them).
+  # The starters that bundle several files: a spell with its fact, a transport pair and a population with the
+  # combat, death and calendar settings the engine requires of it (Templates.kinds lists them).
   import Loka.Content.Starters.Parts
+
+  # An action cast by its word (the name itself), and the facts that say it is learned and was cast
+  # (an action needs a step: the author puts what it does in its place).
+  def spell(word, _) do
+    cast = %{"op" => "fact.assign", "fact" => "#{word}_cast", "value" => true}
+
+    %{
+      "facts.json" => %{"facts" => %{"#{word}_known" => fact(), "#{word}_cast" => fact()}},
+      "actions/#{word}.json" => %{
+        "name" => p(),
+        "aliases" => [word],
+        "target" => %{"kind" => "spell", "word" => word, "learned" => "#{word}_known"},
+        "priority" => 0,
+        "outcomes" => %{"success" => %{"steps" => [cast], "narration" => %{"actor" => p()}}}
+      }
+    }
+  end
 
   # A pair of routes between the first room and a new far room, each behind a detail.
   def transport(name, c) do

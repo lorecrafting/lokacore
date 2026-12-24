@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 import { KINDS } from '../../../../kernel/ts/play/kinds.ts';
 import { space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
+import { learnedBy } from './given.ts';
 import { refOf } from './refs.ts';
 import { known } from './known.ts';
 import { inRow } from './roomedit.tsx';
@@ -43,7 +44,7 @@ export function inspected(
     <>
       <Text style={dim}>
         {[
-          ONE.get(kind) ?? kind.replaceAll('_', ' '),
+          ONE.get(learnedBy(ref) ? 'spell' : kind) ?? kind.replaceAll('_', ' '),
           todo && WORDS.todo(todo),
           problems && WORDS.problems(problems),
         ]

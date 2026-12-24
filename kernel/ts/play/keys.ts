@@ -20,11 +20,11 @@ export function freeKey(
   return `${base}_${n}`;
 }
 
-const NODE: Record<string, string> = { cutscene: 'scene', areas: 'room' };
+const NODE: Record<string, string> = { cutscene: 'scene', areas: 'room', spell: 'action' };
 /** The graph kind a starter compiles to (`rooms` → `room`, `statuses` → `status`, `cutscene` → `scene`). */
 export const nodeOf = (kind: string) => NODE[kind] ?? kind.replace(/(us)es$|s$/, '$1');
-/** Kinds no graph node holds the keys of: a reused key would merge silently, so the author names it. */
-export const NAMED = ['text', 'behaviours'];
+/** Kinds the author names: no graph node holds the first two's keys (a reused one would merge silently), and a spell's is its word. */
+export const NAMED = ['text', 'behaviours', 'spell'];
 
 /** A dropped template's child key, `<template>_<n>`, free among the nodes of the template's kind. */
 export const childKey = (

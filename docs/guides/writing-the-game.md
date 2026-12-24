@@ -414,6 +414,7 @@ when you run `mix loka.compile` by hand.
 | `scene` | [`identity_sampler`](../../cartridges/identity_sampler/scenes/stranger_talk.scene) | an NPC, file or bundled: `bin/loka new scene <npc> <key>` writes `scenes/<key>.scene`, in the NPC's area folder when it has one (one line, one `- ~` choice and its reply) and refuses over an existing one |
 | `services` | [`durability_sampler`](../../cartridges/durability_sampler/) | an NPC and a resource (the currency); also writes the `use_service` action and the service text keys |
 | `skills` | [`damage_sampler`](../../cartridges/damage_sampler/) | nothing |
+| `spell` | [`spells_sampler`](../../cartridges/spells_sampler/) | nothing; its name is the word the player types, letters alone. An action in `actions/`, with its own facts: it works once a step sets `<word>_known`, and casting it sets `<word>_cast` until you give it another step |
 | `statuses` | [`pen_sampler`](../../cartridges/pen_sampler/) | a resource |
 | `structures` | [`craft_sampler`](../../cartridges/craft_sampler/) | nothing |
 | `text` | [`speech_sampler`](../../cartridges/speech_sampler/) | nothing: `text.json` key `<name>` |

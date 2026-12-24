@@ -194,6 +194,8 @@ export async function create(
       ? named.trim()
       : freeKey(kind.replace(/(us)es$|s$/, '$1'), nodeOf(kind), nodes, templates);
   if (!name) return '';
+  if (kind === 'spell' && !/^[a-z]{1,32}$/.test(name))
+    no('a spell is cast by one word: letters a to z, 32 at most');
   const { ok, told } = await io.post('new', { kind, name, ...(room && { from: room }) });
   if (!ok) no(said(told));
   const made = (told as { files: string[] }).files.some((f) => f !== 'cartridge.json'); // not a capability merge

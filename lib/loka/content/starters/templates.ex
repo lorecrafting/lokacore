@@ -6,7 +6,7 @@ defmodule Loka.Content.Starters.Templates do
   import Loka.Content.Starters.Parts
   alias Loka.Content.Starters.World
 
-  @names ~w(actions areas attributes barriers behaviours bleeds cutscene dialogues emotes facts items layout liquids npcs outline populations quests reactions replenish resources rooms services skills statuses structures text topics transports)
+  @names ~w(actions areas attributes barriers behaviours bleeds cutscene dialogues emotes facts items layout liquids npcs outline populations quests reactions replenish resources rooms services skills spell statuses structures text topics transports)
   @doc "kind => {capabilities it needs, kinds whose first key it references, name, context -> files}"
   def kinds, do: Map.new(@names, &{&1, kind(&1)})
 
@@ -23,7 +23,12 @@ defmodule Loka.Content.Starters.Templates do
   defp kind("facts"), do: {~w(fact), [], single("facts", fact())}
   defp kind("items"), do: {~w(containment), ~w(entry), &item/2}
   defp kind("layout"), do: {~w(knowledge), ~w(entry), &layout/2}
-  defp kind("liquids"), do: {~w(liquid food), [], &liquid/2}
+
+  defp kind("liquids") do
+    liquid = %{"name" => p(), "unit_label" => p(), "grams_per_unit" => 10, "drink_amount" => 1}
+    {~w(liquid food), [], file("liquids", liquid)}
+  end
+
   defp kind("npcs"), do: {~w(containment), ~w(entry), &npc/2}
   # one outline per cartridge: its beats are added in the Story list, so the name is unused
   defp kind("outline"),
@@ -43,10 +48,11 @@ defmodule Loka.Content.Starters.Templates do
   defp kind("skills"),
     do: {~w(skill fact policy), [], file("skills", %{"name" => p(), "requirement" => p()})}
 
+  defp kind("spell"), do: {~w(scripted_action narration fact), [], &World.spell/2}
   defp kind("statuses"), do: {~w(status death), ~w(resources), &status/2}
 
   defp kind("structures"),
-    do: {~w(construction), [], file("structures", room() |> Map.delete("exits"))}
+    do: {~w(construction), [], file("structures", Map.delete(room(), "exits"))}
 
   defp kind("text"), do: {[], [], fn name, _ -> %{"text.json" => %{name => "~"}} end}
   defp kind("topics"), do: {~w(topic fact), [], &topic/2}
@@ -111,16 +117,6 @@ defmodule Loka.Content.Starters.Templates do
 
   defp npc(name, c),
     do: %{"npcs/#{name}.json" => Map.put(thing(name), "room", c["entry"])}
-
-  defp liquid(name, _),
-    do: %{
-      "liquids/#{name}.json" => %{
-        "name" => p(),
-        "unit_label" => p(),
-        "grams_per_unit" => 10,
-        "drink_amount" => 1
-      }
-    }
 
   # Its own fact: a topic's fact is unique to it.
   defp topic(name, _),

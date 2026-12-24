@@ -102,6 +102,12 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   area`, `A story point is reached`, `A quest ends`, `They do an action`, `They sleep in a paid bed`; `Page N`, `Add a page`, `Add a page after`, `Join with the next`,
   `An empty line starts a new page.`, `Preview`, `Stop preview`, `Then`, `Look`, `Facts it sets`, `Story point it reaches`, `Ending`. Never `modal`, `trigger`, `narrate`, `await_ack`
   or `on_end` to the author, but under `Advanced`. A sheet's head names its kind as Project does. Rule: [Book UI, a cutscene's own sheet](../system/book-ui.md#author-mode-dev-only).
+- `abilitycaptions.ts`, `ability.tsx`, `rules.tsx` (loka-hcnlh.184.13): an action's, a spell's, a skill's and a status's fields. `Kind of action`: `On a thing in a
+  room`, `With an item`, `A spell, by its word`; `Spoken word`, `Fact that says it is learned`, `Cost`, `Test`, `What happens` (`When it works`, `When the test fails`),
+  `Then`, `What the player reads`, `Makes something`. A skill's `Can be learned if`, `Works only if`, `Level 2: after 5 uses`, `Name of each level`. A status's `Lasts` (`A
+  time`, `Until cured`), `Takes effect every`, `Pool it changes`, `Changes attributes`, `Actions it stops`, `Senses`, `Hides them`, `Messages`. The links `Learned from`,
+  `Given by`, `Cured by`; the presses `Learn it in the playtest`, `Apply to player`. `New spell` takes `the word that casts it`. Never `outcomes`, `narration`,
+  `policy`, `tick_every`, `modifies` or `perception` to the author. Rule: [Book UI, a spell's, a skill's and a status's page](../system/book-ui.md#author-mode-dev-only).
 - `itemcaptions.ts`, `item.tsx`, `parts.ts` (loka-hcnlh.184.11): an item's parts, `Equipment`, `Weapon`, `Food`, `Light`, `Holds liquid`, `Container`, `Readable`,
   `Bandage`, `Taking and giving`, `Sounds and smells`, `Other text`, `Weight and tags`, and their fields (`Worn on`, `Bonuses while worn`, `Most items`, `Lid`, `Statuses it
   gives`, `Cannot be given away`). A list's own `Add status`, `Add bonus`, `Add immunity`. Never `slot`, `edible`, `vessel`, `fuel`, `affects`,

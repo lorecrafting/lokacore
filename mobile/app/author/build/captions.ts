@@ -1,6 +1,7 @@
 // The captions of a quest's, a person's, an item's and a spawn's fields, in plain words (docs/design/builder-words.md): their own pages, their
 // Fields sheets and every Add name a field alike. A field with none shows its schema name and description.
 import { plain } from '../../../../kernel/ts/play/card.ts';
+import { abilityCaption, percent } from './abilitycaptions.ts';
 import type { Obj, Step } from './formwrite.ts';
 import { ANY, ATTACK, HELD, ITEM, SCENE } from './itemcaptions.ts';
 import { say, told } from '../../../../kernel/ts/play/say.ts';
@@ -200,10 +201,7 @@ function personCaption(path: Step[], value?: unknown) {
     if (KEYS[at]) return nameOf(KEYS[at], value);
     return plain(value) ? entry[at]?.(value) : undefined;
   }
-  if (path[0] === 'resistances' && path.length === 2) {
-    const kind = String(last).replaceAll('_', ' ');
-    return `${kind[0]!.toUpperCase()}${kind.slice(1)} (%)`;
-  }
+  if (path[0] === 'resistances' && path.length === 2) return percent(String(last));
   return PERSON[at];
 }
 /** A spawn's, the same way. */
@@ -278,6 +276,12 @@ const OWN: Record<string, typeof personCaption | undefined> = {
   npcs: personCaption,
   items: itemCaption,
   populations: spawnCaption,
+  ...Object.fromEntries(
+    ['actions', 'skills', 'statuses'].map((k) => [
+      k,
+      (path: Step[], value?: unknown) => abilityCaption(k, path, value, nameOf),
+    ]),
+  ),
 };
 /** The caption of the field at `path` of one of `kind`, from its own fields on; none where its schema name stays. */
 export const ownCaption = (kind: string | undefined, path: Step[], value?: unknown) =>

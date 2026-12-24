@@ -14,6 +14,7 @@ const { give } = await import('./build/given.ts');
 const { known } = await import('./build/known.ts');
 const { opened } = await import('./build/formwrite.ts');
 const { whyRows, askNow } = await import('./build/whynot.tsx');
+const { ability } = await import('./build/ability.tsx');
 const S = 'ferry_sampler@0.0.1:';
 const ref = (kind: string, key: string) => ({
   cartridge_id: 'ferry_sampler',
@@ -39,6 +40,7 @@ c.facts = {
     version: 1,
   },
 };
+c.facts[`${S}fact/glow_known`] = { ...c.facts[`${S}fact/lit`], key: 'glow_known', value_type: { default: true, type: 'bool' } }; // prettier-ignore
 const { game } = elapsedHost(undefined, undefined, bundled(c));
 const sent: unknown[] = [];
 let actions: Record<string, object> = {};
@@ -198,4 +200,24 @@ test('under a condition a form draws, the question and the compiled one’s answ
   const bundle = { file: 'areas/quay.json', kind: 'actions', entry: 2 } as never;
   assert.ok(askNow(bundle, ['actions', 'dig', 'policy']), 'an area file’s own');
   assert.equal(askNow(bundle, ['actions', 'other', 'policy']), null);
+});
+
+// Breaks: a spell or status offered to one who has it, or the press giving another fact or status, or forgetting it.
+test('a spell not yet learned, or a status, is given to the player with one press', () => {
+  const spell = (fact: string) => ({ target: { kind: 'spell', learned: ref('fact', fact) } });
+  actions = { [`${S}action/lit`]: spell('lit'), [`${S}action/glow`]: spell('glow_known') };
+  const under = (kind: string, at: string) => nodes(ability(kind, `${S}${at}`) as never);
+  const press = (kind: string, at: string) =>
+    under(kind, at)
+      .find((n) => n.props?.accessibilityRole === 'button')
+      ?.props.onPress();
+  sent.length = 0;
+  press('actions', 'action/lit');
+  press('actions', 'action/glow');
+  assert.match(under('actions', 'action/glow').map(words).join(), /has learned it in the playtest/);
+  press('statuses', 'status/wet');
+  assert.deepEqual(sent, [
+    { op: 'set_fact', fact: 'lit', value: true },
+    { op: 'apply_status', status: 'wet' },
+  ]);
 });
