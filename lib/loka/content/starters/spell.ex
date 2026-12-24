@@ -42,7 +42,9 @@ defmodule Loka.Content.Starters.Spell do
 
   # Each action with the file it is in: its own, or its area's one file.
   defp actions(dir) do
-    for(f <- glob(dir, "{actions,areas/*/actions}/*.json"), do: {f, Area.read(f)}) ++
+    own = glob(dir, "actions/*.json") ++ glob(dir, "areas/*/actions/*.json")
+
+    for(f <- own, do: {f, Area.read(f)}) ++
       for f <- glob(dir, "areas/*.json"), {_, d} <- Area.read(f)["actions"] || %{}, do: {f, d}
   end
 
