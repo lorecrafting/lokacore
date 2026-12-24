@@ -5,6 +5,7 @@ import { abilityCaption, percent } from './abilitycaptions.ts';
 import type { Obj, Step } from './formwrite.ts';
 import { ANY, ATTACK, HELD, ITEM, SCENE } from './itemcaptions.ts';
 import { say, told } from '../../../../kernel/ts/play/say.ts';
+import { talkCaption, worldCaption, WORLD_KINDS } from './worldcaptions.ts';
 import { names } from './sentencepick.tsx'; // a cycle: read at render time only
 
 /** A quest's fields' captions, by the names on the way to each (a list's places left out). */
@@ -271,11 +272,18 @@ function sceneCaption(path: Step[], value?: unknown) {
   return at === 'steps.choices' ? `Answer ${Number(path.at(-1)) + 1}` : undefined;
 }
 const OWN: Record<string, typeof personCaption | undefined> = {
+  dialogues: talkCaption,
   scenes: sceneCaption,
   quests: questCaption,
   npcs: personCaption,
   items: itemCaption,
   populations: spawnCaption,
+  ...Object.fromEntries(
+    WORLD_KINDS.map((k) => [
+      k,
+      (path: Step[], value?: unknown) => worldCaption(k, path, value, nameOf),
+    ]),
+  ),
   ...Object.fromEntries(
     ['actions', 'skills', 'statuses'].map((k) => [
       k,

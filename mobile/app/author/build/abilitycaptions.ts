@@ -1,5 +1,6 @@
 // An action's, a spell's, a skill's and a status's fields in plain words (docs/design/builder-words.md), and the order
 // their pages show them in; read by captions.ts and form.tsx.
+import { WORLD_FLAT, WORLD_KINDS, WORLD_READS } from './worldcaptions.ts';
 import type { Obj, Step } from './formwrite.ts';
 import { ANY } from './itemcaptions.ts';
 
@@ -162,11 +163,13 @@ export const READS: Record<string, string> = {
   skills: 'name profession requirement prerequisite hidden learned qualification growth ranks',
   statuses: 'name kind duration tick_every resource per_tick ticks modifies resistances blocks allows fear movement perception concealment pierced_by narration cues', // prettier-ignore
   populations: 'npc home area cap day_target night_target night_start night_end replacement_delay wander_interval', // prettier-ignore
+  ...WORLD_READS,
 };
 /** What stands open on its page, not folded: what it does and says. */
 export const FLAT: Record<string, string[]> = {
   actions: ['outcomes', 'outcomes.success', 'outcomes.success.narration', 'target.aimed'],
   statuses: ['narration'],
+  ...WORLD_FLAT,
 };
 /** A choice's words, by the engine's; its underscores read as spaces where it has none. */
 const CHOICE: Record<string, string> = {
@@ -177,6 +180,15 @@ const CHOICE: Record<string, string> = {
   room_occupants: 'people here',
   room_contents: 'items here',
   inventory: 'items they carry',
+  real_elapsed: 'follows the real clock',
+  offline_private: 'one player, offline',
+  online_private: 'one player, online',
+  party: 'a few players together',
+  shared_area: 'many players in one place',
+  kept: 'stays with them',
+  corpse: 'stays on the corpse',
 };
 export const choice = (kind: string | undefined, o: unknown) =>
-  OWN[kind ?? ''] ? (CHOICE[String(o)] ?? String(o).replaceAll('_', ' ')) : String(o);
+  OWN[kind ?? ''] || WORLD_KINDS.includes(kind ?? '')
+    ? (CHOICE[String(o)] ?? String(o).replaceAll('_', ' '))
+    : String(o);

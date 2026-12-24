@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { unwrittenBox } from './cutpages.tsx';
-import { aimAt, drafts, focusing, id, world, type At, type Step } from './formwrite.ts';
+import { aimAt, drafts, id, world, type At, type Step } from './formwrite.ts';
 import { known } from './known.ts';
 import { INSET } from './pane.tsx';
 import { leaving, refused } from './roomedit.tsx';
@@ -53,7 +53,6 @@ function open(next: Walk, show: (sheet: string) => void) {
   const { file, at } = next.lines[next.i]!;
   if (inJson(file)) {
     aimAt(file, pathOf(file, at));
-    focusing(id({ file } as At, pathOf(file, at)), () => {}).onFocus(); // a box drawn new takes the cursor itself
   }
   show(sheetOf(file));
   land();

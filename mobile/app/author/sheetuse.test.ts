@@ -136,6 +136,7 @@ test("a person's Fields sheet lists name, description, words, place, then mechan
 // not first, or captioned `title` rather than Name.
 test('the rest come before the mechanics; a map keeps its keys in order; a root title is Name', async () => {
   const file = 'npcs/chick.json';
+  (await import('./build/settings.tsx')).show('The game');
   opened.add(`${file}:["resource_starts"]`);
   def(file)();
   def('cartridge.json')();
