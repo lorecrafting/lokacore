@@ -1761,17 +1761,13 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - Not in 5.1b: an authored label key (not `choices.<key>.label`) gets no row; `repeats` is constant.
   - Labels here are placeholder words, the owner's to replace.
 - **Build: scene rows** (slice 5.2, [builder mode §4.6, §5](../rnd/in-game-builder-mode-2026-11-19.md),
-  [scene-structure rulings](../design/scene-structure-rulings.md)). On a `.scene`'s sheet, and on a
-  scene definition's sheet for its `.cut` twin, each line of words is a row. Looks:
+  [scene-structure rulings](../design/scene-structure-rulings.md)). On a `.scene`'s sheet each line of words is a row. Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Rows.** A row shows the line's words as written (case and quotes kept), indented by its
-    depth. A tap, or Enter on the row, opens its acts beneath it; again closes them. On a scene's
-    sheet a `page P` caption sits above each page's first row; the `---` end mark is not drawn. A line still
-    unwritten reads `Unwritten`, here and on a `.scene`'s rows (ruling 9).
+    depth. A tap, or Enter on the row, opens its acts beneath it; again closes them. A line still
+    unwritten reads `Unwritten` (ruling 9).
   - **Acts.** A `.scene` line: `Add after line N` (opens the kinds that line may be followed by),
-    `Move up line N`, `Move down line N`, `Remove line N`. A page's first line: `Add after page
-    P`, `Move up page P`, `Move down page P`, `Join page P`, `Remove page P`; each later line `Split
-    page P at line N`. An act the shown bytes refuse is greyed with its reason and sends nothing.
+    `Move up line N`, `Move down line N`, `Remove line N`. An act the shown bytes refuse is greyed with its reason and sends nothing.
     Each act is one `/restructure` and one Undo.
   - **A line's value** (loka-hcnlh.142). An open `npc:`, `with:` or `then:` row draws, under its
     acts, one long-list pick (the generic sheet's World block, loka-hcnlh.128) of the keys `/set`
@@ -1790,31 +1786,30 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **A selected act.** Where acts are picks (a trigger's kind, value and outcome; an enum's
     values; a link's target; the Project panel tabs), the current one is drawn selected and announced as
     selected; the others stay acts.
-  - **A modal scene's trigger.** Its first line says when the scene plays, `Plays when: <when>`:
-    `the world starts`, `the player enters <room>`, `the player enters area <area>`, `<point> reaches
-    <outcome>`, `<action> succeeds` or `<quest> is <outcome>` (loka-hcnlh.136, .153). Then `on` draws
-    as picks: kind (`entered` offers each room no other scene starts on, `entered_area` each area none
-    of whose rooms another scene starts on), value and, for a story point, outcome.
-    A quest's outcome is typed and written on leaving the field; a refused one tells why. A switch
+  - **When a cutscene plays** (`trigger.tsx`). `Plays when`, then one press saying it in words, by name: `a new game starts`, `the player enters <room>`,
+    `the player enters the area <area>`, `<point> reaches <ending>`, `the player does <action>`, `<quest> ends as <ending>`, or, a pattern with none, `nothing yet:
+    pick when` (loka-hcnlh.136, .153). Pressed, it opens its kinds (`They enter a room` offers each room no other cutscene starts on, `They enter an area` each area
+    none of whose rooms one starts on), then the room, story point, quest or action as a long-list pick, an area or a bed as picks, and the `Ending` where there is one.
+    A quest's is typed and written on leaving the field; a refused one tells why. A switch
     writes the whole new `on`. When it leaves the starter's `<scene>_quest` and nothing else names
     that quest, a dim note reads `<quest> is now unused` (the author may delete it; it is never
-    deleted for them), never `~` (ruling 9). A dream (a presentation_only scene on `rest`) draws
-    `Plays when: the player rests at <detail> in <room>`; its one kind is `rest`, and its value offers
+    deleted for them), never `~` (ruling 9). A dream (a presentation_only scene on `rest`) reads
+    `the player sleeps at <detail> in <room>`; its one kind is `They sleep in a paid bed`, and its value offers
     each bed whose entitlement a service gives, is a true-or-false player fact, is not the dream's
     credit and is no other dream's bed (loka-hcnlh.153). Any other scene that is not modal draws
-    its raw `on` under Advanced; the treatment stays in the form.
-  - **A scene definition's sheet** (loka-hcnlh.155, audit F9.3). The story first: a modal scene's
-    `Plays when`, its `.cut` pages, then its steps, each one sentence: `Narrate: <words>` (the
-    words typed in the line), `Wait for Continue`, `End`, `Choice: <prompt>`, `Show the picked
-    option`. A step's acts are `Change`, Remove, Move up and Copy; `Change` opens the step types
-    as picks, and a pick writes that step as the new type. `Add step` follows the last step (on a
-    scene with no steps it writes the list). A scene with a `.cut` twin shows the pages as its
-    steps and offers no `Add step`. The
-    scene's other fields follow as the form draws them, then a folded `Advanced` holding the
-    scene's control (modal or presentation only, as picks: a switch writes the whole new branch)
-    and, when `Plays when` is not drawn, its raw `on`. A Checks row aimed at control or that `on`
-    opens Advanced. An abstract scene, or one with no branch picked, is the generic sheet
-    with its `.cut` pages above.
+    its raw `on` under Advanced.
+  - **A cutscene's own sheet** (`cutscene.tsx`, `cutpages.tsx`; slice 12). When it plays, with `It plays once, and the player cannot skip it.`; then its pages
+    one under another, each typed in a box as the player reads it and written on leaving it. `Page N` opens what can be done to it: `Add a page after`, `Move up`, `Move down`,
+    `Join with the next` (a `.cut`'s) and `Remove`, one that cannot greyed with why; Alt with an arrow moves it. `Add a page` follows the last. The pages are its `.cut`'s, where
+    an empty line starts a new page, as a dim line says; or, when its own file has `steps`, the lines among those. With both, which does not compile, a line says so and `Keep the .cut file's`
+    drops the `steps`. An act pressed straight from a box waits for its words to be written; while a page's words are unwritten (a refused save), every act is refused, saying so, as is one
+    on pages that another editor changed. Unsaved words follow their page as others are written, split or moved (`cutdrafts.tsx`); those whose page another editor
+    changed are said under the pages, `Not saved: “…”`, with `Discard`. A dream has exactly three, then its question and
+    each answer with what they read then. `Preview` shows one page at a time as the player gets it, `Page 1 of 3` with `Continue`, a dream's answers as buttons, and ends after the last or
+    on `Stop preview`; it writes nothing, leaves the playtest be and ends as the sheet closes. Then its other fields (`Then`: what follows it), and a folded `Advanced`: its kind (modal or
+    presentation only, as picks: a switch writes the whole new branch), its raw `steps` and, when `Plays when` does not own all of it, its raw `on`. A Checks row aimed at one of these
+    opens Advanced. A pattern (abstract), or one that extends another, is the same page; one with no pages of its own says they are in the cutscene it extends
+    and offers no first page, which would replace them all: its raw `steps` under Advanced can. One kept in its area's one file (`areas/<a>.json`) is still the plain form.
   - **ScenePage.** In Build a `.cut` page is captioned `page P` and edits through the seam's field;
     each line of a many-line page is its own press, as an in-place field's line, and opens and
     saves only that line. The page stays one key: its unconfirmed mark is on every line, and its

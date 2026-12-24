@@ -1,0 +1,75 @@
+// The words typed in a `.cut` cutscene's pages and not written yet (cutpages.tsx, slice 12). A page has no key of its own, so
+// its draft is kept under its place and the words it had, and follows it as the pages change.
+import { cursor, drafts, hiding, rekey } from './formwrite.ts';
+import { Text, View } from 'react-native';
+import { type } from '../../book/tokens.ts';
+import { unwritten } from '../prose_rules.ts';
+import { ink } from './build.ts';
+import { known } from './known.ts';
+import { row } from './roomedit.tsx';
+import { source } from './scene.tsx';
+import { act } from './sheet.tsx';
+
+const WORDS = {
+  stray: (words: string) =>
+    `Not saved: “${words}” Its page changed meanwhile. Copy it to where it goes, or:`,
+  discard: 'Discard',
+};
+
+const under = (file: string) => `${file} page `;
+const keyed = (file: string, i: number, words: string) => `${under(file)}${i} ${words}`;
+/** The place and words in key `k`; none for another file's or field's. */
+function placed(file: string, k: string | undefined) {
+  const m = k?.startsWith(under(file)) && /^(\d+) ([^]*)$/.exec(k.slice(under(file).length));
+  return m ? { k: k!, i: Number(m[1]), words: m[2]! } : undefined;
+}
+/** The keys of `file`'s drafts, and of the box with the cursor, the last page first. */
+const all = (file: string) =>
+  [...new Set([...drafts.keys(), cursor()])]
+    .flatMap((k) => placed(file, k) ?? [])
+    .sort((a, b) => b.i - a.i);
+
+/** The writes that went through on bytes still drawn: page `i` of `was`, which read `over`, now reads `pages`. */
+let gone: { file: string; was: string; i: number; over: string; pages: string[] }[] = [];
+export const went = (file: string, was: string, i: number, over: string, words: string) =>
+  void gone.push({ file, was, i, over, pages: words.replace(/^[ \t]+|[ \t]+$/gm, '').split(/\n\n+/).filter(Boolean) }); // prettier-ignore
+/** Takes each draft of a file to its page's new place and words, once write `g` of it shows. */
+function follow({ file, i, over, pages }: (typeof gone)[number]) {
+  const [words, more] = [pages[0] ?? '~', Math.max(0, pages.length - 1)]; // an emptied page is unwritten
+  for (const d of all(file))
+    if (d.i > i) rekey(d.k, keyed(file, d.i + more, d.words));
+    else if (d.i === i && d.words === over && !more) rekey(d.k, keyed(file, i, words)); // typed in again meanwhile
+}
+hiding.add(() => (gone.forEach(follow), (gone = []))); // web reloads on the write, before the new bytes are drawn
+
+const last = new Map<string, string[]>(); // each file's keys as drawn
+/** The keys of `file`'s pages, reading `said` in bytes `sha`, with each draft taken to its page: by its place, else to
+ * another page with the words it was typed over. None given: those last drawn.
+ * ponytail: an unwritten page is known by its place alone; another editor's new page above it takes its draft. */
+export function take(file: string, sha?: string, said: string[] = []) {
+  if (sha === undefined) return last.get(file) ?? [];
+  const seen = gone.filter((g) => g.file === file && g.was !== sha);
+  gone = gone.filter((g) => !seen.includes(g));
+  seen.forEach(follow);
+  const keys = said.map((w, i) => keyed(file, i, w));
+  for (const d of all(file)) {
+    if (keys.includes(d.k) || unwritten(d.words)) continue;
+    const to = keys.find((k, i) => said[i] === d.words && !drafts.has(k));
+    if (to) rekey(d.k, to);
+  }
+  last.set(file, keys);
+  return keys;
+}
+/** The drafts of `file` that are in no page of `keys`: each key, and the words typed. */
+export const strays = (file: string, keys: string[]) =>
+  [...drafts].filter(([k]) => placed(file, k) && !keys.includes(k));
+/** The words typed in a page of `file` that another editor changed or removed: in no box, so said here till discarded. */
+export const lost = (file: string) =>
+  strays(file, source(file) ? take(file) : []).map(([key, words]) => (
+    <View key={`lost ${key}`} style={row}>
+      <Text selectable style={{ ...type.small, color: ink('danger'), flexShrink: 1 }}>
+        {WORDS.stray(words)}
+      </Text>
+      {act(WORDS.discard, () => (drafts.delete(key), known.redraw()), undefined, `discard ${key}`)}
+    </View>
+  ));

@@ -1,12 +1,10 @@
 // A scene's rows in Build (slice 5.2, docs/design/scene-structure-rulings.md §1, §3-§5): a `.scene`
-// file's lines and a `.cut` file's pages, each with its acts through one `/restructure`, refused as
-// scene()/cut() refuse them on the bytes shown (a refused act is greyed with why and sends nothing);
+// file's lines, each with its acts through one `/restructure`, refused as scene() refuses them on the
+// bytes shown (a refused act is greyed with why and sends nothing); a `.cut`'s pages are cutpages.tsx's;
 // and a modal scene's trigger and treatment (scene_trigger.ts). Labels are
 // placeholders.
 import { Pressable, Text, View } from 'react-native';
 import {
-  blocks,
-  cut,
   offers as kindsAt,
   rows,
   scene,
@@ -30,32 +28,26 @@ export const WORDS = {
   up: (n: number) => `Move up line ${n}`,
   down: (n: number) => `Move down line ${n}`,
   remove: (n: number) => `Remove line ${n}`,
-  addPage: (p: number) => `Add after page ${p}`,
-  upPage: (p: number) => `Move up page ${p}`,
-  downPage: (p: number) => `Move down page ${p}`,
-  join: (p: number) => `Join page ${p}`,
-  removePage: (p: number) => `Remove page ${p}`,
-  split: (p: number, n: number) => `Split page ${p} at line ${n}`,
   kind: (k: SceneKind, role?: string) =>
     k === 'speaker' || k === 'words' ? `${k} line${role ? ` ${role}` : ''}` : k,
 };
 const UNDER = 1; // mutate-skip: layout only (an act row's indent under its line)
-const FLUSH = 0; // mutate-skip: layout only (a cut line's indent)
-const LABEL = { ...type.label, color: ink('dim') };
 
-type Src = { bytes: string; sha256: string };
+export type Src = { bytes: string; sha256: string };
 type Row = ReturnType<typeof rows>[number];
-const got = new Map<string, Src>(); // each file's bytes as last read
+const got = new Map<string, Src | null>(); // each file's bytes as last read; null, no such file
 const fresh = new Set<string>(); // read under the latest /story
 let of: unknown;
-/** `file`'s bytes as last read; read again under a new /story (generic.tsx `load`), then a redraw. */
-function source(file: string) {
+/** `file`'s bytes as last read, null for one that is not there; read again under a new /story (generic.tsx `load`), then a
+ * redraw. */
+export function source(file: string) {
   if (of !== known.files) (fresh.clear(), (of = known.files));
   if (!fresh.has(file)) {
     fresh.add(file);
     io.source(file).then(
       (s) => (got.set(file, s), known.redraw()),
-      () => (got.delete(file), known.redraw()), // gone (a scene with no .cut): nothing to draw
+      // gone (a scene with no .cut); not reached (a cut call, a stopped server): unread, asked again at the next draw
+      (e) => (e instanceof TypeError ? fresh.delete(file) : (got.set(file, null), known.redraw())),
     );
   }
   return got.get(file);
@@ -92,23 +84,41 @@ const restructure = (
   op: Op,
   now: string,
   starts: (ls: string[]) => number[],
+) => run(() => restructured(file, s, op, now, starts));
+/** `restructure` within a gesture already running. */
+export const restructured = (
+  file: string,
+  s: Src,
+  op: Op,
+  now: string,
+  starts: (ls: string[]) => number[],
 ) =>
-  run(async () => {
-    // after a remove, split or join `${file}:undefined`: no row takes focus
-    const to = `${file}:${landed(op, s.bytes.split('\n'), now.split('\n'), starts)}`;
-    const from = 'move' in op && `${file}:${op.move}`;
-    // kept first, as the reload can come first; so not cleared on success, but ending soon
-    localStorage.setItem(ROW, JSON.stringify([to, from && opened.has(from), Date.now() + 10_000]));
-    try {
-      await ed.call('restructure', { file, was: s.sha256, op, carry: [] }); // a refusal throws
-    } catch (e) {
-      localStorage.setItem(ROW, 'null');
-      throw e;
-    }
-    focus = to;
-    if (from) opened.delete(from) && opened.add(to);
-    else for (const k of opened) if (k.startsWith(`${file}:`)) opened.delete(k); // the lines shifted
+  landing(
+    file,
+    'move' in op ? op.move : undefined,
+    landed(op, s.bytes.split('\n'), now.split('\n'), starts),
+    () => ed.call('restructure', { file, was: s.sha256, op, carry: [] }), // a refusal throws
+  );
+/** Sends `go`, which moves `file`'s row `from` to `to`, or, with no `from`, adds row `to` (none: it only shifts them):
+ * that row takes focus, also past the reload its compile makes, a moved one still open. A refusal passes through. */
+export async function landing(
+  file: string,
+  from: number | undefined,
+  to: number | undefined,
+  go: () => Promise<unknown>,
+) {
+  const [was, next] = [`${file}:${from}`, `${file}:${to}`]; // `:undefined`: no row
+  // kept first, as the reload can come first; so not cleared on success, but ending soon
+  localStorage.setItem(ROW, JSON.stringify([next, opened.has(was), Date.now() + 10_000]));
+  const why = await go().catch((e) => {
+    localStorage.setItem(ROW, 'null');
+    throw e;
   });
+  if (typeof why === 'string') return (localStorage.setItem(ROW, 'null'), why);
+  focus = next;
+  if (from !== undefined) opened.delete(was) && opened.add(next);
+  else for (const k of opened) if (/^\d/.test(k.replace(`${file}:`, ''))) opened.delete(k); // the rows shifted
+}
 /** An act: pressable when `why` is undefined, else greyed with it. */
 const acted = (label: string, why: string | undefined, go: () => void) =>
   why === undefined ? act(label, go) : greyed(label, why, label);
@@ -117,7 +127,12 @@ const why = (r: Done) => ('refused' in r ? r.refused : undefined);
 
 /** `file`'s acts on `s`, each checked by `check`: its refusal, a send, a press that tells or sends,
  * and a drawn act. */
-function acts(file: string, s: Src, test: (op: Op) => Done, starts: (ls: string[]) => number[]) {
+export function acts(
+  file: string,
+  s: Src,
+  test: (op: Op) => Done,
+  starts: (ls: string[]) => number[],
+) {
   const check = (op: Op) => why(test(op));
   const go = (op: Op) => restructure(file, s, op, (test(op) as { after: string }).after, starts);
   const press = (op: Op) => () => (check(op) === undefined ? go(op) : tell(check(op)!));
@@ -125,7 +140,7 @@ function acts(file: string, s: Src, test: (op: Op) => Done, starts: (ls: string[
   return { press, draw };
 }
 
-const wrap = (indent: number, children: unknown) => (
+export const wrap = (indent: number, children: unknown) => (
   <View style={{ ...row, flexWrap: 'wrap', paddingLeft: space.md * indent }}>
     {children as never}
   </View>
@@ -138,7 +153,13 @@ type Key = {
   preventDefault: () => void;
 };
 /** One line of a file: its words, a press that opens its acts, Alt-arrows a move, Alt-Enter Add. */
-function line(key: string, text: string, keys: Record<string, () => void>, indent: number) {
+export function line(
+  key: string,
+  text: string,
+  keys: Record<string, () => void>,
+  indent: number,
+  look: object = { ...type.small, color: ink('fg') },
+) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -162,9 +183,7 @@ function line(key: string, text: string, keys: Record<string, () => void>, inden
         justifyContent: 'center',
       }} // mutate-skip: layout only
     >
-      <Text style={{ ...type.small, color: ink('fg') }}>
-        {text.trim().replace(/(^|\s)~$/, `$1${WORDS.unwritten}`)}
-      </Text>
+      <Text style={look}>{text.trim().replace(/(^|\s)~$/, `$1${WORDS.unwritten}`)}</Text>
     </Pressable>
   );
 }
@@ -230,56 +249,6 @@ function sceneRow(file: string, s: Src, rs: Row[], i: number) {
         ])}
       {open && opened.has(menu) && wrap(depth + UNDER + UNDER, adds(rs, i).map(draw))}
       {open && valued(file, rs[i].text, n, depth + UNDER)}
-    </View>
-  );
-}
-
-/** A `.cut` file's pages (a scene's sheet), each line opening to its acts. `steps`: the twin .json
- * carries its pages, so cut() refuses every op. */
-export function pages(file: string, steps: boolean) {
-  const s = source(file);
-  if (!s) return null; // not read yet, or no .cut
-  const all = s.bytes.split('\n');
-  let page = 0;
-  return blocks(all).map(([first, last]) => {
-    const p = all[first].trim() === '---' ? 0 : ++page;
-    const caption = (
-      <Text key={`page ${file}:${p}`} style={{ ...LABEL, paddingLeft: space.md }}>
-        {`page ${p}`}
-      </Text>
-    );
-    const its = all
-      .slice(first, last + 1)
-      .map((t, k) => cutRow(file, s, steps, p, first + k + 1, k));
-    return p ? [caption, ...its] : its;
-  });
-}
-
-/** Line `n` of page `p` (its `k`th): the first a page's Add after, Move up and down, Join and Remove,
- * a later one Split; checked by cut() on `s`. The end mark (`p` 0) is not drawn. */
-function cutRow(file: string, s: Src, steps: boolean, p: number, n: number, k: number) {
-  const key = `${file}:${n}`;
-  const text = s.bytes.split('\n')[n - 1];
-  if (!p) return null; // the end mark is the file's, not the author's
-  const ops: [string, Op][] = k
-    ? [[WORDS.split(p, n), { split: n }]]
-    : [
-        [WORDS.addPage(p), { add: { after: n, kind: 'page' } }],
-        [WORDS.upPage(p), { move: n, by: -1 }],
-        [WORDS.downPage(p), { move: n, by: 1 }],
-        [WORDS.join(p), { join: n }],
-        [WORDS.removePage(p), { remove: n }],
-      ];
-  const { press, draw } = acts(
-    file,
-    s,
-    (op) => cut(s.bytes, op, steps),
-    (ls) => blocks(ls).map(([first]) => first),
-  );
-  return (
-    <View key={key}>
-      {line(key, text, k ? {} : { ArrowUp: press(ops[1][1]), ArrowDown: press(ops[2][1]) }, FLUSH)}
-      {opened.has(key) && wrap(UNDER, ops.map(draw))}
     </View>
   );
 }

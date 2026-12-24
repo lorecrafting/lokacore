@@ -108,12 +108,17 @@ export function serves(id: string) {
   if (id !== world.page) (putSheets(), take(id));
   world.sheets = id;
 }
+/** Run as the page hides, before the drafts are kept (cutdrafts.tsx). */
+export const hiding = new Set<() => void>();
 globalThis.addEventListener?.('pagehide', () => {
+  for (const f of hiding) f();
   putSheets();
   put(world.page, { lines: [...lines] });
   globalThis.sessionStorage?.setItem(FORM, JSON.stringify(kept));
 });
 const fade = (key: string) => setTimeout(() => known.redraw(), (saved.get(key) ?? 0) - Date.now());
+/** Whether field `key` was written since the page loaded. */
+export const written = (key: string) => saved.has(key);
 /** A field's write went through: its caption says Saved for 2 s (audit F4.5), across the reload. */
 export const wrote = (key: string) => (
   saved.set(key, Date.now() + 2000),
@@ -126,6 +131,13 @@ export const focusing = (key: string, onBlur: () => void) => ({
   onFocus: () => void (focused = key),
   onBlur: () => (focused === key && (focused = undefined), onBlur()),
 });
+/** The field with the cursor, and field `from`'s words and cursor taken to `to`, whose place or words changed. */
+export const cursor = () => focused;
+export function rekey(from: string, to: string) {
+  const t = drafts.get(from);
+  if (t !== undefined) (drafts.delete(from), drafts.set(to, t));
+  if (focused === from) focused = to;
+}
 const drawn = new Map<string, string>();
 /** The words typed field `key`'s box was made for: `shown`, but not while it has the cursor (a new box would lose it). */
 export const still = (key: string, shown: string) => (
@@ -163,14 +175,15 @@ export const own = (at: At, o: Ops) => at.pair?.(o) ?? o;
 /** One `/change` of `o` to the file, unless the gate refuses it: then the refusal shows, nothing sent.
  * Its Undo chip names the field written (its path's last name), as the sheet shows it. */
 export const send = (at: At, o: Ops, then = () => {}, busy = '') => {
-  const w = own(at, o);
   const what = at.undo ?? o[0]?.path.findLast((s): s is string => typeof s === 'string');
-  return run(
-    async () =>
-      at.gate?.(w) ?? ed.change(...(at.turns?.(w) ?? []), [at.file, at.was, w]).then(then),
-    busy,
-    what,
-  );
+  return run(async () => (await sent(at, o)) ?? then(), busy, what);
+};
+/** What `send` writes, within a gesture already running: the gate's refusal, else nothing. */
+export const sent = async (at: At, o: Ops): Promise<string | undefined> => {
+  const w = own(at, o);
+  const no = at.gate?.(w);
+  if (no === undefined) await ed.change(...(at.turns?.(w) ?? []), [at.file, at.was, w]);
+  return no;
 };
 /** A write at `path`; at the root (a picked branch, a whole list) one op per top-level field. */
 export const ops = (path: Step[], value: unknown) =>

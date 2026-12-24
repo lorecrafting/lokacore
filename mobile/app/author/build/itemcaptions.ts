@@ -1,4 +1,4 @@
-// An item's fields in plain words (docs/design/builder-words.md), and what any thing's shared fields are called; read by captions.ts.
+// An item's and a cutscene's fields in plain words (docs/design/builder-words.md), and what any thing's shared fields are called; read by captions.ts.
 
 /** An attack's, a person's own or a weapon's, by the names on the way to each. */
 export const ATTACK: Record<string, string> = {
@@ -115,3 +115,21 @@ export const ANY: [RegExp, string][] = [
 ];
 /** One of an item's lists of keys, by its thing's name. */
 export const HELD: Record<string, string> = { immune: 'status', 'edible.cures': 'status' };
+/** A cutscene's, the same way. */
+export const SCENE: Record<string, string> = {
+  name: 'Name',
+  description: 'Description',
+  treatment: 'Look',
+  on_end: 'Then',
+  'on_end.assign': 'Facts it sets',
+  'on_end.assign.fact': 'Fact',
+  'on_end.assign.value': 'Becomes',
+  'on_end.story_point': 'Story point it reaches',
+  'on_end.quest': 'Quest it ends',
+  'on_end.outcome': 'Ending',
+  'steps.prompt': 'Question',
+  'steps.choices': 'Answers',
+  'steps.choices.label': 'Button',
+  'steps.choices.text': 'What they read then',
+  'steps.choices.choice_id': 'Key',
+};

@@ -32,7 +32,7 @@ const chosen = (on: boolean) => ({
 export let pressing = '';
 // a long name (a file path) breaks where it would overflow the sheet, never past its edge (loka-hcnlh.68)
 const WRAP = { wordBreak: 'break-word' } as object;
-const face = (weight: Weight, on?: boolean) => ({
+export const face = (weight: Weight, on?: boolean) => ({
   ...FACE[weight],
   ...RULE,
   ...WRAP,

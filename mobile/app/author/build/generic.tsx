@@ -26,7 +26,7 @@ import { afterFields } from './homes.tsx';
 import { fileName, refOf } from './refs.ts';
 import { known } from './known.ts';
 import { foot, io, refusal } from './roomedit.tsx';
-import { lines, pages, scenic } from './scene.tsx';
+import { lines, scenic } from './scene.tsx';
 import { calendar } from './play.tsx';
 import { refusePlan } from '../../../../kernel/ts/play/spawns.ts';
 import { schedule } from './schedule.tsx';
@@ -276,13 +276,12 @@ function body(file: string) {
   if (!g) return refusal();
   const doc = g.doc as Obj;
   const at = atOf(file, g);
-  // a scene: its story first (cutscene.tsx); one it does not draw, its `.cut` twin's pages above its fields
+  // a scene: its story first (cutscene.tsx)
   const scene = g.kind === 'scenes' && cutscene(at, g.root, doc, file);
-  const cut = g.kind === 'scenes' && pages(file.replace(/\.json$/, '.cut'), 'steps' in doc);
   const key = file.replace(/^.*\//, '').replace(/\.\w+$/, '');
   const drop = !rootFile(file) && foot(key, file, `def:${file}`, referrers(file));
   const rules = afterFields(at, doc, refOf(file, known.files));
-  return [refusal(), scene || [cut, field(at, [], rootOf(g), g.doc), rules], drop];
+  return [refusal(), scene || [field(at, [], rootOf(g), g.doc), rules], drop];
 }
 
 /** The form's root: an abstract definition's (its schema branch declares only `abstract`) is its kind's

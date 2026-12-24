@@ -231,7 +231,7 @@ something must tell the player or be marked `quiet`; the editor asks at the firs
 says*, *It takes* (time, pools, a wait before again), *They must pass* (a check), *Then* and, with a check, *If they
 fail*. A recipe adds *Uses up* and *Makes*.
 
-**Cutscene** (own page; now `cutscene.tsx`, `scene.tsx`). *Plays when …, once.* Then its pages one under another,
+**Cutscene** (own page; `cutscene.tsx`, `cutpages.tsx`). *Plays when …, once.* Then its pages one under another,
 each as the reader sees it. `Add a page` between any two. At the foot *Then …* (`on_end`). `Preview` turns
 its pages as the player will, and changes nothing in the play. The player cannot skip it and it never plays again; the
 page says so. A dream (`presentation_only`) is the same page.
@@ -459,7 +459,7 @@ slice, not its turn.
 | 9 | Quest. **Built** (loka-hcnlh.184.9); *Changed by* and *Read by* are its `Walkthrough` | 5, 6 | `generic` for quests, `flow` | one is written from offer to two endings on its page |
 | 10 | Project panel | 7 | `contents`, `find`, `recent`, `palette`, `story` | one search finds any thing by name or words |
 | 11 | Items: what it is. **Built** (loka-hcnlh.184.11) | 4, 5 | `thing`, `generic` for items | every item field is on the page |
-| 12 | Cutscene | 5 | `cutscene`, `scene`, `trigger` | pages read as the player sees them; a pattern too |
+| 12 | Cutscene. **Built** (loka-hcnlh.184.12) | 5 | `cutscene`, `scene`, `trigger` | pages read as the player sees them; a pattern too |
 | 13 | Actions, spells, skills, statuses | 5, 7 | `generic` for the four | a spell is made, learned and cast in one sitting |
 | 14 | Person: schedule, fight, temper, shop, restock, services. **Built** (loka-hcnlh.184.14) but adding a service, and what one gives said on its line | 4, 5 | `schedule`, `combat`, `numbers` | `Simulate fight` stands with the fight |
 | 15 | Spawns | 7, 14 | `generic` for populations | the picker offers only pairs that compile |

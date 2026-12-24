@@ -266,9 +266,9 @@ test("each node sheet's head names its kind, what is unwritten or refused, and u
       )
       .slice(0, 1);
   assert.deepEqual(head('def', 'dialogues/farewell.json'), [
-    'dialogue · 2 unwritten · unreachable from the start',
+    'conversation · 2 unwritten · unreachable from the start',
   ]);
-  assert.equal(head('def', 'dialogues/greet.json')[0], 'dialogue · 1 problem');
+  assert.equal(head('def', 'dialogues/greet.json')[0], 'conversation · 1 problem');
   assert.deepEqual(head('def', 'cartridge.json'), [], 'no ref: its title says it all');
   assert.equal(head('npc', 'nell')[0], 'person');
   assert.deepEqual(head('npc', 'nobody'), [], "another person's head is not hers");

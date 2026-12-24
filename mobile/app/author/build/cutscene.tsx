@@ -1,130 +1,144 @@
-// A scene's definition sheet in Build (loka-hcnlh.155, audit F9.3; book-ui.md "Build: scene rows"): the
-// story first. A modal scene's Plays when, its `.cut` pages, then its steps, each read as a sentence
-// (`Narrate: <words>`, `Wait for Continue`) with its type behind Change; then the rest of its fields,
-// and the engine's (control, the raw `on`) under a folded Advanced.
-import type { ReactElement } from 'react';
-import { Text, View } from 'react-native';
+// A cutscene's own sheet in Build (docs/design/build-open-page.md, The editors: Cutscene; slice 12): when it plays, its
+// pages as the player reads them (cutpages.tsx) with Preview, then what follows and its other fields, then the engine's
+// under a folded Advanced: its kind, the raw `steps` and the raw `on`. A dream and a pattern are the same page.
+import type { ReactNode } from 'react';
+import { View } from 'react-native';
 import { branchOf } from '../../../../kernel/ts/play/card.ts';
-import { least, moved, shapeOf } from '../../../../kernel/ts/play/generic.ts';
-import { space } from '../../book/tokens.ts';
+import { shapeOf } from '../../../../kernel/ts/play/generic.ts';
+import type { On } from '../../../../kernel/ts/play/scene_trigger.ts';
+import {
+  addStep,
+  blankNote,
+  cutPages,
+  drawPages,
+  grows,
+  preview,
+  previewing,
+  stepPages,
+  WORDS as PAGES,
+} from './cutpages.tsx';
+import { lost } from './cutdrafts.tsx';
 import { aiming } from './fieldstyle.ts';
-import { block, field, LABEL, side, WORDS as FORM } from './form.tsx';
-import { aim, drop, id, opened, set, toggle, type At, type Obj, type Step } from './formwrite.ts';
-import { known } from './known.ts';
+import { block, field, side, WORDS as FORM } from './form.tsx';
+import { aim, drop, id, opened, toggle, type At, type Obj } from './formwrite.ts';
+import { note } from './note.tsx';
 import { row } from './roomedit.tsx';
-import { fixed, picker } from './rules.tsx';
-import { pages } from './scene.tsx';
+import { textWords } from './generic.tsx'; // a cycle: read at render time only
+import { picker } from './rules.tsx';
 import { act, rare } from './sheet.tsx';
-import { playsWhen, trigger } from './trigger.tsx';
+import { known } from './known.ts';
+import { dreams, playsWhen, trigger } from './trigger.tsx';
 
 export const WORDS = {
-  type: {
-    narrate: 'Narrate:',
-    await_ack: 'Wait for Continue',
-    end: 'End',
-    choice: 'Choice:',
-    branch: 'Show the picked option',
-  } as Record<string, string>,
-  change: 'Change',
-  step: 'Add step',
+  once: 'It plays once, and the player cannot skip it.',
+  parent: 'Its pages are written in the cutscene it extends.',
+  twice:
+    'Its pages are written twice: here and in its .cut file. The world does not build until one is gone.',
+  cut: "Keep the .cut file's",
   advanced: 'Advanced',
 };
-const LEAD: Record<string, string> = { narrate: 'text', choice: 'prompt' }; // the sentence's words
-const ENGINE = ['control', 'on', 'steps']; // drawn by this sheet, not the form's
+const OWN = ['control', 'on', 'steps']; // drawn by this sheet, not the form's
+const less = (o: Obj) => Object.fromEntries(Object.entries(o).filter(([k]) => !OWN.includes(k)));
 type Props = Record<string, Obj>;
-const PAD = { ...row, paddingLeft: space.md }; // mutate-skip: layout; a step's row, inset as a block's
+type Told = Obj & { type?: string };
 
-/** A scene file's sheet, or undefined for one this does not draw (abstract, or an `extends` partial
- * without `control`, which picks no branch): the generic form draws it (generic.tsx `body`). */
-export function cutscene(at: At, root: Obj, doc: Obj, file: string) {
-  const [s, seen] = shapeOf(root, doc, at.defs, at.seen);
-  const i = s.as === 'union' ? branchOf(s.branches, doc) : -1;
-  if (s.as !== 'union' || i < 0) return undefined;
-  const props = (s.branches[i].properties ?? {}) as Props;
-  const inner = { ...at, seen };
-  const plays = playsWhen(doc) && !!known.story?.triggers; // trigger() reads them
-  const claim = (f: string) => (ENGINE.includes(f) ? () => null : at.claim?.(f));
-  const cut = pages(file.replace(/\.json$/, '.cut'), 'steps' in doc);
-  const own = props.steps && (!cut || 'steps' in doc); // a `.cut` twin's pages are its steps
+/** Cutscene `file`'s sheet; undefined for a file that is none. */
+export function cutscene(at: At, root: Obj, doc: Obj, file: string): ReactNode {
+  const { abstract: _, ...whole } = doc; // a pattern's own schema holds nothing else (generic.tsx rootOf)
+  const [s, seen] = shapeOf(root, whole, at.defs, at.seen);
+  if (s.as !== 'union') return undefined;
+  // a pattern, or one that extends another, may leave its kind out: a bed makes it a dream
+  const kindless = !Object.hasOwn(doc, 'control');
+  const branch = s.branches[kindless ? Number(dreams(doc)) : branchOf(s.branches, doc)] ?? {};
+  const props = (branch.properties ?? {}) as Props;
+  const raw = { ...at, seen };
+  const inner = { ...raw, words: textWords }; // a text key's words, where they are read
+  const plays = (kindless || playsWhen(doc)) && !!known.story?.triggers; // trigger() reads them
+  const rest = ((branch.required ?? []) as string[]).filter((f) => !OWN.includes(f));
+  const cut = cutPages(file.replace(/\.json$/, '.cut'));
   return [
-    plays ? trigger(inner, ['on'], doc.on as never, doc.on_end) : null,
-    cut,
-    own ? steps(inner, props.steps, doc.steps) : null,
-    field({ ...inner, claim }, [], s.branches[i], doc),
-    advanced(inner, s.branches, props, doc, plays && doc.control === 'modal'), // a dream's credit, quest
+    plays ? trigger(inner, ['on'], doc.on as On, doc.on_end) : null,
+    plays ? side([], <View key="once">{note(WORDS.once)}</View>) : null,
+    pages(inner, props, doc, file, cut),
+    field(inner, [], { ...branch, properties: less(props), required: rest }, less(doc)),
+    advanced(raw, s.branches, props, doc, plays && !dreams(doc), cut === null), // a dream's credit, quest
   ];
 }
 
-/** The steps, each a sentence, then Add step. */
-function steps(at: At, node: Obj, value: unknown) {
-  const [s, seen] = shapeOf(node, value, at.defs, at.seen);
-  if (s.as !== 'array') return block(at, ['steps'], node, value, false);
-  const list = Array.isArray(value) ? value : [];
-  const first = least(s.items, at.defs) ?? '';
-  // no `steps` yet: the first writes the list, as a path through it is refused
-  const add = () =>
-    Array.isArray(value) ? set(at, ['steps', list.length], first) : set(at, ['steps'], [first]);
-  const key = id(at, ['steps']);
-  return (
-    <View key={key} {...aiming(key, {})}>
-      {list.map((_, i) => step({ ...at, seen }, s.items, list, i))}
-      {side([], act(WORDS.step, add, undefined, `step ${key}`))}
-    </View>
+/** Its pages, or Preview's one; `Add a page` where one may come. */
+function pages(at: At, props: Props, doc: Obj, file: string, cut: ReturnType<typeof cutPages>) {
+  const steps = doc.steps as Told[] | undefined;
+  if (steps === undefined && cut === undefined) return null; // unread: whose the pages are is not known yet
+  const own = steps !== undefined || !cut;
+  const theirs = doc.extends !== undefined && steps === undefined; // a first page here would replace them all
+  const all = own ? stepPages(at, props.steps ?? {}, steps ?? []) : cut!;
+  const asks = (steps ?? []).findIndex((x) => x?.type === 'choice');
+  const shown = preview(
+    file,
+    all.map((p) => p.words),
+    asks < 0 ? undefined : asked(at, steps![asks]!),
   );
+  if (previewing(file)) return shown;
+  const last = all.at(-1);
+  return [
+    steps && cut
+      ? side(
+          [],
+          <View key="twice">
+            {note(WORDS.twice)}
+            {act(WORDS.cut, () => drop(at, ['steps'], steps), undefined, 'keep the cut')}
+          </View>,
+        )
+      : null,
+    ...drawPages(all),
+    ...lost(file.replace(/\.json$/, '.cut')),
+    !own ? side([], <View key="blank">{blankNote()}</View>) : null,
+    !all.length && theirs ? side([], <View key="parent">{note(WORDS.parent)}</View>) : null,
+    asks < 0 ? null : choice(at, props, asks, steps![asks]!),
+    <View key="pages" style={row}>
+      {own && grows(steps) && !theirs && !dreams(doc)
+        ? act(PAGES.add, () => addStep(at, steps), undefined, 'add a page')
+        : null}
+      {!own && last ? act(PAGES.add, last.more!, undefined, 'add a page') : null}
+      {shown}
+    </View>,
+  ];
 }
 
-/** One step: its sentence (a narrate's words typed in it), Change, Remove, Move up and Copy, Change's
- * picks when open, then its other fields; a step of no known type is the form's block. */
-function step(at: At, items: Obj, list: unknown[], i: number) {
-  const path = ['steps', i];
-  const el = list[i] as Obj;
-  const [u, seen] = shapeOf(items, el, at.defs, at.seen);
-  const j = u.as === 'union' ? branchOf(u.branches, el) : -1;
-  if (u.as !== 'union' || j < 0) return block(at, path, items, el, true);
-  const t = String(el.type);
-  const lead = LEAD[t];
-  const key = id(at, path);
-  const change = `${key}:change`;
-  const own = lead ? [id(at, [...path, lead])] : [];
-  const inner = { ...at, seen, hide: [...fixed(at, path, u.branches[j]), ...own] };
-  const words = (
-    <Text key="h" style={LABEL}>
-      {WORDS.type[t] ?? t}
-    </Text>
-  );
-  const whole = (next: unknown[]) => set(at, ['steps'], next);
+const wordsAt = (at: At, v: unknown) =>
+  typeof v === 'string' ? (at.words?.(v)?.words ?? '') : ((v as Obj)?.prose as string);
+const asked = (at: At, step: Told) => ({
+  prompt: wordsAt(at, step.prompt),
+  answers: ((step.choices ?? []) as Obj[]).map((c) => ({
+    label: wordsAt(at, c.label),
+    text: wordsAt(at, c.text),
+  })),
+});
+/** What a dream asks after its pages: the question, and each answer with what they read then. */
+function choice(at: At, props: Props, i: number, step: Told) {
+  const [list, seen] = shapeOf(props.steps, [step], at.defs, at.seen);
+  const [u, inner] = list.as === 'array' ? shapeOf(list.items, step, at.defs, seen) : [list, seen];
+  if (u.as !== 'union') return null;
+  const hide = ['type', 'key'].map((k) => id(at, ['steps', i, k]));
   return (
-    <View key={key} {...aiming(key, {})}>
-      {lead ? (
-        sentence(inner, [...path, lead], u.branches[j], el[lead], words)
-      ) : (
-        <View style={PAD}>{words}</View>
+    <View key="choice">
+      {field(
+        { ...at, seen: inner, hide },
+        ['steps', i],
+        u.branches[branchOf(u.branches, step)],
+        step,
       )}
-      <View style={PAD}>
-        {act(WORDS.change, () => toggle(change), opened.has(change), `change ${key}`)}
-        {rare(FORM.remove, () => drop(at, path, el), `remove ${key}`)}
-        {i > 0 ? act(FORM.up, () => whole(moved(list, i, i - 1)), undefined, `up ${key}`) : null}
-        {act(FORM.copy, () => whole(moved(list, i)), undefined, `copy ${key}`)}
-      </View>
-      {opened.has(change) ? picker(at, path, u.branches, el) : null}
-      {field(inner, path, u.branches[j], el)}
     </View>
   );
 }
 
-/** `Narrate: <words>` on one line: the form's block (a Checks refusal outlines it), its caption the
- * sentence's head; the field's description is the head's, not repeated under it. */
-function sentence(at: At, path: Step[], branch: Obj, value: unknown, words: ReactElement) {
-  const node = { ...((branch.properties as Props)[String(path.at(-1))] ?? {}), description: '' };
-  return block(at, path, node, value, false, () => null, [words, field(at, path, node, value)]);
-}
-
-/** Advanced, folded: the scene's control (modal, presentation only) and, unless Plays when owns all
- * of it (a modal scene), its raw `on`; open while a Checks refusal points inside it (aimAt opens only path folds). */
-function advanced(at: At, branches: Obj[], props: Props, doc: Obj, owned: boolean) {
+/** Advanced, folded: the cutscene's kind (modal, presentation only), its raw steps (none yet: only with no `.cut`, `free`) and,
+ * unless Plays when owns all of it (`owned`), its raw `on`; open while a Checks refusal points inside it (aimAt opens only path folds). */
+function advanced(at: At, branches: Obj[], props: Props, doc: Obj, owned: boolean, free: boolean) {
   const key = id(at, ['+advanced']);
+  const steps = Object.hasOwn(doc, 'steps');
   const aimed = (f: string) => aim.key.startsWith(id(at, [f]).slice(0, -1)); // `<file>:["f"`, or under it
-  const open = opened.has(key) || aimed('control') || (!owned && aimed('on'));
+  const open = opened.has(key) || aimed('control') || aimed('steps') || (!owned && aimed('on'));
   return [
     side(
       [],
@@ -135,7 +149,15 @@ function advanced(at: At, branches: Obj[], props: Props, doc: Obj, owned: boolea
           // the root's picker, as the form drew it: a switch writes the whole new branch
           <View key={`${key} control`} {...aiming(id(at, ['control']), {})}>
             {picker(at, [], branches, doc)}
+            {(doc.abstract || doc.extends !== undefined) && Object.hasOwn(doc, 'control')
+              ? rare(
+                  FORM.remove,
+                  () => drop(at, ['control'], doc.control),
+                  `remove ${id(at, ['control'])}`,
+                )
+              : null}
           </View>,
+          steps || free ? block(at, ['steps'], props.steps, doc.steps, steps) : null,
           owned ? null : block(at, ['on'], props.on, doc.on, false),
         ]
       : []),

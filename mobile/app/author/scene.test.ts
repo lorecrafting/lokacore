@@ -13,11 +13,12 @@ Object.assign(globalThis, {
     setItem: (k: string, v: string) => (stored[k] = v),
   },
 });
-const { lines, pages, scenic } = await import('./build/scene.tsx');
+const { lines, scenic } = await import('./build/scene.tsx');
+const { cutPages, drawPages } = await import('./build/cutpages.tsx');
+const pages = (file: string) => drawPages(cutPages(file) ?? []);
 const { known } = await import('./build/known.ts');
 const { onSaved, refused, run, running, wire } = await import('./build/roomedit.tsx');
 const { BUSY, opened } = await import('./build/formwrite.ts');
-const { ink } = await import('./build/build.ts');
 
 const files: Record<string, string> = {};
 const sent: [string, any][] = [];
@@ -160,50 +161,65 @@ test('a cross-depth move and an empty cut are greyed with the refusal and send n
   await key(all, 'scenes/b.scene', 3, 'ArrowDown');
   assert.deepEqual([sent, refused()], [[], 'no choice below']);
   files['scenes/c.cut'] = 'Mist.\n---\n';
-  all = await drawn(() => pages('scenes/c.cut', false), 'scenes/c.cut', 1);
-  const remove = named(all, 'Remove page 1');
+  all = await drawn(() => pages('scenes/c.cut'), 'scenes/c.cut', 1);
+  const remove = named(all, 'Remove');
   assert.deepEqual(
     [remove.props.disabled, nodes(remove).at(-1).props.children],
-    [true, 'a cut needs a page'],
+    [true, 'a cutscene needs a page'],
   );
 });
 
-// Breaks: Split offered on a page's first line, aimed at the wrong line, or not sent.
-test('Split at a page’s second line sends {split: n}', async () => {
-  files['scenes/d.cut'] = 'A.\n\nB.\nC.\n---\n';
-  const all = await drawn(() => pages('scenes/d.cut', false), 'scenes/d.cut', 4);
-  await press(named(all, 'Split page 2 at line 4'));
-  assert.deepEqual(
-    sent.map(([p, b]) => [p, b.op]),
-    [['/restructure', { split: 4 }]],
-  );
-});
-
-// Breaks: a page line drawn twice, a page's caption missing, misnumbered or after its first line, or
-// the end mark drawn; a page's Move up or Alt-ArrowDown aimed at the
-// wrong line or direction.
-test('a cut draws each line once under its page caption, its end mark not at all; page moves send {move, by}', async () => {
+// Breaks: a page not drawn whole in its one box, misnumbered, or the end mark drawn; a page's Move up or Alt-ArrowDown aimed
+// at the wrong line or direction; its acts drawn before its number is pressed.
+test('a cut draws each page once under its number, its end mark not at all; page moves send {move, by}', async () => {
   const file = 'scenes/d.cut';
-  opened.add(`${file}:5`);
-  const all = await drawn(() => pages(file, false), file, 3);
+  files[file] = 'A.\n\nB.\nC.\n---\n';
+  const all = await drawn(() => pages(file), file, 3);
+  const boxes = all.filter((x) => x.type === 'TextInput');
   assert.deepEqual(
-    all
-      .filter((x) => String(x.key).includes(file))
-      .map((x) => [x.key, x.type, x.type === 'Text' ? x.props.children : '']),
+    boxes.map((x) => [x.props.accessibilityLabel, x.props.defaultValue]),
     [
-      [`page ${file}:1`, 'Text', 'page 1'],
-      [`${file}:1`, 'View', ''],
-      [`page ${file}:2`, 'Text', 'page 2'],
-      [`${file}:3`, 'View', ''],
-      [`${file}:4`, 'View', ''],
+      ['Page 1', 'A.'],
+      ['Page 2', 'B.\nC.'],
     ],
   );
-  await press(named(all, 'Move up page 2'));
+  assert.deepEqual([named(all, 'Page 1'), named(all, 'Page 2')].map((x) => x.props.accessibilityState.expanded), [false, true]); // prettier-ignore
+  assert.equal(all.filter((x) => x.props?.accessibilityRole === 'button').length, 2 + 5);
+  await press(named(all, 'Move up'));
   assert.deepEqual(ops(), [{ move: 3, by: -1 }]);
   await key(all, file, 1, 'ArrowDown');
   assert.deepEqual(ops(), [{ move: 1, by: 1 }]);
   await key(all, file, 3, 'ArrowUp');
   assert.deepEqual(ops(), [{ move: 3, by: -1 }]);
+  await press(named(all, 'Add a page after'));
+  assert.deepEqual(ops(), [{ add: { after: 3, kind: 'page' } }]);
+});
+
+// Breaks: a page's words not written as typed, their breaks lost, written when nothing changed, or lost when the write is
+// refused; an unwritten page shown as `~` or written over by leaving it.
+test('a page is typed in its box and written on leaving it', async () => {
+  const file = 'scenes/w.cut';
+  files[file] = '~\n\nB.\n---\n';
+  const box = (n: number) => nodes(pages(file)).filter((x) => x.type === 'TextInput')[n]!.props;
+  await drawn(() => pages(file), file, 1);
+  assert.deepEqual([box(0).defaultValue, box(0).placeholder], ['', 'Unwritten']);
+  const type = async (n: number, words?: string) => {
+    sent.length = 0;
+    if (words !== undefined) box(n).onChangeText(words);
+    box(n).onBlur();
+    while (running()) await tick();
+  };
+  await type(0);
+  await type(1, 'B. ');
+  assert.deepEqual(sent, []);
+  answer = [409, 'stale'];
+  await type(1, 'B.\nC.\n\n\nD.');
+  assert.deepEqual(ops(), [{ reword: { line: 3, words: 'B.\nC.\n\nD.' } }]);
+  assert.equal(box(1).defaultValue, 'B.\nC.\n\n\nD.', 'refused: kept to try again');
+  answer = [200, { id: 3 }];
+  await type(1);
+  assert.equal(ops().length, 1, 'leaving it again writes it');
+  answer = [409, 'stale'];
 });
 
 // Breaks: after a move the row's acts closed or left on its old line, focus not following the row to
@@ -220,7 +236,7 @@ test('a moved row stays open and takes focus at its new line; an added line take
   const focused = (draw: () => unknown, f: string) => {
     let got = '';
     for (const x of nodes(draw()).filter((x) => String(x.key).startsWith(f)))
-      x.props.children[0]?.props?.ref?.({ focus: () => (got = x.key) });
+      x.props.children?.[0]?.props?.ref?.({ focus: () => (got = x.key) });
     return [got, [...opened].filter((k) => k.startsWith(f))];
   };
   let all = await drawn(() => lines(file), file, 3);
@@ -255,10 +271,14 @@ test('a moved row stays open and takes focus at its new line; an added line take
   opened.clear();
   assert.deepEqual(focused(() => lines(file), file)[0], `${file}:4`);
   assert.deepEqual(JSON.parse(stored['loka-build-row']).slice(0, 2), [`${file}:4`, false]); // shut
-  all = await drawn(() => pages(cutFile, false), cutFile, 1);
-  await press(named(all, 'Move down page 1'));
+  all = await drawn(() => pages(cutFile), cutFile, 1);
+  await press(named(all, 'Move down'));
+  files[cutFile] = 'B.\nC.\n\nA.\n---\n'; // as the move wrote it
+  known.files = {};
+  pages(cutFile);
+  await tick();
   assert.deepEqual(
-    focused(() => pages(cutFile, false), cutFile),
+    focused(() => pages(cutFile), cutFile),
     [`${cutFile}:4`, [`${cutFile}:4`]],
   );
   const g = 'scenes/g.scene'; // a choice moved up past one holding a choice lands on the outer one
@@ -303,6 +323,7 @@ test('a trigger switch writes the whole new on; neither shows unless modal', asy
     !nodes(treatment).some((x) => x.key === 'kind start'),
     'the treatment is not a trigger',
   );
+  opened.add('when scenes/dawn.json:["on"]');
   const all = nodes(scenic({ control: 'modal', on })(at, ['on'], undefined, on, false));
   await press(all.find((x) => x.key === 'kind start'));
   assert.deepEqual(sent, [
@@ -321,10 +342,10 @@ test('a trigger switch writes the whole new on; neither shows unless modal', asy
 test('a page op raises the Undo chip with that op’s one id', async () => {
   let chip: number[] = [];
   onSaved((ids) => (chip = ids));
-  files['scenes/e.cut'] = 'A.\nB.\n---\n';
-  const all = await drawn(() => pages('scenes/e.cut', false), 'scenes/e.cut', 2);
+  files['scenes/e.cut'] = 'A.\n\nB.\n---\n';
+  const all = await drawn(() => pages('scenes/e.cut'), 'scenes/e.cut', 1);
   answer = [200, { id: 7 }];
-  await press(named(all, 'Split page 1 at line 2'));
+  await press(named(all, 'Join with the next'));
   assert.deepEqual(chip, [7]);
 });
 
@@ -337,37 +358,41 @@ function trigger(on: object, t: object, ns: object[]) {
   known.nodes = ns as any;
   return nodes(scenic({ control: 'modal', on })(AT, ['on'], undefined, on, false));
 }
+const WHEN = `when ${AT.file}:["on"]`;
 const lit = (x: any) => x?.props.accessibilityState?.selected;
 const wrote = () => sent.map(([, b]) => b.ops[0].value);
 
-// Breaks (F9.2, loka-hcnlh.136): the trigger not saying when the scene plays, in words per kind
-test('the trigger says when the scene plays', () => {
-  const says = (all: any[]) =>
-    all.find((x) => x.type === 'Text' && /^Plays when: /.test(x.props.children))?.props.children;
-  assert.equal(says(trigger({ start: true }, {}, [])), 'Plays when: the world starts');
-  assert.equal(says(trigger({ entered: 'hall' }, {}, [])), 'Plays when: the player enters hall');
-  const area = trigger({ entered_area: 'shore' }, {}, []); // loka-hcnlh.153
-  assert.equal(says(area), 'Plays when: the player enters area shore');
-  const sp = [{ ref: 'story_point/p', kind: 'story_point' }];
-  assert.equal(
-    says(trigger({ story_point: 'p', outcome: 'b' }, { points: { p: ['b'] } }, sp)),
-    'Plays when: p reaches b',
+// Breaks (F9.2, loka-hcnlh.136): the trigger not saying when the scene plays, in words per kind; its picks out before it is
+// pressed.
+test('the trigger says when the scene plays, by name; pressed, it opens its picks', () => {
+  opened.clear();
+  const says = (on: object, t: object = {}, ns: object[] = []) =>
+    nodes(trigger(on, t, ns).find((x) => x.key === 'when').props.children)[0].props.children;
+  known.rooms = [{ ref: 's:room/hall', key: 'hall', title: 'The Hall' }] as any;
+  const hall = [{ ref: 's:room/hall', kind: 'room' }];
+  assert.equal(says({}), 'nothing yet: pick when');
+  assert.equal(says({ start: true }), 'a new game starts');
+  assert.equal(says({ entered: 'hall' }, {}, hall), 'the player enters The Hall');
+  assert.equal(says({ entered_area: 'low_shore' }), 'the player enters the area Low shore');
+  assert.equal(says({ story_point: 'p', outcome: 'b' }), 'p reaches b');
+  const pull = { action: 'pull', room: 'hall', detail: 'lever', outcome: 'success' };
+  assert.equal(says(pull), 'the player does pull');
+  assert.equal(says({ quest: 'q', outcome: 'failed' }), 'q ends as failed');
+  const kinds = () => trigger({ start: true }, {}, hall).filter((x) => /^kind /.test(x.key));
+  assert.deepEqual(kinds(), []);
+  opened.add(WHEN);
+  assert.deepEqual(
+    kinds().map((x) => nodes(x)[1]?.props.children ?? ''),
+    ['A new game starts', 'They enter a room'],
   );
-  assert.equal(
-    says(trigger({ action: 'pull', room: 'hall', detail: 'lever', outcome: 'success' }, {}, [])),
-    'Plays when: pull succeeds',
-  );
-  assert.equal(
-    says(trigger({ quest: 'q', outcome: 'failed' }, { named: { q: [] } }, [])),
-    'Plays when: q is failed',
-  );
+  known.rooms = [];
 });
 
 // Breaks: a value pick writing another point's offer, an outcome pick writing another point, the
-// lit kind or value not lit or drawn like the rest (not Map's selected box: the action fill, its
-// words in the background colour), unoffered kinds drawn, or a press on a lit kind, value or outcome
-// rewriting the on (a lit value reset to the point's first outcome).
-test('a point trigger: its kinds, values and outcomes lit and each pick writes its own on', async () => {
+// lit kind not lit, unoffered kinds drawn, or a press on a lit kind, value or outcome rewriting the on
+// (a lit value reset to the point's first outcome).
+test('a point trigger: its kinds, values and outcomes, each pick writing its own on', async () => {
+  opened.add(WHEN);
   const sp = (r: string) => ({ ref: `story_point/${r}`, kind: 'story_point' });
   const draw = () =>
     trigger({ story_point: 'p', outcome: 'b' }, { points: { p: ['a', 'b'], q: ['c'] } }, [
@@ -382,43 +407,18 @@ test('a point trigger: its kinds, values and outcomes lit and each pick writes i
       ['kind story_point', true],
     ],
   );
-  assert.deepEqual(
-    [lit(all.find((x) => x.key === 'value p')), lit(all.find((x) => x.key === 'value q'))],
-    [true, false],
-  );
-  const face = ({ color, textDecorationColor }: any) => [color, textDecorationColor];
-  const box = (x: any) => face(x.props.children.props.style); // the pick ruled, not by colour alone
-  assert.deepEqual(
-    ['value p', 'value q'].map((k) => box(all.find((x) => x.key === k))),
-    [
-      [ink('fg'), ink('fg')],
-      [ink('dim'), 'transparent'],
-    ],
-  );
-  for (const k of ['kind story_point', 'value p', 'outcome b'])
-    await press(all.find((x) => x.key === k));
+  const value = (k: string) => draw().find((x) => x.props?.onPress && nodes(x)[1]?.props.children === k); // prettier-ignore
+  assert.deepEqual([lit(value('p')), lit(value('q'))], [true, false]);
+  await press(all.find((x) => x.key === 'kind story_point'));
   assert.deepEqual(sent, []);
-  await press(all.find((x) => x.key === 'value q'));
+  await press(value('p'));
+  assert.deepEqual(sent, []);
+  await press(all.find((x) => x.key === 'outcome b'));
+  assert.deepEqual(sent, []);
+  await press(value('q'));
   assert.deepEqual(wrote(), [{ story_point: 'q', outcome: 'c' }]);
   await press(draw().find((x) => x.key === 'outcome a'));
   assert.deepEqual(wrote(), [{ story_point: 'p', outcome: 'a' }]);
-});
-
-// Breaks: a current value no point offers drawn nowhere or unlit (nothing lit), or pressing it rewriting the on.
-test('a point trigger on a point no longer offered shows it lit first; pressing it sends nothing', async () => {
-  const all = trigger({ story_point: 'gone', outcome: 'z' }, { points: { q: ['c'] } }, [
-    { ref: 'story_point/q', kind: 'story_point' },
-  ]);
-  const values = all.filter((x) => /^value /.test(x.key));
-  assert.deepEqual(
-    values.map((x) => [x.key, lit(x)]),
-    [
-      ['value gone', true],
-      ['value q', false],
-    ],
-  );
-  await press(values[0]);
-  assert.deepEqual(sent, []);
 });
 
 // Breaks: a quest's typed outcome not written on leaving the field, an unchanged or refused one
@@ -432,7 +432,7 @@ test('a quest trigger writes a typed outcome on blur, refuses a bad one, shows t
     );
   const type = async (t: string) => {
     sent.length = 0;
-    const input = draw().find((x) => x.props?.accessibilityLabel === 'outcome');
+    const input = draw().find((x) => x.props?.accessibilityLabel === 'Ending');
     input.props.onChangeText(t);
     input.props.onBlur();
     while (running()) await tick();
@@ -453,7 +453,7 @@ test('a quest trigger writes a typed outcome on blur, refuses a bad one, shows t
 test('a quest outcome left while another gesture writes is kept and said; leaving again writes it', async () => {
   const input = () =>
     trigger({ quest: 'other_quest', outcome: 'completed' }, {}, []).find(
-      (x) => x.props?.accessibilityLabel === 'outcome',
+      (x) => x.props?.accessibilityLabel === 'Ending',
     );
   sent.length = 0;
   let release = () => {};

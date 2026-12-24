@@ -98,6 +98,10 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   `liquid`, `conversation`, `quest`, `cutscene`, `story point`, `rule`, `behaviour`, `service`, `restock`, `named condition`, `action`, `skill`, `emote`, `status`, `bleed`, `fact`,
   `topic`, `attribute`, `pool`, `text`. Never `npc`, `reaction`, `population`, `barrier`, `replenish` or `resource` to the author. `Search names, words and commands`, `Clear`,
   `Nothing found.`, `Recently opened`, `Recent changes`, `Show N more`, `In no area`, `About <area>`; the commands' `… the selected room`. Rule: [Book UI, Project](../system/book-ui.md#author-mode-dev-only).
+- `cutscene.tsx`, `cutpages.tsx`, `trigger.tsx`, `itemcaptions.ts` `SCENE` (loka-hcnlh.184.12): `Plays when`; its kinds `A new game starts`, `They enter a room`, `They enter an
+  area`, `A story point is reached`, `A quest ends`, `They do an action`, `They sleep in a paid bed`; `Page N`, `Add a page`, `Add a page after`, `Join with the next`,
+  `An empty line starts a new page.`, `Preview`, `Stop preview`, `Then`, `Look`, `Facts it sets`, `Story point it reaches`, `Ending`. Never `modal`, `trigger`, `narrate`, `await_ack`
+  or `on_end` to the author, but under `Advanced`. A sheet's head names its kind as Project does. Rule: [Book UI, a cutscene's own sheet](../system/book-ui.md#author-mode-dev-only).
 - `itemcaptions.ts`, `item.tsx`, `parts.ts` (loka-hcnlh.184.11): an item's parts, `Equipment`, `Weapon`, `Food`, `Light`, `Holds liquid`, `Container`, `Readable`,
   `Bandage`, `Taking and giving`, `Sounds and smells`, `Other text`, `Weight and tags`, and their fields (`Worn on`, `Bonuses while worn`, `Most items`, `Lid`, `Statuses it
   gives`, `Cannot be given away`). A list's own `Add status`, `Add bonus`, `Add immunity`. Never `slot`, `edible`, `vessel`, `fuel`, `affects`,
@@ -137,10 +141,6 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   offer`, `allies` → `Add ally`). A list item's head is its tag, name, title or named definition
   (`narrate`, `wait`, an offer's item key), was its index. Rule: [Book UI, Build: the Rules
   block](../system/book-ui.md#author-mode-dev-only).
-- `cutscene.tsx` `WORDS` (loka-hcnlh.155): a scene step's sentence head, `Narrate:`, `Wait for
-  Continue`, `End`, `Choice:`, `Show the picked option` (`narrate`, `await_ack`, `end`, `choice`,
-  `branch`); `Change` (a step's type picks), `Add step`, `Advanced` (the folded control and raw
-  `on`). Rule: [Book UI, Build: scene rows](../system/book-ui.md#author-mode-dev-only).
 - `form.tsx` `shop` (loka-hcnlh.127): `'needs an item this person holds and one resource that never recovers'`,
   the reason Add shop is greyed when the seed could not name the offer's item or the paid resource.
 - `value.tsx` `value` (loka-hcnlh.142): `Person, line N` (`npc:`, the Builder's word for an NPC),
