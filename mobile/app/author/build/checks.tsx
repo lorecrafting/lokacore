@@ -170,7 +170,7 @@ function nameIn(area: boolean, file: string, path: Step[], whole = false) {
   const places = own.filter((s) => typeof s === 'number').map((n) => n + 1);
   const name = ownCaption(kind, own) ?? (own.length === 1 ? caption(own) : undefined);
   // under a key of the author's, or an exit's way: the line says whose it is
-  const theirs = own.some((s, i) => own[0] === 'exits' || (typeof s === 'string' && s !== 'world' && !ownCaption(kind, own.slice(0, i + 1)))); // prettier-ignore
+  const theirs = own.some((s, i) => own[0] === 'exits' || (typeof s === 'string' && !ownCaption(kind, own.slice(0, i + 1)))); // prettier-ignore
   const part = (s: Step, i: number) =>
     typeof s === 'number'
       ? s + 1

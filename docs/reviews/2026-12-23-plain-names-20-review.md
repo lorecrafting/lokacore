@@ -31,3 +31,17 @@
 - Checks rows computed for every text field: `theirs` loses and repeats nothing.
 - 16 breaks planted. Caught, 8: a dropped caption, swapped scope words, `offered` always true, the shown word written, `theirs` off, exits not `theirs`, and `tagName` off for an answer's test and for a fact's value. Not caught, 8: B1's three and N1's five.
 - Not run: the live page, browser suites, a phone, a screen reader. Names were compared within one schema node, not across a whole drawn page. The PR body's own planted breaks were not re-run.
+
+## Re-check
+
+At `73993322378f6b0017d50b9210fa0a9263667009`: step 20's own changes since `b3e6ae315`, and the merge of `builder/world-19` in `checks.tsx` and `onward.test.ts`.
+
+- **B1 closed.** `generic.test.ts` draws a fact's scope, once holding `realm`, and a conversation's `entry`. Each of the three breaks of `picks` turns it red.
+- **S1 closed.** Drawn again: `Then › 1 › Words`, `What happens › When it works › Then › 1 › Words`, `Answers › go › Then › 1 › Words`, `What it gives › Words`. By the schemas, `text` is the only typed line in a step or a benefit without a name of its own, so `inSentence` covers them all.
+- **N1 closed.** Each of the five wrong words turns `captions.test.ts` red. **N2, N3 closed.** **N4 left** by choice: `Add…` still says it.
+- **The merge** keeps both sides: a settings row leaves out `World`, a root file's row has its names, and an author's key or an exit still says whose line it is. The dropped `Name` of a pool named no field: the schema gives a pool none.
+- **N5 (nit)** `mobile/app/author/build/checks.tsx` (`theirs`, `s !== 'world'`): does nothing for the settings, where `world` has a name already, and every touched test passes without it. Elsewhere it is wrong: an answer the author keys `world` would lose its key from its row. Delete it.
+- Touched test files 842 of 842 and `tsc` clean. 14 breaks planted: 13 caught, the other is N5's.
+- No CI at this head: it was not pushed when checked.
+
+Final verdict: **APPROVE WITH NOTES**
