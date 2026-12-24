@@ -82,7 +82,9 @@ export function settings(at: At, root: Obj, doc: Obj, read: (file: string) => un
       )}
       {name === 'Stats' && (
         <View style={row}>
-          {STATS.map(([label, file]) => act(label, () => known.open(`def:${file}`)))}
+          {STATS.filter(([, file]) => read(file)).map(([label, file]) =>
+            act(label, () => known.open(`def:${file}`)),
+          )}
         </View>
       )}
     </View>,
