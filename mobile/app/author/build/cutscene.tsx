@@ -17,6 +17,7 @@ import {
   stepPages,
   WORDS as PAGES,
 } from './cutpages.tsx';
+import { lost } from './cutdrafts.tsx';
 import { aiming } from './fieldstyle.ts';
 import { block, field, side, WORDS as FORM } from './form.tsx';
 import { aim, drop, id, opened, toggle, type At, type Obj } from './formwrite.ts';
@@ -90,6 +91,7 @@ function pages(at: At, props: Props, doc: Obj, file: string, cut: ReturnType<typ
         )
       : null,
     ...drawPages(all),
+    ...lost(file.replace(/\.json$/, '.cut')),
     !own ? side([], <View key="blank">{blankNote()}</View>) : null,
     !all.length && theirs ? side([], <View key="parent">{note(WORDS.parent)}</View>) : null,
     asks < 0 ? null : choice(at, props, asks, steps![asks]!),

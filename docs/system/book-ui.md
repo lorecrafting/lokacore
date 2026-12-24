@@ -1803,12 +1803,13 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `Join with the next` (a `.cut`'s) and `Remove`, one that cannot greyed with why; Alt with an arrow moves it. `Add a page` follows the last. The pages are its `.cut`'s, where
     an empty line starts a new page, as a dim line says; or, when its own file has `steps`, the lines among those. With both, which does not compile, a line says so and `Keep the .cut file's`
     drops the `steps`. An act pressed straight from a box waits for its words to be written; while a page's words are unwritten (a refused save), every act is refused, saying so, as is one
-    on pages that another editor changed. A dream has exactly three, then its question and
+    on pages that another editor changed. Unsaved words follow their page as others are written, split or moved (`cutdrafts.tsx`); those whose page another editor
+    changed are said under the pages, `Not saved: “…”`, with `Discard`. A dream has exactly three, then its question and
     each answer with what they read then. `Preview` shows one page at a time as the player gets it, `Page 1 of 3` with `Continue`, a dream's answers as buttons, and ends after the last or
-    on `Stop preview`; it writes nothing and leaves the playtest be. Then its other fields (`Then`: what follows it), and a folded `Advanced`: its kind (modal or
+    on `Stop preview`; it writes nothing, leaves the playtest be and ends as the sheet closes. Then its other fields (`Then`: what follows it), and a folded `Advanced`: its kind (modal or
     presentation only, as picks: a switch writes the whole new branch), its raw `steps` and, when `Plays when` does not own all of it, its raw `on`. A Checks row aimed at one of these
     opens Advanced. A pattern (abstract), or one that extends another, is the same page; one with no pages of its own says they are in the cutscene it extends
-    and offers no first page, which would replace them all: its raw `steps` under Advanced can.
+    and offers no first page, which would replace them all: its raw `steps` under Advanced can. One kept in its area's one file (`areas/<a>.json`) is still the plain form.
   - **ScenePage.** In Build a `.cut` page is captioned `page P` and edits through the seam's field;
     each line of a many-line page is its own press, as an in-place field's line, and opens and
     saves only that line. The page stays one key: its unconfirmed mark is on every line, and its

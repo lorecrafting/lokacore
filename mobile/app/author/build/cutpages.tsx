@@ -11,10 +11,11 @@ import { unwritten, withBreaks } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { spoken } from './fieldstyle.ts';
 import { field, INPUT, LABEL } from './form.tsx';
-import { BUSY, drafts, focusing, id, keep, ops, sent, set, still, wrote, type At, type Obj } from './formwrite.ts'; // prettier-ignore
+import { BUSY, drafts, focusing, id, keep, ops, sent, set, still, written, wrote, type At, type Obj } from './formwrite.ts'; // prettier-ignore
 import { known } from './known.ts';
 import { note } from './note.tsx';
 import { opened } from './formwrite.ts';
+import { strays, take, went } from './cutdrafts.tsx';
 import { ed, io, leaving, refused, row, run, tell } from './roomedit.tsx';
 import { landing, line, restructured, source, wrap, type Src } from './scene.tsx';
 import { face } from './act.tsx';
@@ -37,7 +38,8 @@ export const WORDS = {
   preview: 'Preview',
   stop: 'Stop preview',
   next: 'Continue',
-  unsaved: 'A page has words that are not saved yet. Click into it, then out, to save them first.',
+  unsaved:
+    'Some words are not saved yet. Click into their page, then out, to save them, or discard them.',
   several: 'That page is several pages now. Choose again.',
   changed: 'The pages changed since they were read. Choose again.',
 };
@@ -54,9 +56,9 @@ const firsts = (ls: string[]) => blocks(ls).map(([first]) => first);
 /** An act on the pages, `go`: after the words the press just left are written, and not while any (`held`) are unwritten,
  * which an act would put on another page. */
 async function onPages(held: () => boolean, go: () => Promise<unknown>) {
-  const written = leaving(); // a press on an act takes the cursor out of a box, which writes it
-  if (written) await written;
-  if (held()) return void ((written && refused()) || tell(WORDS.unsaved)); // just refused: that says why
+  const last = leaving(); // a press on an act takes the cursor out of a box, which writes it
+  if (last) await last;
+  if (held()) return void ((last && refused()) || tell(WORDS.unsaved)); // just refused: that says why
   await run(go);
 }
 
@@ -67,10 +69,8 @@ export function cutPages(file: string): Page[] | null | undefined {
   const all = s.bytes.split('\n');
   const its = blocks(all).filter(([first]) => all[first]!.trim() !== '---'); // the end mark is the file's, not the author's
   const said = its.map(([a, b]) => all.slice(a, b + 1).map((l) => l.trim()).join('\n')); // prettier-ignore
-  // a draft is its words' page's, wherever another write moved it: the nth with those words
-  // ponytail: one whose page's words another editor changed is not shown again; list it when that happens
-  const keys = said.map((w, i) => `${file} page ${said.slice(0, i).filter((x) => x === w).length} ${w}`); // prettier-ignore
-  const held = () => keys.some((k) => drafts.has(k));
+  const keys = take(file, s.sha256, said);
+  const held = () => strays(file, []).length > 0; // any draft of the file, in a box or in none
   return its.map(([first], i) => {
     const does = (op: (n: number) => Op, last = false) =>
       acting(file, s, [first, i], held, op, last);
@@ -143,7 +143,7 @@ function typed(file: string, s: Src, n: number, i: number, words: string, key: s
     left = { file, was: s.sha256, i };
     const op: Op = { reword: { line: n, words: said } };
     void run(() => ed.call('restructure', { file, was: s.sha256, op, carry: [] }), BUSY).then(
-      (ok) => (ok ? wrote(key) : keep(key, t!)),
+      (ok) => (ok ? (went(file, s.sha256, i, said), wrote(key)) : keep(key, t!)),
     ); // not written: leaving it again writes it
   };
   return (
@@ -167,9 +167,15 @@ const END: Told[] = [{ type: 'await_ack' }, { type: 'end' }];
 const plainly = (steps: Told[]) =>
   steps.map((s) => s?.type).join(' ').replace(/^(narrate )+/, '') === 'await_ack end'; // prettier-ignore
 
-const wordless = (steps?: Told[]) => JSON.stringify(steps?.map((s) => ({ ...s, text: undefined })));
+/** Whether `now` is the `steps` drawn, but for the words of the pages written since they were. */
+const same = (at: At, now: Told[] = [], steps: Told[]) =>
+  now.length === steps.length &&
+  steps.every((s, i) => {
+    const own = written(id(at, ['steps', i, 'text']));
+    return JSON.stringify(own ? { ...now[i], text: s.text } : now[i]) === JSON.stringify(s);
+  });
 /** Writes what `edit` makes of the file's steps as they stand now, its page `from` landing at `to` (`landing`): never the
- * list as drawn, whose words may be older. Refused when more than their words differ from the `steps` drawn. */
+ * list as drawn, whose words may be older. Refused when they are not the `steps` drawn, but for the words just typed. */
 const toSteps = (
   at: At,
   steps: Told[],
@@ -182,7 +188,7 @@ const toSteps = (
     async () => {
       const { bytes, sha256 } = await io.source(at.file);
       const now = (JSON.parse(bytes) as { steps?: Told[] }).steps;
-      if (wordless(now) !== wordless(steps)) return WORDS.changed;
+      if (!same(at, now, steps)) return WORDS.changed;
       const o = ops(['steps'], edit(now!));
       return landing(at.file, from, to, () => sent({ ...at, was: sha256 }, o));
     },
@@ -247,6 +253,7 @@ export const drawPages = (pages: Page[]) =>
 
 /** What Preview shows: the file, how far it is, and the answer picked. Never kept, never in the playtest. */
 let showing: { file: string; at: number; picked?: number } | undefined;
+const closed = (el: unknown) => void (el || (showing = undefined)); // its sheet closed: opened again, the pages are there
 type Ask = { prompt: string; answers: { label: string; text: string }[] };
 /** Preview's button for `file`, or, on, its page as the player reads it: Continue turns it, and after the last it ends. */
 export function preview(file: string, pages: string[], ask?: Ask) {
@@ -260,7 +267,7 @@ export function preview(file: string, pages: string[], ask?: Ask) {
   const last = answer || (at >= pages.length - 1 && !ask);
   const turn = last || words === undefined ? show(undefined) : show({ file, at: at + 1 });
   return (
-    <View key="previewing" style={{ paddingHorizontal: space.md, gap: space.md }}>
+    <View key="previewing" ref={closed} style={{ paddingHorizontal: space.md, gap: space.md }}>
       {asking ? null : <Text style={LABEL}>{WORDS.of(at + 1, pages.length)}</Text>}
       <Text style={{ ...type.body, color: ink('fg') }}>
         {unwritten(words ?? '~') ? WORDS.unwritten : words}
