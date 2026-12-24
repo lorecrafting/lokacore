@@ -36,3 +36,22 @@ Runs on the real driver and SQLite, each save then cold reopened with its receip
 - Not checked: a browser or phone (the App's pulses by reading only); the full suites (CI); an old save's upgrade beyond the existing test.
 
 Verdict: **APPROVE WITH NOTES**. The behaviour is right in every run; S1 is a small, test-only change.
+
+## Re-check at `9819a0cbd1a5c25c605d5f736003f930757f3f84`
+
+Scope: the fixes in `3b388b845`. No product logic changed: outside tests, fixtures and docs, only the author help sentence for `attacks_on_arrival` and its generated copies.
+
+- **S1 fixed.** `combat_schedule.test.ts` authors `recap_after_minutes: 1` and has the cut-short case. Run: `private away = false` fails "closed again before it was settled"; `resumed ||` for `!live ||` fails "the app was closed".
+- **N1 fixed.** `save.md:323` names the reopen, and the flag a coalesced receipt takes.
+- **N2 fixed.** "kernel_api 1.162" opens the On arrival paragraph.
+- **Q1 filed** as `loka-hcnlh.185.1`, open.
+- **The [second review](2026-12-24-no-attack-while-away-contract-review.md)'s S1 fixed.** Contracts regenerated for each break: enum dropped, type dropped, enum widened to `[true, false]`, and `away` deleted each fail both `validate.test.ts` and `contracts_test.exs`, on the two new rows.
+- **Its N1 to N3 fixed.** With the guard in `proposal.ts` removed, `standing.test.ts` now fails, at the new away case (`:345`); with every `elapsed` step treated as away it fails too. The help sentence says "the app closed or hidden".
+
+Evidence: unbroken, `standing`, `combat_schedule`, `validate`, `contracts_test` and `source_reference_test` pass; `contracts.exs --check` passes. No new findings.
+
+CI: no run for this head when looked at, once; it was not yet on GitHub.
+
+Not checked: the full suites and type checks (CI), a browser or phone.
+
+Verdict: **APPROVE**.
