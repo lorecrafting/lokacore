@@ -86,7 +86,7 @@ amk() {
   O=$(mktemp -d); git init -q --bare -b main "$O"; R=$(mktemp -d); cd "$R"; git clone -q "$O" . 2>/dev/null
   git checkout -qb main; mkdir -p .beads docs/reviews bin/lib; echo '{"id":"base"}' > .beads/issues.jsonl; echo r > docs/ROADMAP.md; echo n > notes.md
   cp "$bin/review_index.sh" "$bin/check_beads_export.py" bin/; cp "$bin/lib/beads_sync.sh" bin/lib/; sh bin/review_index.sh; [ -z "${STALE-}" ] || sed 's/^info=/exit 9; info=/' "$bin/after_merge.sh" > bin/after_merge.sh
-  git add . && git commit -qm base && git push -q origin main
+  git add . && GIT_COMMITTER_DATE=${SAVED:-2026-01-01T00:00:00Z} git commit -qm base && git push -q origin main
   git checkout -qb pr; echo feature > f; git add f && git commit -qm pr && git push -q origin pr; git branch review-7
   git checkout -q main; git worktree add -q "$R.wt" pr 2>/dev/null
   M=$(mktemp -d); git clone -q "$O" "$M" 2>/dev/null; (cd "$M" && git merge -q --no-ff origin/pr -m merge && { [ -z "${STALE-}" ] || { cp "$bin/after_merge.sh" bin/ && git commit -qam script; }; } && git push -q origin main)
@@ -116,10 +116,15 @@ grep -qx 'sync --merge' "$R.br" && grep -qx 'close loka-a --force --reason Merge
 [ ! -d "$R.wt" ] && ! git rev-parse -q --verify pr > /dev/null && ! git rev-parse -q --verify review-7 > /dev/null \
   && ! git ls-remote --exit-code --heads origin pr > /dev/null || bad 'after_merge success: worktree or refs left'
 # Break: main moved the export too (loka-kovp): the run refuses, or main's row or the local write is lost.
-amk; (cd "$M" && echo '{"id":"m"}' >> .beads/issues.jsonl && git commit -qam beads && git push -q origin main)
+amk; (cd "$M" && echo '{"id":"m"}' >> .beads/issues.jsonl && GIT_COMMITTER_DATE=2026-01-02T00:00:00Z git commit -qam beads && git push -q origin main)
 am export-both 0; git fetch -q origin
 [ "$(git show origin/main:.beads/issues.jsonl)" = "$(printf '{"id":"base"}\n{"id":"m"}\n{"id":"local-write"}\n{"id":"closed loka-a"}')" ] \
   || { bad 'after_merge export-both: a row lost'; git show origin/main:.beads/issues.jsonl; }
+# Break: a merge within a day of the last saved export commits it again, or loses a row, or leaves the issue open.
+SAVED="$(date +%s) +0000" amk; am same-day 0; git fetch -q origin
+[ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] && [ "$(git log -1 --format=%s)" = merge ] \
+  && [ "$(cat .beads/issues.jsonl)" = "$(printf '{"id":"base"}\n{"id":"local-write"}\n{"id":"closed loka-a"}')" ] && [ ! -d "$R.wt" ] \
+  || { bad 'after_merge same-day: committed, or a row lost'; git log -2 --format=%s; cat .beads/issues.jsonl; }
 # Break: a commit pushed to the PR branch after the merge is deleted with the remote branch.
 amk; head=$(git rev-parse HEAD)
 (cd "$M" && git checkout -q -b pr origin/pr && echo late > late && git add late && git commit -qm late && git push -q origin pr)
