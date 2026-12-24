@@ -14,7 +14,7 @@ import { INSTALLED, loadCartridge, newWorld, step } from '../src/index.ts';
 import { stepElapsed } from '../src/runtime/world.ts';
 import { elapsedCommandId } from '../src/foundation/id_source.ts';
 import type { Cartridge, World } from '../src/runtime/decision.ts';
-import type { CommandId, DeltaOp, EntityId } from '../src/contracts.gen.ts';
+import type { Command, CommandId, DeltaOp, EntityId } from '../src/contracts.gen.ts';
 import { decode, encode } from '../src/foundation/canonical.ts';
 import { key } from '../src/foundation/compose.ts';
 import { pending, spokenBy } from '../src/mechanics/dialogue/shared.ts';
@@ -340,7 +340,7 @@ test('one who attacks on arrival does so when its schedule brings it to the play
       ...(away && { away }),
     };
     const cid = elapsedCommandId(run_id, w.context, from, until);
-    const next = stepElapsed(w, { id: cid, world_context_id: w.context, payload } as never, 1);
+    const next = stepElapsed(w, { id: cid, world_context_id: w.context, payload } as Command, 1);
     assert.equal(next.decision.kind, 'accepted', JSON.stringify(next.decision));
     assert.equal(!!engaged(next.world, w.body), !away);
     assert.equal(next.world.state.containers[id(w, 'npc', 'guard')], w.state.containers[w.body]);
