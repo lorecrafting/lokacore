@@ -27,7 +27,7 @@ function lacks(f: Form | null | undefined, field: string) {
   if (at?.mech?.blocked.some((b) => b.field === field) || at?.seed?.(field) !== undefined)
     return undefined; // kernel allowed.ts says why, or it can start
   if (field === 'weapon') return 'make a skill first';
-  if (field === 'edible') return 'make an effect first, for it to give';
+  if (field === 'edible') return 'make a status first, for it to give';
   return field === 'bandage' ? 'make a skill and a kind of bleeding first' : undefined;
 }
 const templated = (doc: Obj) => (doc.location as Obj | undefined)?.in === 'template';

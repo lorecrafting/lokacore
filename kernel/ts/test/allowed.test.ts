@@ -60,8 +60,9 @@ test('a field waits for the field it needs; a seeded one carries every key the c
   );
   // a template holds nothing and is worn by no one (death.ex `template`); nothing eaten burns (food.ex valid?)
   const at = { location: { in: 'template' } };
-  for (const [f, caps] of [['container', {}], ['slot', { equipment: 1 }], ['barrier', {}]] as const)
+  for (const [f, caps] of [['slot', { equipment: 1 }], ['barrier', {}]] as const)
     assert.deepEqual([pass('items', f, { container: true }, caps), pass('items', f, { ...at, container: true }, caps)], [true, false], f); // prettier-ignore
+  assert.equal(pass('items', 'container', at), true); // a corpse, a template, must be one (death.ex)
   const caps = { light: 1 };
   assert.deepEqual([pass('items', 'fuel', {}, caps), pass('items', 'fuel', { edible: {} }, caps)], [true, false]); // prettier-ignore
   // what an extending item's parent may have is left to the compiler (review of #945)

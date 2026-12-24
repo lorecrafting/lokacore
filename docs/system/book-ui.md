@@ -1243,7 +1243,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `Other text` (its line in the room, the words typed for it, other names) and `Weight and tags: 300 g, 2 tags`, are on every item's own page and not
     in place on the room's. `Add…` holds what it is not yet: first what can be added now, then, dim, what waits, with why (`Weapon`: `add Equipment first, worn on “wield”`;
     a module that is off, `Turn on`). A pick writes the least that compiles and opens that part (a weapon or bandage with the first skill the
-    world has; with none, `make a skill first`; a food restores `mv` where standing does, else gives the first effect); one with no least value opens for the author to choose, and writes nothing until they do. The lines read the
+    world has; with none, `make a skill first`; a food restores `mv` where standing does, else gives the first status); one with no least value opens for the author to choose, and writes nothing until they do. The lines read the
     item's own file, so one that does not compile yet keeps them. An open part has an Add for each field it lacks, none before the field it goes with (`identified if` needs a bonus, a lid a container).
   - **A spawn's page** (`spawn.tsx`, [`spawns.ts`](../../kernel/ts/play/spawns.ts); slice 15). A room's `Spawns:` line opens it: `Who`,
     `They come in at`, `And walk to`, its numbers side by side, then what each carries and leaves behind, and the rest; `Add…` holds what it
@@ -1803,12 +1803,13 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `Join with the next` (a `.cut`'s) and `Remove`, one that cannot greyed with why; Alt with an arrow moves it. `Add a page` follows the last. The pages are its `.cut`'s, where
     an empty line starts a new page, as a dim line says; or, when its own file has `steps`, the lines among those. With both, which does not compile, a line says so and `Keep the .cut file's`
     drops the `steps`. An act pressed straight from a box waits for its words to be written; while a page's words are unwritten (a refused save), every act is refused, saying so, as is one
-    on pages that another editor changed. A dream has exactly three, then its question and
+    on pages that another editor changed. Unsaved words follow their page as others are written, split or moved (`cutdrafts.tsx`); those whose page another editor
+    changed are said under the pages, `Not saved: “…”`, with `Discard`. A dream has exactly three, then its question and
     each answer with what they read then. `Preview` shows one page at a time as the player gets it, `Page 1 of 3` with `Continue`, a dream's answers as buttons, and ends after the last or
-    on `Stop preview`; it writes nothing and leaves the playtest be. Then its other fields (`Then`: what follows it), and a folded `Advanced`: its kind (modal or
+    on `Stop preview`; it writes nothing, leaves the playtest be and ends as the sheet closes. Then its other fields (`Then`: what follows it), and a folded `Advanced`: its kind (modal or
     presentation only, as picks: a switch writes the whole new branch), its raw `steps` and, when `Plays when` does not own all of it, its raw `on`. A Checks row aimed at one of these
     opens Advanced. A pattern (abstract), or one that extends another, is the same page; one with no pages of its own says they are in the cutscene it extends
-    and offers no first page, which would replace them all: its raw `steps` under Advanced can.
+    and offers no first page, which would replace them all: its raw `steps` under Advanced can. One kept in its area's one file (`areas/<a>.json`) is still the plain form.
   - **A spell's, a skill's and a status's page, and an action's** (`ability.tsx`, `abilitycaptions.ts`; slice 13). The form, its fields named in plain words, in the
     order they are made, with what an action does and a status's messages open; words kept under a text key are shown and written there. A spell (an action cast
     by its word) is a kind of its own in Project; its `New spell` takes the word, letters alone, and makes the action with the fact that says it is learned. Under the
