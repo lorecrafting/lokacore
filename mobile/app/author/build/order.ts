@@ -68,6 +68,7 @@ export const ROOM: Record<string, string> = {
 export const TALK: Record<string, string> = {
   prompt: 'They say',
   choices: 'Answers',
+  label: 'Words',
   narration: 'Reply',
   narration_variants: 'Other replies',
   once: 'Only once',

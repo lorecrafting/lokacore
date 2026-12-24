@@ -30,7 +30,11 @@ const loaded = async () => (await import(`./build/onward.tsx?${++page}.tsx`)) as
 const HEN = { file: 'npcs/hen.json', words: 3, placeholders: ['name', 'shop.0.sold'] };
 const DUSK = { file: 'scenes/dusk.cut', words: 9, placeholders: ['line 1', 'line 4', 'line 8'] };
 const TEXT = { file: 'text.json', words: 2, placeholders: ['room.hall.description'] };
-const NELL = { file: 'dialogues/nell.json', words: 2, placeholders: ['choices.leave.narration'] };
+const NELL = {
+  file: 'dialogues/nell.json',
+  words: 2,
+  placeholders: ['choices.leave.label', 'choices.leave.narration'],
+};
 const FEN = { file: 'areas/fen.json', words: 2, placeholders: ['items.old_cup.description'] };
 const FELL = {
   file: 'actions/fell.json',
@@ -213,6 +217,7 @@ test('Checks starts at the first line, its sheet has the bar, and a reload puts 
   const rows = nodes(sheets.checks!.body(''));
   const row = (at: string) =>
     rows.find((n) => n.key === `todo ${at}`).props.children.props.children;
+  assert.equal(row('dialogues/nell.json choices.leave.label'), 'Answers › leave › Words');
   assert.equal(row('dialogues/nell.json choices.leave.narration'), 'Answers › leave › Reply');
   assert.equal(row('areas/fen.json items.old_cup.description'), 'old cup › Description');
   assert.equal(row('actions/fell.json name'), 'Name');
