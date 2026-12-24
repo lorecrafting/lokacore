@@ -17,8 +17,8 @@ import {
 import { holds } from './policy.ts';
 import { level, resourceRef } from './resource.ts';
 import { living } from './death/shared.ts';
-import { admission, helperNotes, packPlan } from './combat/behavior.ts';
-import { attackable, engaged, encounterId, npcRef } from './combat/shared.ts';
+import { admission, helperNotes } from './combat/behavior.ts';
+import { attackable, engaged, encounterId, keptOff, npcRef } from './combat/shared.ts';
 import { jobId } from './schedule/daily.ts';
 import { attacked } from './crow/behavior.ts';
 import { running } from './scene/shared.ts';
@@ -182,6 +182,7 @@ function hostileAt(
             world.roomIds[refString(npc.disposition.arrest.to)] !== there)) &&
         living(world, id) &&
         !engaged(world, id as EntityId) &&
+        !keptOff(world, id as EntityId) &&
         !concealed(world, bodyOf(world, actor)!, id as EntityId) // status reader 8
       );
     })
@@ -204,8 +205,7 @@ export function opened(
 ): { ops: DeltaOp[]; narration: Text[] } {
   const job = npcRef(world, npc);
   const roster = admission(world, npc, steps)?.filter((id) => !out(id));
-  // a pack kept off (population/shared.ts suppressed) fights no one, as Attack refuses it
-  if (!job || (packPlan(world, npc) && !roster?.includes(npc))) return NONE;
+  if (!job) return NONE;
   const encounter_id = encounterId(mint);
   const job_id = jobId(mint);
   const ops: DeltaOp[] = [

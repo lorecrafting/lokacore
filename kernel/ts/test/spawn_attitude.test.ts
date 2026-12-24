@@ -107,14 +107,26 @@ test('a copy born in the room does not attack', () => {
   assert.equal(met.row, undefined);
 });
 
-// Breaks: a pack a bell keeps off attacks, a fight Attack refuses and the engine rejects.
-test('a pack kept off attacks no one', () => {
-  const w = world(attitude({}), nest);
+// Breaks: a pack a bell keeps off attacks, a fight Attack refuses and the engine rejects; or it lets the player by another
+// who is hostile there.
+test('a pack kept off attacks no one, and hides no one who does', () => {
+  const men = ['raider', 'gil', 'boar', 'wight', 'guard'];
+  const w = world((c) => {
+    attitude({})(c);
+    for (const k of men) c.npcs[`${prefix}:npc/${k}`].disposition = c.npcs[GOBLIN].disposition;
+  }, nest);
   const plan = key(ref('population', 'goblins'));
   const row = { ...w.state.population_plans![plan]!, suppression: { ends_at: 90000 } } as any;
   const population_plans = { ...w.state.population_plans, [plan]: row };
   const off = { ...w, state: { ...w.state, population_plans } } as World;
   assert.equal(act(off, { type: 'move', direction: 'south' }).row, undefined);
+  const ids = men.map((k) => w.entityIds[`${prefix}:npc/${k}`]!);
+  const pack: string[] = [h1, h2];
+  const last = ids.find((id) => pack.every((p) => id > p))!; // asked after the pack
+  assert.ok(last);
+  const containers = { ...off.state.containers, [last]: home };
+  const beside = { ...off, state: { ...off.state, containers } } as World;
+  assert.equal(act(beside, { type: 'move', direction: 'south' }).row?.npc_id, last);
 });
 
 // Breaks: a damage spell on one of a pack opens a fight without the others, which the engine rejects as a fault.
