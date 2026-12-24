@@ -29,16 +29,16 @@ const all = (file: string) =>
     .flatMap((k) => placed(file, k) ?? [])
     .sort((a, b) => b.i - a.i);
 
-/** The writes that went through on bytes still drawn: page `i` of `was` now reads `pages`. */
-let gone: { file: string; was: string; i: number; pages: string[] }[] = [];
-export const went = (file: string, was: string, i: number, words: string) =>
-  void gone.push({ file, was, i, pages: words.split(/\n\n+/).filter(Boolean) });
+/** The writes that went through on bytes still drawn: page `i` of `was`, which read `over`, now reads `pages`. */
+let gone: { file: string; was: string; i: number; over: string; pages: string[] }[] = [];
+export const went = (file: string, was: string, i: number, over: string, words: string) =>
+  void gone.push({ file, was, i, over, pages: words.replace(/^[ \t]+|[ \t]+$/gm, '').split(/\n\n+/).filter(Boolean) }); // prettier-ignore
 /** Takes each draft of a file to its page's new place and words, once write `g` of it shows. */
-function follow({ file, i, pages }: (typeof gone)[number]) {
+function follow({ file, i, over, pages }: (typeof gone)[number]) {
   const [words, more] = [pages[0] ?? '~', Math.max(0, pages.length - 1)]; // an emptied page is unwritten
   for (const d of all(file))
     if (d.i > i) rekey(d.k, keyed(file, d.i + more, d.words));
-    else if (d.i === i && !more) rekey(d.k, keyed(file, i, words)); // typed in again meanwhile
+    else if (d.i === i && d.words === over && !more) rekey(d.k, keyed(file, i, words)); // typed in again meanwhile
 }
 hiding.add(() => (gone.forEach(follow), (gone = []))); // web reloads on the write, before the new bytes are drawn
 

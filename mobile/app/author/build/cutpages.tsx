@@ -143,7 +143,7 @@ function typed(file: string, s: Src, n: number, i: number, words: string, key: s
     left = { file, was: s.sha256, i };
     const op: Op = { reword: { line: n, words: said } };
     void run(() => ed.call('restructure', { file, was: s.sha256, op, carry: [] }), BUSY).then(
-      (ok) => (ok ? (went(file, s.sha256, i, said), wrote(key)) : keep(key, t!)),
+      (ok) => (ok ? (went(file, s.sha256, i, words, said), wrote(key)) : keep(key, t!)),
     ); // not written: leaving it again writes it
   };
   return (

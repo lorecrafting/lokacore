@@ -31,7 +31,12 @@ function reshaped(bytes: string, op: any) {
   const i = at(op.add?.after ?? op.reword?.line ?? op.move ?? op.remove);
   assert.ok(i >= 0, JSON.stringify(op));
   if (op.add) all.splice(i + 1, 0, '~');
-  else if (op.reword) all.splice(i, 1, ...op.reword.words.split('\n\n'));
+  else if (op.reword)
+    all.splice(
+      i,
+      1,
+      ...(op.reword.words || '~').split('\n\n').map((w: string) => w.replace(/^ +/gm, '')),
+    );
   else if (op.move) all.splice(i + op.by, 0, ...all.splice(i, 1));
   else all.splice(i, 1);
   return `${all.join('\n\n')}\n---\n`;
@@ -215,6 +220,8 @@ for (const [how, first, reads, at] of [
       two.onChangeText('Two.');
       await idle();
       if (web) for (const f of hiding) f();
+      if (web)
+        assert.deepEqual([...drafts.keys()], [`${s.its} page ${at} ~`], 'kept for the reload');
       await s.reload();
       const shown = reads.map((r, i) => (i === at || r !== '~' ? r : ''));
       assert.deepEqual(s.boxes().map((b) => b.props.defaultValue), shown); // prettier-ignore
@@ -254,6 +261,47 @@ test('a page typed in again as it saves keeps the new words', async () => {
   await idle();
   await s.reload();
   assert.deepEqual(s.boxes().map((b) => b.props.defaultValue), ['B. More.', 'A.']); // prettier-ignore
+});
+
+/** `first` typed in page `i` and left, then `more` typed there as it saves. */
+async function twice(cut: string, i: number, first: string, more: string) {
+  const s = await open(ON, cut);
+  const box = s.boxes()[i]!.props;
+  box.onFocus();
+  box.onChangeText(first);
+  box.onBlur();
+  box.onChangeText(more);
+  await idle();
+  await s.reload();
+  const lost = s.words().filter((w) => /Not saved/.test(String(w)));
+  return { s, shown: s.boxes().map((b) => b.props.defaultValue), lost };
+}
+// Breaks (review of #947): more typed in a page saved empty, or with a line set in, taken from its box; or, in one saved as
+// two, put over the first of them.
+test('more typed as a page saves stays in its box, or is said', async () => {
+  const emptied = await twice('A.\n\nB.\n---\n', 0, '', 'New.');
+  assert.deepEqual([emptied.shown, emptied.lost], [['New.', 'B.'], []]);
+  const inset = await twice('A.\n\nB.\n---\n', 0, 'One\n  two.', 'One\n  two. More.');
+  assert.deepEqual([inset.shown, inset.lost], [['One\n  two. More.', 'B.'], []]);
+  const split = await twice('A.\n\nB.\n---\n', 0, 'X.\n\nY.', 'X.\n\nY. More.');
+  assert.deepEqual(split.shown, ['X.', 'Y.', 'B.']);
+  assert.equal(split.lost.length, 1);
+});
+
+// Breaks (review of #947): words said to be not saved put back over what the author then wrote in that page.
+test('words not saved stay out of the page when it is written again', async () => {
+  const s = await open(ON, CUT);
+  files.set(s.its, 'A.\n\nBx.\n\nC.\n---\n');
+  await s.typeThen(1, 'B2.', 'Add a page');
+  await s.reload();
+  const box = s.boxes()[1]!.props;
+  box.onFocus();
+  box.onChangeText('Bx. B2.');
+  box.onBlur();
+  await idle();
+  await s.reload();
+  assert.equal(s.boxes()[1]!.props.defaultValue, 'Bx. B2.');
+  assert.ok(s.words().some((w) => /Not saved: “B2.”/.test(String(w))));
 });
 
 // Breaks (review of #947): words typed in a page another editor changed shown nowhere, with acts taken as if all were

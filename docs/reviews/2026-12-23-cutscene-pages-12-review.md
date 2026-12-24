@@ -1,8 +1,8 @@
 # loka-hcnlh.184.12: a cutscene's pages on its own sheet, independent review
 
-- PR #947, branch `builder/cutscene-12`, reviewed at `eae42df105038a10ab839e1514dea8167923ce47`.
+- PR #947, branch `builder/cutscene-12`, first reviewed at `eae42df105038a10ab839e1514dea8167923ce47`, re-checked at `29eaf48fb2eba7a6b56fd70df0f23d4f58385dfa`.
 - Governing: [build-open-page.md](../design/build-open-page.md) (Cutscene), [builder-words.md](../design/builder-words.md), [book-ui.md](../system/book-ui.md) (A cutscene's own sheet).
-- CI at the head: `ci`, `book-e2e` and `graph-diff` green.
+- CI at the first head: `ci`, `book-e2e` and `graph-diff` green; at the re-check's, `graph-diff` green, `ci` and `book-e2e` still running when asked.
 
 ## Must be true
 
@@ -31,3 +31,32 @@
 - Not checked: browser suites, the live page, screenshots, a phone, a screen reader, the full suites, the Elixir compile of a written file, `cartridges/prologue` (unread by rule).
 
 Verdict at `eae42df10`: **CHANGES REQUIRED**
+
+## Re-check at `29eaf48fb` (the one fix commit)
+
+- **B1 fixed.** Two and three drafts, with the cursor, follow their pages as an earlier page saves as one page, as two or as none (`~`), and stay put when it is refused.
+- **S2 fixed for the case reported, and it opened R1.** A page changed, removed or worded elsewhere, or a `.cut` that is gone: the typed words are said with `Discard`, and acts are held.
+- **S1 fixed for the case reported**; what is left is R3.
+- **N2 and N3 fixed.** N1 left, agreed: older than this PR.
+
+New, from the fix:
+
+- **R1 (blocker)** `mobile/app/author/build/cutdrafts.tsx:41`: when a page is written, every draft kept under its place is taken to its new words, also one said under the pages as `Not saved`. Pages `A.`, `B.`, `C.`; type `B2.` in `B.` while another editor makes it `Bx.`: `Not saved: “B2.” … Copy it to where it goes`. Do so: type `Bx. B2.` in that page and leave it. The file is right, but the box now shows `B2.`, the line is gone and acts are held with `Click into their page, then out, to save them`. Doing that writes `B2.` over `Bx. B2.`. Two more ways in:
+  - With no other editor: write `X.`, an empty line, `Y.` in a new page, and type more in it as it saves (those words are rightly said as not saved). Then change page 1 to `X. New.`: its box shows the old words over the saved ones.
+  - Type on in the page while its new words save: both drafts get one key, and `B2.` is dropped unseen.
+
+  Least fix: give `went` the words the page was typed over, and take a draft of the page itself only when `d.words` are those. Tried and put back: all three come out right and `cutscene_pages` stays 21 of 21. Add the first case as a test.
+- **R2 (should-fix)** `mobile/app/author/cutscene_pages.test.ts:201-227`: the `, reloaded` tests do not test the reload. With `hiding.add(…)` (`cutdrafts.tsx:43`) doing nothing they stay green, since the harness keeps the module's `gone` and the next draw follows it; a real reload loses `gone`, and B1 would be back on the web. Least fix: after running `hiding`, check the drafts' keys (or places) before `s.reload()`. Also green when broken: the `!more` of line 41 (more typed in a page that saves as two would show over its first half), and `'~'` for an emptied page (line 38; the test's server writes an empty page where the real one writes `~`). One test of each.
+- **R3 (nit)** `mobile/app/author/build/cutpages.tsx:174`: `written` stays true till the page loads again, so a page of `steps` written once is never compared again. Two pages, both written; another editor swaps them; `Remove` on `A2.` before the sheet redraws deletes `B2.` and says nothing. It needs a second editor within that moment, and on the web most writes reload. Fix: compare with the words last written there, not with none.
+- **R4 (nit)** `mobile/app/author/build/cutdrafts.tsx:35`: a page typed with an indented line (`X`, then ` y`) is kept under words the file does not have, as its lines are trimmed. More typed in it as it saves is then said as `Not saved` rather than left in its box. Nothing is lost.
+
+Evidence: `cutscene_pages` 21, `cutscene` 9, `scene` 16, `generic` 803, all green. About 20 cases run in a scratch test on the suite's own server, since deleted; for the web, `hiding` was run before the redraw. 14 breaks planted from green, one at a time, each put back: 8 caught. Of the other six, three are R2; the other three are a draft moved onto a page that has one, a write followed before its bytes are drawn, and the count of `steps`, each needing a rarer state, not probed further.
+
+Not checked: browser suites, the live page and its real reload, a phone, a screen reader, the full suites, `scene_structure` and `story` again, `cartridges/prologue` (unread by rule).
+
+Verdict at `29eaf48fb`: **CHANGES REQUIRED** (R1; R2 with it)
+
+## Author's fixes after the re-check
+
+- **R1** a draft moves to its page's new words only when it was typed over the old ones. **R2** the reload tests read the kept keys, and one test each covers a page emptied, set in, split and written again. **R4** the key's lines are trimmed as the file's are. The five breaks were each shown red.
+- **R3** left: it needs a second editor between a write and its redraw.
