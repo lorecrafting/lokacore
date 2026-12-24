@@ -306,8 +306,8 @@ test('a field is named alike wherever it is drawn', () => {
   assert.equal(ownCaption('items', ['shop']), undefined);
 });
 
-// Breaks: a service by its key, without its price, or opening nothing; someone a spawn brings given a schedule or an attitude to add, or
-// no way to that spawn.
+// Breaks: a service by its key, without its price, or opening nothing; someone a spawn brings given a schedule to add, or
+// no attitude, or no way to that spawn.
 test('a service and a spawn each lead to their own', async () => {
   compiled.services = [ref('service', 'mend')];
   source.services = ['mend'];
@@ -316,7 +316,11 @@ test('a service and a spawn each lead to their own', async () => {
   source = { ...NAMED, spawn_template: true };
   compiled.spawn_template = true;
   assert.match(await page('Placement'), /come by a spawn, so they have no schedule/);
-  assert.ok(!labels().some((l) => /Add (schedule|attitude)/.test(l)), labels().join());
+  assert.ok(!labels().some((l) => /Add schedule/.test(l)), labels().join());
+  assert.ok(
+    labels().some((l) => /Add attitude/.test(l)),
+    labels().join(),
+  );
   await press('Spawns in The Loft');
   assert.deepEqual(opens, ['def:services/mend.json', 'def:populations/hobs.json']);
 });

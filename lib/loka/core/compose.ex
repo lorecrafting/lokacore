@@ -209,8 +209,7 @@ defmodule Loka.Core.Compose do
         op,
         read(t, ctx),
         state,
-        read(containment(op["body_id"]), ctx),
-        read(containment(op["npc_id"]), ctx),
+        fn id -> read(containment(id), ctx) end,
         rows("encounter", "encounters", "encounter_id", ctx)
       )
 

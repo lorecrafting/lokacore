@@ -30,7 +30,8 @@ const WORDS = {
     `Nothing teaches this yet. An answer, a rule or an action can: under its Then, set ${fact} to yes.`,
   skill:
     'Nothing teaches this yet. An answer in a conversation can: under its Then, teach a skill.',
-  status: 'Nothing gives this yet. A rule, an action, food or drink can.',
+  status: 'Nothing gives this yet. A rule, a spell, food or drink can.',
+  world: 'World settings',
   learn: 'Learn it in the playtest',
   knows: 'The player has learned it in the playtest.',
   apply: 'Apply to player',
@@ -43,8 +44,9 @@ function from(ref: string, kind: (e: Edge) => boolean): Row[] {
   const edges = (known.story?.graph?.edges ?? []) as Edge[];
   const by = new Set(edges.flatMap((e) => (e.to === ref && kind(e) ? [e.from] : [])));
   return [...by].flatMap((at) => {
+    if (at === 'world') return [{ key: at, words: WORDS.world, open: () => known.open('def:cartridge.json') }]; // prettier-ignore
     const t = things().find((x) => x.ref === at);
-    if (!t) return []; // the world's own settings: no page of theirs
+    if (!t) return []; // no page of its own
     const what = `${t.kind.one[0]!.toUpperCase()}${t.kind.one.slice(1)}`;
     return [{ key: at, words: `${what}: ${t.name}`, open: () => visit(t.page, t.ref) }];
   });

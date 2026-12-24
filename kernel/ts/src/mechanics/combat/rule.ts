@@ -11,7 +11,7 @@ import type { CharacterId, Command, DeltaOp, EntityId } from '../../contracts.ge
 import { add } from '../../foundation/int.ts';
 import { attackRefused, npcRef, encounterId, retarget } from './shared.ts';
 import { flee } from './flee.ts';
-import { admission, packPlan } from './behavior.ts';
+import { admission, helperNotes, packPlan } from './behavior.ts';
 import { attacked } from '../crow/behavior.ts';
 import { openingRound } from '../combat/round.ts'; // the allowed path to the round helper
 
@@ -104,13 +104,4 @@ function switched(world: World, fight: NonNullable<ReturnType<typeof retarget>>,
     [],
     [{ key: packPlan(world, target)!.narration.primary_changed, participants: { enemy: target } }],
   );
-}
-
-function helperNotes(world: World, target: EntityId, roster?: readonly EntityId[]) {
-  return roster
-    ?.filter((id) => id !== target)
-    .map((id) => ({
-      key: packPlan(world, target)!.narration.helper_joined,
-      participants: { enemy: id },
-    }));
 }

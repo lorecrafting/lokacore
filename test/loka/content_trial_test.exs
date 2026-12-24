@@ -2,7 +2,7 @@ defmodule Loka.ContentTrialTest do
   use ExUnit.Case, async: true
 
   # Breaks (toolbox row 35): an arrest
-  # compiles without hostile or beside engage, on a spawn template, to a room that does not
+  # compiles without hostile or beside engage, to a room that does not
   # exist, with a line missing from the text.
   test "an arrest needs hostile, no engage, a room and its line" do
     dir = Loka.ContentSource.copy("cartridges/trial_sampler")
@@ -15,7 +15,6 @@ defmodule Loka.ContentTrialTest do
            {"SCHEMA_VIOLATION", at}},
           {{guard, &put_in(&1, ["disposition", "engage"], "npc.guard.arrest")},
            {"SCHEMA_VIOLATION", at}},
-          {{guard, &Map.put(&1, "spawn_template", true)}, {"SCHEMA_VIOLATION", at}},
           {{guard, &put_in(&1, ["disposition", "arrest", "to"], "yard")},
            {"UNRESOLVED_REFERENCE", at <> ".arrest.to"}},
           {{guard, &put_in(&1, ["disposition", "arrest", "narration"], "nope")},
