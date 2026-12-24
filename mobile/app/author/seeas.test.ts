@@ -341,7 +341,7 @@ test('two or more people not here are one line, which opens to each', () => {
 
 // Breaks (F5.3): what a room says of its people and items drawn before their sentence's pencil is pressed, or never; one
 // of them left out or out of the sentence's order; drawn out of Build (the player's Book never draws one); an unwritten
-// one drawing its `~`; or a press on one not opening its field there, under its own words.
+// one, or one partly written, drawing its `~`; or a press on one not opening its field there, under its own words.
 test("a sentence's pencil opens what the room says of each thing in it, written in place", async () => {
   const labels = () =>
     page()
@@ -360,6 +360,14 @@ test("a sentence's pencil opens what the room says of each thing in it, written 
   const [blank, tilde] = [lines()[0], words('~')];
   delete overlay['npc.bram.room'];
   assert.deepEqual([blank, tilde], ['Unwritten room, edit', false]);
+  overlay['npc.bram.room'] = '[Bram] waits by ~ the rope.';
+  const [part, gap] = [lines()[0], words('~')];
+  delete overlay['npc.bram.room'];
+  assert.deepEqual(
+    [part, gap],
+    ['[Bram] waits by ~ the rope., edit', false],
+    'a gap for the word to come',
+  );
 
   button('✎').props.onPress(); // Build off: the player's Book
   const out = words(BRAM_AT.words); // the Book's own sentence carries no brackets

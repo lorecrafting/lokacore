@@ -18,7 +18,7 @@ const { known } = await import('./build/known.ts');
 const { give } = await import('./build/given.ts');
 const { wire, tell } = await import('./build/roomedit.tsx');
 const { opened, aim } = await import('./build/formwrite.ts');
-const { happens, afterFields } = await import('./build/homes.tsx');
+const { counted, happens, afterFields } = await import('./build/homes.tsx');
 const { about } = await import('./build/about.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 await import('./build/generic.tsx'); // the import cycle's root
@@ -157,6 +157,11 @@ test('a room lists what lives there, a line each, folded past five', async () =>
   await press(happens(hall), 'All 8');
   const rest = ['Spawns: a rat', 'Detail: The well', 'Detail: old oak'];
   assert.deepEqual(labels(happens(hall)), [...five, ...rest, 'Show fewer', ...adds]);
+});
+
+// Breaks (review of #958): the page's one line counting nothing, or a kind wrong, or many as one.
+test('what lives in a room is counted by kind', () => {
+  assert.deepEqual(counted(hall), ['4 rules', '1 action', '1 spawn', '2 details']);
 });
 
 // Breaks: a line leading nowhere, a copy the compiler made opening a file that is not there, or a detail's room at its top.

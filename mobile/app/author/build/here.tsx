@@ -1,7 +1,6 @@
-// People and things open in place (docs/design/build-open-page.md, The page; slice 4): in Build each name in
-// the page's list has a pencil, and under its sentence stands what it opened: the name and look to write, a line
-// for each part, each opening the own page (thing.tsx) there. Under the list, the room's Add, then
-// its other descriptions (seeas.tsx), what lives here (homes.tsx) and About this room (about.tsx). One stands open (one.ts).
+// People and things open in place (docs/system/book-ui.md, The quiet page): the pencil beside each sentence that names some,
+// and under it what the room says of each and, of the one that is open, its name, its look and a line for each part. Under
+// the list, one line for the rest (behind.tsx). One stands open (one.ts).
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { size, space, type } from '../../book/tokens.ts';
@@ -64,8 +63,11 @@ function madeFrom(id: string) {
 }
 
 type Thing = { id: string; it: string }; // it: `npc:<key>`
+/** The things `ids` are made from, one made twice once: they are written in one place. */
 const thingsOf = (ids: string[]) =>
-  ids.flatMap((id): Thing[] => [madeFrom(id)].flatMap((it) => (it ? [{ id, it }] : [])));
+  ids
+    .flatMap((id): Thing[] => [madeFrom(id)].flatMap((it) => (it ? [{ id, it }] : [])))
+    .filter((t, i, all) => all.findIndex((o) => o.it === t.it) === i);
 const listOf = (room: string, all: Thing[]) => `who ${room} ${all[0]!.it.split(':')[0]}`;
 /** Whether the sentence that names `all` stands open: one of them does, or, of several, it was asked for. */
 const isOpen = (room: string, all: Thing[]) =>
@@ -199,8 +201,7 @@ function adds(room: string) {
 }
 
 const roomPages = new Set<unknown>(); // the room's page as drawn: none while another page stands in its place
-/** Opens the thing here whose room line is `key`; the line's words, none when it is no one's here or the room's page is
- * not the one drawn. */
+/** Opens the thing here whose room line is `key`; the line's words, none when no one's here or another page is drawn. */
 export function reveal(key: string) {
   const [room, here] = [known.here(), given?.game?.view().view?.entities ?? []];
   const at = here.find((e) => roomLine(e.id)?.key === key);
@@ -217,14 +218,17 @@ export const still = (el: unknown) =>
  * of it, and `whole`, all of the one that is open. */
 function each(room: string, all: Thing[], whole: (t: Thing) => ReactNode) {
   if (!all.length || !isOpen(room, all)) return undefined;
-  const press = (t: Thing) =>
-    act(called(t, all), () => turn(`${room}:${t.it}`), t.it === openIn(room), t.id);
+  const press = (t: Thing) => {
+    const run = () => (opened$.add(listOf(room, all)), turn(`${room}:${t.it}`)); // the sentence stays open as one shuts
+    return act(called(t, all), run, t.it === openIn(room), t.id);
+  };
+  const lines = all.map((t) => roomLine(t.id)?.key); // eight logs that share a line have it once, under the first
   return (
     <View {...HERE}>
-      {all.map((t) => (
+      {all.map((t, i) => (
         <View key={t.id}>
           {all.length > 1 && <View style={row}>{press(t)}</View>}
-          {inRoom(t.id)}
+          {lines.indexOf(lines[i]) === i && inRoom(t.id)}
           {whole(t)}
         </View>
       ))}
