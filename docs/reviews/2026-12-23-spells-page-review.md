@@ -34,3 +34,30 @@
 - Not checked: a browser, phone or screen reader; making, learning and casting a spell in one sitting; the kernel's own tests. Captions were read against schema and engine, not each played.
 
 Verdict: **CHANGES REQUIRED** (S1 to S3, each small; no blocker).
+
+## Re-check at `2be2d13c1` (the one fix commit)
+
+- **S1 fixed.** `areas/lux.json` holding key `old` cast by `lux` is refused, nothing written (run).
+- **S2 fixed**, and `words` on every entry of an area's one file writes nothing wrong. A copy of
+  `speech_sampler`'s village (rooms, npcs, dialogues), half its words moved under text keys, plus items with a
+  shared key and a key missing from `text.json`: each of the 26 words boxes was typed in. A key's words went to
+  `text.json` under that key, `{prose}` words to the area file at their own path, one write each. An item, room or
+  npc in its own file still shows the key on its Fields sheet: a difference between two pages, not a wrong write.
+- **S3 fixed.** `world.death_credit` is the only place in the world's settings that sets a fact (`reach.ts:35`).
+- **N2, N3 reworded; N4 tested; N1 left**, agreed.
+- **N5 (nit, new), `spell.ex:41`.** `key != word` also exempts a spell in an area's one file. With
+  `areas/fen.json` holding `lux` cast by `lux`, `mix loka.new spell lux` writes a second `actions/lux.json` and the
+  compile refuses with DUPLICATE_DEFINITION (run); at `e5357093f` it was refused. Build refuses it first (run), and
+  the `skills` starter does the same for a skill in an area's one file (run), so it is how starters behave already.
+  If wanted: exempt only an action in its own file.
+
+Evidence: `author/*.test.ts` 1330 of 1330, `tsc` clean, the two starter test files 31 of 31. Five breaks planted
+from green, all red: the area file's `words`, the unread guard in `form.tsx`, the world row, `weathering`, and the
+key in `holder`.
+
+CI: none for this commit; it was not on the remote branch when checked (that was at `e5357093f`).
+
+Not checked: a browser, phone or screen reader; making, learning and casting a spell in one sitting; the kernel's
+suite.
+
+Verdict: **APPROVE WITH NOTES**
