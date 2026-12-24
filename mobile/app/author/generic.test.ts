@@ -99,7 +99,12 @@ async function opened(kind: string, doc: unknown) {
     return true;
   };
   await press(`fold ${file}:["+advanced"]`); // a scene's engine fields (cutscene.tsx), opened
-  return { file, shown, press };
+  /** Opens the field at `path`, if no case before did (a root file's stay open). */
+  const unfold = async (path: unknown[]) => {
+    const key = `fold ${file}:${JSON.stringify(path)}`;
+    if (!shown().find((x) => x.key === key)?.props['aria-expanded']) await press(key);
+  };
+  return { file, shown, press, unfold };
 }
 
 const VARIANTS = [{}, { command: 'x' }, { abstract: true }, { extends: 'x' }]; // definitionOf's branches
@@ -375,7 +380,7 @@ test('a choice is drawn in plain words: what the engine takes, and what the file
   const facts = { lit: { scopes: ['realm'] }, dim: { scopes: ['player'] } };
   const f = await opened('facts', { facts });
   for (const p of [[], ['lit'], ['dim'], ['lit', 'scopes'], ['dim', 'scopes']])
-    await f.press(`fold ${f.file}:${JSON.stringify(['facts', ...p])}`);
+    await f.unfold(['facts', ...p]);
   const picks = (s: { file: string; shown: () => any[] }, path: unknown[]) =>
     within(s, path)
       .filter((x) => x.props?.accessibilityState?.selected !== undefined)
