@@ -98,7 +98,7 @@ export const SETTINGS: Record<string, string> = {
   'world.combat.dodge': 'Dodging',
   'world.combat.dodge.chance': 'Chance (%)',
   'world.combat.dodge.skill': 'Skill needed',
-  'world.combat.allies': 'People who fight beside the player',
+  'world.combat.allies': 'Who may fight beside the player: the first one there',
   'world.combat.conditions': 'Words for how hurt a foe is',
   'world.combat.conditions.at_percent': 'From (% of hit points)',
   'world.combat.conditions.text': 'Words',

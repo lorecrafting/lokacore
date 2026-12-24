@@ -10,7 +10,7 @@ import { aim, aimAt, id, unaim, type At, type Step } from './formwrite.ts';
 import { onward, pathOf, sheetOf, type Todo } from './onward.tsx';
 import { caption, TALK } from './order.ts';
 import { discard, putBack } from './linedraft.ts';
-import { fileName, lineName } from './refs.ts';
+import { fileName, lineName, stem } from './refs.ts';
 import { known } from './known.ts';
 import { unwritten } from '../prose_rules.ts';
 import { act, rare } from './sheet.tsx';
@@ -158,14 +158,20 @@ function linesIn(file: string, ats: string[]) {
   );
 }
 function nameIn(area: boolean, file: string, path: Step[], whole = false) {
-  const [kind, own] = area ? [String(path[0]), path.slice(2)] : [file.split('/').at(-2), path];
+  const [kind, own] = area ? [String(path[0]), path.slice(2)] : [file.split('/').at(-2) ?? stem(file), path]; // prettier-ignore
   const places = own.filter((s) => typeof s === 'number').map((n) => n + 1);
   const name = ownCaption(kind, own) ?? (own.length === 1 ? caption(own) : undefined);
   const part = (s: Step, i: number) =>
     typeof s === 'number'
       ? s + 1
       : (ownCaption(kind, own.slice(0, i + 1)) ?? ((kind === 'dialogues' && TALK[s]) || s));
-  const said = name && !whole ? [name, ...places].join(' ') : own.map(part).join(' › ');
+  const said =
+    name && !whole
+      ? [name, ...places].join(' ')
+      : own
+          .map(part)
+          .slice(own[0] === 'world' ? 1 : 0)
+          .join(' › '); // `world` is the page itself
   return area ? `${String(path[1]).replaceAll('_', ' ')} › ${said}` : said;
 }
 /** A file's thing with its count of lines still to write, then those lines, each opening the box it is written in

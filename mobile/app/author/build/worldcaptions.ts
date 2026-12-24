@@ -7,6 +7,7 @@ import { LIST, SETTINGS, struck } from './settingscaptions.ts';
 const POOL: Record<string, string> = {
   minimum: 'Lowest',
   maximum: 'Highest',
+  name: 'Name',
   start: 'Starts at',
   gain: 'Regains each time',
   gain_every: 'Time between (game seconds)',

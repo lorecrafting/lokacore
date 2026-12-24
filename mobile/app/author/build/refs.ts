@@ -80,7 +80,6 @@ export const sheetFor = (file: string, files: Record<string, string>) => {
   const [, quest] = /:quest\/(\w+)$/.exec(refOf(file, files) ?? '') ?? [];
   return quest ? `quest:${quest}` : `def:${file}`;
 };
-/** A file with no ref in a label: its key, the path's last segment with no extension. */
 /** The files that hold no one thing (guard.ts ROOTS, the map's layout aside), by what they hold; the /story names none. */
 export const ROOT: Record<string, string> = {
   'cartridge.json': 'World settings',
@@ -89,6 +88,7 @@ export const ROOT: Record<string, string> = {
   'attributes.json': 'Attributes',
   'text.json': 'Text',
 };
+/** A file with no ref in a label: its key, the path's last segment with no extension. */
 export const stem = (file: string) => keyOf(file).replace(/\.\w+$/, '');
 /** A file in a label: its ref's `oneName`, else its stem; never a path. */
 export const fileName = (

@@ -63,6 +63,7 @@ test('an answer that leads names who, the quest and what happens', () => {
 });
 
 let cart: Node;
+let others: Node = {}; // the other root files there are
 const posts: Node[] = [];
 async function api(path: string, sent?: any): Promise<[number, any]> {
   if (sent) return (posts.push(...sent.ops), [200, { id: posts.length }]);
@@ -76,11 +77,13 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
   const file = decodeURIComponent(path.split('file=')[1] ?? '');
   return file === 'cartridge.json'
     ? [200, { bytes: JSON.stringify(cart), sha256: JSON.stringify(cart), kind: 'cartridge' }]
-    : [404, null];
+    : others[file]
+      ? [200, { bytes: JSON.stringify(others[file]), sha256: 'S', kind: file.split('.')[0] }]
+      : [404, null];
 }
 /** The settings of `doc`, its sheet's buttons and blocks by key. */
-async function page(doc: Node) {
-  cart = doc;
+async function page(doc: Node, more: Node = {}) {
+  [cart, others] = [doc, more];
   known.api = api as typeof known.api;
   const no = () => {};
   story(api as never, no, no, no);
@@ -123,6 +126,18 @@ test('each part shows its own fields, one part at a time', async () => {
   assert.deepEqual(rest.sort(), ['construction', 'identity'], 'a new one needs its part');
 });
 
+// Breaks: Stats without its way to the pools and attributes, or one to a file the world has not, which opens empty.
+test('Stats leads to the pools and attributes there are', async () => {
+  show('Stats');
+  const links = async (more: Node) => {
+    const s = await page(CART, more);
+    (s.drawn(), await settle());
+    return ['Pools', 'Attributes'].filter((l) => s.drawn().some((n) => n?.props?.onPress && words(n) === l)); // prettier-ignore
+  };
+  assert.deepEqual(await links({}), []);
+  assert.deepEqual(await links({ 'resources.json': { resources: {} } }), ['Pools']);
+});
+
 // Breaks: a Checks row's field the file has not, so drawn in no box, holding its part against every press of another.
 test('a part can be left for another while a missing field is pointed at', async () => {
   const s = await page(CART);
@@ -152,8 +167,8 @@ test('a part opens for the field a Checks row points at, and from Project', asyn
   assert.deepEqual([opens, NAMES.filter((n) => opened.has(`settings ${n}`))], [['def:cartridge.json'], ['The game']]); // prettier-ignore
 });
 
-// Breaks: the first setting of `world` sent into a `world` that is not there, which the server refuses, or its last one
-// removed leaving `world` empty.
+// Breaks: the first setting of `world` sent into a `world` that is not there, which the server refuses, or a later
+// one written over all the others; or its last one removed leaving `world` empty.
 test('the first setting makes `world`, the last takes it away', async () => {
   const writes = () =>
     posts.splice(0).map(({ path, value, delete: gone }) => [path, gone ?? value]);
@@ -166,6 +181,11 @@ test('the first setting makes `world`, the last takes it away', async () => {
   await settle();
   const [[path, value]] = writes() as [[string[], Node]];
   assert.deepEqual([path, Object.keys(value)], [['world'], ['mount']]);
+  s = await page(CART); // one more goes beside those there
+  if (!s.drawn().some((n) => n?.key?.startsWith?.('add trails '))) await s.press('Add…');
+  s.drawn().find((n) => n?.key?.startsWith?.('add trails ')).props.onPress(); // prettier-ignore
+  await settle();
+  assert.deepEqual(writes().map(([at]) => at), [['world', 'trails']]); // prettier-ignore
   const remove = 'remove cartridge.json:["world","mount"]';
   for (const [world, gone] of [
     [CART.world, ['world', 'mount']],
