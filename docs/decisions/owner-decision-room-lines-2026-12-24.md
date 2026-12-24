@@ -11,7 +11,8 @@ The PM asked where long lines go, since everybody stood in one sentence. The own
 ## Effect
 
 1. **Its own line.** A person or thing whose author wrote a `room_line` stands on a line of its own in the
-   room, its name the link to its page. Lines are never joined into a paragraph. People first, then things.
+   room, its name the link to its page. Lines are never joined into a paragraph. People are one group and things another, with
+   no space between the lines of a group and one gap between the two (owner, on seeing the pictures).
 2. **The rest are gathered** as before into one sentence, after the own lines of their group. Several of a
    kind are counted ("Three wolves are here."), and things that share one line are gathered.
 3. **Only while it is true.** The line shows where the author put the person or thing. One that was carried

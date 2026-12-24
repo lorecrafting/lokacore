@@ -10,7 +10,7 @@ import { cap } from './model.ts';
 import { nameLink } from './lines.tsx';
 import { prose, usePalette, useType } from './palette.ts';
 import { useDry, useFading } from './press.ts';
-import { motion, space } from './tokens.ts';
+import { motion } from './tokens.ts';
 import { subject } from './words.ts';
 
 type Person = GameView['entities'][number];
@@ -96,8 +96,8 @@ function OwnLine(p: {
  * anatomy).
  * - Use: RoomPage only.
  * - Rules: an arrival dries in; a leaver fades over `motion.fade`, taking no touch, then closes.
- *   Whoever has a line of their own stands on it, "Hob wipes the bar.", their name the link, one line each, close
- *   together; the rest of the group follow as one sentence, "Aldous, Bess, the carpenter, chandler, and cook are here."
+ *   Whoever has a line of their own stands on it, "Hob wipes the bar.", their name the link, one line each with
+ *   no space between; the rest of the group follow as one sentence, "Aldous, Bess, the carpenter, chandler, and cook are here."
  *   ("A and B are here.", "A crow is here.", "Two crows are here."): serial comma, the first word
  *   capitalised, each name its own link named "<name>, open"; articles, commas and "and" are plain
  *   text. A name with words shows its bare name; an article is shared by a run of different names
@@ -117,7 +117,7 @@ export function Here(p: {
     const rest = g.group.filter((e) => !own.get(e));
     if (!g.group.length) return null;
     return (
-      <View key={key} style={{ gap: space.xs }}>
+      <View key={key}>
         {g.group.map((e) => {
           const words = own.get(e);
           const as = { gone: g.going?.has(e.id), fresh: g.came?.has(e.id), links: p.links };
