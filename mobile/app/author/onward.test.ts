@@ -41,6 +41,7 @@ const FELL = {
   words: 2,
   placeholders: ['name', 'outcomes.success.narration.actor', 'outcomes.failure.narration.actor'],
 };
+const HALL = { file: 'rooms/hall.json', words: 9, placeholders: ['details.altar.description', 'exits.north.climb.fell'] }; // prettier-ignore
 const opens: string[] = [];
 beforeEach(() => {
   stored.clear();
@@ -192,7 +193,7 @@ test('a refused line stays open, and a double tap goes on once', async () => {
 
 // Breaks: `Write all` starting nothing, the bar missing under the line's own sheet or standing under another, a page
 // reloaded before the box was drawn never putting the cursor in it, or the box not marked for the walk to find; a
-// conversation's line named by the schema's words, an area's one file's line without whose it is, or two lines alike.
+// conversation's line named by the schema's words, an area's one file's line without whose it is, two lines alike, or a room's altar's line as the room's own.
 test('Checks starts at the first line, its sheet has the bar, and a reload puts the cursor in it', async () => {
   const { BUILD } = await import('./build/build.ts');
   const getItem = (k: string) => (k === BUILD ? '{"on":true}' : null);
@@ -206,7 +207,7 @@ test('Checks starts at the first line, its sheet has the bar, and a reload puts 
     redraw() {},
     api: async (path: string): Promise<[number, unknown]> => [
       200,
-      path === '/todo' ? [HEN, NELL, FEN, FELL, TEXT] : { map: [] },
+      path === '/todo' ? [HEN, NELL, FEN, FELL, HALL, TEXT] : { map: [] },
     ],
   };
   install(hooks);
@@ -220,6 +221,11 @@ test('Checks starts at the first line, its sheet has the bar, and a reload puts 
   assert.equal(row('dialogues/nell.json choices.leave.label'), 'Answers › leave › Words');
   assert.equal(row('dialogues/nell.json choices.leave.narration'), 'Answers › leave › Reply');
   assert.equal(row('areas/fen.json items.old_cup.description'), 'old cup › Description');
+  assert.equal(row('rooms/hall.json details.altar.description'), 'Details › altar › Description');
+  assert.equal(
+    row('rooms/hall.json exits.north.climb.fell'),
+    'Exits › North › A climb › Words as they fall',
+  );
   assert.equal(row('actions/fell.json name'), 'Name');
   const fails = row('actions/fell.json outcomes.failure.narration.actor');
   assert.equal(fails, 'What happens › When the test fails › Words › What the player reads');

@@ -29,8 +29,13 @@ function fields(s: Node, path: (string | number)[] = []): (string | number)[][] 
   ];
 }
 
-// Said as a sentence, not under a name (sentence.tsx, trigger.tsx), and what is in it: a rule's When, conditions and steps.
-const SAID = ['on', 'when', 'steps', 'benefit'];
+// Said as a sentence, not under a name (sentence.tsx), and what is in it: conditions, a rule's When, steps.
+const SAID: Record<string, string[]> = {
+  reactions: ['on', 'steps'],
+  dialogues: ['steps'],
+  actions: ['steps'],
+  services: ['benefit'],
+};
 const REGISTRY = Object.keys(read('kernel/ts/play/registry.json')).map((k) => k.split('.')[0]!);
 // `text` is each line's own words and `layout` the Map's places; a reverie is a scene's look
 const KINDS = [...new Set(REGISTRY)].filter((k) => !['text', 'layout', 'treatment:reverie'].includes(k)); // prettier-ignore
@@ -39,12 +44,13 @@ for (const kind of KINDS)
   test(`every field of ${kind} has a plain name`, () => {
     const all = fields(defs[`source.${kind}`]);
     assert.ok(all.length > 0);
+    const said = ['when', ...(SAID[kind] ?? [])];
     // the engine's: a pattern's marks, and what every reference and written text is made of
     const engine = ['abstract', 'extends', 'with', 'cartridge_id', 'cartridge_version', 'kind', 'prose', 'key']; // prettier-ignore
     const bare = all.filter(
       (p) =>
-        !p.slice(0, -1).some((s) => SAID.includes(String(s))) &&
-        !SAID.includes(String(p.at(-1))) &&
+        !p.slice(0, -1).some((s) => said.includes(String(s))) &&
+        !said.includes(String(p.at(-1))) &&
         !engine.includes(String(p.at(-1))) &&
         !(kind === 'reactions' && p.length === 1 && RULE[String(p[0])]) &&
         !ownCaption(kind, p, undefined),
@@ -52,14 +58,19 @@ for (const kind of KINDS)
     assert.deepEqual([...new Set(bare.map((p) => p.join('.')))], []);
   });
 
-// Breaks: whose a fact is said as how a world is played, both the engine's `party`, or a yes or no said as `true`.
+// Breaks: a fact's owner by the engine's word, or one it refuses offered; or a yes or no said as `true`, or as a plain no where it means more.
 test('a choice reads in plain words, by what it is of', async () => {
-  const { choice } = await import('./build/abilitycaptions.ts');
+  const { choice, offered } = await import('./build/abilitycaptions.ts');
   assert.deepEqual(
-    [choice('facts', 'party'), choice('cartridge', 'party'), choice('dialogues', true)],
-    ['each party', 'a few players together', 'yes'],
+    [choice('facts', 'player'), choice('cartridge', 'party'), choice('dialogues', true)],
+    ['each player', 'a few players together', 'yes'],
   );
   assert.equal(choice('statuses', 'off_hand'), 'off hand');
+  // `false` is no plain no: talking then never opens it (a conversation's `entry`)
+  assert.equal(choice('dialogues', false, 'entry'), 'only from another conversation');
+  assert.equal(ownCaption('behaviours', ['reactions', 'bell', 'when']), 'Only if');
+  // the engine refuses a fact of a party's or a realm's
+  assert.deepEqual(['player', 'party', 'instance', 'realm'].filter((o) => offered('facts', o)), ['player', 'instance']); // prettier-ignore
 });
 
 // Breaks: an answer's test, or a fact's kind of value, picked by the engine's words.

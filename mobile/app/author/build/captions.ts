@@ -1,9 +1,10 @@
+// size: allow 310, one table of captions per kind and the one lookup over them
 // The captions of a quest's, a person's, an item's and a spawn's fields, in plain words (docs/design/builder-words.md), and every
 // other kind's by its own file: their pages, their Fields sheets and every Add name a field alike.
 import { plain } from '../../../../kernel/ts/play/card.ts';
 import { abilityCaption, percent } from './abilitycaptions.ts';
 import type { Obj, Step } from './formwrite.ts';
-import { ANY, ATTACK, HELD, ITEM, SCENE } from './itemcaptions.ts';
+import { ANY, ATTACK, HELD, ITEM, SCENE, STEP } from './itemcaptions.ts';
 import { say, told } from '../../../../kernel/ts/play/say.ts';
 import { thingCaption } from './thingcaptions.ts';
 import { worldCaption, WORLD_KINDS } from './worldcaptions.ts';
@@ -274,6 +275,7 @@ function sceneCaption(path: Step[], value?: unknown) {
   const at = path.filter((s) => typeof s === 'string').join('.');
   if (typeof path.at(-1) !== 'number') return SCENE[at];
   if (at === 'on_end.assign' && plain(value)) return nameOf('fact', value.fact);
+  if (at === 'steps' && plain(value)) return STEP[String(value.type)];
   return at === 'steps.choices' ? `Answer ${Number(path.at(-1)) + 1}` : undefined;
 }
 const OWN: Record<string, typeof personCaption | undefined> = {

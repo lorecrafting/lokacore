@@ -203,11 +203,16 @@ const CHOICE: Record<string, string> = {
   modal: 'fills the page',
 };
 /** A fact's: whose value it is. */
-const SCOPE: Record<string, string> = {
-  player: 'each player',
-  party: 'each party',
-  instance: 'the whole world',
-  realm: 'every world',
+const SCOPE: Record<string, string> = { player: 'each player', instance: 'the whole world' };
+/** A choice the engine names and refuses: a fact is a player's or the world's (cartridge_installed.ts `installedStage`). */
+export const offered = (kind: string | undefined, o: unknown) =>
+  kind !== 'facts' || !['party', 'realm'].includes(String(o));
+/** Whether a conversation opens by talking: left out, it takes its turn. */
+const OPENS: Record<string, string> = {
+  true: 'before any other',
+  false: 'only from another conversation',
 };
-export const choice = (kind: string | undefined, o: unknown) =>
-  (kind === 'facts' && SCOPE[String(o)]) || (CHOICE[String(o)] ?? String(o).replaceAll('_', ' '));
+export const choice = (kind: string | undefined, o: unknown, field?: Step) => {
+  const own = kind === 'facts' ? SCOPE : kind === 'dialogues' && field === 'entry' ? OPENS : {};
+  return own[String(o)] ?? CHOICE[String(o)] ?? String(o).replaceAll('_', ' ');
+};

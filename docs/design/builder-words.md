@@ -228,4 +228,5 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 - `thingcaptions.ts`, `abilitycaptions.ts` `choice`, `rules.tsx` (loka-hcnlh.184.20): a plain name for every field left: an exit's (`Leads to`, `Who can go through`, `Item needed to
   climb`), a thing in a room's (`Can be read`, `Things are gathered here`), a person's, an answer's, a door's, a service's, a restock's, a fact's (`Whose it is`, `Kind of value`), a
   topic's, an emote's and a behaviour's; and each fixed choice in words (`added`, `only these`, `each player`, `yes`). Game time is always `(game seconds)`. `captions.test.ts` walks
-  the schemas and fails for a field with no name, so an engine change that adds one names it here. Rule: [Book UI, the generic sheet](../system/book-ui.md#author-mode-dev-only).
+  the schemas and fails for a field with no name, so an engine change that adds one names it here. A behaviour's rules read `When`, `Only if`,
+  `Then`; the parts nested in them keep the file's words. A conversation's `entry` is `How it opens`; a fact's owner is `each player` or `the whole world`, the two the engine loads. Rule: [Book UI, the generic sheet](../system/book-ui.md#author-mode-dev-only).

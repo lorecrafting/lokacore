@@ -86,7 +86,7 @@ export const TALK: Record<string, string> = {
   patrol: 'Patrol',
   exchange: 'Swaps quest items',
   order: 'Place in the list',
-  entry: 'Always opens first',
+  entry: 'How it opens',
   keyword: 'Opens on a word',
   riddle: 'Riddle',
   quest: 'Settles a quest',

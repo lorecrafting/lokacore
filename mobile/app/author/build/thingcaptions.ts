@@ -3,7 +3,7 @@
 // to each field, an author's own key or a direction as `*`.
 import type { Step } from './formwrite.ts';
 import { ANY } from './itemcaptions.ts';
-import { ROOM, TALK } from './order.ts';
+import { ROOM, RULE, TALK } from './order.ts';
 
 const CUES = { cues: 'Noticed from rooms nearby' };
 const AMBIENT = { ambient: 'Ambient lines' };
@@ -178,7 +178,15 @@ const OWN: Record<string, Record<string, string>> = {
     'to.you': 'Words that one reads',
     'to.others': 'Words the others read',
   },
-  behaviours: { params: 'Values it takes', reactions: 'Rules' },
+  // its rules are drawn as the file has them: a value it takes may stand anywhere in one
+  behaviours: {
+    params: 'Values it takes',
+    reactions: 'Rules',
+    'reactions.*.on': 'When',
+    'reactions.*.when': 'Only if',
+    'reactions.*.steps': 'Then',
+    ...Object.fromEntries(Object.entries(RULE).map(([k, v]) => [`reactions.*.${k}`, v])),
+  },
   outline: {
     parts: 'Parts',
     'parts.title': 'Title',
@@ -220,7 +228,7 @@ const OWN: Record<string, Record<string, string>> = {
     'choices.*.check.attribute': 'Attribute',
     'choices.*.check.skill': 'Skill',
     'choices.*.check.npc': 'Against',
-    'choices.*.check.rating': 'Against the thing here',
+    'choices.*.check.rating': 'Needs at least',
     'choices.*.check.plan': 'Tracks of spawn',
     'choices.*.check.failure': 'Words when it fails',
     'choices.*.payment.amount': 'Amount',
@@ -243,7 +251,7 @@ for (const lead of ['escort', 'patrol'])
     [`choices.*.${lead}.transition`]: 'What it does',
   });
 /** The fields whose own fields are an author's keys, or directions. */
-const KEYED = ['exits', 'details', 'choices', 'roles', 'facts'];
+const KEYED = ['exits', 'details', 'choices', 'roles', 'facts', 'reactions'];
 const ONES: Record<string, string> = { items: 'item', 'site.structures': 'structure' };
 
 /** The caption of the field at `path` of one of these kinds; none for an author's own key. */
