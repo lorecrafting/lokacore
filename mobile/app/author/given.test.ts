@@ -26,16 +26,20 @@ test("a thing's room line is found by the thing, not its name", () => {
   );
 });
 
-// Breaks (loka-a3juf): the Checks tab counting a line a room does without; or leaving out a name or a look beside it, or
-// everything when no game is up yet.
+// Breaks (loka-a3juf): the Checks tab counting a line a room does without; or leaving out a name or a look beside it, a line with
+// some of its words written, or everything when no game is up yet.
 test('a blank line in a room is nothing to check; a blank name is', () => {
   const heard = {
     placeholders: { 'npc.hob.room': 'a:1', 'npc.hob.night': 'a:2', 'npc.hob.name': 'a:3' },
   };
   const room_line_variants = [{ description: 'npc.hob.night' }];
   const hob = { name: 'npc.hob.name', room_line: 'npc.hob.room', room_line_variants };
-  give({ canon: () => ({ npcs: { 'c@1:npc/hob': hob } }) } as never);
+  let night = '~';
+  const text = (key: string) => (key === 'npc.hob.night' ? night : '~');
+  give({ game: { text }, canon: () => ({ npcs: { 'c@1:npc/hob': hob } }) } as never);
   assert.deepEqual(needed(heard).placeholders, { 'npc.hob.name': 'a:3' });
+  night = '[Hob] sleeps.\n~';
+  assert.deepEqual(Object.keys(needed(heard).placeholders), ['npc.hob.night', 'npc.hob.name']);
   give({ canon: () => undefined } as never);
   assert.deepEqual(needed(heard), heard);
 });

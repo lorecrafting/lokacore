@@ -64,20 +64,30 @@ defmodule Loka.Content do
   The release check (docs/system/cartridge.md, Still to write): one `placeholder_text` per text
   key of artifact `bytes` with a line that trims to `~`, at the path of the source under `dir`
   that wrote it (an inline word's file, else `text.json`), for `explained/2`. A person's or
-  thing's own line in a room is no such key: left at `~`, the room only says it is here.
+  thing's own line in a room is no such key while it is all blank: the room only says it is here.
   """
   @spec placeholders(binary(), Path.t()) :: [map()]
   def placeholders(bytes, dir) do
-    lines = room_lines(JSON.decode!(bytes)["cartridge"])
-    for {key, d} <- held(bytes, dir), key not in lines, do: d
+    free = blank_lines(JSON.decode!(bytes)["cartridge"])
+    for {key, d} <- held(bytes, dir), key not in free, do: d
   end
 
-  defp room_lines(cartridge) do
-    for kind <- ~w(npcs items),
-        {_, e} <- Map.get(cartridge, kind, %{}),
-        key <- [e["room_line"] | Enum.map(e["room_line_variants"] || [], & &1["description"])],
+  # The all-blank room lines; not one whose key a name or a description shares.
+  defp blank_lines(cartridge) do
+    {lines, others} =
+      cartridge |> Map.delete("text") |> leaves([]) |> Enum.split_with(&room_line?(elem(&1, 1)))
+
+    for key <- MapSet.difference(keys(lines), keys(others)),
+        String.trim(cartridge["text"][key] || "") == "~",
         into: MapSet.new(),
         do: key
+  end
+
+  defp keys(leaves), do: MapSet.new(leaves, &elem(&1, 0))
+
+  defp room_line?(steps) do
+    List.last(steps) == "room_line" or
+      match?(["description", _, "room_line_variants" | _], Enum.reverse(steps))
   end
 
   @doc """

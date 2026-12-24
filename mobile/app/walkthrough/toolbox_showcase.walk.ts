@@ -145,7 +145,7 @@ const law = async (screen: Screen, { tap, take, moves, fixture }: Steps) => {
   await moves('down', 'east');
   await npc(/^(?:the )?clerk, open$/i, /^Deposit five pennies/);
   await moves('west', 'north');
-  await npc(/^(?:the )?market clerk, open$/i, /^Withdraw five pennies/);
+  await npc(/^(?:the )?(?:market )?clerk, open$/i, /^Withdraw five pennies/);
   await shop(/^(?:the )?chandler, open$/i, /tallow candle, \d+p\. Buy for /);
   await moves('south', 'west');
   await fixture('barrels', 'Hide');
@@ -157,12 +157,12 @@ const law = async (screen: Screen, { tap, take, moves, fixture }: Steps) => {
   await shop(/^(?:the )?fence, open$/i, LABEL.sell, /merchant's purse, \d+p\. Sell for /);
   await moves('east', 'east');
   await npc(/^(?:the )?clerk, open$/i, /^Buy the strongroom/);
-  await take(/^(?:the )?strongroom key, open$/i, /^Take the strongroom key/);
+  await take(/^(?:the )?(?:strongroom )?key, open$/i, /^Take the strongroom key/);
   await moves('west');
   // the footer's south key unlocks, then opens, then walks through the strongroom door
   for (let i = 0; i < 2; i++) await go(screen, 'south');
   await moves('south');
-  await take(/^(?:a )?strongroom chest, open$/i, /^Open a strongroom chest/);
+  await take(/^(?:a )?(?:strongroom )?chest, open$/i, /^Open a strongroom chest/);
   // Open turns to the chest's Inside page, which offers the held candle's Put (loka-2qk5)
   await tap(/^Put a tallow candle/);
   await take(/^(?:a )?tallow candle, open/i, /^Take a tallow candle/);
@@ -212,7 +212,7 @@ const magic = async (r: Walk, steps: Steps) => {
   const { tap, take, held, moves } = steps;
   await loft(r, steps);
   await take(/^(?:the )?oilcan, open$/i, /^Take the oilcan/);
-  await take(/^(?:the )?loft bucket, open$/i, /^Take the loft bucket/);
+  await take(/^(?:the )?(?:loft )?bucket, open$/i, /^Take the loft bucket/);
   await moves('east');
   await held(/^the oilcan/); // a use scripted action is offered on the held tool
   await tap(LABEL.useOn); // the oilcan's Pick list; a pick returns to World

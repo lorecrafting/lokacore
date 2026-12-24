@@ -49,13 +49,11 @@ function markers(value: unknown, at = '', into: Prose[] = []) {
 
 // A person's or thing's own line in a room may stay `~`: the room then only says it is here (loka-a3juf).
 const ROOM_LINE = /(^|\.)(room_line|room_line_variants\.\d+\.description)$/;
-/** The text keys `value` names as room lines, by the same paths. */
-const roomLines = (value: unknown, at = ''): string[] =>
+/** Every string of `value` and its path: a text key is one, wherever it is named. */
+const strings = (value: unknown, at = ''): Prose[] =>
   typeof value === 'string'
-    ? ROOM_LINE.test(at)
-      ? [value]
-      : []
-    : Object.entries(value ?? {}).flatMap(([k, v]) => roomLines(v, at ? `${at}.${k}` : k));
+    ? [[at, value]]
+    : Object.entries(value ?? {}).flatMap(([k, v]) => strings(v, at ? `${at}.${k}` : k));
 
 // text.json's prose: every string value by key.
 const catalog = (value: unknown): Prose[] =>
@@ -91,7 +89,8 @@ export const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
  * count of its prose already written. A file that is not JSON is the compiler's to report. */
 export function todo(source: string): Todo[] {
   const rows: Todo[] = [];
-  const optional = new Set<string>(); // the catalog's room lines: text.json is read last
+  const [lineKeys, others] = [new Set<string>(), new Set<string>()]; // text.json is read last, by them
+  const free = (at: string) => ROOM_LINE.test(at) || (lineKeys.has(at) && !others.has(at));
   for (const file of files(source)
     .filter((rel) => /\.(json|scene|cut)$/.test(rel))
     .reverse()) {
@@ -100,15 +99,14 @@ export function todo(source: string): Todo[] {
     if (file.endsWith('.json'))
       try {
         const parsed: unknown = JSON.parse(raw);
-        for (const key of file === 'text.json' ? [] : roomLines(parsed)) optional.add(key);
+        for (const [at, key] of file === 'text.json' ? [] : strings(parsed))
+          (ROOM_LINE.test(at) ? lineKeys : others).add(key);
         lines = file === 'text.json' ? catalog(parsed) : markers(parsed);
       } catch {
         continue;
       }
     const placeholders = lines
-      .filter(
-        ([at, text]) => text.split('\n').some(blank) && !ROOM_LINE.test(at) && !optional.has(at),
-      )
+      .filter(([at, text]) => text.split('\n').some(blank) && !(blank(text) && free(at)))
       .map(([at]) => at);
     if (!placeholders.length) continue;
     const written = lines.flatMap(([, text]) => text.split('\n').filter((l) => !blank(l)));

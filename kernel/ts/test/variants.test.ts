@@ -143,6 +143,24 @@ test('an entity has its own line only where its author put it, and while it is s
   assert.equal(line(dozing, guard), 'npc.guard.short_asleep');
   assert.ok(gameView(both(dozing, guard, yard)).entities.some((e) => e.id === w.entityIds[guard]));
   assert.equal(line(both(dozing, guard, yard), guard), undefined, 'the yard is no hour of his');
+  // Breaks (review of #959): an hour's room, or a case's, forgotten among those its author puts it in.
+  const yardRef = content.rooms![`${C}:room/yard`]!;
+  const at = {
+    cartridge_id: C.split('@')[0],
+    cartridge_version: C.split('@')[1],
+    kind: 'room',
+    key: yardRef.key,
+  };
+  const cases = { 5: [{ room: at, when }] };
+  for (const by of [{ daily_schedule: { 5: at } }, { daily_schedule: {}, schedule_cases: cases }]) {
+    const him = { ...content.npcs![guard]!, room_line_variants, schedule_cases: undefined, ...by };
+    const there = wake({ ...content, npcs: { ...content.npcs, [guard]: him } } as never);
+    assert.equal(
+      line(both(there, guard, yard), guard),
+      'npc.guard.short_asleep',
+      Object.keys(by).at(-1),
+    );
+  }
   const day = wait(w, 3600); // 06:00: awake
   assert.equal(line(day, guard), 'npc.guard.room');
   assert.equal(line(both(day, sword, yard), sword), undefined);

@@ -6,6 +6,7 @@ import { refString, type DefinitionRef, type World } from '../../../../kernel/ts
 import type { Cheat } from '../cheat.ts';
 import type { Obj } from './formwrite.ts';
 import { overlay } from '../live.ts';
+import { unwritten } from '../prose_rules.ts';
 
 /** The game and compiled cartridge a ghost reads; panel.tsx hands them in per game. */
 export type Game = {
@@ -55,6 +56,8 @@ export function needed<M extends { placeholders?: Record<string, string> }>(m: M
       ...(e.room_line_variants ?? []).map((v) => v.description),
     ]),
   );
-  const left = Object.entries(m.placeholders ?? {}).filter(([key]) => !free.has(key));
+  const left = Object.entries(m.placeholders ?? {}).filter(
+    ([key]) => !free.has(key) || !unwritten(said(key)), // one with some of its words written is still to write
+  );
   return { ...m, placeholders: Object.fromEntries(left) };
 }

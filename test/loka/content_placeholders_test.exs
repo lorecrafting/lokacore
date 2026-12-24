@@ -50,6 +50,28 @@ defmodule Loka.ContentPlaceholdersTest do
 
     ExUnit.CaptureIO.capture_io(:stderr, fn -> Mix.Tasks.Loka.Compile.run([dir, out]) end)
     assert JSON.decode!(File.read!(out))["cartridge"]["text"]["npc.elder.room"] == "~"
+
+    # Breaks (review of #959): a name that shares the line's key, or a half-written line, shipped with its `~`.
+    text = JSON.decode!(File.read!(Path.join(dir, "text.json")))
+
+    for {elder, said} <- [
+          {%{"room_line" => "elder.said", "name" => "elder.said"}, %{"elder.said" => "~"}},
+          {%{"room_line" => %{"prose" => "[Elder] waits.\n~"}}, %{}}
+        ] do
+      File.write!(Path.join(dir, "text.json"), JSON.encode!(Map.merge(text, said)))
+
+      File.write!(
+        path,
+        JSON.encode!(update_in(village, ["npcs", "elder"], &Map.merge(&1, elder)))
+      )
+
+      said =
+        ExUnit.CaptureIO.capture_io(:stderr, fn ->
+          assert catch_exit(Mix.Tasks.Loka.Compile.run([dir, out])) == {:shutdown, 1}
+        end)
+
+      assert said =~ "`~`"
+    end
   end
 
   # Break: a scene ships a literal `~` the player reads, since it lowers to a text value that is
