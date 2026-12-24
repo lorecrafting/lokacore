@@ -35,7 +35,7 @@ export function minimal(node: Obj, defs: Record<string, Obj>, seen: string[] = [
 }
 
 // an object's required fields that have a least value, the rest the author's refusals (not a default:
-// riddle, vessel, scavenge, exchange would write values the compiler refuses: editor_crud.test.ts)
+// riddle, scavenge, exchange would write values the compiler refuses: editor_crud.test.ts)
 function partly(node: Obj, defs: Record<string, Obj>): Obj {
   const ref = node.$ref as string;
   const obj = defs[ref.slice(ref.lastIndexOf('/') + 1)];
@@ -57,6 +57,8 @@ const t = () => ({ prose: '~' });
 const away = () =>
   Object.fromEntries(['north', 'south', 'east', 'west', 'up', 'down'].map((d) => [d, t()]));
 // keyed by definition and field: an item's or a room's field of the same name is not an NPC's
+/** The first key of a kind the file may name; none where the world has none. */
+type First = (kind: string) => string | undefined;
 type Seed = (
   doc: Obj,
   held: number,
@@ -64,10 +66,34 @@ type Seed = (
   node: Obj,
   defs: Record<string, Obj>,
   stock: string[],
+  first: First,
 ) => unknown;
 export const SEEDS: Record<string, Seed> = {
   // a capacity under the items already inside is CAPACITY_EXCEEDED (entities.ex:250-253)
   'source.ItemDefinition.capacity': (_, held) => Math.max(1, held),
+  // a reference starts as the first the file may name (as a picked branch's does, generic.ts `picked`)
+  'source.ItemDefinition.weapon': (_, __, ___, ____, defs, _____, first) =>
+    first('skill') && { skill: first('skill'), attack: minimal(defs.AttackProfile, defs) },
+  'source.ItemDefinition.bandage': (_, __, ___, ____, _____, ______, first) =>
+    first('bleed') &&
+    first('skill') && {
+      ...{ effect: first('bleed'), skill: first('skill') },
+      ...{ action: 'bandage', narration: t() }, // bleed.ex valid_item?
+    },
+  // it does something: it restores mv, where standing does too (food.ex effect?, restores?), else it gives a status
+  'source.ItemDefinition.edible': (_, __, resources, ___, ____, _____, first) => {
+    const regen = resources.mv?.regen as { by_position?: { standing?: number } } | null;
+    const does = regen?.by_position?.standing
+      ? { resource: 'mv', amount: 1 }
+      : first('status') && { applies: [{ status: first('status') }] };
+    return does && { label: t(), narration: t(), ...does };
+  },
+  'source.ItemDefinition.affects': (_, __, ___, ____, _____, ______, first) =>
+    first('attribute') && [{ attribute: first('attribute'), modifier: 1 }],
+  // empty: no kind goes with none of it (liquids.ex vessel)
+  'source.ItemDefinition.vessel': () => ({
+    ...{ capacity: 1, unit_label: t(), initial: { kind: null, quantity: 0 } },
+  }),
   // an extending NPC's partial shop starts empty: the parent's fields stand (a parent with no shop: the caller's whole def);
   // the first item the NPC holds is its offer (commerce.ex stocked?), at the least price
   'source.NpcDefinition.shop': (_, __, resources, node, defs, stock) =>
@@ -84,6 +110,12 @@ export const SEEDS: Record<string, Seed> = {
     ['Npc', 'Item', 'Room'].map((k) => [
       `source.${k}Definition.ambient`,
       () => [{ every: 1, lines: [t()] }],
+    ]),
+  ),
+  ...Object.fromEntries(
+    ['Npc', 'Item', 'Room'].map((k) => [
+      `source.${k}Definition.cues`,
+      () => [{ sense: 'sound', text: t(), range: 1 }],
     ]),
   ),
   'source.PopulationPlan.pack': () => ({
@@ -132,13 +164,15 @@ export function added(
   defs: Record<string, Obj>,
   def: string,
   held = 0, // the items the definition holds: a capacity's least value
-  resources: Record<string, Obj> = {}, // resources.json's: a shop's resource
+  resources: Record<string, Obj> = {}, // resources.json's: a shop's resource, a food's
   items: string[] = [], // the items the NPC holds (`stock`): a shop's offer
+  first: First = () => undefined,
 ): Obj | undefined {
   if (Object.hasOwn(doc, f)) return undefined; // a stale menu never overwrites a present field
   const node = (defs[def]?.properties as Record<string, Obj> | undefined)?.[f]; // abstract fields only reveal
   const seed = SEEDS[`${def.replace(/^partial\./, '')}.${f}`];
-  const value = node && (seed?.(doc, held, resources, node, defs, items) ?? minimal(node, defs));
+  const value =
+    node && (seed ? seed(doc, held, resources, node, defs, items, first) : minimal(node, defs));
   if (value === undefined) return undefined;
   return f === 'shop' ? funded({ ...doc, [f]: value }, resources) : { ...doc, [f]: value }; // only a new shop brings a start
 }

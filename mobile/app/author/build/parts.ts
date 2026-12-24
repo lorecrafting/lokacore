@@ -18,11 +18,16 @@ const VARIANTS: Row = [
   ['name_variants', 'description_variants'],
   (d) => `Variants: ${size(d.name_variants) + size(d.description_variants)}`,
 ];
+/** What one hit of attack `a` takes. */
+const damage = (a: unknown) => {
+  const { damage_min: min, damage_max: max, chance } = (a ?? {}) as Record<string, number>; // half written
+  const never = chance === 0 ? ', hit chance 0%' : ''; // as a new one starts
+  return `${[...new Set([min ?? '…', max ?? '…'])].join(' to ')} damage${never}`;
+};
 /** A fight in short: how much they can take, and what one hit takes. */
 function fight(d: Def) {
   const [hp, hit] = [d.hp, d.attack] as (Record<string, number> | undefined)[];
-  const damage = hit && [...new Set([hit.damage_min, hit.damage_max])].join(' to ');
-  return `Combat: ${[hp && `${hp.maximum} hit point${hp.maximum === 1 ? '' : 's'}`, hit && `${damage} damage`].filter(Boolean).join(', ')}`;
+  return `Combat: ${[hp && `${hp.maximum} hit point${hp.maximum === 1 ? '' : 's'}`, hit && damage(hit)].filter(Boolean).join(', ')}`;
 }
 /** How they can take the player; else they are wary. */
 function temper(d: Def) {
@@ -30,6 +35,28 @@ function temper(d: Def) {
   const can = ['hostile', 'friendly'].filter((k) => t[k]);
   return can.length ? `Attitude: can be ${can.join(' or ')}` : 'Attitude';
 }
+/** Where it is worn, or how it is held. */
+const HELD: Record<string, string> = { wield: 'held to fight', off_hand: 'other hand', light: 'held for light' }; // prettier-ignore
+const worn = (d: Def) => {
+  const slot = String(d.slot ?? '');
+  return `Equipment${slot && `: ${HELD[slot] ?? slot}`}`;
+};
+const holds = (d: Def) =>
+  d.capacity === undefined ? 'Container' : count('Container', d.capacity as number, 'item at most', 'items at most'); // prettier-ignore
+const OTHER = ['name_variants', 'description_variants', 'room_line_variants'];
+const [TEXT, PLAIN] = ['Other text', 'Weight and tags'];
+const others = (d: Def) => {
+  const n = OTHER.reduce((sum, k) => sum + size(d[k]), 0);
+  return n ? `: ${n} variant${n === 1 ? '' : 's'}` : '';
+};
+const weight = (d: Def) => {
+  const [grams, tags] = [d.mass_grams, size(d.tags)];
+  const said = [
+    grams !== undefined && `${grams} g`,
+    tags && `${tags} tag${tags === 1 ? '' : 's'}`,
+  ].filter(Boolean);
+  return said.length ? `: ${said.join(', ')}` : '';
+};
 const PARTS: Record<'npc' | 'item', Row[]> = {
   npc: [
     [
@@ -50,18 +77,41 @@ const PARTS: Record<'npc' | 'item', Row[]> = {
     VARIANTS,
   ],
   item: [
-    ['Container', ['container']],
-    ['Vessel', ['vessel']],
-    ['Edible', ['edible']],
+    [
+      'Equipment',
+      ['slot', 'equip', 'affects', 'identified', 'intended_level', 'block_chance'],
+      worn,
+    ],
+    ['Weapon', ['weapon'], (d) => `Weapon: ${damage((d.weapon as Def).attack)}`],
+    ['Food', ['edible']],
+    [
+      'Light',
+      ['fuel'],
+      (d) => ((d.fuel as Def).kind === 'supply' ? 'Light: refills one' : 'Light'),
+    ],
+    ['Holds liquid', ['vessel']],
+    ['Container', ['container', 'capacity', 'barrier'], holds],
     ['Readable', ['readable']],
-    ['Weapon', ['weapon']],
-    ['Worn', ['slot', 'equip']],
-    ['Light', ['fuel']],
-    ['Barrier', ['barrier', 'locks']],
-    VARIANTS,
+    ['Bandage', ['bandage']],
+    ['Taking and giving', ['locks', 'give_allowed']],
+    ['Sounds and smells', ['ambient', 'cues']],
+    [TEXT, ['room_line', 'words', 'keywords', ...OTHER], (d) => TEXT + others(d)],
+    [PLAIN, ['mass_grams', 'tags', 'immune', 'behaviours'], (d) => PLAIN + weight(d)],
   ],
 };
 const HAS: Record<string, string[]> = { Combat: ['attack', 'hp'] }; // drops or a temper alone are no fight
+/** Every item has these: its plain rows, not something it is. */
+export const ALWAYS = [TEXT, PLAIN];
+/** What an item may be, by the field it starts with. */
+export const STARTS: [part: string, field: string][] = PARTS.item
+  .filter(([id]) => !ALWAYS.includes(id))
+  .flatMap(([id, fields]) =>
+    (['Taking and giving', 'Sounds and smells'].includes(id) ? fields : fields.slice(0, 1)).map(
+      (f): [string, string] => [id, f],
+    ),
+  );
+/** The fields of an item's part `id`, whether it has them or not. */
+export const itemPart = (id: string) => PARTS.item.find(([part]) => part === id)?.[1];
 
 /** The parts of `who`, defined by `d`: only those it has. */
 export function partsOf(kind: 'npc' | 'item', who: string, d: Def, talks?: Dialogues): Part[] {
@@ -69,7 +119,11 @@ export function partsOf(kind: 'npc' | 'item', who: string, d: Def, talks?: Dialo
   return [
     ...(said ? [{ id: 'Conversations', line: `Conversations: ${said}`, fields: [] }] : []),
     ...PARTS[kind]
-      .filter(([id, fields]) => (HAS[id] ?? fields).some((f) => d[f] !== undefined))
+      .filter(([id, fields]) =>
+        kind === 'item' && ALWAYS.includes(id)
+          ? true
+          : (HAS[id] ?? fields).some((f) => d[f] !== undefined),
+      )
       .map(([id, fields, line]) => ({ id, fields, line: line?.(d) ?? id })),
   ];
 }

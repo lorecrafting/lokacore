@@ -1,7 +1,8 @@
-// The captions of a quest's, a person's and a spawn's fields, in plain words (docs/design/builder-words.md): their own pages, their
+// The captions of a quest's, a person's, an item's and a spawn's fields, in plain words (docs/design/builder-words.md): their own pages, their
 // Fields sheets and every Add name a field alike. A field with none shows its schema name and description.
 import { plain } from '../../../../kernel/ts/play/card.ts';
 import type { Obj, Step } from './formwrite.ts';
+import { ANY, ATTACK, HELD, ITEM } from './itemcaptions.ts';
 import { say, told } from '../../../../kernel/ts/play/say.ts';
 import { names } from './sentencepick.tsx'; // a cycle: read at render time only
 
@@ -104,17 +105,7 @@ const PERSON: Record<string, string> = {
   'hp.maximum': 'Highest',
   'hp.start': 'Starts at',
   'hp.gain': 'Regains each hour',
-  attack: 'Attack',
-  'attack.chance': 'Hit chance (%)',
-  'attack.damage_min': 'Least damage',
-  'attack.damage_max': 'Most damage',
-  'attack.attacks': 'Attacks per round',
-  'attack.kind': 'Damage type',
-  'attack.crit': 'Critical hits',
-  'attack.crit.chance': 'Chance (%)',
-  'attack.crit.multiplier': 'Times the damage',
-  'attack.on_positive_hit': 'When a hit hurts',
-  'attack.on_positive_hit.effect': 'Bleeding it causes',
+  ...ATTACK,
   resistances: 'Resistances',
   immune: 'Immunities',
   drops: 'Drops',
@@ -156,6 +147,18 @@ const PERSON: Record<string, string> = {
   'description_variants.when': 'Only if',
   'description_variants.description': 'Description',
 };
+function itemCaption(path: Step[], value?: unknown) {
+  const at = path.filter((s) => typeof s === 'string').join('.');
+  if (typeof path.at(-1) !== 'number') return ITEM[at] ?? ANY.find(([is]) => is.test(at))?.[1];
+  if (HELD[at]) return nameOf(HELD[at], value);
+  if (at === 'edible.applies')
+    return nameOf('status', plain(value) ? (value.status ?? value) : value);
+  if (at === 'affects' && plain(value)) {
+    const n = value.modifier as number | undefined; // none: still to be typed
+    return `${nameOf('attribute', value.attribute)} ${Number(n) > 0 ? '+' : ''}${n ?? '…'}`;
+  }
+  return undefined;
+}
 const nameOf = (kind: string, v: unknown) => {
   const key = plain(v) ? v.key : v;
   return key ? (names(kind, String(key)) ?? String(key)) : '…';
@@ -265,6 +268,7 @@ function spawnCaption(path: Step[], value?: unknown) {
 const OWN: Record<string, typeof personCaption | undefined> = {
   quests: questCaption,
   npcs: personCaption,
+  items: itemCaption,
   populations: spawnCaption,
 };
 /** The caption of the field at `path` of one of `kind`, from its own fields on; none where its schema name stays. */

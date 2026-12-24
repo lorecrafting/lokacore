@@ -58,6 +58,16 @@ test('a field waits for the field it needs; a seeded one carries every key the c
     held.map((d) => pass('items', 'capacity', d)),
     [false, true, false],
   );
+  // a template holds nothing and is worn by no one (death.ex `template`); nothing eaten burns (food.ex valid?)
+  const at = { location: { in: 'template' } };
+  for (const [f, caps] of [['slot', { equipment: 1 }], ['barrier', {}]] as const)
+    assert.deepEqual([pass('items', f, { container: true }, caps), pass('items', f, { ...at, container: true }, caps)], [true, false], f); // prettier-ignore
+  assert.equal(pass('items', 'container', at), true); // a corpse, a template, must be one (death.ex)
+  const caps = { light: 1 };
+  assert.deepEqual([pass('items', 'fuel', {}, caps), pass('items', 'fuel', { edible: {} }, caps)], [true, false]); // prettier-ignore
+  // what an extending item's parent may have is left to the compiler (review of #945)
+  for (const [f, caps] of [['barrier', {}], ['identified', { policy: 1 }], ['vessel', { liquid: 1 }]] as const) // prettier-ignore
+    assert.deepEqual([pass('items', f, {}, caps), pass('items', f, { extends: 'x' }, caps)], [false, true], f); // prettier-ignore
   const t = { prose: '~' };
   const narrated = { combat: { narration: { block: t } } };
   assert.deepEqual(
@@ -159,7 +169,7 @@ test('every SEEDS value validates alone against its field', () => {
   const ajv = new Ajv2020({ strict: false, allErrors: true });
   const refused = Object.keys(SEEDS).flatMap((key) => {
     const [def, f] = [key.slice(0, key.lastIndexOf('.')), key.slice(key.lastIndexOf('.') + 1)];
-    const value = added({}, f, defs, def, 1, coin, ['x'])?.[f];
+    const value = added({}, f, defs, def, 1, coin, ['x'], () => 'k')?.[f];
     const node = defs[def]?.properties?.[f];
     if (value === undefined || !node) return [`${key}: seeds nothing`];
     const ok = ajv.compile({ $defs: defs, ...node });
@@ -235,4 +245,16 @@ test('lacking names the capability each policy op in a value needs and caps lack
   assert.deepEqual(lacking([{ path: ['when'], value: when }], {}), ['policy', 'containment']);
   assert.deepEqual(lacking(when, { policy: 1 }), ['containment']);
   assert.deepEqual(lacking({ op: 'move', to: 'x' }, {}), []);
+});
+
+// Breaks (review of loka-hcnlh.184.11): a vessel offered with no weight, on a template or without liquid@1, each of which
+// the compiler refuses (liquids.ex vessel, mass, requirements).
+test('a vessel waits for its weight and the liquid module, and is no template', () => {
+  const pass = (doc: object, caps: object = { liquid: 1 }) =>
+    allowed('items', ['vessel'], caps, doc as Record<string, unknown>).length;
+  const heavy = { mass_grams: 5 };
+  assert.deepEqual(
+    [pass(heavy), pass({}), pass({ ...heavy, location: { in: 'template' } }), pass(heavy, {})],
+    [1, 0, 0, 0],
+  );
 });

@@ -26,6 +26,7 @@ const OWNERS: Record<string, string> = {
   'items.room_line_variants': VARIANT,
   'items.slot': 'equipment',
   'items.tags': 'tag',
+  'items.vessel': 'liquid', // liquids.ex gate
   'items.weapon': 'skill', // its skill is a skill definition (skills.ex weapon)
   'rooms.cues': 'sense_cue',
   // resolve.ex:391-394 via room_parts.ex:83 (darkness, capability_registry.json:428)
@@ -71,7 +72,7 @@ const NEEDS: Record<string, (doc: Obj, world: Obj, hidden: string[]) => boolean>
   'items.affects': (doc) => doc.slot !== undefined,
   'items.bandage': (doc) =>
     doc.slot === undefined && doc.edible === undefined && doc.container !== true,
-  'items.slot': (doc) => doc.bandage === undefined && doc.edible === undefined,
+  'items.slot': (doc) => doc.bandage === undefined && doc.edible === undefined && !patterned(doc),
   // food.ex:43-46 valid?: nothing eaten is a container, worn, a weapon, a fuel or a vessel
   'items.edible': (doc) =>
     doc.bandage === undefined &&
@@ -81,11 +82,15 @@ const NEEDS: Record<string, (doc: Obj, world: Obj, hidden: string[]) => boolean>
     ),
   // derived.ex:64
   'items.equip': (doc) => doc.slot !== undefined,
-  'items.container': (doc) => doc.bandage === undefined && doc.edible === undefined,
-  ...Object.fromEntries(['fuel', 'vessel'].map((f) => [`items.${f}`, uneaten])),
+  'items.container': (doc) => doc.bandage === undefined && doc.edible === undefined, // a corpse template must be one (death.ex)
+  'items.fuel': uneaten,
+  // liquids.ex vessel, mass: it has a weight, and is no template
+  'items.vessel': (doc) =>
+    uneaten(doc) && (doc.mass_grams !== undefined || inherits(doc)) && !patterned(doc),
+  'items.barrier': (doc) => (doc.container === true || inherits(doc)) && !patterned(doc), // entities.ex receptacles
+  'items.identified': (doc) => doc.affects !== undefined || inherits(doc), // derived.ex identified
   // entities.ex:227-232 receptacles: a container's; death.ex:137: no template's
-  'items.capacity': (doc) =>
-    doc.container === true && (doc.location as Obj | undefined)?.in !== 'template',
+  'items.capacity': (doc) => doc.container === true && !patterned(doc),
   // skills.ex:230-231: an off-hand item's; skills.ex:245-256: the world's combat narrates a block
   'items.block_chance': (doc, world) =>
     doc.slot === 'off_hand' && !!((world.combat as Obj)?.narration as Obj)?.block,
@@ -117,6 +122,10 @@ const NEEDS: Record<string, (doc: Obj, world: Obj, hidden: string[]) => boolean>
     solo(doc, 'expedition', 'offer repeatable deadline exchange patrol'),
   'quests.patrol': (doc) => solo(doc, 'patrol', 'offer repeatable deadline exchange'),
 };
+/** What it needs may be its parent's, which is not read here: offered, and the compiler says. */
+const inherits = (doc: Obj) => doc.extends !== undefined;
+/** Made only by a death or a spawn (`location` template), so nothing holds or fills it (death.ex `template`). */
+const patterned = (doc: Obj) => (doc.location as Obj | undefined)?.in === 'template';
 function uneaten(doc: Obj) {
   // food.ex:43-46, the other way round
   return doc.edible === undefined;

@@ -267,9 +267,9 @@ light. *If not learned yet*: the words.
 **Skill** (own page). *Learned from …*; *can be learned if …*; *works only if …*; *grows after {n}, {n}, {n} uses*, with
 each rank's name.
 
-**Item** (own page). The words, then a line for each thing it is: *can be worn*, *is a weapon*, *can be eaten*, *gives
-light*, *holds liquid*, *holds things*, *can be read*, *stops bleeding*. `Add…` offers those it is not. Mass, bonuses
-and tags are plain rows. The same shape serves *a liquid*.
+**Item** (own page). The words, then a line for each thing it is: `Equipment`, `Weapon`, `Food`, `Light`, `Holds liquid`,
+`Container`, `Readable`, `Bandage`, each with what counts most (`Weapon: 1 to 3 damage`). `Add…` offers those it is not. Bonuses are
+equipment's; weight and tags, and the item's other text, are the last two lines. The same shape serves *a liquid*.
 
 **Area** (own page, from *About this room* or the Map). Its rooms, its rules for every room, its people and quests as
 links, `Move…`, `Delete`. An area kept as one file (`areas/<name>.json`) looks the same; the file is only in `Open source`.
@@ -458,7 +458,7 @@ slice, not its turn.
 | 8 | The play line, *Why not*, `Set now`. **Built** (loka-hcnlh.184.8) but `Preview as…` for a talk (loka-hcnlh.184.31) | 5 | `tools`, `reading`, `seeas`; extends `play/why.ts`; two new `dev` cheats: hold an item, take a status | `Tools` tab is gone; each ghost line says why and can be made so where a cheat exists |
 | 9 | Quest. **Built** (loka-hcnlh.184.9); *Changed by* and *Read by* are its `Walkthrough` | 5, 6 | `generic` for quests, `flow` | one is written from offer to two endings on its page |
 | 10 | Project panel | 7 | `contents`, `find`, `recent`, `palette`, `story` | one search finds any thing by name or words |
-| 11 | Items: what it is | 4, 5 | `thing`, `generic` for items | every item field is on the page |
+| 11 | Items: what it is. **Built** (loka-hcnlh.184.11) | 4, 5 | `thing`, `generic` for items | every item field is on the page |
 | 12 | Cutscene | 5 | `cutscene`, `scene`, `trigger` | pages read as the player sees them; a pattern too |
 | 13 | Actions, spells, skills, statuses | 5, 7 | `generic` for the four | a spell is made, learned and cast in one sitting |
 | 14 | Person: schedule, fight, temper, shop, restock, services. **Built** (loka-hcnlh.184.14) but adding a service, and what one gives said on its line | 4, 5 | `schedule`, `combat`, `numbers` | `Simulate fight` stands with the fight |

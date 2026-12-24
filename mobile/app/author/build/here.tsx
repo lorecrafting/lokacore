@@ -15,6 +15,7 @@ import { find, held, known } from './known.ts';
 import { pen } from './room.tsx';
 import { addTo, refusal, row, type Template } from './roomedit.tsx';
 import { act, rare } from './sheet.tsx';
+import { ALWAYS } from './parts.ts';
 import {
   compiledOf,
   editing,
@@ -111,7 +112,10 @@ function thing(kind: Kind, key: string) {
     ),
     <View key="words">{words}</View>,
     <View key="parts" style={row}>
-      {bundle ?? partLines(kind, key).map((p) => act(p.line, open(p.id), undefined, p.id))}
+      {bundle ??
+        partLines(kind, key)
+          .filter((p) => kind === 'npc' || !ALWAYS.includes(p.id)) // plain rows, not what it is: More…
+          .map((p) => act(p.line, open(p.id), undefined, p.id))}
       {bundle ? null : act(WORDS.more, open(''))}
       {shut()}
     </View>,
