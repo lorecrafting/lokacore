@@ -732,7 +732,8 @@ test("a definition's sheet ends in Delete <key> with the server's referrer count
 });
 
 // Breaks (loka-hcnlh.184.36): Undo naming a field by its schema key where the sheet labels it, one in an area's one file
-// by the file's kind, a list's element by its place, or a key with no label read with its underscores.
+// by the file's kind, a list's element by its place, or a key with no label read with its underscores; an hour removed
+// named by where it no longer sends them (`From 6: …`), or a rule's part by its key, or a word inside it by its own.
 test('a write is named for Undo as the sheet labels its field', async () => {
   const { fieldName } = await import('./build/formwrite.ts');
   const name = (path: (string | number)[], at = {}) =>
@@ -740,6 +741,11 @@ test('a write is named for Undo as the sheet labels its field', async () => {
   assert.equal(name(['disposition', 'attacks_on_arrival']), 'Attacks when they walk in');
   assert.equal(name(['npcs', 'hen', 'shop'], { entry: 2 }), 'Shop');
   assert.equal(name(['shop', 'offers', 2]), name(['shop', 'offers']));
+  assert.equal(name(['daily_schedule', '6']), 'From 6');
+  const rule = (...path: (string | number)[]) => name(path, { kind: 'reactions' });
+  const said = [rule('on'), rule('when', 'all', 0, 'fact'), rule('steps', 1, 'steps', 0, 'text')];
+  assert.deepEqual(said, ['When', 'Only if', 'Then']);
+  assert.equal(rule('cooldown'), 'Not again for (game seconds)');
   assert.equal(name(['no_such_field']), 'no such field');
   assert.equal(name([]), undefined);
 });

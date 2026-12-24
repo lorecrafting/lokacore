@@ -11,7 +11,7 @@ import { ink } from './build.ts';
 import { aiming } from './fieldstyle.ts';
 import { field } from './form.tsx';
 import { aim, drop, id, opened, set, type At, type Obj, type Step } from './formwrite.ts';
-import { caption, RULE } from './order.ts';
+import { caption, HEADED, RULE } from './order.ts';
 import { ownCaption } from './captions.ts';
 import { row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
@@ -19,9 +19,9 @@ import { condition } from './condition.tsx'; // a cycle: read at render time onl
 import { absent, names, openOnly, verbs, wordField } from './sentencepick.tsx';
 
 export const WORDS = {
-  when: 'When',
-  if: 'Only if',
-  then: 'Then',
+  when: HEADED.on!,
+  if: HEADED.when!,
+  then: HEADED.steps!,
   always: 'Always',
   pattern: 'As in its pattern', // it `extends` another, and writes none of its own
   condition: 'Add condition',
@@ -63,13 +63,6 @@ export function kindOf(at: At, branches: Obj[]): Kind | undefined {
   return (Object.keys(MARK) as Kind[]).find((k) => has(MARK[k]));
 }
 
-// a sentence's field is headed by its part of the rule; one named for what it decides (`opens_when`) keeps its name
-const HEADED: Record<string, string> = {
-  on: WORDS.when,
-  when: WORDS.if,
-  policy: WORDS.if,
-  steps: WORDS.then,
-};
 /** A field's caption, and which sentence it holds, if one. */
 export function headed(at: At, path: Step[], s: Shape, value: unknown) {
   const told =

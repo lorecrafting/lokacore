@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import type { Blocked } from '../../../../kernel/ts/play/allowed.ts';
 import { resolve, type Defs, type Shape } from '../../../../kernel/ts/play/generic.ts';
-import { caption } from './order.ts';
+import { caption, HEADED, RULE } from './order.ts';
 import { reveal } from './reveal.ts';
 import { known } from './known.ts';
 import { ed, run } from './roomedit.tsx';
@@ -175,10 +175,16 @@ export const set = (
     : send(at, ops(path, value), () => (reveal(id(at, path), false), unaim(id(at, path))), busy);
 /** `o` with the ops it brings along (`At.pair`). */
 export const own = (at: At, o: Ops) => at.pair?.(o) ?? o;
-/** The field at `path` as the sheet labels it, for the Undo chip: a list's one element by its list. */
+/** The field at `path` as the sheet labels it, for the Undo chip: a list's one element by its list, a part of a
+ * sentence by the sentence. */
 export const fieldName = (at: At, path: Step[]) => {
-  const own = path.slice(at.entry ?? 0, path.findLastIndex((s) => typeof s === 'string') + 1);
-  return own.length ? (known.caption(at.kind, own) ?? caption(own).replace(/_/g, ' ')) : undefined;
+  const all = path.slice(at.entry ?? 0, path.findLastIndex((s) => typeof s === 'string') + 1);
+  const own = all.slice(0, all.findIndex((s) => Object.hasOwn(HEADED, s)) + 1 || undefined);
+  const last = String(own.at(-1));
+  const rule = at.kind === 'reactions' && own.length === 1 ? RULE[last] : undefined;
+  return own.length
+    ? (known.caption(at.kind, own) ?? HEADED[last] ?? rule ?? caption(own).replace(/_/g, ' '))
+    : undefined;
 };
 /** One `/change` of `o` to the file, unless the gate refuses it: then the refusal shows, nothing sent.
  * Its Undo chip names the field written. */
