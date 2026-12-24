@@ -590,7 +590,7 @@ test('a cut page’s line is captioned with its page number', () => {
   said.set('scene.dawn.steps.1.text', 'Mist rises.');
   const p = seamLine({ children: 'Mist rises.' } as any);
   said.delete('scene.dawn.steps.1.text');
-  assert.equal(p.children[0].props.children, 'page 2\n');
+  assert.match(JSON.stringify(p.children), /page 2\\n/);
 });
 
 // Breaks: the field drawn at its own two rows, so a five-line description shrinks and the page

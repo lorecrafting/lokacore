@@ -1,20 +1,21 @@
-// People and things open in place (docs/design/build-open-page.md, The page; slice 4): in Build each name in
-// the page's list has a pencil, and under its sentence stands what it opened: the name and look to write, a line
-// for each part, each opening the own page (thing.tsx) there. Under the list, the room's Add, then
-// its other descriptions (seeas.tsx), what lives here (homes.tsx) and About this room (about.tsx). One stands open (one.ts).
+// People and things open in place (docs/system/book-ui.md, The quiet page): the pencil beside each sentence that names some,
+// and under it what the room says of each and, of the one that is open, its name, its look and a line for each part. Under
+// the list, one line for the rest (behind.tsx). One stands open (one.ts).
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import { space, type } from '../../book/tokens.ts';
+import { size, space, type } from '../../book/tokens.ts';
 import { ink, standing } from './build.ts';
-import { given } from './given.ts';
+import { cap, things } from '../../book/model.ts';
+import { given, roomLine, said } from './given.ts';
+import { opened as opened$ } from './formwrite.ts';
+import { ownLine } from './field.tsx';
+import { behind } from './behind.tsx';
 import { openIn, opened, opens, turn } from './one.ts';
-import { day } from './day.tsx';
-import { about } from './about.tsx';
-import { happens } from './homes.tsx';
+import { nameOf } from './refs.ts';
+import { tagged } from '../prose_rules.ts';
 import { find, held, known } from './known.ts';
 import { pen } from './room.tsx';
 import { addTo, refusal, row, type Template } from './roomedit.tsx';
-import { others } from './seeas.tsx';
 import { act, rare } from './sheet.tsx';
 import {
   compiledOf,
@@ -30,6 +31,9 @@ import {
 
 const WORDS = {
   add: 'Add a person or item',
+  who: 'Edit who is here',
+  what: 'Edit the items here',
+  seen: 'Words in the room',
   npcs: 'Person',
   items: 'Item',
   more: 'Add…',
@@ -58,13 +62,39 @@ function madeFrom(id: string) {
   return kind && compiledOf(kind as Kind, key!) ? `${kind}:${key}` : undefined;
 }
 
-/** The pencil after the name of entity `id`, when a file here defines it. */
-export function after(id: string): ReactNode {
-  const [room, thing] = [known.here(), madeFrom(id)];
-  if (!room || !thing) return undefined;
-  const one = `${room}:${thing}`;
-  return pen(editing(thing.split(':')[1]!), () => turn(one), undefined, opened() === one, opened() === one); // prettier-ignore
+type Thing = { id: string; it: string }; // it: `npc:<key>`
+/** The things `ids` are made from, one made twice once: they are written in one place. */
+const thingsOf = (ids: string[]) =>
+  ids
+    .flatMap((id): Thing[] => [madeFrom(id)].flatMap((it) => (it ? [{ id, it }] : [])))
+    .filter((t, i, all) => all.findIndex((o) => o.it === t.it) === i);
+const listOf = (room: string, all: Thing[]) => `who ${room} ${all[0]!.it.split(':')[0]}`;
+/** Whether the sentence that names `all` stands open: one of them does, or, of several, it was asked for. */
+const isOpen = (room: string, all: Thing[]) =>
+  (all.length > 1 && opened$.has(listOf(room, all))) || all.some((t) => t.it === openIn(room));
+/** The pencil in the margin beside the sentence that names `ids`, when a file here defines one of them. It opens what is
+ * said of them in the room; of one alone, all of it. */
+export function beside(ids: string[]): ReactNode {
+  const [room, all] = [known.here(), thingsOf(ids)];
+  if (!room || !all.length) return undefined;
+  const open = isOpen(room, all);
+  const press = () => {
+    opened$[open ? 'delete' : 'add'](listOf(room, all));
+    if (open) return opens(all.some((t) => t.it === openIn(room)) ? '' : opened());
+    opens(all.length > 1 ? opened() : `${room}:${all[0]!.it}`);
+  };
+  return (
+    <View key="pen" style={PEN}>
+      {pen(all[0]!.it.startsWith('npc') ? WORDS.who : WORDS.what, press, undefined, open, open)}
+    </View>
+  );
 }
+// beside the sentence's first line, a touch box over the margin (room.tsx's MARGIN has its drawing's place)
+const PEN = {
+  position: 'absolute',
+  left: -space.page,
+  top: (type.body.lineHeight - size.touch) / 2,
+} as const; // mutate-skip: layout
 const TALL = 'loka-build-way-tall'; // the open block's id and height, stored: see `block`
 const tall = (): [string?, number?] => JSON.parse(sessionStorage.getItem(TALL) ?? '[]');
 /** What stands open, `late` while its words are read: on a reload it keeps the room it had, so
@@ -124,6 +154,27 @@ function thing(kind: Kind, key: string, there: boolean) {
   ]);
 }
 
+/** `t`'s name, with its key only beside another here of the same name. */
+function called(t: Thing, all: Thing[]) {
+  const name = (of: Thing) => nameOf(refOf(of), known.story, known.rooms);
+  return all.some((o) => o !== t && name(o) === name(t)) ? named(...split(t)) : name(t);
+}
+const split = (t: Thing) => t.it.split(':') as [Kind, string];
+const refOf = (t: Thing) => compiledOf(...split(t))!.ref;
+/** What the room says of entity `id`, to be written there. */
+function inRoom(id: string) {
+  const r = roomLine(id);
+  return (
+    r && (
+      <View key="line" style={SEEN}>
+        <Text style={LABEL}>{WORDS.seen}</Text>
+        {ownLine(r, { ...type.body, color: ink('fg') })}
+      </View>
+    )
+  );
+}
+const SEEN = { paddingHorizontal: space.md, paddingBottom: space.md } as const;
+const LABEL = { ...type.label, color: ink('dim') } as const;
 /** Person, Item, then a child of each template, made in this room and left open here. */
 function adds(room: string) {
   const r = find(room);
@@ -149,10 +200,41 @@ function adds(room: string) {
   ]);
 }
 
+const roomPages = new Set<unknown>(); // the room's page as drawn: none while another page stands in its place
+/** Opens the thing here whose room line is `key`; the line's words, none when no one's here or another page is drawn. */
+export function reveal(key: string) {
+  const [room, here] = [known.here(), given?.game?.view().view?.entities ?? []];
+  const at = here.find((e) => roomLine(e.id)?.key === key);
+  const it = at && madeFrom(at.id);
+  if (!room || !it || !roomPages.size) return undefined;
+  if (openIn(room) !== it) opens(`${room}:${it}`);
+  return roomLine(at.id)!.words;
+}
 /** A press on a pencil in the list, or on what it opened: the page stays where it is. */
 export const still = (el: unknown) =>
   !!(el as Element | null)?.closest?.('[data-testid=loka-pen], [data-testid=loka-here]');
 
+/** Under their sentence while it stands open, each of `all`: its name to press when there are several, what the room says
+ * of it, and `whole`, all of the one that is open. */
+function each(room: string, all: Thing[], whole: (t: Thing) => ReactNode) {
+  if (!all.length || !isOpen(room, all)) return undefined;
+  const press = (t: Thing) => {
+    const run = () => (opened$.add(listOf(room, all)), turn(`${room}:${t.it}`)); // the sentence stays open as one shuts
+    return act(called(t, all), run, t.it === openIn(room), t.id);
+  };
+  const lines = all.map((t) => roomLine(t.id)?.key); // eight logs that share a line have it once, under the first
+  return (
+    <View {...HERE}>
+      {all.map((t, i) => (
+        <View key={t.id}>
+          {all.length > 1 && <View style={row}>{press(t)}</View>}
+          {lines.indexOf(lines[i]) === i && inRoom(t.id)}
+          {whole(t)}
+        </View>
+      ))}
+    </View>
+  );
+}
 /** Under the sentence that names `ids`, the one of them that is open; under the page's list, one the page does not
  * name (hidden now, or just made), and the room's Add. */
 export function under(ids?: string[]): ReactNode {
@@ -163,16 +245,23 @@ export function under(ids?: string[]): ReactNode {
   const it = kind === 'npc' || kind === 'item' ? () => thing(kind, key!, !!ids) : undefined;
   const present = it && given?.game.view().view?.entities; // not one still fading as it leaves
   const at = present?.find((e) => madeFrom(e.id) === open)?.id;
-  if (ids) return at && ids.includes(at) ? <View {...HERE}>{it!()}</View> : undefined;
+  if (ids) return each(room, thingsOf(ids), (t) => t.it === open && t.id === at && it!());
   globalThis.sessionStorage?.setItem(ON, '');
   held(); // read before Add opens: its templates come with it
   const r = find(room);
+  let page: unknown;
   return (
-    <View {...HERE}>
-      {it ? !at && it() : kind === 'add' && adds(room)}
-      <View style={row}>{act(WORDS.add, () => turn(`${room}:add`), kind === 'add')}</View>
-      {others(room, () => known.open(`room:${room}`))}
-      {r && [happens(r), day(r), about(r)]}
+    <View
+      {...HERE}
+      ref={(n: unknown) => void (n ? roomPages.add((page = n)) : roomPages.delete(page))}
+    >
+      {it && !at && it()}
+      {kind === 'add' && adds(room)}
+      {behind(room, r, () => (
+        <View key="add" style={row}>
+          {act(WORDS.add, () => turn(`${room}:add`), kind === 'add')}
+        </View>
+      ))}
     </View>
   );
 }
@@ -199,5 +288,13 @@ export function onItsPage(id: string): ReactNode {
   const [kind, key] = it?.split(':') ?? [];
   globalThis.sessionStorage?.setItem(ON, it ?? '');
   return kind === 'item' && <View {...HERE}>{pageOf(kind, key!, true)}</View>;
+}
+/** The name's key when `shown` titles the game's own page of a person or an item: it is written there. */
+export function itsTitle(shown: string) {
+  const view = given?.game?.view().view;
+  const keys = (view && !view.choice ? things(view) : []) // a talk waiting has its own line there (talk.tsx)
+    .filter((t) => cap(tagged(t.name, said(t.name))) === cap(shown) && madeFrom(t.id))
+    .map((t) => t.name);
+  return new Set(keys).size === 1 ? keys[0] : undefined;
 }
 const HERE = { testID: 'loka-here', style: { marginHorizontal: -space.md } }; // mutate-skip: layout

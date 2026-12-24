@@ -114,6 +114,8 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   `Bandage`, `Taking and giving`, `Sounds and smells`, `Other text`, `Weight and tags`, and their fields (`Worn on`, `Bonuses while worn`, `Most items`, `Lid`, `Statuses it
   gives`, `Cannot be given away`). A list's own `Add status`, `Add bonus`, `Add immunity`. Never `slot`, `edible`, `vessel`, `fuel`, `affects`,
   `applies` or `barrier` to the author. Rule: [Book UI, an item's parts](../system/book-ui.md#author-mode-dev-only).
+- `behind.tsx`, `here.tsx` (loka-mgcff.4): `Behind this page: 2 rules, 1 detail, 1 other description, 3 not shown now` (`nothing yet`); the pencils `Edit who is here`,
+  `Edit the items here`; `Words in the room`. Never `ghost`, `variant` or `room line`. Rule: [Book UI, the quiet page](../system/book-ui.md#author-mode-dev-only).
 - `itempage.tsx`, `itemsaid.ts`, `quiet.tsx` (loka-mgcff.2): the pencils `Edit the words`, `Edit what it is`; `＋ Add to it`, `Everything else`; the sentences, `A weapon.`,
   `Food. Eating it …`, `A light.`, `A bandage.`, `It holds …`, `It weighs …`, `It starts in <room>`, `It starts with <person>`, `It is not placed anywhere yet`.
   Rule: [Book UI, an item reads as what it is](../system/book-ui.md#author-mode-dev-only).

@@ -20,6 +20,8 @@ function lasts(units: number, hour: number) {
 const list = (v: unknown, named: Named) =>
   (Array.isArray(v) ? v : []).map((x) => named('status', x?.status ?? x)).join(' and ') || '…';
 
+/** A pool as the status line has it: HP, MV; a longer name as it is. */
+const pool = (name: string) => (name.length < 3 ? name.toUpperCase() : name);
 /** One sentence, or none where the item has not that part. `v` is a value with its path. */
 type Value = (text: unknown, ...path: Step[]) => Piece;
 type Say = (d: Obj, v: Value, named: Named, hour: number) => Piece[];
@@ -40,7 +42,7 @@ const SAY: Record<string, Say> = {
     const gives = [
       e.amount !== undefined && [
         ...['restores ', v(e.amount, 'edible', 'amount'), ' '],
-        v(named('resource', e.resource), 'edible', 'resource'),
+        v(pool(named('resource', e.resource)), 'edible', 'resource'),
       ],
       e.applies && ['gives ', v(list(e.applies, named), 'edible', 'applies')],
       e.cures && ['cures ', v(list(e.cures, named), 'edible', 'cures')],

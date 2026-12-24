@@ -27,7 +27,7 @@ Object.assign(globalThis, {
 const { Strip, install, open, altClick, hear } = await import('./build/Build.tsx');
 const { Foot } = await import('./build/sheet.tsx');
 const { type } = await import('../book/tokens.ts');
-const { BUILD, closed, opened, restored, shown, swapped } = await import('./build/build.ts');
+const { BUILD, opened, restored, swapped } = await import('./build/build.ts');
 const { strip } = await import('./build/source.ts');
 const label = (n: any) => n.props?.children?.props?.children;
 const press = (all: any[], name: string) =>
@@ -101,11 +101,10 @@ const api = async (path: string) => [
       : { map: [] },
 ];
 
-// Breaks: the pane gone with nothing open or moving the page as things open in it, its place a dialog that takes the
-// focus from its tab, two tabs chosen or none, a tab's press leaving a sheet over its place, a check on this page closing
-// the pane though it covers no page, a place opened when wide left covering the page once narrowed, or the open tab
-// or a place's scroll lost on a reload.
-test('beside the page the pane is always there, under the tab it stands on', async () => {
+// Breaks: a pane beside the page that nobody asked for, or no way to shut one; the page's width changed as one opens; a
+// place a dialog that takes the focus from its tab, two tabs chosen, a tab's press leaving a sheet over its place, a
+// check on this page closing the pane though it covers no page, or the open tab or a place's scroll lost on a reload.
+test('the page stands alone until a pane is asked for, which the same press shuts', async () => {
   stored.set(BUILD, '{"on":true}');
   const seen = new Map([[{}, 'room.hall.description']]); // a line on this page
   install({ seen, said: new Map(), redraw() {}, api: api as never });
@@ -127,9 +126,11 @@ test('beside the page the pane is always there, under the tab it stands on', asy
   const is = (role: string, tab: string) => {
     assert.deepEqual([pane().props.role, chosen(), page()], [role, [tab], 768]);
   };
+  assert.deepEqual([pane(), chosen(), page()], [undefined, [], 768]);
+  press(drawn(), 'Map');
   is('region', 'Map');
   const way = () => nodes(pane()).find((n) => n.props?.accessibilityLabel?.startsWith('Back to '));
-  assert.equal(way(), undefined, 'a place beside the page leads back nowhere');
+  assert.equal(way().props.accessibilityLabel, 'Back to Page');
   assert.equal(
     pane().props['aria-label'],
     'Map',
@@ -148,11 +149,10 @@ test('beside the page the pane is always there, under the tab it stands on', asy
   assert.deepEqual(restored(localStorage), {
     on: true,
     sheets: ['contents'],
-    root: 'contents',
     at: { contents: 60 },
   });
   press(drawn(), 'Project');
-  is('region', 'Project'); // its own press shuts nothing here
+  assert.equal(pane(), undefined, 'its own press shuts it');
   press(drawn(), 'Checks');
   hear({ text: {}, said: [], placeholders: { 'room.hall.description': [] } } as never);
   nodes(pane())
@@ -161,9 +161,8 @@ test('beside the page the pane is always there, under the tab it stands on', asy
   assert.deepEqual(restored(localStorage).sheets, ['checks'], 'a wide check keeps the pane');
   hear({ text: {}, said: [] } as never);
 
+  press(drawn(), 'Checks');
   Object.assign(globalThis, { innerWidth: 390 });
-  assert.equal(pane(), undefined, 'narrowed, the page is not covered by the place beside it');
-  assert.deepEqual(chosen(), []);
   press(drawn(), 'Map');
   assert.deepEqual([pane().props.role, chosen(), page()], ['dialog', ['Map'], undefined]);
   press(drawn(), 'Map');
@@ -177,7 +176,7 @@ test('beside the page the pane is always there, under the tab it stands on', asy
 });
 
 // Breaks: beside the page, the focus lost with the sheet Back closes (it stays on what opened it, or, that drawn anew,
-// on its place's tab), moved by a press of the tab already open, or lost with the pane as the window narrows.
+// on its place's tab), or moved by a press of a tab.
 test('beside the page the focus is never left on something gone', async () => {
   const at: string[] = [];
   const thing = (name: string, isConnected = true) => ({ isConnected, focus: () => at.push(name) });
@@ -205,6 +204,12 @@ test('beside the page the focus is never left on something gone', async () => {
   open('add');
   back();
   assert.deepEqual(at.splice(0), ['Map']);
+  active(thing('Edit on the map', false));
+  open('add');
+  open('play');
+  press(drawn(), 'Close'); // every sheet, what opened the first gone too
+  assert.deepEqual(at.splice(0), ['Map']);
+  open('map');
   active(thing('More…', false)); // of Add, gone as Project opens
   open('contents');
   await settle();
@@ -218,21 +223,8 @@ test('beside the page the focus is never left on something gone', async () => {
   active(thing('tab'));
   press(drawn(), 'Map');
   press(drawn(), 'Project');
-  press(drawn(), 'Project');
   await settle();
   assert.deepEqual([at.splice(0), restored(localStorage).sheets], [[], ['contents']]);
-  for (const [gone, to] of [
-    [true, ['Project']],
-    [false, []],
-  ] as const) {
-    Object.assign(globalThis, { innerWidth: 1440 });
-    press(drawn(), 'Project');
-    active(thing('focused', !gone));
-    Object.assign(globalThis, { innerWidth: 390 });
-    drawn();
-    await settle();
-    assert.deepEqual(at.splice(0), to);
-  }
   active(null);
 });
 
@@ -265,34 +257,21 @@ test('rows are low only under a mouse, beside the page', async () => {
 });
 
 // Breaks: a place (Project, Map, Checks) pushed over a sheet, so Back leads from a tab into what it was opened over;
-// one losing its scroll while another is open; the pane empty when wide, or a phone's page covered with nothing open.
-test('a place stands alone at the foot, and under every sheet when wide', () => {
+// or one losing its scroll while another is open.
+test('a place stands alone at the foot', () => {
   const b = { on: true, sheets: ['room:loft'], at: { 'room:loft': 9, checks: 70 } };
   const map = opened(b, 'map');
-  assert.deepEqual(map, { on: true, root: 'map', sheets: ['map'], at: { checks: 70 } });
+  assert.deepEqual(map, { on: true, sheets: ['map'], at: { checks: 70 } });
   assert.deepEqual(swapped(b, 'checks').sheets, ['checks'], 'a jump to one too');
-  assert.deepEqual(shown(map, true), ['map']);
-  assert.deepEqual(shown(closed(opened(map, 'room:loft')), true), ['map']);
-  assert.deepEqual(shown({ on: true }, true), ['map'], 'the Map until one is opened');
-  assert.deepEqual(shown({ ...b, root: 'checks' }, true), ['checks', 'room:loft']);
-  assert.deepEqual(shown({ ...b, root: 'checks' }, false), ['room:loft']);
-  assert.deepEqual(shown({ on: true, root: 'checks' }, false), []);
   const from = (was: string) => restored({ getItem: () => was, setItem() {} });
-  assert.deepEqual(
-    from('{"on":true,"root":"room:loft"}'),
-    { on: true },
-    'no sheet but a place is one',
-  );
   assert.deepEqual(from('{"on":true,"sheets":["room:loft","map"]}').sheets, ['room:loft']);
 });
 
-// Breaks: the page narrowed under a phone's width or past its column while the pane is short of one, or the spine
-// jumping as the window grows (audit 2026-12-22: the page's text stood at five places at one size).
-test('the spine gives the page its column, then halves the window, and never jumps', async () => {
-  const { spine, WIDE } = await import('./build/pane.tsx');
-  assert.deepEqual([WIDE, 1100, 1440, 1536, 1920].map(spine), [475, 605, 768, 768, 960]);
-  for (let w = WIDE; w < 2600; w++) {
-    const step = spine(w + 1) - spine(w);
-    assert.ok(step >= 0 && step <= 1 && w - spine(w) >= 389, `${w}`);
-  }
+// Breaks: the page narrower in Build than in play, so its lines turn as Build does; or the pane as wide as leaves the page
+// no room at the width it first stands beside it, or pushes it aside in a common window (audit 2026-12-22: five places).
+test('the page keeps its width, and from 1440 a pane fits its margin', async () => {
+  const { COLUMN, PANE, WIDE } = await import('./build/pane.tsx');
+  const { size } = await import('../book/tokens.ts');
+  assert.equal(COLUMN, size.column);
+  assert.ok(COLUMN + PANE <= WIDE && PANE >= 320 && PANE <= (1440 - COLUMN) / 2);
 });

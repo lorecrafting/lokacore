@@ -43,7 +43,7 @@ const take = (el: TextInput | null) => {
 export const inSearch = (el: unknown) => !!el && el === box;
 export function focusSearch() {
   due = !box;
-  box?.focus();
+  (box as unknown as HTMLElement | null)?.focus({ preventScroll: true }); // as a panel's title (sheet.tsx)
 }
 
 /** Searches for `text`: names at once, words after a pause in the typing. */

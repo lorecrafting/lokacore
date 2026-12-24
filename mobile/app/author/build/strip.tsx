@@ -7,6 +7,7 @@ import { ink, playsLastGood, refusal, said } from './build.ts';
 import { nameOf } from './refs.ts';
 import { known } from './known.ts';
 import type { Message } from '../live.ts';
+import { COLUMN } from './pane.tsx';
 import { act, CONTROL, tabbed } from './sheet.tsx';
 import type { Place } from './Build.tsx';
 
@@ -58,20 +59,16 @@ export const news = (style: object | undefined, ...items: ReactNode[]) =>
   createElement(View, { key: 'news', testID: 'loka-news', style: { ...NEWS, ...style } }, ...items);
 export const BESIDE = { flex: 1, paddingHorizontal: 0 }; // mutate-skip: layout
 export const ABOVE = { backgroundColor: ink('card') }; // over a phone's panel, its own paper
-/** The strip's half over the page, so that the first tab after it stands over the pane's text. */
-export const over = (spine: number | undefined, ...items: ReactNode[]) =>
-  createElement(
-    View,
-    { key: 'over', style: { ...HALF, ...(spine && { width: spine + size.rule - BAR.gap }) } },
-    ...items,
-  );
+/** The strip's left end; the tabs stand at its right when `wide`. */
+export const over = (wide: boolean, ...items: ReactNode[]) =>
+  createElement(View, { key: 'over', style: { ...HALF, ...(wide && { flex: 1 }) } }, ...items);
 const HALF = {
   flexDirection: 'row',
   alignItems: 'center',
   gap: space.md,
   paddingRight: space.page,
 } as const; // mutate-skip: layout
-/** Undo's own place at the strip's right end, kept while there is nothing to undo; ink, as it can be pressed now.
+/** Undo's own place, kept while there is nothing to undo; ink, as it can be pressed now.
  * After a refused Undo, Open source stands there. */
 export const undoing = (label: string | undefined, press: () => void) => (
   <View key="undo" style={{ marginLeft: 'auto', flexShrink: 1, minWidth: size.touch }}>
@@ -88,7 +85,7 @@ export const lastGood = (m: Pick<Message, 'diagnostics' | 'kept'>) =>
   playsLastGood(m) && warn(WORDS.lastGood);
 /** A gesture's compile not yet answered (audit F3.5): `Building…`, and the old page dimmed under it. */
 export const busy = (on: boolean) => (on ? WORDS.building : '');
-export const page = (on: boolean, spine?: number) => [spine ? { width: spine } : PAGE, on && DIM];
+export const page = (on: boolean, wide: boolean) => [wide ? { width: COLUMN } : PAGE, on && DIM];
 const PAGE = { flex: 1 }; // mutate-skip: layout
 const DIM = { opacity: opacity.disabled };
 const ref = (r: string) => nameOf(r, known.story, known.rooms);

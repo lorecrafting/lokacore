@@ -2,7 +2,6 @@
 // linedraft.ts). The page here loads as after a reload: sessionStorage already holds a line's words.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createElement } from 'react';
 import { nodes } from '../book/__tests__/combat-book.test.ts'; // the React Native stand-ins
 import { BUILD, ink } from './build/build.ts';
 import { bind, tagged } from './prose_rules.ts';
@@ -26,7 +25,10 @@ Object.assign(globalThis, {
   addEventListener: (type: string, f: () => void) => type === 'pagehide' && hides.push(f),
 });
 const build = await import('./build/Build.tsx');
-const { go, line, shut } = await import('./build/field.tsx');
+const { go, line, ownLine, shut } = await import('./build/field.tsx');
+const { under } = await import('./build/here.tsx');
+const { known } = await import('./build/known.ts');
+const { openIn } = await import('./build/one.ts');
 const { strip } = await import('./build/source.ts');
 const { give } = await import('./build/given.ts');
 const seen = new Map<string, string>();
@@ -39,7 +41,7 @@ const api = async (path: string, body?: object, world?: string): Promise<[number
   if (/^\/(line|edit)/.test(path)) assert.equal(world, 'farm');
   if (path.startsWith('/line')) asked.push(new URLSearchParams(path.slice(6)).get('words')!);
   if (path === '/story') return [200, { map: [] }];
-  if (path === '/todo') return [200, []];
+  if (['/todo', '/templates'].includes(path)) return [200, []];
   if (path === '/hold') return [200, null];
   if (path === '/edit') edits.push(body);
   return answers.shift()!;
@@ -133,33 +135,37 @@ test('a refused save, then a tap on another line: the words come back', async ()
   input.onKeyPress({ nativeEvent: { key: 'Escape' } });
 });
 
-// Breaks: a row of a room line, which Build draws under a name link and no page binds, asking the
-// owner's editor for its source.
-test("a room line's row opens it in the page", async () => {
-  const [NAME, ROOM] = ['npc.thief.name', 'npc.thief.room'];
-  said.set(NAME, 'Sly Tom');
-  bind(seen, 'Sly Tom', NAME);
+// Breaks: a row of a room line, which stands shut under its sentence and no page binds, asking the owner's editor for its
+// source; or a line of nobody here taken for one.
+test("a room line's row opens it where it stands", async () => {
+  const [NAME, ROOM, WORDS] = ['npc.thief.name', 'npc.thief.room', 'Sly Tom leans here.'];
+  const was = known.here;
+  known.here = () => 'loft';
   give({
     game: {
       view: () => ({ view: { entities: [{ id: 'e1', name: NAME, kind: 'npc' }] } }),
-      text: () => 'Sly Tom leans here.',
+      text: () => WORDS,
       entityIds: () => ({ 'c@1:npc/thief': 'e1' }),
     },
     canon: () => ({ npcs: { 'c@1:npc/thief': { name: NAME, room_line: ROOM } } }),
     here: () => 'loft',
   } as never);
-  const name = createElement('a', { onPress() {} } as object, 'Sly Tom');
-  const page = () => nodes((line({ children: ['A thief: ', name] } as never) as any).children);
-  const own = page().find((n: any) => n.key === `room ${ROOM}`);
-  own.props.ref({}); // as React draws it
-  answers = [[200, at('Sly Tom leans here.')]];
+  answers = [[200, {}]];
+  assert.equal(go(ROOM), false, 'another page is drawn over the room');
+  const page = nodes(under()).find((n: any) => n.props?.ref).props.ref;
+  page({});
+  answers = [[200, at(WORDS)]];
   assert.equal(go(ROOM), true, 'its source was asked for');
+  assert.equal(openIn('loft'), 'npc:thief', 'its sentence stands open');
   await tick();
-  assert.equal(
-    page().find((n: any) => n.type === 'TextInput')?.props.defaultValue,
-    'Sly Tom leans here.',
-  );
+  const own = nodes(ownLine({ key: ROOM, words: WORDS }, {}));
+  assert.equal(own.find((n: any) => n.type === 'TextInput')?.props.defaultValue, WORDS);
   shut();
+  answers = [[200, {}]];
+  assert.equal(go('npc.elsewhere.room'), false);
+  await tick();
+  page(null);
+  known.here = was;
 });
 
 // Breaks: a line tapped while the server has another world open called no line of words.

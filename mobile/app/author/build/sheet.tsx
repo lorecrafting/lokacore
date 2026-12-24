@@ -2,12 +2,11 @@
 // kinds, the frame with its one way back, and the scrolled body. Build.tsx owns the stack.
 import { cloneElement, useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { focusTitle } from '../../book/title.ts';
 import { motion, size, space, type } from '../../book/tokens.ts';
 import { ink, PLACES, ROW, type Builder, sheets } from './build.ts';
 import { act, greyed, main, pressing, rare, tabbed } from './act.tsx';
 import { openSource } from './source.ts';
-import { CONTROL, INSET } from './pane.tsx';
+import { CONTROL, INSET, PANE } from './pane.tsx';
 
 const WORDS = { back: (to: string) => `Back to ${to}`, page: 'Page', shut: 'Close' };
 export { act, greyed, main, pressing, rare, tabbed };
@@ -110,6 +109,8 @@ const way = (under: string, back: () => void, close?: () => void) => (
     {close && tabbed(WORDS.shut, close)}
   </View>
 );
+/** A new title takes the focus, and scrolls nothing: it rises from under the window, which would follow it. */
+const arrive = (title: unknown) => (title as HTMLElement | null)?.focus?.({ preventScroll: true });
 /** The title, with its sheet's controls beside it; a place's that says no more than its tab is only heard. */
 function titling(id: string, title: string, wide: boolean) {
   const place = PLACES.includes(id);
@@ -119,7 +120,7 @@ function titling(id: string, title: string, wide: boolean) {
     <View style={{ ...HEAD, ...(place && !plain && { minHeight: ROW }) }}>
       <Text
         key={id} // a new top sheet mounts a new title, which takes the focus; a place beside the page leaves it on its tab
-        ref={wide && place ? undefined : focusTitle}
+        ref={wide && place ? undefined : arrive}
         {...({ tabIndex: -1 } as object)} // mutate-skip: any negative tabIndex is the same
         accessibilityRole="header"
         style={
@@ -138,7 +139,7 @@ function titling(id: string, title: string, wide: boolean) {
 export function Frame({ ids, at, wide, scrolled, back, close, foot }: Framed) {
   const id = ids.at(-1)!;
   const under = stepBack(id) ?? ids.at(-2); // a walk steps back along its trail first
-  const to = under ? called(under) : wide ? undefined : WORDS.page;
+  const to = under ? called(under) : WORDS.page;
   const place = PLACES.includes(id);
   const title = titled(id);
   return (
@@ -148,11 +149,11 @@ export function Frame({ ids, at, wide, scrolled, back, close, foot }: Framed) {
       aria-label={called(id)}
       style={[
         { backgroundColor: ink('card'), borderColor: ink('line') },
-        wide ? { flex: 1, borderLeftWidth: size.rule } : COVER,
+        wide ? { flex: 1, minWidth: PANE, borderLeftWidth: size.rule } : COVER,
         !wide && rise(),
       ]}
     >
-      {to && way(to, back, !wide && under ? close : undefined)}
+      {way(to, back, under ? close : undefined)}
       {titling(id, title, wide)}
       <View style={{ flex: 1 }} /* mutate-skip: layout */>
         <Sheet
@@ -176,6 +177,7 @@ const UNSEEN = {
 } as const;
 const HEAD = {
   flexDirection: 'row',
+  flexWrap: 'wrap',
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: space.md,

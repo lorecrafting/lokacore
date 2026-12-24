@@ -1,22 +1,20 @@
-// The frame's sizes (docs/system/book-ui.md, Page and pane): the page at the left and one pane at the
-// right of a fixed line, the spine; below WIDE the pane covers the page.
+// The frame's sizes (docs/system/book-ui.md, Page and pane): the page in the middle, and at its right, when asked for,
+// one pane; below WIDE the pane covers the page.
 import { useWindowDimensions } from 'react-native';
 import { size, space, type } from '../../book/tokens.ts';
 import { ROW } from './build.ts';
 
 export const CONTROL = { minWidth: size.touch, minHeight: ROW, justifyContent: 'center' } as const;
 
-/** From here page and pane stand side by side: a page wider than a phone's beside a pane as wide as one. */
-export const WIDE = size.column + 4 * space.page;
-/** The page's width: half the window once that holds a whole page column, until then the column, but never
- * more than 11/20 of the window. What is open never moves it. */
-export const spine = (window: number) =>
-  Math.round(Math.max(window / 2, Math.min(size.column, (window * 11) / 20)));
-/** The spine, or undefined where the pane covers the page. */
-export function useSpine() {
-  const { width } = useWindowDimensions();
-  return width >= WIDE ? spine(width) : undefined;
-}
+/** The page's width in Build beside a pane: the Book's own, in the middle as it stands in play, so Build turns no line. */
+export const COLUMN = size.column;
+/** The least a pane is: a small phone's width. From 1440 it stands in the page's margin, and opening it moves nothing. */
+export const PANE = 320; // uncalibrated design value
+/** The window beside the page where no pane stands, its padding a pane's rule: they share the window evenly. */
+export const ASIDE = { flex: 1, paddingLeft: size.rule } as const; // mutate-skip: layout
+/** From here page and pane stand side by side; below it the pane covers the page. */
+export const WIDE = COLUMN + PANE;
+export const useWide = () => useWindowDimensions().width >= WIDE;
 /** The pane's reading measure and its margins, the page's own; a sheet's rows pad themselves `space.md` of it. */
 export const INSET = { paddingHorizontal: space.page - space.md, maxWidth: size.column } as const;
 /** Rows as low as a line and its air where a mouse points at them, on a wide window; else a touch target (ROW). */

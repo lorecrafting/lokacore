@@ -11,7 +11,7 @@ import { M } from '../../../../kernel/ts/play/map.ts';
 import { freeKey } from '../../../../kernel/ts/play/mapedit.ts';
 import { boxed, glyph, mapKey, named, titled } from './mapcontrols.tsx';
 import { size, space, type } from '../../book/tokens.ts';
-import { ink } from './build.ts';
+import { ink, ROW } from './build.ts';
 import { known } from './known.ts';
 import { ed, openNamed, refusal, run } from './roomedit.tsx';
 import { moveTo } from './about.tsx';
@@ -400,6 +400,8 @@ function controls() {
 }
 const TOOLS = {
   flex: 1,
+  // the five controls: where they do not fit beside the title they go under it, whatever name is shown
+  minWidth: `calc(5 * ${ROW})` as never,
   flexDirection: 'row',
   alignItems: 'center',
 } as const; // mutate-skip: layout

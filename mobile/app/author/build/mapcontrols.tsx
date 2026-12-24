@@ -5,7 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import * as map from '../../../../kernel/ts/play/map.ts';
 import { M, type MapRoom } from '../../../../kernel/ts/play/map.ts';
 import { size, type } from '../../book/tokens.ts';
-import { ink } from './build.ts';
+import { ink, ROW } from './build.ts';
 import { unwritten } from '../prose_rules.ts';
 import { CONTROL } from './sheet.tsx';
 
@@ -76,7 +76,7 @@ export const glyph = (
     onPressOut={() => held && ((held = false), show('', redraw))}
     onHoverOut={() => show('', redraw)}
     onBlur={() => show('', redraw)}
-    style={{ ...CONTROL, alignItems: 'flex-end' }} // the last ends on the pane's margin
+    style={{ ...CONTROL, minWidth: ROW, alignItems: 'flex-end' }} // the last ends on the pane's margin
   >
     <Text
       style={{

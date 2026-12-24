@@ -63,10 +63,9 @@ the view's item names, two items on one line, a long name wrapping, and a page t
 log follows to its end, so the pop is seen on a full page. It does not rise under reduced motion. The
 log line stays the record.
 
-In Build only (author preview, `?dev=1`; PM, 2026-11-23): the [ghost lines](#author-mode-dev-only)
-under the title, one line each, never in the record or the save; each person's and item's
-room line after the sentence that names it (F5.3), which the Book never draws outside Build; and, under the items
-paragraph, [people and things in place](#author-mode-dev-only): a pencil after each name, what it opened, and Add.
+In Build only (author preview, `?dev=1`; PM, 2026-11-23; loka-mgcff.4): a pencil in the margin beside each line that can be changed, and
+under the items paragraph one line, `Behind this page: …`, for all the page does not say
+([The quiet page](#author-mode-dev-only)). None of it is in the record or the save.
 
 Under-ink layers (night sky, lamp glow, low-health vignette, lightning, wind flutter) are paper, not
 parts: they draw no block, hold no words and take no touch.
@@ -1105,9 +1104,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     opening or jumping to one already in the stack pops back to it, closing the sheets above it, so
     no sheet shows twice. Back goes to
     the parent, closing only the top one, and shows the parent scrolled where it was left
-    (a Flow walk first steps back along its trail, and Back names that step, Flow walk below). On a phone with two sheets or more, or a walk with a trail, `Close`, at
-    the header's right, closes every sheet, back to the page; with one, Back already does, and beside the page
-    there is nothing to close. Closing the last, by either, returns focus to what opened the first, or beside the page,
+    (a Flow walk first steps back along its trail, and Back names that step, Flow walk below). With two sheets or more, or a walk with a trail, `Close`, at
+    the header's right, closes every sheet, back to the page; with one, Back already does. Closing the last, by either, returns focus to what opened the first, or beside the page,
     when that is no longer drawn, to the tab of the place left showing.
     The stack and each sheet's scroll survive a reload, an emptied stack staying empty; leaving
     Build closes every sheet. `Go to <room>` opens no sheet: it starts play in the room. (Ruling: [PM decisions
@@ -1127,23 +1125,20 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     are places: each a tab on the strip, one chosen at a time, each keeping its scroll while another is open. A place
     stands on no sheet: opening one closes what is open. Pressing the chosen tab comes back to its place from the sheets
     over it.
-    - **Beside the page** (from `WIDE`, the page column and four page margins). An open book: the page at the left, one
-      pane at the right, always there while Build is on. The line between them (`spine`) halves the window once half holds the
-      whole page column; until then the page keeps its column, or 11/20 of the window if that is less. What is open
-      never moves it, so the page's words never move. The pane is not modal and the page stays playable, links and walk
-      keys included. With nothing opened the pane shows the place last chosen, the Map at first; a sheet
-      opens over it. On the strip, Build, `Add` and the news stand over the page, the tabs over the pane, their first
-      letter on the line its text starts at, Undo at the far right. A tab pressed keeps the focus;
-      the chosen one, at its place, does nothing. Narrowed to a phone's width, a pane with only a place closes, and focus in it goes to that tab.
+    - **Beside the page** (from `WIDE`: the page column and the least pane, 320; loka-mgcff.4). The page stands alone in the
+      middle of the window, as wide as in play, so Build turns none of its lines. A pane comes at its right only when one is asked
+      for, and the same tab, or `‹ Page`, shuts it. From 1440 it stands in the page's margin and opening it moves nothing; below that the
+      page gives way to it. The pane is not modal and the page stays playable, links and walk keys included. On the strip, Build,
+      `Add`, the news and Undo stand at the left, the tabs at the right end, where nothing that comes or goes moves them. A tab pressed keeps the focus.
     - **On a phone** (below `WIDE`) the page is alone, and a place or a sheet covers it whole, modal, under the strip. It
-      slides up; under reduced motion it cuts in; closing never animates. Pressing the chosen tab, once at its
+      slides up, and its title takes the focus without scrolling the window; under reduced motion it cuts in; closing never animates. Pressing the chosen tab, once at its
       place, closes it.
     - **Margins.** The pane's text starts at the page's margin and is at most a page column wide; the Map alone runs to the
       pane's edges. A place's title shows only when it says more than its tab (`Checks · 2 refused`, the Map's `Level 1`).
     - **Height.** Every control is a touch target; beside the page, where a mouse points (`pointer: fine`), a row is a line
       and its air (32) instead. A typed field's rule stops at the margin, the foot's Delete stands clear of `Referred to by`,
       and a long sheet scrolls to its last control, clear of the cues (audit F13.3, F13.4, F14.2).
-    - **Crossing `WIDE`.** Narrowed, a place alone in the pane gives the page back; an open sheet stays, and covers it.
+    - **Crossing `WIDE`.** Narrowed, what is open covers the page.
   - **Device size**. The builder follows the window: a
     window, or the browser's responsive device mode, at a phone's width is the phone layout (a sheet covers the page),
     so no control previews the Book at a phone's width inside a wide window, where it would sit
@@ -1155,8 +1150,16 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       opened: <why>` (placeholder words, the owner's to replace); success says nothing.
     - Alt-click (Option-click) on a Book line, a fine pointer, Build on or off, opens its source
       once (one `/open` per click), with Sheet foot's refusal line on the strip.
-  - **Title.** In Build a press on the room page's own title writes it in place, as a line of the page; unwritten, it shows
-    `Unwritten name`. It has no pencil (slice 7): what the room's sheet held is on the page itself.
+  - **The quiet page** (loka-mgcff.4; the owner's pick, [the mock-up](../design/build-quiet.html)). In Build a page reads as the player's.
+    - **One pencil, one place.** Every line that can be changed has a faint pencil in the page's margin, level with its first line, and
+      nothing else has one: the title, the description, each sentence that names people or items, an item's or a person's name and
+      words on the game's own page of them, and what Build adds. For the Book's own line the pencil is a drawing and the line is the
+      press; for a sentence, whose names play, the pencil is.
+    - **Behind this page.** Under the items paragraph, one line says how much the page does not: `Behind this page: 2 rules, 1 detail, 3 not
+      shown now`, or `nothing yet`; `…` until the map is read. A press opens, in order: `Add a person or item`, the ghost lines, the room's
+      other descriptions, what happens here, the day forecast and `About this room`. Each room's stays as it was left.
+  - **Title.** In Build a press on a page's own title, the room's or that of a person or an item, writes it in place; unwritten, it shows
+    `Unwritten name`. While a talk waits, the title is its speaker's and takes the talk's own line instead.
   - **The ways out** (`ways.tsx`; [the open page](../design/build-open-page.md#the-page), slice 3). In Build the
     footer's small map, its drag and its tap unchanged, stands in a cross without its two hairlines: at each
     side the name of the room the exit leads to (two lines at most) over `a door` or `one way`, or the bare
@@ -1177,8 +1180,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `About this room`, shut until pressed: `Area: <area>`, opening the area's page; an `Area` field holding the room's area and
     `Move to area` (empty: the root); the fields used rarely (its other descriptions, darkness, sound, tags and the
     like); `Fields`, its `def:` sheet; and the foot, `Referred to by` and `Delete <key>`.
-    In Build the room page itself has the last two parts, what happens here and `About this room`, under `Add a person or item`,
-    in the page's own scroll. Another room's own page opens from the Map's `Edit`, a list, a search or a link.
+    In Build the room page itself has the last two parts behind its one line (The quiet page). Another room's own page opens from the Map's `Edit`, a list, a search or a link.
   - **What happens here** (`homes.tsx`, [`home.ts`](../../kernel/ts/play/home.ts); slice 7). Every rule, action, spawns,
     restock and transport has one home, the server's answer (`homes` in `/story`), and is listed there only. Under
     `Rules and actions here`, a line each: the rules of this room and of its doors, each called by its *when* (`When the player enters The Hall`; two
@@ -1211,9 +1213,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   runs, refuses and answers a pending Delete question as edits on a room's page do. Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **People and things in place** (`here.tsx`, `one.ts`; [the open page](../design/build-open-page.md#what-opens-where),
-    slice 4). In Build each name in the page's people and items sentences that the story defines (another player has none) is followed by
-    a pencil named `Edit <key>`. A press opens the thing under the
-    sentence that names it, or over `Add` when the page does not name it (just made, or hidden now); a second press or `Close` shuts it. One thing is open on the page at a time, a side of the ways out counted, and it stays
+    slice 4; loka-mgcff.4). In Build each of the page's people and items sentences that names something the story defines (another player is not) has a
+    pencil in the margin, `Edit who is here` or `Edit the items here`. A press opens, under the sentence, what the room says of each thing it
+    names (`Words in the room`, written in place; none where the thing has none), and of several, each one's name to press. A thing stands open under the
+    sentence that names it, or over `Behind this page` when the page does not name it (just made, or hidden now); a sentence that names one thing opens it at once; a second press or `Close` shuts it. A Checks row of a room line opens the sentence it stands under. One thing is open on the page at a time, a side of the ways out counted, and it stays
     open over the reload its own edit brings. It shows the refusal line, the file's `Name` and `description` fields
     (loka-hcnlh.133), then a line for each part the thing has, with how many it holds (`Placement: <where>`,
     `Conversations: 1`, `Shop: 2 items`, `Schedule: 3 rooms`), then `Add…`. A part opens its own page there; `Add…` opens it with every
@@ -1224,15 +1227,14 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `text.json` and are written there, a key it lacks as unwritten; while `text.json` cannot be read they show the key and take no
     writing. No page shows the key, `Fields` neither. Things that share a key share its words. A schema note that says no more than its
     field (`The words for its name.`; under `Name`, `The words for its short description.`) is not drawn.
-  - **Add.** Under the list, `Add a person or item`: `Person`, `Item` and one button per template (abstract
+  - **Add.** Behind the page, `Add a person or item`: `Person`, `Item` and one button per template (abstract
     person or item), named by its key. Each makes a new thing placed in this room, keyed `npc_N`, `item_N` or
     `<template>_N`, every word unwritten, and leaves it open in place. It shuts when nothing of it is left: the make
     refused, cut or never sent (a cut make cannot be told from an unsent one), or a refused place putting it back; a
     refusal shows with Add's choices still there. Once the make answered ok, even with its body lost, it stays; while the world is refused it reads `<key> is not in the game yet: see
     Checks.` A room the author is not standing in has
     no Add: `Go there` first.
-  - **Name pencil.** In Build a page title that is exactly one person's or item's name (unless it
-    is this room's own title) is followed by a pencil named `Edit <key>`, which opens its own page. The
+  - **Name pencil.** In Build a page title that is exactly one person's or item's name, on a page that is not theirs or the room's, is followed by a pencil named `Edit <key>`, which opens its own page. The
     name is the one the page drew those words for (a new thing's unwritten name, a refused compile's
     old words), else the one name whose file words they are; two things drawn in the same words get
     none. A room's own title never takes one, both unwritten included.
@@ -1244,7 +1246,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     what restocks it. `Services` is a line for each, `<name>, for 3 pennies` (`for goods` when free), opening its fields. An open
     part's required numbers stand side by side. *Why not* adds, for one where their schedule sent them, `by their schedule from 6:00`.
   - **An item reads as what it is** (`itempage.tsx`, `itemsaid.ts`, the shared parts in `quiet.tsx`; loka-mgcff.2). Its page is its description,
-    then a sentence for each thing it is (`Food. Eating it restores 5 mv.` `It weighs 200 g.`) and where it starts, then two folds, shut until pressed:
+    then a sentence for each thing it is (`Food. Eating it restores 5 MV.` `It weighs 200 g.`) and where it starts. While it is being edited two folds follow, shut until pressed:
     `＋ Add to it` (the Add below) and `Everything else` (the part lines below, `Fields`, Delete). A pencil in the margin, always there and faint, stands beside the words and
     beside the sentences. The words' pencil turns them into the `Name` and `Description` fields, which stand open by themselves while either is unwritten. The sentences'
     pencil marks each value its own file writes; a press on one opens its field below, one at a time. What a parent gives it is said and not marked,
@@ -1591,18 +1593,16 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 - **Build: ghost lines and Preview as…** (slice 2.5, [builder mode §4.5](../rnd/in-game-builder-mode-2026-11-19.md)).
   Looks: [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Ghost lines** (Build only; with room lines below, Build's exceptions to the
-    [room page anatomy](#room-page-anatomy)). On the room page, after the title and before the
-    description, each person, item, detail action or way into a dialogue
+    [room page anatomy](#room-page-anatomy)). Behind the page, each person, item, detail action or way into a dialogue
     that this room holds and the page does not show is one line: `<words> · <reason>`, the reason
     `hidden until …`, `not here now`, `too dark to see` or `here, but not seen` for who is in the
     room as the game stands, or
-    `not offered now`. They sit under the fixed title (the seam's only room-level anchor), each cut to one line, the
+    `not offered now`. Each is cut to one line, the
     words giving way before the reason; a link in the words shows as its own word. Two or more people who are not here
     are one line, `N people not here now: <names>`, which opens to each one's line (owner, 2026-12-22, paraphrased,
     [record](../decisions/owner-decision-build-redesign-answers-2026-12-22.md); it replaces the 2026-11-23 ruling that
     every ghost line be visible); one alone, and one a condition hides, keeps a line. Unwritten
-    words read as the thing's key and field (`npc_1 short`), never `~` (ruling 9). The owner
-    accepts the trade-off: the fixed header grows by one touch target per ghost. A press on the words
+    words read as the thing's key and field (`npc_1 short`), never `~` (ruling 9). A press on the words
     opens its sheet (its person's, item's or room's, else its definition file's); words with no
     sheet are not pressable and their label does not say edit. A press on the reason opens *why* (next). Ghost lines are
     never in the log or the save, and leaving Build removes them.
@@ -1622,19 +1622,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     - A person or item on a ghost line first says where it is: `in <room>`, `<name> has it`, `the player has it`, `dead`,
       or `not in the world now`, with `Go there`.
   - **Room lines** (Build only, audit F5.3, [PM ruling](../decisions/pm-decision-owner-delegated-2026-12-10.md);
-    the Book never draws a room line outside Build). The sentence that names people or items (the
-    presence sentence) stays whole: after it, each thing it links has its room line as a
-    ghost-style line of its own, in the sentence's order (PM ruling 2026-12-16). A thing drawn on
-    a line of its own would have its room line directly under its name; no Book line draws one so
-    today. A carried thing has none, nor does a name that also names a thing someone in the room
-    holds or wears (a Look page's "Bram carries a rope." draws no room line), so a rope on the
-    floor beside Bram's draws none either: a name link carries its words, not its thing (lines.tsx
-    `nameLink`), and keying it by thing would thread an id through the Book's renderers for a Build
-    nit (loka-hcnlh.169). A press opens that thing's line's field in
-    place, as on any Build line; an unwritten one reads as Build's other unwritten lines (never
-    `~`). Leaving Build removes them.
-  - **Other descriptions** (loka-hcnlh.184.34). In the foot of the page's own room, under `Add a person or item`, so they scroll with the page and
-    are never pinned with the title. Two or more not in force are one line, `N other descriptions`, which opens to each one's; one alone is
+    the Book never draws a room line outside Build). The sentence that names people or items stays whole; what the room says of each
+    thing in it stands under it once its pencil is pressed (People and things in place), in the sentence's order. An unwritten one reads as
+    Build's other unwritten lines (never `~`).
+  - **Other descriptions** (loka-hcnlh.184.34). Behind the page. Two or more not in force are one line, `N other descriptions`, which opens to each one's; one alone is
     drawn at once. Each has its words, cut to one line, whose press opens the room's own page; under them its reason, `only when: …` (the
     condition in [the sentence](#author-mode-dev-only)'s words), never cut, whose press opens *why*; and `Preview as` beside them.
   - **Preview as…** A press redraws the room's words with that variant's

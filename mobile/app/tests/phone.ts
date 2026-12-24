@@ -218,6 +218,7 @@ const builder = () =>
     p = ctx.pages()[0] ?? (await ctx.newPage());
     await p.goto(`${url}?dev=1`, LONG);
     await p.getByRole('switch', { name: 'Build' }).tap(LONG);
+    await p.getByRole('button', { name: /^Behind this page/ }).tap();
     await p.getByRole('button', { name: 'About this room' }).waitFor();
   })());
 

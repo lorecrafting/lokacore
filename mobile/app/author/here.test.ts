@@ -15,15 +15,17 @@ Object.assign(globalThis, {
   },
 });
 const { stand } = await import('./build/conversation.tsx');
-const { after, goBack, onItsPage, still, under, wasOn } = await import('./build/here.tsx');
-const { arrive, ask } = await import('./build/arrive.ts');
+const { beside, goBack, itsTitle, onItsPage, still, under, wasOn } =
+  await import('./build/here.tsx');
+const { opened } = await import('./build/formwrite.ts');
 const { ways } = await import('./build/ways.tsx');
 const { known } = await import('./build/known.ts');
 const { run, wire } = await import('./build/roomedit.tsx');
 const { sheets } = await import('./build/sheet.tsx');
-const { give } = await import('./build/given.ts');
-const { partsOf } = await import('./build/parts.ts');
+const store = await import('./build/given.ts'); // `given` is swapped by `give`
+const { give } = store;
 const { addWith } = await import('./build/add.tsx');
+const { tagged } = await import('./prose_rules.ts');
 
 const at = (kind: string, key: string) => ({
   cartridge_id: 's',
@@ -60,20 +62,24 @@ const buttons = (tree: unknown) =>
   nodes(tree).filter((n) => n.props?.accessibilityRole === 'button');
 const named = (tree: unknown, label: string) =>
   buttons(tree).find((n) => (n.props.accessibilityLabel ?? words(n)) === label);
-const pencil = (id: string) => nodes(after(id))[0]?.props.onPress({ stopPropagation() {} });
+const pencil = (...ids: string[]) =>
+  buttons(beside(ids))[0]?.props.onPress({ stopPropagation() {} });
 const press = async (label: string) => {
   named(under(), label)!.props.onPress();
   await settle();
 };
-const ROOM = ['Add rule', 'Add action', 'About this room']; // what stands under Add (homes.test.ts)
+const ROOM = ['Add rule', 'Add action', 'About this room']; // what else Behind this page holds (homes.test.ts)
 const labels = () =>
   buttons(under())
+    .filter((n) => !/, edit$/.test(n.props.accessibilityLabel ?? '')) // one of the room not on its page now (seeas.test.ts)
     .map(words)
-    .filter((w) => !ROOM.includes(w));
+    .filter((w) => !ROOM.includes(w) && !w.startsWith('Behind this page'));
 const OPEN = 'loka-build-way';
 
 beforeEach(() => {
   kept.clear();
+  opened.clear();
+  opened.add('behind hall');
   [posts, opens, refuse, read] = [[], [], false, new Set(['npcs/hen.json', 'items/cup.json'])];
   [source, own] = ['{"room":"hall"}', ['name', 'description']];
   give({
@@ -169,7 +175,7 @@ test('what is open stands under the sentence that names it, else over Add', () =
 // Breaks: a pencil on what no file here makes: the player, or a thing the compiled game lacks.
 test('only what the story defines has a pencil', () => {
   assert.deepEqual(
-    ['e1', 'e2', 'e3', 'e4'].map((id) => !!after(id)),
+    ['e1', 'e2', 'e3', 'e4'].map((id) => !!beside([id])),
     [true, true, false, false],
   );
 });
@@ -208,11 +214,11 @@ test('each part she has is a line that opens her own page there; Add… is last'
 test('an item open in the room is its own page, there', async () => {
   pencil('e2');
   for (let i = 0; i < 4; i++) (under(), await settle());
-  assert.deepEqual(labels(), ['✎', '＋ Add to it', 'Everything else', 'Close', 'Add a person or item']); // prettier-ignore
+  assert.deepEqual(labels(), ['✎', 'Close', 'Add a person or item']);
   assert.match(words(under()), /^cup.*It is not placed anywhere yet\./s);
   entities = [{ id: 'e2', name: 'the cup' }];
   const named = under(['e2']); // its sentence names it, and its pencil shuts it
-  assert.deepEqual(buttons(named).map(words), ['✎', '＋ Add to it', 'Everything else']);
+  assert.deepEqual(buttons(named).map(words), ['✎']);
   assert.ok(!words(named).startsWith('cup'));
   entities = [];
 });
@@ -239,39 +245,72 @@ test("the game's own page of an item says what it is, and a reload comes back to
   entities = [];
 });
 
-// Breaks: a schedule counted by its hours or without its cases' rooms, one part's fields each a line, or
-// a temper alone called Combat.
-test('parts are counted by what they hold', () => {
-  const [hall, loft, yard] = ['hall', 'loft', 'yard'].map((k) => at('room', k));
-  const lines = (d: object, kind: 'npc' | 'item' = 'npc') =>
-    partsOf(kind, HEN, d as never).map((p) => p.line);
-  assert.deepEqual(
-    lines({
-      daily_schedule: { 6: hall, 9: loft, 18: hall },
-      schedule_cases: { 9: [{ when: {}, room: yard }] },
-      attack: { damage_min: 1, damage_max: 3 },
-      hp: { maximum: 8 },
-      disposition: { hostile: {}, engage: 'x' },
-      name_variants: [{}],
-      description_variants: [{}, {}],
-    }),
-    [
-      'Schedule: 3 rooms',
-      'Combat: 8 hit points, 1 to 3 damage',
-      'Attitude: can be hostile',
-      'Variants: 3',
-    ],
-  );
-  assert.deepEqual(lines({ disposition: {}, shop: { offers: { a: {} } } }), [
-    'Shop: 1 item',
-    'Attitude',
-  ]);
-  assert.deepEqual(lines({ slot: 'head', equip: {}, edible: {} }, 'item'), [
-    'Equipment: head',
-    'Food',
-    'Other text',
-    'Weight and tags',
-  ]);
+// Breaks (review of #958): a room line several things share drawn once for each, so a press opens a box in every one and
+// each takes the focus from the last; two made from one file offered twice; two of the same name not told apart; one
+// sentence's pencil shutting what stands open under the other; or a thing's name shutting its whole sentence.
+test('several things in one sentence: a shared line once, twins by their keys, each sentence its own', () => {
+  const items = canon.items as Record<string, object>;
+  const ids: Record<string, string> = { [HEN]: 'e1' };
+  const line = 'item.log.room';
+  for (const k of ['log_1', 'log_2']) items[`s@1:item/${k}`] = { key: k, room_line: line };
+  ids['s@1:item/log_1'] = 'l1';
+  ids['s@1:item/log_2'] = 'l2';
+  const game = store.given!.game as any;
+  const was = game.entityIds;
+  game.entityIds = () => ids;
+  known.story = { names: { 's@1:item/log_1': 'a log', 's@1:item/log_2': 'a log' } } as never;
+  known.files = { 's@1:item/log_1': 'items/log_1.json', 's@1:item/log_2': 'items/log_2.json' };
+  known.nodes = ['log_1', 'log_2'].map((k) => ({ kind: 'item', ref: `s@1:item/${k}` })) as never;
+  const under2 = () => under(['l1', 'l2', 'l2']);
+  const labels2 = () => buttons(under2()).map(words);
+  try {
+    pencil('e1');
+    pencil('l1', 'l2');
+    assert.equal(kept.get(OPEN), 'hall:npc:hen', 'she stays open');
+    assert.deepEqual(labels2(), ['a log (log_1)', 'a log (log_2)']);
+    assert.equal(
+      nodes(under2()).filter((n) => n.type === 'Text' && words(n) === 'Words in the room').length,
+      1,
+    );
+    pencil('l1', 'l2');
+    assert.equal(kept.get(OPEN), 'hall:npc:hen', 'nor does it shut her');
+    kept.set(OPEN, 'hall:item:log_2'); // as a Checks row opens it
+    named(under2(), 'a log (log_2)')!.props.onPress();
+    assert.equal(kept.get(OPEN), '');
+    assert.deepEqual(labels2(), ['a log (log_1)', 'a log (log_2)'], 'the sentence stays open');
+  } finally {
+    game.entityIds = was;
+    for (const k of ['log_1', 'log_2']) delete items[`s@1:item/${k}`];
+  }
+});
+
+// Breaks (loka-mgcff.4): a person's or an item's own page with no pencil at its name; a talk's page, titled by its
+// speaker, taken for one; or two things in the same words, where either's name could be meant.
+test("a page titled by a thing's name has the name's key, unless a talk waits or two share it", () => {
+  const at = store.given!.game as any;
+  const view = at.view;
+  const show = (entities: object[], choice?: object) =>
+    (at.view = () => ({ view: { entities, inventory: [], choice } }));
+  try {
+    at.text = (k: string) => (k ? 'a bird' : undefined);
+    const [hen, cup] = [
+      { id: 'e1', name: 'npc.hen.short' },
+      { id: 'e2', name: 'item.cup.short' },
+    ];
+    show([hen]);
+    assert.deepEqual([itsTitle('A bird'), itsTitle('A cup')], ['npc.hen.short', undefined]);
+    show([cup]);
+    assert.equal(itsTitle('A bird'), 'item.cup.short');
+    show([hen, cup]);
+    assert.equal(itsTitle('A bird'), undefined);
+    show([hen], { prompt: {} });
+    assert.equal(itsTitle('A bird'), undefined);
+    at.text = () => '~'; // both still to write: the Book tells them apart by marks no one sees
+    show([hen, cup]);
+    assert.equal(itsTitle(tagged('item.cup.short', '~')), 'item.cup.short');
+  } finally {
+    at.view = view;
+  }
 });
 
 // Breaks: the Add line coming only once the story is read, so it pushes what is under it; or the words
@@ -384,7 +423,7 @@ test('a spawned one has the pencil of what it was made from, when its name tells
     pencil('e9');
     assert.equal(kept.get(OPEN), 'hall:npc:rat');
     npcs['s@1:npc/big_rat'] = { key: 'big_rat', name: 'npc.rat.short', spawn_template: true };
-    assert.equal(after('e9'), undefined);
+    assert.equal(beside(['e9']), undefined);
   } finally {
     delete npcs[RAT];
     delete npcs['s@1:npc/big_rat'];
@@ -438,18 +477,4 @@ test('a pencil and what it opened are told from the rest of the page', () => {
     [inside('loka-pen'), inside('loka-here'), inside('loka-book'), undefined].map(still),
     [true, true, false, false],
   );
-});
-
-// Breaks: the page scrolled back to the part at every redraw after its first, a write's too; or to a part no
-// press asked for, as a reload draws.
-test('a part asked for is scrolled to once', () => {
-  Object.assign(globalThis, { getComputedStyle: () => ({ overflowY: 'auto' }) });
-  const over = { scrollTop: 0, getBoundingClientRect: () => ({ top: 100 }) };
-  const part = { parentElement: over, getBoundingClientRect: () => ({ top: 340 }) };
-  const drawn = (at: string) => (arrive(at)(part), over.scrollTop);
-  assert.equal(drawn('npc:hen:Shop'), 0, 'not asked');
-  ask('npc:hen:Shop');
-  assert.equal(drawn('npc:hen:Placement'), 0, 'another part');
-  assert.equal(drawn('npc:hen:Shop'), 240);
-  assert.equal(drawn('npc:hen:Shop'), 240, 'once');
 });

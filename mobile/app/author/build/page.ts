@@ -3,7 +3,7 @@
 // reads (build.ts), a double-click outside Build opening a line's
 // field, the walk keys and the strip redraw that recounts Checks' `here`. panel.tsx starts it only in
 // the author preview.
-import { pagePaper, paletteNear, step, textField, walk } from '../prose_rules.ts';
+import { pagePaper, paletteNear, step, textField, walk, wordsIn } from '../prose_rules.ts';
 import { boxes, building, opens, walkable } from './field.tsx';
 import { serves, world } from './formwrite.ts';
 import { strip } from './source.ts';
@@ -74,7 +74,7 @@ function onKey(e: KeyboardEvent) {
 const onDouble = (e: MouseEvent) => {
   if (typing(e.target) || matchMedia('(pointer: coarse)').matches) return; // a word picked in a field
   for (let el = e.target as Element | null; el && el !== document.body; el = el.parentElement)
-    if (opens(el.textContent ?? '', lineAt(el))) return;
+    if (opens(wordsIn(el), lineAt(el))) return;
 };
 /** The line of `el` the double-click's selected word starts on: a many-line page opens that line. */
 function lineAt(el: Element) {

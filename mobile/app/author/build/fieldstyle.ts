@@ -33,6 +33,14 @@ export const CHOICE = {
   lineHeight: size.touch,
   paddingHorizontal: space.md,
 };
+/** The pencil beside a line that opens where it stands: a drawing in the page's margin, as the line itself is the press. */
+export const BESIDE = {
+  position: 'absolute',
+  left: -space.page + space.xs,
+  color: ink('dim'),
+  fontFamily: type.control.fontFamily, // the one drawing, whatever the line's own type
+  fontSize: type.control.fontSize,
+} as const; // mutate-skip: layout
 /** Build's ghost line, drawn dim with a dashed bar: seeas.tsx's under the title, field.tsx's room line. */
 export const GHOST = {
   ...type.small,

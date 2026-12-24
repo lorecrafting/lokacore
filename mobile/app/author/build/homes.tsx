@@ -247,14 +247,37 @@ export function afterFields(at: At, doc: Obj, ref?: string): ReactNode {
 const quests = (ref: string) =>
   offeredBy(ref).map((q) => ({ ...q, words: `${WORDS.kinds.quest}: ${q.words}` }));
 
-/** Room `r`'s part of its page: what lives here, and what an author adds here. */
-export function happens(r: MapRoom): ReactNode {
+/** All that lives in room `r`, its doors' rules first. */
+function lives(r: MapRoom): Row[] {
   const doors = known.nodes.filter(
     (n) => n.kind === 'barrier' && r.exits.some((e) => e.barrier === keyOf(n.ref)),
   );
   const rules = [r.ref, ...doors.map((d) => d.ref)].flatMap((at) => livesAt(at));
-  const kinds = ['action', 'population', 'replenish', 'transport'];
-  const others = otherRows(r.ref, kinds);
+  return [
+    ...ruleRows(rules),
+    ...shared(r.ref),
+    ...otherRows(r.ref, ['action', 'population', 'replenish', 'transport']),
+    ...details(r),
+    ...quests(r.ref),
+  ];
+}
+const ONE: Record<string, string> = {
+  reaction: 'rule',
+  population: 'spawn',
+  replenish: 'restock',
+};
+/** What lives in room `r`, counted by kind: `2 rules`, `1 detail`. */
+export function counted(r: MapRoom) {
+  const n = new Map<string, number>();
+  for (const { key } of lives(r)) {
+    const kind = key.startsWith('detail ') ? 'detail' : kindOf(key);
+    n.set(kind, (n.get(kind) ?? 0) + 1);
+  }
+  return [...n].map(([kind, many]) => `${many} ${ONE[kind] ?? kind}${many === 1 ? '' : 's'}`);
+}
+
+/** Room `r`'s part of its page: what lives here, and what an author adds here. */
+export function happens(r: MapRoom): ReactNode {
   const add = (kind: 'reactions' | 'actions', label: string) =>
     act(
       label,
@@ -265,13 +288,7 @@ export function happens(r: MapRoom): ReactNode {
   return (
     <View key="happens" testID="loka-happens">
       {heading(WORDS.here)}
-      {listed(r.ref, [
-        ...ruleRows(rules),
-        ...shared(r.ref),
-        ...others,
-        ...details(r),
-        ...quests(r.ref),
-      ])}
+      {listed(r.ref, lives(r))}
       <View style={row}>
         {add('reactions', WORDS.rule)}
         {add('actions', WORDS.action)}
