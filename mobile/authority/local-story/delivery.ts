@@ -13,7 +13,7 @@ import { ElapsedRecoveryError, changedRun, type Checkpoint } from './elapsed-sto
 import { onlyClock } from './receipt-history.ts';
 import { catchUp, observe, traceCommand, type CommitState } from './trace.ts';
 
-export type Elapsed = { expected_run_id: string; from: number; until: number };
+export type Elapsed = { expected_run_id: string; from: number; until: number; away?: true };
 const ELAPSED_INTENT = 'loka-elapsed-intent-v1';
 
 /** Run guard precedes receipts; matched-run replay precedes current-clock admission. */
@@ -27,6 +27,7 @@ export function elapsed(s: Story, evidence: Elapsed, checkpoint?: Checkpoint): R
     run_id: evidence.expected_run_id,
     from: evidence.from,
     until: evidence.until,
+    ...(evidence.away && { away: true }),
   };
   const errors = validate('CommandPayload', payload);
   if (errors.length) return { kind: 'invalid', errors };

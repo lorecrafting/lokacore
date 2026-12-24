@@ -39,7 +39,7 @@ import { ambient } from '../mechanics/emote/ambient.ts';
 
 // limit: a budget_exceeded fault's exhausted limit, a side value never in the result (04 §5.4).
 export { adopt, type Stepped } from './proposal_adopt.ts';
-export type Actor = Parameters<typeof event>[1];
+export type Actor = Parameters<typeof event>[1] & { payload: { away?: true } };
 type Assign = Extract<DeltaOp, { op: 'fact.assign' }>;
 type Corr = DomainEvent['correlation_id'];
 
@@ -116,9 +116,9 @@ export function propose(
   };
 }
 
-// On the final state: an NPC this decision brought to the player attacks, where it declares so.
+// On the final state: an NPC this decision brought to the player attacks, where it declares so; never a player who is away.
 function met(p: P, mint: Mint): Admitted | undefined {
-  const came = attackers(p.world, p.command, p.ops);
+  const came = p.command.payload.away ? [] : attackers(p.world, p.command, p.ops);
   if (!came.length) return; // composes nothing for a world without one
   const at = now(p);
   if (!('cartridge' in at)) return at;

@@ -913,6 +913,13 @@
             },
             "until": {
               "$ref": "#/$defs/LogicalTime"
+            },
+            "away": {
+              "description": "The player was away for this time (the app closed, hidden or suspended): no one who walks in then attacks them.",
+              "type": "boolean",
+              "enum": [
+                true
+              ]
             }
           },
           "required": [

@@ -319,6 +319,11 @@ the logical time caught up, at most the cap, and its threshold is clamped to the
 so any absence past the cap shows one recap of the capped stretch, whatever the real length. A delivery
 refused on that first pulse reads as `save_corrupt`, as it would at open.
 
+An elapsed step settling any time from a wall gap carries `away: true` (`ClockDriver.away`), and so does every
+step until that debt is settled, also when a pause captures more on top; a step of session time carries none.
+The kernel starts no [attack on arrival](mechanics.md#standing-and-disposition-toolbox-rows-15-and-g11) in it.
+The flag is in the receipt's command, so replay decides the same.
+
 Active monotonic samples are never capped: a long open session is unaffected and a save grows with time
 actually played. Closed app or hidden tab: a capped wall gap on open or resume. A timer stalled for over
 a minute with the tab still visible (a sleeping laptop, a suspended tab with no visibility event): the

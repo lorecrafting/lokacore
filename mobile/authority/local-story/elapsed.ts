@@ -81,6 +81,7 @@ function boundary(s: Story, target: number): number {
 export class ClockDriver {
   private baseline?: number;
   private resumeNeeded = false;
+  private away = true; // the time still owed was, in part, spent away; a checkpoint opened with a debt owes it from before
   private run: string;
   private status: ElapsedStatus = READY;
   private candidate?: { row: Checkpoint; mono: number; pause: boolean };
@@ -125,11 +126,13 @@ export class ClockDriver {
         Math.max(0, wall - old.wall_ms),
         Math.max(0, awayCapMs(this.s.world.cartridge) - owed),
       );
+    const live = !resumed && this.baseline !== undefined;
+    this.away = !live || (this.away && owed > 0);
     const d =
       !this.s.elapsed || needsAncestry(this.s.world, this.s.world.character)
         ? 0
-        : !resumed && this.baseline !== undefined
-          ? mono - this.baseline
+        : live
+          ? mono - this.baseline!
           : away();
     this.candidate = { row: accounted(old, d, rate, wall), mono, pause: mode === 'pause' };
     if (resumed) this.resumeNeeded = false;
@@ -141,6 +144,7 @@ export class ClockDriver {
         expected_run_id: row.run_id,
         from: this.s.world.state.clock,
         until: boundary(this.s, row.target),
+        ...(this.away && { away: true }),
       },
       row,
     );
