@@ -203,6 +203,25 @@ test('an item reads as what it is; the pencil makes each value one to change, on
     "the game's page says its words",
   );
   assert.ok(child.said().includes('A crust gone gold.'));
+  // a parent's half: said, and only what the file writes is to change; a part half written opens where it is written
+  source = structuredClone(NAMED);
+  delete source.description;
+  const part = await page({ extends: 'sword', weapon: { attack: { chance: 75 } } }, { description: 'item.sword', weapon: { skill: 'swords', attack } }); // prettier-ignore
+  opened.clear();
+  assert.ok(part.said().includes('item.sword'), "its parent's words");
+  await part.press('✎', 1);
+  assert.ok(part.said().includes('hits 75% of the time and does 1 to 2 damage. It needs swords.'));
+  assert.deepEqual(part.labels().slice(2, 3), ['75']);
+  assert.ok(!part.labels().includes('2') && !part.labels().includes('swords'));
+  source = structuredClone(NAMED);
+  const half = await page({ weapon: { attack: { chance: 75 } } });
+  opened.clear();
+  await half.press('✎', 1);
+  await half.press('…');
+  assert.ok(half.fields().length, 'its attack, to fill in');
+  source = structuredClone(NAMED);
+  const can = await page({ vessel: { capacity: 4, unit_label: 'item.pie.short' } });
+  assert.ok(can.said().includes('It holds up to 4 a pie of liquid.'), can.said());
   look = '~';
   const blank = await page();
   assert.equal(blank.fields().length, 2, 'unwritten words stand to be written');

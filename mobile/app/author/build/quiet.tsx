@@ -10,10 +10,16 @@ import { act } from './sheet.tsx';
 
 const WORDS = { add: '＋ Add to it', rest: 'Everything else' };
 
-/** A line that can be changed, its pencil in the margin: always there, dim until its line is open. */
-export const line = (label: string, open: boolean, run: () => void, children: ReactNode) => (
+/** A line that can be changed, its pencil in the margin: always there, dim until its line is open. No `run`, no pencil: it
+ * is only read here. */
+export const line = (
+  label: string,
+  open: boolean,
+  run: (() => void) | undefined,
+  children: ReactNode,
+) => (
   <View key={label} style={LINE}>
-    <View style={MARGIN}>{pen(label, run, undefined, open, open)}</View>
+    <View style={MARGIN}>{run && pen(label, run, undefined, open, open)}</View>
     <View style={REST}>{children}</View>
   </View>
 );
@@ -46,11 +52,11 @@ export type Value = { text: string; key: string; open: boolean; press: () => voi
 /** What a thing is or does, in Build's dim voice. `values` in it are ruled while it is being edited, and plain before. */
 export const sentence = (said: (string | Value)[], editing: boolean) => (
   <Text key="said" style={DIM}>
-    {said.map((p) =>
+    {said.map((p, i) =>
       typeof p === 'string'
         ? p
         : editing
-          ? pressed(p.text, p.key, p.press, p.open ? OPEN : RULED, p.open)
+          ? pressed(p.text, `${i} ${p.key}`, p.press, p.open ? OPEN : RULED, p.open)
           : p.text,
     )}
   </Text>

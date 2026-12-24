@@ -103,7 +103,8 @@ test(
     const mass = () => file(rel).mass_grams;
     try {
       await search(p, 'oilskin');
-      await sheet(p).getByRole('button', { name: 'Fields' }).click();
+      for (const name of ['Everything else', 'Fields'])
+        await sheet(p).getByRole('button', { name }).click();
       const field = p.getByRole('textbox', { name: 'mass_grams' });
       const set = async (v: string) => (await field.fill(v), await field.press('Tab'));
       const compiled = p.waitForEvent('load', LONG); // the reload a structural compile brings
@@ -205,10 +206,7 @@ test("a one-way exit's reverse comes back by Undo", LONG, async () => {
 });
 
 /** A page's Delete, its last line: it says the thing's own name. */
-const foot = (p: Page) =>
-  sheet(p)
-    .getByRole('button', { name: /^Delete / })
-    .last();
+const foot = (p: Page) => sheet(p).getByRole('button', { name: /^Delete / }).last(); // prettier-ignore
 
 // Breaks: New sending a kind the server does not know, or asking for a key;
 // Delete sending another file or an unread `was`; any of their refusals hidden.
@@ -230,6 +228,7 @@ test(
     await shown.filter({ hasText: 'refused here' }).waitFor();
     await search(p, 'oilskin');
     const drop = foot(p);
+    await sheet(p).getByRole('button', { name: 'Everything else' }).click();
     await drop.click();
     await until(() => sent.length === 2, 'Delete sent');
     await shown.filter({ hasText: 'delete refused' }).waitFor();

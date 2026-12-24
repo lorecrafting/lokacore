@@ -164,7 +164,7 @@ export function under(ids?: string[]): ReactNode {
   const present = it && given?.game.view().view?.entities; // not one still fading as it leaves
   const at = present?.find((e) => madeFrom(e.id) === open)?.id;
   if (ids) return at && ids.includes(at) ? <View {...HERE}>{it!()}</View> : undefined;
-  sessionStorage.setItem(ON, '');
+  globalThis.sessionStorage?.setItem(ON, '');
   held(); // read before Add opens: its templates come with it
   const r = find(room);
   return (
@@ -177,22 +177,27 @@ export function under(ids?: string[]): ReactNode {
   );
 }
 const ON = 'loka-build-on'; // the thing whose page the game shows, by its key: a compile gives it another id
-let back = true; // only a load's first Book goes back: a start over or a jump opens on its room
 /** The entity whose page was open before the reload a write brings; none once the room's page is drawn. */
 export function wasOn() {
-  const it = back && sessionStorage.getItem(ON);
-  back = false;
-  const ids = given?.game.entityIds() ?? {};
-  return it
-    ? ids[Object.keys(ids).find((r) => r.endsWith(`:${it.replace(':', '/')}`)) ?? '']
-    : undefined;
+  const it = globalThis.sessionStorage?.getItem(ON);
+  if (!it || !given) return undefined;
+  const { game } = given;
+  const seen = game.view().view?.entities.map((e) => e.id) ?? []; // a spawned one, which no id names
+  return [...Object.values(game.entityIds()), ...seen].find((id) => madeFrom(id) === it);
+}
+let loaded = true;
+/** As `wasOn`, for a load's first Book only: a start over or a jump opens on its room. `on`: Build is; off, it is asked too. */
+export function goBack(on: boolean) {
+  const first = loaded;
+  loaded = false;
+  return first && on ? wasOn() : undefined;
 }
 /** At the end of the game's own page of item `id`: what it is, and the rest of its page in Build. Its words are the page's
  * own, written where they stand (field.tsx). */
 export function onItsPage(id: string): ReactNode {
   const it = madeFrom(id);
   const [kind, key] = it?.split(':') ?? [];
-  sessionStorage.setItem(ON, it ?? '');
+  globalThis.sessionStorage?.setItem(ON, it ?? '');
   return kind === 'item' && <View {...HERE}>{pageOf(kind, key!, true)}</View>;
 }
 const HERE = { testID: 'loka-here', style: { marginHorizontal: -space.md } }; // mutate-skip: layout

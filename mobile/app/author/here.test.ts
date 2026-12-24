@@ -15,7 +15,7 @@ Object.assign(globalThis, {
   },
 });
 const { stand } = await import('./build/conversation.tsx');
-const { after, onItsPage, still, under, wasOn } = await import('./build/here.tsx');
+const { after, goBack, onItsPage, still, under, wasOn } = await import('./build/here.tsx');
 const { arrive, ask } = await import('./build/arrive.ts');
 const { ways } = await import('./build/ways.tsx');
 const { known } = await import('./build/known.ts');
@@ -208,11 +208,11 @@ test('each part she has is a line that opens her own page there; Add… is last'
 test('an item open in the room is its own page, there', async () => {
   pencil('e2');
   for (let i = 0; i < 4; i++) (under(), await settle());
-  assert.deepEqual(labels(), ['✎', '✎', '＋ Add to it', 'Everything else', 'Close', 'Add a person or item']); // prettier-ignore
+  assert.deepEqual(labels(), ['✎', '＋ Add to it', 'Everything else', 'Close', 'Add a person or item']); // prettier-ignore
   assert.match(words(under()), /^cup.*It is not placed anywhere yet\./s);
   entities = [{ id: 'e2', name: 'the cup' }];
   const named = under(['e2']); // its sentence names it, and its pencil shuts it
-  assert.deepEqual(buttons(named).map(words), ['✎', '✎', '＋ Add to it', 'Everything else']);
+  assert.deepEqual(buttons(named).map(words), ['✎', '＋ Add to it', 'Everything else']);
   assert.ok(!words(named).startsWith('cup'));
   entities = [];
 });
@@ -221,8 +221,8 @@ test('an item open in the room is its own page, there', async () => {
 // after Leave going back to it; or a person's or an unlisted thing's page drawn as an item's.
 test("the game's own page of an item says what it is, and a reload comes back to it once", () => {
   assert.ok(nodes(onItsPage('e2')).length);
-  assert.equal(wasOn(), 'e2');
-  assert.equal(wasOn(), undefined);
+  assert.equal(goBack(true), 'e2');
+  assert.equal(goBack(true), undefined);
   assert.deepEqual(
     [onItsPage('e1'), onItsPage('e9')].map((n) => nodes(n).length),
     [0, 0],
@@ -230,6 +230,13 @@ test("the game's own page of an item says what it is, and a reload comes back to
   onItsPage('e2');
   under();
   assert.equal(kept.get('loka-build-on'), '');
+  const items = canon.items as Record<string, object>;
+  items['s@1:item/mug'] = { key: 'mug', name: 'item.mug.short', spawn_template: true };
+  entities = [{ id: 'e9', name: 'item.mug.short' }];
+  onItsPage('e9');
+  assert.equal(wasOn(), 'e9', 'a spawned one, which the story lists no id for');
+  delete items['s@1:item/mug'];
+  entities = [];
 });
 
 // Breaks: a schedule counted by its hours or without its cases' rooms, one part's fields each a line, or

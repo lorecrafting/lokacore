@@ -90,7 +90,10 @@ function panel() {
     manifest: { id: 'c', version: '1', title: 'c', time_policy: { rate: 1 } },
   });
   const modules: Record<string, unknown> = {
-    react: { useRef: (v: unknown) => ({ current: v }), useEffect: (f: () => void) => f() },
+    react: {
+      ...{ useRef: (v: unknown) => ({ current: v }), useEffect: (f: () => void) => f() },
+      useMemo: (f: () => unknown) => f(),
+    },
     'react-native': { Platform: { OS: 'web' } },
     '../../../protocol/fixtures/toolbox_showcase_hash.json': { sha256: 'h', canonical },
     './live.ts': { listen: () => () => {}, behind: () => () => {}, overlay: {} },

@@ -143,7 +143,14 @@ export function partLines(kind: Kind, key: string, d?: Doc): Part[] {
 /** What an item's lines read: its source `d`, so one the compile refuses still has them all, over what its parent
  * gives; a person's lines need the compiled references. */
 const written = (kind: Kind, def: Doc, d?: Doc): Doc =>
-  kind !== 'item' || !d ? def : d.extends === undefined ? d : { ...def, ...d };
+  kind !== 'item' || !d ? def : d.extends === undefined ? d : merged(def, d);
+/** `d` over its parent's `def`, objects key by key as the compiler merges them (cartridge.md, extends). */
+const merged = (def: Doc, d: Doc): Doc => ({
+  ...def,
+  ...Object.fromEntries(
+    Object.entries(d).map(([k, v]) => [k, plain(v) && plain(def[k]) ? merged(def[k], v) : v]),
+  ),
+});
 /** What says where it starts: its source `d`, else the compiled game, as when only its parent says it. */
 function saying(kind: Kind, key: string, d?: Doc): Doc {
   const parents = d?.extends !== undefined && where(d, dirOf(kind)).key === undefined;
@@ -182,7 +189,12 @@ function item(
   const added = (p: string) => (opened.add(restKey(file)), setPart(`item:${key}`, p));
   return itemPage({
     ...{ file, whole: written('item', compiledOf('item', key)?.def ?? {}, d) },
-    ...{ adds: () => itemAdds(file, added), rest: () => lines(rest), there },
+    ...{
+      adds: () => itemAdds(file, added),
+      rest: () => lines(rest),
+      all: () => lines(parts),
+      there,
+    },
     ...(!spawned(says) && { place }),
   });
 }
