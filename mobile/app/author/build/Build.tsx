@@ -29,7 +29,7 @@ import { ghostSheet, story, titleOf } from './room.tsx';
 import { ways } from './ways.tsx';
 import { chip, ghostLines, seeWith, unsee, type Game } from './seeas.tsx';
 import { icons, sceneLine, titled } from './talk.tsx';
-import { after, still, under } from './here.tsx';
+import { after, goBack, onItsPage, still, under } from './here.tsx';
 import { CONTENTS } from './contents.tsx';
 import { playing, playWith, startPinned, type Hooks as Play, type Said } from './play.tsx';
 import { addWith, WORDS as ADD } from './add.tsx';
@@ -142,6 +142,8 @@ const around = {
   ways: (map: ReactNode) => (builder.on ? ways(map, placed?.here()) : undefined),
   after: (id: string) => (builder.on ? after(id) : undefined),
   under: (ids?: string[]) => (builder.on ? under(ids) : undefined),
+  thing: (id: string) => (builder.on ? onItsPage(id) : undefined),
+  reopen: () => goBack(builder.on),
   still,
 };
 /** `book`: the Book's word bindings, redraw, page.ts's api and the world it shows (panel.tsx), for the field. */

@@ -1,0 +1,9 @@
+id: mobile-build-quiet-pages
+language: tsx
+severity: error
+message: 'A quiet page of Build is drawn with quiet.tsx''s parts alone (loka-mgcff): it lays out and styles nothing itself. A look it needs is a part, changed there for every page.'
+files: [mobile/app/author/build/itempage.tsx]
+rule:
+  any:
+    - { kind: string_fragment, regex: '^react-native$|(^|/)tokens(\.ts)?$|(^|/)act(\.tsx)?$', inside: { matches: module-specifier } }
+    - { kind: property_identifier, regex: '^style$' }

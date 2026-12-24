@@ -14,6 +14,8 @@ const authorSeam: {
   after?: (id: string) => ReactNode;
   under?: (ids?: string[]) => ReactNode;
   still?: (pressed: unknown) => boolean;
+  thing?: (id: string) => ReactNode;
+  reopen?: () => string | undefined;
 } = {};
 export { authorSeam };
 /** The footer's small map with what the builder draws around it; undefined in play and in a release. */
@@ -22,6 +24,10 @@ export const aroundMap = (map: ReactNode) => authorSeam.ways?.(map);
  * under that list; as above. */
 export const afterName = (id: string) => authorSeam.after?.(id);
 export const underList = (ids?: string[]) => authorSeam.under?.(ids);
+/** What the builder draws at the end of item `id`'s own page; as above. */
+export const underThing = (id: string) => authorSeam.thing?.(id);
+/** The item whose page was open when the builder's own write reloaded the game; none in play and in a release. */
+export const reopened = () => authorSeam.reopen?.();
 /** A press on what the builder draws on the page: its page does not follow its end for it. */
 export const staysPut = (pressed: unknown) => !!authorSeam.still?.(pressed);
 // The owner's `~` (words still to write) as a word of its own: never shown, in play or Build (ruling 9,

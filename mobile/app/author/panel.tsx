@@ -1,7 +1,7 @@
 // Author preview only (`?dev=1` on the web dev cartridge; never the pinned save): my place for Build
 // (clock, checkpoints, cheats, each line's source; docs/system/cartridge.md#author-preview) and live.ts's
 // text overlay, all through the kernel's paths: skewed clocks, replayed `invoke`.
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Platform } from 'react-native';
 import type { localSession } from '../../authority/local-story/session';
 import chapter from '../../../protocol/fixtures/toolbox_showcase_hash.json';
@@ -236,6 +236,8 @@ const follow = behind(
 export function useAuthorPanel(tools: Tools, game: Opened | undefined) {
   const latest = useRef(tools); // App's closures change per render; the hooks live per game
   latest.current = tools;
+  // As App draws, not after: the Book's first pages ask Build which page a reload goes back to.
+  useMemo(() => void (devClock && game && build?.place(placeHooks(game, latest))), [game]);
   useEffect(() => {
     if (!devClock || !game) return;
     document.addEventListener('click', onClick, true);
@@ -244,7 +246,6 @@ export function useAuthorPanel(tools: Tools, game: Opened | undefined) {
     redrawBook = () => latest.current.redraw({});
     const unlisten = listen((message) => (heard(message), follow(message), redrawBook())); // a text overlay redraws in place
     const stop = build?.start();
-    build?.place(placeHooks(game, latest));
     return () => {
       document.removeEventListener('click', onClick, true);
       unsubscribe();

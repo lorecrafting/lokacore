@@ -262,6 +262,8 @@ test('an item is added to the room, then put on the person', CASE, async () => {
     'the item, in the room',
   );
   await find('item_1');
+  await sheet(p).getByRole('button', { name: 'Edit what it is' }).click();
+  await sheet(p).getByRole('button', { name: 'start', exact: true }).click(); // where it starts, in its sentence
   await sheet(p).getByRole('button', { name: 'Person', exact: true }).click(); // the kind: no write
   await wrote(
     () => sheet(p).getByRole('button', { name: 'npc_1', exact: true }).click(), // a pick moves it at once

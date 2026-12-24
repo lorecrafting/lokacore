@@ -168,7 +168,7 @@ function itemCaption(path: Step[], value?: unknown) {
   }
   return undefined;
 }
-const nameOf = (kind: string, v: unknown) => {
+export const nameOf = (kind: string, v: unknown) => {
   const key = plain(v) ? v.key : v;
   return key ? (names(kind, String(key)) ?? String(key)) : '…';
 };

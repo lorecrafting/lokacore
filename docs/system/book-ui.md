@@ -1219,6 +1219,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `Conversations: 1`, `Shop: 2 items`, `Schedule: 3 rooms`), then `Add…`. A part opens its own page there; `Add…` opens it with every
     part shut. A name the file leaves to its parent is said dim over the fields. A thing an area's one file
     holds has no fields here: its name, and `Fields`, which opens that file. While its words are read again it keeps the room it had.
+    An item opens as its own page (below); its name and `Close` stand only where no sentence names it.
   - **Text keys.** A name, description or part's words that the file gives as a text key show the key's words from
     `text.json` and are written there, a key it lacks as unwritten; while `text.json` cannot be read they show the key and take no
     writing. No page shows the key, `Fields` neither. Things that share a key share its words. A schema note that says no more than its
@@ -1242,10 +1243,17 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     same write, as the compile asks for it; unwritten, it goes with either. `Add case` stands a case to fill in before the last. `Shop` heads each ware `<item>: the player pays 4, gets 1`, and ends with
     what restocks it. `Services` is a line for each, `<name>, for 3 pennies` (`for goods` when free), opening its fields. An open
     part's required numbers stand side by side. *Why not* adds, for one where their schedule sent them, `by their schedule from 6:00`.
+  - **An item reads as what it is** (`itempage.tsx`, `itemsaid.ts`, the shared parts in `quiet.tsx`; loka-mgcff.2). Its page is its description,
+    then a sentence for each thing it is (`Food. Eating it restores 5 mv.` `It weighs 200 g.`) and where it starts, then two folds, shut until pressed:
+    `＋ Add to it` (the Add below) and `Everything else` (the part lines below, `Fields`, Delete). A pencil in the margin, always there and faint, stands beside the words and
+    beside the sentences. The words' pencil turns them into the `Name` and `Description` fields, which stand open by themselves while either is unwritten. The sentences'
+    pencil marks each value its own file writes; a press on one opens its field below, one at a time. What a parent gives it is said and not marked,
+    but for where it starts: a press there gives it a place of its own.
+    The page is the same in the pane, open in the room, and at the end of the game's own page of the item while playing, which already says its words and what the player can do.
+    A write there reloads the game back to that page, once; `Leave`, a start over or a jump opens on the room.
   - **An item's parts** (`item.tsx`, `parts.ts`, `captions.ts`; slice 11). Every field an item can have is in one part, named in plain words. A
     line stands for each thing the item is, with what counts most: `Equipment: held to fight`, `Weapon: 1 to 3 damage`, `Container: 1 item at most`. The last two,
-    `Other text` (its line in the room, the words typed for it, other names) and `Weight and tags: 300 g, 2 tags`, are on every item's own page and not
-    in place on the room's. `Add…` holds what it is not yet: first what can be added now, then, dim, what waits, with why (`Weapon`: `add Equipment first, worn on “wield”`;
+    `Other text` (its line in the room, the words typed for it, other names) and `Weight and tags: 300 g, 2 tags`, are on every item's page. `＋ Add to it` holds what it is not yet: first what can be added now, then, dim, what waits, with why (`Weapon`: `add Equipment first, worn on “wield”`;
     a module that is off, `Turn on`). A pick writes something that compiles and is fit to play, and opens that part. A new weapon hits a little harder than the player's
     own blow and at least 75% of the time; it and a bandage need the skill most others in the world do, else (a weapon) one an ancestry is born with, else the first; with none, `make a skill first`. A
     food restores 10 `mv` where standing restores it, else gives a status that does no harm, else cures one that does (harm: marked bad; or, unmarked, it frightens, stops the player acting or sensing, or lowers a pool, an attribute or a resistance). A person's new attack hits half the time for 1 to 2. A part with nothing to start from opens for the author to choose, and writes nothing until they do. The lines read the
@@ -1275,8 +1283,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `description`; not a text key, not a bare `~`) that do not link the thing itself (`[words]`, or
     `[words](<its key>)`) are refused without a write, `needs a link to itself: put the words that name
     it in [brackets]` (the compiler would only warn, TOUCH_LINK_MISSING; loka-hcnlh.138).
-    One its own file places also offers `Remove placement` (6.3a; removes where it starts). Last on the page: for an item
-    `Add…` (above); for a person
+    One its own file places also offers `Remove placement` (6.3a; removes where it starts). Last on the page, for a person
     `＋ Add conversation` and, for each they lack, `＋ Add shop`, `＋ Add schedule` (one hour, where they start; greyed with no room), `＋ Add combat` (hit points) and
     `＋ Add attitude`, each opening its part, none but the shop's for one that extends another; `Fields` (its `def:` sheet); the Delete foot.
   - **A quest's own page** (`quest.tsx`, `questwalk.tsx`, `questjournal.tsx`; slice 9). Every list, link and `New quests` opens

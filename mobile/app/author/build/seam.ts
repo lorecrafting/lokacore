@@ -5,7 +5,7 @@ import { authorSeam } from '../../book/Text.tsx';
 import { attach, line, type Hooks } from './field.tsx';
 
 const g = globalThis as { loka_author_seam_lines?: number };
-type Around = Pick<typeof authorSeam, 'ways' | 'after' | 'under' | 'still'>;
+type Around = Pick<typeof authorSeam, 'ways' | 'after' | 'under' | 'still' | 'thing' | 'reopen'>;
 export const install = (around: Around = {}, hooks?: Hooks) => {
   if (hooks) attach(hooks);
   Object.assign(authorSeam, around);

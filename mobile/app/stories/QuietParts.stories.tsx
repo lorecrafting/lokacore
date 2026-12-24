@@ -1,0 +1,47 @@
+// Build's design language (author/build/quiet.tsx): every part its pages are made of, together, as an item and a quest use
+// them. There is no other description of them to keep in step.
+import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
+import { useState } from 'react';
+import { View } from 'react-native';
+import { expect } from 'storybook/test';
+import * as quiet from '../author/build/quiet.tsx';
+
+function Parts() {
+  const [open, turn] = useState('');
+  const flip = (k: string) => () => turn(open === k ? '' : k);
+  const editing = open === 'said' || open === 'chance';
+  const fold = (k: string, body: string) => ({
+    ...{ open: open === k, turn: flip(k), body: () => quiet.words(body) },
+  });
+  const chance = {
+    ...{ key: 'chance', text: '60', open: open === 'chance' },
+    press: () => turn(open === 'chance' ? 'said' : 'chance'),
+  };
+  return (
+    <View>
+      {quiet.line('Edit the words', open === 'words', flip('words'), quiet.words('A plain blade.'))}
+      {quiet.line('Edit what it is', editing, () => turn(editing ? '' : 'said'), [
+        quiet.sentence(['A weapon. It hits ', chance, '% of the time.'], editing),
+        open === 'chance' && quiet.picker(quiet.words('60')),
+      ])}
+      {quiet.path([
+        { key: 'a', head: 'Begins', children: quiet.words('Take the letter to Wat.') },
+        { key: 'b', head: 'Ends', children: quiet.name('Give Wat the letter', () => {}) },
+      ])}
+      {quiet.foot(fold('add', 'Food'), fold('rest', 'Tags'))}
+    </View>
+  );
+}
+const meta = { title: 'Build/Quiet parts', component: Parts } satisfies Meta<typeof Parts>;
+export default meta;
+
+export const All: StoryObj<typeof meta> = {
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.queryByRole('button', { name: '60' })).toBeNull(); // read, before it is edited
+    const pencil = canvas.getByRole('button', { name: 'Edit what it is' });
+    await userEvent.click(pencil);
+    await expect(pencil).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.click(canvas.getByRole('button', { name: '60' }));
+    await expect(canvas.getByRole('button', { name: '60' })).toHaveAttribute('aria-expanded', 'true'); // prettier-ignore
+  },
+};

@@ -16,7 +16,6 @@ import { pen } from './room.tsx';
 import { addTo, refusal, row, type Template } from './roomedit.tsx';
 import { others } from './seeas.tsx';
 import { act, rare } from './sheet.tsx';
-import { ALWAYS } from './parts.ts';
 import {
   compiledOf,
   editing,
@@ -25,6 +24,7 @@ import {
   named,
   partLines,
   ownPage,
+  pageOf,
   type Kind,
 } from './thing.tsx';
 
@@ -88,7 +88,8 @@ function block(late: boolean, lines: ReactNode) {
 const DIM = { ...type.small, color: ink('dim'), paddingHorizontal: space.md } as const;
 const shut = () => rare(WORDS.close, () => opens(''));
 
-function thing(kind: Kind, key: string) {
+/** `there`: under the sentence that names it, whose pencil also shuts it. */
+function thing(kind: Kind, key: string, there: boolean) {
   if (!compiledOf(kind, key)) {
     // just added or undone; the world refused or the Add cut short, it says so
     if (!standing({ diagnostics: known.said as never }) && !refusal()) return null;
@@ -101,22 +102,22 @@ function thing(kind: Kind, key: string) {
   }
   const file = fileAt(kind, key);
   const bundle = inBundle(kind, key);
+  const name = (
+    <Text key="name" style={DIM}>
+      {named(kind, key)}
+    </Text>
+  );
+  if (kind === 'item' && file && !bundle)
+    return block(!known.first(file), [!there && name, pageOf(kind, key), !there && shut()]);
   const words = file && known.first(file, undefined, 'page');
   const open = (part: string) => () => ownPage(`${kind}:${key}`, part);
   return block(!words && !bundle, [
     refusal(),
     // a name its file does not write (its parent's, or an area bundle holds it): only said
-    !(file && known.first(file, ['name'])?.length) && (
-      <Text key="name" style={DIM}>
-        {named(kind, key)}
-      </Text>
-    ),
+    !(file && known.first(file, ['name'])?.length) && name,
     <View key="words">{words}</View>,
     <View key="parts" style={row}>
-      {bundle ??
-        partLines(kind, key)
-          .filter((p) => kind === 'npc' || !ALWAYS.includes(p.id)) // plain rows, not what it is: More…
-          .map((p) => act(p.line, open(p.id), undefined, p.id))}
+      {bundle ?? partLines(kind, key).map((p) => act(p.line, open(p.id), undefined, p.id))}
       {bundle ? null : act(WORDS.more, open(''))}
       {shut()}
     </View>,
@@ -159,10 +160,11 @@ export function under(ids?: string[]): ReactNode {
   if (!room) return undefined;
   const open = openIn(room);
   const [kind, key] = open.split(':');
-  const it = kind === 'npc' || kind === 'item' ? () => thing(kind, key!) : undefined;
+  const it = kind === 'npc' || kind === 'item' ? () => thing(kind, key!, !!ids) : undefined;
   const present = it && given?.game.view().view?.entities; // not one still fading as it leaves
   const at = present?.find((e) => madeFrom(e.id) === open)?.id;
   if (ids) return at && ids.includes(at) ? <View {...HERE}>{it!()}</View> : undefined;
+  globalThis.sessionStorage?.setItem(ON, '');
   held(); // read before Add opens: its templates come with it
   const r = find(room);
   return (
@@ -173,5 +175,29 @@ export function under(ids?: string[]): ReactNode {
       {r && [happens(r), day(r), about(r)]}
     </View>
   );
+}
+const ON = 'loka-build-on'; // the thing whose page the game shows, by its key: a compile gives it another id
+/** The entity whose page was open before the reload a write brings; none once the room's page is drawn. */
+export function wasOn() {
+  const it = globalThis.sessionStorage?.getItem(ON);
+  if (!it || !given) return undefined;
+  const { game } = given;
+  const seen = game.view().view?.entities.map((e) => e.id) ?? []; // a spawned one, which no id names
+  return [...Object.values(game.entityIds()), ...seen].find((id) => madeFrom(id) === it);
+}
+let loaded = true;
+/** As `wasOn`, for a load's first Book only: a start over or a jump opens on its room. `on`: Build is; off, it is asked too. */
+export function goBack(on: boolean) {
+  const first = loaded;
+  loaded = false;
+  return first && on ? wasOn() : undefined;
+}
+/** At the end of the game's own page of item `id`: what it is, and the rest of its page in Build. Its words are the page's
+ * own, written where they stand (field.tsx). */
+export function onItsPage(id: string): ReactNode {
+  const it = madeFrom(id);
+  const [kind, key] = it?.split(':') ?? [];
+  globalThis.sessionStorage?.setItem(ON, it ?? '');
+  return kind === 'item' && <View {...HERE}>{pageOf(kind, key!, true)}</View>;
 }
 const HERE = { testID: 'loka-here', style: { marginHorizontal: -space.md } }; // mutate-skip: layout

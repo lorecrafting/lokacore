@@ -163,6 +163,7 @@ export function line(
   return (
     <Pressable
       accessibilityRole="button"
+      aria-expanded={opened.has(key)} // the web draws no accessibilityState (act.tsx)
       accessibilityState={{ expanded: opened.has(key) }}
       onPress={() => toggle(key)}
       // the row's keys, never an input's (rulings §5)

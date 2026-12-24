@@ -79,7 +79,7 @@ test('the marks take the palette nearest the page paper', () => {
 });
 
 // Breaks: an import of Build's modules (its field, page hooks and sheets) that is not the
-// author-preview require, so a player build holds them.
+// author-preview require, so a player build holds them. A story is in no build.
 test('only the gated require reaches the builder', () => {
   const hits = execFileSync(
     'git',
@@ -87,7 +87,9 @@ test('only the gated require reaches the builder', () => {
     { cwd: join(import.meta.dirname, '..'), encoding: 'utf8' },
   )
     .split('\n')
-    .filter((l) => l && !/^author\/build\/|\.test\.tsx?:|typeof import\(|import type /.test(l));
+    .filter(
+      (l) => l && !/^(author\/build|stories)\/|\.test\.tsx?:|typeof import\(|import type /.test(l),
+    );
   assert.deepEqual(
     hits.map((l) => l.replace(/:\d+:\s*/, ': ')),
     [
