@@ -135,7 +135,7 @@ test('every field an item can have has a place on the page and a name', () => {
   assert.deepEqual([...new Set(deep)].filter((k) => !ownCaption('items', k.split('.'))), []); // prettier-ignore
 });
 
-// Breaks: a line not saying the one thing worth knowing at a glance, or saying it wrongly: a new weapon, that never hits.
+// Breaks: a line not saying the one thing worth knowing at a glance, or saying it wrongly: a new weapon, that has no chance to hit.
 test('each line says what the item is, and how much', () => {
   const lines = (d: object) => partsOf('item', PIE, d as never).map((p) => p.line);
   assert.deepEqual(lines({}), ['Other text', 'Weight and tags']);
@@ -148,7 +148,7 @@ test('each line says what the item is, and how much', () => {
     ['Equipment: held to fight', 'Weapon: 1 to 3 damage', 'Light: refills one', 'Container: 1 item at most', 'Other text: 2 variants', 'Weight and tags: 0 g, 1 tag'], // prettier-ignore
   );
   const fresh = lines({ weapon: { attack: { chance: 0, damage_min: 1, damage_max: 1 } } });
-  assert.ok(fresh.includes('Weapon: 1 damage, never hits'), fresh.join());
+  assert.ok(fresh.includes('Weapon: 1 damage, hit chance 0%'), fresh.join());
 });
 
 // Breaks: Add… offering what the item is already, or a field that goes only with another; a pick not written, or not
@@ -186,7 +186,14 @@ test('what a food applies is added as a status, what equipment changes as a bonu
   let p = await page({ edible: { applies: [] } });
   await p.press('Food');
   assert.ok(p.labels().includes('Add status'), p.labels().join('|'));
-  p = await page({ edible: undefined, slot: 'head', affects: [{ attribute: 'str', modifier: 1 }] });
+  p = await page({ edible: undefined, name_variants: [] });
+  await p.press('Other text');
+  assert.ok(p.labels().includes('Add other name'), p.labels().join('|'));
+  p = await page({
+    name_variants: undefined,
+    slot: 'head',
+    affects: [{ attribute: 'str', modifier: 1 }],
+  });
   await p.press('Equipment: head');
   assert.ok(p.labels().includes('Add bonus'), p.labels().join('|'));
 });
@@ -240,8 +247,10 @@ test('a food starts with something it does', async () => {
     const { label: _, narration: __, ...does } = (writes[0]?.[0]?.value ?? {}) as any;
     return [label, does];
   };
-  assert.deepEqual(await food(), ['Foodmake an effect first, for it to give', {}]);
+  assert.deepEqual(await food(), ['Foodmake a status first, for it to give', {}]);
   made = ['w@1:status/rested'];
+  assert.deepEqual(await food(), ['Food', { applies: [{ status: 'rested' }] }]);
+  pools = { mv: { regen: { by_position: { resting: 18 } } } }; // not while standing: food may not restore it
   assert.deepEqual(await food(), ['Food', { applies: [{ status: 'rested' }] }]);
   pools = { mv: { regen: { by_position: { standing: 18 } } } };
   assert.deepEqual(await food(), ['Food', { resource: 'mv', amount: 1 }]);
@@ -286,7 +295,7 @@ test('a part stands while it is written or still to be filled, whatever compiles
 // Breaks (review of #945): an item that extends another not showing what its parent gives it, or its own over it.
 test("an item that extends another shows its parent's parts too", async () => {
   const parent = { mass_grams: 40, container: true, capacity: 3 };
-  const p = await page({ extends: 'box', capacity: 5 }, { ...parent, capacity: 5 });
+  const p = await page({ extends: 'box', capacity: 5 }, parent);
   assert.ok(p.labels().includes('Container: 5 items at most'), p.labels().join('|'));
   assert.ok(p.labels().includes('Weight and tags: 40 g'), p.labels().join('|'));
 });

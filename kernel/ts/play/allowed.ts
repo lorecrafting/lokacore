@@ -82,8 +82,7 @@ const NEEDS: Record<string, (doc: Obj, world: Obj, hidden: string[]) => boolean>
     ),
   // derived.ex:64
   'items.equip': (doc) => doc.slot !== undefined,
-  'items.container': (doc) =>
-    doc.bandage === undefined && doc.edible === undefined && !patterned(doc),
+  'items.container': (doc) => doc.bandage === undefined && doc.edible === undefined, // a corpse template must be one (death.ex)
   'items.fuel': uneaten,
   // liquids.ex vessel, mass: it has a weight, and is no template
   'items.vessel': (doc) =>
