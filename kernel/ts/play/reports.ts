@@ -45,7 +45,7 @@ async function together(fight: string[]): Promise<Section<FightsReport>> {
 /** Shares as the one run they are, its targets back in its order (share `i` of n holds i, i + n, …); one that failed
  * fails it, never a report short of a share. */
 export function joined(parts: Section<FightsReport>[]): Section<FightsReport> {
-  const reports = [];
+  const reports: FightsReport[] = [];
   for (const p of parts) {
     if ('why' in p) return p;
     reports.push(p.report);

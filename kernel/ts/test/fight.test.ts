@@ -389,6 +389,7 @@ test('an NPC alone, and a run in shares, give the whole run its own rows', async
     ends(fights(encounters, { seeds: 2, target: plan!.npc.key })),
     ends(bandit).filter((t) => t!.startsWith('population/') || t === `npc/${plan!.npc.key}`),
   );
+  assert.deepEqual(ends(fights(encounters, { seeds: 1, target: plan!.npc.key.slice(1) })), []);
   assert.ok(all.targets.length > 1);
   assert.deepEqual(
     await told({ wield: 'broadsword' }),
