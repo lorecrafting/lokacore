@@ -29,6 +29,7 @@ defmodule Loka.ContentSpellStarterTest do
   } do
     for {file, wrap} <- [
           {"actions/old.json", & &1},
+          {"areas/fen/actions/far.json", & &1},
           {"areas/fen.json", &%{"actions" => %{"old" => &1}}}
         ] do
       dir = Path.join(tmp, Path.basename(file, ".json"))
