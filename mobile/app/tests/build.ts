@@ -151,7 +151,7 @@ test("the warden's Combat and Schedule blocks run and write on the showcase", LO
   try {
     await search(p, 'warden', /^the WardenPerson/);
     await press(/^Combat: /);
-    await p.route('**/__author/fights', async (r) => {
+    await p.route(/__author\/fights\?target=warden$/, async (r) => {
       await new Promise((t) => setTimeout(t, 800));
       await r.fulfill({ json: { fights: { why: 'no world' } } });
     });

@@ -32,24 +32,14 @@ export function addCase(cases: unknown[]): unknown[] {
   return [...cases.slice(0, -1), { room, when: { op: 'all', items: [] } }, last];
 }
 
-/** The NPC `key`'s fight rows in GET /numbers, or why the report did not run; none when it has no attack. */
-export const fightOf = (fights: Section<FightsReport>, key: string) =>
-  'why' in fights
-    ? fights.why
-    : fights.report.targets.find((t) => t.target.endsWith(`:npc/${key}`));
-
-export const NOT_TARGET = 'not a fight target (an NPC with an attack, alive at start)';
-export const NO_TARGETS = 'no fight targets in this world';
+export const NOT_TARGET = 'It has no attack, or no life at the start, and no spawn makes it.';
+export const NO_TARGETS = 'Nobody in this world can be fought.';
 export const NO_HOUR = 'place the NPC in a room first, or the day is full';
 
-/** What a Combat block shows from GET /fights: why it did not run; for a weapon (`wield`) every
- * target, its hand in each fight; else the NPC `key`'s own rows. */
-export function fightsShown(
-  fights: Section<FightsReport>,
-  key: string,
-  wield: boolean,
-): string | Target | Target[] {
+/** What a Combat block shows from GET /fights: why it did not run, else the targets it answered: for a weapon (`wield`)
+ * everyone, its hand in each fight; for an NPC itself and the spawns that make it. */
+export function fightsShown(fights: Section<FightsReport>, wield: boolean): string | Target[] {
   if ('why' in fights) return fights.why;
-  if (wield) return fights.report.targets.length ? fights.report.targets : NO_TARGETS;
-  return fightOf(fights, key) ?? NOT_TARGET;
+  const { targets } = fights.report;
+  return targets.length ? targets : wield ? NO_TARGETS : NOT_TARGET;
 }

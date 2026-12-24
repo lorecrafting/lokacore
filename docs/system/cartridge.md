@@ -787,8 +787,8 @@ committed or checked in CI.
 
 Balance tool 7 ([study](../rnd/balance-diagnostics-2026-10-11.md) §4 F1, F2, §13 order 3; Beads
 `loka-kgd.107.7`) answers whether a level L player beats NPC N, from the real round code and RNG.
-`node kernel/ts/play/fight.ts <artifact> [--seeds N] [--rounds R] [--wield <item>]` (defaults 32
-and 100) loads
+`node kernel/ts/play/fight.ts <artifact> [--seeds N] [--rounds R] [--wield <item>] [--target <npc>]
+[--share <i>/<n>] [--plain]` (defaults 32 and 100) loads
 and refuses as `flows.ts` above, otherwise prints one canonical JSON document and exits 0. Nothing
 reads it and nothing runs it in CI.
 
@@ -829,6 +829,11 @@ reads it and nothing runs it in CI.
   stands at genesis or birth; a plan is fought one member at a time (a pack's assistance is
   whatever the round code does). ponytail: no flee, consumables, spells, statuses or gear sweeps;
   the authored `rating` field (study L5) is not read.
+- **One NPC, and a run in shares.** `--target <npc key>` fights that NPC alone and every plan that makes it, a spawn's
+  creature too, with the whole run's numbers; Build's `Simulate fights` on a person asks for it. `--share <i>/<n>` takes
+  every n-th target from the i-th: Build runs a weapon's in four side by side, as a weak one mostly fights to the round
+  cap (32 s in one run on the M1). `--plain` gives seed 1 the plain step too: the numbers are the same, and Build skips
+  the check its cartridge's own tests make.
 - **A weapon under test** (`--wield <item key>`, Build's `Simulate fights` on a weapon's item sheet): every fight is fought
   with that cartridge item in its own slot and its `weapon.skill` acquired, so the report answers
   "what does this weapon do to my odds" (§4.2's Combat numbers block, beside the item). The key is

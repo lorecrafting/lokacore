@@ -23,7 +23,6 @@ import { block, field, side, WORDS as FORM } from './form.tsx';
 import { aim, drop, id, opened, toggle, type At, type Obj } from './formwrite.ts';
 import { note } from './note.tsx';
 import { row } from './roomedit.tsx';
-import { textWords } from './generic.tsx'; // a cycle: read at render time only
 import { picker } from './rules.tsx';
 import { act, rare } from './sheet.tsx';
 import { known } from './known.ts';
@@ -51,8 +50,7 @@ export function cutscene(at: At, root: Obj, doc: Obj, file: string): ReactNode {
   const kindless = !Object.hasOwn(doc, 'control');
   const branch = s.branches[kindless ? Number(dreams(doc)) : branchOf(s.branches, doc)] ?? {};
   const props = (branch.properties ?? {}) as Props;
-  const raw = { ...at, seen };
-  const inner = { ...raw, words: textWords }; // a text key's words, where they are read
+  const inner = { ...at, seen };
   const plays = (kindless || playsWhen(doc)) && !!known.story?.triggers; // trigger() reads them
   const rest = ((branch.required ?? []) as string[]).filter((f) => !OWN.includes(f));
   const cut = cutPages(file.replace(/\.json$/, '.cut'));
@@ -61,7 +59,7 @@ export function cutscene(at: At, root: Obj, doc: Obj, file: string): ReactNode {
     plays ? side([], <View key="once">{note(WORDS.once)}</View>) : null,
     pages(inner, props, doc, file, cut),
     field(inner, [], { ...branch, properties: less(props), required: rest }, less(doc)),
-    advanced(raw, s.branches, props, doc, plays && !dreams(doc), cut === null), // a dream's credit, quest
+    advanced(inner, s.branches, props, doc, plays && !dreams(doc), cut === null), // a dream's credit, quest
   ];
 }
 

@@ -575,7 +575,7 @@ test('Combat: Simulate fights asks GET /fights and shows the rows it answers, un
       .map(words);
   const npc = await opened('npcs', { hp: 5, attack: { hit_chance: 50, damage: [1, 2] } });
   const key = npc.file.replace(/^npcs\/|\.json$/g, '');
-  fights = { report: { seeds: 4, rounds: 9, targets: [at('other', 2), at(key, 1)] } };
+  fights = { report: { seeds: 4, rounds: 9, targets: [at(key, 1)] } };
   assert.equal(
     (await opened('npcs', { hp: 5 })).shown().filter((x) => words(x) === 'Simulate fights').length,
     0,
@@ -583,13 +583,13 @@ test('Combat: Simulate fights asks GET /fights and shows the rows it answers, un
   asked.length = 0;
   assert.ok(await npc.press(`fights ${npc.file}`));
   await settle();
-  assert.deepEqual(asked, ['/fights']);
+  assert.deepEqual(asked, [`/fights?target=${key}`]); // its own fights alone
   assert.ok(texts(npc).includes(row('25.00%', '75.00%')));
-  assert.ok(!texts(npc).includes(row('50.00%', '50.00%')));
   const sword = await opened('items', {
     slot: 'wield',
     weapon: { skill: 's', attack: { hit_chance: 1, damage: [1, 1] } },
   });
+  fights = { report: { seeds: 4, rounds: 9, targets: [at('other', 2), at(key, 1)] } };
   assert.ok(await sword.press(`fights ${sword.file}`));
   await settle();
   assert.deepEqual(asked.slice(1), [
