@@ -150,6 +150,7 @@ test('one who walks in while the player is away starts no fight; back in play, o
   content.calendar.start = 3550;
   const { entry } = content;
   const rate = content.manifest.time_policy.rate;
+  content.manifest.time_policy.recap_after_minutes = 1; // so a reopened game's first pulse is the test's own
   const elsewhere = { ...entry, key: 'drowned_lantern' };
   const [name, other] = ['cellar_rat_1', 'cellar_rat_2'].map((k) => ref(fresh, 'npc', k));
   Object.assign(content.npcs[name!], {
@@ -215,4 +216,13 @@ test('one who walks in while the player is away starts no fight; back in play, o
   assert.deepEqual(met(long.game), [true, false], 'the rest of a long absence');
   long.sql.close();
   coldReopen(long.path, artifact);
+
+  const cut = begin();
+  assert.equal(cut.pass(20 * 3600, 'resume'), 'catching_up');
+  cut.sql.close();
+  const rest = elapsedHost(cut.path, { wall: cut.clock.wall, mono: 0 }, artifact);
+  for (let i = 0; i < 4; i++) rest.game.pulse('active');
+  assert.equal(rest.game.view().view.time, 3550 + 20 * 3600);
+  assert.deepEqual(met(rest.game), [true, false], 'closed again before it was settled');
+  rest.sql.close();
 });

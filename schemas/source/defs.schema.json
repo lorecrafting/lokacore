@@ -9397,7 +9397,7 @@
             },
             "attacks_on_arrival": {
               "const": true,
-              "description": "This hostile NPC also attacks when it walks in on the player, brought by its schedule or a rule, but never while the player has the app closed. It needs an attack."
+              "description": "This hostile NPC also attacks when it walks in on the player, brought by its schedule or a rule, but never while the player is away (the app closed or hidden). It needs an attack."
             },
             "engage": {
               "$ref": "#/$defs/partial.TextKey",
@@ -12370,7 +12370,7 @@
             },
             "attacks_on_arrival": {
               "const": true,
-              "description": "This hostile NPC also attacks when it walks in on the player, brought by its schedule or a rule, but never while the player has the app closed. It needs an attack."
+              "description": "This hostile NPC also attacks when it walks in on the player, brought by its schedule or a rule, but never while the player is away (the app closed or hidden). It needs an attack."
             },
             "engage": {
               "$ref": "#/$defs/TextKey",

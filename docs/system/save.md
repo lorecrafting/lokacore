@@ -320,7 +320,9 @@ so any absence past the cap shows one recap of the capped stretch, whatever the 
 refused on that first pulse reads as `save_corrupt`, as it would at open.
 
 An elapsed step settling any time from a wall gap carries `away: true` (`ClockDriver.away`), and so does every
-step until that debt is settled, also when a pause captures more on top; a step of session time carries none.
+step until that debt is settled, also when a pause captures more on top; a step of session time carries none,
+unless its COMMIT never landed and a reopen settles it.
+A [coalesced](#durable-elapsed-sessions) receipt takes its last tick's flag: such ticks only moved the clock, so either decides the same.
 The kernel starts no [attack on arrival](mechanics.md#standing-and-disposition-toolbox-rows-15-and-g11) in it.
 The flag is in the receipt's command, so replay decides the same.
 
