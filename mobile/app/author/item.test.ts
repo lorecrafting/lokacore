@@ -1,7 +1,7 @@
 // An item's own page (author/build/item.tsx, parts.ts, captions.ts; slice 11): a line for each thing it is, Add… for what it
 // is not, and every field it can have in one of them, in plain words.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { beforeEach, test } from 'node:test';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts';
 
@@ -21,6 +21,7 @@ const { wire } = await import('./build/roomedit.tsx');
 const { opened } = await import('./build/formwrite.ts');
 const { sheets } = await import('./build/sheet.tsx');
 const { ownCaption } = await import('./build/captions.ts');
+const { itemSaid } = await import('./build/itemsaid.ts');
 const { ALWAYS, itemPart, partsOf, STARTS } = await import('./build/parts.ts');
 await import('./build/generic.tsx'); // the import cycle's root
 
@@ -73,6 +74,7 @@ beforeEach(() => {
 /** The pie's page, `more` written in it and compiled. */
 async function page(more: object = {}, compiled: object = more) {
   source = { ...source, ...more };
+  opened.add(`${FILE} rest`); // Everything else, where the parts stand
   const def = { keywords: ['pie'], location: { in: 'room' }, ...compiled };
   const game = { text: (k: string) => k, view: () => ({ view: { entities: [] } }) };
   give({ canon: () => ({ items: { [PIE]: def }, statuses }), here: () => 'hall', game } as never);
@@ -103,10 +105,17 @@ async function page(more: object = {}, compiled: object = more) {
   return {
     labels: () => buttons().map((n) => words(n)),
     said: () => words(draw()),
-    press: async (label: string) => {
-      const b = buttons().find((n) => words(n) === label);
+    fields: () => nodes(draw()).filter((n) => n.props?.onBlur),
+    type: async (text: string) => {
+      const [f] = nodes(draw()).filter((n) => n.props?.onBlur);
+      f.props.onChangeText(text);
+      f.props.onBlur();
+      await settle();
+    },
+    press: async (label: string, i = 0) => {
+      const b = buttons().filter((n) => words(n) === label)[i];
       assert.ok(b, `${label} in ${buttons().map(words).join(' | ')}`);
-      b.props.onPress();
+      b.props.onPress({ stopPropagation() {} });
       await settle();
     },
   };
@@ -153,13 +162,54 @@ test('each line says what the item is, and how much', () => {
   assert.ok(fresh.includes('Weapon: 1 damage, hit chance 0%'), fresh.join());
 });
 
-// Breaks: Add… offering what the item is already, or a field that goes only with another; a pick not written, or not
+// Breaks (loka-mgcff.2): a value said that a press does not open at its own field, or two open at once; what the item's
+// parent gives it, or an item's plain page, offered to be changed; the rest standing open before it is asked for.
+test('an item reads as what it is; the pencil makes each value one to change, one at a time', async () => {
+  made = ['w@1:skill/swords'];
+  const attack = { chance: 60, damage_min: 1, damage_max: 2 };
+  const p = await page({ slot: 'wield', mass_grams: 600, weapon: { skill: 'swords', attack } });
+  opened.clear();
+  const said = 'A weapon. It hits 60% of the time and does 1 to 2 damage. It needs swords. It is held to fight. It weighs 600 g. It starts in hall.'; // prettier-ignore
+  assert.ok(p.said().includes(said), p.said());
+  assert.deepEqual(p.labels(), ['✎', '✎', '＋ Add to it', 'Everything else']);
+  await p.press('✎', 1);
+  assert.deepEqual(p.labels().slice(2, 9), ['60', '1', '2', 'swords', 'held to fight', '600', 'hall']); // prettier-ignore
+  await p.press('60');
+  await p.type('75');
+  assert.deepEqual(writes, [[{ path: ['weapon', 'attack', 'chance'], value: 75 }]]);
+  await p.press('600');
+  assert.equal(p.fields().length, 1, 'one tray');
+  await p.press('✎', 1);
+  assert.equal(p.fields().length, 0);
+  source = structuredClone(NAMED);
+  const child = await page({ extends: 'box', capacity: 5 }, { container: true, capacity: 3, mass_grams: 40 }); // prettier-ignore
+  opened.clear();
+  await child.press('✎', 1);
+  assert.ok(child.said().includes('5 at most. It weighs 40 g.'), child.said());
+  assert.ok(child.labels().includes('5') && !child.labels().includes('40'), child.labels().join());
+  assert.ok(!child.labels().includes('＋ Add to it'));
+});
+
+// Breaks: every item of the sample world not said whole: a value missing or a key shown as an object (`…`, `[object`).
+test('every item of the sample world is said', () => {
+  const root = new URL('../../../cartridges/toolbox_showcase/', import.meta.url);
+  const files = globSync('**/items/*.json', { cwd: root });
+  assert.ok(files.length > 100);
+  const said = files.map((f) => {
+    const d = JSON.parse(readFileSync(new URL(f, root), 'utf8'));
+    const all = itemSaid(d, (_, v) => String((v as any)?.key ?? v)).flatMap((s) => s.said);
+    return [f, all.map((x) => (typeof x === 'string' ? x : x.text)).join('')];
+  });
+  assert.deepEqual(said.filter(([, s]) => !s || /…|undefined|\[object/.test(s)), []); // prettier-ignore
+});
+
+// Breaks: Add to it offering what the item is already, or a field that goes only with another; a pick not written, or not
 // opening its part.
-test('Add… names what the item is not yet; a pick makes it so and opens there', async () => {
+test('Add to it names what the item is not yet; a pick makes it so and opens there', async () => {
   made = ['w@1:status/rested'];
   const p = await page({ readable: { label: 'x', text: 'y' } });
   assert.ok(!p.labels().includes('Food'));
-  await p.press('Add…');
+  await p.press('＋ Add to it');
   for (const is of ['Food', 'Container', 'Equipment', 'Cannot be given away'])
     assert.ok(p.labels().includes(is), is);
   assert.equal(p.labels().filter((l) => l === 'Readable').length, 1, 'its own line only');
@@ -175,7 +225,7 @@ test('Add… names what the item is not yet; a pick makes it so and opens there'
 // Breaks: a part whose first field the author must choose (no least value) opening on nothing, or offering what needs it.
 test('one the author must choose opens to be chosen, and what goes with it waits', async () => {
   const p = await page();
-  await p.press('Add…');
+  await p.press('＋ Add to it');
   await p.press('Equipment');
   assert.deepEqual(writes, []);
   assert.match(p.said(), /Worn on/);
@@ -204,7 +254,7 @@ test('what a food applies is added as a status, what equipment changes as a bonu
 test('an open part offers the rest of its fields', async () => {
   let p = await page({ slot: 'head' });
   await p.press('Equipment: head');
-  const offered = () => p.labels().filter((l) => l.startsWith('＋'));
+  const offered = () => p.labels().filter((l) => /^＋ Add (?!to it)/.test(l));
   assert.deepEqual(offered(), ['＋ Add words for wearing it', '＋ Add bonuses while worn']);
   p = await page({ slot: 'off_hand', affects: [{ attribute: 'str', modifier: 1 }] });
   assert.deepEqual(offered(), ['＋ Add words for wearing it', '＋ Add identified if', '＋ Add intended level', '＋ Add block chance (%)']); // prettier-ignore
@@ -219,7 +269,7 @@ test('an open part offers the rest of its fields', async () => {
 // not telling the start of the world's own blow, weapons and statuses (kernel starting_values.test.ts has the choice).
 test('a weapon starts whole, with a skill the world has; with none it says to make one', async () => {
   let p = await page({ slot: 'wield' });
-  await p.press('Add…');
+  await p.press('＋ Add to it');
   assert.ok(p.labels().includes('Weaponmake a skill first'), p.labels().join('|'));
   assert.ok(!p.labels().some((l) => /^(Bandage|Food)/.test(l)), 'nothing worn is either');
   made = ['w@1:skill/swords'];
@@ -232,7 +282,7 @@ test('a weapon starts whole, with a skill the world has; with none it says to ma
   source = structuredClone(NAMED);
   opened.clear();
   p = await page({ slot: 'wield' });
-  await p.press('Add…');
+  await p.press('＋ Add to it');
   await p.press('Weapon');
   assert.equal((writes[0]![0]!.value as any).skill, 'axes', 'the first it has');
   // better than the player's own blow, 3 at 60%
@@ -241,7 +291,7 @@ test('a weapon starts whole, with a skill the world has; with none it says to ma
   [writes, source] = [[], structuredClone(NAMED)];
   opened.clear();
   p = await page({ slot: 'wield' });
-  await p.press('Add…');
+  await p.press('＋ Add to it');
   await p.press('Weapon');
   assert.equal((writes[0]![0]!.value as any).skill, 'swords', 'as the other weapon');
 });
@@ -253,7 +303,7 @@ test('a food starts with something it does', async () => {
     [source, writes] = [structuredClone(NAMED), []];
     opened.clear();
     const p = await page();
-    await p.press('Add…');
+    await p.press('＋ Add to it');
     const label = p.labels().find((l) => l.startsWith('Food'))!;
     if (label === 'Food') await p.press('Food');
     const { label: _, narration: __, ...does } = (writes[0]?.[0]?.value ?? {}) as any;
@@ -277,7 +327,7 @@ test('what waits says so only where it can come', async () => {
     source = structuredClone(NAMED);
     opened.clear();
     const p = await page(more);
-    if (p.labels().includes('Add…')) await p.press('Add…');
+    if (p.labels().includes('＋ Add to it')) await p.press('＋ Add to it');
     return p.labels().filter((l) => /^(Weapon|Holds liquid)/.test(l));
   };
   const weight = 'Holds liquidadd its weight first, under Weight and tags';

@@ -3,16 +3,14 @@
 import { View } from 'react-native';
 import { ownCaption } from './captions.ts';
 import { formOf, type Form } from './first.tsx';
-import { id as idOf, opened, toggle, type At, type Obj } from './formwrite.ts';
+import { id as idOf, opened, type At, type Obj } from './formwrite.ts';
+import { addsKey } from './itempage.tsx'; // a cycle: read at render time only
 import { itemPart, STARTS, type Part } from './parts.ts';
 import { add } from './person.tsx'; // a cycle: read at render time only
 import { reveals } from './reveal.ts';
 import { row } from './roomedit.tsx';
-import { act, greyed } from './sheet.tsx';
+import { greyed } from './sheet.tsx';
 
-const WORDS = {
-  add: 'Add…',
-};
 const called = (field: string) => ownCaption('items', [field]);
 /** What a start waits for beyond kernel allowed.ts, and the words that say it: a field of the item, or a thing of the
  * world it must name (seed.ts starts it with none). None for one that extends another: its parent may have it. */
@@ -31,9 +29,9 @@ function lacks(f: Form | null | undefined, field: string) {
   return field === 'bandage' ? 'make a skill and a kind of bleeding first' : undefined;
 }
 const templated = (doc: Obj) => (doc.location as Obj | undefined)?.in === 'template';
-/** Add…: what the item is not yet, by name; a pick opens its part through `opens`. */
+/** What the item is not yet, by name; a pick opens its part through `opens`. */
 export function itemAdds(file: string, opens: (part: string) => void) {
-  const key = `${file} adds`;
+  const key = addsKey(file);
   const f = formOf(file);
   const waits = (field: string) =>
     // greyed with why, so under the rest
@@ -55,15 +53,12 @@ export function itemAdds(file: string, opens: (part: string) => void) {
   const later = STARTS.filter(([, k]) => waits(k)).flatMap(of);
   if (!ready.length && !later.length) return null;
   return [
-    <View key="add" style={row}>
-      {act(WORDS.add, () => toggle(key), opened.has(key), key)}
-    </View>,
-    opened.has(key) && ready.length ? (
+    ready.length ? (
       <View key="adds" style={row}>
         {ready}
       </View>
     ) : null,
-    ...(opened.has(key) ? later : []).map((l) => (
+    ...later.map((l) => (
       <View key={`later ${l.key}`} style={row}>
         {l}
       </View>

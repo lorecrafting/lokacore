@@ -6,7 +6,6 @@ import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { placement, plain } from '../../../../kernel/ts/play/card.ts';
 import { freeKey, nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
-import { choices, reachable } from '../../../../kernel/ts/play/world_card.ts';
 import { space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { known } from './known.ts';
@@ -17,11 +16,13 @@ import { given } from './given.ts';
 import { partsOf, type Part } from './parts.ts';
 import type { Dialogues } from '../../../../kernel/ts/play/script.ts';
 import { itemAdds, itemUnder, withOpen } from './item.tsx'; // a cycle: read at render time only
+import { itemPage, restKey } from './itempage.tsx'; // a cycle: read at render time only
+import { opened } from './formwrite.ts';
 import { over, partAdds, shop, spawns, under } from './person.tsx'; // a cycle: read at render time only
 import { offeredBy } from './questways.ts';
-import { oneName, ordered } from './refs.ts';
-import { field } from './world.tsx';
+import { oneName } from './refs.ts';
 import { act, sheets, rare } from './sheet.tsx';
+import { holderForm } from './holder.tsx';
 import { turned } from './choices.tsx';
 import { conversations, making } from './conversation.tsx';
 import { listed, livesAt, otherRows, ruleFor, ruleRows } from './homes.tsx';
@@ -29,7 +30,6 @@ import { inspected } from './inspected.tsx'; // a cycle: read at render time onl
 
 const WORDS = {
   edit: (key: string) => `Edit ${key}`,
-  holder: { room: 'Room', npc: 'Person', item: 'Item' } as Record<string, string>,
   spawned: 'by its spawns',
   nowhere: 'none',
   inherited: 'Written in another file: see Fields.',
@@ -43,7 +43,6 @@ type Doc = Record<string, unknown>;
 const docs = new Map<string, Doc>(); // each source file as last read
 const fresh = new Set<string>(); // the files read under the latest /story
 let of: unknown; // that /story: a new one reads each file again, showing the old until then
-const chosen = new Map<string, string>(); // an item's holder kind picked (by `dir:key`), until it moves
 
 /** The pencil after a person's or item's name (`npc.<key>.name`), which opens its sheet. */
 export function thingPen(key: string | undefined, open: (id: string) => void) {
@@ -116,8 +115,13 @@ const partOf = (id: string) => {
 const setPart = (id: string, part: string) =>
   globalThis.sessionStorage?.setItem(KEPT, `${id}:${part}`);
 /** Opens the own page of `id` (`npc:<key>`) at `part`; '' with every part shut, its Adds in view. */
-export const ownPage = (id: string, part: string) =>
-  void (setPart(id, part), ask(`${id}:${part}`), known.open(id));
+export const ownPage = (id: string, part: string) => {
+  const [kind, key] = id.split(':') as [Kind, string];
+  if (kind === 'item' && part && part !== PLACED) opened.add(restKey(fileAt(kind, key) ?? ''));
+  setPart(id, part);
+  ask(`${id}:${part}`);
+  known.open(id);
+};
 
 /** Where it starts, then a line for each part it has; `d` its source where that is read, else as compiled. */
 export function partLines(kind: Kind, key: string, d?: Doc): Part[] {
@@ -159,6 +163,22 @@ function where(d: Doc, dir: Dir) {
 const spawned = (d: Doc) =>
   d.spawn_template !== undefined || (d.location as Doc | undefined)?.in === 'template';
 
+/** An item's page (itempage.tsx), with where it starts, what it may also be and its `lines` for all the rest. */
+function item(key: string, file: string, d: Doc, parts: Part[], lines: (of: Part[]) => ReactNode) {
+  const [placed, ...rest] = parts;
+  const says = saying('item', key, d);
+  const at = where(says, 'items');
+  const place = {
+    ...{ kind: at.kind, name: at.key === undefined ? undefined : named(at.kind, String(at.key)) },
+    body: () => inside(placed!, 'item', key, file, d),
+  };
+  const added = (p: string) => (opened.add(restKey(file)), setPart(`item:${key}`, p));
+  return itemPage({
+    ...{ file, whole: written('item', compiledOf('item', key)?.def ?? {}, d) },
+    ...{ adds: () => itemAdds(file, added), rest: () => lines(rest) },
+    ...(!spawned(says) && { place }),
+  });
+}
 /** A person's or item's own page: its name and look, then its parts, one open at a time. */
 function body(kind: Kind, key: string) {
   const dir = dirOf(kind);
@@ -172,16 +192,13 @@ function body(kind: Kind, key: string) {
   const open = partOf(id);
   const parts = withOpen(file, partLines(kind, key, d), open);
   const turn = (part: string) => () => (setPart(id, part === open ? '' : part), known.redraw());
-  return [
-    refusal(),
-    first,
+  const lines = (parts: Part[]) => [
     ...parts.map((p) => (
       <View key={p.id} ref={arrive(`${id}:${p.id}`)}>
         <View style={row}>{act(p.line, turn(p.id), p.id === open)}</View>
         {p.id === open && inside(p, kind, key, file, d)}
       </View>
     )),
-    kind === 'item' && itemAdds(file, (p) => setPart(id, p)),
     <View key="acts" style={row}>
       {dir === 'npcs' ? act(WORDS.dialogue, () => talk(key), undefined, `dialogue ${key}`) : null}
       {dir === 'npcs' && !parts.some((p) => p.id === 'Shop')
@@ -199,6 +216,8 @@ function body(kind: Kind, key: string) {
     </View>,
     foot(key, file, id, referrers(file)),
   ];
+  if (kind === 'npc') return [refusal(), first, ...lines(parts)];
+  return [refusal(), item(key, file, d, parts, lines)];
 }
 
 /** What an open part shows: the holder to move it to, its dialogues, or the part's own fields. */
@@ -248,44 +267,6 @@ export function talk(key: string) {
   ownPage(`npc:${key}`, 'Conversations');
   // /new puts it at the root: guard.ts newRefused refuses a name any area holds
   return making(who, name, () => ed.talk(key, name).then((t) => void (t.on && turned.add(t.file))));
-}
-
-/** An item's holder kinds, then the holder field: a pick of the keys of that kind the file may
- * name, a press or an exact key moving it there. */
-function holderForm(dir: Dir, key: string, file: string, now: { kind: string; key?: unknown }) {
-  const holder = chosen.get(`${dir}:${key}`) ?? now.kind;
-  const keys = choices(holder, reachable(known.nodes, known.story, file)).filter(
-    (k) => holder !== 'item' || k !== key, // not inside itself (CONTAINMENT_CYCLE)
-  );
-  const move = (v: string, busy: string) =>
-    run(() => ed.put(file, dir, holder, v).then(() => void chosen.delete(`${dir}:${key}`)), busy);
-  return [
-    dir === 'items' ? (
-      <View key="kinds" style={row}>
-        {['room', 'npc', 'item'].map((k) =>
-          act(
-            WORDS.holder[k],
-            () => (chosen.set(`${dir}:${key}`, k), known.redraw()),
-            undefined,
-            k,
-            k === holder, // the picked kind, said to a screen reader too
-          ),
-        )}
-      </View>
-    ) : null,
-    <View key="holder" style={{ paddingHorizontal: space.md /* mutate-skip: layout */ }}>
-      {field(
-        `put:${dir}:${key}:${holder}`,
-        WORDS.holder[holder],
-        holder === now.kind ? String(now.key ?? '') : '',
-        {
-          kind: holder,
-          ...ordered(holder, keys, known.nodes, known.story, known.rooms, known.here()),
-        },
-        move,
-      )}
-    </View>,
-  ];
 }
 
 for (const kind of ['npc', 'item'] as const)

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiet Build mock-up</title>
+<meta name="claude:search" content="A clickable mock-up of a quieter editor for a text adventure game. The page reads as the player sees it, with small pencils in the margin; pressing a name opens it, and its settings unfold in steps. It covers a room, a person, items, a conversation, a quest and a cutscene, and lists the shared parts they are built from. It can be switched to pictures of the present editor for comparison. Cream paper and old book lettering, or a night page.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=IM+Fell+English&family=IM+Fell+English+SC&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ebe6d7,#10151e);--ink:light-dark(#241f19,#d9e0ea);--dim:light-dark(#645c4f,#8e9aab);--line:light-dark(#d0c7b0,#263041);--card:light-dark(#e4decd,#171e2a);--act:light-dark(#7b2d20,#e6a650);--fell:'IM Fell English',Georgia,serif;--sc:'IM Fell English SC',Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/28px 'EB Garamond',Georgia,serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:start}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--act);outline-offset:3px}
+#lab{background:var(--card);border-bottom:1px solid var(--line);padding:12px max(16px,3vw);display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center;font-size:16px;line-height:22px}
+#lab h1{font:22px/28px var(--fell);margin:0}
+.set{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;color:var(--dim)}
+.set button{min-height:44px;border-bottom:2px solid transparent}
+.set button[aria-pressed=true]{color:var(--ink);border-color:var(--act)}
+#top{display:flex;gap:22px;align-items:center;padding:0 max(16px,3vw);max-width:860px;margin:auto;font:16px/20px var(--sc);color:var(--dim)}
+#top button{min-height:52px}#top .r{margin-left:auto}#top .on{color:var(--act)}
+main{max-width:728px;margin:auto;padding:12px 24px 72px 64px}
+h2{font:32px/38px var(--fell);margin:6px 0 16px;text-align:center}
+p{margin:0}
+.ln{position:relative;margin-bottom:16px}
+.pen{position:absolute;left:-52px;top:-8px;width:44px;height:44px;display:grid;place-items:center;color:var(--dim);transition:opacity .12s}
+.pen svg{width:17px;height:17px}
+.faint .pen{opacity:.5}.ln:hover .pen,.pen:focus-visible,.pen[aria-expanded=true]{opacity:1;color:var(--act)}
+.nm{font-weight:500;border-bottom:2px dotted var(--ink)}
+.do{display:flex;flex-wrap:wrap;gap:0 24px;margin:8px 0 26px}.do button{min-height:44px;color:var(--act);font:19px/24px var(--sc)}
+textarea{display:block;width:100%;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--ink);padding:0 0 4px;resize:none;field-sizing:content;border-radius:0}
+.hint{font-size:15px;line-height:22px;color:var(--dim)}
+.ln:has(>.what)>.pen{top:10px}.what{border-top:1px solid var(--line);padding-top:16px;color:var(--dim)}
+.what .v{color:var(--ink);border-bottom:1px solid var(--act);padding:4px 1px}
+.what .v[aria-expanded=true]{color:var(--act)}
+.pick{display:flex;flex-wrap:wrap;gap:0 20px;align-items:center;background:var(--card);border-radius:6px;margin:12px 0;padding:4px 16px;color:var(--ink)}
+.pick b{font-weight:400;color:var(--dim)}.pick button{min-height:44px;min-width:32px}.pick [aria-pressed=true]{border-bottom:2px solid var(--act)}
+.pick input{width:72px;font:inherit;font-size:20px;color:inherit;background:none;border:0;border-bottom:1px solid var(--ink);padding:4px 0;border-radius:0}
+.more{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:10px;font-size:16px}.more button,.rows button{min-height:44px;color:var(--dim)}.more button:hover,.rows button:hover{color:var(--ink)}
+.rows{font-size:16px;line-height:24px;margin-top:4px}.rows>*{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 20px;width:100%;min-height:44px;align-items:center;border-top:1px solid var(--line)}
+.rows span:first-child{color:var(--ink)}
+.exits{border-top:1px solid var(--line);margin-top:30px;padding-top:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:0 24px;font-size:16px}.exits button{min-height:44px;color:var(--dim)}
+#say{position:fixed;inset:auto 0 0;background:var(--ink);color:var(--bg);padding:12px 20px;font-size:16px;display:flex;gap:20px;justify-content:center;transform:translateY(110%);transition:transform .15s}#say.up{transform:none}#say button{text-decoration:underline}
+figure{margin:0 auto;padding:20px max(16px,3vw);max-width:1240px}figure img{width:100%;display:block;border:1px solid var(--line)}figcaption{padding:12px 0;color:var(--dim);font-size:16px;line-height:24px}
+@media(max-width:600px){main{padding:8px 16px 72px 46px}.pen{left:-44px}h2{margin-left:-30px;font-size:28px}#top{gap:16px}.scroll{overflow-x:auto}figure img{width:860px;max-width:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.sum{color:var(--dim);font-size:16px;line-height:25px;margin-top:6px}.sum .v{color:var(--ink);border-bottom:1px solid var(--act);padding:3px 1px}.sum .v[aria-expanded=true]{color:var(--act)}.sum .nm,.what .nm{font-weight:400;color:var(--ink);border-width:1px}
+.ask{color:var(--act);min-height:44px;padding:8px 0}.ask[aria-expanded=true]{font-weight:500}.reply{padding:0 0 4px 20px}.reply .pen{left:-72px;top:-10px}.ln:has(>.ask)>.pen{top:0}.parts h2{margin-left:0!important}
+.path{border-left:1px solid var(--line);margin-left:6px;padding-left:26px}.path .ln{margin-bottom:30px}.path .pen{left:-85px;top:14px}.path .ln::before{content:'';position:absolute;left:-31px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:1.5px solid var(--dim)}.path .on::before{background:var(--act);border-color:var(--act)}
+.path h3,.sec{font:17px/26px var(--sc);color:var(--dim);margin:0}.fork{font-size:16px;color:var(--dim);margin:0 0 18px}
+.stage{min-height:250px;display:grid;align-content:center;justify-items:center;text-align:center;gap:26px;border-block:1px solid var(--line);margin:8px 0 14px;padding:28px 12px;font-size:21px;line-height:32px}.stage .go{color:var(--act);font:19px/24px var(--sc);min-height:44px}.dots{display:flex;gap:4px;justify-content:center}.dots button{width:44px;height:44px;display:grid;place-items:center}.dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--dim)}.dots [aria-current=true] i{background:var(--act);border-color:var(--act)}
+.parts{max-width:1000px;margin:auto;padding:24px max(16px,3vw) 40px}.parts dl{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);margin:18px 0}.parts dt,.parts dd{margin:0;padding:18px 20px 18px 0;border-top:1px solid var(--line)}.parts dt b{font:20px/26px var(--fell);display:block}.parts dt{font-size:16px;line-height:23px;color:var(--dim)}.parts dt b{color:var(--ink)}.parts .pen{position:static;display:inline-grid;vertical-align:middle;opacity:.6}
+@media(max-width:600px){.reply .pen{left:-64px}.path{margin-left:0;padding-left:18px}.path .pen{left:-65px}.path .ln::before{left:-23px}.path{margin-left:2px}.parts dl{display:block}.parts dd{border:0;padding-top:0}.set{gap:0 12px}}
+</style></head><body>
+<header id="lab"><h1>Quiet Build mock-up</h1>
+<div class="set" id="view" role="group" aria-label="View"><button data-v="quiet">Quiet</button><button data-v="parts">The parts</button></div>
+<div class="set" id="pages" role="group" aria-label="Page"></div></header>
+<div id="app"></div><p class="hint" id="note" style="text-align:center;padding:0 16px 80px">The words are the sample world’s. The sword was moved to the inn for this mock-up, and nothing here is saved.</p><div id="say" role="status"></div>
+<script>{
+const PEN='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l1-4L14 3l3 3L7 16zM12 5l3 3"/></svg>';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const ends=['the talk ends','a new line follows','another conversation opens'],hours='hours';
+const D={
+ room:{title:'Crossroads Inn',words:'A low inn where four roads meet. A signpost stands by the door. The fell road climbs north, the shore lies east, the village lane runs south and a gate in the west wall opens on the drill yard. A ladder climbs to the loft and cellar steps lead down.'},
+ hob:{title:'Hob, the innkeeper',words:'Hob keeps the inn and minds his own business.',acts:[],v:{at:['Starts in','Crossroads Inn',['Crossroads Inn','The Loft','Drill Yard']],n:['Name from midnight to 6','Hob, asleep over the bar']},
+  say:'A person who starts in {at} and stays there. From midnight to 6 he is called “{n}”.',add:['Conversation','Schedule','Shop','Combat','Attitude','Rule'],all:[['Words when he is here','Hob wipes the bar.'],['Words that name him','hob, innkeeper'],['Used by','nothing'],['File','hob.json']]},
+ loaf:{title:'a loaf',words:'A round brown loaf.',acts:['Take','Eat'],v:{n:['Restores',5],p:['Which pool','movement',['hit points','mana','movement']],s:['Gives the status','well fed',['well fed','nothing']],w:['Weight in grams',200],at:['Starts in','Crossroads Inn',['Crossroads Inn','The Loft','Drill Yard']]},
+  say:'Food. Eating it restores {n} {p} and leaves the player {s}. It weighs {w} g and starts in {at}.',add:['Weapon','Equipment','Container','Light','Rule'],all:[['Words when it is here','A loaf cools on the bar.'],['Words when eaten','You eat the loaf. It fills the hollow.'],['More than one','loaves'],['Used by','nothing'],['File','loaf.json']]},
+ sword:{title:'a training sword',words:'A plain blade, blunt at the tip but heavy enough.',acts:['Take','Wield'],v:{c:['Hit chance (%)',60],a:['Least damage',1],b:['Most damage',2],k:['Damage type','physical',['cold','fire','physical','poison']],t:['Attacks per round',3],s:['Skill it needs','Blade',['Blade','none']],w:['Weight in grams',600]},
+  say:'A weapon. It strikes {t} times a round, hits {c}% of the time, and does {a} to {b} {k} damage. It needs {s}. It weighs {w} g.',add:['Food','Container','Light','Lock','Rule'],all:[['Words when it is here','A sword lies here.'],['Words when wielded','You take up the training sword.'],['Tags','metal, sharp'],['Used by','1 thing'],['File','training_sword.json']]},
+ reeve:{title:'Talking to the Reeve',talk:1,words:'"Well, stranger?"',v:{w:['Who','the Reeve',['the Reeve','Hob','Wat']],i:['Only if','whenever they like',['whenever they like','only by day','only before the quest starts']],
+   q1:['Quest','The Reeve\'s letter',["The Reeve\'s letter",'none'],'quest'],g1:['Then',ends[0],ends],f2:['Number','Reputation in Low Wardle',['Reputation in Low Wardle','The Reeve’s trust']],n2:['Change',1],g2:['Then',ends[0],ends],f3:['Number','Reputation in Low Wardle',['Reputation in Low Wardle','The Reeve’s trust']],n3:['Change',2],g3:['Then',ends[0],ends]},
+  say:'Opens when the player talks to {w}, {i}.',
+  ans:[['Take the letter to Wat','The Reeve jerks his chin at the letter. "To Wat, up the fell. Don\'t let it sit."','Starts {q1}. Then {g1}.'],['Help him with the tallies','You sort a stack of his tallies. The Reeve grunts and pockets the count; there is always another stack.','{f2} goes up by {n2}. Then {g2}.'],['Call him a cheat','You call the Reeve a cheat in front of the green. Heads turn at the well.','{f3} goes down by {n3}. Then {g3}.']],
+  add:['Answer','Only if','Test of skill','Riddle','Payment'],all:[['Place in his list of conversations','1 of 1'],['Used by','The Reeve\'s letter'],['File','reeve_talk.json']]},
+ wat:{title:'Talking to Wat',talk:1,words:'Wat eyes the letter in your hand.',v:{w:['Who','Wat',['the Reeve','Hob','Wat']],i:['Only if','while the player carries the letter',['while the player carries the letter','whenever they like']],e1:['Ending','Delivered',['Delivered','Burned'],'quest'],c1:['Cutscene','his cutscene',['his cutscene','none'],'scene'],e2:['Ending','Burned',['Delivered','Burned'],'quest'],g2:['Then',ends[0],ends]},
+  say:'Opens when the player talks to {w}, {i}.',
+  ans:[['Give Wat the letter','Wat takes the letter and breaks the seal.','Takes the letter from the player. Ends the quest as {e1} and plays {c1}.'],['Burn the letter in his fire','You hold the letter to the fire before Wat can stop you.','Ends the quest as {e2}. Then {g2}.']],
+  add:['Answer','Only if','Test of skill','Riddle','Payment'],all:[['Used by','The Reeve\'s letter'],['File','wat_letter.json']]},
+ quest:{title:'The Reeve\'s letter',j0:'Take the Reeve\'s letter to Wat on the fell.',j1:'You have the letter. Get it to Wat before time runs out.',j2:'Wat has the Reeve\'s letter, read and folded into his coat.',j3:'The Reeve\'s letter is ash in Wat\'s fire.',j4:'You are too late; the Reeve sent a rider instead, and he will remember it.',
+  v:{s:['Starts with','“Take the letter to Wat”',['“Take the letter to Wat”','a rule'],'reeve'],h0:['Minutes before the hint',5],c:['Goal','the player has the sealed letter',['the player has the sealed letter','the player gets an item','a patrol','an expedition']],h1:['Minutes before the hint',5],a2:['Ends with','“Give Wat the letter”',['“Give Wat the letter”','a rule'],'wat'],a3:['Ends with','“Burn the letter in his fire”',['“Burn the letter in his fire”','a rule'],'wat'],t:['Hours allowed',17]},
+  steps:[['Begins','j0','The player picks {s}. After {h0} minutes, a hint: “The letter lies on the moot stone.”'],['Goal met','j1','When {c}. After {h1} minutes, a hint: “The Fell Road runs north from the inn.”'],0,['Delivered','j2','The player picks {a2}.'],['Burned','j3','The player picks {a3}.'],['Too late','j4','{t} hours after it begins.']],
+  add:['Ending','Way to fail','Hint','Another way to start'],all:[['Words when given up','You gave up on the letter.'],['Second hint, after 10 minutes','Wat keeps the hut east of the fell top…'],['Used by','2 conversations, 2 cutscenes'],['File','carry_letter.json']]},
+ scene:{title:'When Wat gets the letter',pages:'Wat reads the letter twice, lips moving.\n\n"Tell the Reeve I\'ll come down for the moot." He folds it into his coat.',v:{w:['Plays when','the letter is delivered',['the letter is delivered','the letter is burned','a rule says so'],'quest'],k:['Skipping','cannot',['can','cannot']]},
+  say:'Plays once, when {w}. The player {k} skip it.',add:['Choice','Sound','Picture effect','Steps at the end'],all:[['Used by','nothing'],['File','letter_read.json']]}};
+const PAGES=[['room','Room'],['hob','Person'],['sword','Item'],['reeve','Conversation'],['quest','Quest'],['scene','Cutscene']];
+let at='room',hist=[],view='quiet',open='',g='',ans=-1,every=false,pg=0,undo=null,timer;
+const $=i=>document.getElementById(i),app=$('app'),say=$('say');
+const pen=(id,label,on)=>`<button class="pen" data-pen="${id}" aria-label="Edit ${label}" aria-expanded="${on??(open===id||g===id)}">${PEN}</button>`;
+const nm=(id,w)=>`<button class="nm" data-go="${id}">${w}</button>`;
+const area=(v,l,h)=>`<textarea id="f" rows="1" aria-label="${l}">${esc(v)}</textarea><p class="hint">${h||'Saved when you leave it.'}</p>`;
+const text=(o,k)=>open===k?area(o[k],'Words'):`<p>${esc(o[k]).replace('signpost','<span class="nm">signpost</span>')}</p>`;
+const words=(o,k)=>`<div class="ln">${pen(k,'these words')}${text(o,k)}</div>`;
+const rows=l=>`<div class="rows">${l.map(([a,b])=>`<button data-toy="${esc(a)}"><span>${esc(a)}</span><span>${esc(b)}</span></button>`).join('')}</div>`;
+/* one sentence: read, it links to what it names; being edited, each value is a control */
+const sentence=(o,s,id)=>{const on=g===id,q=on&&open[0]==='='?open.slice(1):'',f=q&&o.v[q];
+ return `<p>${esc(s).replace(/\{(\w+)\}/g,(_,k)=>{const v=o.v[k];return on?`<button class="v" data-pen="=${k}" aria-expanded="${q===k}">${esc(v[1])}</button>`:v[3]?nm(v[3],esc(v[1])):esc(v[1])})}</p>${f?`<div class="pick"><b>${f[0]}</b>${f[2]?f[2].map(x=>`<button data-set="${esc(x)}" aria-pressed="${x===f[1]}">${esc(x)}</button>`).join(''):`<input id="f" ${typeof f[1]==='number'?'type="number" min="0"':'style="width:100%;max-width:300px"'} value="${esc(f[1])}" aria-label="${f[0]}">`}</div>`:''}`};
+const foot=(o,extra='')=>`<div class="more">${extra}<button data-pen="add" aria-expanded="${open==='add'}">＋ Add to it</button><button data-pen="all" aria-expanded="${open==='all'}">Everything else</button></div>${open==='add'?`<div class="pick">${o.add.map(a=>`<button data-toy="${a}">${a}</button>`).join('')}</div>`:''}${open==='all'?rows([...o.all,['Delete','']]):''}`;
+const what=(o,extra)=>`<div class="ln">${pen('what','what it is')}<div class="what">${sentence(o,o.say,'what')}${g==='what'||open==='add'||open==='all'||extra?foot(o,extra||''):''}</div></div>`;
+const draws={
+ room:o=>`<h2>${o.title}</h2>${words(o,'words')}<div class="ln">${pen('hob','Hob')}<p>${nm('hob','Hob')} is here.</p></div><div class="ln">${pen('items','the items here')}<p>A ${nm('loaf','loaf')} and ${nm('sword','training sword')} are here.</p>${open==='items'?rows([['Loaf','A loaf cools on the bar.'],['Training sword','A sword lies here.'],['Add a person or item','']]):''}</div><div class="ln">${pen('behind','what is behind this page')}<button class="hint" data-pen="behind">Behind this page: 1 readable sign, nothing else</button>${open==='behind'?rows([['The inn signpost','can be read'],['Add rule',''],['Add action',''],['Day forecast','nobody comes or goes today'],['About this room','sound, light, area']]):''}</div><div class="exits">${['Fell Gate','Tidewater Steps','Low Wardle Green','Drill Yard','The Loft','The Undercroft'].map(x=>`<button data-toy="${x}">${x}</button>`).join('')}</div>`,
+ thing:o=>`<h2>${esc(o.title)}</h2>${words(o,'words')}${o.acts.length?`<div class="do">${o.acts.map(a=>`<button data-toy="${a}">${a}</button>`).join('')}</div>`:''}${what(o)}`,
+ talk:o=>`<h2>${esc(o.title)}</h2>${words(o,'words')}${o.ans.map((a,i)=>{const on=every||ans===i,k='a'+i;return `<div class="ln" style="margin-bottom:${on?18:0}px">${pen(k,'this answer')}${open===k?area(a[0],'Answer')+'<p class="hint">What the player can say.</p>':`<button class="ask" data-ans="${i}" aria-expanded="${on}">${esc(a[0])}</button>`}${on?`<div class="reply">${open==='r'+i?area(a[1],'Reply'):`<p><button data-pen="r${i}" aria-label="Edit reply">${esc(a[1])}</button></p>`}<div class="ln sum" style="margin-bottom:0">${pen('s'+i,'what this answer does')}${sentence(o,a[2],'s'+i)}</div></div>`:''}</div>`}).join('')}<div style="height:22px"></div>${what(o,`<button data-every aria-pressed="${every}">${every?'One answer at a time':'Show every answer'}</button>`)}`,
+ quest:o=>`<h2>${esc(o.title)}</h2><p class="hint" style="text-align:center;margin:-8px 0 24px">In your playtest: not started</p><div class="path">${o.steps.map((s,i)=>s?`<div class="ln">${pen(s[1],s[0])}<h3>${s[0]}</h3>${text(o,s[1])}<div class="sum">${sentence(o,s[2],'q'+i)}</div></div>`:'<p class="fork">Then it ends one of three ways:</p>').join('')}</div><div class="what">${foot(o,'<button data-toy="Walkthrough">Walkthrough</button>')}</div>`,
+ scene:o=>{const p=o.pages.split(/\n\s*\n/),last=pg>=p.length-1;return `<h2>${esc(o.title)}</h2><div class="ln">${pen('pages','the pages')}${open==='pages'?area(o.pages,'Pages','An empty line starts a new page. Saved when you leave it.'):`<div class="stage"><p>${esc(p[pg])}</p><button class="go" data-pg="${last?0:pg+1}">${last?'Play again':'Continue'}</button></div><div class="dots">${p.map((_,i)=>`<button data-pg="${i}" aria-label="Page ${i+1}" aria-current="${i===pg}"><i></i></button>`).join('')}</div>`}</div>${what(o)}`}};
+const NOW={room:['room','The title, the description, two short lines and the exits are the game. Everything else is editing.'],hob:['hob','The pencil beside Hob opens his fields in the middle of the page.'],loaf:['loaf','Each thing the loaf does is its own line, and all lines weigh the same.'],sword:['sword','One part open: nearly thirty rows to say “hits 60% of the time for 1 to 2 damage”.'],reeve:['talk','Aldous’s conversation today: one line with one answer fills the panel, and it no longer reads like talk.'],wat:['talk','Aldous’s conversation today: one line with one answer fills the panel, and it no longer reads like talk.'],quest:['quest','The same quest today. Its journal, the part the player reads, starts below the bottom of the screen.'],scene:['scene','The same cutscene today: its pages are rows in a form, under a file’s name.']};
+const PARTS=[['Pencil','One in the margin of each line you can change. Always there, always faint.',`<span class="ln">${pen('x','a line',false)}</span> A round brown loaf.`],['Your words','Drawn exactly as the player reads them. Press the pencil and type in place.','A round brown loaf.'],['Name','A dotted name is a thing. Pressing it always opens that thing, on every page.',`<button class="nm" data-go="loaf">loaf</button>`],['Player’s act','Red words are only ever something the player can do or say.','<span class="do" style="margin:0"><button data-toy="Take">Take</button><button data-toy="Eat">Eat</button></span>'],['Sentence','What a thing is or does, in Build’s dim voice. Being edited, each value in it is underlined.','<span class="sum">Restores <button class="v" data-toy="5">5</button> <button class="v" data-toy="movement">movement</button>.</span>'],['Picker','One small tray under the line: a number, some words or a choice. Only one is ever open.','<div class="pick" style="margin:0"><b>Damage type</b><button data-toy="fire">fire</button><button data-toy="physical" aria-pressed="true">physical</button></div>'],['Path','Things that happen in order: a quest, a day, a walkthrough.','<div class="path"><div class="ln" style="margin:0"><h3>Goal met</h3>You have the letter.</div></div>'],['Foot','Always last, always closed: what can be added, and everything rare.','<div class="more" style="margin:0"><button data-toy="Add to it">＋ Add to it</button><button data-toy="Everything else">Everything else</button></div>']];
+const parts=()=>`<div class="parts"><h2 style="text-align:left">Eight parts, and every page is made of them</h2><p>Each is one component in the code. A page can only be built from these, so there is no rulebook to keep in step, and changing a part changes it everywhere.</p><dl>${PARTS.map(([n,d,x])=>`<dt><b>${n}</b>${d}</dt><dd>${x}</dd>`).join('')}</dl></div>`;
+const kind=()=>draws[at]||(D[at].talk?draws.talk:draws.thing);
+function draw(){
+ document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+ const same=at==='wat'?'reeve':at==='loaf'?'sword':at;$('pages').style.display=view==='parts'?'none':'';$('note').style.display=view==='quiet'?'':'none';
+ $('pages').innerHTML=PAGES.map(([k,w])=>`<button data-go="${k}" aria-pressed="${same===k}">${w}</button>`).join('');
+ if(view==='parts'){app.innerHTML=parts();return}
+ if(view==='now'){app.innerHTML=`<figure><figcaption>${NOW[at][1]}</figcaption><div class="scroll"><img src="img/${NOW[at][0]}.jpg" alt="Build today: ${esc(D[at].title)}"></div></figure>`;return}
+ const back=hist.at(-1);
+ app.innerHTML=`<div class="faint"><nav id="top">${back?`<button data-back>‹ ${esc(D[back].title)}</button>`:''}<button class="r" data-toy="Find">Find</button><button data-toy="Map">Map</button><button data-toy="Checks">Checks 4</button></nav><main>${kind()(D[at])}</main></div>`;
+ const f=$('f');if(f){f.focus({preventScroll:true});f.tagName==='INPUT'?f.select():f.setSelectionRange(f.value.length,f.value.length)}}
+const tell=(t,u)=>{clearTimeout(timer);say.replaceChildren(t);if(u){const b=document.createElement('button');b.textContent='Undo';b.dataset.undo='';say.append(b)}say.classList.add('up');timer=setTimeout(()=>say.classList.remove('up'),4000)};
+const put=(o,k,v,name)=>{if(o[k]===v||v==='')return;const old=o[k];undo=()=>{o[k]=old};o[k]=v;tell(`${name} saved.`,true)};
+function save(){const f=$('f');if(!f)return;const o=D[at],x=f.value.trim();
+ if(open[0]==='='){const v=o.v[open.slice(1)];put(v,1,typeof v[1]==='number'?(x===''?v[1]:Math.max(0,Number(x))):x,v[0])}
+ else if(o.ans&&/^[ar]\d$/.test(open))put(o.ans[open[1]],open[0]==='a'?0:1,x,open[0]==='a'?'Answer':'Reply');
+ else put(o,open,x,open==='pages'?'Pages':'Words');if(open==='pages')pg=0}
+const shut=()=>{open=''};
+const go=(to,back)=>{if(!back&&to!==at)hist.push(at);at=to;open=g='';ans=-1;every=false;pg=0;if(view==='parts')view='quiet';scrollTo(0,0)};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.closest('textarea,input,.pick'))return;if($('f')){save();shut();draw()}return}
+ const d=b.dataset;save();
+ if(d.v)view=d.v;else if('back' in d)go(hist.pop(),true);
+ else if(d.go){if(b.closest('#pages'))hist=d.go==='room'?[]:['room'],go(d.go,true);else go(d.go)}
+ else if(d.pen){const p=d.pen;
+  if(p==='hob'){go('hob');g='what'}
+  else if(p==='x');
+  else if(p[0]==='='||p==='add'||p==='all')open=open===p?'':p;
+  else if(p==='what'||/^s\d$/.test(p)){g=g===p?'':p;open=''}
+  else if(/^j\d$/.test(p)){const on=open===p||g&&D.quest.steps[g[1]][1]===p;open=on?'':p;g=on?'':'q'+D.quest.steps.findIndex(s=>s&&s[1]===p)}
+  else{open=open===p?'':p;g=''}}
+ else if(d.set){const v=D[at].v[open.slice(1)];put(v,1,d.set,v[0]);open=''}
+ else if('ans' in d){ans=ans===+d.ans&&!every?-1:+d.ans;every=false;open=g=''}
+ else if('every' in d){every=!every;ans=-1;open=g=''}
+ else if(d.pg)pg=+d.pg;
+ else if('undo' in d){undo?.();undo=null;say.classList.remove('up')}
+ else if(d.toy)tell(`“${d.toy}” is only drawn in this mock-up.`);
+ draw()});
+document.addEventListener('keydown',e=>{if(e.target.id!=='f')return;const many=open==='pages';if(e.key==='Escape'||e.key==='Enter'&&!e.shiftKey&&!many){e.preventDefault();if(e.key==='Enter')save();shut();draw()}});
+draw();
+}</script></body></html>
