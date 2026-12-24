@@ -62,12 +62,21 @@ async function onPages(held: () => boolean, go: () => Promise<unknown>) {
   await run(go);
 }
 
+const pagesOf = (all: string[]) => blocks(all).filter(([first]) => all[first]!.trim() !== '---'); // the end mark is the file's, not the author's
+/** The box of the page that holds the `nth` line still to write of `file`, counted from the end; none until it is drawn. */
+export function unwrittenBox(file: string, nth: number) {
+  const all = source(file)?.bytes.split('\n') ?? [];
+  const at = all.flatMap((l, n) => (unwritten(l) ? [n] : [])).at(-nth);
+  return at === undefined
+    ? undefined
+    : take(file)[pagesOf(all).findIndex(([a, b]) => a <= at && at <= b)];
+}
 /** A `.cut` file's pages; none for no such file, undefined while it is read. */
 export function cutPages(file: string): Page[] | null | undefined {
   const s = source(file);
   if (!s) return s;
   const all = s.bytes.split('\n');
-  const its = blocks(all).filter(([first]) => all[first]!.trim() !== '---'); // the end mark is the file's, not the author's
+  const its = pagesOf(all);
   const said = its.map(([a, b]) => all.slice(a, b + 1).map((l) => l.trim()).join('\n')); // prettier-ignore
   const keys = take(file, s.sha256, said);
   const held = () => strays(file, []).length > 0; // any draft of the file, in a box or in none

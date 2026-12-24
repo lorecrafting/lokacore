@@ -219,3 +219,5 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   shows the capabilities this world's kinds need none of, and `Fewer modules`, which folds them again.
   Rule: [Book UI, the World
   tab](../system/book-ui.md#author-mode-dev-only).
+- `onward.tsx`, `checks.tsx` (loka-hcnlh.184.17): `Write all N, one after another`; the bar's `1 of 6`, `Next`, `Done`, `Stop`. A missing line is named by its field's name and its place in
+  a list, never by a file's path. Rule: [Book UI, Checks](../system/book-ui.md#author-mode-dev-only).

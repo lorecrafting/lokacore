@@ -152,7 +152,7 @@ export const line = (
   top = {},
 ) => {
   const key = id(at, path);
-  const mine = aim.key.startsWith(key.slice(0, -1)) ? aim.key : key; // a refusal at one of its fields is the line's
+  const mine = aim.key.startsWith(`${key.slice(0, -1)},`) ? aim.key : key; // a refusal at one of its fields is the line's
   return (
     <View key={key} {...aiming(mine, { paddingLeft: depth * space.lg, ...top })}>
       <Text style={PROSE}>{said}</Text>

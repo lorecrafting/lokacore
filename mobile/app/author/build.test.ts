@@ -230,7 +230,7 @@ test('sheets stack to four, Back closes the top, and the sheet is modal only ove
     assert.deepEqual(head(), ['E', 'Back to C']);
     assert.equal(dialog().props['aria-label'], 'E', 'the dialog is named by its top sheet');
     const title = nodes(dialog()).find((n) => n.props?.accessibilityRole === 'header');
-    const body = dialog().props.children.at(-1).props.children; // the unexpanded <Sheet>
+    const body = dialog().props.children.at(-2).props.children; // over the foot, the unexpanded <Sheet>
     assert.deepEqual([title.key, body.key], ['e', 'e'], 'title and body keyed by the top sheet');
     Object.assign(globalThis, { document: { activeElement: null } }); // focus moved into the sheet
     back().props.onPress();
@@ -356,9 +356,10 @@ test("Checks lists /todo's files, each line a link to its field in the thing's s
   assert.deepEqual(
     said().map((n) => [n.props.children, !!n.props.onPress]),
     [
+      ['Write all 2, one after another', false],
       ['hen · 2 unwritten', false],
-      ['name', false],
-      ['shop › 1 › sold', false],
+      ['Name', false],
+      ['Words when the player sells 1', false],
     ],
   );
   const placeholders = { 'room.hall.description': 'a:1', 'npc.hen.name': 'b:1' };
@@ -375,7 +376,10 @@ test("Checks lists /todo's files, each line a link to its field in the thing's s
   const row = (key: string) => shown().find((n) => n.key === `todo npcs/hen.json${key}`);
   row('').props.onPress();
   assert.equal(aim.key, '');
+  const box = { dataset: { box: 'npcs/hen.json:["shop",0,"sold"]' }, focus() {} };
+  Object.assign(globalThis, { document: { querySelectorAll: () => [box] } }); // the walk's cursor lands
   row(' shop.0.sold').props.onPress();
+  Object.assign(globalThis, { document: undefined });
   known.open = open;
   assert.deepEqual(opens, ['def:npcs/hen.json', 'def:npcs/hen.json']);
   assert.equal(aim.key, 'npcs/hen.json:["shop",0,"sold"]');

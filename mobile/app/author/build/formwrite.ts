@@ -128,6 +128,7 @@ export const wrote = (key: string) => (
 /** A typed field's focus: the field that had it when the page hid takes it again on the reload. */
 export const focusing = (key: string, onBlur: () => void) => ({
   autoFocus: focused === key,
+  dataSet: { box: key }, // onward.tsx finds it by it
   onFocus: () => void (focused = key),
   onBlur: () => (focused === key && (focused = undefined), onBlur()),
 });
@@ -150,7 +151,8 @@ export const id = (at: At, path: Step[]) => `${at.file}:${JSON.stringify(path)}`
 /** The field a Checks refusal row points at (checks.tsx): outlined, and scrolled to once (form.tsx). */
 export const aim: { key: string; due: boolean } = { key: '', due: false };
 export function aimAt(file: string, path: Step[]) {
-  path.forEach((_, i) => opened.add(id({ file } as At, path.slice(0, i)))); // its folds open
+  for (let i = 0; i < path.length; i++)
+    for (const fold of [[], ['#']]) opened.add(id({ file } as At, [...path.slice(0, i), ...fold])); // its folds open, an hour's too (schedule.tsx)
   Object.assign(aim, { key: id({ file } as At, path), due: true });
 }
 export const unaim = (key: string) =>
