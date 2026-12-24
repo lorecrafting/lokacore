@@ -210,7 +210,7 @@ const UNDER = {
   paddingBottom: space.sm,
 } as const; // mutate-skip: style
 const ROW = { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md } as const;
-const WHOLE = { ...CUT, lineHeight: type.small.lineHeight, paddingBottom: space.sm } as const; // mutate-skip: style
+const WHOLE = { ...CUT, lineHeight: type.small.lineHeight, minHeight: size.touch } as const; // mutate-skip: style
 const BESIDE = { ...ROW, alignItems: 'flex-start', columnGap: space.md } as const; // mutate-skip: layout
 const BOTH = { flex: 1, minWidth: 0 } as const; // mutate-skip: layout
 const ASIDE = {
