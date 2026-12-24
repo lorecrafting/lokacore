@@ -1445,7 +1445,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     fields, each a block indented one step deeper than the field holding it. Open blocks and `Add…`
     lists, typed values not yet written and the field with the cursor come back after the reload a
     write causes (on web, for the browser session).
-  - **A block** shows the field's name, then its value. A root `name` or `title` field is named
+  - **A block** shows the field's name, then its value. Every field of every kind has a plain
+    name, never its schema's ([builder words](../design/builder-words.md); `captions.test.ts` walks the schemas for one
+    without, loka-hcnlh.184.20), but the parts nested in a behaviour's rules, which stay as its file has them; and each fixed choice reads in words; an author's own key stays as they wrote it. A root `name` or `title` field is named
     `Name` (loka-hcnlh.133, audit F4.4). A field that holds fields (an object or a
     list) is folded: its name is a button that opens or closes it, closed at first. A field the
     schema does not require, and every list item, has `Remove`, which deletes it. An optional
@@ -1837,7 +1839,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   every event a rule waits for and every list of steps is drawn as sentences, wherever the form meets one.
   [`say.ts`](../../kernel/ts/play/say.ts) makes them from the patterns in
   [`say_words.ts`](../../kernel/ts/play/say_words.ts); `sentence.tsx` draws them and `sentencepick.tsx` changes them.
-  - **A rule** reads `When`, `Only if`, `Then`, in that order, then `Once`, `Not again for (seconds)`, `After (seconds)`.
+  - **A rule** reads `When`, `Only if`, `Then`, in that order, then `Once`, `Not again for (game seconds)`, `After (game seconds)`.
     `Only if` always stands; with no condition it reads `Always`. A definition that extends another and
     writes no part of its own reads `As in its pattern`.
   - **Words.** A thing is said by its name; one with no name by its key, spaces for `_`. An open filter reads as

@@ -1,6 +1,6 @@
 // An action's, a spell's, a skill's and a status's fields in plain words (docs/design/builder-words.md), and the order
 // their pages show them in; read by captions.ts and form.tsx.
-import { WORLD_FLAT, WORLD_KINDS, WORLD_READS } from './worldcaptions.ts';
+import { WORLD_FLAT, WORLD_READS } from './worldcaptions.ts';
 import type { Obj, Step } from './formwrite.ts';
 import { ANY } from './itemcaptions.ts';
 
@@ -48,8 +48,8 @@ const ACTION: Record<string, string> = {
   'craft.yield': 'Gives',
   'craft.yield.items': 'Items it can give',
   'craft.yield.from': 'Where they come from',
-  duration: 'Takes (seconds of game time)',
-  cooldown: 'Not again for (seconds of game time)',
+  duration: 'Takes (game seconds)',
+  cooldown: 'Not again for (game seconds)',
   priority: 'Place in the list (higher is first)',
   tip: 'Words the first time only',
   command: 'Built-in action it runs',
@@ -85,8 +85,8 @@ const SKILL: Record<string, string> = {
 };
 const STATUS: Record<string, string> = {
   kind: 'Good or bad',
-  duration: 'Lasts (seconds of game time)',
-  tick_every: 'Takes effect every (seconds of game time)',
+  duration: 'Lasts (game seconds)',
+  tick_every: 'Takes effect every (game seconds)',
   resource: 'Pool it changes',
   per_tick: 'Change each time',
   ticks: 'Pools it changes',
@@ -187,8 +187,32 @@ const CHOICE: Record<string, string> = {
   shared_area: 'many players in one place',
   kept: 'stays with them',
   corpse: 'stays on the corpse',
+  true: 'yes',
+  false: 'no',
+  // how a room's actions join those there already (commands/actions.ts `apply`)
+  union: 'added',
+  override: 'added, in place of any alike',
+  replace: 'only these',
+  subtract: 'taken away',
+  intersect: 'only these, of those there',
+  // what a patrol or an escort does; `start` and `complete` say it
+  rejoin: 'take up again',
+  restart: 'start again',
+  continue: 'go on',
+  presentation_only: 'as the game goes on',
+  modal: 'fills the page',
 };
-export const choice = (kind: string | undefined, o: unknown) =>
-  OWN[kind ?? ''] || WORLD_KINDS.includes(kind ?? '')
-    ? (CHOICE[String(o)] ?? String(o).replaceAll('_', ' '))
-    : String(o);
+/** A fact's: whose value it is. */
+const SCOPE: Record<string, string> = { player: 'each player', instance: 'the whole world' };
+/** A choice the engine names and refuses: a fact is a player's or the world's (cartridge_installed.ts `installedStage`). */
+export const offered = (kind: string | undefined, o: unknown) =>
+  kind !== 'facts' || !['party', 'realm'].includes(String(o));
+/** Whether a conversation opens by talking: left out, it takes its turn. */
+const OPENS: Record<string, string> = {
+  true: 'before any other',
+  false: 'only from another conversation',
+};
+export const choice = (kind: string | undefined, o: unknown, field?: Step) => {
+  const own = kind === 'facts' ? SCOPE : kind === 'dialogues' && field === 'entry' ? OPENS : {};
+  return own[String(o)] ?? CHOICE[String(o)] ?? String(o).replaceAll('_', ' ');
+};

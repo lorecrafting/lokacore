@@ -36,7 +36,7 @@ import {
   wrote,
   runs,
 } from './formwrite.ts';
-import { choice, FLAT, READS } from './abilitycaptions.ts';
+import { choice, FLAT, offered, READS } from './abilitycaptions.ts';
 import { asRead, asRule, byUse, caption, singular } from './order.ts';
 import { note } from './note.tsx';
 import { act } from './sheet.tsx';
@@ -261,13 +261,11 @@ function array(at: At, path: Step[], items: Obj, value: unknown, keyed?: true) {
 }
 
 /** An enum's or a boolean's options, the present one selected. */
-const picks = (at: At, path: Step[], options: unknown[], value: unknown) => (
-  <View key={`picks ${id(at, path)}`} style={row}>
-    {options.map((o) =>
-      act(choice(at.kind, o), () => set(at, path, o), undefined, String(o), o === value),
-    )}
-  </View>
-);
+const picks = (at: At, path: Step[], options: unknown[], value: unknown) => {
+  const pick = (o: unknown) => act(choice(at.kind, o, path.at(-1)), () => set(at, path, o), undefined, String(o), o === value); // prettier-ignore
+  const all = options.filter((o) => o === value || offered(at.kind, o));
+  return <View key={`picks ${id(at, path)}`} style={row}>{all.map(pick)}</View>; // prettier-ignore
+};
 
 /** Where typed words are written: a text key's in text.json, under the key; anything else at its own path. */
 const written = (

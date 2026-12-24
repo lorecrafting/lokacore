@@ -8,7 +8,7 @@ import { go, onPage, unsaved, type Hooks } from './field.tsx';
 import { ownCaption } from './captions.ts';
 import { aim, aimAt, id, unaim, type At, type Step } from './formwrite.ts';
 import { onward, pathOf, sheetOf, type Todo } from './onward.tsx';
-import { caption, TALK } from './order.ts';
+import { caption } from './order.ts';
 import { discard, putBack } from './linedraft.ts';
 import { fileName, lineName, stem } from './refs.ts';
 import { known } from './known.ts';
@@ -157,21 +157,26 @@ function linesIn(file: string, ats: string[]) {
     short.indexOf(s) === short.lastIndexOf(s) ? s : nameIn(area, file, paths[i]!, true),
   );
 }
+/** A part of a sentence (sentence.tsx), which has no name of its own on the page: a step's words, a service's. */
+function inSentence(own: Step[], i: number) {
+  if (own[i] === 'steps') return 'Then';
+  if (own[i] === 'benefit') return 'What it gives';
+  return own[i] === 'text' && ['steps', 'benefit'].some((k) => own.includes(k))
+    ? 'Words'
+    : undefined;
+}
 function nameIn(area: boolean, file: string, path: Step[], whole = false) {
   const [kind, own] = area ? [String(path[0]), path.slice(2)] : [file.split('/').at(-2) ?? stem(file), path]; // prettier-ignore
   const places = own.filter((s) => typeof s === 'number').map((n) => n + 1);
   const name = ownCaption(kind, own) ?? (own.length === 1 ? caption(own) : undefined);
+  // under a key of the author's, or an exit's way: the line says whose it is
+  const theirs = own.some((s, i) => own[0] === 'exits' || (typeof s === 'string' && !ownCaption(kind, own.slice(0, i + 1)))); // prettier-ignore
   const part = (s: Step, i: number) =>
     typeof s === 'number'
       ? s + 1
-      : (ownCaption(kind, own.slice(0, i + 1)) ?? ((kind === 'dialogues' && TALK[s]) || s));
-  const said =
-    name && !whole
-      ? [name, ...places].join(' ')
-      : own
-          .map(part)
-          .slice(own[0] === 'world' ? 1 : 0)
-          .join(' › '); // `world` is the page itself
+      : (ownCaption(kind, own.slice(0, i + 1)) ?? inSentence(own, i) ?? s);
+  const from = own[0] === 'world' ? 1 : 0; // `world` is the page itself
+  const said = name && !whole && !theirs ? [name, ...places].join(' ') : own.map(part).slice(from).join(' › '); // prettier-ignore
   return area ? `${String(path[1]).replaceAll('_', ' ')} › ${said}` : said;
 }
 /** A file's thing with its count of lines still to write, then those lines, each opening the box it is written in

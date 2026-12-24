@@ -7,7 +7,6 @@ import { LIST, SETTINGS, struck } from './settingscaptions.ts';
 const POOL: Record<string, string> = {
   minimum: 'Lowest',
   maximum: 'Highest',
-  name: 'Name',
   start: 'Starts at',
   gain: 'Regains each time',
   gain_every: 'Time between (game seconds)',
@@ -71,13 +70,6 @@ const OWN: Record<string, Record<string, string>> = {
     tags: 'Tags',
   },
 };
-
-/** An answer's that has someone follow the player or walk a patrol: its own fields, which an answer has too. */
-const LEAD: Record<string, string> = { npc: 'Who', quest: 'For quest', transition: 'What it does' };
-export const talkCaption = (path: Step[]) =>
-  path.length === 4 && ['escort', 'patrol'].includes(String(path[2]))
-    ? LEAD[String(path[3])]
-    : undefined;
 
 /** One of a list, by what it says; `named` a kind's thing by its key. */
 function entry(at: string, value: unknown, named: (kind: string, v: unknown) => string) {

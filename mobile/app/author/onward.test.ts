@@ -41,8 +41,10 @@ const FELL = {
   words: 2,
   placeholders: ['name', 'outcomes.success.narration.actor', 'outcomes.failure.narration.actor'],
 };
-const CART = { file: 'cartridge.json', words: 9, placeholders: ['title', 'world.levelling.level_up', 'world.combat.narration.player_hit'] }; // prettier-ignore
-const POOLS = { file: 'resources.json', words: 9, placeholders: ['resources.hp.name', 'resources.mv.name'] }; // prettier-ignore
+const HALL = { file: 'rooms/hall.json', words: 9, placeholders: ['details.altar.description', 'exits.north.climb.fell'] }; // prettier-ignore
+const BELL = { file: 'reactions/bell.json', words: 9, placeholders: ['steps.0.text'] };
+const BATH = { file: 'services/bath.json', words: 9, placeholders: ['benefit.text'] };
+const CART = { file: 'cartridge.json', words: 9, placeholders: ['title', 'world.levelling.level_up', 'world.combat.narration.player_hit', 'world.identity.name'] }; // prettier-ignore
 const opens: string[] = [];
 beforeEach(() => {
   stored.clear();
@@ -194,7 +196,7 @@ test('a refused line stays open, and a double tap goes on once', async () => {
 
 // Breaks: `Write all` starting nothing, the bar missing under the line's own sheet or standing under another, a page
 // reloaded before the box was drawn never putting the cursor in it, or the box not marked for the walk to find; a
-// conversation's line named by the schema's words, an area's one file's line without whose it is, or two lines alike.
+// conversation's line named by the schema's words, an area's one file's line without whose it is, two lines alike, or a room's altar's line as the room's own.
 test('Checks starts at the first line, its sheet has the bar, and a reload puts the cursor in it', async () => {
   const { BUILD } = await import('./build/build.ts');
   const getItem = (k: string) => (k === BUILD ? '{"on":true}' : null);
@@ -208,7 +210,7 @@ test('Checks starts at the first line, its sheet has the bar, and a reload puts 
     redraw() {},
     api: async (path: string): Promise<[number, unknown]> => [
       200,
-      path === '/todo' ? [HEN, NELL, FEN, FELL, CART, POOLS, TEXT] : { map: [] },
+      path === '/todo' ? [HEN, NELL, FEN, FELL, HALL, BELL, BATH, CART, TEXT] : { map: [] },
     ],
   };
   install(hooks);
@@ -222,10 +224,21 @@ test('Checks starts at the first line, its sheet has the bar, and a reload puts 
   assert.equal(row('dialogues/nell.json choices.leave.label'), 'Answers › leave › Words');
   assert.equal(row('dialogues/nell.json choices.leave.narration'), 'Answers › leave › Reply');
   assert.equal(row('areas/fen.json items.old_cup.description'), 'old cup › Description');
+  assert.equal(row('rooms/hall.json details.altar.description'), 'Details › altar › Description');
+  assert.equal(
+    row('rooms/hall.json exits.north.climb.fell'),
+    'Exits › North › A climb › Words as they fall',
+  );
+  assert.equal(row('reactions/bell.json steps.0.text'), 'Then › 1 › Words');
+  assert.equal(row('services/bath.json benefit.text'), 'What it gives › Words');
   assert.equal(row('actions/fell.json name'), 'Name');
-  const named = (f: typeof CART) => f.placeholders.map((p) => row(`${f.file} ${p}`));
-  assert.deepEqual(named(CART), ['Name', 'Words as they reach a level', 'The player hits']);
-  assert.deepEqual(named(POOLS), ['Pools › hp › Name', 'Pools › mv › Name']);
+  const cart = CART.placeholders.map((p) => row(`cartridge.json ${p}`));
+  assert.deepEqual(cart, [
+    'Name',
+    'Words as they reach a level',
+    'The player hits',
+    "The player's name › Name",
+  ]);
   const fails = row('actions/fell.json outcomes.failure.narration.actor');
   assert.equal(fails, 'What happens › When the test fails › Words › What the player reads');
   const all = rows.find((n) => n.key === 'onward');
