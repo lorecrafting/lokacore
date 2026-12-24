@@ -1,6 +1,6 @@
 # loka-hcnlh.184.12: a cutscene's pages on its own sheet, independent review
 
-- PR #947, branch `builder/cutscene-12`, first reviewed at `eae42df105038a10ab839e1514dea8167923ce47`, re-checked at `29eaf48fb2eba7a6b56fd70df0f23d4f58385dfa`.
+- PR #947, branch `builder/cutscene-12`, first reviewed at `eae42df105038a10ab839e1514dea8167923ce47`, re-checked at `29eaf48fb2eba7a6b56fd70df0f23d4f58385dfa` and `6804777356c2c8fec39eabcf9025da3b18150512`.
 - Governing: [build-open-page.md](../design/build-open-page.md) (Cutscene), [builder-words.md](../design/builder-words.md), [book-ui.md](../system/book-ui.md) (A cutscene's own sheet).
 - CI at the first head: `ci`, `book-e2e` and `graph-diff` green; at the re-check's, `graph-diff` green, `ci` and `book-e2e` still running when asked.
 
@@ -60,3 +60,19 @@ Verdict at `29eaf48fb`: **CHANGES REQUIRED** (R1; R2 with it)
 
 - **R1** a draft moves to its page's new words only when it was typed over the old ones. **R2** the reload tests read the kept keys, and one test each covers a page emptied, set in, split and written again. **R4** the key's lines are trimmed as the file's are. The five breaks were each shown red.
 - **R3** left: it needs a second editor between a write and its redraw.
+
+## Re-check at `680477735` (that one commit)
+
+- **R1 fixed** (`mobile/app/author/build/cutdrafts.tsx:41`): a draft is taken to its page's new words only if typed over the old ones. The case reported is now a test.
+- **R2 fixed.** The reload tests read the kept keys before the redraw, and the two untested branches have a test each.
+- **R4 fixed** (`mobile/app/author/build/cutdrafts.tsx:35`): a page set in keeps what is typed on in its box.
+- **R3 and N1 left** (nits), agreed: R3 needs a second editor between a write and its redraw; N1 is older than this PR.
+- Nothing new found.
+
+Evidence: `cutscene_pages` 23 of 23. Five breaks planted from green, one at a time, each put back, each turning one test red: the `d.words === over` check gone, `hiding` doing nothing, `!more` gone, an emptied page not `~`, the lines not trimmed. CI when asked: `graph-diff` green, `ci` and `book-e2e` still running.
+
+Not checked: the real web reload in a browser (the PM's own check), R1's two other ways in run again at this commit (they came right with the same fix tried at the last re-check), the other suites, `cartridges/prologue` (unread by rule).
+
+Verdict at `680477735`: **APPROVE WITH NOTES** (R3 and N1 stay as nits)
+
+Author's check of the real web reload, in Chrome on the sample world, after the reviewer's last planted break was put back: `Two` typed in page 2 while page 1 saved; page 1 split in two and page 3 typed in as the page reloaded; then `Add a page`. The file read `One.`, `One b.`, `Two!`, `Three`, `~`, and the cursor stayed in its page.
