@@ -1445,7 +1445,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     fields, each a block indented one step deeper than the field holding it. Open blocks and `Add…`
     lists, typed values not yet written and the field with the cursor come back after the reload a
     write causes (on web, for the browser session).
-  - **A block** shows the field's name, then its value. A root `name` or `title` field is named
+  - **A block** shows the field's name, then its value. Every field of every kind has a plain
+    name, never its schema's ([builder words](../design/builder-words.md); `captions.test.ts` walks the schemas for one
+    without, loka-hcnlh.184.20), and each fixed choice reads in words; an author's own key stays as they wrote it. A root `name` or `title` field is named
     `Name` (loka-hcnlh.133, audit F4.4). A field that holds fields (an object or a
     list) is folded: its name is a button that opens or closes it, closed at first. A field the
     schema does not require, and every list item, has `Remove`, which deletes it. An optional
