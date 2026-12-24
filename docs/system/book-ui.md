@@ -1837,7 +1837,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   every event a rule waits for and every list of steps is drawn as sentences, wherever the form meets one.
   [`say.ts`](../../kernel/ts/play/say.ts) makes them from the patterns in
   [`say_words.ts`](../../kernel/ts/play/say_words.ts); `sentence.tsx` draws them and `sentencepick.tsx` changes them.
-  - **A rule** reads `When`, `Only if`, `Then`, in that order, then `Once`, `Not again for (seconds)`, `After (seconds)`.
+  - **A rule** reads `When`, `Only if`, `Then`, in that order, then `Once`, `Not again for (game seconds)`, `After (game seconds)`.
     `Only if` always stands; with no condition it reads `Always`. A definition that extends another and
     writes no part of its own reads `As in its pattern`.
   - **Words.** A thing is said by its name; one with no name by its key, spaces for `_`. An open filter reads as

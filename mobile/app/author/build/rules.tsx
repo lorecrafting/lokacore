@@ -39,19 +39,25 @@ export const WORDS = {
     opposed: 'Against someone',
     track: 'Finding a trail',
   } as Record<string, string>,
+  value: { bool: 'Yes or no', enum: 'One of some words', int: 'A number' } as Record<
+    string,
+    string
+  >,
   lasts: { integer: 'A time', string: 'Until cured' } as Record<string, string>,
   // an hour of a schedule, and a case of one, by its branch's title or the definition it names
   hour: { 'room key': 'Goes to', walk: 'Walks to', cases: 'It depends' } as Record<string, string>,
   case: ['A room', 'A room, with more'],
 };
 /** The branch's name where its tag has one in words: an item's location, a quest's goal and its offer's target. */
-function tagName(at: At, path: Step[], b: Obj) {
+export function tagName(at: At, path: Step[], b: Obj) {
   const p = b.properties as Record<string, { const?: string } | undefined> | undefined;
   const own = path.slice(at.entry ?? 0);
   const [last, tag] = [String(path.at(-1)), p?.kind?.const ?? ''];
   if (at.kind === 'statuses' && own[0] === 'duration') return WORDS.lasts[String(b.type)];
-  if (at.kind === 'actions' && own.length === 1 && ['target', 'check'].includes(last))
+  const tested = at.kind === 'dialogues' && own.length === 3 && last === 'check'; // an answer's
+  if (tested || (at.kind === 'actions' && own.length === 1 && ['target', 'check'].includes(last)))
     return WORDS[last === 'check' ? 'check' : 'act'][tag];
+  if (at.kind === 'facts' && last === 'value_type') return WORDS.value[p?.type?.const ?? ''];
   const target = at.kind === 'quests' && last === 'target' && tag;
   if (at.kind === 'npcs' && own[0] === 'daily_schedule')
     return own.length === 2 ? WORDS.hour[String(b.title)] : WORDS.case[b.$ref ? 0 : 1];

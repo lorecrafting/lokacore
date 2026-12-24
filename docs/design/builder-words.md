@@ -225,3 +225,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   every field of the settings, of pools and attributes, and of a liquid, a bleed, a transport and a building (`Game seconds in a real second`, `Most the player can carry (grams)`,
   `Room they wake in`, `Free while their corpse is in`, `Status that mending cures`). A time says its unit. An answer that leads someone: `Who`, `For quest`, `What it does`. Never
   `cartridge`, `real_elapsed`, `derived`, `levelling`, `units_per_hour` or `bell_cue` to the author. Rule: [Book UI, World settings](../system/book-ui.md#author-mode-dev-only).
+- `thingcaptions.ts`, `abilitycaptions.ts` `choice`, `rules.tsx` (loka-hcnlh.184.20): a plain name for every field left: an exit's (`Leads to`, `Who can go through`, `Item needed to
+  climb`), a thing in a room's (`Can be read`, `Things are gathered here`), a person's, an answer's, a door's, a service's, a restock's, a fact's (`Whose it is`, `Kind of value`), a
+  topic's, an emote's and a behaviour's; and each fixed choice in words (`added`, `only these`, `each player`, `yes`). Game time is always `(game seconds)`. `captions.test.ts` walks
+  the schemas and fails for a field with no name, so an engine change that adds one names it here. Rule: [Book UI, the generic sheet](../system/book-ui.md#author-mode-dev-only).

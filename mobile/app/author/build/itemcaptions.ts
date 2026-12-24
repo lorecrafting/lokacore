@@ -100,13 +100,14 @@ export const ITEM: Record<string, string> = {
 };
 /** Inside a list or a part of any of them: what the same field is called wherever it stands. */
 export const ANY: [RegExp, string][] = [
+  [/^name$/, 'Name'],
   [/\.when$/, 'Only if'],
   [/(^|\.)ambient\.lines$/, 'Lines'],
   [/(^|\.)ambient\.every$/, 'Every (game seconds)'],
   [/(^|\.)ambient\.chance$/, 'Chance (%)'],
-  [/\.words\.bare$/, 'Name alone'],
-  [/\.words\.article$/, 'Before it'],
-  [/\.words\.plural$/, 'Several'],
+  [/(^|\.)words\.bare$/, 'Name alone'],
+  [/(^|\.)words\.article$/, 'Before it'],
+  [/(^|\.)words\.plural$/, 'Several'],
   [/(^|\.)behaviours\.behaviour$/, 'Behaviour'],
   [/(^|\.)behaviours\.with$/, 'Its values'],
   [/(^|\.)cues\.sense$/, 'Sense'],
@@ -117,6 +118,7 @@ export const ANY: [RegExp, string][] = [
 export const HELD: Record<string, string> = { immune: 'status', 'edible.cures': 'status' };
 /** A cutscene's, the same way. */
 export const SCENE: Record<string, string> = {
+  control: 'Kind of cutscene',
   name: 'Name',
   description: 'Description',
   treatment: 'Look',

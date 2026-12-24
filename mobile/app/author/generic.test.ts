@@ -292,7 +292,7 @@ test('each gesture writes the exact value at the exact path', async () => {
   sent();
   const tick = within(s, ['tick_every']);
   assert.ok(
-    tick.some((x) => words(x) === 'Takes effect every (seconds of game time)' && !x.props?.onPress),
+    tick.some((x) => words(x) === 'Takes effect every (game seconds)' && !x.props?.onPress),
   ); // its name
   assert.ok(tick.some((x) => x.props?.accessibilityLabel === 'tick_every')); // its input
   assert.ok(within(s, ['duration']).some((x) => words(x) === 'Until cured')); // a required constant, said once

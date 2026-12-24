@@ -1,4 +1,4 @@
-// The world's settings in parts (settings.tsx) and the plain names of its kinds (worldcaptions.ts), slice 19.
+// The world's settings in parts (settings.tsx), slice 19.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -6,7 +6,6 @@ import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also re
 
 Object.assign(globalThis, { localStorage: { getItem: () => null, setItem() {} } });
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
-const { ownCaption } = await import('./build/captions.ts');
 const { aimAt, opened } = await import('./build/formwrite.ts');
 const { known } = await import('./build/known.ts');
 const { story } = await import('./build/room.tsx');
@@ -20,48 +19,6 @@ const defs = read('schemas/source/defs.schema.json').$defs;
 const settle = () => new Promise((r) => setTimeout(r, 2));
 
 type Node = Record<string, any>;
-// what a field holds that has a page or a sentence of its own, or is one typed value
-const WHOLE = ['DefinitionRef', 'Policy', 'TextKey', 'partial.Policy'];
-/** Every field of schema node `s`, by its path; a map's under `k`, a list's under 0. */
-function fields(s: Node, path: (string | number)[] = []): (string | number)[][] {
-  const ref = s.$ref?.split('/').at(-1);
-  if (WHOLE.includes(ref) || path.length > 9) return [];
-  if (ref) return fields(defs[ref], path);
-  const at = (k: string | number, v: Node) => [[...path, k], ...fields(v, [...path, k])];
-  return [
-    ...Object.entries((s.properties ?? {}) as Node).flatMap(([k, v]) => at(k, v)),
-    ...(typeof s.additionalProperties === 'object' ? fields(s.additionalProperties, [...path, 'k']) : []), // prettier-ignore
-    ...(s.items ? fields(s.items, [...path, 0]) : []),
-    ...['oneOf', 'anyOf', 'allOf', 'then', 'else'].flatMap((k) =>
-      [s[k] ?? []].flat().flatMap((v: Node) => fields(v, path)),
-    ),
-  ];
-}
-// Breaks: a field an engine change adds, or one missed here, shown under its schema name.
-const KINDS = ['cartridge', 'resources', 'attributes', 'liquids', 'bleeds', 'transports', 'structures']; // prettier-ignore
-for (const kind of KINDS)
-  test(`every field of ${kind} has a plain name`, () => {
-    const all = fields(defs[`source.${kind}`]);
-    assert.ok(all.length > 0);
-    const engine = ['abstract', 'extends', 'with', 'key', 'cartridge_id', 'cartridge_version', 'kind', 'prose']; // prettier-ignore
-    const bare = all.filter(
-      (p) => !engine.includes(String(p.at(-1))) && !ownCaption(kind, p, undefined),
-    );
-    assert.deepEqual(bare.map((p) => p.join('.')), []); // prettier-ignore
-  });
-
-// Breaks: an answer that has them follow or walk a patrol naming its quest `Settles a quest`, as an answer's own field is.
-test('an answer that leads names who, the quest and what happens', () => {
-  for (const lead of ['escort', 'patrol'])
-    assert.deepEqual(
-      ['npc', 'quest', 'transition'].map((f) =>
-        ownCaption('dialogues', ['choices', 'go', lead, f]),
-      ),
-      ['Who', 'For quest', 'What it does'],
-    );
-  assert.equal(ownCaption('dialogues', ['choices', 'go', 'quest']), undefined);
-});
-
 let cart: Node;
 const posts: Node[] = [];
 async function api(path: string, sent?: any): Promise<[number, any]> {
