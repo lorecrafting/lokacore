@@ -38,6 +38,7 @@ import { spawnBlocks } from './spawn.tsx'; // a cycle: read at render time only
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
 import { sheets } from './sheet.tsx';
 import { referrers } from './thing.tsx';
+import { settings } from './settings.tsx';
 import { refs, world } from './world.tsx';
 
 type Got = { doc: unknown; was: string; kind: string; defs: Defs; root: Record<string, unknown> };
@@ -81,7 +82,7 @@ function mechanics(kind: string, doc: Record<string, unknown>, defs: Defs): Mech
   const c = cart;
   const menu = addable(kind, REGISTRY, doc, []).filter((f) => f !== 'abstract'); // a Fields pick (audit F4.7)
   // an action is offered only its own definition's fields (action.ts `menuOf`; a command action its own)
-  const def = Object.hasOwn(doc, 'command') ? COMMAND : undefined;
+  const def = Object.hasOwn(doc, 'command') ? 'source.ActionDefinition' : undefined;
   const own = kind === 'actions' ? menuOf(menu, defs as never, def) : menu;
   const { allowed, blocked } = cardMenuWith(kind, own, c.doc, doc);
   const on = (f: string) => turnOn(kind, f, c.doc, doc);
@@ -101,8 +102,6 @@ function mechanics(kind: string, doc: Record<string, unknown>, defs: Defs): Mech
     })),
   };
 }
-
-const COMMAND = 'source.ActionDefinition'; // a command action's own definition
 
 type Row = { book?: { edit?: string } };
 /** The root fields a block draws instead of the form: the registry row's Book edit file. */
@@ -294,6 +293,7 @@ function body(file: string) {
   const key = file.replace(/^.*\//, '').replace(/\.\w+$/, '');
   const drop = !rootFile(file) && foot(key, file, `def:${file}`, referrers(file));
   const rules = afterFields(at, doc, refOf(file, known.files));
+  if (g.kind === 'cartridge') return [refusal(), settings(at, g.root, doc, (f) => load(f)?.doc)];
   return [refusal(), scene || [field(at, [], rootOf(g), g.doc), rules], drop];
 }
 

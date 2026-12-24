@@ -1,5 +1,6 @@
 // An action's, a spell's, a skill's and a status's fields in plain words (docs/design/builder-words.md), and the order
 // their pages show them in; read by captions.ts and form.tsx.
+import { WORLD_FLAT, WORLD_READS } from './worldcaptions.ts';
 import type { Obj, Step } from './formwrite.ts';
 import { ANY } from './itemcaptions.ts';
 
@@ -47,8 +48,8 @@ const ACTION: Record<string, string> = {
   'craft.yield': 'Gives',
   'craft.yield.items': 'Items it can give',
   'craft.yield.from': 'Where they come from',
-  duration: 'Takes (seconds of game time)',
-  cooldown: 'Not again for (seconds of game time)',
+  duration: 'Takes (game seconds)',
+  cooldown: 'Not again for (game seconds)',
   priority: 'Place in the list (higher is first)',
   tip: 'Words the first time only',
   command: 'Built-in action it runs',
@@ -84,8 +85,8 @@ const SKILL: Record<string, string> = {
 };
 const STATUS: Record<string, string> = {
   kind: 'Good or bad',
-  duration: 'Lasts (seconds of game time)',
-  tick_every: 'Takes effect every (seconds of game time)',
+  duration: 'Lasts (game seconds)',
+  tick_every: 'Takes effect every (game seconds)',
   resource: 'Pool it changes',
   per_tick: 'Change each time',
   ticks: 'Pools it changes',
@@ -162,11 +163,13 @@ export const READS: Record<string, string> = {
   skills: 'name profession requirement prerequisite hidden learned qualification growth ranks',
   statuses: 'name kind duration tick_every resource per_tick ticks modifies resistances blocks allows fear movement perception concealment pierced_by narration cues', // prettier-ignore
   populations: 'npc home area cap day_target night_target night_start night_end replacement_delay wander_interval', // prettier-ignore
+  ...WORLD_READS,
 };
 /** What stands open on its page, not folded: what it does and says. */
 export const FLAT: Record<string, string[]> = {
   actions: ['outcomes', 'outcomes.success', 'outcomes.success.narration', 'target.aimed'],
   statuses: ['narration'],
+  ...WORLD_FLAT,
 };
 /** A choice's words, by the engine's; its underscores read as spaces where it has none. */
 const CHOICE: Record<string, string> = {
@@ -177,6 +180,39 @@ const CHOICE: Record<string, string> = {
   room_occupants: 'people here',
   room_contents: 'items here',
   inventory: 'items they carry',
+  real_elapsed: 'follows the real clock',
+  offline_private: 'one player, offline',
+  online_private: 'one player, online',
+  party: 'a few players together',
+  shared_area: 'many players in one place',
+  kept: 'stays with them',
+  corpse: 'stays on the corpse',
+  true: 'yes',
+  false: 'no',
+  // how a room's actions join those there already (commands/actions.ts `apply`)
+  union: 'added',
+  override: 'added, in place of any alike',
+  replace: 'only these',
+  subtract: 'taken away',
+  intersect: 'only these, of those there',
+  // what a patrol or an escort does; `start` and `complete` say it
+  rejoin: 'take up again',
+  restart: 'start again',
+  continue: 'go on',
+  presentation_only: 'as the game goes on',
+  modal: 'fills the page',
 };
-export const choice = (kind: string | undefined, o: unknown) =>
-  OWN[kind ?? ''] ? (CHOICE[String(o)] ?? String(o).replaceAll('_', ' ')) : String(o);
+/** A fact's: whose value it is. */
+const SCOPE: Record<string, string> = { player: 'each player', instance: 'the whole world' };
+/** A choice the engine names and refuses: a fact is a player's or the world's (cartridge_installed.ts `installedStage`). */
+export const offered = (kind: string | undefined, o: unknown) =>
+  kind !== 'facts' || !['party', 'realm'].includes(String(o));
+/** Whether a conversation opens by talking: left out, it takes its turn. */
+const OPENS: Record<string, string> = {
+  true: 'before any other',
+  false: 'only from another conversation',
+};
+export const choice = (kind: string | undefined, o: unknown, field?: Step) => {
+  const own = kind === 'facts' ? SCOPE : kind === 'dialogues' && field === 'entry' ? OPENS : {};
+  return own[String(o)] ?? CHOICE[String(o)] ?? String(o).replaceAll('_', ' ');
+};

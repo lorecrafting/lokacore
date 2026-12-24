@@ -15,6 +15,7 @@ const { hear } = await import('./build/Build.tsx'); // the app's registration of
 const { WORDS } = await import('./build/form.tsx');
 const { WORDS: WORLD, matches, refs } = await import('./build/world.tsx');
 const { refused, run } = await import('./build/roomedit.tsx');
+const { partOf, show } = await import('./build/settings.tsx');
 const { BUSY } = await import('./build/formwrite.ts');
 
 const root = new URL('../../../', import.meta.url);
@@ -112,8 +113,9 @@ async function opened(id: string) {
 }
 /** The cartridge sheet with world.movement.cost unfolded. */
 async function cartridge() {
+  show('Movement');
   const s = await opened('def:cartridge.json');
-  for (const path of [['world'], ['world', 'movement'], ['world', 'movement', 'cost']])
+  for (const path of [['world', 'movement', 'cost']])
     if (
       s.find(`fold cartridge.json:${JSON.stringify(path)}`)?.props.accessibilityState?.expanded ===
       false
@@ -207,7 +209,7 @@ test('Turn on commerce: one op at requires.capabilities.commerce, then npcs.shop
       .shown()
       .filter((x) => /\.json$/.test(String(x.key)) && x.props?.onPress)
       .map(words),
-    ['World settings', 'Facts', 'Pools'], // the root files that read, in order
+    ['Facts', 'Pools'], // the root files that read, in order; the settings are their parts
   );
   sent();
   await c.press('on commerce');
@@ -398,6 +400,7 @@ test('matches: the equal key, then those starting with the text, then those cont
 
 /** Story nodes `n` (with files and bundles) read again; the sheet of `file`, its field `label`. */
 async function compiled(n: typeof storyNodes, file: string, label: string) {
+  if (file === 'cartridge.json') show(partOf([label]));
   storyNodes = n;
   story(
     api,

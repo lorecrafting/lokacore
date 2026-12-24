@@ -73,7 +73,7 @@ function hint(b: any) {
 test("Add…'s Mechanics options show their field's description", async () => {
   for (const [file, f, def, name] of [
     ['items/lute.json', 'edible', 'source.ItemDefinition', 'Food'],
-    ['rooms/top.json', 'sanctuary', 'source.RoomDefinition', 'sanctuary'],
+    ['rooms/top.json', 'sanctuary', 'source.RoomDefinition', 'No fighting'],
   ]) {
     const s = await opened(file, { name: 'x' });
     assert.equal(at(s, `mechanic ${f} `), undefined); // the menu opens closed

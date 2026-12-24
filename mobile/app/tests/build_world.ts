@@ -240,8 +240,7 @@ test('a resource is made and its numbers set', CASE, async () => {
     'the resource',
   );
   await project('World', 'resource_1'); // kept in the pools' one file
-  await sheet(p).getByRole('heading', { name: 'resources', exact: true }).waitFor(); // a World file: its key
-  await sheet(p).getByRole('button', { name: 'resources', exact: true }).click();
+  await sheet(p).getByRole('heading', { name: 'Pools', exact: true }).waitFor(); // a World file, its list open
   await sheet(p).getByRole('button', { name: 'resource_1', exact: true }).click();
   const start = sheet(p).getByRole('textbox', { name: 'start' });
   await start.fill('5');

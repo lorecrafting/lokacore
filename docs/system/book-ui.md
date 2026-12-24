@@ -1347,9 +1347,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       With a story but no parts (no outline file, or none in it), it shows that plain line under
       `Add part` (placeholder words), which writes the first part. A sheet opened
       from it with no story says Nothing here.
-  - **World (6.1a-b).** Project's `World` group: a row of the world's root files that were read, in
-    the order `cartridge.json`, `facts.json`, `resources.json`, `attributes.json`, `text.json`; a
-    file absent or not yet read is not listed. They are named `World settings`, `Facts`, `Pools`, `Attributes`
+  - **World (6.1a-b).** Project's `World` group: a row of the parts of the world's settings (below), then one of its other root files that were read, in
+    the order `facts.json`, `resources.json`, `attributes.json`, `text.json`; a
+    file absent or not yet read is not listed. They are named `Facts`, `Pools`, `Attributes`
     and `Text`. A file opens its `def:<file>` sheet on top (on the
     generic sheet; `text.json` has no block). The populations, transports and barriers (6.1b) stand in `People` and `Places`; each one's sheet is drawn with the World block. Once `cartridge.json` is read, a row of
     `Turn on <key>`, one per capability in the registry the cartridge lacks but `dev` (the host's own tooling, never an author's; loka-hcnlh.65) and those the kernel has no rules for yet (it would refuse the whole world), in registry order,
@@ -1446,7 +1446,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     fields, each a block indented one step deeper than the field holding it. Open blocks and `Add…`
     lists, typed values not yet written and the field with the cursor come back after the reload a
     write causes (on web, for the browser session).
-  - **A block** shows the field's name, then its value. A root `name` or `title` field is named
+  - **A block** shows the field's name, then its value. Every field of every kind has a plain
+    name, never its schema's ([builder words](../design/builder-words.md); `captions.test.ts` walks the schemas for one
+    without, loka-hcnlh.184.20), but the parts nested in a behaviour's rules, which stay as its file has them; and each fixed choice reads in words; an author's own key stays as they wrote it. A root `name` or `title` field is named
     `Name` (loka-hcnlh.133, audit F4.4). A field that holds fields (an object or a
     list) is folded: its name is a button that opens or closes it, closed at first. A field the
     schema does not require, and every list item, has `Remove`, which deletes it. An optional
@@ -1815,6 +1817,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     presentation only, as picks: a switch writes the whole new branch), its raw `steps` and, when `Plays when` does not own all of it, its raw `on`. A Checks row aimed at one of these
     opens Advanced. A pattern (abstract), or one that extends another, is the same page; one with no pages of its own says they are in the cutscene it extends
     and offers no first page, which would replace them all: its raw `steps` under Advanced can. One kept in its area's one file (`areas/<a>.json`) is still the plain form.
+  - **World settings** (`settings.tsx`, `worldcaptions.ts`; loka-hcnlh.184.19). `cartridge.json`'s page: a row of its parts, the current one marked, then that part's
+    fields alone: `The game` (its name, where it starts, chapters, what it needs, and any field no other part has), `Time and weather`, `Stats` (with links to `Pools` and
+    `Attributes`), `Combat and death`, `Levels`, `Movement`. A Checks row's field shows its part. The first field added to `world` makes it, the last removed takes it away. Every field of
+    the settings, of a pool, an attribute, a liquid, a bleed, a transport and a structure has a plain name (`settings.test.ts` walks the schema for one without).
   - **A spell's, a skill's and a status's page, and an action's** (`ability.tsx`, `abilitycaptions.ts`; slice 13). The form, its fields named in plain words, in the
     order they are made, with what an action does and a status's messages open; words kept under a text key are shown and written there. A spell (an action cast
     by its word) is a kind of its own in Project; its `New spell` takes the word, letters alone, and makes the action with the fact that says it is learned. Under the
@@ -1834,7 +1840,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   every event a rule waits for and every list of steps is drawn as sentences, wherever the form meets one.
   [`say.ts`](../../kernel/ts/play/say.ts) makes them from the patterns in
   [`say_words.ts`](../../kernel/ts/play/say_words.ts); `sentence.tsx` draws them and `sentencepick.tsx` changes them.
-  - **A rule** reads `When`, `Only if`, `Then`, in that order, then `Once`, `Not again for (seconds)`, `After (seconds)`.
+  - **A rule** reads `When`, `Only if`, `Then`, in that order, then `Once`, `Not again for (game seconds)`, `After (game seconds)`.
     `Only if` always stands; with no condition it reads `Always`. A definition that extends another and
     writes no part of its own reads `As in its pattern`.
   - **Words.** A thing is said by its name; one with no name by its key, spaces for `_`. An open filter reads as

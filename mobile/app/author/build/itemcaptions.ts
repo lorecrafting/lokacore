@@ -100,13 +100,14 @@ export const ITEM: Record<string, string> = {
 };
 /** Inside a list or a part of any of them: what the same field is called wherever it stands. */
 export const ANY: [RegExp, string][] = [
+  [/^name$/, 'Name'],
   [/\.when$/, 'Only if'],
   [/(^|\.)ambient\.lines$/, 'Lines'],
   [/(^|\.)ambient\.every$/, 'Every (game seconds)'],
   [/(^|\.)ambient\.chance$/, 'Chance (%)'],
-  [/\.words\.bare$/, 'Name alone'],
-  [/\.words\.article$/, 'Before it'],
-  [/\.words\.plural$/, 'Several'],
+  [/(^|\.)words\.bare$/, 'Name alone'],
+  [/(^|\.)words\.article$/, 'Before it'],
+  [/(^|\.)words\.plural$/, 'Several'],
   [/(^|\.)behaviours\.behaviour$/, 'Behaviour'],
   [/(^|\.)behaviours\.with$/, 'Its values'],
   [/(^|\.)cues\.sense$/, 'Sense'],
@@ -117,6 +118,26 @@ export const ANY: [RegExp, string][] = [
 export const HELD: Record<string, string> = { immune: 'status', 'edible.cures': 'status' };
 /** A cutscene's, the same way. */
 export const SCENE: Record<string, string> = {
+  control: 'Kind of cutscene',
+  on: 'Plays when',
+  'on.start': 'A new game starts',
+  'on.entered': 'They enter room',
+  'on.entered_area': 'They enter area',
+  'on.story_point': 'Story point is reached',
+  'on.quest': 'Quest ends',
+  'on.outcome': 'Ending',
+  'on.action': 'They do action',
+  'on.room': 'In room',
+  'on.detail': 'On the thing',
+  'on.rest': 'They sleep in a paid bed',
+  'on.rest.room': 'In room',
+  'on.rest.detail': 'The bed',
+  'on.rest.quest': 'Quest of the dream',
+  'on.rest.entitlement': 'Fact that the bed is paid for',
+  'on.rest.credit': 'Fact set by the first sleep',
+  steps: 'Pages and what follows',
+  'steps.type': 'Kind',
+  'steps.key': 'Key',
   name: 'Name',
   description: 'Description',
   treatment: 'Look',
@@ -127,9 +148,18 @@ export const SCENE: Record<string, string> = {
   'on_end.story_point': 'Story point it reaches',
   'on_end.quest': 'Quest it ends',
   'on_end.outcome': 'Ending',
+  'steps.text': 'Words',
   'steps.prompt': 'Question',
   'steps.choices': 'Answers',
   'steps.choices.label': 'Button',
   'steps.choices.text': 'What they read then',
   'steps.choices.choice_id': 'Key',
+};
+/** One of a cutscene's steps, by its type. */
+export const STEP: Record<string, string> = {
+  narrate: 'A page',
+  await_ack: 'Wait for Continue',
+  choice: 'A question',
+  branch: 'What the answer brings',
+  end: 'The end',
 };

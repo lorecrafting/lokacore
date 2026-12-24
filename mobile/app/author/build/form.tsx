@@ -36,7 +36,7 @@ import {
   wrote,
   runs,
 } from './formwrite.ts';
-import { choice, FLAT, READS } from './abilitycaptions.ts';
+import { choice, FLAT, offered, READS } from './abilitycaptions.ts';
 import { asRead, asRule, byUse, caption, singular } from './order.ts';
 import { note } from './note.tsx';
 import { act } from './sheet.tsx';
@@ -92,13 +92,16 @@ export function field(at: At, path: Step[], node: Obj | undefined, value: unknow
       rules({ ...inner, keyed: at.keyed }, path, s.branches, value)
     );
   if (s.as === 'enum') return picks(at, path, s.options, value);
-  if (s.as === 'const') return <Text style={inRow}>{String(s.value)}</Text>;
+  if (s.as === 'const') return <Text style={inRow}>{choice(at.kind, s.value)}</Text>;
   if (s.as === 'scalar' && s.type === 'boolean') return picks(at, path, [true, false], value);
   if (s.as === 'scalar' || s.as === 'claimed') return typed(at, path, s, value);
 }
 
 // a sheet's top fields keep off its right edge, as its left; a nested block is inside one already
-const edge = (path: Step[]) => (path.length > 1 ? 0 : space.md);
+const sides = (at: At, path: Step[]) => ({
+  paddingLeft: at.flush && path.length === 2 ? 0 : space.md,
+  paddingRight: path.length > 1 ? 0 : space.md,
+});
 /** A block's name (`own`: none, the line that opened it says it), and what acts on the whole field: On and Off, or Remove. */
 function bar(
   at: At,
@@ -156,7 +159,7 @@ export function block(
   const top = bar(at, path, s, value, named, own, removable);
   const hidden = (s.as === 'const' && removable) || (shut && !opened.has(key)); // a switch says it all
   return (
-    <View key={key} {...aiming(key, { paddingLeft: space.md, paddingRight: edge(path) })}>
+    <View key={key} {...aiming(key, sides(at, path))}>
       {own ? null : top}
       {told || said ? null : note(about(at, node))}
       {hidden ? null : drawn()}
@@ -258,13 +261,11 @@ function array(at: At, path: Step[], items: Obj, value: unknown, keyed?: true) {
 }
 
 /** An enum's or a boolean's options, the present one selected. */
-const picks = (at: At, path: Step[], options: unknown[], value: unknown) => (
-  <View key={`picks ${id(at, path)}`} style={row}>
-    {options.map((o) =>
-      act(choice(at.kind, o), () => set(at, path, o), undefined, String(o), o === value),
-    )}
-  </View>
-);
+const picks = (at: At, path: Step[], options: unknown[], value: unknown) => {
+  const pick = (o: unknown) => act(choice(at.kind, o, path.at(-1)), () => set(at, path, o), undefined, String(o), o === value); // prettier-ignore
+  const all = options.filter((o) => o === value || offered(at.kind, o));
+  return <View key={`picks ${id(at, path)}`} style={row}>{all.map(pick)}</View>; // prettier-ignore
+};
 
 /** Where typed words are written: a text key's in text.json, under the key; anything else at its own path. */
 const written = (

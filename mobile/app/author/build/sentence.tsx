@@ -11,7 +11,7 @@ import { ink } from './build.ts';
 import { aiming } from './fieldstyle.ts';
 import { field } from './form.tsx';
 import { aim, drop, id, opened, set, type At, type Obj, type Step } from './formwrite.ts';
-import { caption, ROOM, RULE, TALK } from './order.ts';
+import { caption, RULE } from './order.ts';
 import { ownCaption } from './captions.ts';
 import { row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
@@ -78,22 +78,17 @@ export function headed(at: At, path: Step[], s: Shape, value: unknown) {
       : s.as === 'array'
         ? kindOf(at, [s.items])
         : undefined;
-  const talk = at.kind === 'dialogues' && path.length !== 2; // an answer's own key may be any word
   const own = told
     ? HEADED
     : at.kind === 'reactions' && path.length === (at.entry ?? 0) + 1
       ? RULE
-      : talk
-        ? TALK
-        : at.kind === 'rooms' && path.length === (at.entry ?? 0) + 1
-          ? ROOM
-          : {};
+      : {};
   const mine = ownCaption(at.kind, path.slice(at.entry ?? 0), value);
   const said = mine ?? own[String(path.at(-1))];
   return {
     told,
     name: said ?? caption(path, value),
-    plain: (talk || own === ROOM || !!mine) && !!said,
+    plain: !!mine,
   }; // `plain`: its caption says it all
 }
 

@@ -47,6 +47,7 @@ export type At = {
   waits?: boolean; // some of it runs later (`after` or a `wait`), so its condition reads no event
   spot?: string; // where a field is drawn a second time: the page's, under its own page (here.tsx)
   undo?: string; // the Undo chip's name for a write, when not its path's last name
+  flush?: true; // its own fields line up with the page's edge, though a block holds them (settings.tsx)
   open?: string; // drawn as this open part of its own page: only a list's entries fold, and the part's name is not said again
   hide?: string[]; // fields drawn elsewhere, by id: a picked branch's tag (rules.tsx), a step's words (cutscene.tsx)
 };

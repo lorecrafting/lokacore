@@ -15,6 +15,7 @@ const { BUSY, send } = await import('./build/formwrite.ts');
 const HOURS = (await import('./build/schedule.tsx')).WORDS;
 const COMBAT = (await import('./build/combat.tsx')).WORDS;
 const { refused, run } = await import('./build/roomedit.tsx');
+const { partOf, show } = await import('./build/settings.tsx');
 
 const root = new URL('../../../', import.meta.url);
 const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'));
@@ -98,7 +99,12 @@ async function opened(kind: string, doc: unknown) {
     return true;
   };
   await press(`fold ${file}:["+advanced"]`); // a scene's engine fields (cutscene.tsx), opened
-  return { file, shown, press };
+  /** Opens the field at `path`, if no case before did (a root file's stay open). */
+  const unfold = async (path: unknown[]) => {
+    const key = `fold ${file}:${JSON.stringify(path)}`;
+    if (!shown().find((x) => x.key === key)?.props['aria-expanded']) await press(key);
+  };
+  return { file, shown, press, unfold };
 }
 
 const VARIANTS = [{}, { command: 'x' }, { abstract: true }, { extends: 'x' }]; // definitionOf's branches
@@ -138,6 +144,7 @@ async function typeIn(s: { file: string; shown: () => any[] }, path: unknown[], 
 
 /** The writes one gesture on field `f` of `doc` sends, the field found as `op` needs it. */
 async function gesture(kind: string, f: string, op: string, doc: Record<string, unknown>) {
+  if (kind === 'cartridge') show(partOf([f])); // one part of the settings stands open
   const s = await opened(kind, doc);
   sent();
   if (op === 'delete') {
@@ -227,7 +234,8 @@ const rows = Object.entries(read('kernel/ts/play/registry.json') as Record<strin
       .filter((op) =>
         /^(generic|(generic|combat|schedule|rules|world|field)\.tsx)$/.test(r.book[op]),
       ) // the blocks claim a root field (generic.tsx)
-      .map((op) => [p, op]),
+      .map((op) => [p, op])
+      .filter(([p]) => p !== 'cartridge.world'), // a part of the settings for each of its fields: settings.test.ts
 );
 assert.ok(rows.length > 0);
 // Breaks: a name kept under a text key in an area's one file shown as the key, so new words are written over it; or a box
@@ -305,7 +313,7 @@ test('each gesture writes the exact value at the exact path', async () => {
   sent();
   const tick = within(s, ['tick_every']);
   assert.ok(
-    tick.some((x) => words(x) === 'Takes effect every (seconds of game time)' && !x.props?.onPress),
+    tick.some((x) => words(x) === 'Takes effect every (game seconds)' && !x.props?.onPress),
   ); // its name
   assert.ok(tick.some((x) => x.props?.accessibilityLabel === 'tick_every')); // its input
   assert.ok(within(s, ['duration']).some((x) => words(x) === 'Until cured')); // a required constant, said once
@@ -380,6 +388,24 @@ test('each gesture writes the exact value at the exact path', async () => {
     sent().map((o) => o.path),
     [['facts', 'new']],
   );
+});
+
+// Breaks: a fact's owner drawn with what the engine refuses, or what the file has left out when it is one of those; or how
+// a conversation opens drawn as a plain yes or no.
+test('a choice is drawn in plain words: what the engine takes, and what the file has', async () => {
+  const facts = { lit: { scopes: ['realm'] }, dim: { scopes: ['player'] } };
+  const f = await opened('facts', { facts });
+  for (const p of [[], ['lit'], ['dim'], ['lit', 'scopes'], ['dim', 'scopes']])
+    await f.unfold(['facts', ...p]);
+  const picks = (s: { file: string; shown: () => any[] }, path: unknown[]) =>
+    within(s, path)
+      .filter((x) => x.props?.accessibilityState?.selected !== undefined)
+      .map((x) => `${words(x)}${x.props.accessibilityState.selected ? ' ✓' : ''}`);
+  const owner = (k: string) => picks(f, ['facts', k, 'scopes', 0]);
+  assert.deepEqual(owner('dim'), ['each player ✓', 'the whole world']);
+  assert.deepEqual(owner('lit'), ['each player', 'the whole world', 'realm ✓']);
+  const d = await opened('dialogues', { entry: true });
+  assert.deepEqual(picks(d, ['entry']), ['before any other ✓', 'only from another conversation']);
 });
 
 // Breaks: a refused write (write.ts's 409: its file changed behind the sheet) silent once read.

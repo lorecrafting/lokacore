@@ -71,7 +71,7 @@ test('a new weapon needs the skill other weapons do, else one someone is born wi
 test('a new food never gives a status that does harm', () => {
   const ref = (key: string) => `w@1:status/${key}`;
   const eaten = (key: string, path = '.edible.applies[0].status') => ({ from: 'w@1:item/a', to: ref(key), path }); // prettier-ignore
-  const status = (s: object, edges: ReturnType<typeof eaten>[] = [], at = 'edible') =>
+  const status = (s: Obj, edges: ReturnType<typeof eaten>[] = [], at = 'edible') =>
     usual('status', ['aching', 'fed'], at, edges, { [ref('aching')]: s, [ref('fed')]: {} });
   const HARMS = [
     { kind: 'debuff' },

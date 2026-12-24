@@ -292,6 +292,9 @@ written as those rules; there is no picture of it and no promise of one.
 *Stats* (pools, attributes, carrying, water, food), *Combat and death*, *Levels*, *Movement* (moving, mounts, trails),
 *The game* (title, version, start, chapters, what is turned on). Pools show their curve at each level (now *Balance*).
 
+**Built** (slice 19) as one page, `World settings`, with six tabs: weather and tides are parts of the calendar, so they stand with the time, as `Time and
+weather`. Each field has a plain name rather than a sentence, and transports, structures, liquids and bleeds likewise. Pools' curves stay under *Balance*.
+
 **Structures.** *Can be built from {rooms}, by {service}.* What it is, what it costs, one each or more, how it wears, what it
 is when it falls.
 
@@ -422,9 +425,9 @@ Against the [capabilities](../TOOLBOX.gen.md): each of the 50 is reached by a ki
 **In the engine, but not in Build today** (each gets its slice):
 
 1. **Named conditions** (`conditions/<key>.json`). The compiler, Flow and the Story map read them. Build cannot make,
-   list or edit one; they are not in `new.json` or the registry, and have no schema in `schemas/source/`. Slice 20.
+   list or edit one; they are not in `new.json` or the registry, and have no schema in `schemas/source/`. loka-hcnlh.184.40.
 2. **`extends` and `with` on something that exists.** Settable only when a person or thing is made from a pattern; `Add…`
-   does not offer them, and no registry row holds them. Read in the code, not seen live. Slice 20.
+   does not offer them, and no registry row holds them. Read in the code, not seen live. loka-hcnlh.184.40.
 3. **The order of a person's conversations, and of rules on one event.** It is the order of their file names. The pages
    above show the order and say it; changing it means a new name. An engine `order`, as answers have, would end this.
 4. **A pattern of a scene**, and a set inside an area file, open without their pages drawn. Slices 12 and 20.
@@ -467,8 +470,8 @@ slice, not its turn.
 | 16 | Day forecast | 14, 15 | new `play/day.ts` | the forecast agrees with a played day in `schedule_sampler` |
 | 17 | Checks one after another. **Built** (loka-hcnlh.184.17) | 4 | `checks` | six missing lines are written with `Next` alone |
 | 18 | Desktop: page left, one pane right. **Built**, ahead of its turn, with the phone's full-screen pages ([the frame](builder-frame-2026-12-22.md), loka-hcnlh.184.25) | none | `pane`, `sheet`, `Build`, `map` | the page never moves; two sheets are never open |
-| 19 | World, transports, structures, liquids, bleeds, leading and travelling | 5 | `world`, `worldtab`, `worlds` | none of these opens as the generic form |
-| 20 | Patterns, behaviours, named conditions, facts and reputation, topics, emotes; the generic form goes | all | `generic`, `form`, `mechanic`; `new.json`, a `conditions` schema | the coverage table is a test: a field in the registry with no place here fails |
+| 19 | World, transports, structures, liquids, bleeds, leading and travelling. **Built** (loka-hcnlh.184.19) | 5 | `world`, `worldtab`, `worlds` | none of these opens as the generic form |
+| 20 | Patterns, behaviours, named conditions, facts and reputation, topics, emotes; the generic form goes. **Built** (loka-hcnlh.184.20), but for named conditions and `extends` (loka-hcnlh.184.40) | all | `generic`, `form`, `mechanic`; `new.json`, a `conditions` schema | the coverage table is a test: a field in the registry with no place here fails |
 
 That is 20 slices: 17 beyond the three already planned. The audit's figure of 8 for this direction counted only the
 place, its people and things, the Project panel, Checks and the desktop (here 1 to 4, 7, 10, 17 and 18); the living world is the other 12. Good places to

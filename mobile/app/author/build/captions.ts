@@ -1,10 +1,13 @@
-// The captions of a quest's, a person's, an item's and a spawn's fields, in plain words (docs/design/builder-words.md): their own pages, their
-// Fields sheets and every Add name a field alike. A field with none shows its schema name and description.
+// size: allow 310, one table of captions per kind and the one lookup over them
+// The captions of a quest's, a person's, an item's and a spawn's fields, in plain words (docs/design/builder-words.md), and every
+// other kind's by its own file: their pages, their Fields sheets and every Add name a field alike.
 import { plain } from '../../../../kernel/ts/play/card.ts';
 import { abilityCaption, percent } from './abilitycaptions.ts';
 import type { Obj, Step } from './formwrite.ts';
-import { ANY, ATTACK, HELD, ITEM, SCENE } from './itemcaptions.ts';
+import { ANY, ATTACK, HELD, ITEM, SCENE, STEP } from './itemcaptions.ts';
 import { say, told } from '../../../../kernel/ts/play/say.ts';
+import { thingCaption } from './thingcaptions.ts';
+import { worldCaption, WORLD_KINDS } from './worldcaptions.ts';
 import { names } from './sentencepick.tsx'; // a cycle: read at render time only
 
 /** A quest's fields' captions, by the names on the way to each (a list's places left out). */
@@ -18,12 +21,16 @@ const QUEST: Record<string, string> = {
   'offer.target.detail': 'Thing there',
   'offer.policy': 'Only if',
   objective: 'Goal',
+  'objective.evidence': 'Met by',
   'objective.policy': 'What must be true',
   'objective.item_acquired': 'Item to get',
   deadline: 'Time limit',
-  'deadline.after': 'Runs out after (seconds of game time)',
-  'deadline.at': 'Runs out at (seconds of game time)',
+  'deadline.after': 'Runs out after (game seconds)',
+  'deadline.at': 'Runs out at (game seconds)',
   'deadline.outcome': 'Ends as',
+  'deadline.fact': 'Fact set as it runs out',
+  'deadline.trust_fact': 'Standing fact',
+  'deadline.trust_amount': 'Change to it as it runs out',
   repeatable: 'Repeatable',
   patrol: 'Patrol',
   'patrol.npc': 'Who leads',
@@ -235,14 +242,14 @@ const SPAWN: Record<string, string> = {
   'pack.narration.pack_withdrew': 'As the last one goes',
   'pack.narration.enemy_fled': 'As one flees',
   sight: 'Flees when it sees the player',
-  'sight.delay': 'After (seconds of game time)',
+  'sight.delay': 'After (game seconds)',
   'sight.narration': 'Words as it flees',
   scavenge: 'Picks things up',
   'scavenge.items': 'What they pick up',
   'scavenge.drop_rooms': 'Rooms they pick it up in',
   'scavenge.nest': 'Container they bring it to',
   'scavenge.corridor': 'Rooms on the way, in order',
-  'scavenge.interval': 'Time between steps (seconds of game time)',
+  'scavenge.interval': 'Time between steps (game seconds)',
   'scavenge.narration': 'Words as they go',
   'scavenge.narration.acquired': 'As one picks it up',
   'scavenge.narration.carrying': 'While one carries it',
@@ -268,6 +275,7 @@ function sceneCaption(path: Step[], value?: unknown) {
   const at = path.filter((s) => typeof s === 'string').join('.');
   if (typeof path.at(-1) !== 'number') return SCENE[at];
   if (at === 'on_end.assign' && plain(value)) return nameOf('fact', value.fact);
+  if (at === 'steps' && plain(value)) return STEP[String(value.type)];
   return at === 'steps.choices' ? `Answer ${Number(path.at(-1)) + 1}` : undefined;
 }
 const OWN: Record<string, typeof personCaption | undefined> = {
@@ -277,6 +285,12 @@ const OWN: Record<string, typeof personCaption | undefined> = {
   items: itemCaption,
   populations: spawnCaption,
   ...Object.fromEntries(
+    WORLD_KINDS.map((k) => [
+      k,
+      (path: Step[], value?: unknown) => worldCaption(k, path, value, nameOf),
+    ]),
+  ),
+  ...Object.fromEntries(
     ['actions', 'skills', 'statuses'].map((k) => [
       k,
       (path: Step[], value?: unknown) => abilityCaption(k, path, value, nameOf),
@@ -285,4 +299,4 @@ const OWN: Record<string, typeof personCaption | undefined> = {
 };
 /** The caption of the field at `path` of one of `kind`, from its own fields on; none where its schema name stays. */
 export const ownCaption = (kind: string | undefined, path: Step[], value?: unknown) =>
-  OWN[kind ?? '']?.(path, value);
+  OWN[kind ?? '']?.(path, value) ?? thingCaption(kind ?? '', path, value, nameOf);

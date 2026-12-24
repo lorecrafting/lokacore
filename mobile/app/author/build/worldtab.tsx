@@ -9,9 +9,11 @@ import { nodeOf } from '../../../../kernel/ts/play/keys.ts';
 import REGISTRY from '../../../../kernel/ts/play/registry.json' with { type: 'json' };
 import CAPS from '../../../../protocol/capability_registry.json' with { type: 'json' };
 import { known } from './known.ts';
+import { ROOT } from './refs.ts';
 import { ed, row, run } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 import { opened, toggle } from './formwrite.ts';
+import { FILE as SETTINGS, NAMES, show } from './settings.tsx';
 import { numberRows, WORDS as BALANCE } from './numbers.tsx';
 import { worldRows as otherWorlds, WORDS as WORLDS } from './worlds.tsx';
 
@@ -19,14 +21,6 @@ export const WORDS = {
   on: (cap: string) => `Turn on ${cap}`,
   all: 'All modules…',
   fewer: 'Fewer modules',
-};
-// guard.ts ROOTS, the map's layout aside, by what they hold; the /story names none
-const FILES = {
-  'cartridge.json': 'World settings',
-  'facts.json': 'Facts',
-  'resources.json': 'Pools',
-  'attributes.json': 'Attributes',
-  'text.json': 'Text',
 };
 type Read = (file: string) => { doc: unknown; was: string } | undefined;
 type Cart = { requires?: { capabilities?: object } };
@@ -69,9 +63,12 @@ function folded(name: string, body: () => ReactNode) {
 export function worldRows(read: Read) {
   const cart = read('cartridge.json');
   return [
+    <View key="settings" style={row}>
+      {cart && NAMES.map((name) => act(name, () => (show(name), known.open(`def:${SETTINGS}`))))}
+    </View>,
     <View key="files" style={row}>
-      {Object.entries(FILES)
-        .filter(([f]) => read(f))
+      {Object.entries(ROOT)
+        .filter(([f]) => f !== SETTINGS && read(f))
         .map(([f, name]) => act(name, () => known.open(`def:${f}`), undefined, f))}
     </View>,
     <View key="caps" style={row}>
