@@ -1243,7 +1243,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `Other text` (its line in the room, the words typed for it, other names) and `Weight and tags: 300 g, 2 tags`, are on every item's own page and not
     in place on the room's. `Add…` holds what it is not yet: first what can be added now, then, dim, what waits, with why (`Weapon`: `add Equipment first, worn on “wield”`;
     a module that is off, `Turn on`). A pick writes the least that compiles and opens that part (a weapon or bandage with the first skill the
-    world has; with none, `make a skill first`; a food restores `mv` where standing does, else gives the first effect); one with no least value opens for the author to choose, and writes nothing until they do. The lines read the
+    world has; with none, `make a skill first`; a food restores `mv` where standing does, else gives the first status); one with no least value opens for the author to choose, and writes nothing until they do. The lines read the
     item's own file, so one that does not compile yet keeps them. An open part has an Add for each field it lacks, none before the field it goes with (`identified if` needs a bonus, a lid a container).
   - **A spawn's page** (`spawn.tsx`, [`spawns.ts`](../../kernel/ts/play/spawns.ts); slice 15). A room's `Spawns:` line opens it: `Who`,
     `They come in at`, `And walk to`, its numbers side by side, then what each carries and leaves behind, and the rest; `Add…` holds what it
