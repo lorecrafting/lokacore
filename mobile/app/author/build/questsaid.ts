@@ -78,8 +78,9 @@ function goal(q: Obj, v: Value, named: Named, unread: boolean): Piece[] {
     : ['The goal is ', at('not set yet'), '.'];
 }
 /** What its goal does not use: a condition beside a swap, or the walk of another kind of goal, which the compiler refuses. */
-function unused(q: Obj, v: Value, named: Named): Piece[][] {
+function unused(q: Obj, v: Value, named: Named, unread: boolean): Piece[][] {
   const { evidence, policy } = q.objective ?? {};
+  if (unread && !evidence) return []; // its parent's goal may be the one that uses it
   const spare = [['patrol', 'a patrol'], ['expedition', 'an expedition']].filter(([k]) => q[k!] && k !== evidence); // prettier-ignore
   return [
     ...(q.exchange && policy ? [['It does not wait until ', v(named('condition', policy), 'objective'), ': a swap sets its own goal.']] : []), // prettier-ignore
@@ -93,7 +94,7 @@ function unused(q: Obj, v: Value, named: Named): Piece[][] {
 /** Its goal, and what the journal has beside its words once it is met. */
 export const goalSaid = (q: Obj, v: Value, named: Named, unread: boolean): Piece[][] => [
   goal(q, v, named, unread),
-  ...unused(q, v, named),
+  ...unused(q, v, named, unread),
   ...hints(q.journal ?? {}, v, named, 'objectives_met'),
 ];
 
