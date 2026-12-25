@@ -74,15 +74,21 @@ function pick(
   const by = ordered(kind, keys, known.nodes, known.story, known.rooms, known.here());
   const apart = (key: string) => (also?.(key) && kind === 'item' ? 1 : 0); // a template before one standing in a room
   const said = { kind, ...by, keys: by.keys.sort((x, y) => apart(x) - apart(y)) };
-  return field(id(at, [k]), k, String(value ?? ''), said, (key, busy) => {
-    const more = also?.(key);
-    if (!more?.file) return send(at, to(key), undefined, busy);
-    const [file, ops] = [more.file, [{ path: [more.path], value: more.value }]];
-    return run(async () => {
-      const { sha256 } = await io.source(file);
-      return at.gate?.(to(key)) ?? ed.change([at.file, at.was, to(key)], [file, sha256, ops]);
-    }, busy);
-  });
+  return field(
+    id(at, [k]),
+    ownCaption(at.kind, [k]) ?? k,
+    String(value ?? ''),
+    said,
+    (key, busy) => {
+      const more = also?.(key);
+      if (!more?.file) return send(at, to(key), undefined, busy);
+      const [file, ops] = [more.file, [{ path: [more.path], value: more.value }]];
+      return run(async () => {
+        const { sha256 } = await io.source(file);
+        return at.gate?.(to(key)) ?? ed.change([at.file, at.was, to(key)], [file, sha256, ops]);
+      }, busy);
+    },
+  );
 }
 /** The rooms of a spawn that comes in at `home`: the first of `was`, its rooms before, it may still walk to, else the first
  * it may. */
