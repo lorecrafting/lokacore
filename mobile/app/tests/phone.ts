@@ -307,7 +307,7 @@ test('a long-list field: lantern, then a tap on lantern_cellar writes only it', 
   await p.getByRole('button', { name: 'Project' }).tap();
   await sheet().getByRole('button', { name: 'World' }).tap();
   await sheet().getByRole('button', { name: 'The game', exact: true }).tap();
-  const field = sheet().getByRole('textbox', { name: 'entry' });
+  const field = sheet().getByRole('textbox', { name: 'Room the player starts in' });
   await field.tap();
   await field.fill('lantern');
   await sheet().getByText('no room lantern').waitFor();
