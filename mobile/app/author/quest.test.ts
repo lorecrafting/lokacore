@@ -1,4 +1,4 @@
-// size: allow 640, the quest page: its cases share one compiled world and the page over it
+// size: allow 665, the quest page: its cases share one compiled world and the page over it
 // A quest's own page (author/build/quest.tsx, questpage.tsx, questwalk.tsx, questjournal.tsx, questways.ts). Its sentences
 // are questsaid.test.ts's. What acts on a quest is
 // the kernel's to say (kernel/ts/test/questpath.test.ts); here, how the page says it, where a line leads and what an Add writes.
@@ -444,6 +444,27 @@ test('what its parent wrote is read here, not changed or offered again', async (
   ]);
 });
 
+// Breaks: a child that changes one part of what its parent wrote shown without the rest of it.
+test('a part it changes keeps the rest of its parent’s', async () => {
+  const offer = { label: { prose: 'Ask' } };
+  source = { extends: 'old_ring', name: SOURCE.name, offer, deadline: { outcome: 'late' } };
+  const said = words((await page('none'))());
+  assert.match(said, /The player picks “Ask” with Hob\..*Time runs out 2h after it starts\./);
+});
+
+// Breaks: how many ways it ends counted wrong, or counted for one; a pencil beside words that stand open to be written.
+test('it counts its ways to end, and words to write need no pencil', async () => {
+  const draw = await page('none');
+  assert.ok(!labels(draw()).includes('Edit the words once the goal is met'));
+  assert.ok(labels(draw()).includes('Edit the words while it runs'));
+  game.dialogues = game.scripted_actions = {} as never;
+  assert.match(words((await page('none'))()), /Then it ends one of 2 ways/);
+  delete game.quests[RING].deadline; // `keep` alone ends it now
+  const one = words((await page('none'))());
+  assert.match(one, /Kept/);
+  assert.doesNotMatch(one, /Then it ends one of/);
+});
+
 // Breaks: a rule told once for each room of its area or each stretch after a wait, or leading to a file that is not there.
 test('a rule for every room, or with a wait, is one line to its own file', async () => {
   const step = { op: 'quest.resolve', quest, outcome: 'kept' };
@@ -466,7 +487,7 @@ test('a rule for every room, or with a wait, is one line to its own file', async
   ]);
 });
 
-// Breaks: a quest just made shown as nothing at all while the world does not compile.
+// Breaks: a quest just made shown as nothing at all while the world does not compile, or said to have no end when that is not known.
 test('a quest not in the game yet shows its fields', async () => {
   (known.files as any) = {};
   known.nodes = [];
@@ -474,6 +495,11 @@ test('a quest not in the game yet shows its fields', async () => {
   const draw = await page();
   assert.match(words(draw()), /Not in the game yet: see Checks/);
   assert.ok(labels(draw()).includes('Fields'));
+  assert.match(
+    words(draw()),
+    /What ends it shows once the game has it\..*Late.*Time runs out 2h after/,
+  );
+  assert.doesNotMatch(words(draw()), /Nothing (starts|ends) it/);
 });
 
 // Breaks: a room kept in its area's one file opening the area's fields.
@@ -535,6 +561,9 @@ test('each of its words and values is changed where it stands', async () => {
   await press(draw(), 'Edit what brings “late”');
   await press(draw(), '2h');
   assert.match(words(draw()), /Runs out after/);
+  await press(draw(), '2h');
+  assert.doesNotMatch(words(draw()), /Runs out after/, 'a second press shuts it');
+  await press(draw(), '2h');
   await press(draw(), 'Edit the goal');
   assert.doesNotMatch(words(draw()), /Runs out after/);
   delete (source as any).objective;
@@ -546,10 +575,12 @@ test('each of its words and values is changed where it stands', async () => {
   );
 });
 
-// Breaks: the words every ending has asked for again under each, or changed there with no word that they are shared.
+// Breaks: a failure said in the endings' words; the words every ending has asked for again under each, or changed there with no word that they are shared.
 test('an ending with no words of its own has the shared ones', async () => {
-  source.journal = { ...(source.journal as object), resolved: { prose: 'It is done.' } };
+  const own = { resolved: { prose: 'It is done.' }, failed: { prose: 'You failed.' } };
+  source.journal = { ...(source.journal as object), ...own };
   const draw = await page('none');
+  assert.match(words(draw()), /Late✎You failed\./);
   assert.match(words(draw()), /Given✎It is done\./);
   await press(draw(), 'Edit the words for “given”');
   assert.match(words(draw()), /Every ending with no words of its own has these\./);
@@ -573,6 +604,7 @@ test('its foot adds hints, and has the words no stop has', async () => {
   );
   (source.journal as any).outcomes.gone = { prose: 'Lost.' };
   draw = await page('rest');
+  assert.doesNotMatch(words(draw()), /Words for “kept”/, 'its stop has them');
   for (const l of [/Words for “gone”/, /Once it ends/, /Once it is given up/, /What follows.*glad/])
     assert.match(words(draw()), l);
 });

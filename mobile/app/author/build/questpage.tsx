@@ -33,6 +33,7 @@ const WORDS = {
   ways: (n: number) => `Then it ends one of ${n} ways`,
   ends: 'Ends',
   none: 'Nothing ends it yet.',
+  unknown: 'What ends it shows once the game has it.',
   words: (e: string) => `Edit the words for “${e}”`,
   brings: (e: string) => `Edit what brings “${e}”`,
   done: 'The goal is met.',
@@ -126,7 +127,7 @@ function ending(q: Quest, { outcome, by, own }: Ending, every: 'resolved' | 'fai
 /** How it begins, and its goal. */
 function firstStops(q: Quest, starts: Row[]): quiet.Stop[] {
   const [say, v] = [named(q.f), value(q)];
-  const begins = beginSaid(q.whole, v, say, ways(starts));
+  const begins = beginSaid(q.whole, v, say, ways(starts), !!pathOf(q.ref));
   const goal = goalSaid(q.whole, v, say, q.unread);
   return [
     {
@@ -147,9 +148,9 @@ function lastStops(q: Quest): quiet.Stop[] {
   const fails: Ending[] =
     p?.failures ?? (late ? [{ outcome: String(late), by: [], own: true }] : []);
   const n = ends.length + fails.length;
-  const none = said(q, 'none', WORDS.ends, [[WORDS.none]]);
+  const none = said(q, 'none', WORDS.ends, [[p ? WORDS.none : WORDS.unknown]]);
   return [
-    ...(p && !ends.length ? [{ key: 'none', head: WORDS.ends, children: none }] : []),
+    ...(!ends.length ? [{ key: 'none', head: WORDS.ends, children: none }] : []),
     ...(ends.length && n > 1 ? [{ key: 'ways', head: WORDS.ways(n), children: null }] : []),
     ...ends.map((e) => ending(q, e, 'resolved')),
     ...fails.map((e) => ending(q, e, 'failed')),
