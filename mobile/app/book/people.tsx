@@ -72,6 +72,7 @@ function ownLine(e: Person, all: readonly Person[], text: (key: string) => strin
 // with neither is pressed whole. A line that is going takes no press.
 function OwnLine(p: {
   words: string;
+  lineKey?: string;
   open: () => void;
   links?: Links;
   gone?: boolean;
@@ -85,7 +86,7 @@ function OwnLine(p: {
       ? link(p.words, 0)
       : parts.map((w, i) => (i % 3 === 1 && !p.gone ? link(w, i) : i % 3 < 2 && w));
   return (
-    <Text style={prose(c, t)}>
+    <Text style={prose(c, t)} lineKey={p.lineKey}>
       {p.gone ? <Going>{said}</Going> : <Stayed fresh={p.fresh}>{said}</Stayed>}
     </Text>
   );
@@ -121,7 +122,8 @@ export function Here(p: {
         {g.group.map((e) => {
           const words = own.get(e);
           const as = { gone: g.going?.has(e.id), fresh: g.came?.has(e.id), links: p.links };
-          return words && <OwnLine key={e.id} {...as} words={words} open={() => p.open(e.id)} />;
+          const to = { words, lineKey: e.room_line, open: () => p.open(e.id) };
+          return words && <OwnLine key={e.id} {...as} {...to} words={words} />;
         })}
         {rest.length > 0 && <Present {...g} group={rest} text={p.text} open={p.open} />}
         {rest.length > 0 && underList(rest.map((e) => e.id))}

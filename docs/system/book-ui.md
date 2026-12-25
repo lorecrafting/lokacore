@@ -107,7 +107,7 @@ Below the description stand the people here, then the loose items. Whoever has a
 [mechanics](mechanics.md#entity-description-variants-toolbox-row-w6)) stands on it, one line each with no space between the lines of a group and one gap between the groups, its
 name the link: "Hob wipes the bar." ([owner, 2026-12-24](../decisions/owner-decision-room-lines-2026-12-24.md)). A line's `[words]` open the thing, `[words]` followed by `(key)` that detail
 where the room has it; a line with neither is pressed whole. A line is not drawn while it is blank (`~`), while another of its
-kind is here, or while another thing here has the same line. The rest of each group follow as one sentence
+kind is here, or while another of its group has the same line. The rest of each group follow as one sentence
 (owner, mvl9864n2qi8, mvl9q99wzm29): names joined with a serial
 comma and "and" before the last, the first name capitalised, ending "are here." ("A and B
 are here."; "A is here." for one), for example "Aldous, Bess, and the cook are here." With cartridge name words a person shows its bare name, one shared 'the' per run of adjacent definite

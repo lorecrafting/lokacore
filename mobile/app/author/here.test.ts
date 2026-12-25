@@ -240,6 +240,7 @@ test("the game's own page of an item says what it is, and a reload comes back to
   assert.equal(nodes(onItsPage('e9')).length, 0);
   const parts = buttons(onItsPage('e1')).map(words);
   assert.ok(parts[0]!.startsWith('Placement') && parts.at(-1) === 'Add…', String(parts));
+  assert.equal(wasOn(), 'e1', 'a write on her page comes back to it');
   onItsPage('e2');
   under();
   assert.equal(kept.get('loka-build-on'), '');

@@ -9,7 +9,7 @@ type Props = ComponentProps<typeof Text>;
  * mobile-book-author-seam keeps every other Book file off it.
  */
 const authorSeam: {
-  line?: (p: Props) => Props;
+  line?: (p: Props, key?: string) => Props;
   ways?: (map: ReactNode) => ReactNode | undefined;
   beside?: (ids: string[]) => ReactNode;
   under?: (ids?: string[]) => ReactNode;
@@ -47,9 +47,10 @@ export function ungapped(c: ReactNode): ReactNode {
   if (!Array.isArray(c) || !c.some((x) => typeof x === 'string' && x.includes('~'))) return c;
   return Children.toArray(c).flatMap((x) => (typeof x === 'string' ? ungapped(x) : x));
 }
-// `unseen`: a line only a screen reader reads (Heard), so the seam never draws a second field for it
-const Line = ({ unseen, ...p }: Props & { unseen?: true }) => {
-  const q = authorSeam.line && !unseen ? authorSeam.line(p) : p;
+// `unseen`: a line only a screen reader reads (Heard), so the seam never draws a second field for it; `lineKey`: its text
+// key, where its words may not tell (a room line)
+const Line = ({ unseen, lineKey, ...p }: Props & { unseen?: true; lineKey?: string }) => {
+  const q = authorSeam.line && !unseen ? authorSeam.line(p, lineKey) : p;
   return (
     <Text allowFontScaling={false} {...q}>
       {ungapped(q.children)}
