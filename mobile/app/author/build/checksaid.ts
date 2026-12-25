@@ -94,7 +94,7 @@ function tidy(words: string) {
   const named = (key: string) => {
     const bare = key.replace(/^[\w-]+@[\d.]+:/, '').replace(/\.json$/, '');
     const of = things().filter((t) => t.key === bare || t.ref.endsWith(`:${bare}`));
-    return `“${of.length === 1 ? of[0]!.name : bare}”`;
+    return `“${of.length === 1 ? of[0]!.name : spaced(bare)}”`;
   };
   return words
     .replace(/\s*[^.]*\bschemas\/\S*/g, '')
@@ -117,7 +117,9 @@ export const refused = (m: Pick<Message, 'diagnostics'>): Refused[] =>
     const path = steps(d.path ?? '', d.rel ?? '');
     const of = d.rel ? placeOf(d.rel, path ?? []) : undefined;
     const at = path && of ? of.own.length && low(fieldIn(of.kind, of.own, true)) : d.path;
-    const [said, value] = [tidy(d.words ?? ''), d.value && tidy(`\`${d.value}\``)];
+    // `mass_grams` is not valid here: the line has named the field already
+    const words = (d.words ?? '').replace(/^`(\w+)`/, (all, f) => (at && f === path?.at(-1) ? 'this' : all)); // prettier-ignore
+    const [said, value] = [tidy(words), d.value && tidy(`\`${d.value}\``)];
     return {
       ...(of && { ref: of.ref, name: of.name }),
       said: [at, value && !said.includes(value) && value, said].filter(Boolean).join(': '),

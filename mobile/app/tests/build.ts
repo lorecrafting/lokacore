@@ -88,9 +88,9 @@ async function refusal(p: Page) {
   assert.ok(!(await box().evaluate(ringed)), 'no outline before the row is followed');
   await refused.click();
   await sheet(p).getByRole('heading', { name: 'To fix' }).waitFor();
-  const row = sheet(p).getByText(/^an oilskin coat: /);
+  const row = sheet(p).getByText(/^an oilskin coat \(2 of 2\): weight \(grams\): this /);
   assert.doesNotMatch(await row.innerText(), /toolbox|schemas\/|\.json\b|mass_grams/);
-  await row.getByRole('button', { name: 'an oilskin coat' }).click(); // its file's sheet, the field at fault outlined (form.tsx aiming)
+  await row.getByRole('button', { name: 'an oilskin coat (2 of 2)' }).click(); // its file's sheet, the field at fault outlined (form.tsx aiming)
   assert.ok(await box().evaluate(ringed), 'the field at fault is outlined');
   return [refused, lastGood];
 }

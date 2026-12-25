@@ -199,12 +199,13 @@ test('Facts, Search and Checks say each thing by its name', async () => {
   );
 });
 
-// Breaks: a warning among what is wrong; one thing's refusals apart; a thing in an area's one file said as the file.
+// Breaks: a warning among what is wrong; one thing's refusals apart; a thing in an area's one file said as the file;
+// a field said by its key.
 test('Checks says what is wrong, then what is worth a look, then what is still to write', async () => {
   const at = (rel: string, path: string, words: string, severity?: string) => ({ rel, path, words, severity }); // prettier-ignore
   const diagnostics = [
     at('npcs/npc_nell.json', 'npcs/npc_nell.on_talk', 'Odd.', 'warning'),
-    at('npcs/npc_nell.json', 'npcs/npc_nell.hp', 'First.'),
+    at('npcs/npc_nell.json', 'npcs/npc_nell.hp', '`hp` is not valid here.'),
     at('areas/mill.json', 'areas/mill.facts.f_in_area.meaning', 'Empty.'),
     at('npcs/npc_nell.json', 'npcs/npc_nell.on_talk', 'Second.'),
     { path: 'text', words: 'Broken.' },
@@ -212,7 +213,7 @@ test('Checks says what is wrong, then what is worth a look, then what is still t
   const pane = () => nodes(checked({ diagnostics } as any, api, no, no));
   (pane(), await settle());
   assert.deepEqual(lines(pane()), [
-    ...['To fix', 'Nell: hit points: First.', 'Nell: on talk: Second.'],
+    ...['To fix', 'Nell: hit points: this is not valid here.', 'Nell: on talk: Second.'],
     ...['The mill burned: meaning: Empty.', 'The world: text: Broken.'],
     ...['Worth a look', 'Nell: on talk: Odd.', 'Still to write', 'Nell: short.'],
   ]);
