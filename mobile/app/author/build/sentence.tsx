@@ -13,6 +13,7 @@ import { field } from './form.tsx';
 import { aim, drop, id, opened, set, type At, type Obj, type Step } from './formwrite.ts';
 import { caption, HEADED, RULE } from './order.ts';
 import { ownCaption } from './captions.ts';
+import { isLength, unmarked } from './lengths.ts';
 import { row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 import { condition } from './condition.tsx'; // a cycle: read at render time only
@@ -81,7 +82,8 @@ export function headed(at: At, path: Step[], s: Shape, value: unknown) {
   const said = mine ?? own[String(path.at(-1))];
   return {
     told,
-    name: said ?? caption(path, value),
+    name: unmarked(said ?? caption(path, value)),
+    lasts: !!at.lasts || isLength(said ?? ''),
     plain: !!mine,
   }; // `plain`: its caption says it all
 }

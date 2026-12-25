@@ -244,10 +244,10 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   a list, never by a file's path. Rule: [Book UI, Checks](../system/book-ui.md#author-mode-dev-only).
 - `settings.tsx`, `settingscaptions.ts`, `worldcaptions.ts` (loka-hcnlh.184.19): the settings' parts, `The game`, `Time and weather`, `Stats`, `Combat and death`, `Levels`, `Movement`, and a plain name for
   every field of the settings, of pools and attributes, and of a liquid, a bleed, a transport and a building (`Game seconds in a real second`, `Most the player can carry (grams)`,
-  `Room they wake in`, `Free while their corpse is in`, `Status that mending cures`). A time says its unit. An answer that leads someone: `Who`, `For quest`, `What it does`. Never
+  `Room they wake in`, `Free while their corpse is in`, `Status that mending cures`). An answer that leads someone: `Who`, `For quest`, `What it does`. Never
   `cartridge`, `real_elapsed`, `derived`, `levelling`, `units_per_hour` or `bell_cue` to the author. Rule: [Book UI, World settings](../system/book-ui.md#author-mode-dev-only).
 - `thingcaptions.ts`, `abilitycaptions.ts` `choice`, `rules.tsx` (loka-hcnlh.184.20): a plain name for every field left: an exit's (`Leads to`, `Who can go through`, `Item needed to
   climb`), a thing in a room's (`Can be read`, `Things are gathered here`), a person's, an answer's, a door's, a service's, a restock's, a fact's (`Whose it is`, `Kind of value`), a
-  topic's, an emote's and a behaviour's; and each fixed choice in words (`added`, `only these`, `each player`, `yes`). Game time is always `(game seconds)`. `captions.test.ts` walks
+  topic's, an emote's and a behaviour's; and each fixed choice in words (`added`, `only these`, `each player`, `yes`). Game time is said in words (`2 days`), never in seconds alone: a caption in the code ends in `(game seconds)` to mark such a field, and the mark is not shown. `Type a time, such as 2 days, 3 hours or 90 minutes.`, `About N minutes of real time.` `captions.test.ts` walks
   the schemas and fails for a field with no name, so an engine change that adds one names it here. A behaviour's rules read `When`, `Only if`,
   `Then`; the parts nested in them keep the file's words. A conversation's `entry` is `How it opens`; a fact's owner is `each player` or `the whole world`, the two the engine loads. Rule: [Book UI, the generic sheet](../system/book-ui.md#author-mode-dev-only).

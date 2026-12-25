@@ -1,4 +1,4 @@
-// size: allow 312, one picker: every part of it reads the same leaf
+// size: allow 316, one picker: every part of it reads the same leaf
 
 // The sentence's pickers (sentence.tsx): the verb's, grouped and searched; a word's own field; and the parts a
 // sentence may still take. A pick writes one `/change`, and closes.
@@ -209,6 +209,9 @@ function closed(node: Obj | undefined, value: unknown, at: At, late = false) {
   return s.as === 'scalar' && s.type === 'boolean' ? [true, false] : undefined;
 }
 
+/** Whether field `f` is a length of time, as say.ts words it. */
+const timed = (l: Leaf, f: string) =>
+  ['duration', 'seconds'].includes(f) || tagOf(l.v) === 'time_since';
 /** One field of the line: a closed list in words, a fact's value, else the form's own field (a definition's
  * search, a number, a word). One of a set takes the others away in the same write. */
 export function wordField(l: Leaf, f: string) {
@@ -216,7 +219,7 @@ export function wordField(l: Leaf, f: string) {
   const path = [...l.path, f];
   const value = l.v[f];
   const gone = ousted(l.v, f).map((k) => ({ path: [...l.path, k], delete: true as const }));
-  const at: At = { ...l.at, pair: (o) => [...(l.at.pair?.(o) ?? o), ...gone] };
+  const at: At = { ...l.at, lasts: timed(l, f), pair: (o) => [...(l.at.pair?.(o) ?? o), ...gone] };
   const list = closed(props[f], value, at, l.late && l.kind === 'if');
   const without = say(
     Object.fromEntries(Object.entries(l.v).filter(([k]) => k !== f)),

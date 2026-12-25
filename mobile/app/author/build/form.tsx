@@ -36,6 +36,7 @@ import {
   wrote,
   runs,
 } from './formwrite.ts';
+import { lengthAt } from './lasting.tsx'; // a cycle: read at render time only
 import { choice, FLAT, offered, READS } from './abilitycaptions.ts';
 import { asRead, asRule, byUse, caption, singular } from './order.ts';
 import { note } from './note.tsx';
@@ -61,8 +62,7 @@ export const WORDS = {
   saved: 'Saved',
 };
 export const LABEL = { ...type.label, color: ink('dim') }; // a field's visible caption
-// a block's name: in line with its value and nearer to it than to the field above; read at render, as `row`
-// is not set yet when an import cycle loads this file first
+// a block's name, nearer its value than the field above; read at render: a cycle that loads this file first has no `row` yet
 const nameRow = () => ({ ...row, paddingHorizontal: 0, marginTop: space.lg }); // mutate-skip: layout
 export const INPUT = {
   ...inRow,
@@ -279,7 +279,7 @@ const written = (
 
 /** A typed field (a string, a number, a text's words, a definition's key), written when it loses focus. */
 function typed(at: At, path: Step[], s: Shape, value: unknown) {
-  const long = at.long?.(at, path, value, s);
+  const long = at.long?.(at, path, value, s) ?? lengthAt(at, path, s, value);
   if (long) return long;
   const number = s.as === 'scalar' && s.type !== 'string';
   const words = s.as === 'claimed' && s.claim === 'TextKey';

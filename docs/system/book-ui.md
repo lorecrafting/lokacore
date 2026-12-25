@@ -1174,6 +1174,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       shuts the innermost: a picker, then its tray (loka-nj75c).
     - **Things by name.** A box that names a thing shows its name and takes its name or its key; its picks are names, a key beside one only where two share it.
       Every box is called by its caption, never by a key, to who hears it. A person or item with no name yet is titled `New person` or `New item`.
+    - **Lengths of time** (`lasting.tsx`; loka-jh7pl). A field that holds game seconds shows and takes them in words: `2 days`, `1 hour 30 minutes`, `3h`, or a
+      bare number of game seconds, by the calendar's own hour and day. Beside it, `About 2 minutes of real time.` where the world follows the real clock at a rate of its own
+      (never of a moment, `Runs out at`). What is no length is not written: it stays in the box, which says how to type one.
     - **Reading a file.** A page whose file is still being read says `Loading…`.
     - **The end of a page.** `＋ Add to it` and `Everything else` open one at a time, and what opens is brought into view, never what was pressed out of it. What may be added stands in
       a tray, as a value's picker does.
@@ -1889,7 +1892,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   every event a rule waits for and every list of steps is drawn as sentences, wherever the form meets one.
   [`say.ts`](../../kernel/ts/play/say.ts) makes them from the patterns in
   [`say_words.ts`](../../kernel/ts/play/say_words.ts); `sentence.tsx` draws them and `sentencepick.tsx` changes them.
-  - **A rule** reads `When`, `Only if`, `Then`, in that order, then `Once`, `Not again for (game seconds)`, `After (game seconds)`.
+  - **A rule** reads `When`, `Only if`, `Then`, in that order, then `Once`, `Not again for`, `After`.
     `Only if` always stands; with no condition it reads `Always`. A definition that extends another and
     writes no part of its own reads `As in its pattern`.
   - **Words.** A thing is said by its name; one with no name by its key, spaces for `_`. An open filter reads as

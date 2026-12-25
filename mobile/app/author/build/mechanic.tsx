@@ -19,6 +19,7 @@ import {
   type Write,
 } from './formwrite.ts';
 import { ownCaption } from './captions.ts';
+import { unmarked } from './lengths.ts';
 import { reveal } from './reveal.ts';
 import { ed, run } from './roomedit.tsx';
 import { act, greyed } from './sheet.tsx';
@@ -44,7 +45,7 @@ type Named = Props & { label?: string; first?: () => void }; // one field's Add 
 /** What Add… calls field `k`. */
 const called = (at: At, path: Step[], s: Named, k: string) =>
   s.label ??
-  (ownCaption(at.kind, [...path.slice(at.entry ?? 0), k]) ?? k) +
+  unmarked(ownCaption(at.kind, [...path.slice(at.entry ?? 0), k]) ?? k) +
     (s.required.includes(k) ? ` ${WORDS.required}` : '');
 
 /** Add…'s two groups for the object at `path`: its absent fields, and at the root its absent mechanics. */
