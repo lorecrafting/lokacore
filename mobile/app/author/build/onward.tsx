@@ -98,7 +98,7 @@ async function next(todos?: Todo[]) {
   const i = w.lines.findIndex((l, j) => j > w.i && missing(l, j));
   if (i >= 0) return open({ ...w, i, due: true }, stack.swap); // in the place of the last, so Back is Checks
   stop();
-  known.open('checks');
+  stack.swap('checks');
 }
 function stop() {
   keep(null);

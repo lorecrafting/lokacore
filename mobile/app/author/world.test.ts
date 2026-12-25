@@ -591,13 +591,22 @@ test('a room is typed, shown and picked by its name', async (t) => {
   assert.deepEqual([sent(), g.input().props.value], [[['entry', 'room_2']], 'The Mill']);
   await g.typed('Barn');
   assert.deepEqual([sent(), g.said()], [[], [['no room Barn', 'polite']]], 'which of the two?');
+  assert.equal(g.input().props.dataSet?.box, 'cartridge.json:["entry"]'); // a tray's box: Escape leaves it
+  storyNames = { room_1: 'The Barn', room_2: 'the barn', room_3: 'room_2' };
+  const h = await compiled(rooms, 'cartridge.json', 'entry');
+  assert.deepEqual(h.picks(['entry']).toSorted(), ['The Barn (room_1)', 'r1', 'room_2 (room_3)', 'the barn (room_2)']); // prettier-ignore
+  for (const t of ['The Barn', 'THE BARN']) await h.typed(t);
+  assert.deepEqual(sent(), []);
+  await h.typed('THE BARN (room_1)');
+  assert.deepEqual(sent(), [['entry', 'room_1']]);
 });
 
 // Breaks (loka-x1frg): a room key typed and left while another gesture writes is forgotten, so
 // leaving the field again writes nothing; a pick pressed mid-gesture told something or left typed.
 test('a room key left while another gesture writes stays typed; leaving it again writes it', async (t) => {
   const cart = structuredClone(files.get('cartridge.json'));
-  t.after(() => ((storyNodes = [{ ref: 'r1', kind: 'room' }]), files.set('cartridge.json', cart)));
+  storyNames = { room_2: 'Mill' };
+  t.after(() => ((storyNames = {}), (storyNodes = [{ ref: 'r1', kind: 'room' }]), files.set('cartridge.json', cart))); // prettier-ignore
   const rooms = ['r1', 'room_2'].map((ref) => ({ ref, kind: 'room' }));
   const g = await compiled(rooms, 'cartridge.json', 'entry');
   let release = () => {};
@@ -605,15 +614,15 @@ test('a room key left while another gesture writes stays typed; leaving it again
   void run(() => new Promise<void>((r) => (release = r)));
   const before = (sent(), refused());
   nodes(g.s.shown().find((x) => x.key === 'picks cartridge.json:["entry"]').props.children)
-    .find((x) => words(x) === 'room_2')
+    .find((x) => words(x) === 'Mill')
     .props.onPress();
   await settle();
   assert.deepEqual([sent(), refused()], [[], before], 'a press mid-gesture told something');
-  assert.notEqual(g.input().props.value, 'room_2', 'a press mid-gesture left the key typed');
+  assert.notEqual(g.input().props.value, 'Mill', 'a press mid-gesture left the key typed');
   g.input().props.onFocus({ target: null });
-  await g.typed('room_2');
+  await g.typed('mill');
   assert.deepEqual(sent(), [], 'written mid-gesture');
-  assert.deepEqual([refused(), g.input().props.value], [BUSY, 'room_2'], 'not kept and said');
+  assert.deepEqual([refused(), g.input().props.value], [BUSY, 'Mill'], 'not kept and said');
   release();
   await settle();
   g.input().props.onBlur();

@@ -30,9 +30,12 @@ export function ordered(
       .map((n) => [n.ref.slice(n.ref.lastIndexOf('/') + 1), n.ref]),
   );
   const called = (k: string) => (refs.has(k) ? nameOf(refs.get(k)!, story, rooms) : k);
+  // two that a typed name could mean: named alike but for case, or one by another's key
   const seen = new Map<string, number>();
-  for (const k of keys) seen.set(called(k), (seen.get(called(k)) ?? 0) + 1);
-  const name = (k: string) => (seen.get(called(k))! > 1 && called(k) !== k ? `${called(k)} (${k})` : called(k)); // prettier-ignore
+  for (const w of keys.flatMap((k) => (called(k) === k ? [k] : [k, called(k)])))
+    seen.set(w.toLowerCase(), (seen.get(w.toLowerCase()) ?? 0) + 1);
+  const twin = (k: string) => seen.get(called(k).toLowerCase())! > (called(k).toLowerCase() === k ? 2 : 1); // prettier-ignore
+  const name = (k: string) => (called(k) !== k && twin(k) ? `${called(k)} (${k})` : called(k));
   const rank = (k: string) => (near.has(refs.get(k)) ? 0 : 1);
   return {
     keys: [...keys].sort((a, b) => rank(a) - rank(b) || name(a).localeCompare(name(b))),

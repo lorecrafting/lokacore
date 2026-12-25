@@ -22,7 +22,8 @@ export const refocus = (place = '') => {
 export function toPencil(box: Element) {
   const line = box.closest('[data-testid="loka-line"]');
   const free = () => [bare(), null, undefined].includes(active());
-  setTimeout(() => free() && line?.querySelector<HTMLElement>('[data-testid="loka-pen"]')?.focus());
+  const pen = () => line?.querySelector<HTMLElement>('[data-testid="loka-pen"]');
+  setTimeout(() => setTimeout(() => free() && pen()?.focus())); // after react-native-web's own: it leaves a box one turn after Enter
 }
 /** What the pane shows is about to go (the window narrowed, `place` opened from a sheet): focus in it goes to `place`'s tab. */
 export function toTab(place: string) {

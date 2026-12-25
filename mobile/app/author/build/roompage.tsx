@@ -79,7 +79,7 @@ export function roomPage(r: Room): ReactNode {
   const words = read(r);
   // a side open says its own refusal (ways.tsx)
   const head = [inspected(r.file, r.ref), openIn(r.key) ? null : refusal()];
-  if (words === undefined) return head;
+  if (words === undefined) return [...head, undefined]; // the frame says it loads
   last = { ref: r.ref, words };
   const fold = (key: string, body: () => ReactNode) => ({
     ...{ open: opened.has(key), turn: () => toggle(key), body },
