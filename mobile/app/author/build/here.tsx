@@ -28,6 +28,7 @@ const WORDS = {
   npcs: 'Person',
   items: 'Item',
   close: 'Close',
+  page: 'Page',
   notYet: (key: string) => `${key} is not in the game yet: see Checks.`,
 };
 
@@ -246,6 +247,12 @@ export function under(ids?: string[]): ReactNode {
       ))}
     </View>
   );
+}
+/** The Book's page by its name, for a way back to it: the room, or the person or item whose page it shows. */
+export function pageName() {
+  const [kind, key] = (globalThis.sessionStorage?.getItem(ON) || `room:${known.here()}`).split(':');
+  const ref = kind === 'room' ? find(key!)?.ref : compiledOf(kind as Kind, key!)?.ref;
+  return ref ? nameOf(ref, known.story, known.rooms) : WORDS.page;
 }
 const ON = 'loka-build-on'; // the thing whose page the game shows, by its key: a compile gives it another id
 /** The entity whose page was open before the reload a write brings; none once the room's page is drawn. */

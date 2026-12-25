@@ -1112,12 +1112,12 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     the header's right, closes every sheet, back to the page; with one, Back already does. Closing the last, by either, returns focus to what opened the first, or beside the page,
     when that is no longer drawn, to the tab of the place left showing.
     The stack and each sheet's scroll survive a reload, an emptied stack staying empty; leaving
-    Build closes every sheet. `Go to <room>` opens no sheet: it starts play in the room. (Ruling: [PM decisions
+    Build closes every sheet. Beside the page, `Close` leaves the place that stands there. `Go to <room>` opens no sheet: it starts play in the room. (Ruling: [PM decisions
     delegated by the owner, 2026-12-16](../decisions/pm-decision-owner-delegated-2026-12-10.md#f49-close-and-back-on-the-build-sheets-loka-hcnlh159);
     audit F4.9, F13.2.)
-  - **Sheet foot** (6.2b). A sheet that draws one source file (a Room,
-    Person, Item or generic sheet) ends its body with that file's path, the one place a sheet shows
-    a path (loka-hcnlh.131); a sheet drawing no single file has none. Above it (6.3a, §4.9) every sheet of one
+  - **Sheet foot** (6.2b; loka-99hwt). Last among what is rare on the page of a thing one file holds (`Everything else`, `About this
+    room`, the end of its fields) is that file's path, the one place a page shows
+    a path (loka-hcnlh.131); a page drawing no single file has none. Above it (6.3a, §4.9) every sheet of one
     deletable definition (Room, Person, Item, and the generic sheet of a file under a folder; never
     a root file) ends with `Delete <key>`, as edits on a room's page run it.
   - **Sheet head** (loka-hcnlh.71, .184.2). Under a sheet's title, one read-only line: the kind of thing its
@@ -1131,10 +1131,17 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     over it.
     - **Beside the page** (from `WIDE`: the page column and the least pane, 320; loka-mgcff.4). The page stands alone in the
       middle of the window, as wide as in play, so Build turns none of its lines. A pane comes at its right only when one is asked
-      for, and the same tab, or `‹ Page`, shuts it. From 1440 it stands in the page's margin and opening it moves nothing; below that the
-      page gives way to it. The pane is not modal and the page stays playable, links and walk keys included. On the strip, Build,
+      for: a place, or a tool used with the page in sight (`Add`, the playtest). The same tab, or `Close`, shuts it. From 1440 it stands in the
+      page's margin and opening it moves nothing; below that the page gives way to it. The pane is not modal and the page stays playable,
+      links and walk keys included.
+    - **A page of Build's** (loka-99hwt; owner 2026-12-24, paraphrased: open every page in the middle). Whatever is opened to be read or changed,
+      a person, an item, a room, a quest, a rule, any file, stands in the Book's place, on its paper, its title centred as the Book's is and
+      what kind of thing it is under it, wherever it was opened from; the place it was opened from stays beside it. One way back names the
+      page under it, at last the Book's own by its name (`‹ Crossroads Inn`). Under it the Book is inert, and its walk keys walk no one. Going to a
+      room, or asking for the page of the room the player is in, shuts it: that room's page is the Book's.
+    - **The strip.** Build,
       `Add`, the news and Undo stand at the left, the tabs at the right end, where nothing that comes or goes moves them. A tab pressed keeps the focus.
-    - **On a phone** (below `WIDE`) the page is alone, and a place or a sheet covers it whole, modal, under the strip. It
+    - **On a phone** (below `WIDE`) the page is alone, and a place, a tool or a page of Build's covers it whole, modal, under the strip. It
       slides up, and its title takes the focus without scrolling the window; under reduced motion it cuts in; closing never animates. Pressing the chosen tab, once at its
       place, closes it.
     - **Margins.** The pane's text starts at the page's margin and is at most a page column wide; the Map alone runs to the
@@ -1162,7 +1169,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     - **Behind this page.** Under the items paragraph, one line says how much the page does not: `Behind this page: 2 rules, 1 detail, 3 not
       shown now`, or `nothing yet`; `…` until the map is read. A press opens, in order: `Add a person or item`, the ghost lines, the room's
       other descriptions, what happens here, the day forecast and `About this room`. Each room's stays as it was left.
-  - **Title.** In Build a press on a page's own title, the room's or that of a person or an item, writes it in place; unwritten, it shows
+  - **One press.** A press that leaves a box and lands on something else does both: the box saves and shuts once the press has come up, so nothing
+    moves from under it, and what was pressed opens once the words are saved. Words refused keep their box, which says why, and the next press goes on (loka-99hwt).
+  - **Title.** In Build a press on a page's own title, the room's or that of a person or an item, writes it in place, in its own lettering; unwritten, it shows
     `Unwritten name`. While a talk waits, the title is its speaker's and takes the talk's own line instead.
   - **The ways out** (`ways.tsx`; [the open page](../design/build-open-page.md#the-page), slice 3). In Build the
     footer's small map, its drag and its tap unchanged, stands in a cross without its two hairlines: at each
@@ -1462,7 +1471,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   sheet read it, so a file changed since is refused, never overwritten. Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Sheet.** Titled by the name of what the file defines, else the file's key (loka-hcnlh.131;
-    its path is the foot). Until the file is read the body is empty. Then its root
+    its path is among what is rare at its end). Until the file is read the body is empty. Then its root
     fields, each a block indented one step deeper than the field holding it. Open blocks and `Add…`
     lists, typed values not yet written and the field with the cursor come back after the reload a
     write causes (on web, for the browser session).

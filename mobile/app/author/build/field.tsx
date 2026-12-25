@@ -1,4 +1,4 @@
-// size: allow 407, a paragraph's field, the walk's lines, the double-click's field and the draft a line keeps share the field's module state
+// size: allow 421, a paragraph's field, the walk's lines, the double-click's field and the draft a line keeps share the field's module state
 // Build's in-place field (docs/system/book-ui.md#author-mode; slice 1.3 of
 // docs/rnd/in-game-builder-mode-2026-11-19.md §7): in Build a tap on a description's plain words
 // opens a field on that line, through the Book seam; outside Build a double-click does (page.ts). A
@@ -12,9 +12,21 @@ import { NAMED } from '../../../packages/game-view/line_words.ts';
 import type { api } from './page.ts';
 import { asSaved, noFieldNote, paragraphed, saving, unwritten, PEN } from '../prose_rules.ts';
 import { ink } from './build.ts';
-import { BESIDE, BLANK, CAPTION, CHOICE, FIELD, MARKED, NOTE, WORDS, GROWS } from './fieldstyle.ts';
+import {
+  BESIDE,
+  BLANK,
+  CAPTION,
+  CHOICE,
+  face,
+  FIELD,
+  MARKED,
+  NOTE,
+  WORDS,
+  GROWS,
+} from './fieldstyle.ts';
 import { edits, flat, keyOf, owned, keysOf, LABEL, nameKey, partOf } from './linekey.ts';
 import { dropLine, keepLine, keptLine, left } from './linedraft.ts';
+import { afterPress, settled } from './press.ts';
 import { lineOf, PAGE, pressed, rows, withLine } from './pagelines.tsx';
 import { strip } from './source.ts';
 
@@ -92,7 +104,7 @@ export function line(p: Props, own?: string): Props {
     const own = h.title?.(shown, thing);
     if (own) {
       // within the heading, still one; `static`: its pencil stands in the page's margin, not beside centred words
-      const at = { style: { position: 'static' as const }, children: p.children };
+      const at = { style: [face(p.style), { position: 'static' as const }], children: p.children };
       return { ...p, children: <Text key="own" {...editable(h, at, own, shown, blank)} /> };
     }
     const pen = h.pencil?.(shown, thing);
@@ -202,7 +214,9 @@ const read = (h: Hooks, key: string, words: string): Promise<[number, any]> =>
     .catch(down);
 async function edit(h: Hooks, key: string, i = 0) {
   if (h.unsee?.()) return; // the words Preview as shows are not the key's: a tap first shows them again
-  if (busy) return; // a tap elsewhere replaces a field left open (a notice, another page)
+  const said = field?.note;
+  await settled(); // the box this press left saves first
+  if (busy || (field?.note && field.note !== said)) return; // its words were refused, and it now says why
   busy = true;
   const words = h.said.get(key) ?? '';
   const lone = lineOf(key, words, i) === words; // else a page's line i: its own box (`walk`)
@@ -375,7 +389,7 @@ function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
         keepLine(f.id!, at.words, asSaved(f.key, at.file, d, at.words)),
         void (f.draft = d)
       )}
-      onBlur={() => (h.commit(), void save(h, f))} // the Hold lasts while it has focus
+      onBlur={() => (h.commit(), afterPress(() => save(h, f)))} // the Hold lasts while it has focus
       onKeyPress={(e) => {
         const k = e.nativeEvent as { key: string; shiftKey?: boolean };
         if (k.key === 'Escape') done(h, f);

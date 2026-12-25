@@ -85,7 +85,7 @@ export const lastGood = (m: Pick<Message, 'diagnostics' | 'kept'>) =>
   playsLastGood(m) && warn(WORDS.lastGood);
 /** A gesture's compile not yet answered (audit F3.5): `Building…`, and the old page dimmed under it. */
 export const busy = (on: boolean) => (on ? WORDS.building : '');
-export const page = (on: boolean, wide: boolean) => [wide ? { width: COLUMN } : PAGE, on && DIM];
+export const page = (on: boolean) => [PAGE, on && DIM];
 const PAGE = { flex: 1 }; // mutate-skip: layout
 const DIM = { opacity: opacity.disabled };
 const ref = (r: string) => nameOf(r, known.story, known.rooms);

@@ -9,8 +9,10 @@ export const tabRef = (id: string) => ({ ref: (n: Focus) => void (tabs[id] = n) 
 /** Before the first sheet opens: what has the focus now. */
 export const opens = () => void (opener = active());
 /** After the last closes: back to it; that gone (drawn anew, a reload), to the tab of `place`, showing beside the page. */
-export const refocus = (place = '') =>
-  (opener && opener.isConnected !== false ? opener : tabs[place])?.focus?.();
+export const refocus = (place = '') => {
+  const to = opener && opener.isConnected !== false ? opener : tabs[place];
+  setTimeout(() => to?.focus?.()); // once the page is uncovered: what is inert takes none
+};
 /** What the pane shows is about to go (the window narrowed, `place` opened from a sheet): focus in it goes to `place`'s tab. */
 export function toTab(place: string) {
   const had = active();

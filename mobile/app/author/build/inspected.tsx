@@ -18,10 +18,16 @@ const WORDS = {
 };
 
 const head = (lines: ReactNode) => (
-  <View key="inspected" style={{ paddingHorizontal: space.md /* mutate-skip: layout */ }}>
+  <View key="inspected" style={UNDER}>
     {lines}
   </View>
 );
+// centred under the title, and clear of what follows
+const UNDER = {
+  alignItems: 'center',
+  paddingHorizontal: space.md,
+  paddingBottom: space.md,
+} as const; // mutate-skip: layout
 const ONE = new Map(KINDS.map((k) => [k.node, k.one])); // each kind's plain name
 const kindOf = (ref: string) => ref.slice(ref.indexOf(':') + 1, ref.lastIndexOf('/'));
 /** A sheet's head, under the title that names it: what kind of thing its file defines, how many lines the last

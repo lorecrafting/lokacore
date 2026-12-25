@@ -237,7 +237,9 @@ test('a sheet covers the page, under the strip, and Back gives it back', LONG, a
   assert.ok(tab.y + tab.height <= at.y, `the tabs end at ${tab.y + tab.height}, over ${at.y}`);
   assert.equal(await sheet().getAttribute('aria-modal'), 'true');
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await sheet().getByRole('button', { name: 'Back to Page' }).tap();
+  await sheet()
+    .getByRole('button', { name: /^Back to / })
+    .tap();
   await until(async () => !(await sheet().count()), 'back on the page');
 });
 
@@ -265,7 +267,9 @@ test('the page adds an exit, makes one one-way and deletes one', LONG, async () 
   const side = (name: RegExp) => ways().getByRole('button', { name }).tap();
   await side(/^No exit south/);
   await reloads(() => ways().getByRole('button', { name: 'New room' }).tap());
-  await sheet().getByRole('button', { name: 'Back to Page' }).tap(); // the new room's fields opened over it
+  await sheet()
+    .getByRole('button', { name: /^Back to / })
+    .tap(); // the new room's fields opened over it
   await ways()
     .getByRole('button', { name: /^South leads to / })
     .first()

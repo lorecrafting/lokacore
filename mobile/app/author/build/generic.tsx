@@ -36,7 +36,7 @@ import { refusePlan } from '../../../../kernel/ts/play/spawns.ts';
 import { schedule } from './schedule.tsx';
 import { spawnBlocks } from './spawn.tsx'; // a cycle: read at render time only
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
-import { sheets } from './sheet.tsx';
+import { Foot, sheets } from './sheet.tsx';
 import { referrers } from './thing.tsx';
 import { settings } from './settings.tsx';
 import { refs, world } from './world.tsx';
@@ -291,11 +291,12 @@ function body(file: string) {
   const doc = g.doc as Obj;
   const at = atOf(file, g);
   const key = file.replace(/^.*\//, '').replace(/\.\w+$/, '');
-  const drop = !rootFile(file) && foot(key, file, `def:${file}`, referrers(file));
+  const drop = rootFile(file) ? <Foot key="source" file={file} /> : foot(key, file, `def:${file}`, referrers(file)); // prettier-ignore
   const scene = g.kind === 'scenes' && cutscene(at, g.root, doc, file, drop); // its story first (cutscene.tsx)
   if (scene) return [refusal(), scene];
   const rules = afterFields(at, doc, refOf(file, known.files));
-  if (g.kind === 'cartridge') return [refusal(), settings(at, g.root, doc, (f) => load(f)?.doc)];
+  if (g.kind === 'cartridge')
+    return [refusal(), settings(at, g.root, doc, (f) => load(f)?.doc), drop];
   return [refusal(), field(at, [], rootOf(g), g.doc), rules, drop];
 }
 

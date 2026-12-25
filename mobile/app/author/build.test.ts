@@ -137,14 +137,12 @@ test('the Build switch changes no game state; the strip says what the Hold parks
   }
 });
 
-// Breaks: a reload losing the open sheet or its scroll, or reopening a sheet outside Build; or the
-// sheet's foot not naming the file its source is in.
-test('a reload brings back the open sheet, scrolled where it was, its source file at its foot', async () => {
+// Breaks: a reload losing the open sheet or its scroll, or reopening a sheet outside Build.
+test('a reload brings back the open sheet, scrolled where it was', async () => {
   const { Sheet, sheets } = await import('./build/Build.tsx');
   sheets['stand-in'] = {
     title: () => 'Stand-in',
     body: () => 'stand-in sheet',
-    file: () => 'rooms/hall.yaml',
   };
   const s = store();
   keep(s, { on: true, sheets: ['stand-in'], at: { 'stand-in': 120, gone: 7 } });
@@ -153,9 +151,7 @@ test('a reload brings back the open sheet, scrolled where it was, its source fil
   let saved: unknown;
   const shown = { id: 'stand-in', y: open.at!['stand-in'] };
   const drawn = Sheet({ ...shown, scrolled: (y) => (saved = y) }) as any;
-  const [body, foot] = drawn.props.children;
-  assert.equal(body, 'stand-in sheet');
-  assert.equal(foot.props.file, 'rooms/hall.yaml');
+  assert.equal(drawn.props.children, 'stand-in sheet');
   let to: unknown;
   drawn.props.ref.current = { scrollTo: (at: unknown) => (to = at) };
   drawn.props.onContentSizeChange();
@@ -248,6 +244,7 @@ test('sheets stack to four, Back closes the top, and the sheet is modal only ove
     assert.deepEqual(head(), ['A', 'Back to Page']);
     back().props.onPress();
     assert.equal(dialog(), undefined);
+    await new Promise((r) => setTimeout(r));
     assert.equal(focused, 1, 'the last Back returns the focus to what opened the first sheet');
   } finally {
     Object.assign(globalThis, {

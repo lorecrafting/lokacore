@@ -33,6 +33,19 @@ export const sheets: Record<
 export const BUILD = 'loka-build';
 /** The strip's places, each a tab; none ever stands on a sheet. */
 export const PLACES = ['contents', 'map', 'checks'];
+const TOOLS = ['add', 'play']; // used with the game's page in sight
+/** Whether sheet `id` is a page of its own, which on a wide window stands in the Book's place, not beside it. */
+export const isPage = (id?: string) => !!id && ![...PLACES, ...TOOLS].includes(id);
+/** On a wide window, of the open sheets `ids`: the page over the Book's, and the list or tool beside them. */
+export const laid = (ids: string[]) => ({
+  over: isPage(ids.at(-1)) ? ids.at(-1) : undefined,
+  beside: ids.findLast((id) => !isPage(id)),
+});
+/** Shuts the pages over the Book's: what stands beside it stays. */
+export const uncovered = ({ sheets = [], ...b }: Builder): Builder => {
+  const rest = sheets.slice(0, sheets.findLastIndex((id) => !isPage(id)) + 1);
+  return kept(rest.length ? { ...b, sheets: rest } : b);
+};
 /** Build on or off, and the open sheets (bottom first, ids like `checks` or `room:<key>`), open only in Build.
  * `at`: how far each is scrolled, a place's kept while it is shut.
  * `room`: the room of the last write, which Start in this room goes back to. */

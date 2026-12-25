@@ -56,6 +56,7 @@ test('Close shuts every sheet back to the page, and a reload keeps them shut', a
       undefined,
       'no sheet comes back on a reload',
     );
+    await new Promise((r) => setTimeout(r));
     assert.equal(focused, 1, 'the focus returns to what opened the first sheet');
     open('a');
     assert.equal(close(), undefined, 'one sheet: Back is the way to the page');

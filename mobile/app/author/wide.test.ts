@@ -24,7 +24,8 @@ Object.assign(globalThis, {
     return { status: answer[0], json: async () => answer[1] };
   },
 });
-const { Strip, install, open, altClick, hear } = await import('./build/Build.tsx');
+const { Strip, install, open, altClick, hear, sheets } = await import('./build/Build.tsx');
+const { known } = await import('./build/known.ts');
 const { Foot } = await import('./build/sheet.tsx');
 const { type } = await import('../book/tokens.ts');
 const { BUILD, opened, restored, swapped } = await import('./build/build.ts');
@@ -110,7 +111,7 @@ test('the page stands alone until a pane is asked for, which the same press shut
   install({ seen, said: new Map(), redraw() {}, api: api as never });
   Object.assign(globalThis, { innerWidth: 1440 });
   const drawn = () => nodes(Strip({ children: 'book' }));
-  const page = () => drawn().find((n) => n.props?.testID === 'loka-book').props.style[0].width;
+  const page = () => drawn().find((n) => n.props?.style?.width)?.props.style.width;
   const pane = () => drawn().find((n) => ['region', 'dialog'].includes(n.props?.role));
   const chosen = () =>
     ['Project', 'Map', 'Checks'].filter(
@@ -130,7 +131,10 @@ test('the page stands alone until a pane is asked for, which the same press shut
   press(drawn(), 'Map');
   is('region', 'Map');
   const way = () => nodes(pane()).find((n) => n.props?.accessibilityLabel?.startsWith('Back to '));
-  assert.equal(way().props.accessibilityLabel, 'Back to Page');
+  assert.equal(way(), undefined, 'what stands beside the page goes back nowhere');
+  press(nodes(pane()), 'Close');
+  assert.equal(pane(), undefined);
+  press(drawn(), 'Map');
   assert.equal(
     pane().props['aria-label'],
     'Map',
@@ -175,6 +179,60 @@ test('the page stands alone until a pane is asked for, which the same press shut
   assert.equal(pane().props['aria-label'], 'Add', 'a sheet being worked in stays through both');
 });
 
+// Breaks: a thing of Build's drawn in the strip beside the page on a wide window, with another title and ground than the same
+// thing has in the room; the list it was opened from gone, or no way back to the room by its name; the Book under it still
+// pressed, or walked with the arrow keys, by a player no one sees; a jump to a room, or the room's own page asked for, left
+// under it; or a tool that needs the game in sight standing over it.
+test('a page of Build’s stands in the Book’s place, and the list beside it', async () => {
+  Object.assign(globalThis, { innerWidth: 1440 });
+  stored.set(BUILD, '{"on":true}');
+  let keyed: ((e: object) => void) | undefined;
+  Object.assign(document, { addEventListener: (_: string, run: typeof keyed) => (keyed = run) });
+  install({ seen: new Map(), said: new Map(), redraw() {}, api: api as never });
+  const drawn = () => nodes(Strip({ children: 'book' }));
+  const framed = () => drawn().filter((n) => ['region', 'dialog'].includes(n.props?.role));
+  const names = () => framed().map((n) => n.props['aria-label']);
+  const book = () => drawn().find((n) => n.props?.testID === 'loka-book').props.inert;
+  const way = (i: number) =>
+    nodes(framed()[i]).find((n) => n.props?.accessibilityLabel?.startsWith('Back to ')).props;
+  const walked = (key = 'ArrowUp') => {
+    let stopped = false;
+    keyed!({ key, stopPropagation: () => (stopped = true) });
+    return !stopped;
+  };
+  sheets.quest = { title: () => 'The Ring', body: () => null };
+  known.here = () => 'hall';
+  open('contents');
+  assert.deepEqual([names(), book(), walked()], [['Project'], false, true]);
+  open('quest:ring');
+  assert.deepEqual([names(), book()], [['The Ring', 'Project'], true]);
+  assert.deepEqual([walked(), walked('PageDown'), walked('a')], [false, false, true]);
+  const title = nodes(framed()[0]).find((n) => n.props?.accessibilityRole === 'header').props;
+  assert.deepEqual([title.style.fontSize, title.style.textAlign], [type.pageTitle.fontSize, 'center']); // prettier-ignore
+  assert.equal(way(0).accessibilityLabel, 'Back to Page', 'the Book’s page, not the list in sight');
+  way(0).onPress();
+  assert.deepEqual([names(), book()], [['Project'], false], 'the list stays');
+  open('quest:ring');
+  open('play');
+  assert.deepEqual(
+    [names(), book()],
+    [['Playtest'], false],
+    'a tool is used with the game in sight',
+  );
+  way(0).onPress();
+  assert.deepEqual(names(), ['The Ring', 'Project']);
+  press(nodes(framed()[1]), 'Close');
+  assert.deepEqual(names(), ['The Ring'], 'the list shuts alone');
+  open('room:hall');
+  assert.deepEqual(names(), [], 'the room’s page is the Book’s own');
+  Object.assign(globalThis, { innerWidth: 390 });
+  open('contents');
+  open('quest:ring');
+  assert.deepEqual([names(), way(0).accessibilityLabel, walked()], [['The Ring'], 'Back to Project', false]); // prettier-ignore
+  press(drawn(), 'Close');
+  assert.deepEqual(names(), []);
+});
+
 // Breaks: beside the page, the focus lost with the sheet Back closes (it stays on what opened it, or, that drawn anew,
 // on its place's tab), or moved by a press of a tab.
 test('beside the page the focus is never left on something gone', async () => {
@@ -199,15 +257,18 @@ test('beside the page the focus is never left on something gone', async () => {
   open('add');
   active(null);
   back();
+  await settle();
   assert.deepEqual(at.splice(0), ['pencil']);
   active(thing('a row of the map', false));
   open('add');
   back();
+  await settle();
   assert.deepEqual(at.splice(0), ['Map']);
   active(thing('Edit on the map', false));
   open('add');
   open('play');
   press(drawn(), 'Close'); // every sheet, what opened the first gone too
+  await settle();
   assert.deepEqual(at.splice(0), ['Map']);
   open('map');
   active(thing('More…', false)); // of Add, gone as Project opens
