@@ -1,4 +1,4 @@
-// size: allow 700, the quest page: its cases share one compiled world and the page over it
+// size: allow 710, the quest page: its cases share one compiled world and the page over it
 // A quest's own page (author/build/quest.tsx, questpage.tsx, questwalk.tsx, questjournal.tsx, questways.ts). Its sentences
 // are questsaid.test.ts's. What acts on a quest is
 // the kernel's to say (kernel/ts/test/questpath.test.ts); here, how the page says it, where a line leads and what an Add writes.
@@ -240,7 +240,10 @@ test('its endings each say what brings them, and lead there', async () => {
   const draw = await page();
   const said = words(draw());
   assert.match(said, /Given.*The player says “unwritten answer” to Hob\./);
-  assert.match(said, /Late.*Time runs out 2h after it starts\./);
+  assert.match(
+    said,
+    /Late.*Time runs out 2h of game time after it starts, about 2m of real time\./,
+  );
   await press(draw(), 'Edit what brings “kept”');
   await press(draw(), 'When anyone enters The Hall');
   await press(draw(), 'Edit what brings “sold”');
@@ -448,7 +451,10 @@ test('a part it changes keeps the rest of its parent’s', async () => {
   const offer = { label: { prose: 'Ask' } };
   source = { extends: 'old_ring', name: SOURCE.name, offer, deadline: { outcome: 'late' } };
   const said = words((await page('none'))());
-  assert.match(said, /The player picks “Ask” with Hob\..*Time runs out 2h after it starts\./);
+  assert.match(
+    said,
+    /The player picks “Ask” with Hob\..*Time runs out 2h of game time after it starts, about 2m of real time\./,
+  );
 });
 
 // Breaks: how many ways it ends counted wrong, or counted for one; a pencil beside words that stand open to be written.
@@ -496,7 +502,7 @@ test('a quest not in the game yet shows its fields', async () => {
   assert.ok(labels(draw()).includes('Fields'));
   assert.match(
     words(draw()),
-    /What ends it shows once the game has it\..*Late.*Time runs out 2h after/,
+    /What ends it shows once the game has it\..*Late.*Time runs out 2h of game time after/,
   );
   assert.doesNotMatch(words(draw()), /Nothing (starts|ends) it/);
 });
@@ -528,11 +534,12 @@ test("an area's room opens its own page, wherever it is kept", async () => {
   assert.deepEqual(opens, ['room:hall']);
 });
 
-// Breaks: an Add of a field the file has, or a first value the compiler refuses: an offer by no one, a limit with no end.
+// Breaks: an Add of a field the file has, or a first value the compiler refuses: an offer by no one, a limit with no end, or one that is over in minutes of play.
 test('Add offer and Add time limit start as ones that compile', async () => {
   let draw = await page();
   assert.ok(!labels(draw()).some((l) => /^(Offer|Time limit)$/.test(l)));
   source = { name: SOURCE.name, objective: SOURCE.objective };
+  clock = { time_policy: { profile: 'real_elapsed', rate: 1 } };
   draw = await page();
   await press(draw(), 'Offer');
   assert.ok(
@@ -546,9 +553,14 @@ test('Add offer and Add time limit start as ones that compile', async () => {
     wrote().map((o) => o[0]),
     [
       { path: ['offer'], value: { label: { prose: '~' }, target: { kind: 'npc', npc: 'ann' } } },
-      { path: ['deadline'], value: { after: 1000, outcome: 'late' } },
+      { path: ['deadline'], value: { after: 4000, outcome: 'late' } },
     ],
+    'whole days of 1000 that last a real hour',
   );
+  clock = {};
+  draw = await page();
+  await press(draw(), 'Time limit');
+  assert.equal(wrote().at(-1)![0].value.after, 1000, 'no real clock: a day');
 });
 
 // Breaks: a stop out of the order a player meets it, or without the journal's words there.
@@ -578,11 +590,11 @@ test('each of its words and values is changed where it stands', async () => {
   await settle();
   assert.deepEqual(wrote().at(-1), [{ path: ['journal', 'active'], value: { prose: 'Seek.' } }]);
   await press(draw(), 'Edit what brings “late”');
-  await press(draw(), '2h');
+  await press(draw(), '2h of game time');
   assert.match(words(draw()), /Runs out after/);
-  await press(draw(), '2h');
+  await press(draw(), '2h of game time');
   assert.doesNotMatch(words(draw()), /Runs out after/, 'a second press shuts it');
-  await press(draw(), '2h');
+  await press(draw(), '2h of game time');
   await press(draw(), 'Edit the goal');
   assert.doesNotMatch(words(draw()), /Runs out after/);
   delete (source as any).objective;
@@ -630,6 +642,10 @@ test('its foot adds hints, and has the words no stop has', async () => {
 
 // Breaks: a hint offered in a world with no real clock, which the compiler refuses, and the world with it.
 test('hints are added only where time follows the real clock', async () => {
+  const journal = source.journal as object;
+  source.journal = { ...journal, hints: { active: [{ after: 3, text: { prose: 'Dig.' } }] } };
+  assert.match(words((await page())()), /Time runs out before the hint shows/); // two hours are 2.4 minutes
+  source.journal = journal;
   clock = {};
   known.files = {};
   known.files = { [RING]: FILE };

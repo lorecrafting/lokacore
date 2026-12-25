@@ -13,7 +13,7 @@ import { opened, toggle, type Obj, type Step } from './formwrite.ts';
 import type { Row } from './homes.tsx';
 import { inWords, told } from './itempage.tsx'; // a cycle: read at render time only
 import type { Named, Piece } from './itemsaid.ts';
-import { ownWords } from './questjournal.tsx';
+import { ownWords, rate } from './questjournal.tsx';
 import { beginSaid, endSaid, goalSaid, isSaid, lateSaid, type Value } from './questsaid.ts';
 import { spaced } from './questwalk.tsx';
 import { kindOf, pathOf, wayRows } from './questways.ts';
@@ -113,7 +113,7 @@ function ending(q: Quest, { outcome, by, own }: Ending, every: 'resolved' | 'fai
   const rows = wayRows(by);
   const name = spaced(outcome);
   const itself =
-    every === 'failed' ? lateSaid(q.whole.deadline as Obj, value(q), dur) : [WORDS.done];
+    every === 'failed' ? lateSaid(q.whole.deadline as Obj, value(q), dur, rate()) : [WORDS.done];
   const pieces = endSaid(ways(rows), own && itself);
   return {
     key: `end ${outcome}`,
@@ -127,7 +127,7 @@ function ending(q: Quest, { outcome, by, own }: Ending, every: 'resolved' | 'fai
 /** How it begins, and its goal. */
 function firstStops(q: Quest, starts: Row[]): quiet.Stop[] {
   const [say, v] = [named(q.f), value(q)];
-  const begins = beginSaid(q.whole, v, say, ways(starts), !!pathOf(q.ref));
+  const begins = beginSaid(q.whole, v, say, ways(starts), !!pathOf(q.ref), rate());
   const goal = goalSaid(q.whole, v, say, q.unread);
   return [
     {

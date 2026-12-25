@@ -30,22 +30,40 @@ export const isSaid = (q: Obj, v: Value, named: Named, parent?: string): Piece[]
   ...(parent ? [[`What has no pencil is written in ${parent}.`]] : []),
 ];
 
-const hints = (j: Obj, v: Value, named: Named, stage: string): Piece[][] => {
+/** `ends`: the real minutes it has before time runs out, where that is known. */
+const hints = (j: Obj, v: Value, named: Named, stage: string, ends = Infinity): Piece[][] => {
   const all = (j.hints?.[stage] ?? []) as Obj[];
   const at = ['journal', 'hints', stage];
   if (all.length === 1) {
     const said = named('text', all[0]!.text);
-    return [[`After ${times(all[0]!.after, 'minute')}, a hint: “`, v(said, ...at), close(said)]];
+    return [
+      [`After ${times(all[0]!.after, 'real minute')}, a hint: “`, v(said, ...at), close(said)],
+      ...(all[0]!.after >= ends ? [['Time runs out before the hint shows.']] : []),
+    ];
   }
   const after = all.map((h) => h.after);
+  const unseen = after.filter((n) => n >= ends);
   return all.length
-    ? [['It gives ', v(times(all.length, 'hint'), ...at), `, after ${after.slice(0, -1).join(', ')} and ${times(after.at(-1), 'minute')}.`]] // prettier-ignore
+    ? [
+        ['It gives ', v(times(all.length, 'hint'), ...at), `, after ${after.slice(0, -1).join(', ')} and ${times(after.at(-1), 'real minute')}.`], // prettier-ignore
+        ...(unseen.length
+          ? [[`Time runs out before the ${times(unseen[0], 'minute')} are up.`]]
+          : []),
+      ]
     : [];
 };
 
 /** What starts it, and what the journal has beside its words while it runs; `held`: the game has it, so what starts it is known. */
-export function beginSaid(q: Obj, v: Value, named: Named, ways: Way[], held: boolean): Piece[][] {
+export function beginSaid(
+  q: Obj,
+  v: Value,
+  named: Named,
+  ways: Way[],
+  held: boolean,
+  rate?: number,
+): Piece[][] {
   const { offer, journal: j = {} } = q;
+  const limit = q.deadline?.after; // its clock and a hint's are one (kernel/ts/src/view/quest_journal.ts)
   const { npc, room } = offer?.target ?? {};
   const where = npc ? ` with ${named('npc', npc)}` : room ? ` in ${named('room', room)}` : '';
   const others = (j.active_variants ?? []).length;
@@ -58,7 +76,7 @@ export function beginSaid(q: Obj, v: Value, named: Named, ways: Way[], held: boo
       ? []
       : [[held ? 'Nothing starts it yet.' : 'What starts it shows once the game has it.']]),
     ...(others ? [['Its words change with ', v(times(others, 'condition'), 'journal', 'active_variants'), '.']] : []), // prettier-ignore
-    ...hints(j, v, named, 'active'),
+    ...hints(j, v, named, 'active', rate && limit !== undefined ? limit / rate / 60 : undefined),
   ];
 }
 
@@ -103,8 +121,17 @@ export const endSaid = (ways: Way[], own?: Piece[]): Piece[][] => [
   ...waysSaid(ways),
   ...(own ? [own] : []),
 ];
-/** When time runs out. */
-export const lateSaid = (limit: Obj | undefined, v: Value, dur: (n: number) => string): Piece[] =>
+/** When time runs out: in game time, and in real time where `rate` game seconds pass in a real one. */
+export const lateSaid = (
+  limit: Obj | undefined,
+  v: Value,
+  dur: (n: number) => string,
+  rate?: number,
+): Piece[] =>
   limit?.after === undefined
     ? ['Time runs out at ', v('a set time', 'deadline'), '.']
-    : ['Time runs out ', v(dur(limit.after), 'deadline'), ' after it starts.'];
+    : [
+        'Time runs out ',
+        v(`${dur(limit.after)} of game time`, 'deadline'),
+        ` after it starts${rate ? `, about ${dur(Math.round(limit.after / rate))} of real time` : ''}.`,
+      ];

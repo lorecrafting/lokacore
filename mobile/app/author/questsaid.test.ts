@@ -21,7 +21,7 @@ test('how it begins', () => {
   const said = beginSaid(q, v, named, [], true);
   assert.equal(
     read(said),
-    'The player picks “Take it” with npc hob. Its words change with 1 condition. After 5 minutes, a hint: “Look up.”',
+    'The player picks “Take it” with npc hob. Its words change with 1 condition. After 5 real minutes, a hint: “Look up.”',
   );
   assert.deepEqual(paths(said), ['offer', 'journal.active_variants', 'journal.hints.active']);
   assert.equal(read(beginSaid({}, v, named, [], true)), 'Nothing starts it yet.');
@@ -34,8 +34,20 @@ test('how it begins', () => {
   const more = { journal: { hints: { objectives_met: [1, 5, 9].map((n) => hint(n, 'x')) } } };
   assert.match(
     read(goalSaid(more, v, named, false)),
-    /It gives 3 hints, after 1, 5 and 9 minutes\.$/,
+    /It gives 3 hints, after 1, 5 and 9 real minutes\.$/,
   );
+});
+
+// Breaks: a hint that time runs out before shown as if the player saw it (the engine shows one at `after` real minutes of the limit's own clock), or one in time said to be late.
+test('a hint that comes after time runs out', () => {
+  const late = (after: number[], rate?: number) =>
+    read(beginSaid({ deadline: { after: 86400 }, journal: { hints: { active: after.map((n) => ({ after: n, text: 'x' })) } } }, v, named, [], true, rate)); // prettier-ignore
+  assert.match(late([30], 50), /Time runs out before the hint shows\.$/); // a game day is 28.8 real minutes
+  assert.doesNotMatch(late([28], 50), /Time runs out/);
+  assert.match(late([24], 60), /before the hint shows/, 'time runs out first as both come at once');
+  assert.match(late([5, 29, 40], 50), /Time runs out before the 29 minutes are up\.$/);
+  assert.doesNotMatch(late([5, 28], 50), /Time runs out/);
+  assert.doesNotMatch(late([30]), /Time runs out/, 'no real clock');
 });
 
 // Breaks: a kind of goal unsaid, a swap said to wait for a condition the engine does not read, a part of another kind of goal not said, or its patrol or expedition with no press of its own.
@@ -85,7 +97,14 @@ test('what brings an end, and what it is', () => {
   const all = [way('dialogue', '“Yes” to Hob'), way('action', 'sell'), way('scene', 'Dream'), way('reaction', 'When it rains'), way('reaction', 'Rain')]; // prettier-ignore
   assert.equal(read(waysSaid(all)), 'The player says “Yes” to Hob. The player does sell. The cutscene Dream plays. When it rains. The rule Rain runs.'); // prettier-ignore
   const dur = (n: number) => `${n}s`;
-  assert.equal(read([lateSaid({ after: 9 }, v, dur)]), 'Time runs out 9s after it starts.');
+  assert.equal(
+    read([lateSaid({ after: 90 }, v, dur)]),
+    'Time runs out 90s of game time after it starts.',
+  );
+  assert.equal(
+    read([lateSaid({ after: 90 }, v, dur, 20)]),
+    'Time runs out 90s of game time after it starts, about 5s of real time.',
+  );
   assert.equal(read([lateSaid({ at: 9 }, v, dur)]), 'Time runs out at a set time.');
   assert.equal(read(isSaid({ name: 'Done!', repeatable: true }, v, named)), 'The journal calls it “Done!” It can be taken again and again.'); // prettier-ignore
 });
