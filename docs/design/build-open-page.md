@@ -198,9 +198,9 @@ mended (from {escrow}), pulled down.
 
 Each keeps today's writes; what changes is how it is shown. *Now* names the file that is taken over.
 
-**Conversation** (person's page, *Conversations*; now `talk.tsx`, `choices.tsx`). A script: what they say, then the answers
-in their order, each with, in the author's hand, `only if`, `then` and `goes to`. `goes to` offers this conversation's other
-lines, a new line, back to the answers, or the end. The parts used rarely wait in the answer's `More…`: once, a
+**Conversation** (person's page, *Conversations*; `talkpage.tsx`, `choices.tsx`). It reads as the talk: what they say, then the
+answers in their order; a press on one plays its reply, with one line for what it does and where it leads. Each has its pencil. It leads to this conversation's other
+lines, a new line, back to the answers, or the end. The parts used rarely wait in the answer's `＋ Add to it`: once, a
 test, a price, giving or getting something, starting a quest, an hour it is open, sitting, a story point, leading
 someone, a patrol, a lesson. A person with several conversations shows them in the order the engine tries them, headed
 *The first that fits is used.* One marked `entry` always opens first; one with a `keyword` opens only when that

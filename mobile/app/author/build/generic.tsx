@@ -102,13 +102,15 @@ function mechanics(kind: string, doc: Record<string, unknown>, defs: Defs): Mech
   };
 }
 
+/** The world's capabilities; undefined until cartridge.json is read. */
+export const caps = () => cart && (cart.doc.requires?.capabilities ?? {});
 type Row = { book?: { edit?: string } };
 /** The root fields a block draws instead of the form: the registry row's Book edit file. */
 function claims(kind: string, doc: Record<string, unknown>) {
   const by: Record<string, Block> = {
     'combat.tsx': combat,
     'schedule.tsx': schedule(doc.room, cart?.doc.calendar?.hours_per_day),
-    'choices.tsx': choices(doc, cart && (cart.doc.requires?.capabilities ?? {})),
+    'choices.tsx': choices(doc, caps()),
     'scene.tsx': scenic(doc),
     'rules.tsx': block, // the form's unions are the Rules block already (form.tsx `field`)
     'world.tsx': world((f) => load(f)?.doc),

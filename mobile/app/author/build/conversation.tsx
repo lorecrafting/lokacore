@@ -19,6 +19,7 @@ import { known } from './known.ts';
 import { questsIn } from './questways.ts'; // a cycle: read at render time only
 import { lost, row, run } from './roomedit.tsx';
 import { act } from './sheet.tsx';
+import { linePage, play } from './talkpage.tsx'; // a cycle: read at render time only
 import { doc, ownPage } from './thing.tsx'; // a cycle: read at render time only
 
 const WORDS = {
@@ -51,7 +52,9 @@ export function wordsOf(value: unknown) {
   const text = typeof value === 'string' ? doc('text.json')?.[value] : (value as Doc)?.prose;
   return typeof text === 'string' && !unwritten(text) ? firstWords(text) : '';
 }
-export const lineName = (ref: string) => wordsOf(source(ref)?.prompt) || WORDS.unwritten;
+/** The first words of line `ref`; none while it has none. */
+export const lineWords = (ref: string) => wordsOf(source(ref)?.prompt) || undefined;
+export const lineName = (ref: string) => lineWords(ref) ?? WORDS.unwritten;
 
 /** The words of answer `answer` of line `ref`. */
 export const answerWords = (ref: string, answer: string) =>
@@ -104,6 +107,7 @@ export function toLine(ref: string, answer = '') {
   const file = known.files[ref];
   if (!file || !npc) return known.open(`def:${file ?? known.story?.bundled?.[ref] ?? ''}`);
   stand(ref);
+  if (answer) play(file, answer);
   ownPage(`npc:${npc}`, PART);
   ask(spot(file, answer)); // the last asked for is scrolled to
 }
@@ -135,11 +139,13 @@ function drawn(l: Line, open: boolean) {
   const answer = from && source(from.ref)?.choices?.[from.choice]?.label;
   const how = from ? WORDS.after(wordsOf(answer) || WORDS.answer) : opens(l);
   const file = known.files[ref] ?? known.story?.bundled?.[ref];
+  const page =
+    open && known.files[ref] ? linePage(ref, known.files[ref], !from && !l.shut) : undefined;
   const turn = () => (stand(open ? SHUT + ref : ref), known.redraw());
   return (
     <View
       key={ref}
-      style={[{ paddingLeft: from ? space.lg : 0 }, open && WHOLE]}
+      style={[{ paddingLeft: from ? space.lg : 0 }, open && !page && WHOLE]}
       ref={known.files[ref] ? arrive(spot(known.files[ref], '')) : undefined}
     >
       {how ? <Text style={DIM}>{how}</Text> : null}
@@ -148,9 +154,9 @@ function drawn(l: Line, open: boolean) {
         {open
           ? questsIn(ref).map((q) => act(WORDS.quest(q.words), q.open, undefined, q.key))
           : null}
-        {open && file ? act(WORDS.fields, () => known.open(`def:${file}`)) : null}
+        {open && file && !page ? act(WORDS.fields, () => known.open(`def:${file}`)) : null}
       </View>
-      {open && whole(ref, !from)}
+      {open && (page ?? whole(ref, !from))}
     </View>
   );
 }

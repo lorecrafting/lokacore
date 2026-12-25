@@ -1726,18 +1726,22 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     One line stands open at a time, kept over a reload; a person's only conversation opens by itself. The conversation of the
     open line shows its other lines set in under the first, each after `after “<the answer that leads to it>”`; a line two
     conversations lead to is drawn under the first.
-  - **A line open** has `Close` and `Fields` (its `def:` sheet, with the foot), then `Only if` (an opening line's, `Always`
-    while it has none), `They say`, its answers, and whichever of its rarer fields it has. One held in an area's file has
-    `Fields` alone, which opens that file. Its `def:` sheet draws the answers the same way.
-  - **An answer** (`Answer N`, in the player's order: `order`, then key): its words, `Reply`, `Only if` and `Then` as
-    [sentences](../design/build-open-page.md#the-sentence) (there while empty), `Goes to`, the rarer parts it has, then
-    `More…`, `Flow` and `Remove answer`. `More…` lists by name the parts the compiler takes for it (`Starts a quest`, `Test`,
-    `Only once`); a part the compiler asks at play is revealed empty, never written, by its pick. `Remove answer` says why it
+  - **A line open reads as the talk** (`talkpage.tsx`, `talksaid.ts`, the shared parts in `quiet.tsx`; loka-mgcff.5): what they say, then each answer in the player's order (`order`, then
+    key). A press on an answer plays it: its reply, set in, and one dim line for what it does, part by part, ending with where it leads (`It can be picked once. What happens: add 1 to
+    Reputation. Then back to the answers.`). One is played at a time; `Show every answer` plays them all, `One answer at a time` ends that. A test's failed reply stands under
+    `If failed:`, and all an answer does only once its test is passed says so (`If passed, it cannot be picked again.`). Each of the words, and the line for what it does, has its pencil in the margin: words turn into their box; in the line each value opens its field, or the ways it may
+    lead, one at a time. Words still unwritten stand as their boxes, their answer played and its values ready to press.
+    Where an answer has no link the line says what play does: the talk ends after a quest's answer, a story point, or a line's only answer. A line that extends another keeps its plain form, as its own file has only what it changes.
+  - **Under what an answer does**, while it is being changed: `＋ Add to it`, the parts the compiler takes for it by name (`Only if`, `Starts a quest`, `Test`, `Only once`; a part the compiler
+    asks at play is revealed empty, never written, by its pick), and `Everything else`: its place in the list, `Flow` and `Remove answer`, which says why it
     refuses a line's last answer or its riddle's.
+  - **Under the answers**, `Add answer`, then when the conversation opens (`It opens when the player talks to them, whenever they like.`, `It opens on the word “ale”, only if …`), the quest it settles and that it is a
+    riddle, with a pencil; a line only an answer opens says its condition alone. `Everything else` has its name, how it opens and `Fields` (its `def:` sheet, with the foot, which draws every
+    field of the line and its answers as a form). One held in an area's file has `Fields` alone, which opens that file.
   - **Words** are in the Book's face, in a box as tall as they are. Leaving it saves. Enter starts a new line and a blank
     line parts two paragraphs, kept as typed (owner, 2026-12-22, paraphrased: yes, paragraph breaks), but none at the ends and
     never more than one blank line. An answer's own words are one line: Enter saves them, and a pasted break is a space.
-  - **Goes to**: this conversation's other lines by their first words, `A new line`, `Back to the answers` where an answer can
+  - **Where it leads**: this conversation's other lines by their first words, `A new line`, `Back to the answers` where an answer can
     (the last compiled story says), `The end`, and `Another conversation…`, a search. With a test, `On a failed test, goes
     to` too. The one it has is marked; `Show that line` opens it. `A new line` makes a dialogue of the same speaker and
     roles that only this answer opens (`entry: false`) and leads to it, one Undo, and leaves it open; refused, the line it
@@ -1747,9 +1751,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Gate.** Every write is checked against the compiler's dialogue rules first: one that would add a refusal is not sent,
     and says why. A write the rules cannot judge goes to the server. A condition whose module the world has not turned on turns
     it on, in the same Undo.
-  - **＋ Add conversation** makes `dialogue_N` spoken by the person and leaves it open there. In a world without
+  - **`Conversation`**, under the person's `＋ Add to it`, makes `dialogue_N` spoken by the person and leaves it open there. In a world without
     conversations it also turns them on and says so once, `Turned on conversations for this world.`
-  - **＋ Add shop.** A person with none gets one, all of it one Undo: it turns commerce on,
+  - **`Shop`**, there too. A person with none gets one, all of it one Undo: it turns commerce on,
     makes a resource when the world has none a shop can be paid in and an item when the person holds none, then
     offers that item at 1. A person that extends another opens at `Add…` instead (the shop may be the parent's).
   - Not here: `Preview as…` on this page, ordering conversations by hand (the owner: not now), a `.scene`'s lines (below).

@@ -18,19 +18,19 @@ function scroller(el: HTMLElement) {
 }
 
 const SOON = 1000; // ms after a press in which what it opened is read and drawn
-let pressed: { el: Element; at: number } | undefined; // none after a reload, which goes back to where the author was
+let pressed: { el: Element; at: number; bottom: number } | undefined; // none after a reload, which goes back to where the author was
 for (const type of ['click', 'keydown'])
   globalThis.addEventListener?.(
     type,
     (e) => {
       const el = (e.target as Element | null)?.closest?.('[role=button]');
-      pressed = el ? { el, at: Date.now() } : undefined;
+      pressed = el ? { el, at: Date.now(), bottom: el.getBoundingClientRect().bottom } : undefined;
     },
     true,
   );
 const tall = new WeakMap<Element, number>();
-/** On a block that a press opens things in: as it grows after one, scrolls just far enough to show its end, and never what
- * was pressed out of the top. */
+/** On a block that a press opens things in: as it grows after one, scrolls just far enough to show what opened, which stands
+ * under what was pressed or ends the line it is in, and never what was pressed out of the top. */
 export const GROWS = {
   onLayout(e: { nativeEvent: object }) {
     const block = (e.nativeEvent as { target?: HTMLElement }).target;
@@ -38,10 +38,16 @@ export const GROWS = {
     const was = tall.get(block) ?? 0;
     tall.set(block, block.offsetHeight);
     const over = scroller(block);
-    if (!over || !pressed || block.offsetHeight <= was || Date.now() - pressed.at > SOON) return;
+    const grew = block.offsetHeight - was;
+    if (!over || !pressed || grew <= 0 || Date.now() - pressed.at > SOON) return;
     const top = pressed.el.isConnected ? pressed.el : (block.previousElementSibling ?? block); // a line pressed is a box now
     const view = over.getBoundingClientRect();
-    const hidden = block.getBoundingClientRect().bottom - view.bottom;
+    const line = pressed.el.closest('[data-testid=loka-line]')?.getBoundingClientRect().bottom ?? 0;
+    const end = Math.min(
+      block.getBoundingClientRect().bottom,
+      was ? Math.max(line, pressed.bottom + grew) : Infinity, // newly drawn, all of it
+    );
+    const hidden = end - view.bottom;
     const room = top.getBoundingClientRect().top - view.top;
     if (Math.min(hidden, room) > 0) over.scrollTop += Math.min(hidden, room);
   },

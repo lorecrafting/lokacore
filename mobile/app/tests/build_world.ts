@@ -159,6 +159,12 @@ const lands = async (press: () => Promise<void>, there: () => boolean, what: str
 };
 const act = (name: string) => sheet(p).getByRole('button', { name, exact: true }).first();
 const line = (n: number) => yard(`dialogues/dialogue_${n}.json`);
+/** Gives the first answer of the line that stands open `part`: its own Add is under the person's. */
+const adds = async (part: string) => {
+  await act('Edit what it does').click();
+  await sheet(p).getByRole('button', { name: '＋ Add to it' }).last().click();
+  await act(part).click();
+};
 // Breaks: the page's Add not making the person, or not leaving it open in place over the reload its
 // compile brings; its Conversation not opening its own page; that or Add answer not writing.
 // Slice 6's gate, with the quest start below: any of a talk's lines or conditions needing another page, a new line not
@@ -184,6 +190,7 @@ test('a person with a talk of three lines and two conditions is added', CASE, as
     'the answer',
   );
   for (const n of [2, 3]) {
+    await act(n === 2 ? 'back to the answers' : 'the talk ends').click(); // line 1 has two answers
     await lands(
       () => act('A new line').click(),
       () =>
@@ -191,7 +198,7 @@ test('a person with a talk of three lines and two conditions is added', CASE, as
         JSON.stringify(line(n - 1)).includes(`"dialogue_${n}"`),
       `line ${n}`,
     );
-    await act('Add condition').click(); // of the line now open: its first answer's
+    await adds('Only if').then(() => act('Add condition').click()); // of the line now open
     await lands(
       () => act('the player holds no lit light').click(),
       () => JSON.stringify(line(n)).includes('light_off'),
@@ -290,8 +297,7 @@ test('an answer starts a quest', CASE, async () => {
   );
   await find('npc_1');
   // their conversation stands open, as it was left
-  await act('More…').click();
-  await act('Starts a quest').click(); // its field, with the quests to pick
+  await adds('Starts a quest'); // its field, with the quests to pick
   await lands(
     () => act('quest_1').click(),
     () => [1, 2, 3].some((n) => JSON.stringify(line(n)).includes('"accept":"quest_1"')),

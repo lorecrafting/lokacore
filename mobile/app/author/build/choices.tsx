@@ -59,7 +59,7 @@ const CHOICE = 'DialogueChoice';
 const LINKS = ['then', 'then_failed'] as const;
 type Link = (typeof LINKS)[number];
 const ASKED = ['sitting', 'exchange']; // the compiler asks these at play: revealed, never written
-const ALWAYS = ['policy', 'steps']; // drawn while empty: `Always`, and no step yet
+export const ALWAYS = ['policy', 'steps']; // drawn while empty: `Always`, and no step yet
 const FIRST = ['label', 'narration', ...ALWAYS];
 const LINE = { ...type.small, color: ink('dim') };
 type Path = (string | number)[];
@@ -73,7 +73,7 @@ export const choices =
     block(at, path, node, value, false, () => listed(at, path, value, { doc, caps }), <></>);
 
 /** The answers as the player reads them: by `order`, then by key (selection.ts). */
-const inOrder = (all: Record<string, Obj>) =>
+export const inOrder = (all: Record<string, Obj>) =>
   Object.entries(all).sort(
     ([a, x], [b, y]) =>
       Number(x.order ?? Infinity) - Number(y.order ?? Infinity) || (a < b ? -1 : 1),
@@ -105,7 +105,7 @@ const ANSWER = {
 const least = (at: At, path: Path, k: string) =>
   set(at, [...path, k], minimal(at.defs[CHOICE]!, at.defs), BUSY);
 /** Add answer, under a key of its own: the author never needs one. */
-function adding(at: At, path: Path, all: Record<string, Obj>) {
+export function adding(at: At, path: Path, all: Record<string, Obj>) {
   const free = () => {
     for (let n = 1; ; n++) if (!Object.hasOwn(all, `answer_${n}`)) return `answer_${n}`;
   };
@@ -116,7 +116,7 @@ function adding(at: At, path: Path, all: Record<string, Obj>) {
   );
 }
 /** In a quest's conversation an answer's key names the ending: typed, then Add answer (refuseKey checks it). */
-function keyed(at: At, path: Path, all: Record<string, Obj>) {
+export function keyed(at: At, path: Path, all: Record<string, Obj>) {
   const typed = id(at, [...path, '+']);
   const add = () => {
     const k = (drafts.get(typed) ?? '').trim();
@@ -142,7 +142,7 @@ function keyed(at: At, path: Path, all: Record<string, Obj>) {
 }
 
 /** Which of the parts answer `k` lacks it can take. */
-const offered = ({ doc, caps }: Of, k: string, lacks: string[]) =>
+export const offered = ({ doc, caps }: Of, k: string, lacks: string[]) =>
   // a condition's module is turned on with it (generic.tsx `turns`), so `Only if` is there without
   caps ? choiceMenu(doc, k, lacks, { ...caps, policy: 1 }, known.hidden) : [];
 
@@ -186,8 +186,11 @@ function choice(at: At, path: Path, n: number, c: Obj, from: Of) {
   ];
 }
 
+/** Gives answer `c` part `f`, its least. */
+export const give = (at: At, path: Path, c: Obj, f: string) =>
+  set(at, [...path, f], ASKED.includes(f) ? undefined : added(c, f, at.defs as Defs, CHOICE)?.[f]);
 /** More… (the parts the compiler takes here), Remove (choice.ts `refuseRemove` checks it) and Flow. */
-function acts(at: At, path: Path, c: Obj, { doc, ref }: Of, takes: string[]) {
+export function acts(at: At, path: Path, c: Obj, { doc, ref }: Of, takes: string[]) {
   const more = takes.filter((f) => !ALWAYS.includes(f));
   const [key, k] = [id(at, path), String(path.at(-1))];
   const menu = id(at, [...path, '+']);
@@ -195,11 +198,7 @@ function acts(at: At, path: Path, c: Obj, { doc, ref }: Of, takes: string[]) {
     const why = refuseRemove(doc, k);
     return why ? tell(why) : drop(at, path, c);
   };
-  const pick = (f: string) => {
-    opened.delete(menu);
-    const seed = ASKED.includes(f) ? undefined : added(c, f, at.defs as Defs, CHOICE)?.[f];
-    void set(at, [...path, f], seed);
-  };
+  const pick = (f: string) => (opened.delete(menu), void give(at, path, c, f));
   return [
     <View key="acts" style={{ ...row, paddingHorizontal: 0 }}>
       {more.length ? act(WORDS.field, () => toggle(menu), opened.has(menu), `more ${menu}`) : null}
@@ -216,7 +215,7 @@ function acts(at: At, path: Path, c: Obj, { doc, ref }: Of, takes: string[]) {
 
 /** Where the answer goes: this conversation's other lines, a new one, back to the answers or the end; any other
  * conversation is searched for. What the compiler refuses says why (link.ts `refuseLink`). */
-function goes(at: At, path: Path, c: Obj, f: Link, { doc, ref }: Of) {
+export function goes(at: At, path: Path, c: Obj, f: Link, { doc, ref }: Of) {
   const [key, to, k] = [id(at, path), c[f] as string | undefined, String(path.at(-2))];
   const ends = f === 'then_failed' || closes(doc, c, ref); // what no link means here
   const keys = named('dialogue', known.nodes);
@@ -279,7 +278,7 @@ type Refuse = (t: string, all?: string[]) => string | undefined;
  * as the source tells: the dialogue does not reopen (selection.ts `reopens`), the choice is a check
  * or a patrol, or a `then` names this dialogue. At play a story point reached or nothing left to show
  * also ends it. */
-function closes(doc: Obj, c: Obj, ref: string | undefined) {
+export function closes(doc: Obj, c: Obj, ref: string | undefined) {
   // selection.ts `reopens` also counts a lone choice's link; that choice shows no then caption, or a check
   const reopens = !doc.quest && !doc.riddle && Object.keys(doc.choices ?? {}).length > 1;
   const entered = known.story?.graph.edges.some(

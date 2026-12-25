@@ -242,6 +242,29 @@ test('what a press opens on a phone is in view, with what was pressed', LONG, as
   await p.close();
 });
 
+// Breaks (loka-mgcff.5): a press whose words fit where they open scrolling the page to the end of the whole conversation.
+test('an answer played in view leaves the page where it was', LONG, async () => {
+  const p = await book(390);
+  await p.setViewportSize({ width: 390, height: 560 });
+  await search(p, 'bess', /Bess/); // her talk has four answers
+  const [edit, talks] = ['Edit who they are', /^\d+ conversations?$/];
+  await sheet(p).getByRole('button', { name: edit }).click();
+  await sheet(p).getByRole('button', { name: talks }).click();
+  const every = sheet(p).getByRole('button', { name: 'Show every answer' });
+  await every.waitFor();
+  const first = sheet(p).locator('[data-testid=loka-line] [role=button][aria-expanded=false]:not([data-testid=loka-pen])').first(); // prettier-ignore
+  await first.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await p.waitForTimeout(300); // mutate-skip: timing
+  const was = (await first.boundingBox())!.y;
+  const ask = await first.elementHandle();
+  await ask!.click();
+  await p.waitForTimeout(300); // its size is told after it is drawn. mutate-skip: timing
+  assert.equal(await ask!.getAttribute('aria-expanded'), 'true');
+  assert.ok((await every.boundingBox())!.y > 560, 'the end is out of view, or this shows nothing');
+  assert.ok(Math.abs((await ask!.boundingBox())!.y - was) < 2, 'what was pressed moved');
+  await p.close();
+});
+
 // Breaks (loka-hcnlh.184.4): a name written on a person's sheet still the old one at the head of the game's page of them, as
 // words alone bring no reload.
 test('a name written on their sheet is at the head of their page', LONG, async () => {

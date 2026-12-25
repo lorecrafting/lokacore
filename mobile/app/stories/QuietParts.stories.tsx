@@ -27,6 +27,8 @@ function Parts() {
       {quiet.fold('Behind this page: 2 rules', open === 'behind', flip('behind'), () =>
         quiet.words('When the player enters'),
       )}
+      {quiet.ask('Ask for a bed', 'bed', flip('bed'), open === 'bed')}
+      {open === 'bed' && quiet.reply(quiet.words('Two pennies.'))}
       {quiet.path([
         { key: 'a', head: 'Begins', children: quiet.words('Take the letter to Wat.') },
         { key: 'b', head: 'Ends', children: quiet.name('Give Wat the letter', () => {}) },
@@ -46,6 +48,8 @@ export const All: StoryObj<typeof meta> = {
     await expect(pencil).toHaveAttribute('aria-expanded', 'true');
     await userEvent.click(canvas.getByRole('button', { name: '60' }));
     await expect(canvas.getByRole('button', { name: '60' })).toHaveAttribute('aria-expanded', 'true'); // prettier-ignore
+    await userEvent.click(canvas.getByRole('button', { name: 'Ask for a bed' }));
+    await expect(canvas.getByText('Two pennies.')).toBeVisible();
     const behind = canvas.getByRole('button', { name: 'Behind this page: 2 rules' });
     await expect(canvas.queryByText('When the player enters')).toBeNull();
     await userEvent.click(behind);

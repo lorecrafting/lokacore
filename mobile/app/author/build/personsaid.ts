@@ -4,9 +4,9 @@ import type { Step } from './formwrite.ts';
 import type { Named, Piece } from './itemsaid.ts';
 
 type Obj = Record<string, any>;
-const times = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+export const times = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 /** `parts`, the last joined with `and`. */
-const joined = (parts: Piece[][]) =>
+export const joined = (parts: Piece[][]) =>
   parts.flatMap((p, i) => [...(i ? [i === parts.length - 1 ? ' and ' : ', '] : []), ...p]);
 /** The rooms an hour may send them to: a key, a ref, or what a walk or its cases hold; the usual one first. */
 const roomsOf = (v: any): unknown[] =>
