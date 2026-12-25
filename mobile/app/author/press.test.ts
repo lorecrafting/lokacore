@@ -9,7 +9,7 @@ const heard: Record<string, (e: object) => void> = {};
 Object.assign(globalThis, {
   addEventListener: (type: string, run: (e: object) => void) => (heard[type] = run),
 });
-const { attach, line } = await import('./build/field.tsx');
+const { attach, line, shut } = await import('./build/field.tsx');
 const tick = () => new Promise((r) => setTimeout(r));
 
 const [HALL, YARD] = ['room.hall.description', 'room.yard.description'];
@@ -37,6 +37,7 @@ const opens = (key: string) =>
 async function press(from: string, key: string) {
   const run = opens(key);
   heard.mousedown!({});
+  heard.blur!({ target: {} }); // the box's own, on its way to the window
   box(from).props.onBlur();
   await tick();
   assert.ok(box(from), 'it stays as it is while the press is down, or what is under it moves');
@@ -63,7 +64,29 @@ test('one press leaves a box and opens the next', async () => {
   await press(HALL, YARD);
   assert.ok(box(YARD), 'a second press goes on');
 });
-test('with no press down a box shuts at once', async () => {
+// Breaks: what was typed lost where the press opens a page or a list, which shuts the box before it has saved.
+test('a press that shuts the box saves it first', async () => {
+  answer = [200, { id: 1 }];
+  sent = [];
+  box(YARD).props.onChangeText('A dry yard.');
+  heard.mousedown!({});
   box(YARD).props.onBlur();
-  assert.equal(box(YARD), undefined);
+  heard.mouseup!({});
+  shut();
+  await tick();
+  assert.deepEqual([!!box(YARD), sent.map((s) => s.words)], [false, ['A dry yard.']]);
+});
+// Breaks: a box waiting for good on a press whose coming up a menu of the system's took.
+test('a press that opens a menu holds no box', async () => {
+  for (const menu of [
+    () => heard.mousedown!({ button: 2 }),
+    () => (heard.mousedown!({ button: 0 }), heard.contextmenu!({})),
+  ]) {
+    opens(YARD)();
+    await tick();
+    menu();
+    box(YARD).props.onBlur();
+    assert.equal(box(YARD), undefined, 'with no press down a box shuts at once');
+    await tick();
+  }
 });

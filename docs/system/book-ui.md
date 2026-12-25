@@ -1174,7 +1174,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       shown now`, or `nothing yet`; `…` until the map is read. A press opens, in order: `Add a person or item`, the ghost lines, the room's
       other descriptions, what happens here, the day forecast and `About this room`. Each room's stays as it was left.
   - **One press.** A press that leaves a box and lands on something else does both: the box saves and shuts once the press has come up, so nothing
-    moves from under it, and what was pressed opens once the words are saved. Words refused keep their box, which says why, and the next press goes on (loka-99hwt).
+    moves from under it, and what was pressed opens once the words are saved. Words refused keep their box, which says why, and the next press goes on. A press that opens a page or
+    a list, or turns Build off, shuts the box as it does so: its words are sent first, and refused ones wait in Checks as not saved (loka-99hwt).
   - **Title.** In Build a press on a page's own title, the room's or that of a person or an item, writes it in place, in its own lettering; unwritten, it shows
     `Unwritten name`. While a talk waits, the title is its speaker's and takes the talk's own line instead.
   - **The ways out** (`ways.tsx`; [the open page](../design/build-open-page.md#the-page), slice 3). In Build the

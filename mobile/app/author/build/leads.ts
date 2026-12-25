@@ -6,14 +6,18 @@ const PAGES = ['npc', 'item', 'room', 'quest']; // the kinds with a page called 
 export type Leads = (text: string) => (() => void) | undefined;
 /** `named`, which also keeps what each of its words leads to: a value that is all one thing's name is a way to it. */
 export function leading(named: Named): { named: Named; leads: Leads } {
-  const to = new Map<string, () => void>();
+  const to = new Map<string, string | undefined>(); // no page for what two things are called: which it is, no one can say
   return {
     named: (kind, v) => {
       const said = named(kind, v);
       const key = typeof v === 'string' ? v : (v as { key?: string } | undefined)?.key;
-      if (key && PAGES.includes(kind)) to.set(said, () => known.open(`${kind}:${key}`));
+      const id = key && PAGES.includes(kind) ? `${kind}:${key}` : undefined;
+      if (id) to.set(said, to.has(said) && to.get(said) !== id ? undefined : id);
       return said;
     },
-    leads: (text) => to.get(text),
+    leads: (text) => {
+      const id = to.get(text);
+      return id ? () => known.open(id) : undefined;
+    },
   };
 }

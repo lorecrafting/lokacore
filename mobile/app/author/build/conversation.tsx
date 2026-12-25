@@ -58,9 +58,10 @@ export function wordsOf(value: unknown) {
 export const lineWords = (ref: string) => wordsOf(source(ref)?.prompt) || undefined;
 export const lineName = (ref: string) => lineWords(ref) ?? WORDS.unwritten;
 
-/** The words of answer `answer` of line `ref`. */
-export const answerWords = (ref: string, answer: string) =>
-  wordsOf(source(ref)?.choices?.[answer]?.label) || WORDS.answer;
+/** What the player says as answer `answer` of line `ref`; '' while it is unwritten. */
+export const answerSaid = (ref: string, answer: string) =>
+  wordsOf(source(ref)?.choices?.[answer]?.label);
+export const answerWords = (ref: string, answer: string) => answerSaid(ref, answer) || WORDS.answer;
 
 /** The lines of the conversations dialogue `ref` is in, itself among them. */
 export function beside(ref: string): Line[] {

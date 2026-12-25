@@ -14,9 +14,10 @@ export function afterPress(run: () => Promise<unknown>) {
   void settled(); // an earlier box's
   waiting = run;
 }
-// mouse events: a touch sends them too, one after another, once it is known to be a tap
-globalThis.addEventListener?.('mousedown', () => void (down = true), true);
-for (const type of ['mouseup', 'dragend', 'blur'])
+// mouse events: a touch sends them too, one after another, once it is known to be a tap. The main button's alone: a menu the
+// system draws takes the others' coming up, as it does a Ctrl-click's
+globalThis.addEventListener?.('mousedown', (e) => void (down = !e.button), true);
+for (const type of ['mouseup', 'dragend', 'contextmenu', 'blur'])
   globalThis.addEventListener?.(
     type,
     (e) => {

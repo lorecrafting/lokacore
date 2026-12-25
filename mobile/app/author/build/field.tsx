@@ -1,4 +1,4 @@
-// size: allow 421, a paragraph's field, the walk's lines, the double-click's field and the draft a line keeps share the field's module state
+// size: allow 422, a paragraph's field, the walk's lines, the double-click's field and the draft a line keeps share the field's module state
 // Build's in-place field (docs/system/book-ui.md#author-mode; slice 1.3 of
 // docs/rnd/in-game-builder-mode-2026-11-19.md §7): in Build a tap on a description's plain words
 // opens a field on that line, through the Book seam; outside Build a double-click does (page.ts). A
@@ -308,8 +308,9 @@ export function changed(files: { file: string }[] = []) {
   if (!h || !f?.at || f.choices || busy || !files.some((c) => c.file === f.at!.file)) return;
   void theirs(h, f).then((t) => field === f && t[1]?.was !== f.at!.was && conflict(h, f, t));
 }
-/** Build turned on or off: no field stays open, and the Book redraws its lines. What is typed is kept. */
-export const shut = () => hooks && close(hooks);
+/** Build turned on or off: no field stays open, and the Book redraws its lines. What is typed is saved first,
+ * where the press that left it is what shuts it; refused, it is kept, and Checks lists it. */
+export const shut = () => hooks && (void settled(), close(hooks));
 function close(h: Hooks) {
   field = undefined;
   h.commit();
