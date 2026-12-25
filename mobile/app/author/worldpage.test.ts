@@ -200,7 +200,7 @@ test('a liquid says what a drink does', async () => {
   assert.match(said, /A drink restores 2 HP, gives them merry and cures chill\./);
 });
 
-// Breaks: how a building reads otherwise not on its page, or its pencil opening only one of them.
+// Breaks: how a building reads otherwise not on its page, its pencil opening only one of them, or the schema's own paragraph over them.
 test('a building reads otherwise when its condition holds, all changed in one list', async () => {
   const variants = [{ when: KEY, description: 'worn' }, { when: KEY, description: { prose: 'fallen in' } }]; // prettier-ignore
   const p = await page('structures', { ...WHOLE.structures, variants });
@@ -210,6 +210,7 @@ test('a building reads otherwise when its condition holds, all changed in one li
   );
   await p.press('Edit how it reads otherwise');
   const boxes = p.all().filter((x) => new RegExp(`^${p.file}:\\["variants",\\d,"description"`).test(String(x.key))); // prettier-ignore
+  assert.doesNotMatch(p.says(), /Prose selected by a condition/);
   assert.deepEqual(new Set(boxes.map((x) => /\d/.exec(String(x.key).slice(p.file.length))![0])), new Set(['0', '1'])); // prettier-ignore
 });
 
@@ -308,12 +309,12 @@ test('a bleed says whose hit gives it', async () => {
   assert.match(p.says(), /It comes from a hit by the person Old Bram\./); // prettier-ignore
 });
 
-// Breaks: an area's things not named, one called many, a way that opens another page, or an empty area drawn as nothing.
+// Breaks: an area not called one, its things not named, one called many, a way that opens another page, or an empty area drawn as nothing.
 test('an area names its rooms, its people and its items, each a way there', async () => {
   await page('bleeds', WHOLE.bleeds);
   const area = drawn('', () => sheets.area!.body('mill'));
   known.files = {};
-  assert.match(area.says(), /^Nothing is in this area yet\./);
+  assert.match(area.says(), /^area \| .*Nothing is in this area yet\./);
   known.files = Object.fromEntries(ROOMS.map((r) => [ref('room', r), `areas/mill/rooms/${r}.json`])); // prettier-ignore
   known.files[ref('npc', 'bram')] = 'areas/mill/npcs/bram.json';
   known.files[ref('item', 'key')] = 'items/key.json';

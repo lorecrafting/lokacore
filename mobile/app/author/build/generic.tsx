@@ -299,10 +299,11 @@ function body(file: string) {
   if (scene) return [refusal(), scene];
   const page = quietly(file);
   if (page !== null) return [refusal(), page?.(drop, inspected(file))]; // none yet: it is read
-  const rules = afterFields(at, doc, refOf(file, known.files));
+  const plain = { ...at, notes: true } as const;
+  const rules = afterFields(plain, doc, refOf(file, known.files));
   if (g.kind === 'cartridge')
-    return [refusal(), settings(at, g.root, doc, (f) => load(f)?.doc), drop];
-  return [refusal(), field(at, [], rootOf(g), g.doc), rules, drop];
+    return [refusal(), settings(plain, g.root, doc, (f) => load(f)?.doc), drop];
+  return [refusal(), field(plain, [], rootOf(g), g.doc), rules, drop];
 }
 
 /** The form's root: an abstract definition's (its schema branch declares only `abstract`) is its kind's

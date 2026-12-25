@@ -132,6 +132,16 @@ test('a sentence reads in names and words', () => {
   );
 });
 
+// Breaks: a tag read as if it were the thing's name ("something rug is on the floor here").
+test('something known only by its tag is said to be tagged', () => {
+  const worn = { op: 'wearing', tag: 'warm' };
+  assert.equal(text(worn), 'the player wears something tagged warm');
+  assert.equal(text(worn, true), 'the player wears nothing tagged warm');
+  const lying = { op: 'item_present', tag: 'rug' };
+  assert.equal(text(lying), 'something tagged rug is on the floor here');
+  assert.equal(text(lying, true), 'nothing tagged rug is on the floor here');
+});
+
 // Breaks: a group without its head or its joint; a `not` lost, or left out of what Remove takes away.
 test('a condition reads as lines, joined, a group set in under its head', () => {
   const root = {

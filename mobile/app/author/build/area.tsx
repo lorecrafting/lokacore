@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { sourceSaid } from './ability.tsx';
 import { opened } from './formwrite.ts';
 import { addRule, areaName, areaRules, heading, listed, type Row } from './homes.tsx';
+import { inspected } from './inspected.tsx';
 import { known } from './known.ts';
 import { oneName } from './refs.ts';
 import { note } from './note.tsx';
@@ -66,6 +67,7 @@ sheets.area = {
     });
     const rules = areaRules(key);
     return [
+      inspected(undefined, `:area/${key}`), // an area is no definition of its own: its kind alone
       refusal(),
       ...groups,
       !groups.length && !rules.length && note(WORDS.none),

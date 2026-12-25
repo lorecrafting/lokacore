@@ -1220,7 +1220,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     comes in and who leaves, and for where (`Tam: leaves for The Mill`; several of a spawn once, with how many), the sky, the room's words when they change, and
     what the player is told; a person's line opens their page. It also says when a door or the season changes, when a sound starts, and who is there but can no longer be seen. With no clock (`time_policy`) an hour is only words. The engine plays the day an hour at a time on a world of its own, so chance falls as it
     would in this playtest, which is not touched. It stops, saying so, at a fight, when the player is taken elsewhere, or when they cannot wait. It is played when opened, and again once the game moves on.
-  - **An area's page** (`area.tsx`; slice 7, loka-mgcff.9). A sentence each for its rooms, people, items and quests (`Its rooms are <names>.`), every name a way there; past four, three and
+  - **An area's page** (`area.tsx`; slice 7, loka-mgcff.9). Under its name, `area`. A sentence each for its rooms, people, items and quests (`Its rooms are <names>.`), every name a way there; past four, three and
     `<n> more`, which opens the whole list. Then its rules, a line each (one of every room listed once). Its `Add rule` makes a rule that every room of the area runs.
   - **Edits on a room's page.** One runs at a time; a press while one runs does nothing. Each holds compiles
     (the Hold, under Build above) from before its first write to after its last, so its own compile never
@@ -1878,6 +1878,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `＋ Add to it`; on a pattern it is under `Everything else`, where taking it away puts the thing back in the game. Project does not list patterns: one opens from what is made from it.
   - **The end of these pages.** `＋ Add to it` lists what the file does not have, what needs a module turned on last; what is added opens where the page says it. `Everything else` holds only what no
     line says, then the file and Delete. A Checks refusal opens the line it is at.
+    A field opened on a page of sentences shows its name and its box, never the schema's paragraph about it, which only the plain form draws.
   - **Two clocks.** Where the world's time follows the real clock at a rate of its own, every length of time on these pages says both: `After 1 hour of game time, about 72 seconds of real time.` (owner
     2026-12-25, paraphrased: a status, a spell's wait and a rule's delay say it as a quest's limit does). The time an action takes is not waited for: `It takes 1 hour of game time, which passes at once.`
   - **ScenePage.** In Build a `.cut` page is captioned `page P` and edits through the seam's field;
