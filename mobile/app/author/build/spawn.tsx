@@ -94,8 +94,9 @@ const rooms = (home: string, ...was: string[]) => {
 
 /** Spawn `doc`'s rooms: where it comes in, and the other of its two. */
 export function pairOf(doc: Obj) {
-  const [a, b] = (doc.area ?? []) as string[];
   const home = String(doc.home ?? '');
+  if (typeof doc.area === 'string') return { home, second: doc.area }; // what a pattern asks for
+  const [a, b] = Array.isArray(doc.area) ? (doc.area as string[]) : [];
   return { home, second: a === home ? b : a };
 }
 /** The write of `pair`, with the words it lacks for fleeing between them. */

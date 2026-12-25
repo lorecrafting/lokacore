@@ -88,11 +88,12 @@ function variants(m: Made) {
 export function buildingPage(m: Made, drop: ReactNode): ReactNode[] {
   const { named } = naming(m);
   const is = 'locks max_per_owner weathering ruin tags'.split(' ');
+  const listed = typeof m.whole.variants !== 'string'; // a pattern that asks for them has no line for them
   return [
     nameless(m),
     wordsAt(m, ['description'], WORDS.looks),
     variants(m),
-    ...rest(m, 'structures', sayable(m, buildingSaid(m.whole, valued(m), named)), { is, words: ['description', 'variants'] }, drop), // prettier-ignore
+    ...rest(m, 'structures', sayable(m, buildingSaid(m.whole, valued(m), named)), { is, words: ['description', ...(listed ? ['variants'] : [])] }, drop), // prettier-ignore
   ];
 }
 export function liquidPage(m: Made, drop: ReactNode): ReactNode[] {
@@ -103,17 +104,23 @@ export function liquidPage(m: Made, drop: ReactNode): ReactNode[] {
 export function bleedPage(m: Made, drop: ReactNode): ReactNode[] {
   const { whole } = m;
   const v = valued(m);
-  /** When, `said` of field `k`; its pattern's while that is not known. */
-  const when = (k: string, said: typeof lastsSaid) =>
-    whole[k] === undefined && gap(m, k) ? [gap(m, k)!] : said(whole, v, clocked);
+  /** `said` of fields `ks`; its pattern's to say while none of them is known. */
+  const when = (said: typeof lastsSaid, ...ks: string[]) =>
+    ks.every((k) => whole[k] === undefined) && gap(m, ks[0]!)
+      ? [gap(m, ks[0]!)!]
+      : said(whole, v, clocked);
   const stops = { tick_every: 'tick', hp_loss: 'tick', duration: 'expired' };
+  const lines = ['applied', 'refreshed', 'tick', 'expired'].map((k) => ['narration', k]);
+  const full = lines.every((p) => valueAt(whole, p) !== undefined);
+  const heard = full ? [['narration']] : lines; // Everything else adds one a pattern lacks
+  const said = [...Object.keys(stops).map((k) => [k]), ...heard];
   return [
     pathOf([
       stopAt(m, 'applied', WORDS.begins, WORDS.begin, []),
       stopAt(m, 'refreshed', WORDS.again, WORDS.repeat, []),
-      stopAt(m, 'tick', WORDS.while, WORDS.tick, when('tick_every', takesSaid)),
-      stopAt(m, 'expired', WORDS.ends, WORDS.end, when('duration', lastsSaid)),
+      stopAt(m, 'tick', WORDS.while, WORDS.tick, when(takesSaid, 'tick_every', 'hp_loss')),
+      stopAt(m, 'expired', WORDS.ends, WORDS.end, when(lastsSaid, 'duration')),
     ]),
-    ...rest(m, 'bleeds', [WORDS.bleed], { is: [], stops, said: ['narration', ...Object.keys(stops)].map((k) => [k]) }, drop), // prettier-ignore
+    ...rest(m, 'bleeds', [WORDS.bleed], { is: [], stops, said }, drop), // prettier-ignore
   ];
 }

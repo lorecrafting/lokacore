@@ -5,7 +5,7 @@ import { madeFrom } from './find.tsx';
 import { heading, listed, type Row } from './homes.tsx';
 import { known } from './known.ts';
 import * as quiet from './quiet.tsx';
-import { refOf, sheetFor, stem } from './refs.ts';
+import { sheetFor, stem } from './refs.ts';
 import { things } from './things.ts';
 
 const WORDS = {
@@ -15,11 +15,13 @@ const WORDS = {
 };
 
 const FEW = 3; // so that what it is stands on the first screen
-const row = (file: string): Row => {
-  const ref = refOf(file, known.files);
-  const name = things().find((t) => t.ref === ref)?.name ?? stem(file); // one that is a pattern too is no thing
+const row = ({ by, file }: { by: string; file: string }): Row => {
+  const ref = Object.keys(known.files).find(
+    (r) => known.files[r] === file && r.endsWith(`/${stem(by)}`), // an area's one file holds many
+  );
+  const name = things().find((t) => t.ref === ref)?.name ?? stem(by); // no thing: a pattern too, or one kept in its area's file
   const page = sheetFor(file, known.files);
-  return { key: file, words: name.replaceAll('_', ' '), open: () => known.open(page) };
+  return { key: by, words: name.replaceAll('_', ' '), open: () => known.open(page) };
 };
 /** The line, and the files made from it under it, a line each: a rule's name is a sentence itself. */
 export function patternSaid(file: string): ReactNode {

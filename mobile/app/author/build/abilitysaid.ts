@@ -12,6 +12,8 @@ export const list = (all: string[], by = 'and') =>
   all.length < 2 ? (all[0] ?? '…') : `${all.slice(0, -1).join(', ')} ${by} ${all.at(-1)}`;
 export const words = (key: unknown) => String(key ?? '…').replaceAll('_', ' ');
 export const some = (v: unknown): any[] => (Array.isArray(v) ? v : []);
+/** The names list `v` holds; one a pattern asks for, as it is said (madepage.tsx `filled`). */
+export const each = (v: unknown): any[] => (typeof v === 'string' ? [v] : some(v));
 
 const SCOPE: Record<string, string> = {
   room_occupants: 'someone there',
@@ -59,14 +61,14 @@ export function actionSaid(d: Obj, v: Value, named: Named, short: Short, clock: 
     const names = some(x?.items).map((i) => named('item', i).replace(/ \(\w+\)$/, ''));
     return list([...new Set(names)], 'or');
   };
-  const time = (k: string) => [v(span(Number(d[k])), k), clock(d[k]), '.'];
+  const time = (k: string) => [v(length(d[k]), k), clock(d[k]), '.'];
   return [
     [...done(d, v, named), ...(d.policy ? [', if ', v(named('condition', d.policy), 'policy')] : []), '.'], // prettier-ignore
-    ...(d.target?.kind !== 'spell' && some(d.aliases).length
-      ? [['The player can type ', v(list(some(d.aliases).map((a) => `“${a}”`), 'or'), 'aliases'), '.']] // prettier-ignore
+    ...(d.target?.kind !== 'spell' && each(d.aliases).length
+      ? [['The player can type ', v(list(each(d.aliases).map((a) => (a === d.aliases ? a : `“${a}”`)), 'or'), 'aliases'), '.']] // prettier-ignore
       : []),
-    ...(some(d.costs).length
-      ? [['It costs ', v(list(some(d.costs).map((c) => `${c.amount ?? '…'} ${pool(named('resource', c.resource))}`)), 'costs'), '.']] // prettier-ignore
+    ...(each(d.costs).length
+      ? [['It costs ', v(list(each(d.costs).map((c) => c === d.costs ? c : `${c.amount ?? '…'} ${pool(named('resource', c.resource))}`)), 'costs'), '.']] // prettier-ignore
       : []),
     ...(d.check ? [['Its test is ', v(tests(d, named), 'check'), '.']] : []),
     ...(some(success?.steps).length
@@ -85,7 +87,7 @@ export function actionSaid(d: Obj, v: Value, named: Named, short: Short, clock: 
         ]
       : []),
     // the engine moves the clock on as it is done: the player does not wait
-    ...(d.duration === undefined ? [] : [['It takes ', v(span(Number(d.duration)), 'duration'), ' of game time, which passes at once.']]), // prettier-ignore
+    ...(d.duration === undefined ? [] : [['It takes ', v(length(d.duration), 'duration'), ' of game time, which passes at once.']]), // prettier-ignore
     ...(d.cooldown === undefined ? [] : [['It cannot be done again for ', ...time('cooldown')]]),
   ];
 }
@@ -145,12 +147,17 @@ export function statusSaid(d: Obj, v: Value, named: Named): Piece[][] {
 }
 /** Whether a status takes effect again and again: one that moves no pool never does, nor says its words for it (the engine's `ticksOf`). */
 export const repeats = (d: Obj) => (d.ticks ? !!some(d.ticks).length : d.per_tick !== undefined);
-export const length = (s: unknown) => (typeof s === 'number' ? span(s) : '…');
+/** How long; what a pattern asks for, as it is said. */
+export const length = (s: unknown) => (typeof s === 'number' ? span(s) : String(s ?? '…'));
 /** How often, as said: every hour, every 20 minutes. */
-export const every = (s: unknown) => `Every ${length(s).replace(/^1 /, '')}`;
+export const every = (s: unknown) =>
+  typeof s === 'string' ? `As often as ${s}` : `Every ${length(s).replace(/^1 /, '')}`;
 /** When a status takes effect, and when it ends. */
 export const eachSaid = (d: Obj, v: Value, clock: Clock): Piece[] => [
-  v(`Every ${length(d.tick_every)}`, 'tick_every'),
+  v(
+    typeof d.tick_every === 'string' ? every(d.tick_every) : `Every ${length(d.tick_every)}`,
+    'tick_every',
+  ),
   `${clock(d.tick_every)}.`,
 ];
 export const lastsSaid = (d: Obj, v: Value, clock: Clock): Piece[] =>

@@ -3,9 +3,10 @@
 // (sentence.tsx); then how often, where that is said. Drawn with quiet.tsx's parts alone.
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { say, span, told } from '../../../../kernel/ts/play/say.ts';
+import { say, told } from '../../../../kernel/ts/play/say.ts';
 import { space } from '../../book/tokens.ts';
 import type { Obj } from './formwrite.ts';
+import { length } from './abilitysaid.ts';
 import { afterFields, areaName } from './homes.tsx'; // a cycle: read at render time only
 import type { Piece } from './itemsaid.ts';
 import {
@@ -39,7 +40,7 @@ const OFTEN = ['once', 'cooldown', 'after', 'silent', 'zone', 'extends'];
 
 /** How often it happens, and where; nothing for one that says none of it. */
 export function oftenSaid(d: Obj, v: ReturnType<typeof valued>): Piece[][] {
-  const time = (k: string) => [v(span(Number(d[k])), k), clocked(d[k])];
+  const time = (k: string) => [v(length(d[k]), k), clocked(d[k])];
   return [
     ...(d.once ? [['It happens only ', v('once', 'once'), '.']] : []),
     ...(d.cooldown === undefined

@@ -220,7 +220,7 @@ test('a pattern says it is one, what is made from it, and reads as its kind', as
   assert.match(alone.says(), /^It is a pattern, never in the game itself, and nothing is made from it yet\./); // prettier-ignore
   assert.match(alone.says(), /It costs the given cost/);
   assert.doesNotMatch(alone.says(), /undefined|NaN|object/);
-  used = [{ kind: 'extends', at: 'liquids/my_liquid.json:/extends' }];
+  used = [{ kind: 'extends', by: 'liquids/my_liquid', at: 'liquids/my_liquid.json:1' }];
   const p = await page('liquids', { ...WHOLE.liquids, abstract: true });
   assert.match(p.says(), /^It is a pattern, never in the game itself\. \| Made from it/);
   assert.match(p.says(), /A drink restores 2 HP/);
@@ -228,6 +228,43 @@ test('a pattern says it is one, what is made from it, and reads as its kind', as
   assert.match(p.says(), /Is a pattern/); // where it stops being one
   await p.press('my liquid');
   assert.deepEqual(went, ['def:liquids/my_liquid.json']);
+});
+
+// Breaks: a value a pattern asks for said as nothing, as NaN, or as one letter of its name.
+test('what a pattern asks for reads as given, a time, a list and two rooms too', async () => {
+  const [wait, x, rooms] = [{ param: 'wait' }, { param: 'effects' }, { param: 'rooms' }];
+  const said = async (kind: string, doc: object) => (await page(kind, { abstract: true, ...doc })).says(); // prettier-ignore
+  const spawn = await said('populations', { area: rooms, home: 'hall', replacement_delay: wait, wander_interval: wait }); // prettier-ignore
+  assert.match(spawn, /As often as the given wait, they walk between there and the given rooms\. A lost one is replaced after the given wait\./); // prettier-ignore
+  assert.match(await said('liquids', { applies: x }), /A drink gives them the given effects\./);
+  assert.match(await said('reactions', { cooldown: wait }), /happen again for the given wait\./);
+  const deed = await said('actions', { target: { kind: 'use' }, aliases: x, costs: x });
+  assert.match(deed, /can type the given effects\..*It costs the given effects\./);
+});
+
+// Breaks: a field only a pattern can leave half written, hidden from its page as though a line of it said it.
+test('a pattern keeps what no line of its page says under Everything else', async () => {
+  const bleed = await page('bleeds', { abstract: true, hp_loss: 2, narration: { applied: 'cut' } });
+  assert.match(bleed.says(), /it takes 2 hit points\./);
+  await bleed.press('Everything else');
+  await bleed.press('Add…');
+  assert.ok(bleed.labels().includes('As it starts again (required)'));
+  const hut = await page('structures', { abstract: true, variants: { param: 'looks' } });
+  assert.ok((await reached(hut)).has('variants'));
+});
+
+// Breaks: a press of a person's name opening the pattern called the same, or two things of one area's file said as one.
+test('a pattern and a thing of one name are each their own way', async () => {
+  files.set('populations/Old_Bram.json', { abstract: true });
+  const p = await page('populations', { ...WHOLE.populations, extends: 'Old_Bram' });
+  await p.press('Old Bram');
+  await p.press('the pattern Old Bram');
+  assert.deepEqual(went, ['npc:bram', 'def:populations/Old_Bram.json']);
+  used = ['rats', 'bats'].map((k) => ({ kind: 'extends', by: `populations/${k}`, at: 'areas/keep.json:3' })); // prettier-ignore
+  assert.match(
+    (await page('populations', { abstract: true })).says(),
+    /Made from it \| rats \| bats/,
+  );
 });
 
 // Breaks: what is made from a pattern saying a value it does not have, or nothing of the pattern.

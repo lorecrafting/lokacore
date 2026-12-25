@@ -1,10 +1,10 @@
 // What a spawn, a transport, a building, a liquid and a bleed are, in sentences (worldpage.tsx), as abilitysaid.ts says a
 // spell. Each says what the engine does (kernel/ts/src/mechanics), so a field it leaves out in a case is under Everything else.
 import {
+  each,
   every,
   length,
   list,
-  some,
   words,
   type Clock,
   type Obj,
@@ -69,7 +69,7 @@ export function spawnSaid(
 }
 
 export function transportSaid(d: Obj, v: Value, named: Named): Piece[][] {
-  const rooms = some(d.recovery_rooms).map((r) => named('room', r));
+  const rooms = each(d.recovery_rooms).map((r) => named('room', r));
   const costs = d.fare !== 0; // a free one asks for no coin, whoever it names
   return [
     ['A transport. The player boards it at the ', v(words(d.detail).replace(/^the /, ''), 'detail'), ' in ', v(named('room', d.room), 'room'), ' and goes to ', v(named('room', d.destination), 'destination'), '.'], // prettier-ignore
@@ -92,18 +92,18 @@ export function buildingSaid(d: Obj, v: Value, named: Named): Piece[][] {
     ...(d.max_per_owner === undefined ? [] : [['The player can own at most ', v(n(d.max_per_owner), 'max_per_owner'), ' at once.']]), // prettier-ignore
     ...(d.weathering ? [['Raised or mended, it has the status ', status('weathering'), '.']] : []),
     ...(d.ruin ? [['It can be mended only while it has the status ', status('ruin'), ', which mending cures.']] : []), // prettier-ignore
-    ...(some(d.tags).length ? [['It is tagged ', v(list(some(d.tags).map(words)), 'tags'), '.']] : []), // prettier-ignore
+    ...(each(d.tags).length ? [['It is tagged ', v(list(each(d.tags).map(words)), 'tags'), '.']] : []), // prettier-ignore
   ];
 }
 
 export function liquidSaid(d: Obj, v: Value, named: Named): Piece[][] {
-  const status = (k: string) => v(list(some(d[k]).map((s) => named('status', s))), k);
+  const status = (k: string) => v(list(each(d[k]).map((s) => named('status', s))), k);
   const does: Piece[][] = [
     ...(d.amount === undefined && d.resource === undefined
       ? []
       : [['restores ', v(n(d.amount), 'amount'), ' ', v(pool(named('resource', d.resource)), 'resource')]]), // prettier-ignore
-    ...(some(d.applies).length ? [['gives them ', status('applies')]] : []),
-    ...(some(d.cures).length ? [['cures ', status('cures')]] : []),
+    ...(each(d.applies).length ? [['gives them ', status('applies')]] : []),
+    ...(each(d.cures).length ? [['cures ', status('cures')]] : []),
   ];
   const said = does.flatMap((x, i) => [i ? (i === does.length - 1 ? ' and ' : ', ') : '', ...x]);
   return [

@@ -191,9 +191,11 @@ export const valued =
     valueAt(f.doc, path) === undefined && valueAt(whole, path) !== undefined
       ? text
       : { path, text };
+/** Pattern `key` as a page says it: as no thing is, so that a press of a thing by that name goes to the thing. */
+const patternNamed = (key: unknown) => `the pattern ${String(key).replaceAll('_', ' ')}`;
 /** The pattern `d` follows; nothing for one that follows none. */
 export const followsSaid = (d: Obj, v: Value): Piece[][] =>
-  d.extends ? [['It follows the pattern ', v(String(d.extends).replaceAll('_', ' '), 'extends'), '.']] : []; // prettier-ignore
+  d.extends ? [['It follows ', v(patternNamed(d.extends), 'extends'), '.']] : []; // prettier-ignore
 /** The file of pattern `key`, which `file` follows: in its own folder, else the world's (cartridge.md, areas do not cross). */
 const patternOf = (file: string, key: string) =>
   [file, file.replace(/^areas\/[^/]+\//, '')]
@@ -224,9 +226,7 @@ export function saying(
   const up = String(f.doc.extends ?? '');
   const above = up && patternOf(file, up);
   const leads: Go['leads'] = (text) =>
-    above && text === up.replaceAll('_', ' ')
-      ? () => known.open(`def:${above}`)
-      : more.leads?.(text);
+    above && text === patternNamed(up) ? () => known.open(`def:${above}`) : more.leads?.(text);
   return sentence({ file, ...more, leads }, said, label, [stop], picker);
 }
 
