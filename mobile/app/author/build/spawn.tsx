@@ -51,7 +51,7 @@ type Canon = {
 };
 const canon = () => given?.canon() as unknown as Canon | undefined;
 const keyOf = (ref: string) => ref.slice(ref.lastIndexOf('/') + 1);
-const personOf = (key: unknown) =>
+export const personOf = (key: unknown) =>
   Object.entries(canon()?.npcs ?? {}).find(([ref]) => keyOf(ref) === key);
 
 const personFile = (key: unknown) => known.files[personOf(key)?.[0] ?? ''];
@@ -92,7 +92,7 @@ const rooms = (home: string, ...was: string[]) => {
 };
 
 /** Spawn `doc`'s rooms: where it comes in, and the other of its two. */
-function pairOf(doc: Obj) {
+export function pairOf(doc: Obj) {
   const [a, b] = (doc.area ?? []) as string[];
   const home = String(doc.home ?? '');
   return { home, second: a === home ? b : a };

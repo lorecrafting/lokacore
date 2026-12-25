@@ -4,14 +4,14 @@ import { span } from '../../../../kernel/ts/play/say.ts';
 import type { Step } from './formwrite.ts';
 import { pool, type Named, type Piece } from './itemsaid.ts';
 
-type Obj = Record<string, any>;
-type Value = (text: string, ...path: Step[]) => Piece;
+export type Obj = Record<string, any>;
+export type Value = (text: string, ...path: Step[]) => Piece;
 type Short = (steps: unknown) => string;
-type Clock = (seconds: unknown) => string; // which clock a length of time is on (madepage.tsx `clocked`)
-const list = (all: string[], by = 'and') =>
+export type Clock = (seconds: unknown) => string; // which clock a length of time is on (madepage.tsx `clocked`)
+export const list = (all: string[], by = 'and') =>
   all.length < 2 ? (all[0] ?? '…') : `${all.slice(0, -1).join(', ')} ${by} ${all.at(-1)}`;
-const words = (key: unknown) => String(key ?? '…').replaceAll('_', ' ');
-const some = (v: unknown): any[] => (Array.isArray(v) ? v : []);
+export const words = (key: unknown) => String(key ?? '…').replaceAll('_', ' ');
+export const some = (v: unknown): any[] => (Array.isArray(v) ? v : []);
 
 const SCOPE: Record<string, string> = {
   room_occupants: 'someone there',
@@ -145,7 +145,7 @@ export function statusSaid(d: Obj, v: Value, named: Named): Piece[][] {
 }
 /** Whether a status takes effect again and again: one that moves no pool never does, nor says its words for it (the engine's `ticksOf`). */
 export const repeats = (d: Obj) => (d.ticks ? !!some(d.ticks).length : d.per_tick !== undefined);
-const length = (s: unknown) => (typeof s === 'number' ? span(s) : '…');
+export const length = (s: unknown) => (typeof s === 'number' ? span(s) : '…');
 /** When a status takes effect, and when it ends. */
 export const eachSaid = (d: Obj, v: Value, clock: Clock): Piece[] => [
   v(`Every ${length(d.tick_every)}`, 'tick_every'),

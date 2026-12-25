@@ -12,6 +12,7 @@ import {
   clocked,
   ending,
   followsSaid,
+  gap,
   holds,
   part,
   pathsOf,
@@ -61,7 +62,7 @@ export function rulePage(m: Made, drop: ReactNode, kind?: ReactNode): ReactNode[
     ...PARTS.map((k) => [k, '']),
     ...OFTEN.map((k) => [k, 'often']),
   ]);
-  const theirs = f.doc.extends !== undefined; // what it does is its pattern's to write
+  const theirs = [f.doc.extends, f.doc.abstract].some((x) => x !== undefined); // what it does can be another's to write
   const own = PARTS.filter((k) => !theirs || Object.hasOwn(f.doc, k));
   const said = [...own.map((k) => [k]), ...pathsOf(often)];
   const then = !theirs && unsaid(m, whole.steps);
@@ -71,7 +72,7 @@ export function rulePage(m: Made, drop: ReactNode, kind?: ReactNode): ReactNode[
       {quiet.path([
         {
           ...{ key: 'if', head: SAID.if },
-          children: part(m, 'when', WORDS.if, holds(whole.when, m.unread), false),
+          children: part(m, 'when', WORDS.if, holds(whole.when, gap(m, 'when')), false),
         },
         {
           ...{ key: 'then', head: SAID.then },

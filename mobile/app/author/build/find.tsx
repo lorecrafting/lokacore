@@ -43,14 +43,25 @@ const referrer = (r: Referrer) =>
     </Text>
   );
 const lists = new Map<string, Referrer[]>(); // each file's referrers, asked under the latest /story
+const asked = new Set<string>(); // the files asked of as their page is drawn
 let listed: unknown; // that /story
+const listOf = (file: string) => {
+  if (listed !== known.files) (lists.clear(), asked.clear(), (listed = known.files));
+  return lists.get(file);
+};
+const ask = (file: string) =>
+  void known.api?.(`/users?file=${encodeURIComponent(file)}`).then(
+    ([status, left]) => status === 200 && (lists.set(file, left as Referrer[]), known.redraw()),
+    () => {}, // the server down: the press can be tried again
+  );
 /** A sheet's referrers (the definitions its Delete would leave dangling), asked on a press. */
-export function referredBy(file: string) {
-  if (listed !== known.files) (lists.clear(), (listed = known.files));
-  const ask = () =>
-    void known.api?.(`/users?file=${encodeURIComponent(file)}`).then(
-      ([status, left]) => status === 200 && (lists.set(file, left as Referrer[]), known.redraw()),
-      () => {}, // the server down: the press can be tried again
-    );
-  return lists.get(file)?.map(referrer) ?? [act(WORDS.referredBy, ask, false, 'referred by')];
+export const referredBy = (file: string) =>
+  listOf(file)?.map(referrer) ?? [act(WORDS.referredBy, () => ask(file), false, 'referred by')];
+/** The files made from the pattern in `file`, asked as its page is drawn; undefined until told. */
+export function madeFrom(file: string) {
+  const all = listOf(file);
+  if (!all && !asked.has(file)) (asked.add(file), ask(file));
+  return all?.flatMap(({ kind, at }) =>
+    kind === 'extends' && at ? [at.slice(0, at.lastIndexOf(':'))] : [],
+  );
 }

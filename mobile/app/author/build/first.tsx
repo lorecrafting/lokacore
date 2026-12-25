@@ -18,10 +18,13 @@ export function formOf(file: string, spot = ''): Form | null | undefined {
   const g = load(file);
   const text = load('text.json');
   if ((!g && !missed.has(file)) || (!text && !missed.has('text.json'))) return undefined;
-  const def = g?.defs[definitionOf(g.defs, g.kind, g.doc)];
+  const { abstract, ...given } = (g?.doc ?? {}) as Obj;
+  // a pattern's fields are its kind's, none needed: the compile never reads one alone (cartridge.md `abstract`)
+  const pattern = abstract === true;
+  const def = g?.defs[definitionOf(g.defs, g.kind, pattern ? given : g.doc)];
   const props = def?.properties as Record<string, Obj> | undefined;
   if (!g || !props) return null;
-  const need = (def?.required ?? []) as string[];
+  const need = pattern ? [] : ((def?.required ?? []) as string[]);
   return { at: { ...atOf(file, g), spot }, doc: g.doc as Obj, props, need };
 }
 

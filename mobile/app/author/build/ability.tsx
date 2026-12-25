@@ -31,6 +31,8 @@ const WORDS = {
   skill:
     'Nothing teaches this yet. An answer in a conversation can: under its Then, teach a skill.',
   status: 'Nothing gives this yet. A rule, a spell, food or drink can.',
+  hit: 'It comes from a hit by ',
+  bleed: 'Nothing gives this yet. The attack of a person who comes in a spawn can.',
   world: 'the world settings',
   learn: 'Learn it in the playtest',
   knows: 'The player has learned it in the playtest.',
@@ -119,6 +121,8 @@ export function ability(kind: string | undefined, ref: string): About {
     const taught = from(ref, (e) => e.op === 'skill.acquire');
     return all([{ said: WORDS.learned, rows: [...taught, ...born(ref)] }], WORDS.skill);
   }
+  const hits = (e: Edge) => /on_positive_hit/.test(e.path);
+  if (kind === 'bleeds') return all([{ said: WORDS.hit, rows: from(ref, hits) }], WORDS.bleed);
   if (kind !== 'statuses') return { from: [] };
   const gives = (e: Edge) => e.op === 'status.apply' || /\.applies\[|^\.weathering$/.test(e.path); // a raised building's weathering
   const cures = (e: Edge) => e.op === 'status.cure' || /\.cures\[|^\.ruin$/.test(e.path); // mending cures a ruin

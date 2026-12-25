@@ -11,6 +11,7 @@ import { deep, formOf, type Form } from './first.tsx';
 import { aiming } from './fieldstyle.ts';
 import { field } from './form.tsx';
 import { aim, id, opened, toggle, type Obj, type Step } from './formwrite.ts';
+import { load } from './generic.tsx'; // a cycle: read at render time only
 import { given } from './given.ts';
 import { addsKey, inWords, restKey, told } from './itempage.tsx'; // a cycle: read at render time only
 import type { Piece } from './itemsaid.ts';
@@ -27,6 +28,7 @@ import { WORDS as SAID } from './sentence.tsx';
 import { openTray } from './tray.ts';
 import { wholeOf } from './whole.ts';
 
+const WORDS = { made: 'What is made from it says.' };
 /** Definition `file` as its page reads it; `whole`: with what its parent gives it, which is said but is not its own. */
 export type Made = { file: string; f: Form; whole: Obj; ref?: string; unread: boolean }; // `unread`: the game holds none yet, nor what its parent gives it
 /** `file`, compiled in `section` as `ref`; undefined while it is read, null for one whose fields are not its own. */
@@ -38,10 +40,21 @@ export function madeOf(file: string, section: string, ref?: string): Made | null
   return {
     file,
     f,
-    whole: wholeOf(f.doc, made),
+    whole: f.doc.abstract === true ? filled(f.doc) : wholeOf(f.doc, made),
     ref,
-    unread: f.doc.extends !== undefined && !made,
+    unread: (f.doc.extends !== undefined || f.doc.abstract === true) && !made,
   };
+}
+/** Pattern `d`, what it asks for said where it goes. */
+const filled = (d: Obj): Obj =>
+  JSON.parse(JSON.stringify(d), (_, x) =>
+    typeof x?.param === 'string' ? `the given ${x.param.replaceAll('_', ' ')}` : x,
+  );
+/** What stands for field `k` while what it holds is not known: it is the pattern's to say, or for a pattern itself, what is made
+ * from it. */
+export function gap({ f, whole, unread }: Made, k: string) {
+  if (unread && f.doc.extends !== undefined) return `${SAID.pattern}.`;
+  return unread && whole[k] === undefined ? WORDS.made : undefined;
 }
 export const valueAt = (o: unknown, path: Step[]) =>
   path.reduce<unknown>((v, k) => Object(v)[k], o);
@@ -89,8 +102,8 @@ const plainly = (said: (string | quiet.Value)[], end = '.') => {
   return quiet.sentence([typeof first === 'string' ? capital(first) : (first ?? ''), ...rest, end], false); // prettier-ignore
 };
 /** Condition `v`, a line each, one within a group set in. */
-export function holds(v: unknown, unread = false): ReactNode {
-  if (unread) return quiet.sentence([`${SAID.pattern}.`], false);
+export function holds(v: unknown, gap?: string): ReactNode {
+  if (gap) return quiet.sentence([gap], false);
   const all = lines(v, names);
   if (!all.length) return quiet.sentence([`${SAID.always}.`], false);
   return all.map((l, i) => {
@@ -169,7 +182,17 @@ export const valued =
 /** The pattern `d` follows; nothing for one that follows none. */
 export const followsSaid = (d: Obj, v: Value): Piece[][] =>
   d.extends ? [['It follows the pattern ', v(String(d.extends).replaceAll('_', ' '), 'extends'), '.']] : []; // prettier-ignore
+/** The file of pattern `key`, which `file` follows: in its own folder, else the world's (cartridge.md, areas do not cross). */
+const patternOf = (file: string, key: string) =>
+  [file, file.replace(/^areas\/[^/]+\//, '')]
+    .map((f) => f.replace(/[^/]+$/, `${key}.json`))
+    .find((f) => load(f));
 type Go = Parameters<typeof sentence>[0];
+/** A spawn's own picks (spawn.tsx), which no plain field knows. */
+const chosen = ({ at }: Form, [k, below]: Step[]) =>
+  at.kind === 'populations' && below === undefined && at.claim?.(String(k))
+    ? known.first(at.file, [String(k)], '', [''], String(k))
+    : undefined;
 /** Sentence `stop` of the page, each value over its own field. */
 export function saying(
   m: Made,
@@ -182,8 +205,17 @@ export function saying(
   const asked = pathsOf(said).find((p) => aimed(m, p));
   if (asked) opened.add(keyOf(file, [stop, '', ...asked]));
   const picker = (path: Step[]) =>
-    deep(f, path, 'open') ?? (path[1] === undefined && known.first(file, path as string[]));
-  return sentence({ file, ...more }, said, label, [stop], picker);
+    chosen(f, path) ??
+    deep(f, path, 'open') ??
+    // a pattern needs no field, so one it has yet to give is asked for by name
+    (path[1] === undefined && known.first(file, path as string[], '', f.doc.abstract ? [String(path[0])] : [''])); // prettier-ignore
+  const up = String(f.doc.extends ?? '');
+  const above = up && patternOf(file, up);
+  const leads: Go['leads'] = (text) =>
+    above && text === up.replaceAll('_', ' ')
+      ? () => known.open(`def:${above}`)
+      : more.leads?.(text);
+  return sentence({ file, ...more, leads }, said, label, [stop], picker);
 }
 
 /** What Add and a page call field `k`: without its unit, which its box says. */
