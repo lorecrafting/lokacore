@@ -56,7 +56,8 @@ export function inWords(v: unknown) {
   if (!first) return '…';
   const any = first.group === 'any' && !first.not;
   const list = any ? rest : [first, ...rest];
-  if (!list.length || list.some((l) => !l.pieces)) return WORDS.longer;
+  // one at another depth: a group first in the list, which reads as the root's own
+  if (!list.length || list.some((l) => !l.pieces || l.depth !== +any)) return WORDS.longer;
   if (list.length === 1) return inOne(list[0]!.pieces!);
   return any ? `one of ${list.length} things is true` : `${list.length} things are true`;
 }

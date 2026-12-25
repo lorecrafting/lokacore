@@ -414,6 +414,8 @@ test('a condition is counted only where the count says it truly', () => {
     [group('any', a, b, c), 'one of 3 things is true'],
     [group('any', group('all', a, b), group('all', b, c)), 'a longer condition holds'],
     [group('all', a, group('any', b, c)), 'a longer condition holds'],
+    [group('all', group('any', a, b), c), 'a longer condition holds'],
+    [group('all', group('any', a), c), 'a longer condition holds'],
     [not(group('any', a, b)), 'a longer condition holds'],
     [not(group('all', a, b)), 'a longer condition holds'],
     [not(group('any', a)), 'a longer condition holds'],
