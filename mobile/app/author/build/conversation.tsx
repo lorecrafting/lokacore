@@ -170,7 +170,7 @@ function drawn(l: Line, open: boolean, alone: boolean) {
       {how ? <Text style={DIM}>{how}</Text> : null}
       <View style={{ ...row, paddingHorizontal: 0 }}>
         {open && alone ? null : act(open ? WORDS.close : lineName(ref), turn, open, `line ${ref}`)}
-        {open
+        {open && !page
           ? questsIn(ref).map((q) => act(WORDS.quest(q.words), q.open, undefined, q.key))
           : null}
         {open && file && !page ? act(WORDS.fields, () => known.open(`def:${file}`)) : null}

@@ -10,7 +10,7 @@ import { ink } from './build.ts';
 import { known } from './known.ts';
 import { pen } from './room.tsx';
 import { ed, foot, io, refusal, row, run } from './roomedit.tsx';
-import { arrive, ask, GROWS } from './arrive.ts';
+import { arrive, ask } from './arrive.ts';
 import { given } from './given.ts';
 import { partsOf, type Part } from './parts.ts';
 import type { Dialogues } from '../../../../kernel/ts/play/script.ts';
@@ -292,9 +292,7 @@ for (const kind of ['npc', 'item'] as const)
     title: (key) => named(kind, key),
     body: (key) => [
       inspected(fileAt(kind, key), refOf(dirOf(kind), key)),
-      <View key="page" {...GROWS}>
-        {pageOf(kind, key, 'sheet')}
-      </View>,
+      pageOf(kind, key, 'sheet'),
     ],
     file: (key) => fileAt(kind, key),
   };

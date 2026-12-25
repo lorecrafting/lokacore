@@ -17,7 +17,10 @@ const close = (said: string) => (/[.!?…]$/.test(said) ? '”' : '”.');
 export const waysSaid = (ways: Way[]): Piece[][] =>
   ways.map(({ kind, words, key }) => {
     const it = { go: key, text: words };
-    if (kind === 'dialogue') return ['The player says ', it, '.'];
+    if (kind === 'dialogue') {
+      const end = words.lastIndexOf('”') + 1; // the answer alone is the press; whom it is said to stands after it
+      return ['The player says ', { go: key, text: words.slice(0, end) }, `${words.slice(end)}.`];
+    }
     if (kind === 'action') return ['The player does ', it, '.'];
     if (kind === 'scene') return ['The cutscene ', it, ' plays.'];
     return /^When /.test(words) ? [it, '.'] : ['The rule ', it, ' runs.'];

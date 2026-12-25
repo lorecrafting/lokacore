@@ -151,7 +151,7 @@ test('a reload brings back the open sheet, scrolled where it was', async () => {
   let saved: unknown;
   const shown = { id: 'stand-in', y: open.at!['stand-in'] };
   const drawn = Sheet({ ...shown, scrolled: (y) => (saved = y) }) as any;
-  assert.equal(drawn.props.children, 'stand-in sheet');
+  assert.equal(drawn.props.children.props.children, 'stand-in sheet');
   let to: unknown;
   drawn.props.ref.current = { scrollTo: (at: unknown) => (to = at) };
   drawn.props.onContentSizeChange();

@@ -15,6 +15,7 @@ import { space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { INPUT } from './form.tsx';
 import { BUSY, drafts, id, keep, opened, ops, send, toggle, type At, type Step } from './formwrite.ts'; // prettier-ignore
+import { refString, type DefinitionRef } from '../../../../kernel/ts/play/now.ts';
 import { given } from './given.ts';
 import { areaName } from './homes.tsx'; // a cycle: read at render time only
 import { answerWords } from './conversation.tsx'; // a cycle: read at render time only
@@ -114,18 +115,17 @@ export const moment = (mine: On = {}, all: On = {}): On =>
   Object.hasOwn(mine, kindOf(mine))
     ? Object.fromEntries(Object.entries(all).filter(([k]) => k === kindOf(mine) || !KINDS.includes(k as Kind))) // prettier-ignore
     : all;
-/** The one answer that brings a story point to `reached`, a name only its files have, in the player's words. */
-function saidFor(reached: string) {
-  const talks =
-    (given?.canon() as unknown as { dialogues?: Dialogues } | undefined)?.dialogues ?? {};
-  const all = Object.entries(talks).flatMap(([ref, d]) =>
-    Object.entries(d.choices).flatMap(([k, c]) =>
-      c.story_point === reached ? [[ref, k] as const] : [],
-    ),
-  );
-  return all.length === 1 ? WORDS.says(answerWords(...all[0]!)) : undefined;
+type Points = Record<
+  string,
+  { outcomes: Record<string, { choice: string; dialogue: DefinitionRef }> }
+>;
+/** The answer that brings story point `point`, a name only its files have, to `outcome`, in the player's words. */
+function saidFor(point: unknown, outcome: unknown) {
+  const all = (given?.canon() as unknown as { story_points?: Points } | undefined)?.story_points;
+  const [, of] = Object.entries(all ?? {}).find(([ref]) => ref.endsWith(`/${keyOf(point)}`)) ?? [];
+  const by = of?.outcomes[keyOf(outcome)];
+  return by && WORDS.says(answerWords(refString(by.dialogue), by.choice));
 }
-type Dialogues = Record<string, { choices: Record<string, { story_point?: string }> }>;
 /** When the scene plays, in words (F9.2). */
 export function plays(on: On, kind = kindOf(on)) {
   if (!Object.keys(on).length) return WORDS.unset;
@@ -136,7 +136,7 @@ export function plays(on: On, kind = kindOf(on)) {
   if (kind === 'action') return WORDS.action(called('action', on.action));
   if (kind === 'story_point')
     return (
-      saidFor(`${keyOf(on.story_point)}/${keyOf(on.outcome)}`) ??
+      saidFor(on.story_point, on.outcome) ??
       WORDS.point(called('story_point', on.story_point), spaced(keyOf(on.outcome)))
     );
   return WORDS.quest(called('quest', on.quest), spaced(keyOf(on.outcome)));

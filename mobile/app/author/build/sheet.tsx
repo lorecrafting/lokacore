@@ -7,6 +7,7 @@ import { ink, isPage, PLACES, ROW, type Builder, sheets } from './build.ts';
 import { act, greyed, main, pressing, rare, tabbed } from './act.tsx';
 import { openSource } from './source.ts';
 import { CONTROL, INSET, PANE } from './pane.tsx';
+import { GROWS } from './arrive.ts';
 
 const WORDS = { back: (to: string) => `Back to ${to}`, shut: 'Close' };
 export { act, greyed, main, pressing, rare, tabbed };
@@ -83,7 +84,7 @@ export function Sheet({ id, y, scrolled }: Shown) {
         scrolled(now);
       }}
     >
-      {s?.body(arg)}
+      {isPage(id) ? <View {...GROWS}>{s?.body(arg)}</View> : s?.body(arg)}
     </ScrollView>
   );
 }
