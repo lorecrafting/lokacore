@@ -1,4 +1,4 @@
-// size: allow 332, the closed State row sections include toolbox status, levelling and built rows; actorOf and admitted beside bodyOf; COMPOSES containment (row 33) and food status (hs-5); position movement (row 35); rejected takes a GameError cause (x6t.17); reaction composes scripted_action (C3 D7); dev movement (dev@1); byCause beside event
+// size: allow 333, the detail index beside the details; the closed State row sections include toolbox status, levelling and built rows; actorOf and admitted beside bodyOf; COMPOSES containment (row 33) and food status (hs-5); position movement (row 35); rejected takes a GameError cause (x6t.17); reaction composes scripted_action (C3 D7); dev movement (dev@1); byCause beside event
 // What rule modules (mechanics/<capability>/rule.ts) see: the World they read, the typed Rule and
 // Decision contract that limits each capability to its own commands and events
 // (capability_registry.json, through contracts.gen.ts Owned), and pure helpers. The router,
@@ -131,6 +131,7 @@ export type World = {
   readonly rooms: Readonly<Record<string, RoomDefinition>>; // by room EntityId
   readonly roomIds: Readonly<Record<string, EntityId>>; // by DefinitionRefString
   readonly details: Readonly<Record<string, Detail>>; // by detail target id
+  readonly detailIds: Readonly<Record<string, EntityId>>; // by `room EntityId/detail key`
   readonly entities: Readonly<Record<string, Entity>>; // items and NPCs, by EntityId
   readonly entityIds: Readonly<Record<string, EntityId>>; // by DefinitionRefString
   readonly knownEntities: Readonly<
