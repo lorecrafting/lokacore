@@ -130,7 +130,7 @@ async function reached(p: Page) {
   return seen;
 }
 
-/** docs/design/build-open-page.md's Coverage rows for these kinds. `abstract` was never a field: the page says it of a pattern. */
+/** docs/design/build-open-page.md's Coverage rows for these kinds. `abstract` and `extends` are in the Add. */
 const COVERED: Record<Kind, string> = {
   bleeds: 'duration hp_loss narration tick_every',
   liquids: 'name applies cures drink_amount resource amount grams_per_unit unit_label',
@@ -174,7 +174,9 @@ for (const kind of Object.keys(NEEDED) as Kind[])
     const p = await page(kind, only(WHOLE[kind], NEEDED[kind]!));
     assert.ok(bare(p.says()).includes(BARE[kind]!), p.says()); // prettier-ignore
     await p.press('＋ Add to it');
-    const left = ADDS[kind]!.filter((a) => !p.labels().some((l) => l.startsWith(a)));
+    const left = [...ADDS[kind]!, 'Pattern', 'Is a pattern'].filter(
+      (a) => !p.labels().some((l) => l.startsWith(a)),
+    );
     assert.deepEqual(left, []);
   });
 
@@ -211,8 +213,8 @@ test('a building reads otherwise when its condition holds, all changed in one li
   assert.deepEqual(new Set(boxes.map((x) => /\d/.exec(String(x.key).slice(p.file.length))![0])), new Set(['0', '1'])); // prettier-ignore
 });
 
-// Breaks: a pattern read as a thing of the game, a value it leaves to what is made from it said as nothing, or no way to
-// what is made from it.
+// Breaks: a pattern read as a thing of the game, a value it leaves to what is made from it said as nothing, no way to
+// what is made from it, or none to stop it being one.
 test('a pattern says it is one, what is made from it, and reads as its kind', async () => {
   const alone = await page('transports', { abstract: true, fare: { param: 'cost' } });
   assert.match(alone.says(), /^It is a pattern, never in the game itself, and nothing is made from it yet\./); // prettier-ignore
@@ -222,6 +224,8 @@ test('a pattern says it is one, what is made from it, and reads as its kind', as
   const p = await page('liquids', { ...WHOLE.liquids, abstract: true });
   assert.match(p.says(), /^It is a pattern, never in the game itself\. \| Made from it/);
   assert.match(p.says(), /A drink restores 2 HP/);
+  await p.press('Everything else');
+  assert.match(p.says(), /Is a pattern/); // where it stops being one
   await p.press('my liquid');
   assert.deepEqual(went, ['def:liquids/my_liquid.json']);
 });

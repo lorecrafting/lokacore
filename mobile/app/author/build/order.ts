@@ -53,6 +53,7 @@ export const RULE: Record<string, string> = {
   silent: 'Quiet',
   zone: 'Every room of zone',
   extends: 'Pattern',
+  abstract: 'Is a pattern',
   with: 'What the pattern asks for',
 };
 

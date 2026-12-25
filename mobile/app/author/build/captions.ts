@@ -304,5 +304,5 @@ const OWN: Record<string, typeof personCaption | undefined> = {
 export const ownCaption = (kind: string | undefined, path: Step[], value?: unknown) =>
   OWN[kind ?? '']?.(path, value) ??
   thingCaption(kind ?? '', path, value, nameOf) ??
-  (/^(extends|with)$/.test(path.join()) ? RULE[path[0]!] : undefined); // any kind can follow a pattern
+  (/^(extends|with|abstract)$/.test(path.join()) ? RULE[path[0]!] : undefined); // any kind can follow a pattern
 known.caption = ownCaption; // formwrite.ts names a write by it, and cannot import it (a cycle at load)

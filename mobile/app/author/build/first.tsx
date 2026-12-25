@@ -25,7 +25,10 @@ export function formOf(file: string, spot = ''): Form | null | undefined {
   const props = def?.properties as Record<string, Obj> | undefined;
   if (!g || !props) return null;
   const need = pattern ? [] : ((def?.required ?? []) as string[]);
-  return { at: { ...atOf(file, g), spot }, doc: g.doc as Obj, props, need };
+  // `abstract` and `extends`, which a kind's own fields leave out
+  const [whole] = shapeOf(g.root, g.doc, g.defs);
+  const all = whole.as === 'object' ? { ...whole.props, ...props } : props;
+  return { at: { ...atOf(file, g), spot }, doc: g.doc as Obj, props: all, need };
 }
 
 /** A Room, Person or Item sheet's first fields (audit F4.1): its file's name and description, as its

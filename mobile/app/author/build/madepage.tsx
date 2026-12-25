@@ -258,7 +258,7 @@ export function ending(m: Made, { places, said }: Lines, drop: ReactNode, first?
   };
   const shut = (k: string) => Number(!!f.at.mech?.blocked.some((b) => b.field === k)); // those with a module to turn on last
   const chips = Object.keys(f.props)
-    .filter((k) => !here(k) && k !== 'abstract' && !said.some((p) => p.length === 1 && p[0] === k)) // one with a line of its own is written there
+    .filter((k) => !here(k) && !said.some((p) => p.length === 1 && p[0] === k)) // one with a line of its own is written there
     .sort((a, b) => shut(a) - shut(b))
     .flatMap((k) => addOne(f.at, root, k, called(m, k), start(k)));
   const fold = (k: string, body: () => ReactNode) => ({
