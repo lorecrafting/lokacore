@@ -274,7 +274,11 @@ test('a line the compile refused carries the unconfirmed mark', () => {
 
 const strip = () => nodes(build.Strip({ children: 'book' }));
 const button = (label: string) =>
-  strip().find((n) => n.type === 'Pressable' && n.props.children?.props?.children === label);
+  strip().find(
+    (n) =>
+      n.type === 'Pressable' &&
+      [n.props.accessibilityLabel, n.props.children?.props?.children].includes(label),
+  );
 const shows = (words: string) => strip().some((n) => n.props?.children === words);
 async function write(id: number, before = async () => {}) {
   const input = await opened(LINKED, at(LINKED));

@@ -1,7 +1,7 @@
 // What an answer does, in sentences (loka-mgcff.5), as itemsaid.ts says an item: each value a path within the answer, so a
 // press opens its field there. Its words and its reply stand over them as the player reads them (talkpage.tsx).
 import type { Step } from './formwrite.ts';
-import type { Named, Piece } from './itemsaid.ts';
+import { stat, type Named, type Piece } from './itemsaid.ts';
 import { joined, times } from './personsaid.ts';
 
 type Obj = Record<string, any>;
@@ -23,7 +23,7 @@ const sum = (p: Obj, named: Named) => `${p.amount} ${named('resource', p.resourc
 function test(c: Obj, named: Named) {
   const kind = ['skill', 'attribute', 'resource'].find((k) => c[k] !== undefined);
   const least = c.npc === undefined ? (c.rating ?? c.difficulty) : named('npc', c.npc);
-  return `${kind ? named(kind, c[kind]) : '…'} against ${least ?? '…'}`;
+  return `${kind ? stat(named(kind, c[kind])) : '…'} against ${least ?? '…'}`;
 }
 const within = ({ from, through }: Obj) =>
   from === undefined ? 'until a set time' : through === undefined ? 'from a set time' : 'between two set times'; // prettier-ignore

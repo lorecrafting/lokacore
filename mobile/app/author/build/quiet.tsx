@@ -82,6 +82,9 @@ const pressed = (text: string, key: string, run: () => void, style: object, expa
     {text}
   </Text>
 );
+/** A value alone in a line of its own words (sentence.tsx), ruled as one of `sentence`'s being edited. */
+export const value = (text: string, key: string, run: () => void, open: boolean) =>
+  pressed(text, key, run, open ? OPEN : RULED, open);
 export const name = (text: string, run: () => void, key = text) =>
   pressed(text, `name ${key}`, run, { ...type.named, color: ink('fg') });
 /** What the player may say or do, as a press: it plays what follows. */
@@ -188,10 +191,8 @@ export const foot = (add: Fold | undefined, rest: Fold, first?: ReactNode) => (
       {add && dim(WORDS.add, turning(add, rest), add.open, 'add')}
       {dim(WORDS.rest, turning(rest, add), rest.open, 'rest')}
     </View>
-    <View style={OUT}>
-      {add?.open && add.body()}
-      {rest.open && rest.body()}
-    </View>
+    {add?.open && picker(add.body())}
+    <View style={OUT}>{rest.open && rest.body()}</View>
   </View>
 );
 

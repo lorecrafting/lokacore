@@ -1,6 +1,6 @@
 // The Build strip's look (docs/system/book-ui.md#author-mode): its row, its warnings, the Build switch
 // and the keep-my-place notice; Build.tsx holds the state they draw.
-import { createElement, type ReactNode } from 'react';
+import { cloneElement, createElement, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { opacity, size, space, type } from '../../book/tokens.ts';
 import { ink, playsLastGood, refusal, said } from './build.ts';
@@ -70,9 +70,12 @@ const HALF = {
 } as const; // mutate-skip: layout
 /** Undo's own place, kept while there is nothing to undo; ink, as it can be pressed now.
  * After a refused Undo, Open source stands there. */
-export const undoing = (label: string | undefined, press: () => void) => (
+export const undoing = (label: string | undefined, press: () => void, short = label) => (
   <View key="undo" style={{ marginLeft: 'auto', flexShrink: 1, minWidth: size.touch }}>
-    {label ? act(label, press, undefined, label, undefined, undefined, 'undo') : null}
+    {label &&
+      cloneElement(act(short!, press, undefined, 'undo', undefined, undefined, 'undo'), {
+        accessibilityLabel: label, // a phone has room for no more than `short`
+      } as object)}
   </View>
 );
 export const warn = (text: ReactNode) => (

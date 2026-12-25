@@ -99,6 +99,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 - `kinds.ts`, `contents.tsx`, `search.tsx` (loka-hcnlh.184.10): one name for each kind, wherever Build names one: `person`, `spawn`, `door`, `building`, `transport`, `item`,
   `liquid`, `conversation`, `quest`, `cutscene`, `story point`, `rule`, `behaviour`, `service`, `restock`, `named condition`, `action`, `skill`, `emote`, `status`, `bleed`, `fact`,
   `topic`, `attribute`, `pool`, `text`. Never `npc`, `reaction`, `population`, `barrier`, `replenish` or `resource` to the author. `Search names, words and commands`, `Clear`,
+  `Loading…`, `New person`, `New item` (one with no name yet), `Type a name to find N more.`, `Your last change took N s to show.`, `Other name 1` (a list's rows, by their place);
   `Nothing found.`, `Recently opened`, `Recent changes`, `Show N more`, `In no area`, `About <area>`; the commands' `… the selected room`. Rule: [Book UI, Project](../system/book-ui.md#author-mode-dev-only).
 - `cutscene.tsx`, `cutpages.tsx`, `trigger.tsx`, `itemcaptions.ts` `SCENE` (loka-hcnlh.184.12, loka-mgcff.7): `Edit the pages`, `Continue`, `Play again`, `Edit when it plays`, `It plays once, when <moment>. The player cannot skip it.`, `It does not play yet: pick when.`, `When it plays shows once the game has it, or pick when.`, `It is a pattern: what extends it plays once, when <moment>.`, `Then <what follows>.`, `It is drawn as a <look>.`; its kinds `A new game starts`, `They enter a room`, `They enter an
   area`, `A story point is reached`, `A quest ends`, `They do an action`, `They sleep in a paid bed`; `Page N`, `Add a page`, `Add a page after`, `Join with the next`,
@@ -108,7 +109,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   again for <time>.`, `It happens <time> later.`, `It is for every room of <area>.`, `It is quiet: it tells the player nothing.`, `It follows the pattern <name>.`; `What the pattern asks for`; `<time> of
   game time, about <time> of real time`. Rule: [Book UI, a rule's own page](../system/book-ui.md#author-mode-dev-only).
 - `abilitypage.tsx`, `abilitysaid.ts` (loka-mgcff.8): `Edit what it is`, `Edit the words when it is done`, `Edit the words when it cannot be done`, `Edit the words when the test fails`, `Edit what it asks`;
-  `A spell. The player says “<word>” at someone there, if <condition>.`, `It costs <n> <pool>.`, `It is tested by <test>.`, `What it does: <steps>.`, `They learn it from <names>.`; `A good status. While it
+  `A spell. The player says “<word>” at someone there, if <condition>.`, `It costs <n> <pool>.`, `Its test is <test>.`, `What it does: <steps>.`, `They learn it from <names>.`; `A good status. While it
   lasts, <attribute> is <n> higher.`, `It takes <time> of game time, which passes at once.`, `It gives <items>.`, `It begins`, `While it lasts`, `It ends`, `It comes from <names>.`, `It is cured by <names>.`; `A skill listed under <heading>.`.
 - `abilitycaptions.ts`, `ability.tsx`, `rules.tsx` (loka-hcnlh.184.13): an action's, a spell's, a skill's and a status's fields. `Kind of action`: `On a thing in a
   room`, `With an item`, `A spell, by its word`; `Spoken word`, `Fact that says it is learned`, `Cost`, `Test`, `What happens` (`When it works`, `When the test fails`),

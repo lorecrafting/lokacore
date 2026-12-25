@@ -133,6 +133,8 @@ export const focusing = (key: string, onBlur: () => void) => ({
   onFocus: () => void (focused = key),
   onBlur: () => (focused === key && (focused = undefined), onBlur()),
 });
+/** The cursor in the name's box of `file`, just made, once it is drawn. */
+export const nameFirst = (file: string) => void (focused = id({ file } as At, ['name']));
 /** The field with the cursor, and field `from`'s words and cursor taken to `to`, whose place or words changed. */
 export const cursor = () => focused;
 export function rekey(from: string, to: string) {

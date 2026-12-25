@@ -16,14 +16,13 @@ export function timing(t: Timings | undefined, loaded?: Loaded) {
   if (!t) return null;
   const load = loadOf(t, loaded);
   const ok = within(t, load);
-  const parts = [t.compile, t.publish, ...(load ? [load] : [])].join(' + ');
   return (
     <Text
       key="timing"
       accessibilityLabel={`Last edit timing, ${ok ? 'within' : 'over'} ${BUDGET[t.kind]} ms`}
       style={{ ...type.small, color: ink(ok ? 'dim' : 'warning') }}
     >
-      {`${t.kind} ${parts} = ${total(t, load)} ms`}
+      {`Your last change took ${(total(t, load) / 1000).toFixed(1)} s to show.`}
     </Text>
   );
 }

@@ -16,7 +16,7 @@ import { size, space, type } from '../../book/tokens.ts';
 import { ink, inRow } from './build.ts';
 import { journaled } from './page.ts';
 import type { Hooks } from './field.tsx';
-import { focusing, id, type At } from './formwrite.ts';
+import { nameFirst } from './formwrite.ts';
 import { hold, question } from './hold.ts';
 import { referredBy } from './find.tsx';
 import { strip } from './source.ts';
@@ -192,11 +192,10 @@ export const refusal = () =>
   ) : null;
 
 /** A new room's `def:` sheet, opened on top with its `name` field taking the reload's autofocus (F3.4). */
-export const openNamed = (file: string | undefined, open: (id: string) => void) =>
-  void (file && (focusing(id({ file } as At, ['name']), () => {}).onFocus(), open(`def:${file}`)));
+export const openNamed = (file = '', open: (id: string) => void) =>
+  void (file && (nameFirst(file), open(`def:${file}`)));
 
-/** `＋` on each side with no exit and, when placed, no room on the cell: a new room that way,
- * its words `~`, in this room's area, its sheet opened on its name. */
+/** `＋` on each side with no exit and no room on the cell: a new room that way, in this room's area, opened on its name. */
 export const grows = (r: MapRoom, nodes: Node[], rooms: MapRoom[], open: (id: string) => void) => (
   <View key="grow" style={row}>
     {(r.at
@@ -227,6 +226,7 @@ export const addTo = (
     const taken = held.filter((t) => t.dir === dir).map((t) => t.key);
     const n = nodeOf(dir);
     const key = up ? childKey(dir, up, nodes, taken) : freeKey(n, n, nodes, taken);
+    if (!up) nameFirst((r.file ?? '').replace(/rooms\/\w+\.json$/, `${dir}/${key}.json`));
     await keptOpen(open, `${n}:${key}`, () => ed.made(r, dir, key, up));
   });
 
