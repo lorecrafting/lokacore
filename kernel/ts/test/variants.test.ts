@@ -210,6 +210,10 @@ test('a line written for one room is hers there, and only there', () => {
   assert.equal(line(yard!, {}, [{ ...noon, when: always }]), 'at.noon');
   const moody = { name_variants: [{ when: always, description: 'npc.maud.afraid' }] };
   assert.equal(line(yard!, moody), undefined, 'afraid, she does not hang the washing');
+  // Breaks: the order the author wrote not kept, a line that names the room tried before one for every room above it.
+  const named = { room: { ...room, key: 'tavern' }, description: 'at.tavern' };
+  const all = { room_line_variants: [{ description: 'at.all' }, named] };
+  assert.equal(line(tavern!, all), 'at.all');
 });
 
 // Breaks: npc_present ignoring the NPC's room (absent guard), its life (dead guard) or the actor's
