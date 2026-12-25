@@ -30,6 +30,7 @@ import { given } from './given.ts';
 import { known } from './known.ts';
 import { foot, io, refusal } from './roomedit.tsx';
 import { lines, scenic } from './scene.tsx';
+import { whenPlays } from './trigger.tsx';
 import { calendar } from './play.tsx';
 import { refusePlan } from '../../../../kernel/ts/play/spawns.ts';
 import { schedule } from './schedule.tsx';
@@ -289,12 +290,13 @@ function body(file: string) {
   if (!g) return refusal();
   const doc = g.doc as Obj;
   const at = atOf(file, g);
-  const scene = g.kind === 'scenes' && cutscene(at, g.root, doc, file); // its story first (cutscene.tsx)
   const key = file.replace(/^.*\//, '').replace(/\.\w+$/, '');
   const drop = !rootFile(file) && foot(key, file, `def:${file}`, referrers(file));
+  const scene = g.kind === 'scenes' && cutscene(at, g.root, doc, file, drop); // its story first (cutscene.tsx)
+  if (scene) return [refusal(), scene];
   const rules = afterFields(at, doc, refOf(file, known.files));
   if (g.kind === 'cartridge') return [refusal(), settings(at, g.root, doc, (f) => load(f)?.doc)];
-  return [refusal(), scene || [field(at, [], rootOf(g), g.doc), rules], drop];
+  return [refusal(), field(at, [], rootOf(g), g.doc), rules, drop];
 }
 
 /** The form's root: an abstract definition's (its schema branch declares only `abstract`) is its kind's
@@ -306,7 +308,9 @@ function rootOf(g: Got): Obj {
 }
 
 sheets.def = {
-  title: (file) => fileName(file, known.files, known.story, known.rooms),
+  title: (file) =>
+    (file.includes('scenes/') && whenPlays(refOf(file, known.files) ?? '')) ||
+    fileName(file, known.files, known.story, known.rooms),
   body: (file) => [inspected(file), body(file)],
   file: (file) => file,
 };

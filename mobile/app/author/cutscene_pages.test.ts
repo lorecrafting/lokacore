@@ -92,6 +92,7 @@ async function open(doc: object, cutFile?: string) {
   files.set('cartridge.json', '{"requires":{"capabilities":{}}}').set('text.json', '{}');
   files.set(file, JSON.stringify(doc));
   if (cutFile !== undefined) files.set(its, cutFile);
+  opened.add(`tray ${file}:["pages"] talk`); // its pencil pressed (cutscene.test.ts)
   const reload = async () => {
     const no = () => {};
     story(api, no, no, no);
@@ -100,7 +101,7 @@ async function open(doc: object, cutFile?: string) {
   await reload();
   const shown = () => nodes(sheets.def.body(file));
   const button = (w: string) =>
-    shown().find((x) => x.props?.accessibilityRole === 'button' && nodes(x)[1]?.props.children === w); // prettier-ignore
+    shown().find((x) => x.props?.accessibilityRole === 'button' && [x.props.accessibilityLabel, nodes(x)[1]?.props.children].includes(w)); // prettier-ignore
   const boxes = () => shown().filter((x) => x.type === 'TextInput' && !x.props.accessibilityLabel?.startsWith('on')); // prettier-ignore
   /** `words` typed in page `i`, then act `w` pressed at once: the press takes the cursor out of the box first. */
   const typeThen = async (i: number, words: string, w: string) => {
@@ -388,6 +389,7 @@ test('nothing on the sheet replaces pages written elsewhere unseen', async () =>
   const child = await open({ extends: 'x', on: ON.on });
   assert.ok(!child.button('Add a page'));
   const s = await open(ON, CUT);
+  await s.press('Everything else');
   const adds = s.shown().filter((x) => x.props?.accessibilityRole === 'button' && nodes(x)[1]?.props.children === 'Add…'); // prettier-ignore
   assert.ok(adds.length);
   for (const a of adds) a.props.onPress({ stopPropagation() {} });
@@ -402,12 +404,25 @@ test('nothing on the sheet replaces pages written elsewhere unseen', async () =>
   );
 });
 
-// Breaks (review of #947): a sheet closed during Preview opening again part-way through, with no box to write in.
-test('closing the sheet ends Preview', async () => {
+// Breaks: words typed and not saved shut away with their boxes, or a sheet closed on a later page opening again there.
+test('its pencil shuts no words that are not saved; a closed sheet starts again', async () => {
   const s = await open(ON, CUT);
-  await s.press('Preview');
+  await s.press('Edit the pages');
   assert.equal(s.boxes().length, 0);
-  const on = s.shown().find((x) => x.key === 'previewing')!;
-  (on.props.ref ?? on.ref)(null);
-  assert.equal(s.boxes().length, 3);
+  await s.press('Continue');
+  assert.ok(s.words().includes('B.') && !s.words().includes('A.'));
+  const stage = s.shown().find((x) => x.key === 'stage')!;
+  (stage.props.ref ?? stage.ref)(null);
+  assert.ok(s.words().includes('A.'));
+  await s.press('Page 3');
+  files.set(s.its, 'A.\n---\n'); // two pages are gone meanwhile
+  await s.reload();
+  assert.ok(s.words().includes('A.') && s.words().includes('Play again'));
+  files.set(s.its, CUT);
+  await s.reload();
+  await s.press('Edit the pages');
+  const box = s.boxes()[1]!.props;
+  (box.onFocus(), box.onChangeText('B, not saved.'));
+  await s.press('Edit the pages');
+  assert.equal(s.boxes().length, 3, 'they stay in their box');
 });

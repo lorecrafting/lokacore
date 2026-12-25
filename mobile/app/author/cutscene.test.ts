@@ -1,5 +1,5 @@
-// A cutscene's own sheet in Build (author/build/cutscene.tsx, cutpages.tsx; slice 12, loka-hcnlh.155), against the real
-// scenes schema: when it plays, its pages as the player reads them, Preview, what follows, then Advanced. A `.cut`'s page
+// A cutscene's own page in Build (author/build/cutscene.tsx, cutpages.tsx; loka-mgcff.7), against the real scenes schema:
+// its pages as the player turns them, when it plays and what follows, then its rare fields and Advanced. A `.cut`'s page
 // acts: scene.test.ts. It reaches these two or more imports away; bin/mutate_diff.sh follows one:
 // mutate-covers: author/build/cutscene.tsx
 // mutate-covers: author/build/cutpages.tsx
@@ -14,7 +14,10 @@ const { story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
 const { running } = await import('./build/roomedit.tsx');
-const { aim, aimAt, unaim } = await import('./build/formwrite.ts');
+const { known } = await import('./build/known.ts');
+const { give } = await import('./build/given.ts');
+const { things } = await import('./build/things.ts');
+const { aim, aimAt, unaim, opened: folds } = await import('./build/formwrite.ts');
 
 const root = new URL('../../../', import.meta.url);
 const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'));
@@ -81,39 +84,75 @@ async function opened(doc: object) {
   const press = async (key: string) => {
     const b = shown().find((x) => x.props?.onPress && String(x.key) === key);
     assert.ok(b, `an act keyed ${key}`);
-    (posts.splice(0), b.props.onPress(), await done());
+    (posts.splice(0), b.props.onPress({ stopPropagation() {} }), await done());
     return posts.flatMap((p) => p.ops);
   };
   const keys = () => shown().map((x) => String(x.key));
   const text = () =>
     shown().map((x) => (typeof x.props?.children === 'string' ? x.props.children : ''));
   const label = async (w: string) => {
-    const b = shown().find((x) => x.props?.accessibilityRole === 'button' && nodes(x)[1]?.props.children === w); // prettier-ignore
+    const b = shown().find((x) => x.props?.accessibilityRole === 'button' && [x.props.accessibilityLabel, nodes(x)[1]?.props.children].includes(w)); // prettier-ignore
     assert.ok(b, `a button ${w}`);
-    (posts.splice(0), b.props.onPress(), await done());
+    (posts.splice(0), b.props.onPress({ stopPropagation() {} }), await done());
     return posts.flatMap((p) => p.ops);
   };
-  return { file, shown, press, keys, text, label };
+  /** Everything on the page, open: its boxes and its rare fields. */
+  const all = () => (folds.add(`tray ${file}:["pages"] talk`), folds.add(`${file} rest`), text());
+  return { file, shown, press, keys, text, label, all, said: () => words(sheets.def.body(file)) };
 }
 const at = (all: string[], s: string) => all.findIndex((t) => t.startsWith(s));
 
-// Breaks (F9.3): the engine's fields (control, on, steps) or a step's raw type drawn first or at all; a page's words not
-// read from text.json, or drawn twice.
-test('a cutscene reads when it plays, its pages, then Advanced', async () => {
+// Breaks (F9.3): the engine's fields (control, on, steps) or a step's raw type drawn at all before Advanced; a page's words not
+// read from text.json; a page skipped, or a press that writes.
+test('a cutscene reads as the player turns it, then when it plays', async () => {
   const s = await opened(modal);
-  const all = s.text();
-  const where = ['Plays when', 'bell reaches rung', 'Page 1', 'Page 2', 'Add a page', 'Advanced'].map((w) => at(all, w)); // prettier-ignore
-  assert.ok(!where.includes(-1), `${where}`);
-  assert.deepEqual([...where].sort((a, b) => a - b), where, 'in this order'); // prettier-ignore
-  assert.ok(!all.some((w) => /narrate|await_ack|modal|Wait for/.test(w)), 'no engine word');
+  assert.match(
+    s.said(),
+    /The first page\.Continue.*It plays once, when bell reaches rung\. The player cannot skip it\./,
+  );
+  assert.ok(!/Two\./.test(s.said()) && !s.shown().some((x) => x.type === 'TextInput'));
+  assert.deepEqual(await s.label('Continue'), []);
+  assert.match(s.said(), /Two\.Play again/);
+  await s.label('Play again');
+  assert.match(s.said(), /The first page\./);
+  await s.label('Page 2'); // its dot
+  assert.match(s.said(), /Two\./);
+  await s.label('Edit the pages');
   const boxes = s.shown().filter((x) => x.type === 'TextInput');
   assert.deepEqual(boxes.map((x) => x.props.defaultValue), ['The first page.', 'Two.']); // prettier-ignore
+  const all = s.all();
+  assert.ok(!all.some((w) => /narrate|await_ack|modal|Wait for/.test(w)), 'no engine word');
+  const where = ['Page 1', 'Page 2', 'Add a page', 'Advanced'].map((w) => at(all, w));
+  assert.ok(!where.includes(-1), `${where}`);
+  assert.deepEqual([...where].sort((a, b) => a - b), where, 'in this order'); // prettier-ignore
+});
+
+// Breaks: words still to write, or none, behind a pencil; what follows, or its look, unsaid or not changed where it is said.
+test('what is to be written stands open, and what follows is said', async () => {
+  const blank = await opened({ ...modal, steps: [{ type: 'narrate', text: { prose: '~' } }, ...modal.steps.slice(2)] }); // prettier-ignore
+  assert.equal(blank.shown().filter((x) => x.type === 'TextInput').length, 1);
+  const on_end = { assign: [{ fact: 'rang', value: true }], story_point: 'bell', outcome: 'rung' };
+  const s = await opened({ ...modal, on_end, treatment: 'reverie' });
+  assert.match(
+    s.said(),
+    /Then rang becomes true and bell reaches rung\. It is drawn as a reverie\./,
+  );
+  await s.label('Edit when it plays');
+  await s.label('reverie');
+  assert.ok(s.keys().includes(`${s.file}:["treatment"]`));
+  const bare = await opened(modal);
+  assert.ok(!bare.said().includes('drawn as'));
+  bare.all();
+  await bare.label('Add…');
+  const adds = bare.keys().filter((k) => /^(add|mechanic) (on_end|treatment) /.test(k));
+  assert.equal(new Set(adds).size, 2, 'and one with neither can be given them');
 });
 
 // Breaks: an act on another page than its own, after the wait for Continue, or splitting its text key from it; the only page
 // removed; a dream, which has exactly three pages, offered more or fewer.
 test('a page is added, moved and removed in its place', async () => {
   const s = await opened(modal);
+  s.all();
   const [one, two, ...end] = modal.steps;
   const blank = { type: 'narrate', text: { prose: '~' } };
   assert.deepEqual(await s.label('Add a page'), [{ path: ['steps'], value: [one, two, blank, ...end] }]); // prettier-ignore
@@ -123,9 +162,11 @@ test('a page is added, moved and removed in its place', async () => {
   assert.deepEqual(await s.label('Move down'), [{ path: ['steps'], value: [two, one, ...end] }]);
   assert.ok(s.text().includes('no page below'), 'open where it lands');
   const t = await opened(modal);
+  t.all();
   await t.label('Page 2');
   assert.deepEqual(await t.label('Remove'), [{ path: ['steps'], value: [one, ...end] }]);
   const only = await opened({ ...modal, steps: [one, ...end] });
+  only.all();
   await only.label('Page 1');
   assert.ok(only.text().includes('a cutscene needs a page'));
   const none = await opened({ on: modal.on, control: 'modal' });
@@ -136,11 +177,14 @@ test('a page is added, moved and removed in its place', async () => {
 test("a cutscene's pages are its .cut's, unless its own file has steps", async () => {
   files.set(`scenes/c${n}.cut`, 'Mist.'); // served as JSON: one line
   const cut = await opened({ on: modal.on, control: 'modal' });
+  cut.all();
   const boxes = (s: { shown: () => any[] }) =>
     s.shown().filter((x) => x.type === 'TextInput').map((x) => x.props.defaultValue); // prettier-ignore
   assert.deepEqual(boxes(cut), ['"Mist."']);
   files.set(`scenes/c${n}.cut`, 'Mist.');
-  assert.deepEqual(boxes(await opened(modal)), ['The first page.', 'Two.']);
+  const both = await opened(modal);
+  both.all();
+  assert.deepEqual(boxes(both), ['The first page.', 'Two.']);
 });
 
 // A dream as dreams.ex takes it: three pages, a question with two answers, the answer's own words, a wait, its end.
@@ -159,31 +203,24 @@ const DREAM = {
     ...[{ type: 'branch' }, { type: 'await_ack' }, { type: 'end' }],
   ],
 };
-// Breaks: Preview skipping a page, ending before the last, writing anything, or a dream's question or picked answer not shown.
-test('Preview turns the pages as the player will, and writes nothing', async () => {
+// Breaks: a dream's question or picked answer not shown, or one of its three pages added to, moved or removed.
+test('a dream turns its pages, asks, and answers', async () => {
   const s = await opened(DREAM);
   const said = () => s.text().filter((w) => /^(Snow|A door|A hand|Take it\?|It is warm|It fades)/.test(w)); // prettier-ignore
-  assert.ok(!s.text().includes('Add a page'), 'a dream has three');
-  await assert.rejects(s.label('Page 1'), 'nor is one moved or removed');
-  await s.label('Preview');
   const seen = [said()];
-  for (const w of ['Continue', 'Continue', 'Continue', 'Wake']) (await s.label(w), seen.push(said())); // prettier-ignore
+  for (const w of ['Continue', 'Continue', 'Continue', 'Wake']) (assert.deepEqual(await s.label(w), []), seen.push(said())); // prettier-ignore
   assert.deepEqual(seen, [['Snow.'], ['A door.'], ['A hand.'], ['Take it?'], ['It fades.']]);
-  assert.deepEqual(await s.label('Continue'), []);
-  assert.ok(s.text().includes('Preview') && !s.text().includes('Stop preview'), 'it ended');
-  const m = await opened(modal);
-  await m.label('Preview');
-  assert.ok(m.text().includes('Page 1 of 2') && m.text().includes('The first page.'));
-  await m.label('Continue');
-  assert.ok(m.text().includes('Two.') && !m.text().includes('The first page.'));
-  await m.label('Continue');
-  assert.ok(m.text().includes('Preview'));
+  await s.label('Play again');
+  assert.deepEqual(said(), ['Snow.']);
+  assert.ok(!s.all().includes('Add a page'), 'a dream has three');
+  assert.ok(s.text().includes('Page 1'));
+  await assert.rejects(s.label('Page 1'), 'nor is one moved or removed');
 });
 
 // Breaks: a pattern (abstract), or one that extends another and leaves its kind out, drawn as the plain form.
 test('a pattern is the same page', async () => {
   const s = await opened({ abstract: true, steps: modal.steps });
-  assert.ok(s.text().includes('Page 1') && s.text().includes('nothing yet: pick when'));
+  assert.match(s.said(), /The first page\..*It does not play yet: pick when\./);
   const child = await opened({ extends: 'x' });
   assert.ok(child.text().includes('Its pages are written in the cutscene it extends.'));
 });
@@ -196,6 +233,7 @@ test("Advanced, folded, holds a scene's control picks and a presentation-only sc
     control: 'presentation_only',
   });
   const on = `${s.file}:["on"]`;
+  s.all();
   assert.ok(!s.keys().includes(on), 'no raw on before Advanced');
   assert.ok(!s.keys().some((k) => k.startsWith('branch ')), 'no control picks before Advanced');
   await s.press(`fold ${s.file}:["+advanced"]`);
@@ -220,17 +258,49 @@ test('a Checks row aimed at control or a non-modal on opens Advanced', async () 
   unaim(aim.key);
 });
 
+// Breaks: a Checks row aimed at a page or at when it plays leading to a page where it is not open.
+test('a Checks row opens the page or the sentence it is aimed at', async () => {
+  const s = await opened(modal);
+  aimAt(s.file, ['steps', 1, 'text']);
+  assert.equal(s.shown().filter((x) => x.type === 'TextInput').length, 2);
+  aimAt(s.file, ['on', 'outcome']);
+  assert.ok(s.keys().includes('kind story_point'));
+  unaim(aim.key);
+});
+
+// Breaks: a cutscene called by its file's name, its keys with their underscores, or one with a name called by its moment.
+test('a cutscene is called by when it plays', async () => {
+  const at = 'w@1:scene/tale';
+  const on = { story_point: { key: 'old_bell' }, outcome: 'rung_twice' };
+  give({ canon: () => ({ scenes: { [at]: { on } } }) } as never);
+  Object.assign(known, {
+    files: { [at]: 'scenes/tale.json' },
+    story: { ...known.story, names: {} },
+  });
+  const called = () => [
+    sheets.def.title('scenes/tale.json'),
+    things().find((t) => t.ref === at)?.name,
+  ];
+  const when = 'When old bell reaches rung twice';
+  known.nodes = [{ kind: 'scene', ref: at }] as never;
+  assert.deepEqual(called(), [when, when]);
+  known.story = { ...known.story!, names: { [at]: 'The snow dream' } };
+  assert.deepEqual(called(), ['The snow dream', 'The snow dream']);
+});
+
 // Breaks (loka-hcnlh.153): a dream drawing no Plays when (presentation_only is not modal), or no raw
 // on under Advanced (its credit and quest no pick writes), its words not naming the bed, a modal kind
 // offered beside `rest`, or a bed pick dropping the credit and quest or not writing its entitlement.
 test('a dream says it plays on rest and its picks are beds', async () => {
   const rest = { room: 'inn', detail: 'cot', entitlement: 'paid', credit: 'slept', quest: 'q' };
   const s = await opened({ on: { rest }, control: 'presentation_only' });
-  assert.ok(s.text().includes('the player sleeps at cot in inn'));
-  await s.press('when');
+  assert.match(s.said(), /It plays once, when the player sleeps at cot in inn\./);
+  await s.label('Edit when it plays');
+  await s.label('the player sleeps at cot in inn');
   const picks = s.keys().filter((k) => /^(kind|value) /.test(k));
   assert.deepEqual(picks, ['kind rest', 'value cot in inn', 'value loft in inn']);
   const raw = `fold ${s.file}:["on"]`; // the rest of the on: credit, quest
+  s.all();
   assert.ok(!s.keys().includes(raw), 'folded');
   await s.press(`fold ${s.file}:["+advanced"]`);
   assert.ok(s.keys().includes(raw), "the dream's raw on under Advanced");
@@ -248,7 +318,8 @@ test('a dream offers no bed whose entitlement its on_end remembers', async () =>
   const on_end = { assign: [{ fact: 'lent', value: true }] };
   for (const doc of [{ control: 'presentation_only' }, { abstract: true }]) {
     const s = await opened({ ...doc, on: { rest }, on_end });
-    await s.press('when');
+    await s.label('Edit when it plays');
+    await s.label('the player sleeps at cot in inn');
     assert.deepEqual(
       s.keys().filter((k) => /^value /.test(k)),
       ['value cot in inn'],

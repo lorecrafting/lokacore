@@ -100,10 +100,10 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   `liquid`, `conversation`, `quest`, `cutscene`, `story point`, `rule`, `behaviour`, `service`, `restock`, `named condition`, `action`, `skill`, `emote`, `status`, `bleed`, `fact`,
   `topic`, `attribute`, `pool`, `text`. Never `npc`, `reaction`, `population`, `barrier`, `replenish` or `resource` to the author. `Search names, words and commands`, `Clear`,
   `Nothing found.`, `Recently opened`, `Recent changes`, `Show N more`, `In no area`, `About <area>`; the commands' `… the selected room`. Rule: [Book UI, Project](../system/book-ui.md#author-mode-dev-only).
-- `cutscene.tsx`, `cutpages.tsx`, `trigger.tsx`, `itemcaptions.ts` `SCENE` (loka-hcnlh.184.12): `Plays when`; its kinds `A new game starts`, `They enter a room`, `They enter an
+- `cutscene.tsx`, `cutpages.tsx`, `trigger.tsx`, `itemcaptions.ts` `SCENE` (loka-hcnlh.184.12, loka-mgcff.7): `Edit the pages`, `Continue`, `Play again`, `Edit when it plays`, `It plays once, when <moment>. The player cannot skip it.`, `It does not play yet: pick when.`, `Then <what follows>.`, `It is drawn as a <look>.`; its kinds `A new game starts`, `They enter a room`, `They enter an
   area`, `A story point is reached`, `A quest ends`, `They do an action`, `They sleep in a paid bed`; `Page N`, `Add a page`, `Add a page after`, `Join with the next`,
-  `An empty line starts a new page.`, `Preview`, `Stop preview`, `Then`, `Look`, `Facts it sets`, `Story point it reaches`, `Ending`. Never `modal`, `trigger`, `narrate`, `await_ack`
-  or `on_end` to the author, but under `Advanced`. A sheet's head names its kind as Project does. Rule: [Book UI, a cutscene's own sheet](../system/book-ui.md#author-mode-dev-only).
+  `An empty line starts a new page.`, `Then`, `Look`, `Facts it sets`, `Story point it reaches`, `Ending`. Never `modal`, `trigger`, `narrate`, `await_ack`
+  or `on_end` to the author, but under `Advanced`. A sheet's head names its kind as Project does. Rule: [Book UI, a cutscene's own page](../system/book-ui.md#author-mode-dev-only).
 - `abilitycaptions.ts`, `ability.tsx`, `rules.tsx` (loka-hcnlh.184.13): an action's, a spell's, a skill's and a status's fields. `Kind of action`: `On a thing in a
   room`, `With an item`, `A spell, by its word`; `Spoken word`, `Fact that says it is learned`, `Cost`, `Test`, `What happens` (`When it works`, `When the test fails`),
   `Then`, `What the player reads`, `Makes something`. A skill's `Can be learned if`, `Works only if`, `Level 2: after 5 uses`, `Name of each level`. A status's `Lasts` (`A

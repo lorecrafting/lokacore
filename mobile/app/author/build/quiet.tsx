@@ -2,7 +2,7 @@
 // there is no other place that says how one looks. Your words are the Book's own type (type.body). Seen all together in
 // stories/QuietParts.stories.tsx. None writes: what a page hands them does.
 import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { radius, size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { BESIDE } from './fieldstyle.ts';
@@ -126,6 +126,28 @@ export const path = (stops: Stop[]) => (
     ))}
   </View>
 );
+/** A dot for each of `n` pages, the one shown full; a press turns to it. */
+export const dots = (
+  n: number,
+  at: number,
+  name: (n: number) => string,
+  go: (i: number) => void,
+) => (
+  <View key="dots" style={DOTS}>
+    {Array.from({ length: n }, (_, i) => (
+      <Pressable
+        key={i}
+        accessibilityRole="button"
+        accessibilityLabel={name(i + 1)}
+        aria-current={i === at}
+        onPress={() => go(i)}
+        style={DOT}
+      >
+        <View style={[MARK, i === at && FULL]} />
+      </Pressable>
+    ))}
+  </View>
+);
 type Fold = { open: boolean; turn: () => void; body: () => ReactNode };
 /** The end of every page, shut: what can be added, and all that is rare. */
 export const foot = (add: Fold | undefined, rest: Fold, first?: ReactNode) => (
@@ -187,6 +209,21 @@ const PATH = {
   paddingLeft: space.page,
   rowGap: space.md, // its lines have their own under them
 } as const;
+const DOTS = { flexDirection: 'row', flexWrap: 'wrap', marginLeft: -space.md } as const;
+const DOT = {
+  minWidth: size.touch / 2,
+  minHeight: size.touch,
+  alignItems: 'center',
+  justifyContent: 'center',
+} as const;
+const MARK = {
+  width: space.sm,
+  height: space.sm,
+  borderRadius: space.sm,
+  borderWidth: size.rule,
+  borderColor: ink('dim'),
+} as const;
+const FULL = { backgroundColor: ink('action'), borderColor: ink('action') } as const;
 const HEAD = { ...type.control, color: ink('dim') } as const;
 const LONE = { marginBottom: space.lg } as const; // over what follows it
 const FOOT = {

@@ -7,6 +7,7 @@ import { given, learnedBy } from './given.ts';
 import { areaName, brings, ruleRows } from './homes.tsx';
 import { known } from './known.ts';
 import { nameOf, sheetFor, stem } from './refs.ts';
+import { whenPlays } from './trigger.tsx';
 
 /** `name` with its key when another of its kind has the same and is in the same place; `where` the room, person or area it is with; `area` a
  * room's own. */
@@ -63,11 +64,13 @@ function places() {
   }
   return at;
 }
-/** What `ref` is called: a rule its *when*, spawns and a restock what they bring, any other its name, else its key. */
+/** What `ref` is called: a rule and a cutscene its *when*, spawns and a restock what they bring, any other its name, else its key. */
 const called = (ref: string, node: string) =>
   node === 'reaction'
     ? (rules.get(ref) ?? named(ref))
-    : (['population', 'replenish'].includes(node) && brings(ref)) || named(ref);
+    : (['population', 'replenish'].includes(node) && brings(ref)) ||
+      (node === 'scene' && whenPlays(ref)) ||
+      named(ref);
 let rules = new Map<string, string>();
 
 /** The areas and the behaviours, which are no node of the graph. */

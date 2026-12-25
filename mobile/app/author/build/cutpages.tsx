@@ -1,6 +1,5 @@
 // A cutscene's pages on its own sheet (docs/design/build-open-page.md, The editors: Cutscene; slice 12): one under another,
-// each as the player reads it, typed where it stands, with its acts behind its number; and Preview, which turns them as
-// the player will. They are a `.cut` file's, or the `narrate` steps of the cutscene's own file.
+// each typed where it stands, with its acts behind its number; and the stage, which turns them as the player will. They are a `.cut` file's, or the `narrate` steps of the cutscene's own file.
 import type { ReactNode } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { branchOf } from '../../../../kernel/ts/play/card.ts';
@@ -13,17 +12,16 @@ import { spoken } from './fieldstyle.ts';
 import { field, INPUT, LABEL } from './form.tsx';
 import { BUSY, drafts, focusing, id, keep, ops, sent, set, still, written, wrote, type At, type Obj } from './formwrite.ts'; // prettier-ignore
 import { known } from './known.ts';
-import { note } from './note.tsx';
 import { opened } from './formwrite.ts';
 import { strays, take, went } from './cutdrafts.tsx';
 import { ed, io, leaving, refused, row, run, tell } from './roomedit.tsx';
+import * as quiet from './quiet.tsx';
 import { landing, line, restructured, source, wrap, type Src } from './scene.tsx';
 import { face } from './act.tsx';
 import { act, greyed, main } from './sheet.tsx';
 
 export const WORDS = {
   page: (n: number) => `Page ${n}`,
-  of: (n: number, all: number) => `Page ${n} of ${all}`,
   add: 'Add a page',
   after: 'Add a page after',
   up: 'Move up',
@@ -35,9 +33,8 @@ export const WORDS = {
   noDown: 'no page below',
   blank: 'An empty line starts a new page.',
   unwritten: 'Unwritten',
-  preview: 'Preview',
-  stop: 'Stop preview',
   next: 'Continue',
+  again: 'Play again',
   unsaved:
     'Some words are not saved yet. Click into their page, then out, to save them, or discard them.',
   several: 'That page is several pages now. Choose again.',
@@ -260,39 +257,34 @@ export const drawPages = (pages: Page[]) =>
     </View>
   ));
 
-/** What Preview shows: the file, how far it is, and the answer picked. Never kept, never in the playtest. */
+/** Where the pages of a file stand as they are turned: how far, and the answer picked. Never kept, never in the playtest. */
 let showing: { file: string; at: number; picked?: number } | undefined;
-const closed = (el: unknown) => void (el || (showing = undefined)); // its sheet closed: opened again, the pages are there
+const closed = (el: unknown) => void (el || (showing = undefined)); // its sheet closed: opened again, it is at its first page
 type Ask = { prompt: string; answers: { label: string; text: string }[] };
-/** Preview's button for `file`, or, on, its page as the player reads it: Continue turns it, and after the last it ends. */
-export function preview(file: string, pages: string[], ask?: Ask) {
-  const show = (next: typeof showing) => () => ((showing = next), known.redraw());
-  if (showing?.file !== file)
-    return pages.length ? act(WORDS.preview, show({ file, at: 0 }), undefined, 'preview') : null;
-  const { at, picked } = showing;
-  const asking = at >= pages.length && !!ask;
-  const answer = asking && picked !== undefined ? ask.answers[picked] : undefined;
-  const words = answer ? answer.text : asking ? ask.prompt : pages[at];
-  const last = answer || (at >= pages.length - 1 && !ask);
-  const turn = last || words === undefined ? show(undefined) : show({ file, at: at + 1 });
+/** `file`'s pages, one at a time as the player reads them: Continue turns one, and after the last it plays again. */
+export function stage(file: string, pages: string[], ask?: Ask) {
+  const show = (next: Omit<NonNullable<typeof showing>, 'file'>) => () => (
+    (showing = { file, ...next }),
+    known.redraw()
+  );
+  const now = showing?.file === file ? showing : { at: 0, picked: undefined };
+  const at = Math.min(now.at, pages.length - (ask ? 0 : 1)); // a page of it may be gone meanwhile
+  const asking = at >= pages.length;
+  const answer = asking && now.picked !== undefined ? ask!.answers[now.picked] : undefined;
+  const words = answer ? answer.text : asking ? ask!.prompt : pages[at]!;
+  const last = answer || (at === pages.length - 1 && !ask);
+  const said = (w: string) => (unwritten(w) ? WORDS.unwritten : w);
   return (
-    <View key="previewing" ref={closed} style={{ paddingHorizontal: space.md, gap: space.md }}>
-      {asking ? null : <Text style={LABEL}>{WORDS.of(at + 1, pages.length)}</Text>}
-      <Text style={{ ...type.body, color: ink('fg') }}>
-        {unwritten(words ?? '~') ? WORDS.unwritten : words}
-      </Text>
+    <View key="stage" ref={closed}>
+      {quiet.words(said(words))}
       <View style={{ ...row, paddingHorizontal: 0 }}>
         {asking && !answer
-          ? ask.answers.map(
-              (a, i) =>
-              act(unwritten(a.label) ? WORDS.unwritten : a.label, show({ file, at, picked: i }), undefined, `answer ${i}`), // prettier-ignore
+          ? ask!.answers.map((a, i) =>
+              act(said(a.label), show({ at, picked: i }), undefined, `answer ${i}`),
             )
-          : main(WORDS.next, turn)}
-        {act(WORDS.stop, show(undefined))}
+          : main(last ? WORDS.again : WORDS.next, show({ at: last ? 0 : at + 1 }), 'turn')}
       </View>
+      {pages.length > 1 && quiet.dots(pages.length, at, WORDS.page, (n) => show({ at: n })())}
     </View>
   );
 }
-/** Whether `file` is being previewed. */
-export const previewing = (file: string) => showing?.file === file;
-export const blankNote = () => note(WORDS.blank);
