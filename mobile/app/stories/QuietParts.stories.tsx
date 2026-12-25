@@ -41,6 +41,7 @@ function Parts() {
           children: quiet.line('Edit when', true, flip('late'), LATE(flip('late'))),
         },
       ])}
+      {quiet.dots(3, open === 'dot' ? 1 : 0, (n) => `Page ${n}`, flip('dot'))}
       {quiet.foot(fold('add', 'Food'), fold('rest', 'Tags'))}
     </View>
   );
@@ -63,6 +64,9 @@ export const All: StoryObj<typeof meta> = {
     await userEvent.click(behind);
     await expect(behind).toHaveAttribute('aria-expanded', 'true');
     await expect(canvas.getByText('When the player enters')).toBeVisible();
+    const second = canvas.getByRole('button', { name: 'Page 2' });
+    await userEvent.click(second);
+    await expect(second).toHaveAttribute('aria-current', 'true');
     // Breaks: a short value at the start of a line covered by the touch box of its pencil
     const late = canvas.getByRole('button', { name: '2h' });
     late.scrollIntoView({ block: 'center' });

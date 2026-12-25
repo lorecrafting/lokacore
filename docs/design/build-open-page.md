@@ -224,10 +224,9 @@ something must tell the player or be marked `quiet`; the editor asks at the firs
 says*, *It takes* (time, pools, a wait before again), *They must pass* (a check), *Then* and, with a check, *If they
 fail*. A recipe adds *Uses up* and *Makes*.
 
-**Cutscene** (own page; `cutscene.tsx`, `cutpages.tsx`). *Plays when …, once.* Then its pages one under another,
-each as the reader sees it. `Add a page` between any two. At the foot *Then …* (`on_end`). `Preview` turns
-its pages as the player will, and changes nothing in the play. The player cannot skip it and it never plays again; the
-page says so. A dream (`presentation_only`) is the same page.
+**Cutscene** (own page; `cutscene.tsx`, `cutpages.tsx`; loka-mgcff.7). Its pages, turned as the player will turn them, which changes
+nothing in the play; their pencil opens them all to be written, one under another. Then a sentence: when it plays, that it
+plays once and, but for a dream, cannot be skipped, and what follows. A dream (`presentation_only`) is the same page.
 
 **Schedule** (person's page; now `schedule.tsx`). One line an hour that is listed: *From 6: Room name.* With `walks
 there` or not, a case (*if it rains: Room name instead*) and the words told as they leave. *Between these hours they stay

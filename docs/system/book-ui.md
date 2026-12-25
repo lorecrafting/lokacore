@@ -1809,9 +1809,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **A selected act.** Where acts are picks (a trigger's kind, value and outcome; an enum's
     values; a link's target; the Project panel tabs), the current one is drawn selected and announced as
     selected; the others stay acts.
-  - **When a cutscene plays** (`trigger.tsx`). `Plays when`, then one press saying it in words, by name: `a new game starts`, `the player enters <room>`,
-    `the player enters the area <area>`, `<point> reaches <ending>`, `the player does <action>`, `<quest> ends as <ending>`, or, a pattern with none, `nothing yet:
-    pick when` (loka-hcnlh.136, .153). Pressed, it opens its kinds (`They enter a room` offers each room no other cutscene starts on, `They enter an area` each area
+  - **When a cutscene plays** (`trigger.tsx`). A value in its page's sentence, by name: `a new game starts`, `the player enters <room>`,
+    `the player enters the area <area>`, `<point> reaches <ending>`, `the player does <action>`, `<quest> ends as <ending>`, or, a pattern with none, `It does not play yet:
+    pick when.` (loka-hcnlh.136, .153). Pressed, it opens its kinds (`They enter a room` offers each room no other cutscene starts on, `They enter an area` each area
     none of whose rooms one starts on), then the room, story point, quest or action as a long-list pick, an area or a bed as picks, and the `Ending` where there is one.
     A quest's is typed and written on leaving the field; a refused one tells why. A switch
     writes the whole new `on`. When it leaves the starter's `<scene>_quest` and nothing else names
@@ -1821,18 +1821,20 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     each bed whose entitlement a service gives, is a true-or-false player fact, is not the dream's
     credit and is no other dream's bed (loka-hcnlh.153). Any other scene that is not modal draws
     its raw `on` under Advanced.
-  - **A cutscene's own sheet** (`cutscene.tsx`, `cutpages.tsx`; slice 12). When it plays, with `It plays once, and the player cannot skip it.`; then its pages
-    one under another, each typed in a box as the player reads it and written on leaving it. `Page N` opens what can be done to it: `Add a page after`, `Move up`, `Move down`,
+  - **A cutscene's own page** (`cutscene.tsx`, `cutsaid.ts`, `cutpages.tsx`; loka-mgcff.7). Its title, and its name in Project, is when it plays (`When the player enters <room>`) unless it has a name. First its
+    pages, one at a time as the player gets them, each with `Continue`, the last with `Play again`, and a dot for each page, which turns to it; a dream's question has its answers as buttons. Turning them writes nothing, leaves the
+    playtest be, and starts again once the page is closed. Their pencil opens them all to be written, one under another, each typed in a box and written on leaving it; while words are still to write, or not saved, they stand open. `Page N` opens what can be done to it: `Add a page after`, `Move up`, `Move down`,
     `Join with the next` (a `.cut`'s) and `Remove`, one that cannot greyed with why; Alt with an arrow moves it. `Add a page` follows the last. The pages are its `.cut`'s, where
     an empty line starts a new page, as a dim line says; or, when its own file has `steps`, the lines among those. With both, which does not compile, a line says so and `Keep the .cut file's`
     drops the `steps`. An act pressed straight from a box waits for its words to be written; while a page's words are unwritten (a refused save), every act is refused, saying so, as is one
     on pages that another editor changed. Unsaved words follow their page as others are written, split or moved (`cutdrafts.tsx`); those whose page another editor
     changed are said under the pages, `Not saved: “…”`, with `Discard`. A dream has exactly three, then its question and
-    each answer with what they read then. `Preview` shows one page at a time as the player gets it, `Page 1 of 3` with `Continue`, a dream's answers as buttons, and ends after the last or
-    on `Stop preview`; it writes nothing, leaves the playtest be and ends as the sheet closes. Then its other fields (`Then`: what follows it), and a folded `Advanced`: its kind (modal or
-    presentation only, as picks: a switch writes the whole new branch), its raw `steps` and, when `Plays when` does not own all of it, its raw `on`. A Checks row aimed at one of these
-    opens Advanced. A pattern (abstract), or one that extends another, is the same page; one with no pages of its own says they are in the cutscene it extends
-    and offers no first page, which would replace them all: its raw `steps` under Advanced can. One kept in its area's one file (`areas/<a>.json`) is still the plain form.
+    each answer with what they read then. Under the pages, a sentence with its pencil: `It plays once, when <moment>. The player cannot skip it.` (a dream, which they can close, without the last), what follows (`Then <fact> becomes <value> and <point> reaches <ending>.`) and how it is drawn, each value opening its picks or its field.
+    `Everything else`: its other fields, what it can still be given, Delete, and a folded `Advanced`: its kind (modal or
+    presentation only, as picks: a switch writes the whole new branch), its raw `steps` and, when its sentence does not own all of it, its raw `on`. A Checks row aimed at one of these
+    opens them. A pattern (abstract), or one that extends another, is the same page; one with no pages of its own says they are in the cutscene it extends
+    and offers no first page, which would replace them all: its raw `steps` under Advanced can. Its sentence is said with what the other wrote, merged map by map as the compiler does;
+    until the game holds it, when it plays is said to show once it does. A pattern's sentence says it is one. One kept in its area's one file (`areas/<a>.json`) is still the plain form.
   - **World settings** (`settings.tsx`, `worldcaptions.ts`; loka-hcnlh.184.19). `cartridge.json`'s page: a row of its parts, the current one marked, then that part's
     fields alone: `The game` (its name, where it starts, chapters, what it needs, and any field no other part has), `Time and weather`, `Stats` (with links to `Pools` and
     `Attributes`), `Combat and death`, `Levels`, `Movement`. A Checks row's field shows its part. The first field added to `world` makes it, the last removed takes it away. Every field of

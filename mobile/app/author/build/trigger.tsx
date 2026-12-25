@@ -15,6 +15,7 @@ import { space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { INPUT } from './form.tsx';
 import { BUSY, drafts, id, keep, opened, ops, send, toggle, type At, type Step } from './formwrite.ts'; // prettier-ignore
+import { given } from './given.ts';
 import { areaName } from './homes.tsx'; // a cycle: read at render time only
 import { known } from './known.ts';
 import { row, tell } from './roomedit.tsx';
@@ -25,6 +26,7 @@ import { field as pick } from './world.tsx';
 
 export const WORDS = {
   when: 'Plays when',
+  named: (when: string) => `When ${when}`,
   outcome: 'Ending', // a quest's or a story point's
   badOutcome: 'not a key, or another scene starts on it',
   unused: (q: string) => `${q} is now unused`,
@@ -82,7 +84,11 @@ const picks = (
   </View>
 );
 
-const keyOf = (v: unknown) => String((v as { key?: unknown })?.key ?? v); // a short key or a ref
+const spaced = (key: string) => key.replaceAll('_', ' ');
+const keyOf = (v: unknown) => {
+  const of = v as { key?: unknown; param?: unknown } | undefined;
+  return String(of?.key ?? of?.param ?? v); // a short key, a ref, or what a pattern leaves to be given
+};
 const bed = (on: On) => on.rest as { room?: unknown; detail?: unknown };
 /** Whether it is a dream, which plays as the player sleeps. */
 export const dreams = (doc: Record<string, unknown>) =>
@@ -93,18 +99,30 @@ export const playsWhen = (doc: Record<string, unknown>) =>
 /** A value pick's word: the on's value, a bed its detail and room. */
 const named = (kind: Kind, o: On) =>
   kind === 'rest' ? `${String(bed(o).detail)} in ${keyOf(bed(o).room)}` : String(o[kind]);
-const called = (kind: string, v: unknown) => names(kind, keyOf(v)) ?? keyOf(v);
+const called = (kind: string, v: unknown) => names(kind, keyOf(v)) ?? spaced(keyOf(v)); // a story point has no name
+/** Whether `on` names a whole moment: a child, or one half made, may have a part of it alone. */
+export function told(on: On) {
+  const kind = kindOf(on);
+  if (kind === 'rest') return bed(on)?.room !== undefined && bed(on).detail !== undefined;
+  const ends = kind === 'story_point' || kind === 'quest';
+  return on[kind] !== undefined && (!ends || on.outcome !== undefined);
+}
+/** `all` without the kinds of moment that `mine`, once it names one, takes the place of: the game may still hold the last. */
+export const moment = (mine: On = {}, all: On = {}): On =>
+  Object.hasOwn(mine, kindOf(mine))
+    ? Object.fromEntries(Object.entries(all).filter(([k]) => k === kindOf(mine) || !KINDS.includes(k as Kind))) // prettier-ignore
+    : all;
 /** When the scene plays, in words (F9.2). */
-function plays(on: On, kind: Kind) {
+export function plays(on: On, kind = kindOf(on)) {
   if (!Object.keys(on).length) return WORDS.unset;
   if (kind === 'start') return WORDS.start;
   if (kind === 'entered') return WORDS.enters(called('room', on.entered));
-  if (kind === 'entered_area') return WORDS.entersArea(areaName(String(on.entered_area)));
-  if (kind === 'rest') return WORDS.rests(String(bed(on).detail), called('room', bed(on).room));
+  if (kind === 'entered_area') return WORDS.entersArea(areaName(keyOf(on.entered_area)));
+  if (kind === 'rest') return WORDS.rests(keyOf(bed(on).detail), called('room', bed(on).room));
   if (kind === 'action') return WORDS.action(called('action', on.action));
   if (kind === 'story_point')
-    return WORDS.point(called('story_point', on.story_point), String(on.outcome));
-  return WORDS.quest(called('quest', on.quest), String(on.outcome));
+    return WORDS.point(called('story_point', on.story_point), spaced(keyOf(on.outcome)));
+  return WORDS.quest(called('quest', on.quest), spaced(keyOf(on.outcome)));
 }
 
 /** What `kind`'s `offered` start on, by name: a bed and an area in a row, the rest a long-list field (world.tsx). */
@@ -134,38 +152,54 @@ function values(at: At, path: Step[], kind: Kind, offered: On[], on: On, put: Pu
   );
 }
 
-/** When it plays, in words; pressed, its kinds with an offer, then its value's, then a point's outcomes or a quest's
- * typed one, then the quest a switch left (`<q> is now unused`). A pick writes the whole on at `path`;
- * `end` is the scene's on_end (a dream's memory is no bed). */
-export function trigger(at: At, path: Step[], on: On = {}, end?: unknown) {
+/** Cutscene `ref`, which has no name, by when it plays; none for one that has a name, or whose moment is not set. */
+export function whenPlays(ref: string) {
+  const on = (given?.canon() as { scenes?: Record<string, { on?: On }> })?.scenes?.[ref]?.on;
+  return known.story?.names?.[ref] || !on || !Object.keys(on).length
+    ? undefined
+    : WORDS.named(plays(on));
+}
+/** The kinds it can play on, its kind's values, then a point's outcomes or a quest's typed one: a pick writes the whole on
+ * at `path`; `end` is the scene's on_end (a dream's memory is no bed). */
+export function triggers(at: At, path: Step[], on: On = {}, end?: unknown) {
   const t = known.story!.triggers;
   const key = sceneOf(at);
   const all = offers(t, key, known.nodes, on, end);
   const set = Object.keys(on).length > 0;
   const kind = kindOf(on);
   const put = (next: On | undefined) => next && send(at, ops(path, next));
-  const gone = leftover(t, key, on);
-  const fold = `when ${id(at, path)}`;
-  const open = opened.has(fold);
   const offered = KINDS.filter((k) => all[k].length || (set && k === kind));
   return (
-    <View key={id(at, path)} style={{ paddingHorizontal: space.md, marginTop: space.md }}>
-      <Text style={LABEL}>{WORDS.when}</Text>
-      <View style={{ ...row, paddingHorizontal: 0 }}>
-        {act(plays(on, kind), () => toggle(fold), open, 'when')}
-      </View>
-      {open &&
-        picks(
-          put,
-          'kind',
-          offered,
-          (k: Kind) => (set && k === kind ? undefined : all[k][0]),
-          set ? kind : '',
-          (k) => WORDS.kind[k as Kind],
-        )}
-      {open && values(at, path, kind, all[kind], on, put)}
-      {open && set && ending(at, path, on, all.story_point, put)}
-      {gone && <Text style={LABEL}>{WORDS.unused(gone)}</Text>}
+    <View key={id(at, path)} style={{ paddingHorizontal: space.md }}>
+      {picks(
+        put,
+        'kind',
+        offered,
+        (k: Kind) => (set && k === kind ? undefined : all[k][0]),
+        set ? kind : '',
+        (k) => WORDS.kind[k as Kind],
+      )}
+      {values(at, path, kind, all[kind], on, put)}
+      {set && ending(at, path, on, all.story_point, put)}
+    </View>
+  );
+}
+/** The quest a switch of it left with nothing to start (`<q> is now unused`). */
+export function unused(at: At, on: On = {}) {
+  const gone = leftover(known.story!.triggers, sceneOf(at), on);
+  return gone && WORDS.unused(gone);
+}
+/** When it plays, in words; pressed, what else it can play on (a pattern's, which the plain form draws; scene.tsx). */
+export function trigger(at: At, path: Step[], on: On = {}, end?: unknown) {
+  const fold = `when ${id(at, path)}`;
+  const open = opened.has(fold);
+  const gone = unused(at, on);
+  return (
+    <View key={id(at, path)} style={{ marginTop: space.md }}>
+      <Text style={{ ...LABEL, paddingHorizontal: space.md }}>{WORDS.when}</Text>
+      <View style={row}>{act(plays(on), () => toggle(fold), open, 'when')}</View>
+      {open && triggers(at, path, on, end)}
+      {gone && <Text style={{ ...LABEL, paddingHorizontal: space.md }}>{gone}</Text>}
     </View>
   );
 }
