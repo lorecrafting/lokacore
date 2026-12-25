@@ -235,6 +235,8 @@ test('a status that never takes effect does not say it does', async () => {
     p.says().join(' | '),
   );
   assert.ok(p.says().includes('Each time it takes effect'), p.says().join(' | '));
+  const many = await page('statuses', { ...still, ticks: [{ resource: 'hp', per_tick: 1 }] });
+  assert.ok(many.says().includes('While it lasts'), 'one with a list of pools does');
 });
 
 // Breaks: a child's sentence that offers what its pattern gives as its own to change, or says a number no one gave before the
