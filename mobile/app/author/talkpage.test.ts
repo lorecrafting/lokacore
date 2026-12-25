@@ -35,8 +35,10 @@ let talk: Record<string, any>;
 let bed: Record<string, any>;
 let writes: { file: string; ops: { path: unknown[]; value?: unknown }[] }[] = [];
 let opens: string[] = [];
+let refuses = false; // the next writes
 const settle = () => new Promise((r) => setTimeout(r, 5));
 const api = async (path: string, sent?: any): Promise<[number, any]> => {
+  if (sent && refuses) return [400, { error: 'no' }];
   if (sent) return (writes.push(sent), [200, { id: writes.length }]);
   if (path.startsWith('/schema/')) return [200, { $defs: defs, $ref: '#/$defs/source.dialogues' }];
   if (path.startsWith('/users')) return [200, []];
@@ -46,7 +48,7 @@ const api = async (path: string, sent?: any): Promise<[number, any]> => {
   return [200, { bytes: JSON.stringify(doc), sha256: 'S', kind: 'dialogues' }];
 };
 beforeEach(() => {
-  [writes, opens] = [[], []];
+  [writes, opens, refuses] = [[], [], false];
   opened.clear();
   const roles = { hob: { role: 'npc', npc: 'hob' } };
   talk = { npc: 'hob', prompt: P('What will it be?'), roles, choices: {
@@ -61,10 +63,10 @@ beforeEach(() => {
   );
 });
 /** Hob's conversations drawn, `ref`'s line open, its file, schema and the world's modules read. */
-async function page(ref = TALK) {
+async function page(ref = TALK, compiled: object = talk) {
   const npc = { cartridge_id: 'w', cartridge_version: '1', kind: 'npc', key: 'hob' };
   const made = (key: string, d: object) => ({ [at('dialogue', key)]: { ...d, key, npc } });
-  give({ canon: () => ({ dialogues: { ...made('talk', talk), ...made('bed', bed) } }), game: { text: () => undefined } } as never); // prettier-ignore
+  give({ canon: () => ({ dialogues: { ...made('talk', compiled), ...made('bed', bed) } }), game: { text: () => undefined } } as never); // prettier-ignore
   Object.assign(known, {
     ...{ api, redraw() {}, open: (id: string) => opens.push(id), here: () => 'hall', rooms: [], hidden: [], unlinkable: {} }, // prettier-ignore
     files: { [TALK]: FILE, [BED]: 'dialogues/bed.json', [HOB]: 'npcs/hob.json' },
@@ -151,7 +153,10 @@ test('an answer is given what it lacks', async () => {
   await p.press('Ask the news');
   await p.press('Edit what it does');
   await p.press('＋ Add to it');
-  assert.ok(p.names().includes('Only if') && !p.names().includes('Then'), p.names().join());
+  assert.ok(
+    p.names().includes('Only if') && !p.names().some((n) => /^(then|goes to)/i.test(n)),
+    p.names().join(),
+  );
   await p.press('Only if');
   assert.deepEqual(writes, []);
   assert.ok(
@@ -185,14 +190,45 @@ test('words still to write stand open; a failed test has its reply too', async (
   assert.match((await page()).said(), /Aye\./);
   talk.choices = { bluff: plain('Bluff', 'He laughs.', { check: { key: 'b', kind: 'opposed', attribute: 'cha', rating: 2, failure: P('He does not.') } }) }; // prettier-ignore
   const q = await page();
+  assert.equal(q.boxes().length, 0);
+  assert.doesNotMatch(q.said(), /If failed/);
   await q.press('Bluff');
-  assert.match(q.said(), /If they fail:.*He does not\./s);
+  assert.match(q.said(), /If failed:.*He does not\./s);
   await q.press('Edit the reply to a failed test');
   await q.type('No.');
   assert.deepEqual(writes.at(-1)!.ops, [{ path: ['choices', 'bluff', 'check', 'failure'], value: P('No.') }]); // prettier-ignore
+  talk.choices.bluff.check.failure = P('~');
+  opened.clear();
+  const r = await page();
+  assert.equal(r.boxes().length, 1, 'the reply to a failed test, not asked for');
 });
 
-// Breaks: an answer that ends the talk at play (its quest settled, a story point reached, a step that ends it, the only one
+// Breaks: a picker, or a press with every answer shown, left behind what is pressed next; an empty box left by a refused write.
+test('a press leaves nothing else open', async () => {
+  const p = await page();
+  opened.add('say a word');
+  await p.press('Edit what they say');
+  assert.ok(!opened.has('say a word'));
+  await p.press('Show every answer');
+  await p.press('Ask the news');
+  assert.ok(p.said().includes('Little enough.') && !p.said().includes('Two pennies.'), 'it alone');
+  await p.press('Edit what it does');
+  await p.press('＋ Add to it');
+  refuses = true;
+  await p.press('Only once');
+  assert.ok(![...opened].some((k) => k.startsWith('tray ')), [...opened].join());
+});
+
+// Breaks: a line that extends another drawn as if its own file held all of it, its parent's words as empty boxes.
+test('a line that extends another shows the fields it writes', async () => {
+  const whole = structuredClone(talk);
+  talk = { extends: 'base', choices: { bed: { narration: P('Three pennies.') } } };
+  const p = await page(TALK, whole);
+  assert.match(p.said(), /As in its pattern/);
+  assert.doesNotMatch(p.said(), /It opens|the talk ends/);
+});
+
+// Breaks: an answer that ends the talk at play (its quest settled, a story point reached, the only one
 // there is) said to go back to the answers.
 test('where an answer with no link leads is what play does', async () => {
   const two = (more: object) => ({ a: plain('A', 'x', more), b: plain('B', 'y') });
@@ -206,7 +242,6 @@ test('where an answer with no link leads is what play does', async () => {
   assert.equal(await ends(two({})), false);
   assert.equal(await ends({ a: plain('A', 'x') }), true);
   assert.equal(await ends(two({ story_point: 'fate/told' })), true);
-  assert.equal(await ends(two({ steps: [{ op: 'end_talk' }] })), true);
   assert.equal(await ends(two({}), { quest: 'ring' }), true);
 });
 
@@ -222,6 +257,8 @@ test('a conversation says when it opens', async () => {
   const q = await page();
   assert.match(q.said(), /It opens on the word “ale”, only if .*light.*\. It settles ring\./);
   assert.ok(!(await page(BED)).said().includes('It opens'));
+  talk = { ...talk, entry: true, riddle: {}, quest: undefined };
+  assert.match((await page()).said(), /It always opens first, only if .*\. It is a riddle\./);
 });
 
 // Breaks: a press on a quest's or a Check's row leading to a line whose answer stands shut.

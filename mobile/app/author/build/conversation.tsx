@@ -52,7 +52,9 @@ export function wordsOf(value: unknown) {
   const text = typeof value === 'string' ? doc('text.json')?.[value] : (value as Doc)?.prose;
   return typeof text === 'string' && !unwritten(text) ? firstWords(text) : '';
 }
-export const lineName = (ref: string) => wordsOf(source(ref)?.prompt) || WORDS.unwritten;
+/** The first words of line `ref`; none while it has none. */
+export const lineWords = (ref: string) => wordsOf(source(ref)?.prompt) || undefined;
+export const lineName = (ref: string) => lineWords(ref) ?? WORDS.unwritten;
 
 /** The words of answer `answer` of line `ref`. */
 export const answerWords = (ref: string, answer: string) =>

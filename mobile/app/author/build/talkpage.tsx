@@ -9,7 +9,7 @@ import { arrive } from './arrive.ts';
 import { ink } from './build.ts';
 import { nameOf } from './captions.ts';
 import * as answers from './choices.tsx'; // a cycle: read at render time only
-import { beside, lineName, spot } from './conversation.tsx'; // a cycle: read at render time only
+import { lineWords, spot } from './conversation.tsx'; // a cycle: read at render time only
 import { deep, formOf, type Form } from './first.tsx';
 import { block } from './form.tsx';
 import { opened, toggle, type At, type Obj, type Step } from './formwrite.ts';
@@ -31,7 +31,7 @@ const WORDS = {
   answer: 'Edit the answer',
   reply: 'Edit the reply',
   failed: 'Edit the reply to a failed test',
-  fails: 'If they fail:',
+  fails: 'If failed:',
   does: 'Edit what it does',
   every: 'Show every answer',
   one: 'One answer at a time',
@@ -122,11 +122,10 @@ function leads({ ref, f }: Line, c: Obj, link: 'then' | 'then_failed'): Way {
   const to = c[link] as string | undefined;
   if (to && to !== 'end')
     return {
-      line: lineName(known.nodes.find((n) => n.ref.endsWith(`:dialogue/${to}`))?.ref ?? ''),
+      line: lineWords(known.nodes.find((n) => n.ref.endsWith(`:dialogue/${to}`))?.ref ?? ''),
     };
-  const over =
-    c.story_point !== undefined || (c.steps as Obj[] | undefined)?.some((s) => s.op === 'end_talk'); // these end it at play
-  return to || link === 'then_failed' || over || answers.closes(f.doc, c, ref) ? 'end' : 'back';
+  const over = c.story_point !== undefined; // it ends the talk at play
+  return to || over || answers.closes(f.doc, c, ref) ? 'end' : 'back';
 }
 
 type Answer = {
@@ -198,21 +197,30 @@ function answer(l: Line, k: string, c: Obj) {
   const a = { l, k, c, path, of: { doc: l.f.doc, caps: caps(), ref: l.ref } };
   const reply = words(l, [...path, 'narration'], WORDS.reply, quiet.words);
   const mine = opened.has(played(l.file, k));
-  const on = mine || opened.has(every(l.file)) || reply.blank;
-  const press = () => (play(l.file, mine ? undefined : k), known.redraw());
-  const label = words(l, [...path, 'label'], WORDS.answer, (w) => quiet.ask(w, k, press, on));
-  const effect = (on || label.blank) && does(a, label.blank || reply.blank);
   const check = c.check as Obj | undefined;
-  const failed = check?.failure !== undefined && [
+  const failed =
+    check?.failure !== undefined &&
+    words(l, [...path, 'check', 'failure'], WORDS.failed, quiet.words);
+  const all = opened.has(every(l.file));
+  const on = mine || all || reply.blank || (failed && failed.blank);
+  // with every answer shown, it is shown alone
+  const press = () => {
+    opened.delete(every(l.file));
+    play(l.file, mine && !all ? undefined : k);
+    known.redraw();
+  };
+  const label = words(l, [...path, 'label'], WORDS.answer, (w) => quiet.ask(w, k, press, !!on));
+  const effect = (on || label.blank) && does(a, label.blank || reply.blank);
+  const failing = failed && [
     <Text key="fails" style={{ ...INSET, ...type.small, color: ink('dim') }}>
       {WORDS.fails}
     </Text>,
-    words(l, [...path, 'check', 'failure'], WORDS.failed, quiet.words).line,
+    failed.line,
   ];
   return (
     <View key={k} ref={arrive(spot(l.file, k))}>
       {label.line}
-      {effect && quiet.reply([reply.line, failed, effect.line, foot(a, effect.editing)])}
+      {effect && quiet.reply([reply.line, failing, effect.line, foot(a, effect.editing)])}
     </View>
   );
 }
@@ -259,7 +267,8 @@ function lineFoot({ file, f }: Line, several: boolean) {
 /** Line `ref`, written in `file`; `opener`: the player's talk may open it. Undefined where its fields cannot be read. */
 export function linePage(ref: string, file: string, opener: boolean): ReactNode {
   const f = formOf(file);
-  if (!f) return undefined;
+  // one that extends another has words and answers its own file does not: it keeps its plain form
+  if (!f || f.doc.extends !== undefined) return undefined;
   const { at, doc, props } = f;
   const l = { ref, file, f };
   const all = answers.inOrder((doc.choices ?? {}) as Record<string, Obj>);
