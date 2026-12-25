@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { say, told as inOne, type Obj as Said } from '../../../../kernel/ts/play/say.ts';
 import { space, type } from '../../book/tokens.ts';
-import { arrive } from './arrive.ts';
+import { arrive, ask as here } from './arrive.ts';
 import { ink } from './build.ts';
 import { nameOf } from './captions.ts';
 import * as answers from './choices.tsx'; // a cycle: read at render time only
@@ -143,6 +143,7 @@ function answer(l: Line, k: string, c: Obj) {
   const on = mine || all || reply.blank || (failed && failed.blank);
   // with every answer shown, it is shown alone
   const press = () => {
+    if (all) here(spot(l.file, k)); // the ones above it shut: it stays in sight
     opened.delete(every(l.file));
     play(l.file, mine && !all ? undefined : k);
     known.redraw();

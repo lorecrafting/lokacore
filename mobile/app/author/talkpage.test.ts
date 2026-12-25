@@ -212,6 +212,9 @@ test('a press leaves nothing else open', async () => {
   await p.press('Show every answer');
   await p.press('Ask the news');
   assert.ok(p.said().includes('Little enough.') && !p.said().includes('Two pennies.'), 'it alone');
+  await p.press('Show every answer');
+  await p.press('Ask the news');
+  assert.ok(p.said().includes('Little enough.'), 'played already, and shown alone, not shut');
   await p.press('Edit what it does');
   await p.press('＋ Add to it');
   refuses = true;
@@ -259,6 +262,14 @@ test('a conversation says when it opens', async () => {
   assert.ok(!(await page(BED)).said().includes('It opens'));
   talk = { ...talk, entry: true, riddle: {}, quest: undefined };
   assert.match((await page()).said(), /It always opens first, only if .*\. It is a riddle\./);
+});
+
+// Breaks: a line with no words yet quoted as if they were its words.
+test('an answer that leads to an unwritten line says so', async () => {
+  bed.prompt = P('~');
+  const p = await page();
+  await p.press('Ask for a bed');
+  assert.match(p.said(), /It leads to an unwritten line\./);
 });
 
 // Breaks: a press on a quest's or a Check's row leading to a line whose answer stands shut.
