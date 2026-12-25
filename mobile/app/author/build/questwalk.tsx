@@ -40,7 +40,7 @@ const WORDS = {
   where: (who: string, at: string) => `${who} is ${at}.`,
   done: 'once the goal is met',
   late: 'time runs out',
-  lateAfter: (time: string) => `time runs out ${time} after it starts`,
+  lateAfter: (time: string) => `time runs out ${time} of game time after it starts`,
   item: (name: string) => `the player gets ${name} after it starts`,
   led: (name: string) => `a patrol led by ${name}`,
   expedition: 'the expedition is walked to its end',

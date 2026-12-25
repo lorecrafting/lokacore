@@ -137,7 +137,12 @@ export function conversations(who: string): ReactNode {
   const now = standing(all);
   const at = all.findIndex((s) => s.some((l) => l.ref === now)); // a line two lead to: under the first
   return (
-    <View style={{ paddingHorizontal: space.md }}>
+    <View
+      style={{
+        paddingHorizontal: space.md,
+        paddingTop: space.lg,
+      }} /* mutate-skip: layout, clear of the title */
+    >
       {all.length > 1 ? <Text style={DIM}>{WORDS.first}</Text> : null}
       {all.map((s, i) =>
         (i === at ? s : s.slice(0, 1)).map((l) => drawn(l, l.ref === now, all.flat().length < 2)),
