@@ -330,7 +330,8 @@ capabilities and nesting all report at the use site, and the artifact and the lo
 the engine asks of that quest before `quest.resolve`: for a `current_state` goal, that the quest is `active` and its
 policy holds; for a `post_activation_event` one, that it is `objectives_complete`. A rule that ends a quest reads the goal
 this way, so it holds no copy that a later change to the goal would leave behind; with the goal unmet the engine refuses the
-step and the player's whole move. An unknown quest is `UNRESOLVED_REFERENCE` at the leaf's `quest`; one with no goal yet, or that
+step and the player's whole move. One limit: a rule's `when` is read at its event's time, and the step reads the goal at the world's
+clock, so after a timed action a goal that reads the clock can hold for the one and not the other. An unknown quest is `UNRESOLVED_REFERENCE` at the leaf's `quest`; one with no goal yet, or that
 the engine ends itself (an exchange, a patrol, an expedition), is `OUTCOME_MISMATCH` there (`{"why": "quest_ready"}`); a goal
 that waits for itself is `CONDITION_CYCLE` at the quest's `objective.policy`.
 
