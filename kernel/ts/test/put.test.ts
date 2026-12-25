@@ -4,7 +4,7 @@ import { ready, run, ok, entity, choose, moveTo } from './reward_storage_fixture
 import { gameView } from '../src/runtime/world.ts';
 import { putRefused } from '../src/mechanics/containment/shared.ts';
 import { apply } from '../src/runtime/apply.ts';
-import { invariants } from '../src/mechanics/containment/rule.ts';
+import { holds } from '../src/runtime/invariants_world.ts';
 import { lists } from '../src/view/action_lists.ts';
 
 const unlocked = () => {
@@ -165,7 +165,7 @@ test('only authored receptacles accept Put pairs and conserved transfers', () =>
   assert.ok('fault' in forged);
   assert.equal(forged.fault.code, 'capacity_exceeded');
   assert.equal(
-    invariants.containment_acyclic({
+    holds('containment_acyclic', {
       ...w,
       state: { ...w.state, containers: { ...w.state.containers, [cloak]: key } },
     }),

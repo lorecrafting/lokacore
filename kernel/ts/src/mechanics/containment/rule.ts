@@ -20,7 +20,6 @@ import {
   type Rule,
   type World,
 } from '../../runtime/decision.ts';
-import { check } from '../../runtime/invariants.ts';
 import { reach } from '../lookups.ts';
 import { chainRefused } from '../locks.ts';
 import { carrying, giveRefused, putRefused, recipient } from './shared.ts';
@@ -110,21 +109,5 @@ export const invariants: Readonly<Record<string, (world: World) => boolean>> = {
         has(world.state.containers, c) ||
         (c === world.consumed && terminal(world, id))
       );
-    }),
-  // Every container is a room or a contained entity, so with no cycle (the linear observation
-  // check, which also holds each declared capacity) every chain of containers ends at a room.
-  containment_acyclic: (world) =>
-    keys(world.state.containers).every((id) => {
-      const c = world.state.containers[id];
-      return (
-        id !== world.consumed &&
-        (has(world.rooms, c) ||
-          has(world.state.containers, c) ||
-          (c === world.consumed && terminal(world, id)))
-      );
-    }) &&
-    check('containment_acyclic', {
-      state: { containers: world.state.containers, capacities: world.capacities },
-      result: { changes: [] },
     }),
 };

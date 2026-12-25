@@ -111,8 +111,8 @@ through the shared projection/admission predicate, including Give of any contain
 with a protected descendant (absence means allowed for items without protected contents); recipient missing `not_found`, not an NPC `invalid_target`, not here
 `not_present`, at its declared capacity `invalid_state` (`:58`, undeclared is unlimited);
 accepted `given`, `item_acquired` with the NPC as holder. Composition re-checks custody, cycles
-and capacity. Policy leaf `has_item`; invariants `one_container_per_item`,
-`containment_acyclic` (`:69`, `:76`).
+and capacity. Policy leaf `has_item`; invariants `one_container_per_item`
+(`:104`) and `containment_acyclic` (`kernel/ts/src/runtime/invariants_world.ts:10`, tests only).
 A worn item ([equipment@1](#equipment1-kerneltssrcmechanicsequipmentrulets)) is in a slot holder,
 not directly in the body: `drop` and `give` of it are `not_owned`, `take` is `not_present`
 (the rule is unchanged; remove it first).
