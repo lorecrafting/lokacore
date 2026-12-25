@@ -63,7 +63,13 @@ export function checked(heard: Message & Said, api: Api, close: () => void, redr
     ),
     write(files),
   ];
-  return all.some(Boolean) ? all : [<View key="nothing">{note(WORDS.nothing)}</View>];
+  return all.some(Boolean)
+    ? all
+    : [
+        <View key="nothing" style={ROW}>
+          {note(WORDS.nothing)}
+        </View>,
+      ];
 }
 /** One thing's refusals one after another, in the order each was first told of. */
 const together = (all: (Refused & { row: ReactNode })[]) => {

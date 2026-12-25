@@ -6,6 +6,7 @@ import type { Message } from '../live.ts';
 import { ownCaption } from './captions.ts';
 import type { Step } from './formwrite.ts';
 import { known } from './known.ts';
+import { unmarked } from './lengths.ts';
 import { pathOf, sheetOf, type Todo } from './onward.tsx';
 import { caption } from './order.ts';
 import { stem } from './refs.ts';
@@ -31,7 +32,7 @@ function fieldIn(kind: string, own: Step[], whole = false) {
   const part = (s: Step, i: number) =>
     typeof s === 'number'
       ? s + 1
-      : (ownCaption(kind, own.slice(0, i + 1)) ?? inSentence(own, i) ?? spaced(s));
+      : unmarked(ownCaption(kind, own.slice(0, i + 1)) ?? inSentence(own, i) ?? spaced(s));
   const from = own[0] === 'world' ? 1 : 0; // `world` is the page itself
   return name && !whole && !theirs ? [name, ...places].join(' ') : own.map(part).slice(from).join(' › '); // prettier-ignore
 }

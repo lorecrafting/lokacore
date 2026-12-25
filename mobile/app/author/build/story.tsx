@@ -2,9 +2,10 @@
 // a beat holds by name and how far its words are. A part and a beat have one pencil each, whose trays are storytray.tsx's;
 // what a thing is followed by (Trace, Consequences, Knowledge, Pacing) is follow.tsx's.
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import * as L from '../../../../kernel/ts/play/storylist.ts';
-import { space } from '../../book/tokens.ts';
+import { space, type } from '../../book/tokens.ts';
+import { ink } from './build.ts';
 import './facts.tsx'; // the Facts page
 import './follow.tsx'; // Trace, Consequences, Knowledge and Pacing
 import { drafts, opened, toggle } from './formwrite.ts';
@@ -32,6 +33,7 @@ export { goTo, sheetOf, STORY, storySheet } from './storytray.tsx';
 
 let picked: string | undefined; // the thing not in the story whose actions show
 const INSET = { paddingHorizontal: space.md } as const; // mutate-skip: layout
+const HEAD = { ...type.label, color: ink('dim'), lineHeight: type.body.lineHeight } as const; // mutate-skip: layout
 /** The tray, its rows in from its edges as a form's are. */
 const inTray = (rows: ReactNode) => quiet.picker(<View style={INSET}>{rows}</View>);
 const trayOf = (id: string) => `tray story ${id}`;
@@ -69,14 +71,19 @@ const beat = (b: L.Beat, s: L.Story): quiet.Stop => {
 };
 function part(name: string | null, i: number, s: L.Story) {
   const beats = L.outlineOf(s)!.beats.filter((b) => b.part === i);
-  const head = heading(WORDS.part(i + 1, name));
+  // level with its pencil, which stands on the line's first row (quiet.tsx)
+  const head = (
+    <Text key="head" accessibilityRole="header" style={HEAD}>
+      {WORDS.part(i + 1, name)}
+    </Text>
+  );
   return (
-    <View key={`part ${i}`}>
+    <View key={`part ${i}`} style={{ paddingTop: space.lg }}>
       {line(`part:${i}`, WORDS.editPart(i + 1), head, () => partTray(i, s))}
       {beats.length ? (
         <View style={INSET}>{quiet.path(beats.map((b) => beat(b, s)))}</View>
       ) : (
-        note(WORDS.noBeat)
+        <View style={INSET}>{note(WORDS.noBeat)}</View>
       )}
     </View>
   );

@@ -14,6 +14,7 @@ import { aimAt, drop, opened, toggle, type Step } from './formwrite.ts';
 import { heading } from './homes.tsx';
 import { known } from './known.ts';
 import { note } from './note.tsx';
+import { asRead } from './order.ts';
 import * as quiet from './quiet.tsx';
 import { inRow, refusal, row } from './roomedit.tsx';
 import { act, sheets } from './sheet.tsx';
@@ -42,6 +43,7 @@ const WORDS = {
   file: 'facts.json',
 };
 const SETTINGS = 'cartridge.json';
+const ORDER = 'meaning value_type scopes per_subject npc_pair version'; // its fields as they are asked for
 const SHORT = 2; // names said before "more". mutate-skip: uncalibrated design value
 let sought = '';
 
@@ -109,9 +111,12 @@ function fields(f: FactUsage) {
   const form = formOf(WORDS.file);
   const at: Step[] = ['facts', f.key];
   if (!form) return note(WORDS.loading);
-  const cut = () => drop(form.at, at, Object(form.doc.facts)[f.key]);
+  const held = Object(form.doc.facts);
+  const cut = () => drop(form.at, at, held[f.key]);
+  // drawn in the order of its keys (form.tsx)
+  const own = Object.fromEntries(asRead(ORDER, Object.keys(Object(held[f.key]))).map((k) => [k, held[f.key][k]])); // prettier-ignore
   return [
-    deep(form, at, 'bare'),
+    deep({ ...form, doc: { ...form.doc, facts: { ...held, [f.key]: own } } }, at, 'bare'),
     <View key="cut" style={row}>
       {act(WORDS.cut, cut)}
     </View>,

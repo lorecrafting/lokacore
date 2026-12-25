@@ -186,7 +186,7 @@ test('a part is its beats in order, each with its things by name and how far it 
 test('a beat of a typed number is added on the part whose pencil is open', async () => {
   posts = [];
   await press('Edit part 2');
-  type('number', '5');
+  type('Number of the new beat', '5');
   await press('Add a beat here');
   assert.deepEqual(posts, [
     change([
@@ -398,7 +398,7 @@ test("after Remove, a later part's typed title and beat number do not follow its
   // so Rename or Add a beat here on what is now part 2 sends what was typed for the old part 2.
   await press('Edit part 2');
   type('title', 'Typed for old part 2');
-  type('number', '7');
+  type('Number of the new beat', '7');
   await press('Edit part 1');
   await press('Remove');
   posts = [];

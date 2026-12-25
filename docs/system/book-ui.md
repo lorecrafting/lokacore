@@ -1336,7 +1336,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Project** (`contents.tsx`, `namelist.tsx`, `search.tsx`, `things.ts`; loka-mgcff.10). The strip's `Project` opens
     the panel, or closes it when that is the top sheet. At its top stands one search field, `Search names, words and commands`; under it, while nothing is searched
     for, `Story`, `Facts` and `World settings`, each a press to its page, then a row for each kind the world has things of, its name
-    ([`kinds.ts`](../../kernel/ts/play/kinds.ts)) and its count, the common ones first. At the foot, two folds, one open at a time: `＋ Add something` and `Recent changes` (the
+    (`Loading…` until the world is first read; [`kinds.ts`](../../kernel/ts/play/kinds.ts)) and its count, the common ones first. At the foot, two folds, one open at a time: `＋ Add something` and `Recent changes` (the
     journal, below, under `Recently opened`, the last five things opened, the latest first). What is open is kept over a reload.
     - **A kind** opens to the names of its things in the latest story, in name order, in a line of text: twelve, then `and N more`, which shows them all. Two of one name have their
       room, speaker or area beside them, else their place among the alike (`(1 of 2)`); a conversation is its first words, a rule its *When*. A press opens the thing's own page,
@@ -1357,8 +1357,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Story** (`story.tsx`, `storytray.tsx`; 5.4b, loka-mgcff.10). A page: each part a heading (`Part 1. <title>`), its beats under it as a path. A beat is its title (`Beat N` with
     none), the names of the things linked to it, each a press to its page, and its state in words: `written`, `N lines to write`, `N things to fix`, `cannot be reached`,
     `linked, but not in the world: …` or `nothing linked yet`.
-    - **A pencil** stands at each part and each beat. A part's opens its title with `Rename` (empty removes the title), `Remove` (its beats with it) and a number with
-      `Add a beat here`. A beat's opens its title with `Rename`, `Remove` (no confirm: the Undo chip covers it), `Knowledge`, `Link…` (a fold of `Link <name>`)
+    - **A pencil** stands at each part and each beat. A part's opens its title with `Rename` (empty removes the title), `Remove` (its beats with it) and, with
+      `Add a beat here`, a box for the new beat's number that says what the number does (left empty, the next). A beat's opens its title with `Rename`, `Remove` (no confirm: the Undo chip covers it), `Knowledge`, `Link…` (a fold of `Link <name>`)
       and each thing linked to it, with its own marks and acts: `Go there` (the room a placement edge, `.room` or an item's `.location.room`, joins it to; none, no Go there), `Edit`, `File` (only where Edit is its own
       page: its file's generic sheet), `Trace`, `Consequences` and, for one the Flow draws, `Flow` (the walk centred on it).
     - **The foot** has `＋ Add a beat` (to the last part, by the outline's highest number + 1) and `＋ Add a part` (an untitled part, or with no outline asks /new for the
@@ -1372,7 +1372,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **Facts** (`facts.tsx`; loka-mgcff.10, loka-hcnlh.184.45). A page of its own, from Project: `What the game remembers.`, `Search facts` (by meaning, key words, and the names of what
     sets or reads one), then the facts `About the player` and `About the world`, a sentence each: what it means (its description, else its key in words), what it is before
     anything sets it, `Set by <names>.` and `Read by <names>.`, each name a press to its page, or `Nothing sets it.` and `Nothing reads it.` A third name and any after it wait behind
-    `N more`. The world settings, a theft, a death and a sale are named where they set or read one. Its pencil opens its fields under it, with `Remove this fact`; a fact an
+    `N more`. The world settings, a theft, a death and a sale are named where they set or read one. Its pencil opens its fields under it (what it means, its kind of value and what it starts as first, `Version` last), with `Remove this fact`; a fact an
     area's one file holds has that file's page instead, and one no file of this world holds has no pencil. `facts:<fact>` stands that one first, open. The foot has `＋ Add a fact`.
   - **World (6.1a-b).** Under World settings' `Everything else`, after its parts (below), a row of the world's other root files
     that were read, in

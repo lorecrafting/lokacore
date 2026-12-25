@@ -26,6 +26,7 @@ test('Build on, its strip and a sheet add no serious or critical axe violation',
     ];
     const tops = await Promise.all(chips.map(async (c) => (await c.first().boundingBox())!.y));
     assert.equal(new Set(tops).size, 1, `${width}: the strip's chips on one row, not ${tops}`);
+    await p.locator('[role=heading] [role=button]', { hasText: 'Crossroads Inn' }).waitFor(); // its pencil comes with /story, after the page: one of the five
     await p.addScriptTag({ content: axe.source });
     const seen = async (where: string) => {
       const bad = await p.evaluate(() =>
@@ -47,8 +48,7 @@ test('Build on, its strip and a sheet add no serious or critical axe violation',
   }
   // Known, open: the room's look button nests one (Book side, for the designer; loka-hcnlh.96), and each line that
   // Build writes in place nests its links: here the description, Hob's line, the loaf's and the waterskin's (loka-mgcff.12).
-  // Beside the page a found row's kind is read as its description, not in its name (note.tsx `hint`; loka-pk5u6).
-  // A new violation, or one more node, fails.
+  // Beside the page a found row's kind is its description, not its name (`hint`; loka-pk5u6). One more node fails.
   assert.deepEqual(found, [
     '390 page: nested-interactive ×5',
     '1280 page: nested-interactive ×5',
@@ -88,9 +88,9 @@ async function refusal(p: Page) {
   assert.ok(!(await box().evaluate(ringed)), 'no outline before the row is followed');
   await refused.click();
   await sheet(p).getByRole('heading', { name: 'To fix' }).waitFor();
-  const row = sheet(p).getByText(/^an oilskin coat \(2 of 2\): weight \(grams\): this /);
+  const row = sheet(p).getByText(/^an oilskin coat: weight \(grams\): this /);
   assert.doesNotMatch(await row.innerText(), /toolbox|schemas\/|\.json\b|mass_grams/);
-  await row.getByRole('button', { name: 'an oilskin coat (2 of 2)' }).click(); // its file's sheet, the field at fault outlined (form.tsx aiming)
+  await row.getByRole('button', { name: 'an oilskin coat' }).click(); // its file's sheet, the field at fault outlined (form.tsx aiming)
   assert.ok(await box().evaluate(ringed), 'the field at fault is outlined');
   return [refused, lastGood];
 }

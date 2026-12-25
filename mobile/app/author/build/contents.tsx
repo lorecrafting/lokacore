@@ -6,12 +6,13 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import { KINDS, makes, type Kind } from '../../../../kernel/ts/play/kinds.ts';
 import { create, NAMED, nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
 import { size, space, type } from '../../book/tokens.ts';
-import { ink } from './build.ts';
+import { ink, standing } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { opened, toggle } from './formwrite.ts';
 import { heading } from './homes.tsx';
 import { known } from './known.ts';
 import { nameList } from './namelist.tsx';
+import { note } from './note.tsx';
 import { commandListed, pick } from './palette.tsx';
 import * as quiet from './quiet.tsx';
 import { recentRows } from './recent.tsx';
@@ -28,6 +29,7 @@ const WORDS = {
   spells: 'Actions and spells',
   add: '＋ Add something',
   recent: 'Recent changes',
+  loading: 'Loading…',
   lately: 'Recently opened',
   new: (kind: string) => `New ${kind}`,
   typed: (k: Kind) => (k.dir === 'spell' ? 'the word that casts it' : `${k.one} name`),
@@ -129,6 +131,13 @@ function kindRow(k: Kind, its: Thing[]) {
   );
 }
 function kinds() {
+  // a world that does not compile is never read: the strip says why
+  if (!known.story && !standing({ diagnostics: known.said }))
+    return [
+      <View key="loading" style={row}>
+        {note(WORDS.loading)}
+      </View>,
+    ];
   const all = things();
   const of = (k: Kind) =>
     all.filter((t) => t.kind === k || (k.dir === 'actions' && t.kind.dir === 'spell'));

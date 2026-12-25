@@ -8,6 +8,7 @@ import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { drafts } from './formwrite.ts';
 import { known } from './known.ts';
+import { note } from './note.tsx';
 import * as quiet from './quiet.tsx';
 import { PLACED, sheetFor } from './refs.ts';
 import { ed, inRow, row, run } from './roomedit.tsx';
@@ -39,7 +40,9 @@ const WORDS = {
   add: 'Add a beat here',
   addBeat: '＋ Add a beat',
   addPart: '＋ Add a part',
-  number: 'number',
+  number: 'Number of the new beat',
+  numbers: (n: number) =>
+    `${WORDS.number}. A part’s beats stand in the order of their numbers. Left empty, it is ${n}.`,
   name: 'title',
   retitle: 'Rename',
   remove: 'Remove',
@@ -79,11 +82,12 @@ const field = (
   id: string,
   shown?: string,
   width: object = { flex: 1 }, // mutate-skip: layout
+  empty = label,
 ) => (
   <TextInput
     key={`${label}:${id}`}
     accessibilityLabel={label}
-    placeholder={label}
+    placeholder={empty}
     placeholderTextColor={ink('dim')}
     defaultValue={typed.get(id) ?? shown}
     onChangeText={(v) => void typed.set(id, v)}
@@ -204,8 +208,11 @@ export function partTray(part: number, s: L.Story) {
       {act(WORDS.retitle, () => void run(() => ed.titlePart(part, drafts.get(title(id)) ?? now)))}
       {rare(WORDS.remove, () => void run(drop))}
     </View>,
+    <View key="numbers" style={{ paddingTop: space.sm }}>
+      {note(WORDS.numbers(next(s)))}
+    </View>,
     <View key="add" style={ACTS}>
-      {field(WORDS.number, numbers, id, undefined, TWO)}
+      {field(WORDS.number, numbers, id, undefined, TWO, `${next(s)}`)}
       {act(WORDS.add, () => void run(add))}
     </View>,
   ];

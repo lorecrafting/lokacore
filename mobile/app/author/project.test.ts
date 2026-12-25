@@ -401,6 +401,20 @@ test('a thing written in an area’s one file opens that file', async () => {
   assert.deepEqual(p.opens, ['def:areas/mill.json']);
 });
 
+// Breaks: Project before the world is read, its search over nothing; or that word left standing over a world that will not
+// compile (never read; the strip says why), or over one that is read.
+test('Project says it is loading only until the world is read', async (t) => {
+  const p = await panel();
+  const { said } = known;
+  t.after(() => void (known.said = said));
+  const loading = () => p.said().includes('Loading…');
+  assert.ok(!loading(), 'read');
+  known.story = undefined;
+  assert.ok(loading(), 'not yet read');
+  known.said = [{ severity: 'error', path: 'text', words: 'Broken.' }] as any;
+  assert.ok(!loading(), 'refused');
+});
+
 // Breaks (review of slice 10): the words found kept as they were when typed, after a write changed them; or the row the
 // author chose lost when they are searched again.
 test('a change to the world is searched again', async () => {

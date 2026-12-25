@@ -70,7 +70,7 @@ const todo = [
 const docs: Record<string, object> = {
   'facts.json': {
     facts: {
-      f_met: { meaning: 'The player has met Nell' },
+      f_met: { version: 1, meaning: 'The player has met Nell' },
       f_blank_one: {},
       f_stolen: { meaning: 'Something was stolen' },
     },
@@ -87,7 +87,7 @@ const api = async (path: string, body?: unknown): Promise<[number, any]> => {
     return [200, { $ref: '#/$defs/source.facts', $defs: { 'source.facts': SHAPE } }];
   return [404, null];
 };
-const ONE = { type: 'object', properties: { meaning: { type: 'string' } } };
+const ONE = { type: 'object', properties: { version: { type: 'integer' }, meaning: { type: 'string' } } }; // prettier-ignore
 const SHAPE = {
   type: 'object',
   properties: { facts: { type: 'object', additionalProperties: ONE } },
@@ -149,12 +149,12 @@ test('Search facts finds one by its words and by what sets or reads it', () => {
 });
 
 // Breaks: a pencil that opens nothing, or another fact's fields; one an area's file holds opened in facts.json, which lacks it; its own key
-// at the head of its fields, or no way to take it out.
+// at the head of its fields, or no way to take it out; its version, first in the file, before what it means.
 test('a fact’s pencil opens its fields, or the file of the area that holds it', async () => {
   const boxes = () => page().filter((n) => n.props?.onChangeText).map(label); // prettier-ignore
   assert.deepEqual(boxes(), ['Search facts']);
   press('Edit “The player has met Nell”');
-  assert.equal(boxes().length, 2);
+  assert.deepEqual(boxes().slice(1), ['What it means', 'Version']);
   assert.ok(page().some((n) => n.props?.defaultValue === 'The player has met Nell'));
   assert.ok(!lines().some((l) => KEY.test(l)), 'its own key is not among them');
   press('Remove this fact');
@@ -210,12 +210,14 @@ test('Facts, Search and Checks say each thing by its name', async () => {
 });
 
 // Breaks: a warning among what is wrong; one thing's refusals apart; a thing in an area's one file said as the file;
-// a field said by its key; a line whose key has no field drawn as a link with no words.
+// a field said by its key, or a length with the mark meant for its box, `(game seconds)`; a line whose key has no field drawn
+// as a link with no words.
 test('Checks says what is wrong, then what is worth a look, then what is still to write', async () => {
   const at = (rel: string, path: string, words: string, severity?: string) => ({ rel, path, words, severity }); // prettier-ignore
   const diagnostics = [
     at('npcs/npc_nell.json', 'npcs/npc_nell.on_talk', 'Odd.', 'warning'),
     at('npcs/npc_nell.json', 'npcs/npc_nell.hp', '`hp` is not valid here.'),
+    at('quests/q_bread.json', 'quests/q_bread.deadline.after', 'Too long.'),
     at('areas/mill.json', 'areas/mill.facts.f_in_area.meaning', 'Empty.'),
     at('npcs/npc_nell.json', 'npcs/npc_nell.on_talk', 'Second.'),
     { path: 'text', words: 'Broken.' },
@@ -224,6 +226,7 @@ test('Checks says what is wrong, then what is worth a look, then what is still t
   (pane(), await settle());
   assert.deepEqual(lines(pane()), [
     ...['To fix', 'Nell: hit points: this is not valid here.', 'Nell: on talk: Second.'],
+    'q bread: time limit › Runs out after: Too long.',
     ...['The mill burned: meaning: Empty.', 'The world: text: Broken.'],
     ...['Worth a look', 'Nell: on talk: Odd.', 'Still to write', 'Nell: short.', 'npc hit: words.'],
     'Write both, one after another',
