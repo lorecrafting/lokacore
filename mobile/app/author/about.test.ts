@@ -276,7 +276,7 @@ test('Add… greys a field whose policy op cartridge.json lacks, and marks a req
     s.shown().find((x) => x.key === `add ${k} ${id(...p, '+')}`);
   const when = option('when', 'description_variants', 0);
   assert.deepEqual(
-    [when.props.disabled, words(when).includes('needs policy turned on')],
+    [when.props.disabled, words(when).includes('needs the policy module')],
     [true, true],
   );
   assert.ok(words(option('resource', 'shop')).startsWith('Currency (required)'));
@@ -298,5 +298,5 @@ test('a root policy branch whose op cartridge.json lacks is not sent, the gate s
   await s.press('say '); // Add condition: its picker
   await s.press('branch has_item'); // a containment op
   await settle();
-  assert.ok(words(s.shown()).includes('needs containment turned on'));
+  assert.ok(words(s.shown()).includes('needs the containment module'));
 });

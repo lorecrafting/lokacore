@@ -40,6 +40,7 @@ export const GROWS = {
     const over = scroller(block);
     const grew = block.offsetHeight - was;
     if (!over || !pressed || grew <= 0 || Date.now() - pressed.at > SOON) return;
+    if (pressed.el.isConnected && !over.contains(pressed.el)) return; // it opened this page from another: read from its top
     const top = pressed.el.isConnected ? pressed.el : (block.previousElementSibling ?? block); // a line pressed is a box now
     const view = over.getBoundingClientRect();
     const line = pressed.el.closest('[data-testid=loka-line]')?.getBoundingClientRect().bottom ?? 0;

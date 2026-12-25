@@ -200,22 +200,25 @@ test('her sentence leads to what is kept elsewhere; Add to it has what she lacks
     words(under()),
     /They start in The Hall\. They have 1 conversation and 2 things to sell\./,
   );
-  assert.deepEqual(labels(), ['✎', 'Close', 'Add a person or item'], 'at rest');
+  const names = ['The Hall', '1 conversation', '2 things to sell']; // each a way to its page or part
+  assert.deepEqual(labels(), ['✎', ...names, 'Close', 'Add a person or item'], 'at rest');
+  await press('The Hall');
+  assert.equal(opens.at(-1), 'room:hall', 'a name leads to its page with no pencil first');
   await press('Edit who they are');
   const open = (tree: unknown) =>
     buttons(tree)
       .filter((n) => n.props.accessibilityState?.expanded && /^[A-Z]\w+: /.test(words(n)))
       .map(words);
-  for (const [said, part] of [
-    ['2 things to sell', 'Shop: 2 items'],
-    ['1 conversation', 'Conversations: 1'],
-  ]) {
-    await press(said!);
-    assert.deepEqual([open(under()), open(sheets.npc.body('hen'))], [[part], [part]]);
-  }
-  await press('1 conversation');
+  await press('2 things to sell');
+  const part = ['Shop: 2 items'];
+  assert.deepEqual([open(under()), open(sheets.npc.body('hen'))], [part, part]);
+  await press('2 things to sell');
   assert.deepEqual(open(under()), []);
+  await press('1 conversation');
+  assert.equal(opens.at(-1), 'talking:hen', 'a page of its own');
+  assert.ok(labels().includes('Fields'), 'Everything else is open');
   await press('＋ Add to it');
+  assert.ok(!labels().includes('Fields'), 'one list at a time');
   assert.ok(labels().includes('Conversation') && !labels().includes('Shop'), labels().join());
 });
 
@@ -460,22 +463,19 @@ test('a thing not in the game yet says what went wrong, and only then', async ()
 test('a conversation opens the file that holds it', async () => {
   known.story = { ...known.story, bundled: { 's@1:dialogue/hello': 'areas/yard.json' } } as never;
   pencil('e1');
-  sheets.npc.body('hen');
+  const talk = () => sheets.talking.body('hen');
+  assert.equal(sheets.talking.title('hen'), 'Talking to Old Hen');
+  talk();
   await settle();
-  await drawn('npc:hen');
-  await press('Edit who they are');
-  await press('1 conversation');
-  named(sheets.npc.body('hen'), 'Fields')!.props.onPress(); // her one conversation stands open
+  named(talk(), 'Fields')!.props.onPress(); // her one conversation stands open
   assert.equal(opens.at(-1), 'def:areas/yard.json');
+  assert.ok(!named(talk(), 'Close'), 'nothing else to go to');
   // Breaks: her conversation shut for good, or by another person's shut one
-  const shut = () => !named(sheets.npc.body('hen'), 'Close');
-  assert.ok(!shut());
-  named(sheets.npc.body('hen'), 'Close')!.props.onPress();
-  assert.ok(shut());
-  named(sheets.npc.body('hen'), 'unwritten line')!.props.onPress();
-  assert.ok(!shut());
+  stand('-s@1:dialogue/hello');
+  named(talk(), 'unwritten line')!.props.onPress();
+  assert.ok(named(talk(), 'Fields'));
   stand('-s@1:dialogue/of_another');
-  assert.ok(!shut());
+  assert.ok(named(talk(), 'Fields'));
 });
 
 // Breaks: a press on a pencil or in its block taken as one on the page, or a press on the page as one of them.

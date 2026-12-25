@@ -1,3 +1,4 @@
+// size: allow 306, its cases share one served world
 // npm run test:build (loka-hcnlh.33): the in-game builder's browser cases.
 // It compiles a copy of toolbox_showcase with `bin/loka dev --watch`, serves the author preview on
 // free ports, and drives the Book with Build on in stable Chrome at 390 and 1280 px, as phone.ts does
@@ -25,29 +26,34 @@ test('Build on, its strip and a sheet add no serious or critical axe violation',
     ];
     const tops = await Promise.all(chips.map(async (c) => (await c.first().boundingBox())!.y));
     assert.equal(new Set(tops).size, 1, `${width}: the strip's chips on one row, not ${tops}`);
-    await search(p, 'crossroads_inn');
-    await p.getByRole('dialog', { name: 'Crossroads Inn' }).waitFor();
     await p.addScriptTag({ content: axe.source });
-    const seen = await p.evaluate(() =>
-      (globalThis as unknown as { axe: typeof axe }).axe
-        .run()
-        .then((r) =>
-          r.violations
-            .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-            .map((v) => `${v.id} ×${v.nodes.length}`),
-        ),
-    );
-    found.push(...seen.map((v) => `${width}: ${v}`));
+    const seen = async (where: string) => {
+      const bad = await p.evaluate(() =>
+        (globalThis as unknown as { axe: typeof axe }).axe
+          .run()
+          .then((r) =>
+            r.violations
+              .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+              .map((v) => `${v.id} ×${v.nodes.length}`),
+          ),
+      );
+      found.push(...bad.map((v) => `${width} ${where}: ${v}`));
+    };
+    await seen('page');
+    await search(p, 'drill_yard'); // a page over the Book's, which is then inert
+    await p.getByRole('dialog', { name: 'Drill Yard' }).waitFor();
+    await seen('sheet');
     await p.close();
   }
   // Known, open: the room's look button nests one (Book side, for the designer; loka-hcnlh.96), and each line that
   // Build writes in place nests its links: here the description, Hob's line, the loaf's and the waterskin's (loka-mgcff.12).
+  // Beside the page a found row's kind is read as its description, not in its name (note.tsx `hint`; loka-pk5u6).
   // A new violation, or one more node, fails.
-  const known = ['nested-interactive ×5'];
-  assert.deepEqual(
-    found,
-    [390, 1280].flatMap((w) => known.map((v) => `${w}: ${v}`)),
-  );
+  assert.deepEqual(found, [
+    '390 page: nested-interactive ×5',
+    '1280 page: nested-interactive ×5',
+    '1280 sheet: label-content-name-mismatch ×1',
+  ]);
 });
 
 // Breaks (loka-hcnlh.87): a click into the playtest's minutes keeping its value, so typing appends (605).

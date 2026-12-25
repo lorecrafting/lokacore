@@ -1,0 +1,92 @@
+// One press that leaves a box and opens another (build/press.ts), as the browser sends it: the focus goes as the mouse goes
+// down, and the click comes once it is up.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { nodes } from '../book/__tests__/combat-book.test.ts'; // the React Native stand-ins
+import { bind } from './prose_rules.ts';
+
+const heard: Record<string, (e: object) => void> = {};
+Object.assign(globalThis, {
+  addEventListener: (type: string, run: (e: object) => void) => (heard[type] = run),
+});
+const { attach, line, shut } = await import('./build/field.tsx');
+const tick = () => new Promise((r) => setTimeout(r));
+
+const [HALL, YARD] = ['room.hall.description', 'room.yard.description'];
+const said = new Map([
+  [HALL, 'A hall.'],
+  [YARD, 'A yard.'],
+]);
+const seen = new Map<string, string>();
+for (const [key, words] of said) bind(seen, words, key);
+let sent: any[] = [];
+let answer: [number, unknown] = [200, { id: 1 }];
+attach({
+  ...{ on: () => true, seen, said, redraw() {}, focus() {}, commit() {}, wrote() {} },
+  api: (async (path: string, body?: any) => {
+    if (body) return (sent.push(body), answer);
+    const words = new URLSearchParams(path.split('?')[1]).get('words')!;
+    return [200, { file: 'text.json', line: 1, was: words, words }];
+  }) as never,
+});
+const drawn = (key: string) => nodes({ type: 'Text', props: line({ children: said.get(key) }) });
+const box = (key: string) => drawn(key).find((n) => n.type === 'TextInput');
+const opens = (key: string) =>
+  drawn(key).find((n) => n.props?.accessibilityLabel?.endsWith(', edit')).props.onPress;
+/** A press on `key`'s line with the box of `from` open. */
+async function press(from: string, key: string) {
+  const run = opens(key);
+  heard.mousedown!({});
+  heard.blur!({ target: {} }); // the box's own, on its way to the window
+  box(from).props.onBlur();
+  await tick();
+  assert.ok(box(from), 'it stays as it is while the press is down, or what is under it moves');
+  heard.mouseup!({});
+  run();
+  await tick();
+  await tick();
+}
+
+// Breaks: the box shutting, and the page moving, before the press that left it has come up, so that press is lost; the press
+// refused while the words are still being saved; the words it left not saved; or a refusal of them hidden by the next box.
+test('one press leaves a box and opens the next', async () => {
+  opens(HALL)();
+  await tick();
+  await press(HALL, YARD);
+  assert.deepEqual([!!box(HALL), !!box(YARD), sent], [false, true, []], 'nothing typed');
+  box(YARD).props.onChangeText('A wet yard.');
+  await press(YARD, HALL);
+  assert.deepEqual([!!box(HALL), sent.map((s) => s.words)], [true, ['A wet yard.']]);
+  answer = [400, 'No.'];
+  box(HALL).props.onChangeText('A cold hall.');
+  await press(HALL, YARD);
+  assert.deepEqual([!!box(HALL), !!box(YARD)], [true, false], 'refused, it says why');
+  await press(HALL, YARD);
+  assert.ok(box(YARD), 'a second press goes on');
+});
+// Breaks: what was typed lost where the press opens a page or a list, which shuts the box before it has saved.
+test('a press that shuts the box saves it first', async () => {
+  answer = [200, { id: 1 }];
+  sent = [];
+  box(YARD).props.onChangeText('A dry yard.');
+  heard.mousedown!({});
+  box(YARD).props.onBlur();
+  heard.mouseup!({});
+  shut();
+  await tick();
+  assert.deepEqual([!!box(YARD), sent.map((s) => s.words)], [false, ['A dry yard.']]);
+});
+// Breaks: a box waiting for good on a press whose coming up a menu of the system's took.
+test('a press that opens a menu holds no box', async () => {
+  for (const menu of [
+    () => heard.mousedown!({ button: 2 }),
+    () => (heard.mousedown!({ button: 0 }), heard.contextmenu!({})),
+  ]) {
+    opens(YARD)();
+    await tick();
+    menu();
+    box(YARD).props.onBlur();
+    assert.equal(box(YARD), undefined, 'with no press down a box shuts at once');
+    await tick();
+  }
+});

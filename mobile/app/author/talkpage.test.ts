@@ -295,5 +295,5 @@ test('a row that leads to an answer finds it played', async () => {
   const p = await page(BED);
   toLine(TALK, 'news');
   assert.ok(p.said().includes('Little enough.') && !p.said().includes('Two pennies.'));
-  assert.deepEqual(opens, ['npc:hob']);
+  assert.deepEqual(opens, ['talking:hob']);
 });

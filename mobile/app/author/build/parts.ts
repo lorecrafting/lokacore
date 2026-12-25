@@ -1,8 +1,6 @@
 // The parts a person or item has, read from the compiled game (docs/design/build-open-page.md, What opens
 // where): one summary line each, in place on the page and on its own page. Later slices give a part its editor.
 
-import { scripts, type Dialogues } from '../../../../kernel/ts/play/script.ts';
-
 export type Part = { id: string; line: string; fields: string[] };
 type Def = Record<string, unknown>;
 type Ref = { cartridge_id: string; cartridge_version: string; kind: string; key: string };
@@ -14,9 +12,9 @@ const size = (v: unknown) => (v && typeof v === 'object' ? Object.keys(v).length
 // Per kind, each part's id, the fields it is made of, and its line where that says more than the id
 type Row = [id: string, fields: string[], line?: (d: Def) => string];
 const VARIANTS: Row = [
-  'Variants',
+  'Other names and looks',
   ['name_variants', 'description_variants'],
-  (d) => `Variants: ${size(d.name_variants) + size(d.description_variants)}`,
+  (d) => `Other names and looks: ${size(d.name_variants) + size(d.description_variants)}`,
 ];
 /** What one hit of attack `a` takes. */
 const damage = (a: unknown) => {
@@ -113,17 +111,13 @@ export const STARTS: [part: string, field: string][] = PARTS.item
 /** The fields of an item's part `id`, whether it has them or not. */
 export const itemPart = (id: string) => PARTS.item.find(([part]) => part === id)?.[1];
 
-/** The parts of `who`, defined by `d`: only those it has. */
-export function partsOf(kind: 'npc' | 'item', who: string, d: Def, talks?: Dialogues): Part[] {
-  const said = scripts(talks ?? {}, who).length;
-  return [
-    ...(said ? [{ id: 'Conversations', line: `Conversations: ${said}`, fields: [] }] : []),
-    ...PARTS[kind]
-      .filter(([id, fields]) =>
-        kind === 'item' && ALWAYS.includes(id)
-          ? true
-          : (HAS[id] ?? fields).some((f) => d[f] !== undefined),
-      )
-      .map(([id, fields, line]) => ({ id, fields, line: line?.(d) ?? id })),
-  ];
+/** The parts of what `d` defines: only those it has. */
+export function partsOf(kind: 'npc' | 'item', d: Def): Part[] {
+  return PARTS[kind]
+    .filter(([id, fields]) =>
+      kind === 'item' && ALWAYS.includes(id)
+        ? true
+        : (HAS[id] ?? fields).some((f) => d[f] !== undefined),
+    )
+    .map(([id, fields, line]) => ({ id, fields, line: line?.(d) ?? id }));
 }

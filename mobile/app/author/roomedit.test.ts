@@ -389,7 +389,7 @@ test("Remove placement drops a person's room and an item's location; Fields open
 // Breaks: the count not the server's gate's (/users), Delete with referrers plain or not pressable (the refusal must
 // name them), a failed /users showing a count, a count kept across a new /story, or a deleted sheet left open
 // (a nested file's too).
-test("a person's Delete is greyed with its referrer count and still sends; with /users failing it shows no count", async () => {
+test("a person's Delete is greyed with how many places use it and still sends; with /users failing it shows no count", async () => {
   const s = await opened(() => [200, {}]);
   s.on(() => sheets.npc.body('hen'));
   s.shown();
@@ -397,7 +397,7 @@ test("a person's Delete is greyed with its referrer count and still sends; with 
   const drop = s
     .shown()
     .find((n) => n.props?.accessibilityRole === 'button' && words(n).startsWith('Delete hen'))!;
-  assert.equal(words(drop), 'Delete hen2 referrers');
+  assert.equal(words(drop), 'Delete henused in 2 places');
   assert.equal(drop.props.accessibilityState.disabled, false, 'greyed but pressable');
   await s.press(words(drop));
   assert.deepEqual(
@@ -422,7 +422,7 @@ test("a person's Delete is greyed with its referrer count and still sends; with 
   s.shown(); // the read sheet asks /users
   await settle();
   s.closed.length = 0;
-  await s.press('Delete goat · 0 referrers'); // zero agrees in number
+  await s.press('Delete goat · used in 0 places'); // zero agrees in number
   assert.deepEqual(s.closed, ['npc:goat', 'def:areas/yard/npcs/goat.json']);
 });
 
@@ -476,6 +476,8 @@ test('Delete room asks in the sheet about the files it also takes; refusals show
   delete (doc as Record<string, unknown>)['rooms/hall.json'];
   await s.press('Delete hall');
   assert.equal(words(alert()), 'rooms/hall.json: not found');
+  const whole = nodes(foot('hall', 'rooms/hall.json', 'room:hall'));
+  assert.ok(whole.some((n) => n.props?.file === 'rooms/hall.json' || words(n) === 'rooms/hall.json'), 'no file to open'); // prettier-ignore
   const bare = nodes(foot('hall', undefined, 'room:hall')).find(
     (n) => n.props?.accessibilityRole === 'button' && words(n) === 'Delete hall',
   );

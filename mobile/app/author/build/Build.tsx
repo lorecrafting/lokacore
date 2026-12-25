@@ -1,4 +1,4 @@
-// size: allow 323, the chrome: the strip, the sheet host and the seam are one closure over the builder state
+// size: allow 341, the chrome: the strip, the sheet host and the seam are one closure over the builder state
 // Build mode's chrome (docs/system/book-ui.md#author-mode; slice 1.2): the Build toggle and strip,
 // the sheet host, auto-hold. Only the author preview requires it (author/seam.test.ts: `BUILD`).
 import { cloneElement, useState, type ReactNode } from 'react';
@@ -15,12 +15,15 @@ import {
   closed,
   count,
   ink,
+  isPage,
   keep,
+  laid,
   opened,
   PLACES,
   restored,
   swapped,
   toggled,
+  uncovered,
   type Builder,
 } from './build.ts';
 import { needed } from './given.ts';
@@ -29,7 +32,7 @@ import { story, titleOf } from './room.tsx';
 import { ways } from './ways.tsx';
 import { chip, seeWith, unsee, type Game } from './seeas.tsx';
 import { icons, sceneLine, titled } from './talk.tsx';
-import { beside, goBack, itsTitle, onItsPage, reveal, still, under } from './here.tsx';
+import { beside, goBack, itsTitle, onItsPage, pageName, reveal, still, under } from './here.tsx';
 import { CONTENTS } from './contents.tsx';
 import { playing, playWith, startPinned, type Hooks as Play, type Said } from './play.tsx';
 import { addWith, WORDS as ADD } from './add.tsx';
@@ -45,7 +48,7 @@ import { compiled, io, onSaved, onWrite, refused, run, running, working } from '
 import { checked, missing, reheard, unrefuse } from './checks.tsx';
 import { land, Onward, walking } from './onward.tsx';
 import { act, Frame, parts, TABS, sheets, stack, stepBack } from './sheet.tsx';
-import { ASIDE, roomy, useWide } from './pane.tsx';
+import { ASIDE, COLUMN, roomy, useWide } from './pane.tsx';
 import { visited } from './things.ts';
 import { strip } from './source.ts';
 import {
@@ -98,8 +101,10 @@ export type Place = Game & {
 } & NonNullable<ReturnType<Play['game']>>; // the playtest page's paths
 let placed: Place | undefined;
 export const place = (p: Place) => void ((placed = p), seeWith(p, () => mapped()), startPinned(p));
-mapSheet({ go: (room) => placed?.startIn(room), here: (known.here = () => placed?.here()) });
-storySheet((room) => placed?.startIn(room));
+/** To `room`, in sight of it on a wide window. */
+const startIn = (room: string) => (wideNow && set(uncovered(builder)), placed?.startIn(room));
+mapSheet({ go: startIn, here: (known.here = () => placed?.here()) });
+storySheet(startIn);
 onSaved((ids, what) => wrote({ ids, what }));
 onWrite((hide) => undo && (hide ? ((undo = undefined), redrawStrip()) : forget())); // any other write (Recent's undo too) ends the chip
 playWith({ game: () => placed, heard: () => heard });
@@ -110,6 +115,13 @@ paletteWith({
 });
 /** Opens a sheet on the stack (or pops back to it); the first remembers the focus to return. */
 export function open(id: string) {
+  // the Book's page is its own: what stands over it and beside it shuts, so the press is seen to do something
+  if (wideNow && id === `room:${known.here()}`) {
+    const [foot] = builder.sheets ?? [];
+    set(cleared(builder));
+    redrawStrip();
+    return foot ? refocus(foot) : undefined; // what was pressed is gone with them
+  }
   show(opened(builder, id), id);
 }
 stack.swap = (id) => show(swapped(builder, id), id);
@@ -122,12 +134,14 @@ function show(next: Builder, id: string) {
   redrawStrip();
   shut();
 }
-/** No sheet is open: only the page, or the page and a place beside it. */
-const bare = () => (builder.sheets ?? []).every((id) => wideNow && PLACES.includes(id));
-/** Close: every sheet, back to the page, the focus where it was before the first opened. */
+/** Whether a sheet stands over the Book's page. */
+const covered = () => builder.on && (wideNow ? isPage(top()) : !!top());
+/** No sheet is open over the Book's page: only it, or it and what stands beside it. */
+const bare = () => (builder.sheets ?? []).every((id) => wideNow && !isPage(id));
+/** Close: back to the Book's page, the focus where it was before the first opened; on a wide window what stands beside it stays. */
 function close() {
   const [foot] = builder.sheets ?? [];
-  set(cleared(builder));
+  set(wideNow && isPage(builder.sheets?.at(-1)) ? uncovered(builder) : cleared(builder));
   redrawStrip();
   refocus(foot);
 }
@@ -173,6 +187,10 @@ export function install(
   mapped = () => (redrawStrip(), book.redraw());
   story(api, mapped, back, open);
   addEventListener('pagehide', hold.leave);
+  // a page over the Book's: its walk keys (book/Footer.tsx, on the window) would move a player no one sees
+  globalThis.document?.addEventListener?.('keydown', (e) => {
+    if (/^(Arrow|Page)/.test(e.key) && covered()) e.stopPropagation();
+  });
   land(); // a line whose box was not drawn yet when the page reloaded
 }
 export function hear(message: Message & Said) {
@@ -230,7 +248,7 @@ const openBack = () => void api!('/open', { key: notBack!.key, words: notBack!.w
 sheets.checks = {
   title: () => badge(needed(heard), strip.drawn, notSaved()),
   body: () =>
-    checked(heard, api!, () => !wideNow && set({ ...builder, sheets: undefined }), redrawStrip),
+    checked(heard, api!, () => set(wideNow ? uncovered(builder) : cleared(builder)), redrawStrip),
 };
 addWith({ stack: () => builder.sheets, more: () => open('contents') });
 Object.assign(TABS, { contents: CONTENTS.contents, map: MAP.map, checks: count({}) });
@@ -289,7 +307,16 @@ export function Strip({ children }: { children: ReactNode }) {
   redrawStrip = strip.redraw = () => redraw({});
   const wide = useWideNow();
   const change = (next: Builder) => (set(next), unsee(), redraw({}), shut());
-  const ids = (builder.on && builder.sheets) || [];
+  const ids = ((builder.on && builder.sheets) || []).filter((id) => parts(id)[0]);
+  const { over, beside } = wide ? laid(ids) : { over: ids.at(-1) };
+  const frame = (id: string, where?: 'over' | 'beside') => (
+    <Frame
+      {...{ id, scrolled, close, at: builder.at, wide: where, page: pageName() }}
+      under={where === 'over' && !isPage(ids.at(-2)) ? undefined : ids[ids.indexOf(id) - 1]}
+      back={() => back(where === 'beside' && over ? id : undefined)}
+      foot={walking(id) && <Onward todos={missing(heard, api!, redrawStrip)} />}
+    />
+  );
   return (
     <View style={{ flex: 1 }} /* mutate-skip: layout */>
       {bar(wide, ids, () => (builder.on && leave(), change(toggled(builder))))}
@@ -297,26 +324,17 @@ export function Strip({ children }: { children: ReactNode }) {
       <Notice placed={placed} room={builder.room} />
       <View style={{ flex: 1, flexDirection: 'row' }} /* mutate-skip: layout */>
         {wide && <View key="margin" style={ASIDE} />}
-        <View
-          key="page"
-          style={page(working(), wide)} /* the Book keeps its place as sheets open */
-          testID="loka-book" /* page.ts reads the page's palette under it */
-        >
-          {children}
+        <View key="page" style={wide ? { width: COLUMN } : { flex: 1 }}>
+          <View
+            {...({ inert: !!over } as object)} // under it, no press, key or screen reader reaches the Book
+            style={page(working())} /* the Book keeps its place as sheets open */
+            testID="loka-book" /* page.ts reads the page's palette under it */
+          >
+            {children}
+          </View>
+          {over && frame(over, wide ? 'over' : undefined)}
         </View>
-        {ids.length && parts(ids.at(-1)!)[0] ? (
-          <Frame
-            ids={ids}
-            at={builder.at}
-            wide={wide}
-            scrolled={scrolled}
-            back={() => back()}
-            close={close}
-            foot={walking(ids.at(-1)!) && <Onward todos={missing(heard, api!, redrawStrip)} />}
-          />
-        ) : (
-          wide && <View style={ASIDE} />
-        )}
+        {beside ? frame(beside, 'beside') : wide && <View style={ASIDE} />}
       </View>
     </View>
   );

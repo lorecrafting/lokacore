@@ -17,11 +17,11 @@ import { given, said } from './given.ts';
 import { listed, opening, otherRows, ruleFor } from './homes.tsx';
 import { known } from './known.ts';
 import { turned } from './choices.tsx';
-import { making } from './conversation.tsx';
+import { making, talkingTo } from './conversation.tsx';
 import { addOne } from './mechanic.tsx';
 import { ed, row, run } from './roomedit.tsx';
 import { act, greyed } from './sheet.tsx';
-import { PERSON } from './itempage.tsx'; // a cycle: read at render time only
+import { addsKey, PERSON } from './itempage.tsx'; // a cycle: read at render time only
 import type { Named } from './itemsaid.ts';
 import { personSaid } from './personsaid.ts';
 import { scripts } from '../../../../kernel/ts/play/script.ts';
@@ -105,12 +105,13 @@ export function personKind({ key, file, d, parts, services, spawned }: Own, open
   return { as: PERSON, say: (named: Named) => personSaid(d, named, kept), adds };
 }
 
-/** A new conversation person `key` speaks, one Undo step (talkedit.ts `talk`), standing open on their page (asked for
+/** A new conversation person `key` speaks, one Undo step (talkedit.ts `talk`), standing open on the page of what they say (asked for
  * first: its compile's reload may come before the answer), saying so when it turned conversations on. */
 export function talk(key: string) {
   const name = freeKey('dialogue', nodeOf('dialogues'), known.nodes, []);
   const who = refOf('npcs', key) ?? '';
-  ownPage(`npc:${key}`, 'Conversations');
+  opened.delete(addsKey(fileAt('npc', key))); // picked
+  talkingTo(key);
   // /new puts it at the root: guard.ts newRefused refuses a name any area holds
   return making(who, name, () => ed.talk(key, name).then((t) => void (t.on && turned.add(t.file))));
 }

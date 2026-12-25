@@ -67,6 +67,7 @@ function played(ref: string) {
   const q = journal.find((j) => refString(j.quest) === ref);
   return { state: q?.state as string | undefined, left: q?.remaining };
 }
+const UNDER = { ...row, justifyContent: 'center', marginBottom: space.md } as const; // mutate-skip: layout, under the title
 /** Its state in the playtest, its limit, and, not started, where whoever offers it is. */
 export function playLine(ref: string) {
   const at = ref && played(ref);
@@ -76,7 +77,7 @@ export function playLine(ref: string) {
   const offer = at.state ? undefined : pathOf(ref)?.offer;
   const [w, who] = [given!.game.world!(), offer && kindOf(offer) === 'npc' ? offer : undefined];
   return (
-    <View key="play" style={row}>
+    <View key="play" style={UNDER}>
       <Text style={{ ...SAID, paddingHorizontal: 0 }}>
         {WORDS.play(state + left)}
         {who ? ` ${WORDS.where(nameOf(who), whereWords(w, who))}` : ''}

@@ -1,4 +1,4 @@
-// size: allow 305, one gesture runs at a time, so what tells of it shares its state
+// size: allow 306, one gesture runs at a time, so what tells of it shares its state
 // A room page's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
 // free side (born `~`), Move to area and Delete room, by the gestures in kernel/ts/play/mapedit.ts.
 import { Text, View } from 'react-native';
@@ -23,13 +23,13 @@ import { strip } from './source.ts';
 import { fileName, refOf, stem } from './refs.ts';
 import { shutOne } from './one.ts';
 import { known } from './known.ts';
-import { act, greyed, pressing, main, rare } from './sheet.tsx';
+import { act, Foot, greyed, pressing, main, rare } from './sheet.tsx';
 
 const WORDS = {
   grow: (dir: string) => `＋ ${dir}`,
   drop: (name: string, refs?: number) =>
     refs === undefined ? `Delete ${name}` : `Delete ${name} · ${WORDS.refs(refs)}`,
-  refs: (n: number) => (n === 1 ? '1 referrer' : `${n} referrers`),
+  refs: (n: number) => (n === 1 ? 'used in 1 place' : `used in ${n} places`),
   also: (files: string[]) => `Also deletes ${files.map(kinded).join(', ')}`,
   yes: 'Delete all',
   no: 'Cancel',
@@ -276,8 +276,8 @@ export const dropIn = (key: string, file: string | undefined, shut: string) =>
     if (id) saved([id], WORDS.drop(name)); // not ed's journal: run() sees no undoable write of its own
   });
 
-/** A sheet's foot: Delete `key` (`refs` definitions name it, when known), then the other files it
- * takes, asked in the sheet; once it is gone, sheet `shut` and the key's other sheets close. */
+/** The end of a thing's page: Delete `key` (`refs` definitions name it, when known), and its file, to open; pressed, the
+ * other files it takes, asked in the sheet; once it is gone, sheet `shut` and the key's other sheets close. */
 export function foot(key: string, file: string | undefined, shut: string, refs?: number) {
   if (asking?.key === shut) {
     const { files, answer } = asking;
@@ -294,12 +294,13 @@ export function foot(key: string, file: string | undefined, shut: string, refs?:
   const name = file ? called(file) : key;
   // named elsewhere: greyed, still pressable so the server's refusal names the referrers; Delete
   // stands a page margin off them, not an act's gap (audit F14.2)
-  return (
+  return [
     <View key="foot" style={{ ...row, columnGap: space.page }}>
       {refs
         ? greyed(WORDS.drop(name), WORDS.refs(refs), 'drop', press)
         : rare(WORDS.drop(name, refs), press)}
       {refs && file ? referredBy(file) : null}
-    </View>
-  );
+    </View>,
+    file && <Foot key="source" file={file} />,
+  ];
 }

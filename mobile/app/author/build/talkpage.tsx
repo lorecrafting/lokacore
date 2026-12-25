@@ -17,6 +17,7 @@ import { caps } from './generic.tsx'; // a cycle: read at render time only
 import { inWords, told } from './itempage.tsx'; // a cycle: read at render time only
 import type { Named, Piece } from './itemsaid.ts';
 import { known } from './known.ts';
+import { leading } from './leads.ts';
 import { HEADED, TALK } from './order.ts';
 import * as quiet from './quiet.tsx';
 import { row } from './roomedit.tsx';
@@ -83,9 +84,10 @@ function part({ l, c, path }: Answer, p: string) {
 function does(a: Answer, fresh: boolean) {
   const { l, c, path, of } = a;
   const fails = c.check || c.then_failed ? leads(l, c, 'then_failed') : undefined;
-  const said = answerSaid(c, naming(l.f.doc), leads(l, c, 'then'), fails).map((s) => s.said);
+  const to = leading(naming(l.f.doc));
+  const said = answerSaid(c, to.named, leads(l, c, 'then'), fails).map((s) => s.said);
   return sentence(
-    l,
+    { ...l, leads: to.leads },
     said,
     WORDS.does,
     path,
@@ -211,7 +213,8 @@ export function linePage(ref: string, file: string, opener: boolean): ReactNode 
   const { at, doc, props } = f;
   const l = { ref, file, f };
   const all = answers.inOrder((doc.choices ?? {}) as Record<string, Obj>);
-  const said = opening(doc, naming(doc), opener);
+  const to = leading(naming(doc));
+  const said = opening(doc, to.named, opener);
   const field = ([p]: Step[]) => block(at, [p!], props[p!], doc[p!], doc[p!] !== undefined);
   const add = doc.quest === undefined ? answers.adding : answers.keyed;
   return (
@@ -222,7 +225,7 @@ export function linePage(ref: string, file: string, opener: boolean): ReactNode 
       {words(l, ['prompt'], WORDS.says, quiet.words).line}
       {all.map(([k, c]) => answer(l, k, c))}
       <View style={INSET}>{add(at, ['choices'], Object.fromEntries(all))}</View>
-      {said.length > 0 && sentence(l, said, WORDS.opens, [], field).line}
+      {said.length > 0 && sentence({ ...l, leads: to.leads }, said, WORDS.opens, [], field).line}
       {lineFoot(l, all.length > 1)}
     </View>
   );

@@ -244,10 +244,8 @@ test('its endings each say what brings them, and lead there', async () => {
     said,
     /Late.*Time runs out 2h of game time after it starts, about 2m of real time\./,
   );
-  await press(draw(), 'Edit what brings “kept”');
+  await press(draw(), 'Edit “kept”');
   await press(draw(), 'When anyone enters The Hall');
-  await press(draw(), 'Edit what brings “sold”');
-  assert.ok(!labels(draw()).includes('When anyone enters The Hall'), 'one is changed at a time');
   await press(draw(), 'sell');
   assert.deepEqual(opens, [
     'def:areas/keep/reactions/keep.json',
@@ -430,7 +428,7 @@ test('what its parent wrote is read here, not changed or offered again', async (
   source = { extends: 'old_ring', name: SOURCE.name };
   let draw = await page('adds');
   const adds = () => labels(draw()).filter((l) => /Journal|Offer|Time limit|Hint|Other/.test(l));
-  const pencils = () => labels(draw()).filter((l) => /^Edit the words/.test(l));
+  const pencils = () => labels(draw()).filter((l) => /^Edit (?!what it is called)/.test(l));
   assert.deepEqual([adds(), pencils()], [[], []]);
   assert.ok(!labels(draw()).includes('Edit how it begins'), 'nothing in it is its own');
   for (const its of [/Begins.*Look\./, /with Hob\./, /Mine\./, /What has no pencil is written in old_ring\./])
@@ -439,7 +437,7 @@ test('what its parent wrote is read here, not changed or offered again', async (
   draw = await page('adds');
   assert.match(words(draw()), /Now\./);
   assert.doesNotMatch(words(draw()), /Look\./);
-  await press(draw(), 'Edit the words for “late”');
+  await press(draw(), 'Edit “late”');
   await press(draw(), 'Write words for this one only');
   assert.deepEqual(wrote()[0], [
     { path: ['journal', 'outcomes'], value: { late: { prose: '~' } } },
@@ -460,8 +458,9 @@ test('a part it changes keeps the rest of its parent’s', async () => {
 // Breaks: how many ways it ends counted wrong, or counted for one; a pencil beside words that stand open to be written.
 test('it counts its ways to end, and words to write need no pencil', async () => {
   const draw = await page('none');
-  assert.ok(!labels(draw()).includes('Edit the words once the goal is met'));
-  assert.ok(labels(draw()).includes('Edit the words while it runs'));
+  const pencils = labels(draw()).filter((l) => l.startsWith('Edit '));
+  // a stop's words and its sentence share one
+  assert.deepEqual(pencils, ['Edit what it is called', 'Edit how it begins', 'Edit the goal', 'Edit “given”', 'Edit “kept”', 'Edit “sold”', 'Edit “late”']); // prettier-ignore
   game.dialogues = game.scripted_actions = {} as never;
   assert.match(words((await page('none'))()), /Then it ends one of 2 ways/);
   delete game.quests[RING].deadline; // `keep` alone ends it now
@@ -479,10 +478,12 @@ test('a rule for every room, or with a wait, is one line to its own file', async
   for (const k of ['hall', 'yard'])
     known.story!.homes![at('reaction', `drip_${k}`)] = { ...drip, room: at('room', k) };
   const draw = await page();
-  await press(draw(), 'Edit what brings “kept”');
+  await press(draw(), 'Edit “kept”');
   const kept = () => {
     const all = nodes(draw()).filter((n) => n.props?.testID === 'loka-line');
-    return buttons(all.find((n) => labels(n).includes('Edit what brings “kept”'))).slice(1);
+    return buttons(all.find((n) => labels(n).includes('Edit “kept”'))).filter((n) =>
+      /^When/.test(name(n)),
+    );
   };
   assert.equal(kept().length, 2, kept().map(name).join());
   for (const i of [0, 1]) (kept()[i].props.onPress(), await settle());
@@ -582,14 +583,14 @@ test('each of its words and values is changed where it stands', async () => {
   const draw = await page('none');
   const boxes = () => nodes(draw()).filter((n) => n.props?.onBlur);
   const at_rest = boxes().length; // the words still to write
-  await press(draw(), 'Edit the words for “kept”');
-  await press(draw(), 'Edit the words while it runs');
+  await press(draw(), 'Edit “kept”');
+  await press(draw(), 'Edit how it begins');
   assert.equal(boxes().length, at_rest + 1);
   const box = boxes()[0];
   (box.props.onChangeText('Seek.'), box.props.onBlur());
   await settle();
   assert.deepEqual(wrote().at(-1), [{ path: ['journal', 'active'], value: { prose: 'Seek.' } }]);
-  await press(draw(), 'Edit what brings “late”');
+  await press(draw(), 'Edit “late”');
   await press(draw(), '2h of game time');
   assert.match(words(draw()), /Runs out after/);
   await press(draw(), '2h of game time');
@@ -613,7 +614,7 @@ test('an ending with no words of its own has the shared ones', async () => {
   const draw = await page('none');
   assert.match(words(draw()), /Late✎You failed\./);
   assert.match(words(draw()), /Given✎It is done\./);
-  await press(draw(), 'Edit the words for “given”');
+  await press(draw(), 'Edit “given”');
   assert.match(words(draw()), /Every ending with no words of its own has these\./);
   await press(draw(), 'Write words for this one only');
   assert.deepEqual(wrote()[0], [{ path: ['journal', 'outcomes', 'given'], value: { prose: '~' } }]);

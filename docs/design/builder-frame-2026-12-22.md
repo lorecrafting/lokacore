@@ -5,7 +5,8 @@ needed. Earlier audits looked at the parts; this one looks at the frame that hol
 [Book UI, Page and pane](../system/book-ui.md#author-mode-dev-only); the work is loka-hcnlh.184.25.
 
 **Superseded in part (2026-12-24, loka-mgcff.4).** The one frame stands; the pane is no longer always there. The page is centred and a pane
-comes when asked for, as the owner found the page still busy beside it.
+comes when asked for, as the owner found the page still busy beside it. And of what opened there only the lists and tools do now: a thing's own page
+opens in the middle, in the Book's place, one design wherever it was opened from (loka-99hwt).
 
 **Method.** Two walks of a copy of the showcase world in Chrome, before (3579df2f0) and after, at 390×844, 1100×800,
 1440×900 and 1920×1080: the page, a person opened in place, the Room sheet, Add, every Project tab, Map, Checks and the

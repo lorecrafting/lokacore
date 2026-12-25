@@ -160,14 +160,16 @@ test(
       assert.deepEqual(await words.boundingBox(), was, `${tab} moves the page`);
       assert.equal((await sheet(p).boundingBox())!.x, left, tab);
     }
-    await search(p, 'crossroads_inn');
-    assert.deepEqual(await words.boundingBox(), was, 'a sheet moves the page');
+    await search(p, 'drill_yard');
+    const over = (await sheet(p).boundingBox())!;
+    assert.deepEqual([over.x, over.width], [left - 768, 768], "a page stands in the Book's place");
+    assert.deepEqual(await words.boundingBox(), was, 'and moves nothing under it');
     await rest(p);
     const by = (await sheet(p).getByRole('button', { name: 'Referred to by' }).boundingBox())!;
     const drop = (await sheet(p)
       .getByRole('button', { name: /^Delete (?!all)/ })
       .boundingBox())!;
-    assert.equal(drop.x, left + 25, 'its text on the same margin');
+    assert.equal(drop.x, left - 768 + 24, 'its text on the same margin');
     assert.ok(
       by.x - (drop.x + drop.width) >= 24,
       `Delete ends ${by.x - drop.x - drop.width} px short`,
@@ -176,7 +178,7 @@ test(
     await sheet(p).locator('input').first().waitFor();
     const ends = (all: Element[]) => all.map((e) => e.getBoundingClientRect().right);
     const rules = await sheet(p).locator('input').evaluateAll(ends);
-    assert.ok(rules.length > 0 && Math.max(...rules) <= 1440 - 24, `fields end at ${rules}`);
+    assert.ok(rules.length > 0 && Math.max(...rules) <= left - 24, `fields end at ${rules}`);
     assert.deepEqual(await small(p, 32), []);
     await p.close();
   },
@@ -245,11 +247,11 @@ test('what a press opens on a phone is in view, with what was pressed', LONG, as
 // Breaks (loka-mgcff.5): a press whose words fit where they open scrolling the page to the end of the whole conversation.
 test('an answer played in view leaves the page where it was', LONG, async () => {
   const p = await book(390);
-  await p.setViewportSize({ width: 390, height: 560 });
+  await p.setViewportSize({ width: 390, height: 640 });
   await search(p, 'bess', /Bess/); // her talk has four answers
-  const [edit, talks] = ['Edit who they are', /^\d+ conversations?$/];
-  await sheet(p).getByRole('button', { name: edit }).click();
-  await sheet(p).getByRole('button', { name: talks }).click();
+  await sheet(p)
+    .getByRole('button', { name: /^\d+ conversations?$/ })
+    .click(); // no pencil first
   const every = sheet(p).getByRole('button', { name: 'Show every answer' });
   await every.waitFor();
   const first = sheet(p).locator('[data-testid=loka-line] [role=button][aria-expanded=false]:not([data-testid=loka-pen])').first(); // prettier-ignore
@@ -260,7 +262,7 @@ test('an answer played in view leaves the page where it was', LONG, async () => 
   await ask!.click();
   await p.waitForTimeout(300); // its size is told after it is drawn. mutate-skip: timing
   assert.equal(await ask!.getAttribute('aria-expanded'), 'true');
-  assert.ok((await every.boundingBox())!.y > 560, 'the end is out of view, or this shows nothing');
+  assert.ok((await every.boundingBox())!.y > 640, 'the end is out of view, or this shows nothing');
   assert.ok(Math.abs((await ask!.boundingBox())!.y - was) < 2, 'what was pressed moved');
   await p.close();
 });

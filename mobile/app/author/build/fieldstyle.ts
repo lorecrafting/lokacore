@@ -1,4 +1,5 @@
 // The in-place field's styles and button words (field.tsx), apart so field.tsx keeps its size.
+import type { StyleProp, TextStyle } from 'react-native';
 import { size, space, type } from '../../book/tokens.ts';
 import { oneLine, withBreaks } from '../prose_rules.ts';
 import { ink } from './build.ts';
@@ -24,6 +25,11 @@ export const FIELD = {
   borderBottomWidth: size.rule,
   borderColor: ink('action'),
 } as const;
+/** The lettering of `style`, for a box within the line it is on: a box takes none from what it stands in. */
+export const face = (style: StyleProp<TextStyle>) => {
+  const { fontFamily, fontSize, lineHeight, letterSpacing, color, textAlign } = Object.assign({}, ...[style].flat(9)) as TextStyle; // prettier-ignore
+  return { fontFamily, fontSize, lineHeight, letterSpacing, color, textAlign };
+};
 /** One whose words may take more lines than they had. */
 export const GROWS = { fieldSizing: 'content', resize: 'none' } as object;
 export const WORDS = { save: 'Save', cancel: 'Cancel' }; // placeholders: the owner writes these

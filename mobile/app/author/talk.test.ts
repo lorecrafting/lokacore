@@ -155,8 +155,8 @@ test("an icon press and the open field's tap are not the card's press", async ()
 });
 
 // Breaks: an empty `then` drawn lit (goes looks set), a set field drawn dim, or an icon opening anything but the answer
-// on the person's own page.
-test('an empty then draws goes dim, a set field lit; each opens the answer on the person page', () => {
+// on the page of what they say.
+test('an empty then draws goes dim, a set field lit; each opens the answer on the page of what they say', () => {
   choice = { steps: [{ say: 'x' }] };
   const p = label('world/cook.json');
   const color = (name: string) => icon(p, name).props.style.color;
@@ -164,7 +164,7 @@ test('an empty then draws goes dim, a set field lit; each opens the answer on th
   assert.equal(color('when'), ink('dim'));
   assert.equal(color('does'), ink('action'));
   icon(p, 'goes').props.onPress(stop);
-  assert.equal(opens.at(-1), 'npc:cook');
+  assert.equal(opens.at(-1), 'talking:cook');
   assert.ok(opened.has(`line ${REF}`));
   choice = {};
 });
@@ -266,14 +266,14 @@ test('the header adds a .scene choice after the last top-level block and words b
   assert.deepEqual(pens(header(talking())!), ['when it is offered', '＋ Add answer']);
 });
 
-// Breaks: a JSON Add answer not opening the line on the person's page; titled drawing a fragment or
+// Breaks: a JSON Add answer not opening the line on the page of what they say; titled drawing a fragment or
 // nothing when only the header has something to draw, or a header with no talk waiting.
 test('a JSON Add answer opens the line; titled draws the header alone, or nothing', () => {
   label('world/cook.json');
   opens.length = 0;
   const row = header(talking())!;
   row.find((n: any) => n?.props.accessibilityLabel === '＋ Add answer').props.onPress(stop);
-  assert.deepEqual(opens, ['npc:cook']);
+  assert.deepEqual(opens, ['talking:cook']);
   assert.ok(Array.isArray(titled(talking(), () => {})));
   assert.equal(
     titled({ canon: () => ({}) } as any, () => {}),

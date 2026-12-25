@@ -7,10 +7,10 @@ export type Piece = string | { path: Step[]; text: string } | { go: string; text
 export type Named = (kind: string, value: unknown) => string;
 type Obj = Record<string, any>;
 const HELD: Record<string, string> = {
-  wield: 'held to fight',
-  off_hand: 'held in the other hand',
-  light: 'held for light',
-  cloak: 'worn as a cloak',
+  wield: 'fights with it',
+  off_hand: 'holds it in the other hand',
+  light: 'holds it for light',
+  cloak: 'wears it as a cloak',
 };
 /** How long `units` of game time are, `hour` of them an hour. */
 function lasts(units: number, hour: number) {
@@ -36,7 +36,7 @@ const SAY: Record<string, Say> = {
       ...[at('damage_max'), ...(a.kind === undefined ? [] : [' ', at('kind')]), ' damage.'],
       ...(skill === undefined
         ? []
-        : [' It needs ', v(named('skill', skill), 'weapon', 'skill'), '.']),
+        : [' It uses the ', v(named('skill', skill), 'weapon', 'skill'), ' skill.']),
     ];
   },
   edible: ({ edible: e }, v, named) => {
@@ -55,8 +55,8 @@ const SAY: Record<string, Say> = {
     return ['Food. Eating it ', ...(said.length ? said : ['does nothing yet']), '.'];
   },
   slot: ({ slot }, v) => [
-    'It is ',
-    v(HELD[slot] ?? `worn on the ${String(slot).replace(/_/g, ' ')}`, 'slot'),
+    'The player ',
+    v(HELD[slot] ?? `wears it on the ${String(slot).replace(/_/g, ' ')}`, 'slot'),
     '.',
   ],
   fuel: ({ fuel: f }, v, named, hour) => {
