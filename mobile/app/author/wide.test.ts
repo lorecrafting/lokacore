@@ -292,6 +292,21 @@ test('beside the page the focus is never left on something gone', async () => {
   open('room:hall');
   await settle();
   assert.deepEqual(at.splice(0), ['a name on the page']);
+  // Breaks (loka-336y2): Add or the playtest shut after a page was opened from a line in it, which goes only as it is redrawn
+  for (const id of ['add', 'play']) {
+    open(id);
+    drawn().find((n) => n.type === 'Pressable' && RegExp(id, 'i').test(String(n.key)))!.props.ref(thing(id)); // prettier-ignore
+    const line = thing('a line in it');
+    active(line);
+    open('quest:ring');
+    back();
+    await settle();
+    at.length = 0;
+    press(drawn(), 'Close');
+    line.isConnected = false;
+    await settle();
+    assert.deepEqual(at.splice(0), [id]);
+  }
   open('contents');
   at.length = 0;
   // Breaks (review of slice 10): Cmd-K's field losing the focus it took to the tab

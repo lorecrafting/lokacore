@@ -1,7 +1,7 @@
 // size: allow 341, the chrome: the strip, the sheet host and the seam are one closure over the builder state
 // Build mode's chrome (docs/system/book-ui.md#author-mode; slice 1.2): the Build toggle and strip,
 // the sheet host, auto-hold. Only the author preview requires it (author/seam.test.ts: `BUILD`).
-import { cloneElement, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import type { Message } from '../live.ts';
 import type { Step } from '../place.ts';
@@ -74,7 +74,7 @@ export { api, start } from './page.ts';
 import { api as fetched, kept } from './page.ts';
 import { plays, world } from './formwrite.ts';
 import { hold } from './hold.ts';
-import { opens, refocus, tabRef, toTab } from './focus.ts';
+import { opens, refocus, tabbed, toTab } from './focus.ts';
 export { tagged } from '../prose_rules.ts';
 const WORDS = {
   held: 'Saving paused while you type', // builder word (audit F2.6): a Hold with writes waiting
@@ -260,13 +260,12 @@ const tabs = (ids: string[]) =>
     const label = id === 'checks' ? count(needed(heard), notSaved()) : TABS[id]!;
     const press = () => (ids.length > 1 || ids[0] !== id ? open(id) : back(id));
     const weight = unsaved ? 'alarm' : 'tab';
-    const tab = act(label, press, undefined, id, ids[0] === id, undefined, weight);
-    return cloneElement(tab, tabRef(id) as object);
+    return tabbed(id, act(label, press, undefined, id, ids[0] === id, undefined, weight));
   });
 const top = () => builder.sheets?.at(-1);
 const flip = (id: string) => (top() === id ? back(id) : open(id));
 const add = () =>
-  act(ADD.add, () => flip('add'), top() === 'add', ADD.add, undefined, undefined, 'tab');
+  tabbed('add', act(ADD.add, () => flip('add'), top() === 'add', ADD.add, undefined, undefined, 'tab')); // prettier-ignore
 const scrolled = (id: string, y: number) => set({ ...builder, at: { ...builder.at, [id]: y } });
 /** The pane stands beside the page from WIDE. */
 function useWideNow() {

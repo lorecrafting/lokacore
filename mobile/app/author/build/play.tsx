@@ -9,6 +9,7 @@ import type { Cheat } from '../cheat.ts';
 import type { Step } from '../place.ts';
 import { ink, sheets } from './build.ts';
 import { cheatRows, fieldOf, maybe, said } from './cheats.tsx';
+import { tabbed } from './focus.ts';
 import { opened, toggle } from './formwrite.ts';
 import { given } from './given.ts';
 import { known } from './known.ts';
@@ -132,7 +133,7 @@ export const playLine = () => (when() ? WORDS.line(when()) : WORDS.play);
 /** The play line, first on the strip's news, and the way to the page. */
 export const playing = (on: boolean, press: () => void) => (
   <View key="play" style={{ marginRight: 'auto' }} /* mutate-skip: layout */>
-    {act(playLine(), press, on, 'play')}
+    {tabbed('play', act(playLine(), press, on, 'play'))}
   </View>
 );
 const MINUTE = 60; // game time is counted in seconds (LogicalTime)
