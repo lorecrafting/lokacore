@@ -12,7 +12,7 @@ import { addRule, heading, listed, newRule } from './homes.tsx';
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
 import { known } from './known.ts';
 import { addOne } from './mechanic.tsx';
-import { inherits, journalAdds, rareWords } from './questjournal.tsx';
+import { inherits, journalAdds, rareWords, rate } from './questjournal.tsx';
 import { addsKey, openAt, questFoot, questStops } from './questpage.tsx';
 import { late, line, lined, playLine, walkthrough } from './questwalk.tsx';
 import { entered, inGame, madeQuest, nameOf, pathOf, wayRows } from './questways.ts';
@@ -130,10 +130,15 @@ function offered(file: string) {
   return { label: { prose: '~' }, target: { kind: 'npc', npc } };
 }
 const people = (file: string) => choices('npc', reachable(known.nodes, known.story, file));
-/** What a new field starts as, where the least one would not compile; a limit: a day. */
+/** A new time limit: whole days, and an hour or more of play where time follows the real clock, which can make a day minutes. */
+const aLimit = () => {
+  const day = dayOf(calendar());
+  return Math.max(1, Math.ceil((3600 * (rate() ?? 0)) / day)) * day;
+};
+/** What a new field starts as, where the least one would not compile. */
 const SEEDS: Record<string, ((file: string) => Obj) | undefined> = {
   offer: offered,
-  deadline: () => ({ after: dayOf(calendar()), outcome: 'late' }),
+  deadline: () => ({ after: aLimit(), outcome: 'late' }),
 };
 /** The Add, called `label`, of field `k`; none where the file or its parent has it, as it would take its place. */
 function addField(f: Form, k: string, label: string, first: () => void) {

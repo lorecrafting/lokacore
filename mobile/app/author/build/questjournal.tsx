@@ -26,6 +26,10 @@ export function inherits(f: Form, path: Step[]) {
   );
 }
 const blank = { prose: '~' };
+/** The game seconds that pass in a real one; undefined where the world's time does not follow the real clock. */
+export const rate = () =>
+  (load('cartridge.json')?.doc as { time_policy?: { rate: number } } | undefined)?.time_policy
+    ?.rate;
 
 /** A press called `label` that adds `value` to the journal at `what`, with the map it stands in where there is none; `first`
  * before it. None where it has one, or its parent has: Fields can still write one over that. */
@@ -47,8 +51,7 @@ export function journalAdds(f: Form, open: (stop: string, path: Step[]) => void)
   const list = (label: string, stop: string, what: string[], value: Obj) =>
     adder(f, label, what, [value], () => open(stop, ['journal', ...what]));
   const others = list(WORDS.others, 'begins', ['active_variants'], { text: blank });
-  if (!(load('cartridge.json')?.doc as Obj | undefined)?.time_policy)
-    return [others, line(WORDS.noClock, 'no clock')]; // quests.ex refuses a hint in one
+  if (!rate()) return [others, line(WORDS.noClock, 'no clock')]; // quests.ex refuses a hint in one
   const hint = { after: 5, text: blank };
   return [
     list(WORDS.hint, 'begins', ['hints', 'active'], hint),

@@ -30,21 +30,40 @@ export const isSaid = (q: Obj, v: Value, named: Named, parent?: string): Piece[]
   ...(parent ? [[`What has no pencil is written in ${parent}.`]] : []),
 ];
 
-const hints = (j: Obj, v: Value, named: Named, stage: string): Piece[][] => {
+/** The real minutes from its start until time runs out, at `rate` game seconds to a real one: its clock and its hints' are one
+ * (kernel/ts/src/view/quest_journal.ts). One for the goal met counts from later still, so it too is late at these. */
+const lasts = (q: Obj, rate?: number) =>
+  rate && q.deadline?.after !== undefined ? q.deadline.after / rate / 60 : undefined;
+/** `ends`: the real minutes it has before time runs out, where that is known. */
+const hints = (j: Obj, v: Value, named: Named, stage: string, ends = Infinity): Piece[][] => {
   const all = (j.hints?.[stage] ?? []) as Obj[];
   const at = ['journal', 'hints', stage];
   if (all.length === 1) {
     const said = named('text', all[0]!.text);
-    return [[`After ${times(all[0]!.after, 'minute')}, a hint: “`, v(said, ...at), close(said)]];
+    return [
+      [`After ${times(all[0]!.after, 'real minute')}, a hint: “`, v(said, ...at), close(said)],
+      ...(all[0]!.after >= ends ? [['Time runs out before the hint shows.']] : []),
+    ];
   }
   const after = all.map((h) => h.after);
+  const unseen = after.filter((n) => n >= ends);
   return all.length
-    ? [['It gives ', v(times(all.length, 'hint'), ...at), `, after ${after.slice(0, -1).join(', ')} and ${times(after.at(-1), 'minute')}.`]] // prettier-ignore
+    ? [
+        ['It gives ', v(times(all.length, 'hint'), ...at), `, after ${after.slice(0, -1).join(', ')} and ${times(after.at(-1), 'real minute')}.`], // prettier-ignore
+        ...(unseen.length ? [[`Time runs out before the hint after ${unseen[0]}.`]] : []),
+      ]
     : [];
 };
 
 /** What starts it, and what the journal has beside its words while it runs; `held`: the game has it, so what starts it is known. */
-export function beginSaid(q: Obj, v: Value, named: Named, ways: Way[], held: boolean): Piece[][] {
+export function beginSaid(
+  q: Obj,
+  v: Value,
+  named: Named,
+  ways: Way[],
+  held: boolean,
+  rate?: number,
+): Piece[][] {
   const { offer, journal: j = {} } = q;
   const { npc, room } = offer?.target ?? {};
   const where = npc ? ` with ${named('npc', npc)}` : room ? ` in ${named('room', room)}` : '';
@@ -58,7 +77,7 @@ export function beginSaid(q: Obj, v: Value, named: Named, ways: Way[], held: boo
       ? []
       : [[held ? 'Nothing starts it yet.' : 'What starts it shows once the game has it.']]),
     ...(others ? [['Its words change with ', v(times(others, 'condition'), 'journal', 'active_variants'), '.']] : []), // prettier-ignore
-    ...hints(j, v, named, 'active'),
+    ...hints(j, v, named, 'active', lasts(q, rate)),
   ];
 }
 
@@ -92,10 +111,16 @@ function unused(q: Obj, v: Value, named: Named, unread: boolean): Piece[][] {
   ];
 }
 /** Its goal, and what the journal has beside its words once it is met. */
-export const goalSaid = (q: Obj, v: Value, named: Named, unread: boolean): Piece[][] => [
+export const goalSaid = (
+  q: Obj,
+  v: Value,
+  named: Named,
+  unread: boolean,
+  rate?: number,
+): Piece[][] => [
   goal(q, v, named, unread),
   ...unused(q, v, named, unread),
-  ...hints(q.journal ?? {}, v, named, 'objectives_met'),
+  ...hints(q.journal ?? {}, v, named, 'objectives_met', lasts(q, rate)),
 ];
 
 /** What brings an ending; `own`: the engine does, once the goal is met, or as time runs out. */
@@ -103,8 +128,17 @@ export const endSaid = (ways: Way[], own?: Piece[]): Piece[][] => [
   ...waysSaid(ways),
   ...(own ? [own] : []),
 ];
-/** When time runs out. */
-export const lateSaid = (limit: Obj | undefined, v: Value, dur: (n: number) => string): Piece[] =>
+/** When time runs out: in game time, and in real time where `rate` game seconds pass in a real one. */
+export const lateSaid = (
+  limit: Obj | undefined,
+  v: Value,
+  dur: (n: number) => string,
+  rate?: number,
+): Piece[] =>
   limit?.after === undefined
     ? ['Time runs out at ', v('a set time', 'deadline'), '.']
-    : ['Time runs out ', v(dur(limit.after), 'deadline'), ' after it starts.'];
+    : [
+        'Time runs out ',
+        v(`${dur(limit.after)} of game time`, 'deadline'),
+        ` after it starts${rate ? `, about ${dur(Math.ceil(limit.after / rate))} of real time` : ''}.`,
+      ];

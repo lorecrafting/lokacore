@@ -310,7 +310,7 @@ test('an answer starts a quest', CASE, async () => {
     () => quest().deadline.after === 7200,
     'two hours',
   );
-  await sheet(p).getByText('Time runs out 2h after it starts.').waitFor();
+  await sheet(p).getByText('Time runs out 2h of game time after it starts.').waitFor();
   await find('npc_1');
   // their conversation stands open, as it was left
   await adds('Starts a quest'); // its field, with the quests to pick
