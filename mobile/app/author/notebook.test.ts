@@ -203,7 +203,7 @@ test("the edges: a clean put-back, an outside entry, a sheet's referrers", async
 
 // Breaks: a Recent row naming only its file, so a delete reads as an edit of it (F15), a move as
 // an edit, or a row delete as the whole file deleted; or naming the file, not the thing in it, or
-// not the fields a change touched (F11.3, loka-hcnlh.131).
+// not the fields a change touched (F11.3, loka-hcnlh.131), in the words its page has for them.
 test('Recent says what each change did to what: new, edit, delete, move, undo', async () => {
   const at = (id: number, what: string) => ({ id, at: 0, what, by: 'editor', files: ['r.json'] });
   const ws = [
@@ -215,9 +215,12 @@ test('Recent says what each change did to what: new, edit, delete, move, undo', 
     'undo delete r.json',
     'change r.json name exits',
   ];
-  await opened({ '/journal': () => [200, ws.map((w, i) => at(i, w))] });
-  known.files = { 'p@1:room/r': 'r.json' }; // a new /story: Recent asks /journal again
-  known.story = { names: { 'p@1:room/r': 'Hall' } } as typeof known.story;
+  await import('./build/captions.ts'); // the captions her page uses
+  const fields = { ...at(9, 'change npcs/n.json hp short_desc'), files: ['npcs/n.json'] };
+  await opened({ '/journal': () => [200, [...ws.map((w, i) => at(i, w)), fields]] });
+  known.files = { 'p@1:room/r': 'r.json', 'p@1:npc/n': 'npcs/n.json' }; // a new /story: Recent asks /journal again
+  known.story = { names: { 'p@1:room/r': 'Hall', 'p@1:npc/n': 'Nell' } } as typeof known.story;
+  known.nodes = [{ ref: 'p@1:npc/n', kind: 'npc' }] as typeof known.nodes;
   recentRows();
   await settle();
   const said = nodes(recentRows())
@@ -234,9 +237,10 @@ test('Recent says what each change did to what: new, edit, delete, move, undo', 
       'k: deleted',
       'Hall: undone',
       'Hall: name, exits changed',
+      'Nell: hit points, short desc changed', // as her page calls them
     ],
   );
-  known.story = undefined;
+  [known.story, known.nodes] = [undefined, []];
 });
 
 // Breaks: New making a fact or cutscene silently, with no sheet opened, or opening a

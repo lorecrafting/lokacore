@@ -4,6 +4,8 @@
 // refused and named (in-game-builder-mode §5).
 import { Text, View } from 'react-native';
 import { ink } from './build.ts';
+import { low } from './checksaid.ts';
+import { fieldName } from './formwrite.ts';
 import { stem } from './refs.ts';
 import { known } from './known.ts';
 import { inRow, io, row, run } from './roomedit.tsx';
@@ -53,7 +55,7 @@ const putBack = (id: number) =>
 
 /** A changed field of `file` in the words its page uses. */
 const field = (file = '', name: string) =>
-  known.caption?.(thingIn(file)?.kind.node ?? stem(file), [name]) ?? name.replaceAll('_', ' ');
+  low(fieldName({ kind: thingIn(file)?.kind.dir ?? stem(file) }, [name]) ?? name);
 /** An entry's row words after its time: whose, then what (a /change names its fields, write.ts). */
 const said = ({ what, files }: Entry) => {
   const [verb, , ...rest] = what.split(' ');

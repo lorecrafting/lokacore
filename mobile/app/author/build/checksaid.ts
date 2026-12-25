@@ -13,12 +13,11 @@ import { fileSaid, thingIn, things, whose } from './things.ts';
 
 const spaced = (key: string) => key.replaceAll('_', ' ');
 /** In mid-sentence: `Description` is `description`; a name keeps its capital. */
-const low = (said: string) => said.charAt(0).toLowerCase() + said.slice(1);
+export const low = (said: string) => said.charAt(0).toLowerCase() + said.slice(1);
 
 /** A part of a sentence (sentence.tsx), which has no name of its own on the page: a step's words, a service's. */
 function inSentence(own: Step[], i: number) {
   if (own[i] === 'steps') return 'Then';
-  if (own[i] === 'benefit') return 'What it gives';
   return own[i] === 'text' && ['steps', 'benefit'].some((k) => own.includes(k))
     ? 'Words'
     : undefined;
@@ -62,7 +61,7 @@ export function byThing(files: Todo[], keys: string[]): Missing[] {
   };
   const text = (key: string, more: object) => {
     const of = keyOf(key);
-    add(of, { key, field: of.field, ...more });
+    add(of, { key, field: of.field || 'words', ...more }); // `combat.npc_hit` has no field
   };
   for (const { file, placeholders } of files) {
     const at = (path: string) => ({ file, at: path });

@@ -217,8 +217,7 @@ export const fileSaid = (file: string) =>
 export function whose(key: string) {
   const [kind = '', own = '', ...part] = key.split('.');
   const thing = things().find((t) => t.ref.endsWith(`:${kind}/${own}`));
-  const path = part.map((s) => (/^\d+$/.test(s) ? +s : s));
-  const said = known.caption?.(kind, path) ?? part.join(' ').replaceAll('_', ' ');
+  const said = part.join(' ').replaceAll('_', ' '); // the author's own key: no field's caption is meant by it
   return {
     thing,
     field: said,

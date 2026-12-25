@@ -166,7 +166,7 @@ function body(ref?: string): ReactNode[] {
   const scopes = [...new Set(rows.map((f) => f.scopes[0] ?? ''))].sort().reverse(); // the player's first
   const one = all.find((f) => [f.ref, f.key].includes(ref!)); // by its key, one just made
   if (one && ref !== last) opened.add(keyOf(one));
-  last = ref;
+  if (one || !ref) last = ref; // one not told of yet opens once it is
   return [
     refusal(),
     // the one asked for, before the rest

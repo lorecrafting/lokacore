@@ -15,6 +15,7 @@ const { story } = await import('./build/room.tsx');
 await import('./build/Build.tsx'); // every sheet
 const { checked } = await import('./build/checks.tsx');
 const { sheets } = await import('./build/sheet.tsx');
+const { known } = await import('./build/known.ts');
 const { opened, aim } = await import('./build/formwrite.ts');
 
 const settle = async () => {
@@ -62,7 +63,10 @@ const told = {
   outline: null,
 };
 const opens: string[] = [];
-const todo = [{ file: 'npcs/npc_nell.json', words: 'x', placeholders: ['short'] }];
+const todo = [
+  { file: 'npcs/npc_nell.json', words: 'x', placeholders: ['short'] },
+  { file: 'text.json', words: 'x', placeholders: ['combat.npc_hit'] },
+];
 const docs: Record<string, object> = {
   'facts.json': {
     facts: {
@@ -160,8 +164,13 @@ test('a fact’s pencil opens its fields, or the file of the area that holds it'
   assert.deepEqual(opens, ['def:areas/mill.json']);
 });
 
-// Breaks: a fact opened from another page left somewhere down a long list, shut.
+// Breaks: a fact opened from another page left somewhere down a long list, shut; so one just made, whose page draws
+// before the game has told of it.
 test('a fact asked for by name stands first, open', () => {
+  const { story: game } = known;
+  known.story = undefined;
+  sheets.facts!.body(R('fact', 'f_stolen'));
+  known.story = game;
   const all = nodes(sheets.facts!.body(R('fact', 'f_stolen')));
   assert.equal(all.filter((n) => n.type === 'Text').map(words).find((l) => l !== '✎'), 'Something was stolen'); // prettier-ignore
   assert.ok(all.some((n) => n.props?.defaultValue === 'Something was stolen'));
@@ -201,7 +210,7 @@ test('Facts, Search and Checks say each thing by its name', async () => {
 });
 
 // Breaks: a warning among what is wrong; one thing's refusals apart; a thing in an area's one file said as the file;
-// a field said by its key.
+// a field said by its key; a line whose key has no field drawn as a link with no words.
 test('Checks says what is wrong, then what is worth a look, then what is still to write', async () => {
   const at = (rel: string, path: string, words: string, severity?: string) => ({ rel, path, words, severity }); // prettier-ignore
   const diagnostics = [
@@ -216,6 +225,7 @@ test('Checks says what is wrong, then what is worth a look, then what is still t
   assert.deepEqual(lines(pane()), [
     ...['To fix', 'Nell: hit points: this is not valid here.', 'Nell: on talk: Second.'],
     ...['The mill burned: meaning: Empty.', 'The world: text: Broken.'],
-    ...['Worth a look', 'Nell: on talk: Odd.', 'Still to write', 'Nell: short.'],
+    ...['Worth a look', 'Nell: on talk: Odd.', 'Still to write', 'Nell: short.', 'npc hit: words.'],
+    'Write both, one after another',
   ]);
 });
