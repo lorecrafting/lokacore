@@ -47,3 +47,22 @@ By reading only: the player's app imports nothing new from `author/`, and the ga
 Not checked: the whole suites (CI's); a player bundle; a real phone; Safari and Firefox; a screen reader.
 
 Verdict: **CHANGES REQUIRED**, for S1 to S4. S1 is the one that misleads; the rest are small.
+
+## Re-check at `befc8e3220172b418bd257405be6f3b16a69697f`
+
+Read: the two fix commits only. CI at that commit: green (`ci`, `book-e2e`, `graph-diff`).
+
+- **S1 closed**, its question too. With a check, all an answer does except its policy, hours, check and other replies reads "If passed, ..." (`mobile/app/author/build/talksaid.ts:55`, `:86`). An answer without a check reads as before.
+- **S2 closed.** A line that `extends` another keeps its plain form.
+- **S3 closed.** An unwritten line for a failed test stands open at once.
+- **S4 closed.** Each break it lists now fails a test. The old whole-block scroll, planted in `arrive.ts`, fails the phone test with "what was pressed moved".
+- **N2, N3, N4 fixed. N1 and N5 not taken**; they do not hold the merge.
+- **S5 (should-fix, docs only, new)** `docs/system/book-ui.md`, `docs/design/builder-words.md`: both files were reformatted whole, 108 lines replaced for about ten of this slice's wording. `.prettierignore:1` keeps Prettier off the docs. It also changed what the spec says: the separators at `docs/system/book-ui.md:1433`, `:1524` and `:1542` were ` › `, ` + ` and ` · ` with their spaces, and are now written without. A builder following them would join `a·b`, where the app joins `a · b` (`mobile/app/author/build/combat.tsx:40`). Fix: take both files from `29a763b09` and put back only this slice's lines.
+- **N6 (nit)** `mobile/app/author/build/talkpage.tsx:208`: with `Show every answer` on, a press on a low answer shuts those above it. Chrome holds its place by scroll anchoring. With anchoring off, the pressed answer goes from 341 px to -63 px on a 390 by 560 page, out of sight. A minimal page in headless WebKit did not hold its place either, so a phone's Safari may do this; the app itself was not run there.
+- **N7 (nit)** Three planted breaks no test catches: `availability` or `narration_variants` taken out of `ALWAYS` (`talksaid.ts:55`), so that hours read "If passed, offered only ..."; `press` playing the answer without asking whether every answer was shown; `lineWords` giving the label again (`conversation.tsx:56`), which brings N4 back.
+
+Ran: the talkpage, talksaid, person, sheetuse, item, dialogue and parts tests, 68 pass. 17 breaks planted one at a time against the first three and dialogue, and undone: 13 caught, N7 has the other four. The old scroll was planted against the phone test in headless Chrome.
+
+Not checked: the whole suites (CI's); the app in Safari or on a phone; a screen reader.
+
+Verdict: **APPROVE WITH NOTES**. Undo S5's reformat before the merge; it touches no code.
