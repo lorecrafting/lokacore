@@ -1,30 +1,28 @@
-// A person's or item's own page (docs/design/build-open-page.md, Moving about; slice 4): its name and look,
-// where it starts and its parts, one open at a time; and the pencil on its Look page, which opens it.
+// A person's or item's own page (docs/system/book-ui.md; itempage.tsx draws it): where it starts, its parts, one open at a time.
 // Placement (card.ts `placement`, world_card.ts `choices`, picked from world.tsx `field`) is written by
 // mapedit.ts `put`; no words are written here.
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { placement, plain } from '../../../../kernel/ts/play/card.ts';
-import { freeKey, nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
+import { nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
 import { space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { known } from './known.ts';
 import { pen } from './room.tsx';
 import { ed, foot, io, refusal, row, run } from './roomedit.tsx';
-import { arrive, ask } from './arrive.ts';
+import { arrive, ask, GROWS } from './arrive.ts';
 import { given } from './given.ts';
 import { partsOf, type Part } from './parts.ts';
 import type { Dialogues } from '../../../../kernel/ts/play/script.ts';
-import { itemAdds, itemUnder, withOpen } from './item.tsx'; // a cycle: read at render time only
-import { itemPage, restKey } from './itempage.tsx'; // a cycle: read at render time only
+import { itemKind, itemUnder, withOpen } from './item.tsx'; // a cycle: read at render time only
+import { addsKey, placeKey, restKey, thingPage, type On } from './itempage.tsx'; // a cycle: read at render time only
 import { opened } from './formwrite.ts';
-import { over, partAdds, shop, spawns, under } from './person.tsx'; // a cycle: read at render time only
+import { over, personKind, spawns, under } from './person.tsx'; // a cycle: read at render time only
 import { offeredBy } from './questways.ts';
 import { oneName } from './refs.ts';
 import { act, sheets, rare } from './sheet.tsx';
 import { holderForm } from './holder.tsx';
-import { turned } from './choices.tsx';
-import { conversations, making } from './conversation.tsx';
+import { conversations } from './conversation.tsx';
 import { listed, livesAt, otherRows, ruleFor, ruleRows } from './homes.tsx';
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
 
@@ -33,8 +31,6 @@ const WORDS = {
   spawned: 'by its spawns',
   nowhere: 'none',
   inherited: 'Written in another file: see Fields.',
-  dialogue: '＋ Add conversation',
-  shop: '＋ Add shop',
   unput: 'Remove placement',
   fields: 'Fields',
 };
@@ -116,10 +112,20 @@ const setPart = (id: string, part: string) =>
   globalThis.sessionStorage?.setItem(KEPT, `${id}:${part}`);
 /** Opens the own page of `id` (`npc:<key>`) at `part`; '' with every part shut, its Adds in view. */
 export const ownPage = (id: string, part: string) => {
-  setPart(id, part);
+  reach(id, part);
   ask(`${id}:${part}`);
   known.open(id);
 };
+/** Stands `part` of `id` open where its page has it: the sentence that says where it starts, the Adds, or the rest. */
+function reach(id: string, part: string) {
+  const [kind, key] = id.split(':') as [Kind, string];
+  const file = fileAt(kind, key);
+  setPart(id, part);
+  const inRest = part && (part !== PLACED || spawned(compiledOf(kind, key)?.def ?? {})); // no sentence places a spawned one
+  if (!file) return;
+  opened.delete(addsKey(file)); // one was picked
+  opened.add(inRest ? restKey(file) : part ? placeKey(file) : addsKey(file));
+}
 
 /** Where it starts, then a line for each part it has; `d` its source where that is read, else as compiled. */
 export function partLines(kind: Kind, key: string, d?: Doc): Part[] {
@@ -160,7 +166,7 @@ export function inBundle(kind: Kind, key: string) {
   return file && act(WORDS.fields, () => known.open(`def:${file}`));
 }
 export const areaOf = (file: string) => /^areas\/([^/]+)\//.exec(file)?.[1] ?? null;
-const talks = () => given?.canon().dialogues as Dialogues | undefined;
+export const talks = () => given?.canon().dialogues as Dialogues | undefined;
 function where(d: Doc, dir: Dir) {
   const at = placement(d, dir);
   return { ...at, key: plain(at.key) ? at.key.key : at.key }; // an object ref shows its key
@@ -168,37 +174,53 @@ function where(d: Doc, dir: Dir) {
 const spawned = (d: Doc) =>
   d.spawn_template !== undefined || (d.location as Doc | undefined)?.in === 'template';
 
-/** An item's page (itempage.tsx), with where it starts, what it may also be and its `lines` for all the rest. */
-function item(
+/** A person or an item as its page says it: `d` its source over what its parent gives, `services` its compiled ones. */
+export type Own = {
+  key: string;
+  file: string;
+  d: Doc;
+  parts: Part[];
+  services: unknown;
+  spawned: boolean;
+};
+/** The page of a person or an item (itempage.tsx), with where it starts, what it may also be and its `lines` for the rest. */
+function whole(
+  kind: Kind,
   key: string,
   file: string,
   d: Doc,
   parts: Part[],
   lines: (of: Part[]) => ReactNode,
-  there: boolean,
+  on: On,
 ) {
-  const [placed, ...rest] = parts;
-  const says = saying('item', key, d);
-  const at = where(says, 'items');
+  const id = `${kind}:${key}`;
+  const [placed, ...others] = parts;
+  const says = saying(kind, key, d);
+  const rest = kind === 'npc' && spawned(says) ? parts : others; // the spawns that bring them
+  const at = where(says, dirOf(kind));
   const place = {
     ...{ kind: at.kind, name: at.key === undefined ? undefined : named(at.kind, String(at.key)) },
-    body: () => inside(placed!, 'item', key, file, d),
+    body: () => inside(placed!, kind, key, file, d),
   };
-  const added = (p: string) => (opened.add(restKey(file)), setPart(`item:${key}`, p));
-  return itemPage({
-    ...{ file, whole: written('item', compiledOf('item', key)?.def ?? {}, d) },
-    ...{
-      adds: () => itemAdds(file, added),
-      rest: () => lines(rest),
-      all: () => lines(parts),
-      there,
+  const compiled = compiledOf(kind, key)?.def ?? {};
+  const all = d.extends === undefined ? d : merged(compiled, d); // its source, so one the compile refuses is said too
+  const added = (p: string) => reach(id, p);
+  const own = { key, file, d: all, parts, services: compiled.services, spawned: spawned(says) };
+  return thingPage({
+    ...{ file, whole: all, on },
+    ...(kind === 'npc' ? personKind(own, added) : itemKind(own, added)),
+    go: (part) => {
+      const open = opened.has(restKey(file)) && partOf(id) === part;
+      const press = () => (open ? setPart(id, '') : reach(id, part), known.redraw());
+      return { open, press };
     },
+    rest: () => lines(rest),
+    all: () => lines(parts),
     ...(!spawned(says) && { place }),
   });
 }
-/** A person's or item's own page: its name and look, then its parts, one open at a time. `there`: on the game's page of it,
- * which says its words. */
-export function pageOf(kind: Kind, key: string, there = false) {
+/** A person's or item's own page: its name and look, then its parts, one open at a time. */
+export function pageOf(kind: Kind, key: string, on: On = 'room') {
   const dir = dirOf(kind);
   const file = fileOf(dir, key);
   const bundle = inBundle(kind, key);
@@ -218,24 +240,12 @@ export function pageOf(kind: Kind, key: string, there = false) {
       </View>
     )),
     <View key="acts" style={row}>
-      {dir === 'npcs' ? act(WORDS.dialogue, () => talk(key), undefined, `dialogue ${key}`) : null}
-      {dir === 'npcs' && !parts.some((p) => p.id === 'Shop')
-        ? act(WORDS.shop, () => shop(key), undefined, `shop ${key}`)
-        : null}
-      {dir === 'npcs'
-        ? partAdds(
-            file,
-            parts.map((p) => p.id),
-            (p) => setPart(id, p),
-          )
-        : null}
-      {ruleFor(kind, key, areaOf(file))}
+      {kind === 'item' && ruleFor(kind, key, areaOf(file))}
       {act(WORDS.fields, () => known.open(`def:${file}`))}
     </View>,
     foot(key, file, id, referrers(file)),
   ];
-  if (kind === 'npc') return [refusal(), first, ...lines(parts)];
-  return [refusal(), item(key, file, d, parts, lines, there)];
+  return [refusal(), whole(kind, key, file, d, parts, lines, on)];
 }
 
 /** What an open part shows: the holder to move it to, its dialogues, or the part's own fields. */
@@ -277,19 +287,14 @@ function inside(p: Part, kind: Kind, key: string, file: string, d: Doc): ReactNo
   ];
 }
 
-/** A new conversation person `key` speaks, one Undo step (talkedit.ts `talk`), standing open on their page (asked for
- * first: its compile's reload may come before the answer), saying so when it turned conversations on. */
-export function talk(key: string) {
-  const name = freeKey('dialogue', nodeOf('dialogues'), known.nodes, []);
-  const who = refOf('npcs', key) ?? '';
-  ownPage(`npc:${key}`, 'Conversations');
-  // /new puts it at the root: guard.ts newRefused refuses a name any area holds
-  return making(who, name, () => ed.talk(key, name).then((t) => void (t.on && turned.add(t.file))));
-}
-
 for (const kind of ['npc', 'item'] as const)
   sheets[kind] = {
     title: (key) => named(kind, key),
-    body: (key) => [inspected(fileAt(kind, key), refOf(dirOf(kind), key)), pageOf(kind, key)],
+    body: (key) => [
+      inspected(fileAt(kind, key), refOf(dirOf(kind), key)),
+      <View key="page" {...GROWS}>
+        {pageOf(kind, key, 'sheet')}
+      </View>,
+    ],
     file: (key) => fileAt(kind, key),
   };

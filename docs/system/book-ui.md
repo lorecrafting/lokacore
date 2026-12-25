@@ -1221,12 +1221,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     pencil in the margin, `Edit who is here` or `Edit the items here`. A press opens, under the sentence, what the room says of each thing it
     names (`Words in the room`, written in place: a line written there is that thing's own from then on), and of several, each one's name to press. A thing stands open under the
     sentence that names it, or over `Behind this page` when the page does not name it (just made, or hidden now); a sentence that names one thing opens it at once; a second press or `Close` shuts it. A Checks row of a room line opens the sentence it stands under. One thing is open on the page at a time, a side of the ways out counted, and it stays
-    open over the reload its own edit brings. It shows the refusal line, the file's `Name` and `description` fields
-    (loka-hcnlh.133), then a line for each part the thing has, with how many it holds (`Placement: <where>`,
-    `Conversations: 1`, `Shop: 2 items`, `Schedule: 3 rooms`), then `Add…`. A part opens its own page there; `Add…` opens it with every
-    part shut. A name the file leaves to its parent is said dim over the fields. A thing an area's one file
+    open over the reload its own edit brings. It opens as its own page (below); its name and `Close` stand only where no sentence names it. A thing an area's one file
     holds has no fields here: its name, and `Fields`, which opens that file. While its words are read again it keeps the room it had.
-    An item opens as its own page (below); its name and `Close` stand only where no sentence names it.
+    What a press opens there, or on a person's or item's sheet, is scrolled into view, just far enough to show its end and never so far that what was pressed
+    leaves the top (`arrive.ts`, `GROWS`; loka-mgcff.3); a reload scrolls nothing.
   - **Text keys.** A name, description or part's words that the file gives as a text key show the key's words from
     `text.json` and are written there, a key it lacks as unwritten; while `text.json` cannot be read they show the key and take no
     writing. No page shows the key, `Fields` neither. Things that share a key share its words. A schema note that says no more than its
@@ -1242,6 +1240,13 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     name is the one the page drew those words for (a new thing's unwritten name, a refused compile's
     old words), else the one name whose file words they are; two things drawn in the same words get
     none. A room's own title never takes one, both unwritten included.
+  - **A person reads as who they are** (`itempage.tsx`, `personsaid.ts`; loka-mgcff.3), as an item does (below): where they start, then a sentence for each
+    part: `They have 1 conversation, 2 things to sell and 3 services.` `Their day: The Mill from 6:00 and The Loft or The Hall from 20:00.` `They have 5 hit points and can fight: they hit 60% of the time and
+    do 1 to 2 damage.` `They are hostile when …`, `They attack when they walk in.`, `They arrest the player and take them to The Cell.` An hour that depends names each room it may send them to, the usual one first.
+    A condition is said when it is one line, counted when it is one plain list (`2 things are true`, `one of 3 things is true`), else `a longer condition holds`: a group in a group and a `not` over one have no true count.
+    One who can never be fought says so (`They have 20 hit points and cannot be attacked.`), as does one with an attack and no hit points. What other files hold (conversations, a shop's
+    wares, services, the spawn that brings them) is a value whose press opens that part under `Everything else`; a second press shuts it. `＋ Add to it` holds `Conversation` and, for each they lack, `Shop`,
+    `Schedule` (one hour, where they start; greyed with no room), `Combat` (hit points) and `Attitude`, each opening its part, none but the shop's for one that extends another; then `Add rule`.
   - **A person's parts** (`person.tsx`, `captions.ts`; slice 14). Every field of theirs that a part holds is named in plain words, on
     their page, their Fields sheet and in every Add. `Combat: 8 hit points, 1 to 3 damage`: hit points, attack, resistances,
     immunities and drops, an Add for each they lack, and `Simulate fights`; in a world with no combat it says to set that up first.
@@ -1274,10 +1279,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     Fields that would not compile together are refused with the rule they break (`Alive by day is at most alive by night`). One that extends
     another, names a thing by its full reference or is kept in its area's one file has plain fields.
   - **A person's or item's own page** (`thing.tsx`). A sheet titled by the name, else the key (loka-hcnlh.131): the
-    `Name` and `description` fields, then the same part lines as in place, one open at a time, kept over a reload. Opened from
-    the page at a part, it is scrolled to that part once, and the page behind stands still. An open part shows
-    its fields, unfolded but for a list's entries, and `Remove <part>` last where one field makes it; `Conversations`, a button for each. A part its file leaves to a parent says so. `Placement`, open unless another was asked
-    for, is where it starts, its parent's place when only the parent gives one. A person has a `Room` field; an item
+    same page as in place. Under `Everything else`, a line for each part, one open at a time, kept over a reload. Opened
+    at a part, it is scrolled to that part once, and the page behind stands still. An open part shows
+    its fields, unfolded but for a list's entries, and `Remove <part>` last where one field makes it; `Conversations`, a button for each. A part its file leaves to a parent says so. Where it starts is a value of its sentence (`Placement`),
+    its parent's place when only the parent gives one. A person has a `Room` field; an item
     has `Room`, `Person` and `Item`, which pick the holder's kind, then a field named by that kind.
     The field shows the current holder while its kind is the current one, else empty. It is a
     long-list pick (below; loka-hcnlh.128) of the keys of that kind this file may name, an item
@@ -1289,9 +1294,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `description`; not a text key, not a bare `~`) that do not link the thing itself (`[words]`, or
     `[words](<its key>)`) are refused without a write, `needs a link to itself: put the words that name
     it in [brackets]` (the compiler would only warn, TOUCH_LINK_MISSING; loka-hcnlh.138).
-    One its own file places also offers `Remove placement` (6.3a; removes where it starts). Last on the page, for a person
-    `＋ Add conversation` and, for each they lack, `＋ Add shop`, `＋ Add schedule` (one hour, where they start; greyed with no room), `＋ Add combat` (hit points) and
-    `＋ Add attitude`, each opening its part, none but the shop's for one that extends another; `Fields` (its `def:` sheet); the Delete foot.
+    One its own file places also offers `Remove placement` (6.3a; removes where it starts). Last under `Everything else`:
+    `Fields` (its `def:` sheet) and the Delete foot.
   - **A quest's own page** (`quest.tsx`, `questwalk.tsx`, `questjournal.tsx`; slice 9). Every list, link and `New quests` opens
     it; its plain form is under `Fields`, and one kept in its area's one file has only that. At its head, one line says how
     it stands in the playtest: its state, the time left and, not started, where the person who offers it is, with `Go there`. Then its `Name`, and

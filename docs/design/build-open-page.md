@@ -80,11 +80,8 @@ these as `main`, `plain`, `rare`, `tab` and `undo`; that is this design.)
 
 - **A line opens in place.** The words of a room, a detail, a person's name and look, an exit. One thing is open
   at a time; opening another closes it.
-- **A thing opens in place as far as its words**, then as one summary line per part: *Conversations: 3.* *Their
-  day: 3 rooms.* *Sells 4 things.* *Fights.* A part it does not have is not listed; `Add…` ends the list. This keeps
-  a crowded room readable.
-- **A summary line opens the thing's own page** at that part. There, too, one part is open and the others are
-  lines. This is one step more than the first drawing of direction A, which put the whole person in the room.
+- **A thing opens in place as its own page**: its words, then a sentence for each thing it is or does, its values a press away
+  (loka-mgcff; [Book UI](../system/book-ui.md#author-mode-dev-only)). A part it does not have is not said.
 - **Words always look like the Book.** A conversation, a cutscene, a journal and an outcome are drawn with the
   Book's own faces, never in a box.
 

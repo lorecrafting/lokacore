@@ -4,7 +4,7 @@
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { addHour, NO_HOUR } from '../../../../kernel/ts/play/blocks.ts';
-import { freeKey } from '../../../../kernel/ts/play/mapedit.ts';
+import { freeKey, nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
 import { refString, type DefinitionRef } from '../../../../kernel/ts/play/now.ts';
 import { stock } from '../../../../kernel/ts/play/seed.ts';
 import CAPS from '../../../../protocol/capability_registry.json' with { type: 'json' };
@@ -14,22 +14,31 @@ import { ownCaption } from './captions.ts';
 import { formOf } from './first.tsx';
 import { id, opened, type At, type Obj } from './formwrite.ts';
 import { given, said } from './given.ts';
-import { listed, opening, otherRows } from './homes.tsx';
+import { listed, opening, otherRows, ruleFor } from './homes.tsx';
 import { known } from './known.ts';
+import { turned } from './choices.tsx';
+import { making } from './conversation.tsx';
 import { addOne } from './mechanic.tsx';
 import { ed, row, run } from './roomedit.tsx';
-import { greyed } from './sheet.tsx';
+import { act, greyed } from './sheet.tsx';
+import { PERSON } from './itempage.tsx'; // a cycle: read at render time only
+import type { Named } from './itemsaid.ts';
+import { personSaid } from './personsaid.ts';
+import { scripts } from '../../../../kernel/ts/play/script.ts';
 import { names } from './sentencepick.tsx';
-import { areaOf, doc, fileAt, ownPage, refOf } from './thing.tsx'; // a cycle: read at render time only
+import { areaOf, doc, fileAt, ownPage, refOf, talks, type Own } from './thing.tsx'; // a cycle: read at render time only
 
 const WORDS = {
   add: (what: string) => `＋ Add ${what.toLowerCase()}`,
+  dialogue: 'Conversation',
+  shop: 'Shop',
   noFights: 'To let them fight, set up combat for this game first: Project, World.',
   spawned: 'They come by a spawn, so they have no schedule.',
   spawns: (room: string) => `Spawns in ${room}`,
   service: (name: string, price: number, coin: string) =>
     price ? `${name}, for ${price} ${coin}` : `${name}, for goods`,
 };
+type Opens = (part: string) => void;
 const DIM = { ...type.small, color: ink('dim'), paddingHorizontal: space.md };
 const dim = (words: string) => (
   <Text key={words} style={DIM}>
@@ -65,11 +74,46 @@ export function add(
   const made = addOne(at, s, field, label, opens);
   return start && !start.hour && made.length ? [greyed(label, NO_HOUR, `add ${field}`)] : made;
 }
-/** The Adds for the parts of `has` the person lacks; `opens` opens the one added. */
-export const partAdds = (file: string, has: string[], opens: (part: string) => void) =>
-  STARTS.filter(([part]) => !has.includes(part)).flatMap(([part, field]) =>
-    add(file, field, part, () => opens(part)),
+/** The Adds for the parts the person lacks; `opens` opens the one added. */
+const partAdds = (file: string, opens: Opens) =>
+  STARTS.flatMap(([part, field]) =>
+    add(
+      file,
+      field,
+      part,
+      () => opens(part),
+      (name) => name,
+    ),
   );
+
+/** What is a person's alone on their page (thing.tsx `whole`): their sentences, and what they may be given. */
+export function personKind({ key, file, d, parts, services, spawned }: Own, opens: Opens) {
+  const kept = {
+    conversations: scripts(talks() ?? {}, refOf('npcs', key) ?? '').length,
+    services: ((services ?? d.services ?? []) as unknown[]).length,
+    spawned,
+  };
+  const adds = () => (
+    <View key="adds" style={row}>
+      {act(WORDS.dialogue, () => talk(key), undefined, `dialogue ${key}`)}
+      {!parts.some((p) => p.id === 'Shop') &&
+        act(WORDS.shop, () => shop(key), undefined, `shop ${key}`)}
+      {partAdds(file, opens)}
+      {ruleFor('npc', key, areaOf(file))}
+    </View>
+  );
+  return { as: PERSON, say: (named: Named) => personSaid(d, named, kept), adds };
+}
+
+/** A new conversation person `key` speaks, one Undo step (talkedit.ts `talk`), standing open on their page (asked for
+ * first: its compile's reload may come before the answer), saying so when it turned conversations on. */
+export function talk(key: string) {
+  const name = freeKey('dialogue', nodeOf('dialogues'), known.nodes, []);
+  const who = refOf('npcs', key) ?? '';
+  ownPage(`npc:${key}`, 'Conversations');
+  // /new puts it at the root: guard.ts newRefused refuses a name any area holds
+  return making(who, name, () => ed.talk(key, name).then((t) => void (t.on && turned.add(t.file))));
+}
 
 /** Services person `ref` gives, each opening its fields. */
 const services = (ref: string) => {

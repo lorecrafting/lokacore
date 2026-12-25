@@ -2,7 +2,8 @@
 // a press can open the field there; what no sentence says stays under Everything else (thing.tsx).
 import type { Step } from './formwrite.ts';
 
-export type Piece = string | { path: Step[]; text: string };
+/** Words, a value at its path in the file, or (`go`) what opens a part of the page. */
+export type Piece = string | { path: Step[]; text: string } | { go: string; text: string };
 export type Named = (kind: string, value: unknown) => string;
 type Obj = Record<string, any>;
 const HELD: Record<string, string> = {

@@ -7,6 +7,7 @@ import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also re
 
 const { field } = await import('./build/form.tsx');
 const { opened } = await import('./build/formwrite.ts');
+const { pageOf } = await import('./build/thing.tsx');
 const { known } = await import('./build/known.ts');
 const { story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
@@ -167,14 +168,14 @@ test('the Room and Person sheets show Name and Description first, written as the
     fields(() => sheets.room.body('hut'), 'rooms/hut.json'),
     ['name', 'description'],
   );
-  const person = nodes(sheets.npc.body('wren'));
+  opened.add('say npcs/wren.json:["words"] said'); // its pencil pressed
   assert.deepEqual(
     fields(() => sheets.npc.body('wren'), 'npcs/wren.json'),
     ['name', 'description'],
   );
-  const at = (k: string) => person.findIndex((n) => String(n.key).startsWith(k));
-  assert.ok(at('npcs/wren.json:["name"]') < at('Placement'), 'above its parts');
-  const name = person.find((n) => n.props?.accessibilityLabel === 'name' && n.props.onBlur);
+  const name = nodes(sheets.npc.body('wren')).find(
+    (n) => n.props?.accessibilityLabel === 'name' && n.props.onBlur,
+  );
   name.props.onChangeText('Jenny Wren');
   name.props.onBlur();
   await settle();
@@ -196,6 +197,7 @@ test('the Room and Person sheets show Name and Description first, written as the
   assert.deepEqual(posts.at(-1)!.ops, [
     { path: ['description'], value: { prose: 'She hops.\n\nShe sings.' } }, // its paragraphs stand
   ]);
+  opened.add('say npcs/chick.json:["words"] said');
   assert.deepEqual(
     fields(() => sheets.npc.body('chick'), 'npcs/chick.json'),
     ['name'],
@@ -240,6 +242,7 @@ test('a text key shows its words, written where they stand; new words bring a ne
 test("a text key's words keep their own draft; the box with the cursor stays, and alone has it", async () => {
   const name = (tree: unknown) =>
     nodes(tree).find((n) => n.props?.accessibilityLabel === 'name' && n.props.onBlur)!;
+  opened.add('say npcs/hob.json:["words"] said');
   const page = () => name(sheets.npc.body('hob'));
   page();
   await settle();
@@ -261,7 +264,7 @@ test("a text key's words keep their own draft; the box with the cursor stays, an
   page();
   await settle();
   assert.equal(page().key, was);
-  const here = name(known.first('npcs/hob.json', undefined, 'page'));
+  const here = name(pageOf('npc', 'hob')); // open in the room as well
   assert.deepEqual([page().props.autoFocus, here.props.autoFocus], [true, false]);
   page().props.onBlur();
 });

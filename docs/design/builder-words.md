@@ -116,6 +116,9 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   `applies` or `barrier` to the author. Rule: [Book UI, an item's parts](../system/book-ui.md#author-mode-dev-only).
 - `behind.tsx`, `here.tsx` (loka-mgcff.4): `Behind this page: 2 rules, 1 detail, 1 other description, 3 not shown now` (`nothing yet`); the pencils `Edit who is here`,
   `Edit the items here`; `Words in the room` (a line that is not on the page now), `Add a line for this room`. Never `ghost`, `variant` or `room line`. Rule: [Book UI, the quiet page](../system/book-ui.md#author-mode-dev-only).
+- `itempage.tsx` `PERSON`, `personsaid.ts` (loka-mgcff.3): the pencil `Edit who they are`; the sentences, `They start in <room>.`, `They are not placed anywhere yet.`, `They come by a spawn.`,
+  `They have <N conversations>, <N things to sell> and <N services>.`, `Their day: <room> from <hour>`, `At times they are called “<name>”.`, `They have <N> hit points and can fight: …`,
+  `and cannot be attacked`, `They have no hit points, so nobody can fight them.`, `They are hostile when <…>`, `one of <N> things is true`, `a longer condition holds`, `friendly when <…>`, `They are wary of the player.`, `They attack when they walk in.`, `They arrest the player and take them to <room>.` Rule: [Book UI, a person reads as who they are](../system/book-ui.md#author-mode-dev-only).
 - `itempage.tsx`, `itemsaid.ts`, `quiet.tsx` (loka-mgcff.2): the pencils `Edit the words`, `Edit what it is`; `＋ Add to it`, `Everything else`; the sentences, `A weapon.`,
   `Food. Eating it …`, `A light.`, `A bandage.`, `It holds …`, `It weighs …`, `It starts in <room>`, `It starts with <person>`, `It is not placed anywhere yet`.
   Rule: [Book UI, an item reads as what it is](../system/book-ui.md#author-mode-dev-only).
@@ -137,8 +140,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   `This rule changes the game and tells the player nothing.` with `Quiet`; `About this room`, `Area: <area>`; an area's
   `Rooms`, `Rules`, `People`, `Items`, `Quests`, `It runs in every room of the area.` `Description` stands for `description`
   on a room's page. Rule: [Book UI, a room's own page](../system/book-ui.md#author-mode-dev-only).
-- `here.tsx` (loka-hcnlh.184.4): `Add a person or item`, its `Person` and `Item`, `Add…` (the own page with every part shut),
-  `Close`, `<key> is not in the game yet: see Checks.` `thing.tsx`, `parts.ts`: a part's line is its name and what it holds, `Placement: <where>` (`by its spawns`, `none`),
+- `here.tsx` (loka-hcnlh.184.4): `Add a person or item`, its `Person` and `Item`, `Close`, `<key> is not in the game yet: see Checks.` `thing.tsx`, `parts.ts`: a part's line is its name and what it holds, `Placement: <where>` (`by its spawns`, `none`),
   `Conversations: N`, `Restock: N`, `Rules: N`, `Schedule: N rooms`, `Shop: N items`, `Services: N`, `Combat`; an item's, below. `Written in another file: see Fields.` stands for a part the parent
   writes. Rule: [Book UI, people and things in place](../system/book-ui.md#author-mode-dev-only).
 
@@ -177,7 +179,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 - `add.tsx` (loka-hcnlh.130): the strip's `Add` and its list, `Room next to this`, `Person here`,
   `Item here`, `Conversation`, `Shop`, `Cutscene`, `Rule (when X happens, do Y)`, `More…`; the
   greyed reasons `no room loaded yet` and `open a person first`; the abouts `spoken by <key>` and
-  `sold by <key>`. `thing.tsx` `shop`: `＋ Add shop` on a person's own page. Rule:
+  `sold by <key>`. `person.tsx`: `Conversation` and `Shop` among what a person's own page adds. Rule:
   [Book UI, Build strip](../system/book-ui.md#author-mode-dev-only).
 - `build.ts` `count` (loka-hcnlh.130): the strip's checks chip is `Checks N` (lines not saved, diagnostics,
   unconfirmed and unwritten together), or `Checks` at none; the long `badge` is now the Checks sheet's title.

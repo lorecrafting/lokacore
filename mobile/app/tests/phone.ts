@@ -289,7 +289,8 @@ test("the page's Add makes a person and opens it in place", LONG, async () => {
     p.getByTestId('loka-here').getByRole('button', { name, exact: true }).tap();
   await press('Add a person or item');
   await reloads(() => press('Person')); // a structural compile
-  await p.getByRole('button', { name: 'Placement: Ferry Landing' }).waitFor();
+  await p.getByRole('button', { name: 'Edit who they are' }).waitFor();
+  await p.getByText('They start in Ferry Landing.').waitFor();
 });
 
 // Catches: a match tap after typing letting the field's blur (which a browser sends before the
