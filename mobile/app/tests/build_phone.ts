@@ -129,7 +129,7 @@ const small = (p: Page, least = 44) =>
           ':is([role=dialog], [role=region]) :is([role=button], [role=switch], input, textarea)',
         ),
       ]
-        .filter((e) => e.parentElement!.tagName !== 'SPAN') // a name among a sentence's words
+        .filter((e) => !e.className.includes('textHasAncestor')) // a name among a sentence's words (react-native-web's mark)
         .map(
           (e) =>
             [e.getAttribute('aria-label') || e.textContent, e.getBoundingClientRect()] as const,
