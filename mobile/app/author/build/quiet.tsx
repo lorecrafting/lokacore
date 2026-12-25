@@ -73,16 +73,26 @@ const pressed = (text: string, key: string, run: () => void, style: object, expa
 export const name = (text: string, run: () => void, key = text) =>
   pressed(text, `name ${key}`, run, { ...type.named, color: ink('fg') });
 export type Value = { text: string; key: string; open: boolean; press: () => void };
+const STOP = /^[.,%”]+/; // stands on the line of the value before it
 /** What a thing is or does, in Build's dim voice. `values` in it are ruled while it is being edited, and plain before. */
 export const sentence = (said: (string | Value)[], editing: boolean) => (
   <Text key="said" style={DIM}>
-    {said.map((p, i) =>
-      typeof p === 'string'
-        ? p
-        : editing
-          ? pressed(p.text, `${i} ${p.key}`, p.press, p.open ? OPEN : RULED, p.open)
-          : p.text,
-    )}
+    {said.map((p, i) => {
+      const [before, after] = [said[i - 1], said[i + 1]];
+      if (typeof p === 'string') return typeof before === 'object' ? p.replace(STOP, '') : p;
+      const value = editing
+        ? pressed(p.text, `${i} ${p.key}`, p.press, p.open ? OPEN : RULED, p.open)
+        : p.text;
+      const stop = typeof after === 'string' && STOP.exec(after)?.[0];
+      return stop ? (
+        <Text key={i} style={JOINED}>
+          {value}
+          {stop}
+        </Text>
+      ) : (
+        value
+      );
+    })}
   </Text>
 );
 /** The one tray under a sentence: what the pressed value may be. */
@@ -134,11 +144,13 @@ const DIM = { ...type.body, fontSize: type.log.fontSize, color: ink('dim') } as 
 const AIR = (size.touch - type.body.lineHeight) / 2;
 const TALL = { ...DIM, paddingVertical: AIR, marginVertical: -AIR } as const;
 const RULED = {
+  whiteSpace: 'normal', // within JOINED
   color: ink('fg'),
   textDecorationLine: type.named.textDecorationLine,
   textDecorationColor: ink('action'),
   textUnderlineOffset: space.xs,
 } as object;
+const JOINED = { whiteSpace: 'nowrap' } as object; // web: a value is a box, which a line may break after
 const OPEN = { ...RULED, color: ink('action') } as object;
 const TRAY = {
   backgroundColor: ink('bg'),
