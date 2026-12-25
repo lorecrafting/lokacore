@@ -72,6 +72,11 @@ test('its goal, whichever kind it is', () => {
   );
   assert.deepEqual(paths(left), ['objective', 'patrol', 'expedition']);
   assert.match(read(goalSaid({}, v, named, true)), /written in the quest it extends/);
+  assert.doesNotMatch(
+    read(goalSaid({ patrol: {} }, v, named, true)),
+    /does not use/,
+    'its parent may',
+  );
 });
 
 // Breaks: a rule named by its author read as if it were a moment, or time running out at a fixed hour with no field to change it.

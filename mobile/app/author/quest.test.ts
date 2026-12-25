@@ -1,4 +1,4 @@
-// size: allow 665, the quest page: its cases share one compiled world and the page over it
+// size: allow 690, the quest page: its cases share one compiled world and the page over it
 // A quest's own page (author/build/quest.tsx, questpage.tsx, questwalk.tsx, questjournal.tsx, questways.ts). Its sentences
 // are questsaid.test.ts's. What acts on a quest is
 // the kernel's to say (kernel/ts/test/questpath.test.ts); here, how the page says it, where a line leads and what an Add writes.
@@ -500,6 +500,26 @@ test('a quest not in the game yet shows its fields', async () => {
     /What ends it shows once the game has it\..*Late.*Time runs out 2h after/,
   );
   assert.doesNotMatch(words(draw()), /Nothing (starts|ends) it/);
+});
+
+// Breaks: a child not compiled yet said to have no start or end, which its parent or a rule may give it; or a quest the game
+// holds with neither, said to be waiting for the game.
+test('a quest with no start or end says so only once the game holds it', async () => {
+  source = { extends: 'old_ring', name: SOURCE.name };
+  const kept = game.quests[RING];
+  delete game.quests[RING];
+  const nodes = known.nodes;
+  [known.nodes, known.made] = [[], { ring: FILE }];
+  const waits = words((await page('none'))());
+  assert.match(waits, /What starts it shows once.*What ends it shows once/);
+  assert.doesNotMatch(waits, /Nothing (starts|ends) it/);
+  known.nodes = nodes;
+  source = { name: SOURCE.name, objective: SOURCE.objective };
+  game = { ...game, quests: { [RING]: { ...kept, offer: undefined, deadline: undefined } } };
+  game.dialogues = game.scripted_actions = game.reactions = {};
+  const held = words((await page('none'))());
+  assert.match(held, /Nothing starts it yet\..*Nothing ends it yet\./);
+  assert.doesNotMatch(held, /once the game has it/);
 });
 
 // Breaks: a room kept in its area's one file opening the area's fields.
