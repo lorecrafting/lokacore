@@ -50,6 +50,7 @@ export type At = {
   undo?: string; // the Undo chip's name for a write, when not its field's
   flush?: true; // its own fields line up with the page's edge, though a block holds them (settings.tsx)
   open?: string; // drawn as this open part of its own page: only a list's entries fold, and the part's name is not said again
+  notes?: true; // each field shows its schema's description: the plain form's, never a page's of sentences (`about`)
   lasts?: boolean; // the number at its path is a length of game time, which no caption says (sentencepick.tsx)
   hide?: string[]; // fields drawn elsewhere, by id: a picked branch's tag (rules.tsx), a step's words (cutscene.tsx)
 };
@@ -233,6 +234,7 @@ export type Block = (
 const SAME = /^The words for its ((display )?name|title|(short )?description)\.$/; // says no more than the field's name
 /** A field's schema description, when it adds to its name: beside its `$ref`, else on the definition it names (an Alias item). */
 export function about(at: At, node: Obj | undefined) {
+  if (!at.notes) return undefined;
   const d = node?.description ?? resolve(node, at.defs, at.seen)?.[0].description;
   return typeof d === 'string' && !SAME.test(d) ? d : undefined;
 }

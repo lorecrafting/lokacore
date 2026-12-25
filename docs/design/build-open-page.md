@@ -153,9 +153,9 @@ pick}`). It knows no React, so it is tested by itself, and `Why` and the lists u
 
 | Group | Condition: reads |
 |---|---|
-| The player | `has_item`: the player has {item} · `wearing`: the player wears something {tag} · `level_compare`: the player is level {at_least} or more · `stat_compare`: the player's {attribute} is {at_least} or more · `skill_compare`: the player's {skill} is {at_least} or more · `resource_compare`: {subject} has {at_least} {resource} or more, or {at_least_percent}% · `status_active`: {subject} has {status} · `visited_count`: the player has been in {room} {at_least} times or more · `light_off`: the player holds no lit light |
+| The player | `has_item`: the player has {item} · `wearing`: the player wears something tagged {tag} · `level_compare`: the player is level {at_least} or more · `stat_compare`: the player's {attribute} is {at_least} or more · `skill_compare`: the player's {skill} is {at_least} or more · `resource_compare`: {subject} has {at_least} {resource} or more, or {at_least_percent}% · `status_active`: {subject} has {status} · `visited_count`: the player has been in {room} {at_least} times or more · `light_off`: the player holds no lit light |
 | What has happened | `quest_state`: {quest} is {state} · `fact_compare`: {fact} is {equals} · `fact_at_least`: {fact} is {at_least} or more · `time_since`: {at_least} have passed since {fact} · `escort_state`: the escort in {quest} is {state} |
-| Here and now | `npc_present`: {npc} is here · `item_present`: something {tag} is here · `population_count`: {at_least} or more of {plan} are alive · `cue_perceived`: {npc} can {sense} it · `barrier_state`: {barrier} is {equals} · `target_present`: the target is still here · `has_tag`: {room}, {item}, {barrier} or {subject} is {tag} |
+| Here and now | `npc_present`: {npc} is here · `item_present`: something tagged {tag} is on the floor here · `population_count`: {at_least} or more of {plan} are alive · `cue_perceived`: {npc} can {sense} it · `barrier_state`: {barrier} is {equals} · `target_present`: the target is still here · `has_tag`: {room}, {item}, {barrier} or {subject} is {tag} |
 | Sky and hour | `time_window`: it is between {from} and {to} · `sky`: it is {weather}, {tide}, {season}, {lunar} |
 | Named | `named`: {key} |
 
@@ -185,7 +185,7 @@ an event takes one, `witness` adds *and {witness} sees it*.
 | Quest | `quest.activate`: start {quest} · `quest.resolve`: end {quest} with {outcome} · `quest.fail`: fail {quest} with {outcome} |
 | Text | `narrate`: show text, written in place · `emote`: {npc} plays {emote} to {to} |
 | People and things | `npc.move`: move {npc}, or one of {plan}, to {room} · `item.move`: move the item to {room} · `population.spawn`: spawn one of {plan} · `population.suppress`: stop {plan} spawning for {duration} · `replenish.run`: restock {replenish} · `barrier.set`: set {barrier}, or every one {tag}, to {to} |
-| The player | `status.apply`: apply {status} to the player, {npc}, {item}, {room}, everyone here ({co_present}), or those {tag} · `status.cure`: remove {status} · `resource.adjust`: add {by} to {resource} · `damage`: deal {amount} {kind} damage to {npc} · `experience.grant`: give {amount} XP · `skill.acquire`: teach {skill} · `topic.grant`: unlock topic {topic} · `light.ignite`: light {item} |
+| The player | `status.apply`: apply {status} to the player, {npc}, {item}, {room}, everyone here ({co_present}), or those tagged {tag} · `status.cure`: remove {status} · `resource.adjust`: add {by} to {resource} · `damage`: deal {amount} {kind} damage to {npc} · `experience.grant`: give {amount} XP · `skill.acquire`: teach {skill} · `topic.grant`: unlock topic {topic} · `light.ignite`: light {item} |
 | Other | `event.emit`: trigger {event} · `end_talk`: end the conversation · `build`: build {structure} to the {direction}, on {site}, paid from {escrow}, kept as {fact} · `wait`: a rule across the list, *later, after {after}* |
 
 What a service gives has its own ten, offered only there: `entitlement`: a right to use, {fact}, held in {escrow} ·

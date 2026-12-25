@@ -17,6 +17,7 @@ const { refused, wire } = await import('./build/roomedit.tsx');
 const { drafts, opened } = await import('./build/formwrite.ts');
 const { sheets } = await import('./build/sheet.tsx');
 await import('./build/generic.tsx'); // the import cycle's root
+const { keyOf } = await import('./build/saidline.tsx');
 
 const defs = JSON.parse(
   readFileSync(new URL('../../../schemas/source/defs.schema.json', import.meta.url), 'utf8'),
@@ -134,9 +135,15 @@ const page = async () => {
   for (let i = 0; i < 4; i++) (drawn(), await settle());
   return words(drawn());
 };
+/** The page with the value of `k` open under its sentence. */
+const turned = (k: string) => {
+  opened.clear();
+  opened.add(keyOf(FILE, ['is', '', k]));
+  return drawn();
+};
 /** Field `k`'s picks, by key. */
 const picks = (k: string) =>
-  nodes(nodes(drawn()).find((n) => n.key === `picks ${FILE}:["${k}"]`)).filter(
+  nodes(nodes(turned(k)).find((n) => n.key === `picks ${FILE}:["${k}"]`)).filter(
     (n) => n.props?.accessibilityRole === 'button',
   );
 const press = async (k: string, key: string) => {
@@ -146,27 +153,48 @@ const press = async (k: string, key: string) => {
   return writes.splice(0);
 };
 
-// Breaks: a spawn's fields by their schema names, or in the file's order.
-test('a spawn reads who, where, how many and when', async () => {
-  const said = await page();
-  const order = ['Who', 'They come in at', 'And walk to', 'Most alive at once', 'Alive by day', 'Alive by night', 'Night begins at hour', 'Night ends at hour', 'Respawn time', 'Time between moves', 'What each leaves behind', 'Item each carries']; // prettier-ignore
-  assert.match(said, new RegExp(order.join('.*')));
-  assert.doesNotMatch(said, /_|\barea\b|\bcap\b/);
-  const beside = nodes(drawn()).find((n) => n.key === 'numbers');
+// Breaks: a spawn's numbers read as how many are there, where they only say how far it fills up; a value said by its key,
+// or with no control of its own; a floor said with no word of the wait it skips; what it has none of, said.
+test('a spawn reads who, how many and when, where and what each leaves', async () => {
+  const plain =
+    /^spawn✎A spawn of a rat\. It brings up to 1 by day and 2 by night, from 20:00 to 6:00, never more than 2 at once\. They come in at The Hall\. Every hour, they walk between there and The Loft\. A lost one is replaced after 2 hours\. Each carries tail\. Each leaves bones when it dies\.＋ Add to itEverything else$/;
+  assert.match(await page(), plain);
+  const never = { op: 'not', item: { op: 'all', items: [] } };
+  source = { ...PLAN, day_target: 0 };
   assert.match(
-    words(beside),
-    /^Most alive at once.*Time between moves/,
-    'its numbers side by side',
+    await page(),
+    /It brings up to 0 by day and 2 by night, from .* A lost one is replaced after/,
+  );
+  source = { ...PLAN, item: undefined, floor: 1, chance: 5, wander_when: never };
+  const said = await page();
+  assert.match(said, /one more comes by a 5% chance\. They never walk to The Loft\./);
+  assert.match(said, /One can come in the place of a lost one after 2 hours\./);
+  assert.doesNotMatch(said, /A lost one is replaced/);
+  assert.match(said, /The first 1 is always kept: it is replaced without that wait\./);
+  assert.doesNotMatch(said, /carries|undefined|…/);
+  source = { ...PLAN, day_target: 0, night_target: 0, chance: 5 };
+  const none = await page();
+  assert.match(none, /None comes by itself, 0 by day and 0 by night: only a rule brings them/);
+  assert.match(none, /A rule can bring one in the place of a lost one after 2 hours\./);
+  assert.doesNotMatch(none, /is replaced|by a 5% chance/);
+  source = { ...PLAN, corpse: 'dead' };
+  known.story!.names![at('npc', 'bat')] = 'a rat'; // two of one name, so each by its key too
+  known.nodes.push({ kind: 'item', ref: at('item', 'dead') });
+  known.story!.names![at('item', 'dead')] = 'the corpse of {victim}';
+  assert.match(
+    await page(),
+    /A spawn of a rat \(rat\)\..*Each leaves the corpse of a rat when it dies\./,
   );
 });
 
 // Breaks: a room no spawn may walk to offered, or left out with no reason; the home listed twice or lost from the pair.
 test('they walk to a room joined with no door, and the others say why not', async () => {
-  const said = await page();
+  await page();
   assert.deepEqual(
     picks('area').map((n) => n.key),
     ['loft', 'pit'],
   );
+  const said = words(turned('area'));
   assert.match(said, /Not The Cell: there is a door between\./);
   assert.match(said, /Not The Bog: there is no way straight back\./);
   assert.deepEqual(await press('area', 'pit'), [
@@ -224,7 +252,7 @@ test('another room moves the person too, unless another spawn brings them there'
 // Breaks: an item no spawn may carry or leave behind offered; one that stands in a room named and left there, which the
 // compiler refuses; the one it needs taken away; or one only it uses left with no use and no word of it.
 test('what each carries and leaves is picked from what can be', async () => {
-  const said = await page();
+  await page();
   const keys = (k: string) => picks(k).map((n) => n.key);
   assert.deepEqual(
     [keys('item'), keys('corpse')],
@@ -233,19 +261,20 @@ test('what each carries and leaves is picked from what can be', async () => {
       ['bones', 'new'],
     ],
   );
-  assert.match(said, /Only this spawn uses tail\./);
-  assert.match(said, /taken from there/);
+  assert.match(words(turned('item')), /Only this spawn uses tail\./);
+  assert.match(words(turned('item')), /taken from there/);
   assert.deepEqual(await press('item', 'loaf'), [
     [FILE, [{ path: ['item'], value: 'loaf' }]],
     ['items/loaf.json', [{ path: ['location'], value: { in: 'template' } }]],
   ]);
   const cut = () => nodes(drawn()).some((n) => n.key === `remove ${FILE}:["item"]`);
-  assert.ok(!cut());
+  assert.ok((turned('item'), !cut()));
   source.scavenge = {};
   canon.populations[at('population', 'more')] = { npc: { key: 'bat' }, item: { key: 'tail' } };
   assert.doesNotMatch(await page(), /Only this spawn uses tail/);
   assert.ok(cut(), 'one that picks things up carries none');
   canon.populations = {};
+  turned('corpse');
   canon.world = { death: { npc_corpse: { key: 'bones' }, npc_corpse_decay: 9 } };
   assert.doesNotMatch(await page(), /Only this spawn uses bones/);
   known.story!.graph.edges.push({
@@ -291,7 +320,7 @@ test('what else a spawn does moves with it, or keeps it', async () => {
     assert.ok(b, label);
     (b.props.onPress(), await settle());
   };
-  await push('Add…');
+  await push('＋ Add to it');
   await push('Picks things up');
   const [[, ops]] = writes.splice(0) as [[string, { path: string[]; delete?: true }[]]];
   assert.deepEqual([ops[0]!.path, ops[1]], [['scavenge'], { path: ['item'], delete: true }]);
@@ -303,6 +332,7 @@ test('what else a spawn does moves with it, or keeps it', async () => {
 // its parent may meet.
 test('numbers that would not compile are not written, and say why', async () => {
   await page();
+  turned('day_target');
   const day = () => nodes(drawn()).find((n) => n.props?.accessibilityLabel === 'Alive by day')!;
   const type = async (n: string) => {
     (day().props.onChangeText(n), day().props.onBlur(), await settle());

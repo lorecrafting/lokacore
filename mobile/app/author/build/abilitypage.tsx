@@ -17,18 +17,20 @@ import {
 import { deep } from './first.tsx';
 import { afterFields } from './homes.tsx'; // a cycle: read at render time only
 import { opened, type Step } from './formwrite.ts';
-import { restKey, told } from './itempage.tsx'; // a cycle: read at render time only
+import { restKey } from './itempage.tsx'; // a cycle: read at render time only
 import type { Piece } from './itemsaid.ts';
 import { known } from './known.ts';
 import {
   aimed,
   clocked,
   ending,
+  gap,
   followsSaid,
   inShort,
   naming,
   pathsOf,
   saying,
+  told,
   valueAt,
   valued,
   type Made,
@@ -37,7 +39,7 @@ import { note } from './note.tsx';
 import * as quiet from './quiet.tsx';
 import { row } from './roomedit.tsx';
 import { both, keyOf, words } from './saidline.tsx';
-import { WORDS as SAID } from './sentence.tsx';
+import { openTray } from './tray.ts';
 
 const WORDS = {
   is: 'Edit what it is',
@@ -62,19 +64,27 @@ const WORDS = {
 };
 
 /** The words at `path`, where the definition has them, under `over`, what they are for. */
-function wordsAt(m: Made, path: Step[], label: string, over?: string) {
+export function wordsAt(m: Made, path: Step[], label: string, over?: string) {
   const { file, f, whole } = m;
   const theirs = valueAt(whole, path);
   if (theirs === undefined) return null;
   if (aimed(m, path)) opened.add(keyOf(file, path));
   const shown = (w: string) => [over && quiet.sentence([over], false), quiet.words(w)];
+  // a pattern's page changes what it asks for here, and what is made from it only reads it
+  if (told(f.at, theirs) === theirs) {
+    const [key, asks] = [keyOf(file, path), valueAt(f.doc, path) !== undefined];
+    const open = asks && opened.has(key);
+    const turn = asks ? () => openTray(open ? undefined : key) : undefined;
+    const body = open ? deep(f, path) : shown(theirs as string);
+    return <View key={label}>{quiet.line(label, open, turn, body)}</View>;
+  }
   return <View key={label}>{words({ file, f }, path, label, shown, { theirs }).line}</View>;
 }
 /** Where the page says its fields: `is` in the sentence of what it is, `words` each on a line of its own, `stops` in one of its
  * path's; and `said`, the paths its other lines open. */
 type Own = { is: string[]; words?: string[]; stops?: Record<string, string>; said?: Step[][] };
 /** What it is, `about`, then what the rest of the game does with it, and the end of the page. */
-function rest(m: Made, kind: string, is: Piece[][], own: Own, drop: ReactNode) {
+export function rest(m: Made, kind: string, is: Piece[][], own: Own, drop: ReactNode) {
   const { file, ref, whole } = m;
   const { named, leads } = naming(m);
   const about = ref ? ability(kind, ref) : { from: [] };
@@ -82,7 +92,10 @@ function rest(m: Made, kind: string, is: Piece[][], own: Own, drop: ReactNode) {
   const from = about.from.map((s) => sourceSaid(s, all));
   const go = Object.assign({}, ...from.map((s) => s.go));
   const v = valued(m);
-  const called = m.unread && whole.name === undefined ? [] : [calledSaid(whole, v, named)];
+  const called =
+    whole.name === undefined && (m.unread || !('name' in m.f.props))
+      ? []
+      : [calledSaid(whole, v, named)];
   const pieces = [...is, ...followsSaid(whole, v), ...from.map((s) => s.pieces), ...called];
   const words = own.words ?? [];
   const places = {
@@ -106,7 +119,7 @@ function rest(m: Made, kind: string, is: Piece[][], own: Own, drop: ReactNode) {
   ];
 }
 /** Its name's box over all, while it has none to read. */
-const nameless = ({ f }: Made) =>
+export const nameless = ({ f }: Made) =>
   told(f.at, f.doc.name) === '~' && <View key="name">{deep(f, ['name'])}</View>;
 
 export function actionPage(m: Made, drop: ReactNode): ReactNode[] {
@@ -146,37 +159,48 @@ export function skillPage(m: Made, drop: ReactNode): ReactNode[] {
     ...rest(m, 'skills', said, { is, words: ['requirement', 'learned'] }, drop),
   ];
 }
-export function statusPage(m: Made, drop: ReactNode): ReactNode[] {
+/** Part `key` of a path of `m`: the words told then, and when that is, `pieces`. */
+export function stopAt(
+  m: Made,
+  key: string,
+  head: string,
+  label: string,
+  pieces: Piece[],
+): quiet.Stop {
   const { file, f, whole } = m;
+  const path = ['narration', key];
+  const theirs = valueAt(whole, path);
+  if (aimed(m, path)) opened.add(keyOf(file, pieces.length ? [key] : path));
+  const read = (open: boolean) =>
+    theirs === undefined ? null : words({ file, f }, path, '', quiet.words, { theirs, open });
+  if (!pieces.length)
+    return { key, head, children: theirs === undefined ? null : words({ file, f }, path, label, quiet.words, { theirs }).line }; // prettier-ignore
+  return { key, head, children: both(saying(m, key, label, [pieces]), label, read) };
+}
+/** The path of `m`, under its title. */
+export const pathOf = (stops: quiet.Stop[]) => (
+  <View key="path" style={INSET}>
+    {quiet.path(stops)}
+  </View>
+);
+export function statusPage(m: Made, drop: ReactNode): ReactNode[] {
+  const { whole } = m;
   const v = valued(m);
   const said = statusSaid(whole, v, naming(m).named);
-  /** Part `key` of its path: the words told then, and when that is. */
-  const stop = (key: string, head: string, label: string, pieces: Piece[]): quiet.Stop => {
-    const path = ['narration', key];
-    const theirs = valueAt(whole, path);
-    if (aimed(m, path)) opened.add(keyOf(file, pieces.length ? [key] : path));
-    const read = (open: boolean) =>
-      theirs === undefined ? null : words({ file, f }, path, '', quiet.words, { theirs, open });
-    if (!pieces.length)
-      return { key, head, children: theirs === undefined ? null : words({ file, f }, path, label, quiet.words, { theirs }).line }; // prettier-ignore
-    return { key, head, children: both(saying(m, key, label, [pieces]), label, read) };
-  };
   const is = 'kind modifies per_tick resource ticks resistances blocks allows fear concealment';
   const again = m.unread || repeats(whole); // one that never does keeps those fields under Everything else
   const stops = { ...(again && { tick_every: 'tick' }), duration: 'expired' };
   const heard = ['applied', ...(again ? ['tick'] : []), 'expired'].map((k) => ['narration', k]);
   /** When, `said` of field `k`; its pattern's while that is not known. */
   const when = (k: string, said: typeof eachSaid) =>
-    m.unread && whole[k] === undefined ? [`${SAID.pattern}.`] : said(whole, v, clocked);
+    whole[k] === undefined && gap(m, k) ? [gap(m, k)!] : said(whole, v, clocked);
   return [
     nameless(m),
-    <View key="path" style={INSET}>
-      {quiet.path([
-        stop('applied', WORDS.begins, WORDS.begin, []),
-        ...(again ? [stop('tick', WORDS.while, WORDS.tick, when('tick_every', eachSaid))] : []),
-        stop('expired', WORDS.ends, WORDS.end, when('duration', lastsSaid)),
-      ])}
-    </View>,
+    pathOf([
+      stopAt(m, 'applied', WORDS.begins, WORDS.begin, []),
+      ...(again ? [stopAt(m, 'tick', WORDS.while, WORDS.tick, when('tick_every', eachSaid))] : []),
+      stopAt(m, 'expired', WORDS.ends, WORDS.end, when('duration', lastsSaid)),
+    ]),
     ...rest(
       m,
       'statuses',

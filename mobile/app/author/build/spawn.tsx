@@ -51,7 +51,7 @@ type Canon = {
 };
 const canon = () => given?.canon() as unknown as Canon | undefined;
 const keyOf = (ref: string) => ref.slice(ref.lastIndexOf('/') + 1);
-const personOf = (key: unknown) =>
+export const personOf = (key: unknown) =>
   Object.entries(canon()?.npcs ?? {}).find(([ref]) => keyOf(ref) === key);
 
 const personFile = (key: unknown) => known.files[personOf(key)?.[0] ?? ''];
@@ -74,7 +74,8 @@ function pick(
   const by = ordered(kind, keys, known.nodes, known.story, known.rooms, known.here());
   const apart = (key: string) => (also?.(key) && kind === 'item' ? 1 : 0); // a template before one standing in a room
   const said = { kind, ...by, keys: by.keys.sort((x, y) => apart(x) - apart(y)) };
-  return field(id(at, [k]), k, String(value ?? ''), said, (key, busy) => {
+  const name = ownCaption(at.kind, [k]) ?? k;
+  return field(id(at, [k]), name, String(value ?? ''), said, (key, busy) => {
     const more = also?.(key);
     if (!more?.file) return send(at, to(key), undefined, busy);
     const [file, ops] = [more.file, [{ path: [more.path], value: more.value }]];
@@ -92,9 +93,10 @@ const rooms = (home: string, ...was: string[]) => {
 };
 
 /** Spawn `doc`'s rooms: where it comes in, and the other of its two. */
-function pairOf(doc: Obj) {
-  const [a, b] = (doc.area ?? []) as string[];
+export function pairOf(doc: Obj) {
   const home = String(doc.home ?? '');
+  if (typeof doc.area === 'string') return { home, second: doc.area }; // what a pattern asks for
+  const [a, b] = Array.isArray(doc.area) ? (doc.area as string[]) : [];
   return { home, second: a === home ? b : a };
 }
 /** The write of `pair`, with the words it lacks for fleeing between them. */
