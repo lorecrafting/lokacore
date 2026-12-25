@@ -8,7 +8,8 @@ type Told = {
   graph?: { edges: { from: string; to: string; path: string }[] };
   names?: Record<string, string>;
 };
-const PLACED = new Set(['.room', '.items']); // a placement edge (story.tsx `roomOf`): an NPC's room, a room's items
+/** The edges from what starts in a room (a person, a cutscene; an item) to that room. */
+export const PLACED = new Set(['.room', '.location.room']);
 
 /** `keys` of `kind` ordered for a pick, and each key's name, with its key where another has the same: those joined to room
  * `here` (its key) first. */

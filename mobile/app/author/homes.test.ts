@@ -308,7 +308,8 @@ test('another room’s page says who starts there, and adds one there', async ()
     { from: HEN, to: HALL, path: '.room' },
     { from: at('reaction', 'a'), to: HALL, path: '.room' }, // a rule about it starts nowhere
     { from: FOX, to: at('room', 'yard'), path: '.room' },
-    { from: HALL, to: EGGS, path: '.items' },
+    { from: EGGS, to: HALL, path: '.location.room' }, // as the server sends it
+    { from: at('item', 'broom'), to: at('room', 'yard'), path: '.location.room' },
   ];
   Object.assign(known.story!, { graph: { nodes: [], edges } });
   known.story!.names![EGGS] = 'some eggs';

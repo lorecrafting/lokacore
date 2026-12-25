@@ -18,7 +18,8 @@ export function seconds(text: string, units: Units) {
     return unit ? Number(n) * unit[1] : NaN;
   });
   const sum = all.reduce((a, b) => a + b, 0);
-  return Number.isInteger(sum) ? sum : NaN;
+  const whole = Math.round(sum);
+  return Math.abs(sum - whole) < 1e-6 ? whole : NaN; // 1.1 hours come to 3960.0000000000005
 }
 /** `n` game seconds as `seconds` reads them back, the greatest units first. */
 export function spelled(n: number, units: Units) {

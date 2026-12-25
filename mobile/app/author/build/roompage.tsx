@@ -14,7 +14,7 @@ import { told } from './itempage.tsx';
 import { held, known, type Room } from './known.ts';
 import { openIn } from './one.ts';
 import * as quiet from './quiet.tsx';
-import { keyOf, nameOf } from './refs.ts';
+import { keyOf, nameOf, PLACED } from './refs.ts';
 import { addTo, refusal, row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 import { openTray, trayKey } from './tray.ts';
@@ -35,25 +35,24 @@ function read(r: Room): ReactNode {
   if (f === undefined) return last?.ref === r.ref ? last.words : undefined;
   const compiled = given?.canon()?.rooms as Record<string, { description?: string }> | undefined;
   const key = compiled?.[r.ref]?.description;
+  const its = () => key && quiet.words(plain(given!.game.text(key) ?? '')); // as the game has them
   // one that an area's one file holds is read here; its words are written there
-  if (!f) return key ? quiet.line(WORDS.words, false, undefined, quiet.words(plain(given!.game.text(key) ?? ''))) : null; // prettier-ignore
+  if (!f) return key ? quiet.line(WORDS.words, false, undefined, its()) : null;
   const box = trayKey({ file: r.file } as At, ['words'], 'said');
   const look = told(f.at, f.doc.description);
   const parent = f.doc.extends !== undefined; // what it does not write is its parent's
   const bare = (w?: string) => w === '~' || (w === undefined && !parent);
   if (['name', 'description'].some((k) => bare(told(f.at, f.doc[k])))) return known.first(r.file!);
   const open = opened.has(box);
-  const body = open ? known.first(r.file!) : look !== undefined && quiet.words(plain(look));
+  const body = open ? known.first(r.file!) : look === undefined ? its() : quiet.words(plain(look));
   return quiet.line(WORDS.words, open, () => openTray(open ? undefined : box), body);
 }
 /** Who and what starts in `r`, by name, each a way to its page; people first. */
 export function startsHere(r: Room): string[] {
   const edges = known.story?.graph?.edges ?? [];
-  const people = edges.flatMap((e) =>
-    e.path === '.room' && e.to === r.ref && /:npc\//.test(e.from) ? [e.from] : [],
-  );
-  const things = edges.flatMap((e) => (e.path === '.items' && e.from === r.ref ? [e.to] : []));
-  return [...new Set([...people, ...things])];
+  const its = (kind: string) =>
+    edges.flatMap((e) => (PLACED.has(e.path) && e.to === r.ref && e.from.includes(kind) ? [e.from] : [])); // prettier-ignore
+  return [...new Set([...its(':npc/'), ...its(':item/')])];
 }
 const link = (ref: string): quiet.Value => {
   const leads = () => known.open(`${/:(\w+)\//.exec(ref)![1]}:${keyOf(ref)}`);

@@ -154,7 +154,8 @@ test('the rest come before the mechanics; a map keeps its keys in order; a root 
 });
 
 // Breaks (audit F4.1): a room's page and a person's page opening on a summary or its parts, their name and description
-// only behind Fields; a room with no name yet not offered one to write; or a person extending another
+// only behind Fields; a room with no name or words yet not offered them to write; one extending another
+// drawn with a pencil and no words; or a person extending another
 // shown an empty description it inherits.
 test('the Room and Person sheets show Name and Description first, written as the Fields sheet writes them', async () => {
   for (let i = 0; i < 2; i++) {
@@ -175,6 +176,20 @@ test('the Room and Person sheets show Name and Description first, written as the
   files.set('rooms/hut.json', unnamed);
   (reread(), await settle(), hut(), await settle());
   assert.deepEqual(fields(hut, 'rooms/hut.json'), ['name', 'description'], 'no name: one to write');
+  const as = async (doc: object) => {
+    files.set('rooms/hut.json', doc);
+    (reread(), await settle(), hut(), await settle());
+    return [
+      fields(hut, 'rooms/hut.json').length,
+      hut().map(words).includes('A cot like the rest.'),
+    ];
+  };
+  const { give } = await import('./build/given.ts');
+  const game = { text: (k: string) => (k === 'cot.words' ? 'A cot like the rest.' : undefined) };
+  give({ canon: () => ({ rooms: { hut: { description: 'cot.words' } } }), game } as never);
+  assert.deepEqual(await as({ exits: {}, extends: 'cot' }), [0, true], 'its parent’s words, read');
+  assert.deepEqual(await as({ ...unnamed, name: { prose: 'Hut' }, description: '~' }), [2, false]);
+  give(undefined as never);
   opened.add('tray npcs/wren.json:["words"] said'); // its pencil pressed
   assert.deepEqual(
     fields(() => sheets.npc.body('wren'), 'npcs/wren.json'),

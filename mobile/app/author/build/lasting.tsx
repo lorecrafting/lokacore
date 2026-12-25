@@ -44,17 +44,18 @@ export function lengthAt(at: At, path: Step[], s: Shape, value: unknown) {
   const box = `${key}${at.spot ?? ''}`;
   const shown = typeof value === 'number' ? spelled(value, units()) : '';
   const draft = drafts.get(key);
-  const write = () => {
+  const none = (t?: string) => t === undefined || (value === undefined && !t.trim()); // an optional one may be left empty
+  const write = (): unknown => {
     const t = drafts.get(key);
-    const n = t === undefined ? value : seconds(t, units());
-    if (t !== undefined && !t.trim()) drafts.delete(key); // emptied: it shows its own again
+    const n = none(t) ? value : seconds(t!, units());
     if (Number.isNaN(n)) return known.redraw();
     drafts.delete(key);
-    if (n !== value) void set(at, path, n, BUSY)?.then((ok) => (ok ? wrote(key) : keep(key, t!)));
+    if (n === value) return t === undefined || known.redraw(); // what it said of the last try goes
+    void set(at, path, n, BUSY)?.then((ok) => (ok ? wrote(key) : keep(key, t!)));
   };
   const by = rate();
   const real = by && by !== 1 && typeof value === 'number' && value > 0 && !isMoment(name);
-  const bad = !!draft?.trim() && Number.isNaN(seconds(draft, units()));
+  const bad = !none(draft) && Number.isNaN(seconds(draft!, units()));
   return [
     <TextInput
       key={`${key} ${still(box, shown)}`}

@@ -11,8 +11,8 @@ const SHORT: Units = [['day', 20000], ['hour', 1000], ['minute', 60], ['second',
 test('a length is typed in words, by the calendar’s own day and hour', () => {
   const read = (t: string, by = DAY) => seconds(t, by);
   assert.deepEqual(
-    ['2 days', '3h', '3 hrs', '90 minutes', '1 hour 30 min', '1 day, 2 hours and 5 seconds', '1.5 hours', ' 45 ', '0'].map((t) => read(t)), // prettier-ignore
-    [172800, 10800, 10800, 5400, 5400, 93605, 5400, 45, 0],
+    ['2 days', '3h', '3 hrs', '90 minutes', '1 hour 30 min', '1 day, 2 hours and 5 seconds', '1.5 hours', '1.1 hours', '2.2 days', ' 45 ', '0'].map((t) => read(t)), // prettier-ignore
+    [172800, 10800, 10800, 5400, 5400, 93605, 5400, 3960, 190080, 45, 0],
   );
   assert.deepEqual([read('2 days', SHORT), read('3 hours', SHORT)], [40000, 3000]);
   for (const t of ['', 'soon', '2 fortnights', '3 hours or so', '-5', '0.5 seconds', 'h'])

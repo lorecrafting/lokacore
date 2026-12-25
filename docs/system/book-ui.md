@@ -1372,7 +1372,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     press on the selected row shuts and deselects it, and a press on an open row that is not
     selected only selects it. A definition row is selected without opening. Only the selected row
     shows its acts, in rows of their own under it. A definition offers `Go there` (the room a
-    placement edge, `.room` or `.items`, joins it to; none, no Go there), `Edit` (a room's, person's
+    placement edge, `.room` or an item's `.location.room`, joins it to; none, no Go there), `Edit` (a room's, person's
     or item's own sheet, else its file's generic sheet), `File` (only beside a room's, person's or
     item's own sheet: its file's generic sheet), `Trace` (a fact's
     setters, then its readers, each naming a definition opening its sheet), `Consequences` and,

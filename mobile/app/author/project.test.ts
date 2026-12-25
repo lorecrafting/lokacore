@@ -212,6 +212,11 @@ const hits = (...found: [string, string][]) => ({
 // not found, or without whose they are; a thing's page not opened, or another's; a text no thing owns opening its file at
 // no line; its own name listed again as words, an unwritten line at all; the groups still under the results.
 test('one search finds a thing by its name, its key or its words', async () => {
+  const lamp = world({ [R('item', 'lamp')]: 'items/lamp.json' });
+  lamp.graph.edges.push({ ...at('', 'loft'), from: R('item', 'lamp'), path: '.location.room' });
+  const lit = await panel(lamp);
+  await lit.type('lamp');
+  assert.equal(lit.labels()[1], 'lampItem · The Loft');
   const found = hits(
     ['text.json:4', '"npc.nell.greeting": "Mind the oven, it is hot.",'],
     ['text.json:5', '"sign.door": "The oven is shut.",'],
