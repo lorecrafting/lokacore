@@ -48,3 +48,19 @@
 Not checked: a real browser or a touch screen; the count "6, not 11" on the showcase's quest; a reload between press and release (by reading, the words stay as a draft but are not sent, where the base had sent them).
 
 Verdict: **CHANGES REQUIRED**, for B1.
+
+## Re-check at `6a49a0fdf4d53d97feb891b1d0470e0ecd9acae9`
+
+Only `3b4cafea2..6a49a0fdf`. CI at that commit when read: `graph-diff` succeeded, `ci` and `book-e2e` still running.
+
+- **B1 closed.** `shut` runs `settled()` before it closes. Each way in the table that lost the words now sends them once and leaves no draft, whether the sheet opens on the click or while the press is held. With the save refused, the words are sent and stay as a draft; the box shuts where a sheet opens, as `docs/system/book-ui.md` "One press" now says.
+- **S1 closed** for a page opened from the Book: the focus returns by the way back and by `room:<here>`. What is left is N5.
+- **S2, S3, N1, N2 closed.** The main button alone counts and `contextmenu` ends a press; the test sends a control's own `blur`; a name two things share leads nowhere; an unwritten answer falls back to the point's name.
+- **N3 closed** by `loka-pk5u6`. **N4 closed**: the PR body is corrected and says `/code-review` was not run.
+- **N5 (nit, new)** `mobile/app/author/build/Build.tsx:140` with `build/focus.ts:14`: `Add` opened from the strip, a page opened from a link inside `Add`, Back, then `Close`: the focus goes nowhere, where `3b4cafea2` gave it back to the strip. `bare()` now counts a tool, so `show` remembers the link inside it, which goes with the tool, and a tool has no tab to fall back on. The playtest and `room:<here>` from such a page are alike. `refocus` also asks whether the opener is still there before the redraw can have removed it, so a row of `Project` may fail the same way (older than this change; run with stubs, not seen in a browser). Asking inside its timer, with a fallback for a tool, would mend all of these. No words are at risk; a ticket is enough.
+
+Nine breaks planted one at a time, each caught by the focused tests: no `settled()`, `settled()` after the close, `bare()` as before, no focus from `room:<here>`, any button counted, no `contextmenu`, the `blur` guard gone, a shared name leading to the last, an unwritten answer quoted. Focused tests pass: press 3, wide 8, questsaid 5, quest 25, here 21, cutscene 16, sheets 2, field 15, build 13.
+
+Not checked: a real browser or a touch screen.
+
+Verdict: **APPROVE WITH NOTES**, the merge waiting for green CI.
