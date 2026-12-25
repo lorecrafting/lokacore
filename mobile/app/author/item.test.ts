@@ -197,10 +197,10 @@ test('an item reads as what it is; the pencil makes each value one to change, on
   assert.ok(child.said().includes('5 at most. It weighs 40 g.'), child.said());
   assert.ok(child.labels().includes('5') && !child.labels().includes('40'), child.labels().join());
   assert.ok(!child.labels().includes('＋ Add to it'));
-  const pens = (there: boolean) =>
-    nodes(pageOf('item', 'pie', there)).filter((n) => n.props?.accessibilityLabel === 'Edit the words'); // prettier-ignore
+  const pens = (on: 'room' | 'its own') =>
+    nodes(pageOf('item', 'pie', on)).filter((n) => n.props?.accessibilityLabel === 'Edit the words'); // prettier-ignore
   assert.deepEqual(
-    [pens(false).length, pens(true).length],
+    [pens('room').length, pens('its own').length],
     [1, 0],
     "the game's page says its words",
   );

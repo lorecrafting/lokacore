@@ -56,6 +56,7 @@ function side(r: MapRoom, dir: string, look: ViewStyle = {}) {
       key={dir}
       accessibilityRole="button"
       accessibilityLabel={e ? WORDS.leads(dir, nameOf(e.to), mark) : WORDS.empty(dir)}
+      aria-expanded={on}
       accessibilityState={{ expanded: on }}
       onPress={() => press(id)}
       style={{ ...CONTROL, ...look }}

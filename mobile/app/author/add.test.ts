@@ -2,6 +2,7 @@
 // write over the builder's api and opens which sheet. Each row reuses a path roomedit.test.ts,
 // contents.test and talk.test pin; this pins only that Add reaches them for the right room and person.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
@@ -20,6 +21,9 @@ const room = (key: string, exits: { dir: string; to: string }[]) => ({
   title: key,
   exits,
 });
+const defs = JSON.parse(
+  readFileSync(new URL('../../../schemas/source/defs.schema.json', import.meta.url), 'utf8'),
+).$defs;
 const settle = () => new Promise((r) => setTimeout(r));
 const posts: [string, any][] = [];
 const opens: string[] = [];
@@ -46,8 +50,9 @@ async function api(path: string, sent?: { kind?: string; name?: string }): Promi
       },
     ];
   if (path === '/templates' || path.startsWith('/users?')) return [200, []];
+  if (path === '/schema/npcs') return [200, { $defs: defs, $ref: '#/$defs/source.npcs' }];
   return /(npcs|items|dialogues)\/|cartridge/.test(decodeURIComponent(path))
-    ? [200, { bytes: JSON.stringify(hen), sha256: 'S' }]
+    ? [200, { bytes: JSON.stringify(hen), sha256: 'S', kind: 'npcs' }]
     : [404, null];
 }
 const reread = () =>
@@ -121,16 +126,17 @@ test('Cutscene and Rule make their kind; More… asks Build for Contents', async
   assert.equal(mores, 1);
 });
 
-// Breaks (audit F8.1): a person's page's Add shop missing; making a second shop over the one there; making
+// Breaks (audit F8.1): Shop missing from what a person's page adds; making a second shop over the one there; making
 // one on a person whose parent may hold it (that one opens at Add…); or opening its Fields, not their page.
-test("Add shop on a person's page makes one, or opens the one there; one that extends opens at Add…", async () => {
+test("Shop on a person's page makes one, or opens the one there; one that extends opens at Add…", async () => {
   const at = (path: string[]) => id({ file: 'npcs/hen.json' } as never, path);
   const press = async (doc: object) => {
     hen = doc;
     reread();
     for (let i = 0; i < 3; i++) (sheets.npc.body('hen'), await settle());
     [opened.delete(at(['+'])), (opens.length = 0), (posts.length = 0)];
-    button(sheets.npc.body('hen'), '＋ Add shop')!.props.onPress();
+    opened.add('npcs/hen.json adds');
+    button(sheets.npc.body('hen'), 'Shop')!.props.onPress();
     for (let i = 0; i < 20; i++) await settle();
     return [opens.join(), opened.has(at(['+'])), posts.length > 0];
   };

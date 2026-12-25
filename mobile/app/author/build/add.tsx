@@ -10,7 +10,7 @@ import { find, held, known } from './known.ts';
 import { addTo, grows, inRow, refusal, row } from './roomedit.tsx';
 import { made } from './contents.tsx';
 import { shop } from './person.tsx';
-import { talk } from './thing.tsx';
+import { talk } from './person.tsx';
 import { act, greyed, sheets } from './sheet.tsx';
 
 // Builder words (agent-written, docs/design/builder-words.md).

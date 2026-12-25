@@ -64,16 +64,20 @@ const spawned = (kind?: string, key?: string) => {
     : undefined;
 };
 let entities: { id: string; name: string; room_line?: string }[] = []; // who the page shows
-let own: string[]; // the fields a file writes itself
 const settle = () => new Promise((r) => setTimeout(r, 5));
 const buttons = (tree: unknown) =>
   nodes(tree).filter((n) => n.props?.accessibilityRole === 'button');
 const named = (tree: unknown, label: string) =>
   buttons(tree).find((n) => (n.props.accessibilityLabel ?? words(n)) === label);
+/** The page of `it` with its source and schema read. */
+const drawn = async (it: string) => {
+  const [kind, key] = it.split(':') as ['npc', string];
+  for (let i = 0; i < 4; i++) (sheets[kind].body(key), await settle());
+};
 const pencil = (...ids: string[]) =>
   buttons(beside(ids))[0]?.props.onPress({ stopPropagation() {} });
 const press = async (label: string) => {
-  named(under(), label)!.props.onPress();
+  named(under(), label)!.props.onPress({ stopPropagation() {} });
   await settle();
 };
 const ROOM = ['Add rule', 'Add action', 'About this room']; // what else Behind this page holds (homes.test.ts)
@@ -89,7 +93,7 @@ beforeEach(() => {
   opened.clear();
   opened.add('behind hall');
   [posts, opens, refuse, read] = [[], [], false, new Set(['npcs/hen.json', 'items/cup.json'])];
-  [source, own] = ['{"room":"hall"}', ['name', 'description']];
+  source = '{"room":"hall"}';
   give({
     game: {
       view: () => ({ view: { entities, actions: [], place: { description: {} } } }) as never,
@@ -106,9 +110,9 @@ beforeEach(() => {
   });
   const api = async (path: string, sent?: any): Promise<[number, any]> => {
     if (path === '/templates') return [200, known.held];
-    if (path === '/schema/items') return [200, { $defs: defs, $ref: '#/$defs/source.items' }];
-    if (path.startsWith('/schema/')) return [200, { $defs: {} }]; // no field of its own: no Add (person.test.ts)
-    const kind = path.includes('items') ? 'items' : undefined;
+    const kind = /items|npcs/.exec(path)?.[0];
+    if (path.startsWith('/schema/'))
+      return [200, kind ? { $defs: defs, $ref: `#/$defs/source.${kind}` } : { $defs: {} }];
     if (!sent) return [200, { bytes: source, sha256: 'S', kind }];
     posts.push([path, sent]);
     if (refuse) return [422, 'no'];
@@ -126,11 +130,9 @@ beforeEach(() => {
     api,
     open: (id: string) => opens.push(id),
     here: () => 'hall',
-    first: (file: string, fields = own) =>
-      read.has(file)
-        ? fields.filter((f) => own.includes(f)).map((f) => `the ${f} of ${file}`)
-        : undefined,
-    story: { names: { [HEN]: 'Old Hen' } },
+    first: (file: string, fields = ['name', 'description']) =>
+      read.has(file) ? fields.map((f) => `the ${f} of ${file}`) : undefined,
+    story: { names: { [HEN]: 'Old Hen' }, graph: { nodes: [], edges: [] } },
     rooms: [HALL],
     nodes: [
       { kind: 'npc', ref: HEN },
@@ -144,16 +146,16 @@ beforeEach(() => {
 
 // Breaks: two things open at once (a person over an open exit, an item over a person), the open one not
 // kept for the reload a compile brings, a second press not shutting it, or an exit's acts drawn for a person.
-test('a pencil opens its person or item in place, one at a time with the exits', () => {
+test('a pencil opens its person or item in place, one at a time with the exits', async () => {
+  for (const it of ['npc:hen', 'item:cup']) await drawn(it);
   kept.set(OPEN, 'hall:north');
   assert.ok(named(ways('map', 'hall'), 'Remove'), 'the exit is open');
   pencil('e1');
   assert.equal(kept.get(OPEN), 'hall:npc:hen');
   assert.ok(!named(ways('map', 'hall'), 'Remove') && !named(ways('map', 'hall'), 'Add exit'));
-  assert.ok(JSON.stringify(nodes(under())).includes('the name of npcs/hen.json'));
+  assert.match(words(under()), /They start in The Hall\./);
   pencil('e2');
-  const text = JSON.stringify(nodes(under()));
-  assert.ok(text.includes('cup') && !text.includes('npcs/hen.json'));
+  assert.match(words(under()), /^cup(?!.*They start)/s);
   buttons(ways('map', 'hall'))[0].props.onPress();
   assert.deepEqual(labels(), ['Add a person or item'], 'the exit shut the item');
   pencil('e1');
@@ -188,34 +190,33 @@ test('only what the story defines has a pencil', () => {
   );
 });
 
-// Breaks: a part she lacks given a line, a line's count or place wrong, a line opening another thing's page
-// or the page at another part, or Add… opening it with a part's fields between it and the page's Adds.
-test('each part she has is a line that opens her own page there; Add… is last', async () => {
+// Breaks: a count of what she keeps elsewhere wrong, or its press not opening that part, there and on her own page, or not
+// shutting it again; something to add that she has, or a line saying what she has not.
+test('her sentence leads to what is kept elsewhere; Add to it has what she lacks', async () => {
+  source = '{"room":"hall","shop":{"offers":[{},{}]}}';
+  await drawn('npc:hen');
   pencil('e1');
-  assert.deepEqual(labels(), [
-    'Placement: The Hall',
-    'Conversations: 1',
-    'Shop: 2 items',
-    'Add…',
-    'Close',
-    'Add a person or item',
-  ]);
-  sheets.npc.body('hen'); // reads its source
-  await settle();
-  const open = () =>
-    buttons(sheets.npc.body('hen'))
-      .filter((n) => n.props.accessibilityState?.expanded)
-      .map(words)
-      .filter((w) => w !== 'Close'); // her one conversation stands open in its part
-  for (const part of ['Shop: 2 items', 'Conversations: 1', 'Placement: The Hall']) {
-    await press(part);
-    assert.deepEqual(open(), [part]);
+  assert.match(
+    words(under()),
+    /They start in The Hall\. They have 1 conversation and 2 things to sell\./,
+  );
+  assert.deepEqual(labels(), ['✎', 'Close', 'Add a person or item'], 'at rest');
+  await press('Edit who they are');
+  const open = (tree: unknown) =>
+    buttons(tree)
+      .filter((n) => n.props.accessibilityState?.expanded && /^[A-Z]\w+: /.test(words(n)))
+      .map(words);
+  for (const [said, part] of [
+    ['2 things to sell', 'Shop: 2 items'],
+    ['1 conversation', 'Conversations: 1'],
+  ]) {
+    await press(said!);
+    assert.deepEqual([open(under()), open(sheets.npc.body('hen'))], [[part], [part]]);
   }
-  await press('Add…');
-  assert.deepEqual(open(), []);
-  assert.deepEqual(new Set(opens), new Set(['npc:hen']));
-  assert.ok(named(sheets.npc.body('hen'), '＋ Add conversation'));
-  assert.ok(!named(sheets.npc.body('hen'), '＋ Add shop'), 'she has one');
+  await press('1 conversation');
+  assert.deepEqual(open(under()), []);
+  await press('＋ Add to it');
+  assert.ok(labels().includes('Conversation') && !labels().includes('Shop'), labels().join());
 });
 
 // Breaks: an item opened in the room drawn as rows, or without its name where the page does not say it, or no way to shut it.
@@ -234,13 +235,13 @@ test('an item open in the room is its own page, there', async () => {
 // Breaks: a write on the game's own page of an item reloading onto the room; a start over opening on the item; a reload
 // after Leave going back to it; an unlisted thing's page drawn as an item's; or a person's page with no way to
 // their parts.
-test("the game's own page of an item says what it is, and a reload comes back to it once", () => {
+test("the game's own page of an item says what it is, and a reload comes back to it once", async () => {
   assert.ok(nodes(onItsPage('e2')).length);
   assert.equal(goBack(true), 'e2');
   assert.equal(goBack(true), undefined);
   assert.equal(nodes(onItsPage('e9')).length, 0);
-  const parts = buttons(onItsPage('e1')).map(words);
-  assert.ok(parts[0]!.startsWith('Placement') && parts.at(-1) === 'Add…', String(parts));
+  await drawn('npc:hen');
+  assert.ok(named(onItsPage('e1'), 'Edit who they are'));
   assert.equal(wasOn(), 'e1', 'a write on her page comes back to it');
   onItsPage('e2');
   under();
@@ -387,23 +388,16 @@ test("the Add sheet's Conversation is for the person open in place", async () =>
   });
 });
 
-// Breaks: a block with only a look to write, or none, not saying whose it is; or her name said twice.
-test('a name her file leaves to its parent is said over her words', () => {
-  pencil('e1');
-  const said = () => nodes(under()).filter((n) => words(n) === 'Old Hen').length > 0;
-  assert.ok(!said(), 'her own is a field');
-  own = ['description'];
-  assert.ok(said());
-});
-
 // Breaks: a parent's room read as none on her own page, or offered for removal there, where her file has none.
 test('a room only her parent gives is where she starts, not hers to remove', async () => {
   source = '{"extends":"fowl"}';
   known.files = { ...known.files }; // a new /story: her source is read again
-  sheets.npc.body('hen');
-  await settle();
+  await drawn('npc:hen');
+  pencil('e1');
+  await press('Edit who they are');
+  await press('The Hall');
   const body = () => sheets.npc.body('hen');
-  assert.ok(named(body(), 'Placement: The Hall'));
+  assert.match(words(body()), /They start in The Hall\./);
   assert.ok(!named(body(), 'Remove placement'));
   source = '{"extends":"fowl","room":"hall"}';
   known.files = { ...known.files };
@@ -468,7 +462,9 @@ test('a conversation opens the file that holds it', async () => {
   pencil('e1');
   sheets.npc.body('hen');
   await settle();
-  await press('Conversations: 1');
+  await drawn('npc:hen');
+  await press('Edit who they are');
+  await press('1 conversation');
   named(sheets.npc.body('hen'), 'Fields')!.props.onPress(); // her one conversation stands open
   assert.equal(opens.at(-1), 'def:areas/yard.json');
   // Breaks: her conversation shut for good, or by another person's shut one

@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
+import { LABEL } from '../book/labels.ts';
 import { book, chipped, file, LONG, search, sheet, undo, until } from './builder.ts';
 
 /** A room's own page: About this room open, down to what uses it. */
@@ -213,33 +214,33 @@ test("a long sheet's last control can be scrolled to and pressed", LONG, async (
   await p.close();
 });
 
-// Breaks (loka-hcnlh.184.4): a person's own page opening at its top with the part pressed below the fold, at a
-// first opening or a second (its files read already), or the page behind it scrolled with it; or a name
-// written there still the old one at the head of the page, as words alone bring no reload.
+// Breaks (loka-mgcff.3): what a press opens on a person's page left below the fold, or the thing pressed scrolled out of
+// sight; the page moved by a reload; or a name written on their sheet still the old one at the head of the page, as words
+// alone bring no reload.
 test(
-  'a part pressed on the page is in view on its own page; both show a name written',
+  'what a press opens on a phone is in view, with what was pressed; both show a name written',
   LONG,
   async () => {
     const p = await book(390);
-    await p.setViewportSize({ width: 390, height: 560 }); // the part is under its foot
-    await p.getByRole('button', { name: 'Hob, open' }).click(); // the game's own page of him, his parts at its end
-    const place = { name: 'Variants: 1' };
-    const line = p.getByTestId('loka-here').getByRole('button', place);
+    await p.setViewportSize({ width: 390, height: 560 }); // what opens is under its foot
+    await p.getByRole('button', { name: 'Hob, open' }).click(); // the game's own page of him
+    const here = p.getByTestId('loka-here');
+    const at = async (name: string) =>
+      (await here.getByRole('button', { name }).first().boundingBox())!;
+    const foot = (await p.getByRole('button', { name: LABEL.leave }).boundingBox())!.y;
+    await here.getByRole('button', { name: 'Edit who they are' }).click();
+    const rest = await at('Everything else');
+    await here.getByRole('button', { name: 'Everything else' }).click();
+    const end = here.getByRole('button', { name: /^Delete / });
+    await end.waitFor();
+    await p.waitForTimeout(300); // its size is told after it is drawn. mutate-skip: timing
+    const [last, pressed] = [(await end.boundingBox())!, await at('Everything else')];
+    assert.ok(last.y + last.height <= foot, `its end at ${last.y}, over ${foot}`);
+    assert.ok(pressed.y > 44 && pressed.y < rest.y, `pressed at ${pressed.y}, was ${rest.y}`);
     const name = 'Hob, the innkeeper';
     const says = (k: string) => file('text.json')['npc.hob.short'] === k;
-    for (let i = 0; i < 2; i++) {
-      await line.scrollIntoViewIfNeeded();
-      const was = await line.boundingBox();
-      await line.click();
-      const part = sheet(p).getByRole('button', place);
-      await part.waitFor();
-      await p.waitForTimeout(500); // the slide in. mutate-skip: timing
-      const [at, frame] = [(await part.boundingBox())!, (await sheet(p).boundingBox())!];
-      assert.ok(at.y >= frame.y && at.y + at.height <= frame.y + frame.height, `${i}: in view`);
-      assert.deepEqual(await line.boundingBox(), was, `${i}: the page stands`);
-      await sheet(p).getByRole('button', { name: 'Back to Page' }).click();
-    }
-    await line.click();
+    await search(p, 'hob', /innkeeper/);
+    await sheet(p).getByRole('button', { name: 'Edit the words' }).click();
     const field = sheet(p).getByRole('textbox', { name: 'name' });
     assert.equal(await field.inputValue(), name);
     await chipped(p, async () => {

@@ -1,4 +1,4 @@
-// size: allow 543, the answers, the lines and the words of a conversation share one mocked /source and /change harness
+// size: allow 545, the answers, the lines and the words of a conversation share one mocked /source and /change harness
 // The Dialogue sheet (author/build/choices.tsx, generic.tsx's gate; slice 5.1a) and the Person
 // sheet's Add dialogue (thing.tsx): each gesture's posts on a fake builder api, literal values.
 import assert from 'node:assert/strict';
@@ -227,6 +227,11 @@ test('an answer goes to the line picked, and back to none', async () => {
   );
 });
 
+/** The smith's Conversation, among what may be added to him. */
+const smith = () => (
+  opened.add('npcs/smith.json adds'),
+  nodes(sheets.npc.body('smith')).find((x) => x.key === 'dialogue smith')
+);
 // Breaks: Add dialogue posting another kind or name, the npc or its role written as anything but
 // the person's key (the starter's roles name another npc, so it would not compile) or to a file
 // other than /new's, the two writes not one Undo step, or the new sheet not opened; its name
@@ -235,10 +240,9 @@ test('Add dialogue posts /new dialogues dialogue_2 past dialogue_1, sets its npc
   posts.length = 0;
   const was = known.nodes;
   known.nodes = [...was, { kind: 'dialogue', ref: 'c:dialogue/dialogue_1' }] as any;
-  sheets.npc.body('smith');
+  smith();
   await settle();
-  const b = nodes(sheets.npc.body('smith')).find((x) => x.key === 'dialogue smith');
-  b.props.onPress();
+  smith().props.onPress();
   await settle();
   known.nodes = was;
   assert.deepEqual(posts.splice(0), [
@@ -524,9 +528,7 @@ test('a choice with no then says whether it ends the conversation or goes back',
 // Add did not (the world had them already).
 test('Add dialogue says when it turned conversations on', async () => {
   const add = async () => {
-    nodes(sheets.npc.body('smith'))
-      .find((x) => x.key === 'dialogue smith')
-      .props.onPress();
+    smith().props.onPress();
     await settle();
     const file = `dialogues/${posts.findLast((p) => p.route === 'new')!.sent.name}.json`;
     sheets.def.body(file); // the first draw reads the file

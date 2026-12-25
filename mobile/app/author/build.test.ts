@@ -590,7 +590,7 @@ test("Add here's sheet is kept before its first write, for the reload; a refusal
 // write's compile can bring first shows the person's page without it; or a refused /new closing that page.
 test('a new conversation stands open on the page before its first write, for the reload', async () => {
   const { install, open } = await import('./build/Build.tsx');
-  const { talk } = await import('./build/thing.tsx');
+  const { talk } = await import('./build/person.tsx');
   const { opened } = await import('./build/formwrite.ts');
   const s = store();
   keep(s, { on: true });

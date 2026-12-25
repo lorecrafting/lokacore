@@ -160,7 +160,7 @@ const lands = async (press: () => Promise<void>, there: () => boolean, what: str
 const act = (name: string) => sheet(p).getByRole('button', { name, exact: true }).first();
 const line = (n: number) => yard(`dialogues/dialogue_${n}.json`);
 // Breaks: the page's Add not making the person, or not leaving it open in place over the reload its
-// compile brings; its Add… not opening its own page; ＋ Add conversation or Add answer not writing.
+// compile brings; its Conversation not opening its own page; that or Add answer not writing.
 // Slice 6's gate, with the quest start below: any of a talk's lines or conditions needing another page, a new line not
 // standing open after its write, or a world without the modules they need refusing them.
 test('a person with a talk of three lines and two conditions is added', CASE, async () => {
@@ -171,9 +171,10 @@ test('a person with a talk of three lines and two conditions is added', CASE, as
     () => has('npcs/npc_1.json'),
     'the person',
   );
-  await p.getByTestId('loka-open').getByRole('button', { name: 'Add…', exact: true }).click();
+  for (const name of ['Edit who they are', '＋ Add to it'])
+    await p.getByTestId('loka-open').getByRole('button', { name, exact: true }).click();
   await lands(
-    () => button('＋ Add conversation').click(),
+    () => button('Conversation').click(),
     () => has(talk) && yard(talk).npc === 'npc_1', // the second of its two writes
     'the conversation, spoken by the person',
   );
@@ -288,8 +289,8 @@ test('an answer starts a quest', CASE, async () => {
     'the quest',
   );
   await find('npc_1');
-  await act('Placement: start').click(); // whichever part stood open
-  await act('Conversations: 1').click();
+  if (!(await act('More…').count()))
+    for (const name of ['Edit who they are', '1 conversation']) await act(name).click();
   await act('More…').click();
   await act('Starts a quest').click(); // its field, with the quests to pick
   await lands(
@@ -304,8 +305,10 @@ test('an answer starts a quest', CASE, async () => {
 // Trade not selling it for that price.
 test('a shop is made with an offer and bought from in play', CASE, async () => {
   await find('npc_1');
+  if (!(await act('＋ Add to it').count())) await act('Edit who they are').click();
+  await act('＋ Add to it').click();
   await wrote(
-    () => sheet(p).getByRole('button', { name: 'Add shop' }).click(),
+    () => act('Shop').click(),
     () => !!yard('npcs/npc_1.json').shop,
     'the shop',
   );

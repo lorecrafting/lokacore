@@ -552,6 +552,7 @@ test('the walkthrough tells it in order and marks where the playtest is', async 
 // Breaks: a quest found nowhere on the person or room that offers it or in the conversation that ends it, or on another room.
 test('whoever offers it and the conversation that ends it lead to it', async () => {
   side = 'npc:hob:Quests offered';
+  opened.add('areas/keep/npcs/hob.json rest');
   sheets.npc.body('hob');
   await settle();
   sheets.npc.body('hob');

@@ -1,4 +1,3 @@
-// size: allow 310, a person's parts end their own page here until the quiet page of people (loka-mgcff.3)
 // People and things open in place (docs/system/book-ui.md, The quiet page): the pencil beside each sentence that names some,
 // and under it what the room says of each and, of the one that is open, its name, its look and a line for each part. Under
 // the list, one line for the rest (behind.tsx). One stands open (one.ts).
@@ -10,6 +9,7 @@ import { cap, things } from '../../book/model.ts';
 import { given, hasLines, madeOf, roomLine, said } from './given.ts';
 import { BUSY, opened as opened$ } from './formwrite.ts';
 import { ownLine } from './field.tsx';
+import { GROWS } from './arrive.ts';
 import { behind } from './behind.tsx';
 import { openIn, opened, opens, turn } from './one.ts';
 import { nameOf } from './refs.ts';
@@ -18,17 +18,7 @@ import { find, held, known } from './known.ts';
 import { pen } from './room.tsx';
 import { addTo, ed, refusal, row, run, type Template } from './roomedit.tsx';
 import { act, rare } from './sheet.tsx';
-import {
-  compiledOf,
-  editing,
-  fileAt,
-  inBundle,
-  named,
-  partLines,
-  ownPage,
-  pageOf,
-  type Kind,
-} from './thing.tsx';
+import { compiledOf, editing, fileAt, inBundle, named, pageOf, type Kind } from './thing.tsx';
 
 const WORDS = {
   add: 'Add a person or item',
@@ -38,7 +28,6 @@ const WORDS = {
   line: 'Add a line for this room',
   npcs: 'Person',
   items: 'Item',
-  more: 'Add…',
   close: 'Close',
   notYet: (key: string) => `${key} is not in the game yet: see Checks.`,
 };
@@ -124,27 +113,15 @@ function thing(kind: Kind, key: string, there: boolean) {
       {named(kind, key)}
     </Text>
   );
-  if (kind === 'item' && file && !bundle)
+  if (file && !bundle)
     return block(!known.first(file), [!there && name, pageOf(kind, key), !there && shut()]);
-  const words = file && known.first(file, undefined, 'page');
-  return block(!words && !bundle, [
+  return block(false, [
     refusal(),
-    // a name its file does not write (its parent's, or an area bundle holds it): only said
-    !(file && known.first(file, ['name'])?.length) && name,
-    <View key="words">{words}</View>,
+    name,
     <View key="parts" style={row}>
-      {partsOf(kind, key)}
-      {shut()}
+      {[bundle, shut()]}
     </View>,
   ]);
-}
-/** A line for each part of it, and its Add…, each opening its own page there. */
-function partsOf(kind: Kind, key: string): ReactNode[] {
-  const open = (part: string) => () => ownPage(`${kind}:${key}`, part);
-  const bundle = inBundle(kind, key);
-  if (bundle) return [bundle];
-  const lines = partLines(kind, key).map((p) => act(p.line, open(p.id), undefined, p.id));
-  return [...lines, act(WORDS.more, open(''), undefined, 'more')];
 }
 
 /** `t`'s name, with its key only beside another here of the same name. */
@@ -287,16 +264,13 @@ export function goBack(on: boolean) {
   loaded = false;
   return first && on ? wasOn() : undefined;
 }
-/** At the end of the game's own page of `id`: what an item is, and the rest of its page in Build; a line for each part of a
- * person. The words are the page's own, written where they stand (field.tsx). */
+/** At the end of the game's own page of `id`: what it is, and the rest of its page in Build. The words are the page's own, written where they stand (field.tsx). */
 export function onItsPage(id: string): ReactNode {
   const it = madeFrom(id);
   const [kind, key] = it?.split(':') ?? [];
   globalThis.sessionStorage?.setItem(ON, it ?? '');
   if (kind !== 'item' && kind !== 'npc') return false;
-  const all =
-    kind === 'item' ? pageOf(kind, key!, true) : <View style={row}>{partsOf(kind, key!)}</View>;
-  return <View {...HERE}>{all}</View>;
+  return <View {...HERE}>{pageOf(kind, key!, 'its own')}</View>;
 }
 /** The name's key when `shown` titles the game's own page of a person or an item: it is written there. */
 export function itsTitle(shown: string) {
@@ -306,4 +280,4 @@ export function itsTitle(shown: string) {
     .map((t) => t.name);
   return new Set(keys).size === 1 ? keys[0] : undefined;
 }
-const HERE = { testID: 'loka-here', style: { marginHorizontal: -space.md } }; // mutate-skip: layout
+const HERE = { testID: 'loka-here', ...GROWS, style: { marginHorizontal: -space.md } }; // mutate-skip: layout

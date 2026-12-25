@@ -115,6 +115,7 @@ export function word(text: string, key: string) {
       key={key}
       accessibilityRole="button"
       accessibilityLabel={text.trim()}
+      aria-expanded={open} // the web draws no accessibilityState (act.tsx)
       accessibilityState={{ expanded: open }}
       onPress={press}
       {...({

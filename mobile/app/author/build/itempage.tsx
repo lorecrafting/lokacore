@@ -1,38 +1,62 @@
-// An item's own page (loka-mgcff.2): its words as the player reads them, then what it is in a few sentences whose values
-// change in place, then, shut, what it may also be and everything else. Drawn with quiet.tsx's parts alone.
+// An item's or a person's own page (loka-mgcff.2, .3): the words as the player reads them, then what it is in a few sentences
+// whose values change in place, then, shut, what it may also be and everything else. Drawn with quiet.tsx's parts alone.
 import type { ReactNode } from 'react';
 import { nameOf } from './captions.ts';
 import { deep, formOf, type Form } from './first.tsx';
 import { opened, toggle, type At, type Obj, type Step } from './formwrite.ts';
 import { plain } from '../../../../kernel/ts/play/card.ts';
-import { itemSaid, type Piece } from './itemsaid.ts';
+import { lines, told as inOne } from '../../../../kernel/ts/play/say.ts';
+import type { Named, Piece } from './itemsaid.ts';
 import { known } from './known.ts';
 import * as quiet from './quiet.tsx';
 import { wordKey } from './sentence.tsx';
 import { given } from './given.ts';
-import { openOnly } from './sentencepick.tsx';
+import { names, openOnly } from './sentencepick.tsx';
 import { calendar, hourOf } from './play.tsx';
 
 const WORDS = {
   words: 'Edit the words',
+  yet: 'anywhere yet',
+};
+export const ITEM = {
   said: 'Edit what it is',
   starts: (inside: string) => (inside === 'room' ? 'It starts in ' : 'It starts with '),
   unplaced: 'It is not placed ',
-  yet: 'anywhere yet',
 };
-/** The fold over all that no sentence says; what leads to one of its parts opens it (thing.tsx `ownPage`). */
+export const PERSON = {
+  said: 'Edit who they are',
+  starts: () => 'They start in ',
+  unplaced: 'They are not placed ',
+};
+/** The fold over all that no sentence says; what leads to one of its parts opens it (thing.tsx `reach`). */
 export const restKey = (file: string) => `${file} rest`;
 export const addsKey = (file: string) => `${file} adds`;
+/** The value that says where it starts. */
+export const placeKey = (file: string) => wordKey({ file } as At, ['location'], 'said');
 
+/** Where it is drawn: in the room, on the game's own page of it, which says its words, or on a sheet, beside either. */
+export type On = 'room' | 'its own' | 'sheet';
 type Page = {
   file: string;
-  whole: Obj; // the item with what its parent gives it: said, but not the item's own to change
+  on: On;
+  as: typeof ITEM | typeof PERSON;
+  say: (named: Named, hour: number) => { said: Piece[] }[];
+  go: (part: string) => { open: boolean; press: () => void }; // a part of the rest a sentence leads to
+  whole: Obj; // it with what its parent gives it: said, but not its own to change
   place?: { kind: string; name?: string; body: () => ReactNode }; // none for one a spawn or another item's pattern places
-  adds: () => ReactNode;
+  adds?: () => ReactNode;
   rest: () => ReactNode;
   all: () => ReactNode; // the rest with where it starts, when its sentences cannot stand
-  there: boolean; // on the game's own page of it, which says its words
 };
+/** A condition within a sentence: its one line, or how many it has. Short, as a value there is one button, which does not
+ * wrap with the words round it; its press shows it whole. */
+function inWords(v: unknown) {
+  const all = lines(v, names);
+  const said = all.filter((l) => l.pieces);
+  if (said.length < 2) return said[0] ? inOne(said[0].pieces!) : '…';
+  const any = all[0]!.group === 'any';
+  return any ? `one of ${said.length} things is true` : `${said.length} things are true`;
+}
 /** The words of text `v` as written, `~` for none yet; undefined for no text. */
 const wrote = (at: At, v: unknown) =>
   plain(v) ? String(v.prose) : typeof v === 'string' ? (at.words?.(v)?.words ?? '~') : undefined;
@@ -52,60 +76,62 @@ function ownPath(doc: Obj, path: Step[]) {
 /** Whether what is at `path` is a part with fields still to fill, not a value. */
 const half = (doc: Obj, path: Step[]) => plain(path.reduce<unknown>((v, k) => Object(v)[k], doc));
 /** The sentences, each value the item's own writes a press away from its picker, one open at a time. */
-function saying(f: Form, { file, whole: d, place }: Page) {
+function saying(f: Form, { file, place, as, say, go }: Page) {
   const key = (path: Step[]) => wordKey({ file } as At, path, 'said');
-  const [whole, where] = [key([]), key(['location'])];
+  const [whole, where] = [key([]), placeKey(file)];
   const named = (kind: string, v: unknown) =>
-    kind === 'text' ? (told(f.at, v) ?? '…') : nameOf(kind, v);
-  const said = itemSaid(d, named, hourOf(calendar()));
-  const now = said
-    .flatMap((s) => s.said.flatMap((p) => (typeof p === 'string' ? [] : [ownPath(f.doc, p.path)])))
-    .find((p) => p && opened.has(key(p)));
+    kind === 'text' ? (told(f.at, v) ?? '…') : kind === 'condition' ? inWords(v) : nameOf(kind, v);
+  const said = say(named, hourOf(calendar()));
+  const paths = said.flatMap((s) =>
+    s.said.flatMap((p) => (typeof p === 'string' || 'go' in p ? [] : [ownPath(f.doc, p.path)])),
+  );
+  const now = paths.find((p) => p && opened.has(key(p)));
   const editing = opened.has(whole) || opened.has(where) || !!now;
   const value = (text: string, k: string): quiet.Value => ({
     ...{ text, key: k, open: opened.has(k) },
     press: () => openOnly(opened.has(k) ? whole : k),
   });
   const piece = (p: Piece) => {
-    const at = typeof p === 'string' ? undefined : ownPath(f.doc, p.path);
-    return typeof p === 'string' ? p : at ? value(p.text, key(at)) : p.text;
+    if (typeof p === 'string') return p;
+    if ('go' in p) return { text: p.text, key: `go ${p.go}`, ...go(p.go) };
+    const at = ownPath(f.doc, p.path);
+    return at ? value(p.text, key(at)) : p.text;
   };
-  const pieces = [
-    ...said.flatMap((s, i) => [...(i ? [' '] : []), ...s.said.map(piece)]),
-    ...(place && said.length ? [' '] : []),
-    ...(place?.name ? [WORDS.starts(place.kind), value(place.name, where), '.'] : []),
-    ...(place && !place.name ? [WORDS.unplaced, value(WORDS.yet, where), '.'] : []),
+  const parts = said.map((s) => s.said.map(piece));
+  const start = place && [
+    ...(place.name ? [as.starts(place.kind), value(place.name, where)] : []),
+    ...(place.name ? [] : [as.unplaced, value(WORDS.yet, where)]),
+    '.',
   ];
+  const all = as === PERSON ? [start, ...parts] : [...parts, start]; // a person is first of all somewhere
+  const pieces = all.flatMap((s) => (s ? [' ', ...s] : [])).slice(1);
   const any = pieces.some((p) => typeof p !== 'string'); // none: a spawned one, all of it its parent's
-  const line = quiet.line(
-    WORDS.said,
-    editing,
-    any ? () => openOnly(editing ? undefined : whole) : undefined,
-    [
-      quiet.sentence(pieces, editing),
-      now && quiet.picker(deep(f, now, half(f.doc, now) ? 'open' : undefined)),
-      place && opened.has(where) && quiet.picker(place.body()),
-    ],
-  );
+  const turn = any ? () => openOnly(editing ? undefined : whole) : undefined;
+  const line = quiet.line(as.said, editing, turn, [
+    quiet.sentence(pieces, editing),
+    now && quiet.picker(deep(f, now, half(f.doc, now) ? 'open' : undefined)),
+    place && opened.has(where) && quiet.picker(place.body()),
+  ]);
   return { line, resting: any && !editing };
 }
-export function itemPage(page: Page): ReactNode {
-  const { file, whole, adds, rest, there } = page;
-  const f = formOf(file, 'page');
+export function thingPage(page: Page): ReactNode {
+  const { file, whole, adds, rest, on } = page;
+  const spot = on === 'sheet' ? '' : 'page'; // a sheet's copy of a field is not the page's: one takes the cursor
+  const f = formOf(file, spot);
   if (!f) return page.all(); // its fields cannot be read: what there is
   const words = wordKey({ file } as At, ['words'], 'said');
   const open = opened.has(words);
   const look = told(f.at, whole.description);
   const own = ['name', 'description'].filter((k) => Object.hasOwn(f.doc, k)); // the rest are its parent's to change
   const blank = own.some((k) => wrote(f.at, f.doc[k]) === '~'); // nothing to read yet: write it
-  const fields = () => known.first(file, undefined, 'page');
+  const fields = () => known.first(file, undefined, spot);
   const fold = (k: string, body: () => ReactNode) => ({
     ...{ open: opened.has(k), turn: () => toggle(k), body },
   });
   const { line, resting } = saying(f, page);
   const more = [words, addsKey(file), restKey(file)];
   return [
-    !there &&
+    on !== 'its own' &&
       (blank
         ? fields()
         : quiet.line(
@@ -116,9 +142,6 @@ export function itemPage(page: Page): ReactNode {
           )),
     line,
     !(resting && !more.some((k) => opened.has(k))) && // they come with editing, and stay while one is open
-      quiet.foot(
-        f.doc.extends === undefined ? fold(addsKey(file), adds) : undefined, // its parent says what it is
-        fold(restKey(file), rest),
-      ),
+      quiet.foot(adds && fold(addsKey(file), adds), fold(restKey(file), rest)),
   ];
 }

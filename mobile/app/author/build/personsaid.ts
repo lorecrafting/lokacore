@@ -1,0 +1,103 @@
+// Who a person is, a sentence for each part they have (loka-mgcff.3), as itemsaid.ts says an item. What is kept in files of
+// its own (their conversations, their wares) is a piece that opens its part under Everything else.
+import type { Step } from './formwrite.ts';
+import type { Named, Piece } from './itemsaid.ts';
+
+type Obj = Record<string, any>;
+const times = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+/** `parts`, the last joined with `and`. */
+const joined = (parts: Piece[][]) =>
+  parts.flatMap((p, i) => [...(i ? [i === parts.length - 1 ? ' and ' : ', '] : []), ...p]);
+/** The rooms an hour may send them to: a key, a ref, or what a walk or its cases hold; the usual one first. */
+const roomsOf = (v: any): unknown[] =>
+  Array.isArray(v) ? [...v].reverse().flatMap(roomsOf) : [v?.room ?? v];
+
+type Value = (text: unknown, ...path: Step[]) => Piece;
+type Say = (d: Obj, v: Value, named: Named) => Piece[];
+const SAY: Record<string, Say> = {
+  daily_schedule: ({ daily_schedule }, v, named) => {
+    const hours = Object.keys(daily_schedule).sort((a, b) => Number(a) - Number(b));
+    if (!hours.length) return ['Their day has no hours yet.'];
+    const stop = (h: string) => [
+      v(
+        [...new Set(roomsOf(daily_schedule[h]).map((x) => named('room', x)))].join(' or '),
+        'daily_schedule',
+        h,
+      ),
+      ` from ${h}:00`,
+    ];
+    return ['Their day: ', ...joined(hours.map(stop)), '.'];
+  },
+  name_variants: ({ name_variants: all }, v, named) => [
+    'At times they are called ',
+    ...joined(
+      all.map((n: Obj, i: number) => [
+        ...['“', v(named('text', n.description), 'name_variants', i), '”'],
+      ]),
+    ),
+    '.',
+  ],
+  hp: ({ hp, attack: a }, v) => [
+    ...['They have ', v(hp.maximum, 'hp', 'maximum'), ' hit points'],
+    ...(a
+      ? [
+          ' and can fight: ',
+          ...(a.attacks === undefined
+            ? []
+            : ['they strike ', v(a.attacks, 'attack', 'attacks'), ' times a round, ']),
+          ...['they hit ', v(a.chance, 'attack', 'chance'), '% of the time and do '],
+          ...[v(a.damage_min, 'attack', 'damage_min'), ' to '],
+          ...[v(a.damage_max, 'attack', 'damage_max'), ' damage'],
+        ]
+      : []),
+    '.',
+  ],
+  disposition: ({ disposition: t }, v, named) => {
+    const on = (k: string, said: string) => [
+      `${said} `,
+      v(named('condition', t[k]), 'disposition', k),
+    ];
+    const can = [
+      ...(t.hostile ? [on('hostile', 'They are hostile when')] : []),
+      ...(t.friendly
+        ? [on('friendly', `${t.hostile ? 'friendly' : 'They are friendly'} when`)]
+        : []),
+    ];
+    return [
+      ...(can.length ? joined(can) : ['They are wary of the player']),
+      '.',
+      ...(t.attacks_on_arrival ? [' They attack when they walk in.'] : []),
+      ...(t.arrest
+        ? [' They arrest the player and take them to ', v(named('room', t.arrest.to), 'disposition', 'arrest'), '.'] // prettier-ignore
+        : []),
+    ];
+  },
+};
+
+/** What other files hold of them: how many conversations and services, and whether a spawn brings them. */
+export type Kept = { conversations: number; services: number; spawned: boolean };
+/** Who person `d` is, a sentence a part they have. */
+export function personSaid(d: Obj, named: Named, kept: Kept): { part: string; said: Piece[] }[] {
+  const v: Value = (text, ...path) => ({ path, text: String(text ?? '…') });
+  const has = [
+    kept.conversations && {
+      ...{ go: 'Conversations', text: times(kept.conversations, 'conversation') },
+    },
+    // a list in their file, by item once compiled (their parent's)
+    d.shop && {
+      ...{ go: 'Shop', text: `${times(Object.keys(d.shop.offers ?? {}).length, 'thing')} to sell` },
+    },
+    kept.services && { go: 'Services', text: times(kept.services, 'service') },
+  ].filter(Boolean) as Piece[];
+  return [
+    ...(kept.spawned
+      ? [{ part: 'spawned', said: ['They come by ', { go: 'Placement', text: 'a spawn' }, '.'] }]
+      : []),
+    ...(has.length
+      ? [{ part: 'has', said: ['They have ', ...joined(has.map((p) => [p])), '.'] }]
+      : []),
+    ...Object.keys(SAY)
+      .filter((k) => d[k] !== undefined && (!Array.isArray(d[k]) || d[k].length))
+      .map((part) => ({ part, said: SAY[part]!(d, v, named) })),
+  ];
+}

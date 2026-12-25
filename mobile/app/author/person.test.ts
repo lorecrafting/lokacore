@@ -1,7 +1,7 @@
 // A person's own page (author/build/person.tsx, captions.ts, schedule.tsx, combat.tsx; slice 14): their fields in plain
 // words in the part that holds them, the Adds they lack, and what stands with a shop, a service and a spawn.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { beforeEach, test } from 'node:test';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts';
 
@@ -22,6 +22,7 @@ const { wire } = await import('./build/roomedit.tsx');
 const { opened } = await import('./build/formwrite.ts');
 const { sheets } = await import('./build/sheet.tsx');
 const { ownCaption } = await import('./build/captions.ts');
+const { personSaid } = await import('./build/personsaid.ts');
 await import('./build/generic.tsx'); // the import cycle's root
 
 const defs = JSON.parse(
@@ -131,9 +132,10 @@ const press = async (label: string) => {
   b.props.onPress();
   await settle();
 };
-/** The page with `part` open once its file, schema and the world's modules are read. */
+/** The page with `part` open under Everything else, or with what may be added, once its file, schema and the world's modules are read. */
 const page = async (part = '') => {
   side = `npc:hob:${part}`;
+  opened.add(`${FILE} ${part ? 'rest' : 'adds'}`);
   known.files = { ...known.files }; // a new /story: each file is read again
   for (let i = 0; i < 4; i++) (drawn(), await settle());
   return words(drawn());
@@ -186,14 +188,14 @@ test('Add gives the parts they lack, and opens each', async () => {
   compiled.hp = { maximum: 8 };
   source.hp = { minimum: 0, maximum: 8, start: 8, gain: 0 };
   await page();
-  const adds = () => labels().filter((l) => /schedule|combat|attitude/i.test(l) && l[0] === '＋');
-  assert.deepEqual(adds(), ['＋ Add schedule', '＋ Add attitude']);
-  await press('＋ Add schedule');
+  const adds = () => labels().filter((l) => /^(schedule|combat|attitude)$/i.test(l));
+  assert.deepEqual(adds(), ['Schedule', 'Attitude']);
+  await press('Schedule');
   assert.deepEqual(writes, [[{ path: ['daily_schedule'], value: { 0: 'hall' } }]]);
   assert.equal(side, 'npc:hob:Schedule');
   delete source.room;
   await page();
-  const none = nodes(drawn()).find((n) => words(n).startsWith('＋ Add schedule'))!;
+  const none = nodes(drawn()).find((n) => words(n).startsWith('Schedule'))!;
   assert.match(words(none), /place the NPC in a room first/);
   source = { ...NAMED, extends: 'folk' };
   await page();
@@ -316,11 +318,64 @@ test('a service and a spawn each lead to their own', async () => {
   source = { ...NAMED, spawn_template: true };
   compiled.spawn_template = true;
   assert.match(await page('Placement'), /come by a spawn, so they have no schedule/);
-  assert.ok(!labels().some((l) => /Add schedule/.test(l)), labels().join());
-  assert.ok(
-    labels().some((l) => /Add attitude/.test(l)),
-    labels().join(),
-  );
   await press('Spawns in The Loft');
   assert.deepEqual(opens, ['def:services/mend.json', 'def:populations/hobs.json']);
+  await page();
+  assert.ok(labels().includes('Attitude') && !labels().includes('Schedule'), labels().join());
+});
+
+const NONE = { conversations: 0, services: 0, spawned: false };
+const namer = (kind: string, v: any) =>
+  kind === 'condition' && v?.op ? 'so' : String(v?.key ?? v?.prose ?? v);
+const told = (d: object, kept = NONE) =>
+  personSaid(d, namer, kept)
+    .map((s) => s.said.map((p) => (typeof p === 'string' ? p : p.text)).join(''))
+    .join(' ');
+// Breaks: a person of the sample world said with a value missing or a key shown as an object, or a number that a press
+// opens at another's field.
+test('every person of the sample world is said', () => {
+  const root = new URL('../../../cartridges/toolbox_showcase/', import.meta.url);
+  const files = globSync('**/npcs/*.json', { cwd: root });
+  assert.ok(files.length > 40);
+  const bad = files.filter((f) => {
+    const d = JSON.parse(readFileSync(new URL(f, root), 'utf8'));
+    for (const p of personSaid(d, namer, NONE).flatMap((s) => s.said)) {
+      const at = typeof p === 'string' || 'go' in p ? undefined : p.path.reduce((v, k) => v[k], d);
+      if (typeof at === 'number') assert.equal((p as { text: string }).text, String(at), f);
+    }
+    return /…|undefined|\[object/.test(told(d));
+  });
+  assert.deepEqual(bad, []);
+});
+
+// Breaks: an hour's rooms out of the order of the day, or the usual one after the one it depends on; a shop their parent
+// gives, compiled by item, counted as none; one a spawn brings not saying so; a wary person said as friendly.
+test('who a person is, in sentences', () => {
+  const late = { room: 'loft', when: { op: 'all', items: [] } };
+  assert.equal(
+    told({ daily_schedule: { 20: [late, 'hall'], 6: 'hall', 9: { room: 'yard' } } }),
+    'Their day: hall from 6:00, yard from 9:00 and hall or loft from 20:00.',
+  );
+  assert.equal(
+    told({ shop: { offers: { pie: {}, ale: {} } } }, { ...NONE, conversations: 1, services: 2 }),
+    'They have 1 conversation, 2 things to sell and 2 services.',
+  );
+  const attack = { chance: 60, damage_min: 1, damage_max: 2, attacks: 2 };
+  assert.equal(
+    told({ hp: { maximum: 5 }, attack }, { ...NONE, spawned: true }),
+    'They come by a spawn. They have 5 hit points and can fight: they strike 2 times a round, they hit 60% of the time and do 1 to 2 damage.',
+  );
+  const dispositions = [
+    { hostile: 'fog', friendly: 'sun', attacks_on_arrival: true },
+    { friendly: 'sun', arrest: { to: 'cell' } },
+    { refuse: 'no' },
+  ];
+  assert.deepEqual(
+    dispositions.map((disposition) => told({ disposition })),
+    [
+      'They are hostile when fog and friendly when sun. They attack when they walk in.',
+      'They are friendly when sun. They arrest the player and take them to cell.',
+      'They are wary of the player.',
+    ],
+  );
 });

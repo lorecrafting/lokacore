@@ -4,7 +4,9 @@ import { View } from 'react-native';
 import { ownCaption } from './captions.ts';
 import { formOf, type Form } from './first.tsx';
 import { id as idOf, opened, type At, type Obj } from './formwrite.ts';
-import { addsKey } from './itempage.tsx'; // a cycle: read at render time only
+import { addsKey, ITEM } from './itempage.tsx'; // a cycle: read at render time only
+import { itemSaid, type Named } from './itemsaid.ts';
+import type { Own } from './thing.tsx';
 import { itemPart, STARTS, type Part } from './parts.ts';
 import { add } from './person.tsx'; // a cycle: read at render time only
 import { reveals } from './reveal.ts';
@@ -30,7 +32,7 @@ function lacks(f: Form | null | undefined, field: string) {
 }
 const templated = (doc: Obj) => (doc.location as Obj | undefined)?.in === 'template';
 /** What the item is not yet, by name; a pick opens its part through `opens`. */
-export function itemAdds(file: string, opens: (part: string) => void) {
+function itemAdds(file: string, opens: (part: string) => void) {
   const key = addsKey(file);
   const f = formOf(file);
   const waits = (field: string) =>
@@ -65,6 +67,13 @@ export function itemAdds(file: string, opens: (part: string) => void) {
     )),
   ];
 }
+/** What is an item's alone on its page (thing.tsx `whole`): its sentences, and what it may be; its parent says what one that
+ * extends another is. */
+export const itemKind = ({ file, d }: Own, opens: (part: string) => void) => ({
+  as: ITEM,
+  say: (named: Named, hour: number) => itemSaid(d, named, hour),
+  adds: d.extends === undefined ? () => itemAdds(file, opens) : undefined,
+});
 /** An Add for each field open part `id` lacks and may have. */
 export function itemUnder(id: string, file: string) {
   const f = formOf(file);
