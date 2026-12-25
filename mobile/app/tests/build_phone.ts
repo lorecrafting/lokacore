@@ -245,8 +245,8 @@ test('what a press opens on a phone is in view, with what was pressed', LONG, as
 // Breaks (loka-mgcff.5): a press whose words fit where they open scrolling the page to the end of the whole conversation.
 test('an answer played in view leaves the page where it was', LONG, async () => {
   const p = await book(390);
-  await p.setViewportSize({ width: 390, height: 844 });
-  await search(p, 'hob', /innkeeper/);
+  await p.setViewportSize({ width: 390, height: 560 });
+  await search(p, 'bess', /Bess/); // her talk has four answers
   const [edit, talks] = ['Edit who they are', /^\d+ conversations?$/];
   await sheet(p).getByRole('button', { name: edit }).click();
   await sheet(p).getByRole('button', { name: talks }).click();
@@ -260,7 +260,7 @@ test('an answer played in view leaves the page where it was', LONG, async () => 
   await ask!.click();
   await p.waitForTimeout(300); // its size is told after it is drawn. mutate-skip: timing
   assert.equal(await ask!.getAttribute('aria-expanded'), 'true');
-  assert.ok((await every.boundingBox())!.y > 844, 'the end is out of view, or this shows nothing');
+  assert.ok((await every.boundingBox())!.y > 560, 'the end is out of view, or this shows nothing');
   assert.ok(Math.abs((await ask!.boundingBox())!.y - was) < 2, 'what was pressed moved');
   await p.close();
 });
