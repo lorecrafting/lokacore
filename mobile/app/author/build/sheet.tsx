@@ -118,8 +118,9 @@ const arrive = (title: unknown) => (title as HTMLElement | null)?.focus?.({ prev
 /** The title, with its sheet's controls beside it; a place's that says no more than its tab is only heard. */
 function titling(id: string, title: string, beside: boolean) {
   const place = PLACES.includes(id);
-  const plain = TABS[id] === title;
-  const controls = parts(id)[0]?.controls?.();
+  const [s, arg] = parts(id);
+  const plain = TABS[id] === title || !!s?.heads?.(arg);
+  const controls = s?.controls?.();
   return (
     <View
       style={{
@@ -196,7 +197,8 @@ const UNSEEN = {
   width: size.unseen,
   height: size.unseen,
   overflow: 'hidden',
-} as const;
+  outlineStyle: 'none', // it takes the focus, to be heard
+} as object;
 const HEAD = {
   flexDirection: 'row',
   flexWrap: 'wrap',

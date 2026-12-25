@@ -206,7 +206,7 @@ test('under a condition a form draws, the question and the compiled one’s answ
 test('a spell not yet learned, or a status, is given to the player with one press', () => {
   const spell = (fact: string) => ({ target: { kind: 'spell', learned: ref('fact', fact) } });
   actions = { [`${S}action/lit`]: spell('lit'), [`${S}action/glow`]: spell('glow_known') };
-  const under = (kind: string, at: string) => nodes(ability(kind, `${S}${at}`) as never);
+  const under = (kind: string, at: string) => nodes(ability(kind, `${S}${at}`).now as never);
   const press = (kind: string, at: string) =>
     under(kind, at)
       .find((n) => n.props?.accessibilityRole === 'button')

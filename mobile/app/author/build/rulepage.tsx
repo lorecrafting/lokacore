@@ -1,0 +1,87 @@
+// A rule's own page as it plays (loka-mgcff.8; the mock-up, docs/design/build-quiet.html): its title is when it happens, then
+// a path of what must hold and what it does, each a pencil away from the sentence that is pressed word by word
+// (sentence.tsx); then how often, where that is said. Drawn with quiet.tsx's parts alone.
+import type { ReactNode } from 'react';
+import { View } from 'react-native';
+import { say, span, told } from '../../../../kernel/ts/play/say.ts';
+import { space } from '../../book/tokens.ts';
+import type { Obj } from './formwrite.ts';
+import { afterFields, areaName } from './homes.tsx'; // a cycle: read at render time only
+import type { Piece } from './itemsaid.ts';
+import {
+  clocked,
+  ending,
+  followsSaid,
+  holds,
+  part,
+  pathsOf,
+  runs,
+  saying,
+  unsaid,
+  valued,
+  type Made,
+} from './madepage.tsx';
+import { WORDS as SAID } from './sentence.tsx';
+import * as quiet from './quiet.tsx';
+import { names } from './sentencepick.tsx';
+
+const WORDS = {
+  when: 'Edit when it happens',
+  if: 'Edit only if',
+  then: 'Edit what it does',
+  often: 'Edit how often',
+  title: (on: string) => `When ${on}`,
+  none: '…',
+};
+const PARTS = ['on', 'when', 'steps']; // each a line of its own
+const OFTEN = ['once', 'cooldown', 'after', 'silent', 'zone', 'extends'];
+
+/** How often it happens, and where; nothing for one that says none of it. */
+export function oftenSaid(d: Obj, v: ReturnType<typeof valued>): Piece[][] {
+  const time = (k: string) => [v(span(Number(d[k])), k), clocked(d[k])];
+  return [
+    ...(d.once ? [['It happens only ', v('once', 'once'), '.']] : []),
+    ...(d.cooldown === undefined
+      ? []
+      : [['It does not happen again for ', ...time('cooldown'), '.']]),
+    ...(d.after === undefined ? [] : [['It happens ', ...time('after'), ' later.']]),
+    ...(d.zone ? [['It is for every room of ', v(areaName(String(d.zone)), 'zone'), '.']] : []),
+    ...(d.silent ? [['It is ', v('quiet', 'silent'), ': it tells the player nothing.']] : []),
+    ...followsSaid(d, v),
+  ];
+}
+export const ruleTitle = ({ whole }: Made) =>
+  WORDS.title(whole.on ? told(say(whole.on as Obj, names)) : WORDS.none);
+
+/** `kind`: what kind of thing it is, under the title as on every page. */
+export function rulePage(m: Made, drop: ReactNode, kind?: ReactNode): ReactNode[] {
+  const { f, whole } = m;
+  const often = oftenSaid(whole, valued(m));
+  const places = Object.fromEntries([
+    ...PARTS.map((k) => [k, '']),
+    ...OFTEN.map((k) => [k, 'often']),
+  ]);
+  const theirs = f.doc.extends !== undefined; // what it does is its pattern's to write
+  const own = PARTS.filter((k) => !theirs || Object.hasOwn(f.doc, k));
+  const said = [...own.map((k) => [k]), ...pathsOf(often)];
+  const then = !theirs && unsaid(m, whole.steps);
+  return [
+    part(m, 'on', WORDS.when, [quiet.title(ruleTitle(m)), kind], !theirs && !whole.on, true),
+    <View key="path" style={INSET}>
+      {quiet.path([
+        {
+          ...{ key: 'if', head: SAID.if },
+          children: part(m, 'when', WORDS.if, holds(whole.when, m.unread), false),
+        },
+        {
+          ...{ key: 'then', head: SAID.then },
+          children: part(m, 'steps', WORDS.then, runs(m, whole.steps), then),
+        },
+      ])}
+    </View>,
+    often.length ? saying(m, 'often', WORDS.often, often).line : null,
+    afterFields(f.at, f.doc, m.ref),
+    ending(m, { places, said }, drop),
+  ];
+}
+const INSET = { paddingHorizontal: space.md } as const; // mutate-skip: layout

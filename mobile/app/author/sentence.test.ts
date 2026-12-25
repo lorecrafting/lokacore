@@ -59,6 +59,7 @@ let n = 0;
 async function opened(kind: string, doc: object) {
   const file = `${kind}/s${n++}.json`;
   files.set(file, doc);
+  for (const k of ['on', 'when', 'steps']) openPickers.add(`tray ${file}:["${k}"] talk`); // a rule's lines, each pencil pressed
   for (let i = 0; i < 3; i++) (sheets.def.body(file), await settle());
   const shown = () => nodes(sheets.def.body(file));
   const button = (label: string, i = 0) =>
@@ -108,10 +109,10 @@ test('a rule reads When, Only if, Then', async () => {
     when: { op: 'not', item: HAS },
     steps: [{ op: 'experience.grant', amount: 20 }],
   });
-  assert.equal(s.said(['on']).replace(WORDS.when, ''), 'Old Bram enters The Inn');
+  assert.equal(s.said(['on']), 'Old Bram enters The Inn');
   assert.ok(s.said(['when']).includes('the player does not have key'), s.said(['when']));
   assert.equal(s.said(['steps', 0]), 'give 20 XP');
-  for (const w of [WORDS.when, WORDS.if, WORDS.then])
+  for (const w of ['When Old Bram enters The Inn', WORDS.if, WORDS.then])
     assert.ok(
       s.shown().some((x) => words(x) === w),
       w,
@@ -124,10 +125,10 @@ test('a rule with no condition reads Always, between When and Then', async () =>
   const heads = s
     .shown()
     .map(words)
-    .filter((w) => [WORDS.when, WORDS.if, WORDS.then].includes(w));
-  assert.deepEqual([...new Set(heads)], [WORDS.when, WORDS.if, WORDS.then]);
+    .filter((w) => ['When every hour', WORDS.if, WORDS.then].includes(w));
+  assert.deepEqual([...new Set(heads)], ['When every hour', WORDS.if, WORDS.then]);
   assert.ok(s.said(['when']).includes(WORDS.always));
-  await s.press('Add…');
+  await s.press('＋ Add to it');
   const offers = s
     .shown()
     .flatMap((x) => /^(?:add|mechanic) (\w+) /.exec(String(x.key))?.[1] ?? []);
@@ -224,7 +225,7 @@ test('a condition is joined, turned round and taken away', async () => {
   assert.deepEqual(await two.press(WORDS.not), [
     { path: ['when'], value: { op: 'all', items: [HERE, { op: 'not', item: HAS }] } },
   ]);
-  assert.deepEqual(await two.press(WORDS.remove, 1), [{ path: ['when'], value: HERE }]);
+  assert.deepEqual(await two.press(WORDS.remove), [{ path: ['when'], value: HERE }]);
   const empty = await opened('reactions', doc({ op: 'all', items: [] }));
   assert.ok(empty.said(['when']).includes(WORDS.always));
   await empty.press(WORDS.condition);

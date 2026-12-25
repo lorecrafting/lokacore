@@ -1,4 +1,4 @@
-// size: allow 320, the generic sheet: one file read, its form's state and its page
+// size: allow 325, the generic sheet: one file read, its form's state and its page
 // The generic sheet (design §6.4, slice 2.3): any source file's fields, drawn from its kind's schema
 // by form.tsx (`def:<file>`). The file and its `/schema/<dir>` are read from the
 // watcher; the server validates each write.
@@ -28,6 +28,7 @@ import { afterFields } from './homes.tsx';
 import { fileName, refOf } from './refs.ts';
 import { given } from './given.ts';
 import { known } from './known.ts';
+import { heads, quietly } from './ownpage.tsx'; // a cycle: read at render time only
 import { foot, io, refusal } from './roomedit.tsx';
 import { lines, scenic } from './scene.tsx';
 import { whenPlays } from './trigger.tsx';
@@ -294,6 +295,8 @@ function body(file: string) {
   const drop = rootFile(file) ? <Foot key="source" file={file} /> : foot(key, file, `def:${file}`, referrers(file)); // prettier-ignore
   const scene = g.kind === 'scenes' && cutscene(at, g.root, doc, file, drop); // its story first (cutscene.tsx)
   if (scene) return [refusal(), scene];
+  const page = quietly(file);
+  if (page !== null) return [refusal(), page?.(drop, inspected(file))]; // none yet: it is read
   const rules = afterFields(at, doc, refOf(file, known.files));
   if (g.kind === 'cartridge')
     return [refusal(), settings(at, g.root, doc, (f) => load(f)?.doc), drop];
@@ -312,6 +315,7 @@ sheets.def = {
   title: (file) =>
     (file.includes('scenes/') && whenPlays(refOf(file, known.files) ?? '')) ||
     fileName(file, known.files, known.story, known.rooms),
-  body: (file) => [inspected(file), body(file)],
+  heads,
+  body: (file) => [!heads(file) && inspected(file), body(file)],
   file: (file) => file,
 };

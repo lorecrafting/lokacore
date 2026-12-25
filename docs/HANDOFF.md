@@ -4,7 +4,7 @@ The present only: open work, next steps, owner questions, and standing owner rul
 yet. Rewrite this page in place once per session, at its end; never add dated session sections. History lives in git, Beads and `docs/reviews/`; lessons
 go to [PM lessons](lessons/pm.md) ([harness patterns](decisions/owner-decision-harness-patterns-2026-10-28.md)).
 
-AS OF main (after #953, 2026-12-24); rewritten 2026-12-23 at the end of the session that finished Build's redesign. Agent caps are
+AS OF main (after #967, 2026-12-25); rewritten at the end of the session that built steps 1 to 8 of the quiet Build. Agent caps are
 in [owner rules](system/owner-rules.md#process); models and lanes are the session's call
 ([third pass](decisions/owner-decision-harness-unhobble-2026-12-09.md#third-pass-same-day)).
 
@@ -33,12 +33,13 @@ fresh one with a state note.
 
 ## Board
 
-**Build's redesign is done** (epic `loka-hcnlh.184`, design [the open page](design/build-open-page.md), owner's
-[answers](decisions/owner-decision-build-redesign-answers-2026-12-22.md)): all 20 steps are merged (#921 to #951). The
-epic stays open for its follow-ups (`br show loka-hcnlh.184`). Left out of the design: named conditions and `extends` on
-a thing that exists (`.40`), an area's move or delete (`.30`), a service added on a person's page (`.32`), preview with
-picked facts (`.31`).
+**The quiet Build** (epic `loka-mgcff`, the drawing [build-quiet.html](design/build-quiet.html)): a page reads as the player sees it, with
+one pencil a line. Steps 1 to 7b are merged (#967 the last); step 8 is this page's own pull request. The owner approved the drawing for every
+later page and the three larger layout changes: steps 9 to 11 need no further ask. The PM is the design reviewer, not the owner.
+The earlier redesign (epic `loka-hcnlh.184`) is done but for its follow-ups.
 
+- **A new kind of page** starts at `mobile/app/author/build/ownpage.tsx`; what such pages share is `madepage.tsx`, `saidline.tsx` and `quiet.tsx`.
+- **Two clocks:** a length of game time in Build says real time too (`madepage.tsx` `clocked`). The prologue follows the real clock at 50.
 - **Labels are plain tool words** ([builder words](design/builder-words.md)), and `captions.test.ts` fails for a field
   with no plain name: an engine change that adds a field names it there.
 - **What Add starts a thing with is fit to play**, not the schema's least (`kernel/ts/play/seed.ts`, #952).
@@ -48,9 +49,9 @@ picked facts (`.31`).
 
 ## Resume, in order
 
-1. **Ask the owner what they found** using the new Build on the prologue; that outranks the follow-ups below.
-2. The epic's P2 follow-ups: `.34` (other descriptions fill a phone's screen), `.27` (44 breaks no test notices), then
-   `.41` (a screen reader hears a field's file key).
+1. `loka-mgcff.8`: its last comment says what is left (review, merge, tell the owner to restart Build).
+2. `loka-nj75c`: the Fable design audit the owner agreed to, and `loka-336y2` (the focus lost as Add closes), before step 9; then `loka-mgcff.9`, `.10`, `loka-vssri`, `loka-jh7pl`, `.11`.
+   Then the owner's two yeses to the engine audit (`loka-dhbuo`): `loka-yokjm` (faster page drawing), `loka-yljkh` (delete the unused Elixir copy).
 3. Smaller, any time: `loka-hcnlh.186` (a checkpoint saved into the wrong world), `loka-846ge` (legacy quest deadline),
    `loka-kgd.226`, `loka-xoi8b` (missing tests), `loka-54xez` (CI time), `loka-hcnlh.185`, `.191`, `.192`, `loka-4ndk5`
    (flakes), `loka-vw3rm` (one file of the docs cleanup, `dev-evidence.jsonl`, is tied to a test and the protocol).

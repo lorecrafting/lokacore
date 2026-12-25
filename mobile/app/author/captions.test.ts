@@ -46,7 +46,7 @@ for (const kind of KINDS)
     assert.ok(all.length > 0);
     const said = ['when', ...(SAID[kind] ?? [])];
     // the engine's: a pattern's marks, and what every reference and written text is made of
-    const engine = ['abstract', 'extends', 'with', 'cartridge_id', 'cartridge_version', 'kind', 'prose', 'key']; // prettier-ignore
+    const engine = ['abstract', 'cartridge_id', 'cartridge_version', 'kind', 'prose', 'key']; // prettier-ignore
     const bare = all.filter(
       (p) =>
         !p.slice(0, -1).some((s) => said.includes(String(s))) &&

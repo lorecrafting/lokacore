@@ -52,6 +52,12 @@ export const under = (children: ReactNode) => (
     {children}
   </View>
 );
+/** A page's title that is itself a line to change, as a rule's is when it happens. */
+export const title = (text: string) => (
+  <Text key="title" style={TITLE}>
+    {text}
+  </Text>
+);
 /** What the player reads, as they read it. */
 export const words = (said: ReactNode) => (
   <Text key="words" style={{ ...type.body, color: ink('fg') }}>
@@ -197,6 +203,7 @@ const MARGIN = {
   height: type.body.lineHeight,
   justifyContent: 'center',
 } as const;
+const TITLE = { ...type.pageTitle, color: ink('fg'), textAlign: 'center' } as const;
 const DIM = { ...type.body, fontSize: type.log.fontSize, color: ink('dim') } as const;
 // a touch target tall, its words where a line's stand
 const AIR = (size.touch - type.body.lineHeight) / 2;
@@ -231,6 +238,7 @@ const PATH = {
   borderColor: ink('line'),
   paddingLeft: space.page,
   rowGap: space.md, // its lines have their own under them
+  marginBottom: space.lg,
 } as const;
 const DOTS = { flexDirection: 'row', flexWrap: 'wrap', marginLeft: -space.md } as const;
 const DOT = {

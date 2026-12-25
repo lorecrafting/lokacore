@@ -192,7 +192,7 @@ function object(from: At, path: Step[], s: Extract<Shape, { as: 'object' }>, val
   const spawn = at.kind === 'populations' && root;
   const reads = READS[[at.kind, ...path.slice(at.entry ?? 0)].join('.')];
   const inOrder = rule
-    ? asRule(keys)
+    ? asRule(keys).filter(drawn)
     : reads
       ? asRead(reads, keys)
       : byUse(keys, s.props, at.mech?.fields ?? []);

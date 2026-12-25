@@ -20,7 +20,7 @@ import { kindOf, pathOf, wayRows } from './questways.ts';
 import { known } from './known.ts';
 import { leading, type Leads } from './leads.ts';
 import * as quiet from './quiet.tsx';
-import { keyOf, sentence, words } from './saidline.tsx';
+import { both as shared, keyOf, sentence, words, type Words } from './saidline.tsx';
 import { openTray } from './tray.ts';
 
 const WORDS = {
@@ -70,15 +70,9 @@ function said(q: Quest, stop: string, label: string, { pieces, rows = [], leads 
   return sentence({ file: q.file, go, leads }, pieces, label, [stop], field);
 }
 const ways = (rows: Row[]) => rows.map(({ key, words }) => ({ key, words, kind: kindOf(key) }));
-type Words = { body: ReactNode; own: boolean } | null;
-/** Stop `stop`: the journal's words there, and the sentence for what brings the player to it, both under one pencil. */
-function both(q: Quest, stop: string, label: string, say: Say, read: (open: boolean) => Words) {
-  const s = said(q, stop, label, say);
-  const has = read(s.editing);
-  if (!has) return s.line;
-  const turn = s.any || has.own ? s.turn : undefined;
-  return quiet.line(label, s.editing, turn, [has.body, quiet.under(s.body)]);
-}
+/** Stop `stop`: the journal's words there, and the sentence for what brings the player to it. */
+const both = (q: Quest, stop: string, label: string, say: Say, read: (open: boolean) => Words) =>
+  shared(said(q, stop, label, say), label, read);
 /** The journal's words at `stage`, where it has any. */
 const journal =
   (q: Quest, stage: 'active' | 'objectives_met') =>
