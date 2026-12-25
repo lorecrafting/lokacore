@@ -1,5 +1,4 @@
-// The notebook's World tab (slices 6.1a-b; split from world.tsx): the root files, then
-// the populations, transports and barriers, each opening its def:<file> sheet, then the capabilities cartridge.json
+// The end of the World settings page (settings.tsx; slices 6.1a-b): the world's other files, then the capabilities cartridge.json
 // lacks that this world's kinds need, each with its Turn on, and `All modules…` for the rest (audit F11.5).
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
@@ -13,7 +12,6 @@ import { ROOT } from './refs.ts';
 import { ed, row, run } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 import { opened, toggle } from './formwrite.ts';
-import { FILE as SETTINGS, NAMES, show } from './settings.tsx';
 import { numberRows, WORDS as BALANCE } from './numbers.tsx';
 import { worldRows as otherWorlds, WORDS as WORLDS } from './worlds.tsx';
 
@@ -59,16 +57,13 @@ function folded(name: string, body: () => ReactNode) {
     opened.has(key) && body(),
   ];
 }
-/** The World tab: each root file `read` finds, the story's world files, then the capabilities cartridge.json lacks. */
+/** Each other root file `read` finds, then the capabilities cartridge.json lacks, the reports and the other worlds. */
 export function worldRows(read: Read) {
   const cart = read('cartridge.json');
   return [
-    <View key="settings" style={row}>
-      {cart && NAMES.map((name) => act(name, () => (show(name), known.open(`def:${SETTINGS}`))))}
-    </View>,
     <View key="files" style={row}>
       {Object.entries(ROOT)
-        .filter(([f]) => f !== SETTINGS && read(f))
+        .filter(([f]) => f !== 'cartridge.json' && read(f))
         .map(([f, name]) => act(name, () => known.open(`def:${f}`), undefined, f))}
     </View>,
     <View key="caps" style={row}>

@@ -1,5 +1,5 @@
 // size: allow 535, one mocked /story and outline.json harness serves the tab's rows, edits and sheets
-// The notebook's Story tab (author/build/story.tsx, slice 5.4b): the rows it shows, which press sends
+// The Story page (author/build/story.tsx): each part's beats and how far they are, which press sends
 // which outline.json write, what Trace lists and Go there starts in. The rules of each beat edit are
 // outlineedit's (kernel/ts/test/author_mapedit.test.ts); the list's rows are storylist's.
 import assert from 'node:assert/strict';
@@ -90,7 +90,7 @@ const story = {
     { ref: R('room', 'cellar'), key: 'cellar', area: null, title: 'Cellar', exits: [] },
   ],
   words: { [R('dialogue', 'greet')]: 1 },
-  names: {},
+  names: { [R('npc', 'nell')]: 'Nell, the baker' },
   choices: {},
   hidden: [],
   unlinkable: {},
@@ -124,10 +124,10 @@ const api = async (path: string, sent?: object): Promise<[number, any]> => {
 const started: string[] = [];
 const build = await import('./build/Build.tsx');
 const { known } = await import('./build/known.ts');
-const story_ = await import('./build/story.tsx');
 const roomedit = await import('./build/roomedit.tsx');
 build.place({
   place: () => ({ steps: [] }),
+  canon: () => ({}),
   here: () => 'hall',
   startIn: (r: string) => void started.push(r),
 } as never);
@@ -135,48 +135,60 @@ build.install({ seen: new Map(), said: new Map(), redraw() {}, api } as never);
 const settle = () => new Promise((r) => setTimeout(r));
 await settle(); // /story
 
-const sheet = () => nodes(story_.storyRows()); // the Project panel's Story group (project.test.ts)
+const sheet = () => nodes(build.sheets.story.body(''));
 const label = (e: any) => e.props.accessibilityLabel ?? e.props.children?.props?.children;
-const all = (name: string, n = sheet()) =>
-  n.filter((e) => e.type === 'Pressable' && label(e) === name);
+const all = (name: string, n = sheet()) => n.filter((e) => e.props?.onPress && label(e) === name);
 const press = async (name: string, i = 0, n = sheet()) => (
-  all(name, n)[i].props.onPress(),
+  all(name, n)[i].props.onPress({ stopPropagation() {} }),
   settle()
 );
-const type = (field: string, v: string, i = 0) =>
-  sheet()
-    .filter((e) => e.type === 'TextInput' && e.props.accessibilityLabel === field)
-    [i].props.onChangeText(v);
+const field = (name: string) =>
+  sheet().find((e) => e.type === 'TextInput' && e.props.accessibilityLabel === name);
+const type = (name: string, v: string) => field(name)!.props.onChangeText(v);
 const top = () => JSON.parse(kept.get(BUILD)!).sheets.at(-1);
-const texts = () =>
-  sheet().flatMap((e) => (typeof e.props?.children === 'string' ? [e.props.children] : []));
+const read = (c: any): string =>
+  Array.isArray(c)
+    ? c.map(read).join('')
+    : c?.props
+      ? read(c.props.children)
+      : (c || '').toString();
+/** Each line drawn, as it is read: its words and its names together, without the pencils. */
+const lines = (n = sheet()) =>
+  n
+    .filter((e) => e.type === 'Text' && !e.props.onPress && !e.props['aria-hidden'])
+    .map((e) => read(e.props.children));
 const change = (ops: object[]) => ['/change', { file: 'outline.json', was: 'S', ops }];
+const FAREWELL = 'farewell, nothing written yet';
+const GREET = 'greet, nothing written yet';
 
-test('the Story group marks a beat unwritten, a node with its refusals, unwritten count and unreached, and never shows ~', async () => {
-  await press('1  Meet Nell');
-  await press('2 · unwritten');
+// Breaks: a beat's things told by key where one has a name; what is wrong, unwritten or unreached left out of its state, or
+// a finished beat's said to be anything but written; a ~ or a whole ref on the page.
+test('a part is its beats in order, each with its things by name and how far it is', () => {
+  const drawn = lines();
   for (const row of [
-    'Part 1  Arrival',
+    'Part 1. Arrival',
+    'Meet Nell',
+    `${GREET} · met nell · Nell, the baker · lamp`,
+    '1 thing to fix',
     'Part 2',
-    'greet · 1 refusal',
-    'met_nell',
-    'nell',
-    'farewell · 2 unwritten · unreachable',
+    'Beat 2',
+    FAREWELL,
+    '2 lines to write · cannot be reached',
   ])
-    assert.equal(all(row).length, 1, row);
-  const selected = (name: string) => all(name)[0].props.accessibilityState.selected;
-  assert.equal(selected('2 · unwritten'), true);
-  assert.deepEqual(
-    texts().filter((t) => t.includes('~')),
-    [],
-  );
+    assert.ok(drawn.includes(row), `${row}\nis not in\n${drawn.join('\n')}`);
+  assert.doesNotMatch(drawn.join('\n'), /~|w@1:|met_nell/);
+  const s = known.story;
+  known.story = { ...story, diagnostics: {} } as never;
+  assert.ok(lines().includes('written'), 'nothing left to do');
+  known.story = s;
 });
 
-// Breaks: Add beat ignoring the typed number (the computed next here is 3).
-test('Add beat 5 on the second part (part:1) writes beat 5 after beat 2 there', async () => {
+// Breaks: Add a beat here ignoring the typed number (the computed next here is 3), or adding it to another part.
+test('a beat of a typed number is added on the part whose pencil is open', async () => {
   posts = [];
-  type('number', '5', 1);
-  await press('Add beat', 1);
+  await press('Edit part 2');
+  type('number', '5');
+  await press('Add a beat here');
   assert.deepEqual(posts, [
     change([
       {
@@ -187,11 +199,12 @@ test('Add beat 5 on the second part (part:1) writes beat 5 after beat 2 there', 
   ]);
 });
 
-// Breaks: Add beat with the number left empty doing nothing (Number(undefined) is NaN, refused off
+// Breaks: a beat added with the number left empty doing nothing (Number(undefined) is NaN, refused off
 // screen), or taking the next number in its own part only (beat numbers are unique across the outline).
-test('Add beat with no number on part 1 writes beat 3, the next across the outline', async () => {
+test('a beat added on part 1 with no number is beat 3, the next across the outline', async () => {
   posts = [];
-  await press('Add beat', 0);
+  await press('Edit part 1');
+  await press('Add a beat here');
   const [, { ops }] = posts[0] ?? [, {}];
   assert.deepEqual(
     ops?.[0]?.value?.map((b: { n: number }) => b.n),
@@ -199,9 +212,16 @@ test('Add beat with no number on part 1 writes beat 3, the next across the outli
   );
 });
 
-test("Retitle with the field emptied removes beat 1's title; one Undo puts back that gesture", async () => {
-  await press('greet · 1 refusal'); // a node picked
-  await press('1  Meet Nell'); // beat 1 open, now picked
+// Break: the foot's Add a beat adding to the first part, or doing nothing.
+test("the foot's Add a beat adds the next one to the last part", async () => {
+  posts = [];
+  await press('＋ Add a beat');
+  const [{ path, value }] = posts[0][1].ops;
+  assert.deepEqual([path, value.at(-1)], [['parts', 1, 'beats'], { n: 3 }]);
+});
+
+test("Rename with the field emptied removes beat 1's title; one Undo puts back that gesture", async () => {
+  await press('Edit beat 1');
   posts = [];
   type('title', '');
   await press('Rename');
@@ -212,11 +232,18 @@ test("Retitle with the field emptied removes beat 1's title; one Undo puts back 
   assert.deepEqual(posts, [['/undo', { id: last }]]);
 });
 
-test('Link on beat 2 (part:1) adds the short ref pressed to its nodes', async () => {
-  await press('2 · unwritten'); // beat 2 open, now picked
+// Breaks: Link… offering what the beat already holds, or sending the name (or the whole ref) it shows.
+test('Link… offers by name what beat 2 does not hold yet, and adds the short ref of the one pressed', async () => {
+  await press('Edit beat 2');
+  const links = () =>
+    sheet()
+      .filter((e) => e.type === 'Pressable' && /^Link /.test(label(e)))
+      .map(label);
+  assert.deepEqual(links(), []);
   await press('Link…');
+  assert.deepEqual(links(), [`Link ${GREET}`, 'Link met nell', 'Link Nell, the baker']);
   posts = [];
-  await press('Link npcs/nell');
+  await press('Link Nell, the baker');
   assert.deepEqual(posts, [
     change([
       { path: ['parts', 1, 'beats', 0, 'nodes'], value: ['dialogues/farewell', 'npcs/nell'] },
@@ -224,31 +251,31 @@ test('Link on beat 2 (part:1) adds the short ref pressed to its nodes', async ()
   ]);
 });
 
-test("Trace of met_nell lists its setter then its reader; a listed row opens that node's sheet", async () => {
-  await press('1  Meet Nell'); // picked
-  await press('met_nell');
-  await press('Trace');
+/** What may be done with thing `ref`, as drawn in the open tray. */
+const actsOf = (ref: string) =>
+  nodes(sheet().find((e) => e.key === `acts ${ref}`)).filter((e) => e.type === 'Pressable');
+
+test("Trace of met_nell lists its setter then its reader; a listed name opens that thing's page", async () => {
+  await press('Edit beat 1');
+  await press('Trace', 0, actsOf(R('fact', 'met_nell')));
   assert.equal(top(), `trace:${R('fact', 'met_nell')}`);
   const listed = nodes(build.sheets.trace.body(R('fact', 'met_nell')));
-  assert.deepEqual(listed.filter((e) => e.type === 'Pressable').map(label), [
-    'set at greet (Beat 1)',
-    'read at farewell (Beat 2)',
-  ]);
-  await press('set at greet (Beat 1)', 0, listed);
+  assert.deepEqual(lines(listed), [`Set by ${GREET} (Beat 1)`, `Read by ${FAREWELL} (Beat 2)`]);
+  await press(GREET, 0, listed);
   assert.equal(top(), 'def:dialogues/greet.json');
 });
 
-// Break: Sheet on a person opening her fields instead of her own sheet, no Source beside it, or a
-// Source on a dialogue, whose fields are its only sheet.
-test("a person's row opens her own sheet and her source; a dialogue's, its fields only", async () => {
-  await press('nell');
-  await press('Edit');
+// Break: Edit on a person opening her file's fields instead of her own page, no File beside it, or a
+// File on a conversation, whose fields are its only page.
+test("a person's Edit opens her own page and File her file; a conversation has its fields only", async () => {
+  const nell = () => actsOf(R('npc', 'nell'));
+  await press('Edit', 0, nell());
   assert.equal(top(), 'npc:nell');
-  await press('File');
+  await press('File', 0, nell());
   assert.equal(top(), 'def:npcs/nell.json');
-  await press('greet · 1 refusal');
-  assert.equal(all('File').length, 0);
-  await press('Edit');
+  const greet = actsOf(R('dialogue', 'greet'));
+  assert.equal(all('File', greet).length, 0);
+  await press('Edit', 0, greet);
   assert.equal(top(), 'def:dialogues/greet.json');
 });
 
@@ -280,105 +307,84 @@ test("each node sheet's head names its kind, what is unwritten or refused, and u
   assert.equal(head('def', 'dialogues/farewell.json')[0], '\u00a0', 'its line keeps its room');
 });
 
-test('Go there starts in the room a story edge joins the node to, either way: nell to the hall, the cellar to its lamp', async () => {
-  await press('nell');
-  await press('Go there');
+test('Go there starts in the room a story edge joins the thing to, either way: nell to the hall, the lamp to its cellar', async () => {
+  await press('Go there', 0, actsOf(R('npc', 'nell')));
   assert.deepEqual(started, ['hall']);
-  await press('lamp');
-  await press('Go there');
+  await press('Go there', 0, actsOf(R('item', 'lamp')));
   assert.deepEqual(started, ['hall', 'cellar']);
 });
 
-// Breaks: Flow drawn on a row the walk has no node for, or opening a walk on another ref.
-test('Flow on a node row opens its walk; a person, not a node of the walk, has none', async () => {
-  await press('nell');
-  assert.equal(all('Flow').length, 0);
-  await press('farewell · 2 unwritten · unreachable');
+// Breaks: Flow drawn on a thing the walk has no node for, or opening a walk on another ref.
+test('Flow on a thing opens its walk; a person, not a node of the walk, has none', async () => {
+  assert.equal(all('Flow', actsOf(R('npc', 'nell'))).length, 0);
+  await press('Edit beat 2');
   await press('Flow');
   assert.equal(top(), `flow:${R('dialogue', 'farewell')}`);
 });
 
-const shown = (head: 'knowledge' | 'pacing', arg: string) =>
-  nodes(build.sheets[head].body(arg)).flatMap((e) =>
-    e.type === 'Text' || e.type === 'Pressable' ? [[e.type, label(e) ?? e.props.children]] : [],
-  );
-test('Knowledge at beat 2 lists met_nell, set at beat 1, as words: a fact has no sheet', () => {
-  assert.deepEqual(shown('knowledge', '2'), [['Text', 'Knows met_nell']]);
+const shown = (head: string, arg: string) => lines(nodes(build.sheets[head].body(arg)));
+test('Knowledge at beat 2 lists met_nell, set at beat 1', () => {
+  assert.deepEqual(shown('knowledge', '2'), ['Knows: met nell']);
 });
 
 test('Pacing lists the thin part (under half the median) first, numbered from 1, untitled parts bare', () => {
-  assert.deepEqual(shown('pacing', ''), [
-    ['Text', 'Part 2 · 0 words · thin'],
-    ['Text', 'Part 1 · Arrival · 1 word'],
-  ]);
+  assert.deepEqual(shown('pacing', ''), ['Part 2 · 0 words · thin', 'Part 1 · Arrival · 1 word']);
 });
 
-const words = (n: any[]) => n.filter((e) => e.type === 'Text').map((e) => e.props.children);
-test('one press on the picked beat shuts it and drops the pick; on an open, unpicked beat it only picks', async () => {
-  await press('nell'); // a node under open beat 1 picked
-  await press('1  Meet Nell');
-  assert.deepEqual([all('met_nell').length, all('Rename').length], [1, 1]);
-  await press('1  Meet Nell');
-  assert.deepEqual([all('met_nell').length, all('Rename').length], [0, 0]);
+// Breaks: two trays open at once, or a pencil that does not shut its own.
+test("one part's or beat's tray is open at a time; its pencil shuts it", async () => {
+  await press('Edit beat 1');
+  await press('Edit part 1');
+  assert.deepEqual([all('Rename').length, all('Link…').length], [1, 0]);
+  await press('Edit part 1');
+  assert.equal(all('Rename').length, 0);
 });
 
-test('Link… folds the links: shut, none; open, only the shorts beat 1 has no node of', async () => {
-  await press('1  Meet Nell'); // shut: opens and is picked
-  const binds = () => sheet().filter((e) => e.type === 'Pressable' && /^Link /.test(label(e)));
-  assert.deepEqual(binds().map(label), []);
-  await press('Link…');
-  assert.deepEqual(binds().map(label), ['Link dialogues/farewell']);
-});
-
-test('a story with no outline shows the plain no-story line and no Add beat; Add part asks /new for the outline starter', async () => {
-  // Breaks: Add beat offered on a part that does not exist, or Add part over no outline.json
+test('a world with no outline says so and offers no beat; Add a part asks /new for the outline starter', async () => {
+  // Breaks: a beat offered on a part that does not exist, or Add a part over no outline.json
   // writing a /change to a file that is not there instead of creating it.
   const s = known.story;
   known.story = { ...story, outline: null } as never;
   try {
-    assert.deepEqual([texts().includes('No story yet.'), all('Add beat').length], [true, 0]);
+    assert.deepEqual([lines().includes('No story yet.'), all('＋ Add a beat').length], [true, 0]);
     posts = [];
-    await press('Add part');
+    await press('＋ Add a part');
     assert.deepEqual(posts, [['/new', { kind: 'outline', name: 'outline' }]]);
   } finally {
     known.story = s;
   }
 });
 
-test('an outline.json the last /story refused offers no Add part', () => {
-  // Breaks: Add part offered over the author's broken outline.json, writing on a file play cannot read.
+test('an outline.json the last /story refused says why and offers no part', () => {
+  // Breaks: Add a part offered over the author's broken outline.json, writing on a file play cannot read.
   const s = known.story;
   known.story = { ...story, outline: { refused: 'outline.json: x' } } as never;
   try {
-    assert.deepEqual([texts().includes('outline.json: x'), all('Add part').length], [true, 0]);
+    assert.deepEqual([lines().includes('outline.json: x'), all('＋ Add a part').length], [true, 0]);
   } finally {
     known.story = s;
   }
 });
 
-test('a titled part opens with its title in the Retitle field, and an untouched Retitle keeps it', async () => {
-  // Breaks: the field opening blank on a titled part, so an untouched Retitle sends '' and deletes the title.
-  await press('Part 1  Arrival'); // open: now picked
-  const field = sheet().find(
-    (e) => e.type === 'TextInput' && e.props.accessibilityLabel === 'title',
-  );
+test('a titled part opens with its title in the field, and an untouched Rename keeps it', async () => {
+  // Breaks: the field opening blank on a titled part, so an untouched Rename sends '' and deletes the title.
+  await press('Edit part 1');
+  const now = field('title')!.props.defaultValue;
   posts = [];
   await press('Rename');
   assert.deepEqual(
-    [field.props.defaultValue, posts],
+    [now, posts],
     ['Arrival', [change([{ path: ['parts', 0, 'title'], value: 'Arrival' }])]],
   );
-  await press('Part 1  Arrival'); // shut, as the next test expects
 });
 
-test('Add part appends an empty part; Retitle writes the typed title on part 1, Remove deletes part 2', async () => {
+test('Add a part appends an empty one; Rename writes the typed title on part 1, Remove deletes part 2', async () => {
   // Breaks: an add that replaces the parts, or a part's edits landing on another part or a beat.
   posts = [];
-  await press('Add part');
-  await press('Part 1  Arrival'); // open: now picked
-  type('title', 'Placeholder one');
+  await press('＋ Add a part');
+  type('title', 'Placeholder one'); // part 1's tray is still open
   await press('Rename');
-  await press('Part 2');
+  await press('Edit part 2');
   await press('Remove');
   assert.deepEqual(posts, [
     change([{ path: ['parts'], value: [...outline.parts, { beats: [] }] }]),
@@ -389,35 +395,33 @@ test('Add part appends an empty part; Retitle writes the typed title on part 1, 
 
 test("after Remove, a later part's typed title and beat number do not follow its old id", async () => {
   // Breaks: drafts keyed `part:<i>` kept after a remove shifts every later part down one id,
-  // so Retitle or Add beat on what is now part 2 sends what was typed for the old part 2.
-  await press('Part 2');
+  // so Rename or Add a beat here on what is now part 2 sends what was typed for the old part 2.
+  await press('Edit part 2');
   type('title', 'Typed for old part 2');
-  type('number', '7', 1);
-  await press('Part 1  Arrival');
+  type('number', '7');
+  await press('Edit part 1');
   await press('Remove');
   posts = [];
-  await press('Part 2');
+  await press('Edit part 2');
   await press('Rename');
-  await press('Add beat', 1);
+  await press('Add a beat here');
   const sent = JSON.stringify(posts);
+  assert.ok(posts.length);
   assert.deepEqual([sent.includes('Typed for old part 2'), sent.includes('"n":7')], [false, false]);
 });
 
-test('a refused Remove keeps the part picked and its typed title', async () => {
-  // Breaks: the pick and drafts cleared before the remove is known to have happened.
+test('a refused Remove keeps the part open and its typed title', async () => {
+  // Breaks: the tray and drafts cleared before the remove is known to have happened.
   const s = known.story;
   const parts = ['Arrival', null, 'Gone'];
   const three = { ...story, outline: { ...story.outline, parts } } as never;
   known.story = three;
   try {
-    await press('Part 3  Gone');
+    await press('Edit part 3');
     type('title', 'Kept');
     await press('Remove'); // outline.json has no part 3
     known.story = three; // the refusal's run fetched /story again
-    assert.equal(
-      sheet().find((e) => e.props.accessibilityLabel === 'title')?.props.defaultValue,
-      'Kept',
-    );
+    assert.equal(field('title')?.props.defaultValue, 'Kept');
   } finally {
     known.story = s;
     roomedit.tell(''); // clear the refusal for the tests after
@@ -425,29 +429,26 @@ test('a refused Remove keeps the part picked and its typed title', async () => {
   }
 });
 
-// Breaks: a typed title kept apart from the sheets' drafts, which a reload brings back (formwrite.ts), lost
-// to a refused Retitle; the old title written back by a second Retitle before /story has the new one; or
-// a title kept over the story's once it shows it, its row picked or (as after a reload) not.
-test('a typed title is kept with the sheets’ drafts until the story shows it', async () => {
+// Breaks: a typed title kept apart from the pages' drafts, which a reload brings back (formwrite.ts), lost
+// to a refused Rename; the old title written back by a second Rename before /story has the new one; or
+// a title kept over the story's once it shows it, its tray open or (as after a reload) not.
+test('a typed title is kept with the pages’ drafts until the story shows it', async () => {
   const { drafts } = await import('./build/formwrite.ts');
   const kept = () => [...drafts.values()].includes('The cellar');
-  if (!sheet().some((e) => e.props?.accessibilityLabel === 'title')) await press('Part 2');
+  await press('Edit part 2');
   type('title', 'The cellar');
   assert.ok(kept(), 'a reload loses the title');
   answer = [409, 'changed on disk'];
   await press('Rename');
-  assert.ok(kept(), 'a refused Retitle dropped the title');
+  assert.ok(kept(), 'a refused Rename dropped the title');
   answer = undefined;
   posts = [];
   await press('Rename');
   await press('Rename');
   const write = change([{ path: ['parts', 1, 'title'], value: 'The cellar' }]);
   assert.deepEqual(posts, [write, write]);
-  await press('Part 2');
-  assert.ok(
-    !sheet().some((e) => e.props?.accessibilityLabel === 'title'),
-    'its row is still picked',
-  );
+  await press('Edit part 2');
+  assert.ok(!field('title'), 'its tray is still open');
   const s = known.story;
   known.story = {
     ...story,
@@ -461,56 +462,62 @@ test('a typed title is kept with the sheets’ drafts until the story shows it',
   }
 });
 
-// Breaks: a beat's title kept once the story shows it; or Add beat takes the removed beat's number again, and Retitle sends the old one's typed title (or a removed part's).
+// Breaks: a beat's title kept once the story shows it; or a new beat takes the removed beat's number again, and Rename sends the old one's typed title (or a removed part's).
 test('a removed beat leaves no typed title', async () => {
   const { drafts } = await import('./build/formwrite.ts');
-  await press('1  Meet Nell');
+  const kept = (words: string) => [...drafts.values()].includes(words);
+  await press('Edit beat 1');
   type('title', 'Meet Nell');
   sheet();
-  assert.ok(![...drafts.values()].includes('Meet Nell'), 'a title the story shows is still kept');
+  assert.ok(!kept('Meet Nell'), 'a title the story shows is still kept');
   type('title', 'Gone beat');
-  assert.ok([...drafts.values()].includes('Gone beat'));
+  assert.ok(kept('Gone beat'));
   await press('Remove');
-  assert.ok(![...drafts.values()].includes('Gone beat'));
+  assert.ok(!kept('Gone beat'));
+  await press('Edit beat 1');
   type('title', 'Gone with its part');
-  await press('Part 1  Arrival');
+  await press('Edit part 1');
   await press('Remove');
-  assert.ok(![...drafts.values()].includes('Gone with its part'));
+  assert.ok(!kept('Gone with its part'));
 });
 
-test('Seeds, opened, offers no Retitle or Remove', async () => {
-  // Breaks: a part's edits on Seeds, whose id 'seeds' reads as part number 0 and removes Part 1.
+// Breaks: the page losing a thing no beat holds, or what may be done with it; a seed nothing pays off told by its beat's
+// number where that has a title.
+test('Everything else has the seeds with no payoff and the things no beat holds, each with its acts', async () => {
   const s = known.story;
+  const [first] = story.outline.beats;
+  const beats = [{ ...first, nodes: first.nodes.slice(0, 2) }];
   known.story = {
     ...story,
-    outline: { ...story.outline, unpaid: [{ seed: 'lamp', n: 1 }] },
+    outline: { ...story.outline, beats, unpaid: [{ seed: 'lamp', n: 1 }] },
   } as never;
   try {
-    await press('Seeds');
-    assert.deepEqual([all('Rename').length, all('Remove').length], [0, 0]);
+    await press('Everything else');
+    const drawn = lines();
+    assert.ok(
+      drawn.includes('“lamp”, planted in Meet Nell, is never paid off.'),
+      drawn.join(' | '),
+    );
+    assert.ok(drawn.includes('Not in the story yet · 2'), drawn.join(' | '));
+    await press('Nell, the baker');
+    await press('Edit', 0, actsOf(R('npc', 'nell')));
+    assert.equal(top(), 'npc:nell');
   } finally {
     known.story = s;
   }
 });
 
-test('a sheet restored before /story arrives says Nothing here, the group the no-story line', async () => {
+test('before /story arrives a page restored says Nothing here, the Story that there is none, and either why a write was refused', async () => {
   const s = known.story;
   known.story = undefined;
   try {
-    assert.deepEqual(words(nodes(story_.storyRows())), ['No story yet.']);
+    assert.deepEqual(shown('story', ''), ['No story yet.']);
     roomedit.tell('refused: x');
     await settle();
     known.story = undefined; // the refusal's run fetched /story again
-    assert.deepEqual(words(nodes(story_.storyRows())), ['No story yet.']);
-    assert.deepEqual(words(nodes(roomedit.refusal())), ['refused: x']);
-    for (const head of ['trace', 'consequences', 'knowledge', 'facts', 'pacing'] as const)
-      assert.deepEqual(
-        nodes(build.sheets[head].body('1'))
-          .filter((e) => e.type === 'Text')
-          .map((e) => e.props.children),
-        ['Nothing here.'],
-        head,
-      );
+    assert.deepEqual(shown('story', ''), ['refused: x', 'No story yet.']);
+    for (const head of ['trace', 'consequences', 'knowledge', 'pacing'])
+      assert.deepEqual(shown(head, '1').slice(-1), ['Nothing here.'], head);
   } finally {
     known.story = s;
   }

@@ -9,10 +9,10 @@ import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { known } from './known.ts';
 import { note } from './note.tsx';
-import { lineName, refOf, sheetFor } from './refs.ts';
+import { sheetFor } from './refs.ts';
 import { inRow, row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
-import { things } from './things.ts';
+import { fileSaid, thingIn, things, whose } from './things.ts';
 
 const WORDS = {
   find: 'Search names, words and commands',
@@ -78,16 +78,13 @@ function around(words: string) {
 }
 /** A line's row: its words, whose they are, and the page they are on: the thing's, else the file of every text. */
 function spoken({ words, key = '', file = 'text.json' }: Line): Item {
-  const [kind, own] = key.split('.');
   file = file.replace(/\.cut$/, '.json'); // a cutscene's lines stand beside the file that names it
-  const ref = key
-    ? things().find((t) => t.ref.endsWith(`:${kind}/${own}`))?.ref
-    : refOf(file, known.files);
-  const thing = things().find((t) => t.ref === ref);
-  const detail = key ? lineName(key, known.files, known.story, known.rooms) : (thing?.name ?? file);
+  const { thing, words: named } = key
+    ? whose(key)
+    : { thing: thingIn(file), words: fileSaid(file) };
   const id = thing?.page ?? sheetFor(file, known.files);
   return {
-    ...{ kind: 'words', label: around(words), detail, id, ref },
+    ...{ kind: 'words', label: around(words), detail: named, id, ref: thing?.ref },
     ...(!thing && key && { key }),
   };
 }

@@ -1,57 +1,52 @@
-// The Project panel (docs/design/build-open-page.md, Project; slice 10): the search (search.tsx), then, while nothing is
-// searched for, the things last opened and every thing of the world in shut groups by what it is (kernel kinds.ts), each
-// kind with its New. The Story group is story.tsx's, World's settings worldtab.tsx's, Recent changes recent.tsx's.
-import { cloneElement, type ReactNode } from 'react';
-import { Text, TextInput, View } from 'react-native';
-import { GROUPS, makes, type Kind } from '../../../../kernel/ts/play/kinds.ts';
+// The Project page (loka-mgcff.10; the mock-up, docs/design/build-quiet.html): the search (search.tsx), then, while nothing is
+// searched for, the ways to the Story, the Facts and the World settings, and every kind of thing the world has with its
+// count, opening to their names. At the foot, New for every kind, and what was changed and opened last (recent.tsx).
+import type { ReactNode } from 'react';
+import { Pressable, Text, TextInput, View } from 'react-native';
+import { KINDS, makes, type Kind } from '../../../../kernel/ts/play/kinds.ts';
 import { create, NAMED, nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { opened, toggle } from './formwrite.ts';
+import { heading } from './homes.tsx';
 import { known } from './known.ts';
-import { load } from './generic.tsx';
-import { areaName } from './homes.tsx';
-import { note } from './note.tsx';
+import { nameList } from './namelist.tsx';
 import { commandListed, pick } from './palette.tsx';
+import * as quiet from './quiet.tsx';
 import { recentRows } from './recent.tsx';
 import { inRow, io, refusal, row, run, tell } from './roomedit.tsx';
 import { searchRows, seek, sought } from './search.tsx';
-import { act, rare, sheets } from './sheet.tsx';
-import { goTo, storyRows } from './story.tsx';
-import { lately, things, visit, type Thing } from './things.ts';
-import { worldRows } from './worldtab.tsx';
+import { act, sheets } from './sheet.tsx';
+import { asName, lately, things, visit, type Thing } from './things.ts';
 
 const WORDS = {
   contents: 'Project',
-  lately: 'Recently opened',
+  story: 'Story',
+  facts: 'Facts',
+  world: 'World settings',
+  spells: 'Actions and spells',
+  add: '＋ Add something',
   recent: 'Recent changes',
-  held: (name: string, n: number) => `${name} · ${n}`,
+  lately: 'Recently opened',
   new: (kind: string) => `New ${kind}`,
   typed: (k: Kind) => (k.dir === 'spell' ? 'the word that casts it' : `${k.one} name`),
   first: (k: Kind) =>
     `Type ${k.dir === 'spell' ? WORDS.typed(k) : `the ${WORDS.typed(k)}`} first, then press New ${k.one}.`,
-  more: (n: number) => `Show ${Math.min(n, PAGE)} more`,
-  nowhere: 'In no area',
-  page: (area: string) => `About ${area}`,
-  there: 'Go there',
 };
 const names = new Map<string, string>(); // a NAMED kind's key, as typed
-const PAGE = 20; // names shown at a time. mutate-skip: uncalibrated design value
-const fold = (name: string) => `project ${name}`; // an open fold's key, kept over a reload
-/** Opens the panel's Story group, for a beat found. */
-export const toStory = () => void opened.add(fold('Story'));
+const [ADD, RECENT] = ['project add', 'project recent']; // the foot's two folds, kept over a reload
 
 /** New `kind`: its starter under a free key (or the typed one), then its sheet: a person's or item's, else its file's. */
 export const made = (kind: string) =>
   NAMED.includes(kind) && !names.get(kind)?.trim() ? asked(kind) : making(kind);
 /** Asks for the name `kind` needs first: the Project panel at its field, saying so (New pressed, or picked by its words). */
 function asked(kind: string) {
-  const [title, kinds] = GROUPS.find(([, all]) => all.some((k) => k.dir === kind))!;
-  opened.add(fold(title));
+  opened.delete(RECENT);
+  opened.add(ADD);
   seek('');
   known.open('contents');
-  tell(WORDS.first(kinds.find((k) => k.dir === kind)!));
+  tell(WORDS.first(KINDS.find((k) => k.dir === kind)!));
 }
 const making = (kind: string) =>
   run(async () => {
@@ -73,59 +68,9 @@ const making = (kind: string) =>
       files.find((f) => f.endsWith(`/${key}.json`)) ?? files.find((f) => f !== 'cartridge.json');
     if (key && own && kind === 'quests') known.made[key] = own;
     if (key && ['npcs', 'items', 'quests'].includes(kind)) known.open(`${nodeOf(kind)}:${key}`);
+    else if (key && kind === 'facts') known.open(`facts:${key}`);
     else if (key && own) known.open(`def:${own}`);
   });
-
-const shown = new Map<string, number>(); // how many names of a long list are shown, once more were asked for
-/** `all`, a page at a time. */
-function paged(id: string, all: Thing[], line: (t: Thing) => ReactNode) {
-  const n = shown.get(id) ?? PAGE;
-  const more = () => (shown.set(id, n + PAGE), known.redraw());
-  return [
-    ...all.slice(0, n).map(line),
-    all.length > n ? (
-      <View key={`more ${id}`} style={row}>
-        {rare(WORDS.more(all.length - n), more, `more ${id}`)}
-      </View>
-    ) : null,
-  ];
-}
-const DIM = { ...type.label, color: ink('dim') };
-/** A thing by its name, with where it is; a room, with the way there. */
-const thing = (t: Thing) => (
-  <View key={t.ref} style={row}>
-    {act(t.name, () => visit(t.page, t.ref), undefined, t.ref)}
-    {t.kind.node === 'room' ? there(t) : note(t.where)}
-  </View>
-);
-const there = (t: Thing) =>
-  // beside its own name the words need not say it again; a screen reader still hears which
-  cloneElement(
-    rare(WORDS.there, () => goTo(t.key), `go ${t.key}`),
-    {
-      accessibilityLabel: `${WORDS.there}: ${t.name}`,
-    } as object,
-  );
-/** A fold, `name` with how many it holds. */
-const folded = (name: string, n: number | undefined, id: string, body: () => ReactNode[]) => {
-  const open = opened.has(fold(id));
-  return [
-    <View key={id} style={row}>
-      {act(
-        n === undefined ? name : WORDS.held(name, n),
-        () => toggle(fold(id)),
-        open,
-        `fold ${id}`,
-      )}
-    </View>,
-    open ? (
-      <View key={`${id} body`} style={INSIDE}>
-        {body()}
-      </View>
-    ) : null,
-  ];
-};
-const INSIDE = { paddingLeft: space.lg, paddingBottom: space.md }; // mutate-skip: layout
 
 /** New for `kind`; one whose key is the author's takes it in a field first. */
 const maker = (k: Kind) => [
@@ -142,81 +87,109 @@ const maker = (k: Kind) => [
   ) : null,
   act(WORDS.new(k.one), () => void made(k.dir), undefined, `new ${k.dir}`),
 ];
-/** The rooms, by area once there is more than one place to look: each area's fold leads to its page too. */
-function rooms(all: Thing[]) {
-  const areas = [...new Set(all.map((t) => t.area))].sort((a, b) =>
-    (a ?? '~').localeCompare(b ?? '~'),
-  );
-  if (areas.length < 2) return paged('rooms', all, thing);
-  return areas.flatMap((area) => {
-    const [name, its] = [area ? areaName(area) : WORDS.nowhere, all.filter((t) => t.area === area)];
-    const about = area && (
-      <View key="about" style={row}>
-        {rare(WORDS.page(name), () => known.open(`area:${area}`))}
-      </View>
-    );
-    return folded(name, its.length, `area ${area ?? ''}`, () => [
-      about,
-      ...paged(`area ${area}`, its, thing),
-    ]);
+/** The kinds in the order an author looks for them; a kind left out comes after these. The facts and the outline have pages. */
+const ORDER = 'rooms npcs items dialogues quests cutscene reactions actions statuses skills populations liquids'; // prettier-ignore
+const PAGES = ['facts', 'outline', 'spell']; // a spell is among the actions
+const place = (k: Kind) => (ORDER.split(' ').indexOf(k.dir) + 1 || KINDS.length) - 1;
+const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
+/** The things of kind `k`, by name; two of one name each say where they are. */
+function listed(k: Kind, its: Thing[]) {
+  const many = new Map<string, number>();
+  const bare = (t: Thing) => t.name.replace(/ \(\d+ of \d+\)$/, ''); // without things.ts's number for a twin
+  for (const t of its) many.set(bare(t), (many.get(bare(t)) ?? 0) + 1);
+  const names = its.map((t): quiet.Value => {
+    const go = () => visit(t.page, t.ref);
+    const where = many.get(bare(t))! > 1 && t.where;
+    const twin = t.name === bare(t) ? `${t.name} (${where})` : `${t.name.slice(0, -1)}, ${where})`;
+    const text = where ? twin : t.name;
+    return { text, key: t.ref, open: false, press: go, leads: go };
   });
+  return nameList(`project ${k.dir}`, names);
 }
-/** `kind`'s things under its name, where its group holds more than one kind; then its New. */
-function kindRows(k: Kind, its: Thing[], alone: boolean) {
-  if (!its.length) return [];
-  return [
-    alone ? null : (
-      <Text key={`kind ${k.dir}`} accessibilityRole="header" style={{ ...DIM, ...HEAD }}>
-        {k.many[0]!.toUpperCase() + k.many.slice(1)}
-      </Text>
-    ),
-    ...(k.dir === 'rooms' ? rooms(its) : paged(k.dir, its, thing)),
-    makes(k) ? (
-      <View key={`make ${k.dir}`} style={row}>
-        {maker(k)}
-      </View>
-    ) : null,
-  ];
+/** A kind's row, its name and how many there are, which a press opens to their names. */
+function kindRow(k: Kind, its: Thing[]) {
+  const id = `project ${k.dir}`;
+  const open = opened.has(id);
+  const name = k.dir === 'actions' ? WORDS.spells : cap(k.many);
+  return (
+    <View key={id} style={KIND}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${name} ${its.length}`}
+        aria-expanded={open}
+        onPress={() => toggle(id)}
+        style={ROW}
+      >
+        <Text style={{ ...type.log, color: ink('fg') }}>{name}</Text>
+        <Text style={{ ...type.log, color: ink('dim') }}>{its.length}</Text>
+      </Pressable>
+      {open && <View style={NAMES}>{listed(k, its)}</View>}
+    </View>
+  );
 }
-const HEAD = { paddingHorizontal: space.md, paddingTop: space.md } as const;
-/** What stands in a group before its things. */
-const FIRST: Record<string, () => ReactNode[]> = {
-  Story: storyRows,
-  World: () => worldRows(load),
-};
-/** A group: its kinds that have things, then a New for each that has none. */
-function group(title: string, kinds: Kind[]) {
-  // an area is its rooms' fold, and Story's one file is what its rows write
-  const own = things().filter((t) => kinds.includes(t.kind) && t.kind.dir !== 'areas');
-  const of = (k: Kind) => own.filter((t) => t.kind === k);
-  const none = kinds.filter((k) => makes(k) && !of(k).length && k.dir !== 'outline');
-  return folded(title, FIRST[title] ? undefined : own.length, title, () => [
-    ...(FIRST[title]?.() ?? []),
-    ...kinds.flatMap((k) => kindRows(k, of(k), kinds.length === 1)),
-    none.length ? (
-      <View key="none" style={row}>
-        {none.flatMap(maker)}
-      </View>
-    ) : null,
-  ]);
+function kinds() {
+  const all = things();
+  const of = (k: Kind) =>
+    all.filter((t) => t.kind === k || (k.dir === 'actions' && t.kind.dir === 'spell'));
+  return KINDS.filter((k) => !PAGES.includes(k.dir) && of(k).length)
+    .sort((a, b) => place(a) - place(b))
+    .map((k) => kindRow(k, of(k)));
 }
-/** Before a search: what was opened last, the groups, and the changes to undo. */
-function browse() {
+/** The foot, one of its two folds open at a time. */
+function foot() {
+  const turn = (id: string, other: string) => () => (opened.delete(other), toggle(id));
+  const dim = (words: string, id: string, other: string) =>
+    act(words, turn(id, other), opened.has(id), id, undefined, undefined, 'rare');
   const last = lately();
   return [
-    ...(last.length
+    <View key="foot" style={{ ...row, paddingTop: space.md }}>
+      {dim(WORDS.add, ADD, RECENT)}
+      {dim(WORDS.recent, RECENT, ADD)}
+    </View>,
+    opened.has(ADD) && (
+      <View key="new" style={row}>
+        {KINDS.filter((k) => makes(k) && k.dir !== 'outline').flatMap(maker)}
+      </View>
+    ),
+    ...(opened.has(RECENT) ? recentRows() : []),
+    ...(opened.has(RECENT) && last.length
       ? [
-          <Text key="lately" accessibilityRole="header" style={{ ...DIM, ...HEAD }}>
-            {WORDS.lately}
-          </Text>,
-          ...last.map(thing),
-          <View key="end" style={{ height: space.lg }} />, // mutate-skip: layout
+          heading(WORDS.lately),
+          <View key="last" style={NAMES}>
+            {nameList(
+              'lately',
+              last.map((t) => asName(t.ref) as quiet.Value),
+            )}
+          </View>,
         ]
       : []),
-    ...GROUPS.flatMap(([title, kinds]) => group(title, kinds)),
-    ...folded(WORDS.recent, undefined, WORDS.recent, recentRows),
   ];
 }
+const browse = () => [
+  <View key="ways" style={WAYS}>
+    {quiet.name(WORDS.story, () => known.open('story'))}
+    {quiet.name(WORDS.facts, () => known.open('facts'))}
+    {quiet.name(WORDS.world, () => known.open('def:cartridge.json'))}
+  </View>,
+  ...kinds(),
+  ...foot(),
+];
+// mutate-skip: layout and looks, all of it below
+const WAYS = {
+  ...row,
+  justifyContent: 'center',
+  columnGap: space.lg,
+  paddingBottom: space.md,
+} as const;
+const KIND = { marginHorizontal: space.md, borderTopWidth: 1, borderColor: ink('line') } as const;
+const ROW = {
+  minHeight: size.touch,
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+} as const;
+const NAMES = { paddingBottom: space.md } as const;
+
 sheets.contents = {
   title: () => WORDS.contents,
   body: () => [refusal(), ...searchRows(commandListed, pick), ...(sought() ? [] : browse())],

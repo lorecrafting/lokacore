@@ -11,7 +11,6 @@ const { known } = await import('./build/known.ts');
 const { story } = await import('./build/room.tsx');
 const { NAMES, partOf, show } = await import('./build/settings.tsx');
 const { sheets } = await import('./build/sheet.tsx');
-const { worldRows } = await import('./build/worldtab.tsx');
 
 const root = new URL('../../../', import.meta.url);
 const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'));
@@ -76,6 +75,7 @@ test('each part shows its own fields, one part at a time', async () => {
   const at = s.drawn().filter((n) => n?.props?.accessibilityState?.selected);
   assert.deepEqual(at.map(words), ['The game']);
   opened.clear();
+  opened.add('cartridge.json rest');
   assert.ok(s.has(['title']), 'the first, until one is picked');
   assert.equal(partOf(['a_new_field']), 'The game');
   const world = Object.keys(defs['source.cartridge'].properties.world.properties ?? defs.WorldSettings.properties); // prettier-ignore
@@ -105,23 +105,70 @@ test('a part can be left for another while a missing field is pointed at', async
   assert.equal(words(tab()), 'Movement');
 });
 
-// Breaks: a Checks row's field in a part that stays shut, or the tab's name opening another.
-test('a part opens for the field a Checks row points at, and from Project', async () => {
+// Breaks: a Checks row's field in a part that stays shut, or behind the shut Everything else.
+test('a part opens for the field a Checks row points at', async () => {
   const s = await page(CART);
   show('Levels');
+  opened.delete('cartridge.json rest');
   aimAt('cartridge.json', ['world', 'mount', 'riding']);
   assert.ok(s.has(['world', 'mount']));
   Object.assign((await import('./build/formwrite.ts')).aim, { key: '', due: false });
-  const opens: string[] = [];
-  const open = known.open;
-  known.open = (id) => void opens.push(id);
-  const tab = nodes(
-    worldRows((f) => (f === 'cartridge.json' ? { doc: CART, was: '' } : undefined)),
-  );
-  tab.find((n) => n?.props?.onPress && words(n) === 'The game').props.onPress();
-  known.open = open;
   assert.equal(sheets.def!.title('cartridge.json'), 'World settings');
-  assert.deepEqual([opens, NAMES.filter((n) => opened.has(`settings ${n}`))], [['def:cartridge.json'], ['The game']]); // prettier-ignore
+});
+
+// Breaks: a setting that no sentence says and no part holds, so the author cannot change it: the whole Coverage row
+// (docs/design/build-open-page.md, cartridge), written there and an Add where it is not.
+test('every setting can be reached, written or not', async () => {
+  const OWN = [
+    ...[
+      'title',
+      'entry',
+      'calendar',
+      'time_policy',
+      'chapters',
+      'ancestries',
+      'alternates',
+      'speech',
+    ],
+    ...['id', 'version', 'requires', 'supported_profiles', 'api_version'],
+  ];
+  const WORLD = [
+    ...['derived', 'carry', 'water', 'combat', 'bands', 'death', 'death_credit', 'theft', 'group'],
+    ...[
+      'gear_budget',
+      'levelling',
+      'movement',
+      'mount',
+      'trails',
+      'bell_cue',
+      'identity',
+      'construction',
+    ],
+  ];
+  const paths = [...OWN.map((k) => [k]), ...WORLD.map((k) => ['world', k])];
+  const least = (ks: string[]) => Object.fromEntries(ks.map((k) => [k, {}]));
+  let s = await page({ ...least(OWN), entry: 'hall', world: least(WORLD) });
+  const reached = new Set<string>();
+  for (const name of NAMES) {
+    show(name);
+    for (const p of paths) if (s.has(p)) reached.add(p.join('.'));
+  }
+  const names = paths.map((p) => p.join('.'));
+  assert.deepEqual(names.filter((n) => !reached.has(n)), ['entry']); // prettier-ignore
+  assert.ok(
+    s.drawn().some((n) => /^The player starts in hall at/.test(words(n))),
+    'its sentence',
+  );
+  s = await page({ title: 'Mill' });
+  opened.add('cartridge.json adds');
+  const adds = s
+    .drawn()
+    .flatMap((n) => (/^(add|mechanic) /.test(n?.key) ? [n.key.split(' ')[1]] : []));
+  const wrote = ['id', 'version', 'title', 'requires', 'supported_profiles', 'api_version'];
+  assert.deepEqual(
+    [...OWN, ...WORLD].filter((k) => !adds.includes(k) && !wrote.includes(k)),
+    [],
+  );
 });
 
 // Breaks: the first setting of `world` sent into a `world` that is not there, which the server refuses, or a later
@@ -130,17 +177,18 @@ test('the first setting makes `world`, the last takes it away', async () => {
   const writes = () =>
     posts.splice(0).map(({ path, value, delete: gone }) => [path, gone ?? value]);
   const { world: _, ...bare } = CART;
+  opened.clear();
   show('Movement');
   let s = await page(bare);
-  await s.press('Add…');
-  const riding = s.drawn().find((n) => n?.key?.startsWith?.('add mount '));
+  await s.press('＋ Add to it');
+  const riding = s.drawn().find((n) => n?.key?.match?.(/^(add|mechanic) mount /));
   riding.props.onPress();
   await settle();
   const [[path, value]] = writes() as [[string[], Node]];
   assert.deepEqual([path, Object.keys(value)], [['world'], ['mount']]);
   s = await page(CART); // one more goes beside those there
-  if (!s.drawn().some((n) => n?.key?.startsWith?.('add trails '))) await s.press('Add…');
-  s.drawn().find((n) => n?.key?.startsWith?.('add trails ')).props.onPress(); // prettier-ignore
+  if (!opened.has('cartridge.json adds')) await s.press('＋ Add to it');
+  s.drawn().find((n) => n?.key?.match?.(/^(add|mechanic) trails /)).props.onPress(); // prettier-ignore
   await settle();
   assert.deepEqual(writes().map(([at]) => at), [['world', 'trails']]); // prettier-ignore
   const remove = 'remove cartridge.json:["world","mount"]';

@@ -4,10 +4,11 @@
 // refused and named (in-game-builder-mode §5).
 import { Text, View } from 'react-native';
 import { ink } from './build.ts';
-import { fileName } from './refs.ts';
+import { stem } from './refs.ts';
 import { known } from './known.ts';
 import { inRow, io, row, run } from './roomedit.tsx';
 import { act } from './sheet.tsx';
+import { fileSaid, thingIn } from './things.ts';
 
 // placeholder: the owner writes these words
 export const WORDS = {
@@ -23,7 +24,7 @@ export const WORDS = {
   } as Record<string, string>,
   changed: (fields: string[]) => [fields.join(', '), 'changed'].filter(Boolean).join(' '),
   edit: 'edit', // a Book line's Undo (Build.tsx)
-  notUndone: (file: string) => `${named(file)} changed since; not undone.`,
+  notUndone: (file: string) => `${fileSaid(file)} changed since; not undone.`,
 };
 type Entry = { id: number; at: number; what: string; by: 'editor' | 'outside'; files: string[] };
 let journal: { of: unknown; rows: Entry[] } = { of: undefined, rows: [] };
@@ -50,13 +51,15 @@ const putBack = (id: number) =>
     return body?.file ? WORDS.notUndone(body.file) : String(body);
   });
 
-const named = (file: string) => fileName(file, known.files, known.story, known.rooms);
+/** A changed field of `file` in the words its page uses. */
+const field = (file = '', name: string) =>
+  known.caption?.(thingIn(file)?.kind.node ?? stem(file), [name]) ?? name.replaceAll('_', ' ');
 /** An entry's row words after its time: whose, then what (a /change names its fields, write.ts). */
 const said = ({ what, files }: Entry) => {
   const [verb, , ...rest] = what.split(' ');
   const row = verb === 'delete' && rest.length; // `delete <section> <key>`: the row's key names it
-  const names = row ? rest[0] : files.map(named).join(', ');
-  return `${names}: ${WORDS.did[verb] ?? WORDS.changed(verb === 'change' ? rest : [])}`;
+  const names = row ? rest[0]!.replaceAll('_', ' ') : files.map(fileSaid).join(', ');
+  return `${names}: ${WORDS.did[verb] ?? WORDS.changed(verb === 'change' ? rest.map((f) => field(files[0], f)) : [])}`;
 };
 const clock = (at: number) => new Date(at).toTimeString().slice(0, 5); // mutate-skip: a local HH:MM
 

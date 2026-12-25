@@ -1,15 +1,22 @@
 // Every thing of the world by its name, for the Project panel (contents.tsx) and its search (search.tsx): what it is,
 // where it is, and the page it opens. Read from the last /story; a kind is kernel/ts/play/kinds.ts's.
 import { KINDS, type Kind } from '../../../../kernel/ts/play/kinds.ts';
-import { toLine } from './conversation.tsx';
+import { lineWords, toLine } from './conversation.tsx';
 import { load } from './generic.tsx';
 import { given, learnedBy } from './given.ts';
 import { areaName, brings, ruleRows } from './homes.tsx';
 import { known } from './known.ts';
-import { nameOf, sheetFor, stem } from './refs.ts';
+import type { Value } from './quiet.tsx';
+import { fileName, nameOf, sheetFor, stem } from './refs.ts';
 import { whenPlays } from './trigger.tsx';
 
-/** `name` with its key when another of its kind has the same and is in the same place; `where` the room, person or area it is with; `area` a
+const WORDS = {
+  talk: (who: string) => `Talking to ${who}`,
+  unwritten: (key: string) => `${key.replaceAll('_', ' ')}, nothing written yet`,
+  twin: (name: string, n: number, all: number) => `${name} (${n} of ${all})`,
+};
+
+/** `name` with its number when another of its kind has the same and is in the same place; `where` the room, person or area it is with; `area` a
  * room's own. */
 export type Thing = {
   ref: string;
@@ -21,11 +28,34 @@ export type Thing = {
   area?: string;
 };
 const keyOf = (ref: string) => ref.slice(ref.lastIndexOf('/') + 1);
+const nodeOf = (ref: string) => ref.slice(ref.indexOf(':') + 1, ref.lastIndexOf('/'));
 const NODE = new Map(KINDS.map((k) => [k.node, k]));
-const named = (ref: string) => nameOf(ref, known.story, known.rooms);
+/** Its name; one with none, its key as words. */
+const named = (ref: string) => {
+  const name = nameOf(ref, known.story, known.rooms);
+  return name === keyOf(ref) ? name.replaceAll('_', ' ') : name;
+};
+/** The first clause of what fact `ref` means: what it is called. */
+const meant = (ref: string) =>
+  known.story?.facts
+    ?.find((f) => f.ref === ref)
+    ?.meaning?.split(/ \(|[;.]/)[0]!
+    .trim();
+/** Conversation `ref` by who it is with; one of several with them, by its first words too (before it has any,
+ * by its key as words: all there is to tell it by). */
+function talk(ref: string, at: Map<string, string>) {
+  const who = at.get(ref);
+  if (known.story?.names?.[ref]) return named(ref);
+  const words = lineWords(ref);
+  const begins = words ? `“${words}”` : WORDS.unwritten(keyOf(ref));
+  if (!who) return begins;
+  const more = [...at].some(([r, n]) => r !== ref && n === who && nodeOf(r) === 'dialogue');
+  const said = WORDS.talk(named(who));
+  return more ? `${said}: ${begins}` : said;
+}
 
 const ROOT: Record<string, string> = { attribute: 'attributes.json', resource: 'resources.json' };
-const READ = new Set(['fact', 'condition', 'story_point']); // kept with others in one file: what sets and reads it
+const READ = new Set(['condition', 'story_point']); // kept with others in one file: what sets and reads it
 const TALK = 'talk:'; // a conversation: a line of its speaker's page, no page of its own
 /** Opens page `id` of a thing. */
 export function visit(id: string, ref?: string) {
@@ -42,6 +72,7 @@ const own = (file: string, key: string) => {
 /** The page thing `ref` of `node` opens: its own, else its file's; what reads it, for one with neither. */
 function pageOf(ref: string, node: string) {
   const file = known.story?.homes?.[ref]?.from ?? known.files[ref] ?? known.story?.bundled?.[ref];
+  if (node === 'fact') return `facts:${ref}`;
   if (READ.has(node)) return `trace:${ref}`;
   if (node === 'dialogue') return file && `${TALK}${ref}`; // else choices written within another's line
   // one kept in its area's one file has no page, but a room: its fields there
@@ -64,14 +95,18 @@ function places() {
   }
   return at;
 }
-/** What `ref` is called: a rule and a cutscene its *when*, spawns and a restock what they bring, any other its name, else its key. */
+/** What `ref` is called: a rule and a cutscene its *when*, spawns and a restock what they bring, a fact what it means, a
+ * conversation who it is with, any other its name. */
 const called = (ref: string, node: string) =>
-  node === 'reaction'
-    ? (rules.get(ref) ?? named(ref))
-    : (['population', 'replenish'].includes(node) && brings(ref)) ||
-      (node === 'scene' && whenPlays(ref)) ||
-      named(ref);
+  (node === 'reaction' && rules.get(ref)) ||
+  (['population', 'replenish'].includes(node) && brings(ref)) ||
+  (node === 'scene' && whenPlays(ref)) ||
+  (node === 'fact' && meant(ref)) ||
+  (node === 'dialogue' && talk(ref, placed)) ||
+  named(ref);
+const copies = new Map<string, string>(); // a rule in every room of an area, by each room's
 let rules = new Map<string, string>();
+let placed = new Map<string, string>();
 
 /** The areas and the behaviours, which are no node of the graph. */
 function noNode(): Thing[] {
@@ -92,56 +127,111 @@ function noNode(): Thing[] {
       key: stem(file),
       kind: NODE.get('behaviour')!,
       page: `def:${file}`,
-      name: stem(file),
+      name: stem(file).replaceAll('_', ' '),
     },
   }));
   return [...areas, ...behaviours];
 }
 
-function read(): Thing[] {
-  const at = places();
-  const once = new Set<string>();
-  // a rule written once for every room of an area is a rule in each: one thing
-  const refs = [...new Set(known.nodes.map((n) => n.ref))].filter((ref) => {
+/** Every node once: a rule written once for every room of an area is a rule in each, and one thing. */
+function oneEach() {
+  copies.clear();
+  const once = new Map<string, string>();
+  return [...new Set(known.nodes.map((n) => n.ref))].filter((ref) => {
     const { at: home, rule } = known.story?.homes?.[ref] ?? {};
     const written = `${home} ${rule}`;
-    return !rule || (!once.has(written) && once.add(written));
+    if (rule && once.has(written)) return void copies.set(ref, once.get(written)!);
+    return once.set(written, ref);
   });
-  const node = (ref: string) => ref.slice(ref.indexOf(':') + 1, ref.lastIndexOf('/'));
+}
+/** `all` by name; those alike in name, kind and place each say which they are. */
+function apart(all: Thing[]) {
+  const same = new Map<string, Thing[]>();
+  for (const t of all) {
+    const words = `${t.kind.node} ${t.name} ${t.where ?? ''}`;
+    same.set(words, [...(same.get(words) ?? []), t]);
+  }
+  return [...same.values()]
+    .flatMap((of) =>
+      of.length < 2 ? of : of.map((t, i) => ({ ...t, name: WORDS.twin(t.name, i + 1, of.length) })),
+    )
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+}
+function read(): Thing[] {
+  const at = (placed = places());
+  const refs = oneEach();
   rules = new Map(
-    ruleRows(refs.filter((r) => node(r) === 'reaction')).map((r) => [r.key, r.words]),
+    ruleRows(refs.filter((r) => nodeOf(r) === 'reaction')).map((r) => [r.key, r.words]),
   );
   const areaOf = new Map(known.rooms.map((r) => [r.ref, r.area ?? undefined]));
   const made = refs.flatMap((ref): Thing[] => {
-    const [kind, page] = [NODE.get(learnedBy(ref) ? 'spell' : node(ref)), pageOf(ref, node(ref))];
+    const node = nodeOf(ref);
+    const [kind, page] = [NODE.get(learnedBy(ref) ? 'spell' : node), pageOf(ref, node)];
     if (!kind || !page) return [];
     const home = known.story?.homes?.[ref]?.at;
     const where = home?.startsWith('area:') ? areaName(home.slice(5)) : home || at.get(ref);
     return [
       {
         ...{ ref, key: keyOf(ref), kind, page, name: called(ref, kind.node) },
-        // a rule's words say where it is
+        // a rule's words say where it is, and a conversation's who with
         ...(where &&
-          kind.node !== 'reaction' && { where: where.includes('/') ? named(where) : where }),
+          !['reaction', 'dialogue'].includes(node) && {
+            where: where.includes('/') ? named(where) : where,
+          }),
         ...(areaOf.get(ref) && { area: areaOf.get(ref) }),
       },
     ];
   });
-  const all = [...made, ...noNode()];
-  const count = new Map<string, number>();
-  const twin = (t: Thing) => `${t.kind.node} ${t.name} ${t.where ?? ''}`;
-  for (const t of all) count.set(twin(t), (count.get(twin(t)) ?? 0) + 1);
-  return all
-    .map((t) => (count.get(twin(t))! > 1 ? { ...t, name: `${t.name} (${t.key})` } : t))
-    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  return apart([...made, ...noNode()]);
 }
-let kept: { of: unknown[]; all: Thing[] } | undefined;
+let kept: { of: unknown[]; all: Thing[]; by: Map<string, Thing> } | undefined;
 /** Every thing, by name; read again when the world or the game drawn changes, not at each redraw. */
 export function things() {
   const of = [known.nodes, known.story, known.files, known.rooms, !!given, load('resources.json')];
-  if (!kept || of.some((x, i) => x !== kept!.of[i])) kept = { of, all: read() };
+  if (!kept || of.some((x, i) => x !== kept!.of[i])) {
+    const all = read();
+    kept = { of, all, by: new Map(all.map((t) => [t.ref, t])) };
+  }
   return kept.all;
 }
+/** Thing `ref`; none for one with no page. */
+export const thingOf = (ref: string) => (things(), kept!.by.get(copies.get(ref) ?? ref));
+/** What `ref` is called, wherever Build names it. */
+export const plain = (ref: string) => thingOf(ref)?.name ?? called(ref, nodeOf(ref));
+/** The thing source file `file` holds, where it holds one. */
+export const thingIn = (file: string) =>
+  things().find(
+    (t) =>
+      [known.files[t.ref], t.ref].includes(file) ||
+      `${t.ref}.json` === file.replace('areas/', 'area:'),
+  );
+/** What source file `file` is called: its thing's name, else what it holds; never a path or a key. */
+export const fileSaid = (file: string) =>
+  thingIn(file)?.name ?? fileName(file, known.files, known.story, known.rooms).replaceAll('_', ' ');
+/** Whose text key `key` (`npc.nell.idle.0`) is: the thing, and the name of its field. */
+export function whose(key: string) {
+  const [kind = '', own = '', ...part] = key.split('.');
+  const thing = things().find((t) => t.ref.endsWith(`:${kind}/${own}`));
+  const path = part.map((s) => (/^\d+$/.test(s) ? +s : s));
+  const said = known.caption?.(kind, path) ?? part.join(' ').replaceAll('_', ' ');
+  return {
+    thing,
+    field: said,
+    words: [thing?.name ?? own.replaceAll('_', ' '), said].filter(Boolean).join(' › '),
+  };
+}
+/** What kind of thing `ref` is, in the author's word. */
+export const kindOf = (ref: string) => (thingOf(ref)?.kind ?? NODE.get(nodeOf(ref)))?.one ?? '';
+/** Opens thing `ref`; undefined, it has no page. */
+export const leads = (ref: string) => {
+  const t = thingOf(ref);
+  return t && (() => visit(t.page, ref));
+};
+/** The name of thing `ref` in a sentence: a way to it, where it has a page. */
+export const asName = (ref: string): string | Value => {
+  const go = leads(ref);
+  return go ? { text: plain(ref), key: ref, open: false, press: go, leads: go } : plain(ref);
+};
 const LATELY = 'loka-build-lately';
 const stored = (): string[] => JSON.parse(globalThis.localStorage?.getItem(LATELY) ?? '[]');
 const keep = (ids: string[]) =>

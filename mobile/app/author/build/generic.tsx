@@ -299,7 +299,7 @@ function body(file: string) {
   if (page !== null) return [refusal(), page?.(drop, inspected(file))]; // none yet: it is read
   const rules = afterFields(at, doc, refOf(file, known.files));
   if (g.kind === 'cartridge')
-    return [refusal(), settings(at, g.root, doc, (f) => load(f)?.doc), drop];
+    return [refusal(), ...[settings(at, g.root, doc, (f) => load(f)?.doc, drop)].flat()];
   return [refusal(), field(at, [], rootOf(g), g.doc), rules, drop];
 }
 

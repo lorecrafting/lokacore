@@ -241,7 +241,7 @@ test('Recent says what each change did to what: new, edit, delete, move, undo', 
 
 // Breaks: New making a fact or cutscene silently, with no sheet opened, or opening a
 // cutscene's quest or its `.cut` rather than its scene JSON (F14; the sheet edits JSON).
-test("New opens the new thing's file: facts.json, a cutscene's scene", async () => {
+test("New opens the new thing: the fact's own line in Facts, a cutscene's scene", async () => {
   const { sheets } = await import('./build/sheet.tsx');
   await import('./build/contents.tsx');
   const wrote: Record<string, string[]> = {
@@ -257,13 +257,12 @@ test("New opens the new thing's file: facts.json, a cutscene's scene", async () 
   });
   known.here = () => 'hall'; // the Book's room
   const body = () => sheets.contents.body('');
-  await press(body, 'Facts and topics · 0');
-  await press(body, 'Quests and cutscenes · 0');
+  await press(body, '＋ Add something');
   await press(body, 'New fact', 5);
   await press(body, 'New cutscene', 5); // hall is no room of this world
   known.rooms = [{ key: 'hall', ref: 'c@1:room/hall', title: 'Hall' }] as typeof known.rooms;
   await press(body, 'New cutscene', 5);
-  assert.deepEqual(opens.slice(0, 2), ['def:facts.json', 'def:scenes/cutscene_1.json']);
+  assert.deepEqual(opens.slice(0, 2), ['facts:fact_1', 'def:scenes/cutscene_1.json']);
   assert.match(opens[2], /^def:scenes\/cutscene_\d+\.json$/);
   // Breaks (loka-hcnlh.136): a cutscene not made in the room the player stands in, another kind
   // sending it, or a room this world does not define sent (the starter refuses it)
