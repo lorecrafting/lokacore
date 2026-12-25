@@ -316,7 +316,8 @@ test('Go there starts in the room a story edge joins the thing to, either way: n
 
 // Breaks: Flow drawn on a thing the walk has no node for, or opening a walk on another ref.
 test('Flow on a thing opens its walk; a person, not a node of the walk, has none', async () => {
-  assert.equal(all('Flow', actsOf(R('npc', 'nell'))).length, 0);
+  const nell = actsOf(R('npc', 'nell')); // drawn: the beat that holds her is open
+  assert.deepEqual([all('Go there', nell).length, all('Flow', nell).length], [1, 0]);
   await press('Edit beat 2');
   await press('Flow');
   assert.equal(top(), `flow:${R('dialogue', 'farewell')}`);
