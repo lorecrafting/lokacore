@@ -42,7 +42,7 @@ export const laid = (ids: string[]) => ({
 });
 /** Shuts the pages over the Book's: what stands beside it stays. */
 export const uncovered = ({ sheets = [], ...b }: Builder): Builder => {
-  const rest = sheets.slice(0, sheets.findLastIndex((id) => !isPage(id)) + 1);
+  const rest = sheets.filter((id) => !isPage(id));
   return kept(rest.length ? { ...b, sheets: rest } : b);
 };
 /** Build on or off, and the open sheets (bottom first, ids like `checks` or `room:<key>`), open only in Build.

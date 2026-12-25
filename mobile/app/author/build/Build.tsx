@@ -312,7 +312,7 @@ export function Strip({ children }: { children: ReactNode }) {
   const frame = (id: string, where?: 'over' | 'beside') => (
     <Frame
       {...{ id, scrolled, close, at: builder.at, wide: where, page: pageName() }}
-      under={where === 'over' && !isPage(ids.at(-2)) ? undefined : ids[ids.indexOf(id) - 1]}
+      under={ids.slice(0, ids.indexOf(id)).findLast((x) => !where || isPage(x) === isPage(id))}
       back={() => back(id === ids.at(-1) ? undefined : id)}
       foot={walking(id) && <Onward todos={missing(heard, api!, redrawStrip)} />}
     />

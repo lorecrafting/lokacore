@@ -238,7 +238,7 @@ export async function keptOpen(
   id: string,
   write: () => Promise<unknown>,
 ) {
-  open(id);
+  open((known.born = id));
   await write().catch((e) => {
     if (!now?.made) close(id);
     throw e;
