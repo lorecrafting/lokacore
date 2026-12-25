@@ -507,15 +507,15 @@ test('Everything else has the seeds with no payoff and the things no beat holds,
   }
 });
 
-test('before /story arrives a page restored says Nothing here, the Story that there is none, and either why a write was refused', async () => {
+test('before /story arrives a page restored says Nothing here, the Story that it is loading, and either why a write was refused', async () => {
   const s = known.story;
   known.story = undefined;
   try {
-    assert.deepEqual(shown('story', ''), ['No story yet.']);
+    assert.deepEqual(shown('story', ''), ['Loading…']);
     roomedit.tell('refused: x');
     await settle();
     known.story = undefined; // the refusal's run fetched /story again
-    assert.deepEqual(shown('story', ''), ['refused: x', 'No story yet.']);
+    assert.deepEqual(shown('story', ''), ['refused: x', 'Loading…']);
     for (const head of ['trace', 'consequences', 'knowledge', 'pacing'])
       assert.deepEqual(shown(head, '1').slice(-1), ['Nothing here.'], head);
   } finally {
