@@ -1,6 +1,6 @@
 // The sheet stack's host (docs/system/book-ui.md#author-mode; design §5): the registry of sheet
 // kinds, the frame with its one way back, and the scrolled body. Build.tsx owns the stack.
-import { cloneElement, useRef, useState, type ReactNode } from 'react';
+import { cloneElement, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { motion, size, space, type } from '../../book/tokens.ts';
 import { ink, isPage, PLACES, ROW, type Builder, sheets } from './build.ts';
@@ -85,17 +85,29 @@ export function Sheet({ id, y, scrolled }: Shown) {
         scrolled(now);
       }}
     >
-      {isPage(id) ? (
-        <View {...GROWS}>{bare(body) ? <Text style={WAITS}>{WORDS.loading}</Text> : body}</View>
-      ) : (
-        body
-      )}
+      {isPage(id) ? page(body) : body}
     </ScrollView>
   );
 }
 const FILL = { flexGrow: 1 }; // mutate-skip: layout
-/** Whether a page has nothing to draw: its file is still being read. */
-const bare = (n: ReactNode): boolean => (Array.isArray(n) ? n.every(bare) : !n || n === true);
+/** Whether a page's file is still being read: a part of it is undefined yet, and no more than its head stands. */
+function waits(n: ReactNode) {
+  const all = [n].flat(9) as (ReactElement | undefined)[];
+  return all.includes(undefined) && all.every((x) => !x || x.key === 'inspected');
+}
+/** A page's body, or under its head that it loads. */
+const page = (body: ReactNode) => (
+  <View {...GROWS}>
+    {waits(body)
+      ? [
+          body,
+          <Text key="loading" style={WAITS}>
+            {WORDS.loading}
+          </Text>,
+        ]
+      : body}
+  </View>
+);
 const WAITS = { ...type.small, color: ink('dim'), textAlign: 'center' } as const;
 
 type Framed = {

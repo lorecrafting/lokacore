@@ -12,6 +12,7 @@ import * as proseRules from './prose_rules.ts';
 import * as shown from './shown.ts';
 
 const { playing, playRows, playWith, until, updated } = await import('./build/play.tsx');
+const { timing } = await import('./build/timing.tsx');
 const { give } = await import('./build/given.ts');
 const { opened } = await import('./build/formwrite.ts');
 const { known } = await import('./build/known.ts');
@@ -472,10 +473,21 @@ test('a section is drawn only while it is open', () => {
   press('Last step');
 });
 
-// Break: the last edit's timing it took from the strip not drawn (audit F2.1).
+// Break: the last edit's timing it took from the strip not drawn (audit F2.1), or the time since told as its own.
 test("the page's foot has the last edit's timing", () => {
   const timings = { at: 0, compile: 9, publish: 1, kind: 'prose' };
   playWith({ game: () => undefined, heard: () => ({ timings }) as any });
   const label = (n: any) => n.props?.accessibilityLabel ?? '';
-  assert.equal(drawn().filter((n) => label(n) === 'Last edit timing, within 300 ms').length, 1);
+  const told = () =>
+    drawn()
+      .filter((n) => /^Last edit timing/.test(label(n)))
+      .map(label);
+  assert.deepEqual(told(), ['Last edit timing, within 300 ms']);
+  const built = { at: 0, compile: 9, publish: 1, kind: 'structural', sha256: 'a' } as const;
+  const after = (at: number) => !!timing(built, { sha256: 'a', at });
+  assert.deepEqual(
+    [after(59_000), after(142_000)],
+    [true, false],
+    'a Book opened later is no slow change',
+  );
 });

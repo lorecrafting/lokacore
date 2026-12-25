@@ -293,9 +293,9 @@ test('Enter and Escape leave a box in a tray for the pencil of its line', async 
     });
   const press = async (key: string, target: object) => {
     focused = target;
-    if (key === 'Enter') focused = undefined; // a one-line box leaves on it
     listeners.get('keydown')!({ key, target, stopPropagation() {} });
-    await new Promise((r) => setTimeout(r));
+    if (key === 'Enter') setTimeout(() => (focused = undefined)); // react-native-web leaves a one-line box a turn later
+    for (let i = 0; i < 3; i++) await new Promise((r) => setTimeout(r));
     return at.splice(0);
   };
   const open = () => [...opened].filter((k) => /^(say|tray) /.test(k));
