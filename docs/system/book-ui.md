@@ -1174,7 +1174,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       shown now`, or `nothing yet`; `…` until the map is read. A press opens, in order: `Add a person or item`, the ghost lines, the room's
       other descriptions, what happens here, the day forecast and `About this room`. Each room's stays as it was left.
   - **One press.** A press that leaves a box and lands on something else does both: the box saves and shuts once the press has come up, so nothing
-    moves from under it, and what was pressed opens once the words are saved. Words refused keep their box, which says why, and the next press goes on (loka-99hwt).
+    moves from under it, and what was pressed opens once the words are saved. Words refused keep their box, which says why, and the next press goes on. A press that opens a page or
+    a list, or turns Build off, shuts the box as it does so: its words are sent first, and refused ones wait in Checks as not saved (loka-99hwt).
   - **Title.** In Build a press on a page's own title, the room's or that of a person or an item, writes it in place, in its own lettering; unwritten, it shows
     `Unwritten name`. While a talk waits, the title is its speaker's and takes the talk's own line instead.
   - **The ways out** (`ways.tsx`; [the open page](../design/build-open-page.md#the-page), slice 3). In Build the
@@ -1852,12 +1853,21 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     fields alone: `The game` (its name, where it starts, chapters, what it needs, and any field no other part has), `Time and weather`, `Stats` (with links to `Pools` and
     `Attributes`), `Combat and death`, `Levels`, `Movement`. A Checks row's field shows its part. The first field added to `world` makes it, the last removed takes it away. Every field of
     the settings, of a pool, an attribute, a liquid, a bleed, a transport and a structure has a plain name (`settings.test.ts` walks the schema for one without).
-  - **A spell's, a skill's and a status's page, and an action's** (`ability.tsx`, `abilitycaptions.ts`; slice 13). The form, its fields named in plain words, in the
-    order they are made, with what an action does and a status's messages open; words kept under a text key are shown and written there. A spell (an action cast
-    by its word) is a kind of its own in Project; its `New spell` takes the word, letters alone, and makes the action with the fact that says it is learned. Under the
-    fields: `Learned from`, every thing that sets that fact to true (a skill's: every answer that teaches it), or a line that nothing does yet and what can; a status's `Given by` and
-    `Cured by`; each opens there. `Learn it in the playtest` and `Apply to player` are recorded steps of the playtest, or a line says the player has it already. A skill has no such press: only an
-    answer teaches one. Nothing says a word to the player for a spell not yet learned: the game refuses it as any unknown word.
+  - **A rule's own page** (`rulepage.tsx`, `madepage.tsx`; loka-mgcff.8). Its title is when it happens (`When the player enters <room>`), with a pencil of its own; then a path, `Only if` and
+    `Then`. At rest a condition reads a line each, a step whose words the player reads as those words, and any other step as a sentence; a person, item, room or quest named there leads to its
+    page. A pencil opens the one part it stands at, word by word as before (the sentence, above); a rule with words to write, or that does nothing yet, has its `Then` open. A sentence under the
+    path says how often it happens, where that is said (`It happens only once.`, `It is for every room of <area>.`, `It follows the pattern <name>.`). A rule that follows a pattern says the
+    pattern's parts with no pencil, `As in its pattern.` until the game holds it. A pattern itself, and a rule in its area's one file, are still the plain form.
+  - **A spell's, an action's, a skill's and a status's own page** (`abilitypage.tsx`, `abilitysaid.ts`, `ability.tsx`; loka-mgcff.8). The words the player reads, a line each (as it is done, `When it
+    cannot be done:`, `When the test fails:`, `What it asks:`), then what it is in sentences whose values open their fields under them, as an item's. A status is a path, `It begins`, `While it
+    lasts`, `It ends`, each its words and when that is. What teaches a spell or a skill, and what gives or cures a status, is a sentence too, each name a way there; past four, three and `<n> more`,
+    which opens the whole list; with none, a line says so and what can. `Learn it in the playtest` and `Apply to player` are recorded steps of the playtest, or a line says the player has it already.
+    A skill has no such press: only an answer teaches one. A spell (an action cast by its word) is a kind of its own in Project; its `New spell` takes the word, letters alone, and makes the action
+    with the fact that says it is learned. Nothing says a word to the player for a spell not yet learned: the game refuses it as any unknown word.
+  - **The end of these pages.** `＋ Add to it` lists what the file does not have, what needs a module turned on last; what is added opens where the page says it. `Everything else` holds only what no
+    line says, then the file and Delete. A Checks refusal opens the line it is at.
+  - **Two clocks.** Where the world's time follows the real clock at a rate of its own, every length of time on these pages says both: `After 1 hour of game time, about 72 seconds of real time.` (owner
+    2026-12-25, paraphrased: a status, a spell's wait and a rule's delay say it as a quest's limit does).
   - **ScenePage.** In Build a `.cut` page is captioned `page P` and edits through the seam's field;
     each line of a many-line page is its own press, as an in-place field's line, and opens and
     saves only that line. The page stays one key: its unconfirmed mark is on every line, and its

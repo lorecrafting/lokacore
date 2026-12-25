@@ -52,6 +52,7 @@ export function oftenSaid(d: Obj, v: ReturnType<typeof valued>): Piece[][] {
 export const ruleTitle = ({ whole }: Made) =>
   WORDS.title(whole.on ? told(say(whole.on as Obj, names)) : WORDS.none);
 
+/** `kind`: what kind of thing it is, under the title as on every page. */
 export function rulePage(m: Made, drop: ReactNode, kind?: ReactNode): ReactNode[] {
   const { f, whole } = m;
   const often = oftenSaid(whole, valued(m));
@@ -59,17 +60,17 @@ export function rulePage(m: Made, drop: ReactNode, kind?: ReactNode): ReactNode[
     ...PARTS.map((k) => [k, '']),
     ...OFTEN.map((k) => [k, 'often']),
   ]);
-  const said = [...PARTS.map((k) => [k]), ...pathsOf(often)];
   const theirs = f.doc.extends !== undefined; // what it does is its pattern's to write
+  const own = PARTS.filter((k) => !theirs || Object.hasOwn(f.doc, k));
+  const said = [...own.map((k) => [k]), ...pathsOf(often)];
   const then = !theirs && unsaid(m, whole.steps);
   return [
-    part(m, 'on', WORDS.when, quiet.title(ruleTitle(m)), !theirs && !whole.on),
-    kind, // what kind of thing it is, under the title as on every page
+    part(m, 'on', WORDS.when, [quiet.title(ruleTitle(m)), kind], !theirs && !whole.on, true),
     <View key="path" style={INSET}>
       {quiet.path([
         {
           ...{ key: 'if', head: SAID.if },
-          children: part(m, 'when', WORDS.if, holds(whole.when), false),
+          children: part(m, 'when', WORDS.if, holds(whole.when, m.unread), false),
         },
         {
           ...{ key: 'then', head: SAID.then },

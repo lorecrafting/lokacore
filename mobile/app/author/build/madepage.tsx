@@ -8,6 +8,7 @@ import { lines, say } from '../../../../kernel/ts/play/say.ts';
 import { space } from '../../book/tokens.ts';
 import { nameOf, ownCaption } from './captions.ts';
 import { deep, formOf, type Form } from './first.tsx';
+import { aiming } from './fieldstyle.ts';
 import { field } from './form.tsx';
 import { aim, id, opened, toggle, type Obj, type Step } from './formwrite.ts';
 import { given } from './given.ts';
@@ -27,31 +28,51 @@ import { openTray } from './tray.ts';
 import { wholeOf } from './whole.ts';
 
 /** Definition `file` as its page reads it; `whole`: with what its parent gives it, which is said but is not its own. */
-export type Made = { file: string; f: Form; whole: Obj; ref?: string };
+export type Made = { file: string; f: Form; whole: Obj; ref?: string; unread: boolean }; // `unread`: the game holds none yet, nor what its parent gives it
 /** `file`, compiled in `section` as `ref`; undefined while it is read, null for one whose fields are not its own. */
 export function madeOf(file: string, section: string, ref?: string): Made | null | undefined {
   const f = formOf(file);
   if (!f) return f;
   const canon = given?.canon?.() as Record<string, Record<string, object>> | undefined;
-  return { file, f, whole: wholeOf(f.doc, canon?.[section]?.[ref ?? '']), ref };
+  const made = canon?.[section]?.[ref ?? ''];
+  return {
+    file,
+    f,
+    whole: wholeOf(f.doc, made),
+    ref,
+    unread: f.doc.extends !== undefined && !made,
+  };
 }
 export const valueAt = (o: unknown, path: Step[]) =>
   path.reduce<unknown>((v, k) => Object(v)[k], o);
 const has = (o: Obj, k: string) => Object.hasOwn(o, k);
 /** Whether a Checks refusal points at `path` of its file, or under it. */
-const aimed = ({ f }: Made, path: Step[]) =>
+export const aimed = ({ f }: Made, path: Step[]) =>
   aim.due && aim.key.startsWith(id(f.at, path).slice(0, -1));
 
-/** Field `k` as it reads, `read`; its pencil pressed, or while it `must` be written, its own fields. What its parent gives is read only. */
-export function part(m: Made, k: string, label: string, read: ReactNode, must: boolean) {
+/** Field `k` as it reads, `read`; its pencil pressed, or while it `must` be written, its own fields, under it where it
+ * `stays`. What its parent gives is read only. */
+export function part(
+  m: Made,
+  k: string,
+  label: string,
+  read: ReactNode,
+  must: boolean,
+  stays = false,
+) {
   const { f, file, whole } = m;
   const key = keyOf(file, [k]);
   const own = has(f.doc, k) || whole[k] === undefined;
   if (own && (must || aimed(m, [k]))) opened.add(key);
   const open = own && opened.has(key);
   const turn = own ? () => openTray(open ? undefined : key) : undefined;
-  const fields = () => <View style={INSET}>{field(f.at, [k], f.props[k], f.doc[k])}</View>;
-  return quiet.line(label, open, turn, open ? quiet.picker(fields()) : read);
+  const box = id(f.at, [k]);
+  const fields = () => (
+    <View key={box} {...aiming(box, INSET)}>
+      {field(f.at, [k], f.props[k], f.doc[k])}
+    </View>
+  );
+  return quiet.line(label, open, turn, [(!open || stays) && read, open && quiet.picker(fields())]);
 }
 /** A run of a condition's or a step's words; the name of a thing with a page is a way there. */
 function piece(v: Obj, p: ReturnType<typeof say>[number], i: number): string | quiet.Value {
@@ -68,7 +89,8 @@ const plainly = (said: (string | quiet.Value)[], end = '.') => {
   return quiet.sentence([typeof first === 'string' ? capital(first) : (first ?? ''), ...rest, end], false); // prettier-ignore
 };
 /** Condition `v`, a line each, one within a group set in. */
-export function holds(v: unknown): ReactNode {
+export function holds(v: unknown, unread = false): ReactNode {
+  if (unread) return quiet.sentence([`${SAID.pattern}.`], false);
   const all = lines(v, names);
   if (!all.length) return quiet.sentence([`${SAID.always}.`], false);
   return all.map((l, i) => {
@@ -187,8 +209,10 @@ export function ending(m: Made, { places, said }: Lines, drop: ReactNode, first?
     if (k in places) openTray(keyOf(file, places[k] ? [places[k], '', k] : [k]));
     else opened.add(rest).add(id(f.at, [k]));
   };
+  const shut = (k: string) => Number(!!f.at.mech?.blocked.some((b) => b.field === k)); // those with a module to turn on last
   const chips = Object.keys(f.props)
-    .filter((k) => !here(k) && k !== 'abstract')
+    .filter((k) => !here(k) && k !== 'abstract' && !said.some((p) => p.length === 1 && p[0] === k)) // one with a line of its own is written there
+    .sort((a, b) => shut(a) - shut(b))
     .flatMap((k) => addOne(f.at, root, k, called(m, k), start(k)));
   const fold = (k: string, body: () => ReactNode) => ({
     ...{ open: opened.has(k), turn: () => toggle(k), body },

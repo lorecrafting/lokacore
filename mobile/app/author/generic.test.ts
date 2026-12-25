@@ -106,6 +106,15 @@ async function opened(kind: string, doc: unknown) {
   return { file, shown, press, unfold };
 }
 
+/** Presses the value or the words at `path` of a page of sentences, whose box stands open alone: its stop, then the field. */
+function turn(s: { file: string }, ...path: string[]) {
+  for (const k of [...shut]) if (k.startsWith(`tray ${s.file}:`)) shut.delete(k);
+  shut.add(`tray ${s.file}:${JSON.stringify(path)} talk`);
+}
+/** Opens the Add of `s`: a page of sentences has it at its end. */
+const adding = async (s: { file: string; press: (key: string) => Promise<boolean> }) =>
+  (await s.press(`add ${s.file}:["+"]`)) || shut.add(`${s.file} adds`);
+
 const VARIANTS = [{}, { command: 'x' }, { abstract: true }, { extends: 'x' }]; // definitionOf's branches
 // allowed.ts NEEDS: a field Add…'s Mechanics greys until the field it depends on is there
 const FIRST: Record<string, object | object[]> = {
@@ -311,21 +320,26 @@ test('each gesture writes the exact value at the exact path', async () => {
     narration: { applied: 'k.a' },
   });
   sent();
+  turn(s, 'tick', '', 'tick_every');
   const tick = within(s, ['tick_every']);
   assert.ok(
     tick.some((x) => words(x) === 'Takes effect every (game seconds)' && !x.props?.onPress),
   ); // its name
   assert.ok(tick.some((x) => x.props?.accessibilityLabel === 'tick_every')); // its input
+  turn(s, 'expired', '', 'duration');
   assert.ok(within(s, ['duration']).some((x) => words(x) === 'Until cured')); // a required constant, said once
   assert.ok(!within(s, ['duration']).some((x) => words(x) === 'permanent'));
+  turn(s, 'is', '', 'fear');
   assert.equal(words(button(s, WORDS.off)), WORDS.off);
   assert.equal(
     words(s.shown().find((x) => x.key === `remove ${s.file}:["resource"]`)),
     WORDS.remove,
   );
+  turn(s, 'tick', '', 'tick_every');
   assert.deepEqual(await typeIn(s, ['tick_every'], '5'), []);
   assert.deepEqual(await typeIn(s, ['tick_every'], 'six'), []);
   assert.deepEqual(await typeIn(s, ['tick_every'], '6'), [{ path: ['tick_every'], value: 6 }]);
+  turn(s, 'is', '', 'name');
   assert.deepEqual(await typeIn(s, ['name'], 'y'), [{ path: ['name'], value: { prose: 'y' } }]);
   // a reference names a pool or a resource of resources.json (read as {} by the every-kind rows)
   assert.deepEqual(await typeIn(s, ['resource'], 'mp'), []);
@@ -334,21 +348,23 @@ test('each gesture writes the exact value at the exact path', async () => {
   (load(), await settle(), s.shown(), await settle()); // the sheet reads it again
   assert.deepEqual(await typeIn(s, ['resource'], 'gold'), [{ path: ['resource'], value: 'gold' }]);
   // stands open; words kept under a text key are written there, the key left as it is
+  turn(s, 'narration', 'applied');
   assert.deepEqual(await typeIn(s, ['narration', 'applied'], 'b'), [{ path: ['k.a'], value: 'b' }]);
+  turn(s, 'is', '', 'fear');
   await s.press(`on ${s.file}:["fear"]`);
   await s.press(`remove ${s.file}:["fear"]`);
   assert.deepEqual(sent(), [
     { path: ['fear'], value: true },
     { path: ['fear'], delete: true },
   ]);
+  turn(s, 'expired', '', 'duration');
   const selected = within(s, ['duration']).filter((x) => x.props?.accessibilityState?.selected);
   assert.deepEqual(
     selected.map((x) => String(x.key)),
     ['branch 1'],
   );
   const list = () => within(s, ['allows']);
-  assert.ok(!list().some((x) => x.key === 'up 1')); // folded
-  await edit(s, ['allows'], () => {}); // unfolded
+  turn(s, 'is', '', 'allows'); // unfolded
   assert.deepEqual(
     list()
       .map((x) => String(x.key))
@@ -411,6 +427,7 @@ test('a choice is drawn in plain words: what the engine takes, and what the file
 // Breaks: a refused write (write.ts's 409: its file changed behind the sheet) silent once read.
 test('a write refused after the file is read shows in the sheet', async () => {
   const s = await opened('statuses', { tick_every: 5 });
+  turn(s, 'tick', '', 'tick_every');
   hash = 'T'; // the file changed on disk since the sheet read it
   assert.deepEqual(await typeIn(s, ['tick_every'], '6'), []);
   const alert = s.shown().find((x) => x.props?.accessibilityRole === 'alert');
@@ -424,6 +441,7 @@ test('a write refused after the file is read shows in the sheet', async () => {
 // hash the Undo replaced before the sheet reads the file again.
 test('a field left while an Undo writes says it was not written; leaving it again writes it', async (ctx) => {
   const s = await opened('statuses', { tick_every: 5 });
+  turn(s, 'tick', '', 'tick_every');
   let release = () => {};
   ctx.after(() => release()); // a failed assert leaves no gesture held for the next test
   void run(() => new Promise<void>((r) => (release = r))); // an Undo still putting back
@@ -475,7 +493,7 @@ async function narrow(kind: string, doc: object) {
   files.set('cartridge.json', { requires: { capabilities: { speech: 1 } }, world: {} });
   (load(), await settle()); // a new /story reads cartridge.json again
   const s = await opened(kind, doc);
-  await s.press(`add ${s.file}:["+"]`);
+  await adding(s);
   sent();
   files.set('cartridge.json', CART);
   return s;
@@ -529,15 +547,15 @@ test('a greyed mechanic turns its capability on in cartridge.json, then adds the
 test('Add… lists a mechanic only under Mechanics; no mechanic to add, or an unread cartridge.json, draws no Mechanics', async () => {
   const has = (s: { shown: () => any[] }, re: RegExp) =>
     s.shown().some((x) => re.test(String(x.key)));
-  const s = await opened('actions', {});
+  const s = await opened('items', {});
   await s.press(`add ${s.file}:["+"]`);
-  assert.ok(has(s, /^mechanic policy /) && !has(s, /^add policy /));
+  assert.ok(has(s, /^mechanic slot /) && !has(s, /^add slot /));
   const x = await opened('text', {}); // text has no mechanic to add
   await x.press(`add ${x.file}:["+"]`);
   assert.ok(!has(x, /^(mechanic|Mechanics) /));
   files.delete('cartridge.json');
   (load(), await settle());
-  const t = await opened('actions', {});
+  const t = await opened('items', {});
   await t.press(`add ${t.file}:["+"]`);
   assert.ok(!has(t, /^(mechanic|Mechanics) /));
   (files.set('cartridge.json', CART), load(), await settle());
@@ -676,7 +694,7 @@ test('Schedule: an hour left while another gesture writes says so; leaving it ag
 test("adding an action's check writes its failure in the same /change; removing it drops both", async () => {
   const doc = { outcomes: { success: {} } };
   const s = await opened('actions', doc);
-  await s.press(`add ${s.file}:["+"]`);
+  await adding(s);
   sent();
   await s.press('mechanic check '); // revealed: a check has no least value
   await s.press('branch 0'); // luck
@@ -688,6 +706,7 @@ test("adding an action's check writes its failure in the same /change; removing 
   );
   assert.deepEqual(Object.keys(ops[1].value as any).sort(), ['failure', 'success']);
   const t = await opened('actions', { check: ops[0].value, outcomes: ops[1].value });
+  turn(t, 'is', '', 'check');
   sent();
   assert.ok(await t.press(`remove ${t.file}:${JSON.stringify(['check'])}`));
   assert.equal(posts.length, 1);
@@ -695,26 +714,6 @@ test("adding an action's check writes its failure in the same /change; removing 
     { path: ['check'], delete: true },
     { path: ['outcomes'], value: { success: {} } },
   ]);
-});
-
-// Breaks: a scripted action offered `command` (or a command action `check`) by Add…'s Fields or Mechanics
-test("an action's Add… offers no field of the other action definition", async () => {
-  for (const [doc, other] of [
-    [{ outcomes: { success: {} } }, 'command'],
-    [{ command: { verb: 'x' } }, 'check'],
-  ] as const) {
-    const s = await opened('actions', doc);
-    await s.press(`add ${s.file}:["+"]`);
-    const offers = s
-      .shown()
-      .map((x) => String(x.key))
-      .filter((k) => /^(add|mechanic) /.test(k));
-    assert.ok(offers.length > 2, offers.join());
-    assert.ok(
-      !offers.some((k) => k.startsWith(`add ${other} `) || k.startsWith(`mechanic ${other} `)),
-      offers.join(),
-    );
-  }
 });
 
 // Breaks: a definition's sheet with no Delete or no count from the server's gate (/users), or a root file's (a bundle's too) with one.

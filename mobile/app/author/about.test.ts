@@ -8,6 +8,7 @@ import { space } from '../book/tokens.ts';
 
 const { story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
+const { opened: folds } = await import('./build/formwrite.ts');
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
 
 const root = new URL('../../../', import.meta.url);
@@ -88,6 +89,7 @@ test("Add…'s Mechanics options show their field's description", async () => {
 
 // Break: `The words for its name.` drawn again under every `Name`, or a description that says more hidden with it.
 test('a description that only repeats its field is not drawn', async () => {
+  folds.add('tray reactions/hum.json:["often","","cooldown"] talk'); // its value pressed
   const s = await opened('reactions/hum.json', { on: { event: 'clock_hour' }, cooldown: 5 });
   const said = (list: any[]) => list.map(words).join('|');
   const more = defs['source.ReactionRule'].properties.cooldown.description;

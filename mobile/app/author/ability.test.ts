@@ -18,7 +18,7 @@ const { ownCaption } = await import('./build/captions.ts');
 const { asRead } = await import('./build/order.ts');
 const { READS } = await import('./build/abilitycaptions.ts');
 await import('./build/generic.tsx'); // the import cycle's root
-const { ability } = await import('./build/ability.tsx');
+const { ability, listsOf, sourceSaid } = await import('./build/ability.tsx');
 const { things } = await import('./build/things.ts');
 
 const defs = JSON.parse(
@@ -87,7 +87,7 @@ const files = {
   [R('dialogue', 'nell_talk')]: 'dialogues/nell_talk.json',
 };
 const fact = { cartridge_id: 'w', cartridge_version: '1', kind: 'fact', key: 'lux_known' };
-/** The links under `ref`'s page, over reference `edges`. In a playtest: whynot.test.ts. */
+/** What the page of `ref` says of the game round it, over reference `edges`. In a playtest: whynot.test.ts. */
 function under(kind: string, ref: string, edges: object[], canon: object = {}) {
   const opens: string[] = [];
   const refs = Object.keys(files);
@@ -109,16 +109,20 @@ function under(kind: string, ref: string, edges: object[], canon: object = {}) {
     here: () => 'hall',
     game: { text: (k: string) => k, view: () => ({ view: { entities: [] } }) },
   } as never);
-  const drawn = () => nodes(ability(kind, ref) as never);
-  const buttons = () => drawn().filter((n) => n.props?.accessibilityRole === 'button');
+  const { from, none } = ability(kind, ref);
+  const all = () => void opens.push('all');
+  const said = from.map((x) => sourceSaid(x, all));
   return {
     opens,
-    said: () => drawn().map(words),
-    labels: () => buttons().map((n) => words(n)),
-    press: (label: string) =>
-      buttons()
-        .find((n) => words(n) === label)!
-        .props.onPress(),
+    none,
+    said: said.map((x) => x.pieces.map((p) => (typeof p === 'string' ? p : p.text)).join('')),
+    /** Presses the name that reads `text`. */
+    press: (text: string) => {
+      for (const { pieces, go } of said)
+        for (const p of pieces)
+          if (typeof p !== 'string' && 'go' in p && p.text === text) go[p.go]!();
+    },
+    lists: nodes(listsOf(from) as never).map(words),
   };
 }
 const edge = (from: string, to: string, more: object) => ({ from, to, path: '.x', ...more });
@@ -139,16 +143,18 @@ test('a spell says what teaches it, or that nothing does', () => {
     edge('world', known_, { path: '.death_credit[0].fact', set: true }), // a kill the world's settings credit
   ];
   const p = under('actions', lux, edges);
-  assert.deepEqual(p.labels(), ['Conversation: nell_talk', 'World settings']);
-  p.press('World settings');
+  assert.deepEqual(p.said, [
+    'They learn it from the conversation nell talk and the world settings.',
+  ]);
+  p.press('the world settings');
   assert.deepEqual(p.opens, ['def:cartridge.json']);
-  assert.ok(p.said().includes('Learned from'));
-  assert.match(under('actions', lux, []).said().join(' '), /Nothing teaches this yet/);
+  assert.match(under('actions', lux, []).none!, /Nothing teaches this yet/);
   const start = under('actions', lux, [], {
     facts: { [known_]: { value_type: { default: true } } },
   });
-  assert.match(start.said().join(' '), /Learned from.*The player knows it from the start\./);
-  assert.deepEqual(under('actions', R('action', 'dig'), edges).said(), []);
+  assert.equal(start.none, 'The player knows it from the start.');
+  const dig = under('actions', R('action', 'dig'), edges);
+  assert.deepEqual([dig.said, dig.none], [[], undefined]);
 });
 
 // Breaks: what cures a status listed as giving it, or the other way round; what only asks after it listed as either.
@@ -161,17 +167,17 @@ test('a status says what gives and what cures it; a skill what teaches it', () =
     edge(R('reaction', 'forget'), fed, { op: 'status_active' }),
     edge(R('item', 'hut'), fed, { path: '.weathering' }), // a building's
   ]);
-  const said = p.said().filter((s) => /^(Given|Cured) by$|^(Item|Action|Rule): \w+$/.test(s));
-  assert.deepEqual([...new Set(said)], ['Given by', 'Item: pie', 'Item: hut', 'Cured by', 'Item: tart', 'Action: dig']); // prettier-ignore
-  p.press('Item: pie');
+  assert.deepEqual(p.said, ['It comes from the item pie and the item hut.', 'It is cured by the item tart and the action dig.']); // prettier-ignore
+  p.press('the item pie');
   assert.deepEqual(p.opens, ['item:pie']);
   const axes = R('skill', 'axes');
   const taught = [edge(R('dialogue', 'nell_talk'), axes, { op: 'skill.acquire' }), edge(R('action', 'dig'), axes, { op: 'skill_compare' })]; // prettier-ignore
-  assert.deepEqual(under('skills', axes, taught).labels(), ['Conversation: nell_talk']);
+  assert.deepEqual(under('skills', axes, taught).said, [
+    'They learn it from the conversation nell talk.',
+  ]);
   const skill = { ...fact, kind: 'skill', key: 'axes' };
   const elf = under('skills', axes, [], { ancestries: { elf: { name: 'Elf', skill }, man: { name: 'Man' } } }); // prettier-ignore
-  assert.deepEqual([elf.said().includes('From birth: Elf'), elf.said().join().includes('Man')], [true, false]); // prettier-ignore
-  assert.ok(!elf.said().join().includes('Nothing teaches'));
+  assert.deepEqual([elf.said, elf.none], [['They learn it from birth, as Elf.'], undefined]);
 });
 
 // Breaks: a spell listed among the actions, or an action among the spells, in the Project panel.
@@ -179,4 +185,17 @@ test('a spell is a kind of its own in the Project panel', () => {
   under('actions', R('action', 'lux'), []);
   const of = (key: string) => things().find((t) => t.ref === R('action', key))?.kind.one;
   assert.deepEqual([of('lux'), of('dig')], ['spell', 'action']);
+});
+
+// Breaks: a sentence that runs on for a line a source, one of them left out with no way to it, or five said as four.
+test('past four sources a sentence says three, and leads to them all', () => {
+  const fed = R('status', 'fed');
+  const by = [R('item', 'pie'), R('item', 'tart'), R('item', 'hut'), R('action', 'dig'), R('reaction', 'forget')]; // prettier-ignore
+  const of = (n: number) => under('statuses', fed, by.slice(0, n).map((x) => edge(x, fed, { op: 'status.apply' }))); // prettier-ignore
+  assert.deepEqual([of(4).said[0]!.includes('more'), of(4).lists], [false, []]);
+  const p = of(5);
+  assert.deepEqual(p.said, ['It comes from the item pie, the item tart, the item hut and 2 more.']);
+  p.press('2 more');
+  assert.deepEqual(p.opens, ['all']);
+  assert.ok(p.lists.includes('the action dig') && p.lists.includes('the rule forget'));
 });

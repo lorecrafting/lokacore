@@ -1,4 +1,4 @@
-// size: allow 336, the chrome: the strip, the sheet host and the seam are one closure over the builder state
+// size: allow 341, the chrome: the strip, the sheet host and the seam are one closure over the builder state
 // Build mode's chrome (docs/system/book-ui.md#author-mode; slice 1.2): the Build toggle and strip,
 // the sheet host, auto-hold. Only the author preview requires it (author/seam.test.ts: `BUILD`).
 import { cloneElement, useState, type ReactNode } from 'react';
@@ -116,7 +116,12 @@ paletteWith({
 /** Opens a sheet on the stack (or pops back to it); the first remembers the focus to return. */
 export function open(id: string) {
   // the Book's page is its own: what stands over it and beside it shuts, so the press is seen to do something
-  if (wideNow && id === `room:${known.here()}`) return (set(cleared(builder)), redrawStrip());
+  if (wideNow && id === `room:${known.here()}`) {
+    const [foot] = builder.sheets ?? [];
+    set(cleared(builder));
+    redrawStrip();
+    return foot ? refocus(foot) : undefined; // what was pressed is gone with them
+  }
   show(opened(builder, id), id);
 }
 stack.swap = (id) => show(swapped(builder, id), id);
@@ -131,8 +136,8 @@ function show(next: Builder, id: string) {
 }
 /** Whether a sheet stands over the Book's page. */
 const covered = () => builder.on && (wideNow ? isPage(top()) : !!top());
-/** No sheet is open: only the page, or the page and a place beside it. */
-const bare = () => (builder.sheets ?? []).every((id) => wideNow && PLACES.includes(id));
+/** No sheet is open over the Book's page: only it, or it and what stands beside it. */
+const bare = () => (builder.sheets ?? []).every((id) => wideNow && !isPage(id));
 /** Close: back to the Book's page, the focus where it was before the first opened; on a wide window what stands beside it stays. */
 function close() {
   const [foot] = builder.sheets ?? [];

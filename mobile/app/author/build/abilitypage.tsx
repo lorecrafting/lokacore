@@ -19,6 +19,7 @@ import { restKey, told } from './itempage.tsx'; // a cycle: read at render time 
 import type { Piece } from './itemsaid.ts';
 import { known } from './known.ts';
 import {
+  aimed,
   clocked,
   ending,
   inShort,
@@ -32,7 +33,7 @@ import {
 import { note } from './note.tsx';
 import * as quiet from './quiet.tsx';
 import { row } from './roomedit.tsx';
-import { both, words } from './saidline.tsx';
+import { both, keyOf, words } from './saidline.tsx';
 
 const WORDS = {
   is: 'Edit what it is',
@@ -57,9 +58,11 @@ const WORDS = {
 };
 
 /** The words at `path`, where the definition has them, under `over`, what they are for. */
-function wordsAt({ file, f, whole }: Made, path: Step[], label: string, over?: string) {
+function wordsAt(m: Made, path: Step[], label: string, over?: string) {
+  const { file, f, whole } = m;
   const theirs = valueAt(whole, path);
   if (theirs === undefined) return null;
+  if (aimed(m, path)) opened.add(keyOf(file, path));
   const shown = (w: string) => [over && quiet.sentence([over], false), quiet.words(w)];
   return <View key={label}>{words({ file, f }, path, label, shown, { theirs }).line}</View>;
 }
@@ -141,6 +144,7 @@ export function statusPage(m: Made, drop: ReactNode): ReactNode[] {
   const stop = (key: string, head: string, label: string, pieces: Piece[]): quiet.Stop => {
     const path = ['narration', key];
     const theirs = valueAt(whole, path);
+    if (aimed(m, path)) opened.add(keyOf(file, pieces.length ? [key] : path));
     const read = (open: boolean) =>
       theirs === undefined ? null : words({ file, f }, path, '', quiet.words, { theirs, open });
     if (!pieces.length)

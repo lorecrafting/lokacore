@@ -1,0 +1,281 @@
+// A rule's, a spell's, an action's, a skill's and a status's own page (loka-mgcff.8; author/build/rulepage.tsx, abilitypage.tsx,
+// madepage.tsx): each reads as it plays, a pencil opens the one part it stands at, and nothing is said twice.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { beforeEach, test } from 'node:test';
+import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
+
+Object.assign(globalThis, { localStorage: { getItem: () => null, setItem: () => {} } });
+const { story } = await import('./build/room.tsx');
+const { sheets } = await import('./build/sheet.tsx');
+await import('./build/Build.tsx'); // the app's registration of the def: sheet
+const { known } = await import('./build/known.ts');
+const { give } = await import('./build/given.ts');
+const { aim, opened: folds } = await import('./build/formwrite.ts');
+const { actionSaid, eachSaid, lastsSaid, skillSaid, statusSaid } =
+  await import('./build/abilitysaid.ts');
+
+const root = new URL('../../../', import.meta.url);
+const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'));
+const defs = read('schemas/source/defs.schema.json').$defs;
+const settle = () => new Promise((r) => setTimeout(r));
+const CART = { requires: { capabilities: {} }, time_policy: { rate: 50 } };
+const files = new Map<string, unknown>([
+  ['text.json', { bolt: 'A bolt slides back.', blank: '~' }],
+]);
+const ref = (kind: string, key: string) => `w@1:${kind}/${key}`;
+const NAMES = { [ref('npc', 'bram')]: 'Old Bram', [ref('item', 'key')]: 'a key' };
+async function api(path: string, sent?: any): Promise<[number, any]> {
+  if (sent) return [200, { id: 1 }];
+  if (path === '/story') {
+    const all = Object.keys(NAMES).map((r) => ({ ref: r, kind: /:(\w+)\//.exec(r)![1] }));
+    return [200, { map: [], graph: { nodes: all, edges: [] }, names: NAMES, files: {} }];
+  }
+  if (path === '/templates' || path.startsWith('/users?')) return [200, []];
+  const dir = /^\/schema\/(\w+)$/.exec(path)?.[1];
+  if (dir) {
+    const stub = read(`schemas/source/${dir}.schema.json`);
+    return [200, { ...stub, $ref: stub.$ref.replace(/^defs\.schema\.json/, ''), $defs: defs }];
+  }
+  const file = decodeURIComponent(path.split('file=')[1] ?? '');
+  return files.has(file)
+    ? [200, { bytes: JSON.stringify(files.get(file)), sha256: 'S', kind: file.split(/[/.]/)[0] }]
+    : [404, null];
+}
+const none = () => {};
+const went: string[] = [];
+let canon: object = {};
+give({ canon: () => canon, here: () => 'hall', game: { text: () => undefined } } as never);
+beforeEach(() => ((canon = {}), folds.clear(), void went.splice(0)));
+
+let n = 0;
+/** `doc` opened as a new file of `kind`, in a world with cartridge `cart`. */
+async function page(kind: string, doc: object, cart: object = CART) {
+  files.set('cartridge.json', cart);
+  story(api, none, none, none);
+  await settle();
+  known.open = (id) => void went.push(id);
+  const file = `${kind}/p${n++}.json`;
+  files.set(file, doc);
+  for (let i = 0; i < 4; i++) (sheets.def.body(file), await settle());
+  const all = () => nodes(sheets.def.body(file));
+  const button = (name: string) =>
+    all().find((x) => x.props?.accessibilityRole === 'button' && [words(x), x.props.accessibilityLabel].includes(name)); // prettier-ignore
+  return {
+    ...{ file, all, button },
+    says: () => all().filter((x) => x.type === 'Text').map(words), // prettier-ignore
+    pencils: () => all().flatMap((x) => (x.props?.accessibilityLabel?.startsWith('Edit ') ? [x.props.accessibilityLabel] : [])), // prettier-ignore
+    press: async (name: string) => {
+      assert.ok(button(name), `no ${name}`);
+      (button(name).props.onPress({ stopPropagation: none }), await settle());
+    },
+  };
+}
+const LEVER = {
+  on: { event: 'entity_entered_room', npc: 'bram' },
+  when: { op: 'has_item', item: 'key' },
+  steps: [
+    { op: 'narrate', text: 'bolt' },
+    { op: 'wait', seconds: 300 },
+    { op: 'experience.grant', amount: 5 },
+  ],
+};
+
+const LUX = {
+  ...{ name: { prose: 'Lux' }, aliases: ['lux'], priority: 0, reason: { prose: 'Not here.' } },
+  target: { kind: 'spell', word: 'lux', learned: 'lux_known' },
+  outcomes: { success: { steps: [{ op: 'light.ignite' }], narration: { actor: 'bolt' } } },
+};
+const MIGHT = {
+  ...{ name: { prose: 'mighty' }, duration: 3600, tick_every: 1800, per_tick: -2, resource: 'hp' },
+  narration: { applied: 'bolt', tick: { prose: 'It burns.' }, expired: { prose: 'It drains.' } },
+};
+
+// Breaks: a rule's words shown as a step's, a part with no pencil or two, a field said by a line and drawn again under
+// Everything else, the page's title also the frame's, or a named person leading nowhere.
+test('a rule reads as it plays, each part a pencil away', async () => {
+  const p = await page('reactions', { ...LEVER, once: true });
+  const said = p.says();
+  for (const w of [
+    'When Old Bram enters any room',
+    'The player has a key.',
+    'A bolt slides back.',
+    'Give 5 XP.',
+    'It happens only once.',
+  ])
+    assert.ok(said.includes(w), `${w}: ${said.join(' | ')}`);
+  assert.ok(sheets.def.heads!(p.file) && !sheets.def.heads!('scenes/x.json'));
+  const pencils = ['Edit when it happens', 'Edit only if', 'Edit what it does', 'Edit how often'];
+  assert.deepEqual(p.pencils(), pencils);
+  await p.press('Everything else');
+  assert.ok(!p.says().some((w) => /Once|Only if$|show text/.test(w) && w !== 'Only if'), p.says().join(' | ')); // prettier-ignore
+  await p.press('Edit what it does');
+  assert.ok(p.says().includes('show text'));
+  assert.ok(p.says().includes('The player has a key.'), 'the rest stays as it reads');
+});
+
+// Breaks: a length of time in a rule with no word of which clock it is on, or a real time told where the two are one.
+test('a wait and a pause say how long they are in real time', async () => {
+  const doc = { ...LEVER, cooldown: 3600 };
+  const real = (await page('reactions', doc)).says();
+  assert.ok(real.includes('Later, after 5 minutes of game time, about 6 seconds of real time.'), real.join(' | ')); // prettier-ignore
+  assert.ok(real.includes('It does not happen again for 1 hour of game time, about 72 seconds of real time.')); // prettier-ignore
+  for (const cart of [{ requires: CART.requires }, { ...CART, time_policy: { rate: 1 } }]) {
+    const said = (await page('reactions', doc, cart)).says();
+    assert.ok(said.includes('Later, after 5 minutes.'), said.join(' | '));
+  }
+});
+
+// Breaks: a rule with words still to write, or that does nothing yet, reading as if it were whole.
+test('what is still to be written stands open', async () => {
+  for (const steps of [[], [{ op: 'narrate', text: 'blank' }]]) {
+    const p = await page('reactions', { on: { event: 'clock_hour' }, steps });
+    assert.ok(p.button('Add step'), JSON.stringify(steps));
+    assert.ok(p.says().includes('Always.'));
+  }
+});
+
+// Breaks: a rule that follows a pattern said to hold always, or to do nothing, before the game has it; what its pattern
+// gives it changed as if it were its own.
+test('a rule that follows a pattern says the pattern’s, with no pencil at it', async () => {
+  const doc = { extends: 'shows', with: { n: 5 } };
+  const p = await page('reactions', doc);
+  assert.ok(p.says().includes('As in its pattern.') && !p.says().includes('Always.'));
+  known.files = { [ref('reaction', 'lever')]: p.file };
+  canon = { reactions: { [ref('reaction', 'lever')]: LEVER } };
+  for (let i = 0; i < 4; i++) (sheets.def.body(p.file), await settle());
+  assert.ok(p.says().includes('A bolt slides back.'), p.says().join(' | '));
+  assert.ok(p.says().includes('It follows the pattern shows.'));
+  assert.deepEqual(p.pencils(), ['Edit how often']);
+  await p.press('Everything else');
+  assert.ok(p.button('What the pattern asks for'));
+  assert.ok(!p.all().some((x) => x.key === `${p.file}:["when"]`), 'its lines are above');
+});
+
+// Breaks: a part just added standing nowhere in sight; one the file has offered again.
+test('what is added opens where the page says it', async () => {
+  const p = await page('reactions', LEVER);
+  await p.press('＋ Add to it');
+  assert.ok(!p.button('Then'));
+  await p.press('Not again for');
+  assert.ok(folds.has(`tray ${p.file}:["often","","cooldown"] talk`));
+  assert.ok(!folds.has(`${p.file} adds`));
+  const child = await page('statuses', { extends: 'p' });
+  await child.press('＋ Add to it');
+  await child.press('Lasts');
+  assert.ok(folds.has(`tray ${child.file}:["expired","","duration"] talk`));
+});
+
+// Breaks: a refusal from Checks at one of these opening nothing, or all the rest of the page with it.
+test('a refusal opens the line it is at', async (t) => {
+  t.after(() => Object.assign(aim, { key: '', due: false }));
+  const rule = await page('reactions', { ...LEVER, cooldown: 0, silent: true });
+  const at = (path: unknown[], p = rule) => {
+    folds.clear();
+    Object.assign(aim, { key: `${p.file}:${JSON.stringify(path)}`, due: true });
+    p.all();
+    return [...folds].filter((k) => k.startsWith('tray ') || k.endsWith(' rest'));
+  };
+  assert.deepEqual(at(['steps', 0, 'text']), [`tray ${rule.file}:["steps"] talk`]);
+  assert.deepEqual(at(['cooldown']), [`tray ${rule.file}:["often","","cooldown"] talk`]);
+  const spell = await page('actions', LUX);
+  const actor = ['outcomes', 'success', 'narration', 'actor'];
+  assert.deepEqual(at(actor, spell), [`tray ${spell.file}:${JSON.stringify(actor)} talk`]);
+  assert.deepEqual(at(['target', 'learned'], spell), [`${spell.file} rest`], 'no line says it');
+  const status = await page('statuses', MIGHT);
+  assert.deepEqual(at(['narration', 'tick'], status), [`tray ${status.file}:["tick"] talk`]);
+  assert.deepEqual(at(['narration', 'applied'], status), [
+    `tray ${status.file}:["narration","applied"] talk`,
+  ]);
+});
+
+// Breaks: a spell whose words, price, test or teacher is not on its page; a status that does not say when it takes effect.
+test('a spell and a status read as they play', async () => {
+  const spell = await page('actions', LUX);
+  const said = spell.says().join(' | ');
+  for (const w of [
+    'A bolt slides back.',
+    'When it cannot be done:',
+    'Not here.',
+    'The player says “lux”. What it does: light the target. It is called “Lux”.',
+  ])
+    // prettier-ignore
+    assert.ok(said.includes(w), `${w}: ${said}`);
+  assert.equal(spell.pencils().length, 3);
+  const status = await page('statuses', MIGHT);
+  assert.ok(!sheets.def.heads!(status.file), 'its title is the frame’s');
+  const all = status.says();
+  for (const w of [
+    'It burns.',
+    'Every 30 minutes of game time, about 36 seconds of real time.',
+    'After 1 hour of game time, about 72 seconds of real time.',
+  ])
+    // prettier-ignore
+    assert.ok(all.includes(w), `${w}: ${all.join(' | ')}`);
+  assert.ok(all.join().includes('While it lasts, each time it takes 2 HP.'), all.join(' | '));
+  assert.equal(status.pencils().length, 4);
+  await status.press('Everything else');
+  assert.ok(!status.button('Remove change each time') && status.says().includes('Messages'));
+  assert.ok(!status.says().includes('As it starts'), 'its words are on the page');
+});
+
+const v = (text: string) => text;
+const named = (kind: string, x: unknown) =>
+  kind === 'condition' ? 'it is night' : String((x as { key?: string })?.key ?? x ?? '…');
+const told = (said: unknown[][]) => said.map((s) => s.join('')).join(' ');
+const clock = (s: unknown) => (typeof s === 'number' ? ' (game)' : '');
+const act = (d: object) => told(actionSaid(d, v, named, () => 'ring it', clock));
+
+// Breaks: any part of one of these unsaid, said of the wrong thing, or its number turned round.
+test('each sentence says its own part', () => {
+  const at = { kind: 'detail', room: 'yard', detail: 'old_well' };
+  assert.equal(
+    act({ target: at, aliases: ['dig', 'delve'], policy: {}, costs: [{ resource: 'mv', amount: 3 }], check: { kind: 'luck', chance: 40 }, duration: 60, cooldown: 120, outcomes: { success: { steps: [{}] }, failure: { steps: [{}] } } }), // prettier-ignore
+    'An action. The player does it at old well in yard, if it is night. The player can type “dig” or “delve”. It costs 3 MV. ' +
+      'It is tested by 40% luck. When it works: ring it. When the test fails: ring it. It takes 1 minute (game). ' +
+      'It cannot be done again for 2 minutes (game).',
+  );
+  const craft = { consume: { quantity: 2, items: ['eel (eel_1)', 'eel (eel_2)', 'cod'] }, yield: { items: ['stew'] } }; // prettier-ignore
+  assert.match(act({ target: { kind: 'use', tool: { tag: 'rod' } }, craft }), /with an item tagged rod\. It uses up 2 of eel or cod and gives stew\./); // prettier-ignore
+  assert.match(act({ target: { kind: 'spell', word: 'lux', aimed: { scopes: ['room_occupants', 'inventory'] } } }), /says “lux” at someone there or an item they carry\./); // prettier-ignore
+  assert.match(act({ command: 'use_service' }), /^An action the game has: use service\./);
+  const test = (check: object) => /tested by (.*?)\. */.exec(act({ target: at, check }))![1];
+  assert.deepEqual(
+    [
+      test({ kind: 'threshold', resource: 'mv', difficulty: 5 }),
+      test({ kind: 'attribute_threshold', attribute: 'wits', difficulty: 6 }),
+      test({ kind: 'opposed', skill: 'stealth', npc: 'bess' }),
+      test({ kind: 'track', skill: 'hunting' }),
+    ],
+    ['at least 5 MV', 'wits of at least 6', 'stealth against bess', 'finding a trail by hunting'],
+  );
+  assert.equal(
+    told(skillSaid({ profession: 'Woodcraft', prerequisite: {}, hidden: true, growth: [1, 2] }, v, named)), // prettier-ignore
+    'A skill listed under Woodcraft. They can learn it if it is night. It is hidden until they can. It grows with use, to level 3.',
+  );
+  assert.equal(
+    told(statusSaid({ kind: 'debuff', modifies: [{ attribute: 'str', modifier: -2 }], ticks: [{ resource: 'hp', per_tick: 4 }], resistances: { fire: 50, cold: -20 }, blocks: ['cast'], fear: true, concealment: 'hidden' }, v, named)), // prettier-ignore
+    'A bad status. While it lasts, str is 2 lower; each time it gives 4 HP; fire damage is 50% lower and cold damage is 20% higher; they cannot do cast; they flee a fight; they are hidden.',
+  );
+  assert.equal(told([lastsSaid({ duration: 'permanent' }, v, clock), eachSaid({ tick_every: 60 }, v, clock)]), 'When it is cured. Every 1 minute (game).'); // prettier-ignore
+});
+
+// Breaks: a scripted action offered `command` (or a command action `check`) by Add…'s Fields or Mechanics
+test("an action's Add… offers no field of the other action definition", async () => {
+  for (const [doc, other] of [
+    [{ outcomes: { success: {} } }, 'command'],
+    [{ command: { verb: 'x' } }, 'check'],
+  ] as const) {
+    const s = await page('actions', doc);
+    await s.press('＋ Add to it');
+    const offers = s
+      .all()
+      .map((x) => String(x.key))
+      .filter((k) => /^(add|mechanic) /.test(k));
+    assert.ok(offers.length > 2, offers.join());
+    assert.ok(
+      !offers.some((k) => k.startsWith(`add ${other} `) || k.startsWith(`mechanic ${other} `)),
+      offers.join(),
+    );
+  }
+});

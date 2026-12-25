@@ -276,6 +276,24 @@ test('beside the page the focus is never left on something gone', async () => {
   open('contents');
   await settle();
   assert.deepEqual(at.splice(0), ['Project']);
+  // Breaks (review of #967): what a page was opened from losing the focus as its way back shuts it, with the playtest beside
+  // it, or as the page of the room played does
+  open('play');
+  active(thing('a name on the page'));
+  open('quest:ring');
+  active(null);
+  drawn()
+    .find((n) => n.props?.accessibilityLabel === 'Back to Page')!
+    .props.onPress();
+  await settle();
+  assert.deepEqual(at.splice(0), ['a name on the page']);
+  active(thing('a name on the page'));
+  open('quest:ring');
+  open('room:hall');
+  await settle();
+  assert.deepEqual(at.splice(0), ['a name on the page']);
+  open('contents');
+  at.length = 0;
   // Breaks (review of slice 10): Cmd-K's field losing the focus it took to the tab
   active(thing('a room’s title', false));
   open('contents');

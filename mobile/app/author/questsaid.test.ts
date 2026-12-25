@@ -127,4 +127,8 @@ test('what a sentence names leads to its page', () => {
   const said = [say('npc', 'hob'), say('item', { key: 'ring' }), say('condition', 'p'), say('npc', undefined)]; // prettier-ignore
   for (const text of said) leads(text)?.();
   assert.deepEqual(opened, ['npc:hob', 'item:ring']);
+  const two = leading(() => 'a guard'); // two of one name: which it is, no one can say
+  assert.ok((two.named('npc', 'gate'), two.named('npc', 'gate'), two.leads('a guard')));
+  two.named('npc', 'wall');
+  assert.equal(two.leads('a guard'), undefined);
 });

@@ -104,11 +104,16 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   area`, `A story point is reached`, `A quest ends`, `They do an action`, `They sleep in a paid bed`; `Page N`, `Add a page`, `Add a page after`, `Join with the next`,
   `An empty line starts a new page.`, `Then`, `Look`, `Facts it sets`, `Story point it reaches`, `Ending`. Never `modal`, `trigger`, `narrate`, `await_ack`
   or `on_end` to the author, but under `Advanced`. A sheet's head names its kind as Project does. Rule: [Book UI, a cutscene's own page](../system/book-ui.md#author-mode-dev-only).
+- `rulepage.tsx`, `madepage.tsx` (loka-mgcff.8): the pencils `Edit when it happens`, `Edit only if`, `Edit what it does`, `Edit how often`; `As in its pattern.`; `It happens only once.`, `It does not happen
+  again for <time>.`, `It happens <time> later.`, `It is for every room of <area>.`, `It is quiet: it tells the player nothing.`, `It follows the pattern <name>.`; `What the pattern asks for`; `<time> of
+  game time, about <time> of real time`. Rule: [Book UI, a rule's own page](../system/book-ui.md#author-mode-dev-only).
+- `abilitypage.tsx`, `abilitysaid.ts` (loka-mgcff.8): `Edit what it is`, `Edit the words when it is done`, `Edit the words when it cannot be done`, `Edit the words when the test fails`, `Edit what it asks`;
+  `A spell. The player says “<word>” at someone there, if <condition>.`, `It costs <n> <pool>.`, `It is tested by <test>.`, `What it does: <steps>.`, `They learn it from <names>.`; `A good status. While it
+  lasts, <attribute> is <n> higher.`, `It begins`, `While it lasts`, `It ends`, `It comes from <names>.`, `It is cured by <names>.`; `A skill listed under <heading>.`.
 - `abilitycaptions.ts`, `ability.tsx`, `rules.tsx` (loka-hcnlh.184.13): an action's, a spell's, a skill's and a status's fields. `Kind of action`: `On a thing in a
   room`, `With an item`, `A spell, by its word`; `Spoken word`, `Fact that says it is learned`, `Cost`, `Test`, `What happens` (`When it works`, `When the test fails`),
   `Then`, `What the player reads`, `Makes something`. A skill's `Can be learned if`, `Works only if`, `Level 2: after 5 uses`, `Name of each level`. A status's `Lasts` (`A
-  time`, `Until cured`), `Takes effect every`, `Pool it changes`, `Changes attributes`, `Actions it stops`, `Senses`, `Hides them`, `Messages`. The links `Learned from`,
-  `Given by`, `Cured by`; the presses `Learn it in the playtest`, `Apply to player`. `New spell` takes `the word that casts it`. Never `outcomes`, `narration`,
+  time`, `Until cured`), `Takes effect every`, `Pool it changes`, `Changes attributes`, `Actions it stops`, `Senses`, `Hides them`, `Messages`. The presses `Learn it in the playtest`, `Apply to player`. `New spell` takes `the word that casts it`. Never `outcomes`, `narration`,
   `policy`, `tick_every`, `modifies` or `perception` to the author. Rule: [Book UI, a spell's, a skill's and a status's page](../system/book-ui.md#author-mode-dev-only).
 - `itemcaptions.ts`, `item.tsx`, `parts.ts` (loka-hcnlh.184.11): an item's parts, `Equipment`, `Weapon`, `Food`, `Light`, `Holds liquid`, `Container`, `Readable`,
   `Bandage`, `Taking and giving`, `Sounds and smells`, `Other text`, `Weight and tags`, and their fields (`Worn on`, `Bonuses while worn`, `Most items`, `Lid`, `Statuses it
