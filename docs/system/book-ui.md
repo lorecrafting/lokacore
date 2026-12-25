@@ -1146,7 +1146,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       place, closes it.
     - **Margins.** The pane's text starts at the page's margin and is at most a page column wide; the Map alone runs to the
       pane's edges. A place's title shows only when it says more than its tab (`Checks · 2 refused`, the Map's `Level 1`).
-    - **Height.** Every control is a touch target; beside the page, where a mouse points (`pointer: fine`), a row is a line
+    - **Height.** Every control is a touch target, but a name in a sentence, as tall as its line; beside the page, where a mouse points (`pointer: fine`), a row is a line
       and its air (32) instead. A typed field's rule stops at the margin, the foot's Delete stands clear of `Referred to by`,
       and a long sheet scrolls to its last control, clear of the cues (audit F13.3, F13.4, F14.2).
     - **Crossing `WIDE`.** Narrowed, what is open covers the page.
