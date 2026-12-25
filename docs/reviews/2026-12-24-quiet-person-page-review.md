@@ -58,3 +58,16 @@ Ran: the person, parts, here, item, dialogue and add tests, 72 pass. Seven break
 Not checked: a browser; the whole suites.
 
 Verdict: **CHANGES REQUIRED**, for B1's one line.
+
+## Second re-check at `6263b974561c41a069076abdda7db20540c02381`
+
+Read: the one commit since `d591f2286`, two files.
+
+- **B1 closed.** `mobile/app/author/build/itempage.tsx:60` has the proposed condition, and `mobile/app/author/person.test.ts:417` and `:418` hold the two shapes that read wrongly.
+- Nothing else changed. N5 stays declined; it does not hold the merge.
+
+Ran: the person, parts, here, item, dialogue and add tests, 72 pass. With the new condition taken out, "a condition is counted only where the count says it truly" fails; undone.
+
+Not checked: a browser; the whole suites (CI's).
+
+Verdict: **APPROVE WITH NOTES**.
