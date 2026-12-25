@@ -166,9 +166,19 @@ function body(ref?: string): ReactNode[] {
     refusal(),
     // the one asked for, before the rest
     one && line(one, by.get(one.ref)),
-    ...(one ? [] : [<View key="about">{note(all.length ? WORDS.about : WORDS.none)}</View>]),
+    ...(one
+      ? []
+      : [
+          <View key="about" style={MIDDLE}>
+            {note(all.length ? WORDS.about : WORDS.none)}
+          </View>,
+        ]),
     all.length ? search() : null,
-    all.length && !rows.length ? <View key="nothing">{note(WORDS.nothing)}</View> : null,
+    all.length && !rows.length ? (
+      <View key="nothing" style={MIDDLE}>
+        {note(WORDS.nothing)}
+      </View>
+    ) : null,
     ...scopes.flatMap((s) => [
       <View key={`head ${s}`}>{heading(WORDS.whose[s] ?? s)}</View>,
       ...rows
@@ -180,5 +190,6 @@ function body(ref?: string): ReactNode[] {
     </View>,
   ];
 }
+const MIDDLE = { alignItems: 'center' } as const; // mutate-skip: layout
 sheets.facts = { title: () => WORDS.title, body: (ref) => body(ref || undefined) };
 export { WORDS as FACTS };

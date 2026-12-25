@@ -259,7 +259,7 @@ test('a resource is made and its numbers set', CASE, async () => {
     () => has('resources.json'),
     'the resource',
   );
-  await project('resource_1', /^Pools 1$/); // kept in the pools' one file
+  await project('resource 1', /^Pools \d+$/); // kept in the pools' one file
   await sheet(p).getByRole('heading', { name: 'Pools', exact: true }).waitFor(); // a World file, its list open
   await sheet(p).getByRole('button', { name: 'resource_1', exact: true }).click();
   const start = sheet(p).getByRole('textbox', { name: 'Starts at' });

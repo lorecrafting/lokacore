@@ -17,6 +17,7 @@ const { known } = await import('./build/known.ts');
 const { sheets } = await import('./build/sheet.tsx');
 await import('./build/contents.tsx');
 const { paletteWith } = await import('./build/palette.tsx');
+const { give } = await import('./build/given.ts');
 const { visited } = await import('./build/things.ts');
 const { aim, opened: folds } = await import('./build/formwrite.ts');
 
@@ -323,6 +324,28 @@ test('what was opened from the panel is remembered as itself', async () => {
   assert.deepEqual(p.labels().slice(-2), ['nell talk, nothing written yet', 'coin']);
   visited('def:resources.json'); // from elsewhere: which of them is not known
   assert.deepEqual(p.labels().slice(-2), ['nell talk, nothing written yet', 'coin']);
+});
+
+// Breaks: two conversations of one person told apart by their keys, or by words read only once their files have come.
+test('two conversations of one person are told apart by their first words', async (t) => {
+  t.after(() => give(undefined as never));
+  const [talk, more] = [R('dialogue', 'nell_talk'), R('dialogue', 'nell_more')];
+  const w = world({ [more]: 'dialogues/nell_more.json' });
+  w.graph.edges.push(...[talk, more].map((from) => ({ from, to: R('npc', 'nell'), path: '.npc' })));
+  const lines: Record<string, string> = { a: 'Mind the oven, it is hot.', b: '~' };
+  give({
+    game: { text: (key: string) => lines[key], view: () => ({}), entityIds: () => ({}) },
+    canon: () => ({ dialogues: { [talk]: { prompt: 'a' }, [more]: { prompt: 'b' } } }),
+  } as never);
+  const p = await panel(w);
+  await p.press('Conversations 2');
+  assert.deepEqual(
+    p.labels().filter((l) => l.startsWith('Talking')),
+    [
+      'Talking to Nell, the baker: “Mind the oven, it is hot.”',
+      'Talking to Nell, the baker: nell more, nothing written yet',
+    ],
+  );
 });
 
 // Breaks (review of slice 10): a rule of a whole area listed once for each room; choices the compiler names within another's

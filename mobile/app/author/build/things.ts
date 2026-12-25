@@ -1,9 +1,11 @@
 // Every thing of the world by its name, for the Project panel (contents.tsx) and its search (search.tsx): what it is,
 // where it is, and the page it opens. Read from the last /story; a kind is kernel/ts/play/kinds.ts's.
 import { KINDS, type Kind } from '../../../../kernel/ts/play/kinds.ts';
-import { lineWords, toLine } from './conversation.tsx';
+import { firstWords } from '../../../../kernel/ts/play/script.ts';
+import { unwritten } from '../prose_rules.ts';
+import { toLine } from './conversation.tsx';
 import { load } from './generic.tsx';
-import { given, learnedBy } from './given.ts';
+import { given, learnedBy, said } from './given.ts';
 import { areaName, brings, ruleRows } from './homes.tsx';
 import { known } from './known.ts';
 import type { Value } from './quiet.tsx';
@@ -46,12 +48,14 @@ const meant = (ref: string) =>
 function talk(ref: string, at: Map<string, string>) {
   const who = at.get(ref);
   if (known.story?.names?.[ref]) return named(ref);
-  const words = lineWords(ref);
-  const begins = words ? `“${words}”` : WORDS.unwritten(keyOf(ref));
+  const c = given?.canon?.() as { dialogues?: Record<string, { prompt?: string }> } | undefined;
+  const prompt = c?.dialogues?.[ref]?.prompt; // of the game, not the file: a file is read only once its page opens
+  const line = prompt ? said(prompt) : '~';
+  const begins = !unwritten(line) ? `“${firstWords(line)}”` : WORDS.unwritten(keyOf(ref));
   if (!who) return begins;
   const more = [...at].some(([r, n]) => r !== ref && n === who && nodeOf(r) === 'dialogue');
-  const said = WORDS.talk(named(who));
-  return more ? `${said}: ${begins}` : said;
+  const with_ = WORDS.talk(named(who));
+  return more ? `${with_}: ${begins}` : with_;
 }
 
 const ROOT: Record<string, string> = { attribute: 'attributes.json', resource: 'resources.json' };
@@ -187,7 +191,8 @@ function read(): Thing[] {
 let kept: { of: unknown[]; all: Thing[]; by: Map<string, Thing> } | undefined;
 /** Every thing, by name; read again when the world or the game drawn changes, not at each redraw. */
 export function things() {
-  const of = [known.nodes, known.story, known.files, known.rooms, !!given, load('resources.json')];
+  const game = given?.canon?.();
+  const of = [known.nodes, known.story, known.files, known.rooms, game, load('resources.json')];
   if (!kept || of.some((x, i) => x !== kept!.of[i])) {
     const all = read();
     kept = { of, all, by: new Map(all.map((t) => [t.ref, t])) };

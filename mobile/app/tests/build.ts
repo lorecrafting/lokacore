@@ -77,8 +77,8 @@ const ringed = (el: Element) => {
     if (getComputedStyle(e).borderLeftWidth === '1px') return true;
   return false;
 };
-// The refusal standing: its count on the strip, the kind in the Checks sheet's title, the strip's
-// last good build, its row in builder words.
+// The refusal standing: its count on the strip, the strip's last good build, its row on Checks a
+// sentence in Build's words.
 async function refusal(p: Page) {
   const refused = p.getByRole('button', { name: 'Checks 1', exact: true });
   const lastGood = p.getByText('Playing the last good build');
@@ -87,10 +87,10 @@ async function refusal(p: Page) {
   const box = () => sheet(p).getByRole('textbox', { name: 'Weight (grams)' });
   assert.ok(!(await box().evaluate(ringed)), 'no outline before the row is followed');
   await refused.click();
-  await p.getByText(/Checks · 1 refused/).waitFor();
-  const row = p.getByRole('link', { name: /^an oilskin coat \(oilskin\): mass_grams: / });
-  assert.doesNotMatch(await row.innerText(), /prologue@|schemas\/|\.json\b/);
-  await row.click(); // its file's sheet, the field at fault outlined (form.tsx aiming)
+  await sheet(p).getByRole('heading', { name: 'To fix' }).waitFor();
+  const row = sheet(p).getByText(/^an oilskin coat: /);
+  assert.doesNotMatch(await row.innerText(), /toolbox|schemas\/|\.json\b|mass_grams/);
+  await row.getByRole('button', { name: 'an oilskin coat' }).click(); // its file's sheet, the field at fault outlined (form.tsx aiming)
   assert.ok(await box().evaluate(ringed), 'the field at fault is outlined');
   return [refused, lastGood];
 }
@@ -287,7 +287,7 @@ test('the Undo chip and Recent put back the file Delete removed', LONG, async ()
     // Project is open still: the page was opened from it
     await p.getByRole('button', { name: 'Recent changes', exact: true }).first().click();
     const back = sheet(p)
-      .getByText(/ · boar_gore: deleted$/) // loka-hcnlh.131: a deleted file's name is its stem
+      .getByText(/ · boar gore: deleted$/) // loka-hcnlh.131: a deleted file's name is its stem's words
       .first() // the newest: the second Delete
       .locator('xpath=..') // its row
       .getByRole('button', { name: 'Undo' });
@@ -295,7 +295,7 @@ test('the Undo chip and Recent put back the file Delete removed', LONG, async ()
       times: 1,
     });
     await back.click();
-    await sheet(p).getByText('boar_gore changed since; not undone.').waitFor();
+    await sheet(p).getByText('boar gore changed since; not undone.').waitFor();
     assert.equal(existsSync(path), false);
     await back.click();
     await until(() => existsSync(path), 'put back');

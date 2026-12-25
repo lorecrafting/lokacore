@@ -168,9 +168,15 @@ function foot() {
 }
 const browse = () => [
   <View key="ways" style={WAYS}>
-    {quiet.name(WORDS.story, () => known.open('story'))}
-    {quiet.name(WORDS.facts, () => known.open('facts'))}
-    {quiet.name(WORDS.world, () => known.open('def:cartridge.json'))}
+    {[
+      [WORDS.story, 'story'],
+      [WORDS.facts, 'facts'],
+      [WORDS.world, 'def:cartridge.json'],
+    ].map(([words, page]) => (
+      <Text key={page} style={{ ...type.log, color: ink('fg') }}>
+        {quiet.name(words!, () => known.open(page!))}
+      </Text>
+    ))}
   </View>,
   ...kinds(),
   ...foot(),
