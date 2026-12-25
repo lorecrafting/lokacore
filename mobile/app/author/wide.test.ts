@@ -28,7 +28,8 @@ const { Strip, install, open, altClick, hear, sheets } = await import('./build/B
 const { known } = await import('./build/known.ts');
 const { Foot } = await import('./build/sheet.tsx');
 const { type } = await import('../book/tokens.ts');
-const { BUILD, closed, laid, opened, restored, swapped } = await import('./build/build.ts');
+const { BUILD, closed, laid, opened, restored, swapped, uncovered } =
+  await import('./build/build.ts');
 const { strip } = await import('./build/source.ts');
 const label = (n: any) => n.props?.children?.props?.children;
 const press = (all: any[], name: string) =>
@@ -230,7 +231,13 @@ test('a page of Build’s stands in the Book’s place, and the list beside it',
   open('contents');
   open('quest:ring');
   assert.deepEqual([names(), way(0).accessibilityLabel, walked()], [['The Ring'], 'Back to Project', false]); // prettier-ignore
-  press(drawn(), 'Close');
+  open('contents');
+  Object.assign(globalThis, { innerWidth: 1440 }); // widened with a place on top: its Close is the pane's alone
+  assert.deepEqual(names(), ['The Ring', 'Project']);
+  press(nodes(framed()[1]), 'Close');
+  assert.deepEqual(names(), ['The Ring']);
+  Object.assign(globalThis, { innerWidth: 390 });
+  way(0).onPress();
   assert.deepEqual(names(), []);
 });
 
@@ -374,6 +381,8 @@ test('a place keeps the pages open under it, or beside it', () => {
     { over: 'npc:hob', beside: 'checks' },
     'the window widened',
   );
+  const widened = { on: true, sheets: ['npc:hob', 'map'] };
+  assert.deepEqual(uncovered(widened).sheets, ['map'], 'Go there shows the game');
   assert.deepEqual(
     laid(['npc:hob', 'add']),
     { over: undefined, beside: 'add' },

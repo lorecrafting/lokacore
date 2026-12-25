@@ -56,7 +56,7 @@ const PICKED = 'loka-build-map'; // the selection, kept across the reload a stru
 let selected = globalThis.localStorage?.getItem(PICKED) || undefined;
 let mode: 'join' | 'move' | 'area' | undefined; // Join…, Move… or Area… on the selection
 let born: string | undefined; // the room ＋ just made, selected before /story has it
-export const unborn = () => void (born = undefined); // its gesture put back
+export const unborn = () => void ((born = undefined), (known.born = '')); // what a gesture made, put back
 let box: map.Box = { w: 0, h: 0 };
 const down = new Map<number, Point>(); // the pointers held on the ground
 let grab: { at: Point[]; v: map.View } | undefined; // the pointers and view when the gesture last changed

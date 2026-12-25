@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { Text } from 'react-native';
 import { space, type } from '../../book/tokens.ts';
-import { ink } from './build.ts';
+import { ink, standing } from './build.ts';
 import { known } from './known.ts';
 import { refusal, working } from './roomedit.tsx';
 
@@ -11,15 +11,20 @@ const WORDS = {
   npc: 'New person',
   item: 'New item',
 };
-/** Whether the last /story, with no write on its way, has no such thing. */
-const gone = (file?: string) => !file && !!known.story && !working();
+/** Whether the last /story has no such thing, none is being written, and what was just made is refused, not on its way (the
+ * server may speak, of its Hold, before it compiles: that message is no answer). */
+const gone = (id: string, file?: string) =>
+  !file &&
+  !!known.story &&
+  !working() &&
+  (known.born !== id || standing({ diagnostics: known.said }));
 /** What titles `key`, written in `file` and called `name` (its key while it has none). */
 export const calling = (kind: 'npc' | 'item', key: string, name: string, file?: string) =>
-  name === key && !gone(file) ? WORDS[kind] : name;
+  name === key && !gone(`${kind}:${key}`, file) ? WORDS[kind] : name;
 /** In the place of its page: that it is gone, or nothing yet, for the frame to say it loads. */
-export const unread = (file?: string): ReactNode => [
+export const unread = (id: string, file?: string): ReactNode => [
   refusal(),
-  gone(file) ? (
+  gone(id, file) ? (
     <Text
       key="gone"
       style={{ ...type.small, color: ink('dim'), paddingHorizontal: space.md }} // mutate-skip: looks

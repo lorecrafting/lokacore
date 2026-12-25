@@ -67,7 +67,7 @@ test('Close shuts every sheet back to the page, and a reload keeps them shut', a
 });
 
 // Breaks (audit 2026-12-25, findings 11 and 14): a page blank while its file is read, or saying so once it is drawn; a person with no
-// name yet titled by their key.
+// name yet titled by their key; one just made said to be gone until the game has it.
 test('a page being read says so; a new person is called one', async () => {
   const { sheets } = await import('./build/build.ts');
   const { Frame } = await import('./build/sheet.tsx');
@@ -89,6 +89,39 @@ test('a page being read says so; a new person is called one', async () => {
   assert.ok(
     nodes(sheets.npc!.body('npc_1')).some((n) => /^Not in the game now/.test(n.props?.children)),
   );
+  // just made: a message of the Hold's comes before the compile, and no /story lists it yet
+  const { keptOpen } = await import('./build/roomedit.tsx');
+  const { story } = await import('./build/room.tsx');
+  const { unborn } = await import('./build/map.tsx');
+  const made = () =>
+    keptOpen(
+      () => {},
+      'npc:npc_1',
+      async () => {},
+    );
+  const seen = () => ((body = sheets.npc!.body('npc_1')), [sheets.npc!.title('npc_1'), says()]);
+  const told = async (nodes: object[]) => {
+    story(
+      async () => [200, { graph: { nodes } }],
+      () => {},
+      () => {},
+    );
+    await new Promise(setImmediate);
+  };
+  await made();
+  await told([]);
+  assert.deepEqual([seen(), titles()[1]], [['New person', true], 'item_1']);
+  known.said = [{ severity: 'warning' }];
+  assert.ok(says(), 'a warning compiles');
+  known.said = [{ severity: 'error' }];
+  assert.deepEqual(seen(), ['npc_1', false], 'refused: see Checks');
+  known.said = [];
+  unborn();
+  assert.deepEqual(seen(), ['npc_1', false], 'its Undo');
+  await made();
+  await told([{ kind: 'npc', ref: 'w@1:npc/npc_1' }]);
+  await told([]);
+  assert.deepEqual(seen(), ['npc_1', false], 'listed once, then gone');
   known.files = { 'w@1:npc/npc_1': 'npcs/npc_1.json', 'w@1:item/item_1': 'items/item_1.json' };
   known.nodes = ['npc', 'item'].map((kind) => ({ kind, ref: `w@1:${kind}/${kind}_1` }));
   assert.deepEqual(titles(), ['New person', 'New item']);
