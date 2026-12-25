@@ -46,6 +46,12 @@ export const fold = (said: string, open: boolean, run: () => void, body: () => R
     {open && body()}
   </View>
 );
+/** What stands under a line's words and shares their pencil. */
+export const under = (children: ReactNode) => (
+  <View key="under" style={{ marginTop: space.sm }}>
+    {children}
+  </View>
+);
 /** What the player reads, as they read it. */
 export const words = (said: ReactNode) => (
   <Text key="words" style={{ ...type.body, color: ink('fg') }}>
@@ -81,22 +87,33 @@ export const reply = (children: ReactNode) => (
     {children}
   </View>
 );
-export type Value = { text: string; key: string; open: boolean; press: () => void };
+/** `leads`: it is a thing with a page of its own, which its press opens where the sentence is only read. */
+export type Value = {
+  text: string;
+  key: string;
+  open: boolean;
+  press: () => void;
+  leads?: () => void;
+};
 const STOP = /^[.,%”]+/; // stands on the line of the value before it
 const START = /“$/; // of the value after it
-/** What a thing is or does, in Build's dim voice. `values` in it are ruled while it is being edited, and plain before. */
+/** What a thing is or does, in Build's dim voice. Its values are ruled while it is being edited, each over its picker; before,
+ * a thing it names is a dotted name, as on the player's page, and leads to its own, and any other is plain. */
 export const sentence = (said: (string | Value)[], editing: boolean) => (
   <Text key="said" style={DIM}>
     {said.map((p, i) => {
-      if (!editing) return typeof p === 'string' ? p : p.text;
+      const live = (x?: string | Value) => typeof x === 'object' && (editing || !!x.leads);
       const [before, after] = [said[i - 1], said[i + 1]];
       if (typeof p === 'string') {
-        const own = typeof before === 'object' ? p.replace(STOP, '') : p;
-        return typeof after === 'object' ? own.replace(START, '') : own;
+        const own = live(before) ? p.replace(STOP, '') : p;
+        return live(after) ? own.replace(START, '') : own;
       }
+      if (!live(p)) return p.text;
       const start = typeof before === 'string' && START.exec(before)?.[0];
       const stop = typeof after === 'string' && STOP.exec(after)?.[0];
-      const value = pressed(p.text, `${i} ${p.key}`, p.press, p.open ? OPEN : RULED, p.open);
+      const value = editing
+        ? pressed(p.text, `${i} ${p.key}`, p.press, p.open ? OPEN : RULED, p.open)
+        : pressed(p.text, `${i} ${p.key}`, p.leads!, LED);
       if (!start && !stop) return value;
       return (
         <Text key={i} style={JOINED}>
@@ -149,13 +166,18 @@ export const dots = (
   </View>
 );
 type Fold = { open: boolean; turn: () => void; body: () => ReactNode };
-/** The end of every page, shut: what can be added, and all that is rare. */
+/** Opens `one`, and shuts the other. */
+const turning = (one: Fold, other?: Fold) => () => {
+  if (!one.open && other?.open) other.turn();
+  one.turn();
+};
+/** The end of every page, shut: what can be added, and all that is rare; one of them open at a time. */
 export const foot = (add: Fold | undefined, rest: Fold, first?: ReactNode) => (
   <View key="foot" style={FOOT}>
     <View style={ROW}>
       {first}
-      {add && act(WORDS.add, add.turn, add.open, 'add')}
-      {act(WORDS.rest, rest.turn, rest.open, 'rest')}
+      {add && act(WORDS.add, turning(add, rest), add.open, 'add')}
+      {act(WORDS.rest, turning(rest, add), rest.open, 'rest')}
     </View>
     <View style={OUT}>
       {add?.open && add.body()}
@@ -188,10 +210,11 @@ const RULED = {
   textDecorationColor: ink('action'),
   textUnderlineOffset: space.xs,
 } as object;
+const LED = { ...RULED, ...type.named, textDecorationColor: ink('fg') } as object; // as the Book's own names
 const JOINED = { whiteSpace: 'nowrap' } as object; // web: a value is a box, which a line may break after
 const OPEN = { ...RULED, color: ink('action') } as object;
 const TRAY = {
-  backgroundColor: ink('bg'),
+  backgroundColor: ink('card'),
   borderRadius: radius.card,
   marginTop: space.md,
   paddingVertical: space.sm,

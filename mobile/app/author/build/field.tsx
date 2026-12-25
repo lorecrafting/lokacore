@@ -399,7 +399,7 @@ function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
     />,
     (f.note || !coarse()) && (
       <Text key="note" style={f.choices ? NOTE : CAPTION}>
-        {`${f.note ?? `${at.file}:${at.line}  ${breaks ? 'Click away to save' : 'Enter saves'} · Esc cancels`}`}
+        {`${f.note ?? `${breaks ? 'Click away to save' : 'Enter saves'} · Esc cancels`}`}
       </Text>
     ),
     ...acts(h, f).map(([label, run]) => (

@@ -8,52 +8,55 @@ import { block } from './form.tsx';
 import { opened, type At, type Step } from './formwrite.ts';
 import { told } from './itempage.tsx'; // a cycle: read at render time only
 import type { Piece } from './itemsaid.ts';
+import type { Leads } from './leads.ts';
 import * as quiet from './quiet.tsx';
 import { openTray, trayKey } from './tray.ts';
 
-/** `go`: where each part a sentence names, and does not hold, is opened. */
-type Page = { file: string; go?: Record<string, (() => void) | undefined> };
+/** `go`: where each part a sentence names, and does not hold, is opened; `leads`: the page of a value that is a thing's name. */
+type Page = { file: string; go?: Record<string, (() => void) | undefined>; leads?: Leads };
 /** The box that the value or the words at `path` stand open in. */
 export const keyOf = (file: string, path: Step[]) => trayKey({ file } as At, path, 'talk');
-/** `said` drawn, each value a press from its picker, or `fresh`, still being made, with its values ready to press; `rest`: the path of this sentence, its pencil's. */
+/** The values of a sentence, as quiet.tsx draws them: each opens its box, kept under `at` its path, whose second press goes back to `whole`. */
+const drawing =
+  ({ go, leads }: Page, whole: string, at: (p: Step[]) => string) =>
+  (p: Exclude<Piece, string>): quiet.Value => {
+    const { text } = p;
+    if ('go' in p) {
+      const to = go?.[p.go];
+      return { text, key: `go ${p.go}`, open: false, press: () => to?.(), leads: to };
+    }
+    const key = at(p.path);
+    const open = opened.has(key);
+    return { text, key, open, press: () => openTray(open ? whole : key), leads: leads?.(text) };
+  };
+/** `said` drawn, each value a press from its picker, or `fresh`, still being made, with its values ready to press; `rest`: the
+ * path of this sentence, its pencil's. `any`: something in it can be changed; `turn` and `body`: for a line that shares its pencil. */
 export function sentence(
-  { file, go }: Page,
+  page: Page,
   said: Piece[][],
   label: string,
   rest: Step[],
   picker: (at: Step[]) => ReactNode,
   fresh = false,
 ) {
-  const [whole, at] = [keyOf(file, rest), (p: Step[]) => keyOf(file, [...rest, '', ...p])];
+  const { file } = page;
+  const whole = keyOf(file, rest);
   const now = [...opened].find((k) => pathIn(k, file, rest));
   const editing = opened.has(whole) || !!now;
-  const value = (p: Exclude<Piece, string>): quiet.Value => {
-    if ('go' in p)
-      return { text: p.text, key: `go ${p.go}`, open: false, press: () => go?.[p.go]?.() };
-    const k = at(p.path);
-    return {
-      text: p.text,
-      key: k,
-      open: opened.has(k),
-      press: () => openTray(opened.has(k) ? whole : k),
-    };
-  };
+  const value = drawing(page, whole, (p) => keyOf(file, [...rest, '', ...p]));
   const pieces = said.flatMap((s) => [
     ' ',
     ...s.map((p) => (typeof p === 'string' ? p : value(p))),
   ]);
+  // nothing in it to change: it is only read here, and what it names leads there
+  const any = said.flat().some((p) => typeof p !== 'string' && 'path' in p);
   const turn = () => openTray(editing ? undefined : whole);
-  // nothing in it to press: it is only read here
-  const line = quiet.line(
-    label,
-    editing,
-    said.flat().some((p) => typeof p !== 'string') ? turn : undefined,
-    [
-      quiet.sentence(pieces.slice(1), editing || fresh),
-      now && quiet.picker(picker(pathIn(now, file, rest)!)),
-    ],
-  );
-  return { line, editing };
+  const body = [
+    quiet.sentence(pieces.slice(1), editing || fresh),
+    now && quiet.picker(picker(pathIn(now, file, rest)!)),
+  ];
+  const line = quiet.line(label, editing, any ? turn : undefined, body);
+  return { line, editing, any, turn, body };
 }
 /** The path of the value that key `k` stands open for, within `rest` of `file`; none for another's. */
 function pathIn(k: string, file: string, rest: Step[]): Step[] | undefined {
@@ -64,31 +67,32 @@ function pathIn(k: string, file: string, rest: Step[]): Step[] | undefined {
   return own && rest.every((s, i) => path[i] === s) ? path.slice(rest.length + 1) : undefined;
 }
 const TEXT = { $ref: '#/$defs/TextKey' }; // words within a test, whose kind `deep` cannot tell
-/** Words the player reads at `path`, a pencil away from their box, which stands open while they are unwritten. */
+/** Words the player reads at `path`, a pencil away from their box, which stands open while they are unwritten; `body`: them
+ * alone, for a line that has another part under the same pencil, whose `open` they take. */
 export function words(
   { file, f }: Page & { f: Form },
   path: Step[],
   label: string,
   shown: (words: string) => ReactNode,
-  theirs?: unknown, // what its parent wrote there, read here alone
+  { theirs, open: also }: { theirs?: unknown; open?: boolean } = {}, // what its parent wrote there, read here alone
 ) {
   const v = path.reduce<unknown>((o, k) => Object(o)[k], f.doc);
-  if (v === undefined && theirs !== undefined)
-    return {
-      line: quiet.line(label, false, undefined, shown(told(f.at, theirs) ?? '')),
-      blank: false,
-    };
+  if (v === undefined && theirs !== undefined) {
+    const body = shown(told(f.at, theirs) ?? '');
+    return { line: quiet.line(label, false, undefined, body), blank: false, body, own: false };
+  }
   const now = told(f.at, v);
   const [key, blank] = [keyOf(file, path), now === undefined || now === '~'];
-  const open = blank || opened.has(key);
-  const line = quiet.line(label, open, blank ? undefined : () => openTray(open ? undefined : key), [
-    open ? (
-      <View style={OUT}>{deep(f, path) ?? block(f.at, path, TEXT, v, false)}</View>
-    ) : (
-      shown(now!)
-    ),
-  ]);
-  return { line, blank };
+  const open = blank || (also ?? opened.has(key));
+  const body = open ? (
+    <View key="box" style={OUT}>
+      {deep(f, path) ?? block(f.at, path, TEXT, v, false)}
+    </View>
+  ) : (
+    shown(now!)
+  );
+  const turn = blank ? undefined : () => openTray(open ? undefined : key);
+  return { line: quiet.line(label, open, turn, body), blank, body, own: true };
 }
 
 const OUT = { marginHorizontal: -space.md } as const; // mutate-skip: layout

@@ -364,6 +364,14 @@ test('a cutscene is called by when it plays', async () => {
   const when = 'When old bell reaches rung twice';
   known.nodes = [{ kind: 'scene', ref: at }] as never;
   assert.deepEqual(called(), [when, when]);
+  // Breaks: a story point, which only the files name, told by its key where one answer alone brings it there
+  const ring = { story_point: 'old_bell/rung_twice' };
+  const talks = (choices: object) =>
+    give({ canon: () => ({ scenes: { [at]: { on } }, dialogues: { 'w@1:dialogue/ask': { choices } } }) } as never); // prettier-ignore
+  talks({ ring, wait: {} });
+  assert.equal(called()[0], 'When the player says “unwritten answer”');
+  talks({ ring, again: ring });
+  assert.equal(called()[0], when, 'two may');
   give({ canon: () => ({ scenes: { [at]: { on: {} } } }) } as never);
   known.story = { ...known.story! }; // a new compile's
   assert.deepEqual(called(), ['tale', 'tale'], 'no moment is set');

@@ -8,6 +8,7 @@ import { plain } from '../../../../kernel/ts/play/card.ts';
 import { lines, told as inOne } from '../../../../kernel/ts/play/say.ts';
 import type { Named, Piece } from './itemsaid.ts';
 import { known } from './known.ts';
+import { leading } from './leads.ts';
 import * as quiet from './quiet.tsx';
 import { given } from './given.ts';
 import { names } from './sentencepick.tsx';
@@ -21,12 +22,14 @@ const WORDS = {
 };
 export const ITEM = {
   said: 'Edit what it is',
-  starts: (inside: string) => (inside === 'room' ? 'It starts in ' : 'It starts with '),
+  starts: (inside: string) => ({ room: 'It starts in ', npc: '' })[inside] ?? 'It starts inside ',
+  has: (inside: string) => (inside === 'npc' ? ' has it at the start.' : '.'),
   unplaced: 'It is not placed ',
 };
 export const PERSON = {
   said: 'Edit who they are',
   starts: () => 'They start in ',
+  has: () => '.',
   unplaced: 'They are not placed ',
 };
 /** The fold over all that no sentence says; what leads to one of its parts opens it (thing.tsx `reach`). */
@@ -44,7 +47,7 @@ type Page = {
   say: (named: Named, hour: number) => { said: Piece[] }[];
   go: (part: string) => { open: boolean; press: () => void }; // a part of the rest a sentence leads to
   whole: Obj; // it with what its parent gives it: said, but not its own to change
-  place?: { kind: string; name?: string; body: () => ReactNode }; // none for one a spawn or another item's pattern places
+  place?: { kind: string; name?: string; open?: () => void; body: () => ReactNode }; // none for one a spawn or another item's pattern places
   adds?: () => ReactNode;
   rest: () => ReactNode;
   all: () => ReactNode; // the rest with where it starts, when its sentences cannot stand
@@ -83,29 +86,30 @@ const half = (doc: Obj, path: Step[]) => plain(path.reduce<unknown>((v, k) => Ob
 function saying(f: Form, { file, place, as, say, go }: Page) {
   const key = (path: Step[]) => trayKey({ file } as At, path, 'said');
   const [whole, where] = [key([]), placeKey(file)];
-  const named = (kind: string, v: unknown) =>
-    kind === 'text' ? (told(f.at, v) ?? '…') : kind === 'condition' ? inWords(v) : nameOf(kind, v);
+  const { named, leads } = leading((kind, v) =>
+    kind === 'text' ? (told(f.at, v) ?? '…') : kind === 'condition' ? inWords(v) : nameOf(kind, v),
+  );
   const said = say(named, hourOf(calendar()));
   const paths = said.flatMap((s) =>
     s.said.flatMap((p) => (typeof p === 'string' || 'go' in p ? [] : [ownPath(f.doc, p.path)])),
   );
   const now = paths.find((p) => p && opened.has(key(p)));
   const editing = opened.has(whole) || opened.has(where) || !!now;
-  const value = (text: string, k: string): quiet.Value => ({
-    ...{ text, key: k, open: opened.has(k) },
+  const value = (text: string, k: string, to = leads(text)): quiet.Value => ({
+    ...{ text, key: k, open: opened.has(k), leads: to },
     press: () => openTray(opened.has(k) ? whole : k),
   });
   const piece = (p: Piece) => {
     if (typeof p === 'string') return p;
-    if ('go' in p) return { text: p.text, key: `go ${p.go}`, ...go(p.go) };
+    if ('go' in p) return { text: p.text, key: `go ${p.go}`, ...go(p.go), leads: go(p.go).press };
     const at = ownPath(f.doc, p.path);
     return at ? value(p.text, key(at)) : p.text;
   };
   const parts = said.map((s) => s.said.map(piece));
   const start = place && [
-    ...(place.name ? [as.starts(place.kind), value(place.name, where)] : []),
-    ...(place.name ? [] : [as.unplaced, value(WORDS.yet, where)]),
-    '.',
+    ...(place.name
+      ? [as.starts(place.kind), value(place.name, where, place.open), as.has(place.kind)]
+      : [as.unplaced, value(WORDS.yet, where), '.']),
   ];
   const all = as === PERSON ? [start, ...parts] : [...parts, start]; // a person is first of all somewhere
   const pieces = all.flatMap((s) => (s ? [' ', ...s] : [])).slice(1);

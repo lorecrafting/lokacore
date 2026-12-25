@@ -601,7 +601,9 @@ test('a new conversation stands open on the page before its first write, for the
     redraw() {},
     api: async (path, sent) => {
       if (path === '/new')
-        reload = [...restored(s).sheets!, ...opened].filter((k) => /^(npc:|line )/.test(k));
+        reload = [...restored(s).sheets!, ...opened].filter((k) =>
+          /^(npc:|talking:|line )/.test(k),
+        );
       if (path === '/new' && refuse) return [400, 'no dialogue'];
       if (path === '/new') return [200, { id: 1, files: [`dialogues/${(sent as any).name}.json`] }];
       if (path === '/change') return [200, { id: 2 }];
@@ -610,8 +612,12 @@ test('a new conversation stands open on the page before its first write, for the
   });
   open('npc:smith');
   assert.equal(await talk('smith'), true, 'both writes landed');
-  assert.deepEqual(reload, ['npc:smith', 'line :dialogue/dialogue_1'], 'the reload keeps it');
+  assert.deepEqual(reload, ['npc:smith', 'talking:smith', 'line :dialogue/dialogue_1']);
   refuse = true;
   assert.equal(await talk('smith'), false);
-  assert.deepEqual(restored(s).sheets, ['npc:smith'], 'refused: their page stays');
+  assert.deepEqual(
+    restored(s).sheets,
+    ['npc:smith', 'talking:smith'],
+    'refused: it says why there',
+  );
 });

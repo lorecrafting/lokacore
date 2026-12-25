@@ -718,12 +718,12 @@ test("an action's Add… offers no field of the other action definition", async 
 });
 
 // Breaks: a definition's sheet with no Delete or no count from the server's gate (/users), or a root file's (a bundle's too) with one.
-test("a definition's sheet ends in Delete <key> with the server's referrer count", async () => {
+test("a definition's sheet ends in Delete <key> with how many places use it", async () => {
   const s = await opened('npcs', {});
   const key = s.file.slice('npcs/'.length, -'.json'.length);
   s.shown(); // asks /users
   await settle();
-  assert.ok(s.shown().some((x) => words(x) === `Delete ${key}1 referrer`));
+  assert.ok(s.shown().some((x) => words(x) === `Delete ${key}used in 1 place`));
   const root = await opened('layout', {}); // write.ts refuses a root file's delete: it offers none
   assert.ok(!root.shown().some((x) => words(x).startsWith('Delete')));
   const bundle = await opened('areas', {}); // areas/<a>.json, a root file too (guard.ts rootFile)

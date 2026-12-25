@@ -53,7 +53,7 @@ export const WORDS = {
   off: 'Off',
   fields: 'Fields', // Add…'s groups (audit F4.7)
   mechanics: 'Mechanics',
-  needs: (caps: string[]) => `needs ${caps.join(' + ')} turned on`,
+  needs: (caps: string[]) => `needs the ${caps.join(' and ')} module${caps.length > 1 ? 's' : ''}`,
   turnOn: '. Turn on',
   first: 'needs another field first',
   shop: 'needs an item this person holds and one resource that never recovers',

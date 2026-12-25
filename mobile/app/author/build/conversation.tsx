@@ -1,4 +1,4 @@
-// A person's conversations as a script on their own page (docs/design/build-open-page.md, The editors; slice 6):
+// A person's conversations as a script, on a page of their own, `talking:<key>` (docs/design/build-open-page.md, The editors; slice 6):
 // each folds to its first words; open, its lines stand under it, each after the answer that leads to it, and one
 // line at a time is drawn whole (generic.tsx `first`, choices.tsx its answers).
 import type { ReactNode } from 'react';
@@ -17,10 +17,11 @@ import { BUSY, focusing, id, opened, type At } from './formwrite.ts';
 import { given } from './given.ts';
 import { known } from './known.ts';
 import { questsIn } from './questways.ts'; // a cycle: read at render time only
-import { lost, row, run } from './roomedit.tsx';
-import { act } from './sheet.tsx';
+import { lost, refusal, row, run } from './roomedit.tsx';
+import { talk } from './person.tsx'; // a cycle: read at render time only
+import { act, sheets } from './sheet.tsx';
 import { linePage, play } from './talkpage.tsx'; // a cycle: read at render time only
-import { doc, ownPage } from './thing.tsx'; // a cycle: read at render time only
+import { compiledOf, doc, named } from './thing.tsx'; // a cycle: read at render time only
 
 const WORDS = {
   first: 'The first that fits is used.',
@@ -33,11 +34,12 @@ const WORDS = {
   quest: (name: string) => `Quest: ${name}`,
   fields: 'Fields',
   close: 'Close',
+  title: (name: string) => `Talking to ${name}`,
+  add: 'Add conversation',
 };
 type Doc = Record<string, any>;
 const FIELDS = ['policy', 'prompt', 'choices', 'keyword', 'entry', 'riddle', 'quest', 'name'];
 const INNER = FIELDS.filter((f) => f !== 'entry'); // a line only an answer leads to: it opens nothing
-const PART = 'Conversations'; // parts.ts, its id
 const DIM = { ...type.small, color: ink('dim') };
 
 const compiled = () => (given?.canon().dialogues ?? {}) as unknown as Dialogues;
@@ -101,14 +103,29 @@ export async function making(beside: string, name: string, write: () => Promise<
   known.redraw();
   return false;
 }
-/** To line `ref` on its speaker's own page, at `answer` when named; one in an area's file, to that file. */
+/** The page of all that person `key` says. */
+export const talkingTo = (key: string) => known.open(`talking:${key}`);
+sheets.talking = {
+  title: (key) => WORDS.title(named('npc', key)),
+  body: (key) => {
+    const who = compiledOf('npc', key);
+    return [
+      refusal(),
+      who && conversations(who.ref),
+      <View key="add" style={row}>
+        {act(WORDS.add, () => talk(key), undefined, 'add conversation')}
+      </View>,
+    ];
+  },
+};
+/** To line `ref` on that page, at `answer` when named; one in an area's file, to that file. */
 export function toLine(ref: string, answer = '') {
   const npc = compiled()[ref]?.npc.key;
   const file = known.files[ref];
   if (!file || !npc) return known.open(`def:${file ?? known.story?.bundled?.[ref] ?? ''}`);
   stand(ref);
   if (answer) play(file, answer);
-  ownPage(`npc:${npc}`, PART);
+  talkingTo(npc);
   ask(spot(file, answer)); // the last asked for is scrolled to
 }
 /** Where a press on the page asks for: a line, or an answer in it. */
@@ -122,7 +139,9 @@ export function conversations(who: string): ReactNode {
   return (
     <View style={{ paddingHorizontal: space.md }}>
       {all.length > 1 ? <Text style={DIM}>{WORDS.first}</Text> : null}
-      {all.map((s, i) => (i === at ? s : s.slice(0, 1)).map((l) => drawn(l, l.ref === now)))}
+      {all.map((s, i) =>
+        (i === at ? s : s.slice(0, 1)).map((l) => drawn(l, l.ref === now, all.flat().length < 2)),
+      )}
     </View>
   );
 }
@@ -133,8 +152,8 @@ function opens({ ref, shut }: Line) {
   if (shut) return WORDS.shut;
   return d.keyword ? WORDS.word(d.keyword) : d.entry && WORDS.always;
 }
-/** Line `l`: how it is reached, its first words, and, open, the whole of it. */
-function drawn(l: Line, open: boolean) {
+/** Line `l`: how it is reached, its first words, and, open, the whole of it; `alone`: they say nothing else. */
+function drawn(l: Line, open: boolean, alone: boolean) {
   const { ref, from } = l;
   const answer = from && source(from.ref)?.choices?.[from.choice]?.label;
   const how = from ? WORDS.after(wordsOf(answer) || WORDS.answer) : opens(l);
@@ -150,7 +169,7 @@ function drawn(l: Line, open: boolean) {
     >
       {how ? <Text style={DIM}>{how}</Text> : null}
       <View style={{ ...row, paddingHorizontal: 0 }}>
-        {act(open ? WORDS.close : lineName(ref), turn, open, `line ${ref}`)}
+        {open && alone ? null : act(open ? WORDS.close : lineName(ref), turn, open, `line ${ref}`)}
         {open
           ? questsIn(ref).map((q) => act(WORDS.quest(q.words), q.open, undefined, q.key))
           : null}

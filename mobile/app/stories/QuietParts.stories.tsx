@@ -10,6 +10,7 @@ const LATE = (press: () => void) => [
   quiet.sentence([{ key: 'late', text: '2h', open: false, press }, ' after it starts.'], true),
   quiet.name('Reeve', () => {}),
 ];
+const ALDOUS = { key: 'who', text: 'Aldous', open: false, press() {}, leads() {} }; // a name at rest
 function Parts() {
   const [open, turn] = useState('');
   const flip = (k: string) => () => turn(open === k ? '' : k);
@@ -25,7 +26,7 @@ function Parts() {
     <View>
       {quiet.line('Edit the words', open === 'words', flip('words'), quiet.words('A plain blade.'))}
       {quiet.line('Edit what it is', editing, () => turn(editing ? '' : 'said'), [
-        quiet.sentence(['A weapon. It hits ', chance, '% of the time.'], editing),
+        quiet.sentence(['A weapon. It hits ', chance, '% of the time. ', ALDOUS, ' has it.'], editing), // prettier-ignore
         open === 'chance' && quiet.picker(quiet.words('60')),
       ])}
       {quiet.fold('Behind this page: 2 rules', open === 'behind', flip('behind'), () =>

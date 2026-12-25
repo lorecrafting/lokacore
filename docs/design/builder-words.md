@@ -60,9 +60,9 @@ One word per concept in every builder file:
   the file in your editor (`/open`), nothing else.
 - **unwritten**: a `~` line, or the count of them; never "words still to write", never a shown `~`
   (ruling 9).
-- **turned on**: a mechanic a world has not locked yet; a gate reads `needs <caps> turned on`,
+- **turned on**: a mechanic a world has not locked yet; a gate reads `needs the <name> module`,
   and `. Turn on` where its row turns them on (loka-hcnlh.137); never `in cartridge.json`.
-- Counts agree in number (`1 referrer`, `1 word`, `1 problem`, `1 checkpoint fails`).
+- Counts agree in number (`used in 1 place`, `1 word`, `1 problem`, `1 checkpoint fails`).
 
 ## Refusal rows and the last good build (loka-hcnlh.126)
 
@@ -120,7 +120,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   `They have <N conversations>, <N things to sell> and <N services>.`, `Their day: <room> from <hour>`, `At times they are called “<name>”.`, `They have <N> hit points and can fight: …`,
   `and cannot be attacked`, `They have no hit points, so nobody can fight them.`, `They are hostile when <…>`, `one of <N> things is true`, `a longer condition holds`, `friendly when <…>`, `They are wary of the player.`, `They attack when they walk in.`, `They arrest the player and take them to <room>.` Rule: [Book UI, a person reads as who they are](../system/book-ui.md#author-mode-dev-only).
 - `itempage.tsx`, `itemsaid.ts`, `quiet.tsx` (loka-mgcff.2): the pencils `Edit the words`, `Edit what it is`; `＋ Add to it`, `Everything else`; the sentences, `A weapon.`,
-  `Food. Eating it …`, `A light.`, `A bandage.`, `It holds …`, `It weighs …`, `It starts in <room>`, `It starts with <person>`, `It is not placed anywhere yet`.
+  `Food. Eating it …`, `A light.`, `A bandage.`, `It holds …`, `It weighs …`, `It uses the <skill> skill.`, `The player fights with it.` (`holds it for light`, `wears it on the <part>`), `It starts in <room>`, `<Person> has it at the start.`, `It is not placed anywhere yet`.
   Rule: [Book UI, an item reads as what it is](../system/book-ui.md#author-mode-dev-only).
 - `captions.ts` `PERSON`, `person.tsx`, `schedule.tsx`, `parts.ts` (loka-hcnlh.184.14): a person's parts and fields. `Schedule`: `From 6: <room>`, `Goes to`,
   `Walks to`, `It depends`, `Otherwise`, `A room, with more`, `Add case`, `Words as they leave`. `Combat`: `Hit points` (`Lowest`, `Highest`, `Starts at`, `Regains
@@ -129,7 +129,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   buys`, `The player pays`, `The player gets`, `Discount`. `Coin and pools`, `Which services`, `Spawns in <room>`. Never `disposition`, `offers`,
   `daily_schedule` or `cases` to the author. Rule: [Book UI, a person's parts](../system/book-ui.md#author-mode-dev-only).
 - `quest.tsx`, `questpage.tsx`, `questsaid.ts` (loka-mgcff.6): a quest's page: `Begins`, `Goal met`, `Then it ends one of N ways`, `Nothing ends it yet.`; the pencils `Edit what it is called`,
-  `Edit the words while it runs`, `Edit how it begins`, `Edit the words once the goal is met`, `Edit the goal`, `Edit the words for “<ending>”`, `Edit what brings “<ending>”`; the sentences
+  `Edit how it begins`, `Edit the goal`, `Edit “<ending>”`; the sentences
   `The journal calls it “<…>”.`, `It can be taken again and again.`, `The player picks “<offer>” with <person>.`, `The player says “<answer>” to <person>.`, `Nothing starts it yet.`, `After <n> minutes, a hint: “<…>”.`, `When <goal>.`, `Time runs out <…> after it starts.`,
   `Every ending with no words of its own has these.`, `Write words for this one only`. In `＋ Add to it`: `Offer`, `Rule that starts it`, `Time limit`, `Can be taken again`, `Journal`, `Hint while it runs`, `Hint once the goal is met`. With no real clock: `Hints come after real minutes, so they need a world whose time follows the real clock.` A condition: `the goal of <quest> is met`.
 - `questwalk.tsx`, `order.ts` `QUEST`, `rules.tsx` (loka-hcnlh.184.9): its `Walkthrough`: `Start`, `While it runs`,
@@ -145,7 +145,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   `Rooms`, `Rules`, `People`, `Items`, `Quests`, `It runs in every room of the area.` `Description` stands for `description`
   on a room's page. Rule: [Book UI, a room's own page](../system/book-ui.md#author-mode-dev-only).
 - `here.tsx` (loka-hcnlh.184.4): `Add a person or item`, its `Person` and `Item`, `Close`, `<key> is not in the game yet: see Checks.` `thing.tsx`, `parts.ts`: a part's line is its name and what it holds, `Placement: <where>` (`by its spawns`, `none`),
-  `Conversations: N`, `Restock: N`, `Rules: N`, `Schedule: N rooms`, `Shop: N items`, `Services: N`, `Combat`; an item's, below. `Written in another file: see Fields.` stands for a part the parent
+  `Other names and looks: N`, `Restock: N`, `Rules: N`, `Schedule: N rooms`, `Shop: N items`, `Services: N`, `Combat`; an item's, below. `Written in another file: see Fields.` stands for a part the parent
   writes. Rule: [Book UI, people and things in place](../system/book-ui.md#author-mode-dev-only).
 
 - `checks.tsx` `WORDS` (loka-hcnlh.178): `<key>: not saved` with its act `Discard`, then `<key>: discarded`
@@ -221,7 +221,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   sheet](../system/book-ui.md#author-mode-dev-only).
 - A conversation (loka-hcnlh.184.6; `order.ts` `TALK`, `conversation.tsx`, `choices.tsx`), written as a script: `They say`,
   `Answer N` (under `Fields`), `Reply`, `Goes to`, `On a failed test, goes to`, `A new line`, `Back to the answers`, `The end`,
-  `Another conversation…`, `Show that line`, `Add answer`, `Remove answer`; `The first that fits is
+  `Talking to <person>`, `Add conversation`, `Another conversation…`, `Show that line`, `Add answer`, `Remove answer`; `The first that fits is
   used.`, `after “…”`, `opens on the word “…”`, `always opens first`, `nothing opens it`, `unwritten line`. `Ending` is an
   answer's key in a quest's conversation. `talkpage.tsx`, `talksaid.ts` (loka-mgcff.5): the pencils `Edit what they say`, `Edit the answer`, `Edit the reply`, `Edit the reply to a failed test`, `Edit what it does`, `Edit when it opens`; `Show every answer`, `One answer at a time`, `If failed:`;
   the sentences, `Offered only if <…>.`, `It can be picked once.`, `It dims once picked.`, `It hides until the next talk.`, `It tests <…> against <…>.`, `The player pays <…>.`, `They pay the player <…>.`, `The player gives <…>.`, `The player gets <…>.`, `It starts <quest>.`, `What happens: <…>.`, `If passed, <…>.`, `If failed, <…>.`, `It cannot be picked again.`,

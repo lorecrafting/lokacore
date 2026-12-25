@@ -22,7 +22,7 @@ import { offeredBy } from './questways.ts';
 import { oneName } from './refs.ts';
 import { act, sheets, rare } from './sheet.tsx';
 import { holderForm } from './holder.tsx';
-import { conversations } from './conversation.tsx';
+import { talkingTo } from './conversation.tsx';
 import { listed, livesAt, otherRows, ruleFor, ruleRows } from './homes.tsx';
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
 
@@ -138,7 +138,7 @@ export function partLines(kind: Kind, key: string, d?: Doc): Part[] {
   const line = `${PLACED}: ${spawned(def) ? WORDS.spawned : to}`;
   return [
     { id: PLACED, line, fields: [] },
-    ...(made ? partsOf(kind, made.ref, written(kind, made.def, d), talks()) : []),
+    ...(made ? partsOf(kind, written(kind, made.def, d)) : []),
     ...some(RESTOCK, made?.def.shop ? 0 : livesAt(ref, ['replenish']).length), // a shop's stand in it
     ...some(RULES, livesAt(ref).length),
     ...some(QUESTS, offeredBy(ref).length),
@@ -200,6 +200,7 @@ function whole(
   const at = where(says, dirOf(kind));
   const place = {
     ...{ kind: at.kind, name: at.key === undefined ? undefined : named(at.kind, String(at.key)) },
+    open: at.key === undefined ? undefined : () => known.open(`${at.kind}:${at.key}`),
     body: () => inside(placed!, kind, key, file, d),
   };
   const compiled = compiledOf(kind, key)?.def ?? {};
@@ -210,6 +211,7 @@ function whole(
     ...{ file, whole: all, on },
     ...(kind === 'npc' ? personKind(own, added) : itemKind(own, added)),
     go: (part) => {
+      if (part === 'Conversations') return { open: false, press: () => talkingTo(key) }; // a page of its own
       const open = opened.has(restKey(file)) && partOf(id) === part;
       const press = () => (open ? setPart(id, '') : reach(id, part), known.redraw());
       return { open, press };
@@ -247,7 +249,6 @@ export function pageOf(kind: Kind, key: string, on: On = 'room') {
   ];
   return [refusal(), whole(kind, key, file, d, parts, lines, on)];
 }
-
 /** What an open part shows: the holder to move it to, its dialogues, or the part's own fields. */
 function inside(p: Part, kind: Kind, key: string, file: string, d: Doc): ReactNode {
   const dir = dirOf(kind);
@@ -268,7 +269,6 @@ function inside(p: Part, kind: Kind, key: string, file: string, d: Doc): ReactNo
   if (p.id === RULES) return listed(ref, ruleRows(livesAt(ref)));
   if (p.id === QUESTS) return listed(`${ref} quests`, offeredBy(ref));
   if (p.id === RESTOCK) return listed(`${ref} restock`, otherRows(ref, ['replenish']));
-  if (p.id === 'Conversations') return conversations(compiledOf(kind, key)!.ref);
   const own = known.first(
     file,
     p.fields,

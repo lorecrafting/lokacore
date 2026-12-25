@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { beginSaid, goalSaid, isSaid, lateSaid, waysSaid } from './build/questsaid.ts';
 import type { Piece } from './build/itemsaid.ts';
+const { leading } = await import('./build/leads.ts');
+const { known } = await import('./build/known.ts');
 
 const named = (kind: string, v: unknown) => (kind === 'text' ? String(v) : `${kind} ${v}`);
 const v = (text: string, ...path: (string | number)[]) => ({ text, path });
@@ -88,4 +90,14 @@ test('what brings an end, and what it is', () => {
   assert.equal(read([lateSaid({ after: 9 }, v, dur)]), 'Time runs out 9s after it starts.');
   assert.equal(read([lateSaid({ at: 9 }, v, dur)]), 'Time runs out at a set time.');
   assert.equal(read(isSaid({ name: 'Done!', repeatable: true }, v, named)), 'The journal calls it “Done!” It can be taken again and again.'); // prettier-ignore
+});
+
+// Breaks: a name in a sentence leading nowhere, or to another's page; a value that is no thing's name leading somewhere.
+test('what a sentence names leads to its page', () => {
+  const opened: string[] = [];
+  known.open = (id) => void opened.push(id);
+  const { named: say, leads } = leading(named);
+  const said = [say('npc', 'hob'), say('item', { key: 'ring' }), say('condition', 'p'), say('npc', undefined)]; // prettier-ignore
+  for (const text of said) leads(text)?.();
+  assert.deepEqual(opened, ['npc:hob', 'item:ring']);
 });

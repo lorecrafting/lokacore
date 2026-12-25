@@ -18,7 +18,7 @@ const at = (kind: string, key: string) => ({
 test('parts are counted by what they hold', () => {
   const [hall, loft, yard] = ['hall', 'loft', 'yard'].map((k) => at('room', k));
   const lines = (d: object, kind: 'npc' | 'item' = 'npc') =>
-    partsOf(kind, HEN, d as never).map((p) => p.line);
+    partsOf(kind, d as never).map((p) => p.line);
   assert.deepEqual(
     lines({
       daily_schedule: { 6: hall, 9: loft, 18: hall },
@@ -33,7 +33,7 @@ test('parts are counted by what they hold', () => {
       'Schedule: 3 rooms',
       'Combat: 8 hit points, 1 to 3 damage',
       'Attitude: can be hostile',
-      'Variants: 3',
+      'Other names and looks: 3',
     ],
   );
   assert.deepEqual(lines({ disposition: {}, shop: { offers: { a: {} } } }), [

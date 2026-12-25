@@ -153,7 +153,7 @@ test('every field an item can have has a place on the page and a name', () => {
 
 // Breaks: a line not saying the one thing worth knowing at a glance, or saying it wrongly: a new weapon, that has no chance to hit.
 test('each line says what the item is, and how much', () => {
-  const lines = (d: object) => partsOf('item', PIE, d as never).map((p) => p.line);
+  const lines = (d: object) => partsOf('item', d as never).map((p) => p.line);
   assert.deepEqual(lines({}), ['Other text', 'Weight and tags']);
   assert.deepEqual(
     lines({
@@ -174,12 +174,12 @@ test('an item reads as what it is; the pencil makes each value one to change, on
   const attack = { chance: 60, damage_min: 1, damage_max: 2 };
   const p = await page({ slot: 'wield', mass_grams: 600, weapon: { skill: 'swords', attack } });
   opened.clear();
-  const said = 'A weapon. It hits 60% of the time and does 1 to 2 damage. It needs swords. It is held to fight. It weighs 600 g. It starts in hall.'; // prettier-ignore
+  const said = 'A weapon. It hits 60% of the time and does 1 to 2 damage. It uses the swords skill. The player fights with it. It weighs 600 g. It starts in hall.'; // prettier-ignore
   assert.ok(p.said().includes(said), p.said());
-  assert.deepEqual(p.labels(), ['✎', '✎']);
+  assert.deepEqual(p.labels(), ['✎', '✎', 'hall'], 'the room is a way to its page');
   await p.press('✎', 1);
   assert.deepEqual(p.labels().slice(-2), ['＋ Add to it', 'Everything else']);
-  assert.deepEqual(p.labels().slice(2, 9), ['60', '1', '2', 'swords', 'held to fight', '600', 'hall']); // prettier-ignore
+  assert.deepEqual(p.labels().slice(2, 9), ['60', '1', '2', 'swords', 'fights with it', '600', 'hall']); // prettier-ignore
   await p.press('60');
   await p.type('75');
   assert.deepEqual(writes, [[{ path: ['weapon', 'attack', 'chance'], value: 75 }]]);
@@ -189,7 +189,7 @@ test('an item reads as what it is; the pencil makes each value one to change, on
   assert.deepEqual(writes.at(-1), [{ path: ['mass_grams'], value: 700 }]);
   await p.press('✎', 1);
   assert.equal(p.fields().length, 0);
-  assert.deepEqual(p.labels(), ['✎', '✎'], 'at rest again');
+  assert.deepEqual(p.labels(), ['✎', '✎', 'hall'], 'at rest again');
   source = structuredClone(NAMED);
   const child = await page({ extends: 'box', capacity: 5 }, { container: true, capacity: 3, mass_grams: 40 }); // prettier-ignore
   opened.clear();
@@ -212,7 +212,9 @@ test('an item reads as what it is; the pencil makes each value one to change, on
   opened.clear();
   assert.ok(part.said().includes('item.sword'), "its parent's words");
   await part.press('✎', 1);
-  assert.ok(part.said().includes('hits 75% of the time and does 1 to 2 damage. It needs swords.'));
+  assert.ok(
+    part.said().includes('hits 75% of the time and does 1 to 2 damage. It uses the swords skill.'),
+  );
   assert.deepEqual(part.labels().slice(2, 3), ['75']);
   assert.ok(!part.labels().includes('2') && !part.labels().includes('swords'));
   source = structuredClone(NAMED);
@@ -268,7 +270,7 @@ test('Add to it names what the item is not yet; a pick makes it so and opens the
   await p.press('＋ Add to it');
   for (const is of ['Food', 'Container', 'Equipment', 'Cannot be given away'])
     assert.ok(p.labels().includes(is), is);
-  assert.equal(p.labels().filter((l) => l === 'Readable').length, 1, 'its own line only');
+  assert.ok(!p.labels().includes('Readable'), 'not offered again');
   const weapon = p.labels().filter((l) => l.startsWith('Weapon'));
   assert.equal(weapon.length, 1);
   assert.match(weapon[0]!, /add Equipment first/);

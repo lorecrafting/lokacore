@@ -29,7 +29,7 @@ const WORDS = {
   grow: (dir: string) => `＋ ${dir}`,
   drop: (name: string, refs?: number) =>
     refs === undefined ? `Delete ${name}` : `Delete ${name} · ${WORDS.refs(refs)}`,
-  refs: (n: number) => (n === 1 ? '1 referrer' : `${n} referrers`),
+  refs: (n: number) => (n === 1 ? 'used in 1 place' : `used in ${n} places`),
   also: (files: string[]) => `Also deletes ${files.map(kinded).join(', ')}`,
   yes: 'Delete all',
   no: 'Cancel',

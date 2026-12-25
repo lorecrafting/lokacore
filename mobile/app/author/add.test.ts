@@ -106,7 +106,7 @@ test('Conversation and Shop are for the newest person sheet; without one both gr
   assert.deepEqual(opens, ['def:npcs/hen.json']);
   await press('Conversation', 'hall', ['npc:cat', 'npc:hen']);
   assert.deepEqual(posts[1][1].ops[0], { path: ['npc'], value: 'hen' });
-  assert.deepEqual(opens, ['npc:hen']);
+  assert.deepEqual(opens, ['talking:hen']);
   for (stack of [undefined, ['room:hall', 'def:x']])
     for (const label of ['Conversation', 'Shop'])
       assert.equal(
