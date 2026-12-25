@@ -31,7 +31,7 @@ import type {
   TextKey,
 } from '../contracts.gen.ts';
 import { lists } from './action_lists.ts';
-import { refusal, resolved } from '../commands/actions.ts';
+import { refusal } from '../commands/actions.ts';
 import { bodyOf, refString, type Entity, type Steps, type World } from '../runtime/decision.ts';
 import { barrierState, exitOf, opened } from '../mechanics/lookups.ts';
 import { choiceView } from '../mechanics/dialogue/shared.ts';
@@ -87,7 +87,7 @@ export function gameView(world: World, actor: CharacterId = world.character): Ga
   const bleed = body ? currentBleed(world, body) : undefined;
   const view: GameView = {
     actor_id: actor,
-    ...knowledgeView(world, actor, steps),
+    ...knowledgeView(world, actor, steps, actions.set),
     ...waterViews(world, actor, steps),
     ...skillViews(world, actor, steps),
     ...(world.cartridge.topics && lore(world, actor)),
@@ -96,7 +96,7 @@ export function gameView(world: World, actor: CharacterId = world.character): Ga
     ...conditionViews(world, body),
     ...cueViews(world, actor, body, steps, holds),
     place: placeView(world, actor, here, steps),
-    exits: exits(world, actor, actions.door, steps),
+    exits: exits(world, actor, actions, steps),
     actions: actions.place,
     ...(here && noticeViews(world, actor, here, actions.notice, steps)),
     entities: body && here ? within(world, actor, body, actions, here, undefined, steps) : [],
@@ -106,7 +106,7 @@ export function gameView(world: World, actor: CharacterId = world.character): Ga
     journal: journal(world, actor, steps),
     ...(current && { chapter: current }),
     ...(showing && { scene: showing }),
-    ...wordViews(world, actor, steps),
+    ...wordViews(world, actor, steps, actions.set),
     ...timeView(world),
     ...(choice && { choice }),
     ...(pools.length > 0 && { resources: pools }),
@@ -270,11 +270,10 @@ type Lists = ReturnType<typeof lists>;
 // The exits of the body's room in compass order (movement.sight's): each unavailable with the
 // code movement would refuse it with, with its barrier's door, and with what is seen through it
 // unless that barrier bars the way.
-function exits(world: World, actor_id: CharacterId, door: Lists['door'], steps: Steps): ExitView[] {
+function exits(world: World, actor_id: CharacterId, actions: Lists, steps: Steps): ExitView[] {
   const body = bodyOf(world, actor_id);
   if (!body) return [];
   const room = world.rooms[world.state.containers[body]];
-  const set = resolved(world, actor_id);
   return movement.sight(world, body, steps).map(({ direction, ...seen }) => {
     const barrier = exitOf(room, direction)!.barrier;
     const destination = world.roomIds[refString(exitOf(room, direction)!.to)];
@@ -286,7 +285,7 @@ function exits(world: World, actor_id: CharacterId, door: Lists['door'], steps: 
         door: {
           name: world.cartridge.barriers![refString(barrier)].name,
           state: barrierState(world, barrier),
-          actions: door(direction),
+          actions: actions.door(direction),
         },
       }),
       ...(seen.entities && {
@@ -302,7 +301,7 @@ function exits(world: World, actor_id: CharacterId, door: Lists['door'], steps: 
       }),
     };
     const command = { type: 'move', actor_id, direction } as const;
-    const refused = refusal(world, command, steps, 'move' as Key, set);
+    const refused = refusal(world, command, steps, 'move' as Key, actions.set);
     const plan = refused ?? movementPlan(world, actor_id, direction, steps);
     if (planned(plan)) return { available: true, ...shown };
     return { available: false, ...shown, reason: typeof plan === 'string' ? { code: plan } : plan };

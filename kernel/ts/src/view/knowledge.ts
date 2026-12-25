@@ -11,7 +11,7 @@ import {
 import { shownExit } from '../mechanics/lookups.ts';
 import { cmp } from '../foundation/validate.ts';
 import { living } from '../mechanics/death/shared.ts';
-import { refusal, resolved } from '../commands/actions.ts';
+import { refusal, resolved, type ActionSet } from '../commands/actions.ts';
 import { describeEntity, displayedName } from '../mechanics/description_variant/rule.ts';
 
 const STEP: Record<string, [number, number, number]> = {
@@ -40,6 +40,7 @@ export function knowledgeView(
   world: World,
   actor: CharacterId,
   steps: Steps = { n: 0 },
+  set = resolved(world, actor),
 ): Pick<GameView, 'map' | 'known_npcs' | 'actor_name'> {
   const actor_name = displayedName(world, actor, steps);
   const name = actor_name && { actor_name };
@@ -70,11 +71,11 @@ export function knowledgeView(
   return {
     ...name,
     map: { rooms, links, unexplored },
-    ...(resolved(world, actor).where && { known_npcs: knownNpcs(world, actor, steps) }),
+    ...(set.where && { known_npcs: knownNpcs(world, actor, steps, set) }),
   };
 }
 
-function knownNpcs(world: World, actor: CharacterId, steps: Steps) {
+function knownNpcs(world: World, actor: CharacterId, steps: Steps, set: ActionSet) {
   const body = bodyOf(world, actor);
   const ids = new Set(
     Object.values(world.state.observed_npcs ?? {})
@@ -93,7 +94,7 @@ function knownNpcs(world: World, actor: CharacterId, steps: Steps) {
     .filter(
       (target_id) =>
         living(world, target_id) && // book-ui.md Where: only a living known NPC (pass-1 UF3)
-        !refusal(world, { type: 'where', actor_id: actor, target_id }, steps, 'where' as Key),
+        !refusal(world, { type: 'where', actor_id: actor, target_id }, steps, 'where' as Key, set),
     )
     .sort(cmp)
     .map((id) => ({ id, name: describeEntity(world, actor, id, 'short', steps) }));

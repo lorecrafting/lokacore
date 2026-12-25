@@ -1,4 +1,4 @@
-// size: allow 355, food, water, practical skills, local Knock, G7 get locks and row 33 theft and the row FD7 ask share the composed view list; the viewer is threaded (loka-kgd.150.5); the hotbar's cooldown pair (loka-x6t.135)
+// size: allow 370, the viewer's one composed set is handed to every helper; food, water, practical skills, local Knock, G7 get locks and row 33 theft and the row FD7 ask share the composed view list; the viewer is threaded (loka-kgd.150.5); the hotbar's cooldown pair (loka-x6t.135)
 import { aimedRefused, craftRefused, policyRefusal } from '../mechanics/scripted_action/shared.ts';
 import { running as modalScene } from '../mechanics/scene/shared.ts';
 import { foodActions } from './food.ts';
@@ -26,6 +26,7 @@ import {
   detailAt,
   refusal,
   resolved,
+  type ActionSet,
   type Offered,
 } from '../commands/actions.ts';
 import { bodyOf, type Steps, type World, type NpcEntity } from '../runtime/decision.ts';
@@ -90,13 +91,14 @@ export function lists(world: World, actor: CharacterId, steps = { n: 0 }) {
       .filter((a) => a.speaker === undefined || a.speaker === id)
       .sort((a, b) => b.priority - a.priority || cmp(a.key, b.key))
       .flatMap((a) => {
-        const shown = advertise(world, actor, a, take, steps, id, scope);
+        const shown = advertise(world, actor, a, set, take, steps, id, scope);
         return id && body
           ? itemPairs(world, actor, body, id as EntityId, a.command, shown, steps)
           : [shown];
       });
   const liquid = (id: string) => liquidActions(world, actor, id, set, steps);
   return {
+    set,
     notice: (id: string) =>
       listed((a) => noticeOffer(world, a, id), id, 'inspectable_details').concat(liquid(id)),
     place: [
@@ -114,7 +116,7 @@ export function lists(world: World, actor: CharacterId, steps = { n: 0 }) {
     of: (scope: string, id: string, nested = false) =>
       oneTalk(
         set,
-        listed((a) => entityOffered(world, actor, a, scope, id, nested, steps), id, scope),
+        listed((a) => entityOffered(world, actor, a, set, scope, id, nested, steps), id, scope),
       ).concat(
         liquid(id),
         foodActions(world, actor, id, set, steps),
@@ -123,12 +125,12 @@ export function lists(world: World, actor: CharacterId, steps = { n: 0 }) {
         readActions(world, actor, set, steps, id as EntityId),
       ),
     worn: (id: string) =>
-      listed((a) => entityOffered(world, actor, a, 'worn', id, false, steps), id).concat(
+      listed((a) => entityOffered(world, actor, a, set, 'worn', id, false, steps), id).concat(
         liquid(id),
         foodActions(world, actor, id, set, steps),
         useActions(world, actor, id, set, steps),
       ),
-    door: (direction: Key) => listed((a) => door(a) && usable(world, actor, a, { direction })),
+    door: (direction: Key) => listed((a) => door(a) && usable(world, actor, a, set, { direction })),
   };
 }
 
@@ -155,6 +157,7 @@ function entityOffered(
   world: World,
   actor: CharacterId,
   a: Offered,
+  set: ActionSet,
   scope: string,
   id: string,
   nested: boolean,
@@ -163,22 +166,23 @@ function entityOffered(
   if (scope === 'worn' && !light.VERBS.includes(a.command))
     return a.command === 'cast' // an aimed spell at the light slot's lantern (loka-x6t.109)
       ? !!a.scripted && !aimedRefused(world, actor, a.scripted, id, steps)
-      : a.command === 'remove' && (fits(world, actor, a, id) || !!heldOn(world, actor, a, id));
+      : a.command === 'remove' &&
+          (fits(world, actor, a, set, id) || !!heldOn(world, actor, a, set, id));
   if (light.VERBS.includes(a.command))
     return (
       ['inventory', 'worn'].includes(scope) &&
       !nested &&
-      lightOffered(world, actor, a, id as EntityId, steps)
+      lightOffered(world, actor, a, set, id as EntityId, steps)
     );
   return door(a)
     ? a.command !== 'knock' &&
         lidded(world, id) &&
-        usable(world, actor, a, { target_id: id as EntityId })
+        usable(world, actor, a, set, { target_id: id as EntityId })
     : nested
       ? !!a.engine && a.command === 'take'
       : a.target.kind === 'entity' &&
         a.target.scopes.includes(scope as never) &&
-        (!equip(a) || fits(world, actor, a, id)) &&
+        (!equip(a) || fits(world, actor, a, set, id)) &&
         (a.command !== 'ask' || !!(world.entities[id] as NpcEntity | undefined)?.ask) && // row FD7
         !aimedRefused(world, actor, a.scripted, id, steps);
 }
@@ -194,6 +198,7 @@ function advertise(
   world: World,
   actor: CharacterId,
   a: Offered,
+  set: ActionSet,
   take: (item: EntityId) => ErrorCode | undefined,
   steps: { n: number },
   id?: string,
@@ -214,7 +219,7 @@ function advertise(
   const admitted = a.scripted && admission(world, a.scripted, actor, bodyOf(world, actor)!);
   const target = (a.scripted && a.command !== 'cast' ? detailAt(world, a) : id) as
     EntityId | undefined;
-  const gathered = harvestOffered(world, actor, a, target, steps);
+  const gathered = harvestOffered(world, actor, a, set, target, steps);
   const excursion = expedition.actionRefused(world, actor, a, target);
   const talk =
     a.command === 'talk' &&
@@ -222,7 +227,7 @@ function advertise(
       ? talkRefused(world, actor, target, a.dialogue, steps) && 'invalid_state'
       : 'not_found');
   const refused = holds(world, actor, a.policy, { target, steps })
-    ? (heldOn(world, actor, a, target) ?? craftRefused(world, a.scripted, actor, steps)) // hs-10
+    ? (heldOn(world, actor, a, set, target) ?? craftRefused(world, a.scripted, actor, steps)) // hs-10
     : policyRefusal(a.scripted); // the command's refusal of a failed policy, with its reason
   const code =
     refused?.code ??
@@ -254,6 +259,7 @@ function harvestOffered(
   world: World,
   actor: CharacterId,
   a: Offered,
+  set: ActionSet,
   target: EntityId | undefined,
   steps: Steps,
 ) {
@@ -264,6 +270,7 @@ function harvestOffered(
     { type: 'harvest', actor_id: actor, target_id: target, ...(method && { method }) },
     steps,
     a.key,
+    set,
   );
   return code ?? harvest(world, actor, target, steps, method);
 }
@@ -283,28 +290,29 @@ const worded = (world: World, a: Offered, id?: string) => {
 };
 // Why step would refuse equipment verb `a` by `actor` on `item` now, else undefined: admission
 // (refusal), then equipment@1's checks (equipment.transfer).
-function equipRefused(world: World, actor: CharacterId, a: Offered, item: string) {
+function equipRefused(world: World, actor: CharacterId, a: Offered, set: ActionSet, item: string) {
   const payload = { type: a.command, item_id: item, actor_id: actor } as CommandPayload;
   const t =
-    refusal(world, payload, { n: 0 }, a.key) ??
+    refusal(world, payload, { n: 0 }, a.key, set) ??
     equipment.transfer(world, actor, a.command, item as EntityId);
   return Array.isArray(t) ? undefined : t;
 }
-const fits = (world: World, actor: CharacterId, a: Offered, item: string) =>
-  !equipRefused(world, actor, a, item);
+const fits = (world: World, actor: CharacterId, a: Offered, set: ActionSet, item: string) =>
+  !equipRefused(world, actor, a, set, item);
 // The curse holding a worn item on (mechanics.md Held on): its Remove stays listed with it (loka-x6t.38).
-function heldOn(world: World, actor: CharacterId, a: Offered, item?: string) {
-  const r = a.command === 'remove' && item !== undefined && equipRefused(world, actor, a, item);
+function heldOn(world: World, actor: CharacterId, a: Offered, set: ActionSet, item?: string) {
+  const r =
+    a.command === 'remove' && item !== undefined && equipRefused(world, actor, a, set, item);
   return typeof r === 'object' && r.cause === 'cursed' ? r : undefined;
 }
 
 // True when step would accept door verb `a` by `actor` at `site` (an exit's direction or an
 // item's id) now: admission (refusal), then barrier@1's checks (barrier.transition).
-function usable(world: World, actor: CharacterId, a: Offered, site: barrier.Site) {
+function usable(world: World, actor: CharacterId, a: Offered, set: ActionSet, site: barrier.Site) {
   const steps = { n: 0 };
   const payload = { type: a.command, ...site, actor_id: actor } as CommandPayload;
   return (
-    !refusal(world, payload, steps, a.key) &&
+    !refusal(world, payload, steps, a.key, set) &&
     typeof (a.command === 'knock'
       ? barrier.knock(world, actor, site.direction!)
       : barrier.transition(world, actor, a.command, site, steps)) !== 'string'
@@ -329,7 +337,14 @@ function noticeOffer(world: World, a: Offered, id: string) {
   );
 }
 
-function lightOffered(world: World, actor: CharacterId, a: Offered, item: EntityId, steps: Steps) {
+function lightOffered(
+  world: World,
+  actor: CharacterId,
+  a: Offered,
+  set: ActionSet,
+  item: EntityId,
+  steps: Steps,
+) {
   const supply = a.command === 'refuel' ? light.sourceSupply(world, item) : undefined;
   const payload = {
     type: a.command,
@@ -338,7 +353,7 @@ function lightOffered(world: World, actor: CharacterId, a: Offered, item: Entity
     ...(supply && { supply_id: supply }),
   } as CommandPayload;
   return (
-    !refusal(world, payload, steps, a.key) &&
+    !refusal(world, payload, steps, a.key, set) &&
     typeof light.transition(world, actor, a.command, item, supply) !== 'string'
   );
 }
