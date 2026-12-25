@@ -14,7 +14,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 - [loka-a3juf: a line for each room a person stops in, Build part, independent review](2026-12-24-stop-lines-build-review.md): **APPROVE WITH NOTES**
 - [loka-hcnlh.184.46 and .44: Simulate fights for one person, and words in place of text keys, independent review](2026-12-24-simulate-fights-words-review.md): **CHANGES REQUIRED**
 - [loka-mgcff.4: a room in Build reads as the game does, independent review](2026-12-24-quiet-room-review.md): **APPROVE**
-- [loka-mgcff.6: a quest's own page reads as the path a player takes, independent review](2026-12-24-quiet-quest-page-review.md): **CHANGES REQUIRED**
+- [loka-mgcff.6: a quest's own page reads as the path a player takes, independent review](2026-12-24-quiet-quest-page-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.3: a person's own page in sentences, independent review (Build)](2026-12-24-quiet-person-page-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.1 and .2: an item in Build reads as what it is, independent review](2026-12-24-quiet-item-page-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.5: a conversation reads as the talk, independent review (Build)](2026-12-24-quiet-conversation-page-review.md): **APPROVE WITH NOTES**

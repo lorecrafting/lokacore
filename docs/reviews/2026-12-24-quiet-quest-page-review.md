@@ -79,3 +79,18 @@ One commit over `bf9b29d43`; that diff and what it touches. CI looked at once: `
 Not checked: the real compiler was not run again (its merge and swap rules were read); a browser.
 
 Verdict: **CHANGES REQUIRED**, narrowly: one condition in `unused` with its case (R1), and page cases for S1 (R2).
+
+## Second re-check at `de752defbb967ae795de6e15a67c571f3e3a9480`
+
+One commit over `1e3b7d48a`, three files; that diff and `goalSaid`'s one caller. CI looked at once: `graph-diff` green, `ci` and `book-e2e` queued.
+
+- **R1:** closed. `unused` (`mobile/app/author/build/questsaid.ts:83`) says nothing while the child is not compiled and writes no evidence of its own. Drawn: a patrol, an expedition, and a swap, each over an unread parent, say nothing false; a child with evidence of its own, and a compiled quest, still name the leftover walk.
+- **R2:** closed. The new page test draws both an uncompiled child with no offer and a held quest with nothing to start or end it.
+- **R3 (nit):** stands, no change asked for.
+- **R4 (nit, no change asked for)** `mobile/app/author/build/questsaid.ts:83`: the early return also covers the swap's sentence. An uncompiled child `{"extends":"base","exchange":{},"objective":{"policy":"p"}}` no longer says that its condition is not waited for. Nothing false is said, `Fields` still opens the condition, and the sentence is there once compiled.
+
+Evidence: the quest, questsaid, talkpage and talksaid tests: 41 pass. Seven breaks planted one at a time and restored. Six caught: `held` always true, `held` always false, the Ends stop always unknown, always none, R1's condition off, and R1's condition for every quest. One not: silence for every uncompiled child, even one with evidence of its own, which only leaves a sentence out until it compiles.
+
+Not checked: the real compiler and a browser were not run again.
+
+Verdict: **APPROVE WITH NOTES** (R3 and R4, nits).
