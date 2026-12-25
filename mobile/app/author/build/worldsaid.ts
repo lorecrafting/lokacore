@@ -13,16 +13,18 @@ import {
 import { pool, type Named, type Piece } from './itemsaid.ts';
 
 const n = (x: unknown) => String(x ?? '…');
-const hour = (h: unknown) => (typeof h === 'number' ? `${h}:00` : '…');
+const hour = (h: unknown) => (typeof h === 'number' ? `${h}:00` : n(h));
 /** Whether condition `p` never holds: not all of nothing, as a spawn whose members stay is written. */
 const never = (p: Obj | undefined) =>
   p?.op === 'not' && p.item?.op === 'all' && !p.item.items?.length;
 
+/** Whether only a rule brings a spawn's members. */
+const none = (d: Obj) => d.day_target === 0 && d.night_target === 0;
 /** How many a spawn brings, and when. Its numbers are how far it fills up: none is taken away at dawn. */
 function many(d: Obj, v: Value): Piece[] {
   const [day, night] = [v(n(d.day_target), 'day_target'), v(n(d.night_target), 'night_target')];
   const cap = v(n(d.cap), 'cap');
-  if (d.day_target === 0 && d.night_target === 0)
+  if (none(d))
     return ['None comes by itself, ', day, ' by day and ', night, ' by night: only a rule brings them, at most ', cap, ' at once.']; // prettier-ignore
   const hours = [v(hour(d.night_start), 'night_start'), ' to ', v(hour(d.night_end), 'night_end')];
   return ['It brings up to ', day, ' by day and ', night, ' by night, from ', ...hours, ', never more than ', cap, ' at once.']; // prettier-ignore
@@ -36,7 +38,7 @@ function moves(d: Obj, second: unknown, v: Value, named: Named, clock: Clock): P
   const walk = stay
     ? ['They ', v('never', 'wander_when'), ' walk to ', to, '.']
     : ['they walk between there and ', to, ...only, '.'];
-  if (d.chance === undefined) return [stay ? walk : [...often, ', ', ...walk]];
+  if (d.chance === undefined || none(d)) return [stay ? walk : [...often, ', ', ...walk]];
   const comes = [...often, ', one more comes by a ', v(`${d.chance}%`, 'chance'), ' chance.'];
   return [comes, stay ? walk : ['As often, ', ...walk]];
 }
@@ -56,8 +58,8 @@ export function spawnSaid(
     many(d, v),
     ['They come in at ', v(named('room', d.home), 'home'), '.'],
     ...moves(d, second, v, named, clock),
-    ['A lost one is replaced after ', ...wait, '.'],
-    ...(d.birth_when ? [['One comes only if ', v(named('condition', d.birth_when), 'birth_when'), '.']] : []), // prettier-ignore
+    [none(d) ? 'A rule can bring one in the place of a lost one after ' : 'A lost one is replaced after ', ...wait, '.'], // prettier-ignore
+    ...(d.birth_when && !none(d) ? [['One comes only if ', v(named('condition', d.birth_when), 'birth_when'), '.']] : []), // prettier-ignore
     ...(d.floor
       ? [['The first ', v(n(d.floor), 'floor'), `${d.floor === 1 ? ' is always kept: it' : ' are always kept: each'} is replaced without that wait${d.birth_when ? ' or that condition' : ''}.`]] // prettier-ignore
       : []),

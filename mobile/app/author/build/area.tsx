@@ -23,7 +23,6 @@ const KINDS = [
   ['item', 'Its item is ', 'Its items are '],
   ['quest', 'Its quest is ', 'Its quests are '],
 ] as const;
-const SHEET: Record<string, string> = { room: 'room', npc: 'npc', item: 'item', quest: 'quest' }; // the kinds with a page of their own
 /** Whether `file` is area `key`'s: in its folder, or the one file that holds it. */
 const inside = (key: string, file: string) =>
   file.startsWith(`areas/${key}/`) || file === `areas/${key}.json`;
@@ -36,7 +35,7 @@ function of(key: string, kind: string): Row[] {
     if (!ref.includes(at) || !inside(key, file)) return [];
     const name = ref.slice(ref.indexOf(at) + at.length);
     // one kept in the area's one file has no page, but a room: its fields there
-    const page = SHEET[kind] && (kind === 'room' || known.files[ref]);
+    const page = kind === 'room' || known.files[ref];
     const id = page ? `${kind}:${name}` : `def:${file}`;
     const words = oneName(ref, known.files, known.story, known.rooms);
     return [{ key: ref, words, open: () => known.open(id) }];

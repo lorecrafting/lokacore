@@ -165,11 +165,11 @@ test('a spawn reads who, how many and when, where and what each leaves', async (
   assert.match(said, /one more comes by a 5% chance\. They never walk to The Loft\./);
   assert.match(said, /The first 1 is always kept: it is replaced without that wait\./);
   assert.doesNotMatch(said, /carries|undefined|…/);
-  source = { ...PLAN, day_target: 0, night_target: 0 };
-  assert.match(
-    await page(),
-    /None comes by itself, 0 by day and 0 by night: only a rule brings them/,
-  );
+  source = { ...PLAN, day_target: 0, night_target: 0, chance: 5 };
+  const none = await page();
+  assert.match(none, /None comes by itself, 0 by day and 0 by night: only a rule brings them/);
+  assert.match(none, /A rule can bring one in the place of a lost one after 2 hours\./);
+  assert.doesNotMatch(none, /is replaced|by a 5% chance/);
 });
 
 // Breaks: a room no spawn may walk to offered, or left out with no reason; the home listed twice or lost from the pair.

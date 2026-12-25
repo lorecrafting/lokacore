@@ -30,7 +30,14 @@ import { wholeOf } from './whole.ts';
 
 const WORDS = { made: 'What is made from it says.' };
 /** Definition `file` as its page reads it; `whole`: with what its parent gives it, which is said but is not its own. */
-export type Made = { file: string; f: Form; whole: Obj; ref?: string; unread: boolean }; // `unread`: the game holds none yet, nor what its parent gives it
+export type Made = {
+  file: string;
+  f: Form;
+  whole: Obj;
+  ref?: string;
+  unread: boolean; // the game holds none yet, nor what its parent gives it
+  names?: ReturnType<typeof leading>; // `naming`'s
+};
 /** `file`, compiled in `section` as `ref`; undefined while it is read, null for one whose fields are not its own. */
 export function madeOf(file: string, section: string, ref?: string): Made | null | undefined {
   const f = formOf(file);
@@ -166,15 +173,16 @@ export const unsaid = (m: Made, v: unknown) =>
   !v.length ||
   (v as Obj[]).some((s) => s.op === 'narrate' && [undefined, '~'].includes(told(m.f.at, s.text)));
 
-/** What a sentence calls a definition, a text or a condition, and the page it leads to. */
+/** What a sentence calls a definition, a text or a condition, and the page it leads to; one for all of `m`, so that each
+ * name said leads on, whichever part of the page said it. */
 export const naming = (m: Made) =>
-  leading((kind, v) =>
+  (m.names ??= leading((kind, v) =>
     kind === 'text'
       ? (told(m.f.at, v) ?? '…')
       : kind === 'condition'
         ? inWords(v)
         : nameOf(kind, v),
-  );
+  ));
 export type Value = (text: string, ...path: Step[]) => Piece;
 /** A value the file itself writes is a press; its parent's is read. */
 export const valued =
