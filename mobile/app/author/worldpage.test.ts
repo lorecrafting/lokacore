@@ -67,7 +67,14 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
   }
   const file = decodeURIComponent(path.split('file=')[1] ?? '');
   return files.has(file)
-    ? [200, { bytes: JSON.stringify(files.get(file)), sha256: 'S', kind: file.split(/[/.]/)[0] }]
+    ? [
+        200,
+        {
+          bytes: JSON.stringify(files.get(file)),
+          sha256: 'S',
+          kind: file.replace(/^areas\/\w+\//, '').split(/[/.]/)[0],
+        },
+      ]
     : [404, null];
 }
 const went: string[] = [];
@@ -237,6 +244,7 @@ test('what a pattern asks for reads as given, a time, a list and two rooms too',
   const said = async (kind: string, doc: object) => (await page(kind, { abstract: true, ...doc })).says(); // prettier-ignore
   const spawn = await said('populations', { area: rooms, home: 'hall', replacement_delay: wait, wander_interval: wait }); // prettier-ignore
   assert.match(spawn, /As often as the given wait, they walk between there and the given rooms\. A lost one is replaced after the given wait\./); // prettier-ignore
+  assert.match(await said('populations', { area: ['hall', 'yard'], wander_interval: 60 }), /between the room they come in at and /); // prettier-ignore
   assert.match(await said('liquids', { applies: x }), /A drink gives them the given effects\./);
   assert.match(await said('reactions', { cooldown: wait }), /happen again for the given wait\./);
   const deed = await said('actions', { target: { kind: 'use' }, aliases: x, costs: x });
@@ -254,13 +262,17 @@ test('a pattern keeps what no line of its page says under Everything else', asyn
   assert.ok((await reached(hut)).has('variants'));
 });
 
-// Breaks: a press of a person's name opening the pattern called the same, or two things of one area's file said as one.
+// Breaks: a press of a person's name opening the pattern called the same, or the world's one where the area has its own, or two things of one area's file said as one.
 test('a pattern and a thing of one name are each their own way', async () => {
   files.set('populations/Old_Bram.json', { abstract: true });
   const p = await page('populations', { ...WHOLE.populations, extends: 'Old_Bram' });
   await p.press('Old Bram');
   await p.press('the pattern Old Bram');
-  assert.deepEqual(went, ['npc:bram', 'def:populations/Old_Bram.json']);
+  assert.deepEqual(went.splice(0), ['npc:bram', 'def:populations/Old_Bram.json']);
+  files.set('areas/keep/populations/Old_Bram.json', { abstract: true });
+  const its = await page('populations', { extends: 'Old_Bram' }, 'areas/keep/populations/p.json');
+  await its.press('the pattern Old Bram');
+  assert.deepEqual(went, ['def:areas/keep/populations/Old_Bram.json'], 'its own area’s first');
   used = ['rats', 'bats'].map((k) => ({ kind: 'extends', by: `populations/${k}`, at: 'areas/keep.json:3' })); // prettier-ignore
   assert.match(
     (await page('populations', { abstract: true })).says(),

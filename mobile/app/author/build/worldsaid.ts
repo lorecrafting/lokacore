@@ -37,7 +37,7 @@ function moves(d: Obj, second: unknown, v: Value, named: Named, clock: Clock): P
   const stay = never(d.wander_when);
   const walk = stay
     ? ['They ', v('never', 'wander_when'), ' walk to ', to, '.']
-    : ['they walk between there and ', to, ...only, '.'];
+    : [`they walk between ${d.home === undefined ? 'the room they come in at' : 'there'} and `, to, ...only, '.']; // prettier-ignore
   if (d.chance === undefined || none(d)) return [stay ? walk : [...often, ', ', ...walk]];
   const comes = [...often, ', one more comes by a ', v(`${d.chance}%`, 'chance'), ' chance.'];
   return [comes, stay ? walk : ['As often, ', ...walk]];
@@ -50,15 +50,18 @@ export function spawnSaid(
   named: Named,
   clock: Clock,
 ): Piece[][] {
-  const who = d.npc === undefined ? 'the dead' : named('npc', d.npc);
+  const who = d.npc === undefined ? 'the dead' : named('npc', d.npc).replace(/ \(\w+\)$/, ''); // no key: it is a name
   const corpse = named('item', d.corpse).replace('{victim}', who); // as the game names it
+  // by chance, the wait only lets the next one come (settle.ts `encounter`)
+  const one = none(d) ? 'A rule can bring one' : d.chance !== undefined && 'One can come';
+  const late = one ? `${one} in the place of a lost one after ` : 'A lost one is replaced after ';
   const wait = [v(length(d.replacement_delay), 'replacement_delay'), clock(d.replacement_delay)];
   return [
     d.npc === undefined ? ['A spawn.'] : ['A spawn of ', v(named('npc', d.npc), 'npc'), '.'],
     many(d, v),
     ['They come in at ', v(named('room', d.home), 'home'), '.'],
     ...moves(d, second, v, named, clock),
-    [none(d) ? 'A rule can bring one in the place of a lost one after ' : 'A lost one is replaced after ', ...wait, '.'], // prettier-ignore
+    [late, ...wait, '.'],
     ...(d.birth_when && !none(d) ? [['One comes only if ', v(named('condition', d.birth_when), 'birth_when'), '.']] : []), // prettier-ignore
     ...(d.floor
       ? [['The first ', v(n(d.floor), 'floor'), `${d.floor === 1 ? ' is always kept: it' : ' are always kept: each'} is replaced without that wait${d.birth_when ? ' or that condition' : ''}.`]] // prettier-ignore

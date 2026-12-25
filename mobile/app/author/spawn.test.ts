@@ -160,9 +160,16 @@ test('a spawn reads who, how many and when, where and what each leaves', async (
     /^spawn✎A spawn of a rat\. It brings up to 1 by day and 2 by night, from 20:00 to 6:00, never more than 2 at once\. They come in at The Hall\. Every hour, they walk between there and The Loft\. A lost one is replaced after 2 hours\. Each carries tail\. Each leaves bones when it dies\.＋ Add to itEverything else$/;
   assert.match(await page(), plain);
   const never = { op: 'not', item: { op: 'all', items: [] } };
+  source = { ...PLAN, day_target: 0 };
+  assert.match(
+    await page(),
+    /It brings up to 0 by day and 2 by night, from .* A lost one is replaced after/,
+  );
   source = { ...PLAN, item: undefined, floor: 1, chance: 5, wander_when: never };
   const said = await page();
   assert.match(said, /one more comes by a 5% chance\. They never walk to The Loft\./);
+  assert.match(said, /One can come in the place of a lost one after 2 hours\./);
+  assert.doesNotMatch(said, /A lost one is replaced/);
   assert.match(said, /The first 1 is always kept: it is replaced without that wait\./);
   assert.doesNotMatch(said, /carries|undefined|…/);
   source = { ...PLAN, day_target: 0, night_target: 0, chance: 5 };
@@ -170,6 +177,14 @@ test('a spawn reads who, how many and when, where and what each leaves', async (
   assert.match(none, /None comes by itself, 0 by day and 0 by night: only a rule brings them/);
   assert.match(none, /A rule can bring one in the place of a lost one after 2 hours\./);
   assert.doesNotMatch(none, /is replaced|by a 5% chance/);
+  source = { ...PLAN, corpse: 'dead' };
+  known.story!.names![at('npc', 'bat')] = 'a rat'; // two of one name, so each by its key too
+  known.nodes.push({ kind: 'item', ref: at('item', 'dead') });
+  known.story!.names![at('item', 'dead')] = 'the corpse of {victim}';
+  assert.match(
+    await page(),
+    /A spawn of a rat \(rat\)\..*Each leaves the corpse of a rat when it dies\./,
+  );
 });
 
 // Breaks: a room no spawn may walk to offered, or left out with no reason; the home listed twice or lost from the pair.
