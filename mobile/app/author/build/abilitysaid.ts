@@ -146,6 +146,8 @@ export function statusSaid(d: Obj, v: Value, named: Named): Piece[][] {
 /** Whether a status takes effect again and again: one that moves no pool never does, nor says its words for it (the engine's `ticksOf`). */
 export const repeats = (d: Obj) => (d.ticks ? !!some(d.ticks).length : d.per_tick !== undefined);
 export const length = (s: unknown) => (typeof s === 'number' ? span(s) : '…');
+/** How often, as said: every hour, every 20 minutes. */
+export const every = (s: unknown) => `Every ${length(s).replace(/^1 /, '')}`;
 /** When a status takes effect, and when it ends. */
 export const eachSaid = (d: Obj, v: Value, clock: Clock): Piece[] => [
   v(`Every ${length(d.tick_every)}`, 'tick_every'),

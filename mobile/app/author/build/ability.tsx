@@ -1,5 +1,5 @@
-// What a spell's, a skill's and a status's own page (abilitypage.tsx) says of the rest of the game: what teaches it, what gives
-// or cures it, each a way there, and the press that gives it to the player in the playtest. Read from the compiled game's
+// What a spell's, a skill's, a status's and a bleed's own page (abilitypage.tsx, worldpage.tsx) says of the rest of the game: what
+// teaches it, what gives or cures it, each a way there, and the press that gives it to the player in the playtest. Read from the compiled game's
 // references (kernel/ts/play/reach.ts), so nothing here is written by hand.
 import type { ReactNode } from 'react';
 import {
@@ -49,13 +49,9 @@ function from(ref: string, kind: (e: Edge) => boolean): Row[] {
     if (at === 'world') return [{ key: at, words: WORDS.world, open: () => known.open('def:cartridge.json') }]; // prettier-ignore
     const t = things().find((x) => x.ref === at);
     if (!t) return []; // no page of its own
-    return [
-      {
-        key: at,
-        words: `the ${t.kind.one} ${t.name.replaceAll('_', ' ')}`,
-        open: () => visit(t.page, t.ref),
-      },
-    ];
+    const name = t.name.replaceAll('_', ' ');
+    const words = /^(an?|the) /i.test(name) ? name : `the ${t.kind.one} ${name}`; // "a hound" says enough
+    return [{ key: at, words, open: () => visit(t.page, t.ref) }];
   });
 }
 /** What teaches it, or gives it, or cures it: `said`, then its names, each a way there; past four, the first three and a way to them all. */

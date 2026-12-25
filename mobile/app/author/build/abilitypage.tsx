@@ -17,7 +17,7 @@ import {
 import { deep } from './first.tsx';
 import { afterFields } from './homes.tsx'; // a cycle: read at render time only
 import { opened, type Step } from './formwrite.ts';
-import { restKey, told } from './itempage.tsx'; // a cycle: read at render time only
+import { restKey } from './itempage.tsx'; // a cycle: read at render time only
 import type { Piece } from './itemsaid.ts';
 import { known } from './known.ts';
 import {
@@ -30,6 +30,7 @@ import {
   naming,
   pathsOf,
   saying,
+  told,
   valueAt,
   valued,
   type Made,
@@ -38,6 +39,7 @@ import { note } from './note.tsx';
 import * as quiet from './quiet.tsx';
 import { row } from './roomedit.tsx';
 import { both, keyOf, words } from './saidline.tsx';
+import { openTray } from './tray.ts';
 
 const WORDS = {
   is: 'Edit what it is',
@@ -68,6 +70,14 @@ export function wordsAt(m: Made, path: Step[], label: string, over?: string) {
   if (theirs === undefined) return null;
   if (aimed(m, path)) opened.add(keyOf(file, path));
   const shown = (w: string) => [over && quiet.sentence([over], false), quiet.words(w)];
+  // a pattern's page changes what it asks for here, and what is made from it only reads it
+  if (told(f.at, theirs) === theirs) {
+    const [key, asks] = [keyOf(file, path), valueAt(f.doc, path) !== undefined];
+    const open = asks && opened.has(key);
+    const turn = asks ? () => openTray(open ? undefined : key) : undefined;
+    const body = open ? deep(f, path) : shown(theirs as string);
+    return <View key={label}>{quiet.line(label, open, turn, body)}</View>;
+  }
   return <View key={label}>{words({ file, f }, path, label, shown, { theirs }).line}</View>;
 }
 /** Where the page says its fields: `is` in the sentence of what it is, `words` each on a line of its own, `stops` in one of its

@@ -1,6 +1,7 @@
 // Which files have a page of their own that reads as it plays, and what draws it (generic.tsx's sheet).
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
+import { space } from '../../book/tokens.ts';
 import { actionPage, skillPage, statusPage } from './abilitypage.tsx';
 import type { Obj } from './formwrite.ts';
 import { load } from './generic.tsx'; // a cycle: read at render time only
@@ -20,13 +21,20 @@ export function quietly(file: string) {
   const made = madeOf(file, section, refOf(file, known.files));
   if (!made || made.f.doc.abstract !== true)
     return made && ((drop: ReactNode, kind: ReactNode) => draw(made, drop, kind));
-  const { line, rest } = patternSaid(file);
-  const own = g.kind === 'reactions'; // a rule's title is its page's, and the line stands under it
+  const own = g.kind === 'reactions'; // a rule's title is its page's, and this stands under it, as wide as the page
   return (drop: ReactNode, kind: ReactNode) => [
-    !own && <View key="pattern">{line}</View>,
-    draw(made, [...rest, drop], [kind, own && <View key="pattern">{line}</View>]),
+    !own && patternSaid(file),
+    draw(made, drop, [
+      kind,
+      own && (
+        <View key="wide" style={OUT}>
+          {patternSaid(file)}
+        </View>
+      ),
+    ]),
   ];
 }
+const OUT = { marginHorizontal: -space.md } as const; // mutate-skip: layout
 type Drawn = (m: Made, drop: ReactNode, kind: ReactNode) => ReactNode; // `kind`: the line under a title it draws itself
 const PAGES: Record<string, [section: string, draw: Drawn]> = {
   reactions: ['reactions', rulePage],

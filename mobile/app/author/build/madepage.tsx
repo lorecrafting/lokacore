@@ -10,10 +10,10 @@ import { nameOf, ownCaption } from './captions.ts';
 import { deep, formOf, type Form } from './first.tsx';
 import { aiming } from './fieldstyle.ts';
 import { field } from './form.tsx';
-import { aim, id, opened, toggle, type Obj, type Step } from './formwrite.ts';
+import { aim, id, opened, toggle, type At, type Obj, type Step } from './formwrite.ts';
 import { load } from './generic.tsx'; // a cycle: read at render time only
 import { given } from './given.ts';
-import { addsKey, inWords, restKey, told } from './itempage.tsx'; // a cycle: read at render time only
+import { addsKey, inWords, restKey, told as read } from './itempage.tsx'; // a cycle: read at render time only
 import type { Piece } from './itemsaid.ts';
 import { known } from './known.ts';
 import { leading, leadTo } from './leads.ts';
@@ -45,11 +45,15 @@ export function madeOf(file: string, section: string, ref?: string): Made | null
     unread: (f.doc.extends !== undefined || f.doc.abstract === true) && !made,
   };
 }
+const GIVEN = 'the given ';
 /** Pattern `d`, what it asks for said where it goes. */
 const filled = (d: Obj): Obj =>
   JSON.parse(JSON.stringify(d), (_, x) =>
-    typeof x?.param === 'string' ? `the given ${x.param.replaceAll('_', ' ')}` : x,
+    typeof x?.param === 'string' ? GIVEN + x.param.replaceAll('_', ' ') : x,
   );
+/** Words `v` as the player reads them; what a pattern asks for, as `filled` says it. */
+export const told: typeof read = (at, v) =>
+  typeof v === 'string' && v.startsWith(GIVEN) ? v : read(at, v);
 /** What stands for field `k` while what it holds is not known: it is the pattern's to say, or for a pattern itself, what is made
  * from it. */
 export function gap({ f, whole, unread }: Made, k: string) {
