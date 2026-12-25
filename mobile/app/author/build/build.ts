@@ -27,6 +27,7 @@ export const sheets: Record<
     file?: (arg: string) => string | undefined;
     bleeds?: true;
     controls?: () => ReactNode;
+    heads?: (arg: string) => boolean; // its body draws its title, to be changed there: the frame's is only heard
   }
 > = {};
 /** Where the builder state is kept, beside the place (`loka-place`), so a reload restores it. */

@@ -58,6 +58,18 @@ export function sentence(
   const line = quiet.line(label, editing, any ? turn : undefined, body);
   return { line, editing, any, turn, body };
 }
+export type Words = { body: ReactNode; own: boolean } | null;
+/** Words the player reads, `read` there, and sentence `s` under them, both under one pencil; the sentence alone where it has none. */
+export function both(
+  s: ReturnType<typeof sentence>,
+  label: string,
+  read: (open: boolean) => Words,
+) {
+  const has = read(s.editing);
+  if (!has) return s.line;
+  const turn = s.any || has.own ? s.turn : undefined;
+  return quiet.line(label, s.editing, turn, [has.body, quiet.under(s.body)]);
+}
 /** The path of the value that key `k` stands open for, within `rest` of `file`; none for another's. */
 function pathIn(k: string, file: string, rest: Step[]): Step[] | undefined {
   const head = `tray ${file}:`;

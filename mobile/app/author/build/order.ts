@@ -52,6 +52,8 @@ export const RULE: Record<string, string> = {
   after: 'After (game seconds)',
   silent: 'Quiet',
   zone: 'Every room of zone',
+  extends: 'Pattern',
+  with: 'What the pattern asks for',
 };
 
 /** A room's own fields' captions. */
