@@ -251,7 +251,7 @@ test('a Mechanics turn-on closes Add…', async () => {
 // keyboard (no select-all) writes `~Wren`.
 test('a word field holding a lone ~ is empty, its placeholder naming it unwritten', async () => {
   const s = await opened('items/wren.json', { name: { prose: '~' } });
-  const f = s.shown().find((x) => x.props?.accessibilityLabel === 'name' && x.props.onBlur);
+  const f = s.shown().find((x) => x.props?.accessibilityLabel === 'Name' && x.props.onBlur);
   assert.deepEqual([f?.props.defaultValue, f?.props.placeholder], ['', 'Unwritten: Name']);
 });
 

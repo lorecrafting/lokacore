@@ -508,7 +508,8 @@ test('a cartridge entry with 11 rooms: room_1 then a press on room_12 writes onl
     'entry',
   );
   const shown = () => g.picks(['entry']);
-  const more = () => g.s.shown().filter((x) => /^\+\d+ more$/.test(words(x))).length;
+  const more = () =>
+    g.s.shown().filter((x) => /^Type a name to find \d+ more\.$/.test(words(x))).length;
   const first = ['r1', 'room_1', 'room_12', 'room_2', 'room_3', 'room_4']; // the first six by name
   assert.deepEqual([shown(), more()], [first, 1]); // before a keystroke
   const scrolled: unknown[] = [];

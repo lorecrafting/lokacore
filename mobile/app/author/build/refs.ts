@@ -10,7 +10,8 @@ type Told = {
 };
 const PLACED = new Set(['.room', '.items']); // a placement edge (story.tsx `roomOf`): an NPC's room, a room's items
 
-/** `keys` of `kind` ordered for a pick, and each key's name: those joined to room `here` (its key) first. */
+/** `keys` of `kind` ordered for a pick, and each key's name, with its key where another has the same: those joined to room
+ * `here` (its key) first. */
 export function ordered(
   kind: string,
   keys: string[],
@@ -28,7 +29,10 @@ export function ordered(
       .filter((n) => n.kind === kind)
       .map((n) => [n.ref.slice(n.ref.lastIndexOf('/') + 1), n.ref]),
   );
-  const name = (k: string) => (refs.has(k) ? nameOf(refs.get(k)!, story, rooms) : k);
+  const called = (k: string) => (refs.has(k) ? nameOf(refs.get(k)!, story, rooms) : k);
+  const seen = new Map<string, number>();
+  for (const k of keys) seen.set(called(k), (seen.get(called(k)) ?? 0) + 1);
+  const name = (k: string) => (seen.get(called(k))! > 1 && called(k) !== k ? `${called(k)} (${k})` : called(k)); // prettier-ignore
   const rank = (k: string) => (near.has(refs.get(k)) ? 0 : 1);
   return {
     keys: [...keys].sort((a, b) => rank(a) - rank(b) || name(a).localeCompare(name(b))),

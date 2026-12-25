@@ -303,7 +303,7 @@ test('what else a spawn does moves with it, or keeps it', async () => {
 // its parent may meet.
 test('numbers that would not compile are not written, and say why', async () => {
   await page();
-  const day = () => nodes(drawn()).find((n) => n.props?.accessibilityLabel === 'day_target')!;
+  const day = () => nodes(drawn()).find((n) => n.props?.accessibilityLabel === 'Alive by day')!;
   const type = async (n: string) => {
     (day().props.onChangeText(n), day().props.onBlur(), await settle());
     return writes.splice(0);

@@ -9,9 +9,9 @@ import { CONTROL } from './pane.tsx';
 /** An act's weight: plain, in ink with a faint rule; `main`, one to a screen; `rare`, seldom pressed or taking
  * away; `tab`, the strip's and a tab row's. Red is the main act's and, on the page, the player's own links'. */
 const FACE = {
-  plain: { ...type.small, color: ink('fg'), textDecorationColor: ink('line') },
+  plain: { ...type.log, color: ink('fg'), textDecorationColor: ink('line') },
   main: { ...type.control, color: ink('action'), textDecorationColor: ink('action') },
-  rare: { ...type.small, color: ink('dim'), textDecorationColor: 'transparent' },
+  rare: { ...type.log, color: ink('dim'), textDecorationColor: 'transparent' },
   tab: { ...type.control, color: ink('dim'), textDecorationColor: 'transparent' },
   alarm: { ...type.control, color: ink('warning'), textDecorationColor: 'transparent' }, // a tab with words not saved
   undo: { ...type.control, color: ink('fg'), textDecorationColor: 'transparent' }, // the strip's one act
@@ -106,7 +106,7 @@ export const greyed = (
     onPress={run}
     style={CONTROL}
   >
-    <Text style={{ ...type.small, color: ink('dim') }}>{label}</Text>
+    <Text style={{ ...type.log, color: ink('dim') }}>{label}</Text>
     {why ? <Text style={{ ...type.label, color: ink(run ? 'fg' : 'dim') }}>{why}</Text> : null}
     {note(about)}
   </Pressable>

@@ -104,10 +104,16 @@ type Framed = {
 const called = (id: string) => TABS[id] ?? titled(id);
 /** The one way back, and `Close` where it does not already lead to the page. */
 const way = (under: string, back: () => void, close?: () => void) => (
-  <View style={HEAD}>
-    {cloneElement(tabbed(`‹ ${under}`, back, undefined, undefined, 'back'), {
-      accessibilityLabel: WORDS.back(under),
-    } as object)}
+  <View style={{ ...HEAD, flexWrap: 'nowrap' }} /* mutate-skip: layout */>
+    <View
+      style={{
+        flexShrink: 1,
+      }} /* mutate-skip: layout; a long name is cut short, and Close keeps its place */
+    >
+      {cloneElement(tabbed(`‹ ${under}`, back, undefined, undefined, 'back'), {
+        accessibilityLabel: WORDS.back(under),
+      } as object)}
+    </View>
     {close && tabbed(WORDS.shut, close)}
   </View>
 );

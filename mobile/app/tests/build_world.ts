@@ -233,7 +233,7 @@ test('the choice is worded in place and offered in play', CASE, async () => {
     .nth(choices - 1)
     .waitFor();
   await p.getByRole('button', { name: 'words' }).first().click(); // the new answer: `answer_1` draws before `one`
-  await p.getByRole('textbox', { name: 'label' }).fill('Ask the way');
+  await p.getByRole('textbox', { name: 'Words', exact: true }).fill('Ask the way');
   await wrote(
     () => p.keyboard.press('Enter'),
     () => JSON.stringify(yard(talk).choices.answer_1).includes('Ask the way'),
@@ -259,7 +259,7 @@ test('a resource is made and its numbers set', CASE, async () => {
   await project('World', 'resource_1'); // kept in the pools' one file
   await sheet(p).getByRole('heading', { name: 'Pools', exact: true }).waitFor(); // a World file, its list open
   await sheet(p).getByRole('button', { name: 'resource_1', exact: true }).click();
-  const start = sheet(p).getByRole('textbox', { name: 'start' });
+  const start = sheet(p).getByRole('textbox', { name: 'Starts at' });
   await start.fill('5');
   await wrote(
     () => start.press('Enter'),
@@ -306,7 +306,7 @@ test('an answer starts a quest', CASE, async () => {
     () => !!quest().deadline,
     'the time limit',
   );
-  const after = sheet(p).getByRole('textbox', { name: 'after' });
+  const after = sheet(p).getByRole('textbox', { name: 'Runs out after (game seconds)' });
   await after.fill('7200');
   await lands(
     () => after.blur(),

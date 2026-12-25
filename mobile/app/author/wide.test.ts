@@ -28,7 +28,7 @@ const { Strip, install, open, altClick, hear, sheets } = await import('./build/B
 const { known } = await import('./build/known.ts');
 const { Foot } = await import('./build/sheet.tsx');
 const { type } = await import('../book/tokens.ts');
-const { BUILD, opened, restored, swapped } = await import('./build/build.ts');
+const { BUILD, closed, opened, restored, swapped } = await import('./build/build.ts');
 const { strip } = await import('./build/source.ts');
 const label = (n: any) => n.props?.children?.props?.children;
 const press = (all: any[], name: string) =>
@@ -351,15 +351,25 @@ test('rows are low only under a mouse, beside the page', async () => {
   Object.assign(globalThis, { document: was, matchMedia: media });
 });
 
-// Breaks: a place (Project, Map, Checks) pushed over a sheet, so Back leads from a tab into what it was opened over;
-// or one losing its scroll while another is open.
-test('a place stands alone at the foot', () => {
-  const b = { on: true, sheets: ['room:loft'], at: { 'room:loft': 9, checks: 70 } };
-  const map = opened(b, 'map');
-  assert.deepEqual(map, { on: true, sheets: ['map'], at: { checks: 70 } });
-  assert.deepEqual(swapped(b, 'checks').sheets, ['checks'], 'a jump to one too');
-  const from = (was: string) => restored({ getItem: () => was, setItem() {} });
-  assert.deepEqual(from('{"on":true,"sheets":["room:loft","map"]}').sheets, ['room:loft']);
+// Breaks: Checks, Map or Project shutting the page being worked in (audit 2026-12-25, finding 1); two of them open at once;
+// a full stack losing the page on top; or a reload dropping one.
+test('a place keeps the pages open under it, or beside it', () => {
+  const b = { on: true, sheets: ['room:loft', 'npc:hob'], at: { 'npc:hob': 9, checks: 70 } };
+  assert.deepEqual(opened(b, 'checks').sheets, ['room:loft', 'npc:hob', 'checks']);
+  assert.deepEqual(closed(opened(b, 'checks')), b, 'Back is the page, where it was left');
+  const wide = opened(b, 'checks', true);
+  assert.deepEqual(wide.sheets, ['checks', 'room:loft', 'npc:hob']);
+  assert.deepEqual(opened(wide, 'map', true).sheets, ['map', 'room:loft', 'npc:hob'], 'one place');
+  assert.deepEqual(opened(opened(b, 'add'), 'map').sheets, ['room:loft', 'npc:hob', 'map']);
+  const full = { on: true, sheets: ['a', 'b', 'c', 'd'] };
+  assert.deepEqual(opened(full, 'map').sheets, ['b', 'c', 'd', 'map'], 'the page on top stays');
+  const from = (...sheets: string[]) =>
+    restored({ getItem: () => JSON.stringify({ on: true, sheets }), setItem() {} }).sheets;
+  for (const s of [
+    ['room:loft', 'map'],
+    ['map', 'room:loft'],
+  ])
+    assert.deepEqual(from(...s), s, 'a reload keeps it');
 });
 
 // Breaks: the page narrower in Build than in play, so its lines turn as Build does; or the pane as wide as leaves the page

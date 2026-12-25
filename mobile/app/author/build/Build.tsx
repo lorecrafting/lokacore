@@ -122,7 +122,7 @@ export function open(id: string) {
     redrawStrip();
     return foot ? refocus(foot) : undefined; // what was pressed is gone with them
   }
-  show(opened(builder, id), id);
+  show(opened(builder, id, wideNow), id);
 }
 stack.swap = (id) => show(swapped(builder, id), id);
 function show(next: Builder, id: string) {
@@ -252,15 +252,15 @@ sheets.checks = {
 };
 addWith({ stack: () => builder.sheets, more: () => open('contents') });
 Object.assign(TABS, { contents: CONTENTS.contents, map: MAP.map, checks: count({}) });
-/** The places' tabs: the one at the pane's foot is chosen. Its own press comes back to it from the sheets over it, and
- * once there shuts it. */
+/** The places' tabs: the one open is chosen. Its own press shuts it where it is in sight, else comes back to it from the
+ * sheets over it. */
 const tabs = (ids: string[]) =>
   PLACES.map((id) => {
     const unsaved = id === 'checks' && !!notSaved();
     const label = id === 'checks' ? count(needed(heard), notSaved()) : TABS[id]!;
-    const press = () => (ids.length > 1 || ids[0] !== id ? open(id) : back(id));
+    const press = () => ((wideNow ? laid(ids).beside : ids.at(-1)) === id ? back(id) : open(id));
     const weight = unsaved ? 'alarm' : 'tab';
-    return tabbed(id, act(label, press, undefined, id, ids[0] === id, undefined, weight));
+    return tabbed(id, act(label, press, undefined, id, ids.includes(id), undefined, weight));
   });
 const top = () => builder.sheets?.at(-1);
 const flip = (id: string) => (top() === id ? back(id) : open(id));
