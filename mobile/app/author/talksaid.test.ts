@@ -44,6 +44,7 @@ test('an answer says what it does, then where it leads', () => {
     told({ check: { kind: 'luck', chance: 40 }, steps: [{ op: 'win' }] }, 'end', { line: 'No.' }),
     'It tests luck, 40% of the time. If they pass: win. Then the talk ends. If they fail, it leads to “No.”.',
   );
+  assert.equal(told({}, { line: '"Now?"' }), 'It leads to "Now?".', 'not in marks twice');
 });
 
 // Breaks: an answer of the sample world said with a value missing or a key shown as an object.

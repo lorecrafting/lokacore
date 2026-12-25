@@ -55,9 +55,14 @@ export const SAY: Record<string, Say> = {
 };
 /** Where an answer leads: a line's first words, `back` to the answers, or the `end`. */
 export type Way = { line: string } | 'back' | 'end';
+const quoted = (line: string) => /^["“]/.test(line); // speech, in its own marks
 const way = (to: Way, v: Value, link: string, fails: boolean): Piece[] =>
   typeof to === 'object'
-    ? [fails ? 'If they fail, it leads to “' : 'It leads to “', v(to.line, link), '”.']
+    ? [
+        `${fails ? 'If they fail, it leads to ' : 'It leads to '}${quoted(to.line) ? '' : '“'}`,
+        v(to.line, link),
+        quoted(to.line) ? '.' : '”.',
+      ]
     : [
         fails ? 'If they fail, ' : 'Then ',
         v(to === 'end' ? 'the talk ends' : 'back to the answers', link),
