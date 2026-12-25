@@ -227,6 +227,7 @@ function each(room: string, all: Thing[], whole: (t: Thing) => ReactNode) {
   const lines = all.map((t) => roomLine(t.id)?.key); // eight logs that share a line have it once, under the first
   return (
     <View {...HERE}>
+      {!all.some((t) => t.it === openIn(room)) && refusal() /* the open one says it itself */}
       {all.map((t, i) => (
         <View key={t.id}>
           {all.length > 1 && <View style={row}>{press(t)}</View>}

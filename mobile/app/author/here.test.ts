@@ -1,4 +1,4 @@
-// size: allow 575, every case opens the one hall this file sets up
+// size: allow 605, every case opens the one hall this file sets up
 // People and things open in place, and their own page's parts (author/build/here.tsx, thing.tsx, parts.ts,
 // loka-hcnlh.184.4). The writes' own rules are mapedit's (kernel/ts/test/author_mapedit.test.ts).
 import assert from 'node:assert/strict';
@@ -538,9 +538,35 @@ test('a person elsewhere is offered a line for this room, not the one of where t
   }
 });
 
+// Breaks (review of the per-room lines): one with no such line yet refused, as if a template held theirs; or one whose lines
+// are only in a template given a list of their own, which drops them.
+test('a line for this room is added for one who has none, and refused for one whose lines a template holds', async () => {
+  const hen = canon.npcs[HEN] as Record<string, unknown>;
+  const was = { ...hen };
+  const add = async () => {
+    named(under(['e1']), 'Add a line for this room')!.props.onPress();
+    await settle();
+    return posts.filter(([, sent]) => sent.file === 'npcs/hen.json').length;
+  };
+  Object.assign(hen, { room: at('room', 'loft'), room_line: 'npc.hen.room' });
+  source = '{"room":"loft"}';
+  try {
+    entities = [{ id: 'e1', name: 'npc.hen.short' }];
+    pencil('e1');
+    assert.equal(await add(), 1);
+    posts = [];
+    hen.room_line_variants = [{ room: at('room', 'loft'), when: {}, description: 'npc.hen.night' }];
+    assert.equal(await add(), 0);
+    assert.match(JSON.stringify(nodes(under(['e1'])).map(words)), /in another file, a template/);
+  } finally {
+    for (const k of Object.keys(hen)) delete hen[k];
+    Object.assign(hen, was);
+  }
+});
+
 // Breaks (review of the per-room lines): of two people away from their rooms only the first offered a line; or a spawned
 // creature, which has its line wherever it roams, offered one for this room.
-test('each person away from their room is offered a line, a spawned one none', () => {
+test('each person away from their room is offered a line, a spawned one none', async () => {
   const [hen, npcs] = [canon.npcs[HEN] as Record<string, unknown>, canon.npcs as object];
   const was = { ...hen };
   const ADD = 'Add a line for this room';
@@ -558,6 +584,12 @@ test('each person away from their room is offered a line, a spawned one none', (
   try {
     pencil('e1', 'e4');
     assert.equal(adds('e1', 'e4'), 2);
+    // Breaks: a refused one saying nothing while none of them is the one open
+    refuse = true;
+    named(under(['e1', 'e4']), ADD)!.props.onPress();
+    await settle();
+    const said = nodes(under(['e1', 'e4'])).filter((n) => n.props?.accessibilityRole === 'alert');
+    assert.deepEqual(said.map(words), ['no']);
     spawned('npc', 'hen');
     pencil('e9');
     assert.deepEqual([adds('e9'), roomLine('e9')?.key], [0, 'npc.hen.room']);
