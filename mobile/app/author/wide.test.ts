@@ -223,6 +223,7 @@ test('a page of Build’s stands in the Book’s place, and the list beside it',
   assert.deepEqual(names(), ['The Ring', 'Project']);
   press(nodes(framed()[1]), 'Close');
   assert.deepEqual(names(), ['The Ring'], 'the list shuts alone');
+  open('contents');
   open('room:hall');
   assert.deepEqual(names(), [], 'the room’s page is the Book’s own');
   Object.assign(globalThis, { innerWidth: 390 });

@@ -1,4 +1,4 @@
-// size: allow 335, the chrome: the strip, the sheet host and the seam are one closure over the builder state
+// size: allow 336, the chrome: the strip, the sheet host and the seam are one closure over the builder state
 // Build mode's chrome (docs/system/book-ui.md#author-mode; slice 1.2): the Build toggle and strip,
 // the sheet host, auto-hold. Only the author preview requires it (author/seam.test.ts: `BUILD`).
 import { cloneElement, useState, type ReactNode } from 'react';
@@ -115,7 +115,8 @@ paletteWith({
 });
 /** Opens a sheet on the stack (or pops back to it); the first remembers the focus to return. */
 export function open(id: string) {
-  if (wideNow && id === `room:${known.here()}`) return void close(); // the Book's page is its own
+  // the Book's page is its own: what stands over it and beside it shuts, so the press is seen to do something
+  if (wideNow && id === `room:${known.here()}`) return (set(cleared(builder)), redrawStrip());
   show(opened(builder, id), id);
 }
 stack.swap = (id) => show(swapped(builder, id), id);

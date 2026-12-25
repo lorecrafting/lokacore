@@ -32,7 +32,10 @@ async function onMap(room: string) {
 }
 /** Closes every open sheet, back to the page. */
 async function shut() {
-  const close = p.getByRole('button', { name: /^Back to / });
+  // of a page or a pane, not of what stands open in the Book under it
+  const close = p
+    .locator('[role=dialog], [role=region]')
+    .getByRole('button', { name: /^Back to |^Close$/ });
   for (let i = 0; i < 6 && (await close.count()); i++) await close.first().click(); // mutate-skip: a bound on closes
 }
 /** The Project panel, its group `title` open, `entry` in it pressed. */
@@ -105,19 +108,19 @@ test('a room is added and joined to the start by an exit', CASE, async () => {
 test('a lock lands whole with its key, compiles, and Undo takes all of it back', CASE, async () => {
   await onMap('start');
   await sheet(p).getByRole('button', { name: 'Edit', exact: true }).click();
-  await sheet(p).getByRole('button', { name: 'East leads to room_1.' }).click();
+  await button('East leads to room_1.').click(); // the player is there: its page is the Book's
   const faces = () => [
     yard('rooms/start.json').exits.east.barrier,
     yard('rooms/room_1.json').exits.west.barrier,
   ];
   await chipped(p, () =>
     wrote(
-      () => sheet(p).getByRole('button', { name: 'Lock', exact: true }).click(),
+      () => p.getByRole('button', { name: 'Lock', exact: true }).first().click(),
       () => faces().join() === 'barrier_1,barrier_1',
       'the lock, on both sides',
     ),
   );
-  await sheet(p).getByRole('button', { name: 'East leads to room_1, a door.' }).waitFor();
+  await button('East leads to room_1, a door.').waitFor();
   assert.equal(yard('barriers/barrier_1.json').key_item, 'barrier_1_key');
   assert.equal(await p.getByText('Playing the last good build').count(), 0, 'compiled'); // strip.tsx
   await wrote(
