@@ -43,3 +43,34 @@
 Not checked: a real phone, Safari, a screen reader, a refused write in the browser (S3 was shown in the node harness), the whole suites (CI ran them).
 
 Verdict: **CHANGES REQUIRED**.
+
+## Re-check at `a65265a414fe38e2e374a96171762a154d7ac4fd`
+
+The one fix commit, and what it touches. CI there, looked at once: `graph-diff` green, `ci` and `book-e2e` still running.
+
+| Finding | Disposition |
+|---|---|
+| S1 | Fixed for every kind but an action (R1): a child is said with its parent's, through the shared `whole.ts`. The quest page's tests pass after the move. |
+| S2 | Fixed, in the page and both places of the spec. |
+| S3 | Fixed for a page's words; a dream's question and answers are still missed (R2). |
+| S4 | Fixed for a step's kind, key or wait; an aim at `steps` itself is still missed (R3). |
+| S5 | Fixed: all six mistakes, planted again, are caught. |
+| N1 | Fixed, but for a half-written moment (N3). |
+| N2, Q1 | Declined, as this is the independent review; filed as loka-xstv3. |
+
+New findings:
+
+- **R1 (blocker)** `mobile/app/author/build/cutscene.tsx:88-89`: the filter keeps only the first key of `on` and `outcome`, but an action's `on` also holds `room` and `detail` (`scene_sampler`'s `rope_reverie` does). Two results:
+  - **It loses the author's data.** With no `extends`, `wholeOf` returns the file's own parsed document, so the filter strips `room` and `detail` from the copy the page writes from. Open such a cutscene, then under Advanced press either kind: the write sends `on: {action, outcome}`. At `a47f6ace4` the same press sent all four keys. The compiler refuses `rope_reverie` left so (``scenes/rope_reverie.json:2 `on` is not valid here``).
+  - **It says a false thing.** With `room` or `detail` written before `action`, which compiles, the page says `It does not play yet: pick when.` So does a child that writes only `on: {room, detail}` over a pattern's action, which compiles too.
+  - Narrowing a copy, and dropping only the other kinds' keys, would mend both. No cutscene test has an action's `on`.
+- **R2 (should-fix)** `mobile/app/author/build/cutscene.tsx:182`: `kept` reads each step's `text` only. A dream's `prompt` and its answers' `label` and `text`, kept by a text key, have drafts under `text.json:["<key>"]` too. Type in the question, have the write refused, press the pencil: the pages shut over the typed words. The same holds for an answer's `label` and `text`; words kept in place hold the pages open.
+- **R3 (should-fix)** `mobile/app/author/build/cutscene.tsx:71`: a dream whose steps are in the wrong order is refused at `["steps"]` (`lib/loka/content/dreams.ex:67`). That row opens the pages and leaves Everything else and Advanced shut, though a dream's pages can be neither added nor removed, so only the raw steps mend it. Before this PR an aim at `steps` opened Advanced.
+- **N3 (nit)** `mobile/app/author/build/cutsaid.ts:21`: a moment is taken as whole once its kind is there. A pattern with `on: {story_point: "bell"}`, its ending left to its children, reads `when bell reaches undefined`; a child the game does not hold yet that writes only `on: {rest: {credit}}` reads `the player sleeps at undefined in undefined`.
+- **N4 (nit, test only)** four mistakes stay green in the two cutscene files: `kindless` never true (`cutscene.tsx:91`); `raw` false for every aim in a `narrate` step; `raw` false for every aim in a `choice` step; and `i !== undefined` dropped.
+
+Evidence: `cutscene`, `cutscene_pages`, `generic`, `scene`, `project`, `add`, `quest` and `questsaid` tests: 908 pass. A throwaway test drew or pressed each case above; R1's write was also made on `a47f6ace4`'s page, where it was whole. That a dream is refused at `["steps"]` (R3) was read, not compiled. R1's shapes were compiled with the real compiler on copies of `scene_sampler`. 20 mistakes planted one at a time: 16 caught, four are N4.
+
+Not checked: a browser (these fixes change no layout), a real phone, the whole suites.
+
+Verdict: **CHANGES REQUIRED**.
