@@ -1,4 +1,4 @@
-// size: allow 306, its cases share one served world
+// size: allow 307, its cases share one served world
 // npm run test:build (loka-hcnlh.33): the in-game builder's browser cases.
 // It compiles a copy of toolbox_showcase with `bin/loka dev --watch`, serves the author preview on
 // free ports, and drives the Book with Build on in stable Chrome at 390 and 1280 px, as phone.ts does
@@ -263,6 +263,7 @@ const gore = 'areas/combat/reactions/boar_gore.json';
 async function remove(p: Page) {
   const path = join(cart, gore);
   await search(p, 'boar_gore');
+  await sheet(p).getByRole('button', { name: 'Everything else' }).click();
   const compiled = p.waitForEvent('load', LONG);
   await foot(p).click();
   await until(() => !existsSync(path), 'deleted');
