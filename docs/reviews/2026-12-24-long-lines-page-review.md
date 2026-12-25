@@ -59,3 +59,17 @@ New:
 Run: the nine focused test files of `app/author` and `app/book` (98 pass); ten breaks planted one at a time and restored, eight caught. The two that stay green: the key not used with Build off, which the look at this page's words covers, and `lineKey` left on the element. Not run: a browser at this commit, and the whole suites.
 
 Verdict: **CHANGES REQUIRED**. R1 and R2 are both small.
+
+## Re-check at `b557dc98b`
+
+Read: `65ff3be9a..b557dc98b`, and the callers of `onPage` and `go`. No CI at this commit yet: it was not on the remote when looked at.
+
+- **R1 closed.** `onPage` counts a room line only where its box is drawn. The scratch test that showed the fault now opens the sentence and the field, with the unsaved words in it, twice running. With the fix undone, the new case in `seeas.test.ts` fails at "their sentence opens for it" (three later cases then fail after it); with the box never counted, the same test fails at "nothing else opened for it".
+- **R2 closed.** `bin/check_as_never.sh` passes, and so do `variants.test.ts` and the kernel's type check with the new cast.
+- Checks also asks `onPage` which unwritten lines to list. A half-written room line that is shut now stays under its file's row, as it did before it was first opened (by reading).
+
+Nothing new found.
+
+Run: twelve focused test files of `app/author` and `app/book` (103 pass), `variants.test.ts` (5 pass). Not run: a browser, the whole suites, lint beyond the check above.
+
+Verdict: **APPROVE**, the merge waiting for green CI at the pushed head.

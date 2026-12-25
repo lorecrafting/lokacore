@@ -16,7 +16,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 - [loka-hcnlh.184.43: no one who walks in while the player is away starts a fight, independent review](2026-12-24-no-attack-while-away-review.md): **APPROVE**
 - [loka-hcnlh.184.43: no attack on arrival while away, contract and kernel, second independent review](2026-12-24-no-attack-while-away-contract-review.md): **CHANGES REQUIRED**
 - [loka-a3juf: a room shows each person's and thing's own line, independent review (engine, protocol, content)](2026-12-24-long-lines-review.md): **APPROVE**
-- [loka-a3juf: each person's and thing's own line, the page and Build, independent review](2026-12-24-long-lines-page-review.md): **CHANGES REQUIRED**
+- [loka-a3juf: each person's and thing's own line, the page and Build, independent review](2026-12-24-long-lines-page-review.md): **APPROVE**
 - [loka-hcnlh.184.19: the world's settings in parts, with plain names, independent review](2026-12-23-world-settings-19-review.md): **APPROVE WITH NOTES**
 - [loka-hcnlh.184.42: new weapons, attacks and food start fit to play, independent review](2026-12-23-starting-values-review.md): **APPROVE WITH NOTES**
 - [loka-hcnlh.184.13: actions, spells, skills and statuses, independent review](2026-12-23-spells-page-review.md): **APPROVE WITH NOTES**
