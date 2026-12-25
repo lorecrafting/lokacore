@@ -162,7 +162,7 @@ const lands = async (press: () => Promise<void>, there: () => boolean, what: str
 };
 const act = (name: string) => sheet(p).getByRole('button', { name, exact: true }).first();
 const line = (n: number) => yard(`dialogues/dialogue_${n}.json`);
-/** Gives the first answer of the line that stands open `part`: its own Add is under the person's. */
+/** Gives the first answer of the line that stands open `part`: its own Add is the last. */
 const adds = async (part: string) => {
   await act('Edit what it does').click();
   await sheet(p).getByRole('button', { name: '＋ Add to it' }).last().click();
@@ -209,7 +209,7 @@ test('a person with a talk of three lines and two conditions is added', CASE, as
     );
   }
   assert.deepEqual([line(1).entry, line(2).entry, line(3).entry], [undefined, false, false]);
-  await sheet(p).getByRole('button', { name: 'Conversations: 1' }).waitFor(); // still their page
+  await sheet(p).getByRole('heading', { name: 'Talking to npc_1' }).waitFor(); // still that page
   assert.equal(await p.getByText('Playing the last good build').count(), 0, 'compiled'); // strip.tsx
 });
 
@@ -315,7 +315,7 @@ test('an answer starts a quest', CASE, async () => {
   );
   await sheet(p).getByText('Time runs out 2h of game time after it starts.').waitFor();
   await find('npc_1');
-  // their conversation stands open, as it was left
+  await act('1 conversation').click(); // the line stands open, as it was left
   await adds('Starts a quest'); // its field, with the quests to pick
   await lands(
     () => act('quest_1').click(),
@@ -329,7 +329,7 @@ test('an answer starts a quest', CASE, async () => {
 // Trade not selling it for that price.
 test('a shop is made with an offer and bought from in play', CASE, async () => {
   await find('npc_1');
-  await act('＋ Add to it').click();
+  for (const name of ['Edit who they are', '＋ Add to it']) await act(name).click();
   await wrote(
     () => act('Shop').click(),
     () => !!yard('npcs/npc_1.json').shop,

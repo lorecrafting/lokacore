@@ -249,9 +249,9 @@ test('an answer played in view leaves the page where it was', LONG, async () => 
   const p = await book(390);
   await p.setViewportSize({ width: 390, height: 640 });
   await search(p, 'bess', /Bess/); // her talk has four answers
-  const [edit, talks] = ['Edit who they are', /^\d+ conversations?$/];
-  await sheet(p).getByRole('button', { name: edit }).click();
-  await sheet(p).getByRole('button', { name: talks }).click();
+  await sheet(p)
+    .getByRole('button', { name: /^\d+ conversations?$/ })
+    .click(); // no pencil first
   const every = sheet(p).getByRole('button', { name: 'Show every answer' });
   await every.waitFor();
   const first = sheet(p).locator('[data-testid=loka-line] [role=button][aria-expanded=false]:not([data-testid=loka-pen])').first(); // prettier-ignore
