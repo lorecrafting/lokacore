@@ -170,7 +170,7 @@ test('a schedule reads as hours, rooms and cases', async () => {
     assert.ok(said.includes(w), `${w} in ${said}`);
   assert.doesNotMatch(said, /room key|room ref|daily_schedule|cases/);
   assert.match(said, /a change takes hold at the next one/);
-  const loft = buttons().filter((n) => words(n) === 'The Loftloft'); // its name over its key
+  const loft = buttons().filter((n) => words(n) === 'The Loft'); // its name, never its key
   assert.equal(loft.length, 3, 'a room to pick for 6:00, and for each case');
   const goal = inputs().find((n) => n.props.placeholder === 'Unwritten: Words as they leave');
   assert.ok(goal, 'the words are typed');
@@ -336,6 +336,19 @@ const told = (d: object, kept = NONE) =>
   personSaid(d, namer, kept)
     .map((s) => s.said.map((p) => (typeof p === 'string' ? p : p.text)).join(''))
     .join(' ');
+// Breaks (audit 2026-12-25, finding 5): a value that stands in a list (another name they go by) opening an empty tray, or its
+// list folded, one press more away.
+test('a value within a list opens the list', async () => {
+  source = { ...source, name_variants: [{ when: { op: 'has_item', item: 'pie' }, description: { prose: 'Hob, asleep' } }] }; // prettier-ignore
+  await page();
+  await press('Edit who they are');
+  await press('Hob, asleep');
+  assert.ok(
+    inputs().some((n) => n.props.defaultValue === 'Hob, asleep'),
+    words(drawn()),
+  );
+});
+
 // Breaks: a person of the sample world said with a value missing or a key shown as an object, or a number that a press
 // opens at another's field.
 test('every person of the sample world is said', () => {

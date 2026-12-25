@@ -11,6 +11,7 @@ import { known } from './known.ts';
 import { pen } from './room.tsx';
 import { ed, foot, io, refusal, row, run } from './roomedit.tsx';
 import { arrive, ask } from './arrive.ts';
+import { calling, unread } from './fresh.tsx';
 import { given } from './given.ts';
 import { partsOf, type Part } from './parts.ts';
 import type { Dialogues } from '../../../../kernel/ts/play/script.ts';
@@ -209,7 +210,9 @@ function whole(
   const own = { key, file, d: all, parts, services: compiled.services, spawned: spawned(says) };
   return thingPage({
     ...{ file, whole: all, on },
-    ...(kind === 'npc' ? personKind(own, added) : itemKind(own, added)),
+    ...(kind === 'npc'
+      ? personKind(own, added)
+      : itemKind(own, added, ruleFor(kind, key, areaOf(file)))),
     go: (part) => {
       if (part === 'Conversations') return { open: false, press: () => talkingTo(key) }; // a page of its own
       const open = opened.has(restKey(file)) && partOf(id) === part;
@@ -227,10 +230,10 @@ export function pageOf(kind: Kind, key: string, on: On = 'room') {
   const file = fileOf(dir, key);
   const bundle = inBundle(kind, key);
   if (bundle) return <View style={row}>{bundle}</View>;
+  const id = `${kind}:${key}`;
   const d = file && doc(file);
   const first = file && known.first(file); // read beside `d`, not after it
-  if (!file || !d || first === undefined) return refusal();
-  const id = `${kind}:${key}`;
+  if (!file || !first || !d) return first?.length === 0 ? refusal() : unread(id, file); // empty: it cannot be read
   const open = partOf(id);
   const parts = withOpen(file, partLines(kind, key, d), open);
   const turn = (part: string) => () => (setPart(id, part === open ? '' : part), known.redraw());
@@ -242,7 +245,6 @@ export function pageOf(kind: Kind, key: string, on: On = 'room') {
       </View>
     )),
     <View key="acts" style={row}>
-      {kind === 'item' && ruleFor(kind, key, areaOf(file))}
       {act(WORDS.fields, () => known.open(`def:${file}`))}
     </View>,
     foot(key, file, id, referrers(file)),
@@ -289,7 +291,7 @@ function inside(p: Part, kind: Kind, key: string, file: string, d: Doc): ReactNo
 
 for (const kind of ['npc', 'item'] as const)
   sheets[kind] = {
-    title: (key) => named(kind, key),
+    title: (key) => calling(kind, key, named(kind, key), fileAt(kind, key)),
     body: (key) => [
       inspected(fileAt(kind, key), refOf(dirOf(kind), key)),
       pageOf(kind, key, 'sheet'),

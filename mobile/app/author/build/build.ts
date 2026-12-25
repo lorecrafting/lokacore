@@ -1,6 +1,5 @@
 // Build mode's state and auto-hold (docs/system/book-ui.md#author-mode; ruling 7 of
 // docs/design/prose-in-the-book-rulings.md). Pure: the storage and the hold requests are passed in.
-
 import type { ReactNode } from 'react';
 import { color, size, type } from '../../book/tokens.ts';
 import type { Message } from '../live.ts';
@@ -14,10 +13,9 @@ export const ink = (role: keyof typeof color.light) => `var(--loka-${role}, ${co
 export const inRow = { ...type.small, color: ink('fg'), paddingHorizontal: 0 }; // mutate-skip: layout; a row already pads its edges
 /** A control's height: a touch target, or a line and its air under a mouse on a wide window (Build.tsx sets it). */
 export const ROW = `var(--loka-row, ${size.touch}px)` as never;
-/** Sheet kinds by the id's head (`room:cellar` is `room` with `cellar`); `back`, the id Back shows
- * in this sheet's place instead of closing it (the Flow walk's trail); `file`, the source file its
- * foot names (Open source); `bleeds`, a body that fills the pane to its edges and `controls` beside its title (the Map). Here, outside the import cycle, as room.tsx and thing.tsx write into it while
- * they load, whichever file came first (loka-sfmwc). */
+/** Sheet kinds by the id's head (`room:cellar` is `room` with `cellar`); `back`, the id Back shows in this sheet's place, not
+ * closing it (the Flow walk's trail); `file`, the source file its foot names; `bleeds`, a body that fills the pane to its edges and
+ * `controls` beside its title (the Map). Outside the import cycle, as room.tsx and thing.tsx write into it while they load (loka-sfmwc). */
 export const sheets: Record<
   string,
   {
@@ -32,19 +30,19 @@ export const sheets: Record<
 > = {};
 /** Where the builder state is kept, beside the place (`loka-place`), so a reload restores it. */
 export const BUILD = 'loka-build';
-/** The strip's places, each a tab; none ever stands on a sheet. */
+/** The strip's places, each a tab, one open at a time. */
 export const PLACES = ['contents', 'map', 'checks'];
 const TOOLS = ['add', 'play']; // used with the game's page in sight
 /** Whether sheet `id` is a page of its own, which on a wide window stands in the Book's place, not beside it. */
 export const isPage = (id?: string) => !!id && ![...PLACES, ...TOOLS].includes(id);
 /** On a wide window, of the open sheets `ids`: the page over the Book's, and the list or tool beside them. */
 export const laid = (ids: string[]) => ({
-  over: isPage(ids.at(-1)) ? ids.at(-1) : undefined,
+  over: TOOLS.includes(ids.at(-1)!) ? undefined : ids.findLast(isPage), // a place opened on a phone has it under
   beside: ids.findLast((id) => !isPage(id)),
 });
 /** Shuts the pages over the Book's: what stands beside it stays. */
 export const uncovered = ({ sheets = [], ...b }: Builder): Builder => {
-  const rest = sheets.slice(0, sheets.findLastIndex((id) => !isPage(id)) + 1);
+  const rest = sheets.filter((id) => !isPage(id));
   return kept(rest.length ? { ...b, sheets: rest } : b);
 };
 /** Build on or off, and the open sheets (bottom first, ids like `checks` or `room:<key>`), open only in Build.
@@ -68,7 +66,7 @@ export function restored(store: Store): Builder {
     const sheets = (Array.isArray(b.sheets) ? b.sheets : [])
       .filter((id) => typeof id === 'string')
       .slice(-STACK)
-      .filter((id, i) => !i || !PLACES.includes(id)); // an older Build stood places on sheets
+      .filter((id, i, all) => !i || i === all.length - 1 || !PLACES.includes(id));
     const at = Object.entries(b.at ?? {}).filter(([, y]) => typeof y === 'number');
     return kept({
       on: true,
@@ -81,8 +79,7 @@ export function restored(store: Store): Builder {
   }
 }
 /** Saved on every change: the reload a compile brings is abrupt, with no unload to save on. */
-export const keep = (store: Store, builder: Builder) =>
-  store.setItem(BUILD, JSON.stringify(builder));
+export const keep = (store: Store, b: Builder) => store.setItem(BUILD, JSON.stringify(b));
 /** `b` with the scroll of nothing but its sheets and the places. */
 function kept({ at, ...b }: Builder): Builder {
   const held = Object.entries(at ?? {}).filter(([id]) =>
@@ -95,23 +92,26 @@ export const toggled = ({ on, room }: Builder): Builder => ({
   on: !on,
   ...(room && { room }),
 });
-/** `id` on top of the stack, scrolled to its start; already lower, the stack pops back to it as it was left (no
- * sheet twice); already on top, nothing changes; a place, alone. A full stack loses its top. */
-export function opened(b: Builder, id: string): Builder {
+const popped = (b: Builder, id: string, s = b.sheets!) => kept({ ...b, sheets: s.slice(0, s.indexOf(id) + 1) }); // prettier-ignore
+/** `id` on top, scrolled to its start; already lower, the stack pops back to it as it was left; on top, nothing changes. A
+ * place shuts no page: it stands over them, or on a `wide` window under; a tool or place goes. A full stack loses its top. */
+export function opened(b: Builder, id: string, wide = false): Builder {
   const s = b.sheets ?? [];
-  const i = s.indexOf(id);
-  if (b.sheets?.at(-1) === id) return b;
-  if (PLACES.includes(id)) return kept({ ...b, sheets: [id] });
-  if (i >= 0) return kept({ ...b, sheets: s.slice(0, i + 1) });
+  if (s.at(-1) === id) return b;
+  if (PLACES.includes(id)) {
+    const pages = s.filter(isPage).slice(1 - STACK);
+    return kept({ ...b, sheets: wide ? [id, ...pages] : [...pages, id] });
+  }
+  if (s.includes(id)) return popped(b, id);
   const under = s.length < STACK ? s : s.slice(0, -1);
   return { ...kept({ ...b, sheets: under }), sheets: [...under, id] }; // none of a closed one's scroll
 }
-/** The top sheet becomes `id` (a jump to another definition; the Flow walk re-centres or steps
- * back): the stack does not grow. `id` already in the stack pops back to it, as `opened`. */
-export const swapped = (b: Builder, id: string): Builder =>
-  b.sheets?.includes(id)
-    ? opened(b, id)
-    : opened({ ...b, sheets: (b.sheets ?? []).slice(0, -1) }, id);
+/** The top sheet becomes `id` (a jump; a step of the Flow walk): the stack does not grow; one lower pops, as `opened`. */
+export function swapped(b: Builder, id: string): Builder {
+  const s = b.sheets ?? [];
+  if (s.at(-1) === id) return b;
+  return s.includes(id) ? popped(b, id) : opened({ ...b, sheets: s.slice(0, -1) }, id);
+}
 /** Close: every sheet closes, back to the page. */
 export const cleared = ({ sheets: _, ...b }: Builder): Builder => kept(b);
 /** Back: the top sheet (or sheet `id`) closes, the one under it shows again where it was left. */

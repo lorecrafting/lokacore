@@ -45,6 +45,7 @@ export function story(
         const told = json as Story | null;
         known.rooms = Array.isArray(told?.map) ? told.map : [];
         known.nodes = told?.graph?.nodes ?? [];
+        if (known.nodes.some((n) => `${n.kind}:${n.ref.split('/').at(-1)}` === known.born)) known.born = ''; // prettier-ignore
         known.files = told?.files ?? {};
         known.story = (told as Told | null) ?? undefined;
         known.hidden = told?.hidden ?? [];
@@ -132,7 +133,7 @@ sheets.room = {
     // a side open says its own refusal (ways.tsx)
     const head = [inspected(r.file, r.ref), openIn(key) ? null : refusal()];
     return first === undefined
-      ? head
+      ? [...head, undefined]
       : [...head, first, ways(undefined, key), happens(r), about(r)];
   },
 };

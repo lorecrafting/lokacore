@@ -23,6 +23,9 @@ const list = (v: unknown, named: Named) =>
 
 /** A pool as the status line has it: HP, MV; a longer name as it is. */
 export const pool = (name: string) => (name.length < 3 ? name.toUpperCase() : name);
+const STATS: Record<string, string> = { str: 'strength', dex: 'dexterity', con: 'constitution', int: 'intelligence', wis: 'wisdom', cha: 'charisma' }; // prettier-ignore
+/** An attribute whose key is a common short form, in full; any other as it is named. */
+export const stat = (name: string) => STATS[name] ?? name;
 /** One sentence, or none where the item has not that part. `v` is a value with its path. */
 type Value = (text: unknown, ...path: Step[]) => Piece;
 type Say = (d: Obj, v: Value, named: Named, hour: number) => Piece[];

@@ -1,7 +1,6 @@
 // size: allow 320, one recursion over a schema: a shape, its fields and its lists
-// The builder's generic schema renderer (design §6.4, slice 2.3): one source file's fields drawn
-// from its kind's schema, each gesture one `/change` op (mapedit.ts `change`). What a node draws as
-// is kernel/ts/play/generic.ts `shapeOf`; the server validates. Labels are placeholders.
+// The builder's generic schema renderer (design §6.4, slice 2.3): one source file's fields drawn from its kind's schema, each
+// gesture one `/change` op (mapedit.ts `change`). What a node draws as is kernel/ts/play/generic.ts `shapeOf`; the server validates.
 import type { ReactElement, ReactNode } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { addCase } from '../../../../kernel/ts/play/blocks.ts';
@@ -67,6 +66,7 @@ export const LABEL = { ...type.label, color: ink('dim') }; // a field's visible 
 const nameRow = () => ({ ...row, paddingHorizontal: 0, marginTop: space.lg }); // mutate-skip: layout
 export const INPUT = {
   ...inRow,
+  ...type.body, // as the player reads what is typed
   flex: 1, // mutate-skip: layout
   minWidth: 0, // mutate-skip: layout; a row may shrink the field below its own width, to a phone's
   minHeight: ROW, // mutate-skip: layout; a touch target (audit F13.3)
@@ -306,7 +306,7 @@ function typed(at: At, path: Step[], s: Shape, value: unknown) {
   const input = (
     <TextInput
       key={`${key} ${still(box, shown)}`} // new words, a new box: a native field keeps its own
-      accessibilityLabel={String(path.at(-1))}
+      accessibilityLabel={headed(at, path, s, value).name}
       defaultValue={drafts.get(key) ?? (shown === '~' ? '' : shown)} // reopened, it shows a draft not yet written
       placeholder={shown === '~' ? `Unwritten: ${headed(at, path, s, value).name}` : undefined} // ruling 9: typing replaces it
       placeholderTextColor={ink('dim')}

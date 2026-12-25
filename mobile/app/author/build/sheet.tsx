@@ -1,6 +1,6 @@
 // The sheet stack's host (docs/system/book-ui.md#author-mode; design §5): the registry of sheet
 // kinds, the frame with its one way back, and the scrolled body. Build.tsx owns the stack.
-import { cloneElement, useRef, useState, type ReactNode } from 'react';
+import { cloneElement, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { motion, size, space, type } from '../../book/tokens.ts';
 import { ink, isPage, PLACES, ROW, type Builder, sheets } from './build.ts';
@@ -9,7 +9,7 @@ import { openSource } from './source.ts';
 import { CONTROL, INSET, PANE } from './pane.tsx';
 import { GROWS } from './arrive.ts';
 
-const WORDS = { back: (to: string) => `Back to ${to}`, shut: 'Close' };
+const WORDS = { back: (to: string) => `Back to ${to}`, shut: 'Close', loading: 'Loading…' };
 export { act, greyed, main, pressing, rare, tabbed };
 export { CONTROL }; // pane.tsx's: a control's touch target
 
@@ -64,6 +64,7 @@ export function Sheet({ id, y, scrolled }: Shown) {
   const restore = () =>
     want.current && scroller.current?.scrollTo({ y: want.current, animated: false });
   const [s, arg] = parts(id);
+  const body = s?.body(arg);
   return (
     <ScrollView
       ref={scroller}
@@ -84,11 +85,30 @@ export function Sheet({ id, y, scrolled }: Shown) {
         scrolled(now);
       }}
     >
-      {isPage(id) ? <View {...GROWS}>{s?.body(arg)}</View> : s?.body(arg)}
+      {isPage(id) ? page(body) : body}
     </ScrollView>
   );
 }
 const FILL = { flexGrow: 1 }; // mutate-skip: layout
+/** Whether a page's file is still being read: a part of it is undefined yet, and no more than its head stands. */
+function waits(n: ReactNode) {
+  const all = [n].flat(9) as (ReactElement | undefined)[];
+  return all.includes(undefined) && all.every((x) => !x || x.key === 'inspected');
+}
+/** A page's body, or under its head that it loads. */
+const page = (body: ReactNode) => (
+  <View {...GROWS}>
+    {waits(body)
+      ? [
+          body,
+          <Text key="loading" style={WAITS}>
+            {WORDS.loading}
+          </Text>,
+        ]
+      : body}
+  </View>
+);
+const WAITS = { ...type.small, color: ink('dim'), textAlign: 'center' } as const;
 
 type Framed = {
   id: string; // the sheet it shows
@@ -104,10 +124,16 @@ type Framed = {
 const called = (id: string) => TABS[id] ?? titled(id);
 /** The one way back, and `Close` where it does not already lead to the page. */
 const way = (under: string, back: () => void, close?: () => void) => (
-  <View style={HEAD}>
-    {cloneElement(tabbed(`‹ ${under}`, back, undefined, undefined, 'back'), {
-      accessibilityLabel: WORDS.back(under),
-    } as object)}
+  <View style={{ ...HEAD, flexWrap: 'nowrap' }} /* mutate-skip: layout */>
+    <View
+      style={{
+        flexShrink: 1,
+      }} /* mutate-skip: layout; a long name is cut short, and Close keeps its place */
+    >
+      {cloneElement(tabbed(`‹ ${under}`, back, undefined, undefined, 'back'), {
+        accessibilityLabel: WORDS.back(under),
+      } as object)}
+    </View>
     {close && tabbed(WORDS.shut, close)}
   </View>
 );

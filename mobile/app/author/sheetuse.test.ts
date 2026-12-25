@@ -174,7 +174,7 @@ test('the Room and Person sheets show Name and Description first, written as the
     ['name', 'description'],
   );
   const name = nodes(sheets.npc.body('wren')).find(
-    (n) => n.props?.accessibilityLabel === 'name' && n.props.onBlur,
+    (n) => n.props?.accessibilityLabel === 'Name' && n.props.onBlur,
   );
   name.props.onChangeText('Jenny Wren');
   name.props.onBlur();
@@ -185,7 +185,7 @@ test('the Room and Person sheets show Name and Description first, written as the
     ops: [{ path: ['name'], value: { prose: 'Jenny Wren' } }],
   });
   const about = nodes(sheets.npc.body('wren')).find(
-    (n) => n.props?.accessibilityLabel === 'description' && n.props.onBlur,
+    (n) => n.props?.accessibilityLabel === 'Description' && n.props.onBlur,
   );
   assert.ok(
     about.props.multiline && !about.props.blurOnSubmit,
@@ -212,13 +212,13 @@ test('a text key shows its words, written where they stand; new words bring a ne
       (n) => n.props?.accessibilityLabel === label && n.props.onBlur,
     )!;
   for (let i = 0; i < 2; i++) (sheets.npc.body('hob'), await settle());
-  assert.equal(box('description').props.placeholder, 'Unwritten: Description', 'none yet');
-  box('description').props.onChangeText('He wipes the bar.');
-  box('description').props.onBlur();
+  assert.equal(box('Description').props.placeholder, 'Unwritten: Description', 'none yet');
+  box('Description').props.onChangeText('He wipes the bar.');
+  box('Description').props.onBlur();
   await settle();
   const ops = [{ path: ['npc.hob.look'], value: 'He wipes the bar.' }];
   assert.deepEqual(posts.at(-1), { file: 'text.json', was: 'S', ops });
-  const was = box('name');
+  const was = box('Name');
   assert.equal(was.props.defaultValue, 'Hob');
   was.props.onChangeText('Old Hob');
   was.props.onBlur();
@@ -233,15 +233,15 @@ test('a text key shows its words, written where they stand; new words bring a ne
   await settle();
   sheets.npc.body('hob');
   await settle();
-  assert.equal(box('name').props.defaultValue, 'Old Hob');
-  assert.notEqual(box('name').key, was.key);
+  assert.equal(box('Name').props.defaultValue, 'Old Hob');
+  assert.notEqual(box('Name').key, was.key);
 });
 
 // Breaks: words refused for a name lost, or Fields showing the key they stand under as if it were the name; the box
 // being typed in replaced when the words come back changed; or the page's copy of it taking the cursor too.
 test("a text key's words keep their own draft; the box with the cursor stays, and alone has it", async () => {
   const name = (tree: unknown) =>
-    nodes(tree).find((n) => n.props?.accessibilityLabel === 'name' && n.props.onBlur)!;
+    nodes(tree).find((n) => n.props?.accessibilityLabel === 'Name' && n.props.onBlur)!;
   opened.add('tray npcs/hob.json:["words"] said');
   const page = () => name(sheets.npc.body('hob'));
   page();
@@ -255,7 +255,7 @@ test("a text key's words keep their own draft; the box with the cursor stays, an
   def('npcs/hob.json')();
   await settle();
   // Fields shows the words too, never their key, and the same draft of them (loka-hcnlh.184.44)
-  assert.equal(input('npcs/hob.json', 'name').props.defaultValue, 'Hobb');
+  assert.equal(input('npcs/hob.json', 'Name').props.defaultValue, 'Hobb');
   page().props.onFocus();
   const was = page().key;
   files.set('text.json', { 'npc.hob.short': 'Hob again' });
@@ -285,7 +285,7 @@ test('a typed field written says Saved in its caption for 2 s; a refused one doe
   await settle();
   const saved = () => nodes(sheets.def.body(file)).filter((n) => words(n) === 'Saved').length;
   refuse = true;
-  let f = input(file, 'description');
+  let f = input(file, 'Description');
   f.props.onChangeText('A cold hut.');
   f.props.onBlur();
   await settle();
@@ -293,7 +293,7 @@ test('a typed field written says Saved in its caption for 2 s; a refused one doe
   refuse = false;
   mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() });
   t.after(() => mock.timers.reset());
-  f = input(file, 'description');
+  f = input(file, 'Description');
   f.props.onChangeText('A warm hut.');
   f.props.onBlur();
   for (let i = 0; i < 4; i++) await new Promise((r) => setImmediate(r)); // the write's answer
@@ -311,8 +311,8 @@ test('a number field selects its whole value on focus; a word field and a kept d
   const file = 'npcs/wren.json';
   def(file)();
   await settle();
-  assert.equal(input(file, 'capacity').props.selectTextOnFocus, true);
-  assert.equal(input(file, 'name').props.selectTextOnFocus, false);
-  input(file, 'capacity').props.onChangeText('12');
-  assert.equal(input(file, 'capacity').props.selectTextOnFocus, false, 'a kept draft');
+  assert.equal(input(file, 'Most items they hold').props.selectTextOnFocus, true);
+  assert.equal(input(file, 'Name').props.selectTextOnFocus, false);
+  input(file, 'Most items they hold').props.onChangeText('12');
+  assert.equal(input(file, 'Most items they hold').props.selectTextOnFocus, false, 'a kept draft');
 });

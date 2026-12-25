@@ -235,6 +235,8 @@ test('a status that never takes effect does not say it does', async () => {
     p.says().join(' | '),
   );
   assert.ok(p.says().includes('Each time it takes effect'), p.says().join(' | '));
+  const many = await page('statuses', { ...still, ticks: [{ resource: 'hp', per_tick: 1 }] });
+  assert.ok(many.says().includes('While it lasts'), 'one with a list of pools does');
 });
 
 // Breaks: a child's sentence that offers what its pattern gives as its own to change, or says a number no one gave before the
@@ -283,7 +285,7 @@ test('each sentence says its own part', () => {
   assert.equal(
     act({ target: at, aliases: ['dig', 'delve'], policy: {}, costs: [{ resource: 'mv', amount: 3 }], check: { kind: 'luck', chance: 40 }, duration: 60, cooldown: 120, outcomes: { success: { steps: [{}] }, failure: { steps: [{}] } } }), // prettier-ignore
     'An action. The player does it at old well in yard, if it is night. The player can type “dig” or “delve”. It costs 3 MV. ' +
-      'It is tested by 40% luck. When it works: ring it. When the test fails: ring it. It takes 1 minute of game time, which passes at once. ' +
+      'Its test is 40% luck. When it works: ring it. When the test fails: ring it. It takes 1 minute of game time, which passes at once. ' +
       'It cannot be done again for 2 minutes (game).',
   );
   const craft = { consume: { quantity: 2, items: ['eel (eel_1)', 'eel (eel_2)', 'cod'] }, yield: { items: ['stew'] } }; // prettier-ignore
@@ -293,15 +295,22 @@ test('each sentence says its own part', () => {
   assert.match(one({ consume: craft.consume }), /It uses up 2 of eel or cod\.$/);
   assert.match(act({ target: { kind: 'spell', word: 'lux', aimed: { scopes: ['room_occupants', 'inventory'] } } }), /says “lux” at someone there or an item they carry\./); // prettier-ignore
   assert.match(act({ command: 'use_service' }), /^An action the game has: use service\./);
-  const test = (check: object) => /tested by (.*?)\. */.exec(act({ target: at, check }))![1];
+  const test = (check: object) => /Its test is (.*?)\. */.exec(act({ target: at, check }))![1];
   assert.deepEqual(
     [
       test({ kind: 'threshold', resource: 'mv', difficulty: 5 }),
       test({ kind: 'attribute_threshold', attribute: 'wits', difficulty: 6 }),
+      test({ kind: 'attribute_threshold', attribute: 'str', difficulty: 6 }),
       test({ kind: 'opposed', skill: 'stealth', npc: 'bess' }),
       test({ kind: 'track', skill: 'hunting' }),
     ],
-    ['at least 5 MV', 'wits of at least 6', 'stealth against bess', 'finding a trail by hunting'],
+    [
+      'at least 5 MV',
+      'wits of at least 6',
+      'strength of at least 6',
+      'stealth against bess',
+      'finding a trail by hunting',
+    ],
   );
   assert.equal(
     told(skillSaid({ profession: 'Woodcraft', prerequisite: {}, hidden: true, growth: [1, 2] }, v, named)), // prettier-ignore
@@ -309,7 +318,7 @@ test('each sentence says its own part', () => {
   );
   assert.equal(
     told(statusSaid({ kind: 'debuff', modifies: [{ attribute: 'str', modifier: -2 }], ticks: [{ resource: 'hp', per_tick: 4 }], resistances: { fire: 50, cold: -20 }, blocks: ['cast'], fear: true, concealment: 'hidden' }, v, named)), // prettier-ignore
-    'A bad status. While it lasts, str is 2 lower; each time it gives 4 HP; fire damage is 50% lower and cold damage is 20% higher; they cannot do cast; they flee a fight; they are hidden.',
+    'A bad status. While it lasts, strength is 2 lower; each time it gives 4 HP; fire damage is 50% lower and cold damage is 20% higher; they cannot do cast; they flee a fight; they are hidden.',
   );
   assert.equal(told([lastsSaid({ duration: 'permanent' }, v, clock), eachSaid({ tick_every: 60 }, v, clock)]), 'When it is cured. Every 1 minute (game).'); // prettier-ignore
 });

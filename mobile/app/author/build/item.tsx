@@ -1,5 +1,6 @@
 // What an item's own page has beside its fields (thing.tsx; docs/design/build-open-page.md, The editors: Item): the Add…
 // of what it is not yet, and those of an open part.
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { ownCaption } from './captions.ts';
 import { formOf, type Form } from './first.tsx';
@@ -69,10 +70,15 @@ function itemAdds(file: string, opens: (part: string) => void) {
 }
 /** What is an item's alone on its page (thing.tsx `whole`): its sentences, and what it may be; its parent says what one that
  * extends another is. */
-export const itemKind = ({ file, d }: Own, opens: (part: string) => void) => ({
+export const itemKind = ({ file, d }: Own, opens: (part: string) => void, rule: ReactNode) => ({
   as: ITEM,
   say: (named: Named, hour: number) => itemSaid(d, named, hour),
-  adds: d.extends === undefined ? () => itemAdds(file, opens) : undefined,
+  adds: () => [
+    d.extends === undefined && itemAdds(file, opens),
+    <View key="rule" style={row}>
+      {rule}
+    </View>,
+  ],
 });
 /** An Add for each field open part `id` lacks and may have. */
 export function itemUnder(id: string, file: string) {

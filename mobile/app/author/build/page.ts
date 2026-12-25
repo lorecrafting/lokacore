@@ -6,7 +6,9 @@
 import { pagePaper, paletteNear, step, textField, walk, wordsIn } from '../prose_rules.ts';
 import { boxes, building, opens, walkable } from './field.tsx';
 import { serves, world } from './formwrite.ts';
+import { toPencil } from './focus.ts';
 import { strip } from './source.ts';
+import { shutTray, trayed } from './tray.ts';
 
 /** An author route's status and answer. The server refuses it (421) when `of`, the world asked about, is not the
  * one it has open: the page's for a Book line, else the one it named first, which the sheets are of. */
@@ -63,7 +65,20 @@ function reapply() {
   if (keys.size !== strip.drawn.size || [...keys].some((k) => !strip.drawn.has(k)))
     ((strip.drawn = keys), strip.redraw());
 }
+/** Enter in a one-line box, and Escape anywhere in an open tray, leave it as a press outside does: its words are written, and the
+ * focus is its line's pencil's. Escape shuts the innermost: a picker in the tray, then the tray. */
+function leaves(e: KeyboardEvent) {
+  const at = e.target as HTMLElement;
+  if (!['Enter', 'Escape'].includes(e.key) || !at?.closest?.('[data-testid="loka-line"]')) return;
+  if (e.key === 'Enter') return typing(at) && toPencil(at);
+  if (!trayed() || (typing(at) && !at.dataset.box)) return; // a line's own box, on the Book's page (field.tsx)
+  e.stopPropagation();
+  if (typing(at)) at.blur();
+  toPencil(at);
+  shutTray();
+}
 function onKey(e: KeyboardEvent) {
+  leaves(e);
   const asked = walk(e, typing(e.target));
   if (!asked || !building()) return;
   const list = walkable(asked[0]);

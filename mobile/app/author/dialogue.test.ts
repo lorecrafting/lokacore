@@ -157,7 +157,7 @@ test('a refused key, link, remove or gated write sends nothing and shows why', a
   const c = await sheet({ choices: { a: { label: 'x.a', narration: 'x.n', check: {} } } });
   await c.press(`add ${c.file}:["+"]`);
   await c.press(`mechanic quest ${c.file}:["+"]`); // revealed empty: nothing to write yet
-  const quest = c.shown().find((x) => x.props?.accessibilityLabel === 'quest');
+  const quest = c.shown().find((x) => x.props?.accessibilityLabel === 'Settles a quest');
   quest.props.onChangeText('q');
   quest.props.onBlur();
   await settle();
@@ -209,7 +209,7 @@ test('an answer goes to the line picked, and back to none', async () => {
     .find((b) => b.props?.accessibilityRole === 'button' && b.key === 'goes c:dialogue/side_set');
   assert.deepEqual(
     [
-      s.shown().some((b) => b.props?.accessibilityLabel === 'label'),
+      s.shown().some((b) => b.props?.accessibilityLabel === 'Words'),
       link.props.accessibilityState,
       keys(t).includes(`show ${t.file}:["choices","a","then"]`),
       failed(t),
@@ -362,7 +362,7 @@ test('every answer is drawn whole, in the order the player reads them', async ()
       a: { label: { prose: 'Second' }, narration: 'x.n', steps: [] },
     },
   });
-  const labels = s.shown().filter((x) => x.props?.accessibilityLabel === 'label');
+  const labels = s.shown().filter((x) => x.props?.accessibilityLabel === 'Words');
   assert.deepEqual(
     labels.map((x) => x.props.defaultValue),
     ['First', 'Second', ''],
@@ -449,23 +449,23 @@ test('a speech keeps its paragraphs; an answer is one line', async () => {
   const s = await sheet({ choices: { a: words } });
   const box = (name: string) =>
     s.shown().find((x) => x.props?.accessibilityLabel === name && x.props.onChangeText).props;
-  assert.ok(box('label').blurOnSubmit && box('label').onSubmitEditing, 'Enter leaves an answer');
-  assert.ok(!box('narration').blurOnSubmit && !box('narration').onSubmitEditing, 'not a speech');
+  assert.ok(box('Words').blurOnSubmit && box('Words').onSubmitEditing, 'Enter leaves an answer');
+  assert.ok(!box('Reply').blurOnSubmit && !box('Reply').onSubmitEditing, 'not a speech');
   const typed = async (name: string, t: string) => {
     box(name).onChangeText(t);
     box(name).onBlur();
     await settle();
     return posts.at(-1)!.sent.ops;
   };
-  assert.deepEqual(await typed('label', 'Only \n the truth\n'), [
+  assert.deepEqual(await typed('Words', 'Only \n the truth\n'), [
     { path: ['choices', 'a', 'label'], value: { prose: 'Only the truth' } },
   ]);
-  assert.deepEqual(await typed('narration', 'He nods.  \r\n\n\n\nHe goes.\nSlowly.\n\n'), [
+  assert.deepEqual(await typed('Reply', 'He nods.  \r\n\n\n\nHe goes.\nSlowly.\n\n'), [
     { path: ['choices', 'a', 'narration'], value: { prose: 'He nods.\n\nHe goes.\nSlowly.' } },
   ]);
   const old = await sheet({ choices: { a: { label: { prose: 'Yes. \nNo.' } } } }); // written by hand, with a break
   const label = () =>
-    old.shown().find((x) => x.props?.accessibilityLabel === 'label' && x.props.onChangeText).props;
+    old.shown().find((x) => x.props?.accessibilityLabel === 'Words' && x.props.onChangeText).props;
   const sent = posts.length;
   label().onChangeText('Yes. \nNo.');
   label().onBlur();

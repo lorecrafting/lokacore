@@ -11,19 +11,20 @@ import {
 import { type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 
+const LATE = 60_000; // no reload takes so long: the Book was opened later
 /** The last edit: dim ink within its budget (no `ok` token), `warning` over. */
 export function timing(t: Timings | undefined, loaded?: Loaded) {
   if (!t) return null;
   const load = loadOf(t, loaded);
+  if (load > LATE) return null;
   const ok = within(t, load);
-  const parts = [t.compile, t.publish, ...(load ? [load] : [])].join(' + ');
   return (
     <Text
       key="timing"
       accessibilityLabel={`Last edit timing, ${ok ? 'within' : 'over'} ${BUDGET[t.kind]} ms`}
       style={{ ...type.small, color: ink(ok ? 'dim' : 'warning') }}
     >
-      {`${t.kind} ${parts} = ${total(t, load)} ms`}
+      {`Your last change took ${(total(t, load) / 1000).toFixed(1)} s to show.`}
     </Text>
   );
 }

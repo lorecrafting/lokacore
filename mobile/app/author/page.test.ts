@@ -58,7 +58,7 @@ Object.assign(globalThis, {
     return { status, json: async () => answer, headers: { get: () => named } };
   },
 });
-const { plays } = await import('./build/formwrite.ts');
+const { opened, plays } = await import('./build/formwrite.ts');
 const { api, start } = await import('./build/page.ts');
 const { attach, boxes, changed, go, line, shut } = await import('./build/field.tsx');
 const { badge } = await import('./build/build.ts');
@@ -279,6 +279,35 @@ test('at night the --loka-<role> variables take the night palette', async () => 
   await tick();
   assert.equal(vars.get('--loka-fg'), color.dark.fg);
   assert.notEqual(color.dark.fg, color.light.fg);
+});
+
+// Breaks (audit 2026-12-25, findings 7 and 9): Escape leaving a line's tray open, shutting it with the picker inside it, or
+// dropping what was typed; Enter or Escape leaving the focus on nothing; a box on the Book's own page taken for one in a tray.
+test('Enter and Escape leave a box in a tray for the pencil of its line', async () => {
+  const at: string[] = [];
+  const line = { querySelector: () => ({ focus: () => at.push('pencil') }) };
+  const field = (box?: string) =>
+    Object.assign(new (globalThis as any).HTMLElement(), {
+      ...{ tagName: 'INPUT', dataset: { box }, closest: () => line },
+      blur: () => (at.push('written'), (focused = undefined)),
+    });
+  const press = async (key: string, target: object) => {
+    focused = target;
+    listeners.get('keydown')!({ key, target, stopPropagation() {} });
+    if (key === 'Enter') setTimeout(() => (focused = undefined)); // react-native-web leaves a one-line box a turn later
+    for (let i = 0; i < 3; i++) await new Promise((r) => setTimeout(r));
+    return at.splice(0);
+  };
+  const open = () => [...opened].filter((k) => /^(say|tray) /.test(k));
+  for (const k of ['tray a', 'say b']) opened.add(k);
+  assert.deepEqual(
+    [await press('Escape', field('x')), open()],
+    [['written', 'pencil'], ['tray a']],
+  );
+  assert.deepEqual([await press('Escape', field()), open()], [[], ['tray a']], "the page's own");
+  assert.deepEqual([await press('Escape', field('x')), open()], [['written', 'pencil'], []]);
+  assert.deepEqual(await press('Escape', field('x')), [], 'nothing is open');
+  assert.deepEqual(await press('Enter', field('x')), ['pencil']);
 });
 
 // Breaks: a walk key off Build focusing a line that takes none.

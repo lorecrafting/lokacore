@@ -10,7 +10,8 @@ type Told = {
 };
 const PLACED = new Set(['.room', '.items']); // a placement edge (story.tsx `roomOf`): an NPC's room, a room's items
 
-/** `keys` of `kind` ordered for a pick, and each key's name: those joined to room `here` (its key) first. */
+/** `keys` of `kind` ordered for a pick, and each key's name, with its key where another has the same: those joined to room
+ * `here` (its key) first. */
 export function ordered(
   kind: string,
   keys: string[],
@@ -28,7 +29,13 @@ export function ordered(
       .filter((n) => n.kind === kind)
       .map((n) => [n.ref.slice(n.ref.lastIndexOf('/') + 1), n.ref]),
   );
-  const name = (k: string) => (refs.has(k) ? nameOf(refs.get(k)!, story, rooms) : k);
+  const called = (k: string) => (refs.has(k) ? nameOf(refs.get(k)!, story, rooms) : k);
+  // two that a typed name could mean: named alike but for case, or one by another's key
+  const seen = new Map<string, number>();
+  for (const w of keys.flatMap((k) => (called(k) === k ? [k] : [k, called(k)])))
+    seen.set(w.toLowerCase(), (seen.get(w.toLowerCase()) ?? 0) + 1);
+  const twin = (k: string) => seen.get(called(k).toLowerCase())! > (called(k).toLowerCase() === k ? 2 : 1); // prettier-ignore
+  const name = (k: string) => (called(k) !== k && twin(k) ? `${called(k)} (${k})` : called(k));
   const rank = (k: string) => (near.has(refs.get(k)) ? 0 : 1);
   return {
     keys: [...keys].sort((a, b) => rank(a) - rank(b) || name(a).localeCompare(name(b))),

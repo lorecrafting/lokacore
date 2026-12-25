@@ -133,11 +133,12 @@ test('Remove gives one Undo named by the field; it puts back that write', async 
   const { Strip } = await import('./build/Build.tsx');
   const chip = () =>
     nodes(Strip({ children: 'book' })).find(
-      (x) => x.type === 'Pressable' && /^Undo/.test(x.props.children?.props?.children),
+      (x) => x.type === 'Pressable' && /^Undo/.test(x.props.accessibilityLabel ?? ''),
     );
   assert.deepEqual(await removed({ shop }, ['shop']), [cut(['shop'])]);
   const id = posts.length; // the api's journal id for that /change
-  assert.equal(chip()?.props.children.props.children, 'Undo Shop');
+  // whole for who hears it; a phone has room for the one word
+  assert.deepEqual([chip()?.props.accessibilityLabel, words(chip())], ['Undo Shop', 'Undo']);
   chip().props.onPress();
   await settle();
   assert.deepEqual(posts.at(-1), { id });

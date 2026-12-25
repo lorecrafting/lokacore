@@ -7,7 +7,7 @@ import { radius, size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { BESIDE } from './fieldstyle.ts';
 import { pen } from './room.tsx';
-import { act } from './sheet.tsx';
+import { act } from './act.tsx';
 
 const WORDS = { add: '＋ Add to it', rest: 'Everything else' };
 
@@ -82,6 +82,9 @@ const pressed = (text: string, key: string, run: () => void, style: object, expa
     {text}
   </Text>
 );
+/** A value alone in a line of its own words (sentence.tsx), ruled as one of `sentence`'s being edited. */
+export const value = (text: string, key: string, run: () => void, open: boolean) =>
+  pressed(text, key, run, open ? OPEN : RULED, open);
 export const name = (text: string, run: () => void, key = text) =>
   pressed(text, `name ${key}`, run, { ...type.named, color: ink('fg') });
 /** What the player may say or do, as a press: it plays what follows. */
@@ -143,6 +146,7 @@ export const path = (stops: Stop[]) => (
   <View key="path" style={PATH}>
     {stops.map((s) => (
       <View key={s.key}>
+        <View style={STOP_AT} />
         <Text style={[HEAD, !s.children && LONE]}>{s.head}</Text>
         <View style={OUT}>{s.children}</View>
       </View>
@@ -177,28 +181,31 @@ const turning = (one: Fold, other?: Fold) => () => {
   if (!one.open && other?.open) other.turn();
   one.turn();
 };
+const dim = (label: string, run: () => void, open: boolean, key: string) =>
+  act(label, run, open, key, undefined, undefined, 'rare');
 /** The end of every page, shut: what can be added, and all that is rare; one of them open at a time. */
 export const foot = (add: Fold | undefined, rest: Fold, first?: ReactNode) => (
   <View key="foot" style={FOOT}>
     <View style={ROW}>
       {first}
-      {add && act(WORDS.add, turning(add, rest), add.open, 'add')}
-      {act(WORDS.rest, turning(rest, add), rest.open, 'rest')}
+      {add && dim(WORDS.add, turning(add, rest), add.open, 'add')}
+      {dim(WORDS.rest, turning(rest, add), rest.open, 'rest')}
     </View>
-    <View style={OUT}>
-      {add?.open && add.body()}
-      {rest.open && rest.body()}
-    </View>
+    {add?.open && picker(add.body())}
+    <View style={OUT}>{rest.open && rest.body()}</View>
   </View>
 );
 
 // mutate-skip: layout and looks, all of it below
+/** How far left of a line its pencil stands: what sets lines in sets it, so all of a page's stand in one column. */
+const IN = '--loka-pencil';
+const setIn = (by: number) => ({ [IN]: `${space.md - space.page - by}px` }) as object;
 const LINE = { marginBottom: space.lg, paddingHorizontal: space.md } as const;
 // a line of words tall, so the pencil stands level with the first one however tall its touch box is; its drawing stands
 // in the page's margin, over which its box reaches
 const MARGIN = {
   position: 'absolute',
-  left: space.md - space.page,
+  left: `var(${IN}, ${space.md - space.page}px)` as never,
   zIndex: 1,
   height: type.body.lineHeight,
   justifyContent: 'center',
@@ -232,11 +239,12 @@ const ASK = {
   paddingVertical: AIR,
   marginVertical: -AIR,
 } as const;
-const REPLY = { paddingLeft: space.page } as const;
+const REPLY = { paddingLeft: space.page, ...setIn(space.page) } as const;
 const PATH = {
   borderLeftWidth: size.rule,
   borderColor: ink('line'),
   paddingLeft: space.page,
+  ...setIn(space.page + size.rule),
   rowGap: space.md, // its lines have their own under them
   marginBottom: space.lg,
 } as const;
@@ -255,6 +263,14 @@ const MARK = {
   borderColor: ink('dim'),
 } as const;
 const FULL = { backgroundColor: ink('action'), borderColor: ink('action') } as const;
+/** The dot on the path's rule at a stop. */
+const STOP_AT = {
+  ...MARK,
+  position: 'absolute',
+  left: -space.page - (space.sm + size.rule) / 2,
+  top: (type.control.lineHeight - space.sm) / 2,
+  backgroundColor: ink('bg'),
+} as const;
 const HEAD = { ...type.control, color: ink('dim') } as const;
 const LONE = { marginBottom: space.lg } as const; // over what follows it
 const FOOT = {
@@ -267,5 +283,5 @@ const OUT = { marginHorizontal: -space.md } as const; // what stands there has r
 const ROW = {
   flexDirection: 'row',
   flexWrap: 'wrap',
-  columnGap: space.md,
+  columnGap: space.lg,
 } as const;

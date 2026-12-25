@@ -16,6 +16,7 @@ import { ownCaption } from './captions.ts';
 import { row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 import { condition } from './condition.tsx'; // a cycle: read at render time only
+import * as quiet from './quiet.tsx';
 import { absent, names, openOnly, verbs, wordField } from './sentencepick.tsx';
 
 export const WORDS = {
@@ -101,32 +102,11 @@ export type Leaf = {
 /** The key a line's open picker is kept under: a field's, or its verb's (none named). */
 export const wordKey = (at: At, path: Step[], f = '') => `say ${id(at, path)} ${f}`;
 
-export const PROSE = { ...type.body, color: ink('fg') };
-const RULED = {
-  textDecorationLine: type.named.textDecorationLine,
-  textUnderlineOffset: space.xs,
-} as object;
+export const PROSE = { ...type.body, fontSize: type.log.fontSize, color: ink('dim') }; // Build's voice, as quiet.tsx `sentence`
 /** A word that opens its picker, a faint rule under it: an inline link, so no touch box (as lines.tsx `nameLink`). */
 export function word(text: string, key: string) {
   const open = opened.has(key);
-  const press = () => openOnly(open ? undefined : key);
-  const it = (
-    <Text
-      key={key}
-      accessibilityRole="button"
-      accessibilityLabel={text.trim()}
-      aria-expanded={open} // the web draws no accessibilityState (act.tsx)
-      accessibilityState={{ expanded: open }}
-      onPress={press}
-      {...({
-        onKeyDown: (e: KeyboardEvent) =>
-          (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), press()),
-      } as object)}
-      style={[RULED, { textDecorationColor: ink(open ? 'fg' : 'line') }]}
-    >
-      {text.trim()}
-    </Text>
-  );
+  const it = quiet.value(text.trim(), key, () => openOnly(open ? undefined : key), open);
   const [, before, after] = /^(\s*).*?(\s*)$/.exec(text)!; // the rule stands under the words only
   return [before, it, after];
 }

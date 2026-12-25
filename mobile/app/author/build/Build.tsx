@@ -1,7 +1,7 @@
 // size: allow 341, the chrome: the strip, the sheet host and the seam are one closure over the builder state
 // Build mode's chrome (docs/system/book-ui.md#author-mode; slice 1.2): the Build toggle and strip,
 // the sheet host, auto-hold. Only the author preview requires it (author/seam.test.ts: `BUILD`).
-import { cloneElement, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import type { Message } from '../live.ts';
 import type { Step } from '../place.ts';
@@ -74,7 +74,7 @@ export { api, start } from './page.ts';
 import { api as fetched, kept } from './page.ts';
 import { plays, world } from './formwrite.ts';
 import { hold } from './hold.ts';
-import { opens, refocus, tabRef, toTab } from './focus.ts';
+import { opens, refocus, tabbed, toTab } from './focus.ts';
 export { tagged } from '../prose_rules.ts';
 const WORDS = {
   held: 'Saving paused while you type', // builder word (audit F2.6): a Hold with writes waiting
@@ -122,7 +122,7 @@ export function open(id: string) {
     redrawStrip();
     return foot ? refocus(foot) : undefined; // what was pressed is gone with them
   }
-  show(opened(builder, id), id);
+  show(opened(builder, id, wideNow), id);
 }
 stack.swap = (id) => show(swapped(builder, id), id);
 function show(next: Builder, id: string) {
@@ -135,7 +135,7 @@ function show(next: Builder, id: string) {
   shut();
 }
 /** Whether a sheet stands over the Book's page. */
-const covered = () => builder.on && (wideNow ? isPage(top()) : !!top());
+const covered = () => builder.on && !!(wideNow ? laid(builder.sheets ?? []).over : top());
 /** No sheet is open over the Book's page: only it, or it and what stands beside it. */
 const bare = () => (builder.sheets ?? []).every((id) => wideNow && !isPage(id));
 /** Close: back to the Book's page, the focus where it was before the first opened; on a wide window what stands beside it stays. */
@@ -229,6 +229,7 @@ const leave = () => localStorage.getItem(KEPT) && forget(); // a hidden chip too
 async function putBack(w: Wrote | Gesture) {
   if ('ids' in w && running()) return; // a gesture still writing: the chip stays for a later press
   forget();
+  toTab('add'); // the chip goes, and the focus with it
   redrawStrip();
   // the chip's own ids, not the editor's newest: after a reload the editor's journal is gone
   if ('ids' in w) {
@@ -252,21 +253,20 @@ sheets.checks = {
 };
 addWith({ stack: () => builder.sheets, more: () => open('contents') });
 Object.assign(TABS, { contents: CONTENTS.contents, map: MAP.map, checks: count({}) });
-/** The places' tabs: the one at the pane's foot is chosen. Its own press comes back to it from the sheets over it, and
- * once there shuts it. */
+/** The places' tabs: the one open is chosen. Its own press shuts it where it is in sight, else comes back to it from the
+ * sheets over it. */
 const tabs = (ids: string[]) =>
   PLACES.map((id) => {
     const unsaved = id === 'checks' && !!notSaved();
     const label = id === 'checks' ? count(needed(heard), notSaved()) : TABS[id]!;
-    const press = () => (ids.length > 1 || ids[0] !== id ? open(id) : back(id));
+    const press = () => ((wideNow ? laid(ids).beside : ids.at(-1)) === id ? back(id) : open(id));
     const weight = unsaved ? 'alarm' : 'tab';
-    const tab = act(label, press, undefined, id, ids[0] === id, undefined, weight);
-    return cloneElement(tab, tabRef(id) as object);
+    return tabbed(id, act(label, press, undefined, id, ids.includes(id), undefined, weight));
   });
 const top = () => builder.sheets?.at(-1);
 const flip = (id: string) => (top() === id ? back(id) : open(id));
 const add = () =>
-  act(ADD.add, () => flip('add'), top() === 'add', ADD.add, undefined, undefined, 'tab');
+  tabbed('add', act(ADD.add, () => flip('add'), top() === 'add', ADD.add, undefined, undefined, 'tab')); // prettier-ignore
 const scrolled = (id: string, y: number) => set({ ...builder, at: { ...builder.at, [id]: y } });
 /** The pane stands beside the page from WIDE. */
 function useWideNow() {
@@ -289,7 +289,7 @@ function newsLine(style?: object) {
 }
 const undoes = () =>
   undo || !notBack
-    ? undoing(undo && WORDS.undo(undo), () => void putBack(undo!))
+    ? undoing(undo && WORDS.undo(undo), () => void putBack(undo!), wideNow ? undefined : 'Undo')
     : undoing(WORDS.source, openBack);
 const aside = () => [newsLine(BESIDE), undoes()];
 /** The strip at `size.touch`: Build and Add; when wide the news and Undo, then Project, Map and Checks at the right end, so
@@ -312,8 +312,8 @@ export function Strip({ children }: { children: ReactNode }) {
   const frame = (id: string, where?: 'over' | 'beside') => (
     <Frame
       {...{ id, scrolled, close, at: builder.at, wide: where, page: pageName() }}
-      under={where === 'over' && !isPage(ids.at(-2)) ? undefined : ids[ids.indexOf(id) - 1]}
-      back={() => back(where === 'beside' && over ? id : undefined)}
+      under={ids.slice(0, ids.indexOf(id)).findLast((x) => !where || isPage(x) === isPage(id))}
+      back={() => back(id === ids.at(-1) ? undefined : id)}
       foot={walking(id) && <Onward todos={missing(heard, api!, redrawStrip)} />}
     />
   );

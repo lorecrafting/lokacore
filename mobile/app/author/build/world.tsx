@@ -32,9 +32,11 @@ import { ordered } from './refs.ts';
 import { known } from './known.ts';
 import { row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
+import { ownCaption } from './captions.ts';
+import { caption } from './order.ts';
 
 export const WORDS = {
-  more: (n: number) => `+${n} more`,
+  more: (n: number) => `Type a name to find ${n} more.`,
 };
 const NODES = ['room', 'item', 'npc', 'transport']; // the kinds a compile's nodes hold (a long-list field)
 const SHORT = 6; // a long-list field with this many keys or fewer offers them all; also the matches' cap
@@ -89,7 +91,7 @@ const rootKeys = (read: (file: string) => unknown) => {
 const ref = (at: At, p: Step[], v: string, got: { kind: string; keys: string[] }) =>
   field(
     id(at, p),
-    String(p.at(-1)),
+    ownCaption(at.kind, p.slice(at.entry ?? 0), v) ?? caption(p, v),
     v,
     { ...got, ...ordered(got.kind, got.keys, known.nodes, known.story, known.rooms, known.here()) },
     (k, b) => set(at, p, k, b),
@@ -147,8 +149,13 @@ type Press = { onPressIn?: () => void };
 let pressing: string | undefined;
 
 type Pick = { kind: string; keys: string[]; name?: (k: string) => string };
-/** A field naming a definition, `key` its id: free typing that sends (`send`) only a key, refusing at
- * the field; its picks are named by `pick.name`, the key beneath. */
+/** The key `text` names in `pick` (no two names there differ by case alone: refs.ts), itself where none has that name. */
+const keyed = ({ keys, name }: Pick, text: string) =>
+  keys.includes(text)
+    ? text
+    : (keys.find((k) => name?.(k).toLowerCase() === text.trim().toLowerCase()) ?? text);
+/** A field naming a definition, `key` its id, shown by its name (`pick.name`): typing a name or a key sends (`send`) its key,
+ * and any other is refused at the field. */
 export function field(
   key: string,
   label: string,
@@ -157,7 +164,7 @@ export function field(
   send: (k: string, busy: string) => Promise<boolean> | undefined,
 ) {
   const text = drafts.get(key);
-  const no = text ? refusePick(pick, text) : undefined;
+  const no = text ? refusePick(pick, keyed(pick, text)) : undefined;
   const write = (k: string, busy = BUSY) => {
     pressing = undefined;
     drafts.delete(key);
@@ -165,12 +172,16 @@ export function field(
     if (k === value) return known.redraw();
     // not written: a typed key is kept to write on leaving unless newer typing replaced it; a press says and keeps nothing
     void send(k, busy)?.then(
-      (ok) => ok || !busy || drafts.has(key) || void (drafts.set(key, k), known.redraw()), // mutate-skip: the repaint; the harness re-renders on every read
+      (ok) =>
+        ok ||
+        !busy ||
+        drafts.has(key) ||
+        void (drafts.set(key, pick.name?.(k) ?? k), known.redraw()), // mutate-skip: the repaint; the harness re-renders on every read
     );
   };
   const small = (tone: 'danger' | 'dim') => ({ ...type.small, color: ink(tone) });
   return [
-    input(key, label, value, text, pick.keys, write),
+    input(key, label, value, text, pick, write),
     no && !told.has(key) ? (
       <Text key={`no ${key}`} style={small('danger')}>
         {no}
@@ -183,7 +194,7 @@ export function field(
   ];
 }
 
-/** The picks that match `text` by name or key, each named (its key beside a name), and how many more. */
+/** The picks that match `text` by name or key, each by its name, and how many more. */
 function picks(
   key: string,
   value: string,
@@ -197,14 +208,7 @@ function picks(
     <View key={`picks ${key}`} style={row} onPointerDown={() => void (pressing = key)}>
       {(pick.keys.length <= SHORT ? pick.keys : shown).map((k) =>
         cloneElement(
-          act(
-            name(k),
-            () => write(k, ''),
-            undefined,
-            k,
-            k === value,
-            name(k) === k ? undefined : k,
-          ) as ReactElement<Press>,
+          act(name(k), () => write(k, ''), undefined, k, k === value) as ReactElement<Press>,
           { onPressIn: () => void (pressing = key) }, // native: no pointerdown
         ),
       )}
@@ -223,23 +227,26 @@ function input(
   label: string,
   value: string,
   text: string | undefined,
-  keys: string[],
+  pick: Pick,
   write: (k: string) => void,
 ) {
+  const { keys, name } = pick;
   const kept = focusing(key, () => {
     const t = drafts.get(key);
     if (pressing === key || t === undefined) return;
-    if (t === '' || !keys.length || keys.includes(t))
-      write(t || value); // emptied: the key shows again
+    const k = keyed(pick, t);
+    if (t === '' || !keys.length || keys.includes(k))
+      write(k || value); // emptied: the key shows again
     else (told.add(key), known.redraw());
   });
   return (
     <TextInput
       key={key}
       accessibilityLabel={label}
-      value={text ?? value}
+      value={text ?? (value && name ? name(value) : value)}
       style={INPUT}
       autoFocus={kept.autoFocus} // the field with the cursor when the web page reloaded
+      {...({ dataSet: kept.dataSet } as object)} // so Escape and Checks find it
       onBlur={kept.onBlur}
       onFocus={(e) => {
         kept.onFocus();

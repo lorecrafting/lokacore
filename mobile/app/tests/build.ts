@@ -84,7 +84,7 @@ async function refusal(p: Page) {
   const lastGood = p.getByText('Playing the last good build');
   await refused.waitFor();
   await lastGood.waitFor();
-  const box = () => sheet(p).getByRole('textbox', { name: 'mass_grams' });
+  const box = () => sheet(p).getByRole('textbox', { name: 'Weight (grams)' });
   assert.ok(!(await box().evaluate(ringed)), 'no outline before the row is followed');
   await refused.click();
   await p.getByText(/Checks · 1 refused/).waitFor();
@@ -112,7 +112,7 @@ test(
       await search(p, 'oilskin');
       for (const name of ['Edit what it is', 'Everything else', 'Fields'])
         await sheet(p).getByRole('button', { name }).click();
-      const field = p.getByRole('textbox', { name: 'mass_grams' });
+      const field = p.getByRole('textbox', { name: 'Weight (grams)' });
       const set = async (v: string) => (await field.fill(v), await field.press('Tab'));
       const compiled = p.waitForEvent('load', LONG); // the reload a structural compile brings
       await set('600');

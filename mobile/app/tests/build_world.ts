@@ -27,6 +27,7 @@ async function adding() {
 }
 /** The Build map, `room` selected on it. */
 async function onMap(room: string) {
+  await shut(); // a page being worked in stands on beside it
   await button('Map').click();
   await inPane(new RegExp(`^${room}, `)).click();
 }
@@ -54,7 +55,8 @@ async function find(key: string) {
   await p.getByRole('textbox', { name: 'Search names, words and commands' }).fill(key);
   await row.waitFor();
   await row.click();
-  await sheet(p).getByRole('heading', { name: key, exact: true }).waitFor();
+  const title = /^npc_/.test(key) ? 'New person' : /^item_/.test(key) ? 'New item' : key; // neither has a name yet
+  await sheet(p).getByRole('heading', { name: title, exact: true }).waitFor();
 }
 /** The player's numbers on the Character page, then back to the room. */
 async function character() {
@@ -259,7 +261,7 @@ test('a resource is made and its numbers set', CASE, async () => {
   await project('World', 'resource_1'); // kept in the pools' one file
   await sheet(p).getByRole('heading', { name: 'Pools', exact: true }).waitFor(); // a World file, its list open
   await sheet(p).getByRole('button', { name: 'resource_1', exact: true }).click();
-  const start = sheet(p).getByRole('textbox', { name: 'start' });
+  const start = sheet(p).getByRole('textbox', { name: 'Starts at' });
   await start.fill('5');
   await wrote(
     () => start.press('Enter'),
@@ -288,7 +290,7 @@ test('an item is added to the room, then put on the person', CASE, async () => {
     'the item reaches the person',
   );
   // Breaks (F6.2, loka-hcnlh.138): the move or its compile's reload sending the sheet back to the room
-  await sheet(p).getByRole('heading', { name: 'item_1', exact: true }).waitFor();
+  await sheet(p).getByRole('heading', { name: 'New item', exact: true }).waitFor();
 });
 
 // Breaks: an answer that cannot start a quest from the person's own page.
@@ -306,7 +308,7 @@ test('an answer starts a quest', CASE, async () => {
     () => !!quest().deadline,
     'the time limit',
   );
-  const after = sheet(p).getByRole('textbox', { name: 'after' });
+  const after = sheet(p).getByRole('textbox', { name: 'Runs out after (game seconds)' });
   await after.fill('7200');
   await lands(
     () => after.blur(),

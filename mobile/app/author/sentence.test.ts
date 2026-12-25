@@ -303,7 +303,7 @@ test('a part added takes away the one it stands instead of', async () => {
   });
   await s.press('everyone here');
   await s.press(`＋ ${PICK.part.npc}`);
-  assert.deepEqual(await s.press('Old Brambram'), [
+  assert.deepEqual(await s.press('Old Bram'), [
     { path: ['steps', 0, 'npc'], value: 'bram' },
     { path: ['steps', 0, 'co_present'], delete: true },
   ]);

@@ -11,3 +11,12 @@ export function openTray(key?: string) {
   if (key) opened.add(key);
   known.redraw();
 }
+const held = () => ['say ', 'tray '].find((k) => [...opened].some((o) => o.startsWith(k)));
+/** Whether a picker or a tray stands open. */
+export const trayed = () => !!held();
+/** Shuts the innermost: the pickers in a tray, else the tray. */
+export function shutTray() {
+  const kind = held();
+  for (const k of [...opened]) if (kind && k.startsWith(kind)) opened.delete(k);
+  known.redraw();
+}
