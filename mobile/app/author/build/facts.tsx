@@ -10,7 +10,7 @@ import { ink } from './build.ts';
 import { made } from './contents.tsx'; // a cycle: read at render time only
 import { RULED } from './fieldstyle.ts';
 import { deep, formOf } from './first.tsx';
-import { aimAt, opened, toggle, type Step } from './formwrite.ts';
+import { aimAt, drop, opened, toggle, type Step } from './formwrite.ts';
 import { heading } from './homes.tsx';
 import { known } from './known.ts';
 import { note } from './note.tsx';
@@ -35,6 +35,7 @@ const WORDS = {
   kill: 'a death',
   fence: 'whoever buys the item',
   add: '＋ Add a fact',
+  cut: 'Remove this fact',
   none: 'No facts yet.',
   nothing: 'Nothing found.',
   loading: 'Loading…',
@@ -103,11 +104,13 @@ const ours = (f: FactUsage) => {
   const form = formOf(WORDS.file);
   return form === undefined ? undefined : Object.hasOwn(Object(form?.doc.facts), f.key);
 };
-/** Its fields, as facts.json writes them. */
+/** Its fields, as facts.json writes them, and what takes it out: neither says its key, which the line above names. */
 function fields(f: FactUsage) {
   const form = formOf(WORDS.file);
   const at: Step[] = ['facts', f.key];
-  return form ? deep(form, at, 'open') : note(WORDS.loading);
+  if (!form) return note(WORDS.loading);
+  const cut = () => drop(form.at, at, Object(form.doc.facts)[f.key]);
+  return [deep(form, at, 'bare'), act(WORDS.cut, cut, undefined, 'cut')];
 }
 function line(f: FactUsage, by: By = { set: [], read: [] }) {
   const open = opened.has(keyOf(f));

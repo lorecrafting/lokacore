@@ -1,0 +1,219 @@
+// The Facts page (author/build/facts.tsx, loka-mgcff.10, loka-hcnlh.184.45) and that no page of the project draws a key where
+// the thing has a name: a small world with a named fact, one without words, and what sets and reads them.
+import assert from 'node:assert/strict';
+import { beforeEach, test } from 'node:test';
+import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
+
+const kept = new Map<string, string>();
+Object.assign(globalThis, {
+  localStorage: {
+    getItem: (k: string) => kept.get(k) ?? null,
+    setItem: (k: string, v: string) => void kept.set(k, v),
+  },
+});
+const { story } = await import('./build/room.tsx');
+await import('./build/Build.tsx'); // every sheet
+const { checked } = await import('./build/checks.tsx');
+const { sheets } = await import('./build/sheet.tsx');
+const { opened, aim } = await import('./build/formwrite.ts');
+
+const settle = async () => {
+  for (let i = 0; i < 4; i++) await new Promise((r) => setTimeout(r));
+};
+const R = (kind: string, key: string) => `y@1:${kind}/${key}`;
+const fact = (key: string, scope: string, meaning?: string) => ({
+  ...{ ref: R('fact', key), key, scopes: [scope], meaning },
+  value_type: { type: 'bool', default: false },
+  ...{ read: 0, write: 0, status: 'both', reach: 0 },
+});
+const edge = (from: string, to: string, path = '.effects.0', set?: true) => ({
+  ...{ from, to: R('fact', to), path, set },
+});
+const files = {
+  [R('npc', 'npc_nell')]: 'npcs/npc_nell.json',
+  [R('dialogue', 'dlg_first')]: 'dialogues/dlg_first.json',
+  [R('reaction', 'rule_open')]: 'reactions/rule_open.json',
+};
+const told = {
+  map: [{ ref: R('room', 'rm_hall'), key: 'rm_hall', title: 'The Hall', area: null, exits: [], file: 'rooms/rm_hall.json' }], // prettier-ignore
+  files,
+  names: { [R('npc', 'npc_nell')]: 'Nell' },
+  graph: {
+    nodes: [
+      ...Object.keys(files),
+      ...['f_met', 'f_blank_one', 'f_stolen', 'f_in_area'].map((k) => R('fact', k)),
+      R('room', 'rm_hall'),
+    ].map((ref) => ({ ref, kind: /:(\w+)\//.exec(ref)![1] })),
+    edges: [
+      edge(R('npc', 'npc_nell'), 'f_met', '.on_talk', true),
+      edge(R('npc', 'npc_nell'), 'f_met', '.idle', true), // twice: said once
+      edge(R('room', 'rm_hall'), 'f_met', '.when'),
+      edge('world', 'f_stolen', '.theft.stolen', true),
+    ],
+  },
+  facts: [
+    fact('f_met', 'player', 'The player has met Nell'),
+    fact('f_blank_one', 'player'),
+    fact('f_stolen', 'instance', 'Something was stolen'),
+    fact('f_in_area', 'instance', 'The mill burned'),
+  ],
+  bundled: { [R('fact', 'f_in_area')]: 'areas/mill.json' },
+  ...{ report: { unreachable: {} }, diagnostics: {}, todo: {} },
+  outline: null,
+};
+const opens: string[] = [];
+const todo = [{ file: 'npcs/npc_nell.json', words: 'x', placeholders: ['short'] }];
+const docs: Record<string, object> = {
+  'facts.json': {
+    facts: {
+      f_met: { meaning: 'The player has met Nell' },
+      f_blank_one: {},
+      f_stolen: { meaning: 'Something was stolen' },
+    },
+  },
+};
+const changes: any[] = [];
+const api = async (path: string, body?: unknown): Promise<[number, any]> => {
+  if (path === '/story') return [200, told];
+  if (path === '/change') return (changes.push(body), [200, { ok: true }]);
+  if (path === '/todo') return [200, todo];
+  const file = /^\/source\?file=(.*)$/.exec(path)?.[1];
+  if (file && docs[file]) return [200, { bytes: JSON.stringify(docs[file]), sha256: 'x', kind: 'facts' }]; // prettier-ignore
+  if (path === '/schema/facts')
+    return [200, { $ref: '#/$defs/source.facts', $defs: { 'source.facts': SHAPE } }];
+  return [404, null];
+};
+const ONE = { type: 'object', properties: { meaning: { type: 'string' } } };
+const SHAPE = {
+  type: 'object',
+  properties: { facts: { type: 'object', additionalProperties: ONE } },
+};
+const no = () => {};
+story(api, no, no, (id) => void opens.push(id));
+await settle();
+
+const page = (arg = '') => nodes(sheets.facts!.body(arg));
+const label = (n: any) => n.props?.accessibilityLabel ?? words(n);
+const presses = () => page().filter((n) => n.props?.onPress);
+const press = (of: string, i = 0) =>
+  presses().filter((n) => label(n) === of)[i].props.onPress({ stopPropagation() {} }); // prettier-ignore
+/** The page's lines: what each says, top to bottom. */
+const lines = (of = page()) => {
+  const all = of.filter((n) => n.type === 'Text');
+  const inner = new Set(all.flatMap((n) => nodes(n.props.children)).map((n) => n.key));
+  return all.filter((n) => !n.key || !inner.has(n.key)).map(words);
+};
+beforeEach(async () => {
+  (page(), await settle()); // facts.json read
+  opened.clear();
+  Object.assign(aim, { key: '', due: false });
+  page()
+    .find((n) => n.props?.accessibilityLabel === 'Search facts')
+    ?.props.onChangeText('');
+  opens.length = 0;
+});
+
+const KEY = /\b(f|npc|dlg|rule|rm)_/;
+
+// Breaks: a fact said by its key and type; what sets it and what reads it swapped, unnamed or said twice; one nothing reads
+// passing for used; the world's own facts among the player's.
+test('a fact is a line of plain words: what it says, what sets it and what reads it', () => {
+  assert.deepEqual(lines().filter((l) => l !== '✎'), [
+    'What the game remembers.',
+    ...['About the player', 'f blank one', 'Nothing sets it. Nothing reads it.'],
+    ...['The player has met Nell', 'Set by Nell. Read by The Hall.'],
+    ...['About the world', 'Something was stolen', 'Set by a theft. Read by whoever buys the item.'],
+    ...['The mill burned', 'Nothing sets it. Nothing reads it.', '＋ Add a fact'],
+  ]); // prettier-ignore
+  press('The Hall');
+  assert.deepEqual(opens, ['room:rm_hall']);
+});
+
+// Breaks: a search that misses a fact's words, or the name of what sets it; nothing found said as an empty page.
+test('Search facts finds one by its words and by what sets it', () => {
+  const seek = (v: string) => {
+    page()
+      .find((n) => label(n) === 'Search facts')
+      .props.onChangeText(v);
+    return presses().map(label).filter((l) => l.startsWith('Edit ')); // prettier-ignore
+  };
+  assert.deepEqual(seek('STOLEN'), ['Edit “Something was stolen”']);
+  assert.deepEqual(seek('nell'), ['Edit “The player has met Nell”']);
+  assert.deepEqual(seek('zebra'), []);
+  assert.ok(lines().includes('Nothing found.'));
+});
+
+// Breaks: a pencil that opens nothing, or another fact's fields; one an area's file holds opened in facts.json, which lacks it; its own key
+// at the head of its fields, or no way to take it out.
+test('a fact’s pencil opens its fields, or the file of the area that holds it', async () => {
+  const boxes = () => page().filter((n) => n.props?.onChangeText).map(label); // prettier-ignore
+  assert.deepEqual(boxes(), ['Search facts']);
+  press('Edit “The player has met Nell”');
+  assert.equal(boxes().length, 2);
+  assert.ok(page().some((n) => n.props?.defaultValue === 'The player has met Nell'));
+  assert.ok(!lines().some((l) => KEY.test(l)), 'its own key is not among them');
+  press('Remove this fact');
+  await settle();
+  assert.deepEqual(changes[0]?.ops, [{ path: ['facts', 'f_met'], delete: true }]);
+  press('Edit “The mill burned”');
+  assert.deepEqual(opens, ['def:areas/mill.json']);
+});
+
+// Breaks: a fact opened from another page left somewhere down a long list, shut.
+test('a fact asked for by name stands first, open', () => {
+  const all = nodes(sheets.facts!.body(R('fact', 'f_stolen')));
+  assert.equal(all.filter((n) => n.type === 'Text').map(words).find((l) => l !== '✎'), 'Something was stolen'); // prettier-ignore
+  assert.ok(all.some((n) => n.props?.defaultValue === 'Something was stolen'));
+});
+
+// Breaks: a file key drawn where the thing has a name (loka-hcnlh.184.45); an unnamed one drawn as its raw key.
+test('Facts, Search and Checks say each thing by its name', async () => {
+  const drawn = (all: any[]) => all.flatMap((n) => [words(n), n.props?.accessibilityLabel ?? '']);
+  const heard: any = {
+    diagnostics: [{ rel: 'npcs/npc_nell.json', path: 'on_talk', words: 'no fact `f_met`' }],
+  };
+  const pane = () => nodes(checked(heard, api, no, no));
+  (pane(), await settle()); // /todo answered
+  const find = nodes(sheets.contents!.body('')).find((n) => /^Search/.test(n.props?.accessibilityLabel)); // prettier-ignore
+  const found = (v: string) => {
+    find.props.onChangeText(v);
+    return drawn(nodes(sheets.contents!.body('')));
+  };
+  const said = { facts: drawn(page()), checks: drawn(pane()), nell: found('nell'), first: found('first') }; // prettier-ignore
+  find.props.onChangeText('');
+  for (const [where, all] of Object.entries(said)) {
+    assert.deepEqual(all.filter((w) => KEY.test(w)), [], where); // prettier-ignore
+    if (where !== 'first')
+      assert.ok(
+        all.some((w) => /Nell/.test(w)),
+        where,
+      );
+  }
+  assert.ok(
+    said.first.some((w) => /first/.test(w)),
+    'the unnamed conversation is found',
+  );
+  assert.ok(
+    said.checks.some((w) => /The player has met Nell/.test(w)),
+    'the fact a refusal names',
+  );
+});
+
+// Breaks: a warning among what is wrong; one thing's refusals apart; a thing in an area's one file said as the file.
+test('Checks says what is wrong, then what is worth a look, then what is still to write', async () => {
+  const at = (rel: string, path: string, words: string, severity?: string) => ({ rel, path, words, severity }); // prettier-ignore
+  const diagnostics = [
+    at('npcs/npc_nell.json', 'npcs/npc_nell.on_talk', 'Odd.', 'warning'),
+    at('npcs/npc_nell.json', 'npcs/npc_nell.hp', 'First.'),
+    at('areas/mill.json', 'areas/mill.facts.f_in_area.meaning', 'Empty.'),
+    at('npcs/npc_nell.json', 'npcs/npc_nell.on_talk', 'Second.'),
+    { path: 'text', words: 'Broken.' },
+  ];
+  const pane = () => nodes(checked({ diagnostics } as any, api, no, no));
+  (pane(), await settle());
+  assert.deepEqual(lines(pane()), [
+    ...['To fix', 'Nell: hit points: First.', 'Nell: on talk: Second.'],
+    ...['The mill burned: meaning: Empty.', 'The world: text: Broken.'],
+    ...['Worth a look', 'Nell: on talk: Odd.', 'Still to write', 'Nell: short.'],
+  ]);
+});
