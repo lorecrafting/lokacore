@@ -40,3 +40,20 @@ By reading only: fights, death and sleep; saves and replays (`lineIn` serves onl
 Not checked: Build's screens and the gesture in a browser (the other reviewer); the whole suites; the bytes of the other shipped cartridges; the private cartridge.
 
 Verdict: **CHANGES REQUIRED**, for B1, S1 and S2.
+
+## Re-check at `4aa074462`
+
+Read: fix commit `e8b6e7fa1`, engine, protocol and compiler side, with the `lineIn` gesture. CI: no runs, the branch is local.
+
+- **B1 closed.** `npm run typecheck` exits 0. The economy test now asserts the guard's description, and fails when that stays the wanted one after the fine is worked off.
+- **S1 closed.** `lineIn` (`kernel/ts/play/homeedit.ts:42`) declares `description_variant` in the same gesture, so one undo takes back both. The new test fails with the declaration taken out.
+- **New rules hold.** The blank goes before a line for every room, a second press adds none, and a person with a template's lines is refused. Each of four breaks fails `roomline_edit.test.ts`: always last, always first, a second blank, the refusal dropped.
+- **S2 closed.** `kernel_api` is 1.165, and `main` is still at 1.164. The seven live saves differ from before only in that number.
+- **N1, N4 closed. N2 declined, accepted**: neither side has measured a cost.
+- **N3 still open (nit, no need to hold the merge)** `kernel/ts/test/variants.test.ts:188`: `roomline_edit.test.ts` holds the order the gesture writes, not the order the engine reads. With `lineIn` in `rule.ts` changed to try lines that name a room first, both files stay green. One assertion closes it: `room_line_variants` of `[{ description: 'at.all' }, { room: <tavern>, description: 'at.tavern' }]` gives `'at.all'` in the tavern. Tried here: it passes at the head and fails with that change. A spawned copy's line for a room is likewise untested; the head is right (first review's probe).
+
+Ran: `roomline_edit`, `showcase_economy`, `variants` and `author_mapedit` tests, 54 pass; mobile `stories.test.ts`, 3 pass; `content_voices_test.exs` passes.
+
+Not checked: Build's own changes in `given.ts`, `here.tsx` and `here.test.ts` (the other reviewer); the gesture in a browser; the whole suites.
+
+Verdict: **APPROVE**, the merge waiting for green CI.
