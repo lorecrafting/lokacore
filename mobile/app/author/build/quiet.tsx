@@ -19,7 +19,7 @@ export const line = (
   run: (() => void) | undefined,
   children: ReactNode,
 ) => (
-  <View key={label} style={LINE}>
+  <View key={label} testID="loka-line" style={LINE}>
     <View style={MARGIN}>{run && pen(label, run, undefined, open, open)}</View>
     {children}
   </View>
@@ -72,24 +72,38 @@ const pressed = (text: string, key: string, run: () => void, style: object, expa
 );
 export const name = (text: string, run: () => void, key = text) =>
   pressed(text, `name ${key}`, run, { ...type.named, color: ink('fg') });
+/** What the player may say or do, as a press: it plays what follows. */
+export const ask = (text: string, key: string, run: () => void, open: boolean) =>
+  pressed(text, `ask ${key}`, run, ASK, open);
+/** What follows it, set in. */
+export const reply = (children: ReactNode) => (
+  <View key="reply" style={REPLY}>
+    {children}
+  </View>
+);
 export type Value = { text: string; key: string; open: boolean; press: () => void };
 const STOP = /^[.,%”]+/; // stands on the line of the value before it
+const START = /“$/; // of the value after it
 /** What a thing is or does, in Build's dim voice. `values` in it are ruled while it is being edited, and plain before. */
 export const sentence = (said: (string | Value)[], editing: boolean) => (
   <Text key="said" style={DIM}>
     {said.map((p, i) => {
       if (!editing) return typeof p === 'string' ? p : p.text;
       const [before, after] = [said[i - 1], said[i + 1]];
-      if (typeof p === 'string') return typeof before === 'object' ? p.replace(STOP, '') : p;
-      const value = pressed(p.text, `${i} ${p.key}`, p.press, p.open ? OPEN : RULED, p.open);
+      if (typeof p === 'string') {
+        const own = typeof before === 'object' ? p.replace(STOP, '') : p;
+        return typeof after === 'object' ? own.replace(START, '') : own;
+      }
+      const start = typeof before === 'string' && START.exec(before)?.[0];
       const stop = typeof after === 'string' && STOP.exec(after)?.[0];
-      return stop ? (
+      const value = pressed(p.text, `${i} ${p.key}`, p.press, p.open ? OPEN : RULED, p.open);
+      if (!start && !stop) return value;
+      return (
         <Text key={i} style={JOINED}>
+          {start}
           {value}
           {stop}
         </Text>
-      ) : (
-        value
       );
     })}
   </Text>
@@ -114,9 +128,10 @@ export const path = (stops: Stop[]) => (
 );
 type Fold = { open: boolean; turn: () => void; body: () => ReactNode };
 /** The end of every page, shut: what can be added, and all that is rare. */
-export const foot = (add: Fold | undefined, rest: Fold) => (
+export const foot = (add: Fold | undefined, rest: Fold, first?: ReactNode) => (
   <View key="foot" style={FOOT}>
     <View style={ROW}>
+      {first}
       {add && act(WORDS.add, add.turn, add.open, 'add')}
       {act(WORDS.rest, rest.turn, rest.open, 'rest')}
     </View>
@@ -157,6 +172,13 @@ const TRAY = {
   marginTop: space.md,
   paddingVertical: space.sm,
 } as const;
+const ASK = {
+  ...type.body,
+  color: ink('action'),
+  paddingVertical: AIR,
+  marginVertical: -AIR,
+} as const;
+const REPLY = { paddingLeft: space.page } as const;
 const PATH = {
   borderLeftWidth: size.rule,
   borderColor: ink('line'),

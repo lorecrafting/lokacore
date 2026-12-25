@@ -65,7 +65,7 @@ export function inWords(v: unknown) {
 const wrote = (at: At, v: unknown) =>
   plain(v) ? String(v.prose) : typeof v === 'string' ? (at.words?.(v)?.words ?? '~') : undefined;
 /** As the player reads it: the game's words where its files have none by that key (a parent's own words). */
-function told(at: At, v: unknown) {
+export function told(at: At, v: unknown) {
   const own = wrote(at, v);
   return own === '~' && typeof v === 'string' ? (given?.game.text(v) ?? own) : own;
 }
