@@ -41,3 +41,20 @@
 Not checked: the page in a browser, the full gate, and a quest begun by a job while a long absence is caught up, where `begun` moves an already past limit to the next advance.
 
 Verdict: **APPROVE WITH NOTES**
+
+## Re-check at `2b2f29bf59dd1efff3de4b010005a5f092d09bf3`
+
+Only the change since `28aa040c8`. CI was looked at once, just after the push, and had not finished.
+
+- **S1 closed.** `goalSaid` takes the rate, and both stages use one `lasts` (`mobile/app/author/build/questsaid.ts:35`). The limit is a safe bound for a goal met later: it may miss a late hint, and never calls one late that shows. The page's only call passes the rate (`mobile/app/author/build/questpage.tsx:131`).
+- **S2 closed.** `>=` to `>` with several hints now fails `questsaid.test.ts`.
+- **N2 closed.** `Time runs out before the hint after 1.` reads right; `docs/design/builder-words.md` has the new sentence and no old one is left.
+- **N3 closed in the code.** 60 at rate 200 now gives `1s`. No test holds it: `Math.ceil` back to `Math.round` (`questsaid.ts:143`) stays green, as 90 at rate 20 is 5 either way. **N6 (nit)**: one case, 60 at rate 200, would.
+- **N4 closed.** The PR body now says the `Walkthrough` gives game time alone. Its wording there still has no test.
+- N1 and N5 are left as they are, by the author's choice.
+
+Evidence: 29 tests pass and the app type-checks. Eight breaks planted one at a time and restored: seven caught (the boundary, either stage without its limit, the page's goal without the rate, `/ 60` dropped, `ceil` to `floor`, the last late hint named for the first); the one that survives is N6.
+
+Not checked: the page in a browser, the full gate, the outcome of CI at this commit.
+
+Verdict: **APPROVE WITH NOTES**
