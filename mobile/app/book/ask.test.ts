@@ -18,7 +18,7 @@ const topic = (key: string) => ({
 function smith() {
   const b = book(bundle as never);
   b.go('north');
-  b.tap('the smith'); // third in the room's sentence, so lower case
+  b.tap('smith');
   return b;
 }
 const asks = (b: ReturnType<typeof book>) => b.labels().filter((l) => l.startsWith(LABEL.askAbout));
@@ -79,7 +79,7 @@ test('the guard turned hostile by smugglers offers no Ask about card, only the f
   const b = smith();
   b.tap(`${LABEL.askAbout} The mill`);
   b.tap(LABEL.leave);
-  b.tap('The guard');
+  b.tap('guard');
   const refusal = 'The guard will have nothing to do with you.';
   assert.ok(!b.text().includes(refusal));
   b.tap(`${LABEL.askAbout} The smugglers`);

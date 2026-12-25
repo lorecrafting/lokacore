@@ -524,7 +524,8 @@
        "word"
       ]
      }
-    ]
+    ],
+    "room_line": "npc.hob.room"
    },
    {
     "id": "3dad0219-52f4-8518-ba70-74e427893bdd",
@@ -549,7 +550,8 @@
       },
       "input": []
      }
-    ]
+    ],
+    "room_line": "item.loaf.room"
    },
    {
     "id": "b0a6cc25-cd7d-89cb-b53c-e76053d751a9",
@@ -586,7 +588,8 @@
      "capacity": 4,
      "unit_label": "liquid.units",
      "label": "liquid.water"
-    }
+    },
+    "room_line": "item.waterskin.room"
    }
   ],
   "inventory": [],

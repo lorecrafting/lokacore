@@ -7,7 +7,7 @@
   "room.den.title": "Den",
   "room.den.description": "A cramped den.",
   "npc.rat.short": "a rat",
-  "npc.rat.room": "A [[rat|rat]] scurries here.",
+  "npc.rat.room": "A [rat] scurries here.",
   "npc.rat.description": "A grey rat.",
   "item.player_corpse.short": "your corpse",
   "item.player_corpse.room": "A [player corpse] lies here.",
@@ -33,10 +33,10 @@
   "room.yard.title": "Yard",
   "room.yard.description": "A trampled yard.",
   "npc.brute.short": "a brute",
-  "npc.brute.room": "A [[brute|brute]] looms here.",
+  "npc.brute.room": "A [brute] looms here.",
   "npc.brute.description": "A huge, scarred brute.",
   "item.tail.short": "a rat tail",
-  "item.tail.room": "A rat [[tail|tail]] lies here.",
+  "item.tail.room": "A rat [tail] lies here.",
   "item.tail.description": "A long grey tail.",
   "death.penalty": "Something of what you learned is gone."
 }

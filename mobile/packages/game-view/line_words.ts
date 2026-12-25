@@ -117,3 +117,6 @@ export const fillSlots = (
       ? slot
       : word(bindings[k]).replace(/^./, (a) => (at === 0 ? a.toUpperCase() : a)),
   );
+
+/** A room line's `[words]`, the thing's own name, or `[words](target)`. */
+export const NAMED = /\[([^\]]*)\](?:\(([^)]*)\))?/g;

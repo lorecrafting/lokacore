@@ -490,7 +490,8 @@
        "reason": "not_owned"
       }
      }
-    ]
+    ],
+    "room_line": "npc.fence.room"
    }
   ],
   "inventory": [],

@@ -118,7 +118,7 @@ test("Skills' Cast on… lists a spell's targets; the pick turns to World with i
 test("opening a second foe's Cast a spell… closes the first", (t) => {
   const b = book(cartridge(0, true) as never);
   t.after(() => b.sql.close());
-  b.tap('two goblins, open');
+  b.tap('Two goblins, open');
   b.tap(/^Attack/);
   const options = () =>
     b.draw().filter((n) => n.props?.accessibilityLabel === 'Cast a spell on the goblin…');

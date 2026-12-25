@@ -596,6 +596,7 @@
       }
      }
     ],
+    "room_line": "npc.bess.room",
     "contents": [
      {
       "id": "17ebdbed-759e-8d08-9ef8-f9742608718a",
@@ -647,7 +648,8 @@
       },
       "input": []
      }
-    ]
+    ],
+    "room_line": "item.hall_roll.room"
    },
    {
     "id": "d24daef5-84db-8e1f-8947-a89fb421033a",
@@ -675,7 +677,8 @@
        "code": "too_heavy"
       }
      }
-    ]
+    ],
+    "room_line": "item.hall_strongbox.room"
    }
   ],
   "inventory": [],

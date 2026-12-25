@@ -1,4 +1,4 @@
-// size: allow 318, row 33 lists an NPC's lock-admitted holdings beside container contents; word bar S2; the Book hostile refusal (loka-x6t.33)
+// size: allow 323, row 33 lists an NPC's lock-admitted holdings beside container contents; word bar S2; the Book hostile refusal (loka-x6t.33); a line of its own (loka-a3juf)
 import { wordViews } from './spells.ts';
 import { knowledgeView } from './knowledge.ts';
 import { movementPlan, planned } from '../mechanics/movement/sequence.ts';
@@ -35,7 +35,7 @@ import { refusal, resolved } from '../commands/actions.ts';
 import { bodyOf, refString, type Entity, type Steps, type World } from '../runtime/decision.ts';
 import { barrierState, exitOf, opened } from '../mechanics/lookups.ts';
 import { choiceView } from '../mechanics/dialogue/shared.ts';
-import { describe, describeEntity } from '../mechanics/description_variant/rule.ts';
+import { describe, describeEntity, lineIn } from '../mechanics/description_variant/rule.ts';
 import * as movement from '../mechanics/movement/rule.ts';
 import { cueViews } from '../mechanics/senses.ts';
 import { holds } from '../mechanics/policy.ts';
@@ -140,6 +140,10 @@ function placeView(world: World, actor: CharacterId, here: EntityId | undefined,
   };
 }
 
+/** A line of its own `id` has in room `at`; a fighter does not wipe the bar. */
+const own = (world: World, actor: CharacterId, id: EntityId, at: EntityId, steps: Steps) =>
+  !engaged(world, id) && lineIn(world, actor, id, at, steps);
+
 // The entities directly in `holder` (room, body or slot holder), each with its short name, kind and
 // actions (`worn`, else by scope: room_contents, room_occupants or inventory); an item also with its
 // barrier's state and, unless worn, its contents (c1-locks); an NPC its slotted direct holdings as
@@ -177,6 +181,7 @@ function within(
             : [];
       return {
         ...viewOf(world, actor, id, e, worn ? worn(id) : actions.of(scope, id), steps),
+        ...(world.rooms[holder] && own(world, actor, id as EntityId, holder, steps)),
         ...(dressed.length > 0 && { worn: dressed }),
         ...(contents.length > 0 && { contents }),
       };

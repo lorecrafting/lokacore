@@ -11,7 +11,9 @@ import {
   accepted,
   bodyOf,
   has,
+  refString,
   rejected,
+  values,
   type Rule,
   type Steps,
   type World,
@@ -53,7 +55,12 @@ export const describe = (
     : (of.variants?.find((v) => holds(world, actor, v.when, { target, steps }))?.description ??
       of.description);
 
-/** An entity's `field` text as `actor` sees it: its variants (`name_variants` for `short`, an item's `room_line_variants`), the entity the target (toolbox row W6). */
+const VARIANTS = {
+  short: 'name_variants',
+  room_line: 'room_line_variants',
+  description: 'description_variants',
+} as const;
+/** An entity's `field` text as `actor` sees it: its variants (`name_variants` for `short`), the entity the target (toolbox row W6). */
 export const describeEntity = (
   world: World,
   actor: CharacterId,
@@ -62,20 +69,32 @@ export const describeEntity = (
   steps: Steps = { n: 0 },
 ): TextKey => {
   const e = world.entities[id];
-  const of = {
-    description: e[field],
-    // an NPC's room line has no variants: its mood is its name and description (owner, 2026-10-30)
-    variants:
-      field === 'short'
-        ? e.name_variants
-        : field === 'description'
-          ? e.description_variants
-          : e.kind === 'item'
-            ? e.room_line_variants
-            : undefined,
-  };
+  const of = { description: e[field], variants: e[VARIANTS[field]] };
   return describe(world, actor, of, steps, id);
 };
+
+/** The rooms the author puts entity `e` in: where a fresh world has it first, then an NPC's schedule's. */
+function placed(e: World['entities'][string]) {
+  if (e.kind === 'item') return e.location.in === 'room' ? [e.location.room] : [];
+  const cases = values(e.schedule_cases ?? {}).flat();
+  return [e.room, ...values(e.daily_schedule ?? {}), ...cases.map((c) => c.room)];
+}
+/**
+ * The line of its own entity `id` has in room `at`, as `actor` sees it (loka-a3juf): the first of its `room_line_variants` that
+ * holds, in a room its author puts it in; else its `room_line`, in the first of them, while its name is its plain one (a
+ * cowering goblin does not sharpen a knife). None elsewhere. A creature a spawn made has it wherever it roams; a thing made
+ * in play (a corpse, a harvest) has none.
+ */
+export function lineIn(world: World, actor: CharacterId, id: EntityId, at: EntityId, steps: Steps) {
+  const e = world.entities[id];
+  const made = !!world.state.created?.[id];
+  const rooms = made ? [at] : placed(e).map((r) => world.roomIds[refString(r)]);
+  if (!rooms.includes(at) || (made && e.kind === 'item')) return {};
+  const room_line = describeEntity(world, actor, id, 'room_line', steps);
+  const plain = () =>
+    rooms[0] === at && describeEntity(world, actor, id, 'short', steps) === e.short;
+  return room_line !== e.room_line || plain() ? { room_line } : {};
+}
 
 /** Toolbox rows W15 and FD9: the player's displayed name (world.identity), its body the target;
  * undefined without world.identity. */

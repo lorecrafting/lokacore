@@ -1,6 +1,7 @@
 // Which text key a line the Book draws is (field.tsx's seam): its bound words, else its source words.
 import type { ReactNode } from 'react';
 import { plain } from '../../book/model.ts';
+import { NAMED } from '../../../packages/game-view/line_words.ts';
 import { drawnWords } from '../prose_rules.ts';
 
 type Bound = { seen: Map<string, string>; said: Map<string, string> }; // panel.tsx's, as Hooks has them
@@ -14,14 +15,17 @@ export const flat = (c: ReactNode): string =>
         ? flat((c.props as { children?: ReactNode }).children)
         : '';
 export const LABEL = /^dialogue\.\w+\.choices\.\w+\.label$/; // drawn inside its card, which plays
-export const EDITS =
+const EDITS =
   /\.description$|^dialogue\.\w+\.(prompt|choices\.\w+\.label)$|^scene\.\w+\.steps\.\d+\.text$/;
+/** The keys the page itself said a line draws (a room line, whose key may have any name). */
+export const owned = new Set<string>();
+export const edits = (key: string) => EDITS.test(key) || owned.has(key);
 /** The key a line draws whole (a description, a dialogue's prompt or a choice's label): its bound
  * words, else its source with links as words; or one paragraph of them, when their first, whose place the field
  * takes, is theirs alone too. */
 export function keyOf(h: Bound, shown: string) {
   const [key, ...more] = claims(h, shown);
-  if (!key || more.length || !EDITS.test(key)) return undefined;
+  if (!key || more.length || !edits(key)) return undefined;
   const whole = [...h.seen].find(([w, k]) => k === key && partOf(w, shown) > 0)?.[0];
   return whole && claims(h, parted(whole)[0]!).length > 1 ? undefined : key;
 }
@@ -44,10 +48,13 @@ export function partOf(words: string, shown: string) {
 }
 export function keysOf(h: Bound, shown: string) {
   const w = drawnWords(h.seen, shown);
-  return w
-    ? [h.seen.get(w)!]
-    : [...h.said].filter(([, s]) => s && plain(s).trim() === shown.trim()).map(([k]) => k); // a key with no words is undefined
+  if (w) return [h.seen.get(w)!];
+  const here = [...h.seen].filter(([s, k]) => k && drawn(s).includes(shown.trim()));
+  if (here.length) return [...new Set(here.map(([, k]) => k))]; // this page's own, before another room's in the same words
+  return [...h.said].filter(([, s]) => s && drawn(s).includes(shown.trim())).map(([k]) => k); // a key with no words is undefined
 }
+/** How the Book draws `words`: its links as words, a room line's bracketed name too. */
+const drawn = (words: string) => [plain(words), words.replace(NAMED, '$1')].map((w) => w.trim());
 
 const NAME = /^(npc|item)\.\w+\.name$/;
 /** The one person's or item's name in these words: the key the page bound them to (a new `~`'s

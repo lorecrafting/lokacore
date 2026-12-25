@@ -383,6 +383,7 @@
     "kind": "npc",
     "actions": [],
     "band": "ready",
+    "room_line": "npc.wat.room",
     "contents": [
      {
       "id": "493b440f-e305-8b5b-b4d1-300ba594a9fc",
@@ -408,7 +409,8 @@
     },
     "description": "item.hut_loaf.description",
     "kind": "item",
-    "actions": []
+    "actions": [],
+    "room_line": "item.hut_loaf.room"
    },
    {
     "id": "c05ae6b4-6a5c-8cc0-a18c-1cd559a2812d",
@@ -432,7 +434,8 @@
      "capacity": 4,
      "unit_label": "liquid.units",
      "label": "liquid.water"
-    }
+    },
+    "room_line": "item.trough_skin.room"
    }
   ],
   "inventory": [],

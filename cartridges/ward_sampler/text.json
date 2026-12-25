@@ -24,7 +24,7 @@
   "room.den.title": "Den",
   "room.den.description": "A low den that smells of wet stone.",
   "npc.troll.short": "a troll",
-  "npc.troll.room": "A [[troll|troll]] squats here.",
+  "npc.troll.room": "A [troll] squats here.",
   "npc.troll.description": "A hulking troll with stony hide.",
   "condition.warded": "warded",
   "narration.warded.applied": "A ward settles on your skin.",

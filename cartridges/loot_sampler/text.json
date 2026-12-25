@@ -4,7 +4,7 @@
   "room.pit.title": "Pit",
   "room.pit.description": "A shallow pit.",
   "npc.rat.short": "a rat",
-  "npc.rat.room": "A [[rat|rat]] scurries here.",
+  "npc.rat.room": "A [rat] scurries here.",
   "npc.rat.description": "A grey rat.",
   "item.player_corpse.short": "your corpse",
   "item.player_corpse.room": "A [player corpse] lies here.",

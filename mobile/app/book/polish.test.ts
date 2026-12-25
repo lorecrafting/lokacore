@@ -264,7 +264,7 @@ test('a postcommit narration read fault preserves the saved result and clears re
   );
   assert.equal(h.p.screen().fault, undefined);
   assert.deepEqual(h.p.screen().log, ['You arrive from the south.']);
-  h.tap('A brass lantern');
+  h.tap('brass lantern');
   h.tap('Take a brass lantern');
   assert.deepEqual(h.p.screen().log, ['You arrive from the south.', 'You take a brass lantern.']);
   h.sql.close();
@@ -340,7 +340,7 @@ test('NPC history has distinct journal events and one confirmed Leave in the foo
   assert.equal(h.text().includes(NOTE), false);
   h.tap('Back to World');
   h.go('north');
-  h.tap('A brass lantern');
+  h.tap('brass lantern');
   const drawnTake = h.draw().find((n) => n.props.accessibilityLabel === 'Take a brass lantern');
   h.clock.wall += 250;
   h.clock.mono += 250;

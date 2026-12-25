@@ -8,6 +8,7 @@ import { go, onPage, unsaved, type Hooks } from './field.tsx';
 import { ownCaption } from './captions.ts';
 import { aim, aimAt, id, unaim, type At, type Step } from './formwrite.ts';
 import { onward, pathOf, sheetOf, type Todo } from './onward.tsx';
+import { needed } from './given.ts';
 import { caption } from './order.ts';
 import { discard, putBack } from './linedraft.ts';
 import { fileName, lineName, stem } from './refs.ts';
@@ -42,7 +43,7 @@ const LINE = { ...LINK, paddingLeft: space.md + space.page };
 export function checked(heard: Message & Said, api: Api, close: () => void, redraw: () => void) {
   const files = todo(heard, api, redraw) ?? [];
   // an unwritten line this page does not draw is its file's row below, once /todo lists it: not a second one here
-  const rows = checks(heard, thing, lineOf).filter(
+  const rows = checks(needed(heard), thing, lineOf).filter(
     (c) => !c.unwritten || !files.length || onPage(c.key!),
   );
   const typed = unsaved().map((l) => typedRow(l, close, redraw));

@@ -215,23 +215,21 @@ test("a long sheet's last control can be scrolled to and pressed", LONG, async (
 
 // Breaks (loka-hcnlh.184.4): a person's own page opening at its top with the part pressed below the fold, at a
 // first opening or a second (its files read already), or the page behind it scrolled with it; or a name
-// written there still the old one in the field open on the page, as words alone bring no reload.
+// written there still the old one at the head of the page, as words alone bring no reload.
 test(
   'a part pressed on the page is in view on its own page; both show a name written',
   LONG,
   async () => {
     const p = await book(390);
     await p.setViewportSize({ width: 390, height: 560 }); // the part is under its foot
-    await p.getByRole('button', { name: 'Edit who is here' }).click();
+    await p.getByRole('button', { name: 'Hob, open' }).click(); // the game's own page of him, his parts at its end
     const place = { name: 'Variants: 1' };
-    const line = p.getByTestId('loka-open').getByRole('button', place);
+    const line = p.getByTestId('loka-here').getByRole('button', place);
     const name = 'Hob, the innkeeper';
     const says = (k: string) => file('text.json')['npc.hob.short'] === k;
     for (let i = 0; i < 2; i++) {
       await line.scrollIntoViewIfNeeded();
       const was = await line.boundingBox();
-      const next = await p.getByRole('button', { name: 'Edit the items here' }).boundingBox();
-      assert.ok(was!.y < next!.y, 'he stands open under his own line, over the next');
       await line.click();
       const part = sheet(p).getByRole('button', place);
       await part.waitFor();
@@ -249,10 +247,10 @@ test(
       await field.blur();
     });
     await until(() => says('Hob the host'), 'the words in text.json');
-    await p.waitForFunction(
-      () =>
-        document.querySelector<HTMLInputElement>('[data-testid=loka-open] input')?.value ===
-        'Hob the host',
+    await p.waitForFunction(() =>
+      document
+        .querySelector('[data-testid=loka-book] [role=heading]')
+        ?.textContent?.includes('Hob the host'),
     );
     await undo(p).click();
     await until(() => says(name), 'Undo');

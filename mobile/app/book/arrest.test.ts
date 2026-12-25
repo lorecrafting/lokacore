@@ -18,7 +18,7 @@ for (const failed of [false, true])
     const b = book(trial);
     b.go('east'); // the footer opens the shut cell door
     assert.ok(b.text().includes('You open the barred cell door.'), JSON.stringify(b.text())); // a square line to lose
-    for (const c of ['the crier, open', /^Talk/, 'Confess to the theft']) b.tap(c);
+    for (const c of ['crier, open', /^Talk/, 'Confess to the theft']) b.tap(c);
     b.tap(LABEL.leaveConversation);
     b.tap(LABEL.leave);
     if (failed) b.failNarration();

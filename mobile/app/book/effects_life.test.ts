@@ -329,6 +329,14 @@ test('someone leaving fades without a link, then the paragraph closes up', (t) =
   assert.match(text(fading), /bo/, 'still in the sentence');
   t.mock.timers.tick(motion.fade.duration);
   assert.doesNotMatch(text(draw(left)), /bo/);
+  // one who stands on a line of their own (loka-a3juf) goes the same way, and comes back drying in
+  const cy = { ...npc('cy'), room_line: '[Cy] hums.' };
+  const with3 = { ...left, entities: [...left.entities, cy] } as GameView;
+  g.timings.length = 0;
+  assert.deepEqual(links(draw(with3)).sort(), ['Ann, open', 'Cy, open']);
+  assert.deepEqual(g.timings, [motion.dry.duration]);
+  const going = draw(left);
+  assert.deepEqual([links(going), /hums/.test(text(going))], [['Ann, open'], true]);
 });
 
 // Breaks: the close timer keyed on a count: one back, another gone cuts the new leaver's fade short.

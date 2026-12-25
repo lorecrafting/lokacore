@@ -673,7 +673,8 @@
        "available": true
       }
      }
-    ]
+    ],
+    "room_line": "npc.farmer.room"
    },
    {
     "id": "66998c23-25e1-8de8-8284-f78446a85745",
@@ -697,7 +698,8 @@
       },
       "input": []
      }
-    ]
+    ],
+    "room_line": "item.dead_rat.room"
    },
    {
     "id": "a6579cfe-0b81-8c71-af34-20947857b1f0",
@@ -721,7 +723,8 @@
       },
       "input": []
      }
-    ]
+    ],
+    "room_line": "item.holding_apple.room"
    },
    {
     "id": "84596f20-3ba6-865a-b243-8ccbae9fc4fb",
@@ -748,7 +751,8 @@
        "code": "permission_denied"
       }
      }
-    ]
+    ],
+    "room_line": "item.plot.room"
    },
    {
     "id": "4aca6f3f-73f0-8539-943c-7303d8236a8c",
@@ -788,7 +792,8 @@
        "code": "too_heavy"
       }
      }
-    ]
+    ],
+    "room_line": "item.sack.room"
    },
    {
     "id": "80dd2a25-dfa2-8e54-8b4b-c52d42f8e572",
@@ -824,7 +829,8 @@
      "capacity": 4,
      "unit_label": "liquid.units",
      "label": "liquid.water"
-    }
+    },
+    "room_line": "item.watering_can.room"
    }
   ],
   "inventory": [

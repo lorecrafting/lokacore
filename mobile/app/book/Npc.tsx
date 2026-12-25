@@ -2,7 +2,7 @@
 // The NPC page: conversation, choices, skills, shop and services, Look, with the existing book controls.
 import { useEffect, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { Text } from './Text.tsx';
+import { Text, underThing } from './Text.tsx';
 import type { GameView } from '../../packages/game-view/session.ts';
 import { absent, cap, plain, why, type group, type Page as Route } from './model.ts';
 import { cardKey, type Button, type DetailLine, type presenter } from './presenter.ts';
@@ -182,6 +182,7 @@ export function NpcPage(p: NpcProps) {
           <ActionCard label={LABEL.lookPerson} onPress={p.look} />
         </Cards>
       )}
+      {!talk && p.npc && underThing(p.npc.id)}
     </Page>
   );
 }

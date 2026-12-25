@@ -9,8 +9,8 @@ type Around = Pick<typeof authorSeam, 'ways' | 'beside' | 'under' | 'still' | 't
 export const install = (around: Around = {}, hooks?: Hooks) => {
   if (hooks) attach(hooks);
   Object.assign(authorSeam, around);
-  authorSeam.line = (p) => {
+  authorSeam.line = (p, key) => {
     g.loka_author_seam_lines = (g.loka_author_seam_lines ?? 0) + 1;
-    return line(p);
+    return line(p, key);
   };
 };

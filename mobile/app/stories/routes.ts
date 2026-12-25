@@ -36,7 +36,7 @@ const errand = [
 // The letter taken from the green and carried north and east to Wat's hut.
 const hut = [
   ...errand,
-  'sealed letter, open',
+  'letter, open',
   'Take a sealed letter',
   go('north', 'north', 'north', 'east'),
   'Wat, open',

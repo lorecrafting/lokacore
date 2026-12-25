@@ -226,8 +226,8 @@ An item: something the player can pick up, carry, wear or open. It has names and
 | name | [TextKey](source-kinds.gen.md#textkey) | yes | The words for its short description. |
 | name_variants | [NameVariants](source-kinds.gen.md#namevariants) |  | Name variants; first match wins. |
 | readable | [ItemReadable](source-kinds.gen.md#itemreadable) |  | Lets the player read the item, and optionally learn a topic from it. |
-| room_line | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the line a room shows while it lies there. |
-| room_line_variants | [TextVariants](source-kinds.gen.md#textvariants) |  | Room line variants; first match wins. |
+| room_line | [TextKey](source-kinds.gen.md#textkey) | yes | The line of its own a room shows for it, where it starts. |
+| room_line_variants | [TextVariants](source-kinds.gen.md#textvariants) |  | Other lines of its own, where it starts; first match wins. |
 | slot | [SlotKey](source-kinds.gen.md#slotkey) |  | The slot it is worn in. |
 | tags | list of [Tag](source-kinds.gen.md#tag) |  | Its tags: words a condition can check for. |
 | vessel | [VesselSpec](source-kinds.gen.md#vesselspec) |  | Makes the item hold liquid: how much, and what is in it at the start. |
@@ -319,7 +319,8 @@ A character other than the player: its key, words, name, room line and descripti
 | resistances | [Resistances](source-kinds.gen.md#resistances) |  | How much less damage the NPC takes, in percent, from each kind of damage and from weapons of each material tag; negative means a weakness. |
 | resource_starts | map of [ResourceInt](source-kinds.gen.md#resourceint) |  | Starting value of each named resource. |
 | room | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The room a fresh world puts it in. |
-| room_line | [TextKey](source-kinds.gen.md#textkey) | yes | The words for the line a room shows. |
+| room_line | [TextKey](source-kinds.gen.md#textkey) | yes | The line of its own a room shows for it, where it starts. |
+| room_line_variants | [TextVariants](source-kinds.gen.md#textvariants) |  | Other lines of its own, there and in the rooms of its schedule; first match wins. |
 | services | list of [DefinitionRef](source-kinds.gen.md#definitionref) |  | Services this NPC offers. |
 | shop | [Shop](source-kinds.gen.md#shop) |  | Makes the NPC a shopkeeper: the items offered, their prices and the lines told on buying and selling. |
 | spawn_template | `true` |  | Not placed in a fresh world; used as a population template. |

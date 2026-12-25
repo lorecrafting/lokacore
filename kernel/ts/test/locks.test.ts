@@ -196,6 +196,7 @@ test('the GameView shows a lid, the verbs step accepts on it and what is in reac
     id: BOX,
     name: 'item.sewing_box.short',
     description: 'item.sewing_box.description',
+    room_line: 'item.sewing_box.room',
     kind: 'item',
     state: 'closed',
     actions: [verb('open'), verb('take')],
@@ -204,6 +205,7 @@ test('the GameView shows a lid, the verbs step accepts on it and what is in reac
     id: MAUD,
     name: 'npc.maud.short',
     description: 'npc.maud.description',
+    room_line: 'npc.maud.room',
     kind: 'npc',
     actions: [],
   });
@@ -212,6 +214,7 @@ test('the GameView shows a lid, the verbs step accepts on it and what is in reac
     id: BOX,
     name: 'item.sewing_box.short',
     description: 'item.sewing_box.description',
+    room_line: 'item.sewing_box.room',
     kind: 'item',
     state: 'open',
     actions: [verb('close'), verb('take')],

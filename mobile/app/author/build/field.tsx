@@ -1,4 +1,4 @@
-// size: allow 406, a paragraph's field, the walk's lines, the double-click's field and the draft a line keeps share the field's module state
+// size: allow 407, a paragraph's field, the walk's lines, the double-click's field and the draft a line keeps share the field's module state
 // Build's in-place field (docs/system/book-ui.md#author-mode; slice 1.3 of
 // docs/rnd/in-game-builder-mode-2026-11-19.md §7): in Build a tap on a description's plain words
 // opens a field on that line, through the Book seam; outside Build a double-click does (page.ts). A
@@ -6,14 +6,14 @@
 // module (author/seam.test.ts looks for its `Unwritten: ` hint).
 import { type ComponentProps, type ReactNode } from 'react';
 import { Text, TextInput } from 'react-native';
-import { plain } from '../../book/model.ts';
 import { ungapped } from '../../book/Text.tsx';
 import { type } from '../../book/tokens.ts';
+import { NAMED } from '../../../packages/game-view/line_words.ts';
 import type { api } from './page.ts';
 import { asSaved, noFieldNote, paragraphed, saving, unwritten, PEN } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { BESIDE, BLANK, CAPTION, CHOICE, FIELD, MARKED, NOTE, WORDS, GROWS } from './fieldstyle.ts';
-import { EDITS, flat, keyOf, keysOf, LABEL, nameKey, partOf } from './linekey.ts';
+import { edits, flat, keyOf, owned, keysOf, LABEL, nameKey, partOf } from './linekey.ts';
 import { dropLine, keepLine, keptLine, left } from './linedraft.ts';
 import { lineOf, PAGE, pressed, rows, withLine } from './pagelines.tsx';
 import { strip } from './source.ts';
@@ -65,14 +65,15 @@ function blankName(p: Props): Props {
 const OPEN = 'Unwritten name, open'; // as every Book link is named: it opens the thing
 /** The seam's line: Build off or no key leaves it as drawn (but for a double-clicked line's field);
  * a link keeps its own press, an unwritten one drawn blank with its caption, Build off too (F5.1). */
-export function line(p: Props): Props {
+export function line(p: Props, own?: string): Props {
+  if (own) owned.add(own);
   const h = hooks;
   if (!h) return p;
   if (!h.on()) {
     const shown = flat(p.children);
     if (p.onPress && unwritten(shown)) return blankName(p);
     if (field?.shown === shown) return { ...p, children: [p.children, under(field.note!)] };
-    const key = keyOf(h, shown);
+    const key = own ?? keyOf(h, shown);
     if (!key) return p;
     // only the open field draws; every other line is just counted (page.ts's `~ here`)
     if (LABEL.test(key) && key !== field?.key) return p; // off Build a label is neither walked nor counted
@@ -98,7 +99,7 @@ export function line(p: Props): Props {
     if (pen || blank)
       return { ...p, ...counted, children: [blank ? hint('name') : p.children, pen] };
   }
-  const key = keyOf(h, shown);
+  const key = own ?? keyOf(h, shown);
   return key ? editable(h, p, key, shown, blank) : p;
 }
 /** The room line `r` as a line of the page, edited in place (here.tsx). */
@@ -106,7 +107,8 @@ export function ownLine(r: { key: string; words: string }, style: object) {
   const h = hooks;
   if (!h) return null;
   h.said.set(r.key, r.words); // edit's words
-  const shown = plain(r.words);
+  owned.add(r.key);
+  const shown = r.words.replace(NAMED, '$1'); // as the page draws it
   const own = editable(h, { style, children: shown }, r.key, shown, unwritten(r.words));
   return (
     <Text key={`room ${r.key}`} {...own}>
@@ -117,7 +119,7 @@ export function ownLine(r: { key: string; words: string }, style: object) {
 /** Line `p` that draws key `key` whole: its field when open, else a press that opens it. A choice's
  * label is inside its card, which plays: the label takes no press, its words icon opens the field. */
 function editable(h: Hooks, p: Props, key: string, shown: string, blank: boolean): Props {
-  const name = key.slice(key.lastIndexOf('.') + 1);
+  const name = owned.has(key) ? 'line' : key.slice(key.lastIndexOf('.') + 1);
   const label = LABEL.test(key);
   const many = PAGE.test(key) && shown.includes('\n'); // each line its own press (pagelines.tsx)
   const part = partOf(h.said.get(key) ?? '', shown); // open, all the words stand in the first one's place
@@ -261,14 +263,18 @@ export function opens(shown: string, i = 0) {
   if (key) void edit(h, key, i);
   return !!key;
 }
-/** Whether this page draws `key` as a field, as keyOf draws. */
+/** Whether this page draws `key` as a field, as keyOf draws; a room line's words are read to see that they are blank, so it
+ * is on the page only where its box is. */
 export const onPage = (key: string) =>
-  EDITS.test(key) && !!hooks && [...hooks.seen.values()].includes(key);
+  edits(key) &&
+  !!hooks &&
+  [...hooks.seen.values()].includes(key) &&
+  (!owned.has(key) || [...boxes.values()].some((b) => b.key === key));
 /** A Checks row's line (a many-line page's line `i`): its field, else (false) the source in the
  * editor, `refused` told why not. No page binds a room line: Build draws it, under its sentence. */
 export function go(key: string, refused: (note: string) => void = () => {}, i = 0) {
   const h = hooks!; // install attaches it before Build can open the Checks sheet
-  const shut = h.reveal?.(key);
+  const shut = onPage(key) ? undefined : h.reveal?.(key);
   if (shut !== undefined) h.said.set(key, shut);
   const here = shut !== undefined || onPage(key);
   if (here) void edit(h, key, i);

@@ -13,9 +13,9 @@
   "barrier.wooden_door.short": "the wooden door",
   "barrier.iron_door.short": "the iron door",
   "item.stick.short": "a stick",
-  "item.stick.room": "A [[stick|stick]] lies here.",
+  "item.stick.room": "A [stick] lies here.",
   "item.stick.description": "A dry stick.",
   "item.rod.short": "an iron rod",
-  "item.rod.room": "An iron [[rod|rod]] lies here.",
+  "item.rod.room": "An iron [rod] lies here.",
   "item.rod.description": "A cold iron rod."
 }

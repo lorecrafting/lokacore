@@ -550,6 +550,7 @@
       }
      }
     ],
+    "room_line": "npc.nell.room",
     "contents": [
      {
       "id": "ab0ecc27-da55-8e79-a207-6e4cb55436c9",
@@ -615,7 +616,8 @@
        "word"
       ]
      }
-    ]
+    ],
+    "room_line": "npc.reeve.room"
    },
    {
     "id": "30c00822-6fb5-833d-a05e-7787134bea59",
@@ -639,7 +641,8 @@
       },
       "input": []
      }
-    ]
+    ],
+    "room_line": "item.apple.room"
    },
    {
     "id": "493b440f-e305-8b5b-b4d1-300ba594a9fc",
@@ -663,7 +666,8 @@
       },
       "input": []
      }
-    ]
+    ],
+    "room_line": "item.letter.room"
    }
   ],
   "inventory": [],

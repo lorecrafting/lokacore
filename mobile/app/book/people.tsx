@@ -1,8 +1,9 @@
 // The room's people and items as sentences, and who just came or is going (book-ui.md, Page life).
 import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
 import { besideList, Text, underList } from './Text.tsx';
 import type { GameView } from '../../packages/game-view/session.ts';
-import { victimWords } from '../../packages/game-view/line_words.ts';
+import { NAMED, victimWords } from '../../packages/game-view/line_words.ts';
 import { COUNT } from './labels.ts';
 import { InkText } from './fade.ts';
 import { cap } from './model.ts';
@@ -13,6 +14,7 @@ import { motion } from './tokens.ts';
 import { subject } from './words.ts';
 
 type Person = GameView['entities'][number];
+type Links = ReadonlyMap<string, () => void>; // a linked fixture's press, by link target
 const has = (group: Person[], id: string) => group.some((e) => e.id === id);
 
 // ponytail: a plural link goes by its first member's id; one of several leaving fades or not by that.
@@ -55,12 +57,48 @@ function usePeople(view: GameView) {
   return { group, came: s.came, going: new Set(s.going.map((e) => e.id)) };
 }
 
+/** The words of `e`'s own line (loka-a3juf), when its author wrote one and nothing else here is of its kind or shares
+ * its line: three wolves are counted, not told one by one. */
+// (a blank one, `~` and the builder's marks, is none)
+function ownLine(e: Person, all: readonly Person[], text: (key: string) => string) {
+  const kind = (o: Person) => o.words?.plural && text(o.words.plural);
+  const line = (o: Person) => o.room_line && text(o.room_line).trim();
+  const words = line(e);
+  const twin = (o: Person) => o !== e && (line(o) === words || (kind(e) && kind(o) === kind(e)));
+  const alone = !all.some(twin);
+  return words && !/^~[\u200b\u200c]*$/.test(words) && alone ? words : undefined;
+}
+// A line's `[words]` are the thing's own name, `[words](target)` a fixture's where the room has it, else its own too; a line
+// with neither is pressed whole. A line that is going takes no press.
+function OwnLine(p: {
+  words: string;
+  lineKey?: string;
+  open: () => void;
+  links?: Links;
+  gone?: boolean;
+  fresh?: boolean;
+}) {
+  const [c, t] = [usePalette(), useType()];
+  const parts = p.words.split(NAMED); // words, name, target, words, …
+  const link = (w: string, i: number) => nameLink(w, p.links?.get(parts[i + 1] ?? '') ?? p.open, i);
+  const said =
+    parts.length < 2 && !p.gone
+      ? link(p.words, 0)
+      : parts.map((w, i) => (i % 3 === 1 && !p.gone ? link(w, i) : i % 3 < 2 && w));
+  return (
+    <Text style={prose(c, t)} lineKey={p.lineKey}>
+      {p.gone ? <Going>{said}</Going> : <Stayed fresh={p.fresh}>{said}</Stayed>}
+    </Text>
+  );
+}
+
 /**
  * The room's people, then items; no headings, an empty group omitted (book-ui.md, Room page
  * anatomy).
  * - Use: RoomPage only.
  * - Rules: an arrival dries in; a leaver fades over `motion.fade`, taking no touch, then closes.
- *   Each group is one sentence, "Aldous, Bess, the carpenter, chandler, and cook are here."
+ *   Whoever has a line of their own stands on it, "Hob wipes the bar.", their name the link, one line each with
+ *   no space between; the rest of the group follow as one sentence, "Aldous, Bess, the carpenter, chandler, and cook are here."
  *   ("A and B are here.", "A crow is here.", "Two crows are here."): serial comma, the first word
  *   capitalised, each name its own link named "<name>, open"; articles, commas and "and" are plain
  *   text. A name with words shows its bare name; an article is shared by a run of different names
@@ -71,16 +109,27 @@ export function Here(p: {
   view: GameView;
   text: (key: string) => string;
   open: (id: string) => void;
+  links?: Links;
 }) {
   const npcs = usePeople(p.view);
   const items = p.view.entities.filter((e) => e.kind !== 'npc');
-  const said = (key: string, g: Pick<Group, 'group' | 'came' | 'going'>) =>
-    g.group.length > 0 && (
-      <Fragment key={key}>
-        <Present {...g} text={p.text} open={p.open} />
-        {underList(g.group.map((e) => e.id))}
-      </Fragment>
+  const said = (key: string, g: Pick<Group, 'group' | 'came' | 'going'>) => {
+    const own = new Map(g.group.map((e) => [e, ownLine(e, g.group, p.text)] as const));
+    const rest = g.group.filter((e) => !own.get(e));
+    if (!g.group.length) return null;
+    return (
+      <View key={key}>
+        {g.group.map((e) => {
+          const words = own.get(e);
+          const as = { gone: g.going?.has(e.id), fresh: g.came?.has(e.id), links: p.links };
+          const to = { words, lineKey: e.room_line, open: () => p.open(e.id) };
+          return words && <OwnLine key={e.id} {...as} {...to} words={words} />;
+        })}
+        {rest.length > 0 && <Present {...g} group={rest} text={p.text} open={p.open} />}
+        {rest.length > 0 && underList(rest.map((e) => e.id))}
+      </View>
     );
+  };
   return [said('npcs', npcs), said('items', { group: items })];
 }
 

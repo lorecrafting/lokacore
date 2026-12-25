@@ -227,7 +227,7 @@ export function RoomPage(p: {
       >
         <View style={{ gap: space.lg }}>
           {paragraphs(c, t, p.text(p.view.place.description.key), p.links)}
-          {!p.spirit && <Here view={p.view} text={p.text} open={p.open} />}
+          {!p.spirit && <Here view={p.view} text={p.text} open={p.open} links={p.links} />}
           {underList()}
         </View>
         {!!p.log.length && (

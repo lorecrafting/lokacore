@@ -1,3 +1,4 @@
+// size: allow 580, every case plays the one sampler game this file sets up
 // Build's ghost lines and See as (docs/rnd/in-game-builder-mode-2026-11-19.md §4.5, slice 2.5) on a real
 // game: the ghosts under the room's title, and See as leaving the save as it was. The ghosts' rules
 // themselves: kernel/ts/test/ghosts.test.ts.
@@ -39,15 +40,17 @@ Object.assign(globalThis, {
     if (path === '/__author/story')
       return { status: 200, json: async () => ({ map: [LANDING], files: FILES }) };
     sent.push(path.split('?')[0]);
-    const at = // the room line's source, found by its key and the words the Book drew
-      path === `/__author/line?key=npc.bram.room&words=${encodeURIComponent(BRAM_AT.words)}` &&
-      BRAM_AT;
+    const ask = new URLSearchParams(path.split('?')[1]); // Bram's line's source, found by its key and the words drawn
+    const drawn = [BRAM_AT.words, '~'].find((w) => w === ask.get('words'));
+    const at = ask.get('key') === 'npc.bram.room' && drawn && { ...BRAM_AT, words: drawn };
     return { status: 200, json: async () => at || null };
   },
 });
 const build = await import('./build/Build.tsx');
 const { RoomPage } = await import('../book/Body.tsx');
+const { go, opens } = await import('./build/field.tsx');
 const { known } = await import('./build/known.ts');
+const { opened } = await import('./build/one.ts');
 const { opened: folds } = await import('./build/formwrite.ts');
 const api = async (path: string): Promise<[number, any]> => {
   const r = await fetch(`/__author${path}`);
@@ -63,11 +66,11 @@ const mira = {
   key: 'mira',
   keywords: ['mira'],
   name: 'npc.mira.short',
-  room_line: 'npc.mira.room',
+  room_line: 'npc.mira.doing',
 };
 delete mira.daily_schedule;
 c.npcs['ferry_sampler@0.0.1:npc/mira'] = mira;
-Object.assign(c.text, { 'npc.mira.short': 'Mira', 'npc.mira.room': '[Mira] mends a net.' });
+Object.assign(c.text, { 'npc.mira.short': 'Mira', 'npc.mira.doing': '[Mira] mends a net.' });
 c.facts['ferry_sampler@0.0.1:fact/saw_shade'] = {
   key: 'saw_shade',
   meaning: 'Whether the shade was found.',
@@ -98,7 +101,7 @@ const CANON = {
     'ferry_sampler@0.0.1:npc/mira': {
       key: 'mira',
       name: 'npc.mira.short',
-      room_line: 'npc.mira.room',
+      room_line: 'npc.mira.doing',
       room: LANDING_AT,
     },
     'ferry_sampler@0.0.1:npc/shade': {
@@ -116,7 +119,9 @@ const CANON = {
       location: { in: 'room', room: LANDING_AT },
     },
   },
-  dialogues: { 'ferry_sampler@0.0.1:dialogue/bram': { key: 'bram', npc: ref('npc', 'bram') } },
+  dialogues: {
+    'ferry_sampler@0.0.1:dialogue/bram': { key: 'bram', npc: ref('npc', 'bram'), choices: {} },
+  },
   scripted_actions: {
     'ferry_sampler@0.0.1:action/lantern': {
       key: 'lantern',
@@ -150,7 +155,7 @@ await tick(); // the map
 function page() {
   const text = (asked: string) => {
     const key = build.drawn(asked);
-    const words = game.text(key) ?? key;
+    const words = overlay[key] ?? game.text(key) ?? key;
     const shown = tagged(key, words);
     bind(seen, shown, key);
     said.set(key, words);
@@ -339,49 +344,122 @@ test('two or more people not here are one line, which opens to each', () => {
   ]);
 });
 
-// Breaks (F5.3): what a room says of its people and items drawn before their sentence's pencil is pressed, or never; one
-// of them left out or out of the sentence's order; drawn out of Build (the player's Book never draws one); an unwritten
-// one, or one partly written, drawing its `~`; or a press on one not opening its field there, under its own words.
-test("a sentence's pencil opens what the room says of each thing in it, written in place", async () => {
+// Breaks (loka-a3juf, the owner's words: each long line its own line, its name the link): a line of one's own not on the
+// page, or not to be written there with a pencil of its own; its bracket drawn; its name no link; or the sentence that
+// gathers the rest still naming them.
+test('whoever has a line of their own stands on it, written where it stands', async () => {
   const labels = () =>
     page()
       .map((n) => n.props?.accessibilityLabel)
       .filter(Boolean);
-  const lines = () => labels().filter((l) => /^\[|^Unwritten room/.test(l));
-  const words = (w: string) => page().some((n) => flat(n.props?.children).includes(w));
-  assert.deepEqual(lines(), []);
-  pressOn(/^Edit who is here/);
-  const said = ['[Bram] the ferryman is here., edit', '[Mira] mends a net., edit'];
-  assert.deepEqual(lines(), said);
-  const from = labels().indexOf('Edit who is here');
-  assert.ok(labels().indexOf('Mira, open') > from && labels().indexOf(said[0]!) > from);
-
-  overlay['npc.bram.room'] = '~';
-  const [blank, tilde] = [lines()[0], words('~')];
-  delete overlay['npc.bram.room'];
-  assert.deepEqual([blank, tilde], ['Unwritten room, edit', false]);
-  overlay['npc.bram.room'] = '[Bram] waits by ~ the rope.';
-  const [part, gap] = [lines()[0], words('~')];
-  delete overlay['npc.bram.room'];
-  assert.deepEqual(
-    [part, gap],
-    ['[Bram] waits by ~ the rope., edit', false],
-    'a gap for the word to come',
+  const all = labels();
+  assert.ok(
+    all.includes('Bram the ferryman is here., edit') && all.includes('Mira mends a net., edit'),
+    String(all),
   );
-
-  button('✎').props.onPress(); // Build off: the player's Book
-  const out = words(BRAM_AT.words); // the Book's own sentence carries no brackets
-  button('Build').props.onPress();
-  assert.equal(out, false, 'drawn out of Build');
-
-  pressOn(/^\[Bram\] the ferryman is here., edit/);
+  assert.ok(all.includes('Mira, open') && !all.includes('Edit who is here'), String(all));
+  pressOn(/^Bram the ferryman is here., edit/);
   await tick();
   const input = page().find((n) => n.type === 'TextInput');
   assert.equal(input.props.defaultValue, BRAM_AT.words);
+  input.props.onKeyPress({ nativeEvent: { key: 'Escape' } });
+  button('✎').props.onPress(); // Build off: the player's Book has the same lines
+  const out = page().map((n) => flat(n.props?.children));
+  button('Build').props.onPress();
+  assert.ok(out.includes('Mira mends a net.'), String(out));
+  sent.length = 0;
+});
+
+// Breaks (review of #959): a line losing its pencil once another line in the same words was drawn, in another room or here, or, off Build,
+// its double-click saying two lines read alike; a key of another shape (`npc.mira.doing`) with no pencil; or a Checks row of
+// a line the page shows opening the sentence of the shut ones, or one of a shut line opening nothing.
+test('a line is told by its key, not its words', async () => {
+  const twins = ['npc.bram_2.room', 'npc.mira_2.room'];
+  said.set(twins[0]!, BRAM_AT.words).set(twins[1]!, '[Mira] mends a net.'); // in a room seen before
+  const editable = page().map((n) => n.props?.accessibilityLabel);
+  assert.ok(editable.includes('Bram the ferryman is here., edit'), String(editable));
+  assert.ok(editable.includes('Mira mends a net., edit'), String(editable));
+  overlay['item.lantern.room'] = '[Mira] mends a net.'; // a thing here that reads as she does
+  const both = page().filter((n) => n.props?.accessibilityLabel === 'Mira mends a net., edit');
+  delete overlay['item.lantern.room'];
+  assert.equal(both.length, 2);
+  const typing = () => page().filter((n) => n.type === 'TextInput');
+  const shut = () => typing()[0].props.onKeyPress({ nativeEvent: { key: 'Escape' } });
+  const shows = () => {
+    const refs = page().flatMap((n) =>
+      [n.props?.ref ?? n.ref].filter((r) => typeof r === 'function'),
+    );
+    for (const r of refs) r({}); // the page is on screen
+    return () => refs.forEach((r) => r(null));
+  };
+  const gone = shows();
+  Object.assign(globalThis, { sessionStorage: localStorage }); // where what stands open is kept
+  assert.equal(go('npc.bram.room'), true);
+  await tick();
+  assert.equal(typing().length, 1);
+  const also = opened();
+  shut();
+  gone();
+  Object.assign(overlay, { 'npc.bram.room': '~', 'npc.mira.doing': '~' }); // blank: gathered, their lines shut
+  const hidden = shows();
+  go('npc.bram.room');
+  await tick();
+  assert.equal(typing().length, 1, 'their sentence opens for it');
+  shut();
+  hidden();
+  kept.delete('loka-build-way');
+  for (const key of ['npc.bram.room', 'npc.mira.doing']) delete overlay[key];
+  delete (globalThis as { sessionStorage?: unknown }).sessionStorage;
+  assert.equal(also, '', 'nothing else opened for it');
+  button('✎').props.onPress(); // Build off
+  page();
+  assert.equal(opens('Bram the ferryman is here.'), true);
+  await tick();
+  assert.equal(typing().length, 1);
+  shut();
+  button('Build').props.onPress();
+  for (const key of twins) said.delete(key);
+  sent.length = 0;
+});
+
+// Breaks (F5.3): what a room says of its people and items drawn before their sentence's pencil is pressed, or never; one
+// of them left out or out of the sentence's order; drawn out of Build (the player's Book never draws one); an unwritten
+// one, or one partly written, drawing its `~`; or a press on one not opening its field there, under its own words.
+test("a sentence's pencil opens what the room says of each thing in it, written in place", async () => {
+  // Bram and Mira with no line of their own, so the sentence gathers them; each is still written there
+  const own = { 'npc.bram.room': '~', 'npc.mira.doing': '~' };
+  Object.assign(overlay, own);
+  const labels = () =>
+    page()
+      .map((n) => n.props?.accessibilityLabel)
+      .filter(Boolean);
+  const lines = () => labels().filter((l) => /^\[|^Unwritten line/.test(l));
+  const words = (w: string) => page().some((n) => flat(n.props?.children).includes(w));
+  assert.deepEqual(lines(), []);
+  pressOn(/^Edit who is here/);
+  assert.deepEqual(
+    [lines(), words('~')],
+    [['Unwritten line, edit', 'Unwritten line, edit'], false],
+  );
+  const from = labels().indexOf('Edit who is here');
+  assert.ok(
+    labels().indexOf('Mira, open') > from && labels().indexOf('Unwritten line, edit') > from,
+  );
+
+  button('✎').props.onPress(); // Build off: the player's Book
+  const out = labels().some((l) => /Unwritten/.test(l));
+  button('Build').props.onPress();
+  assert.equal(out, false, 'drawn out of Build');
+
+  pressOn(/^Unwritten line, edit/);
+  await tick();
+  const input = page().find((n) => n.type === 'TextInput');
+  assert.equal(input.props.defaultValue, '');
   input.props.onKeyPress({ nativeEvent: { key: 'Escape' } }); // closed for the tests after
   assert.ok(!page().some((n) => n.type === 'TextInput'));
   pressOn(/^Edit who is here/);
   assert.deepEqual(lines(), []);
+  for (const key of Object.keys(own)) delete overlay[key];
   sent.length = 0; // See as's test asserts no /line was asked
 });
 
@@ -398,7 +476,7 @@ test('every line of the page that can be changed has one pencil', () => {
     );
   const title = game.text(game.view().view.place.title?.key ?? '') ?? 'Ferry Landing';
   const all = can().map((n) => n.props.accessibilityLabel);
-  assert.ok(all.includes(`${title}, edit`) && all.includes('Edit the items here'), String(all));
+  assert.ok(all.includes(`${title}, edit`) && all.includes('Mira mends a net., edit'), String(all));
   assert.equal(drawn().length, all.length, String(all));
   button('✎').props.onPress();
   const out = drawn().length;

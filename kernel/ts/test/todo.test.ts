@@ -40,6 +40,30 @@ test('placeholders by file with the words written; checkpoints and done files ar
   assert.deepEqual(await got.json(), rows);
 });
 
+test("a person's or thing's own line may stay unwritten: it is not listed", () => {
+  // Break (loka-a3juf): Checks asking for a line the room does without, inline or by its text key; or the same excuse
+  // covering a name or a description beside it, a name that
+  // shares the line's key, or a line with some of its words written.
+  const dir = mkdtempSync(join(tmpdir(), 'loka-todo-'));
+  mkdirSync(join(dir, 'areas'));
+  const blank = { prose: '~' };
+  const hob = { room_line: blank, room_line_variants: [{ description: blank }], name: blank };
+  const jar = { room_line: 'jar.line', description: 'jar.look' };
+  writeFileSync(join(dir, 'areas/inn.json'), JSON.stringify({ npcs: { hob }, items: { jar } }));
+  const cup = { room_line: 'cup.said', name: 'cup.said' };
+  const jug = { room_line: 'jug.line' };
+  writeFileSync(join(dir, 'areas/bar.json'), JSON.stringify({ items: { cup, jug } }));
+  const text = { 'jar.line': '~', 'jar.look': '~', 'cup.said': '~', 'jug.line': 'A [jug].\n~' };
+  writeFileSync(join(dir, 'text.json'), JSON.stringify(text));
+  assert.deepEqual(
+    todo(dir).map((r) => [r.file, r.placeholders]),
+    [
+      ['areas/inn.json', ['npcs.hob.name']],
+      ['text.json', ['jar.look', 'cup.said', 'jug.line']],
+    ],
+  );
+});
+
 test('a choice the scene card adds is listed before its words are written, its key and `once:` no words', () => {
   // Break: the card's ` #<key>` read as words, so Checks never names the choice (loka-hcnlh.187).
   const dir = mkdtempSync(join(tmpdir(), 'loka-todo-'));

@@ -98,6 +98,8 @@ const OWN: Record<string, Record<string, string>> = {
     description: 'Description',
     room: 'Room they start in',
     room_line: 'Line in the room',
+    room_line_variants: 'Other lines in the room',
+    'room_line_variants.description': 'Line',
     keywords: 'Words that name them',
     words: 'Name inside a sentence',
     'name_variants.description': 'Name',

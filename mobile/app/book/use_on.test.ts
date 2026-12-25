@@ -29,7 +29,7 @@ const held = (b: Book, item: string) => {
   b.tap(/^Inventory/);
   b.tap(new RegExp(item));
 };
-const here = (b: Book, thing: string) => b.tap(new RegExp(`^an? ${thing}, open$`, 'i'));
+const here = (b: Book, thing: string) => b.tap(new RegExp(`^${thing}, open$`, 'i'));
 const rows = (b: Book) =>
   b.labels().slice(b.labels().indexOf(LABEL.useAnItem) + 1, b.labels().indexOf(LABEL.leave));
 const id = (b: Book, name: string) =>

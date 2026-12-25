@@ -34,7 +34,7 @@ test('doors sampler hut door: no Close or Lock; the release unlocks, opens, then
   const sent: string[] = [];
   const invoke = b.game.invoke;
   b.game.invoke = (c) => (sent.push((c as { action_key: string }).action_key), invoke(c));
-  b.tap('A hut key, open');
+  b.tap('hut key, open');
   b.tap('Take a hut key');
   // The engine still offers Close, then Lock: press them as the Book would, outside any drawn control.
   for (const verb of ['close', 'lock']) {

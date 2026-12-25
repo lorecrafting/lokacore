@@ -1,10 +1,11 @@
-// size: allow 315, terminal parsing and authored text projection, including Where labels
+// size: allow 319, terminal parsing and authored text projection, including Where labels
 // Terminal words and room text (00 §4.10, 06 §20); action aliases live here until authored.
 import { gameView, type Cartridge, type World } from '../src/index.ts';
 import type { EntityId, LocatedNpc } from '../src/contracts.gen.ts';
 import { key } from '../src/foundation/compose.ts';
 import { COMPASS, refString } from '../src/runtime/decision.ts';
 import { exitOf } from '../src/mechanics/lookups.ts';
+import { blank } from '../src/mechanics/line.ts';
 import { describe, describeEntity } from '../src/mechanics/description_variant/rule.ts';
 import { sight } from '../src/mechanics/movement/rule.ts';
 import { normalize } from '../src/commands/target.ts';
@@ -139,9 +140,12 @@ export const pinned = (t: { key: string; participants?: Readonly<Record<string, 
 export function room(cartridge: Cartridge, world: World, brief = false): string {
   const view = gameView(world);
   const text = (key: string) => say(cartridge, key);
-  const lines = view.entities.map(
-    (e) => `${text(describeEntity(world, world.character, e.id, 'room_line'))}\n`,
-  );
+  const said = (id: EntityId, field: 'room_line' | 'short') =>
+    text(describeEntity(world, world.character, id, field));
+  const lines = view.entities.map(({ id }) => {
+    const [line, name] = [said(id, 'room_line'), said(id, 'short')];
+    return `${blank(line) && !blank(name) ? `${capital(name)} is here.` : line}\n`;
+  });
   const mark = (e: (typeof view.exits)[number]) => ('reason' in e && BARRED[e.reason.code]) || '';
   const exits = view.exits.map((e) => `${e.direction}${mark(e)}`).join(', ') || 'none';
   const long = brief ? '' : `${text(view.place.description.key)}\n`;

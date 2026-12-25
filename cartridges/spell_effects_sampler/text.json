@@ -22,7 +22,7 @@
   "room.crypt.title": "Crypt",
   "room.crypt.description": "A cold crypt, its walls lined with niches.",
   "npc.wight.short": "a wight",
-  "npc.wight.room": "A [[wight|wight]] lingers here.",
+  "npc.wight.room": "A [wight] lingers here.",
   "npc.wight.description": "A pale wight. Fire only half burns it.",
   "room.crypt.dark": "It is pitch dark. Something breathes nearby.",
   "item.orb.short": "a glass orb",

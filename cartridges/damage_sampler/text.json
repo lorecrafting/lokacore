@@ -22,7 +22,7 @@
   "room.crypt.title": "Crypt",
   "room.crypt.description": "A cold crypt.",
   "npc.wight.short": "a wight",
-  "npc.wight.room": "A [[wight|wight]] lingers here.",
+  "npc.wight.room": "A [wight] lingers here.",
   "npc.wight.description": "A pale wight. Fire barely touches it; silver burns it.",
   "item.iron_sword.short": "an iron sword",
   "item.iron_sword.room": "An [iron sword] lies here.",
