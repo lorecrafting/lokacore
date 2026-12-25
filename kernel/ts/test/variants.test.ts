@@ -154,7 +154,7 @@ test('an entity has its own line only where its author put it, and while it is s
   const cases = { 5: [{ room: at, when }] };
   for (const by of [{ daily_schedule: { 5: at } }, { daily_schedule: {}, schedule_cases: cases }]) {
     const him = { ...content.npcs![guard]!, room_line_variants, schedule_cases: undefined, ...by };
-    const there = wake({ ...content, npcs: { ...content.npcs, [guard]: him } } as never);
+    const there = wake({ ...content, npcs: { ...content.npcs, [guard]: him } } as Cartridge);
     assert.equal(
       line(both(there, guard, yard), guard),
       'npc.guard.short_asleep',
