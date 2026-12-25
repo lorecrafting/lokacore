@@ -1,5 +1,5 @@
-// What a spell's, a skill's and a status's own page (abilitypage.tsx) says of the rest of the game: what teaches it, what gives
-// or cures it, each a way there, and the press that gives it to the player in the playtest. Read from the compiled game's
+// What a spell's, a skill's, a status's and a bleed's own page (abilitypage.tsx, worldpage.tsx) says of the rest of the game: what
+// teaches it, what gives or cures it, each a way there, and the press that gives it to the player in the playtest. Read from the compiled game's
 // references (kernel/ts/play/reach.ts), so nothing here is written by hand.
 import type { ReactNode } from 'react';
 import {
@@ -31,6 +31,8 @@ const WORDS = {
   skill:
     'Nothing teaches this yet. An answer in a conversation can: under its Then, teach a skill.',
   status: 'Nothing gives this yet. A rule, a spell, food or drink can.',
+  hit: 'It comes from a hit by ',
+  bleed: 'Nothing gives this yet. The attack of a person who comes in a spawn can.',
   world: 'the world settings',
   learn: 'Learn it in the playtest',
   knows: 'The player has learned it in the playtest.',
@@ -47,13 +49,9 @@ function from(ref: string, kind: (e: Edge) => boolean): Row[] {
     if (at === 'world') return [{ key: at, words: WORDS.world, open: () => known.open('def:cartridge.json') }]; // prettier-ignore
     const t = things().find((x) => x.ref === at);
     if (!t) return []; // no page of its own
-    return [
-      {
-        key: at,
-        words: `the ${t.kind.one} ${t.name.replaceAll('_', ' ')}`,
-        open: () => visit(t.page, t.ref),
-      },
-    ];
+    const name = t.name.replaceAll('_', ' ');
+    const words = /^(an?|the) /i.test(name) ? name : `the ${t.kind.one} ${name}`; // "a hound" says enough
+    return [{ key: at, words, open: () => visit(t.page, t.ref) }];
   });
 }
 /** What teaches it, or gives it, or cures it: `said`, then its names, each a way there; past four, the first three and a way to them all. */
@@ -119,6 +117,8 @@ export function ability(kind: string | undefined, ref: string): About {
     const taught = from(ref, (e) => e.op === 'skill.acquire');
     return all([{ said: WORDS.learned, rows: [...taught, ...born(ref)] }], WORDS.skill);
   }
+  const hits = (e: Edge) => /on_positive_hit/.test(e.path);
+  if (kind === 'bleeds') return all([{ said: WORDS.hit, rows: from(ref, hits) }], WORDS.bleed);
   if (kind !== 'statuses') return { from: [] };
   const gives = (e: Edge) => e.op === 'status.apply' || /\.applies\[|^\.weathering$/.test(e.path); // a raised building's weathering
   const cures = (e: Edge) => e.op === 'status.cure' || /\.cures\[|^\.ruin$/.test(e.path); // mending cures a ruin

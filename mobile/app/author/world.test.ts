@@ -1,4 +1,4 @@
-// size: allow 650, one mocked /story serves World settings, the root files and Turn on commerce's Add shop
+// size: allow 670, one mocked /story serves World settings, the root files and Turn on commerce's Add shop
 // The world's settings' modules and files, and the World card's block (author/build/worldtab.tsx and world.tsx, slices 6.1a-b): a resource's new
 // entry as newEntry makes it, a cartridge field picking a root file's key, and a capability's Turn
 // on, after which Add…'s Mechanics offers its field.
@@ -16,7 +16,8 @@ const { WORDS } = await import('./build/form.tsx');
 const { WORDS: WORLD, matches, refs } = await import('./build/world.tsx');
 const { refused, run } = await import('./build/roomedit.tsx');
 const { show } = await import('./build/settings.tsx');
-const { BUSY, opened: stand } = await import('./build/formwrite.ts');
+const { BUSY, opened: trays } = await import('./build/formwrite.ts');
+const { keyOf } = await import('./build/saidline.tsx');
 
 const root = new URL('../../../', import.meta.url);
 const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'));
@@ -347,15 +348,16 @@ test('a world file’s sheet writes cap 3, fare 5 and opens_when (a Mechanics ro
   story(api, no, no, no);
   await settle();
   sent();
-  const type = async (file: string, was: string, t: string) => {
+  const type = async (file: string, k: string, was: string, t: string) => {
+    trays.add(keyOf(file, ['is', '', k])); // the value in its sentence, pressed
     const s = await opened(`def:${file}`);
     const input = s.shown().find((x) => x.props?.defaultValue === was && x.props.onBlur);
     input.props.onChangeText(t);
     input.props.onBlur();
     await settle();
   };
-  await type('populations/p.json', '1', '3');
-  await type('transports/t.json', '0', '5');
+  await type('populations/p.json', 'cap', '1', '3');
+  await type('transports/t.json', 'fare', '0', '5');
   const b = await opened('def:barriers/b.json');
   await b.press('add barriers/b.json:["+"]');
   await b.press('mechanic opens_when ');
@@ -400,7 +402,7 @@ test('matches: the equal key, then those starting with the text, then those cont
 
 /** Story nodes `n` (with files and bundles) read again; the sheet of `file`, its field `label`. */
 async function compiled(n: typeof storyNodes, file: string, label: string) {
-  if (label === 'entry') stand.add('tray cartridge.json:["Beginning","","entry"] talk');
+  if (label === 'entry') trays.add('tray cartridge.json:["Beginning","","entry"] talk');
   storyNodes = n;
   story(
     api,
@@ -409,8 +411,12 @@ async function compiled(n: typeof storyNodes, file: string, label: string) {
     () => {},
   );
   await settle();
+  trays.add(keyOf(file, ['is', '', label])); // a spawn's, under its sentences
   const s = await opened(`def:${file}`);
-  const name = label === 'entry' ? 'Room the player starts in' : label; // as its caption says, never its key
+  // each as its caption says, never its key
+  const name =
+    { entry: 'Room the player starts in', corpse: 'What each leaves behind', npc: 'Who' }[label] ??
+    label;
   const input = () => s.shown().find((x) => x.props?.accessibilityLabel === name && x.props.onBlur);
   const typed = async (t: string, blur = true) => {
     input().props.onChangeText(t);
@@ -430,8 +436,7 @@ async function compiled(n: typeof storyNodes, file: string, label: string) {
 }
 
 // break: the Book offers another area's item or one its area bundles (not in the reachable list),
-// a non-key leaves the field or refuses at the sheet's top, a press on another field's match drops
-// this field's blur write, or a field with no keys of its kind refuses
+// a non-key leaves the field or refuses at the sheet's top, or a field with no keys of its kind refuses
 test('a population corpse picks the reachable keys; nope stays at the field; with no items, free text', async (t) => {
   t.after(
     () => ((storyFiles = {}), (storyBundled = {}), (storyNodes = [{ ref: 'r1', kind: 'room' }])),
@@ -454,9 +459,28 @@ test('a population corpse picks the reachable keys; nope stays at the field; wit
   assert.equal(refused(), '');
   await f.typed('i_top');
   assert.deepEqual(sent(), [['corpse', 'i_top']]);
-  // a click on another field's match: this field's blur still writes
-  f.input().props.onChangeText('i_top');
-  const other = f.s.shown().find((x) => x.key === `picks ${file}:${JSON.stringify(['item'])}`);
+  const free = await compiled([{ ref: 'r1', kind: 'room' }], file, 'corpse');
+  await free.typed('anything');
+  assert.deepEqual(sent(), [['corpse', 'anything']]);
+});
+
+// break: a press on another field's match drops this field's blur write
+test('a click on another field’s match keeps what was typed here', async (t) => {
+  t.after(() => ((storyFiles = {}), (storyNodes = [{ ref: 'r1', kind: 'room' }])));
+  const file = 'areas/a.json';
+  files.set(file, { populations: { p: { cap: 1, npc: 'n_a', item: 'i_a' } } });
+  storyFiles = {
+    n_a: 'areas/a/npcs/a.json',
+    n_b: 'npcs/b.json',
+    i_a: 'areas/a/items/i.json',
+    i_top: 'items/x.json',
+  };
+  trays.add(`${file}:["populations"]`).add(`${file}:["populations","p"]`);
+  const n = Object.keys(storyFiles).map((ref) => ({ ref, kind: ref[0] === 'n' ? 'npc' : 'item' }));
+  const f = await compiled(n, file, 'npc');
+  sent();
+  f.input().props.onChangeText('n_b');
+  const other = f.s.shown().find((x) => x.key === `picks ${file}:["populations","p","item"]`);
   other.props.onPointerDown();
   f.input().props.onBlur();
   await settle();
@@ -465,12 +489,9 @@ test('a population corpse picks the reachable keys; nope stays at the field; wit
     .props.onPress();
   await settle();
   assert.deepEqual(sent(), [
-    ['corpse', 'i_top'],
-    ['item', 'i_top'],
+    ['populations.p.npc', 'n_b'],
+    ['populations.p.item', 'i_top'],
   ]);
-  const free = await compiled([{ ref: 'r1', kind: 'room' }], file, 'corpse');
-  await free.typed('anything');
-  assert.deepEqual(sent(), [['corpse', 'anything']]);
 });
 
 // break: focus leaves the field unscrolled, the first six by name or +N more

@@ -23,7 +23,7 @@ const pool = (v: Obj) =>
 /** Each condition, as it reads and turned round by a `not`. */
 export const IF: Record<string, [Pattern, Pattern]> = {
   has_item: ['the player has {item}', 'the player does not have {item}'],
-  wearing: ['the player wears something {tag}', 'the player wears nothing {tag}'],
+  wearing: ['the player wears something tagged {tag}', 'the player wears nothing tagged {tag}'],
   level_compare: ['the player is level {at_least} or more', 'the player is below level {at_least}'],
   stat_compare: [
     'the player’s {attribute} is {at_least} or more',
@@ -53,7 +53,10 @@ export const IF: Record<string, [Pattern, Pattern]> = {
   ],
   escort_state: ['the escort in {quest} is {state}', 'the escort in {quest} is not {state}'],
   npc_present: ['{npc} is here', '{npc} is not here'],
-  item_present: ['something {tag} is on the floor here', 'nothing {tag} is on the floor here'],
+  item_present: [
+    'something tagged {tag} is on the floor here',
+    'nothing tagged {tag} is on the floor here',
+  ],
   population_count: [
     '{at_least} or more of {plan} are alive',
     'fewer than {at_least} of {plan} are alive',

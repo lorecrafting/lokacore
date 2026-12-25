@@ -224,9 +224,9 @@ test("an area's page holds its rooms, its people and its rules once each", async
   const page = () => sheets.area.body('keep');
   assert.deepEqual(labels(page()), [
     'The Hall',
+    'Old Hen',
     'When anyone enters any room',
     'Add rule',
-    'Old Hen',
   ]);
   await press(page(), 'The Hall');
   await press(page(), 'Old Hen');

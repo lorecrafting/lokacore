@@ -1216,8 +1216,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     comes in and who leaves, and for where (`Tam: leaves for The Mill`; several of a spawn once, with how many), the sky, the room's words when they change, and
     what the player is told; a person's line opens their page. It also says when a door or the season changes, when a sound starts, and who is there but can no longer be seen. With no clock (`time_policy`) an hour is only words. The engine plays the day an hour at a time on a world of its own, so chance falls as it
     would in this playtest, which is not touched. It stops, saying so, at a fight, when the player is taken elsewhere, or when they cannot wait. It is played when opened, and again once the game moves on.
-  - **An area's page** (`area.tsx`; slice 7). Its rooms, its rules (one of every room listed once), its people, items and
-    quests; names stand beside each other, folded past twelve. Its `Add rule` makes a rule that every room of the area runs.
+  - **An area's page** (`area.tsx`; slice 7, loka-mgcff.9). Under its name, `area`. A sentence each for its rooms, people, items and quests (`Its rooms are <names>.`), every name a way there; past four, three and
+    `<n> more`, which opens the whole list. Then its rules, a line each (one of every room listed once). Its `Add rule` makes a rule that every room of the area runs.
   - **Edits on a room's page.** One runs at a time; a press while one runs does nothing. Each holds compiles
     (the Hold, under Build above) from before its first write to after its last, so its own compile never
     reloads the page part way; meanwhile the strip says `Building…`. A refusal (the
@@ -1286,9 +1286,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     own blow and at least 75% of the time; it and a bandage need the skill most others in the world do, else (a weapon) one an ancestry is born with, else the first; with none, `make a skill first`. A
     food restores 10 `mv` where standing restores it, else gives a status that does no harm, else cures one that does (harm: marked bad; or, unmarked, it frightens, stops the player acting or sensing, or lowers a pool, an attribute or a resistance). A person's new attack hits half the time for 1 to 2. A part with nothing to start from opens for the author to choose, and writes nothing until they do. The lines read the
     item's own file, so one that does not compile yet keeps them. An open part has an Add for each field it lacks, none before the field it goes with (`identified if` needs a bonus, a lid a container).
-  - **A spawn's page** (`spawn.tsx`, [`spawns.ts`](../../kernel/ts/play/spawns.ts); slice 15). A room's `Spawns:` line opens it: `Who`,
-    `They come in at`, `And walk to`, its numbers side by side, then what each carries and leaves behind, and the rest; `Add…` holds what it
-    has not. Each pick offers only what compiles: who has hit points, an attack and is a spawn template placed where a way leads out; a room joined to
+  - **A spawn's fields** (`spawn.tsx`, [`spawns.ts`](../../kernel/ts/play/spawns.ts); slice 15), each opened by its value in the page's sentences (a spawn's own page, below). Each pick offers only what compiles: who has hit points, an attack and is a spawn template placed where a way leads out; a room joined to
     another both ways with no door; a room next to where they come in, each other one saying why not (`Not The Cell: there is a door between.`).
     Picking who brings the rooms along; another room to come in at moves the person too, in one gesture, unless another spawn brings them there.
     A move brings the words a pack or one that flees lacks for its new ways, unwritten, and one with a nest keeps to the rooms on its way there. An item
@@ -1379,7 +1377,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     the order `facts.json`, `resources.json`, `attributes.json`, `text.json`; a
     file absent or not yet read is not listed. They are named `Facts`, `Pools`, `Attributes`
     and `Text`. A file opens its `def:<file>` sheet on top (on the
-    generic sheet; `text.json` has no block). The populations, transports and barriers (6.1b) stand in Project; each one's sheet is drawn with the World block. Once `cartridge.json` is read, a row of
+    generic sheet; `text.json` has no block). The populations, transports and barriers (6.1b) stand in Project; a spawn and a transport open their own page (below); a barrier's sheet is drawn with the World block. Once `cartridge.json` is read, a row of
     `Turn on <key>`, one per capability in the registry the cartridge lacks but `dev` (the host's own tooling, never an author's; loka-hcnlh.65) and those the kernel has no rules for yet (it would refuse the whole world), in registry order,
     that a kind this world has (a source file's dir, or a node of the latest story, a bundled member too) needs:
     an owner of a field Add…'s Mechanics greys on that kind, or one the latest compile's `UNDECLARED_CAPABILITY`
@@ -1853,7 +1851,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `Then`. At rest a condition reads a line each, a step whose words the player reads as those words, and any other step as a sentence; a person, item, room or quest named there leads to its
     page. A pencil opens the one part it stands at, word by word as before (the sentence, above); a rule with words to write, or that does nothing yet, has its `Then` open. A sentence under the
     path says how often it happens, where that is said (`It happens only once.`, `It is for every room of <area>.`, `It follows the pattern <name>.`). A rule that follows a pattern says the
-    pattern's parts with no pencil, `As in its pattern.` until the game holds it. A pattern itself, and a rule in its area's one file, are still the plain form.
+    pattern's parts with no pencil, `As in its pattern.` until the game holds it. A rule in its area's one file is still the plain form.
   - **A spell's, an action's, a skill's and a status's own page** (`abilitypage.tsx`, `abilitysaid.ts`, `ability.tsx`; loka-mgcff.8). The words the player reads, a line each (as it is done, `When it
     cannot be done:`, `When the test fails:`, `What it asks:`), then what it is in sentences whose values open their fields under them, as an item's. A status is a path, `It begins`, `While it
     lasts`, `It ends`, each its words and when that is; one that moves no pool never takes effect, so it has no `While it lasts` and those fields are under `Everything else`. One that follows a pattern says
@@ -1861,8 +1859,16 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     which opens the whole list; with none, a line says so and what can. `Learn it in the playtest` and `Apply to player` are recorded steps of the playtest, or a line says the player has it already.
     A skill has no such press: only an answer teaches one. A spell (an action cast by its word) is a kind of its own in Project; its `New spell` takes the word, letters alone, and makes the action
     with the fact that says it is learned. Nothing says a word to the player for a spell not yet learned: the game refuses it as any unknown word.
+  - **A spawn's, a transport's, a building's, a liquid's and a bleed's own page** (`worldpage.tsx`, `worldsaid.ts`; loka-mgcff.9). The words the player reads there (a spawn's are its person's, whose
+    page changes them; a building's other descriptions each under `If <condition>:`), then what it is in sentences whose values open their fields under them, as an item's. Each says what the engine
+    does: a spawn fills up to its number by day and by night and none leaves at dawn; one with both at 0 comes only by a rule; a free transport names no money; a building's statuses are the one it has
+    when raised or mended and the one mending cures. A bleed is a path, `It begins`, `When a hit starts it again`, `While it lasts`, `It ends`, and a sentence says whose hit gives it, each name a way there.
+  - **A pattern's page** (`patterns.tsx`; loka-mgcff.9). A rule, action, skill, status or one of the five above that is a pattern reads as its kind's page does, under a line that says it is one and
+    `Made from it`, a line each. A sentence whose values it leaves to what is made from it is not said, and a value it asks for reads `the given <name>`. `Is a pattern` makes one of any of these from
+    `＋ Add to it`; on a pattern it is under `Everything else`, where taking it away puts the thing back in the game. Project does not list patterns: one opens from what is made from it.
   - **The end of these pages.** `＋ Add to it` lists what the file does not have, what needs a module turned on last; what is added opens where the page says it. `Everything else` holds only what no
     line says, then the file and Delete. A Checks refusal opens the line it is at.
+    A field opened on a page of sentences shows its name and its box, never the schema's paragraph about it, which only the plain form draws.
   - **Two clocks.** Where the world's time follows the real clock at a rate of its own, every length of time on these pages says both: `After 1 hour of game time, about 72 seconds of real time.` (owner
     2026-12-25, paraphrased: a status, a spell's wait and a rule's delay say it as a quest's limit does). The time an action takes is not waited for: `It takes 1 hour of game time, which passes at once.`
   - **ScenePage.** In Build a `.cut` page is captioned `page P` and edits through the seam's field;

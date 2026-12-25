@@ -87,13 +87,17 @@ test("Add…'s Mechanics options show their field's description", async () => {
   }
 });
 
-// Break: `The words for its name.` drawn again under every `Name`, or a description that says more hidden with it.
-test('a description that only repeats its field is not drawn', async () => {
+// Break: a schema's own paragraph on a page that reads as sentences; or `The words for its name.` drawn again under every `Name`.
+test('a page of sentences draws no schema description, nor the form one that only repeats its field', async () => {
   folds.add('tray reactions/hum.json:["often","","cooldown"] talk'); // its value pressed
   const s = await opened('reactions/hum.json', { on: { event: 'clock_hour' }, cooldown: 5 });
   const said = (list: any[]) => list.map(words).join('|');
   const more = defs['source.ReactionRule'].properties.cooldown.description;
-  assert.ok(said(s.shown()).includes(more), said(s.shown()));
+  assert.ok(
+    s.shown().some((x) => String(x.key).includes('"cooldown"')),
+    'its field is not open',
+  );
+  assert.ok(more && !said(s.shown()).includes(more), said(s.shown()));
   const t = await opened('items/drum.json', { name: 'drum' });
   const same = defs['source.ItemDefinition'].properties.name.description;
   assert.ok(same && !said(t.shown()).includes(same), same);

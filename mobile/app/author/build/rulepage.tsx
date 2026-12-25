@@ -3,15 +3,17 @@
 // (sentence.tsx); then how often, where that is said. Drawn with quiet.tsx's parts alone.
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { say, span, told } from '../../../../kernel/ts/play/say.ts';
+import { say, told } from '../../../../kernel/ts/play/say.ts';
 import { space } from '../../book/tokens.ts';
 import type { Obj } from './formwrite.ts';
+import { length } from './abilitysaid.ts';
 import { afterFields, areaName } from './homes.tsx'; // a cycle: read at render time only
 import type { Piece } from './itemsaid.ts';
 import {
   clocked,
   ending,
   followsSaid,
+  gap,
   holds,
   part,
   pathsOf,
@@ -38,7 +40,7 @@ const OFTEN = ['once', 'cooldown', 'after', 'silent', 'zone', 'extends'];
 
 /** How often it happens, and where; nothing for one that says none of it. */
 export function oftenSaid(d: Obj, v: ReturnType<typeof valued>): Piece[][] {
-  const time = (k: string) => [v(span(Number(d[k])), k), clocked(d[k])];
+  const time = (k: string) => [v(length(d[k]), k), clocked(d[k])];
   return [
     ...(d.once ? [['It happens only ', v('once', 'once'), '.']] : []),
     ...(d.cooldown === undefined
@@ -61,7 +63,7 @@ export function rulePage(m: Made, drop: ReactNode, kind?: ReactNode): ReactNode[
     ...PARTS.map((k) => [k, '']),
     ...OFTEN.map((k) => [k, 'often']),
   ]);
-  const theirs = f.doc.extends !== undefined; // what it does is its pattern's to write
+  const theirs = [f.doc.extends, f.doc.abstract].some((x) => x !== undefined); // what it does can be another's to write
   const own = PARTS.filter((k) => !theirs || Object.hasOwn(f.doc, k));
   const said = [...own.map((k) => [k]), ...pathsOf(often)];
   const then = !theirs && unsaid(m, whole.steps);
@@ -71,7 +73,7 @@ export function rulePage(m: Made, drop: ReactNode, kind?: ReactNode): ReactNode[
       {quiet.path([
         {
           ...{ key: 'if', head: SAID.if },
-          children: part(m, 'when', WORDS.if, holds(whole.when, m.unread), false),
+          children: part(m, 'when', WORDS.if, holds(whole.when, gap(m, 'when')), false),
         },
         {
           ...{ key: 'then', head: SAID.then },

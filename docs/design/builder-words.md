@@ -118,6 +118,10 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 - `abilitypage.tsx`, `abilitysaid.ts` (loka-mgcff.8): `Edit what it is`, `Edit the words when it is done`, `Edit the words when it cannot be done`, `Edit the words when the test fails`, `Edit what it asks`;
   `A spell. The player says “<word>” at someone there, if <condition>.`, `It costs <n> <pool>.`, `Its test is <test>.`, `What it does: <steps>.`, `They learn it from <names>.`; `A good status. While it
   lasts, <attribute> is <n> higher.`, `It takes <time> of game time, which passes at once.`, `It gives <items>.`, `It begins`, `While it lasts`, `It ends`, `It comes from <names>.`, `It is cured by <names>.`; `A skill listed under <heading>.`.
+- `worldpage.tsx`, `worldsaid.ts`, `patterns.tsx`, `area.tsx` (loka-mgcff.9): `Edit the words as they travel`, `Edit what it looks like`, `Edit how it reads otherwise`, `If <condition>:`, `Edit how it begins`,
+  `When a hit starts it again`, `Edit what they read when it starts again`, `Edit what it takes`, `Edit how it ends`; `A spawn of <person>.`, `It brings up to <n> by day and <n> by night, from <hour> to
+  <hour>, never more than <n> at once.`, `A transport.`, `A building: the room it becomes once it is raised.`, `A liquid, counted in <unit>.`, `A bleed.`, `It comes from a hit by <names>.`; `Is a pattern`, `It is a pattern,
+  never in the game itself.`, `Made from it`; `Its rooms are <names>.`. Never `population`, `target`, `structure` or `abstract` to the author. Rule: [Book UI, a spawn's own page](../system/book-ui.md#author-mode-dev-only).
 - `abilitycaptions.ts`, `ability.tsx`, `rules.tsx` (loka-hcnlh.184.13): an action's, a spell's, a skill's and a status's fields. `Kind of action`: `On a thing in a
   room`, `With an item`, `A spell, by its word`; `Spoken word`, `Fact that says it is learned`, `Cost`, `Test`, `What happens` (`When it works`, `When the test fails`),
   `Then`, `What the player reads`, `Makes something`. A skill's `Can be learned if`, `Works only if`, `Level 2: after 5 uses`, `Name of each level`. A status's `Lasts` (`A

@@ -53,6 +53,7 @@ export const RULE: Record<string, string> = {
   silent: 'Quiet',
   zone: 'Every room of zone',
   extends: 'Pattern',
+  abstract: 'Is a pattern',
   with: 'What the pattern asks for',
 };
 
@@ -129,6 +130,7 @@ const ONE: Record<string, string> = {
   ...{ ranks: 'level name', costs: 'cost' },
   ...{ name_variants: 'other name', description_variants: 'other description' },
   room_line_variants: 'other line in the room',
+  ...{ recovery_rooms: 'room', variants: 'other description' },
 };
 /** A list's one element named from the list's field: `steps` a step, `allies` an ally, `passes` a pass. */
 export const singular = (path: Step[], keyed?: true) => {

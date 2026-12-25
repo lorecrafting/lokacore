@@ -255,7 +255,7 @@ test('a status that follows a pattern changes only what is its own', async () =>
   await p.press('Edit how it ends');
   assert.ok(p.button('After 2 hours'));
   await p.press('Edit what it is');
-  assert.ok(p.button('might') && !p.button('takes 2'), p.says().join(' | '));
+  assert.ok(p.button('the pattern might') && !p.button('takes 2'), p.says().join(' | '));
   const action = (await page('actions', { extends: 'dig', cooldown: 60 })).says().join(' | ');
   assert.ok(!/NaN|…/.test(action) && action.includes('It follows the pattern dig.'), action);
 });
@@ -381,8 +381,10 @@ test('a length of time is typed and shown in words, with what it is in real time
   );
   assert.deepEqual(await typed('45'), [{ path: ['cooldown'], value: 45 }]);
   const { lengthAt } = await import('./build/lasting.tsx');
-  const field = (kind: string, path: string[], value: number) =>
+  const field = (kind: string, path: string[], value?: number) =>
     lengthAt({ file: 'a.json', kind } as never, path, { as: 'scalar', type: 'integer' } as never, value) as any[]; // prettier-ignore
+  field('statuses', ['duration'])[0].props.onChangeText('');
+  assert.ok(!field('statuses', ['duration'])[1], 'an optional one may be left empty');
   assert.ok(field('quests', ['deadline', 'after'], 7200)[1]);
   assert.ok(!field('quests', ['deadline', 'at'], 7200)[1], 'a moment is not so long');
   canon = { calendar: { units_per_hour: 100, hours_per_day: 10 } };

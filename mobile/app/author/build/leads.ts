@@ -1,12 +1,17 @@
 // A thing a sentence names leads to its own page, where the sentence is only read (quiet.tsx `sentence`).
 import type { Named } from './itemsaid.ts';
 import { known } from './known.ts';
+import { sheetFor } from './refs.ts';
 
-const PAGES = ['npc', 'item', 'room', 'quest']; // the kinds with a page called by their key
+const PAGES = ['npc', 'item', 'room', 'quest']; // the kinds whose page is called by their key
 export type Leads = (text: string) => (() => void) | undefined;
 /** The page of `kind`'s `key`, where it has one. */
-const pageOf = (kind: string, key: unknown) =>
-  typeof key === 'string' && PAGES.includes(kind) ? `${kind}:${key}` : undefined;
+function pageOf(kind: string, key: unknown) {
+  if (typeof key !== 'string') return;
+  if (PAGES.includes(kind)) return `${kind}:${key}`;
+  const ref = Object.keys(known.files).find((r) => r.endsWith(`:${kind}/${key}`));
+  return ref && sheetFor(known.files[ref]!, known.files); // a spawn's, a liquid's, a status's: its file's
+}
 /** The way there. */
 export const leadTo = (kind: string, key: unknown) => {
   const id = pageOf(kind, key);

@@ -40,7 +40,7 @@ import { inspected } from './inspected.tsx'; // a cycle: read at render time onl
 import { Foot, sheets } from './sheet.tsx';
 import { referrers } from './thing.tsx';
 import { settings } from './settings.tsx';
-import { refs, world } from './world.tsx';
+import { naming, refs, world } from './world.tsx';
 
 type Got = { doc: unknown; was: string; kind: string; defs: Defs; root: Record<string, unknown> };
 const got = new Map<string, Got>(); // each file with its schema, as last read
@@ -267,7 +267,7 @@ export function atOf(file: string, g: Got) {
     Array.isArray(doc) ? undefined : added(doc, f, g.defs, ...npcSeed(file, doc, def, paid))?.[f];
   const mech = mechanics(g.kind, doc, g.defs);
   const claim = claims(g.kind, doc);
-  return {
+  const at = {
     file,
     was: g.was,
     defs: g.defs,
@@ -283,6 +283,8 @@ export function atOf(file: string, g: Got) {
     ...runs(g.kind, doc),
     long: refs((f) => load(f)?.doc), // each definition reference a pick (loka-hcnlh.128)
   };
+  // a transport's rooms, person and money are named by fields `refs` does not know
+  return g.kind === 'transports' ? naming((f) => load(f)?.doc)(at) : at;
 }
 
 function body(file: string) {
@@ -297,10 +299,11 @@ function body(file: string) {
   if (scene) return [refusal(), scene];
   const page = quietly(file);
   if (page !== null) return [refusal(), page?.(drop, inspected(file))]; // none yet: it is read
-  const rules = afterFields(at, doc, refOf(file, known.files));
+  const plain = { ...at, notes: true } as const;
+  const rules = afterFields(plain, doc, refOf(file, known.files));
   if (g.kind === 'cartridge')
     return [refusal(), ...[settings(at, g.root, doc, (f) => load(f)?.doc, drop)].flat()];
-  return [refusal(), field(at, [], rootOf(g), g.doc), rules, drop];
+  return [refusal(), field(plain, [], rootOf(g), g.doc), rules, drop];
 }
 
 /** The form's root: an abstract definition's (its schema branch declares only `abstract`) is its kind's
@@ -316,6 +319,7 @@ sheets.def = {
     (file.includes('scenes/') && whenPlays(refOf(file, known.files) ?? '')) ||
     fileName(file, known.files, known.story, known.rooms),
   heads,
-  body: (file) => [!heads(file) && inspected(file), body(file)],
+  // nothing but its title until it is read, so the sheet says it loads
+  body: (file) => [quietly(file) !== undefined && !heads(file) && inspected(file), body(file)],
   file: (file) => file,
 };

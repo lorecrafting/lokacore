@@ -53,7 +53,7 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
     if (held) await new Promise<void>((r) => held!.push(r));
     return [200, { hash, fights }];
   }
-  if (path.startsWith('/users?file=')) return [200, [{ kind: 'npc' }]];
+  if (path.startsWith('/users?file=')) return [200, [{ by: 'w@1:npc/n', kind: 'npc' }]];
   if (path === '/story') return [200, { map: [], graph: { nodes: [], edges: [] }, files: {} }];
   if (path === '/templates') return [200, []];
   const dir = /^\/schema\/(\w+)$/.exec(path)?.[1];
@@ -155,7 +155,8 @@ async function typeIn(s: { file: string; shown: () => any[] }, path: unknown[], 
 async function gesture(kind: string, f: string, op: string, doc: Record<string, unknown>) {
   if (kind === 'cartridge') show(partOf([f])); // one part of the settings stands open
   const s = await opened(kind, doc);
-  for (const k of ['["pages"]', `["is","","${f}"]`]) shut.add(`tray ${s.file}:${k} talk`); // a cutscene's shut parts
+  const parts = ['["pages"]', `["is","","${f}"]`, `["often","","${f}"]`, `["${f}"]`]; // the shut parts of a page
+  for (const k of parts) shut.add(`tray ${s.file}:${k} talk`);
   if (kind === 'cartridge') turn(s, 'Beginning', '', f); // the one a sentence says whole: its value's box
   sent();
   if (op === 'delete') {
@@ -179,7 +180,7 @@ async function gesture(kind: string, f: string, op: string, doc: Record<string, 
             x.props?.onPress &&
             [`add ${f} `, `mechanic ${f} `].some((k) => String(x.key).startsWith(k)),
         );
-    if (!offer()) await s.press(`add ${s.file}:["+"]`); // the first Add… was a nested one: the root's opens it
+    if (!offer()) await adding(s); // the first Add… was a nested one: the root's opens it
     const b = offer();
     // a field only a union branch requires (a scene's name): picking that branch writes it
     // a rule's `when` needs no Add…: it stands there, Always
@@ -517,8 +518,8 @@ test('a greyed mechanic turns its capability on in cartridge.json, then adds the
       [s.file, [['policy']]],
     ],
   );
-  const l = await narrow('liquids', {}); // amount needs resource first: no write turns it on
-  const a = l.shown().find((x) => x.props?.accessibilityRole && /^mechanic amount /.test(x.key));
+  const l = await narrow('items', {}); // capacity needs container first: no write turns it on
+  const a = l.shown().find((x) => x.props?.accessibilityRole && /^mechanic capacity /.test(x.key));
   assert.deepEqual([a.props.disabled, a.props.accessibilityState.disabled], [true, true]);
   assert.equal(words(a).includes(WORDS.first), true);
   // slot has no least value: revealed empty once equipment is on, and kept where web's reload
