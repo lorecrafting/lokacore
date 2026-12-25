@@ -129,8 +129,8 @@ test('a fact is a line of plain words: what it says, what sets it and what reads
   assert.deepEqual(opens, ['room:rm_hall']);
 });
 
-// Breaks: a search that misses a fact's words, or the name of what sets it; nothing found said as an empty page.
-test('Search facts finds one by its words and by what sets it', () => {
+// Breaks: a search that misses a fact's words, or the name of what sets or reads it; nothing found said as an empty page.
+test('Search facts finds one by its words and by what sets or reads it', () => {
   const seek = (v: string) => {
     page()
       .find((n) => label(n) === 'Search facts')
@@ -138,7 +138,8 @@ test('Search facts finds one by its words and by what sets it', () => {
     return presses().map(label).filter((l) => l.startsWith('Edit ')); // prettier-ignore
   };
   assert.deepEqual(seek('STOLEN'), ['Edit “Something was stolen”']);
-  assert.deepEqual(seek('nell'), ['Edit “The player has met Nell”']);
+  assert.deepEqual(seek('theft'), ['Edit “Something was stolen”'], 'what sets it');
+  assert.deepEqual(seek('hall'), ['Edit “The player has met Nell”'], 'what reads it');
   assert.deepEqual(seek('zebra'), []);
   assert.ok(lines().includes('Nothing found.'));
 });
