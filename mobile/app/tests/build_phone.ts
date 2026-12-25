@@ -7,9 +7,9 @@ import type { Page } from 'playwright';
 import { LABEL } from '../book/labels.ts';
 import { book, chipped, file, LONG, search, sheet, undo, until } from './builder.ts';
 
-/** A room's own page: About this room open, down to what uses it. */
+/** A room's own page: Everything else open, down to what uses it. */
 const rest = async (p: Page) => {
-  await sheet(p).getByRole('button', { name: 'About this room' }).click();
+  await sheet(p).getByRole('button', { name: 'Everything else' }).click();
   await sheet(p).getByRole('button', { name: 'Referred to by' }).waitFor();
 };
 
@@ -120,7 +120,7 @@ test('a reload brings the sheet back where it was scrolled', LONG, async () => {
   await p.close();
 });
 
-/** The open sheets' controls under `least` px tall or 44 wide (size.touch, or a mouse's row). */
+/** The open sheets' controls under `least` px tall or 44 wide (size.touch, or a mouse's row); a name in a sentence is as tall as its line. */
 const small = (p: Page, least = 44) =>
   p.evaluate(
     (least) =>
@@ -129,6 +129,7 @@ const small = (p: Page, least = 44) =>
           ':is([role=dialog], [role=region]) :is([role=button], [role=switch], input, textarea)',
         ),
       ]
+        .filter((e) => !e.className.includes('textHasAncestor')) // a name among a sentence's words (react-native-web's mark)
         .map(
           (e) =>
             [e.getAttribute('aria-label') || e.textContent, e.getBoundingClientRect()] as const,

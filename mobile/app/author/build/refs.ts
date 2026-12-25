@@ -8,7 +8,8 @@ type Told = {
   graph?: { edges: { from: string; to: string; path: string }[] };
   names?: Record<string, string>;
 };
-const PLACED = new Set(['.room', '.items']); // a placement edge (story.tsx `roomOf`): an NPC's room, a room's items
+/** The edges from what starts in a room (a person, a cutscene; an item) to that room. */
+export const PLACED = new Set(['.room', '.location.room']);
 
 /** `keys` of `kind` ordered for a pick, and each key's name, with its key where another has the same: those joined to room
  * `here` (its key) first. */
@@ -43,7 +44,7 @@ export function ordered(
   };
 }
 
-const keyOf = (ref: string) => ref.slice(ref.lastIndexOf('/') + 1);
+export const keyOf = (ref: string) => ref.slice(ref.lastIndexOf('/') + 1);
 /** A ref's name in a builder label (loka-hcnlh.131): its written name or room title, else its key;
  * never `~` (ruling 9). An empty name or title is unwritten too. */
 export function nameOf(ref: string, story: Told | undefined, rooms: Room[]) {

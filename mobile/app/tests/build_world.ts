@@ -308,7 +308,7 @@ test('an answer starts a quest', CASE, async () => {
     () => !!quest().deadline,
     'the time limit',
   );
-  const after = sheet(p).getByRole('textbox', { name: 'Runs out after (game seconds)' });
+  const after = sheet(p).getByRole('textbox', { name: 'Runs out after' });
   await after.fill('7200');
   await lands(
     () => after.blur(),

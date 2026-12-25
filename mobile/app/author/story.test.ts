@@ -40,9 +40,8 @@ const story = {
       // not a placement: Go there on nell must skip it for her `.room`
       { from: R('npc', 'nell'), to: R('room', 'cellar'), path: '.flees_to' },
       { from: R('npc', 'nell'), to: R('room', 'hall'), path: '.room' },
-      // a room places its items: Go there on the lamp follows the cellar's edge, not the hall's first one
-      { from: R('room', 'hall'), to: R('item', 'cup'), path: '.items' },
-      { from: R('room', 'cellar'), to: R('item', 'lamp'), path: '.items' },
+      { from: R('item', 'cup'), to: R('room', 'hall'), path: '.location.room' },
+      { from: R('item', 'lamp'), to: R('room', 'cellar'), path: '.location.room' },
     ],
   },
   report: {

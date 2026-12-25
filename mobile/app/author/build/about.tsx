@@ -62,27 +62,32 @@ export const moveTo = (r: MapRoom) => (
 
 /** Room `r`'s last line, and under it, open, the rest of it. */
 export function about(r: MapRoom): ReactNode {
-  const fold = `about ${r.ref}`;
+  const fold = aboutKey(r);
   const open = opened.has(fold);
-  const { area, file } = r;
   return (
     <View key="about">
       <View style={row}>{act(WORDS.about, () => toggle(fold), open, 'about')}</View>
-      {open && [
-        area && (
-          <View key="area" style={row}>
-            {act(WORDS.in(areaName(area)), () => known.open(`area:${area}`))}
-          </View>
-        ),
-        moveTo(r),
-        file && known.first(file, RARE),
-        file && (
-          <View key="fields" style={row}>
-            {act(WORDS.fields, () => known.open(`def:${file}`))}
-          </View>
-        ),
-        foot(r.key, file, `room:${r.key}`, file ? referrers(file) : undefined),
-      ]}
+      {open && aboutRows(r)}
     </View>
   );
+}
+export const aboutKey = (r: MapRoom) => `about ${r.ref}`;
+/** What is rare of room `r`: its area, its fields used seldom, its file and Delete. */
+export function aboutRows(r: MapRoom): ReactNode[] {
+  const { area, file } = r;
+  return [
+    area && (
+      <View key="area" style={row}>
+        {act(WORDS.in(areaName(area)), () => known.open(`area:${area}`))}
+      </View>
+    ),
+    moveTo(r),
+    file && known.first(file, RARE),
+    file && (
+      <View key="fields" style={row}>
+        {act(WORDS.fields, () => known.open(`def:${file}`))}
+      </View>
+    ),
+    foot(r.key, file, `room:${r.key}`, file ? referrers(file) : undefined),
+  ];
 }

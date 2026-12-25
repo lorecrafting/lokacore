@@ -132,7 +132,7 @@ export function holds(v: unknown, gap?: string): ReactNode {
   });
 }
 /** A length of real time, in one unit. */
-const about = (s: number) =>
+export const about = (s: number) =>
   s < 120
     ? `${s} second${s === 1 ? '' : 's'}`
     : s < 7200

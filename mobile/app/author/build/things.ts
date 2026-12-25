@@ -6,7 +6,7 @@ import { load } from './generic.tsx';
 import { given, learnedBy } from './given.ts';
 import { areaName, brings, ruleRows } from './homes.tsx';
 import { known } from './known.ts';
-import { nameOf, sheetFor, stem } from './refs.ts';
+import { nameOf, PLACED, sheetFor, stem } from './refs.ts';
 import { whenPlays } from './trigger.tsx';
 
 /** `name` with its key when another of its kind has the same and is in the same place; `where` the room, person or area it is with; `area` a
@@ -58,8 +58,7 @@ function places() {
   const rooms = new Set(known.rooms.map((r) => r.ref));
   const at = new Map<string, string>();
   for (const e of known.story?.graph?.edges ?? []) {
-    if (e.path === '.room' && rooms.has(e.to)) at.set(e.from, e.to);
-    if (e.path === '.items' && rooms.has(e.from)) at.set(e.to, e.from);
+    if (PLACED.has(e.path) && rooms.has(e.to)) at.set(e.from, e.to);
     if (e.path === '.npc') at.set(e.from, e.to);
   }
   return at;

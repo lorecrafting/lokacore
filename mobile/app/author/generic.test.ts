@@ -323,10 +323,8 @@ test('each gesture writes the exact value at the exact path', async () => {
   sent();
   turn(s, 'tick', '', 'tick_every');
   const tick = within(s, ['tick_every']);
-  assert.ok(
-    tick.some((x) => words(x) === 'Takes effect every (game seconds)' && !x.props?.onPress),
-  ); // its name
-  assert.ok(tick.some((x) => x.props?.accessibilityLabel === 'Takes effect every (game seconds)')); // its input
+  assert.ok(tick.some((x) => words(x) === 'Takes effect every' && !x.props?.onPress)); // its name
+  assert.ok(tick.some((x) => x.props?.accessibilityLabel === 'Takes effect every')); // its input
   turn(s, 'expired', '', 'duration');
   assert.ok(within(s, ['duration']).some((x) => words(x) === 'Until cured')); // a required constant, said once
   assert.ok(!within(s, ['duration']).some((x) => words(x) === 'permanent'));
@@ -744,7 +742,7 @@ test('a write is named for Undo as the sheet labels its field', async () => {
   const rule = (...path: (string | number)[]) => name(path, { kind: 'reactions' });
   const said = [rule('on'), rule('when', 'all', 0, 'fact'), rule('steps', 1, 'steps', 0, 'text')];
   assert.deepEqual(said, ['When', 'Only if', 'Then']);
-  assert.equal(rule('cooldown'), 'Not again for (game seconds)');
+  assert.equal(rule('cooldown'), 'Not again for');
   assert.equal(name(['no_such_field']), 'no such field');
   assert.equal(name([]), undefined);
 });
