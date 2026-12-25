@@ -66,3 +66,14 @@ Ran: the talkpage, talksaid, person, sheetuse, item, dialogue and parts tests, 6
 Not checked: the whole suites (CI's); the app in Safari or on a phone; a screen reader.
 
 Verdict: **APPROVE WITH NOTES**. Undo S5's reformat before the merge; it touches no code.
+
+## Second re-check at `e0bb912c334ff3308e88834a0cc3542468479460`
+
+Read: the one commit since `befc8e322`, two docs and no code.
+
+- **S5 closed.** The reformat is undone. Against `29a763b09` each of the two docs now differs by two lines, all this slice's wording, and that wording agrees with the code.
+- N6 and N7 stay as nits; they do not hold the merge.
+
+CI when read: `graph-diff` green, `ci` and `book-e2e` queued. No tests run again, as no code changed.
+
+Verdict: **APPROVE WITH NOTES** (N6 and N7). Nothing is left to do before the merge but CI.
