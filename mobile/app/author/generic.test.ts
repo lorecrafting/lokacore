@@ -11,7 +11,7 @@ const { story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
 const { LABEL, WORDS } = await import('./build/form.tsx');
-const { BUSY, send } = await import('./build/formwrite.ts');
+const { BUSY, opened: shut, send } = await import('./build/formwrite.ts');
 const HOURS = (await import('./build/schedule.tsx')).WORDS;
 const COMBAT = (await import('./build/combat.tsx')).WORDS;
 const { refused, run } = await import('./build/roomedit.tsx');
@@ -86,8 +86,7 @@ async function opened(kind: string, doc: unknown) {
   files.set(file, doc);
   if (ROOTS.includes(kind)) (load(), await settle()); // a new /story: the sheet reads the file again
   sheets.def.body(file);
-  await settle();
-  await settle();
+  (await settle(), await settle());
   const shown = () => nodes(sheets.def.body(file));
   const press = async (key: string) => {
     const b = shown().find(
@@ -98,7 +97,7 @@ async function opened(kind: string, doc: unknown) {
     await settle();
     return true;
   };
-  await press(`fold ${file}:["+advanced"]`); // a scene's engine fields (cutscene.tsx), opened
+  for (const k of ['rest', `fold ${file}:["+advanced"]`]) await press(k); // a cutscene's foot, then its engine fields
   /** Opens the field at `path`, if no case before did (a root file's stay open). */
   const unfold = async (path: unknown[]) => {
     const key = `fold ${file}:${JSON.stringify(path)}`;
@@ -146,6 +145,7 @@ async function typeIn(s: { file: string; shown: () => any[] }, path: unknown[], 
 async function gesture(kind: string, f: string, op: string, doc: Record<string, unknown>) {
   if (kind === 'cartridge') show(partOf([f])); // one part of the settings stands open
   const s = await opened(kind, doc);
+  for (const k of ['["pages"]', `["is","","${f}"]`]) shut.add(`tray ${s.file}:${k} talk`); // a cutscene's shut parts
   sent();
   if (op === 'delete') {
     if (await s.press(`remove ${s.file}:${JSON.stringify([f])}`)) return sent();
