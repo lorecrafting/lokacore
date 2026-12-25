@@ -1,4 +1,4 @@
-// size: allow 733, one scaffolded cartridge the tests edit in turn and the last undoes; a split needs a second scaffold
+// size: allow 735, one scaffolded cartridge the tests edit in turn and the last undoes; a split needs a second scaffold
 // The editor map's edits (kernel/ts/play/mapedit.ts) through the real write routes
 // (play/write.ts) and the real `mix loka.new`, on one scaffolded cartridge the tests edit in turn;
 // the last one undoes every gesture. Expected files are written by hand.
@@ -48,7 +48,9 @@ const open = async (at: string) => {
   const http = (path: string, sent?: object) =>
     new Promise<{ ok: boolean; told: any }>((done, fail) => {
       const method = sent ? 'POST' : 'GET';
-      const req = request({ port, path, method, headers: { host: `localhost:${port}` } });
+      // No kept-alive socket: a compile here blocks past the server's 5 s idle close (ECONNRESET).
+      const headers = { host: `localhost:${port}` };
+      const req = request({ agent: false, port, path, method, headers });
       req.on('error', fail).on('response', async (res) => {
         let text = '';
         for await (const chunk of res) text += chunk;
