@@ -6,6 +6,7 @@ import { resolve, type Defs, type Shape } from '../../../../kernel/ts/play/gener
 import { caption, HEADED, RULE } from './order.ts';
 import { reveal } from './reveal.ts';
 import { known } from './known.ts';
+import { unmarked } from './lengths.ts';
 import { ed, run } from './roomedit.tsx';
 
 /** A typed field left while another gesture writes: its text is kept, and this said (loka-x1frg). */
@@ -49,6 +50,7 @@ export type At = {
   undo?: string; // the Undo chip's name for a write, when not its field's
   flush?: true; // its own fields line up with the page's edge, though a block holds them (settings.tsx)
   open?: string; // drawn as this open part of its own page: only a list's entries fold, and the part's name is not said again
+  lasts?: boolean; // the number at its path is a length of game time, which no caption says (sentencepick.tsx)
   hide?: string[]; // fields drawn elsewhere, by id: a picked branch's tag (rules.tsx), a step's words (cutscene.tsx)
 };
 /** Whether the block at `path` folds: on its own page an open part shows all but a list's entries. */
@@ -185,7 +187,9 @@ export const fieldName = (at: At, path: Step[]) => {
   const last = String(own.at(-1));
   const rule = at.kind === 'reactions' && own.length === 1 ? RULE[last] : undefined;
   return own.length
-    ? (known.caption(at.kind, own) ?? HEADED[last] ?? rule ?? caption(own).replace(/_/g, ' '))
+    ? unmarked(
+        known.caption(at.kind, own) ?? HEADED[last] ?? rule ?? caption(own).replace(/_/g, ' '),
+      )
     : undefined;
 };
 /** One `/change` of `o` to the file, unless the gate refuses it: then the refusal shows, nothing sent.

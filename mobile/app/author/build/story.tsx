@@ -13,7 +13,7 @@ import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { drafts } from './formwrite.ts';
 import { known } from './known.ts';
-import { sheetFor } from './refs.ts';
+import { PLACED, sheetFor } from './refs.ts';
 import { ed, inRow, row, run } from './roomedit.tsx';
 import { act, sheets, rare } from './sheet.tsx';
 
@@ -65,9 +65,8 @@ const line = (words: string, key: string) => (
 /** A row's node's sheet, if the last /story named its file. */
 export const sheetOf = (ref?: string) =>
   ref && known.files[ref] ? sheetFor(known.files[ref], known.files) : undefined;
-// The room a placement edge joins `ref` to (an NPC's or scene's `.room`, a room's `.items`); none, no Go there.
+// The room a placement edge joins `ref` to, or itself; none, no Go there.
 // ponytail: a dialogue gets no Go there; follow its speaker when an author asks
-const PLACED = new Set(['.room', '.items']);
 const roomOf = (ref: string) => {
   const rooms = new Map(known.rooms.map((r) => [r.ref, r.key]));
   const e = known.story?.graph.edges.find(

@@ -9,14 +9,10 @@ import { ink, ROW } from './build.ts';
 import type { Hooks } from './field.tsx';
 import type { Ghost } from '../../../../kernel/ts/play/ghosts.ts';
 import { act, sheets } from './sheet.tsx';
-import { inspected } from './inspected.tsx'; // a cycle: read at render time only
 import { find, known, named, type Room } from './known.ts';
-import { refusal, wire, type Node } from './roomedit.tsx';
-import { about } from './about.tsx';
+import { wire, type Node } from './roomedit.tsx';
 import { given } from './given.ts';
-import { happens } from './homes.tsx';
-import { openIn } from './one.ts';
-import { ways } from './ways.tsx';
+import { roomPage } from './roompage.tsx'; // a cycle: read at render time only
 
 type Story = {
   map?: Room[];
@@ -115,8 +111,8 @@ const MARGIN = {
   paddingLeft: space.xs,
 } as const; // mutate-skip: layout
 
-let last: { ref: string; first?: ReactNode[] | null } | undefined; // the fields last drawn, and whose
-/** The room's own page: its words, then what stands under them. */
+/** The room's own page: its words, its ways out, who and what starts there, what happens there, and at its end what may be added and the
+ * rest. */
 sheets.room = {
   file: (key) => find(key)?.file,
   title: (key) => {
@@ -125,15 +121,6 @@ sheets.room = {
   },
   body: (key) => {
     const r = find(key);
-    if (!r) return null;
-    // moved to another area its file has a new path: its last fields stand while that one is read
-    let first = r.file ? known.first(r.file) : null;
-    if (first === undefined && last && last.ref === r.ref) first = last.first;
-    last = { ref: r.ref, first };
-    // a side open says its own refusal (ways.tsx)
-    const head = [inspected(r.file, r.ref), openIn(key) ? null : refusal()];
-    return first === undefined
-      ? [...head, undefined]
-      : [...head, first, ways(undefined, key), happens(r), about(r)];
+    return r ? roomPage(r) : null;
   },
 };
