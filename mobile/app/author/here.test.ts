@@ -584,11 +584,12 @@ test('each person away from their room is offered a line, a spawned one none', a
   try {
     pencil('e1', 'e4');
     assert.equal(adds('e1', 'e4'), 2);
-    // Breaks: a refused one saying nothing while none of them is the one open
+    // Breaks: a refused one saying nothing while none of them is the one open, or the page saying it twice
     refuse = true;
     named(under(['e1', 'e4']), ADD)!.props.onPress();
     await settle();
-    const said = nodes(under(['e1', 'e4'])).filter((n) => n.props?.accessibilityRole === 'alert');
+    const page = [under(['e1', 'e4']), under(['e9']), under(), ways('map', 'hall')];
+    const said = page.flatMap(nodes).filter((n) => n.props?.accessibilityRole === 'alert');
     assert.deepEqual(said.map(words), ['no']);
     spawned('npc', 'hen');
     pencil('e9');

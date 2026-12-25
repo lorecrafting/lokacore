@@ -163,7 +163,11 @@ function personFile(id: string) {
 function inRoom(id: string) {
   const [r, file, room] = [roomLine(id), personFile(id), find(known.here())];
   if (!r && file && room) {
-    const add = () => void run(() => ed.lineIn(file, room, hasLines(id)), BUSY); // blank: its words are written where it then stands
+    // blank: its words are written where it then stands; refused: they open, and why shows there
+    const add = () =>
+      void run(() => ed.lineIn(file, room, hasLines(id)), BUSY).then(
+        (ok) => ok || opens(`${known.here()}:${madeFrom(id)}`),
+      );
     return <View style={SEEN}>{act(WORDS.line, add, undefined, `line ${id}`)}</View>;
   }
   return (
@@ -227,7 +231,6 @@ function each(room: string, all: Thing[], whole: (t: Thing) => ReactNode) {
   const lines = all.map((t) => roomLine(t.id)?.key); // eight logs that share a line have it once, under the first
   return (
     <View {...HERE}>
-      {!all.some((t) => t.it === openIn(room)) && refusal() /* the open one says it itself */}
       {all.map((t, i) => (
         <View key={t.id}>
           {all.length > 1 && <View style={row}>{press(t)}</View>}
