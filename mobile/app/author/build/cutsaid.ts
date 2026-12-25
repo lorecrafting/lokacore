@@ -1,9 +1,9 @@
 // What a cutscene is, in sentences (cutscene.tsx), as questsaid.ts says a quest: when it plays, what follows, how it looks.
-import { kindOf, type On } from '../../../../kernel/ts/play/scene_trigger.ts';
+import type { On } from '../../../../kernel/ts/play/scene_trigger.ts';
 import { nameOf } from './captions.ts';
 import type { Obj } from './formwrite.ts';
 import type { Piece } from './itemsaid.ts';
-import { dreams, plays } from './trigger.tsx';
+import { dreams, plays, told } from './trigger.tsx';
 
 /** What it does once it has played. */
 function follows(end: Obj, name: (kind: string, v: unknown) => string) {
@@ -17,8 +17,7 @@ function follows(end: Obj, name: (kind: string, v: unknown) => string) {
 export function said(doc: Obj, when: boolean, unread: boolean): Piece[][] {
   const v = (text: string, p: string): Piece => ({ path: [p], text });
   const on = (doc.on ?? {}) as On;
-  const kind = kindOf(on);
-  const set = Object.keys(on).length > 0 && (kind === 'start' || on[kind] !== undefined); // a child may write its ending alone
+  const set = told(on);
   const once = doc.abstract
     ? 'It is a pattern: what extends it plays once, when '
     : 'It plays once, when ';

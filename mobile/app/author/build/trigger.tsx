@@ -100,6 +100,18 @@ export const playsWhen = (doc: Record<string, unknown>) =>
 const named = (kind: Kind, o: On) =>
   kind === 'rest' ? `${String(bed(o).detail)} in ${keyOf(bed(o).room)}` : String(o[kind]);
 const called = (kind: string, v: unknown) => names(kind, keyOf(v)) ?? spaced(keyOf(v)); // a story point has no name
+/** Whether `on` names a whole moment: a child, or one half made, may have a part of it alone. */
+export function told(on: On) {
+  const kind = kindOf(on);
+  if (kind === 'rest') return bed(on)?.room !== undefined && bed(on).detail !== undefined;
+  const ends = kind === 'story_point' || kind === 'quest';
+  return on[kind] !== undefined && (!ends || on.outcome !== undefined);
+}
+/** `all` without the kinds of moment that `mine`, once it names one, takes the place of: the game may still hold the last. */
+export const moment = (mine: On = {}, all: On = {}): On =>
+  Object.hasOwn(mine, kindOf(mine))
+    ? Object.fromEntries(Object.entries(all).filter(([k]) => k === kindOf(mine) || !KINDS.includes(k as Kind))) // prettier-ignore
+    : all;
 /** When the scene plays, in words (F9.2). */
 export function plays(on: On, kind = kindOf(on)) {
   if (!Object.keys(on).length) return WORDS.unset;

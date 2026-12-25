@@ -212,6 +212,34 @@ for (const [kind, text] of [
     await s.press('Edit the pages');
     assert.equal(s.boxes()[1]?.props.defaultValue, 'Mine.');
   });
+test('and over a question or an answer not saved', async () => {
+  const answer = (id: string) => ({
+    choice_id: id,
+    label: `scene.${id}`,
+    text: `scene.${id}_text`,
+  });
+  const asks = {
+    type: 'choice',
+    key: 'k',
+    prompt: 'scene.ask',
+    choices: [answer('yes'), answer('no')],
+  };
+  const dream = { on: {}, control: 'presentation_only', steps: [page('A.'), asks, ...END] };
+  const s = await open(dream);
+  const keys = ['ask', 'yes', 'yes_text', 'no', 'no_text'];
+  files.set('text.json', JSON.stringify(Object.fromEntries(keys.map((k) => [`scene.${k}`, k]))));
+  await s.reload();
+  const all = s.boxes().length;
+  for (const k of keys) {
+    drafts.set(`text.json:["scene.${k}"]`, 'Mine.');
+    await s.press('Edit the pages');
+    assert.equal(s.boxes().length, all, k);
+    drafts.clear();
+  }
+  drafts.set('text.json:["scene.other"]', 'Mine.');
+  await s.press('Edit the pages');
+  assert.equal(s.boxes().length, 0, "another thing's words do not hold them");
+});
 test("a draft stays with its page's words", async () => {
   const s = await open(ON, CUT);
   s.boxes()[1]!.props.onChangeText('Mine.');

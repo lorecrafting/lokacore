@@ -16,6 +16,7 @@ await import('./build/Build.tsx'); // the app's registration of the def: sheet
 const { running } = await import('./build/roomedit.tsx');
 const { known } = await import('./build/known.ts');
 const { give } = await import('./build/given.ts');
+const { load } = await import('./build/generic.tsx');
 const { things } = await import('./build/things.ts');
 const { aim, aimAt, unaim, opened: folds } = await import('./build/formwrite.ts');
 
@@ -236,6 +237,11 @@ test('a pattern is the same page', async () => {
   assert.ok(child.text().includes('Its pages are written in the cutscene it extends.'));
   assert.match(child.said(), /When it plays shows once the game has it, or pick when\./);
   const on = { entered: { param: 'room_in' } };
+  const rest = { room: 'inn', detail: 'cot', entitlement: 'paid', credit: 'slept', quest: 'q' };
+  const dream = await opened({ abstract: true, on: { rest } });
+  dream.all();
+  await dream.press(`fold ${dream.file}:["+advanced"]`);
+  assert.ok(dream.keys().includes(`fold ${dream.file}:["on"]`), 'a bed makes it a dream');
   const told = (await opened({ abstract: true, on, steps: modal.steps })).said();
   assert.match(told, /what extends it plays once, when the player enters room in\./);
   assert.doesNotMatch(told, /It plays once/);
@@ -254,6 +260,11 @@ test('a cutscene that extends another is said whole', async () => {
   };
   const on = { entered: ref('room', 'inn') };
   const s = await says({}, { on, control: 'modal', treatment: 'reverie' });
+  assert.deepEqual(
+    load(s.file)?.doc,
+    files.get(s.file),
+    'what is read of it is its own file, unchanged',
+  );
   assert.match(s.said(), /It plays once, when the player enters inn\. The player cannot skip it\. It is drawn as a reverie\./); // prettier-ignore
   await s.label('Edit when it plays');
   await assert.rejects(s.label('reverie'));
@@ -264,6 +275,19 @@ test('a cutscene that extends another is said whole', async () => {
   assert.match(part.said(), /when bell reaches rung\./);
   const turned = await says({ on: { story_point: 'bell', outcome: 'rung' } }, { on: { quest: ref('quest', 'q'), outcome: 'x' }, control: 'modal' }); // prettier-ignore
   assert.match(turned.said(), /when bell reaches rung\./);
+  const dream = await says({ steps: DREAM.steps }, DREAM);
+  assert.ok(!dream.all().includes('Add a page'), 'its parent makes it a dream, of three pages');
+  assert.ok(
+    dream.shown().some((x) => x.props?.defaultValue === 'Take it?'),
+    'and a question',
+  );
+  const plain = await says({}, DREAM);
+  assert.ok(!plain.all().includes('Add a page'), 'whatever its own pages are');
+  await plain.label('Add…');
+  assert.ok(
+    !plain.keys().some((k) => /^(add|mechanic) treatment /.test(k)),
+    'nor a look, which no dream has',
+  );
   known.files = {};
   assert.match((await opened({ extends: 'x', on: { outcome: 'rung' } })).said(), /shows once the game has it/); // prettier-ignore
 });
@@ -310,6 +334,15 @@ test('a Checks row opens the page or the sentence it is aimed at', async () => {
   assert.ok(!s.keys().some((k) => k.startsWith('branch ')), 'its page is enough');
   aimAt(s.file, ['steps', 2, 'type']); // no page draws it
   assert.ok(s.keys().some((k) => k.startsWith('branch ')), 'Advanced, open'); // prettier-ignore
+  const opens = async (doc: object, ...path: (string | number)[]) => {
+    const t = await opened(doc);
+    aimAt(t.file, ['steps', ...path]);
+    return t.keys().some((k) => k.startsWith('branch '));
+  };
+  assert.ok(await opens(modal), 'its order');
+  assert.ok(await opens(modal, 0, 'type'));
+  assert.ok(await opens(DREAM, 3, 'key'));
+  assert.ok(!(await opens(DREAM, 3, 'prompt')), 'under its pages');
   aimAt(s.file, ['on', 'outcome']);
   assert.ok(s.keys().includes('kind story_point'));
   unaim(aim.key);
@@ -337,6 +370,25 @@ test('a cutscene is called by when it plays', async () => {
   give({ canon: () => ({ scenes: { [at]: { on } } }) } as never);
   known.story = { ...known.story!, names: { [at]: 'The snow dream' } };
   assert.deepEqual(called(), ['The snow dream', 'The snow dream']);
+});
+
+// Breaks: an action's room or detail left out of what a press on its kind writes, or an action not written first unsaid.
+test('a cutscene on an action keeps all that its moment has', async () => {
+  const on = { room: 'loft', detail: 'rope', action: 'climb_rope', outcome: 'success' };
+  const s = await opened({ ...modal, on });
+  assert.match(s.said(), /It plays once, when the player does climb rope\./);
+  s.all();
+  await s.press(`fold ${s.file}:["+advanced"]`);
+  const kind = s.shown().find((x) => x.props?.onPress && /^branch /.test(String(x.key)) && words(x) === 'presentation_only')!; // prettier-ignore
+  const wrote = await s.press(String(kind.key));
+  assert.deepEqual(wrote.find((o) => o.path.join() === 'on')?.value, on);
+});
+
+// Breaks: a moment half made said with a hole in it.
+test('a moment not whole is still to be picked', async () => {
+  const rest = { credit: 'slept' };
+  for (const on of [{ story_point: 'bell' }, { outcome: 'rung' }, { rest }])
+    assert.match((await opened({ ...modal, on })).said(), /It does not play yet: pick when\./);
 });
 
 // Breaks: the quest a changed moment left with nothing to start it told nowhere.

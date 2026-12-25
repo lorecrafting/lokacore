@@ -44,7 +44,7 @@ import { known } from './known.ts';
 import { given } from './given.ts';
 import { refOf } from './refs.ts';
 import { wholeOf } from './whole.ts';
-import { dreams, playsWhen, triggers, unused } from './trigger.tsx';
+import { dreams, moment, playsWhen, triggers, unused } from './trigger.tsx';
 
 export const WORDS = {
   said: 'Edit when it plays',
@@ -67,10 +67,7 @@ function raw(at: At, doc: Obj) {
   if (!aimed(at, 'steps')) return false;
   const [, i, k] = JSON.parse(aim.key.slice(`${at.file}:`.length)) as Step[];
   const type = (doc.steps as Told[] | undefined)?.[Number(i)]?.type;
-  return (
-    i !== undefined &&
-    !(type === 'narrate' ? k === 'text' : type === 'choice' && k !== 'type' && k !== 'key')
-  );
+  return !(type === 'narrate' ? k === 'text' : type === 'choice' && k !== 'type' && k !== 'key');
 }
 const without = (o: Obj, ks: string[]) =>
   Object.fromEntries(Object.entries(o).filter(([k]) => !ks.includes(k)));
@@ -84,9 +81,8 @@ export function cutscene(at: At, root: Obj, doc: Obj, file: string, drop: ReactN
   const made = (given?.canon() as { scenes?: Record<string, object> } | undefined)?.scenes?.[
     ref ?? ''
   ];
-  const all = wholeOf(doc, made);
-  const mine = Object.keys((doc.on ?? {}) as Obj).find((k) => k !== 'outcome'); // another moment than the game still holds
-  if (mine) all.on = Object.fromEntries(Object.entries(all.on as Obj).filter(([k]) => [mine, 'outcome'].includes(k))); // prettier-ignore
+  const all = { ...wholeOf(doc, made) }; // a copy: with no parent it is the file as read
+  all.on = moment(doc.on as On, all.on as On);
   // a pattern, or one that extends another, may leave its kind out: a bed makes it a dream
   const kindless = !Object.hasOwn(doc, 'control');
   const branch = s.branches[kindless ? Number(dreams(all)) : branchOf(s.branches, doc)] ?? {};
@@ -95,7 +91,7 @@ export function cutscene(at: At, root: Obj, doc: Obj, file: string, drop: ReactN
   const cut = cutPages(cutOf(file));
   const props = (branch.properties ?? {}) as Props;
   return [
-    pages(inner, props, doc, file, cut),
+    pages(inner, props, doc, file, cut, dreams(all)),
     when || SAID.some((k) => all[k])
       ? sentences(inner, branch, doc, all, when, doc.extends !== undefined && !made)
       : null,
@@ -149,7 +145,14 @@ function rest(
 }
 
 /** Its pages: one at a time as the player reads them, or, its pencil pressed or words still to write, all to be written. */
-function pages(at: At, props: Props, doc: Obj, file: string, cut: ReturnType<typeof cutPages>) {
+function pages(
+  at: At,
+  props: Props,
+  doc: Obj,
+  file: string,
+  cut: ReturnType<typeof cutPages>,
+  dream: boolean,
+) {
   const steps = doc.steps as Told[] | undefined;
   if (steps === undefined && cut === undefined) return null; // unread: whose the pages are is not known yet
   const own = steps !== undefined || !cut;
@@ -171,7 +174,7 @@ function pages(at: At, props: Props, doc: Obj, file: string, cut: ReturnType<typ
         {act(WORDS.cut, () => drop(at, ['steps'], steps), undefined, 'keep the cut')}
       </View>
     ),
-    open ? writing(at, props, doc, all, own) : stage(file, said, asks),
+    open ? writing(at, props, doc, all, own, dream) : stage(file, said, asks),
   ]);
 }
 /** Whether any of its words are still to write; '' is a text key's while text.json is read. */
@@ -179,18 +182,20 @@ const blank = (said: string[], asks?: ReturnType<typeof asked>) =>
   [...said, ...(asks ? [asks.prompt, ...asks.answers.flatMap(Object.values)] : [])].some(unwritten);
 /** Whether words typed in a page of cutscene `file` are not saved: their box stays, and so do those that lost their page. */
 const unsaved = (file: string, steps: Told[] = []) => {
-  const kept = steps.map((s) => id({ file: 'text.json' } as At, [String(s?.text)])); // words by their key
+  const said = JSON.stringify(steps); // words kept by their key stand in it as that key
   return [...drafts.keys()].some(
     (k) =>
-      k.startsWith(`${file}:["steps"`) || k.startsWith(`${cutOf(file)} page `) || kept.includes(k),
+      k.startsWith(`${file}:["steps"`) ||
+      k.startsWith(`${cutOf(file)} page `) ||
+      said.includes(`"${/^text\.json:\["(.+)"\]$/.exec(k)?.[1]}"`),
   );
 };
 const cutOf = (file: string) => file.replace(/\.json$/, '.cut');
 /** Every page in its box, `own` file's or its .cut's. */
-function writing(at: At, props: Props, doc: Obj, all: Page[], own: boolean) {
+function writing(at: At, props: Props, doc: Obj, all: Page[], own: boolean, dream: boolean) {
   const steps = doc.steps as Told[] | undefined;
   const asks = (steps ?? []).findIndex((x) => x?.type === 'choice');
-  const more = own ? grows(steps) && !dreams(doc) && (() => addStep(at, steps)) : all.at(-1)?.more;
+  const more = own ? grows(steps) && !dream && (() => addStep(at, steps)) : all.at(-1)?.more;
   return (
     <View key="writing" style={OUT}>
       {drawPages(all)}
