@@ -6,6 +6,10 @@ import { View } from 'react-native';
 import { expect } from 'storybook/test';
 import * as quiet from '../author/build/quiet.tsx';
 
+const LATE = (press: () => void) => [
+  quiet.sentence([{ key: 'late', text: '2h', open: false, press }, ' after it starts.'], true),
+  quiet.name('Reeve', () => {}),
+];
 function Parts() {
   const [open, turn] = useState('');
   const flip = (k: string) => () => turn(open === k ? '' : k);
@@ -31,7 +35,11 @@ function Parts() {
       {open === 'bed' && quiet.reply(quiet.words('Two pennies.'))}
       {quiet.path([
         { key: 'a', head: 'Begins', children: quiet.words('Take the letter to Wat.') },
-        { key: 'b', head: 'Ends', children: quiet.name('Give Wat the letter', () => {}) },
+        { key: 'n', head: 'Then it ends', children: null },
+        {
+          ...{ key: 'b', head: 'Too late' },
+          children: quiet.line('Edit when', true, flip('late'), LATE(flip('late'))),
+        },
       ])}
       {quiet.foot(fold('add', 'Food'), fold('rest', 'Tags'))}
     </View>
@@ -55,5 +63,10 @@ export const All: StoryObj<typeof meta> = {
     await userEvent.click(behind);
     await expect(behind).toHaveAttribute('aria-expanded', 'true');
     await expect(canvas.getByText('When the player enters')).toBeVisible();
+    // Breaks: a short value at the start of a line covered by the touch box of its pencil
+    const late = canvas.getByRole('button', { name: '2h' });
+    late.scrollIntoView({ block: 'center' });
+    const { left, top, height } = late.getBoundingClientRect();
+    await expect(document.elementFromPoint(left + 2, top + height / 2)).toBe(late);
   },
 };

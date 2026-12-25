@@ -1296,21 +1296,23 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     it in [brackets]` (the compiler would only warn, TOUCH_LINK_MISSING; loka-hcnlh.138).
     One its own file places also offers `Remove placement` (6.3a; removes where it starts). Last under `Everything else`:
     `Fields` (its `def:` sheet) and the Delete foot.
-  - **A quest's own page** (`quest.tsx`, `questwalk.tsx`, `questjournal.tsx`; slice 9). Every list, link and `New quests` opens
-    it; its plain form is under `Fields`, and one kept in its area's one file has only that. At its head, one line says how
-    it stands in the playtest: its state, the time left and, not started, where the person who offers it is, with `Go there`. Then its `Name`, and
-    `Walkthrough`, shut until pressed: who or what starts it, what names it `While it runs`, its goal, each ending and failure
+  - **A quest's own page** (`quest.tsx`, `questpage.tsx`, `questsaid.ts`, `questwalk.tsx`, `questjournal.tsx`; loka-mgcff.6). Every list, link and
+    `New quests` opens it; its plain form is under `Fields`, and one kept in its area's one file has only that. At its head, one line says how
+    it stands in the playtest: its state, the time left and, not started, where the person who offers it is, with `Go there`; then a sentence for what the
+    journal calls it, and whether it can be taken again. Then a path, read downwards, as a player lives it: `Begins`, `Goal met`, and each ending and failure
+    under its own name. A stop has the journal's words there, as the player reads them, and under them a sentence for what brings the player to it: the offer,
+    answers, actions, rules and scenes that start or end it, the goal, the time limit, and its hints. Each has its pencil: the words open in their box, and in a sentence each value opens its field under it, or
+    leads to the thing that brings it. An ending with no words of its own shows the ones every such ending has, and its pencil can give it its own. What the quest it extends writes is read there, with no pencil.
+    At its foot: `Walkthrough`, shut until pressed: who or what starts it, what names it `While it runs`, its goal, each ending and failure
     with what brings it, and `What follows`, each line opening its home, the part the playtest stands at marked; past ten
-    lines every other part folds to its first. Then five parts under their names, in the order a player lives them: `Start`
-    (the answers and rules that start it, its offer), `Goal`, `Endings` and `Failure` (each ending by name with the answer,
-    rule, action or scene that brings it; the time limit), and `Journal`: its five entries, hints, other words and the words for
-    one ending each under the entry they belong to. Last, `What follows`: the rules that answer it. An Add stands only where the
-    file can take one, and starts as one that compiles: an offer by the first person on the page's room, else the first its
+    lines every other part folds to its first. `＋ Add to it`: only what the
+    file can take, each starting as one that compiles, and opened under its stop: an offer by the first person on the page's room, else the first its
     file may name; a limit of a day. An ending is typed by name, and makes a rule that brings it while the quest runs and its goal is met (the
     engine refuses one whose goal is not, with the player's move), when the player enters the page's room (else one of the quest's area; one where no such rule waits yet, while one can be spared: the last is kept for the rule that starts it, or ends it, while it has none),
     and opens it to be changed. A rule that starts it and one that ends or fails it never begin on the same room: the engine
-    refuses the move that would do both. With no other room, it says to add one; a patrol, an expedition and a swap end themselves, so have no such Add. A part the quest it extends writes is
-    said to be there, with no Add. A quest not in the game yet says so, over its fields. Whoever offers a
+    refuses the move that would do both. With no other room, it says to add one; a patrol, an expedition and a swap end themselves, so have no such Add.
+    `Everything else`: the words every ending has, those for one that fails or is given up, words for an ending nothing brings, the rules that answer it, `Fields` and Delete.
+    A quest not in the game yet says so. Whoever offers a
     quest has it under `Quests offered`, a room under `Rules and actions here`, and a conversation that starts or ends one
     has `Quest: <name>` on its open line.
   - **Project** (`contents.tsx`, `search.tsx`, `things.ts`; slice 10, [the design](../design/build-open-page.md)). The strip's `Project` opens

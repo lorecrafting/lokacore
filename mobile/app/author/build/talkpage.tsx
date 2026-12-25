@@ -21,7 +21,8 @@ import { HEADED, TALK } from './order.ts';
 import * as quiet from './quiet.tsx';
 import { row } from './roomedit.tsx';
 import { names } from './sentencepick.tsx';
-import { openTray, trayKey } from './tray.ts';
+import { keyOf, sentence, words } from './saidline.tsx';
+import { openTray } from './tray.ts';
 import { act } from './sheet.tsx';
 import { answerSaid, type Way } from './talksaid.ts';
 
@@ -38,7 +39,6 @@ const WORDS = {
   fields: 'Fields',
 };
 type Line = { ref: string; file: string; f: Form };
-const keyOf = (file: string, path: Step[]) => trayKey({ file } as At, path, 'talk');
 const played = (file: string, k: string) => `play ${file} ${k}`;
 const every = (file: string) => `every ${file}`;
 /** Plays answer `k` of the line in `file`, and no other of its answers; none, shuts them. */
@@ -55,68 +55,6 @@ const naming =
     const role = (doc.roles as Record<string, Record<string, string>> | undefined)?.[String(v)];
     return role ? nameOf(role.role!, role[role.role!]) : String(v);
   };
-/** `said` drawn, each value a press from its picker, or `fresh`, still being made, with its values ready to press; `rest`: the path of this sentence, its pencil's. */
-function sentence(
-  l: Line,
-  said: Piece[][],
-  label: string,
-  rest: Step[],
-  picker: (at: Step[]) => ReactNode,
-  fresh = false,
-) {
-  const { file } = l;
-  const [whole, at] = [keyOf(file, rest), (p: Step[]) => keyOf(file, [...rest, '', ...p])];
-  const now = [...opened].find((k) => pathIn(k, file, rest));
-  const editing = opened.has(whole) || !!now;
-  const value = (p: Exclude<Piece, string>): quiet.Value => {
-    const k = at('path' in p ? p.path : [p.go]);
-    return {
-      text: p.text,
-      key: k,
-      open: opened.has(k),
-      press: () => openTray(opened.has(k) ? whole : k),
-    };
-  };
-  const pieces = said.flatMap((s) => [
-    ' ',
-    ...s.map((p) => (typeof p === 'string' ? p : value(p))),
-  ]);
-  const line = quiet.line(label, editing, () => openTray(editing ? undefined : whole), [
-    quiet.sentence(pieces.slice(1), editing || fresh),
-    now && quiet.picker(picker(pathIn(now, file, rest)!)),
-  ]);
-  return { line, editing };
-}
-/** The path of the value that key `k` stands open for, within `rest` of `file`; none for another's. */
-function pathIn(k: string, file: string, rest: Step[]): Step[] | undefined {
-  const head = `tray ${file}:`;
-  if (!k.startsWith(head) || !k.endsWith(' talk')) return undefined;
-  const path = JSON.parse(k.slice(head.length, -' talk'.length)) as Step[];
-  const own = path.length > rest.length + 1 && path[rest.length] === '';
-  return own && rest.every((s, i) => path[i] === s) ? path.slice(rest.length + 1) : undefined;
-}
-const TEXT = { $ref: '#/$defs/TextKey' }; // words within a test, whose kind `deep` cannot tell
-/** Words the player reads at `path`, a pencil away from their box, which stands open while they are unwritten. */
-function words(
-  { file, f }: Line,
-  path: Step[],
-  label: string,
-  shown: (words: string) => ReactNode,
-) {
-  const v = path.reduce<unknown>((o, k) => Object(o)[k], f.doc);
-  const now = told(f.at, v);
-  const [key, blank] = [keyOf(file, path), now === undefined || now === '~'];
-  const open = blank || opened.has(key);
-  const line = quiet.line(label, open, blank ? undefined : () => openTray(open ? undefined : key), [
-    open ? (
-      <View style={OUT}>{deep(f, path) ?? block(f.at, path, TEXT, v, false)}</View>
-    ) : (
-      shown(now!)
-    ),
-  ]);
-  return { line, blank };
-}
-
 /** Where link `to` of answer `c` leads, in a sentence. */
 function leads({ ref, f }: Line, c: Obj, link: 'then' | 'then_failed'): Way {
   const to = c[link] as string | undefined;

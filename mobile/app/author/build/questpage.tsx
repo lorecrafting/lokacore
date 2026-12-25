@@ -1,0 +1,181 @@
+// A quest's own page as a player goes through it (loka-mgcff.6; the mock-up, docs/design/build-quiet.html): a path read
+// downwards, how it begins, its goal, and each way it ends. A stop has the journal's words there, then a sentence for what
+// brings the player to it, each a pencil away. Drawn with quiet.tsx's parts alone; what an Add makes is quest.tsx's.
+import type { ReactNode } from 'react';
+import { View } from 'react-native';
+import { plain } from '../../../../kernel/ts/play/card.ts';
+import type { Ending } from '../../../../kernel/ts/play/questpath.ts';
+import { space } from '../../book/tokens.ts';
+import { dur } from '../../book/words.ts';
+import { nameOf } from './captions.ts';
+import { deep, type Form } from './first.tsx';
+import { opened, toggle, type Obj, type Step } from './formwrite.ts';
+import type { Row } from './homes.tsx';
+import { inWords, told } from './itempage.tsx'; // a cycle: read at render time only
+import type { Named, Piece } from './itemsaid.ts';
+import { ownWords } from './questjournal.tsx';
+import { beginSaid, endSaid, goalSaid, isSaid, lateSaid, type Value } from './questsaid.ts';
+import { spaced } from './questwalk.tsx';
+import { kindOf, pathOf, wayRows } from './questways.ts';
+import { known } from './known.ts';
+import * as quiet from './quiet.tsx';
+import { keyOf, sentence, words } from './saidline.tsx';
+import { openTray } from './tray.ts';
+
+const WORDS = {
+  is: 'Edit what it is called',
+  begins: 'Begins',
+  active: 'Edit the words while it runs',
+  begin: 'Edit how it begins',
+  met: 'Goal met',
+  objectives_met: 'Edit the words once the goal is met',
+  goal: 'Edit the goal',
+  ways: (n: number) => `Then it ends one of ${n} ways`,
+  ends: 'Ends',
+  none: 'Nothing ends it yet.',
+  words: (e: string) => `Edit the words for “${e}”`,
+  brings: (e: string) => `Edit what brings “${e}”`,
+  done: 'The goal is met.',
+  shared: 'Every ending with no words of its own has these.',
+  sharedFail: 'Every failure with no words of its own has these.',
+  unwritten: 'Not written yet.',
+};
+export type Quest = { ref: string; key: string; file: string; f: Form; whole: Obj; unread: boolean; parent?: string }; // prettier-ignore
+const at = (o: unknown, path: Step[]) => path.reduce<unknown>((v, k) => Object(v)[k], o);
+const blank = (said?: string) => said === undefined || said === '~';
+const named =
+  (f: Form): Named =>
+  (kind, v) => {
+    if (kind === 'condition') return inWords(v);
+    const said = kind === 'text' ? told(f.at, v) : nameOf(kind, v);
+    return blank(said) ? '…' : said!;
+  };
+/** A value the quest's own file writes is a press; its parent's is read. */
+const value =
+  ({ f, whole }: Quest): Value =>
+  (text, ...path) =>
+    at(f.doc, path) === undefined && at(whole, path) !== undefined ? text : { path, text };
+
+/** Opens the field at `path` under the sentence of stop `stop`. */
+export const openAt = (file: string, stop: string, path: Step[]) =>
+  openTray(keyOf(file, [stop, '', ...path]));
+/** Sentence `stop` of the page; `rows`: what it leads to. */
+function said(q: Quest, stop: string, label: string, pieces: Piece[][], rows: Row[] = []) {
+  const go = Object.fromEntries(rows.map((r) => [r.key, r.open]));
+  const field = (path: Step[]) => {
+    const has = at(q.f.doc, path);
+    if (has === undefined) return path[1] ? null : known.first(q.file, path as string[]); // a goal still to be set; one just added is not here yet
+    return deep(q.f, path, plain(has) || Array.isArray(has) ? 'open' : undefined);
+  };
+  return sentence({ file: q.file, go }, pieces, label, [stop], field).line;
+}
+const ways = (rows: Row[]) => rows.map(({ key, words }) => ({ key, words, kind: kindOf(key) }));
+/** The journal's words at `stage`, where it has any. */
+function journal(q: Quest, stage: 'active' | 'objectives_met') {
+  const path = ['journal', stage];
+  const has = at(q.whole, path);
+  return has === undefined ? null : words(q, path, WORDS[stage], quiet.words, has).line;
+}
+/** What the journal says once it ends as `e`: its own words, or those `every` ending with none has, where a press gives it its own. */
+function endWords(q: Quest, e: string, every: 'resolved' | 'failed') {
+  const [path, shared] = [
+    ['journal', 'outcomes', e],
+    ['journal', every],
+  ];
+  const label = WORDS.words(spaced(e));
+  const own = at(q.whole, path);
+  if (own !== undefined) return words(q, path, label, quiet.words, own).line;
+  const has = at(q.whole, shared);
+  if (has === undefined) return null;
+  const key = keyOf(q.file, path);
+  const open = opened.has(key);
+  const now = told(q.f.at, has);
+  const mine = at(q.f.doc, ['journal']) !== undefined; // else its parent's whole
+  return quiet.line(label, open, mine ? () => openTray(open ? undefined : key) : undefined, [
+    open ? (
+      <View key="shared" style={OUT}>
+        {deep(q.f, shared)}
+        <View style={INSET}>
+          {quiet.sentence([every === 'failed' ? WORDS.sharedFail : WORDS.shared], false)}
+        </View>
+        {ownWords(q.f, e)}
+      </View>
+    ) : blank(now) ? (
+      quiet.sentence([WORDS.unwritten], false)
+    ) : (
+      quiet.words(now)
+    ),
+  ]);
+}
+/** Ending or failure `e`: its words, and what brings it. */
+function ending(q: Quest, { outcome, by, own }: Ending, every: 'resolved' | 'failed'): quiet.Stop {
+  const rows = wayRows(by);
+  const name = spaced(outcome);
+  const itself =
+    every === 'failed' ? lateSaid(q.whole.deadline as Obj, value(q), dur) : [WORDS.done];
+  const pieces = endSaid(ways(rows), own && itself);
+  return {
+    key: `end ${outcome}`,
+    head: name[0]!.toUpperCase() + name.slice(1),
+    children: [
+      endWords(q, outcome, every),
+      said(q, `end ${outcome}`, WORDS.brings(name), pieces, rows),
+    ],
+  };
+}
+/** How it begins, and its goal. */
+function firstStops(q: Quest, starts: Row[]): quiet.Stop[] {
+  const [say, v] = [named(q.f), value(q)];
+  const begins = beginSaid(q.whole, v, say, ways(starts));
+  const goal = goalSaid(q.whole, v, say, q.unread);
+  return [
+    {
+      ...{ key: 'begins', head: WORDS.begins },
+      children: [journal(q, 'active'), said(q, 'begins', WORDS.begin, begins, starts)],
+    },
+    {
+      ...{ key: 'goal', head: WORDS.met },
+      children: [journal(q, 'objectives_met'), said(q, 'goal', WORDS.goal, goal)],
+    },
+  ];
+}
+/** Each way it ends. */
+function lastStops(q: Quest): quiet.Stop[] {
+  const p = pathOf(q.ref); // none until the game holds it
+  const late = (q.f.doc.deadline as Obj | undefined)?.outcome;
+  const ends = p?.endings ?? [];
+  const fails: Ending[] =
+    p?.failures ?? (late ? [{ outcome: String(late), by: [], own: true }] : []);
+  const n = ends.length + fails.length;
+  const none = said(q, 'none', WORDS.ends, [[WORDS.none]]);
+  return [
+    ...(p && !ends.length ? [{ key: 'none', head: WORDS.ends, children: none }] : []),
+    ...(ends.length && n > 1 ? [{ key: 'ways', head: WORDS.ways(n), children: null }] : []),
+    ...ends.map((e) => ending(q, e, 'resolved')),
+    ...fails.map((e) => ending(q, e, 'failed')),
+  ];
+}
+/** What it is called, then its path. */
+export function questStops(q: Quest): ReactNode[] {
+  const starts = wayRows(pathOf(q.ref)?.starts ?? []);
+  const nameless = told(q.f.at, q.f.doc.name) === '~';
+  const is = isSaid(q.whole, value(q), named(q.f), q.parent);
+  return [
+    nameless && <View key="name">{deep(q.f, ['name'])}</View>, // nothing to read yet: write it
+    said(q, 'is', WORDS.is, is.slice(+nameless)),
+    <View key="path" style={INSET}>
+      {quiet.path([...firstStops(q, starts), ...lastStops(q)])}
+    </View>,
+  ];
+}
+type Lists = { adds: ReactNode; rest: ReactNode; walk?: ReactNode };
+/** The foot of the page: what plays it through, what it may also have, and all that is rare. */
+export function questFoot({ file }: Quest, first: ReactNode, { adds, rest }: Lists) {
+  const fold = (k: string, of: ReactNode) => ({
+    ...{ open: opened.has(k), turn: () => toggle(k), body: () => of },
+  });
+  return quiet.foot(fold(addsKey(file), adds), fold(`${file} rest`, rest), first);
+}
+export const addsKey = (file: string) => `${file} adds`;
+const INSET = { paddingHorizontal: space.md } as const; // mutate-skip: layout
+const OUT = { marginHorizontal: -space.md } as const; // mutate-skip: layout
