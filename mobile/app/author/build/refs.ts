@@ -40,7 +40,7 @@ export function ordered(
   };
 }
 
-const keyOf = (ref: string) => ref.slice(ref.lastIndexOf('/') + 1);
+export const keyOf = (ref: string) => ref.slice(ref.lastIndexOf('/') + 1);
 /** A ref's name in a builder label (loka-hcnlh.131): its written name or room title, else its key;
  * never `~` (ruling 9). An empty name or title is unwritten too. */
 export function nameOf(ref: string, story: Told | undefined, rooms: Room[]) {

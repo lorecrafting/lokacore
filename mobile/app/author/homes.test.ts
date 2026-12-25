@@ -281,6 +281,7 @@ test("a person's own page has a line for what restocks them, and lists it", asyn
 
 // Breaks: what happens in a room missing from its own page, or a refusal said nowhere, or twice, there.
 test("a room's own page holds what happens there, and says a refusal once", async () => {
+  known.rooms = [{ ...hall, file: undefined }] as never; // one its area's one file holds: read here, with no pencil
   const page = () => sheets.room.body('hall');
   assert.ok(labels(page()).includes('Add rule'));
   tell('No such room');
@@ -294,4 +295,32 @@ test("a room's own page holds what happens there, and says a refusal once", asyn
   tell('No such room');
   await settle();
   assert.deepEqual(said(), ['No such room'], 'under the open side');
+});
+
+// Breaks (loka-vssri): who and what starts in another room not said on its page, by key, or as no way to theirs; one that starts
+// elsewhere counted; Add making a person in the room the player is in; what is rare of it standing open.
+test('another room’s page says who starts there, and adds one there', async () => {
+  known.rooms = [{ ...hall, file: undefined }] as never;
+  const [HEN, FOX, EGGS] = [at('npc', 'hen'), at('npc', 'fox'), at('item', 'eggs')];
+  const edges = [
+    { from: HEN, to: HALL, path: '.room' },
+    { from: at('reaction', 'a'), to: HALL, path: '.room' }, // a rule about it starts nowhere
+    { from: FOX, to: at('room', 'yard'), path: '.room' },
+    { from: HALL, to: EGGS, path: '.items' },
+  ];
+  Object.assign(known.story!, { graph: { nodes: [], edges } });
+  known.story!.names![EGGS] = 'some eggs';
+  known.here = () => 'yard';
+  const page = () => sheets.room.body('hall');
+  assert.ok(words(page()).includes('Old Hen and some eggs start here.'), words(page()));
+  await press(page(), 'some eggs');
+  assert.deepEqual(opens, ['item:eggs']);
+  assert.ok(!labels(page()).includes('Move to area'));
+  await press(page(), 'Everything else');
+  assert.ok(labels(page()).includes('Move to area'));
+  await press(page(), '＋ Add to it');
+  assert.ok(!labels(page()).includes('Move to area'), 'one at a time');
+  await press(page(), 'Person');
+  assert.ok(JSON.stringify(posts).includes('"kind":"npcs"'), JSON.stringify(posts));
+  assert.ok(posts.some(([, s]) => JSON.stringify(s.ops ?? '').includes('hall')), JSON.stringify(posts)); // prettier-ignore
 });

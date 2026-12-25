@@ -1203,9 +1203,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     plain footer.
   - **A room's own page** (`room.tsx`, `about.tsx`; [the open page](../design/build-open-page.md), slice 7). Titled by the
     room's title, or its key while that is unwritten (wherever Build names a room; ruling 9), never `~`. From the top: the
-    refusal line; its file's `Name` and `Description`, drawn and written as its `def:` sheet's fields are (loka-hcnlh.133,
-    audit F4.1; none for a room defined in an area bundle); its ways out, the cross above; what happens here (below); and
-    `About this room`, shut until pressed: `Area: <area>`, opening the area's page; an `Area` field holding the room's area and
+    refusal line; its description as the player reads it, whose pencil opens its file's `Name` and `Description` (open while one is unwritten; no pencil for a
+    room an area's one file holds; loka-vssri); its ways out, the cross above; who and what starts there, each name a way to its page; what happens here (below); then
+    `＋ Add to it` (`Person`, `Item`, made there) and `Everything else`, as every page ends; the room the player is in has the latter as `About this room`. It holds: `Area: <area>`, opening the area's page; an `Area` field holding the room's area and
     `Move to area` (empty: the root); the fields used rarely (its other descriptions, darkness, sound, tags and the
     like); `Fields`, its `def:` sheet; and the foot, `Referred to by` and `Delete <key>`.
     In Build the room page itself has the last two parts behind its one line (The quiet page). Another room's own page opens from the Map's `Edit`, a list, a search or a link.

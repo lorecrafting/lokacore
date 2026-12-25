@@ -42,7 +42,7 @@ const files = new Map<string, unknown>([
       name: { prose: 'Chick' },
     },
   ], // its description is Wren's; a map keyed `name`
-  ['rooms/hut.json', { exits: {}, description: { prose: 'A hut.' } }], // no name yet: a room needs one
+  ['rooms/hut.json', { exits: {}, name: { prose: 'Hut' }, description: { prose: 'A hut by a [well](old_well).' } }], // prettier-ignore
   ['npcs/hob.json', { room: 'hut', name: 'npc.hob.short', description: 'npc.hob.look' }], // text keys
   ['text.json', { 'npc.hob.short': 'Hob' }], // his look's words are missing
 ]);
@@ -164,10 +164,17 @@ test('the Room and Person sheets show Name and Description first, written as the
     sheets.npc.body('chick');
     await settle();
   }
-  assert.deepEqual(
-    fields(() => sheets.room.body('hut'), 'rooms/hut.json'),
-    ['name', 'description'],
-  );
+  const hut = () => nodes(sheets.room.body('hut'));
+  const button = (name: string) => hut().find((n) => n.props?.accessibilityRole === 'button' && [words(n), n.props.accessibilityLabel].includes(name)); // prettier-ignore
+  assert.deepEqual(fields(hut, 'rooms/hut.json'), [], 'read, until its pencil is pressed');
+  assert.ok(hut().map(words).includes('A hut by a well.'), 'as the player reads them');
+  button('Edit the words').props.onPress({ stopPropagation() {} });
+  assert.deepEqual(fields(hut, 'rooms/hut.json'), ['name', 'description']);
+  opened.clear();
+  const { name: _, ...unnamed } = files.get('rooms/hut.json') as Record<string, unknown>;
+  files.set('rooms/hut.json', unnamed);
+  (reread(), await settle(), hut(), await settle());
+  assert.deepEqual(fields(hut, 'rooms/hut.json'), ['name', 'description'], 'no name: one to write');
   opened.add('tray npcs/wren.json:["words"] said'); // its pencil pressed
   assert.deepEqual(
     fields(() => sheets.npc.body('wren'), 'npcs/wren.json'),
