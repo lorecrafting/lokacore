@@ -37,16 +37,32 @@ export function madeOf(id: string) {
   if (made) return refString(made);
   return Object.entries(given?.game.entityIds() ?? {}).find(([, of]) => of === id)?.[0] ?? '';
 }
-/** The room line of entity `id`, its key and words; none for one the files give none. */
+type Line = {
+  room?: { key: string }; // where a person starts
+  room_line?: string;
+  room_line_variants?: { room?: { key: string }; when?: unknown; description: string }[];
+};
+const lineOf = (id: string): Line | undefined => {
+  const c = given?.canon() as { [k in 'npcs' | 'items']?: Record<string, Line> } | undefined;
+  return c?.npcs?.[madeOf(id)] ?? c?.items?.[madeOf(id)];
+};
+/** Whether entity `id` is a person away from where they start, by a schedule or a rule; a spawned one starts anywhere. */
+const away = (id: string) =>
+  !!lineOf(id)?.room &&
+  lineOf(id)!.room!.key !== given!.here() &&
+  !given!.game.world?.().state.created?.[id];
+/** Whether entity `id` has lines for a room or a condition, its template's too. */
+export const hasLines = (id: string) => !!lineOf(id)?.room_line_variants?.length;
+/** The line of its own entity `id` has in the room here, its key and words: the one the page shows, else the one written for
+ * this room, else, where it starts, its plain one; none for a person who has none here yet, or for one the files give none. */
 export function roomLine(id: string) {
-  const ref = madeOf(id);
-  const c = given?.canon() as
-    { [k in 'npcs' | 'items']?: Record<string, { room_line?: string }> } | undefined;
-  const key = (c?.npcs?.[ref] ?? c?.items?.[ref])?.room_line;
+  const e = given?.game.view().view?.entities?.find((o) => o.id === id);
+  const d = lineOf(id);
+  const here = d?.room_line_variants?.find((v) => v.room?.key === given!.here() && !v.when);
+  const key = e?.room_line ?? here?.description ?? (away(id) ? undefined : d?.room_line);
   return key ? { key, words: said(key) } : undefined;
 }
 
-type Line = { room_line?: string; room_line_variants?: { description: string }[] };
 /** What is heard but for the blank lines a room does without: `~` there means it only says who is here (loka-a3juf). */
 export function needed<M extends { placeholders?: Record<string, string> }>(m: M): M {
   const { npcs, items } = (given?.canon?.() ?? {}) as Record<string, Record<string, Line>>;

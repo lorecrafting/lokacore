@@ -320,7 +320,7 @@ A character other than the player: its key, words, name, room line and descripti
 | resource_starts | map of [ResourceInt](source-kinds.gen.md#resourceint) |  | Starting value of each named resource. |
 | room | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The room a fresh world puts it in. |
 | room_line | [TextKey](source-kinds.gen.md#textkey) | yes | The line of its own a room shows for it, where it starts. |
-| room_line_variants | [TextVariants](source-kinds.gen.md#textvariants) |  | Other lines of its own, there and in the rooms of its schedule; first match wins. |
+| room_line_variants | [RoomLineVariants](source-kinds.gen.md#roomlinevariants) |  | Other lines of its own: for a room, a condition or both; first match wins. |
 | services | list of [DefinitionRef](source-kinds.gen.md#definitionref) |  | Services this NPC offers. |
 | shop | [Shop](source-kinds.gen.md#shop) |  | Makes the NPC a shopkeeper: the items offered, their prices and the lines told on buying and selling. |
 | spawn_template | `true` |  | Not placed in a fresh world; used as a population template. |
@@ -1503,6 +1503,16 @@ What the player sees between dying and waking: lines shown in order, over a numb
 |---|---|---|---|
 | lines | list of [TextKey](source-kinds.gen.md#textkey) | yes | The revival lines, shown in order. |
 | seconds | integer | yes | How long the client takes to show every line. |
+
+### RoomLineVariants
+
+Other lines an NPC has in a room, each for the room it names, while its condition holds, or both; the first that matches wins. One with no room is for every room the NPC starts in or its schedule names.
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| [].description | [TextKey](source-kinds.gen.md#textkey) | yes | The words of the line, its name in [brackets]. |
+| [].room | [DefinitionRef](source-kinds.gen.md#definitionref) |  | The room this line is for; leave it out for every room it starts in or its schedule names. |
+| [].when | [Policy](vocabulary.gen.md#policy-leaves) |  | This line is used only while this condition holds; leave it out for always. |
 
 ### ScriptedTarget
 

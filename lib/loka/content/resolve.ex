@@ -356,15 +356,7 @@ defmodule Loka.Content.Resolve do
   defp located(rel, %{"location" => %{"in" => k} = loc}, m, defs),
     do: reference(rel, ["location"], {k, k}, loc, m, defs)
 
-  defp located(rel, npc, m, defs) do
-    schedule = Map.get(npc, "daily_schedule", %{})
-
-    reference(rel, [], {"room", "room"}, npc, m, defs) ++
-      for {h, r} <- schedule,
-          is_map(r) and not is_map_key(r, "room"),
-          d <- reference(rel, ["daily_schedule"], {h, "room"}, schedule, m, defs),
-          do: d
-  end
+  defp located(rel, npc, m, defs), do: Loka.Content.NpcFields.rooms(rel, npc, m, defs)
 
   defp texts(defs, text) do
     for(

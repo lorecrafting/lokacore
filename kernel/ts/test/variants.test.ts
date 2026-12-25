@@ -182,6 +182,40 @@ test('an entity has its own line only where its author put it, and while it is s
   assert.equal(line(fight, guard), undefined, 'in a fight');
 });
 
+// Breaks (owner 2026-12-24: a line for each stop of a schedule): a line written for the yard shown elsewhere, or not shown
+// there; drawn over a mood when it has no condition of its own; one with a condition not tried first; or the plain line
+// lost where she starts.
+test('a line written for one room is hers there, and only there', () => {
+  const maud = `${C}:npc/maud`;
+  const ids = fresh().roomIds;
+  const [tavern, yard] = ['tavern', 'yard'].map((k) => ids[`${C}:room/${k}`]!);
+  const [cartridge_id, cartridge_version] = C.split('@');
+  const room = { cartridge_id, cartridge_version, kind: 'room', key: 'yard' };
+  const noon = { room, when: { op: 'time_window', from: 12, to: 13 }, description: 'at.noon' };
+  const line = (at: EntityId, extra = {}, first: object[] = []) => {
+    const lines = {
+      room_line_variants: [...first, noon, { room, description: 'at.yard' }],
+      ...extra,
+    };
+    const npcs = { ...content.npcs, [maud]: { ...content.npcs![maud]!, ...lines } };
+    const seed = ctx('0d4e8a5c-3f1b-4c2a-9e7d-6b5a4c3d2e1f');
+    const w = newWorld({ ...content, npcs } as Cartridge, seed, [1, 2, 3, 4]);
+    const containers = { ...w.state.containers, [w.entityIds[maud]!]: at, [w.body!]: at };
+    const now = { ...w, state: { ...w.state, containers } } as World;
+    return gameView(now).entities.find((e) => e.id === w.entityIds[maud])?.room_line;
+  };
+  assert.equal(line(yard!), 'at.yard');
+  assert.equal(line(tavern!), 'npc.maud.room');
+  const always = { op: 'time_window', from: 0, to: 12 };
+  assert.equal(line(yard!, {}, [{ ...noon, when: always }]), 'at.noon');
+  const moody = { name_variants: [{ when: always, description: 'npc.maud.afraid' }] };
+  assert.equal(line(yard!, moody), undefined, 'afraid, she does not hang the washing');
+  // Breaks: the order the author wrote not kept, a line that names the room tried before one for every room above it.
+  const named = { room: { ...room, key: 'tavern' }, description: 'at.tavern' };
+  const all = { room_line_variants: [{ description: 'at.all' }, named] };
+  assert.equal(line(tavern!, all), 'at.all');
+});
+
 // Breaks: npc_present ignoring the NPC's room (absent guard), its life (dead guard) or the actor's
 // room, or the leaf reading the target detail instead of the named NPC.
 test('the shove at the guard is offered only while the guard is in the taproom and alive', () => {

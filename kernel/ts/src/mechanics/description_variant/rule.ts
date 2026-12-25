@@ -6,7 +6,14 @@ import { living } from '../death/shared.ts';
 // §14, §18). Accepted Look records visible NPC observations under knowledge@1; the host shows the GameView or the thing, each
 // described by describe(). A target_id is re-validated here, whatever resolved it: no detail or
 // entity by that id is not_found, one elsewhere not_present.
-import type { CharacterId, DescriptionVariant, EntityId, TextKey } from '../../contracts.gen.ts';
+import type {
+  CharacterId,
+  DefinitionRef,
+  DescriptionVariant,
+  EntityId,
+  Policy,
+  TextKey,
+} from '../../contracts.gen.ts';
 import {
   accepted,
   bodyOf,
@@ -57,7 +64,6 @@ export const describe = (
 
 const VARIANTS = {
   short: 'name_variants',
-  room_line: 'room_line_variants',
   description: 'description_variants',
 } as const;
 /** An entity's `field` text as `actor` sees it: its variants (`name_variants` for `short`), the entity the target (toolbox row W6). */
@@ -65,7 +71,7 @@ export const describeEntity = (
   world: World,
   actor: CharacterId,
   id: EntityId,
-  field: 'short' | 'room_line' | 'description',
+  field: 'short' | 'description',
   steps: Steps = { n: 0 },
 ): TextKey => {
   const e = world.entities[id];
@@ -80,20 +86,26 @@ function placed(e: World['entities'][string]) {
   return [e.room, ...values(e.daily_schedule ?? {}), ...cases.map((c) => c.room)];
 }
 /**
- * The line of its own entity `id` has in room `at`, as `actor` sees it (loka-a3juf): the first of its `room_line_variants` that
- * holds, in a room its author puts it in; else its `room_line`, in the first of them, while its name is its plain one (a
- * cowering goblin does not sharpen a knife). None elsewhere. A creature a spawn made has it wherever it roams; a thing made
- * in play (a corpse, a harvest) has none.
+ * The line of its own entity `id` has in room `at`, as `actor` sees it (loka-a3juf): the first of its `room_line_variants` for
+ * that room (one that names none: for every room its author puts it in) that holds; else its `room_line`, in the first of
+ * those rooms. One with no condition of its own waits for its plain name: a cowering goblin does not sharpen a knife. None
+ * elsewhere. A creature a spawn made has it wherever it roams; a thing made in play (a corpse, a harvest) has none.
  */
 export function lineIn(world: World, actor: CharacterId, id: EntityId, at: EntityId, steps: Steps) {
   const e = world.entities[id];
   const made = !!world.state.created?.[id];
+  if (made && e.kind === 'item') return {};
   const rooms = made ? [at] : placed(e).map((r) => world.roomIds[refString(r)]);
-  if (!rooms.includes(at) || (made && e.kind === 'item')) return {};
-  const room_line = describeEntity(world, actor, id, 'room_line', steps);
-  const plain = () =>
-    rooms[0] === at && describeEntity(world, actor, id, 'short', steps) === e.short;
-  return room_line !== e.room_line || plain() ? { room_line } : {};
+  const calm = describeEntity(world, actor, id, 'short', steps) === e.short;
+  const lines: readonly { room?: DefinitionRef; when?: Policy; description: TextKey }[] =
+    e.room_line_variants ?? [];
+  const line = lines.find(
+    (v) =>
+      (v.room ? world.roomIds[refString(v.room)] === at : rooms.includes(at)) &&
+      (v.when ? holds(world, actor, v.when, { target: id, steps }) : calm),
+  );
+  if (line) return { room_line: line.description };
+  return calm && rooms[0] === at ? { room_line: e.room_line } : {};
 }
 
 /** Toolbox rows W15 and FD9: the player's displayed name (world.identity), its body the target;

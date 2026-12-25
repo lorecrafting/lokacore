@@ -7,7 +7,7 @@ import type { At, MapRoom } from './map.ts';
 import { freeKey, NAMED, nodeOf } from './keys.ts';
 export { childKey, freeKey, NAMED, nodeOf } from './keys.ts';
 import { shop, type Shop } from './shopedit.ts';
-import { here, rule } from './homeedit.ts';
+import { here, lineIn, rule } from './homeedit.ts';
 import { line, talk, type After } from './talkedit.ts';
 import { addBeat, addPart, bind, dropBeat, dropPart, titleBeat, titlePart } from './outlineedit.ts';
 
@@ -203,6 +203,8 @@ export async function create(
   return name;
 }
 
+const gone = (field: string): Op => ({ path: [field], delete: true });
+
 /** Move to area: the file moves to `areas/<area>/rooms/`, or to the root for null. */
 const move = async (s: Run, r: MapRoom, area: string | null) =>
   s.call('move', { file: fileOf(r), was: (await s.read(fileOf(r))).was, area });
@@ -290,9 +292,9 @@ export function editor(io: Io) {
       run((s) => s.change(file, () => [spot(dir, kind, key)])),
     /** No placement (the sheets' Delete): `file`'s NPC or item starts nowhere until placed again. */
     unput: (file: string, dir: 'npcs' | 'items') =>
-      run((s) =>
-        s.change(file, () => [{ path: [dir === 'npcs' ? 'room' : 'location'], delete: true }]),
-      ),
+      run((s) => s.change(file, () => [gone(dir === 'npcs' ? 'room' : 'location')])),
+    /** A line of the person of `file` for room `r`, to write there; `had`: they have some, from whatever file. */
+    lineIn: (file: string, r: MapRoom, had: boolean) => run((s) => lineIn(s, file, r, had)),
     move: (r: MapRoom, area: string | null) => run((s) => move(s, r, area)),
     /** Add dialogue (the Person sheet): a new dialogue `npc` speaks; resolves its file. */
     talk: (npc: string, name: string) => run((s) => talk(s, npc, name)),

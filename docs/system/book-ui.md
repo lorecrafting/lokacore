@@ -1627,8 +1627,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       or `not in the world now`, with `Go there`.
   - **Room lines** ([owner, 2026-12-24](../decisions/owner-decision-room-lines-2026-12-24.md)). A line of one's own is a line of the page, with its own pencil, written where it
     stands. One that is not on the page (blank, or its thing gathered now) stands under the sentence that names the thing once that
-    sentence's pencil is pressed (People and things in place), and reads as Build's other unwritten lines (never `~`). A blank one is
-    not in Checks. The rest of a person who stands on a line is at the end of their own page: a line for each part, then `Add…`.
+    sentence's pencil is pressed (People and things in place), and reads as Build's other unwritten lines (never `~`). A person
+    away from where they start, with no line for this room, has `Add a line for this room` there instead: it adds a blank one, written where
+    it then stands. A blank one is not in Checks. The rest of a person who stands on a line is at the end of their own page: a line for each part, then `Add…`.
   - **Other descriptions** (loka-hcnlh.184.34). Behind the page. Two or more not in force are one line, `N other descriptions`, which opens to each one's; one alone is
     drawn at once. Each has its words, cut to one line, whose press opens the room's own page; under them its reason, `only when: …` (the
     condition in [the sentence](#author-mode-dev-only)'s words), never cut, whose press opens *why*; and `Preview as` beside them.

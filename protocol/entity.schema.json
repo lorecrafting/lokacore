@@ -563,8 +563,8 @@
         "room_line": {"description":"The line of its own a room shows for it, where it starts.",
           "$ref": "text.schema.json#/$defs/TextKey"
         },
-        "room_line_variants": {"description":"Other lines of its own, there and in the rooms of its schedule; first match wins.",
-          "$ref": "#/$defs/TextVariants"
+        "room_line_variants": {"description":"Other lines of its own: for a room, a condition or both; first match wins.",
+          "$ref": "#/$defs/RoomLineVariants"
         },
         "description": {"description":"The words examine shows.",
           "$ref": "text.schema.json#/$defs/TextKey"
@@ -913,6 +913,46 @@
               }
             },
             "description": "npc.maud.description_bruised"
+          }
+        ]
+      ]
+    },
+    "RoomLineVariants": {
+      "description": "Other lines an NPC has in a room, each for the room it names, while its condition holds, or both; the first that matches wins. One with no room is for every room the NPC starts in or its schedule names.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "room": {
+            "description": "The room this line is for; leave it out for every room it starts in or its schedule names.",
+            "$ref": "identity.schema.json#/$defs/DefinitionRef"
+          },
+          "when": {
+            "description": "This line is used only while this condition holds; leave it out for always.",
+            "$ref": "policy.schema.json#/$defs/Policy"
+          },
+          "description": {
+            "description": "The words of the line, its name in [brackets].",
+            "$ref": "text.schema.json#/$defs/TextKey"
+          }
+        },
+        "required": [
+          "description"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 16,
+      "examples": [
+        [
+          {
+            "room": {
+              "cartridge_id": "toolbox_showcase",
+              "cartridge_version": "0.0.1",
+              "kind": "room",
+              "key": "mill"
+            },
+            "description": "npc.tam.at_mill"
           }
         ]
       ]
