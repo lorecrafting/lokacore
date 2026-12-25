@@ -1,4 +1,4 @@
-# size: allow 406, one row per refusal a writer can meet; the table reads together (PLACEHOLDER_TILDE, loka-vduxr.69)
+# size: allow 407, one row per refusal a writer can meet; the table reads together (PLACEHOLDER_TILDE, loka-vduxr.69)
 defmodule Loka.Content.Explain do
   @moduledoc """
   Diagnostics in plain words: one line each, `severity: file:line what to do`
@@ -29,7 +29,7 @@ defmodule Loka.Content.Explain do
          UNRESOLVED_REFERENCE | Nothing is called `{target}`. | Add it to text.json (or under this file's roles), or change the name.
          UNREACHABLE_DETAIL | No room text ever mentions the detail `{field}`. | Link to it from the description or another detail, or remove it.
          CONTAINMENT_CYCLE | These things contain each other. | Change one location so the chain ends in a room.
-         CONDITION_CYCLE | These conditions read each other, so none of them can be worked out. | Remove one `named` so the chain ends at a condition written out in full.
+         CONDITION_CYCLE | These conditions read each other, so none of them can be worked out. | Remove one `named` or `quest_ready` so the chain ends at a condition written out in full.
          CAPACITY_EXCEEDED | This container holds {held} but has room for {capacity}. | Raise its capacity or start it with less.
          TOUCH_LINK_MISSING | This line has no link to `{target}`, so a phone player cannot tap it. | Link it in the text: `[words](key)`.
          UNKNOWN_COMMAND | `{field}` names a command this cartridge may not use. | Use a command from the action reference in docs/system/cartridge.md.
@@ -50,6 +50,7 @@ defmodule Loka.Content.Explain do
          FACT_SCOPE_UNSUPPORTED | This fact's scope cannot be used here. | Use a fact with another scope, or change this fact's scope in facts.json.
          CLIENT_FEATURE_UNSUPPORTED | This app does not support a feature the cartridge requires. | Remove it from requires.client_features in cartridge.json.
          EMPTY_TIME_WINDOW | This time window can never be open. | Widen its hours or days.
+         quest_ready | This waits for the goal of a quest whose goal is not set, or which ends by itself. | Set the quest's goal, or remove this condition.
          OUTCOME_MISMATCH | This outcome does not fit the choice or story point it belongs to. | Keep one effect on the choice and name an outcome its story point declares.
          RESOURCE_SPEC_INVALID | A resource must have minimum <= start <= maximum. | Fix these numbers.
          BODY_BELOW_ZERO | A body with hp below 0 could never die from a blow. | Set this hp's `minimum` and `start` to 0 or more.

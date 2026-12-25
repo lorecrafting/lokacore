@@ -44,6 +44,7 @@ export const IF: Record<string, [Pattern, Pattern]> = {
   ],
   light_off: ['the player holds no lit light', 'the player holds a lit light'],
   quest_state: ['{quest} is {state}', '{quest} is not {state}'],
+  quest_ready: ['the goal of {quest} is met', 'the goal of {quest} is not met'],
   fact_compare: [`{fact}${WHOSE} is {equals}`, `{fact}${WHOSE} is not {equals}`],
   fact_at_least: [`{fact}${WHOSE} is {at_least} or more`, `{fact}${WHOSE} is below {at_least}`],
   time_since: [
@@ -195,7 +196,10 @@ export const GROUPS = {
       'The player',
       'has_item wearing level_compare stat_compare skill_compare resource_compare status_active visited_count light_off',
     ],
-    ['What has happened', 'quest_state fact_compare fact_at_least time_since escort_state'],
+    [
+      'What has happened',
+      'quest_state quest_ready fact_compare fact_at_least time_since escort_state',
+    ],
     [
       'Here and now',
       'npc_present item_present population_count cue_perceived barrier_state target_present has_tag',

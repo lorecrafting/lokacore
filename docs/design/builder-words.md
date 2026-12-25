@@ -131,7 +131,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 - `quest.tsx`, `questpage.tsx`, `questsaid.ts` (loka-mgcff.6): a quest's page: `Begins`, `Goal met`, `Then it ends one of N ways`, `Nothing ends it yet.`; the pencils `Edit what it is called`,
   `Edit the words while it runs`, `Edit how it begins`, `Edit the words once the goal is met`, `Edit the goal`, `Edit the words for “<ending>”`, `Edit what brings “<ending>”`; the sentences
   `The journal calls it “<…>”.`, `It can be taken again and again.`, `The player picks “<offer>” with <person>.`, `The player says “<answer>” to <person>.`, `Nothing starts it yet.`, `After <n> minutes, a hint: “<…>”.`, `When <goal>.`, `Time runs out <…> after it starts.`,
-  `Every ending with no words of its own has these.`, `Write words for this one only`. In `＋ Add to it`: `Offer`, `Rule that starts it`, `Time limit`, `Can be taken again`, `Journal`, `Hint while it runs`, `Hint once the goal is met`.
+  `Every ending with no words of its own has these.`, `Write words for this one only`. In `＋ Add to it`: `Offer`, `Rule that starts it`, `Time limit`, `Can be taken again`, `Journal`, `Hint while it runs`, `Hint once the goal is met`. With no real clock: `Hints come after real minutes, so they need a world whose time follows the real clock.` A condition: `the goal of <quest> is met`.
 - `questwalk.tsx`, `order.ts` `QUEST`, `rules.tsx` (loka-hcnlh.184.9): its `Walkthrough`: `Start`, `While it runs`,
   `Goal`, `Endings`, `Failure`, `What follows`, `… · the playtest is here`; `In the playtest: not started` (`running`, `the goal is met`,
   `ended`, `failed`, `given up`); `Offered by`, `Words the player presses`, `Who or what offers it` (`A person`, `A thing in a room`); a goal's

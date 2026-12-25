@@ -386,8 +386,21 @@ test('a cutscene on an action keeps all that its moment has', async () => {
 
 // Breaks: a moment half made said with a hole in it.
 test('a moment not whole is still to be picked', async () => {
+  const end = (await opened({ ...modal, on_end: { story_point: 'bell' } })).said();
+  assert.match(end, /Then …\./);
   const rest = { credit: 'slept' };
-  for (const on of [{ story_point: 'bell' }, { outcome: 'rung' }, { rest }])
+  const [bed, room] = [
+    { ...rest, detail: 'cot' },
+    { ...rest, room: 'inn' },
+  ];
+  for (const on of [
+    { story_point: 'bell' },
+    { quest: 'q' },
+    { outcome: 'rung' },
+    { rest },
+    { rest: bed },
+    { rest: room },
+  ])
     assert.match((await opened({ ...modal, on })).said(), /It does not play yet: pick when\./);
 });
 
