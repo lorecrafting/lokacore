@@ -129,7 +129,7 @@ const small = (p: Page, least = 44) =>
           ':is([role=dialog], [role=region]) :is([role=button], [role=switch], input, textarea)',
         ),
       ]
-        .filter((e) => e.tagName !== 'SPAN') // a Text in a Text
+        .filter((e) => e.parentElement!.tagName !== 'SPAN') // a name among a sentence's words
         .map(
           (e) =>
             [e.getAttribute('aria-label') || e.textContent, e.getBoundingClientRect()] as const,
