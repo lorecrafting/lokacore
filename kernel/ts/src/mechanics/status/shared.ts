@@ -1,7 +1,7 @@
 // status@1 (toolbox rows 1, G3): timed statuses on the player's body, an NPC or an item, one
 // generation per holder/status pair; the tick job is unbound and finds its row by job id, so a
 // stale one completes harmlessly.
-// size: allow 329, one plan per cartridge read against live rows; row 16 pierces sits beside its one caller so skills.ts stays out of this cycle; item lines (y6yg.48)
+// size: allow 327, one plan per cartridge; row 16 pierces sits beside its one caller so skills.ts stays out of this cycle; item lines (y6yg.48)
 import type {
   DefinitionRef,
   DeltaOp,
@@ -39,10 +39,10 @@ export function currentStatus(world: World, body: EntityId, status: DefinitionRe
   return row?.active ? (row as Active) : undefined;
 }
 
-type Known = { status: DefinitionRef; spec: StatusDefinition };
-// A cartridge's definitions by the part of a row's key after its body, built once: reading the list
+type Planned = { status: DefinitionRef; spec: StatusDefinition; rest: string };
+// A cartridge's definitions, each with the part of its rows' keys after the body, built once: keying
 // on every sight check was half a sim run (loka-hcnlh.70). It holds no state; rows are read live.
-const plans = new WeakMap<World['cartridge'], Map<string, Known>>();
+const plans = new WeakMap<World['cartridge'], Planned[]>();
 /** Every active status on `body` with its definition, in canonical definition order. */
 export function activeStatuses(world: World, body: EntityId, senses = false) {
   const own = `{"body_id":${JSON.stringify(body)},`;
@@ -50,21 +50,19 @@ export function activeStatuses(world: World, body: EntityId, senses = false) {
   if (!plan) {
     const { id: cartridge_id, version: cartridge_version } = world.cartridge.manifest;
     const ref = { cartridge_id, cartridge_version, kind: 'status' as const };
-    plan = new Map();
-    for (const spec of Object.values(world.cartridge.statuses ?? {})) {
-      const status = { ...ref, key: spec.key };
-      plan.set(statusKey(body, status).slice(own.length), { status, spec });
-    }
+    plan = Object.entries(world.cartridge.statuses ?? {})
+      .sort(([a], [b]) => cmp(a, b))
+      .map(([, spec]) => {
+        const status = { ...ref, key: spec.key };
+        return { status, spec, rest: statusKey(body, status).slice(own.length) };
+      });
     plans.set(world.cartridge, plan);
   }
-  return Object.entries(world.state.statuses ?? {})
-    .filter(([at, row]) => row.active && at.startsWith(own))
-    .sort(([a], [b]) => cmp(a, b))
-    .flatMap(([at, row]) => {
-      const known = plan.get(at.slice(own.length));
-      if (!known || (senses && !known.spec.perception && !known.spec.concealment)) return [];
-      return [{ ...known, row: row as Active }];
-    });
+  return plan.flatMap(({ status, spec, rest }) => {
+    if (senses && !spec.perception && !spec.concealment) return [];
+    const row = world.state.statuses?.[own + rest];
+    return row?.active ? [{ status, spec, row: row as Active }] : [];
+  });
 }
 
 export const endStatus = (
