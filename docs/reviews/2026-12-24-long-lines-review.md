@@ -35,3 +35,18 @@
 Not checked: the private cartridge; the page and Build; a run of the walks here; a recompile at the merge base; a ridden mount in its first room; the whole suites.
 
 Verdict: **CHANGES REQUIRED**. B1 and B2 are test files only; S1 and S2 are one rule in two places.
+
+## Re-check at `65ff3be9a5a06738120b48cd18f0b00091d5e24b`
+
+Read: fix commits `5bd8ea5e5` and `b1b2b8fc3`, engine, protocol and content side. CI at that commit, looked at once: `graph-diff` green, `ci` and `book-e2e` running.
+
+- **B1 fixed by reading, to be proved by `book-e2e`.** The clerk, bucket, key and chest patterns take the short or the full name, and match the lines' links in the showcase's `text.json`. The walks were not run here.
+- **B2 closed.** `variants.test.ts` has a positive case for an hour's room and one for a case's room; each fails with its rooms dropped from `placed`.
+- **S1 closed.** A key that anything else names is refused again, by the release compile and by `todo`. Each new case fails with the rule taken out.
+- **S2 closed.** Only a wholly blank line is free, in the compile, `todo` and Build's `needed`. Each new case fails with the rule taken out.
+- **N1 declined, accepted.** The reason holds: the second look is only for an entity in its first room, and no shipped room comes near the limit.
+- Nothing found broken: the showcase, with its 59 blank lines, still compiles for release, and `todo` finds nothing left to write in it. `variants`, `todo` and `given` tests: 11 pass; `content_placeholders_test.exs`: 18 pass.
+
+Not checked: the page's and Build's other changes in these commits; the private cartridge; the whole suites.
+
+Verdict: **APPROVE**, the merge waiting for green `ci` and `book-e2e`.
