@@ -1,4 +1,4 @@
-// size: allow 406, a paragraph's field, the walk's lines, the double-click's field and the draft a line keeps share the field's module state
+// size: allow 407, a paragraph's field, the walk's lines, the double-click's field and the draft a line keeps share the field's module state
 // Build's in-place field (docs/system/book-ui.md#author-mode; slice 1.3 of
 // docs/rnd/in-game-builder-mode-2026-11-19.md §7): in Build a tap on a description's plain words
 // opens a field on that line, through the Book seam; outside Build a double-click does (page.ts). A
@@ -263,9 +263,13 @@ export function opens(shown: string, i = 0) {
   if (key) void edit(h, key, i);
   return !!key;
 }
-/** Whether this page draws `key` as a field, as keyOf draws. */
+/** Whether this page draws `key` as a field, as keyOf draws; a room line's words are read to see that they are blank, so it
+ * is on the page only where its box is. */
 export const onPage = (key: string) =>
-  edits(key) && !!hooks && [...hooks.seen.values()].includes(key);
+  edits(key) &&
+  !!hooks &&
+  [...hooks.seen.values()].includes(key) &&
+  (!owned.has(key) || [...boxes.values()].some((b) => b.key === key));
 /** A Checks row's line (a many-line page's line `i`): its field, else (false) the source in the
  * editor, `refused` told why not. No page binds a room line: Build draws it, under its sentence. */
 export function go(key: string, refused: (note: string) => void = () => {}, i = 0) {

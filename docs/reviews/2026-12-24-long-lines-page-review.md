@@ -36,3 +36,26 @@ The accessibility baseline's rise (loka-mgcff.12) should not block: it is the pa
 Not checked: a phone or a screen reader; an arrival or a leaver in the browser; a blank line, a variant and a spawned creature in the browser (tests and reading only); a room line's own save in the browser; Storybook, lint, type check and the whole suites here (CI's run).
 
 Verdict: **CHANGES REQUIRED**. B1 is a small fix in one place and B2 two names; S1 goes with B1.
+
+## Re-check at `65ff3be9`
+
+Read: the fix commit `b1b2b8fc3`, this half, with the code it touched and its direct callers. CI at that commit, looked at once: `book-e2e` and `graph-diff` green; `ci` red, on `lint` alone (R2).
+
+- **B1 closed.** The Book hands the line its key, and this page's words are looked at before other rooms'. Undoing either turns a test red. `Text.tsx` takes `lineKey` out before it draws, so it never reaches the element (by reading; no test holds it).
+- **B2 closed.** Both walks pass in `book-e2e`.
+- **S1 closed.** A handed key of any shape gets its pencil; `npc.mira.doing` is tested.
+- **S2 closed.** The three breaks are now red.
+- **N1 declined, accepted.** The compile warns `TOUCH_LINK_MISSING`.
+- **N2 closed.**
+- A release holds nothing of Build: `seam.test.ts` exports one and looks.
+
+New:
+
+- **R1 (should-fix)** `mobile/app/author/build/field.tsx:267`, `:273`: `go` can answer true and open nothing. `Here` reads every room line, drawn or not, so a gathered line's key is always among the page's words; once the line has been drawn this session its key is also in `owned`, `onPage` is true, and `reveal` is skipped.
+  - Run, in a scratch test: two people with a blank line; open the sentence and Bram's line, type "He waits.", put it away unsaved and shut the sentence. `go` with that kept line's key returns true, with no field and nothing opened. Its row in Checks closes the sheet on that answer (`checks.tsx:94`, by reading), so the author presses it and lands on an unchanged page.
+  - No words are lost: the sentence's own pencil still leads to the line. At the base `ce6f43028` the same presses opened it. Ask whether the line is drawn, not only whether its words were read, and test `go` after the sentence is shut again.
+- **R2 (must be green to merge; the other half's fix)** `kernel/ts/test/variants.test.ts`: `bin/check_as_never.sh` fails with 7 `as never`, baseline 6.
+
+Run: the nine focused test files of `app/author` and `app/book` (98 pass); ten breaks planted one at a time and restored, eight caught. The two that stay green: the key not used with Build off, which the look at this page's words covers, and `lineKey` left on the element. Not run: a browser at this commit, and the whole suites.
+
+Verdict: **CHANGES REQUIRED**. R1 and R2 are both small.

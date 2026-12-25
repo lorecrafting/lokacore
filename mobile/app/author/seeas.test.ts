@@ -1,4 +1,4 @@
-// size: allow 560, every case plays the one sampler game this file sets up
+// size: allow 580, every case plays the one sampler game this file sets up
 // Build's ghost lines and See as (docs/rnd/in-game-builder-mode-2026-11-19.md §4.5, slice 2.5) on a real
 // game: the ghosts under the room's title, and See as leaving the save as it was. The ghosts' rules
 // themselves: kernel/ts/test/ghosts.test.ts.
@@ -119,7 +119,9 @@ const CANON = {
       location: { in: 'room', room: LANDING_AT },
     },
   },
-  dialogues: { 'ferry_sampler@0.0.1:dialogue/bram': { key: 'bram', npc: ref('npc', 'bram') } },
+  dialogues: {
+    'ferry_sampler@0.0.1:dialogue/bram': { key: 'bram', npc: ref('npc', 'bram'), choices: {} },
+  },
   scripted_actions: {
     'ferry_sampler@0.0.1:action/lantern': {
       key: 'lantern',
@@ -370,7 +372,7 @@ test('whoever has a line of their own stands on it, written where it stands', as
 
 // Breaks (review of #959): a line losing its pencil once another line in the same words was drawn, in another room or here, or, off Build,
 // its double-click saying two lines read alike; a key of another shape (`npc.mira.doing`) with no pencil; or a Checks row of
-// a line the page shows opening the sentence of the shut ones.
+// a line the page shows opening the sentence of the shut ones, or one of a shut line opening nothing.
 test('a line is told by its key, not its words', async () => {
   const twins = ['npc.bram_2.room', 'npc.mira_2.room'];
   said.set(twins[0]!, BRAM_AT.words).set(twins[1]!, '[Mira] mends a net.'); // in a room seen before
@@ -383,16 +385,32 @@ test('a line is told by its key, not its words', async () => {
   assert.equal(both.length, 2);
   const typing = () => page().filter((n) => n.type === 'TextInput');
   const shut = () => typing()[0].props.onKeyPress({ nativeEvent: { key: 'Escape' } });
-  const list = page().find((n) => n.props?.testID === 'loka-here' && (n.props.ref ?? n.ref));
-  (list.props.ref ?? list.ref)({}); // the page is on screen
+  const shows = () => {
+    const refs = page().flatMap((n) =>
+      [n.props?.ref ?? n.ref].filter((r) => typeof r === 'function'),
+    );
+    for (const r of refs) r({}); // the page is on screen
+    return () => refs.forEach((r) => r(null));
+  };
+  const gone = shows();
   Object.assign(globalThis, { sessionStorage: localStorage }); // where what stands open is kept
   assert.equal(go('npc.bram.room'), true);
   await tick();
   assert.equal(typing().length, 1);
   const also = opened();
+  shut();
+  gone();
+  Object.assign(overlay, { 'npc.bram.room': '~', 'npc.mira.doing': '~' }); // blank: gathered, their lines shut
+  const hidden = shows();
+  go('npc.bram.room');
+  await tick();
+  assert.equal(typing().length, 1, 'their sentence opens for it');
+  shut();
+  hidden();
+  kept.delete('loka-build-way');
+  for (const key of ['npc.bram.room', 'npc.mira.doing']) delete overlay[key];
   delete (globalThis as { sessionStorage?: unknown }).sessionStorage;
   assert.equal(also, '', 'nothing else opened for it');
-  shut();
   button('✎').props.onPress(); // Build off
   page();
   assert.equal(opens('Bram the ferryman is here.'), true);
