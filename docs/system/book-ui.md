@@ -1860,14 +1860,15 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     pattern's parts with no pencil, `As in its pattern.` until the game holds it. A pattern itself, and a rule in its area's one file, are still the plain form.
   - **A spell's, an action's, a skill's and a status's own page** (`abilitypage.tsx`, `abilitysaid.ts`, `ability.tsx`; loka-mgcff.8). The words the player reads, a line each (as it is done, `When it
     cannot be done:`, `When the test fails:`, `What it asks:`), then what it is in sentences whose values open their fields under them, as an item's. A status is a path, `It begins`, `While it
-    lasts`, `It ends`, each its words and when that is. What teaches a spell or a skill, and what gives or cures a status, is a sentence too, each name a way there; past four, three and `<n> more`,
+    lasts`, `It ends`, each its words and when that is; one that moves no pool never takes effect, so it has no `While it lasts` and those fields are under `Everything else`. One that follows a pattern says
+    so, and `As in its pattern.` for what the game does not hold yet. Under the sentences, the `Rules` that wait for it (What happens here). What teaches a spell or a skill, and what gives or cures a status, is a sentence too, each name a way there; past four, three and `<n> more`,
     which opens the whole list; with none, a line says so and what can. `Learn it in the playtest` and `Apply to player` are recorded steps of the playtest, or a line says the player has it already.
     A skill has no such press: only an answer teaches one. A spell (an action cast by its word) is a kind of its own in Project; its `New spell` takes the word, letters alone, and makes the action
     with the fact that says it is learned. Nothing says a word to the player for a spell not yet learned: the game refuses it as any unknown word.
   - **The end of these pages.** `＋ Add to it` lists what the file does not have, what needs a module turned on last; what is added opens where the page says it. `Everything else` holds only what no
     line says, then the file and Delete. A Checks refusal opens the line it is at.
   - **Two clocks.** Where the world's time follows the real clock at a rate of its own, every length of time on these pages says both: `After 1 hour of game time, about 72 seconds of real time.` (owner
-    2026-12-25, paraphrased: a status, a spell's wait and a rule's delay say it as a quest's limit does).
+    2026-12-25, paraphrased: a status, a spell's wait and a rule's delay say it as a quest's limit does). The time an action takes is not waited for: `It takes 1 hour of game time, which passes at once.`
   - **ScenePage.** In Build a `.cut` page is captioned `page P` and edits through the seam's field;
     each line of a many-line page is its own press, as an in-place field's line, and opens and
     saves only that line. The page stays one key: its unconfirmed mark is on every line, and its

@@ -217,6 +217,57 @@ test('a spell and a status read as they play', async () => {
   await status.press('Everything else');
   assert.ok(!status.button('Remove change each time') && status.says().includes('Messages'));
   assert.ok(!status.says().includes('As it starts'), 'its words are on the page');
+  assert.ok(!status.says().includes('Pool it changes'), 'the line says it');
+});
+
+// Breaks: a status that moves no pool said to take effect every so often, which the engine never does, or its fields lost.
+test('a status that never takes effect does not say it does', async () => {
+  const { per_tick, resource, ...still } = MIGHT;
+  const p = await page('statuses', { ...still, modifies: [{ attribute: 'str', modifier: 2 }] });
+  assert.ok(
+    !p.says().some((w) => /Every \d|While it lasts$|It burns/.test(w)),
+    p.says().join(' | '),
+  );
+  assert.ok(p.says().includes('It ends'));
+  await p.press('Everything else');
+  assert.ok(
+    p.says().some((w) => /^Takes effect every/.test(w)),
+    p.says().join(' | '),
+  );
+  assert.ok(p.says().includes('Each time it takes effect'), p.says().join(' | '));
+});
+
+// Breaks: a child's sentence that offers what its pattern gives as its own to change, or says a number no one gave before the
+// game has it.
+test('a status that follows a pattern changes only what is its own', async () => {
+  const p = await page('statuses', { extends: 'might', duration: 7200 });
+  const before = p.says().join(' | ');
+  assert.ok(before.includes('As in its pattern.') && !/NaN|cured|…/.test(before), before);
+  assert.ok(before.includes('It follows the pattern might.'), before);
+  known.files = { [ref('status', 'burn')]: p.file };
+  canon = { statuses: { [ref('status', 'burn')]: { ...MIGHT, duration: 7200 } } };
+  for (let i = 0; i < 4; i++) (sheets.def.body(p.file), await settle());
+  assert.ok(p.says().join().includes('Every 30 minutes'), p.says().join(' | '));
+  assert.deepEqual(p.pencils(), ['Edit how it ends', 'Edit what it is']);
+  await p.press('Edit how it ends');
+  assert.ok(p.button('After 2 hours'));
+  await p.press('Edit what it is');
+  assert.ok(p.button('might') && !p.button('takes 2'), p.says().join(' | '));
+  const action = (await page('actions', { extends: 'dig', cooldown: 60 })).says().join(' | ');
+  assert.ok(!/NaN|…/.test(action) && action.includes('It follows the pattern dig.'), action);
+});
+
+// Breaks: the rules that live with a status, a skill or an action nowhere on its page.
+test('the rules that wait for it are on its page', async () => {
+  const p = await page('statuses', MIGHT);
+  known.files = { [ref('status', 'might')]: p.file, [ref('reaction', 'fade')]: 'reactions/fade.json' }; // prettier-ignore
+  known.story = {
+    ...known.story!,
+    names: { ...NAMES, [ref('reaction', 'fade')]: 'When mighty ends' },
+    homes: { [ref('reaction', 'fade')]: { at: ref('status', 'might') } },
+  };
+  await p.press('When mighty ends');
+  assert.deepEqual(went, ['def:reactions/fade.json']);
 });
 
 const v = (text: string) => text;
@@ -232,11 +283,14 @@ test('each sentence says its own part', () => {
   assert.equal(
     act({ target: at, aliases: ['dig', 'delve'], policy: {}, costs: [{ resource: 'mv', amount: 3 }], check: { kind: 'luck', chance: 40 }, duration: 60, cooldown: 120, outcomes: { success: { steps: [{}] }, failure: { steps: [{}] } } }), // prettier-ignore
     'An action. The player does it at old well in yard, if it is night. The player can type “dig” or “delve”. It costs 3 MV. ' +
-      'It is tested by 40% luck. When it works: ring it. When the test fails: ring it. It takes 1 minute (game). ' +
+      'It is tested by 40% luck. When it works: ring it. When the test fails: ring it. It takes 1 minute of game time, which passes at once. ' +
       'It cannot be done again for 2 minutes (game).',
   );
   const craft = { consume: { quantity: 2, items: ['eel (eel_1)', 'eel (eel_2)', 'cod'] }, yield: { items: ['stew'] } }; // prettier-ignore
   assert.match(act({ target: { kind: 'use', tool: { tag: 'rod' } }, craft }), /with an item tagged rod\. It uses up 2 of eel or cod and gives stew\./); // prettier-ignore
+  const one = (side: object) => act({ target: { kind: 'use', tool: { tag: 'axe' } }, craft: side });
+  assert.match(one({ yield: { items: ['log'] } }), /tagged axe\. It gives log\.$/);
+  assert.match(one({ consume: craft.consume }), /It uses up 2 of eel or cod\.$/);
   assert.match(act({ target: { kind: 'spell', word: 'lux', aimed: { scopes: ['room_occupants', 'inventory'] } } }), /says “lux” at someone there or an item they carry\./); // prettier-ignore
   assert.match(act({ command: 'use_service' }), /^An action the game has: use service\./);
   const test = (check: object) => /tested by (.*?)\. */.exec(act({ target: at, check }))![1];

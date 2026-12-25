@@ -109,7 +109,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   game time, about <time> of real time`. Rule: [Book UI, a rule's own page](../system/book-ui.md#author-mode-dev-only).
 - `abilitypage.tsx`, `abilitysaid.ts` (loka-mgcff.8): `Edit what it is`, `Edit the words when it is done`, `Edit the words when it cannot be done`, `Edit the words when the test fails`, `Edit what it asks`;
   `A spell. The player says “<word>” at someone there, if <condition>.`, `It costs <n> <pool>.`, `It is tested by <test>.`, `What it does: <steps>.`, `They learn it from <names>.`; `A good status. While it
-  lasts, <attribute> is <n> higher.`, `It begins`, `While it lasts`, `It ends`, `It comes from <names>.`, `It is cured by <names>.`; `A skill listed under <heading>.`.
+  lasts, <attribute> is <n> higher.`, `It takes <time> of game time, which passes at once.`, `It gives <items>.`, `It begins`, `While it lasts`, `It ends`, `It comes from <names>.`, `It is cured by <names>.`; `A skill listed under <heading>.`.
 - `abilitycaptions.ts`, `ability.tsx`, `rules.tsx` (loka-hcnlh.184.13): an action's, a spell's, a skill's and a status's fields. `Kind of action`: `On a thing in a
   room`, `With an item`, `A spell, by its word`; `Spoken word`, `Fact that says it is learned`, `Cost`, `Test`, `What happens` (`When it works`, `When the test fails`),
   `Then`, `What the player reads`, `Makes something`. A skill's `Can be learned if`, `Works only if`, `Level 2: after 5 uses`, `Name of each level`. A status's `Lasts` (`A

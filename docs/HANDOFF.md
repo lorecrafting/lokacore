@@ -50,8 +50,8 @@ The earlier redesign (epic `loka-hcnlh.184`) is done but for its follow-ups.
 ## Resume, in order
 
 1. `loka-mgcff.8`: its last comment says what is left (review, merge, tell the owner to restart Build).
-2. `loka-336y2`: the Fable design audit the owner agreed to, before step 9; then `loka-mgcff.9`, `.10`, `loka-vssri`, `loka-jh7pl`, `.11`.
-   The engine audit (`loka-dhbuo`) waits for two owner answers.
+2. `loka-nj75c`: the Fable design audit the owner agreed to, and `loka-336y2` (the focus lost as Add closes), before step 9; then `loka-mgcff.9`, `.10`, `loka-vssri`, `loka-jh7pl`, `.11`.
+   Then the owner's two yeses to the engine audit (`loka-dhbuo`): `loka-yokjm` (faster page drawing), `loka-yljkh` (delete the unused Elixir copy).
 3. Smaller, any time: `loka-hcnlh.186` (a checkpoint saved into the wrong world), `loka-846ge` (legacy quest deadline),
    `loka-kgd.226`, `loka-xoi8b` (missing tests), `loka-54xez` (CI time), `loka-hcnlh.185`, `.191`, `.192`, `loka-4ndk5`
    (flakes), `loka-vw3rm` (one file of the docs cleanup, `dev-evidence.jsonl`, is tied to a test and the protocol).

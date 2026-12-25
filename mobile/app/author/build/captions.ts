@@ -7,6 +7,7 @@ import type { Obj, Step } from './formwrite.ts';
 import { ANY, ATTACK, HELD, ITEM, SCENE, STEP } from './itemcaptions.ts';
 import { say, told } from '../../../../kernel/ts/play/say.ts';
 import { known } from './known.ts';
+import { RULE } from './order.ts';
 import { thingCaption } from './thingcaptions.ts';
 import { worldCaption, WORLD_KINDS } from './worldcaptions.ts';
 import { names } from './sentencepick.tsx'; // a cycle: read at render time only
@@ -301,5 +302,7 @@ const OWN: Record<string, typeof personCaption | undefined> = {
 };
 /** The caption of the field at `path` of one of `kind`, from its own fields on; none where its schema name stays. */
 export const ownCaption = (kind: string | undefined, path: Step[], value?: unknown) =>
-  OWN[kind ?? '']?.(path, value) ?? thingCaption(kind ?? '', path, value, nameOf);
+  OWN[kind ?? '']?.(path, value) ??
+  thingCaption(kind ?? '', path, value, nameOf) ??
+  (/^(extends|with)$/.test(path.join()) ? RULE[path[0]!] : undefined); // any kind can follow a pattern
 known.caption = ownCaption; // formwrite.ts names a write by it, and cannot import it (a cycle at load)

@@ -166,6 +166,9 @@ export const valued =
     valueAt(f.doc, path) === undefined && valueAt(whole, path) !== undefined
       ? text
       : { path, text };
+/** The pattern `d` follows; nothing for one that follows none. */
+export const followsSaid = (d: Obj, v: Value): Piece[][] =>
+  d.extends ? [['It follows the pattern ', v(String(d.extends).replaceAll('_', ' '), 'extends'), '.']] : []; // prettier-ignore
 type Go = Parameters<typeof sentence>[0];
 /** Sentence `stop` of the page, each value over its own field. */
 export function saying(

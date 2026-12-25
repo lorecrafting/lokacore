@@ -48,7 +48,7 @@ function tests({ check: c }: Obj, named: Named) {
     return `${named('attribute', c.attribute)} of at least ${c.difficulty ?? '…'}`;
   const by = skill ?? (c.attribute ? named('attribute', c.attribute) : 'chance');
   if (c.kind === 'opposed') return c.npc ? `${by} against ${named('npc', c.npc)}` : by;
-  return `finding a trail${skill ? ` by ${skill}` : ''}`;
+  return c.kind === 'track' ? `finding a trail${skill ? ` by ${skill}` : ''}` : '…';
 }
 /** A spell or an action. `short`: steps in one line. */
 export function actionSaid(d: Obj, v: Value, named: Named, short: Short, clock: Clock): Piece[][] {
@@ -75,15 +75,17 @@ export function actionSaid(d: Obj, v: Value, named: Named, short: Short, clock: 
     ...(some(failure?.steps).length
       ? [['When the test fails: ', v(short(failure!.steps), 'outcomes', 'failure', 'steps'), '.']]
       : []),
-    ...(craft
+    ...(craft?.consume || craft?.yield
       ? [
           [
-            ...['It uses up ', v(`${craft.consume?.quantity ?? '…'} of ${items(craft.consume)}`, 'craft')], // prettier-ignore
-            ...[' and gives ', v(items(craft.yield), 'craft'), '.'],
+            ...(craft.consume ? ['It uses up ', v(`${craft.consume.quantity ?? '…'} of ${items(craft.consume)}`, 'craft')] : []), // prettier-ignore
+            ...(craft.yield ? [craft.consume ? ' and gives ' : 'It gives ', v(items(craft.yield), 'craft')] : []), // prettier-ignore
+            '.',
           ],
         ]
       : []),
-    ...(d.duration === undefined ? [] : [['It takes ', ...time('duration')]]),
+    // the engine moves the clock on as it is done: the player does not wait
+    ...(d.duration === undefined ? [] : [['It takes ', v(span(Number(d.duration)), 'duration'), ' of game time, which passes at once.']]), // prettier-ignore
     ...(d.cooldown === undefined ? [] : [['It cannot be done again for ', ...time('cooldown')]]),
   ];
 }
@@ -109,19 +111,23 @@ export function skillSaid(d: Obj, v: Value, named: Named): Piece[][] {
 
 /** What a status does while it lasts, each a value over its field. */
 function effects(d: Obj, v: Value, named: Named): Piece[][] {
-  const change = (n: number) => `${Math.abs(n)} ${n < 0 ? 'lower' : 'higher'}`;
-  const moves = (n: number, resource: unknown) => `${n < 0 ? 'takes' : 'gives'} ${Math.abs(n)} ${pool(named('resource', resource))}`; // prettier-ignore
+  const size = (n: unknown) => (Number.isFinite(n) ? Math.abs(n as number) : '…'); // one Checks refuses is no number
+  const change = (n: unknown) => `${size(n)} ${Number(n) < 0 ? 'lower' : 'higher'}`;
+  const moves = (n: unknown) => `${Number(n) < 0 ? 'takes' : 'gives'} ${size(n)}`;
+  const of = (resource: unknown) => pool(named('resource', resource));
   const does = (all: unknown) => list(some(all).map((a) => named('action', a)), 'or'); // prettier-ignore
   return [
     ...(some(d.modifies).length
-      ? [[v(list(some(d.modifies).map((m) => `${named('attribute', m.attribute)} is ${change(Number(m.modifier ?? 0))}`)), 'modifies')]] // prettier-ignore
+      ? [[v(list(some(d.modifies).map((m) => `${named('attribute', m.attribute)} is ${change(m.modifier)}`)), 'modifies')]] // prettier-ignore
       : []),
-    ...(d.per_tick ? [['each time it ', v(moves(d.per_tick, d.resource), 'per_tick')]] : []),
+    ...(d.per_tick
+      ? [['each time it ', v(moves(d.per_tick), 'per_tick'), ' ', v(of(d.resource), 'resource')]]
+      : []),
     ...(some(d.ticks).length
-      ? [['each time it ', v(list(some(d.ticks).map((t) => moves(Number(t.per_tick ?? 0), t.resource))), 'ticks')]] // prettier-ignore
+      ? [['each time it ', v(list(some(d.ticks).map((t) => `${moves(t.per_tick)} ${of(t.resource)}`)), 'ticks')]] // prettier-ignore
       : []),
     ...(d.resistances
-      ? [[v(list(Object.entries(d.resistances).map(([k, n]) => `${words(k)} damage is ${Math.abs(Number(n))}% ${Number(n) < 0 ? 'higher' : 'lower'}`)), 'resistances')]] // prettier-ignore
+      ? [[v(list(Object.entries(d.resistances).map(([k, n]) => `${words(k)} damage is ${size(n)}% ${Number(n) < 0 ? 'higher' : 'lower'}`)), 'resistances')]] // prettier-ignore
       : []),
     ...(d.blocks ? [['they cannot do ', v(does(d.blocks), 'blocks')]] : []),
     ...(d.allows ? [['they can do only ', v(does(d.allows), 'allows')]] : []),
@@ -137,12 +143,15 @@ export function statusSaid(d: Obj, v: Value, named: Named): Piece[][] {
     ...(all.length ? [['While it lasts, ', ...all, '.']] : []),
   ];
 }
+/** Whether a status takes effect again and again: one that moves no pool never does, nor says its words for it (the engine's `ticksOf`). */
+export const repeats = (d: Obj) => (d.ticks ? !!some(d.ticks).length : d.per_tick !== undefined);
+const length = (s: unknown) => (typeof s === 'number' ? span(s) : '…');
 /** When a status takes effect, and when it ends. */
 export const eachSaid = (d: Obj, v: Value, clock: Clock): Piece[] => [
-  v(`Every ${span(Number(d.tick_every))}`, 'tick_every'),
+  v(`Every ${length(d.tick_every)}`, 'tick_every'),
   `${clock(d.tick_every)}.`,
 ];
 export const lastsSaid = (d: Obj, v: Value, clock: Clock): Piece[] =>
-  typeof d.duration === 'number'
-    ? [v(`After ${span(d.duration)}`, 'duration'), `${clock(d.duration)}.`]
-    : [v('When it is cured', 'duration'), '.'];
+  d.duration === 'permanent'
+    ? [v('When it is cured', 'duration'), '.']
+    : [v(`After ${length(d.duration)}`, 'duration'), `${clock(d.duration)}.`];

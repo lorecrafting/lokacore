@@ -10,10 +10,12 @@ import {
   calledSaid,
   eachSaid,
   lastsSaid,
+  repeats,
   skillSaid,
   statusSaid,
 } from './abilitysaid.ts';
 import { deep } from './first.tsx';
+import { afterFields } from './homes.tsx'; // a cycle: read at render time only
 import { opened, type Step } from './formwrite.ts';
 import { restKey, told } from './itempage.tsx'; // a cycle: read at render time only
 import type { Piece } from './itemsaid.ts';
@@ -22,6 +24,7 @@ import {
   aimed,
   clocked,
   ending,
+  followsSaid,
   inShort,
   naming,
   pathsOf,
@@ -34,6 +37,7 @@ import { note } from './note.tsx';
 import * as quiet from './quiet.tsx';
 import { row } from './roomedit.tsx';
 import { both, keyOf, words } from './saidline.tsx';
+import { WORDS as SAID } from './sentence.tsx';
 
 const WORDS = {
   is: 'Edit what it is',
@@ -77,10 +81,12 @@ function rest(m: Made, kind: string, is: Piece[][], own: Own, drop: ReactNode) {
   const all = () => (opened.add(restKey(file)), known.redraw());
   const from = about.from.map((s) => sourceSaid(s, all));
   const go = Object.assign({}, ...from.map((s) => s.go));
-  const pieces = [...is, ...from.map((s) => s.pieces), calledSaid(whole, valued(m), named)];
+  const v = valued(m);
+  const called = m.unread && whole.name === undefined ? [] : [calledSaid(whole, v, named)];
+  const pieces = [...is, ...followsSaid(whole, v), ...from.map((s) => s.pieces), ...called];
   const words = own.words ?? [];
   const places = {
-    ...Object.fromEntries([...own.is, 'name'].map((k) => [k, 'is'])),
+    ...Object.fromEntries([...own.is, 'name', 'extends'].map((k) => [k, 'is'])),
     ...Object.fromEntries(words.map((k) => [k, ''])),
     ...own.stops,
   };
@@ -95,6 +101,7 @@ function rest(m: Made, kind: string, is: Piece[][], own: Own, drop: ReactNode) {
         {note(about.none)}
       </View>
     ),
+    afterFields(m.f.at, m.f.doc, ref),
     ending(m, { places, said }, [...listsOf(about.from), drop], about.now),
   ];
 }
@@ -105,9 +112,12 @@ const nameless = ({ f }: Made) =>
 export function actionPage(m: Made, drop: ReactNode): ReactNode[] {
   const { whole } = m;
   const { named } = naming(m);
-  const said = actionSaid(whole, valued(m), named, inShort, clocked);
+  const all = actionSaid(whole, valued(m), named, inShort, clocked);
+  const target = whole.target as { kind?: string } | undefined;
+  // what it is done to is its pattern's, and not known yet
+  const said = m.unread && !target?.kind && whole.command === undefined ? all.slice(1) : all;
   const [done, fails] = ['success', 'failure'].map((o) => ['outcomes', o, 'narration', 'actor']);
-  const spell = (whole.target as { kind?: string } | undefined)?.kind === 'spell';
+  const spell = target?.kind === 'spell';
   const own = ['policy', 'costs', 'check', 'craft', 'duration', 'cooldown', 'command'];
   return [
     nameless(m),
@@ -151,23 +161,27 @@ export function statusPage(m: Made, drop: ReactNode): ReactNode[] {
       return { key, head, children: theirs === undefined ? null : words({ file, f }, path, label, quiet.words, { theirs }).line }; // prettier-ignore
     return { key, head, children: both(saying(m, key, label, [pieces]), label, read) };
   };
-  const is = ['kind', 'modifies', 'per_tick', 'ticks', 'resistances', 'blocks', 'allows', 'fear'];
-  const stops = { tick_every: 'tick', duration: 'expired' };
-  const heard = ['applied', 'tick', 'expired'].map((k) => ['narration', k]);
+  const is = 'kind modifies per_tick resource ticks resistances blocks allows fear concealment';
+  const again = m.unread || repeats(whole); // one that never does keeps those fields under Everything else
+  const stops = { ...(again && { tick_every: 'tick' }), duration: 'expired' };
+  const heard = ['applied', ...(again ? ['tick'] : []), 'expired'].map((k) => ['narration', k]);
+  /** When, `said` of field `k`; its pattern's while that is not known. */
+  const when = (k: string, said: typeof eachSaid) =>
+    m.unread && whole[k] === undefined ? [`${SAID.pattern}.`] : said(whole, v, clocked);
   return [
     nameless(m),
     <View key="path" style={INSET}>
       {quiet.path([
         stop('applied', WORDS.begins, WORDS.begin, []),
-        stop('tick', WORDS.while, WORDS.tick, eachSaid(whole, v, clocked)),
-        stop('expired', WORDS.ends, WORDS.end, lastsSaid(whole, v, clocked)),
+        ...(again ? [stop('tick', WORDS.while, WORDS.tick, when('tick_every', eachSaid))] : []),
+        stop('expired', WORDS.ends, WORDS.end, when('duration', lastsSaid)),
       ])}
     </View>,
     ...rest(
       m,
       'statuses',
       said,
-      { is: [...is, 'concealment'], stops, said: [...heard, ['tick_every'], ['duration']] },
+      { is: is.split(' '), stops, said: [...heard, ...Object.keys(stops).map((k) => [k])] },
       drop,
     ),
   ];

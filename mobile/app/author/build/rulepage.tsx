@@ -11,6 +11,7 @@ import type { Piece } from './itemsaid.ts';
 import {
   clocked,
   ending,
+  followsSaid,
   holds,
   part,
   pathsOf,
@@ -46,7 +47,7 @@ export function oftenSaid(d: Obj, v: ReturnType<typeof valued>): Piece[][] {
     ...(d.after === undefined ? [] : [['It happens ', ...time('after'), ' later.']]),
     ...(d.zone ? [['It is for every room of ', v(areaName(String(d.zone)), 'zone'), '.']] : []),
     ...(d.silent ? [['It is ', v('quiet', 'silent'), ': it tells the player nothing.']] : []),
-    ...(d.extends ? [['It follows the pattern ', v(String(d.extends).replaceAll('_', ' '), 'extends'), '.']] : []), // prettier-ignore
+    ...followsSaid(d, v),
   ];
 }
 export const ruleTitle = ({ whole }: Made) =>
