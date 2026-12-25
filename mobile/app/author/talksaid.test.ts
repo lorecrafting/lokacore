@@ -38,13 +38,27 @@ test('an answer says what it does, then where it leads', () => {
   };
   assert.equal(
     told(lean, { line: 'Out!' }, 'end'),
-    'Offered only if so. It tests intimidate against 3. It leads to “Out!”. If they fail, the talk ends.',
+    'Offered only if so. It tests intimidate against 3. It leads to “Out!”. If failed, the talk ends.',
   );
   assert.equal(
-    told({ check: { kind: 'luck', chance: 40 }, steps: [{ op: 'win' }] }, 'end', { line: 'No.' }),
-    'It tests luck, 40% of the time. If they pass: win. Then the talk ends. If they fail, it leads to “No.”.',
+    told(
+      {
+        ...lean,
+        policy: undefined,
+        steps: [{ op: 'win' }],
+        once: true,
+        asked: true,
+        story_point: 'fate/told',
+      },
+      'end',
+      { line: 'No.' },
+    ),
+    'It tests intimidate against 3. If passed, it cannot be picked again. If passed, it dims. If passed, win. If passed, it reaches fate: told. Then the talk ends. If failed, it leads to “No.”.',
+    'a failed test does none of it',
   );
   assert.equal(told({}, { line: '"Now?"' }), 'It leads to "Now?".', 'not in marks twice');
+  assert.equal(told({}, {}), 'It leads to an unwritten line.', 'nor in marks at all');
+  assert.equal(told({ once: true, asked: true }), 'It can be picked once. It dims once picked. Then back to the answers.'); // prettier-ignore
 });
 
 // Breaks: an answer of the sample world said with a value missing or a key shown as an object.

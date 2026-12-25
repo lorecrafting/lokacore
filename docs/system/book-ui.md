@@ -1731,9 +1731,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **A line open reads as the talk** (`talkpage.tsx`, `talksaid.ts`, the shared parts in `quiet.tsx`; loka-mgcff.5): what they say, then each answer in the player's order (`order`, then
     key). A press on an answer plays it: its reply, set in, and one dim line for what it does, part by part, ending with where it leads (`It can be picked once. What happens: add 1 to
     Reputation. Then back to the answers.`). One is played at a time; `Show every answer` plays them all, `One answer at a time` ends that. A test's failed reply stands under
-    `If they fail:`. Each of the words, and the line for what it does, has its pencil in the margin: words turn into their box; in the line each value opens its field, or the ways it may
+    `If failed:`, and all an answer does only once its test is passed says so (`If passed, it cannot be picked again.`). Each of the words, and the line for what it does, has its pencil in the margin: words turn into their box; in the line each value opens its field, or the ways it may
     lead, one at a time. Words still unwritten stand as their boxes, their answer played and its values ready to press.
-    Where an answer has no link the line says what play does: the talk ends after a quest's answer, a story point, a step that ends it, or a line's only answer.
+    Where an answer has no link the line says what play does: the talk ends after a quest's answer, a story point, or a line's only answer. A line that extends another keeps its plain form, as its own file has only what it changes.
   - **Under what an answer does**, while it is being changed: `＋ Add to it`, the parts the compiler takes for it by name (`Only if`, `Starts a quest`, `Test`, `Only once`; a part the compiler
     asks at play is revealed empty, never written, by its pick), and `Everything else`: its place in the list, `Flow` and `Remove answer`, which says why it
     refuses a line's last answer or its riddle's.
