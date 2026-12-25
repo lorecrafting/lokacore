@@ -212,11 +212,32 @@ test('a press leaves nothing else open', async () => {
   await p.press('Show every answer');
   await p.press('Ask the news');
   assert.ok(p.said().includes('Little enough.') && !p.said().includes('Two pennies.'), 'it alone');
+  await p.press('Show every answer');
+  await p.press('Ask the news');
+  assert.ok(p.said().includes('Little enough.'), 'played already, and shown alone, not shut');
   await p.press('Edit what it does');
   await p.press('＋ Add to it');
   refuses = true;
   await p.press('Only once');
   assert.ok(![...opened].some((k) => k.startsWith('tray ')), [...opened].join());
+});
+
+// Breaks: the answer pressed among all of them lost from sight as those above it shut.
+test('an answer pressed with every answer shown stays in sight', async () => {
+  Object.assign(globalThis, { getComputedStyle: () => ({ overflowY: 'auto' }) });
+  const over = { scrollTop: 0, getBoundingClientRect: () => ({ top: 100 }) };
+  const part = { parentElement: over, getBoundingClientRect: () => ({ top: 340 }) };
+  const { arrive, ask } = await import('./build/arrive.ts');
+  ask(''); // what an earlier case's press left due
+  const { spot } = await import('./build/conversation.tsx');
+  const p = await page();
+  await p.press('Ask the news');
+  arrive(spot(FILE, 'news'))(part);
+  assert.equal(over.scrollTop, 0, 'pressed alone, nothing moves');
+  await p.press('Show every answer');
+  await p.press('Ask the news');
+  arrive(spot(FILE, 'news'))(part);
+  assert.equal(over.scrollTop, 240);
 });
 
 // Breaks: a line that extends another drawn as if its own file held all of it, its parent's words as empty boxes.
@@ -259,6 +280,14 @@ test('a conversation says when it opens', async () => {
   assert.ok(!(await page(BED)).said().includes('It opens'));
   talk = { ...talk, entry: true, riddle: {}, quest: undefined };
   assert.match((await page()).said(), /It always opens first, only if .*\. It is a riddle\./);
+});
+
+// Breaks: a line with no words yet quoted as if they were its words.
+test('an answer that leads to an unwritten line says so', async () => {
+  bed.prompt = P('~');
+  const p = await page();
+  await p.press('Ask for a bed');
+  assert.match(p.said(), /It leads to an unwritten line\./);
 });
 
 // Breaks: a press on a quest's or a Check's row leading to a line whose answer stands shut.

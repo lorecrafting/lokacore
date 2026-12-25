@@ -128,8 +128,12 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   `Drops`. `Attitude`: `Hostile if`, `Friendly if`, `Words as they attack`, `Attacks when they walk in`, `Words while hostile`, `Arrests instead of attacking`. `Shop`: `Currency`, `Sells and
   buys`, `The player pays`, `The player gets`, `Discount`. `Coin and pools`, `Which services`, `Spawns in <room>`. Never `disposition`, `offers`,
   `daily_schedule` or `cases` to the author. Rule: [Book UI, a person's parts](../system/book-ui.md#author-mode-dev-only).
-- `quest.tsx`, `questwalk.tsx`, `questjournal.tsx`, `order.ts` `QUEST`, `rules.tsx` (loka-hcnlh.184.9): a quest's page: `Walkthrough`, `Start`, `While it runs`,
-  `Goal`, `Endings`, `Failure`, `Journal`, `What follows`, `… · the playtest is here`; `In the playtest: not started` (`running`, `the goal is met`,
+- `quest.tsx`, `questpage.tsx`, `questsaid.ts` (loka-mgcff.6): a quest's page: `Begins`, `Goal met`, `Then it ends one of N ways`, `Nothing ends it yet.`; the pencils `Edit what it is called`,
+  `Edit the words while it runs`, `Edit how it begins`, `Edit the words once the goal is met`, `Edit the goal`, `Edit the words for “<ending>”`, `Edit what brings “<ending>”`; the sentences
+  `The journal calls it “<…>”.`, `It can be taken again and again.`, `The player picks “<offer>” with <person>.`, `The player says “<answer>” to <person>.`, `Nothing starts it yet.`, `After <n> minutes, a hint: “<…>”.`, `When <goal>.`, `Time runs out <…> after it starts.`,
+  `Every ending with no words of its own has these.`, `Write words for this one only`. In `＋ Add to it`: `Offer`, `Rule that starts it`, `Time limit`, `Can be taken again`, `Journal`, `Hint while it runs`, `Hint once the goal is met`.
+- `questwalk.tsx`, `order.ts` `QUEST`, `rules.tsx` (loka-hcnlh.184.9): its `Walkthrough`: `Start`, `While it runs`,
+  `Goal`, `Endings`, `Failure`, `What follows`, `… · the playtest is here`; `In the playtest: not started` (`running`, `the goal is met`,
   `ended`, `failed`, `given up`); `Offered by`, `Words the player presses`, `Who or what offers it` (`A person`, `A thing in a room`); a goal's
   `Something is true`, `Gets an item after it starts`, `A patrol`, `An expedition`; `Time limit`, `Runs out after`, `Ends as`; `New ending`, `Add ending`, `New way to
   fail`, `Add way to fail`; the journal's `While it runs`, `Once the goal is met`, `Once it ends`, `Once it fails`, `Once it is given up`, `Hints …`,

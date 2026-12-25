@@ -120,8 +120,8 @@ export const path = (stops: Stop[]) => (
   <View key="path" style={PATH}>
     {stops.map((s) => (
       <View key={s.key}>
-        <Text style={HEAD}>{s.head}</Text>
-        {s.children}
+        <Text style={[HEAD, !s.children && LONE]}>{s.head}</Text>
+        <View style={OUT}>{s.children}</View>
       </View>
     ))}
   </View>
@@ -159,6 +159,8 @@ const AIR = (size.touch - type.body.lineHeight) / 2;
 const TALL = { ...DIM, paddingVertical: AIR, marginVertical: -AIR } as const;
 const RULED = {
   whiteSpace: 'normal', // within JOINED
+  position: 'relative', // over the pencil's touch box, which reaches past the start of its line
+  zIndex: 2,
   color: ink('fg'),
   textDecorationLine: type.named.textDecorationLine,
   textDecorationColor: ink('action'),
@@ -183,16 +185,17 @@ const PATH = {
   borderLeftWidth: size.rule,
   borderColor: ink('line'),
   paddingLeft: space.page,
-  rowGap: space.page,
+  rowGap: space.md, // its lines have their own under them
 } as const;
 const HEAD = { ...type.control, color: ink('dim') } as const;
+const LONE = { marginBottom: space.lg } as const; // over what follows it
 const FOOT = {
   marginHorizontal: space.md,
   borderTopWidth: size.rule,
   borderColor: ink('line'),
   paddingTop: space.sm,
 } as const;
-const OUT = { marginHorizontal: -space.md } as const; // what opens there has rows with their own padding
+const OUT = { marginHorizontal: -space.md } as const; // what stands there has rows with their own padding
 const ROW = {
   flexDirection: 'row',
   flexWrap: 'wrap',

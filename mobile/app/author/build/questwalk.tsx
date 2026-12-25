@@ -150,7 +150,7 @@ const INSIDE = {
   marginLeft: space.md,
   marginBottom: space.lg,
 } as const;
-/** The walkthrough, folded behind its name. */
+/** The walkthrough: the press that opens it, and what it opens. */
 export function walkthrough(ref: string, q: Obj) {
   const fold = `walk ${ref}`;
   const open = opened.has(fold);
@@ -158,20 +158,15 @@ export function walkthrough(ref: string, q: Obj) {
   const parts = open ? steps(ref, q) : [];
   const long = parts.reduce((n, s) => n + s.rows.length, 0) > LONG;
   const now = at && parts.find((s) => s.at.includes(at.state));
-  return (
-    <View key="walk" testID="loka-walkthrough">
-      {lined(
-        'walk',
-        act(WORDS.walk, () => toggle(fold), open, fold),
-      )}
-      {open ? (
-        <View style={INSIDE}>
-          {parts.map((s) => [
-            heading(s === now ? WORDS.here(s.name) : s.name),
-            ...listed(`${fold} ${s.name}`, s.rows, s === now ? Infinity : long ? 1 : undefined),
-          ])}
-        </View>
-      ) : null}
-    </View>
-  );
+  return {
+    turn: act(WORDS.walk, () => toggle(fold), open, fold),
+    body: open && (
+      <View key="walk" testID="loka-walkthrough" style={INSIDE}>
+        {parts.map((s) => [
+          heading(s === now ? WORDS.here(s.name) : s.name),
+          ...listed(`${fold} ${s.name}`, s.rows, s === now ? Infinity : long ? 1 : undefined),
+        ])}
+      </View>
+    ),
+  };
 }

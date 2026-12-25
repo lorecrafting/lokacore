@@ -206,17 +206,12 @@ someone, a patrol, a lesson. A person with several conversations shows them in t
 *The first that fits is used.* One marked `entry` always opens first; one with a `keyword` opens only when that
 word is said. `Preview as…` stays: it plays the talk with the facts the author picks.
 
-**Quest** (own page; new layout over `generic.tsx`). Five parts, in the order a player lives it:
+**Quest** (own page; loka-mgcff.6). A path read downwards, as a player lives it: `Begins`, `Goal met`, then each ending and failure
+by name. A stop has the journal's words there and a sentence for what brings the player to it, each with its pencil
+([Book UI](../system/book-ui.md#author-mode-dev-only)). A quest has one goal: something that must be true, something that must happen after it
+begins, a patrol, or an expedition.
 
-1. *Start*: offered by {someone}, or by an answer, or by a rule; each a link. `only if`.
-2. *Goal*: one goal. Something that must be true (a sentence), something that must happen after it
-   begins (a *when*), a patrol, or an expedition.
-3. *Endings*: each ending by name, and the answer or rule that brings it about.
-4. *Failure*: a time limit, and the rules that fail it. `Repeatable`.
-5. *Journal*: the five entries in the Book's own journal face; the words for one ending, entries that
-   change, and a hint after so many real minutes stand under the entry they belong to.
-
-At its head, `Walkthrough`: a read list of the steps a player goes through, from who offers it to each ending,
+At its foot, `Walkthrough`: a read list of the steps a player goes through, from who offers it to each ending,
 made from what the world holds (today's `flow`). Many steps are many rules and answers, not many goals: the engine
 gives a quest one goal. The list is how a long quest is seen, and each line opens its home.
 

@@ -1,48 +1,41 @@
-// A quest's own page (docs/design/build-open-page.md, The editors: Quest; slice 9): what a player goes through, folded at
-// its head, then its five parts in that order: Start, Goal, Endings, Failure, Journal. Its plain form stays under Fields.
+// A quest's own page (questpage.tsx): what an Add on it makes, and what its foot holds. Its plain form stays under Fields.
 import type { ReactNode } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { TextInput } from 'react-native';
 import type { Ending } from '../../../../kernel/ts/play/questpath.ts';
 import { choices, reachable } from '../../../../kernel/ts/play/world_card.ts';
-import { size, space, type } from '../../book/tokens.ts';
+import { type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
-import { deep, formOf, type Form } from './first.tsx';
+import { formOf, type Form } from './first.tsx';
 import { INPUT } from './form.tsx';
-import { drafts, type Obj } from './formwrite.ts';
-import { addRule, listed, newRule } from './homes.tsx';
+import { drafts, opened, type Obj, type Step } from './formwrite.ts';
+import { addRule, heading, listed, newRule } from './homes.tsx';
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
 import { known } from './known.ts';
 import { addOne } from './mechanic.tsx';
-import { inherits, journal } from './questjournal.tsx';
-import { endRows, late, line, lined, playLine, walkthrough } from './questwalk.tsx';
+import { inherits, journalAdds, rareWords } from './questjournal.tsx';
+import { addsKey, openAt, questFoot, questStops } from './questpage.tsx';
+import { late, line, lined, playLine, walkthrough } from './questwalk.tsx';
 import { entered, inGame, madeQuest, nameOf, pathOf, wayRows } from './questways.ts';
 import { calendar, dayOf } from './play.tsx';
-import { ownCaption } from './captions.ts';
+import { nameOf as oneCalled } from './captions.ts';
 import { ordered } from './refs.ts';
 import { foot, refusal, tell } from './roomedit.tsx';
 import { act, sheets } from './sheet.tsx';
 import { referrers } from './thing.tsx';
 
 const WORDS = {
-  start: 'Start',
-  goal: 'Goal',
-  endings: 'Endings',
-  failure: 'Failure',
   after: 'What follows',
-  journal: 'Journal',
-  offer: '＋ Add offer',
-  startRule: '＋ Add rule that starts it',
-  limit: '＋ Add time limit',
-  repeat: '＋ Make it repeatable',
-  patrol: '＋ Add patrol',
-  expedition: '＋ Add expedition',
-  journalAdd: '＋ Add journal',
+  offer: 'Offer',
+  startRule: 'Rule that starts it',
+  limit: 'Time limit',
+  repeat: 'Can be taken again',
+  patrol: 'Patrol',
+  expedition: 'Expedition',
+  journalAdd: 'Journal',
   ending: 'New ending',
   addEnding: 'Add ending',
   failing: 'New way to fail',
   addFailing: 'Add way to fail',
-  noEnding: 'Nothing ends it yet.',
-  inherited: (field: string) => `${field}: written in the quest it extends. See Fields.`,
   noRoom: 'Each room here already has a rule for this quest that would clash. Add a room first.',
   badName: 'Start the name with a letter, and use only letters, numbers and spaces.',
   noOfferer: 'To offer it, add a person first.',
@@ -137,7 +130,6 @@ function newEnding(
   );
 }
 
-const OPEN = ['offer', 'deadline']; // a few fields that say it all
 /** A new offer: by whoever is on the page's room, else the first person its file may name, as one by no one does not compile. */
 function offered(file: string) {
   const [npc] = ordered('npc', people(file), known.nodes, known.story, known.rooms, known.here()).keys; // prettier-ignore
@@ -149,132 +141,98 @@ const SEEDS: Record<string, ((file: string) => Obj) | undefined> = {
   offer: offered,
   deadline: () => ({ after: dayOf(calendar()), outcome: 'late' }),
 };
-/** Field `k` of `f`, or the Add, called `label`, that makes it; one its parent writes says so, as an Add would take its
- * place. */
-function one(f: Form, k: string, label = '') {
-  if (inherits(f, [k])) return line(WORDS.inherited(ownCaption('quests', [k]) ?? k), k);
-  if (Object.hasOwn(f.doc, k)) return deep(f, [k], OPEN.includes(k) ? 'open' : undefined);
-  if (!label || !Object.hasOwn(f.props, k)) return null;
+/** The Add, called `label`, of field `k`; none where the file or its parent has it, as it would take its place. */
+function addField(f: Form, k: string, label: string, first: () => void) {
+  if (Object.hasOwn(f.doc, k) || inherits(f, [k]) || !Object.hasOwn(f.props, k)) return null;
   const root = { as: 'object', props: f.props, required: f.need } as const;
   const seed = SEEDS[k];
   const at = seed ? { ...f.at, seed: () => seed(f.at.file) } : f.at;
-  const add = addOne(at, root, k, label);
+  const add = addOne(at, root, k, label, first);
   if (add.length && k === 'offer' && !people(f.at.file).length) return line(WORDS.noOfferer, k);
   return lined(`add ${k}`, ...add);
-}
-const outcomes = (of?: Ending[]) => of?.map((e) => e.outcome) ?? [];
-type Parts = [name: string, of: ReactNode][];
-/** How quest `key` begins and what the player is to do. */
-function begins(key: string, f: Form): Parts {
-  const p = pathOf(refAt(key)); // none until the game holds it
-  const goal = (f.doc.objective as Obj | undefined)?.evidence;
-  const starts = () => ruleThat(key, areaOf(f.at.file), { op: 'quest.activate' });
-  return [
-    [
-      WORDS.start,
-      [
-        listed(`${key} starts`, wayRows(p?.starts ?? [])),
-        one(f, 'offer', WORDS.offer),
-        lined('rule', act(WORDS.startRule, starts, undefined, 'starts it')),
-      ],
-    ],
-    [
-      WORDS.goal,
-      [
-        inherits(f, ['objective']) ? one(f, 'objective') : deep(f, ['objective'], 'bare'),
-        one(f, 'patrol', goal === 'patrol' ? WORDS.patrol : ''),
-        one(f, 'expedition', goal === 'expedition' ? WORDS.expedition : ''),
-        one(f, 'exchange'),
-      ],
-    ],
-  ];
 }
 /** What a rule that answers quest `key` waits for: an ending, which it must name, or with none yet its start. */
 const answering = (quest: string, end?: Ending) =>
   end
     ? { event: 'quest_resolved', quest, outcome: end.outcome }
     : { event: 'quest_activated', quest };
-/** Whether what its parent asks for is still to be known: the game holds a child whole. */
-const unread = (f: Form, made?: object) => f.doc.extends !== undefined && !made;
-/** How it ends, what the journal says of it, and what follows. */
-function ends(key: string, f: Form): Parts {
-  const p = pathOf(refAt(key));
-  const area = areaOf(f.at.file);
-  const made = madeQuest(refAt(key));
+/** The quest with what its parent gives it, once the game holds it: a child is compiled whole. */
+function wholeOf(doc: Obj, made?: object): Obj {
+  if (doc.extends === undefined || !made) return doc;
+  const map = (x: unknown): x is Obj => !!x && typeof x === 'object' && !Array.isArray(x);
+  /** Map by map, as the compiler does it (lib/loka/content/extends.ex `merge`). */
+  const over = (theirs: unknown, mine: unknown): unknown =>
+    map(theirs) && map(mine)
+      ? { ...theirs, ...Object.fromEntries(Object.entries(mine).map(([k, v]) => [k, over(theirs[k], v)])) } // prettier-ignore
+      : mine;
+  return over(byKey(made), doc) as Obj;
+}
+/** All that can be added to it: what it lacks, how it ends, and where the file takes one. */
+function adds(key: string, f: Form, made?: object): ReactNode[] {
+  const { file } = f.at;
+  const area = areaOf(file);
+  const unread = f.doc.extends !== undefined && !made; // what its parent asks for is still to be known
   // one that extends another has its goal from both: only the compiled one is whole
-  const goal = ((f.doc.extends && byKey(made?.objective)) || f.doc.objective || {}) as Goal;
-  const itself = ['patrol', 'expedition', 'exchange'].some((k) => (made ?? f.doc)[k]); // the engine ends these
+  const goal = ((f.doc.extends && byKey((made as Obj)?.objective)) ||
+    f.doc.objective ||
+    {}) as Goal;
+  const itself = ['patrol', 'expedition', 'exchange'].some((k) => ((made ?? f.doc) as Obj)[k]); // the engine ends these
+  const open = (stop: string, path: Step[]) => (
+    opened.delete(addsKey(file)),
+    openAt(file, stop, path)
+  );
+  const one = (k: string, label: string, stop: string) =>
+    addField(f, k, label, () => open(stop, [k]));
+  const late = String((f.doc.deadline as Obj | undefined)?.outcome ?? 'late');
+  const starts = () => ruleThat(key, area, { op: 'quest.activate' });
   return [
-    [
-      WORDS.endings,
-      [
-        p && !p.endings.length ? line(WORDS.noEnding, 'none') : null,
-        listed(`${key} endings`, endRows(p?.endings ?? [])),
-        itself || unread(f, made) ? null : newEnding(key, area, 'quest.resolve', mayEnd(key, goal)),
-      ],
-    ],
-    [
-      WORDS.failure,
-      [
-        listed(`${key} fails`, endRows(p?.failures ?? [], late(f.doc.deadline ?? made?.deadline))),
-        one(f, 'deadline', WORDS.limit),
-        unread(f, made) ? null : newEnding(key, area, 'quest.fail', mayFail(key, goal)),
-        one(f, 'repeatable', WORDS.repeat),
-      ],
-    ],
-    [
-      WORDS.journal,
-      Object.hasOwn(f.doc, 'journal')
-        ? journal(f, outcomes(p?.endings), outcomes(p?.failures))
-        : one(f, 'journal', WORDS.journalAdd),
-    ],
-    [
-      WORDS.after,
-      [
-        listed(`${key} after`, wayRows(p?.after ?? [])),
-        lined('acts', addRule(area, answering(key, p?.endings[0]))),
-      ],
-    ],
+    unread || itself ? null : newEnding(key, area, 'quest.resolve', mayEnd(key, goal)),
+    unread ? null : newEnding(key, area, 'quest.fail', mayFail(key, goal)),
+    one('offer', WORDS.offer, 'begins'),
+    lined('rule', act(WORDS.startRule, starts, undefined, 'starts it')),
+    one('deadline', WORDS.limit, `end ${late}`),
+    goal.evidence === 'patrol' && one('patrol', WORDS.patrol, 'goal'),
+    goal.evidence === 'expedition' && one('expedition', WORDS.expedition, 'goal'),
+    one('repeatable', WORDS.repeat, 'is'),
+    Object.hasOwn(f.doc, 'journal')
+      ? journalAdds(f, open)
+      : one('journal', WORDS.journalAdd, 'begins'),
   ];
 }
-// a part's name stands over its fields' own. mutate-skip: layout
-const RULE = {
-  height: size.rule,
-  backgroundColor: ink('line'),
-  marginHorizontal: space.md,
-  marginTop: space.xl,
-} as const;
-const HEAD = {
-  ...type.control,
-  color: ink('fg'),
-  paddingHorizontal: space.md,
-  paddingTop: space.lg,
-} as const;
 function body(key: string) {
   const ref = refAt(key);
   const file = fileOf(key);
   const f = file ? formOf(file) : null;
   const made = madeQuest(ref);
   if (!file || !f) return refusal();
-  return [
-    refusal(),
-    made ? playLine(ref) : line(WORDS.notYet, 'not yet'),
-    <View key="name">{deep(f, ['name'])}</View>,
-    made && walkthrough(ref, made),
-    ...[...begins(key, f), ...ends(key, f)].map(([name, of]) => (
-      <View key={name}>
-        <View style={RULE} />
-        <Text accessibilityRole="header" style={HEAD}>
-          {name}
-        </Text>
-        {of}
-      </View>
-    )),
+  const p = pathOf(ref);
+  const from = f.doc.extends;
+  const q = {
+    ...{ ref, key, file, f, whole: wholeOf(f.doc, made), unread: !!from && !made },
+    parent: from === undefined ? undefined : oneCalled('quest', from),
+  };
+  const ends = [...(p?.endings ?? []), ...(p?.failures ?? [])];
+  const rest = [
+    rareWords(
+      f,
+      ends.map((e) => e.outcome),
+    ),
+    p?.after.length ? heading(WORDS.after) : null,
+    listed(`${key} after`, wayRows(p?.after ?? [])),
+    lined('acts', addRule(areaOf(file), answering(key, p?.endings[0]))),
     lined(
       'fields',
       act(WORDS.fields, () => known.open(`def:${file}`)),
     ),
     foot(key, file, `quest:${key}`, referrers(file)),
+  ];
+  const walk = made && walkthrough(ref, made);
+  return [
+    refusal(),
+    made ? playLine(ref) : line(WORDS.notYet, 'not yet'),
+    ...questStops(q),
+    questFoot(q, walk?.turn, { adds: adds(key, f, made), rest }),
+    walk?.body,
   ];
 }
 

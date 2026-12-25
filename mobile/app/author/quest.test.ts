@@ -1,5 +1,6 @@
-// size: allow 570, the quest page: its cases share one compiled world and the page over it
-// A quest's own page (author/build/quest.tsx, questwalk.tsx, questjournal.tsx, questways.ts; slice 9). What acts on a quest is
+// size: allow 690, the quest page: its cases share one compiled world and the page over it
+// A quest's own page (author/build/quest.tsx, questpage.tsx, questwalk.tsx, questjournal.tsx, questways.ts). Its sentences
+// are questsaid.test.ts's. What acts on a quest is
 // the kernel's to say (kernel/ts/test/questpath.test.ts); here, how the page says it, where a line leads and what an Add writes.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -187,15 +188,18 @@ beforeEach(() => {
   });
 });
 const buttons = (el: unknown) => nodes(el).filter((n) => n.props?.accessibilityRole === 'button');
-const labels = (el: unknown) => buttons(el).map(words);
+const name = (n: any) => n.props.accessibilityLabel ?? words(n);
+const labels = (el: unknown) => buttons(el).map(name);
 const press = async (el: unknown, label: string) => {
-  const b = buttons(el).find((n) => words(n) === label);
+  const b = buttons(el).find((n) => name(n) === label);
   assert.ok(b, `${label} among ${labels(el).join(' | ')}`);
-  b.props.onPress();
+  b.props.onPress({ stopPropagation() {} });
   await settle();
 };
-/** The page once its file, words and schema are read. */
-const page = async () => {
+/** The page once its file, words and schema are read, its foot's lists open. */
+const page = async (...folds: string[]) => {
+  for (const f of folds.length ? folds : ['adds', 'rest'])
+    opened.add(`areas/keep/quests/${shown}.json ${f}`);
   known.files = { ...known.files }; // a new /story: each file is read again
   for (let i = 0; i < 4; i++) (sheets.quest.body(shown), await settle());
   return () => sheets.quest.body(shown);
@@ -228,10 +232,13 @@ test('a quest opens its own page from every list, one in an area file its fields
 test('its endings each say what brings them, and lead there', async () => {
   const draw = await page();
   const said = words(draw());
-  assert.match(said, /given: “unwritten answer” to Hob/);
-  assert.match(said, /late: time runs out 2h after it starts/);
-  await press(draw(), 'kept: When anyone enters The Hall');
-  await press(draw(), 'sold: sell');
+  assert.match(said, /Given.*The player says “unwritten answer” to Hob\./);
+  assert.match(said, /Late.*Time runs out 2h after it starts\./);
+  await press(draw(), 'Edit what brings “kept”');
+  await press(draw(), 'When anyone enters The Hall');
+  await press(draw(), 'Edit what brings “sold”');
+  assert.ok(!labels(draw()).includes('When anyone enters The Hall'), 'one is changed at a time');
+  await press(draw(), 'sell');
   assert.deepEqual(opens, [
     'def:areas/keep/reactions/keep.json',
     'def:areas/keep/actions/sell.json',
@@ -284,14 +291,14 @@ test('a new ending waits for the goal, however the goal is met', async () => {
   game.quests[RING].patrol = { npc: ref('npc', 'hob') };
   const draw = await page();
   assert.ok(!labels(draw()).includes('Add ending'));
-  assert.match(words(draw()), /completed: once the goal is met/);
+  assert.match(words(draw()), /Completed.*The goal is met\./);
 });
 
 // Breaks: a rule that starts the quest and one that ends it both set off by one move, which the engine refuses with the move,
 // so the room is shut for good: from the game's rules, or from two made before it compiles.
 test('no one move both starts and ends it', async () => {
   known.rooms = [yard, hall, LOFT];
-  const start = await rule('＋ Add rule that starts it'); // `keep` ends it in the hall
+  const start = await rule('Rule that starts it'); // `keep` ends it in the hall
   assert.deepEqual(start.on, { event: 'entity_entered_room', room: 'loft', player: true });
   assert.deepEqual(start.steps, [{ op: 'quest.activate', quest: 'ring' }]);
   for (const [add, box] of [
@@ -323,7 +330,7 @@ test('no one move both starts and ends it', async () => {
   } as never;
   known.rooms = [{ ...hall, ref: at('room', 'den'), key: 'den' }];
   const now = posts.length;
-  await rule('＋ Add rule that starts it');
+  await rule('Rule that starts it');
   assert.equal(posts.length, now, 'started where it fails');
   game.reactions[at('reaction', 'begin')] = {
     on: { event: 'entity_entered_room' },
@@ -348,7 +355,7 @@ test('each new ending waits in a room of its own while there is one', async () =
 // Breaks: the endings taking every room of a quest that nothing starts yet, so that Add rule that starts it is refused; or the
 // rules that start it, so that no ending can be added.
 test('the last free room is left for what the quest still lacks', async () => {
-  const START = '＋ Add rule that starts it';
+  const START = 'Rule that starts it';
   const rooms = async (key: string, offer: unknown, ...adds: string[]) => {
     shown = key; // a quest no other test makes rules for
     game.quests[at('quest', key)] = { ...game.quests[RING], offer };
@@ -377,10 +384,11 @@ test('a new ending of a quest that extends another waits for the whole goal', as
     items: [active, has],
   });
   delete (source as any).objective;
-  assert.match(words((await page())()), /Goal: written in the quest it extends/);
+  assert.match(words((await page())()), /When the player has ring\./, 'read from its parent');
   delete game.quests[RING]; // not compiled yet: what its parent asks for is not known
   known.made = { ring: FILE };
   const draw = await page();
+  assert.match(words(draw()), /Its goal is written in the quest it extends\./);
   assert.ok(
     !labels(draw()).some((l) => /Add ending|Add way to fail/.test(l)),
     labels(draw()).join(),
@@ -393,7 +401,7 @@ test('an Add the compiler or the engine would refuse is not there', async () => 
   delete (source as any).offer;
   game.quests[RING].exchange = {};
   const draw = await page();
-  assert.ok(!labels(draw()).some((l) => /Add ending|Add offer/.test(l)), labels(draw()).join());
+  assert.ok(!labels(draw()).some((l) => /^(Add ending|Offer)$/.test(l)), labels(draw()).join());
   assert.match(words(draw()), /add a person first/);
   game.quests[RING].expedition = {};
   source = { name: SOURCE.name, objective: { evidence: 'expedition' }, expedition: {} };
@@ -414,24 +422,47 @@ test('Add rule waits for its first ending, or with none its start', async () => 
   assert.deepEqual(wrote().at(-1)[0].value, { event: 'quest_activated', quest: 'ring' });
 });
 
-// Breaks: an Add on a quest that extends another writing blanks or a day's limit over what its parent wrote.
-test('what its parent wrote is said to be there, not offered again', async () => {
+// Breaks: what its parent wrote not shown, behind a pencil that writes blanks over it, or offered again; words it gives one
+// ending written over the others'.
+test('what its parent wrote is read here, not changed or offered again', async () => {
   source = { extends: 'old_ring', name: SOURCE.name };
-  let draw = await page();
-  const adds = () => labels(draw()).filter((l) => /journal|offer|time limit|words for/.test(l));
-  assert.deepEqual(adds(), []);
-  assert.match(words(draw()), /Time limit: written in the quest it extends/);
-  source = { ...source, journal: { active: { prose: 'Mine.' } } };
-  draw = await page();
-  assert.deepEqual(adds(), [
-    '＋ Add words for “given”',
-    '＋ Add words for “sold”',
-    '＋ Add words for “late”',
-  ]);
-  await press(draw(), '＋ Add words for “late”');
+  let draw = await page('adds');
+  const adds = () => labels(draw()).filter((l) => /Journal|Offer|Time limit|Hint|Other/.test(l));
+  const pencils = () => labels(draw()).filter((l) => /^Edit the words/.test(l));
+  assert.deepEqual([adds(), pencils()], [[], []]);
+  assert.ok(!labels(draw()).includes('Edit how it begins'), 'nothing in it is its own');
+  for (const its of [/Begins.*Look\./, /with Hob\./, /Mine\./, /What has no pencil is written in old_ring\./])
+    assert.match(words(draw()), its); // prettier-ignore
+  source = { ...source, journal: { active: { prose: 'Now.' } } };
+  draw = await page('adds');
+  assert.match(words(draw()), /Now\./);
+  assert.doesNotMatch(words(draw()), /Look\./);
+  await press(draw(), 'Edit the words for “late”');
+  await press(draw(), 'Write words for this one only');
   assert.deepEqual(wrote()[0], [
     { path: ['journal', 'outcomes'], value: { late: { prose: '~' } } },
   ]);
+});
+
+// Breaks: a child that changes one part of what its parent wrote shown without the rest of it.
+test('a part it changes keeps the rest of its parent’s', async () => {
+  const offer = { label: { prose: 'Ask' } };
+  source = { extends: 'old_ring', name: SOURCE.name, offer, deadline: { outcome: 'late' } };
+  const said = words((await page('none'))());
+  assert.match(said, /The player picks “Ask” with Hob\..*Time runs out 2h after it starts\./);
+});
+
+// Breaks: how many ways it ends counted wrong, or counted for one; a pencil beside words that stand open to be written.
+test('it counts its ways to end, and words to write need no pencil', async () => {
+  const draw = await page('none');
+  assert.ok(!labels(draw()).includes('Edit the words once the goal is met'));
+  assert.ok(labels(draw()).includes('Edit the words while it runs'));
+  game.dialogues = game.scripted_actions = {} as never;
+  assert.match(words((await page('none'))()), /Then it ends one of 2 ways/);
+  delete game.quests[RING].deadline; // `keep` alone ends it now
+  const one = words((await page('none'))());
+  assert.match(one, /Kept/);
+  assert.doesNotMatch(one, /Then it ends one of/);
 });
 
 // Breaks: a rule told once for each room of its area or each stretch after a wait, or leading to a file that is not there.
@@ -443,16 +474,20 @@ test('a rule for every room, or with a wait, is one line to its own file', async
   for (const k of ['hall', 'yard'])
     known.story!.homes![at('reaction', `drip_${k}`)] = { ...drip, room: at('room', k) };
   const draw = await page();
-  const kept = () => labels(draw()).filter((l) => l.startsWith('kept:'));
-  assert.equal(kept().length, 2, kept().join());
-  for (const l of kept()) await press(draw(), l);
+  await press(draw(), 'Edit what brings “kept”');
+  const kept = () => {
+    const all = nodes(draw()).filter((n) => n.props?.testID === 'loka-line');
+    return buttons(all.find((n) => labels(n).includes('Edit what brings “kept”'))).slice(1);
+  };
+  assert.equal(kept().length, 2, kept().map(name).join());
+  for (const i of [0, 1]) (kept()[i].props.onPress(), await settle());
   assert.deepEqual(opens, [
     'def:areas/keep/reactions/keep.json',
     'def:areas/keep/reactions/drip.json',
   ]);
 });
 
-// Breaks: a quest just made shown as nothing at all while the world does not compile.
+// Breaks: a quest just made shown as nothing at all while the world does not compile, or said to have no end when that is not known.
 test('a quest not in the game yet shows its fields', async () => {
   (known.files as any) = {};
   known.nodes = [];
@@ -460,6 +495,31 @@ test('a quest not in the game yet shows its fields', async () => {
   const draw = await page();
   assert.match(words(draw()), /Not in the game yet: see Checks/);
   assert.ok(labels(draw()).includes('Fields'));
+  assert.match(
+    words(draw()),
+    /What ends it shows once the game has it\..*Late.*Time runs out 2h after/,
+  );
+  assert.doesNotMatch(words(draw()), /Nothing (starts|ends) it/);
+});
+
+// Breaks: a child not compiled yet said to have no start or end, which its parent or a rule may give it; or a quest the game
+// holds with neither, said to be waiting for the game.
+test('a quest with no start or end says so only once the game holds it', async () => {
+  source = { extends: 'old_ring', name: SOURCE.name };
+  const kept = game.quests[RING];
+  delete game.quests[RING];
+  const nodes = known.nodes;
+  [known.nodes, known.made] = [[], { ring: FILE }];
+  const waits = words((await page('none'))());
+  assert.match(waits, /What starts it shows once.*What ends it shows once/);
+  assert.doesNotMatch(waits, /Nothing (starts|ends) it/);
+  known.nodes = nodes;
+  source = { name: SOURCE.name, objective: SOURCE.objective };
+  game = { ...game, quests: { [RING]: { ...kept, offer: undefined, deadline: undefined } } };
+  game.dialogues = game.scripted_actions = game.reactions = {};
+  const held = words((await page('none'))());
+  assert.match(held, /Nothing starts it yet\..*Nothing ends it yet\./);
+  assert.doesNotMatch(held, /once the game has it/);
 });
 
 // Breaks: a room kept in its area's one file opening the area's fields.
@@ -472,11 +532,17 @@ test("an area's room opens its own page, wherever it is kept", async () => {
 // Breaks: an Add of a field the file has, or a first value the compiler refuses: an offer by no one, a limit with no end.
 test('Add offer and Add time limit start as ones that compile', async () => {
   let draw = await page();
-  assert.ok(!labels(draw()).some((l) => /Add offer|Add time limit/.test(l)));
+  assert.ok(!labels(draw()).some((l) => /^(Offer|Time limit)$/.test(l)));
   source = { name: SOURCE.name, objective: SOURCE.objective };
   draw = await page();
-  await press(draw(), '＋ Add offer');
-  await press(draw(), '＋ Add time limit');
+  await press(draw(), 'Offer');
+  assert.ok(
+    [...opened].some((k) => k.includes('"begins","","offer"')),
+    'open over the reload its compile brings',
+  );
+  assert.ok(!labels(draw()).includes('Time limit'), 'a pick shuts the list');
+  draw = await page();
+  await press(draw(), 'Time limit');
   assert.deepEqual(
     wrote().map((o) => o[0]),
     [
@@ -486,31 +552,81 @@ test('Add offer and Add time limit start as ones that compile', async () => {
   );
 });
 
-// Breaks: an ending's words under another entry, asked for again when written, or written over the others'.
-test("the journal keeps each ending's words under the entry they belong to", async () => {
-  const draw = await page();
-  const said = words(draw());
-  const places = [
-    'While it runs',
-    'Once it ends',
-    '“given”',
-    'Words for “kept”',
-    'Once it fails',
-    '“late”',
-  ];
-  const found = places.map((p) => said.indexOf(p, said.indexOf('Journal')));
-  assert.deepEqual(
-    found,
-    found.toSorted((a, b) => a - b),
-    said,
-  );
+// Breaks: a stop out of the order a player meets it, or without the journal's words there.
+test('it reads as the player lives it', async () => {
+  const said = words((await page('none'))());
+  const order = ['Begins', 'Look.', 'Goal met', 'Once the goal is met', 'one of 4 ways', 'Given', 'Kept', 'Mine.', 'Late']; // prettier-ignore
+  const found = order.map((p) => said.indexOf(p));
   assert.ok(!found.includes(-1), said);
-  await press(draw(), '＋ Add words for “late”');
-  assert.deepEqual(wrote()[0], [{ path: ['journal', 'outcomes', 'late'], value: { prose: '~' } }]);
-  await press(draw(), '＋ Add hint');
-  assert.deepEqual(wrote()[1], [
-    { path: ['journal', 'hints'], value: { active: [{ after: 5, text: { prose: '~' } }] } },
+  assert.deepEqual(found, found.toSorted((a, b) => a - b), said); // prettier-ignore
+  assert.doesNotMatch(
+    said,
+    /Fields|New ending|Once it is given up/,
+    'its rare parts wait at its foot',
+  );
+});
+
+// Breaks: a pencil or a value that opens or writes another's field, or two boxes open at once.
+test('each of its words and values is changed where it stands', async () => {
+  const draw = await page('none');
+  const boxes = () => nodes(draw()).filter((n) => n.props?.onBlur);
+  const at_rest = boxes().length; // the words still to write
+  await press(draw(), 'Edit the words for “kept”');
+  await press(draw(), 'Edit the words while it runs');
+  assert.equal(boxes().length, at_rest + 1);
+  const box = boxes()[0];
+  (box.props.onChangeText('Seek.'), box.props.onBlur());
+  await settle();
+  assert.deepEqual(wrote().at(-1), [{ path: ['journal', 'active'], value: { prose: 'Seek.' } }]);
+  await press(draw(), 'Edit what brings “late”');
+  await press(draw(), '2h');
+  assert.match(words(draw()), /Runs out after/);
+  await press(draw(), '2h');
+  assert.doesNotMatch(words(draw()), /Runs out after/, 'a second press shuts it');
+  await press(draw(), '2h');
+  await press(draw(), 'Edit the goal');
+  assert.doesNotMatch(words(draw()), /Runs out after/);
+  delete (source as any).objective;
+  await press((await page('none'))(), 'not set yet');
+  assert.match(
+    words(draw()),
+    /Goal.*Something is true/,
+    'a goal still to be set has nothing to set it',
+  );
+});
+
+// Breaks: a failure said in the endings' words; the words every ending has asked for again under each, or changed there with no word that they are shared.
+test('an ending with no words of its own has the shared ones', async () => {
+  const own = { resolved: { prose: 'It is done.' }, failed: { prose: 'You failed.' } };
+  source.journal = { ...(source.journal as object), ...own };
+  const draw = await page('none');
+  assert.match(words(draw()), /Late✎You failed\./);
+  assert.match(words(draw()), /Given✎It is done\./);
+  await press(draw(), 'Edit the words for “given”');
+  assert.match(words(draw()), /Every ending with no words of its own has these\./);
+  await press(draw(), 'Write words for this one only');
+  assert.deepEqual(wrote()[0], [{ path: ['journal', 'outcomes', 'given'], value: { prose: '~' } }]);
+});
+
+// Breaks: a hint written over the others, for the wrong stage, or not open to be written; words for an ending nothing brings,
+// and for one given up, that no part of the page has.
+test('its foot adds hints, and has the words no stop has', async () => {
+  let draw = await page();
+  await press(draw(), 'Hint once the goal is met');
+  assert.deepEqual(wrote()[0], [
+    { path: ['journal', 'hints'], value: { objectives_met: [{ after: 5, text: { prose: '~' } }] } },
   ]);
+  assert.ok([...opened].some((k) => k.includes('"goal","","journal","hints","objectives_met"')));
+  assert.doesNotMatch(
+    words(draw()),
+    /Journal(Remove|Add)/,
+    'the whole journal, for a hint not there yet',
+  );
+  (source.journal as any).outcomes.gone = { prose: 'Lost.' };
+  draw = await page('rest');
+  assert.doesNotMatch(words(draw()), /Words for “kept”/, 'its stop has them');
+  for (const l of [/Words for “gone”/, /Once it ends/, /Once it is given up/, /What follows.*glad/])
+    assert.match(words(draw()), l);
 });
 
 // Breaks: the walkthrough open unasked, a part out of order, a rule that starts or ends it told again as one between, or

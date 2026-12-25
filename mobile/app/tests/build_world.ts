@@ -1,6 +1,6 @@
 // npm run test:world (loka-hcnlh.129), the 6.7 gate: from a blank world, authored through Build only
 // (no panel, no file write), played and reloaded. The cases share one page and run in order.
-// size: allow 419, the gate's cases share one page, run in order and share its helpers
+// size: allow 440, the gate's cases share one page, run in order and share its helpers
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -295,6 +295,22 @@ test('an answer starts a quest', CASE, async () => {
     () => has('quests/quest_1.json'),
     'the quest',
   );
+  // Breaks: a part added to a quest not standing open under its stop once its compile has reloaded the Book
+  const quest = () => yard('quests/quest_1.json');
+  await act('＋ Add to it').click();
+  await lands(
+    () => act('Time limit').click(),
+    () => !!quest().deadline,
+    'the time limit',
+  );
+  const after = sheet(p).getByRole('textbox', { name: 'after' });
+  await after.fill('7200');
+  await lands(
+    () => after.blur(),
+    () => quest().deadline.after === 7200,
+    'two hours',
+  );
+  await sheet(p).getByText('Time runs out 2h after it starts.').waitFor();
   await find('npc_1');
   // their conversation stands open, as it was left
   await adds('Starts a quest'); // its field, with the quests to pick
