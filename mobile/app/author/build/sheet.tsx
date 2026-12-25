@@ -9,7 +9,7 @@ import { openSource } from './source.ts';
 import { CONTROL, INSET, PANE } from './pane.tsx';
 import { GROWS } from './arrive.ts';
 
-const WORDS = { back: (to: string) => `Back to ${to}`, shut: 'Close' };
+const WORDS = { back: (to: string) => `Back to ${to}`, shut: 'Close', loading: 'Loading…' };
 export { act, greyed, main, pressing, rare, tabbed };
 export { CONTROL }; // pane.tsx's: a control's touch target
 
@@ -64,6 +64,7 @@ export function Sheet({ id, y, scrolled }: Shown) {
   const restore = () =>
     want.current && scroller.current?.scrollTo({ y: want.current, animated: false });
   const [s, arg] = parts(id);
+  const body = s?.body(arg);
   return (
     <ScrollView
       ref={scroller}
@@ -84,11 +85,18 @@ export function Sheet({ id, y, scrolled }: Shown) {
         scrolled(now);
       }}
     >
-      {isPage(id) ? <View {...GROWS}>{s?.body(arg)}</View> : s?.body(arg)}
+      {isPage(id) ? (
+        <View {...GROWS}>{bare(body) ? <Text style={WAITS}>{WORDS.loading}</Text> : body}</View>
+      ) : (
+        body
+      )}
     </ScrollView>
   );
 }
 const FILL = { flexGrow: 1 }; // mutate-skip: layout
+/** Whether a page has nothing to draw: its file is still being read. */
+const bare = (n: ReactNode): boolean => (Array.isArray(n) ? n.every(bare) : !n || n === true);
+const WAITS = { ...type.small, color: ink('dim'), textAlign: 'center' } as const;
 
 type Framed = {
   id: string; // the sheet it shows

@@ -1020,7 +1020,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   unsaved adds only its count in `Checks N`. Looks:
   [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
   - **Undo** (loka-hcnlh.132). After each saved Build write a button `Undo <what>` shows on the strip
-    until the next write (which takes it over) or leaving Build; `<what>` names the write
+    until the next write (which takes it over) or leaving Build; `<what>` names the write, on a phone only to who hears it
     ([builder words](../design/builder-words.md)). It outlasts the reload a structural compile brings,
     but only while Build is on and the author server's journal still holds every write of it as its
     newest Build writes (journal ids never repeat across server restarts), so a kept chip never undoes
@@ -1127,8 +1127,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     path or `~` (ruling 9, loka-hcnlh.131).
   - **Page and pane** (loka-hcnlh.184.25; [why](../design/builder-frame-2026-12-22.md)). `Project`, `Map` and `Checks`
     are places: each a tab on the strip, one chosen at a time, each keeping its scroll while another is open. A place
-    stands on no sheet: opening one closes what is open. Pressing the chosen tab comes back to its place from the sheets
-    over it.
+    shuts no page: on a phone it stands over the pages open, whose top one its Back names; beside the page it stands in the pane, and the page stays (loka-nj75c).
+    Another place or a tool there gives way to it. Pressing the chosen tab shuts it.
     - **Beside the page** (from `WIDE`: the page column and the least pane, 320; loka-mgcff.4). The page stands alone in the
       middle of the window, as wide as in play, so Build turns none of its lines. A pane comes at its right only when one is asked
       for: a place, or a tool used with the page in sight (`Add`, the playtest). The same tab, or `Close`, shuts it. From 1440 it stands in the
@@ -1169,7 +1169,14 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     - **Names lead somewhere.** In a sentence that is only read, each thing it names that has a page (a person, an item, a room, a quest, a
       conversation, what starts or ends a quest) is a dotted name, as on the player's page, whose press opens it; any other value is plain. Being changed, every value is
       ruled and opens its picker. A sentence with nothing to change has no pencil (loka-99hwt).
-    - **The end of a page.** `＋ Add to it` and `Everything else` open one at a time, and what opens is brought into view, never what was pressed out of it.
+      A value within a list opens the list, at its own row. The words of a rule's `When`, `Only if` and `Then` look the same while they are changed.
+    - **Keys.** Enter in a one-line box and Escape in an open tray save what is typed, as a press outside does, and leave the focus on the line's pencil. Escape
+      shuts the innermost: a picker, then its tray (loka-nj75c).
+    - **Things by name.** A box that names a thing shows its name and takes its name or its key; its picks are names, a key beside one only where two share it.
+      Every box is called by its caption, never by a key, to who hears it. A person or item with no name yet is titled `New person` or `New item`.
+    - **Reading a file.** A page whose file is still being read says `Loading…`.
+    - **The end of a page.** `＋ Add to it` and `Everything else` open one at a time, and what opens is brought into view, never what was pressed out of it. What may be added stands in
+      a tray, as a value's picker does.
     - **Behind this page.** Under the items paragraph, one line says how much the page does not: `Behind this page: 2 rules, 1 detail, 3 not
       shown now`, or `nothing yet`; `…` until the map is read. A press opens, in order: `Add a person or item`, the ghost lines, the room's
       other descriptions, what happens here, the day forecast and `About this room`. Each room's stays as it was left.
@@ -1588,18 +1595,18 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       sheet's top; only its picks differ. Pick order (loka-hcnlh.128): first what the room the
       player stands in holds (a person or item field: its people and items; a room field: that
       room), then the rest by name or title. Each pick is named by the thing's name or the room's
-      title, its key beneath in small type (read after the name) when the two differ; a thing
+      title, its key after it in brackets only where another has the same (loka-nj75c); a thing
       with no name, or an unwritten title, is named by its key. Untouched, the row under the field
-      holds the first six picks in that order (the present one, if among them, picked), then `+N more` when there
+      holds the first six picks in that order (the present one, if among them, picked), then `Type a name to find N more.` when there
       are more. From the first keystroke until a write, or until the
       field loses focus holding its present key, the row under the field holds, first, while the
-      typed text is not empty and no key equals it, the refusal `no <kind> <text>` (`npc` for a
+      typed text is not empty and no key or name equals it, the refusal `no <kind> <text>` (`npc` for a
       person); then the matches by key or name, case ignored: those equal to the text,
       then those starting with it, then the others containing it, each group in the list's order,
-      at most six; then, when more match, one plain line `+N more`, N the matches not shown
+      at most six; then, when more match, one plain line `Type a name to find N more.`, N the matches not shown
       (placeholder words). An emptied field matches every key.
     - A match press writes that key at once, one write that one Undo takes back: the field shows
-      it and the row goes. Leaving the field writes the typed text only when a key equals it; any
+      it and the row goes. Leaving the field writes the key the typed text is, or is the name of; any
       other text sends nothing and stays in the field with its refusal, so leaving again refuses
       again, until the next keystroke or a match press. A match pressed after typing (the press
       that takes the focus from the field) writes only that key: the typed text is not sent

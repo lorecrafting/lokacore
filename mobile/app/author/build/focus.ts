@@ -18,6 +18,12 @@ export const refocus = (place = '') => {
   // once the page is uncovered, as what is inert takes none, and what goes with the sheet is gone
   setTimeout(() => (was && was.isConnected !== false ? was : tab)?.focus?.());
 };
+/** A box in a line's tray is left by a key: once nothing has the focus, the pencil of its line takes it. */
+export function toPencil(box: Element) {
+  const line = box.closest('[data-testid="loka-line"]');
+  const free = () => [bare(), null, undefined].includes(active());
+  setTimeout(() => free() && line?.querySelector<HTMLElement>('[data-testid="loka-pen"]')?.focus());
+}
 /** What the pane shows is about to go (the window narrowed, `place` opened from a sheet): focus in it goes to `place`'s tab. */
 export function toTab(place: string) {
   const had = active();

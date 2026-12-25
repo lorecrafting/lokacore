@@ -196,7 +196,8 @@ test('an item reads as what it is; the pencil makes each value one to change, on
   await child.press('✎', 1);
   assert.ok(child.said().includes('5 at most. It weighs 40 g.'), child.said());
   assert.ok(child.labels().includes('5') && !child.labels().includes('40'), child.labels().join());
-  assert.ok(!child.labels().includes('＋ Add to it'));
+  await child.press('＋ Add to it');
+  assert.deepEqual(child.labels().slice(-3), ['＋ Add to it', 'Everything else', 'Add rule'], 'all it may take here'); // prettier-ignore
   const pens = (on: 'room' | 'its own') =>
     nodes(pageOf('item', 'pie', on)).filter((n) => n.props?.accessibilityLabel === 'Edit the words'); // prettier-ignore
   assert.deepEqual(

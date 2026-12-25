@@ -98,8 +98,8 @@ test('the Build switch changes no game state; the strip says what the Hold parks
     install({ seen: new Map(), said: new Map(), redraw() {}, api }); // the reload
     await new Promise((r) => setTimeout(r)); // the kept chip waits on /journal
     const undo = () =>
-      drawn().find((n) => n.type === 'Pressable' && /^Undo/.test(n.props.children?.props?.children))
-        ?.props.children.props.children;
+      drawn().find((n) => n.type === 'Pressable' && /^Undo/.test(n.props.accessibilityLabel ?? ''))
+        ?.props.accessibilityLabel;
     assert.equal(undo(), 'Undo shop', 'the reload a structural compile brings drops the chip');
     const sheet = () => drawn().some((n) => n.type === 'ScrollView');
     assert.equal(sheet(), false, 'an unknown sheet covers the Book');

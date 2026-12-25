@@ -2,7 +2,7 @@
 // one is a path into its file, so a press opens its field there; what no sentence says stays under Everything else.
 import { span } from '../../../../kernel/ts/play/say.ts';
 import type { Step } from './formwrite.ts';
-import { pool, type Named, type Piece } from './itemsaid.ts';
+import { pool, stat, type Named, type Piece } from './itemsaid.ts';
 
 type Obj = Record<string, any>;
 type Value = (text: string, ...path: Step[]) => Piece;
@@ -45,8 +45,8 @@ function tests({ check: c }: Obj, named: Named) {
   if (c.kind === 'luck') return `${c.chance ?? '…'}% luck`;
   if (c.kind === 'threshold') return `at least ${c.difficulty ?? '…'} ${pool(named('resource', c.resource))}`; // prettier-ignore
   if (c.kind === 'attribute_threshold')
-    return `${named('attribute', c.attribute)} of at least ${c.difficulty ?? '…'}`;
-  const by = skill ?? (c.attribute ? named('attribute', c.attribute) : 'chance');
+    return `${stat(named('attribute', c.attribute))} of at least ${c.difficulty ?? '…'}`;
+  const by = skill ?? (c.attribute ? stat(named('attribute', c.attribute)) : 'chance');
   if (c.kind === 'opposed') return c.npc ? `${by} against ${named('npc', c.npc)}` : by;
   return c.kind === 'track' ? `finding a trail${skill ? ` by ${skill}` : ''}` : '…';
 }
@@ -68,7 +68,7 @@ export function actionSaid(d: Obj, v: Value, named: Named, short: Short, clock: 
     ...(some(d.costs).length
       ? [['It costs ', v(list(some(d.costs).map((c) => `${c.amount ?? '…'} ${pool(named('resource', c.resource))}`)), 'costs'), '.']] // prettier-ignore
       : []),
-    ...(d.check ? [['It is tested by ', v(tests(d, named), 'check'), '.']] : []),
+    ...(d.check ? [['Its test is ', v(tests(d, named), 'check'), '.']] : []),
     ...(some(success?.steps).length
       ? [[d.check ? 'When it works: ' : 'What it does: ', v(short(success!.steps), 'outcomes', 'success', 'steps'), '.']] // prettier-ignore
       : []),

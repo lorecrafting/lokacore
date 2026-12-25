@@ -229,6 +229,7 @@ const leave = () => localStorage.getItem(KEPT) && forget(); // a hidden chip too
 async function putBack(w: Wrote | Gesture) {
   if ('ids' in w && running()) return; // a gesture still writing: the chip stays for a later press
   forget();
+  toTab('add'); // the chip goes, and the focus with it
   redrawStrip();
   // the chip's own ids, not the editor's newest: after a reload the editor's journal is gone
   if ('ids' in w) {
@@ -288,7 +289,7 @@ function newsLine(style?: object) {
 }
 const undoes = () =>
   undo || !notBack
-    ? undoing(undo && WORDS.undo(undo), () => void putBack(undo!))
+    ? undoing(undo && WORDS.undo(undo), () => void putBack(undo!), wideNow ? undefined : 'Undo')
     : undoing(WORDS.source, openBack);
 const aside = () => [newsLine(BESIDE), undoes()];
 /** The strip at `size.touch`: Build and Add; when wide the news and Undo, then Project, Map and Checks at the right end, so

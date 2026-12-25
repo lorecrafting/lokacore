@@ -32,6 +32,8 @@ import { ordered } from './refs.ts';
 import { known } from './known.ts';
 import { row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
+import { ownCaption } from './captions.ts';
+import { caption } from './order.ts';
 
 export const WORDS = {
   more: (n: number) => `Type a name to find ${n} more.`,
@@ -89,7 +91,7 @@ const rootKeys = (read: (file: string) => unknown) => {
 const ref = (at: At, p: Step[], v: string, got: { kind: string; keys: string[] }) =>
   field(
     id(at, p),
-    String(p.at(-1)),
+    ownCaption(at.kind, p.slice(at.entry ?? 0), v) ?? caption(p, v),
     v,
     { ...got, ...ordered(got.kind, got.keys, known.nodes, known.story, known.rooms, known.here()) },
     (k, b) => set(at, p, k, b),

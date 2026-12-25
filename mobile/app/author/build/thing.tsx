@@ -33,6 +33,7 @@ const WORDS = {
   inherited: 'Written in another file: see Fields.',
   unput: 'Remove placement',
   fields: 'Fields',
+  fresh: { npc: 'New person', item: 'New item' },
 };
 type Dir = 'npcs' | 'items';
 type Doc = Record<string, unknown>;
@@ -209,7 +210,9 @@ function whole(
   const own = { key, file, d: all, parts, services: compiled.services, spawned: spawned(says) };
   return thingPage({
     ...{ file, whole: all, on },
-    ...(kind === 'npc' ? personKind(own, added) : itemKind(own, added)),
+    ...(kind === 'npc'
+      ? personKind(own, added)
+      : itemKind(own, added, ruleFor(kind, key, areaOf(file)))),
     go: (part) => {
       if (part === 'Conversations') return { open: false, press: () => talkingTo(key) }; // a page of its own
       const open = opened.has(restKey(file)) && partOf(id) === part;
@@ -242,7 +245,6 @@ export function pageOf(kind: Kind, key: string, on: On = 'room') {
       </View>
     )),
     <View key="acts" style={row}>
-      {kind === 'item' && ruleFor(kind, key, areaOf(file))}
       {act(WORDS.fields, () => known.open(`def:${file}`))}
     </View>,
     foot(key, file, id, referrers(file)),
@@ -289,7 +291,7 @@ function inside(p: Part, kind: Kind, key: string, file: string, d: Doc): ReactNo
 
 for (const kind of ['npc', 'item'] as const)
   sheets[kind] = {
-    title: (key) => named(kind, key),
+    title: (key) => (named(kind, key) === key ? WORDS.fresh[kind] : named(kind, key)), // no name written yet
     body: (key) => [
       inspected(fileAt(kind, key), refOf(dirOf(kind), key)),
       pageOf(kind, key, 'sheet'),

@@ -108,13 +108,20 @@ const head = (value: unknown) =>
     (v): v is string => typeof v === 'string' && v !== '', // a `~` is `{prose}`, never a bare tag
   );
 /** A field's caption: a top-level `name` or `title` reads `Name` (builder-words.md); a list item its
- * head (`narrate`), else its place; else its schema name. */
+ * head (`narrate`), else what it is one of, and its place; else its schema name. */
 export const caption = (path: Step[], value?: unknown) =>
   path.length === 1 && (path[0] === 'name' || path[0] === 'title')
     ? 'Name'
     : path.length === 1 && path[0] === 'description'
       ? 'Description'
-      : (typeof path.at(-1) === 'number' && head(value)) || String(path.at(-1));
+      : typeof path.at(-1) === 'number'
+        ? head(value) || numbered(path)
+        : String(path.at(-1));
+/** One of a list, by its place: `Other name 1`. */
+const numbered = (path: Step[]) => {
+  const one = singular(path.slice(0, -1));
+  return `${one.slice(0, 1).toUpperCase()}${one.slice(1)} ${Number(path.at(-1)) + 1}`;
+};
 // lists whose field names no one thing
 const ONE: Record<string, string> = {
   ...{ applies: 'status', affects: 'bonus', immune: 'immunity', aliases: 'word' },

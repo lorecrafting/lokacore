@@ -64,3 +64,23 @@ test('Close shuts every sheet back to the page, and a reload keeps them shut', a
     Object.assign(globalThis, { document: undefined, innerWidth: undefined });
   }
 });
+
+// Breaks (audit 2026-12-25, findings 11 and 14): a page blank while its file is read, or saying so once it is drawn; a person with no
+// name yet titled by their key.
+test('a page being read says so; a new person is called one', async () => {
+  const { sheets } = await import('./build/build.ts');
+  const { Frame } = await import('./build/sheet.tsx');
+  let body: unknown = [undefined, [null, false]];
+  sheets.slow = { title: () => 'Slow', body: () => body as never };
+  const frame = { under: undefined, page: 'Inn', scrolled() {}, back() {}, close() {} };
+  const says = () =>
+    nodes(Frame({ id: 'slow:x', ...frame })).some((n) => n.props?.children === 'Loading…');
+  assert.ok(says());
+  body = [undefined, 'The words.'];
+  assert.ok(!says());
+  await import('./build/thing.tsx');
+  assert.deepEqual(
+    [sheets.npc!.title('npc_1'), sheets.item!.title('item_1')],
+    ['New person', 'New item'],
+  );
+});

@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { nameOf } from './captions.ts';
 import { deep, formOf, type Form } from './first.tsx';
-import { opened, toggle, type At, type Obj, type Step } from './formwrite.ts';
+import { id, opened, toggle, type At, type Obj, type Step } from './formwrite.ts';
 import { plain } from '../../../../kernel/ts/play/card.ts';
 import { lines, told as inOne } from '../../../../kernel/ts/play/say.ts';
 import type { Named, Piece } from './itemsaid.ts';
@@ -74,14 +74,20 @@ export function told(at: At, v: unknown) {
 }
 /** The field a press on the value at `path` opens: itself where the item's file writes it; where it is still to be written,
  * the nearest written over it, whose fields hold it; none for what its parent gives. */
-function ownPath(doc: Obj, path: Step[]) {
+function ownPath(f: Form, path: Step[]) {
+  let at = writtenPath(f.doc, path);
+  while (at?.length && !deep(f, at)) at = at.slice(0, -1); // one within a list has no field alone: the list's
+  return at?.length ? at : undefined;
+}
+function writtenPath(doc: Obj, path: Step[]) {
   let v: unknown = doc;
   const own = path.findIndex((k) => !Object.hasOwn(Object(v), k) || ((v = (v as Obj)[k]), false));
   if (own < 0) return path;
   return own && doc.extends === undefined ? path.slice(0, own) : undefined;
 }
-/** Whether what is at `path` is a part with fields still to fill, not a value. */
-const half = (doc: Obj, path: Step[]) => plain(path.reduce<unknown>((v, k) => Object(v)[k], doc));
+/** Whether what is at `path` is a part with fields or a list, not a value. */
+const half = (doc: Obj, path: Step[]) =>
+  typeof path.reduce<unknown>((v, k) => Object(v)[k], doc) === 'object';
 /** The sentences, each value the item's own writes a press away from its picker, one open at a time. */
 function saying(f: Form, { file, place, as, say, go }: Page) {
   const key = (path: Step[]) => trayKey({ file } as At, path, 'said');
@@ -91,19 +97,20 @@ function saying(f: Form, { file, place, as, say, go }: Page) {
   );
   const said = say(named, hourOf(calendar()));
   const paths = said.flatMap((s) =>
-    s.said.flatMap((p) => (typeof p === 'string' || 'go' in p ? [] : [ownPath(f.doc, p.path)])),
+    s.said.flatMap((p) => (typeof p === 'string' || 'go' in p ? [] : [ownPath(f, p.path)])),
   );
   const now = paths.find((p) => p && opened.has(key(p)));
   const editing = opened.has(whole) || opened.has(where) || !!now;
-  const value = (text: string, k: string, to = leads(text)): quiet.Value => ({
+  const value = (text: string, k: string, to = leads(text), one = ''): quiet.Value => ({
     ...{ text, key: k, open: opened.has(k), leads: to },
-    press: () => openTray(opened.has(k) ? whole : k),
+    press: () => (one && opened.add(one), openTray(opened.has(k) ? whole : k)),
   });
   const piece = (p: Piece) => {
     if (typeof p === 'string') return p;
     if ('go' in p) return { text: p.text, key: `go ${p.go}`, ...go(p.go), leads: go(p.go).press };
-    const at = ownPath(f.doc, p.path);
-    return at ? value(p.text, key(at)) : p.text;
+    const at = ownPath(f, p.path);
+    const one = at && at.length < p.path.length ? p.path.slice(0, at.length + 1) : []; // which of a list it stands in
+    return at ? value(p.text, key(at), undefined, one.length ? id(f.at, one) : '') : p.text;
   };
   const parts = said.map((s) => s.said.map(piece));
   const start = place && [

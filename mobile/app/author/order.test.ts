@@ -8,4 +8,5 @@ import { caption } from './build/order.ts';
 test('only a list item is headed by its tag; another field keeps its name', () => {
   assert.equal(caption(['steps', 0], { op: 'narrate' }), 'narrate');
   assert.equal(caption(['on'], { event: 'entered' }), 'on');
+  assert.equal(caption(['name_variants', 1], {}), 'Other name 2'); // never `1`
 });
