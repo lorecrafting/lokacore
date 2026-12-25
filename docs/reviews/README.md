@@ -19,7 +19,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 - [loka-mgcff.1 and .2: an item in Build reads as what it is, independent review](2026-12-24-quiet-item-page-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.7: a cutscene's own page plays its pages first, independent review](2026-12-24-quiet-cutscene-page-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.5: a conversation reads as the talk, independent review (Build)](2026-12-24-quiet-conversation-page-review.md): **APPROVE WITH NOTES**
-- [loka-k3z4h: a rule that ends a quest reads its goal, independent review](2026-12-24-quest-ready-review.md): **APPROVE WITH NOTES**
+- [loka-k3z4h: a rule that ends a quest reads its goal, independent review](2026-12-24-quest-ready-review.md): **APPROVE**
 - [loka-hcnlh.184.43: no one who walks in while the player is away starts a fight, independent review](2026-12-24-no-attack-while-away-review.md): **APPROVE**
 - [loka-hcnlh.184.43: no attack on arrival while away, contract and kernel, second independent review](2026-12-24-no-attack-while-away-contract-review.md): **CHANGES REQUIRED**
 - [loka-a3juf: a room shows each person's and thing's own line, independent review (engine, protocol, content)](2026-12-24-long-lines-review.md): **APPROVE**

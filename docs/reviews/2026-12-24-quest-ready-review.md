@@ -37,3 +37,15 @@ By reading only: Build's pickers, sentences, story map and "why not" (none misse
 Not checked: Build in a browser; the whole suites; the private cartridge.
 
 Verdict: **APPROVE WITH NOTES**.
+
+## Re-check at `dfc8320932f24a1d5856298699ae71796992c677`
+
+Read: the one commit over `62bc49594`, a sentence in `docs/system/cartridge.md` and tests; no code changed. CI: no runs yet, the push was under way.
+
+- **S1 closed.** The limit is named under "Named conditions", and it says what the run showed. The engine's part is `loka-gv3do`.
+- **S2, N4 closed.** The same four breaks, planted one at a time and restored, now each fail `content_quest_ready_test.exs`: the `exchange` guard, the full reference, the bundled quest's place, the explain row. The two focused files pass at the head (14).
+- **N1, N2, N3 unchanged, accepted**: slips of the author's own, and `named` does the same as N1. **N5 declined, accepted.**
+
+Not checked: as above.
+
+Verdict: **APPROVE**, the merge waiting for green CI.
