@@ -78,11 +78,10 @@ const STOP = /^[.,%”]+/; // stands on the line of the value before it
 export const sentence = (said: (string | Value)[], editing: boolean) => (
   <Text key="said" style={DIM}>
     {said.map((p, i) => {
+      if (!editing) return typeof p === 'string' ? p : p.text;
       const [before, after] = [said[i - 1], said[i + 1]];
       if (typeof p === 'string') return typeof before === 'object' ? p.replace(STOP, '') : p;
-      const value = editing
-        ? pressed(p.text, `${i} ${p.key}`, p.press, p.open ? OPEN : RULED, p.open)
-        : p.text;
+      const value = pressed(p.text, `${i} ${p.key}`, p.press, p.open ? OPEN : RULED, p.open);
       const stop = typeof after === 'string' && STOP.exec(after)?.[0];
       return stop ? (
         <Text key={i} style={JOINED}>

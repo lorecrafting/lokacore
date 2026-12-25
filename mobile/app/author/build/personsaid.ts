@@ -15,15 +15,13 @@ const roomsOf = (v: any): unknown[] =>
 type Value = (text: unknown, ...path: Step[]) => Piece;
 type Say = (d: Obj, v: Value, named: Named) => Piece[];
 const SAY: Record<string, Say> = {
-  daily_schedule: ({ daily_schedule }, v, named) => {
+  daily_schedule: ({ daily_schedule, schedule_cases: compiled }, v, named) => {
     const hours = Object.keys(daily_schedule).sort((a, b) => Number(a) - Number(b));
     if (!hours.length) return ['Their day has no hours yet.'];
+    // compiled (a parent's), an hour's cases stand apart from its usual room
+    const rooms = (h: string) => [daily_schedule[h], compiled?.[h] ?? []].flatMap(roomsOf);
     const stop = (h: string) => [
-      v(
-        [...new Set(roomsOf(daily_schedule[h]).map((x) => named('room', x)))].join(' or '),
-        'daily_schedule',
-        h,
-      ),
+      v([...new Set(rooms(h).map((x) => named('room', x)))].join(' or '), 'daily_schedule', h),
       ` from ${h}:00`,
     ];
     return ['Their day: ', ...joined(hours.map(stop)), '.'];
@@ -37,21 +35,29 @@ const SAY: Record<string, Say> = {
     ),
     '.',
   ],
-  hp: ({ hp, attack: a }, v) => [
-    ...['They have ', v(hp.maximum, 'hp', 'maximum'), ' hit points'],
-    ...(a
-      ? [
-          ' and can fight: ',
-          ...(a.attacks === undefined
-            ? []
-            : ['they strike ', v(a.attacks, 'attack', 'attacks'), ' times a round, ']),
-          ...['they hit ', v(a.chance, 'attack', 'chance'), '% of the time and do '],
-          ...[v(a.damage_min, 'attack', 'damage_min'), ' to '],
-          ...[v(a.damage_max, 'attack', 'damage_max'), ' damage'],
-        ]
-      : []),
-    '.',
-  ],
+  hp: ({ hp, attack: a, unattackable }, v) => {
+    const never = [v('cannot be attacked', 'unattackable'), '.'];
+    if (!hp)
+      return unattackable
+        ? ['They ', ...never]
+        : ['They have no hit points, so nobody can fight them.'];
+    const has = [
+      'They have ',
+      v(hp.maximum, 'hp', 'maximum'),
+      ` hit point${hp.maximum === 1 ? '' : 's'}`,
+    ];
+    if (unattackable) return [...has, ' and ', ...never];
+    if (!a) return [...has, '.'];
+    return [
+      ...[...has, ' and can fight: '],
+      ...(a.attacks === undefined
+        ? []
+        : ['they strike ', v(a.attacks, 'attack', 'attacks'), ' times a round, ']),
+      ...['they hit ', v(a.chance, 'attack', 'chance'), '% of the time and do '],
+      ...[v(a.damage_min, 'attack', 'damage_min'), ' to '],
+      ...[v(a.damage_max, 'attack', 'damage_max'), ' damage.'],
+    ];
+  },
   disposition: ({ disposition: t }, v, named) => {
     const on = (k: string, said: string) => [
       `${said} `,
@@ -97,7 +103,8 @@ export function personSaid(d: Obj, named: Named, kept: Kept): { part: string; sa
       ? [{ part: 'has', said: ['They have ', ...joined(has.map((p) => [p])), '.'] }]
       : []),
     ...Object.keys(SAY)
-      .filter((k) => d[k] !== undefined && (!Array.isArray(d[k]) || d[k].length))
+      .filter((k) => (k === 'hp' ? d.hp || d.attack || d.unattackable : d[k]))
+      .filter((k) => !Array.isArray(d[k]) || d[k].length)
       .map((part) => ({ part, said: SAY[part]!(d, v, named) })),
   ];
 }

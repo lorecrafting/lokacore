@@ -118,7 +118,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   `Edit the items here`; `Words in the room` (a line that is not on the page now), `Add a line for this room`. Never `ghost`, `variant` or `room line`. Rule: [Book UI, the quiet page](../system/book-ui.md#author-mode-dev-only).
 - `itempage.tsx` `PERSON`, `personsaid.ts` (loka-mgcff.3): the pencil `Edit who they are`; the sentences, `They start in <room>.`, `They are not placed anywhere yet.`, `They come by a spawn.`,
   `They have <N conversations>, <N things to sell> and <N services>.`, `Their day: <room> from <hour>`, `At times they are called “<name>”.`, `They have <N> hit points and can fight: …`,
-  `They are hostile when <…>`, `friendly when <…>`, `They are wary of the player.`, `They attack when they walk in.`, `They arrest the player and take them to <room>.` Rule: [Book UI, a person reads as who they are](../system/book-ui.md#author-mode-dev-only).
+  `and cannot be attacked`, `They have no hit points, so nobody can fight them.`, `They are hostile when <…>`, `one of <N> things is true`, `a longer condition holds`, `friendly when <…>`, `They are wary of the player.`, `They attack when they walk in.`, `They arrest the player and take them to <room>.` Rule: [Book UI, a person reads as who they are](../system/book-ui.md#author-mode-dev-only).
 - `itempage.tsx`, `itemsaid.ts`, `quiet.tsx` (loka-mgcff.2): the pencils `Edit the words`, `Edit what it is`; `＋ Add to it`, `Everything else`; the sentences, `A weapon.`,
   `Food. Eating it …`, `A light.`, `A bandage.`, `It holds …`, `It weighs …`, `It starts in <room>`, `It starts with <person>`, `It is not placed anywhere yet`.
   Rule: [Book UI, an item reads as what it is](../system/book-ui.md#author-mode-dev-only).

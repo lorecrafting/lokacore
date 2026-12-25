@@ -17,6 +17,7 @@ import { calendar, hourOf } from './play.tsx';
 const WORDS = {
   words: 'Edit the words',
   yet: 'anywhere yet',
+  longer: 'a longer condition holds',
 };
 export const ITEM = {
   said: 'Edit what it is',
@@ -48,14 +49,16 @@ type Page = {
   rest: () => ReactNode;
   all: () => ReactNode; // the rest with where it starts, when its sentences cannot stand
 };
-/** A condition within a sentence: its one line, or how many it has. Short, as a value there is one button, which does not
- * wrap with the words round it; its press shows it whole. */
-function inWords(v: unknown) {
-  const all = lines(v, names);
-  const said = all.filter((l) => l.pieces);
-  if (said.length < 2) return said[0] ? inOne(said[0].pieces!) : '…';
-  const any = all[0]!.group === 'any';
-  return any ? `one of ${said.length} things is true` : `${said.length} things are true`;
+/** A condition within a sentence: its one line, or how many it has where a count says it truly (one plain list, no `not`
+ * over it). Short, as a value there is one button, which does not wrap with the words round it; its press shows it whole. */
+export function inWords(v: unknown) {
+  const [first, ...rest] = lines(v, names);
+  if (!first) return '…';
+  const any = first.group === 'any' && !first.not;
+  const list = any ? rest : [first, ...rest];
+  if (!list.length || list.some((l) => !l.pieces)) return WORDS.longer;
+  if (list.length === 1) return inOne(list[0]!.pieces!);
+  return any ? `one of ${list.length} things is true` : `${list.length} things are true`;
 }
 /** The words of text `v` as written, `~` for none yet; undefined for no text. */
 const wrote = (at: At, v: unknown) =>

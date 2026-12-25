@@ -1243,7 +1243,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **A person reads as who they are** (`itempage.tsx`, `personsaid.ts`; loka-mgcff.3), as an item does (below): where they start, then a sentence for each
     part: `They have 1 conversation, 2 things to sell and 3 services.` `Their day: The Mill from 6:00 and The Loft or The Hall from 20:00.` `They have 5 hit points and can fight: they hit 60% of the time and
     do 1 to 2 damage.` `They are hostile when …`, `They attack when they walk in.`, `They arrest the player and take them to The Cell.` An hour that depends names each room it may send them to, the usual one first.
-    A condition is said when it is one line, else counted (`2 things are true`). What other files hold (conversations, a shop's
+    A condition is said when it is one line, counted when it is one plain list (`2 things are true`, `one of 3 things is true`), else `a longer condition holds`: a group in a group and a `not` over one have no true count.
+    One who can never be fought says so (`They have 20 hit points and cannot be attacked.`), as does one with an attack and no hit points. What other files hold (conversations, a shop's
     wares, services, the spawn that brings them) is a value whose press opens that part under `Everything else`; a second press shuts it. `＋ Add to it` holds `Conversation` and, for each they lack, `Shop`,
     `Schedule` (one hour, where they start; greyed with no room), `Combat` (hit points) and `Attitude`, each opening its part, none but the shop's for one that extends another; then `Add rule`.
   - **A person's parts** (`person.tsx`, `captions.ts`; slice 14). Every field of theirs that a part holds is named in plain words, on

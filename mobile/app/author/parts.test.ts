@@ -49,10 +49,15 @@ test('parts are counted by what they hold', () => {
 });
 
 // Breaks: the page scrolled back to the part at every redraw after its first, a write's too; or to a part no
-// press asked for, as a reload draws.
+// press asked for, as a reload draws; or the page behind its sheet scrolled with it.
 test('a part asked for is scrolled to once', () => {
   Object.assign(globalThis, { getComputedStyle: () => ({ overflowY: 'auto' }) });
-  const over = { scrollTop: 0, getBoundingClientRect: () => ({ top: 100 }) };
+  const behind = { scrollTop: 0, getBoundingClientRect: () => ({ top: 0 }) };
+  const over = {
+    scrollTop: 0,
+    getBoundingClientRect: () => ({ top: 100 }),
+    parentElement: behind,
+  };
   const part = { parentElement: over, getBoundingClientRect: () => ({ top: 340 }) };
   const drawn = (at: string) => (arrive(at)(part), over.scrollTop);
   assert.equal(drawn('npc:hen:Shop'), 0, 'not asked');
@@ -60,4 +65,5 @@ test('a part asked for is scrolled to once', () => {
   assert.equal(drawn('npc:hen:Placement'), 0, 'another part');
   assert.equal(drawn('npc:hen:Shop'), 240);
   assert.equal(drawn('npc:hen:Shop'), 240, 'once');
+  assert.equal(behind.scrollTop, 0);
 });

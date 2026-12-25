@@ -23,6 +23,8 @@ const { opened } = await import('./build/formwrite.ts');
 const { sheets } = await import('./build/sheet.tsx');
 const { ownCaption } = await import('./build/captions.ts');
 const { personSaid } = await import('./build/personsaid.ts');
+const { inWords } = await import('./build/itempage.tsx');
+const quiet = await import('./build/quiet.tsx');
 await import('./build/generic.tsx'); // the import cycle's root
 
 const defs = JSON.parse(
@@ -127,9 +129,9 @@ const drawn = () => sheets.npc!.body('hob');
 const buttons = () => nodes(drawn()).filter((n) => n.props?.accessibilityRole === 'button');
 const labels = () => buttons().map(words);
 const press = async (label: string) => {
-  const b = buttons().find((n) => words(n) === label);
+  const b = buttons().find((n) => [words(n), n.props.accessibilityLabel].includes(label));
   assert.ok(b, `${label} among ${labels().join(' | ')}`);
-  b.props.onPress();
+  b.props.onPress({ stopPropagation() {} });
   await settle();
 };
 /** The page with `part` open under Everything else, or with what may be added, once its file, schema and the world's modules are read. */
@@ -318,6 +320,9 @@ test('a service and a spawn each lead to their own', async () => {
   source = { ...NAMED, spawn_template: true };
   compiled.spawn_template = true;
   assert.match(await page('Placement'), /come by a spawn, so they have no schedule/);
+  opened.delete(`${FILE} rest`);
+  await press('Edit who they are');
+  await press('a spawn'); // leads to where the rest says which
   await press('Spawns in The Loft');
   assert.deepEqual(opens, ['def:services/mend.json', 'def:populations/hobs.json']);
   await page();
@@ -326,7 +331,7 @@ test('a service and a spawn each lead to their own', async () => {
 
 const NONE = { conversations: 0, services: 0, spawned: false };
 const namer = (kind: string, v: any) =>
-  kind === 'condition' && v?.op ? 'so' : String(v?.key ?? v?.prose ?? v);
+  kind === 'condition' && v?.op ? inWords(v) : String(v?.key ?? v?.prose ?? v);
 const told = (d: object, kept = NONE) =>
   personSaid(d, namer, kept)
     .map((s) => s.said.map((p) => (typeof p === 'string' ? p : p.text)).join(''))
@@ -349,7 +354,8 @@ test('every person of the sample world is said', () => {
 });
 
 // Breaks: an hour's rooms out of the order of the day, or the usual one after the one it depends on; a shop their parent
-// gives, compiled by item, counted as none; one a spawn brings not saying so; a wary person said as friendly.
+// gives, compiled by item, counted as none; an hour of theirs without the rooms it depends on; one who can never be fought
+// said to fight; one a spawn brings not saying so; a wary person said as friendly.
 test('who a person is, in sentences', () => {
   const late = { room: 'loft', when: { op: 'all', items: [] } };
   assert.equal(
@@ -360,10 +366,24 @@ test('who a person is, in sentences', () => {
     told({ shop: { offers: { pie: {}, ale: {} } } }, { ...NONE, conversations: 1, services: 2 }),
     'They have 1 conversation, 2 things to sell and 2 services.',
   );
+  assert.equal(
+    told({ daily_schedule: { 13: 'gate' }, schedule_cases: { 13: [{ room: 'green' }] } }),
+    'Their day: gate or green from 13:00.',
+  );
   const attack = { chance: 60, damage_min: 1, damage_max: 2, attacks: 2 };
   assert.equal(
     told({ hp: { maximum: 5 }, attack }, { ...NONE, spawned: true }),
     'They come by a spawn. They have 5 hit points and can fight: they strike 2 times a round, they hit 60% of the time and do 1 to 2 damage.',
+  );
+  assert.deepEqual(
+    [{ hp: { maximum: 1 }, attack, unattackable: true }, { unattackable: true }, { attack }].map(
+      (d) => told(d),
+    ),
+    [
+      'They have 1 hit point and cannot be attacked.',
+      'They cannot be attacked.',
+      'They have no hit points, so nobody can fight them.',
+    ],
   );
   const dispositions = [
     { hostile: 'fog', friendly: 'sun', attacks_on_arrival: true },
@@ -378,4 +398,37 @@ test('who a person is, in sentences', () => {
       'They are wary of the player.',
     ],
   );
+});
+
+// Breaks: a condition counted where the count is false: a group within a group, or a `not` over one (its opposite); a `not`
+// over a single line lost.
+test('a condition is counted only where the count says it truly', () => {
+  const is = (fact: string) => ({ op: 'fact_compare', fact, equals: true });
+  const group = (op: string, ...items: object[]) => ({ op, items });
+  const not = (item: object) => ({ op: 'not', item });
+  const [a, b, c] = [is('fog'), is('rain'), is('snow')];
+  const cases: [object, string][] = [
+    [a, 'fog is yes'],
+    [group('all', a), 'fog is yes'],
+    [group('all', a, not(b)), '2 things are true'],
+    [group('any', a, b, c), 'one of 3 things is true'],
+    [group('any', group('all', a, b), group('all', b, c)), 'a longer condition holds'],
+    [group('all', a, group('any', b, c)), 'a longer condition holds'],
+    [not(group('any', a, b)), 'a longer condition holds'],
+    [not(group('all', a, b)), 'a longer condition holds'],
+    [not(group('any', a)), 'a longer condition holds'],
+  ];
+  assert.deepEqual(
+    cases.map(([v]) => inWords(v)),
+    cases.map(([, said]) => said),
+  );
+});
+
+// Breaks: a long value held on one line past a phone's edge while it is only read.
+test('a sentence at rest is plain words, which wrap', () => {
+  const said = ['Called “', { text: 'a long name', key: 'n', open: false, press() {} }, '”.'];
+  const parts = (editing: boolean) => nodes(quiet.sentence(said, editing)).length;
+  assert.equal(words(quiet.sentence(said, false)), 'Called “a long name”.');
+  assert.equal(words(quiet.sentence(said, true)), 'Called “a long name”.');
+  assert.ok(parts(false) === 1 && parts(true) > 1);
 });
