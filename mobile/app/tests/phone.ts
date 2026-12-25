@@ -305,8 +305,8 @@ test('a long-list field: lantern, then a tap on lantern_cellar writes only it', 
   const entry = () => JSON.parse(readFileSync(join(cart, 'cartridge.json'), 'utf8')).entry;
   const was = entry();
   await p.getByRole('button', { name: 'Project' }).tap();
-  await sheet().getByRole('button', { name: 'World' }).tap();
-  await sheet().getByRole('button', { name: 'The game', exact: true }).tap();
+  await sheet().getByRole('button', { name: 'World settings' }).tap();
+  await sheet().getByRole('button', { name: 'Everything else' }).tap();
   const field = sheet().getByRole('textbox', { name: 'entry' });
   await field.tap();
   await field.fill('lantern');
