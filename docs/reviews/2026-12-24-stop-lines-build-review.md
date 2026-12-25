@@ -34,3 +34,21 @@
 Not checked: a browser or phone, so the reload after the Add, Undo, Escape, drafts, scroll position and phone width are unseen; the full suites and type checks; the protocol, compiler and engine.
 
 Verdict: **CHANGES REQUIRED**.
+
+## Re-check at `4aa074462`
+
+Fix commit `e8b6e7fa1` (`git diff 8ff1b0ee8..e8b6e7fa1`), Build and the gesture only. No CI run for this head.
+
+- **B1 closed.** Two people away from their starts get two Adds; a line several things share is still drawn once. Both conditions broken in turn, each fails `here.test.ts`.
+- **B2 closed.** Each of the three breaks that survived now fails a test in `here.test.ts`.
+- **S1 closed, no code change.** The PM settled it: the specification is right, the author presses the new blank line.
+- **S2 closed in the code.** A person whose lines come from a template is refused with the reason, and nothing is written. What Build passes for this is not tested: B3.
+- **N1, N2 closed.** A second press writes nothing and adds no undo step; the comment is back.
+- **Q1 closed.** The blank goes before a line for every room that has no condition, and after those with one.
+- **B3 (blocker, test only, new with the fix)** `mobile/app/author/build/here.tsx:166`: no test holds the `hasLines(id)` that Build passes to `lineIn`. With `true` in its place every person who has no such line yet, the common case, would be refused with "their other lines are in another file, a template"; with `false` a template's lines would be dropped as in S2. All of `mobile/app/author/*.test.ts` stays green both ways (1388). `roomline_edit.test.ts` passes the value by hand, and the hen in `here.test.ts` has lines in her file but none in the compiled world, so neither value matters to her. The head is right. Press the Add for a person with none in either (it writes), and for one with lines only in the compiled world (it does not).
+
+Evidence: `here.test.ts` and `roomline_edit.test.ts` green, 22. Ten breaks planted there and restored: nine caught (those above, the refusal, the second press, the order, the capability), one not (B3). Through the real write routes, on a new cartridge without `description_variant`: the Add declares it, writes the blank, and the world compiles; one undo restores both files byte for byte; a refused Add leaves both as they were.
+
+Not checked: a browser or phone; the full suites and type checks; the engine review's other fixes.
+
+Verdict: **CHANGES REQUIRED**, for B3 only: no wrong behaviour is left in Build's part. Once both breaks fail a test, this part needs no further review.
