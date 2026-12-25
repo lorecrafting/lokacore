@@ -17,7 +17,7 @@ import { caps } from './generic.tsx'; // a cycle: read at render time only
 import { inWords, told } from './itempage.tsx'; // a cycle: read at render time only
 import type { Named, Piece } from './itemsaid.ts';
 import { known } from './known.ts';
-import { TALK } from './order.ts';
+import { HEADED, TALK } from './order.ts';
 import * as quiet from './quiet.tsx';
 import { row } from './roomedit.tsx';
 import { wordKey } from './sentence.tsx';
@@ -55,18 +55,19 @@ const naming =
     const role = (doc.roles as Record<string, Record<string, string>> | undefined)?.[String(v)];
     return role ? nameOf(role.role!, role[role.role!]) : String(v);
   };
-/** `said` drawn, each value a press from its picker; `rest`: the path of this sentence, its pencil's. */
+/** `said` drawn, each value a press from its picker, or `fresh`, still being made, with its values ready to press; `rest`: the path of this sentence, its pencil's. */
 function sentence(
   l: Line,
   said: Piece[][],
   label: string,
   rest: Step[],
   picker: (at: Step[]) => ReactNode,
+  fresh = false,
 ) {
   const { file } = l;
   const [whole, at] = [keyOf(file, rest), (p: Step[]) => keyOf(file, [...rest, '', ...p])];
   const now = [...opened].find((k) => k.startsWith(`say `) && pathIn(k, file, rest));
-  const editing = opened.has(whole) || !!now;
+  const editing = fresh || opened.has(whole) || !!now;
   const value = (p: Exclude<Piece, string>): quiet.Value => {
     const k = at('path' in p ? p.path : [p.go]);
     return {
@@ -94,6 +95,7 @@ function pathIn(k: string, file: string, rest: Step[]): Step[] | undefined {
   const own = path.length > rest.length + 1 && path[rest.length] === '';
   return own && rest.every((s, i) => path[i] === s) ? path.slice(rest.length + 1) : undefined;
 }
+const TEXT = { $ref: '#/$defs/TextKey' }; // words within a test, whose kind `deep` cannot tell
 /** Words the player reads at `path`, a pencil away from their box, which stands open while they are unwritten. */
 function words(
   { file, f }: Line,
@@ -106,7 +108,7 @@ function words(
   const [key, blank] = [keyOf(file, path), now === undefined || now === '~'];
   const open = blank || opened.has(key);
   const line = quiet.line(label, open, blank ? undefined : () => openOnly(open ? undefined : key), [
-    open ? deep(f, path) : shown(now!),
+    open ? (deep(f, path) ?? block(f.at, path, TEXT, v, false)) : shown(now!),
   ]);
   return { line, blank };
 }
@@ -137,16 +139,22 @@ function part({ l, c, path }: Answer, p: string) {
   return block(l.f.at, [...path, p], def.properties[p], c[p], !gone);
 }
 /** What the answer does, each value over its field, or over the ways it may lead. */
-function does(a: Answer) {
+function does(a: Answer, fresh: boolean) {
   const { l, c, path, of } = a;
   const fails = c.check || c.then_failed ? leads(l, c, 'then_failed') : undefined;
   const said = answerSaid(c, naming(l.f.doc), leads(l, c, 'then'), fails).map((s) => s.said);
-  return sentence(l, said, WORDS.does, path, ([p]) =>
-    p === 'then' || p === 'then_failed' ? (
-      <View style={INSET}>{answers.goes(l.f.at, [...path, p], c, p, of)}</View>
-    ) : (
-      part(a, String(p))
-    ),
+  return sentence(
+    l,
+    said,
+    WORDS.does,
+    path,
+    ([p]) =>
+      p === 'then' || p === 'then_failed' ? (
+        <View style={INSET}>{answers.goes(l.f.at, [...path, p], c, p, of)}</View>
+      ) : (
+        part(a, String(p))
+      ),
+    fresh,
   );
 }
 /** Under what it does, while that is being changed: what it may also have, then its place, its Flow and Remove. */
@@ -165,7 +173,7 @@ function foot(a: Answer, editing: boolean) {
   };
   const picks = () => (
     <View style={row}>
-      {takes.map((p) => act(TALK[p] ?? p, () => pick(p), undefined, `add ${p} ${k}`))}
+      {takes.map((p) => act(TALK[p] ?? HEADED[p] ?? p, () => pick(p), undefined, `add ${p} ${k}`))}
     </View>
   );
   const others = () => [
@@ -188,7 +196,7 @@ function answer(l: Line, k: string, c: Obj) {
   const on = mine || opened.has(every(l.file)) || reply.blank;
   const press = () => (play(l.file, mine ? undefined : k), known.redraw());
   const label = words(l, [...path, 'label'], WORDS.answer, (w) => quiet.ask(w, k, press, on));
-  const effect = (on || label.blank) && does(a);
+  const effect = (on || label.blank) && does(a, label.blank || reply.blank);
   const check = c.check as Obj | undefined;
   const failed = check?.failure !== undefined && [
     <Text key="fails" style={{ ...INSET, ...type.small, color: ink('dim') }}>
