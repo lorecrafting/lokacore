@@ -1,7 +1,6 @@
 // size: allow 750, one mocked /story and /change harness serves the registry rows (treatment:reverie too) and the Rules block cases
-// The generic sheet (author/build/generic.tsx, form.tsx; design §7, slice 2.3): every registry row
-// whose book verb is `generic` (kernel/ts/play/registry.json, held by bin/editor_gate.exs) is
-// added, edited or removed by the sheet, each a `/change` op at the row's own path.
+// The generic sheet (author/build/generic.tsx, form.tsx; design §7, slice 2.3): every registry row whose book verb is
+// `generic` (kernel/ts/play/registry.json, held by bin/editor_gate.exs) is added, edited or removed by the sheet, each a `/change` op at the row's own path.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -97,7 +96,9 @@ async function opened(kind: string, doc: unknown) {
     await settle();
     return true;
   };
-  for (const k of ['rest', `fold ${file}:["+advanced"]`]) await press(k); // a cutscene's foot, then its engine fields
+  for (const k of [`${file} rest`, `${file} adds`]) if (kind === 'cartridge') shut.add(k); // the settings' foot
+  if (kind !== 'cartridge') await press('rest'); // a cutscene's
+  await press(`fold ${file}:["+advanced"]`); // its engine fields
   /** Opens the field at `path`, if no case before did (a root file's stay open). */
   const unfold = async (path: unknown[]) => {
     const key = `fold ${file}:${JSON.stringify(path)}`;
@@ -155,6 +156,7 @@ async function gesture(kind: string, f: string, op: string, doc: Record<string, 
   if (kind === 'cartridge') show(partOf([f])); // one part of the settings stands open
   const s = await opened(kind, doc);
   for (const k of ['["pages"]', `["is","","${f}"]`]) shut.add(`tray ${s.file}:${k} talk`); // a cutscene's shut parts
+  if (kind === 'cartridge') turn(s, 'Beginning', '', f); // the one a sentence says whole: its value's box
   sent();
   if (op === 'delete') {
     if (await s.press(`remove ${s.file}:${JSON.stringify([f])}`)) return sent();
@@ -670,8 +672,7 @@ test('Schedule: an hour moves within the day, a refusal writes nothing, Add hour
   assert.ok(cases.shown().some((x) => words(x) === WORDS.item('case')));
 });
 
-// Breaks (loka-x1frg review finding 3): an hour left while another gesture writes kept but unsaid,
-// so the field shows an hour never written.
+// Breaks (loka-x1frg review finding 3): an hour left during another gesture's write kept but unsaid, shown as if written.
 test('Schedule: an hour left while another gesture writes says so; leaving it again writes it', async (t) => {
   const s = await opened('npcs', { room: 'inn', daily_schedule: { 0: 'inn', 3: 'yard' } });
   (await s.press(`fold ${s.file}:${JSON.stringify(['daily_schedule'])}`), await settle());

@@ -316,7 +316,8 @@ test('Checks lists refusals, unconfirmed and unwritten lines; the badge counts e
 // Breaks: Checks not listing /todo's files (or not asking again after a compile), a file row counting the words
 // written rather than the `~` lines left, a row opening the owner's editor, or its line not aimed at,
 // `Nothing to check.` beside the files or missing with both lists empty, the rows emptying while it asks again,
-// or a failed /todo listing a stale file; an unwritten line off this page listed twice (its file's row has it).
+// or a failed /todo listing a stale file; a line of a listed file said twice, or one of a file not listed counted by the
+// strip and said nowhere (loka-mgcff.10).
 test("Checks lists /todo's files, each line a link to its field in the thing's sheet; a failed /todo lists none", async () => {
   const { hear, install, sheets } = await import('./build/Build.tsx');
   const sent: unknown[] = [];
@@ -352,26 +353,28 @@ test("Checks lists /todo's files, each line a link to its field in the thing's s
   assert.deepEqual(
     said().map((n) => [n.props.children, !!n.props.onPress]),
     [
-      ['Write all 2, one after another', false],
-      ['hen · 2 unwritten', false],
-      ['Name', false],
-      ['Words when the player sells 1', false],
+      ['Still to write', false],
+      ['hen', true],
+      ['name', true],
+      ['words when the player sells 1', true],
+      ['Write both, one after another', false],
     ],
   );
-  const placeholders = { 'room.hall.description': 'a:1', 'npc.hen.name': 'b:1' };
+  // the loft is on no page here and in no file /todo lists: the strip counts it, so the list says it
+  const placeholders = { 'room.loft.description': 'world/loft.md:1', 'npc.hen.name': 'npcs/hen.json:3' }; // prettier-ignore
   hear({ text: {}, said: [], placeholders });
-  const lines = said().map((n) => n.props.children);
+  const things = shown().filter((n) => n.key?.startsWith('todo '));
   assert.deepEqual(
-    lines.filter((l) => l.endsWith(': unwritten')),
-    ['room.hall.description: unwritten'],
+    things.map((n) => n.key),
+    ['todo npcs/hen.json', 'todo loft'],
   );
   const { known } = await import('./build/known.ts');
   const { aim } = await import('./build/formwrite.ts');
   const [open, opens] = [known.open, [] as string[]];
   known.open = (id) => void opens.push(id);
-  const row = (key: string) => shown().find((n) => n.key === `todo npcs/hen.json${key}`);
-  row('').props.onPress();
-  assert.equal(aim.key, '');
+  const row = (key: string) => shown().find((n) => n.key?.endsWith(key) && n.props?.onPress);
+  row(' npcs/hen.json').props.onPress(); // its name goes to the first of its lines
+  assert.equal(aim.key, 'npcs/hen.json:["name"]');
   const box = { dataset: { box: 'npcs/hen.json:["shop",0,"sold"]' }, focus() {} };
   Object.assign(globalThis, { document: { querySelectorAll: () => [box] } }); // the walk's cursor lands
   row(' shop.0.sold').props.onPress();
@@ -380,7 +383,7 @@ test("Checks lists /todo's files, each line a link to its field in the thing's s
   assert.deepEqual(opens, ['def:npcs/hen.json', 'def:npcs/hen.json']);
   assert.equal(aim.key, 'npcs/hen.json:["shop",0,"sold"]');
   assert.deepEqual(sent, []); // the owner's editor stays shut
-  const listed = () => shown().filter((n) => n.props?.accessibilityRole === 'link').length;
+  const listed = () => shown().filter((n) => n.key?.startsWith('todo ')).length;
   for (const failed of [
     [500, null],
     [0, null],
@@ -390,7 +393,7 @@ test("Checks lists /todo's files, each line a link to its field in the thing's s
     assert.ok(listed() > 0); // the last rows stay until it answers
     await new Promise((r) => setTimeout(r));
     assert.equal(listed(), 0);
-    todo = [200, [{ file: 'world/cellar.md', words: 3, placeholders: [] }]];
+    todo = [200, [{ file: 'world/cellar.md', words: 3, placeholders: ['line 2'] }]];
     hear({ text: {}, said: [] });
     shown();
     await new Promise((r) => setTimeout(r));

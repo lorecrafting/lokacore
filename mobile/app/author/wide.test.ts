@@ -158,10 +158,14 @@ test('the page stands alone until a pane is asked for, which the same press shut
   press(drawn(), 'Project');
   assert.equal(pane(), undefined, 'its own press shuts it');
   press(drawn(), 'Checks');
-  hear({ text: {}, said: [], placeholders: { 'room.hall.description': [] } } as never);
-  nodes(pane())
-    .find((n) => n.props?.accessibilityRole === 'link')
-    .props.onPress();
+  hear({
+    text: {},
+    said: [],
+    placeholders: { 'room.hall.description': 'world/hall.md:1' },
+  } as never);
+  nodes(nodes(pane()).find((n) => n.key?.startsWith('todo ')))
+    .find((n) => n.props?.onPress)
+    .props.onPress({ stopPropagation() {} });
   assert.deepEqual(restored(localStorage).sheets, ['checks'], 'a wide check keeps the pane');
   hear({ text: {}, said: [] } as never);
 

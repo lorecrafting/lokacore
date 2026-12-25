@@ -88,13 +88,13 @@ const rows = () =>
     .filter((r: any) => r?.key?.startsWith('typed '))
     .map((r: any) => {
       const [link, button] = nodes(r).filter((n: any) => n.props?.onPress);
-      const says = nodes(link)
-        .map((n: any) => n.props?.children)
-        .filter((c) => typeof c === 'string');
+      const says = nodes(r)
+        .flatMap((n: any) => n.props?.children)
+        .filter((c) => typeof c === 'string' && !['Discard', 'Restore'].includes(c));
       return { says, open: link.props.onPress, press: button.props.onPress };
     });
 const says = () => rows().map((r) => r.says);
-const LEFT = (words: string, key = LOFT) => [`${key}: not saved`, words];
+const LEFT = (words: string, name = 'loft') => [': description not saved.', name, words];
 /** The Book lines' words a reload would bring back now. */
 const kept = () => {
   hides.forEach((f) => f());
@@ -268,10 +268,11 @@ test('two taps on Discard drop no line; one drops its own, until the next edit',
   await leave('A bare loft.');
   await leave('A long hall.', HALL, LOFT);
   shut();
-  const both = [LEFT('A long hall.', HALL), LEFT('A bare loft.')];
+  const both = [LEFT('A long hall.', 'hall'), LEFT('A bare loft.')];
   assert.deepEqual(says(), both);
+  const DROPPED = [': description discarded.', 'hall', 'A long hall.'];
   rows()[0].press();
-  assert.deepEqual(says(), [[`${HALL}: discarded`, 'A long hall.'], both[1]]);
+  assert.deepEqual(says(), [DROPPED, both[1]]);
   assert.equal(kept().length, 1);
   rows()[0].press();
   assert.deepEqual(says(), both);
@@ -279,7 +280,7 @@ test('two taps on Discard drop no line; one drops its own, until the next edit',
   for (const row of rows()) row.press();
   (await tap()).onChangeText('A low loft, again.');
   shut();
-  assert.deepEqual(says(), [[`${HALL}: discarded`, 'A long hall.'], LEFT('A low loft, again.')]);
+  assert.deepEqual(says(), [DROPPED, LEFT('A low loft, again.')]);
   rows()[1].press();
 });
 

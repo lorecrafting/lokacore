@@ -1,0 +1,126 @@
+// What Checks says (checks.tsx; docs/system/book-ui.md#author-mode): whose a refusal or a missing line is, by name, and its
+// place there in words. The words are the compiler's (lib/loka/content/explain.ex), told by build.ts `checks`.
+import { steps } from '../../../../kernel/ts/play/card.ts';
+import { KINDS } from '../../../../kernel/ts/play/kinds.ts';
+import type { Message } from '../live.ts';
+import { ownCaption } from './captions.ts';
+import type { Step } from './formwrite.ts';
+import { known } from './known.ts';
+import { pathOf, sheetOf, type Todo } from './onward.tsx';
+import { caption } from './order.ts';
+import { stem } from './refs.ts';
+import { fileSaid, thingIn, things, whose } from './things.ts';
+
+const spaced = (key: string) => key.replaceAll('_', ' ');
+/** In mid-sentence: `Description` is `description`; a name keeps its capital. */
+const low = (said: string) => said.charAt(0).toLowerCase() + said.slice(1);
+
+/** A part of a sentence (sentence.tsx), which has no name of its own on the page: a step's words, a service's. */
+function inSentence(own: Step[], i: number) {
+  if (own[i] === 'steps') return 'Then';
+  if (own[i] === 'benefit') return 'What it gives';
+  return own[i] === 'text' && ['steps', 'benefit'].some((k) => own.includes(k))
+    ? 'Words'
+    : undefined;
+}
+/** The field at `own` of a `kind`, with its place in a list; `whole` says each part of the thing it is in. */
+function fieldIn(kind: string, own: Step[], whole = false) {
+  const places = own.filter((s) => typeof s === 'number').map((n) => n + 1);
+  const name = ownCaption(kind, own) ?? (own.length === 1 ? caption(own) : undefined);
+  // under a key of the author's, or an exit's way: the line says whose it is
+  const theirs = own.some((s, i) => own[0] === 'exits' || (typeof s === 'string' && !ownCaption(kind, own.slice(0, i + 1)))); // prettier-ignore
+  const part = (s: Step, i: number) =>
+    typeof s === 'number'
+      ? s + 1
+      : (ownCaption(kind, own.slice(0, i + 1)) ?? inSentence(own, i) ?? spaced(s));
+  const from = own[0] === 'world' ? 1 : 0; // `world` is the page itself
+  return name && !whole && !theirs ? [name, ...places].join(' ') : own.map(part).slice(from).join(' › '); // prettier-ignore
+}
+/** A thing a check is about, and the kind and path of the field there: in an area's one file, the thing in it. */
+function placeOf(file: string, path: Step[]) {
+  if (!/^areas\/\w+\.json$/.test(file) || path.length < 2) {
+    const page = sheetOf(file).slice('def:'.length);
+    const kind = file.split('/').at(-2) ?? stem(file);
+    return { ref: thingIn(page)?.ref ?? page, name: fileSaid(page), kind, own: path };
+  }
+  const [kind, key] = [String(path[0]), String(path[1])];
+  const node = KINDS.find((k) => k.dir === kind)?.node;
+  const inside = things().find((t) => t.ref.endsWith(`:${node}/${key}`));
+  const ref = inside?.ref ?? `${kind}/${key}`;
+  return { ref, name: inside?.name ?? spaced(key), kind, own: path.slice(2) };
+}
+
+type Line = { key: string; field: string; at?: string; file?: string };
+export type Missing = { ref: string; name: string; lines: Line[] };
+/** The missing lines of `files`, then those of text keys `keys`, by the thing each is in. */
+export function byThing(files: Todo[], keys: string[]): Missing[] {
+  const all = new Map<string, Missing>();
+  const add = (of: { ref: string; name: string }, line: Line) => {
+    const one = all.get(of.ref) ?? { ref: of.ref, name: of.name, lines: [] };
+    one.lines.push(line);
+    all.set(of.ref, one);
+  };
+  const text = (key: string, more: object) => {
+    const of = keyOf(key);
+    add(of, { key, field: of.field, ...more });
+  };
+  for (const { file, placeholders } of files) {
+    const at = (path: string) => ({ file, at: path });
+    if (file === 'text.json') for (const p of placeholders) text(p, at(p));
+    else if (!file.endsWith('.json'))
+      for (const p of placeholders) add(placeOf(file, []), { key: p, field: p, ...at(p) }); // `line 3`
+    else {
+      const places = placeholders.map((p) => placeOf(file, pathOf(file, p)));
+      const short = places.map((p) => `${p.name} ${fieldIn(p.kind, p.own)}`);
+      places.forEach((p, i) => {
+        const alike = short.indexOf(short[i]!) !== short.lastIndexOf(short[i]!);
+        const key = `${file} ${placeholders[i]!}`;
+        add(p, { key, field: low(fieldIn(p.kind, p.own, alike)), ...at(placeholders[i]!) });
+      });
+    }
+  }
+  for (const key of keys) text(key, {});
+  return [...all.values()];
+}
+/** Text key `key`: the thing it is of, and its field. */
+export function keyOf(key: string) {
+  const { thing, field, words } = whose(key);
+  const own = field ? words.slice(0, -` › ${field}`.length) : words;
+  return { ref: thing?.ref ?? own, name: thing?.name ?? own, field: low(field) };
+}
+
+/** The compiler's words with each thing it names by its name, and no schema path or file ending. */
+function tidy(words: string) {
+  const named = (key: string) => {
+    const bare = key.replace(/^[\w-]+@[\d.]+:/, '').replace(/\.json$/, '');
+    const of = things().filter((t) => t.key === bare || t.ref.endsWith(`:${bare}`));
+    return `“${of.length === 1 ? of[0]!.name : bare}”`;
+  };
+  return words
+    .replace(/\s*[^.]*\bschemas\/\S*/g, '')
+    .replace(/`([^`]+)`/g, (_, key: string) => named(key))
+    .replace(/\b[\w-]+@[\d.]+:/g, '')
+    .replace(/\.json\b/g, '')
+    .trim();
+}
+type Diagnostic = {
+  rel?: string;
+  path?: string;
+  words?: string;
+  value?: string;
+  severity?: string;
+};
+export type Refused = { ref?: string; name?: string; said: string; warns: boolean };
+/** What the compile refused or warns of, in the order of build.ts `checks`; one of no file is the whole world's. */
+export const refused = (m: Pick<Message, 'diagnostics'>): Refused[] =>
+  ((m.diagnostics ?? []) as Diagnostic[]).map((d) => {
+    const path = steps(d.path ?? '', d.rel ?? '');
+    const of = d.rel ? placeOf(d.rel, path ?? []) : undefined;
+    const at = path && of ? of.own.length && low(fieldIn(of.kind, of.own, true)) : d.path;
+    const [said, value] = [tidy(d.words ?? ''), d.value && tidy(`\`${d.value}\``)];
+    return {
+      ...(of && { ref: of.ref, name: of.name }),
+      said: [at, value && !said.includes(value) && value, said].filter(Boolean).join(': '),
+      warns: d.severity === 'warning',
+    };
+  });
