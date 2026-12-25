@@ -53,6 +53,7 @@ const WORDS = {
   unpaid: (seed: string, beat: string) => `“${seed}”, planted in ${beat}, is never paid off.`,
   unseeded: (pays: string, beat: string) => `“${pays}”, paid off in ${beat}, is never planted.`,
   none: 'No story yet.',
+  loading: 'Loading…',
 };
 
 let binding: string | undefined; // the beat whose Link… fold is open

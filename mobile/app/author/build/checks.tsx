@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 import { space, type } from '../../book/tokens.ts';
 import type { Message } from '../live.ts';
 import { checks, ink, type Check } from './build.ts';
-import { byThing, keyOf, refused, type Missing, type Refused } from './checksaid.ts';
+import { byThing, keyOf, refused, tellApart, type Missing, type Refused } from './checksaid.ts';
 import { go, unsaved, type Hooks } from './field.tsx';
 import { aim, aimAt, id, unaim, type At } from './formwrite.ts';
 import { heading } from './homes.tsx';
@@ -35,11 +35,10 @@ const WORDS = {
     n === 2 ? 'Write both, one after another' : `Write all ${n}, one after another`,
 };
 type Api = Hooks['api'];
-type Act = { api: Api; close: () => void; redraw: () => void };
+type Act = { api: Api; close: () => void; redraw: () => void; name: ReturnType<typeof tellApart> };
 
 /** `close` shuts the sheet after a check's link went somewhere; `redraw` redraws the strip. */
 export function checked(heard: Message & Said, api: Api, close: () => void, redraw: () => void) {
-  const to = { api, close, redraw };
   const files = todo(heard, api, redraw) ?? [];
   const listed = new Set(files.map((f) => f.file));
   const rows = checks(needed(heard));
@@ -47,12 +46,17 @@ export function checked(heard: Message & Said, api: Api, close: () => void, redr
   const keys = rows.flatMap((c) =>
     c.unwritten && !listed.has(heard.placeholders![c.key!]!.replace(/:\d+$/, '')) ? c.key! : [],
   );
+  const left = byThing(files, keys);
   const why = refused(heard);
+  const [open, untaken] = [unsaved(), heard.unconfirmed ?? []];
+  const ofKeys = [...open.map((l) => l.id.split('\n')[0]!), ...untaken.map((u) => u.key)].map(
+    keyOf,
+  );
+  const to = { api, close, redraw, name: tellApart([...why, ...ofKeys, ...left]) };
   const said = why.map((r, i) => ({ ...r, i, row: refusalRow(r, rows[i]!, i, to) }));
   const [look, wrong] = [said.filter((r) => r.warns), said.filter((r) => !r.warns)];
-  const typed = unsaved().map((l) => typedRow(l, to));
-  const odd = (heard.unconfirmed ?? []).map(({ key }) => keyRow(key, to));
-  const left = byThing(files, keys);
+  const typed = open.map((l) => typedRow(l, to));
+  const odd = untaken.map(({ key }) => keyRow(key, to));
   const under = (words: string, all: ReactNode[]) => (all.length ? [heading(words), ...all] : []);
   const all = [
     ...under(WORDS.fix, [...typed, ...together(wrong), ...odd]),
@@ -106,14 +110,14 @@ function refusalRow(r: Refused, c: Check, i: number, to: Act) {
     aimAt(c.file!, c.at);
     known.open(`def:${c.file}`);
   };
-  return row(key, [led(r.name, c.file!, pressed(key, to, press)), `: ${r.said}`]);
+  return row(key, [led(to.name(r.ref!, r.name), c.file!, pressed(key, to, press)), `: ${r.said}`]);
 }
 /** A line the compile did not take. */
 function keyRow(key: string, to: Act) {
   const id = `odd ${key}`;
-  const { name, field } = keyOf(key);
+  const { ref, name, field } = keyOf(key);
   const press = pressed(id, to, (why) => go(key, why));
-  return row(id, [led(name, key, press), `: ${[field, WORDS.unconfirmed].filter(Boolean).join(' ')}`]); // prettier-ignore
+  return row(id, [led(to.name(ref, name), key, press), `: ${[field, WORDS.unconfirmed].filter(Boolean).join(' ')}`]); // prettier-ignore
 }
 /** A thing's lines still to write, each the way to the box it is written in, whence `Next` goes on; its name goes to the first. */
 function missingRow({ ref, name, lines }: Missing, to: Act) {
@@ -122,7 +126,7 @@ function missingRow({ ref, name, lines }: Missing, to: Act) {
     pressed(id, to, (why) => (l.file ? onward(todos.rows ?? [], l.file, l.at) : go(l.key, why)));
   const all = lines.map((l) => led(l.field, l.key, press(l)));
   return row(id, [
-    led(name, ref, press(lines[0]!)),
+    led(to.name(ref, name), ref, press(lines[0]!)),
     ': ',
     ...all.flatMap((v, i) => (i ? [', ', v] : [v])),
     '.',
@@ -132,13 +136,13 @@ function missingRow({ ref, name, lines }: Missing, to: Act) {
  * and Discard; once discarded, Restore in the same place, so a second quick tap harms nothing. */
 function typedRow({ id, typed, dropped }: ReturnType<typeof unsaved>[number], to: Act) {
   const [key = '', i] = id.split('\n');
-  const { name, field } = keyOf(key);
+  const { ref, name, field } = keyOf(key);
   const press = pressed(`typed ${id}`, to, (why) => go(key, why, +(i ?? 0)));
   const swap = () => ((dropped ? putBack : discard)(id), to.redraw());
   const line = [field, i && +i + 1, dropped ? WORDS.dropped : WORDS.unsaved];
   return row(
     `typed ${id}`,
-    [led(name, id, press), `: ${line.filter(Boolean).join(' ')}`],
+    [led(to.name(ref, name), id, press), `: ${line.filter(Boolean).join(' ')}`],
     <View key="words" style={{ flexDirection: 'row', alignItems: 'center' }}>
       <View style={{ flex: 1 }}>{quiet.words(unwritten(typed) ? WORDS.unwritten : typed)}</View>
       {dropped

@@ -232,3 +232,70 @@ test('Checks says what is wrong, then what is worth a look, then what is still t
     'Write both, one after another',
   ]);
 });
+
+// Breaks (loka-mgcff.10): two things of one name in Checks that read alike; the room said where nothing clashes, or where it
+// does not tell them apart; a thing told of twice taken for two.
+test('Checks tells two things of one name apart: by room, else by key', async () => {
+  const { story: game } = known;
+  const coats = [
+    ...[['coat_hall', 'rm_hall'], ['coat_mill', 'rm_mill']], // a room each
+    ...[['rope_1', 'rm_hall'], ['rope_2', 'rm_hall']], // the same room
+    ...[['hat_1', 'rm_hall'], ['hat_2', '']], // one with no room
+    ['cup', 'rm_hall'],
+  ] as [string, string][]; // prettier-ignore
+  const ref = (key: string) => R('item', key);
+  const named: Record<string, string> = { coat: 'an oilskin coat', rope: 'a rope', hat: 'a hat', cup: 'a cup' }; // prettier-ignore
+  const twins: any = {
+    ...told,
+    map: [...told.map, { ...told.map[0], ref: R('room', 'rm_mill'), key: 'rm_mill', title: 'The Mill', file: 'rooms/rm_mill.json' }], // prettier-ignore
+    files: { ...files, ...Object.fromEntries(coats.map(([k]) => [ref(k), `items/${k}.json`])) },
+    names: { ...told.names, ...Object.fromEntries(coats.map(([k]) => [ref(k), named[k.split('_')[0]!]])) }, // prettier-ignore
+    graph: {
+      nodes: [
+        ...told.graph.nodes,
+        { ref: R('room', 'rm_mill'), kind: 'room' },
+        ...coats.map(([k]) => ({ ref: ref(k), kind: 'item' })),
+      ],
+      edges: coats.flatMap(([k, room]) => (room ? [{ from: ref(k), to: R('room', room), path: '.location.room' }] : [])), // prettier-ignore
+    },
+  };
+  const said = (keys: string[]) => {
+    const diagnostics = keys.map((k) => ({ rel: `items/${k}.json`, path: `items/${k}.x`, words: 'Bad.' })); // prettier-ignore
+    const all = lines(nodes(checked({ diagnostics } as any, api, no, no)));
+    return all.filter((l) => l.endsWith('Bad.')).map((l) => l.slice(0, l.indexOf(':')));
+  };
+  story(async (path) => (path === '/story' ? [200, twins] : api(path)), no, no, no);
+  await settle();
+  assert.deepEqual(said(coats.map(([k]) => k)), [
+    ...['an oilskin coat in The Hall', 'an oilskin coat in The Mill'],
+    ...['a rope (rope_1)', 'a rope (rope_2)', 'a hat in The Hall', 'a hat (hat_2)', 'a cup'],
+  ]);
+  assert.deepEqual(said(['coat_hall', 'coat_hall']), ['an oilskin coat', 'an oilskin coat']);
+  // the two in different parts of the sheet: a line not taken, and one still to write
+  const heard: any = { diagnostics: [], unconfirmed: [{ key: 'item.coat_hall.short' }] };
+  const asked = async (path: string): Promise<[number, any]> =>
+    path === '/todo' ? [200, [{ file: 'items/coat_mill.json', words: 'x', placeholders: ['short'] }]] : api(path); // prettier-ignore
+  const pane = () => lines(nodes(checked(heard, asked, no, no)));
+  (pane(), await settle());
+  assert.deepEqual(
+    pane().filter((l) => /coat/.test(l)),
+    ['an oilskin coat in The Hall: short not confirmed.', 'an oilskin coat in The Mill: short.'],
+  );
+  known.story = game;
+});
+
+// Breaks: Facts or Story said to be empty before the world is read; or loading said for ever of a world that will not compile.
+test('Facts and Story say they are loading only until the world is read', (t) => {
+  const { story: game, said } = known;
+  t.after(() => Object.assign(known, { story: game, said }));
+  const first = (id: string) => lines(nodes(sheets[id]!.body(''))).join(' ');
+  known.story = undefined;
+  known.said = [];
+  for (const id of ['facts', 'story']) assert.match(first(id), /Loading…/, id);
+  known.said = [{ severity: 'error', path: 'text', words: 'Broken.' }] as any;
+  assert.match(first('facts'), /No facts yet\./);
+  assert.match(first('story'), /No story yet\./);
+  Object.assign(known, { story: { ...game, facts: [] }, said: [] });
+  assert.match(first('facts'), /No facts yet\./, 'read, and empty');
+  assert.match(first('story'), /No story yet\./, 'read, and empty');
+});

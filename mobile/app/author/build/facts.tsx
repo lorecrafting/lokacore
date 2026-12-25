@@ -7,7 +7,7 @@ import { reads } from '../../../../kernel/ts/play/reads.ts';
 import { fromRef } from '../../../../kernel/ts/play/storylist.ts';
 import { space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
-import { made } from './contents.tsx'; // a cycle: read at render time only
+import { made, unread } from './contents.tsx'; // a cycle: read at render time only
 import { RULED } from './fieldstyle.ts';
 import { deep, formOf } from './first.tsx';
 import { aimAt, drop, opened, toggle, type Step } from './formwrite.ts';
@@ -180,7 +180,7 @@ function body(ref?: string): ReactNode[] {
       ? []
       : [
           <View key="about" style={MIDDLE}>
-            {note(all.length ? WORDS.about : WORDS.none)}
+            {note(all.length ? WORDS.about : unread() ? WORDS.loading : WORDS.none)}
           </View>,
         ]),
     all.length ? search() : null,

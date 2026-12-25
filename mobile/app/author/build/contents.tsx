@@ -130,9 +130,10 @@ function kindRow(k: Kind, its: Thing[]) {
     </View>
   );
 }
+/** The world is still to be read for the first time; one that does not compile never is: the strip says why. */
+export const unread = () => !known.story && !standing({ diagnostics: known.said });
 function kinds() {
-  // a world that does not compile is never read: the strip says why
-  if (!known.story && !standing({ diagnostics: known.said }))
+  if (unread())
     return [
       <View key="loading" style={row}>
         {note(WORDS.loading)}

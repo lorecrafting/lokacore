@@ -1066,7 +1066,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     It is the badge's own text, in no live region, and adds no press: the strip's `Checks N`
     opens Checks, whose rows open this page's unwritten fields, and `]` reaches the first.
     **The sheet** (`checks.tsx`, `checksaid.ts`; loka-mgcff.10) stands under three headings, each only with something under it. Every row is a sentence that begins with
-    the thing's name, and the name is the press; no file, key or schema word is in one.
+    the thing's name, and the name is the press; no file, key or schema word is in one. Only where two things listed would read alike, each says its room
+    (`an oilskin coat in The Fell Road: weight …`), or its key where the room is the same or there is none (`a rope (rope_2)`).
     `To fix`: a line per Book line whose field closed with its typed words unsaved (`<name>: … not saved.` over the words typed, so they can be read when no page draws the
     line any more; loka-hcnlh.178), then what the compile refused, all of one thing's together, then what is not confirmed. `Discard` on a line not saved drops its words and
     turns, in its place, into `Restore` (`discarded.`), until the line is next edited or the page reloads. A refusal of no file is `The world: …`, plain text.
@@ -1365,7 +1366,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       part's typed title, as each later part takes the number before its own.
     - **Trace, Consequences, Knowledge and Pacing** (`follow.tsx`) open as sheets of sentences by name: `Set by <name>`, `Nothing reads it.`, `If it fails, leads to <name>`,
       `Part 1`, `120 words`. A name leads to the thing's page.
-    - **No story yet.** Until a story arrives, or while the compile is refused, the page says `No story yet.`, never a blank page.
+    - **No story yet.** Until the world is first read the page says `Loading…`, as Facts and Project do; until a story arrives, or while the compile is refused, `No story yet.` (Facts: `No facts yet.`), never a blank page.
       With a story but no parts it says so over `＋ Add a part`, which writes the first.
   - **Facts** (`facts.tsx`; loka-mgcff.10, loka-hcnlh.184.45). A page of its own, from Project: `What the game remembers.`, `Search facts` (by meaning, key words, and the names of what
     sets or reads one), then the facts `About the player` and `About the world`, a sentence each: what it means (its description, else its key in words), what it is before

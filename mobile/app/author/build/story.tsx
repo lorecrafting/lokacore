@@ -6,6 +6,7 @@ import { Text, View } from 'react-native';
 import * as L from '../../../../kernel/ts/play/storylist.ts';
 import { space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
+import { unread } from './contents.tsx'; // a cycle: read at render time only
 import './facts.tsx'; // the Facts page
 import './follow.tsx'; // Trace, Consequences, Knowledge and Pacing
 import { drafts, opened, toggle } from './formwrite.ts';
@@ -155,7 +156,7 @@ function foot(s: L.Story, refused: boolean) {
 }
 function body(): ReactNode[] {
   const s = known.story;
-  if (!s) return [refusal(), <View key="none">{note(WORDS.none)}</View>];
+  if (!s) return [refusal(), <View key="none">{note(unread() ? WORDS.loading : WORDS.none)}</View>];
   const o = L.outlineOf(s);
   settled(o);
   const why = s.outline && 'refused' in s.outline ? s.outline.refused : undefined;

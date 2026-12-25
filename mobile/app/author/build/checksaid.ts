@@ -10,7 +10,7 @@ import { unmarked } from './lengths.ts';
 import { pathOf, sheetOf, type Todo } from './onward.tsx';
 import { caption } from './order.ts';
 import { stem } from './refs.ts';
-import { fileSaid, thingIn, things, whose } from './things.ts';
+import { fileSaid, plain, thingIn, thingOf, things, whose } from './things.ts';
 
 const spaced = (key: string) => key.replaceAll('_', ' ');
 /** In mid-sentence: `Description` is `description`; a name keeps its capital. */
@@ -87,6 +87,29 @@ export function keyOf(key: string) {
   const { thing, field, words } = whose(key);
   const own = field ? words.slice(0, -` › ${field}`.length) : words;
   return { ref: thing?.ref ?? own, name: thing?.name ?? own, field: low(field) };
+}
+
+/** What each of the things in `all` is called there: its name; where two would read alike, its room with it, or its key
+ * where the room is the same or there is none. */
+export function tellApart(all: { ref?: string; name?: string }[]) {
+  const bare = (name: string) => name.replace(/ \(\d+ of \d+\)$/, ''); // without things.ts's number for a twin
+  const roomed = (ref: string, name: string) => {
+    const where = thingOf(ref)?.where;
+    const room = where && known.rooms.some((r) => plain(r.ref) === where);
+    return room ? `${bare(name)} in ${where}` : undefined;
+  };
+  // a thing of no page has its key as words for a name
+  const named = new Map(all.flatMap(({ ref, name }) => (ref && name && thingOf(ref) ? [[ref, name] as const] : []))); // prettier-ignore
+  const alone = (
+    of: (ref: string, name: string) => string | undefined,
+    ref: string,
+    name: string,
+  ) => [...named].filter(([r, n]) => of(r, n) === of(ref, name)).length < 2;
+  return (ref: string, name: string) => {
+    if (!named.has(ref) || alone((_, n) => bare(n), ref, name)) return name;
+    const room = roomed(ref, name);
+    return room && alone(roomed, ref, name) ? room : `${bare(name)} (${stem(ref)})`;
+  };
 }
 
 /** The compiler's words with each thing it names by its name, and no schema path or file ending. */
