@@ -1,6 +1,7 @@
 defmodule Loka.Content.NpcFields do
   @moduledoc "Expands an NPC definition's schedule, immune list, (toolbox row G3) attributes and (row W6) text variants (row G11) disposition conditions and (row 35) arrest room and (row G7) lock conditions and (row FD7) ask answers and (emote@1) ambient sets to local DefinitionRefs; part of Loka.Content.Resolve.expand."
   import Loka.Content.Source, only: [ref: 3]
+  import Loka.Content.Refs, only: [reference: 6]
 
   # `expand` is Loka.Content.Resolve.expand/2, passed in so this module does not call back into it.
   def expand(npc, m, expand) do
@@ -10,6 +11,7 @@ defmodule Loka.Content.NpcFields do
     |> update("ask", &ask(&1, m, expand))
     |> update("ambient", &Loka.Content.Emotes.expand(&1, m, expand))
     |> Map.merge(variants(npc, m, expand))
+    |> update("room_line_variants", fn v -> Enum.map(v, &line(&1, m)) end)
     |> arrest(m)
   end
 
@@ -37,6 +39,31 @@ defmodule Loka.Content.NpcFields do
     |> update("grants", &ref(&1, "topic", m))
     |> update("when", &expand.(&1, m))
   end
+
+  @doc "Refuses a room an NPC names that is not there: its start, its stops, its own lines' rooms."
+  @spec rooms(String.t(), map(), map(), map()) :: list()
+  def rooms(rel, npc, m, defs) do
+    Enum.flat_map([{[], "room", npc} | stops(npc) ++ lines(npc)], fn {at, field, in_} ->
+      reference(rel, at, {field, "room"}, in_, m, defs)
+    end)
+  end
+
+  defp stops(npc) do
+    schedule = Map.get(npc, "daily_schedule", %{})
+
+    for {h, r} <- schedule,
+        is_map(r) and not is_map_key(r, "room"),
+        do: {["daily_schedule"], h, schedule}
+  end
+
+  defp lines(npc) do
+    for {%{"room" => _} = v, i} <- Enum.with_index(npc["room_line_variants"] || []),
+        do: {["room_line_variants", i], "room", v}
+  end
+
+  # A line of its own for one room (loka-a3juf).
+  defp line(%{"room" => r} = v, m), do: %{v | "room" => ref(r, "room", m)}
+  defp line(v, _), do: v
 
   # Toolbox row W6: the conditions of its text variants; (row G11) disposition and (row G7) lock conditions.
   defp variants(npc, m, expand) do

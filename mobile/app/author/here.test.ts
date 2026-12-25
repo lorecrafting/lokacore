@@ -1,3 +1,4 @@
+// size: allow 530, every case opens the one hall this file sets up
 // People and things open in place, and their own page's parts (author/build/here.tsx, thing.tsx, parts.ts,
 // loka-hcnlh.184.4). The writes' own rules are mapedit's (kernel/ts/test/author_mapedit.test.ts).
 import assert from 'node:assert/strict';
@@ -488,4 +489,39 @@ test('a pencil and what it opened are told from the rest of the page', () => {
     [inside('loka-pen'), inside('loka-here'), inside('loka-book'), undefined].map(still),
     [true, true, false, false],
   );
+});
+
+// Breaks (owner 2026-12-24, a line for each stop): a person away from where they start shown the line of that other room, so
+// writing it changes the wrong one; no way to give this room its own; it written over the lines they have; or one offered
+// where they start, or for a line this room has already.
+test('a person elsewhere is offered a line for this room, not the one of where they start', async () => {
+  const hen = canon.npcs[HEN] as Record<string, unknown>;
+  const was = { ...hen };
+  const has = (label: string) => nodes(under(['e1'])).some((n) => words(n) === label);
+  const ADD = 'Add a line for this room';
+  Object.assign(hen, { room: at('room', 'loft'), room_line: 'npc.hen.room' });
+  source = '{"room":"loft","room_line_variants":[{"description":{"prose":"A [hen] sleeps."}}]}';
+  try {
+    pencil('e1');
+    assert.deepEqual([has(ADD), has('Words in the room')], [true, false]);
+    named(under(['e1']), ADD)!.props.onPress();
+    await settle();
+    const [, sent] = posts.find(([route]) => route.includes('change'))!;
+    assert.deepEqual(sent.ops, [
+      {
+        path: ['room_line_variants'],
+        value: [
+          { description: { prose: 'A [hen] sleeps.' } },
+          { room: 'hall', description: { prose: '~' } },
+        ],
+      },
+    ]);
+    hen.room_line_variants = [{ room: at('room', 'hall'), description: 'npc.hen.hall' }];
+    assert.deepEqual([has(ADD), has('Words in the room')], [false, true]);
+    Object.assign(hen, { room: at('room', 'hall'), room_line_variants: undefined });
+    assert.deepEqual([has(ADD), has('Words in the room')], [false, true]);
+  } finally {
+    for (const k of Object.keys(hen)) delete hen[k];
+    Object.assign(hen, was);
+  }
 });

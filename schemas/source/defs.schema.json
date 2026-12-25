@@ -3770,6 +3770,33 @@
       ],
       "type": "object"
     },
+    "RoomLineVariants": {
+      "description": "Other lines an NPC has in a room, each for the room it names, while its condition holds, or both; the first that matches wins. One with no room is for every room the NPC starts in or its schedule names.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "$ref": "#/$defs/TextKey",
+            "description": "The words of the line, its name in [brackets]."
+          },
+          "room": {
+            "$ref": "#/$defs/DefinitionRef",
+            "description": "The room this line is for; leave it out for every room it starts in or its schedule names."
+          },
+          "when": {
+            "$ref": "#/$defs/Policy",
+            "description": "This line is used only while this condition holds; leave it out for always."
+          }
+        },
+        "required": [
+          "description"
+        ],
+        "type": "object"
+      },
+      "maxItems": 16,
+      "minItems": 1,
+      "type": "array"
+    },
     "SceneStep": {
       "anyOf": [
         {
@@ -9533,8 +9560,8 @@
           "description": "The line of its own a room shows for it, where it starts."
         },
         "room_line_variants": {
-          "$ref": "#/$defs/TextVariants",
-          "description": "Other lines of its own, there and in the rooms of its schedule; first match wins."
+          "$ref": "#/$defs/RoomLineVariants",
+          "description": "Other lines of its own: for a room, a condition or both; first match wins."
         },
         "services": {
           "description": "Services this NPC offers.",
@@ -12515,8 +12542,8 @@
           "description": "The line of its own a room shows for it, where it starts."
         },
         "room_line_variants": {
-          "$ref": "#/$defs/TextVariants",
-          "description": "Other lines of its own, there and in the rooms of its schedule; first match wins."
+          "$ref": "#/$defs/RoomLineVariants",
+          "description": "Other lines of its own: for a room, a condition or both; first match wins."
         },
         "services": {
           "description": "Services this NPC offers.",

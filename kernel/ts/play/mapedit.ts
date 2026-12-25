@@ -1,4 +1,4 @@
-// size: allow 328, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
+// size: allow 338, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
 // The map's edits (editor-map-and-story-rulings.md, Left to E3b; gui-editor-design §3): each gesture
 // as write-route calls (§5.1) in order, undone together. No React or fetch here: Build passes its
 // routes in; tested from kernel/ts/test/author_mapedit.test.ts.
@@ -203,6 +203,15 @@ export async function create(
   return name;
 }
 
+/** A line for room `r` after those the person of `file` has, so one with a condition is tried first. */
+const lineIn = (s: Run, file: string, r: MapRoom) =>
+  s.change(file, (d: { room_line_variants?: object[] }) => [
+    {
+      path: ['room_line_variants'],
+      value: [...(d.room_line_variants ?? []), { room: r.key, description: { prose: '~' } }],
+    },
+  ]);
+
 /** Move to area: the file moves to `areas/<area>/rooms/`, or to the root for null. */
 const move = async (s: Run, r: MapRoom, area: string | null) =>
   s.call('move', { file: fileOf(r), was: (await s.read(fileOf(r))).was, area });
@@ -293,10 +302,10 @@ export function editor(io: Io) {
       run((s) =>
         s.change(file, () => [{ path: [dir === 'npcs' ? 'room' : 'location'], delete: true }]),
       ),
+    lineIn: (file: string, r: MapRoom) => run((s) => lineIn(s, file, r)),
     move: (r: MapRoom, area: string | null) => run((s) => move(s, r, area)),
     /** Add dialogue (the Person sheet): a new dialogue `npc` speaks; resolves its file. */
     talk: (npc: string, name: string) => run((s) => talk(s, npc, name)),
-    /** A new line of a conversation, after the answer that leads to it; resolves its file. */
     line: (after: After, name: string) => run((s) => line(s, after, name)),
     /** Rules and actions here: a rule that waits for `on` (for every room of `zone`), or one of room `r`'s own. */
     rule: (name: string, area: string | null, on: object, zone?: string, rest?: object) =>

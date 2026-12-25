@@ -43,5 +43,17 @@ defmodule Loka.ContentVoicesTest do
     assert {:ok, _, _} = Loka.ContentSource.compile(dir, [line.("npc.sage.line")])
     assert {:error, diags} = Loka.ContentSource.compile(dir, [line.("npc.sage.nothing")])
     assert [%{"path" => "npcs/sage.room_line_variants[0].description"}] = diags
+
+    # Breaks (owner 2026-12-24): a line for one room not compiled to that room, or a room that is not there let through.
+    at = fn room ->
+      variant = %{"room" => room, "description" => "npc.sage.line"}
+      {"npcs/sage.json", &Map.put(&1, "room_line_variants", [variant])}
+    end
+
+    assert {:ok, bytes, _} = Loka.ContentSource.compile(dir, [at.("hall")])
+    sage = JSON.decode!(bytes)["cartridge"]["npcs"]["voices_sampler@0.0.1:npc/sage"]
+    assert [%{"room" => %{"kind" => "room", "key" => "hall"}}] = sage["room_line_variants"]
+    assert {:error, diags} = Loka.ContentSource.compile(dir, [at.("nowhere")])
+    assert [%{"path" => "npcs/sage.room_line_variants[0].room"}] = diags
   end
 end

@@ -1,3 +1,4 @@
+// size: allow 310, a person's parts end their own page here until the quiet page of people (loka-mgcff.3)
 // People and things open in place (docs/system/book-ui.md, The quiet page): the pencil beside each sentence that names some,
 // and under it what the room says of each and, of the one that is open, its name, its look and a line for each part. Under
 // the list, one line for the rest (behind.tsx). One stands open (one.ts).
@@ -7,7 +8,7 @@ import { size, space, type } from '../../book/tokens.ts';
 import { ink, standing } from './build.ts';
 import { cap, things } from '../../book/model.ts';
 import { given, madeOf, roomLine, said } from './given.ts';
-import { opened as opened$ } from './formwrite.ts';
+import { BUSY, opened as opened$ } from './formwrite.ts';
 import { ownLine } from './field.tsx';
 import { behind } from './behind.tsx';
 import { openIn, opened, opens, turn } from './one.ts';
@@ -15,7 +16,7 @@ import { nameOf } from './refs.ts';
 import { tagged } from '../prose_rules.ts';
 import { find, held, known } from './known.ts';
 import { pen } from './room.tsx';
-import { addTo, refusal, row, type Template } from './roomedit.tsx';
+import { addTo, ed, refusal, row, run, type Template } from './roomedit.tsx';
 import { act, rare } from './sheet.tsx';
 import {
   compiledOf,
@@ -34,6 +35,7 @@ const WORDS = {
   who: 'Edit who is here',
   what: 'Edit the items here',
   seen: 'Words in the room',
+  line: 'Add a line for this room',
   npcs: 'Person',
   items: 'Item',
   more: 'Add…',
@@ -152,9 +154,18 @@ function called(t: Thing, all: Thing[]) {
 }
 const split = (t: Thing) => t.it.split(':') as [Kind, string];
 const refOf = (t: Thing) => compiledOf(...split(t))!.ref;
-/** What the room says of entity `id`, to be written there. */
+/** The file of person `id`; none for an item, or a person an area's one file holds. */
+function personFile(id: string) {
+  const [kind, key] = madeFrom(id)?.split(':') ?? [];
+  return kind === 'npc' && !inBundle(kind, key!) ? fileAt(kind, key!) : undefined;
+}
+/** What the room says of entity `id`, to be written there; of a person who has no line in this room, one to add. */
 function inRoom(id: string) {
-  const r = roomLine(id);
+  const [r, file, room] = [roomLine(id), personFile(id), find(known.here())];
+  if (!r && file && room) {
+    const add = () => void run(() => ed.lineIn(file, room), BUSY); // blank: its words are written where it then stands
+    return <View style={SEEN}>{act(WORDS.line, add, undefined, `line ${id}`)}</View>;
+  }
   return (
     r && (
       <View key="line" style={SEEN}>

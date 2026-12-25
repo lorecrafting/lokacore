@@ -18,7 +18,8 @@ The PM asked where long lines go, since everybody stood in one sentence. The own
 3. **Only while it is true.** The line shows where the author put the person or thing. One that was carried
    elsewhere, is in a fight, or whose name has changed with its mood is gathered. A creature made by a spawn has
    its line wherever it roams (owner, the same day): one wolf shows it, three are counted. Another line can be
-   written for a condition (`room_line_variants`), such as an hour of a person's schedule.
+   written for a room, a condition or both (`room_line_variants`), so each stop of a person's schedule can have its
+   own; in Build the pencil offers it in that room (`Add a line for this room`; owner, the same day).
 4. **Optional.** A blank line (`~`) means none: Checks does not list it and a release compile accepts it.
 5. **In Build** the line has its own pencil and is written where it stands.
 

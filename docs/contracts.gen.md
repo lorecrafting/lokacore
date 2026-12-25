@@ -409,6 +409,7 @@ Items and NPCs, the things containment moves and holds (21 ยง8 Containment; 03 ย
 - **NpcDefinition**: A character other than the player: its key, words, name, room line and description as for an item, the room it starts in, and optionally how many items it carries, its daily schedule, its health, and names and descriptions that change with conditions.
 - **ResistancePercent**: A resistance percent: negative is a weakness.
 - **Resistances**: How much less damage the NPC takes, in percent, from each kind of damage and from weapons of each material tag; negative means a weakness.
+- **RoomLineVariants**: Other lines an NPC has in a room, each for the room it names, while its condition holds, or both; the first that matches wins. One with no room is for every room the NPC starts in or its schedule names.
 - **ScheduleCases**: Toolbox row W10: the cases of one conditional schedule hour, tried in order when the hour's job runs: the first whose when holds (an absent when holds; read with the player as the actor, the NPC as the target and the clock at the job's due time) names the room. A walks case moves only along a path (toolbox row W26). A case's optional goal is narration shown when the NPC leaves the player's room by that case.
 - **Shop**: A finite NPC shop: conserved resource, exact authored item offers and committed purchase/sale narration keys.
 - **ShopOffer**: One exact authored shop item definition with its positive buy and sell prices; custody determines availability.

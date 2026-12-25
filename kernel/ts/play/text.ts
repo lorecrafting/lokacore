@@ -135,15 +135,13 @@ export const pinned = (t: { key: string; participants?: Readonly<Record<string, 
     : '';
 
 /** The current room's title, description (none when `brief`), the room line of each NPC and item
- * in it (an item's room-line variants; an NPC's mood is its name and description), and exits, each marked closed or locked while its barrier
+ * in it (its own there, as the page has it), and exits, each marked closed or locked while its barrier
  * bars the way, in the cartridge's text. */
 export function room(cartridge: Cartridge, world: World, brief = false): string {
   const view = gameView(world);
   const text = (key: string) => say(cartridge, key);
-  const said = (id: EntityId, field: 'room_line' | 'short') =>
-    text(describeEntity(world, world.character, id, field));
-  const lines = view.entities.map(({ id }) => {
-    const [line, name] = [said(id, 'room_line'), said(id, 'short')];
+  const lines = view.entities.map((e) => {
+    const [line, name] = [e.room_line ? text(e.room_line) : '~', text(e.name)];
     return `${blank(line) && !blank(name) ? `${capital(name)} is here.` : line}\n`;
   });
   const mark = (e: (typeof view.exits)[number]) => ('reason' in e && BARRED[e.reason.code]) || '';
