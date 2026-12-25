@@ -159,18 +159,13 @@ const answering = (quest: string, end?: Ending) =>
 /** The quest with what its parent gives it, once the game holds it: a child is compiled whole. */
 function wholeOf(doc: Obj, made?: object): Obj {
   if (doc.extends === undefined || !made) return doc;
-  const over = (mine: Obj, theirs: Obj, deeper: string[]): Obj => ({
-    ...theirs,
-    ...mine,
-    ...Object.fromEntries(
-      deeper.flatMap((k) =>
-        theirs[k] && mine[k]
-          ? [[k, over(mine[k] as Obj, theirs[k] as Obj, ['outcomes', 'hints'])]]
-          : [],
-      ),
-    ),
-  });
-  return over(doc, byKey(made), ['journal']);
+  const map = (x: unknown): x is Obj => !!x && typeof x === 'object' && !Array.isArray(x);
+  /** Map by map, as the compiler does it (lib/loka/content/extends.ex `merge`). */
+  const over = (theirs: unknown, mine: unknown): unknown =>
+    map(theirs) && map(mine)
+      ? { ...theirs, ...Object.fromEntries(Object.entries(mine).map(([k, v]) => [k, over(theirs[k], v)])) } // prettier-ignore
+      : mine;
+  return over(byKey(made), doc) as Obj;
 }
 /** All that can be added to it: what it lacks, how it ends, and where the file takes one. */
 function adds(key: string, f: Form, made?: object): ReactNode[] {

@@ -1302,7 +1302,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     journal calls it, and whether it can be taken again. Then a path, read downwards, as a player lives it: `Begins`, `Goal met`, and each ending and failure
     under its own name. A stop has the journal's words there, as the player reads them, and under them a sentence for what brings the player to it: the offer,
     answers, actions, rules and scenes that start or end it, the goal, the time limit, and its hints. Each has its pencil: the words open in their box, and in a sentence each value opens its field under it, or
-    leads to the thing that brings it. An ending with no words of its own shows the ones every such ending has, and its pencil can give it its own. What the quest it extends writes is read there, with no pencil.
+    leads to the thing that brings it. An ending with no words of its own shows the ones every such ending has, and its pencil can give it its own. What the quest it extends writes is read there, with no pencil, merged map by map as the compiler does.
+    A swap's goal is the swap, and a condition or a walk the goal does not use is said to be unused.
     At its foot: `Walkthrough`, shut until pressed: who or what starts it, what names it `While it runs`, its goal, each ending and failure
     with what brings it, and `What follows`, each line opening its home, the part the playtest stands at marked; past ten
     lines every other part folds to its first. `＋ Add to it`: only what the
@@ -1312,7 +1313,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     and opens it to be changed. A rule that starts it and one that ends or fails it never begin on the same room: the engine
     refuses the move that would do both. With no other room, it says to add one; a patrol, an expedition and a swap end themselves, so have no such Add.
     `Everything else`: the words every ending has, those for one that fails or is given up, words for an ending nothing brings, the rules that answer it, `Fields` and Delete.
-    A quest not in the game yet says so. Whoever offers a
+    A quest not in the game yet says so, and that what starts and ends it shows once it is. Whoever offers a
     quest has it under `Quests offered`, a room under `Rules and actions here`, and a conversation that starts or ends one
     has `Quest: <name>` on its open line.
   - **Project** (`contents.tsx`, `search.tsx`, `things.ts`; slice 10, [the design](../design/build-open-page.md)). The strip's `Project` opens

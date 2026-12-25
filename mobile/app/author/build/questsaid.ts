@@ -43,8 +43,8 @@ const hints = (j: Obj, v: Value, named: Named, stage: string): Piece[][] => {
     : [];
 };
 
-/** What starts it, and what the journal has beside its words while it runs. */
-export function beginSaid(q: Obj, v: Value, named: Named, ways: Way[]): Piece[][] {
+/** What starts it, and what the journal has beside its words while it runs; `held`: the game has it, so what starts it is known. */
+export function beginSaid(q: Obj, v: Value, named: Named, ways: Way[], held: boolean): Piece[][] {
   const { offer, journal: j = {} } = q;
   const { npc, room } = offer?.target ?? {};
   const where = npc ? ` with ${named('npc', npc)}` : room ? ` in ${named('room', room)}` : '';
@@ -54,7 +54,9 @@ export function beginSaid(q: Obj, v: Value, named: Named, ways: Way[]): Piece[][
       ? [['The player picks “', v(named('text', offer.label), 'offer'), `”${where}.`]]
       : []),
     ...waysSaid(ways),
-    ...(offer || ways.length ? [] : [['Nothing starts it yet.']]),
+    ...(offer || ways.length
+      ? []
+      : [[held ? 'Nothing starts it yet.' : 'What starts it shows once the game has it.']]),
     ...(others ? [['Its words change with ', v(times(others, 'condition'), 'journal', 'active_variants'), '.']] : []), // prettier-ignore
     ...hints(j, v, named, 'active'),
   ];
@@ -64,8 +66,9 @@ export function beginSaid(q: Obj, v: Value, named: Named, ways: Way[]): Piece[][
 function goal(q: Obj, v: Value, named: Named, unread: boolean): Piece[] {
   const { evidence, policy, item_acquired: item } = q.objective ?? {};
   const at = (text: string) => v(text, 'objective');
+  if (q.exchange) return ['When ', v('its swap of items', 'exchange'), ' can be made.']; // the engine asks for nothing else
   if (evidence === 'patrol')
-    return ['When ', at('a patrol'), ...(q.patrol ? [' led by ', v(named('npc', q.patrol.npc), 'patrol')] : []), ' is over.']; // prettier-ignore
+    return ['When ', at('a patrol'), ...(q.patrol ? [' led by ', v(named('npc', q.patrol.npc), 'patrol')] : []), ' is completed.']; // prettier-ignore
   if (evidence === 'expedition')
     return ['When ', at('an expedition'), ' is ', q.expedition ? v('walked to its end', 'expedition') : 'walked to its end', '.']; // prettier-ignore
   if (item !== undefined) return ['When ', at(`the player gets ${named('item', item)}`), ' after it starts.']; // prettier-ignore
@@ -74,10 +77,23 @@ function goal(q: Obj, v: Value, named: Named, unread: boolean): Piece[] {
     ? ['Its goal is written in the quest it extends.']
     : ['The goal is ', at('not set yet'), '.'];
 }
+/** What its goal does not use: a condition beside a swap, or the walk of another kind of goal, which the compiler refuses. */
+function unused(q: Obj, v: Value, named: Named): Piece[][] {
+  const { evidence, policy } = q.objective ?? {};
+  const spare = [['patrol', 'a patrol'], ['expedition', 'an expedition']].filter(([k]) => q[k!] && k !== evidence); // prettier-ignore
+  return [
+    ...(q.exchange && policy ? [['It does not wait until ', v(named('condition', policy), 'objective'), ': a swap sets its own goal.']] : []), // prettier-ignore
+    ...spare.map(([k, words]) => [
+      'It also has ',
+      v(words!, k!),
+      ', which this goal does not use.',
+    ]),
+  ];
+}
 /** Its goal, and what the journal has beside its words once it is met. */
 export const goalSaid = (q: Obj, v: Value, named: Named, unread: boolean): Piece[][] => [
   goal(q, v, named, unread),
-  ...(q.exchange ? [['It is ', v('a swap of items', 'exchange'), '.']] : []),
+  ...unused(q, v, named),
   ...hints(q.journal ?? {}, v, named, 'objectives_met'),
 ];
 
@@ -89,5 +105,5 @@ export const endSaid = (ways: Way[], own?: Piece[]): Piece[][] => [
 /** When time runs out. */
 export const lateSaid = (limit: Obj | undefined, v: Value, dur: (n: number) => string): Piece[] =>
   limit?.after === undefined
-    ? [v('Time runs out', 'deadline'), '.']
+    ? ['Time runs out at ', v('a set time', 'deadline'), '.']
     : ['Time runs out ', v(dur(limit.after), 'deadline'), ' after it starts.'];

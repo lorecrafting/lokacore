@@ -222,6 +222,24 @@ test('a press leaves nothing else open', async () => {
   assert.ok(![...opened].some((k) => k.startsWith('tray ')), [...opened].join());
 });
 
+// Breaks: the answer pressed among all of them lost from sight as those above it shut.
+test('an answer pressed with every answer shown stays in sight', async () => {
+  Object.assign(globalThis, { getComputedStyle: () => ({ overflowY: 'auto' }) });
+  const over = { scrollTop: 0, getBoundingClientRect: () => ({ top: 100 }) };
+  const part = { parentElement: over, getBoundingClientRect: () => ({ top: 340 }) };
+  const { arrive, ask } = await import('./build/arrive.ts');
+  ask(''); // what an earlier case's press left due
+  const { spot } = await import('./build/conversation.tsx');
+  const p = await page();
+  await p.press('Ask the news');
+  arrive(spot(FILE, 'news'))(part);
+  assert.equal(over.scrollTop, 0, 'pressed alone, nothing moves');
+  await p.press('Show every answer');
+  await p.press('Ask the news');
+  arrive(spot(FILE, 'news'))(part);
+  assert.equal(over.scrollTop, 240);
+});
+
 // Breaks: a line that extends another drawn as if its own file held all of it, its parent's words as empty boxes.
 test('a line that extends another shows the fields it writes', async () => {
   const whole = structuredClone(talk);
