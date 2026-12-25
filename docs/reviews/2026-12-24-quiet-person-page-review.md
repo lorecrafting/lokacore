@@ -42,3 +42,19 @@ By reading only: what the old page offered (remove placement, add a rule, `Field
 Not checked: the whole suites (CI's); a real phone; a screen reader; Safari and Firefox.
 
 Verdict: **CHANGES REQUIRED**, for B1 and S1 to S4.
+
+## Re-check at `d591f2286`
+
+Read: the fix commit only. CI: no run yet, the push was still going.
+
+- **B1 still open in one shape (blocker, one line)** `mobile/app/author/build/itempage.tsx:59`: `all[any[A, B], C]` says "one of 3 things is true", though C must always hold; `all[any[A], C]` says "one of 2 things is true". `lines` gives a plain `all` at the root no line of its own (`kernel/ts/play/say.ts:110`), so an `any` that comes first in it looks like the root. Build's own `joined` (`say.ts:143`) writes this shape when an "and" is added to an `any`. No shipped public cartridge has it. Fix: `list.some((l) => !l.pieces || l.depth !== +any)`. Tried here: this shape then reads "a longer condition holds", `all[any[A, B]]` still "one of 2 things is true", and the tests pass. Add both as cases; the first fails without the fix. The other shapes tried, the shipped warden's and every negated one of the first review among them, are right.
+- **S1 closed.** At rest the sentence is plain text with nothing held on one line. By the code and its test, not seen again in a browser.
+- **S2 closed.** The three sentences are true. "They have no hit points, so nobody can fight them" agrees with the engine: `attackRefused` refuses such a person as `cannot_be_hurt`, and a hostile one without hit points never engages (`docs/system/mechanics.md`, combat). Correction to the first review: an `attack` without `hp` does not compile (`lib/loka/content/combat.ex:161`), so this sentence is only seen on a file the compiler refuses. "cannot be attacked" opens its own yes or no, with and without hit points.
+- **S3, S4 closed.** N1, N2 and N3 fixed; N4 closed by the unit test.
+- **N5 stays a nit, declined.** `AGENTS.md`, `docs/WORKFLOW.md` and `docs/PM.md` do not ask for it; `.claude/agents/developer.md:34` and `:38` do. It does not hold the merge.
+
+Ran: the person, parts, here, item, dialogue and add tests, 72 pass. Seven breaks planted one at a time and undone, all caught: `reach` without the spawned case; the cases of an hour not read; `unattackable` ignored; values joined at rest; the `not` ignored; groups counted as things; the page behind scrolled too.
+
+Not checked: a browser; the whole suites.
+
+Verdict: **CHANGES REQUIRED**, for B1's one line.
