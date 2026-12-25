@@ -74,3 +74,29 @@ Evidence: `cutscene`, `cutscene_pages`, `generic`, `scene`, `project`, `add`, `q
 Not checked: a browser (these fixes change no layout), a real phone, the whole suites.
 
 Verdict: **CHANGES REQUIRED**.
+
+## Re-check at `77f6fbdb8eb7d6af1b31aaad205137a59f2c557f`
+
+The one fix commit, and what it touches. CI there: green.
+
+| Finding | Disposition |
+|---|---|
+| R1 | Fixed: the page narrows a copy, and `moment` drops only the other kinds' keys. Every modal kind and a bed, inherited whole or in part, is said right, and what is written from the merged copy is whole. |
+| R2 | Fixed: a draft under any text key standing in the steps holds the pages open. |
+| R3 | Fixed: an aim at `steps` itself opens Advanced. |
+| N3 | Fixed in the "plays when" sentence for every half-made moment tried; its ending is N5. |
+| N4 | Fixed: the four mistakes are caught. `kindless` always true stays green and is accepted: it differs only for a file whose `control` disagrees with its `on`, which the schema refuses. |
+
+A dream's child is offered no fourth page and no look; planting the old check is caught.
+
+New findings, none of which holds the merge:
+
+- **N5 (nit)** `mobile/app/author/build/cutsaid.ts:13-14`: `follows` does not ask `told`. A pattern with `on_end: {story_point: "bell"}`, its outcome left to its children, reads `Then bell reaches undefined.`
+- **N6 (nit)** `mobile/app/author/build/trigger.tsx:110-114`: a child's own kind does not take the place of its parent's, as the comment says: the compiler merges both and cannot delete an inherited key. A child with `on: {start: true}` over a pattern with `on: {story_point, outcome}` is said to play at the start, and the compiler refuses it (`` `on` is not valid here ``). The kinds were offered to such a child before this commit, and Checks shows the refusal.
+- **N7 (nit, test only)** `mobile/app/author/build/trigger.tsx:104-109`: three mistakes in `told` stay green: a quest left out of `ends`, and a bed asked for its room only, or for its detail only.
+
+Evidence: the `cutscene`, `cutscene_pages`, `generic`, `scene`, `project`, `add` and `quest` tests: 911 pass. A throwaway test drew each shape of `on` above and read what a press writes. N6 was compiled with the real compiler on a copy of `scene_sampler`; a child that only extends a pattern compiles. 19 mistakes planted one at a time: 14 caught; the five green are `kindless`, the three of N7, and `moment` dropping `room` and `detail`, which changed nothing found on the page or in a write.
+
+Not checked: a browser (no layout changed), a real phone, a screen reader, the whole suites (CI ran them), a child of a dream the game does not hold yet.
+
+Verdict: **APPROVE WITH NOTES**.
