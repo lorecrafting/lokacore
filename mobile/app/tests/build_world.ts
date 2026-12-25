@@ -159,8 +159,9 @@ const lands = async (press: () => Promise<void>, there: () => boolean, what: str
 };
 const act = (name: string) => sheet(p).getByRole('button', { name, exact: true }).first();
 const line = (n: number) => yard(`dialogues/dialogue_${n}.json`);
-/** Gives the last answer of the line that stands open `part`: its own Add is under the person's. */
+/** Gives the first answer of the line that stands open `part`: its own Add is under the person's. */
 const adds = async (part: string) => {
+  await act('Edit what it does').click();
   await sheet(p).getByRole('button', { name: '＋ Add to it' }).last().click();
   await act(part).click();
 };
@@ -189,7 +190,7 @@ test('a person with a talk of three lines and two conditions is added', CASE, as
     'the answer',
   );
   for (const n of [2, 3]) {
-    await act('the talk ends').click(); // of the answer still to be worded
+    await act(n === 2 ? 'back to the answers' : 'the talk ends').click(); // line 1 has two answers
     await lands(
       () => act('A new line').click(),
       () =>

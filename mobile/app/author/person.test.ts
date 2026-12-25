@@ -434,3 +434,16 @@ test('a sentence at rest is plain words, which wrap', () => {
   assert.equal(words(quiet.sentence(said, true)), 'Called “a long name”.');
   assert.ok(parts(false) === 1 && parts(true) > 1);
 });
+
+// Breaks (loka-mgcff.5): a press on a word of the condition in a value's box shutting the box, so it cannot be changed there.
+test('a condition is changed in the box its value opens', async () => {
+  compiled.disposition = { hostile: {} };
+  source.disposition = { hostile: { op: 'fact_compare', fact: 'fog', equals: true } };
+  await page();
+  opened.clear();
+  await press('Edit who they are');
+  await press('fog is yes');
+  const was = labels().length;
+  await press('and…');
+  assert.ok(labels().includes('and…') && labels().length > was, labels().join());
+});

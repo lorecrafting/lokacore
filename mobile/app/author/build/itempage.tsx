@@ -9,9 +9,9 @@ import { lines, told as inOne } from '../../../../kernel/ts/play/say.ts';
 import type { Named, Piece } from './itemsaid.ts';
 import { known } from './known.ts';
 import * as quiet from './quiet.tsx';
-import { wordKey } from './sentence.tsx';
 import { given } from './given.ts';
-import { names, openOnly } from './sentencepick.tsx';
+import { names } from './sentencepick.tsx';
+import { openTray, trayKey } from './tray.ts';
 import { calendar, hourOf } from './play.tsx';
 
 const WORDS = {
@@ -33,7 +33,7 @@ export const PERSON = {
 export const restKey = (file: string) => `${file} rest`;
 export const addsKey = (file: string) => `${file} adds`;
 /** The value that says where it starts. */
-export const placeKey = (file: string) => wordKey({ file } as At, ['location'], 'said');
+export const placeKey = (file: string) => trayKey({ file } as At, ['location'], 'said');
 
 /** Where it is drawn: in the room, on the game's own page of it, which says its words, or on a sheet, beside either. */
 export type On = 'room' | 'its own' | 'sheet';
@@ -81,7 +81,7 @@ function ownPath(doc: Obj, path: Step[]) {
 const half = (doc: Obj, path: Step[]) => plain(path.reduce<unknown>((v, k) => Object(v)[k], doc));
 /** The sentences, each value the item's own writes a press away from its picker, one open at a time. */
 function saying(f: Form, { file, place, as, say, go }: Page) {
-  const key = (path: Step[]) => wordKey({ file } as At, path, 'said');
+  const key = (path: Step[]) => trayKey({ file } as At, path, 'said');
   const [whole, where] = [key([]), placeKey(file)];
   const named = (kind: string, v: unknown) =>
     kind === 'text' ? (told(f.at, v) ?? '…') : kind === 'condition' ? inWords(v) : nameOf(kind, v);
@@ -93,7 +93,7 @@ function saying(f: Form, { file, place, as, say, go }: Page) {
   const editing = opened.has(whole) || opened.has(where) || !!now;
   const value = (text: string, k: string): quiet.Value => ({
     ...{ text, key: k, open: opened.has(k) },
-    press: () => openOnly(opened.has(k) ? whole : k),
+    press: () => openTray(opened.has(k) ? whole : k),
   });
   const piece = (p: Piece) => {
     if (typeof p === 'string') return p;
@@ -110,7 +110,7 @@ function saying(f: Form, { file, place, as, say, go }: Page) {
   const all = as === PERSON ? [start, ...parts] : [...parts, start]; // a person is first of all somewhere
   const pieces = all.flatMap((s) => (s ? [' ', ...s] : [])).slice(1);
   const any = pieces.some((p) => typeof p !== 'string'); // none: a spawned one, all of it its parent's
-  const turn = any ? () => openOnly(editing ? undefined : whole) : undefined;
+  const turn = any ? () => openTray(editing ? undefined : whole) : undefined;
   const line = quiet.line(as.said, editing, turn, [
     quiet.sentence(pieces, editing),
     now && quiet.picker(deep(f, now, half(f.doc, now) ? 'open' : undefined)),
@@ -123,7 +123,7 @@ export function thingPage(page: Page): ReactNode {
   const spot = on === 'sheet' ? '' : 'page'; // a sheet's copy of a field is not the page's: one takes the cursor
   const f = formOf(file, spot);
   if (!f) return page.all(); // its fields cannot be read: what there is
-  const words = wordKey({ file } as At, ['words'], 'said');
+  const words = trayKey({ file } as At, ['words'], 'said');
   const open = opened.has(words);
   const look = told(f.at, whole.description);
   const own = ['name', 'description'].filter((k) => Object.hasOwn(f.doc, k)); // the rest are its parent's to change
@@ -141,7 +141,7 @@ export function thingPage(page: Page): ReactNode {
         : quiet.line(
             WORDS.words,
             open,
-            own.length ? () => openOnly(open ? undefined : words) : undefined,
+            own.length ? () => openTray(open ? undefined : words) : undefined,
             open ? fields() : look && quiet.words(look),
           )),
     line,

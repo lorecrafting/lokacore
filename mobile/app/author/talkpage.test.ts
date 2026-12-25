@@ -158,9 +158,17 @@ test('an answer is given what it lacks', async () => {
     p.names().includes('Add condition') && !p.names().includes('Only once'),
     p.names().join(),
   );
+  await p.press('Add condition'); // its box stays open under its own list
+  await p.press('the player holds no lit light');
+  const policy = writes.at(-1)!.ops.at(-1);
+  assert.deepEqual(policy, { path: ['choices', 'news', 'policy'], value: { op: 'light_off' } });
   await p.press('＋ Add to it');
   await p.press('Only once');
   assert.deepEqual(writes.at(-1)!.ops, [{ path: ['choices', 'news', 'once'], value: true }]);
+  assert.ok(
+    [...opened].some((k) => k.includes('"once"')),
+    'open over the reload its compile brings',
+  );
 });
 
 // Breaks: a new answer's empty words behind a pencil, its reply behind a press, or where it leads behind a pencil; the words a failed test shows found only
@@ -170,6 +178,7 @@ test('words still to write stand open; a failed test has its reply too', async (
   const made = await page();
   assert.equal(made.boxes().length, 2);
   assert.ok(made.names().includes('the talk ends'), 'where it leads is a press away');
+  assert.ok(!made.names().includes('＋ Add to it'), 'the rest waits for its pencil');
   talk.choices = { answer_1: plain('Ask', '~') };
   assert.equal((await page()).boxes().length, 1, 'its reply, not asked for');
   talk.choices = { answer_1: plain('~', 'Aye.') };

@@ -168,7 +168,7 @@ test('the Room and Person sheets show Name and Description first, written as the
     fields(() => sheets.room.body('hut'), 'rooms/hut.json'),
     ['name', 'description'],
   );
-  opened.add('say npcs/wren.json:["words"] said'); // its pencil pressed
+  opened.add('tray npcs/wren.json:["words"] said'); // its pencil pressed
   assert.deepEqual(
     fields(() => sheets.npc.body('wren'), 'npcs/wren.json'),
     ['name', 'description'],
@@ -197,7 +197,7 @@ test('the Room and Person sheets show Name and Description first, written as the
   assert.deepEqual(posts.at(-1)!.ops, [
     { path: ['description'], value: { prose: 'She hops.\n\nShe sings.' } }, // its paragraphs stand
   ]);
-  opened.add('say npcs/chick.json:["words"] said');
+  opened.add('tray npcs/chick.json:["words"] said');
   assert.deepEqual(
     fields(() => sheets.npc.body('chick'), 'npcs/chick.json'),
     ['name'],
@@ -242,7 +242,7 @@ test('a text key shows its words, written where they stand; new words bring a ne
 test("a text key's words keep their own draft; the box with the cursor stays, and alone has it", async () => {
   const name = (tree: unknown) =>
     nodes(tree).find((n) => n.props?.accessibilityLabel === 'name' && n.props.onBlur)!;
-  opened.add('say npcs/hob.json:["words"] said');
+  opened.add('tray npcs/hob.json:["words"] said');
   const page = () => name(sheets.npc.body('hob'));
   page();
   await settle();

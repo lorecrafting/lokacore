@@ -20,8 +20,8 @@ import { known } from './known.ts';
 import { HEADED, TALK } from './order.ts';
 import * as quiet from './quiet.tsx';
 import { row } from './roomedit.tsx';
-import { wordKey } from './sentence.tsx';
-import { names, openOnly } from './sentencepick.tsx';
+import { names } from './sentencepick.tsx';
+import { openTray, trayKey } from './tray.ts';
 import { act } from './sheet.tsx';
 import { answerSaid, type Way } from './talksaid.ts';
 
@@ -38,7 +38,7 @@ const WORDS = {
   fields: 'Fields',
 };
 type Line = { ref: string; file: string; f: Form };
-const keyOf = (file: string, path: Step[]) => wordKey({ file } as At, path, 'talk');
+const keyOf = (file: string, path: Step[]) => trayKey({ file } as At, path, 'talk');
 const played = (file: string, k: string) => `play ${file} ${k}`;
 const every = (file: string) => `every ${file}`;
 /** Plays answer `k` of the line in `file`, and no other of its answers; none, shuts them. */
@@ -66,30 +66,30 @@ function sentence(
 ) {
   const { file } = l;
   const [whole, at] = [keyOf(file, rest), (p: Step[]) => keyOf(file, [...rest, '', ...p])];
-  const now = [...opened].find((k) => k.startsWith(`say `) && pathIn(k, file, rest));
-  const editing = fresh || opened.has(whole) || !!now;
+  const now = [...opened].find((k) => pathIn(k, file, rest));
+  const editing = opened.has(whole) || !!now;
   const value = (p: Exclude<Piece, string>): quiet.Value => {
     const k = at('path' in p ? p.path : [p.go]);
     return {
       text: p.text,
       key: k,
       open: opened.has(k),
-      press: () => openOnly(opened.has(k) ? whole : k),
+      press: () => openTray(opened.has(k) ? whole : k),
     };
   };
   const pieces = said.flatMap((s) => [
     ' ',
     ...s.map((p) => (typeof p === 'string' ? p : value(p))),
   ]);
-  const line = quiet.line(label, editing, () => openOnly(editing ? undefined : whole), [
-    quiet.sentence(pieces.slice(1), editing),
+  const line = quiet.line(label, editing, () => openTray(editing ? undefined : whole), [
+    quiet.sentence(pieces.slice(1), editing || fresh),
     now && quiet.picker(picker(pathIn(now, file, rest)!)),
   ]);
   return { line, editing };
 }
 /** The path of the value that key `k` stands open for, within `rest` of `file`; none for another's. */
 function pathIn(k: string, file: string, rest: Step[]): Step[] | undefined {
-  const head = `say ${file}:`;
+  const head = `tray ${file}:`;
   if (!k.startsWith(head) || !k.endsWith(' talk')) return undefined;
   const path = JSON.parse(k.slice(head.length, -' talk'.length)) as Step[];
   const own = path.length > rest.length + 1 && path[rest.length] === '';
@@ -107,8 +107,12 @@ function words(
   const now = told(f.at, v);
   const [key, blank] = [keyOf(file, path), now === undefined || now === '~'];
   const open = blank || opened.has(key);
-  const line = quiet.line(label, open, blank ? undefined : () => openOnly(open ? undefined : key), [
-    open ? (deep(f, path) ?? block(f.at, path, TEXT, v, false)) : shown(now!),
+  const line = quiet.line(label, open, blank ? undefined : () => openTray(open ? undefined : key), [
+    open ? (
+      <View style={OUT}>{deep(f, path) ?? block(f.at, path, TEXT, v, false)}</View>
+    ) : (
+      shown(now!)
+    ),
   ]);
   return { line, blank };
 }
@@ -166,10 +170,11 @@ function foot(a: Answer, editing: boolean) {
   const all = Object.keys((l.f.at.defs.DialogueChoice as { properties: Obj }).properties);
   const takes = answers.offered(of, k, all.filter(lacks)).filter((p) => !p.startsWith('then')); // its sentence says where it leads
   const pick = (p: string) => {
-    const open = () => openOnly(keyOf(l.file, [...path, '', p]));
+    const open = () => openTray(keyOf(l.file, [...path, '', p]));
     opened.delete(adds);
-    if (answers.ALWAYS.includes(p)) return open(); // written as it is filled
-    void answers.give(l.f.at, path, c, p)?.then((ok) => ok && open());
+    open(); // before the write: web reloads on it
+    if (answers.ALWAYS.includes(p)) return; // written as it is filled
+    void answers.give(l.f.at, path, c, p)?.then((ok) => ok || openTray());
   };
   const picks = () => (
     <View style={row}>
@@ -262,7 +267,7 @@ export function linePage(ref: string, file: string, opener: boolean): ReactNode 
   const field = ([p]: Step[]) => block(at, [p!], props[p!], doc[p!], doc[p!] !== undefined);
   const add = doc.quest === undefined ? answers.adding : answers.keyed;
   return (
-    <View style={OUT}>
+    <View style={[OUT, { marginBottom: space.lg }]}>
       {answers.turned.has(file) && (
         <Text style={{ ...INSET, ...type.small, color: ink('dim') }}>{answers.WORDS.turned}</Text>
       )}
@@ -275,4 +280,4 @@ export function linePage(ref: string, file: string, opener: boolean): ReactNode 
   );
 }
 const INSET = { paddingHorizontal: space.md } as const; // mutate-skip: layout
-const OUT = { marginHorizontal: -space.md, marginBottom: space.lg } as const; // mutate-skip: layout
+const OUT = { marginHorizontal: -space.md } as const; // mutate-skip: layout
