@@ -273,8 +273,8 @@ export function counted(r: MapRoom) {
   return [...n].map(([kind, many]) => `${many} ${ONE[kind] ?? kind}${many === 1 ? '' : 's'}`);
 }
 
-/** Room `r`'s part of its page: what lives here, and what an author adds here. */
-export function happens(r: MapRoom): ReactNode {
+/** What adds a rule or an action to room `r`. */
+export function addsHere(r: MapRoom) {
   const add = (kind: 'reactions' | 'actions', label: string) =>
     act(
       label,
@@ -282,14 +282,17 @@ export function happens(r: MapRoom): ReactNode {
       undefined,
       `add ${kind}`,
     );
+  return [add('reactions', WORDS.rule), add('actions', WORDS.action)];
+}
+/** Room `r`'s part of its page: what lives here, and `adds`, what an author adds here. */
+export function happens(r: MapRoom, adds = true): ReactNode {
+  const all = lives(r);
+  if (!adds && !all.length) return null;
   return (
     <View key="happens" testID="loka-happens">
       {heading(WORDS.here)}
-      {listed(r.ref, lives(r))}
-      <View style={row}>
-        {add('reactions', WORDS.rule)}
-        {add('actions', WORDS.action)}
-      </View>
+      {listed(r.ref, all)}
+      {adds && <View style={row}>{addsHere(r)}</View>}
     </View>
   );
 }

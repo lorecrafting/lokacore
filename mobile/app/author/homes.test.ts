@@ -283,6 +283,7 @@ test("a person's own page has a line for what restocks them, and lists it", asyn
 test("a room's own page holds what happens there, and says a refusal once", async () => {
   known.rooms = [{ ...hall, file: undefined }] as never; // one its area's one file holds: read here, with no pencil
   const page = () => sheets.room.body('hall');
+  await press(page(), '＋ Add to it');
   assert.ok(labels(page()).includes('Add rule'));
   tell('No such room');
   await settle();
@@ -300,7 +301,8 @@ test("a room's own page holds what happens there, and says a refusal once", asyn
 // Breaks (loka-vssri): who and what starts in another room not said on its page, by key, or as no way to theirs; one that starts
 // elsewhere counted; Add making a person in the room the player is in; what is rare of it standing open.
 test('another room’s page says who starts there, and adds one there', async () => {
-  known.rooms = [{ ...hall, file: undefined }] as never;
+  const yard = { ref: at('room', 'yard'), key: 'yard', title: 'The Yard', area: null, exits: [] };
+  known.rooms = [{ ...hall, file: undefined }, yard] as never;
   const [HEN, FOX, EGGS] = [at('npc', 'hen'), at('npc', 'fox'), at('item', 'eggs')];
   const edges = [
     { from: HEN, to: HALL, path: '.room' },
@@ -312,7 +314,7 @@ test('another room’s page says who starts there, and adds one there', async ()
   known.story!.names![EGGS] = 'some eggs';
   known.here = () => 'yard';
   const page = () => sheets.room.body('hall');
-  assert.ok(words(page()).includes('Old Hen and some eggs start here.'), words(page()));
+  assert.ok(words(page()).includes('Here at the start: Old Hen and some eggs.'), words(page()));
   await press(page(), 'some eggs');
   assert.deepEqual(opens, ['item:eggs']);
   assert.ok(!labels(page()).includes('Move to area'));

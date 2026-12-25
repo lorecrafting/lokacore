@@ -120,6 +120,6 @@ sheets.room = {
   },
   body: (key) => {
     const r = find(key);
-    return r && roomPage(r);
+    return r ? roomPage(r) : null;
   },
 };

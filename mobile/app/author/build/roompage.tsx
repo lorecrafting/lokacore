@@ -8,7 +8,7 @@ import { aboutKey, aboutRows } from './about.tsx'; // a cycle, as all below: rea
 import { formOf } from './first.tsx';
 import { opened, toggle, type At } from './formwrite.ts';
 import { given } from './given.ts';
-import { happens } from './homes.tsx';
+import { addsHere, happens } from './homes.tsx';
 import { inspected } from './inspected.tsx';
 import { told } from './itempage.tsx';
 import { held, known, type Room } from './known.ts';
@@ -25,7 +25,7 @@ const WORDS = {
   here: 'Who starts here',
   npcs: 'Person',
   items: 'Item',
-  starts: (many: boolean) => (many ? ' start here.' : ' starts here.'),
+  start: 'Here at the start: ',
 };
 let last: { ref: string; words: ReactNode } | undefined; // the words last drawn, and whose
 /** Its words, a pencil away from their boxes, which stand open while one is unwritten; undefined while they are read. */
@@ -72,7 +72,7 @@ function starts(r: Room) {
     i ? (i === all.length - 1 ? ' and ' : ', ') : '',
     link(ref),
   ]);
-  const line = quiet.sentence([...said.slice(1), WORDS.starts(all.length > 1)], false);
+  const line = quiet.sentence([WORDS.start, ...said.slice(1), '.'], false);
   return quiet.line(WORDS.here, false, undefined, line);
 }
 export function roomPage(r: Room): ReactNode {
@@ -91,10 +91,10 @@ export function roomPage(r: Room): ReactNode {
       undefined,
       `add ${dir}`,
     );
-  const adds = () => <View style={row}>{[make('npcs'), make('items')]}</View>;
+  const adds = () => <View style={row}>{[make('npcs'), make('items'), ...addsHere(r)]}</View>;
   const foot = quiet.foot(
     fold(`adds ${r.ref}`, adds),
     fold(aboutKey(r), () => aboutRows(r)),
   );
-  return [...head, words, ways(undefined, r.key), starts(r), happens(r), foot];
+  return [...head, words, ways(undefined, r.key), starts(r), happens(r, false), foot];
 }
