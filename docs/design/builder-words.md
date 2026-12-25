@@ -11,37 +11,37 @@ Use the word other editors use, even a technical one; keep the bookish voice for
 
 - Take the standard word first: Undo, Edit, Rename, Delete, Restore, Filter, Preview, Simulate, Checkpoint, Spawn, Inventory.
 - A button is a verb or the name of what it opens. It is not a phrase that needs its context to be understood.
-- A quiet page (`quiet.tsx`, loka-mgcff) says what a thing is in short plain sentences, its numbers in them: _It hits 60% of the time and does 1 to 2
-  damage._ Units a person reads: hours, not game seconds. Where a value opens, and on pages not yet moved over, numbers and switches are labelled rows
-  (_HP_, _Hit chance_, _Duration_).
-- In the sentences of _When, Only if, Then_ it is _the player_, not _you_, and a step is a command: _set_, _start_, _spawn_, _apply_.
-- Not the project's inside words: _cartridge_ is the _world_, _the Book_ is the _game_ or the _page_, a run of play is the
-  _playtest_.
+- A quiet page (`quiet.tsx`, loka-mgcff) says what a thing is in short plain sentences, its numbers in them: *It hits 60% of the time and does 1 to 2
+  damage.* Units a person reads: hours, not game seconds. Where a value opens, and on pages not yet moved over, numbers and switches are labelled rows
+  (*HP*, *Hit chance*, *Duration*).
+- In the sentences of *When, Only if, Then* it is *the player*, not *you*, and a step is a command: *set*, *start*, *spawn*, *apply*.
+- Not the project's inside words: *cartridge* is the *world*, *the Book* is the *game* or the *page*, a run of play is the
+  *playtest*.
 
-| Not                                        | But                            |
-| ------------------------------------------ | ------------------------------ |
-| Back to before                             | Undo step                      |
-| Make it so                                 | Set now                        |
-| See as, See it as; Seeing                  | Preview as; Previewing         |
-| The way through it                         | Walkthrough                    |
-| Change something                           | Edit state                     |
-| Save this point, Start here each time, Pin | Save checkpoint, Set as start  |
-| Later                                      | Advance time                   |
-| Notebook, Index                            | Project                        |
-| Numbers                                    | Balance                        |
-| Hold                                       | Pause updates                  |
-| Run fights                                 | Simulate fights                |
-| Held                                       | Inventory                      |
-| Put back, for discarded words              | Restore                        |
-| Drop the rest                              | Discard the rest               |
-| Retitle; Bind                              | Rename; Link                   |
-| Sheet                                      | Edit                           |
-| Rules that looked                          | Rules checked                  |
-| unreached                                  | unreachable                    |
-| Nothing north yet; There is no way back    | No exit north; One-way exit    |
-| Who comes; Their day; A day here           | Spawns; Schedule; Day forecast |
-| How they take to you; standing             | Attitude; reputation           |
-| What points here; What it touches          | Used by; Dependencies          |
+| Not | But |
+|---|---|
+| Back to before | Undo step |
+| Make it so | Set now |
+| See as, See it as; Seeing | Preview as; Previewing |
+| The way through it | Walkthrough |
+| Change something | Edit state |
+| Save this point, Start here each time, Pin | Save checkpoint, Set as start |
+| Later | Advance time |
+| Notebook, Index | Project |
+| Numbers | Balance |
+| Hold | Pause updates |
+| Run fights | Simulate fights |
+| Held | Inventory |
+| Put back, for discarded words | Restore |
+| Drop the rest | Discard the rest |
+| Retitle; Bind | Rename; Link |
+| Sheet | Edit |
+| Rules that looked | Rules checked |
+| unreached | unreachable |
+| Nothing north yet; There is no way back | No exit north; One-way exit |
+| Who comes; Their day; A day here | Spawns; Schedule; Day forecast |
+| How they take to you; standing | Attitude; reputation |
+| What points here; What it touches | Used by; Dependencies |
 
 ## Terms
 
@@ -74,7 +74,7 @@ approves the book-ui.md Checks text.
   (`shop › offers › 1 › items › 2`). `<key>` is the text that field holds, in backticks, when it
   holds text (`` `iron_nail` ``). Each part is left out when there is none.
 - `<words>` are the compiler's words without the schema-path sentence (`The full shape is in
-schemas/…`), the `prologue@0.0.1:` qualifier or a `.json` suffix. `Add it to text.json` therefore
+  schemas/…`), the `prologue@0.0.1:` qualifier or a `.json` suffix. `Add it to text.json` therefore
   reads `Add it to text`; the designer may prefer other wording.
 - `strip.tsx` `lastGood`: `'Playing the last good build'`, beside Checks while a refusal (not a
   warning) stands.
@@ -101,18 +101,18 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   `topic`, `attribute`, `pool`, `text`. Never `npc`, `reaction`, `population`, `barrier`, `replenish` or `resource` to the author. `Search names, words and commands`, `Clear`,
   `Nothing found.`, `Recently opened`, `Recent changes`, `Show N more`, `In no area`, `About <area>`; the commands' `… the selected room`. Rule: [Book UI, Project](../system/book-ui.md#author-mode-dev-only).
 - `cutscene.tsx`, `cutpages.tsx`, `trigger.tsx`, `itemcaptions.ts` `SCENE` (loka-hcnlh.184.12): `Plays when`; its kinds `A new game starts`, `They enter a room`, `They enter an
-area`, `A story point is reached`, `A quest ends`, `They do an action`, `They sleep in a paid bed`; `Page N`, `Add a page`, `Add a page after`, `Join with the next`,
+  area`, `A story point is reached`, `A quest ends`, `They do an action`, `They sleep in a paid bed`; `Page N`, `Add a page`, `Add a page after`, `Join with the next`,
   `An empty line starts a new page.`, `Preview`, `Stop preview`, `Then`, `Look`, `Facts it sets`, `Story point it reaches`, `Ending`. Never `modal`, `trigger`, `narrate`, `await_ack`
   or `on_end` to the author, but under `Advanced`. A sheet's head names its kind as Project does. Rule: [Book UI, a cutscene's own sheet](../system/book-ui.md#author-mode-dev-only).
 - `abilitycaptions.ts`, `ability.tsx`, `rules.tsx` (loka-hcnlh.184.13): an action's, a spell's, a skill's and a status's fields. `Kind of action`: `On a thing in a
-room`, `With an item`, `A spell, by its word`; `Spoken word`, `Fact that says it is learned`, `Cost`, `Test`, `What happens` (`When it works`, `When the test fails`),
+  room`, `With an item`, `A spell, by its word`; `Spoken word`, `Fact that says it is learned`, `Cost`, `Test`, `What happens` (`When it works`, `When the test fails`),
   `Then`, `What the player reads`, `Makes something`. A skill's `Can be learned if`, `Works only if`, `Level 2: after 5 uses`, `Name of each level`. A status's `Lasts` (`A
-time`, `Until cured`), `Takes effect every`, `Pool it changes`, `Changes attributes`, `Actions it stops`, `Senses`, `Hides them`, `Messages`. The links `Learned from`,
+  time`, `Until cured`), `Takes effect every`, `Pool it changes`, `Changes attributes`, `Actions it stops`, `Senses`, `Hides them`, `Messages`. The links `Learned from`,
   `Given by`, `Cured by`; the presses `Learn it in the playtest`, `Apply to player`. `New spell` takes `the word that casts it`. Never `outcomes`, `narration`,
   `policy`, `tick_every`, `modifies` or `perception` to the author. Rule: [Book UI, a spell's, a skill's and a status's page](../system/book-ui.md#author-mode-dev-only).
 - `itemcaptions.ts`, `item.tsx`, `parts.ts` (loka-hcnlh.184.11): an item's parts, `Equipment`, `Weapon`, `Food`, `Light`, `Holds liquid`, `Container`, `Readable`,
   `Bandage`, `Taking and giving`, `Sounds and smells`, `Other text`, `Weight and tags`, and their fields (`Worn on`, `Bonuses while worn`, `Most items`, `Lid`, `Statuses it
-gives`, `Cannot be given away`). A list's own `Add status`, `Add bonus`, `Add immunity`. Never `slot`, `edible`, `vessel`, `fuel`, `affects`,
+  gives`, `Cannot be given away`). A list's own `Add status`, `Add bonus`, `Add immunity`. Never `slot`, `edible`, `vessel`, `fuel`, `affects`,
   `applies` or `barrier` to the author. Rule: [Book UI, an item's parts](../system/book-ui.md#author-mode-dev-only).
 - `behind.tsx`, `here.tsx` (loka-mgcff.4): `Behind this page: 2 rules, 1 detail, 1 other description, 3 not shown now` (`nothing yet`); the pencils `Edit who is here`,
   `Edit the items here`; `Words in the room` (a line that is not on the page now), `Add a line for this room`. Never `ghost`, `variant` or `room line`. Rule: [Book UI, the quiet page](../system/book-ui.md#author-mode-dev-only).
@@ -124,15 +124,15 @@ gives`, `Cannot be given away`). A list's own `Add status`, `Add bonus`, `Add im
   Rule: [Book UI, an item reads as what it is](../system/book-ui.md#author-mode-dev-only).
 - `captions.ts` `PERSON`, `person.tsx`, `schedule.tsx`, `parts.ts` (loka-hcnlh.184.14): a person's parts and fields. `Schedule`: `From 6: <room>`, `Goes to`,
   `Walks to`, `It depends`, `Otherwise`, `A room, with more`, `Add case`, `Words as they leave`. `Combat`: `Hit points` (`Lowest`, `Highest`, `Starts at`, `Regains
-each hour`), `Attack` (`Hit chance (%)`, `Least damage`, `Most damage`, `Attacks per round`, `Damage type`, `Critical hits`), `Resistances`, `Immunities`,
+  each hour`), `Attack` (`Hit chance (%)`, `Least damage`, `Most damage`, `Attacks per round`, `Damage type`, `Critical hits`), `Resistances`, `Immunities`,
   `Drops`. `Attitude`: `Hostile if`, `Friendly if`, `Words as they attack`, `Attacks when they walk in`, `Words while hostile`, `Arrests instead of attacking`. `Shop`: `Currency`, `Sells and
-buys`, `The player pays`, `The player gets`, `Discount`. `Coin and pools`, `Which services`, `Spawns in <room>`. Never `disposition`, `offers`,
+  buys`, `The player pays`, `The player gets`, `Discount`. `Coin and pools`, `Which services`, `Spawns in <room>`. Never `disposition`, `offers`,
   `daily_schedule` or `cases` to the author. Rule: [Book UI, a person's parts](../system/book-ui.md#author-mode-dev-only).
 - `quest.tsx`, `questwalk.tsx`, `questjournal.tsx`, `order.ts` `QUEST`, `rules.tsx` (loka-hcnlh.184.9): a quest's page: `Walkthrough`, `Start`, `While it runs`,
   `Goal`, `Endings`, `Failure`, `Journal`, `What follows`, `… · the playtest is here`; `In the playtest: not started` (`running`, `the goal is met`,
   `ended`, `failed`, `given up`); `Offered by`, `Words the player presses`, `Who or what offers it` (`A person`, `A thing in a room`); a goal's
   `Something is true`, `Gets an item after it starts`, `A patrol`, `An expedition`; `Time limit`, `Runs out after`, `Ends as`; `New ending`, `Add ending`, `New way to
-fail`, `Add way to fail`; the journal's `While it runs`, `Once the goal is met`, `Once it ends`, `Once it fails`, `Once it is given up`, `Hints …`,
+  fail`, `Add way to fail`; the journal's `While it runs`, `Once the goal is met`, `Once it ends`, `Once it fails`, `Once it is given up`, `Hints …`,
   `Other words while it runs`, `Words for “<ending>”`. Elsewhere `Quests offered`, `Quest: <name>`. Never `objective`, `outcome`, `resolve` or
   `active` to the author. Rule: [Book UI, a quest's own page](../system/book-ui.md#author-mode-dev-only).
 - `homes.tsx`, `about.tsx`, `area.tsx` (loka-hcnlh.184.7): `Rules and actions here`, `Add rule`, `Add action`, `All N`, `Show fewer`;
@@ -153,7 +153,7 @@ fail`, `Add way to fail`; the journal's `While it runs`, `Once the goal is met`,
   [Book UI, Build: the generic sheet](../system/book-ui.md#author-mode-dev-only).
 - `form.tsx` `item` (loka-hcnlh.158, audit F4.8): `` `Add ${one}` ``, was `Add item`; `<one>` is
   the list's field made singular (`order.ts` `singular`: `steps` → `Add step`, `offers` → `Add
-offer`, `allies` → `Add ally`). A list item's head is its tag, name, title or named definition
+  offer`, `allies` → `Add ally`). A list item's head is its tag, name, title or named definition
   (`narrate`, `wait`, an offer's item key), was its index. Rule: [Book UI, Build: the Rules
   block](../system/book-ui.md#author-mode-dev-only).
 - `form.tsx` `shop` (loka-hcnlh.127): `'needs an item this person holds and one resource that never recovers'`,
@@ -187,7 +187,7 @@ offer`, `allies` → `Add ally`). A list item's head is its tag, name, title or 
   nothing shows at none waiting.
 - `play.tsx`, `cheats.tsx`, `reading.tsx` (loka-hcnlh.184.8): the play line `Playtest · day N, H:00`; `Advance an hour`, `Until <part>`, `Advance`,
   `Undo step`; the sections `Checkpoints` (`Play from <name>`, `Set as start`), `Edit state` (`Go to room`, `Set a fact`, `Give the player an
-item`, `Apply a status`, `Set level`), `Game state`, `Last step`. The Project panel's `Tools` tab is gone; `Balance` and `Worlds` are on its `World`
+  item`, `Apply a status`, `Set level`), `Game state`, `Last step`. The Project panel's `Tools` tab is gone; `Balance` and `Worlds` are on its `World`
   tab. Rule: [Book UI, Playtest](../system/book-ui.md#author-mode-dev-only).
 - `whynot.tsx`, `seeas.tsx` (loka-hcnlh.184.8, .184.23): `Would it happen now?`; `yes`, `no`, `depends on who it is about`; `Now: …`; `Set now`,
   `Advance to H:00`, `Go there`, `What sets it`, `Open`; `N people not here now: …`; `too dark to see`, `here, but not seen`. Rule: [Book UI, Why not](../system/book-ui.md#author-mode-dev-only).
@@ -202,12 +202,12 @@ item`, `Apply a status`, `Set level`), `Game state`, `Last step`. The Project pa
     file is `<key> (<kind>)`.
   - `generic.tsx`, `thing.tsx` sheet titles and the Person/Item summary (`Room · <name>`): the name.
   - `recent.tsx`: a row is `HH:MM · <name>: <what>`; `<what>` is `<fields> changed` (`name, exits
-changed`), `new`, `deleted`, `moved`, `undone`, `changed outside` or `changed`.
+    changed`), `new`, `deleted`, `moved`, `undone`, `changed outside` or `changed`.
     `you ·` and `from <file>` are gone. `notUndone`: `<name> changed since; not undone.`
   - `rules.tsx` `in`: an item's location picks `In a room`, `Carried by a person`, `Inside an
-item`, `Copy source only` (were `room`, `npc`, `item`, `template`).
+    item`, `Copy source only` (were `room`, `npc`, `item`, `template`).
   - `say_words.ts` (loka-hcnlh.184.5): every condition, event and step as a sentence, with the picker's groups; the words
-    for a closed list's values too (`sound`: _hear_). A definition with no name reads as its key with spaces.
+    for a closed list's values too (`sound`: *hear*). A definition with no name reads as its key with spaces.
   - `strip.tsx` keep-my-place (audit F12.3): `Discard the rest` drops the
     refused step and every step after it; the notice's step reads `go to <room>`, `talk to <name>`,
     else the action's words and its targets' names (`take Old Bram`).
@@ -218,11 +218,11 @@ item`, `Copy source only` (were `room`, `npc`, `item`, `template`).
 - A conversation (loka-hcnlh.184.6; `order.ts` `TALK`, `conversation.tsx`, `choices.tsx`), written as a script: `They say`,
   `Answer N` (under `Fields`), `Reply`, `Goes to`, `On a failed test, goes to`, `A new line`, `Back to the answers`, `The end`,
   `Another conversation…`, `Show that line`, `Add answer`, `Remove answer`; `The first that fits is
-used.`, `after “…”`, `opens on the word “…”`, `always opens first`, `nothing opens it`, `unwritten line`. `Ending` is an
+  used.`, `after “…”`, `opens on the word “…”`, `always opens first`, `nothing opens it`, `unwritten line`. `Ending` is an
   answer's key in a quest's conversation. `talkpage.tsx`, `talksaid.ts` (loka-mgcff.5): the pencils `Edit what they say`, `Edit the answer`, `Edit the reply`, `Edit the reply to a failed test`, `Edit what it does`, `Edit when it opens`; `Show every answer`, `One answer at a time`, `If failed:`;
   the sentences, `Offered only if <…>.`, `It can be picked once.`, `It dims once picked.`, `It hides until the next talk.`, `It tests <…> against <…>.`, `The player pays <…>.`, `They pay the player <…>.`, `The player gives <…>.`, `The player gets <…>.`, `It starts <quest>.`, `What happens: <…>.`, `If passed, <…>.`, `If failed, <…>.`, `It cannot be picked again.`,
   `It reaches <…>.`, `It leads to “<…>”.`, `Then back to the answers.`, `Then the talk ends.`, `It opens when the player talks to them, <whenever they like, only if …>.`, `It settles <quest>.`, `It is a riddle.` In `＋ Add to it`: `Starts a quest`, `Test`, `Only once`, `Dim once picked`, `Hidden until
-the next talk`, `Other replies`, `They give an item`, `The player gives an item`, `They pay the player`, `The player pays`,
+  the next talk`, `Other replies`, `They give an item`, `The player gives an item`, `They pay the player`, `The player pays`,
   `Open between`, `Reaches a story point`, `They follow the player`, `Patrol`, `Swaps quest items`. Never `choice`, `prompt`,
   `narration` or `then` to the author.
 - `refs.ts` `ROOT` (loka-hcnlh.184.26): `World settings` (`cartridge.json`), `Facts`, `Pools`, `Attributes`, `Text`.
@@ -237,7 +237,7 @@ the next talk`, `Other replies`, `They give an item`, `The player gives an item`
   `Room they wake in`, `Free while their corpse is in`, `Status that mending cures`). A time says its unit. An answer that leads someone: `Who`, `For quest`, `What it does`. Never
   `cartridge`, `real_elapsed`, `derived`, `levelling`, `units_per_hour` or `bell_cue` to the author. Rule: [Book UI, World settings](../system/book-ui.md#author-mode-dev-only).
 - `thingcaptions.ts`, `abilitycaptions.ts` `choice`, `rules.tsx` (loka-hcnlh.184.20): a plain name for every field left: an exit's (`Leads to`, `Who can go through`, `Item needed to
-climb`), a thing in a room's (`Can be read`, `Things are gathered here`), a person's, an answer's, a door's, a service's, a restock's, a fact's (`Whose it is`, `Kind of value`), a
+  climb`), a thing in a room's (`Can be read`, `Things are gathered here`), a person's, an answer's, a door's, a service's, a restock's, a fact's (`Whose it is`, `Kind of value`), a
   topic's, an emote's and a behaviour's; and each fixed choice in words (`added`, `only these`, `each player`, `yes`). Game time is always `(game seconds)`. `captions.test.ts` walks
   the schemas and fails for a field with no name, so an engine change that adds one names it here. A behaviour's rules read `When`, `Only if`,
   `Then`; the parts nested in them keep the file's words. A conversation's `entry` is `How it opens`; a fact's owner is `each player` or `the whole world`, the two the engine loads. Rule: [Book UI, the generic sheet](../system/book-ui.md#author-mode-dev-only).
