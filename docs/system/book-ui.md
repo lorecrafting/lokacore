@@ -349,14 +349,14 @@ otherwise; an authored line keeps its own text, except an `emote.performed` line
   own buy and sale on the buy and sell pages when the line is the generic `commerce.bought` or
   `commerce.sold`, and the player's own take and put on an open
   container's item or Inside page (a corpse included). Any other line whose receipt routes to the open page is
-in place; every other line is log. A shop's own written bought or sold line replaces the generic
+  in place; every other line is log. A shop's own written bought or sold line replaces the generic
   one and is in place on the shop page (PM ruling on loka-hcnlh.116, loka-hcnlh.124). The page's own redraw (purse, list, contents) is the
   feedback. Another person's action is never quiet.
 - A page never draws the room log, so no line shows twice on one page.
 - Every log line reads as novel prose (owner, 2026-10-30, Beads `loka-r9mr`): no colon label
   (`Name: ...`) anywhere in the log. A found person reads `Nell is here.` or `Nell was last seen
-  at the Landing, 2m ago.`; an appositive name closes with a comma before its verb (`Bess, the
-  alewife, is here.`); a refusal with no sentence of its own reads `You can't do that—locked.`, and so does an
+at the Landing, 2m ago.`; an appositive name closes with a comma before its verb (`Bess, the
+alewife, is here.`); a refusal with no sentence of its own reads `You can't do that—locked.`, and so does an
   [unavailable card](#unavailable-actions)'s sentence
   Dialogue: speaker, speech verb, the
   listener when there is one, a comma, then the spoken line in double quotes. To the player:
@@ -374,9 +374,9 @@ in place; every other line is log. A shop's own written bought or sold line repl
   second-person sentence in the present tense (PM, 2026-10-30), drawn in the one narrated style ([LogLines](../BOOK-UI-COMPONENTS.md#component-catalogue)'s
   doc comment), never `Label: value`. The kinds: a refusal (`You can't do that—locked.`); a
   changed journal (`You make a note in your journal.`); a skill the reply taught (`You learn
-  Cooking.`) or raised (`Your Cooking improves.`), in place on the teacher's page; a restored cue
+Cooking.`) or raised (`Your Cooking improves.`), in place on the teacher's page; a restored cue
   (`You remember what you heard earlier.` before the cue); a failed Start over (`Start over
-  fails.` then the reason). A new kind joins this list. The lint `mobile-book-log-prose` refuses a
+fails.` then the reason). A new kind joins this list. The lint `mobile-book-log-prose` refuses a
   colon label in a log line builder.
 - A **page's own note and caption** takes the same rule as a log line, and its surface decides the words
   (owner, 2026-11-19, Beads `loka-bptw`): never `Label: value`. A bare value stands where the surface
@@ -384,18 +384,18 @@ in place; every other line is log. A shop's own written bought or sold line repl
   is); otherwise it reads as a short sentence (`Time left: 3 days` becomes `3 days left`; `Fare: 4p`
   becomes `It costs 4p to cross.`). A quest's hint is the authored hint text alone, set as a note under
   its quest; a patrol's next waypoint reads `Then <room>.` A colon between two joined values is not a label (`Recover belongings
-  from Mill, the millstone`) and is unaffected. The lint `mobile-book-log-prose` covers the page
+from Mill, the millstone`) and is unaffected. The lint `mobile-book-log-prose` covers the page
   builders (`labels.ts`, `model.ts`, `notices.tsx`, `offers.ts`) too.
 - A vessel's liquid amount reads in words, never a count or unit label (owner, 2026-10-30, Beads
   `loka-ikat`), from quantity against capacity: `Empty.`; a third or less `Nearly empty, a little
-  water left.`; between `Half full of water.`; two thirds or more `Nearly full of water.`; exact
+water left.`; between `Half full of water.`; two thirds or more `Nearly full of water.`; exact
   capacity `Full of water.` Only exact 0 reads empty and only exact capacity reads full. A light's
   fuel takes the same bands with the noun `fuel` and its state after a comma: `Nearly full of fuel,
-  lit.`, `Empty, unlit.` (owner, 2026-10-30, Beads `loka-nkcr`). One helper words both
+lit.`, `Empty, unlit.` (owner, 2026-10-30, Beads `loka-nkcr`). One helper words both
   (`amountWords`, `mobile/app/book/pick.ts`) on the item page; a liquid also on a twin row's note. A
   Fill, Pour or Drink log line is its sentence, then the level it left in the vessel it binds (Pour:
   the receiver) as a second sentence from the same helper: `You drink. The waterskin is half full
-  of water.` The level comes from the line's own bindings (`remaining`, `capacity`, loka-tc2e), so
+of water.` The level comes from the line's own bindings (`remaining`, `capacity`, loka-tc2e), so
   an older line keeps its level; the vessel is named definite (`the waterskin`); a line binding no
   vessel the view names keeps its sentence alone.
 - Compaction: a quiet line merges into the room log's last line when both have the same key, the
@@ -634,7 +634,6 @@ including Take aliases and Contents, and becomes Take when shedding held load ma
 draws no filler line ("Nothing to do here.", "<Name> has nothing to say just now."): title,
 description, then Leave (owner pick mvlyb5x2m9i3, 2026-10-23).
 
-
 Successful ordinary Take/Drop are the specific exceptions to item-page retention; corpse-content
 Take follows the corpse-detail rule above. Other same-room item actions
 retain the page and route their results to that item's local chronological history while the
@@ -646,6 +645,7 @@ Each button captures its projection freshness and follows the normal GameSession
 and confirmed receipt routing. There is no separate storage session or recipient selector.
 
 **Pick a second thing.** An action that needs a second object never draws one card per pair; its page draws one option that opens a list of the GameView's pairs, and a pick sends one (owner 2026-10-23, quoted: "you click that option and it opens a list and you pick an item and then the item detail closes with an echo the log"). There are four such options drawn, each a `LABEL` word ending in an ellipsis:
+
 - **Use an item…** on a target's page (an item, a person, a notice or a fixture with a page): one row per carried tool the GameView lists in a use pair (G4) on this target, target_ids [target, tool], labelled with the tool's projected name.
 - **Use on…** on a held tool's page: one row per target the GameView lists in a use pair with this tool, labelled with the target's projected name.
 - **Cast a spell…** on a target's page: one row per aimed spell the GameView offers on it, labelled with the spell's word (`lux`). The cast-with-target command is engine row loka-x6t.109; until it lands no target lists one.
@@ -767,10 +767,10 @@ A cartridge's ending is its last scene, then its last declared chapter's title p
 
 A treatment is a named, designed whole the Book draws over a host: a cartridge selects one by name and sets only its bounded parameters, never a colour, a layer, a timing or a combination of parts ([owner decision](../decisions/owner-decision-authoring-editor-plan-2026-11-04.md#book-treatments); [rulings](../design/book-treatments-rulings.md)). Each is designed once, here, for contrast in every palette, reduced motion, Flashes off and a screen reader; its parts are the Book's kit. Its layer takes the top slot of the [under-ink chooser](../BOOK-UI-COMPONENTS.md#design-tokens), so no fatal hold, vignette or glow shows with it, and two treatments never show at once. A new treatment, or a parameter on one, is a designer ruling with its contrast numbers, never a cartridge's.
 
-| Treatment | Hosts | Parameters | Spec |
-|---|---|---|---|
-| `spirit` | revival, implicitly (not selectable on a scene: its kit needs revival's lines and seconds) | none (`lines` and `seconds` are revival's data) | [Spirit state](#effects-sound-and-haptics) |
-| `reverie` | a modal scene's optional `treatment` | none | below |
+| Treatment | Hosts                                                                                      | Parameters                                      | Spec                                       |
+| --------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------- | ------------------------------------------ |
+| `spirit`  | revival, implicitly (not selectable on a scene: its kit needs revival's lines and seconds) | none (`lines` and `seconds` are revival's data) | [Spirit state](#effects-sound-and-haptics) |
+| `reverie` | a modal scene's optional `treatment`                                                       | none                                            | below                                      |
 
 **Reverie.** A scene told as a bright dream (owner 2026-11-04, paraphrased: bright and luminous, only Continue, lines at their own pace, silence). **Look.** A held under-ink layer inside the page column, set with the turn onto the scene's first line and gone with the turn off its last, in every mode: ivory by day and dawn, pale gold at dusk and night; every text role keeps 4.5:1 (its look and timing are in the [catalogue](../BOOK-UI-COMPONENTS.md#design-tokens)). Still: no breathing, no glow. Storm draws no light on it. The night sky stays as the hour draws it. **What shows.** Only the scene's current line, in the ink as plain prose, and Continue. The running head, the status row and the whole footer (catching up included) are not drawn. **Pacing.** Every line turns the page, as in any scene. The line starts a moment after the page lands and rises slowly from the paper to full ink; Continue's place is kept from the start and settles in once the line is full, until then not drawn, not pressable and not focusable. A tap anywhere on the page before then completes the line and shows Continue at once and sends nothing; only Continue advances, and the Book never advances by itself. Reduced motion and Flashes off: the same, since a slow opacity rise is neither motion nor a flash. Backgrounded, the arrival pauses; a reopen lands on the current line and it arrives again. **Screen reader.** The line and Continue show at once; the page's title focus lands on the line and reads it once; Continue's name is its label. **Continue.** The engine's offered button and its label, drawn as the scene's [ContinueButton](../BOOK-UI-COMPONENTS.md#component-catalogue), solid; the press keeps its selection haptic. **Sound.** Silence: on the turn into the reverie the room's bed, weather and any music fade out over the bed cross-fade; nothing plays inside it, its page turns and Continue included; the next page's bed opens over the bed cross-fade after the turn out. **Ends.** A fault shows the scene plain with the footer's fault, as the spirit state does; the scene's own precedence is unchanged.
 
@@ -963,7 +963,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   F11.3): the name of the thing its file defines (else the file's key; a row deleted from a list
   file, that row's key), then `<fields> changed` for a sheet's write (the fields its ops touch,
   as the journal records them), else `new`, `deleted`, `moved`, `undone`, `changed
-  outside` or `changed`. Never a path.
+outside` or `changed`. Never a path.
 - **Walk keys** (Build, a hardware keyboard; [builder mode §5](../rnd/in-game-builder-mode-2026-11-19.md)).
   `]` and `[` walk the page's unwritten lines (wrapping), `}` and `{` every line Build draws as a
   field but a choice's label (a person's or item's title is its pencil's); the landed line scrolls into view and
@@ -971,13 +971,13 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   Checks sheet's still-to-write rows. No key fires in a text field (the say field too) or with a
   modifier.
 - **Changed on disk (409).** The field keeps the draft; under it: `Changed on disk since you
-  opened it.`, their words, and Keep mine (writes the draft over their line, found again) or Take
+opened it.`, their words, and Keep mine (writes the draft over their line, found again) or Take
   theirs; only Open source when their line is not found exactly once. It opens unasked when a
   pushed change alters the field's line.
 - **Behind the compile** (a Checks row naming a line this page does not draw, whose words `/open`
   no longer finds, a 404: the page was drawn before the last compile). Under that row, in a row of
   its own (the No-field note's look and timing), read politely: `Changed since the last compile:
-  this page is behind the cartridge.` (placeholder words, the owner's to replace). Nothing opens.
+this page is behind the cartridge.` (placeholder words, the owner's to replace). Nothing opens.
 - **Hold** shows on the Build strip (`Saving paused while you type` while writes wait under it,
   nothing while none do; audit F2.6), never in the Book; Cmd-K's `Hold or release compiles` pins one; leaving the page releases a Hold it set, and the author server ends any Hold
   once no page listens to it (a tab killed with no word).
@@ -1072,11 +1072,11 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `Restore` (the row then reads `<key>: discarded`), until the line is next edited or the page
     reloads. Then, in
     that order: `<file>: <path>: <words>` per refusal (`cartridge` when it has no file), `<key>: not
-    confirmed`, `<key>: unwritten` (only a key this page draws; the rest are in the list below, once). A row whose key this page draws as a field closes every open
+confirmed`, `<key>: unwritten` (only a key this page draws; the rest are in the list below, once). A row whose key this page draws as a field closes every open
     sheet (on a phone one left open would cover the line; beside the page the pane covers
     nothing, so it stays) and opens that field; any other key opens its source, a refusal its file, both leaving the sheet
     open; a refusal with no file is plain text, not a control. No rows: one line, `Nothing to
-    check.` (placeholder words, the owner's to replace). Below them (6.3a), one row per
+check.` (placeholder words, the owner's to replace). Below them (6.3a), one row per
     source file still holding `~` (GET `/todo`, asked again per compile),
     naming its thing (its file's stem when unnamed) and its count of lines still to write, which opens the
     thing's sheet; under it a row per line, its field's name and its place in a list (`Words when the player sells 1`, `Answers › leave › Reply`; two of one name say the whole way), which opens
@@ -1088,7 +1088,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     outlives a reload, and stands only under the open line's own sheet. `Nothing to check.` shows only when both lists are empty.
   - **Keep-my-place notice.** While the replay of the recorded path stands refused, a second strip
     row reads, politely, `Couldn't keep your place: step N, <step>, was refused.` (`step N was
-    refused.` when the step has no name), with Build on or off. `<step>` is in words: `go to <room>`,
+refused.` when the step has no name), with Build on or off. `<step>` is in words: `go to <room>`,
     `talk to <name>`, else the action and its targets' names (`take Old Bram`), never a ref
     (loka-hcnlh.131). It offers `Discard the rest`, which drops the refused step and every step after it;
     `Back to checkpoint`, only once a checkpoint was replayed (the playtest's page), replays
@@ -1151,7 +1151,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     the changed-on-disk notice's `Open source` already is:
     - The Sheet foot's path is a button named by the path; a press asks the owner's editor to
       open that file (`/open`). A refusal shows under it, politely, until the next press: `Not
-      opened: <why>` (placeholder words, the owner's to replace); success says nothing.
+opened: <why>` (placeholder words, the owner's to replace); success says nothing.
     - Alt-click (Option-click) on a Book line, a fine pointer, Build on or off, opens its source
       once (one `/open` per click), with Sheet foot's refusal line on the strip.
   - **The quiet page** (loka-mgcff.4; the owner's pick, [the mock-up](../design/build-quiet.html)). In Build a page reads as the player's.
@@ -1160,7 +1160,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       words on the game's own page of them, and what Build adds. For the Book's own line the pencil is a drawing and the line is the
       press; for a sentence, whose names play, the pencil is.
     - **Behind this page.** Under the items paragraph, one line says how much the page does not: `Behind this page: 2 rules, 1 detail, 3 not
-      shown now`, or `nothing yet`; `…` until the map is read. A press opens, in order: `Add a person or item`, the ghost lines, the room's
+shown now`, or `nothing yet`; `…` until the map is read. A press opens, in order: `Add a person or item`, the ghost lines, the room's
       other descriptions, what happens here, the day forecast and `About this room`. Each room's stays as it was left.
   - **Title.** In Build a press on a page's own title, the room's or that of a person or an item, writes it in place; unwritten, it shows
     `Unwritten name`. While a talk waits, the title is its speaker's and takes the talk's own line instead.
@@ -1187,8 +1187,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     In Build the room page itself has the last two parts behind its one line (The quiet page). Another room's own page opens from the Map's `Edit`, a list, a search or a link.
   - **What happens here** (`homes.tsx`, [`home.ts`](../../kernel/ts/play/home.ts); slice 7). Every rule, action, spawns,
     restock and transport has one home, the server's answer (`homes` in `/story`), and is listed there only. Under
-    `Rules and actions here`, a line each: the rules of this room and of its doors, each called by its *when* (`When the player enters The Hall`; two
-    with the same *when* add what each does first); the rules every room of the area runs, dim, `… · in every room of <area>`;
+    `Rules and actions here`, a line each: the rules of this room and of its doors, each called by its _when_ (`When the player enters The Hall`; two
+    with the same _when_ add what each does first); the rules every room of the area runs, dim, `… · in every room of <area>`;
     then `Action:`, `Spawns:`, `Restock:`, `Transport:` and `Detail:` lines. More than five fold under `All N`. A line opens
     the one file its thing is written in; one a behaviour brought is dim and ends `· from <behaviour>`. `Add rule` makes a
     rule that waits for someone to enter this room and `Add action` an action here, both in the room's area, unwritten, and
@@ -1206,7 +1206,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     reloads the page part way; meanwhile the strip says `Building…`. A refusal (the
     server's words, or `<key>: no source file` for a room with none) shows, as an alert, at the
     sheet's top until the next press. When Delete would take other files, the foot reads `Also
-    deletes <files>` with `Delete all` and `Cancel`; any other press on a sheet answers Cancel first,
+deletes <files>` with `Delete all` and `Cancel`; any other press on a sheet answers Cancel first,
     then does its own edit. The server's refusal names a deleted room's referrers. Once read (6.3a, §4.9), Delete reads
     `Delete <key> · N referrers` (`1 referrer`), N counted by the same rule as the server's delete gate (find.ts
     `users()`, `extends` included); while N > 0 it is greyed, its reason the count, and still pressable,
@@ -1234,7 +1234,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `<template>_N`, every word unwritten, and leaves it open in place. It shuts when nothing of it is left: the make
     refused, cut or never sent (a cut make cannot be told from an unsent one), or a refused place putting it back; a
     refusal shows with Add's choices still there. Once the make answered ok, even with its body lost, it stays; while the world is refused it reads `<key> is not in the game yet: see
-    Checks.` A room the author is not standing in has
+Checks.` A room the author is not standing in has
     no Add: `Go there` first.
   - **Name pencil.** In Build a page title that is exactly one person's or item's name, on a page that is not theirs or the room's, is followed by a pencil named `Edit <key>`, which opens its own page. The
     name is the one the page drew those words for (a new thing's unwritten name, a refused compile's
@@ -1242,7 +1242,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     none. A room's own title never takes one, both unwritten included.
   - **A person reads as who they are** (`itempage.tsx`, `personsaid.ts`; loka-mgcff.3), as an item does (below): where they start, then a sentence for each
     part: `They have 1 conversation, 2 things to sell and 3 services.` `Their day: The Mill from 6:00 and The Loft or The Hall from 20:00.` `They have 5 hit points and can fight: they hit 60% of the time and
-    do 1 to 2 damage.` `They are hostile when …`, `They attack when they walk in.`, `They arrest the player and take them to The Cell.` An hour that depends names each room it may send them to, the usual one first.
+do 1 to 2 damage.` `They are hostile when …`, `They attack when they walk in.`, `They arrest the player and take them to The Cell.` An hour that depends names each room it may send them to, the usual one first.
     A condition is said when it is one line, counted when it is one plain list (`2 things are true`, `one of 3 things is true`), else `a longer condition holds`: a group in a group and a `not` over one have no true count.
     One who can never be fought says so (`They have 20 hit points and cannot be attacked.`), as does one with an attack and no hit points. What other files hold (conversations, a shop's
     wares, services, the spawn that brings them) is a value whose press opens that part under `Everything else`; a second press shuts it. `＋ Add to it` holds `Conversation` and, for each they lack, `Shop`,
@@ -1253,7 +1253,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `Attitude: can be hostile or friendly` is a part of its own. A hostile person with an attack is given `Words as they attack`, unwritten, in the
     same write, as the compile asks for it; unwritten, it goes with either. `Add case` stands a case to fill in before the last. `Shop` heads each ware `<item>: the player pays 4, gets 1`, and ends with
     what restocks it. `Services` is a line for each, `<name>, for 3 pennies` (`for goods` when free), opening its fields. An open
-    part's required numbers stand side by side. *Why not* adds, for one where their schedule sent them, `by their schedule from 6:00`.
+    part's required numbers stand side by side. _Why not_ adds, for one where their schedule sent them, `by their schedule from 6:00`.
   - **An item reads as what it is** (`itempage.tsx`, `itemsaid.ts`, the shared parts in `quiet.tsx`; loka-mgcff.2). Its page is its description,
     then a sentence for each thing it is (`Food. Eating it restores 5 MV.` `It weighs 200 g.`) and where it starts. While it is being edited two folds follow, shut until pressed:
     `＋ Add to it` (the Add below) and `Everything else` (the part lines below, `Fields`, Delete). A pencil in the margin, always there and faint, stands beside the words and
@@ -1293,7 +1293,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     Room-line words a write sets or changes (a `room_line`, or a `room_line_variants` entry's
     `description`; not a text key, not a bare `~`) that do not link the thing itself (`[words]`, or
     `[words](<its key>)`) are refused without a write, `needs a link to itself: put the words that name
-    it in [brackets]` (the compiler would only warn, TOUCH_LINK_MISSING; loka-hcnlh.138).
+it in [brackets]` (the compiler would only warn, TOUCH_LINK_MISSING; loka-hcnlh.138).
     One its own file places also offers `Remove placement` (6.3a; removes where it starts). Last under `Everything else`:
     `Fields` (its `def:` sheet) and the Delete foot.
   - **A quest's own page** (`quest.tsx`, `questpage.tsx`, `questsaid.ts`, `questwalk.tsx`, `questjournal.tsx`; loka-mgcff.6). Every list, link and
@@ -1323,9 +1323,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     says which kinds stand in which, and what each is called.
     - **A group** lists the things of the latest story by name, in name order, under each kind's name where it holds more than one kind; twenty at a time, then
       `Show <n> more`. A person or item has its room beside it, a conversation its speaker, spawns, a restock, a service or an action where it lives; a rule is
-      its *When*. Two in the same words and the same place have their keys. A press opens the thing's own page, else its `def:<file>` sheet; a conversation, its
+      its _When_. Two in the same words and the same place have their keys. A press opens the thing's own page, else its `def:<file>` sheet; a conversation, its
       line on its speaker's page; a fact, a story point or a named condition, what sets and reads it (Trace). Rooms fold by area, once there are two places to look (`In no
-      area` last); an area's fold has `About <area>`, its page. A room has `Go there` (read aloud with its name), which plays from it.
+area` last); an area's fold has `About <area>`, its page. A room has `Go there` (read aloud with its name), which plays from it.
     - **New** stands after each kind's things (`New person`); the kinds with none have theirs together at the group's end. It makes the kind's
       starter under a free key; a kind whose key is the author's (text, behaviours) has a field for it before its New, which does nothing while that is empty.
       A person, item or quest opens its own page, any other the sheet of the file it wrote (its own, else the one it changed).
@@ -1432,7 +1432,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       listed world, the samplers' last and only while the fold is open.
   - **Flow walk (5.5b, [builder mode decision 9 as amended](../rnd/in-game-builder-mode-2026-11-19.md)).**
     `flow:<ref>`, one sheet titled `Flow <key>`. In order: the
-    walk's trail, when it has more than one step (its keys joined ` › `, under the header); a
+    walk's trail, when it has more than one step (its keys joined `›`, under the header); a
     `Filters…` fold (expanded while open), followed while shut by each filter that is on, so a
     filter hiding nodes always shows and one press turns it off; open, every Flow filter as a
     toggle, on marked selected. A filter hides its lane's nodes from every band, never the centre.
@@ -1497,13 +1497,13 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     constant in every branch; else its one required key; else its type, when the branches differ
     only by type; else its own constant; a name two branches share, or none, is `option n`; an
     item's location `in` branches read `In a room`, `Carried by a person`, `Inside an item`, `Copy
-    source only`, loka-hcnlh.131, audit F5.4), the
+source only`, loka-hcnlh.131, audit F5.4), the
     present one picked (for a union whose branches carry a
     constant `type` or `in`, the branch its value names); a press writes it, and a union then
     shows the picked branch's own fields. A union offers only the branches the compiler takes in
     the file's kind, plus the one present (slice 5.3); a switch is one write that sets the new tag
     and keeps the fields the two branches share. Conditions, events and steps are [sentences](#author-mode-dev-only), not
-    Picks (*Build: the sentence*, below). A union that only constrains (a missing or second
+    Picks (_Build: the sentence_, below). A union that only constrains (a missing or second
     subject) draws nothing; the compiler reports it.
   - **Paragraphs.** A description's, a speech's and a longer text's box, and any whose words hold a break, keeps them, as a
     conversation's words do (below).
@@ -1523,7 +1523,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     applies to each pick (loka-hcnlh.168). An abstract scene, its kind a union of shapes (modal or
     presentation), still draws the bare sheet: its fields unschemaed and no Add…. First the absent mechanics this cartridge allows for the
     kind, a pick written as a Fields pick; then the absent ones it refuses, greyed, each with why:
-    `needs X in cartridge.json` (several joined by ` + `) or `needs another field first`. A greyed
+    `needs X in cartridge.json` (several joined by `+`) or `needs another field first`. A greyed
     row whose only lack is capabilities in the registry is pressable: it writes them on in
     `cartridge.json` (`requires.capabilities`, each at its registry version) and then the field,
     one gesture that one Undo takes back and a refusal undoes whole; it asks no confirm and, like a
@@ -1541,13 +1541,13 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       rows and those of the spawns that make them, for a weapon every target's (the weapon in the player's hand). While it runs,
       `Simulating…` stands in for the button and the last answer is gone. The answer is,
       per target, its name, its verdict, then its no-build table: a header row, then one row per
-      level, each row one line of its cells joined by ` · `. Or one line saying why there are
+      level, each row one line of its cells joined by `·`. Or one line saying why there are
       none: the report's own reason, `It has no attack, or no life at the start, and no spawn makes it.`, `Nobody in this world can be fought.`, or
       the request's error. The answer stays until the next write anywhere; an answer that arrives
       after a newer run or write is dropped. The table never scrolls sideways or clips: a row
       wider than the sheet wraps, so its cells are read in the header's order.
     - **Schedule.** The day's hours in hour order, each one line, folded: `From 13: Low Wardle Green, if warden knows is yes;
-      otherwise: The Toll Gate`. Pressed, it opens to its number on a short ruled line with `Remove`, then where it sends
+otherwise: The Toll Gate`. Pressed, it opens to its number on a short ruled line with `Remove`, then where it sends
       them: `Goes to` or `Walks to` a room, picked as any room is, or `It depends`, a list of cases, each headed by its room
       and condition, the last a plain room for when none holds (`Otherwise`). The number moves the hour when it
       loses focus, only when changed, to a whole number below the cartridge's hours per day (24
@@ -1614,13 +1614,13 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     every ghost line be visible); one alone, and one a condition hides, keeps a line. Unwritten
     words read as the thing's key and field (`npc_1 short`), never `~` (ruling 9). A press on the words
     opens its sheet (its person's, item's or room's, else its definition file's); words with no
-    sheet are not pressable and their label does not say edit. A press on the reason opens *why* (next). Ghost lines are
+    sheet are not pressable and their label does not say edit. A press on the reason opens _why_ (next). Ghost lines are
     never in the log or the save, and leaving Build removes them.
   - **Why not** (slice 8; `whynot.tsx`, judged by `kernel/ts/play/now.ts` on the game the page runs, no server). Under the
     ghost's line, on a reason's press; and in every form, `Would it happen now?` under a condition, shut until pressed
     and absent where the playtest does not run that definition yet. It answers whether the **compiled** condition holds
-    *now*, its named conditions and patterns filled in: one line for each of its lines, `yes: …`, `no: …`, or `depends on
-    who it is about: …` where no target or event is chosen yet, then `Now: …`, what is so, where the line has not
+    _now_, its named conditions and patterns filled in: one line for each of its lines, `yes: …`, `no: …`, or `depends on
+who it is about: …` where no target or event is chosen yet, then `Now: …`, what is so, where the line has not
     said it. At the top level each no and what it heads stand first. Only a no that keeps the whole from holding is in the
     danger tone and has a way on: not one in a group that holds without it, nor one under a `not` round a group, where a
     yes would be the wrong way.
@@ -1638,7 +1638,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     it then stands. A blank one is not in Checks. The rest of a person who stands on a line is at the end of their own page: a line for each part, then `Add…`.
   - **Other descriptions** (loka-hcnlh.184.34). Behind the page. Two or more not in force are one line, `N other descriptions`, which opens to each one's; one alone is
     drawn at once. Each has its words, cut to one line, whose press opens the room's own page; under them its reason, `only when: …` (the
-    condition in [the sentence](#author-mode-dev-only)'s words), never cut, whose press opens *why*; and `Preview as` beside them.
+    condition in [the sentence](#author-mode-dev-only)'s words), never cut, whose press opens _why_; and `Preview as` beside them.
   - **Preview as…** A press redraws the room's words with that variant's
     words, writing nothing, and the strip shows a chip, `Previewing: <reason> · Exit`, whose press
     ends it. A same-room act does not end it, nor do the clock's pulses. Any write, a hear (a live
@@ -1730,10 +1730,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     conversations lead to is drawn under the first.
   - **A line open reads as the talk** (`talkpage.tsx`, `talksaid.ts`, the shared parts in `quiet.tsx`; loka-mgcff.5): what they say, then each answer in the player's order (`order`, then
     key). A press on an answer plays it: its reply, set in, and one dim line for what it does, part by part, ending with where it leads (`It can be picked once. What happens: add 1 to
-    Reputation. Then back to the answers.`). One is played at a time; `Show every answer` plays them all, `One answer at a time` ends that. A test's failed reply stands under
-    `If they fail:`. Each of the words, and the line for what it does, has its pencil in the margin: words turn into their box; in the line each value opens its field, or the ways it may
+Reputation. Then back to the answers.`). One is played at a time; `Show every answer` plays them all, `One answer at a time` ends that. A test's failed reply stands under
+    `If failed:`, and all an answer does only once its test is passed says so (`If passed, it cannot be picked again.`). Each of the words, and the line for what it does, has its pencil in the margin: words turn into their box; in the line each value opens its field, or the ways it may
     lead, one at a time. Words still unwritten stand as their boxes, their answer played and its values ready to press.
-    Where an answer has no link the line says what play does: the talk ends after a quest's answer, a story point, a step that ends it, or a line's only answer.
+    Where an answer has no link the line says what play does: the talk ends after a quest's answer, a story point, or a line's only answer. A line that extends another keeps its plain form, as its own file has only what it changes.
   - **Under what an answer does**, while it is being changed: `＋ Add to it`, the parts the compiler takes for it by name (`Only if`, `Starts a quest`, `Test`, `Only once`; a part the compiler
     asks at play is revealed empty, never written, by its pick), and `Everything else`: its place in the list, `Flow` and `Remove answer`, which says why it
     refuses a line's last answer or its riddle's.
@@ -1745,7 +1745,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     never more than one blank line. An answer's own words are one line: Enter saves them, and a pasted break is a space.
   - **Where it leads**: this conversation's other lines by their first words, `A new line`, `Back to the answers` where an answer can
     (the last compiled story says), `The end`, and `Another conversation…`, a search. With a test, `On a failed test, goes
-    to` too. The one it has is marked; `Show that line` opens it. `A new line` makes a dialogue of the same speaker and
+to` too. The one it has is marked; `Show that line` opens it. `A new line` makes a dialogue of the same speaker and
     roles that only this answer opens (`entry: false`) and leads to it, one Undo, and leaves it open; refused, the line it
     was pressed on stays open. A way the compiler refuses says why and sends nothing.
   - **Add answer** writes a least answer under a free key (`answer_N`). In a quest's conversation an answer's key is the
@@ -1774,7 +1774,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **The card still plays.** A tap on the card plays the choice; the label takes no press of its
     own, and neither an icon nor the open field is the card's press.
   - **The header line.** Under the person's title, while their talk waits: `Offered when: <the
-    policy in words, or always> · repeats` with `⚙→`, which opens the line on the person's own page; then
+policy in words, or always> · repeats` with `⚙→`, which opens the line on the person's own page; then
     `＋ Add answer` (JSON: the same; `.scene`: a least choice after the last top-level
     choice's block) and, for a `.scene`, `＋ Add line` (new words after the last line before the
     first choice). A refused add shows its reason.
@@ -1810,7 +1810,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     selected; the others stay acts.
   - **When a cutscene plays** (`trigger.tsx`). `Plays when`, then one press saying it in words, by name: `a new game starts`, `the player enters <room>`,
     `the player enters the area <area>`, `<point> reaches <ending>`, `the player does <action>`, `<quest> ends as <ending>`, or, a pattern with none, `nothing yet:
-    pick when` (loka-hcnlh.136, .153). Pressed, it opens its kinds (`They enter a room` offers each room no other cutscene starts on, `They enter an area` each area
+pick when` (loka-hcnlh.136, .153). Pressed, it opens its kinds (`They enter a room` offers each room no other cutscene starts on, `They enter an area` each area
     none of whose rooms one starts on), then the room, story point, quest or action as a long-list pick, an area or a bed as picks, and the `Ending` where there is one.
     A quest's is typed and written on leaving the field; a refused one tells why. A switch
     writes the whole new `on`. When it leaves the starter's `<scene>_quest` and nothing else names
@@ -1859,7 +1859,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `Only if` always stands; with no condition it reads `Always`. A definition that extends another and
     writes no part of its own reads `As in its pattern`.
   - **Words.** A thing is said by its name; one with no name by its key, spaces for `_`. An open filter reads as
-    the widest word (*anyone*, *any room*). A word that can change carries a faint rule and is an inline link; the
+    the widest word (_anyone_, _any room_). A word that can change carries a faint rule and is an inline link; the
     sentence's first other words are its verb.
   - **A press** on a word opens its picker under its line, one at a time; a second press shuts it. A pick is one write, and closes it. A field that may stay open offers its widest word too;
     a part the sentence does not say yet is `＋ <part>`. Of parts that exclude each other, writing one takes
@@ -1869,10 +1869,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     the present one. A switch keeps the fields both take; a reference starts at the first the file may name. A
     rule's event that needs a room (`entity_entered_room`, `rested`) starts at the Book's room.
   - **Conditions** join by `and…` and `or…` after the last line. A group reads `one of these:`, `all of these:`, `none of
-    these:` or `not all of these:`, its lines set in; one two groups deep shows its first line and `+N more`. `Not` turns a
+these:` or `not all of these:`, its lines set in; one two groups deep shows its first line and `+N more`. `Not` turns a
     line round, `Remove` takes it away, and a group left with one line is that line.
   - **Steps** stand in the order they run, each with `Move up`, `Copy` and `Remove` while open; `Add step` asks which first.
-    A `narrate` step's words are written under it, in `text.json` when it names a key. A `wait` reads *later, after …* under
+    A `narrate` step's words are written under it, in `text.json` when it names a key. A `wait` reads _later, after …_ under
     a dashed rule: the steps below it run then.
   - **Other unions** (a check, an item's location) keep the [generic sheet](#author-mode-dev-only)'s Picks; a picked
     branch's fixed field is not drawn again under them (loka-hcnlh.57).
@@ -2054,20 +2054,20 @@ Built (`mobile/app/book/lines.tsx`, loka-kgd.59); its wording is still open (lok
 
 One row per mechanic whose Book rendering is a short rule: worn affects, displayed name, sense cues, Ask about a topic, storylet card and mount.
 
-| Mechanic | Rendering |
-|---|---|
-| <a id="worn-affects-details"></a>Worn affects | GameView `attributes` carries each attribute's current value, which already includes the [affects](mechanics.md#item-slots-and-affects-toolbox-row-3) of worn items, and `worn`, their nonzero sum (absent at zero); `worn` sums identified items only, so an [unidentified](mechanics.md#unidentified-items-toolbox-row-27) worn item moves the value but adds no note. The Character page's attribute line appends it in parentheses with its sign: "PER 14 (+4 worn)", "STR 8 (-2 worn)"; without `worn` the line is unchanged ("PER 10"). The sign is always in the text. The presenter never adds or computes an affect; Wear and Remove are the ordinary equipment actions, and a second ring is worn on the finger slot like any item. |
-| <a id="displayed-name-details"></a>Displayed name | When GameView carries actor_name, the Character page's first line is its authored text, uncapitalised, with no label; it suppresses the empty placeholder. A title or disguise change shows as the new name once its receipt is confirmed; the only log line is the receipt's authored narration. Without actor_name the page is unchanged. |
-| <a id="sense-cues-details"></a>Sense cues | GameView `cues` reach the player as log lines ([room page anatomy](#room-page-anatomy), part 5): one plain line per cue, the authored text, then ' from the ' and the direction when it comes from another room, logged once the first time it shows during a room visit, after that update's narration and arrivals, in projected order; a room change starts a new visit. The sense is in the words, never an icon or colour. |
-| <a id="fd7-ask-details"></a>Ask about a topic (FD7) | An NPC that the GameView lists an available `ask` on shows, after its other action cards and before services, one card per known topic (GameView `topics`, projected order) labelled "Ask about" and the topic's authored label. Pressing it sends `ask` with that topic; the answer or the person's knows-nothing line joins the page's history as narration, the page stays, no conversation opens. A topic granted by the answer adds its card at once. No known topics, no cards and no note; a hostile, absent or unlisted person shows none, as Talk. ([Ask about a topic](mechanics.md#ask-about-a-topic-toolbox-row-fd7)) |
-| <a id="storylet-card-details"></a>Storylet card | Removed: storylets are retired ([storylet deck](mechanics.md#storylet-deck-toolbox-row-fd3)), so there is no storylet card and no pick to show. |
-| <a id="mount-details"></a>Mount | Riding shows nowhere but the horse's saddled description variant and the mv fare; a non-road exit while mounted is the ordinary barred exit ("East: not now", no Go). No indicator, icon or status line text. |
+| Mechanic                                            | Rendering                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <a id="worn-affects-details"></a>Worn affects       | GameView `attributes` carries each attribute's current value, which already includes the [affects](mechanics.md#item-slots-and-affects-toolbox-row-3) of worn items, and `worn`, their nonzero sum (absent at zero); `worn` sums identified items only, so an [unidentified](mechanics.md#unidentified-items-toolbox-row-27) worn item moves the value but adds no note. The Character page's attribute line appends it in parentheses with its sign: "PER 14 (+4 worn)", "STR 8 (-2 worn)"; without `worn` the line is unchanged ("PER 10"). The sign is always in the text. The presenter never adds or computes an affect; Wear and Remove are the ordinary equipment actions, and a second ring is worn on the finger slot like any item. |
+| <a id="displayed-name-details"></a>Displayed name   | When GameView carries actor_name, the Character page's first line is its authored text, uncapitalised, with no label; it suppresses the empty placeholder. A title or disguise change shows as the new name once its receipt is confirmed; the only log line is the receipt's authored narration. Without actor_name the page is unchanged.                                                                                                                                                                                                                                                                                                                                                                                                   |
+| <a id="sense-cues-details"></a>Sense cues           | GameView `cues` reach the player as log lines ([room page anatomy](#room-page-anatomy), part 5): one plain line per cue, the authored text, then ' from the ' and the direction when it comes from another room, logged once the first time it shows during a room visit, after that update's narration and arrivals, in projected order; a room change starts a new visit. The sense is in the words, never an icon or colour.                                                                                                                                                                                                                                                                                                               |
+| <a id="fd7-ask-details"></a>Ask about a topic (FD7) | An NPC that the GameView lists an available `ask` on shows, after its other action cards and before services, one card per known topic (GameView `topics`, projected order) labelled "Ask about" and the topic's authored label. Pressing it sends `ask` with that topic; the answer or the person's knows-nothing line joins the page's history as narration, the page stays, no conversation opens. A topic granted by the answer adds its card at once. No known topics, no cards and no note; a hostile, absent or unlisted person shows none, as Talk. ([Ask about a topic](mechanics.md#ask-about-a-topic-toolbox-row-fd7))                                                                                                             |
+| <a id="storylet-card-details"></a>Storylet card     | Removed: storylets are retired ([storylet deck](mechanics.md#storylet-deck-toolbox-row-fd3)), so there is no storylet card and no pick to show.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| <a id="mount-details"></a>Mount                     | Riding shows nowhere but the horse's saddled description variant and the mv fare; a non-road exit while mounted is the ordinary barred exit ("East: not now", no Go). No indicator, icon or status line text.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 ## Levelling details
 
 The level-up rush is ruled in [level-rush-rulings](../design/level-rush-rulings.md).
 
-GameView `levelling` carries `{level, experience, from, next, unspent, level_up}` from [experience and levelling](mechanics.md#experience-and-levelling-toolbox-row-4) (`from` the threshold of the current level, `next` absent at the top level; the `gained` line is a Log line like the level-up line), and `attributes` values already include allocated points, so a spent point reads as the attribute itself ("STR 11"), with no separate line. Everything shows on the Character page, except the experience rule: a thin rule under the status row, no number and not read aloud (owner, 2026-10-31). It fills on a gain and falls with no flash on a loss. A level, one or more, runs it to full, holds it gilt, then returns it to the new fraction. Reduced motion cuts its width. A launch's first draw does not animate; returning from a page without the status line runs it from the value last drawn. After the ancestry line: "Level 2", or with unspent points "Level 2, 1 point to spend", "Level 2, 2 points to spend" (plural by count). Last line of the resource block, plain like pennies with no band: "xp  30 / 50" (the next threshold), "xp  120" at the top level. Last block before the foot: one Action card per authored attribute, "Raise STR", "Raise CON" and so on, each sending the one offered `raise_attribute` action with that attribute as its input; the cards show only while the action is offered (a point to spend) and go with the last point, never a disabled card. A Raise follows ordinary freshness, pending-save fencing and receipt replay; a pending save shows as the foot's **save not confirmed** line, so the page adds no note of its own. A level-up is the receipt's authored line once in the log, before a `level_reached` reaction's own line, else at the end of that step's lines, with no banner; the level line, xp line, attribute values and derived lines change together when the receipt is confirmed. The presenter never counts experience, levels or points.
+GameView `levelling` carries `{level, experience, from, next, unspent, level_up}` from [experience and levelling](mechanics.md#experience-and-levelling-toolbox-row-4) (`from` the threshold of the current level, `next` absent at the top level; the `gained` line is a Log line like the level-up line), and `attributes` values already include allocated points, so a spent point reads as the attribute itself ("STR 11"), with no separate line. Everything shows on the Character page, except the experience rule: a thin rule under the status row, no number and not read aloud (owner, 2026-10-31). It fills on a gain and falls with no flash on a loss. A level, one or more, runs it to full, holds it gilt, then returns it to the new fraction. Reduced motion cuts its width. A launch's first draw does not animate; returning from a page without the status line runs it from the value last drawn. After the ancestry line: "Level 2", or with unspent points "Level 2, 1 point to spend", "Level 2, 2 points to spend" (plural by count). Last line of the resource block, plain like pennies with no band: "xp 30 / 50" (the next threshold), "xp 120" at the top level. Last block before the foot: one Action card per authored attribute, "Raise STR", "Raise CON" and so on, each sending the one offered `raise_attribute` action with that attribute as its input; the cards show only while the action is offered (a point to spend) and go with the last point, never a disabled card. A Raise follows ordinary freshness, pending-save fencing and receipt replay; a pending save shows as the foot's **save not confirmed** line, so the page adds no note of its own. A level-up is the receipt's authored line once in the log, before a `level_reached` reaction's own line, else at the end of that step's lines, with no banner; the level line, xp line, attribute values and derived lines change together when the receipt is confirmed. The presenter never counts experience, levels or points.
 
 ## Lore details
 

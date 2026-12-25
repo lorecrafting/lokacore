@@ -21,7 +21,6 @@ const PATROL: Record<string, string> = {
 const sum = (p: Obj, named: Named) => `${p.amount} ${named('resource', p.resource)}`;
 /** What a test measures, and what it must reach. */
 function test(c: Obj, named: Named) {
-  if (c.kind === 'luck') return `luck, ${c.chance}% of the time`;
   const kind = ['skill', 'attribute', 'resource'].find((k) => c[k] !== undefined);
   const least = c.npc === undefined ? (c.rating ?? c.difficulty) : named('npc', c.npc);
   return `${kind ? named(kind, c[kind]) : '…'} against ${least ?? '…'}`;
@@ -33,10 +32,10 @@ const within = ({ from, through }: Obj) =>
 export const SAY: Record<string, Say> = {
   policy: (c, v, named) => ['Offered only if ', v(named('condition', c.policy), 'policy'), '.'],
   availability: (c, v) => ['Offered only ', v(within(c.availability), 'availability'), '.'],
-  once: (_, v) => ['It can be picked ', v('once', 'once'), '.'],
-  asked: (_, v) => ['It ', v('dims once picked', 'asked'), '.'],
-  sitting: (_, v) => ['It ', v('hides until the next talk', 'sitting'), '.'],
   check: (c, v, named) => ['It tests ', v(test(c.check, named), 'check'), '.'],
+  once: (c, v) => c.check ? ['It ', v('cannot be picked again', 'once'), '.'] : ['It can be picked ', v('once', 'once'), '.'], // prettier-ignore
+  asked: (c, v) => ['It ', v(c.check ? 'dims' : 'dims once picked', 'asked'), '.'],
+  sitting: (_, v) => ['It ', v('hides until the next talk', 'sitting'), '.'],
   lesson_payment: (c, v, named) => ['The player pays ', v(sum(c.lesson_payment, named), 'lesson_payment'), '.'], // prettier-ignore
   payment: (c, v, named) => ['They pay the player ', v(sum(c.payment, named), 'payment'), '.'],
   hand_over: (c, v, named) => ['The player gives ', v(named('role', c.hand_over.item), 'hand_over'), '.'], // prettier-ignore
@@ -44,7 +43,7 @@ export const SAY: Record<string, Say> = {
   exchange: (_, v) => ['It ', v('swaps the quest’s items', 'exchange'), '.'],
   accept: (c, v, named) => ['It starts ', v(named('quest', c.accept), 'accept'), '.'],
   steps: (c, v, named) => [
-    c.check ? 'If they pass: ' : 'What happens: ',
+    'What happens: ',
     ...joined(c.steps.map((s: Obj, i: number) => [v(named('step', s), 'steps', i)])),
     '.',
   ],
@@ -53,21 +52,28 @@ export const SAY: Record<string, Say> = {
   story_point: (c, v) => ['It reaches ', v(c.story_point.replace('/', ': ').replaceAll('_', ' '), 'story_point'), '.'], // prettier-ignore
   narration_variants: (c, v) => ['It has ', v(times(c.narration_variants.length, 'other reply', 'other replies'), 'narration_variants'), '.'], // prettier-ignore
 };
+const ALWAYS = ['policy', 'availability', 'check', 'narration_variants']; // the rest is done only once a test is passed
+const ifPassed = ([first, ...more]: Piece[]): Piece[] => {
+  const said = String(first).replace(/^What happens: /, '');
+  return [`If passed, ${said.charAt(0).toLowerCase()}${said.slice(1)}`, ...more];
+};
 /** Where an answer leads: a line's first words, `back` to the answers, or the `end`. */
-export type Way = { line: string } | 'back' | 'end';
+export type Way = { line?: string } | 'back' | 'end'; // none: a line not written yet
 const quoted = (line: string) => /^["“]/.test(line); // speech, in its own marks
 const way = (to: Way, v: Value, link: string, fails: boolean): Piece[] =>
-  typeof to === 'object'
-    ? [
-        `${fails ? 'If they fail, it leads to ' : 'It leads to '}${quoted(to.line) ? '' : '“'}`,
-        v(to.line, link),
-        quoted(to.line) ? '.' : '”.',
-      ]
-    : [
-        fails ? 'If they fail, ' : 'Then ',
-        v(to === 'end' ? 'the talk ends' : 'back to the answers', link),
-        '.',
-      ];
+  typeof to === 'object' && to.line === undefined
+    ? [fails ? 'If failed, it leads to ' : 'It leads to ', v('an unwritten line', link), '.']
+    : typeof to === 'object'
+      ? [
+          `${fails ? 'If failed, it leads to ' : 'It leads to '}${quoted(to.line!) ? '' : '“'}`,
+          v(to.line, link),
+          quoted(to.line!) ? '.' : '”.',
+        ]
+      : [
+          fails ? 'If failed, ' : 'Then ',
+          v(to === 'end' ? 'the talk ends' : 'back to the answers', link),
+          '.',
+        ];
 
 /** What answer `c` does, a sentence a part it has, then where it leads, `failed` for a test's other way. */
 export function answerSaid(c: Obj, named: Named, then: Way, failed?: Way): { said: Piece[] }[] {
@@ -75,7 +81,10 @@ export function answerSaid(c: Obj, named: Named, then: Way, failed?: Way): { sai
   return [
     ...Object.keys(SAY)
       .filter((k) => c[k] !== undefined && (!Array.isArray(c[k]) || c[k].length))
-      .map((k) => ({ said: SAY[k]!(c, v, named) })),
+      .map((k) => {
+        const said = SAY[k]!(c, v, named);
+        return { said: c.check && !ALWAYS.includes(k) ? ifPassed(said) : said };
+      }),
     { said: way(then, v, 'then', false) },
     ...(failed ? [{ said: way(failed, v, 'then_failed', true) }] : []),
   ];
