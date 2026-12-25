@@ -1,4 +1,4 @@
-// size: allow 545, the answers, the lines and the words of a conversation share one mocked /source and /change harness
+// size: allow 546, the answers, the lines and the words of a conversation share one mocked /source and /change harness
 // The Dialogue sheet (author/build/choices.tsx, generic.tsx's gate; slice 5.1a) and the Person
 // sheet's Add dialogue (thing.tsx): each gesture's posts on a fake builder api, literal values.
 import assert from 'node:assert/strict';
@@ -260,6 +260,7 @@ test('Add dialogue posts /new dialogues dialogue_2 past dialogue_1, sets its npc
     },
   ]);
   assert.deepEqual([ed.last(), opens.at(-1)], [[2, 1], 'npc:smith'], 'one Undo, on their page');
+  assert.ok(!opened.has('npcs/smith.json adds'), 'picked: the list of what to add is shut');
 });
 
 // Breaks: a refusal from a press while a save is out dropped (run() returns early when busy).

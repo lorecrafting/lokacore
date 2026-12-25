@@ -151,7 +151,7 @@ test("the warden's Combat and Schedule blocks run and write on the showcase", LO
   const press = (name: RegExp) => sheet(p).getByRole('button', { name }).click();
   try {
     await search(p, 'warden', /^the WardenPerson/);
-    await press(/^Combat: /);
+    for (const part of [/^Edit who they are$/, /^Everything else$/, /^Combat: /]) await press(part);
     await p.route(/__author\/fights\?target=warden$/, async (r) => {
       await new Promise((t) => setTimeout(t, 800));
       await r.fulfill({ json: { fights: { why: 'no world' } } });

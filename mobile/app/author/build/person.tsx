@@ -74,9 +74,9 @@ export function add(
   const made = addOne(at, s, field, label, opens);
   return start && !start.hour && made.length ? [greyed(label, NO_HOUR, `add ${field}`)] : made;
 }
-/** The Adds for the parts of `has` the person lacks; `opens` opens the one added. */
-const partAdds = (file: string, has: string[], opens: (part: string) => void) =>
-  STARTS.filter(([part]) => !has.includes(part)).flatMap(([part, field]) =>
+/** The Adds for the parts the person lacks; `opens` opens the one added. */
+const partAdds = (file: string, opens: Opens) =>
+  STARTS.flatMap(([part, field]) =>
     add(
       file,
       field,
@@ -88,7 +88,6 @@ const partAdds = (file: string, has: string[], opens: (part: string) => void) =>
 
 /** What is a person's alone on their page (thing.tsx `whole`): their sentences, and what they may be given. */
 export function personKind({ key, file, d, parts, services, spawned }: Own, opens: Opens) {
-  const has = parts.map((p) => p.id);
   const kept = {
     conversations: scripts(talks() ?? {}, refOf('npcs', key) ?? '').length,
     services: ((services ?? d.services ?? []) as unknown[]).length,
@@ -97,8 +96,9 @@ export function personKind({ key, file, d, parts, services, spawned }: Own, open
   const adds = () => (
     <View key="adds" style={row}>
       {act(WORDS.dialogue, () => talk(key), undefined, `dialogue ${key}`)}
-      {!has.includes('Shop') && act(WORDS.shop, () => shop(key), undefined, `shop ${key}`)}
-      {partAdds(file, has, opens)}
+      {!parts.some((p) => p.id === 'Shop') &&
+        act(WORDS.shop, () => shop(key), undefined, `shop ${key}`)}
+      {partAdds(file, opens)}
       {ruleFor('npc', key, areaOf(file))}
     </View>
   );

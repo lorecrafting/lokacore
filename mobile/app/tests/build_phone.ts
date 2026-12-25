@@ -214,47 +214,56 @@ test("a long sheet's last control can be scrolled to and pressed", LONG, async (
   await p.close();
 });
 
-// Breaks (loka-mgcff.3): what a press opens on a person's page left below the fold, or the thing pressed scrolled out of
-// sight; the page moved by a reload; or a name written on their sheet still the old one at the head of the page, as words
-// alone bring no reload.
-test(
-  'what a press opens on a phone is in view, with what was pressed; both show a name written',
-  LONG,
-  async () => {
-    const p = await book(390);
-    await p.setViewportSize({ width: 390, height: 560 }); // what opens is under its foot
-    await p.getByRole('button', { name: 'Hob, open' }).click(); // the game's own page of him
-    const here = p.getByTestId('loka-here');
-    const at = async (name: string) =>
-      (await here.getByRole('button', { name }).first().boundingBox())!;
-    const foot = (await p.getByRole('button', { name: LABEL.leave }).boundingBox())!.y;
-    await here.getByRole('button', { name: 'Edit who they are' }).click();
-    const rest = await at('Everything else');
-    await here.getByRole('button', { name: 'Everything else' }).click();
-    const end = here.getByRole('button', { name: /^Delete / });
+// Breaks (loka-mgcff.3): what a press opens on a person's page left below the fold, or what was pressed scrolled out of sight.
+test('what a press opens on a phone is in view, with what was pressed', LONG, async () => {
+  const p = await book(390);
+  await p.setViewportSize({ width: 390, height: 560 }); // what opens is under its foot
+  await p.getByRole('button', { name: 'Hob, open' }).click(); // the game's own page of him
+  const here = p.getByTestId('loka-here').getByRole('button');
+  const box = async (l: typeof here) => (await l.first().boundingBox())!;
+  const [rest, end] = [
+    here.filter({ hasText: 'Everything else' }),
+    here.filter({ hasText: /^Delete / }),
+  ];
+  const opened = async () => {
+    await rest.click();
     await end.waitFor();
     await p.waitForTimeout(300); // its size is told after it is drawn. mutate-skip: timing
-    const [last, pressed] = [(await end.boundingBox())!, await at('Everything else')];
-    assert.ok(last.y + last.height <= foot, `its end at ${last.y}, over ${foot}`);
-    assert.ok(pressed.y > 44 && pressed.y < rest.y, `pressed at ${pressed.y}, was ${rest.y}`);
-    const name = 'Hob, the innkeeper';
-    const says = (k: string) => file('text.json')['npc.hob.short'] === k;
-    await search(p, 'hob', /innkeeper/);
-    await sheet(p).getByRole('button', { name: 'Edit the words' }).click();
-    const field = sheet(p).getByRole('textbox', { name: 'name' });
-    assert.equal(await field.inputValue(), name);
-    await chipped(p, async () => {
-      await field.fill('Hob the host');
-      await field.blur();
-    });
-    await until(() => says('Hob the host'), 'the words in text.json');
-    await p.waitForFunction(() =>
-      document
-        .querySelector('[data-testid=loka-book] [role=heading]')
-        ?.textContent?.includes('Hob the host'),
-    );
-    await undo(p).click();
-    await until(() => says(name), 'Undo');
-    await p.close();
-  },
-);
+  };
+  await p.getByRole('button', { name: 'Edit who they are' }).click();
+  await opened();
+  const [last, foot] = [await box(end), await box(p.getByRole('button', { name: LABEL.leave }))];
+  assert.ok(last.y + last.height <= foot.y, `its end at ${last.y}, over ${foot.y}`);
+  await rest.click();
+  await p.setViewportSize({ width: 390, height: 320 }); // what opens is taller than the page
+  await opened();
+  const [pressed, strip] = [await box(rest), await box(p.getByText(/^Playtest/))];
+  assert.ok(pressed.y >= strip.y + strip.height, `pressed at ${pressed.y}, under ${strip.y}`);
+  await p.close();
+});
+
+// Breaks (loka-hcnlh.184.4): a name written on a person's sheet still the old one at the head of the game's page of them, as
+// words alone bring no reload.
+test('a name written on their sheet is at the head of their page', LONG, async () => {
+  const p = await book(390);
+  await p.getByRole('button', { name: 'Hob, open' }).click();
+  const name = 'Hob, the innkeeper';
+  const says = (k: string) => file('text.json')['npc.hob.short'] === k;
+  await search(p, 'hob', /innkeeper/);
+  await sheet(p).getByRole('button', { name: 'Edit the words' }).click();
+  const field = sheet(p).getByRole('textbox', { name: 'name' });
+  assert.equal(await field.inputValue(), name);
+  await chipped(p, async () => {
+    await field.fill('Hob the host');
+    await field.blur();
+  });
+  await until(() => says('Hob the host'), 'the words in text.json');
+  await p.waitForFunction(() =>
+    document
+      .querySelector('[data-testid=loka-book] [role=heading]')
+      ?.textContent?.includes('Hob the host'),
+  );
+  await undo(p).click();
+  await until(() => says(name), 'Undo');
+  await p.close();
+});

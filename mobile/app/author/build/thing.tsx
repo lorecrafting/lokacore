@@ -1,5 +1,4 @@
-// A person's or item's own page (docs/design/build-open-page.md, Moving about; slice 4): its name and look,
-// where it starts and its parts, one open at a time; and the pencil on its Look page, which opens it.
+// A person's or item's own page (docs/system/book-ui.md; itempage.tsx draws it): where it starts, its parts, one open at a time.
 // Placement (card.ts `placement`, world_card.ts `choices`, picked from world.tsx `field`) is written by
 // mapedit.ts `put`; no words are written here.
 import type { ReactNode } from 'react';
@@ -123,7 +122,9 @@ function reach(id: string, part: string) {
   const file = fileAt(kind, key);
   setPart(id, part);
   const inRest = part && (part !== PLACED || spawned(compiledOf(kind, key)?.def ?? {})); // no sentence places a spawned one
-  if (file) opened.add(inRest ? restKey(file) : part ? placeKey(file) : addsKey(file));
+  if (!file) return;
+  opened.delete(addsKey(file)); // one was picked
+  opened.add(inRest ? restKey(file) : part ? placeKey(file) : addsKey(file));
 }
 
 /** Where it starts, then a line for each part it has; `d` its source where that is read, else as compiled. */
@@ -203,7 +204,7 @@ function whole(
   };
   const compiled = compiledOf(kind, key)?.def ?? {};
   const all = d.extends === undefined ? d : merged(compiled, d); // its source, so one the compile refuses is said too
-  const added = (p: string) => (opened.delete(addsKey(file)), reach(id, p));
+  const added = (p: string) => reach(id, p);
   const own = { key, file, d: all, parts, services: compiled.services, spawned: spawned(says) };
   return thingPage({
     ...{ file, whole: all, on },
