@@ -56,6 +56,12 @@ test('an answer says what it does, then where it leads', () => {
     'It tests intimidate against 3. If passed, it cannot be picked again. If passed, it dims. If passed, win. If passed, it reaches fate: told. Then the talk ends. If failed, it leads to “No.”.',
     'a failed test does none of it',
   );
+  const always = { availability: { from: 1 }, narration_variants: [{}], check: lean.check };
+  assert.equal(
+    told(always),
+    'Offered only from a set time. It tests intimidate against 3. It has 1 other reply. Then back to the answers.',
+    'hours and other words ask for no test passed',
+  );
   assert.equal(told({}, { line: '"Now?"' }), 'It leads to "Now?".', 'not in marks twice');
   assert.equal(told({}, {}), 'It leads to an unwritten line.', 'nor in marks at all');
   assert.equal(told({ once: true, asked: true }), 'It can be picked once. It dims once picked. Then back to the answers.'); // prettier-ignore
