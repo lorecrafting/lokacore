@@ -289,6 +289,7 @@ test('an answer starts a quest', CASE, async () => {
     'the quest',
   );
   await find('npc_1');
+  await act('Edit who they are').waitFor(); // drawn, whichever part stood open
   if (!(await act('More…').count()))
     for (const name of ['Edit who they are', '1 conversation']) await act(name).click();
   await act('More…').click();
@@ -305,6 +306,7 @@ test('an answer starts a quest', CASE, async () => {
 // Trade not selling it for that price.
 test('a shop is made with an offer and bought from in play', CASE, async () => {
   await find('npc_1');
+  await act('Edit who they are').waitFor();
   if (!(await act('＋ Add to it').count())) await act('Edit who they are').click();
   await act('＋ Add to it').click();
   await wrote(

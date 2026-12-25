@@ -20,7 +20,7 @@ function scroller(el: HTMLElement) {
 const SOON = 1000; // ms after a press in which what it opened is read and drawn
 let pressed: { el: Element; at: number } | undefined; // none after a reload, which goes back to where the author was
 for (const type of ['click', 'keydown'])
-  globalThis.document?.addEventListener(
+  globalThis.addEventListener?.(
     type,
     (e) => {
       const el = (e.target as Element | null)?.closest?.('[role=button]');
