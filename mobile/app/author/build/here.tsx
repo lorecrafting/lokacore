@@ -7,7 +7,7 @@ import { Text, View } from 'react-native';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink, standing } from './build.ts';
 import { cap, things } from '../../book/model.ts';
-import { given, madeOf, roomLine, said } from './given.ts';
+import { given, hasLines, madeOf, roomLine, said } from './given.ts';
 import { BUSY, opened as opened$ } from './formwrite.ts';
 import { ownLine } from './field.tsx';
 import { behind } from './behind.tsx';
@@ -163,7 +163,7 @@ function personFile(id: string) {
 function inRoom(id: string) {
   const [r, file, room] = [roomLine(id), personFile(id), find(known.here())];
   if (!r && file && room) {
-    const add = () => void run(() => ed.lineIn(file, room), BUSY); // blank: its words are written where it then stands
+    const add = () => void run(() => ed.lineIn(file, room, hasLines(id)), BUSY); // blank: its words are written where it then stands
     return <View style={SEEN}>{act(WORDS.line, add, undefined, `line ${id}`)}</View>;
   }
   return (
@@ -230,7 +230,7 @@ function each(room: string, all: Thing[], whole: (t: Thing) => ReactNode) {
       {all.map((t, i) => (
         <View key={t.id}>
           {all.length > 1 && <View style={row}>{press(t)}</View>}
-          {lines.indexOf(lines[i]) === i && inRoom(t.id)}
+          {(!lines[i] || lines.indexOf(lines[i]) === i) && inRoom(t.id)}
           {whole(t)}
         </View>
       ))}

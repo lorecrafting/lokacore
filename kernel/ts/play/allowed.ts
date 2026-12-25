@@ -237,7 +237,7 @@ export const turnOn = (
   return missing.length ? declaring(missing) : undefined;
 };
 /** The cartridge.json ops that declare `caps`, each at its registry version; none when one is not in the registry. */
-const declaring = (caps: string[]) => {
+export const declaring = (caps: string[]) => {
   const rows = caps.map((o) => REGISTRY.find((c) => c.key === o));
   if (!rows.every((c) => c)) return undefined;
   return rows.map((c) => ({ path: ['requires', 'capabilities', c!.key], value: c!.version }));

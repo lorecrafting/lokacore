@@ -51,6 +51,8 @@ const away = (id: string) =>
   !!lineOf(id)?.room &&
   lineOf(id)!.room!.key !== given!.here() &&
   !given!.game.world?.().state.created?.[id];
+/** Whether entity `id` has lines for a room or a condition, its template's too. */
+export const hasLines = (id: string) => !!lineOf(id)?.room_line_variants?.length;
 /** The line of its own entity `id` has in the room here, its key and words: the one the page shows, else the one written for
  * this room, else, where it starts, its plain one; none for a person who has none here yet, or for one the files give none. */
 export function roomLine(id: string) {

@@ -1,4 +1,5 @@
 // The gestures of `Rules and actions here` (mapedit.ts runs them): a new rule or action that lives where it was added.
+import { declaring } from './allowed.ts';
 import type { MapRoom } from './map.ts';
 import type { Run } from './mapedit.ts';
 
@@ -33,4 +34,28 @@ export async function rule(
     ...Object.entries(rest).map(([k, value]) => ({ path: [k], value })),
   ]);
   return file;
+}
+
+type Line = { room?: string; when?: object };
+/** A blank line for room `r` of the person `file` holds (loka-a3juf): after those with a condition, tried first, and before
+ * one for every room, which would keep it from ever showing. None when the room has one. `had`: they have lines, from
+ * whatever file; a child's own list would replace its template's. Turns the lines on in a world that has none yet. */
+export async function lineIn(s: Run, file: string, r: MapRoom, had: boolean) {
+  const owner = 'description_variant';
+  await s.change<{ requires?: { capabilities?: object } }>('cartridge.json', (c) =>
+    owner in (c.requires?.capabilities ?? {}) ? [] : (declaring([owner]) ?? []),
+  );
+  await s.change<{ room_line_variants?: Line[] }>(file, ({ room_line_variants: own }) => {
+    if (had && !own) no('their other lines are in another file, a template: add this one there');
+    const lines = own ?? [];
+    if (lines.some((v) => v.room === r.key && !v.when)) return [];
+    const every = lines.findIndex((v) => !v.room && !v.when);
+    const at = every < 0 ? lines.length : every;
+    const value = [
+      ...lines.slice(0, at),
+      { room: r.key, description: { prose: '~' } },
+      ...lines.slice(at),
+    ];
+    return [{ path: ['room_line_variants'], value }];
+  });
 }

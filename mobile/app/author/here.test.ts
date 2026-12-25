@@ -1,4 +1,4 @@
-// size: allow 530, every case opens the one hall this file sets up
+// size: allow 575, every case opens the one hall this file sets up
 // People and things open in place, and their own page's parts (author/build/here.tsx, thing.tsx, parts.ts,
 // loka-hcnlh.184.4). The writes' own rules are mapedit's (kernel/ts/test/author_mapedit.test.ts).
 import assert from 'node:assert/strict';
@@ -24,7 +24,7 @@ const { known } = await import('./build/known.ts');
 const { run, wire } = await import('./build/roomedit.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 const store = await import('./build/given.ts'); // `given` is swapped by `give`
-const { give } = store;
+const { give, roomLine } = store;
 const { addWith } = await import('./build/add.tsx');
 const { tagged } = await import('./prose_rules.ts');
 
@@ -63,7 +63,7 @@ const spawned = (kind?: string, key?: string) => {
     ? () => ({ state: { created: { e9: { definition } } } })
     : undefined;
 };
-let entities: { id: string; name: string }[] = []; // who the page shows
+let entities: { id: string; name: string; room_line?: string }[] = []; // who the page shows
 let own: string[]; // the fields a file writes itself
 const settle = () => new Promise((r) => setTimeout(r, 5));
 const buttons = (tree: unknown) =>
@@ -498,6 +498,8 @@ test('a person elsewhere is offered a line for this room, not the one of where t
   const hen = canon.npcs[HEN] as Record<string, unknown>;
   const was = { ...hen };
   const has = (label: string) => nodes(under(['e1'])).some((n) => words(n) === label);
+  /** The key of the line its pencil has here. */
+  const line = () => roomLine('e1')?.key;
   const ADD = 'Add a line for this room';
   Object.assign(hen, { room: at('room', 'loft'), room_line: 'npc.hen.room' });
   source = '{"room":"loft","room_line_variants":[{"description":{"prose":"A [hen] sleeps."}}]}';
@@ -506,22 +508,63 @@ test('a person elsewhere is offered a line for this room, not the one of where t
     assert.deepEqual([has(ADD), has('Words in the room')], [true, false]);
     named(under(['e1']), ADD)!.props.onPress();
     await settle();
-    const [, sent] = posts.find(([route]) => route.includes('change'))!;
+    const [, sent] = posts.find(([, sent]) => sent.file === 'npcs/hen.json')!;
     assert.deepEqual(sent.ops, [
       {
         path: ['room_line_variants'],
         value: [
+          { room: 'hall', description: { prose: '~' } }, // before the one for every room, which would hide it
           { description: { prose: 'A [hen] sleeps.' } },
-          { room: 'hall', description: { prose: '~' } },
         ],
       },
     ]);
     hen.room_line_variants = [{ room: at('room', 'hall'), description: 'npc.hen.hall' }];
     assert.deepEqual([has(ADD), has('Words in the room')], [false, true]);
+    // Breaks: the pencil on another line than the one read: the hour's own shown, the plain one opened; or an hour's, not in
+    // force, opened as if it were what she has here
+    const night = { room: at('room', 'hall'), when: {}, description: 'npc.hen.night' };
+    hen.room_line_variants = [night, ...(hen.room_line_variants as object[])];
+    entities = [{ id: 'e1', name: 'npc.hen.short', room_line: 'npc.hen.night' }];
+    assert.equal(line(), 'npc.hen.night');
+    entities = [];
+    assert.equal(line(), 'npc.hen.hall');
+    hen.room_line_variants = [night];
+    assert.deepEqual([has(ADD), line()], [true, undefined]);
     Object.assign(hen, { room: at('room', 'hall'), room_line_variants: undefined });
     assert.deepEqual([has(ADD), has('Words in the room')], [false, true]);
   } finally {
     for (const k of Object.keys(hen)) delete hen[k];
     Object.assign(hen, was);
+  }
+});
+
+// Breaks (review of the per-room lines): of two people away from their rooms only the first offered a line; or a spawned
+// creature, which has its line wherever it roams, offered one for this room.
+test('each person away from their room is offered a line, a spawned one none', () => {
+  const [hen, npcs] = [canon.npcs[HEN] as Record<string, unknown>, canon.npcs as object];
+  const was = { ...hen };
+  const ADD = 'Add a line for this room';
+  const adds = (...ids: string[]) =>
+    nodes(under(ids)).filter((n) => words(n) === ADD && n.props?.onPress).length;
+  Object.assign(hen, { room: at('room', 'loft'), room_line: 'npc.hen.room' });
+  Object.assign(npcs, { 's@1:npc/far': { key: 'far', room: at('room', 'loft') } });
+  entities = [
+    { id: 'e1', name: 'npc.hen.short' },
+    { id: 'e4', name: 'npc.far.short' },
+    { id: 'e9', name: 'npc.hen.short' },
+  ];
+  known.files['s@1:npc/far'] = 'npcs/far.json';
+  known.nodes.push({ kind: 'npc', ref: 's@1:npc/far' } as never);
+  try {
+    pencil('e1', 'e4');
+    assert.equal(adds('e1', 'e4'), 2);
+    spawned('npc', 'hen');
+    pencil('e9');
+    assert.deepEqual([adds('e9'), roomLine('e9')?.key], [0, 'npc.hen.room']);
+  } finally {
+    spawned();
+    for (const k of Object.keys(hen)) delete hen[k];
+    Object.assign(hen, was);
+    delete (npcs as Record<string, unknown>)['s@1:npc/far'];
   }
 });

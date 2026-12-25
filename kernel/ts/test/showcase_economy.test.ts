@@ -378,7 +378,7 @@ test('economy 9: from step 5, a seen lift; the guard arrests on the next entry; 
   assert.ok(!market.lines.includes('npc.guard.arrest'));
   s = market.world;
   assert.equal(where(s, s.body), room(s, 'market_row'));
-  assert.equal(describeEntity(s, s.character, guard, 'room_line'), 'npc.guard.room');
+  assert.equal(describeEntity(s, s.character, guard, 'description'), 'npc.guard.description');
   valid(s);
   const second = lift(s, 'beeswax_candle'); // a new crime marks the face again
   assert.deepEqual(
