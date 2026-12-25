@@ -226,7 +226,7 @@ fail*. A recipe adds *Uses up* and *Makes*.
 
 **Cutscene** (own page; `cutscene.tsx`, `cutpages.tsx`; loka-mgcff.7). Its pages, turned as the player will turn them, which changes
 nothing in the play; their pencil opens them all to be written, one under another. Then a sentence: when it plays, that it
-plays once and cannot be skipped, and what follows. A dream (`presentation_only`) is the same page.
+plays once and, but for a dream, cannot be skipped, and what follows. A dream (`presentation_only`) is the same page.
 
 **Schedule** (person's page; now `schedule.tsx`). One line an hour that is listed: *From 6: Room name.* With `walks
 there` or not, a case (*if it rains: Room name instead*) and the words told as they leave. *Between these hours they stay

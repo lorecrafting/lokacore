@@ -1821,7 +1821,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     each bed whose entitlement a service gives, is a true-or-false player fact, is not the dream's
     credit and is no other dream's bed (loka-hcnlh.153). Any other scene that is not modal draws
     its raw `on` under Advanced.
-  - **A cutscene's own page** (`cutscene.tsx`, `cutpages.tsx`; loka-mgcff.7). Its title, and its name in Project, is when it plays (`When the player enters <room>`) unless it has a name. First its
+  - **A cutscene's own page** (`cutscene.tsx`, `cutsaid.ts`, `cutpages.tsx`; loka-mgcff.7). Its title, and its name in Project, is when it plays (`When the player enters <room>`) unless it has a name. First its
     pages, one at a time as the player gets them, each with `Continue`, the last with `Play again`, and a dot for each page, which turns to it; a dream's question has its answers as buttons. Turning them writes nothing, leaves the
     playtest be, and starts again once the page is closed. Their pencil opens them all to be written, one under another, each typed in a box and written on leaving it; while words are still to write, or not saved, they stand open. `Page N` opens what can be done to it: `Add a page after`, `Move up`, `Move down`,
     `Join with the next` (a `.cut`'s) and `Remove`, one that cannot greyed with why; Alt with an arrow moves it. `Add a page` follows the last. The pages are its `.cut`'s, where
@@ -1829,11 +1829,12 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     drops the `steps`. An act pressed straight from a box waits for its words to be written; while a page's words are unwritten (a refused save), every act is refused, saying so, as is one
     on pages that another editor changed. Unsaved words follow their page as others are written, split or moved (`cutdrafts.tsx`); those whose page another editor
     changed are said under the pages, `Not saved: “…”`, with `Discard`. A dream has exactly three, then its question and
-    each answer with what they read then. Under the pages, a sentence with its pencil: `It plays once, when <moment>. The player cannot skip it.`, what follows (`Then <fact> becomes <value> and <point> reaches <ending>.`) and how it is drawn, each value opening its picks or its field.
+    each answer with what they read then. Under the pages, a sentence with its pencil: `It plays once, when <moment>. The player cannot skip it.` (a dream, which they can close, without the last), what follows (`Then <fact> becomes <value> and <point> reaches <ending>.`) and how it is drawn, each value opening its picks or its field.
     `Everything else`: its other fields, what it can still be given, Delete, and a folded `Advanced`: its kind (modal or
     presentation only, as picks: a switch writes the whole new branch), its raw `steps` and, when its sentence does not own all of it, its raw `on`. A Checks row aimed at one of these
     opens them. A pattern (abstract), or one that extends another, is the same page; one with no pages of its own says they are in the cutscene it extends
-    and offers no first page, which would replace them all: its raw `steps` under Advanced can. One kept in its area's one file (`areas/<a>.json`) is still the plain form.
+    and offers no first page, which would replace them all: its raw `steps` under Advanced can. Its sentence is said with what the other wrote, merged map by map as the compiler does;
+    until the game holds it, when it plays is said to show once it does. A pattern's sentence says it is one. One kept in its area's one file (`areas/<a>.json`) is still the plain form.
   - **World settings** (`settings.tsx`, `worldcaptions.ts`; loka-hcnlh.184.19). `cartridge.json`'s page: a row of its parts, the current one marked, then that part's
     fields alone: `The game` (its name, where it starts, chapters, what it needs, and any field no other part has), `Time and weather`, `Stats` (with links to `Pools` and
     `Attributes`), `Combat and death`, `Levels`, `Movement`. A Checks row's field shows its part. The first field added to `world` makes it, the last removed takes it away. Every field of

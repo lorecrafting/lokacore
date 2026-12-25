@@ -85,7 +85,10 @@ const picks = (
 );
 
 const spaced = (key: string) => key.replaceAll('_', ' ');
-const keyOf = (v: unknown) => String((v as { key?: unknown })?.key ?? v); // a short key or a ref
+const keyOf = (v: unknown) => {
+  const of = v as { key?: unknown; param?: unknown } | undefined;
+  return String(of?.key ?? of?.param ?? v); // a short key, a ref, or what a pattern leaves to be given
+};
 const bed = (on: On) => on.rest as { room?: unknown; detail?: unknown };
 /** Whether it is a dream, which plays as the player sleeps. */
 export const dreams = (doc: Record<string, unknown>) =>
@@ -102,12 +105,12 @@ export function plays(on: On, kind = kindOf(on)) {
   if (!Object.keys(on).length) return WORDS.unset;
   if (kind === 'start') return WORDS.start;
   if (kind === 'entered') return WORDS.enters(called('room', on.entered));
-  if (kind === 'entered_area') return WORDS.entersArea(areaName(String(on.entered_area)));
-  if (kind === 'rest') return WORDS.rests(String(bed(on).detail), called('room', bed(on).room));
+  if (kind === 'entered_area') return WORDS.entersArea(areaName(keyOf(on.entered_area)));
+  if (kind === 'rest') return WORDS.rests(keyOf(bed(on).detail), called('room', bed(on).room));
   if (kind === 'action') return WORDS.action(called('action', on.action));
   if (kind === 'story_point')
-    return WORDS.point(called('story_point', on.story_point), spaced(String(on.outcome)));
-  return WORDS.quest(called('quest', on.quest), spaced(String(on.outcome)));
+    return WORDS.point(called('story_point', on.story_point), spaced(keyOf(on.outcome)));
+  return WORDS.quest(called('quest', on.quest), spaced(keyOf(on.outcome)));
 }
 
 /** What `kind`'s `offered` start on, by name: a bed and an area in a row, the rest a long-list field (world.tsx). */

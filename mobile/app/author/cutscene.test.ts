@@ -131,6 +131,12 @@ test('a cutscene reads as the player turns it, then when it plays', async () => 
 test('what is to be written stands open, and what follows is said', async () => {
   const blank = await opened({ ...modal, steps: [{ type: 'narrate', text: { prose: '~' } }, ...modal.steps.slice(2)] }); // prettier-ignore
   assert.equal(blank.shown().filter((x) => x.type === 'TextInput').length, 1);
+  const asks = structuredClone(DREAM) as any;
+  asks.steps[3].choices[1].text.prose = '~';
+  assert.ok(
+    (await opened(asks)).shown().some((x) => x.type === 'TextInput'),
+    'an answer to write',
+  );
   const on_end = { assign: [{ fact: 'rang', value: true }], story_point: 'bell', outcome: 'rung' };
   const s = await opened({ ...modal, on_end, treatment: 'reverie' });
   assert.match(
@@ -212,6 +218,8 @@ test('a dream turns its pages, asks, and answers', async () => {
   assert.deepEqual(seen, [['Snow.'], ['A door.'], ['A hand.'], ['Take it?'], ['It fades.']]);
   await s.label('Play again');
   assert.deepEqual(said(), ['Snow.']);
+  await s.label('Page 2'); // of three and a question
+  assert.deepEqual(said(), ['A door.']);
   assert.ok(!s.all().includes('Add a page'), 'a dream has three');
   assert.ok(s.text().includes('Page 1'));
   await assert.rejects(s.label('Page 1'), 'nor is one moved or removed');
@@ -220,9 +228,44 @@ test('a dream turns its pages, asks, and answers', async () => {
 // Breaks: a pattern (abstract), or one that extends another and leaves its kind out, drawn as the plain form.
 test('a pattern is the same page', async () => {
   const s = await opened({ abstract: true, steps: modal.steps });
-  assert.match(s.said(), /The first page\..*It does not play yet: pick when\./);
+  assert.match(
+    s.said(),
+    /The first page\..*It is a pattern: what extends it says when it plays, or pick when\./,
+  );
   const child = await opened({ extends: 'x' });
   assert.ok(child.text().includes('Its pages are written in the cutscene it extends.'));
+  assert.match(child.said(), /When it plays shows once the game has it, or pick when\./);
+  const on = { entered: { param: 'room_in' } };
+  const told = (await opened({ abstract: true, on, steps: modal.steps })).said();
+  assert.match(told, /what extends it plays once, when the player enters room in\./);
+  assert.doesNotMatch(told, /It plays once/);
+});
+
+// Breaks: a child said not to play when its parent says when, or a part it changes said without the rest of it; what its
+// parent wrote put behind a press that would write nothing; or the moment it had before said while the world does not compile.
+test('a cutscene that extends another is said whole', async () => {
+  const ref = (kind: string, key: string) => ({ cartridge_id: 'w', cartridge_version: '1', kind, key }); // prettier-ignore
+  const at = 'w@1:scene/child';
+  const says = async (mine: object, made: object) => {
+    give({ canon: () => ({ scenes: { [at]: made } }) } as never);
+    const s = await opened({ extends: 'x', steps: modal.steps, ...mine });
+    known.files = { [at]: s.file };
+    return s;
+  };
+  const on = { entered: ref('room', 'inn') };
+  const s = await says({}, { on, control: 'modal', treatment: 'reverie' });
+  assert.match(s.said(), /It plays once, when the player enters inn\. The player cannot skip it\. It is drawn as a reverie\./); // prettier-ignore
+  await s.label('Edit when it plays');
+  await assert.rejects(s.label('reverie'));
+  await s.label('the player enters inn');
+  assert.ok(s.keys().includes('kind entered'));
+  const point = { story_point: 'bell', outcome: 'rung' };
+  const part = await says({ on: { outcome: 'rung' } }, { on: point, control: 'modal' });
+  assert.match(part.said(), /when bell reaches rung\./);
+  const turned = await says({ on: { story_point: 'bell', outcome: 'rung' } }, { on: { quest: ref('quest', 'q'), outcome: 'x' }, control: 'modal' }); // prettier-ignore
+  assert.match(turned.said(), /when bell reaches rung\./);
+  known.files = {};
+  assert.match((await opened({ extends: 'x', on: { outcome: 'rung' } })).said(), /shows once the game has it/); // prettier-ignore
 });
 
 // Break (F9.3): the scene's control (modal or presentation only) and the raw `on` draw open in the
@@ -248,6 +291,7 @@ test('a Checks row aimed at control or a non-modal on opens Advanced', async () 
   const s = await opened({ on: modal.on, control: 'presentation_only' });
   const on = `${s.file}:["on"]`;
   assert.ok(!s.keys().includes(on), 'folded before any aim');
+  assert.doesNotMatch(s.said(), /It plays once|does not play/, 'the engine plays none like it');
   aimAt(s.file, ['on']);
   assert.ok(s.keys().includes(on), 'aimed at on: open');
   aimAt(s.file, ['control']);
@@ -263,6 +307,9 @@ test('a Checks row opens the page or the sentence it is aimed at', async () => {
   const s = await opened(modal);
   aimAt(s.file, ['steps', 1, 'text']);
   assert.equal(s.shown().filter((x) => x.type === 'TextInput').length, 2);
+  assert.ok(!s.keys().some((k) => k.startsWith('branch ')), 'its page is enough');
+  aimAt(s.file, ['steps', 2, 'type']); // no page draws it
+  assert.ok(s.keys().some((k) => k.startsWith('branch ')), 'Advanced, open'); // prettier-ignore
   aimAt(s.file, ['on', 'outcome']);
   assert.ok(s.keys().includes('kind story_point'));
   unaim(aim.key);
@@ -284,8 +331,19 @@ test('a cutscene is called by when it plays', async () => {
   const when = 'When old bell reaches rung twice';
   known.nodes = [{ kind: 'scene', ref: at }] as never;
   assert.deepEqual(called(), [when, when]);
+  give({ canon: () => ({ scenes: { [at]: { on: {} } } }) } as never);
+  known.story = { ...known.story! }; // a new compile's
+  assert.deepEqual(called(), ['tale', 'tale'], 'no moment is set');
+  give({ canon: () => ({ scenes: { [at]: { on } } }) } as never);
   known.story = { ...known.story!, names: { [at]: 'The snow dream' } };
   assert.deepEqual(called(), ['The snow dream', 'The snow dream']);
+});
+
+// Breaks: the quest a changed moment left with nothing to start it told nowhere.
+test('a quest it no longer starts on is said to be unused', async () => {
+  assert.ok(!(await opened(modal)).text().some((w) => /is now unused/.test(w)));
+  Object.assign(triggers.named, { [`c${n}_quest`]: [`scene/c${n}`] });
+  assert.ok((await opened(modal)).text().includes(`c${n - 1}_quest is now unused`));
 });
 
 // Breaks (loka-hcnlh.153): a dream drawing no Plays when (presentation_only is not modal), or no raw
@@ -295,6 +353,7 @@ test('a dream says it plays on rest and its picks are beds', async () => {
   const rest = { room: 'inn', detail: 'cot', entitlement: 'paid', credit: 'slept', quest: 'q' };
   const s = await opened({ on: { rest }, control: 'presentation_only' });
   assert.match(s.said(), /It plays once, when the player sleeps at cot in inn\./);
+  assert.doesNotMatch(s.said(), /skip/, 'the player may close a dream');
   await s.label('Edit when it plays');
   await s.label('the player sleeps at cot in inn');
   const picks = s.keys().filter((k) => /^(kind|value) /.test(k));

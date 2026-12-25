@@ -22,6 +22,7 @@ import { ordered } from './refs.ts';
 import { foot, refusal, tell } from './roomedit.tsx';
 import { act, sheets } from './sheet.tsx';
 import { referrers } from './thing.tsx';
+import { byKey, wholeOf } from './whole.ts';
 
 const WORDS = {
   after: 'What follows',
@@ -61,9 +62,6 @@ const mayFail = (quest: string, { evidence }: Goal) =>
   evidence === 'post_activation_event'
     ? { op: 'any', items: [running(quest), running(quest, 'objectives_complete')] }
     : running(quest);
-/** Compiled references written as a source file does: by key. */
-const byKey = (v: unknown) =>
-  JSON.parse(JSON.stringify(v ?? null), (_, x) => (x?.cartridge_id && x.key) || x);
 const mine: { quest: string; starts: boolean; room: string; rule: string }[] = []; // the rules made since the page loaded: the game may not hold them yet
 /** A new rule with `step` for `quest`, once `when` holds. It waits for the player to enter a room, which the author may
  * change: one of the quest's own area where it has one, where no rule like it waits yet if one can be spared, so two endings
@@ -156,17 +154,6 @@ const answering = (quest: string, end?: Ending) =>
   end
     ? { event: 'quest_resolved', quest, outcome: end.outcome }
     : { event: 'quest_activated', quest };
-/** The quest with what its parent gives it, once the game holds it: a child is compiled whole. */
-function wholeOf(doc: Obj, made?: object): Obj {
-  if (doc.extends === undefined || !made) return doc;
-  const map = (x: unknown): x is Obj => !!x && typeof x === 'object' && !Array.isArray(x);
-  /** Map by map, as the compiler does it (lib/loka/content/extends.ex `merge`). */
-  const over = (theirs: unknown, mine: unknown): unknown =>
-    map(theirs) && map(mine)
-      ? { ...theirs, ...Object.fromEntries(Object.entries(mine).map(([k, v]) => [k, over(theirs[k], v)])) } // prettier-ignore
-      : mine;
-  return over(byKey(made), doc) as Obj;
-}
 /** All that can be added to it: what it lacks, how it ends, and where the file takes one. */
 function adds(key: string, f: Form, made?: object): ReactNode[] {
   const { file } = f.at;

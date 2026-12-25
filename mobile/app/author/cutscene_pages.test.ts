@@ -196,6 +196,22 @@ for (const [kind, doc, its] of [
     await s.press('Add a page');
     assert.deepEqual(s.said(), ['A.', 'Mine.', 'C elsewhere.', '~']);
   });
+// Breaks: words that could not be saved hidden as their pages play the old ones, wherever the page's words are kept.
+for (const [kind, text] of [
+  ['in place', { prose: 'B.' }],
+  ['by their key', 'scene.b'],
+] as const)
+  test(`pages stay open over words not saved: ${kind}`, async () => {
+    const s = await open({ ...STEPS, steps: [page('A.'), { type: 'narrate', text }, ...END] });
+    files.set('text.json', '{"scene.b":"B."}');
+    await s.reload();
+    await s.press('Edit the pages');
+    assert.equal(s.boxes().length, 0, 'shut while all is saved');
+    await s.press('Edit the pages');
+    s.boxes()[1]!.props.onChangeText('Mine.');
+    await s.press('Edit the pages');
+    assert.equal(s.boxes()[1]?.props.defaultValue, 'Mine.');
+  });
 test("a draft stays with its page's words", async () => {
   const s = await open(ON, CUT);
   s.boxes()[1]!.props.onChangeText('Mine.');
