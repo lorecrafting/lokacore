@@ -27,6 +27,7 @@ async function adding() {
 }
 /** The Build map, `room` selected on it. */
 async function onMap(room: string) {
+  await shut(); // a page being worked in stands on beside it
   await button('Map').click();
   await inPane(new RegExp(`^${room}, `)).click();
 }
@@ -54,7 +55,8 @@ async function find(key: string) {
   await p.getByRole('textbox', { name: 'Search names, words and commands' }).fill(key);
   await row.waitFor();
   await row.click();
-  await sheet(p).getByRole('heading', { name: key, exact: true }).waitFor();
+  const title = /^npc_/.test(key) ? 'New person' : /^item_/.test(key) ? 'New item' : key; // neither has a name yet
+  await sheet(p).getByRole('heading', { name: title, exact: true }).waitFor();
 }
 /** The player's numbers on the Character page, then back to the room. */
 async function character() {
@@ -233,7 +235,7 @@ test('the choice is worded in place and offered in play', CASE, async () => {
     .nth(choices - 1)
     .waitFor();
   await p.getByRole('button', { name: 'words' }).first().click(); // the new answer: `answer_1` draws before `one`
-  await p.getByRole('textbox', { name: 'Words', exact: true }).fill('Ask the way');
+  await p.getByRole('textbox', { name: 'label' }).fill('Ask the way');
   await wrote(
     () => p.keyboard.press('Enter'),
     () => JSON.stringify(yard(talk).choices.answer_1).includes('Ask the way'),
@@ -288,7 +290,7 @@ test('an item is added to the room, then put on the person', CASE, async () => {
     'the item reaches the person',
   );
   // Breaks (F6.2, loka-hcnlh.138): the move or its compile's reload sending the sheet back to the room
-  await sheet(p).getByRole('heading', { name: 'item_1', exact: true }).waitFor();
+  await sheet(p).getByRole('heading', { name: 'New item', exact: true }).waitFor();
 });
 
 // Breaks: an answer that cannot start a quest from the person's own page.
