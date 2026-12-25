@@ -290,7 +290,7 @@ export function atOf(file: string, g: Got) {
 function body(file: string) {
   if (file.endsWith('.scene')) return [refusal(), lines(file)]; // no JSON: its lines (scene.tsx)
   const g = load(file);
-  if (!g) return refusal();
+  if (!g) return [refusal(), missed.has(file) ? null : undefined];
   const doc = g.doc as Obj;
   const at = atOf(file, g);
   const key = file.replace(/^.*\//, '').replace(/\.\w+$/, '');

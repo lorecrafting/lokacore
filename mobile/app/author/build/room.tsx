@@ -132,7 +132,7 @@ sheets.room = {
     // a side open says its own refusal (ways.tsx)
     const head = [inspected(r.file, r.ref), openIn(key) ? null : refusal()];
     return first === undefined
-      ? head
+      ? [...head, undefined]
       : [...head, first, ways(undefined, key), happens(r), about(r)];
   },
 };

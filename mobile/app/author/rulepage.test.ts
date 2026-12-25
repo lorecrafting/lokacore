@@ -318,7 +318,7 @@ test('each sentence says its own part', () => {
   );
   assert.equal(
     told(statusSaid({ kind: 'debuff', modifies: [{ attribute: 'str', modifier: -2 }], ticks: [{ resource: 'hp', per_tick: 4 }], resistances: { fire: 50, cold: -20 }, blocks: ['cast'], fear: true, concealment: 'hidden' }, v, named)), // prettier-ignore
-    'A bad status. While it lasts, str is 2 lower; each time it gives 4 HP; fire damage is 50% lower and cold damage is 20% higher; they cannot do cast; they flee a fight; they are hidden.',
+    'A bad status. While it lasts, strength is 2 lower; each time it gives 4 HP; fire damage is 50% lower and cold damage is 20% higher; they cannot do cast; they flee a fight; they are hidden.',
   );
   assert.equal(told([lastsSaid({ duration: 'permanent' }, v, clock), eachSaid({ tick_every: 60 }, v, clock)]), 'When it is cured. Every 1 minute (game).'); // prettier-ignore
 });

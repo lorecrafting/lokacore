@@ -28,7 +28,7 @@ const { Strip, install, open, altClick, hear, sheets } = await import('./build/B
 const { known } = await import('./build/known.ts');
 const { Foot } = await import('./build/sheet.tsx');
 const { type } = await import('../book/tokens.ts');
-const { BUILD, closed, opened, restored, swapped } = await import('./build/build.ts');
+const { BUILD, closed, laid, opened, restored, swapped } = await import('./build/build.ts');
 const { strip } = await import('./build/source.ts');
 const label = (n: any) => n.props?.children?.props?.children;
 const press = (all: any[], name: string) =>
@@ -361,6 +361,24 @@ test('a place keeps the pages open under it, or beside it', () => {
   assert.deepEqual(wide.sheets, ['checks', 'room:loft', 'npc:hob']);
   assert.deepEqual(opened(wide, 'map', true).sheets, ['map', 'room:loft', 'npc:hob'], 'one place');
   assert.deepEqual(opened(opened(b, 'add'), 'map').sheets, ['room:loft', 'npc:hob', 'map']);
+  const over = { on: true, sheets: ['contents', 'npc:hob'] };
+  assert.deepEqual(
+    opened(over, 'contents').sheets,
+    ['npc:hob', 'contents'],
+    'one it was opened from too',
+  );
+  const deep = { on: true, sheets: ['checks', 'npc:hob', 'room:loft'] };
+  assert.deepEqual(swapped(deep, 'checks').sheets, ['checks'], 'but a jump back is back');
+  assert.deepEqual(
+    laid(['npc:hob', 'checks']),
+    { over: 'npc:hob', beside: 'checks' },
+    'the window widened',
+  );
+  assert.deepEqual(
+    laid(['npc:hob', 'add']),
+    { over: undefined, beside: 'add' },
+    'a tool is for the Book’s page',
+  );
   const full = { on: true, sheets: ['a', 'b', 'c', 'd'] };
   assert.deepEqual(opened(full, 'map').sheets, ['b', 'c', 'd', 'map'], 'the page on top stays');
   const from = (...sheets: string[]) =>
