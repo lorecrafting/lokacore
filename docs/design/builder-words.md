@@ -96,7 +96,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 - `kinds.ts`, `contents.tsx`, `search.tsx` (loka-hcnlh.184.10): one name for each kind, wherever Build names one: `person`, `spawn`, `door`, `building`, `transport`, `item`,
   `liquid`, `conversation`, `quest`, `cutscene`, `story point`, `rule`, `behaviour`, `service`, `restock`, `named condition`, `action`, `skill`, `emote`, `status`, `bleed`, `fact`,
   `topic`, `attribute`, `pool`, `text`. Never `npc`, `reaction`, `population`, `barrier`, `replenish` or `resource` to the author. `Search names, words and commands`, `Clear`,
-  `Loading…`, `New person`, `New item` (one with no name yet), `Type a name to find N more.`, `Your last change took N s to show.`, `Other name 1` (a list's rows, by their place);
+  `Here at the start: <names>.` (another room's page), `Loading…`, `New person`, `New item` (one with no name yet), `Type a name to find N more.`, `Your last change took N s to show.`, `Other name 1` (a list's rows, by their place);
   `Nothing found.`, `Recently opened`, `Recent changes`; the commands' `… the selected room`. Rule: [Book UI, Project](../system/book-ui.md#author-mode-dev-only).
 - `contents.tsx`, `namelist.tsx`, `search.tsx` (loka-mgcff.10): `Story`, `Facts`, `World settings` at the top; `Actions and spells`; `and N more`; `＋ Add something`, `New <kind>`, `Type the … first, then press New ….`;
   a search row's dim word is its kind and place; `The words could not be searched: <why>`, `Only the first N of M lines were looked at.` Never a key beside a name. Rule: [Book UI, Project](../system/book-ui.md#author-mode-dev-only).
@@ -251,10 +251,10 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   a list, never by a file's path. Rule: [Book UI, Checks](../system/book-ui.md#author-mode-dev-only).
 - `settings.tsx`, `settingscaptions.ts`, `worldcaptions.ts` (loka-hcnlh.184.19): the settings' parts, `The game`, `Time and weather`, `Stats`, `Combat and death`, `Levels`, `Movement`, and a plain name for
   every field of the settings, of pools and attributes, and of a liquid, a bleed, a transport and a building (`Game seconds in a real second`, `Most the player can carry (grams)`,
-  `Room they wake in`, `Free while their corpse is in`, `Status that mending cures`). A time says its unit. An answer that leads someone: `Who`, `For quest`, `What it does`. Never
+  `Room they wake in`, `Free while their corpse is in`, `Status that mending cures`). An answer that leads someone: `Who`, `For quest`, `What it does`. Never
   `cartridge`, `real_elapsed`, `derived`, `levelling`, `units_per_hour` or `bell_cue` to the author. Rule: [Book UI, World settings](../system/book-ui.md#author-mode-dev-only).
 - `thingcaptions.ts`, `abilitycaptions.ts` `choice`, `rules.tsx` (loka-hcnlh.184.20): a plain name for every field left: an exit's (`Leads to`, `Who can go through`, `Item needed to
   climb`), a thing in a room's (`Can be read`, `Things are gathered here`), a person's, an answer's, a door's, a service's, a restock's, a fact's (`Whose it is`, `Kind of value`), a
-  topic's, an emote's and a behaviour's; and each fixed choice in words (`added`, `only these`, `each player`, `yes`). Game time is always `(game seconds)`. `captions.test.ts` walks
+  topic's, an emote's and a behaviour's; and each fixed choice in words (`added`, `only these`, `each player`, `yes`). Game time is said in words (`2 days`), never in seconds alone: a caption in the code ends in `(game seconds)` to mark such a field, and the mark is not shown. `Type a time, such as 2 days, 3 hours or 90 minutes.`, `About N minutes of real time.` `captions.test.ts` walks
   the schemas and fails for a field with no name, so an engine change that adds one names it here. A behaviour's rules read `When`, `Only if`,
   `Then`; the parts nested in them keep the file's words. A conversation's `entry` is `How it opens`; a fact's owner is `each player` or `the whole world`, the two the engine loads. Rule: [Book UI, the generic sheet](../system/book-ui.md#author-mode-dev-only).

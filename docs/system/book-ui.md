@@ -1139,7 +1139,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       place, closes it.
     - **Margins.** The pane's text starts at the page's margin and is at most a page column wide; the Map alone runs to the
       pane's edges. A place's title shows only when it says more than its tab (`Checks · 2 refused`, the Map's `Level 1`).
-    - **Height.** Every control is a touch target; beside the page, where a mouse points (`pointer: fine`), a row is a line
+    - **Height.** Every control is a touch target, but a name in a sentence, as tall as its line; beside the page, where a mouse points (`pointer: fine`), a row is a line
       and its air (32) instead. A typed field's rule stops at the margin, the foot's Delete stands clear of `Referred to by`,
       and a long sheet scrolls to its last control, clear of the cues (audit F13.3, F13.4, F14.2).
     - **Crossing `WIDE`.** Narrowed, what is open covers the page.
@@ -1167,6 +1167,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       shuts the innermost: a picker, then its tray (loka-nj75c).
     - **Things by name.** A box that names a thing shows its name and takes its name or its key; its picks are names, a key beside one only where two share it.
       Every box is called by its caption, never by a key, to who hears it. A person or item with no name yet is titled `New person` or `New item`.
+    - **Lengths of time** (`lasting.tsx`; loka-jh7pl). A field that holds game seconds shows and takes them in words: `2 days`, `1 hour 30 minutes`, `3h`, or a
+      bare number of game seconds, by the calendar's own hour and day. Beside it, `About 2 minutes of real time.` where the world follows the real clock at a rate of its own
+      (never of a moment, `Runs out at`). What is no length is not written: it stays in the box, which says how to type one.
     - **Reading a file.** A page whose file is still being read says `Loading…`; that of a person or item no longer in the game says so, under its key.
     - **The end of a page.** `＋ Add to it` and `Everything else` open one at a time, and what opens is brought into view, never what was pressed out of it. What may be added stands in
       a tray, as a value's picker does.
@@ -1193,9 +1196,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     plain footer.
   - **A room's own page** (`room.tsx`, `about.tsx`; [the open page](../design/build-open-page.md), slice 7). Titled by the
     room's title, or its key while that is unwritten (wherever Build names a room; ruling 9), never `~`. From the top: the
-    refusal line; its file's `Name` and `Description`, drawn and written as its `def:` sheet's fields are (loka-hcnlh.133,
-    audit F4.1; none for a room defined in an area bundle); its ways out, the cross above; what happens here (below); and
-    `About this room`, shut until pressed: `Area: <area>`, opening the area's page; an `Area` field holding the room's area and
+    refusal line; its description as the player reads it, whose pencil opens its file's `Name` and `Description` (open while one is unwritten; no pencil for a
+    room an area's one file holds; loka-vssri); its ways out, the cross above; who and what starts there, each name a way to its page; what happens here (below); then
+    `＋ Add to it` (`Person`, `Item`, `Add rule`, `Add action`, made there) and `Everything else`, as every page ends; the room the player is in has the latter as `About this room`. It holds: `Area: <area>`, opening the area's page; an `Area` field holding the room's area and
     `Move to area` (empty: the root); the fields used rarely (its other descriptions, darkness, sound, tags and the
     like); `Fields`, its `def:` sheet; and the foot, `Referred to by` and `Delete <key>`.
     In Build the room page itself has the last two parts behind its one line (The quiet page). Another room's own page opens from the Map's `Edit`, a list, a search or a link.
@@ -1356,7 +1359,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     `linked, but not in the world: …` or `nothing linked yet`.
     - **A pencil** stands at each part and each beat. A part's opens its title with `Rename` (empty removes the title), `Remove` (its beats with it) and a number with
       `Add a beat here`. A beat's opens its title with `Rename`, `Remove` (no confirm: the Undo chip covers it), `Knowledge`, `Link…` (a fold of `Link <name>`)
-      and each thing linked to it, with its own marks and acts: `Go there` (the room an edge joins it to; none, no Go there), `Edit`, `File` (only where Edit is its own
+      and each thing linked to it, with its own marks and acts: `Go there` (the room a placement edge, `.room` or an item's `.location.room`, joins it to; none, no Go there), `Edit`, `File` (only where Edit is its own
       page: its file's generic sheet), `Trace`, `Consequences` and, for one the Flow draws, `Flow` (the walk centred on it).
     - **The foot** has `＋ Add a beat` (to the last part, by the outline's highest number + 1) and `＋ Add a part` (an untitled part, or with no outline asks /new for the
       starter; hidden while the last compile refused outline.json). `Everything else` holds `Pacing`, the seeds with no payoff and the things not in the story yet, each with its acts once pressed.
@@ -1875,7 +1878,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   every event a rule waits for and every list of steps is drawn as sentences, wherever the form meets one.
   [`say.ts`](../../kernel/ts/play/say.ts) makes them from the patterns in
   [`say_words.ts`](../../kernel/ts/play/say_words.ts); `sentence.tsx` draws them and `sentencepick.tsx` changes them.
-  - **A rule** reads `When`, `Only if`, `Then`, in that order, then `Once`, `Not again for (game seconds)`, `After (game seconds)`.
+  - **A rule** reads `When`, `Only if`, `Then`, in that order, then `Once`, `Not again for`, `After`.
     `Only if` always stands; with no condition it reads `Always`. A definition that extends another and
     writes no part of its own reads `As in its pattern`.
   - **Words.** A thing is said by its name; one with no name by its key, spaces for `_`. An open filter reads as

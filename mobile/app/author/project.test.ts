@@ -192,6 +192,11 @@ const hits = (...found: [string, string][]) => ({
 // no line; its own name listed again as words, an unwritten line at all; the kinds still under the results; a key drawn for
 // a thing or a field that has a name, or a text no thing owns with none at all.
 test('one search finds a thing by its name, its key or its words', async () => {
+  const lamp = world({ [R('item', 'lamp')]: 'items/lamp.json' });
+  lamp.graph.edges.push({ ...at('', 'loft'), from: R('item', 'lamp'), path: '.location.room' });
+  const lit = await panel(lamp);
+  await lit.type('lamp');
+  assert.equal(lit.labels()[1], 'lampItem · The Loft');
   const found = hits(
     ['text.json:4', '"npc.nell.greeting": "Mind the oven, it is hot.",'],
     ['text.json:5', '"sign.door": "The oven is shut.",'],

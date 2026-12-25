@@ -26,7 +26,7 @@ const files = new Map<string, unknown>([
 const ref = (kind: string, key: string) => `w@1:${kind}/${key}`;
 const NAMES = { [ref('npc', 'bram')]: 'Old Bram', [ref('item', 'key')]: 'a key' };
 async function api(path: string, sent?: any): Promise<[number, any]> {
-  if (sent) return [200, { id: 1 }];
+  if (sent) return (posts.push(...(sent.ops ?? [])), [200, { id: posts.length }]);
   if (path === '/story') {
     const all = Object.keys(NAMES).map((r) => ({ ref: r, kind: /:(\w+)\//.exec(r)![1] }));
     return [200, { map: [], graph: { nodes: all, edges: [] }, names: NAMES, files: {} }];
@@ -43,6 +43,7 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
     : [404, null];
 }
 const none = () => {};
+const posts: object[] = []; // what is written
 const went: string[] = [];
 let canon: object = {};
 give({ canon: () => canon, here: () => 'hall', game: { text: () => undefined } } as never);
@@ -341,4 +342,61 @@ test("an action's Add… offers no field of the other action definition", async 
       offers.join(),
     );
   }
+});
+
+// Breaks (loka-jh7pl): a length of time shown or written as a bare count of seconds; one that is no length written, or thrown
+// away with no word why; real time said where the world keeps none, or of a moment; our hours in a world with its own; a wait
+// in bare seconds.
+test('a length of time is typed and shown in words, with what it is in real time', async () => {
+  const open = async (cart?: object) => {
+    const p = await page('reactions', { ...LEVER, cooldown: 7200 }, cart);
+    await p.press('Edit how often');
+    await p.press('2 hours');
+    return p;
+  };
+  const p = await open();
+  const box = () => p.all().find((x) => x.props?.onChangeText)!.props;
+  const typed = async (t: string) => {
+    (box().onChangeText(t), box().onBlur(), await settle());
+    return posts.splice(0);
+  };
+  assert.deepEqual([box().accessibilityLabel, box().defaultValue], ['Not again for', '2 hours']);
+  assert.ok(p.says().includes('About 2 minutes of real time.'), p.says().join(' | '));
+  posts.length = 0;
+  assert.deepEqual(await typed('1 day'), [{ path: ['cooldown'], value: 86400 }]);
+  assert.deepEqual([await typed('a while'), box().defaultValue], [[], 'a while']);
+  assert.ok(p.says().includes('Type a time, such as 2 days, 3 hours or 90 minutes.'));
+  let drawn = 0;
+  known.redraw = () => void drawn++;
+  assert.deepEqual(
+    [await typed('2 hours'), drawn],
+    [[], 1],
+    'its own again: the page drawn without that line',
+  );
+  assert.ok(!p.says().some((w) => /^Type a time/.test(w)));
+  await typed('');
+  assert.ok(
+    p.says().some((w) => /^Type a time/.test(w)),
+    'emptied is no length',
+  );
+  assert.deepEqual(await typed('45'), [{ path: ['cooldown'], value: 45 }]);
+  const { lengthAt } = await import('./build/lasting.tsx');
+  const field = (kind: string, path: string[], value: number) =>
+    lengthAt({ file: 'a.json', kind } as never, path, { as: 'scalar', type: 'integer' } as never, value) as any[]; // prettier-ignore
+  assert.ok(field('quests', ['deadline', 'after'], 7200)[1]);
+  assert.ok(!field('quests', ['deadline', 'at'], 7200)[1], 'a moment is not so long');
+  canon = { calendar: { units_per_hour: 100, hours_per_day: 10 } };
+  assert.equal(field('reactions', ['cooldown'], 1200)[0].props.defaultValue, '1 day 2 hours');
+  assert.deepEqual(
+    await typed('3 hours'),
+    [{ path: ['cooldown'], value: 300 }],
+    'by its own calendar',
+  );
+  canon = {};
+  const wait = await page('reactions', LEVER);
+  await wait.press('Edit what it does');
+  await wait.press('5 minutes');
+  assert.ok(wait.all().some((x) => x.props?.onChangeText && x.props.defaultValue === '5 minutes'));
+  const none = await open({ requires: { capabilities: {} } });
+  assert.ok(!none.says().some((w) => /real time/.test(w)));
 });

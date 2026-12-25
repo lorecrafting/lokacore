@@ -9,7 +9,7 @@ import { given, learnedBy, said } from './given.ts';
 import { areaName, brings, ruleRows } from './homes.tsx';
 import { known } from './known.ts';
 import type { Value } from './quiet.tsx';
-import { fileName, nameOf, sheetFor, stem } from './refs.ts';
+import { fileName, nameOf, PLACED, sheetFor, stem } from './refs.ts';
 import { whenPlays } from './trigger.tsx';
 
 const WORDS = {
@@ -93,8 +93,7 @@ function places() {
   const rooms = new Set(known.rooms.map((r) => r.ref));
   const at = new Map<string, string>();
   for (const e of known.story?.graph?.edges ?? []) {
-    if (e.path === '.room' && rooms.has(e.to)) at.set(e.from, e.to);
-    if (e.path === '.items' && rooms.has(e.from)) at.set(e.to, e.from);
+    if (PLACED.has(e.path) && rooms.has(e.to)) at.set(e.from, e.to);
     if (e.path === '.npc') at.set(e.from, e.to);
   }
   return at;
