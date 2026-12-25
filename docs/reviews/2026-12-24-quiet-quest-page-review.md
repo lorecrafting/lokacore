@@ -47,3 +47,35 @@
 Not checked: a real phone, Safari, a screen reader; the whole suites (CI's run); the page in the running Book.
 
 Verdict: **CHANGES REQUIRED**. B1 and S4 are test cases; S1 to S3 are small fixes in the sentences and in `wholeOf`.
+
+## Re-check at `1e3b7d48a2d2a86f23030a506e370b4fbe487c11`
+
+One commit over `bf9b29d43`; that diff and what it touches. CI looked at once: `graph-diff` green, `ci` and `book-e2e` still running.
+
+### Dispositions
+
+- **B1, S4, N4:** closed. All ten breaks planted again; each is now caught.
+- **S1:** the code is right: a child and a new quest read "What starts it shows once the game has it.", and one the game holds with nothing to start or end it still reads "Nothing …". Its use on the page is not tested (R2).
+- **S2:** closed. `wholeOf` merges as `lib/loka/content/extends.ex` `merge` does. A partial deadline, offer and hints over compiled text keys and full refs read right, with a pencil only on the child's own.
+- **S3:** closed. The compiler allows a swap only `current_state` evidence, `repeatable`, no offer and no deadline (`lib/loka/content/exchanges.ex`, `valid_quest?`), so no compiled swap makes the sentence false.
+- **N1, N3:** closed. **N2:** closed for a quest whose goal is known (R1 for the rest).
+- **N5:** declined, accepted.
+
+### New findings
+
+- **R1 (should-fix)** `mobile/app/author/build/questsaid.ts:83`: a false sentence, new in this commit. A child the game does not hold yet, `{"extends":"base","patrol":{"interval":3}}` over a patrol quest, reads "Its goal is written in the quest it extends. It also has a patrol, which this goal does not use." The parent's goal is that patrol. `unused` compares with the child's own `evidence`, which is undefined, and is not given `unread`. The same with `expedition`. It is right once compiled.
+- **R2 (should-fix, test only)** `mobile/app/author/build/questpage.tsx:130` and `:151`: S1's fix can be undone on the page with the quest, questsaid, talkpage and talksaid tests green.
+  - `!!pathOf(q.ref)` replaced by `true` brings S1 back: an uncompiled child reads "Nothing starts it yet." The page test's `doesNotMatch(/Nothing (starts|ends) it/)` cannot see it, since its quest has an offer.
+  - Replaced by `false`, or the Ends stop always `WORDS.unknown`: a quest the game holds with nothing to start or end it reads "… shows once the game has it." No page test draws such a quest.
+- **R3 (nit)** `mobile/app/author/build/quest.tsx:160`: while the world does not compile, a key the child's file no longer has is still read from the old compiled quest. A child whose goal was changed from getting the ring to a condition reads "When the player gets ring after it starts." until the next good compile; before this commit its own goal won. No change is asked for.
+
+### Evidence
+
+- The four test files at this head: 40 pass.
+- 19 breaks planted one at a time and restored: 16 caught, three not (R2).
+- About 25 constructed quests drawn with the page's test harness. Each new value (a swap, a condition beside it, a leftover patrol or expedition, "a set time") opened its field, compiled and not.
+- Throwaway code deleted.
+
+Not checked: the real compiler was not run again (its merge and swap rules were read); a browser.
+
+Verdict: **CHANGES REQUIRED**, narrowly: one condition in `unused` with its case (R1), and page cases for S1 (R2).
