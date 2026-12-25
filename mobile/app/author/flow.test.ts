@@ -236,7 +236,7 @@ test("a dialogue centred draws each choice's link, then counts those with no the
     const one = texts();
     assert.deepEqual(one.slice(one.indexOf('Answers'), one.indexOf('Answers') + 2), [
       'Answers',
-      '1 more with nothing after',
+      '1 with nothing after', // no answer above it, so not "more"
     ]);
   } finally {
     story.graph.edges.splice(-2);

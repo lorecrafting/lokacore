@@ -1446,7 +1446,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     with an edge into the centre), the centre, `Unlocks` (the nodes it leads to); a band with no
     nodes is not drawn. For a fact the bands are its thread, as Trace's: `Set by`, then `Read by`.
     A band's node is its name with its kind dim beside it, never a key, a press re-centres the walk on it, with `Edit` when /story
-    named its file. The centre has, for a conversation, its `Answers` in the player's words, each with what it leads to, and `N more with nothing after`; it offers `Edit`, each person and item an edge joins it to (opening
+    named its file. The centre has, for a conversation, its `Answers` in the player's words, each with what it leads to, and `N more with nothing after` (`N with nothing after` when none leads on); it offers `Edit`, each person and item an edge joins it to (opening
     their own sheets) and `Go to <room>` for each room. A press on a node already on the trail
     cuts the trail back to it (never a loop). Re-centring keeps the walk one sheet: the stack
     neither grows nor reorders, and the body starts at its top. Back steps

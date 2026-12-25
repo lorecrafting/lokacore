@@ -149,6 +149,8 @@ test('Remove gives one Undo named by the field; it puts back that write', async 
 test("a list under a map's key adds by Add item", async () => {
   const doc = { alternates: { 'guard.greets': ['a'] } };
   const keys = ['fold @:["alternates"]', 'fold @:["alternates","guard.greets"]'];
+  const { opened } = await import('./build/formwrite.ts');
+  opened.add('cartridge.json rest'); // under Everything else (settings.tsx)
   const { at } = await pressed(doc, keys, 'cartridge/a.json');
   assert.equal(words(at('item @:["alternates","guard.greets"]')), 'Add item');
 });

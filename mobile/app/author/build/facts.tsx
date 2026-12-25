@@ -110,7 +110,12 @@ function fields(f: FactUsage) {
   const at: Step[] = ['facts', f.key];
   if (!form) return note(WORDS.loading);
   const cut = () => drop(form.at, at, Object(form.doc.facts)[f.key]);
-  return [deep(form, at, 'bare'), act(WORDS.cut, cut, undefined, 'cut')];
+  return [
+    deep(form, at, 'bare'),
+    <View key="cut" style={row}>
+      {act(WORDS.cut, cut)}
+    </View>,
+  ];
 }
 function line(f: FactUsage, by: By = { set: [], read: [] }) {
   const open = opened.has(keyOf(f));

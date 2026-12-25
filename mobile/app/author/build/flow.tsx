@@ -26,7 +26,7 @@ const WORDS = {
   go: (room: string) => `Go to ${room}`,
   nothing: 'Nothing here.',
   choices: 'Answers',
-  rest: (n: number) => `${n} more with nothing after`,
+  rest: (n: number, more: boolean) => `${n} ${more ? 'more ' : ''}with nothing after`,
   // flow.ts's FILTERS: a kind is hidden, the last two keep only their own
   filter: {
     story: 'Hide story points',
@@ -138,7 +138,7 @@ function choices(trail: string[], ref: string) {
             {node(trail, l.to)}
           </View>
         )),
-        rest > 0 ? line(WORDS.rest(rest), 'rest', ink('dim')) : null,
+        rest > 0 ? line(WORDS.rest(rest, links.length > 0), 'rest', ink('dim')) : null,
       ]
     : [];
 }

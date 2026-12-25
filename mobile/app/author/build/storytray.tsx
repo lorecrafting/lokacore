@@ -101,7 +101,7 @@ const bound = (short: string, refs: string[]) => {
   });
 };
 
-export const ACTS = { ...row, paddingHorizontal: 0 } as const; // mutate-skip: layout; in a tray, which has its own margin
+export const ACTS = { ...row, paddingHorizontal: 0 } as const; // mutate-skip: layout; the tray is inset (story.tsx)
 const CARDS = new Set(['room', 'npc', 'item']); // the kinds with their own sheet (room.tsx, thing.tsx)
 /** What may be done with thing `ref`: each one a page or the room it plays in. Edit is its card (its own sheet,
  * else its fields), File its fields beside a card. */

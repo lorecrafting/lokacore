@@ -32,12 +32,14 @@ export { goTo, sheetOf, STORY, storySheet } from './storytray.tsx';
 
 let picked: string | undefined; // the thing not in the story whose actions show
 const INSET = { paddingHorizontal: space.md } as const; // mutate-skip: layout
+/** The tray, its rows in from its edges as a form's are. */
+const inTray = (rows: ReactNode) => quiet.picker(<View style={INSET}>{rows}</View>);
 const trayOf = (id: string) => `tray story ${id}`;
 /** A line whose pencil opens `tray` under it. */
 function line(id: string, label: string, said: ReactNode, tray: () => ReactNode) {
   const open = opened.has(trayOf(id));
   const turn = () => openTray(open ? undefined : trayOf(id));
-  return quiet.line(label, open, turn, [said, open && quiet.picker(tray())]);
+  return quiet.line(label, open, turn, [said, open && inTray(tray())]);
 }
 /** How far a beat is, in words: what is wrong or gone, then what is unwritten, else that it is written. */
 function state(b: L.Beat, s: L.Story) {
@@ -107,7 +109,7 @@ function loose(s: L.Story) {
     ? [
         heading(WORDS.loose(refs.length)),
         nameList('story loose', names),
-        picked && !held.has(picked) ? quiet.picker(nodeActs(picked)) : null,
+        picked && !held.has(picked) ? inTray(nodeActs(picked)) : null,
       ]
     : [];
 }
