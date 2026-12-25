@@ -45,8 +45,15 @@ test('a hint that comes after time runs out', () => {
   assert.match(late([30], 50), /Time runs out before the hint shows\.$/); // a game day is 28.8 real minutes
   assert.doesNotMatch(late([28], 50), /Time runs out/);
   assert.match(late([24], 60), /before the hint shows/, 'time runs out first as both come at once');
-  assert.match(late([5, 29, 40], 50), /Time runs out before the 29 minutes are up\.$/);
+  assert.match(late([5, 29, 40], 50), /Time runs out before the hint after 29\.$/);
   assert.doesNotMatch(late([5, 28], 50), /Time runs out/);
+  assert.match(late([5, 24], 60), /before the hint after 24/, 'of several too');
+  const met = { deadline: { after: 86400 }, journal: { hints: { objectives_met: [{ after: 30, text: 'x' }] } } }; // prettier-ignore
+  assert.match(
+    read(goalSaid(met, v, named, false, 50)),
+    /before the hint shows\.$/,
+    'the goal met',
+  );
   assert.doesNotMatch(late([30]), /Time runs out/, 'no real clock');
 });
 

@@ -643,8 +643,10 @@ test('its foot adds hints, and has the words no stop has', async () => {
 // Breaks: a hint offered in a world with no real clock, which the compiler refuses, and the world with it.
 test('hints are added only where time follows the real clock', async () => {
   const journal = source.journal as object;
-  source.journal = { ...journal, hints: { active: [{ after: 3, text: { prose: 'Dig.' } }] } };
-  assert.match(words((await page())()), /Time runs out before the hint shows/); // two hours are 2.4 minutes
+  for (const stage of ['active', 'objectives_met']) {
+    source.journal = { ...journal, hints: { [stage]: [{ after: 3, text: { prose: 'Dig.' } }] } };
+    assert.match(words((await page())()), /Time runs out before the hint shows/, stage); // two hours are 2.4 minutes
+  }
   source.journal = journal;
   clock = {};
   known.files = {};

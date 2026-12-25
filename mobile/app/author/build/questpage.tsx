@@ -128,7 +128,7 @@ function ending(q: Quest, { outcome, by, own }: Ending, every: 'resolved' | 'fai
 function firstStops(q: Quest, starts: Row[]): quiet.Stop[] {
   const [say, v] = [named(q.f), value(q)];
   const begins = beginSaid(q.whole, v, say, ways(starts), !!pathOf(q.ref), rate());
-  const goal = goalSaid(q.whole, v, say, q.unread);
+  const goal = goalSaid(q.whole, v, say, q.unread, rate());
   return [
     {
       ...{ key: 'begins', head: WORDS.begins },
