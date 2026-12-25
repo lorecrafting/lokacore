@@ -178,6 +178,7 @@ test('New makes a person and opens it; a text needs its name', async () => {
     p.opens.map((o) => o.replace(/\d+/, 'n')),
     ['def:text/intro.json', 'npc:npc_n'],
   );
+  assert.equal(known.born, p.opens.at(-1), 'its page waits for it');
 });
 
 const hits = (...found: [string, string][]) => ({

@@ -37,12 +37,12 @@ const TOOLS = ['add', 'play']; // used with the game's page in sight
 export const isPage = (id?: string) => !!id && ![...PLACES, ...TOOLS].includes(id);
 /** On a wide window, of the open sheets `ids`: the page over the Book's, and the list or tool beside them. */
 export const laid = (ids: string[]) => ({
-  over: isPage(ids.at(-1)) ? ids.at(-1) : undefined,
+  over: TOOLS.includes(ids.at(-1)!) ? undefined : ids.findLast(isPage), // a place opened on a phone has it under
   beside: ids.findLast((id) => !isPage(id)),
 });
 /** Shuts the pages over the Book's: what stands beside it stays. */
 export const uncovered = ({ sheets = [], ...b }: Builder): Builder => {
-  const rest = sheets.slice(0, sheets.findLastIndex((id) => !isPage(id)) + 1);
+  const rest = sheets.filter((id) => !isPage(id));
   return kept(rest.length ? { ...b, sheets: rest } : b);
 };
 /** Build on or off, and the open sheets (bottom first, ids like `checks` or `room:<key>`), open only in Build.
@@ -92,26 +92,26 @@ export const toggled = ({ on, room }: Builder): Builder => ({
   on: !on,
   ...(room && { room }),
 });
+const popped = (b: Builder, id: string, s = b.sheets!) => kept({ ...b, sheets: s.slice(0, s.indexOf(id) + 1) }); // prettier-ignore
 /** `id` on top, scrolled to its start; already lower, the stack pops back to it as it was left; on top, nothing changes. A
  * place shuts no page: it stands over them, or on a `wide` window under; a tool or place goes. A full stack loses its top. */
 export function opened(b: Builder, id: string, wide = false): Builder {
   const s = b.sheets ?? [];
-  const i = s.indexOf(id);
   if (s.at(-1) === id) return b;
-  if (PLACES.includes(id) && (wide || i < 0)) {
+  if (PLACES.includes(id)) {
     const pages = s.filter(isPage).slice(1 - STACK);
     return kept({ ...b, sheets: wide ? [id, ...pages] : [...pages, id] });
   }
-  if (i >= 0) return kept({ ...b, sheets: s.slice(0, i + 1) });
+  if (s.includes(id)) return popped(b, id);
   const under = s.length < STACK ? s : s.slice(0, -1);
   return { ...kept({ ...b, sheets: under }), sheets: [...under, id] }; // none of a closed one's scroll
 }
-/** The top sheet becomes `id` (a jump to another definition; the Flow walk re-centres or steps
- * back): the stack does not grow. `id` already in the stack pops back to it, as `opened`. */
-export const swapped = (b: Builder, id: string): Builder =>
-  b.sheets?.includes(id)
-    ? opened(b, id)
-    : opened({ ...b, sheets: (b.sheets ?? []).slice(0, -1) }, id);
+/** The top sheet becomes `id` (a jump; a step of the Flow walk): the stack does not grow; one lower pops, as `opened`. */
+export function swapped(b: Builder, id: string): Builder {
+  const s = b.sheets ?? [];
+  if (s.at(-1) === id) return b;
+  return s.includes(id) ? popped(b, id) : opened({ ...b, sheets: s.slice(0, -1) }, id);
+}
 /** Close: every sheet closes, back to the page. */
 export const cleared = ({ sheets: _, ...b }: Builder): Builder => kept(b);
 /** Back: the top sheet (or sheet `id`) closes, the one under it shows again where it was left. */

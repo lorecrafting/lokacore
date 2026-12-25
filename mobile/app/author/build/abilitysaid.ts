@@ -118,7 +118,7 @@ function effects(d: Obj, v: Value, named: Named): Piece[][] {
   const does = (all: unknown) => list(some(all).map((a) => named('action', a)), 'or'); // prettier-ignore
   return [
     ...(some(d.modifies).length
-      ? [[v(list(some(d.modifies).map((m) => `${named('attribute', m.attribute)} is ${change(m.modifier)}`)), 'modifies')]] // prettier-ignore
+      ? [[v(list(some(d.modifies).map((m) => `${stat(named('attribute', m.attribute))} is ${change(m.modifier)}`)), 'modifies')]] // prettier-ignore
       : []),
     ...(d.per_tick
       ? [['each time it ', v(moves(d.per_tick), 'per_tick'), ' ', v(of(d.resource), 'resource')]]

@@ -11,6 +11,7 @@ import { known } from './known.ts';
 import { pen } from './room.tsx';
 import { ed, foot, io, refusal, row, run } from './roomedit.tsx';
 import { arrive, ask } from './arrive.ts';
+import { calling, unread } from './fresh.tsx';
 import { given } from './given.ts';
 import { partsOf, type Part } from './parts.ts';
 import type { Dialogues } from '../../../../kernel/ts/play/script.ts';
@@ -33,7 +34,6 @@ const WORDS = {
   inherited: 'Written in another file: see Fields.',
   unput: 'Remove placement',
   fields: 'Fields',
-  fresh: { npc: 'New person', item: 'New item' },
 };
 type Dir = 'npcs' | 'items';
 type Doc = Record<string, unknown>;
@@ -230,10 +230,10 @@ export function pageOf(kind: Kind, key: string, on: On = 'room') {
   const file = fileOf(dir, key);
   const bundle = inBundle(kind, key);
   if (bundle) return <View style={row}>{bundle}</View>;
+  const id = `${kind}:${key}`;
   const d = file && doc(file);
   const first = file && known.first(file); // read beside `d`, not after it
-  if (!file || !d || first === undefined) return refusal();
-  const id = `${kind}:${key}`;
+  if (!file || !first || !d) return first?.length === 0 ? refusal() : unread(id, file); // empty: it cannot be read
   const open = partOf(id);
   const parts = withOpen(file, partLines(kind, key, d), open);
   const turn = (part: string) => () => (setPart(id, part === open ? '' : part), known.redraw());
@@ -291,7 +291,7 @@ function inside(p: Part, kind: Kind, key: string, file: string, d: Doc): ReactNo
 
 for (const kind of ['npc', 'item'] as const)
   sheets[kind] = {
-    title: (key) => (named(kind, key) === key ? WORDS.fresh[kind] : named(kind, key)), // no name written yet
+    title: (key) => calling(kind, key, named(kind, key), fileAt(kind, key)),
     body: (key) => [
       inspected(fileAt(kind, key), refOf(dirOf(kind), key)),
       pageOf(kind, key, 'sheet'),

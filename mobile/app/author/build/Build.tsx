@@ -135,7 +135,7 @@ function show(next: Builder, id: string) {
   shut();
 }
 /** Whether a sheet stands over the Book's page. */
-const covered = () => builder.on && (wideNow ? isPage(top()) : !!top());
+const covered = () => builder.on && !!(wideNow ? laid(builder.sheets ?? []).over : top());
 /** No sheet is open over the Book's page: only it, or it and what stands beside it. */
 const bare = () => (builder.sheets ?? []).every((id) => wideNow && !isPage(id));
 /** Close: back to the Book's page, the focus where it was before the first opened; on a wide window what stands beside it stays. */
@@ -312,8 +312,8 @@ export function Strip({ children }: { children: ReactNode }) {
   const frame = (id: string, where?: 'over' | 'beside') => (
     <Frame
       {...{ id, scrolled, close, at: builder.at, wide: where, page: pageName() }}
-      under={where === 'over' && !isPage(ids.at(-2)) ? undefined : ids[ids.indexOf(id) - 1]}
-      back={() => back(where === 'beside' && over ? id : undefined)}
+      under={ids.slice(0, ids.indexOf(id)).findLast((x) => !where || isPage(x) === isPage(id))}
+      back={() => back(id === ids.at(-1) ? undefined : id)}
       foot={walking(id) && <Onward todos={missing(heard, api!, redrawStrip)} />}
     />
   );

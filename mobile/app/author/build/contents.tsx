@@ -67,7 +67,8 @@ const making = (kind: string) =>
     const own =
       files.find((f) => f.endsWith(`/${key}.json`)) ?? files.find((f) => f !== 'cartridge.json');
     if (key && own && kind === 'quests') known.made[key] = own;
-    if (key && ['npcs', 'items', 'quests'].includes(kind)) known.open(`${nodeOf(kind)}:${key}`);
+    if (key && ['npcs', 'items', 'quests'].includes(kind))
+      known.open((known.born = `${nodeOf(kind)}:${key}`));
     else if (key && kind === 'facts') known.open(`facts:${key}`);
     else if (key && own) known.open(`def:${own}`);
   });

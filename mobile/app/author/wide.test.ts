@@ -28,7 +28,8 @@ const { Strip, install, open, altClick, hear, sheets } = await import('./build/B
 const { known } = await import('./build/known.ts');
 const { Foot } = await import('./build/sheet.tsx');
 const { type } = await import('../book/tokens.ts');
-const { BUILD, closed, opened, restored, swapped } = await import('./build/build.ts');
+const { BUILD, closed, laid, opened, restored, swapped, uncovered } =
+  await import('./build/build.ts');
 const { strip } = await import('./build/source.ts');
 const label = (n: any) => n.props?.children?.props?.children;
 const press = (all: any[], name: string) =>
@@ -234,7 +235,13 @@ test('a page of Build’s stands in the Book’s place, and the list beside it',
   open('contents');
   open('quest:ring');
   assert.deepEqual([names(), way(0).accessibilityLabel, walked()], [['The Ring'], 'Back to Project', false]); // prettier-ignore
-  press(drawn(), 'Close');
+  open('contents');
+  Object.assign(globalThis, { innerWidth: 1440 }); // widened with a place on top: its Close is the pane's alone
+  assert.deepEqual(names(), ['The Ring', 'Project']);
+  press(nodes(framed()[1]), 'Close');
+  assert.deepEqual(names(), ['The Ring']);
+  Object.assign(globalThis, { innerWidth: 390 });
+  way(0).onPress();
   assert.deepEqual(names(), []);
 });
 
@@ -365,6 +372,26 @@ test('a place keeps the pages open under it, or beside it', () => {
   assert.deepEqual(wide.sheets, ['checks', 'room:loft', 'npc:hob']);
   assert.deepEqual(opened(wide, 'map', true).sheets, ['map', 'room:loft', 'npc:hob'], 'one place');
   assert.deepEqual(opened(opened(b, 'add'), 'map').sheets, ['room:loft', 'npc:hob', 'map']);
+  const over = { on: true, sheets: ['contents', 'npc:hob'] };
+  assert.deepEqual(
+    opened(over, 'contents').sheets,
+    ['npc:hob', 'contents'],
+    'one it was opened from too',
+  );
+  const deep = { on: true, sheets: ['checks', 'npc:hob', 'room:loft'] };
+  assert.deepEqual(swapped(deep, 'checks').sheets, ['checks'], 'but a jump back is back');
+  assert.deepEqual(
+    laid(['npc:hob', 'checks']),
+    { over: 'npc:hob', beside: 'checks' },
+    'the window widened',
+  );
+  const widened = { on: true, sheets: ['npc:hob', 'map'] };
+  assert.deepEqual(uncovered(widened).sheets, ['map'], 'Go there shows the game');
+  assert.deepEqual(
+    laid(['npc:hob', 'add']),
+    { over: undefined, beside: 'add' },
+    'a tool is for the Book’s page',
+  );
   const full = { on: true, sheets: ['a', 'b', 'c', 'd'] };
   assert.deepEqual(opened(full, 'map').sheets, ['b', 'c', 'd', 'map'], 'the page on top stays');
   const from = (...sheets: string[]) =>

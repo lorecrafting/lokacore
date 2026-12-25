@@ -84,7 +84,11 @@ test('Next opens each line still missing, the cursor in its box, then goes back 
   assert.equal(cursor, boxes[2]);
   assert.deepEqual(bar(w).said, ['3 of 3', 'Done', 'Stop']);
   await bar(w, [TEXT]).press('Done');
-  assert.equal(opens.at(-1), 'checks');
+  assert.equal(
+    opens.at(-1),
+    'checks instead',
+    'Checks may be under the page: the stack goes back to it',
+  );
   assert.equal(w.walking('def:text.json'), false);
   w.onward([HEN, TEXT], 'text.json', 'room.hall.description');
   assert.deepEqual(bar(w).said, ['3 of 3', 'Done', 'Stop'], 'a row starts at its own line');
@@ -94,7 +98,7 @@ test('Next opens each line still missing, the cursor in its box, then goes back 
   assert.equal(bar(w).said[0], '2 of 3');
   w.onward([HEN]);
   await bar(w, []).press('Next');
-  assert.equal(opens.at(-1), 'checks', 'the rest were written meanwhile');
+  assert.equal(opens.at(-1), 'checks instead', 'the rest were written meanwhile');
 });
 
 // Breaks: a reload (web, on each saved line) forgetting the walk or the box it still waits for, moving the cursor again

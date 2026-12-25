@@ -1105,7 +1105,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     dialogue over its Person, a part, list item or mechanic sheet over its owner, a row of Project,
     the Map or Checks over that sheet. A jump to another definition (a `Referred to by` row) replaces
     the top sheet instead. Opening a fifth replaces the top one;
-    opening or jumping to one already in the stack pops back to it, closing the sheets above it, so
+    opening or jumping to one already in the stack pops back to it, closing the sheets above it (but a place's tab: Page and pane, below), so
     no sheet shows twice. Back goes to
     the parent, closing only the top one, and shows the parent scrolled where it was left
     (a Flow walk first steps back along its trail, and Back names that step, Flow walk below). With two sheets or more, or a walk with a trail, `Close`, at
@@ -1174,7 +1174,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       shuts the innermost: a picker, then its tray (loka-nj75c).
     - **Things by name.** A box that names a thing shows its name and takes its name or its key; its picks are names, a key beside one only where two share it.
       Every box is called by its caption, never by a key, to who hears it. A person or item with no name yet is titled `New person` or `New item`.
-    - **Reading a file.** A page whose file is still being read says `Loading…`.
+    - **Reading a file.** A page whose file is still being read says `Loading…`; that of a person or item no longer in the game says so, under its key.
     - **The end of a page.** `＋ Add to it` and `Everything else` open one at a time, and what opens is brought into view, never what was pressed out of it. What may be added stands in
       a tray, as a value's picker does.
     - **Behind this page.** Under the items paragraph, one line says how much the page does not: `Behind this page: 2 rules, 1 detail, 3 not
@@ -1619,8 +1619,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     - Open items: nothing marks a picker `stale` while the last compile is refused (its keys are
       the last good compile's). A refusal at a sheet's top scrolls
       away with the body on any long sheet (a sheet-wide question; the long-list pick refuses at
-      the field). Leaving a field holding a thing's name, not its key, refuses it (`no npc Hen`)
-      though its match shows; press the match (loka-hcnlh.128 open).
+      the field). A typed name two things share, or share but for case, is refused: a pick, or the name with its key, says which.
   - Labels here are placeholder words, the owner's to replace.
 - **Build: ghost lines and Preview as…** (slice 2.5, [builder mode §4.5](../rnd/in-game-builder-mode-2026-11-19.md)).
   Looks: [author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue).
