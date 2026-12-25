@@ -230,10 +230,10 @@ export function pageOf(kind: Kind, key: string, on: On = 'room') {
   const file = fileOf(dir, key);
   const bundle = inBundle(kind, key);
   if (bundle) return <View style={row}>{bundle}</View>;
+  const id = `${kind}:${key}`;
   const d = file && doc(file);
   const first = file && known.first(file); // read beside `d`, not after it
-  if (!file || !first || !d) return first?.length === 0 ? refusal() : unread(file); // `first` is empty for one that cannot be read
-  const id = `${kind}:${key}`;
+  if (!file || !first || !d) return first?.length === 0 ? refusal() : unread(id, file); // empty: it cannot be read
   const open = partOf(id);
   const parts = withOpen(file, partLines(kind, key, d), open);
   const turn = (part: string) => () => (setPart(id, part === open ? '' : part), known.redraw());
