@@ -52,3 +52,14 @@ Evidence: `here.test.ts` and `roomline_edit.test.ts` green, 22. Ten breaks plant
 Not checked: a browser or phone; the full suites and type checks; the engine review's other fixes.
 
 Verdict: **CHANGES REQUIRED**, for B3 only: no wrong behaviour is left in Build's part. Once both breaks fail a test, this part needs no further review.
+
+## Last check at `826a39817`
+
+Code commit `e5f62a488` only. No CI run for this head. `here.test.ts` green, 22.
+
+- **B3 closed.** `true` and `false` in place of `hasLines(id)` each fail the new test; the new refusal line taken out fails another.
+- **S3 (should-fix, new with this fix)** `mobile/app/author/build/here.tsx:230`: the same refusal can stand twice, as the check looks only at this sentence's own things. Two people's sentence open and an Add refused there, then drawn again beside: the items' sentence, also open; an item open under its own sentence; the room's Add (`:195`); an open way out (`ways.tsx:186`); the room's sheet (`room.tsx:133`). Each pair gave two alerts in a throwaway test. It also works the other way: a refused way out is said under the people too, where it does not belong. No test holds the check: without it `here.test.ts` stays green. Say it only at the sentence whose Add was refused, and nowhere else at once.
+
+Not checked: a browser or phone; other suites and type checks.
+
+Verdict: **APPROVE WITH NOTES** (S3: nothing is lost or written wrongly, only said twice).
