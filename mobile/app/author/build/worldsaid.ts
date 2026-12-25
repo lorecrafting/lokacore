@@ -59,7 +59,7 @@ export function spawnSaid(
     ['A lost one is replaced after ', ...wait, '.'],
     ...(d.birth_when ? [['One comes only if ', v(named('condition', d.birth_when), 'birth_when'), '.']] : []), // prettier-ignore
     ...(d.floor
-      ? [['The first ', v(n(d.floor), 'floor'), ` are always kept: each is replaced without that wait${d.birth_when ? ' or that condition' : ''}.`]] // prettier-ignore
+      ? [['The first ', v(n(d.floor), 'floor'), `${d.floor === 1 ? ' is always kept: it' : ' are always kept: each'} is replaced without that wait${d.birth_when ? ' or that condition' : ''}.`]] // prettier-ignore
       : []),
     ...(d.item === undefined ? [] : [['Each carries ', v(named('item', d.item), 'item'), '.']]),
     ['Each leaves ', v(corpse, 'corpse'), ' when it dies.'],
