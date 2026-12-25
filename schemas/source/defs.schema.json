@@ -3328,6 +3328,22 @@
             "key"
           ],
           "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The quest runs and its goal is met, so it can end; it is replaced by the goal its own file has, so the artifact never carries this leaf.",
+          "properties": {
+            "op": { "const": "quest_ready" },
+            "quest": {
+              "$ref": "#/$defs/DefinitionRef",
+              "description": "The quest."
+            }
+          },
+          "required": [
+            "op",
+            "quest"
+          ],
+          "type": "object"
         }
       ],
       "description": "A condition: a test on the world, such as a fact's value or where the player is. Combine tests with all, any and not."
@@ -7494,6 +7510,18 @@
               "description": "The condition's name."
             },
             "op": { "const": "named" }
+          },
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The quest runs and its goal is met, so it can end; it is replaced by the goal its own file has, so the artifact never carries this leaf.",
+          "properties": {
+            "op": { "const": "quest_ready" },
+            "quest": {
+              "$ref": "#/$defs/partial.DefinitionRef",
+              "description": "The quest."
+            }
           },
           "type": "object"
         }

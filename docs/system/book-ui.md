@@ -1308,8 +1308,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     with what brings it, and `What follows`, each line opening its home, the part the playtest stands at marked; past ten
     lines every other part folds to its first. `＋ Add to it`: only what the
     file can take, each starting as one that compiles, and opened under its stop: an offer by the first person on the page's room, else the first its
-    file may name; a limit of a day. An ending is typed by name, and makes a rule that brings it while the quest runs and its goal is met (the
-    engine refuses one whose goal is not, with the player's move), when the player enters the page's room (else one of the quest's area; one where no such rule waits yet, while one can be spared: the last is kept for the rule that starts it, or ends it, while it has none),
+    file may name; a limit of a day. A hint only in a world whose time follows the real clock, as the compiler refuses one elsewhere; a line says so. An ending is typed by name, and makes a rule that brings it `Only if the goal of <quest> is met`, read from the quest and never copied (the
+    engine refuses one whose goal is not met, with the player's move), when the player enters the page's room (else one of the quest's area; one where no such rule waits yet, while one can be spared: the last is kept for the rule that starts it, or ends it, while it has none),
     and opens it to be changed. A rule that starts it and one that ends or fails it never begin on the same room: the engine
     refuses the move that would do both. With no other room, it says to add one; a patrol, an expedition and a swap end themselves, so have no such Add.
     `Everything else`: the words every ending has, those for one that fails or is given up, words for an ending nothing brings, the rules that answer it, `Fields` and Delete.

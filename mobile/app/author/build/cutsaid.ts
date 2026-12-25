@@ -11,7 +11,8 @@ function follows(end: Obj, name: (kind: string, v: unknown) => string) {
     (a) => `${name('fact', a.fact)} becomes ${String(a.value)}`,
   );
   const kind = ['story_point', 'quest'].find((k) => end[k] !== undefined);
-  return [...facts, ...(kind ? [plays({ [kind]: end[kind], outcome: end.outcome } as On)] : [])];
+  const on = { [kind!]: end[kind!], outcome: end.outcome } as On;
+  return [...facts, ...(kind && told(on) ? [plays(on)] : [])];
 }
 /** When it plays, what follows and how it looks, of `doc` with its parent's; `unread`: the game does not hold it yet, so not its parent's. */
 export function said(doc: Obj, when: boolean, unread: boolean): Piece[][] {

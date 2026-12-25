@@ -48,20 +48,16 @@ const refAt = (key: string) => known.nodes.find((n) => n.ref.endsWith(`:quest/${
 const fileOf = (key: string): string | undefined => known.files[refAt(key)] ?? known.made[key];
 const areaOf = (file: string) => /^areas\/([^/]+)\//.exec(file)?.[1] ?? null;
 
-type Goal = { evidence?: string; policy?: Obj };
+type Goal = { evidence?: string };
 const running = (quest: string, state = 'active') => ({ op: 'quest_state', quest, state });
-/** What must hold for a rule to end the quest: the engine refuses an ending whose goal is not met, and the whole step with it. */
-function mayEnd(quest: string, { evidence, policy }: Goal) {
-  if (evidence === 'post_activation_event') return running(quest, 'objectives_complete');
-  if (!policy) return running(quest);
-  const goal = policy.op === 'all' ? (policy.items as Obj[]) : [policy];
-  return { op: 'all', items: [running(quest), ...goal] };
-}
+/** What must hold for a rule to end the quest: the engine refuses an ending whose goal is not met, and the player's move with
+ * it. Read from the quest as the world is built (lib/loka/content/conditions.ex), so a goal changed later is the one it waits for. */
+const mayEnd = (quest: string) => ({ op: 'quest_ready', quest });
 /** And to fail it: that it runs, its goal met or not. */
-const mayFail = (quest: string, { evidence }: Goal) =>
-  evidence === 'post_activation_event'
-    ? { op: 'any', items: [running(quest), running(quest, 'objectives_complete')] }
-    : running(quest);
+const mayFail = (quest: string) => ({
+  op: 'any',
+  items: [running(quest), running(quest, 'objectives_complete')],
+});
 const mine: { quest: string; starts: boolean; room: string; rule: string }[] = []; // the rules made since the page loaded: the game may not hold them yet
 /** A new rule with `step` for `quest`, once `when` holds. It waits for the player to enter a room, which the author may
  * change: one of the quest's own area where it has one, where no rule like it waits yet if one can be spared, so two endings
@@ -173,8 +169,8 @@ function adds(key: string, f: Form, made?: object): ReactNode[] {
   const late = String((f.doc.deadline as Obj | undefined)?.outcome ?? 'late');
   const starts = () => ruleThat(key, area, { op: 'quest.activate' });
   return [
-    unread || itself ? null : newEnding(key, area, 'quest.resolve', mayEnd(key, goal)),
-    unread ? null : newEnding(key, area, 'quest.fail', mayFail(key, goal)),
+    unread || itself ? null : newEnding(key, area, 'quest.resolve', mayEnd(key)),
+    unread ? null : newEnding(key, area, 'quest.fail', mayFail(key)),
     one('offer', WORDS.offer, 'begins'),
     lined('rule', act(WORDS.startRule, starts, undefined, 'starts it')),
     one('deadline', WORDS.limit, `end ${late}`),

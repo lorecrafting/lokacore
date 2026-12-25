@@ -587,6 +587,14 @@ A condition written once in the conditions folder and read here by its name; it 
 |---|---|---|---|
 | key | [Key](source-kinds.gen.md#key) | yes | The condition's name. |
 
+### `quest_ready`
+
+The quest runs and its goal is met, so it can end; it is replaced by the goal its own file has, so the artifact never carries this leaf.
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| quest | [DefinitionRef](source-kinds.gen.md#definitionref) | yes | The quest. |
+
 ## Events
 
 ### `fact_changed`

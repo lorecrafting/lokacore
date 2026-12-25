@@ -1,4 +1,4 @@
-// size: allow 690, the quest page: its cases share one compiled world and the page over it
+// size: allow 700, the quest page: its cases share one compiled world and the page over it
 // A quest's own page (author/build/quest.tsx, questpage.tsx, questwalk.tsx, questjournal.tsx, questways.ts). Its sentences
 // are questsaid.test.ts's. What acts on a quest is
 // the kernel's to say (kernel/ts/test/questpath.test.ts); here, how the page says it, where a line leads and what an Add writes.
@@ -49,6 +49,7 @@ const FILE = 'areas/keep/quests/ring.json';
 const quest = ref('quest', 'ring');
 const has = { op: 'has_item', item: 'ring' };
 const active = { op: 'quest_state', quest: 'ring', state: 'active' };
+const ready = { op: 'quest_ready', quest: 'ring' }; // its goal, read from it as the world is built: no copy to go stale
 const SOURCE = {
   name: { prose: 'The ring' },
   objective: { evidence: 'current_state', policy: has },
@@ -115,6 +116,7 @@ const yard = { ...hall, ref: at('room', 'yard'), key: 'yard', area: 'moor', titl
 let [posts, opens]: [[string, any][], string[]] = [[], []];
 let source: Record<string, unknown>;
 let shown: string; // the quest whose page it is
+let clock: object; // the world's time_policy, or none
 let game: any; // the compiled one
 let played: { state: string; remaining?: number } | undefined;
 const settle = () => new Promise((r) => setTimeout(r, 5));
@@ -128,13 +130,18 @@ const api = async (path: string, sent?: any): Promise<[number, any]> => {
   if (path.startsWith('/users')) return [200, []];
   const file = decodeURIComponent(/file=(.*)$/.exec(path)?.[1] ?? '');
   const doc =
-    file === FILE ? source : file === 'cartridge.json' ? { requires: { capabilities: {} } } : {};
+    file === FILE
+      ? source
+      : file === 'cartridge.json'
+        ? { requires: { capabilities: {} }, ...clock }
+        : {};
   const kind = /(\w+)\/\w+\.json$/.exec(file)?.[1] ?? file.replace('.json', '');
   return [200, { bytes: JSON.stringify(doc), sha256: 'S', kind }];
 };
 beforeEach(() => {
   [posts, opens, side, played, shown] = [[], [], '', undefined, 'ring'];
   source = structuredClone(SOURCE);
+  clock = { time_policy: { profile: 'real_elapsed', rate: 50 } };
   game = canon();
   opened.clear();
   wire(
@@ -259,7 +266,7 @@ test('a typed ending makes the rule that brings it, in a room of its own area', 
   const fields = Object.fromEntries(wrote()[0].map((o: any) => [o.path.join('.'), o.value]));
   assert.deepEqual(fields, {
     on: { event: 'entity_entered_room', room: 'hall', player: true },
-    when: { op: 'all', items: [active, has] },
+    when: ready,
     steps: [{ op: 'quest.resolve', outcome: 'rings_sold', quest: 'ring' }],
   });
 });
@@ -275,15 +282,10 @@ test('a new ending waits for the goal, however the goal is met', async () => {
       .at(-1)
       .find((o: any) => o.path[0] === 'when').value;
   };
-  const both = { op: 'all', items: [has, { op: 'has_item', item: 'map' }] };
-  source.objective = { evidence: 'current_state', policy: both };
-  assert.deepEqual(await when('Add ending', 'New ending'), {
-    op: 'all',
-    items: [active, ...both.items],
-  });
+  assert.deepEqual(await when('Add ending', 'New ending'), ready);
   source.objective = { evidence: 'post_activation_event', item_acquired: 'ring' };
   const met = { ...active, state: 'objectives_complete' };
-  assert.deepEqual(await when('Add ending', 'New ending'), met);
+  assert.deepEqual(await when('Add ending', 'New ending'), ready);
   assert.deepEqual(await when('Add way to fail', 'New way to fail'), {
     op: 'any',
     items: [active, met],
@@ -379,10 +381,7 @@ test('the last free room is left for what the quest still lacks', async () => {
 // Breaks: an ending whose rule leaves out what its parent asks for, or names it as the compiled game does.
 test('a new ending of a quest that extends another waits for the whole goal', async () => {
   source = { extends: 'old_ring', name: SOURCE.name, objective: { evidence: 'current_state' } };
-  assert.deepEqual((await rule('Add ending', 'New ending')).when, {
-    op: 'all',
-    items: [active, has],
-  });
+  assert.deepEqual((await rule('Add ending', 'New ending')).when, ready);
   delete (source as any).objective;
   assert.match(words((await page())()), /When the player has ring\./, 'read from its parent');
   delete game.quests[RING]; // not compiled yet: what its parent asks for is not known
@@ -627,6 +626,17 @@ test('its foot adds hints, and has the words no stop has', async () => {
   assert.doesNotMatch(words(draw()), /Words for “kept”/, 'its stop has them');
   for (const l of [/Words for “gone”/, /Once it ends/, /Once it is given up/, /What follows.*glad/])
     assert.match(words(draw()), l);
+});
+
+// Breaks: a hint offered in a world with no real clock, which the compiler refuses, and the world with it.
+test('hints are added only where time follows the real clock', async () => {
+  clock = {};
+  known.files = {};
+  known.files = { [RING]: FILE };
+  const draw = await page('adds');
+  assert.ok(!labels(draw()).some((l) => /^Hint/.test(l)), labels(draw()).join());
+  assert.ok(labels(draw()).includes('Other words while it runs'));
+  assert.match(words(draw()), /need a world whose time follows the real clock/);
 });
 
 // Breaks: the walkthrough open unasked, a part out of order, a rule that starts or ends it told again as one between, or

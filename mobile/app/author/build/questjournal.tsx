@@ -4,7 +4,8 @@ import type { ReactNode } from 'react';
 import { deep, type Form } from './first.tsx';
 import { set, type Obj, type Step } from './formwrite.ts';
 import { known } from './known.ts';
-import { lined } from './questwalk.tsx';
+import { load } from './generic.tsx'; // a cycle: read at render time only
+import { line, lined } from './questwalk.tsx';
 import { madeQuest } from './questways.ts';
 import { refOf } from './refs.ts';
 import { act } from './sheet.tsx';
@@ -14,6 +15,7 @@ const WORDS = {
   others: 'Other words while it runs',
   hint: 'Hint while it runs',
   hintMet: 'Hint once the goal is met',
+  noClock: 'Hints come after real minutes, so they need a world whose time follows the real clock.',
 };
 /** Whether what a child leaves out at `path` is its parent's (extends.ex `merge`: a child's own words win). */
 export function inherits(f: Form, path: Step[]) {
@@ -44,10 +46,13 @@ export const ownWords = (f: Form, e: string) => adder(f, WORDS.only, ['outcomes'
 export function journalAdds(f: Form, open: (stop: string, path: Step[]) => void): ReactNode[] {
   const list = (label: string, stop: string, what: string[], value: Obj) =>
     adder(f, label, what, [value], () => open(stop, ['journal', ...what]));
+  const others = list(WORDS.others, 'begins', ['active_variants'], { text: blank });
+  if (!(load('cartridge.json')?.doc as Obj | undefined)?.time_policy)
+    return [others, line(WORDS.noClock, 'no clock')]; // quests.ex refuses a hint in one
   const hint = { after: 5, text: blank };
   return [
     list(WORDS.hint, 'begins', ['hints', 'active'], hint),
-    list(WORDS.others, 'begins', ['active_variants'], { text: blank }),
+    others,
     list(WORDS.hintMet, 'goal', ['hints', 'objectives_met'], hint),
   ];
 }
