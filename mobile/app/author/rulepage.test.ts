@@ -254,7 +254,7 @@ test('a status that follows a pattern changes only what is its own', async () =>
   await p.press('Edit how it ends');
   assert.ok(p.button('After 2 hours'));
   await p.press('Edit what it is');
-  assert.ok(p.button('might') && !p.button('takes 2'), p.says().join(' | '));
+  assert.ok(p.button('the pattern might') && !p.button('takes 2'), p.says().join(' | '));
   const action = (await page('actions', { extends: 'dig', cooldown: 60 })).says().join(' | ');
   assert.ok(!/NaN|…/.test(action) && action.includes('It follows the pattern dig.'), action);
 });
