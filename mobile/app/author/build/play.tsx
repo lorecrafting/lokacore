@@ -36,7 +36,7 @@ export const WORDS = {
   still: 'Time stands still here until you move it on.',
   noClock: 'No clock',
   never:
-    'This world has no clock, so time never passes and a fight stands still. Set how time passes in ',
+    'This world has no clock, so time does not pass by itself and a fight stands still. Set how time passes in ',
   settings: 'World settings',
   undo: 'Undo step',
   again: 'Start again',

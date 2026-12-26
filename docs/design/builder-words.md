@@ -205,7 +205,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 - `Build.tsx` `held` (loka-hcnlh.130): `Saving paused while you type`;
   nothing shows at none waiting.
 - `worlds.tsx`, `ways.tsx` (loka-mgcff.21): `New world`, `the new world’s name`, `Type the new world’s name first.`; `New room “<name>”`, `That is this room.`
-- `play.tsx`, `cheats.tsx`, `reading.tsx` (loka-hcnlh.184.8): the play line `Playtest · H:00 on day N`; `Advance an hour`, `Until <part>`, `Advance`, `Next round`, `Time stands still here until you move it on.`, `No clock`, `This world has no clock, so time never passes and a fight stands still. Set how time passes in World settings.`,
+- `play.tsx`, `cheats.tsx`, `reading.tsx` (loka-hcnlh.184.8): the play line `Playtest · H:00 on day N`; `Advance an hour`, `Until <part>`, `Advance`, `Next round`, `Time stands still here until you move it on.`, `No clock`, `This world has no clock, so time does not pass by itself and a fight stands still. Set how time passes in World settings.`,
   `Undo step`; the sections `Checkpoints` (`Play from <name>`, `Set as start`), `Edit state` (`Go to room`, `Set a fact`, `Give the player an
   item`, `Apply a status`, `Set level`), `Game state`, `Last step`. `Balance` and `Worlds` are under World
   settings' `Everything else`. Rule: [Book UI, Playtest](../system/book-ui.md#author-mode-dev-only).
