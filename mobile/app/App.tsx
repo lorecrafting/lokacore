@@ -32,6 +32,7 @@ import {
 } from './author/panel.tsx';
 import { effectStores, readingSize } from './book/reading.ts';
 import { LABEL } from './book/labels.ts';
+import { locked } from './book/words.ts';
 import chapter from '../../protocol/fixtures/toolbox_showcase_hash.json';
 import { SaveError } from './SaveError';
 
@@ -278,7 +279,9 @@ export default function App() {
   useAuthorPanel({ redraw, session: { game: () => activeSession?.game() }, startOver }, game);
   if (!activeSession) return null;
   if (!loaded && !fontError) return null;
-  // In the author preview Build stays above a save that did not open: the files are fixed there.
+  // In the author preview Build stays above a save that did not open: the files are fixed there. Not above one another tab
+  // has open: Build edits there, and each would write over the other's words.
+  const elsewhere = !game && locked(activeSession.failed()!);
   const book = game ? (
     <Book key={starts} game={played(game)!} shell={bookShell} startOver={startOver} />
   ) : (
@@ -291,5 +294,5 @@ export default function App() {
     />
   );
   const net = Unbroken && <Unbroken startOver={startOver}>{book}</Unbroken>;
-  return Building ? <Building>{net}</Building> : book;
+  return Building && !elsewhere ? <Building>{net}</Building> : book;
 }
