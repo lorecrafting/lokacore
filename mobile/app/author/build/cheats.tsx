@@ -1,4 +1,4 @@
-// Edit state, on the playtest's page (play.tsx; slice 8): the room, facts, level, items and statuses of the playtest
+// Edit state, on the playtest's page (play.tsx): the room, facts, level, items and statuses of the playtest
 // changed by hand, each picked by its name. Each is an ordinary recorded step (../cheat.ts).
 import type { ReactNode } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';

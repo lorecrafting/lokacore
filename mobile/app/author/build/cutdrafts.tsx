@@ -1,4 +1,4 @@
-// The words typed in a `.cut` cutscene's pages and not written yet (cutpages.tsx, slice 12). A page has no key of its own, so
+// The words typed in a `.cut` cutscene's pages and not written yet (cutpages.tsx). A page has no key of its own, so
 // its draft is kept under its place and the words it had, and follows it as the pages change.
 import { cursor, drafts, hiding, rekey } from './formwrite.ts';
 import { Text, View } from 'react-native';

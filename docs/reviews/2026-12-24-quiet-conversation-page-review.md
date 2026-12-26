@@ -1,7 +1,7 @@
 # loka-mgcff.5: a conversation reads as the talk, independent review (Build)
 
 - Branch `builder/quiet-5`, PR #962, reviewed at `29a763b09a061c87fa5985e1282d4519c6bb1532`, base `c26c0026f`.
-- Governing: `docs/system/book-ui.md` at that commit (`:1724` to `:1733`); `docs/system/mechanics.md` on dialogue (after an answer, a check, `asked`, and the plain-choices rule of row 14); `docs/design/build-open-page.md`; `docs/design/builder-words.md`; mock-up `docs/design/build-quiet.html`.
+- Governing: `docs/system/book-ui.md` at that commit (`:1724` to `:1733`); `docs/system/mechanics.md` on dialogue (after an answer, a check, `asked`, and the plain-choices rule of row 14); the open page design (since retired); `docs/design/builder-words.md`; mock-up `docs/design/build-quiet.html`.
 - CI at that commit: green (`ci`, `book-e2e`, `graph-diff`).
 
 ## Must be true

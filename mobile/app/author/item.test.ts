@@ -1,4 +1,4 @@
-// An item's own page (author/build/item.tsx, parts.ts, captions.ts; slice 11): a line for each thing it is, Add… for what it
+// An item's own page (author/build/item.tsx, parts.ts, captions.ts): a line for each thing it is, Add… for what it
 // is not, and every field it can have in one of them, in plain words.
 import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';

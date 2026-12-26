@@ -1,4 +1,4 @@
-// A spawn's own fields (docs/design/build-open-page.md, The editors: Spawns; slice 15): who comes, the room they come in
+// A spawn's own fields (docs/system/book-ui.md, A spawn's fields): who comes, the room they come in
 // at and the one they walk to, each picked from what compiles (kernel/ts/play/spawns.ts); generic.tsx draws the rest.
 import type { ReactNode } from 'react';
 import { Text } from 'react-native';

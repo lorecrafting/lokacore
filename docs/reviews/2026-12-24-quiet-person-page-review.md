@@ -1,7 +1,7 @@
 # loka-mgcff.3: a person's own page in sentences, independent review (Build)
 
 - Branch `builder/quiet-3`, PR #961, reviewed at `982084ddd9f4ddf4a295eb5e00a1b26f1ddb6676`, base `5aa75d077`.
-- Governing: `docs/system/book-ui.md`, the paragraphs on a person's or item's own page (`:1245`, `:1246`, `:1282`); `docs/design/build-open-page.md`; `docs/design/builder-words.md`; mock-up `docs/design/build-quiet.html`.
+- Governing: `docs/system/book-ui.md`, the paragraphs on a person's or item's own page (`:1245`, `:1246`, `:1282`); the open page design (since retired); `docs/design/builder-words.md`; mock-up `docs/design/build-quiet.html`.
 - CI at that commit: green (`ci`, `book-e2e`, `graph-diff`).
 
 ## Must be true

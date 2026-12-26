@@ -12,7 +12,7 @@ Use the word other editors use, even a technical one; keep the bookish voice for
 - Take the standard word first: Undo, Edit, Rename, Delete, Restore, Filter, Preview, Simulate, Checkpoint, Spawn, Inventory.
 - A button is a verb or the name of what it opens. It is not a phrase that needs its context to be understood.
 - A quiet page (`quiet.tsx`, loka-mgcff) says what a thing is in short plain sentences, its numbers in them: *It hits 60% of the time and does 1 to 2
-  damage.* Units a person reads: hours, not game seconds. Where a value opens, and on pages not yet moved over, numbers and switches are labelled rows
+  damage.* Units a person reads: hours, not game seconds. Where a value opens, and in the plain form (behind `Fields`, and the few kinds with no page of their own), numbers and switches are labelled rows
   (*HP*, *Hit chance*, *Duration*).
 - In the sentences of *When, Only if, Then* it is *the player*, not *you*, and a step is a command: *set*, *start*, *spawn*, *apply*.
 - Not the project's inside words: *cartridge* is the *world*, *the Book* is the *game* or the *page*, a run of play is the
@@ -87,9 +87,6 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   unwritten title, is named by its key.
 - Order: in every reference field (a def sheet's, the World card's, the holder pick), what the
   Book's room holds first (its people and items; a room field: that room), then the rest by name.
-- The Item and Person sheets' `Move` button is gone (`thing.tsx` `move: 'Move'` removed): a pick,
-  or an exact key typed and left, moves the thing at once. The holder field keeps its label
-  (`WORDS.holder`). No new words.
 
 ## Added
 
@@ -102,7 +99,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   a search row's dim word is its kind and place; `The words could not be searched: <why>`, `Only the first N of M lines were looked at.` Never a key beside a name. Rule: [Book UI, Project](../system/book-ui.md#author-mode-dev-only).
 - `checks.tsx`, `checksaid.ts` (loka-mgcff.10): `To fix`, `Worth a look`, `Still to write`; `The world`; `Write both, one after another`; `not saved.`, `discarded.`, `not confirmed.`. Rule: [Book UI, Checks](../system/book-ui.md#author-mode-dev-only).
 - `facts.tsx` (loka-mgcff.10): `What the game remembers.`, `Search facts`, `About the player`, `About the world`, `Edit “<fact>”`, `Starts as <yes, no or value>.`, `Set by <names>.`, `Read by <names>.`, `Nothing sets it.`, `Nothing reads it.`, `N more`,
-  `the world settings`, `a theft`, `a death`, `whoever buys the item`, `＋ Add a fact`, `Remove this fact`, `No facts yet.`, `Loading…`. Never `bool`, `default` or `scope` to the author. Rule: [Book UI, Facts](../system/book-ui.md#author-mode-dev-only).
+  `the world settings`, `a theft`, `a death`, `whoever buys the item`, `＋ Add a fact`, `Remove this fact`, `No facts yet.`, `Loading…`, and when it fails `The world could not be read.` (`contents.tsx` `unread`). Never `bool`, `default` or `scope` to the author. Rule: [Book UI, Facts](../system/book-ui.md#author-mode-dev-only).
 - `story.tsx`, `storytray.tsx`, `follow.tsx` (loka-mgcff.10): `Part N. <title>`, `Beat N`, `Edit part N`, `Edit beat N`; `written`, `N lines to write`, `N things to fix`, `cannot be reached`, `nothing linked yet`, `linked, but not in the world: …`; `＋ Add a beat`, `＋ Add a part`, `Add a beat here`, `Number of the new beat. A part’s beats stand in the order of their numbers. Left empty, it is N.`,
   `Link <name>`, `Not in the story yet · N`, `Seeds with no payoff`, `“<seed>”, planted in <beat>, is never paid off.`; `Trace of <name>`, `Consequences of <name>`, `Leads to`, `If it fails, leads to`, `Starts`, `Finishes`, `Reaches`, `Knows`, `May know`, `Not yet`, `Pacing`; `No story yet.`, `Loading…`. Rule: [Book UI, Story](../system/book-ui.md#author-mode-dev-only).
 - `flow.tsx` (loka-mgcff.10): `Flow of <name>`, `Leads here`, `Unlocks`, `2 steps away`, `Answers`, `N more with nothing after` (`N with nothing after` with none listed above); the filters `Hide story points`, `Hide quests`, `Hide conversations and cutscenes`, `Hide rules and actions`, `Hide facts and topics`, `Hide conditions`, `Only what needs words`, `Only potential problems`. Rule: [Book UI, Flow walk](../system/book-ui.md#author-mode-dev-only).
@@ -159,7 +156,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 - `homes.tsx`, `about.tsx`, `area.tsx` (loka-hcnlh.184.7): `Rules and actions here`, `Add rule`, `Add action`, `All N`, `Show fewer`;
   a line's `… · in every room of <area>`, `… · from <behaviour>`, `Action:`, `Spawns:`, `Restock:`, `Transport:`, `Detail:`;
   `This rule changes the game and tells the player nothing.` with `Quiet`; `About this room`, `Area: <area>`; an area's
-  `Rooms`, `Rules`, `People`, `Items`, `Quests`, `It runs in every room of the area.` `Description` stands for `description`
+  `Its rooms are …`, `Its people are …`, `Rules`, `It runs in every room of the area.` `Description` stands for `description`
   on a room's page. Rule: [Book UI, a room's own page](../system/book-ui.md#author-mode-dev-only).
 - `here.tsx` (loka-hcnlh.184.4): `Add a person or item`, its `Person` and `Item`, `Close`, `<key> is not in the game yet: see Checks.` `thing.tsx`, `parts.ts`: a part's line is its name and what it holds, `Placement: <where>` (`by its spawns`, `none`),
   `Other names and looks: N`, `Restock: N`, `Rules: N`, `Schedule: N rooms`, `Shop: N items`, `Services: N`, `Combat`; an item's, below. `Written in another file: see Fields.` stands for a part the parent
@@ -168,15 +165,15 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 - `checks.tsx` (loka-hcnlh.178): `<name>: … not saved.` with its act `Discard`, then `discarded.`
   with `Restore`, on the Checks row of a line whose field closed with its typed words unsaved; `build.ts`
   `badge`: `N not saved`. Rule: [Book UI,
-  Edit in place and Build: Undo, Checks, keep my place](../system/book-ui.md#author-mode-dev-only).
+  The strip, Checks](../system/book-ui.md#author-mode-dev-only).
 - `form.tsx` `fields`, `mechanics` (loka-hcnlh.157, audit F4.7): `Fields` and `Mechanics`, the two
-  headed groups of the root's one `Add…`, replacing the separate `Add mechanic…` list. Rule:
-  [Book UI, Build: the generic sheet](../system/book-ui.md#author-mode-dev-only).
+  headed groups of the root's one `Add…`. Rule:
+  [Book UI, The plain form](../system/book-ui.md#author-mode-dev-only).
 - `form.tsx` `item` (loka-hcnlh.158, audit F4.8): `` `Add ${one}` ``, was `Add item`; `<one>` is
   the list's field made singular (`order.ts` `singular`: `steps` → `Add step`, `offers` → `Add
   offer`, `allies` → `Add ally`). A list item's head is its tag, name, title or named definition
-  (`narrate`, `wait`, an offer's item key), was its index. Rule: [Book UI, Build: the Rules
-  block](../system/book-ui.md#author-mode-dev-only).
+  (`narrate`, `wait`, an offer's item key), was its index. Rule: [Book UI, The sentence,
+  List items](../system/book-ui.md#author-mode-dev-only).
 - `form.tsx` `shop` (loka-hcnlh.127): `'needs an item this person holds and one resource that never recovers'`,
   the reason Add shop is greyed when the seed could not name the offer's item or the paid resource.
 - `value.tsx` `value` (loka-hcnlh.142): `Person, line N` (`npc:`, the Builder's word for an NPC),
@@ -201,14 +198,14 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   `Item here`, `Conversation`, `Shop`, `Cutscene`, `Rule (when X happens, do Y)`, `More…`; the
   greyed reasons `no room loaded yet` and `open a person first`; the abouts `spoken by <key>` and
   `sold by <key>`. `person.tsx`: `Conversation` and `Shop` among what a person's own page adds. Rule:
-  [Book UI, Build strip](../system/book-ui.md#author-mode-dev-only).
+  [Book UI, The strip, Add](../system/book-ui.md#author-mode-dev-only).
 - `build.ts` `count` (loka-hcnlh.130): the strip's checks chip is `Checks N` (lines not saved, diagnostics,
   unconfirmed and unwritten together), or `Checks` at none; the long `badge` is now the Checks sheet's title.
-- `Build.tsx` `held` (loka-hcnlh.130): `Saving paused while you type`, replacing `Held · N waiting`;
+- `Build.tsx` `held` (loka-hcnlh.130): `Saving paused while you type`;
   nothing shows at none waiting.
 - `play.tsx`, `cheats.tsx`, `reading.tsx` (loka-hcnlh.184.8): the play line `Playtest · day N, H:00`; `Advance an hour`, `Until <part>`, `Advance`,
   `Undo step`; the sections `Checkpoints` (`Play from <name>`, `Set as start`), `Edit state` (`Go to room`, `Set a fact`, `Give the player an
-  item`, `Apply a status`, `Set level`), `Game state`, `Last step`. The Project panel's `Tools` tab is gone; `Balance` and `Worlds` are under World
+  item`, `Apply a status`, `Set level`), `Game state`, `Last step`. `Balance` and `Worlds` are under World
   settings' `Everything else`. Rule: [Book UI, Playtest](../system/book-ui.md#author-mode-dev-only).
 - `whynot.tsx`, `seeas.tsx` (loka-hcnlh.184.8, .184.23): `Would it happen now?`; `yes`, `no`, `depends on who it is about`; `Now: …`; `Set now`,
   `Advance to H:00`, `Go there`, `What sets it`, `Open`; `N people not here now: …`; `too dark to see`, `here, but not seen`. Rule: [Book UI, Why not](../system/book-ui.md#author-mode-dev-only).
@@ -224,7 +221,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   - `generic.tsx`, `thing.tsx` sheet titles and the Person/Item summary (`Room · <name>`): the name.
   - `recent.tsx`: a row is `HH:MM · <name>: <what>`; `<what>` is `<fields> changed` (`name, exits
     changed`), `new`, `deleted`, `moved`, `undone`, `changed outside` or `changed`.
-    `you ·` and `from <file>` are gone. `notUndone`: `<name> changed since; not undone.`
+    `notUndone`: `<name> changed since; not undone.`
   - `rules.tsx` `in`: an item's location picks `In a room`, `Carried by a person`, `Inside an
     item`, `Copy source only` (were `room`, `npc`, `item`, `template`).
   - `say_words.ts` (loka-hcnlh.184.5): every condition, event and step as a sentence, with the picker's groups; the words
@@ -254,7 +251,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
 - `onward.tsx`, `checks.tsx` (loka-hcnlh.184.17): `Write all N, one after another`; the bar's `1 of 6`, `Next`, `Done`, `Stop`. A missing line is named by its field's name and its place in
   a list, never by a file's path. Rule: [Book UI, Checks](../system/book-ui.md#author-mode-dev-only).
 - `settings.tsx`, `settingscaptions.ts`, `worldcaptions.ts` (loka-hcnlh.184.19): the settings' parts, `The game`, `Time and weather`, `Stats`, `Combat and death`, `Levels`, `Movement`, and a plain name for
-  every field of the settings, of pools and attributes, and of a liquid, a bleed, a transport and a building (`Game seconds in a real second`, `Most the player can carry (grams)`,
+  every field of the settings, of pools and attributes, and of a liquid, a bleed, a transport and a building (`Clock units in a real second`, `Most the player can carry (grams)`,
   `Room they wake in`, `Free while their corpse is in`, `Status that mending cures`). An answer that leads someone: `Who`, `For quest`, `What it does`. Never
   `cartridge`, `real_elapsed`, `derived`, `levelling`, `units_per_hour` or `bell_cue` to the author. Rule: [Book UI, World settings](../system/book-ui.md#author-mode-dev-only).
 - `thingcaptions.ts`, `abilitycaptions.ts` `choice`, `rules.tsx` (loka-hcnlh.184.20): a plain name for every field left: an exit's (`Leads to`, `Who can go through`, `Item needed to

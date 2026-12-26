@@ -1,4 +1,4 @@
-// Where each thing lives (docs/design/build-open-page.md#where-each-thing-lives): one home per rule, action, spawns,
+// Where each thing lives (docs/system/book-ui.md, Where each thing lives): one home per rule, action, spawns,
 // restock, transport and service, so there is one place to change it. Read from the compiled game; which file a
 // rule the compiler copied is written in, from the source.
 import type { Obj } from '../src/content/cartridge_refs.ts';

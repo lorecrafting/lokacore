@@ -42,7 +42,7 @@ closed and took its room by its own rule. So the page being written moved each t
 3. **On a phone, one thing at a time.** Half a screen of a list is too little to read and half a page too little to write in.
 4. **One margin.** The page's.
 
-This is the design the owner had already agreed ([What opens where, Desktop](build-open-page.md)), moved ahead of its turn (it was
+This is the design the owner had already agreed (the open page, its desktop part), moved ahead of its turn (it was
 slice 18), as each later slice would else be drawn for a frame about to go.
 
 ## Inside the panels

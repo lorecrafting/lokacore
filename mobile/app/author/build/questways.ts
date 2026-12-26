@@ -1,4 +1,4 @@
-// What starts, ends and names a quest, as lines that each open their home (quest.tsx draws them; slice 9): read from the
+// What starts, ends and names a quest, as lines that each open their home (quest.tsx draws them): read from the
 // compiled game (kernel/ts/play/questpath.ts) and the story's links.
 import { questPath, type Way } from '../../../../kernel/ts/play/questpath.ts';
 import { refString, type DefinitionRef } from '../../../../kernel/ts/play/now.ts';

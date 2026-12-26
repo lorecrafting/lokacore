@@ -1,4 +1,4 @@
-// The Day forecast line (author/build/day.tsx; slice 16): how the page says a day and where a line leads. What the day
+// The Day forecast line (author/build/day.tsx): how the page says a day and where a line leads. What the day
 // brings is kernel/ts/play/day.ts's to say (kernel/ts/test/day.test.ts); here a real one, in the showcase.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

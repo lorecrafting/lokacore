@@ -1,4 +1,4 @@
-// The Project panel's search (docs/design/build-open-page.md, Project; slice 10): one field over every thing by its name
+// The Project panel's search (docs/system/book-ui.md, Project, Search): one field over every thing by its name
 // or key, the story's beats, the words the player reads (GET /find) and Build's commands; kernel palette.ts ranks them.
 import { TextInput, View } from 'react-native';
 import { COMMANDS, lines, rank, type Item, type Line } from '../../../../kernel/ts/play/palette.ts';

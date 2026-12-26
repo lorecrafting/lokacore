@@ -1,4 +1,4 @@
-// The sentence (docs/design/build-open-page.md#the-sentence): a condition, an event or a step in, the pieces
+// The sentence (docs/system/book-ui.md, The sentence): a condition, an event or a step in, the pieces
 // of its sentence out, and what a gesture makes of a condition. Pure: Build draws the pieces
 // (mobile/app/author/build/sentence.tsx) and says names, never keys. The words are say_words.ts's.
 import { pickKind, plain } from './card.ts';

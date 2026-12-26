@@ -1,4 +1,4 @@
-// The Project page (author/build/contents.tsx, search.tsx, things.ts; slice 10, loka-mgcff.10): every kind of thing with its
+// The Project page (author/build/contents.tsx, search.tsx, things.ts, loka-mgcff.10): every kind of thing with its
 // count, opening to names, one search over names, words and commands, and what was opened last. How rows are ranked and which lines
 // hold words: kernel/ts/test/palette.test.ts.
 import assert from 'node:assert/strict';

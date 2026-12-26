@@ -1,4 +1,4 @@
-// The world's settings in parts (settings.tsx), slice 19.
+// The world's settings in parts (settings.tsx).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -117,8 +117,8 @@ test('a part opens for the field a Checks row points at', async () => {
   assert.equal(sheets.def!.title('cartridge.json'), 'World settings');
 });
 
-// Breaks: a setting that no sentence says and no part holds, so the author cannot change it: the whole Coverage row
-// (docs/design/build-open-page.md, cartridge), written there and an Add where it is not.
+// Breaks: a setting that no sentence says and no part holds, so the author cannot change it: every field of cartridge.json's
+// `world`, written there and an Add where it is not.
 test('every setting can be reached, written or not', async () => {
   const OWN = [
     ...[

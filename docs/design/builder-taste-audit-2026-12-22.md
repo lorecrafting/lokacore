@@ -3,7 +3,7 @@
 Would a person with good taste enjoy using Build, and what would make it feel designed? (loka-hcnlh.182.)
 Walked at 390x844 with touch and at 1440x900 on a small test world. What Build can and cannot do is in the
 [2026-12-21 audit](builder-ux-audit-2026-12-21.md); its open rows (loka-hcnlh.174, .175, .176, .91) are not
-repeated here. **The owner picked direction A** (2026-12-22): [its design](build-open-page.md).
+repeated here. **The owner picked direction A** (2026-12-22); as built: [Book UI, author mode](../system/book-ui.md#author-mode-dev-only).
 
 **The pictures:** [today and the three directions, side by side](builder-taste-audit-2026-12-22.html), phone and
 desktop, at five moments. One file, no outside requests: open it in a browser.
@@ -78,8 +78,8 @@ designed and still work like a form.
 ## Direction A: the open page (recommended, and picked)
 
 **In Build, the page shows its own parts, and each part opens under its own line.** What Talk does today, for
-the whole room. The owner picked it on 2026-12-22; its design, the living world and its slices included, is
-[Build: the open page](build-open-page.md).
+the whole room. The owner picked it on 2026-12-22; it is built, and described in
+[Book UI, author mode](../system/book-ui.md#author-mode-dev-only).
 
 **Cost** as judged here: 8 slices, for the place half only. B's 11 and C's 9 count about the same half, so the three
 compare; none of them holds quests, rules, days and fights, which A's design now does.

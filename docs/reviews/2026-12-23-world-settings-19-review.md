@@ -1,7 +1,7 @@
 # loka-hcnlh.184.19: the world's settings in parts, with plain names, independent review
 
 - PR #950, branch `builder/world-19`, reviewed at `1372bfa72e62e6e691d50a44d27a751e20ac9a08`, its own diff only (`034f8b7f5...`; #948 and #949 are reviewed elsewhere).
-- Governing: [build-open-page.md](../design/build-open-page.md) (row 19), [book-ui.md](../system/book-ui.md) (World settings), [builder-words.md](../design/builder-words.md).
+- Governing: the open page design (since retired) (row 19), [book-ui.md](../system/book-ui.md) (World settings), [builder-words.md](../design/builder-words.md).
 - CI at the head: `ci`, `graph-diff` and `book-e2e` green.
 - First verdict: **CHANGES REQUIRED** (one blocker, in the tests; two should-fix). The write path itself is right at this head.
 - After the re-check below: **APPROVE WITH NOTES** (two nits).

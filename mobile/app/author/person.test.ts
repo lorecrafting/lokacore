@@ -1,4 +1,4 @@
-// A person's own page (author/build/person.tsx, captions.ts, schedule.tsx, combat.tsx; slice 14): their fields in plain
+// A person's own page (author/build/person.tsx, captions.ts, schedule.tsx, combat.tsx): their fields in plain
 // words in the part that holds them, the Adds they lack, and what stands with a shop, a service and a spawn.
 import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';

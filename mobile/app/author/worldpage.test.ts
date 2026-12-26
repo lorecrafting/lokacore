@@ -137,7 +137,7 @@ async function reached(p: Page) {
   return seen;
 }
 
-/** docs/design/build-open-page.md's Coverage rows for these kinds. `abstract` and `extends` are in the Add. */
+/** Every field of these kinds, by hand. `abstract` and `extends` are in the Add. */
 const COVERED: Record<Kind, string> = {
   bleeds: 'duration hp_loss narration tick_every',
   liquids: 'name applies cures drink_amount resource amount grams_per_unit unit_label',

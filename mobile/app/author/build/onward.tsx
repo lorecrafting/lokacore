@@ -1,4 +1,4 @@
-// The missing lines one after another (docs/design/build-open-page.md, Checks; slice 17): a line pressed in Checks opens
+// The missing lines one after another (docs/system/book-ui.md, Checks): a line pressed in Checks opens
 // where it is written, the cursor in it, and a bar at the pane's foot says how many there are and goes on to the next.
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';

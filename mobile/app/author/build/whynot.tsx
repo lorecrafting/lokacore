@@ -1,4 +1,4 @@
-// Why not (docs/design/build-open-page.md#why-not): whether a condition holds in the playtest as it stands, each of its
+// Why not (docs/system/book-ui.md, Why not): whether a condition holds in the playtest as it stands, each of its
 // lines yes or no with what is so now, the first no first; and beside a no, what makes it so: a cheat, a recorded step
 // that Undo step takes back, else the way to what decides it. It asks the game the page runs (play/now.ts), no server.
 import type { ReactNode } from 'react';

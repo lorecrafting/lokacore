@@ -1,4 +1,4 @@
-// Day forecast (docs/design/build-open-page.md; slice 16): one line at the foot of the page's room, shut until pressed:
+// Day forecast (docs/system/book-ui.md, Day forecast): one line at the foot of the page's room, shut until pressed:
 // what the next day brings if nothing is changed, an hour a row. Played by kernel/ts/play/day.ts, only when opened.
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';

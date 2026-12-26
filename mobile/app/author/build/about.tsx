@@ -1,4 +1,4 @@
-// About this room (docs/design/build-open-page.md, The page; slice 7): the last line of its page, shut until pressed: its
+// About this room (docs/system/book-ui.md, A room's own page): the last line of its page, shut until pressed: its
 // area, the parts used rarely, what uses it, and Delete.
 import type { ReactNode } from 'react';
 import { TextInput, View } from 'react-native';

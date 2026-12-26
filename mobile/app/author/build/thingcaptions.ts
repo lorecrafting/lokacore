@@ -1,4 +1,4 @@
-// The captions of what no other page names, in plain words (docs/design/builder-words.md; slice 20): a room's inner fields, a
+// The captions of what no other page names, in plain words (docs/design/builder-words.md): a room's inner fields, a
 // person's, a conversation's, and a door's, service's, restock's, fact's, topic's, emote's and behaviour's. By the names on the way
 // to each field, an author's own key or a direction as `*`.
 import type { Step } from './formwrite.ts';

@@ -1,4 +1,4 @@
-// The playtest page's readers (play.tsx; slice 8): Game state and Last step.
+// The playtest page's readers (play.tsx): Game state and Last step.
 // They read panel.tsx's state and trace (placeHooks) and ask the watcher's POST
 // /__author/why; none changes the game. Numbers is numbers.tsx, drawn with the line helpers here.
 import type { ReactNode } from 'react';

@@ -1,4 +1,4 @@
-// A person's conversations as a script, on a page of their own, `talking:<key>` (docs/design/build-open-page.md, The editors; slice 6):
+// A person's conversations as a script, on a page of their own, `talking:<key>` (docs/system/book-ui.md, Conversations):
 // each folds to its first words; open, its lines stand under it, each after the answer that leads to it, and one
 // line at a time is drawn whole (generic.tsx `first`, choices.tsx its answers).
 import type { ReactNode } from 'react';

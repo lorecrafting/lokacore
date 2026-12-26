@@ -1,7 +1,7 @@
 # loka-hcnlh.184.20: a plain name for every field, independent review
 
 - PR #951, branch `builder/last-20`, reviewed at `b3e6ae3154356645f139217c8ccbcbfe4565306d` (its own commits only, from `1372bfa72`).
-- Governing: [build-open-page.md](../design/build-open-page.md) (last step), [builder-words.md](../design/builder-words.md) (last entries), [book-ui.md](../system/book-ui.md) (generic sheet, "A block").
+- Governing: the open page design (since retired) (last step), [builder-words.md](../design/builder-words.md) (last entries), [book-ui.md](../system/book-ui.md) (generic sheet, "A block").
 - CI at the head: `ci`, `book-e2e` and `graph-diff` green.
 - First verdict: **CHANGES REQUIRED** (B1, test only; the page is right today).
 

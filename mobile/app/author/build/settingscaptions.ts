@@ -1,4 +1,4 @@
-// The captions of the world's settings, cartridge.json's fields, in plain words (docs/design/builder-words.md; slice 19), by the
+// The captions of the world's settings, cartridge.json's fields, in plain words (docs/design/builder-words.md), by the
 // names on the way to each.
 export const SETTINGS: Record<string, string> = {
   id: 'Key of this world',

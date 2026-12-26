@@ -1,5 +1,5 @@
-// The parts a person or item has, read from the compiled game (docs/design/build-open-page.md, What opens
-// where): one summary line each, in place on the page and on its own page. Later slices give a part its editor.
+// The parts a person or item has, read from the compiled game (docs/system/book-ui.md, A person's
+// parts): one summary line each, in place on the page and on its own page.
 
 export type Part = { id: string; line: string; fields: string[] };
 type Def = Record<string, unknown>;

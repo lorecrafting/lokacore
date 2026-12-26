@@ -1,4 +1,4 @@
-// How a quest is lived (docs/design/build-open-page.md, The editors: Quest; slice 9): what starts it, what brings about each
+// How a quest is lived (docs/system/book-ui.md, A quest's own page): what starts it, what brings about each
 // of its endings, what fails it and what answers it, read from the compiled game. Each is a thing with a home of its own.
 import type { Obj } from '../src/content/cartridge_refs.ts';
 import { refString } from '../src/runtime/decision.ts';

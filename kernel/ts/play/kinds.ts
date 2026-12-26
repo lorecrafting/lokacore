@@ -1,4 +1,4 @@
-// The Project panel's groups (docs/design/build-open-page.md, Project; slice 10): every kind of thing a world holds, by
+// The Project panel's groups (docs/system/book-ui.md, Project): every kind of thing a world holds, by
 // what the author is making, each with its plain name. A kind is a folder New writes in (new.json) and the graph's kind.
 import { nodeOf } from './keys.ts';
 import NEW from './new.json' with { type: 'json' };
