@@ -410,7 +410,7 @@ function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
       onBlur={() => (h.commit(), afterPress(() => save(h, f)))} // the Hold lasts while it has focus
       onKeyPress={(e) => {
         const k = e.nativeEvent as { key: string; shiftKey?: boolean };
-        if (k.key === 'Escape') done(h, f);
+        if (k.key === 'Escape') ((f.choices = []), done(h, f)); // left, whatever Tab waits for
         if (k.key === 'Tab' && !k.shiftKey && /^room\.[^.]+\.(title|name)$/.test(f.key))
           void onto(h, f, e);
         if (k.key === 'Enter' && k.shiftKey && !breaks) e.preventDefault(); // one line
@@ -431,12 +431,12 @@ function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
 }
 /** Tab from a room's name goes on to the words under it, as in any form, once it is saved; one refused or left empty keeps the field. */
 async function onto(h: Hooks, f: Field, e: { preventDefault: () => void; target: unknown }) {
-  const under = walkable(false).find((n) => (e.target as Node).compareDocumentPosition(n) & 4);
-  const key = under && boxes.get(under)!.key;
+  const key = boxes.get(walkable(false).find((n) => (e.target as Node).compareDocumentPosition(n) & 4)!)?.key; // prettier-ignore
   if (!key?.endsWith('.description')) return;
   e.preventDefault();
   await save(h, f);
-  if (!field) void edit(h, key);
+  const on = document.activeElement; // the author may have gone on while it saved: what they type is not these words
+  if (!field && !f.choices && [null, document.body, e.target].includes(on)) void edit(h, key);
 }
 const KEEP = { onMouseDown: keep } as object; // keeps the focus: a blur would save before Cancel
 /** The presses under the field: a notice's choices, or a phone's Save and Cancel. */
