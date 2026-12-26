@@ -10,6 +10,7 @@ of closed work are deleted once their lesson is folded, and linked by permalink
 Reviews before R2 live in the [legacy repository](https://github.com/lorecrafting/lokacore-v2-legacy)
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
+- [loka-mgcff.21, first part: a new world and a new room by the name typed, and a fight's next round, independent review (Build)](2026-12-26-new-world-room-and-round-review.md): **CHANGES REQUIRED**
 - [loka-yljkh: one engine, in TypeScript, independent review (engine, protocol)](2026-12-25-one-kernel-review.md): **APPROVE**
 - [loka-mgcff.16, loka-mgcff.17: one small-type scale, and Project as a contents page, independent review (Build)](2026-12-25-build-type-and-project-page-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.18: sentences without keys, repeats or machine units, independent review (Build)](2026-12-25-build-sentences-review.md): **APPROVE WITH NOTES**
