@@ -35,7 +35,10 @@ export const fresh = (op: string, daily = false): Obj => ({
 /** The value `f` is first tested or set to, for one of another type: yes, its start, or its first word. */
 const first = ({ type, default: start, values }: FactUsage['value_type']) =>
   type === 'bool' ? true : (start ?? values?.[0]);
-const fitsType = ({ type, values, minimum, maximum }: FactUsage['value_type'], v: unknown) =>
+export const fitsType = (
+  { type, values, minimum, maximum }: FactUsage['value_type'],
+  v: unknown,
+) =>
   type === 'bool'
     ? typeof v === 'boolean'
     : type === 'int'

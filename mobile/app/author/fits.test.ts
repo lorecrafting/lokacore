@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fitted, fitting, inside, pooled } from './build/fits.ts';
 import { give, patrols } from './build/given.ts';
+import { known } from './build/known.ts';
 
 const at = (key: string) => ({ kind: 'k', key });
 // the build keys each thing by its whole reference
@@ -55,13 +56,97 @@ test('a field that names a thing leaves out those of its kind the compiler refus
   assert.deepEqual(patrols().map(([k]) => k), ['rounds']); // prettier-ignore
   // a list names a thing once
   assert.deepEqual(all('npc', ['allies', 1], people, { allies: ['bram', 'wolf'] }), ['wolf', 'bear']); // prettier-ignore
-  // a count where a count is wanted, and only the player's
+});
+
+// Breaks: a field offering a fact the compiler refuses there, or leaving out one it takes; and New making one it refuses.
+// What each takes is the compiler's own line (lib/loka/content), not fits.ts.
+test('a field that names a fact offers what the compiler takes there, and New makes one', () => {
+  give({ canon: () => ({}) } as never);
+  const int = (more: object) => ({ value_type: { type: 'int', default: 0, ...more } });
+  const yes = { value_type: { type: 'bool', default: true } };
+  const each = { per_subject: true };
+  const instance = { scopes: ['instance'] };
+  const usage = (key: string, more: object) =>
+    fact(key, { value_type: { type: 'bool', default: false }, ...more });
   const facts = [
-    fact('met', {}),
-    fact('marks', { value_type: { type: 'int' } }),
-    fact('tide', { value_type: { type: 'int' }, scopes: ['instance'] }),
+    usage('no', {}),
+    usage('yes', yes),
+    usage('no_world', instance),
+    usage('no_each', each),
+    usage('no_thing', { ...each, ...instance }),
+    usage('pair', { ...each, ...instance, npc_pair: true }),
+    usage('n', int({})),
+    usage('n_0', int({ minimum: 0 })),
+    usage('n_5', int({ minimum: 0, maximum: 5 })),
+    usage('n_50', int({ minimum: 0, maximum: 50 })),
+    usage('n_from1', int({ minimum: 0, maximum: 50, default: 1 })),
+    usage('n_low', int({ minimum: -50, maximum: 50 })),
+    usage('n_world', { ...int({ minimum: 0, maximum: 50 }), ...instance }),
+    usage('wear', { ...int({ minimum: 0, maximum: 50 }), ...each, ...instance }),
+    usage('position', int({ minimum: 0, maximum: 50 })),
+    usage('skill_dig', int({ minimum: 0, maximum: 50 })),
   ];
-  assert.deepEqual(all('fact', ['trust_fact'], ['met', 'marks', 'tide'], {}, facts), ['marks']);
+  const keys = facts.map((f: { key: string }) => f.key);
+  const numbers = ['n', 'n_0', 'n_5', 'n_50', 'n_from1', 'n_low', 'position', 'skill_dig'];
+  const row = (last: string[], more: object) => last.slice(0, -1).reduceRight((d, k) => ({ [k]: d }), more); // prettier-ignore
+  const takes: [string, string[], object?][] = [
+    ['benefit.account', ['n_50'], { op: 'deposit', amount: 10 }], // services.ex:335-343
+    ['bell_cue.fact', ['no', 'yes', 'no_world']], // bell_cue.ex:22-29, refs.ex:65-74
+    ['bed.entitlement', ['no']], // dreams.ex:178-181
+    ['on.rest.credit', ['no']], // dreams.ex:178-181
+    ['on.rest.entitlement', ['no']], // dreams.ex:178-181
+    ['world.death_credit.fact', ['no']], // combat.ex:266-269
+    ['perception.discovered', ['no']], // topics.ex:27-37
+    ['fact', ['no']], // topics.ex:27-37
+    ['deadline.trust_fact', numbers], // quests.ex:104-112, the engine adds to it
+    ['patrol.trust_fact', ['no']], // patrol.ex:92-96
+    ['exchange.contribution', ['n_50', 'position', 'skill_dig'], { increment: 10 }], // exchanges.ex:147-166
+    ['exchange.faction', ['n_50', 'n_from1', 'n_low', 'position', 'skill_dig'], { contribution: 'n_5', increment: 1 }, ], // exchanges.ex:147-166
+    ['expedition.faction', numbers], // expedition.ex:152-153
+    ['expedition.survived_fact', ['no']], // expedition.ex:148-150
+    ['ancestry.faction.fact', ['n', 'n_0', 'n_50', 'n_from1', 'n_low', 'position', 'skill_dig'], { value: 10 }], // ancestries.ex:82-95, refs.ex:65-74
+    ['world.group.member', ['no_each']], // combat.ex:138-145
+    ['world.group.stay', ['no_each']], // combat.ex:138-145
+    ['world.group.fight', ['no_each']], // combat.ex:138-145
+    ['world.mount.riding', ['no_each']], // mounts.ex:34-38
+    ['world.theft.stolen', ['no_thing']], // theft.ex:50-55
+    ['identified', ['no', 'yes', 'no_world']], // derived.ex:88-101
+    ['target.learned', ['no', 'yes']], // spells.ex:47-60
+    ['weapon.durability.fact', ['wear']], // skills.ex:207-230
+  ]; // prettier-ignore
+  for (const [at, want, more = {}] of takes) {
+    const path = at.split('.');
+    const doc = row(path, more);
+    const file = 'quests/q.json';
+    assert.deepEqual(fitting(path, 'fact', keys, facts, doc, file), want, at);
+    const { value_type = {}, ...made } = fitted(path, 'fact', doc, file) as { value_type?: object };
+    // a new fact is the player's yes or no, starting at no, unless it says otherwise
+    const its = usage('new', {
+      ...made,
+      value_type: { type: 'bool', default: false, ...value_type },
+    });
+    assert.deepEqual(fitting(path, 'fact', ['new'], [...facts, its], doc, file), ['new'], `New: ${at}`); // prettier-ignore
+  }
+  // a big sum is more than a new number's usual most
+  const big = { benefit: { op: 'deposit', amount: 900 } };
+  const made = fitted(['benefit', 'account'], 'fact', big) as { value_type: { maximum: number } };
+  assert.equal(made.value_type.maximum, 900);
+  // an exchange's two sums: what is given never holds more than what it raises (exchanges.ex:163)
+  known.story = { facts } as never;
+  const trade = (field: string, row: object) =>
+    (fitted(['exchange', field], 'fact', { exchange: row }) as typeof made).value_type.maximum;
+  assert.equal(trade('contribution', { increment: 1, faction: 'n_50' }), 50);
+  known.story = { facts: [usage('n_500', int({ minimum: 0, maximum: 500 }))] } as never;
+  assert.equal(trade('faction', { increment: 1, contribution: 'n_500' }), 500);
+  known.story = undefined;
+  // one patrol's fact is not another's (patrol.ex:116-122), nor a bank's the same as its other facts
+  give({ canon: () => ({ quests: refs('quest', { rounds: { patrol: { trust_fact: at('no') } } }) }) } as never); // prettier-ignore
+  const trust = (file: string) => fitting(['patrol', 'trust_fact'], 'fact', keys, facts, {}, file);
+  assert.deepEqual(trust('quests/other.json'), []);
+  assert.deepEqual(trust('quests/rounds.json'), ['no']);
+  // the two a sleep names differ (dreams.ex)
+  const rest = { on: { rest: { entitlement: 'no' } } };
+  assert.deepEqual(fitting(['on', 'rest', 'credit'], 'fact', keys, facts, rest), []);
 });
 
 test('a new thing made for a field is one the field takes', () => {
