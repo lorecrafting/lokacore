@@ -12,6 +12,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 
 - [loka-yljkh: one engine, in TypeScript, independent review (engine, protocol)](2026-12-25-one-kernel-review.md): **APPROVE**
 - [loka-mgcff.16, loka-mgcff.17: one small-type scale, and Project as a contents page, independent review (Build)](2026-12-25-build-type-and-project-page-review.md): **APPROVE WITH NOTES**
+- [loka-mgcff.18: sentences without keys, repeats or machine units, independent review (Build)](2026-12-25-build-sentences-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.20: no Build in a tab whose save another tab has open, independent review (Build)](2026-12-25-build-second-tab-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.14: Build never blank, never lose words, never restart unasked, independent review (Build)](2026-12-25-build-never-lose-words-review.md): **APPROVE**
 - [loka-a3juf: a person's line for one room, independent review (engine, protocol, compiler)](2026-12-24-stop-lines-review.md): **APPROVE**
