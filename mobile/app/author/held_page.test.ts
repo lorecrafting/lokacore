@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { peopled } from '../tests/adding.ts';
-import { buttons, compiles, draw, files, holding, label, open, page, press, reload, settle, take, words } from '../tests/blankworld.ts'; // prettier-ignore
+import { buttons, compiles, draw, files, holding, label, open, page, press, put, refused, reload, settle, take, undo, words } from '../tests/blankworld.ts'; // prettier-ignore
 
 const { io } = await import('./build/roomedit.tsx');
 const say = (prose: string) => ({ op: 'narrate', text: { prose } });
@@ -160,4 +160,105 @@ test('what is held in a file deleted meanwhile is said when another file has its
   const now = await back('new', { kind: 'items', name: 'item_1' });
   assert.match(now, /so it was not written: Button to eat it EAT\./);
   assert.equal(json('items/item_1.json').edible, undefined);
+  page.at = 'item:item_1';
+  assert.match(await seen(), /so it was not written: Button to eat it EAT\./);
 });
+
+// Breaks: words with no place left are said on a thing's Fields page only, and not on its own.
+test('words with no place left are said on the own page of what they were in', async () => {
+  await io.post('new', { kind: 'quests', name: 'q' });
+  assert.equal(await compiles(), '');
+  await reload();
+  const quest = [...files().keys()].find((f) => f.startsWith('quests/'))!;
+  for (const [at, file] of [
+    ['room:room_1', 'rooms/room_1.json'],
+    ['talking:npc_1', CHAT],
+    ['quest:q', quest],
+  ] as const) {
+    // prettier-ignore
+    page.at = at;
+    holding.push({ file, at: ['a'], ops: [{ path: ['a'], value: at }], lacks: [], lost: true });
+    assert.match(await seen(), new RegExp(`so it was not written: \\w+ ${at}\\.`));
+  }
+});
+
+// Breaks: a room moved to an area leaves what is held in it under its old file, where no page says it.
+test('what is held in a room goes with it to an area, and back', async () => {
+  const [old, now] = ['rooms/room_1.json', 'areas/area_1/rooms/room_1.json'];
+  page.at = `def:${old}`;
+  await go(`add ${old}:["+"]`);
+  await go(`mechanic actions ${old}:["+"]`);
+  page.at = 'room:room_1';
+  await go('Everything else');
+  take();
+  await go('area_1');
+  const stands = async (file: string) => {
+    assert.ok(files().has(file));
+    assert.equal(await compiles(), '');
+    await reload();
+    page.at = `def:${file}`;
+    assert.match(await seen(), /It still needs: Actions offered\./);
+  };
+  const { id } = take().at(-1)![2];
+  await stands(now);
+  await io.post('undo', { id });
+  await stands(old);
+});
+
+const RES = 'resources.json';
+/** A first band, whole but for its key: its write makes text.json too. */
+async function band() {
+  page.at = `def:${RES}`;
+  const at = `${RES}:["resources","resource_1"`;
+  await go('resource 1');
+  await go(`add ${at},"+"]`);
+  await go('Words for how full it is');
+  await go('Add band');
+  await type(`${at},"bands",0,"at_percent"]`, '0');
+  await go('normal', 0);
+  take();
+  return () => type(`${at},"bands",0,"key"]`, 'low');
+}
+/** A step that teaches a skill, whole but for which: `New skill` makes that file, turns its module on, then writes this one. */
+async function taking() {
+  await go(`item ${CHAT}:${STEPS}]`);
+  await go('branch skill.acquire');
+  await go(`say ${CHAT}:${STEPS},3] `);
+  await go(`say ${CHAT}:${STEPS},3] skill`);
+  take();
+  return () => go('New skill');
+}
+for (const [name, file, begin] of [
+  ['a band', RES, band],
+  ['a step with a new skill', CHAT, taking],
+] as const) {
+  // prettier-ignore
+  // Breaks: one Undo takes back only the last of the files a part was written to.
+  test(`one Undo takes back all that ${name} wrote`, async () => {
+    const last = await begin();
+    const was = files();
+    await last();
+    const ids = take().map(([, status, told]) => (assert.equal(status, 200), told.id));
+    assert.ok(ids.length > 1 && files().size > was.size);
+    assert.equal(await compiles(), '');
+    await undo(io, ids);
+    assert.deepEqual(files(), was);
+  });
+  // Breaks: a write refused after the first of its files leaves that one behind, or drops what was held.
+  test(`${name} refused half way leaves no file behind, and is still held`, async () => {
+    const last = await begin();
+    const held = JSON.stringify(holding);
+    const was = files().set(file, `${files().get(file)}\n`);
+    const { post } = io;
+    io.post = (route, body) => {
+      if ((body as { file?: string }).file === file) put(file, was.get(file)!); // the others are written by now
+      return post(route, body);
+    };
+    await last();
+    io.post = post;
+    assert.match(refused() ?? '', /changed/);
+    assert.ok(take().some(([, status]) => status === 200));
+    assert.deepEqual(files(), was);
+    assert.equal(JSON.stringify(holding), held);
+  });
+}

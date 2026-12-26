@@ -9,6 +9,7 @@ import { ink } from './build.ts';
 import { known } from './known.ts';
 import { pen } from './room.tsx';
 import { ed, foot, io, refusal, row, run } from './roomedit.tsx';
+import { unplaced } from './unplaced.tsx';
 import { arrive, ask } from './arrive.ts';
 import { calling, unread } from './fresh.tsx';
 import { given } from './given.ts';
@@ -249,7 +250,7 @@ export function pageOf(kind: Kind, key: string, on: On = 'room') {
     </View>,
     foot(key, file, id, referrers(file)),
   ];
-  return [refusal(), whole(kind, key, file, d, parts, lines, on)];
+  return [refusal(), unplaced(file), whole(kind, key, file, d, parts, lines, on)];
 }
 /** What an open part shows: the holder to move it to, its dialogues, or the part's own fields. */
 function inside(p: Part, kind: Kind, key: string, file: string, d: Doc): ReactNode {

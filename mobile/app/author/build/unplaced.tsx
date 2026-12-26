@@ -25,7 +25,8 @@ const said = (h: Held, kind?: string) =>
     .flatMap((o) => leaves(o.path as Step[], o.value))
     .map(([path, v]) => [fieldName({ kind }, own(path)), String(v)].filter(Boolean).join(' '))
     .join(', ');
-export const unplaced = (file: string, kind?: string) =>
+/** `kind`: its folder's, when it has one. */
+export const unplaced = (file?: string, kind = file?.split('/').at(-2)) =>
   holding.flatMap((h, i) =>
     h.lost && h.file === file
       ? [

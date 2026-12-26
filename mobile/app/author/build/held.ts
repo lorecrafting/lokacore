@@ -4,10 +4,13 @@
 import { change } from '../../../../kernel/ts/play/edit_model.ts';
 import type { Defs } from '../../../../kernel/ts/play/generic.ts';
 import {
+  cursor,
   drafts,
   fieldName,
   follow,
   holding,
+  opened,
+  rekey,
   top,
   type At,
   type Held,
@@ -55,9 +58,24 @@ const typed = (file: string, row: Step[]) =>
       : undefined;
     return Array.isArray(path) && under(path, row) && drafts.delete(k) ? [{ path, value }] : [];
   });
+/** A thing's file by its folder and name, which it keeps in any area: no two things of a world have the same. */
+const tail = (file: string) => file.split('/').slice(-2).join('/');
+/** What is typed, open and held in a thing whose file went to another area is in `file`, where it stands now. */
+function brought(file: string) {
+  const is = (f: string) => f !== file && tail(f) === tail(file);
+  for (const k of new Set([...drafts.keys(), ...opened, cursor() ?? ''])) {
+    const f = k.split(':[')[0]!;
+    if (!is(f)) continue;
+    const to = file + k.slice(f.length);
+    rekey(k, to);
+    if (opened.delete(k)) opened.add(to);
+  }
+  for (const h of holding) if (is(h.file)) h.file = file;
+}
 /** `file` was read, and holds `doc`: what is held for it goes with its row, or to where its list ends now. That has no
  * place any more when its row is not to be told from another: it is kept, and said (`lost`), and written nowhere. */
 export function settle(file: string, doc: unknown) {
+  brought(file);
   const moved: [Step[], Step[]][] = [];
   for (const h of of(file)) {
     const from = top(h);
