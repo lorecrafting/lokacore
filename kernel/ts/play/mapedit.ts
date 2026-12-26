@@ -246,7 +246,7 @@ async function naming(s: Run, io: Io, ...[kind, nodes, templates, then]: Naming)
       if (ops.length)
         await (was === null && !files.includes(to)
           ? s.call('change', { file: to, was, ops })
-          : s.change(to, () => ops));
+          : s.change(to, () => ops, files.includes(to) ? undefined : (was ?? undefined)));
   });
 }
 

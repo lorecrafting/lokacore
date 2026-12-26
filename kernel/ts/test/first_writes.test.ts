@@ -11,7 +11,8 @@ import { sha256 } from '../play/guard.ts';
 import { editor } from '../play/mapedit.ts';
 
 // Breaks: New for a field reading a file that is not there to write it (a world with no words refused its first New), or
-// writing over one New itself just made from the hash it had before; or cartridge.json handed on as the thing made.
+// writing over one New itself just made from the hash it had before; a file New did not write taken as it is now, not as
+// the page read it (its edit from elsewhere written over); or cartridge.json handed on as the thing made.
 test('what New for a field writes makes the file that is not there, and reads again the one New made', async () => {
   const sent: [string, any][] = [];
   const files = ['cartridge.json', 'npcs/wolf_npc.json', 'text.json'];
@@ -21,7 +22,7 @@ test('what New for a field writes makes the file that is not there, and reads ag
       return { ok: true, told: { id: sent.length, files: route === 'new' ? files : [] } };
     },
     source: async (file) => {
-      assert.ok(files.includes(file), `${file} is read, and is not there`);
+      assert.ok([...files, 'npcs/hob.json'].includes(file), `${file} is read, and is not there`);
       return { bytes: '{}', sha256: `now ${file}` };
     },
   });
@@ -31,14 +32,18 @@ test('what New for a field writes makes the file that is not there, and reads ag
     made = file;
     await write([
       ['resources.json', null, ops],
-      ['text.json', null, ops],
+      ['npcs/wolf_npc.json', null, ops],
+      ['text.json', 'then', ops],
+      ['npcs/hob.json', 'then', ops],
       ['empty.json', null, []],
     ]);
   });
   assert.equal(made, 'npcs/wolf_npc.json');
   assert.deepEqual(sent.slice(1), [
     ['change', { file: 'resources.json', was: null, ops }],
+    ['change', { file: 'npcs/wolf_npc.json', was: 'now npcs/wolf_npc.json', ops }],
     ['change', { file: 'text.json', was: 'now text.json', ops }],
+    ['change', { file: 'npcs/hob.json', was: 'then', ops }],
   ]);
 });
 
