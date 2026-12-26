@@ -18,7 +18,7 @@ Object.assign(globalThis, {
 const { known } = await import('./build/known.ts');
 const { give } = await import('./build/given.ts');
 const { wire } = await import('./build/roomedit.tsx');
-const { holding, opened } = await import('./build/formwrite.ts');
+const { holding, isSaved, opened, wrote } = await import('./build/formwrite.ts');
 const { sheets } = await import('./build/sheet.tsx');
 const { pageOf } = await import('./build/thing.tsx');
 const { ownCaption } = await import('./build/captions.ts');
@@ -445,4 +445,12 @@ test('Cannot be given away is on once it is added', async () => {
   const p = await page({ give_allowed: false });
   await p.press('Taking and giving');
   assert.ok(p.said().includes('Cannot be given away') && !p.said().includes('Can be given'));
+});
+
+// Breaks: "Saved" beside a field of a part that waits for the rest it needs, with nothing on the disk.
+test('a field of a part still waiting is not called saved', () => {
+  holding.push({ file: FILE, at: ['food'], ops: [], lacks: [] });
+  wrote(`${FILE}:["food","restore"]`);
+  wrote(`${FILE}:["foods"]`);
+  assert.deepEqual([`${FILE}:["food","restore"]`, `${FILE}:["foods"]`].map(isSaved), [false, true]);
 });
