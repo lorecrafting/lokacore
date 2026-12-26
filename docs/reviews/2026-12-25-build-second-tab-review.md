@@ -59,3 +59,31 @@ Not checked: Firefox, Safari itself, a real phone, a real crash, a page that hol
 tab copied with the browser's Duplicate, New world and switching worlds with two tabs, S3's drafts, and the whole suites.
 
 Verdict: **CHANGES REQUIRED**
+
+## Re-check at `91793f956e69b5cb3db5f7af3707704e53cb294e`
+
+Only the one fix commit, the PR text and loka-mgcff.21. CI at that commit when read: `graph-diff` succeeded, `ci` was queued, `book-e2e` running.
+
+| Finding | Now |
+|---|---|
+| B1 | Fixed. Both module tables have `./book/words.ts`, with the real `locked`; `chapter.test.ts` passes, 7 of 7. |
+| S1 | Fixed. The new case (`mobile/app/chapter.test.ts:506`) runs the real `App.tsx` and fails with `elsewhere = !game`, planted again here. N5 is left. |
+| S2 | Answered. Title and body say one address; the limit is in book-ui.md, the rest on loka-mgcff.21. |
+| S3 | Accepted as a limit, written in book-ui.md. |
+| N1, N2, N3 | Fixed. |
+| N4 | Not done; the reason given is that this review is the change's review. |
+| Q1 | Open, said in the PR body and on loka-mgcff.21. |
+
+- **N5 (nit)** `mobile/app/chapter.test.ts:535`: the two saves differ in kind as well as in message, so the case does not hold that the message decides.
+  With `failed.kind !== 'cartridge_error'` in place of `locked(...)`, Build is gone over a damaged save too, and all 7 pass.
+  A third line, kind `corrupt` with another message and Build over it, would catch it.
+
+| Fault | Caught by |
+|---|---|
+| `elsewhere = !game` | the new case |
+| `!elsewhere` dropped | the new case |
+| the failure's kind in place of `locked` | nothing in `chapter.test.ts` (N5) |
+
+Not run again: the browser suites (CI runs them).
+
+Verdict: **APPROVE WITH NOTES**
