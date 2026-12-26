@@ -7,7 +7,7 @@ import '../book/__tests__/combat-book.test.ts'; // reads .tsx
 const { drafts, gone, holding, opened } = await import('./build/formwrite.ts');
 const { overlaid, settle, waits, full, whole } = await import('./build/held.ts');
 
-const row = { type: 'object', required: ['to'], properties: { to: {}, by: {}, tags: { type: 'array', items: { type: 'string' }, minItems: 1 } } }; // prettier-ignore
+const row = { type: 'object', required: ['to'], properties: { to: {}, by: {}, tags: { type: 'array', items: { type: 'string' }, minItems: 1 }, both: { type: 'array', minItems: 2 } } }; // prettier-ignore
 const FILE = 'a/b.json';
 const ROOT = { type: 'object', properties: { rows: { type: 'array', items: row } } };
 let disk: { rows: object[] };
@@ -155,6 +155,15 @@ test('the last of a list that needs one goes with the list', () => {
   assert.deepEqual(remove('rows', 0, 'tags', 0), ['rows.0.tags.0']);
   assert.deepEqual(remove('rows', 0, 'tags', 0), ['rows.0.tags']);
   assert.deepEqual(disk.rows, [x]);
+});
+
+// Breaks (B8): one taken out of a list that needs two takes the other with it, unsaid.
+test('what is left in a list that needs two does not go with the one taken out', () => {
+  now([{ to: 'x', both: ['a', 'b', 'c'] }]);
+  assert.deepEqual(remove('rows', 0, 'both', 0), ['rows.0.both.0']);
+  for (const n of [0, 1])
+    assert.throws(() => remove('rows', 0, 'both', n), /^Error: At least 2 are needed here\.$/);
+  assert.deepEqual(disk.rows, [{ to: 'x', both: ['b', 'c'] }]);
 });
 
 // Breaks: two rows begun in a list the file does not have yet are one, and go together.

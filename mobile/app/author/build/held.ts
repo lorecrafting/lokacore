@@ -172,7 +172,6 @@ function kept(file: string, doc: unknown, path: Step[], gone: boolean) {
   return after.map((l) => full(file, l)).find(Boolean);
 }
 
-const LAST = 'At least one is needed here.';
 /** Whether nothing stands in `v`: a list or a part made to hold what has gone. */
 const bare = (v: unknown): boolean =>
   v === undefined || (typeof v === 'object' && !!v && Object.values(v).every(bare));
@@ -184,11 +183,17 @@ function wanting(doc: unknown, root: Obj, defs: Defs) {
     return after === undefined ? [] : lacks(root, after, defs).filter((l) => !were.has(name(l)));
   };
 }
-/** `o`, which takes something out of `list`; the last of a list that needs one goes with the list, where that may go. */
-function without(o: Ops, list: Step[], wants: (o: Ops) => Lack[]): Ops {
-  if (!wants(o).some((l) => l.need === 'few')) return o;
+/** `o`, which takes something out of `list`; the last of a list that needs one goes with the list, where that may go. What
+ * is left in one that needs more never goes with it. */
+function without(doc: unknown, o: Ops, list: Step[], wants: (o: Ops) => Lack[]): Ops {
+  const few = wants(o).find((l) => l.need === 'few');
+  if (!few) return o;
   const none = [{ path: list, delete: true as const }];
-  if (!list.length || wants(none).length) throw new Error(LAST);
+  const left = Object.keys(get(applied(doc, o), list) ?? {}).length;
+  if (left || !list.length || wants(none).length)
+    throw new Error(
+      `At least ${Number(few.limit) > 1 ? `${few.limit} are` : 'one is'} needed here.`,
+    );
   return none;
 }
 /** What to send of `asked`, written to a file whose document on the disk is `doc`: it and what is held with it, once
@@ -218,7 +223,7 @@ export function whole(
   const sent = (ops: Ops) => lettered(doc, pair(ops));
   const wants = wanting(doc, root, defs);
   if (gone && !near.some((h) => !under(top(h), path))) {
-    const out = without(o, list, wants);
+    const out = without(doc, o, list, wants);
     letGo(near);
     return applied(doc, o) ? sent(out) : undefined; // it stood on the disk too: that goes as any other
   }

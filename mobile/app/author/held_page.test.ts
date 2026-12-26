@@ -282,9 +282,8 @@ test('a step begun in a list that comes back is not written over it', async () =
   assert.deepEqual([holding, texts()], [[], ['one', 'two', 'three']]);
 });
 
-// Breaks (B7): an hour's new number written with the day as drawn, and so with the half of a condition begun in it.
-test('an hour is changed beside one whose condition waits, and not that one', async () => {
-  const day = { 0: 'start', 6: [{ room: 'start', when: { op: 'all', items: [] } }, 'start'] };
+/** The world with `day` as the person's schedule, and their page open at it. */
+async function days(day: object) {
   const theirs = new Map(w);
   const npc = JSON.parse(w.get(NPC)!);
   theirs.set(NPC, JSON.stringify({ ...npc, room: 'start', daily_schedule: day }));
@@ -295,6 +294,23 @@ test('an hour is changed beside one whose condition waits, and not that one', as
   page.at = `def:${NPC}`;
   await go(`fold ${NPC}:["daily_schedule"]`);
   await go(`fold ${NPC}:["daily_schedule","6","#"]`);
+}
+
+// Breaks (B8): Remove on one of the two cases of an hour takes the whole hour, and nothing says so.
+test('an hour keeps both its cases when one is removed', async () => {
+  const day = { 0: 'start', 6: [{ room: 'start', when: { op: 'all', items: [] } }, 'start'] };
+  await days(day);
+  for (const n of [0, 1]) {
+    await go(`remove ${NPC}:["daily_schedule","6",${n}]`);
+    assert.equal(refused(), 'At least 2 are needed here.');
+    assert.deepEqual(json(NPC).daily_schedule, day);
+  }
+});
+
+// Breaks (B7): an hour's new number written with the day as drawn, and so with the half of a condition begun in it.
+test('an hour is changed beside one whose condition waits, and not that one', async () => {
+  const day = { 0: 'start', 6: [{ room: 'start', when: { op: 'all', items: [] } }, 'start'] };
+  await days(day);
   await go(`say ${NPC}:["daily_schedule","6",0,"when","+all"] `);
   await go('branch fact_compare');
   assert.match(await seen(), /It still needs: /);
