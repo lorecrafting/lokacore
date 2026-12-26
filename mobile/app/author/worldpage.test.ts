@@ -186,7 +186,7 @@ const ADDS: Partial<Record<Kind, string[]>> = {
 };
 /** What the page of one with no more than it needs says: nothing of what it lacks. */
 const BARE: Partial<Record<Kind, string>> = {
-  barriers: 'It starts locked. The player cannot lock or unlock it: it has no key. The player can call it “gate” or “bars”.', // prettier-ignore
+  barriers: 'It starts locked. The player cannot lock or unlock it: it has no key.', // prettier-ignore
   liquids: 'It is counted in cups. A drink uses 1, and one weighs 1 g.',
   populations: 'It brings Old Bram: up to 1 by day and 2 by night, from 20:00 to 6:00, never more than 3 at once. They come in at hall. Every minute of game time, they walk between there and yard. A lost one is replaced after 1 minute of game time. Each leaves the body of Old Bram when it dies.', // prettier-ignore
   structures: 'This is the room it becomes once it is raised.',

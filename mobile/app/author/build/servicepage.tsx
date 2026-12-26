@@ -45,7 +45,7 @@ function whereSaid(m: Made): Piece[][] {
 }
 export function barrierPage(m: Made, drop: ReactNode): ReactNode[] {
   const said = [...whereSaid(m), ...sayable(m, barrierSaid(m.whole, valued(m), naming(m).named))];
-  const is = 'initial key_item opens_when keywords tags'.split(' ');
+  const is = 'initial key_item opens_when tags'.split(' ');
   return [nameless(m), ...rest(m, 'barriers', said, { is }, drop)];
 }
 

@@ -49,7 +49,6 @@ export function serviceSaid(d: Obj, v: Value, named: Named, short: Short, clock:
 
 /** A door or a lid. */
 export function barrierSaid(d: Obj, v: Value, named: Named): Piece[][] {
-  const typed = each(d.keywords).map((k) => (k === d.keywords ? k : `“${k}”`));
   const key = d.key_item
     ? ['The player locks and unlocks it with ', v(named('item', d.key_item), 'key_item'), '.']
     : ['The player cannot lock or unlock it: it has ', v('no key', 'key_item'), '.'];
@@ -59,7 +58,6 @@ export function barrierSaid(d: Obj, v: Value, named: Named): Piece[][] {
     ...(d.opens_when
       ? [['The player can open it only if ', v(named('condition', d.opens_when), 'opens_when'), '.']] // prettier-ignore
       : []),
-    ['The player can call it ', v(list(typed, 'or'), 'keywords'), '.'],
     ...(each(d.tags).length
       ? [['It is tagged ', v(list(each(d.tags).map(words)), 'tags'), '.']]
       : []),
