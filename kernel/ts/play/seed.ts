@@ -13,6 +13,7 @@ export function minimal(node: Obj, defs: Record<string, Obj>, seen: string[] = [
   if (ref) {
     const name = ref.slice(ref.lastIndexOf('/') + 1);
     if (name === 'TextKey') return { prose: '~' };
+    if (name.endsWith('DefinitionRef')) return undefined; // partial's requires nothing: a thing the author picks
     return seen.includes(name) ? undefined : minimal(defs[name], defs, [...seen, name]);
   }
   if ('const' in node) return node.const;

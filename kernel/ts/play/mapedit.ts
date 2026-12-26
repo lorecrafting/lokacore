@@ -238,6 +238,10 @@ async function naming(s: Run, io: Io, ...[kind, nodes, templates, then]: Naming)
   });
 }
 
+/** Move to a new area, made with its own first room. */
+const moveNew = (s: Run, io: Io, r: MapRoom, nodes: Naming[1], areas: string[]) =>
+  naming(s, io, 'areas', nodes, areas, async (key) => void (await move(s, r, key)));
+
 /** Undoes journal `ids`, newest first (popping each); Build's chip after a reload has only these. */
 export async function undo(io: Io, ids: number[]) {
   while (ids.length) {
@@ -325,6 +329,8 @@ export function editor(io: Io) {
     /** A line of the person of `file` for room `r`, to write there; `had`: they have some, from whatever file. */
     lineIn: (file: string, r: MapRoom, had: boolean) => run((s) => lineIn(s, file, r, had)),
     move: (r: MapRoom, area: string | null) => run((s) => move(s, r, area)),
+    moveNew: (r: MapRoom, nodes: Naming[1], areas: string[]) =>
+      run((s) => moveNew(s, io, r, nodes, areas)),
     /** Add dialogue (the Person sheet): a new dialogue `npc` speaks; resolves its file. */
     talk: (npc: string, name: string) => run((s) => talk(s, npc, name)),
     /** A new line of a conversation, after the answer that leads to it; resolves its file. */

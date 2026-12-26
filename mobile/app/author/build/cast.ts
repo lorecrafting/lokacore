@@ -74,18 +74,15 @@ export function cast(doc: Obj | undefined, o: Ops): Ops {
       ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, named(x, [...path, k])]))
       : v;
   };
-  const own = [...o, ...recast(doc, o), ...led(o)].map((x) => 'delete' in x ? x : { ...x, value: named(x.value, x.path as Step[], true) }); // prettier-ignore
-  const every: Ops = [...own, ...joined, ...onceOnly(doc, own)];
-  const places = every.filter(
-    (x) => x.path[0] === 'roles' && x.path.length === 2 && !('delete' in x),
-  ) as Named[];
-  // one that follows a pattern has no cast of its own yet: its places are written in one
-  return doc?.roles || !places.length
-    ? every
-    : [
-        ...every.filter((x) => !places.includes(x as Named)),
-        { path: ['roles'], value: Object.fromEntries(places.map((x) => [x.path[1], x.value])) },
-      ];
+  const sets = [...o, ...recast(doc, o), ...led(o)].map((x) => 'delete' in x ? x : { ...x, value: named(x.value, x.path as Step[], true) }); // prettier-ignore
+  const own = [...sets, ...joined];
+  const places = own.filter((x) => x.path.length === 2 && x.path[0] === 'roles') as Named[];
+  // one that follows a pattern may have no cast of its own yet: these places are its first
+  const every =
+    doc?.roles || !places.length ? own : own.filter((x) => !places.includes(x as Named));
+  if (every !== own)
+    every.push({ path: ['roles'], value: Object.fromEntries(places.map((x) => [x.path[1], x.value])) }); // prettier-ignore
+  return [...every, ...onceOnly(doc, every)];
 }
 
 /** The least part `f` of answer `c` that the compiler takes whole: a story point named by the answer that reaches it

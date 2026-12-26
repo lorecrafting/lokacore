@@ -17,6 +17,7 @@ import {
 } from '../../../../kernel/ts/play/world_card.ts';
 import { type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
+import { zoneField } from './areapick.tsx';
 import { castKind } from './cast.ts';
 import { block, INPUT } from './form.tsx';
 import { fitting, killing } from './fits.ts';
@@ -161,6 +162,7 @@ export const refs = (read: Read) => (at: At, p: Step[], v: unknown, s: Shape) =>
     return ref(read, at, p, (v as string) ?? '', { kind: 'action', ...offers(known.nodes) });
   if (at.kind === 'statuses' && own.length === 2 && ['blocks', 'allows'].includes(String(own[0])))
     return ref(read, at, p, (v as string) ?? '', { kind: 'command', keys: COMMANDS });
+  if (at.kind === 'reactions' && own.join() === 'zone') return zoneField(read, at, p, v as string);
   const cast = at.kind === 'dialogues' ? castKind(own) : undefined;
   if (cast) {
     // read and picked as the thing itself; turns.ts keeps its place in the cast
@@ -314,7 +316,7 @@ function input(
     if (pressing === key || t === undefined) return;
     const k = keyed(pick, t);
     if (t === '' || keys.includes(k))
-      write(k || value); // emptied: the key shows again
+      write(t === '' ? value : k); // emptied: the key shows again
     else (told.add(key), known.redraw());
   });
   return (
