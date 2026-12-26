@@ -77,3 +77,11 @@ export function needed<M extends { placeholders?: Record<string, string> }>(m: M
   );
   return { ...m, placeholders: Object.fromEntries(left) };
 }
+
+type Built = { quests?: Record<string, { exchange?: Obj; patrol?: Obj }>; npcs?: Record<string, { resource_starts?: Obj }> }; // prettier-ignore
+/** The last build, by kind. */
+export const world = () => (given?.canon?.() ?? {}) as Built;
+/** The quests that have someone patrol. */
+export const patrols = () => Object.entries(world().quests ?? {}).filter(([, q]) => q.patrol);
+/** The pools person `npc` has: what a lesson may be paid in (skills.ex `funded?`). */
+export const pays = (npc: unknown) => Object.keys(world().npcs?.[String(npc)]?.resource_starts ?? {}); // prettier-ignore

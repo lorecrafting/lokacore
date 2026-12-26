@@ -17,6 +17,7 @@ import {
 } from '../../../../kernel/ts/play/world_card.ts';
 import { type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
+import { castKind } from './cast.ts';
 import { block, INPUT } from './form.tsx';
 import { fitting, killing } from './fits.ts';
 import { KINDS, makes } from '../../../../kernel/ts/play/kinds.ts';
@@ -153,6 +154,14 @@ export const refs = (read: Read) => (at: At, p: Step[], v: unknown, s: Shape) =>
     return ref(read, at, p, (v as string) ?? '', { kind: 'action', ...offers(known.nodes) });
   if (at.kind === 'statuses' && own.length === 2 && ['blocks', 'allows'].includes(String(own[0])))
     return ref(read, at, p, (v as string) ?? '', { kind: 'command', keys: COMMANDS });
+  const cast = at.kind === 'dialogues' ? castKind(own) : undefined;
+  if (cast) {
+    // read and picked as the thing itself; turns.ts keeps its place in the cast
+    const roles = (read(at.file) as { roles?: Record<string, Record<string, string>> } | undefined)
+      ?.roles;
+    const its = roles?.[String(v)]?.[cast] ?? (v as string) ?? '';
+    return ref(read, at, p, its, { kind: cast, keys: choices(cast, reachable(known.nodes, known.story, at.file)) }); // prettier-ignore
+  }
   if (own.join() === 'extends' && (v === undefined || typeof v === 'string'))
     return ref(read, at, p, v ?? '', { kind: nodeOf(at.kind!), keys: patterns(at) });
   // a global ref's object keeps its own form

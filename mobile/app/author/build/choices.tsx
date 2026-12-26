@@ -2,7 +2,7 @@
 // what the answer says, the reply, `Only if` and `Then` as sentences, where it goes, and the rarer fields, waiting in
 // `More…` until picked. Every write passes the sheet's gate (generic.tsx); a refused key, link or remove sends nothing.
 import { Text, TextInput, View } from 'react-native';
-import { added, minimal } from '../../../../kernel/ts/play/card.ts';
+import { minimal } from '../../../../kernel/ts/play/card.ts';
 import { choiceMenu, refuseRemove } from '../../../../kernel/ts/play/choice.ts';
 import type { Defs } from '../../../../kernel/ts/play/generic.ts';
 import { refuseLink } from '../../../../kernel/ts/play/link.ts';
@@ -12,6 +12,7 @@ import { size, space, type } from '../../book/tokens.ts';
 import { arrive } from './arrive.ts';
 import { ink } from './build.ts';
 import { beside, lineName, making, spot, toLine } from './conversation.tsx'; // a cycle: read at render time only
+import { leastPart } from './cast.ts';
 import { block, field as drawn, INPUT, LABEL } from './form.tsx';
 import {
   drafts,
@@ -27,10 +28,11 @@ import {
   type Obj,
   BUSY,
 } from './formwrite.ts';
+import { patrols, pays, world } from './given.ts';
 import { TALK } from './order.ts';
 import { reveals } from './reveal.ts';
 import { known } from './known.ts';
-import { ordered } from './refs.ts';
+import { ordered, stem } from './refs.ts';
 import { ed, row, tell } from './roomedit.tsx';
 import { act, rare } from './sheet.tsx';
 import { field } from './world.tsx';
@@ -58,7 +60,6 @@ export const turned = new Set<string>();
 const CHOICE = 'DialogueChoice';
 const LINKS = ['then', 'then_failed'] as const;
 type Link = (typeof LINKS)[number];
-const ASKED = ['sitting', 'exchange']; // the compiler asks these at play: revealed, never written
 export const ALWAYS = ['policy', 'steps']; // drawn while empty: `Always`, and no step yet
 const FIRST = ['label', 'narration', ...ALWAYS];
 const LINE = { ...type.small, color: ink('dim') };
@@ -142,9 +143,17 @@ export function keyed(at: At, path: Path, all: Record<string, Obj>) {
 }
 
 /** Which of the parts answer `k` lacks it can take. */
-export const offered = ({ doc, caps }: Of, k: string, lacks: string[]) =>
-  // a condition's module is turned on with it (generic.tsx `turns`), so `Only if` is there without
-  caps ? choiceMenu(doc, k, lacks, { ...caps, policy: 1 }, known.hidden) : [];
+export const offered = ({ doc, caps, ref }: Of, k: string, lacks: string[]) => {
+  if (!caps) return [];
+  const no = {
+    sitting: entered(ref),
+    exchange: !doc.quest || world().quests?.[String(doc.quest)]?.exchange?.npc !== doc.npc,
+    patrol: !patrols().length,
+    lesson_payment: !pays(doc.npc).length,
+  } as Record<string, boolean>;
+  // a condition's module is turned on with it (turns.ts), so `Only if` is there without
+  return choiceMenu(doc, k, lacks, { ...caps, policy: 1 }, known.hidden).filter((f) => !no[f]);
+};
 
 /** Answer `n` (`c`, at `path`): its words, its parts, More… of those it lacks, where it goes, and Remove. */
 function choice(at: At, path: Path, n: number, c: Obj, from: Of) {
@@ -187,8 +196,8 @@ function choice(at: At, path: Path, n: number, c: Obj, from: Of) {
 }
 
 /** Gives answer `c` part `f`, its least. */
-export const give = (at: At, path: Path, c: Obj, f: string) =>
-  set(at, [...path, f], ASKED.includes(f) ? undefined : added(c, f, at.defs as Defs, CHOICE)?.[f]);
+export const give = (at: At, doc: Obj, path: Path, c: Obj, f: string) =>
+  set(at, [...path, f], leastPart(doc, `${stem(at.file)}/${path.at(-1)}`, c, f, at.defs as Defs));
 /** More… (the parts the compiler takes here), Remove (choice.ts `refuseRemove` checks it) and Flow. */
 export function acts(at: At, path: Path, c: Obj, { doc, ref }: Of, takes: string[]) {
   const more = takes.filter((f) => !ALWAYS.includes(f));
@@ -198,7 +207,7 @@ export function acts(at: At, path: Path, c: Obj, { doc, ref }: Of, takes: string
     const why = refuseRemove(doc, k);
     return why ? tell(why) : drop(at, path, c);
   };
-  const pick = (f: string) => (opened.delete(menu), void give(at, path, c, f));
+  const pick = (f: string) => (opened.delete(menu), void give(at, doc, path, c, f));
   return [
     <View key="acts" style={{ ...row, paddingHorizontal: 0 }}>
       {more.length ? act(WORDS.field, () => toggle(menu), opened.has(menu), `more ${menu}`) : null}
@@ -274,6 +283,10 @@ function fresh(at: At, k: string, f: Link, ref: string | undefined, refused: Ref
 }
 type Refuse = (t: string, all?: string[]) => string | undefined;
 
+/** Whether a line or an answer leads to the conversation `ref`. */
+const entered = (ref: string | undefined) =>
+  !!known.story?.graph.edges.some((e) => e.to === ref && /\.then(_failed)?$/.test(e.path));
+
 /** Whether a choice with no `then` ends the talk (behavior.ts `hub`; mechanics.md:504-507), as far
  * as the source tells: the dialogue does not reopen (selection.ts `reopens`), the choice is a check
  * or a patrol, or a `then` names this dialogue. At play a story point reached or nothing left to show
@@ -281,8 +294,5 @@ type Refuse = (t: string, all?: string[]) => string | undefined;
 export function closes(doc: Obj, c: Obj, ref: string | undefined) {
   // selection.ts `reopens` also counts a lone choice's link; that choice shows no then caption, or a check
   const reopens = !doc.quest && !doc.riddle && Object.keys(doc.choices ?? {}).length > 1;
-  const entered = known.story?.graph.edges.some(
-    (e) => e.to === ref && /\.then(_failed)?$/.test(e.path),
-  );
-  return !reopens || c.check !== undefined || c.patrol !== undefined || !!entered;
+  return !reopens || c.check !== undefined || c.patrol !== undefined || entered(ref);
 }

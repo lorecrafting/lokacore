@@ -2,7 +2,7 @@
 // (docs/system/book-ui.md "Author mode"): the compiler refuses a fact of another shape.
 import type { FactUsage } from '../../../../kernel/ts/play/fact_usage.ts';
 import type { Obj, Step } from './formwrite.ts';
-import { given } from './given.ts';
+import { given, pays } from './given.ts';
 
 const refKey = (of: unknown) =>
   typeof of === 'string' ? of : (of as { key?: string } | undefined)?.key;
@@ -63,6 +63,11 @@ export function fitting(
 ) {
   if (killing(path, kind))
     return killed(kind, keys, path.slice(0, -1).reduce<Obj>(inside, doc as Obj));
+  // a lesson pays its teacher, in a pool they have (skills.ex `lesson`)
+  if (path.includes('lesson_payment')) {
+    const { npc } = doc as Obj;
+    return keys.filter((k) => (kind === 'npc' ? k === refKey(npc) : pays(refKey(npc)).includes(k)));
+  }
   const want = kind === 'fact' ? wanted(path) : undefined;
   if (!want) return keys;
   const fits = (f?: FactUsage) =>
