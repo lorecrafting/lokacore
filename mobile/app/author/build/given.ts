@@ -85,3 +85,17 @@ export const world = () => (given?.canon?.() ?? {}) as Built;
 export const patrols = () => Object.entries(world().quests ?? {}).filter(([, q]) => q.patrol);
 /** The pools person `npc` has: what a lesson may be paid in (skills.ex `funded?`). */
 export const pays = (npc: unknown) => Object.keys(world().npcs?.[String(npc)]?.resource_starts ?? {}); // prettier-ignore
+/** Detail `key` of `room` in the words the player has for it, no `the` before them: its title, else its link in the room's
+ * description. */
+export function detailSaid({ room, key }: { room?: string; key?: string }) {
+  type Told = { title?: string; transport?: { title?: string } };
+  type Rooms = Record<string, { description?: string; details?: Record<string, Told> }>;
+  const rooms = (given?.canon() as { rooms?: Rooms } | undefined)?.rooms ?? {};
+  const r = Object.entries(rooms).find(([ref]) => ref.endsWith(`/${room}`))?.[1];
+  const d = r?.details?.[String(key)];
+  const read = (k?: string) => (k ? said(k) : '~');
+  const title = read(d?.title ?? d?.transport?.title);
+  const links = [...read(r?.description).matchAll(/\[([^\]]+)\]\(([^)]*)\)/g)];
+  const words = unwritten(title) ? links.find((m) => m[2] === key)?.[1] : title;
+  return (words ?? String(key ?? '…').replaceAll('_', ' ')).replace(/^(the|an?) /i, '');
+}

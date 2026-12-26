@@ -246,7 +246,7 @@ async function edit(s: { file: string; shown: () => any[] }, path: unknown[], th
 
 /** The root field's value after write `o`, which may be inside it: what a change of `p` starts from. */
 const from = (p: string, o?: { path: unknown[]; value?: unknown }) =>
-  p === 'liquids.resource' ? 'hp' : o ? o.path.slice(1).reduceRight((v, k) => (typeof k === 'number' ? [v] : { [String(k)]: v }), o.value) : '7'; // prettier-ignore
+  /^(liquids.resource|services.currency)$/.test(p) ? 'hp' : o ? o.path.slice(1).reduceRight((v, k) => (typeof k === 'number' ? [v] : { [String(k)]: v }), o.value) : '7'; // prettier-ignore
 
 const rows = Object.entries(read('kernel/ts/play/registry.json') as Record<string, any>).flatMap(
   ([p, r]) =>

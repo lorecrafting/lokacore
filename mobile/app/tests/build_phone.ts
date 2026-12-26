@@ -1,4 +1,4 @@
-// size: allow 430, its cases share one served world
+// size: allow 434, its cases share one served world
 // npm run test:build, second file (tests/build.ts is at its size limit): the layout cases, the phone's
 // the pre-walk found (loka-hcnlh.103) and the wide one's (audit F13, F14), in stable Chrome on the
 // same showcase copy. The last case writes a name and takes it back.
@@ -385,6 +385,12 @@ test("Tab goes from a room's name to its description", LONG, async () => {
   await p.getByRole('textbox', { name: 'description' }).waitFor();
   await p.keyboard.press('Escape');
   await p.getByRole('button', { name: 'The Crossroads, edit' }).first().click();
+  await name.fill('The Cross'); // gone on while it saves: what is typed is not the description
+  await name.press('Tab');
+  await p.keyboard.press('Meta+k');
+  await p.waitForTimeout(1500); // mutate-skip: timing
+  assert.equal(await p.getByRole('textbox', { name: 'description' }).count(), 0);
+  await p.getByRole('button', { name: 'The Cross, edit' }).first().click();
   await name.fill('Crossroads Inn'); // as the other cases know it
   await name.press('Enter');
   await p.getByRole('button', { name: 'Crossroads Inn, edit' }).first().waitFor();

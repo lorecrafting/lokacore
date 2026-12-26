@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import { nodes } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
 const { story } = await import('./build/room.tsx');
+const { holding } = await import('./build/formwrite.ts');
 const { sheets } = await import('./build/sheet.tsx');
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
 
@@ -107,22 +108,18 @@ test('in an area bundle, an item branch switch seeds the first other item, never
 });
 
 // Break (N5): with no npc to seed, the required npc field hides behind Add… ('npc (required)').
-test('a switch to npc in a world with no npc writes {in: npc} and draws the npc field open', async () => {
+test('a switch to npc in a world with no npc writes nothing yet and draws the npc field open', async () => {
   const s = await switched([world[0]], { in: 'room', room: 'r1' }, NPC);
-  assert.deepEqual(s.sent, [{ path: ['location'], value: { in: 'npc' } }]);
-  // the sheet as drawn after the write lands: its npc field, not an Add… entry
   const file = `items/u${n - 1}.json`;
-  files.set(file, { name: 'x', location: { in: 'npc' } });
-  story(
-    api,
-    () => {},
-    () => {},
-    () => {},
+  assert.deepEqual(s.sent, []); // the compiler refuses a location of no one
+  assert.deepEqual(
+    holding.map((h) => h.ops),
+    [[{ path: ['location'], value: { in: 'npc' } }]],
   );
-  for (let i = 0; i < 3; i++) (sheets.def.body(file), await settle());
   const keys = s.shown().map((x) => String(x.key));
   assert.ok(keys.includes(`${file}:["location","npc"]`), 'the npc field is drawn');
   assert.ok(!keys.some((k) => k.startsWith('add npc ')), 'npc is not an Add… entry');
+  holding.length = 0;
 });
 
 // Break (F5.4, loka-hcnlh.131): the location picks read the engine's tags (`room`, `npc`, `item`).

@@ -2,7 +2,7 @@
 // opens: a JSON source its sheet, any other file as Checks opens one (POST /open).
 import { Text } from 'react-native';
 import { ink } from './build.ts';
-import { nameKind, nameOf, refOf, stem } from './refs.ts';
+import { kindSaid, nameKind, nameOf, refOf, stem } from './refs.ts';
 import { known } from './known.ts';
 import { inRow } from './roomedit.tsx';
 import { act, stack } from './sheet.tsx';
@@ -28,7 +28,7 @@ export const opens = (at: string, key: string) => {
  * by; never a ref or a path. */
 const said = (r: Referrer) => {
   const ref = r.at && refOf(r.at.slice(0, r.at.lastIndexOf(':')), known.files);
-  if (!ref) return WORDS.by(stem(r.by), r.kind);
+  if (!ref) return WORDS.by(stem(r.by).replaceAll('_', ' '), kindSaid(r.kind));
   return r.kind === 'extends'
     ? WORDS.by(nameOf(ref, known.story, known.rooms), r.kind)
     : nameKind(ref, known.story, known.rooms);

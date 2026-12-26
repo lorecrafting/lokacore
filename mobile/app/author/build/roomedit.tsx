@@ -20,7 +20,7 @@ import { nameFirst } from './formwrite.ts';
 import { hold, question } from './hold.ts';
 import { referredBy } from './find.tsx';
 import { strip } from './source.ts';
-import { refOf, stem } from './refs.ts';
+import { kindOf, oneName, refOf, stem } from './refs.ts';
 import { anew, moved } from './latest.ts';
 import { wrote } from './newborn.ts';
 import { shutOne } from './one.ts';
@@ -29,8 +29,7 @@ import { act, Foot, greyed, pressing, main, rare } from './sheet.tsx';
 
 const WORDS = {
   grow: (dir: string) => `＋ ${dir}`,
-  drop: (name: string, refs?: number) =>
-    refs === undefined ? `Delete ${name}` : `Delete ${name} · ${WORDS.refs(refs)}`,
+  drop: (name: string) => `Delete ${name}`,
   refs: (n: number) => (n === 1 ? 'used in 1 place' : `used in ${n} places`),
   also: (files: string[]) => `Also deletes ${files.map(kinded).join(', ')}`,
   yes: 'Delete all',
@@ -42,8 +41,8 @@ const WORDS = {
 const kinded = (file: string) => {
   const ref = refOf(file, known.files);
   return ref
-    ? `${known.titled(file)} · ${ref.slice(ref.indexOf(':') + 1, ref.lastIndexOf('/'))}`
-    : stem(file);
+    ? `${oneName(ref, known.files, known.story, known.rooms)} · ${kindOf(ref)}`
+    : known.titled(file);
 };
 export type Node = { kind: string; ref: string };
 export type Template = { dir: string; key: string }; // one of /templates' abstract definitions
@@ -320,7 +319,7 @@ export function foot(key: string, file: string | undefined, shut: string, refs?:
     <View key="foot" style={{ ...row, columnGap: space.page }}>
       {refs
         ? greyed(WORDS.drop(name), WORDS.refs(refs), 'drop', press)
-        : rare(WORDS.drop(name, refs), press)}
+        : rare(WORDS.drop(name), press)}
       {refs && file ? referredBy(file) : null}
     </View>,
     file && <Foot key="source" file={file} />,

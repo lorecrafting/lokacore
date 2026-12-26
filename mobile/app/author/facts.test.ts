@@ -172,8 +172,13 @@ test('every thing that sets or reads a fact is named, two of one name told apart
       edges: [...keys, 'cook_stew'].map((k, i) => edge(ref(k), 'f_met', `.steps.${i}`, true)),
     },
   });
-  const said = lines().find((l) => l.includes('Set by'));
-  assert.equal(said, 'Starts as no. Set by Cook a stew (cook_stew), Cook a stew (cook_stew_croft) and Cook a feast. Nothing reads it.'); // prettier-ignore
+  const said = () => lines().find((l) => l.includes('Set by'));
+  assert.equal(said(), 'Starts as no. Set by 3 things. Nothing reads it.');
+  const isOpen = (of: string) => presses().find((n) => label(n) === of)!.props['aria-expanded'];
+  assert.equal(isOpen('Set by 3 things'), false, 'said whole to a screen reader');
+  press('Set by 3 things');
+  assert.equal(isOpen('Say how many'), true);
+  assert.equal(said(), 'Starts as no. Set by Cook a stew (1 of 2), Cook a stew (2 of 2) and Cook a feast (Say how many). Nothing reads it.'); // prettier-ignore
 });
 
 // Breaks: a person and a thing of one name and one key said by the same words.
@@ -331,11 +336,11 @@ test('Checks says what is wrong, then what is worth a look, then what is still t
 
 // Breaks: two things of one name in Checks that read alike; the room said where nothing clashes, or where it
 // does not tell them apart; a thing told of twice taken for two.
-test('Checks tells two things of one name apart: by room, else by key', async () => {
+test('Checks tells two things of one name apart: by room, else by number', async () => {
   const { story: game } = known;
   const coats = [
     ...[['coat_hall', 'rm_hall'], ['coat_mill', 'rm_mill']], // a room each
-    ...[['rope_1', 'rm_hall'], ['rope_2', 'rm_hall']], // the same room
+    ...[['rope_2', 'rm_hall'], ['rope_1', 'rm_hall']], // the same room, numbered as their pages are
     ...[['hat_1', 'rm_hall'], ['hat_2', '']], // one with no room
     ['cup', 'rm_hall'],
   ] as [string, string][]; // prettier-ignore
@@ -364,7 +369,7 @@ test('Checks tells two things of one name apart: by room, else by key', async ()
   await settle();
   assert.deepEqual(said(coats.map(([k]) => k)), [
     ...['an oilskin coat in The Hall', 'an oilskin coat in The Mill'],
-    ...['a rope (rope_1)', 'a rope (rope_2)', 'a hat in The Hall', 'a hat (hat_2)', 'a cup'],
+    ...['a rope (2 of 2)', 'a rope (1 of 2)', 'a hat in The Hall', 'a hat', 'a cup'],
   ]);
   assert.deepEqual(said(['coat_hall', 'coat_hall']), ['an oilskin coat', 'an oilskin coat']);
   // the two in different parts of the sheet: a line not taken, and one still to write

@@ -116,7 +116,7 @@ test('a room is added and joined to the start by an exit', CASE, async () => {
 test('a lock lands whole with its key, compiles, and Undo takes all of it back', CASE, async () => {
   await onMap('start');
   await sheet(p).getByRole('button', { name: 'Edit', exact: true }).click();
-  await button('East leads to room_1.').click(); // the player is there: its page is the Book's
+  await button('East leads to room 1.').click(); // the player is there: its page is the Book's
   const faces = () => [
     yard('rooms/start.json').exits.east.barrier,
     yard('rooms/room_1.json').exits.west.barrier,
@@ -128,7 +128,7 @@ test('a lock lands whole with its key, compiles, and Undo takes all of it back',
       'the lock, on both sides',
     ),
   );
-  await button('East leads to room_1, a door.').waitFor();
+  await button('East leads to room 1, a door.').waitFor();
   assert.equal(yard('barriers/barrier_1.json').key_item, 'barrier_1_key');
   assert.equal(await p.getByText('Playing the last good build').count(), 0, 'compiled'); // strip.tsx
   await wrote(
@@ -217,7 +217,7 @@ test('a person with a talk of three lines and two conditions is added', CASE, as
     );
   }
   assert.deepEqual([line(1).entry, line(2).entry, line(3).entry], [undefined, false, false]);
-  await sheet(p).getByRole('heading', { name: 'Talking to npc_1' }).waitFor(); // still that page
+  await sheet(p).getByRole('heading', { name: 'Talking to npc 1' }).waitFor(); // still that page
   assert.equal(await p.getByText('Playing the last good build').count(), 0, 'compiled'); // strip.tsx
 });
 
@@ -266,7 +266,7 @@ test('a resource is made and its numbers set', CASE, async () => {
   );
   await project('resource 1', /^Pools \d+$/); // kept in the pools' one file
   await sheet(p).getByRole('heading', { name: 'Pools', exact: true }).waitFor(); // a World file, its list open
-  await sheet(p).getByRole('button', { name: 'resource_1', exact: true }).click();
+  await sheet(p).getByRole('button', { name: 'resource 1', exact: true }).click();
   const start = sheet(p).getByRole('textbox', { name: 'Starts at' });
   await start.fill('5');
   await wrote(
@@ -291,7 +291,7 @@ test('an item is added to the room, then put on the person', CASE, async () => {
   await sheet(p).getByRole('button', { name: 'start', exact: true }).click(); // where it starts, in its sentence
   await sheet(p).getByRole('button', { name: 'Person', exact: true }).click(); // the kind: no write
   await wrote(
-    () => sheet(p).getByRole('button', { name: 'npc_1', exact: true }).click(), // a pick moves it at once
+    () => sheet(p).getByRole('button', { name: 'npc 1', exact: true }).click(), // a pick moves it at once
     () => yard(item).location.npc === 'npc_1',
     'the item reaches the person',
   );
@@ -326,7 +326,7 @@ test('an answer starts a quest', CASE, async () => {
   await sheet(p).getByRole('link', { name: '1 conversation', exact: true }).click(); // the line stands open, as it was left
   await adds('Starts a quest'); // its field, with the quests to pick
   await lands(
-    () => act('quest_1').click(),
+    () => act('quest 1').click(),
     () => [1, 2, 3].some((n) => JSON.stringify(line(n)).includes('"accept":"quest_1"')),
     'the quest start',
   );

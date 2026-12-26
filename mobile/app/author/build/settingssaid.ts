@@ -1,6 +1,7 @@
 // What the world's settings say, a sentence or two for each part that has any (loka-mgcff.10), as itemsaid.ts says an item.
 // What no sentence says stays under Everything else (settings.tsx).
-import { pool, type Named, type Piece } from './itemsaid.ts';
+import { often } from '../../../../kernel/ts/play/say.ts';
+import { pool, weighs, type Named, type Piece } from './itemsaid.ts';
 import type { Value } from './madepage.tsx';
 import { joined, times } from './personsaid.ts';
 import { dayOf, hourOf } from './play.tsx';
@@ -20,9 +21,17 @@ function clock(at: number, c: Obj) {
   return `${Math.floor((at % day) / hour)}:${two(minute)}${past ? ` on day ${past + 1}` : ''}`;
 }
 
-/** What a number is changed by where `world.derived` holds `key`: the engine adds it (combat/round_attack.ts, stats). */
-const more = (w: Obj, v: Value, key: string): Piece[] =>
-  w.derived?.[key] ? [', more or less by ', v('their attributes', 'world', 'derived', key)] : [];
+/** What their attributes change of the numbers said, `keys` of `world.derived`: the engine adds it (combat/round_attack.ts, stats). */
+const more = (w: Obj, v: Value, keys: Record<string, string>): Piece[] => {
+  const all = Object.keys(keys).filter((k) => w.derived?.[k]);
+  return all.length
+    ? [
+        'Their attributes change ',
+        ...joined(all.map((k) => [v(keys[k]!, 'world', 'derived', k)])),
+        '.',
+      ]
+    : [];
+};
 
 const beginning: Say = ({ entry, calendar: c }, v, named) =>
   entry
@@ -65,36 +74,29 @@ const seasons: Say = ({ calendar: c }, v) => {
 const carrying: Say = ({ world: w }, v) =>
   w?.carry
     ? [
-        [
-          'The player can carry ',
-          v(times(w.carry.max_grams, 'gram'), 'world', 'carry', 'max_grams'),
-          ...more(w, v, 'carry_grams'),
-          '.',
-        ],
+        ['The player can carry ', v(weighs(w.carry.max_grams), 'world', 'carry', 'max_grams'), '.'],
+        more(w, v, { carry_grams: 'how much' }),
       ]
     : [];
-const comma = (said: Piece[]) => (said.length ? [...said, ','] : said);
 const fights: Say = ({ world: w }, v) => {
   const c = w?.combat;
   const a = c?.player_attack;
   if (!a) return [];
   const at = ['world', 'combat', 'player_attack'];
-  const swings = times(a.attacks ?? 1, 'time');
+  const swings = often(a.attacks ?? 1);
   return [
     [
       'With bare hands the player swings ',
       a.attacks === undefined ? swings : v(swings, ...at, 'attacks'),
       ' a round. Each swing hits ',
       v(`${a.chance}%`, ...at, 'chance'),
-      ...comma(more(w, v, 'hit_chance')),
       ' of the time, for ',
       v(String(a.damage_min), ...at, 'damage_min'),
       ...(a.damage_max === a.damage_min ? [] : [' to ', v(String(a.damage_max), ...at, 'damage_max')]), // prettier-ignore
-      ' damage',
-      ...more(w, v, 'damage'),
-      '.',
+      ' damage.',
     ],
-    ['Moving in a fight costs ', v(times(c.flee_multiplier, 'time'), 'world', 'combat', 'flee_multiplier'), ' as much.'], // prettier-ignore
+    more(w, v, { hit_chance: 'how often it hits', damage: 'how hard' }),
+    ['Moving in a fight costs ', v(often(c.flee_multiplier), 'world', 'combat', 'flee_multiplier'), ' as much.'], // prettier-ignore
   ];
 };
 const death: Say = ({ world: w }, v, named) => {

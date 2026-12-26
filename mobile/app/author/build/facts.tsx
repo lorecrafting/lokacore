@@ -34,7 +34,8 @@ const WORDS = {
   read: 'Read by ',
   unset: 'Nothing sets it.',
   unread: 'Nothing reads it.',
-  more: (n: number) => `${n} more`,
+  many: (n: number) => `${n} things`,
+  fewer: 'Say how many',
   settings: 'the world settings',
   theft: 'a theft',
   kill: 'a death',
@@ -48,7 +49,7 @@ const WORDS = {
 };
 const SETTINGS = 'cartridge.json';
 const ORDER = 'meaning value_type scopes per_subject npc_pair version'; // its fields as they are asked for
-const SHORT = 2; // names said before "more". mutate-skip: uncalibrated design value
+const SHORT = 2; // more names than these are a number. mutate-skip: uncalibrated design value
 let sought = '';
 
 type Edge = { from: string; path: string; set?: boolean };
@@ -101,19 +102,22 @@ function used() {
   }
   return new Map([...all].map(([f, by]) => [f, called(by)]));
 }
-/** `names` after `head`: a few of them, all of them once the line is `open`. */
-function told(head: string, names: By['set'], open: boolean, turn: () => void) {
-  const some = open || names.length <= SHORT + 1 ? names : names.slice(0, SHORT);
-  const left = names.length - some.length;
-  const more = {
-    text: WORDS.more(left),
-    key: `more ${head}`,
-    open: false,
-    press: turn,
-    leads: turn,
-  };
-  const all = left ? [...some, more] : some;
-  return all.flatMap((n, i) => [i === 0 ? head : i === all.length - 1 ? ' and ' : ', ', n]);
+/** `names` after `head`, or how many where they are many, which a press names; all of them while the line is `open`. */
+function told(head: string, names: By['set'], open: boolean, ref: string) {
+  const key = `names ${head}${ref}`;
+  const turn = () => toggle(key);
+  const to = (text: string, label = text) => ({
+    ...{ text, key, open: false, press: turn, leads: turn },
+    turns: { label, open: opened.has(key) },
+  });
+  const many = names.length > SHORT && !open;
+  if (many && !opened.has(key)) {
+    const said = WORDS.many(names.length);
+    return [head, to(said, `${head}${said}`)];
+  }
+  const last = names.length - 1;
+  const all = names.flatMap((n, i) => [i === 0 ? head : i === last ? ' and ' : ', ', n]);
+  return many ? [...all, ' (', to(WORDS.fewer), ')'] : all;
 }
 const keyOf = (f: FactUsage) => `fact ${f.ref}`;
 const meaning = (f: FactUsage) => (unwritten(f.meaning ?? '~') ? plain(f.ref) : f.meaning!);
@@ -148,8 +152,8 @@ function line(f: FactUsage, by: By = { set: [], read: [] }) {
   const first = String(f.value_type.default);
   const said = [
     WORDS.starts(WORDS.value[first] ?? first.replaceAll('_', ' ')),
-    ...(set.length ? [...told(WORDS.set, set, open, turn), '. '] : [`${WORDS.unset} `]),
-    ...(read.length ? [...told(WORDS.read, read, open, turn), '.'] : [WORDS.unread]),
+    ...(set.length ? [...told(WORDS.set, set, open, f.ref), '. '] : [`${WORDS.unset} `]),
+    ...(read.length ? [...told(WORDS.read, read, open, f.ref), '.'] : [WORDS.unread]),
   ];
   const all = [
     quiet.words(meaning(f)),

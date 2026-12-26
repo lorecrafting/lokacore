@@ -73,7 +73,7 @@ test('a condition reads yes or no, the first no first, with what is so now', () 
   const p = { op: 'all', items: [bram, has] };
   assert.deepEqual(said(p), [
     'no: the player has lantern.',
-    'yes: bram is here. Now: in ferry_landing, by their schedule from 6:00.',
+    'yes: bram is here. Now: in ferry landing, by their schedule from 6:00.',
   ]);
   const tone = (t: string) =>
     [drawn(p).find((n) => String(n.props?.children).startsWith(t))!.props.style].flat().at(-1)
@@ -88,7 +88,7 @@ test('Set now stands beside a no that keeps it from holding, and sends what the 
   assert.deepEqual(buttons(some), [], 'the group holds: nothing to set');
   const none = not({ op: 'any', items: [bram, has] });
   assert.deepEqual(said(none).slice(1), [
-    'yes: bram is here. Now: in ferry_landing, by their schedule from 6:00.',
+    'yes: bram is here. Now: in ferry landing, by their schedule from 6:00.',
     'no: the player has lantern.',
   ]);
   assert.deepEqual(buttons(none), [], 'a yes is the wrong way');

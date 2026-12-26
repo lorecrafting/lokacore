@@ -56,8 +56,8 @@ test('people in the Book’s room first, then the rest, each by name; rooms by t
 });
 
 // break: two of a kind in the same words drawn alike in a title or Checks (five cellar rats), an only one
-// given a key, a room and an item of one name taken for twins, or a text key drawn as a key
-test('a name shared by two of a kind carries its key; a text key reads as its thing and the part', () => {
+// given a number, a room and an item of one name taken for twins, or a text key drawn as a key
+test('two of a kind with one name are told apart by where they are, then by number; a text key reads as its thing and the part', () => {
   const files = {
     's:npc/rat_1': 'npcs/rat_1.json',
     's:npc/rat_2': 'npcs/rat_2.json',
@@ -72,12 +72,38 @@ test('a name shared by two of a kind carries its key; a text key reads as its th
     's:item/cook': 'Cook',
   };
   const rooms = [{ ref: 's:room/hall', key: 'hall', title: 'The Hall' }];
-  assert.equal(oneName('s:npc/rat_1', files, { names }, rooms), 'a rat (rat_1)');
-  assert.equal(fileName('npcs/rat_2.json', files, { names }, rooms), 'a rat (rat_2)');
+  assert.equal(oneName('s:npc/rat_1', files, { names }, rooms), 'a rat (1 of 2)');
+  assert.equal(fileName('npcs/rat_2.json', files, { names }, rooms), 'a rat (2 of 2)');
+  const edges = [
+    { from: 's:npc/rat_1', to: 's:room/hall', path: '.room' },
+    { from: 's:population/rats', to: 's:npc/rat_2', path: '.npc' }, // a spawn brings it, where that comes in
+    { from: 's:population/rats', to: 's:room/barn', path: '.home' },
+  ];
+  const told = { names, graph: { edges } };
+  assert.equal(oneName('s:npc/rat_1', files, told, rooms), 'a rat (The Hall)');
+  assert.equal(oneName('s:npc/rat_2', files, told, rooms), 'a rat (barn)');
+  const both = {
+    names,
+    graph: { edges: [{ ...edges[0]!, to: 's:room/barn' }, ...edges.slice(1)] },
+  };
+  assert.equal(oneName('s:npc/rat_2', files, both, rooms), 'a rat (2 of 2, barn)');
   assert.equal(oneName('s:npc/cook', files, { names }, rooms), 'Cook');
   assert.equal(
     lineName('npc.rat_2.room_line', files, { names }, rooms),
-    'a rat (rat_2) › room line',
+    'a rat (2 of 2) › room line',
+  );
+  // picked from only some of them, each has the number its page has
+  const nodes = ['rat_2', 'rat_0', 'rat_1', 'cook'].map((k) => ({
+    ref: `s:npc/${k}`,
+    kind: 'npc',
+  }));
+  const three = { names: { ...names, 's:npc/rat_0': 'a rat' } };
+  const some = ordered('npc', ['rat_1', 'rat_2', 'cook'], nodes, three, rooms);
+  assert.deepEqual(some.keys.map(some.name), ['a rat (2 of 3)', 'a rat (3 of 3)', 'Cook']);
+  assert.equal(
+    ordered('npc', ['rat_1'], nodes, three, rooms).name('rat_1'),
+    'a rat',
+    'alone there',
   );
   assert.equal(lineName('room.hall.title', files, { names }, rooms), 'The Hall › title');
   assert.equal(lineName('narration.dawn', files, { names }, rooms), 'narration.dawn');

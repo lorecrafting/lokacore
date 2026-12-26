@@ -20,7 +20,7 @@ const gone = (id: string, file?: string) =>
   (known.born !== id || standing({ diagnostics: known.said }));
 /** What titles `key`, written in `file` and called `name` (its key while it has none). */
 export const calling = (kind: 'npc' | 'item', key: string, name: string, file?: string) =>
-  name === key && !gone(`${kind}:${key}`, file) ? WORDS[kind] : name;
+  name === key.replaceAll('_', ' ') && !gone(`${kind}:${key}`, file) ? WORDS[kind] : name;
 /** In the place of its page: that it is gone, or nothing yet, for the frame to say it loads. */
 export const unread = (id: string, file?: string): ReactNode => [
   refusal(),

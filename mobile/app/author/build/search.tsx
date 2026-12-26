@@ -73,7 +73,8 @@ async function ask(of: string) {
 
 const CUT = 80; // mutate-skip: uncalibrated design value
 /** `words` from a little before what is searched for. */
-function around(words: string) {
+function around(source: string) {
+  const words = source.replace(/\[([^\]]*)\](\([^)]*\))?/g, '$1'); // a link as the player reads it
   const i = Math.max(0, words.toLowerCase().indexOf(sought().toLowerCase()) - CUT / 4);
   const from = i && words.indexOf(' ', i) + 1; // a whole word
   const cut = words.slice(from, from + CUT);
@@ -90,9 +91,8 @@ function spoken({ words, key = '', file = 'text.json' }: Line): Item {
       ...{ kind: 'words', label: around(words), detail: cap(kindOf(fact.ref)) },
       ...{ id: `facts:${fact.ref}`, ref: fact.ref },
     };
-  const { thing, words: named } = key
-    ? whose(key)
-    : { thing: thingIn(file), words: fileSaid(file) };
+  const { thing, words: own } = key ? whose(key) : { thing: thingIn(file), words: fileSaid(file) };
+  const named = thing?.name ?? own.split(' › ')[0]!; // not which of its words these are: that is the author's key
   const id = thing?.page ?? sheetFor(file, known.files);
   return {
     ...{ kind: 'words', label: around(words), detail: named, id, ref: thing?.ref },

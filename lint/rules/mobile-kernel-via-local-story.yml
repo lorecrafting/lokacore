@@ -4,9 +4,9 @@ severity: error
 message: Only mobile/authority/local-story imports the kernel (spec document 10 §2).
 files: [mobile/**]
 # session.ts has its own rule: it may import the generated contracts, as types only.
-ignores: [mobile/authority/local-story/**, mobile/packages/game-view/session.ts, mobile/app/author/build/**, mobile/app/tests/blankworld.ts]
-# mobile/app/author/build/** has its own rule, mobile-builder-kernel-play.
-# tests/blankworld.ts runs the author server's write path and compile in a test, and ships nowhere.
+ignores: [mobile/authority/local-story/**, mobile/packages/game-view/session.ts, mobile/app/author/build/**, mobile/app/author/voice.test.ts, mobile/app/tests/blankworld.ts]
+# mobile/app/author/build/** has its own rule, mobile-builder-kernel-play. voice.test.ts reads a whole world's pages and
+# tests/blankworld.ts runs the author server's write path and compile; neither ships.
 rule:
   kind: string_fragment
   regex: '(^|/)kernel(/|$)'

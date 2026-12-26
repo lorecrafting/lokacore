@@ -19,13 +19,20 @@ export const ousted = (v: Obj, field: string) => {
 };
 
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
-/** Game seconds in the largest unit that divides them. */
-export const span = (s: number) =>
-  s && s % 3600 === 0
-    ? count(s / 3600, 'hour')
-    : s && s % 60 === 0
-      ? count(s / 60, 'minute')
-      : count(s, 'second');
+/** How many times, as it is said. */
+export const often = (n: unknown) =>
+  ({ 1: 'once', 2: 'twice' })[String(n)] ?? `${String(n ?? '…')} times`;
+type Lengths = { hour: number; day: number };
+let lengths = (): Lengths => ({ hour: 3600, day: 86400 });
+/** `of`: how long the hour and the day of the world being said are, now. */
+export const sayBy = (of: () => Lengths) => void (lengths = of);
+/** Game seconds in the largest unit that divides them, by the world's own hour and day. */
+export function span(s: number) {
+  const { hour, day } = lengths();
+  const units = [[day, 'day'], [hour, 'hour'], [60, 'minute']] as const; // prettier-ignore
+  const [by, unit] = units.find(([n]) => s && s % n === 0) ?? [1, 'second'];
+  return count(s / by, unit);
+}
 
 /** `value` of `field` of a `tag` branch, in words. */
 export function worded(
@@ -42,7 +49,7 @@ export function worded(
   if (typeof value === 'number') {
     if (['from', 'to'].includes(field)) return `${value}:00`;
     if (['duration', 'seconds'].includes(field) || tag === 'time_since') return span(value);
-    if (tag === 'visited_count') return count(value, 'time');
+    if (tag === 'visited_count') return often(value);
     if (field === 'at_least_percent') return `${value}%`;
     if (field === 'level') return `level ${value}`;
     return String(['amount', 'by'].includes(field) ? Math.abs(value) : value); // `add` and `subtract` say its sign

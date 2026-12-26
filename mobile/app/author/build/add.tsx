@@ -25,7 +25,7 @@ export const WORDS = {
   conversation: 'Conversation',
   shop: 'Shop',
   cutscene: 'Cutscene',
-  rule: 'Rule (when X happens, do Y)',
+  rule: 'Rule',
   more: 'More…',
   noRoom: 'no room loaded yet',
   noPerson: 'open a person first',

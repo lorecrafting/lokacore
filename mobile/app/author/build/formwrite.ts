@@ -135,12 +135,13 @@ globalThis.addEventListener?.('pagehide', () => {
 const fade = (key: string) => setTimeout(() => known.redraw(), (saved.get(key) ?? 0) - Date.now());
 /** Whether field `key` was written since the page loaded. */
 export const written = (key: string) => saved.has(key);
-/** A field's write went through: its caption says Saved for 2 s (audit F4.5), across the reload. */
-export const wrote = (key: string) => (
-  saved.set(key, Date.now() + 2000),
-  fade(key),
-  known.redraw()
-);
+/** A field's write went through: its caption says Saved for 2 s (audit F4.5), across the reload; not one held back. */
+export const wrote = (key: string) => {
+  const all = (at: Step[], file: string) => `${file}:${JSON.stringify(at).slice(0, -1)},`;
+  const isIn = (h: Held) => `${key.slice(0, -1)},`.startsWith(all(h.at, h.file));
+  if (!holding.some(isIn)) (saved.set(key, Date.now() + 2000), fade(key));
+  known.redraw();
+};
 /** A typed field's focus: the field that had it when the page hid takes it again on the reload. */
 export const focusing = (key: string, onBlur: () => void) => ({
   autoFocus: focused === key,
@@ -239,7 +240,7 @@ async function deliver(at: At, all: Ops, go: (w: Write[]) => Promise<unknown>) {
   const writes = !w ? [] : at.turns ? at.turns(w) : ([[at.file, at.was, w]] as Write[]);
   const now = writes.map(([f, was, o]): Write => [
     f,
-    f === at.file && was ? latest(f, was) : was,
+    f === at.file && was ? latest(f, at.was) : was, // `at.was`: a caller may have read it again (cutpages.tsx)
     o,
   ]);
   await go(now).catch(back);

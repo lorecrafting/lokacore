@@ -236,11 +236,10 @@ type Pick = {
   name?: (k: string) => string;
   add?: { one: string; go: () => void }; // New, where a thing of the kind can be made
 };
-/** The key `text` names in `pick` (no two names there differ by case alone: refs.ts), itself where none has that name. */
+/** The key `text` names in `pick` (no two names there differ by case alone: refs.ts), before any it is the key of; itself
+ * where none has that name. */
 const keyed = ({ keys, name }: Pick, text: string) =>
-  keys.includes(text)
-    ? text
-    : (keys.find((k) => name?.(k).toLowerCase() === text.trim().toLowerCase()) ?? text);
+  keys.find((k) => name?.(k).toLowerCase() === text.trim().toLowerCase()) ?? text;
 /** A field naming a definition, `key` its id, shown by its name (`pick.name`): typing a name or a key sends (`send`) its key,
  * and any other is refused at the field. */
 export function field(

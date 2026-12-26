@@ -401,14 +401,14 @@ test('the play line follows the clock', (t) => {
   t.after(() => (strip.redraw = real));
   playWith({ game: () => undefined, heard: () => ({}) });
   updated({ kind: 'pulse' } as never);
-  assert.equal(line(), 'Playtest · day 1, 19:00');
+  assert.equal(line(), 'Playtest · 19:00 on day 1');
   redraws = 0;
   updated({ kind: 'pulse' } as never);
   assert.equal(redraws, 0);
   const later = { ...view, calendar_status: { ...view.calendar_status, day: 2, hour: 0 } };
   give({ canon: () => canon, game: { view: () => ({ view: later }) } } as never);
   updated({ kind: 'pulse' } as never);
-  assert.deepEqual([redraws, line()], [1, 'Playtest · day 2, 0:00']);
+  assert.deepEqual([redraws, line()], [1, 'Playtest · 0:00 on day 2']);
   // Break (self-review): an open why left as it was while the author plays on within the hour
   redraws = 0;
   opened.add('why reactions/x.json when');
@@ -430,7 +430,7 @@ test('the page says when it is, and goes on to a part of the day', () => {
     undoStep: () => undone.push(steps.length),
   };
   playWith({ game: () => game as any, heard: () => ({}) });
-  assert.ok(drawn().map(words).includes('It is day 1, 19:00, dusk.'));
+  assert.ok(drawn().map(words).includes('It is 19:00 on day 1, dusk.'));
   for (const b of ['Advance an hour', 'Until day', 'Until dusk']) press(b);
   assert.deepEqual(advanced, [60, 11 * 60, 23 * 60]);
   const [day, dusk] = calendar.solar as [{ at: number; phase: string }, (typeof calendar.solar)[0]];

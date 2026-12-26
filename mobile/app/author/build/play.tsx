@@ -4,6 +4,7 @@
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import type { Loaded, Timings } from '../../../../kernel/ts/play/timings.ts';
+import { sayBy } from '../../../../kernel/ts/play/say.ts';
 import { verdicts, type Checked } from '../../../../kernel/ts/play/verdicts.ts';
 import type { Cheat } from '../cheat.ts';
 import type { Step } from '../place.ts';
@@ -23,7 +24,7 @@ import { timing } from './timing.tsx';
 export const WORDS = {
   play: 'Playtest',
   line: (at: string) => `Playtest · ${at}`,
-  at: (day: number, hour: number) => `day ${day}, ${hour}:00`,
+  at: (day: number, hour: number) => `${hour}:00 on day ${day}`,
   now: (at: string, part = '') => `It is ${[at, part].filter(Boolean).join(', ')}.`,
   anHour: 'Advance an hour',
   until: (part: string) => `Until ${part}`,
@@ -125,7 +126,7 @@ type Cut = { at: number; phase: string };
 type Calendar = { units_per_hour?: number; hours_per_day?: number; solar?: Cut[] };
 export const calendar = () => (given?.canon?.() as { calendar?: Calendar } | undefined)?.calendar;
 const clock = () => given?.game?.view?.().view; // none for a place with no game (a test's)
-/** When it is in the playtest, to the hour: `day 2, 19:00`; '' with no calendar. */
+/** When it is in the playtest, to the hour: `19:00 on day 2`; '' with no calendar. */
 function when() {
   const c = clock()?.calendar_status;
   return c ? WORDS.at(c.day, c.hour) : '';
@@ -143,6 +144,7 @@ const MINUTE = 60; // game time is counted in seconds (LogicalTime)
 export const hourOf = (c?: Calendar) => c?.units_per_hour ?? 3600;
 /** A day in game time. */
 export const dayOf = (c?: Calendar) => hourOf(c) * (c?.hours_per_day ?? 24);
+sayBy(() => ({ hour: hourOf(calendar()), day: dayOf(calendar()) }));
 /** The game minutes from `time` to the next start of `cut`. */
 export function until({ at }: Pick<Cut, 'at'>, time: number, c?: Calendar) {
   const day = dayOf(c);

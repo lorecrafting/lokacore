@@ -14,7 +14,7 @@ import { told } from './itempage.tsx';
 import { held, known, type Room } from './known.ts';
 import { openIn } from './one.ts';
 import * as quiet from './quiet.tsx';
-import { keyOf, nameOf, PLACED } from './refs.ts';
+import { keyOf, nameOf, oneName, PLACED } from './refs.ts';
 import { addTo, refusal, row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 import { openTray, trayKey } from './tray.ts';
@@ -54,10 +54,15 @@ export function startsHere(r: Room): string[] {
     edges.flatMap((e) => (PLACED.has(e.path) && e.to === r.ref && e.from.includes(kind) ? [e.from] : [])); // prettier-ignore
   return [...new Set([...its(':npc/'), ...its(':item/')])];
 }
-const link = (ref: string): quiet.Value => {
+/** `ref`'s name in the list of its own room `at`, which tells it from none of its twins there. */
+const nameHere = (ref: string, at: string) =>
+  oneName(ref, known.files, known.story, known.rooms)
+    .replace(` (${at})`, '')
+    .replace(`, ${at})`, ')');
+const link = (ref: string, at: string): quiet.Value => {
   const leads = () => known.open(`${/:(\w+)\//.exec(ref)![1]}:${keyOf(ref)}`);
   return {
-    text: nameOf(ref, known.story, known.rooms),
+    text: nameHere(ref, at),
     key: ref,
     open: false,
     press: leads,
@@ -66,10 +71,11 @@ const link = (ref: string): quiet.Value => {
 };
 function starts(r: Room) {
   const all = startsHere(r);
+  const at = nameOf(r.ref, known.story, known.rooms);
   if (!all.length) return null;
   const said = all.flatMap((ref, i) => [
     i ? (i === all.length - 1 ? ' and ' : ', ') : '',
-    link(ref),
+    link(ref, at),
   ]);
   const line = quiet.sentence([WORDS.start, ...said.slice(1), '.'], false);
   return quiet.line(WORDS.here, false, undefined, line);

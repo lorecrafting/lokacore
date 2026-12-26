@@ -89,8 +89,8 @@ export function keyOf(key: string) {
   return { ref: thing?.ref ?? own, name: thing?.name ?? own, field: low(field) };
 }
 
-/** What each of the things in `all` is called there: its name; where two would read alike, its room with it, or its key
- * where the room is the same or there is none, or its kind where the key is the same too. */
+/** What each of the things in `all` is called there: its name; where two would read alike, its room with it, or things.ts's
+ * number where they share that or have none, or both, or its kind. */
 export function tellApart(all: { ref?: string; name?: string }[]) {
   const bare = (name: string) => name.replace(/ \(\d+ of \d+\)$/, ''); // without things.ts's number for a twin
   const roomed = (ref: string, name: string) => {
@@ -107,10 +107,10 @@ export function tellApart(all: { ref?: string; name?: string }[]) {
   ) => [...named].filter(([r, n]) => of(r, n) === of(ref, name)).length < 2;
   return (ref: string, name: string) => {
     if (!named.has(ref) || alone((_, n) => bare(n), ref, name)) return name;
-    const room = roomed(ref, name);
-    const keyed = (r: string, n: string) => `${bare(n)} (${stem(r)})`;
-    if (room && alone(roomed, ref, name)) return room;
-    return alone(keyed, ref, name) ? keyed(ref, name) : `${bare(name)} (${thingOf(ref)!.kind.one})`;
+    const both = (r: string, n: string) => `${roomed(r, n) ?? bare(n)}${n.slice(bare(n).length)}`;
+    const ways = [roomed, (_: string, n: string) => n, both];
+    const way = ways.find((w) => w(ref, name) && alone(w, ref, name));
+    return way?.(ref, name) ?? `${bare(name)} (${thingOf(ref)!.kind.one})`;
   };
 }
 

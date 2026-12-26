@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
 const { story } = await import('./build/room.tsx');
+const { holding } = await import('./build/formwrite.ts');
 const { sheets } = await import('./build/sheet.tsx');
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
 
@@ -102,7 +103,11 @@ test('Add shop is not offered to an NPC holding nothing; a nested shop write is 
   assert.equal(e.at(add_shop), undefined); // form.tsx offers no field the gate refuses
   const { buy_discount: _, ...bare } = shop;
   const add = ['fold @:["shop"]', 'add @:["shop","+"]', 'add buy_discount @:["shop","+"]'];
-  assert.deepEqual((await pressed({ shop: bare }, add)).ops[0].path, D);
+  assert.deepEqual((await pressed({ shop: bare }, add)).ops, [], 'it still needs a condition');
+  assert.deepEqual(
+    holding.splice(0).map((h) => h.ops[0]!.path),
+    [D],
+  ); // held, not refused
   files.set('npcs/p.json', {});
   const [op, start] = (await pressed({ extends: 'p' }, [menu, add_shop], 'npcs/h.json')).ops;
   assert.deepEqual(

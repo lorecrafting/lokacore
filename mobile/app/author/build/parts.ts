@@ -1,6 +1,8 @@
 // The parts a person or item has, read from the compiled game (docs/system/book-ui.md, A person's
 // parts): one summary line each, in place on the page and on its own page.
 
+import { weighs } from './itemsaid.ts';
+
 export type Part = { id: string; line: string; fields: string[] };
 type Def = Record<string, unknown>;
 type Ref = { cartridge_id: string; cartridge_version: string; kind: string; key: string };
@@ -50,7 +52,7 @@ const others = (d: Def) => {
 const weight = (d: Def) => {
   const [grams, tags] = [d.mass_grams, size(d.tags)];
   const said = [
-    grams !== undefined && `${grams} g`,
+    grams !== undefined && weighs(grams),
     tags && `${tags} tag${tags === 1 ? '' : 's'}`,
   ].filter(Boolean);
   return said.length ? `: ${said.join(', ')}` : '';

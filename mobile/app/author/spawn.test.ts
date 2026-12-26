@@ -14,7 +14,7 @@ Object.assign(globalThis, {
 const { known } = await import('./build/known.ts');
 const { give } = await import('./build/given.ts');
 const { refused, wire } = await import('./build/roomedit.tsx');
-const { drafts, opened } = await import('./build/formwrite.ts');
+const { drafts, holding, opened } = await import('./build/formwrite.ts');
 const { sheets } = await import('./build/sheet.tsx');
 await import('./build/generic.tsx'); // the import cycle's root
 const { keyOf } = await import('./build/saidline.tsx');
@@ -157,13 +157,13 @@ const press = async (k: string, key: string) => {
 // or with no control of its own; a floor said with no word of the wait it skips; what it has none of, said.
 test('a spawn reads who, how many and when, where and what each leaves', async () => {
   const plain =
-    /^spawn✎A spawn of a rat\. It brings up to 1 by day and 2 by night, from 20:00 to 6:00, never more than 2 at once\. They come in at The Hall\. Every hour, they walk between there and The Loft\. A lost one is replaced after 2 hours\. Each carries tail\. Each leaves bones when it dies\.＋ Add to itEverything else$/;
+    /^spawn✎It brings a rat: up to 1 by day and 2 by night, from 20:00 to 6:00, never more than 2 at once\. They come in at The Hall\. Every hour, they walk between there and The Loft\. A lost one is replaced after 2 hours\. Each carries tail\. Each leaves bones when it dies\.＋ Add to itEverything else$/;
   assert.match(await page(), plain);
   const never = { op: 'not', item: { op: 'all', items: [] } };
   source = { ...PLAN, day_target: 0 };
   assert.match(
     await page(),
-    /It brings up to 0 by day and 2 by night, from .* A lost one is replaced after/,
+    /It brings a rat: up to 0 by day and 2 by night, from .* A lost one is replaced after/,
   );
   source = { ...PLAN, item: undefined, floor: 1, chance: 5, wander_when: never };
   const said = await page();
@@ -174,16 +174,16 @@ test('a spawn reads who, how many and when, where and what each leaves', async (
   assert.doesNotMatch(said, /carries|undefined|…/);
   source = { ...PLAN, day_target: 0, night_target: 0, chance: 5 };
   const none = await page();
-  assert.match(none, /None comes by itself, 0 by day and 0 by night: only a rule brings them/);
+  assert.match(none, /Only a rule brings a rat: none comes by itself, 0 by day and 0 by night\./);
   assert.match(none, /A rule can bring one in the place of a lost one after 2 hours\./);
   assert.doesNotMatch(none, /is replaced|by a 5% chance/);
   source = { ...PLAN, corpse: 'dead' };
-  known.story!.names![at('npc', 'bat')] = 'a rat'; // two of one name, so each by its key too
+  known.story!.names![at('npc', 'bat')] = 'a rat'; // two of one name
   known.nodes.push({ kind: 'item', ref: at('item', 'dead') });
   known.story!.names![at('item', 'dead')] = 'the corpse of {victim}';
   assert.match(
     await page(),
-    /A spawn of a rat \(rat\)\..*Each leaves the corpse of a rat when it dies\./,
+    /It brings a rat \(2 of 2\): .*Each leaves the corpse of a rat when it dies\./,
   );
 });
 
@@ -322,7 +322,8 @@ test('what else a spawn does moves with it, or keeps it', async () => {
   };
   await push('＋ Add to it');
   await push('Picks things up');
-  const [[, ops]] = writes.splice(0) as [[string, { path: string[]; delete?: true }[]]];
+  assert.deepEqual(writes.splice(0), [], 'it still needs its rooms and words');
+  const ops = holding.splice(0).flatMap((h) => h.ops);
   assert.deepEqual([ops[0]!.path, ops[1]], [['scavenge'], { path: ['item'], delete: true }]);
   source = { ...PLAN, home: { cartridge_id: 'w', cartridge_version: '1.0.0', kind: 'room', key: 'hall' } }; // prettier-ignore
   assert.doesNotMatch(await page(), /object Object|No room is joined/);

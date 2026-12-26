@@ -263,7 +263,7 @@ test("the game's own page of an item says what it is, and a reload comes back to
 // Breaks (review of #958): a room line several things share drawn once for each, so a press opens a box in every one and
 // each takes the focus from the last; two made from one file offered twice; two of the same name not told apart; one
 // sentence's pencil shutting what stands open under the other; or a thing's name shutting its whole sentence.
-test('several things in one sentence: a shared line once, twins by their keys, each sentence its own', () => {
+test('several things in one sentence: a shared line once, twins by number, each sentence its own', () => {
   const items = canon.items as Record<string, object>;
   const ids: Record<string, string> = { [HEN]: 'e1' };
   const line = 'item.log.room';
@@ -282,7 +282,7 @@ test('several things in one sentence: a shared line once, twins by their keys, e
     pencil('e1');
     pencil('l1', 'l2');
     assert.equal(kept.get(OPEN), 'hall:npc:hen', 'she stays open');
-    assert.deepEqual(labels2(), ['a log (log_1)', 'a log (log_2)']);
+    assert.deepEqual(labels2(), ['a log (1 of 2)', 'a log (2 of 2)']);
     assert.equal(
       nodes(under2()).filter((n) => n.type === 'Text' && words(n) === 'Words in the room').length,
       1,
@@ -290,9 +290,9 @@ test('several things in one sentence: a shared line once, twins by their keys, e
     pencil('l1', 'l2');
     assert.equal(kept.get(OPEN), 'hall:npc:hen', 'nor does it shut her');
     kept.set(OPEN, 'hall:item:log_2'); // as a Checks row opens it
-    named(under2(), 'a log (log_2)')!.props.onPress();
+    named(under2(), 'a log (2 of 2)')!.props.onPress();
     assert.equal(kept.get(OPEN), '');
-    assert.deepEqual(labels2(), ['a log (log_1)', 'a log (log_2)'], 'the sentence stays open');
+    assert.deepEqual(labels2(), ['a log (1 of 2)', 'a log (2 of 2)'], 'the sentence stays open');
   } finally {
     game.entityIds = was;
     for (const k of ['log_1', 'log_2']) delete items[`s@1:item/${k}`];
