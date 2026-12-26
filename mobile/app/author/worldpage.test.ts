@@ -1,5 +1,5 @@
-// A spawn's, a transport's, a building's, a liquid's, a bleed's, an area's and a pattern's own page (loka-mgcff.9;
-// author/build/worldpage.tsx, area.tsx, patterns.tsx): each says only what the game does, and every field is still in reach.
+// A spawn's, a transport's, a building's, a liquid's, a bleed's, a service's, a door's, a topic's, an area's and a pattern's own
+// page (loka-mgcff.9, .23; author/build/worldpage.tsx, servicepage.tsx, area.tsx, patterns.tsx): each says only what the game does, and every field is still in reach.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforeEach, test } from 'node:test';
@@ -23,21 +23,25 @@ const KEY = { op: 'has_item', item: 'key' };
 const SHOWN = { applied: 'cut', refreshed: 'anew', tick: 'drip', expired: 'heal' };
 /** One of each kind with every field, but a spawn's chance: the kernel takes no floor with it. */
 const WHOLE = {
+  barriers: { name: 'gate', initial: 'locked', keywords: ['gate', 'bars'], key_item: 'key', opens_when: KEY, tags: ['iron'] }, // prettier-ignore
   bleeds: { duration: 60, hp_loss: 1, tick_every: 6, narration: SHOWN },
   liquids: { name: 'ale', applies: ['merry'], cures: ['chill'], drink_amount: 1, resource: 'hp', amount: 2, grams_per_unit: 1, unit_label: 'cups' }, // prettier-ignore
   populations: { npc: 'bram', area: ['hall', 'yard'], home: 'hall', cap: 3, day_target: 1, night_target: 2, night_start: 20, night_end: 6, replacement_delay: 60, wander_interval: 60, birth_when: KEY, wander_when: KEY, floor: 1, item: 'key', corpse: 'body', pack: { assist: true }, scavenge: { chance: 5, narration: 'cut' }, sight: 'day', hunts: ['flock'], member_role: 'prey', trail: 'spoor', walks: true }, // prettier-ignore
+  services: { provider: 'bram', action: 'buy', name: 'ride', narration: 'cut', currency: 'coin', price: 3, benefit: { op: 'entitlement', fact: 'paid', escrow: { items: ['key', 'pole'], quantity: 2, custody: 'yard', output: 'boat', ready_after: 3600 } } }, // prettier-ignore
   structures: { name: 'hut', description: 'plain', variants: [{ when: KEY, description: 'worn' }], locks: { enter: KEY }, ruin: 'fallen', weathering: 'new', max_per_owner: 1, tags: ['shelter'] }, // prettier-ignore
+  topics: { name: 'hut', fact: 'heard' },
   transports: { room: 'hall', detail: 'cart', destination: 'yard', reverse: 'back', fare: 5, currency: 'coin', recipient: 'bram', recovery_rooms: ['hall'], name: 'ride', narration: 'cut', action: 'board' }, // prettier-ignore
 } as const;
 type Kind = keyof typeof WHOLE;
 const KINDS = Object.keys(WHOLE) as Kind[];
 /** What each must have (schemas/source/*.schema.json). */
 const NEEDED: Partial<Record<Kind, string>> = {
+  barriers: 'name initial keywords',
   liquids: 'name unit_label grams_per_unit drink_amount',
   populations: 'npc area home cap day_target night_target night_start night_end wander_interval replacement_delay corpse', // prettier-ignore
   structures: 'name description',
 };
-const TEXT = Object.fromEntries('hut ale cups plain worn ride cut anew drip heal'.split(' ').map((k) => [k, k])); // prettier-ignore
+const TEXT = Object.fromEntries('hut ale cups gate plain worn ride cut anew drip heal'.split(' ').map((k) => [k, k])); // prettier-ignore
 const files = new Map<string, unknown>();
 const ref = (kind: string, key: string) => `w@1:${kind}/${key}`;
 const ROOMS = 'hall yard mill lane loft'.split(' ');
@@ -48,7 +52,7 @@ const NAMES: Record<string, string> = {
     [ref('transport', 'my_transport')]: 'the cart home',
   },
 };
-const NODE = { bleeds: 'bleed', liquids: 'liquid', populations: 'population', structures: 'structure', transports: 'transport' }; // prettier-ignore
+const NODE = { barriers: 'barrier', services: 'service', topics: 'topic', bleeds: 'bleed', liquids: 'liquid', populations: 'population', structures: 'structure', transports: 'transport' }; // prettier-ignore
 /** Where each kind's one thing is kept, by ref; it is called by the file's key. */
 const HOMES = Object.fromEntries(KINDS.map((k) => [ref(NODE[k], `my_${NODE[k]}`), `${k}/my_${NODE[k]}.json`])); // prettier-ignore
 let used: object[] = []; // what names a file, as the author server tells it
@@ -127,8 +131,14 @@ async function reached(p: Page) {
       const value = values().find((x) => x.key === key);
       const press = [value, ...nodes(value)].find((x) => x?.props?.onPress);
       assert.ok(press, `${key} is no control`);
+      const led = went.length;
       (press.props.onPress({ stopPropagation: none }), await settle());
       look();
+      if (went.length > led) continue; // a name at rest leads to its thing
+      const path = JSON.parse(String(key).replace(/^\d+ tray [^:]*:| talk$/g, '')) as unknown[];
+      const box = `${p.file}:${JSON.stringify(path.slice(path.indexOf('') + 1)).slice(0, -1)}`;
+      const opens = p.all().some((x) => String(x.key).startsWith(box));
+      assert.ok(opens, `${key} opens nothing`);
     }
   }
   folds.clear();
@@ -139,13 +149,16 @@ async function reached(p: Page) {
 
 /** Every field of these kinds, by hand. `abstract` and `extends` are in the Add. */
 const COVERED: Record<Kind, string> = {
+  barriers: 'name initial keywords key_item opens_when tags',
+  services: 'provider action name narration currency price benefit',
+  topics: 'name fact',
   bleeds: 'duration hp_loss narration tick_every',
   liquids: 'name applies cures drink_amount resource amount grams_per_unit unit_label',
   populations: 'npc area home cap day_target night_target night_start night_end replacement_delay wander_interval birth_when wander_when floor item corpse pack scavenge sight hunts member_role trail walks', // prettier-ignore
   structures: 'name description variants locks ruin weathering max_per_owner tags',
   transports: 'room detail destination reverse fare currency recipient recovery_rooms name narration action', // prettier-ignore
 };
-// Breaks: a field of one of these kinds the author can no longer change on its page.
+// Breaks: a field of one of these kinds the author can no longer change on its page, or a value whose press opens nothing.
 for (const kind of KINDS)
   test(`every field of ${kind} is in reach`, async () => {
     const seen = await reached(await page(kind, WHOLE[kind]));
@@ -165,12 +178,14 @@ const bare = (s: string) => s.replaceAll(/, about [^,.]*real time/g, '');
 const only = (doc: object, keys: string) =>
   Object.fromEntries(Object.entries(doc).filter(([k]) => keys.split(' ').includes(k)));
 const ADDS: Partial<Record<Kind, string[]>> = {
+  barriers: ['Opens only if', 'Tags'],
   liquids: ['Statuses it gives', 'Statuses it cures'],
   populations: ['Chance one comes at each move', 'Always kept alive', 'Item each carries', 'Hunter or prey', 'Fights as a pack', 'Picks things up', 'Goes through doors', 'Spawns only if', 'Moves only if'], // prettier-ignore
   structures: ['Who can go in', 'Most one player can own', 'Status that mending cures', 'Tags', 'Other descriptions', 'Status it has when new or mended'], // prettier-ignore
 };
 /** What the page of one with no more than it needs says: nothing of what it lacks. */
 const BARE: Partial<Record<Kind, string>> = {
+  barriers: 'It starts locked. The player cannot lock or unlock it: it has no key. The player can call it “gate” or “bars”.', // prettier-ignore
   liquids: 'It is counted in cups. A drink uses 1, and one weighs 1 g.',
   populations: 'It brings Old Bram: up to 1 by day and 2 by night, from 20:00 to 6:00, never more than 3 at once. They come in at hall. Every minute of game time, they walk between there and yard. A lost one is replaced after 1 minute of game time. Each leaves the body of Old Bram when it dies.', // prettier-ignore
   structures: 'This is the room it becomes once it is raised.',
@@ -201,6 +216,34 @@ test('a transport says what it costs, and a free one that it is free', async () 
 test('a bleed reads along its path', async () => {
   const p = await page('bleeds', WHOLE.bleeds);
   assert.match(bare(p.says()), /It begins.*When a hit starts it again.*While it lasts.*Every 6 seconds of game time, it takes 1 hit point\..*It ends.*After 1 minute of game time\..*Only the player can have it/); // prettier-ignore
+});
+
+// Breaks: who gives a service, its price, what is handed over, where that is kept or when the thing is ready told wrong or left
+// out; or a service bought once that does not say so.
+test('a service says who gives it, what for, and what it does', async () => {
+  const p = await page('services', WHOLE.services);
+  assert.match(bare(p.says()), /The player gets it from Old Bram, in the same room, for 3 coin\. It is an order\. The player hands over 2 of these: a key or pole\. It is kept in yard\. After 1 hour of game time, boat is ready to fetch\. After that paid is yes, and they cannot have it again until it is no\./); // prettier-ignore
+  const { escrow: _, ...right } = WHOLE.services.benefit;
+  const sold = (await page('services', { ...WHOLE.services, benefit: right })).says();
+  assert.match(sold, /It is a right to use\. After that paid is yes/);
+  const mends = { op: 'repair', fact: 'paid', amount: 2 };
+  const mended = (await page('services', { ...WHOLE.services, benefit: mends })).says();
+  assert.match(mended, /for 3 coin\. It will repair the wielded weapon by 2, kept as paid\./);
+  assert.doesNotMatch(mended, /again until|hands over/);
+});
+
+// Breaks: a door that does not say which rooms it is between, one said twice for its two ways, or a lid with no word of its item.
+test('a door says what it stands between, a lid what it is on', async () => {
+  const p = await page('barriers', WHOLE.barriers, HOMES[ref('barrier', 'my_barrier')]!);
+  assert.match(p.says(), /It is on no way and no item yet\. It starts locked/);
+  const way = (key: string, to: string) => ({ key, title: key, exits: [{ direction: 'north', to, barrier: 'my_barrier' }] }); // prettier-ignore
+  known.rooms = [way('yard', 'hall'), way('hall', 'yard')] as never;
+  assert.match(p.says(), /\| It stands between hall and yard\. It starts locked/);
+  known.rooms = [];
+  const items = { [ref('item', 'key')]: { barrier: { key: 'my_barrier' } } };
+  give({ canon: () => ({ items }), here: () => 'hall', game: { text: () => undefined } } as never);
+  assert.match(p.says(), /It is the lid of a key\. It starts locked/);
+  give({ canon: () => ({}), here: () => 'hall', game: { text: () => undefined } } as never);
 });
 
 // Breaks: a drink's effect left out, or joined to the wrong word.
@@ -302,7 +345,7 @@ test('each is headed by the name Project gives it', async () => {
   await page('populations', WHOLE.populations);
   const own = things().filter((t) => HOMES[t.ref]);
   const heads = own.map((t) => sheets.def!.title(HOMES[t.ref]!));
-  assert.deepEqual(heads, ['my bleed', 'my liquid', 'my population', 'my structure', 'the cart home']); // prettier-ignore
+  assert.deepEqual(heads, ['my barrier', 'my bleed', 'my liquid', 'my population', 'my service', 'my structure', 'my topic', 'the cart home']); // prettier-ignore
   assert.deepEqual(own.map((t) => t.name), heads); // prettier-ignore
 });
 

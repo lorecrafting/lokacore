@@ -9,6 +9,7 @@ import { madeOf, type Made } from './madepage.tsx';
 import { patternSaid } from './patterns.tsx';
 import { refOf } from './refs.ts';
 import { rulePage } from './rulepage.tsx';
+import { barrierPage, servicePage, topicPage } from './servicepage.tsx';
 import { bleedPage, buildingPage, liquidPage, spawnPage, transportPage } from './worldpage.tsx';
 
 /** What draws `file`'s own page as it plays (rulepage.tsx, abilitypage.tsx); undefined while it is read, null for one drawn as a
@@ -45,6 +46,9 @@ const PAGES: Record<string, [section: string, draw: Drawn]> = {
   structures: ['structures', buildingPage],
   liquids: ['liquids', liquidPage],
   bleeds: ['bleeds', bleedPage],
+  services: ['services', servicePage],
+  barriers: ['barriers', barrierPage],
+  topics: ['topics', topicPage],
 };
 /** Whether `file`'s page draws its own title: a rule's, which is when it happens. */
 export const heads = (file: string) => load(file)?.kind === 'reactions' && !!quietly(file);
