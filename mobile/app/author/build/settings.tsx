@@ -51,12 +51,11 @@ export const partOf = (path: string[]) =>
   )?.[0] ?? NAMES[0]!;
 
 type Fields = Extract<Shape, { as: 'object' }>;
-/** The writes `o` in `world`, which starts with the first field given it and goes with its last. */
+/** The writes `o` in `world`, which goes with its last field. */
 const worldly = (world: Obj | undefined) => (o: Ops) => {
   const [x] = o;
   if (!x || x.path.length !== 2) return o;
   const k = String(x.path[1]);
-  if (!world && !x.delete) return [{ path: ['world'], value: { [k]: x.value } }];
   const last = !!world && Object.keys(world).every((has) => has === k);
   return x.delete && last ? [{ path: ['world'], delete: true as const }] : o;
 };
@@ -74,10 +73,20 @@ function share(at: At, path: string[], s: Fields, value: Obj, name: string) {
 }
 /** The settings too many files make up for one field's Add. */
 const WHOLE: Record<string, 'fights' | 'death'> = { combat: 'fights', death: 'death' };
-/** The setting `k` waits for: what a kill sets is read only where there are fights. */
-const waits = (k: string, world: Obj) => k === 'death_credit' && !world.combat;
+/** What a setting begins with: the event a seen theft sends is ours to name, as no part of Build lists events. */
+const STARTS: Record<string, Obj> = { theft: { noticed: 'theft_seen' } };
+/** The setting `k` of `doc` waits for, `combat` its fights: what a kill sets is read only where there are fights, and
+ * water drowns who carries too much for too long (water.ex). */
+const waits = (k: string, doc: Obj): string | undefined => {
+  const world = (doc.world ?? {}) as Obj;
+  if (k === 'death_credit' && !world.combat) return 'combat';
+  if (k !== 'water') return undefined;
+  if (!world.death) return 'combat';
+  return !world.carry ? 'world.carry' : !doc.time_policy ? 'time_policy' : undefined;
+};
 /** The Add of each field of the object at `path` that has nothing written; its part stands open once it is there. */
-function adding(at: At, path: string[], s: Fields, value: Obj) {
+function adding(at: At, path: string[], s: Fields, doc: Obj) {
+  const value = path.length ? ((doc.world ?? {}) as Obj) : doc;
   const has = here(at, path, s, value);
   const start = (k: string) => () => {
     opened.delete(addsKey(FILE));
@@ -88,9 +97,11 @@ function adding(at: At, path: string[], s: Fields, value: Obj) {
     .filter((k) => k !== 'world' && !has(k))
     .flatMap((k) => {
       const [name, whole] = [SETTINGS[[...path, k].join('.')] ?? k, WHOLE[k]];
-      if (waits(k, value))
+      const wait = path.length ? waits(k, doc) : undefined;
+      if (wait === 'combat')
         return greyed(name, NEEDS_FIGHTS, `add ${k}`, () => (start('combat')(), begin('fights')));
-      if (!whole) return addOne(at, s, k, name, start(k), path);
+      if (wait) return greyed(name, `needs ${SETTINGS[wait]} first`, `add ${k}`);
+      if (!whole) return addOne({ ...at, seed: (f) => STARTS[f] ?? at.seed?.(f) }, s, k, name, start(k), path); // prettier-ignore
       return act(`＋ ${name}`, () => (start(k)(), begin(whole)), undefined, `add ${k}`);
     });
 }
@@ -149,7 +160,7 @@ export function settings(
   const [w] = shapeOf(s.props.world, world, at.defs, at.seen);
   const hide = [...(at.hide ?? []), ...[...said, ...idle(doc, said)].map((p) => id(at, p))]; // a sentence has them
   const inWorld = worldAt(m, hide);
-  const chips = [...adding(at, [], s, doc), ...(w.as === 'object' ? adding(inWorld, ['world'], w, world) : [])]; // prettier-ignore
+  const chips = [...adding(at, [], s, doc), ...(w.as === 'object' ? adding(inWorld, ['world'], w, doc) : [])]; // prettier-ignore
   const name = shown();
   const rest = () => [
     tabs(name),

@@ -191,7 +191,8 @@ test('the first setting makes `world`, the last takes it away', async () => {
   if (!opened.has('cartridge.json adds')) await s.press('＋ Add to it');
   s.drawn().find((n) => n?.key?.match?.(/^(add|mechanic) carry /)).props.onPress(); // prettier-ignore
   await settle();
-  assert.deepEqual(writes().map(([at]) => at), [['world', 'carry']]); // prettier-ignore
+  // its module goes first
+  assert.deepEqual(writes().map(([at]) => at), [['requires', 'capabilities', 'containment'], ['world', 'carry']]); // prettier-ignore
   const remove = 'remove cartridge.json:["world","mount"]';
   show('Movement');
   for (const [world, gone] of [

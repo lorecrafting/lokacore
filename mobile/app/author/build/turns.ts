@@ -15,10 +15,13 @@ const SETTINGS: Record<string, string> = {
   calendar: 'calendar',
   speech: 'speech',
   time_policy: 'schedule',
+  'world.bands': 'resource',
+  'world.carry': 'containment',
   'world.construction': 'construction',
   'world.derived': 'attribute',
   'world.gear_budget': 'attribute',
   'world.levelling': 'attribute',
+  'world.water': 'water skill resource schedule death containment movement position',
 };
 /** The fields writing `v` at `path` sets, as the module table names them: its first, and one in a row of it (`choices.once`). */
 function named(path: Step[], v: unknown): string[] {

@@ -2,7 +2,7 @@
 // with the first thing it offers, and compiles what was written: what the adds_*.test.ts files share.
 import { basename } from 'node:path';
 import {
-  blank, buttons, compiles, draw, files, fold, holding, label, open, page, press, refused, reload, settle, take,
+  blank, buttons, compiles, draw, files, fold, holding, label, open, page, press, refused, reload, settle, take, words,
 } from './blankworld.ts'; // prettier-ignore
 
 type Files = Map<string, string>;
@@ -13,6 +13,7 @@ export type Tried = {
   tried: string[];
   refused: string[]; // with the compiler's or the page's words
   nothing: string[]; // pressed and answered, and still nothing written
+  later: string[]; // greyed, with why
 };
 const FOLD = /^(＋ Add to it|＋ Add something|Everything else|More…|Add…|Exits|Edit .*)$/;
 const ADD = /^(＋|Add |New |No exit north|\W*Turn on)/;
@@ -38,12 +39,18 @@ async function unfold(at: string, path: string[], want?: string) {
   }
   return true;
 }
-/** Every option of page `at`, in whichever fold it stands. */
-async function options(s: State): Promise<Option[]> {
+const greyed = (all: any[]) =>
+  all
+    .filter((n) => n?.props?.accessibilityState?.disabled && !n.props.onPress)
+    .map((n) => [n.props.children].flat().slice(0, 2).filter(Boolean).map(words).join(', '));
+
+/** Every option of page `at`, in whichever fold it stands; `grey` takes the ones that cannot be pressed yet. */
+async function options(s: State, grey: (name: string) => void): Promise<Option[]> {
   const found: Option[] = [];
   const done = new Set<string>();
   const folds: string[][] = [[]];
-  await open(s.files);
+  const why = await open(s.files);
+  if (why) throw new Error(`${s.at} is not tried: ${why}`);
   while (folds.length) {
     const path = folds.shift()!;
     const last = path.at(-1);
@@ -55,6 +62,7 @@ async function options(s: State): Promise<Option[]> {
     if (last) {
       done.add(last);
       if (!(await unfold(s.at, [last])) || page.at !== s.at) continue;
+      greyed(await draw(s.at)).forEach((n) => grey(n));
     }
     for (const n of await pressed(s.at)) {
       const name = label(n);
@@ -112,16 +120,22 @@ async function answer(name: string) {
   holding.push(...held);
   const given = new Set<string>();
   const isNew = (n: any) => !!n.props.onPress && /^New /.test(label(n));
-  for (let i = 0; i < 30 && holding.length; i++) {
+  for (let i = 0; i < 60 && holding.length; i++) {
     const all = await draw();
     const from = all.findIndex((n) => /It still needs/.test(String(n?.props?.children ?? '')));
     const open = all.slice(Math.max(from, 0)).filter((n) => {
-      if (!n?.props || given.has(sign(n)) || (base.has(sign(n)) && !isNew(n))) return false;
+      if (
+        !n?.props ||
+        /\.json$/.test(n.key) ||
+        given.has(sign(n)) ||
+        (base.has(sign(n)) && !isNew(n))
+      )
+        return false;
       if (isField(n)) return !(n.props.value ?? n.props.defaultValue);
       const picked = n.props.accessibilityState?.selected;
       return n.props.onPress && !picked && !NOT.test(label(n));
     });
-    const next = open.find(isNew) ?? open[0];
+    const next = open.find(isNew) ?? open.find((n) => label(n) !== 'Add…') ?? open[0]; // Add… may go on for ever
     if (!next) return;
     given.add(sign(next));
     const lacked = JSON.stringify(holding[0]!.lacks);
@@ -149,11 +163,12 @@ const plain = (s: string) => s.replace(/\d+/g, '#').replace(/“[^”]*”/g, '�
 /** Tries every option of `starts` whose name `only` takes, and those of each page one leads to while it is under
  * `depth` presses. An option of the same words on a page of the same kind is tried once. */
 export async function adds(was: Files, starts: string[], depth = 1, only = /./): Promise<Tried> {
-  const out: Tried = { tried: [], refused: [], nothing: [] };
+  const out: Tried = { tried: [], refused: [], nothing: [], later: [] };
+  const later = new Set<string>();
   const seen = new Set<string>();
   const states: State[] = starts.map((at) => ({ files: was, at, via: [] }));
   for (const s of states)
-    for (const o of await options(s)) {
+    for (const o of await options(s, (n) => later.add(`${kindOf(s.at)}: ${plain(n)}`))) {
       const name = `${kindOf(s.at)}: ${o.name}`;
       if (seen.has(plain(name))) continue;
       seen.add(plain(name));
@@ -178,6 +193,7 @@ export async function adds(was: Files, starts: string[], depth = 1, only = /./):
       if (why) out.refused.push(`${said}: ${why.split('\n').slice(0, 2).join(' ')}`);
       else if (via.length < depth) states.push({ files: files(), at: page.at, via });
     }
+  out.later = [...later];
   return out;
 }
 /** A blank world with one of each thing an Add can name in it, each made as a builder makes it. */

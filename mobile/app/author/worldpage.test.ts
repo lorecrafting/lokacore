@@ -165,7 +165,7 @@ const bare = (s: string) => s.replaceAll(/, about [^,.]*real time/g, '');
 const only = (doc: object, keys: string) =>
   Object.fromEntries(Object.entries(doc).filter(([k]) => keys.split(' ').includes(k)));
 const ADDS: Partial<Record<Kind, string[]>> = {
-  liquids: ['Statuses it gives', 'Statuses it cures', 'Pool a drink restores'],
+  liquids: ['Statuses it gives', 'Statuses it cures'],
   populations: ['Chance one comes at each move', 'Always kept alive', 'Item each carries', 'Hunter or prey', 'Fights as a pack', 'Picks things up', 'Goes through doors', 'Spawns only if', 'Moves only if'], // prettier-ignore
   structures: ['Who can go in', 'Most one player can own', 'Status that mending cures', 'Tags', 'Other descriptions', 'Status it has when new or mended'], // prettier-ignore
 };
@@ -185,6 +185,8 @@ for (const kind of Object.keys(NEEDED) as Kind[])
       (a) => !p.labels().some((l) => l.startsWith(a)),
     );
     assert.deepEqual(left, []);
+    // Breaks: a drink offered a pool the compiler refuses: this world has no movement points.
+    if (kind === 'liquids') assert.doesNotMatch(p.says(), /Pool a drink restores/);
   });
 
 // Breaks: a free transport that asks for coins, or one that costs with no word of the fare, who is paid and when it is free.

@@ -521,7 +521,7 @@ test('a greyed mechanic turns its capability on in cartridge.json, then adds the
   const l = await narrow('items', {}); // capacity needs container first: no write turns it on
   const a = l.shown().find((x) => x.props?.accessibilityRole && /^mechanic capacity /.test(x.key));
   assert.deepEqual([a.props.disabled, a.props.accessibilityState.disabled], [true, true]);
-  assert.equal(words(a).includes(WORDS.first), true);
+  assert.ok(words(a).includes('needs Holds items'));
   // slot has no least value: revealed empty once equipment is on, and kept where web's reload
   // after the cartridge.json write (App.tsx) finds it: the page's sessionStorage
   const kept = new Map<string, string>();

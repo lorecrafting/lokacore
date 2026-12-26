@@ -76,7 +76,10 @@ export function whole(
   const o = [rooted(drawn(file, doc), asked[0]!), ...asked.slice(1)] as Ops;
   const all = of(file);
   const path = o[0]!.path as Step[];
-  const near = all.filter((h) => under(path, h.at) || under(h.at, path));
+  // what is asked for stands at `h.at`; its first op may lie above that, making the part it goes into
+  const near = all.filter(
+    (h) => under(path, h.at) || under(h.at, path) || under(path, h.ops[0]!.path as Step[]),
+  );
   if ('delete' in o[0]! && near.some((h) => under(h.at, path))) {
     letGo(near);
     return applied(doc, o) ? o : undefined; // it stood on the disk too: that goes as any other
@@ -94,6 +97,6 @@ export function whole(
   }
   const ops = lettered(doc, [...near.flatMap((h) => h.ops), ...o]);
   letGo(near);
-  holding.push({ file, at: near[0]?.at ?? path, ops, lacks: short(ops) });
+  holding.push({ file, at: near[0]?.at ?? asked[0]!.path, ops, lacks: short(ops) });
   return undefined;
 }

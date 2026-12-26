@@ -131,7 +131,8 @@ export function fitted(
       }),
       ...(want.each && { per_subject: true }),
     };
-  if (kind === 'item' && path.includes('drops'))
+  // A pattern holds nothing itself: what it drops starts in a room, until a person is made from it.
+  if (kind === 'item' && path.includes('drops') && (doc as Obj)?.abstract !== true)
     return { location: { in: 'npc', npc: holder(file) } };
   if (refills(path)) {
     const { unit, capacity } = (doc as { fuel: Obj }).fuel;
