@@ -112,6 +112,19 @@ let writes: ReturnType<typeof take> = [];
 const wrote = () => ((writes = [...writes, ...take()]), writes.some(([, status]) => status < 300));
 const sign = (n: any) =>
   `${n.key ?? ''}|${n.props.onPress ? label(n) : n.props.accessibilityLabel}`;
+const isNew = (n: any) => !!n.props.onPress && /^New /.test(label(n));
+/** What stands open below the note that says what is still needed, less what was there before and what was given. */
+function openBelow(all: any[], base: Set<string>, given: Set<string>) {
+  const from = all.findIndex((n) => /It still needs/.test(String(n?.props?.children ?? '')));
+  let filled = false; // the picks under a field that has its answer would only change it
+  return all.slice(Math.max(from, 0)).filter((n) => {
+    if (!n?.props || /\.json$/.test(n.key)) return false;
+    if (isField(n)) filled = !!(n.props.value ?? n.props.defaultValue);
+    else if (!n.props.onPress || (filled && !/^Add/.test(label(n)))) return false;
+    if (given.has(sign(n)) || (base.has(sign(n)) && !isNew(n))) return false;
+    return isField(n) ? !filled : !n.props.accessibilityState?.selected && !NOT.test(label(n));
+  });
+}
 /** Gives what an Add that waits still needs: a new thing where one can be made there, else the first offered. */
 async function answer(name: string) {
   if (!holding.length) return;
@@ -119,22 +132,8 @@ async function answer(name: string) {
   const base = new Set((await draw()).filter((n) => n?.props).map(sign));
   holding.push(...held);
   const given = new Set<string>();
-  const isNew = (n: any) => !!n.props.onPress && /^New /.test(label(n));
   for (let i = 0; i < 60 && holding.length; i++) {
-    const all = await draw();
-    const from = all.findIndex((n) => /It still needs/.test(String(n?.props?.children ?? '')));
-    const open = all.slice(Math.max(from, 0)).filter((n) => {
-      if (
-        !n?.props ||
-        /\.json$/.test(n.key) ||
-        given.has(sign(n)) ||
-        (base.has(sign(n)) && !isNew(n))
-      )
-        return false;
-      if (isField(n)) return !(n.props.value ?? n.props.defaultValue);
-      const picked = n.props.accessibilityState?.selected;
-      return n.props.onPress && !picked && !NOT.test(label(n));
-    });
+    const open = openBelow(await draw(), base, given);
     const next = open.find(isNew) ?? open.find((n) => label(n) !== 'Add…') ?? open[0]; // Add… may go on for ever
     if (!next) return;
     given.add(sign(next));
