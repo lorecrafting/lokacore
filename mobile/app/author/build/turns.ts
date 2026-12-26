@@ -41,7 +41,9 @@ function modules(kind: string, doc: Obj, cart: Cart['doc'], path: Step[], v: unk
     const has = cart.requires?.capabilities ?? {};
     return declaring(need.filter((k) => !Object.hasOwn(has, k))) ?? [];
   }
-  const area = kind === 'areas'; // whose path begins with the kind and the key of the definition
+  if (kind === 'behaviours' && c === undefined)
+    return inside.flatMap(([k, x]) => modules(kind, doc, cart, [...path, k], x)); // a whole rule: each field it has
+  const area = kind === 'areas' || kind === 'behaviours'; // whose path begins with the kind and the key of the definition
   if (area && c === undefined) return []; // a whole definition of an area's file, which `/new` writes
   const own = area ? (((doc[a!] as Obj)?.[b!] ?? {}) as Obj) : doc;
   return named(area ? path.slice(2) : path, v).flatMap(
