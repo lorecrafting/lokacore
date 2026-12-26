@@ -1,4 +1,4 @@
-# size: allow 393, a spell named by its word, the area folder lookups (a room or starter file in any areas/<area>/), --extends and a cutscene's .cut join the starter writer
+# size: allow 409, a spell named by its word, the area folder lookups (a room or starter file in any areas/<area>/), --extends, a cutscene's .cut and whether a clock may start join the starter writer
 defmodule Loka.Content.Starters do
   @moduledoc """
   `bin/loka new <kind> <name>`: writes a compiling starter for one source kind with every line a
@@ -161,6 +161,7 @@ defmodule Loka.Content.Starters do
       "room_list" => room_list,
       "world" => cart["world"],
       "calendar" => cart["calendar"],
+      "still" => still?(dir, cart),
       "pools" => pools(dir),
       "places" => places(rooms),
       "layout" => layout_rows(dir),
@@ -176,6 +177,21 @@ defmodule Loka.Content.Starters do
           {:cont, {:ok, acc |> Map.put(kind, key) |> Map.merge(Parts.starts(dir, kind, key))}}
       end
     end)
+  end
+
+  # No clock, and one may start: the compiler refuses it beside an action that takes time of its own
+  # (`duration`, or a wait).
+  defp still?(_, %{"time_policy" => _}), do: false
+
+  defp still?(dir, _) do
+    held =
+      for file <- Path.wildcard(Path.join(dir, "areas/*.json")),
+          %{"actions" => %{} = actions} <- [read(file)],
+          {_, action} <- actions,
+          do: action
+
+    (held ++ Enum.map(own_files(dir, "actions"), &read/1))
+    |> Enum.all?(&(!match?(%{"duration" => _}, &1) and !match?(%{"command" => "wait"}, &1)))
   end
 
   defp pools(dir), do: read(Path.join(dir, "resources.json"))["resources"]

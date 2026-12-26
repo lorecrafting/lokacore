@@ -143,11 +143,12 @@ defmodule Loka.Content.Starters.World do
   end
 
   # Fights: dying, and the calendar, numbers and words a blow needs. A world with hours of its own keeps
-  # its calendar as it is: this one's sunrise is counted in its own day.
+  # its calendar as it is: this one's sunrise is counted in its own day. No round is due while no time passes.
   def fights(name, c) do
     lines = lines(c)
-    clock = if c["calendar"]["hours_per_day"], do: %{}, else: %{"calendar" => calendar()}
-    settings = Map.put(clock, "world", %{"combat" => combat(lines)})
+    day = if c["calendar"]["hours_per_day"], do: %{}, else: %{"calendar" => calendar()}
+    clock = if c["still"], do: %{"time_policy" => %{"profile" => "real_elapsed", "rate" => 50}}
+    settings = day |> Map.merge(clock || %{}) |> Map.put("world", %{"combat" => combat(lines)})
 
     death(name, c)
     |> Map.update("cartridge.json", settings, &Merge.merge(&1, settings))

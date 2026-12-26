@@ -8,7 +8,8 @@ defmodule Loka.ContentStartersSweepTest do
 
   # Breaks: Fights, Death or New spawn writing what the compiler refuses into a world that already has
   # something of its own: a day of 10 hours (a sunrise past its end), nothing that holds a thing (corpses
-  # need `containment`), people who fight beside the player (two lines more), a pool of less than 10.
+  # need `containment`), people who fight beside the player (two lines more), a pool of less than 10,
+  # an action that takes time of its own (no clock may start beside it).
   test "Fights, Death and New spawn compile on every sample world, or write nothing", %{
     tmp_dir: tmp
   } do
@@ -21,6 +22,12 @@ defmodule Loka.ContentStartersSweepTest do
       |> Enum.flat_map(fn {:ok, rows} -> rows end)
 
     assert for({where, false, _} <- done, do: where) == []
+
+    # a fight needs the clock going: none is left without one, but where an action takes time of its own
+    timed = for s <- samples, takes_time?(s), do: Path.basename(s)
+    assert "check_sampler" in timed
+    still = for {{sample, kind}, _, :still} <- done, kind != "death", uniq: true, do: sample
+    assert still -- timed == []
 
     # only a spawn asks first: its camp is east of the first room, where most samples have a way already
     assert for({{_, kind}, _, :asked} <- done, uniq: true, do: kind) == ["populations"]
@@ -35,12 +42,21 @@ defmodule Loka.ContentStartersSweepTest do
 
       case Starters.write(dir, kind, "body") do
         {:ok, _} ->
-          {{Path.basename(sample), kind}, match?({:ok, _, _}, Content.compile(dir)), :written}
+          {{Path.basename(sample), kind}, match?({:ok, _, _}, Content.compile(dir)), clock(dir)}
 
         {:error, _} ->
           {{Path.basename(sample), kind}, files(dir) == before, :asked}
       end
     end
+  end
+
+  defp clock(dir) do
+    cart = dir |> Path.join("cartridge.json") |> File.read!() |> JSON.decode!()
+    if cart["time_policy"], do: :going, else: :still
+  end
+
+  defp takes_time?(dir) do
+    Enum.any?(Path.wildcard(dir <> "/actions/*.json"), &(File.read!(&1) =~ ~s("duration")))
   end
 
   defp files(dir) do
