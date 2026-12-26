@@ -44,3 +44,67 @@ Whether they are among the 49 gaps the PR names was not checked.
 Not checked: the whole suites, simulator and browser tests locally (hosted CI ran); the other 104 cartridges; the PR's table of 174 faults, only sampled; `bin/mutate_diff.sh`; the private cartridge.
 
 Verdict: **APPROVE WITH NOTES**
+
+## Second opinion
+
+Another reviewer, same commit `f49706f0947676dcc34f3a37e5e5c9c85f631d83`, own requirements written before reading the review above.
+
+### Must be true
+
+1. Every foundation fixture has a literal answer that TypeScript is checked against. Holds.
+2. The compiler and the loader are still compared to the fixtures and to each other in CI. Holds.
+3. CI loses only the deleted checks. Holds.
+4. No save, checkpoint, migration or authority code reads a removed name. Holds, by reading.
+5. What only the deleted comparison caught was added to the fixtures first
+   ([decision](../decisions/owner-decision-one-kernel-2026-12-25.md), Effect 3). **Does not hold**: S1.
+6. The current documents are true. Holds except S1 and the nits.
+
+### Findings
+
+- **S1 (should-fix)** `docs/decisions/owner-decision-one-kernel-2026-12-25.md:17-18`: "what only an Elixir test caught was
+  first added to them" is not so. Four single faults in the TypeScript foundation make the deleted
+  `test/loka/core/compose_test.exs` fail at the base, and no TypeScript test run here fails on them at the head:
+  - `kernel/ts/src/foundation/compose.ts:192`, `op.at === ctx.state.clock` made `>=`: at clock 6 a `cooldown.start` with
+    `at` 7 composes, where `precondition_failed` is right. The only fixture has `at` 5.
+  - `compose.ts:264-265`, the two checks swapped: a transfer with a stale source into the item itself answers
+    `containment_cycle`, not `precondition_failed`.
+  - `kernel/ts/src/foundation/compose_job.ts:23-24`, swapped: scheduling an id that exists, at a time already past, answers
+    `nonfuture_job`, not `precondition_failed`.
+  - `compose.ts:60`, the last advance made the furthest: `6 to 50`, a job due at 19 completed, `50 to 8` faults on the clock,
+    not on the job.
+
+  No player meets this today: the code is right, and only a later edit could break it. The first wrongly accepts a
+  delta; the others change which refusal is given. Fix: four literal rows in `protocol/fixtures/composition.json`. They were
+  tried in a scratch copy: all four pass at the head, and each fails under its own fault. The comparison that finds such
+  faults is gone after the merge, so add them before it. The PR body's "this change does not lose them" is about its 49
+  listed gaps; it should not be read as "nothing is lost".
+- **N3 (nit)** `docs/system/protocol.md:123-124`: the PR corrected `compose.ts:55` in this sentence and left two wrong cites
+  beside it. The target is `compose_target.ts:11`, not `compose.ts:50`; `conflicting_write` is `compose.ts:73`, not `:104`.
+- **N4 (nit)** `docs/system/cartridge.md:501` still says "the kernels".
+
+### What nothing generates any more
+
+Random deltas that are invalid in several ops at once, put straight into `compose`. The simulator makes only
+deltas the rules emit, and those are valid. S1 closes the four holes found, not the class.
+
+### Evidence
+
+- 39 faults in composition and resources, at the head against `compose`, `composition` and `portable_abi` (the last 20 also against five
+  more files). Each that stayed green ran against the seeded comparison at the base: four caught (S1), the other eleven
+  passed there too, so this PR does not lose those. The first, second and fourth of S1 also stayed green against 15 more files,
+  the simulator among them; the third did not get that wider run.
+- Compiler and loader: `cartridge_cross_kernel_test`, `portable_abi_test` and `contracts_test` pass (21). With the Elixir
+  encoder's key order reversed, five tests fail, the byte comparison of compiled cartridges among them. `ci.yml` runs them in
+  the Elixir job, with Node.
+- Registry: one row set to a wrong place turns `invariant_registry.test.ts` red.
+- CI definitions: `ci.yml` and `bin/ci_changes.sh` change in comments only. No job is left with nothing to do; the
+  ADR-074 check had no host adapter to look at before this PR either, and its red control is kept (read, not run).
+- RNG, ids, number edges and canonical text: `portable_abi.test.ts` compares with literals in the fixtures, not with
+  engine output (by reading). 18 faults there: 14 fail it, two more fail `combat` and `levelling`, and two stay green (`rng.ts:63`,
+  `<` made `<=`; `int.ts:15`, negative zero kept). No deleted test that runs TypeScript caught either at the base, so they
+  are not lost here.
+
+Not checked: full suites; `bin/mutate_diff.sh`; whether S1 is among the PR's 174 faults (the list is not in the PR); the SHA-256
+and contract validator code by fault; the app; the private cartridge.
+
+Verdict: **APPROVE WITH NOTES**; S1 before the merge.
