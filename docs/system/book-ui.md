@@ -1281,7 +1281,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   under a generated `barrier_N` key; Lock also makes its key, an item `barrier_N_key` in this room, every word unwritten,
   since a lock no reachable key opens is refused), `One-way` (drops the way back) and `Remove` (both ways); Door and Lock
   are greyed with the reason (`one-way: no way back`) where there is no way back. With a door on it, `A door`
-  (its barrier's sheet) and `Remove` only. An empty side offers `New room` (keyed `room_N`, in this room's area, linked both ways, every word unwritten; not toward a cell another room holds on the map), the room the map has on that cell, and a field that finds a room
+  (its barrier's page) and `Remove` only. An empty side offers `New room` (keyed `room_N`, in this room's area, linked both ways, every word unwritten; not toward a cell another room holds on the map), the room the map has on that cell, and a field that finds a room
   by its title or key, five at most, each joined both ways by a press; one whose own side back is taken is
   greyed, with where that side leads. A refusal shows there as in the sheet. A room the last `/story` does not know keeps the
   plain footer.
@@ -1584,6 +1584,10 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   page changes them; a building's other descriptions each under `If <condition>:`), then what it is in sentences whose values open their fields under them, as an item's. Each says what the engine
   does: a spawn fills up to its number by day and by night and none leaves at dawn; one with both at 0 comes only by a rule; a free transport names no money; a building's statuses are the one it has
   when raised or mended and the one mending cures. A bleed is a path, `It begins`, `When a hit starts it again`, `While it lasts`, `It ends`, and a sentence says whose hit gives it, each name a way there.
+- **A service's, a door's or lid's and a topic's own page** (`servicepage.tsx`, `servicesaid.ts`; loka-mgcff.23). A service's words as it is used, then in sentences whose values open their fields under them:
+  who sells it, in the same room, and for how much; what the player gets, or the step it takes; what they hand over, where that is kept, and what they get for it, at once or after a time; and the fact that says they
+  have it, until which is no again they cannot have it twice. A door says the rooms it stands between, a lid the item it is on, or a line says it is on neither yet; then how it starts, what locks it (with no
+  key, nothing does), what the player must meet to open it, and what they call it. A topic says the fact the player knows it by. Each name is a way to its page. A person's services, a way's door, an item's lid and Project lead here.
 - **A spawn's fields** (`spawn.tsx`, [`spawns.ts`](../../kernel/ts/play/spawns.ts)), each opened by its value in the page's sentences. Each pick offers only what compiles: who has hit points, an attack and is a spawn template placed where a way leads out; a room joined to
   another both ways with no door; a room next to where they come in, each other one saying why not (`Not The Cell: there is a door between.`).
   Picking who brings the rooms along; another room to come in at moves the person too, in one gesture, unless another spawn brings them there.
@@ -1652,7 +1656,7 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   the order `facts.json`, `resources.json`, `attributes.json`, `text.json`; a
   file absent or not yet read is not listed. They are named `Facts`, `Pools`, `Attributes`
   and `Text`. `Facts` opens the Facts page, any other its `def:<file>` sheet, on top (on the
-  generic sheet; `text.json` has no block). The populations, transports and barriers stand in Project; a spawn and a transport open their own page; a barrier's sheet is drawn with the World block. Once `cartridge.json` is read, a row of
+  generic sheet; `text.json` has no block). The populations, transports and barriers stand in Project; each opens its own page. Once `cartridge.json` is read, a row of
   `Turn on <key>`, one per capability in the registry the cartridge lacks but `dev` (the host's own tooling, never an author's; loka-hcnlh.65) and those the kernel has no rules for yet (it would refuse the whole world), in registry order,
   that a kind this world has (a source file's dir, or a node of the latest story, a bundled member too) needs:
   an owner of a field Add…'s Mechanics greys on that kind, or one the latest compile's `UNDECLARED_CAPABILITY`
@@ -1850,7 +1854,7 @@ Every condition, every event a rule waits for and every list of steps is drawn a
 
 ### The plain form
 
-`def:<file>` (`generic.tsx`; [builder mode §6.4](../rnd/in-game-builder-mode-2026-11-19.md)): any source file's fields, drawn from its kind's schema. It stands behind `Fields` on a page of its own, and is all there is for a barrier, a service, a restock, a topic, a behaviour, an emote, `Pools`, `Attributes`, `Text` and an area kept in one file. Every write runs and refuses
+`def:<file>` (`generic.tsx`; [builder mode §6.4](../rnd/in-game-builder-mode-2026-11-19.md)): any source file's fields, drawn from its kind's schema. It stands behind `Fields` on a page of its own, and is all there is for a restock, a behaviour, an emote, `Pools`, `Attributes`, `Text` and an area kept in one file. Every write runs and refuses
 as edits on a room's page do; it is sent with the file as the
 sheet read it, so a file changed since is refused, never overwritten.
 

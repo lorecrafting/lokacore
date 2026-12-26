@@ -120,6 +120,11 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   `When a hit starts it again`, `Edit what they read when it starts again`, `Edit what it takes`, `Edit how it ends`; `It brings <person>: up to <n> by day and <n> by night, from <hour> to
   <hour>, never more than <n> at once.`, `The player boards it at the <detail> in <room> and goes to <room>.`, `This is the room it becomes once it is raised.`, `It is counted in <unit>.`, `Only the player can have it. A new hit starts its time again.`, `It comes from a hit by <names>.`; `Is a pattern`, `It is a pattern,
   never in the game itself.`, `Made from it`; `Its rooms are <names>.`. Never `population`, `target`, `structure` or `abstract` to the author. Rule: [Book UI, a spawn's own page](../system/book-ui.md#author-mode-dev-only).
+- `servicepage.tsx`, `servicesaid.ts` (loka-mgcff.23): `Edit the words when it is used`; `The player gets it from <person>, in the same room, for <n> <money>.`, `The player gets <what>.`, `It will <step>.`, `It is a right to
+  use.`, `It is a trade.`, `It is an order.`, `The player hands over <n> of these: <items>. It is kept in <room>.`, `They get <item> at once.`, `After <time>, <item> is ready to fetch.`, `After that <fact> is yes, and they
+  cannot have it again until it is no.`; `It stands between <room> and <room>.`, `It is the lid of <item>.`, `It is on no way and no item yet.`, `It starts <open, closed or locked>.`, `The player locks and unlocks it with
+  <item>.`, `The player cannot lock or unlock it: it has no key.`, `The player can open it only if <condition>.`, `The player can call it “<word>”.`; `The player knows it once <fact> is yes.` Never `provider`, `benefit`,
+  `escrow`, `custody`, `barrier` or `entitlement` to the author. Rule: [Book UI, a service's own page](../system/book-ui.md#author-mode-dev-only).
 - `abilitycaptions.ts`, `ability.tsx`, `rules.tsx` (loka-hcnlh.184.13): an action's, a spell's, a skill's and a status's fields. `Kind of action`: `On a thing in a
   room`, `With an item`, `A spell, by its word`; `Spoken word`, `Fact that says it is learned`, `Cost`, `Test`, `What happens` (`When it works`, `When the test fails`),
   `Then`, `What the player reads`, `Makes something`. A skill's `Can be learned if`, `Works only if`, `Level 2: after 5 uses`, `Name of each level`. A status's `Lasts` (`A

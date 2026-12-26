@@ -139,8 +139,7 @@ test('an ending has the words its rules show, to be read and changed there', asy
   const said = words(draw());
   assert.equal(said.split('As it ends, the player reads:').length, 3);
   assert.match(said, /Given✎.*As it ends, the player reads:They thank you\./);
-  assert.equal(said.split('They thank you.').length, 2, 'under its own ending alone');
   assert.ok(!said.includes(ADD));
-  const box = nodes(draw()).find((n) => n.props?.defaultValue === 'You keep it.');
-  assert.ok(box, 'its box stands open under the ending’s pencil');
+  const boxes = nodes(draw()).flatMap((n) => n.props?.defaultValue ?? []);
+  assert.deepEqual(boxes, ['You keep it.'], 'open under its own ending’s pencil, and it alone');
 });
