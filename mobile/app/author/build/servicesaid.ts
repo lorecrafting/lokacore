@@ -36,13 +36,20 @@ function done(b: Obj, v: Value, short: Short): Piece[] {
 /** A service; `short`: its step in one line. */
 export function serviceSaid(d: Obj, v: Value, named: Named, short: Short, clock: Clock): Piece[][] {
   const b = (d.benefit ?? {}) as Obj;
-  const price = [v(n(d.price), 'price'), ' ', v(pool(named('resource', d.currency)), 'currency')];
+  const [price, coin] = [
+    v(n(d.price), 'price'),
+    v(pool(named('resource', d.currency)), 'currency'),
+  ];
+  const from = ['The player gets it from ', v(named('npc', d.provider), 'provider'), ', in the same room']; // prettier-ignore
   return [
-    ['The player gets it from ', v(named('npc', d.provider), 'provider'), ', in the same room, for ', ...price, '.'], // prettier-ignore
+    // money is named for many of it (pennies), which one is not
+    ...(d.price === 1 || d.price === 0
+      ? [[...from, '.'], ...(d.price ? [['The price is ', price, ', in ', coin, '.']] : [])]
+      : [[...from, ', for ', price, ' ', coin, '.']]),
     done(b, v, short),
     ...traded(d, v, named, clock),
     ...(once(b)
-      ? [['After that ', v(named('fact', b.fact), 'benefit', 'fact'), ' is yes, and they cannot have it again until it is no.']] // prettier-ignore
+      ? [['After that this is yes: ', v(named('fact', b.fact), 'benefit', 'fact'), '. They cannot have it again until it is no.']] // prettier-ignore
       : []),
   ];
 }
@@ -65,5 +72,5 @@ export function barrierSaid(d: Obj, v: Value, named: Named): Piece[][] {
 }
 
 export const topicSaid = (d: Obj, v: Value, named: Named): Piece[][] => [
-  ['The player knows it once ', v(named('fact', d.fact), 'fact'), ' is yes.'],
+  ['The player knows it once this is yes: ', v(named('fact', d.fact), 'fact'), '.'],
 ];

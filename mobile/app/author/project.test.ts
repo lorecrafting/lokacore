@@ -404,7 +404,7 @@ test('a cutscene’s words lead to it, and lines left unread are said', async ()
   assert.deepEqual(p.opens, ['def:scenes/dawn.json']);
 });
 
-// Breaks (review of slice 10): a behaviour left out, or an area's page opened as a room's.
+// Breaks (review of slice 10): a behaviour left out, as is one nobody has if they are read from who has them, or an area's page opened as a room's.
 test('areas and behaviours, which the graph does not hold, are listed and open their pages', async () => {
   const p = await panel(world({}, { behaviours: ['areas/mill/behaviours/greets.json'] }));
   await p.press('3 more kinds 4');

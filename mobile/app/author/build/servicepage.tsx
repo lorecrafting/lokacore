@@ -17,7 +17,8 @@ const WORDS = {
 
 export function servicePage(m: Made, drop: ReactNode): ReactNode[] {
   const said = sayable(m, serviceSaid(m.whole, valued(m), naming(m).named, inShort, clocked));
-  const is = 'provider currency price benefit'.split(' ');
+  // a price of none is not said, so it is under Everything else
+  const is = `provider benefit${m.whole.price === 0 ? '' : ' currency price'}`.split(' ');
   return [
     nameless(m),
     wordsAt(m, ['narration'], WORDS.used),

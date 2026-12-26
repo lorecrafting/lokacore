@@ -1,3 +1,4 @@
+// size: allow 529, eight kinds' pages are read and pressed over one mocked /story
 // A spawn's, a transport's, a building's, a liquid's, a bleed's, a service's, a door's, a topic's, an area's and a pattern's own
 // page (loka-mgcff.9, .23; author/build/worldpage.tsx, servicepage.tsx, area.tsx, patterns.tsx): each says only what the game does, and every field is still in reach.
 import assert from 'node:assert/strict';
@@ -223,14 +224,52 @@ test('a bleed reads along its path', async () => {
 // out; or a service bought once that does not say so.
 test('a service says who gives it, what for, and what it does', async () => {
   const p = await page('services', WHOLE.services);
-  assert.match(bare(p.says()), /The player gets it from Old Bram, in the same room, for 3 coin\. It is an order\. The player hands over 2 of these: a key or pole\. It is kept in yard\. After 1 hour of game time, boat is ready to fetch\. After that paid is yes, and they cannot have it again until it is no\./); // prettier-ignore
+  assert.match(bare(p.says()), /The player gets it from Old Bram, in the same room, for 3 coin\. It is an order\. The player hands over 2 of these: a key or pole\. It is kept in yard\. After 1 hour of game time, boat is ready to fetch\. After that this is yes: paid\. They cannot have it again until it is no\./); // prettier-ignore
   const { escrow: _, ...right } = WHOLE.services.benefit;
   const sold = (await page('services', { ...WHOLE.services, benefit: right })).says();
-  assert.match(sold, /It is a right to use\. After that paid is yes/);
+  assert.match(sold, /It is a right to use\. After that this is yes: paid\./);
   const mends = { op: 'repair', fact: 'paid', amount: 2 };
   const mended = (await page('services', { ...WHOLE.services, benefit: mends })).says();
   assert.match(mended, /for 3 coin\. It will repair the wielded weapon by 2, kept as paid\./);
   assert.doesNotMatch(mended, /again until|hands over/);
+});
+
+// Breaks (loka-mgcff.23): a free service `for 0 pennies`, or its price then out of reach; one that costs one `for 1 pennies`.
+test('a service that is free asks no price, and one of a money is not said as many', async () => {
+  const free = await page('services', { ...WHOLE.services, price: 0 });
+  assert.match(free.says(), /in the same room\. It is an order/);
+  assert.ok((await reached(free)).has('price'));
+  // its price of none is its pattern's: Price in ＋ Add to it has no sentence to open
+  const mine = ref('service', 'my_service');
+  const play = { here: () => 'hall', game: { text: () => undefined } };
+  give({
+    ...play,
+    canon: () => ({ services: { [mine]: { ...WHOLE.services, price: 0 } } }),
+  } as never);
+  const like = await page('services', { extends: 'free' }, HOMES[mine]!);
+  await like.press('＋ Add to it');
+  await like.press('Price');
+  assert.ok(folds.has(`${like.file} rest`), 'Price opens a sentence that is not there');
+  give({ ...play, canon: () => ({}) } as never);
+  const one = (await page('services', { ...WHOLE.services, price: 1 })).says();
+  assert.match(one, /in the same room\. The price is 1, in coin\. It is an order/);
+});
+
+// Breaks (loka-mgcff.23): a fact by its key, or no way from its name to what sets and reads it.
+test('a topic and a service call a fact what it means, a way to it', async () => {
+  const facts = ['heard', 'paid'].map((key) => ({ key, ref: ref('fact', key), meaning: `The ${key} one. More.` })); // prettier-ignore
+  const read = async (kind: Kind) => {
+    const p = await page(kind, WHOLE[kind]);
+    (known.story as any).facts = facts; // the page read the story again
+    return p;
+  };
+  const topic = await read('topics');
+  assert.match(topic.says(), /The player knows it once this is yes: The heard one\./);
+  await topic.press('The heard one');
+  const service = await read('services');
+  assert.match(service.says(), /After that this is yes: The paid one\. They cannot/);
+  await service.press('The paid one');
+  assert.deepEqual(went, [`facts:${ref('fact', 'heard')}`, `facts:${ref('fact', 'paid')}`]);
 });
 
 // Breaks: a door that does not say which rooms it is between, one said twice for its two ways, or a lid with no word of its item;
@@ -460,6 +499,7 @@ async function rules(p: Page) {
 // Breaks: a behaviour with no rule yet that says nothing, or a first rule written before it is whole, which the compiler refuses.
 test('a behaviour with no rule says so, and takes one', async () => {
   const p = await page('behaviours', { reactions: {} });
+  assert.match(p.says(), /^behaviour \| /); // Break: the one page with no word of what kind of thing it is
   assert.match(p.says(), /It has no rule yet, so it does nothing\./);
   await rules(p);
   await p.press('Add…');

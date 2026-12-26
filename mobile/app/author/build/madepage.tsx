@@ -26,6 +26,7 @@ import { short } from './held.ts';
 import { names } from './sentencepick.tsx';
 import { keyOf, sentence } from './saidline.tsx';
 import { WORDS as SAID } from './sentence.tsx';
+import { meant } from './things.ts'; // a cycle: read at render time only
 import { openTray } from './tray.ts';
 import { wholeOf } from './whole.ts';
 
@@ -188,7 +189,7 @@ export const naming = (m: Made) =>
       ? (told(m.f.at, v) ?? '…')
       : kind === 'condition'
         ? inWords(v)
-        : nameOf(kind, v),
+        : (kind === 'fact' && meant(String(v))) || nameOf(kind, v),
   ));
 export type Value = (text: string, ...path: Step[]) => Piece;
 /** A value the file itself writes is a press; its parent's is read. */

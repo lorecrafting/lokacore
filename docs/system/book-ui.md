@@ -1380,7 +1380,7 @@ Every edit here runs, refuses and answers a pending Delete question as *Edits on
   old words), else the one name whose file words they are; two things drawn in the same words get
   none. A room's own title never takes one, both unwritten included.
 - **A person reads as who they are** (`itempage.tsx`, `personsaid.ts`; loka-mgcff.3), as an item does: where they start, then a sentence for each
-  part: `They have 1 conversation, 2 things to sell and 3 services.` `Their day: The Mill from 6:00 and The Loft or The Hall from 20:00.` `They have 5 hit points and can fight: they hit 60% of the time and
+  part: `They have 1 conversation, 2 things to sell and 3 services.` `They have the behaviour walks out.` (each their file lists; its name opens its page, but one two areas each have) `Their day: The Mill from 6:00 and The Loft or The Hall from 20:00.` `They have 5 hit points and can fight: they hit 60% of the time and
   do 1 to 2 damage.` `They are hostile when …`, `They attack when they walk in.`, `They arrest the player and take them to The Cell.` An hour that depends names each room it may send them to, the usual one first.
   A condition is said when it is one line, counted when it is one plain list (`2 things are true`, `one of 3 things is true`), else `a longer condition holds`: a group in a group and a `not` over one have no true count.
   One who can never be fought says so (`They have 20 hit points and cannot be attacked.`), as does one with an attack and no hit points. What other files hold (a shop's
@@ -1391,7 +1391,7 @@ Every edit here runs, refuses and answers a pending Delete question as *Edits on
   immunities and drops, an Add for each they lack, and `Simulate fights`; in a world with no combat it says to set that up first.
   `Attitude: can be hostile or friendly` is a part of its own. A hostile person with an attack is given `Words as they attack`, unwritten, in the
   same write, as the compile asks for it; unwritten, it goes with either. `Add case` stands a case to fill in before the last. `Shop` heads each ware `<item>: the player pays 4, gets 1`, and ends with
-  what restocks it. `Services` is a line for each, `<name>, for 3 pennies` (`for goods` when free), opening its fields. An open
+  what restocks it. `Services` is a line for each, `<name>, for 3 pennies` (`for goods` when free, `<name>: the price is 1, in pennies`), opening its fields. An open
   part's required numbers stand side by side. *Why not* adds, for one where their schedule sent them, `by their schedule from 6:00`.
 - **An item reads as what it is** (`itempage.tsx`, `itemsaid.ts`, the shared parts in `quiet.tsx`; loka-mgcff.2). Its page is its description,
   then a sentence for each thing it is (`Eating it restores 5 MV.` `It weighs 200 g.`) and where it starts. While it is being edited two folds follow, shut until pressed:
@@ -1587,8 +1587,8 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   does: a spawn fills up to its number by day and by night and none leaves at dawn; one with both at 0 comes only by a rule; a free transport names no money; a building's statuses are the one it has
   when raised or mended and the one mending cures. A bleed is a path, `It begins`, `When a hit starts it again`, `While it lasts`, `It ends`, and a sentence says whose hit gives it, each name a way there.
 - **A service's, a door's or lid's and a topic's own page** (`servicepage.tsx`, `servicesaid.ts`; loka-mgcff.23). A service's words as it is used, then in sentences whose values open their fields under them:
-  who sells it, in the same room, and for how much; what the player gets, or the step it takes; what they hand over, where that is kept, and what they get for it, at once or after a time; and the fact that says they
-  have it, until which is no again they cannot have it twice. A door says the rooms it stands between, a lid the item it is on, or a line says it is on neither yet; then how it starts, what locks it (with no
+  who sells it, in the same room, and for how much (a price of none is not said; a price of one has a sentence of its own, as a money is named for many of it); what the player gets, or the step it takes; what they hand over, where that is kept, and what they get for it, at once or after a time; and the fact that says they
+  have it, until which is no again they cannot have it twice. That fact, and a topic's, is said by what it means, as the Facts page has it, and leads there. A door says the rooms it stands between, a lid the item it is on, or a line says it is on neither yet; then how it starts, what locks it (with no
   key, nothing does), what the player must meet to open it, and what they call it. A topic says the fact the player knows it by. Each name is a way to its page. A person's services, a way's door, an item's lid and Project lead here.
 - **A behaviour's own page** (`behaviourpage.tsx`; loka-mgcff.23). How many rules it has, each then under its own name as a rule's page has one: when it happens, only if, what it does, each its own pencil, and how often. A
   value the holder fills reads `the holder` or `the given <name>`; what each holder is asked for is one sentence. `Edit its rules` adds, names and removes them: a new one says what it still needs, and nothing is written until it is whole. `Who has it` lists each person and item that has it, a way there.
