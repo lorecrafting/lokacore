@@ -6,6 +6,8 @@ import '../book/__tests__/combat-book.test.ts'; // registers the .tsx loader
 
 const { ownCaption } = await import('./build/captions.ts');
 const { RULE } = await import('./build/order.ts');
+const { shapeOf } = await import('../../../kernel/ts/play/generic.ts');
+const { unmarked } = await import('./build/lengths.ts');
 const root = new URL('../../../', import.meta.url);
 const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'));
 const defs = read('schemas/source/defs.schema.json').$defs;
@@ -94,4 +96,70 @@ test('a kind is picked by a plain name', async () => {
     tagName(at('facts'), ['facts', 'lit', 'value_type'], kind('type', 'bool')),
     'Yes or no',
   );
+});
+
+/** A word no author wrote: the engine's or the schema's own. `HP` and `MA` are the Book's. */
+const RAW =
+  /[_`{}[\]]|\(game seconds|\b([Cc]lock units?|escrow|entity|Key|integer|boolean|null|object|hp|mv|ma|str|dex|cha)\b/;
+
+// Breaks: a caption that says the schema's word, its braces or the clock's unit (F42), under a field's name or an inner one in a sentence's box.
+test('no caption holds a raw word', () => {
+  const said = KINDS.flatMap((kind) =>
+    fields(defs[`source.${kind}`])
+      .map((p) => ownCaption(kind, p, undefined))
+      .filter((c) => c !== undefined && RAW.test(unmarked(c) as string)),
+  );
+  // the author types these, so they are named
+  assert.deepEqual(
+    [...new Set(said)].filter((c) => !/^Key( of |$)/.test(c!)),
+    [],
+  );
+});
+
+/** Every union under `node` a form draws a picker for, by path; a condition is a sentence's. */
+function unions(
+  node: Node,
+  path: (string | number)[] = [],
+  seen?: any,
+): [(string | number)[], Node[]][] {
+  if (path.length > 9 || WHOLE.includes(node?.$ref?.split('/').at(-1))) return [];
+  const [s, next = seen] = shapeOf(node, undefined, defs, seen ?? []) as [Node, any?];
+  const at = (k: string | number, v: Node) => unions(v, [...path, k], next);
+  if (s.as === 'union')
+    return [[path, s.branches], ...s.branches.flatMap((b: Node) => unions(b, path, next))];
+  if (s.as === 'array') return at(0, s.items);
+  if (s.as !== 'object') return [];
+  return [
+    ...Object.entries(s.props as Node).flatMap(([k, v]) => at(k, v)),
+    ...(s.extra ? at('k', s.extra) : []),
+  ];
+}
+// Breaks: a picker offering the schema's own names: `Key / behaviour`, `source / supply`, `none / entity` (F42).
+test('every kind an author picks has a plain name', async () => {
+  const { branchNames } = await import('./build/rules.tsx');
+  const raw = KINDS.flatMap((kind) =>
+    unions(defs[`source.${kind}`])
+      .filter(([p]) => !['on', ...(SAID[kind] ?? [])].some((k) => p.includes(k)))
+      .flatMap(([p, own]) =>
+        branchNames({ kind, defs } as unknown as Parameters<typeof branchNames>[0], p, own)
+          .filter((n) => !/^[A-Z][a-z ]/.test(n) || RAW.test(n))
+          .map((n) => `${kind} ${p.join('.')}: ${n}`),
+      ),
+  );
+  assert.deepEqual([...new Set(raw)], []);
+});
+
+// Breaks: a note written for whoever reads the schema (its fields, its JSON) shown under a field in Build; or every note gone.
+test("a field's note is shown only in an author's words", async () => {
+  const { about } = await import('./build/formwrite.ts');
+  const note = (description: string) => about({ notes: true } as Parameters<typeof about>[0], { description }); // prettier-ignore
+  assert.equal(note('Holds while the room is dark.'), 'Holds while the room is dark.');
+  for (const said of [
+    'An array of {when, text}.',
+    'Reads `world.time`.',
+    'Taken into escrow at admission.',
+    'How long, in game time units.',
+    'The authored key.',
+  ])
+    assert.equal(note(said), undefined);
 });

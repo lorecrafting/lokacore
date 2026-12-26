@@ -426,7 +426,7 @@ test('a part stands while it is written or still to be filled, whatever compiles
   p = await page({ slot: 'head', weapon: undefined, affects: [{}] });
   await p.press('Equipment: head');
   assert.ok(p.said().includes('… …') && !p.said().includes('NaN'), p.said());
-  const removes = () => p.labels().filter((l) => l === 'Remove').length;
+  const removes = () => p.labels().filter((l) => l.startsWith('Remove ')).length;
   const before = removes();
   await p.press('＋ Add identified if');
   assert.equal(removes(), before + 1, 'its own');

@@ -104,25 +104,22 @@ test('a page of sentences draws no schema description, nor the form one that onl
 });
 
 // Break: a nested Add… menu (an object field's absent fields) shows bare names, or a field's own words
-// beside its `$ref` (resource's, a DefinitionRef) give way to the definition's.
+// beside its `$ref` (topic's, a DefinitionRef) give way to the definition's.
 test("an Add… option shows its field's description", async () => {
-  const s = await opened('items/bun.json', { edible: { label: 'l', narration: 'n' } });
-  await s.press('fold items/bun.json:["edible"]');
-  await s.press('add items/bun.json:["edible","+"]');
-  const resource = at(s, 'add resource items/bun.json:["edible","+"]');
-  assert.equal(
-    words(resource),
-    `Pool it restores${defs.ItemEdible.properties.resource.description}`,
-  );
+  const s = await opened('items/bun.json', { readable: { label: 'l', text: 't' } });
+  await s.press('fold items/bun.json:["readable"]');
+  await s.press('add items/bun.json:["readable","+"]');
+  const topic = at(s, 'add topic items/bun.json:["readable","+"]');
+  assert.equal(words(topic), `Topic it teaches${defs.ItemReadable.properties.topic.description}`);
 });
 
-// Break (:70): a list item hides its description; the harp's one keyword is a bare `{$ref: Alias}`, so the
+// Break (:70): a list item hides its description; the harp's one entry is a bare `{$ref: AmbientSet}`, so the
 // words are the definition's.
 test('a list item shows its description', async () => {
-  const s = await opened('items/harp.json', { keywords: ['harp'] });
-  await s.press('fold items/harp.json:["keywords"]');
-  const item = s.shown().find((x) => x.key === 'items/harp.json:["keywords",0]');
-  assert.ok(nodes(item).some((x) => words(x) === defs.Alias.description));
+  const s = await opened('items/harp.json', { ambient: [{}] });
+  await s.press('fold items/harp.json:["ambient"]');
+  const item = s.shown().find((x) => x.key === 'items/harp.json:["ambient",0]');
+  assert.ok(nodes(item).some((x) => words(x) === defs.AmbientSet.description));
 });
 
 // Break: a root Add… Fields or Mechanics option loses the sheet's sides (space.md) and runs to the edge (each
@@ -190,7 +187,7 @@ test('an abstract definition draws its fields, none required, and Add… offers 
     container: true,
   });
   for (const f of ['location', 'container'])
-    assert.ok(keys(s).includes(`remove items/hazel.json:["${f}"]`), f);
+    assert.ok(keys(s).includes(`fold items/hazel.json:["${f}"]`), f); // its row
   const t = await opened('items/rowan.json', { abstract: true, container: true });
   await t.press('add items/rowan.json:["+"]');
   const k = keys(t);
@@ -255,6 +252,7 @@ test('a Mechanics turn-on closes Add…', async () => {
 // keyboard (no select-all) writes `~Wren`.
 test('a word field holding a lone ~ is empty, its placeholder naming it unwritten', async () => {
   const s = await opened('items/wren.json', { name: { prose: '~' } });
+  await s.press('fold items/wren.json:["name"]');
   const f = s.shown().find((x) => x.props?.accessibilityLabel === 'Name' && x.props.onBlur);
   assert.deepEqual([f?.props.defaultValue, f?.props.placeholder], ['', 'Unwritten: Name']);
 });
@@ -285,6 +283,7 @@ test('a condition picked at the root of a rule turns on the module it needs, in 
   ),
     await settle());
   const s = await opened('barriers/gate.json', { opens_when: { op: 'all', of: [] } });
+  await s.press('fold barriers/gate.json:["opens_when"]');
   await s.press('say '); // Add condition: its picker
   posts.length = 0;
   await s.press('branch light_off');

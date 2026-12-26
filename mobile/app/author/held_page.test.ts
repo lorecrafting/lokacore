@@ -103,7 +103,6 @@ test('bands begun beside each other are each written whole', async () => {
     { at_percent: 80, key: 'high', tone: 'normal' },
     { at_percent: 0, key: 'low', tone: 'danger' },
   ]);
-  await go('Words for how full it is');
   await go('Add band');
   assert.equal(await live('Add band'), 0);
   assert.match(await seen(), /Finish or remove the new band first\./);
@@ -140,6 +139,7 @@ test('what is held in a step an Undo took away is said with its words, and writt
 // Breaks: what was begun in a file deleted meanwhile is dropped unsaid, or written into the file made in its place.
 test('what is held in a file deleted meanwhile is said when another file has its name', async () => {
   page.at = 'def:items/item_1.json';
+  await go('fold items/item_1.json:["mass_grams"]');
   await type('items/item_1.json:["mass_grams"]', '5');
   await go('add items/item_1.json:["+"]');
   await go('mechanic edible items/item_1.json:["+"]');

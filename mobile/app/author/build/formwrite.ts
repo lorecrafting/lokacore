@@ -233,9 +233,7 @@ export const fieldName = (at: Pick<At, 'entry' | 'kind'>, path: Step[]) => {
   const last = String(own.at(-1));
   const rule = at.kind === 'reactions' && own.length === 1 ? RULE[last] : undefined;
   return own.length
-    ? unmarked(
-        known.caption(at.kind, own) ?? HEADED[last] ?? rule ?? caption(own).replace(/_/g, ' '),
-      )
+    ? unmarked(known.caption(at.kind, own) ?? HEADED[last] ?? rule ?? caption(own))
     : undefined;
 };
 /** One `/change` of `o` to the file, unless the gate refuses it: then the refusal shows, nothing sent.
@@ -311,9 +309,12 @@ export type Block = (
   removable: boolean,
 ) => ReactNode;
 const SAME = /^The words for its ((display )?name|title|(short )?description)\.$/; // says no more than the field's name
-/** A field's schema description, when it adds to its name: beside its `$ref`, else on the definition it names (an Alias item). */
+/** Written for whoever reads the schema: its marks, its keys, what the engine does. */
+const TECHNICAL =
+  /[`{}[\]_@§]|\d to \d+ of|\b(keys?|cartridge|entity|authored|policy|time units?|clock units?|canonical|conserved|artifact|escrow|integer|schema|alias|null|iff|target|definition|instance|actor|engine|mv|id)\b|\w\.[a-z]/i;
+/** A field's schema description, when it adds to its name in an author's words: beside its `$ref`, else its definition's. */
 export function about(at: At, node: Obj | undefined) {
   if (!at.notes) return undefined;
   const d = node?.description ?? resolve(node, at.defs, at.seen)?.[0].description;
-  return typeof d === 'string' && !SAME.test(d) ? d : undefined;
+  return typeof d === 'string' && !SAME.test(d) && !TECHNICAL.test(d) ? d : undefined;
 }
