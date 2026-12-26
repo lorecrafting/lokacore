@@ -118,6 +118,8 @@ test('what brings an end, and what it is', () => {
   assert.equal(read([lateSaid({ at: 9 }, v, dur)]), 'Time runs out at a set time.');
   assert.equal(read([calledSaid({ name: 'Done!' }, v, named)]), 'The journal calls it “Done!”');
   assert.equal(read(isSaid({ repeatable: true }, v)), 'It can be taken again and again.');
+  assert.equal(read(isSaid({}, v)), 'It can be taken once.');
+  assert.equal(read(isSaid({}, v, undefined, true)), '', 'its parent may say more');
 });
 
 // Breaks: a name in a sentence leading nowhere, or to another's page; a value that is no thing's name leading somewhere.

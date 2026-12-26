@@ -15,7 +15,7 @@ import { note } from './note.tsx';
 import { given, said } from './given.ts';
 import { known } from './known.ts';
 import { offeredBy } from './questways.ts'; // a cycle: read at render time only
-import { oneName } from './refs.ts';
+import { bare, oneName } from './refs.ts';
 import { ed, keptOpen, row, run } from './roomedit.tsx';
 import { act, rare } from './sheet.tsx';
 import { names } from './sentencepick.tsx';
@@ -107,7 +107,8 @@ export function brings(ref: string) {
   const c = given?.canon() as Record<string, Record<string, Obj>> | undefined;
   const d = c?.populations?.[ref] ?? c?.replenish?.[ref];
   const of = [(d?.items as Obj[] | undefined)?.[0], d?.npc as Obj | undefined].find(Boolean);
-  return of ? names(String(of.kind), String(of.key)) : undefined;
+  const name = of && names(String(of.kind), String(of.key));
+  return name && bare(name); // where it comes in is its own place, said beside it
 }
 /** What of `kinds` lives with `at`, a line each. */
 export const otherRows = (at: string, kinds: string[]): Row[] =>

@@ -32,9 +32,11 @@ export const calledSaid = (q: Obj, v: Value, named: Named): Piece[] => [
   v(named('text', q.name), 'name'),
   close(named('text', q.name)),
 ];
-/** Whether it can be taken again; `parent`: the quest it extends. */
-export const isSaid = (q: Obj, v: Value, parent?: string): Piece[][] => [
-  ...(q.repeatable ? [['It can be taken ', v('again and again', 'repeatable'), '.']] : []),
+/** Whether it can be taken again, unless what it extends is not read yet (`unread`); `parent`: the quest it extends. */
+export const isSaid = (q: Obj, v: Value, parent?: string, unread = false): Piece[][] => [
+  ...(unread && q.repeatable === undefined
+    ? []
+    : [['It can be taken ', v(q.repeatable ? 'again and again' : 'once', 'repeatable'), '.']]),
   ...(parent ? [[`What has no pencil is written in ${parent}.`]] : []),
 ];
 

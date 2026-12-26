@@ -182,7 +182,7 @@ function lastStops(q: Quest): quiet.Stop[] {
 export function questStops(q: Quest): ReactNode[] {
   const starts = wayRows(pathOf(q.ref)?.starts ?? []);
   const nameless = told(q.f.at, q.f.doc.name) === '~';
-  const is = isSaid(q.whole, value(q), q.parent);
+  const is = isSaid(q.whole, value(q), q.parent, q.unread);
   const also = nameless ? [] : [calledSaid(q.whole, value(q), named(q.f))];
   return [
     nameless && <View key="name">{deep(q.f, ['name'])}</View>, // nothing to read yet: write it
