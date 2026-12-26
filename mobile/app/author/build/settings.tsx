@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import type { Shape } from '../../../../kernel/ts/play/generic.ts';
 import { shapeOf } from '../../../../kernel/ts/play/generic.ts';
 import { space } from '../../book/tokens.ts';
+import { foes } from './fits.ts';
 import { field } from './form.tsx'; // a cycle: read at render time only
 import { aim, id, opened, toggle, unaim, type At, type Obj, type Ops } from './formwrite.ts';
 import { load } from './generic.tsx'; // a cycle: read at render time only
@@ -100,6 +101,8 @@ function adding(at: At, path: string[], s: Fields, doc: Obj) {
       const wait = path.length ? waits(k, doc) : undefined;
       if (wait === 'combat')
         return greyed(name, NEEDS_FIGHTS, `add ${k}`, () => (start('combat')(), begin('fights')));
+      if (k === 'death_credit' && !foes().length)
+        return greyed(name, 'needs a person with Attack first', `add ${k}`);
       if (wait) return greyed(name, `needs ${SETTINGS[wait]} first`, `add ${k}`);
       if (!whole) return addOne({ ...at, seed: (f) => STARTS[f] ?? at.seed?.(f) }, s, k, name, start(k), path); // prettier-ignore
       return act(`＋ ${name}`, () => (start(k)(), begin(whole)), undefined, `add ${k}`);

@@ -56,14 +56,15 @@ const opOf = (path: Step[], doc: unknown) => {
 /** Whether the field at `path` names what refills a light. */
 const refills = (path: Step[]) => path.slice(-2).join('.') === 'fuel.supply';
 type People = Record<string, { attack?: unknown; room?: unknown }>;
+const people = () => (given?.canon?.() as { npcs?: People } | undefined)?.npcs ?? {};
+/** The people who can be fought. */
+export const foes = () => Object.keys(people()).filter((k) => people()[k]!.attack);
 /** Who a kill's row may name, and where: a person who can be fought, in the room they are written in. */
 function killed(kind: string, keys: string[], row: Obj) {
-  const people = (given?.canon?.() as { npcs?: People } | undefined)?.npcs ?? {};
-  const foes = Object.keys(people).filter((k) => people[k]!.attack);
-  const homes = (all: string[]) => all.map((k) => refKey(people[k]!.room));
+  const homes = (all: string[]) => all.map((k) => refKey(people()[k]!.room));
   if (kind === 'room')
-    return keys.filter((k) => homes(row.npc ? [String(row.npc)] : foes).includes(k));
-  return keys.filter((k) => foes.includes(k) && (!row.room || homes([k])[0] === row.room));
+    return keys.filter((k) => homes(row.npc ? [String(row.npc)] : foes()).includes(k));
+  return keys.filter((k) => foes().includes(k) && (!row.room || homes([k])[0] === row.room));
 }
 /** The person whose file `file` is. */
 const holder = (file: string) => file.slice(file.lastIndexOf('/') + 1, -'.json'.length);
