@@ -1,3 +1,4 @@
+// size: allow 540, its cases share one app module run with its native parts replaced
 // Execute the app shell with native APIs replaced by controlled Node equivalents.
 // This checks the real App -> localSession -> SQLite path, without rendering a phone UI.
 import assert from 'node:assert/strict';
@@ -14,6 +15,7 @@ import { checkpoint, elapsedHost } from '../authority/local-story/__tests__/elap
 import { localSession, openGame } from '../authority/local-story/session.ts';
 import type { Db } from '../authority/local-story/store.ts';
 import { LABEL } from './book/labels.ts';
+import { locked } from './book/words.ts';
 import { hidePulses, tickPulse } from './clock-tick.ts';
 import { webDb } from './sqlite-web.ts';
 
@@ -118,6 +120,7 @@ test('the app opens and replaces only its showcase save, preserving Lantern, sam
     './book/model.ts': { hint: () => ({}) },
     './book/reading.ts': { readingSize: () => ({}), effectStores: () => ({}) },
     './book/labels.ts': { LABEL },
+    './book/words.ts': { locked },
     './SaveError': {},
     './author/panel.tsx': panel,
   };
@@ -308,6 +311,7 @@ function appHost() {
     './book/model.ts': { hint: () => ({}) },
     './book/reading.ts': { readingSize: () => ({}), effectStores: () => ({}) },
     './book/labels.ts': { LABEL },
+    './book/words.ts': { locked },
     './SaveError': {},
     './author/panel.tsx': panel,
   };
@@ -495,4 +499,39 @@ test('old App wakeups cannot mutate the same remounted Game or a replacement sav
   } finally {
     h.close();
   }
+});
+
+// Breaks: Build gone from over a save that did not open, whose files are mended there; or over one another tab has open, where
+// it would write over that tab's words (loka-mgcff.20).
+test('Build stands over a save that does not open, but not over one open in another tab', () => {
+  const js = ts.transpileModule(readFileSync(new URL('App.tsx', import.meta.url), 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+  }).outputText;
+  const drawn = (failed: { kind: string; message: string }) => {
+    const exports: any = {};
+    const session = { game: () => undefined, failed: () => failed };
+    const modules: Record<string, unknown> = {
+      react: { useState: (v: any) => [typeof v === 'function' ? v() : v], useRef: (current: any) => ({ current }), useEffect() {} }, // prettier-ignore
+      'react/jsx-runtime': { jsx: (type: unknown) => type },
+      'react-native': { Platform: { OS: 'ios' } },
+      'expo-font': { useFonts: () => [true] },
+      '../authority/local-story/session': { localSession: () => session, INSTALLED: {} },
+      './book/model.ts': { hint: () => ({}) },
+      './book/reading.ts': { readingSize: () => ({}), effectStores: () => ({}) },
+      './book/words.ts': { locked },
+      './SaveError': { SaveError: 'the error alone' },
+      './author/panel.tsx': { ...panel, Building: 'Build over it' },
+    };
+    runInNewContext(js, {
+      exports,
+      globalThis: {},
+      process: { env: {} },
+      __DEV__: true,
+      require: (name: string) => modules[name] ?? {},
+    });
+    return exports.default();
+  };
+  const held = 'Access Handles cannot be created'; // Chrome's words for a file another tab holds
+  assert.equal(drawn({ kind: 'cartridge_error', message: 'No room.' }), 'Build over it');
+  assert.equal(drawn({ kind: 'corrupt', message: held }), 'the error alone');
 });

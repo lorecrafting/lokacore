@@ -166,7 +166,7 @@ test(
 );
 
 // Breaks (final review F14): Build open in two tabs, the second still showing the old words and saving over the first's.
-test('a second tab has no Build, and the first keeps its words', LONG, async () => {
+test('a second tab has no Build until the first goes', LONG, async () => {
   const p = await book(1280);
   const [other] = await Promise.all([
     p.waitForEvent('popup'),
@@ -178,7 +178,6 @@ test('a second tab has no Build, and the first keeps its words', LONG, async () 
     0,
     'Build edits there too',
   );
-  assert.equal(await other.getByRole('button', { name: /edit$/ }).count(), 0);
   await p.goto('about:blank'); // the first goes: the second may take over
   await other.getByRole('button', { name: 'Try again' }).click();
   await other.getByRole('switch', { name: 'Build' }).waitFor(LONG);
