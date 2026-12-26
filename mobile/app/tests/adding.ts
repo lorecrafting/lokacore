@@ -19,7 +19,8 @@ export type Tried = {
 };
 const FOLD = /^(＋ Add to it|＋ Add something|Everything else|More…|Add…|Exits|Edit .*)$/;
 const ADD = /^(＋|Add |New |No exit north|\W*Turn on)/;
-const NOT = /^(Cancel|Close|Back|Not now|Done|Delete|Remove|Move|Open|Copy)/;
+// New world writes nothing in this world, but opens another: the one `blank` starts from
+const NOT = /^(Cancel|Close|Back|Not now|Done|Delete|Remove|Move|Open|Copy|New world$)/;
 /** What a field that asks is given, by the words beside it; else the first number that is not nothing. */
 const TYPED: [RegExp, string][] = [
   [/^From/, '0'],
