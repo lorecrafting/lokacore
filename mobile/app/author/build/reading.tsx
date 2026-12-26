@@ -12,7 +12,7 @@ import {
   type Paired,
   type Report as Stepped,
 } from '../../../../kernel/ts/play/step.ts';
-import { space, type } from '../../book/tokens.ts';
+import { buildType, space } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
 import { clockWords, type shown } from '../shown.ts';
 import { ink } from './build.ts';
@@ -81,7 +81,9 @@ export const draw = (rows: (Line | ReactNode)[]) =>
       >
         <Text
           style={
-            r.head ? { ...type.label, color: ink('dim') } : { ...inRow, color: ink(r.tone ?? 'fg') }
+            r.head
+              ? { ...buildType.heading, color: ink('dim') }
+              : { ...inRow, color: ink(r.tone ?? 'fg') }
           }
         >
           {r.text}

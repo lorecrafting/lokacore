@@ -2,13 +2,14 @@
 // kinds, the frame with its one way back, and the scrolled body. Build.tsx owns the stack.
 import { cloneElement, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { motion, size, space, type } from '../../book/tokens.ts';
-import { ink, isPage, PLACES, ROW, type Builder, sheets } from './build.ts';
+import { buildType, motion, size, space } from '../../book/tokens.ts';
+import { ink, isPage, PLACES, ROW, TOOLS, type Builder, sheets } from './build.ts';
 import { act, greyed, main, pressing, rare, tabbed } from './act.tsx';
 import { openSource } from './source.ts';
 import { CONTROL, INSET, PANE } from './pane.tsx';
 import { GROWS } from './arrive.ts';
 
+const LATE = 500; // ms
 const WORDS = { back: (to: string) => `Back to ${to}`, shut: 'Close', loading: 'Loading…' };
 export { act, greyed, main, pressing, rare, tabbed };
 export { CONTROL }; // pane.tsx's: a control's touch target
@@ -37,15 +38,15 @@ export function Foot({ file }: { file: string }) {
   const [note, say] = useState('');
   return (
     <View style={{ padding: space.md }} /* mutate-skip: layout */>
-      {/* a path keeps its case: type.small, not act's small caps (catalogue, the sheet foot's path) */}
+      {/* a path keeps its case: buildType.note, not act's small caps (catalogue, the sheet foot's path) */}
       <Pressable
         accessibilityRole="button"
         onPress={() => (say(''), void openSource({ file }).then(say))}
         style={CONTROL}
       >
-        <Text style={{ ...type.small, color: ink('dim') }}>{file}</Text>
+        <Text style={{ ...buildType.note, color: ink('dim') }}>{file}</Text>
       </Pressable>
-      <Text aria-live="polite" style={{ ...type.small, color: ink('warning') }}>
+      <Text aria-live="polite" style={{ ...buildType.note, color: ink('warning') }}>
         {note}
       </Text>
     </View>
@@ -73,7 +74,7 @@ export function Sheet({ id, y, scrolled }: Shown) {
       {head && <View style={[INSET, { backgroundColor: paper(id) }]}>{head}</View>}
       <ScrollView
         ref={scroller}
-        style={{ flex: 1, backgroundColor: paper(id) }}
+        style={{ flex: 1, backgroundColor: paper(id), ...CLEAR }}
         contentContainerStyle={s?.bleeds ? FILL : INSET}
         onContentSizeChange={restore}
         onLayout={restore}
@@ -100,6 +101,11 @@ const all = (n: ReactNode) => [n].flat(9) as (ReactElement | undefined)[];
 const less = (n: ReactNode, head: ReactNode): ReactNode =>
   Array.isArray(n) ? n.map((x) => less(x, head)) : head && n === head ? null : n;
 const FILL = { flexGrow: 1 }; // mutate-skip: layout
+// what takes the focus stops short of what stays over the page: a rule's title, Project's foot
+const CLEAR = {
+  scrollPaddingTop: size.touch * 1.5,
+  scrollPaddingBottom: size.touch * 1.5,
+} as object;
 /** Whether a page's file is still being read: a part of it is undefined yet, and no other stands. */
 const waits = (n: ReactNode) => all(n).includes(undefined) && !all(n).some(Boolean);
 /** A page's body, or under its head that it loads. */
@@ -115,7 +121,16 @@ const page = (body: ReactNode) => (
       : body}
   </View>
 );
-const WAITS = { ...type.small, color: ink('dim'), textAlign: 'center' } as const;
+/** Said only of a wait long enough to see (half a second): a page read sooner flashes no word. */
+const WAITS = [
+  { ...buildType.note, color: ink('dim'), textAlign: 'center' as const },
+  StyleSheet.create({
+    late: {
+      animationKeyframes: [{ from: { opacity: 0 }, to: { opacity: 0 } }],
+      animationDuration: `${LATE}ms`,
+    } as object,
+  }).late,
+];
 
 type Framed = {
   id: string; // the sheet it shows
@@ -152,7 +167,8 @@ const arrive = (title: unknown) => (title as HTMLElement | null)?.focus?.({ prev
 function titling(id: string, title: string, beside: boolean) {
   const place = PLACES.includes(id);
   const [s, arg] = parts(id);
-  const plain = TABS[id] === title || !!s?.heads?.(arg);
+  const heads = !!s?.heads?.(arg);
+  const plain = heads || (beside && TOOLS.includes(id)) || TABS[id] === title;
   const controls = s?.controls?.();
   return (
     <View
@@ -160,6 +176,7 @@ function titling(id: string, title: string, beside: boolean) {
         ...HEAD,
         ...(place && !plain && { minHeight: ROW }),
         ...(isPage(id) && { justifyContent: 'center' }),
+        ...(heads && { paddingBottom: 0 }), // its own title stands where another page's does
       }}
     >
       <Text
@@ -172,7 +189,7 @@ function titling(id: string, title: string, beside: boolean) {
             ? UNSEEN
             : isPage(id)
               ? TITLE
-              : { ...type.sectionTitle, color: ink('fg'), flexShrink: controls ? 0 : 1 }
+              : { ...buildType.paneTitle, color: ink('fg'), flexShrink: controls ? 0 : 1 }
         }
       >
         {title}
@@ -221,7 +238,7 @@ const BESIDE = { flex: 1, minWidth: PANE, borderLeftWidth: size.rule } as const;
 export const TABS: Record<string, string> = {};
 // as the Book's own; no ring: it takes the focus to be read out, and does nothing pressed
 const TITLE = {
-  ...type.pageTitle,
+  ...buildType.title,
   ...{ color: ink('fg'), textAlign: 'center', flexShrink: 1 },
   outlineStyle: 'none',
 } as object;

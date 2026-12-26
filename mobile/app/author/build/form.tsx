@@ -6,7 +6,7 @@ import { Text, TextInput, View } from 'react-native';
 import { addCase } from '../../../../kernel/ts/play/blocks.ts';
 import { entered as typedIn, plain } from '../../../../kernel/ts/play/card.ts';
 import { least, moved, shapeOf, type Shape } from '../../../../kernel/ts/play/generic.ts';
-import { size, space, type } from '../../book/tokens.ts';
+import { buildType, size, space, type } from '../../book/tokens.ts';
 import { ink, inRow, ROW } from './build.ts';
 import { aiming, saidWords, spoken, oneLined } from './fieldstyle.ts';
 import { reveals } from './reveal.ts';
@@ -61,7 +61,7 @@ export const WORDS = {
   required: '(required)',
   saved: 'Saved',
 };
-export const LABEL = { ...type.label, color: ink('dim') }; // a field's visible caption
+export const LABEL = { ...buildType.heading, color: ink('dim') }; // a field's visible caption
 // a block's name, nearer its value than the field above; read at render: a cycle that loads this file first has no `row` yet
 const nameRow = () => ({ ...row, paddingHorizontal: 0, marginTop: space.lg }); // mutate-skip: layout
 export const INPUT = {
@@ -265,7 +265,7 @@ function array(at: At, path: Step[], items: Obj, value: unknown, keyed?: true) {
 const picks = (at: At, path: Step[], options: unknown[], value: unknown) => {
   const pick = (o: unknown) => act(choice(at.kind, o, path.at(-1)), () => set(at, path, o), undefined, String(o), o === value); // prettier-ignore
   const all = options.filter((o) => o === value || offered(at.kind, o));
-  return <View key={`picks ${id(at, path)}`} style={row}>{all.map(pick)}</View>; // prettier-ignore
+  return <View key={`picks ${id(at, path)}`} style={{ ...row, paddingHorizontal: 0 }}>{all.map(pick)}</View>; // prettier-ignore
 };
 
 /** Where typed words are written: a text key's in text.json, under the key; anything else at its own path. */

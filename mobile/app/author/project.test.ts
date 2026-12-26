@@ -1,6 +1,5 @@
 // The Project page (author/build/contents.tsx, search.tsx, things.ts, loka-mgcff.10): every kind of thing with its
-// count, opening to names, one search over names, words and commands, and what was opened last. How rows are ranked and which lines
-// hold words: kernel/ts/test/palette.test.ts.
+// count, opening to names, one search over all, and what was opened last. Its ranks: kernel/ts/test/palette.test.ts.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
@@ -69,6 +68,7 @@ const world = (more: object = {}, over: object = {}) => ({
 const source = (doc: object): [number, unknown] => [200, { bytes: JSON.stringify(doc), sha256: 'x', kind: 'resources' }]; // prettier-ignore
 let pools = source({ resources: { coin: {}, silver: {} } });
 type Route = (sent?: any) => [number, unknown] | Promise<[number, unknown]>;
+const FOOT = ['＋ Add something', 'Recent changes'];
 /** The panel over `told`'s /story; `asked` each GET, `posts` as sent, `opens` as opened. */
 async function panel(told: object = world(), routes: Record<string, Route> = {}) {
   const [asked, posts, opens]: [string[], [string, any][], string[]] = [[], [], []];
@@ -87,15 +87,19 @@ async function panel(told: object = world(), routes: Record<string, Route> = {})
   sheets.contents!.body(''); // asks for the pools' file
   await settle();
   folds.clear();
+  kept.clear();
   const drawn = () => nodes(sheets.contents!.body(''));
   // a kind and a command are buttons, a name in a line of text a press on its words
-  const buttons = () => drawn().filter((n) => n.props?.accessibilityRole === 'button' || (n.type === 'Text' && n.props?.onPress)); // prettier-ignore
+  const buttons = () => drawn().filter((n) => /^(button|link)$/.test(n.props?.accessibilityRole) || (n.type === 'Text' && n.props?.onPress)); // prettier-ignore
   const label = (n: any) => (n.props['aria-expanded'] === undefined ? words(n) : (n.props.accessibilityLabel ?? words(n))); // prettier-ignore
   const field = () => drawn().find((n) => n.props?.onSubmitEditing)!.props;
   field().onChangeText('');
   return {
     ...{ asked, posts, opens, drawn, field },
-    labels: () => buttons().map(label),
+    labels: () =>
+      buttons()
+        .map(label)
+        .filter((l) => !FOOT.includes(l)), // which always stands last
     said: () => drawn().map(words),
     press: async (of: string, ms = 0) => {
       const b = buttons().find((n) => label(n) === of);
@@ -109,19 +113,20 @@ async function panel(told: object = world(), routes: Record<string, Route> = {})
 }
 
 // Breaks: a kind open before it is pressed (audit 2026-12-22: 58 rooms, 10,000 px on a phone), its count wrong, or one with
-// nothing in it listed; a thing under another kind, not by its name, or not opening its own page; two of one name in two
+// nothing in it listed; two kinds open at once; a thing under another kind, not by its name, or not opening its own page; two of one name in two
 // places not told apart by them, or by their keys; an area counted among its rooms.
 test('each kind stands shut with its count; People lists each by name', async () => {
   const p = await panel();
   assert.deepEqual(
     p.labels(),
-    ['Story', 'Facts', 'World settings', 'Rooms 2', 'People 4', 'Conversations 1', 'Quests 1', 'Cutscenes 1', 'Areas 2', 'Pools 1', '＋ Add something', 'Recent changes'], // prettier-ignore
+    ['Story', 'Facts', 'World settings', 'Rooms 2', 'People 4', 'Conversations 1', 'Quests 1', 'Cutscenes 1', 'Areas 2', 'Pools 1'], // prettier-ignore
   );
   await p.press('People 4');
   const people = p.labels().slice(5, 9);
   assert.deepEqual(people, ['a rat (The Hall)', 'a rat (1 of 2, The Loft)', 'a rat (2 of 2, The Loft)', 'Nell, the baker']); // prettier-ignore
   await p.press('Nell, the baker');
   await p.press('Quests 1');
+  assert.ok(!p.labels().includes('a rat (The Hall)'), 'one kind open at a time');
   await p.press('Warm bread');
   await p.press('Cutscenes 1');
   await p.press('dawn');
@@ -135,20 +140,30 @@ test('each kind stands shut with its count; People lists each by name', async ()
   assert.deepEqual(p.opens, ['npc:nell', 'quest:bread', 'def:scenes/dawn.json', 'area:mill', 'room:hall', 'def:resources.json', 'story', 'facts', 'def:cartridge.json']); // prettier-ignore
 });
 
-// Breaks: a long kind all listed at once, the rest not said or not reached; two too many said as `and 1 more`.
-test('a long kind shows its first names and how many more there are', async () => {
-  const many = (n: number) =>
-    Array.from({ length: n }, (_, i) => [R('status', `s_${i}`), `statuses/s_${i}.json`]);
-  const p = await panel(world(Object.fromEntries(many(45))));
-  const listed = () => p.labels().filter((l) => /^s \d+$/.test(l));
-  await p.press('Statuses 45');
-  assert.deepEqual([listed().length, listed()[2]], [12, 's 2'], 'in number order');
-  await p.press('and 33 more');
-  assert.equal(listed().length, 45);
-  assert.ok(!p.labels().some((l) => l.endsWith('more')));
-  const few = await panel(world(Object.fromEntries(many(13))));
-  await few.press('Statuses 13');
-  assert.ok(few.labels().includes('s 12'));
+// Breaks: the kinds seldom opened a wall of rows again, their things not reached; a long kind one run of names, not by area,
+// or one of no area lost; Tab stopping at every name of an open kind.
+test('the rarer kinds stand under one row; a long kind stands by area', async () => {
+  const more = {
+    [R('status', 's_1')]: 'statuses/s_1.json',
+    [R('skill', 'k_1')]: 'skills/k_1.json',
+  };
+  const loft = Array.from({ length: 21 }, (_, i) => [R('npc', `n_${i}`), `npcs/n_${i}.json`]);
+  const w = world({ ...more, ...Object.fromEntries(loft) });
+  for (const [from] of loft.slice(1))
+    w.graph.edges.push({ ...at('', 'loft'), from: from!, path: '.location.room' });
+  const p = await panel(w);
+  assert.deepEqual(p.labels().slice(-2), ['Cutscenes 1', '4 more kinds 5']);
+  await p.press('4 more kinds 5');
+  await p.press('Statuses 1');
+  assert.deepEqual(p.labels().slice(-5), ['Statuses 1', 's 1', 'Skills 1', 'Areas 2', 'Pools 1']); // prettier-ignore
+  await p.press('People 25');
+  const heads = p
+    .drawn()
+    .filter((n) => n.props?.accessibilityRole === 'header')
+    .map(words);
+  assert.deepEqual(heads, ['Farm', 'Mill', 'In no area']);
+  const stops = p.drawn().filter((n) => n.props?.accessibilityRole === 'link' && n.props.tabIndex === 0); // prettier-ignore
+  assert.equal(stops.length, 1);
 });
 
 const NEW = { '/templates': () => [200, []] as [number, unknown] };
@@ -173,7 +188,7 @@ test('New makes a person and opens it; a text needs its name', async () => {
   assert.ok(p.drawn().some((n) => n.props?.accessibilityLabel === 'the word that casts it'));
   p.drawn().find((n) => n.props?.accessibilityLabel === 'text name')!.props.onChangeText('intro'); // prettier-ignore
   await p.press('New text', 5);
-  await p.press('New person', 5);
+  for (const it of ['＋ Add something', 'New person']) await p.press(it, 5); // once made, the kinds stand again
   assert.deepEqual(p.posts.map(([, s]) => [s.kind, s.name.replace(/\d+/, 'n')]), [['text', 'intro'], ['npcs', 'npc_n']]); // prettier-ignore
   assert.deepEqual(
     p.opens.map((o) => o.replace(/\d+/, 'n')),
@@ -231,12 +246,14 @@ test('one search finds a thing by its name, its key or its words', async () => {
   assert.ok(p.labels().includes('World settings'));
 });
 
-// Breaks: a slow answer to an older search shown under a newer one, or a refused one shown as nothing found.
+// Breaks: a slow answer to an older search shown under a newer one, or a refused one shown as nothing found; a search that
+// finds nothing a dead end, or a page of Build's not found by its name.
 test('words found late or not at all are not shown as another search’s', async () => {
   let answer = (_: [number, unknown]) => {};
   const p = await panel(world(), {
     '/find?q=slow': () => new Promise((r) => (answer = r)),
     '/find?q=nope': () => [500, null],
+    '/find?q=zzz': () => [200, hits()],
   });
   await p.type('slow', 200);
   await p.type('nope', 200);
@@ -245,8 +262,17 @@ test('words found late or not at all are not shown as another search’s', async
   await settle();
   assert.ok(!p.said().some((s) => s.includes('A slow line')));
   assert.ok(p.said().includes('The words could not be searched: 500'), 'the newer answer stays');
-  await p.type('zzz');
-  assert.ok(p.said().includes('Nothing found.'));
+  await p.type('zzz', 200);
+  assert.ok(p.said().includes('Nothing is called “zzz”.'));
+  assert.deepEqual(
+    p.labels().slice(1),
+    ['New room', 'New person', 'New item'],
+    'and it may be made',
+  );
+  for (const page of ['World settings', 'Facts', 'Story', 'Checks', 'Map']) {
+    await p.type(page.toLowerCase());
+    assert.equal(p.labels()[1], `${page}Page`);
+  }
 });
 
 // Breaks: a long speech cut before what was found in it, or shown whole.
@@ -312,8 +338,7 @@ test('the last five things opened stand first', async () => {
   ])
     // prettier-ignore
     visited(id);
-  await p.press('Recent changes');
-  assert.deepEqual(p.labels().slice(-5), ['The Hall', 'a rat (1 of 2)', 'Nell, the baker', 'The Loft', 'Warm bread']); // prettier-ignore
+  assert.deepEqual(p.labels().slice(3, 8), ['The Hall', 'a rat (1 of 2)', 'Nell, the baker', 'The Loft', 'Warm bread']); // prettier-ignore
 });
 
 // Breaks (review of slice 10): a page several things share remembered as the last of them; a conversation as its speaker.
@@ -325,10 +350,9 @@ test('what was opened from the panel is remembered as itself', async () => {
   await p.press('coin');
   await p.press('Conversations 1');
   await p.press('nell talk, nothing written yet');
-  await p.press('Recent changes');
-  assert.deepEqual(p.labels().slice(-2), ['nell talk, nothing written yet', 'coin']);
+  assert.deepEqual(p.labels().slice(3, 5), ['nell talk, nothing written yet', 'coin']);
   visited('def:resources.json'); // from elsewhere: which of them is not known
-  assert.deepEqual(p.labels().slice(-2), ['nell talk, nothing written yet', 'coin']);
+  assert.deepEqual(p.labels().slice(3, 5), ['nell talk, nothing written yet', 'coin']);
 });
 
 // Breaks: two conversations of one person told apart by their keys, or by words read only once their files have come.
@@ -384,6 +408,7 @@ test('a cutscene’s words lead to it, and lines left unread are said', async ()
 test('areas and behaviours, which the graph does not hold, are listed and open their pages', async () => {
   const from = { at: 'npc:nell', rule: '0', from: ['areas/mill/behaviours/greets.json'] };
   const p = await panel(world({}, { homes: { [R('reaction', 'nell_0')]: from } }));
+  await p.press('3 more kinds 4');
   await p.press('Behaviours 1');
   await p.press('greets');
   await p.type('mill');

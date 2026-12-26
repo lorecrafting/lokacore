@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { placement, plain } from '../../../../kernel/ts/play/card.ts';
 import { nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
-import { space, type } from '../../book/tokens.ts';
+import { buildType, space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { known } from './known.ts';
 import { pen } from './room.tsx';
@@ -254,7 +254,7 @@ export function pageOf(kind: Kind, key: string, on: On = 'room') {
 /** What an open part shows: the holder to move it to, its dialogues, or the part's own fields. */
 function inside(p: Part, kind: Kind, key: string, file: string, d: Doc): ReactNode {
   const dir = dirOf(kind);
-  const dim = { ...type.small, color: ink('dim'), paddingHorizontal: space.md };
+  const dim = { ...buildType.note, color: ink('dim'), paddingHorizontal: space.md };
   if (p.id === PLACED) {
     const says = saying(kind, key, d);
     if (spawned(says)) return kind === 'npc' ? spawns(refOf(dir, key)!) : null;

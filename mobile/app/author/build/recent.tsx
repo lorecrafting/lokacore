@@ -76,9 +76,9 @@ export function recentRows() {
   const rows = entries();
   return [
     rows.length ? null : (
-      <Text key="nothing" style={{ ...inRow, color: ink('dim') }}>
-        {WORDS.nothing}
-      </Text>
+      <View key="nothing" style={row}>
+        <Text style={{ ...inRow, color: ink('dim') }}>{WORDS.nothing}</Text>
+      </View>
     ),
     ...rows.map((e) => (
       <View key={e.id} style={row}>
