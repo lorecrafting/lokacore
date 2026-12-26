@@ -1,12 +1,10 @@
-// The Story list and Trace (docs/design/editor-map-and-story-rulings.md S2): the tree's visible
-// rows, a trace's rows and the palette's story rows. No React here: tested from
-// kernel/ts/test/author_story.test.ts.
+// The story as Build reads it (`Story`), and Trace (docs/design/editor-map-and-story-rulings.md S2): a
+// trace's rows. No React here: tested from kernel/ts/test/author_story.test.ts.
 import { reads } from './reads.ts';
 import type { Edge } from './consequences.ts';
 import type { FactUsage } from './fact_usage.ts';
 import type { Triggers } from './scene_trigger.ts';
 import type { MapRoom } from './map.ts';
-import type { Covered } from './covered_type.ts';
 
 export type { Edge };
 /** The editor's one selection. */
@@ -46,7 +44,7 @@ export type Story = {
     orphan_facts: { unused: string[]; write_only: string[]; read_only: string[] };
   };
   outline: Outline | { refused: string } | null;
-  facts: FactUsage[]; // F1's table (storyfacts.ts)
+  facts: FactUsage[]; // every declared fact and how it is used (fact_usage.ts)
   todo: Record<string, Todo[]>;
   diagnostics: Record<string, { code?: string; path?: string }[]>;
   files: Record<string, string>;
@@ -61,7 +59,7 @@ export type Story = {
   triggers: Triggers; // what a modal scene may start on (scene_trigger.ts)
 };
 
-/** The kinds the list holds (design section 4.1); Trace opens on the fact, quest and story point. */
+/** The kinds of the story (design section 4.1); Trace opens on the fact, quest and story point. */
 export const KINDS =
   'quest story_point scene dialogue reaction action fact topic npc condition'.split(' ');
 export const TRACED = new Set(['fact', 'quest', 'story_point', 'condition']);
@@ -69,174 +67,7 @@ export const TRACED = new Set(['fact', 'quest', 'story_point', 'condition']);
 export const CONSEQUENCES = new Set(['dialogue', 'scene', 'reaction', 'story_point']);
 const DASHED = new Set(['time_since']); // a read the clock settles, a hint (design 4.3)
 
-export type Row = {
-  id: string;
-  level: number; // aria-level
-  parent?: string;
-  kind: 'part' | 'beat' | 'node' | 'seed';
-  label: string;
-  name: string; // the accessible name
-  title?: string;
-  open?: boolean; // absent on a leaf
-  ref?: string;
-  node?: string; // a node row's kind
-  n?: number;
-  status?: string;
-  refusals?: number;
-  todo?: number;
-  unreached?: boolean;
-  covered?: string[]; // R2: the checkpoint names that reach it; absent when none do
-  uncovered?: boolean; // R2: nothing reaches it (the `uncovered` filter and the chip's colour)
-};
-/** The list's kept state: the ids toggled from their default. */
-// only: R2's `uncovered` filter (docs/design/story-tooling.md `### R2`)
-export type ListState = { fold: string[]; only?: 'uncovered' };
-export const LIST: ListState = { fold: [] };
-
 export const outlineOf = (s: Story) => (s.outline && 'beats' in s.outline ? s.outline : undefined);
-// Parts and Seeds start open, beats and Unplaced shut.
-const opens = (id: string) => id !== 'unplaced' && !id.startsWith('beat:');
-export const isOpen = (st: ListState, id: string) => opens(id) !== st.fold.includes(id);
-export const toggle = (st: ListState, id: string): ListState => ({
-  ...st,
-  fold: st.fold.includes(id) ? st.fold.filter((f) => f !== id) : [...st.fold, id],
-});
-
-const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
-
-function nodeRow(
-  s: Story,
-  ref: string,
-  parent: string,
-  level: number,
-  off: Set<string>,
-  at: Covered = {},
-  known = Object.keys(at).length > 0,
-): Row {
-  const sel = fromRef(ref);
-  const key = sel?.key ?? ref;
-  const diags = s.diagnostics[ref] ?? [];
-  const todo = (s.todo[ref] ?? []).reduce((n, t) => n + t.placeholders.length, 0);
-  const unreached = off.has(ref);
-  const covered = at[ref];
-  const name = [
-    `${key}, ${sel?.kind}`,
-    diags.length && plural(diags.length, 'refusal'),
-    todo && `${todo} ~`,
-    unreached && 'unreached',
-    covered?.length && `covered by ${covered.join(', ')}`,
-  ].filter(Boolean);
-  const words = diags.map((d) => [d.code, d.path].filter(Boolean).join(' ')).join('\n');
-  const reached = covered?.length ? `covered: ${covered.join(', ')}` : '';
-  return {
-    id: `${parent}/${ref}`,
-    level,
-    parent,
-    kind: 'node',
-    label: key,
-    name: name.join(', '),
-    ...((words || reached) && { title: [words, reached].filter(Boolean).join('\n') }),
-    ref,
-    node: sel?.kind,
-    refusals: diags.length,
-    todo,
-    unreached,
-    ...(covered?.length ? { covered } : known && { uncovered: true }),
-  };
-}
-
-type Ctx = { s: Story; st: ListState; off: Set<string>; at: Covered };
-// A row with children: its `open` flag, then its children when open.
-const branch = (c: Ctx, row: Row, kids: () => Row[]): Row[] => {
-  const open = isOpen(c.st, row.id);
-  return [{ ...row, open }, ...(open ? kids() : [])];
-};
-
-function beatRows(c: Ctx, b: Outline['beats'][number]): Row[] {
-  const id = `beat:${b.n}`;
-  // the status word, with what is missing: a built beat says nothing
-  const word = b.status === 'built' ? '' : [b.status, ...(b.missing ?? [])].join(' ');
-  const row: Row = {
-    id,
-    level: 2,
-    parent: `part:${b.part}`,
-    kind: 'beat',
-    label: b.title ?? '',
-    name: [`beat ${b.n}`, b.title, word].filter(Boolean).join(', '),
-    ...(b.missing?.length && { title: word }),
-    n: b.n,
-    status: b.status,
-  };
-  const kids = () => b.nodes.map((r) => nodeRow(c.s, r, id, 3, c.off, c.at));
-  return b.nodes.length ? branch(c, row, kids) : [row];
-}
-
-function seedRows(c: Ctx, o?: Outline): Row[] {
-  const warn = (label: string, n: number, id: string): Row => {
-    const text = `${label} · beat ${n}`;
-    return { id, level: 2, parent: 'seeds', kind: 'seed', label: text, name: text };
-  };
-  const loose = [
-    ...(o?.unpaid ?? []).map((u) => warn(`seed ${u.seed} · no payoff`, u.n, `seeds/${u.seed}`)),
-    ...(o?.unseeded ?? []).map((u) => warn(`payoff ${u.pays} · no seed`, u.n, `pays/${u.pays}`)),
-  ];
-  const row: Row = { id: 'seeds', level: 1, kind: 'part', label: 'Seeds', name: 'Seeds' };
-  return loose.length ? branch(c, row, () => loose) : [];
-}
-
-/** The visible rows, in order: the outline's parts with their beats and bound nodes, Seeds, then
- * Unplaced. `at` is R2's coverage (kernel/ts/play/covered.ts), empty until the watcher pushes one;
- * with `st.only` set, only what nothing reaches is shown (the `uncovered` filter). */
-export function rows(s: Story, st: ListState, at: Covered = {}): Row[] {
-  const o = outlineOf(s);
-  const c: Ctx = {
-    s,
-    st,
-    off: new Set(Object.values(s.report.unreachable).flat()),
-    at,
-  };
-  // before the watcher's first answer nothing is known about any node, so the filter shows all
-  if (st.only === 'uncovered' && Object.keys(at).length) return uncoveredRows(c, o);
-  const parts = (o?.parts ?? []).flatMap((title, i) => {
-    const label = [`Part ${i + 1}`, title].filter(Boolean).join('  ');
-    const row: Row = { id: `part:${i}`, level: 1, kind: 'part', label, name: label };
-    return branch(c, row, () =>
-      o!.beats.filter((b) => b.part === i).flatMap((b) => beatRows(c, b)),
-    );
-  });
-  const bound = new Set(o?.beats.flatMap((b) => b.nodes));
-  const unplaced = s.graph.nodes.filter((n) => KINDS.includes(n.kind) && !bound.has(n.ref));
-  const label = `Unplaced (${unplaced.length})`;
-  const tail = branch(c, { id: 'unplaced', level: 1, kind: 'part', label, name: label }, () =>
-    unplaced.map((n) => nodeRow(s, n.ref, 'unplaced', 2, c.off, c.at)),
-  );
-  return [...parts, ...seedRows(c, o), ...tail];
-}
-
-/** R2's `uncovered` filter: the beats and nodes nothing reaches. A beat stays when any node it binds
- * is uncovered, and its parts arrive open so the rows are visible rather than folded away. Before the
- * watcher has pushed any coverage the whole list stays: nothing is known, so nothing is hidden. */
-function uncoveredRows(c: Ctx, o: Outline | undefined): Row[] {
-  const loose = (ref: string) => !c.at[ref]?.length;
-  const beats = (o?.beats ?? []).filter((b) => b.nodes.some(loose));
-  const parts = (o?.parts ?? []).flatMap((title, i) => {
-    const mine = beats.filter((b) => b.part === i);
-    if (!mine.length) return [];
-    const label = [`Part ${i + 1}`, title].filter(Boolean).join('  ');
-    const head: Row = { id: `part:${i}`, level: 1, kind: 'part', label, name: label, open: true };
-    return [head, ...mine.flatMap((b) => beatRows(c, b))];
-  });
-  const rest = c.s.graph.nodes.filter((n) => KINDS.includes(n.kind) && loose(n.ref));
-  const label = `Unplaced (${rest.length})`;
-  const tail: Row[] = rest.length
-    ? [
-        { id: 'unplaced', level: 1, kind: 'part', label, name: label, open: true },
-        ...rest.map((n) => nodeRow(c.s, n.ref, 'unplaced', 2, c.off, c.at)),
-      ]
-    : [];
-  return [...parts, ...tail];
-}
-
 export type TraceRow = {
   label: string;
   ref?: string;

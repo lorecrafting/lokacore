@@ -12,7 +12,7 @@ import {
   type Io,
 } from '../../../../kernel/ts/play/mapedit.ts';
 import { drop } from '../../../../kernel/ts/play/drop.ts';
-import { size, space, type } from '../../book/tokens.ts';
+import { space } from '../../book/tokens.ts';
 import { ink, inRow } from './build.ts';
 import { journaled } from './page.ts';
 import type { Hooks } from './field.tsx';

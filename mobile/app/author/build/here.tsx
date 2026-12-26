@@ -17,7 +17,7 @@ import { find, held, known } from './known.ts';
 import { pen } from './room.tsx';
 import { addTo, ed, refusal, row, run, type Template } from './roomedit.tsx';
 import { act, rare } from './sheet.tsx';
-import { compiledOf, editing, fileAt, inBundle, named, pageOf, type Kind } from './thing.tsx';
+import { compiledOf, fileAt, inBundle, named, pageOf, type Kind } from './thing.tsx';
 
 const WORDS = {
   add: 'Add a person or item',

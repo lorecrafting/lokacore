@@ -10,7 +10,7 @@ import { nameOf, ownCaption } from './captions.ts';
 import { deep, formOf, type Form } from './first.tsx';
 import { aiming } from './fieldstyle.ts';
 import { field } from './form.tsx';
-import { aim, id, opened, toggle, type At, type Obj, type Step } from './formwrite.ts';
+import { aim, id, opened, toggle, type Obj, type Step } from './formwrite.ts';
 import { load } from './generic.tsx'; // a cycle: read at render time only
 import { given } from './given.ts';
 import { addsKey, inWords, restKey, told as read } from './itempage.tsx'; // a cycle: read at render time only

@@ -1,14 +1,13 @@
 // A room's own page (docs/design/build-open-page.md; slice 7), for one the player is not in: what its page holds in
 // Build, in the same order. And what Build knows of the world, read again after each compile.
-import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 import type { Story as Told } from '../../../../kernel/ts/play/storylist.ts';
 import { size, space, type } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
 import { ink, ROW } from './build.ts';
 import type { Hooks } from './field.tsx';
 import type { Ghost } from '../../../../kernel/ts/play/ghosts.ts';
-import { act, sheets } from './sheet.tsx';
+import { sheets } from './sheet.tsx';
 import { find, known, named, type Room } from './known.ts';
 import { wire, type Node } from './roomedit.tsx';
 import { given } from './given.ts';

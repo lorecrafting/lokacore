@@ -29,7 +29,6 @@ import {
   start,
   steps,
   constraintOnly,
-  worldFile,
 } from '../play/card.ts';
 import { paired, menuOf } from '../play/action.ts';
 import { change } from '../play/edit_model.ts';
@@ -212,24 +211,9 @@ test('a World picker refuses an unknown id at the field; a new entry key must be
   );
 });
 
-// Break: the World card opens the wrong files (a room, or a nested population folder missed), reads
-// its picker's keys from the wrong field, writes '' into an emptied field, a new entry starts at an invented non-zero amount, or a
-// new default pool (`ma`) writes numbers over the compiler's @defaults (resources.ex:15-19).
-test('the World card opens the world files, keys its pickers from the root files, and enters typed values', () => {
-  assert.deepEqual(
-    [
-      'cartridge.json',
-      'areas/a/populations/goblins.json',
-      'transports/boat.json',
-      'rooms/hut.json',
-      'npcs/cartridge.json',
-    ].map((r) => worldFile(r)),
-    [true, true, true, false, false],
-  );
-  assert.deepEqual(
-    [worldFile('resources.json', true), worldFile('barriers/gate.json', true)],
-    [true, false],
-  );
+// Break: the World card reads its picker's keys from the wrong field, writes '' into an emptied field, a new
+// entry starts at an invented non-zero amount, or a new default pool (`ma`) writes numbers over the compiler's @defaults (resources.ex:15-19).
+test('the World card keys its pickers from the root files, and enters typed values', () => {
   assert.deepEqual(rootNames([{ resources: { coin: {} } }, {}]), {
     resource: ['coin'],
     attribute: [],

@@ -92,11 +92,6 @@ export const ROOTS: { rel: string; field: string; blank: Record<string, number> 
 export const newEntry = ({ field, blank }: (typeof ROOTS)[number], key: string) =>
   field === 'resources' && POOLS.includes(key) ? {} : blank;
 
-/** A file the World card opens: a root file (`root`), or one population, transport or barrier. */
-export const worldFile = (rel: string, root = false) =>
-  /^(cartridge|resources|attributes)\.json$/.test(rel) ||
-  (!root && /(^|\/)(populations|transports|barriers)\/[^/]+\.json$/.test(rel));
-
 /** The resource and attribute keys the ROOTS docs (in order) hold: `{resource: [...], attribute: [...]}`. */
 export const rootNames = (docs: unknown[]): Record<string, string[]> =>
   Object.fromEntries(

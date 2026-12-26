@@ -23,7 +23,7 @@ import { combat } from './combat.tsx';
 import { cutscene } from './cutscene.tsx';
 import './first.tsx'; // sets known.first
 import { block, field, WORDS } from './form.tsx';
-import { runs, type Block, type Mechanics, type Obj, type Ops, type Write } from './formwrite.ts';
+import { runs, type Block, type Mechanics, type Obj, type Ops } from './formwrite.ts';
 import { afterFields } from './homes.tsx';
 import { refOf } from './refs.ts';
 import { given } from './given.ts';
@@ -57,7 +57,7 @@ export function load(file: string) {
     fresh.add(file);
     void (async () => {
       const s = await io.source(file);
-      const [status, schema] = await known.api!(`/schema/${s.kind}`);
+      const [, schema] = await known.api!(`/schema/${s.kind}`);
       got.set(file, {
         doc: JSON.parse(s.bytes),
         was: s.sha256,

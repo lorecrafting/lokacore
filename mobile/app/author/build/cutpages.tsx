@@ -5,7 +5,7 @@ import { Text, TextInput, View } from 'react-native';
 import { branchOf } from '../../../../kernel/ts/play/card.ts';
 import { moved, shapeOf } from '../../../../kernel/ts/play/generic.ts';
 import { blocks, cut, type Op } from '../../../../kernel/ts/play/scene_structure.ts';
-import { space, type } from '../../book/tokens.ts';
+import { space } from '../../book/tokens.ts';
 import { unwritten, withBreaks } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { spoken } from './fieldstyle.ts';

@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { space } from '../../book/tokens.ts';
 import { actionPage, skillPage, statusPage } from './abilitypage.tsx';
-import type { Obj } from './formwrite.ts';
 import { load } from './generic.tsx'; // a cycle: read at render time only
 import { known } from './known.ts';
 import { madeOf, type Made } from './madepage.tsx';

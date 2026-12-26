@@ -38,7 +38,7 @@ import {
 } from './formwrite.ts';
 import { lengthAt } from './lasting.tsx'; // a cycle: read at render time only
 import { choice, FLAT, offered, READS } from './abilitycaptions.ts';
-import { asRead, asRule, byUse, caption, singular } from './order.ts';
+import { asRead, asRule, byUse, singular } from './order.ts';
 import { note } from './note.tsx';
 import { act } from './sheet.tsx';
 

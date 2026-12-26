@@ -14,7 +14,6 @@ import {
   cleared,
   closed,
   count,
-  ink,
   isPage,
   keep,
   laid,

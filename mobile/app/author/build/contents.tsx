@@ -1,7 +1,6 @@
 // The Project page (loka-mgcff.10; the mock-up, docs/design/build-quiet.html): the search (search.tsx), then, while nothing is
 // searched for, the ways to the Story, the Facts and the World settings, and every kind of thing the world has with its
 // count, opening to their names. At the foot, New for every kind, and what was changed and opened last (recent.tsx).
-import type { ReactNode } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { KINDS, makes, type Kind } from '../../../../kernel/ts/play/kinds.ts';
 import { create, NAMED, nodeOf } from '../../../../kernel/ts/play/mapedit.ts';

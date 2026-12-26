@@ -7,8 +7,7 @@ import { ink, playsLastGood, refusal, said } from './build.ts';
 import { nameOf } from './refs.ts';
 import { known } from './known.ts';
 import type { Message } from '../live.ts';
-import { COLUMN } from './pane.tsx';
-import { act, CONTROL, tabbed } from './sheet.tsx';
+import { act, CONTROL } from './sheet.tsx';
 import type { Place } from './Build.tsx';
 
 const WORDS = {

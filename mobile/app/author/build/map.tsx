@@ -15,7 +15,7 @@ import { ink, ROW } from './build.ts';
 import { known } from './known.ts';
 import { ed, openNamed, refusal, run } from './roomedit.tsx';
 import { moveTo } from './about.tsx';
-import { act, CONTROL, sheets } from './sheet.tsx';
+import { act, sheets } from './sheet.tsx';
 
 // ponytail: placeholder chrome; the designer words it (the owner writes player-facing words only).
 const WORDS = {

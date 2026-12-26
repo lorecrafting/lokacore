@@ -1,4 +1,4 @@
-// Everything in Build an author presses: one act in four weights, and the greyed one that says why not
+// Everything in Build an author presses: one act in its weights, and the greyed one that says why not
 // (docs/BOOK-UI-COMPONENTS.md, author-mode marks).
 import { Pressable, Text } from 'react-native';
 import { space, type } from '../../book/tokens.ts';
