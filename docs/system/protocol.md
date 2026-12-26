@@ -118,8 +118,8 @@ clock or costs (invariant `rejection_consumes_nothing`, `kernel/ts/src/runtime/i
 
 ## Composition
 
-`compose` (`kernel/ts/src/foundation/compose.ts:82`; twin `lib/loka/core/compose.ex:59`, whose moduledoc
-states the base-state shape) applies ops in order to an overlay over the committed state. Each
+`compose` (`kernel/ts/src/foundation/compose.ts:55`) applies ops in order to an overlay over the
+committed state (`State`, `:39`). Each
 op has one MutationTarget (`foundation/compose.ts:50`); a second writer group on a target already written
 faults `conflicting_write` (`:104`), no last-writer-wins. Ops and preconditions:
 
@@ -209,13 +209,14 @@ Admission independently revalidates its pair under the decision counter.
 ## Invariants
 
 `protocol/invariants.json` registers the active invariants, each with a spec citation that must be a
-real heading (`test/loka/core/registries_test.exs:196`) and the kernels that implement it.
-Pure checks by id: `kernel/ts/src/runtime/invariants.ts:34` (all), `lib/loka/core/invariants.ex:34`
-(the `elixir_and_typescript` ones), plus world-level checks beside the rules (`runtime/world.ts:235`).
+real heading (`test/loka/core/registries_test.exs:206`) and whether a check by its id runs
+(`implemented_in`, held to the code by `kernel/ts/test/invariant_registry.test.ts`).
+Pure checks by id: `kernel/ts/src/runtime/invariants.ts:36`, plus world-level checks beside the
+rules (`runtime/world.ts:235`).
 The app carries no `invariants*.ts` file (`lint/rules/ts-app-no-invariants.yml`), so the world-level
 `containment_acyclic` lives in `runtime/invariants_world.ts`, for tests and the simulator.
-The fixtures hold a holding and a violated case per shared invariant
-(`test/loka/core/compose_test.exs:189`); the simulator checks the rest
+The fixtures hold a holding and a violated case per invariant that reads a composed delta
+(`kernel/ts/test/compose.test.ts:132`); the simulator checks the rest
 ([architecture.md](architecture.md#hosts)).
 The simulator checks registered portable delta invariants, including
 `patrol_transitions_hold`, per step even when a frozen demo has no operation of that

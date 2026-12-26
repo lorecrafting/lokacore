@@ -1,6 +1,6 @@
 import { key, target } from '../foundation/compose.ts';
 import type { Json } from '../foundation/canonical.ts';
-// Decoded observations, independently replayed like the Elixir twin.
+// Decoded observations, independently replayed.
 type Any = any;
 
 // Independent opted-row replay; never call composition's current/settlement helper.

@@ -160,7 +160,7 @@ test('checked integers overflow as a typed error', () => {
 });
 
 // Catches operands that are not safe integers slipping through, or the zero-divisor check
-// running first (Elixir checks operands first, so both kernels must).
+// running first (operands are checked first).
 test('unsafe operands are integer_overflow', () => {
   for (const [a, b] of [
     [9007199254740992, 1],
@@ -184,8 +184,8 @@ test('uniform accepts bound 2^32', () => {
   assert.deepEqual(uniform([1, 2, 3, 4], 4294967296, 1), [11520, [7, 0, 1026, 12288]]);
 });
 
-// Catches the kernels diverging at the contract edge: a bad budget must be the typed error
-// Elixir returns, not a silent 'rng_budget_exhausted' (NaN or negative skips the loop).
+// Catches a bad budget answered with a silent 'rng_budget_exhausted' (NaN or negative skips the
+// loop) instead of its own typed error.
 test('uniform rejects a bad draw budget', () => {
   for (const budget of [-1, 1.5, NaN, true]) {
     assert.throws(
@@ -204,27 +204,27 @@ test('IdSource ids', () => {
   assert.equal(id('世界', 'c"1', 9007199254740991), '1711b795-4ff1-81d8-a547-80b2011ee4d1');
 });
 
-// Catches a non-string id being hashed into an id Elixir can never produce.
+// Catches a non-string id being hashed into an id.
 test('IdSource rejects non-string ids', () => {
   assert.throws(() => id(1 as never, 'c-1', 0), code('invalid_id'));
   assert.throws(() => id('w-1', null as never, 0), code('invalid_id'));
 });
 
-// Catches an unsafe ordinal being hashed instead of the typed error Elixir returns.
+// Catches an unsafe ordinal being hashed instead of the typed error.
 test('IdSource rejects a bad ordinal', () => {
   for (const ordinal of [-1, 9007199254740992, 1.5, NaN]) {
     assert.throws(() => id('w-1', 'c-1', ordinal), code('invalid_ordinal'), String(ordinal));
   }
 });
 
-// Catches a wrong domain tag, swapped arguments or any other input entering the hash. Same
-// fixture file as the Elixir suite; expected ids computed with Python and checked with shasum.
+// Catches a wrong domain tag, swapped arguments or any other input entering the hash.
+// Expected ids computed with Python and checked with shasum.
 test('CommandId known answers', () => {
   for (const c of read('protocol/fixtures/command_id.json'))
     assert.equal(commandId(c.idempotency_scope_id, c.invocation_id), c.command_id, c.command_id);
 });
 
-// Catches a non-string or lone-surrogate id hashing instead of Elixir's typed error.
+// Catches a non-string or lone-surrogate id hashing instead of the typed error.
 test('CommandId rejects bad ids', () => {
   assert.throws(() => commandId(null as never, 'i'), code('invalid_id'));
   assert.throws(() => commandId('s', 1 as never), code('invalid_id'));
@@ -232,13 +232,13 @@ test('CommandId rejects bad ids', () => {
 });
 
 // Catches the job tag sharing the client tag, the occurrence left out of the hash, or swapped
-// arguments. Same fixture as the Elixir suite; expected ids computed with Python hashlib.
+// arguments. Expected ids computed with Python hashlib.
 test('job CommandId known answers', () => {
   for (const c of read('protocol/fixtures/job_command_id.json'))
     assert.equal(jobCommandId(c.job_id, c.occurrence), c.command_id, c.command_id);
 });
 
-// Catches a non-string job id or an unsafe occurrence hashing instead of Elixir's typed error.
+// Catches a non-string job id or an unsafe occurrence hashing instead of the typed error.
 test('job CommandId rejects bad input', () => {
   assert.throws(() => jobCommandId(null as never, 0), code('invalid_id'));
   assert.throws(() => jobCommandId('j', -1), code('invalid_ordinal'));

@@ -6,7 +6,7 @@
       "heading": "## 23. Inventory/location invariant"
     },
     "statement": "Every item has exactly one authoritative container; inventory is derived from it, never stored twice.",
-    "implemented_in": "elixir_and_typescript"
+    "implemented_in": "typescript"
   },
   {
     "id": "no_proposed_event_escapes",
@@ -15,7 +15,7 @@
       "heading": "### 5.1 Proposal-state semantics and StateDelta composition"
     },
     "statement": "No proposed DomainEvent, Effect or projection hint is published when the decision is rejected, faults or its commit fails.",
-    "implemented_in": "elixir_and_typescript"
+    "implemented_in": "typescript"
   },
   {
     "id": "no_last_writer_wins",
@@ -24,7 +24,7 @@
       "heading": "### 5.1 Proposal-state semantics and StateDelta composition"
     },
     "statement": "Two writer groups writing one mutation target without a registered composition rule fault with conflicting_write.",
-    "implemented_in": "elixir_and_typescript"
+    "implemented_in": "typescript"
   },
   {
     "id": "delta_preconditions_hold",
@@ -33,7 +33,7 @@
       "heading": "### 5.1 Proposal-state semantics and StateDelta composition"
     },
     "statement": "Every delta op's precondition holds against the overlay of the ops before it, or the decision faults.",
-    "implemented_in": "elixir_and_typescript"
+    "implemented_in": "typescript"
   },
   {
     "id": "containment_acyclic",
@@ -42,7 +42,7 @@
       "heading": "### 5.3 Minimal operation and conflict matrix"
     },
     "statement": "No entity contains itself directly or transitively, and no container exceeds its capacity.",
-    "implemented_in": "elixir_and_typescript"
+    "implemented_in": "typescript"
   },
   {
     "id": "fault_discards_whole_proposal",
@@ -51,7 +51,7 @@
       "heading": "### 5.2 Initial immediate-composition profile"
     },
     "statement": "A budget, conflict or evaluator fault commits nothing: no state, receipt, RNG or time advance.",
-    "implemented_in": "elixir_and_typescript"
+    "implemented_in": "typescript"
   },
   {
     "id": "fault_codes_are_evaluation_faults",
@@ -60,7 +60,7 @@
       "heading": "### 5.2 Initial immediate-composition profile"
     },
     "statement": "A fault DecisionResult carries only an evaluation_fault code from protocol/error_registry.json, never a gameplay rejection code.",
-    "implemented_in": "elixir_and_typescript"
+    "implemented_in": "typescript"
   },
   {
     "id": "target_candidates_ordered",
@@ -69,7 +69,7 @@
       "heading": "### TargetSpec / TargetResolution"
     },
     "statement": "Ambiguous candidate_ids are distinct and in the order the TargetResolution contract (protocol/action.schema.json) states.",
-    "implemented_in": "elixir_and_typescript"
+    "implemented_in": "typescript"
   },
   {
     "id": "unknown_types_fail_closed",
@@ -168,7 +168,7 @@
       "heading": "### 5.1 Proposal-state semantics and StateDelta composition"
     },
     "statement": "Patrol transitions preserve original identity, compare complete prior rows and obey bounded attempt lifecycle with final-row proof.",
-    "implemented_in": "elixir_and_typescript"
+    "implemented_in": "typescript"
   },
   {
     "id": "liquid_rows_valid",
@@ -177,7 +177,7 @@
       "heading": "### 5.1 Proposal-state semantics and StateDelta composition"
     },
     "statement": "Each opted item has an exact bounded liquid row matching immutable capacity and declared kinds.",
-    "implemented_in": "elixir_and_typescript"
+    "implemented_in": "typescript"
   },
   {
     "id": "world_lists_no_fixture_action",

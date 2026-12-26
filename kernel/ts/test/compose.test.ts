@@ -1,6 +1,6 @@
 // Expected values are hand-written in protocol/fixtures/composition.json, parsed with
 // JSON.parse so they never pass through the code under test. Results are compared as
-// canonical bytes, the form the Elixir kernel must match.
+// canonical bytes.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { encode, type Json } from '../src/foundation/canonical.ts';
@@ -11,9 +11,6 @@ import { validate } from '../src/foundation/validate.ts';
 
 const fixture = read('protocol/fixtures/composition.json');
 const limits = read('docs/spec/conformance/composition-profile.json').limits;
-const registered: string[] = read('protocol/invariants.json')
-  .filter((i: { implemented_in: string }) => i.implemented_in === 'elixir_and_typescript')
-  .map((i: { id: string }) => i.id);
 const COMPOSE_INVARIANTS = [
   'one_container_per_item',
   'containment_acyclic',
@@ -21,6 +18,14 @@ const COMPOSE_INVARIANTS = [
   'delta_preconditions_hold',
   'fault_discards_whole_proposal',
   'fault_codes_are_evaluation_faults',
+];
+// Every check on one composition, commit or target observation; a step's checks run in sim.ts.
+const OBSERVED = [
+  ...COMPOSE_INVARIANTS,
+  'target_candidates_ordered',
+  'no_proposed_event_escapes',
+  'patrol_transitions_hold',
+  'liquid_rows_valid',
 ];
 
 // Fixture states list facts as rows; the kernel reads them indexed by canonical text.
@@ -124,7 +129,7 @@ test('present null character row refuses selection', () => {
   assert.equal(encode(compose(state, c.delta) as Json), encode(c.present_null));
 });
 
-test('invariant checks known answers, a holding and a violated case per invariant checked in both kernels', () => {
+test('invariant checks known answers, a holding and a violated case per invariant', () => {
   const covered = new Set<string>();
   for (const c of [
     ...fixture.invariants,
@@ -135,7 +140,7 @@ test('invariant checks known answers, a holding and a violated case per invarian
     assert.equal(check(c.id, obs), c.holds, `${c.id}: ${c.note}`);
     covered.add(`${c.id}:${c.holds}`);
   }
-  for (const id of registered)
+  for (const id of OBSERVED)
     for (const h of [true, false]) assert.ok(covered.has(`${id}:${h}`), id);
 });
 
@@ -245,9 +250,8 @@ test('composition-profile budgets: at the limit composes with the expected chang
   );
 });
 
-// Review #50 A3/N1: the twin kernels agree on malformed barrier states (test/loka/core/
-// compose_test.exs has the same cases). Breaks: a stored false read as unset (the initial
-// state then used), or an Object.prototype name taken as a legal from-state (a throw).
+// Review #50 A3/N1. Breaks: a stored false read as unset (the initial state then used), or an
+// Object.prototype name taken as a legal from-state (a throw).
 test('a malformed barrier state faults precondition_failed', () => {
   const barrier = { cartridge_id: 'c', cartridge_version: '1.0.0', kind: 'barrier', key: 'd' };
   const target = { kind: 'barrier', barrier };
