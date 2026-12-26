@@ -19,6 +19,7 @@ import { recentRows, saidInRow } from './recent.tsx';
 import { inRow, io, refusal, row, run, tell } from './roomedit.tsx';
 import { searchRows, seek, sought } from './search.tsx';
 import { act, CONTROL, sheets } from './sheet.tsx';
+import { newWorld } from './worlds.tsx';
 import { asName, lately, things, visit, type Thing } from './things.ts';
 
 const WORDS = {
@@ -237,6 +238,7 @@ function last() {
 const makers = () => (
   <View key="new" style={row}>
     {KINDS.filter((k) => makes(k) && k.dir !== 'outline').flatMap(maker)}
+    {newWorld()}
   </View>
 );
 const browse = () => [
@@ -255,11 +257,7 @@ const browse = () => [
   ...kinds(),
 ];
 // mutate-skip: layout and looks, all of it below
-const WAYS = {
-  ...row,
-  justifyContent: 'center',
-  columnGap: space.lg,
-} as const;
+const WAYS = { ...row, justifyContent: 'center', columnGap: space.lg } as const;
 const SET = { marginHorizontal: space.md, borderTopWidth: 1, borderColor: ink('line') } as const;
 const OUT = { marginHorizontal: -space.md } as const; // a heading's own padding, within the row's
 const LAST = { marginHorizontal: space.md, marginBottom: space.md } as const;

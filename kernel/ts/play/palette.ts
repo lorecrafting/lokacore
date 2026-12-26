@@ -15,6 +15,7 @@ export type Item = {
 export const COMMANDS: Item[] = [
   // a starter of every editable kind (`bin/loka new`; test/loka/content_starters_test.exs compiles each)
   ...KINDS.filter(makes).map((k) => [`new-${k.dir}`, `New ${k.one}`]),
+  ['new-world', 'New world'],
   ['hold', 'Pause or resume updates'],
   ['undo', 'Undo the last edit'],
   ['go', 'Go to the room selected on the map'],

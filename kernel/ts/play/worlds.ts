@@ -1,7 +1,7 @@
 // The author server's worlds (docs/system/cartridge.md#author-preview): GET /world lists the
 // cartridges beside the open one, POST /world opens or makes one; write.ts routes both.
 import { execFile } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { REPO, refuse, there } from './guard.ts';
 import type { Answer } from './write.ts';
@@ -47,12 +47,18 @@ export function worlds(root: string): Answer {
   const list = names.map((name) => ({ name, title: titled(join(dirname(root), name)) ?? name }));
   return [200, { current: basename(root), worlds: list }];
 }
+/** The world at `path`, just made, called `title`. */
+function call(path: string, title: string) {
+  const file = join(path, 'cartridge.json');
+  const doc = JSON.parse(readFileSync(file, 'utf8'));
+  writeFileSync(file, `${JSON.stringify({ ...doc, title }, null, 2)}\n`);
+}
 /** POST /world `{name}` opens that world; with `new: true` it makes it first, a blank starter or
- * a copy `from` another world (mix loka.new, as `bin/loka new cartridge`). editing.ts restarts the
+ * a copy `from` another world (mix loka.new, as `bin/loka new cartridge`), called `title` when one is given. editing.ts restarts the
  * watcher on the answer's world once it is sent. */
 export async function opened(
   t: { root: string; busy: number },
-  { name, new: make, from }: Sent,
+  { name, new: make, from, title }: Sent,
 ): Promise<Answer> {
   if (make !== true) world(t.root, name);
   else {
@@ -63,6 +69,7 @@ export async function opened(
     const refused = await loka(['cartridge', path, ...copy]); // never rejects
     t.busy--;
     if (refused !== undefined) refuse(400, refused);
+    if (typeof title === 'string' && title.trim()) call(path, title.trim());
   }
   t.busy++; // leaving: no write or other switch may land before the watcher restarts
   return [200, { world: name }];

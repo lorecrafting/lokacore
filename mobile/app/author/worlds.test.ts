@@ -40,7 +40,7 @@ test('the World tab has Balance and Worlds, each shut until pressed', async () =
       .props.onPress();
   for (const [name, inside] of [
     ['Balance', 'Run'],
-    ['Worlds', 'New blank world'],
+    ['Worlds', 'New world'],
   ] as const) {
     assert.ok(!has(inside), `${name} is shut`);
     press(name);

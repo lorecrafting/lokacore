@@ -134,6 +134,7 @@ test('an empty side takes a new room, the one beside it, or one by name', async 
   assert.ok(named('The Yard') && !named('The Barn'));
   type('zzz');
   assert.ok(drawn().some((n) => words(n) === 'No room by that name.'));
+  assert.equal(named('New room “zzz”'), undefined, 'the Barn stands there');
   await press('No exit west.');
   await press('New room');
   assert.deepEqual(posts.splice(0), ['/new rooms']);
@@ -142,6 +143,50 @@ test('an empty side takes a new room, the one beside it, or one by name', async 
   type('barn');
   const barn = buttons().find((n) => words(n).startsWith('The Barn'))!;
   assert.ok(barn.props.disabled && words(barn).includes('its exit down leads to The Yard'));
+});
+
+// Breaks: a typed name of no room lost, so the author makes a room and types it again (F39); it written to another
+// file or under a key a room has; one offered for a name a room has; or one with no name not opened at its name.
+test('a name no room has makes a room called that', async () => {
+  known.rooms.push(room('the_quay', 'A Shed', []));
+  const opens: string[] = [];
+  known.open = (id) => void opens.push(id);
+  const sent: any[] = [];
+  const answer = async (path: string, body?: any): Promise<[number, any]> => {
+    if (!body) return [200, { bytes: '{"exits":{}}', sha256: 'S' }];
+    sent.push([path, body]);
+    // stands in the files, and the last compile did not take it (#981's review, S2)
+    if (body.name === 'the_quay_2')
+      return [400, 'rooms/the_quay_2 exists in rooms/the_quay_2.json'];
+    return [200, { id: 1, files: [`rooms/${body.name}.json`] }];
+  };
+  wire(
+    answer,
+    () => {},
+    () => {},
+  );
+  await press('No exit west.');
+  const type = (v: string) =>
+    drawn()
+      .find((n) => n.props?.onChangeText)!
+      .props.onChangeText(v);
+  type('the hall');
+  assert.equal(named('New room “the hall”'), undefined, 'it is this one');
+  assert.ok(drawn().some((n) => words(n) === 'That is this room.'));
+  type('the yard');
+  assert.equal(named('New room “the yard”'), undefined, 'one stands');
+  type(' The Quay ');
+  assert.equal(named('New room'), undefined, 'one way to make it');
+  await press('New room “The Quay”');
+  assert.deepEqual(
+    sent.map(([path, b]) => [path, b.name ?? b.file, b.ops?.[0]]),
+    [
+      ['/new', 'the_quay_2', undefined],
+      ['/new', 'the_quay_3', undefined],
+      ['/change', 'rooms/the_quay_3.json', { path: ['name'], value: { prose: 'The Quay' } }],
+    ],
+  );
+  assert.deepEqual(opens, ['room:the_quay_3']);
 });
 
 // Breaks: the cross drawn with Build off, or in play, where no builder is installed; or the names

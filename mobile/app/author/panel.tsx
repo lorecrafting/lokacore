@@ -149,7 +149,7 @@ export function played(game: Opened | undefined) {
 function advance(minutes: number, game: Opened) {
   const rate = canon().manifest.time_policy?.rate;
   if (!rate) placeNote = 'This world has no clock (no time_policy); there is no time to advance.';
-  if (!rate || !Number.isSafeInteger(minutes) || minutes <= 0) return;
+  if (!rate || !(minutes > 0)) return; // a fight's round may be a part of a minute
   const ms = Math.ceil((minutes * 60_000) / rate);
   const stopped = advanced(ms, (by) => (g.loka_dev_skew = skew() + by), game, keep, rate);
   if (stopped) placeNote = stopped;

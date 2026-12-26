@@ -76,7 +76,7 @@ export function Sheet({ id, y, scrolled }: Shown) {
       {head && <View style={[INSET, { backgroundColor: paper(id) }]}>{head}</View>}
       <ScrollView
         ref={scroller}
-        style={{ flex: 1, backgroundColor: paper(id), ...CLEAR }}
+        style={{ flex: 1, backgroundColor: paper(id), ...CLEAR, ...(want.current ? STILL : null) }}
         contentContainerStyle={s?.bleeds ? FILL : INSET}
         onContentSizeChange={restore}
         onLayout={restore}
@@ -98,6 +98,9 @@ export function Sheet({ id, y, scrolled }: Shown) {
     </>
   );
 }
+// While a place is being gone back to, the browser does not keep a line in view by scrolling as rows load over it: that
+// would pass for the author's own scroll, and leave the page further down (loka-pi0di).
+const STILL = { overflowAnchor: 'none' } as object;
 const all = (n: ReactNode) => [n].flat(9) as (ReactElement | undefined)[];
 /** `n` without `head`, each other part in its place. */
 const less = (n: ReactNode, head: ReactNode): ReactNode =>
