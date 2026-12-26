@@ -19,7 +19,7 @@ const root = new URL('../../../', import.meta.url);
 const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'));
 const defs = read('schemas/source/defs.schema.json').$defs;
 const settle = () => new Promise((r) => setTimeout(r));
-const CART = { requires: { capabilities: {} }, time_policy: { rate: 50 } };
+const CART = { requires: { capabilities: { policy: 1, fact: 1 } }, time_policy: { rate: 50 } };
 const files = new Map<string, unknown>([
   ['text.json', { bolt: 'A bolt slides back.', blank: '~' }],
 ]);
@@ -399,6 +399,6 @@ test('a length of time is typed and shown in words, with what it is in real time
   await wait.press('Edit what it does');
   await wait.press('5 minutes');
   assert.ok(wait.all().some((x) => x.props?.onChangeText && x.props.defaultValue === '5 minutes'));
-  const none = await open({ requires: { capabilities: {} } });
+  const none = await open({ requires: CART.requires });
   assert.ok(!none.says().some((w) => /real time/.test(w)));
 });

@@ -42,7 +42,7 @@ const asked: string[] = []; // each GET /fights
 let fights: object = { why: 'none yet' }; // what it answers
 let held: (() => void)[] | undefined; // when set, each /fights waits here to answer
 const posts: { file: string; ops: { path: unknown[]; value?: unknown; delete?: true }[] }[] = [];
-const ROOMS = ['7', '8'].map((key) => ({ ref: `w@1:room/${key}`, kind: 'room', key }));
+const HERE = ['room/7', 'room/8', 'npc/a', 'npc/b'].map((at) => ({ ref: `w@1:${at}`, kind: at.slice(0, -2), key: at.slice(-1) })); // prettier-ignore
 /** The builder api: each file's source and its kind's `/schema/<dir>` as write.ts answers it. */
 async function api(path: string, sent?: any): Promise<[number, any]> {
   if (sent)
@@ -55,7 +55,7 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
     return [200, { hash, fights }];
   }
   if (path.startsWith('/users?file=')) return [200, [{ by: 'w@1:npc/n', kind: 'npc' }]];
-  if (path === '/story') return [200, { map: [], graph: { nodes: ROOMS, edges: [] }, files: {} }];
+  if (path === '/story') return [200, { map: [], graph: { nodes: HERE, edges: [] }, files: {} }];
   if (path === '/templates') return [200, []];
   const dir = /^\/schema\/(\w+)$/.exec(path)?.[1];
   if (dir === 'outline') return [404, null]; // write.ts serves no /schema/outline (guard.ts DIRS)
@@ -134,7 +134,7 @@ const button = (s: { shown: () => any[] }, w: string) =>
   s.shown().find((x) => x.props?.accessibilityRole === 'button' && words(x) === w);
 /** What the gestures since the last call wrote, with what Build holds until its thing is whole (held.ts). */
 const sent = () => [...posts.splice(0), ...holding.splice(0)].flatMap((p) => p.ops);
-const TURNED = /^requires$|[.]/; // the module a write turns on, and a root file's words (turns.ts)
+const TURNED = /^requires$|^roles$|[.]/; // the module a write turns on, a speaker's place in the cast, a root file's words
 /** The nodes inside the block at `path`. */
 const within = (s: { file: string; shown: () => any[] }, path: unknown[]) =>
   nodes(s.shown().find((x) => x.key === `${s.file}:${JSON.stringify(path)}`)?.props.children);
@@ -270,7 +270,7 @@ for (const [p, op] of rows) {
     for (const v of ROOTS.includes(kind) ? [{}] : [...VARIANTS, ...[FIRST[kind] ?? {}].flat()]) {
       const its = async (g: string, doc: object) =>
         (await gesture(kind, f, g, doc)).filter(
-          (o) => f === 'requires' || !TURNED.test(String(o.path[0])),
+          (o) => f === o.path[0] || !TURNED.test(String(o.path[0])),
         );
       ops = await its('create', { ...v });
       if (op !== 'create') ops = await its(op, { ...v, [f]: ops[0] ? whole(ops[0]) : '7' });

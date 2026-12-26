@@ -61,7 +61,8 @@ export function rulePage(m: Made, drop: ReactNode, kind?: ReactNode): ReactNode[
   const often = oftenSaid(whole, valued(m));
   const places = Object.fromEntries([
     ...PARTS.map((k) => [k, '']),
-    ...OFTEN.map((k) => [k, 'often']),
+    // one that names a thing has no line until it is chosen: its field stands among the rest
+    ...OFTEN.filter((k) => !['zone', 'extends'].includes(k) || (f.doc[k] ?? whole[k])).map((k) => [k, 'often']), // prettier-ignore
   ]);
   const theirs = [f.doc.extends, f.doc.abstract].some((x) => x !== undefined); // what it does can be another's to write
   const own = PARTS.filter((k) => !theirs || Object.hasOwn(f.doc, k));

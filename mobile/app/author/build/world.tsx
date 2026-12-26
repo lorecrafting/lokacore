@@ -1,4 +1,4 @@
-// size: allow 330, a named field: its picks, its New, its typing and its refusal in one place
+// size: allow 345, a named field: its picks, its New, its typing and its refusal in one place
 // The World card's block (slices 6.1a-b), which a root field the registry gives to
 // world.tsx draws as (generic.tsx `claims`), and its long-list field; the World tab is worldtab.tsx's.
 import { cloneElement, type ReactElement } from 'react';
@@ -105,7 +105,7 @@ const ref = (
   at: At,
   p: Step[],
   v: string,
-  got: { kind: string; keys: string[]; nodes?: typeof known.nodes },
+  got: { kind: string; keys: string[]; nodes?: typeof known.nodes; only?: boolean }, // `only`: none can be made here
 ) =>
   field(
     id(at, p),
@@ -121,7 +121,7 @@ const ref = (
         known.rooms,
         known.here(),
       ),
-      add: maker(at, p, got.kind),
+      add: got.only ? undefined : maker(at, p, got.kind),
     },
     (k, b) => set(at, p, k, b),
   );
@@ -135,11 +135,18 @@ const maker = (at: At, p: Step[], kind: string) => {
   return k && { one: k.one, go: () => void newFor(at, p, k) };
 };
 
-/** What `at`'s thing may extend: the others of its kind, those that are only patterns among them (extends.ex). */
-const patterns = (at: At) => {
+type Aimed = { target?: { kind?: string } };
+/** What `at`'s thing, saying `doc`, may extend: the others of its kind, those that are only patterns among them (extends.ex),
+ * and for a spell or an action one done to the same sort of thing, as the two targets become one. */
+const patterns = (at: At, doc?: Aimed) => {
   const mine = stem(at.file);
+  const actions = (known.story as { actions?: Record<string, Aimed> } | undefined)?.actions;
+  const aim = (at.kind === 'actions' && doc?.target?.kind) || undefined;
+  const other = (k: string) => (aim && (actions?.[k]?.target?.kind ?? aim)) !== aim;
   const keys = held().flatMap((t) => (t.dir === at.kind ? [t.key] : []));
-  return [...keys, ...choices(nodeOf(at.kind!), known.nodes)].filter((k) => k !== mine);
+  return [...keys, ...choices(nodeOf(at.kind!), known.nodes)].filter(
+    (k) => k !== mine && !other(k),
+  );
 };
 
 /** A source file's form's long field (`At.long`; `read` a root file's doc): a definition reference
@@ -163,7 +170,11 @@ export const refs = (read: Read) => (at: At, p: Step[], v: unknown, s: Shape) =>
     return ref(read, at, p, its, { kind: cast, keys: choices(cast, reachable(known.nodes, known.story, at.file)) }); // prettier-ignore
   }
   if (own.join() === 'extends' && (v === undefined || typeof v === 'string'))
-    return ref(read, at, p, v ?? '', { kind: nodeOf(at.kind!), keys: patterns(at) });
+    return ref(read, at, p, v ?? '', {
+      kind: nodeOf(at.kind!),
+      keys: patterns(at, read(at.file) as Aimed),
+      only: (read(at.file) as Aimed | undefined)?.target?.kind === 'spell',
+    });
   // a global ref's object keeps its own form
   if (
     !(hour || (s.as === 'claimed' && s.claim === 'DefinitionRef')) ||

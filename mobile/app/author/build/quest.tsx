@@ -32,6 +32,7 @@ const WORDS = {
   patrol: 'Patrol',
   expedition: 'Expedition',
   journalAdd: 'Journal',
+  unnamed: (what: string, add: string) => `Type the name first, in ${what}, then press ${add}.`,
   ending: 'New ending',
   addEnding: 'Add ending',
   failing: 'New way to fail',
@@ -103,7 +104,7 @@ function newEnding(
       .toLowerCase()
       .replace(/['’]/g, '')
       .replace(/[\s-]+/g, '_');
-    if (!outcome) return;
+    if (!outcome) return void tell(WORDS.unnamed(label, add));
     if (!KEY.test(outcome)) return void tell(WORDS.badName);
     if (ruleThat(quest, area, { op, outcome }, when)) drafts.delete(box);
   };

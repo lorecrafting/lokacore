@@ -6,6 +6,7 @@ import type { Defs } from '../../../../kernel/ts/play/generic.ts';
 import { patrols, pays } from './given.ts';
 import type { Obj, Ops, Step } from './formwrite.ts';
 
+type Named = { path: Step[]; value: unknown };
 /** Another person speaks a conversation: they take the old speaker's place in its cast (dialogues.ex `roles`). */
 const recast = (doc: Obj | undefined, o: Ops): Ops =>
   o.flatMap((x) => {
@@ -74,7 +75,17 @@ export function cast(doc: Obj | undefined, o: Ops): Ops {
       : v;
   };
   const own = [...o, ...recast(doc, o), ...led(o)].map((x) => 'delete' in x ? x : { ...x, value: named(x.value, x.path as Step[], true) }); // prettier-ignore
-  return [...own, ...joined, ...onceOnly(doc, own)];
+  const every: Ops = [...own, ...joined, ...onceOnly(doc, own)];
+  const places = every.filter(
+    (x) => x.path[0] === 'roles' && x.path.length === 2 && !('delete' in x),
+  ) as Named[];
+  // one that follows a pattern has no cast of its own yet: its places are written in one
+  return doc?.roles || !places.length
+    ? every
+    : [
+        ...every.filter((x) => !places.includes(x as Named)),
+        { path: ['roles'], value: Object.fromEntries(places.map((x) => [x.path[1], x.value])) },
+      ];
 }
 
 /** The least part `f` of answer `c` that the compiler takes whole: a story point named by the answer that reaches it

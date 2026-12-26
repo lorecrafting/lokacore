@@ -1,4 +1,4 @@
-// size: allow 710, the quest page: its cases share one compiled world and the page over it
+// size: allow 720, the quest page: its cases share one compiled world and the page over it
 // A quest's own page (author/build/quest.tsx, questpage.tsx, questwalk.tsx, questjournal.tsx, questways.ts). Its sentences
 // are questsaid.test.ts's. What acts on a quest is
 // the kernel's to say (kernel/ts/test/questpath.test.ts); here, how the page says it, where a line leads and what an Add writes.
@@ -254,9 +254,12 @@ test('its endings each say what brings them, and lead there', async () => {
 });
 
 // Breaks: a new ending's rule with the typed words for a key, on another quest's play or in a room its area may not name,
-// or an ending no key can be made of written.
+// an ending no key can be made of written, a press with no name typed that says nothing, or a rule whose condition's module
+// is off, which the compiler refuses.
 test('a typed ending makes the rule that brings it, in a room of its own area', async () => {
   const draw = await page();
+  await press(draw(), 'Add ending');
+  assert.match(words(draw()), /Type the name first, in New ending, then press Add ending\./);
   type(draw(), 'New ending', ' 9 lives ');
   await press(draw(), 'Add ending');
   assert.equal(posts.length, 0);
@@ -264,8 +267,11 @@ test('a typed ending makes the rule that brings it, in a room of its own area', 
   type(draw(), 'New ending', " Ring's Sold ");
   await press(draw(), 'Add ending');
   assert.equal(posts[0]![1].area, 'keep');
-  const fields = Object.fromEntries(wrote()[0].map((o: any) => [o.path.join('.'), o.value]));
-  assert.deepEqual(fields, {
+  const [on, own] = wrote().map((ops) =>
+    Object.fromEntries(ops.map((o: any) => [o.path.join('.'), o.value])),
+  );
+  assert.deepEqual(on, { 'requires.capabilities.policy': 1 });
+  assert.deepEqual(own, {
     on: { event: 'entity_entered_room', room: 'hall', player: true },
     when: ready,
     steps: [{ op: 'quest.resolve', outcome: 'rings_sold', quest: 'ring' }],
