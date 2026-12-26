@@ -30,6 +30,7 @@ const WORDS = {
   add: '＋ Add something',
   recent: 'Recent changes',
   loading: 'Loading…',
+  failed: 'The world could not be read.',
   lately: 'Recently opened',
   new: (kind: string) => `New ${kind}`,
   typed: (k: Kind) => (k.dir === 'spell' ? 'the word that casts it' : `${k.one} name`),
@@ -130,13 +131,18 @@ function kindRow(k: Kind, its: Thing[]) {
     </View>
   );
 }
-/** The world is still to be read for the first time; one that does not compile never is: the strip says why. */
-export const unread = () => !known.story && !standing({ diagnostics: known.said });
+/** What stands for a world not read yet; '' once it is, and for one that does not compile: the strip says why. */
+export const unread = () =>
+  known.story || standing({ diagnostics: known.said })
+    ? ''
+    : known.failed
+      ? WORDS.failed
+      : WORDS.loading;
 function kinds() {
   if (unread())
     return [
       <View key="loading" style={row}>
-        {note(WORDS.loading)}
+        {note(unread())}
       </View>,
     ];
   const all = things();

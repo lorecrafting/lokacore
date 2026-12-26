@@ -194,7 +194,7 @@ beforeEach(() => {
     },
   });
 });
-const buttons = (el: unknown) => nodes(el).filter((n) => n.props?.accessibilityRole === 'button');
+const buttons = (el: unknown) => nodes(el).filter((n) => /button|link/.test(n.props?.accessibilityRole)); // prettier-ignore
 const name = (n: any) => n.props.accessibilityLabel ?? words(n);
 const labels = (el: unknown) => buttons(el).map(name);
 const press = async (el: unknown, label: string) => {

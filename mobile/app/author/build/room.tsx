@@ -37,6 +37,7 @@ export function story(
   void api?.('/story').then(
     ([status, json]) => {
       if (n !== asked) return;
+      known.failed = status !== 200;
       if (status === 200) {
         const told = json as Story | null;
         known.rooms = Array.isArray(told?.map) ? told.map : [];
@@ -49,7 +50,8 @@ export function story(
       }
       redraw(); // a refusal or question still shows when the map does not come (a compile error)
     },
-    () => {}, // the server down: the page waits for the next message
+    // the server down: the page waits for the next message
+    () => n === asked && ((known.failed = true), redraw()),
   );
 }
 

@@ -200,7 +200,7 @@ function body(ref?: string): ReactNode[] {
       ? []
       : [
           <View key="about" style={MIDDLE}>
-            {note(all.length ? WORDS.about : unread() ? WORDS.loading : WORDS.none)}
+            {note(all.length ? WORDS.about : unread() || WORDS.none)}
           </View>,
         ]),
     all.length ? search() : null,

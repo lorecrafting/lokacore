@@ -45,7 +45,9 @@ async function project(entry: string, fold: string | RegExp = '＋ Add something
   await button('Project').click();
   const open = sheet(p).getByRole('button', { name: fold, exact: true });
   if ((await open.getAttribute('aria-expanded')) !== 'true') await open.click();
-  await sheet(p).getByRole('button', { name: entry, exact: true }).first().click();
+  const named = { name: entry, exact: true };
+  const row = sheet(p).getByRole('button', named).or(sheet(p).getByRole('link', named)); // a new thing's row, or a name
+  await row.first().click();
 }
 /** `key`'s page, found by its key; searched again while /story does not name it yet. */
 async function find(key: string) {
@@ -73,7 +75,7 @@ test('a blank world is made and opened from Build', LONG, async () => {
   p = await book(1280); // mutate-skip: a viewport width
   p.setDefaultTimeout(15_000); // a missed control fails in seconds
   await button('Project').click();
-  await sheet(p).getByRole('button', { name: 'World settings', exact: true }).click();
+  await sheet(p).getByRole('link', { name: 'World settings', exact: true }).click();
   await sheet(p).getByRole('button', { name: 'Everything else', exact: true }).click();
   await sheet(p).getByRole('button', { name: 'Worlds', exact: true }).click();
   await p.getByRole('textbox', { name: 'new_world' }).fill('yard');
@@ -318,7 +320,7 @@ test('an answer starts a quest', CASE, async () => {
   );
   await sheet(p).getByText('Time runs out 2h of game time after it starts.').waitFor();
   await find('npc_1');
-  await act('1 conversation').click(); // the line stands open, as it was left
+  await sheet(p).getByRole('link', { name: '1 conversation', exact: true }).click(); // the line stands open, as it was left
   await adds('Starts a quest'); // its field, with the quests to pick
   await lands(
     () => act('quest_1').click(),

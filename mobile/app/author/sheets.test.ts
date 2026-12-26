@@ -79,6 +79,13 @@ test('a page being read says so; a new person is called one', async () => {
   assert.ok(says());
   body = [createElement('head', { key: 'inspected' }), undefined];
   assert.ok(says(), 'its head alone is no page');
+  // Breaks (loka-mgcff.11): the kind of thing a long page is, scrolled away from its title; the page without its words.
+  body = [body, 'The words.'];
+  const all = nodes(Frame({ id: 'slow:x', ...frame }));
+  const scrolled = nodes(all.find((n) => n.type === 'ScrollView'));
+  const heads = (of: { type: unknown }[]) => of.filter((n) => n.type === 'head').length;
+  assert.deepEqual([heads(all), heads(scrolled)], [1, 0]);
+  assert.ok(scrolled.some((n) => [n.props?.children].flat(9).includes('The words.')));
   for (body of [[undefined, 'The words.'], null, [null, false]])
     assert.ok(!says(), 'drawn, or nothing');
   await import('./build/thing.tsx');

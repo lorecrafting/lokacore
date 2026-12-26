@@ -126,7 +126,7 @@ const small = (p: Page, least = 44) =>
     (least) =>
       [
         ...document.querySelectorAll(
-          ':is([role=dialog], [role=region]) :is([role=button], [role=switch], input, textarea)',
+          ':is([role=dialog], [role=region]) :is([role=button], [role=link], [role=switch], input, textarea)',
         ),
       ]
         .filter((e) => !e.className.includes('textHasAncestor')) // a name among a sentence's words (react-native-web's mark)
@@ -176,9 +176,10 @@ test(
       `Delete ends ${by.x - drop.x - drop.width} px short`,
     );
     await sheet(p).getByRole('button', { name: 'Fields' }).click();
-    await sheet(p).locator('input').first().waitFor();
+    const fields = sheet(p).locator('input, textarea');
+    await fields.first().waitFor();
     const ends = (all: Element[]) => all.map((e) => e.getBoundingClientRect().right);
-    const rules = await sheet(p).locator('input').evaluateAll(ends);
+    const rules = await fields.evaluateAll(ends);
     assert.ok(rules.length > 0 && Math.max(...rules) <= left - 24, `fields end at ${rules}`);
     assert.deepEqual(await small(p, 32), []);
     await p.close();
@@ -251,7 +252,7 @@ test('an answer played in view leaves the page where it was', LONG, async () => 
   await p.setViewportSize({ width: 390, height: 640 });
   await search(p, 'bess', /Bess/); // her talk has four answers
   await sheet(p)
-    .getByRole('button', { name: /^\d+ conversations?$/ })
+    .getByRole('link', { name: /^\d+ conversations?$/ })
     .click(); // no pencil first
   const every = sheet(p).getByRole('button', { name: 'Show every answer' });
   await every.waitFor();

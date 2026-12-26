@@ -25,16 +25,16 @@ import './first.tsx'; // sets known.first
 import { block, field, WORDS } from './form.tsx';
 import { runs, type Block, type Mechanics, type Obj, type Ops, type Write } from './formwrite.ts';
 import { afterFields } from './homes.tsx';
-import { fileName, refOf } from './refs.ts';
+import { refOf } from './refs.ts';
 import { given } from './given.ts';
 import { known } from './known.ts';
 import { heads, quietly } from './ownpage.tsx'; // a cycle: read at render time only
 import { foot, io, refusal } from './roomedit.tsx';
 import { lines, scenic } from './scene.tsx';
-import { whenPlays } from './trigger.tsx';
 import { calendar } from './play.tsx';
 import { refusePlan } from '../../../../kernel/ts/play/spawns.ts';
 import { schedule } from './schedule.tsx';
+import { titled } from './things.ts';
 import { spawnBlocks } from './spawn.tsx'; // a cycle: read at render time only
 import { inspected } from './inspected.tsx'; // a cycle: read at render time only
 import { Foot, sheets } from './sheet.tsx';
@@ -315,9 +315,7 @@ function rootOf(g: Got): Obj {
 }
 
 sheets.def = {
-  title: (file) =>
-    (file.includes('scenes/') && whenPlays(refOf(file, known.files) ?? '')) ||
-    fileName(file, known.files, known.story, known.rooms),
+  title: (file) => titled(file),
   heads,
   // nothing but its title until it is read, so the sheet says it loads
   body: (file) => [quietly(file) !== undefined && !heads(file) && inspected(file), body(file)],

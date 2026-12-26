@@ -49,6 +49,7 @@ export type At = {
   spot?: string; // where a field is drawn a second time: the page's, under its own page (here.tsx)
   undo?: string; // the Undo chip's name for a write, when not its field's
   flush?: true; // its own fields line up with the page's edge, though a block holds them (settings.tsx)
+  alone?: number; // how deep the one field stands that a page draws, with no block round it (first.tsx)
   open?: string; // drawn as this open part of its own page: only a list's entries fold, and the part's name is not said again
   notes?: true; // each field shows its schema's description: the plain form's, never a page's of sentences (`about`)
   lasts?: boolean; // the number at its path is a length of game time, which no caption says (sentencepick.tsx)

@@ -23,7 +23,7 @@ for (const type of ['click', 'keydown'])
   globalThis.addEventListener?.(
     type,
     (e) => {
-      const el = (e.target as Element | null)?.closest?.('[role=button]');
+      const el = (e.target as Element | null)?.closest?.('[role=button], [role=link]');
       pressed = el ? { el, at: Date.now(), bottom: el.getBoundingClientRect().bottom } : undefined;
     },
     true,

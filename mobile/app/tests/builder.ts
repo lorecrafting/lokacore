@@ -21,7 +21,8 @@ const app = resolve(import.meta.dirname, '..');
 const repo = resolve(app, '../..');
 const tmp = mkdtempSync(join(tmpdir(), 'loka-build-'));
 export const cart = join(tmp, 'cart');
-const artifact = '.dev-cartridge/builder/current.json'; // under mobile/app: Metro serves only its own tree
+// under mobile/app: Metro serves only its own tree; a run's own, so two can go at once
+const artifact = `.dev-cartridge/builder-${process.pid}/current.json`;
 // ponytail: a probed port is free only until a server takes it; a clash fails before() as `exited`.
 const free = () =>
   new Promise<number>((found) => {

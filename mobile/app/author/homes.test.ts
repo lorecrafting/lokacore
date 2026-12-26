@@ -133,7 +133,8 @@ beforeEach(() => {
     },
   });
 });
-const buttons = (el: unknown) => nodes(el).filter((n) => n.props?.accessibilityRole === 'button');
+const buttons = (el: unknown) =>
+  nodes(el).filter((n) => /button|link/.test(n.props?.accessibilityRole));
 const labels = (el: unknown) => buttons(el).map(words);
 const press = async (el: unknown, label: string) => {
   buttons(el)

@@ -66,7 +66,7 @@ const spawned = (kind?: string, key?: string) => {
 let entities: { id: string; name: string; room_line?: string }[] = []; // who the page shows
 const settle = () => new Promise((r) => setTimeout(r, 5));
 const buttons = (tree: unknown) =>
-  nodes(tree).filter((n) => n.props?.accessibilityRole === 'button');
+  nodes(tree).filter((n) => /button|link/.test(n.props?.accessibilityRole));
 const named = (tree: unknown, label: string) =>
   buttons(tree).find((n) => (n.props.accessibilityLabel ?? words(n)) === label);
 /** The page of `it` with its source and schema read. */

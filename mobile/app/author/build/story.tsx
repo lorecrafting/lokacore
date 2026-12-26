@@ -156,7 +156,7 @@ function foot(s: L.Story, refused: boolean) {
 }
 function body(): ReactNode[] {
   const s = known.story;
-  if (!s) return [refusal(), <View key="none">{note(unread() ? WORDS.loading : WORDS.none)}</View>];
+  if (!s) return [refusal(), <View key="none">{note(unread() || WORDS.none)}</View>];
   const o = L.outlineOf(s);
   settled(o);
   const why = s.outline && 'refused' in s.outline ? s.outline.refused : undefined;

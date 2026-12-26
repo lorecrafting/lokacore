@@ -106,7 +106,7 @@ async function page(more: object = {}, compiled: object = more) {
   });
   const draw = () => sheets.item!.body('pie');
   for (let i = 0; i < 4; i++) (draw(), await settle());
-  const buttons = () => nodes(draw()).filter((n) => n.props?.accessibilityRole === 'button');
+  const buttons = () => nodes(draw()).filter((n) => /button|link/.test(n.props?.accessibilityRole));
   return {
     labels: () => buttons().map((n) => words(n)),
     said: () => words(draw()),

@@ -90,7 +90,7 @@ async function refusal(p: Page) {
   await sheet(p).getByRole('heading', { name: 'To fix' }).waitFor();
   const row = sheet(p).getByText(/^an oilskin coat: weight \(grams\): this /);
   assert.doesNotMatch(await row.innerText(), /toolbox|schemas\/|\.json\b|mass_grams/);
-  await row.getByRole('button', { name: 'an oilskin coat' }).click(); // its file's sheet, the field at fault outlined (form.tsx aiming)
+  await row.getByRole('link', { name: 'an oilskin coat' }).click(); // its file's sheet, the field at fault outlined (form.tsx aiming)
   assert.ok(await box().evaluate(ringed), 'the field at fault is outlined');
   return [refused, lastGood];
 }

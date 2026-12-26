@@ -448,6 +448,17 @@ test('a sentence at rest is plain words, which wrap', () => {
   assert.ok(parts(false) === 1 && parts(true) > 1);
 });
 
+// Breaks (loka-mgcff.11): a name that leads drawn as a button, which the web lays out as a box: one that wraps
+// leaves the full stop after it at the far edge.
+test('a name that leads is a link within its line', () => {
+  const role = (v: object, editing: boolean) =>
+    nodes(quiet.sentence([{ text: 'fog', key: 'n', open: false, press() {}, ...v }], editing))
+      .map((n) => n.props?.accessibilityRole)
+      .filter(Boolean);
+  assert.deepEqual(role({ leads: true }, false), ['link']);
+  assert.deepEqual(role({}, true), ['button'], 'a value being changed opens in place');
+});
+
 // Breaks (loka-mgcff.5): a press on a word of the condition in a value's box shutting the box, so it cannot be changed there.
 test('a condition is changed in the box its value opens', async () => {
   compiled.disposition = { hostile: {} };

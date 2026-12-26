@@ -56,7 +56,11 @@ const NEWS = {
 /** What comes and goes, in a place that is always there, so news neither moves the page (a page that moves loses the
  * press on it, loka-4ndk5) nor covers what can be pressed: in the strip over the page when wide, else a line under it. */
 export const news = (style: object | undefined, ...items: ReactNode[]) =>
-  createElement(View, { key: 'news', testID: 'loka-news', style: { ...NEWS, ...style } }, ...items);
+  createElement(
+    View,
+    { key: 'news', testID: 'loka-news', style: { ...NEWS, ...style } },
+    ...items.map((i) => i || null), // an empty text is no child of a View, which logs it at every draw
+  );
 export const BESIDE = { flex: 1, paddingHorizontal: 0 }; // mutate-skip: layout
 export const ABOVE = { backgroundColor: ink('card') }; // over a phone's panel, its own paper
 /** The strip's left end; the tabs stand at its right when `wide`. */
