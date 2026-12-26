@@ -1,4 +1,4 @@
-// size: allow 320, a named field: its picks, its New, its typing and its refusal in one place
+// size: allow 330, a named field: its picks, its New, its typing and its refusal in one place
 // The World card's block (slices 6.1a-b), which a root field the registry gives to
 // world.tsx draws as (generic.tsx `claims`), and its long-list field; the World tab is worldtab.tsx's.
 import { cloneElement, type ReactElement } from 'react';
@@ -33,8 +33,10 @@ import {
   type Ops,
   type Step,
 } from './formwrite.ts';
-import { offers, ordered } from './refs.ts';
-import { known } from './known.ts';
+import { COMMANDS } from '../../../../kernel/ts/play/allowed.ts';
+import { nodeOf } from '../../../../kernel/ts/play/keys.ts';
+import { offers, ordered, stem } from './refs.ts';
+import { held, known } from './known.ts';
 import { row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 import { ownCaption } from './captions.ts';
@@ -132,6 +134,13 @@ const maker = (at: At, p: Step[], kind: string) => {
   return k && { one: k.one, go: () => void newFor(at, p, k) };
 };
 
+/** What `at`'s thing may extend: the others of its kind, those that are only patterns among them (extends.ex). */
+const patterns = (at: At) => {
+  const mine = stem(at.file);
+  const keys = held().flatMap((t) => (t.dir === at.kind ? [t.key] : []));
+  return [...keys, ...choices(nodeOf(at.kind!), known.nodes)].filter((k) => k !== mine);
+};
+
 /** A source file's form's long field (`At.long`; `read` a root file's doc): a definition reference
  * (`DefinitionRef`) names a key of its field's kind (`pickKind`) the file may name; with none known
  * it stays typed. */
@@ -142,6 +151,10 @@ export const refs = (read: Read) => (at: At, p: Step[], v: unknown, s: Shape) =>
   const hour = at.kind === 'npcs' && own[0] === 'daily_schedule' && alone && typeof v === 'string';
   if (at.kind === 'rooms' && own.length === 4 && own[2] === 'actions')
     return ref(read, at, p, (v as string) ?? '', { kind: 'action', ...offers(known.nodes) });
+  if (at.kind === 'statuses' && own.length === 2 && ['blocks', 'allows'].includes(String(own[0])))
+    return ref(read, at, p, (v as string) ?? '', { kind: 'command', keys: COMMANDS });
+  if (own.join() === 'extends' && (v === undefined || typeof v === 'string'))
+    return ref(read, at, p, v ?? '', { kind: nodeOf(at.kind!), keys: patterns(at) });
   // a global ref's object keeps its own form
   if (
     !(hour || (s.as === 'claimed' && s.claim === 'DefinitionRef')) ||

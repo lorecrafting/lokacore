@@ -9,7 +9,7 @@ import type { Node, Template } from './roomedit.tsx';
 
 export type Room = MapRoom; // /story's `map` (kernel/ts/play/story.ts `rooms`)
 /** The last /story (the notebook's Story tab reads it whole), its rooms, graph nodes (the keys a new definition must not take) and source file
- * per node ref; /templates' abstract NPCs and items; the Book's redraw, a sheet's open and the api. */
+ * per node ref; /templates' abstract definitions; the Book's redraw, a sheet's open and the api. */
 export const known = {
   rooms: [] as Room[],
   nodes: [] as Node[],
@@ -38,7 +38,7 @@ export const known = {
 };
 let listed: object | undefined; // the /story the templates were asked under
 
-/** /templates' abstract NPCs and items, asked again once under each new /story; then the Book redraws. */
+/** /templates' abstract definitions, asked again once under each new /story; then the Book redraws. */
 export function held() {
   if (listed !== known.files) {
     listed = known.files;

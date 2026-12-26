@@ -220,13 +220,13 @@ async function create(t: Tree, { kind, name, from, area, extends: up }: Sent): P
   }
 }
 
-/** The abstract NPCs and items a drag may extend (`bin/loka new --extends`): files at the root or
+/** The abstract definitions a new one, or its Pattern, may extend: files at the root or
  * in an area folder; the compile drops them, so /story has none.
- * ponytail: walks and parses every npcs/items file per story change; cache by the watcher's bursts when slow. */
+ * ponytail: walks and parses every definition file per story change; cache by the watcher's bursts when slow. */
 const templates = (root: string) =>
   files(root).flatMap((rel) => {
     const at = placed(rel);
-    if (at?.ext !== 'json' || (at.dir !== 'npcs' && at.dir !== 'items')) return [];
+    if (at?.ext !== 'json') return [];
     if (there(join(root, rel))?.isSymbolicLink()) return []; // read nothing outside the tree
     try {
       const doc = JSON.parse(readFileSync(join(root, rel), 'utf8'));

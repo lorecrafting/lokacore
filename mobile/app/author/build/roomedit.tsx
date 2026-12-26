@@ -44,7 +44,7 @@ const kinded = (file: string) => {
     : stem(file);
 };
 export type Node = { kind: string; ref: string };
-export type Template = { dir: 'npcs' | 'items'; key: string }; // /templates' abstract NPC or item
+export type Template = { dir: string; key: string }; // one of /templates' abstract definitions
 
 let api: Hooks['api'] | undefined;
 let after = () => {}; // reads the map again and redraws (room.tsx `story`)
@@ -215,7 +215,7 @@ export const grows = (r: MapRoom, nodes: Node[], rooms: MapRoom[], open: (id: st
 /** Adds to room `r` a new `dir` (or a child of template `up`), its words `~`, its sheet kept open. */
 export const addTo = (
   r: MapRoom,
-  dir: Template['dir'],
+  dir: 'npcs' | 'items',
   nodes: Node[],
   held: Template[],
   open: (id: string) => void,

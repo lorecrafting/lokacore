@@ -18,6 +18,13 @@ const SETTINGS: Record<string, string> = {
   'world.gear_budget': 'attribute',
   'world.levelling': 'attribute',
 };
+/** The fields writing `v` at `path` sets, as the module table names them: its first, and one in a row of it (`choices.once`). */
+function named(path: Step[], v: unknown): string[] {
+  const [a, , c] = path;
+  const rows = path.length > 2 ? [{ [c!]: v }] : path.length === 2 ? [v] : [v].flat();
+  const inside = rows.flatMap((r) => (r && typeof r === 'object' ? Object.keys(r) : []));
+  return [String(a), ...inside.map((f) => `${a}.${f}`)];
+}
 /** The modules writing `v` at `path` of a `kind` file needs and `cart` lacks, as cartridge.json's ops. */
 function modules(kind: string, doc: Obj, cart: Cart['doc'], path: Step[], v: unknown): Ops {
   const [a, b, c] = path.map(String);
@@ -29,9 +36,12 @@ function modules(kind: string, doc: Obj, cart: Cart['doc'], path: Step[], v: unk
     const has = cart.requires?.capabilities ?? {};
     return declaring(need.filter((k) => !Object.hasOwn(has, k))) ?? [];
   }
-  if (kind !== 'areas') return (turnOn(kind, a!, cart, doc) as Ops | undefined) ?? [];
-  if (c === undefined) return []; // a whole definition of an area's file, which `/new` writes
-  return (turnOn(a!, c, cart, ((doc[a!] as Obj)?.[b!] ?? {}) as Obj) as Ops | undefined) ?? [];
+  const area = kind === 'areas'; // whose path begins with the kind and the key of the definition
+  if (area && c === undefined) return []; // a whole definition of an area's file, which `/new` writes
+  const own = area ? (((doc[a!] as Obj)?.[b!] ?? {}) as Obj) : doc;
+  return named(area ? path.slice(2) : path, v).flatMap(
+    (f) => (turnOn(area ? a! : kind, f, cart, own) as Ops | undefined) ?? [],
+  );
 }
 
 /** The key a root file says `path`'s words by, as New spawn names them (`combat.player_hit`): one `text` has no words for,
