@@ -18,7 +18,7 @@ const PATROL: Record<string, string> = {
   rejoin: 'take the player along on their patrol again',
   restart: 'start their patrol over',
 };
-const sum = (p: Obj, named: Named) => `${p.amount} ${named('resource', p.resource)}`;
+const sum = (p: Obj, named: Named) => `${p.amount ?? '…'} ${named('resource', p.resource)}`;
 /** What a test measures, and what it must reach. */
 function test(c: Obj, named: Named) {
   const kind = ['skill', 'attribute', 'resource'].find((k) => c[k] !== undefined);
@@ -76,7 +76,8 @@ const way = (to: Way, v: Value, link: string, fails: boolean): Piece[] =>
         ];
 
 /** What answer `c` does, a sentence a part it has, then where it leads, `failed` for a test's other way. */
-export function answerSaid(c: Obj, named: Named, then: Way, failed?: Way): { said: Piece[] }[] {
+export function answerSaid(c: Obj, name: Named, then: Way, failed?: Way): { said: Piece[] }[] {
+  const named: Named = (kind, v) => (v === undefined ? '…' : name(kind, v)); // not given yet (held.ts)
   const v: Value = (text, ...path) => ({ path, text: String(text ?? '…') });
   return [
     ...Object.keys(SAY)
