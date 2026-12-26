@@ -123,9 +123,7 @@ function noNode(): Thing[] {
       name: areaName(key),
     },
   }));
-  // no node holds a behaviour: the ones whose rules a thing runs are known by the file those are written in
-  const from = Object.values(known.story?.homes ?? {}).flatMap((h) => h.from ?? []);
-  const behaviours = [...new Set(from.filter((f) => f.includes('behaviours/')))].map((file) => ({
+  const behaviours = (known.story?.behaviours ?? []).map((file) => ({
     ...{
       ref: file,
       key: stem(file),

@@ -151,8 +151,7 @@ export function story(source: string, dev: Dev, diagnostics: Diagnostic[], text:
   const { nodes, edges } = conditionGraph(source, cartridgeOf(c), refs, bundled(source));
   graph.nodes.push(...nodes);
   graph.edges.push(...links(c), ...edges);
-  const todos = todoByNode(source, refs, defs);
-  const byNode: Record<string, Diagnostic[]> = {};
+  const [todos, byNode] = [todoByNode(source, refs, defs), {} as Record<string, Diagnostic[]>];
   for (const d of diagnostics) add(byNode, nodeOf(d.rel, refs), d);
   const unreached = new Set(Object.values(report.unreachable).flat());
   const [sources, inBundle] = [ownFiles(source, refs), bundledRefs(source, refs)];
@@ -162,6 +161,7 @@ export function story(source: string, dev: Dev, diagnostics: Diagnostic[], text:
     graph,
     files: sources,
     bundled: inBundle,
+    behaviours: files(source).filter((f) => /(^|\/)behaviours\/[^/]+\.json$/.test(f)),
     report,
     mend: mend(c, graph, report), // what Checks says of the reports
     facts: factUsage(c), // F1's table (storyfacts.ts); `range` is the compiler's

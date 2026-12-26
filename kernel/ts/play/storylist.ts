@@ -59,6 +59,7 @@ export type Story = {
   diagnostics: Record<string, { code?: string; path?: string }[]>;
   files: Record<string, string>;
   bundled: Record<string, string>; // a bundle member's ref => its areas/<a>.json
+  behaviours?: string[]; // each behaviour's file: no node of the graph holds one
   map: MapRoom[];
   words: Record<string, number>; // written words by node (Pacing)
   names: Record<string, string>; // written name by node, none for `~`
