@@ -1,4 +1,4 @@
-// size: allow 358, its cases share one served world
+// size: allow 368, its cases share one served world
 // npm run test:build (loka-hcnlh.33): the in-game builder's browser cases.
 // It compiles a copy of toolbox_showcase with `bin/loka dev --watch`, serves the author preview on
 // free ports, and drives the Book with Build on in stable Chrome at 390 and 1280 px, as phone.ts does
@@ -10,6 +10,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import axe from 'axe-core';
 import type { Page } from 'playwright';
+import { LABEL } from '../book/labels.ts';
 import {
   book,
   cart,
@@ -107,6 +108,13 @@ async function refusal(p: Page) {
   return [refused, lastGood];
 }
 
+/** Undo pressed once more: an undone write offers no Undo of the undo, but the one of the write before it, the first. */
+async function undoneFirst(p: Page, first: () => boolean) {
+  await undo(p).click();
+  await until(first, 'Undo went on to the first');
+  await undo(p).waitFor({ state: 'detached' });
+}
+
 // Breaks (on the builder's terms: a bad value is written and the compile refuses it,
 // nothing is held): Undo putting back anything but the last good value, or the refusal outliving
 // it; a refused write (409) or a failed one (a 500 not JSON) not shown, or clearing the last
@@ -149,7 +157,7 @@ test(
       await refused.waitFor({ state: 'detached' });
       await lastGood.waitFor({ state: 'detached' });
       assert.ok(!(await field.evaluate(ringed)), 'outline cleared after Undo');
-      assert.equal(await undo(p).count(), 0); // an undone write offers no Undo of the undo
+      await undoneFirst(p, () => readFileSync(join(cart, rel), 'utf8') === bytes);
     } finally {
       writeFileSync(join(cart, rel), bytes);
     }
