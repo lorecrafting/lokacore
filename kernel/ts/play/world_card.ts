@@ -64,11 +64,9 @@ export function pickable(
   return { kind, keys: kind === 'resource' ? [...new Set([...POOLS, ...keys])] : keys };
 }
 
-/** A key the picker refuses: one no definition of its kind has; none known yet (no compile) is free text. */
+/** A key the picker refuses: one no definition of its kind has. */
 export function refusePick(pick: ReturnType<typeof pickable>, value: string) {
-  return pick?.keys.length && value && !pick.keys.includes(value)
-    ? `no ${pick.kind} ${value}`
-    : undefined;
+  return pick && value && !pick.keys.includes(value) ? `no ${pick.kind} ${value}` : undefined;
 }
 
 /** A new root-file entry's key: lowercase words joined by `_`, not one the file has. */

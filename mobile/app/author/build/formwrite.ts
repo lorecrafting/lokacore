@@ -4,10 +4,13 @@ import type { ReactNode } from 'react';
 import type { Blocked } from '../../../../kernel/ts/play/allowed.ts';
 import { resolve, type Defs, type Shape } from '../../../../kernel/ts/play/generic.ts';
 import { caption, HEADED, RULE } from './order.ts';
+import { fitted } from './fits.ts';
+import type { Kind } from '../../../../kernel/ts/play/kinds.ts';
 import { reveal } from './reveal.ts';
-import { known } from './known.ts';
+import { held, known } from './known.ts';
 import { unmarked } from './lengths.ts';
 import { ed, run } from './roomedit.tsx';
+import type { Lack } from './lacks.ts';
 
 /** A typed field left while another gesture writes: its text is kept, and this said (loka-x1frg). */
 export const BUSY = 'Not written: another change was still saving. Try again.';
@@ -36,6 +39,7 @@ export type At = {
   claim?: (f: string) => Block | undefined;
   gate?: (ops: Ops) => string | undefined; // a write's refusal before it is sent (generic.tsx)
   pair?: (ops: Ops) => Ops; // a write with the ops it brings along (generic.tsx: an action's check and failure)
+  whole?: (ops: Ops) => Ops | undefined; // what a write sends, with what was held; none while it lacks something (held.ts)
   turns?: (ops: Ops) => Write[]; // the writes a write needs first: a module its condition needs, turned on (generic.tsx)
   kind?: string; // the file's dir, which the Rules block offers branches by (rules.tsx)
   pick?: (path: Step[], value: unknown) => string[] | undefined; // a reference field's keys (world.tsx)
@@ -68,11 +72,15 @@ type Kept = {
   saved?: [string, number][];
   aim?: { key: string; due: boolean };
   lines?: [string, string][];
+  holding?: Held[];
 };
 const kept: Record<string, Kept> = JSON.parse(globalThis.sessionStorage?.getItem(FORM) ?? '{}');
 export const opened = new Set<string>(); // the folded blocks and Add… menus open, by file and path
 export const drafts = new Map<string, string>(); // each typed field, as typed
 export const lines = new Map<string, string>(); // each Book line's unsaved words (linedraft.ts)
+/** A thing begun and not yet whole, where it stands in its file, its writes so far and what it lacks (held.ts). */
+export type Held = { file: string; at: Step[]; ops: Ops; lacks: Lack[] };
+export const holding: Held[] = [];
 let focused: string | undefined; // the typed field with the cursor, by file and path
 const saved = new Map<string, number>(); // each field written lately, by file and path: until when
 /** `key`'s caption says Saved: written less than 2 s ago (audit F4.5). */
@@ -88,11 +96,13 @@ const putSheets = () =>
     drafts: [...drafts],
     focused,
     saved: [...saved].filter(([k]) => isSaved(k)),
+    holding,
     aim: aim.due ? { ...aim } : undefined, // a new shop's sheet scrolls to it once the reload draws it
   });
 function take(id: string) {
   const was = kept[id] ?? {};
   for (const m of [opened, drafts, saved]) m.clear(); // in place: the sheets hold them
+  holding.splice(0, holding.length, ...(was.holding ?? []));
   was.opened?.forEach((k) => opened.add(k));
   was.drafts?.forEach(([k, v]) => drafts.set(k, v));
   was.saved?.forEach(([k, v]) => (saved.set(k, v), fade(k))); // a write's reload: the rest of its 2 s
@@ -202,11 +212,39 @@ export const send = (at: At, o: Ops, then = () => {}, busy = '') => {
 };
 /** What `send` writes, within a gesture already running: the gate's refusal, else nothing. */
 export const sent = async (at: At, o: Ops): Promise<string | undefined> => {
-  const w = own(at, o);
-  const no = at.gate?.(w);
-  if (no === undefined) await ed.change(...(at.turns?.(w) ?? []), [at.file, at.was, w]);
-  return no;
+  const all = own(at, o);
+  const no = at.gate?.(all);
+  if (no !== undefined) return no;
+  await deliver(at, all, (w) => ed.change(...w));
+  return undefined;
 };
+/** Sends by `go` the writes of `all`, with what was held; held too while it lacks something (held.ts). */
+async function deliver(at: At, all: Ops, go: (w: Write[]) => Promise<unknown>) {
+  const held = [...holding];
+  const w = at.whole ? at.whole(all) : all;
+  if (!w) known.redraw();
+  const back = (e: unknown) => (holding.splice(0, holding.length, ...held), Promise.reject(e)); // refused: held still
+  await go(!w ? [] : at.turns ? at.turns(w) : [[at.file, at.was, w]]).catch(back);
+}
+/** New `kind` for the field at `path`: the thing, shaped as the field takes it (fits.ts), then the field naming it. */
+export const makes = (at: At, path: Step[], kind: Kind) =>
+  run(
+    async () => {
+      const nodes = known.nodes;
+      const keys = held()
+        .filter((t) => t.dir === kind.dir)
+        .map((t) => t.key);
+      await ed.naming(kind.dir, nodes, keys, async (key, file, change) => {
+        const inFile = file.endsWith(`/${key}.json`) ? [] : [kind.dir, key];
+        const shape = Object.entries(fitted(path, kind.node));
+        const its = shape.map(([f, value]) => ({ path: [...inFile, f], value }));
+        await change([[file, null, its]]);
+        await deliver(at, own(at, ops(path, key)), change);
+      });
+    },
+    '',
+    fieldName(at, path),
+  );
 /** A write at `path`; at the root (a picked branch, a whole list) one op per top-level field. */
 export const ops = (path: Step[], value: unknown) =>
   path.length

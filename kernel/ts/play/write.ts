@@ -1,4 +1,4 @@
-// size: allow 335, the write routes share one tree, guard and journal; /delete's reference gate and row delete join them
+// size: allow 340, the write routes share one tree, guard and journal; /delete's reference gate and row delete join them
 // The editor's write path (docs/system/cartridge.md#author-preview): `GET /source`, `/schema/<dir>`
 // and `/journal`, and the POST routes that change the source tree. Every path a body names goes
 // through `guarded` (guard.ts) once; every write is a `.tmp` and a rename, recorded in the journal
@@ -84,12 +84,13 @@ function fresh(path: string, was: unknown) {
 }
 
 function change(t: Tree, { file, was, ops }: Sent) {
-  const path = guarded(t.root, file, 'read');
+  const first = file === 'text.json' && was === null; // a new world has no words of its own until its first
+  const path = guarded(t.root, file, first ? 'create' : 'read');
   if (!file.endsWith('.json')) refuse(400, 'a scene file changes by /edit, a line at a time');
-  const before = fresh(path, was);
+  const before = first ? null : fresh(path, was);
   let doc: unknown;
   try {
-    doc = JSON.parse(before);
+    doc = JSON.parse(before ?? '{}');
   } catch {
     refuse(400, `${file} is not JSON: fix it first`);
   }

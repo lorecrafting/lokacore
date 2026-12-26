@@ -1,4 +1,4 @@
-// size: allow 320, one recursion over a schema: a shape, its fields and its lists
+// size: allow 340, one recursion over a schema: a shape, its fields and its lists
 // The builder's generic schema renderer (design §6.4, slice 2.3): one source file's fields drawn from its kind's schema, each
 // gesture one `/change` op (mapedit.ts `change`). What a node draws as is kernel/ts/play/generic.ts `shapeOf`; the server validates.
 import type { ReactElement, ReactNode } from 'react';
@@ -39,6 +39,7 @@ import {
 import { lengthAt } from './lasting.tsx'; // a cycle: read at render time only
 import { choice, FLAT, offered, READS } from './abilitycaptions.ts';
 import { asRead, asRule, byUse, singular } from './order.ts';
+import { begun, short } from './held.ts';
 import { note } from './note.tsx';
 import { act } from './sheet.tsx';
 
@@ -152,7 +153,8 @@ export function block(
   const { told, name, plain: said } = headed(at, path, s, value);
   const holds = s.as === 'object' || s.as === 'array';
   const flat = FLAT[at.kind ?? '']?.includes(path.slice(at.entry ?? 0).join('.'));
-  const shut = holds && !head && !flat && told !== 'then' && folds(at, path); // a sentence never
+  const shut =
+    holds && !head && !flat && told !== 'then' && folds(at, path) && !short(at.file, path); // a sentence never, nor what is still to say
   const named = shut
     ? act(name, () => toggle(key), opened.has(key), `fold ${key}`)
     : (head ?? <Text style={LABEL}>{name}</Text>);
@@ -163,6 +165,7 @@ export function block(
     <View key={key} {...aiming(key, sides(at, path))}>
       {own ? null : top}
       {told || said ? null : note(about(at, node))}
+      {note(begun(at, path))}
       {hidden ? null : drawn()}
       {own ? top : null}
     </View>
@@ -186,7 +189,7 @@ function object(from: At, path: Step[], s: Extract<Shape, { as: 'object' }>, val
   const root = path.length === (at.entry ?? 0);
   const rule = at.kind === 'reactions' && root;
   const shown = (k: string) =>
-    (rule && k === 'when') || Object.hasOwn(v, k) || reveals().includes(id(at, [...path, k]));
+    (rule && k === 'when') || Object.hasOwn(v, k) || reveals().includes(id(at, [...path, k])) || short(at.file, [...path, k]); // prettier-ignore
   const drawn = (k: string) => shown(k) && !at.hide?.includes(id(at, [...path, k])); // At.hide
   const keys = [...new Set([...Object.keys(v), ...Object.keys(s.props)])].filter(drawn);
   const spawn = at.kind === 'populations' && root;
@@ -254,7 +257,9 @@ function array(at: At, path: Step[], items: Obj, value: unknown, keyed?: true) {
       () =>
         ofHour
           ? whole(addCase(list))
-          : set(at, [...path, list.length], least(items, at.defs) ?? ''),
+          : Array.isArray(value)
+            ? set(at, [...path, list.length], least(items, at.defs) ?? '')
+            : set(at, path, [least(items, at.defs) ?? '']), // no list yet: made with its first
       undefined,
       `item ${id(at, path)}`,
     ),

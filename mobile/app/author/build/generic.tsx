@@ -4,7 +4,7 @@
 // watcher; the server validates each write.
 import { choices as keysOf, reachable } from '../../../../kernel/ts/play/world_card.ts';
 import { paired, menuOf } from '../../../../kernel/ts/play/action.ts';
-import { cardMenuWith, declares, lacking, turnOn } from '../../../../kernel/ts/play/allowed.ts';
+import { cardMenuWith, turnOn } from '../../../../kernel/ts/play/allowed.ts';
 import {
   added,
   addable,
@@ -23,7 +23,7 @@ import { combat } from './combat.tsx';
 import { cutscene } from './cutscene.tsx';
 import './first.tsx'; // sets known.first
 import { block, field, WORDS } from './form.tsx';
-import { runs, type Block, type Mechanics, type Obj, type Ops } from './formwrite.ts';
+import { runs, type At, type Block, type Mechanics, type Obj, type Ops } from './formwrite.ts';
 import { afterFields } from './homes.tsx';
 import { refOf } from './refs.ts';
 import { given } from './given.ts';
@@ -32,6 +32,8 @@ import { heads, quietly } from './ownpage.tsx'; // a cycle: read at render time 
 import { foot, io, refusal } from './roomedit.tsx';
 import { lines, scenic } from './scene.tsx';
 import { calendar } from './play.tsx';
+import { overlaid, whole } from './held.ts';
+import { turns } from './turns.ts';
 import { refusePlan } from '../../../../kernel/ts/play/spawns.ts';
 import { schedule } from './schedule.tsx';
 import { titled } from './things.ts';
@@ -42,7 +44,7 @@ import { referrers } from './thing.tsx';
 import { settings } from './settings.tsx';
 import { naming, refs, world } from './world.tsx';
 
-type Got = { doc: unknown; was: string; kind: string; defs: Defs; root: Record<string, unknown> };
+type Got = { doc: unknown; disk?: unknown; was: string; kind: string; defs: Defs; root: Obj };
 const got = new Map<string, Got>(); // each file with its schema, as last read
 const fresh = new Set<string>(); // the files read under the latest /story
 export const missed = new Set<string>(); // the files a read failed for; one read since is in `got`
@@ -66,9 +68,10 @@ export function load(file: string) {
         root: { $ref: schema.$ref },
       });
       known.redraw();
-    })().catch(() => (missed.add(file), known.redraw())); // gone or half-written since the /story, or no /schema for its kind: the next /story reads it again
+    })().catch(() => (missed.add(file), file === 'text.json' && got.delete(file), known.redraw())); // gone or half-written since the /story, or no /schema for its kind: the next /story reads it again
   }
-  return got.get(file);
+  const g = got.get(file);
+  return g && overlaid(file, g);
 }
 
 function cartridge() {
@@ -124,8 +127,6 @@ function claims(kind: string, doc: Record<string, unknown>) {
     spawn[f] ?? by[(REGISTRY as Record<string, Row>)[`${kind}.${f}`]?.book?.edit ?? ''];
 }
 
-/** A write whose policy op cartridge.json lacks is not sent (allowed.ts `lacking`), but a dialogue's, which declares it
- * first (`turns`) and passes the compiler's dialogue rules (choice.ts `refuseNew`), unless its ops do not apply. */
 /** Room-line words `o` writes or changes (a room line, or a room-line variant's description), as the field
  * sends them, {prose} (form.tsx; a bare string is a text key, its words in text.json). */
 const lineWords = (o: Ops, doc: unknown) => {
@@ -155,9 +156,6 @@ const linksSelf = (words: string, key: string) =>
 export const gate =
   (kind: string, doc: unknown, key = '') =>
   (o: Ops) => {
-    const lack =
-      cart && kind !== 'dialogues' ? lacking(o, cart.doc.requires?.capabilities ?? {}) : [];
-    if (lack.length) return WORDS.needs(lack);
     // a whole shop seeded without its resource or offer would not compile (seed.ts; commerce.ex funded?, stocked?)
     const shop = o.find((x) => x.path.length === 1 && x.path[0] === 'shop')?.value as
       { resource?: string; offers?: unknown } | undefined;
@@ -267,7 +265,7 @@ export function atOf(file: string, g: Got) {
     Array.isArray(doc) ? undefined : added(doc, f, g.defs, ...npcSeed(file, doc, def, paid))?.[f];
   const mech = mechanics(g.kind, doc, g.defs);
   const claim = claims(g.kind, doc);
-  const at = {
+  const at: At = {
     file,
     was: g.was,
     defs: g.defs,
@@ -277,7 +275,8 @@ export function atOf(file: string, g: Got) {
     claim,
     gate: gate(g.kind, doc, file.replace(/^.*\//, '').replace(/\.json$/, '')),
     pair: pair(doc, g.defs, npc, npc && ownShop(file, doc) ? paid : undefined),
-    turns: (o: Ops) => (g.kind === 'dialogues' && cart ? declares(o, cart) : []),
+    whole: (o: Ops) => whole(file, g.disk ?? g.doc, rootOf(g), g.defs, o),
+    turns: (o: Ops) => turns(at, doc, o, cart, load('text.json') ?? { doc: {}, was: null }),
     kind: g.kind,
     words: textWords,
     ...runs(g.kind, doc),

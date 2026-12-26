@@ -27,18 +27,13 @@ import { act, greyed } from './sheet.tsx';
 type Props = Extract<Shape, { as: 'object' }>;
 const why = (b: Mechanics['blocked'][number]) =>
   b.caps.length ? WORDS.needs(b.caps) + (b.on ? WORDS.turnOn : '') : WORDS.first; // F10.2: the row turns it on
-/** Turn a greyed mechanic on: cartridge.json and then the field, one gesture (a refusal undoes both). */
+/** Turn a greyed mechanic on: a field that starts with a value brings its module (turns.ts); one with none is
+ * revealed empty once the module is on, before the write, as web reloads on it. */
 const turn = (at: At, start: (k: string) => unknown, k: string, on: Write) => () => {
-  const value = start(k); // none: the field is revealed empty once the capability is on
-  const field: Write[] = value === undefined ? [] : [[at.file, at.was, own(at, ops([k], value))]];
-  const empty = value === undefined && id(at, [k]); // revealed before the write: web reloads on it
-  void run(async () => {
-    const why = field.length ? at.gate?.(field[0]![2]) : undefined;
-    const caps = on[2].map((o) => String(o.path.at(-1))); // the capabilities this turns on
-    if (why && why !== WORDS.needs(caps)) return why; // refused for more: neither is written
-    if (empty) reveal(empty, true);
-    return ed.change(on, ...field).catch((e) => (empty && reveal(empty, false), Promise.reject(e)));
-  });
+  if (start(k) !== undefined) return void set(at, [k], start(k));
+  const empty = id(at, [k]);
+  reveal(empty, true);
+  void run(() => ed.change(on).catch((e) => (reveal(empty, false), Promise.reject(e))));
 };
 
 type Named = Props & { label?: string; first?: () => void }; // one field's Add has words of its own (`addOne`), and what goes before its write

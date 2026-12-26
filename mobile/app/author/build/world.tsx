@@ -17,11 +17,15 @@ import {
 import { type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { block, INPUT } from './form.tsx';
+import { fitting } from './fits.ts';
+import { KINDS, makes } from '../../../../kernel/ts/play/kinds.ts';
+import { NAMED } from '../../../../kernel/ts/play/mapedit.ts';
 import {
   BUSY,
   drafts,
   focusing,
   id,
+  makes as newFor,
   set,
   type At,
   type Block,
@@ -37,6 +41,7 @@ import { caption } from './order.ts';
 
 export const WORDS = {
   more: (n: number) => `Type a name to find ${n} more.`,
+  make: (one: string) => `New ${one}`,
 };
 const NODES = ['room', 'item', 'npc', 'transport']; // the kinds a compile's nodes hold (a long-list field)
 const SHORT = 6; // a long-list field with this many keys or fewer offers them all; also the matches' cap
@@ -68,9 +73,10 @@ export const naming =
       const got = pickable(p, nodes, named, v);
       return got && Object.hasOwn(named, got.kind) ? got : undefined;
     };
-    const long = (a: At, p: Step[], v: unknown) => {
+    const long = (a: At, p: Step[], v: unknown, s: Shape) => {
       const got = pickable(p, nodes, named, v);
-      return got?.keys.length && NODES.includes(got.kind) ? ref(a, p, v as string, got) : undefined;
+      if (got && NODES.includes(got.kind)) return ref(a, p, (v as string) ?? '', got);
+      return pick(p, v) ? undefined : refs(read)(a, p, v, s);
     };
     const gate = (o: Ops) =>
       o
@@ -93,9 +99,29 @@ const ref = (at: At, p: Step[], v: string, got: { kind: string; keys: string[] }
     id(at, p),
     ownCaption(at.kind, p.slice(at.entry ?? 0), v) ?? caption(p, v),
     v,
-    { ...got, ...ordered(got.kind, got.keys, known.nodes, known.story, known.rooms, known.here()) },
+    {
+      kind: got.kind,
+      ...ordered(
+        got.kind,
+        fitting(p, got.kind, got.keys, known.story?.facts),
+        known.nodes,
+        known.story,
+        known.rooms,
+        known.here(),
+      ),
+      add: maker(at, p, got.kind),
+    },
     (k, b) => set(at, p, k, b),
   );
+
+const made = new Map(
+  KINDS.filter((k) => makes(k) && !NAMED.includes(k.dir)).map((k) => [k.node, k]),
+);
+/** The New button of a field at `p` naming a `kind`, for a kind New makes. */
+const maker = (at: At, p: Step[], kind: string) => {
+  const k = made.get(kind);
+  return k && { one: k.one, go: () => void newFor(at, p, k) };
+};
 
 /** A source file's form's long field (`At.long`; `read` a root file's doc): a definition reference
  * (`DefinitionRef`) names a key of its field's kind (`pickKind`) the file may name; with none known
@@ -120,7 +146,7 @@ export const refs =
       : choices(kind, reachable(known.nodes, known.story, at.file));
     if (!keys) return undefined; // its root file unread: typed, refusing nothing
     const all = kind === 'resource' ? [...new Set([...POOLS, ...keys])] : keys;
-    return all.length ? ref(at, p, v ?? '', { kind, keys: all }) : undefined;
+    return ref(at, p, v ?? '', { kind, keys: all });
   };
 
 /** `keys` matching `text` by key or `name`, case ignored: the equal, then those starting with it, then
@@ -148,7 +174,12 @@ type Press = { onPressIn?: () => void };
 // ponytail: a cancelled press or a Tab to a match goes unseen; the blur's relatedTarget would see it.
 let pressing: string | undefined;
 
-type Pick = { kind: string; keys: string[]; name?: (k: string) => string };
+type Pick = {
+  kind: string;
+  keys: string[];
+  name?: (k: string) => string;
+  add?: { one: string; go: () => void }; // New, where a thing of the kind can be made
+};
 /** The key `text` names in `pick` (no two names there differ by case alone: refs.ts), itself where none has that name. */
 const keyed = ({ keys, name }: Pick, text: string) =>
   keys.includes(text)
@@ -212,6 +243,11 @@ function picks(
           { onPressIn: () => void (pressing = key) }, // native: no pointerdown
         ),
       )}
+      {pick.add &&
+        cloneElement(
+          act(WORDS.make(pick.add.one), pick.add.go, undefined, 'make') as ReactElement<Press>,
+          { onPressIn: () => void (pressing = key) },
+        )}
     </View>,
     more > 0 ? (
       <Text key={`more ${key}`} style={{ ...type.small, color: ink('dim') }}>
@@ -235,7 +271,7 @@ function input(
     const t = drafts.get(key);
     if (pressing === key || t === undefined) return;
     const k = keyed(pick, t);
-    if (t === '' || !keys.length || keys.includes(k))
+    if (t === '' || keys.includes(k))
       write(k || value); // emptied: the key shows again
     else (told.add(key), known.redraw());
   });

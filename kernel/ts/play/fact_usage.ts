@@ -5,6 +5,7 @@ export type FactUsage = {
   key: string;
   value_type: { type: string; default: unknown; minimum?: number; maximum?: number };
   scopes: string[];
+  per_subject?: boolean; // one value for each person or thing it is about
   meaning?: string;
   read: number;
   write: number;
