@@ -162,10 +162,13 @@ function saying(kind: Kind, key: string, d?: Doc): Doc {
   const parents = d?.extends !== undefined && where(d, dirOf(kind)).key === undefined;
   return (parents ? undefined : d) ?? compiledOf(kind, key)?.def ?? {};
 }
+/** The way to a file that holds several things, small: no page shows it but by its fields. */
+export const heldIn = (file: string) =>
+  rare(`For a programmer: ${file}`, () => known.open(`def:${file}`));
 /** The way to the area bundle that holds it (areas/<a>.json), as it has no file of its own; else undefined. */
 export function inBundle(kind: Kind, key: string) {
   const file = known.story?.bundled?.[refOf(dirOf(kind), key) ?? ''];
-  return file && act(WORDS.fields, () => known.open(`def:${file}`));
+  return file && heldIn(file);
 }
 export const areaOf = (file: string) => /^areas\/([^/]+)\//.exec(file)?.[1] ?? null;
 export const talks = () => given?.canon().dialogues as Dialogues | undefined;

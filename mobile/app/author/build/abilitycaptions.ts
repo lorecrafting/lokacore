@@ -169,6 +169,7 @@ export const READS: Record<string, string> = {
 export const FLAT: Record<string, string[]> = {
   actions: ['outcomes', 'outcomes.success', 'outcomes.success.narration', 'target.aimed'],
   statuses: ['narration'],
+  dialogues: ['choices'],
   ...WORLD_FLAT,
 };
 /** A choice's words, by the engine's; its underscores read as spaces where it has none. */

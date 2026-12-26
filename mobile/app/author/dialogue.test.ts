@@ -158,7 +158,9 @@ test('a refused key, link, remove or gated write sends nothing and shows why', a
   const c = await sheet({ choices: { a: { label: 'x.a', narration: 'x.n', check: {} } } });
   await c.press(`add ${c.file}:["+"]`);
   await c.press(`mechanic quest ${c.file}:["+"]`); // revealed empty: nothing to write yet
-  const quest = c.shown().find((x) => x.props?.accessibilityLabel === 'Settles a quest');
+  const quest = c
+    .shown()
+    .find((x) => x.type === 'TextInput' && x.props.accessibilityLabel === 'Settles a quest');
   quest.props.onChangeText('q');
   quest.props.onBlur();
   await settle();
