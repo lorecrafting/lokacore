@@ -1,4 +1,4 @@
-// size: allow 520, the page's rows and panel.tsx's place hooks share one controlled game
+// size: allow 521, the page's rows and panel.tsx's place hooks share one controlled game
 // The playtest's page (author/build/play.tsx, cheats.tsx): its rows as drawn and pressed, the
 // cheats and time through the real panel.tsx placeHooks over a controlled game.
 import assert from 'node:assert/strict';
