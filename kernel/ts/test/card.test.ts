@@ -181,18 +181,18 @@ test('a World picker refuses an unknown id at the field; a new entry key must be
   assert.deepEqual(room, { kind: 'room', keys: ['square'] });
   assert.deepEqual(
     [refusePick(room, 'squaer'), refusePick(room, 'square'), refusePick(room, '')],
-    ['no room squaer', undefined, undefined],
+    ['No room is called “squaer”.', undefined, undefined],
   );
   const theft = pickable(['world', 'theft', 'attribute'], nodes, { attribute: ['grit'] });
   assert.deepEqual(
     [refusePick(theft, 'grit'), refusePick(theft, 'ada')],
-    [undefined, 'no attribute ada'],
+    [undefined, 'No attribute is called “ada”.'],
   );
   // a default pool is a resource with no resources.json entry; no keys yet (no compile) is free text
   const coin = pickable(['currency'], nodes, { resource: ['coin'] });
   assert.deepEqual(
     [refusePick(coin, 'mv'), refusePick(coin, 'gold'), refusePick(pickable(['room'], [], {}), 'x')],
-    [undefined, 'no resource gold', undefined],
+    [undefined, 'No pool is called “gold”.', undefined],
   );
   // a transport's `with` is the npc it travels with, its `reverse` the transport back
   assert.deepEqual(
@@ -203,11 +203,15 @@ test('a World picker refuses an unknown id at the field; a new entry key must be
   assert.equal(pickable(['room'], nodes, {}, { global: 'x' }), undefined); // a global ref's object
   assert.deepEqual(
     [refuseKey('gold', { coin: {} }), refuseKey('gold', { gold: {} }), refuseKey('Gold', {})],
-    [undefined, 'already gold', 'a key is up to 64 lowercase letters, digits and _'],
+    [
+      undefined,
+      'There is already one called gold.',
+      'Use small letters, digits and _, starting with a letter: 64 at most.',
+    ],
   );
   assert.deepEqual(
     [refuseKey('g', {}), refuseKey('g'.repeat(64), {}), refuseKey('g'.repeat(65), {})],
-    [undefined, undefined, 'a key is up to 64 lowercase letters, digits and _'],
+    [undefined, undefined, 'Use small letters, digits and _, starting with a letter: 64 at most.'],
   );
 });
 

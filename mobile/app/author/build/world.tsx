@@ -22,6 +22,7 @@ import {
   drafts,
   focusing,
   id,
+  keep,
   set,
   type At,
   type Block,
@@ -172,11 +173,7 @@ export function field(
     if (k === value) return known.redraw();
     // not written: a typed key is kept to write on leaving unless newer typing replaced it; a press says and keeps nothing
     void send(k, busy)?.then(
-      (ok) =>
-        ok ||
-        !busy ||
-        drafts.has(key) ||
-        void (drafts.set(key, pick.name?.(k) ?? k), known.redraw()), // mutate-skip: the repaint; the harness re-renders on every read
+      (ok) => ok || !busy || keep(key, pick.name?.(k) ?? k) || known.redraw(), // mutate-skip: the repaint; the harness re-renders on every read
     );
   };
   const small = (tone: 'danger' | 'dim') => ({ ...type.small, color: ink(tone) });

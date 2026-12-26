@@ -253,7 +253,7 @@ test('a fact asked for by name stands first, open', () => {
   const open = (of: any[]) => of.some((n) => n.props?.defaultValue === 'Something was stolen');
   const again = () => nodes(sheets.facts!.body(R('fact', 'f_stolen')));
   assert.ok(open(all));
-  const stay = all.find((n) => n.props?.ref).props.ref;
+  const stay = all.findLast((n) => n.props?.ref).props.ref; // the page's own, not the open line's
   stay({}); // the page stands
   all.find((n) => label(n) === 'Edit “Something was stolen”').props.onPress({ stopPropagation() {} }); // prettier-ignore
   assert.ok(!open(again()), 'shut by hand');
@@ -394,4 +394,20 @@ test('Facts and Story say they are loading only until the world is read', (t) =>
   Object.assign(known, { story: { ...game, facts: [] }, said: [] });
   assert.match(first('facts'), /No facts yet\./, 'read, and empty');
   assert.match(first('story'), /No story yet\./, 'read, and empty');
+});
+
+// Breaks (final review F12): two facts with no words of their own drawn under one key, so React keeps both at each redraw
+// and two facts read as four, then eight.
+test('two facts not yet written are two lines, each by its key', async (t) => {
+  const facts = ['f_met', 'f_burned'].map((k) => ({ ...fact(k, 'player'), meaning: '~' }));
+  await world(t, { facts });
+  const rows = [sheets.facts!.body('')]
+    .flat(9)
+    .filter((n: any) => String(n?.key).includes(':fact/'));
+  assert.equal(new Set(rows.map((n: any) => n.key)).size, 2);
+  assert.deepEqual(
+    lines().filter((l) => l.includes('~')),
+    [],
+    'said as ~',
+  );
 });

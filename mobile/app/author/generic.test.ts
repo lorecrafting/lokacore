@@ -3,7 +3,7 @@
 // `generic` (kernel/ts/play/registry.json, held by bin/editor_gate.exs) is added, edited or removed by the sheet, each a `/change` op at the row's own path.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { test } from 'node:test';
+import { afterEach, test } from 'node:test';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
 const { story } = await import('./build/room.tsx');
@@ -36,6 +36,7 @@ const CART = {
   calendar: { hours_per_day: 20 }, // schedule.tsx's hours stop below it, not at the default 24
 }; // every gate open: rows sit in Add…'s Mechanics
 files.set('cartridge.json', CART);
+afterEach(() => files.set('cartridge.json', CART)); // `narrow` leaves its own
 let hash = 'S'; // every file's sha256 now
 const stale = new Set<string>(); // files changed on disk since the sheet read them
 const asked: string[] = []; // each GET /fights
@@ -191,7 +192,12 @@ async function gesture(kind: string, f: string, op: string, doc: Record<string, 
     if (got.length) return got;
   }
   const got = (await edit(s, [f]), sent());
-  return got.length ? got : switched(s, f); // a branch's tag (a scene's control): its picker writes it
+  const other = got.length ? got : await switched(s, f); // a branch's tag (a scene's control): its picker writes it
+  if (other.length || op !== 'edit') return other;
+  await s.press(`add ${s.file}:${JSON.stringify([f, '+'])}`); // every shape as it stands (a goal): a part of it
+  const part = s.shown().find((x) => /^add \w+ .*"\+"\]$/.test(String(x.key)));
+  part?.props.onPress();
+  return (await settle(), sent());
 }
 
 /** The branch picks in turn, until one writes `f`: those writes of `f`. */
@@ -352,12 +358,9 @@ test('each gesture writes the exact value at the exact path', async () => {
   turn(s, 'narration', 'applied');
   assert.deepEqual(await typeIn(s, ['narration', 'applied'], 'b'), [{ path: ['k.a'], value: 'b' }]);
   turn(s, 'is', '', 'fear');
-  await s.press(`on ${s.file}:["fear"]`);
+  await s.press(`on ${s.file}:["fear"]`); // it stands: nothing written
   await s.press(`remove ${s.file}:["fear"]`);
-  assert.deepEqual(sent(), [
-    { path: ['fear'], value: true },
-    { path: ['fear'], delete: true },
-  ]);
+  assert.deepEqual(sent(), [{ path: ['fear'], delete: true }]);
   turn(s, 'expired', '', 'duration');
   const selected = within(s, ['duration']).filter((x) => x.props?.accessibilityState?.selected);
   assert.deepEqual(
@@ -495,9 +498,7 @@ async function narrow(kind: string, doc: object) {
   (load(), await settle()); // a new /story reads cartridge.json again
   const s = await opened(kind, doc);
   await adding(s);
-  sent();
-  files.set('cartridge.json', CART);
-  return s;
+  return (sent(), s);
 }
 
 // Breaks: a refused row pressable with no turn-on, showing no reason, or listed above a live one; the

@@ -181,7 +181,10 @@ test("a choice's then names a known dialogue or end, as the compiler links it", 
   assert.equal(refuseLink('then', 'aldous_yard', {}, plain, keys), undefined);
   assert.equal(refuseLink('then', 'end', {}, plain, keys), undefined);
   assert.equal(refuseLink('then', '', {}, plain, keys), undefined); // cleared: removed
-  assert.equal(refuseLink('then', 'aldous_lesson', {}, plain, keys), 'no dialogue aldous_lesson');
+  assert.equal(
+    refuseLink('then', 'aldous_lesson', {}, plain, keys),
+    'No conversation is called “aldous_lesson”.',
+  );
   assert.equal(refuseLink('then', 'any', {}, plain, []), undefined); // no keys known: free text
   assert.equal(refuseLink('then_failed', 'end', {}, plain, keys), 'then_failed needs a check');
   assert.equal(refuseLink('then_failed', 'end', { check: {} }, plain, keys), undefined);

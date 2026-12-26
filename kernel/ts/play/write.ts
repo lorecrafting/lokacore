@@ -25,7 +25,7 @@ import { loka, opened, worlds } from './worlds.ts';
 type By = 'editor' | 'outside';
 export type Changed = { file: string; sha256: string | null; by: By };
 export type Change = { file: string; before: Bytes; after: Bytes };
-type Entry = { id: number; at: number; what: string; by: By; files: Change[] };
+type Entry = { id: number; at: number; what: string; by: By; files: Change[]; of?: number }; // `of`: the entry an undo took back
 export type Answer = [status: number, body: unknown];
 type Sent = Record<string, any>;
 type Tree = ReturnType<typeof tree>;
@@ -55,9 +55,9 @@ function tree(source: string, push: (changed: Changed[]) => void) {
   };
 }
 
-function record(t: Tree, what: string, by: By, changes: Change[]) {
+function record(t: Tree, what: string, by: By, changes: Change[], of?: number) {
   for (const c of changes) c.after === null ? t.cache.delete(c.file) : t.cache.set(c.file, c.after);
-  const entry = { id: ++t.ids, at: Date.now(), what, by, files: changes };
+  const entry = { id: ++t.ids, at: Date.now(), what, by, files: changes, ...(of && { of }) };
   t.journal.unshift(entry);
   t.total += size(entry);
   while (t.total > CAP && t.journal.length > 1) t.total -= size(t.journal.pop()!);
@@ -72,9 +72,9 @@ function put(root: string, rel: string, after: Bytes) {
   writeFileSync(`${path}.tmp`, after, { flag: 'wx' });
   renameSync(`${path}.tmp`, path);
 }
-function done(t: Tree, what: string, changes: Change[]): Answer {
+function done(t: Tree, what: string, changes: Change[], of?: number): Answer {
   for (const c of changes) put(t.root, c.file, c.after);
-  const id = record(t, what, 'editor', changes);
+  const id = record(t, what, 'editor', changes, of);
   return [200, { id, file: changes[0].file, sha256: sha256(changes[0].after) }];
 }
 /** The file's bytes, if the caller's `was` is still their sha256; else a 409 with them. */
@@ -177,7 +177,7 @@ function undo(t: Tree, { id }: Sent) {
     if (bytes !== c.after) refuse(409, { file: c.file, bytes, sha256: sha256(bytes) });
   }
   const back = entry.files.map((c) => ({ file: c.file, before: c.after, after: c.before }));
-  return done(t, `undo ${entry.what}`, back);
+  return done(t, `undo ${entry.what}`, back, id as number);
 }
 
 async function create(t: Tree, { kind, name, from, area, extends: up }: Sent): Promise<Answer> {

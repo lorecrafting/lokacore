@@ -7,6 +7,7 @@ import { caption, HEADED, RULE } from './order.ts';
 import { reveal } from './reveal.ts';
 import { known } from './known.ts';
 import { unmarked } from './lengths.ts';
+import { latest } from './latest.ts';
 import { ed, run } from './roomedit.tsx';
 
 /** A typed field left while another gesture writes: its text is kept, and this said (loka-x1frg). */
@@ -153,7 +154,13 @@ export const still = (key: string, shown: string) => (
   drawn.get(key) ?? shown
 );
 /** A refused write's text, kept for the next try unless newer typing replaced it (a late refusal). */
-export const keep = (key: string, v: string) => drafts.has(key) || void drafts.set(key, v);
+export const keep = (key: string, v: string) =>
+  drafts.has(key) || void (drafts.set(key, v), tried.set(key, v));
+const tried = new Map<string, string>(); // the refused text kept, until a write of the same field goes through
+const settled = (key: string) => {
+  if (tried.has(key) && drafts.get(key) === tried.get(key)) drafts.delete(key); // a later one waited, and was written
+  tried.delete(key);
+};
 export const id = (at: At, path: Step[]) => `${at.file}:${JSON.stringify(path)}`;
 /** The field a Checks refusal row points at (checks.tsx): outlined, and scrolled to once (form.tsx). */
 export const aim: { key: string; due: boolean } = { key: '', due: false };
@@ -178,7 +185,12 @@ export const set = (
 ): Promise<boolean> | undefined =>
   value === undefined
     ? void (reveal(id(at, path), true), known.redraw())
-    : send(at, ops(path, value), () => (reveal(id(at, path), false), unaim(id(at, path))), busy);
+    : send(
+        at,
+        ops(path, value),
+        () => (reveal(id(at, path), false), unaim(id(at, path)), settled(id(at, path))),
+        busy,
+      );
 /** `o` with the ops it brings along (`At.pair`). */
 export const own = (at: At, o: Ops) => at.pair?.(o) ?? o;
 /** The field at `path` as the sheet labels it, for the Undo chip: a list's one element by its list, a part of a
@@ -198,13 +210,14 @@ export const fieldName = (at: Pick<At, 'entry' | 'kind'>, path: Step[]) => {
  * Its Undo chip names the field written. */
 export const send = (at: At, o: Ops, then = () => {}, busy = '') => {
   const what = at.undo ?? (o[0] && fieldName(at, o[0].path));
-  return run(async () => (await sent(at, o)) ?? then(), busy, what);
+  return run(async () => (await sent(at, o)) ?? then(), busy, what, !!busy);
 };
 /** What `send` writes, within a gesture already running: the gate's refusal, else nothing. */
 export const sent = async (at: At, o: Ops): Promise<string | undefined> => {
   const w = own(at, o);
   const no = at.gate?.(w);
-  if (no === undefined) await ed.change(...(at.turns?.(w) ?? []), [at.file, at.was, w]);
+  if (no === undefined)
+    await ed.change(...(at.turns?.(w) ?? []), [at.file, latest(at.file, at.was), w]);
   return no;
 };
 /** A write at `path`; at the root (a picked branch, a whole list) one op per top-level field. */

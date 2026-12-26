@@ -14,7 +14,7 @@ import { nameList } from './namelist.tsx';
 import { note } from './note.tsx';
 import { commandListed, pick } from './palette.tsx';
 import * as quiet from './quiet.tsx';
-import { recentRows } from './recent.tsx';
+import { recentRows, saidInRow } from './recent.tsx';
 import { inRow, io, refusal, row, run, tell } from './roomedit.tsx';
 import { searchRows, seek, sought } from './search.tsx';
 import { act, sheets } from './sheet.tsx';
@@ -214,6 +214,10 @@ const NAMES = { paddingBottom: space.md } as const;
 
 sheets.contents = {
   title: () => WORDS.contents,
-  body: () => [refusal(), ...searchRows(commandListed, pick), ...(sought() ? [] : browse())],
+  body: () => [
+    opened.has(RECENT) && !sought() && saidInRow() ? null : refusal(),
+    ...searchRows(commandListed, pick),
+    ...(sought() ? [] : browse()),
+  ],
 };
 export { WORDS as CONTENTS };

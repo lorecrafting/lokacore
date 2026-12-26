@@ -6,6 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import { radius, size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { BESIDE } from './fieldstyle.ts';
+import { enterTray } from './focus.ts';
 import { pen } from './room.tsx';
 import { act } from './act.tsx';
 
@@ -146,7 +147,7 @@ export const sentence = (said: (string | Value)[], editing: boolean) => (
 );
 /** The one tray under a sentence: what the pressed value may be. */
 export const picker = (children: ReactNode) => (
-  <View key="picker" style={TRAY}>
+  <View key="picker" ref={enterTray} style={TRAY}>
     {children}
   </View>
 );

@@ -27,6 +27,8 @@ const build: typeof import('./build/Build.tsx') | undefined =
   process.env.EXPO_PUBLIC_LOKA_DEV_CARTRIDGE === '1' ? require('./build/Build.tsx') : undefined;
 /** The Build strip App draws above the Book in the author preview; undefined elsewhere. */
 export const Building = devClock ? build?.Strip : undefined;
+/** Its net under the Book (build/unbroken.tsx), likewise. */
+export const Unbroken = devClock ? build?.Unbroken : undefined;
 // Lazy: App.tsx imports this module in a release too, which must not parse the chapter for it.
 type Manifest = { id: string; version: string; title: string; time_policy?: { rate: number } };
 type Parsed = Canon & { manifest: Manifest };
@@ -211,6 +213,14 @@ const placeHooks = (game: Opened, latest: { current: Tools }) => ({
   undoStep: () => jumpTo(dropRest(place.steps, place.steps.length - 1), latest.current),
   drop: () => refused !== undefined && jumpTo(dropRest(place.steps, refused), latest.current),
   back: () => jumpTo(place.checkpoint ?? [], latest.current),
+  again: () => void ((placeNote = ''), jumpTo([], latest.current)),
+  /** The player put in `room`, pockets and quests kept. Returns what to tell the author where the game refuses it (a fight, a
+   * scene, a rest), '' when they were moved: nothing starts again unasked. */
+  goTo: (room: string): string => {
+    const why = askCheat(game, { op: 'go_to_room', room });
+    const here = () => roomKey(game.roomIds(), game.view().view.place.id) === room;
+    return !why || why === place.stopped?.note || here() ? '' : why;
+  },
   startIn: (room: string) => {
     const before = latest.current.session.game();
     jumpTo([], latest.current);

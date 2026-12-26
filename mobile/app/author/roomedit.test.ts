@@ -284,7 +284,7 @@ test("a person's page refuses a room no node holds without writing, and moves to
   assert.ok(!s.shown().some((n) => words(n).includes('no room')));
   await left('attic');
   assert.deepEqual(s.posts, []);
-  assert.ok(s.shown().some((n) => words(n).includes('no room attic')));
+  assert.ok(s.shown().some((n) => words(n).includes('No room is called “attic”.')));
   await left('loft');
   assert.deepEqual(
     s.posts.map(([path, sent]) => [path, sent.file, sent.ops]),
@@ -329,7 +329,7 @@ test("the Item sheet's Person pick moves the cup to hen with no typing; a typed 
   field().props.onBlur();
   await settle();
   assert.equal(s.posts.length, 1, 'fox is not sent');
-  assert.ok(s.shown().some((n) => /no \w+ fox/.test(words(n))));
+  assert.ok(s.shown().some((n) => /No \w+ is called “fox”/.test(words(n))));
   const { drafts } = await import('./build/formwrite.ts');
   assert.equal(drafts.get('put:items:cup:npc'), 'fox', 'the refused fox outlives a web reload');
   doc['items/cup.json'] = cup;
@@ -475,7 +475,7 @@ test('Delete room asks in the sheet about the files it also takes; refusals show
   assert.equal(words(alert()), 'start still names hall');
   delete (doc as Record<string, unknown>)['rooms/hall.json'];
   await s.press('Delete hall');
-  assert.equal(words(alert()), 'rooms/hall.json: not found');
+  assert.equal(words(alert()), 'hall: not found');
   const whole = nodes(foot('hall', 'rooms/hall.json', 'room:hall'));
   assert.ok(whole.some((n) => n.props?.file === 'rooms/hall.json' || words(n) === 'rooms/hall.json'), 'no file to open'); // prettier-ignore
   const bare = nodes(foot('hall', undefined, 'room:hall')).find(

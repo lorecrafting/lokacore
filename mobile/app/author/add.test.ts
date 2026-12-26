@@ -144,3 +144,11 @@ test("Shop on a person's page makes one, or opens the one there; one that extend
   assert.deepEqual(await press({ extends: 'bird' }), ['def:npcs/hen.json', true, false]);
   assert.deepEqual(await press({}), ['npc:hen', false, true]);
 });
+
+// Breaks (final review F13): a person or item added from a room's open page landing in the room the player stands in.
+test("with another room's page open, Add names that room and makes things there", async () => {
+  await press('Person in loft', 'hall', ['add', 'room:loft']);
+  assert.deepEqual(posts[1][1].ops, [{ path: ['room'], value: 'loft' }]);
+  await press('Person here', 'hall', ['add', 'room:hall']);
+  assert.deepEqual(posts[1][1].ops, [{ path: ['room'], value: 'hall' }]);
+});

@@ -22,6 +22,7 @@ import { hint } from './book/model.ts';
 import {
   bootPlace,
   Building,
+  Unbroken,
   devClock,
   frozenClock,
   played,
@@ -289,5 +290,6 @@ export default function App() {
       dev={devClock}
     />
   );
-  return Building ? <Building>{book}</Building> : book;
+  const net = Unbroken && <Unbroken startOver={startOver}>{book}</Unbroken>;
+  return Building ? <Building>{net}</Building> : book;
 }

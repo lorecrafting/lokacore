@@ -314,6 +314,9 @@ test('Checks lists refusals, unconfirmed and unwritten lines; the badge counts e
   // Breaks (audit F2.4): the strip's one count leaving a kind out, or not plain `Checks` at none.
   assert.equal(count(m), 'Checks 4');
   assert.equal(count({}), 'Checks');
+  // Breaks (final review F31): a warning, which compiles, called refused
+  const mild = { diagnostics: [{ words: 'no link', severity: 'warning' }] };
+  assert.equal(badge(mild), 'Checks · 1 to look at');
 });
 
 // Breaks: Checks not listing /todo's files (or not asking again after a compile), a file row counting the words
@@ -505,7 +508,7 @@ test('the newest map wins; a refused answer keeps it, a malformed one empties it
 test("Add here's sheet is kept before its first write, for the reload; a refusal closes it", async () => {
   const { Strip, install, open } = await import('./build/Build.tsx');
   const { addTo, refused } = await import('./build/roomedit.tsx');
-  const { kept } = await import('./build/page.ts');
+  const { restored: kept } = await import('./build/undos.ts');
   const s = store();
   keep(s, { on: true });
   Object.defineProperty(globalThis, 'localStorage', { value: s, configurable: true });
@@ -523,7 +526,7 @@ test("Add here's sheet is kept before its first write, for the reload; a refusal
     if (path === '/new') return [200, { id: 1, files: [`npcs/${(sent as any).name}.json`] }];
     if ((path === '/journal' || path === '/story') && dying) throw new TypeError('Load failed');
     if (path === '/journal') return [200, [newest, 1].map((id) => ({ id, by: 'editor' }))];
-    if (path === '/change') chip = await kept(api, 'loka-build-undo');
+    if (path === '/change') chip = await kept(api);
     if (path === '/change') return change();
     return path.startsWith('/source?') ? [200, { bytes: '{}', sha256: 'S' }] : [200, { map: [] }];
   };
@@ -537,7 +540,7 @@ test("Add here's sheet is kept before its first write, for the reload; a refusal
   assert.deepEqual(reload, ['room:hall', 'npc:npc_1', 'npc:npc_2']);
   assert.deepEqual(restored(s).sheets, ['room:hall', 'npc:npc_1'], 'the refused sheet closes');
   assert.equal(undo(), undefined, 'a put-back leaves no chip');
-  assert.equal(refused(), 'npcs/npc_2.json changed', 'its refusal shows on the sheet under it');
+  assert.equal(refused(), 'npc 2 changed', 'its refusal shows on the sheet under it');
   change = () => Promise.reject(new TypeError('Load failed'));
   assert.equal(await addTo(hall, 'npcs', [], [], open), false);
   assert.deepEqual(
@@ -585,7 +588,7 @@ test("Add here's sheet is kept before its first write, for the reload; a refusal
     'an unread journal hides Undo on the open page',
   );
   dying = false;
-  const back = (await kept(api, 'loka-build-undo')) as { ids: number[] } | undefined;
+  const back = (await kept(api)) as { ids: number[] } | undefined;
   assert.deepEqual(back?.ids, [1], 'a reload cutting /change and its journal read keeps Undo');
 });
 

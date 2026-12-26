@@ -1,4 +1,4 @@
-// size: allow 328, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
+// size: allow 334, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
 // The map's edits (editor-map-and-story-rulings.md, Left to E3b; gui-editor-design §3): each gesture
 // as write-route calls (§5.1) in order, undone together. No React or fetch here: Build passes its
 // routes in; tested from kernel/ts/test/author_mapedit.test.ts.
@@ -38,6 +38,14 @@ export const BACK: Record<string, string> = {
   down: 'up',
 };
 
+/** Whether `op` sets what `doc` already holds: writing it again would compile and reload for nothing. */
+const stands = (doc: unknown, { path, value, delete: gone }: Op) => {
+  const now = path.reduce<unknown>(
+    (at, k) => (at as Record<string, unknown> | undefined)?.[k],
+    doc,
+  );
+  return !gone && now !== undefined && JSON.stringify(now) === JSON.stringify(value);
+};
 const no = (why: string): never => {
   throw new Error(why);
 };
@@ -247,7 +255,8 @@ async function gesture<T>(io: Io, done: Done[], steps: (s: Run) => Promise<T>) {
   const change: Run['change'] = async (file, edit, was) => {
     const got = await read<never>(file);
     const ops = edit(got.doc);
-    if (ops.length) await call('change', { file, was: was ?? got.was, ops }); // a stale `was` is refused
+    if (!ops.every((op) => stands(got.doc, op)))
+      await call('change', { file, was: was ?? got.was, ops }); // a stale `was` is refused
   };
   const out = await steps({ call, read, change }).catch(async (e: unknown) => {
     // a put-back would delete what the unanswered call kept; Undo still holds the answered calls (loka-hcnlh.140)
