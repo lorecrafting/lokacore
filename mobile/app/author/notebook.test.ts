@@ -138,6 +138,13 @@ test('switching worlds posts the picked key, then reloads once /world names it',
   assert.ok(nodes(worldRows()).map(words).includes('Type the new world’s name first.'));
   assert.deepEqual(s.posts, []);
   const box = (rows: unknown[]) => nodes(rows).find((n) => n.props?.onChangeText)!.props;
+  // Break: the cursor taken by the other of the two name fields (#981's re-check, R3)
+  let taken = '';
+  const place = (n: any, at: string) => (n.ref ?? n.props.ref)({ focus: () => (taken += at) });
+  const field = (rows: unknown[]) => nodes(rows).find((n) => n.props?.onChangeText)!;
+  place(field(newWorld()), 'project');
+  place(field(worldRows()), 'worlds');
+  assert.equal(taken, 'worlds');
   box(newWorld()).onChangeText('Elsewhere'); // Project's own, not this page's
   box(worldRows()).onChangeText('Mill');
   await s.press(worldRows, 'New world');
