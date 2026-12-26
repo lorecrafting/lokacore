@@ -69,3 +69,47 @@ stay), an unwritten description, and a room whose words another holds. `dim` and
 Not checked: an empty world (read only), a release build (read only), a screen reader, a real phone, dawn and dusk pictures.
 
 Verdict: **CHANGES REQUIRED**
+
+## Re-check at `a498144c5ce3bbe5fc658b315b083900cce6f460`
+
+One commit on the reviewed head. CI there: `ci`, `book-e2e` and `graph-diff` succeeded. Used in a browser on the showcase, not only read.
+
+- **B1: fixed.** At 390 and 1440, Tab from a changed name saves it and opens the description with the focus in it; an unchanged name does so too. An emptied
+  name asks its question and a refused one says so, both keeping the field. Enter saves and Escape cancels, as before. The description opens about half a second
+  after Tab from a changed name (a click: 0.6 to 0.9 s); of 20 letters typed at 100 ms each from the Tab on, the first 1 to 3 are lost (a click: 4 to 6).
+- **S1: fixed.** 80 Downs then 80 Ups in Items at 390x800, 390x460 and 1440x800: no name covered by the foot. Add's makers by Tab at 390x800 and 390x460: none covered.
+- **S2: fixed.** The check opens Project with Items open. Names at 13 px alone fail it at 390 and 1440; names 8 px in alone fail it at 390.
+- **N1, N2: fixed**, by reading. **N3: fixed**: Shift+Tab from a name five down goes out of the list to `Items`.
+- Not broken by the fix: Items' scroll and its one stop of Tab stand after a reload at both widths; Checks opens an unwritten line (390, 1440) and a refused
+  weight (390) in full view, mid-page.
+
+New, all nits; none need hold the merge:
+
+- **N4** `mobile/app/author/build/field.tsx:439`: `onto` opens the description after the save without looking whether the author has gone elsewhere. At 1440, change a name, press
+  Tab, then Cmd+K at once and type `warden`: the search box gets `wa`, then the description opens, takes the focus and gets `rden`, which is saved on leaving it. Not seen at 390.
+- **N5** same line: Tab, then Escape before the save is over: the description opens all the same.
+- **N6** `mobile/app/author/build/field.tsx:437`: while the name's question or refusal stands, Tab stays in the name. The two presses under it are no stops of Tab (older than this change), so only
+  Shift+Tab, Escape or the mouse gets out.
+- **N7** `mobile/app/author/build/sheet.tsx:106`: a rule title of two lines is about 115 px, more than the 66 px kept clear, so at 390x460 Shift+Tab still stops on a pencil under it
+  ("When anyone dies in any room"). Not at 390x800.
+- **N8** `mobile/app/tests/build_phone.ts`: two parts of the fix have no check that fails without them (table: the top padding, the moved stop of Tab).
+
+| Fault, `build_phone.ts` | Result |
+|---|---|
+| none (a comment) | all pass |
+| `save` not awaited in `onto` | caught: "Tab goes from a room's name" |
+| the description opened even when the name is kept | caught: same |
+| the old blur put back | caught: same |
+| no bottom scroll padding | caught: "Project fits a screen", 390 and 1440 (behind the foot at name 6 and 11) |
+| the padding not used at all | caught: same |
+| no top scroll padding | **not caught** (N8) |
+| the stop of Tab not moved | **not caught** (N8) |
+| Up goes down | caught: "Project fits a screen", 390 and 1440 |
+| Project's names at 13 px, alone | caught: the 15 px and edge check, 390 and 1440 |
+| Project's names 8 px in, alone | caught: the same check, 390 only |
+
+The two faults left uncaught (spells left out of `Actions and spells`; a fold's press over a search shutting an open fold) are nits and need no test here.
+
+Not checked: every rule page by keyboard (a sweep was stopped before it finished), coming Back to a list after Enter on a name, Checks' refused weight at 1440, N1 in a picture, a screen reader, a real phone.
+
+Verdict: **APPROVE WITH NOTES**
