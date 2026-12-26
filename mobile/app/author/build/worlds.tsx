@@ -36,7 +36,7 @@ const LEFT = [
 ];
 let all: Worlds | undefined;
 let asked = false;
-let name = '';
+const names: Record<string, string> = {}; // the new world's name as typed, by the page it is typed on
 let opening = ''; // the world a switch waits on
 const SAMPLES = 'worlds samples'; // the fold's key in the sheet's open set
 // a sampler is a mechanic's demonstration, not a world to author (lantern_proof: worlds.ts FROZEN)
@@ -86,33 +86,33 @@ const opened = () =>
 const pick = (sent: () => Parameters<typeof go>[0]) => () =>
   opening ? tell(WORDS.wait) : void run(() => go(sent()));
 
-let wanted = false; // the cursor goes to the new world's name when it is next drawn
+let wanted = ''; // where the cursor goes to the new world's name when it is next drawn
 /** Asks for the new world's name (New world found by its words, or pressed with none). */
-export const askWorld = () => ((wanted = true), known.redraw());
+export const askWorld = (on = 'project') => ((wanted = on), known.redraw());
 /** A new world called as typed, in a folder of a like name: blank, or a copy of world `from`. */
-const make = (from?: string) => () => {
-  const title = name.trim();
-  if (!title) return (askWorld(), tell(WORDS.first));
+const make = (on: string, from?: string) => () => {
+  const title = names[on]?.trim();
+  if (!title) return (askWorld(on), tell(WORDS.first));
   const folders = all?.worlds.map((w) => w.name) ?? [];
   const folder = untaken(keyOf(title, 'world'), folders);
   pick(() => ({ name: folder, new: true, title, ...(from && { from }) }))();
 };
 /** The new world's name, and its New: here, and at the end of Project's `＋ Add something`. */
-export const newWorld = () => {
+export const newWorld = (on = 'project') => {
   if (!asked) ask(); // the folders taken
   return [
     <TextInput
       key="world name"
-      ref={(e) => void (e && wanted && ((wanted = false), e.focus()))}
+      ref={(e) => void (e && wanted === on && ((wanted = ''), e.focus()))}
       accessibilityLabel={WORDS.name}
       placeholder={WORDS.name}
       placeholderTextColor={ink('dim')}
-      defaultValue={name}
-      onChangeText={(v) => void (name = v)}
-      onSubmitEditing={make()}
+      defaultValue={names[on]}
+      onChangeText={(v) => void (names[on] = v)}
+      onSubmitEditing={make(on)}
       style={{ ...inRow, flex: 1, minWidth: 4 * size.touch, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
     />,
-    act(WORDS.blank, make(), undefined, 'new world'),
+    act(WORDS.blank, make(on), undefined, 'new world'),
   ];
 };
 
@@ -128,7 +128,7 @@ const picks = (list: Worlds['worlds']) =>
     ),
   );
 const copies = (list: Worlds['worlds']) =>
-  list.map((w) => act(WORDS.copy(w.title), make(w.name), undefined, `copy ${w.name}`));
+  list.map((w) => act(WORDS.copy(w.title), make('worlds', w.name), undefined, `copy ${w.name}`));
 
 /** Real worlds first, then a Samples fold (closed unless the current world is a sampler) above the
  * name row, whose copies take the samplers' while it is open. */
@@ -154,7 +154,7 @@ export function worldRows() {
       </View>
     ) : null,
     <View key="new world" style={row}>
-      {newWorld()}
+      {newWorld('worlds')}
       {copies(real)}
       {shown ? copies(samples) : null}
     </View>,

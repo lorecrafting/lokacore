@@ -18,6 +18,7 @@ import { known } from './known.ts';
 import { inRow, refusal, row, run, tell } from './roomedit.tsx';
 import { readRows, stepped, WORDS as READING, type Reader } from './reading.tsx';
 import { updated as seeUpdated } from './seeas.tsx';
+import { name } from './quiet.tsx';
 import { act } from './sheet.tsx';
 import { strip } from './source.ts';
 import { timing } from './timing.tsx';
@@ -33,6 +34,10 @@ export const WORDS = {
   advance: 'Advance',
   round: 'Next round',
   still: 'Time stands still here until you move it on.',
+  noClock: 'No clock',
+  never:
+    'This world has no clock, so time never passes and a fight stands still. Set how time passes in ',
+  settings: 'World settings',
   undo: 'Undo step',
   again: 'Start again',
   checkpoints: 'Checkpoints',
@@ -129,6 +134,11 @@ export function startPinned(game: Game) {
 type Cut = { at: number; phase: string };
 type Calendar = { units_per_hour?: number; hours_per_day?: number; solar?: Cut[] };
 export const calendar = () => (given?.canon?.() as { calendar?: Calendar } | undefined)?.calendar;
+/** Whether time passes in this world: it says how (`time_policy`). */
+const ticks = () => {
+  const { manifest } = (given?.canon?.() ?? {}) as { manifest?: { time_policy?: object } };
+  return !!manifest?.time_policy;
+};
 const clock = () => given?.game?.view?.().view; // none for a place with no game (a test's)
 /** When it is in the playtest, to the hour: `19:00 on day 2`; '' with no calendar. */
 function when() {
@@ -137,10 +147,13 @@ function when() {
 }
 /** The play line's words. */
 export const playLine = () => (when() ? WORDS.line(when()) : WORDS.play);
-/** Next round, while a fight is on: the clock moves only when it is told to, so a fight would stand still. */
+/** Next round, while a fight is on: the clock moves only when it is told to, so a fight would stand still. With no
+ * clock it stands still in play too: a press opens the playtest's page, which says so. */
 const round = () => {
   const every = clock()?.combat?.interval;
   const game = hooks?.game();
+  if (every && game && !ticks())
+    return act(WORDS.noClock, () => known.open('play'), undefined, 'round');
   return every && game ? act(WORDS.round, () => tell(game.advance(every / MINUTE)), undefined, 'round') : null; // prettier-ignore
 };
 /** The play line, first on the strip's news, and the way to the page. */
@@ -171,6 +184,7 @@ export function until({ at }: Pick<Cut, 'at'>, time: number, c?: Calendar) {
 /** Time, which only goes on: an hour, to each part of the day, or some minutes; and the last step taken back. */
 function timeRows(game: Game | undefined) {
   const at = game?.place();
+  const on = !!game && ticks();
   // a replay that stopped partway: its last step was never played, so none is taken back (a refused one the strip offers to discard)
   const whole = !!at?.steps.length && !at.stopped;
   const [c, time, minutes] = [calendar(), clock()?.time, Number(typed.minutes)];
@@ -182,11 +196,18 @@ function timeRows(game: Game | undefined) {
       </View>
     ) : null,
     <View key="still" style={row}>
-      {said(WORDS.still)}
+      {ticks() ? (
+        said(WORDS.still)
+      ) : (
+        <Text style={inRow}>
+          {WORDS.never}
+          {name(WORDS.settings, () => known.open('def:cartridge.json'))}.
+        </Text>
+      )}
     </View>,
     <View key="on" style={row}>
-      {maybe(WORDS.anHour, !!game && go(Math.ceil(hourOf(c) / MINUTE)))}
-      {game &&
+      {maybe(WORDS.anHour, on && go(Math.ceil(hourOf(c) / MINUTE)))}
+      {on &&
         c &&
         time !== undefined &&
         c.solar?.map((cut) =>
@@ -195,7 +216,7 @@ function timeRows(game: Game | undefined) {
     </View>,
     <View key="advance" style={row}>
       {field(WORDS.minutes, 'minutes', true)}
-      {maybe(WORDS.advance, !!game && Number.isSafeInteger(minutes) && minutes > 0 && go(minutes))}
+      {maybe(WORDS.advance, on && Number.isSafeInteger(minutes) && minutes > 0 && go(minutes))}
       {maybe(WORDS.undo, whole && game!.undoStep)}
       {maybe(WORDS.again, !!at?.steps.length && game!.again)}
     </View>,

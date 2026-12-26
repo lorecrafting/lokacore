@@ -1,4 +1,4 @@
-// size: allow 545, the page's rows and panel.tsx's place hooks share one controlled game
+// size: allow 565, the page's rows and panel.tsx's place hooks share one controlled game
 // The playtest's page (author/build/play.tsx, cheats.tsx): its rows as drawn and pressed, the
 // cheats and time through the real panel.tsx placeHooks over a controlled game.
 import assert from 'node:assert/strict';
@@ -45,6 +45,7 @@ const calendar = {
   ],
 };
 const canon = {
+  manifest: { time_policy: { rate: 50 } },
   facts,
   calendar,
   rooms: { [ref('room', 'mill')]: {} },
@@ -409,6 +410,11 @@ test('the play line follows the clock', (t) => {
   give({ canon: () => canon, game: { view: () => ({ view: later }) } } as never);
   updated({ kind: 'pulse' } as never);
   assert.deepEqual([redraws, line()], [1, 'Playtest · 0:00 on day 2']);
+  // Break: Next round not there until the hour changes
+  const fight = { ...later, combat: { interval: 150 } };
+  give({ canon: () => canon, game: { view: () => ({ view: fight }) } } as never);
+  for (const _ of [1, 2]) updated({ kind: 'pulse' } as never);
+  assert.equal(redraws, 2);
   // Break (self-review): an open why left as it was while the author plays on within the hour
   redraws = 0;
   opened.add('why reactions/x.json when');
@@ -455,20 +461,33 @@ test('the page says when it is, and goes on to a part of the day', () => {
 });
 
 // Breaks: a fight standing still in the playtest with nothing on the page that moves it on (F27), Next round shown with
-// no fight, or going on by another time than the round's own; the strip not drawn again when a fight begins.
+// no fight, or going on by another time than the round's own.
 test('a fight goes on a round at a press', () => {
+  const fighting = { view: { ...view, combat: { interval: 150 } } };
   const advanced: number[] = [];
   const game = { place: () => ({ steps: [] }), advance: (n: number) => (advanced.push(n), '') };
   playWith({ game: () => game as any, heard: () => ({}) });
   const strip = () => nodes(playing(false, () => {}));
   const next = () => strip().find((n) => n.props?.onPress && words(n) === 'Next round');
   assert.equal(next(), undefined);
-  give({
-    canon: () => canon,
-    game: { view: () => ({ view: { ...view, combat: { interval: 150 } } }) },
-  } as never);
+  give({ canon: () => canon, game: { view: () => fighting } } as never);
   next()!.props.onPress();
   assert.deepEqual(advanced, [2.5]);
+  // Break: a world with no clock offered to move on by a button that does nothing (#981's review, S1)
+  const { manifest: _, ...still } = canon;
+  give({ canon: () => still, game: { view: () => fighting } } as never);
+  assert.equal(next(), undefined);
+  const opens: string[] = [];
+  known.open = (id) => void opens.push(id);
+  strip()
+    .find((n) => n.props?.onPress && words(n) === 'No clock')!
+    .props.onPress();
+  assert.ok(off('Advance an hour') && off('Advance'));
+  assert.ok(drawn().some((n) => words(n).startsWith('This world has no clock, ')));
+  drawn()
+    .find((n) => n.props?.onPress && words(n) === 'World settings')!
+    .props.onPress();
+  assert.deepEqual(opens, ['play', 'def:cartridge.json']);
 });
 
 // Break: Undo step dropping more than the last step, or starting the game over without playing the rest.

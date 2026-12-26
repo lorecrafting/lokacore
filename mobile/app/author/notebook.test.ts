@@ -12,7 +12,7 @@ const { referredBy } = await import('./build/find.tsx');
 const { recentRows } = await import('./build/recent.tsx');
 const roomedit = await import('./build/roomedit.tsx');
 const { drafts } = await import('./build/formwrite.ts');
-const { worldRows } = await import('./build/worlds.tsx');
+const { newWorld, worldRows } = await import('./build/worlds.tsx');
 
 const settle = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 const removed: string[] = [];
@@ -92,7 +92,7 @@ test('switching worlds posts the picked key, then reloads once /world names it',
   const s = await opened({
     '/world': (sent) =>
       sent
-        ? s.posts.length === 1
+        ? sent.new || s.posts.length === 1
           ? [409, 'busy']
           : ((current = sent.name), [200, { ok: true }])
         : gets++ === 0
@@ -137,6 +137,11 @@ test('switching worlds posts the picked key, then reloads once /world names it',
   await s.press(worldRows, 'New world');
   assert.ok(nodes(worldRows()).map(words).includes('Type the new world’s name first.'));
   assert.deepEqual(s.posts, []);
+  const box = (rows: unknown[]) => nodes(rows).find((n) => n.props?.onChangeText)!.props;
+  box(newWorld()).onChangeText('Elsewhere'); // Project's own, not this page's
+  box(worldRows()).onChangeText('Mill');
+  await s.press(worldRows, 'New world');
+  assert.deepEqual(s.posts.splice(0), [['/world', { name: 'mill_2', new: true, title: 'Mill' }]]);
   await s.press(worldRows, 'Mill');
   assert.ok(nodes(worldRows()).map(words).includes('busy'));
   assert.equal(reloads, 0);

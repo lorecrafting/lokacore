@@ -43,7 +43,7 @@ function worlds(t: TestContext) {
     join(dir, 'mise'),
     `#!/bin/sh\n[ "$4" = loka.lint ] && exit 0\n[ "$4" = loka.compile ] && { [ -n "$6" ] || exit 1; exec cp "${good}" "$6"; }\n` + // --serve: no $6
       `shift 3; echo "$@" >> "${dir}/new.log"; case $3 in */no) echo 'mix: refused' >&2; exit 1;; esac\n` +
-      `sleep 0.5; mkdir "$3"; echo {} > "$3/cartridge.json"\n`,
+      `sleep 0.5; mkdir "$3"; echo '{"id":"d"}' > "$3/cartridge.json"\n`,
   );
   chmodSync(join(dir, 'mise'), 0o755);
   return { dir, a: join(dir, 'worlds/a'), env: { PATH: `${dir}:${process.env.PATH}` } };
@@ -116,8 +116,9 @@ test('/world lists real worlds, refuses names that are paths, and makes one as b
     readFileSync(join(dir, 'new.log'), 'utf8'),
     `loka.new cartridge ${worlds_}/d --from ${worlds_}/b\n`,
   );
-  // Break: the title the author typed dropped, so the world is listed by its folder's name
+  // Breaks: the rest of the new world's file lost; the title the author typed dropped, so the world is listed by its folder's name
   assert.deepEqual(JSON.parse(readFileSync(join(worlds_, 'd/cartridge.json'), 'utf8')), {
+    id: 'd',
     title: 'The Salt Road',
   });
   await new Promise((r) => setTimeout(r, 50));

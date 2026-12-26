@@ -12,7 +12,7 @@ import { exitActs } from './exits.tsx';
 import { RULED } from './fieldstyle.ts';
 import { CONTROL } from './pane.tsx';
 import { openIn, opened, turn } from './one.ts';
-import { find, known, named } from './known.ts';
+import { find, held, known, named } from './known.ts';
 import { ed, openNamed, refusal, row, run } from './roomedit.tsx';
 import { act, greyed, rare } from './sheet.tsx';
 import { goTo } from './story.tsx';
@@ -30,6 +30,7 @@ const WORDS = {
   find: 'or a room by name',
   called: (name: string) => `New room “${name}”`,
   none: 'No room by that name.',
+  self: 'That is this room.',
   join: 'join', // its Undo's name
   taken: (dir: string, to: string) => `its exit ${dir} leads to ${to}`,
   close: 'Close',
@@ -118,16 +119,29 @@ function offered(r: MapRoom, dir: string) {
     r.at && o.at && o.at.x === r.at.x + x && o.at.y === r.at.y + y && o.at.z === r.at.z + z;
   return known.rooms.filter(on);
 }
+/** Makes room `name` `dir` of `r`; resolves its key: past one that stands, also where only its file does (one the last
+ * compile did not take). */
+async function called(r: MapRoom, dir: string, name: string) {
+  const rooms = held().filter((t) => (t.dir as string) === 'rooms');
+  const taken = [...known.rooms, ...rooms].map((o) => o.key);
+  for (let tries = 0; ; tries++) {
+    const key = untaken(keyOf(name, 'room'), taken);
+    try {
+      await ed.grow(r, dir, key, name);
+      return key;
+    } catch (e) {
+      if (tries > 8 || !/ exists/.test(String(e))) throw e; // mutate-skip: a bound on tries
+      taken.push(key);
+    }
+  }
+}
 /** Makes a room `dir` of `r`: one called as typed opens as its page, one with no name yet at its name. */
 const grow = (r: MapRoom, dir: string) => () =>
   void run(async () => {
     const name = typed.trim();
-    const all = known.rooms.map((o) => o.key);
-    const key = name ? untaken(keyOf(name, 'room'), all) : freeKey('room', 'room', known.nodes, []);
-    const file = await ed.grow(r, dir, key, name);
+    if (name) known.open(`room:${await called(r, dir, name)}`);
+    else openNamed(await ed.grow(r, dir, freeKey('room', 'room', known.nodes, [])), known.open);
     typed = '';
-    if (name) known.open(`room:${key}`);
-    else openNamed(file, known.open);
   });
 /** A room found, to join there; greyed where the way back has no side free. */
 function joins(r: MapRoom, dir: string, o: MapRoom) {
@@ -141,7 +155,7 @@ function free(r: MapRoom, dir: string) {
   const found = offered(r, dir);
   const name = typed.trim();
   const may = !r.at || grows(r, known.rooms).includes(dir);
-  const is = found.some((o) => named(o).toLowerCase() === name.toLowerCase());
+  const is = known.rooms.some((o) => named(o).toLowerCase() === name.toLowerCase());
   return [
     line(WORDS.empty(dir)),
     <View key="new" style={row}>
@@ -159,7 +173,7 @@ function free(r: MapRoom, dir: string) {
     </View>,
     <View key="found" style={row}>
       {found.slice(0, SHOWN).map((o) => joins(r, dir, o))}
-      {name && !found.length ? line(WORDS.none) : null}
+      {name && !found.length ? line(is ? WORDS.self : WORDS.none) : null}
       {name && may && !is ? act(WORDS.called(name), grow(r, dir), undefined, 'called') : null}
     </View>,
   ];

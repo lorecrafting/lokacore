@@ -155,6 +155,9 @@ test('a name no room has makes a room called that', async () => {
   const answer = async (path: string, body?: any): Promise<[number, any]> => {
     if (!body) return [200, { bytes: '{"exits":{}}', sha256: 'S' }];
     sent.push([path, body]);
+    // stands in the files, and the last compile did not take it (#981's review, S2)
+    if (body.name === 'the_quay_2')
+      return [400, 'rooms/the_quay_2 exists in rooms/the_quay_2.json'];
     return [200, { id: 1, files: [`rooms/${body.name}.json`] }];
   };
   wire(
@@ -167,6 +170,9 @@ test('a name no room has makes a room called that', async () => {
     drawn()
       .find((n) => n.props?.onChangeText)!
       .props.onChangeText(v);
+  type('the hall');
+  assert.equal(named('New room “the hall”'), undefined, 'it is this one');
+  assert.ok(drawn().some((n) => words(n) === 'That is this room.'));
   type('the yard');
   assert.equal(named('New room “the yard”'), undefined, 'one stands');
   type(' The Quay ');
@@ -176,10 +182,11 @@ test('a name no room has makes a room called that', async () => {
     sent.map(([path, b]) => [path, b.name ?? b.file, b.ops?.[0]]),
     [
       ['/new', 'the_quay_2', undefined],
-      ['/change', 'rooms/the_quay_2.json', { path: ['name'], value: { prose: 'The Quay' } }],
+      ['/new', 'the_quay_3', undefined],
+      ['/change', 'rooms/the_quay_3.json', { path: ['name'], value: { prose: 'The Quay' } }],
     ],
   );
-  assert.deepEqual(opens, ['room:the_quay_2']);
+  assert.deepEqual(opens, ['room:the_quay_3']);
 });
 
 // Breaks: the cross drawn with Build off, or in play, where no builder is installed; or the names
