@@ -155,8 +155,6 @@ function advance(minutes: number, game: Opened) {
   if (stopped) placeNote = stopped;
 }
 
-// placeholder words
-const RESTARTED = 'The playtest started again: the player could not leave where they were.';
 type Tools = {
   redraw: (next: object) => void;
   session: { game: () => Opened | undefined };
@@ -216,18 +214,12 @@ const placeHooks = (game: Opened, latest: { current: Tools }) => ({
   drop: () => refused !== undefined && jumpTo(dropRest(place.steps, refused), latest.current),
   back: () => jumpTo(place.checkpoint ?? [], latest.current),
   again: () => void ((placeNote = ''), jumpTo([], latest.current)),
-  /** The player put in `room`, pockets and quests kept; only where the game refuses that (a fight, a scene) does it
-   * start again there. Returns what to tell the author, '' when they were just moved. */
+  /** The player put in `room`, pockets and quests kept. Returns what to tell the author where the game refuses it (a fight, a
+   * scene, a rest), '' when they were moved: nothing starts again unasked. */
   goTo: (room: string): string => {
     const why = askCheat(game, { op: 'go_to_room', room });
-    if (!why || why === place.stopped?.note) return '';
-    const here = roomKey(game.roomIds(), game.view().view.place.id) === room;
-    const known = Object.hasOwn((canon() as { rooms?: object }).rooms ?? {}, room);
-    if (here || !known) return here ? '' : why;
-    latest.current.startOver();
-    const fresh = latest.current.session.game();
-    if (!fresh || fresh === game) return why;
-    return askCheat(fresh, { op: 'go_to_room', room }) || RESTARTED;
+    const here = () => roomKey(game.roomIds(), game.view().view.place.id) === room;
+    return !why || why === place.stopped?.note || here() ? '' : why;
   },
   startIn: (room: string) => {
     const before = latest.current.session.game();

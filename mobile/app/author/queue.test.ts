@@ -7,6 +7,7 @@ import '../book/__tests__/combat-book.test.ts'; // registers the .tsx loader
 const { story } = await import('./build/room.tsx');
 await import('./build/things.ts');
 const { BUSY, drafts, id, keep, set } = await import('./build/formwrite.ts');
+const { anew, latest, moved } = await import('./build/latest.ts');
 const { ed, refused, run } = await import('./build/roomedit.tsx');
 
 const settle = () => new Promise((r) => setTimeout(r, 5));
@@ -14,12 +15,17 @@ let doc: Record<string, unknown> = { name: '~', description: '~' };
 let sha = 0;
 const written: unknown[] = [];
 let slow: Promise<void> | undefined;
+let refuses = 0; // the next write's status, when it is not taken
+const holds: boolean[] = []; // the author server's Hold, as asked for
+globalThis.fetch = (async (_: string, sent: { body: string }) =>
+  void holds.push(JSON.parse(sent.body).on)) as never;
 async function api(path: string, sent?: any): Promise<[number, any]> {
   if (path === '/story')
     return [200, { map: [], graph: { nodes: [], edges: [] }, files: { 'c:item/lamp': 'items/lamp.json' } }]; // prettier-ignore
   if (!sent) return [200, { bytes: JSON.stringify(doc), sha256: `${sha}`, kind: 'items' }];
   if (path !== '/change') return [404, null];
   await slow;
+  if (refuses) return [refuses, ((refuses = 0), null)];
   if (sent.was !== `${sha}`) return [409, { file: sent.file }];
   for (const o of sent.ops) doc = { ...doc, [o.path[0]]: o.value };
   written.push(sent.ops[0].path[0]);
@@ -45,6 +51,41 @@ test('fields left one after another are all written, each over the last', async 
   release();
   assert.deepEqual(await Promise.all(saves), [true, true, true]);
   assert.deepEqual(doc, { name: 'Lamp', description: 'A brass lamp.', weight: 4 });
+  await settle();
+  assert.deepEqual(
+    holds,
+    [true, false],
+    'a reload was let in between them, over the words that wait',
+  );
+});
+
+// Breaks (review of #976): a refused write said for no longer than it takes the next field, waiting behind it, to be written.
+test('a refusal stays said when the field behind it is written', async () => {
+  let release = no;
+  slow = new Promise((r) => (release = r));
+  refuses = 502;
+  const page = at();
+  const both = [set(page, ['weight'], 9, BUSY), set(page, ['description'], 'A lamp.', BUSY)];
+  await settle();
+  release();
+  assert.deepEqual(await Promise.all(both), [false, true]);
+  assert.notEqual(refused(), '');
+  assert.equal(await set(at(), ['weight'], 4.5, BUSY), true);
+  assert.equal(refused(), '', 'till the next one is written');
+  doc = { ...doc, weight: 4 };
+});
+
+// Breaks (review of #976): a field that waited behind one that took a thing out of a list written over the new list, where its
+// place is another's; or a value changed and changed back sending the hashes round for ever.
+test('the hash a waiting field writes over', () => {
+  anew();
+  moved({ file: 'a', was: '1', ops: [{ delete: true }] }, { sha256: '2' });
+  assert.equal(latest('a', '1'), '1', 'refused, as the file has moved');
+  moved({ file: 'b', was: '1', ops: [{}] }, { sha256: '2' });
+  assert.equal(latest('b', '1'), '2');
+  moved({ file: 'b', was: '2', ops: [{}] }, { sha256: '1' });
+  assert.deepEqual([latest('b', '1'), latest('b', '2')], ['1', '1']);
+  anew();
 });
 
 // Breaks: a field that waited written over a change made outside Build meanwhile, or a page drawn at an old hash let past

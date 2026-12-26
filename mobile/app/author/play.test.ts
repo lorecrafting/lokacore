@@ -141,7 +141,7 @@ function panel() {
   const startOver = () => void (starts.n++, (game = opened())); // a fresh game, as App.tsx's start over
   (context.exports as any).useAuthorPanel({ redraw: () => {}, session, startOver }, game);
   playWith({ game: () => hooks, heard: () => ({}) });
-  return { context, hooks, sent, starts };
+  return { context, hooks, sent, starts, game };
 }
 
 // Break: the tab's Set fact sent past panel.tsx's recording path (an accepted cheat no step, so
@@ -498,11 +498,19 @@ test("the page's foot has the last edit's timing", () => {
 // nothing said when it had to, as in a fight; or no way to start again when that is wanted.
 test('Go there is one more step of the play; Start again is its own press', () => {
   stored.clear();
-  const { hooks, starts } = panel();
+  const { hooks, starts, game } = panel();
   hooks.cheat({ op: 'set_fact', fact: 'lit', value: true });
   assert.deepEqual([hooks.goTo('hall'), starts.n], ['', 0]);
   const keys = [...hooks.place().steps].map((s: any) => s.intent.action_key);
   assert.deepEqual(keys, ['dev_set_fact', 'dev_go_to_room']);
+  Object.assign(game, {
+    invoke: () => ({ kind: 'saved', decision: { kind: 'rejected', error: { code: 'resting' } } }),
+    roomIds: () => ({ 'c@1:room/inn': '7' }),
+    view: () => ({ view: { place: { id: '7' } }, token: 't' }),
+  });
+  assert.match(hooks.goTo('hall'), /resting/, 'refused: they stay, and it says why');
+  assert.deepEqual([hooks.place().steps.length, starts.n], [2, 0], 'and what they did is kept');
+  assert.equal(hooks.goTo('inn'), '', 'they are there');
   playWith({ game: () => hooks as any, heard: () => ({}) });
   press('Start again');
   assert.equal(hooks.place().steps.length, 0);

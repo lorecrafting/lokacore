@@ -1,4 +1,4 @@
-// size: allow 324, one gesture runs at a time, so what tells of it shares its state
+// size: allow 326, one gesture runs at a time, so what tells of it shares its state
 // A room page's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
 // free side (born `~`), Move to area and Delete room, by the gestures in kernel/ts/play/mapedit.ts.
 import { Text, View } from 'react-native';
@@ -136,6 +136,10 @@ export const unsaid = () => void (said = ''); // what opens next is not what was
 export const tell = (why: string) =>
   busy ? void ((said = why), after()) : void run(async () => why);
 
+/** Refusal `why` after `before`, each said once. */
+const also = (before: string, why: string) =>
+  [...new Set([before, known.inWords(why)])].filter(Boolean).join(' ');
+
 /** Runs one gesture; a refusal (a thrown or returned reason) shows in the sheet. Resolves whether it
  * went through: false when refused, or never run (no api; another gesture writing, said only as
  * `busyNote`, as a press pressed twice is a double-tap; loka-x1frg). `what` names its Undo chip. */
@@ -155,20 +159,21 @@ export async function run(
   if (busy && field && queues) return next(go, busyNote, what);
   if (busy) return (busyNote && tell(busyNote), false);
   if (!waited) anew();
+  const before = waited ? said : ''; // of the write it waited for, seen by no one yet
   waited = false;
   busy = true;
   field = !!busyNote;
   hold.write(true);
-  said = '';
+  said = before;
   let wrote = false;
   now = { ids: [], what, made: false };
   ran = (async () => {
     try {
       const why = await go();
-      if (typeof why === 'string') said = known.inWords(why);
+      if (typeof why === 'string') said = also(before, why);
       else wrote = true;
     } catch (e) {
-      said = known.inWords((e as Error).message);
+      said = also(before, (e as Error).message);
     } finally {
       busy = false;
       now = undefined;

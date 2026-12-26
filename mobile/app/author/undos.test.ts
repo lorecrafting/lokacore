@@ -1,7 +1,15 @@
 // What Undo goes back through (author/build/undos.ts).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { standing } from './build/undos.ts';
+
+const kept = new Map<string, string>();
+Object.assign(globalThis, {
+  localStorage: {
+    getItem: (k: string) => kept.get(k) ?? null,
+    setItem: (k: string, v: string) => void kept.set(k, v),
+  },
+});
+const { before, keepLast, setBehind, standing } = await import('./build/undos.ts');
 
 // Breaks (final review F24): Undo offering a write already taken back, losing the one before it, or not offering one
 // whose undo was itself taken back.
@@ -10,4 +18,14 @@ test('the writes that stand are those no undo took back, newest first', () => {
   assert.deepEqual(standing([row(3), row(2, undefined, 'outside'), row(1)]), [3, 1]);
   assert.deepEqual(standing([row(4, 3), row(3), row(1)]), [1]);
   assert.deepEqual(standing([row(5, 4), row(4, 3), row(3), row(1)]), [3, 1]);
+});
+
+// Breaks (review of #976): Undo offering a gesture that Recent changes took back already, or one it took back in part.
+test('the write before is the newest that stands whole', async () => {
+  const [a, b, c, d] = [[1], [2, 3], [4], [5]].map((ids) => ({ ids, what: `${ids}` }));
+  for (const w of [a, b, c, d]) (keepLast(w!), setBehind(w));
+  const row = (id: number, of?: number) => ({ id, by: 'editor', ...(of && { of }) });
+  // the last taken back by its chip; the one before it, and one write of the one before that, in Recent changes
+  const rows = [row(8, 3), row(7, 4), row(6, 5), row(5), row(4), row(3), row(2), row(1)];
+  assert.equal(await before(async () => [200, rows] as never, d!), a);
 });
