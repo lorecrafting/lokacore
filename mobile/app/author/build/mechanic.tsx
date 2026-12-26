@@ -119,6 +119,12 @@ const called = (at: At, path: Step[], s: Named, k: string) =>
   unmarked(ownCaption(at.kind, [...path.slice(at.entry ?? 0), k]) ?? k) +
     (s.required.includes(k) ? ` ${WORDS.required}` : '');
 
+/** A press on an Add…: it closes the list, and opens what it adds. */
+const picked = (menu: string, adds: string, f: () => unknown) => () => (
+  opened.delete(menu),
+  opened.add(adds),
+  f()
+);
 /** Add…'s two groups for the object at `path`: its absent fields, and at the root its absent mechanics. */
 function rows(at: At, path: Step[], s: Named, shown: (k: string) => boolean, menu: string) {
   const m = at.mech; // the root only (field)
@@ -130,10 +136,10 @@ function rows(at: At, path: Step[], s: Named, shown: (k: string) => boolean, men
     start(k) === undefined || blocked.includes(k)
       ? undefined
       : at.gate?.(own(at, ops([...path, k], start(k)))); // as it would be sent (formwrite.ts `send`)
-  const shut = (f: () => unknown) => () => (opened.delete(menu), f()); // a pick closes the list
+  const shut = (k: string, f: () => unknown) => picked(menu, id(at, [...path, k]), f);
   const said = (k: string) => (s.label ? undefined : about(at, s.props[k])); // each option's description
   const name = (k: string) => called(at, path, s, k);
-  const pick = (k: string) => shut(() => (s.first?.(), set(at, [...path, k], start(k))));
+  const pick = (k: string) => shut(k, () => (s.first?.(), set(at, [...path, k], start(k))));
   const add = (k: string, no = refused(k), key = `add ${k} ${menu}`) =>
     no
       ? greyed(name(k), no, key, undefined, said(k))
@@ -144,7 +150,7 @@ function rows(at: At, path: Step[], s: Named, shown: (k: string) => boolean, men
       name(k),
       why(at.kind, b),
       `mechanic ${k} ${menu}`,
-      b.on && shut(() => (s.first?.(), turn(at, start, k, b.on!)())),
+      b.on && shut(k, () => (s.first?.(), turn(at, start, k, b.on!)())),
       said(k),
     );
   return [

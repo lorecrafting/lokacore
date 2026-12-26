@@ -493,7 +493,7 @@ test('Delete room asks in the sheet about the files it also takes; refusals show
   await s.press('Delete hall');
   assert.equal(words(alert()), 'hall: not found');
   const whole = nodes(foot('hall', 'rooms/hall.json', 'room:hall'));
-  assert.ok(whole.some((n) => n.props?.file === 'rooms/hall.json' || words(n) === 'rooms/hall.json'), 'no file to open'); // prettier-ignore
+  assert.ok(whole.some((n) => n.props?.file === 'rooms/hall.json' || words(n) === 'For a programmer: rooms/hall.json'), 'no file to open'); // prettier-ignore
   const bare = nodes(foot('hall', undefined, 'room:hall')).find(
     (n) => n.props?.accessibilityRole === 'button' && words(n) === 'Delete hall',
   );

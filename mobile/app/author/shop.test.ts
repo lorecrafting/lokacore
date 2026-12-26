@@ -72,7 +72,7 @@ async function pressed(doc: object, keys: string[], file = `npcs/s${n++}.json`) 
 const removed = async (doc: object, path: unknown[]) =>
   (
     await pressed(doc, [
-      ...(path.length > 1 ? ['fold @:["shop"]'] : []),
+      ...path.map((_, i) => `fold @:${JSON.stringify(path.slice(0, i + 1))}`), // its Remove is in it
       `remove @:${JSON.stringify(path)}`,
     ])
   ).ops;
@@ -154,8 +154,8 @@ test('Remove gives one Undo named by the field; it puts back that write', async 
 test("a list under a map's key adds by Add item", async () => {
   const doc = { alternates: { 'guard.greets': ['a'] } };
   const keys = ['fold @:["alternates"]', 'fold @:["alternates","guard.greets"]'];
-  const { opened } = await import('./build/formwrite.ts');
-  opened.add('cartridge.json rest'); // under Everything else (settings.tsx)
+  const { partOf, show } = await import('./build/settings.tsx');
+  show(partOf(['alternates'])); // its part of the world's settings
   const { at } = await pressed(doc, keys, 'cartridge/a.json');
   assert.equal(words(at('item @:["alternates","guard.greets"]')), 'Add item');
 });

@@ -57,7 +57,7 @@ export const programmerRow = (said: string, change: string, cards: Cards) => {
   );
 };
 // mutate-skip: layout, all of it below
-const ROW = {
+export const ROW = {
   minHeight: size.touch,
   justifyContent: 'center',
   marginHorizontal: space.md,

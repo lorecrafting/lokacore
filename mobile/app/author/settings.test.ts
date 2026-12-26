@@ -251,6 +251,7 @@ test('the first setting makes `world`, the last takes it away', async () => {
     [CART.world, ['world', 'mount']],
     [{ mount: CART.world.mount }, ['world']],
   ] as const) {
+    opened.add('cartridge.json:["world","mount"]'); // its Remove is in it
     s = await page({ ...CART, world });
     s.drawn().find((n) => n?.key === remove).props.onPress(); // prettier-ignore
     await settle();

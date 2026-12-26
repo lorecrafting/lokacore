@@ -198,6 +198,23 @@ test('a transport says what it costs, and a free one that it is free', async () 
 });
 
 // Breaks: a hit point's loss, its times or its end told wrong, and a part of the bleed's path left out.
+// Breaks: how a free transport is paid drawn as fields under Everything else (findings-DE change 2), or no longer reached
+// once it costs something.
+test('a free transport shows nothing of a payment, one that costs something all of it', async () => {
+  const paid = ['Paid in', 'Paid to', 'Free while their corpse is in'];
+  const shown = async (doc: object) => {
+    folds.clear();
+    const p = await page('transports', { ...WHOLE.transports, ...doc });
+    await p.press('Everything else');
+    const free = p.says();
+    if (p.labels().includes('＋ Add to it')) await p.press('＋ Add to it');
+    return paid.filter((k) => `${free}${p.says()}${p.labels()}`.includes(k));
+  };
+  assert.deepEqual(await shown({ fare: 0 }), []);
+  assert.deepEqual(await shown({ fare: 0, recovery_rooms: undefined }), []);
+  assert.deepEqual(await shown({ fare: 5, recovery_rooms: undefined }), [paid[2]]); // the two others are its sentence's
+});
+
 test('a bleed reads along its path', async () => {
   const p = await page('bleeds', WHOLE.bleeds);
   assert.match(bare(p.says()), /It begins.*When a hit starts it again.*While it lasts.*Every 6 seconds of game time, it takes 1 hit point\..*It ends.*After 1 minute of game time\..*Only the player can have it/); // prettier-ignore

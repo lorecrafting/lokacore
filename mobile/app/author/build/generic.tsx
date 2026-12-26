@@ -351,7 +351,7 @@ function body(file: string) {
   if (scene) return [refusal(), scene];
   const page = quietly(file);
   if (page !== null) return [refusal(), page?.(drop, inspected(file))]; // none yet: it is read
-  const plain = { ...at, notes: true } as const;
+  const plain = { ...at, notes: true, rows: true } as const;
   const rules = afterFields(plain, doc, refOf(file, known.files));
   if (g.kind === 'cartridge')
     return [refusal(), ...[settings(at, g.root, doc, rootDoc, drop)].flat()];

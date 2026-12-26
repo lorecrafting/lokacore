@@ -241,6 +241,10 @@ export type Lines = { places: Record<string, string>; said: Step[][] };
 /** The paths of the values in `pieces`. */
 export const pathsOf = (pieces: Piece[][]) =>
   pieces.flat().flatMap((p) => (typeof p !== 'string' && 'path' in p ? [p.path] : []));
+const fold = (k: string, body: () => ReactNode) => ({ open: opened.has(k), turn: () => toggle(k), body }); // prettier-ignore
+/** The fields of `f`, each a row. */
+const restOf = ({ at, props, need, doc }: Made['f']) =>
+  field({ ...at, rows: true }, [], { type: 'object', properties: props, required: need.filter((k) => k in props) }, doc); // prettier-ignore
 /** The end of the page: what it may also have, and the rest. `drop`: its file and Delete; `first`: what comes before the Add. */
 export function ending(m: Made, { places, said }: Lines, drop: ReactNode, first?: ReactNode) {
   const { f, file } = m;
@@ -264,9 +268,6 @@ export function ending(m: Made, { places, said }: Lines, drop: ReactNode, first?
     .filter((k) => !here(k) && !said.some((p) => p.length === 1 && p[0] === k)) // one with a line of its own is written there
     .sort((a, b) => shut(a) - shut(b))
     .flatMap((k) => addOne(f.at, root, k, called(m, k), start(k)));
-  const fold = (k: string, body: () => ReactNode) => ({
-    ...{ open: opened.has(k), turn: () => toggle(k), body },
-  });
   const add = chips.length ? fold(adds, () => <View style={CHIPS}>{chips}</View>) : undefined;
   const hide = [
     ...Object.keys({ ...f.props, ...places })
@@ -275,11 +276,7 @@ export function ending(m: Made, { places, said }: Lines, drop: ReactNode, first?
     ...said.filter((p) => p.length > 1 || !owed(String(p[0]))),
   ];
   const at = { ...f.at, hide: [...(f.at.hide ?? []), ...hide.map((p) => id(f.at, p))] };
-  const need = f.need.filter((k) => k in kept);
-  const more = () => [
-    field(at, [], { type: 'object', properties: kept, required: need }, f.doc),
-    drop,
-  ];
+  const more = () => [restOf({ ...f, at, props: kept }), drop];
   return quiet.foot(add, fold(rest, more), first);
 }
 const INSET = { paddingHorizontal: space.md } as const; // mutate-skip: layout

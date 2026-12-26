@@ -106,6 +106,11 @@ const fields = (body: () => unknown, file: string) => {
   return [...new Set(keys)].map((k) => k.slice(head.length, -2));
 };
 const def = (file: string) => () => sheets.def.body(file);
+/** The file's sheet drawn, the rows of `at` open. */
+const open = (file: string, ...at: string[]) => {
+  for (const k of at) opened.add(`${file}:["${k}"]`);
+  def(file)();
+};
 const input = (file: string, label: string) =>
   nodes(sheets.def.body(file)).find(
     (n) => n.props?.accessibilityLabel === label && n.props.onBlur,
@@ -128,7 +133,7 @@ test("a person's Fields sheet lists name, description, words, place, then mechan
     'room',
     'capacity',
   ]);
-  assert.ok(captions('npcs/wren.json').includes('Name'));
+  assert.ok(captions('npcs/wren.json').some((c) => c.startsWith('Name: ')));
   assert.ok(!captions('npcs/wren.json').includes('name'));
 });
 
@@ -281,7 +286,7 @@ test("a text key's words keep their own draft; the box with the cursor stays, an
   await settle();
   refuse = false;
   assert.equal(page().props.defaultValue, 'Hobb', 'kept for another try');
-  def('npcs/hob.json')();
+  open('npcs/hob.json', 'name');
   await settle();
   // Fields shows the words too, never their key, and the same draft of them (loka-hcnlh.184.44)
   assert.equal(input('npcs/hob.json', 'Name').props.defaultValue, 'Hobb');
@@ -310,9 +315,10 @@ test('a text key whose words cannot be read is no field', () => {
 // Saved staying past its 2 s (no redraw scheduled for then), or shown for a write the server refused.
 test('a typed field written says Saved in its caption for 2 s; a refused one does not', async (t) => {
   const file = 'rooms/hut.json';
-  def(file)();
+  open(file, 'description');
   await settle();
-  const saved = () => nodes(sheets.def.body(file)).filter((n) => words(n) === 'Saved').length;
+  const saved = () =>
+    nodes(sheets.def.body(file)).filter((n) => n.type === 'Text' && words(n) === 'Saved').length;
   refuse = true;
   let f = input(file, 'Description');
   f.props.onChangeText('A cold hut.');
@@ -338,7 +344,7 @@ test('a typed field written says Saved in its caption for 2 s; a refused one doe
 // into `3` writes 312; or a draft brought back by a reload selected, so the next key replaces it.
 test('a number field selects its whole value on focus; a word field and a kept draft do not', async () => {
   const file = 'npcs/wren.json';
-  def(file)();
+  open(file, 'name', 'capacity');
   await settle();
   assert.equal(input(file, 'Most items they hold').props.selectTextOnFocus, true);
   assert.equal(input(file, 'Name').props.selectTextOnFocus, false);

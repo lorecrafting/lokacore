@@ -40,6 +40,10 @@ test('a field that names a thing leaves out those of its kind the compiler refus
   // what the one paid has, whether they carry the player or do them a service
   assert.deepEqual(all('resource', ['currency'], pools, { recipient: at('bram') }), ['coin']);
   assert.deepEqual(all('resource', ['currency'], pools, { provider: 'bram' }), ['coin']);
+  // who has the coin they are paid in, never a beast; and a new one has it
+  assert.deepEqual(all('npc', ['recipient'], people, { currency: at('coin') }), ['bram']);
+  assert.deepEqual(all('npc', ['provider'], people, { currency: 'coin' }), ['bram']);
+  assert.deepEqual(fitted(['recipient'], 'npc', { currency: at('coin') }), { resource_starts: { coin: 0 } }); // prettier-ignore
   // who can be fought, in the room they are in, whichever of the two is chosen first
   assert.deepEqual(all('npc', [...row, 'npc'], people, kill({})), ['wolf', 'bear']);
   assert.deepEqual(all('npc', [...row, 'npc'], people, kill({ room: 'den' })), ['bear']);

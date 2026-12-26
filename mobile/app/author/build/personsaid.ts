@@ -27,15 +27,11 @@ const SAY: Record<string, Say> = {
     ];
     return ['Their day: ', ...joined(hours.map(stop)), '.'];
   },
-  name_variants: ({ name_variants: all }, v, named) => [
-    'At times they are called ',
-    ...joined(
-      all.map((n: Obj, i: number) => [
-        ...['“', v(named('text', n.description), 'name_variants', i), '”'],
-      ]),
-    ),
-    '.',
-  ],
+  name_variants: ({ name_variants: all }, v, named) =>
+    all.flatMap((n: Obj, i: number) => [
+      ...[i ? ' If ' : 'If ', v(named('condition', n.when), 'name_variants', i, 'when')],
+      ...[', they are called “', v(named('text', n.description), 'name_variants', i), '”.'],
+    ]),
   hp: ({ hp, attack: a, unattackable }, v) => {
     const never = [v('cannot be attacked', 'unattackable'), '.'];
     if (!hp)

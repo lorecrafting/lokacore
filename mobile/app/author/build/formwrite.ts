@@ -56,6 +56,7 @@ export type At = {
   flush?: true; // its own fields line up with the page's edge, though a block holds them (settings.tsx)
   alone?: number; // how deep the one field stands that a page draws, with no block round it (first.tsx)
   open?: string; // drawn as this open part of its own page: only a list's entries fold, and the part's name is not said again
+  rows?: true; // each of its own fields is a row, shut until its value is pressed (fieldrow.tsx)
   notes?: true; // each field shows its schema's description: the plain form's, never a page's of sentences (`about`)
   lasts?: boolean; // the number at its path is a length of game time, which no caption says (sentencepick.tsx)
   hide?: string[]; // fields drawn elsewhere, by id: a picked branch's tag (rules.tsx), a step's words (cutscene.tsx)
@@ -196,8 +197,8 @@ export const id = (at: At, path: Step[]) => `${at.file}:${JSON.stringify(path)}`
 /** The field a Checks refusal row points at (checks.tsx): outlined, and scrolled to once (form.tsx). */
 export const aim: { key: string; due: boolean } = { key: '', due: false };
 export function aimAt(file: string, path: Step[]) {
-  for (let i = 0; i < path.length; i++)
-    for (const fold of [[], ['#']]) opened.add(id({ file } as At, [...path.slice(0, i), ...fold])); // its folds open, an hour's too (schedule.tsx)
+  for (let i = 0; i <= path.length; i++)
+    for (const fold of [[], ['#']]) opened.add(id({ file } as At, [...path.slice(0, i), ...fold])); // its row and folds open, an hour's too (schedule.tsx)
   Object.assign(aim, { key: id({ file } as At, path), due: true });
 }
 export const unaim = (key: string) =>
