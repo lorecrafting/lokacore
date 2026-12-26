@@ -1520,8 +1520,8 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   on pages that another editor changed. Unsaved words follow their page as others are written, split or moved (`cutdrafts.tsx`); those whose page another editor
   changed are said under the pages, `Not saved: “…”`, with `Discard`. A dream has exactly three, then its question and
   each answer with what they read then. Under the pages, a sentence with its pencil: `It plays once, when <moment>. The player cannot skip it.` (a dream, which they can close, without the last), what follows (`Then <fact> becomes <value> and <point> reaches <ending>.`) and how it is drawn, each value opening its picks or its field.
-  `Everything else`: its other fields, what it can still be given, Delete, and a folded `Advanced`: its kind (modal or
-  presentation only, as picks: a switch writes the whole new branch), its raw `steps` and, when its sentence does not own all of it, its raw `on`. A Checks row aimed at one of these
+  `Everything else`: its other fields, what it can still be given, Delete, and a folded `Advanced`: its kind (`Fills the page` or
+  `Plays as the game goes on`, as picks: a switch writes the whole new branch), its raw `steps` and, when its sentence does not own all of it, its raw `on`. A Checks row aimed at one of these
   opens them. A pattern (abstract), or one that extends another, is the same page; one with no pages of its own says they are in the cutscene it extends
   and offers no first page, which would replace them all: its raw `steps` under Advanced can. Its sentence is said with what the other wrote, merged map by map as the compiler does;
   until the game holds it, when it plays is said to show once it does. A pattern's sentence says it is one. One kept in its area's one file (`areas/<a>.json`) is still the plain form.
