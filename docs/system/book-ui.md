@@ -1610,7 +1610,7 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
     else its `def:<file>` sheet; a conversation, its line on its speaker's page. To play from a room is on the Map, on its page and among Search's commands, not here.
   - **New.** Under `＋ Add something` stands `New <kind>` for every kind that can be made. It makes the kind's
     starter under a free key, and turns on the modules it needs; a kind whose key is the author's (text, behaviours) has a field for it before its New, which says what to type first while that is empty.
-    What is made while the world does not compile is listed and has its page like any other (`newborn.ts`).
+    What is made while the world does not compile is listed and has its page like any other (`newborn.ts`). A behaviour is listed before anyone has it.
     A person, item or quest opens its own page, a fact its line on Facts, any other the sheet of the file it wrote (its own, else the one it changed).
   - **Search.** Rows are ranked by [`palette.ts`](../../kernel/ts/play/palette.ts): what is called just that, by name or key, then a name or key that starts with it, one that
     holds it, then a row whose detail does (what it is and where). Things come before the story's beats, then the words the player reads (GET `/find`, asked once per

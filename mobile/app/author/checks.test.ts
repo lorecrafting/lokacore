@@ -80,7 +80,7 @@ test('what the reports find to mend is a sentence each, its names the way to the
   const { aim } = await import('./build/formwrite.ts');
   const { known } = await import('./build/known.ts');
   const called = { 'room/attic': 'Attic', 'room/cellar': 'Cellar', 'room/loft': 'Loft', 'service/tomb': 'Tomb', 'npc/pell': 'Pell', 'item/rope': 'a rope', 'resource/oboli': 'oboli' }; // prettier-ignore
-  const from = (ref: string) => (/tomb/.test(ref) ? 'areas/town.json' : `${ref}.json`);
+  const from = (ref: string) => (/tomb/.test(ref) ? 'areas/town.json' : `areas/town/${ref}.json`);
   const refs = Object.entries(called).map(([k, name]) => [`w@1:${k}`, k, name] as const);
   known.story = {
     map: [],
@@ -116,10 +116,10 @@ test('what the reports find to mend is a sentence each, its names the way to the
     'Nothing says “An old line that nobody in the world…”.',
   ]);
   const aimed = links.map((l) => (l.props.onPress(), aim.key));
-  assert.deepEqual(opens, ['def:areas/town.json', 'def:npc/pell.json', 'def:text.json']);
+  assert.deepEqual(opens, ['def:areas/town.json', 'def:areas/town/npc/pell.json', 'def:text.json']);
   assert.deepEqual(aimed, [
     'areas/town.json:["services","tomb","price"]',
-    'npc/pell.json:["shop","offers",0,"sell"]',
+    'areas/town/npc/pell.json:["shop","offers",0,"sell"]',
     'text.json:["An old line that nobody in the world says now."]',
   ]);
 });

@@ -29,12 +29,13 @@ export function servicePage(m: Made, drop: ReactNode): ReactNode[] {
 function whereSaid(m: Made): Piece[][] {
   const { named } = naming(m);
   const key = m.ref?.split('/').at(-1);
+  if (!key) return []; // a pattern, or one the story has not listed yet
   const doors = known.rooms.flatMap((r) =>
     r.exits.filter((e) => e.barrier === key).map((e) => [r.key, e.to].sort().join(' ')),
   );
   const items = Object.entries((given?.canon()?.items ?? {}) as Record<string, Obj>);
   const lids = items.filter(([, i]) => i.barrier?.key === key);
-  if (!doors.length && !lids.length) return key && !m.unread ? [[WORDS.nowhere]] : [];
+  if (!doors.length && !lids.length) return !m.unread ? [[WORDS.nowhere]] : [];
   return [
     ...[...new Set(doors)].map((two) => {
       const [a, b] = two.split(' ').map((r) => named('room', r));

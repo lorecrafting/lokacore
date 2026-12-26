@@ -71,7 +71,7 @@ beforeEach(() => {
       reactions: made,
     }),
     here: () => 'hall',
-    game: { text: none, view: () => ({ view: { entities: [], journal: [] } }), world: () => ({ state: {} }) }, // prettier-ignore
+    game: { text: (k: string) => (k === 'like.text' ? 'It is yours.' : undefined), view: () => ({ view: { entities: [], journal: [] } }), world: () => ({ state: {} }) }, // prettier-ignore
   } as never);
   Object.assign(known, {
     api,
@@ -142,4 +142,13 @@ test('an ending has the words its rules show, to be read and changed there', asy
   assert.ok(!said.includes(ADD));
   const boxes = nodes(draw()).flatMap((n) => n.props?.defaultValue ?? []);
   assert.deepEqual(boxes, ['You keep it.'], 'open under its own ending’s pencil, and it alone');
+});
+// Breaks: a rule made like another, whose words are in the one it follows, read as showing none and offered them.
+test('an ending has the words its rule has from the one it follows', async () => {
+  brings('keep');
+  files[rule('keep')] = { extends: 'like' };
+  made[at('reaction', 'keep')].steps.push({ op: 'narrate', text: 'like.text' });
+  const said = words((await ended('kept')).draw());
+  assert.match(said, /As it ends, the player reads:It is yours\./);
+  assert.ok(!said.includes(ADD));
 });

@@ -41,10 +41,13 @@ function money(c: Obj): Pick<Mend, 'dear' | 'ungiven' | 'loss'> {
       return { at: r.ref, path: ['choices', r.choice, 'lesson_payment', 'amount'] };
     return { at: r.ref, path: ['shop', 'offers', offered(r), side], of: r.item };
   };
-  const least = ({ amount, buy_discount: d }: Obj) =>
-    d ? Math.max(d.minimum, Math.floor((amount * d.numerator) / d.denominator)) : amount;
+  const least = (r: Obj) =>
+    lowest(r, r.site === 'shop_buy' ? offers(r)[offered(r)]!.stock?.buy : []);
   const most = Object.fromEntries(currencies.map((m) => [m.resource, m.maximum]));
-  const given = [...coins.faucets.filter((r) => r.amount > 0), ...coins.unclassified];
+  const given = [
+    ...coins.faucets.filter((r) => r.amount > 0),
+    ...coins.unclassified.filter((r) => gives(c, r)),
+  ];
   const asked = coins.sinks.filter((r) => r.amount > 0);
   return {
     dear: asked.filter((r) => least(r) > most[r.resource as string]).map((r) => line(r)),
@@ -66,4 +69,19 @@ function money(c: Obj): Pick<Mend, 'dear' | 'ungiven' | 'loss'> {
       )
       .map((f) => line(f, 'sell')),
   };
+}
+
+/** The least the player can pay on row `r`; `by`: the shop's prices by how many it has left, which stand in for its own. */
+function lowest({ amount, buy_discount: d }: Obj, by: number[] = []) {
+  const price = Math.min(amount, ...by);
+  return d ? Math.max(d.minimum, Math.floor((price * d.numerator) / d.denominator)) : price;
+}
+
+/** Whether the definition `from` may give the money it names at `path`: not where it asks how much there is, or takes some. */
+function gives(c: Obj, { from, path }: { from: string; path: string }) {
+  if (/\.(costs?|check|wage)\b/.test(path)) return false;
+  const home = Object.values(c).find((s) => Object(s)[from])?.[from] ?? c[from];
+  const keys = path.match(/[^.[\]]+/g)!.slice(0, -1);
+  const { op, by } = Object(keys.reduce((o, k) => Object(o)[k], home)) as Obj;
+  return op !== 'resource_compare' && !(by <= 0);
 }

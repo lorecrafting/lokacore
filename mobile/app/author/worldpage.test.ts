@@ -233,13 +233,17 @@ test('a service says who gives it, what for, and what it does', async () => {
   assert.doesNotMatch(mended, /again until|hands over/);
 });
 
-// Breaks: a door that does not say which rooms it is between, one said twice for its two ways, or a lid with no word of its item.
+// Breaks: a door that does not say which rooms it is between, one said twice for its two ways, or a lid with no word of its item;
+// or a pattern said to stand on every way with no door.
 test('a door says what it stands between, a lid what it is on', async () => {
   const p = await page('barriers', WHOLE.barriers, HOMES[ref('barrier', 'my_barrier')]!);
   assert.match(p.says(), /It is on no way and no item yet\. It starts locked/);
   const way = (key: string, to: string) => ({ key, title: key, exits: [{ direction: 'north', to, barrier: 'my_barrier' }] }); // prettier-ignore
   known.rooms = [way('yard', 'hall'), way('hall', 'yard')] as never;
   assert.match(p.says(), /\| It stands between hall and yard\. It starts locked/);
+  const open = { key: 'mill', title: 'mill', exits: [{ direction: 'up', to: 'loft' }] };
+  known.rooms = [open] as never;
+  assert.doesNotMatch((await page('barriers', { ...WHOLE.barriers, abstract: true })).says(), /It stands between/); // prettier-ignore
   known.rooms = [];
   const items = { [ref('item', 'key')]: { barrier: { key: 'my_barrier' } } };
   give({ canon: () => ({ items }), here: () => 'hall', game: { text: () => undefined } } as never);

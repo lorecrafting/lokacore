@@ -56,8 +56,8 @@ test('a room no way leads to is one to mend, unless something works from there',
   assert.deepEqual(found(d, rooms).rooms, [S('room', 'attic')]);
 });
 
-// Breaks: a price up to the most a person can hold is called too dear; the discount is not counted; the press goes to
-// the wrong offer.
+// Breaks: a price up to the most a person can hold is called too dear; the discount, or the least price of a shop that asks by
+// how many it has left, is not counted; the press goes to the wrong offer.
 test('a price is too dear only when nobody could ever hold it', () => {
   const pell = S('npc', 'pell');
   const offers = [offer('cup', 50, 1), offer('crown', 60, 1)];
@@ -65,24 +65,35 @@ test('a price is too dear only when nobody could ever hold it', () => {
   assert.deepEqual(found(shop(offers)).dear, [crown]);
   const buy_discount = { numerator: 5, denominator: 10, minimum: 1 };
   assert.deepEqual(found(shop(offers, { buy_discount })).dear, []);
+  const last = shop([offer('crown', 60, 1, { stock: { items: [], buy: [60, 50] } })]);
+  assert.deepEqual(found(last).dear, []);
   assert.deepEqual(found(ferry(51)).dear, [{ at: S('transport', 'ferry'), path: ['fare'] }]);
 });
 
-// Breaks: a money the player starts with, that grows, or that some rule or person gives is said to come from nowhere.
+// Breaks: a money the player starts with, that grows, or that some rule or person gives is said to come from nowhere;
+// or a rule that only asks how much there is, or takes some, is held to give it.
 test('a money is missing only when things cost it and nothing gives it', () => {
   const pennies = [S('resource', 'pennies')];
   const paid = shop([offer('cup', 2, 1)]);
-  const gift = { reactions: { gift: { effects: [{ resource: R('resource', 'pennies') }] } } };
+  const money = { resource: R('resource', 'pennies') };
+  const rule = (d: Obj) => ({ ...ferry(2), ...purse(0), reactions: defs('reaction', { toll: d }) });
+  const step = (by: number) => rule({ steps: [{ op: 'resource.adjust', ...money, by }] });
   assert.deepEqual(found({ ...ferry(2), ...purse(0) }).ungiven, pennies);
   assert.deepEqual(found({ ...ferry(0), ...purse(0) }).ungiven, []);
   assert.deepEqual(found({ ...ferry(2), ...purse(1) }).ungiven, []);
   assert.deepEqual(found({ ...ferry(2), ...purse(0, 1) }).ungiven, []);
   assert.deepEqual(found({ ...paid, ...purse(0) }).ungiven, []);
-  assert.deepEqual(found({ ...ferry(2), ...purse(0), ...gift }).ungiven, []);
+  assert.deepEqual(found(step(1)).ungiven, []);
+  assert.deepEqual(found(step(-1)).ungiven, pennies);
+  const enough = { op: 'resource_compare', ...money, at_least: 1 };
+  assert.deepEqual(found(rule({ when: { op: 'all', of: [enough] } })).ungiven, pennies);
+  assert.deepEqual(found(rule({ costs: [{ ...money, amount: 1 }] })).ungiven, pennies);
+  const world = { group: { wage: { ...money, amount: 1 } } };
+  assert.deepEqual(found({ ...rule({}), world }).ungiven, pennies);
 });
 
-// Breaks: an even trade is a loss; the shop's own discount is missed; a fence, who never buys back what it sold, is
-// accused.
+// Breaks: an even trade is a loss; the shop's own discount, or its price while it has many, is missed; a fence, who
+// never buys back what it sold, is accused.
 test('a shop loses money on what it buys back for more than it asks', () => {
   const at = { at: S('npc', 'pell'), of: S('item', 'cup') };
   const loss = [{ ...at, path: ['shop', 'offers', 0, 'sell'] }];
@@ -91,6 +102,8 @@ test('a shop loses money on what it buys back for more than it asks', () => {
   assert.deepEqual(found(shop([offer('cup', 3, 3)])).loss, []);
   const buy_discount = { numerator: 5, denominator: 10, minimum: 1 };
   assert.deepEqual(found(shop([offer('cup', 4, 3)], { buy_discount })).loss, loss);
+  const many = { stock: { items: [], buy: [4, 2] } };
+  assert.deepEqual(found(shop([offer('cup', 4, 3, many)])).loss, loss);
   assert.deepEqual(found(shop([offer('cup', 0, 3, { stolen: true })])).loss, []);
 });
 

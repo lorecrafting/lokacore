@@ -152,12 +152,12 @@ function mendRows() {
     return n ? row(`mend ${k}`, [before!, ...named, after!]) : [];
   });
 }
-/** Opens the page of `ref` at the field at `path`; in an area's one file that is under its kind and key. */
+/** Opens the page of `ref` at the field at `path`; in an area's one file (homes.tsx) that is under its kind and key. */
 function openAt(ref: string, path: Step[]) {
   const file = fileOf(ref);
   const [node, key = ''] = ref.split(':').at(-1)!.split('/');
   const dir = KINDS.find((k) => k.node === node)?.dir;
-  aimAt(file, file.startsWith('areas/') && dir ? [dir, key, ...path] : path);
+  aimAt(file, /^areas\/\w+\.json$/.test(file) && dir ? [dir, key, ...path] : path);
   known.open(`def:${file}`);
 }
 /** The first words of a line, by which its author knows it. */
