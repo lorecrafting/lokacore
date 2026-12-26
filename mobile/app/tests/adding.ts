@@ -226,7 +226,26 @@ async function bundled() {
     ['npcs/wild.json', JSON.stringify({ abstract: true, name: t })],
   ]); // prettier-ignore
 }
-const WORLDS = { blank, peopled, bundled };
+let begun: Promise<Files> | undefined; // New world makes the one folder once
+/** A blank world whose cartridge.json is changed by `edit`. */
+const kept = async (edit: (cart: any) => void) => {
+  const was = new Map(await (begun ??= blank()));
+  const cart = JSON.parse(was.get('cartridge.json')!);
+  edit(cart);
+  return was.set('cartridge.json', JSON.stringify(cart));
+};
+const own = { start: 0, units_per_hour: 100, hours_per_day: 10, subdivisions_per_hour: 10 };
+const WORLDS = {
+  blank,
+  peopled,
+  bundled,
+  'ten hours a day': () =>
+    kept((c) => {
+      c.calendar = own;
+      Object.assign(c.requires.capabilities, { calendar: 1, schedule: 1 });
+    }),
+  'nothing can be held': () => kept((c) => delete c.requires.capabilities.containment),
+};
 /** Breaks: an Add, a New or a Turn on that writes what the compiler refuses, so the world stops. `cannot` lists by name
  * what this presses and cannot finish, finds greyed or knows to be refused, each with why: one more or fewer fails. */
 export const guard = (
