@@ -40,7 +40,14 @@ const { refused } = await import('./build/roomedit.tsx');
 const api = async (path: string, body?: unknown): Promise<[number, any]> => (
   sent.push([path, body]),
   // the kept chip's write, the newest; and the worlds, whose folders New world keeps clear of
-  [200, path === '/journal' ? [{ id: 7, by: 'editor' }] : path === '/world' ? { worlds: [] } : null]
+  [
+    200,
+    path === '/journal'
+      ? [{ id: 7, by: 'editor' }]
+      : path === '/world'
+        ? { current: 'a', worlds: [] }
+        : null,
+  ]
 );
 build.install({ seen: new Map(), said: new Map(), redraw() {}, api } as never);
 await new Promise((r) => setTimeout(r)); // the kept chip waits on /journal
