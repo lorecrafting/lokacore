@@ -136,6 +136,15 @@ test('a decay job binds its corpse and nothing else', () => {
     containers: { ...world.state.containers, [corpse]: world.body },
   };
   assert.equal(faulted({ ...gone, source_id: world.body }, carried as unknown as State), true);
+  // A compose that let a carried corpse rot: the invariant alone must refuse it.
+  assert.equal(
+    check('delta_preconditions_hold', {
+      state: carried as unknown as State,
+      delta: { ops: [{ ...gone, source_id: world.body } as DeltaOp] },
+      result: compose(state, { ops: [gone as DeltaOp] }),
+    }),
+    false,
+  );
 });
 
 // Breaks: a spill in insertion order or reversed instead of EntityId order (mechanics.md death@1).
