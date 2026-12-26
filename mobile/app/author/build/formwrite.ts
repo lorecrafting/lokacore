@@ -182,7 +182,7 @@ export const set = (
 export const own = (at: At, o: Ops) => at.pair?.(o) ?? o;
 /** The field at `path` as the sheet labels it, for the Undo chip: a list's one element by its list, a part of a
  * sentence by the sentence. */
-export const fieldName = (at: At, path: Step[]) => {
+export const fieldName = (at: Pick<At, 'entry' | 'kind'>, path: Step[]) => {
   const all = path.slice(at.entry ?? 0, path.findLastIndex((s) => typeof s === 'string') + 1);
   const own = all.slice(0, all.findIndex((s) => Object.hasOwn(HEADED, s)) + 1 || undefined);
   const last = String(own.at(-1));

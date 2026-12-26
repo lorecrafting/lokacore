@@ -39,12 +39,12 @@ async function shut() {
     .getByRole('button', { name: /^Back to |^Close$/ });
   for (let i = 0; i < 6 && (await close.count()); i++) await close.first().click(); // mutate-skip: a bound on closes
 }
-/** The Project panel, its group `title` open, `entry` in it pressed. */
-async function project(title: string, entry: string) {
+/** The Project panel, `fold` in it open (a kind of thing with its count, or the foot's), `entry` pressed. */
+async function project(entry: string, fold: string | RegExp = '＋ Add something') {
   await shut();
   await button('Project').click();
-  const group = inPane(new RegExp(`^${title}( · |$)`));
-  if ((await group.getAttribute('aria-expanded')) !== 'true') await group.click();
+  const open = sheet(p).getByRole('button', { name: fold, exact: true });
+  if ((await open.getAttribute('aria-expanded')) !== 'true') await open.click();
   await sheet(p).getByRole('button', { name: entry, exact: true }).first().click();
 }
 /** `key`'s page, found by its key; searched again while /story does not name it yet. */
@@ -73,11 +73,12 @@ test('a blank world is made and opened from Build', LONG, async () => {
   p = await book(1280); // mutate-skip: a viewport width
   p.setDefaultTimeout(15_000); // a missed control fails in seconds
   await button('Project').click();
-  await inPane('World').click();
-  await inPane('Worlds').click();
+  await sheet(p).getByRole('button', { name: 'World settings', exact: true }).click();
+  await sheet(p).getByRole('button', { name: 'Everything else', exact: true }).click();
+  await sheet(p).getByRole('button', { name: 'Worlds', exact: true }).click();
   await p.getByRole('textbox', { name: 'new_world' }).fill('yard');
   await wrote(
-    () => inPane('New blank world').click(),
+    () => sheet(p).getByRole('button', { name: 'New blank world' }).click(),
     () => has('rooms/start.json'),
     'the world',
   );
@@ -87,7 +88,7 @@ test('a blank world is made and opened from Build', LONG, async () => {
 // Breaks: New room or the map's Join… not writing the room or its exit.
 test('a room is added and joined to the start by an exit', CASE, async () => {
   await wrote(
-    () => project('Places', 'New room'),
+    () => project('New room'),
     () => has('rooms/room_1.json'),
     'the room',
   );
@@ -254,11 +255,11 @@ test('the choice is worded in place and offered in play', CASE, async () => {
 // Breaks: New pool not writing a resource, or its numbers not taking an edit.
 test('a resource is made and its numbers set', CASE, async () => {
   await wrote(
-    () => project('World', 'New pool'),
+    () => project('New pool'),
     () => has('resources.json'),
     'the resource',
   );
-  await project('World', 'resource_1'); // kept in the pools' one file
+  await project('resource 1', /^Pools \d+$/); // kept in the pools' one file
   await sheet(p).getByRole('heading', { name: 'Pools', exact: true }).waitFor(); // a World file, its list open
   await sheet(p).getByRole('button', { name: 'resource_1', exact: true }).click();
   const start = sheet(p).getByRole('textbox', { name: 'Starts at' });
@@ -296,7 +297,7 @@ test('an item is added to the room, then put on the person', CASE, async () => {
 // Breaks: an answer that cannot start a quest from the person's own page.
 test('an answer starts a quest', CASE, async () => {
   await lands(
-    () => project('Quests and cutscenes', 'New quest'), // it asks for an item, so not before there is one
+    () => project('New quest'), // it asks for an item, so not before there is one
     () => has('quests/quest_1.json'),
     'the quest',
   );
@@ -358,7 +359,7 @@ test('a shop is made with an offer and bought from in play', CASE, async () => {
 // Breaks: New cutscene writing no .cut (loka-hcnlh.50) or New rule writing no rule.
 test('a cutscene and a reaction are made', CASE, async () => {
   await wrote(
-    () => project('Quests and cutscenes', 'New cutscene'),
+    () => project('New cutscene'),
     () => has('scenes/cutscene_1.cut'),
     'the .cut',
   );
@@ -369,7 +370,7 @@ test('a cutscene and a reaction are made', CASE, async () => {
   );
   const rule = 'reactions/reaction_1.json';
   await wrote(
-    () => project('Rules', 'New rule'),
+    () => project('New rule'),
     () => has(rule),
     'the reaction',
   );

@@ -1,5 +1,5 @@
-// size: allow 670, one mocked /story serves the World tab, the root files and Turn on commerce's Add shop
-// The World tab and the World card's block (author/build/worldtab.tsx and world.tsx, slices 6.1a-b): a resource's new
+// size: allow 670, one mocked /story serves World settings, the root files and Turn on commerce's Add shop
+// The world's settings' modules and files, and the World card's block (author/build/worldtab.tsx and world.tsx, slices 6.1a-b): a resource's new
 // entry as newEntry makes it, a cartridge field picking a root file's key, and a capability's Turn
 // on, after which Add…'s Mechanics offers its field.
 import assert from 'node:assert/strict';
@@ -15,7 +15,7 @@ const { hear } = await import('./build/Build.tsx'); // the app's registration of
 const { WORDS } = await import('./build/form.tsx');
 const { WORDS: WORLD, matches, refs } = await import('./build/world.tsx');
 const { refused, run } = await import('./build/roomedit.tsx');
-const { partOf, show } = await import('./build/settings.tsx');
+const { show } = await import('./build/settings.tsx');
 const { BUSY, opened: trays } = await import('./build/formwrite.ts');
 const { keyOf } = await import('./build/saidline.tsx');
 
@@ -114,6 +114,8 @@ async function opened(id: string) {
   const press = async (key: string) => (find(key).props.onPress(), await drawn());
   return { shown, find, press };
 }
+/** The world's settings, with all that no sentence says. */
+const settings = () => (show('The game'), opened('def:cartridge.json'));
 /** The cartridge sheet with world.movement.cost unfolded. */
 async function cartridge() {
   show('Movement');
@@ -199,8 +201,7 @@ test('Turn on commerce: one op at requires.capabilities.commerce, then npcs.shop
     return s.find('mechanic shop ').props.accessibilityState;
   };
   assert.ok('disabled' in (await shop()), 'greyed before');
-  const c = await opened('contents');
-  await c.press('fold World');
+  const c = await settings();
   const keys = (pre: string) =>
     c
       .shown()
@@ -226,9 +227,9 @@ test('Turn on commerce: one op at requires.capabilities.commerce, then npcs.shop
   (files.set('resources.json', kept), story(api, no, no, no), await settle()); // reread for the next test
 });
 
-// break: the World tab offers every module the cartridge lacks again (Turn on ×45, audit F11.5), All modules… never
+// break: World settings offer every module the cartridge lacks again (Turn on ×45, audit F11.5), All modules… never
 // shows the rest, or a module turned on from it writes elsewhere
-test('the World tab offers commerce, which npcs.shop needs, and patrol only under All modules…', async (t) => {
+test('World settings offer commerce, which npcs.shop needs, and patrol only under All modules…', async (t) => {
   const cart = structuredClone(files.get('cartridge.json'));
   t.after(() => ((storyFiles = {}), files.set('cartridge.json', cart)));
   assert.ok(caps.tide, 'a registry row no kernel rule runs yet: never offered (loka-hcnlh.188)');
@@ -237,8 +238,7 @@ test('the World tab offers commerce, which npcs.shop needs, and patrol only unde
   storyFiles = { 't@1:npc/n': 'npcs/n.json' }; // patrol owns only quests.patrol (allowed.ts OWNERS); no quest here
   const no = () => {};
   (story(api, no, no, no), await settle());
-  const c = await opened('contents');
-  if (!c.find('on ')) await c.press('fold World');
+  const c = await settings();
   const keys = () =>
     c
       .shown()
@@ -255,7 +255,7 @@ test('the World tab offers commerce, which npcs.shop needs, and patrol only unde
 // break: a bundled member's kind (no file of its own) or a new file's UNDECLARED_CAPABILITY (the pushed compile's,
 // which /story drops: no node of that file compiled) needs nothing, so its module hides under All modules…;
 // or another code's row naming a capability unfolds it
-test("the World tab offers a bundled NPC's commerce and the patrol a new file's refusal names", async (t) => {
+test("World settings offer a bundled NPC's commerce and the patrol a new file's refusal names", async (t) => {
   const cart = structuredClone(files.get('cartridge.json'));
   const no = () => {};
   t.after(() => {
@@ -282,8 +282,7 @@ test("the World tab offers a bundled NPC's commerce and the patrol a new file's 
     ],
   });
   (story(api, no, no, no), await settle());
-  const c = await opened('contents');
-  if (!c.find('on ')) await c.press('fold World');
+  const c = await settings();
   if (c.find('all modules').props.accessibilityState?.expanded) await c.press('all modules'); // open from above
   const keys = c.shown().filter((x) => String(x.key).startsWith('on '));
   assert.deepEqual(
@@ -293,7 +292,7 @@ test("the World tab offers a bundled NPC's commerce and the patrol a new file's 
 });
 
 // break: All modules… shows with nothing folded under it, an empty toggle
-test('the World tab shows no All modules… when every lacking module is needed', async (t) => {
+test('World settings show no All modules… when every lacking module is needed', async (t) => {
   const cart = structuredClone(files.get('cartridge.json'));
   t.after(() => ((storyNodes = [{ ref: 'r1', kind: 'room' }]), files.set('cartridge.json', cart)));
   const { commerce: _c, ...on } = cart.requires.capabilities;
@@ -301,8 +300,7 @@ test('the World tab shows no All modules… when every lacking module is needed'
   storyNodes = [{ ref: 't@1:npc/b', kind: 'npc' }]; // npcs.shop needs commerce, the one module it lacks
   const no = () => {};
   (story(api, no, no, no), await settle());
-  const c = await opened('contents');
-  if (!c.find('on ')) await c.press('fold World');
+  const c = await settings();
   const keys = c.shown().map((x) => String(x.key));
   assert.deepEqual(
     keys.filter((k) => k.startsWith('on ') || k === 'all modules'),
@@ -404,7 +402,7 @@ test('matches: the equal key, then those starting with the text, then those cont
 
 /** Story nodes `n` (with files and bundles) read again; the sheet of `file`, its field `label`. */
 async function compiled(n: typeof storyNodes, file: string, label: string) {
-  if (file === 'cartridge.json') show(partOf([label]));
+  if (label === 'entry') trays.add('tray cartridge.json:["Beginning","","entry"] talk');
   storyNodes = n;
   story(
     api,

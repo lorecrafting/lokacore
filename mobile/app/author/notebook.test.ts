@@ -203,7 +203,7 @@ test("the edges: a clean put-back, an outside entry, a sheet's referrers", async
 
 // Breaks: a Recent row naming only its file, so a delete reads as an edit of it (F15), a move as
 // an edit, or a row delete as the whole file deleted; or naming the file, not the thing in it, or
-// not the fields a change touched (F11.3, loka-hcnlh.131).
+// not the fields a change touched (F11.3, loka-hcnlh.131), in the words its page has for them.
 test('Recent says what each change did to what: new, edit, delete, move, undo', async () => {
   const at = (id: number, what: string) => ({ id, at: 0, what, by: 'editor', files: ['r.json'] });
   const ws = [
@@ -215,9 +215,16 @@ test('Recent says what each change did to what: new, edit, delete, move, undo', 
     'undo delete r.json',
     'change r.json name exits',
   ];
-  await opened({ '/journal': () => [200, ws.map((w, i) => at(i, w))] });
-  known.files = { 'p@1:room/r': 'r.json' }; // a new /story: Recent asks /journal again
-  known.story = { names: { 'p@1:room/r': 'Hall' } } as typeof known.story;
+  await import('./build/captions.ts'); // the captions her page uses
+  const fields = { ...at(9, 'change npcs/n.json hp short_desc'), files: ['npcs/n.json'] };
+  const scene = { ...at(10, 'change scenes/s.json control'), files: ['scenes/s.json'] };
+  await opened({ '/journal': () => [200, [...ws.map((w, i) => at(i, w)), fields, scene]] });
+  known.files = { 'p@1:room/r': 'r.json', 'p@1:npc/n': 'npcs/n.json', 'p@1:cutscene/s': 'scenes/s.json' }; // prettier-ignore
+  // a new /story: Recent asks /journal again
+  known.story = {
+    names: { 'p@1:room/r': 'Hall', 'p@1:npc/n': 'Nell', 'p@1:cutscene/s': 'The storm' },
+  } as typeof known.story;
+  known.nodes = [{ ref: 'p@1:npc/n', kind: 'npc' }, { ref: 'p@1:cutscene/s', kind: 'cutscene' }] as typeof known.nodes; // prettier-ignore
   recentRows();
   await settle();
   const said = nodes(recentRows())
@@ -234,14 +241,16 @@ test('Recent says what each change did to what: new, edit, delete, move, undo', 
       'k: deleted',
       'Hall: undone',
       'Hall: name, exits changed',
+      'Nell: hit points, short desc changed', // as her page calls them
+      'The storm: kind of cutscene changed',
     ],
   );
-  known.story = undefined;
+  [known.story, known.nodes] = [undefined, []];
 });
 
 // Breaks: New making a fact or cutscene silently, with no sheet opened, or opening a
 // cutscene's quest or its `.cut` rather than its scene JSON (F14; the sheet edits JSON).
-test("New opens the new thing's file: facts.json, a cutscene's scene", async () => {
+test("New opens the new thing: the fact's own line in Facts, a cutscene's scene", async () => {
   const { sheets } = await import('./build/sheet.tsx');
   await import('./build/contents.tsx');
   const wrote: Record<string, string[]> = {
@@ -257,13 +266,12 @@ test("New opens the new thing's file: facts.json, a cutscene's scene", async () 
   });
   known.here = () => 'hall'; // the Book's room
   const body = () => sheets.contents.body('');
-  await press(body, 'Facts and topics · 0');
-  await press(body, 'Quests and cutscenes · 0');
+  await press(body, '＋ Add something');
   await press(body, 'New fact', 5);
   await press(body, 'New cutscene', 5); // hall is no room of this world
   known.rooms = [{ key: 'hall', ref: 'c@1:room/hall', title: 'Hall' }] as typeof known.rooms;
   await press(body, 'New cutscene', 5);
-  assert.deepEqual(opens.slice(0, 2), ['def:facts.json', 'def:scenes/cutscene_1.json']);
+  assert.deepEqual(opens.slice(0, 2), ['facts:fact_1', 'def:scenes/cutscene_1.json']);
   assert.match(opens[2], /^def:scenes\/cutscene_\d+\.json$/);
   // Breaks (loka-hcnlh.136): a cutscene not made in the room the player stands in, another kind
   // sending it, or a room this world does not define sent (the starter refuses it)

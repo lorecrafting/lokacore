@@ -345,8 +345,10 @@ test('Checks: the badge opens the list, each row goes to its line', async () => 
     placeholders: { 'room.cellar.description': 'world/cellar.md:4' },
   });
   const BADGE = 'Checks 3'; // the chip counts; the kinds are the sheet's title
-  const rows = () => strip().filter((n) => n.props?.accessibilityRole === 'link');
-  const row = (label: string) => rows().find((n) => n.props.children.props.children === label);
+  const rows = () => strip().filter((n) => /^(refused|odd|todo) /.test(n.key ?? ''));
+  const names = () => rows().flatMap((r) => nodes(r).find((n) => n.props?.onPress) ?? []);
+  const row = (at: string) =>
+    nodes(rows().find((r) => r.key === at)).find((n) => n.props?.onPress) as any;
   page(LINKED); // binds KEY on this page
   assert.deepEqual(button(BADGE).props.accessibilityState, { selected: false });
   button(BADGE).props.onPress();
@@ -356,7 +358,7 @@ test('Checks: the badge opens the list, each row goes to its line', async () => 
     'the sheet lost the kinds',
   );
   answers = [[200, at(LINKED)]];
-  row(`${KEY}: not confirmed`).props.onPress();
+  row(`odd ${KEY}`).props.onPress();
   await tick();
   assert.equal(field(page(LINKED))?.props.defaultValue, LINKED, 'the row did not open its field');
   assert.equal(rows().length, 0, 'the sheet covers the field');
@@ -376,9 +378,9 @@ test('Checks: the badge opens the list, each row goes to its line', async () => 
     [200, null],
     [200, null],
   ];
-  row('room.cellar.description: unwritten').props.onPress();
-  row('loft: bad').props.onPress();
-  row('room.loft.name: not confirmed').props.onPress();
+  row('todo cellar').props.onPress();
+  row('refused 0').props.onPress();
+  row('odd room.loft.name').props.onPress();
   await tick();
   assert.deepEqual(
     sent.filter(([path]) => path === '/__author/open').map(([, b]) => b),
@@ -388,10 +390,10 @@ test('Checks: the badge opens the list, each row goes to its line', async () => 
       { key: 'room.loft.name', words: '' },
     ],
   );
-  assert.equal(
-    rows().length,
-    3,
-    'a row elsewhere closed the sheet, or a row with nowhere to go is a link',
+  assert.deepEqual(
+    [rows().length, names().length],
+    [4, 3],
+    'a row elsewhere closed the sheet, or a row with nowhere to go can be pressed',
   );
   seen.delete('Loft');
   button('Checks 4').props.onPress();
@@ -419,24 +421,22 @@ test('Checks says why a row cannot open; a changed file under the open field say
     said: [],
     placeholders: { 'room.cellar.description': 'world/cellar.md:4' },
   };
+  const row = () => nodes(strip().find((n) => n.key === 'todo cellar'));
   const link = () =>
-    strip()
-      .find((n) => n.props?.accessibilityRole === 'link')
+    row()
+      .find((n) => n.props?.onPress)
       .props.onPress();
   build.hear(cellar);
   button('Checks 1').props.onPress();
   answers = [[404, null]];
   link();
   await tick();
-  const drawn = strip();
-  const note = drawn.findIndex(
-    (n) => n.props?.children === 'Out of date: this line changed since the last compile.',
-  );
+  const WHY = 'Out of date: this line changed since the last compile.';
   assert.ok(
-    note > 0 && drawn[note - 1].props.children === 'room.cellar.description: unwritten',
+    row().some((n) => n.props?.children === WHY),
     'the refusal is not under its row',
   );
-  const noted = () => strip().some((n) => n.props?.children === drawn[note].props.children);
+  const noted = () => shows(WHY);
   button('Checks 1').props.onPress(); // closes
   button('Checks 1').props.onPress(); // reopens
   assert.ok(!noted(), 'a reopened Checks still shows the old refusal');

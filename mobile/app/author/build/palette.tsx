@@ -5,7 +5,7 @@ import { type MapRoom } from '../../../../kernel/ts/play/map.ts';
 import { COMMANDS, type Item } from '../../../../kernel/ts/play/palette.ts';
 import { textField } from '../prose_rules.ts';
 import { type Builder } from './build.ts';
-import { made, toStory } from './contents.tsx';
+import { made } from './contents.tsx';
 import { aimAt } from './formwrite.ts';
 import { chosen } from './map.tsx';
 import { held, known } from './known.ts';
@@ -50,7 +50,7 @@ export const RUN: Record<string, () => unknown> = {
 /** A found row's gesture: a command's, a beat on the panel's Story, else the page it names. */
 export function pick(i: Item) {
   if (i.kind === 'command') return RUN[i.id]?.();
-  if (i.kind === 'beat') return (toStory(), seek(''));
+  if (i.kind === 'beat') return known.open('story');
   if (i.kind === 'words' && i.key) aimAt('text.json', [i.key]); // no thing's: its line among the texts
   return visit(i.id, i.ref);
 }

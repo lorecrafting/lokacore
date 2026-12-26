@@ -1,0 +1,125 @@
+// What the world's settings say, a sentence or two for each part that has any (loka-mgcff.10), as itemsaid.ts says an item.
+// What no sentence says stays under Everything else (settings.tsx).
+import { pool, type Named, type Piece } from './itemsaid.ts';
+import type { Value } from './madepage.tsx';
+import { joined, times } from './personsaid.ts';
+import { dayOf, hourOf } from './play.tsx';
+
+type Obj = Record<string, any>;
+type Say = (d: Obj, v: Value, named: Named) => Piece[][];
+const two = (n: number) => String(n).padStart(2, '0');
+/** `words`, the last joined with `and`, or `or`. */
+const list = (words: string[], and = 'and') =>
+  words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} ${and} ${words.at(-1)}`;
+const phases = (rows: { phase?: string }[]) => [...new Set(rows.map((r) => r.phase ?? '…'))];
+/** The clock at game time `at`, its day too when that is past the first. */
+function clock(at: number, c: Obj) {
+  const [hour, day] = [hourOf(c), dayOf(c)];
+  const minute = Math.floor(((at % hour) * 60) / hour);
+  const past = Math.floor(at / day);
+  return `${Math.floor((at % day) / hour)}:${two(minute)}${past ? ` on day ${past + 1}` : ''}`;
+}
+
+/** What a number is changed by where `world.derived` holds `key`: the engine adds it (combat/round_attack.ts, stats). */
+const more = (w: Obj, v: Value, key: string): Piece[] =>
+  w.derived?.[key] ? [', more or less by ', v('their attributes', 'world', 'derived', key)] : [];
+
+const beginning: Say = ({ entry, calendar: c }, v, named) =>
+  entry
+    ? [
+        [
+          'The player starts in ',
+          v(named('room', entry), 'entry'),
+          ...(c ? [' at ', v(clock(Number(c.start) || 0, c), 'calendar', 'start')] : []),
+          '.',
+        ],
+      ]
+    : [];
+const time: Say = ({ time_policy: t, calendar: c }, v) => {
+  if (!t) return [];
+  const after = t.recap_after_minutes;
+  const rate = +((Number(t.rate) * 3600) / hourOf(c)).toFixed(2); // it counts the calendar's units in a real second
+  return [
+    [
+      'Time follows the real clock: ', // the one there is: settings.tsx draws no field for it
+      v(times(rate, 'minute'), 'time_policy', 'rate'),
+      `${rate === 1 ? ' passes' : ' pass'} in each real one.`,
+    ],
+    after === undefined
+      ? []
+      : ['After ', v(times(after, 'minute'), 'time_policy', 'recap_after_minutes'), ' away, the player reads what they missed.'], // prettier-ignore
+  ];
+};
+const seasons: Say = ({ calendar: c }, v) => {
+  const year = c?.season;
+  const days = +(Number(year?.period) / dayOf(c)).toFixed(2);
+  return [
+    c?.weather?.length
+      ? ['The weather can be ', v(list(phases(c.weather), 'or'), 'calendar', 'weather'), '.']
+      : [],
+    year
+      ? ['A year of ', v(list(phases(year.phases ?? [])), 'calendar', 'season', 'phases'), ' lasts ', v(times(days, 'day'), 'calendar', 'season', 'period'), '.'] // prettier-ignore
+      : [],
+  ];
+};
+const carrying: Say = ({ world: w }, v) =>
+  w?.carry
+    ? [
+        [
+          'The player can carry ',
+          v(times(w.carry.max_grams, 'gram'), 'world', 'carry', 'max_grams'),
+          ...more(w, v, 'carry_grams'),
+          '.',
+        ],
+      ]
+    : [];
+const comma = (said: Piece[]) => (said.length ? [...said, ','] : said);
+const fights: Say = ({ world: w }, v) => {
+  const c = w?.combat;
+  const a = c?.player_attack;
+  if (!a) return [];
+  const at = ['world', 'combat', 'player_attack'];
+  const swings = times(a.attacks ?? 1, 'time');
+  return [
+    [
+      'With bare hands the player swings ',
+      a.attacks === undefined ? swings : v(swings, ...at, 'attacks'),
+      ' a round. Each swing hits ',
+      v(`${a.chance}%`, ...at, 'chance'),
+      ...comma(more(w, v, 'hit_chance')),
+      ' of the time, for ',
+      v(String(a.damage_min), ...at, 'damage_min'),
+      ...(a.damage_max === a.damage_min ? [] : [' to ', v(String(a.damage_max), ...at, 'damage_max')]), // prettier-ignore
+      ' damage',
+      ...more(w, v, 'damage'),
+      '.',
+    ],
+    ['Moving in a fight costs ', v(times(c.flee_multiplier, 'time'), 'world', 'combat', 'flee_multiplier'), ' as much.'], // prettier-ignore
+  ];
+};
+const death: Say = ({ world: w }, v, named) => {
+  const d = w?.death;
+  if (!d) return [];
+  const [at, left] = [['world', 'death'], Object.keys(d.restore ?? {})];
+  const waits = d.revival?.seconds;
+  return [
+    [
+      'The player wakes in ',
+      v(named('room', d.shrine), ...at, 'shrine'),
+      ...(left.length ? [' with ', ...joined(left.map((k) => [v(`${d.restore[k]} ${pool(named('resource', k))}`, ...at, 'restore', k)]))] : []), // prettier-ignore
+      '.',
+    ],
+    waits === undefined
+      ? []
+      : ['The words they read before they wake show for ', v(times(waits, 'second'), ...at, 'revival', 'seconds'), '.'], // prettier-ignore
+  ];
+};
+/** Each part a sentence says, in the order of the page: its heading, and what it says of cartridge.json `d`. */
+export const SECTIONS: [name: string, say: Say][] = [
+  ['Beginning', beginning],
+  ['Time', time],
+  ['Weather and seasons', seasons],
+  ['Carrying', carrying],
+  ['Fights', fights],
+  ['Death', death],
+];

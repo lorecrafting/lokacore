@@ -992,7 +992,7 @@ loopback-only author API (`LOKA_AUTHOR_PORT`, default 19008) that the preview pr
 with it set fails to build, and the app throws when the dev cartridge flag reaches a non-`__DEV__`
 build. The author tools below are reachable only in that bundle (a production export keeps a few dead strings) and change no protocol, save or kernel_api.
 
-- **Numbers.** `Balance` on the Project panel's World tab and `bin/loka sim <cartridge dir>` ([`sim.ts`](../../kernel/ts/play/sim.ts)) report, read-only: each pool over game hours under the [measured-flows](#measured-flows-balance-tool-2) worker, XP per level with the kills that pay for it, and the [fight matrix](#fight-matrix-and-encounter-rating-balance-tool-7) (`GET /__author/numbers`; a person's sheet's `Simulate fights` asks `GET /__author/fights`, the fight rows alone, without the minutes the pacing sim takes). Each report runs in a child process killed at a limit; one that does not finish says so. Nothing is written to the source tree.
+- **Numbers.** `Balance` under World settings' `Everything else` and `bin/loka sim <cartridge dir>` ([`sim.ts`](../../kernel/ts/play/sim.ts)) report, read-only: each pool over game hours under the [measured-flows](#measured-flows-balance-tool-2) worker, XP per level with the kills that pay for it, and the [fight matrix](#fight-matrix-and-encounter-rating-balance-tool-7) (`GET /__author/numbers`; a person's sheet's `Simulate fights` asks `GET /__author/fights`, the fight rows alone, without the minutes the pacing sim takes). Each report runs in a child process killed at a limit; one that does not finish says so. Nothing is written to the source tree.
 - **Roam.** `bin/loka roam <cartridge dir> [--runs N] [--steps M] [--seed S]`
   ([`roam.ts`](../../kernel/ts/play/roam.ts)) plays the shipped cartridge at random through the real
   authority and reports what no path reached — reactions, choices, quests, scenes and story points —
@@ -1101,8 +1101,8 @@ build. The author tools below are reachable only in that bundle (a production ex
   compile also pushes `diagnostics`, `mix loka.compile --json <file>`.
 - **World card** ([GUI editor design §6](../rnd/gui-editor-design-2026-11-04.md), E6e): the inspector's hand-built card
   for `cartridge.json`, `resources.json`, `attributes.json` and each population, transport and barrier
-  file (their rows in `kernel/ts/play/registry.json`), opened from the Hierarchy's and the
-  Project tab's World button or by selecting one of those definitions. It writes only through the
+  file (their rows in `kernel/ts/play/registry.json`), opened from Project's
+  `World settings` or by selecting one of those definitions. It writes only through the
   routes above (`/change`, `/undo`, Hold). A known reference field is a picker of the keys its kind has
   (rooms, items, NPCs and transports from the last good compile; resources, with the default pools hp,
   ma and mv, and attributes from their root files) and refuses any other key at the field, before it is

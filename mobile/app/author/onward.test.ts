@@ -223,28 +223,36 @@ test('Checks starts at the first line, its sheet has the bar, and a reload puts 
   await new Promise((r) => setTimeout(r, 5));
   sheets['def:npcs/hen.json'] = { title: () => 'Hen', body: () => null };
   const rows = nodes(sheets.checks!.body(''));
+  /** What the press on the line at `at` says; what the row it stands in calls its thing. */
   const row = (at: string) =>
-    rows.find((n) => n.key === `todo ${at}`).props.children.props.children;
-  assert.equal(row('dialogues/nell.json choices.leave.label'), 'Answers › leave › Words');
-  assert.equal(row('dialogues/nell.json choices.leave.narration'), 'Answers › leave › Reply');
-  assert.equal(row('areas/fen.json items.old_cup.description'), 'old cup › Description');
-  assert.equal(row('rooms/hall.json details.altar.description'), 'Details › altar › Description');
+    rows.find((n) => n.key?.endsWith(at) && n.props.onPress).props.children;
+  const whose = (at: string) =>
+    nodes(
+      rows.find(
+        (n) => n.key?.startsWith('todo ') && nodes(n).some((c: any) => c.key?.endsWith(at)),
+      ),
+    ).find((n) => n.props?.onPress).props.children;
+  assert.equal(row('dialogues/nell.json choices.leave.label'), 'answers › leave › Words');
+  assert.equal(row('dialogues/nell.json choices.leave.narration'), 'answers › leave › Reply');
+  assert.equal(row('areas/fen.json items.old_cup.description'), 'description');
+  assert.equal(whose('areas/fen.json items.old_cup.description'), 'old cup');
+  assert.equal(row('rooms/hall.json details.altar.description'), 'details › altar › Description');
   assert.equal(
     row('rooms/hall.json exits.north.climb.fell'),
-    'Exits › North › A climb › Words as they fall',
+    'exits › North › A climb › Words as they fall',
   );
-  assert.equal(row('reactions/bell.json steps.0.text'), 'Then › 1 › Words');
-  assert.equal(row('services/bath.json benefit.text'), 'What it gives › Words');
-  assert.equal(row('actions/fell.json name'), 'Name');
+  assert.equal(row('reactions/bell.json steps.0.text'), 'then › 1 › Words');
+  assert.equal(row('services/bath.json benefit.text'), 'what it gives › Words');
+  assert.equal(row('actions/fell.json name'), 'name');
   const cart = CART.placeholders.map((p) => row(`cartridge.json ${p}`));
   assert.deepEqual(cart, [
-    'Name',
-    'Words as they reach a level',
-    'The player hits',
-    "The player's name › Name",
+    'name',
+    'words as they reach a level',
+    'the player hits',
+    "the player's name › Name",
   ]);
   const fails = row('actions/fell.json outcomes.failure.narration.actor');
-  assert.equal(fails, 'What happens › When the test fails › Words › What the player reads');
+  assert.equal(fails, 'what happens › When the test fails › Words › What the player reads');
   const all = rows.find((n) => n.key === 'onward');
   nodes(all)
     .find((n) => n.props?.onPress)

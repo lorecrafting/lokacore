@@ -89,12 +89,19 @@ function rows(at: At, path: Step[], s: Named, shown: (k: string) => boolean, men
   ] as const;
 }
 
-/** The Add of root field `k` alone, called `label`: nothing where the file has it or cannot take it, or not until it has
- * another field first. */
-export function addOne(at: At, s: Props, k: string, label: string, first?: () => void) {
+/** The Add of root field `k` alone, or of `path`'s, called `label`: nothing where the file has it or cannot take it, or not
+ * until it has another field first. */
+export function addOne(
+  at: At,
+  s: Props,
+  k: string,
+  label: string,
+  first?: () => void,
+  path: Step[] = [],
+) {
   if (at.mech?.blocked.some((b) => b.field === k && !b.on)) return [];
   const only = { ...s, props: { [k]: s.props[k]! }, label, first };
-  return rows(at, [], only, () => false, id(at, ['+', k])).flat();
+  return rows(at, path, only, () => false, id(at, ['+', ...path, k])).flat();
 }
 
 /** An object's Add…: it opens or closes one list, Fields then Mechanics, each headed at the root. */

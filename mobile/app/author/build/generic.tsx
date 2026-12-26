@@ -302,7 +302,7 @@ function body(file: string) {
   const plain = { ...at, notes: true } as const;
   const rules = afterFields(plain, doc, refOf(file, known.files));
   if (g.kind === 'cartridge')
-    return [refusal(), settings(plain, g.root, doc, (f) => load(f)?.doc), drop];
+    return [refusal(), ...[settings(at, g.root, doc, (f) => load(f)?.doc, drop)].flat()];
   return [refusal(), field(plain, [], rootOf(g), g.doc), rules, drop];
 }
 

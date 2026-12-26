@@ -4,17 +4,18 @@
 import { Text, type TextStyle, useWindowDimensions, View } from 'react-native';
 import { FILTERS } from '../../../../kernel/ts/play/flow.ts';
 import { walk } from '../../../../kernel/ts/play/flowwalk.ts';
-import { fromRef } from '../../../../kernel/ts/play/storylist.ts';
 import { size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
+import { answerWords } from './conversation.tsx';
 import { known } from './known.ts';
 import { inRow, row } from './roomedit.tsx';
 import { WIDE } from './pane.tsx';
 import { act, sheets, stack } from './sheet.tsx';
-import { goTo, sheetOf } from './story.tsx';
+import { goTo } from './story.tsx';
+import { kindOf, leads, plain } from './things.ts';
 
 const WORDS = {
-  flow: 'Flow', // placeholder words: the owner writes the labels
+  of: (name: string) => `Flow of ${name}`,
   filters: 'Filters…',
   above: 'Leads here',
   below: 'Unlocks',
@@ -24,14 +25,23 @@ const WORDS = {
   sheet: 'Edit',
   go: (room: string) => `Go to ${room}`,
   nothing: 'Nothing here.',
-  choices: 'Choices',
-  rest: (n: number) => `${n} more with no then`,
+  choices: 'Answers',
+  rest: (n: number, more: boolean) => `${n} ${more ? 'more ' : ''}with nothing after`,
+  // flow.ts's FILTERS: a kind is hidden, the last two keep only their own
+  filter: {
+    story: 'Hide story points',
+    quest: 'Hide quests',
+    dialogue: 'Hide conversations and cutscenes',
+    reaction: 'Hide rules and actions',
+    fact: 'Hide facts and topics',
+    condition: 'Hide conditions',
+    'needs words': 'Only what needs words',
+    'potential problems': 'Only potential problems',
+  } as Record<string, string>,
 };
 let filters: string[] = []; // the Flow filters on (a lane's nodes hidden; flow.ts `shownOf`)
 let folded = true; // the Filters… fold
 
-const keyOf = (ref: string) => fromRef(ref)?.key ?? ref;
-const named = (ref: string) => `${fromRef(ref)?.kind} ${keyOf(ref)}`;
 const line = (words: string, key: string, color = ink('fg'), look: TextStyle = inRow) => (
   <View key={key} style={row}>
     <Text style={{ ...look, color }}>{words}</Text>
@@ -49,7 +59,7 @@ const ruled = {
 
 /** The centre's people, items and rooms (not nodes: walk() leaves them out); a room is Go there. */
 function around(ref: string) {
-  const rooms = new Map(known.rooms.map((r) => [r.ref, r.key]));
+  const rooms = new Map(known.rooms.map((r) => [r.ref, r]));
   const things = new Map(known.nodes.map((n) => [n.ref, n.kind]));
   const others = new Set(
     known.story?.graph.edges.flatMap((e) =>
@@ -58,25 +68,30 @@ function around(ref: string) {
   );
   return [...others].flatMap((o) => {
     const room = rooms.get(o);
-    if (room) return [act(WORDS.go(room), () => goTo(room), undefined, `go ${o}`)];
-    const kind = things.get(o);
-    return kind === 'npc' || kind === 'item'
-      ? [act(keyOf(o), () => known.open(`${kind}:${keyOf(o)}`), undefined, `thing ${o}`)]
-      : [];
+    if (room) return [act(WORDS.go(plain(o)), () => goTo(room.key), undefined, `go ${o}`)];
+    const open = ['npc', 'item'].includes(things.get(o)!) && leads(o);
+    return open ? [act(plain(o), open, undefined, `thing ${o}`)] : [];
   });
 }
-/** A drawn node: its name re-centres the walk on it; Sheet opens its file, if /story named one. */
+/** What kind of thing `ref` is, beside its name. */
+const kind = (ref: string) => (
+  <Text key="kind" style={{ ...inRow, color: ink('dim') }}>
+    {kindOf(ref)}
+  </Text>
+);
+/** A drawn node: its name re-centres the walk on it; Edit opens its page. */
 const node = (trail: string[], ref: string) => {
-  const sheet = sheetOf(ref);
+  const open = leads(ref);
   return (
     <View key={ref} style={row}>
       {act(
-        named(ref),
+        plain(ref),
         () => stack.swap(`flow:${trailTo(trail, ref).join(' ')}`),
         undefined,
         `at ${ref}`,
       )}
-      {sheet ? act(WORDS.sheet, () => known.open(sheet), undefined, `sheet ${ref}`) : null}
+      {kind(ref)}
+      {open ? act(WORDS.sheet, open, undefined, `sheet ${ref}`) : null}
     </View>
   );
 };
@@ -88,7 +103,7 @@ const band = (title: string, trail: string[], refs: string[], key = title) =>
 
 const toggle = (f: string) =>
   act(
-    f,
+    WORDS.filter[f] ?? f,
     () => (
       (filters = filters.includes(f) ? filters.filter((x) => x !== f) : [...filters, f]),
       known.redraw()
@@ -106,7 +121,7 @@ const toggles = () => (
 );
 // a choice's link edge (storyknow.ts `choiceOf`): `.choices.<c>.then`, `.choices["c"].then_failed`
 const LINK = /^\.choices(?:\.([^.[]+)|\["([^"]+)"\])\.then(?:_failed)?$/;
-/** A dialogue's choices that lead on, each its key and the node it opens (a tap re-centres there);
+/** A dialogue's choices that lead on, each its words and the node it opens (a tap re-centres there);
  * the choices with no then draw no edge, so are only counted. */
 function choices(trail: string[], ref: string) {
   const links = known.story!.graph.edges.flatMap((e) => {
@@ -119,22 +134,23 @@ function choices(trail: string[], ref: string) {
         line(WORDS.choices, 'choices', ink('dim'), heading),
         ...links.map((l) => (
           <View key={`choice ${l.at}`} style={row}>
-            <Text style={{ ...inRow, color: ink('dim') }}>{l.c}</Text>
+            <Text style={{ ...inRow, color: ink('dim') }}>{answerWords(ref, l.c)}</Text>
             {node(trail, l.to)}
           </View>
         )),
-        rest > 0 ? line(WORDS.rest(rest), 'rest', ink('dim')) : null,
+        rest > 0 ? line(WORDS.rest(rest, links.length > 0), 'rest', ink('dim')) : null,
       ]
     : [];
 }
 /** The centred node: its Sheet, people, items and rooms, and a dialogue's choices. */
 const centre = (trail: string[], ref: string) => {
-  const sheet = sheetOf(ref);
+  const open = leads(ref);
   return (
     <View key="centre" style={ruled}>
-      {line(named(ref), 'centre', ink('fg'), type.control)}
+      {line(plain(ref), 'centre', ink('fg'), type.control)}
       <View style={row}>
-        {sheet ? act(WORDS.sheet, () => known.open(sheet), undefined, 'sheet') : null}
+        {kind(ref)}
+        {open ? act(WORDS.sheet, open, undefined, 'sheet') : null}
         {around(ref)}
       </View>
       {choices(trail, ref)}
@@ -149,7 +165,7 @@ function Walk({ arg }: { arg: string }) {
   const ref = trail.at(-1)!;
   if (!s) return line(WORDS.nothing, 'none');
   const w = walk(s, ref, filters);
-  const fact = fromRef(ref)?.kind === 'fact';
+  const fact = kindOf(ref) === 'fact';
   const near = new Set([ref, ...w.above, ...w.below]);
   // the second hop by direction, through shown nodes only: what leads to the nodes above, and so on
   const far = (side: 'above' | 'below') =>
@@ -158,7 +174,7 @@ function Walk({ arg }: { arg: string }) {
       : [];
   return (
     <View style={{ rowGap: size.rule }}>
-      {trail.length > 1 ? line(trail.map(keyOf).join(' › '), 'trail', ink('dim')) : null}
+      {trail.length > 1 ? line(trail.map(plain).join(' › '), 'trail', ink('dim')) : null}
       {toggles()}
       {band(WORDS.far, trail, far('above'), 'far above')}
       {band(fact ? WORDS.setters : WORDS.above, trail, w.above)}
@@ -170,7 +186,7 @@ function Walk({ arg }: { arg: string }) {
 }
 
 sheets.flow = {
-  title: (arg) => `${WORDS.flow} ${keyOf(arg.split(' ').at(-1)!)}`,
+  title: (arg) => WORDS.of(plain(arg.split(' ').at(-1)!)),
   body: (arg) => <Walk arg={arg} />,
   back: (arg) => (arg.includes(' ') ? `flow:${arg.slice(0, arg.lastIndexOf(' '))}` : undefined),
 };

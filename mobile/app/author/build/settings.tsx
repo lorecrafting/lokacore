@@ -1,15 +1,27 @@
-// The world's settings as pages (docs/design/build-open-page.md, World; slice 19): cartridge.json's fields and its `world`'s,
-// each in the part an author looks for it in, one shown at a time. Pools and Attributes are files of their own.
+// The world's settings (loka-mgcff.10; docs/design/build-quiet.html): what it says of itself, a heading and a sentence a part
+// (settingssaid.ts), then, shut, what it may also have, and every other field of cartridge.json and its `world`, each in the
+// part an author looks for it in, one shown at a time, and the world's other files.
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import type { Shape } from '../../../../kernel/ts/play/generic.ts';
 import { shapeOf } from '../../../../kernel/ts/play/generic.ts';
 import { space } from '../../book/tokens.ts';
 import { field } from './form.tsx'; // a cycle: read at render time only
-import { aim, opened, unaim, type At, type Obj, type Ops } from './formwrite.ts';
+import { aim, id, opened, toggle, unaim, type At, type Obj, type Ops } from './formwrite.ts';
+import { load } from './generic.tsx'; // a cycle: read at render time only
+import { heading } from './homes.tsx';
+import { addsKey, restKey } from './itempage.tsx';
 import { known } from './known.ts';
+import { aimed, naming as calling, pathsOf, saying, valued, type Made } from './madepage.tsx';
+import { addOne } from './mechanic.tsx';
+import { foot } from './quiet.tsx';
+import { reveals } from './reveal.ts';
 import { row } from './roomedit.tsx';
-import { act, tabbed } from './sheet.tsx';
+import { SETTINGS } from './settingscaptions.ts';
+import { SECTIONS } from './settingssaid.ts';
+import { tabbed } from './sheet.tsx';
 import { naming } from './world.tsx';
+import { worldRows } from './worldtab.tsx';
 
 export const FILE = 'cartridge.json';
 /** Each part with its fields: cartridge.json's own, then those of its `world`. The first takes any that no part names. */
@@ -21,14 +33,14 @@ const PARTS: [name: string, own: string[], world: string[]][] = [
   ['Levels', [], ['levelling']],
   ['Movement', [], ['movement', 'mount', 'trails']],
 ];
-const STATS: [name: string, file: string][] = [['Pools', 'resources.json'], ['Attributes', 'attributes.json']]; // prettier-ignore
 export const NAMES = PARTS.map(([name]) => name);
 const keyOf = (name: string) => `settings ${name}`; // in the sheet's open set, so a reload keeps it
 /** Picks part `name`: a field a Checks row still points at, which may have no box, no longer says which part shows. */
 export const show = (name: string) => (unaim(aim.key), turnTo(name));
+/** Shows part `name`, and so all that no sentence says. */
 function turnTo(name: string) {
   for (const n of NAMES) opened.delete(keyOf(n));
-  opened.add(keyOf(name));
+  opened.add(keyOf(name)).add(restKey(FILE));
 }
 /** The part shown. */
 const shown = () => NAMES.find((n) => opened.has(keyOf(n))) ?? NAMES[0]!;
@@ -39,13 +51,6 @@ export const partOf = (path: string[]) =>
   )?.[0] ?? NAMES[0]!;
 
 type Fields = Extract<Shape, { as: 'object' }>;
-/** `s`'s fields that are in part `name`, as a node of their own, and `value`'s. */
-function share(s: Fields, value: Obj, name: string, under: string[]) {
-  const mine = (k: string) => (under.length || k !== 'world') && partOf([...under, k]) === name;
-  const pick = (o: Obj) => Object.fromEntries(Object.entries(o).filter(([k]) => mine(k)));
-  const node = { type: 'object', properties: pick(s.props), required: s.required.filter(mine) };
-  return [node as Obj, pick(value)] as const;
-}
 /** The writes `o` in `world`, which starts with the first field given it and goes with its last. */
 const worldly = (world: Obj | undefined) => (o: Ops) => {
   const [x] = o;
@@ -55,38 +60,105 @@ const worldly = (world: Obj | undefined) => (o: Ops) => {
   const last = !!world && Object.keys(world).every((has) => has === k);
   return x.delete && last ? [{ path: ['world'], delete: true as const }] : o;
 };
-/** cartridge.json's page: its parts' names, then one's fields. `read` reads a root file's doc. */
-export function settings(at: At, root: Obj, doc: Obj, read: (file: string) => unknown) {
-  if (aim.due && aim.key.startsWith(`${FILE}:`))
-    turnTo(partOf(JSON.parse(aim.key.slice(FILE.length + 1)))); // a Checks row's field
+/** What `at` draws of the object at `path`, `s`: `value`'s fields and those asked for. */
+const here = (at: At, path: string[], s: Fields, value: Obj) => (k: string) =>
+  Object.hasOwn(value, k) || s.required.includes(k) || reveals().includes(id(at, [...path, k]));
+/** Part `name`'s fields of the object at `path`, those with something written. */
+function share(at: At, path: string[], s: Fields, value: Obj, name: string) {
+  const has = here(at, path, s, value);
+  const mine = (k: string) =>
+    (path.length || k !== 'world') && has(k) && partOf([...path, k]) === name;
+  const pick = (o: Obj) => Object.fromEntries(Object.entries(o).filter(([k]) => mine(k)));
+  const node = { type: 'object', properties: pick(s.props), required: s.required.filter(mine) };
+  return field(at, path, node, pick(value));
+}
+/** The Add of each field of the object at `path` that has nothing written; its part stands open once it is there. */
+function adding(at: At, path: string[], s: Fields, value: Obj) {
+  const has = here(at, path, s, value);
+  const start = (k: string) => () => {
+    opened.delete(addsKey(FILE));
+    opened.add(id(at, [...path, k]));
+    turnTo(partOf([...path, k]));
+  };
+  return Object.keys(s.props)
+    .filter((k) => k !== 'world' && !has(k))
+    .flatMap((k) => addOne(at, s, k, SETTINGS[[...path, k].join('.')] ?? k, start(k), path));
+}
+/** The parts of Everything else, `name`'s open. */
+const tabs = (name: string) => (
+  <View key="parts" style={row}>
+    {NAMES.map((n) => tabbed(n, () => (show(n), known.redraw()), undefined, n === name))}
+  </View>
+);
+/** What the world plays by, one sentence a section, and the paths those have. */
+function sections(m: Made, doc: Obj) {
+  const { named, leads } = calling(m);
+  const parts = SECTIONS.map(
+    ([name, say]) => [name, say(doc, valued(m), named).filter((p) => p.length)] as const,
+  ).filter(([, said]) => said.length);
+  const lines = parts.flatMap(([n, p]) => [
+    <View key={n}>{heading(n)}</View>,
+    saying(m, n, `Edit ${n.toLowerCase()}`, p, { leads }).line,
+  ]);
+  return { lines, said: pathsOf(parts.flatMap(([, p]) => p)) };
+}
+const POOLS = ['world', 'death', 'restore'];
+/** What would be drawn with nothing to do there: a clock with no other to pick, and a group whose every field is `said`. */
+const idle = (doc: Obj, said: (string | number)[][]) => [
+  ...((doc.time_policy as Obj)?.profile === 'real_elapsed' ? [['time_policy', 'profile']] : []),
+  ...(['hp', 'mv'].every((k) => said.some((p) => p.join() === [...POOLS, k].join())) ? [POOLS] : []), // prettier-ignore
+];
+const fold = (key: string, body: () => ReactNode) => ({
+  ...{ open: opened.has(key), turn: () => toggle(key), body },
+});
+/** Where the fields of `world` are drawn, those `hide` names left to their sentences. */
+const worldAt = (m: Made, hide: string[]) => ({
+  ...{ ...m.f.at, hide, flush: true as const, seed: undefined, mech: undefined },
+  pair: worldly(m.whole.world as Obj | undefined),
+});
+/** Shows the part of the field a Checks row aimed at, unless a sentence of `said` has it. */
+function turnToAimed(m: Made, said: (string | number)[][]) {
+  if (aim.due && aim.key.startsWith(`${FILE}:`) && !said.some((p) => aimed(m, p)))
+    turnTo(partOf(JSON.parse(aim.key.slice(FILE.length + 1))));
+}
+/** cartridge.json's page. `read` reads a root file's doc. */
+export function settings(
+  at: At,
+  root: Obj,
+  doc: Obj,
+  read: (file: string) => unknown,
+  drop?: ReactNode,
+) {
   const [s] = shapeOf(root, doc, at.defs, at.seen);
   if (s.as !== 'object') return field(at, [], root, doc);
+  const f = { at: naming(read)(at), doc, props: s.props, need: s.required };
+  const m: Made = { file: FILE, f, whole: doc, unread: false };
+  const { lines, said } = sections(m, doc);
+  turnToAimed(m, said);
   const world = (doc.world ?? {}) as Obj;
-  const inWorld = {
-    ...naming(read)(at),
-    flush: true as const,
-    pair: worldly(doc.world as Obj | undefined),
-  };
   const [w] = shapeOf(s.props.world, world, at.defs, at.seen);
+  const hide = [...(at.hide ?? []), ...[...said, ...idle(doc, said)].map((p) => id(at, p))]; // a sentence has them
+  const inWorld = worldAt(m, hide);
+  const chips = [...adding(at, [], s, doc), ...(w.as === 'object' ? adding(inWorld, ['world'], w, world) : [])]; // prettier-ignore
   const name = shown();
-  return [
-    <View key="parts" style={row}>
-      {NAMES.map((n) => tabbed(n, () => (show(n), known.redraw()), undefined, n === name))}
-    </View>,
+  const rest = () => [
+    tabs(name),
     <View key={name}>
-      {field(at, [], ...share(s, doc, name, []))}
+      {share({ ...at, hide }, [], s, doc, name)}
       {w.as === 'object' && (
         <View style={{ paddingHorizontal: space.md }}>
-          {field(inWorld, ['world'], ...share(w, world, name, ['world']))}
-        </View>
-      )}
-      {name === 'Stats' && (
-        <View style={row}>
-          {STATS.filter(([, file]) => read(file)).map(([label, file]) =>
-            act(label, () => known.open(`def:${file}`)),
-          )}
+          {share(inWorld, ['world'], w, world, name)}
         </View>
       )}
     </View>,
+    ...worldRows(load),
+    drop,
+  ];
+  return [
+    ...lines,
+    foot(
+      chips.length ? fold(addsKey(FILE), () => <View style={row}>{chips}</View>) : undefined,
+      fold(restKey(FILE), rest),
+    ),
   ];
 }
