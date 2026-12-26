@@ -1,12 +1,12 @@
 defmodule Loka.Content.Starters.Templates do
   @moduledoc false
-  # One starter per schemas/source kind (test/loka/content_starters_test.exs holds the list to
-  # the schema dir). Every line of prose is the `~` placeholder as inline prose, so a starter
+  # One starter per schemas/source kind (test/loka/content_starters_test.exs holds the list to it). Every line of prose is the `~` placeholder as inline prose, so a starter
   # compiles with no text key to invent; the shapes are the smallest sampler file of each kind.
   import Loka.Content.Starters.Parts
   alias Loka.Content.Starters.{Spell, World}
 
-  @names ~w(actions areas attributes barriers behaviours bleeds cutscene dialogues emotes facts items layout liquids npcs outline populations quests reactions replenish resources rooms services skills spell statuses structures text topics transports)
+  @names ~w(actions areas attributes barriers behaviours bleeds cutscene death dialogues emotes facts fights items layout liquids npcs outline populations quests reactions replenish resources rooms services skills spell statuses structures text topics transports)
+  @dies ~w(schedule death position)
   @doc "kind => {capabilities it needs, kinds whose first key it references, name, context -> files}"
   def kinds, do: Map.new(@names, &{&1, kind(&1)})
 
@@ -30,12 +30,16 @@ defmodule Loka.Content.Starters.Templates do
   end
 
   defp kind("npcs"), do: {~w(containment), ~w(entry), &npc/2}
+  # settings, not things: the World page's Death and Fights
+  defp kind("death"), do: {@dies, ~w(entry), &World.death/2}
+  defp kind("fights"), do: {["calendar", "combat" | @dies], ~w(entry), &World.fights/2}
+
   # one outline per cartridge: its beats are added in the Story list, so the name is unused
   defp kind("outline"),
     do: {[], [], fn _, _ -> %{"outline.json" => %{"parts" => [%{"beats" => []}]}} end}
 
   defp kind("populations"),
-    do: {~w(population calendar combat schedule death position), ~w(rooms), &World.population/2}
+    do: {["population", "calendar", "combat" | @dies], ~w(rooms), &World.population/2}
 
   defp kind("quests"), do: {~w(quest), ~w(items), &quest/2}
   defp kind("reactions"), do: {~w(reaction narration), ~w(rooms), &reaction/2}

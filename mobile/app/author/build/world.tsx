@@ -17,7 +17,7 @@ import {
 import { type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { block, INPUT } from './form.tsx';
-import { fitting } from './fits.ts';
+import { fitting, killing } from './fits.ts';
 import { KINDS, makes } from '../../../../kernel/ts/play/kinds.ts';
 import { NAMED } from '../../../../kernel/ts/play/mapedit.ts';
 import {
@@ -49,7 +49,7 @@ const SHORT = 6; // a long-list field with this many keys or fewer offers them a
 /** The World card's block (`read` a root file's doc): a resource or attribute's new entry is
  * `newEntry`'s; a cartridge field naming a resource or attribute picks the root files' keys only. */
 export const world =
-  (read: (file: string) => unknown): Block =>
+  (read: Read): Block =>
   (at, path, node, value, removable) => {
     const root = ROOTS.find((r) => r.rel === at.file);
     if (root)
@@ -64,7 +64,7 @@ export const world =
   };
 /** `at` with each field that names a thing picking its keys, a root file's read by `read`. */
 export const naming =
-  (read: (file: string) => unknown) =>
+  (read: Read) =>
   (at: At): At => {
     const named = rootKeys(read);
     // the keys this file may name (world_card.ts `reachable`); a resource or attribute refuses at the sheet's top
@@ -75,7 +75,7 @@ export const naming =
     };
     const long = (a: At, p: Step[], v: unknown, s: Shape) => {
       const got = pickable(p, nodes, named, v);
-      if (got && NODES.includes(got.kind)) return ref(a, p, (v as string) ?? '', got);
+      if (got && NODES.includes(got.kind)) return ref(read, a, p, (v as string) ?? '', got);
       return pick(p, v) ? undefined : refs(read)(a, p, v, s);
     };
     const gate = (o: Ops) =>
@@ -88,13 +88,14 @@ export const naming =
   };
 
 // a root file not read (yet, or at all) names no keys: its field stays free text, refusing nothing
-const rootKeys = (read: (file: string) => unknown) => {
+const rootKeys = (read: Read) => {
   const docs = ROOTS.map((r) => read(r.rel));
   return Object.fromEntries(Object.entries(rootNames(docs)).filter((_, i) => docs[i]));
 };
 
+type Read = (file: string) => unknown;
 /** A long field at `p` naming one of `got`'s keys, in their pick order and each by name (refs.ts). */
-const ref = (at: At, p: Step[], v: string, got: { kind: string; keys: string[] }) =>
+const ref = (read: Read, at: At, p: Step[], v: string, got: { kind: string; keys: string[] }) =>
   field(
     id(at, p),
     ownCaption(at.kind, p.slice(at.entry ?? 0), v) ?? caption(p, v),
@@ -103,7 +104,7 @@ const ref = (at: At, p: Step[], v: string, got: { kind: string; keys: string[] }
       kind: got.kind,
       ...ordered(
         got.kind,
-        fitting(p, got.kind, got.keys, known.story?.facts),
+        fitting(p, got.kind, got.keys, known.story?.facts, read(at.file)),
         known.nodes,
         known.story,
         known.rooms,
@@ -119,35 +120,33 @@ const made = new Map(
 );
 /** The New button of a field at `p` naming a `kind`, for a kind New makes. */
 const maker = (at: At, p: Step[], kind: string) => {
-  const k = made.get(kind);
+  const k = killing(p, kind) ? undefined : made.get(kind); // a new person fights nobody
   return k && { one: k.one, go: () => void newFor(at, p, k) };
 };
 
 /** A source file's form's long field (`At.long`; `read` a root file's doc): a definition reference
  * (`DefinitionRef`) names a key of its field's kind (`pickKind`) the file may name; with none known
  * it stays typed. */
-export const refs =
-  (read: (file: string) => unknown) => (at: At, p: Step[], v: unknown, s: Shape) => {
-    // where an hour or a case of it sends them, written as the room's key alone
-    const own = p.slice(at.entry ?? 0);
-    const alone = own.length === 2 || typeof p.at(-1) === 'number';
-    const hour =
-      at.kind === 'npcs' && own[0] === 'daily_schedule' && alone && typeof v === 'string';
-    // a global ref's object keeps its own form
-    if (
-      !(hour || (s.as === 'claimed' && s.claim === 'DefinitionRef')) ||
-      (v !== undefined && typeof v !== 'string')
-    )
-      return undefined;
-    const kind = hour ? 'room' : pickKind(p);
-    const root = ROOTS.some((r) => r.field === `${kind}s`); // a resource or an attribute
-    const keys = root
-      ? rootKeys(read)[kind]
-      : choices(kind, reachable(known.nodes, known.story, at.file));
-    if (!keys) return undefined; // its root file unread: typed, refusing nothing
-    const all = kind === 'resource' ? [...new Set([...POOLS, ...keys])] : keys;
-    return ref(at, p, v ?? '', { kind, keys: all });
-  };
+export const refs = (read: Read) => (at: At, p: Step[], v: unknown, s: Shape) => {
+  // where an hour or a case of it sends them, written as the room's key alone
+  const own = p.slice(at.entry ?? 0);
+  const alone = own.length === 2 || typeof p.at(-1) === 'number';
+  const hour = at.kind === 'npcs' && own[0] === 'daily_schedule' && alone && typeof v === 'string';
+  // a global ref's object keeps its own form
+  if (
+    !(hour || (s.as === 'claimed' && s.claim === 'DefinitionRef')) ||
+    (v !== undefined && typeof v !== 'string')
+  )
+    return undefined;
+  const kind = hour ? 'room' : pickKind(p);
+  const root = ROOTS.some((r) => r.field === `${kind}s`); // a resource or an attribute
+  const keys = root
+    ? rootKeys(read)[kind]
+    : choices(kind, reachable(known.nodes, known.story, at.file));
+  if (!keys) return undefined; // its root file unread: typed, refusing nothing
+  const all = kind === 'resource' ? [...new Set([...POOLS, ...keys])] : keys;
+  return ref(read, at, p, v ?? '', { kind, keys: all });
+};
 
 /** `keys` matching `text` by key or `name`, case ignored: the equal, then those starting with it, then
  * those containing it, each in list order; the first SHORT, and how many more. */

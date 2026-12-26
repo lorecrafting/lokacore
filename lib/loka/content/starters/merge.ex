@@ -31,4 +31,13 @@ defmodule Loka.Content.Starters.Merge do
   end
 
   def merge(_, new), do: new
+
+  @doc "What `new` has that `old` does not, however deep; a value of `old`'s own is left out."
+  def lacking(old, new) when is_map(old) and is_map(new) do
+    for {k, v} <- new, not is_map_key(old, k) or is_map(v), into: %{} do
+      {k, if(is_map_key(old, k), do: lacking(old[k], v), else: v)}
+    end
+  end
+
+  def lacking(_, new), do: new
 end

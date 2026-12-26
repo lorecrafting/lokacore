@@ -13,13 +13,13 @@ import { heading } from './homes.tsx';
 import { addsKey, restKey } from './itempage.tsx';
 import { known } from './known.ts';
 import { aimed, naming as calling, pathsOf, saying, valued, type Made } from './madepage.tsx';
-import { addOne } from './mechanic.tsx';
+import { addOne, begin, NEEDS_FIGHTS } from './mechanic.tsx';
 import { foot } from './quiet.tsx';
 import { reveals } from './reveal.ts';
 import { row } from './roomedit.tsx';
 import { SETTINGS } from './settingscaptions.ts';
 import { SECTIONS } from './settingssaid.ts';
-import { tabbed } from './sheet.tsx';
+import { act, greyed, tabbed } from './sheet.tsx';
 import { naming } from './world.tsx';
 import { worldRows } from './worldtab.tsx';
 
@@ -72,6 +72,10 @@ function share(at: At, path: string[], s: Fields, value: Obj, name: string) {
   const node = { type: 'object', properties: pick(s.props), required: s.required.filter(mine) };
   return field(at, path, node, pick(value));
 }
+/** The settings too many files make up for one field's Add. */
+const WHOLE: Record<string, 'fights' | 'death'> = { combat: 'fights', death: 'death' };
+/** The setting `k` waits for: what a kill sets is read only where there are fights. */
+const waits = (k: string, world: Obj) => k === 'death_credit' && !world.combat;
 /** The Add of each field of the object at `path` that has nothing written; its part stands open once it is there. */
 function adding(at: At, path: string[], s: Fields, value: Obj) {
   const has = here(at, path, s, value);
@@ -82,7 +86,13 @@ function adding(at: At, path: string[], s: Fields, value: Obj) {
   };
   return Object.keys(s.props)
     .filter((k) => k !== 'world' && !has(k))
-    .flatMap((k) => addOne(at, s, k, SETTINGS[[...path, k].join('.')] ?? k, start(k), path));
+    .flatMap((k) => {
+      const [name, whole] = [SETTINGS[[...path, k].join('.')] ?? k, WHOLE[k]];
+      if (waits(k, value))
+        return greyed(name, NEEDS_FIGHTS, `add ${k}`, () => (start('combat')(), begin('fights')));
+      if (!whole) return addOne(at, s, k, name, start(k), path);
+      return act(`＋ ${name}`, () => (start(k)(), begin(whole)), undefined, `add ${k}`);
+    });
 }
 /** The parts of Everything else, `name`'s open. */
 const tabs = (name: string) => (

@@ -84,6 +84,13 @@ function rows(at: At, path: Step[], s: Named, shown: (k: string) => boolean, men
   ] as const;
 }
 
+/** Beside what cannot be before the game has fights; its press is `begin`. */
+export const NEEDS_FIGHTS = 'needs fights in this game. Turn on';
+/** Sets up the game's fights, or only its death, whole (`loka.new`): their settings, their words, two corpses and the
+ * pools they need; what the world has of them is kept. */
+export const begin = (kind: 'fights' | 'death') =>
+  void run(() => ed.call('new', { kind, name: 'body' }));
+
 /** The Add of root field `k` alone, or of `path`'s, called `label`: nothing where the file has it or cannot take it, or not
  * until it has another field first. */
 export function addOne(

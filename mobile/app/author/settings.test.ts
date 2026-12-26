@@ -182,17 +182,18 @@ test('the first setting makes `world`, the last takes it away', async () => {
   show('Movement');
   let s = await page(bare);
   await s.press('＋ Add to it');
-  const riding = s.drawn().find((n) => n?.key?.match?.(/^(add|mechanic) mount /));
-  riding.props.onPress();
+  const first = s.drawn().find((n) => n?.key?.match?.(/^(add|mechanic) trails /));
+  first.props.onPress();
   await settle();
   const [[path, value]] = writes() as [[string[], Node]];
-  assert.deepEqual([path, Object.keys(value)], [['world'], ['mount']]);
+  assert.deepEqual([path, Object.keys(value)], [['world'], ['trails']]);
   s = await page(CART); // one more goes beside those there
   if (!opened.has('cartridge.json adds')) await s.press('＋ Add to it');
-  s.drawn().find((n) => n?.key?.match?.(/^(add|mechanic) trails /)).props.onPress(); // prettier-ignore
+  s.drawn().find((n) => n?.key?.match?.(/^(add|mechanic) carry /)).props.onPress(); // prettier-ignore
   await settle();
-  assert.deepEqual(writes().map(([at]) => at), [['world', 'trails']]); // prettier-ignore
+  assert.deepEqual(writes().map(([at]) => at), [['world', 'carry']]); // prettier-ignore
   const remove = 'remove cartridge.json:["world","mount"]';
+  show('Movement');
   for (const [world, gone] of [
     [CART.world, ['world', 'mount']],
     [{ mount: CART.world.mount }, ['world']],

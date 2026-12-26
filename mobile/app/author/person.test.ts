@@ -214,11 +214,11 @@ test('a fight and an attitude are parts of their own, in plain words', async () 
   let said = await page('Combat');
   assert.match(said, /Combat: 8 hit points.*Hit points.*Highest.*Regains each hour/);
   assert.ok(labels().includes('＋ Add attack') && labels().includes('＋ Add immunities'));
-  assert.doesNotMatch(said, /set up combat/);
+  assert.doesNotMatch(said, /needs fights/);
   assert.match(await page('Attitude'), /Attitude: can be hostile.*Hostile if.*fog/);
   cart = { requires: { capabilities: { policy: 1 } } }; // no combat at all, as a new game
   said = await page('Combat');
-  assert.match(said, /set up combat for this game first/);
+  assert.match(said, /needs fights in this game\. Turn on/);
   assert.ok(!labels().includes('＋ Add attack'));
 });
 

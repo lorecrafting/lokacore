@@ -15,6 +15,33 @@ defmodule Loka.ContentStartersFreshTest do
     end
   end
 
+  # Breaks: Fights overwriting or refused by what a world already has: its own hp, a clock at another
+  # hour, corpses Death made first.
+  test "death then fights keeps the world's own hp, clock and corpses", %{tmp_dir: tmp} do
+    dir = cartridge(tmp)
+    hp = %{"minimum" => 0, "maximum" => 30, "start" => 30, "gain" => 0}
+    {:ok, _} = Starters.write(dir, "populations", "p")
+    clock = dir |> read("cartridge.json") |> Map.fetch!("calendar") |> Map.put("start", 0)
+
+    for f <- ~w(npcs populations items), do: File.rm_rf!(Path.join(dir, f))
+
+    cart =
+      dir |> read("cartridge.json") |> Map.delete("world") |> Map.put("calendar", clock)
+
+    File.write!(Path.join(dir, "cartridge.json"), JSON.encode!(cart))
+    File.write!(Path.join(dir, "resources.json"), JSON.encode!(%{"resources" => %{"hp" => hp}}))
+
+    assert {:ok, _} = Starters.write(dir, "death", "body")
+    assert {:ok, _} = Starters.write(dir, "fights", "other")
+    assert {:ok, _, _} = Loka.Content.compile(dir)
+
+    assert %{"calendar" => ^clock, "world" => %{"death" => %{"npc_corpse" => "body_corpse"}}} =
+             read(dir, "cartridge.json")
+
+    assert %{"hp" => ^hp, "mv" => _} = read(dir, "resources.json")["resources"]
+    refute File.exists?(Path.join(dir, "items/other_corpse.json"))
+  end
+
   # Breaks: a transport whose name ends in _back pointing its route at a detail that does not exist.
   test "a transport named like a return leg compiles", %{tmp_dir: tmp} do
     dir = cartridge(tmp)
@@ -193,14 +220,16 @@ defmodule Loka.ContentStartersFreshTest do
     assert {:ok, _, _} = Loka.Content.compile(dir)
   end
 
-  # Break: the delete advice on the death setup: followed, a second population fails the compile.
-  test "a second population is told to keep the death setup", %{tmp_dir: tmp} do
+  # Break: a second population refused, or its own corpses beside the one death setup a world has.
+  test "a second population uses the world's death setup", %{tmp_dir: tmp} do
     dir = cartridge(tmp)
     follow(dir, "populations", "wolves")
-    assert {:error, message} = Starters.write(dir, "populations", "bears")
-    assert message =~ "world death npc_corpse"
-    assert message =~ "one death setup: keep it"
-    refute message =~ "delete"
+    way = fn from, to -> &Map.update!(&1, "exits", fn e -> %{to => e[from]} end) end
+    edit(dir, "rooms/start.json", way.("east", "north"))
+    edit(dir, "rooms/wolves_camp.json", way.("west", "south"))
+    assert {:ok, _} = Starters.write(dir, "populations", "bears")
+    assert read(dir, "populations/bears.json")["corpse"] == "wolves_corpse"
+    refute File.exists?(Path.join(dir, "items/bears_corpse.json"))
     assert {:ok, _, _} = Loka.Content.compile(dir)
   end
 

@@ -3,6 +3,7 @@ defmodule Loka.Content.Starters.World do
   # The starters that bundle several files: a transport pair and a population with the
   # combat, death and calendar settings the engine requires of it (Templates.kinds lists them).
   import Loka.Content.Starters.Parts
+  alias Loka.Content.Starters.Merge
 
   # A pair of routes between the first room and a new far room, each behind a detail.
   def transport(name, c) do
@@ -73,20 +74,17 @@ defmodule Loka.Content.Starters.World do
   @mass 1
   def population(name, c) do
     [home, camp] = [c["rooms"], "#{name}_camp"]
+    corpse = get_in(c, ["world", "death", "npc_corpse"]) || "#{name}_corpse"
 
-    Map.merge(bodies(name, home), %{
-      "resources.json" => %{"resources" => %{"hp" => resource(), "mv" => resource()}},
+    fights(name, c)
+    |> Map.merge(bodies(name, home))
+    |> Map.merge(%{
       "rooms/#{camp}.json" => Map.put(room(), "exits", %{"west" => %{"to" => home}}),
       "rooms/#{home}.json" => %{"exits" => %{"east" => %{"to" => camp}}},
-      "cartridge.json" => %{
-        "calendar" => calendar(),
-        "world" => %{"combat" => combat(), "death" => death(name, home)}
-      },
-      "text.json" => Map.new(combat_lines(), &{"combat.#{&1}", "~"}),
       "populations/#{name}.json" => %{
         "npc" => "#{name}_npc",
         "item" => "#{name}_item",
-        "corpse" => "#{name}_corpse",
+        "corpse" => corpse,
         "home" => home,
         "area" => [home, camp],
         "cap" => 1,
@@ -100,7 +98,7 @@ defmodule Loka.Content.Starters.World do
     })
   end
 
-  # The member NPC, both corpses (containers) and the loot item, all templates.
+  # The member NPC and the loot item, both templates.
   defp bodies(name, home) do
     member = %{
       "room" => home,
@@ -109,15 +107,8 @@ defmodule Loka.Content.Starters.World do
       "attack" => %{"chance" => 50, "damage_min" => 1, "damage_max" => 1}
     }
 
-    corpse = fn key ->
-      thing(key)
-      |> Map.merge(%{"location" => %{"in" => "template"}, "mass_grams" => 0, "container" => true})
-    end
-
     %{
       "npcs/#{name}_npc.json" => Map.merge(thing("#{name}_npc"), member),
-      "items/#{name}_corpse.json" => corpse.("#{name}_corpse"),
-      "items/#{name}_player_corpse.json" => corpse.("#{name}_player_corpse"),
       "items/#{name}_item.json" =>
         Map.merge(thing("#{name}_item"), %{
           "location" => %{"in" => "template"},
@@ -126,13 +117,44 @@ defmodule Loka.Content.Starters.World do
     }
   end
 
-  defp death(name, home),
-    do: %{
-      "player_corpse" => "#{name}_player_corpse",
-      "npc_corpse" => "#{name}_corpse",
-      "shrine" => home,
+  # Dying as the engine needs it whole: two corpses, hp and mv, and where the player wakes. A world has one
+  # death setup, so nothing where it has it.
+  def death(_, %{"world" => %{"death" => _}}), do: %{}
+
+  def death(name, c) do
+    [npc, player] = ["#{name}_corpse", "#{name}_player_corpse"]
+
+    death = %{
+      "player_corpse" => player,
+      "npc_corpse" => npc,
+      "shrine" => c["entry"],
       "restore" => %{"hp" => 10, "mv" => 10}
     }
+
+    %{
+      "items/#{npc}.json" => corpse(npc),
+      "items/#{player}.json" => corpse(player),
+      "resources.json" => %{"resources" => %{"hp" => resource(), "mv" => resource()}},
+      "cartridge.json" => %{"world" => %{"death" => death}}
+    }
+  end
+
+  # Fights: dying, and the calendar, numbers and words a blow needs.
+  def fights(name, c) do
+    settings = %{"calendar" => calendar(), "world" => %{"combat" => combat()}}
+
+    death(name, c)
+    |> Map.update("cartridge.json", settings, &Merge.merge(&1, settings))
+    |> Map.put("text.json", Map.new(combat_lines(), &{"combat.#{&1}", "~"}))
+  end
+
+  defp corpse(key),
+    do:
+      Map.merge(thing(key), %{
+        "location" => %{"in" => "template"},
+        "mass_grams" => 0,
+        "container" => true
+      })
 
   defp combat do
     narration = Map.new(combat_lines(), &{&1, "combat.#{&1}"})
