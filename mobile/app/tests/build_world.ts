@@ -1,6 +1,6 @@
 // npm run test:world (loka-hcnlh.129), the 6.7 gate: from a blank world, authored through Build only
 // (no panel, no file write), played and reloaded. The cases share one page and run in order.
-// size: allow 440, the gate's cases share one page, run in order and share its helpers
+// size: allow 443, the gate's cases share one page, run in order and share its helpers
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -44,6 +44,9 @@ async function project(entry: string, fold: string | RegExp = '＋ Add something
   await shut();
   await button('Project').click();
   const open = sheet(p).getByRole('button', { name: fold, exact: true });
+  const rest = sheet(p).getByRole('button', { name: /more kinds \d+$/ }); // the kinds seldom opened, under one row
+  await open.or(rest).first().waitFor();
+  if (!(await open.count())) await rest.click();
   if ((await open.getAttribute('aria-expanded')) !== 'true') await open.click();
   const named = { name: entry, exact: true };
   const row = sheet(p).getByRole('button', named).or(sheet(p).getByRole('link', named)); // a new thing's row, or a name

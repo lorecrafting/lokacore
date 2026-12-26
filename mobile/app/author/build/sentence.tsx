@@ -6,7 +6,7 @@ import { Text, View } from 'react-native';
 import { branchOf, plain } from '../../../../kernel/ts/play/card.ts';
 import { moved, resolve, type Shape } from '../../../../kernel/ts/play/generic.ts';
 import { OPEN, say, tagOf, type GROUPS, type Piece } from '../../../../kernel/ts/play/say.ts';
-import { size, space, type } from '../../book/tokens.ts';
+import { buildType, size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { aiming } from './fieldstyle.ts';
 import { field } from './form.tsx';
@@ -104,7 +104,7 @@ export type Leaf = {
 /** The key a line's open picker is kept under: a field's, or its verb's (none named). */
 export const wordKey = (at: At, path: Step[], f = '') => `say ${id(at, path)} ${f}`;
 
-export const PROSE = { ...type.body, fontSize: type.log.fontSize, color: ink('dim') }; // Build's voice, as quiet.tsx `sentence`
+export const PROSE = { ...type.body, color: ink('dim') }; // Build's voice, as quiet.tsx `sentence`
 /** A word that opens its picker, a faint rule under it: an inline link, so no touch box (as lines.tsx `nameLink`). */
 export function word(text: string, key: string) {
   const open = opened.has(key);

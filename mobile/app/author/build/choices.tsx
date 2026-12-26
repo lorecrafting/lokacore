@@ -8,7 +8,7 @@ import type { Defs } from '../../../../kernel/ts/play/generic.ts';
 import { refuseLink } from '../../../../kernel/ts/play/link.ts';
 import { freeKey } from '../../../../kernel/ts/play/mapedit.ts';
 import { choices as named, refuseKey } from '../../../../kernel/ts/play/world_card.ts';
-import { size, space, type } from '../../book/tokens.ts';
+import { buildType, size, space } from '../../book/tokens.ts';
 import { arrive } from './arrive.ts';
 import { ink } from './build.ts';
 import { beside, lineName, making, spot, toLine } from './conversation.tsx'; // a cycle: read at render time only
@@ -62,7 +62,7 @@ const LINKS = ['then', 'then_failed'] as const;
 type Link = (typeof LINKS)[number];
 export const ALWAYS = ['policy', 'steps']; // drawn while empty: `Always`, and no step yet
 const FIRST = ['label', 'narration', ...ALWAYS];
-const LINE = { ...type.small, color: ink('dim') };
+const LINE = { ...buildType.note, color: ink('dim') };
 type Path = (string | number)[];
 /** What an answer is drawn with: its line's document, the world's capabilities (unread: no More…), its dialogue's ref. */
 type Of = { doc: Obj; caps?: object; ref?: string };

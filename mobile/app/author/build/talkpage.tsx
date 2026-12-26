@@ -4,7 +4,7 @@
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { say, told as inOne, type Obj as Said } from '../../../../kernel/ts/play/say.ts';
-import { space, type } from '../../book/tokens.ts';
+import { buildType, space } from '../../book/tokens.ts';
 import { arrive, ask as here } from './arrive.ts';
 import { ink } from './build.ts';
 import { nameOf } from './captions.ts';
@@ -153,7 +153,7 @@ function answer(l: Line, k: string, c: Obj) {
   const label = words(l, [...path, 'label'], WORDS.answer, (w) => quiet.ask(w, k, press, !!on));
   const effect = (on || label.blank) && does(a, label.blank || reply.blank);
   const failing = failed && [
-    <Text key="fails" style={{ ...INSET, ...type.small, color: ink('dim') }}>
+    <Text key="fails" style={{ ...INSET, ...buildType.note, color: ink('dim') }}>
       {WORDS.fails}
     </Text>,
     failed.line,
@@ -220,7 +220,9 @@ export function linePage(ref: string, file: string, opener: boolean): ReactNode 
   return (
     <View style={[OUT, { marginBottom: space.lg }]}>
       {answers.turned.has(file) && (
-        <Text style={{ ...INSET, ...type.small, color: ink('dim') }}>{answers.WORDS.turned}</Text>
+        <Text style={{ ...INSET, ...buildType.note, color: ink('dim') }}>
+          {answers.WORDS.turned}
+        </Text>
       )}
       {words(l, ['prompt'], WORDS.says, quiet.words).line}
       {all.map(([k, c]) => answer(l, k, c))}

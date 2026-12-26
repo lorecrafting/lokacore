@@ -12,7 +12,7 @@ import {
   startsIn,
 } from '../../../../kernel/ts/play/spawns.ts';
 import { choices, reachable } from '../../../../kernel/ts/play/world_card.ts';
-import { space, type } from '../../book/tokens.ts';
+import { buildType, space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { ownCaption } from './captions.ts';
 import { block, LABEL } from './form.tsx';
@@ -37,7 +37,7 @@ const WORDS = {
   shared: (who: string) => `Another spawn brings ${who} in here, so the room stays.`,
 };
 const dim = (words: string) => (
-  <Text key={words} style={{ ...type.small, color: ink('dim'), paddingBottom: space.sm }}>
+  <Text key={words} style={{ ...buildType.note, color: ink('dim'), paddingBottom: space.sm }}>
     {words}
   </Text>
 );

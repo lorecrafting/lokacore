@@ -99,6 +99,25 @@ export const type = {
   italic: { fontStyle: 'italic' as const },
 };
 
+/** Build's own voice, beside the player's words, which are `type.body` there too: these and no other, none under 15 (the
+ * approved mock's, docs/design/build-quiet.html; loka-mgcff.16). The web alone draws Build, so a title's size may answer the
+ * window: 28 on 34 up to 600 wide. */
+const wider = (narrow: number, wide: number) =>
+  `clamp(${narrow}px, calc((100vw - 600px) * 999), ${wide}px)` as unknown as number;
+export const buildType = {
+  title: { fontFamily: font.head, fontSize: wider(28, 32), lineHeight: wider(34, 38) },
+  paneTitle: { fontFamily: font.head, fontSize: 28, lineHeight: 34 }, // a pane is a phone's width
+  heading: { fontFamily: font.caps, fontSize: 17, lineHeight: 26, letterSpacing: 0.5 }, // a section's, a field's caption
+  strip: { fontFamily: font.caps, fontSize: 16, lineHeight: 20, letterSpacing: 0.5 }, // the strip, tabs, the one main act
+  note: {
+    fontFamily: font.body,
+    fontSize: 16,
+    lineHeight: 24,
+    fontVariant: ['oldstyle-nums' as const],
+  }, // rows, ways out, notes, what is empty or done
+  hint: { fontFamily: font.body, fontSize: 15, lineHeight: 22 }, // the line under a field
+};
+
 export const space = {
   hair: 2,
   xs: 4,

@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { Pressable, Text, TextInput, View, type ViewStyle } from 'react-native';
 import { grows, STEP, type MapRoom } from '../../../../kernel/ts/play/map.ts';
 import { BACK, freeKey } from '../../../../kernel/ts/play/mapedit.ts';
-import { size, space, type } from '../../book/tokens.ts';
+import { buildType, size, space, type } from '../../book/tokens.ts';
 import { ink, inRow } from './build.ts';
 import { exitActs } from './exits.tsx';
 import { RULED } from './fieldstyle.ts';
@@ -64,7 +64,7 @@ function side(r: MapRoom, dir: string, look: ViewStyle = {}) {
       <Text
         numberOfLines={2}
         style={{
-          ...type.small,
+          ...buildType.note,
           color: ink(e || on ? 'fg' : 'dim'),
           textDecorationLine: type.named.textDecorationLine,
           textDecorationStyle: e ? 'solid' : 'dashed',
@@ -73,7 +73,7 @@ function side(r: MapRoom, dir: string, look: ViewStyle = {}) {
       >
         {e ? nameOf(e.to) : dir}
       </Text>
-      {mark ? <Text style={{ ...type.label, color: ink('dim') }}>{mark}</Text> : null}
+      {mark ? <Text style={{ ...buildType.hint, color: ink('dim') }}>{mark}</Text> : null}
     </Pressable>
   );
 }

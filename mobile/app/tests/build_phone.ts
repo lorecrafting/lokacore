@@ -1,3 +1,4 @@
+// size: allow 430, its cases share one served world
 // npm run test:build, second file (tests/build.ts is at its size limit): the layout cases, the phone's
 // the pre-walk found (loka-hcnlh.103) and the wide one's (audit F13, F14), in stable Chrome on the
 // same showcase copy. The last case writes a name and takes it back.
@@ -5,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
 import { LABEL } from '../book/labels.ts';
-import { book, chipped, file, LONG, search, sheet, undo, until } from './builder.ts';
+import { book, chipped, file, LONG, look, search, sheet, undo, until } from './builder.ts';
 
 /** A room's own page: Everything else open, down to what uses it. */
 const rest = async (p: Page) => {
@@ -294,3 +295,134 @@ test('a name written on their sheet is at the head of their page', LONG, async (
   await until(() => says(name), 'Undo');
   await p.close();
 });
+
+// Breaks (final review, taste 1 and L4): Build's own words set in the player's status sizes, 11 to 13 px, or a line of a
+// page starting 8 px off the others. A path's lines stand in by its rule and one margin.
+for (const width of [390, 1440])
+  test(
+    `at ${width} no word of Build's is under 15 px, and a page's lines start on one edge`,
+    LONG,
+    async () => {
+      const p = await book(width);
+      const wrong: string[] = [];
+      const seen = async (where: string) => {
+        const { small, edges } = await look(p);
+        wrong.push(...small.map((w) => `${where}: small: ${w}`));
+        wrong.push(...edges.filter((e) => !/^(24|49) /.test(e)).map((e) => `${where}: at ${e}`));
+      };
+      const things = [
+        ['oilskin', /Item/],
+        ['warden', /Person/],
+        ['letter', /Quest/],
+        ['when', /Rule/],
+        ['wanted', /Status/],
+        ['cliff_path', /Room/],
+      ] as const;
+      for (const [words, row] of things) {
+        await search(p, words, row);
+        await p.getByRole('dialog').waitFor();
+        await p.waitForTimeout(1000); // its files read. mutate-skip: timing
+        await seen(words);
+      }
+      for (const page of ['World settings', 'Facts', 'Story']) {
+        await p.keyboard.press('Meta+k');
+        await p.getByRole('textbox', { name: 'Search names, words and commands' }).fill('');
+        await p.getByRole('link', { name: page }).first().click();
+        await p.waitForTimeout(500); // mutate-skip: timing
+        await seen(page);
+      }
+      for (const tab of ['Map', 'Checks', 'Project', 'Add']) {
+        const go = p.getByRole('button', { name: new RegExp(`^${tab}`) });
+        await go.first().click();
+        await p.waitForTimeout(300); // mutate-skip: timing
+        if (tab === 'Project') await p.getByRole('button', { name: /^Items \d+$/ }).click();
+        await seen(tab);
+      }
+      assert.deepEqual(wrong, []);
+      await p.close();
+    },
+  );
+
+// Breaks (loka-mgcff.16): a rule's title, which its page draws, scrolling off where any other page's stays.
+test("a rule's title stays over its page", LONG, async () => {
+  const p = await book(390);
+  await p.setViewportSize({ width: 390, height: 460 }); // its page longer than the window
+  await search(p, 'when', /Rule/);
+  const [title, then] = [
+    sheet(p)
+      .getByText(/^When /)
+      .last(),
+    sheet(p).getByText('Then'),
+  ];
+  const top = async (l: typeof title) => (await l.boundingBox())!.y;
+  const was = [await top(title), await top(then)];
+  await sheet(p).getByRole('button', { name: 'Everything else' }).click();
+  await p.waitForTimeout(500); // mutate-skip: timing
+  await p.mouse.move(200, 400);
+  await p.mouse.wheel(0, 120);
+  await p.waitForTimeout(300); // mutate-skip: timing
+  assert.ok((await top(then)) < was[1]! - 50, 'the page scrolls');
+  assert.ok(Math.abs((await top(title)) - was[0]!) < 6, 'its title does not');
+  await p.close();
+});
+
+// Breaks (final review F19): Tab from a room's name landing on a pencil, so the words typed next go nowhere.
+test("Tab goes from a room's name to its description", LONG, async () => {
+  const p = await book(1440);
+  await p.getByRole('button', { name: 'Crossroads Inn, edit' }).first().click();
+  const name = p.getByRole('textbox', { name: /^(title|name)$/ });
+  await name.fill('');
+  await name.press('Tab');
+  await p.getByText('Nothing is written here now.').waitFor();
+  await name.fill('The Crossroads'); // the usual case: saved first, one line open at a time
+  await name.press('Tab');
+  await p.getByRole('textbox', { name: 'description' }).waitFor();
+  assert.equal(await p.evaluate(() => document.activeElement?.tagName), 'TEXTAREA');
+  assert.match(await p.locator('body').innerText(), /The Crossroads/);
+  await p.keyboard.press('Escape');
+  await p.getByRole('button', { name: 'The Crossroads, edit' }).first().click();
+  await name.press('Tab');
+  await p.getByRole('textbox', { name: 'description' }).waitFor();
+  await p.keyboard.press('Escape');
+  await p.getByRole('button', { name: 'The Crossroads, edit' }).first().click();
+  await name.fill('Crossroads Inn'); // as the other cases know it
+  await name.press('Enter');
+  await p.getByRole('button', { name: 'Crossroads Inn, edit' }).first().waitFor();
+  await p.close();
+});
+
+// Breaks (final review, taste 4): Project a wall again, 6300 px of names, each a stop of Tab; its foot out of sight below them.
+for (const width of [390, 1440])
+  test(`at ${width} Project fits a screen, and an open kind is one stop of Tab`, LONG, async () => {
+    const p = await book(width);
+    const pane = p.locator('[role=dialog], [role=region]').last();
+    await p.getByRole('button', { name: 'Project', exact: true }).first().click();
+    const items = pane.getByRole('button', { name: /^Items \d+$/ });
+    await items.waitFor();
+    const last = await pane.getByRole('button', { name: /more kinds/ }).boundingBox();
+    assert.ok(last!.y + last!.height < 800, `the last row ends at ${last!.y + last!.height}`);
+    await items.click();
+    const all = pane.locator('[role=link]');
+    const at = () => all.evaluateAll((l) => l.indexOf(document.activeElement as HTMLElement));
+    await pane.locator('[role=link][tabindex="0"]').nth(3).focus();
+    const first = await at();
+    for (let i = 1; i < 30; i++) {
+      await p.keyboard.press('ArrowDown');
+      assert.equal(await at(), first + i, 'Down goes on');
+      const [name, over] = await Promise.all([
+        all.nth(first + i).boundingBox(),
+        pane.getByRole('button', { name: '＋ Add something' }).boundingBox(),
+      ]);
+      assert.ok(name!.y + name!.height <= over!.y + 1, `name ${i} is behind the foot`);
+    }
+    await p.keyboard.press('ArrowUp');
+    assert.equal(await at(), first + 28, 'Up goes back');
+    assert.equal(
+      (await pane.locator('[role=link][tabindex="0"]').count()) - 3,
+      1,
+      'the pages’ three',
+    );
+    const foot = await pane.getByRole('button', { name: 'Recent changes' }).boundingBox();
+    assert.ok(foot!.y < 800, 'the foot is out of sight');
+    await p.close();
+  });

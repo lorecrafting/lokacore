@@ -1,5 +1,6 @@
 // The Project panel's search (docs/system/book-ui.md, Project, Search): one field over every thing by its name
 // or key, the story's beats, the words the player reads (GET /find) and Build's commands; kernel palette.ts ranks them.
+import type { ReactNode } from 'react';
 import { TextInput, View } from 'react-native';
 import { COMMANDS, lines, rank, type Item, type Line } from '../../../../kernel/ts/play/palette.ts';
 import { outlineOf } from '../../../../kernel/ts/play/storylist.ts';
@@ -17,7 +18,9 @@ import { fileSaid, kindOf, thingIn, things, whose } from './things.ts';
 const WORDS = {
   find: 'Search names, words and commands',
   clear: 'Clear',
-  none: 'Nothing found.',
+  none: (q: string) => `Nothing is called “${q}”.`,
+  pages: { story: 'Story', facts: 'Facts', 'def:cartridge.json': 'World settings', map: 'Map', checks: 'Checks' }, // prettier-ignore
+  page: 'Page',
   more: (n: number, total: number) => `Only the first ${n} of ${total} lines were looked at.`,
   failed: (why: string | number) => `The words could not be searched: ${why}`,
   beat: (n: number, title = '') => [`Beat ${n}`, title].filter(Boolean).join(': '),
@@ -120,7 +123,13 @@ export function found(listed: (i: Item) => boolean): Item[] {
       ...{ kind: 'beat', label: WORDS.beat(n, title), detail: WORDS.detail, id: `beat:${n}` },
     }),
   );
-  const ranked = rank(sought(), [...names, ...beats, ...COMMANDS.filter(listed)]);
+  const pages = Object.entries(WORDS.pages).map(([id, label]): Item => ({
+    kind: 'thing',
+    label,
+    detail: WORDS.page,
+    id,
+  }));
+  const ranked = rank(sought(), [...pages, ...names, ...beats, ...COMMANDS.filter(listed)]);
   const words = said.of === sought() ? told(new Set(all.map((t) => t.name.toLowerCase()))) : [];
   const command = (i: Item) => i.kind === 'command';
   // a fact is called by what it means: found by its name, its words are that name again
@@ -132,18 +141,24 @@ const line = (key: string, words: string) => (
     {note(words)}
   </View>
 );
+/** Up and Down choose among `n` rows. */
+const step = (n: number) => (e: { nativeEvent: { key: string }; preventDefault?: () => void }) => {
+  const by = { ArrowDown: 1, ArrowUp: -1 }[e.nativeEvent.key];
+  if (!by) return;
+  e.preventDefault?.();
+  at = Math.max(0, Math.min(n - 1, at + by));
+  known.redraw();
+};
 /** The field, then, while something is searched for, what is found: Up and Down choose a row, Enter opens it. */
-export function searchRows(listed: (i: Item) => boolean, pick: (i: Item) => unknown) {
+export function searchRows(
+  listed: (i: Item) => boolean,
+  pick: (i: Item) => unknown,
+  make: () => ReactNode,
+) {
   // the world changed since: the words found may have too
   if (sought() && said.of === sought() && under !== known.story) void ask(sought());
   const rows = sought() ? found(listed) : [];
-  const step = (e: { nativeEvent: { key: string }; preventDefault?: () => void }) => {
-    const by = { ArrowDown: 1, ArrowUp: -1 }[e.nativeEvent.key];
-    if (!by) return;
-    e.preventDefault?.();
-    at = Math.max(0, Math.min(rows.length - 1, at + by));
-    known.redraw();
-  };
+  const none = sought() && !rows.length && said.of === sought() && !said.failed; // the words searched too
   return [
     <View key="search" style={{ ...row, paddingVertical: space.sm }} /* room for the focus ring */>
       <TextInput
@@ -153,7 +168,7 @@ export function searchRows(listed: (i: Item) => boolean, pick: (i: Item) => unkn
         placeholderTextColor={ink('dim')}
         value={q}
         onChangeText={seek}
-        onKeyPress={step as never}
+        onKeyPress={step(rows.length) as never}
         onSubmitEditing={() => rows[at] && void pick(rows[at])}
         style={{ ...inRow, flex: 1, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
       />
@@ -167,7 +182,8 @@ export function searchRows(listed: (i: Item) => boolean, pick: (i: Item) => unkn
     sought() && said.of === sought() && said.total > said.read
       ? line('more', WORDS.more(said.read, said.total))
       : null,
-    sought() && !rows.length ? line('none', WORDS.none) : null,
+    none ? line('none', WORDS.none(sought())) : null,
+    none ? make() : null,
     sought() && said.of === sought() && said.failed
       ? line('failed', WORDS.failed(said.failed))
       : null,

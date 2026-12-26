@@ -162,3 +162,43 @@ export async function wrote(act: () => Promise<unknown>, ok: () => boolean, what
   await until(ok, what);
   await quiet();
 }
+/** Build's own words on the page and beside it: those drawn under 15 px, and where each line of the open page starts, in px
+ * from its left. What is centred, and the marks in the margin, start nowhere. */
+export const look = (p: Page) =>
+  p.evaluate(() => {
+    const small: string[] = [];
+    const lines = new Map<Element, { left: number; words: string }>();
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+      const e = t.parentElement!;
+      const place = e.closest('[role=dialog], [role=region]');
+      const range = document.createRange();
+      range.selectNodeContents(t);
+      const drawn = range.getClientRects()[0];
+      const heard = (n: Element | null): boolean => !!n && (n.clientWidth === 1 || heard(n.parentElement)); // prettier-ignore
+      if (!place || !t.textContent!.trim() || !drawn || !e.checkVisibility() || heard(e)) continue;
+      const words = t.textContent!.slice(0, 40);
+      if (parseFloat(getComputedStyle(e).fontSize) < 15) small.push(words);
+      if (place.getAttribute('role') !== 'dialog' || e.closest('[aria-hidden]')) continue;
+      let block: Element = e;
+      while (getComputedStyle(block).display.startsWith('inline')) block = block.parentElement!;
+      const centred = (n: Element | null, up = 4): boolean => {
+        if (!n || !up) return false;
+        const { textAlign, flexDirection, justifyContent, alignItems } = getComputedStyle(n);
+        const across = flexDirection === 'row' ? justifyContent : alignItems;
+        return [textAlign, across].includes('center') || centred(n.parentElement, up - 1);
+      };
+      if (centred(block)) continue;
+      const left = Math.round(drawn.left - place.getBoundingClientRect().left - place.clientLeft);
+      if (left < (lines.get(block)?.left ?? Infinity)) lines.set(block, { left, words });
+    }
+    // of what stands in one row, the first
+    const all = [...lines].map(([b, l]) => ({ ...l, at: b.getBoundingClientRect() }));
+    const first = all.filter(
+      (l) =>
+        !all.some(
+          (o) => o.left < l.left && o.at.top < l.at.bottom - 2 && l.at.top < o.at.bottom - 2,
+        ),
+    );
+    return { small, edges: first.map(({ left, words }) => `${left} ${words}`) };
+  });

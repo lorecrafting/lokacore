@@ -3,7 +3,7 @@
 // stories/QuietParts.stories.tsx. None writes: what a page hands them does.
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { radius, size, space, type } from '../../book/tokens.ts';
+import { buildType, radius, size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { BESIDE } from './fieldstyle.ts';
 import { enterTray } from './focus.ts';
@@ -221,8 +221,8 @@ const MARGIN = {
   height: type.body.lineHeight,
   justifyContent: 'center',
 } as const;
-const TITLE = { ...type.pageTitle, color: ink('fg'), textAlign: 'center' } as const;
-const DIM = { ...type.body, fontSize: type.log.fontSize, color: ink('dim') } as const;
+const TITLE = { ...buildType.title, color: ink('fg'), textAlign: 'center' } as const;
+const DIM = { ...type.body, color: ink('dim') } as const;
 // a touch target tall, its words where a line's stand
 const AIR = (size.touch - type.body.lineHeight) / 2;
 const TALL = { ...DIM, paddingVertical: AIR, marginVertical: -AIR } as const;
@@ -279,10 +279,10 @@ const STOP_AT = {
   ...MARK,
   position: 'absolute',
   left: -space.page - (space.sm + size.rule) / 2,
-  top: (type.control.lineHeight - space.sm) / 2,
+  top: (buildType.heading.lineHeight - space.sm) / 2,
   backgroundColor: ink('bg'),
 } as const;
-const HEAD = { ...type.control, color: ink('dim') } as const;
+const HEAD = { ...buildType.heading, color: ink('dim') } as const;
 const LONE = { marginBottom: space.lg } as const; // over what follows it
 const FOOT = {
   marginHorizontal: space.md,

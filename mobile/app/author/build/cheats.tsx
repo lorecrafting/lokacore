@@ -2,7 +2,7 @@
 // changed by hand, each picked by its name. Each is an ordinary recorded step (../cheat.ts).
 import type { ReactNode } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import { size, type } from '../../book/tokens.ts';
+import { buildType, size } from '../../book/tokens.ts';
 import type { Cheat } from '../cheat.ts';
 import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
@@ -61,7 +61,7 @@ export const maybe = (label: string, go: (() => void) | false) =>
       disabled
       style={CONTROL}
     >
-      <Text style={{ ...type.control, color: ink('dim') }}>{label}</Text>
+      <Text style={{ ...buildType.strip, color: ink('dim') }}>{label}</Text>
     </Pressable>
   );
 

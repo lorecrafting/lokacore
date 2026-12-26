@@ -1,4 +1,4 @@
-// size: allow 345, a named field: its picks, its New, its typing and its refusal in one place
+// size: allow 347, a named field: its picks, its New, its typing and its refusal in one place
 // The World card's block (slices 6.1a-b), which a root field the registry gives to
 // world.tsx draws as (generic.tsx `claims`), and its long-list field; the World tab is worldtab.tsx's.
 import { cloneElement, type ReactElement } from 'react';
@@ -15,7 +15,7 @@ import {
   rootNames,
   ROOTS,
 } from '../../../../kernel/ts/play/world_card.ts';
-import { type } from '../../book/tokens.ts';
+import { buildType } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { zoneField } from './areapick.tsx';
 import { castKind } from './cast.ts';
@@ -254,7 +254,7 @@ export function field(
       (ok) => ok || !busy || keep(key, pick.name?.(k) ?? k) || known.redraw(), // mutate-skip: the repaint; the harness re-renders on every read
     );
   };
-  const small = (tone: 'danger' | 'dim') => ({ ...type.small, color: ink(tone) });
+  const small = (tone: 'danger' | 'dim') => ({ ...buildType.note, color: ink(tone) });
   return [
     input(key, label, value, text, pick, write),
     no && !told.has(key) ? (
@@ -280,7 +280,11 @@ function picks(
   const name = pick.name ?? ((k: string) => k);
   const { shown, more } = matches(pick.keys, text, name); // untouched: the list's first SHORT
   return [
-    <View key={`picks ${key}`} style={row} onPointerDown={() => void (pressing = key)}>
+    <View
+      key={`picks ${key}`}
+      style={{ ...row, paddingHorizontal: 0 }}
+      onPointerDown={() => void (pressing = key)}
+    >
       {(pick.keys.length <= SHORT ? pick.keys : shown).map((k) =>
         cloneElement(
           act(name(k), () => write(k, ''), undefined, k, k === value) as ReactElement<Press>,
@@ -294,7 +298,7 @@ function picks(
         )}
     </View>,
     more > 0 ? (
-      <Text key={`more ${key}`} style={{ ...type.small, color: ink('dim') }}>
+      <Text key={`more ${key}`} style={{ ...buildType.note, color: ink('dim') }}>
         {WORDS.more(more)}
       </Text>
     ) : null,

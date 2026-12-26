@@ -32,7 +32,7 @@ import { ways } from './ways.tsx';
 import { chip, seeWith, unsee, type Game } from './seeas.tsx';
 import { icons, sceneLine, titled } from './talk.tsx';
 import { beside, goBack, itsTitle, onItsPage, pageName, reveal, still, under } from './here.tsx';
-import { CONTENTS } from './contents.tsx';
+import { adding, CONTENTS } from './contents.tsx';
 import { playing, playWith, startPinned, type Hooks as Play, type Said } from './play.tsx';
 import { addWith, WORDS as ADD } from './add.tsx';
 import './generic.tsx'; // registers the def:<file> sheet
@@ -281,7 +281,7 @@ sheets.checks = {
   body: () =>
     checked(heard, api!, () => set(wideNow ? uncovered(builder) : cleared(builder)), redrawStrip),
 };
-addWith({ stack: () => builder.sheets, more: () => open('contents') });
+addWith({ stack: () => builder.sheets, more: adding });
 Object.assign(TABS, { contents: CONTENTS.contents, map: MAP.map, checks: count({}) });
 /** The places' tabs: the one open is chosen. Its own press shuts it where it is in sight, else comes back to it from the
  * sheets over it. */

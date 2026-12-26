@@ -6,7 +6,7 @@ import { Text, View } from 'react-native';
 import type { MapRoom } from '../../../../kernel/ts/play/map.ts';
 import { freeKey } from '../../../../kernel/ts/play/mapedit.ts';
 import { say, told } from '../../../../kernel/ts/play/say.ts';
-import { space, type } from '../../book/tokens.ts';
+import { buildType, space } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { aimAt, opened, set, toggle, type At, type Obj } from './formwrite.ts';
@@ -146,7 +146,7 @@ function folded(id: string, rows: Row[], most: number) {
 }
 const line = (r: Row) =>
   !r.open ? (
-    <Text key={r.key} style={{ ...type.small, color: ink('dim') }}>
+    <Text key={r.key} style={{ ...buildType.note, color: ink('dim') }}>
       {r.words}
     </Text>
   ) : r.dim ? (
@@ -186,7 +186,7 @@ export const heading = (words: string) => (
   </Text>
 );
 const HEAD = {
-  ...type.label,
+  ...buildType.heading,
   color: ink('dim'),
   paddingHorizontal: space.md,
   paddingTop: space.lg,

@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 import { forecast, minutesOn, type Change, type Forecast } from '../../../../kernel/ts/play/day.ts';
 import type { World } from '../../../../kernel/ts/play/now.ts';
 import type { MapRoom } from '../../../../kernel/ts/play/map.ts';
-import { size, space, type } from '../../book/tokens.ts';
+import { buildType, size, space } from '../../book/tokens.ts';
 import { ROW, ink } from './build.ts';
 import { unwritten } from '../prose_rules.ts';
 import { opened, toggle } from './formwrite.ts';
@@ -76,8 +76,8 @@ function dayOf(world: World) {
   if (last?.of !== world) last = { of: world, day: forecast(world) };
   return last.day;
 }
-const DIM = { ...type.small, color: ink('dim') };
-const PLAIN = { ...type.small, color: ink('fg') };
+const DIM = { ...buildType.note, color: ink('dim') };
+const PLAIN = { ...buildType.note, color: ink('fg') };
 const text = (t: string, style: object = PLAIN) => (
   <Text key={t} style={style}>
     {t}

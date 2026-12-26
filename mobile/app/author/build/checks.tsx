@@ -2,7 +2,7 @@
 // refused), what is worth a look, then what is still to write (GET /todo), each thing by its name.
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import { space, type } from '../../book/tokens.ts';
+import { buildType, space } from '../../book/tokens.ts';
 import type { Message } from '../live.ts';
 import { checks, ink, type Check } from './build.ts';
 import { byThing, keyOf, refused, tellApart, type Missing, type Refused } from './checksaid.ts';
@@ -13,9 +13,9 @@ import { onward, type Todo } from './onward.tsx';
 import { needed } from './given.ts';
 import { discard, putBack } from './linedraft.ts';
 import { known } from './known.ts';
-import { note } from './note.tsx';
 import { unwritten } from '../prose_rules.ts';
 import * as quiet from './quiet.tsx';
+import { PROSE } from './sentence.tsx';
 import { act, rare } from './sheet.tsx';
 import type { Said } from './play.tsx';
 
@@ -71,7 +71,7 @@ export function checked(heard: Message & Said, api: Api, close: () => void, redr
     ? all
     : [
         <View key="nothing" style={ROW}>
-          {note(WORDS.nothing)}
+          <Text style={PROSE}>{WORDS.nothing}</Text>
         </View>,
       ];
 }
@@ -155,7 +155,7 @@ function typedRow({ id, typed, dropped }: ReturnType<typeof unsaved>[number], to
 let refusal = { at: '', note: '' };
 const told = (at: string) =>
   refusal.at === at && (
-    <Text key="refusal" style={{ ...type.label, color: ink('dim') }}>
+    <Text key="refusal" style={{ ...buildType.hint, color: ink('dim') }}>
       {refusal.note}
     </Text>
   );

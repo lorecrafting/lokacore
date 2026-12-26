@@ -4,7 +4,7 @@
 import { Text, type TextStyle, useWindowDimensions, View } from 'react-native';
 import { FILTERS } from '../../../../kernel/ts/play/flow.ts';
 import { walk } from '../../../../kernel/ts/play/flowwalk.ts';
-import { size, space, type } from '../../book/tokens.ts';
+import { buildType, size, space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { answerWords } from './conversation.tsx';
 import { known } from './known.ts';
@@ -47,7 +47,7 @@ const line = (words: string, key: string, color = ink('fg'), look: TextStyle = i
     <Text style={{ ...look, color }}>{words}</Text>
   </View>
 );
-const heading = { ...type.label, color: ink('dim') }; // a band's heading: the field caption
+const heading = { ...buildType.heading, color: ink('dim') }; // a band's heading: the field caption
 // mutate-skip: layout; the centre stands between two rules across the sheet
 const ruled = {
   borderTopWidth: size.rule,
@@ -147,7 +147,7 @@ const centre = (trail: string[], ref: string) => {
   const open = leads(ref);
   return (
     <View key="centre" style={ruled}>
-      {line(plain(ref), 'centre', ink('fg'), type.control)}
+      {line(plain(ref), 'centre', ink('fg'), buildType.strip)}
       <View style={row}>
         {kind(ref)}
         {open ? act(WORDS.sheet, open, undefined, 'sheet') : null}

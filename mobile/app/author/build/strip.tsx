@@ -2,7 +2,7 @@
 // and the keep-my-place notice; Build.tsx holds the state they draw.
 import { cloneElement, createElement, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { opacity, size, space, type } from '../../book/tokens.ts';
+import { buildType, opacity, size, space } from '../../book/tokens.ts';
 import { ink, playsLastGood, refusal, said } from './build.ts';
 import { nameOf } from './refs.ts';
 import { known } from './known.ts';
@@ -43,7 +43,7 @@ export const BAR = {
 } as const;
 export const WIDEBAR = { ...BAR, paddingRight: space.page };
 const NEWS = {
-  minHeight: type.small.lineHeight + space.xs,
+  minHeight: buildType.note.lineHeight + space.xs,
   flexDirection: 'row',
   flexWrap: 'wrap',
   alignItems: 'center',
@@ -82,7 +82,7 @@ export const undoing = (label: string | undefined, press: () => void, short = la
   </View>
 );
 export const warn = (text: ReactNode) => (
-  <Text aria-live="polite" style={{ ...type.small, color: ink('warning') }}>
+  <Text aria-live="polite" style={{ ...buildType.note, color: ink('warning') }}>
     {text}
   </Text>
 );
@@ -119,7 +119,7 @@ export const buildSwitch = (on: boolean, flip: () => void) => (
     onPress={flip}
     style={CONTROL}
   >
-    <Text style={{ ...type.control, color: ink(on ? 'action' : 'fg') }}>
+    <Text style={{ ...buildType.strip, color: ink(on ? 'action' : 'fg') }}>
       {on ? WORDS.on : WORDS.build}
     </Text>
   </Pressable>

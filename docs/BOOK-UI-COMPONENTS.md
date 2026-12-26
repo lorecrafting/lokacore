@@ -70,7 +70,8 @@ it. Do not create a new screen merely because a mechanic has a new name.
 ## Design tokens
 
 [`tokens.ts`](../mobile/app/book/tokens.ts) is the single source of the Book's colours, fonts,
-type styles, spacing, sizes, radius, opacity, motion and sound; Build draws with the same tokens.
+type styles, spacing, sizes, radius, opacity, motion and sound; Build draws with the same tokens,
+its own words in `buildType` (the approved mock's sizes, none under 15 px; the player's in `type.body`).
 Its values are the
 [Chapter 1 mock's](design/ui-exploration/chapter-one-playable.html) base page with every effect
 off, consolidated; the [Tokens story](../mobile/app/stories/Tokens.stories.tsx) renders them live.
@@ -280,12 +281,12 @@ never in `mobile/app/book/`; behaviour: [Book UI](system/book-ui.md#author-mode-
 [rulings](design/prose-in-the-book-rulings.md)). Existing tokens only, in the Book's current palette.
 The prose field: the line's own type role at the reading size, its own wrap and width, `fg` on
 `card`, the focus ring (`size.focus`, `action`), caret `action`, browser selection; its caption and
-any no-field note `type.label` in `dim` on `card`, no border. Unconfirmed words: a static wavy underline in `warning`
+any no-field note `buildType.hint` in `dim` on `card`, no border. Unconfirmed words: a static wavy underline in `warning`
 (never dotted: that is the fixture link). A line a walk key landed on: the focus ring. The changed-on-disk
-notice: `type.label` in `warning`, its buttons `type.control` in `action`, each a touch target tall.
+notice: `buildType.hint` in `warning`, its buttons `buildType.strip` in `action`, each a touch target tall.
 Build's tap field (builder 1.3): the line's own type role and width on page paper, a `size.rule`
 rule in `action` beneath it; an unwritten line in Build: a blank line of the line's own height
-ruled `size.rule` in `line`, its field name in `type.small` `dim`.
+ruled `size.rule` in `line`, its field name in `buildType.note` `dim`.
 
 Build's strip and sheets draw with the Book's tokens too, from a few shared pieces, whose code says each size
 and colour: the four weights of act (`FACE` in `mobile/app/author/build/act.tsx`), a sheet row (`row`,

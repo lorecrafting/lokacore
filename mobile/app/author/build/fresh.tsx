@@ -1,7 +1,7 @@
 // The page of a person or an item that has no name yet, or is not in the game (thing.tsx): just made, its file still read, or gone.
 import type { ReactNode } from 'react';
 import { Text } from 'react-native';
-import { space, type } from '../../book/tokens.ts';
+import { buildType, space } from '../../book/tokens.ts';
 import { ink, standing } from './build.ts';
 import { known } from './known.ts';
 import { refusal, working } from './roomedit.tsx';
@@ -27,7 +27,7 @@ export const unread = (id: string, file?: string): ReactNode => [
   gone(id, file) ? (
     <Text
       key="gone"
-      style={{ ...type.small, color: ink('dim'), paddingHorizontal: space.md }} // mutate-skip: looks
+      style={{ ...buildType.note, color: ink('dim'), paddingHorizontal: space.md }} // mutate-skip: looks
     >
       {WORDS.gone}
     </Text>

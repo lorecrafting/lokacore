@@ -4,7 +4,7 @@
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import * as L from '../../../../kernel/ts/play/storylist.ts';
-import { space, type } from '../../book/tokens.ts';
+import { buildType, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { unread } from './contents.tsx'; // a cycle: read at render time only
 import './facts.tsx'; // the Facts page
@@ -15,6 +15,7 @@ import { known } from './known.ts';
 import { nameList } from './namelist.tsx';
 import { note } from './note.tsx';
 import * as quiet from './quiet.tsx';
+import { PROSE } from './sentence.tsx';
 import { ed, refusal, run } from './roomedit.tsx';
 import { act, rare, sheets } from './sheet.tsx';
 import {
@@ -34,7 +35,7 @@ export { goTo, sheetOf, STORY, storySheet } from './storytray.tsx';
 
 let picked: string | undefined; // the thing not in the story whose actions show
 const INSET = { paddingHorizontal: space.md } as const; // mutate-skip: layout
-const HEAD = { ...type.label, color: ink('dim'), lineHeight: type.body.lineHeight } as const; // mutate-skip: layout
+const HEAD = { ...buildType.heading, color: ink('dim'), lineHeight: type.body.lineHeight } as const; // mutate-skip: layout
 /** The tray, its rows in from its edges as a form's are. */
 const inTray = (rows: ReactNode) => quiet.picker(<View style={INSET}>{rows}</View>);
 const trayOf = (id: string) => `tray story ${id}`;
@@ -154,16 +155,21 @@ function foot(s: L.Story, refused: boolean) {
     !refused && rare(WORDS.addPart, () => void run(() => addPart(s)), 'part'),
   ]);
 }
+const empty = (words: string) => (
+  <View key="none" style={{ ...INSET, paddingBottom: space.lg }}>
+    <Text style={PROSE}>{words}</Text>
+  </View>
+);
 function body(): ReactNode[] {
   const s = known.story;
-  if (!s) return [refusal(), <View key="none">{note(unread() || WORDS.none)}</View>];
+  if (!s) return [refusal(), empty(unread() || WORDS.none)];
   const o = L.outlineOf(s);
   settled(o);
   const why = s.outline && 'refused' in s.outline ? s.outline.refused : undefined;
   return [
     refusal(),
     why ? <View key="why">{note(why)}</View> : null,
-    o?.parts.length ? null : <View key="none">{note(WORDS.none)}</View>,
+    o?.parts.length ? null : empty(WORDS.none),
     ...(o?.parts ?? []).map((name, i) => part(name, i, s)),
     foot(s, !!why),
   ];

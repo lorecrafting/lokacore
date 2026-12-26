@@ -2,7 +2,7 @@
 // where it is written, the cursor in it, and a bar at the pane's foot says how many there are and goes on to the next.
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import { size, space, type } from '../../book/tokens.ts';
+import { buildType, size, space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { unwrittenBox } from './cutpages.tsx';
 import { aimAt, drafts, id, world, type At, type Step } from './formwrite.ts';
@@ -133,7 +133,9 @@ export function Onward({ todos }: { todos?: Todo[] }) {
   const last = w.i === w.lines.length - 1;
   return (
     <View style={{ ...BAR, marginBottom: covered }}>
-      <Text style={{ ...type.small, color: ink('dim') }}>{WORDS.of(w.i + 1, w.lines.length)}</Text>
+      <Text style={{ ...buildType.note, color: ink('dim') }}>
+        {WORDS.of(w.i + 1, w.lines.length)}
+      </Text>
       {main(last ? WORDS.done : WORDS.next, () => void next(todos))}
       {act(WORDS.stop, stop)}
     </View>

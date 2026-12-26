@@ -8,7 +8,7 @@ import { freeKey, nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
 import { refString, type DefinitionRef } from '../../../../kernel/ts/play/now.ts';
 import { stock } from '../../../../kernel/ts/play/seed.ts';
 import CAPS from '../../../../protocol/capability_registry.json' with { type: 'json' };
-import { space, type } from '../../book/tokens.ts';
+import { buildType, space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { ownCaption } from './captions.ts';
 import { formOf } from './first.tsx';
@@ -39,7 +39,7 @@ const WORDS = {
     price ? `${name}, for ${price} ${coin}` : `${name}, for goods`,
 };
 type Opens = (part: string) => void;
-const DIM = { ...type.small, color: ink('dim'), paddingHorizontal: space.md };
+const DIM = { ...buildType.note, color: ink('dim'), paddingHorizontal: space.md };
 const dim = (words: string) => (
   <Text key={words} style={DIM}>
     {words}

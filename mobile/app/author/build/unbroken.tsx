@@ -2,7 +2,7 @@
 // it React unmounts everything, Build included, and the kept playtest blanks every reload (final review F1).
 import { Component, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { space, type } from '../../book/tokens.ts';
+import { buildType, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 
 export const WORDS = {
@@ -22,7 +22,7 @@ export class Unbroken extends Component<Props, { why?: string }> {
     if (why === undefined) return this.props.children;
     const act = (label: string, go: () => void) => (
       <Pressable key={label} accessibilityRole="button" onPress={go}>
-        <Text style={{ ...type.control, color: ink('action') }}>{label}</Text>
+        <Text style={{ ...buildType.strip, color: ink('action') }}>{label}</Text>
       </Pressable>
     );
     const drawn = () => this.setState({ why: undefined });
@@ -31,7 +31,7 @@ export class Unbroken extends Component<Props, { why?: string }> {
         <Text accessibilityRole="alert" style={{ ...type.body, color: ink('fg') }}>
           {WORDS.broken}
         </Text>
-        <Text style={{ ...type.small, color: ink('dim') }}>{why}</Text>
+        <Text style={{ ...buildType.note, color: ink('dim') }}>{why}</Text>
         {act(WORDS.again, drawn)}
         {act(WORDS.restart, () => (this.props.startOver(), drawn()))}
       </View>
