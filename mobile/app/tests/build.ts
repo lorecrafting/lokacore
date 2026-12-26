@@ -1,4 +1,4 @@
-// size: allow 386, its cases share one served world
+// size: allow 395, its cases share one served world
 // npm run test:build (loka-hcnlh.33): the in-game builder's browser cases.
 // It compiles a copy of toolbox_showcase with `bin/loka dev --watch`, serves the author preview on
 // free ports, and drives the Book with Build on in stable Chrome at 390 and 1280 px, as phone.ts does
@@ -123,6 +123,7 @@ async function undoneFirst(p: Page, first: () => boolean) {
 test(
   'a refused value is undone to the last good one; a failed write keeps the Undo',
   LONG,
+  // size: allow 49, one Undo standing through one run of edits
   async () => {
     const p = await book(390);
     const rel = 'areas/fell_road/items/oilskin.json';
@@ -149,7 +150,16 @@ test(
         assert.equal(mass(), 600);
         assert.ok(await undo(p).isVisible(), `${status}: the last write's Undo stands`);
       }
+      // typed, -1 is refused in place, nothing written; sent all the same, the compiler refuses it
       await set('-1');
+      await sheet(p).getByText('It is 0 or more.').waitFor();
+      assert.equal(mass(), 600);
+      await p.route(
+        '**/__author/change',
+        (r) => r.continue({ postData: r.request().postData()!.replace('900', '-1') }),
+        { times: 1 },
+      );
+      await set('900');
       const [refused, lastGood] = await refusal(p);
       assert.equal(mass(), -1);
       await undo(p).click();
