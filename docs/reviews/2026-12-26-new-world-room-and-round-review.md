@@ -46,3 +46,28 @@ Noted, not a finding: with the server gone between the room and its name, the un
 ## Verdict
 
 CHANGES REQUIRED: S1 to S4. No blocker; nothing seen loses or overwrites a file.
+
+## Re-check, fix round 1
+
+- Commit `d55ab308a14234ad7aa099c1278e82fb07052744`, the delta from `e124dc5a4` only. Then one wording commit of the reviewer's own, `d9bd14958219f909097407c87d97020b4e20878d` (R1), as a [small should-fix](../WORKFLOW.md#small-should-fix).
+- CI at `d55ab308a`: `ci`, `book-e2e` and `graph-diff` succeeded, `ci` on its second attempt. The first failed at one case of `tests/build_phone.ts`, "a reload brings the sheet back where it was scrolled": the intermittent fault loka-pi0di, which also failed on `main` and on other branches.
+
+| Finding | Disposition | Proof |
+| --- | --- | --- |
+| S1 | Fixed | In a browser at 1440 and 390, a fight in a world with no `time_policy` shows `No clock`; a press opens the page with the reason, and `Advance an hour` and `Advance` are greyed. Its link opens World settings, where `＋ Add to it` offers `How time passes`. |
+| S2 | Fixed | `Road` beside a room template `road` made `road_2`. `Loft` typed twice while the world did not compile made `loft` and `loft_2`; two Undos gave the tree back byte for byte. |
+| S3 | Fixed | The present room's name, in either case, says `That is this room.`; another room's is offered to join. Neither is offered as new. |
+| S4 | Fixed | The three planted faults now fail in `play.test.ts`, `notebook.test.ts` and `world_picker.test.ts`. So do two new ones: `No clock` never shown, and no second try after `exists`. |
+| N1 | Fixed | With both fields open at 1440, each kept its own words (`Alpha`, `Beta`) and took its own cursor. |
+| N2, N3, N4 | Not changed | Reasons accepted: a full disk or a lost right; a clean refusal; an author error that Checks names. |
+| N5 | Moved | To loka-mgcff.19. |
+
+New in the delta:
+
+- **R1 (should-fix, fixed in place)** `mobile/app/author/build/play.tsx:39`: "time never passes" was untrue where an action has a `duration`. In a copy of `check_sampler`, `Ring the bell` moved the clock to `0h 01m`, shown under that sentence. It now says "time does not pass by itself", also in `book-ui.md` and `builder-words.md`; no logic changed.
+- **R2 (nit)** `mobile/app/author/build/ways.tsx:125`: `held()` lists only `npcs` and `items` (`kernel/ts/play/write.ts`, `templates`), so the filter for `rooms` is always empty and the cast hides it. Without `...rooms` on the next line `ways.test.ts` stays green; the second try does the work. The line can go.
+- **R3 (nit)** `mobile/app/author/build/worlds.tsx:106`: with `wanted === on` made `wanted`, `notebook.test.ts` stays green, so nothing holds that the cursor goes to the field that was asked for.
+
+### Verdict of the re-check
+
+APPROVE WITH NOTES: R2 and R3 are open and hold nothing up. CI at `d9bd14958` had not finished when this was written.
