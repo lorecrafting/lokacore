@@ -10,6 +10,7 @@ import {
   type Obj,
   type Value,
 } from './abilitysaid.ts';
+import { bare } from './refs.ts';
 import { pool, type Named, type Piece } from './itemsaid.ts';
 
 const n = (x: unknown) => String(x ?? '…');
@@ -50,7 +51,7 @@ export function spawnSaid(
   named: Named,
   clock: Clock,
 ): Piece[][] {
-  const who = d.npc === undefined ? 'the dead' : named('npc', d.npc).replace(/ \(\w+\)$/, ''); // no key: it is a name
+  const who = d.npc === undefined ? 'the dead' : bare(named('npc', d.npc));
   const corpse = named('item', d.corpse).replace('{victim}', who); // as the game names it
   // by chance, the wait only lets the next one come (settle.ts `encounter`)
   const one = none(d) ? 'A rule can bring one' : d.chance !== undefined && 'One can come';

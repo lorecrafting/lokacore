@@ -2,6 +2,7 @@
 // one is a path into its file, so a press opens its field there; what no sentence says stays under Everything else.
 import { span } from '../../../../kernel/ts/play/say.ts';
 import type { Step } from './formwrite.ts';
+import { bare } from './refs.ts';
 import { pool, stat, type Named, type Piece } from './itemsaid.ts';
 
 export type Obj = Record<string, any>;
@@ -58,7 +59,7 @@ export function actionSaid(d: Obj, v: Value, named: Named, short: Short, clock: 
   const craft = d.craft as Obj | undefined;
   /** Items by name, those of one name once: which of them it is, the field says. */
   const items = (x: Obj | undefined) => {
-    const names = some(x?.items).map((i) => named('item', i).replace(/ \(\w+\)$/, ''));
+    const names = some(x?.items).map((i) => bare(named('item', i)));
     return list([...new Set(names)], 'or');
   };
   const time = (k: string) => [v(length(d[k]), k), clock(d[k]), '.'];

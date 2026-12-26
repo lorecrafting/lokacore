@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import type { MapRoom } from '../../../../kernel/ts/play/map.ts';
 import type { Story as Told } from '../../../../kernel/ts/play/storylist.ts';
 import { unwritten } from '../prose_rules.ts';
+import { oneName } from './refs.ts';
 import type { Hooks } from './field.tsx';
 import type { Node, Template } from './roomedit.tsx';
 
@@ -57,7 +58,7 @@ export const named = (r: Room) =>
   unwritten(r.title)
     ? r.key
     : known.rooms.some((o) => o.key !== r.key && o.title === r.title)
-      ? `${r.title} (${r.key})` // two rooms in the same words
+      ? oneName(r.ref, known.files, known.story, known.rooms) // two rooms in the same words
       : r.title;
 /** Said wherever a write or a read meets a stopped author server; here, as this file imports no other of Build's. */
 export const DOWN = 'Build’s server has stopped. Start it, then try again.';

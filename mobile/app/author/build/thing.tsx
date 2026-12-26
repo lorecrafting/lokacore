@@ -82,10 +82,10 @@ export function referrers(file: string) {
 export const refOf = (dir: Dir, key: string) =>
   known.nodes.find((n) => n.kind === nodeOf(dir) && n.ref.endsWith(`/${key}`))?.ref;
 const fileOf = (dir: Dir, key: string) => known.files[refOf(dir, key) ?? ''];
-/** A `kind`'s `key` in words (loka-hcnlh.131): its name, else the key. */
+/** A `kind`'s `key` in words (loka-hcnlh.131): its name, else the key as words. */
 export const named = (kind: string, key: string) => {
   const ref = known.nodes.find((n) => n.kind === kind && n.ref.endsWith(`/${key}`))?.ref;
-  return ref ? oneName(ref, known.files, known.story, known.rooms) : key;
+  return ref ? oneName(ref, known.files, known.story, known.rooms) : key.replaceAll('_', ' ');
 };
 type Made = { ref: string; def: Doc };
 export type Kind = 'npc' | 'item';

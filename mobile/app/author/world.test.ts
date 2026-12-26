@@ -1,4 +1,4 @@
-// size: allow 674, one mocked /story serves World settings, the root files and Turn on commerce's Add shop
+// size: allow 676, one mocked /story serves World settings, the root files and Turn on commerce's Add shop
 // The world's settings' modules and files, and the World card's block (author/build/worldtab.tsx and world.tsx, slices 6.1a-b): a resource's new
 // entry as newEntry makes it, a cartridge field picking a root file's key, and a capability's Turn
 // on, after which Add…'s Mechanics offers its field.
@@ -453,7 +453,7 @@ test('a population corpse picks the reachable keys; nope stays at the field; wit
   }));
   const f = await compiled(n, file, 'corpse');
   // the list for these files: reachable() in kernel/ts/play/world_card.ts, which world.tsx calls too
-  assert.deepEqual(f.picks(['corpse']), ['i_a', 'i_top']);
+  assert.deepEqual(f.picks(['corpse']), ['i a', 'i top']);
   sent();
   await f.typed('nope');
   assert.deepEqual(sent(), []);
@@ -487,7 +487,7 @@ test('a click on another field’s match keeps what was typed here', async (t) =
   f.input().props.onBlur();
   await settle();
   nodes(other.props.children)
-    .find((x) => words(x) === 'i_top')
+    .find((x) => words(x) === 'i top')
     .props.onPress();
   await settle();
   assert.deepEqual(sent(), [
@@ -533,14 +533,14 @@ test('a cartridge entry with 11 rooms: room_1 then a press on room_12 writes onl
   const shown = () => g.picks(['entry']);
   const more = () =>
     g.s.shown().filter((x) => /^Type a name to find \d+ more\.$/.test(words(x))).length;
-  const first = ['r1', 'room_1', 'room_12', 'room_2', 'room_3', 'room_4']; // the first six by name
+  const first = ['r1', 'room 1', 'room 12', 'room 2', 'room 3', 'room 4']; // the first six by name
   assert.deepEqual([shown(), more()], [first, 1]); // before a keystroke
   const scrolled: unknown[] = [];
   g.input().props.onFocus({ target: { scrollIntoView: (o: unknown) => scrolled.push(o) } });
   assert.deepEqual(scrolled, [{ block: 'start' }], 'focus brings the field to the top');
   sent();
   await g.typed('room_1', false);
-  assert.deepEqual([shown(), more()], [['room_1', 'room_12'], 0]);
+  assert.deepEqual([shown(), more()], [['room 1', 'room 12'], 0]);
   await picked(g, 'room_12', CLICK); // the typed key is not sent before the press's
   assert.deepEqual(sent(), [['entry', 'room_12']]);
   assert.deepEqual(shown(), first); // written: the untouched list again
@@ -558,13 +558,13 @@ test('a cartridge entry with 11 rooms: room_1 then a press on room_12 writes onl
   const held = (k: string) => g.s.find(k).props.accessibilityState?.selected;
   assert.deepEqual([held('room_1'), held('room_12')], [false, true]);
   await picked(g, 'room_12', TAP); // the key it already holds: the typed room_1 is not sent either
-  assert.deepEqual([sent(), g.input().props.value], [[], 'room_12']);
+  assert.deepEqual([sent(), g.input().props.value], [[], 'room 12']);
   await g.typed('', false);
   g.input().props.onBlur(); // emptied, then left: the key shows again, nothing told or sent
   await settle();
-  assert.deepEqual([sent(), g.input().props.value, g.said()], [[], 'room_12', []]);
+  assert.deepEqual([sent(), g.input().props.value, g.said()], [[], 'room 12', []]);
   await g.typed('room', false);
-  assert.deepEqual(shown(), ['room_1', 'room_12', 'room_2', 'room_3', 'room_4', 'room_5']);
+  assert.deepEqual(shown(), ['room 1', 'room 12', 'room 2', 'room 3', 'room 4', 'room 5']);
   assert.ok(g.s.shown().some((x) => words(x) === WORLD.more(4)));
   await g.typed('room_3');
   assert.deepEqual(sent(), [['entry', 'room_3']]);
@@ -603,7 +603,7 @@ test('a room is typed, shown and picked by its name', async (t) => {
   storyNames = { room_1: 'Barn', room_2: 'The Mill', room_3: 'Barn' };
   const rooms = ['r1', 'room_1', 'room_2', 'room_3'].map((ref) => ({ ref, kind: 'room' }));
   const g = await compiled(rooms, 'cartridge.json', 'entry');
-  assert.deepEqual(g.picks(['entry']), ['Barn (room_1)', 'Barn (room_3)', 'r1', 'The Mill']);
+  assert.deepEqual(g.picks(['entry']), ['Barn (1 of 2)', 'Barn (2 of 2)', 'r1', 'The Mill']);
   sent();
   g.input().props.onFocus({ target: { scrollIntoView() {} } }); // the last test ended on a press
 
@@ -619,11 +619,13 @@ test('a room is typed, shown and picked by its name', async (t) => {
   assert.equal(g.input().props.dataSet?.box, 'cartridge.json:["entry"]'); // a tray's box: Escape leaves it
   storyNames = { room_1: 'The Barn', room_2: 'the barn', room_3: 'room_2' };
   const h = await compiled(rooms, 'cartridge.json', 'entry');
-  assert.deepEqual(h.picks(['entry']).toSorted(), ['The Barn (room_1)', 'r1', 'room_2 (room_3)', 'the barn (room_2)']); // prettier-ignore
+  assert.deepEqual(h.picks(['entry']).toSorted(), ['The Barn (1 of 2)', 'r1', 'room_2', 'the barn (2 of 2)']); // prettier-ignore
   for (const t of ['The Barn', 'THE BARN']) await h.typed(t);
   assert.deepEqual(sent(), []);
-  await h.typed('THE BARN (room_1)');
+  await h.typed('THE BARN (1 of 2)');
   assert.deepEqual(sent(), [['entry', 'room_1']]);
+  await h.typed('room_2'); // what one is called, before the key of another
+  assert.deepEqual(sent(), [['entry', 'room_3']]);
 });
 
 // Breaks (loka-x1frg): a room key typed and left while another gesture writes is forgotten, so

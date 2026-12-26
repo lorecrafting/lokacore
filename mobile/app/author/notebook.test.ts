@@ -195,8 +195,8 @@ test("the edges: a clean put-back, an outside entry, a sheet's referrers", async
   const foot = () => referredBy('rooms/hall.json');
   await s.press(foot, 'Referred to by');
   assert.ok(nodes(foot()).map(words).includes('loft (room)'));
-  await s.press(foot, 'cat (npc)'); // a jump in the sheet's place (loka-hcnlh.159)
-  await s.press(foot, 'rat (npc)');
+  await s.press(foot, 'cat (person)'); // a jump in the sheet's place (loka-hcnlh.159)
+  await s.press(foot, 'rat (person)');
   assert.deepEqual(s.opens, ['swap def:npcs/cat.json']);
   assert.deepEqual(s.posts.at(-1), ['/open', { file: 'areas/cellar/rat.loka', key: 'rat' }]);
   known.files = {}; // a new /story: asked again

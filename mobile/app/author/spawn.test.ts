@@ -178,12 +178,12 @@ test('a spawn reads who, how many and when, where and what each leaves', async (
   assert.match(none, /A rule can bring one in the place of a lost one after 2 hours\./);
   assert.doesNotMatch(none, /is replaced|by a 5% chance/);
   source = { ...PLAN, corpse: 'dead' };
-  known.story!.names![at('npc', 'bat')] = 'a rat'; // two of one name, so each by its key too
+  known.story!.names![at('npc', 'bat')] = 'a rat'; // two of one name
   known.nodes.push({ kind: 'item', ref: at('item', 'dead') });
   known.story!.names![at('item', 'dead')] = 'the corpse of {victim}';
   assert.match(
     await page(),
-    /A spawn of a rat \(rat\)\..*Each leaves the corpse of a rat when it dies\./,
+    /A spawn of a rat \(2 of 2\)\..*Each leaves the corpse of a rat when it dies\./,
   );
 });
 

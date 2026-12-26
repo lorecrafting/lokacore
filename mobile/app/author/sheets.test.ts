@@ -92,7 +92,7 @@ test('a page being read says so; a new person is called one', async () => {
   const { known } = await import('./build/known.ts');
   known.story = {} as never; // come, and neither is in it
   const titles = () => [sheets.npc!.title('npc_1'), sheets.item!.title('item_1')];
-  assert.deepEqual(titles(), ['npc_1', 'item_1'], 'taken back');
+  assert.deepEqual(titles(), ['npc 1', 'item 1'], 'taken back');
   assert.ok(
     nodes(sheets.npc!.body('npc_1')).some((n) => /^Not in the game now/.test(n.props?.children)),
   );
@@ -117,18 +117,18 @@ test('a page being read says so; a new person is called one', async () => {
   };
   await made();
   await told([]);
-  assert.deepEqual([seen(), titles()[1]], [['New person', true], 'item_1']);
+  assert.deepEqual([seen(), titles()[1]], [['New person', true], 'item 1']);
   known.said = [{ severity: 'warning' }];
   assert.ok(says(), 'a warning compiles');
   known.said = [{ severity: 'error' }];
-  assert.deepEqual(seen(), ['npc_1', false], 'refused: see Checks');
+  assert.deepEqual(seen(), ['npc 1', false], 'refused: see Checks');
   known.said = [];
   unborn();
-  assert.deepEqual(seen(), ['npc_1', false], 'its Undo');
+  assert.deepEqual(seen(), ['npc 1', false], 'its Undo');
   await made();
   await told([{ kind: 'npc', ref: 'w@1:npc/npc_1' }]);
   await told([]);
-  assert.deepEqual(seen(), ['npc_1', false], 'listed once, then gone');
+  assert.deepEqual(seen(), ['npc 1', false], 'listed once, then gone');
   known.files = { 'w@1:npc/npc_1': 'npcs/npc_1.json', 'w@1:item/item_1': 'items/item_1.json' };
   known.nodes = ['npc', 'item'].map((kind) => ({ kind, ref: `w@1:${kind}/${kind}_1` }));
   assert.deepEqual(titles(), ['New person', 'New item']);
