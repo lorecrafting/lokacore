@@ -357,7 +357,7 @@ test('a service and a spawn each lead to their own', async () => {
   assert.ok(labels().includes('Attitude') && !labels().includes('Schedule'), labels().join());
 });
 
-// Breaks (loka-mgcff.23): a person's behaviours not said, or no way from one to its rules.
+// Breaks: a person's behaviours not said, or no way from one to its rules.
 test('a person says their behaviours, each a way to its page', async () => {
   source = { ...source, behaviours: ['walks_out', { behaviour: 'greets', with: { line: 'hi' } }] };
   await page();

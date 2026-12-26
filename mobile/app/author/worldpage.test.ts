@@ -234,7 +234,7 @@ test('a service says who gives it, what for, and what it does', async () => {
   assert.doesNotMatch(mended, /again until|hands over/);
 });
 
-// Breaks (loka-mgcff.23): a free service `for 0 pennies`, or its price then out of reach; one that costs one `for 1 pennies`.
+// Breaks: a free service `for 0 pennies`, or its price then out of reach; one that costs one `for 1 pennies`.
 test('a service that is free asks no price, and one of a money is not said as many', async () => {
   const free = await page('services', { ...WHOLE.services, price: 0 });
   assert.match(free.says(), /in the same room\. It is an order/);
@@ -255,7 +255,7 @@ test('a service that is free asks no price, and one of a money is not said as ma
   assert.match(one, /in the same room\. The price is 1, in coin\. It is an order/);
 });
 
-// Breaks (loka-mgcff.23): a fact by its key, or no way from its name to what sets and reads it.
+// Breaks: a fact by its key, or no way from its name to what sets and reads it.
 test('a topic and a service call a fact what it means, a way to it', async () => {
   const facts = ['heard', 'paid'].map((key) => ({ key, ref: ref('fact', key), meaning: `The ${key} one. More.` })); // prettier-ignore
   const read = async (kind: Kind) => {
