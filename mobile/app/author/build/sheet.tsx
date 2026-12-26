@@ -74,7 +74,7 @@ export function Sheet({ id, y, scrolled }: Shown) {
       {head && <View style={[INSET, { backgroundColor: paper(id) }]}>{head}</View>}
       <ScrollView
         ref={scroller}
-        style={{ flex: 1, backgroundColor: paper(id) }}
+        style={{ flex: 1, backgroundColor: paper(id), ...CLEAR }}
         contentContainerStyle={s?.bleeds ? FILL : INSET}
         onContentSizeChange={restore}
         onLayout={restore}
@@ -101,6 +101,11 @@ const all = (n: ReactNode) => [n].flat(9) as (ReactElement | undefined)[];
 const less = (n: ReactNode, head: ReactNode): ReactNode =>
   Array.isArray(n) ? n.map((x) => less(x, head)) : head && n === head ? null : n;
 const FILL = { flexGrow: 1 }; // mutate-skip: layout
+// what takes the focus stops short of what stays over the page: a rule's title, Project's foot
+const CLEAR = {
+  scrollPaddingTop: size.touch * 1.5,
+  scrollPaddingBottom: size.touch * 1.5,
+} as object;
 /** Whether a page's file is still being read: a part of it is undefined yet, and no other stands. */
 const waits = (n: ReactNode) => all(n).includes(undefined) && !all(n).some(Boolean);
 /** A page's body, or under its head that it loads. */

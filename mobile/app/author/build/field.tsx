@@ -323,8 +323,7 @@ function close(h: Hooks) {
   h.commit();
   draw(h);
 }
-/** The field closed with nothing to keep: saved, or cancelled. */
-const done = (h: Hooks, f: Field) => (dropLine(f.id!), close(h));
+const done = (h: Hooks, f: Field) => (dropLine(f.id!), close(h)); // nothing to keep: saved, or cancelled
 function say(h: Hooks, f: Field, note: string, choices?: Field['choices']) {
   Object.assign(f, { note, choices });
   h.redraw();
@@ -412,7 +411,8 @@ function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
       onKeyPress={(e) => {
         const k = e.nativeEvent as { key: string; shiftKey?: boolean };
         if (k.key === 'Escape') done(h, f);
-        if (k.key === 'Tab' && !k.shiftKey && /^room\.[^.]+\.(title|name)$/.test(f.key)) onto(h, e);
+        if (k.key === 'Tab' && !k.shiftKey && /^room\.[^.]+\.(title|name)$/.test(f.key))
+          void onto(h, f, e);
         if (k.key === 'Enter' && k.shiftKey && !breaks) e.preventDefault(); // one line
       }}
       style={[p.style, FIELD, breaks ? { ...GROWS, minHeight: f.tall } : { height: f.tall }]}
@@ -429,14 +429,14 @@ function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
     )),
   ];
 }
-/** Tab from a room's name goes on to the words under it, as in any form, not to their pencil: what is typed next is theirs. */
-function onto(h: Hooks, e: { preventDefault: () => void; target: unknown }) {
-  const at = e.target as HTMLElement;
-  const next = walkable(false).find((n) => at.compareDocumentPosition(n) & 4);
-  const key = next && boxes.get(next)!.key;
+/** Tab from a room's name goes on to the words under it, as in any form, once it is saved; one refused or left empty keeps the field. */
+async function onto(h: Hooks, f: Field, e: { preventDefault: () => void; target: unknown }) {
+  const under = walkable(false).find((n) => (e.target as Node).compareDocumentPosition(n) & 4);
+  const key = under && boxes.get(under)!.key;
   if (!key?.endsWith('.description')) return;
-  (e.preventDefault(), at.blur()); // which saves it
-  void edit(h, key);
+  e.preventDefault();
+  await save(h, f);
+  if (!field) void edit(h, key);
 }
 const KEEP = { onMouseDown: keep } as object; // keeps the focus: a blur would save before Cancel
 /** The presses under the field: a notice's choices, or a phone's Save and Cancel. */
