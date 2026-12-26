@@ -106,9 +106,15 @@ function used() {
 function told(head: string, names: By['set'], open: boolean, ref: string) {
   const key = `names ${head}${ref}`;
   const turn = () => toggle(key);
-  const to = (text: string) => ({ text, key, open: false, press: turn, leads: turn });
+  const to = (text: string, label = text) => ({
+    ...{ text, key, open: false, press: turn, leads: turn },
+    turns: { label, open: opened.has(key) },
+  });
   const many = names.length > SHORT && !open;
-  if (many && !opened.has(key)) return [head, to(WORDS.many(names.length))];
+  if (many && !opened.has(key)) {
+    const said = WORDS.many(names.length);
+    return [head, to(said, `${head}${said}`)];
+  }
   const last = names.length - 1;
   const all = names.flatMap((n, i) => [i === 0 ? head : i === last ? ' and ' : ', ', n]);
   return many ? [...all, ' (', to(WORDS.fewer), ')'] : all;

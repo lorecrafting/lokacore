@@ -269,6 +269,24 @@ test('every item of the sample world is said', () => {
   assert.deepEqual(said.filter(([, s]) => !s || /…|undefined|\[object/.test(s)), []); // prettier-ignore
 });
 
+// Breaks: how long a light burns said as what it holds, whatever it burns in a second; or by an hour of 3600 in a world whose hour
+// is another (review of #978).
+test('a light says how long it burns, by its rate and the world’s own hour', async () => {
+  const fuel = { kind: 'light', unit: 'oil', capacity: 36000, initial: 9000, rate: 2 };
+  const said = (hour?: number) =>
+    itemSaid({ fuel }, (_, v) => String(v), hour).flatMap((s) => s.said.map((x) => (typeof x === 'string' ? x : x.text))).join(''); // prettier-ignore
+  assert.equal(said(), 'It burns for 5 hours when full, and starts with enough for 1.3 hours.');
+  assert.equal(
+    said(9000),
+    'It burns for 2 hours when full, and starts with enough for 30 minutes.',
+  );
+  const p = await page({ fuel });
+  const items = { [PIE]: { keywords: ['pie'], location: { in: 'room' }, fuel } };
+  const game = { text: (k: string) => k, view: () => ({ view: { entities: [] } }) };
+  give({ canon: () => ({ items, statuses, calendar: { units_per_hour: 9000 } }), here: () => 'hall', game } as never); // prettier-ignore
+  assert.ok(p.said().includes('It burns for 2 hours when full'), p.said());
+});
+
 // Breaks: Add to it offering what the item is already, or a field that goes only with another; a pick not written, or not
 // opening its part.
 test('Add to it names what the item is not yet; a pick makes it so and opens there', async () => {

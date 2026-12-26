@@ -22,15 +22,17 @@ const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 /** How many times, as it is said. */
 export const often = (n: unknown) =>
   ({ 1: 'once', 2: 'twice' })[String(n)] ?? `${String(n ?? '…')} times`;
-/** Game seconds in the largest unit that divides them. */
-export const span = (s: number) =>
-  s && s % 86400 === 0
-    ? count(s / 86400, 'day')
-    : s && s % 3600 === 0
-      ? count(s / 3600, 'hour')
-      : s && s % 60 === 0
-        ? count(s / 60, 'minute')
-        : count(s, 'second');
+type Lengths = { hour: number; day: number };
+let lengths = (): Lengths => ({ hour: 3600, day: 86400 });
+/** `of`: how long the hour and the day of the world being said are, now. */
+export const sayBy = (of: () => Lengths) => void (lengths = of);
+/** Game seconds in the largest unit that divides them, by the world's own hour and day. */
+export function span(s: number) {
+  const { hour, day } = lengths();
+  const units = [[day, 'day'], [hour, 'hour'], [60, 'minute']] as const; // prettier-ignore
+  const [by, unit] = units.find(([n]) => s && s % n === 0) ?? [1, 'second'];
+  return count(s / by, unit);
+}
 
 /** `value` of `field` of a `tag` branch, in words. */
 export function worded(

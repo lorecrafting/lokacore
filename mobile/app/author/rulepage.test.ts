@@ -395,6 +395,8 @@ test('a length of time is typed and shown in words, with what it is in real time
     [{ path: ['cooldown'], value: 300 }],
     'by its own calendar',
   );
+  const { length } = await import('./build/abilitysaid.ts');
+  assert.deepEqual([1000, 300, 1200].map(length), ['1 day', '3 hours', '12 hours'], 'and so in a sentence'); // prettier-ignore
   canon = {};
   const wait = await page('reactions', LEVER);
   await wait.press('Edit what it does');

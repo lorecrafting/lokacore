@@ -1736,7 +1736,7 @@ its rule against actions.
 
 - **Playtest** (`play.tsx`, `cheats.tsx`). While Build is on, the news line
   begins with the play line, `Playtest · 19:00 on day 2` (`Playtest` in a world with no calendar); a press opens the
-  playtest's page, and another shuts it. On a phone it is a touch target tall, so a page there starts that much lower. From the top: the refusal line; `It is day 2, 19:00, dusk.`; `Advance an hour` and `Until <part>`
+  playtest's page, and another shuts it. On a phone it is a touch target tall, so a page there starts that much lower. From the top: the refusal line; `It is 19:00 on day 2, dusk.`; `Advance an hour` and `Until <part>`
   for each part of the day the calendar names, to its next start; a minutes field (60 by default) and `Advance`; `Undo step`, which plays
   the game again up to the step before the last, greyed with none. Then sections, each shut until pressed and
   drawn only while open; last, the last compile's timing: `<kind> <compile> + <publish> [+ <load>] = <total> ms`, marked over budget by

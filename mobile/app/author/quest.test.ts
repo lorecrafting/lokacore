@@ -1,4 +1,4 @@
-// size: allow 720, the quest page: its cases share one compiled world and the page over it
+// size: allow 740, the quest page: its cases share one compiled world and the page over it
 // A quest's own page (author/build/quest.tsx, questpage.tsx, questwalk.tsx, questjournal.tsx, questways.ts). Its sentences
 // are questsaid.test.ts's. What acts on a quest is
 // the kernel's to say (kernel/ts/test/questpath.test.ts); here, how the page says it, where a line leads and what an Add writes.
@@ -607,14 +607,18 @@ test('each of its words and values is changed where it stands', async () => {
   );
 });
 
-// Breaks: whether it can be taken again opening nothing while its file does not say.
-test('that it can be taken once is there to change', async () => {
+// Breaks: `once` a press where nothing is written, which opened a box that said the opposite (review of #978); or no press where it is.
+test('that it can be taken once is a press only where its file says so', async () => {
   delete (source as any).repeatable;
   const draw = await page('none');
   assert.match(words(draw()), /It can be taken once\./);
   await press(draw(), 'Edit what it is');
-  await press(draw(), 'once');
-  assert.match(words(draw()), /Can be taken againyes/);
+  const once = () => nodes(draw()).filter((n) => n.props?.onPress && words(n) === 'once');
+  assert.equal(once().length, 0);
+  (source as any).repeatable = false;
+  const own = await page('none'); // its pencil still open
+  await press(own(), 'once');
+  assert.match(words(own()), /Can be taken againOnOff/);
 });
 
 // Breaks: a failure said in the endings’ words; the words every ending has said, or asked for, again under each (final review F11).
@@ -624,6 +628,16 @@ test('an ending with no words of its own has the shared ones', async () => {
   const draw = await page('none');
   assert.match(words(draw()), /Late✎You failed\./);
   assert.match(words(draw()), /one of 4 ways✎It is done\.Given✎The player says/, 'said once, over them all'); // prettier-ignore
+  const all = source.journal as any;
+  const mine = Object.fromEntries(['kept', 'sold', 'given', 'late'].slice(1).map((k) => [k, { prose: `${k} so.` }])); // prettier-ignore
+  source.journal = { ...all, outcomes: mine };
+  assert.doesNotMatch(
+    words((await page('none'))()),
+    /ways✎It is done\./,
+    'one alone has them under it',
+  );
+  source.journal = all;
+  await page('none');
   await press(draw(), 'Edit “given”');
   assert.doesNotMatch(words(draw()), /Every ending with no words of its own has these\./);
   await press(draw(), 'Write words for this one only');

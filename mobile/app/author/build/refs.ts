@@ -70,9 +70,13 @@ export function ordered(
   const called = (k: string) => (refs.has(k) ? spaced(nameOf(refs.get(k)!, story, rooms), k) : k);
   const alike = Map.groupBy(keys, (k) => called(k).toLowerCase()); // a typed name's case is not looked at
   const refAt = (k: string) => refs.get(k) ?? k;
+  const all = Map.groupBy(refs.keys(), (k) => called(k).toLowerCase());
   const name = (k: string) => {
-    const twins = alike.get(called(k).toLowerCase()) ?? []; // none for what is not one of `keys`
-    return apart(called(k), refAt(k), twins.map(refAt), story, rooms);
+    const by = called(k).toLowerCase();
+    const twins = alike.get(by) ?? []; // none for what is not one of `keys`
+    if (twins.length < 2) return called(k);
+    const every = new Set([...twins, ...(all.get(by) ?? [])]); // numbered as its page is, among those not picked from too
+    return apart(called(k), refAt(k), [...every].map(refAt), story, rooms);
   };
   const rank = (k: string) => (near.has(refs.get(k)) ? 0 : 1);
   return {

@@ -31,8 +31,8 @@ const files = {
   [R('room', 'loft')]: 'rooms/loft.json',
   [R('npc', 'nell')]: 'npcs/nell.json',
   [R('npc', 'rat_1')]: 'npcs/rat_1.json',
+  [R('npc', 'rat_3')]: 'npcs/rat_3.json', // out of order: its number is by its key, as its page's is
   [R('npc', 'rat_2')]: 'npcs/rat_2.json',
-  [R('npc', 'rat_3')]: 'npcs/rat_3.json',
   [R('dialogue', 'nell_talk')]: 'dialogues/nell_talk.json',
   [R('quest', 'bread')]: 'quests/bread.json',
   [R('scene', 'dawn')]: 'scenes/dawn.json',
@@ -124,7 +124,7 @@ test('each kind stands shut with its count; People lists each by name', async ()
   await p.press('People 4');
   const people = p.labels().slice(5, 9);
   assert.deepEqual(people, ['a rat (The Hall)', 'a rat (1 of 2, The Loft)', 'a rat (2 of 2, The Loft)', 'Nell, the baker']); // prettier-ignore
-  await p.press('Nell, the baker');
+  for (const one of ['Nell, the baker', 'a rat (1 of 2, The Loft)']) await p.press(one);
   await p.press('Quests 1');
   assert.ok(!p.labels().includes('a rat (The Hall)'), 'one kind open at a time');
   await p.press('Warm bread');
@@ -137,7 +137,7 @@ test('each kind stands shut with its count; People lists each by name', async ()
   await p.press('Pools 1');
   await p.press('coin');
   for (const way of ['Story', 'Facts', 'World settings']) await p.press(way);
-  assert.deepEqual(p.opens, ['npc:nell', 'quest:bread', 'def:scenes/dawn.json', 'area:mill', 'room:hall', 'def:resources.json', 'story', 'facts', 'def:cartridge.json']); // prettier-ignore
+  assert.deepEqual(p.opens, ['npc:nell', 'npc:rat_2', 'quest:bread', 'def:scenes/dawn.json', 'area:mill', 'room:hall', 'def:resources.json', 'story', 'facts', 'def:cartridge.json']); // prettier-ignore
 });
 
 // Breaks: the kinds seldom opened a wall of rows again, their things not reached; a long kind one run of names, not by area,

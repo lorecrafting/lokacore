@@ -92,6 +92,19 @@ test('two of a kind with one name are told apart by where they are, then by numb
     lineName('npc.rat_2.room_line', files, { names }, rooms),
     'a rat (2 of 2) › room line',
   );
+  // picked from only some of them, each has the number its page has
+  const nodes = ['rat_2', 'rat_0', 'rat_1', 'cook'].map((k) => ({
+    ref: `s:npc/${k}`,
+    kind: 'npc',
+  }));
+  const three = { names: { ...names, 's:npc/rat_0': 'a rat' } };
+  const some = ordered('npc', ['rat_1', 'rat_2', 'cook'], nodes, three, rooms);
+  assert.deepEqual(some.keys.map(some.name), ['a rat (2 of 3)', 'a rat (3 of 3)', 'Cook']);
+  assert.equal(
+    ordered('npc', ['rat_1'], nodes, three, rooms).name('rat_1'),
+    'a rat',
+    'alone there',
+  );
   assert.equal(lineName('room.hall.title', files, { names }, rooms), 'The Hall › title');
   assert.equal(lineName('narration.dawn', files, { names }, rooms), 'narration.dawn');
 });

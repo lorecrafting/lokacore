@@ -73,12 +73,13 @@ const pressed = (
   run: () => void,
   style: object,
   expanded?: boolean,
-  role: 'button' | 'link' = 'button',
+  role: 'button' | 'link' = 'button', // a button is drawn as a box, which no line breaks within
+  label = text,
 ) => (
   <Text
     key={key}
     accessibilityRole={role}
-    accessibilityLabel={text}
+    accessibilityLabel={label}
     aria-expanded={expanded} // the web draws no accessibilityState (act.tsx)
     accessibilityState={expanded === undefined ? undefined : { expanded }}
     onPress={run}
@@ -91,9 +92,8 @@ const pressed = (
     {text}
   </Text>
 );
-/** One that leads to a page is a link: the web draws a button as a box, which no line breaks within. */
-const led = (text: string, key: string, run: () => void, style: object) =>
-  pressed(text, key, run, style, undefined, 'link');
+const led = (text: string, key: string, run: () => void, style: object, turns?: Value['turns']) =>
+  pressed(text, key, run, style, turns?.open, 'link', turns?.label);
 /** A value alone in a line of its own words (sentence.tsx), ruled as one of `sentence`'s being edited. */
 export const value = (text: string, key: string, run: () => void, open: boolean) =>
   pressed(text, key, run, open ? OPEN : RULED, open);
@@ -108,13 +108,14 @@ export const reply = (children: ReactNode) => (
     {children}
   </View>
 );
-/** `leads`: it is a thing with a page of its own, which its press opens where the sentence is only read. */
+/** `leads`: its press opens its own page where the sentence is only read; `turns`: more of the sentence, `label` to a screen reader. */
 export type Value = {
   text: string;
   key: string;
   open: boolean;
   press: () => void;
   leads?: () => void;
+  turns?: { label: string; open: boolean };
 };
 const STOP = /^[.,%”]+/; // stands on the line of the value before it
 const START = /“$/; // of the value after it
@@ -134,7 +135,7 @@ export const sentence = (pieces: (string | Value)[], editing: boolean) => (
       const stop = typeof after === 'string' && STOP.exec(after)?.[0];
       const value = editing
         ? pressed(p.text, `${i} ${p.key}`, p.press, p.open ? OPEN : RULED, p.open)
-        : led(p.text, `${i} ${p.key}`, p.leads!, LED);
+        : led(p.text, `${i} ${p.key}`, p.leads!, LED, p.turns);
       if (!start && !stop) return value;
       return (
         <Text key={i} style={JOINED}>

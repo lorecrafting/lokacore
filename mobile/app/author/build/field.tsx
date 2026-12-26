@@ -328,13 +328,13 @@ function say(h: Hooks, f: Field, note: string, choices?: Field['choices']) {
   Object.assign(f, { note, choices });
   h.redraw();
 }
-async function save(h: Hooks, f: Field) {
-  if (busy || field !== f || f.choices) return; // a blur from pressing Keep mine saves nothing
+async function save(h: Hooks, f: Field): Promise<boolean | void> {
+  if (busy || field !== f || f.choices) return; // a blur from pressing Keep mine saves nothing; true: it closed the field
   const at = f.at!;
   const draft = asSaved(f.key, at.file, f.draft, at.words);
   // ruling 9: an unwritten line left empty stays `~`
   const choice = unwritten(at.words) && !draft.trim() ? 'unchanged' : saving(draft, at.words);
-  if (choice === 'unchanged') return done(h, f);
+  if (choice === 'unchanged') return (done(h, f), true);
   if (choice === 'empty')
     return say(h, f, EMPTY, [
       ['Leave it unwritten', () => ((f.draft = '~'), (f.choices = undefined), void save(h, f))],
@@ -359,7 +359,7 @@ async function save(h: Hooks, f: Field) {
     h.wrote({ id: answer.id, key: f.key, words: page(at.words) ?? at.words, file });
   }
   if (field !== f) return; // closed (Esc, a sheet) while it saved
-  if (status === 200) return close(h); // the server sends the new words at once (kernel/ts/play/told.ts)
+  if (status === 200) return (close(h), true); // the server sends the new words at once (kernel/ts/play/told.ts)
   if (status !== 409) return failed(h, f, status, answer);
   conflict(h, f, await theirs(h, f));
 }
@@ -410,7 +410,7 @@ function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
       onBlur={() => (h.commit(), afterPress(() => save(h, f)))} // the Hold lasts while it has focus
       onKeyPress={(e) => {
         const k = e.nativeEvent as { key: string; shiftKey?: boolean };
-        if (k.key === 'Escape') ((f.choices = []), done(h, f)); // left, whatever Tab waits for
+        if (k.key === 'Escape') done(h, f);
         if (k.key === 'Tab' && !k.shiftKey && /^room\.[^.]+\.(title|name)$/.test(f.key))
           void onto(h, f, e);
         if (k.key === 'Enter' && k.shiftKey && !breaks) e.preventDefault(); // one line
@@ -434,9 +434,9 @@ async function onto(h: Hooks, f: Field, e: { preventDefault: () => void; target:
   const key = boxes.get(walkable(false).find((n) => (e.target as Node).compareDocumentPosition(n) & 4)!)?.key; // prettier-ignore
   if (!key?.endsWith('.description')) return;
   e.preventDefault();
-  await save(h, f);
+  const shut = await save(h, f);
   const on = document.activeElement; // the author may have gone on while it saved: what they type is not these words
-  if (!field && !f.choices && [null, document.body, e.target].includes(on)) void edit(h, key);
+  if (shut && !field && [null, document.body, e.target].includes(on)) void edit(h, key);
 }
 const KEEP = { onMouseDown: keep } as object; // keeps the focus: a blur would save before Cancel
 /** The presses under the field: a notice's choices, or a phone's Save and Cancel. */
