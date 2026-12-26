@@ -197,19 +197,21 @@ export async function adds(was: Files, starts: string[], depth = 1, only = /./):
   out.later = [...later];
   return out;
 }
+/** New `kind` on the contents, as a builder presses it. */
+async function makes(kind: string) {
+  const is = (n: any) => label(n).replace(/^\W+/, '').toLowerCase() === `new ${kind}`;
+  let button = (await pressed('contents')).find(is);
+  if (!button) await unfold('contents', ['＋ Add something']);
+  button ??= (await pressed('contents')).find(is);
+  await press(button);
+  const why = await compiles();
+  if (why) throw new Error(`New ${kind}: ${why}`);
+  await reload();
+}
 /** A blank world with one of each thing an Add can name in it, each made as a builder makes it. */
 export async function peopled() {
   await open(await blank());
-  for (const kind of ['person', 'item', 'pool', 'fact', 'room', 'area', 'topic']) {
-    const is = (n: any) => label(n).replace(/^\W+/, '').toLowerCase() === `new ${kind}`;
-    let button = (await pressed('contents')).find(is);
-    if (!button) await unfold('contents', ['＋ Add something']);
-    button ??= (await pressed('contents')).find(is);
-    await press(button);
-    const why = await compiles();
-    if (why) throw new Error(`New ${kind}: ${why}`);
-    await reload();
-  }
+  for (const kind of ['person', 'item', 'pool', 'fact', 'room', 'area', 'topic']) await makes(kind);
   return files();
 }
 
@@ -234,6 +236,19 @@ const kept = async (edit: (cart: any) => void) => {
   edit(cart);
   return was.set('cartridge.json', JSON.stringify(cart));
 };
+/** A blank world with an action, `edit` made to it and to cartridge.json. */
+const acting = async (edit: (action: any, cart: any) => void) => {
+  await open(await kept((c) => (c.requires.capabilities.schedule = 1)));
+  await makes('action');
+  const was = files();
+  const key = [...was.keys()].find((f) => f.startsWith('actions/'))!;
+  const [action, cart] = [key, 'cartridge.json'].map((f) => JSON.parse(was.get(f)!));
+  edit(action, cart);
+  was.delete(key); // its number goes by what this process made before
+  return was
+    .set('actions/hum.json', JSON.stringify(action))
+    .set('cartridge.json', JSON.stringify(cart));
+};
 const own = { start: 0, units_per_hour: 100, hours_per_day: 10, subdivisions_per_hour: 10 };
 const WORLDS = {
   blank,
@@ -244,6 +259,8 @@ const WORLDS = {
       c.calendar = own;
       Object.assign(c.requires.capabilities, { calendar: 1, schedule: 1 });
     }),
+  clocked: () => acting((_, c) => (c.time_policy = { profile: 'real_elapsed', rate: 50 })),
+  'action takes time': () => acting((a) => (a.duration = 60)),
   'nothing can be held': () => kept((c) => delete c.requires.capabilities.containment),
 };
 /** Breaks: an Add, a New or a Turn on that writes what the compiler refuses, so the world stops. `cannot` lists by name

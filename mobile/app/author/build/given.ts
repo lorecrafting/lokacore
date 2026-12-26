@@ -98,6 +98,22 @@ export function world(): Built {
     short.set(c, { npcs: keyed(c.npcs), items: keyed(c.items), quests: keyed(c.quests) });
   return short.get(c)!;
 }
+type Clock = {
+  manifest: { time_policy?: unknown };
+  lock: { capabilities?: object };
+  actions?: Record<string, { command?: string }>;
+  scripted_actions?: Record<string, { duration?: number }>;
+};
+const clock = () => given?.canon?.() as Clock | undefined;
+/** Whether an action takes time of its own or is the game's wait, which the compiler refuses beside a clock. */
+export const timed = (c = clock()) =>
+  Object.values(c?.scripted_actions ?? {}).some((a) => a.duration !== undefined) ||
+  Object.values(c?.actions ?? {}).some((a) => a.command === 'wait');
+/** What fights and a spawn change where the player can wait (kernel actions.ts): they start the world's clock (starters.ex). */
+export const waitGoes = (c = clock()) =>
+  c && !c.manifest.time_policy && Object.hasOwn(c.lock.capabilities ?? {}, 'schedule') && !timed(c)
+    ? 'Time then passes by itself, and the player can no longer wait.'
+    : undefined;
 /** The quests that have someone patrol. */
 export const patrols = () => Object.entries(world().quests ?? {}).filter(([, q]) => q.patrol);
 /** The pools person `npc` has: what a lesson may be paid in (skills.ex `funded?`). */

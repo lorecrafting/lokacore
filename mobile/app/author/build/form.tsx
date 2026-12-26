@@ -58,6 +58,7 @@ export const WORDS = {
   mechanics: 'Mechanics',
   turnOn: '. Turn on',
   first: 'needs another field first',
+  waits: 'not while time passes by itself',
   shop: 'needs an item this person holds and one resource that never recovers',
   link: 'needs a link to itself: put the words that name it in [brackets]',
   required: '(required)',

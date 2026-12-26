@@ -90,7 +90,7 @@ beforeEach(() => {
     currency: ref('resource', 'pennies'),
   });
   canon = {
-    npcs: { [HOB]: compiled },
+    ...{ manifest: {}, lock: {}, npcs: { [HOB]: compiled } }, // no clock, and no wait
     services: { [at('service', 'mend')]: service('Mending', 3) },
     populations: { [at('population', 'hobs')]: { home: ref('room', 'loft') } },
     replenish: { [at('replenish', 'shelf')]: { items: [ref('item', 'pie')] } },
@@ -244,6 +244,8 @@ test('a fight and an attitude are parts of their own, in plain words', async () 
   said = await page('Combat');
   assert.match(said, /needs fights in this game\. Turn on/);
   assert.ok(!labels().includes('＋ Add attack'));
+  canon = { ...canon, lock: { capabilities: { schedule: 1 } } }; // the player can wait: turning fights on ends that
+  assert.match(await page('Combat'), /this game\. .*the player can no longer wait\. Turn on/);
 });
 
 // Breaks: a case added after the room for when none holds, or one of an hour in an area's one file by the engine's words;

@@ -18,7 +18,7 @@ import { listed, opening, otherRows, ruleFor } from './homes.tsx';
 import { known } from './known.ts';
 import { turned } from './choices.tsx';
 import { making, talkingTo } from './conversation.tsx';
-import { addOne, begin, NEEDS_FIGHTS } from './mechanic.tsx';
+import { addOne, begin, needsFights } from './mechanic.tsx';
 import { ed, row, run } from './roomedit.tsx';
 import { act, greyed } from './sheet.tsx';
 import { addsKey, PERSON } from './itempage.tsx'; // a cycle: read at render time only
@@ -147,7 +147,7 @@ export function under(part: { id: string; fields: string[] }, file: string, ref:
   // with hit points there, an attack that no turning on would allow lacks the world's combat (allowed.ts NEEDS)
   const none = f?.at.mech?.blocked.some((b) => b.field === 'attack' && !b.on);
   return [
-    none ? greyed(WORDS.fight, NEEDS_FIGHTS, 'fights', () => begin('fights')) : null,
+    none ? greyed(WORDS.fight, needsFights(), 'fights', () => begin('fights')) : null,
     <View key="adds" style={row}>
       {part.fields.flatMap((k) => add(file, k))}
     </View>,

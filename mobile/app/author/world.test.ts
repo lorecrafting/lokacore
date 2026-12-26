@@ -1,4 +1,4 @@
-// size: allow 720, one mocked /story serves World settings, the root files and Turn on commerce's Add shop
+// size: allow 745, one mocked /story serves World settings, the root files and Turn on commerce's Add shop
 // The world's settings' modules and files, and the World card's block (author/build/worldtab.tsx and world.tsx, slices 6.1a-b): a resource's new
 // entry as newEntry makes it, a cartridge field picking a root file's key, and a capability's Turn
 // on, after which Add…'s Mechanics offers its field.
@@ -14,6 +14,9 @@ const { sheets } = await import('./build/sheet.tsx');
 Object.assign(globalThis, { localStorage: { getItem: () => null, setItem() {} } }); // Build's Undo chip
 const { hear } = await import('./build/Build.tsx'); // the app's registration of the def: and contents sheets
 const { WORDS } = await import('./build/form.tsx');
+const { adding } = await import('./build/contents.tsx');
+const { gate, load } = await import('./build/generic.tsx');
+const { give } = await import('./build/given.ts');
 const { WORDS: WORLD, matches, refs } = await import('./build/world.tsx');
 const { needs } = await import('./build/mechanic.tsx');
 const { refused, run } = await import('./build/roomedit.tsx');
@@ -708,4 +711,30 @@ test('every module a greyed row waits for is said in words', () => {
   const said = [...new Set(kinds.flatMap(lacks))].map((c) => [c, needs([c])]);
   assert.deepEqual([said.length > 20, said.filter(([, w]) => !/^needs [a-z][a-z ]* in this game$/.test(w!) || /undefined/.test(w!))], [true, []]); // prettier-ignore
   assert.equal(needs(['commerce']), 'needs shops in this game');
+});
+
+// Breaks (review of PR #980, S7 and S8): Fights or New spawn starting the clock with no word that the player's wait goes;
+// the game's own wait taken as an action's command beside a clock, which the compiler then refuses.
+test('a clock and the wait: said before Fights and New spawn, and refused beside each other', async () => {
+  const was = files.get('cartridge.json');
+  const canon = { manifest: {}, lock: { capabilities: { schedule: 1 } } };
+  give({ canon: () => canon, game: {}, here: () => 'r1' } as never);
+  const about = async (sheet: Promise<Awaited<ReturnType<typeof opened>>>, key: string) =>
+    words((await sheet).find(key));
+  trays.add('cartridge.json adds');
+  adding();
+  assert.match(await about(settings(), 'add combat'), /the player can no longer wait/);
+  assert.match(await about(opened('contents'), 'new populations'), /the player can no longer wait/);
+  const waits = () => gate('actions', {}, 'rest')([{ path: ['command'], value: 'wait' }]);
+  assert.equal(waits(), undefined);
+  const no = () => {};
+  const world = async (doc: unknown) => {
+    (files.set('cartridge.json', doc), story(api, no, no, no), await settle());
+    (load('facts.json'), await settle()); // the first read of a new /story reads cartridge.json again
+  };
+  await world({ ...was, time_policy: { profile: 'real_elapsed', rate: 50 } });
+  assert.equal(waits(), WORDS.waits);
+  assert.equal(gate('actions', {}, 'rest')([{ path: ['command'], value: 'look' }]), undefined);
+  await world(was);
+  give({ canon: () => undefined } as never);
 });
