@@ -1131,6 +1131,15 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 - **One press.** A press that leaves a box and lands on something else does both: the box saves and shuts once the press has come up, so nothing
   moves from under it, and what was pressed opens once the words are saved. Words refused keep their box, which says why, and the next press goes on. A press that opens a page or
   a list, or turns Build off, shuts the box as it does so: its words are sent first, and refused ones wait in Checks as not saved (loka-99hwt).
+- **What a press writes** (loka-mgcff.15). No press in Build writes what the compiler refuses.
+  - **Whole at once.** An Add that can stand writes everything it needs in one gesture, one Undo: its field, the modules it needs on (`turns.ts`), the pools, the words or the settings beside it.
+    Where the turn-on changes what the game plays by (fights), the press waits, dim, with `needs fights in this game. Turn on`.
+  - **It asks first.** An Add that needs something only the author can say is drawn on its page at once and held (`held.ts`): `Not in the game yet. It still needs: <names>.` stands over its
+    fields, nothing is written, and the pick or word that completes it writes it whole. One removed, or left by a reload, was never in the game. One that waits for something another part of the game must have first is
+    dim and says it: `needs a person with Attack first`.
+  - **A thing is picked by name** (`refs.ts`, `fits.ts`). Each field that names a thing offers only those the compiler takes there, with `New <kind>` where one can be made there. A name of none is refused in its place.
+  - **A number or an hour** says under its box why it does not take what was typed, before anything is sent: `Type a whole number.`, `It is 1 or more.`, `Type a whole hour, such as 20:00.` (`20` and `20:00` are the same hour).
+  - The tests `mobile/app/author/adds_*.test.ts` press every Add, `New …` and `Turn on` of every kind of page and compile what each wrote; what they cannot apply is listed there by name, with why.
 - **The end of these pages.** `＋ Add to it` lists what the file does not have, what needs a module turned on last; what is added opens where the page says it. `Everything else` holds only what no
   line says, then the file and Delete. A Checks refusal opens the line it is at.
   A field opened on a page of sentences shows its name and its box, never the schema's paragraph about it, which only the plain form draws.
@@ -1278,7 +1287,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   refusal line; its description as the player reads it, whose pencil opens its file's `Name` and `Description` (open while one is unwritten; no pencil for a
   room an area's one file holds; loka-vssri); its ways out, as the cross; who and what starts there, each name a way to its page; what happens here; then
   `＋ Add to it` (`Person`, `Item`, `Add rule`, `Add action`, made there) and `Everything else`, as every page ends; the room the player is in has the latter as `About this room`. It holds: `Area: <area>`, opening the area's page; an `Area` field holding the room's area and
-  `Move to area` (empty: the root); the fields used rarely (its other descriptions, darkness, sound, tags and the
+  `Move to area`, a pick by name (`No area` is the root); the fields used rarely (its other descriptions, darkness, sound, tags and the
   like); `Fields`, its `def:` sheet; and the foot, `Referred to by` and `Delete <name>`.
   In Build the room page itself has the last two parts behind its one line (The quiet page). Another room's own page opens from the Map's `Edit`, a list, a search or a link.
 - **What happens here** (`homes.tsx`). Every rule, action, spawns,
@@ -1590,7 +1599,8 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
     room, speaker or area beside them, else their place among the alike (`(1 of 2)`); a conversation is its first words, a rule its *When*. A press opens the thing's own page,
     else its `def:<file>` sheet; a conversation, its line on its speaker's page. To play from a room is on the Map, on its page and among Search's commands, not here.
   - **New.** Under `＋ Add something` stands `New <kind>` for every kind that can be made. It makes the kind's
-    starter under a free key; a kind whose key is the author's (text, behaviours) has a field for it before its New, which says what to type first while that is empty.
+    starter under a free key, and turns on the modules it needs; a kind whose key is the author's (text, behaviours) has a field for it before its New, which says what to type first while that is empty.
+    What is made while the world does not compile is listed and has its page like any other (`newborn.ts`).
     A person, item or quest opens its own page, a fact its line on Facts, any other the sheet of the file it wrote (its own, else the one it changed).
   - **Search.** Rows are ranked by [`palette.ts`](../../kernel/ts/play/palette.ts): what is called just that, by name or key, then a name or key that starts with it, one that
     holds it, then a row whose detail does (what it is and where). Things come before the story's beats, then the words the player reads (GET `/find`, asked once per
@@ -1626,6 +1636,7 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
 - **World settings** (`settings.tsx`, `settingssaid.ts`, `worldcaptions.ts`; loka-mgcff.10). `cartridge.json`'s page: six sections, `Beginning`, `Time`, `Weather and seasons`,
   `Carrying`, `Fights` and `Death`, each a heading with one pencil over sentences of its values (`The player can carry 40 kg.`);
   `Their attributes change how much.` stands where the attributes change that number and only there (carrying, the chance to hit, the damage).
+  `Fights` or `Death`, added here, sets up all the engine asks for it, as `Turn on` beside `Fights` on a person's page does: the settings, their lines unwritten, two corpses and the pools. What the world has of them is kept.
   A value the file does not write is not said, but the one swing a round the engine then gives, which is no press. The pencil opens the section's fields under it. At the foot `＋ Add to it` lists the fields not written yet, and
   `Everything else` has every field by part, the current part marked: `The game` (its name, where it starts, chapters, what it needs, and any field no other part has),
   `Time and weather`, `Stats` (with links to `Pools` and `Attributes`), `Combat and death`, `Levels`, `Movement`; then the world's other files, its modules, `Balance` and `Worlds`.
@@ -1884,7 +1895,7 @@ sheet read it, so a file changed since is refused, never overwritten.
 - **Paragraphs.** A description's, a speech's and a longer text's box, and any whose words hold a break, keeps them, as a conversation's words do.
 - **Typed fields** (a string, a number, a text's words, a definition's key) show the present
   value on a ruled line and write when they lose focus, only when changed; a number field that
-  does not read as a number writes nothing. One holding `~` opens empty with the hint
+  does not read as a number writes nothing and says why (*What a press writes*). One holding `~` opens empty with the hint
   `Unwritten: <field>`, never `~` (ruling 9); typing replaces it, and leaving it empty keeps `~`. Each fits the sheet's width, however deep its block; a name's box grows with its words. A write that goes through shows `Saved` after its block's name for 2 s, across the reload it
   causes; a refused one does not (audit F4.5). Focusing a number field selects its whole value,
   so typing replaces it, unless it holds a draft brought back by a reload (audit F4.6).
