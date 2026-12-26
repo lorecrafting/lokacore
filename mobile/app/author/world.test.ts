@@ -1,4 +1,4 @@
-// size: allow 670, one mocked /story serves World settings, the root files and Turn on commerce's Add shop
+// size: allow 680, one mocked /story serves World settings, the root files and Turn on commerce's Add shop
 // The world's settings' modules and files, and the World card's block (author/build/worldtab.tsx and world.tsx, slices 6.1a-b): a resource's new
 // entry as newEntry makes it, a cartridge field picking a root file's key, and a capability's Turn
 // on, after which Add…'s Mechanics offers its field.
@@ -143,18 +143,22 @@ async function added(s: Awaited<ReturnType<typeof opened>>, fold: string, k: str
   return [typed.key, key().key]; // the Key box before Add and after
 }
 
-// break: an unread resources.json counts as one with no keys, so a real key is refused (code review)
-test('with resources.json unread, a cartridge resource field takes gold as free text', async () => {
+// break: a world with no resources.json draws a bare key box, which saves a pool nothing has
+test('with no resources.json, a cartridge resource field refuses gold and offers New pool', async () => {
   const [kept, cart] = [files.get('resources.json'), structuredClone(files.get('cartridge.json'))];
   files.delete('resources.json'); // before any test reads it
   const s = await cartridge();
   sent();
-  const input = s.shown().find((x) => x.props?.defaultValue === 'mv' && x.props.onBlur);
+  const input = s.shown().find((x) => x.props?.value === 'mv' && x.props.onBlur);
   input.props.onChangeText('gold');
   input.props.onBlur();
   await settle();
-  assert.deepEqual(sent(), [['world.movement.cost.resource', 'gold']]);
-  files.set('resources.json', kept).set('cartridge.json', cart); // the /story test 3 sends rereads both
+  assert.deepEqual(sent(), []);
+  assert.ok(s.shown().some((x) => x.props?.onPress && words(x) === 'New pool'));
+  files.set('resources.json', kept).set('cartridge.json', cart);
+  input.props.onChangeText('mv');
+  input.props.onBlur();
+  known.files = { ...known.files }; // as a new /story does: both are read again
 });
 
 // break: a resource's new entry is the schema's least value, not the World card's (newEntry), or an
@@ -317,9 +321,9 @@ test('a cartridge resource field picks hp, ma, mv and resources.json keys', asyn
   const picks = nodes(at(['world', 'movement', 'cost', 'resource'])?.props.children).filter(
     (x) => x.props?.onPress,
   );
-  assert.deepEqual(picks.map(words), ['hp', 'ma', 'mv', 'gold', 'focus']); // the pools, then resources.json
+  assert.deepEqual(picks.map(words), ['focus', 'gold', 'hp', 'ma', 'mv', 'New pool']); // by name
   sent();
-  const input = s.shown().find((x) => x.props?.defaultValue === 'mv' && x.props.onBlur);
+  const input = s.shown().find((x) => x.props?.value === 'mv' && x.props.onBlur);
   input.props.onChangeText('nope');
   input.props.onBlur();
   await settle();
@@ -328,6 +332,8 @@ test('a cartridge resource field picks hp, ma, mv and resources.json keys', asyn
     s.shown().some((x) => words(x) === 'no resource nope'),
     'the refusal shown',
   );
+  input.props.onChangeText('mv'); // the next test finds no typed word held
+  input.props.onBlur();
 });
 
 // break: a world file's sheet writes the wrong path or value (a number as text, opens_when not the least Policy)

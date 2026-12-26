@@ -41,6 +41,16 @@ const LIMITS: Record<string, [(v: any, n: any) => boolean, string?]> = {
   uniqueItems: [(v, n) => n && Array.isArray(v) && new Set(v.map((x) => JSON.stringify(x))).size < v.length], // prettier-ignore
 };
 
+/** The maps the compiler wants an entry in and the schema does not say so (lib/loka/content ancestries.ex, derived.ex). */
+const SOME = ['ancestries', 'per_slot'];
+/** Of a table of bands, the starts the compiler refuses (resources.ex `ordered?`): one said twice, and none at 0. */
+const unordered = (v: unknown, path: Step[]): Lack[] => {
+  const cuts = (Array.isArray(v) ? v : []).map((b) => (b as Obj)?.at_percent);
+  const twice = cuts.findIndex((c, i) => cuts.indexOf(c) < i);
+  const off = twice >= 0 ? twice : cuts.length && !cuts.includes(0) ? cuts.length - 1 : -1;
+  return off < 0 ? [] : [{ path: [...path, off, 'at_percent'], need: 'order' }];
+};
+
 /** Everything `v` lacks to be what `node` describes; none when it is whole. */
 export function lacks(
   node: Obj | boolean | undefined,
@@ -60,7 +70,9 @@ export function lacks(
   if (n.not && !at(n.not).length) out.push({ path, need: 'not' });
   if (n.if) out.push(...at(at(n.if).length ? n.else : n.then));
   if (Array.isArray(v) && n.items) v.forEach((x, i) => out.push(...at(n.items, x, [...path, i])));
+  if (path.at(-1) === 'bands') out.push(...unordered(v, path));
   if (!map(v)) return out;
+  if (SOME.includes(String(path.at(-1))) && !Object.keys(v).length) out.push({ path, need: 'few' });
   const wants = [n.required ?? [], ...Object.entries(n.dependentRequired ?? {}).filter(([k]) => Object.hasOwn(v, k)).map(([, w]) => w)].flat() as string[]; // prettier-ignore
   for (const k of wants)
     if (!Object.hasOwn(v, k)) out.push({ path: [...path, k], need: 'missing' });

@@ -1,4 +1,4 @@
-// size: allow 330, the generic sheet: one file read, its form's state and its page
+// size: allow 345, the generic sheet: one file read, its form's state and its page
 // The generic sheet (design §6.4, slice 2.3): any source file's fields, drawn from its kind's schema
 // by form.tsx (`def:<file>`). The file and its `/schema/<dir>` are read from the
 // watcher; the server validates each write.
@@ -34,6 +34,7 @@ import { calendar } from './play.tsx';
 import { overlaid, whole } from './held.ts';
 import { turns } from './turns.ts';
 import { refusePlan } from '../../../../kernel/ts/play/spawns.ts';
+import { laidOut } from './palette.tsx'; // a cycle: read at render time only
 import { schedule } from './schedule.tsx';
 import { titled } from './things.ts';
 import { spawnBlocks } from './spawn.tsx'; // a cycle: read at render time only
@@ -47,6 +48,8 @@ type Got = { doc: unknown; disk?: unknown; was: string; kind: string; defs: Defs
 const got = new Map<string, Got>(); // each file with its schema, as last read
 const fresh = new Set<string>(); // the files read under the latest /story
 export const missed = new Set<string>(); // the files a read failed for; one read since is in `got`
+/** A root file's doc as last read; one that does not exist has nothing in it, so its fields still pick. */
+export const rootDoc = (f: string) => load(f)?.doc ?? (missed.has(f) ? {} : undefined);
 let of: unknown; // that /story: a new one reads each file again, showing the old until then
 type Cart = Parameters<typeof turnOn>[2] & { calendar?: { hours_per_day?: number } }; // mutate-skip: a type, erased at run time
 let cart: { doc: Cart; was: string } | undefined; // cartridge.json as last read: its capabilities gate Add…'s Mechanics
@@ -80,7 +83,7 @@ function cartridge() {
 }
 
 /** Add…'s Mechanics for `doc`, once cartridge.json is read: each refused field's turn-on write. */
-function mechanics(kind: string, doc: Record<string, unknown>, defs: Defs): Mechanics | undefined {
+function mechanics(kind: string, doc: Obj, defs: Defs, used: boolean): Mechanics | undefined {
   if (!cart || Array.isArray(doc)) return undefined;
   const c = cart;
   const menu = addable(kind, REGISTRY, doc, []).filter((f) => f !== 'abstract'); // a Fields pick (audit F4.7)
@@ -96,9 +99,12 @@ function mechanics(kind: string, doc: Record<string, unknown>, defs: Defs): Mech
     fields,
     allowed,
     // a new action (neither `command` nor `outcomes` yet) may still become either: Add… keeps both
-    hide: ['command', 'outcomes'].some((f) => Object.hasOwn(doc, f))
-      ? menu.filter((f) => !own.includes(f))
-      : [],
+    hide: [
+      ...(['command', 'outcomes'].some((f) => Object.hasOwn(doc, f)) ? menu : []).filter(
+        (f) => !own.includes(f),
+      ),
+      ...(used ? ['abstract'] : []), // a pattern is in no world: what names or places this would name nothing
+    ],
     blocked: blocked.map((b) => ({
       ...b,
       on: on(b.field) && ['cartridge.json', c.was, on(b.field)!],
@@ -117,7 +123,7 @@ function claims(kind: string, doc: Record<string, unknown>) {
     'choices.tsx': choices(doc, caps()),
     'scene.tsx': scenic(doc),
     'rules.tsx': block, // the form's unions are the Rules block already (form.tsx `field`)
-    'world.tsx': world((f) => load(f)?.doc),
+    'world.tsx': world(rootDoc),
   };
   // a spawn its own file writes whole: its people and rooms are picked together (spawn.tsx)
   const own = kind === 'populations' && doc.extends === undefined && doc.abstract !== true;
@@ -270,7 +276,12 @@ export function atOf(file: string, g: Got) {
       : undefined;
   const seed = (f: string) =>
     Array.isArray(doc) ? undefined : added(doc, f, g.defs, ...npcSeed(file, doc, def, paid))?.[f];
-  const mech = mechanics(g.kind, doc, g.defs);
+  const mech = mechanics(
+    g.kind,
+    doc,
+    g.defs,
+    !!referrers(file) || (g.kind === 'rooms' && laidOut()),
+  );
   const claim = claims(g.kind, doc);
   const at: At = {
     file,
@@ -288,10 +299,10 @@ export function atOf(file: string, g: Got) {
     kind: g.kind,
     words: textWords,
     ...runs(g.kind, doc),
-    long: refs((f) => load(f)?.doc), // each definition reference a pick (loka-hcnlh.128)
+    long: refs(rootDoc), // each definition reference a pick (loka-hcnlh.128)
   };
   // a transport's rooms, person and money are named by fields `refs` does not know
-  return g.kind === 'transports' ? naming((f) => load(f)?.doc)(at) : at;
+  return g.kind === 'transports' ? naming(rootDoc)(at) : at;
 }
 
 function body(file: string) {
@@ -309,7 +320,7 @@ function body(file: string) {
   const plain = { ...at, notes: true } as const;
   const rules = afterFields(plain, doc, refOf(file, known.files));
   if (g.kind === 'cartridge')
-    return [refusal(), ...[settings(at, g.root, doc, (f) => load(f)?.doc, drop)].flat()];
+    return [refusal(), ...[settings(at, g.root, doc, rootDoc, drop)].flat()];
   return [refusal(), field(plain, [], rootOf(g), g.doc), rules, drop];
 }
 

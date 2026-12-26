@@ -1,6 +1,7 @@
 // The writes one gesture in Build makes (docs/system/book-ui.md "Author mode"): the field's own, and with it the
 // modules cartridge.json must turn on for the compiler to take it, and the words of a file that holds no {prose}.
 import { declares, declaring, turnOn } from '../../../../kernel/ts/play/allowed.ts';
+import { change } from '../../../../kernel/ts/play/edit_model.ts';
 import type { At, Obj, Ops, Step, Write } from './formwrite.ts';
 
 export type Source = { doc: unknown; was: string | null };
@@ -55,12 +56,33 @@ function keyed(v: unknown, path: Step[], text: Obj, said: Ops): unknown {
   return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, keyed(x, [...path, k], text, said)])); // prettier-ignore
 }
 
+/** The tables of bands `o` touches, each from its highest start down as the compiler reads them, with the words of a new
+ * row's level put in `text` (resources.ex `table`: `band.<key>`). */
+function banded(doc: unknown, o: Ops, text: Obj, said: Ops): Ops {
+  const tables = new Map<string, Step[]>();
+  const find = (v: unknown, path: Step[]): void => {
+    if (path.includes('bands')) return void tables.set(path.slice(0, path.indexOf('bands') + 1).join('.'), path.slice(0, path.indexOf('bands') + 1)); // prettier-ignore
+    if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) find(x, [...path, k]);
+  };
+  for (const x of o) if (!('delete' in x)) find(x.value, x.path as Step[]);
+  if (!tables.size) return [];
+  const after = structuredClone(doc);
+  change(after, o);
+  return [...tables.values()].map((path) => {
+    const rows = path.reduce<any>((d, s) => d[s], after) as { at_percent: number; key: string }[];
+    for (const { key } of rows)
+      if (!Object.hasOwn(text, `band.${key}`)) said.push({ path: [`band.${key}`], value: '~' });
+    return { path, value: rows.toSorted((a, z) => z.at_percent - a.at_percent) };
+  });
+}
+
 /** Every write of `o` to `at`'s file, whose document is `doc`: one a file, cartridge.json's first. */
 export function turns(at: At, doc: unknown, o: Ops, cart: Cart | undefined, text: Source): Write[] {
   const kind = at.kind!;
   const said: Ops = [];
   const root = !at.file.includes('/') && at.file !== 'text.json';
-  const own: Ops = root ? o.map((x) => ('delete' in x ? x : { ...x, value: keyed(x.value, x.path as Step[], text.doc as Obj, said) })) : o; // prettier-ignore
+  const own: Ops = root ? o.map((x) => ('delete' in x ? x : { ...x, value: keyed(x.value, x.path as Step[], text.doc as Obj, said) })) : [...o]; // prettier-ignore
+  if (root) own.push(...banded(doc, own, text.doc as Obj, said));
   const on: Ops = [];
   if (cart) {
     const sets = own.filter((x) => !('delete' in x));

@@ -54,8 +54,11 @@ export function pick(i: Item) {
   if (i.kind === 'words' && i.key) aimAt('text.json', [i.key]); // no thing's: its line among the texts
   return visit(i.id, i.ref);
 }
-/** Undo is offered only while there is a write to undo. */
-export const commandListed = (i: Item) => i.id !== 'undo' || hooks.state().undoable;
+/** Whether the world has its map's layout: it has one, which holds every room. */
+export const laidOut = () => known.rooms.some((r) => r.at);
+/** Undo is offered only while there is a write to undo, New map layout while there is none. */
+export const commandListed = (i: Item) =>
+  i.id === 'undo' ? hooks.state().undoable : i.id !== 'new-layout' || !laidOut();
 
 const mod = (e: KeyboardEvent) => (e.metaKey || e.ctrlKey) && !e.altKey;
 /** Whether the Builder took key `e`: off Build, or with nothing to do, the Book gets it. */

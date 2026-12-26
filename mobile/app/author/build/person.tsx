@@ -99,7 +99,7 @@ export function personKind({ key, file, d, parts, services, spawned }: Own, open
       {!parts.some((p) => p.id === 'Shop') &&
         act(WORDS.shop, () => shop(key), undefined, `shop ${key}`)}
       {partAdds(file, opens)}
-      {ruleFor('npc', key, areaOf(file))}
+      {ruleFor('npc', key, areaOf(file), d.room as string | undefined)}
     </View>
   );
   return { as: PERSON, say: (named: Named) => personSaid(d, named, kept), adds };

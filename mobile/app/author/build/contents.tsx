@@ -12,7 +12,7 @@ import { heading } from './homes.tsx';
 import { known } from './known.ts';
 import { nameList } from './namelist.tsx';
 import { note } from './note.tsx';
-import { commandListed, pick } from './palette.tsx';
+import { commandListed, laidOut, pick } from './palette.tsx';
 import * as quiet from './quiet.tsx';
 import { recentRows } from './recent.tsx';
 import { inRow, io, refusal, row, run, tell } from './roomedit.tsx';
@@ -164,7 +164,9 @@ function foot() {
     </View>,
     opened.has(ADD) && (
       <View key="new" style={row}>
-        {KINDS.filter((k) => makes(k) && k.dir !== 'outline').flatMap(maker)}
+        {KINDS.filter(
+          (k) => makes(k) && k.dir !== 'outline' && !(k.dir === 'layout' && laidOut()),
+        ).flatMap(maker)}
       </View>
     ),
     ...(opened.has(RECENT) ? recentRows() : []),

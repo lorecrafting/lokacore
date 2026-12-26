@@ -43,7 +43,7 @@ export const WORDS = {
   more: (n: number) => `Type a name to find ${n} more.`,
   make: (one: string) => `New ${one}`,
 };
-const NODES = ['room', 'item', 'npc', 'transport']; // the kinds a compile's nodes hold (a long-list field)
+const NODES = ['room', 'item', 'npc', 'transport']; // the kinds a compile's nodes hold (a long-list field, as a resource or an attribute is)
 const SHORT = 6; // a long-list field with this many keys or fewer offers them all; also the matches' cap
 
 /** The World card's block (`read` a root file's doc): a resource or attribute's new entry is
@@ -75,8 +75,9 @@ export const naming =
     };
     const long = (a: At, p: Step[], v: unknown, s: Shape) => {
       const got = pickable(p, nodes, named, v);
-      if (got && NODES.includes(got.kind)) return ref(read, a, p, (v as string) ?? '', got);
-      return pick(p, v) ? undefined : refs(read)(a, p, v, s);
+      return got && (NODES.includes(got.kind) || Object.hasOwn(named, got.kind))
+        ? ref(read, a, p, (v as string) ?? '', got)
+        : refs(read)(a, p, v, s);
     };
     const gate = (o: Ops) =>
       o
