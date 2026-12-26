@@ -45,6 +45,10 @@ test("a definition in an area's file gets what one in its own file gets", () => 
   assert.equal(status['statuses.it.resource'], 'gone');
   const rule = area('reactions', { zone: 'z', on: {} }, ['on'], { event: 'time_passed' });
   assert.equal(rule['reactions.it.zone'], 'gone');
+  const doc = { reactions: { it: { zone: 'z', on: {} } } };
+  const op = { path: ['reactions', 'it', 'on'], value: { event: 'time_passed' } };
+  const { own } = wrote('behaviours/x.json', 'behaviours', doc, [op]);
+  assert.equal(own['reactions.it.zone'], 'gone', "a behaviour's rule too");
 });
 
 // Breaks: an answer hidden until the next talk that comes to give something left with both `sitting` and `once`, which

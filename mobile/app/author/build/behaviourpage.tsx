@@ -2,9 +2,8 @@
 // what whoever takes it must say, and who has it, each a way there.
 import { Fragment, type ReactNode } from 'react';
 import { madeFrom } from './find.tsx';
-import { runs, type Obj, type Ops } from './formwrite.ts';
-import { load } from './generic.tsx'; // a cycle: read at render time only
-import { whole } from './held.ts';
+import { runs, type Obj } from './formwrite.ts';
+import { atOf, load } from './generic.tsx'; // a cycle: read at render time only
 import { pathOf } from './abilitypage.tsx';
 import { heading, listed } from './homes.tsx'; // a cycle: read at render time only
 import type { Piece } from './itemsaid.ts';
@@ -22,6 +21,7 @@ import {
 import { HEADED } from './order.ts';
 import { FEW, row } from './patterns.tsx';
 import * as quiet from './quiet.tsx';
+import { roomy } from './turns.ts';
 import { holdsThen, oftenSaid, ruleTitle, WORDS as RULE } from './rulepage.tsx';
 
 const WORDS = {
@@ -64,16 +64,27 @@ function drawnRule(m: Made, key: string, others: boolean) {
 /** `list` in words: `a, b and c`. */
 const each = (list: string[]) => list.join(', ').replace(/, ([^,]*)$/, ' and $1').replaceAll('_', ' '); // prettier-ignore
 
+/** The rules whose event is told of no room, none of which can be one for every room of a zone: as `RULES`, with no `zone`. */
+function roomless({ at, doc }: Made['f']) {
+  const { zone: _, ...properties } = (at.defs as Record<string, Obj>)['source.ReactionRule']!.properties as Obj; // prettier-ignore
+  const its = Object.entries(Object(doc.reactions) as Record<string, any>).filter(
+    ([, r]) => r?.on?.event && r.zone === undefined && !roomy(r.on.event, at.defs),
+  );
+  return Object.fromEntries(
+    its.map(([key]) => [key, { ...at.defs['source.ReactionRule'], properties }]),
+  );
+}
+
 const plain = (words: string) =>
   quiet.line(words, false, undefined, quiet.sentence([words], false));
 
 export function behaviourPage(made: Made, drop: ReactNode): ReactNode {
   const { f } = made;
-  const reactions = { ...f.props.reactions, additionalProperties: RULES };
+  const reactions = { ...f.props.reactions, properties: roomless(f), additionalProperties: RULES };
   const props = { ...f.props, reactions };
   const root = { type: 'object', properties: props, required: f.need };
   const g = load(made.file)!; // read already: it is what `made` is of
-  const at = { ...f.at, whole: (o: Ops) => whole(made.file, g.disk ?? g.doc, root, f.at.defs, o) };
+  const at = { ...f.at, sends: atOf(made.file, { ...g, root }).sends }; // a rule it lacks something of is held too
   const m = { ...made, whole: filled(f.doc), f: { ...f, at, props } };
   const keys = Object.keys(Object(f.doc.reactions));
   const params = (f.doc.params ?? []) as string[];

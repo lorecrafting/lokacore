@@ -430,12 +430,24 @@ test('what a rule of a behaviour may have is in reach', async () => {
     p.says(),
     /It happens only once\. It does not happen again for 1 minute of game time.*It is quiet: it tells the player nothing\./,
   );
-  const bare = await page('behaviours', { reactions: { take: TAKE } });
+  const enter = { ...TAKE, on: { event: 'entity_entered_room' } };
+  const bare = await page('behaviours', { reactions: { enter } });
   await rules(bare);
-  await bare.press('take');
+  await bare.press('enter');
   await bare.press('Add…');
-  for (const add of ['Once', 'Not again for', 'After', 'Quiet', 'Every room of zone', 'Only if'])
+  for (const add of ['Once', 'Not again for', 'After', 'Quiet', ZONED, 'Only if'])
     assert.ok(bare.labels().includes(add), `${add}: ${bare.labels()}`);
+});
+const ZONED = 'Every room of zone';
+
+// Breaks: a rule whose event is told of no room offered as one for every room of a zone, which the compiler refuses.
+test("a behaviour's rule is one for a zone only where its event has a room", async () => {
+  const p = await page('behaviours', { reactions: { take: TAKE } });
+  await rules(p);
+  await p.press('take');
+  await p.press('Add…');
+  assert.ok(p.labels().includes('Once'), `${p.labels()}`);
+  assert.ok(!p.labels().includes(ZONED), `${p.labels()}`);
 });
 /** Opens the card of how many rules `p` has. */
 async function rules(p: Page) {

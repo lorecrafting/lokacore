@@ -129,7 +129,7 @@ function zoned(doc: Obj, o: Ops, defs: Defs): Ops {
 
 /** `o` on definition `doc` of a `kind`, with what else its file must then say. */
 const beside = (kind: string, doc: Obj | undefined, o: Ops, defs: Defs): Ops =>
-  kind === 'statuses' ? pooled(doc, o) : kind === 'reactions' ? zoned(doc ?? {}, o, defs) : kind === 'dialogues' ? cast(doc, o) : o; // prettier-ignore
+  kind === 'statuses' ? pooled(doc, o) : kind === 'reactions' ? zoned(doc ?? {}, o, defs) : kind === 'behaviours' ? bundled(doc ?? {}, o, defs) : kind === 'dialogues' ? cast(doc, o) : o; // prettier-ignore
 /** The same for an area's file, each of whose definitions stands under its kind and key. */
 function bundled(doc: Obj, o: Ops, defs: Defs): Ops {
   const own = Map.groupBy(o, (x) => (x.path.length > 2 ? x.path.slice(0, 2).join('/') : ''));
