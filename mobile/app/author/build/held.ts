@@ -49,6 +49,21 @@ function rooted(doc: unknown, op: Ops[number]): Ops[number] {
   return { path: path.slice(0, gone + 1), value: inside };
 }
 
+/** A riddle's letters hold each its answer takes, in the order of the alphabet: that spells nothing (dialogues.ex `letters`). */
+function lettered(doc: unknown, o: Ops): Ops {
+  const its = o.find((x) => x.path.includes('riddle') && !('delete' in x))?.path as Step[];
+  const at = its?.slice(0, its.indexOf('riddle') + 1);
+  const riddle = at?.reduce<any>((d, s) => d?.[s], applied(doc, o));
+  if (typeof riddle?.answer !== 'string') return o;
+  const spare: string[] = [...(riddle.bank ?? [])];
+  const missing = [...riddle.answer.toUpperCase()].filter((c) => {
+    const i = spare.indexOf(c);
+    return i < 0 || !spare.splice(i, 1);
+  });
+  const value = [...(riddle.bank ?? []), ...missing].sort();
+  return missing.length ? [...o, { path: [...at, 'bank'], value }] : o;
+}
+
 /** What to send of `o`, written to a file whose document on the disk is `doc`: it and what is held with it, once
  * they are whole. Undefined when nothing is to be sent: `o` is held, or took back what was. */
 export function whole(
@@ -72,12 +87,12 @@ export function whole(
     return after === undefined ? [] : lacks(root, after, defs).filter((l) => !were.has(name(l))); // the server says
   };
   for (const some of [all, near]) {
-    const ops = [...some.flatMap((h) => h.ops), ...o];
+    const ops = lettered(doc, [...some.flatMap((h) => h.ops), ...o]);
     if (short(ops).length) continue;
     letGo(some);
     return ops;
   }
-  const ops = [...near.flatMap((h) => h.ops), ...o];
+  const ops = lettered(doc, [...near.flatMap((h) => h.ops), ...o]);
   letGo(near);
   holding.push({ file, at: near[0]?.at ?? path, ops, lacks: short(ops) });
   return undefined;

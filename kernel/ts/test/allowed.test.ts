@@ -175,8 +175,12 @@ test('every SEEDS value validates alone against its field', () => {
     const ok = ajv.compile({ $defs: defs, ...node });
     return ok(value) ? [] : [key];
   });
-  // these two wait, unwritten, for the thing the author picks: what refills a light, the status a food gives
-  assert.deepEqual(refused, ['source.ItemDefinition.fuel', 'source.ItemDefinition.edible']);
+  // these wait, unwritten, for what the author gives: what refills a light, a riddle's answer, the status a food gives
+  assert.deepEqual(refused, [
+    'source.ItemDefinition.fuel',
+    'source.DialogueDefinition.riddle',
+    'source.ItemDefinition.edible',
+  ]);
 });
 
 // Break: a swap quest offered a field the compiler refuses beside it (exchanges.ex valid_quest?), or the other way round.

@@ -6,7 +6,7 @@ type Obj = Record<string, unknown>;
 /**
  * The least value of a newly added field the schema allows, nothing invented: each text key `~`
  * (cartridge.md "Inline prose"), each `const`, `true`, each `minimum`, `minItems` copies; a
- * string, enum or key leaves the whole field undefined: the card only reveals it for the author.
+ * string, lone enum or key leaves the whole field undefined: the card only reveals it for the author.
  */
 export function minimal(node: Obj, defs: Record<string, Obj>, seen: string[] = []): unknown {
   const ref = node.$ref as string | undefined;
@@ -26,7 +26,9 @@ export function minimal(node: Obj, defs: Record<string, Obj>, seen: string[] = [
   if (node.type === 'integer' || node.type === 'number') return node.minimum;
   if (node.type === 'array') {
     const n = (node.minItems as number) ?? 0;
-    const item = n ? minimal(node.items as Obj, defs, seen) : undefined;
+    // a list that needs one of a few words starts with the first (where a spell finds its target)
+    const words = (node.items as { enum?: unknown[] })?.enum;
+    const item = n ? (minimal(node.items as Obj, defs, seen) ?? words?.[0]) : undefined;
     return n && item === undefined ? undefined : Array.from({ length: n }, () => item);
   }
   if (node.type !== 'object' || node.allOf) return undefined; // allOf: a required set the author picks (a craft's consume or yield)
@@ -36,7 +38,7 @@ export function minimal(node: Obj, defs: Record<string, Obj>, seen: string[] = [
 }
 
 // an object's required fields that have a least value, the rest the author's refusals (not a default:
-// riddle, scavenge, exchange would write values the compiler refuses: editor_crud.test.ts)
+// scavenge, exchange would write values the compiler refuses: editor_crud.test.ts)
 function partly(node: Obj, defs: Record<string, Obj>): Obj {
   const ref = node.$ref as string;
   const obj = defs[ref.slice(ref.lastIndexOf('/') + 1)];
@@ -82,17 +84,18 @@ export const SEEDS: Record<string, Seed> = {
   // a reference starts as what others of its kind name (`usual`), else the first the file may
   'source.ItemDefinition.weapon': (_, __, ___, ____, _____, ______, first, fists) =>
     first('skill', 'weapon') && { skill: first('skill', 'weapon'), attack: better(fists) },
-  'source.ItemDefinition.bandage': (_, __, ___, ____, _____, ______, first) =>
-    first('bleed') &&
-    first('skill', 'bandage') && {
-      ...{ effect: first('bleed', 'bandage'), skill: first('skill', 'bandage') },
-      ...{ action: 'bandage', narration: t() }, // bleed.ex valid_item?
-    },
+  'source.ItemDefinition.bandage': (_, __, ___, ____, _____, ______, first) => ({
+    ...{ effect: first('bleed', 'bandage'), skill: first('skill', 'bandage') }, // where the world has them
+    ...{ action: 'bandage', narration: t() }, // bleed.ex valid_item?
+  }),
   // an hour of light at a unit a second; the item that refills it is the author's pick (Build holds it until then)
   'source.ItemDefinition.fuel': () => ({
     ...{ kind: 'source', capacity: 3600, initial: 3600, rate: 1, unit: 'fuel' },
     ...{ ignited: t(), doused: t(), refueled: t() },
   }),
+  // the answer's word is all it asks: Build fills the letters with it
+  'source.DialogueDefinition.riddle': ({ choices }) =>
+    choices && { choice_id: Object.keys(choices as Obj)[0], wrong: t() },
   // it gives a status, which the author picks (Build holds it until then)
   'source.ItemDefinition.edible': () => ({ label: t(), narration: t(), applies: [{}] }),
   'source.ItemDefinition.affects': (_, __, ___, ____, _____, ______, first) =>

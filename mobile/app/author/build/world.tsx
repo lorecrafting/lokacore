@@ -1,4 +1,4 @@
-// size: allow 347, a named field: its picks, its New, its typing and its refusal in one place
+// size: allow 355, a named field: its picks, its New, its typing and its refusal in one place
 // The World card's block (slices 6.1a-b), which a root field the registry gives to
 // world.tsx draws as (generic.tsx `claims`), and its long-list field; the World tab is worldtab.tsx's.
 import { cloneElement, type ReactElement } from 'react';
@@ -18,6 +18,7 @@ import { buildType } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { zoneField } from './areapick.tsx';
 import { castKind } from './cast.ts';
+import { wordsOf } from './conversation.tsx';
 import { block, INPUT } from './form.tsx';
 import { type Aimed, fitting, killing, patterns, pooled, sort } from './fits.ts';
 import { KINDS, makes } from '../../../../kernel/ts/play/kinds.ts';
@@ -106,7 +107,13 @@ const ref = (
   at: At,
   p: Step[],
   v: string,
-  got: { kind: string; keys: string[]; nodes?: typeof known.nodes; only?: boolean }, // `only`: none can be made here
+  got: {
+    kind: string;
+    keys: string[];
+    nodes?: typeof known.nodes;
+    name?: (k: string) => string;
+    only?: boolean;
+  }, // `only`: none can be made here
 ) =>
   field(
     id(at, p),
@@ -122,6 +129,7 @@ const ref = (
         known.rooms,
         known.here(),
       ),
+      ...(got.name && { name: got.name }),
       add: got.only ? undefined : maker(at, p, got.kind, read(at.file)),
     },
     (k, b) => set(at, p, k, b),
@@ -136,6 +144,29 @@ const maker = (at: At, p: Step[], kind: string, doc: unknown) => {
   return k && { one: k.one, go: () => void newFor(at, p, k, doc) };
 };
 
+/** A conversation's field naming its cast, read as the thing itself, or a riddle's answer, by its words. */
+function talked(read: Read, at: At, p: Step[], v: unknown, own: Step[]) {
+  if (at.kind !== 'dialogues') return undefined;
+  const cast = castKind(own);
+  if (cast) {
+    // read and picked as the thing itself; turns.ts keeps its place in the cast
+    const roles = (read(at.file) as { roles?: Record<string, Record<string, string>> } | undefined)
+      ?.roles;
+    const its = roles?.[String(v)]?.[cast] ?? (v as string) ?? '';
+    return ref(read, at, p, its, { kind: cast, keys: choices(cast, reachable(known.nodes, known.story, at.file)) }); // prettier-ignore
+  }
+  if (own.join() !== 'riddle,choice_id') return undefined;
+  const { choices: its = {} } = read(at.file) as {
+    choices?: Record<string, { label?: unknown }>;
+  };
+  return ref(read, at, p, v as string, {
+    kind: 'answer',
+    keys: Object.keys(its),
+    name: (k) => wordsOf(its[k]?.label) || k,
+    only: true,
+  });
+}
+
 /** A source file's form's long field (`At.long`; `read` a root file's doc): a definition reference
  * (`DefinitionRef`) names a key of its field's kind (`pickKind`) the file may name; with none known
  * it stays typed. */
@@ -149,14 +180,8 @@ export const refs = (read: Read) => (at: At, p: Step[], v: unknown, s: Shape) =>
   if (at.kind === 'statuses' && own.length === 2 && ['blocks', 'allows'].includes(String(own[0])))
     return ref(read, at, p, (v as string) ?? '', { kind: 'command', keys: COMMANDS });
   if (at.kind === 'reactions' && own.join() === 'zone') return zoneField(read, at, p, v as string);
-  const cast = at.kind === 'dialogues' ? castKind(own) : undefined;
-  if (cast) {
-    // read and picked as the thing itself; turns.ts keeps its place in the cast
-    const roles = (read(at.file) as { roles?: Record<string, Record<string, string>> } | undefined)
-      ?.roles;
-    const its = roles?.[String(v)]?.[cast] ?? (v as string) ?? '';
-    return ref(read, at, p, its, { kind: cast, keys: choices(cast, reachable(known.nodes, known.story, at.file)) }); // prettier-ignore
-  }
+  const said = talked(read, at, p, v, own);
+  if (said) return said;
   const doc = read(at.file) as Aimed;
   if (own.join() === 'extends' && (v === undefined || typeof v === 'string'))
     return ref(read, at, p, v ?? '', {

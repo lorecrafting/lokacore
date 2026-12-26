@@ -20,7 +20,6 @@ const NOT = /^(Cancel|Close|Back|Not now|Done|Delete|Remove|Move|Open|Copy)/;
 /** What a field that asks is given, by the words beside it; else the first number that is not nothing. */
 const TYPED: [RegExp, string][] = [
   [/^From/, '0'],
-  [/^Bank/, 'Z'],
   [/key|name|word|phrase|sound|answer|ending/i, 'zed'],
 ];
 const typed = (field: string) => TYPED.find(([is]) => is.test(field))?.[1] ?? '1';
@@ -124,6 +123,7 @@ async function answer(name: string) {
     });
     const next = open.find(isNew) ?? open[0];
     if (!next) return;
+    given.add(sign(next));
     const lacked = JSON.stringify(holding[0]!.lacks);
     if (isField(next)) {
       await type(next, /Gear/.test(name) ? 'head' : typed(label(next)));
