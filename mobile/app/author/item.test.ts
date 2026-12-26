@@ -18,7 +18,7 @@ Object.assign(globalThis, {
 const { known } = await import('./build/known.ts');
 const { give } = await import('./build/given.ts');
 const { wire } = await import('./build/roomedit.tsx');
-const { opened } = await import('./build/formwrite.ts');
+const { holding, opened } = await import('./build/formwrite.ts');
 const { sheets } = await import('./build/sheet.tsx');
 const { pageOf } = await import('./build/thing.tsx');
 const { ownCaption } = await import('./build/captions.ts');
@@ -40,7 +40,6 @@ let source: Record<string, unknown>;
 let look: string; // its description's words
 let made: string[]; // what else the world holds
 let pools: object; // its resources.json's
-let statuses: object; // as compiled
 let edges: object[]; // who names what in it
 let writes: { path: unknown[]; value?: unknown }[][] = [];
 const settle = () => new Promise((r) => setTimeout(r, 5));
@@ -74,7 +73,8 @@ beforeEach(() => {
   source = structuredClone(NAMED);
   look = 'A crust gone gold.';
   made = [];
-  [pools, statuses, edges] = [{}, {}, []];
+  holding.length = 0;
+  [pools, edges] = [{}, []];
 });
 /** The pie's page, `more` written in it and compiled. */
 async function page(more: object = {}, compiled: object = more) {
@@ -82,7 +82,7 @@ async function page(more: object = {}, compiled: object = more) {
   opened.add(`${FILE} rest`); // Everything else, where the parts stand
   const def = { keywords: ['pie'], location: { in: 'room' }, ...compiled };
   const game = { text: (k: string) => k, view: () => ({ view: { entities: [] } }) };
-  give({ canon: () => ({ items: { [PIE]: def }, statuses }), here: () => 'hall', game } as never);
+  give({ canon: () => ({ items: { [PIE]: def } }), here: () => 'hall', game } as never);
   wire(
     api,
     () => {},
@@ -355,29 +355,20 @@ test('a weapon starts whole, with a skill the world has; with none it says to ma
   assert.equal((writes[0]![0]!.value as any).skill, 'swords', 'as the other weapon');
 });
 
-// Breaks (review of #945): a food that does nothing, which never compiles, or one restoring a pool that does not come back
-// with rest; nothing to give it, and the page not saying so.
-test('a food starts with something it does', async () => {
-  const food = async () => {
-    [source, writes] = [structuredClone(NAMED), []];
-    opened.clear();
-    const p = await page();
-    await p.press('＋ Add to it');
-    const label = p.labels().find((l) => l.startsWith('Food'))!;
-    if (label === 'Food') await p.press('Food');
-    const { label: _, narration: __, ...does } = (writes[0]?.[0]?.value ?? {}) as any;
-    return [label, does];
-  };
-  assert.deepEqual(await food(), ['Foodmake a status first, for it to give', {}]);
+// Breaks (loka-mgcff.15 F8): Food written before its status is known, which never compiles, or its status lost once picked.
+test('a food waits, unwritten, for the status it gives', async () => {
   made = ['w@1:status/rested'];
-  assert.deepEqual(await food(), ['Food', { applies: [{ status: 'rested' }] }]);
-  statuses = { 'w@1:status/rested': { kind: 'debuff' } }; // tired, say: a food cures it
-  assert.deepEqual(await food(), ['Food', { cures: ['rested'] }]);
-  statuses = {};
-  pools = { mv: { regen: { by_position: { resting: 18 } } } }; // not while standing: food may not restore it
-  assert.deepEqual(await food(), ['Food', { applies: [{ status: 'rested' }] }]);
-  pools = { mv: { regen: { by_position: { standing: 18 } } } };
-  assert.deepEqual(await food(), ['Food', { resource: 'mv', amount: 10 }]);
+  const p = await page();
+  await p.press('＋ Add to it');
+  await p.press('Food');
+  assert.deepEqual(writes, []);
+  assert.ok(p.said().includes('Not in the game yet. It still needs: '), p.said());
+  await p.press('rested');
+  assert.deepEqual(
+    writes.map((ops) => ops.map((o) => o.path.join('.'))),
+    [['edible', 'edible.applies.0.status']], // one write, both in it
+  );
+  assert.equal(writes[0]![1]!.value, 'rested');
 });
 
 // Breaks (review of slice 11): what waits offered to one that has it from its parent, or a thing that can never take it.

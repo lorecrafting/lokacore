@@ -1,4 +1,4 @@
-// size: allow 325, the generic sheet: one file read, its form's state and its page
+// size: allow 330, the generic sheet: one file read, its form's state and its page
 // The generic sheet (design §6.4, slice 2.3): any source file's fields, drawn from its kind's schema
 // by form.tsx (`def:<file>`). The file and its `/schema/<dir>` are read from the
 // watcher; the server validates each write.
@@ -25,8 +25,7 @@ import './first.tsx'; // sets known.first
 import { block, field, WORDS } from './form.tsx';
 import { runs, type At, type Block, type Mechanics, type Obj, type Ops } from './formwrite.ts';
 import { afterFields } from './homes.tsx';
-import { refOf } from './refs.ts';
-import { given } from './given.ts';
+import { refOf, stem } from './refs.ts';
 import { known } from './known.ts';
 import { heads, quietly } from './ownpage.tsx'; // a cycle: read at render time only
 import { foot, io, refusal } from './roomedit.tsx';
@@ -204,6 +203,15 @@ const pair =
     ];
   };
 
+/** `o` with each check in it that has no key given its action's, or its talk's and answer's: no page shows one. */
+const tested = (file: string, doc: unknown, o: Ops) =>
+  o.map((x) => {
+    const v = x.value as Obj | undefined;
+    if (x.path.at(-1) !== 'check' || !v || v.key !== undefined) return x;
+    const { key } = x.path.slice(0, -1).reduce((d, k) => (d as Obj)?.[k] as Obj, doc as Obj) ?? {};
+    return { ...x, value: { ...v, key: [stem(file), key].filter(Boolean).join('_') } };
+  });
+
 /** A root file (cartridge.json, areas/<a>.json) has no Delete here or in the palette: write.ts remove() refuses it. */
 export const rootFile = (file: string) =>
   !file.includes('/') || /^areas\/[a-z0-9_]+\.json$/.test(file);
@@ -239,7 +247,6 @@ function npcSeed(
         keysOf(kind, reachable(known.nodes, known.story, file)),
         at,
         known.story?.graph.edges,
-        (given?.canon?.() as { statuses?: Record<string, Obj> } | undefined)?.statuses,
       ),
     (cart?.doc as { world?: { combat?: { player_attack?: Obj } } })?.world?.combat?.player_attack,
   ] as const;
@@ -273,8 +280,9 @@ export function atOf(file: string, g: Got) {
     seed,
     mech,
     claim,
-    gate: gate(g.kind, doc, file.replace(/^.*\//, '').replace(/\.json$/, '')),
-    pair: pair(doc, g.defs, npc, npc && ownShop(file, doc) ? paid : undefined),
+    gate: gate(g.kind, doc, stem(file)),
+    pair: (o) =>
+      pair(doc, g.defs, npc, npc && ownShop(file, doc) ? paid : undefined)(tested(file, doc, o)),
     whole: (o: Ops) => whole(file, g.disk ?? g.doc, rootOf(g), g.defs, o),
     turns: (o: Ops) => turns(at, doc, o, cart, load('text.json') ?? { doc: {}, was: null }),
     kind: g.kind,

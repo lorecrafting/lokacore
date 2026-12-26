@@ -10,7 +10,7 @@ const { story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
 const { LABEL, WORDS } = await import('./build/form.tsx');
-const { BUSY, opened: shut, send } = await import('./build/formwrite.ts');
+const { BUSY, holding, opened: shut, send } = await import('./build/formwrite.ts');
 const HOURS = (await import('./build/schedule.tsx')).WORDS;
 const COMBAT = (await import('./build/combat.tsx')).WORDS;
 const { refused, run } = await import('./build/roomedit.tsx');
@@ -42,10 +42,11 @@ const asked: string[] = []; // each GET /fights
 let fights: object = { why: 'none yet' }; // what it answers
 let held: (() => void)[] | undefined; // when set, each /fights waits here to answer
 const posts: { file: string; ops: { path: unknown[]; value?: unknown; delete?: true }[] }[] = [];
+const ROOMS = ['7', '8'].map((key) => ({ ref: `w@1:room/${key}`, kind: 'room', key }));
 /** The builder api: each file's source and its kind's `/schema/<dir>` as write.ts answers it. */
 async function api(path: string, sent?: any): Promise<[number, any]> {
   if (sent)
-    return sent.was === hash && !stale.has(sent.file)
+    return sent.was === (files.has(sent.file) ? hash : null) && !stale.has(sent.file)
       ? (posts.push(sent), [200, { id: 1 }])
       : [409, { bytes: '{}', sha256: hash }]; // write.ts's stale answer: the file changed since read
   if (path.startsWith('/fights')) {
@@ -54,7 +55,7 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
     return [200, { hash, fights }];
   }
   if (path.startsWith('/users?file=')) return [200, [{ by: 'w@1:npc/n', kind: 'npc' }]];
-  if (path === '/story') return [200, { map: [], graph: { nodes: [], edges: [] }, files: {} }];
+  if (path === '/story') return [200, { map: [], graph: { nodes: ROOMS, edges: [] }, files: {} }];
   if (path === '/templates') return [200, []];
   const dir = /^\/schema\/(\w+)$/.exec(path)?.[1];
   if (dir === 'outline') return [404, null]; // write.ts serves no /schema/outline (guard.ts DIRS)
@@ -122,23 +123,18 @@ const FIRST: Record<string, object | object[]> = {
   liquids: { resource: 'hp' },
   skills: { prerequisite: 'x', growth: [1] },
   npcs: { hp: 10, room: 'r' }, // attack; Add hour sends the NPC to its room
-  items: [
-    { slot: 'wield' },
-    { slot: 'wield', affects: {} },
-    { slot: 'off_hand' },
-    { container: true },
-  ], // weapon; intended_level, block_chance, capacity (allowed.ts NEEDS)
+  // prettier-ignore
+  items: [{ slot: 'wield' }, { slot: 'wield', affects: {} }, { slot: 'off_hand' }, { container: true }], // weapon; intended_level, block_chance, capacity (allowed.ts NEEDS)
   populations: [{ day_target: 1 }, { member_role: 'prey' }], // floor; sight
   scenes: { control: 'modal' }, // a picked shape: its fields' Add… offers abstract
-  quests: [
-    { objective: { evidence: 'expedition' } },
-    { objective: { evidence: 'patrol' } },
-    { exchange: {} },
-  ],
+  // prettier-ignore
+  quests: [{ objective: { evidence: 'expedition' } }, { objective: { evidence: 'patrol' } }, { exchange: {} }],
 };
 const button = (s: { shown: () => any[] }, w: string) =>
   s.shown().find((x) => x.props?.accessibilityRole === 'button' && words(x) === w);
-const sent = () => posts.splice(0).flatMap((p) => p.ops);
+/** What the gestures since the last call wrote, with what Build holds until its thing is whole (held.ts). */
+const sent = () => [...posts.splice(0), ...holding.splice(0)].flatMap((p) => p.ops);
+const TURNED = /^requires$|[.]/; // the module a write turns on, and a root file's words (turns.ts)
 /** The nodes inside the block at `path`. */
 const within = (s: { file: string; shown: () => any[] }, path: unknown[]) =>
   nodes(s.shown().find((x) => x.key === `${s.file}:${JSON.stringify(path)}`)?.props.children);
@@ -272,15 +268,15 @@ for (const [p, op] of rows) {
     let ops: any[] = [];
     if (!f) return assert.deepEqual(await catalog(kind, op), [kind === 'text' ? 'k' : '?']); // a root map: its typed key
     for (const v of ROOTS.includes(kind) ? [{}] : [...VARIANTS, ...[FIRST[kind] ?? {}].flat()]) {
-      ops = await gesture(kind, f, 'create', { ...v });
-      if (op !== 'create')
-        ops = await gesture(kind, f, op, { ...v, [f]: ops[0] ? whole(ops[0]) : '7' });
+      const its = async (g: string, doc: object) =>
+        (await gesture(kind, f, g, doc)).filter(
+          (o) => f === 'requires' || !TURNED.test(String(o.path[0])),
+        );
+      ops = await its('create', { ...v });
+      if (op !== 'create') ops = await its(op, { ...v, [f]: ops[0] ? whole(ops[0]) : '7' });
       if (ops.length) break;
     }
-    assert.deepEqual(
-      ops.map((o) => o.path[0]),
-      [f],
-    );
+    assert.deepEqual([...new Set(ops.map((o) => o.path[0]))], [f]);
     if (op === 'delete') assert.equal(ops[0].delete, true);
     if (kind === 'cartridge') (files.set('cartridge.json', CART), load(), await settle()); // the later rows' capabilities
   });
@@ -689,8 +685,8 @@ test('Schedule: an hour left while another gesture writes says so; leaving it ag
   assert.deepEqual(sent(), [{ path: ['daily_schedule'], value: { 0: 'inn', 5: 'yard' } }]);
 });
 
-// Breaks: check written without its failure outcome (or after it, as a second /change), or a removed
-// check leaving failure behind (paired() not applied to the write).
+// Breaks: a check with no key (held, asking for one no page shows), or without its failure (or a second /change), or a
+// removed one leaving failure behind (paired() not applied to the write).
 test("adding an action's check writes its failure in the same /change; removing it drops both", async () => {
   const doc = { outcomes: { success: {} } };
   const s = await opened('actions', doc);
@@ -704,6 +700,7 @@ test("adding an action's check writes its failure in the same /change; removing 
     ops.map((o) => o.path),
     [['check'], ['outcomes']],
   );
+  assert.equal((ops[0].value as any).key, s.file.slice('actions/'.length, -'.json'.length)); // no page asks it
   assert.deepEqual(Object.keys(ops[1].value as any).sort(), ['failure', 'success']);
   const t = await opened('actions', { check: ops[0].value, outcomes: ops[1].value });
   turn(t, 'is', '', 'check');

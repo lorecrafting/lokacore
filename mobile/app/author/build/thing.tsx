@@ -1,6 +1,5 @@
 // A person's or item's own page (docs/system/book-ui.md; itempage.tsx draws it): where it starts, its parts, one open at a time.
-// Placement (card.ts `placement`, world_card.ts `choices`, picked from world.tsx `field`) is written by
-// mapedit.ts `put`; no words are written here.
+// Placement (card.ts `placement`, picked from world.tsx `field`) is written by mapedit.ts `put`; no words are.
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { placement, plain } from '../../../../kernel/ts/play/card.ts';
@@ -22,6 +21,7 @@ import { over, personKind, spawns, under } from './person.tsx'; // a cycle: read
 import { offeredBy } from './questways.ts';
 import { oneName } from './refs.ts';
 import { act, sheets, rare } from './sheet.tsx';
+import { overlaid } from './held.ts';
 import { holderForm } from './holder.tsx';
 import { talkingTo } from './conversation.tsx';
 import { listed, livesAt, otherRows, ruleFor, ruleRows } from './homes.tsx';
@@ -48,7 +48,7 @@ export function thingPen(key: string | undefined, open: (id: string) => void) {
   return k ? pen(WORDS.edit(k), () => (setPart(id, PLACED), open(id))) : undefined;
 }
 
-/** `file`'s JSON as last read; read again under a new /story, then the Book redraws. */
+/** `file`'s JSON as last read, with what Build holds for it (held.ts); read again under a new /story, then the Book redraws. */
 export function doc(file: string) {
   if (of !== known.files) (fresh.clear(), (of = known.files));
   if (!fresh.has(file)) {
@@ -57,7 +57,7 @@ export function doc(file: string) {
       .then((got) => (docs.set(file, JSON.parse(got.bytes)), known.redraw()))
       .catch(() => {}); // gone or half-written since the /story: the next one reads it again
   }
-  return docs.get(file);
+  return docs.has(file) ? (overlaid(file, { doc: docs.get(file)! }).doc as Doc) : undefined;
 }
 
 const counts = new Map<string, number | undefined>(); // each file's referrers, under the latest /story

@@ -87,17 +87,8 @@ export const SEEDS: Record<string, Seed> = {
       ...{ effect: first('bleed', 'bandage'), skill: first('skill', 'bandage') },
       ...{ action: 'bandage', narration: t() }, // bleed.ex valid_item?
     },
-  // it does good: it restores mv, where standing does too (food.ex effect?, restores?), else it gives a status that does no
-  // harm, else it cures one that does
-  'source.ItemDefinition.edible': (_, __, resources, ___, ____, _____, first) => {
-    const regen = resources.mv?.regen as { by_position?: { standing?: number } } | null;
-    const does = regen?.by_position?.standing
-      ? { resource: 'mv', amount: 10 }
-      : first('status', 'edible')
-        ? { applies: [{ status: first('status', 'edible') }] }
-        : first('status') && { cures: [first('status')] };
-    return does && { label: t(), narration: t(), ...does };
-  },
+  // it gives a status, which the author picks (Build holds it until then)
+  'source.ItemDefinition.edible': () => ({ label: t(), narration: t(), applies: [{}] }),
   'source.ItemDefinition.affects': (_, __, ___, ____, _____, ______, first) =>
     first('attribute') && [{ attribute: first('attribute'), modifier: 1 }],
   // empty: no kind goes with none of it (liquids.ex vessel)
@@ -148,34 +139,23 @@ export const stock = (edges: { from: string; to: string; path: string }[] = [], 
     .map((e) => e.from.slice(e.from.lastIndexOf('/') + 1));
 
 type Edge = { from: string; to: string; path: string };
-/** Whether a status does harm: marked bad, or, unmarked, it frightens, stops the player acting or sensing, or lowers a number. */
-const HARM = (s: Obj) => {
-  const each = (f: string, k: string) => ((s[f] ?? []) as Obj[]).map((x) => x[k]);
-  const numbers = [s.per_tick, ...each('ticks', 'per_tick'), ...each('modifies', 'modifier'), ...Object.values(s.resistances ?? {})]; // prettier-ignore
-  const stops =
-    s.fear || s.blocks || s.allows || /blind|deaf/.test(JSON.stringify(s.perception ?? ''));
-  return s.kind ? s.kind === 'debuff' : !!stops || numbers.some((n) => (n as number) < 0);
-};
-/** Of `keys` of `kind`, what a new field `at` (`weapon`, `bandage`, `edible`) starts with: what most others' name there, else
- * for a weapon a skill an ancestry is born with, else the first. A food's never does harm: `statuses` by compiled ref. */
+/** Of `keys` of `kind`, what a new field `at` (`weapon`, `bandage`) starts with: what most others' name there, else
+ * for a weapon a skill an ancestry is born with, else the first. */
 export function usual(
   kind: string,
   keys: string[],
   at = '',
   edges: Edge[] = [],
-  statuses: Record<string, Obj> = {},
 ): string | undefined {
-  const bad = new Set(Object.keys(statuses).filter((r) => HARM(statuses[r]!)).map(keyOf)); // prettier-ignore
-  const may = at === 'edible' ? keys.filter((k) => !bad.has(k)) : keys;
   const most = (is: (e: Edge) => boolean) => {
     const named = edges.filter((e) => e.to.includes(`:${kind}/`) && is(e)).map((e) => keyOf(e.to));
     const times = (k: string) => named.filter((n) => n === k).length;
-    return may.filter(times).sort((a, b) => times(b) - times(a))[0];
+    return keys.filter(times).sort((a, b) => times(b) - times(a))[0];
   };
   return (
-    (at && most((e) => e.path.startsWith(`.${at}.`) && !e.path.startsWith('.edible.cures'))) ||
+    (at && most((e) => e.path.startsWith(`.${at}.`))) ||
     (at === 'weapon' && most((e) => e.from === 'ancestries')) ||
-    may[0]
+    keys[0]
   );
 }
 const keyOf = (ref: string) => ref.slice(ref.lastIndexOf('/') + 1);

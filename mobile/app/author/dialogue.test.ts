@@ -32,6 +32,7 @@ const files = new Map<string, unknown>([
 const NODES = [
   { kind: 'npc', ref: 'c:npc/smith' },
   { kind: 'dialogue', ref: 'c:dialogue/side_set' },
+  { kind: 'quest', ref: 'c:quest/q' },
 ];
 const FILES = {
   'c:npc/smith': 'npcs/smith.json',

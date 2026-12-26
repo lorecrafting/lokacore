@@ -380,10 +380,12 @@ test('a resource reference is typed while resources.json is unread, then picked 
         [kind],
         undefined,
         s,
-      ) as { key?: string; props: { children: { key: string }[] } }[] | undefined
+      ) as { key?: string; props: { children: object } }[] | undefined
     )
-      ?.find((e) => e?.key?.startsWith('picks'))
-      ?.props.children.map((c) => c.key);
+      ?.filter((e) => e?.key?.startsWith('picks'))
+      .flatMap((e) => nodes(e.props.children))
+      .filter((c) => c.props?.onPress && c.key !== 'make')
+      .map((c) => c.key);
   assert.equal(picks('resource'), undefined);
   assert.deepEqual(picks('resource', { resources: { gold: {} } }), ['gold', 'hp', 'ma', 'mv']);
   assert.deepEqual(picks('room'), ['r1']);
@@ -425,7 +427,7 @@ async function compiled(n: typeof storyNodes, file: string, label: string) {
   };
   const picks = (path: string[]) =>
     nodes(s.shown().find((x) => x.key === `picks ${file}:${JSON.stringify(path)}`)?.props.children)
-      .filter((x) => x.props?.onPress)
+      .filter((x) => x.props?.onPress && x.key !== 'make') // its New … is adds.test.ts's
       .map(words);
   const said = () =>
     s
@@ -436,8 +438,8 @@ async function compiled(n: typeof storyNodes, file: string, label: string) {
 }
 
 // break: the Book offers another area's item or one its area bundles (not in the reachable list),
-// a non-key leaves the field or refuses at the sheet's top, or a field with no keys of its kind refuses
-test('a population corpse picks the reachable keys; nope stays at the field; with no items, free text', async (t) => {
+// a non-key leaves the field or refuses at the sheet's top, or a field with no keys of its kind writes one that names nothing
+test('a population corpse picks the reachable keys; nope stays at the field, with items or none', async (t) => {
   t.after(
     () => ((storyFiles = {}), (storyBundled = {}), (storyNodes = [{ ref: 'r1', kind: 'room' }])),
   );
@@ -461,7 +463,7 @@ test('a population corpse picks the reachable keys; nope stays at the field; wit
   assert.deepEqual(sent(), [['corpse', 'i_top']]);
   const free = await compiled([{ ref: 'r1', kind: 'room' }], file, 'corpse');
   await free.typed('anything');
-  assert.deepEqual(sent(), [['corpse', 'anything']]);
+  assert.deepEqual([sent(), free.said()], [[], [['no item anything', 'polite']]]);
 });
 
 // break: a press on another field's match drops this field's blur write

@@ -261,15 +261,12 @@ test('every part an item can start with compiles as it is added', async () => {
     for (const [f, base] of Object.entries(needs)) {
       const doc = { ...plain, ...base };
       assert.deepEqual(allowed('items', [f], caps, doc, {}), [f]);
-      const whole = added(doc, f, defs, definitionOf(defs, 'items', doc), 0, {}, [], first);
+      const whole = added(doc, f, defs, definitionOf(defs, 'items', doc), 0, {}, [], first)!;
+      // the status a food gives is the author's pick
+      if (f === 'edible')
+        (whole.edible as { applies: unknown }).applies = [{ status: first('status') }];
       writeFileSync(join(src, file), JSON.stringify(whole));
       compiles(f);
-      if (f !== 'edible') continue;
-      const bad = (kind: string, at?: string) => (at === 'edible' ? undefined : first(kind)); // every status does harm
-      const cure = added(doc, f, defs, definitionOf(defs, 'items', doc), 0, {}, [], bad)!;
-      assert.ok((cure.edible as { cures?: unknown }).cures);
-      writeFileSync(join(src, file), JSON.stringify(cure));
-      compiles('edible that cures');
     }
   } finally {
     at = shared;
