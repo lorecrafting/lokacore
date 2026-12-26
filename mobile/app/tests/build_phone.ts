@@ -1,4 +1,4 @@
-// size: allow 414, its cases share one served world
+// size: allow 403, its cases share one served world
 // npm run test:build, second file (tests/build.ts is at its size limit): the layout cases, the phone's
 // the pre-walk found (loka-hcnlh.103) and the wide one's (audit F13, F14), in stable Chrome on the
 // same showcase copy. The last case writes a name and takes it back.
@@ -388,10 +388,10 @@ for (const width of [390, 1440])
     const last = await pane.getByRole('button', { name: /more kinds/ }).boundingBox();
     assert.ok(last!.y + last!.height < 800, `the last row ends at ${last!.y + last!.height}`);
     await items.click();
-    await pane.getByRole('link', { name: 'a loaf', exact: false }).first().focus();
+    const names = pane.locator('[role=link][tabindex="-1"]');
+    await names.nth(3).focus();
     await p.keyboard.press('ArrowDown');
-    const at = () => p.evaluate(() => document.activeElement?.getAttribute('role'));
-    assert.equal(await at(), 'link');
+    assert.ok(await names.nth(4).evaluate((n) => n === document.activeElement), 'Down goes on');
     assert.equal(
       (await pane.locator('[role=link][tabindex="0"]').count()) - 3,
       1,
@@ -399,16 +399,5 @@ for (const width of [390, 1440])
     );
     const foot = await pane.getByRole('button', { name: 'Recent changes' }).boundingBox();
     assert.ok(foot!.y < 800, 'the foot is out of sight');
-    await p.screenshot({
-      path: `/private/tmp/claude-501/s/063633612544/scratchpad/t16/project-items-${width}.png`,
-    });
-    await items.click();
-    await p.screenshot({
-      path: `/private/tmp/claude-501/s/063633612544/scratchpad/t16/project-shut-${width}.png`,
-    });
-    await pane.getByRole('button', { name: '＋ Add something' }).click();
-    await p.screenshot({
-      path: `/private/tmp/claude-501/s/063633612544/scratchpad/t16/project-add-${width}.png`,
-    });
     await p.close();
   });
