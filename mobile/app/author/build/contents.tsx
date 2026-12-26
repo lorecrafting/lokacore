@@ -148,10 +148,11 @@ const nameRow = ({ t, text }: { t: Thing; text: string }, i: number) => (
 function along(e: KeyboardEvent) {
   const by = { ArrowDown: 1, ArrowUp: -1 }[e.key];
   if (!by) return;
-  e.preventDefault();
-  const at = e.currentTarget as HTMLElement;
-  const all = [...(at.parentElement?.querySelectorAll<HTMLElement>('[role=link]') ?? [])];
-  all[all.indexOf(at) + by]?.focus();
+  const at = (e.preventDefault(), e.currentTarget as HTMLElement);
+  const all = [...at.parentElement!.querySelectorAll<HTMLElement>('[role=link]')];
+  const next = all[all.indexOf(at) + by] ?? at;
+  [at.tabIndex, next.tabIndex] = [-1, 0]; // the list's one stop is where it was left
+  next.focus();
 }
 /** A row that opens: what it is, and how many it holds. One row of a set is open at a time; its `under` is the row it stands within. */
 function kindRow(id: string, name: string, n: number, body: () => ReactNode, under = '') {

@@ -1,4 +1,4 @@
-// size: allow 403, its cases share one served world
+// size: allow 430, its cases share one served world
 // npm run test:build, second file (tests/build.ts is at its size limit): the layout cases, the phone's
 // the pre-walk found (loka-hcnlh.103) and the wide one's (audit F13, F14), in stable Chrome on the
 // same showcase copy. The last case writes a name and takes it back.
@@ -331,12 +331,11 @@ for (const width of [390, 1440])
         await p.waitForTimeout(500); // mutate-skip: timing
         await seen(page);
       }
-      for (const tab of ['Map', 'Checks', 'Add']) {
-        await p
-          .getByRole('button', { name: new RegExp(`^${tab}`) })
-          .first()
-          .click();
+      for (const tab of ['Map', 'Checks', 'Project', 'Add']) {
+        const go = p.getByRole('button', { name: new RegExp(`^${tab}`) });
+        await go.first().click();
         await p.waitForTimeout(300); // mutate-skip: timing
+        if (tab === 'Project') await p.getByRole('button', { name: /^Items \d+$/ }).click();
         await seen(tab);
       }
       assert.deepEqual(wrong, []);
@@ -371,9 +370,24 @@ test("a rule's title stays over its page", LONG, async () => {
 test("Tab goes from a room's name to its description", LONG, async () => {
   const p = await book(1440);
   await p.getByRole('button', { name: 'Crossroads Inn, edit' }).first().click();
-  await p.getByRole('textbox', { name: /^(title|name)$/ }).press('Tab');
+  const name = p.getByRole('textbox', { name: /^(title|name)$/ });
+  await name.fill('');
+  await name.press('Tab');
+  await p.getByText('Nothing is written here now.').waitFor();
+  await name.fill('The Crossroads'); // the usual case: saved first, one line open at a time
+  await name.press('Tab');
   await p.getByRole('textbox', { name: 'description' }).waitFor();
   assert.equal(await p.evaluate(() => document.activeElement?.tagName), 'TEXTAREA');
+  assert.match(await p.locator('body').innerText(), /The Crossroads/);
+  await p.keyboard.press('Escape');
+  await p.getByRole('button', { name: 'The Crossroads, edit' }).first().click();
+  await name.press('Tab');
+  await p.getByRole('textbox', { name: 'description' }).waitFor();
+  await p.keyboard.press('Escape');
+  await p.getByRole('button', { name: 'The Crossroads, edit' }).first().click();
+  await name.fill('Crossroads Inn'); // as the other cases know it
+  await name.press('Enter');
+  await p.getByRole('button', { name: 'Crossroads Inn, edit' }).first().waitFor();
   await p.close();
 });
 
@@ -388,10 +402,21 @@ for (const width of [390, 1440])
     const last = await pane.getByRole('button', { name: /more kinds/ }).boundingBox();
     assert.ok(last!.y + last!.height < 800, `the last row ends at ${last!.y + last!.height}`);
     await items.click();
-    const names = pane.locator('[role=link][tabindex="-1"]');
-    await names.nth(3).focus();
-    await p.keyboard.press('ArrowDown');
-    assert.ok(await names.nth(4).evaluate((n) => n === document.activeElement), 'Down goes on');
+    const all = pane.locator('[role=link]');
+    const at = () => all.evaluateAll((l) => l.indexOf(document.activeElement as HTMLElement));
+    await pane.locator('[role=link][tabindex="0"]').nth(3).focus();
+    const first = await at();
+    for (let i = 1; i < 30; i++) {
+      await p.keyboard.press('ArrowDown');
+      assert.equal(await at(), first + i, 'Down goes on');
+      const [name, over] = await Promise.all([
+        all.nth(first + i).boundingBox(),
+        pane.getByRole('button', { name: '＋ Add something' }).boundingBox(),
+      ]);
+      assert.ok(name!.y + name!.height <= over!.y + 1, `name ${i} is behind the foot`);
+    }
+    await p.keyboard.press('ArrowUp');
+    assert.equal(await at(), first + 28, 'Up goes back');
     assert.equal(
       (await pane.locator('[role=link][tabindex="0"]').count()) - 3,
       1,
