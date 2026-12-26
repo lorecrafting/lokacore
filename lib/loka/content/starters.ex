@@ -1,4 +1,4 @@
-# size: allow 390, a spell named by its word, the area folder lookups (a room or starter file in any areas/<area>/), --extends and a cutscene's .cut join the starter writer
+# size: allow 393, a spell named by its word, the area folder lookups (a room or starter file in any areas/<area>/), --extends and a cutscene's .cut join the starter writer
 defmodule Loka.Content.Starters do
   @moduledoc """
   `bin/loka new <kind> <name>`: writes a compiling starter for one source kind with every line a
@@ -160,6 +160,8 @@ defmodule Loka.Content.Starters do
     start = %{
       "room_list" => room_list,
       "world" => cart["world"],
+      "calendar" => cart["calendar"],
+      "pools" => pools(dir),
       "places" => places(rooms),
       "layout" => layout_rows(dir),
       "entry" => (area && Area.first_room(dir, area)) || if(entry in room_list, do: entry)
@@ -175,6 +177,8 @@ defmodule Loka.Content.Starters do
       end
     end)
   end
+
+  defp pools(dir), do: read(Path.join(dir, "resources.json"))["resources"]
 
   # An abstract room is no place: layout.json has no row for it (the compiler refuses one).
   defp places(rooms), do: for({k, r} <- rooms, !match?(%{"abstract" => true}, r), do: k)

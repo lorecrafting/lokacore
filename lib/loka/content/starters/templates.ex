@@ -6,7 +6,7 @@ defmodule Loka.Content.Starters.Templates do
   alias Loka.Content.Starters.{Spell, World}
 
   @names ~w(actions areas attributes barriers behaviours bleeds cutscene death dialogues emotes facts fights items layout liquids npcs outline populations quests reactions replenish resources rooms services skills spell statuses structures text topics transports)
-  @dies ~w(schedule death position)
+  @dies ~w(schedule containment death position)
   @doc "kind => {capabilities it needs, kinds whose first key it references, name, context -> files}"
   def kinds, do: Map.new(@names, &{&1, kind(&1)})
 
@@ -30,7 +30,7 @@ defmodule Loka.Content.Starters.Templates do
   end
 
   defp kind("npcs"), do: {~w(containment), ~w(entry), &npc/2}
-  # settings, not things: the World page's Death and Fights
+  # settings, not things: the World page's Death and Fights; a corpse needs containment
   defp kind("death"), do: {@dies, ~w(entry), &World.death/2}
   defp kind("fights"), do: {["calendar", "combat" | @dies], ~w(entry), &World.fights/2}
 
