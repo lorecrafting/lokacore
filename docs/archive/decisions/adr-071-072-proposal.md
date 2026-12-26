@@ -29,6 +29,10 @@ load, server fault-record items and the §10/§11 maintenance and fault-containm
 comparison are deferred to that trigger; the mutant check, iPhone timing and R6P phone rows
 stay. Results recorded below are unchanged.
 
+Amended 2026-12-25 by the [owner decision](../../decisions/owner-decision-one-kernel-2026-12-25.md): the Elixir
+copy of the engine is deleted. TypeScript on Hermes stays; C's Elixir half is written again if a
+server runs stories.
+
 **Decision.** Candidate C (Elixir on the server, TypeScript on Hermes) is selected
 for R2 with the `touched-1` boundary variant. Candidates B and A are not built.
 This selection rests on a quick A3, not the full envelope procedure, by owner

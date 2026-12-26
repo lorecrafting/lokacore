@@ -62,7 +62,7 @@ machine-readable matrix is [residency.gen.json](residency.gen.json).
 
 ## Other responsibilities (`protocol/residency.json`)
 
-Foundation contracts that both kernels hold to golden parity, and host and authoring
+Foundation contracts held to golden fixtures, and host and authoring
 responsibilities, which are never capabilities (05 §6). No fixtures: none bound yet.
 
 | Responsibility | Residency | Fixtures |
@@ -144,7 +144,7 @@ The capability registry vocabulary, exact capability versions and the capability
 - **CapabilityVersion**: A capability contract version: a positive integer. key@version is immutable in meaning once published; a breaking change takes a new version.
 - **CapabilityVersions**: Exact capability pins, capability key to version. A map, so one version per key: the canonical decoder rejects a repeated key, and canonical encoding sorts keys.
 - **ResidencyClass**: The six responsibility classes of the 05 §6 residency view ('Capability semantic residency matrix'). A capability's residency is one of the other four (CapabilitySpec); authority-host coordination and authoring/certification are never capabilities and appear only as Responsibility rows.
-- **Responsibility**: A row of the 05 §6 residency view that is not a registered capability (protocol/residency.json): a portable semantic foundation contract that both kernels must implement with golden cross-host parity, or a host or authoring responsibility named in 05 §6's 'Owns' column. fixtures lists the conformance files both kernels are tested against; an empty list means none is bound yet, never that none is needed. Host services are not made into gameplay capabilities by appearing here (05 §6).
+- **Responsibility**: A row of the 05 §6 residency view that is not a registered capability (protocol/residency.json): a portable semantic foundation contract that the kernel must implement, held to golden fixtures, or a host or authoring responsibility named in 05 §6's 'Owns' column. fixtures lists the conformance files it is tested against; an empty list means none is bound yet, never that none is needed. Host services are not made into gameplay capabilities by appearing here (05 §6).
 
 ## Cartridge artifact contracts (`protocol/cartridge.schema.json`)
 

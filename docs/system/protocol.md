@@ -5,7 +5,7 @@
 `protocol/*.schema.json` is a closed JSON Schema 2020-12 subset (`lib/loka/core/contracts/schema.ex:2`);
 anything outside it fails compilation and generation. Nullable scalar unions and the exact
 object-or-null union needed by escort's full prior-row precondition are supported
-for explicit absent custody and unknown death attribution (M5-B). Both kernels validate values against the
+for explicit absent custody and unknown death attribution (M5-B). The compiler and the kernel validate values against the
 flattened contracts with the same paths and error codes (`lib/loka/core/contracts.ex:69`,
 `kernel/ts/src/foundation/validate.ts:51`; codes in `protocol/error_registry.json`). The
 `exactlyOneRequired` object keyword names declared properties and requires exactly one to be
@@ -19,7 +19,7 @@ requirement while allowing sight-member and water-generation cancellation.
 The standard `dependentRequired` object keyword requires the declared companion properties
 whenever its key is present. C5 uses it in both directions for a bleed body/generation pair;
 an orphan generation cannot hide inside another cancellation binding. Missing companions
-report `missing_property` at their property paths in both kernels.
+report `missing_property` at their property paths in both validators.
 
 Every contract's
 `examples` must validate and `protocol/fixtures/invalid.json` must fail with exactly the listed
@@ -38,13 +38,13 @@ applicability. A required unknown form or dependency cannot become a green skipp
 
 ## Numeric profile (frozen `loka-numeric-v1`)
 
-[numeric-profile.md](../spec/conformance/numeric-profile.md) is the rule text; both kernels
-pass `numeric-vectors.json` and `adverse-cases.json` (`test/loka/core/portable_abi_test.exs`,
-`kernel/ts/test/portable_abi.test.ts`).
+[numeric-profile.md](../spec/conformance/numeric-profile.md) is the rule text; the kernel passes
+`numeric-vectors.json` and `adverse-cases.json` (`kernel/ts/test/portable_abi.test.ts`), and the compiler's
+canonical JSON passes the JSON rows of `numeric-vectors.json` (`test/loka/core/portable_abi_test.exs`).
 
 Implementations: canonical JSON and its hash (`kernel/ts/src/foundation/canonical.ts`,
-`lib/loka/core/canonical.ex`), checked integers (`foundation/int.ts`, `int.ex`), RNG (`foundation/rng.ts`, `rng.ex`),
-IdSource, CommandId and the job CommandId (`foundation/id_source.ts`, `id_source.ex`); a decision mints its
+`lib/loka/core/canonical.ex`), checked integers (`foundation/int.ts`), RNG (`foundation/rng.ts`),
+IdSource, CommandId and the job CommandId (`foundation/id_source.ts`); a decision mints its
 ordinals from one allocator (`kernel/ts/src/runtime/decision.ts:244`).
 
 ## The decision loop
@@ -148,7 +148,7 @@ clock for resource precondition, regeneration, override-row validation and writt
 row timestamp; when omitted all frozen base-clock behavior below remains unchanged.
 Same-writer overlays must not move a written row backward in time. M6 rounds stamp
 all their losses, wake settlement and death restoration at their actual due time.
-Independent composition and precondition twins enforce this additive supplement.
+Composition and its independent precondition checks enforce this additive supplement.
 
 Optional `resource.adjust.next_rate` is legal only for an opted pool and must be a
 nonnegative ResourceInt member of its authored position table, including zero. Settle the
@@ -514,8 +514,8 @@ A combat `job.schedule` retains the NPC DefinitionRef and adds `encounter_id`; l
 jobs omit it. `job.cancel {job_id, encounter_id}` requires a pending job bound to that
 encounter and makes its status cancelled, even before it is due. Existing job.complete
 remains due-only. Encounter rows and job binding are canonical changed rows; omitted
-sections retain historical hashes. Both portable composition/precondition twins validate
-the supplement against independent fixtures.
+sections retain historical hashes. Composition and its precondition checks validate the
+supplement against independent fixtures.
 
 The schedule rule dispatches bound combat jobs to a pure round sequence. Before each
 due delivery, the proposal re-reads pending status and the encounter's current binding;
@@ -561,7 +561,7 @@ API1.11 introduces escort@1's bounded relation branch, actor-keyed mutation targ
 preconditioned escort.transition, plus the authored dialogue effect and escort_state
 policy leaf described in [mechanics](mechanics.md#escort1). Contracts and the compiler
 validate typed IDs/references, role/quest agreement, supported transitions and feature
-minimum. The portable delta composer in both kernels checks full prior-row equality, legal
+minimum. The portable delta composer checks full prior-row equality, legal
 status edges and immutable binding, except a start on a new quest instance replacing an ended row. Runtime adoption and changed-row persistence add only
 the escorts State section. Choose retains current policy and original-role revalidation.
 Move/Flee and death include escort changes in the same root decision, and any decision that
@@ -581,8 +581,8 @@ cancels or invalidates only that job. Due jobs settle before an input at the sam
 logical time. Exact payment debits and credits the two named resource targets in the
 same proposal, with nonnegative, in-range preconditions; saturation is not payment.
 The admitted choice and projected availability share current time, bound identity,
-presence, custody, carrying and funding checks. Extend schemas and composition twins
-only for the actual new operation/row fields, and retain the registered event,
+presence, custody, carrying and funding checks. Extend schemas and composition only
+for the actual new operation/row fields, and retain the registered event,
 writer-group, budget and deterministic-ID rules. S2 is installed in the
 [current bundled chapter](cartridge.md#current-bundled-chapter).
 
@@ -619,7 +619,7 @@ quest occurrence, general puzzle state machine or a second receipt ledger.
 Existing no-limit continuation semantics remain unchanged.
 
 The portable delta/precondition/invariant additions receive independently authored
-Elixir and TypeScript conformance answers and randomized differential proof, including
+conformance answers, including
 increment-plus-close and writer conflicts. Check/perception/topic gameplay stays
 TypeScript-first. `topic.grant` is typed cartridge consequence lowering to the
 existing Boolean fact assignment, with no new portable topic operation or writer.
@@ -856,8 +856,7 @@ darkens a room with no text of its own, read as the engine key `place.dark`.
 Add only immutable per-item fuel specifications needed to validate those rows.
 Do not encode engine history as untyped cartridge facts or generalize the new op
 into arbitrary item-state assignment. Because a new delta target crosses portable
-composition, both kernels require independently pinned valid/invalid/precondition
-fixtures and differential coverage; the light story rule remains TypeScript-only.
+composition, it requires independently pinned valid/invalid/precondition fixtures.
 The [current chapter identity](cartridge.md#current-bundled-chapter) owns the
 installed pin; B4's original C1/B5 predecessor remains dated evidence. Existing error codes,
 writer groups, checked arithmetic and query budgets apply.
@@ -878,7 +877,7 @@ drink_amount, cures?}` (`cures` since toolbox row G13), optional `ItemDefinition
 optional detail `liquid_source` and optional `CompiledCartridge.liquids`. Initial
 and stored rows use a full liquid DefinitionRef or null. Immutable `liquid_specs`
 observations bind each vessel to capacity and declared kinds; `liquid_rows_valid`
-checks these specifications in both foundation kernels.
+checks these specifications.
 
 The missing primitive is a typed exact-instance liquid row and
 `liquid.set {item_id, from, to}` with whole-row equality precondition and one
@@ -899,9 +898,8 @@ to share these two shapes. Existing resource rows recover/adjust numeric pools,
 and containment rows move whole item identities; neither represents liquid
 kind plus capacity. Only the new typed variant is justified.
 
-The portable operation/precondition/invariant semantics require both checked
-foundation twins, independently hand-checked new fixtures and randomized
-comparison after fixture validation. Current-development fixture changes follow the
+The portable operation/precondition/invariant semantics require independently
+hand-checked new fixtures. Current-development fixture changes follow the
 [forward-development policy](../decisions/owner-decision-forward-development-2026-10-05.md),
 with reviewed contract amendments and independent literal answers; retain guards for current behavior. The
 player rule and source/custody/issuance semantics stay TypeScript-only until an
@@ -991,12 +989,12 @@ submitted apple page after that identity leaves the projected inventory.
 
 Keep shared query budget, structural sharing, exact replay and whole-proposal
 rollback. Compiler/loader, ActionSet/verb, outcome/generated contracts, world/save
-projection and both generic delta validators must agree on this consumed subset.
+projection and the generic delta validator must agree on this consumed subset.
 Keep current-behavior conformance guards; replace obsolete development-contract fixtures
 only through a reviewed contract amendment with independent literal answers under the
 [forward-development policy](../decisions/owner-decision-forward-development-2026-10-05.md).
 Add independent literal terminal-transfer cases
-and applicable two-kernel differential cases if the foundation changes.
+if the foundation changes.
 
 ## NPCs, combat and bleeding
 
@@ -1007,7 +1005,7 @@ uses a typed patrol row and full-prior-row transition, keyed to the actor's exac
 quest instance, independently of the unchanged escort row. Register its minimal
 state/mutation target/transition and invariant under the patrol owner. Preserve
 foundation precondition/conflict semantics; any new delta/state composition branch
-must have Elixir and TypeScript literal conformance and differential proof. Patrol
+must have literal conformance fixtures. Patrol
 RPG admission and credit remain TypeScript story semantics, with no new server adapter.
 
 Start, Continue rounds, Rejoin and Restart are bound dialogue consequences using
@@ -1060,7 +1058,7 @@ transition compares its own complete prior row; no transition rewrites the plan
 plus all slots. State cannot be forged through ordinary fact assignment or a
 player-accessible population verb.
 Story admission remains TypeScript; added state/delta/precondition semantics and
-creation validation retain both-kernel literal conformance then differential proof.
+creation validation retain literal conformance fixtures.
 
 Each immutable spawned identity binds declared plan, slot, generation,
 creation occurrence and hound member ID, with role hound or pelt. The hound binds
@@ -1079,7 +1077,7 @@ atomic group; valid paired prefixes must hydrate for later proposal reads withou
 mistaking a temporarily unfinished pair for a corrupt complete state. Generic
 source/cycle/capacity guards and one-container proof stay in force.
 The additive `spawned_bundle.json` fixture pins a complete accepted pair, final
-bundle refusals and a composable paired prefix in both portable kernels.
+bundle refusals and a composable paired prefix.
 At final admission, every occupied slot with no replacement due binds a fresh
 same-group hound by full plan, slot, generation and member ID. Row-only occupied
 slot examples exercise transition algebra only in explicit nonfinal composition;
@@ -1127,19 +1125,19 @@ participants or pending round. A member cannot belong to two open encounters.
 This is combat-owned internal admission during Attack/run_job, never a public
 assist/damage verb or a player-forgeable behavior intent. Ordinary non-pack NPC
 admission remains one opponent. Generic state/delta/precondition changes require
-both portable twins, independent literal fixtures, then differential proof.
+independent literal fixtures.
 
 [Target choice](mechanics.md#target-choice-in-the-same-room-toolbox-row-6a) (toolbox row 6a) adds
 `encounter.target {encounter_id, job_id, expected, npc_id}`, written by Attack only: it composes
 when the row is open, its job is current, `expected` equals the complete row, and `npc_id` is a
-present active member other than the current primary; it changes only `npc_id`. Both kernels
-answer the `target-*` cases of `protocol/fixtures/c4_pack_composition.json`.
+present active member other than the current primary; it changes only `npc_id`. The composer
+answers the `target-*` cases of `protocol/fixtures/c4_pack_composition.json`.
 
 For this actual scheduler seam, extend each separately targeted C3 slot with
 nullable `last_flight_at`, initially null and reset to null only on a new generation.
 A successful selected flight sets it to this occurrence's logical clock (the round job's due
 time; an Attack's [opening round](mechanics.md#diku-rounds-loka-kgd197) runs on a job never scheduled, so its
-occurrence is the current clock, in both kernels, fixture `opening-round-*`), checking
+occurrence is the current clock, fixture `opening-round-*`), checking
 the exact plan/slot/generation/member and complete prior row. Fatal slot transitions
 retain that generation's value. Population dispatch skips a living member when
 it is engaged or its last flight equals that dispatch clock. It writes no unchanged
@@ -1187,7 +1185,7 @@ bleed binding, an orphan bleed generation beside another cancel discriminator, o
 mixed bleed/sight or bleed/water schedule is refused, including a lone water body.
 When a same-time round refreshes an already due expiry before the retained next tick,
 that completed expiry hands off to a new job at the unchanged future cadence without
-damage. Completion of a due tick advances cadence. Both portable composers enforce these
+damage. Completion of a due tick advances cadence. The composer enforces these
 transitions and refusals; existing encounter, sight and water cancellation forms keep their
 frozen answers.
 The independent encounter/job replay must retain both bleed provenance fields in
@@ -1374,8 +1372,8 @@ pending selection. The original B9 subset required API1.25; it is installed in t
 answers remain in the [B9 evidence](https://github.com/lorecrafting/lokacore/blob/f8513671ea7dd84d681876b2e36850129a4b0564/docs/evidence/2026-10-05-b9-lantern-dream/README.md).
 ## Status composition
 
-[Status effects](mechanics.md#status-effects-over-time-toolbox-row-1) add one typed row per holder and status, target `{kind: "status", body_id, status}`, the holder being the player's body or, since [row G3](mechanics.md#statuses-on-npcs-and-things-toolbox-row-g3), an NPC or item, or since [status reader 9](mechanics.md#a-room-as-a-status-holder-status-reader-9) a room, kept in the `statuses` state section under its canonical target text, and the checked `status.transition {body_id, status, expected, value}` delta. The composer refuses the transition when `body_id` is not a known body, NPC, item or room, `expected` differs from the current row, an active value carries `ends_at` without `next_tick_at` and `job_id`, or one of those two without the other (a [permanent](mechanics.md#permanent-statuses-toolbox-row-w8) value is exactly `{active: true, generation}`, or `{active: true, generation, next_tick_at, job_id}` when it ticks; neither replaces an active row of another kind, and no active row turns into one), has `ends_at` not after the composing time or `next_tick_at` before it (the due time of the last `job.complete` before it in the delta, else the horizon, or the clock in a partial compose), shortens an active row's `ends_at`, changes an active row's generation, opens a generation other than the retained one plus one, or writes inactive over inactive. A final compose also refuses (`precondition_failed`) when the delta's last write leaves a status or bleed row active with `ends_at` at or before the horizon or `next_tick_at` before it: its expiry or a tick was skipped (Beads `loka-j958`). An inactive value is exactly `{active: false, generation}`. The status tick job is an ordinary unbound `job.schedule` whose `job` is the status definition; it carries no body or generation binding and is never cancelled; the due job finds the active row whose `job_id` it is, and that row's target names the holder. Both kernels answer `protocol/fixtures/status_composition.json`. C5's bleed row, delta and bound job are specified in [C5](#bleed-and-bandage-composition); its transition uses the same composing time and final check.
+[Status effects](mechanics.md#status-effects-over-time-toolbox-row-1) add one typed row per holder and status, target `{kind: "status", body_id, status}`, the holder being the player's body or, since [row G3](mechanics.md#statuses-on-npcs-and-things-toolbox-row-g3), an NPC or item, or since [status reader 9](mechanics.md#a-room-as-a-status-holder-status-reader-9) a room, kept in the `statuses` state section under its canonical target text, and the checked `status.transition {body_id, status, expected, value}` delta. The composer refuses the transition when `body_id` is not a known body, NPC, item or room, `expected` differs from the current row, an active value carries `ends_at` without `next_tick_at` and `job_id`, or one of those two without the other (a [permanent](mechanics.md#permanent-statuses-toolbox-row-w8) value is exactly `{active: true, generation}`, or `{active: true, generation, next_tick_at, job_id}` when it ticks; neither replaces an active row of another kind, and no active row turns into one), has `ends_at` not after the composing time or `next_tick_at` before it (the due time of the last `job.complete` before it in the delta, else the horizon, or the clock in a partial compose), shortens an active row's `ends_at`, changes an active row's generation, opens a generation other than the retained one plus one, or writes inactive over inactive. A final compose also refuses (`precondition_failed`) when the delta's last write leaves a status or bleed row active with `ends_at` at or before the horizon or `next_tick_at` before it: its expiry or a tick was skipped (Beads `loka-j958`). An inactive value is exactly `{active: false, generation}`. The status tick job is an ordinary unbound `job.schedule` whose `job` is the status definition; it carries no body or generation binding and is never cancelled; the due job finds the active row whose `job_id` it is, and that row's target names the holder. The composer answers `protocol/fixtures/status_composition.json`. C5's bleed row, delta and bound job are specified in [C5](#bleed-and-bandage-composition); its transition uses the same composing time and final check.
 
-[Experience and levelling](mechanics.md#experience-and-levelling-toolbox-row-4) add one row per character, target `{kind: "levelling", character_id}`, kept in the `levelling` state section under its canonical target text, and the checked `levelling.set {character_id, expected, value}` delta, `value` being `{experience, allocated}` (`LevellingRow`). The composer refuses the write when `expected` differs from the stored row (null when absent), the experience falls, or any allocated count falls. Level and unspent points are never stored; the GameView's `levelling` field carries `{level, experience, next, unspent}` derived on read. Both kernels answer `protocol/fixtures/levelling_composition.json`.
+[Experience and levelling](mechanics.md#experience-and-levelling-toolbox-row-4) add one row per character, target `{kind: "levelling", character_id}`, kept in the `levelling` state section under its canonical target text, and the checked `levelling.set {character_id, expected, value}` delta, `value` being `{experience, allocated}` (`LevellingRow`). The composer refuses the write when `expected` differs from the stored row (null when absent), the experience falls, or any allocated count falls. Level and unspent points are never stored; the GameView's `levelling` field carries `{level, experience, next, unspent}` derived on read. The composer answers `protocol/fixtures/levelling_composition.json`.
 
-[Built rooms](mechanics.md#built-rooms-toolbox-row-s2-foundation) S5 adds one tombstone row per razed built room, target `{kind: "built", entity_id}`, kept in the `built` state section, and the checked `built.set {entity_id, expected, value}` delta, `value` being `{razed_at}` (`BuiltRow`). The composer refuses the write when `expected` differs from the stored row (null when absent) or the entity, read through the delta so far, is not a created row with origin kind `built`. Both kernels answer `protocol/fixtures/built_composition.json`.
+[Built rooms](mechanics.md#built-rooms-toolbox-row-s2-foundation) S5 adds one tombstone row per razed built room, target `{kind: "built", entity_id}`, kept in the `built` state section, and the checked `built.set {entity_id, expected, value}` delta, `value` being `{razed_at}` (`BuiltRow`). The composer refuses the write when `expected` differs from the stored row (null when absent) or the entity, read through the delta so far, is not a created row with origin kind `built`. The composer answers `protocol/fixtures/built_composition.json`.

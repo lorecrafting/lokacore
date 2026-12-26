@@ -1,11 +1,11 @@
 # protocol/
 
-The current contracts both kernels validate against (spec 04 §12, 14 §R3). The contracts in
+The current contracts the compiler and the kernel validate against (spec 04 §12, 14 §R3). The contracts in
 each file, with fields and examples: [contracts.gen.md](../docs/contracts.gen.md)
 (generated). Before changing anything here, read the [contract lessons](../docs/lessons/contracts.md).
 
 Every schema's contracts carry `examples` that must validate, and failing values with
-hand-written errors in `fixtures/invalid.json`; both kernels run both. The fixtures column
+hand-written errors in `fixtures/invalid.json`; the compiler and the kernel run both. The fixtures column
 lists only what a file adds to that.
 
 | File | Covers | Spec | Fixtures |
@@ -61,5 +61,5 @@ chapter's release, API, content hash and room count are recorded in
 [the retired chapter identity](https://github.com/lorecrafting/lokacore/blob/9b94cb5f094175727ff8cd7f7b26db44775c7a4d/docs/system/cartridge.md#retired-first-chapter-e1-candidate).
 
 `fixtures/escort.json` pins the API1.11 relation, transition, target, dialogue effect
-and policy supplement, including both portable composers and independent preconditions
+and policy supplement, including composition and independent preconditions
 ([escort mechanics](../docs/system/mechanics.md#escort1)).

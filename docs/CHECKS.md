@@ -19,8 +19,8 @@ their rules and red controls remain available for resumption.
   `mix xref graph --label compile-connected --fail-above 0`: zero cycles, zero
   compile-connected edges. When a compile edge is justified, replace the zero with a
   reviewed allowed list.
-- `ast-grep test` and `ast-grep scan --error` (`sgconfig.yml`, `lint/`): active CI checks the Elixir kernel
-  (`lib/loka/core`) and the TypeScript kernel (`kernel/ts/src`) rules and paths. The paused mobile rules
+- `ast-grep test` and `ast-grep scan --error` (`sgconfig.yml`, `lint/`): active CI checks the Elixir canonical
+  encoding and contract validation (`lib/loka/core`) and the TypeScript kernel (`kernel/ts/src`) rules and paths. The paused mobile rules
   (`lint/rules/mobile-*.yml`: [mobile import rules](system/architecture.md#mobile-import-rules), session
   contracts, no display text in the authority, renderer imports, which allow Skia, Reanimated and Worklets
   for the page curl; `mobile-book-raw-values`: no raw hex colour or numeric `fontSize` in

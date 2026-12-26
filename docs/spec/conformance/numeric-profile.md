@@ -24,7 +24,7 @@ Primary algorithm source: [Blackman/Vigna xoshiro128** 1.1](https://prng.di.unim
 
 ## Frozen v1 rules (R3)
 
-Both kernels (`lib/loka/core`, `kernel/ts/src`) implement exactly these rules; where the sections above are silent, this section governs. A change to any rule is a new profile version.
+The kernel (`kernel/ts/src`) implements exactly these rules, and the compiler (`lib/loka/core/canonical.ex`) the canonical JSON ones; where the sections above are silent, this section governs. A change to any rule is a new profile version.
 
 **Parsing.**
 - Whitespace between tokens is exactly space, tab, line feed and carriage return; any other character there, including a byte-order mark, is rejected. The top-level value may be any JSON value, scalars included. Data after it is rejected.

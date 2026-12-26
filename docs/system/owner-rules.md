@@ -113,6 +113,7 @@ and not repeated here.
   [current PM reconciliation](../decisions/pm-decision-legend-mechanics-reconciliation-2026-10-04.md)
   ([original direction](../decisions/owner-decision-legendmud-baseline-2026-10-03.md)).
 - The TypeScript kernel uses the responsibility folders and colocated rule helpers in [architecture.md](architecture.md#typescript-kernel), preserving semantics and deterministic ownership/purity guards ([record](../decisions/owner-decision-kernel-layout-2026-10-03.md)).
+- One engine, in TypeScript. Elixir keeps only the cartridge compiler; a server that runs stories needs the engine written again ([record](../decisions/owner-decision-one-kernel-2026-12-25.md)).
 
 - The engine owns mechanics; cartridges own numbers and world settings; no game-world value is a
   literal in the engine or a presenter. The inventory of values still to move:

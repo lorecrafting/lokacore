@@ -1,7 +1,7 @@
 id: elixir-kernel-pure
 valid:
   - "def step(state, cmd), do: Map.put(state, :last, cmd)"
-  - "def next(rng), do: Loka.Core.Rng.next(rng)"
+  - "def bytes(value), do: Loka.Core.Canonical.encode(value)"
   - "def f(x), do: Filesystem.ok(x)"
   - "def g(xs), do: Enum.map(xs, &(&1 + 1))"
   - "def h(state), do: state.self"

@@ -66,7 +66,9 @@ The split follows the residency classes of
 **Stays in both kernels, with its differential:** `portable_semantic_foundation`:
 canonical encoding and hash, checked integers, RNG, IdSource, the delta algebra
 (`compose`) and the invariant registry. A new delta operator or foundation change lands
-in both kernels.
+in both kernels. (Note 2026-12-25: no longer; the Elixir copy and its differential are deleted, and the
+port at the trigger includes the foundation,
+[owner decision](../../decisions/owner-decision-one-kernel-2026-12-25.md).)
 
 **TypeScript only until the trigger:** `portable_capability` rules (R5, R7/R8 and later)
 and their invariant checks.

@@ -446,7 +446,7 @@ pinned through the real loader (`mobile/authority/local-story/built.test.ts`).
 
 | Layer | Where | Refusal |
 | --- | --- | --- |
-| Compose (apply a delta) | `creationValid` and `initialPair` (`kernel/ts/src/foundation/creation.ts`; `Loka.Core.Creation`) | fault `precondition_failed`: the definition is not a structure, the owner is no body's owner, or an `entity.transfer` places the room |
+| Compose (apply a delta) | `creationValid` and `initialPair` (`kernel/ts/src/foundation/creation.ts`) | fault `precondition_failed`: the definition is not a structure, the owner is no body's owner, or an `entity.transfer` places the room |
 | Hydrate on apply | `raise`, `builtValid` (`kernel/ts/src/runtime/created.ts`) | `precondition_failed`, the same checks as on load |
 | Hydrate on load | the same, `loading` true | `save_corrupt` |
 

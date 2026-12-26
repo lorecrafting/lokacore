@@ -207,7 +207,7 @@ contracts_md =
       "",
       "## Other responsibilities (`protocol/residency.json`)",
       "",
-      "Foundation contracts that both kernels hold to golden parity, and host and authoring",
+      "Foundation contracts held to golden fixtures, and host and authoring",
       "responsibilities, which are never capabilities (05 §6). No fixtures: none bound yet.",
       "",
       "| Responsibility | Residency | Fixtures |",

@@ -267,7 +267,7 @@
       ]
     },
     "Responsibility": {
-      "description": "A row of the 05 §6 residency view that is not a registered capability (protocol/residency.json): a portable semantic foundation contract that both kernels must implement with golden cross-host parity, or a host or authoring responsibility named in 05 §6's 'Owns' column. fixtures lists the conformance files both kernels are tested against; an empty list means none is bound yet, never that none is needed. Host services are not made into gameplay capabilities by appearing here (05 §6).",
+      "description": "A row of the 05 §6 residency view that is not a registered capability (protocol/residency.json): a portable semantic foundation contract that the kernel must implement, held to golden fixtures, or a host or authoring responsibility named in 05 §6's 'Owns' column. fixtures lists the conformance files it is tested against; an empty list means none is bound yet, never that none is needed. Host services are not made into gameplay capabilities by appearing here (05 §6).",
       "type": "object",
       "properties": {
         "key": {
