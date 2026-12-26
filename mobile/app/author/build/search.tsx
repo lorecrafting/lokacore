@@ -79,8 +79,10 @@ function around(words: string) {
 /** A line's row: its words, whose they are, and the page they are on: the thing's, else the file of every text. */
 function spoken({ words, key = '', file = 'text.json' }: Line): Item {
   file = file.replace(/\.cut$/, '.json'); // a cutscene's lines stand beside the file that names it
-  const fact = file === 'facts.json' && known.story?.facts?.find((f) => f.meaning === words);
-  if (fact)
+  const facts = (file === 'facts.json' && known.story?.facts) || [];
+  const [fact, twin] = facts.filter((f) => f.meaning === words);
+  if (fact && !twin)
+    // two that mean the same: the page of all facts, never the wrong one
     return {
       ...{ kind: 'words', label: around(words), detail: cap(kindOf(fact.ref)) },
       ...{ id: `facts:${fact.ref}`, ref: fact.ref },

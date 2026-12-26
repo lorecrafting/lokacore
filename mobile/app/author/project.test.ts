@@ -434,7 +434,8 @@ test('a world that could not be read is said so, not as loading', async (t) => {
   }
 });
 
-// Breaks: a fact found by a later word of what it means opening the page of all facts; or, found by its name, listed again.
+// Breaks: a fact found by a later word of what it means opening the page of all facts; or, found by its name, listed again;
+// or, of two facts that mean the same, the first opened for either.
 test('the words of a fact lead to it', async () => {
   const ref = R('fact', 'met_nell');
   const meaning = 'Nell knows the player; she asks no more.';
@@ -446,6 +447,10 @@ test('the words of a fact lead to it', async () => {
   assert.deepEqual(p.opens, [`facts:${ref}`]);
   await p.type('knows', 200);
   assert.deepEqual(p.labels().slice(1), ['Nell knows the playerFact']);
+  known.story = { ...told, facts: [...told.facts, { ref: R('fact', 'knows_too'), meaning }] };
+  await p.type('asks', 200);
+  await p.press('“…the player; she asks no more.”Facts');
+  assert.equal(p.opens.at(-1), 'def:facts.json');
   await p.type('');
 });
 
