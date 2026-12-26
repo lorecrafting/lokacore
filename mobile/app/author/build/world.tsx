@@ -137,14 +137,16 @@ const maker = (at: At, p: Step[], kind: string, doc: unknown) => {
   return k && { one: k.one, go: () => void newFor(at, p, k, doc) };
 };
 
-type Aimed = { target?: { kind?: string } };
+type Aimed = { command?: string; target?: { kind?: string }; on?: { event?: string } };
+/** The sort of an action (one a command runs has its own fields, any other is known by its target), or of a rule (its event). */
+const sort = (a?: Aimed) => (a?.command ? 'command' : (a?.target?.kind ?? a?.on?.event));
 /** What `at`'s thing, saying `doc`, may extend: the others of its kind, those that are only patterns among them (extends.ex),
- * and for a spell or an action one done to the same sort of thing, as the two targets become one. */
+ * and for a spell, an action or a rule one of the same sort, as the two targets or events become one. */
 const patterns = (at: At, doc?: Aimed) => {
   const mine = stem(at.file);
-  const actions = (known.story as { actions?: Record<string, Aimed> } | undefined)?.actions;
-  const aim = (at.kind === 'actions' && doc?.target?.kind) || undefined;
-  const other = (k: string) => (aim && (actions?.[k]?.target?.kind ?? aim)) !== aim;
+  const its = (known.story as Record<string, Record<string, Aimed>> | undefined)?.[at.kind!];
+  const aim = (['actions', 'reactions'].includes(at.kind!) && sort(doc)) || undefined;
+  const other = (k: string) => (aim && (sort(its?.[k]) ?? aim)) !== aim;
   const keys = held().flatMap((t) => (t.dir === at.kind ? [t.key] : []));
   return [...keys, ...choices(nodeOf(at.kind!), known.nodes)].filter(
     (k) => k !== mine && !other(k),
@@ -172,11 +174,12 @@ export const refs = (read: Read) => (at: At, p: Step[], v: unknown, s: Shape) =>
     const its = roles?.[String(v)]?.[cast] ?? (v as string) ?? '';
     return ref(read, at, p, its, { kind: cast, keys: choices(cast, reachable(known.nodes, known.story, at.file)) }); // prettier-ignore
   }
+  const doc = read(at.file) as Aimed;
   if (own.join() === 'extends' && (v === undefined || typeof v === 'string'))
     return ref(read, at, p, v ?? '', {
       kind: nodeOf(at.kind!),
-      keys: patterns(at, read(at.file) as Aimed),
-      only: (read(at.file) as Aimed | undefined)?.target?.kind === 'spell',
+      keys: patterns(at, doc),
+      only: at.kind === 'reactions' || ['spell', 'command'].includes(sort(doc) ?? ''), // New's is another sort
     });
   // a global ref's object keeps its own form
   if (

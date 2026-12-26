@@ -32,7 +32,7 @@ import { foot, io, refusal } from './roomedit.tsx';
 import { lines, scenic } from './scene.tsx';
 import { calendar } from './play.tsx';
 import { overlaid, whole } from './held.ts';
-import { turns } from './turns.ts';
+import { roomy, turns } from './turns.ts';
 import { refusePlan } from '../../../../kernel/ts/play/spawns.ts';
 import { laidOut } from './palette.tsx'; // a cycle: read at render time only
 import { schedule } from './schedule.tsx';
@@ -86,7 +86,9 @@ function cartridge() {
 function mechanics(kind: string, doc: Obj, defs: Defs, used: boolean): Mechanics | undefined {
   if (!cart || Array.isArray(doc)) return undefined;
   const c = cart;
-  const menu = addable(kind, REGISTRY, doc, []).filter((f) => f !== 'abstract'); // a Fields pick (audit F4.7)
+  // a rule on an event told of no room is of no zone (turns.ts `zoned`)
+  const not = kind === 'reactions' && !roomy((doc.on as Obj)?.event, defs) ? 'zone' : undefined;
+  const menu = addable(kind, REGISTRY, doc, []).filter((f) => f !== 'abstract' && f !== not); // a Fields pick (audit F4.7)
   // an action is offered only its own definition's fields (action.ts `menuOf`; a command action its own)
   const def = Object.hasOwn(doc, 'command') ? 'source.ActionDefinition' : undefined;
   const own = kind === 'actions' ? menuOf(menu, defs as never, def) : menu;
@@ -103,6 +105,7 @@ function mechanics(kind: string, doc: Obj, defs: Defs, used: boolean): Mechanics
       ...(['command', 'outcomes'].some((f) => Object.hasOwn(doc, f)) ? menu : []).filter(
         (f) => !own.includes(f),
       ),
+      ...(not ? [not] : []),
       ...(used ? ['abstract'] : []), // a pattern is in no world: what names or places this would name nothing
     ],
     blocked: blocked.map((b) => ({

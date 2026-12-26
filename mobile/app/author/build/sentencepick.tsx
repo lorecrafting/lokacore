@@ -112,7 +112,6 @@ function start(l: Leaf, j: number) {
   const extra = more[tagOf(v)];
   const need = extra && !Object.keys(extra).some((f) => ousted({ ...v, ...extra }, f).length);
   // these events need a room too, a rule the schema keeps on the reaction, not on the event: the Book's
-  // ponytail: a rule with a `zone` takes none; switched to one of these it is refused until Room is removed
   const here = known.here() ?? '';
   const room = ROOMED.includes(String(v.event)) && !v.room;
   const at = room && (choices('room', nodes).includes(here) ? here : key('room'));

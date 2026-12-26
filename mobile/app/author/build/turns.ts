@@ -2,6 +2,7 @@
 // modules cartridge.json must turn on for the compiler to take it, and the words of a file that holds no {prose}.
 import { declares, declaring, turnOn } from '../../../../kernel/ts/play/allowed.ts';
 import { change } from '../../../../kernel/ts/play/edit_model.ts';
+import type { Defs } from '../../../../kernel/ts/play/generic.ts';
 import { cast } from './cast.ts';
 import type { At, Obj, Ops, Step, Write } from './formwrite.ts';
 
@@ -106,6 +107,21 @@ const pooled = (doc: Obj | undefined, o: Ops): Ops =>
       ]
     : o;
 
+/** Whether an event is told of a room: only such a rule can be one for every room of a zone (zones.ex). */
+export const roomy = (event: unknown, defs: Defs) =>
+  (defs['source.ReactionRule'] as any)?.properties.on.anyOf.some(
+    (b: any) => b.properties?.event?.const === event && b.properties.room,
+  );
+/** A rule for every room of a zone given another event: it names no room of its own, and an event told of none ends the zone. */
+function zoned(doc: Obj, o: Ops, defs: Defs): Ops {
+  const on = o.find((x) => x.path.join() === 'on');
+  if (doc.zone === undefined || !on || 'delete' in on) return o;
+  const { room: _, ...rest } = on.value as Obj;
+  return roomy(rest.event, defs)
+    ? o.map((x) => (x === on ? { ...on, value: rest } : x))
+    : [...o, { path: ['zone'], delete: true }];
+}
+
 /** Every write of `o` to `at`'s file, whose document is `doc`: one a file, cartridge.json's first. */
 export function turns(at: At, doc: unknown, o: Ops, cart: Cart | undefined, text: Source): Write[] {
   const kind = at.kind!;
@@ -114,6 +130,7 @@ export function turns(at: At, doc: unknown, o: Ops, cart: Cart | undefined, text
   const own: Ops = root ? o.map((x) => ('delete' in x ? x : { ...x, value: keyed(x.value, x.path as Step[], text.doc as Obj, said) })) : kind === 'statuses' ? pooled(doc as Obj, o) : [...o]; // prettier-ignore
   if (root) own.push(...banded(doc, own, text.doc as Obj, said));
   own.push(...paired(own));
+  if (kind === 'reactions') own.splice(0, own.length, ...zoned((doc ?? {}) as Obj, own, at.defs));
   if (kind === 'dialogues') own.splice(0, own.length, ...cast(doc as Obj, own));
   const on: Ops = [];
   if (cart) {
