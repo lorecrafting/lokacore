@@ -39,9 +39,26 @@ export const begun = (at: At, path: Step[]) => {
   return h && `Not in the game yet. It still needs: ${names.join(', ')}.`;
 };
 
+/** `op`, with the part it goes into when `doc` has none there yet: a part drawn while it lacks everything. */
+function rooted(doc: unknown, op: Ops[number]): Ops[number] {
+  let at = doc as any;
+  const { path, value } = op as { path: Step[]; value?: unknown };
+  const gone = path.findIndex((s) => (at = at?.[s]) === undefined);
+  if ('delete' in op || gone < 0 || gone === path.length - 1) return op;
+  const inside = path.slice(gone + 1).reduceRight<unknown>((v, s) => (typeof s === 'number' ? [v] : { [s]: v }), value); // prettier-ignore
+  return { path: path.slice(0, gone + 1), value: inside };
+}
+
 /** What to send of `o`, written to a file whose document on the disk is `doc`: it and what is held with it, once
  * they are whole. Undefined when nothing is to be sent: `o` is held, or took back what was. */
-export function whole(file: string, doc: unknown, root: Obj, defs: Defs, o: Ops): Ops | undefined {
+export function whole(
+  file: string,
+  doc: unknown,
+  root: Obj,
+  defs: Defs,
+  asked: Ops,
+): Ops | undefined {
+  const o = [rooted(drawn(file, doc), asked[0]!), ...asked.slice(1)] as Ops;
   const all = of(file);
   const path = o[0]!.path as Step[];
   const near = all.filter((h) => under(path, h.at) || under(h.at, path));

@@ -142,7 +142,8 @@ test('a rule with no condition reads Always, between When and Then', async () =>
   const offers = s
     .shown()
     .flatMap((x) => /^(?:add|mechanic) (\w+) /.exec(String(x.key))?.[1] ?? []);
-  assert.ok(offers.includes('zone') && !offers.includes('when'), `offered again: ${offers}`);
+  assert.ok(offers.includes('after') && !offers.includes('when'), `offered again: ${offers}`);
+  assert.ok(!offers.includes('zone'), 'an hour happens in no room, so zones.ex refuses it');
   await s.press(WORDS.condition);
   assert.deepEqual(await s.press('the player holds no lit light'), [
     { path: ['when'], value: { op: 'light_off' } },

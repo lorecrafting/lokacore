@@ -21,7 +21,8 @@ const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'
 const defs = read('schemas/source/defs.schema.json').$defs;
 const ROOTS = ['cartridge', 'facts', 'text', 'resources', 'attributes', 'layout']; // kernel/ts/play/guard.ts ROOTS: one file each
 const settle = () => new Promise((r) => setTimeout(r));
-const files = new Map<string, unknown>();
+const MOVES = { resources: { mv: { regen: { by_position: { standing: 1 } } } } }; // what a drink restores
+const files = new Map<string, unknown>([['resources.json', MOVES]]);
 const every = Object.fromEntries(
   (read('protocol/capability_registry.json') as { key: string; version: number }[]).map((c) => [
     c.key,
@@ -243,9 +244,9 @@ async function edit(s: { file: string; shown: () => any[] }, path: unknown[], th
   if (empty) (empty.props.onChangeText('a'), empty.props.onBlur(), await settle()); // a riddle's answer: letters only
 }
 
-/** The root field's value after write `o`, which may be inside it. */
-const whole = (o: { path: unknown[]; value?: unknown }) =>
-  o.path.slice(1).reduceRight((v, k) => (typeof k === 'number' ? [v] : { [String(k)]: v }), o.value); // prettier-ignore
+/** The root field's value after write `o`, which may be inside it: what a change of `p` starts from. */
+const from = (p: string, o?: { path: unknown[]; value?: unknown }) =>
+  p === 'liquids.resource' ? 'hp' : o ? o.path.slice(1).reduceRight((v, k) => (typeof k === 'number' ? [v] : { [String(k)]: v }), o.value) : '7'; // prettier-ignore
 
 const rows = Object.entries(read('kernel/ts/play/registry.json') as Record<string, any>).flatMap(
   ([p, r]) =>
@@ -282,7 +283,7 @@ for (const [p, op] of rows) {
       const mine = (o: any) => f === o.path[0] || !TURNED.test(String(o.path[0]));
       const its = async (g: string, d: object) => (await gesture(kind, f, g, d)).filter(mine);
       ops = await its('create', { ...v });
-      if (op !== 'create') ops = await its(op, { ...v, [f]: ops[0] ? whole(ops[0]) : '7' });
+      if (op !== 'create') ops = await its(op, { ...v, [f]: from(p, ops[0]) });
       if (ops.length) break;
     }
     assert.deepEqual([...new Set(ops.map((o) => o.path[0]))], [f]);
@@ -291,8 +292,7 @@ for (const [p, op] of rows) {
   });
 }
 
-// Breaks: a modal scene's Add offering no treatment, or adding it with a value other than its one enum
-// (registry treatment:reverie, book scene.tsx).
+// Breaks: a modal scene's Add offering no treatment, or adding it with a value other than its one enum.
 test('treatment:reverie: Add on a modal scene writes treatment reverie', async () => {
   const ops = await gesture('scenes', 'treatment', 'create', { control: 'modal' });
   assert.deepEqual(
@@ -347,7 +347,7 @@ test('each gesture writes the exact value at the exact path', async () => {
   assert.deepEqual(await typeIn(s, ['tick_every'], '6'), [{ path: ['tick_every'], value: 6 }]);
   turn(s, 'is', '', 'name');
   assert.deepEqual(await typeIn(s, ['name'], 'y'), [{ path: ['name'], value: { prose: 'y' } }]);
-  // a reference names a pool or a resource of resources.json (read as {} by the every-kind rows)
+  // a reference names a pool or a resource of resources.json
   assert.deepEqual(await typeIn(s, ['resource'], 'mp'), []);
   assert.deepEqual(await typeIn(s, ['resource'], 'ma'), [{ path: ['resource'], value: 'ma' }]);
   files.set('resources.json', { resources: { gold: {} } });

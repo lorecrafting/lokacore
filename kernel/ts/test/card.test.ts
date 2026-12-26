@@ -511,6 +511,7 @@ test('a reference picker takes the kind its field names and refuses an unknown i
   assert.equal(pickKind(['shop', 'offers', 0, 'item']), 'item');
   assert.equal(pickKind(['daily_schedule', '8', 'room']), 'room');
   assert.equal(pickKind(['services', 1]), 'service');
+  assert.equal(pickKind(['applies', 0]), 'status'); // a drink's
   assert.equal(pickKind(['items', '2']), 'item'); // a form's index arrives as a digit string
   assert.equal(pickKind(['location', 'npc']), 'npc');
   assert.equal(pickKind(['policy', 'with']), 'npc'); // leaf_refs.ex: a policy's `with` names an npc

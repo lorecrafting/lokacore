@@ -18,7 +18,7 @@ const { known } = await import('./build/known.ts');
 const { give } = await import('./build/given.ts');
 const { load } = await import('./build/generic.tsx');
 const { things } = await import('./build/things.ts');
-const { aim, aimAt, unaim, opened: folds } = await import('./build/formwrite.ts');
+const { aim, aimAt, holding, unaim, opened: folds } = await import('./build/formwrite.ts');
 
 const root = new URL('../../../', import.meta.url);
 const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'));
@@ -389,7 +389,8 @@ test('a cutscene on an action keeps all that its moment has', async () => {
   s.all();
   await s.press(`fold ${s.file}:["+advanced"]`);
   const kind = s.shown().find((x) => x.props?.onPress && /^branch /.test(String(x.key)) && words(x) === 'presentation_only')!; // prettier-ignore
-  const wrote = await s.press(String(kind.key));
+  await s.press(String(kind.key));
+  const wrote = holding.splice(0).flatMap((h) => h.ops); // a dream needs a name and an end first
   assert.deepEqual(wrote.find((o) => o.path.join() === 'on')?.value, on);
 });
 

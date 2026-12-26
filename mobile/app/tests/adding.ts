@@ -20,7 +20,8 @@ const NOT = /^(Cancel|Close|Back|Not now|Done|Delete|Remove|Move|Open|Copy)/;
 /** What a field that asks is given, by the words beside it; else the first number that is not nothing. */
 const TYPED: [RegExp, string][] = [
   [/^From/, '0'],
-  [/key|name|word|phrase|sound|answer/i, 'zed'],
+  [/^Bank/, 'Z'],
+  [/key|name|word|phrase|sound|answer|ending/i, 'zed'],
 ];
 const typed = (field: string) => TYPED.find(([is]) => is.test(field))?.[1] ?? '1';
 const pressed = async (at?: string) => buttons(await draw(at));
@@ -112,20 +113,29 @@ async function answer(name: string) {
   holding.push(...held);
   const given = new Set<string>();
   const isNew = (n: any) => !!n.props.onPress && /^New /.test(label(n));
-  for (let i = 0; i < 14 && holding.length; i++) {
+  for (let i = 0; i < 30 && holding.length; i++) {
     const all = await draw();
     const from = all.findIndex((n) => /It still needs/.test(String(n?.props?.children ?? '')));
     const open = all.slice(Math.max(from, 0)).filter((n) => {
       if (!n?.props || given.has(sign(n)) || (base.has(sign(n)) && !isNew(n))) return false;
-      if (isField(n)) return !n.props.defaultValue;
+      if (isField(n)) return !(n.props.value ?? n.props.defaultValue);
       const picked = n.props.accessibilityState?.selected;
       return n.props.onPress && !picked && !NOT.test(label(n));
     });
     const next = open.find(isNew) ?? open[0];
     if (!next) return;
-    given.add(sign(next));
-    if (isField(next)) await type(next, /Gear/.test(name) ? 'head' : typed(label(next)));
-    else await press(next);
+    const lacked = JSON.stringify(holding[0]!.lacks);
+    if (isField(next)) {
+      await type(next, /Gear/.test(name) ? 'head' : typed(label(next)));
+      if (JSON.stringify(holding[0]?.lacks) === lacked) next.props.onChangeText(''); // a name of nothing there: its picks stand again
+    } else await press(next);
+    // a step on: what one thing was given may be the answer to the next, and a list may want another entry
+    if (JSON.stringify(holding[0]?.lacks) !== lacked)
+      for (const g of given) {
+        const [key, name] = g.split('|');
+        if (key === name || (/few/.test(JSON.stringify(holding[0]?.lacks)) && /^item /.test(g)))
+          given.delete(g);
+      }
     wrote();
   }
 }
@@ -158,21 +168,13 @@ export async function adds(was: Files, starts: string[], depth = 1, only = /./):
       await choose(s.at, o.name);
       await answer(o.name);
       out.tried.push(said);
-      if (!wrote()) {
+      if (!wrote() || holding.length) {
         out.nothing.push(said);
         if (process.env.SAY)
-          console.log(
-            said,
-            writes.map((w) => w[0] + w[1]).join(),
-            refused(),
-            JSON.stringify(holding.map((h) => h.lacks)),
-          );
+          console.log(said, refused(), JSON.stringify(holding.map((h) => h.lacks))); // why
         continue;
       }
       const why = (await compiles()) || refused();
-      if (why && process.env.SAY)
-        for (const [f, t] of files())
-          if (s.files.get(f) !== t) console.log(f, t.replace(/\s+/g, ' '));
       if (why) out.refused.push(`${said}: ${why.split('\n').slice(0, 2).join(' ')}`);
       else if (via.length < depth) states.push({ files: files(), at: page.at, via });
     }

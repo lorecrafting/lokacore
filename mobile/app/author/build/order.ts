@@ -127,7 +127,7 @@ const numbered = (path: Step[]) => {
 const ONE: Record<string, string> = {
   ...{ applies: 'status', affects: 'bonus', immune: 'immunity', aliases: 'word' },
   ...{ modifies: 'attribute', ticks: 'pool', blocks: 'action', allows: 'action', growth: 'level' },
-  ...{ ranks: 'level name', costs: 'cost' },
+  ...{ ranks: 'level name', costs: 'cost', assign: 'fact' },
   ...{ name_variants: 'other name', description_variants: 'other description' },
   room_line_variants: 'other line in the room',
   ...{ recovery_rooms: 'room', variants: 'other description' },

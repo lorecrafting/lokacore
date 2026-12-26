@@ -55,6 +55,7 @@ export const PICK_NAMES: Record<string, string> = {
   recipient: 'npc',
   'attack_profile.effect': 'bleed',
   'bandage.effect': 'bleed',
+  applies: 'status',
   cures: 'status',
   grants: 'topic',
   immune: 'status',

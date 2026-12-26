@@ -9,7 +9,6 @@ import {
   choices,
   newEntry,
   pickable,
-  POOLS,
   reachable,
   refusePick,
   rootNames,
@@ -20,7 +19,7 @@ import { ink } from './build.ts';
 import { zoneField } from './areapick.tsx';
 import { castKind } from './cast.ts';
 import { block, INPUT } from './form.tsx';
-import { fitting, killing } from './fits.ts';
+import { type Aimed, fitting, killing, patterns, pooled, sort } from './fits.ts';
 import { KINDS, makes } from '../../../../kernel/ts/play/kinds.ts';
 import { NAMED } from '../../../../kernel/ts/play/mapedit.ts';
 import {
@@ -38,8 +37,8 @@ import {
 } from './formwrite.ts';
 import { COMMANDS } from '../../../../kernel/ts/play/allowed.ts';
 import { nodeOf } from '../../../../kernel/ts/play/keys.ts';
-import { offers, ordered, stem } from './refs.ts';
-import { held, known } from './known.ts';
+import { offers, ordered } from './refs.ts';
+import { known } from './known.ts';
 import { row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 import { ownCaption } from './captions.ts';
@@ -137,22 +136,6 @@ const maker = (at: At, p: Step[], kind: string, doc: unknown) => {
   return k && { one: k.one, go: () => void newFor(at, p, k, doc) };
 };
 
-type Aimed = { command?: string; target?: { kind?: string }; on?: { event?: string } };
-/** The sort of an action (one a command runs has its own fields, any other is known by its target), or of a rule (its event). */
-const sort = (a?: Aimed) => (a?.command ? 'command' : (a?.target?.kind ?? a?.on?.event));
-/** What `at`'s thing, saying `doc`, may extend: the others of its kind, those that are only patterns among them (extends.ex),
- * and for a spell, an action or a rule one of the same sort, as the two targets or events become one. */
-const patterns = (at: At, doc?: Aimed) => {
-  const mine = stem(at.file);
-  const its = (known.story as Record<string, Record<string, Aimed>> | undefined)?.[at.kind!];
-  const aim = (['actions', 'reactions'].includes(at.kind!) && sort(doc)) || undefined;
-  const other = (k: string) => (aim && (sort(its?.[k]) ?? aim)) !== aim;
-  const keys = held().flatMap((t) => (t.dir === at.kind ? [t.key] : []));
-  return [...keys, ...choices(nodeOf(at.kind!), known.nodes)].filter(
-    (k) => k !== mine && !other(k),
-  );
-};
-
 /** A source file's form's long field (`At.long`; `read` a root file's doc): a definition reference
  * (`DefinitionRef`) names a key of its field's kind (`pickKind`) the file may name; with none known
  * it stays typed. */
@@ -181,9 +164,10 @@ export const refs = (read: Read) => (at: At, p: Step[], v: unknown, s: Shape) =>
       keys: patterns(at, doc),
       only: at.kind === 'reactions' || ['spell', 'command'].includes(sort(doc) ?? ''), // New's is another sort
     });
-  // a global ref's object keeps its own form
+  // a global ref's object keeps its own form; a status it gives may be its bare key
+  const bare = hour || (own.at(-2) === 'applies' && s.as === 'scalar');
   if (
-    !(hour || (s.as === 'claimed' && s.claim === 'DefinitionRef')) ||
+    !(bare || (s.as === 'claimed' && s.claim === 'DefinitionRef')) ||
     (v !== undefined && typeof v !== 'string')
   )
     return undefined;
@@ -193,8 +177,7 @@ export const refs = (read: Read) => (at: At, p: Step[], v: unknown, s: Shape) =>
     ? rootKeys(read)[kind]
     : choices(kind, reachable(known.nodes, known.story, at.file));
   if (!keys) return undefined; // its root file unread: typed, refusing nothing
-  const all = kind === 'resource' ? [...new Set([...POOLS, ...keys])] : keys;
-  return ref(read, at, p, v ?? '', { kind, keys: all });
+  return ref(read, at, p, v ?? '', pooled(read, at.kind, own, kind, keys));
 };
 
 /** `keys` matching `text` by key or `name`, case ignored: the equal, then those starting with it, then

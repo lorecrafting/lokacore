@@ -1,7 +1,11 @@
 // What a field that names a thing takes, beyond its kind, and what New writes there so the thing fits
 // (docs/system/book-ui.md "Author mode"): the compiler refuses a fact of another shape.
 import type { FactUsage } from '../../../../kernel/ts/play/fact_usage.ts';
-import type { Obj, Step } from './formwrite.ts';
+import { nodeOf } from '../../../../kernel/ts/play/keys.ts';
+import { choices, POOLS } from '../../../../kernel/ts/play/world_card.ts';
+import type { At, Obj, Step } from './formwrite.ts';
+import { held, known } from './known.ts';
+import { stem } from './refs.ts';
 import { fresh, takes } from './factrow.ts';
 import { given, pays } from './given.ts';
 
@@ -73,11 +77,15 @@ function carried(keys: string[], file: string) {
 export function fitting(
   path: Step[],
   kind: string,
-  keys: string[],
+  all: string[],
   facts: FactUsage[] = [],
   doc?: unknown,
   file = '',
 ) {
+  // a list names a thing once, but a way goes through a room as often as it likes
+  const list: unknown = path.slice(0, -1).reduce<any>((v, s) => v?.[s], doc);
+  const others = Array.isArray(list) && kind !== 'room' ? list.filter((_, i) => i !== path.at(-1)) : []; // prettier-ignore
+  const keys = all.filter((k) => !others.some((o) => refKey(o) === k));
   if (killing(path, kind))
     return killed(kind, keys, path.slice(0, -1).reduce<Obj>(inside, doc as Obj));
   // a lesson pays its teacher, in a pool they have (skills.ex `lesson`)
@@ -135,3 +143,44 @@ export function fitted(
     ? { location: { in: 'template' }, mass_grams: 0, container: true }
     : {};
 }
+
+/** Whether `path` of a `kind` is the pool food or a drink restores: the engine lets it be Movement alone,
+ * and only one that comes back by itself (food.ex `restores?`). */
+const fed = (kind: string | undefined, path: Step[]) =>
+  path.at(-1) === 'resource' && (kind === 'liquids' || path[0] === 'edible');
+type Pools = { resources?: { mv?: { regen?: { by_position?: { standing?: number } } } } };
+type Read = (file: string) => unknown;
+const feeds = (read: Read) =>
+  ((read('resources.json') as Pools)?.resources?.mv?.regen?.by_position?.standing ?? 0) > 0 ? ['mv'] : []; // prettier-ignore
+/** The pools a field at `path` may name, of the world's `keys`. */
+export const pooled = (
+  read: Read,
+  of: string | undefined,
+  path: Step[],
+  kind: string,
+  keys: string[],
+) =>
+  fed(of, path)
+    ? { kind, keys: feeds(read), only: true }
+    : { kind, keys: kind === 'resource' ? [...new Set([...POOLS, ...keys])] : keys };
+/** A liquid's fields greyed in a world with no such pool. */
+export const dry = (kind: string, read: Read) =>
+  kind === 'liquids' && !feeds(read).length
+    ? ['resource', 'amount'].map((field) => ({ field, caps: [], needs: true }))
+    : [];
+
+export type Aimed = { command?: string; target?: { kind?: string }; on?: { event?: string } };
+/** The sort of an action (one a command runs has its own fields, any other is known by its target), or of a rule (its event). */
+export const sort = (a?: Aimed) => (a?.command ? 'command' : (a?.target?.kind ?? a?.on?.event));
+/** What `at`'s thing, saying `doc`, may extend: the others of its kind, those that are only patterns among them (extends.ex),
+ * and for a spell, an action or a rule one of the same sort, as the two targets or events become one. */
+export const patterns = (at: At, doc?: Aimed) => {
+  const mine = stem(at.file);
+  const its = (known.story as Record<string, Record<string, Aimed>> | undefined)?.[at.kind!];
+  const aim = (['actions', 'reactions'].includes(at.kind!) && sort(doc)) || undefined;
+  const other = (k: string) => (aim && (sort(its?.[k]) ?? aim)) !== aim;
+  const keys = held().flatMap((t) => (t.dir === at.kind ? [t.key] : []));
+  return [...keys, ...choices(nodeOf(at.kind!), known.nodes)].filter(
+    (k) => k !== mine && !other(k),
+  );
+};

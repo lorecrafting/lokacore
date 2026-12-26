@@ -26,10 +26,13 @@ import { act, greyed } from './sheet.tsx';
 
 type Props = Extract<Shape, { as: 'object' }>;
 /** What a field needs that is not another field of the thing. */
+const MOVES = 'needs movement points that come back by themselves';
 const WANTS: Record<string, string> = {
   'npcs.drops': 'needs fights in this game, and hit points that do not come back',
   'npcs.locks': 'needs Stealing in World settings',
   'npcs.mount': 'needs Riding in World settings',
+  'liquids.resource': MOVES,
+  'liquids.amount': MOVES,
 };
 const why = (kind: string | undefined, b: Mechanics['blocked'][number]) =>
   b.caps.length

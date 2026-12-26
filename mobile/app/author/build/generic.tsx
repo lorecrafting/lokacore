@@ -1,4 +1,4 @@
-// size: allow 345, the generic sheet: one file read, its form's state and its page
+// size: allow 346, the generic sheet: one file read, its form's state and its page
 // The generic sheet (design §6.4, slice 2.3): any source file's fields, drawn from its kind's schema
 // by form.tsx (`def:<file>`). The file and its `/schema/<dir>` are read from the
 // watcher; the server validates each write.
@@ -25,6 +25,7 @@ import './first.tsx'; // sets known.first
 import { block, field, WORDS } from './form.tsx';
 import { runs, type At, type Block, type Mechanics, type Obj, type Ops } from './formwrite.ts';
 import { afterFields } from './homes.tsx';
+import { dry } from './fits.ts';
 import { refOf, stem } from './refs.ts';
 import { known } from './known.ts';
 import { heads, quietly } from './ownpage.tsx'; // a cycle: read at render time only
@@ -109,7 +110,7 @@ function mechanics(kind: string, doc: Obj, defs: Defs, used: boolean): Mechanics
       ...(not ? [not] : []),
       ...(used ? ['abstract'] : []), // a pattern is in no world: what names or places this would name nothing
     ],
-    blocked: blocked.map((b) => ({
+    blocked: [...blocked, ...dry(kind, (f) => load(f)?.doc)].map((b) => ({
       ...b,
       on: on(b.field) && ['cartridge.json', c.was, on(b.field)!],
     })),
