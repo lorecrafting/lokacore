@@ -978,7 +978,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   each saying `spoken by <key>` or `sold by <key>` under it; with no person open both are
   greyed (`open a person first`), since a dialogue needs a speaker and Project's New would bind
   the world's first person; then `Cutscene` and `Rule (when X happens, do Y)` (Project's New cutscene and
-  New rule) and `More…`, which opens the Project panel. With no room in the Book the
+  New rule) and `More…`, which opens the Project panel at `＋ Add something`. With no room in the Book the
   room rows are greyed (`the Book shows no room yet`). The Add sheet stays under the sheet a row
   opens, so Back returns to it.
 - **Checks.** While Build is on the strip carries a button `Checks N`, N the not
@@ -1582,9 +1582,10 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
 
 - **Project** (`contents.tsx`, `namelist.tsx`, `search.tsx`, `things.ts`; loka-mgcff.10). The strip's `Project` opens
   the panel, or closes it when that is the top sheet. At its top stands one search field, `Search names, words and commands`; under it, while nothing is searched
-  for, `Story`, `Facts` and `World settings`, each a press to its page, then a row for each kind the world has things of, its name
-  (`Loading…` until the world is first read; [`kinds.ts`](../../kernel/ts/play/kinds.ts)) and its count, the common ones first. At the foot, two folds, one open at a time: `＋ Add something` and `Recent changes` (the journal, under `Recently opened`, the last five things opened, the latest first). What is open is kept over a reload.
-  - **A kind** opens to the names of its things in the latest story, in name order, in a line of text: twelve, then `and N more`, which shows them all. Two of one name have their
+  for, `Story`, `Facts` and `World settings`, each a press to its page, `Lately: ` with the last five things opened, the latest first, then a row for each kind the world has things of, its name
+  (`Loading…` until the world is first read; [`kinds.ts`](../../kernel/ts/play/kinds.ts)) and its count, the common ones first, three or more others under one row, `N more kinds`: shut, it fits a screen (loka-mgcff.17).
+  At the foot, in sight however long the list, `＋ Add something` and `Recent changes` (the journal): either stands in the place of the kinds, and its press again brings them back. What is open is kept over a reload.
+  - **A kind** opens to the names of its things in the latest story, in name order, one a line, and shuts the one open before; more than twenty stand by area, those in none last. The list is one stop of Tab: Up and Down go along it. Two of one name have their
     room, speaker or area beside them, else their place among the alike (`(1 of 2)`); a conversation is its first words, a rule its *When*. A press opens the thing's own page,
     else its `def:<file>` sheet; a conversation, its line on its speaker's page. To play from a room is on the Map, on its page and among Search's commands, not here.
   - **New.** Under `＋ Add something` stands `New <kind>` for every kind that can be made. It makes the kind's
@@ -1596,7 +1597,8 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
     no words, an unwritten line none, a script's direction (`sets: …`) none, and a thing's own name is not listed again as words. What a fact means leads to the fact, which is not listed twice. Each row is the name alone, with a dim word beside it for its kind and
     where it is, never a key. A press opens the thing's page, a fact its line on Facts, a line no thing owns its field among the texts, a beat Story;
     a command runs. Undo is offered only while the strip's shows; a room command with no room selected opens the Map to pick one.
-    `Clear` empties the field; a refused `/find` says so; nothing found, `Nothing found.`
+    `Story`, `Facts`, `World settings`, `Map` and `Checks` are found too, each a `Page`.
+    `Clear` empties the field; a refused `/find` says so; nothing found, `Nothing is called “…”.` and New for a room, a person and an item.
   - **Keys.** Cmd-K (Ctrl-K) opens Project with the cursor in the field. In it, Up and Down choose a row (the first at each new search, shown as the
     selected act), Enter opens it, Esc clears the search; anywhere else Esc is that place's.
     What refers to one attribute is not shown: all share one page (the old Find's list went with it).

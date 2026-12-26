@@ -19,7 +19,7 @@ const WORDS = {
 };
 
 /** `name` with its number when another of its kind has the same and is in the same place; `where` the room, person or area it is with; `area` a
- * room's own. */
+ * room's own, or that of the room it is in. */
 export type Thing = {
   ref: string;
   key: string;
@@ -166,6 +166,10 @@ function read(): Thing[] {
     ruleRows(refs.filter((r) => nodeOf(r) === 'reaction')).map((r) => [r.key, r.words]),
   );
   const areaOf = new Map(known.rooms.map((r) => [r.ref, r.area ?? undefined]));
+  const areaAt = (ref: string, home = '') =>
+    areaOf.get(ref) ??
+    areaOf.get(at.get(ref) ?? '') ??
+    (home.startsWith('area:') ? home.slice(5) : undefined);
   const made = refs.flatMap((ref): Thing[] => {
     const node = nodeOf(ref);
     const [kind, page] = [NODE.get(learnedBy(ref) ? 'spell' : node), pageOf(ref, node)];
@@ -180,7 +184,7 @@ function read(): Thing[] {
           !['reaction', 'dialogue'].includes(node) && {
             where: where.includes('/') ? named(where) : where,
           }),
-        ...(areaOf.get(ref) && { area: areaOf.get(ref) }),
+        ...(areaAt(ref, home) && { area: areaAt(ref, home) }),
       },
     ];
   });

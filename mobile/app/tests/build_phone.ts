@@ -1,4 +1,4 @@
-// size: allow 378, its cases share one served world
+// size: allow 414, its cases share one served world
 // npm run test:build, second file (tests/build.ts is at its size limit): the layout cases, the phone's
 // the pre-walk found (loka-hcnlh.103) and the wide one's (audit F13, F14), in stable Chrome on the
 // same showcase copy. The last case writes a name and takes it back.
@@ -376,3 +376,39 @@ test("Tab goes from a room's name to its description", LONG, async () => {
   assert.equal(await p.evaluate(() => document.activeElement?.tagName), 'TEXTAREA');
   await p.close();
 });
+
+// Breaks (final review, taste 4): Project a wall again, 6300 px of names, each a stop of Tab; its foot out of sight below them.
+for (const width of [390, 1440])
+  test(`at ${width} Project fits a screen, and an open kind is one stop of Tab`, LONG, async () => {
+    const p = await book(width);
+    const pane = p.locator('[role=dialog], [role=region]').last();
+    await p.getByRole('button', { name: 'Project', exact: true }).first().click();
+    const items = pane.getByRole('button', { name: /^Items \d+$/ });
+    await items.waitFor();
+    const last = await pane.getByRole('button', { name: /more kinds/ }).boundingBox();
+    assert.ok(last!.y + last!.height < 800, `the last row ends at ${last!.y + last!.height}`);
+    await items.click();
+    await pane.getByRole('link', { name: 'a loaf', exact: false }).first().focus();
+    await p.keyboard.press('ArrowDown');
+    const at = () => p.evaluate(() => document.activeElement?.getAttribute('role'));
+    assert.equal(await at(), 'link');
+    assert.equal(
+      (await pane.locator('[role=link][tabindex="0"]').count()) - 3,
+      1,
+      'the pages’ three',
+    );
+    const foot = await pane.getByRole('button', { name: 'Recent changes' }).boundingBox();
+    assert.ok(foot!.y < 800, 'the foot is out of sight');
+    await p.screenshot({
+      path: `/private/tmp/claude-501/s/063633612544/scratchpad/t16/project-items-${width}.png`,
+    });
+    await items.click();
+    await p.screenshot({
+      path: `/private/tmp/claude-501/s/063633612544/scratchpad/t16/project-shut-${width}.png`,
+    });
+    await pane.getByRole('button', { name: '＋ Add something' }).click();
+    await p.screenshot({
+      path: `/private/tmp/claude-501/s/063633612544/scratchpad/t16/project-add-${width}.png`,
+    });
+    await p.close();
+  });
