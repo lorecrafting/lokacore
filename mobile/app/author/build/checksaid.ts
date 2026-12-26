@@ -90,7 +90,7 @@ export function keyOf(key: string) {
 }
 
 /** What each of the things in `all` is called there: its name; where two would read alike, its room with it, or its key
- * where the room is the same or there is none. */
+ * where the room is the same or there is none, or its kind where the key is the same too. */
 export function tellApart(all: { ref?: string; name?: string }[]) {
   const bare = (name: string) => name.replace(/ \(\d+ of \d+\)$/, ''); // without things.ts's number for a twin
   const roomed = (ref: string, name: string) => {
@@ -108,7 +108,9 @@ export function tellApart(all: { ref?: string; name?: string }[]) {
   return (ref: string, name: string) => {
     if (!named.has(ref) || alone((_, n) => bare(n), ref, name)) return name;
     const room = roomed(ref, name);
-    return room && alone(roomed, ref, name) ? room : `${bare(name)} (${stem(ref)})`;
+    const keyed = (r: string, n: string) => `${bare(n)} (${stem(r)})`;
+    if (room && alone(roomed, ref, name)) return room;
+    return alone(keyed, ref, name) ? keyed(ref, name) : `${bare(name)} (${thingOf(ref)!.kind.one})`;
   };
 }
 

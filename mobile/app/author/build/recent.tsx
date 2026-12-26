@@ -10,7 +10,7 @@ import { stem } from './refs.ts';
 import { known } from './known.ts';
 import { inRow, io, row, run } from './roomedit.tsx';
 import { act } from './sheet.tsx';
-import { fileSaid, thingIn } from './things.ts';
+import { fileSaid } from './things.ts';
 
 // placeholder: the owner writes these words
 export const WORDS = {
@@ -55,7 +55,7 @@ const putBack = (id: number) =>
 
 /** A changed field of `file` in the words its page uses. */
 const field = (file = '', name: string) =>
-  low(fieldName({ kind: thingIn(file)?.kind.dir ?? stem(file) }, [name]) ?? name);
+  low(fieldName({ kind: file.split('/').at(-2) ?? stem(file) }, [name]) ?? name);
 /** An entry's row words after its time: whose, then what (a /change names its fields, write.ts). */
 const said = ({ what, files }: Entry) => {
   const [verb, , ...rest] = what.split(' ');

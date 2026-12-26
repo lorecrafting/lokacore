@@ -1067,7 +1067,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     opens Checks, whose rows open this page's unwritten fields, and `]` reaches the first.
     **The sheet** (`checks.tsx`, `checksaid.ts`; loka-mgcff.10) stands under three headings, each only with something under it. Every row is a sentence that begins with
     the thing's name, and the name is the press; no file, key or schema word is in one. Only where two things listed would read alike, each says its room
-    (`an oilskin coat in The Fell Road: weight …`), or its key where the room is the same or there is none (`a rope (rope_2)`).
+    (`an oilskin coat in The Fell Road: weight …`), or its key where the room is the same or there is none (`a rope (rope_2)`), or its kind
+    where the key is the same too (`Bell (person)`).
     `To fix`: a line per Book line whose field closed with its typed words unsaved (`<name>: … not saved.` over the words typed, so they can be read when no page draws the
     line any more; loka-hcnlh.178), then what the compile refused, all of one thing's together, then what is not confirmed. `Discard` on a line not saved drops its words and
     turns, in its place, into `Restore` (`discarded.`), until the line is next edited or the page reloads. A refusal of no file is `The world: …`, plain text.

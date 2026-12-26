@@ -55,16 +55,19 @@ type By = { set: (string | quiet.Value)[]; read: (string | quiet.Value)[] };
 /** What a setting at `path` of cartridge.json's `from`, its `world` or its ancestries, does to a fact it names: the engine's
  * own theft sets it, and what buys an item reads it. */
 function setting({ from, path, set }: Edge, by: By) {
-  const say = (text: string): quiet.Value => {
+  const field = /^\.(\w+)/.exec(path)![1]!;
+  const say = (names: By['set'], text: string) => {
+    const key = `${text} ${from}.${field}`; // one field naming it twice is said once
+    if (names.some((n) => typeof n !== 'string' && n.key === key)) return;
     const go = () => {
-      aimAt(SETTINGS, [from, /^\.(\w+)/.exec(path)![1]!]);
+      aimAt(SETTINGS, [from, field]);
       known.open(`def:${SETTINGS}`);
     };
-    return { text, key: `${from}${path}`, open: false, press: go, leads: go };
+    names.push({ text, key, open: false, press: go, leads: go });
   };
-  if (path === '.theft.stolen') (by.set.push(say(WORDS.theft)), by.read.push(say(WORDS.fence)));
-  else if (path.startsWith('.death_credit')) by.set.push(say(WORDS.kill));
-  else by[set ? 'set' : 'read'].push(say(WORDS.settings));
+  if (path === '.theft.stolen') (say(by.set, WORDS.theft), say(by.read, WORDS.fence));
+  else if (path.startsWith('.death_credit')) say(by.set, WORDS.kill);
+  else say(by[set ? 'set' : 'read'], WORDS.settings);
 }
 /** `by` with each ref by its name, two of one name told apart. */
 function called(by: By): By {
@@ -177,7 +180,10 @@ function found(all: FactUsage[], by: Map<string, By>) {
   };
   return of ? all.filter(has) : all;
 }
-let last: string | undefined; // the fact last asked for: it opens once
+let last: string | undefined; // the fact last asked for: it opens once each time the page is come to
+let shown: string | undefined;
+/** The page's own ref: left, it forgets; one Facts page put in another's place leaves after the new one is drawn. */
+const stay = (here: unknown) => void (last = here ? shown : undefined);
 function body(ref?: string): ReactNode[] {
   const all = [...(known.story?.facts ?? [])].sort((a, b) => meaning(a).localeCompare(meaning(b)));
   const by = used();
@@ -185,7 +191,7 @@ function body(ref?: string): ReactNode[] {
   const scopes = [...new Set(rows.map((f) => f.scopes[0] ?? ''))].sort().reverse(); // the player's first
   const one = all.find((f) => [f.ref, f.key].includes(ref!)); // by its key, one just made
   if (one && ref !== last) opened.add(keyOf(one));
-  if (one || !ref) last = ref; // one not told of yet opens once it is
+  if (one || !ref) last = shown = ref; // one not told of yet opens once it is
   return [
     refusal(),
     // the one asked for, before the rest
@@ -209,7 +215,7 @@ function body(ref?: string): ReactNode[] {
         .filter((f) => (f.scopes[0] ?? '') === s && f !== one)
         .map((f) => line(f, by.get(f.ref))),
     ]),
-    <View key="add" style={row}>
+    <View key="add" ref={stay} style={row}>
       {act(WORDS.add, () => void made('facts'), undefined, 'add', undefined, undefined, 'rare')}
     </View>,
   ];

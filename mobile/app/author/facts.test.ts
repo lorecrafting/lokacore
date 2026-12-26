@@ -176,14 +176,30 @@ test('every thing that sets or reads a fact is named, two of one name told apart
   assert.equal(said, 'Starts as no. Set by Cook a stew (cook_stew), Cook a stew (cook_stew_croft) and Cook a feast. Nothing reads it.'); // prettier-ignore
 });
 
+// Breaks: a person and a thing of one name and one key said by the same words.
+test('two of one name and one key are told apart by their kinds', async (t) => {
+  const refs = [R('npc', 'bell'), R('item', 'bell')];
+  await world(t, {
+    files: { ...files, [refs[0]!]: 'npcs/bell.json', [refs[1]!]: 'items/bell.json' },
+    names: { ...Object.fromEntries(refs.map((r) => [r, 'Bell'])) },
+    graph: {
+      nodes: [...told.graph.nodes, { ref: refs[0], kind: 'npc' }, { ref: refs[1], kind: 'item' }],
+      edges: refs.map((r) => edge(r, 'f_met', '.x', true)),
+    },
+  });
+  assert.ok(lines().some((l) => l.includes('Set by Bell (person) and Bell (item).')));
+});
+
 // Breaks: a setting that sets a fact said to read it, or the other way round; one of an ancestry, which stands outside
-// `world`, opened at a field of `world` that is not there.
+// `world`, opened at a field of `world` that is not there; one setting that names a fact twice said twice.
 test('a fact a setting names says which way, and leads to that setting', async (t) => {
   const edges = [
     edge('ancestries', 'f_met', '.hardy.faction.fact', true),
     edge('world', 'f_blank_one', '.mount.riding'),
+    ...[0, 1].map((i) => edge('world', 'f_stolen', `.death_credit[${i}].fact`, true)),
   ];
   await world(t, { graph: { ...told.graph, edges } });
+  assert.ok(lines().includes('Starts as no. Set by a death. Nothing reads it.'));
   const said = lines().filter((l) => l.includes('the world settings'));
   assert.deepEqual(said, [
     'Starts as no. Nothing sets it. Read by the world settings.',
@@ -226,7 +242,7 @@ test('a fact’s pencil opens its fields, or the file of the area that holds it'
 });
 
 // Breaks: a fact opened from another page left somewhere down a long list, shut; so one just made, whose page draws
-// before the game has told of it.
+// before the game has told of it; one shut by hand open again at the next redraw, or still shut when it is asked for anew.
 test('a fact asked for by name stands first, open', () => {
   const { story: game } = known;
   known.story = undefined;
@@ -234,7 +250,21 @@ test('a fact asked for by name stands first, open', () => {
   known.story = game;
   const all = nodes(sheets.facts!.body(R('fact', 'f_stolen')));
   assert.equal(all.filter((n) => n.type === 'Text').map(words).find((l) => l !== '✎'), 'Something was stolen'); // prettier-ignore
-  assert.ok(all.some((n) => n.props?.defaultValue === 'Something was stolen'));
+  const open = (of: any[]) => of.some((n) => n.props?.defaultValue === 'Something was stolen');
+  const again = () => nodes(sheets.facts!.body(R('fact', 'f_stolen')));
+  assert.ok(open(all));
+  const stay = all.find((n) => n.props?.ref).props.ref;
+  stay({}); // the page stands
+  all.find((n) => label(n) === 'Edit “Something was stolen”').props.onPress({ stopPropagation() {} }); // prettier-ignore
+  assert.ok(!open(again()), 'shut by hand');
+  stay(null); // and is left
+  assert.ok(open(again()), 'asked for again');
+  // another fact's page in its place: the old one leaves after the new one is drawn
+  sheets.facts!.body(R('fact', 'f_met'));
+  (stay(null), stay({}));
+  opened.clear();
+  sheets.facts!.body(R('fact', 'f_met'));
+  assert.equal(opened.size, 0, 'the new one can be shut');
 });
 
 // Breaks: a file key drawn where the thing has a name (loka-hcnlh.184.45); an unnamed one drawn as its raw key.
@@ -299,7 +329,7 @@ test('Checks says what is wrong, then what is worth a look, then what is still t
   ]);
 });
 
-// Breaks (loka-mgcff.10): two things of one name in Checks that read alike; the room said where nothing clashes, or where it
+// Breaks: two things of one name in Checks that read alike; the room said where nothing clashes, or where it
 // does not tell them apart; a thing told of twice taken for two.
 test('Checks tells two things of one name apart: by room, else by key', async () => {
   const { story: game } = known;

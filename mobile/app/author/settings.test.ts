@@ -205,8 +205,8 @@ test('the first setting makes `world`, the last takes it away', async () => {
 });
 
 // Breaks: a number of another field, unit or default in a sentence, or a press that opens another field. Each value is
-// `[as said](the field it opens)`. A game hour is 3600 units and a day 24 of them unless the calendar says; `rate` is game
-// seconds in a real one; no `attacks` is one swing (combat/swings.ts); the attributes in `derived` add to the chance and to
+// `[as said](the field it opens)`. A game hour is 3600 units and a day 24 of them unless the calendar says; `rate` is the
+// calendar's units in a real second; no `attacks` is one swing (combat/swings.ts); the attributes in `derived` add to the chance and to
 // both damages (combat/round_attack.ts).
 test('each section says what the engine does with its values, and opens the field of each', () => {
   const swing = { chance: 50, damage_min: 1, damage_max: 3 };
@@ -230,6 +230,7 @@ test('each section says what the engine does with its values, and opens the fiel
     ['Time', {}],
     ['Time', { time_policy: { rate: 1 } }, `${clock} [1 minute](time_policy.rate) passes in each real one.`], // prettier-ignore
     ['Time', { time_policy: { rate: 50, recap_after_minutes: 5 } }, `${clock} [50 minutes](time_policy.rate) pass in each real one.`, 'After [5 minutes](time_policy.recap_after_minutes) away, the player reads what they missed.'], // prettier-ignore
+    ['Time', { time_policy: { rate: 50 }, calendar: { units_per_hour: 100 } }, `${clock} [1800 minutes](time_policy.rate) pass in each real one.`], // prettier-ignore
     ['Weather and seasons', { calendar: { start: 0 } }],
     ['Weather and seasons', { calendar: { weather: [{ phase: 'rain' }, { phase: 'fog' }, { phase: 'rain' }] } }, 'The weather can be [rain or fog](calendar.weather).'], // prettier-ignore
     ['Weather and seasons', { calendar: { season: { period: 172800, phases: [{ phase: 'spring' }, { phase: 'autumn' }, { phase: 'winter' }] } } }, 'A year of [spring, autumn and winter](calendar.season.phases) lasts [2 days](calendar.season.period).'], // prettier-ignore

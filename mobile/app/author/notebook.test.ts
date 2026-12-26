@@ -217,10 +217,14 @@ test('Recent says what each change did to what: new, edit, delete, move, undo', 
   ];
   await import('./build/captions.ts'); // the captions her page uses
   const fields = { ...at(9, 'change npcs/n.json hp short_desc'), files: ['npcs/n.json'] };
-  await opened({ '/journal': () => [200, [...ws.map((w, i) => at(i, w)), fields]] });
-  known.files = { 'p@1:room/r': 'r.json', 'p@1:npc/n': 'npcs/n.json' }; // a new /story: Recent asks /journal again
-  known.story = { names: { 'p@1:room/r': 'Hall', 'p@1:npc/n': 'Nell' } } as typeof known.story;
-  known.nodes = [{ ref: 'p@1:npc/n', kind: 'npc' }] as typeof known.nodes;
+  const scene = { ...at(10, 'change scenes/s.json control'), files: ['scenes/s.json'] };
+  await opened({ '/journal': () => [200, [...ws.map((w, i) => at(i, w)), fields, scene]] });
+  known.files = { 'p@1:room/r': 'r.json', 'p@1:npc/n': 'npcs/n.json', 'p@1:cutscene/s': 'scenes/s.json' }; // prettier-ignore
+  // a new /story: Recent asks /journal again
+  known.story = {
+    names: { 'p@1:room/r': 'Hall', 'p@1:npc/n': 'Nell', 'p@1:cutscene/s': 'The storm' },
+  } as typeof known.story;
+  known.nodes = [{ ref: 'p@1:npc/n', kind: 'npc' }, { ref: 'p@1:cutscene/s', kind: 'cutscene' }] as typeof known.nodes; // prettier-ignore
   recentRows();
   await settle();
   const said = nodes(recentRows())
@@ -238,6 +242,7 @@ test('Recent says what each change did to what: new, edit, delete, move, undo', 
       'Hall: undone',
       'Hall: name, exits changed',
       'Nell: hit points, short desc changed', // as her page calls them
+      'The storm: kind of cutscene changed',
     ],
   );
   [known.story, known.nodes] = [undefined, []];

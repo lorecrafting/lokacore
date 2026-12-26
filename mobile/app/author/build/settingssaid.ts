@@ -35,10 +35,10 @@ const beginning: Say = ({ entry, calendar: c }, v, named) =>
         ],
       ]
     : [];
-const time: Say = ({ time_policy: t }, v) => {
+const time: Say = ({ time_policy: t, calendar: c }, v) => {
   if (!t) return [];
   const after = t.recap_after_minutes;
-  const rate = Number(t.rate);
+  const rate = +((Number(t.rate) * 3600) / hourOf(c)).toFixed(2); // it counts the calendar's units in a real second
   return [
     [
       'Time follows the real clock: ', // the one there is: settings.tsx draws no field for it
