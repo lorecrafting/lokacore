@@ -11,6 +11,7 @@ Reviews before R2 live in the [legacy repository](https://github.com/lorecraftin
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
 - [loka-yljkh: one engine, in TypeScript, independent review (engine, protocol)](2026-12-25-one-kernel-review.md): **APPROVE**
+- [loka-mgcff.20: no Build in a tab whose save another tab has open, independent review (Build)](2026-12-25-build-second-tab-review.md): **CHANGES REQUIRED**
 - [loka-mgcff.14: Build never blank, never lose words, never restart unasked, independent review (Build)](2026-12-25-build-never-lose-words-review.md): **APPROVE**
 - [loka-a3juf: a person's line for one room, independent review (engine, protocol, compiler)](2026-12-24-stop-lines-review.md): **APPROVE**
 - [loka-a3juf: a line for each room a person stops in, Build part, independent review](2026-12-24-stop-lines-build-review.md): **APPROVE WITH NOTES**
