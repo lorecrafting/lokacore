@@ -4,13 +4,13 @@
 // costs. And the cartridge's static speech.phrases (say's word chips), absent without them, and its emote table
 // (G9: the client words an emote.performed line from it), absent when empty.
 import type { CharacterId, Key, SpellWord, Word } from '../contracts.gen.ts';
-import { admission, cooling, refusalReason, resolved } from '../commands/actions.ts';
+import { admission, cooling, refusalReason, type ActionSet } from '../commands/actions.ts';
 import { value as factValue } from '../mechanics/fact.ts';
 import { unpaid } from '../mechanics/resource.ts';
 import { bodyOf, type Steps, type World } from '../runtime/decision.ts';
 
-export function wordViews(world: World, actor: CharacterId, steps: Steps) {
-  const words = spellWords(world, actor, steps);
+export function wordViews(world: World, actor: CharacterId, steps: Steps, set: ActionSet) {
+  const words = spellWords(world, actor, steps, set);
   const emotes = Object.values(world.cartridge.emotes ?? {});
   return {
     ...(words.length > 0 && { spell_words: words }),
@@ -19,9 +19,8 @@ export function wordViews(world: World, actor: CharacterId, steps: Steps) {
   };
 }
 
-function spellWords(world: World, actor: CharacterId, steps: Steps): SpellWord[] {
+function spellWords(world: World, actor: CharacterId, steps: Steps, set: ActionSet): SpellWord[] {
   const body = bodyOf(world, actor);
-  const set = resolved(world, actor);
   return Object.values(world.cartridge.scripted_actions ?? {}).flatMap((r): SpellWord[] => {
     if (r.target.kind !== 'spell' || r.target.aimed) return []; // an aimed spell is offered on its target
     if (factValue(world, actor, r.target.learned) !== true) return [];

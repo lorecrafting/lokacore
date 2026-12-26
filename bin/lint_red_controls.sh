@@ -33,6 +33,8 @@ cleanup() {
 trap cleanup EXIT
 echo 'defmodule Loka.Core.RedControl do def x, do: File.read!("x") end' > lib/loka/core/red_control.ex
 printf 'export const t = Date.now();\nexport const decide = () => 0;\n' > kernel/ts/src/red_control.ts
+# The test-only checks back in the app.
+echo "import { check } from './runtime/invariants.ts';" >> kernel/ts/src/red_control.ts
 # Astra's A2 counterexamples too: an aliased Object.assign, Function I/O, JSON.parse any.
 printf "import { readFileSync } from 'node:fs';\nexport const f = (w) => { w.state.clock = 1; };\nconst { assign } = Object;\nFunction('x')();\nconst p = JSON.parse('{}');\n" >> kernel/ts/src/mechanics/movement/rule.ts
 # Realm seams rule 1: a new World actor read in a mechanic.

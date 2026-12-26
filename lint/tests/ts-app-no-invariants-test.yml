@@ -1,0 +1,9 @@
+id: ts-app-no-invariants
+valid:
+  - "import { typedFact } from '../mechanics/fact_typed.ts';"
+  - "import { holds } from '../../../kernel/ts/src/runtime/world.ts';"
+invalid:
+  - "import { check } from '../../runtime/invariants.ts';"
+  - "export { holds } from './invariants_world.ts';"
+  - "import { listedExits } from '../view/invariants_view.ts';"
+  - "const c = require('../runtime/invariants');"

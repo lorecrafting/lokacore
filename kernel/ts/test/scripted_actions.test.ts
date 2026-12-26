@@ -246,6 +246,15 @@ test("the place's actions: the scripted action on its detail's page while here, 
   ]);
 });
 
+// Breaks: a scripted action's detail looked up by its key without its room (two rooms may share one).
+test("a scripted action keeps to its own room's detail when another room has one of the same key", () => {
+  const w = world(
+    (c) => (c.rooms['recipe_sampler@0.0.1:room/bell_tower'].details = c.rooms[ROOM].details),
+  );
+  assert.deepEqual(bellPage(w), [shown('ring_bell', 'actions.ring_bell')]);
+  assert.equal(step(w, ring(), 0).decision.kind, 'accepted');
+});
+
 // Breaks: a room's contribution ignored, applied with the wrong operation or out of order, or
 // the authority accepting a command its ActionSet no longer offers (04 §19; ACT-09).
 test("a room's contributions shape its actions, and step admits only what they offer", () => {

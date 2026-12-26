@@ -1,4 +1,4 @@
-// size: allow 620, containment and carrying behavior share the same minimal custody fixture
+// size: allow 621, containment and carrying behavior share the same minimal custody fixture
 // Containment: take, drop, give, has_item, items and NPCs in the world, target resolution and
 // examine over them (R5 S4; 21 §7, §8; 03 §23; 04 §5.3). The world is built from the items
 // known answer (protocol/fixtures/containers_cartridge_items_hash.json). Ids and the state hash are
@@ -17,7 +17,8 @@ import { loadCartridge, type Cartridge, type World } from '../src/index.ts';
 import { describe } from '../src/mechanics/description_variant/rule.ts';
 import { sight } from '../src/mechanics/movement/rule.ts';
 import { resolve } from '../src/commands/target.ts';
-import { admit, adopt, gameView, holds, INSTALLED, newWorld, step } from '../src/runtime/world.ts';
+import { admit, adopt, gameView, INSTALLED, newWorld, step } from '../src/runtime/world.ts';
+import { holds } from '../src/runtime/invariants_world.ts';
 import { read } from './read.ts';
 
 const kat = read('protocol/fixtures/containers_cartridge_items_hash.json');

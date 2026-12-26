@@ -11,7 +11,7 @@ import { base } from '../src/runtime/apply.ts';
 import { gameView } from '../src/view/view.ts';
 import type { World } from '../src/runtime/decision.ts';
 import { runDecay } from '../src/mechanics/death/job.ts';
-import { holds } from '../src/runtime/world.ts';
+import { holds } from '../src/runtime/invariants_world.ts';
 import type { DeltaOp, EntityId, JobId } from '../src/contracts.gen.ts';
 
 const showcase = fragment('protocol/fixtures/toolbox_showcase_hash.json');
