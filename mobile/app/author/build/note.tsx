@@ -12,6 +12,13 @@ export const note = (about?: string) =>
     </Text>
   ) : null;
 
+/** Why a field does not take what was typed, said under it: nothing was written. */
+export const refusal = (why: string) => (
+  <Text key="refusal" aria-live="polite" style={{ ...type.small, color: ink('danger') }}>
+    {why}
+  </Text>
+);
+
 /** A described button's accessible `name` and its hint, the description, read once. The web drops
  * accessibilityHint (react-native-web), so aria-description is set by hand, as Unavailable's wait is. */
 export const hint = (name: string, about?: string) =>

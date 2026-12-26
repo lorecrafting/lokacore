@@ -1,16 +1,16 @@
 // The fact of a sentence's condition or step (sentencepick.tsx): the one it starts on, what picking another brings
 // with it (factrow.ts), and the value it is tested or set to.
 import type { ReactNode } from 'react';
-import { Text, TextInput } from 'react-native';
+import { TextInput } from 'react-native';
 import { tagOf } from '../../../../kernel/ts/play/say.ts';
 import { ink } from './build.ts';
 import { ABOUT, fresh, keeps, refusedValue, suited, takes } from './factrow.ts';
 import { INPUT } from './form.tsx';
 import { BUSY, drafts, focusing, id, keep, set, type At, type Obj, type Ops, type Step } from './formwrite.ts'; // prettier-ignore
 import { known } from './known.ts';
+import { refusal } from './note.tsx';
 import { openOnly } from './sentencepick.tsx'; // a cycle: read at render time only
 import type { Leaf } from './sentence.tsx';
-import { type } from '../../book/tokens.ts';
 
 export const WORDS = { value: 'A number or a word' };
 const factOf = (key: unknown) => known.story?.facts?.find((f) => f.key === key);
@@ -79,8 +79,6 @@ export function factValue(
       onChangeText={(t) => void drafts.set(key, t)}
       {...focusing(key, write)}
     />,
-    <Text key="no" aria-live="polite" style={{ ...type.small, color: ink('danger') }}>
-      {no ?? ''}
-    </Text>,
+    no && refusal(no),
   ];
 }

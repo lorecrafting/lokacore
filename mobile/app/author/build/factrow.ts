@@ -3,6 +3,7 @@
 import type { FactUsage } from '../../../../kernel/ts/play/fact_usage.ts';
 import type { Obj } from './formwrite.ts';
 import { given } from './given.ts';
+import { SAYS } from './numbers.ts';
 
 const NUMBER = ['fact_at_least', 'fact.adjust', 'repair', 'time_since', 'fact.stamp'];
 const CLOCK = ['time_since', 'fact.stamp']; // it keeps the time: from 0, and with no most (delayed.ex `clock`)
@@ -48,8 +49,8 @@ export function refusedValue(f: FactUsage | undefined, v: unknown) {
   if (!f || fitsType(f.value_type, v)) return undefined;
   const { type, minimum: min, maximum: max } = f.value_type;
   if (type !== 'int') return 'This fact does not take that.';
-  if (!Number.isInteger(v)) return 'Type a whole number.';
-  return (v as number) < (min ?? -Infinity) ? `It is ${min} or more.` : `It is ${max} or less.`;
+  if (!Number.isInteger(v)) return SAYS.type!('integer');
+  return (v as number) < (min ?? -Infinity) ? SAYS.minimum!(min) : SAYS.maximum!(max);
 }
 /** Line `v` with what its fact `f` needs: a value of its type, and who it is about when it is kept for each person. */
 export function suited(v: Obj, f: FactUsage | undefined): Obj {

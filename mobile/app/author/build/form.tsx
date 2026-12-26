@@ -40,7 +40,9 @@ import { lengthAt } from './lasting.tsx'; // a cycle: read at render time only
 import { choice, FLAT, offered, READS } from './abilitycaptions.ts';
 import { asRead, asRule, byUse, singular } from './order.ts';
 import { begun, short } from './held.ts';
-import { note } from './note.tsx';
+import { known } from './known.ts';
+import { note, refusal } from './note.tsx';
+import { numbered } from './numbers.ts';
 import { act } from './sheet.tsx';
 
 export const WORDS = {
@@ -96,7 +98,7 @@ export function field(at: At, path: Step[], node: Obj | undefined, value: unknow
   if (s.as === 'enum') return picks(at, path, s.options, value);
   if (s.as === 'const') return <Text style={inRow}>{choice(at.kind, s.value)}</Text>;
   if (s.as === 'scalar' && s.type === 'boolean') return picks(at, path, [true, false], value);
-  if (s.as === 'scalar' || s.as === 'claimed') return typed(at, path, s, value);
+  if (s.as === 'scalar' || s.as === 'claimed') return typed(at, path, node, s, value);
 }
 
 // a sheet's top fields, and the one a page draws (first.tsx `deep`), keep off its right edge; a nested block is inside one
@@ -283,8 +285,9 @@ const written = (
   text ? { at: { ...text.at, undo: fieldName(at, path) }, path: [key as string] } : { at, path };
 
 /** A typed field (a string, a number, a text's words, a definition's key), written when it loses focus. */
-function typed(at: At, path: Step[], s: Shape, value: unknown) {
-  const long = at.long?.(at, path, value, s) ?? lengthAt(at, path, s, value);
+// size: allow 48, one field: its draft, what it says of it, its write and its box read one another
+function typed(at: At, path: Step[], node: Obj | undefined, s: Shape, value: unknown) {
+  const long = at.long?.(at, path, value, s) ?? lengthAt(at, path, node, s, value);
   if (long) return long;
   const number = s.as === 'scalar' && s.type !== 'string';
   const words = s.as === 'claimed' && s.claim === 'TextKey';
@@ -297,12 +300,16 @@ function typed(at: At, path: Step[], s: Shape, value: unknown) {
   const prose = words && (value === undefined || plain(value));
   const shown = text?.words ?? String((plain(value) ? value.prose : value) ?? '');
   const one = oneLined(at.kind, String(path.at(-1)), shown);
+  const said = (t = drafts.get(key)?.trim()) =>
+    number && t && t !== shown ? numbered(node, at.defs, path, t) : undefined;
   const write = () => {
     const t = drafts.get(key);
-    const v =
-      t === undefined ? undefined : typedIn(words && t !== shown ? saidWords(t, one) : t, number);
+    const n = said();
+    if (n?.no) return known.redraw(); // kept, and said below
+    const v = number ? n?.v : t && typedIn(words && t !== shown ? saidWords(t, one) : t);
     drafts.delete(key);
-    if (v !== undefined && !Number.isNaN(v) && String(v) !== shown)
+    if (number) known.redraw(); // what it said of the last try goes
+    if (v !== undefined && v !== '' && String(v) !== shown)
       void set(own.at, own.path, prose ? { prose: v } : v, BUSY)?.then(
         (ok) => (ok ? wrote(id(at, path)) : keep(key, t!)), // not written: leaving the field again writes it
       );
@@ -321,5 +328,7 @@ function typed(at: At, path: Step[], s: Shape, value: unknown) {
       {...focusing(box, write)}
     />
   );
-  return keys?.length ? [input, picks(at, path, keys, value)] : input; // a reference's keys, as picks
+  if (keys?.length) return [input, picks(at, path, keys, value)]; // a reference's keys, as picks
+  const no = said()?.no;
+  return no ? [input, refusal(no)] : input;
 }
