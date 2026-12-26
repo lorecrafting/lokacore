@@ -86,10 +86,13 @@ const opened = () =>
 const pick = (sent: () => Parameters<typeof go>[0]) => () =>
   opening ? tell(WORDS.wait) : void run(() => go(sent()));
 
+let wanted = false; // the cursor goes to the new world's name when it is next drawn
+/** Asks for the new world's name (New world found by its words, or pressed with none). */
+export const askWorld = () => ((wanted = true), known.redraw());
 /** A new world called as typed, in a folder of a like name: blank, or a copy of world `from`. */
 const make = (from?: string) => () => {
   const title = name.trim();
-  if (!title) return tell(WORDS.first);
+  if (!title) return (askWorld(), tell(WORDS.first));
   const folders = all?.worlds.map((w) => w.name) ?? [];
   const folder = untaken(keyOf(title, 'world'), folders);
   pick(() => ({ name: folder, new: true, title, ...(from && { from }) }))();
@@ -100,19 +103,18 @@ export const newWorld = () => {
   return [
     <TextInput
       key="world name"
+      ref={(e) => void (e && wanted && ((wanted = false), e.focus()))}
       accessibilityLabel={WORDS.name}
       placeholder={WORDS.name}
       placeholderTextColor={ink('dim')}
       defaultValue={name}
       onChangeText={(v) => void (name = v)}
       onSubmitEditing={make()}
-      style={{ ...inRow, flex: 1, minWidth: 5 * size.touch, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
+      style={{ ...inRow, flex: 1, minWidth: 4 * size.touch, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
     />,
     act(WORDS.blank, make(), undefined, 'new world'),
   ];
 };
-/** Asks for the name first (New world found by its words). */
-export const askWorld = () => void tell(WORDS.first);
 
 /** Each listed world's switch, then its copy row's buttons (the copies follow the same split). */
 const picks = (list: Worlds['worlds']) =>

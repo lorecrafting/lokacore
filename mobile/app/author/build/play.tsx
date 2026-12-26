@@ -6,6 +6,7 @@ import { Text, View } from 'react-native';
 import type { Loaded, Timings } from '../../../../kernel/ts/play/timings.ts';
 import { sayBy } from '../../../../kernel/ts/play/say.ts';
 import { verdicts, type Checked } from '../../../../kernel/ts/play/verdicts.ts';
+import { space } from '../../book/tokens.ts';
 import type { Cheat } from '../cheat.ts';
 import type { Step } from '../place.ts';
 import { ink, sheets } from './build.ts';
@@ -144,7 +145,14 @@ const round = () => {
 };
 /** The play line, first on the strip's news, and the way to the page. */
 export const playing = (on: boolean, press: () => void) => (
-  <View key="play" style={{ marginRight: 'auto', flexDirection: 'row' }} /* mutate-skip: layout */>
+  <View
+    key="play"
+    style={{
+      marginRight: 'auto',
+      flexDirection: 'row',
+      columnGap: space.md,
+    }} /* mutate-skip: layout */
+  >
     {tabbed('play', act(playLine(), press, on, 'play'))}
     {round()}
   </View>
