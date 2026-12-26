@@ -1,11 +1,12 @@
 // The Facts page (loka-mgcff.10; the mock-up, docs/design/build-quiet.html): what the game remembers, a line a fact in the
 // words its author gave it, then what sets it and what reads it, each by name. Its pencil opens its fields in facts.json.
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { TextInput, View } from 'react-native';
 import type { FactUsage } from '../../../../kernel/ts/play/fact_usage.ts';
 import { reads } from '../../../../kernel/ts/play/reads.ts';
 import { fromRef } from '../../../../kernel/ts/play/storylist.ts';
 import { space } from '../../book/tokens.ts';
+import { unwritten } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { tellApart } from './checksaid.ts';
 import { made, unread } from './contents.tsx'; // a cycle: read at render time only
@@ -115,7 +116,7 @@ function told(head: string, names: By['set'], open: boolean, turn: () => void) {
   return all.flatMap((n, i) => [i === 0 ? head : i === all.length - 1 ? ' and ' : ', ', n]);
 }
 const keyOf = (f: FactUsage) => `fact ${f.ref}`;
-const meaning = (f: FactUsage) => f.meaning ?? plain(f.ref);
+const meaning = (f: FactUsage) => (unwritten(f.meaning ?? '~') ? plain(f.ref) : f.meaning!);
 /** Whether facts.json holds `f`; undefined while it is read. */
 const ours = (f: FactUsage) => {
   const form = formOf(WORDS.file);
@@ -150,11 +151,13 @@ function line(f: FactUsage, by: By = { set: [], read: [] }) {
     ...(set.length ? [...told(WORDS.set, set, open, turn), '. '] : [`${WORDS.unset} `]),
     ...(read.length ? [...told(WORDS.read, read, open, turn), '.'] : [WORDS.unread]),
   ];
-  return quiet.line(WORDS.edit(meaning(f)), open, pen || undefined, [
+  const all = [
     quiet.words(meaning(f)),
     quiet.sentence(said, false),
     open && ours(f) !== false && quiet.picker(fields(f)),
-  ]);
+  ];
+  const own = quiet.line(WORDS.edit(meaning(f)), open, pen || undefined, all);
+  return <Fragment key={f.ref}>{own}</Fragment>; // not by its words, which two may share (final review F12)
 }
 const search = () => (
   <View key="search" style={{ ...row, paddingBottom: space.lg }}>

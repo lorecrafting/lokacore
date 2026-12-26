@@ -30,6 +30,7 @@ export const WORDS = {
   minutes: 'minutes',
   advance: 'Advance',
   undo: 'Undo step',
+  again: 'Start again',
   checkpoints: 'Checkpoints',
   edit: 'Edit state',
   name: 'checkpoint name',
@@ -55,6 +56,7 @@ export type Hooks = {
         loaded: Loaded; // this Book's artifact and load time, for a structural edit's timing
         jump: (steps: Step[]) => void;
         undoStep: () => void;
+        again: () => void;
         advance: (minutes: number) => string;
         cheat: (cheat: Cheat) => string;
       } & Reader)
@@ -172,6 +174,7 @@ function timeRows(game: Game | undefined) {
       {field(WORDS.minutes, 'minutes', true)}
       {maybe(WORDS.advance, !!game && Number.isSafeInteger(minutes) && minutes > 0 && go(minutes))}
       {maybe(WORDS.undo, whole && game!.undoStep)}
+      {maybe(WORDS.again, !!at?.steps.length && game!.again)}
     </View>,
   ];
 }

@@ -10,6 +10,7 @@ import { find, held, known } from './known.ts';
 import { addTo, grows, inRow, refusal, row } from './roomedit.tsx';
 import { made } from './contents.tsx';
 import { shop, talk } from './person.tsx';
+import { nameOf } from './refs.ts';
 import { act, greyed, sheets } from './sheet.tsx';
 
 // Builder words (agent-written, docs/design/builder-words.md).
@@ -18,6 +19,9 @@ export const WORDS = {
   room: 'Room next to this',
   person: 'Person here',
   item: 'Item here',
+  personIn: (room: string) => `Person in ${room}`,
+  itemIn: (room: string) => `Item in ${room}`,
+  roomBy: (room: string) => `Room next to ${room}`,
   conversation: 'Conversation',
   shop: 'Shop',
   cutscene: 'Cutscene',
@@ -41,19 +45,29 @@ const line = (key: string, children: ReactNode) => (
 const about = (label: string, run: () => void, said: string) =>
   act(label, run, undefined, label, undefined, said);
 
-/** The Book's room: a new room beside it, a new person or item in it; greyed with why when there is none. */
+/** The room whose page was opened last, if one stands open: the author is looking at it, wherever the player is. */
+const looked = () =>
+  hooks
+    .stack()
+    ?.findLast((id) => id.startsWith('room:'))
+    ?.slice('room:'.length);
+/** That room, else the Book's: a new room beside it, a new person or item in it; greyed with why when there is none. */
 function roomRows() {
-  const r = find(known.here());
+  const r = find(looked() ?? known.here());
+  const away = r && r.key !== known.here() ? nameOf(r.ref, known.story, known.rooms) : undefined;
   const here = (label: string, dir: 'npcs' | 'items') =>
     r
       ? act(label, () => void addTo(r, dir, known.nodes, held(), known.open))
       : greyed(label, WORDS.noRoom, label);
   return [
-    line('room', <Text style={inRow}>{WORDS.room}</Text>),
+    line('room', <Text style={inRow}>{away ? WORDS.roomBy(away) : WORDS.room}</Text>),
     r
       ? grows(r, known.nodes, known.rooms, known.open)
       : line('grow', greyed('＋', WORDS.noRoom, '＋')),
-    line('here', [here(WORDS.person, 'npcs'), here(WORDS.item, 'items')]),
+    line('here', [
+      here(away ? WORDS.personIn(away) : WORDS.person, 'npcs'),
+      here(away ? WORDS.itemIn(away) : WORDS.item, 'items'),
+    ]),
   ];
 }
 

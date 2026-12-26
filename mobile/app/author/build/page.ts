@@ -7,9 +7,16 @@ import { pagePaper, paletteNear, step, textField, walk, wordsIn } from '../prose
 import { boxes, building, opens, walkable } from './field.tsx';
 import { serves, world } from './formwrite.ts';
 import { toPencil } from './focus.ts';
+import { DOWN } from './known.ts';
 import { strip } from './source.ts';
 import { shutTray, trayed } from './tray.ts';
 
+/** The strip says a stopped server (the preview answers 502 for it) until it answers again. */
+function heardFrom(up: boolean) {
+  if (up === (strip.note !== DOWN)) return;
+  strip.note = up ? '' : DOWN;
+  strip.redraw();
+}
 /** An author route's status and answer. The server refuses it (421) when `of`, the world asked about, is not the
  * one it has open: the page's for a Book line, else the one it named first, which the sheets are of. */
 export async function api(
@@ -21,33 +28,10 @@ export async function api(
     ...(sent && { method: 'POST', body: JSON.stringify(sent) }),
     ...(of && { headers: { 'x-loka-world': of } }),
   });
+  heardFrom(r.status !== 502);
   const named = r.headers?.get('x-loka-world');
   if (named) serves(named);
   return [r.status, await r.json().catch(() => null)];
-}
-/** Whether the author server's journal still has `ids` as its newest Build writes (no later one, an
- * undo included; ids never repeat across restarts, write.ts), so a kept Undo chip names nothing else;
- * undefined when it cannot be read (no journal, not a list, the call cut). */
-export const journaled = (ask: typeof api, ids: number[]) =>
-  ask('/journal')
-    .then(([s, rows]) =>
-      s !== 200
-        ? undefined
-        : ((mine) => ids.every((id) => mine.some((e) => e.id === id)) && ids.includes(mine[0]?.id))(
-            (rows as { id: number; by: string }[]).filter((e) => e.by === 'editor'),
-          ),
-    )
-    .catch(() => undefined);
-/** The Undo chip a reload kept under `key`, while `journaled` still holds its writes. */
-export async function kept<W extends { id: number } | { ids: number[] }>(
-  ask: typeof api,
-  key: string,
-) {
-  let w: W | undefined;
-  try {
-    w = JSON.parse(localStorage.getItem(key) ?? 'null')?.w;
-  } catch {} // a damaged entry: no chip
-  return w && (await journaled(ask, 'ids' in w ? w.ids : [w.id])) ? w : undefined;
 }
 let frame = 0; // one reapply a frame: a Book fade rewrites its style every frame
 const later = () => (frame ||= requestAnimationFrame(() => ((frame = 0), reapply())));

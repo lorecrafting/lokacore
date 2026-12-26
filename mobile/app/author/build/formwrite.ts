@@ -9,6 +9,7 @@ import type { Kind } from '../../../../kernel/ts/play/kinds.ts';
 import { reveal } from './reveal.ts';
 import { held, known } from './known.ts';
 import { unmarked } from './lengths.ts';
+import { latest } from './latest.ts';
 import { ed, run } from './roomedit.tsx';
 import type { Lack } from './lacks.ts';
 
@@ -163,7 +164,13 @@ export const still = (key: string, shown: string) => (
   drawn.get(key) ?? shown
 );
 /** A refused write's text, kept for the next try unless newer typing replaced it (a late refusal). */
-export const keep = (key: string, v: string) => drafts.has(key) || void drafts.set(key, v);
+export const keep = (key: string, v: string) =>
+  drafts.has(key) || void (drafts.set(key, v), tried.set(key, v));
+const tried = new Map<string, string>(); // the refused text kept, until a write of the same field goes through
+const settled = (key: string) => {
+  if (tried.has(key) && drafts.get(key) === tried.get(key)) drafts.delete(key); // a later one waited, and was written
+  tried.delete(key);
+};
 export const id = (at: At, path: Step[]) => `${at.file}:${JSON.stringify(path)}`;
 /** The field a Checks refusal row points at (checks.tsx): outlined, and scrolled to once (form.tsx). */
 export const aim: { key: string; due: boolean } = { key: '', due: false };
@@ -188,7 +195,12 @@ export const set = (
 ): Promise<boolean> | undefined =>
   value === undefined
     ? void (reveal(id(at, path), true), known.redraw())
-    : send(at, ops(path, value), () => (reveal(id(at, path), false), unaim(id(at, path))), busy);
+    : send(
+        at,
+        ops(path, value),
+        () => (reveal(id(at, path), false), unaim(id(at, path)), settled(id(at, path))),
+        busy,
+      );
 /** `o` with the ops it brings along (`At.pair`). */
 export const own = (at: At, o: Ops) => at.pair?.(o) ?? o;
 /** The field at `path` as the sheet labels it, for the Undo chip: a list's one element by its list, a part of a
@@ -208,7 +220,7 @@ export const fieldName = (at: Pick<At, 'entry' | 'kind'>, path: Step[]) => {
  * Its Undo chip names the field written. */
 export const send = (at: At, o: Ops, then = () => {}, busy = '') => {
   const what = at.undo ?? (o[0] && fieldName(at, o[0].path));
-  return run(async () => (await sent(at, o)) ?? then(), busy, what);
+  return run(async () => (await sent(at, o)) ?? then(), busy, what, !!busy);
 };
 /** What `send` writes, within a gesture already running: the gate's refusal, else nothing. */
 export const sent = async (at: At, o: Ops): Promise<string | undefined> => {
@@ -224,7 +236,13 @@ async function deliver(at: At, all: Ops, go: (w: Write[]) => Promise<unknown>) {
   const w = at.whole ? at.whole(all) : all;
   if (!w) known.redraw();
   const back = (e: unknown) => (holding.splice(0, holding.length, ...held), Promise.reject(e)); // refused: held still
-  await go(!w ? [] : at.turns ? at.turns(w) : [[at.file, at.was, w]]).catch(back);
+  const writes = !w ? [] : at.turns ? at.turns(w) : ([[at.file, at.was, w]] as Write[]);
+  const now = writes.map(([f, was, o]): Write => [
+    f,
+    f === at.file && was ? latest(f, was) : was,
+    o,
+  ]);
+  await go(now).catch(back);
 }
 /** New `kind` for the field at `path`: the thing, shaped as the field takes it (fits.ts), then the field naming it. */
 export const makes = (at: At, path: Step[], kind: Kind) =>

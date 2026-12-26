@@ -54,7 +54,8 @@ One word per concept in every builder file:
   refusal reads `not undone`.
 - **Cancel**: drops a pending act or prompt (Move…, Join…, the `Also deletes` confirm, a phone
   field); never "Keep" as a button.
-- **Go there**: play starts in a room the context already names (a Story row, the map selection).
+- **Go there**: puts the player in a room the context already names (a Story row, the map selection), the playtest kept.
+  **Start again**: the playtest from its beginning.
   **Go to `<room>`**: the button names the room (Flow, Search).
 - **Edit**: opens the definition's own sheet. **File**: its file's generic sheet. **Open source**: opens
   the file in your editor (`/open`), nothing else.

@@ -311,7 +311,7 @@ test('a long-list field: lantern, then a tap on lantern_cellar writes only it', 
   const field = sheet().getByRole('textbox', { name: 'Room the player starts in' });
   await field.tap();
   await field.fill('lantern');
-  await sheet().getByText('no room lantern').waitFor();
+  await sheet().getByText('No room is called “lantern”.').waitFor();
   // what the sheet's polite lines say, kept over the write's reload; the strip's Building… is outside it
   await p.evaluate(() => {
     sessionStorage.told = '';

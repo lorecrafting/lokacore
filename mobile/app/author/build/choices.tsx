@@ -151,8 +151,10 @@ export const offered = ({ doc, caps, ref }: Of, k: string, lacks: string[]) => {
     patrol: !patrols().length,
     lesson_payment: !pays(doc.npc).length,
   } as Record<string, boolean>;
-  // a condition's module is turned on with it (turns.ts), so `Only if` is there without
-  return choiceMenu(doc, k, lacks, { ...caps, policy: 1 }, known.hidden).filter((f) => !no[f]);
+  // the modules of a condition and of `once` are turned on with them (turns.ts), so both are there without
+  return choiceMenu(doc, k, lacks, { ...caps, policy: 1, fact: 1 }, known.hidden).filter(
+    (f) => !no[f],
+  );
 };
 
 /** Answer `n` (`c`, at `path`): its words, its parts, More… of those it lacks, where it goes, and Remove. */

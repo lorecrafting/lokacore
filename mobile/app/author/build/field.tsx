@@ -1,4 +1,4 @@
-// size: allow 422, a paragraph's field, the walk's lines, the double-click's field and the draft a line keeps share the field's module state
+// size: allow 440, a paragraph's field, the walk's lines, the double-click's field and the draft a line keeps share the field's module state
 // Build's in-place field (docs/system/book-ui.md#author-mode; slice 1.3 of
 // docs/rnd/in-game-builder-mode-2026-11-19.md §7): in Build a tap on a description's plain words
 // opens a field on that line, through the Book seam; outside Build a double-click does (page.ts). A
@@ -28,6 +28,7 @@ import { edits, flat, keyOf, owned, keysOf, LABEL, nameKey, partOf } from './lin
 import { dropLine, keepLine, keptLine, left } from './linedraft.ts';
 import { afterPress, settled } from './press.ts';
 import { lineOf, PAGE, pressed, rows, withLine } from './pagelines.tsx';
+import { DOWN } from './known.ts';
 import { strip } from './source.ts';
 
 type Props = ComponentProps<typeof Text>;
@@ -238,7 +239,12 @@ async function edit(h: Hooks, key: string, i = 0) {
       : {
           key,
           draft: '',
-          note: status ? noFieldNote(key, typeof at === 'string' ? at : undefined) : at,
+          note:
+            status === 502
+              ? DOWN
+              : status
+                ? noFieldNote(key, typeof at === 'string' ? at : undefined)
+                : at,
         });
   if (kept && kept.over !== at.words) conflict(h, f, [200, at]);
   draw(h);
@@ -300,6 +306,7 @@ export function go(key: string, refused: (note: string) => void = () => {}, i = 
     });
   return here;
 }
+const EMPTY = 'Nothing is written here now.';
 const STALE = 'Out of date: this line changed since the last compile.';
 /** A pushed message's changed files: the open field's file changed, and its line with it, opens
  * the notice unasked. */
@@ -330,7 +337,10 @@ async function save(h: Hooks, f: Field) {
   const choice = unwritten(at.words) && !draft.trim() ? 'unchanged' : saving(draft, at.words);
   if (choice === 'unchanged') return done(h, f);
   if (choice === 'empty')
-    return say(h, f, `Empty. Write ~ to leave it unwritten.${coarse() ? '' : ' Esc cancels.'}`);
+    return say(h, f, EMPTY, [
+      ['Leave it unwritten', () => ((f.draft = '~'), (f.choices = undefined), void save(h, f))],
+      ['Put the words back', () => done(h, f)],
+    ]);
   const page = (line: string) => withLine(f.key, h.said.get(f.key), f.i, line); // shown at once
   busy = true;
   h.redraw(); // read-only while it saves: words typed now would be lost when the save closes it
@@ -351,10 +361,17 @@ async function save(h: Hooks, f: Field) {
   }
   if (field !== f) return; // closed (Esc, a sheet) while it saved
   if (status === 200) return close(h); // the server sends the new words at once (kernel/ts/play/told.ts)
-  if (status !== 409)
-    return say(h, f, typeof answer === 'string' ? answer : `Not saved (${status}).`);
+  if (status !== 409) return failed(h, f, status, answer);
   conflict(h, f, await theirs(h, f));
 }
+/** A save not taken: a stopped server's can be tried again, its words kept in the field. */
+const failed = (h: Hooks, f: Field, status: number, answer: unknown) =>
+  status && status !== 502
+    ? say(h, f, typeof answer === 'string' ? answer : `Not saved (${status}).`)
+    : say(h, f, `Not saved, and kept here. ${status ? DOWN : answer}`, [
+        ['Try again', () => ((f.choices = undefined), void save(h, f))],
+        ['Cancel', () => done(h, f)],
+      ]);
 /** The field's line as the file has it now. */
 const theirs = (h: Hooks, f: Field): Promise<[number, At | undefined]> =>
   f.at!.scene
@@ -388,7 +405,8 @@ function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
       onFocus={h.focus}
       onChangeText={(d) => (
         keepLine(f.id!, at.words, asSaved(f.key, at.file, d, at.words)),
-        void (f.draft = d)
+        void (f.draft = d),
+        f.note === EMPTY && Object.assign(f, { note: undefined, choices: undefined }) // typed on: it saves as ever
       )}
       onBlur={() => (h.commit(), afterPress(() => save(h, f)))} // the Hold lasts while it has focus
       onKeyPress={(e) => {

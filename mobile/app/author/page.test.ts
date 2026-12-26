@@ -1,3 +1,4 @@
+// size: allow 509, every case drives the one page and server this file stands in
 // Build's page hooks (build/page.ts; docs/rnd/in-game-builder-mode-2026-11-19.md decision 5, slice
 // 6.4) on a stand-in document: a double-click outside Build opens a line's field, the walk keys
 // step through Build's lines, and the Book's palette stays set as the --loka-<role> variables.
@@ -487,4 +488,22 @@ test('a request names the world it is of', async () => {
   named = 'farm';
   await api('/todo');
   assert.equal(await of('/change', {}), 'mill'); // the sheets were drawn from the mill
+});
+
+// Breaks (final review F20): a stopped author server leaving the page looking as ever, or still said once it answers.
+test('the strip says a stopped server until it answers again', async (t) => {
+  const { DOWN } = await import('./build/known.ts');
+  const { strip } = await import('./build/source.ts');
+  const was = reply;
+  t.after(() => void (reply = was));
+  reply = () => [502, {}];
+  await api('/todo');
+  assert.equal(strip.note, DOWN);
+  reply = () => [200, {}];
+  await api('/todo');
+  assert.equal(strip.note, '');
+  strip.note = 'Not opened: no such key'; // another's stays
+  await api('/todo');
+  assert.equal(strip.note, 'Not opened: no such key');
+  strip.note = '';
 });

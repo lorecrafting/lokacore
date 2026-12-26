@@ -74,7 +74,7 @@ build.place({
   place: () => ({ steps: [] }),
   canon: () => ({}),
   here: () => 'hall',
-  startIn: (r: string) => void started.push(r),
+  goTo: (r: string) => (started.push(r), ''),
 } as never);
 build.install({ seen: new Map(), said: new Map(), redraw() {}, api } as never);
 await new Promise((r) => setTimeout(r)); // /story

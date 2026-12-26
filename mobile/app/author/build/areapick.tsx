@@ -19,7 +19,12 @@ const named = (k: string) => (k ? areaName(k) : WORDS.none);
 export const moveTo = (r: MapRoom) => {
   const taken = held().flatMap((t) => (t.dir === 'areas' ? [t.key] : []));
   const go = () => void run(() => ed.moveNew(r, known.nodes, taken));
-  const pick = { kind: 'area', keys: ['', ...areas()], name: named, add: { one: 'area', go } };
+  const pick = {
+    kind: 'area',
+    keys: ['', ...new Set([...areas(), ...taken])],
+    name: named,
+    add: { one: 'area', go },
+  };
   return (
     <View key="move">
       <Text style={{ ...type.small, color: ink('dim') }}>{WORDS.move}</Text>

@@ -8,7 +8,7 @@ import { low } from './checksaid.ts';
 import { fieldName } from './formwrite.ts';
 import { stem } from './refs.ts';
 import { known } from './known.ts';
-import { inRow, io, row, run } from './roomedit.tsx';
+import { inRow, io, refusal, refused, row, run } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 import { fileSaid } from './things.ts';
 
@@ -43,15 +43,22 @@ function entries() {
   }
   return journal.rows;
 }
+let failed: { id: number; why: string } | undefined; // the row whose Undo was refused last, and what was said
+const failedAt = (id: number) => failed?.id === id && failed.why === refused();
+/** Whether the refusal that stands is said under a row here, so not at the panel's top too. */
+export const saidInRow = () => entries().some((e) => failedAt(e.id));
 /** Puts entry `id` back; a refusal names the file changed since (the 409's own), or says the server's why. */
-const putBack = (id: number) =>
-  run(async () => {
+const putBack = async (id: number) => {
+  const ok = await run(async () => {
     const { ok, told } = await io.post('undo', { id }); // io: it dims under Building… too
     journal.of = undefined; // asked again either way
     if (ok) return;
     const body = told as { file?: string } | null;
     return body?.file ? WORDS.notUndone(body.file) : String(body);
   });
+  failed = ok ? undefined : { id, why: refused() };
+  known.redraw();
+};
 
 /** A changed field of `file` in the words its page uses. */
 const field = (file = '', name: string) =>
@@ -79,6 +86,7 @@ export function recentRows() {
           {`${clock(e.at)} · ${said(e)}`}
         </Text>
         {act(WORDS.back, () => void putBack(e.id), undefined, `back ${e.id}`)}
+        {failedAt(e.id) && refusal()}
       </View>
     )),
   ];

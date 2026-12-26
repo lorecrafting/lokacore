@@ -33,3 +33,12 @@ export function toTab(place: string) {
     had?.isConnected === false && [had, bare(), null, undefined].includes(active());
   setTimeout(() => lost() && tabs[place]?.focus?.());
 }
+/** A tray's first box takes the cursor when a press on the line opened it, so what is typed next goes there; not on a reload,
+ * nor on a phone, whose keyboard would cover it. */
+export const enterTray = (n: unknown) => {
+  const tray = n as HTMLElement | null;
+  const on = globalThis.document?.activeElement;
+  if (!on || !tray?.closest?.('[data-testid="loka-line"]')?.contains(on)) return;
+  if (!globalThis.matchMedia?.('(pointer: coarse)').matches)
+    tray.querySelector<HTMLElement>('input, textarea')?.focus();
+};

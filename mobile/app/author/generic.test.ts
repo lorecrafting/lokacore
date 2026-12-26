@@ -3,7 +3,7 @@
 // `generic` (kernel/ts/play/registry.json, held by bin/editor_gate.exs) is added, edited or removed by the sheet, each a `/change` op at the row's own path.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { test } from 'node:test';
+import { afterEach, test } from 'node:test';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
 const { story } = await import('./build/room.tsx');
@@ -19,10 +19,8 @@ const { partOf, show } = await import('./build/settings.tsx');
 const root = new URL('../../../', import.meta.url);
 const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'));
 const defs = read('schemas/source/defs.schema.json').$defs;
-// kernel/ts/play/guard.ts ROOTS: one file each (mobile/app reaches the kernel only through local-story)
-const ROOTS = ['cartridge', 'facts', 'text', 'resources', 'attributes', 'layout'];
+const ROOTS = ['cartridge', 'facts', 'text', 'resources', 'attributes', 'layout']; // kernel/ts/play/guard.ts ROOTS: one file each
 const settle = () => new Promise((r) => setTimeout(r));
-
 const files = new Map<string, unknown>();
 const every = Object.fromEntries(
   (read('protocol/capability_registry.json') as { key: string; version: number }[]).map((c) => [
@@ -36,13 +34,19 @@ const CART = {
   calendar: { hours_per_day: 20 }, // schedule.tsx's hours stop below it, not at the default 24
 }; // every gate open: rows sit in Add…'s Mechanics
 files.set('cartridge.json', CART);
+afterEach(() => files.set('cartridge.json', CART)); // `narrow` leaves its own
 let hash = 'S'; // every file's sha256 now
 const stale = new Set<string>(); // files changed on disk since the sheet read them
 const asked: string[] = []; // each GET /fights
 let fights: object = { why: 'none yet' }; // what it answers
 let held: (() => void)[] | undefined; // when set, each /fights waits here to answer
 const posts: { file: string; ops: { path: unknown[]; value?: unknown; delete?: true }[] }[] = [];
-const HERE = ['room/7', 'room/8', 'npc/a', 'npc/b'].map((at) => ({ ref: `w@1:${at}`, kind: at.slice(0, -2), key: at.slice(-1) })); // prettier-ignore
+// what a picker can name
+const HERE = ['npc/a', 'npc/b'];
+const K = 'room item quest area population structure transport fact action barrier service status';
+for (const k of K.split(' ')) HERE.push(`${k}/7`, `${k}/8`);
+const NODES = HERE.map((at) => ({ ref: `w@1:${at}`, kind: at.slice(0, -2), key: at.slice(-1) }));
+const AREAS = ['7', '8'].map((k) => ({ key: k, area: k, exits: {} })); // a room in each
 /** The builder api: each file's source and its kind's `/schema/<dir>` as write.ts answers it. */
 async function api(path: string, sent?: any): Promise<[number, any]> {
   if (sent)
@@ -55,7 +59,8 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
     return [200, { hash, fights }];
   }
   if (path.startsWith('/users?file=')) return [200, [{ by: 'w@1:npc/n', kind: 'npc' }]];
-  if (path === '/story') return [200, { map: [], graph: { nodes: HERE, edges: [] }, files: {} }];
+  const graph = { nodes: NODES, edges: [] };
+  if (path === '/story') return [200, { map: AREAS, graph, files: {} }];
   if (path === '/templates') return [200, []];
   const dir = /^\/schema\/(\w+)$/.exec(path)?.[1];
   if (dir === 'outline') return [404, null]; // write.ts serves no /schema/outline (guard.ts DIRS)
@@ -187,7 +192,12 @@ async function gesture(kind: string, f: string, op: string, doc: Record<string, 
     if (got.length) return got;
   }
   const got = (await edit(s, [f]), sent());
-  return got.length ? got : switched(s, f); // a branch's tag (a scene's control): its picker writes it
+  const other = got.length ? got : await switched(s, f); // a branch's tag (a scene's control): its picker writes it
+  if (other.length || op !== 'edit') return other;
+  await s.press(`add ${s.file}:${JSON.stringify([f, '+'])}`); // every shape as it stands (a goal): a part of it
+  const part = s.shown().find((x) => /^add \w+ .*"\+"\]$/.test(String(x.key)));
+  part?.props.onPress();
+  return (await settle(), sent());
 }
 
 /** The branch picks in turn, until one writes `f`: those writes of `f`. */
@@ -214,7 +224,8 @@ async function edit(s: { file: string; shown: () => any[] }, path: unknown[], th
       hit((x) => String(x.key).startsWith('branch ') && !x.props.accessibilityState?.selected),
     ));
   const typed = inside().find((x) => x.props?.onBlur);
-  const t = typed?.props.defaultValue === '7' ? '8' : path[0] === 'room_line' ? '[7]' : '7'; // a change (same words write nothing); a room line links itself (generic.tsx gate)
+  const now = typed?.props.value ?? typed?.props.defaultValue;
+  const t = now === '7' ? '8' : path[0] === 'room_line' ? '[7]' : '7'; // a change (same words write nothing); a room line links itself (generic.tsx gate)
   if (await press(hit((x) => x.props.accessibilityState?.selected === false))) return; // a pick before typed words (a world file's currency)
   if (typed) return (typed.props.onChangeText(t), typed.props.onBlur(), await settle());
   const named = inside().find((x) => x.props?.accessibilityLabel === 'Key');
@@ -268,10 +279,8 @@ for (const [p, op] of rows) {
     let ops: any[] = [];
     if (!f) return assert.deepEqual(await catalog(kind, op), [kind === 'text' ? 'k' : '?']); // a root map: its typed key
     for (const v of ROOTS.includes(kind) ? [{}] : [...VARIANTS, ...[FIRST[kind] ?? {}].flat()]) {
-      const its = async (g: string, doc: object) =>
-        (await gesture(kind, f, g, doc)).filter(
-          (o) => f === o.path[0] || !TURNED.test(String(o.path[0])),
-        );
+      const mine = (o: any) => f === o.path[0] || !TURNED.test(String(o.path[0]));
+      const its = async (g: string, d: object) => (await gesture(kind, f, g, d)).filter(mine);
       ops = await its('create', { ...v });
       if (op !== 'create') ops = await its(op, { ...v, [f]: ops[0] ? whole(ops[0]) : '7' });
       if (ops.length) break;
@@ -348,12 +357,9 @@ test('each gesture writes the exact value at the exact path', async () => {
   turn(s, 'narration', 'applied');
   assert.deepEqual(await typeIn(s, ['narration', 'applied'], 'b'), [{ path: ['k.a'], value: 'b' }]);
   turn(s, 'is', '', 'fear');
-  await s.press(`on ${s.file}:["fear"]`);
+  await s.press(`on ${s.file}:["fear"]`); // it stands: nothing written
   await s.press(`remove ${s.file}:["fear"]`);
-  assert.deepEqual(sent(), [
-    { path: ['fear'], value: true },
-    { path: ['fear'], delete: true },
-  ]);
+  assert.deepEqual(sent(), [{ path: ['fear'], delete: true }]);
   turn(s, 'expired', '', 'duration');
   const selected = within(s, ['duration']).filter((x) => x.props?.accessibilityState?.selected);
   assert.deepEqual(
@@ -491,9 +497,7 @@ async function narrow(kind: string, doc: object) {
   (load(), await settle()); // a new /story reads cartridge.json again
   const s = await opened(kind, doc);
   await adding(s);
-  sent();
-  files.set('cartridge.json', CART);
-  return s;
+  return (sent(), s);
 }
 
 // Breaks: a refused row pressable with no turn-on, showing no reason, or listed above a live one; the

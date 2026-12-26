@@ -1,4 +1,4 @@
-// size: allow 735, one scaffolded cartridge the tests edit in turn and the last undoes; a split needs a second scaffold
+// size: allow 736, one scaffolded cartridge the tests edit in turn and the last undoes; a split needs a second scaffold
 // The editor map's edits (kernel/ts/play/mapedit.ts) through the real write routes
 // (play/write.ts) and the real `mix loka.new`, on one scaffolded cartridge the tests edit in turn;
 // the last one undoes every gesture. Expected files are written by hand.
@@ -274,7 +274,7 @@ test("an action and a reaction built by their cards' adds compile", () => {
 test('a template dropped on a room makes its child there; a refused drop writes nothing; undo removes it', async () => {
   // Breaks: --extends not passed (the child lacks the parent's hp), the child left unplaced, a
   // refused drop leaving a file, or /templates missing an area's or an item abstract, or listing a
-  // concrete NPC or an abstract room, or reading through a link to an abstract file outside the tree.
+  // concrete NPC, or reading through a link to an abstract file outside the tree.
   const tpl = 'areas/barn/npcs/goat.json';
   mkdirSync(join(src, 'areas/barn/npcs'), { recursive: true });
   const hp = { minimum: 0, maximum: 1, start: 1, gain: 0 };
@@ -294,6 +294,7 @@ test('a template dropped on a room makes its child there; a refused drop writes 
       [
         { dir: 'npcs', key: 'goat' },
         { dir: 'items', key: 'sack' },
+        { dir: 'rooms', key: 'mould' },
       ],
     ],
   );

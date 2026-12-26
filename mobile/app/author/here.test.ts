@@ -347,7 +347,10 @@ test('Add stands before the story is read, and late words keep the room they had
 
 // Breaks: Add making the person outside this room or with no area, an item under the person's kind, a
 // template's act missing or making a plain person, or the new one not left open here.
-test('Add makes a person, an item or a child of a template in this room, open in place', async () => {
+test('Add makes a person, an item or a child of a template in this room, open in place', async (t) => {
+  const was = source;
+  t.after(() => void (source = was));
+  source = '{}'; // one just made is in no room yet
   await press('Add a person or item');
   assert.deepEqual(labels(), ['Person', 'Item', 'goose', 'Close', 'Add a person or item']);
   await press('Person');

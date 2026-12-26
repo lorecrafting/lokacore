@@ -38,7 +38,7 @@ export const SETTINGS: Record<string, string> = {
   'time_policy.away_cap_hours': 'Most game hours caught up after time away',
   'time_policy.recap_after_minutes': 'Real minutes away before a recap',
   calendar: 'Calendar',
-  'calendar.start': 'A new game starts at (game seconds)',
+  'calendar.start': 'A new game starts at (clock units)',
   'calendar.units_per_hour': 'Clock units in an hour',
   'calendar.hours_per_day': 'Hours in a day',
   'calendar.subdivisions_per_hour': 'Parts an hour is shown in',
@@ -186,11 +186,11 @@ export function struck(line: string) {
 }
 /** Fields that stand in several places. */
 export const LIST: [RegExp, string][] = [
-  [/^calendar\.\w+\.period$/, 'Lasts, from start to start (game seconds)'],
-  [/^calendar\.\w+\.origin$/, 'Counted from (game seconds)'],
+  [/^calendar\.\w+\.period$/, 'Lasts, from start to start (clock units)'],
+  [/^calendar\.\w+\.origin$/, 'Counted from (clock units)'],
   [/^calendar\.\w+\.phases$/, 'Phases'],
   [/^calendar\.(solar|\w+\.phases)\.phase$/, 'Name'],
-  [/^calendar\.(solar|\w+\.phases)\.at$/, 'Starts at (game seconds)'],
+  [/^calendar\.(solar|\w+\.phases)\.at$/, 'Starts at (clock units)'],
   [/^world\.derived\.\w+\.terms$/, 'Attributes that count'],
   [/^world\.derived\.\w+\.terms\.attribute$/, 'Attribute'],
   [/^world\.derived\.\w+\.terms\.per_point$/, 'For each point'],

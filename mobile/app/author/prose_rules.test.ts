@@ -201,3 +201,14 @@ test('a paragraph opens its description, unless what it opens cannot be told', (
   const twice = new Map([['Drip.\n\nDrip.', 'room.a.description']]);
   assert.equal(keyOf({ seen: twice, said: new Map() }, 'Drip.'), undefined);
 });
+
+// Breaks (final review F1): a key with no words bound as one of the page's lines, so the next line drawn is matched
+// against nothing and throws: a cutscene in Build blanked the window, and every reload after it.
+test('a key with no words is no line of the page', () => {
+  const seen = new Map<string, string>();
+  bind(seen, undefined, 'action.continue');
+  assert.equal(seen.size, 0);
+  bind(seen, 'The bell rings.', 'scene.bell.steps.0.text');
+  const h = { seen, said: new Map([['action.continue', undefined as never]]) };
+  assert.equal(keyOf(h, 'The bell rings.'), 'scene.bell.steps.0.text');
+});
