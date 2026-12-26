@@ -204,7 +204,8 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   unconfirmed and unwritten together), or `Checks` at none; the long `badge` is now the Checks sheet's title.
 - `Build.tsx` `held` (loka-hcnlh.130): `Saving paused while you type`;
   nothing shows at none waiting.
-- `play.tsx`, `cheats.tsx`, `reading.tsx` (loka-hcnlh.184.8): the play line `Playtest · H:00 on day N`; `Advance an hour`, `Until <part>`, `Advance`,
+- `worlds.tsx`, `ways.tsx` (loka-mgcff.21): `New world`, `the new world’s name`, `Type the new world’s name first.`; `New room “<name>”`.
+- `play.tsx`, `cheats.tsx`, `reading.tsx` (loka-hcnlh.184.8): the play line `Playtest · H:00 on day N`; `Advance an hour`, `Until <part>`, `Advance`, `Next round`, `Time stands still here until you move it on.`,
   `Undo step`; the sections `Checkpoints` (`Play from <name>`, `Set as start`), `Edit state` (`Go to room`, `Set a fact`, `Give the player an
   item`, `Apply a status`, `Set level`), `Game state`, `Last step`. `Balance` and `Worlds` are under World
   settings' `Everything else`. Rule: [Book UI, Playtest](../system/book-ui.md#author-mode-dev-only).

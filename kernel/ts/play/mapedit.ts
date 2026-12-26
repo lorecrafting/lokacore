@@ -1,11 +1,11 @@
-// size: allow 334, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
+// size: allow 337, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
 // The map's edits (editor-map-and-story-rulings.md, Left to E3b; gui-editor-design §3): each gesture
 // as write-route calls (§5.1) in order, undone together. No React or fetch here: Build passes its
 // routes in; tested from kernel/ts/test/author_mapedit.test.ts.
 import { placed } from './card.ts';
 import type { At, MapRoom } from './map.ts';
 import { freeKey, NAMED, nodeOf } from './keys.ts';
-export { childKey, freeKey, NAMED, nodeOf } from './keys.ts';
+export { childKey, freeKey, keyOf, NAMED, nodeOf, untaken } from './keys.ts';
 import { shop, type Shop } from './shopedit.ts';
 import { here, lineIn, rule } from './homeedit.ts';
 import { line, talk, type After } from './talkedit.ts';
@@ -161,13 +161,16 @@ async function barrier(
 }
 
 /** New room from here: `bin/loka new rooms <key> --from <a> <dir>` (its words `~`), in `a`'s area. */
-async function grow(s: Run, a: MapRoom, dir: string, key: string) {
+type Grown = [from: MapRoom, dir: string, key: string, name?: string]; // `name`: what the author called it
+async function grow(s: Run, ...[a, dir, key, name]: Grown) {
   back(dir);
   if (exitsOf(a, (await s.read<Doc>(fileOf(a))).doc)?.[dir])
     no(`${a.key} already has an exit ${dir}`);
   const where = { from: { room: a.key, direction: dir }, ...(a.area ? { area: a.area } : {}) };
   const told = await s.call('new', { kind: 'rooms', name: key, ...where });
-  return told.files?.find((f) => f.endsWith(`rooms/${key}.json`));
+  const file = told.files?.find((f) => f.endsWith(`rooms/${key}.json`));
+  if (file && name) await s.change(file, () => [{ path: ['name'], value: { prose: name } }]);
+  return file;
 }
 
 /** New NPC or item here (`bin/loka new <kind> <key>`, its words `~`), in the room's area, placed in it;
@@ -293,7 +296,7 @@ export function editor(io: Io) {
     oneWay: (a: MapRoom, dir: string, rooms: MapRoom[]) => run((s) => oneWay(s, a, dir, rooms)),
     barrier: (a: MapRoom, dir: string, rooms: MapRoom[], key: string, locked: boolean) =>
       run((s) => barrier(s, a, dir, rooms, key, locked)),
-    grow: (a: MapRoom, dir: string, key: string) => run((s) => grow(s, a, dir, key)),
+    grow: (...a: Grown) => run((s) => grow(s, ...a)),
     made: (r: MapRoom, kind: 'npcs' | 'items', key: string, up?: string) =>
       run((s) => made(s, r, kind, key, up)),
     /** Placement (the Person and Item sheets): `file`'s NPC or item now starts in holder `kind` `key`. */

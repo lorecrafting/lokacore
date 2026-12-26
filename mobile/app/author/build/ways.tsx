@@ -5,7 +5,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, Text, TextInput, View, type ViewStyle } from 'react-native';
 import { grows, STEP, type MapRoom } from '../../../../kernel/ts/play/map.ts';
-import { BACK, freeKey } from '../../../../kernel/ts/play/mapedit.ts';
+import { BACK, freeKey, keyOf, untaken } from '../../../../kernel/ts/play/mapedit.ts';
 import { buildType, size, space, type } from '../../book/tokens.ts';
 import { ink, inRow } from './build.ts';
 import { exitActs } from './exits.tsx';
@@ -28,6 +28,7 @@ const WORDS = {
   go: 'Go there',
   grow: 'New room',
   find: 'or a room by name',
+  called: (name: string) => `New room “${name}”`,
   none: 'No room by that name.',
   join: 'join', // its Undo's name
   taken: (dir: string, to: string) => `its exit ${dir} leads to ${to}`,
@@ -117,15 +118,34 @@ function offered(r: MapRoom, dir: string) {
     r.at && o.at && o.at.x === r.at.x + x && o.at.y === r.at.y + y && o.at.z === r.at.z + z;
   return known.rooms.filter(on);
 }
-/** An empty side: a new room there, or one that stands already. */
+/** Makes a room `dir` of `r`: one called as typed opens as its page, one with no name yet at its name. */
+const grow = (r: MapRoom, dir: string) => () =>
+  void run(async () => {
+    const name = typed.trim();
+    const all = known.rooms.map((o) => o.key);
+    const key = name ? untaken(keyOf(name, 'room'), all) : freeKey('room', 'room', known.nodes, []);
+    const file = await ed.grow(r, dir, key, name);
+    typed = '';
+    if (name) known.open(`room:${key}`);
+    else openNamed(file, known.open);
+  });
+/** A room found, to join there; greyed where the way back has no side free. */
+function joins(r: MapRoom, dir: string, o: MapRoom) {
+  const taken = exitOf(o, BACK[dir]);
+  return taken
+    ? greyed(named(o), WORDS.taken(BACK[dir], nameOf(taken.to)), o.key)
+    : act(named(o), () => void run(() => ed.link(r, dir, o), '', WORDS.join), undefined, o.key);
+}
+/** An empty side: a new room there, or one that stands already, by name; a name of none is a new room's. */
 function free(r: MapRoom, dir: string) {
   const found = offered(r, dir);
-  const grow = async () =>
-    openNamed(await ed.grow(r, dir, freeKey('room', 'room', known.nodes, [])), known.open);
+  const name = typed.trim();
+  const may = !r.at || grows(r, known.rooms).includes(dir);
+  const is = found.some((o) => named(o).toLowerCase() === name.toLowerCase());
   return [
     line(WORDS.empty(dir)),
     <View key="new" style={row}>
-      {!r.at || grows(r, known.rooms).includes(dir) ? act(WORDS.grow, () => void run(grow)) : null}
+      {may && !name ? act(WORDS.grow, grow(r, dir)) : null}
       <TextInput
         key={`${r.key}:${dir}`}
         defaultValue={typed}
@@ -138,18 +158,9 @@ function free(r: MapRoom, dir: string) {
       {rare(WORDS.close, () => press(opened()))}
     </View>,
     <View key="found" style={row}>
-      {found.slice(0, SHOWN).map((o) => {
-        const taken = exitOf(o, BACK[dir]); // the way back needs that side of it free
-        return taken
-          ? greyed(named(o), WORDS.taken(BACK[dir], nameOf(taken.to)), o.key)
-          : act(
-              named(o),
-              () => void run(() => ed.link(r, dir, o), '', WORDS.join),
-              undefined,
-              o.key,
-            );
-      })}
-      {typed.trim() && !found.length ? line(WORDS.none) : null}
+      {found.slice(0, SHOWN).map((o) => joins(r, dir, o))}
+      {name && !found.length ? line(WORDS.none) : null}
+      {name && may && !is ? act(WORDS.called(name), grow(r, dir), undefined, 'called') : null}
     </View>,
   ];
 }

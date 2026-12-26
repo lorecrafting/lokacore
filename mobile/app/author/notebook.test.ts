@@ -120,7 +120,7 @@ test('switching worlds posts the picked key, then reloads once /world names it',
     nodes(worldRows())
       .filter((n) => n.props?.accessibilityRole === 'button')
       .map(words);
-  const copies = ['New blank world', 'New copy of Farm', 'New copy of Mill'];
+  const copies = ['New world', 'New copy of Farm', 'New copy of Mill'];
   assert.deepEqual(buttons(), ['Farm', 'Mill', 'Samples', ...copies]); // the sampler under the fold, closed
   await s.press(worldRows, 'Samples');
   assert.deepEqual(buttons(), [
@@ -133,6 +133,10 @@ test('switching worlds posts the picked key, then reloads once /world names it',
   ]);
   await s.press(worldRows, 'Samples');
   assert.deepEqual(buttons(), ['Farm', 'Mill', 'Samples', ...copies]);
+  // Breaks: a new world asking for a folder's name, or taking one that stands (F38); one with no name sent, or silent.
+  await s.press(worldRows, 'New world');
+  assert.ok(nodes(worldRows()).map(words).includes('Type the new world’s name first.'));
+  assert.deepEqual(s.posts, []);
   await s.press(worldRows, 'Mill');
   assert.ok(nodes(worldRows()).map(words).includes('busy'));
   assert.equal(reloads, 0);

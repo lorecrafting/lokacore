@@ -30,6 +30,8 @@ export const WORDS = {
   until: (part: string) => `Until ${part}`,
   minutes: 'minutes',
   advance: 'Advance',
+  round: 'Next round',
+  still: 'Time stands still here until you move it on.',
   undo: 'Undo step',
   again: 'Start again',
   checkpoints: 'Checkpoints',
@@ -74,7 +76,8 @@ let shownLine = '';
 export const updated: typeof seeUpdated = (u) => {
   stepped(hooks?.game());
   const asked = u.kind === 'state' && [...opened].some((k) => k.startsWith('why ')); // an open why is of the world now
-  if (asked || playLine() !== shownLine) ((shownLine = playLine()), strip.redraw());
+  const now = `${playLine()}${clock()?.combat ? ' fight' : ''}`;
+  if (asked || now !== shownLine) ((shownLine = now), strip.redraw());
   return seeUpdated(u);
 };
 
@@ -133,10 +136,17 @@ function when() {
 }
 /** The play line's words. */
 export const playLine = () => (when() ? WORDS.line(when()) : WORDS.play);
+/** Next round, while a fight is on: the clock moves only when it is told to, so a fight would stand still. */
+const round = () => {
+  const every = clock()?.combat?.interval;
+  const game = hooks?.game();
+  return every && game ? act(WORDS.round, () => tell(game.advance(every / MINUTE)), undefined, 'round') : null; // prettier-ignore
+};
 /** The play line, first on the strip's news, and the way to the page. */
 export const playing = (on: boolean, press: () => void) => (
-  <View key="play" style={{ marginRight: 'auto' }} /* mutate-skip: layout */>
+  <View key="play" style={{ marginRight: 'auto', flexDirection: 'row' }} /* mutate-skip: layout */>
     {tabbed('play', act(playLine(), press, on, 'play'))}
+    {round()}
   </View>
 );
 const MINUTE = 60; // game time is counted in seconds (LogicalTime)
@@ -163,6 +173,9 @@ function timeRows(game: Game | undefined) {
         {said(WORDS.now(when(), clock()?.calendar_status?.solar?.replaceAll('_', ' ')))}
       </View>
     ) : null,
+    <View key="still" style={row}>
+      {said(WORDS.still)}
+    </View>,
     <View key="on" style={row}>
       {maybe(WORDS.anHour, !!game && go(Math.ceil(hourOf(c) / MINUTE)))}
       {game &&

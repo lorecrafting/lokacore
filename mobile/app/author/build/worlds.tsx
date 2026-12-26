@@ -4,8 +4,9 @@
 // of the world left: no place, pinned start, open sheet or Undo chip (journal ids restart). Typed words
 // stay with their world, shown again when it is opened again (formwrite.ts).
 import { Text, TextInput, View } from 'react-native';
-import { space } from '../../book/tokens.ts';
-import { keep } from './build.ts';
+import { keyOf, untaken } from '../../../../kernel/ts/play/keys.ts';
+import { size, space } from '../../book/tokens.ts';
+import { ink, keep } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { known } from './known.ts';
 import { inRow, refusal, row, run, tell } from './roomedit.tsx';
@@ -15,8 +16,9 @@ import { act } from './sheet.tsx';
 // placeholder: the owner writes these words
 export const WORDS = {
   tab: 'Worlds',
-  name: 'new_world',
-  blank: 'New blank world',
+  name: 'the new world’s name',
+  blank: 'New world',
+  first: 'Type the new world’s name first.',
   copy: (title: string) => `New copy of ${title}`,
   stuck: (name: string) => `${name} did not open: see the watcher's terminal`,
   updating: (name: string) => `Opening ${name}…`,
@@ -41,7 +43,7 @@ const SAMPLES = 'worlds samples'; // the fold's key in the sheet's open set
 const sample = (name: string) => name.endsWith('_sampler');
 
 /** Switches to `sent.name` (made first when `new`); true once /world names it, false after a minute. */
-async function go(sent: { name: string; new?: true; from?: string }) {
+async function go(sent: { name: string; new?: true; from?: string; title?: string }) {
   const [status, told] = await known.api!('/world', sent);
   if (status !== 200) return String(told ?? status);
   opening = sent.name;
@@ -84,6 +86,34 @@ const opened = () =>
 const pick = (sent: () => Parameters<typeof go>[0]) => () =>
   opening ? tell(WORDS.wait) : void run(() => go(sent()));
 
+/** A new world called as typed, in a folder of a like name: blank, or a copy of world `from`. */
+const make = (from?: string) => () => {
+  const title = name.trim();
+  if (!title) return tell(WORDS.first);
+  const folders = all?.worlds.map((w) => w.name) ?? [];
+  const folder = untaken(keyOf(title, 'world'), folders);
+  pick(() => ({ name: folder, new: true, title, ...(from && { from }) }))();
+};
+/** The new world's name, and its New: here, and at the end of Project's `＋ Add something`. */
+export const newWorld = () => {
+  if (!asked) ask(); // the folders taken
+  return [
+    <TextInput
+      key="world name"
+      accessibilityLabel={WORDS.name}
+      placeholder={WORDS.name}
+      placeholderTextColor={ink('dim')}
+      defaultValue={name}
+      onChangeText={(v) => void (name = v)}
+      onSubmitEditing={make()}
+      style={{ ...inRow, flex: 1, minWidth: 5 * size.touch, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
+    />,
+    act(WORDS.blank, make(), undefined, 'new world'),
+  ];
+};
+/** Asks for the name first (New world found by its words). */
+export const askWorld = () => void tell(WORDS.first);
+
 /** Each listed world's switch, then its copy row's buttons (the copies follow the same split). */
 const picks = (list: Worlds['worlds']) =>
   list.map((w) =>
@@ -96,14 +126,7 @@ const picks = (list: Worlds['worlds']) =>
     ),
   );
 const copies = (list: Worlds['worlds']) =>
-  list.map((w) =>
-    act(
-      WORDS.copy(w.title),
-      pick(() => ({ name, new: true, from: w.name })),
-      undefined,
-      `copy ${w.name}`,
-    ),
-  );
+  list.map((w) => act(WORDS.copy(w.title), make(w.name), undefined, `copy ${w.name}`));
 
 /** Real worlds first, then a Samples fold (closed unless the current world is a sampler) above the
  * name row, whose copies take the samplers' while it is open. */
@@ -129,17 +152,7 @@ export function worldRows() {
       </View>
     ) : null,
     <View key="new world" style={row}>
-      <TextInput
-        accessibilityLabel={WORDS.name}
-        placeholder={WORDS.name}
-        defaultValue={name}
-        onChangeText={(v) => void (name = v)}
-        style={{ ...inRow, flex: 1, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
-      />
-      {act(
-        WORDS.blank,
-        pick(() => ({ name, new: true })),
-      )}
+      {newWorld()}
       {copies(real)}
       {shown ? copies(samples) : null}
     </View>,

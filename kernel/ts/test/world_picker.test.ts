@@ -102,7 +102,7 @@ test('/world lists real worlds, refuses names that are paths, and makes one as b
   });
   rmSync(join(dir, 'new.log'));
   // Break: the route runs mix with other arguments than `bin/loka new cartridge <path> --from <path>`.
-  const making = ask(port, '/world', { name: 'd', new: true, from: 'b' });
+  const making = ask(port, '/world', { name: 'd', new: true, from: 'b', title: ' The Salt Road ' });
   await new Promise((r) => setTimeout(r, 200));
   // Break: a switch, or an edit, while the new world is being made.
   assert.equal((await ask(port, '/world', { name: 'b' })).status, 409);
@@ -116,6 +116,10 @@ test('/world lists real worlds, refuses names that are paths, and makes one as b
     readFileSync(join(dir, 'new.log'), 'utf8'),
     `loka.new cartridge ${worlds_}/d --from ${worlds_}/b\n`,
   );
+  // Break: the title the author typed dropped, so the world is listed by its folder's name
+  assert.deepEqual(JSON.parse(readFileSync(join(worlds_, 'd/cartridge.json'), 'utf8')), {
+    title: 'The Salt Road',
+  });
   await new Promise((r) => setTimeout(r, 50));
   assert.deepEqual(left, [`${worlds_}/d`]);
   // Break: a second switch (or an edit) accepted while the watcher is leaving for d.

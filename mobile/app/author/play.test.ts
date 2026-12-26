@@ -1,4 +1,4 @@
-// size: allow 521, the page's rows and panel.tsx's place hooks share one controlled game
+// size: allow 545, the page's rows and panel.tsx's place hooks share one controlled game
 // The playtest's page (author/build/play.tsx, cheats.tsx): its rows as drawn and pressed, the
 // cheats and time through the real panel.tsx placeHooks over a controlled game.
 import assert from 'node:assert/strict';
@@ -454,12 +454,36 @@ test('the page says when it is, and goes on to a part of the day', () => {
   assert.equal(advanced.at(-1), 2);
 });
 
+// Breaks: a fight standing still in the playtest with nothing on the page that moves it on (F27), Next round shown with
+// no fight, or going on by another time than the round's own; the strip not drawn again when a fight begins.
+test('a fight goes on a round at a press', () => {
+  const advanced: number[] = [];
+  const game = { place: () => ({ steps: [] }), advance: (n: number) => (advanced.push(n), '') };
+  playWith({ game: () => game as any, heard: () => ({}) });
+  const strip = () => nodes(playing(false, () => {}));
+  const next = () => strip().find((n) => n.props?.onPress && words(n) === 'Next round');
+  assert.equal(next(), undefined);
+  give({
+    canon: () => canon,
+    game: { view: () => ({ view: { ...view, combat: { interval: 150 } } }) },
+  } as never);
+  next()!.props.onPress();
+  assert.deepEqual(advanced, [2.5]);
+});
+
 // Break: Undo step dropping more than the last step, or starting the game over without playing the rest.
 test('Undo step plays the game again up to the step before', () => {
   stored.clear();
   const { hooks, sent } = panel();
   for (const value of [true, false]) hooks.cheat({ op: 'set_fact', fact: 'lit', value });
   assert.equal(sent.length, 2);
+  // Break: a round that is a part of a minute not passed on (Next round), or no time taken for time
+  const steps = hooks.place().steps.length;
+  hooks.advance(2.5);
+  hooks.advance(0);
+  hooks.advance(NaN);
+  assert.equal(JSON.stringify(hooks.place().steps.slice(steps)), '[{"advance":150000}]');
+  hooks.undoStep();
   hooks.undoStep();
   assert.equal(hooks.place().steps.length, 1);
   assert.equal((sent.at(-1) as any).input.value, true);

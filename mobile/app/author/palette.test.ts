@@ -36,9 +36,11 @@ const { nodes } = await import('../book/__tests__/combat-book.test.ts');
 const { sheets } = await import('./build/sheet.tsx');
 const { mapKey } = await import('./build/mapcontrols.tsx');
 const { known } = await import('./build/known.ts');
+const { refused } = await import('./build/roomedit.tsx');
 const api = async (path: string, body?: unknown): Promise<[number, any]> => (
   sent.push([path, body]),
-  [200, path === '/journal' ? [{ id: 7, by: 'editor' }] : null] // the kept chip's write, the newest
+  // the kept chip's write, the newest; and the worlds, whose folders New world keeps clear of
+  [200, path === '/journal' ? [{ id: 7, by: 'editor' }] : path === '/world' ? { worlds: [] } : null]
 );
 build.install({ seen: new Map(), said: new Map(), redraw() {}, api } as never);
 await new Promise((r) => setTimeout(r)); // the kept chip waits on /journal
@@ -201,6 +203,17 @@ test('New npcs makes an NPC', async () => {
     sent.slice(posts).find(([p]) => p === '/new'),
     ['/new', { kind: 'npcs', name: 'npc_1' }],
   );
+});
+
+// Breaks: New world found by its words and then nothing said, or a world made with no name.
+test('New world asks for its name in the Project panel', async () => {
+  const posts = sent.length;
+  RUN['new-world']!();
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(top(), 'contents');
+  assert.equal(refused(), 'Type the new world’s name first.');
+  const made = sent.slice(posts).filter(([to, body]) => body && /\/(new|world)$/.test(to));
+  assert.deepEqual(made, []);
 });
 
 // Breaks: with Build off, Cmd-K opening the panel, or Esc, Cmd-Z and Cmd-E taken from the Book.
