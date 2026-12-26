@@ -54,10 +54,11 @@ const NAMES: Record<string, string> = {
 };
 const NODE = { barriers: 'barrier', services: 'service', topics: 'topic', bleeds: 'bleed', liquids: 'liquid', populations: 'population', structures: 'structure', transports: 'transport' }; // prettier-ignore
 /** Where each kind's one thing is kept, by ref; it is called by the file's key. */
-const HOMES = Object.fromEntries(KINDS.map((k) => [ref(NODE[k], `my_${NODE[k]}`), `${k}/my_${NODE[k]}.json`])); // prettier-ignore
+const HOMES: Record<string, string> = Object.fromEntries(KINDS.map((k) => [ref(NODE[k], `my_${NODE[k]}`), `${k}/my_${NODE[k]}.json`])); // prettier-ignore
+const writes: any[] = [];
 let used: object[] = []; // what names a file, as the author server tells it
 async function api(path: string, sent?: any): Promise<[number, any]> {
-  if (sent) return [200, { id: 1 }];
+  if (sent) return (writes.push(sent), [200, { id: 1 }]);
   if (path === '/story') {
     const all = [...Object.keys(NAMES), ...Object.keys(HOMES)].map((r) => ({ ref: r, kind: /:(\w+)\//.exec(r)![1] })); // prettier-ignore
     return [200, { map: [], graph: { nodes: all, edges: [] }, names: NAMES, files: HOMES }];
@@ -391,4 +392,81 @@ test('an area names its rooms, its people and its items, each a way there', asyn
   await area.press('2 more');
   await area.press('loft');
   assert.deepEqual(went, ['npc:bram', 'room:loft']);
+});
+const HOLDER = { param: 'holder' };
+const TAKE = {
+  on: { event: 'item_acquired', item: HOLDER },
+  steps: [{ op: 'status.apply', status: 'spoiling', item: HOLDER }],
+};
+const LINE = [{ op: 'narrate', text: { param: 'line' } }];
+const OFTEN = { once: true, cooldown: 60, after: 5, silent: true, zone: 'mill' };
+/** The boxes on `p`, each by its place in the file. */
+const boxes = (p: Page) =>
+  p.all().flatMap((x) => (String(x.key).startsWith(`${p.file}:[`) ? [String(x.key).slice(p.file.length + 1)] : [])); // prettier-ignore
+
+// Breaks: a behaviour's rule not said, or a pencil that opens another rule's fields.
+test('each rule of a behaviour reads as a rule does, under its own pencils', async () => {
+  const reactions = { take: TAKE, on_drop: { ...TAKE, when: { op: 'has_item', item: HOLDER }, steps: LINE } }; // prettier-ignore
+  const p = await page('behaviours', { params: ['line', 'the_cost'], reactions });
+  const said = p.says().replaceAll('✎ | ', '');
+  assert.ok(said.includes('It has 2 rules. The holder is each person or item that has it. | take | When | Someone takes the holder. | Only if | Always. | Then | Apply spoiling to the holder. | on drop | When | Someone takes the holder. | Only if | The player has the holder. | Then | the given line | It asks each holder for line and the cost.'), said); // prettier-ignore
+  for (const [label, field] of [['when it happens', 'on'], ['only if', 'when'], ['what it does', 'steps']]) {
+    folds.clear();
+    await p.press(`Edit ${label}, on drop`);
+    assert.ok(boxes(p).includes(`["reactions","on_drop","${field}"]`), `${boxes(p)}`);
+  } // prettier-ignore
+});
+
+// Breaks: how often a behaviour's rule runs read with no way to change it, or a field of a rule no longer to be added.
+test('what a rule of a behaviour may have is in reach', async () => {
+  const p = await page('behaviours', { params: ['line'], reactions: { take: { ...TAKE, ...OFTEN } } }); // prettier-ignore
+  assert.deepEqual([...(await reached(p))].sort(), ['params', 'reactions']); // each value of its sentences opens its box
+  assert.match(
+    p.says(),
+    /It happens only once\. It does not happen again for 1 minute of game time.*It is quiet: it tells the player nothing\./,
+  );
+  const bare = await page('behaviours', { reactions: { take: TAKE } });
+  await rules(bare);
+  await bare.press('take');
+  await bare.press('Add…');
+  for (const add of ['Once', 'Not again for', 'After', 'Quiet', 'Every room of zone', 'Only if'])
+    assert.ok(bare.labels().includes(add), `${add}: ${bare.labels()}`);
+});
+/** Opens the card of how many rules `p` has. */
+async function rules(p: Page) {
+  await p.press('Edit its rules');
+  const count = p.all().find((x) => String(x.key).endsWith('["rules","","reactions"] talk'));
+  const press = [count, ...nodes(count)].find((x) => x?.props?.onPress);
+  (press!.props.onPress({ stopPropagation: none }), await settle());
+}
+
+// Breaks: a behaviour with no rule yet that says nothing, or a first rule written before it is whole, which the compiler refuses.
+test('a behaviour with no rule says so, and takes one', async () => {
+  const p = await page('behaviours', { reactions: {} });
+  assert.match(p.says(), /It has no rule yet, so it does nothing\./);
+  await rules(p);
+  await p.press('Add…');
+  p.all().find((x) => x.props?.accessibilityLabel === 'Key')!.props.onChangeText('drop'); // prettier-ignore
+  await settle();
+  writes.splice(0);
+  p.all().find((x) => String(x.key).startsWith('entry '))!.props.onPress({ stopPropagation: none }); // prettier-ignore
+  await settle();
+  assert.match(p.says(), /drop \| Remove \| Not in the game yet\. It still needs: When\./);
+  assert.deepEqual(writes, [], 'no rule the compiler refuses is written');
+});
+
+// Breaks: a behaviour that does not say who has it, or a holder that is no way to its page.
+test('a behaviour names who has it, each a way there', async (t) => {
+  HOMES[ref('npc', 'bram')] = 'npcs/bram.json';
+  t.after(() => delete HOMES[ref('npc', 'bram')]);
+  used = [
+    { kind: 'behaviour', by: 'npcs/bram', at: 'npcs/bram.json:behaviours' },
+    { kind: 'text', by: 'npcs/bram', at: 'text.json:x' },
+  ];
+  const p = await page('behaviours', { reactions: { take: TAKE } });
+  assert.match(p.says(), /Who has it \| Old Bram \| ＋ Add/);
+  await p.press('Old Bram');
+  assert.deepEqual(went, ['def:npcs/bram.json']);
+  used = [];
+  assert.match((await page('behaviours', { reactions: {} })).says(), /No person and no item has it yet\./); // prettier-ignore
 });

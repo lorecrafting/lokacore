@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { space } from '../../book/tokens.ts';
 import { actionPage, skillPage, statusPage } from './abilitypage.tsx';
+import { behaviourPage } from './behaviourpage.tsx';
 import { load } from './generic.tsx'; // a cycle: read at render time only
 import { known } from './known.ts';
 import { madeOf, type Made } from './madepage.tsx';
@@ -49,6 +50,7 @@ const PAGES: Record<string, [section: string, draw: Drawn]> = {
   services: ['services', servicePage],
   barriers: ['barriers', barrierPage],
   topics: ['topics', topicPage],
+  behaviours: ['behaviours', behaviourPage],
 };
 /** Whether `file`'s page draws its own title: a rule's, which is when it happens. */
 export const heads = (file: string) => load(file)?.kind === 'reactions' && !!quietly(file);

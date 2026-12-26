@@ -38,6 +38,7 @@ export type Made = {
   ref?: string;
   unread: boolean; // the game holds none yet, nor what its parent gives it
   names?: ReturnType<typeof leading>; // `naming`'s
+  under?: Step[]; // where in its file `f` and `whole` are: a behaviour's rule (behaviourpage.tsx)
 };
 /** `file`, compiled in `section` as `ref`; undefined while it is read, null for one whose fields are not its own. */
 export function madeOf(file: string, section: string, ref?: string): Made | null | undefined {
@@ -54,10 +55,14 @@ export function madeOf(file: string, section: string, ref?: string): Made | null
   };
 }
 const GIVEN = 'the given ';
-/** Pattern `d`, what it asks for said where it goes. */
-const filled = (d: Obj): Obj =>
+/** Pattern or behaviour `d`, what it asks for said where it goes; a behaviour's `holder` is whoever has it (cartridge.md). */
+export const filled = (d: Obj): Obj =>
   JSON.parse(JSON.stringify(d), (_, x) =>
-    typeof x?.param === 'string' ? GIVEN + x.param.replaceAll('_', ' ') : x,
+    x?.param === 'holder'
+      ? 'the holder'
+      : typeof x?.param === 'string'
+        ? GIVEN + x.param.replaceAll('_', ' ')
+        : x,
   );
 /** Words `v` as the player reads them; what a pattern asks for, as `filled` says it. */
 export const told: typeof read = (at, v) =>
@@ -72,8 +77,8 @@ export const valueAt = (o: unknown, path: Step[]) =>
   path.reduce<unknown>((v, k) => Object(v)[k], o);
 const has = (o: Obj, k: string) => Object.hasOwn(o, k);
 /** Whether a Checks refusal points at `path` of its file, or under it. */
-export const aimed = ({ f }: Made, path: Step[]) =>
-  aim.due && aim.key.startsWith(id(f.at, path).slice(0, -1));
+export const aimed = ({ f, under = [] }: Made, path: Step[]) =>
+  aim.due && aim.key.startsWith(id(f.at, [...under, ...path]).slice(0, -1));
 
 /** Field `k` as it reads, `read`; its pencil pressed, or while it `must` be written, its own fields, under it where it
  * `stays`. What its parent gives is read only. */
@@ -86,15 +91,16 @@ export function part(
   stays = false,
 ) {
   const { f, file, whole } = m;
-  const key = keyOf(file, [k]);
+  const path = [...(m.under ?? []), k];
+  const key = keyOf(file, path);
   const own = has(f.doc, k) || whole[k] === undefined;
   if (own && (must || aimed(m, [k]))) opened.add(key);
   const open = own && opened.has(key);
   const turn = own ? () => openTray(open ? undefined : key) : undefined;
-  const box = id(f.at, [k]);
+  const box = id(f.at, path);
   const fields = () => (
     <View key={box} {...aiming(box, INSET)}>
-      {field(f.at, [k], f.props[k], f.doc[k])}
+      {field(f.at, path, f.props[k], f.doc[k])}
     </View>
   );
   return quiet.line(label, open, turn, [(!open || stays) && read, open && quiet.picker(fields())]);
@@ -109,7 +115,7 @@ function piece(v: Obj, p: ReturnType<typeof say>[number], i: number): string | q
 }
 const capital = (t: string) => t.slice(0, 1).toUpperCase() + t.slice(1);
 /** `said` as one sentence of Build's. */
-const plainly = (said: (string | quiet.Value)[], end = '.') => {
+export const plainly = (said: (string | quiet.Value)[], end = '.') => {
   const [first, ...rest] = said;
   return quiet.sentence([typeof first === 'string' ? capital(first) : (first ?? ''), ...rest, end], false); // prettier-ignore
 };

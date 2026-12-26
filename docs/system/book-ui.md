@@ -1588,6 +1588,8 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   who sells it, in the same room, and for how much; what the player gets, or the step it takes; what they hand over, where that is kept, and what they get for it, at once or after a time; and the fact that says they
   have it, until which is no again they cannot have it twice. A door says the rooms it stands between, a lid the item it is on, or a line says it is on neither yet; then how it starts, what locks it (with no
   key, nothing does), what the player must meet to open it, and what they call it. A topic says the fact the player knows it by. Each name is a way to its page. A person's services, a way's door, an item's lid and Project lead here.
+- **A behaviour's own page** (`behaviourpage.tsx`; loka-mgcff.23). How many rules it has, each then under its own name as a rule's page has one: when it happens, only if, what it does, each its own pencil, and how often. A
+  value the holder fills reads `the holder` or `the given <name>`; what each holder is asked for is one sentence. `Edit its rules` adds, names and removes them: a new one says what it still needs, and nothing is written until it is whole. `Who has it` lists each person and item that has it, a way there.
 - **A spawn's fields** (`spawn.tsx`, [`spawns.ts`](../../kernel/ts/play/spawns.ts)), each opened by its value in the page's sentences. Each pick offers only what compiles: who has hit points, an attack and is a spawn template placed where a way leads out; a room joined to
   another both ways with no door; a room next to where they come in, each other one saying why not (`Not The Cell: there is a door between.`).
   Picking who brings the rooms along; another room to come in at moves the person too, in one gesture, unless another spawn brings them there.
@@ -1854,7 +1856,7 @@ Every condition, every event a rule waits for and every list of steps is drawn a
 
 ### The plain form
 
-`def:<file>` (`generic.tsx`; [builder mode §6.4](../rnd/in-game-builder-mode-2026-11-19.md)): any source file's fields, drawn from its kind's schema. It stands behind `Fields` on a page of its own, and is all there is for a restock, a behaviour, an emote, `Pools`, `Attributes`, `Text` and an area kept in one file. Every write runs and refuses
+`def:<file>` (`generic.tsx`; [builder mode §6.4](../rnd/in-game-builder-mode-2026-11-19.md)): any source file's fields, drawn from its kind's schema. It stands behind `Fields` on a page of its own, and is all there is for a restock, an emote, `Pools`, `Attributes`, `Text` and an area kept in one file. Every write runs and refuses
 as edits on a room's page do; it is sent with the file as the
 sheet read it, so a file changed since is refused, never overwritten.
 
@@ -1865,7 +1867,7 @@ sheet read it, so a file changed since is refused, never overwritten.
   write causes (on web, for the browser session).
 - **A block** shows the field's name, then its value. Every field of every kind has a plain
   name, never its schema's ([builder words](../design/builder-words.md); `captions.test.ts` walks the schemas for one
-  without, loka-hcnlh.184.20), but the parts nested in a behaviour's rules, which stay as its file has them; and each fixed choice reads in words; an author's own key stays as they wrote it. A root `name` or `title` field is named
+  without, loka-hcnlh.184.20); and each fixed choice reads in words; an author's own key stays as they wrote it. A root `name` or `title` field is named
   `Name` (loka-hcnlh.133, audit F4.4). A field that holds fields (an object or a
   list) is folded: its name is a button that opens or closes it, closed at first. A field the
   schema does not require, and every list item, has `Remove`, which deletes it. An optional

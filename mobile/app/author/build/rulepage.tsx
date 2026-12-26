@@ -29,7 +29,7 @@ import { WORDS as SAID } from './sentence.tsx';
 import * as quiet from './quiet.tsx';
 import { names } from './sentencepick.tsx';
 
-const WORDS = {
+export const WORDS = {
   when: 'Edit when it happens',
   if: 'Edit only if',
   then: 'Edit what it does',
@@ -57,8 +57,19 @@ export function oftenSaid(d: Obj, v: ReturnType<typeof valued>): Piece[][] {
 export const ruleTitle = ({ whole }: Made) =>
   WORDS.title(whole.on ? told(say(whole.on as Obj, names)) : WORDS.none);
 
+/** The last two stops of a rule's path: what must hold, and what it does. `name`: the rule's, on a page of several. */
+export const holdsThen = (m: Made, must: boolean, name = ''): quiet.Stop[] => [
+  {
+    ...{ key: 'if', head: SAID.if },
+    children: part(m, 'when', WORDS.if + name, holds(m.whole.when, gap(m, 'when')), false),
+  },
+  {
+    ...{ key: 'then', head: SAID.then },
+    children: part(m, 'steps', WORDS.then + name, runs(m, m.whole.steps), must),
+  },
+];
+
 /** `kind`: what kind of thing it is, under the title as on every page. */
-// size: allow 41, one page said top to bottom: when, if, then, how often
 export function rulePage(m: Made, drop: ReactNode, kind?: ReactNode): ReactNode[] {
   const { f, whole } = m;
   const often = oftenSaid(whole, valued(m));
@@ -84,16 +95,7 @@ export function rulePage(m: Made, drop: ReactNode, kind?: ReactNode): ReactNode[
       {when}
     </View>,
     <View key="path" style={INSET}>
-      {quiet.path([
-        {
-          ...{ key: 'if', head: SAID.if },
-          children: part(m, 'when', WORDS.if, holds(whole.when, gap(m, 'when')), false),
-        },
-        {
-          ...{ key: 'then', head: SAID.then },
-          children: part(m, 'steps', WORDS.then, runs(m, whole.steps), then),
-        },
-      ])}
+      {quiet.path(holdsThen(m, then))}
     </View>,
     often.length ? saying(m, 'often', WORDS.often, often).line : null,
     afterFields(f.at, f.doc, m.ref),
