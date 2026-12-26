@@ -1059,8 +1059,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   to change, stays over its page the same way while it is shut. What stands beside the page
   shows no title that only repeats its name on the strip: Map's says its level (loka-mgcff.16).
 - **Sheet foot** (6.2b; loka-99hwt). Last among what is rare on the page of a thing one file holds (`Everything else`, `About this
-  room`, the end of its fields) is that file's path, the one place a page shows
-  a path (loka-hcnlh.131); a page drawing no single file has none. Above it (6.3a, §4.9) every page of one
+  room`, the end of its fields) is `For a programmer: <that file's path>`, the one place a page shows
+  a path (loka-hcnlh.131, loka-mgcff.19); a thing kept in its area's one file opens that file there, and nowhere else on its page; a page drawing no single file has none. Above it (6.3a, §4.9) every page of one
   deletable definition (any file under a folder, never a root file) ends with `Delete <name>`, as edits on a room's page run it.
 - **Page and pane** (loka-hcnlh.184.25; [why](../design/builder-frame-2026-12-22.md)). `Project`, `Map` and `Checks`
   are places: each a tab on the strip, one chosen at a time, each keeping its scroll while another is open. A place
@@ -1144,6 +1144,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 - **The end of these pages.** `＋ Add to it` lists what the file does not have, what needs a module turned on last; what is added opens where the page says it. `Everything else` holds only what no
   line says, then the file and Delete. A Checks refusal opens the line it is at.
   A field opened on a page of sentences shows its name and its box, never the schema's paragraph about it, which only the plain form draws.
+  Each field there is a row, `<name>: <what it holds>`, the thing by its name, the words as the player reads them, a length in days, hours or minutes (`rowsaid.ts`, `fieldrow.tsx`; loka-mgcff.19); one that no short line says is its name alone. A press on the value opens its field under the row, with `Remove <name>` last in that card and nowhere else.
+  What reads as sentences already (conditions, steps), what is still held, and the few that are the whole of their page (`FLAT`, `abilitycaptions.ts`: a conversation's answers) stand open. The plain form keeps its blocks.
 - **Two clocks.** Where the world's time follows the real clock at a rate of its own, every length of time on these pages says both: `After 1 hour of game time, about 72 seconds of real time.` (owner
   2026-12-25, paraphrased: a status, a spell's wait and a rule's delay say it as a quest's limit does). The time an action takes is not waited for: `It takes 1 hour of game time, which passes at once.`
 - **Text keys.** A name, description or part's words that the file gives as a text key show the key's words from
@@ -1378,7 +1380,7 @@ Every edit here runs, refuses and answers a pending Delete question as *Edits on
   none. A room's own title never takes one, both unwritten included.
 - **A person reads as who they are** (`itempage.tsx`, `personsaid.ts`; loka-mgcff.3), as an item does: where they start, then a sentence for each
   part: `They have 1 conversation, 2 things to sell and 3 services.` `Their day: The Mill from 6:00 and The Loft or The Hall from 20:00.` `They have 5 hit points and can fight: they hit 60% of the time and
-  do 1 to 2 damage.` `They are hostile when …`, `They attack when they walk in.`, `They arrest the player and take them to The Cell.` An hour that depends names each room it may send them to, the usual one first.
+  do 1 to 2 damage.` `They are hostile when …`, `They attack when they walk in.`, `They arrest the player and take them to The Cell.` An hour that depends names each room it may send them to, the usual one first. Another name says when: `If it is night, they are called “a hooded man”.`
   A condition is said when it is one line, counted when it is one plain list (`2 things are true`, `one of 3 things is true`), else `a longer condition holds`: a group in a group and a `not` over one have no true count.
   One who can never be fought says so (`They have 20 hit points and cannot be attacked.`), as does one with an attack and no hit points. What other files hold (a shop's
   wares, services, the spawn that brings them) is a value whose press opens that part under `Everything else`; a second press shuts it; their conversations open a page of their own. `＋ Add to it` holds `Conversation` and, for each they lack, `Shop`,
@@ -1580,7 +1582,7 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   with the fact that says it is learned. Nothing says a word to the player for a spell not yet learned: the game refuses it as any unknown word.
 - **A spawn's, a transport's, a building's, a liquid's and a bleed's own page** (`worldpage.tsx`, `worldsaid.ts`; loka-mgcff.9). The words the player reads there (a spawn's are its person's, whose
   page changes them; a building's other descriptions each under `If <condition>:`), then what it is in sentences whose values open their fields under them, as an item's. Each says what the engine
-  does: a spawn fills up to its number by day and by night and none leaves at dawn; one with both at 0 comes only by a rule; a free transport names no money; a building's statuses are the one it has
+  does: a spawn fills up to its number by day and by night and none leaves at dawn; one with both at 0 comes only by a rule; a free transport names no money, and its page draws no field for who is paid until it has a fare, when only who can be paid is offered; a building's statuses are the one it has
   when raised or mended and the one mending cures. A bleed is a path, `It begins`, `When a hit starts it again`, `While it lasts`, `It ends`, and a sentence says whose hit gives it, each name a way there.
 - **A spawn's fields** (`spawn.tsx`, [`spawns.ts`](../../kernel/ts/play/spawns.ts)), each opened by its value in the page's sentences. Each pick offers only what compiles: who has hit points, an attack and is a spawn template placed where a way leads out; a room joined to
   another both ways with no door; a room next to where they come in, each other one saying why not (`Not The Cell: there is a door between.`).
@@ -1610,7 +1612,7 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
     no words, an unwritten line none, a script's direction (`sets: …`) none, and a thing's own name is not listed again as words. What a fact means leads to the fact, which is not listed twice. Each row is the name alone, with a dim word beside it for its kind and
     where it is, never a key. A press opens the thing's page, a fact its line on Facts, a line no thing owns its field among the texts, a beat Story;
     a command runs. Undo is offered only while the strip's shows; a room command with no room selected opens the Map to pick one.
-    `Story`, `Facts`, `World settings`, `Map` and `Checks` are found too, each a `Page`.
+    `Story`, `Facts`, `World settings`, `Map` and `Checks` are found too, each a `Page`; so are the parts of World settings, by name or by what they set, and each mechanic the world lacks (`Shops`, `Not turned on · World settings`): a press opens World settings at that card.
     `Clear` empties the field; a refused `/find` says so; nothing found, `Nothing is called “…”.` and New for a room, a person and an item.
   - **Keys.** Cmd-K (Ctrl-K) opens Project with the cursor in the field. In it, Up and Down choose a row (the first at each new search, shown as the
     selected act), Enter opens it, Esc clears the search; anywhere else Esc is that place's.
@@ -1642,38 +1644,25 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   `Fights` and `New spawn` also start the clock (`real_elapsed`, 50 game seconds a second) where the world has none, for no round is due while no time passes. Not where an action has a `duration` or is a wait: the compiler refuses the two together, so in Build `How time passes` is dim beside such an action, `Takes` is dim beside a clock, and a built-in action takes no `wait` there.
   A clock takes the player's `Wait` away ([mechanics](mechanics.md)): where the world has one, `Fights`, its `Turn on` and `New spawn` say `Time then passes by itself, and the player can no longer wait.` before the press.
   A value the file does not write is not said, but the one swing a round the engine then gives, which is no press. The pencil opens the section's fields under it. At the foot `＋ Add to it` lists the fields not written yet, and
-  `Everything else` has every field by part, the current part marked: `The game` (its name, where it starts, chapters, what it needs, and any field no other part has),
-  `Time and weather`, `Stats` (with links to `Pools` and `Attributes`), `Combat and death`, `Levels`, `Movement`; then the world's other files, its modules, `Balance` and `Worlds`.
+  `Everything else` is one sentence a row, the values it names pressed to open their card under that row, one card at a time (loka-mgcff.19):
+  - **The game.** `It is called <title>.`; `It also has …` for what no other row says (the opening scene, the chapters); `It keeps N facts, N pools, N attributes, N restocks and N ambient lines, and its own words for N lines.`,
+    only those there are: `N facts` opens the Facts page, any other its entries in the card, each with its fields; `It leaves out <mechanics in words>. Turn one on`, whose card has one press for each mechanic the world lacks, said once and in words, never by its module's key.
+    First those a kind of this world needs, or the latest compile's `UNDECLARED_CAPABILITY` names; then the rest, in registry order (loka-hcnlh.154, loka-hcnlh.170). Never `dev` (the host's own tooling, loka-hcnlh.65), nor one the kernel has no rules for yet, as it would refuse the whole world.
+    A press writes `requires.capabilities` at the module's registry version, one write that one Undo takes back; a write sent from an old read is refused, never overwritten.
+  - **The rest.** `Time and weather`, `Stats`, `Combat and death`, `Levels`, `Movement` and `Balance`, a value each; a part's card has its fields.
+  - **Worlds**, below. Last, one dim row, `For a programmer: key …, version …, format …, file cartridge.json. Change`: its card has those fields, the mechanics turned on, `text.json`, each area kept in one file, and Delete. Nowhere else does a page of World settings show a key or a file, and nowhere else is a link to an area's one file as a file.
   It draws nothing with nothing to do in it: not the one clock there is, nor the pools the player wakes with once `Death` says both.
   A Checks row's field opens its section, or its part. The first field added to `world` makes it, the last removed takes it away. Every field of
   the settings, of a pool, an attribute, a liquid, a bleed, a transport and a structure has a plain name (`settings.test.ts` walks the schema for one without).
-- **The world's other files.** Under World settings' `Everything else`, after its parts, a row of the world's other root files
-  that were read, in
-  the order `facts.json`, `resources.json`, `attributes.json`, `text.json`; a
-  file absent or not yet read is not listed. They are named `Facts`, `Pools`, `Attributes`
-  and `Text`. `Facts` opens the Facts page, any other its `def:<file>` sheet, on top (on the
-  generic sheet; `text.json` has no block). The populations, transports and barriers stand in Project; a spawn and a transport open their own page; a barrier's sheet is drawn with the World block. Once `cartridge.json` is read, a row of
-  `Turn on <key>`, one per capability in the registry the cartridge lacks but `dev` (the host's own tooling, never an author's; loka-hcnlh.65) and those the kernel has no rules for yet (it would refuse the whole world), in registry order,
-  that a kind this world has (a source file's dir, or a node of the latest story, a bundled member too) needs:
-  an owner of a field Add…'s Mechanics greys on that kind, or one the latest compile's `UNDECLARED_CAPABILITY`
-  names in its `capability`, the diagnostics the Checks tab lists, so a new file's refusal counts too (audit F11.5, loka-hcnlh.154, loka-hcnlh.170).
-  A refusal that names no capability (the cartridge's ancestries, a layout without `knowledge`) unfolds nothing. The rest sit folded under one act, `All modules…`, which shows them
-  after and becomes `Fewer modules`, so none is unreachable; with no rest it is absent.
-  A press writes it into `requires.capabilities` at its registry version, one write that one
-  Undo takes back, no confirm; it leaves the row after the reread. A write sent from an old read
-  is refused as the generic sheet's are, never overwritten.
-- **Balance**, under World settings' `Everything else`: `Run`, which asks the watcher's balancing reports; while they run a plain
+- **Balance**, a value of World settings' `The rest`: `Run`, which asks the watcher's balancing reports; while they run a plain
   line stands in its place. A failure, and a report older than the cartridge in the Book, each
   say so in the danger tone. Then the reports under `Pools`, `Levels` and `Fights` headings,
   each table row one line ([looks](../BOOK-UI-COMPONENTS.md#component-catalogue)); a section
   with nothing to measure says so in one plain line.
-- **Worlds** ([`GET /world`](cartridge.md#author-preview)), beside it: the refusal line; while a switch
-  waits, one plain line naming the world opening; a row of the listed worlds, the current one
-  marked selected, a press on another switching to it; the `*_sampler` worlds are not in it. Then
-  a `Samples` fold (an act, expanded while open, its rows unindented as Flow's `Filters…`), drawn only
-  when there is a sampler and shut at first unless the current world is one; open, it lists the
-  samplers' switches. Then a field for the new world's name, `New world` and `New copy of <title>` for each
-  listed world, the samplers' last and only while the fold is open. The name is the world's title, any words; its folder is made from it
+- **Worlds** ([`GET /world`](cartridge.md#author-preview)), the last rows but one of World settings: the refusal line; while a switch
+  waits, one plain line naming the world opening; then `This is <title>. Open <another> or a sample, or start a blank world, a copy of this one or a copy of another.` The present world is plain, the others are pressed.
+  `a sample` opens a card of the `*_sampler` worlds, `a copy of another` one of every world but this. Two worlds of one title have their folder beside it, `The Mill (the_mill_2)`, and only those. Then a field for the new world's name and `New world`; a copy
+  takes its name from the same field. The name is the world's title, any words; its folder is made from it
   (`The Salt Road`: `the_salt_road`, `the_salt_road_2` where that stands). The field and `New world` also end Project's `＋ Add something`, which the search's `New world` opens.
 
 ### The map
@@ -1851,7 +1840,7 @@ Every condition, every event a rule waits for and every list of steps is drawn a
 
 ### The plain form
 
-`def:<file>` (`generic.tsx`; [builder mode §6.4](../rnd/in-game-builder-mode-2026-11-19.md)): any source file's fields, drawn from its kind's schema. It stands behind `Fields` on a page of its own, and is all there is for a barrier, a service, a restock, a topic, a behaviour, an emote, `Pools`, `Attributes`, `Text` and an area kept in one file. Every write runs and refuses
+`def:<file>` (`generic.tsx`; [builder mode §6.4](../rnd/in-game-builder-mode-2026-11-19.md)): any source file's fields, drawn from its kind's schema. It stands behind `Fields` on a page of its own, and is all there is for a barrier, a service, a topic, a behaviour and an area kept in one file. A restock, an emote, a pool and an attribute are cards in World settings, and `Text` stands in its `For a programmer` row. Every write runs and refuses
 as edits on a room's page do; it is sent with the file as the
 sheet read it, so a file changed since is refused, never overwritten.
 
@@ -1862,7 +1851,8 @@ sheet read it, so a file changed since is refused, never overwritten.
   write causes (on web, for the browser session).
 - **A block** shows the field's name, then its value. Every field of every kind has a plain
   name, never its schema's ([builder words](../design/builder-words.md); `captions.test.ts` walks the schemas for one
-  without, loka-hcnlh.184.20), but the parts nested in a behaviour's rules, which stay as its file has them; and each fixed choice reads in words; an author's own key stays as they wrote it. A root `name` or `title` field is named
+  without, loka-hcnlh.184.20), and so does each fixed choice, each kind a value can be (`A liquid`, `Empty`) and each amount in a cost or a condition; only a part nested in a behaviour's rules that has no name of its own reads as its file has it.
+  An author's own key stays as they wrote it, but a pool or an attribute reads by the short name the Book prints (`HP`), and typing finds it in capitals or not (loka-mgcff.19). A schema's note in the file's own words is not drawn. A root `name` or `title` field is named
   `Name` (loka-hcnlh.133, audit F4.4). A field that holds fields (an object or a
   list) is folded: its name is a button that opens or closes it, closed at first. A field the
   schema does not require, and every list item, has `Remove`, which deletes it. An optional
