@@ -1,6 +1,6 @@
 defmodule Loka.Core do
   @moduledoc """
-  Pure domain types, rules and capability contracts. No Phoenix, Ecto, filesystem, network or processes.
+  Pure contract types: the canonical encoder and the protocol schemas' validators. No Phoenix, Ecto, filesystem, network or processes.
 
   Dependency rules: spec document 02 §1.
   """

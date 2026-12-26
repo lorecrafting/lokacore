@@ -84,9 +84,10 @@ test('an owned player corpse decays at 90000 and spills its items', () => {
   assert.equal(late.state.containers[corpse], world.consumed);
 });
 
-// Breaks: a decay binding that admits another job's keys, or a decay kind with no corpse.
+// Breaks: a decay binding that admits another job's keys, a decay kind with no corpse, or an
+// item of any other origin rotting away as a corpse does.
 test('a decay job binds its corpse and nothing else', () => {
-  const { world, corpse, room } = died();
+  const { world, corpse, ear, room } = died();
   const op = {
     op: 'job.schedule',
     writer_group: 0,
@@ -127,12 +128,23 @@ test('a decay job binds its corpse and nothing else', () => {
   const gone = { ...rot, destination_id: world.consumed };
   assert.equal(faulted(gone), false);
   assert.equal(faulted({ ...gone, entity_id: world.body }), true); // not death-created
+  const loose = { ...base(world), containers: { ...world.state.containers, [ear]: room } };
+  assert.equal(faulted({ ...gone, entity_id: ear }, loose as unknown as State), true); // created, but by a spawn
   assert.equal(faulted({ ...gone, consumption: 'eaten' }), true); // a decay is no meal
   const carried = {
     ...base(world),
     containers: { ...world.state.containers, [corpse]: world.body },
   };
   assert.equal(faulted({ ...gone, source_id: world.body }, carried as unknown as State), true);
+  // A compose that let a carried corpse rot: the invariant alone must refuse it.
+  assert.equal(
+    check('delta_preconditions_hold', {
+      state: carried as unknown as State,
+      delta: { ops: [{ ...gone, source_id: world.body } as DeltaOp] },
+      result: compose(state, { ops: [gone as DeltaOp] }),
+    }),
+    false,
+  );
 });
 
 // Breaks: a spill in insertion order or reversed instead of EntityId order (mechanics.md death@1).

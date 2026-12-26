@@ -19,8 +19,8 @@ before it merges, in proportion to its risk, without redesigning it. Read `AGENT
   that import the mutated module; a suite that stays green is a blocker. Confirm each new check fails on its planted
   violation. Rerun `bin/mutate_diff.sh origin/main` only when the handback's table looks wrong or incomplete; never a
   full-suite sweep ([mutants](../../docs/WORKFLOW.md#token-hygiene)).
-- **Try to break it.** Construct inputs or states that give a wrong result; run them if cheap. Where Elixir and
-  TypeScript both implement a rule, look for a case where they differ. A content or economy slice: probe each row of
+- **Try to break it.** Construct inputs or states that give a wrong result; run them if cheap. Where the compiler
+  and the kernel both check a rule, look for a case where they differ. A content or economy slice: probe each row of
   the item loop table for an item with no sink or an uncapped source.
 - **Check the tests' honesty** against AGENTS.md "Writing tests": expected answers or frozen fixtures touched,
   expected values computed by the code under test, change detectors, unneeded fixtures or mocks.

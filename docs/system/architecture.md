@@ -1,7 +1,7 @@
 # Architecture
 
-Offline-first story engine: one Elixir application `:loka` (the online server, today only its
-portable foundation and the cartridge compiler) and a TypeScript kernel that runs on Node and
+Offline-first story engine: one Elixir application `:loka` (the online server, today only the
+cartridge compiler) and a TypeScript kernel that runs on Node and
 on Hermes inside one React Native (Expo) app. Story play is decided and saved on the phone by a
 local authority; the online Realm authority (BEAM, Phoenix transport) is not built yet.
 
@@ -9,18 +9,18 @@ local authority; the online Realm authority (BEAM, Phoenix transport) is not bui
 
 | Path | What | Status |
 |---|---|---|
-| `lib/loka/core/` | the portable semantic foundation in Elixir: canonical encoding and hash, checked integers, RNG, IdSource, StateDelta composition, contract validation, invariant checks | built |
+| `lib/loka/core/` | what the compiler shares with the kernel's contracts: canonical encoding and hash, contract validation | built |
 | `lib/loka/content/` | the cartridge compiler (`mix loka.compile`) | built |
 | `lib/loka/{store,platform,runtime,builder}.ex`, `lib/loka_web.ex` | declared boundaries, no code yet (each file is its `use Boundary` line) | empty |
-| `kernel/ts/src/` | the TypeScript kernel: foundation twins plus every story rule | built |
+| `kernel/ts/src/` | the TypeScript kernel: the portable foundation plus every story rule | built |
 | `kernel/ts/play/` | `loka play`, a MUD-style terminal over the kernel on Node | built |
-| `kernel/ts/test/` | kernel tests, the deterministic simulator (`sim.ts`), differential peers the Elixir tests call | built |
+| `kernel/ts/test/` | kernel tests, the deterministic simulator (`sim.ts`), the loader peer the compiler tests call | built |
 | `mobile/authority/local-story/` | the local Story authority: admission, receipts, the SQLite save, recovery, the trace, story point delivery, the session controller | built |
 | `mobile/app/` | the Expo shell (`App.tsx`) and the book-style touch UI (`book/`) | built |
 | `mobile/authority/remote-realm/`, `mobile/features/*` | Realm transport and Story/Realm UX | empty |
 | `mobile/packages/game-view/session.ts` | host-neutral renderer/session boundary used by the local authority | built |
 | `mobile/packages/ui/` | shared UI package | empty |
-| `protocol/` | the current contracts, registries and fixtures both kernels validate against ([map](../../protocol/README.md)) | active |
+| `protocol/` | the current contracts, registries and fixtures the compiler and the kernel validate against ([map](../../protocol/README.md)) | active |
 | `cartridges/` | development cartridge sources and their replayable transcripts | content |
 | `bin/` | checks and generators; `bin/check_all.sh` runs them all; `bin/loka` the CLI | tooling |
 
@@ -114,7 +114,7 @@ controlled-input checks and red controls only for distinct plausible regressions
 
 The portable foundation owns generic arithmetic, identity and delta/precondition/invariant
 semantics; RPG helpers interpret posture, life, skill and content. Shared foundation changes
-retain the [two-kernel fixture/differential obligations](#two-kernels-one-semantic-contract).
+retain the [fixture obligations](#one-kernel-one-semantic-contract).
 New story capabilities stay TypeScript-only until the established server-consumption trigger.
 The authority owns clock input, receipts, transactions and adoption; the presenter consumes
 GameView and emits ActionInvocation. Neither is an additional gameplay writer.
@@ -135,21 +135,26 @@ chest rule belongs in the kernel. See [PM adoption](../decisions/pm-decision-m20
 
 A typed write may name an entity that an earlier `entity.create` in the same proposal made.
 Compose takes that entity's kind from the created identity by the rule hydrate uses
-(`createdKind`, `foundation/creation.ts`; `Loka.Core.Creation.kind/1`), never from a mechanic's
+(`createdKind`, `foundation/creation.ts`), never from a mechanic's
 name. An entity created later in the delta stays unknown. The Built rooms S4 consumer is a status
 on a room raised in the same proposal ([mechanics](mechanics.md#built-rooms-s4-weather-and-mend)).
 
-## Two kernels, one semantic contract
+## One kernel, one semantic contract
 
-The foundation (encoding, hash, integers, RNG, ids, composition, validation, the
-`elixir_and_typescript` invariants) is built in both languages and held to the current fixtures
-(`numeric-vectors.json`, `adverse-cases.json`, `composition.json`), then to each other:
-`test/loka/core/compose_test.exs` "differential: Elixir and TypeScript compose identically" and
-"differential on 300 simulator proposals" call the TypeScript peer (`:353`). Story rules are
-TypeScript-only (ADR-074, [AGENTS.md](../../AGENTS.md)); `bin/contracts.exs` fails on an
-Elixir host adapter for a `portable_capability` without a declared differential (`:10`,
-`:100`). The compiler and the loader are checked against each other
+The engine is TypeScript only ([owner decision](../decisions/owner-decision-one-kernel-2026-12-25.md)). Its foundation
+(encoding, hash, integers, RNG, ids, composition, validation, the invariants) is held to
+independent fixtures (`numeric-vectors.json`, `adverse-cases.json`, `composition.json` and the
+other composition fixtures) by the tests in `kernel/ts/test/`. A foundation change adds its
+hand-checked fixture rows; no second implementation catches what they miss.
+
+Two things exist in both languages, because the Elixir compiler writes what the kernel loads:
+canonical encoding and hash, and contract validation. Both sides answer `numeric-vectors.json`
+and `invalid.json`, and the compiler and the loader are checked against each other
 ([cartridge.md](cartridge.md#artifact-and-loader)).
+
+A server that runs stories needs the foundation and the story rules written in Elixir, or another
+route the owner chooses (ADR-074, [AGENTS.md](../../AGENTS.md)). `bin/contracts.exs` still fails on
+an Elixir host adapter for a `portable_capability` without a declared differential (`:10`, `:125`).
 
 The Node simulator splits its fresh contiguous seed range across two workers, sampling the
 first seed once in the parent. It combines sequence counts, step-length buckets, outcomes
@@ -214,7 +219,7 @@ The app shell imports the local authority's session controller
 - **The simulator** (`kernel/ts/test/sim.ts`): seeded random command sequences against the
   demo cartridges, every registered invariant checked per step, failures shrunk to a minimal
   case (`:167`); the regression seeds plus fresh sequences (10,000 in CI, 500 locally) run in every `npm test`
-  (`kernel/ts/test/sim.test.ts:30`). Its proposals feed the Elixir compose differential.
+  (`kernel/ts/test/sim.test.ts:30`).
 - **Fault simulation** (`mobile/authority/local-story/faults.test.ts`): the simulator's
   sequences through the local authority on real SQLite with real faults (SQLITE_FULL, a failed
   COMMIT, SIGKILL just before or after COMMIT; `:4`).
@@ -247,7 +252,7 @@ never changes a decision, a commit or a retry (`mobile/authority/local-story/tra
 
 Every check, its planted violation and the CI workflows: [CHECKS.md](../CHECKS.md).
 During the [mobile verification pause](../decisions/owner-decision-web-first-mobile-pause-2026-10-05.md),
-automated gates cover the Elixir and TypeScript kernels, including the Node game simulator,
+automated gates cover the Elixir compiler and the TypeScript kernel, including the Node game simulator,
 and documentation. Native builds, Hermes mobile bundles and mobile source checks are deferred.
 Hosted CI on every pushed head is the gate ([two-lane CI](../decisions/owner-decision-two-lane-ci-2026-10-09.md));
 `bin/check_all.sh` mirrors it for an occasional full local run.

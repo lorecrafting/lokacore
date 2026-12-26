@@ -1,18 +1,24 @@
 defmodule Loka.Core.FixtureContractsTest do
-  # One test per protocol/fixtures/<name>_contracts.json. A fixture is a flat case list, a
-  # {"contracts": [...]} list, or {"bases", "cases"} where a case edits its base by path, set,
-  # omit or replace. A case with "errors" must match them exactly; otherwise only "valid".
+  # One test per protocol/fixtures/<name>_contracts.json, and per composition fixture that also
+  # lists "contracts". A fixture is a flat case list, a {"contracts": [...]} list, or
+  # {"bases", "cases"} where a case edits its base by path, set, omit or replace. A case with
+  # "errors" must match them exactly; otherwise only "valid".
   use ExUnit.Case, async: true
-  alias Loka.Core.{Canonical, Compose, Contracts}
+  alias Loka.Core.Contracts
 
   # container_contracts.json names no contract; content_items_test.exs validates it as ItemDefinition.
-  for file <- Path.wildcard("protocol/fixtures/*_contracts.json"),
-      name = Path.basename(file, "_contracts.json"),
-      name != "container" do
+  for file <-
+        Path.wildcard("protocol/fixtures/*_contracts.json") ++
+          for(
+            n <- ~w(corpse_creation entity_resource escort patrol resource_recovery),
+            do: "protocol/fixtures/#{n}.json"
+          ),
+      name = Path.basename(file, ".json"),
+      name != "container_contracts" do
     # Breaks: a wire contract admits a missing field, malformed ref, out-of-range value or open
     # variant the fixture refuses, or refuses a valid control.
-    test "#{name} contract boundaries match the literal fixture answers" do
-      fixture = JSON.decode!(File.read!("protocol/fixtures/#{unquote(name)}_contracts.json"))
+    test "#{name} boundaries match the literal fixture answers" do
+      fixture = JSON.decode!(File.read!(unquote(file)))
 
       for {c, base} <- cases(fixture) do
         value = value(c, base)
@@ -36,7 +42,10 @@ defmodule Loka.Core.FixtureContractsTest do
   defp cases(%{"bases" => bases, "cases" => cases}),
     do: Enum.map(cases, &{&1, Map.fetch!(bases, &1["base"])})
 
-  defp cases(%{"contracts" => cases}), do: Enum.map(cases, &{&1, &1})
+  # The rows of entity_resource.json name no contract: they are all NpcHp.
+  defp cases(%{"contracts" => cases}),
+    do: Enum.map(cases, &{&1, Map.put_new(&1, "contract", "NpcHp")})
+
   defp cases(cases) when is_list(cases), do: Enum.map(cases, &{&1, &1})
 
   defp value(c, base) do
@@ -64,63 +73,82 @@ defmodule Loka.Core.FixtureContractsTest do
 
   defp check(result, %{"errors" => _} = c, errors) do
     expected = Enum.map(errors, &%{path: &1["path"], code: String.to_atom(&1["code"])})
-    assert result == if(expected == [], do: :ok, else: {:error, expected}), c["name"]
+    assert result == if(expected == [], do: :ok, else: {:error, expected}), c["name"] || c["id"]
   end
 
-  defp check(result, c, _errors), do: assert(result == :ok == c["valid"], c["name"])
+  defp check(result, c, _errors), do: assert(result == :ok == c["valid"], c["name"] || c["id"])
 
-  @attempts JSON.decode!(File.read!("protocol/fixtures/wisp_attempts.json"))
+  # Breaks: a delta op, a fault or a mutation target that the engine writes is refused by its contract.
+  for name <-
+        ~w(bleed_composition composition c4_pack_composition crow_composition crow_review_composition
+                 encounter_composition escort expedition knowledge_composition liquid_composition patrol
+                 population_composition population_suppression water_composition) do
+    test "#{name}: every case's delta and answer satisfy their contracts" do
+      for c <- fixture(unquote(name))["cases"] do
+        assert Contracts.validate("StateDelta", %{"ops" => c["ops"]}) == :ok, c["id"]
 
-  # Break: missing ownership, prior count or limit/closure guard commits a forged attempt.
-  test "both-kernel literal bounded attempt answers" do
-    for c <- @attempts do
-      assert Compose.compose(c["state"], %{"ops" => c["ops"]}) == c["expected"], c["name"]
+        case c["expected"] do
+          %{"fault" => f} ->
+            assert Contracts.validate("DecisionResult", f) == :ok, c["id"]
+
+          %{"changes" => rows} ->
+            for r <- rows,
+                do: assert(Contracts.validate("MutationTarget", r["target"]) == :ok, c["id"])
+        end
+      end
     end
   end
 
-  # Break: the portable kernels disagree on randomized valid/invalid sitting counts and writer groups.
-  test "randomized bounded attempt differential" do
-    :rand.seed(:exsss, {6, 4, 3})
-    first = hd(@attempts)
+  # Breaks: generic admission accepts an active wound without one of its required occurrence fields.
+  test "active bleed contract rejects missing occurrence fields" do
+    [op | _] = hd(fixture("bleed_composition")["cases"])["ops"]
 
-    cases =
-      for _ <- 1..300 do
-        count = Enum.random(-1..4)
+    for field <- ~w(effect source_id ends_at next_tick_at job_id) do
+      value = Map.delete(op["value"], field)
 
-        op =
-          hd(first["ops"])
-          |> Map.put("prior_count", Enum.random(0..3))
-          |> Map.put("writer_group", Enum.random(0..1))
+      assert Contracts.validate("BleedRow", value) ==
+               {:error, [%{path: "/" <> field, code: :missing_property}]}
 
-        state =
-          put_in(first["state"], ["choices", op["continuation_id"], "attempts", "count"], count)
+      assert Contracts.validate("DeltaOp", Map.put(op, "value", value)) ==
+               {:error, [%{path: "/value/" <> field, code: :missing_property}]}
+    end
+  end
 
-        close = %{
-          "op" => "choice.close",
-          "writer_group" => Enum.random(0..1),
-          "continuation_id" => op["continuation_id"]
-        }
+  # Breaks: requiredUnless accepts only its first alternative or no binding at all, or a bleed
+  # cancellation can share another binding.
+  test "a job cancellation names exactly one whole binding" do
+    id = "11111111-2222-4333-8444-555555555555"
+    op = %{"op" => "job.cancel", "writer_group" => 0, "job_id" => id}
+    bleed = Map.merge(op, %{"bleed_body_id" => id, "bleed_generation" => 1})
+    crow = Map.merge(op, %{"crow_member_id" => id, "crow_generation" => 1})
 
-        %{
-          "state" => state,
-          "delta" => %{"ops" => if(Enum.random([true, false]), do: [op, close], else: [op])}
-        }
-      end
+    assert Contracts.validate("DeltaOp", bleed) == :ok
+    assert Contracts.validate("DeltaOp", crow) == :ok
+    assert {:error, _} = Contracts.validate("DeltaOp", op)
 
-    ours =
-      for c <- cases,
-          do: %{"result" => Compose.compose(c["state"], c["delta"]), "invariants" => []}
+    assert Contracts.validate("DeltaOp", Map.put(bleed, "sight_member_id", id)) ==
+             {:error, [%{path: "", code: :exclusive_properties}]}
 
-    path =
-      Path.join(
-        System.tmp_dir!(),
-        "loka-wisp-differential-#{System.unique_integer([:positive])}.json"
+    assert Contracts.validate("DeltaOp", Map.delete(bleed, "bleed_generation")) ==
+             {:error, [%{path: "/bleed_generation", code: :missing_property}]}
+
+    assert Contracts.validate(
+             "DeltaOp",
+             bleed |> Map.delete("bleed_body_id") |> Map.put("encounter_id", id)
+           ) == {:error, [%{path: "/bleed_body_id", code: :missing_property}]}
+  end
+
+  # Breaks: a crow job is scheduled for a phase that has no job.
+  test "a crow-bound schedule names a phase of the closed list" do
+    c =
+      Enum.find(
+        fixture("crow_composition")["cases"] ++ fixture("crow_review_composition")["cases"],
+        &(&1["id"] == "schedule-phase-bound-crow-job")
       )
 
-    File.write!(path, JSON.encode!(%{"ids" => [], "cases" => cases}))
-    {theirs, status} = System.cmd("node", ["kernel/ts/test/differential_peer.ts", path])
-    File.rm!(path)
-    assert status == 0
-    assert theirs == elem(Canonical.encode(ours), 1)
+    assert {:error, _} =
+             Contracts.validate("DeltaOp", %{hd(c["ops"]) | "crow_phase" => "paused_return"})
   end
+
+  defp fixture(name), do: JSON.decode!(File.read!("protocol/fixtures/#{name}.json"))
 end

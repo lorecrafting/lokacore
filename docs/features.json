@@ -863,8 +863,7 @@
     "modules": [
       "kernel/ts/src/mechanics/patrol/shared.ts",
       "kernel/ts/src/mechanics/patrol/sequence.ts",
-      "kernel/ts/src/foundation/compose_patrol.ts",
-      "lib/loka/core/compose_patrol.ex"
+      "kernel/ts/src/foundation/compose_patrol.ts"
     ],
     "fixtures": [
       "protocol/fixtures/patrol.json"
@@ -872,7 +871,7 @@
     "invariants": [
       "patrol_transitions_hold"
     ],
-    "implemented_in": "TypeScript story semantics; Elixir and TypeScript portable composition"
+    "implemented_in": "TypeScript story semantics and portable composition"
   },
   "population": {
     "summary": "Spawning, wandering and capped NPC groups.",
@@ -897,8 +896,6 @@
       "kernel/ts/src/foundation/compose_population.ts",
       "kernel/ts/src/runtime/created.ts",
       "kernel/ts/src/runtime/invariants_population.ts",
-      "lib/loka/core/compose_population.ex",
-      "lib/loka/core/invariants_population.ex",
       "kernel/ts/src/mechanics/crow/behavior.ts"
     ],
     "fixtures": [
@@ -912,7 +909,7 @@
       "one_container_per_item",
       "containment_acyclic"
     ],
-    "implemented_in": "C3 Living hounds: TypeScript story semantics and portable Elixir/TypeScript composition"
+    "implemented_in": "C3 Living hounds: TypeScript story semantics and portable composition"
   },
   "topic": {
     "summary": "Lore topics the player learns and deduces in the codex.",
@@ -958,7 +955,6 @@
       "kernel/ts/src/mechanics/liquid/shared.ts",
       "kernel/ts/src/view/liquid.ts",
       "kernel/ts/src/foundation/compose_liquid.ts",
-      "lib/loka/core/liquid.ex",
       "mobile/authority/local-story/liquid-save.ts"
     ],
     "fixtures": [
@@ -970,7 +966,7 @@
       "delta_preconditions_hold",
       "fault_discards_whole_proposal"
     ],
-    "implemented_in": "B7 finite Well Lane source and two waterskins (TypeScript; portable liquid.set twins)"
+    "implemented_in": "B7 finite Well Lane source and two waterskins (TypeScript; portable liquid.set)"
   },
   "service": {
     "summary": "Paid NPC services such as healing or lodging.",
@@ -1050,8 +1046,6 @@
       "kernel/ts/src/mechanics/food/shared.ts",
       "kernel/ts/src/view/food.ts",
       "lib/loka/content/food.ex",
-      "lib/loka/core/compose_food.ex",
-      "lib/loka/core/invariants_food.ex",
       "kernel/ts/src/runtime/invariants_food.ts",
       "mobile/authority/local-story/food-receipt.ts"
     ],
@@ -1086,8 +1080,7 @@
       "kernel/ts/src/mechanics/bleed/shared.ts",
       "kernel/ts/src/mechanics/bleed/job.ts",
       "kernel/ts/src/foundation/compose_bleed.ts",
-      "lib/loka/content/bleed.ex",
-      "lib/loka/core/compose_bleed.ex"
+      "lib/loka/content/bleed.ex"
     ],
     "fixtures": [
       "protocol/fixtures/bleed_composition.json",
@@ -1120,8 +1113,7 @@
       "kernel/ts/src/mechanics/status/shared.ts",
       "kernel/ts/src/mechanics/status/job.ts",
       "kernel/ts/src/foundation/compose_status.ts",
-      "lib/loka/content/status.ex",
-      "lib/loka/core/compose_status.ex"
+      "lib/loka/content/status.ex"
     ],
     "fixtures": [
       "protocol/fixtures/status_composition.json"
@@ -1155,9 +1147,7 @@
       "kernel/ts/src/mechanics/water/expiry.ts",
       "kernel/ts/src/mechanics/water/saved.ts",
       "kernel/ts/src/foundation/compose_water.ts",
-      "kernel/ts/src/runtime/invariants_water.ts",
-      "lib/loka/core/compose_water.ex",
-      "lib/loka/core/invariants_water.ex"
+      "kernel/ts/src/runtime/invariants_water.ts"
     ],
     "fixtures": [
       "protocol/fixtures/water_contracts.json",
@@ -1168,7 +1158,7 @@
       "one_container_per_item",
       "containment_acyclic"
     ],
-    "implemented_in": "D6 provisional TypeScript water semantics; portable Elixir/TypeScript occupancy and bound-job composition"
+    "implemented_in": "D6 provisional TypeScript water semantics; portable occupancy and bound-job composition"
   },
   "expedition": {
     "summary": "Timed journeys a quest sends the player on.",
@@ -1190,7 +1180,6 @@
       "kernel/ts/src/mechanics/expedition/sequence.ts",
       "kernel/ts/src/foundation/compose_expedition.ts",
       "lib/loka/content/expedition.ex",
-      "lib/loka/core/compose_expedition.ex",
       "mobile/authority/local-story/expedition-save.ts",
       "mobile/authority/local-story/expedition-receipt.ts"
     ],
@@ -1228,7 +1217,6 @@
       "lib/loka/content/layout.ex",
       "kernel/ts/src/mechanics/knowledge/shared.ts",
       "kernel/ts/src/foundation/compose_knowledge.ts",
-      "lib/loka/core/compose_knowledge.ex",
       "mobile/authority/local-story/knowledge-save.ts"
     ],
     "fixtures": [
@@ -1287,8 +1275,7 @@
       "kernel/ts/src/mechanics/alternates.ts",
       "kernel/ts/src/mechanics/policy.ts",
       "kernel/ts/src/mechanics/knowledge/shared.ts",
-      "lib/loka/content/alternates.ex",
-      "lib/loka/core/compose_knowledge.ex"
+      "lib/loka/content/alternates.ex"
     ],
     "fixtures": [
       "protocol/fixtures/knowledge_composition.json",

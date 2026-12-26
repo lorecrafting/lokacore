@@ -62,7 +62,7 @@ machine-readable matrix is [residency.gen.json](residency.gen.json).
 
 ## Other responsibilities (`protocol/residency.json`)
 
-Foundation contracts that both kernels hold to golden parity, and host and authoring
+Foundation contracts held to golden fixtures, and host and authoring
 responsibilities, which are never capabilities (05 §6). No fixtures: none bound yet.
 
 | Responsibility | Residency | Fixtures |
@@ -144,7 +144,7 @@ The capability registry vocabulary, exact capability versions and the capability
 - **CapabilityVersion**: A capability contract version: a positive integer. key@version is immutable in meaning once published; a breaking change takes a new version.
 - **CapabilityVersions**: Exact capability pins, capability key to version. A map, so one version per key: the canonical decoder rejects a repeated key, and canonical encoding sorts keys.
 - **ResidencyClass**: The six responsibility classes of the 05 §6 residency view ('Capability semantic residency matrix'). A capability's residency is one of the other four (CapabilitySpec); authority-host coordination and authoring/certification are never capabilities and appear only as Responsibility rows.
-- **Responsibility**: A row of the 05 §6 residency view that is not a registered capability (protocol/residency.json): a portable semantic foundation contract that both kernels must implement with golden cross-host parity, or a host or authoring responsibility named in 05 §6's 'Owns' column. fixtures lists the conformance files both kernels are tested against; an empty list means none is bound yet, never that none is needed. Host services are not made into gameplay capabilities by appearing here (05 §6).
+- **Responsibility**: A row of the 05 §6 residency view that is not a registered capability (protocol/residency.json): a portable semantic foundation contract that the kernel must implement, held to golden fixtures, or a host or authoring responsibility named in 05 §6's 'Owns' column. fixtures lists the conformance files it is tested against; an empty list means none is bound yet, never that none is needed. Host services are not made into gameplay capabilities by appearing here (05 §6).
 
 ## Cartridge artifact contracts (`protocol/cartridge.schema.json`)
 
@@ -560,7 +560,7 @@ Definition identity and runtime identities (03 §2, §3, §6; 05 §4). Each id i
 
 Registered invariants (docs/archive/ROADMAP.md, verification harness): stable id, spec citation, statement, and where a check by that id runs today.
 
-- **InvariantEntry**: One entry of protocol/invariants.json. citation names a docs/archive/spec/ document and one of its exact heading lines (the contract-links.json convention); a test requires both to exist. implemented_in is where a check by this id runs today (test/loka/core/registries_test.exs holds it to the code): elixir_and_typescript, Loka.Core.Invariants.check/2 and its twin kernel/ts/src/invariants.ts check, on composition and commit observations (protocol/fixtures/composition.json); typescript, only the TypeScript kernel (TypeScript-first rules, ADR-074), kernel/ts/src/world.ts holds on a world or kernel/ts/src/invariants.ts check on one step's observation, run by the simulator (kernel/ts/test/sim.ts); none, no check by id yet, whatever the code and tests enforce (the slice that adds one sets the value; docs/ROADMAP.md plans it).
+- **InvariantEntry**: One entry of protocol/invariants.json. citation names a docs/archive/spec/ document and one of its exact heading lines (the contract-links.json convention); a test requires both to exist. implemented_in is where a check by this id runs today (kernel/ts/test/invariant_registry.test.ts holds it to the code): typescript, kernel/ts/src/runtime/invariants.ts check on a composition, commit or step observation, or kernel/ts/src/runtime/invariants_world.ts holds on a world (protocol/fixtures/composition.json, the simulator kernel/ts/test/sim.ts); none, no check by id yet, whatever the code and tests enforce (the slice that adds one sets the value; docs/ROADMAP.md plans it).
 
 ## Finite liquid contracts (`protocol/liquid.schema.json`)
 

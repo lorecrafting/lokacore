@@ -2,8 +2,8 @@
 
 Instructions for every coding agent and LLM. `CLAUDE.md` points here; no separate policy.
 
-Loka v3: offline-first story/MUD engine, Elixir/OTP server and TypeScript kernel on
-Hermes/React Native (Expo). R2 foundation; R1 history/spec/evidence: [archive](https://github.com/lorecrafting/lokacore-v2-legacy),
+Loka v3: offline-first story/MUD engine: TypeScript kernel on Hermes/React Native (Expo),
+Elixir cartridge compiler, Elixir/OTP server later. R2 foundation; R1 history/spec/evidence: [archive](https://github.com/lorecrafting/lokacore-v2-legacy),
 commit `997a7a8` (`docs/rewrite-v3/`, `r1-spike/`).
 
 ## Specification (source of truth)
@@ -24,11 +24,12 @@ commit `997a7a8` (`docs/rewrite-v3/`, `r1-spike/`).
   explicit pin refusal and no silent save deletion
   ([owner decision](docs/decisions/owner-decision-forward-development-2026-10-05.md)).
 
-- **Candidate C (R1), TypeScript first:** the portable semantic foundation (canonical
-  encoding and hash, numbers, RNG, IdSource, delta algebra, invariant registry) is built in
-  Elixir and TypeScript, held to the reviewed fixtures and randomized differential testing.
-  Story rules (`portable_capability`) are TypeScript-only until a server first consumes
-  them; an Elixir host adapter on one needs a declared differential (`bin/contracts.exs`).
+- **One engine, in TypeScript** ([owner decision](docs/decisions/owner-decision-one-kernel-2026-12-25.md)): the
+  portable semantic foundation (canonical encoding and hash, numbers, RNG, IdSource, delta
+  algebra, invariant registry) and the story rules, held to the reviewed fixtures. Elixir keeps
+  the cartridge compiler, with its own canonical encoding and contract validation. A server that
+  runs stories needs the engine written again; an Elixir host adapter on a `portable_capability`
+  needs a declared differential (`bin/contracts.exs`).
   [ADR-071](docs/archive/decisions/adr-071-072-proposal.md),
   [ADR-074](docs/archive/decisions/adr-074-ts-first-proposal.md).
 - **Persistence shape (ADR-072):** the world lives in memory; rules are pure
@@ -100,8 +101,8 @@ A test exists to catch a specific break. Adapted from
   registry's size), it is a change detector: test the behavior that depends on it instead.
 - **Expected values never come from the code under test.** Use current conformance
   fixtures, hand-checked literals, or table rows with literal answers. Never compute the
-  answer with the implementation, its helpers, or the other kernel (where both kernels
-  implement it, they are compared to the fixtures, then to each other, never only to each other).
+  answer with the implementation, its helpers, or the other language's copy (what the compiler and the
+  kernel both implement is compared to the fixtures, then to each other, never only to each other).
 - **Behavior, not text.** Run scripts and checks on controlled input and assert output or
   exit status; do not grep source.
 - **Test our contract, not the library.** No tests for trivial structs, getters or

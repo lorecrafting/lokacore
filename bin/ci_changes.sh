@@ -5,7 +5,7 @@
 # code=false: every changed file is prose under docs/ or .beads/ (lint and the docs check still run). Code too: what
 # tests, generators or contracts.exs read or check: docs/spec, docs/system, JSON, generated (.gen.) files, and the
 # prose the tests read (grep of kernel/ts, mobile/app, test and bin/*.exs for docs/ paths, 2026-10-28).
-# sim_walk=true: kernel/ts/src, lib, cartridges, protocol, docs/spec/conformance (compose.ex reads it), the sim inputs, the Book app, the Elixir build (mix, config, bin/loka),
+# sim_walk=true: kernel/ts/src, lib, cartridges, protocol, docs/spec/conformance (contract inputs), the sim inputs, the Book app, the Elixir build (mix, config, bin/loka),
 # the deps, .github or the filter changed.
 # --no-renames: a move lists its source path too. Any event but push, or a diff that cannot be read or is empty: everything runs.
 #   bin/ci_changes.sh <github.event_name>   (needs full history: checkout fetch-depth 0)

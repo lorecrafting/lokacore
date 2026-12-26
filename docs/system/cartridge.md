@@ -498,7 +498,7 @@ the assign and `silent`.
 - The guard sits in `when`, not only in the steps: an `after` rule's `when` is read again when its
   job runs (`protocol/reaction.schema.json` ReactionRule), so a rule delivered twice before its job
   runs still fires once.
-- Both fields leave the rule, so nothing in the protocol, the kernels or the reviewer changes; the
+- Both fields leave the rule, so nothing in the protocol, the kernel or the reviewer changes; the
   artifact holds facts and policy as if hand-written.
 - Refused `RESERVED_FACT` at the field that lowered it: a declared fact of either name, and an
   authored step writing either name into play (`Position.check` reads the authored source, since the

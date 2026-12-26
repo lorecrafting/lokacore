@@ -1,6 +1,6 @@
 import { liquidRowsValid } from './invariants_liquid.ts';
 import { patrolsHold } from './invariants_patrol.ts';
-// Pure checks by id, twin of lib/loka/core/invariants.ex; step checks are TypeScript only.
+// Pure checks by id.
 import { creationsHold } from './invariants_creation.ts';
 import { deltaPreconditions } from './invariants_delta.ts';
 import type { Json } from '../foundation/canonical.ts';
@@ -11,7 +11,7 @@ import {
   world_lists_no_fixture_action,
 } from '../view/invariants_view.ts';
 import { validate } from '../foundation/validate.ts';
-// Observations are decoded JSON; fields are read loosely, as in the Elixir twin.
+// Observations are decoded JSON; fields are read loosely.
 type Any = any;
 const moved = (r: Result): [string, Json][] =>
   ('changes' in r ? r.changes : [])
@@ -33,7 +33,6 @@ function acyclic(final: Map<string, Json>): boolean {
   }
   return true;
 }
-// Each op reads one value of its target and leaves another (the Elixir twin's link/1).
 const CHECKS: Record<string, (o: Any) => boolean> = {
   patrol_transitions_hold: ({ state, delta, result }) =>
     'fault' in result || patrolsHold(state, delta.ops, result),
