@@ -130,7 +130,7 @@ test('a field left open blocks nothing and holds only while focused', async () =
   input.props.onFocus();
   input.props.onChangeText('');
   input.props.onSubmitEditing(); // the "Empty." notice keeps it open
-  assert.match(JSON.stringify(page(LINKED)), /Empty\. .* Esc cancels\./, 'no notice, or no Esc');
+  assert.match(JSON.stringify(page(LINKED)), /Nothing is written here now\./, 'no notice');
   input.props.onBlur();
   await tick();
   assert.deepEqual(holds(), [true, false], 'the Hold outlived the focus');
@@ -613,13 +613,15 @@ test("the field takes its line's height; a coarse pointer shows Save and Cancel 
   try {
     const typed = await opened(LINKED, at(LINKED));
     typed.props.onChangeText('A cold loft.');
-    const acts = page(LINKED).filter((n) => n.props?.accessibilityRole === 'button');
+    const buttons = () => page(LINKED).filter((n) => n.props?.accessibilityRole === 'button');
+    let acts = buttons();
     const act = (name: string) => acts.find((n) => n.props.children === name);
     assert.doesNotMatch(JSON.stringify(page(LINKED)), /Enter saves/, 'the phone kept the caption');
     typed.props.onChangeText('');
     typed.props.onSubmitEditing();
-    assert.match(JSON.stringify(page(LINKED)), /unwritten\.(?! Esc)/, 'the phone told of Esc');
-    act('Cancel').props.onPress();
+    assert.doesNotMatch(JSON.stringify(page(LINKED)), /Esc/, 'the phone told of Esc');
+    acts = buttons();
+    act('Put the words back').props.onPress();
     typed.props.onBlur(); // a tap away blurs the field after Cancel closed it
     await tick();
     assert.equal(field(page(LINKED)), undefined, 'Cancel left the field open');

@@ -34,6 +34,7 @@ export const known = {
   ): ReactNode[] | undefined => [], // a sheet's Name and Description fields (or those named), undefined while read (generic.tsx sets it)
   caption: (_kind: string | undefined, _path: (string | number)[]): string | undefined => undefined, // a field's own label (captions.ts sets it)
   titled: (file: string) => file, // the title of a source file's page (things.ts sets it)
+  inWords: (why: string) => why, // a write's refusal in the page's words (things.ts sets it)
   api: undefined as Hooks['api'] | undefined,
 };
 let listed: object | undefined; // the /story the templates were asked under
@@ -58,3 +59,5 @@ export const named = (r: Room) =>
     : known.rooms.some((o) => o.key !== r.key && o.title === r.title)
       ? `${r.title} (${r.key})` // two rooms in the same words
       : r.title;
+/** Said wherever a write or a read meets a stopped author server; here, as this file imports no other of Build's. */
+export const DOWN = 'Build’s server has stopped. Start it, then try again.';

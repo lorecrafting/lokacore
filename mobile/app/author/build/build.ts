@@ -1,3 +1,4 @@
+// size: allow 308, the strip's and Checks' words and the Hold, pure, for one test file
 // Build mode's state and auto-hold (docs/system/book-ui.md#author-mode; ruling 7 of
 // docs/design/prose-in-the-book-rulings.md). Pure: the storage and the hold requests are passed in.
 import type { ReactNode } from 'react';
@@ -209,6 +210,10 @@ export function checks(
 /** An error stands (a warning compiles; the badge counts both): play keeps the last good build. */
 export const standing = (m: Pick<Message, 'diagnostics'>) =>
   !!(m.diagnostics as Diagnostic[] | undefined)?.some((d) => d.severity !== 'warning'); // a warning compiles
+/** How many errors, or `warns`, the compile told of. */
+const ofKind = (m: Pick<Message, 'diagnostics'>, warns: boolean) =>
+  ((m.diagnostics ?? []) as Diagnostic[]).filter((d) => (d.severity === 'warning') === warns)
+    .length;
 /** The strip says play keeps the last good build only when one exists. */
 export const playsLastGood = (m: Pick<Message, 'diagnostics' | 'kept'>) => standing(m) && !!m.kept;
 /** The strip's badge: each kind's count, as ruling 9 counts (`12 unwritten`, never `~ 12`), then
@@ -219,9 +224,12 @@ export function badge(
   unsaved = 0,
 ) {
   const unwritten = Object.keys(m.placeholders ?? {});
+  const told = m.diagnostics ?? [];
+  const mild = (told as Diagnostic[]).filter((d) => d.severity === 'warning').length;
   const counts: [number, string][] = [
     [unsaved, 'not saved'],
-    [m.diagnostics?.length ?? 0, 'refused'],
+    [told.length - mild, 'refused'],
+    [mild, 'to look at'],
     [m.unconfirmed?.length ?? 0, 'not confirmed'],
     [unwritten.length, 'unwritten'],
     [unwritten.filter((k) => drawn.has(k)).length, 'here'],

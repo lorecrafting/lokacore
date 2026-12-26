@@ -1,4 +1,4 @@
-// size: allow 341, the chrome: the strip, the sheet host and the seam are one closure over the builder state
+// size: allow 370, the chrome: the strip, the sheet host and the seam are one closure over the builder state
 // Build mode's chrome (docs/system/book-ui.md#author-mode; slice 1.2): the Build toggle and strip,
 // the sheet host, auto-hold. Only the author preview requires it (author/seam.test.ts: `BUILD`).
 import { useState, type ReactNode } from 'react';
@@ -26,7 +26,7 @@ import {
   type Builder,
 } from './build.ts';
 import { needed } from './given.ts';
-import { known } from './known.ts';
+import { DOWN, known } from './known.ts';
 import { story, titleOf } from './room.tsx';
 import { ways } from './ways.tsx';
 import { chip, seeWith, unsee, type Game } from './seeas.tsx';
@@ -43,7 +43,17 @@ import './area.tsx'; // registers the area:<a> sheet
 import './flow.tsx'; // registers the flow:<ref> sheet
 import { WORDS as RECENT } from './recent.tsx';
 import { undo as putBackIds } from '../../../../kernel/ts/play/mapedit.ts';
-import { compiled, io, onSaved, onWrite, refused, run, running, working } from './roomedit.tsx';
+import {
+  compiled,
+  io,
+  onSaved,
+  onWrite,
+  refused,
+  run,
+  running,
+  unsaid,
+  working,
+} from './roomedit.tsx';
 import { checked, missing, reheard, unrefuse } from './checks.tsx';
 import { land, Onward, walking } from './onward.tsx';
 import { act, Frame, parts, TABS, sheets, stack, stepBack } from './sheet.tsx';
@@ -70,22 +80,29 @@ export { drawn, unsee } from './seeas.tsx';
 export { updated } from './play.tsx';
 export { altClick } from './source.ts';
 export { api, start } from './page.ts';
-import { api as fetched, kept } from './page.ts';
+import type { api as fetched } from './page.ts';
+import {
+  before,
+  forgetAll,
+  keepLast,
+  restored as restoredUndo,
+  setBehind,
+  type Done,
+} from './undos.ts';
 import { plays, world } from './formwrite.ts';
 import { hold } from './hold.ts';
 import { opens, refocus, tabbed, toTab } from './focus.ts';
 export { tagged } from '../prose_rules.ts';
+export { Unbroken } from './unbroken.tsx';
 const WORDS = {
   held: 'Saving paused while you type', // builder word (audit F2.6): a Hold with writes waiting
-  undo: (w: Wrote | Gesture) => `Undo ${'ids' in w ? (w.what ?? '') : RECENT.edit}`.trim(), // a Book line's: Recent's word
+  undo: (w: Done) => `Undo ${'ids' in w ? (w.what ?? '') : RECENT.edit}`.trim(), // a Book line's: Recent's word
   source: 'Open source',
 };
-const KEPT = 'loka-build-undo'; // the chip: a map gesture's compile reloads the Book
-type Gesture = { ids: number[]; what: string }; // a sheet's gesture: its journal ids, oldest first, and its name
 let builder: Builder = { on: false };
 let heard: Message & Said = { text: {}, said: [] };
 let api: Hooks['api'] | undefined;
-let undo: Wrote | Gesture | undefined; // the last write (a field's, or a sheet's gesture), until the next or leaving Build
+let undo: Done | undefined; // the last write (a field's, or a sheet's gesture), until the next or leaving Build
 let notBack: Wrote | undefined; // a refused put-back
 let stopped = ''; // a gesture's put-back refused
 let redrawStrip = () => {};
@@ -97,13 +114,18 @@ export type Place = Game & {
   drop: () => void;
   back: () => void;
   startIn: (room: string) => void;
+  goTo: (room: string) => string;
 } & NonNullable<ReturnType<Play['game']>>; // the playtest page's paths
 let placed: Place | undefined;
 export const place = (p: Place) => void ((placed = p), seeWith(p, () => mapped()), startPinned(p));
-/** To `room`, in sight of it on a wide window. */
-const startIn = (room: string) => (wideNow && set(uncovered(builder)), placed?.startIn(room));
-mapSheet({ go: startIn, here: (known.here = () => placed?.here()) });
-storySheet(startIn);
+/** To `room`, in sight of it on a wide window; what the playtest lost by it, if anything, is said on the strip. */
+const goTo = (room: string) => {
+  if (wideNow) set(uncovered(builder));
+  strip.note = placed?.goTo(room) ?? '';
+  redrawStrip();
+};
+mapSheet({ go: goTo, here: (known.here = () => placed?.here()) });
+storySheet(goTo);
 onSaved((ids, what) => wrote({ ids, what }));
 onWrite((hide) => undo && (hide ? ((undo = undefined), redrawStrip()) : forget())); // any other write (Recent's undo too) ends the chip
 playWith({ game: () => placed, heard: () => heard });
@@ -125,6 +147,9 @@ export function open(id: string) {
 }
 stack.swap = (id) => show(swapped(builder, id), id);
 function show(next: Builder, id: string) {
+  if (!running()) unsaid(); // a refusal is of the page it was made on (final review F23)
+  stopped = '';
+  if (strip.note !== DOWN) strip.note = '';
   if (bare()) opens();
   if (wideNow && PLACES.includes(id)) toTab(id); // its title takes no focus
   if (id === 'checks') unrefuse();
@@ -182,7 +207,7 @@ export function install(
     scene: sceneLine,
   });
   builder = restored(localStorage);
-  void kept<Wrote | Gesture>(book.api, KEPT).then((w) => w && builder.on && !undo && showUndo(w));
+  void restoredUndo(book.api).then((w) => w && builder.on && !undo && showUndo(w));
   mapped = () => (redrawStrip(), book.redraw());
   story(api, mapped, back, open);
   addEventListener('pagehide', hold.leave);
@@ -209,7 +234,7 @@ const set = (next: Builder) => {
   keep(localStorage, next);
 };
 /** A field saved: its Undo chip until the next write or leaving Build, and the room Start in this room goes back to. */
-function wrote(w: Wrote | Gesture) {
+function wrote(w: Done) {
   unsee();
   const room = placed?.here();
   set({ ...builder, ...(room && { room }) });
@@ -218,14 +243,13 @@ function wrote(w: Wrote | Gesture) {
   showUndo(w);
 }
 /** The Undo chip for `w`, kept so the reload a structural compile brings shows it on. */
-function showUndo(w: Wrote | Gesture) {
-  undo = w;
-  localStorage.setItem(KEPT, JSON.stringify({ w }));
+function showUndo(w: Done) {
+  keepLast((undo = w));
   redrawStrip();
 }
-const forget = () => ((undo = undefined), localStorage.setItem(KEPT, 'null'));
-const leave = () => localStorage.getItem(KEPT) && forget(); // a hidden chip too (loka-hcnlh.167)
-async function putBack(w: Wrote | Gesture) {
+const forget = () => (setBehind(undo), (undo = undefined));
+const leave = () => (forgetAll(), (undo = undefined));
+async function putBack(w: Done) {
   if ('ids' in w && running()) return; // a gesture still writing: the chip stays for a later press
   forget();
   toTab('add'); // the chip goes, and the focus with it
@@ -235,12 +259,18 @@ async function putBack(w: Wrote | Gesture) {
     unborn();
     // on the strip, as no sheet may be open; only the Undo's own refusal (a field's busy note is the sheet's)
     stopped = (await run(() => putBackIds(io, [...w.ids]))) ? '' : refused();
-    return redrawStrip();
+    return stopped ? redrawStrip() : backFrom(w);
   }
   const undone = io.post('undo', { id: w.id, key: w.key, words: w.words }); // io: it dims under Building… too
   const { ok } = await undone.catch(() => ({ ok: false })); // the server down: not undone, said so
   notBack = ok ? undefined : w;
+  return ok ? backFrom(w) : redrawStrip();
+}
+/** `w` taken back: the chip is the write before it. */
+async function backFrom(w: Done) {
   redrawStrip();
+  const last = api && (await before(api, w));
+  if (last && !undo) showUndo(last); // else one was written since
 }
 const openBack = () => void api!('/open', { key: notBack!.key, words: notBack!.words });
 /** Checks, titled with each kind's count: each row goes to its line; one on this page closes the

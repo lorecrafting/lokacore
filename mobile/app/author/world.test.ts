@@ -1,4 +1,4 @@
-// size: allow 670, one mocked /story serves World settings, the root files and Turn on commerce's Add shop
+// size: allow 674, one mocked /story serves World settings, the root files and Turn on commerce's Add shop
 // The world's settings' modules and files, and the World card's block (author/build/worldtab.tsx and world.tsx, slices 6.1a-b): a resource's new
 // entry as newEntry makes it, a cartridge field picking a root file's key, and a capability's Turn
 // on, after which Add…'s Mechanics offers its field.
@@ -325,7 +325,7 @@ test('a cartridge resource field picks hp, ma, mv and resources.json keys', asyn
   await settle();
   assert.deepEqual(sent(), []);
   assert.ok(
-    s.shown().some((x) => words(x) === 'no resource nope'),
+    s.shown().some((x) => words(x) === 'No pool is called “nope”.'),
     'the refusal shown',
   );
 });
@@ -430,7 +430,9 @@ async function compiled(n: typeof storyNodes, file: string, label: string) {
   const said = () =>
     s
       .shown()
-      .filter((x) => typeof x.props?.children === 'string' && x.props.children.startsWith('no '))
+      .filter(
+        (x) => typeof x.props?.children === 'string' && /^No .* is called/.test(x.props.children),
+      )
       .map((x) => [x.props.children, x.props['aria-live']]);
   return { s, input, typed, picks, said };
 }
@@ -455,7 +457,7 @@ test('a population corpse picks the reachable keys; nope stays at the field; wit
   sent();
   await f.typed('nope');
   assert.deepEqual(sent(), []);
-  assert.deepEqual(f.said(), [['no item nope', 'polite']]);
+  assert.deepEqual(f.said(), [['No item is called “nope”.', 'polite']]);
   assert.equal(refused(), '');
   await f.typed('i_top');
   assert.deepEqual(sent(), [['corpse', 'i_top']]);
@@ -543,15 +545,15 @@ test('a cartridge entry with 11 rooms: room_1 then a press on room_12 writes onl
   assert.deepEqual(sent(), [['entry', 'room_12']]);
   assert.deepEqual(shown(), first); // written: the untouched list again
   await g.typed('zz', false);
-  assert.deepEqual(g.said(), [['no room zz', undefined]]); // shown while typing, not read
+  assert.deepEqual(g.said(), [['No room is called “zz”.', undefined]]); // shown while typing, not read
   assert.deepEqual(shown(), []);
   g.input().props.onBlur();
   await settle();
   assert.deepEqual(sent(), []);
-  assert.deepEqual(g.said(), [['no room zz', 'polite']]); // read once it leaves the field
+  assert.deepEqual(g.said(), [['No room is called “zz”.', 'polite']]); // read once it leaves the field
   assert.equal(refused(), '');
   await g.typed('zzz', false);
-  assert.deepEqual(g.said(), [['no room zzz', undefined]]); // typing again: shown, not read per keystroke
+  assert.deepEqual(g.said(), [['No room is called “zzz”.', undefined]]); // typing again: shown, not read per keystroke
   await g.typed('room_1', false);
   const held = (k: string) => g.s.find(k).props.accessibilityState?.selected;
   assert.deepEqual([held('room_1'), held('room_12')], [false, true]);
@@ -609,7 +611,11 @@ test('a room is typed, shown and picked by its name', async (t) => {
   for (let i = 0; i < 4; i++) (g.input(), await settle()); // the file read again
   assert.deepEqual([sent(), g.input().props.value], [[['entry', 'room_2']], 'The Mill']);
   await g.typed('Barn');
-  assert.deepEqual([sent(), g.said()], [[], [['no room Barn', 'polite']]], 'which of the two?');
+  assert.deepEqual(
+    [sent(), g.said()],
+    [[], [['No room is called “Barn”.', 'polite']]],
+    'which of the two?',
+  );
   assert.equal(g.input().props.dataSet?.box, 'cartridge.json:["entry"]'); // a tray's box: Escape leaves it
   storyNames = { room_1: 'The Barn', room_2: 'the barn', room_3: 'room_2' };
   const h = await compiled(rooms, 'cartridge.json', 'entry');
@@ -649,8 +655,9 @@ test('a room key left while another gesture writes stays typed; leaving it again
   assert.deepEqual(sent(), [['entry', 'room_2']], 'the typed key was forgotten');
 });
 
-// Breaks (loka-x1frg review): a late refusal puts its key back over newer typing; leaving writes the old.
-test('a room key refused after newer typing keeps the newer key; leaving writes it', async (t) => {
+// Breaks (loka-x1frg review): a late refusal puts its key back over newer typing, which waited behind it and is written;
+// leaving again writes the old.
+test('a room key refused after newer typing gives way to the newer key, which is written', async (t) => {
   const cart = structuredClone(files.get('cartridge.json'));
   t.after(() => ((storyNodes = [{ ref: 'r1', kind: 'room' }]), files.set('cartridge.json', cart)));
   const rooms = ['r1', 'room_2', 'room_3'].map((ref) => ({ ref, kind: 'room' }));
@@ -660,7 +667,8 @@ test('a room key refused after newer typing keeps the newer key; leaving writes 
   t.after(() => release());
   await g.typed('room_2');
   await g.typed('room_3');
-  (release(), await settle(), sent());
+  (release(), await settle(), await settle());
+  assert.deepEqual(sent().at(-1), ['entry', 'room_3'], 'the newer key was not written');
   (g.input().props.onBlur(), await settle());
-  assert.deepEqual(sent(), [['entry', 'room_3']], 'the refused key overwrote the newer one');
+  assert.deepEqual(sent(), [], 'the refused key overwrote the newer one');
 });

@@ -27,6 +27,8 @@ const build: typeof import('./build/Build.tsx') | undefined =
   process.env.EXPO_PUBLIC_LOKA_DEV_CARTRIDGE === '1' ? require('./build/Build.tsx') : undefined;
 /** The Build strip App draws above the Book in the author preview; undefined elsewhere. */
 export const Building = devClock ? build?.Strip : undefined;
+/** Its net under the Book (build/unbroken.tsx), likewise. */
+export const Unbroken = devClock ? build?.Unbroken : undefined;
 // Lazy: App.tsx imports this module in a release too, which must not parse the chapter for it.
 type Manifest = { id: string; version: string; title: string; time_policy?: { rate: number } };
 type Parsed = Canon & { manifest: Manifest };
@@ -153,6 +155,8 @@ function advance(minutes: number, game: Opened) {
   if (stopped) placeNote = stopped;
 }
 
+// placeholder words
+const RESTARTED = 'The playtest started again: the player could not leave where they were.';
 type Tools = {
   redraw: (next: object) => void;
   session: { game: () => Opened | undefined };
@@ -211,6 +215,20 @@ const placeHooks = (game: Opened, latest: { current: Tools }) => ({
   undoStep: () => jumpTo(dropRest(place.steps, place.steps.length - 1), latest.current),
   drop: () => refused !== undefined && jumpTo(dropRest(place.steps, refused), latest.current),
   back: () => jumpTo(place.checkpoint ?? [], latest.current),
+  again: () => void ((placeNote = ''), jumpTo([], latest.current)),
+  /** The player put in `room`, pockets and quests kept; only where the game refuses that (a fight, a scene) does it
+   * start again there. Returns what to tell the author, '' when they were just moved. */
+  goTo: (room: string): string => {
+    const why = askCheat(game, { op: 'go_to_room', room });
+    if (!why || why === place.stopped?.note) return '';
+    const here = roomKey(game.roomIds(), game.view().view.place.id) === room;
+    const known = Object.hasOwn((canon() as { rooms?: object }).rooms ?? {}, room);
+    if (here || !known) return here ? '' : why;
+    latest.current.startOver();
+    const fresh = latest.current.session.game();
+    if (!fresh || fresh === game) return why;
+    return askCheat(fresh, { op: 'go_to_room', room }) || RESTARTED;
+  },
   startIn: (room: string) => {
     const before = latest.current.session.game();
     jumpTo([], latest.current);

@@ -1,6 +1,7 @@
 // The World card's logic (docs/rnd/gui-editor-design-2026-11-04.md §6, E6e; cards hold no logic):
 // its pickers, the keyed root files' new entries and keys. Re-exported by card.ts.
 import type { Step } from './edit_model.ts';
+import { KINDS } from './kinds.ts';
 
 type Obj = Record<string, unknown>;
 
@@ -67,15 +68,15 @@ export function pickable(
 /** A key the picker refuses: one no definition of its kind has; none known yet (no compile) is free text. */
 export function refusePick(pick: ReturnType<typeof pickable>, value: string) {
   return pick?.keys.length && value && !pick.keys.includes(value)
-    ? `no ${pick.kind} ${value}`
+    ? `No ${KINDS.find((k) => k.node === pick.kind)?.one ?? pick.kind.replaceAll('_', ' ')} is called “${value}”.`
     : undefined;
 }
 
 /** A new root-file entry's key: lowercase words joined by `_`, not one the file has. */
 export function refuseKey(key: string, taken: Record<string, unknown>) {
   if (!/^[a-z][a-z0-9_]{0,63}$/.test(key))
-    return 'a key is up to 64 lowercase letters, digits and _';
-  return Object.hasOwn(taken, key) ? `already ${key}` : undefined;
+    return 'Use small letters, digits and _, starting with a letter: 64 at most.';
+  return Object.hasOwn(taken, key) ? `There is already one called ${key}.` : undefined;
 }
 
 /** The World card's keyed root files, each new entry's least fields (ResourceSpec, AttributeSpec) at 0. */

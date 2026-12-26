@@ -38,11 +38,10 @@ const named = (ref: string) => {
   return name === keyOf(ref) ? name.replaceAll('_', ' ') : name;
 };
 /** The first clause of what fact `ref` means: what it is called. */
-const meant = (ref: string) =>
-  known.story?.facts
-    ?.find((f) => f.ref === ref)
-    ?.meaning?.split(/ \(|[;.]/)[0]!
-    .trim();
+const meant = (ref: string) => {
+  const words = known.story?.facts?.find((f) => f.ref === ref)?.meaning;
+  return words && !unwritten(words) ? words.split(/ \(|[;.]/)[0]!.trim() : undefined; // else its key as words
+};
 /** Conversation `ref` by who it is with; one of several with them, by its first words too (before it has any,
  * by its key as words: all there is to tell it by). */
 function talk(ref: string, at: Map<string, string>) {
@@ -212,12 +211,24 @@ export const thingIn = (file: string) =>
 /** What source file `file` is called: its thing's name, else what it holds; never a path or a key. */
 export const fileSaid = (file: string) =>
   thingIn(file)?.name ?? fileName(file, known.files, known.story, known.rooms).replaceAll('_', ' ');
+const WORLD = 'World settings'; // cartridge.json, by its page's name
+/** A write's refusal `why` in the page's words: each file it names (`npcs/bram.json:11`) by its thing's name, once. */
+export function inWords(why: string) {
+  const file = (f: string) => (/^(entry|world|cartridge\.json)$/.test(f) ? WORLD : fileSaid(f));
+  const users = /^.+ (?:is|are) still named by (.+): change those first$/.exec(why)?.[1];
+  if (!users)
+    return why.replace(/[\w/-]+\.(json|cut|scene)\b(:\d+)?/g, (f) => file(f.replace(/:\d+$/, '')));
+  const all = [...new Set(users.split(', ').map((u) => file(u.replace(/:\d+$/, ''))))];
+  const last = all.pop()!;
+  return `Still used by ${[all.join(', '), last].filter(Boolean).join(' and ')}. Change ${all.length ? 'those' : 'that'} first.`;
+}
 /** The title of `file`'s page, which its Delete says too: its name, with its key where another has the same; `fileSaid` for one with none. */
 export const titled = (file: string) => {
   const name = fileName(file, known.files, known.story, known.rooms);
   return name === stem(file) ? fileSaid(file) : name;
 };
 known.titled = titled;
+known.inWords = inWords;
 /** Whose text key `key` (`npc.nell.idle.0`) is: the thing, and the name of its field. */
 export function whose(key: string) {
   const [kind = '', own = '', ...part] = key.split('.');

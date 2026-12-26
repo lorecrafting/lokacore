@@ -1,16 +1,28 @@
-// size: allow 307, its cases share one served world
+// size: allow 358, its cases share one served world
 // npm run test:build (loka-hcnlh.33): the in-game builder's browser cases.
 // It compiles a copy of toolbox_showcase with `bin/loka dev --watch`, serves the author preview on
 // free ports, and drives the Book with Build on in stable Chrome at 390 and 1280 px, as phone.ts does
 // in WebKit. Each case writes the copy, so the cases run in order and put back what they change.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import axe from 'axe-core';
 import type { Page } from 'playwright';
-import { book, cart, chipped, file, LONG, search, quiet, sheet, undo, until } from './builder.ts';
+import {
+  book,
+  cart,
+  chipped,
+  file,
+  LONG,
+  search,
+  quiet,
+  sheet,
+  undo,
+  until,
+  wrote,
+} from './builder.ts';
 
 // Breaks: a Build control or sheet losing its accessible name, label or contrast (axe
 // serious or critical), at the phone width or the wide one; and
@@ -303,5 +315,44 @@ test('the Undo chip and Recent put back the file Delete removed', LONG, async ()
   } finally {
     writeFileSync(path, bytes);
   }
+  await p.close();
+});
+
+// Breaks (final review F1, F2): a cutscene made in Build blanking the window when it plays, and every reload after; or Go
+// there starting the playtest again, so that what the player carries is gone.
+test('Go there keeps what the player holds, and a new cutscene plays', LONG, async () => {
+  const p = await book(1280); // mutate-skip: a viewport width
+  const broke: string[] = [];
+  p.on('pageerror', (e) => broke.push(e.message));
+  const button = (name: string | RegExp) => p.getByRole('button', { name }).first();
+  await button(/waterskin, open/).click();
+  await button(/^Take/).click();
+  await p
+    .getByText(/^You take /)
+    .first()
+    .waitFor();
+  await button('Add').click();
+  await wrote(
+    () => button('Cutscene').click(),
+    () => readdirSync(cart, { recursive: true }).some((f) => `${f}`.endsWith('cutscene_1.cut')),
+    'the .cut',
+  );
+  await button('Back to Crossroads Inn').click();
+  await button(LABEL.close).click();
+  await button(/ leads to The Loft\.$/).click();
+  await button('Go there').click();
+  await p.getByRole('heading', { name: 'The Loft' }).first().waitFor();
+  await p.keyboard.press('PageDown'); // back on foot: the cutscene plays on the way in
+  await button('Continue').waitFor();
+  await p.reload();
+  await button('Continue').click();
+  await p.getByRole('heading', { name: 'Crossroads Inn' }).first().waitFor();
+  await button(/opens Contents$/).click();
+  await button(/^Inventory/).click();
+  await p
+    .getByText(/waterskin/)
+    .first()
+    .waitFor();
+  assert.deepEqual(broke, []);
   await p.close();
 });

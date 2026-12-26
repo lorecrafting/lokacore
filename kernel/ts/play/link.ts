@@ -18,7 +18,7 @@ export function refuseLink(
   if (field === 'then_failed' && choice.check === undefined) return 'then_failed needs a check';
   if (target === 'end')
     return keys.includes('end') ? 'a dialogue named end shadows end' : undefined;
-  if (keys.length && !keys.includes(target)) return `no dialogue ${target}`;
+  if (keys.length && !keys.includes(target)) return `No conversation is called “${target}”.`;
   if (Object.hasOwn(into, target)) return `${target} has a ${into[target]}: no then into it`;
   const out =
     ['patrol'].find((f) => choice[f] !== undefined) ??

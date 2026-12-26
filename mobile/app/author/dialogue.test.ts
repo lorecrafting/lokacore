@@ -145,7 +145,7 @@ test('a refused key, link, remove or gated write sends nothing and shows why', a
   const s = await sheet(QUEST);
   typeKey(s, 'a');
   await s.press(`add answer ${s.file}`);
-  assert.deepEqual([posts.length, refused()], [0, 'already a']);
+  assert.deepEqual([posts.length, refused()], [0, 'There is already one called a.']);
   await s.press(`remove choice ${s.file}:["choices","a"]`);
   assert.deepEqual([posts.length, refused()], [0, 'a dialogue keeps one choice at least']);
   const q = await sheet(QUEST);
@@ -419,7 +419,7 @@ test('a new line stands open, but not one refused', async () => {
   assert.deepEqual(await add(), [`line ${ref}`]);
   held = Promise.reject(new TypeError('Failed to fetch'));
   assert.deepEqual(await add(), [`line c:dialogue/${made()}`]);
-  const down = 'The author server has stopped. Start it, then try again.'; // roomedit.tsx, a 502's
+  const { DOWN: down } = await import('./build/known.ts'); // a 502's
   held = Promise.reject(new TypeError(down));
   assert.deepEqual(await add(), [`line ${ref}`], 'a stopped server made none');
   const next = `dialogues/${made()}.json:["prompt"]`; // the words of the last line made

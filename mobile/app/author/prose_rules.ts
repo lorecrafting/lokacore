@@ -24,8 +24,10 @@ export const asSaved = (key: string, file: string, typed: string, words: string)
 export const saving = (draft: string, words: string) =>
   !draft.trim() ? 'empty' : draft === words ? 'unchanged' : 'save';
 
-/** Bind drawn words to a key; words two keys draw bind to none ('') so neither opens. */
-export const bind = (seen: Map<string, string>, words: string, key: string) => {
+/** Bind drawn words to a key; words two keys draw bind to none ('') so neither opens. A key with no words
+ * binds nothing: the next line drawn is matched against every bound one (F1: the window went blank). */
+export const bind = (seen: Map<string, string>, words: string | undefined, key: string) => {
+  if (words === undefined) return;
   const was = seen.get(words);
   seen.set(words, was === undefined || was === key ? key : '');
   // The collision is between two real keys; '' is the "no field" mark, not a claimant.

@@ -965,10 +965,12 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   it landed after all, as any other write does; a journal that cannot be read hides it on the open
   page, which cannot tell whether the cut write landed, and keeps it for the reload's journal check
   (loka-hcnlh.164, .167). A press hides it at once and undoes exactly that write; success
-  says nothing (the line's old words return). A refused or unsent undo shows, politely,
+  says nothing (the line's old words return) and brings back the button for the write before it, as far as 30 back
+  (loka-mgcff.14). In `Recent changes` a refused Undo says why under its own row. A refused or unsent undo shows, politely,
   `<name> changed since; not undone.` on the news line and `Open source` in Undo's place, until the next write. No redo.
 - **Add** (audit F2.3, F7.1, F8.1, F10.1). While Build is on the strip carries a button `Add`
-  before `Project`; it opens the Add sheet, or closes it when that is the top sheet. Its rows,
+  before `Project`; it opens the Add sheet, or closes it when that is the top sheet. With another room's page open its room
+  rows are of that room and name it (`Person in The Quay`; loka-mgcff.14). Its rows,
   each the path that already makes the thing: `Room next to this` over the Book's room's `＋` per
   open side (its page's `New room`); `Person here` and `Item here` (the page's Add, no templates);
   `Conversation` and `Shop` for the newest person's own page on the stack, else the person open in place
@@ -1187,8 +1189,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   there, and the room's, person's or item's `Description` field writes it. Every other line, unless it holds a break already, is one line,
   soft-wrapped: Enter or leaving the field saves, and a pasted break or tab is a space. In both Esc cancels and returns focus
   to the line, unchanged words write nothing, an empty field stays
-  open saying `Empty. Write ~ to leave it unwritten.`, on a fine pointer followed by ` Esc cancels.`
-  (the note stands in the caption's place; on touch the Cancel act stays under it).
+  open saying `Nothing is written here now.` over `Leave it unwritten` and `Put the words back`
+  (the note stands in the caption's place), until words are typed again. While the author server is stopped, the news line and the
+  field say so, and the field offers `Try again`.
   What is typed is kept by line until it is saved or cancelled (loka-hcnlh.178): a refused or unsent
   save, a tap on another line, a sheet and a reload (on web, for the browser session) lose none of it,
   and opening the line again shows it. A save, Esc, Cancel, Take theirs, the `Discard` on its row in
@@ -1233,6 +1236,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   modifier.
 - **Undo.** No key undoes a write: Build's Undo and Project's `Recent changes` do. Cmd-Z (Ctrl-Z) presses the strip's Undo while it shows (ruling 7); with no Undo
   showing it does nothing. Inside a field it is the field's own undo.
+  A typed field left while another typed field saves is written after it; any other press meanwhile is refused and says so
+  (loka-mgcff.14). A write of what the file already holds is no write: no Undo, no compile.
   `Recent changes` lists the journal newest first, each row `HH:MM · <name>: <what>` (loka-hcnlh.131, audit
   F11.3): the name of the thing its file defines (else the file's key in words; a row deleted from a list
   file, that row's key in words), then `<fields> changed` for a sheet's write (the fields its ops touch,
@@ -1255,7 +1260,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   side the name of the room the exit leads to (two lines at most) over `a door` or `one way`, or the bare
   direction, dim and dashed. One side opens at a time, under the cross; a second press or `Close` shuts it,
   and it stays open over the reload its own edit brings. A way says where it leads and whether there is a
-  way back, then `Go there` (play from that room), `Door` and `Lock` (a new closed or locked barrier on both faces,
+  way back, then `Go there` (the player is put in that room with all they hold, a recorded step; only where the game refuses
+  that, as in a fight or a cutscene, does the playtest start again there, and the news line says so), `Door` and `Lock` (a new closed or locked barrier on both faces,
   under a generated `barrier_N` key; Lock also makes its key, an item `barrier_N_key` in this room, every word unwritten,
   since a lock no reachable key opens is refused), `One-way` (drops the way back) and `Remove` (both ways); Door and Lock
   are greyed with the reason (`one-way: no way back`) where there is no way back. With a door on it, `A door`

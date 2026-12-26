@@ -24,6 +24,7 @@ export const FIELD = {
   width: '100%',
   borderBottomWidth: size.rule,
   borderColor: ink('action'),
+  scrollMarginTop: size.touch * 3, // clear of the strip and the page's title, which stay over it
 } as const;
 /** The lettering of `style`, for a box within the line it is on: a box takes none from what it stands in. */
 export const face = (style: StyleProp<TextStyle>) => {

@@ -488,3 +488,13 @@ test('a request names the world it is of', async () => {
   await api('/todo');
   assert.equal(await of('/change', {}), 'mill'); // the sheets were drawn from the mill
 });
+
+// Breaks (final review F24): Undo offering a write already taken back, losing the one before it, or not offering one
+// whose undo was itself taken back.
+test('the writes that stand are those no undo took back, newest first', async () => {
+  const { standing } = await import('./build/undos.ts');
+  const row = (id: number, of?: number, by = 'editor') => ({ id, by, ...(of && { of }) });
+  assert.deepEqual(standing([row(3), row(2, undefined, 'outside'), row(1)]), [3, 1]);
+  assert.deepEqual(standing([row(4, 3), row(3), row(1)]), [1]);
+  assert.deepEqual(standing([row(5, 4), row(4, 3), row(3), row(1)]), [3, 1]);
+});

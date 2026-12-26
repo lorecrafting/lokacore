@@ -1,4 +1,4 @@
-// size: allow 306, one gesture runs at a time, so what tells of it shares its state
+// size: allow 324, one gesture runs at a time, so what tells of it shares its state
 // A room page's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
 // free side (born `~`), Move to area and Delete room, by the gestures in kernel/ts/play/mapedit.ts.
 import { Text, View } from 'react-native';
@@ -14,15 +14,16 @@ import {
 import { drop } from '../../../../kernel/ts/play/drop.ts';
 import { space } from '../../book/tokens.ts';
 import { ink, inRow } from './build.ts';
-import { journaled } from './page.ts';
+import { journaled } from './undos.ts';
 import type { Hooks } from './field.tsx';
 import { nameFirst } from './formwrite.ts';
 import { hold, question } from './hold.ts';
 import { referredBy } from './find.tsx';
 import { strip } from './source.ts';
 import { refOf, stem } from './refs.ts';
+import { anew, moved } from './latest.ts';
 import { shutOne } from './one.ts';
-import { known } from './known.ts';
+import { DOWN, known } from './known.ts';
 import { act, Foot, greyed, pressing, main, rare } from './sheet.tsx';
 
 const WORDS = {
@@ -34,7 +35,7 @@ const WORDS = {
   yes: 'Delete all',
   no: 'Cancel',
   noFile: (key: string) => `${key}: no source file`,
-  down: 'The author server has stopped. Start it, then try again.', // the proxy's 502
+  down: DOWN, // the proxy's 502
 };
 // what a delete takes with it: each thing's kind too, as a room and a person may share a name
 const kinded = (file: string) => {
@@ -52,6 +53,8 @@ let close = (_id: string) => {}; // closes a sheet by id (Build.tsx `back`)
 let busy = false; // one gesture at a time: a press while one runs does nothing
 let ran: Promise<void> = Promise.resolve(); // the gesture running now
 let field = false; // it writes a typed field as the author leaves it
+let waiting = 0; // typed fields left while it writes: each is written after it
+let waited = false; // the gesture starting now is one of those
 let said = ''; // the last refusal, shown at the sheet's top until the next press
 let asking: { key: string; files: string[]; answer: (yes: boolean) => void } | undefined;
 let saved = (_ids: number[], _what: string) => {}; // Build.tsx's Undo chip
@@ -74,6 +77,7 @@ export const io: Io = {
     if (status === 502) throw new TypeError(WORDS.down); // unanswered, as a cut call (mapedit.ts)
     const ok = status >= 200 && status < 300;
     compiling ||= ok; // every route posted here writes; set per write, so an earlier write's answer cannot clear it
+    if (ok && field && route === 'change') moved(sent, told);
     if (ok) written(); // Recent's undo too: the strip's chip names only the newest write
     return { ok, told };
   },
@@ -139,6 +143,7 @@ export async function run(
   go: () => Promise<unknown>,
   busyNote = '',
   what = pressing,
+  queues = false, // a typed field's: it waits for another still writing, not refused (final review F18)
 ): Promise<boolean> {
   if (asking) {
     const { answer } = asking; // another press answers a pending Delete question Cancel, then goes on
@@ -147,7 +152,10 @@ export async function run(
     await ran;
   }
   if (!api) return false;
+  if (busy && field && queues) return next(go, busyNote, what);
   if (busy) return (busyNote && tell(busyNote), false);
+  if (!waited) anew();
+  waited = false;
   busy = true;
   field = !!busyNote;
   hold.write(true);
@@ -157,20 +165,28 @@ export async function run(
   ran = (async () => {
     try {
       const why = await go();
-      if (typeof why === 'string') said = why;
+      if (typeof why === 'string') said = known.inWords(why);
       else wrote = true;
     } catch (e) {
-      said = (e as Error).message;
+      said = known.inWords((e as Error).message);
     } finally {
       busy = false;
       now = undefined;
-      hold.write(false);
+      hold.write(waiting > 0);
       after();
     }
   })();
   return ran.then(() => wrote);
 }
 
+/** `go` once the field writing now is done; no reload between the two, which would lose the words waiting here. */
+async function next(go: () => Promise<unknown>, busyNote: string, what: string) {
+  waiting++;
+  await ran;
+  waiting--;
+  waited = true;
+  return run(go, busyNote, what, true);
+}
 const text = { ...inRow, paddingHorizontal: space.md };
 export { inRow };
 // mutate-skip: layout; the acts in a row stand apart and line up with the sheet's text

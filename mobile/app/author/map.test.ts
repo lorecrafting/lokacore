@@ -25,7 +25,7 @@ build.place({
   here: () => here,
   drop() {},
   back() {},
-  startIn: (room: string) => void went.push(room),
+  goTo: (room: string) => (went.push(room), ''),
 } as never);
 const api = async (path: string): Promise<[number, any]> =>
   path === '/story' ? [200, { map, files: {} }] : [200, null];
