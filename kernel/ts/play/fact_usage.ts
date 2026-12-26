@@ -3,9 +3,16 @@
 export type FactUsage = {
   ref: string;
   key: string;
-  value_type: { type: string; default: unknown; minimum?: number; maximum?: number };
+  value_type: {
+    type: string;
+    default: unknown;
+    minimum?: number;
+    maximum?: number;
+    values?: string[];
+  };
   scopes: string[];
   per_subject?: boolean; // one value for each person or thing it is about
+  npc_pair?: boolean; // one for each person toward another
   meaning?: string;
   read: number;
   write: number;

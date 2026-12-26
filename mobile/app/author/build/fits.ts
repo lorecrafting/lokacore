@@ -2,6 +2,7 @@
 // (docs/system/book-ui.md "Author mode"): the compiler refuses a fact of another shape.
 import type { FactUsage } from '../../../../kernel/ts/play/fact_usage.ts';
 import type { Obj, Step } from './formwrite.ts';
+import { fresh, takes } from './factrow.ts';
 import { given, pays } from './given.ts';
 
 const refKey = (of: unknown) =>
@@ -43,6 +44,11 @@ const wanted = (path: Step[]) => {
 export const killing = (path: Step[], kind: string) =>
   path.includes('death_credit') && kind !== 'fact';
 const inside = (o: Obj, s: Step) => (o?.[s] ?? {}) as Obj;
+/** The condition or step whose fact the field at `path` of `doc` names. */
+const opOf = (path: Step[], doc: unknown) => {
+  const op = path.at(-1) === 'fact' && path.slice(0, -1).reduce<Obj>(inside, doc as Obj)?.op;
+  return typeof op === 'string' ? op : undefined;
+};
 type People = Record<string, { attack?: unknown; room?: unknown }>;
 /** Who a kill's row may name, and where: a person who can be fought, in the room they are written in. */
 function killed(kind: string, keys: string[], row: Obj) {
@@ -69,6 +75,11 @@ export function fitting(
     return keys.filter((k) => (kind === 'npc' ? k === refKey(npc) : pays(refKey(npc)).includes(k)));
   }
   const want = kind === 'fact' ? wanted(path) : undefined;
+  const op = kind === 'fact' && !want ? opOf(path, doc) : undefined;
+  if (op) {
+    const f = (k: string) => facts.find((o) => o.key === k);
+    return keys.filter((k) => !f(k) || takes(op, f(k)!, path.includes('daily_schedule')));
+  }
   if (!want) return keys;
   const fits = (f?: FactUsage) =>
     !f || // not in the last build: the compiler says
@@ -78,7 +89,9 @@ export function fitting(
   return keys.filter((k) => fits(facts.find((f) => f.key === k)));
 }
 /** The fields a new thing of `kind` is given for the field at `path` to take it. */
-export function fitted(path: Step[], kind: string): Record<string, unknown> {
+export function fitted(path: Step[], kind: string, doc?: unknown): Record<string, unknown> {
+  const op = kind === 'fact' ? opOf(path, doc) : undefined;
+  if (op) return fresh(op, path.includes('daily_schedule'));
   const want = kind === 'fact' ? wanted(path) : undefined;
   if (want)
     return {

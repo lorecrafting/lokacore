@@ -244,8 +244,8 @@ async function deliver(at: At, all: Ops, go: (w: Write[]) => Promise<unknown>) {
   ]);
   await go(now).catch(back);
 }
-/** New `kind` for the field at `path`: the thing, shaped as the field takes it (fits.ts), then the field naming it. */
-export const makes = (at: At, path: Step[], kind: Kind) =>
+/** New `kind` for the field at `path` of `doc`: the thing, shaped as the field takes it (fits.ts), then the field naming it. */
+export const makes = (at: At, path: Step[], kind: Kind, doc?: unknown) =>
   run(
     async () => {
       const nodes = known.nodes;
@@ -254,7 +254,7 @@ export const makes = (at: At, path: Step[], kind: Kind) =>
         .map((t) => t.key);
       await ed.naming(kind.dir, nodes, keys, async (key, file, change) => {
         const inFile = file.endsWith(`/${key}.json`) ? [] : [kind.dir, key];
-        const shape = Object.entries(fitted(path, kind.node));
+        const shape = Object.entries(fitted(path, kind.node, doc));
         const its = shape.map(([f, value]) => ({ path: [...inFile, f], value }));
         await change([[file, null, its]]);
         await deliver(at, own(at, ops(path, key)), change);

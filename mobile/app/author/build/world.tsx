@@ -123,7 +123,7 @@ const ref = (
         known.rooms,
         known.here(),
       ),
-      add: got.only ? undefined : maker(at, p, got.kind),
+      add: got.only ? undefined : maker(at, p, got.kind, read(at.file)),
     },
     (k, b) => set(at, p, k, b),
   );
@@ -132,9 +132,9 @@ const made = new Map(
   KINDS.filter((k) => makes(k) && !NAMED.includes(k.dir)).map((k) => [k.node, k]),
 );
 /** The New button of a field at `p` naming a `kind`, for a kind New makes. */
-const maker = (at: At, p: Step[], kind: string) => {
+const maker = (at: At, p: Step[], kind: string, doc: unknown) => {
   const k = killing(p, kind) ? undefined : made.get(kind); // a new person fights nobody
-  return k && { one: k.one, go: () => void newFor(at, p, k) };
+  return k && { one: k.one, go: () => void newFor(at, p, k, doc) };
 };
 
 type Aimed = { target?: { kind?: string } };
