@@ -148,3 +148,22 @@ test('what is held for a file deleted meanwhile stands again when the same file 
     assert.equal(holding[0]!.lost, lost);
   }
 });
+
+// Breaks: the last of a list that needs one taken out alone, so the file holds an empty list and is refused.
+test('the last of a list that needs one goes with the list', () => {
+  now([{ to: 'x', tags: ['a', 'b'] }]);
+  assert.deepEqual(remove('rows', 0, 'tags', 0), ['rows.0.tags.0']);
+  assert.deepEqual(remove('rows', 0, 'tags', 0), ['rows.0.tags']);
+  assert.deepEqual(disk.rows, [x]);
+});
+
+// Breaks: two rows begun in a list the file does not have yet are one, and go together.
+test('of two rows begun in a new list, one goes and the other stays', () => {
+  settle(FILE, (disk = {} as typeof disk));
+  write(['rows', 0], { by: 'one' });
+  write(['rows', 1], { by: 'two' });
+  remove('rows', 0);
+  assert.deepEqual(seen(), [{ by: 'two' }]);
+  write(['rows', 0, 'to'], 'z');
+  assert.deepEqual(disk.rows, [{ by: 'two', to: 'z' }]);
+});

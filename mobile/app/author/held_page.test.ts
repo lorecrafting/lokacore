@@ -11,6 +11,7 @@ const unsaid = () => ({ label: { prose: '~' }, narration: { prose: '~' } });
 const steps = [say('one'), say('two'), say('three')];
 const CHAT = 'dialogues/chat.json';
 const STEPS = '["choices","a","steps"';
+const NPC = 'npcs/npc_1.json';
 const WAIT = 'Finish or remove the new step first.';
 const json = (file: string) => JSON.parse(files().get(file)!);
 const find = async (name: string, no = 0) =>
@@ -262,3 +263,68 @@ for (const [name, file, begin] of [
     assert.equal(JSON.stringify(holding), held);
   });
 }
+
+// Breaks (B6): a list an Undo brings back is written over by the step begun while it was away.
+test('a step begun in a list that comes back is not written over it', async () => {
+  await go(`remove ${CHAT}:${STEPS}]`);
+  assert.equal(json(CHAT).choices.a.steps, undefined);
+  const { id } = take().at(-1)![2];
+  await go(`item ${CHAT}:${STEPS}]`);
+  await go('branch fact.adjust');
+  assert.match(await seen(), /It still needs/);
+  await io.post('undo', { id });
+  assert.equal(await compiles(), '');
+  await reload();
+  assert.deepEqual(texts(), ['one', 'two', 'three']);
+  assert.match(await seen(), /What this was in has changed, so it was not written/);
+  assert.equal(await live('Add step'), 2);
+  await go('remove lost 0');
+  assert.deepEqual([holding, texts()], [[], ['one', 'two', 'three']]);
+});
+
+// Breaks (B7): an hour's new number written with the day as drawn, and so with the half of a condition begun in it.
+test('an hour is changed beside one whose condition waits, and not that one', async () => {
+  const day = { 0: 'start', 6: [{ room: 'start', when: { op: 'all', items: [] } }, 'start'] };
+  const theirs = new Map(w);
+  const npc = JSON.parse(w.get(NPC)!);
+  theirs.set(NPC, JSON.stringify({ ...npc, room: 'start', daily_schedule: day }));
+  const cart = JSON.parse(w.get('cartridge.json')!);
+  Object.assign(cart.requires.capabilities, { schedule: 1, calendar: 1, policy: 1 });
+  theirs.set('cartridge.json', JSON.stringify(cart));
+  assert.equal(await open(theirs), '');
+  page.at = `def:${NPC}`;
+  await go(`fold ${NPC}:["daily_schedule"]`);
+  await go(`fold ${NPC}:["daily_schedule","6","#"]`);
+  await go(`say ${NPC}:["daily_schedule","6",0,"when","+all"] `);
+  await go('branch fact_compare');
+  assert.match(await seen(), /It still needs: /);
+  const move = async (h: string, to: string) => {
+    if (!(await draw()).some((n) => n?.props?.accessibilityLabel === `hour ${h}`))
+      await go(`fold ${NPC}:["daily_schedule","${h}","#"]`);
+    const box = (await draw()).find((n) => n?.props?.accessibilityLabel === `hour ${h}`)!;
+    box.props.onChangeText(to);
+    box.props.onBlur();
+    await settle();
+    await settle();
+  };
+  await move('0', '3');
+  assert.deepEqual(json(NPC).daily_schedule, { 3: 'start', 6: day[6] });
+  await move('6', '7');
+  assert.equal(refused(), 'Finish or remove the changed part first.');
+  await go(`${NPC}:["daily_schedule","+hour"]`);
+  assert.deepEqual(json(NPC).daily_schedule, { 0: 'start', 3: 'start', 6: day[6] });
+  assert.equal(holding.length, 1);
+  assert.equal(await compiles(), '');
+});
+
+// Breaks: the last of a list the thing must have is taken out, and the world stops.
+test('the last word that names a thing is not taken out', async () => {
+  page.at = 'def:items/item_1.json';
+  const words = json('items/item_1.json').keywords;
+  await go('fold items/item_1.json:["keywords"]');
+  for (let n = words.length - 1; n >= 0; n--)
+    await go(`remove items/item_1.json:["keywords",${n}]`);
+  assert.equal(refused(), 'At least one is needed here.');
+  assert.equal(json('items/item_1.json').keywords.length, 1);
+  assert.equal(await compiles(), '');
+});

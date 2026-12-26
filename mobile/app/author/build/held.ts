@@ -88,8 +88,13 @@ export function settle(file: string, doc: unknown) {
     const by = (path: Step[]) => path.map((s, k) => (k < from.length && under(path, from.slice(0, k + 1)) ? to[k]! : s)); // prettier-ignore
     const go = (o: Ops) => o.map((x) => ({ ...x, path: by(x.path as Step[]) })) as Ops;
     const [ops, drawn] = [go(h.ops), h.drawn && go(h.drawn)];
+    // what it stands over or makes is as it was: a list that is there again has rows of its own (B6)
+    const other = ops.some((x, i) => !same(get(h.was ?? doc, h.ops[i]!.path as Step[]), get(doc, x.path as Step[]))); // prettier-ignore
     const lost =
-      to.includes(undefined as never) || !applied(doc, ops) || (h.gone && !same(h.was, doc));
+      to.includes(undefined as never) ||
+      other ||
+      !applied(doc, ops) ||
+      (h.gone && !same(h.was, doc));
     const lacks = h.lacks.map((l) => ({ ...l, path: by(l.path) }));
     holding[holding.indexOf(h)] = lost ? { ...h, lost: true, ops: [...h.ops, ...typed(file, from.slice(0, to.indexOf(undefined as never) + 1 || undefined))] } : { ...h, at: by(h.at), ops, drawn, lacks, was: doc, gone: undefined }; // prettier-ignore
     const row = from.findLastIndex((s, i) => s !== to[i]) + 1;
@@ -167,6 +172,25 @@ function kept(file: string, doc: unknown, path: Step[], gone: boolean) {
   return after.map((l) => full(file, l)).find(Boolean);
 }
 
+const LAST = 'At least one is needed here.';
+/** Whether nothing stands in `v`: a list or a part made to hold what has gone. */
+const bare = (v: unknown): boolean =>
+  v === undefined || (typeof v === 'object' && !!v && Object.values(v).every(bare));
+/** What `doc` lacks once ops are in it, and did not before; of ops that do not apply, nothing: the server says. */
+function wanting(doc: unknown, root: Obj, defs: Defs) {
+  const were = new Set(lacks(root, doc, defs).map(name));
+  return (ops: Ops) => {
+    const after = applied(doc, ops);
+    return after === undefined ? [] : lacks(root, after, defs).filter((l) => !were.has(name(l)));
+  };
+}
+/** `o`, which takes something out of `list`; the last of a list that needs one goes with the list, where that may go. */
+function without(o: Ops, list: Step[], wants: (o: Ops) => Lack[]): Ops {
+  if (!wants(o).some((l) => l.need === 'few')) return o;
+  const none = [{ path: list, delete: true as const }];
+  if (!list.length || wants(none).length) throw new Error(LAST);
+  return none;
+}
 /** What to send of `asked`, written to a file whose document on the disk is `doc`: it and what is held with it, once
  * they are whole, with what `pair` brings along. Undefined when nothing is to be sent: it is held, or took back what was. */
 // size: allow 48, what is sent and what is held on are two ends of one choice
@@ -192,15 +216,12 @@ export function whole(
     return [...some.filter((h) => !over.includes(h)).flatMap((h) => h.ops), ...o, ...rest] as Ops;
   };
   const sent = (ops: Ops) => lettered(doc, pair(ops));
-  if (gone && !near.some((h) => !under(h.at, path))) {
+  const wants = wanting(doc, root, defs);
+  if (gone && !near.some((h) => !under(top(h), path))) {
+    const out = without(o, list, wants);
     letGo(near);
-    return applied(doc, o) ? sent(o) : undefined; // it stood on the disk too: that goes as any other
+    return applied(doc, o) ? sent(out) : undefined; // it stood on the disk too: that goes as any other
   }
-  const were = new Set(lacks(root, doc, defs).map(name));
-  const wants = (ops: Ops) => {
-    const after = applied(doc, ops);
-    return after === undefined ? [] : lacks(root, after, defs).filter((l) => !were.has(name(l))); // the server says
-  };
   for (const some of [all, near]) {
     const ops = sent(joined(some));
     if (wants(ops).length) continue;
@@ -208,8 +229,9 @@ export function whole(
     return ops;
   }
   const ops = joined(near);
-  const left = gone && near.length && same(top(near[0]!), list) && get(doc, list) === undefined && Object.keys(get(applied(doc, ops), list) ?? {}); // prettier-ignore
-  if (left && !left.length) return letGo(near); // its last part went, and it stood nowhere else
+  const made = near[0] && top(near[0]);
+  if (gone && made && get(doc, made) === undefined && bare(get(applied(doc, ops), made)))
+    return letGo(near); // its last part went, and it stood nowhere else
   if (Array.isArray(o[0]!.value) && near.some((h) => top(h).length > path.length)) throw new Error(waits(file, path)); // prettier-ignore
   const at = near[0] && !under(near[0].at, mine) ? near[0].at : mine;
   const place = near[0] ? holding.indexOf(near[0]) : holding.length;
