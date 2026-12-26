@@ -1,7 +1,7 @@
 # loka-hcnlh.184.15: a spawn's page, independent review
 
 - PR #941, branch `builder/spawns-15`, first reviewed at `fc9bb2c6352dc8e6cbe7a4019324c6375616ac53`, re-checked at `4b0da710cae3d7767845047ab38da7cb42aa041a`.
-- Governing: [build-open-page.md](../design/build-open-page.md) (Spawns), [book-ui.md](../system/book-ui.md) (spawn bullet), `lib/loka/content/population.ex`, `lib/loka/content/death.ex` (`template`).
+- Governing: the open page design (since retired) (Spawns), [book-ui.md](../system/book-ui.md) (spawn bullet), `lib/loka/content/population.ex`, `lib/loka/content/death.ex` (`template`).
 - CI at the first head: `book-e2e` and `graph-diff` green; `ci` red (`lint`, and `ci-green` with it): B1.
 
 ## Must be true

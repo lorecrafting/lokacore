@@ -1,7 +1,7 @@
 # loka-hcnlh.184.8 part 2: the playtest's line and page, independent review
 
 - PR #934, branch `builder/play-8`, reviewed at `9b8bd2b1da64590b4df58f18abc321d79a712c63`; its own commits only (`3f47c3ae3`, `1209c7f63`, `9b8bd2b1d`), not those of #933 under it.
-- Governing: [book-ui.md, Playtest](../system/book-ui.md#author-mode-dev-only), [build-open-page.md, the play](../design/build-open-page.md#the-play), [builder-words.md](../design/builder-words.md).
+- Governing: [book-ui.md, Playtest](../system/book-ui.md#author-mode-dev-only), the open page design, the play (since retired), [builder-words.md](../design/builder-words.md).
 - CI at the head: ci, book-e2e and graph-diff success.
 
 ## Must be true

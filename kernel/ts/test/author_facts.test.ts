@@ -2,7 +2,6 @@
 // value worked by hand from the design, never from the code.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Story } from '../play/storylist.ts';
 import * as F from '../play/storyfacts.ts';
 import { factUsage } from '../play/reach.ts';
 
@@ -121,32 +120,6 @@ test('a fact without a declared minimum, or not an int, has no range to show', (
   assert.equal(F.range(by.seen!), '');
 });
 
-// Break: `set` not the write count, or an empty meaning dropped, so a row's words name a different
-// column than the eye reads.
-test('a row carries every column in order, its type and its joined scopes', () => {
-  const s = { facts: rows } as unknown as Story;
-  const row = (k: string) => F.factRows(s).find((r) => r.key === k)!;
-  assert.equal(row('seen').write, 1);
-  assert.equal(
-    row('seen').label,
-    'seen · bool · false · story · has seen the mill · 1 · 0 · write_only · ',
-  );
-  assert.equal(row('gold').label, 'gold · int · 2 · story ·  · 5 · 1 · both · 0..16');
-  // `gold` has no meaning, so the join of nine cells puts the gap between two separators
-  assert.deepEqual(row('gold').label.split(' · '), [
-    'gold',
-    'int',
-    '2',
-    'story',
-    '',
-    '5',
-    '1',
-    'both',
-    '0..16',
-  ]);
-  assert.equal(row('gold').scopes.join(' '), 'story');
-});
-
 // Break: the table lists the cartridge's `facts` as written, so the engine's own reserved fact
 // shows as an orphan the author cannot fix.
 test('the fact the compiler reserves for the engine is left out of the table', () => {
@@ -191,13 +164,4 @@ test('a reaction on a quest event counts unless that quest is repeatable', () =>
   assert.equal(reach(ring(again), { [again]: q(true) }), 1); // repeatable quest: no count
   assert.equal(reach(ring(), {}), 11); // no quest named: once-only, still counts
   assert.equal(reach(ring('demo@1:quest/missing'), { [once]: q() }), 11); // missing quest
-});
-
-// Build's view of a Story: `factRows` keeps `factUsage`'s order (worst first) and its range.
-test('factRows keeps the sort and copies the range', () => {
-  const s = { facts: rows } as unknown as Story;
-  assert.deepEqual(
-    F.factRows(s).map((r) => `${r.key} ${r.range}`),
-    ['mood -5..1', 'seen ', 'ghost ', 'gold 0..16'],
-  );
 });

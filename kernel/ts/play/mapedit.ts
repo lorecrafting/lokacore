@@ -323,4 +323,3 @@ export function editor(io: Io) {
     dropPart: (part: number) => run((s) => dropPart(s, part)),
   };
 }
-export type Editor = ReturnType<typeof editor>;

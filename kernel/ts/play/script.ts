@@ -1,4 +1,4 @@
-// A person's conversations as the author reads them (docs/design/build-open-page.md, The editors): each an opening
+// A person's conversations as the author reads them (docs/system/book-ui.md, Conversations): each an opening
 // line and the lines its answers lead to. A line is one dialogue of the compiled game.
 import { entries } from '../src/mechanics/dialogue/selection.ts';
 

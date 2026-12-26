@@ -1,4 +1,4 @@
-// The sentence in Build (docs/design/build-open-page.md#the-sentence): a condition, an event and a list of steps
+// The sentence in Build (docs/system/book-ui.md, The sentence): a condition, an event and a list of steps
 // drawn as kernel/ts/play/say.ts words them, each word that can change a press away from its picker, which
 // opens under its line. The picker offers what the compiler takes there (rules.ts `offered`, `waits`).
 import type { ReactNode } from 'react';

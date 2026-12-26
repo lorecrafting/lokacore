@@ -65,10 +65,17 @@ export const words = (said: ReactNode) => (
   </Text>
 );
 /** A word in a sentence that is pressed: a thing's name, dotted, which opens it; or a value, ruled, which opens its picker. */
-const pressed = (text: string, key: string, run: () => void, style: object, expanded?: boolean) => (
+const pressed = (
+  text: string,
+  key: string,
+  run: () => void,
+  style: object,
+  expanded?: boolean,
+  role: 'button' | 'link' = 'button',
+) => (
   <Text
     key={key}
-    accessibilityRole="button"
+    accessibilityRole={role}
     accessibilityLabel={text}
     aria-expanded={expanded} // the web draws no accessibilityState (act.tsx)
     accessibilityState={expanded === undefined ? undefined : { expanded }}
@@ -82,11 +89,14 @@ const pressed = (text: string, key: string, run: () => void, style: object, expa
     {text}
   </Text>
 );
+/** One that leads to a page is a link: the web draws a button as a box, which no line breaks within. */
+const led = (text: string, key: string, run: () => void, style: object) =>
+  pressed(text, key, run, style, undefined, 'link');
 /** A value alone in a line of its own words (sentence.tsx), ruled as one of `sentence`'s being edited. */
 export const value = (text: string, key: string, run: () => void, open: boolean) =>
   pressed(text, key, run, open ? OPEN : RULED, open);
 export const name = (text: string, run: () => void, key = text) =>
-  pressed(text, `name ${key}`, run, { ...type.named, color: ink('fg') });
+  led(text, `name ${key}`, run, { ...type.named, color: ink('fg') });
 /** What the player may say or do, as a press: it plays what follows. */
 export const ask = (text: string, key: string, run: () => void, open: boolean) =>
   pressed(text, `ask ${key}`, run, ASK, open);
@@ -122,7 +132,7 @@ export const sentence = (said: (string | Value)[], editing: boolean) => (
       const stop = typeof after === 'string' && STOP.exec(after)?.[0];
       const value = editing
         ? pressed(p.text, `${i} ${p.key}`, p.press, p.open ? OPEN : RULED, p.open)
-        : pressed(p.text, `${i} ${p.key}`, p.leads!, LED);
+        : led(p.text, `${i} ${p.key}`, p.leads!, LED);
       if (!start && !stop) return value;
       return (
         <Text key={i} style={JOINED}>

@@ -1,4 +1,4 @@
-// The playtest's page (docs/design/build-open-page.md#the-play; slice 8): what time it is there and moving it on,
+// The playtest's page (docs/system/book-ui.md, Playtest): what time it is there and moving it on,
 // checkpoints, editing its state, and reading it, all through panel.tsx's own paths (placeHooks): a cheat is a
 // recorded step, a replay starts the game over. The play line on the strip opens it.
 import type { ReactNode } from 'react';

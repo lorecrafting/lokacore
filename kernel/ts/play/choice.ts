@@ -1,15 +1,10 @@
 // The Dialogue card's choice tree (docs/rnd/gui-editor-design-2026-11-04.md §4.4): what a dialogue's
 // choices hold together, as the compiler accepts them. The card draws; this decides.
 import { allowed, teaches } from './allowed.ts';
-import { proseKey } from './card.ts';
 
 type Obj = Record<string, unknown>;
 const has = (o: Obj, f: string) => Object.hasOwn(o, f);
 const choicesOf = (doc: Obj) => (doc.choices ?? {}) as Record<string, Obj>;
-
-// a .scene choice's slug is its words (loka-vduxr.51); links, story points, reactions and saves name
-// the key, so it is never renamed: one line under the greyed Rename (builder UX audit F7.3)
-export const RENAME = 'Saves and links name it by its key; add a choice instead.';
 
 // check_kinds.ex:18: the fields a check choice carries
 const PLAIN = [
@@ -116,16 +111,3 @@ export const choiceMenu = (
         hidden,
       ),
   );
-
-/** What a `then` to dialogue `key` (`doc`) shows folded when it is a nested set, `entry: false`, which
- * only a then opens (mechanics.md Links): its prompt's and choices' text keys, and where those lead. */
-export const nested = (doc: Obj | undefined, key: string) =>
-  doc?.entry === false
-    ? {
-        prompt: proseKey(doc.prompt, 'dialogue', key, ['prompt']),
-        choices: Object.entries(choicesOf(doc)).map(([k, c]) => ({
-          label: proseKey(c.label, 'dialogue', key, ['choices', k, 'label']),
-          then: c.then as string | undefined,
-        })),
-      }
-    : undefined;

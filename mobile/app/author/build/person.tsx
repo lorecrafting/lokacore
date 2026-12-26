@@ -1,4 +1,4 @@
-// What a person's own page has beside their fields (thing.tsx; docs/design/build-open-page.md, The editors: Schedule,
+// What a person's own page has beside their fields (thing.tsx; docs/system/book-ui.md, A person's parts
 // Combat, Shop and service): the Adds of a part they lack, those of an open part, and what stands with it, each a line
 // that opens its home.
 import type { ReactNode } from 'react';

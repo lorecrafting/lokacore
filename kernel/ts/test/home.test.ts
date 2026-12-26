@@ -1,4 +1,4 @@
-// Where each thing lives (home.ts; docs/design/build-open-page.md#where-each-thing-lives), over a small game whose homes are
+// Where each thing lives (home.ts; docs/system/book-ui.md, Where each thing lives), over a small game whose homes are
 // read off that table by hand, and over the largest sampler.
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

@@ -404,10 +404,7 @@ test('Checks: the badge opens the list, each row goes to its line', async () => 
   button('Checks').props.onPress();
   const sheet = strip().find((n) => n.props?.onScroll);
   assert.ok(shows('Nothing to check.'), 'an empty sheet says nothing');
-  assert.ok(
-    sheet.props.style.some((s: object) => 'backgroundColor' in s),
-    'an invisible sheet eats taps',
-  );
+  assert.ok('backgroundColor' in sheet.props.style, 'an invisible sheet eats taps');
   button('Checks').props.onPress();
   sent.length = 0;
 });

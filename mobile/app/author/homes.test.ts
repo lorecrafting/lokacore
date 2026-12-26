@@ -1,4 +1,4 @@
-// What lives where, as Build draws it (author/build/homes.tsx, area.tsx, about.tsx; slice 7). Which home a thing has is
+// What lives where, as Build draws it (author/build/homes.tsx, area.tsx, about.tsx). Which home a thing has is
 // the server's (kernel/ts/test/home.test.ts); here, what a page lists, where a line leads and what an Add sends.
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
@@ -133,7 +133,8 @@ beforeEach(() => {
     },
   });
 });
-const buttons = (el: unknown) => nodes(el).filter((n) => n.props?.accessibilityRole === 'button');
+const buttons = (el: unknown) =>
+  nodes(el).filter((n) => /button|link/.test(n.props?.accessibilityRole));
 const labels = (el: unknown) => buttons(el).map(words);
 const press = async (el: unknown, label: string) => {
   buttons(el)

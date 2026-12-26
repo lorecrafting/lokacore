@@ -1,14 +1,13 @@
-// A room's own page (docs/design/build-open-page.md; slice 7), for one the player is not in: what its page holds in
+// A room's own page (docs/system/book-ui.md, A room's own page), for one the player is not in: what its page holds in
 // Build, in the same order. And what Build knows of the world, read again after each compile.
-import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 import type { Story as Told } from '../../../../kernel/ts/play/storylist.ts';
 import { size, space, type } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
 import { ink, ROW } from './build.ts';
 import type { Hooks } from './field.tsx';
 import type { Ghost } from '../../../../kernel/ts/play/ghosts.ts';
-import { act, sheets } from './sheet.tsx';
+import { sheets } from './sheet.tsx';
 import { find, known, named, type Room } from './known.ts';
 import { wire, type Node } from './roomedit.tsx';
 import { given } from './given.ts';
@@ -37,6 +36,7 @@ export function story(
   void api?.('/story').then(
     ([status, json]) => {
       if (n !== asked) return;
+      known.failed = status !== 200;
       if (status === 200) {
         const told = json as Story | null;
         known.rooms = Array.isArray(told?.map) ? told.map : [];
@@ -49,7 +49,8 @@ export function story(
       }
       redraw(); // a refusal or question still shows when the map does not come (a compile error)
     },
-    () => {}, // the server down: the page waits for the next message
+    // the server down: the page waits for the next message
+    () => n === asked && ((known.failed = true), redraw()),
   );
 }
 

@@ -1,7 +1,7 @@
 # loka-hcnlh.184.12: a cutscene's pages on its own sheet, independent review
 
 - PR #947, branch `builder/cutscene-12`, first reviewed at `eae42df105038a10ab839e1514dea8167923ce47`, re-checked at `29eaf48fb2eba7a6b56fd70df0f23d4f58385dfa` and `6804777356c2c8fec39eabcf9025da3b18150512`.
-- Governing: [build-open-page.md](../design/build-open-page.md) (Cutscene), [builder-words.md](../design/builder-words.md), [book-ui.md](../system/book-ui.md) (A cutscene's own sheet).
+- Governing: the open page design (since retired) (Cutscene), [builder-words.md](../design/builder-words.md), [book-ui.md](../system/book-ui.md) (A cutscene's own sheet).
 - CI at the first head: `ci`, `book-e2e` and `graph-diff` green; at the re-check's, `graph-diff` green, `ci` and `book-e2e` still running when asked.
 
 ## Must be true

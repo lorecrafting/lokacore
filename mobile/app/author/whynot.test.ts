@@ -1,4 +1,4 @@
-// Why not (author/build/whynot.tsx, open page 8) on the ferry sampler's own game: 18:00 at the ferry landing, the
+// Why not (author/build/whynot.tsx) on the ferry sampler's own game: 18:00 at the ferry landing, the
 // lantern on its coil of rope, Bram there. What a condition is judged as: kernel/ts/test/now.test.ts.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

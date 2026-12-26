@@ -1,4 +1,4 @@
-// play/now.ts (docs/design/build-open-page.md#why-not) on the world scene.jsonl leaves after a step. Expected values come
+// play/now.ts (docs/system/book-ui.md, Why not) on the world scene.jsonl leaves after a step. Expected values come
 // from the recording, as why.test.ts's: lantern activates at 1, is taken at 2, scene_bell_rung is 1 after 4.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';

@@ -69,6 +69,8 @@ test('the Build switch changes no game state; the strip says what the Hold parks
     assert.ok(row.props.style.minHeight >= 19, 'its room is there before any news');
     assert.ok(!strip.some((n) => n.props?.style?.position === 'absolute'));
     const news = nodes(row.props.children);
+    // Breaks (loka-mgcff.11): an empty text put straight in a View, which React Native logs at every draw.
+    assert.ok(![row.props.children].flat(9).includes(''));
     assert.ok(strip.filter((n) => n.props?.['aria-live']).every((n) => news.includes(n)));
     assert.equal(label(), '✎', 'Build on shown by colour alone (WCAG 1.4.1)');
     keep(s, { on: true, sheets: ['stand-in'], scroll: 40 });
@@ -150,7 +152,8 @@ test('a reload brings back the open sheet, scrolled where it was', async () => {
   assert.deepEqual(open, { on: true, sheets: ['stand-in'], at: { 'stand-in': 120 } });
   let saved: unknown;
   const shown = { id: 'stand-in', y: open.at!['stand-in'] };
-  const drawn = Sheet({ ...shown, scrolled: (y) => (saved = y) }) as any;
+  const scroll = (sheet: unknown) => nodes(sheet).find((n) => n.type === 'ScrollView');
+  const drawn = scroll(Sheet({ ...shown, scrolled: (y) => (saved = y) }));
   assert.equal(drawn.props.children.props.children, 'stand-in sheet');
   let to: unknown;
   drawn.props.ref.current = { scrollTo: (at: unknown) => (to = at) };
@@ -170,7 +173,7 @@ test('a reload brings back the open sheet, scrolled where it was', async () => {
   to = undefined;
   drawn.props.onContentSizeChange(); // the sheet grows after the author scrolled
   assert.equal(to, undefined, 'a later size change scrolls back to the saved place');
-  const pressed = Sheet({ ...shown, scrolled() {} }) as any;
+  const pressed = scroll(Sheet({ ...shown, scrolled() {} }));
   pressed.props.ref.current = { scrollTo: (at: unknown) => (to = at) };
   pressed.props.onTouchStart();
   pressed.props.onContentSizeChange(); // Break: the control under a finger scrolled away before it lifts

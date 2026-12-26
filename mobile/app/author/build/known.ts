@@ -15,6 +15,7 @@ export const known = {
   nodes: [] as Node[],
   files: {} as Record<string, string>,
   story: undefined as Told | undefined,
+  failed: false, // the last /story could not be read
   said: [] as unknown[], // the last pushed compile's diagnostics, a new file's too (Build.tsx hear; the Checks tab's)
   hidden: [] as string[], // skills no add menu offers (story.ts `hidden`)
   unlinkable: {} as Record<string, string>, // dialogues no then may name, with why (story.ts `unlinkable`)
@@ -32,6 +33,7 @@ export const known = {
     _open?: string,
   ): ReactNode[] | undefined => [], // a sheet's Name and Description fields (or those named), undefined while read (generic.tsx sets it)
   caption: (_kind: string | undefined, _path: (string | number)[]): string | undefined => undefined, // a field's own label (captions.ts sets it)
+  titled: (file: string) => file, // the title of a source file's page (things.ts sets it)
   api: undefined as Hooks['api'] | undefined,
 };
 let listed: object | undefined; // the /story the templates were asked under

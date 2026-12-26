@@ -58,8 +58,8 @@ export const GHOST = {
   borderStyle: 'dashed',
   paddingLeft: space.sm,
 } as const;
-/** A conversation's words: in the Book's face, as tall as they are. Leaving the box writes them. An answer's own are
- * `one` line, and Enter leaves it; in any other Enter starts a new one, and a blank line parts two paragraphs. */
+/** What the player reads: in the Book's face, in a box as tall as the words are. Leaving the box writes them. Words of
+ * `one` line Enter leaves; in any other Enter starts a new one, and a blank line parts two paragraphs. */
 export const spoken = (input: object, one: boolean) => ({
   multiline: true,
   rows: 1,
@@ -71,17 +71,13 @@ export const spoken = (input: object, one: boolean) => ({
     ...GROWS,
   } as object,
 });
-/** How the words `shown` in `field` of a `kind` file are typed: as `one` line, but not a speech, a description, a longer
- * text or any that hold a break; in a box as `tall` as they are, those and all of a conversation's. */
-export const typing = (words: boolean, kind: string | undefined, field: string, shown: string) => {
-  const talk = kind === 'dialogues';
-  const long =
-    talk || kind === 'quests'
-      ? !['label', 'name'].includes(field)
-      : /(description|text)$/.test(field);
-  const one = !long && !shown.includes('\n');
-  return { one, tall: words && (talk || !one) };
-};
+/** Whether the words `shown` in `field` of a `kind` file are typed as one line: not a speech, a description, a longer
+ * text or any that hold a break. */
+export const oneLined = (kind: string | undefined, field: string, shown: string) =>
+  !shown.includes('\n') &&
+  (['dialogues', 'quests'].includes(kind!)
+    ? ['label', 'name'].includes(field)
+    : !/(description|text)$/.test(field));
 /** What such a box writes of what is typed in it. */
 export const saidWords = (t: string, one: boolean) => (one ? oneLine(t).trim() : withBreaks(t));
 

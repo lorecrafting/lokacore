@@ -1,4 +1,4 @@
-// A condition as sentences (docs/design/build-open-page.md#the-sentence): its lines joined, its groups set in under
+// A condition as sentences (docs/system/book-ui.md, The sentence): its lines joined, its groups set in under
 // their heads, and what joins, turns round, regroups or takes away a line. Each gesture writes the whole condition
 // kernel/ts/play/say.ts makes of the one read.
 import type { ReactNode } from 'react';

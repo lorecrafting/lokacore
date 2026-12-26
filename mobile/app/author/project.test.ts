@@ -1,4 +1,4 @@
-// The Project page (author/build/contents.tsx, search.tsx, things.ts; slice 10, loka-mgcff.10): every kind of thing with its
+// The Project page (author/build/contents.tsx, search.tsx, things.ts, loka-mgcff.10): every kind of thing with its
 // count, opening to names, one search over names, words and commands, and what was opened last. How rows are ranked and which lines
 // hold words: kernel/ts/test/palette.test.ts.
 import assert from 'node:assert/strict';
@@ -413,6 +413,45 @@ test('Project says it is loading only until the world is read', async (t) => {
   assert.ok(loading(), 'not yet read');
   known.said = [{ severity: 'error', path: 'text', words: 'Broken.' }] as any;
   assert.ok(!loading(), 'refused');
+});
+
+// Breaks: `Loading…` standing for good when the world itself could not be asked for: the server refuses, or is down.
+test('a world that could not be read is said so, not as loading', async (t) => {
+  const p = await panel();
+  t.after(() => void (known.failed = false));
+  const no = () => {};
+  for (const answer of [
+    async (): Promise<[number, any]> => [500, null],
+    () => Promise.reject(new Error('down')),
+  ]) {
+    // prettier-ignore
+    [known.story, known.failed] = [undefined, false];
+    let drawn = 0;
+    story(answer, () => void drawn++, no);
+    await settle();
+    assert.ok(p.said().includes('The world could not be read.'), p.said().join('|'));
+    assert.deepEqual([p.said().includes('Loading…'), drawn], [false, 1]);
+  }
+});
+
+// Breaks: a fact found by a later word of what it means opening the page of all facts; or, found by its name, listed again;
+// or, of two facts that mean the same, the first opened for either.
+test('the words of a fact lead to it', async () => {
+  const ref = R('fact', 'met_nell');
+  const meaning = 'Nell knows the player; she asks no more.';
+  const told = { ...world(), facts: [{ ref, meaning }] };
+  const at = (q: string) => ({ [`/find?q=${q}`]: () => [200, hits(['facts.json:9', `"meaning": "${meaning}"`])] }) as Record<string, Route>; // prettier-ignore
+  const p = await panel(told, { ...at('asks'), ...at('knows') });
+  await p.type('asks', 200);
+  await p.press('“…the player; she asks no more.”Fact');
+  assert.deepEqual(p.opens, [`facts:${ref}`]);
+  await p.type('knows', 200);
+  assert.deepEqual(p.labels().slice(1), ['Nell knows the playerFact']);
+  known.story = { ...told, facts: [...told.facts, { ref: R('fact', 'knows_too'), meaning }] };
+  await p.type('asks', 200);
+  await p.press('“…the player; she asks no more.”Facts');
+  assert.equal(p.opens.at(-1), 'def:facts.json');
+  await p.type('');
 });
 
 // Breaks (review of slice 10): the words found kept as they were when typed, after a write changed them; or the row the

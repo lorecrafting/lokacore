@@ -1,7 +1,7 @@
 # loka-hcnlh.184.10: the Project panel as one list and one search, independent review
 
 - PR #944, branch `builder/index-10`, reviewed at `bac044500634c674e92aedff506fc772b5b9af5a`.
-- Governing: [build-open-page.md](../design/build-open-page.md) (Project; A large world), [builder-words.md](../design/builder-words.md), [book-ui.md](../system/book-ui.md) (author mode, Project bullets).
+- Governing: the open page design (since retired) (Project; A large world), [builder-words.md](../design/builder-words.md), [book-ui.md](../system/book-ui.md) (author mode, Project bullets).
 - CI at the head: `lint` and `ci-green` red (B1); every other check green.
 - First verdict: **CHANGES REQUIRED** (two blockers, two should-fix).
 

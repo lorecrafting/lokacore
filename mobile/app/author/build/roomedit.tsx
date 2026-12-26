@@ -12,7 +12,7 @@ import {
   type Io,
 } from '../../../../kernel/ts/play/mapedit.ts';
 import { drop } from '../../../../kernel/ts/play/drop.ts';
-import { size, space, type } from '../../book/tokens.ts';
+import { space } from '../../book/tokens.ts';
 import { ink, inRow } from './build.ts';
 import { journaled } from './page.ts';
 import type { Hooks } from './field.tsx';
@@ -20,7 +20,7 @@ import { nameFirst } from './formwrite.ts';
 import { hold, question } from './hold.ts';
 import { referredBy } from './find.tsx';
 import { strip } from './source.ts';
-import { fileName, refOf, stem } from './refs.ts';
+import { refOf, stem } from './refs.ts';
 import { shutOne } from './one.ts';
 import { known } from './known.ts';
 import { act, Foot, greyed, pressing, main, rare } from './sheet.tsx';
@@ -36,12 +36,11 @@ const WORDS = {
   noFile: (key: string) => `${key}: no source file`,
   down: 'The author server has stopped. Start it, then try again.', // the proxy's 502
 };
-const called = (file: string) => fileName(file, known.files, known.story, known.rooms);
 // what a delete takes with it: each thing's kind too, as a room and a person may share a name
 const kinded = (file: string) => {
   const ref = refOf(file, known.files);
   return ref
-    ? `${called(file)} · ${ref.slice(ref.indexOf(':') + 1, ref.lastIndexOf('/'))}`
+    ? `${known.titled(file)} · ${ref.slice(ref.indexOf(':') + 1, ref.lastIndexOf('/'))}`
     : stem(file);
 };
 export type Node = { kind: string; ref: string };
@@ -250,7 +249,7 @@ export async function keptOpen(
 export const dropIn = (key: string, file: string | undefined, shut: string) =>
   run(async () => {
     if (!file) return WORDS.noFile(key);
-    const name = called(file); // while it is still there
+    const name = known.titled(file); // while it is still there
     const ask = (files: string[]) =>
       question((answer) => ((asking = { key: shut, files, answer }), after()));
     let yes = true;
@@ -291,7 +290,7 @@ export function foot(key: string, file: string | undefined, shut: string, refs?:
     );
   }
   const press = () => void dropIn(key, file, shut);
-  const name = file ? called(file) : key;
+  const name = file ? known.titled(file) : key;
   // named elsewhere: greyed, still pressable so the server's refusal names the referrers; Delete
   // stands a page margin off them, not an act's gap (audit F14.2)
   return [

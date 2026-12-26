@@ -1,4 +1,4 @@
-// A spawn's own fields (author/build/spawn.tsx, captions.ts, order.ts; slice 15): who and where are picked from what
+// A spawn's own fields (author/build/spawn.tsx, captions.ts, order.ts): who and where are picked from what
 // compiles, and written together. What compiles is kernel/ts/play/spawns.ts's to say (kernel/ts/test/spawns.test.ts).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

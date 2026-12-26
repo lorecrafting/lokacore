@@ -1,4 +1,4 @@
-// The playtest's page (author/build/play.tsx, cheats.tsx; slice 8): its rows as drawn and pressed, the
+// The playtest's page (author/build/play.tsx, cheats.tsx): its rows as drawn and pressed, the
 // cheats and time through the real panel.tsx placeHooks over a controlled game.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

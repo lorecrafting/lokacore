@@ -76,8 +76,8 @@ These are live constraints, not a changelog.
 - **Load order:** 19 files in `mobile/app/author/build` import each other in a cycle. A module constant that spreads an
   import at load can crash; read it at render (`load.test.ts`).
 - **Nothing that arrives late may take room above, or cover, something that can be pressed** (#917, #921).
-- **Browser tests one file at a time:** `tests/build.ts`, `build_world.ts` and `build_phone.ts` in one worktree share
-  `.dev-cartridge`; two at once fail in ways that look real.
+- **Browser tests one file at a time** on this machine, for its CPU. Since loka-mgcff.11 each run of `tests/build*.ts` has
+  a preview file of its own; two runs of `tests/phone.ts` in one worktree still share `.dev-cartridge/phone`.
 - **Sheet stack** (#904): child sheets push, jumps (`Referred to by`, Find, a palette definition pick) swap the top,
   palette commands push, reopening pops back. The ruling is in the delegation record and `docs/system/book-ui.md`.
 - **`#749` (`vduxr.69`):** read `stray_tildes/2` in `lib/loka/content.ex` before touching the placeholder counters.

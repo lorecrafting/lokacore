@@ -1,4 +1,4 @@
-// The sentence's words (docs/design/build-open-page.md#the-sentence): each condition's, event's and step's
+// The sentence's words (docs/system/book-ui.md, The sentence): each condition's, event's and step's
 // pattern, the picker's groups and the closed vocabularies' words; say.ts reads them. A pattern's `{field}` is
 // a word that can be changed, `{field|word}` reads `word` while the field is open, and `[…]` stands only when its
 // fields are written. kernel/ts/test/say.test.ts holds them to the schema.

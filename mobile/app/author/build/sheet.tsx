@@ -64,37 +64,44 @@ export function Sheet({ id, y, scrolled }: Shown) {
   const restore = () =>
     want.current && scroller.current?.scrollTo({ y: want.current, animated: false });
   const [s, arg] = parts(id);
-  const body = s?.body(arg);
+  const drawn = s?.body(arg);
+  const head = all(drawn).find((x) => x?.key === 'inspected');
+  const body = less(drawn, head);
+  // the kind line stays with the title over it, however long the page
   return (
-    <ScrollView
-      ref={scroller}
-      style={[StyleSheet.absoluteFill, { backgroundColor: paper(id) }]}
-      contentContainerStyle={s?.bleeds ? FILL : INSET}
-      onContentSizeChange={restore}
-      onLayout={restore}
-      {...({
-        onWheel: theirs,
-        onTouchStart: theirs,
-        onMouseDown: theirs,
-        onKeyDown: theirs,
-      } as object)}
-      onScroll={(e) => {
-        const now = e.nativeEvent.contentOffset.y;
-        if (want.current && now <= want.current) return; // the restore's own, whole or cut short
-        theirs();
-        scrolled(now);
-      }}
-    >
-      {isPage(id) ? page(body) : body}
-    </ScrollView>
+    <>
+      {head && <View style={[INSET, { backgroundColor: paper(id) }]}>{head}</View>}
+      <ScrollView
+        ref={scroller}
+        style={{ flex: 1, backgroundColor: paper(id) }}
+        contentContainerStyle={s?.bleeds ? FILL : INSET}
+        onContentSizeChange={restore}
+        onLayout={restore}
+        {...({
+          onWheel: theirs,
+          onTouchStart: theirs,
+          onMouseDown: theirs,
+          onKeyDown: theirs,
+        } as object)}
+        onScroll={(e) => {
+          const now = e.nativeEvent.contentOffset.y;
+          if (want.current && now <= want.current) return; // the restore's own, whole or cut short
+          theirs();
+          scrolled(now);
+        }}
+      >
+        {isPage(id) ? page(body) : body}
+      </ScrollView>
+    </>
   );
 }
+const all = (n: ReactNode) => [n].flat(9) as (ReactElement | undefined)[];
+/** `n` without `head`, each other part in its place. */
+const less = (n: ReactNode, head: ReactNode): ReactNode =>
+  Array.isArray(n) ? n.map((x) => less(x, head)) : head && n === head ? null : n;
 const FILL = { flexGrow: 1 }; // mutate-skip: layout
-/** Whether a page's file is still being read: a part of it is undefined yet, and no more than its head stands. */
-function waits(n: ReactNode) {
-  const all = [n].flat(9) as (ReactElement | undefined)[];
-  return all.includes(undefined) && all.every((x) => !x || x.key === 'inspected');
-}
+/** Whether a page's file is still being read: a part of it is undefined yet, and no other stands. */
+const waits = (n: ReactNode) => all(n).includes(undefined) && !all(n).some(Boolean);
 /** A page's body, or under its head that it loads. */
 const page = (body: ReactNode) => (
   <View {...GROWS}>

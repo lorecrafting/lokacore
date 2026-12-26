@@ -1,7 +1,7 @@
 # loka-hcnlh.184.11: an item's own page, independent review
 
 - PR #945, branch `builder/items-11`, first reviewed at `6d3e2f8587a0e5292603bfcc98b7558703a7a920`, re-checked at `ebc95779bf9c84a6fa367cacfbb08e5410a295bc`.
-- Governing: [build-open-page.md](../design/build-open-page.md) (Item; What opens where), [builder-words.md](../design/builder-words.md), [book-ui.md](../system/book-ui.md) (An item's parts).
+- Governing: the open page design (since retired) (Item; What opens where), [builder-words.md](../design/builder-words.md), [book-ui.md](../system/book-ui.md) (An item's parts).
 - CI at both heads: `ci`, `book-e2e` and `graph-diff` green.
 
 ## Must be true

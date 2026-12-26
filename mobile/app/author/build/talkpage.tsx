@@ -10,11 +10,11 @@ import { ink } from './build.ts';
 import { nameOf } from './captions.ts';
 import * as answers from './choices.tsx'; // a cycle: read at render time only
 import { lineWords, spot } from './conversation.tsx'; // a cycle: read at render time only
-import { deep, formOf, type Form } from './first.tsx';
+import { formOf, type Form } from './first.tsx';
 import { block } from './form.tsx';
-import { opened, toggle, type At, type Obj, type Step } from './formwrite.ts';
+import { opened, toggle, type Obj, type Step } from './formwrite.ts';
 import { caps } from './generic.tsx'; // a cycle: read at render time only
-import { inWords, told } from './itempage.tsx'; // a cycle: read at render time only
+import { inWords } from './itempage.tsx'; // a cycle: read at render time only
 import type { Named, Piece } from './itemsaid.ts';
 import { known } from './known.ts';
 import { leading } from './leads.ts';

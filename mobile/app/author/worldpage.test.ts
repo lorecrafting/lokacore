@@ -96,7 +96,7 @@ async function page(kind: string, doc: object, file = `${kind}/p${n++}.json`) {
 }
 function drawn(file: string, body: () => unknown) {
   const all = () => nodes(body());
-  const buttons = () => all().filter((x) => x.props?.accessibilityRole === 'button');
+  const buttons = () => all().filter((x) => /button|link/.test(x.props?.accessibilityRole));
   const named = (x: any) => x.props.accessibilityLabel ?? words(x);
   const says = () => all().filter((x) => x.type === 'Text').map(words).join(' | '); // prettier-ignore
   return {
@@ -137,7 +137,7 @@ async function reached(p: Page) {
   return seen;
 }
 
-/** docs/design/build-open-page.md's Coverage rows for these kinds. `abstract` and `extends` are in the Add. */
+/** Every field of these kinds, by hand. `abstract` and `extends` are in the Add. */
 const COVERED: Record<Kind, string> = {
   bleeds: 'duration hp_loss narration tick_every',
   liquids: 'name applies cures drink_amount resource amount grams_per_unit unit_label',
@@ -293,6 +293,15 @@ test('each opens from Project', async () => {
   await page('bleeds', WHOLE.bleeds);
   const pages = things().flatMap((t) => (HOMES[t.ref] ? [[t.ref, t.page]] : []));
   assert.deepEqual(new Map(pages as never), new Map(Object.entries(HOMES).map(([r, f]) => [r, `def:${f}`]))); // prettier-ignore
+});
+
+// Breaks (loka-mgcff.11): a spawn or a bleed headed by its key, where Project and the pages that name it say words.
+test('each is headed by the name Project gives it', async () => {
+  await page('populations', WHOLE.populations);
+  const own = things().filter((t) => HOMES[t.ref]);
+  const heads = own.map((t) => sheets.def!.title(HOMES[t.ref]!));
+  assert.deepEqual(heads, ['my bleed', 'my liquid', 'my population', 'my structure', 'the cart home']); // prettier-ignore
+  assert.deepEqual(own.map((t) => t.name), heads); // prettier-ignore
 });
 
 // Breaks: a name on one page that is no way to the page of what it names.

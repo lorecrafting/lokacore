@@ -1,7 +1,7 @@
 # loka-hcnlh.184.16: Day forecast, independent review
 
 - PR #942, branch `builder/day-16`, first reviewed at `7565b4e9b3081aa88aee43cdaa6bd3e91162bc9e`, re-checked at `de05ac36006eafce9e621887fba8e7ad872ae5e7`.
-- Governing: [build-open-page.md](../design/build-open-page.md) (Day forecast), [book-ui.md](../system/book-ui.md) (Day forecast), [builder-words.md](../design/builder-words.md) (ruling 9), `mobile/authority/local-story/elapsed.ts`.
+- Governing: the open page design (since retired) (Day forecast), [book-ui.md](../system/book-ui.md) (Day forecast), [builder-words.md](../design/builder-words.md) (ruling 9), `mobile/authority/local-story/elapsed.ts`.
 - CI at the first head: `ci`, `book-e2e` and `graph-diff` green.
 
 ## Must be true
@@ -21,7 +21,7 @@ At the first head 2, 3 and 5 hold as far as checked below. 1 holds but for the o
   - With Tam's short name `~`, the open forecast in `warden_gate` reads `10:00 ~: leaves for mill` and `15:00 ~: comes in`.
   - `cut` tests only the whole line, so a told line around such a name passes it: the ambient emote sampler with unwritten names forecasts `~ hums.` (read from the kernel's output and `cut`, not drawn).
   - No test covers this: `cut` without its `unwritten` branch leaves `mobile/app/author/day.test.ts` green. Say the key or `unwritten` for the name, and add a test row.
-- **N1 (nit)** `docs/design/build-open-page.md`, Day forecast: still says the forecast tells "which rules the hour can start" and "Tap a line: its home". No rule is listed, and only a person's or item's line opens a page.
+- **N1 (nit)** the open page design (since retired), Day forecast: still says the forecast tells "which rules the hour can start" and "Tap a line: its home". No rule is listed, and only a person's or item's line opens a page.
 - **N2 (nit)** `docs/system/book-ui.md`, Day forecast: "says when a door, a sound or the season changes". A sound that starts is told; one that ends is not.
 - **N3 (nit)** `kernel/ts/play/day.ts:43-44`: "one step said the same in every room of every sample world" holds for the fresh worlds measured, not for later ones. In `elements_sampler`, played on, two told lines of the same hour ("You are no longer stunned.", "You are no longer shocked.") come in the other order than the host gives them. Same lines, same hour.
 

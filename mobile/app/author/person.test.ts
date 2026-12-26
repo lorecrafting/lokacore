@@ -1,4 +1,4 @@
-// A person's own page (author/build/person.tsx, captions.ts, schedule.tsx, combat.tsx; slice 14): their fields in plain
+// A person's own page (author/build/person.tsx, captions.ts, schedule.tsx, combat.tsx): their fields in plain
 // words in the part that holds them, the Adds they lack, and what stands with a shop, a service and a spawn.
 import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';
@@ -446,6 +446,17 @@ test('a sentence at rest is plain words, which wrap', () => {
   assert.equal(words(quiet.sentence(said, false)), 'Called “a long name”.');
   assert.equal(words(quiet.sentence(said, true)), 'Called “a long name”.');
   assert.ok(parts(false) === 1 && parts(true) > 1);
+});
+
+// Breaks (loka-mgcff.11): a name that leads drawn as a button, which the web lays out as a box: one that wraps
+// leaves the full stop after it at the far edge.
+test('a name that leads is a link within its line', () => {
+  const role = (v: object, editing: boolean) =>
+    nodes(quiet.sentence([{ text: 'fog', key: 'n', open: false, press() {}, ...v }], editing))
+      .map((n) => n.props?.accessibilityRole)
+      .filter(Boolean);
+  assert.deepEqual(role({ leads: true }, false), ['link']);
+  assert.deepEqual(role({}, true), ['button'], 'a value being changed opens in place');
 });
 
 // Breaks (loka-mgcff.5): a press on a word of the condition in a value's box shutting the box, so it cannot be changed there.

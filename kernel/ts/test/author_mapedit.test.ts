@@ -14,7 +14,7 @@ import { added } from '../play/card.ts';
 import { paired } from '../play/action.ts';
 import { serve } from '../play/live.ts';
 import { cellAt, toward, type MapRoom } from '../play/map.ts';
-import { create, editor, freeKey, type Editor, type Io } from '../play/mapedit.ts';
+import { create, editor, freeKey, type Io } from '../play/mapedit.ts';
 
 const REPO = join(import.meta.dirname, '../../..');
 const dir = realpathSync(mkdtempSync(join(tmpdir(), 'loka-mapedit-')));
@@ -36,7 +36,7 @@ const room = (key: string, file = `rooms/${key}.json`, area: string | null = nul
 const [start, b, cellar] = [room('start'), room('b'), room('cellar')];
 let c = room('c');
 const rooms = () => [start, b, c, cellar];
-let ed: Editor;
+let ed: ReturnType<typeof editor>;
 let close = () => {};
 let ask: (path: string) => Promise<{ ok: boolean; told: any }>;
 let snapshot: Record<string, string>;

@@ -1,4 +1,4 @@
-// The captions of the world's settings, cartridge.json's fields, in plain words (docs/design/builder-words.md; slice 19), by the
+// The captions of the world's settings, cartridge.json's fields, in plain words (docs/design/builder-words.md), by the
 // names on the way to each.
 export const SETTINGS: Record<string, string> = {
   id: 'Key of this world',
@@ -34,12 +34,12 @@ export const SETTINGS: Record<string, string> = {
   supported_profiles: 'Ways to play it',
   time_policy: 'How time passes',
   'time_policy.profile': 'Clock',
-  'time_policy.rate': 'Game seconds in a real second',
+  'time_policy.rate': 'Clock units in a real second',
   'time_policy.away_cap_hours': 'Most game hours caught up after time away',
   'time_policy.recap_after_minutes': 'Real minutes away before a recap',
   calendar: 'Calendar',
   'calendar.start': 'A new game starts at (game seconds)',
-  'calendar.units_per_hour': 'Game seconds in an hour',
+  'calendar.units_per_hour': 'Clock units in an hour',
   'calendar.hours_per_day': 'Hours in a day',
   'calendar.subdivisions_per_hour': 'Parts an hour is shown in',
   'calendar.solar': 'Parts of the day',

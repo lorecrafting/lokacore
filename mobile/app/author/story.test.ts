@@ -1,7 +1,7 @@
 // size: allow 535, one mocked /story and outline.json harness serves the tab's rows, edits and sheets
 // The Story page (author/build/story.tsx): each part's beats and how far they are, which press sends
 // which outline.json write, what Trace lists and Go there starts in. The rules of each beat edit are
-// outlineedit's (kernel/ts/test/author_mapedit.test.ts); the list's rows are storylist's.
+// outlineedit's (kernel/ts/test/author_mapedit.test.ts).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { nodes } from '../book/__tests__/combat-book.test.ts'; // the React Native stand-ins

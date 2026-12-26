@@ -156,7 +156,7 @@ test('the rest come before the mechanics; a map keeps its keys in order; a root 
 // Breaks (audit F4.1): a room's page and a person's page opening on a summary or its parts, their name and description
 // only behind Fields; a room with no name or words yet not offered them to write; one extending another
 // drawn with a pencil and no words; or a person extending another
-// shown an empty description it inherits.
+// shown an empty description it inherits; or a name's long words cut at the edge of a one-line box.
 test('the Room and Person sheets show Name and Description first, written as the Fields sheet writes them', async () => {
   for (let i = 0; i < 2; i++) {
     // the first draw reads the sheet's file, the second its fields' file and schema
@@ -197,6 +197,10 @@ test('the Room and Person sheets show Name and Description first, written as the
   );
   const name = nodes(sheets.npc.body('wren')).find(
     (n) => n.props?.accessibilityLabel === 'Name' && n.props.onBlur,
+  );
+  assert.ok(
+    name.props.multiline && name.props.blurOnSubmit,
+    'long words are cut at the box’s edge',
   );
   name.props.onChangeText('Jenny Wren');
   name.props.onBlur();

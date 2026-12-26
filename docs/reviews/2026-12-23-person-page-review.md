@@ -1,7 +1,7 @@
 # loka-hcnlh.184.14: a person's own page, independent review
 
 - PR #939, branch `builder/person-14`, reviewed at `683c89839cffd1bf44c0d955ba6a2edf82dfa1cf`.
-- Governing: [build-open-page.md](../design/build-open-page.md) (Schedule; Combat; Shop and service; What opens where), [builder-words.md](../design/builder-words.md), [book-ui.md](../system/book-ui.md) (person bullets).
+- Governing: the open page design (since retired) (Schedule; Combat; Shop and service; What opens where), [builder-words.md](../design/builder-words.md), [book-ui.md](../system/book-ui.md) (person bullets).
 - CI at the head: `ci`, `book-e2e` and `graph-diff` green.
 
 ## Must be true

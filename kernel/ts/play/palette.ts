@@ -1,4 +1,4 @@
-// The Project panel's search (docs/design/build-open-page.md, Project; slice 10), drawn by mobile/app/author/build/search.tsx:
+// The Project panel's search (docs/system/book-ui.md, Project, Search), drawn by mobile/app/author/build/search.tsx:
 // the commands, the lines /find answers with, and how rows are ranked. Tested from kernel/ts/test/palette.test.ts.
 import { KINDS, makes } from './kinds.ts';
 

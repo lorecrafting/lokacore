@@ -1,7 +1,7 @@
 # loka-hcnlh.184.17: Checks one after another, independent review
 
 - PR #949, branch `builder/checks-17`, reviewed at `034f8b7f5ed83f2f691eb87b05ac8d103938da8d`, its own part only (`e5357093f...HEAD`; #948 below it has its own review).
-- Governing: [build-open-page.md](../design/build-open-page.md) (Checks, row 17), [book-ui.md](../system/book-ui.md) (Checks), [builder-words.md](../design/builder-words.md).
+- Governing: the open page design (since retired) (Checks, row 17), [book-ui.md](../system/book-ui.md) (Checks), [builder-words.md](../design/builder-words.md).
 - CI at this head: `graph-diff` green, `ci` and `book-e2e` still running at the one look; the session's status line later showed every check green.
 
 ## Must be true

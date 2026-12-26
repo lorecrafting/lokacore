@@ -1,4 +1,4 @@
-// A cutscene's pages while they are being written (author/build/cutpages.tsx, slice 12): an act pressed straight from the
+// A cutscene's pages while they are being written (author/build/cutpages.tsx): an act pressed straight from the
 // box just typed in, a refused draft, a file that changed or could not be read. The author server is a small one that
 // keeps files, answers each write by their bytes' hash, and refuses a stale one.
 // mutate-covers: author/build/cutpages.tsx

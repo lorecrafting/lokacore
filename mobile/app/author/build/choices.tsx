@@ -31,7 +31,7 @@ import { TALK } from './order.ts';
 import { reveals } from './reveal.ts';
 import { known } from './known.ts';
 import { ordered } from './refs.ts';
-import { ed, row, run, tell } from './roomedit.tsx';
+import { ed, row, tell } from './roomedit.tsx';
 import { act, rare } from './sheet.tsx';
 import { field } from './world.tsx';
 

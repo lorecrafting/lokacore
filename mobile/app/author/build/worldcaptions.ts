@@ -1,5 +1,5 @@
 // The captions of the world's settings, its pools and attributes, and of a liquid, a bleed, a transport and a structure, in
-// plain words (docs/design/builder-words.md; slice 19), by the names on the way to each field, and the order each page shows.
+// plain words (docs/design/builder-words.md), by the names on the way to each field, and the order each page shows.
 import { plain } from '../../../../kernel/ts/play/card.ts';
 import type { Obj, Step } from './formwrite.ts';
 import { LIST, SETTINGS, struck } from './settingscaptions.ts';

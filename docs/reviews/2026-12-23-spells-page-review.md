@@ -1,7 +1,7 @@
 # loka-hcnlh.184.13: actions, spells, skills and statuses, independent review
 
 - PR #948, branch `builder/spells-13`, reviewed at `e5357093fb7a6a70e69b5baaef62f3549345aea5`.
-- Governing: [build-open-page.md](../design/build-open-page.md) (Spell, Skill, Status; step 13), [builder-words.md](../design/builder-words.md), [book-ui.md](../system/book-ui.md) (ability bullet), `lib/loka/content/spells.ex`.
+- Governing: the open page design (since retired) (Spell, Skill, Status; step 13), [builder-words.md](../design/builder-words.md), [book-ui.md](../system/book-ui.md) (ability bullet), `lib/loka/content/spells.ex`.
 - CI at that head: `ci`, `book-e2e` and `graph-diff` green.
 
 ## Must be true

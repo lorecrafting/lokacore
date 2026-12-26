@@ -1,4 +1,4 @@
-// What lives where (docs/design/build-open-page.md#where-each-thing-lives; slice 7): on a room's page its rules, actions,
+// What lives where (docs/system/book-ui.md, Where each thing lives): on a room's page its rules, actions,
 // details, spawns and restocks, one line each; on any other thing's, the rules that name it. Homes are the server's
 // (kernel/ts/play/home.ts). A line opens the one place its thing is written.
 import type { ReactNode } from 'react';

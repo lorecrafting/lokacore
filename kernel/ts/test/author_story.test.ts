@@ -1,5 +1,5 @@
-// The Story list and Trace (kernel/ts/play/storylist.ts): expected rows worked by hand from
-// the S2 table (docs/design/editor-map-and-story-rulings.md) on a planted model, not from the code.
+// Trace, Knowledge, Pacing and Consequences (kernel/ts/play/storylist.ts, storyknow.ts,
+// storyconseq.ts): expected rows worked by hand on a planted model, not from the code.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Story } from '../play/storylist.ts';
@@ -72,71 +72,6 @@ const planted = story({
   ],
   unpaid: [{ seed: 'bell', n: 2 }],
   unseeded: [],
-});
-const ids = (s: Story, st: list.ListState) => list.rows(s, st).map((r) => r.id);
-
-// Break: with no outline.json the list is empty, or a room joins the story nodes.
-test('with no outline every story node is under Unplaced, shut till pressed', () => {
-  const bare = story(null);
-  assert.deepEqual(ids(bare, list.LIST), ['unplaced']);
-  const rows = list.rows(bare, list.toggle(list.LIST, 'unplaced'));
-  assert.deepEqual(
-    rows.map((r) => r.label),
-    ['Unplaced (5)', 'q1', 'd1', 'f1', 'f2', 'sp'],
-  );
-  assert.deepEqual(
-    rows.map((r) => r.level),
-    [1, 2, 2, 2, 2, 2],
-  );
-});
-
-// Break: beats start open, a leaf beat claims an arrow, the Seeds part is lost, or a fold is not kept.
-test('the outline lists parts, shut beats, Seeds and a shut Unplaced; a folded part hides its beats', () => {
-  assert.deepEqual(ids(planted, list.LIST), [
-    'part:0',
-    'beat:1',
-    'beat:2',
-    'part:1',
-    'beat:3',
-    'seeds',
-    'seeds/bell',
-    'unplaced',
-  ]);
-  const rows = list.rows(planted, list.LIST);
-  assert.deepEqual(
-    rows.map((r) => [r.label, r.open]),
-    [
-      ['Part 1  Arrival', true],
-      ['Gate', false],
-      ['', undefined],
-      ['Part 2', true],
-      ['Mill', false],
-      ['Seeds', true],
-      ['seed bell · no payoff · beat 2', undefined],
-      ['Unplaced (3)', false],
-    ],
-  );
-  assert.deepEqual(
-    rows.map((r) => r.level),
-    [1, 2, 2, 1, 2, 1, 2, 1],
-  );
-  const folded = list.toggle(list.LIST, 'part:0');
-  assert.deepEqual(folded.fold, ['part:0']);
-  assert.deepEqual(ids(planted, folded).slice(0, 3), ['part:0', 'part:1', 'beat:3']);
-});
-
-// Break: a built beat shows a status word, a missing beat hides what is missing, or a node's
-// refusals, `~` or reach drop out of its name.
-test('a beat names its status and what is missing; a bound node its refusals, ~ and reach', () => {
-  const st = list.toggle(list.LIST, 'beat:1');
-  const by = Object.fromEntries(list.rows(planted, st).map((r) => [r.id, r]));
-  assert.equal(by['beat:1']!.name, 'beat 1, Gate');
-  assert.equal(by['beat:2']!.name, 'beat 2, missing quest/q9');
-  assert.equal(by['beat:2']!.title, 'missing quest/q9');
-  assert.equal(by['beat:3']!.name, 'beat 3, Mill, ~');
-  assert.equal(by[`beat:1/${q1}`]!.name, 'q1, quest, 3 ~');
-  assert.equal(by[`beat:1/${d1}`]!.name, 'd1, dialogue, 2 refusals, unreached');
-  assert.equal(by[`beat:1/${d1}`]!.title, 'unknown_ref /a\nshape /b');
 });
 
 // Break: Trace mixes writers with readers, loses the reader's beat or the clock read's dash, lists
@@ -343,40 +278,4 @@ test('Consequences: a dialogue lists each choice with what it writes; a choice r
       ['never read', 'f2'],
     ],
   );
-});
-
-// R2 (docs/design/story-tooling.md `### R2`): the chip's names and the `uncovered` filter.
-// Break: a node with no coverage and a node whose coverage is unknown both read as uncovered, the
-// filter keeps a covered node, or the beat holding it is not kept.
-test('a node names its checkpoints; the uncovered filter keeps the beats holding uncovered nodes', () => {
-  const at = { [q1]: ['gate', 'mill'], [d1]: ['gate'] };
-  const shut = list.toggle(list.LIST, 'beat:1');
-  const by = Object.fromEntries(list.rows(planted, shut, at).map((r) => [r.id, r]));
-  assert.deepEqual(by[`beat:1/${q1}`]!.covered, ['gate', 'mill']);
-  assert.equal(by[`beat:1/${q1}`]!.name, 'q1, quest, 3 ~, covered by gate, mill');
-  assert.equal(by[`beat:1/${q1}`]!.title, 'covered: gate, mill'); // no refusals, so the names alone
-  assert.equal(by[`beat:1/${d1}`]!.uncovered, undefined);
-  // q1 and d1 are reached, so beat 1 and part 0 go; beat 2 binds no node and goes with them. The
-  // unbound nodes stay, and f2's read-only status does not make it covered.
-  const only = list.rows(planted, { ...list.LIST, only: 'uncovered' }, at);
-  assert.deepEqual(
-    only.map((r) => r.id),
-    ['unplaced', `unplaced/${f1}`, `unplaced/${f2}`, `unplaced/${sp}`],
-  );
-  assert.deepEqual(only[1]!.covered, undefined);
-  assert.equal(only[1]!.uncovered, true);
-});
-
-// Break: before the watcher's first coverage push, every node reads unreached and the list hides
-// behind the filter.
-test('with no coverage pushed yet nothing claims a node is uncovered', () => {
-  const rows = list.rows(planted, { ...list.LIST, only: 'uncovered' });
-  assert.deepEqual(
-    rows.map((r) => r.id),
-    ids(planted, list.LIST), // the whole list, as if the filter were off
-  );
-  const open = list.toggle(list.LIST, 'unplaced'); // Unplaced starts shut, so its nodes are not rows
-  const by = Object.fromEntries(list.rows(planted, open).map((r) => [r.id, r]));
-  assert.equal(by[`unplaced/${f1}`]!.uncovered, undefined);
-  assert.equal(by[`unplaced/${f1}`]!.covered, undefined);
 });

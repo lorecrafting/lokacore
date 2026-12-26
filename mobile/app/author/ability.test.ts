@@ -1,4 +1,4 @@
-// A spell's, a skill's and a status's own page (author/build/ability.tsx, abilitycaptions.ts; slice 13): every field in
+// A spell's, a skill's and a status's own page (author/build/ability.tsx, abilitycaptions.ts): every field in
 // plain words and in order, what teaches, gives or cures it, and the press that gives it to the playtest's player.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

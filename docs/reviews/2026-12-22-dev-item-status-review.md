@@ -1,7 +1,7 @@
 # loka-hcnlh.184.8 part 1: dev cheats hold item and apply status, independent review
 
 - PR #933, branch `kernel/dev-item-status`, reviewed at `d56f02c25b2046010bfb8350306c3c1815846cd0`.
-- Governing: [cartridge.md, Author preview](../system/cartridge.md#author-preview), [mechanics.md dev@1](../system/mechanics.md), [build-open-page.md, Why not](../design/build-open-page.md).
+- Governing: [cartridge.md, Author preview](../system/cartridge.md#author-preview), [mechanics.md dev@1](../system/mechanics.md), the open page design, Why not (since retired).
 - CI at the head: graph-diff, book-e2e and ci success.
 - Verdict: **CHANGES REQUIRED** (one blocker, one should-fix).
 

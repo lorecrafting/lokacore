@@ -84,5 +84,5 @@ export function deep(
   if (as === 'bare') return field(at, path, node, value);
   const name = headed(at, path, shapeOf(node, value, at.defs, [])[0], value).name;
   const head = as && <Text style={LABEL}>{name}</Text>;
-  return block(at, path, node, value, !need, undefined, head);
+  return block({ ...at, alone: path.length }, path, node, value, !need, undefined, head);
 }

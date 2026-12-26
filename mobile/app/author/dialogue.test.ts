@@ -11,7 +11,7 @@ const { story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 const { ed, refused } = await import('./build/roomedit.tsx');
 const { BUSY, focusing, opened } = await import('./build/formwrite.ts');
-const { typing } = await import('./build/fieldstyle.ts');
+const { oneLined } = await import('./build/fieldstyle.ts');
 const store = { getItem: () => null, setItem() {} }; // Build's Undo chip keeps its state there
 Object.assign(globalThis, { localStorage: store });
 await import('./build/Build.tsx'); // the app's registration of the def: and npc: sheets
@@ -443,8 +443,7 @@ test('a new line stands open, but not one refused', async () => {
 // Breaks: the paragraphs of a speech run together (owner, 2026-12-22: breaks are kept), Enter leaving a speech's box, a
 // stray break at its end written, or an answer, a button's words, written with a break in it.
 test('a speech keeps its paragraphs; an answer is one line', async () => {
-  assert.ok(!typing(true, 'items', 'text', 'A letter.').one, 'a longer text keeps them too');
-  assert.ok(!typing(false, 'items', 'description', '').tall, 'what is not words is no box of them');
+  assert.ok(!oneLined('items', 'text', 'A letter.'), 'a longer text keeps them too');
   const words = { label: { prose: 'Hi' }, narration: { prose: 'Hm.' } };
   const s = await sheet({ choices: { a: words } });
   const box = (name: string) =>

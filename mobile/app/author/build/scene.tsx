@@ -12,7 +12,7 @@ import {
   type SceneKind,
 } from '../../../../kernel/ts/play/scene_structure.ts';
 import type { On } from '../../../../kernel/ts/play/scene_trigger.ts';
-import { size, space, type } from '../../book/tokens.ts';
+import { space, type } from '../../book/tokens.ts';
 import { ink, ROW as height } from './build.ts';
 import { block } from './form.tsx';
 import { opened, toggle, type Block } from './formwrite.ts';

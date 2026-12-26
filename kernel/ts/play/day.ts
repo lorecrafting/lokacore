@@ -1,4 +1,4 @@
-// The next day in the player's room if they only wait there (docs/design/build-open-page.md, Day forecast; slice 16):
+// The next day in the player's room if they only wait there (docs/system/book-ui.md, Day forecast):
 // the engine plays it on worlds of its own, an hour at a time, so chance, rules and doors fall as they would, and what the
 // player would see is compared from one hour to the next. The game is not touched: a step returns a new world.
 import { fillSlots } from '../../../mobile/packages/game-view/line_words.ts';

@@ -1,4 +1,4 @@
-// The Project panel's search (docs/design/build-open-page.md, Project; slice 10): one field over every thing by its name
+// The Project panel's search (docs/system/book-ui.md, Project, Search): one field over every thing by its name
 // or key, the story's beats, the words the player reads (GET /find) and Build's commands; kernel palette.ts ranks them.
 import { TextInput, View } from 'react-native';
 import { COMMANDS, lines, rank, type Item, type Line } from '../../../../kernel/ts/play/palette.ts';
@@ -12,7 +12,7 @@ import { note } from './note.tsx';
 import { sheetFor } from './refs.ts';
 import { inRow, row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
-import { fileSaid, thingIn, things, whose } from './things.ts';
+import { fileSaid, kindOf, thingIn, things, whose } from './things.ts';
 
 const WORDS = {
   find: 'Search names, words and commands',
@@ -79,6 +79,14 @@ function around(words: string) {
 /** A line's row: its words, whose they are, and the page they are on: the thing's, else the file of every text. */
 function spoken({ words, key = '', file = 'text.json' }: Line): Item {
   file = file.replace(/\.cut$/, '.json'); // a cutscene's lines stand beside the file that names it
+  const facts = (file === 'facts.json' && known.story?.facts) || [];
+  const [fact, twin] = facts.filter((f) => f.meaning === words);
+  if (fact && !twin)
+    // two that mean the same: the page of all facts, never the wrong one
+    return {
+      ...{ kind: 'words', label: around(words), detail: cap(kindOf(fact.ref)) },
+      ...{ id: `facts:${fact.ref}`, ref: fact.ref },
+    };
   const { thing, words: named } = key
     ? whose(key)
     : { thing: thingIn(file), words: fileSaid(file) };
@@ -115,7 +123,9 @@ export function found(listed: (i: Item) => boolean): Item[] {
   const ranked = rank(sought(), [...names, ...beats, ...COMMANDS.filter(listed)]);
   const words = said.of === sought() ? told(new Set(all.map((t) => t.name.toLowerCase()))) : [];
   const command = (i: Item) => i.kind === 'command';
-  return [...ranked.filter((i) => !command(i)), ...words, ...ranked.filter(command)];
+  // a fact is called by what it means: found by its name, its words are that name again
+  const again = (i: Item) => i.id.startsWith('facts:') && ranked.some((r) => r.ref === i.ref);
+  return [...ranked.filter((i) => !command(i)), ...words.filter((i) => !again(i)), ...ranked.filter(command)]; // prettier-ignore
 }
 const line = (key: string, words: string) => (
   <View key={key} style={row}>

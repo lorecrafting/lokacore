@@ -1,7 +1,6 @@
 // The Project page (loka-mgcff.10; the mock-up, docs/design/build-quiet.html): the search (search.tsx), then, while nothing is
 // searched for, the ways to the Story, the Facts and the World settings, and every kind of thing the world has with its
 // count, opening to their names. At the foot, New for every kind, and what was changed and opened last (recent.tsx).
-import type { ReactNode } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { KINDS, makes, type Kind } from '../../../../kernel/ts/play/kinds.ts';
 import { create, NAMED, nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
@@ -30,6 +29,7 @@ const WORDS = {
   add: '＋ Add something',
   recent: 'Recent changes',
   loading: 'Loading…',
+  failed: 'The world could not be read.',
   lately: 'Recently opened',
   new: (kind: string) => `New ${kind}`,
   typed: (k: Kind) => (k.dir === 'spell' ? 'the word that casts it' : `${k.one} name`),
@@ -130,13 +130,18 @@ function kindRow(k: Kind, its: Thing[]) {
     </View>
   );
 }
-/** The world is still to be read for the first time; one that does not compile never is: the strip says why. */
-export const unread = () => !known.story && !standing({ diagnostics: known.said });
+/** What stands for a world not read yet; '' once it is, and for one that does not compile: the strip says why. */
+export const unread = () =>
+  known.story || standing({ diagnostics: known.said })
+    ? ''
+    : known.failed
+      ? WORDS.failed
+      : WORDS.loading;
 function kinds() {
   if (unread())
     return [
       <View key="loading" style={row}>
-        {note(WORDS.loading)}
+        {note(unread())}
       </View>,
     ];
   const all = things();

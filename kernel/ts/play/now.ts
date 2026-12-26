@@ -1,4 +1,4 @@
-// Would it happen now (docs/design/build-open-page.md#why-not): one node of a compiled condition judged on the
+// Would it happen now (docs/system/book-ui.md, Why not): one node of a compiled condition judged on the
 // playtest's world as admission reads it, and what is so now for a leaf. Pure, so Build asks the game it runs.
 import type { DefinitionRef, EntityId, Policy } from '../src/contracts.gen.ts';
 import { value as attribute } from '../src/mechanics/attribute/shared.ts';

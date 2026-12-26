@@ -212,6 +212,12 @@ export const thingIn = (file: string) =>
 /** What source file `file` is called: its thing's name, else what it holds; never a path or a key. */
 export const fileSaid = (file: string) =>
   thingIn(file)?.name ?? fileName(file, known.files, known.story, known.rooms).replaceAll('_', ' ');
+/** The title of `file`'s page, which its Delete says too: its name, with its key where another has the same; `fileSaid` for one with none. */
+export const titled = (file: string) => {
+  const name = fileName(file, known.files, known.story, known.rooms);
+  return name === stem(file) ? fileSaid(file) : name;
+};
+known.titled = titled;
 /** Whose text key `key` (`npc.nell.idle.0`) is: the thing, and the name of its field. */
 export function whose(key: string) {
   const [kind = '', own = '', ...part] = key.split('.');

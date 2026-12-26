@@ -1,6 +1,6 @@
 # Owner decision: Build's redesign, its open questions and its words (2026-12-22)
 
-Paraphrased from the working session. Design: [the open page](../design/build-open-page.md).
+Paraphrased from the working session. Build as it stands: [Book UI, author mode](../system/book-ui.md#author-mode-dev-only).
 
 - **Direction A, the open page,** is the redesign. Build must edit everything the engine can do.
 - **Plain tool words.** Build is a builder and a tool. Its labels were too bookish; tone them down. Technical words are

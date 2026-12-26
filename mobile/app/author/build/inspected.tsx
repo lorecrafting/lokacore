@@ -41,7 +41,7 @@ export function inspected(
   const dim = { ...inRow, color: ink('dim') };
   // its line keeps its room till the first /story: one coming late pushes a restored scroll on
   if (!s) return head(<Text style={dim}>{'\u00a0'}</Text>);
-  // unwritten counts placeholders, as the Story rows do (storylist.ts), not todo entries
+  // unwritten counts placeholders, not todo entries
   const todo = s.todo?.[ref]?.reduce((n, t) => n + t.placeholders.length, 0) || 0;
   const problems = s.diagnostics?.[ref]?.length || 0;
   const kind = kindOf(ref);

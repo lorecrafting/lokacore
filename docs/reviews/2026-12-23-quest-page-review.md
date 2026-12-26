@@ -1,7 +1,7 @@
 # loka-hcnlh.184.9: a quest's own page, independent review
 
 - PR #938, branch `builder/quest-9`, reviewed at `274e52f94be506ebfb82cc81da05a9716d2dd5d6`.
-- Governing: [build-open-page.md](../design/build-open-page.md) (Quest; What opens where; A large world), [builder-words.md](../design/builder-words.md), [book-ui.md](../system/book-ui.md) (quest and Contents bullets).
+- Governing: the open page design (since retired) (Quest; What opens where; A large world), [builder-words.md](../design/builder-words.md), [book-ui.md](../system/book-ui.md) (quest and Contents bullets).
 - CI at the head: `ci` red (`kernel (3)`, B1); `book-e2e` and `graph-diff` green.
 - First verdict: **CHANGES REQUIRED** (three blockers, one should-fix).
 

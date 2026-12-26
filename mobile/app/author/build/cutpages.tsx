@@ -1,11 +1,11 @@
-// A cutscene's pages on its own sheet (docs/design/build-open-page.md, The editors: Cutscene; slice 12): one under another,
+// A cutscene's pages on its own sheet (docs/system/book-ui.md, A cutscene's own page): one under another,
 // each typed where it stands, with its acts behind its number; and the stage, which turns them as the player will. They are a `.cut` file's, or the `narrate` steps of the cutscene's own file.
 import type { ReactNode } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { branchOf } from '../../../../kernel/ts/play/card.ts';
 import { moved, shapeOf } from '../../../../kernel/ts/play/generic.ts';
 import { blocks, cut, type Op } from '../../../../kernel/ts/play/scene_structure.ts';
-import { space, type } from '../../book/tokens.ts';
+import { space } from '../../book/tokens.ts';
 import { unwritten, withBreaks } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { spoken } from './fieldstyle.ts';

@@ -6,16 +6,7 @@ import { Platform } from 'react-native';
 import type { localSession } from '../../authority/local-story/session';
 import chapter from '../../../protocol/fixtures/toolbox_showcase_hash.json';
 import { behind, listen, overlay, type Message } from './live.ts';
-import {
-  advanced,
-  asRefs,
-  dropRest,
-  recording,
-  replay,
-  steps,
-  type Place,
-  type Step,
-} from './place.ts';
+import { advanced, dropRest, recording, replay, steps, type Place, type Step } from './place.ts';
 import { sendCheat, type Cheat } from './cheat.ts';
 import { factRows, roomKey, shown, type Canon } from './shown.ts';
 import { worded } from '../book/words.ts';

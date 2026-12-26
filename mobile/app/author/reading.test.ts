@@ -1,4 +1,4 @@
-// The playtest page's readers (author/build/reading.tsx, slice 8) and Balance (numbers.tsx): Game state, Last step and
+// The playtest page's readers (author/build/reading.tsx) and Balance (numbers.tsx): Game state, Last step and
 // the reports as drawn and pressed over a controlled game and watcher.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
