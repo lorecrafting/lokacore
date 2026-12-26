@@ -9,7 +9,7 @@ import type { Page } from 'playwright';
 import { LABEL } from '../book/labels.ts';
 import { book, cart, chipped, LONG, quiet, sheet, undo, wrote } from './builder.ts';
 
-const world = join(dirname(cart), 'yard'); // New blank world makes it beside the harness's copy
+const world = join(dirname(cart), 'yard'); // New world makes it beside the harness's copy
 const yard = (rel: string) => JSON.parse(readFileSync(join(world, rel), 'utf8'));
 const has = (rel: string) => existsSync(join(world, rel));
 const [SHORT, CASE] = [{ timeout: 5000 }, { timeout: 60_000 }]; // a stuck case names itself. mutate-skip: waits
@@ -73,18 +73,16 @@ async function character() {
   return text;
 }
 
-// Breaks: World · Worlds' New blank world not making a world, or not switching the Book to it.
+// Breaks: Project's New world not making a world, not calling it as typed, or not switching the Book to it.
 test('a blank world is made and opened from Build', LONG, async () => {
   p = await book(1280); // mutate-skip: a viewport width
   p.setDefaultTimeout(15_000); // a missed control fails in seconds
   await button('Project').click();
-  await sheet(p).getByRole('link', { name: 'World settings', exact: true }).click();
-  await sheet(p).getByRole('button', { name: 'Everything else', exact: true }).click();
-  await sheet(p).getByRole('button', { name: 'Worlds', exact: true }).click();
-  await p.getByRole('textbox', { name: 'new_world' }).fill('yard');
+  await sheet(p).getByRole('button', { name: '＋ Add something' }).click();
+  await p.getByRole('textbox', { name: 'the new world’s name' }).fill('Yard!');
   await wrote(
-    () => sheet(p).getByRole('button', { name: 'New blank world' }).click(),
-    () => has('rooms/start.json'),
+    () => sheet(p).getByRole('button', { name: 'New world' }).click(),
+    () => has('rooms/start.json') && yard('cartridge.json').title === 'Yard!',
     'the world',
   );
   await button('Unwritten name, edit').waitFor({ timeout: 60_000 }); // its one room, Build still on

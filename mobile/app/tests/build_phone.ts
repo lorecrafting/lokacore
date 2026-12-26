@@ -1,4 +1,4 @@
-// size: allow 435, its cases share one served world
+// size: allow 449, its cases share one served world
 // npm run test:build, second file (tests/build.ts is at its size limit): the layout cases, the phone's
 // the pre-walk found (loka-hcnlh.103) and the wide one's (audit F13, F14), in stable Chrome on the
 // same showcase copy. The last case writes a name and takes it back.
@@ -108,11 +108,25 @@ test('a reload brings the sheet back where it was scrolled', LONG, async () => {
   await p.waitForFunction(top);
   await p.evaluate(`(${top})().scrollTop = 150`);
   await p.waitForFunction(() => localStorage.getItem('loka-build')?.includes(':150'));
-  await p.route(/__author\/story/, (r) => setTimeout(() => void r.continue(), 2000));
+  await p.route(/__author\/story/, (r) => setTimeout(() => void r.continue(), 1200));
+  await p.route(/__author\/source/, (r) => setTimeout(() => void r.continue(), 600));
+  // Break (loka-pi0di): the browser's own keeping of a line in view, as rows load over it, taken for the author's scroll:
+  // seen each time only where the page hears late that it grew
+  await p.addInitScript(() => {
+    const late =
+      (f: ResizeObserverCallback): ResizeObserverCallback =>
+      (e, o) =>
+        void setTimeout(() => f(e, o), 60);
+    const Real = ResizeObserver;
+    globalThis.ResizeObserver = class extends Real { constructor(f: ResizeObserverCallback) { super(late(f)); } }; // prettier-ignore
+  });
+  const tall = await p.evaluate(`(${top})().scrollHeight`);
   await p.reload();
   await sheet(p).getByRole('textbox').first().waitFor();
+  await p.waitForFunction(`(${top})()?.scrollHeight >= ${tall} - 10`); // whole again: it stood right on the way there
+  await p.waitForTimeout(300); // the late word of it. mutate-skip: timing
   await p
-    .waitForFunction(`(${top})()?.scrollTop === 150`, undefined, { timeout: 15_000 })
+    .waitForFunction(`(${top})()?.scrollTop === 150`, undefined, { timeout: 5000 })
     .catch(async () => {
       const at = `(${top})() ?? {}`;
       const now = `(({ scrollTop, scrollHeight, clientHeight, innerText }) => [scrollTop, scrollHeight, clientHeight, innerText])(${at})`;
