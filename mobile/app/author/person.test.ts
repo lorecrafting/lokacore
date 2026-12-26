@@ -51,6 +51,7 @@ const caps = { schedule: 1, combat: 1, policy: 1, commerce: 1, fact: 1 };
 let source: Record<string, unknown>;
 let compiled: Record<string, unknown>;
 let cart: any;
+let canon: object;
 let bundle: unknown; // an area's one file
 let writes: { path: unknown[]; value?: unknown }[][] = [];
 let opens: string[] = [];
@@ -88,7 +89,7 @@ beforeEach(() => {
     price,
     currency: ref('resource', 'pennies'),
   });
-  const canon = {
+  canon = {
     npcs: { [HOB]: compiled },
     services: { [at('service', 'mend')]: service('Mending', 3) },
     populations: { [at('population', 'hobs')]: { home: ref('room', 'loft') } },
@@ -203,6 +204,28 @@ test('Add gives the parts they lack, and opens each', async () => {
   source = { ...NAMED, extends: 'folk' };
   await page();
   assert.deepEqual(adds(), []);
+});
+
+// Breaks: a fight or a schedule written for someone who leads a patrol, which the compiler refuses (patrol.ex:81-90), or
+// silence about why not; either lost for someone who leads none.
+test('someone who leads a patrol is given no fight and no schedule', async () => {
+  const led = (npc: string) =>
+    (canon = {
+      ...canon,
+      quests: { [at('quest', 'round')]: { patrol: { npc: ref('npc', npc) } } },
+    });
+  led('hob');
+  await page();
+  const dims = nodes(drawn()).filter((n) => n.props?.accessibilityState?.disabled);
+  assert.deepEqual(dims.map(words), [
+    'Schedulenot for someone who leads a patrol',
+    'Combatnot for someone who leads a patrol',
+  ]);
+  assert.ok(labels().includes('Attitude'));
+  led('ann');
+  await page();
+  await press('Combat');
+  assert.equal(writes.length, 1);
 });
 
 // Breaks: a fight's fields folded or by their engine names; its Adds missing; a world with no combat silent about why

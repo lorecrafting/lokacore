@@ -1380,7 +1380,7 @@ Every edit here runs, refuses and answers a pending Delete question as *Edits on
   A condition is said when it is one line, counted when it is one plain list (`2 things are true`, `one of 3 things is true`), else `a longer condition holds`: a group in a group and a `not` over one have no true count.
   One who can never be fought says so (`They have 20 hit points and cannot be attacked.`), as does one with an attack and no hit points. What other files hold (a shop's
   wares, services, the spawn that brings them) is a value whose press opens that part under `Everything else`; a second press shuts it; their conversations open a page of their own. `＋ Add to it` holds `Conversation` and, for each they lack, `Shop`,
-  `Schedule` (one hour, where they start; greyed with no room), `Combat` (hit points) and `Attitude`, each opening its part, none but the shop's for one that extends another; then `Add rule`.
+  `Schedule` (one hour, where they start; greyed with no room), `Combat` (hit points) and `Attitude` (the first two greyed for someone who leads a patrol), each opening its part, none but the shop's for one that extends another; then `Add rule`.
 - **A person's parts** (`person.tsx`, `captions.ts`). Every field of theirs that a part holds is named in plain words, on
   their page, their Fields sheet and in every Add. `Combat: 8 hit points, 1 to 3 damage`: hit points, attack, resistances,
   immunities and drops, an Add for each they lack, and `Simulate fights`; in a world with no combat it says to set that up first.

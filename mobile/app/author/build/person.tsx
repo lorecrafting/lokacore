@@ -13,7 +13,7 @@ import { ink } from './build.ts';
 import { ownCaption } from './captions.ts';
 import { formOf } from './first.tsx';
 import { id, opened, type At, type Obj } from './formwrite.ts';
-import { given, said } from './given.ts';
+import { given, patrols, refKey, said } from './given.ts';
 import { listed, opening, otherRows, ruleFor } from './homes.tsx';
 import { known } from './known.ts';
 import { turned } from './choices.tsx';
@@ -33,6 +33,7 @@ const WORDS = {
   dialogue: 'Conversation',
   shop: 'Shop',
   fight: 'Fights',
+  leads: 'not for someone who leads a patrol',
   spawned: 'They come by a spawn, so they have no schedule.',
   spawns: (room: string) => `Spawns in ${room}`,
   service: (name: string, price: number, coin: string) =>
@@ -54,6 +55,10 @@ const STARTS: [part: string, field: string][] = [
 const hoursADay = () =>
   (given?.canon() as unknown as { calendar?: { hours_per_day?: number } } | undefined)?.calendar
     ?.hours_per_day;
+/** Whether `field` is one the person of `file` may not have, as they lead a patrol (patrol.ex:81-90). */
+const leads = (file: string, field: string) =>
+  ['hp', 'attack', 'daily_schedule'].includes(field) &&
+  patrols().some(([, q]) => fileAt('npc', refKey(q.patrol!.npc) ?? '') === file);
 /** `field`'s Add in `file`, `opens` run as it is pressed; none for one the file has, or whose parent may have it. */
 export function add(
   file: string,
@@ -72,7 +77,8 @@ export function add(
   const at = start ? { ...f.at, seed: () => start.hour } : f.at;
   const s = { as: 'object', props: f.props, required: f.need } as const;
   const made = addOne(at, s, field, label, opens);
-  return start && !start.hour && made.length ? [greyed(label, NO_HOUR, `add ${field}`)] : made;
+  const no = leads(file, field) ? WORDS.leads : start && !start.hour ? NO_HOUR : undefined;
+  return no && made.length ? [greyed(label, no, `add ${field}`)] : made;
 }
 /** The Adds for the parts the person lacks; `opens` opens the one added. */
 const partAdds = (file: string, opens: Opens) =>
