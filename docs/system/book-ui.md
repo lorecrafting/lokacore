@@ -1281,7 +1281,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   are greyed with the reason (`one-way: no way back`) where there is no way back. With a door on it, `A door`
   (its barrier's sheet) and `Remove` only. An empty side offers `New room` (keyed `room_N`, in this room's area, linked both ways, every word unwritten; not toward a cell another room holds on the map), the room the map has on that cell, and a field that finds a room
   by its title or key, five at most, each joined both ways by a press; one whose own side back is taken is
-  greyed, with where that side leads. A refusal shows there as in the sheet. A room the last `/story` does not know keeps the
+  greyed, with where that side leads. While a name no room has stands in the field, `New room “<name>”` is offered in place of `New room`: it makes the room called that, keyed by the name
+  or `<key>_2` where that stands, as one Undo, and opens its page. A refusal shows there as in the sheet. A room the last `/story` does not know keeps the
   plain footer.
 - **A room's own page** (`room.tsx`, `about.tsx`). Titled by the
   room's title, or its key while that is unwritten (wherever Build names a room; ruling 9), never `~`. From the top: the
@@ -1638,7 +1639,8 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   `Carrying`, `Fights` and `Death`, each a heading with one pencil over sentences of its values (`The player can carry 40 kg.`);
   `Their attributes change how much.` stands where the attributes change that number and only there (carrying, the chance to hit, the damage).
   `Fights` or `Death`, added here, sets up all the engine asks for it, as `Turn on` beside `Fights` on a person's page does: the settings, their lines unwritten, two corpses and the pools. What the world has of them is kept.
-  `Fights` and `New spawn` also start the clock (`real_elapsed`, 50 game seconds a second) where the world has none, for no round is due while no time passes. Not where an action has a `duration` or is a wait: the compiler refuses the two together.
+  `Fights` and `New spawn` also start the clock (`real_elapsed`, 50 game seconds a second) where the world has none, for no round is due while no time passes. Not where an action has a `duration` or is a wait: the compiler refuses the two together, so in Build `How time passes` is dim beside such an action, `Takes` is dim beside a clock, and a built-in action takes no `wait` there.
+  A clock takes the player's `Wait` away ([mechanics](mechanics.md)): where the world has one, `Fights`, its `Turn on` and `New spawn` say `Time then passes by itself, and the player can no longer wait.` before the press.
   A value the file does not write is not said, but the one swing a round the engine then gives, which is no press. The pencil opens the section's fields under it. At the foot `＋ Add to it` lists the fields not written yet, and
   `Everything else` has every field by part, the current part marked: `The game` (its name, where it starts, chapters, what it needs, and any field no other part has),
   `Time and weather`, `Stats` (with links to `Pools` and `Attributes`), `Combat and death`, `Levels`, `Movement`; then the world's other files, its modules, `Balance` and `Worlds`.
@@ -1670,8 +1672,9 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   marked selected, a press on another switching to it; the `*_sampler` worlds are not in it. Then
   a `Samples` fold (an act, expanded while open, its rows unindented as Flow's `Filters…`), drawn only
   when there is a sampler and shut at first unless the current world is one; open, it lists the
-  samplers' switches. Then a name field, `New blank world` and `New copy of <title>` for each
-  listed world, the samplers' last and only while the fold is open.
+  samplers' switches. Then a field for the new world's name, `New world` and `New copy of <title>` for each
+  listed world, the samplers' last and only while the fold is open. The name is the world's title, any words; its folder is made from it
+  (`The Salt Road`: `the_salt_road`, `the_salt_road_2` where that stands). The field and `New world` also end Project's `＋ Add something`, which the search's `New world` opens.
 
 ### The map
 
@@ -1749,7 +1752,7 @@ its rule against actions.
 
 - **Playtest** (`play.tsx`, `cheats.tsx`). While Build is on, the news line
   begins with the play line, `Playtest · 19:00 on day 2` (`Playtest` in a world with no calendar); a press opens the
-  playtest's page, and another shuts it. On a phone it is a touch target tall, so a page there starts that much lower. From the top: the refusal line; `It is 19:00 on day 2, dusk.`; `Advance an hour` and `Until <part>`
+  playtest's page, and another shuts it. On a phone it is a touch target tall, so a page there starts that much lower. While a fight is on, `Next round` stands beside the play line and goes on by the time of one round; in a world with no clock (`time_policy`) `No clock` stands there and opens the page, which says that time does not pass by itself, with the way to World settings, and its acts that move time on are greyed. From the top: the refusal line; `It is 19:00 on day 2, dusk.`; `Time stands still here until you move it on.`; `Advance an hour` and `Until <part>`
   for each part of the day the calendar names, to its next start; a minutes field (60 by default) and `Advance`; `Undo step`, which plays
   the game again up to the step before the last, greyed with none. Then sections, each shut until pressed and
   drawn only while open; last, the last compile's timing: `<kind> <compile> + <publish> [+ <load>] = <total> ms`, marked over budget by

@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import { added, allowed, blocked, SEEDS } from '../play/card.ts';
 import { contentGraph } from '../play/reach.ts';
-import { lacking, turnOn } from '../play/allowed.ts';
+import { cardMenuWith, lacking, turnOn } from '../play/allowed.ts';
 
 const defs = JSON.parse(
   readFileSync(join(import.meta.dirname, '../../../schemas/source/defs.schema.json'), 'utf8'),
@@ -241,6 +241,15 @@ test('turnOn writes each missing owning capability at its registry version, or n
     turnOn('actions', 'policy', { requires: { capabilities: { policy: 1 } } }),
     undefined,
   ); // none missing
+});
+
+// Break (review of PR #980, S7): an action's Takes offered in a world with a clock, which the compiler refuses
+// (scripted_actions.ex, INVALID_TIME_POLICY): the clock is beside `world` in cartridge.json, not in it.
+test('an action takes no time of its own in a world with a clock', () => {
+  const takes = (cart: object) => cardMenuWith('actions', ['duration'], cart);
+  assert.deepEqual(takes({ world: {} }), { allowed: ['duration'], blocked: [] });
+  const clocked = takes({ time_policy: { profile: 'real_elapsed', rate: 50 } });
+  assert.deepEqual([clocked.allowed, clocked.blocked.length], [[], 1]);
 });
 
 // Break (loka-hcnlh.102 F8): a variant's `when` ({op:'all'}) sent with policy undeclared, refused by the

@@ -20,6 +20,22 @@ export function freeKey(
   return `${base}_${n}`;
 }
 
+/** `words` as a key: their letters a to z and digits, `_` between them; `other` when none is left to begin one. */
+export const keyOf = (words: string, other: string) => {
+  const plain = words
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f'’]/g, '')
+    .toLowerCase(); // no accents: é is e
+  const key = plain.replace(/[^a-z0-9]+/g, '_').replace(/^[_0-9]+/, '').slice(0, 28).replace(/_+$/, ''); // prettier-ignore
+  return key || other;
+};
+/** `key`, or the first of `<key>_2`, `<key>_3`… that `taken` does not hold. */
+export const untaken = (key: string, taken: string[]) => {
+  let n = 1;
+  while (taken.includes(n > 1 ? `${key}_${n}` : key)) n++;
+  return n > 1 ? `${key}_${n}` : key;
+};
+
 const NODE: Record<string, string> = { cutscene: 'scene', areas: 'room', spell: 'action' };
 /** The graph kind a starter compiles to (`rooms` → `room`, `statuses` → `status`, `cutscene` → `scene`). */
 export const nodeOf = (kind: string) => NODE[kind] ?? kind.replace(/(us)es$|s$/, '$1');

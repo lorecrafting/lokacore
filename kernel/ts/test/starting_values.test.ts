@@ -37,6 +37,14 @@ test('a new food gives a status, left for the author to pick', () => {
   assert.deepEqual(start('Item', 'edible'), { ...words, applies: [{}] });
 });
 
+// Breaks: a riddle whose answer is no choice of its conversation (the compiler refuses it), or one with nothing to answer.
+test('a new riddle is answered by the first choice, and there is none without a choice', () => {
+  const riddle = (choices?: Obj) =>
+    added({ choices }, 'riddle', defs, 'source.DialogueDefinition', 0, {}, [], () => 'x')?.riddle;
+  assert.deepEqual(riddle({ yes: {}, no: {} }), { choice_id: 'yes', wrong: { prose: '~' } });
+  assert.equal(riddle({}), undefined);
+});
+
 // Breaks: a new light that burns for less than an hour, or a list of a few words starting with none, or not the first.
 test('a new light burns an hour, and a list that needs one of a few words has the first', () => {
   const { capacity, initial, rate } = start('Item', 'fuel');

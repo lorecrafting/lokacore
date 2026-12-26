@@ -10,6 +10,7 @@ import { buildType, size, space } from '../../book/tokens.ts';
 import { ink, standing } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { opened, toggle } from './formwrite.ts';
+import { waitGoes } from './given.ts';
 import { areaName, heading } from './homes.tsx';
 import { known } from './known.ts';
 import { note } from './note.tsx';
@@ -19,6 +20,7 @@ import { recentRows, saidInRow } from './recent.tsx';
 import { inRow, io, refusal, row, run, tell } from './roomedit.tsx';
 import { searchRows, seek, sought } from './search.tsx';
 import { act, CONTROL, sheets } from './sheet.tsx';
+import { newWorld } from './worlds.tsx';
 import { asName, lately, things, visit, type Thing } from './things.ts';
 
 const WORDS = {
@@ -97,7 +99,7 @@ const maker = (k: Kind) => [
       style={{ ...inRow, width: (k.dir === 'spell' ? 5 : 3) * size.touch, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
     />
   ) : null,
-  act(WORDS.new(k.one), () => void made(k.dir), undefined, `new ${k.dir}`),
+  act(WORDS.new(k.one), () => void made(k.dir), undefined, `new ${k.dir}`, undefined, k.dir === 'populations' ? waitGoes() : undefined), // prettier-ignore
 ];
 /** What may be made where a search finds nothing. */
 const offered = () => (
@@ -235,7 +237,12 @@ function last() {
   return all.length ? <View key="last" style={LAST}>{quiet.sentence([WORDS.lately, ...all], false)}</View> : null; // prettier-ignore
 }
 const offers = (k: Kind) => makes(k) && k.dir !== 'outline' && !(k.dir === 'layout' && laidOut());
-const makers = () => <View key="new" style={row}>{KINDS.filter(offers).flatMap(maker)}</View>; // prettier-ignore
+const makers = () => (
+  <View key="new" style={row}>
+    {KINDS.filter(offers).flatMap(maker)}
+    {newWorld()}
+  </View>
+);
 const browse = () => [
   <View key="ways" style={WAYS}>
     {[
@@ -252,11 +259,7 @@ const browse = () => [
   ...kinds(),
 ];
 // mutate-skip: layout and looks, all of it below
-const WAYS = {
-  ...row,
-  justifyContent: 'center',
-  columnGap: space.lg,
-} as const;
+const WAYS = { ...row, justifyContent: 'center', columnGap: space.lg } as const;
 const SET = { marginHorizontal: space.md, borderTopWidth: 1, borderColor: ink('line') } as const;
 const OUT = { marginHorizontal: -space.md } as const; // a heading's own padding, within the row's
 const LAST = { marginHorizontal: space.md, marginBottom: space.md } as const;

@@ -221,15 +221,22 @@ export const lacking = (value: unknown, caps: object) => {
 export const cardMenuWith = (
   kind: string,
   fields: string[],
-  cart: { requires?: { capabilities?: object }; world?: Record<string, unknown> } | undefined,
+  cart:
+    | {
+        requires?: { capabilities?: object };
+        world?: Record<string, unknown>;
+        time_policy?: unknown;
+      }
+    | undefined,
   doc: unknown = {},
 ): { allowed: string[]; blocked: Blocked[] } => {
   if (!cart) return { allowed: [], blocked: [] };
   const caps = cart.requires?.capabilities ?? {};
   const mine = (doc && typeof doc === 'object' && !Array.isArray(doc) ? doc : {}) as Obj; // a half-typed draft
+  const world = { ...cart.world, time_policy: cart.time_policy }; // the clock stands beside `world`; NEEDS reads both
   return {
-    allowed: allowed(kind, fields, caps, mine, cart.world),
-    blocked: blocked(kind, fields, caps, mine, cart.world),
+    allowed: allowed(kind, fields, caps, mine, world),
+    blocked: blocked(kind, fields, caps, mine, world),
   };
 };
 

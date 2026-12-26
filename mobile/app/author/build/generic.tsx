@@ -1,4 +1,4 @@
-// size: allow 370, the generic sheet: one file read, its form's state and its page
+// size: allow 379, the generic sheet: one file read, its form's state and its page
 // The generic sheet (design §6.4, slice 2.3): any source file's fields, drawn from its kind's schema
 // by form.tsx (`def:<file>`). The file and its `/schema/<dir>` are read from the
 // watcher; the server validates each write.
@@ -61,7 +61,10 @@ export const missed = new Set<string>(); // the files a read failed for; one rea
 /** A root file's doc as last read; one that does not exist has nothing in it, so its fields still pick. */
 export const rootDoc = (f: string) => load(f)?.doc ?? (missed.has(f) ? {} : undefined);
 let of: unknown; // that /story: a new one reads each file again, showing the old until then
-type Cart = Parameters<typeof turnOn>[2] & { calendar?: { hours_per_day?: number } }; // mutate-skip: a type, erased at run time
+type Cart = Parameters<typeof turnOn>[2] & {
+  calendar?: { hours_per_day?: number };
+  time_policy?: unknown;
+}; // mutate-skip: a type, erased at run time
 let cart: { doc: Cart; was: string } | undefined; // cartridge.json as last read: its capabilities gate Add…'s Mechanics
 
 /** `file` and its kind's schema as last read; read again under a new /story, then the Book redraws. */
@@ -189,6 +192,12 @@ export const gate =
     if (shop && Object.keys(shop).length && !(shop.resource && shop.offers)) return WORDS.shop;
     // a room line in words links its own item or person, or it compiles with only a warning (links.ex)
     if (lineWords(o, doc).some((w) => !linksSelf(w, key))) return WORDS.link;
+    if (
+      kind === 'actions' &&
+      cart?.doc.time_policy &&
+      o.some((x) => x.path[0] === 'command' && x.value === 'wait')
+    )
+      return WORDS.waits; // resolve.ex `command`: a clock takes the game's wait
     if (kind !== 'dialogues' && kind !== 'populations') return undefined;
     const after = structuredClone(doc) as Record<string, unknown>;
     try {

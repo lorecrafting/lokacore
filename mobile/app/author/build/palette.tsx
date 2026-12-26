@@ -5,7 +5,7 @@ import { type MapRoom } from '../../../../kernel/ts/play/map.ts';
 import { COMMANDS, type Item } from '../../../../kernel/ts/play/palette.ts';
 import { textField } from '../prose_rules.ts';
 import { type Builder } from './build.ts';
-import { made } from './contents.tsx';
+import { adding, made } from './contents.tsx';
 import { aimAt } from './formwrite.ts';
 import { chosen } from './map.tsx';
 import { held, known } from './known.ts';
@@ -15,6 +15,7 @@ import { parts } from './sheet.tsx';
 import { openFromStrip } from './source.ts';
 import { goTo } from './story.tsx';
 import { visit } from './things.ts';
+import { askWorld } from './worlds.tsx';
 
 type Hooks = {
   state: () => Builder & { undoable: boolean }; // on, the open sheets (the top last), whether the Undo chip shows
@@ -37,6 +38,7 @@ export const RUN: Record<string, () => unknown> = {
   ...Object.fromEntries(
     COMMANDS.filter((c) => c.id.startsWith('new-')).map((c) => [c.id, () => made(c.id.slice(4))]),
   ),
+  'new-world': () => (adding(), askWorld()),
   hold: () => (hooks.hold.toggle(), known.redraw()),
   undo: () => hooks.undo(),
   go: onRoom((r) => goTo(r.key)),

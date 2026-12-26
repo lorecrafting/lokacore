@@ -19,6 +19,7 @@ import {
   type Write,
 } from './formwrite.ts';
 import { ownCaption } from './captions.ts';
+import { waitGoes } from './given.ts';
 import { unmarked } from './lengths.ts';
 import { reveal } from './reveal.ts';
 import { ed, run } from './roomedit.tsx';
@@ -40,6 +41,7 @@ const WANTS: Record<string, string> = {
   'items.identified': 'needs Bonuses while worn',
   'items.intended_level': 'needs Bonuses while worn',
   'items.weapon': 'needs Worn on set to wield',
+  'actions.duration': 'not while time passes by itself, nor on an action that gives a status',
   'liquids.resource': MOVES,
   'liquids.amount': MOVES,
 };
@@ -141,7 +143,8 @@ function rows(at: At, path: Step[], s: Named, shown: (k: string) => boolean, men
 }
 
 /** Beside what cannot be before the game has fights; its press is `begin`. */
-export const NEEDS_FIGHTS = 'needs fights in this game. Turn on';
+export const needsFights = () =>
+  ['needs fights in this game.', waitGoes(), 'Turn on'].filter(Boolean).join(' ');
 /** Sets up the game's fights, or only its death, whole (`loka.new`): their settings, their words, two corpses and the
  * pools they need; what the world has of them is kept. */
 export const begin = (kind: 'fights' | 'death') =>
@@ -157,7 +160,7 @@ export function addOne(
   first?: () => void,
   path: Step[] = [],
 ) {
-  if (at.mech?.blocked.some((b) => b.field === k && !b.on)) return [];
+  if (at.mech?.blocked.some((b) => b.field === k && !b.on && k !== 'duration')) return []; // that one says why (WANTS)
   const only = { ...s, props: { [k]: s.props[k]! }, label, first };
   return rows(at, path, only, () => false, id(at, ['+', ...path, k])).flat();
 }

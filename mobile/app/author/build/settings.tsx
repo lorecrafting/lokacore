@@ -10,11 +10,12 @@ import { foes } from './fits.ts';
 import { field } from './form.tsx'; // a cycle: read at render time only
 import { aim, id, opened, toggle, unaim, type At, type Obj, type Ops } from './formwrite.ts';
 import { load } from './generic.tsx'; // a cycle: read at render time only
+import { timed, waitGoes } from './given.ts';
 import { heading } from './homes.tsx';
 import { addsKey, restKey } from './itempage.tsx';
 import { known } from './known.ts';
 import { aimed, naming as calling, pathsOf, saying, valued, type Made } from './madepage.tsx';
-import { addOne, begin, NEEDS_FIGHTS } from './mechanic.tsx';
+import { addOne, begin, needsFights } from './mechanic.tsx';
 import { foot } from './quiet.tsx';
 import { reveals } from './reveal.ts';
 import { row } from './roomedit.tsx';
@@ -85,6 +86,7 @@ const waits = (k: string, doc: Obj): string | undefined => {
   if (!world.death) return 'combat';
   return !world.carry ? 'world.carry' : !doc.time_policy ? 'time_policy' : undefined;
 };
+const NO_CLOCK = 'not while an action takes time, or runs the game’s own wait';
 /** The Add of each field of the object at `path` that has nothing written; its part stands open once it is there. */
 function adding(at: At, path: string[], s: Fields, doc: Obj) {
   const value = path.length ? ((doc.world ?? {}) as Obj) : doc;
@@ -100,12 +102,13 @@ function adding(at: At, path: string[], s: Fields, doc: Obj) {
       const [name, whole] = [SETTINGS[[...path, k].join('.')] ?? k, WHOLE[k]];
       const wait = path.length ? waits(k, doc) : undefined;
       if (wait === 'combat')
-        return greyed(name, NEEDS_FIGHTS, `add ${k}`, () => (start('combat')(), begin('fights')));
+        return greyed(name, needsFights(), `add ${k}`, () => (start('combat')(), begin('fights')));
       if (k === 'death_credit' && !foes().length)
         return greyed(name, 'needs a person with Attack first', `add ${k}`);
       if (wait) return greyed(name, `needs ${SETTINGS[wait]} first`, `add ${k}`);
+      if (k === 'time_policy' && timed()) return greyed(name, NO_CLOCK, `add ${k}`);
       if (!whole) return addOne({ ...at, seed: (f) => STARTS[f] ?? at.seed?.(f) }, s, k, name, start(k), path); // prettier-ignore
-      return act(`＋ ${name}`, () => (start(k)(), begin(whole)), undefined, `add ${k}`);
+      return act(`＋ ${name}`, () => (start(k)(), begin(whole)), undefined, `add ${k}`, undefined, whole === 'fights' ? waitGoes() : undefined); // prettier-ignore
     });
 }
 /** The parts of Everything else, `name`'s open. */
