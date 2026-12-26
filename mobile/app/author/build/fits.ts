@@ -61,6 +61,14 @@ function killed(kind: string, keys: string[], row: Obj) {
     return keys.filter((k) => homes(row.npc ? [String(row.npc)] : foes).includes(k));
   return keys.filter((k) => foes.includes(k) && (!row.room || homes([k])[0] === row.room));
 }
+/** The person whose file `file` is. */
+const holder = (file: string) => file.slice(file.lastIndexOf('/') + 1, -'.json'.length);
+/** The items of `keys` that the person of `file` holds: the only ones their death drops (death.ex drop_table). */
+function carried(keys: string[], file: string) {
+  type Items = Record<string, { location?: { npc?: unknown } }>;
+  const { items = {} } = (given?.canon?.() ?? {}) as { items?: Items };
+  return keys.filter((k) => !items[k] || refKey(items[k].location?.npc) === holder(file));
+}
 /** `keys` of `kind` that the field at `path` takes, in the file `doc`. */
 export function fitting(
   path: Step[],
@@ -68,6 +76,7 @@ export function fitting(
   keys: string[],
   facts: FactUsage[] = [],
   doc?: unknown,
+  file = '',
 ) {
   if (killing(path, kind))
     return killed(kind, keys, path.slice(0, -1).reduce<Obj>(inside, doc as Obj));
@@ -81,6 +90,7 @@ export function fitting(
     const { unit } = (doc as { fuel: Obj }).fuel; // one not in the last build: the compiler says
     return keys.filter((k) => !items[k] || (items[k].fuel?.kind === 'supply' && items[k].fuel.unit === unit)); // prettier-ignore
   }
+  if (kind === 'item' && path.includes('drops')) return carried(keys, file);
   const want = kind === 'fact' ? wanted(path) : undefined;
   const op = kind === 'fact' && !want ? opOf(path, doc) : undefined;
   if (op) {
@@ -96,7 +106,12 @@ export function fitting(
   return keys.filter((k) => fits(facts.find((f) => f.key === k)));
 }
 /** The fields a new thing of `kind` is given for the field at `path` to take it. */
-export function fitted(path: Step[], kind: string, doc?: unknown): Record<string, unknown> {
+export function fitted(
+  path: Step[],
+  kind: string,
+  doc?: unknown,
+  file = '',
+): Record<string, unknown> {
   const op = kind === 'fact' ? opOf(path, doc) : undefined;
   if (op) return fresh(op, path.includes('daily_schedule'));
   const want = kind === 'fact' ? wanted(path) : undefined;
@@ -108,6 +123,8 @@ export function fitted(path: Step[], kind: string, doc?: unknown): Record<string
       }),
       ...(want.each && { per_subject: true }),
     };
+  if (kind === 'item' && path.includes('drops'))
+    return { location: { in: 'npc', npc: holder(file) } };
   if (refills(path)) {
     const { unit, capacity } = (doc as { fuel: Obj }).fuel;
     return { fuel: { kind: 'supply', unit, capacity, initial: capacity } }; // one filling of it

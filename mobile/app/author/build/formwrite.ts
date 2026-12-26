@@ -254,7 +254,7 @@ export const makes = (at: At, path: Step[], kind: Kind, doc?: unknown) =>
         .map((t) => t.key);
       await ed.naming(kind.dir, nodes, keys, async (key, file, change) => {
         const inFile = file.endsWith(`/${key}.json`) ? [] : [kind.dir, key];
-        const shape = Object.entries(fitted(path, kind.node, doc));
+        const shape = Object.entries(fitted(path, kind.node, doc, at.file));
         const its = shape.map(([f, value]) => ({ path: [...inFile, f], value }));
         await change([[file, null, its]]);
         await deliver(at, own(at, ops(path, key)), change);

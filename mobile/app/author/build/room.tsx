@@ -9,6 +9,7 @@ import type { Hooks } from './field.tsx';
 import type { Ghost } from '../../../../kernel/ts/play/ghosts.ts';
 import { sheets } from './sheet.tsx';
 import { find, known, named, type Room } from './known.ts';
+import { bear } from './newborn.ts';
 import { wire, type Node } from './roomedit.tsx';
 import { given } from './given.ts';
 import { roomPage } from './roompage.tsx'; // a cycle: read at render time only
@@ -46,6 +47,7 @@ export function story(
         known.story = (told as Told | null) ?? undefined;
         known.hidden = told?.hidden ?? [];
         known.unlinkable = told?.unlinkable ?? {};
+        bear();
       }
       redraw(); // a refusal or question still shows when the map does not come (a compile error)
     },

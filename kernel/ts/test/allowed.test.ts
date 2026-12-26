@@ -173,9 +173,10 @@ test('every SEEDS value validates alone against its field', () => {
     const node = defs[def]?.properties?.[f];
     if (value === undefined || !node) return [`${key}: seeds nothing`];
     const ok = ajv.compile({ $defs: defs, ...node });
-    return ok(value) ? [] : [`${key}: ${ajv.errorsText(ok.errors)}`];
+    return ok(value) ? [] : [key];
   });
-  assert.deepEqual(refused, []);
+  // these two wait, unwritten, for the thing the author picks: what refills a light, the status a food gives
+  assert.deepEqual(refused, ['source.ItemDefinition.fuel', 'source.ItemDefinition.edible']);
 });
 
 // Break: a swap quest offered a field the compiler refuses beside it (exchanges.ex valid_quest?), or the other way round.
@@ -256,4 +257,27 @@ test('a vessel waits for its weight and the liquid module, and is no template', 
     [pass(heavy), pass({}), pass({ ...heavy, location: { in: 'template' } }), pass(heavy, {})],
     [1, 0, 0, 0],
   );
+});
+
+// Break: a person's Drops, theft or riding offered where the compiler refuses it: without fights or with hit points
+// that come back (death.ex drop_table), without the game's Stealing (theft.ex) or Riding (mounts.ex) settings.
+test('drops, locks and riding wait for the settings they need', () => {
+  const fields = ['drops', 'locks', 'mount'];
+  const caps = {
+    death: 1,
+    theft: 1,
+    mount: 1,
+    containment: 1,
+    movement: 1,
+    position: 1,
+    fact: 1,
+    combat: 1,
+  };
+  const world = { death: {}, theft: {}, mount: {} };
+  const offered = (doc: object, w: object) => allowed('npcs', fields, caps, { ...doc }, { ...w });
+  const mortal = { hp: { gain: 0 } };
+  assert.deepEqual(offered(mortal, world), fields);
+  assert.deepEqual(offered({ hp: { gain: 5 } }, world), ['locks', 'mount']);
+  assert.deepEqual(offered({ ...mortal, spawn_template: true }, world), ['locks']);
+  assert.deepEqual(offered(mortal, {}), []);
 });

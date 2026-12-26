@@ -25,8 +25,16 @@ import { ed, run } from './roomedit.tsx';
 import { act, greyed } from './sheet.tsx';
 
 type Props = Extract<Shape, { as: 'object' }>;
-const why = (b: Mechanics['blocked'][number]) =>
-  b.caps.length ? WORDS.needs(b.caps) + (b.on ? WORDS.turnOn : '') : WORDS.first; // F10.2: the row turns it on
+/** What a field needs that is not another field of the thing. */
+const WANTS: Record<string, string> = {
+  'npcs.drops': 'needs fights in this game, and hit points that do not come back',
+  'npcs.locks': 'needs Stealing in World settings',
+  'npcs.mount': 'needs Riding in World settings',
+};
+const why = (kind: string | undefined, b: Mechanics['blocked'][number]) =>
+  b.caps.length
+    ? WORDS.needs(b.caps) + (b.on ? WORDS.turnOn : '') // F10.2: the row turns it on
+    : (WANTS[`${kind}.${b.field}`] ?? WORDS.first);
 /** Turn a greyed mechanic on: a field that starts with a value brings its module (turns.ts); one with none is
  * revealed empty once the module is on, before the write, as web reloads on it. */
 const turn = (at: At, start: (k: string) => unknown, k: string, on: Write) => () => {
@@ -66,7 +74,7 @@ function rows(at: At, path: Step[], s: Named, shown: (k: string) => boolean, men
   const turned = (b: Mechanics['blocked'][number], k = b.field) =>
     greyed(
       name(k),
-      why(b),
+      why(at.kind, b),
       `mechanic ${k} ${menu}`,
       b.on && shut(() => (s.first?.(), turn(at, start, k, b.on!)())),
       said(k),

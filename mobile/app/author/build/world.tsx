@@ -117,7 +117,7 @@ const ref = (
       kind: got.kind,
       ...ordered(
         got.kind,
-        fitting(p, got.kind, got.keys, known.story?.facts, read(at.file)),
+        fitting(p, got.kind, got.keys, known.story?.facts, read(at.file), at.file),
         got.nodes ?? known.nodes,
         known.story,
         known.rooms,

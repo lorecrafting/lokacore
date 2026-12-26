@@ -1,15 +1,23 @@
 // A blank world as New world makes it, its real pages drawn and pressed against the editor's own write
 // path (kernel/ts/play/write.ts) in a scratch folder: what adds.test.ts and its parts share.
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'; // prettier-ignore
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'; // prettier-ignore
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { after } from 'node:test';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
 const scratch = mkdtempSync(join(tmpdir(), 'loka-blank-'));
 process.on('exit', () => rmSync(scratch, { recursive: true, force: true }));
 // the server runs `mise exec -- mix`; CI has mix on the PATH and no mise
 mkdirSync(join(scratch, 'bin'));
-writeFileSync(join(scratch, 'bin/mise'), '#!/bin/sh\nshift 2\nexec "$@"\n');
+const resident = join(scratch, 'served'); // the resident compiler's pid: this process would wait for it for ever
+writeFileSync(
+  join(scratch, 'bin/mise'),
+  `#!/bin/sh\ncase "$*" in *--serve*) echo $$ > ${resident};; esac\nshift 2\nexec "$@"\n`,
+);
+after(
+  () => existsSync(resident) && process.kill(Number(readFileSync(resident, 'utf8')), 'SIGKILL'),
+);
 chmodSync(join(scratch, 'bin/mise'), 0o755);
 process.env.PATH = `${join(scratch, 'bin')}:${process.env.PATH}`;
 const kept = new Map<string, string>();
@@ -89,6 +97,15 @@ export async function compiles() {
   const run = await compile(art);
   return run.status === 0 ? '' : run.stderr.trim() || 'refused';
 }
+/** Forgets what the page holds: its folds, what is typed and what is waiting. */
+export function fold() {
+  kept.clear();
+  opened.clear();
+  drafts.clear();
+  holding.length = 0;
+  unsaid();
+}
+const built = new WeakMap<Files, string>(); // each world opened, as it compiled
 /** Opens the world `was` afresh, as a reload does: '' or why it does not compile. */
 export async function open(was: Files) {
   rmSync(dir, { recursive: true, force: true });
@@ -96,13 +113,10 @@ export async function open(was: Files) {
     mkdirSync(dirname(`${dir}/${f}`), { recursive: true });
     writeFileSync(`${dir}/${f}`, text);
   }
-  const why = await compiles();
+  const why = built.has(was) ? (writeFileSync(art, built.get(was)!), '') : await compiles();
   if (why) return why;
-  kept.clear();
-  opened.clear();
-  drafts.clear();
-  holding.length = 0;
-  unsaid();
+  built.set(was, readFileSync(art, 'utf8'));
+  fold();
   await reload();
   return '';
 }

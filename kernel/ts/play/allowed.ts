@@ -72,6 +72,11 @@ const OWNERS: Record<string, string> = {
 // Beyond capabilities: an NPC's attack needs world.combat and the NPC's hp (combat.ex npc_profiles).
 const NEEDS: Record<string, (doc: Obj, world: Obj, hidden: string[]) => boolean> = {
   'npcs.attack': (doc, world) => doc.hp !== undefined && world.combat !== undefined,
+  // death.ex drop_table: only a fight's death drops, and only a person who heals nothing back
+  'npcs.drops': (doc, world) =>
+    world.death !== undefined && (doc.hp as Obj | undefined)?.gain === 0 && !doc.spawn_template,
+  'npcs.locks': (_, world) => world.theft !== undefined, // theft.ex unarmed
+  'npcs.mount': (doc, world) => world.mount !== undefined && !doc.spawn_template, // mounts.ex
   'npcs.daily_schedule': (doc) => doc.spawn_template !== true, // calendar.ex template_schedules
   'items.weapon': (doc) => doc.slot === 'wield' && doc.edible === undefined, // skills.ex weapon
   // affects need a slot (derived.ex:77); a bandage is no container, worn or eaten thing (bleed.ex:88-91)

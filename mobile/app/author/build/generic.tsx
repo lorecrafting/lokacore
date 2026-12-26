@@ -76,7 +76,8 @@ export function load(file: string) {
   return g && overlaid(file, g);
 }
 
-function cartridge() {
+function cartridge(): void {
+  load('text.json'); // `turns` writes there unseen, and an Undo may have taken the file away
   io.source('cartridge.json')
     .then((s) => ((cart = { doc: JSON.parse(s.bytes), was: s.sha256 }), known.redraw()))
     .catch(() => ((cart = undefined), known.redraw())); // gone or half-written: no menu until the next /story reads it

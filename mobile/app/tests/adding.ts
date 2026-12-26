@@ -1,0 +1,195 @@
+// Presses every Add, every New and every Turn on of a page of a blank world, one at a time, answers what each asks
+// with the first thing it offers, and compiles what was written: what the adds_*.test.ts files share.
+import { basename } from 'node:path';
+import {
+  blank, buttons, compiles, draw, files, fold, holding, label, open, page, press, refused, reload, settle, take,
+} from './blankworld.ts'; // prettier-ignore
+
+type Files = Map<string, string>;
+/** A page to press on: `via` is the presses that led to it. */
+type State = { files: Files; at: string; via: string[] };
+type Option = { name: string; path: string[] };
+export type Tried = {
+  tried: string[];
+  refused: string[]; // with the compiler's or the page's words
+  nothing: string[]; // pressed and answered, and still nothing written
+};
+const FOLD = /^(＋ Add to it|＋ Add something|Everything else|More…|Add…|Exits|Edit .*)$/;
+const ADD = /^(＋|Add |New |No exit north|\W*Turn on)/;
+const NOT = /^(Cancel|Close|Back|Not now|Done|Delete|Remove|Move|Open|Copy)/;
+/** What a field that asks is given, by the words beside it; else the first number that is not nothing. */
+const TYPED: [RegExp, string][] = [
+  [/^From/, '0'],
+  [/key|name|word|phrase|sound|answer/i, 'zed'],
+];
+const typed = (field: string) => TYPED.find(([is]) => is.test(field))?.[1] ?? '1';
+const pressed = async (at?: string) => buttons(await draw(at));
+const isField = (n: any) => !!n?.props?.onChangeText;
+
+/** Opens the folds `path` names, and `want` in the last; a fold still open is not shut. */
+async function unfold(at: string, path: string[], want?: string) {
+  for (const [i, name] of path.entries()) {
+    const all = await pressed(at);
+    const next = path[i + 1] ?? want;
+    if (next && all.some((n) => label(n) === next)) continue;
+    const button = all.find((n) => label(n) === name);
+    if (!button) return false;
+    await press(button);
+  }
+  return true;
+}
+/** Every option of page `at`, in whichever fold it stands. */
+async function options(s: State): Promise<Option[]> {
+  const found: Option[] = [];
+  const done = new Set<string>();
+  const folds: string[][] = [[]];
+  await open(s.files);
+  while (folds.length) {
+    const path = folds.shift()!;
+    const last = path.at(-1);
+    if (last && done.has(last)) continue;
+    fold();
+    page.at = s.at;
+    if (!(await unfold(s.at, path.slice(0, -1)))) continue;
+    const before = new Set((last ? await pressed(s.at) : []).map(label));
+    if (last) {
+      done.add(last);
+      if (!(await unfold(s.at, [last])) || page.at !== s.at) continue;
+    }
+    for (const n of await pressed(s.at)) {
+      const name = label(n);
+      if (before.has(name)) continue;
+      if (FOLD.test(name)) folds.push([...path, name]);
+      else if ((/Add/.test(last ?? '') || ADD.test(name)) && !NOT.test(name))
+        if (!found.some((o) => o.name === name)) found.push({ name, path });
+    }
+  }
+  return found;
+}
+async function type(field: any, words: string) {
+  field.props.onChangeText(words);
+  field.props.onBlur?.({});
+  await settle();
+  await settle();
+  if (wrote() || !/^Key$|say/.test(label(field))) return; // a list's or a map's own field has its Add beside it
+  const all = await draw();
+  const at = all.findIndex((n) => isField(n) && label(n) === label(field));
+  const add = all.slice(at).find((n) => n?.props?.onPress && /^Add/.test(label(n)));
+  if (add) await press(add);
+}
+/** Presses `name`, and the first answer to each thing it then shows, until something is written, refused or held. */
+async function choose(at: string, name: string) {
+  let next = (await pressed(at)).find((n) => label(n) === name);
+  for (let i = 0; next && i < 7; i++) {
+    const all = await draw(at);
+    const before = new Set(buttons(all).map(label));
+    const fields = new Set(all.filter(isField).map(label));
+    await press(next);
+    const first = /^Type (?:the|its) .*first/.test(refused() ?? '');
+    const now = await draw();
+    if (first && i === 0) {
+      now.find((n) => isField(n) && refused()!.includes(label(n)))?.props.onChangeText('zed');
+      await settle();
+      next = (await pressed(at)).find((n) => label(n) === name);
+      continue;
+    }
+    if (page.at !== at || wrote() || refused() || holding.length) return;
+    const fresh = buttons(now).filter((n) => !before.has(label(n)) && !NOT.test(label(n)));
+    next = fresh.find((n) => /^New /.test(label(n))) ?? fresh[0];
+    const field = now.find((n) => isField(n) && !fields.has(label(n)));
+    if (!next && field) return type(field, typed(label(field)));
+  }
+}
+let writes: ReturnType<typeof take> = [];
+const wrote = () => ((writes = [...writes, ...take()]), writes.some(([, status]) => status < 300));
+const sign = (n: any) =>
+  `${n.key ?? ''}|${n.props.onPress ? label(n) : n.props.accessibilityLabel}`;
+/** Gives what an Add that waits still needs: a new thing where one can be made there, else the first offered. */
+async function answer(name: string) {
+  if (!holding.length) return;
+  const held = holding.splice(0);
+  const base = new Set((await draw()).filter((n) => n?.props).map(sign));
+  holding.push(...held);
+  const given = new Set<string>();
+  const isNew = (n: any) => !!n.props.onPress && /^New /.test(label(n));
+  for (let i = 0; i < 14 && holding.length; i++) {
+    const all = await draw();
+    const from = all.findIndex((n) => /It still needs/.test(String(n?.props?.children ?? '')));
+    const open = all.slice(Math.max(from, 0)).filter((n) => {
+      if (!n?.props || given.has(sign(n)) || (base.has(sign(n)) && !isNew(n))) return false;
+      if (isField(n)) return !n.props.defaultValue;
+      const picked = n.props.accessibilityState?.selected;
+      return n.props.onPress && !picked && !NOT.test(label(n));
+    });
+    const next = open.find(isNew) ?? open[0];
+    if (!next) return;
+    given.add(sign(next));
+    if (isField(next)) await type(next, /Gear/.test(name) ? 'head' : typed(label(next)));
+    else await press(next);
+    wrote();
+  }
+}
+const kindOf = (id: string) => {
+  const file = id.slice(id.indexOf(':') + 1);
+  if (!id.startsWith('def:')) return id.split(':')[0]!;
+  return file.includes('/') ? file.split('/').at(-2)! : basename(file, '.json');
+};
+const plain = (s: string) => s.replace(/\d+/g, '#').replace(/“[^”]*”/g, '“”');
+
+/** Tries every option of `starts` whose name `only` takes, and those of each page one leads to while it is under
+ * `depth` presses. An option of the same words on a page of the same kind is tried once. */
+export async function adds(was: Files, starts: string[], depth = 1, only = /./): Promise<Tried> {
+  const out: Tried = { tried: [], refused: [], nothing: [] };
+  const seen = new Set<string>();
+  const states: State[] = starts.map((at) => ({ files: was, at, via: [] }));
+  for (const s of states)
+    for (const o of await options(s)) {
+      const name = `${kindOf(s.at)}: ${o.name}`;
+      if (seen.has(plain(name))) continue;
+      seen.add(plain(name));
+      if (!s.via.length && !only.test(name)) continue;
+      const via = [...s.via, plain(name)];
+      const said = via.join(' > ');
+      await open(s.files);
+      page.at = s.at;
+      await unfold(s.at, o.path, o.name);
+      take();
+      writes = [];
+      await choose(s.at, o.name);
+      await answer(o.name);
+      out.tried.push(said);
+      if (!wrote()) {
+        out.nothing.push(said);
+        if (process.env.SAY)
+          console.log(
+            said,
+            writes.map((w) => w[0] + w[1]).join(),
+            refused(),
+            JSON.stringify(holding.map((h) => h.lacks)),
+          );
+        continue;
+      }
+      const why = (await compiles()) || refused();
+      if (why && process.env.SAY)
+        for (const [f, t] of files())
+          if (s.files.get(f) !== t) console.log(f, t.replace(/\s+/g, ' '));
+      if (why) out.refused.push(`${said}: ${why.split('\n').slice(0, 2).join(' ')}`);
+      else if (via.length < depth) states.push({ files: files(), at: page.at, via });
+    }
+  return out;
+}
+/** A blank world with one of each thing an Add can name in it, each made as a builder makes it. */
+export async function peopled() {
+  await open(await blank());
+  for (const kind of ['person', 'item', 'pool', 'fact', 'room', 'area', 'topic']) {
+    const is = (n: any) => label(n).replace(/^\W+/, '').toLowerCase() === `new ${kind}`;
+    let button = (await pressed('contents')).find(is);
+    if (!button) await unfold('contents', ['＋ Add something']);
+    button ??= (await pressed('contents')).find(is);
+    await press(button);
+    const why = await compiles();
+    if (why) throw new Error(`New ${kind}: ${why}`);
+    await reload();
+  }
+  return files();
+}

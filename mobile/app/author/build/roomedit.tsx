@@ -1,4 +1,4 @@
-// size: allow 326, one gesture runs at a time, so what tells of it shares its state
+// size: allow 328, one gesture runs at a time, so what tells of it shares its state
 // A room page's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
 // free side (born `~`), Move to area and Delete room, by the gestures in kernel/ts/play/mapedit.ts.
 import { Text, View } from 'react-native';
@@ -22,6 +22,7 @@ import { referredBy } from './find.tsx';
 import { strip } from './source.ts';
 import { refOf, stem } from './refs.ts';
 import { anew, moved } from './latest.ts';
+import { wrote } from './newborn.ts';
 import { shutOne } from './one.ts';
 import { DOWN, known } from './known.ts';
 import { act, Foot, greyed, pressing, main, rare } from './sheet.tsx';
@@ -78,6 +79,7 @@ export const io: Io = {
     const ok = status >= 200 && status < 300;
     compiling ||= ok; // every route posted here writes; set per write, so an earlier write's answer cannot clear it
     if (ok && field && route === 'change') moved(sent, told);
+    if (ok) wrote(route, sent, told, io.source);
     if (ok) written(); // Recent's undo too: the strip's chip names only the newest write
     return { ok, told };
   },
