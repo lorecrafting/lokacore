@@ -227,6 +227,15 @@ test('numbers, times and amounts read as an author says them', () => {
       'a right to use, kept as deed, paid with 2 plank or Old Bram',
     ],
     [{ op: 'event.emit', event: 'bell_rung' }, 'trigger bell rung'],
+    // Breaks: `put 5 into the vault of the vault`, for a vault called what it is
+    [
+      { op: 'deposit', amount: 5, vault: 'the_vault', account: 'savings' },
+      'hand 5 to the vault, kept as savings',
+    ],
+    [
+      { op: 'withdraw', amount: 5, vault: 'the_vault', account: 'savings' },
+      'take 5 back from the vault, kept as savings',
+    ],
   ];
   for (const [v, words] of reads) assert.equal(text(v), words);
   assert.equal(lines({ op: 'not' }, name).length, 1, 'a not with nothing in it is still drawn');

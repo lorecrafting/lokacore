@@ -145,8 +145,8 @@ export const THEN: Record<string, Pattern> = {
   repair: 'repair the wielded weapon by {amount}, kept as {fact}',
   claim: 'hand over the order of {service}',
   cancel: 'cancel the order of {service}',
-  deposit: 'put {amount} into the vault of {vault}, kept as {account}',
-  withdraw: 'take {amount} out of the vault of {vault}, kept as {account}',
+  deposit: 'hand {amount} to {vault}, kept as {account}',
+  withdraw: 'take {amount} back from {vault}, kept as {account}',
   mend: 'mend the building {direction} of {site}[, paid with {escrow}]',
   raze: 'pull down the building {direction} of {site}',
 };
