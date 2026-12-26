@@ -755,7 +755,7 @@ cause stays (the other tab open) the same sentence returns, with no count or ext
 needs the cause and a reload after fixing it: under the headline it shows the failure's kind and
 message, and every cause except `cartridge_error` (its own text and controls, [save](save.md))
 offers **Try again**, even one a reload cannot clear (a damaged or newer save); the lock keeps its
-sentence. Start over shows only where `failed.startOver` allows it and always asks first
+sentence. That tab has no Build either: the one that is open edits, and two would write over each other (loka-mgcff.20). Start over shows only where `failed.startOver` allows it and always asks first
 (loka-hcnlh.125).
 [words](../../mobile/app/book/words.ts) owns the sentences. Those
 boundaries live in [session](../../mobile/packages/game-view/session.ts),
