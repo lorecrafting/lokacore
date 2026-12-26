@@ -304,6 +304,26 @@ test('a check, patrol or lesson choice is refused beside what the compiler refus
   assert.equal(one({ payment: {} }), undefined);
 });
 
+// Break: Build offers `sitting` where the talk never comes back to the answer (hub.ex), or a story point on an answer
+// that goes on (dialogues.ex `point_refusal`); or refuses either where the compiler takes it.
+test('an answer hides till the next talk only where the talk comes back, and a story point ends it', () => {
+  const one = (c: object, d: object = { choices: { b: {} } }) =>
+    refuseNew({}, { ...d, choices: { ...(d as any).choices, a: c } });
+  const back = 'a: only an answer the talk comes back to hides until the next talk';
+  assert.equal(one({ sitting: true }), undefined);
+  assert.equal(one({ sitting: true }, {}), back); // the only answer ends the talk
+  assert.equal(one({ sitting: true, once: true }), back);
+  assert.equal(one({ sitting: true }, { quest: 'q', choices: { b: {} } }), back);
+  const nowhere = 'a: a story point ends the talk: it leads nowhere';
+  assert.equal(one({ story_point: 'p' }), undefined);
+  assert.equal(one({ story_point: 'p', then: 'end' }), undefined);
+  assert.equal(one({ story_point: 'p', then: 'x' }), nowhere);
+  assert.equal(one({ story_point: 'p', sitting: true }), nowhere);
+  assert.equal(one({ then: 'x' }), undefined);
+  // a check that goes on when failed
+  assert.equal(one({ story_point: 'p', then_failed: 'x', check: {} })?.includes('story'), true);
+});
+
 // Break: an edit to a dialogue already broken is refused for the old break, so the author cannot
 // fix it; or an edit that adds a break is let through because another one was there first.
 test('only a refusal an edit adds refuses it', () => {

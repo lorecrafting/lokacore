@@ -1,4 +1,4 @@
-// size: allow 370, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
+// size: allow 375, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
 // The map's edits (editor-map-and-story-rulings.md, Left to E3b; gui-editor-design §3): each gesture
 // as write-route calls (§5.1) in order, undone together. No React or fetch here: Build passes its
 // routes in; tested from kernel/ts/test/author_mapedit.test.ts.
@@ -241,8 +241,12 @@ async function naming(s: Run, io: Io, ...[kind, nodes, templates, then]: Naming)
   const key = await create({ ...io, post } as Io, kind, nodes, templates);
   const own = files.find((f) => f.endsWith(`/${key}.json`));
   await then(key, own ?? files.find((f) => f !== 'cartridge.json')!, async (writes) => {
-    // read again: New may have written the same file
-    for (const [to, , ops] of writes) if (ops.length) await s.change(to, () => ops);
+    // read again: New may have written the same file; one there was not, and New did not write, is made
+    for (const [to, was, ops] of writes)
+      if (ops.length)
+        await (was === null && !files.includes(to)
+          ? s.call('change', { file: to, was, ops })
+          : s.change(to, () => ops));
   });
 }
 

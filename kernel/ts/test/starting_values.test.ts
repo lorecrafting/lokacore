@@ -37,6 +37,15 @@ test('a new food gives a status, left for the author to pick', () => {
   assert.deepEqual(start('Item', 'edible'), { ...words, applies: [{}] });
 });
 
+// Breaks: a new light that burns for less than an hour, or a list of a few words starting with none, or not the first.
+test('a new light burns an hour, and a list that needs one of a few words has the first', () => {
+  const { capacity, initial, rate } = start('Item', 'fuel');
+  assert.deepEqual([capacity / rate, initial], [3600, capacity]);
+  const words = { type: 'array', minItems: 1, items: { enum: ['here', 'near'] } };
+  const def = { D: { properties: { targets: words } } };
+  assert.deepEqual(added({}, 'targets', def, 'D'), { targets: ['here'] });
+});
+
 // Breaks: a weapon starting with the first skill by name where others use another, or with a bandage's; a born skill
 // passed over; or a skill the file may not name.
 test('a new weapon needs the skill other weapons do, else one someone is born with, else the first', () => {

@@ -1,4 +1,4 @@
-# size: allow 385, a spell named by its word, the area folder lookups (a room or starter file in any areas/<area>/), --extends and a cutscene's .cut join the starter writer
+# size: allow 390, a spell named by its word, the area folder lookups (a room or starter file in any areas/<area>/), --extends and a cutscene's .cut join the starter writer
 defmodule Loka.Content.Starters do
   @moduledoc """
   `bin/loka new <kind> <name>`: writes a compiling starter for one source kind with every line a
@@ -315,11 +315,15 @@ defmodule Loka.Content.Starters do
 
   defp kept_lines(files, _, _), do: files
 
-  # Settings a world may have some of (its own hp, its calendar): what stands is kept.
+  # Settings a world may have some of (its own hp, its calendar), and a corpse with words of its own:
+  # what stands is kept.
   defp lacking(files, dir, kind) when kind in ~w(death fights populations) do
     Map.new(files, fn {rel, new} ->
-      settings = rel in ~w(cartridge.json resources.json)
-      {rel, if(settings, do: Merge.lacking(read(Path.join(dir, rel)), new), else: new)}
+      kept =
+        rel in ~w(cartridge.json resources.json) or
+          (kind != "populations" and String.starts_with?(rel, "items/"))
+
+      {rel, if(kept, do: Merge.lacking(read(Path.join(dir, home(dir, rel))), new), else: new)}
     end)
   end
 

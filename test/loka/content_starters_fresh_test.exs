@@ -42,6 +42,29 @@ defmodule Loka.ContentStartersFreshTest do
     refute File.exists?(Path.join(dir, "items/other_corpse.json"))
   end
 
+  # Breaks: Death or Fights taken away and added again refused, or a corpse's own words written over, since
+  # the corpse it made before still stands.
+  test "death and fights are added again beside the corpse they left", %{tmp_dir: tmp} do
+    dir = cartridge(tmp)
+
+    for {kind, setting} <- [{"death", "death"}, {"fights", "combat"}] do
+      assert {:ok, _} = Starters.write(dir, kind, "body")
+      body = "items/body_corpse.json"
+      mine = dir |> read(body) |> Map.put("mass_grams", 7)
+      File.write!(Path.join(dir, body), JSON.encode!(mine))
+
+      cart =
+        dir |> read("cartridge.json") |> update_in(["world"], &Map.drop(&1, ["death", setting]))
+
+      File.write!(Path.join(dir, "cartridge.json"), JSON.encode!(cart))
+
+      assert {:ok, _} = Starters.write(dir, kind, "body"), kind
+      assert read(dir, body) == mine
+      assert %{^setting => _, "death" => _} = read(dir, "cartridge.json")["world"]
+      assert {:ok, _, _} = Loka.Content.compile(dir)
+    end
+  end
+
   # Breaks: a transport whose name ends in _back pointing its route at a detail that does not exist.
   test "a transport named like a return leg compiles", %{tmp_dir: tmp} do
     dir = cartridge(tmp)

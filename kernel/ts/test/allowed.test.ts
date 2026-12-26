@@ -286,3 +286,10 @@ test('drops, locks and riding wait for the settings they need', () => {
   assert.deepEqual(offered({ ...mortal, spawn_template: true }, world), ['locks']);
   assert.deepEqual(offered(mortal, {}), []);
 });
+
+// Break: a status's Seen through by offered where nothing is hidden (status.ex pierced_by), or not where something is.
+test('what sees through a status waits for what it hides', () => {
+  const offered = (doc: object) => allowed('statuses', ['pierced_by'], {}, { ...doc }, {});
+  assert.deepEqual(offered({}), []);
+  assert.deepEqual(offered({ concealment: {} }), ['pierced_by']);
+});
