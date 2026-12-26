@@ -1,6 +1,8 @@
 // Presses every Add, every New and every Turn on of a page of a blank world, one at a time, answers what each asks
 // with the first thing it offers, and compiles what was written: what the adds_*.test.ts files share.
+import assert from 'node:assert/strict';
 import { basename } from 'node:path';
+import { test } from 'node:test';
 import {
   blank, buttons, compiles, draw, files, fold, holding, label, open, page, press, refused, reload, settle, take, words,
 } from './blankworld.ts'; // prettier-ignore
@@ -11,7 +13,7 @@ type State = { files: Files; at: string; via: string[] };
 type Option = { name: string; path: string[] };
 export type Tried = {
   tried: string[];
-  refused: string[]; // with the compiler's or the page's words
+  refused: [string, string][]; // with the compiler's or the page's words
   nothing: string[]; // pressed and answered, and still nothing written
   later: string[]; // greyed, with why
 };
@@ -21,7 +23,7 @@ const NOT = /^(Cancel|Close|Back|Not now|Done|Delete|Remove|Move|Open|Copy)/;
 /** What a field that asks is given, by the words beside it; else the first number that is not nothing. */
 const TYPED: [RegExp, string][] = [
   [/^From/, '0'],
-  [/key|name|word|phrase|sound|answer|ending/i, 'zed'],
+  [/key|name|word|phrase|sound|answer|ending|action/i, 'zed'],
 ];
 const typed = (field: string) => TYPED.find(([is]) => is.test(field))?.[1] ?? '1';
 const pressed = async (at?: string) => buttons(await draw(at));
@@ -114,13 +116,13 @@ const sign = (n: any) =>
   `${n.key ?? ''}|${n.props.onPress ? label(n) : n.props.accessibilityLabel}`;
 const isNew = (n: any) => !!n.props.onPress && /^New /.test(label(n));
 /** What stands open below the note that says what is still needed, less what was there before and what was given. */
-function openBelow(all: any[], base: Set<string>, given: Set<string>) {
+function openBelow(all: any[], base: Set<string>, given: Set<string>, past = false) {
   const from = all.findIndex((n) => /It still needs/.test(String(n?.props?.children ?? '')));
   let filled = false; // the picks under a field that has its answer would only change it
   return all.slice(Math.max(from, 0)).filter((n) => {
     if (!n?.props || /\.json$/.test(n.key)) return false;
     if (isField(n)) filled = !!(n.props.value ?? n.props.defaultValue);
-    else if (!n.props.onPress || (filled && !/^Add/.test(label(n)))) return false;
+    else if (!n.props.onPress || (filled && !past && !/^Add/.test(label(n)))) return false;
     if (given.has(sign(n)) || (base.has(sign(n)) && !isNew(n))) return false;
     return isField(n) ? !filled : !n.props.accessibilityState?.selected && !NOT.test(label(n));
   });
@@ -133,7 +135,9 @@ async function answer(name: string) {
   holding.push(...held);
   const given = new Set<string>();
   for (let i = 0; i < 60 && holding.length; i++) {
-    const open = openBelow(await draw(), base, given);
+    const all = await draw();
+    const below = openBelow(all, base, given);
+    const open = below.length ? below : openBelow(all, base, given, true); // a pick may stand after a field
     const next = open.find(isNew) ?? open.find((n) => label(n) !== 'Add…') ?? open[0]; // Add… may go on for ever
     if (!next) return;
     given.add(sign(next));
@@ -184,12 +188,10 @@ export async function adds(was: Files, starts: string[], depth = 1, only = /./):
       out.tried.push(said);
       if (!wrote() || holding.length) {
         out.nothing.push(said);
-        if (process.env.SAY)
-          console.log(said, refused(), JSON.stringify(holding.map((h) => h.lacks))); // why
         continue;
       }
       const why = (await compiles()) || refused();
-      if (why) out.refused.push(`${said}: ${why.split('\n').slice(0, 2).join(' ')}`);
+      if (why) out.refused.push([said, why.split('\n').slice(0, 2).join(' ')]);
       else if (via.length < depth) states.push({ files: files(), at: page.at, via });
     }
   out.later = [...later];
@@ -210,3 +212,37 @@ export async function peopled() {
   }
   return files();
 }
+
+const t = { prose: '~' };
+/** A blank world with an area in one file, a person and an item of its, and a template. */
+async function bundled() {
+  const mug = { keywords: ['mug'], name: t, room_line: t, description: t, location: { in: 'room', room: 'green' } }; // prettier-ignore
+  const smith = { keywords: ['smith'], name: t, room_line: t, description: t, room: 'green' };
+  const green = { name: t, description: t, exits: {} };
+  return new Map([
+    ...(await blank()),
+    ['areas/village.json', JSON.stringify({ rooms: { green }, npcs: { smith }, items: { mug } })],
+    ['layout.json', JSON.stringify([{ room: 'start', x: 0, y: 0, z: 0 }, { room: 'green', x: 5, y: 0, z: 0 }])],
+    ['npcs/wild.json', JSON.stringify({ abstract: true, name: t })],
+  ]); // prettier-ignore
+}
+const WORLDS = { blank, peopled, bundled };
+/** Breaks: an Add, a New or a Turn on that writes what the compiler refuses, so the world stops. `cannot` lists by name
+ * what this presses and cannot finish, finds greyed or knows to be refused, each with why: one more or fewer fails. */
+export const guard = (
+  world: keyof typeof WORLDS,
+  starts: string[],
+  cannot: Record<string, string> = {},
+  only = /./,
+  depth = 1,
+) =>
+  test(`every Add of ${starts.join(', ')} in a ${world} world leaves a world that runs: ${only}`, async () => {
+    const got = await adds(await WORLDS[world](), starts, depth, only);
+    assert.ok(got.tried.length, 'nothing was pressed');
+    assert.deepEqual(
+      got.refused.filter(([name]) => !(name in cannot)),
+      [],
+    );
+    const left = [...got.nothing, ...got.later, ...got.refused.map(([name]) => name)];
+    assert.deepEqual(left.sort(), Object.keys(cannot).sort());
+  });
