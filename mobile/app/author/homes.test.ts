@@ -319,6 +319,12 @@ test('another room’s page says who starts there, and adds one there', async ()
   assert.ok(words(page()).includes('Here at the start: Old Hen and some eggs.'), words(page()));
   await press(page(), 'some eggs');
   assert.deepEqual(opens, ['item:eggs']);
+  // two of one name there are told apart, but not by the room they are all in
+  const more = at('item', 'eggs_2');
+  Object.assign(known.files, { [EGGS]: 'items/eggs.json', [more]: 'items/eggs_2.json' });
+  known.story!.names![more] = 'some eggs';
+  known.story!.graph = { nodes: [], edges: [...edges, { from: more, to: HALL, path: '.location.room' }] } as never; // prettier-ignore
+  assert.match(words(page()), /Old Hen, some eggs \(1 of 2\) and some eggs \(2 of 2\)\./);
   assert.ok(!labels(page()).includes('Move to area'));
   await press(page(), 'Everything else');
   assert.ok(labels(page()).includes('Move to area'));

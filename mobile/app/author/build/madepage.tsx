@@ -216,7 +216,7 @@ export function saying(
   more: Partial<Go> = {},
 ) {
   const { file, f } = m;
-  const asked = pathsOf(said).find((p) => aimed(m, p));
+  const asked = pathsOf([...said, ...(more.also ?? [])]).find((p) => aimed(m, p));
   if (asked) opened.add(keyOf(file, [stop, '', ...asked]));
   const picker = (path: Step[]) =>
     chosen(f, path) ??

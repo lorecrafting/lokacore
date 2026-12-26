@@ -14,6 +14,8 @@ import { openTray, trayKey } from './tray.ts';
 
 /** `go`: where each part a sentence names, and does not hold, is opened; `leads`: the page of a value that is a thing's name. */
 type Page = { file: string; go?: Record<string, (() => void) | undefined>; leads?: Leads };
+/** What a page's title says already, in a sentence only while its pencil is open, or where there is no other. */
+type Also = { also?: Piece[][] };
 /** The box that the value or the words at `path` stand open in. */
 export const keyOf = (file: string, path: Step[]) => trayKey({ file } as At, path, 'talk');
 /** The values of a sentence, as quiet.tsx draws them: each opens its box, kept under `at` its path, whose second press goes back to `whole`. */
@@ -32,8 +34,8 @@ const drawing =
 /** `said` drawn, each value a press from its picker, or `fresh`, still being made, with its values ready to press; `rest`: the
  * path of this sentence, its pencil's. `any`: something in it can be changed; `turn` and `body`: for a line that shares its pencil. */
 export function sentence(
-  page: Page,
-  said: Piece[][],
+  page: Page & Also,
+  resting: Piece[][],
   label: string,
   rest: Step[],
   picker: (at: Step[]) => ReactNode,
@@ -43,13 +45,16 @@ export function sentence(
   const whole = keyOf(file, rest);
   const now = [...opened].find((k) => pathIn(k, file, rest));
   const editing = opened.has(whole) || !!now;
+  const said = editing || !resting.length ? [...resting, ...(page.also ?? [])] : resting;
   const value = drawing(page, whole, (p) => keyOf(file, [...rest, '', ...p]));
   const pieces = said.flatMap((s) => [
     ' ',
     ...s.map((p) => (typeof p === 'string' ? p : value(p))),
   ]);
   // nothing in it to change: it is only read here, and what it names leads there
-  const any = said.flat().some((p) => typeof p !== 'string' && 'path' in p);
+  const any = [...said, ...(page.also ?? [])]
+    .flat()
+    .some((p) => typeof p !== 'string' && 'path' in p);
   const turn = () => openTray(editing ? undefined : whole);
   const body = [
     quiet.sentence(pieces.slice(1), editing || fresh),

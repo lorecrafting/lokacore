@@ -52,7 +52,6 @@ const WORDS = {
   over: {
     cannot: 'When it cannot be done:',
     fails: 'When the test fails:',
-    asks: 'What it asks:',
     learned: 'As it is learned:',
   },
   begins: 'It begins',
@@ -82,7 +81,13 @@ export function wordsAt(m: Made, path: Step[], label: string, over?: string) {
 }
 /** Where the page says its fields: `is` in the sentence of what it is, `words` each on a line of its own, `stops` in one of its
  * path's; and `said`, the paths its other lines open. */
-type Own = { is: string[]; words?: string[]; stops?: Record<string, string>; said?: Step[][] };
+type Own = {
+  is: string[];
+  words?: string[];
+  stops?: Record<string, string>;
+  said?: Step[][];
+  also?: Piece[][];
+};
 /** What it is, `about`, then what the rest of the game does with it, and the end of the page. */
 export function rest(m: Made, kind: string, is: Piece[][], own: Own, drop: ReactNode) {
   const { file, ref, whole } = m;
@@ -92,11 +97,11 @@ export function rest(m: Made, kind: string, is: Piece[][], own: Own, drop: React
   const from = about.from.map((s) => sourceSaid(s, all));
   const go = Object.assign({}, ...from.map((s) => s.go));
   const v = valued(m);
-  const called =
+  const also =
     whole.name === undefined && (m.unread || !('name' in m.f.props))
-      ? []
-      : [calledSaid(whole, v, named)];
-  const pieces = [...is, ...followsSaid(whole, v), ...from.map((s) => s.pieces), ...called];
+      ? (own.also ?? [])
+      : [calledSaid(whole, v, named), ...(own.also ?? [])];
+  const pieces = [...is, ...followsSaid(whole, v), ...from.map((s) => s.pieces)];
   const words = own.words ?? [];
   const places = {
     ...Object.fromEntries([...own.is, 'name', 'extends'].map((k) => [k, 'is'])),
@@ -106,9 +111,9 @@ export function rest(m: Made, kind: string, is: Piece[][], own: Own, drop: React
   const written = [...words.map((k) => [k]), ...(own.said ?? [])].filter(
     (p) => valueAt(m.f.doc, p) !== undefined,
   );
-  const said = [...pathsOf(pieces), ...written];
+  const said = [...pathsOf([...pieces, ...also]), ...written];
   return [
-    saying(m, 'is', WORDS.is, pieces, { go, leads }).line,
+    saying(m, 'is', WORDS.is, pieces, { go, leads, also }).line,
     about.none && (
       <View key="none" style={row}>
         {note(about.none)}
@@ -154,7 +159,7 @@ export function skillPage(m: Made, drop: ReactNode): ReactNode[] {
   const is = ['profession', 'prerequisite', 'hidden', 'qualification', 'growth'];
   return [
     nameless(m),
-    wordsAt(m, ['requirement'], WORDS.asks, WORDS.over.asks),
+    wordsAt(m, ['requirement'], WORDS.asks),
     wordsAt(m, ['learned'], WORDS.learned, WORDS.over.learned),
     ...rest(m, 'skills', said, { is, words: ['requirement', 'learned'] }, drop),
   ];

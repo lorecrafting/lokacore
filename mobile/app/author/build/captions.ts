@@ -6,6 +6,7 @@ import { abilityCaption, percent } from './abilitycaptions.ts';
 import type { Obj, Step } from './formwrite.ts';
 import { ANY, ATTACK, HELD, ITEM, SCENE, STEP } from './itemcaptions.ts';
 import { say, told } from '../../../../kernel/ts/play/say.ts';
+import { detailSaid } from './given.ts';
 import { known } from './known.ts';
 import { RULE } from './order.ts';
 import { thingCaption } from './thingcaptions.ts';
@@ -33,7 +34,7 @@ const QUEST: Record<string, string> = {
   'deadline.fact': 'Fact set as it runs out',
   'deadline.trust_fact': 'Standing fact',
   'deadline.trust_amount': 'Change to it as it runs out',
-  repeatable: 'Repeatable',
+  repeatable: 'Can be taken again',
   patrol: 'Patrol',
   'patrol.npc': 'Who leads',
   'patrol.route': 'Rooms in order',
@@ -171,7 +172,8 @@ function itemCaption(path: Step[], value?: unknown) {
 }
 export const nameOf = (kind: string, v: unknown) => {
   const key = plain(v) ? v.key : v;
-  return key ? (names(kind, String(key)) ?? String(key)) : '…';
+  if (kind === 'detail') return detailSaid(v as Obj);
+  return key ? (names(kind, String(key)) ?? String(key).replaceAll('_', ' ')) : '…';
 };
 /** A case of an hour: where they go, and when; a plain room is for when no case before it holds. */
 function hourCase(v: unknown) {

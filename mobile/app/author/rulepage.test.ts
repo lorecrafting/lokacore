@@ -198,10 +198,11 @@ test('a spell and a status read as they play', async () => {
     'A bolt slides back.',
     'When it cannot be done:',
     'Not here.',
-    'The player says “lux”. What it does: light the target. It is called “Lux”.',
+    'The player says “lux”. What it does: light the target.',
   ])
     // prettier-ignore
     assert.ok(said.includes(w), `${w}: ${said}`);
+  assert.ok(!said.includes('It is called'), 'its title says that');
   assert.equal(spell.pencils().length, 3);
   const status = await page('statuses', MIGHT);
   assert.ok(!sheets.def.heads!(status.file), 'its title is the frame’s');
@@ -213,7 +214,7 @@ test('a spell and a status read as they play', async () => {
   ])
     // prettier-ignore
     assert.ok(all.includes(w), `${w}: ${all.join(' | ')}`);
-  assert.ok(all.join().includes('While it lasts, each time it takes 2 HP.'), all.join(' | '));
+  assert.ok(all.join().includes('While it lasts, it takes 2 HP each time.'), all.join(' | '));
   assert.equal(status.pencils().length, 4);
   await status.press('Everything else');
   assert.ok(!status.button('Remove change each time') && status.says().includes('Messages'));
@@ -285,7 +286,7 @@ test('each sentence says its own part', () => {
   const at = { kind: 'detail', room: 'yard', detail: 'old_well' };
   assert.equal(
     act({ target: at, aliases: ['dig', 'delve'], policy: {}, costs: [{ resource: 'mv', amount: 3 }], check: { kind: 'luck', chance: 40 }, duration: 60, cooldown: 120, outcomes: { success: { steps: [{}] }, failure: { steps: [{}] } } }), // prettier-ignore
-    'An action. The player does it at old well in yard, if it is night. The player can type “dig” or “delve”. It costs 3 MV. ' +
+    'The player does it at the old_well in yard, if it is night. The player can type “dig” or “delve”. It costs 3 MV. ' +
       'Its test is 40% luck. When it works: ring it. When the test fails: ring it. It takes 1 minute of game time, which passes at once. ' +
       'It cannot be done again for 2 minutes (game).',
   );
@@ -295,7 +296,7 @@ test('each sentence says its own part', () => {
   assert.match(one({ yield: { items: ['log'] } }), /tagged axe\. It gives log\.$/);
   assert.match(one({ consume: craft.consume }), /It uses up 2 of eel or cod\.$/);
   assert.match(act({ target: { kind: 'spell', word: 'lux', aimed: { scopes: ['room_occupants', 'inventory'] } } }), /says “lux” at someone there or an item they carry\./); // prettier-ignore
-  assert.match(act({ command: 'use_service' }), /^An action the game has: use service\./);
+  assert.match(act({ command: 'use_service' }), /^What it does is the game’s own: use service\./);
   const test = (check: object) => /Its test is (.*?)\. */.exec(act({ target: at, check }))![1];
   assert.deepEqual(
     [
@@ -315,13 +316,13 @@ test('each sentence says its own part', () => {
   );
   assert.equal(
     told(skillSaid({ profession: 'Woodcraft', prerequisite: {}, hidden: true, growth: [1, 2] }, v, named)), // prettier-ignore
-    'A skill listed under Woodcraft. They can learn it if it is night. It is hidden until they can. It grows with use, to level 3.',
+    'It is listed under Woodcraft. They can learn it if it is night. It is hidden until they can. It grows with use, to level 3.',
   );
   assert.equal(
     told(statusSaid({ kind: 'debuff', modifies: [{ attribute: 'str', modifier: -2 }], ticks: [{ resource: 'hp', per_tick: 4 }], resistances: { fire: 50, cold: -20 }, blocks: ['cast'], fear: true, concealment: 'hidden' }, v, named)), // prettier-ignore
-    'A bad status. While it lasts, strength is 2 lower; each time it gives 4 HP; fire damage is 50% lower and cold damage is 20% higher; they cannot do cast; they flee a fight; they are hidden.',
+    'It is a bad status. While it lasts, strength is 2 lower; it gives 4 HP each time; fire damage is 50% lower and cold damage is 20% higher; they cannot do cast; they flee a fight; they are hidden.',
   );
-  assert.equal(told([lastsSaid({ duration: 'permanent' }, v, clock), eachSaid({ tick_every: 60 }, v, clock)]), 'When it is cured. Every 1 minute (game).'); // prettier-ignore
+  assert.equal(told([lastsSaid({ duration: 'permanent' }, v, clock), eachSaid({ tick_every: 60 }, v, clock)]), 'When it is cured. Every minute (game).'); // prettier-ignore
 });
 
 // Breaks: a scripted action offered `command` (or a command action `check`) by Add…'s Fields or Mechanics
@@ -394,6 +395,8 @@ test('a length of time is typed and shown in words, with what it is in real time
     [{ path: ['cooldown'], value: 300 }],
     'by its own calendar',
   );
+  const { length } = await import('./build/abilitysaid.ts');
+  assert.deepEqual([1000, 300, 1200].map(length), ['1 day', '3 hours', '12 hours'], 'and so in a sentence'); // prettier-ignore
   canon = {};
   const wait = await page('reactions', LEVER);
   await wait.press('Edit what it does');

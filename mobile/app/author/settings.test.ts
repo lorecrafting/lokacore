@@ -215,9 +215,9 @@ test('each section says what the engine does with its values, and opens the fiel
   const hits = `[50%](${at('chance')})`;
   const hurts = `[1](${at('damage_min')}) to [3](${at('damage_max')}) damage`;
   const flee = 'Moving in a fight costs [3 times](world.combat.flee_multiplier) as much.';
-  const by = (k: string) => `, more or less by [their attributes](world.derived.${k})`;
+  const by = (k: string, what: string) => `Their attributes change [${what}](world.derived.${k}).`;
   const carry = { max_grams: 40000 };
-  const holds = 'The player can carry [40000 grams](world.carry.max_grams)';
+  const holds = 'The player can carry [40 kg](world.carry.max_grams)';
   const wakes = 'The player wakes in [the shrine](world.death.shrine)';
   const back = 'world.death.restore';
   const clock = 'Time follows the real clock:';
@@ -237,12 +237,12 @@ test('each section says what the engine does with its values, and opens the fiel
     ['Carrying', { world: { derived: { carry_grams: {} } } }],
     ['Carrying', { world: { carry } }, `${holds}.`],
     ['Carrying', { world: { carry, derived: { damage: {} } } }, `${holds}.`],
-    ['Carrying', { world: { carry, derived: { carry_grams: {} } } }, `${holds}${by('carry_grams')}.`], // prettier-ignore
+    ['Carrying', { world: { carry, derived: { carry_grams: {} } } }, `${holds}.`, by('carry_grams', 'how much')], // prettier-ignore
     ['Fights', { world: { derived: { damage: {} } } }],
-    ['Fights', fight(swing), `With bare hands the player swings 1 time a round. Each swing hits ${hits} of the time, for ${hurts}.`, flee], // prettier-ignore
-    ['Fights', fight({ chance: 0, damage_min: 2, damage_max: 2, attacks: 2 }, { carry_grams: {} }), `With bare hands the player swings [2 times](${at('attacks')}) a round. Each swing hits [0%](${at('chance')}) of the time, for [2](${at('damage_min')}) damage.`, flee], // prettier-ignore
-    ['Fights', fight(swing, { damage: {} }), `With bare hands the player swings 1 time a round. Each swing hits ${hits} of the time, for ${hurts}${by('damage')}.`, flee], // prettier-ignore
-    ['Fights', fight(swing, { hit_chance: {} }), `With bare hands the player swings 1 time a round. Each swing hits ${hits}${by('hit_chance')}, of the time, for ${hurts}.`, flee], // prettier-ignore
+    ['Fights', fight(swing), `With bare hands the player swings once a round. Each swing hits ${hits} of the time, for ${hurts}.`, flee], // prettier-ignore
+    ['Fights', fight({ chance: 0, damage_min: 2, damage_max: 2, attacks: 2 }, { carry_grams: {} }), `With bare hands the player swings [twice](${at('attacks')}) a round. Each swing hits [0%](${at('chance')}) of the time, for [2](${at('damage_min')}) damage.`, flee], // prettier-ignore
+    ['Fights', fight(swing, { damage: {} }), `With bare hands the player swings once a round. Each swing hits ${hits} of the time, for ${hurts}.`, by('damage', 'how hard'), flee], // prettier-ignore
+    ['Fights', fight(swing, { hit_chance: {} }), `With bare hands the player swings once a round. Each swing hits ${hits} of the time, for ${hurts}.`, by('hit_chance', 'how often it hits'), flee], // prettier-ignore
     ['Death', {}],
     ['Death', { world: { death: { shrine: 'shrine', restore: { hp: 5, mv: 0 } } } }, `${wakes} with [5 HP](${back}.hp) and [0 MV](${back}.mv).`], // prettier-ignore
     ['Death', { world: { death: { shrine: 'shrine', restore: {}, revival: { seconds: 1 } } } }, `${wakes}.`, 'The words they read before they wake show for [1 second](world.death.revival.seconds).'], // prettier-ignore

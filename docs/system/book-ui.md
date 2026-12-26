@@ -977,7 +977,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   (that page's `＋ Add conversation` and `＋ Add shop`),
   each saying `spoken by <key>` or `sold by <key>` under it; with no person open both are
   greyed (`open a person first`), since a dialogue needs a speaker and Project's New would bind
-  the world's first person; then `Cutscene` and `Rule (when X happens, do Y)` (Project's New cutscene and
+  the world's first person; then `Cutscene` and `Rule` (Project's New cutscene and
   New rule) and `More…`, which opens the Project panel at `＋ Add something`. With no room in the Book the
   room rows are greyed (`the Book shows no room yet`). The Add sheet stays under the sheet a row
   opens, so Back returns to it.
@@ -1003,8 +1003,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   opens Checks, whose rows open this page's unwritten fields, and `]` reaches the first.
   **The sheet** (`checks.tsx`, `checksaid.ts`; loka-mgcff.10) stands under three headings, each only with something under it. Every row is a sentence that begins with
   the thing's name, and the name is the press; no file, key or schema word is in one. Only where two things listed would read alike, each says its room
-  (`an oilskin coat in The Fell Road: weight …`), or its key where the room is the same or there is none (`a rope (rope_2)`), or its kind
-  where the key is the same too (`Bell (person)`).
+  (`an oilskin coat in The Fell Road: weight …`), or its number where the room is the same or there is none (`a rope (2 of 3)`), or its kind
+  where that is all that differs (`Bell (person)`).
   `To fix`: a line per Book line whose field closed with its typed words unsaved (`<name>: … not saved.` over the words typed, so they can be read when no page draws the
   line any more; loka-hcnlh.178), then what the compile refused, all of one thing's together, then what is not confirmed. `Discard` on a line not saved drops its words and
   turns, in its place, into `Restore` (`discarded.`), until the line is next edited or the page reloads. A refusal of no file is `The world: …`, plain text.
@@ -1053,8 +1053,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   definition is, then `N unwritten` and `N problems` where the last story counts any, by the definition's own
   file and the `text.json` keys it names (as Checks counts); then a line when the story finds it unreachable
   from the start. A sheet of no definition (a root file's) has none. A title or head never shows a ref, a
-  path or `~` (ruling 9, loka-hcnlh.131). A thing with no name of its own is titled as Project lists it: a spawn or a restock by what it
-  places (`a goblin (cellar_goblin)`), and its Delete says the same (loka-mgcff.11). A rule's title, which its page draws as a line
+  path or `~` (ruling 9, loka-hcnlh.131). A title is the name alone: the page says the rest. A thing with no name of its own is titled as Project lists it: a spawn or a restock by what it
+  places (`a goblin`), and its Delete says the same (loka-mgcff.11, .18). Anywhere else two things of one name are told apart by where they are, and by a
+  number where they share that: `a goblin (Chief's Den)`, `a rat (2 of 5, Cellar)`; one a spawn brings is where it comes in, and a room is in its area. A key is never said. A rule's title, which its page draws as a line
   to change, stays over its page the same way while it is shut. What stands beside the page
   shows no title that only repeats its name on the strip: Map's says its level (loka-mgcff.16).
 - **Sheet foot** (6.2b; loka-99hwt). Last among what is rare on the page of a thing one file holds (`Everything else`, `About this
@@ -1097,7 +1098,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   sheet's top until the next press. When Delete would take other files, the foot reads `Also
   deletes <files>` with `Delete all` and `Cancel`; any other press on a sheet answers Cancel first,
   then does its own edit. The server's refusal names a deleted room's referrers. Once read (6.3a, §4.9), Delete reads
-  `Delete <name> · used in N places` (`used in 1 place`), N counted by the same rule as the server's delete gate (find.ts
+  `Delete <name> · used in N places` (`used in 1 place`; nothing where none), N counted by the same rule as the server's delete gate (find.ts
   `users()`, `extends` included); while N > 0 it is greyed, its reason the count, and still pressable,
   so the server's refusal names the referrers. A deleted room's sheet, and the sheet of each file `Delete all` also took, closes wherever it sits in the stack.
 
@@ -1115,7 +1116,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     A value within a list opens the list, at its own row. The words of a rule's `When`, `Only if` and `Then` look the same while they are changed.
   - **Keys.** Enter in a one-line box and Escape in an open tray save what is typed, as a press outside does, and leave the focus on the line's pencil. Escape
     shuts the innermost: a picker, then its tray (loka-nj75c).
-  - **Things by name.** A box that names a thing shows its name and takes its name or its key; its picks are names, a key beside one only where two share it.
+  - **Things by name.** A box that names a thing shows its name and takes its name or its key; typed, a name comes before the key of another; its picks are names, each with where it is only where two share one.
     Every box is called by its caption, never by a key, to who hears it. A person or item with no name yet is titled `New person` or `New item`.
   - **Lengths of time** (`lasting.tsx`; loka-jh7pl). A field that holds game seconds shows and takes them in words: `2 days`, `1 hour 30 minutes`, `3h`, or a
     bare number of game seconds, by the calendar's own hour and day. Beside it, `About 2 minutes of real time.` where the world follows the real clock at a rate of its own
@@ -1379,7 +1380,7 @@ Every edit here runs, refuses and answers a pending Delete question as *Edits on
   what restocks it. `Services` is a line for each, `<name>, for 3 pennies` (`for goods` when free), opening its fields. An open
   part's required numbers stand side by side. *Why not* adds, for one where their schedule sent them, `by their schedule from 6:00`.
 - **An item reads as what it is** (`itempage.tsx`, `itemsaid.ts`, the shared parts in `quiet.tsx`; loka-mgcff.2). Its page is its description,
-  then a sentence for each thing it is (`Food. Eating it restores 5 MV.` `It weighs 200 g.`) and where it starts. While it is being edited two folds follow, shut until pressed:
+  then a sentence for each thing it is (`Eating it restores 5 MV.` `It weighs 200 g.`) and where it starts. While it is being edited two folds follow, shut until pressed:
   `＋ Add to it` and `Everything else` (a line for each of its parts, `Fields`, Delete). A pencil in the margin, always there and faint, stands beside the words and
   beside the sentences. The words' pencil turns them into the `Name` and `Description` fields, which stand open by themselves while either is unwritten. The sentences'
   pencil marks each value its own file writes; a press on one opens its field below, one at a time. What a parent gives it is said and not marked,
@@ -1479,11 +1480,11 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
 
 - **A quest's own page** (`quest.tsx`, `questpage.tsx`, `questsaid.ts`, `questwalk.tsx`, `questjournal.tsx`; loka-mgcff.6). Every list, link and
   `New quests` opens it; its plain form is under `Fields`, and one kept in its area's one file has only that. At its head, one line says how
-  it stands in the playtest: its state, the time left and, not started, where the person who offers it is, with `Go there`; then a sentence for what the
-  journal calls it, and whether it can be taken again. Then a path, read downwards, as a player lives it: `Begins`, `Goal met`, and each ending and failure
+  it stands in the playtest: its state, the time left and, not started, where the person who offers it is, with `Go there`; then a sentence for
+  whether it can be taken again, and what the journal calls it while its pencil is open or there is nothing else to say. Then a path, read downwards, as a player lives it: `Begins`, `Goal met`, and each ending and failure
   under its own name. A stop has the journal's words there, as the player reads them, and under them a sentence for what brings the player to it: the offer,
   answers, actions, rules and scenes that start or end it, the goal, the time limit, and its hints. A stop has one pencil: its words open in their box and its sentence to be changed, each value opening its field under it, or
-  leads to the thing that brings it. An ending with no words of its own shows the ones every such ending has, and its pencil can give it its own. What the quest it extends writes is read there, with no pencil, merged map by map as the compiler does.
+  leads to the thing that brings it. Words two endings or more share stand once, over them all, with a pencil of their own; one such ending alone shows them. An ending's pencil can give it its own. What the quest it extends writes is read there, with no pencil, merged map by map as the compiler does.
   A swap's goal is the swap, and a condition or a walk the goal does not use is said to be unused.
   At its foot: `Walkthrough`, shut until pressed: who or what starts it, what names it `While it runs`, its goal, each ending and failure
   with what brings it, and `What follows`, each line opening its home, the part the playtest stands at marked; past ten
@@ -1560,7 +1561,7 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   path says how often it happens, where that is said (`It happens only once.`, `It is for every room of <area>.`, `It follows the pattern <name>.`). A rule that follows a pattern says the
   pattern's parts with no pencil, `As in its pattern.` until the game holds it. A rule in its area's one file is still the plain form.
 - **A spell's, an action's, a skill's and a status's own page** (`abilitypage.tsx`, `abilitysaid.ts`, `ability.tsx`; loka-mgcff.8). The words the player reads, a line each (as it is done, `When it
-  cannot be done:`, `When the test fails:`, `What it asks:`), then what it is in sentences whose values open their fields under them, as an item's. A status is a path, `It begins`, `While it
+  cannot be done:`, `When the test fails:`; what a skill asks), then what it is in sentences whose values open their fields under them, as an item's. A status is a path, `It begins`, `While it
   lasts`, `It ends`, each its words and when that is; one that moves no pool never takes effect, so it has no `While it lasts` and those fields are under `Everything else`. One that follows a pattern says
   so, and `As in its pattern.` for what the game does not hold yet. Under the sentences, the `Rules` that wait for it (What happens here). What teaches a spell or a skill, and what gives or cures a status, is a sentence too, each name a way there; past four, three and `<n> more`,
   which opens the whole list; with none, a line says so and what can. `Learn it in the playtest` and `Apply to player` are recorded steps of the playtest, or a line says the player has it already.
@@ -1619,12 +1620,12 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
     With a story but no parts it says so over `＋ Add a part`, which writes the first.
 - **Facts** (`facts.tsx`; loka-mgcff.10, loka-hcnlh.184.45). A page of its own, from Project: `What the game remembers.`, `Search facts` (by meaning, key words, and the names of what
   sets or reads one), then the facts `About the player` and `About the world`, a sentence each: what it means (its description, else its key in words), what it is before
-  anything sets it (`Starts as no.`), `Set by <names>.` and `Read by <names>.`, each name a press to its page, or `Nothing sets it.` and `Nothing reads it.` A third name and any after it wait behind
-  `N more`. Two things of one name each say their room or, where that does not tell them apart, their key, as in Checks. The world settings, a theft, a death and a sale are named where they set or read one. Its pencil opens its fields under it (what it means, its kind of value and what it starts as first, `Version` last), with `Remove this fact`; a fact an
+  anything sets it (`Starts as no.`), `Set by <names>.` and `Read by <names>.`, each name a press to its page, or `Nothing sets it.` and `Nothing reads it.` Three names or more are `N things`, a press
+  that names them. Two things of one name are told apart as in Checks. The world settings, a theft, a death and a sale are named where they set or read one. Its pencil opens its fields under it (what it means, its kind of value and what it starts as first, `Version` last), with `Remove this fact`; a fact an
   area's one file holds has that file's page instead, and one no file of this world holds has no pencil. `facts:<fact>` stands that one first, open. The foot has `＋ Add a fact`.
 - **World settings** (`settings.tsx`, `settingssaid.ts`, `worldcaptions.ts`; loka-mgcff.10). `cartridge.json`'s page: six sections, `Beginning`, `Time`, `Weather and seasons`,
-  `Carrying`, `Fights` and `Death`, each a heading with one pencil over sentences of its values (`The player can carry 40000 grams, more or less by their attributes.`);
-  `more or less by their attributes` stands where the attributes change that number and only there (carrying, the chance to hit, the damage).
+  `Carrying`, `Fights` and `Death`, each a heading with one pencil over sentences of its values (`The player can carry 40 kg.`);
+  `Their attributes change how much.` stands where the attributes change that number and only there (carrying, the chance to hit, the damage).
   A value the file does not write is not said, but the one swing a round the engine then gives, which is no press. The pencil opens the section's fields under it. At the foot `＋ Add to it` lists the fields not written yet, and
   `Everything else` has every field by part, the current part marked: `The game` (its name, where it starts, chapters, what it needs, and any field no other part has),
   `Time and weather`, `Stats` (with links to `Pools` and `Attributes`), `Combat and death`, `Levels`, `Movement`; then the world's other files, its modules, `Balance` and `Worlds`.
@@ -1734,8 +1735,8 @@ its rule against actions.
 ### Playtest and Flow walk
 
 - **Playtest** (`play.tsx`, `cheats.tsx`). While Build is on, the news line
-  begins with the play line, `Playtest · day 2, 19:00` (`Playtest` in a world with no calendar); a press opens the
-  playtest's page, and another shuts it. On a phone it is a touch target tall, so a page there starts that much lower. From the top: the refusal line; `It is day 2, 19:00, dusk.`; `Advance an hour` and `Until <part>`
+  begins with the play line, `Playtest · 19:00 on day 2` (`Playtest` in a world with no calendar); a press opens the
+  playtest's page, and another shuts it. On a phone it is a touch target tall, so a page there starts that much lower. From the top: the refusal line; `It is 19:00 on day 2, dusk.`; `Advance an hour` and `Until <part>`
   for each part of the day the calendar names, to its next start; a minutes field (60 by default) and `Advance`; `Undo step`, which plays
   the game again up to the step before the last, greyed with none. Then sections, each shut until pressed and
   drawn only while open; last, the last compile's timing: `<kind> <compile> + <publish> [+ <load>] = <total> ms`, marked over budget by
@@ -1798,6 +1799,9 @@ Every condition, every event a rule waits for and every list of steps is drawn a
 - **A rule** reads `When`, `Only if`, `Then`, in that order, then `Once`, `Not again for`, `After`.
   `Only if` always stands; with no condition it reads `Always`. A definition that extends another and
   writes no part of its own reads `As in its pattern`.
+- **Build's voice** (loka-mgcff.18; `voice.test.ts` reads every page of the sample world for it). A sentence never says its own page's kind or name (`A transport.`, `It is called …`
+  only while its pencil is open), a key or `~`. Weight is in kg from 1000 g; a length of time in its largest whole unit, days too; `once` and `twice`; a range of one number is that number; a
+  short pool is in capitals (`HP`). A light says how long it burns, a detail is called what the player reads. What begins a sentence has a capital, a value too.
 - **Words.** A thing is said by its name; one with no name by its key, spaces for `_`. An open filter reads as
   the widest word (*anyone*, *any room*). A word that can change carries a faint rule and is an inline link; the
   sentence's first other words are its verb.
@@ -1943,8 +1947,8 @@ sheet read it, so a file changed since is refused, never overwritten.
     sheet's top; only its picks differ. Pick order (loka-hcnlh.128): first what the room the
     player stands in holds (a person or item field: its people and items; a room field: that
     room), then the rest by name or title. Each pick is named by the thing's name or the room's
-    title, its key after it in brackets only where another has the same (loka-nj75c); a thing
-    with no name, or an unwritten title, is named by its key. Untouched, the row under the field
+    title, with where it is, or its number, only where another has the same (loka-mgcff.18); a thing
+    with no name, or an unwritten title, is named by its key as words. Untouched, the row under the field
     holds the first six picks in that order (the present one, if among them, picked), then `Type a name to find N more.` when there
     are more. From the first keystroke until a write, or until the
     field loses focus holding its present key, the row under the field holds, first, while the
@@ -1966,7 +1970,7 @@ sheet read it, so a file changed since is refused, never overwritten.
   - Open items: nothing marks a picker `stale` while the last compile is refused (its keys are
     the last good compile's). A refusal at a sheet's top scrolls
     away with the body on any long sheet (a sheet-wide question; the long-list pick refuses at
-    the field). A typed name two things share, or share but for case, is refused: a pick, or the name with its key, says which.
+    the field). A typed name two things share, or share but for case, is refused: a pick, or the name with what tells it apart, says which.
 
 ### Keys
 

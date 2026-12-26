@@ -7,9 +7,10 @@ import { toLine } from './conversation.tsx';
 import { load } from './generic.tsx';
 import { given, learnedBy, said } from './given.ts';
 import { areaName, brings, ruleRows } from './homes.tsx';
+import { pool } from './itemsaid.ts';
 import { known } from './known.ts';
 import type { Value } from './quiet.tsx';
-import { fileName, nameOf, PLACED, sheetFor, stem } from './refs.ts';
+import { fileName, nameOf, PLACED, placeOf, refOf, sheetFor, stem } from './refs.ts';
 import { whenPlays } from './trigger.tsx';
 
 const WORDS = {
@@ -103,6 +104,7 @@ const called = (ref: string, node: string) =>
   (node === 'reaction' && rules.get(ref)) ||
   (['population', 'replenish'].includes(node) && brings(ref)) ||
   (node === 'scene' && whenPlays(ref)) ||
+  (node === 'resource' && pool(named(ref))) ||
   (node === 'fact' && meant(ref)) ||
   (node === 'dialogue' && talk(ref, placed)) ||
   named(ref);
@@ -155,7 +157,11 @@ function apart(all: Thing[]) {
   }
   return [...same.values()]
     .flatMap((of) =>
-      of.length < 2 ? of : of.map((t, i) => ({ ...t, name: WORDS.twin(t.name, i + 1, of.length) })),
+      of.length < 2
+        ? of
+        : of
+            .sort((a, b) => (a.ref < b.ref ? -1 : 1)) // as refs.ts numbers them
+            .map((t, i) => ({ ...t, name: WORDS.twin(t.name, i + 1, of.length) })),
     )
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
 }
@@ -175,7 +181,9 @@ function read(): Thing[] {
     const [kind, page] = [NODE.get(learnedBy(ref) ? 'spell' : node), pageOf(ref, node)];
     if (!kind || !page) return [];
     const home = known.story?.homes?.[ref]?.at;
-    const where = home?.startsWith('area:') ? areaName(home.slice(5)) : home || at.get(ref);
+    const where =
+      placeOf(ref, known.story, known.rooms) ??
+      (home?.startsWith('area:') ? areaName(home.slice(5)) : home || at.get(ref));
     return [
       {
         ...{ ref, key: keyOf(ref), kind, page, name: called(ref, kind.node) },
@@ -226,10 +234,11 @@ export function inWords(why: string) {
   const last = all.pop()!;
   return `Still used by ${[all.join(', '), last].filter(Boolean).join(' and ')}. Change ${all.length ? 'those' : 'that'} first.`;
 }
-/** The title of `file`'s page, which its Delete says too: its name, with its key where another has the same; `fileSaid` for one with none. */
+/** The title of `file`'s page, which its Delete says too: its name alone, for the page says where it is; `fileSaid` for one with none. */
 export const titled = (file: string) => {
-  const name = fileName(file, known.files, known.story, known.rooms);
-  return name === stem(file) ? fileSaid(file) : name;
+  const ref = refOf(file, known.files);
+  const name = ref && nameOf(ref, known.story, known.rooms);
+  return !name || name === stem(file) ? fileSaid(file) : name;
 };
 known.titled = titled;
 known.inWords = inWords;

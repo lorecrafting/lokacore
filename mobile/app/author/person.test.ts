@@ -23,6 +23,7 @@ const { opened } = await import('./build/formwrite.ts');
 const { sheets } = await import('./build/sheet.tsx');
 const { ownCaption } = await import('./build/captions.ts');
 const { personSaid } = await import('./build/personsaid.ts');
+const often = (n: number) => ({ 1: 'once', 2: 'twice' })[n] ?? `${n} times`;
 const { inWords } = await import('./build/itempage.tsx');
 const quiet = await import('./build/quiet.tsx');
 await import('./build/generic.tsx'); // the import cycle's root
@@ -359,7 +360,8 @@ test('every person of the sample world is said', () => {
     const d = JSON.parse(readFileSync(new URL(f, root), 'utf8'));
     for (const p of personSaid(d, namer, NONE).flatMap((s) => s.said)) {
       const at = typeof p === 'string' || 'go' in p ? undefined : p.path.reduce((v, k) => v[k], d);
-      if (typeof at === 'number') assert.equal((p as { text: string }).text, String(at), f);
+      if (typeof at === 'number')
+        assert.equal((p as any).text, (p as any).path.at(-1) === 'attacks' ? often(at) : String(at), f); // prettier-ignore
     }
     return /…|undefined|\[object/.test(told(d));
   });
@@ -386,7 +388,7 @@ test('who a person is, in sentences', () => {
   const attack = { chance: 60, damage_min: 1, damage_max: 2, attacks: 2 };
   assert.equal(
     told({ hp: { maximum: 5 }, attack }, { ...NONE, spawned: true }),
-    'They come by a spawn. They have 5 hit points and can fight: they strike 2 times a round, they hit 60% of the time and do 1 to 2 damage.',
+    'They come by a spawn. They have 5 hit points and can fight: they strike twice a round, they hit 60% of the time and do 1 to 2 damage.',
   );
   assert.deepEqual(
     [{ hp: { maximum: 1 }, attack, unattackable: true }, { unattackable: true }, { attack }].map(

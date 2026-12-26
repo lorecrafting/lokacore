@@ -94,7 +94,7 @@ test('no builder label shows a ref, a schema path, a file name or ~', async () =
     'Old Bram',
     'person',
     'The Gate (room)',
-    'talk_1 (room)',
+    'talk 1 (room)',
     'fire (room)',
     'Old Bram (extends)',
   ])

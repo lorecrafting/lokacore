@@ -1,5 +1,6 @@
 // What an item is, a sentence for each part it has (docs/design: loka-mgcff.2). A value in one is a path into its file, so
 // a press can open the field there; what no sentence says stays under Everything else (thing.tsx).
+import { often } from '../../../../kernel/ts/play/say.ts';
 import type { Step } from './formwrite.ts';
 
 /** Words, a value at its path in the file, or (`go`) what opens a part of the page. */
@@ -18,6 +19,9 @@ function lasts(units: number, hour: number) {
   const said = Math.round(n * 10) / 10;
   return `${said} ${unit}${said === 1 ? '' : 's'}`;
 }
+/** `grams` as a person says a weight. */
+export const weighs = (grams: unknown) =>
+  grams === 0 ? 'nothing' : typeof grams !== 'number' ? String(grams ?? '…') : grams < 1000 ? `${grams} g` : `${+(grams / 1000).toFixed(2)} kg`; // prettier-ignore
 const list = (v: unknown, named: Named) =>
   (Array.isArray(v) ? v : []).map((x) => named('status', x?.status ?? x)).join(' and ') || '…';
 
@@ -33,8 +37,10 @@ const SAY: Record<string, Say> = {
   weapon: ({ weapon: { attack: a = {}, skill } }, v, named) => {
     const at = (k: string) => v(a[k], 'weapon', 'attack', k);
     return [
-      'A weapon. It ',
-      ...(a.attacks === undefined ? [] : ['strikes ', at('attacks'), ' times a round, ']),
+      'It ',
+      ...(a.attacks === undefined
+        ? []
+        : ['strikes ', v(often(a.attacks), 'weapon', 'attack', 'attacks'), ' a round, ']),
       ...['hits ', at('chance'), '% of the time and does ', at('damage_min'), ' to '],
       ...[at('damage_max'), ...(a.kind === undefined ? [] : [' ', at('kind')]), ' damage.'],
       ...(skill === undefined
@@ -55,7 +61,7 @@ const SAY: Record<string, Say> = {
       i ? (i === gives.length - 1 ? ' and ' : ', ') : '',
       ...g,
     ]);
-    return ['Food. Eating it ', ...(said.length ? said : ['does nothing yet']), '.'];
+    return ['Eating it ', ...(said.length ? said : ['does nothing yet']), '.'];
   },
   slot: ({ slot }, v) => [
     'The player ',
@@ -64,14 +70,20 @@ const SAY: Record<string, Say> = {
   ],
   fuel: ({ fuel: f }, v, named, hour) => {
     const at = (k: string) => v(f[k], 'fuel', k);
-    if (f.kind === 'supply')
-      return ['It refills a light with ', at('capacity'), ' ', at('unit'), '.'];
+    if (f.kind === 'supply') return ['It refills a light.']; // how much of what: under Everything else
+    // how long it burns is what the player sees: what it burns, and how fast, are under Everything else
+    const burns = (k: string) => v(lasts(f[k] / f.rate, hour), 'fuel', k);
     return [
-      ...['A light. It holds ', at('capacity'), ' ', at('unit'), ' at most, '],
-      ...[at('initial'), ' at the start'],
       ...(f.rate > 0
-        ? ['; a full one burns for ', v(lasts(f.capacity / f.rate, hour), 'fuel', 'rate')]
-        : []),
+        ? [
+            ...['It burns for ', burns('capacity'), ' when full, and starts '],
+            ...(f.initial === f.capacity
+              ? [v('full', 'fuel', 'initial')]
+              : f.initial
+                ? ['with enough for ', burns('initial')]
+                : [v('empty', 'fuel', 'initial')]),
+          ]
+        : ['It holds ', at('capacity'), ' ', at('unit'), ' at most, ', at('initial'), ' at the start']), // prettier-ignore
       '.',
       ...(f.supply === undefined
         ? []
@@ -103,10 +115,10 @@ const SAY: Record<string, Say> = {
     '.',
   ],
   bandage: ({ bandage: b }, v, named) => [
-    ...['A bandage. It stops ', v(named('bleed', b.effect), 'bandage', 'effect'), ' and needs '],
+    ...['It stops ', v(named('bleed', b.effect), 'bandage', 'effect'), ' and needs '],
     ...[v(named('skill', b.skill), 'bandage', 'skill'), '.'],
   ],
-  mass_grams: ({ mass_grams }, v) => ['It weighs ', v(mass_grams, 'mass_grams'), ' g.'],
+  mass_grams: ({ mass_grams }, v) => ['It weighs ', v(weighs(mass_grams), 'mass_grams'), '.'],
 };
 
 /** What item `d` is, a sentence a part it has, in one order; a value still to be written reads `…`. */

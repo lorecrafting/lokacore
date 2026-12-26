@@ -1,4 +1,4 @@
-// size: allow 710, the quest page: its cases share one compiled world and the page over it
+// size: allow 740, the quest page: its cases share one compiled world and the page over it
 // A quest's own page (author/build/quest.tsx, questpage.tsx, questwalk.tsx, questjournal.tsx, questways.ts). Its sentences
 // are questsaid.test.ts's. What acts on a quest is
 // the kernel's to say (kernel/ts/test/questpath.test.ts); here, how the page says it, where a line leads and what an Add writes.
@@ -428,10 +428,10 @@ test('what its parent wrote is read here, not changed or offered again', async (
   source = { extends: 'old_ring', name: SOURCE.name };
   let draw = await page('adds');
   const adds = () => labels(draw()).filter((l) => /Journal|Offer|Time limit|Hint|Other/.test(l));
-  const pencils = () => labels(draw()).filter((l) => /^Edit (?!what it is called)/.test(l));
+  const pencils = () => labels(draw()).filter((l) => /^Edit (?!what it is)/.test(l));
   assert.deepEqual([adds(), pencils()], [[], []]);
   assert.ok(!labels(draw()).includes('Edit how it begins'), 'nothing in it is its own');
-  for (const its of [/Begins.*Look\./, /with Hob\./, /Mine\./, /What has no pencil is written in old_ring\./])
+  for (const its of [/Begins.*Look\./, /with Hob\./, /Mine\./, /What has no pencil is written in old ring\./])
     assert.match(words(draw()), its); // prettier-ignore
   source = { ...source, journal: { active: { prose: 'Now.' } } };
   draw = await page('adds');
@@ -460,7 +460,7 @@ test('it counts its ways to end, and words to write need no pencil', async () =>
   const draw = await page('none');
   const pencils = labels(draw()).filter((l) => l.startsWith('Edit '));
   // a stop's words and its sentence share one
-  assert.deepEqual(pencils, ['Edit what it is called', 'Edit how it begins', 'Edit the goal', 'Edit “given”', 'Edit “kept”', 'Edit “sold”', 'Edit “late”']); // prettier-ignore
+  assert.deepEqual(pencils, ['Edit what it is', 'Edit how it begins', 'Edit the goal', 'Edit “given”', 'Edit “kept”', 'Edit “sold”', 'Edit “late”']); // prettier-ignore
   game.dialogues = game.scripted_actions = {} as never;
   assert.match(words((await page('none'))()), /Then it ends one of 2 ways/);
   delete game.quests[RING].deadline; // `keep` alone ends it now
@@ -607,15 +607,39 @@ test('each of its words and values is changed where it stands', async () => {
   );
 });
 
-// Breaks: a failure said in the endings' words; the words every ending has asked for again under each, or changed there with no word that they are shared.
+// Breaks: `once` a press where nothing is written, which opened a box that said the opposite (review of #978); or no press where it is.
+test('that it can be taken once is a press only where its file says so', async () => {
+  delete (source as any).repeatable;
+  const draw = await page('none');
+  assert.match(words(draw()), /It can be taken once\./);
+  await press(draw(), 'Edit what it is');
+  const once = () => nodes(draw()).filter((n) => n.props?.onPress && words(n) === 'once');
+  assert.equal(once().length, 0);
+  (source as any).repeatable = false;
+  const own = await page('none'); // its pencil still open
+  await press(own(), 'once');
+  assert.match(words(own()), /Can be taken againOnOff/);
+});
+
+// Breaks: a failure said in the endings’ words; the words every ending has said, or asked for, again under each (final review F11).
 test('an ending with no words of its own has the shared ones', async () => {
   const own = { resolved: { prose: 'It is done.' }, failed: { prose: 'You failed.' } };
   source.journal = { ...(source.journal as object), ...own };
   const draw = await page('none');
   assert.match(words(draw()), /Late✎You failed\./);
-  assert.match(words(draw()), /Given✎It is done\./);
+  assert.match(words(draw()), /one of 4 ways✎It is done\.Given✎The player says/, 'said once, over them all'); // prettier-ignore
+  const all = source.journal as any;
+  const mine = Object.fromEntries(['kept', 'sold', 'given', 'late'].slice(1).map((k) => [k, { prose: `${k} so.` }])); // prettier-ignore
+  source.journal = { ...all, outcomes: mine };
+  assert.doesNotMatch(
+    words((await page('none'))()),
+    /ways✎It is done\./,
+    'one alone has them under it',
+  );
+  source.journal = all;
+  await page('none');
   await press(draw(), 'Edit “given”');
-  assert.match(words(draw()), /Every ending with no words of its own has these\./);
+  assert.doesNotMatch(words(draw()), /Every ending with no words of its own has these\./);
   await press(draw(), 'Write words for this one only');
   assert.deepEqual(wrote()[0], [{ path: ['journal', 'outcomes', 'given'], value: { prose: '~' } }]);
 });

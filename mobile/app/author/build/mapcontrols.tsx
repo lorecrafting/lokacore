@@ -9,9 +9,9 @@ import { ink, ROW } from './build.ts';
 import { unwritten } from '../prose_rules.ts';
 import { CONTROL } from './sheet.tsx';
 
-/** A room in a box, the bar or a button (loka-hcnlh.131): its title, or its key marked unwritten (never `~`). */
+/** A room in a box, the bar or a button (loka-hcnlh.131): its title, or its key as words marked unwritten (never `~`). */
 export const titled = (r: MapRoom) =>
-  r.title && !unwritten(r.title) ? r.title : `${r.key} · unwritten`;
+  r.title && !unwritten(r.title) ? r.title : `${r.key.replaceAll('_', ' ')} · unwritten`;
 
 /** A room's box: see-through, as an exit may pass behind it, but for its name. */
 export function boxed(name: string, zoom: number, is: { here: boolean; selected: boolean }) {

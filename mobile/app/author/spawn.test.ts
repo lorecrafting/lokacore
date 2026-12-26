@@ -157,13 +157,13 @@ const press = async (k: string, key: string) => {
 // or with no control of its own; a floor said with no word of the wait it skips; what it has none of, said.
 test('a spawn reads who, how many and when, where and what each leaves', async () => {
   const plain =
-    /^spawn✎A spawn of a rat\. It brings up to 1 by day and 2 by night, from 20:00 to 6:00, never more than 2 at once\. They come in at The Hall\. Every hour, they walk between there and The Loft\. A lost one is replaced after 2 hours\. Each carries tail\. Each leaves bones when it dies\.＋ Add to itEverything else$/;
+    /^spawn✎It brings a rat: up to 1 by day and 2 by night, from 20:00 to 6:00, never more than 2 at once\. They come in at The Hall\. Every hour, they walk between there and The Loft\. A lost one is replaced after 2 hours\. Each carries tail\. Each leaves bones when it dies\.＋ Add to itEverything else$/;
   assert.match(await page(), plain);
   const never = { op: 'not', item: { op: 'all', items: [] } };
   source = { ...PLAN, day_target: 0 };
   assert.match(
     await page(),
-    /It brings up to 0 by day and 2 by night, from .* A lost one is replaced after/,
+    /It brings a rat: up to 0 by day and 2 by night, from .* A lost one is replaced after/,
   );
   source = { ...PLAN, item: undefined, floor: 1, chance: 5, wander_when: never };
   const said = await page();
@@ -174,16 +174,16 @@ test('a spawn reads who, how many and when, where and what each leaves', async (
   assert.doesNotMatch(said, /carries|undefined|…/);
   source = { ...PLAN, day_target: 0, night_target: 0, chance: 5 };
   const none = await page();
-  assert.match(none, /None comes by itself, 0 by day and 0 by night: only a rule brings them/);
+  assert.match(none, /Only a rule brings a rat: none comes by itself, 0 by day and 0 by night\./);
   assert.match(none, /A rule can bring one in the place of a lost one after 2 hours\./);
   assert.doesNotMatch(none, /is replaced|by a 5% chance/);
   source = { ...PLAN, corpse: 'dead' };
-  known.story!.names![at('npc', 'bat')] = 'a rat'; // two of one name, so each by its key too
+  known.story!.names![at('npc', 'bat')] = 'a rat'; // two of one name
   known.nodes.push({ kind: 'item', ref: at('item', 'dead') });
   known.story!.names![at('item', 'dead')] = 'the corpse of {victim}';
   assert.match(
     await page(),
-    /A spawn of a rat \(rat\)\..*Each leaves the corpse of a rat when it dies\./,
+    /It brings a rat \(2 of 2\): .*Each leaves the corpse of a rat when it dies\./,
   );
 });
 

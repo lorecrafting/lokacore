@@ -1,4 +1,4 @@
-// size: allow 316, one picker: every part of it reads the same leaf
+// size: allow 319, one picker: every part of it reads the same leaf
 
 // The sentence's pickers (sentence.tsx): the verb's, grouped and searched; a word's own field; and the parts a
 // sentence may still take. A pick writes one `/change`, and closes.
@@ -34,6 +34,7 @@ import {
   type Obj,
   type Step,
 } from './formwrite.ts';
+import { pool } from './itemsaid.ts';
 import { nameOf, oneName } from './refs.ts';
 import { known } from './known.ts';
 import { row } from './roomedit.tsx';
@@ -76,6 +77,8 @@ export const WORDS = {
 /** A definition's written name, with its key when another has the same; undefined for one with none. */
 export function names(kind: string, key: string) {
   const ref = known.nodes.find((n) => n.kind === kind && n.ref.endsWith(`/${key}`))?.ref;
+  if (kind === 'resource')
+    return pool((ref ? nameOf(ref, known.story, known.rooms) : key).replaceAll('_', ' '));
   return ref && nameOf(ref, known.story, known.rooms) !== key
     ? oneName(ref, known.files, known.story, known.rooms)
     : undefined;

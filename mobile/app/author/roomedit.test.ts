@@ -422,7 +422,7 @@ test("a person's Delete is greyed with how many places use it and still sends; w
   s.shown(); // the read sheet asks /users
   await settle();
   s.closed.length = 0;
-  await s.press('Delete goat · used in 0 places'); // zero agrees in number
+  await s.press('Delete goat'); // used in no place: nothing to say of it
   assert.deepEqual(s.closed, ['npc:goat', 'def:areas/yard/npcs/goat.json']);
 });
 
@@ -453,7 +453,7 @@ test('Delete tells two things of one name apart', async () => {
   const s = await opened(() => [409, { set: both.map((file) => ({ file, sha256: 'x' })) }]);
   await s.press('Delete hall');
   known.story = { ...known.story!, names: { 's:npc/hen': 'Old Hen', 's:npc/goat': 'Old Hen' } };
-  assert.ok(words(s.shown()).includes('Also deletes Old Hen (hen) · npc, Old Hen (goat) · npc'));
+  assert.ok(words(s.shown()).includes('Also deletes Old Hen · person, Old Hen (hall) · person'));
   await s.press('Cancel');
 });
 

@@ -10,7 +10,8 @@ import {
   type Obj,
   type Value,
 } from './abilitysaid.ts';
-import { pool, type Named, type Piece } from './itemsaid.ts';
+import { bare } from './refs.ts';
+import { pool, weighs, type Named, type Piece } from './itemsaid.ts';
 
 const n = (x: unknown) => String(x ?? '…');
 const hour = (h: unknown) => (typeof h === 'number' ? `${h}:00` : n(h));
@@ -21,13 +22,14 @@ const never = (p: Obj | undefined) =>
 /** Whether only a rule brings a spawn's members. */
 const none = (d: Obj) => d.day_target === 0 && d.night_target === 0;
 /** How many a spawn brings, and when. Its numbers are how far it fills up: none is taken away at dawn. */
-function many(d: Obj, v: Value): Piece[] {
+function many(d: Obj, v: Value, named: Named): Piece[] {
   const [day, night] = [v(n(d.day_target), 'day_target'), v(n(d.night_target), 'night_target')];
   const cap = v(n(d.cap), 'cap');
+  const who = d.npc === undefined ? [] : [' ', v(named('npc', d.npc), 'npc')];
   if (none(d))
-    return ['None comes by itself, ', day, ' by day and ', night, ' by night: only a rule brings them, at most ', cap, ' at once.']; // prettier-ignore
+    return ['Only a rule brings', ...(who.length ? who : [' them']), ': none comes by itself, ', day, ' by day and ', night, ' by night. There are never more than ', cap, ' at once.']; // prettier-ignore
   const hours = [v(hour(d.night_start), 'night_start'), ' to ', v(hour(d.night_end), 'night_end')];
-  return ['It brings up to ', day, ' by day and ', night, ' by night, from ', ...hours, ', never more than ', cap, ' at once.']; // prettier-ignore
+  return ['It brings', ...who, who.length ? ': up to ' : ' up to ', day, ' by day and ', night, ' by night, from ', ...hours, ', never more than ', cap, ' at once.']; // prettier-ignore
 }
 /** Where a spawn's members walk, and when one comes by chance: both are at the same times. */
 function moves(d: Obj, second: unknown, v: Value, named: Named, clock: Clock): Piece[][] {
@@ -50,15 +52,14 @@ export function spawnSaid(
   named: Named,
   clock: Clock,
 ): Piece[][] {
-  const who = d.npc === undefined ? 'the dead' : named('npc', d.npc).replace(/ \(\w+\)$/, ''); // no key: it is a name
+  const who = d.npc === undefined ? 'the dead' : bare(named('npc', d.npc));
   const corpse = named('item', d.corpse).replace('{victim}', who); // as the game names it
   // by chance, the wait only lets the next one come (settle.ts `encounter`)
   const one = none(d) ? 'A rule can bring one' : d.chance !== undefined && 'One can come';
   const late = one ? `${one} in the place of a lost one after ` : 'A lost one is replaced after ';
   const wait = [v(length(d.replacement_delay), 'replacement_delay'), clock(d.replacement_delay)];
   return [
-    d.npc === undefined ? ['A spawn.'] : ['A spawn of ', v(named('npc', d.npc), 'npc'), '.'],
-    many(d, v),
+    many(d, v, named),
     ['They come in at ', v(named('room', d.home), 'home'), '.'],
     ...moves(d, second, v, named, clock),
     [late, ...wait, '.'],
@@ -75,7 +76,7 @@ export function transportSaid(d: Obj, v: Value, named: Named): Piece[][] {
   const rooms = each(d.recovery_rooms).map((r) => named('room', r));
   const costs = d.fare !== 0; // a free one asks for no coin, whoever it names
   return [
-    ['A transport. The player boards it at the ', v(words(d.detail).replace(/^the /, ''), 'detail'), ' in ', v(named('room', d.room), 'room'), ' and goes to ', v(named('room', d.destination), 'destination'), '.'], // prettier-ignore
+    ['The player boards it at the ', v(named('detail', { room: d.room, key: d.detail }), 'detail'), ' in ', v(named('room', d.room), 'room'), ' and goes to ', v(named('room', d.destination), 'destination'), '.'], // prettier-ignore
     costs
       ? ['It costs ', v(n(d.fare), 'fare'), ' ', v(pool(named('resource', d.currency)), 'currency'), ', paid to ', v(named('npc', d.recipient), 'recipient'), '.'] // prettier-ignore
       : ['It is ', v('free', 'fare'), '.'],
@@ -83,14 +84,19 @@ export function transportSaid(d: Obj, v: Value, named: Named): Piece[][] {
       ? [['It is free while a corpse of theirs with something in it lies in ', v(list(rooms, 'or'), 'recovery_rooms'), '.']] // prettier-ignore
       : []),
     ['The way back is ', v(named('transport', d.reverse), 'reverse'), '.'],
-    ['The action that boards it is ', v(named('action', d.action), 'action'), '.'],
   ];
 }
+/** The action it is boarded with. */
+export const boardedSaid = (d: Obj, v: Value, named: Named): Piece[] => [
+  'The action that boards it is ',
+  v(named('action', d.action), 'action'),
+  '.',
+];
 
 export function buildingSaid(d: Obj, v: Value, named: Named): Piece[][] {
   const status = (k: string) => v(named('status', d[k]), k);
   return [
-    ['A building: the room it becomes once it is raised.'],
+    ['This is the room it becomes once it is raised.'],
     ...(d.locks?.enter ? [['The player can go in only if ', v(named('condition', d.locks.enter), 'locks', 'enter'), '.']] : []), // prettier-ignore
     ...(d.max_per_owner === undefined ? [] : [['The player can own at most ', v(n(d.max_per_owner), 'max_per_owner'), ' at once.']]), // prettier-ignore
     ...(d.weathering ? [['Raised or mended, it has the status ', status('weathering'), '.']] : []),
@@ -110,7 +116,7 @@ export function liquidSaid(d: Obj, v: Value, named: Named): Piece[][] {
   ];
   const said = does.flatMap((x, i) => [i ? (i === does.length - 1 ? ' and ' : ', ') : '', ...x]);
   return [
-    ['A liquid, counted in ', v(named('text', d.unit_label), 'unit_label'), '. A drink uses ', v(n(d.drink_amount), 'drink_amount'), ', and one weighs ', v(n(d.grams_per_unit), 'grams_per_unit'), d.grams_per_unit === 1 ? ' gram.' : ' grams.'], // prettier-ignore
+    ['It is counted in ', v(named('text', d.unit_label), 'unit_label'), '. A drink uses ', v(n(d.drink_amount), 'drink_amount'), ', and one weighs ', v(weighs(d.grams_per_unit), 'grams_per_unit'), '.'], // prettier-ignore
     ...(does.length ? [['A drink ', ...said, '.']] : []),
   ];
 }
