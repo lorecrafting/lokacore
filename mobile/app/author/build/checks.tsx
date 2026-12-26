@@ -2,17 +2,20 @@
 // refused), what is worth a look, then what is still to write (GET /todo), each thing by its name.
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
+import { KINDS } from '../../../../kernel/ts/play/kinds.ts';
+import type { Mend, MendLine } from '../../../../kernel/ts/play/storylist.ts';
 import { buildType, space } from '../../book/tokens.ts';
 import type { Message } from '../live.ts';
 import { checks, ink, type Check } from './build.ts';
 import { byThing, keyOf, refused, tellApart, type Missing, type Refused } from './checksaid.ts';
 import { go, unsaved, type Hooks } from './field.tsx';
-import { aim, aimAt, id, unaim, type At } from './formwrite.ts';
-import { heading } from './homes.tsx';
+import { aim, aimAt, id, unaim, type At, type Step } from './formwrite.ts';
+import { fileOf, heading } from './homes.tsx';
 import { onward, type Todo } from './onward.tsx';
-import { needed } from './given.ts';
+import { needed, said as wordsOf } from './given.ts';
 import { discard, putBack } from './linedraft.ts';
 import { known } from './known.ts';
+import { asName, plain } from './things.ts';
 import { unwritten } from '../prose_rules.ts';
 import * as quiet from './quiet.tsx';
 import { PROSE } from './sentence.tsx';
@@ -31,6 +34,16 @@ const WORDS = {
   discard: 'Discard',
   putBack: 'Restore',
   world: 'The world',
+  mend: {
+    rooms: ['The player cannot reach ', '.'],
+    dear: ['The player can never hold enough to pay for ', '.'],
+    ungiven: ['Some things cost ', ', and nothing gives the player any.'],
+    loss: ['The player makes money by selling ', '.'],
+    unsaid: ['Nothing says ', '.'],
+  } satisfies Record<keyof Mend, string[]>,
+  from: (who: string) => ` from ${who}`,
+  backTo: (who: string) => ` back to ${who}`,
+  unwrittenLine: 'an unwritten line',
   all: (n: number) =>
     n === 2 ? 'Write both, one after another' : `Write all ${n}, one after another`,
 };
@@ -60,7 +73,7 @@ export function checked(heard: Message & Said, api: Api, close: () => void, redr
   const under = (words: string, all: ReactNode[]) => (all.length ? [heading(words), ...all] : []);
   const all = [
     ...under(WORDS.fix, [...typed, ...together(wrong), ...odd]),
-    ...under(WORDS.look, together(look)),
+    ...under(WORDS.look, [...together(look), ...mendRows()]),
     ...under(
       WORDS.write,
       left.map((m) => missingRow(m, to)),
@@ -111,6 +124,46 @@ function refusalRow(r: Refused, c: Check, i: number, to: Act) {
     known.open(`def:${c.file}`);
   };
   return row(key, [led(to.name(r.ref!, r.name), c.file!, pressed(key, to, press)), `: ${r.said}`]);
+}
+/** What the reports find to mend (kernel/ts/play/mend.ts), a sentence each; a name in it is the way to its line. */
+function mendRows() {
+  const all = known.story?.mend;
+  if (!all) return [];
+  const line =
+    (whose: (who: string) => string) =>
+    ({ at, path, of }: MendLine) => {
+      const name = led(plain(of ?? at), `${at} ${path.join('.')}`, () => openAt(at, path));
+      return of ? [name, whose(plain(at))] : [name];
+    };
+  const text = (key: string) => {
+    const open = () => (aimAt('text.json', [key]), known.open('def:text.json'));
+    return [led(opening(wordsOf(key)), key, open)];
+  };
+  const found: Record<keyof Mend, (string | quiet.Value)[][]> = {
+    rooms: all.rooms.map((ref) => [asName(ref)]),
+    dear: all.dear.map(line(WORDS.from)),
+    ungiven: all.ungiven.map((ref) => [asName(ref)]),
+    loss: all.loss.map(line(WORDS.backTo)),
+    unsaid: all.unsaid.map(text),
+  };
+  return (Object.keys(found) as (keyof Mend)[]).flatMap((k) => {
+    const [n, [before, after]] = [found[k].length, WORDS.mend[k]];
+    const named = found[k].flatMap((p, i) => (i ? [i < n - 1 ? ', ' : ' or ', ...p] : p));
+    return n ? row(`mend ${k}`, [before!, ...named, after!]) : [];
+  });
+}
+/** Opens the page of `ref` at the field at `path`; in an area's one file that is under its kind and key. */
+function openAt(ref: string, path: Step[]) {
+  const file = fileOf(ref);
+  const [node, key = ''] = ref.split(':').at(-1)!.split('/');
+  const dir = KINDS.find((k) => k.node === node)?.dir;
+  aimAt(file, file.startsWith('areas/') && dir ? [dir, key, ...path] : path);
+  known.open(`def:${file}`);
+}
+/** The first words of a line, by which its author knows it. */
+function opening(words: string) {
+  if (unwritten(words)) return WORDS.unwrittenLine;
+  return `“${words.length > 40 ? `${words.slice(0, words.lastIndexOf(' ', 40))}…` : words}”`;
 }
 /** A line the compile did not take. */
 function keyRow(key: string, to: Act) {

@@ -71,3 +71,55 @@ test('a heard compile keeps the outline while a row refuses its field, and ends 
   reheard({ diagnostics: [{ rel: 'items/cup.json', path: 'items/cup.name' }] });
   assert.equal(aim.key, '', 'the refusal gone (an Undo): no outline');
 });
+
+// Breaks: a report's finding said by a key, said with nothing to mend, or its name opening the wrong page or field
+// (one in an area's one file is under its kind and key there).
+test('what the reports find to mend is a sentence each, its names the way to the line', async () => {
+  const { nodes } = await import('../book/__tests__/combat-book.test.ts');
+  const { checked } = await import('./build/checks.tsx');
+  const { aim } = await import('./build/formwrite.ts');
+  const { known } = await import('./build/known.ts');
+  const called = { 'room/attic': 'Attic', 'room/cellar': 'Cellar', 'room/loft': 'Loft', 'service/tomb': 'Tomb', 'npc/pell': 'Pell', 'item/rope': 'a rope', 'resource/oboli': 'oboli' }; // prettier-ignore
+  const from = (ref: string) => (/tomb/.test(ref) ? 'areas/town.json' : `${ref}.json`);
+  const refs = Object.entries(called).map(([k, name]) => [`w@1:${k}`, k, name] as const);
+  known.story = {
+    map: [],
+    names: Object.fromEntries(refs.map(([ref, , name]) => [ref, name])),
+    homes: Object.fromEntries(refs.map(([ref, k]) => [ref, { from: from(k) }])),
+  } as never;
+  const opens: string[] = [];
+  known.open = (id) => void opens.push(id);
+  type Drawn = { props?: any; key?: string };
+  const said = (mend: object): [string[], Drawn[]] => {
+    Object.assign(known.story!, { mend });
+    const none = () => {};
+    const all: Drawn[] = nodes(checked({ text: {}, said: [] }, async () => [200, []], none, none));
+    const words = (c: any): string =>
+      Array.isArray(c) ? c.map(words).join('') : (c?.props ? words(c.props.children) : (c ?? '')); // prettier-ignore
+    const lines = all.filter((n) => n.key === 'said' || n.props?.children === 'Nothing to check.');
+    return [lines.map(words), all.filter((n) => n.props?.accessibilityRole === 'link')];
+  };
+  const none = { rooms: [], dear: [], ungiven: [], loss: [], unsaid: [] };
+  assert.deepEqual(said(none)[0], ['Nothing to check.']);
+  const [lines, links] = said({
+    rooms: ['w@1:room/attic', 'w@1:room/cellar', 'w@1:room/loft'],
+    dear: [{ at: 'w@1:service/tomb', path: ['price'] }],
+    ungiven: ['w@1:resource/oboli'],
+    loss: [{ at: 'w@1:npc/pell', path: ['shop', 'offers', 0, 'sell'], of: 'w@1:item/rope' }],
+    unsaid: ['An old line that nobody in the world says now.'], // the test's text is its key
+  });
+  assert.deepEqual(lines, [
+    'The player cannot reach Attic, Cellar or Loft.',
+    'The player can never hold enough to pay for Tomb.',
+    'Some things cost oboli, and nothing gives the player any.',
+    'The player makes money by selling a rope back to Pell.',
+    'Nothing says “An old line that nobody in the world…”.',
+  ]);
+  const aimed = links.map((l) => (l.props.onPress(), aim.key));
+  assert.deepEqual(opens, ['def:areas/town.json', 'def:npc/pell.json', 'def:text.json']);
+  assert.deepEqual(aimed, [
+    'areas/town.json:["services","tomb","price"]',
+    'npc/pell.json:["shop","offers",0,"sell"]',
+    'text.json:["An old line that nobody in the world says now."]',
+  ]);
+});

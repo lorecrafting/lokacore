@@ -1008,7 +1008,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   `To fix`: a line per Book line whose field closed with its typed words unsaved (`<name>: … not saved.` over the words typed, so they can be read when no page draws the
   line any more; loka-hcnlh.178), then what the compile refused, all of one thing's together, then what is not confirmed. `Discard` on a line not saved drops its words and
   turns, in its place, into `Restore` (`discarded.`), until the line is next edited or the page reloads. A refusal of no file is `The world: …`, plain text.
-  `Worth a look`: what the compile warns of. `Still to write`: a row a thing, its name, then the name of each field with words to write (GET `/todo`, asked again per
+  `Worth a look`: what the compile warns of, then what the reports find to mend (`mend.ts`, in `/story`; loka-mgcff.23), one sentence for each kind that has something:
+  rooms the player cannot reach (never one that works from afar: a store, a vault, where a road or an arrest leads), a price above the most the player can hold, a money that things cost and
+  nothing gives, an item that sells back for more than it costs, and a line that nothing says. It names the things rather than counting them; a name opens its page at the price or the line.
+  These come with `/story`, after the compile, so the badge does not count them; the tables stay on the [command line](cartridge.md). `Still to write`: a row a thing, its name, then the name of each field with words to write (GET `/todo`, asked again per
   compile), each a press. What the badge counts and the list does not hold has a row of its own, so the two never disagree.
   A row whose line this page draws as a field closes every open sheet (on a phone one left open would cover the line; beside the page the pane covers
   nothing, so it stays) and opens that field. Any other opens the thing's page with the cursor in the field, on top of Checks, so Back returns to the list; a refusal that names
@@ -1996,7 +1999,7 @@ sheet read it, so a file changed since is refused, never overwritten.
 - **Every field of every kind** is reached: on its page, or behind `Fields`. `captions.test.ts` and `ability.test.ts` hold that each has a plain name; `worldpage.test.ts`, `item.test.ts` and `settings.test.ts` that those pages draw or offer all of theirs.
 - **Not reached** in Build: named conditions (`conditions/<key>.json`), and `extends` and `with` on a thing that exists already (loka-hcnlh.184.40). Conversations of one person, and
   rules on one event, are tried in the order of their file names: a page shows that order, and only a new name changes it. The content reports of
-  [cartridge](cartridge.md) that are not named here (`roam`, `coverage`, the money ledger and the like) are run from the command line.
+  [cartridge](cartridge.md) that are not named here (`roam`, `coverage`, the money ledger and the like) are run from the command line; what they find to mend is a sentence each in Checks.
 - **Not in the engine**, so no page promises it: a wandering group over more than two rooms; a quest with several goals at once; a spell without an aim at someone who came
   by a spawn; a spell that uses up a thing (loka-kgd.83); a named item moved to a room outside its own rule; a schedule that reads one player; a cutscene that plays twice
   or can be skipped; a history of past steps.
