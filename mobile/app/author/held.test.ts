@@ -4,7 +4,7 @@ import { beforeEach, test } from 'node:test';
 import { change } from '../../../kernel/ts/play/edit_model.ts';
 import type { Ops, Step } from './build/formwrite.ts';
 import '../book/__tests__/combat-book.test.ts'; // reads .tsx
-const { drafts, gone, holding } = await import('./build/formwrite.ts');
+const { drafts, gone, holding, opened } = await import('./build/formwrite.ts');
 const { overlaid, settle, waits, full, whole } = await import('./build/held.ts');
 
 const row = { type: 'object', required: ['to'], properties: { to: {}, by: {}, tags: { type: 'array', items: { type: 'string' }, minItems: 1 } } }; // prettier-ignore
@@ -26,7 +26,7 @@ const seen = () => (overlaid(FILE, { doc: disk }).doc as typeof disk).rows;
 const [x, y, z] = [{ to: 'x' }, { to: 'y' }, { to: 'z' }];
 beforeEach(() => {
   holding.length = 0;
-  drafts.clear();
+  (drafts.clear(), opened.clear());
   now([x, y]);
 });
 
@@ -90,7 +90,9 @@ test('a held change goes with its row when the rows move under it, a new one to 
   write(['rows', 1, 'tags'], []);
   drafts.set(`${FILE}:["rows",1,"by"]`, 'typed');
   write(['rows', 0, 'tags'], []);
+  opened.add(`tray ${FILE}:["rows",1] talk`);
   now([z, x, y]);
+  assert.deepEqual([...opened], [`tray ${FILE}:["rows",2] talk`]);
   assert.deepEqual(seen(), [z, { to: 'x', tags: [] }, { to: 'y', tags: [] }]);
   assert.deepEqual([...drafts], [[`${FILE}:["rows",2,"by"]`, 'typed']]);
   remove('rows', 1, 'tags');
@@ -121,6 +123,16 @@ for (const [why, was, then] of [
     );
     assert.equal(drafts.size, 0);
   });
+
+// Breaks: a read of a file shuts the pencil open in it, or leaves behind one open in a file that went to an area.
+test('an open pencil stays open when its file is read, and goes with it to an area', () => {
+  const open = (file: string) => [`tray ${file}:["rows",0] talk`, `${file} adds`];
+  opened.add(open(FILE)[0]!).add(open(FILE)[1]!);
+  for (const file of [FILE, `areas/x/${FILE}`]) {
+    settle(file, disk);
+    assert.deepEqual([...opened], open(file));
+  }
+});
 
 // Breaks: what is held for a file that was deleted goes into another one made under its name.
 test('what is held for a file deleted meanwhile stands again when the same file is back, and only then', () => {

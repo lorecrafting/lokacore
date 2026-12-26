@@ -64,9 +64,9 @@ const tail = (file: string) => file.split('/').slice(-2).join('/');
 function brought(file: string) {
   const is = (f: string) => f !== file && tail(f) === tail(file);
   for (const k of new Set([...drafts.keys(), ...opened, cursor() ?? ''])) {
-    const f = k.split(':[')[0]!;
-    if (!is(f)) continue;
-    const to = file + k.slice(f.length);
+    const f = /[^\s:]+\.json/.exec(k)?.[0]; // a field, a pencil's tray, an open list: each names its file somewhere
+    if (!f || !is(f)) continue;
+    const to = k.replace(f, file);
     rekey(k, to);
     if (opened.delete(k)) opened.add(to);
   }

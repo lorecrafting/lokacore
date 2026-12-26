@@ -168,7 +168,8 @@ export function rekey(from: string, to: string) {
  * once (held.ts `settle`). */
 export function follow(file: string, moved: [Step[], Step[]][]) {
   const key = (p: Step[]) => `${file}:${JSON.stringify(p).slice(0, -1)}`;
-  const to = (k: string) => {
+  const to = (k: string): string => {
+    if (k.startsWith('tray ')) return `tray ${to(k.slice(5))}`; // its pencil (tray.ts)
     const [a, b] = moved.map((m) => m.map(key)).find(([a]) => k.startsWith(a!) && /[,\]]/.test(k[a!.length] ?? '')) ?? []; // prettier-ignore
     return a === undefined ? k : b + k.slice(a.length);
   };
