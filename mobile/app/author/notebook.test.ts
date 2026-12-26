@@ -77,6 +77,8 @@ test('a put-back of a changed file shows `<name> changed since; not undone.`', a
   assert.deepEqual(s.posts, [['/undo', { id: 7 }]]);
   const said = nodes(roomedit.refusal()).map(words);
   assert.ok(said.includes('loft changed since; not undone.'), said.join('|'));
+  // Breaks (final review F24): said only at the top of a panel whose foot this is
+  assert.ok(nodes(recentRows()).map(words).includes('loft changed since; not undone.'));
 });
 
 // Breaks: a world press posting the current world's key or none, or the Book reloading before

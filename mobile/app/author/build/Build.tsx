@@ -1,4 +1,4 @@
-// size: allow 370, the chrome: the strip, the sheet host and the seam are one closure over the builder state
+// size: allow 371, the chrome: the strip, the sheet host and the seam are one closure over the builder state
 // Build mode's chrome (docs/system/book-ui.md#author-mode; slice 1.2): the Build toggle and strip,
 // the sheet host, auto-hold. Only the author preview requires it (author/seam.test.ts: `BUILD`).
 import { useState, type ReactNode } from 'react';
@@ -244,6 +244,7 @@ function wrote(w: Done) {
 }
 /** The Undo chip for `w`, kept so the reload a structural compile brings shows it on. */
 function showUndo(w: Done) {
+  if (undo) setBehind(undo); // a line's write puts no chip away first, as a sheet's does (onWrite)
   keepLast((undo = w));
   redrawStrip();
 }

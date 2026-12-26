@@ -1,4 +1,4 @@
-// size: allow 668, a cut page’s caption, the phone field tests, the Checks refusal (shown, cleared) and the name-or-title pencil cases join the field seam’s harness
+// size: allow 700, a cut page’s caption, the phone field tests, the Checks refusal (shown, cleared) and the name-or-title pencil cases join the field seam’s harness
 // Build's in-place field (docs/system/book-ui.md#author-mode; slice 1.3): a room description's
 // line opens its field through the Book seam. The server's /line and /edit: kernel/ts/test/author.test.ts.
 import assert from 'node:assert/strict';
@@ -638,4 +638,50 @@ test("the field takes its line's height; a coarse pointer shows Save and Cancel 
     delete (globalThis as { matchMedia?: unknown }).matchMedia;
     sent.length = 0;
   }
+});
+
+// Breaks (final review F21, F36): words typed when the author server had stopped refused with a number and no way on; or
+// words typed after an emptied field's notice never saved.
+test('a stopped server keeps the words and tries again; an emptied field typed in again saves', async () => {
+  const input = await opened(LINKED, at(LINKED));
+  input.props.onChangeText('');
+  input.props.onSubmitEditing();
+  input.props.onChangeText('A dry loft.');
+  answers = [[502, null]];
+  input.props.onSubmitEditing();
+  await tick();
+  assert.match(JSON.stringify(page(LINKED)), /Not saved, and kept here\./);
+  answers = [[200, { id: 21 }]];
+  page(LINKED).find((n) => n.props?.children === 'Try again').props.onPress(); // prettier-ignore
+  await tick();
+  assert.deepEqual(edits().map((e) => e.words), ['A dry loft.', 'A dry loft.']); // prettier-ignore
+  sent.length = 0;
+});
+
+// Breaks (final review F24): Undo ending with the last write, so the one before it cannot be taken back.
+test('Undo goes on to the write before', async () => {
+  await write(31);
+  await write(32);
+  const row = (id: number, of?: number) => ({ id, by: 'editor', of });
+  answers = [[200, null], [200, [row(33, 32), row(32), row(31)]]]; // prettier-ignore
+  button('Undo edit').props.onPress();
+  for (let i = 0; i < 4; i++) await tick();
+  sent.length = 0;
+  answers = [[200, null], [200, [row(34, 31), row(33, 32), row(32), row(31)]]]; // prettier-ignore
+  button('Undo edit').props.onPress();
+  for (let i = 0; i < 4; i++) await tick();
+  assert.equal(sent.find(([path]) => path === '/__author/undo')![1].id, 31);
+  assert.equal(button('Undo edit'), undefined, 'nothing is left to take back');
+  sent.length = 0;
+});
+
+// Breaks (final review F23): a refusal following the author onto every page opened after it.
+test('a refusal is left behind with its page', async () => {
+  const { refused, tell } = await import('./build/roomedit.tsx');
+  build.open('contents');
+  tell('Still used by The Mill. Change that first.');
+  await tick();
+  assert.notEqual(refused(), '');
+  build.open('checks');
+  assert.equal(refused(), '');
 });

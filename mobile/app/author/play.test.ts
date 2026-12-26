@@ -1,3 +1,4 @@
+// size: allow 520, the page's rows and panel.tsx's place hooks share one controlled game
 // The playtest's page (author/build/play.tsx, cheats.tsx): its rows as drawn and pressed, the
 // cheats and time through the real panel.tsx placeHooks over a controlled game.
 import assert from 'node:assert/strict';
@@ -136,10 +137,11 @@ function panel() {
   });
   let game = opened();
   const session = { game: () => game };
-  const startOver = () => void (game = opened()); // a fresh game, as App.tsx's start over
+  const starts = { n: 0 };
+  const startOver = () => void (starts.n++, (game = opened())); // a fresh game, as App.tsx's start over
   (context.exports as any).useAuthorPanel({ redraw: () => {}, session, startOver }, game);
   playWith({ game: () => hooks, heard: () => ({}) });
-  return { context, hooks, sent };
+  return { context, hooks, sent, starts };
 }
 
 // Break: the tab's Set fact sent past panel.tsx's recording path (an accepted cheat no step, so
@@ -490,4 +492,20 @@ test("the page's foot has the last edit's timing", () => {
     [true, false],
     'a Book opened later is no slow change',
   );
+});
+
+// Breaks (final review F2): Go there starting the playtest again, so what the player holds, wears and has begun is gone; or
+// nothing said when it had to, as in a fight; or no way to start again when that is wanted.
+test('Go there is one more step of the play; Start again is its own press', () => {
+  stored.clear();
+  const { hooks, starts } = panel();
+  hooks.cheat({ op: 'set_fact', fact: 'lit', value: true });
+  assert.deepEqual([hooks.goTo('hall'), starts.n], ['', 0]);
+  const keys = [...hooks.place().steps].map((s: any) => s.intent.action_key);
+  assert.deepEqual(keys, ['dev_set_fact', 'dev_go_to_room']);
+  playWith({ game: () => hooks as any, heard: () => ({}) });
+  press('Start again');
+  assert.equal(hooks.place().steps.length, 0);
+  assert.ok(off('Start again'), 'nothing to start again from');
+  stored.clear();
 });
