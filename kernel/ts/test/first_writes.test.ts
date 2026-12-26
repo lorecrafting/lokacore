@@ -12,7 +12,8 @@ import { editor } from '../play/mapedit.ts';
 
 // Breaks: New for a field reading a file that is not there to write it (a world with no words refused its first New), or
 // writing over one New itself just made from the hash it had before; a file New did not write taken as it is now, not as
-// the page read it (its edit from elsewhere written over); or cartridge.json handed on as the thing made.
+// the page read it (its edit from elsewhere written over); or cartridge.json handed on as the thing made; or a page's
+// own write reading a file it knows is not there.
 test('what New for a field writes makes the file that is not there, and reads again the one New made', async () => {
   const sent: [string, any][] = [];
   const files = ['cartridge.json', 'npcs/wolf_npc.json', 'text.json'];
@@ -45,6 +46,8 @@ test('what New for a field writes makes the file that is not there, and reads ag
     ['change', { file: 'text.json', was: 'now text.json', ops }],
     ['change', { file: 'npcs/hob.json', was: 'then', ops }],
   ]);
+  await edits.change(['facts.json', null, ops]);
+  assert.deepEqual(sent.at(-1), ['change', { file: 'facts.json', was: null, ops }]);
 });
 
 // Breaks: the first words of a new world refused (it has no text.json), its undo leaving an empty file, words written
