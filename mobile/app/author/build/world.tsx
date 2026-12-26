@@ -1,3 +1,4 @@
+// size: allow 320, a named field: its picks, its New, its typing and its refusal in one place
 // The World card's block (slices 6.1a-b), which a root field the registry gives to
 // world.tsx draws as (generic.tsx `claims`), and its long-list field; the World tab is worldtab.tsx's.
 import { cloneElement, type ReactElement } from 'react';
@@ -32,7 +33,7 @@ import {
   type Ops,
   type Step,
 } from './formwrite.ts';
-import { ordered } from './refs.ts';
+import { offers, ordered } from './refs.ts';
 import { known } from './known.ts';
 import { row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
@@ -96,7 +97,13 @@ const rootKeys = (read: Read) => {
 
 type Read = (file: string) => unknown;
 /** A long field at `p` naming one of `got`'s keys, in their pick order and each by name (refs.ts). */
-const ref = (read: Read, at: At, p: Step[], v: string, got: { kind: string; keys: string[] }) =>
+const ref = (
+  read: Read,
+  at: At,
+  p: Step[],
+  v: string,
+  got: { kind: string; keys: string[]; nodes?: typeof known.nodes },
+) =>
   field(
     id(at, p),
     ownCaption(at.kind, p.slice(at.entry ?? 0), v) ?? caption(p, v),
@@ -106,7 +113,7 @@ const ref = (read: Read, at: At, p: Step[], v: string, got: { kind: string; keys
       ...ordered(
         got.kind,
         fitting(p, got.kind, got.keys, known.story?.facts, read(at.file)),
-        known.nodes,
+        got.nodes ?? known.nodes,
         known.story,
         known.rooms,
         known.here(),
@@ -133,6 +140,8 @@ export const refs = (read: Read) => (at: At, p: Step[], v: unknown, s: Shape) =>
   const own = p.slice(at.entry ?? 0);
   const alone = own.length === 2 || typeof p.at(-1) === 'number';
   const hour = at.kind === 'npcs' && own[0] === 'daily_schedule' && alone && typeof v === 'string';
+  if (at.kind === 'rooms' && own.length === 4 && own[2] === 'actions')
+    return ref(read, at, p, (v as string) ?? '', { kind: 'action', ...offers(known.nodes) });
   // a global ref's object keeps its own form
   if (
     !(hour || (s.as === 'claimed' && s.claim === 'DefinitionRef')) ||

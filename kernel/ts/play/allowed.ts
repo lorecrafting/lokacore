@@ -52,6 +52,9 @@ const OWNERS: Record<string, string> = {
   'populations.hunts': 'fact',
   'actions.policy': 'policy', // its least `all` (resolve.ex:415)
   'reactions.when': 'policy',
+  'reactions.once': 'policy fact', // lowered to a fact and a guard on it (reaction_once.ex)
+  'reactions.cooldown': 'policy fact',
+  'dialogues.choices.once': 'policy fact', // dialogue_once.ex
   'barriers.opens_when': 'policy',
   'dialogues.policy': 'policy',
   'dialogues.choices.policy': 'policy', // a choice's policy is a root too (dialogue_links.ex:12; policies.ex:26)
@@ -250,3 +253,8 @@ export const declares = (
   const ops = declaring(lacking(value, cart.doc.requires?.capabilities ?? {}));
   return ops?.length ? [['cartridge.json', cart.was, ops] as [string, string, typeof ops]] : [];
 };
+
+// what the game sends for itself, or a page's own button sends: nobody offers one in a room
+const UNOFFERED = /^(dev_|elapsed|run_job|continue|choose|close_choice|raise_attribute)/;
+/** The commands a room's `actions` may name beside the game's own (scripted_actions.ex `known`). */
+export const COMMANDS = REGISTRY.flatMap((c) => c.commands ?? []).filter((k) => !UNOFFERED.test(k));

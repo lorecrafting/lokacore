@@ -76,6 +76,16 @@ function banded(doc: unknown, o: Ops, text: Obj, said: Ops): Ops {
   });
 }
 
+/** What the kernel wants said beside a fact of one person toward another (docs/system/mechanics.md "Declaration"):
+ * it is one for each person, and the world's. */
+const paired = (o: Ops): Ops =>
+  o
+    .filter((x) => x.path.at(-1) === 'npc_pair' && x.value === true)
+    .flatMap(({ path }) => [
+      { path: [...path.slice(0, -1), 'per_subject'], value: true },
+      { path: [...path.slice(0, -1), 'scopes'], value: ['instance'] },
+    ]);
+
 /** Every write of `o` to `at`'s file, whose document is `doc`: one a file, cartridge.json's first. */
 export function turns(at: At, doc: unknown, o: Ops, cart: Cart | undefined, text: Source): Write[] {
   const kind = at.kind!;
@@ -83,6 +93,7 @@ export function turns(at: At, doc: unknown, o: Ops, cart: Cart | undefined, text
   const root = !at.file.includes('/') && at.file !== 'text.json';
   const own: Ops = root ? o.map((x) => ('delete' in x ? x : { ...x, value: keyed(x.value, x.path as Step[], text.doc as Obj, said) })) : [...o]; // prettier-ignore
   if (root) own.push(...banded(doc, own, text.doc as Obj, said));
+  own.push(...paired(own));
   const on: Ops = [];
   if (cart) {
     const sets = own.filter((x) => !('delete' in x));

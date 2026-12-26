@@ -1,5 +1,6 @@
 // A reference field's picks in their order (loka-hcnlh.128, audit F6.1): what the Book's room holds
 // first (a room field: that room), then the rest, each by its name; the key is the name of the unnamed.
+import { COMMANDS } from '../../../../kernel/ts/play/allowed.ts';
 import { unwritten } from '../prose_rules.ts';
 
 type Node = { ref: string; kind: string };
@@ -10,6 +11,16 @@ type Told = {
 };
 /** The edges from what starts in a room (a person, a cutscene; an item) to that room. */
 export const PLACED = new Set(['.room', '.location.room']);
+
+/** What a room's `actions` may name (scripted_actions.ex `known`): the game's actions, quests and dialogues, as `nodes` of
+ * one kind, and the commands. */
+export const offers = (nodes: Node[]) => {
+  const own = nodes.filter((n) => ['action', 'quest', 'dialogue'].includes(n.kind));
+  return {
+    nodes: own.map((n) => ({ ...n, kind: 'action' })),
+    keys: [...new Set([...own.map((n) => keyOf(n.ref)), ...COMMANDS])],
+  };
+};
 
 /** `keys` of `kind` ordered for a pick, and each key's name, with its key where another has the same: those joined to room
  * `here` (its key) first. */
