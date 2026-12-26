@@ -7,7 +7,7 @@ import type { Ending } from '../../../../kernel/ts/play/questpath.ts';
 import { lines, told } from '../../../../kernel/ts/play/say.ts';
 import { timeLeft } from '../../book/model.ts';
 import { dur } from '../../book/words.ts';
-import { size, space, type } from '../../book/tokens.ts';
+import { buildType, size, space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { opened, toggle, type Obj } from './formwrite.ts';
 import { given } from './given.ts';
@@ -45,7 +45,7 @@ const WORDS = {
   led: (name: string) => `a patrol led by ${name}`,
   expedition: 'the expedition is walked to its end',
 };
-const SAID = { ...type.small, color: ink('dim'), paddingHorizontal: space.md } as const; // mutate-skip: style
+const SAID = { ...buildType.note, color: ink('dim'), paddingHorizontal: space.md } as const; // mutate-skip: style
 /** A dim line of a quest's page that no press opens. */
 export const line = (words: string, key: string) => (
   <Text key={key} style={SAID}>

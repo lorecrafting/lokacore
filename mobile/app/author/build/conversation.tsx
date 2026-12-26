@@ -9,7 +9,7 @@ import {
   type Dialogues,
   type Line,
 } from '../../../../kernel/ts/play/script.ts';
-import { size, space, type } from '../../book/tokens.ts';
+import { buildType, size, space } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
 import { arrive, ask } from './arrive.ts';
 import { ink } from './build.ts';
@@ -40,7 +40,7 @@ const WORDS = {
 type Doc = Record<string, any>;
 const FIELDS = ['policy', 'prompt', 'choices', 'keyword', 'entry', 'riddle', 'quest', 'name'];
 const INNER = FIELDS.filter((f) => f !== 'entry'); // a line only an answer leads to: it opens nothing
-const DIM = { ...type.small, color: ink('dim') };
+const DIM = { ...buildType.note, color: ink('dim') };
 
 const compiled = () => (given?.canon().dialogues ?? {}) as unknown as Dialogues;
 /** Dialogue `ref`'s source: its own file, or its place in its area's one file. */

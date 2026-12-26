@@ -213,7 +213,12 @@ test('a page of Build’s stands in the Book’s place, and the list beside it',
   assert.deepEqual([names(), book()], [['The Ring', 'Project'], true]);
   assert.deepEqual([walked(), walked('PageDown'), walked('a')], [false, false, true]);
   const title = nodes(framed()[0]).find((n) => n.props?.accessibilityRole === 'header').props;
-  assert.deepEqual([title.style.fontSize, title.style.textAlign], [type.pageTitle.fontSize, 'center']); // prettier-ignore
+  assert.match(
+    title.style.fontSize,
+    /^clamp\(28px, .*, 32px\)$/,
+    'the mock’s: 32, and 28 on a phone',
+  );
+  assert.equal(title.style.textAlign, 'center');
   assert.equal(way(0).accessibilityLabel, 'Back to Page', 'the Book’s page, not the list in sight');
   way(0).onPress();
   assert.deepEqual([names(), book()], [['Project'], false], 'the list stays');

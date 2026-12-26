@@ -11,7 +11,7 @@ import {
   type Kind,
   type On,
 } from '../../../../kernel/ts/play/scene_trigger.ts';
-import { space, type } from '../../book/tokens.ts';
+import { buildType, space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { INPUT } from './form.tsx';
 import { BUSY, drafts, id, keep, opened, ops, send, toggle, type At, type Step } from './formwrite.ts'; // prettier-ignore
@@ -61,7 +61,7 @@ const KINDS: Kind[] = [
   'action',
   'rest',
 ];
-const LABEL = { ...type.label, color: ink('dim') };
+const LABEL = { ...buildType.heading, color: ink('dim') };
 
 type Put = (o: On | undefined) => unknown;
 /** A row of trigger picks, `now` lit (first when none offers it); a pick puts

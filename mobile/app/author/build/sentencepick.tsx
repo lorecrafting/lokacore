@@ -18,7 +18,7 @@ import {
   type Piece,
 } from '../../../../kernel/ts/play/say.ts';
 import { choices, reachable } from '../../../../kernel/ts/play/world_card.ts';
-import { space, type } from '../../book/tokens.ts';
+import { buildType, space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { field, INPUT, LABEL } from './form.tsx';
 import {
@@ -188,7 +188,9 @@ export function verbs(l: Leaf) {
     </View>
   );
 }
-const noted = (words: string) => <Text style={{ ...type.small, color: ink('dim') }}>{words}</Text>;
+const noted = (words: string) => (
+  <Text style={{ ...buildType.note, color: ink('dim') }}>{words}</Text>
+);
 
 const propsOf = (l: Leaf) => {
   const b = l.branches[branchOf(l.branches, l.v)] ?? {};

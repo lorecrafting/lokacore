@@ -2,11 +2,22 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { Text, View } from 'react-native';
 import { contrast, usePalette } from '../book/palette.ts';
-import { color, motion, opacity, radius, size, sound, space, type } from '../book/tokens.ts';
+import {
+  buildType,
+  color,
+  motion,
+  opacity,
+  radius,
+  size,
+  sound,
+  space,
+  type,
+} from '../book/tokens.ts';
 
 const textRoles = ['fg', 'dim', 'action', 'danger', 'warning'] as const;
 
 type Palette = (typeof color)['light'];
+const build = Object.fromEntries(Object.entries(buildType).map(([k, v]) => [`build ${k}`, v]));
 
 // One role's swatch, value and, for a text role, its ratio on bg and card.
 function Swatch({ p, role, hex }: { p: Palette; role: string; hex: string }) {
@@ -56,7 +67,7 @@ function Type() {
   const c = usePalette();
   return (
     <View style={{ padding: space.page, gap: space.xl }}>
-      {Object.entries(type).map(([name, style]) => (
+      {Object.entries({ ...type, ...build }).map(([name, style]) => (
         <View key={name}>
           <Text style={{ ...('fontFamily' in style ? {} : type.body), ...style, color: c.fg }}>
             The lantern swings over the gate

@@ -1,4 +1,4 @@
-// size: allow 440, a paragraph's field, the walk's lines, the double-click's field and the draft a line keeps share the field's module state
+// size: allow 450, a paragraph's field, the walk's lines, the double-click's field and the draft a line keeps share the field's module state
 // Build's in-place field (docs/system/book-ui.md#author-mode; slice 1.3 of
 // docs/rnd/in-game-builder-mode-2026-11-19.md §7): in Build a tap on a description's plain words
 // opens a field on that line, through the Book seam; outside Build a double-click does (page.ts). A
@@ -7,7 +7,7 @@
 import { type ComponentProps, type ReactNode } from 'react';
 import { Text, TextInput } from 'react-native';
 import { ungapped } from '../../book/Text.tsx';
-import { type } from '../../book/tokens.ts';
+import { buildType } from '../../book/tokens.ts';
 import { NAMED } from '../../../packages/game-view/line_words.ts';
 import type { api } from './page.ts';
 import { asSaved, noFieldNote, paragraphed, saving, unwritten, PEN } from '../prose_rules.ts';
@@ -176,7 +176,7 @@ const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
 const keep = (e: { preventDefault: () => void }) => e.preventDefault();
 /** An unwritten line's name in place of its `~` (ruling 9). */
 const hint = (name: string, ruled = false) => (
-  <Text key="blank" style={[{ ...type.small, color: ink('dim') }, ruled && BLANK]}>
+  <Text key="blank" style={[{ ...buildType.note, color: ink('dim') }, ruled && BLANK]}>
     {name}
   </Text>
 );
@@ -412,6 +412,7 @@ function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
       onKeyPress={(e) => {
         const k = e.nativeEvent as { key: string; shiftKey?: boolean };
         if (k.key === 'Escape') done(h, f);
+        if (k.key === 'Tab' && !k.shiftKey && /^room\.[^.]+\.(title|name)$/.test(f.key)) onto(h, e);
         if (k.key === 'Enter' && k.shiftKey && !breaks) e.preventDefault(); // one line
       }}
       style={[p.style, FIELD, breaks ? { ...GROWS, minHeight: f.tall } : { height: f.tall }]}
@@ -427,6 +428,15 @@ function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
       </Text>
     )),
   ];
+}
+/** Tab from a room's name goes on to the words under it, as in any form, not to their pencil: what is typed next is theirs. */
+function onto(h: Hooks, e: { preventDefault: () => void; target: unknown }) {
+  const at = e.target as HTMLElement;
+  const next = walkable(false).find((n) => at.compareDocumentPosition(n) & 4);
+  const key = next && boxes.get(next)!.key;
+  if (!key?.endsWith('.description')) return;
+  (e.preventDefault(), at.blur()); // which saves it
+  void edit(h, key);
 }
 const KEEP = { onMouseDown: keep } as object; // keeps the focus: a blur would save before Cancel
 /** The presses under the field: a notice's choices, or a phone's Save and Cancel. */

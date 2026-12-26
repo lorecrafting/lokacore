@@ -2,7 +2,7 @@
 // its draft is kept under its place and the words it had, and follows it as the pages change.
 import { cursor, drafts, hiding, rekey } from './formwrite.ts';
 import { Text, View } from 'react-native';
-import { type } from '../../book/tokens.ts';
+import { buildType } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { known } from './known.ts';
@@ -67,7 +67,7 @@ export const strays = (file: string, keys: string[]) =>
 export const lost = (file: string) =>
   strays(file, source(file) ? take(file) : []).map(([key, words]) => (
     <View key={`lost ${key}`} style={row}>
-      <Text selectable style={{ ...type.small, color: ink('danger'), flexShrink: 1 }}>
+      <Text selectable style={{ ...buildType.note, color: ink('danger'), flexShrink: 1 }}>
         {WORDS.stray(words)}
       </Text>
       {act(WORDS.discard, () => (drafts.delete(key), known.redraw()), undefined, `discard ${key}`)}

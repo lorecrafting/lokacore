@@ -2,7 +2,7 @@
 // day, written in game seconds; beside it what it comes to in real time, where the world's time follows the real clock.
 import { Text, TextInput } from 'react-native';
 import type { Shape } from '../../../../kernel/ts/play/generic.ts';
-import { type } from '../../book/tokens.ts';
+import { buildType } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { INPUT } from './form.tsx'; // a cycle: read at render time only
 import {
@@ -70,7 +70,7 @@ export function lengthAt(at: At, path: Step[], s: Shape, value: unknown) {
       <Text
         key={`${key} real`}
         aria-live="polite"
-        style={{ ...type.small, color: ink(bad ? 'danger' : 'dim') }}
+        style={{ ...buildType.note, color: ink(bad ? 'danger' : 'dim') }}
       >
         {bad ? WORDS.how : WORDS.real(about(Math.max(1, Math.round((value as number) / by!))))}
       </Text>

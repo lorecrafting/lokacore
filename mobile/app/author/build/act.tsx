@@ -1,7 +1,7 @@
 // Everything in Build an author presses: one act in its weights, and the greyed one that says why not
 // (docs/BOOK-UI-COMPONENTS.md, author-mode marks).
 import { Pressable, Text } from 'react-native';
-import { space, type } from '../../book/tokens.ts';
+import { buildType, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { hint, note } from './note.tsx';
 import { CONTROL } from './pane.tsx';
@@ -9,12 +9,12 @@ import { CONTROL } from './pane.tsx';
 /** An act's weight: plain, in ink with a faint rule; `main`, one to a screen; `rare`, seldom pressed or taking
  * away; `tab`, the strip's and a tab row's. Red is the main act's and, on the page, the player's own links'. */
 const FACE = {
-  plain: { ...type.log, color: ink('fg'), textDecorationColor: ink('line') },
-  main: { ...type.control, color: ink('action'), textDecorationColor: ink('action') },
-  rare: { ...type.log, color: ink('dim'), textDecorationColor: 'transparent' },
-  tab: { ...type.control, color: ink('dim'), textDecorationColor: 'transparent' },
-  alarm: { ...type.control, color: ink('warning'), textDecorationColor: 'transparent' }, // a tab with words not saved
-  undo: { ...type.control, color: ink('fg'), textDecorationColor: 'transparent' }, // the strip's one act
+  plain: { ...buildType.note, color: ink('fg'), textDecorationColor: ink('line') },
+  main: { ...buildType.strip, color: ink('action'), textDecorationColor: ink('action') },
+  rare: { ...buildType.note, color: ink('dim'), textDecorationColor: 'transparent' },
+  tab: { ...buildType.strip, color: ink('dim'), textDecorationColor: 'transparent' },
+  alarm: { ...buildType.strip, color: ink('warning'), textDecorationColor: 'transparent' }, // a tab with words not saved
+  undo: { ...buildType.strip, color: ink('fg'), textDecorationColor: 'transparent' }, // the strip's one act
 } as const;
 type Weight = keyof typeof FACE;
 const LINE = { ...CONTROL, maxWidth: '100%' } as const; // a long label wraps in its row, not past the edge. mutate-skip: layout
@@ -106,8 +106,8 @@ export const greyed = (
     onPress={run}
     style={CONTROL}
   >
-    <Text style={{ ...type.log, color: ink('dim') }}>{label}</Text>
-    {why ? <Text style={{ ...type.label, color: ink(run ? 'fg' : 'dim') }}>{why}</Text> : null}
+    <Text style={{ ...buildType.note, color: ink('dim') }}>{label}</Text>
+    {why ? <Text style={{ ...buildType.hint, color: ink(run ? 'fg' : 'dim') }}>{why}</Text> : null}
     {note(about)}
   </Pressable>
 );

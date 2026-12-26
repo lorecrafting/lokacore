@@ -2,7 +2,7 @@
 // Build mode's state and auto-hold (docs/system/book-ui.md#author-mode; ruling 7 of
 // docs/design/prose-in-the-book-rulings.md). Pure: the storage and the hold requests are passed in.
 import type { ReactNode } from 'react';
-import { color, size, type } from '../../book/tokens.ts';
+import { buildType, color, size } from '../../book/tokens.ts';
 import type { Message } from '../live.ts';
 import { steps } from '../../../../kernel/ts/play/card.ts';
 import { named, type Step } from '../place.ts';
@@ -11,7 +11,7 @@ import { named, type Step } from '../place.ts';
  * `paletteNear(pagePaper(...))` after every Book render; light until it first has. */
 export const ink = (role: keyof typeof color.light) => `var(--loka-${role}, ${color.light[role]})`;
 // here, not in roomedit.tsx: form.tsx spreads it while loading, inside the roomedit -> room -> thing -> world -> form import cycle
-export const inRow = { ...type.small, color: ink('fg'), paddingHorizontal: 0 }; // mutate-skip: layout; a row already pads its edges
+export const inRow = { ...buildType.note, color: ink('fg'), paddingHorizontal: 0 }; // mutate-skip: layout; a row already pads its edges
 /** A control's height: a touch target, or a line and its air under a mouse on a wide window (Build.tsx sets it). */
 export const ROW = `var(--loka-row, ${size.touch}px)` as never;
 /** Sheet kinds by the id's head (`room:cellar` is `room` with `cellar`); `back`, the id Back shows in this sheet's place, not
@@ -33,7 +33,7 @@ export const sheets: Record<
 export const BUILD = 'loka-build';
 /** The strip's places, each a tab, one open at a time. */
 export const PLACES = ['contents', 'map', 'checks'];
-const TOOLS = ['add', 'play']; // used with the game's page in sight
+export const TOOLS = ['add', 'play']; // used with the game's page in sight
 /** Whether sheet `id` is a page of its own, which on a wide window stands in the Book's place, not beside it. */
 export const isPage = (id?: string) => !!id && ![...PLACES, ...TOOLS].includes(id);
 /** On a wide window, of the open sheets `ids`: the page over the Book's, and the list or tool beside them. */

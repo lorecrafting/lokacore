@@ -12,7 +12,7 @@ import {
   type SceneKind,
 } from '../../../../kernel/ts/play/scene_structure.ts';
 import type { On } from '../../../../kernel/ts/play/scene_trigger.ts';
-import { space, type } from '../../book/tokens.ts';
+import { buildType, space } from '../../book/tokens.ts';
 import { ink, ROW as height } from './build.ts';
 import { block } from './form.tsx';
 import { opened, toggle, type Block } from './formwrite.ts';
@@ -158,7 +158,7 @@ export function line(
   text: string,
   keys: Record<string, () => void>,
   indent: number,
-  look: object = { ...type.small, color: ink('fg') },
+  look: object = { ...buildType.note, color: ink('fg') },
 ) {
   return (
     <Pressable

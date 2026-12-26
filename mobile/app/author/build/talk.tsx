@@ -10,7 +10,7 @@ import { known } from './known.ts';
 import { pen } from './room.tsx';
 import { ed, io, run } from './roomedit.tsx';
 import { ink } from './build.ts';
-import { type } from '../../book/tokens.ts';
+import { buildType } from '../../book/tokens.ts';
 import { thingPen } from './thing.tsx';
 
 export const WORDS = {
@@ -85,7 +85,7 @@ export function header(g: Game | undefined) {
   const scene = file.endsWith('.scene');
   return [
     <Text key="header">{'\n'}</Text>,
-    <Text key="when" style={{ ...type.small, color: ink('dim') }}>
+    <Text key="when" style={{ ...buildType.note, color: ink('dim') }}>
       {WORDS.offered(when)}
     </Text>,
     pen(WORDS.policy, () => toLine(refOf(d)), '⚙→'),

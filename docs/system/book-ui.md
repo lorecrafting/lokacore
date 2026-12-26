@@ -1054,7 +1054,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   file and the `text.json` keys it names (as Checks counts); then a line when the story finds it unreachable
   from the start. A sheet of no definition (a root file's) has none. A title or head never shows a ref, a
   path or `~` (ruling 9, loka-hcnlh.131). A thing with no name of its own is titled as Project lists it: a spawn or a restock by what it
-  places (`a goblin (cellar_goblin)`), and its Delete says the same (loka-mgcff.11).
+  places (`a goblin (cellar_goblin)`), and its Delete says the same (loka-mgcff.11). A rule's title, which its page draws as a line
+  to change, stays over its page the same way while it is shut. What stands beside the page
+  shows no title that only repeats its name on the strip: Map's says its level (loka-mgcff.16).
 - **Sheet foot** (6.2b; loka-99hwt). Last among what is rare on the page of a thing one file holds (`Everything else`, `About this
   room`, the end of its fields) is that file's path, the one place a page shows
   a path (loka-hcnlh.131); a page drawing no single file has none. Above it (6.3a, §4.9) every page of one
@@ -1180,7 +1182,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   prose editor), in its place, nothing reflowing, captioned `Enter saves · Esc cancels` (`Click away to save` where Enter starts a new line); on a coarse pointer (touch) two acts a
   touch target tall, Save and Cancel, stand in that caption's place, and Return still saves a line of one line (owner
   2026-11-25, paraphrased). The field keeps the line's drawn height; the one caption or acts row
-  under it is the only thing that moves the content below. It holds the source words unbound (slots
+  under it is the only thing that moves the content below. Tab from a room's name writes it and opens the description under it
+  (loka-mgcff.16). It holds the source words unbound (slots
   and `~` as written; a speaker-joined line only its quoted words). A description or a speech written in a JSON file keeps
   its paragraphs (owner, 2026-12-22, [record](../decisions/owner-decision-build-redesign-answers-2026-12-22.md)): Enter starts
   a new line, leaving the field saves, its breaks are kept but for those at the ends and past one blank line, and it grows

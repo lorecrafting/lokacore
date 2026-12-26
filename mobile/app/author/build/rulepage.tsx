@@ -5,7 +5,9 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { say, told } from '../../../../kernel/ts/play/say.ts';
 import { space } from '../../book/tokens.ts';
-import type { Obj } from './formwrite.ts';
+import { ink } from './build.ts';
+import { opened, type Obj } from './formwrite.ts';
+import { keyOf } from './saidline.tsx';
 import { length } from './abilitysaid.ts';
 import { afterFields, areaName } from './homes.tsx'; // a cycle: read at render time only
 import type { Piece } from './itemsaid.ts';
@@ -67,8 +69,18 @@ export function rulePage(m: Made, drop: ReactNode, kind?: ReactNode): ReactNode[
   const own = PARTS.filter((k) => !theirs || Object.hasOwn(f.doc, k));
   const said = [...own.map((k) => [k]), ...pathsOf(often)];
   const then = !theirs && unsaid(m, whole.steps);
+  const when = part(
+    m,
+    'on',
+    WORDS.when,
+    [quiet.title(ruleTitle(m)), kind],
+    !theirs && !whole.on,
+    true,
+  );
   return [
-    part(m, 'on', WORDS.when, [quiet.title(ruleTitle(m)), kind], !theirs && !whole.on, true),
+    <View key="when" style={!opened.has(keyOf(m.file, ['on'])) && STAYS}>
+      {when}
+    </View>,
     <View key="path" style={INSET}>
       {quiet.path([
         {
@@ -86,4 +98,14 @@ export function rulePage(m: Made, drop: ReactNode, kind?: ReactNode): ReactNode[
     ending(m, { places, said }, drop),
   ];
 }
+/** The title stays over the page however long, as another page's does; open, its fields may be taller than the window. The
+ * paper reaches over the margin, where the pencils of what goes under it stand. */
+const STAYS = {
+  position: 'sticky' as 'relative', // web
+  top: 0,
+  zIndex: 3,
+  backgroundColor: ink('bg'),
+  marginHorizontal: space.md - space.page,
+  paddingHorizontal: space.page - space.md,
+} as const; // mutate-skip: layout
 const INSET = { paddingHorizontal: space.md } as const; // mutate-skip: layout

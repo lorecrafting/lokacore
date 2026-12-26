@@ -4,7 +4,7 @@
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { KINDS, makes, type Kind } from '../../../../kernel/ts/play/kinds.ts';
 import { create, NAMED, nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
-import { size, space, type } from '../../book/tokens.ts';
+import { buildType, size, space } from '../../book/tokens.ts';
 import { ink, standing } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { opened, toggle } from './formwrite.ts';
@@ -123,8 +123,8 @@ function kindRow(k: Kind, its: Thing[]) {
         onPress={() => toggle(id)}
         style={ROW}
       >
-        <Text style={{ ...type.log, color: ink('fg') }}>{name}</Text>
-        <Text style={{ ...type.log, color: ink('dim') }}>{its.length}</Text>
+        <Text style={{ ...buildType.note, color: ink('fg') }}>{name}</Text>
+        <Text style={{ ...buildType.note, color: ink('dim') }}>{its.length}</Text>
       </Pressable>
       {open && <View style={NAMES}>{listed(k, its)}</View>}
     </View>
@@ -188,7 +188,7 @@ const browse = () => [
       [WORDS.facts, 'facts'],
       [WORDS.world, 'def:cartridge.json'],
     ].map(([words, page]) => (
-      <Text key={page} style={{ ...type.log, color: ink('fg') }}>
+      <Text key={page} style={{ ...buildType.note, color: ink('fg'), lineHeight: size.touch }}>
         {quiet.name(words!, () => known.open(page!))}
       </Text>
     ))}
@@ -201,7 +201,6 @@ const WAYS = {
   ...row,
   justifyContent: 'center',
   columnGap: space.lg,
-  paddingBottom: space.md,
 } as const;
 const KIND = { marginHorizontal: space.md, borderTopWidth: 1, borderColor: ink('line') } as const;
 const ROW = {

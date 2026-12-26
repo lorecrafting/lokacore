@@ -2,7 +2,7 @@
 // and under it what the room says of each and, of the one that is open, its own page (itempage.tsx). Under the list, one line for the rest (behind.tsx). One stands open (one.ts).
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import { size, space, type } from '../../book/tokens.ts';
+import { buildType, size, space, type } from '../../book/tokens.ts';
 import { ink, standing } from './build.ts';
 import { cap, things } from '../../book/model.ts';
 import { given, hasLines, madeOf, roomLine, said } from './given.ts';
@@ -91,7 +91,7 @@ function block(late: boolean, lines: ReactNode) {
     </View>
   );
 }
-const DIM = { ...type.small, color: ink('dim'), paddingHorizontal: space.md } as const;
+const DIM = { ...buildType.note, color: ink('dim'), paddingHorizontal: space.md } as const;
 const shut = () => rare(WORDS.close, () => opens(''));
 
 /** `there`: under the sentence that names it, whose pencil also shuts it. */
@@ -157,7 +157,7 @@ function inRoom(id: string) {
   );
 }
 const SEEN = { paddingHorizontal: space.md, paddingBottom: space.md } as const;
-const LABEL = { ...type.label, color: ink('dim') } as const;
+const LABEL = { ...buildType.heading, color: ink('dim') } as const;
 /** Person, Item, then a child of each template, made in this room and left open here. */
 function adds(room: string) {
   const r = find(room);

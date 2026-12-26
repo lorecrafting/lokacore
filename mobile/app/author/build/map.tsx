@@ -10,7 +10,7 @@ import * as map from '../../../../kernel/ts/play/map.ts';
 import { M } from '../../../../kernel/ts/play/map.ts';
 import { freeKey } from '../../../../kernel/ts/play/mapedit.ts';
 import { boxed, glyph, mapKey, named, titled } from './mapcontrols.tsx';
-import { size, space, type } from '../../book/tokens.ts';
+import { buildType, size, space } from '../../book/tokens.ts';
 import { ink, ROW } from './build.ts';
 import { known } from './known.ts';
 import { ed, openNamed, refusal, run } from './roomedit.tsx';
@@ -257,7 +257,7 @@ function plusses(s: Seen) {
             height: cell,
           }}
         >
-          <Text style={{ ...type.control, color: ink('fg') }}>{WORDS.plus}</Text>
+          <Text style={{ ...buildType.strip, color: ink('fg') }}>{WORDS.plus}</Text>
         </Pressable>
       );
     });
@@ -361,7 +361,7 @@ function bar(r: map.MapRoom | undefined) {
     <View key="bar" style={BAR}>
       <Text
         aria-live="polite"
-        style={{ ...type.label, color: ink('fg'), paddingHorizontal: space.page }}
+        style={{ ...buildType.note, color: ink('fg'), paddingHorizontal: space.page }}
       >
         {words(r ? titled(r) : selected!)}
       </Text>
@@ -417,7 +417,9 @@ function body() {
     selected ? bar(chosen()) : null,
     unplaced.length ? (
       <View key="unplaced" style={row}>
-        <Text style={{ ...type.label, color: ink('dim') }}>{WORDS.unplaced(unplaced.length)}</Text>
+        <Text style={{ ...buildType.note, color: ink('dim') }}>
+          {WORDS.unplaced(unplaced.length)}
+        </Text>
         {unplaced.map((r) =>
           act(titled(r), () => pick(r.key), undefined, `unplaced ${r.key}`, r.key === selected),
         )}

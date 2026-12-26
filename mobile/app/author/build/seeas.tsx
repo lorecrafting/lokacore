@@ -7,7 +7,7 @@ import { Text, View } from 'react-native';
 import type { GameSubscription } from '../../../packages/game-view/session.ts';
 import { DARK, ghosts, NOT_HERE, type Ghost } from '../../../../kernel/ts/play/ghosts.ts';
 import { plain } from '../../../../kernel/ts/play/text.ts';
-import { size, space, type } from '../../book/tokens.ts';
+import { buildType, size, space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { GHOST } from './fieldstyle.ts';
 import { opened, toggle } from './formwrite.ts';
@@ -204,9 +204,9 @@ function bare(g: Ghost, placed: boolean) {
   return placed ? null : <Text style={SAID}>{g.kind === 'action' ? WORDS.idle : WORDS.free}</Text>;
 }
 const LINE = { ...GHOST, display: 'flex', flexDirection: 'row' } as const; // mutate-skip: style
-const SAID = { ...type.small, color: ink('fg'), textAlign: 'left' } as const; // mutate-skip: style
+const SAID = { ...buildType.note, color: ink('fg'), textAlign: 'left' } as const; // mutate-skip: style
 const CUT = {
-  ...type.small,
+  ...buildType.note,
   color: ink('dim'),
   lineHeight: GHOST.lineHeight,
   minWidth: size.touch,
@@ -221,7 +221,7 @@ const UNDER = {
   paddingBottom: space.sm,
 } as const; // mutate-skip: style
 const ROW = { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md } as const;
-const WHOLE = { ...CUT, lineHeight: type.small.lineHeight, minHeight: size.touch } as const; // mutate-skip: style
+const WHOLE = { ...CUT, lineHeight: buildType.note.lineHeight, minHeight: size.touch } as const; // mutate-skip: style
 const BESIDE = { ...ROW, alignItems: 'flex-start', columnGap: space.md } as const; // mutate-skip: layout
 const BOTH = { flex: 1, minWidth: 0 } as const; // mutate-skip: layout
 const ASIDE = {

@@ -475,16 +475,18 @@ test('a section is drawn only while it is open', () => {
   press('Last step');
 });
 
-// Break: the last edit's timing it took from the strip not drawn (audit F2.1), or the time since told as its own.
-test("the page's foot has the last edit's timing", () => {
-  const timings = { at: 0, compile: 9, publish: 1, kind: 'prose' };
+// Break: the last edit's timing it took from the strip not drawn (audit F2.1), a quick one's told as well, or the time since
+// told as its own.
+test("the page's foot has the last edit's timing, when it was slow", () => {
+  const timings = { at: 0, compile: 2100, publish: 1, kind: 'prose' };
   playWith({ game: () => undefined, heard: () => ({ timings }) as any });
   const label = (n: any) => n.props?.accessibilityLabel ?? '';
   const told = () =>
     drawn()
       .filter((n) => /^Last edit timing/.test(label(n)))
       .map(label);
-  assert.deepEqual(told(), ['Last edit timing, within 300 ms']);
+  assert.deepEqual(told(), ['Last edit timing, over 300 ms']);
+  assert.equal(timing({ at: 0, compile: 900, publish: 1, kind: 'prose' }), null, 'a quick one');
   const built = { at: 0, compile: 9, publish: 1, kind: 'structural', sha256: 'a' } as const;
   const after = (at: number) => !!timing(built, { sha256: 'a', at });
   assert.deepEqual(

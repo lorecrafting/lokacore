@@ -2,7 +2,7 @@
 // Build, in the same order. And what Build knows of the world, read again after each compile.
 import { Text } from 'react-native';
 import type { Story as Told } from '../../../../kernel/ts/play/storylist.ts';
-import { size, space, type } from '../../book/tokens.ts';
+import { buildType, size, space } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
 import { ink, ROW } from './build.ts';
 import type { Hooks } from './field.tsx';
@@ -95,7 +95,7 @@ export function pen(label: string, press: () => void, glyph = '✎', lit = true,
   );
 }
 const PENCIL = {
-  ...type.control,
+  ...buildType.strip,
   display: 'inline-flex' as 'flex', // web: an inline box can take the touch size
   minWidth: size.touch,
   minHeight: ROW,

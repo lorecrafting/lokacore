@@ -15,7 +15,7 @@ import {
   type World,
 } from '../../../../kernel/ts/play/now.ts';
 import { lines, told, worded, type Line, type Obj } from '../../../../kernel/ts/play/say.ts';
-import { space, type } from '../../book/tokens.ts';
+import { buildType, space } from '../../book/tokens.ts';
 import type { Cheat } from '../cheat.ts';
 import { ink } from './build.ts';
 import { opened, toggle, type At, type Step } from './formwrite.ts';
@@ -184,7 +184,7 @@ function line(w: World, p: Policy, { l, v, bad }: Judged, target?: string) {
   );
 }
 const SAME = ['fact_compare', 'quest_state', 'barrier_state', 'sky'];
-const SAID = { ...type.small, textAlign: 'left', flexShrink: 1 } as const; // mutate-skip: style
+const SAID = { ...buildType.note, textAlign: 'left', flexShrink: 1 } as const; // mutate-skip: style
 
 /** The compiled condition at `path` of the definition a form draws, and who it is asked at; none for one the
  * playtest does not run yet. The compiled one: its patterns filled in, its named conditions opened. */

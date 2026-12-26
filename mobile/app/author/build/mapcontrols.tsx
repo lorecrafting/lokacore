@@ -4,7 +4,7 @@
 import { Pressable, Text, View } from 'react-native';
 import * as map from '../../../../kernel/ts/play/map.ts';
 import { M, type MapRoom } from '../../../../kernel/ts/play/map.ts';
-import { size, type } from '../../book/tokens.ts';
+import { buildType, size } from '../../book/tokens.ts';
 import { ink, ROW } from './build.ts';
 import { unwritten } from '../prose_rules.ts';
 import { CONTROL } from './sheet.tsx';
@@ -33,7 +33,8 @@ export function boxed(name: string, zoom: number, is: { here: boolean; selected:
         <Text
           numberOfLines={label.lines}
           style={{
-            ...type.label,
+            ...buildType.hint,
+            lineHeight: M.line,
             color: ink(is.selected ? 'bg' : 'fg'),
             backgroundColor: paper,
             textAlign: 'center',
@@ -50,7 +51,7 @@ export function boxed(name: string, zoom: number, is: { here: boolean; selected:
 let tip = '';
 let held = false; // the name a hold set, which letting go clears; a click leaves a hover's or focus's
 const show = (name: string, redraw: () => void) => void (name !== tip && ((tip = name), redraw()));
-const TIP = { ...type.label, color: ink('dim'), flex: 1, textAlign: 'right' } as const; // mutate-skip: layout, the name fills the row's left
+const TIP = { ...buildType.hint, color: ink('dim'), flex: 1, textAlign: 'right' } as const; // mutate-skip: layout, the name fills the row's left
 export const named = () => (
   <Text numberOfLines={1} style={TIP}>
     {tip}
@@ -80,7 +81,7 @@ export const glyph = (
   >
     <Text
       style={{
-        ...type.control,
+        ...buildType.strip,
         color: ink(run ? 'fg' : 'dim'),
         transform: [{ translateY: g.drop ?? 0 }],
       }}
