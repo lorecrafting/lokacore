@@ -1,5 +1,6 @@
 defmodule Loka.ContentStartersFreshTest do
   use ExUnit.Case, async: true
+  # mutate-covers: lib/loka/content/starters/
   @moduletag :tmp_dir
   alias Loka.Content.Starters
   alias Loka.Content.Starters.Scene

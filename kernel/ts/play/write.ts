@@ -226,7 +226,7 @@ async function create(t: Tree, { kind, name, from, area, extends: up }: Sent): P
 const templates = (root: string) =>
   files(root).flatMap((rel) => {
     const at = placed(rel);
-    if (at?.ext !== 'json') return [];
+    if (at?.ext !== 'json') return []; // mutate-skip: a file of another kind does not parse and is passed over below
     if (there(join(root, rel))?.isSymbolicLink()) return []; // read nothing outside the tree
     try {
       const doc = JSON.parse(readFileSync(join(root, rel), 'utf8'));
