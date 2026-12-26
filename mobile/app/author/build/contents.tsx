@@ -72,6 +72,7 @@ const making = (kind: string) =>
     const room = kind === 'cutscene' && known.rooms.some((r) => r.key === here) ? here : undefined;
     const key = await create({ ...io, post }, kind, known.nodes, held, names.get(kind), room);
     names.delete(kind);
+    if (key) opened.delete(ADD); // made: the page is its contents again
     // its own file (a cutscene's scenes/<key>.json, not its quest), else the one it changed (facts.json)
     const own =
       files.find((f) => f.endsWith(`/${key}.json`)) ?? files.find((f) => f !== 'cartridge.json');

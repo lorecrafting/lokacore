@@ -1584,7 +1584,7 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   the panel, or closes it when that is the top sheet. At its top stands one search field, `Search names, words and commands`; under it, while nothing is searched
   for, `Story`, `Facts` and `World settings`, each a press to its page, `Lately: ` with the last five things opened, the latest first, then a row for each kind the world has things of, its name
   (`Loading…` until the world is first read; [`kinds.ts`](../../kernel/ts/play/kinds.ts)) and its count, the common ones first, three or more others under one row, `N more kinds`: shut, it fits a screen (loka-mgcff.17).
-  At the foot, in sight however long the list, `＋ Add something` and `Recent changes` (the journal): either stands in the place of the kinds, and its press again brings them back. What is open is kept over a reload.
+  At the foot, in sight however long the list, `＋ Add something` and `Recent changes` (the journal): either stands in the place of the kinds, and its press again, or making something, brings them back. What is open is kept over a reload.
   - **A kind** opens to the names of its things in the latest story, in name order, one a line, and shuts the one open before; more than twenty stand by area, those in none last. The list is one stop of Tab: Up and Down go along it. Two of one name have their
     room, speaker or area beside them, else their place among the alike (`(1 of 2)`); a conversation is its first words, a rule its *When*. A press opens the thing's own page,
     else its `def:<file>` sheet; a conversation, its line on its speaker's page. To play from a room is on the Map, on its page and among Search's commands, not here.

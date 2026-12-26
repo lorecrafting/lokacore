@@ -188,7 +188,7 @@ test('New makes a person and opens it; a text needs its name', async () => {
   assert.ok(p.drawn().some((n) => n.props?.accessibilityLabel === 'the word that casts it'));
   p.drawn().find((n) => n.props?.accessibilityLabel === 'text name')!.props.onChangeText('intro'); // prettier-ignore
   await p.press('New text', 5);
-  await p.press('New person', 5);
+  for (const it of ['＋ Add something', 'New person']) await p.press(it, 5); // once made, the kinds stand again
   assert.deepEqual(p.posts.map(([, s]) => [s.kind, s.name.replace(/\d+/, 'n')]), [['text', 'intro'], ['npcs', 'npc_n']]); // prettier-ignore
   assert.deepEqual(
     p.opens.map((o) => o.replace(/\d+/, 'n')),

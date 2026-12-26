@@ -268,9 +268,12 @@ test("New opens the new thing: the fact's own line in Facts, a cutscene's scene"
   });
   known.here = () => 'hall'; // the Book's room
   const body = () => sheets.contents.body('');
-  await press(body, '＋ Add something');
+  const add = () => press(body, '＋ Add something');
+  await add();
   await press(body, 'New fact', 5);
+  await add(); // made, so the page shows what the world has again
   await press(body, 'New cutscene', 5); // hall is no room of this world
+  await add();
   known.rooms = [{ key: 'hall', ref: 'c@1:room/hall', title: 'Hall' }] as typeof known.rooms;
   await press(body, 'New cutscene', 5);
   assert.deepEqual(opens.slice(0, 2), ['facts:fact_1', 'def:scenes/cutscene_1.json']);
