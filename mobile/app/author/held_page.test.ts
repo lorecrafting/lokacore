@@ -1,0 +1,163 @@
+// What is begun on a page and not whole yet, beside other presses on that page (held.ts; docs/system/book-ui.md "Author mode"):
+// the real pages, their write path and the compiler.
+import assert from 'node:assert/strict';
+import { beforeEach, test } from 'node:test';
+import { peopled } from '../tests/adding.ts';
+import { buttons, compiles, draw, files, holding, label, open, page, press, reload, settle, take, words } from '../tests/blankworld.ts'; // prettier-ignore
+
+const { io } = await import('./build/roomedit.tsx');
+const say = (prose: string) => ({ op: 'narrate', text: { prose } });
+const unsaid = () => ({ label: { prose: '~' }, narration: { prose: '~' } });
+const steps = [say('one'), say('two'), say('three')];
+const CHAT = 'dialogues/chat.json';
+const STEPS = '["choices","a","steps"';
+const WAIT = 'Finish or remove the new step first.';
+const json = (file: string) => JSON.parse(files().get(file)!);
+const find = async (name: string, no = 0) =>
+  buttons(await draw()).filter((n) => label(n) === name || n.key === name)[no];
+async function go(name: string, no = 0) {
+  const n = await find(name, no);
+  assert.ok(n, `no ${name} on ${page.at}`);
+  await press(n);
+}
+/** Types `text` in the field whose key starts with `key`, and leaves it. */
+async function type(key: string, text: string) {
+  const at = async () => (await draw()).find((n) => n?.props?.onChangeText && String(n.key).startsWith(key)); // prettier-ignore
+  const n = await at();
+  assert.ok(n, `no field ${key}`);
+  n.props.onChangeText(text);
+  (await at())!.props.onBlur?.();
+  await settle();
+  await settle();
+}
+/** How many of `name` can be pressed. */
+const live = async (name: string) => buttons(await draw()).filter((n) => label(n) === name).length;
+/** Gives step `n`, an `add … to …`, what it lacks. */
+async function fill(n: number, amount = '2') {
+  await go(`say ${CHAT}:${STEPS},${n}] fact`);
+  await go('count');
+  await go(`say ${CHAT}:${STEPS},${n}] amount`);
+  await type(`${CHAT}:${STEPS},${n},"amount"]`, amount);
+}
+const seen = async () => (await draw()).map(words).join('\n');
+const texts = () => json(CHAT).choices.a.steps.map((s: any) => s.text?.prose ?? s.op);
+
+const w = await peopled();
+const c = JSON.parse(w.get('cartridge.json')!);
+c.requires.capabilities.dialogue = 1;
+w.set('cartridge.json', JSON.stringify(c));
+const facts = JSON.parse(w.get('facts.json')!);
+facts.facts.count = { ...facts.facts.fact_1, value_type: { type: 'int', minimum: 0, maximum: 9, default: 0 } }; // prettier-ignore
+w.set('facts.json', JSON.stringify(facts));
+const roles = { npc_1: { role: 'npc', npc: 'npc_1' } };
+const choices = { a: { ...unsaid(), steps }, b: unsaid() };
+w.set(CHAT, JSON.stringify({ npc: 'npc_1', roles, prompt: { prose: '~' }, choices }));
+beforeEach(async () => {
+  assert.equal(await open(w), '');
+  page.at = `def:${CHAT}`;
+});
+
+// Breaks (B1): Move up or Copy beside a step not written yet sends the list as drawn, and the next words go in another step.
+test('a step not written yet keeps the places of the others, which take their own words', async () => {
+  await go(`item ${CHAT}:${STEPS}]`);
+  await go('branch fact.adjust');
+  await go(`say ${CHAT}:${STEPS},0] `);
+  assert.deepEqual([await live('Move up'), await live('Copy'), await live('Add step')], [0, 0, 1]);
+  assert.match(await seen(), new RegExp(WAIT));
+  await type(`${CHAT}:${STEPS},0,"text"]`, 'TYPED');
+  assert.deepEqual(texts(), ['TYPED', 'two', 'three']);
+  await go(`say ${CHAT}:${STEPS},3] `);
+  await fill(3);
+  assert.deepEqual(texts(), ['TYPED', 'two', 'three', 'fact.adjust']);
+  assert.equal(await compiles(), '');
+});
+
+// Breaks (B2): a step whose kind is changed to one that needs more is written as one more at the end, the first left.
+test('a step changed to another kind is written in its own place', async () => {
+  await go(`say ${CHAT}:${STEPS},0] `);
+  await go('branch fact.adjust');
+  await fill(0);
+  assert.deepEqual(texts(), ['fact.adjust', 'two', 'three']);
+  assert.equal(await compiles(), '');
+});
+
+// Breaks (B3): two rows begun beside each other, one written with the other's half.
+test('bands begun beside each other are each written whole', async () => {
+  page.at = 'def:resources.json';
+  const bands = () => json('resources.json').resources.resource_1.bands;
+  const at = 'resources.json:["resources","resource_1"';
+  await go('resource 1');
+  await go(`add ${at},"+"]`);
+  await go('Words for how full it is');
+  await go('Add band');
+  await go('Add band');
+  await type(`${at},"bands",0,"at_percent"]`, '80');
+  await type(`${at},"bands",0,"key"]`, 'high');
+  await go('normal', 0);
+  await type(`${at},"bands",1,"at_percent"]`, '0');
+  assert.equal(bands(), undefined);
+  await type(`${at},"bands",1,"key"]`, 'low');
+  await go('danger');
+  assert.deepEqual(bands(), [
+    { at_percent: 80, key: 'high', tone: 'normal' },
+    { at_percent: 0, key: 'low', tone: 'danger' },
+  ]);
+  await go('Words for how full it is');
+  await go('Add band');
+  assert.equal(await live('Add band'), 0);
+  assert.match(await seen(), /Finish or remove the new band first\./);
+  assert.equal(await compiles(), '');
+});
+
+// Breaks (S4): `once` put on an answer whose gift is not written, by words typed in another.
+test('a gift that waits writes nothing with the words of another answer', async () => {
+  await go(`more ${CHAT}:["choices","a","+"]`);
+  await go('They give an item');
+  await type(`${CHAT}:["choices","b","label"]`, 'TYPED');
+  assert.deepEqual(json(CHAT).choices, { a: { ...unsaid(), steps }, b: { ...unsaid(), label: { prose: 'TYPED' } } }); // prettier-ignore
+});
+
+// Breaks (S3): an Undo leaves what is held in the row that comes to its place, or drops its words unsaid.
+test('what is held in a step an Undo took away is said with its words, and written nowhere', async () => {
+  await go(`item ${CHAT}:${STEPS}]`);
+  await go('branch narrate');
+  await go(`say ${CHAT}:${STEPS},3] `);
+  await go('branch fact.adjust');
+  await fill(3, 'x');
+  await io.post('undo', { id: take().at(-1)![2].id });
+  assert.equal(await compiles(), '');
+  await reload();
+  assert.match(
+    await seen(),
+    /What this was in has changed, so it was not written: fact count, amount x\./,
+  );
+  assert.deepEqual([json(CHAT).choices.a.steps, await live('Add step')], [steps, 2]);
+  await go('remove lost 0');
+  assert.deepEqual(holding, []);
+});
+
+// Breaks: what was begun in a file deleted meanwhile is dropped unsaid, or written into the file made in its place.
+test('what is held in a file deleted meanwhile is said when another file has its name', async () => {
+  page.at = 'def:items/item_1.json';
+  await type('items/item_1.json:["mass_grams"]', '5');
+  await go('add items/item_1.json:["+"]');
+  await go('mechanic edible items/item_1.json:["+"]');
+  await type('items/item_1.json:["edible","label"]', 'EAT');
+  const deleted = async () => {
+    await go('Delete item 1');
+    await settle();
+    assert.equal(files().has('items/item_1.json'), false);
+    return take().at(-1)![2].id;
+  };
+  const back = async (route: 'undo' | 'new', body: object) => {
+    await io.post(route, body);
+    assert.equal(await compiles(), '');
+    await reload();
+    return seen();
+  };
+  assert.match(await back('undo', { id: await deleted() }), /It still needs: Status\./);
+  await deleted();
+  const now = await back('new', { kind: 'items', name: 'item_1' });
+  assert.match(now, /so it was not written: Button to eat it EAT\./);
+  assert.equal(json('items/item_1.json').edible, undefined);
+});

@@ -1,4 +1,4 @@
-// size: allow 346, the generic sheet: one file read, its form's state and its page
+// size: allow 370, the generic sheet: one file read, its form's state and its page
 // The generic sheet (design §6.4, slice 2.3): any source file's fields, drawn from its kind's schema
 // by form.tsx (`def:<file>`). The file and its `/schema/<dir>` are read from the
 // watcher; the server validates each write.
@@ -23,7 +23,15 @@ import { combat } from './combat.tsx';
 import { cutscene } from './cutscene.tsx';
 import './first.tsx'; // sets known.first
 import { block, field, WORDS } from './form.tsx';
-import { runs, type At, type Block, type Mechanics, type Obj, type Ops } from './formwrite.ts';
+import {
+  gone,
+  runs,
+  type At,
+  type Block,
+  type Mechanics,
+  type Obj,
+  type Ops,
+} from './formwrite.ts';
 import { afterFields } from './homes.tsx';
 import { dry } from './fits.ts';
 import { refOf, stem } from './refs.ts';
@@ -32,7 +40,8 @@ import { heads, quietly } from './ownpage.tsx'; // a cycle: read at render time 
 import { foot, io, refusal } from './roomedit.tsx';
 import { lines, scenic } from './scene.tsx';
 import { calendar } from './play.tsx';
-import { overlaid, whole } from './held.ts';
+import { overlaid, settle, whole } from './held.ts';
+import { unplaced } from './unplaced.tsx';
 import { roomy, turns } from './turns.ts';
 import { refusePlan } from '../../../../kernel/ts/play/spawns.ts';
 import { laidOut } from './palette.tsx'; // a cycle: read at render time only
@@ -70,8 +79,16 @@ export function load(file: string) {
         defs: schema.$defs,
         root: { $ref: schema.$ref },
       });
+      settle(file, got.get(file)!.doc);
       known.redraw();
-    })().catch(() => (missed.add(file), file === 'text.json' && got.delete(file), known.redraw())); // gone or half-written since the /story, or no /schema for its kind: the next /story reads it again
+    })().catch(
+      () => (
+        missed.add(file),
+        gone([file]),
+        file === 'text.json' && got.delete(file),
+        known.redraw()
+      ),
+    ); // gone or half-written since the /story, or no /schema for its kind: the next /story reads it again
   }
   const g = got.get(file);
   return g && overlaid(file, g);
@@ -190,14 +207,15 @@ export const gate =
  * any other write (a delete of the start) is sent as it is; `paid` is undefined when the shop is a parent's. */
 // only an action has a root `outcomes`, only a shop a resource (each leaves every other doc as it is)
 const pair =
-  (doc: unknown, defs: Defs, npc = false, paid?: Record<string, never>) =>
-  (o: Ops) => {
+  (file: string, doc: unknown, defs: Defs, npc = false, paid?: Record<string, never>) =>
+  (all: Ops) => {
     const after = structuredClone(doc) as Record<string, unknown>;
     try {
-      change(after, o);
+      change(after, all);
     } catch {
-      return o; // ops that do not apply are left to the server
+      return all; // ops that do not apply are left to the server
     }
+    const o = tested(file, after, all);
     const shop = o.some((x) => x.path[0] === 'shop');
     // the line itself, or an attack on arrival, added or removed, is the author's say
     const line = o.some((x) => ['engage', 'attacks_on_arrival'].includes(x.path[1] as string));
@@ -270,24 +288,25 @@ export const textWords = (key: string) => {
   return text && { at: atOf('text.json', text), words: String(w) };
 };
 
+/** `file`'s document on the disk, with nothing held for it. */
+const asWritten = (file: string) => (load(file), got.get(file)?.doc);
+
 /** The form's state for `file` as read (`g`): its seeds, mechanics, claims, gate and pairs. */
 export function atOf(file: string, g: Got) {
   const def = definitionOf(g.defs, g.kind, g.doc);
-  const doc = g.doc as Record<string, unknown>;
+  const doc = g.doc as Obj;
   const npc = def.endsWith('NpcDefinition'); // it has a shop, paid in a resource; an item a food, which restores one
   const paid =
     npc || def.endsWith('ItemDefinition')
-      ? (load('resources.json')?.doc as { resources?: Record<string, never> })?.resources
+      ? (asWritten('resources.json') as { resources?: Record<string, never> })?.resources
       : undefined;
   const seed = (f: string) =>
     Array.isArray(doc) ? undefined : added(doc, f, g.defs, ...npcSeed(file, doc, def, paid))?.[f];
-  const mech = mechanics(
-    g.kind,
-    doc,
-    g.defs,
-    referrers(file) !== 0 || (g.kind === 'rooms' && laidOut()),
-  );
+  const used = referrers(file) !== 0 || (g.kind === 'rooms' && laidOut());
+  const mech = mechanics(g.kind, doc, g.defs, used);
   const claim = claims(g.kind, doc);
+  const disk = (g.disk ?? doc) as Obj; // what is written comes from it, never from the page, which draws what is held
+  const along = (d: Obj) => pair(file, d, g.defs, npc, npc && ownShop(file, d) ? paid : undefined);
   const at: At = {
     file,
     was: g.was,
@@ -296,11 +315,12 @@ export function atOf(file: string, g: Got) {
     seed,
     mech,
     claim,
-    gate: gate(g.kind, doc, stem(file)),
-    pair: (o) =>
-      pair(doc, g.defs, npc, npc && ownShop(file, doc) ? paid : undefined)(tested(file, doc, o)),
-    whole: (o: Ops) => whole(file, g.disk ?? g.doc, rootOf(g), g.defs, o),
-    turns: (o: Ops) => turns(at, doc, o, cart, load('text.json') ?? { doc: {}, was: null }),
+    gate: (o) => gate(g.kind, doc, stem(file))(along(doc)(o)),
+    sends: (o) => {
+      const w = whole(file, disk, rootOf({ ...g, doc: disk }), g.defs, o, along(disk));
+      const text = load('text.json') && got.get('text.json');
+      return w ? turns(at, disk, w, cart, text ?? { doc: {}, was: null }) : [];
+    },
     kind: g.kind,
     words: textWords,
     ...runs(g.kind, doc),
@@ -341,6 +361,10 @@ sheets.def = {
   title: (file) => titled(file),
   heads,
   // nothing but its title until it is read, so the sheet says it loads
-  body: (file) => [quietly(file) !== undefined && !heads(file) && inspected(file), body(file)],
+  body: (file) => [
+    unplaced(file, got.get(file)?.kind),
+    quietly(file) !== undefined && !heads(file) && inspected(file),
+    body(file),
+  ],
   file: (file) => file,
 };

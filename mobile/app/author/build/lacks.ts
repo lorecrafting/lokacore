@@ -10,7 +10,7 @@ type Obj = Record<string, unknown>;
 export type Lack = { path: Step[]; need: string; limit?: unknown };
 
 const map = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+export const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const TYPES: Record<string, (v: unknown) => boolean> = {
   object: map,
   array: Array.isArray,

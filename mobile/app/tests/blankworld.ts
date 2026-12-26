@@ -50,6 +50,7 @@ const served = await import('../../../kernel/ts/play/story.ts');
 const dir = join(scratch, 'world/blank');
 mkdirSync(dirname(dir));
 const art = join(scratch, 'a.json');
+const bundle = join(scratch, 'bundle.json'); // as the author server keeps it: what a delete looks in
 const compile = compiler(dir, true);
 type Files = Map<string, string>;
 const walk = (d: string, rel = ''): string[] =>
@@ -128,7 +129,8 @@ export async function reload() {
   ) as unknown as [string, string, string];
   told = json(served.story(dir, { canonical, sha256 }, []));
   const canon = JSON.parse(canonical);
-  w = writer(dir, none, () => ({}), art);
+  writeFileSync(bundle, JSON.stringify({ canonical, sha256 }));
+  w = writer(dir, none, () => ({}), bundle);
   give({
     canon: () => canon,
     here: () => told.map[0]?.key,

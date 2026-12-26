@@ -323,7 +323,7 @@ test('what else a spawn does moves with it, or keeps it', async () => {
   await push('＋ Add to it');
   await push('Picks things up');
   assert.deepEqual(writes.splice(0), [], 'it still needs its rooms and words');
-  const ops = holding.splice(0).flatMap((h) => h.ops);
+  const ops = holding.splice(0).flatMap((h) => h.drawn!);
   assert.deepEqual([ops[0]!.path, ops[1]], [['scavenge'], { path: ['item'], delete: true }]);
   source = { ...PLAN, home: { cartridge_id: 'w', cartridge_version: '1.0.0', kind: 'room', key: 'hall' } }; // prettier-ignore
   assert.doesNotMatch(await page(), /object Object|No room is joined/);

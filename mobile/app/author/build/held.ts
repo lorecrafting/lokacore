@@ -4,19 +4,22 @@
 import { change } from '../../../../kernel/ts/play/edit_model.ts';
 import type { Defs } from '../../../../kernel/ts/play/generic.ts';
 import {
+  drafts,
   fieldName,
+  follow,
   holding,
+  top,
   type At,
   type Held,
   type Obj,
   type Ops,
   type Step,
 } from './formwrite.ts';
-import { lacks, type Lack } from './lacks.ts';
+import { lacks, same, type Lack } from './lacks.ts';
+import { singular } from './order.ts';
 
-const under = (path: Step[], at: Step[]) => at.every((s, i) => s === path[i]);
 const name = (l: Lack) => JSON.stringify([l.path, l.need]);
-/** `doc` with `ops` in it; undefined when they no longer apply (the file changed under them). */
+/** `doc` with `ops` in it; undefined when they do not apply. */
 function applied(doc: unknown, ops: Ops) {
   const after = structuredClone(doc);
   try {
@@ -26,32 +29,66 @@ function applied(doc: unknown, ops: Ops) {
     return undefined;
   }
 }
-const of = (file: string) => holding.filter((h) => h.file === file);
-const letGo = (all: typeof holding) => void holding.splice(0, holding.length, ...holding.filter((h) => !all.includes(h))); // prettier-ignore
+const under = (path: Step[], at: Step[]) => at.every((s, i) => s === path[i]);
+const get = (doc: unknown, path: Step[]) => path.reduce<any>((d, s) => d?.[s], doc);
+const of = (file: string) => holding.filter((h) => h.file === file && !h.lost);
+const letGo = (all: Held[]) => void holding.splice(0, holding.length, ...holding.filter((h) => !all.includes(h))); // prettier-ignore
+/** Whether `h` is a new row at the end of a list; else it is a change at a place the file has. */
+const isNew = (h: Held) => {
+  const list = get(h.was, top(h).slice(0, -1));
+  return Array.isArray(list) && Number(top(h).at(-1)) >= list.length;
+};
 
-/** Moves the paths of what was begun as the row `at` of a list, by `ops`, to where that list ends in `doc`: rows before
- * it came or went since. */
-function toEnd(at: Step[], ops: Ops, doc: unknown) {
-  const list = at.slice(0, -1).reduce<any>((d, s) => d?.[s], doc);
-  const row = Array.isArray(list) && typeof at.at(-1) === 'number' && ops[0]!.path.join() === at.join(); // prettier-ignore
-  return (path: Step[]) =>
-    row && under(path, at) ? path.with(at.length - 1, (list as unknown[]).length) : path;
+/** Where row `i` of `was` stands in `now`: undefined when no one row there is it. */
+function placed(was: unknown[], now: unknown[], i: number) {
+  const but = (list: unknown[]) => list.filter((_, n) => n !== i);
+  if (was.length === now.length && (same(was[i], now[i]) || same(but(was), but(now)))) return i;
+  if (same(was.slice(0, i + 1), now.slice(0, i + 1))) return i;
+  const its = now.flatMap((r, n) => (same(r, was[i]) ? [n] : []));
+  return its.length === 1 ? its[0] : undefined;
 }
-const moved = (ops: Ops, to: (path: Step[]) => Step[]) =>
-  ops.map((x) => ({ ...x, path: to(x.path as Step[]) })) as Ops;
-
-/** `file`'s document as Build draws it: the disk's, with what is held for it. */
-const drawn = (file: string, doc: unknown) =>
-  of(file).reduce((d, h) => {
-    const to = toEnd(h.at, h.ops, d);
-    h.lacks = h.lacks.map((l) => ({ ...l, path: to(l.path) }));
-    [h.ops, h.at] = [moved(h.ops, to), to(h.at)];
-    return applied(d, h.ops) ?? (letGo([h]), d);
-  }, doc);
+/** What is typed in `row` of `file` and not taken, as writes: it goes with what is held there. */
+const typed = (file: string, row: Step[]) =>
+  [...drafts].flatMap(([k, value]) => {
+    const path: unknown = k.startsWith(`${file}:[`)
+      ? JSON.parse(k.slice(file.length + 1))
+      : undefined;
+    return Array.isArray(path) && under(path, row) && drafts.delete(k) ? [{ path, value }] : [];
+  });
+/** `file` was read, and holds `doc`: what is held for it goes with its row, or to where its list ends now. That has no
+ * place any more when its row is not to be told from another: it is kept, and said (`lost`), and written nowhere. */
+export function settle(file: string, doc: unknown) {
+  const moved: [Step[], Step[]][] = [];
+  for (const h of of(file)) {
+    const from = top(h);
+    let [was, now, to] = [h.was ?? doc, doc, [] as (Step | undefined)[]] as [any, any, Step[]];
+    for (const s of from) {
+      const n = !Array.isArray(was) ? s : !Array.isArray(now) ? undefined : Number(s) < was.length ? placed(was, now, Number(s)) : now.length; // prettier-ignore
+      to = [...to, n!];
+      [was, now] = [was?.[s], now?.[n!]];
+    }
+    const by = (path: Step[]) => path.map((s, k) => (k < from.length && under(path, from.slice(0, k + 1)) ? to[k]! : s)); // prettier-ignore
+    const go = (o: Ops) => o.map((x) => ({ ...x, path: by(x.path as Step[]) })) as Ops;
+    const [ops, drawn] = [go(h.ops), h.drawn && go(h.drawn)];
+    const lost =
+      to.includes(undefined as never) || !applied(doc, ops) || (h.gone && !same(h.was, doc));
+    const lacks = h.lacks.map((l) => ({ ...l, path: by(l.path) }));
+    holding[holding.indexOf(h)] = lost ? { ...h, lost: true, ops: [...h.ops, ...typed(file, from.slice(0, to.indexOf(undefined as never) + 1 || undefined))] } : { ...h, at: by(h.at), ops, drawn, lacks, was: doc, gone: undefined }; // prettier-ignore
+    const row = from.findLastIndex((s, i) => s !== to[i]) + 1;
+    if (!lost && row) moved.push([from.slice(0, row), to.slice(0, row)]);
+  }
+  if (moved.length) follow(file, moved);
+}
 
 /** `g`, a file as read, with what is held for it in its `doc`; `disk` is the document it has. */
 export const overlaid = <G extends { doc: unknown }>(file: string, g: G): G & { disk?: unknown } =>
-  of(file).length ? { ...g, doc: drawn(file, g.doc), disk: g.doc } : g;
+  of(file).length
+    ? {
+        ...g,
+        doc: of(file).reduce((d, h) => applied(d, h.drawn ?? h.ops) ?? d, g.doc),
+        disk: g.doc,
+      }
+    : g;
 
 /** Whether what is held for `file` still lacks something at `path` or in it. */
 export const short = (file: string, path: Step[]) =>
@@ -62,6 +99,21 @@ export const begun = (at: At, path: Step[]) => {
   const names = [...new Set(h?.lacks.map((l) => fieldName(at, l.path)))];
   return h && `Not in the game yet. It still needs: ${names.join(', ')}.`;
 };
+const within = (file: string, list: Step[]) =>
+  of(file).filter((h) => top(h).length > list.length && under(top(h), list));
+/** Why the rows of the list at `list` keep their places: one of them holds what is not written. None for `row` when it is
+ * the one. `one` is what a row is called (order.ts `singular`). */
+export function waits(file: string, list: Step[], row?: number, one = singular(list)) {
+  const its = within(file, list);
+  if (!its.length || its.some((h) => top(h)[list.length] === row)) return undefined;
+  const added = its.some((h) => top(h).length === list.length + 1 && isNew(h));
+  return `Finish or remove the ${added ? 'new' : 'changed'} ${one} first.`;
+}
+/** The same, for one more row: one new row waits at a time. */
+export const full = (file: string, list: Step[], one = singular(list)) =>
+  within(file, list).some((h) => top(h).length === list.length + 1 && isNew(h))
+    ? waits(file, list, undefined, one)
+    : undefined;
 
 /** `op`, with the part it goes into when `doc` has none there yet: a part drawn while it lacks everything. */
 function rooted(doc: unknown, op: Ops[number]): Ops[number] {
@@ -88,66 +140,63 @@ function lettered(doc: unknown, o: Ops): Ops {
   return missing.length ? [...o, { path: [...at, 'bank'], value }] : o;
 }
 
-/** What is held in `some`, then `o`, as one write to `doc`: each row begun put where its list ends by then. */
-function joined(doc: unknown, some: typeof holding, o: Ops): Ops {
-  let [now, next, its]: [unknown, Ops, Ops] = [doc, o, []];
-  for (const h of some) {
-    const to = toEnd(h.at, h.ops, now);
-    its = [...its, ...moved(h.ops, to)];
-    next = moved(next, to);
-    now = applied(doc, its);
-  }
-  const at = next[0]!.path as Step[];
-  const end = toEnd(at, next, now);
-  const past = Number(end(at).at(-1)) < Number(at.at(-1)); // a row after one held that is not in `some`
-  return lettered(doc, [...its, ...(past ? moved(next, end) : next)]);
-}
-/** `path`, a row or a field of `file`, goes. */
-function closeUp(file: string, path: Step[]) {
-  // ponytail: what is held inside a row after the one that goes is let go, as the rows close up; move it up when missed
-  const [list, n] = [path.slice(0, -1), path.at(-1)!];
-  if (typeof n !== 'number') return;
-  const inside = of(file).filter((h) => h.at.length > path.length && under(h.at, list));
-  letGo(inside.filter((h) => Number(h.at[list.length]) > n));
+/** Why a write at `path` waits: it takes out another row of a list that keeps its places, or adds one after a new one. */
+function kept(file: string, doc: unknown, path: Step[], gone: boolean) {
+  const n = path.at(-1);
+  if (gone) return typeof n === 'number' ? waits(file, path.slice(0, -1), n) : undefined;
+  const lists = of(file).map((h) => top(h).slice(0, -1));
+  const after = lists.filter((l) => under(path, l) && Number(path[l.length]) > get(doc, l)?.length);
+  return after.map((l) => full(file, l)).find(Boolean);
 }
 
-/** What to send of `o`, written to a file whose document on the disk is `doc`: it and what is held with it, once
- * they are whole. Undefined when nothing is to be sent: `o` is held, or took back what was. */
+/** What to send of `asked`, written to a file whose document on the disk is `doc`: it and what is held with it, once
+ * they are whole, with what `pair` brings along. Undefined when nothing is to be sent: it is held, or took back what was. */
+// size: allow 48, what is sent and what is held on are two ends of one choice
 export function whole(
   file: string,
   doc: unknown,
   root: Obj,
   defs: Defs,
   asked: Ops,
+  pair = (o: Ops) => o,
 ): Ops | undefined {
-  const o = [rooted(drawn(file, doc), asked[0]!), ...asked.slice(1)] as Ops;
-  const all = of(file);
+  const [all, mine] = [of(file), asked[0]!.path as Step[]];
+  const o = [rooted(overlaid(file, { doc }).doc, asked[0]!), ...asked.slice(1)] as Ops;
   const path = o[0]!.path as Step[];
-  // what is asked for stands at `h.at`; its first op may lie above that, making the part it goes into
-  const near = all.filter(
-    (h) => under(path, h.at) || under(h.at, path) || under(path, h.ops[0]!.path as Step[]),
-  );
-  if ('delete' in o[0]! && near.some((h) => under(h.at, path))) {
+  const gone = 'delete' in o[0]!;
+  const near = all.filter((h) => under(path, top(h)) || under(h.at, path));
+  const [list, no] = [path.slice(0, -1), kept(file, doc, path, gone)];
+  if (no) throw new Error(no);
+  /** `o` with what is held in `some`, on `doc`: a part `o` stands over gives way to it. */
+  const joined = (some: Held[]): Ops => {
+    const over = some.filter((h) => under(top(h), path));
+    const rest = over.flatMap((h) => h.ops.filter((x) => !under(x.path as Step[], path)));
+    return [...some.filter((h) => !over.includes(h)).flatMap((h) => h.ops), ...o, ...rest] as Ops;
+  };
+  const sent = (ops: Ops) => lettered(doc, pair(ops));
+  if (gone && !near.some((h) => !under(h.at, path))) {
     letGo(near);
-    return applied(doc, o) ? o : undefined; // it stood on the disk too: that goes as any other
+    return applied(doc, o) ? sent(o) : undefined; // it stood on the disk too: that goes as any other
   }
-  if (!near.length && o.every((x) => 'delete' in x)) return (closeUp(file, path), o);
   const were = new Set(lacks(root, doc, defs).map(name));
-  const short = (ops: Ops) => {
+  const wants = (ops: Ops) => {
     const after = applied(doc, ops);
     return after === undefined ? [] : lacks(root, after, defs).filter((l) => !were.has(name(l))); // the server says
   };
   for (const some of [all, near]) {
-    const ops = joined(doc, some, o);
-    if (short(ops).length) continue;
+    const ops = sent(joined(some));
+    if (wants(ops).length) continue;
     letGo(some);
     return ops;
   }
-  const ops = joined(doc, near, o);
-  const [mine, first] = [asked[0]!.path as Step[], ops[0]!.path as Step[]];
-  const at = near[0] ? toEnd(near[0].at, near[0].ops, doc)(near[0].at) : first.length < mine.length ? mine : first; // prettier-ignore
-  const place = near[0] ? holding.indexOf(near[0]) : holding.length; // where it was: rows held keep their order
+  const ops = joined(near);
+  const left = gone && near.length && same(top(near[0]!), list) && get(doc, list) === undefined && Object.keys(get(applied(doc, ops), list) ?? {}); // prettier-ignore
+  if (left && !left.length) return letGo(near); // its last part went, and it stood nowhere else
+  if (Array.isArray(o[0]!.value) && near.some((h) => top(h).length > path.length)) throw new Error(waits(file, path)); // prettier-ignore
+  const at = near[0] && !under(near[0].at, mine) ? near[0].at : mine;
+  const place = near[0] ? holding.indexOf(near[0]) : holding.length;
   letGo(near);
-  holding.splice(place, 0, { file, at, ops, lacks: short(ops) });
+  const drawn = sent(ops);
+  holding.splice(place, 0, { file, at, ops, drawn, lacks: wants(drawn), was: doc });
   return undefined;
 }

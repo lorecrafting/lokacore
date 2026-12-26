@@ -39,11 +39,11 @@ import {
 import { lengthAt } from './lasting.tsx'; // a cycle: read at render time only
 import { choice, FLAT, offered, READS } from './abilitycaptions.ts';
 import { asRead, asRule, byUse, singular } from './order.ts';
-import { begun, short } from './held.ts';
+import { begun, full, short, waits } from './held.ts';
 import { known } from './known.ts';
 import { note, refusal } from './note.tsx';
 import { numbered } from './numbers.ts';
-import { act } from './sheet.tsx';
+import { act, unless } from './sheet.tsx';
 
 export const WORDS = {
   add: 'Add…',
@@ -117,6 +117,8 @@ function bar(
 ) {
   const key = id(at, path);
   const flag = s.as === 'const' && removable;
+  const [list, n] = [path.slice(0, -1), path.at(-1)];
+  const why = typeof n === 'number' ? waits(at.file, list, n) : undefined; // its list keeps its places
   const cut = own ? `${WORDS.remove} ${own.toLowerCase()}` : WORDS.remove;
   return (
     <View key="bar" style={nameRow()}>
@@ -125,15 +127,17 @@ function bar(
       {flag
         ? act(WORDS.on, () => set(at, path, s.value), undefined, `on ${key}`, value === s.value)
         : null}
-      {removable
-        ? act(
-            flag ? WORDS.off : cut,
-            () => drop(at, path, value),
-            undefined,
-            `remove ${key}`,
-            flag ? value !== s.value : undefined,
-          )
-        : null}
+      {removable && why
+        ? unless(why, cut, () => {}, `remove ${key}`)
+        : removable
+          ? act(
+              flag ? WORDS.off : cut,
+              () => drop(at, path, value),
+              undefined,
+              `remove ${key}`,
+              flag ? value !== s.value : undefined,
+            )
+          : null}
     </View>
   );
 }
@@ -238,6 +242,8 @@ function array(at: At, path: Step[], items: Obj, value: unknown, keyed?: true) {
   const list = Array.isArray(value) ? value : [];
   const whole = (next: unknown[]) => set(at, path.length ? path : [], next);
   const own = path.slice(at.entry ?? 0);
+  const one = singular(own, keyed);
+  const why = waits(at.file, path, undefined, one);
   const ofHour = at.kind === 'npcs' && own[0] === 'daily_schedule' && own.length === 2; // not a list in a case's condition
   return [
     ...list.map((el, i) => (
@@ -245,23 +251,21 @@ function array(at: At, path: Step[], items: Obj, value: unknown, keyed?: true) {
         {block(at, [...path, i], items, el, true)}
         <View style={row}>
           {i > 0 && path.length
-            ? act(WORDS.up, () => whole(moved(list, i, i - 1)), undefined, `up ${i}`)
+            ? unless(why, WORDS.up, () => whole(moved(list, i, i - 1)), `up ${i}`, true)
             : null}
-          {path.length
-            ? act(WORDS.copy, () => whole(moved(list, i)), undefined, `copy ${i}`)
-            : null}
+          {path.length ? unless(why, WORDS.copy, () => whole(moved(list, i)), `copy ${i}`) : null}
         </View>
       </View>
     )),
-    act(
-      WORDS.item(singular(own, keyed)),
+    unless(
+      full(at.file, path, one),
+      WORDS.item(one),
       () =>
         ofHour
           ? whole(addCase(list))
           : Array.isArray(value)
             ? set(at, [...path, list.length], least(items, at.defs) ?? '')
             : set(at, path, [least(items, at.defs) ?? '']), // no list yet: made with its first
-      undefined,
       `item ${id(at, path)}`,
     ),
   ];

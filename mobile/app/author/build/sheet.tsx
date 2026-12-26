@@ -4,7 +4,7 @@ import { cloneElement, useRef, useState, type ReactElement, type ReactNode } fro
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { buildType, motion, size, space } from '../../book/tokens.ts';
 import { ink, isPage, PLACES, ROW, TOOLS, type Builder, sheets } from './build.ts';
-import { act, greyed, main, pressing, rare, tabbed } from './act.tsx';
+import { act, greyed, main, pressing, rare, tabbed, unless } from './act.tsx';
 import { openSource } from './source.ts';
 import { CONTROL, INSET, PANE } from './pane.tsx';
 import { known } from './known.ts';
@@ -12,7 +12,7 @@ import { GROWS } from './arrive.ts';
 
 const LATE = 500; // ms
 const WORDS = { back: (to: string) => `Back to ${to}`, shut: 'Close', loading: 'Loading…' };
-export { act, greyed, main, pressing, rare, tabbed };
+export { act, greyed, main, pressing, rare, tabbed, unless };
 export { CONTROL }; // pane.tsx's: a control's touch target
 
 export { sheets } from './build.ts';

@@ -111,3 +111,11 @@ export const greyed = (
     {note(about)}
   </Pressable>
 );
+/** `act`, dim while `why` says it cannot act; `beside`: said by the control next to it. */
+export const unless = (
+  why: string | undefined,
+  label: string,
+  run: Run,
+  key: string,
+  beside = false,
+) => (why === undefined ? act(label, run, undefined, key) : greyed(label, beside ? '' : why, key));
