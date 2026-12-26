@@ -88,6 +88,11 @@ export const SEEDS: Record<string, Seed> = {
       ...{ effect: first('bleed', 'bandage'), skill: first('skill', 'bandage') },
       ...{ action: 'bandage', narration: t() }, // bleed.ex valid_item?
     },
+  // an hour of light at a unit a second; the item that refills it is the author's pick (Build holds it until then)
+  'source.ItemDefinition.fuel': () => ({
+    ...{ kind: 'source', capacity: 3600, initial: 3600, rate: 1, unit: 'fuel' },
+    ...{ ignited: t(), doused: t(), refueled: t() },
+  }),
   // it gives a status, which the author picks (Build holds it until then)
   'source.ItemDefinition.edible': () => ({ label: t(), narration: t(), applies: [{}] }),
   'source.ItemDefinition.affects': (_, __, ___, ____, _____, ______, first) =>

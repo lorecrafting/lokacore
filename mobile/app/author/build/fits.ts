@@ -49,6 +49,8 @@ const opOf = (path: Step[], doc: unknown) => {
   const op = path.at(-1) === 'fact' && path.slice(0, -1).reduce<Obj>(inside, doc as Obj)?.op;
   return typeof op === 'string' ? op : undefined;
 };
+/** Whether the field at `path` names what refills a light. */
+const refills = (path: Step[]) => path.slice(-2).join('.') === 'fuel.supply';
 type People = Record<string, { attack?: unknown; room?: unknown }>;
 /** Who a kill's row may name, and where: a person who can be fought, in the room they are written in. */
 function killed(kind: string, keys: string[], row: Obj) {
@@ -73,6 +75,11 @@ export function fitting(
   if (path.includes('lesson_payment')) {
     const { npc } = doc as Obj;
     return keys.filter((k) => (kind === 'npc' ? k === refKey(npc) : pays(refKey(npc)).includes(k)));
+  }
+  if (kind === 'item' && refills(path)) {
+    const { items = {} } = (given?.canon?.() ?? {}) as { items?: Record<string, { fuel?: Obj }> };
+    const { unit } = (doc as { fuel: Obj }).fuel; // one not in the last build: the compiler says
+    return keys.filter((k) => !items[k] || (items[k].fuel?.kind === 'supply' && items[k].fuel.unit === unit)); // prettier-ignore
   }
   const want = kind === 'fact' ? wanted(path) : undefined;
   const op = kind === 'fact' && !want ? opOf(path, doc) : undefined;
@@ -101,6 +108,10 @@ export function fitted(path: Step[], kind: string, doc?: unknown): Record<string
       }),
       ...(want.each && { per_subject: true }),
     };
+  if (refills(path)) {
+    const { unit, capacity } = (doc as { fuel: Obj }).fuel;
+    return { fuel: { kind: 'supply', unit, capacity, initial: capacity } }; // one filling of it
+  }
   const body = path.filter((s) => typeof s === 'string').at(-1);
   // a body holds what the dead carried, and weighs nothing (content/starters/world.ex)
   return body === 'npc_corpse' || body === 'player_corpse' || body === 'corpse'
