@@ -53,10 +53,10 @@ export function held() {
   return known.held;
 }
 export const find = (key: string | undefined) => known.rooms.find((x) => x.key === key);
-// An unwritten title shows the key, never `~` (ruling 9).
+// An unwritten title shows the key as words, never `~` (ruling 9).
 export const named = (r: Room) =>
   unwritten(r.title)
-    ? r.key
+    ? r.key.replaceAll('_', ' ')
     : known.rooms.some((o) => o.key !== r.key && o.title === r.title)
       ? oneName(r.ref, known.files, known.story, known.rooms) // two rooms in the same words
       : r.title;
