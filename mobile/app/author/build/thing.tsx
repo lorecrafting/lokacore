@@ -271,13 +271,8 @@ function inside(p: Part, kind: Kind, key: string, file: string, d: Doc): ReactNo
   if (p.id === RULES) return listed(ref, ruleRows(livesAt(ref)));
   if (p.id === QUESTS) return listed(`${ref} quests`, offeredBy(ref));
   if (p.id === RESTOCK) return listed(`${ref} restock`, otherRows(ref, ['replenish']));
-  const own = known.first(
-    file,
-    p.fields,
-    undefined,
-    undefined,
-    p.id === 'Services' ? undefined : p.id, // each stands over its list already
-  );
+  const each = p.id === 'Services' ? undefined : p.id; // each stands over its list already
+  const own = known.first(file, p.fields, undefined, undefined, each);
   return [
     over(p.id, ref),
     own?.length || (kind === 'item' && d.extends === undefined) ? (
@@ -291,7 +286,8 @@ function inside(p: Part, kind: Kind, key: string, file: string, d: Doc): ReactNo
 
 for (const kind of ['npc', 'item'] as const)
   sheets[kind] = {
-    title: (key) => calling(kind, key, named(kind, key), fileAt(kind, key)),
+    title: (key, file = fileAt(kind, key)) =>
+      calling(kind, key, file ? known.titled(file) : named(kind, key), file),
     body: (key) => [
       inspected(fileAt(kind, key), refOf(dirOf(kind), key)),
       pageOf(kind, key, 'sheet'),

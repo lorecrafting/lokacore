@@ -23,7 +23,7 @@ import { timing } from './timing.tsx';
 export const WORDS = {
   play: 'Playtest',
   line: (at: string) => `Playtest · ${at}`,
-  at: (day: number, hour: number) => `day ${day}, ${hour}:00`,
+  at: (day: number, hour: number) => `${hour}:00 on day ${day}`,
   now: (at: string, part = '') => `It is ${[at, part].filter(Boolean).join(', ')}.`,
   anHour: 'Advance an hour',
   until: (part: string) => `Until ${part}`,

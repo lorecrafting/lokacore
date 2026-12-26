@@ -238,8 +238,8 @@ test('one search finds a thing by its name, its key or its words', async () => {
     p.asked.filter((a) => a.startsWith('/find?q=o')),
     ['/find?q=oven'],
   );
-  assert.deepEqual(p.labels().slice(1), ['“Mind the oven, it is hot.”Nell, the baker › greeting', '“The oven is shut.”door', '“It sleeps by the oven.”a rat']); // prettier-ignore
-  await p.press('“Mind the oven, it is hot.”Nell, the baker › greeting');
+  assert.deepEqual(p.labels().slice(1), ['“Mind the oven, it is hot.”Nell, the baker', '“The oven is shut.”door', '“It sleeps by the oven.”a rat']); // prettier-ignore
+  await p.press('“Mind the oven, it is hot.”Nell, the baker');
   await p.press('“The oven is shut.”door');
   assert.deepEqual([p.opens, aim.key], [['npc:nell', 'def:text.json'], 'text.json:["sign.door"]']);
   await p.press('Clear');
@@ -390,7 +390,7 @@ test('each thing is listed once, and none opens an empty page', async () => {
   assert.ok(p.labels().includes('Rules 1'), p.labels().join('|'));
   assert.ok(p.labels().includes('Conversations 1'));
   await p.press('Pools 2');
-  await p.press('hp');
+  await p.press('HP');
   assert.equal(p.opens.at(-1), `trace:${R('resource', 'hp')}`);
 });
 

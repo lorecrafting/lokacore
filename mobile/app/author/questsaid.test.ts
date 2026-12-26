@@ -1,7 +1,7 @@
 // A quest in sentences (author/build/questsaid.ts): what each says; where a press on one leads is quest.test.ts's.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { beginSaid, goalSaid, isSaid, lateSaid, waysSaid } from './build/questsaid.ts';
+import { beginSaid, calledSaid, goalSaid, isSaid, lateSaid, waysSaid } from './build/questsaid.ts';
 import type { Piece } from './build/itemsaid.ts';
 const { leading } = await import('./build/leads.ts');
 const { known } = await import('./build/known.ts');
@@ -116,7 +116,8 @@ test('what brings an end, and what it is', () => {
   );
   assert.match(read([lateSaid({ after: 60 }, v, dur, 200)]), /about 1s of/, 'never none');
   assert.equal(read([lateSaid({ at: 9 }, v, dur)]), 'Time runs out at a set time.');
-  assert.equal(read(isSaid({ name: 'Done!', repeatable: true }, v, named)), 'The journal calls it “Done!” It can be taken again and again.'); // prettier-ignore
+  assert.equal(read([calledSaid({ name: 'Done!' }, v, named)]), 'The journal calls it “Done!”');
+  assert.equal(read(isSaid({ repeatable: true }, v)), 'It can be taken again and again.');
 });
 
 // Breaks: a name in a sentence leading nowhere, or to another's page; a value that is no thing's name leading somewhere.

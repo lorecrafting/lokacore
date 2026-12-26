@@ -26,9 +26,14 @@ export const waysSaid = (ways: Way[]): Piece[][] =>
     return /^When /.test(words) ? [it, '.'] : ['The rule ', it, ' runs.'];
   });
 
-/** What it is called, and whether it can be taken again; `parent`: the quest it extends. */
-export const isSaid = (q: Obj, v: Value, named: Named, parent?: string): Piece[][] => [
-  ['The journal calls it “', v(named('text', q.name), 'name'), close(named('text', q.name))],
+/** What it is called: its page's title says it, so this is only for changing it. */
+export const calledSaid = (q: Obj, v: Value, named: Named): Piece[] => [
+  'The journal calls it “',
+  v(named('text', q.name), 'name'),
+  close(named('text', q.name)),
+];
+/** Whether it can be taken again; `parent`: the quest it extends. */
+export const isSaid = (q: Obj, v: Value, parent?: string): Piece[][] => [
   ...(q.repeatable ? [['It can be taken ', v('again and again', 'repeatable'), '.']] : []),
   ...(parent ? [[`What has no pencil is written in ${parent}.`]] : []),
 ];

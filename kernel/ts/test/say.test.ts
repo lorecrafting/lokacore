@@ -207,7 +207,7 @@ test('numbers, times and amounts read as an author says them', () => {
   const reads: [Obj, string][] = [
     [
       { op: 'visited_count', room: 'x', at_least: 1 },
-      'the player has been in Old Bram 1 time or more',
+      'the player has been in Old Bram once or more',
     ],
     [{ op: 'time_window', from: 6, to: 21 }, 'it is between 6:00 and 21:00'],
     [

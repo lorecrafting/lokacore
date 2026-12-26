@@ -13,7 +13,14 @@ import * as quiet from './quiet.tsx';
 import { keyOf } from './saidline.tsx';
 import { pairOf, personOf } from './spawn.tsx';
 import { openTray } from './tray.ts';
-import { buildingSaid, liquidSaid, spawnSaid, takesSaid, transportSaid } from './worldsaid.ts';
+import {
+  boardedSaid,
+  buildingSaid,
+  liquidSaid,
+  spawnSaid,
+  takesSaid,
+  transportSaid,
+} from './worldsaid.ts';
 
 const WORDS = {
   travel: 'Edit the words as they travel',
@@ -28,7 +35,7 @@ const WORDS = {
   tick: 'Edit what it takes',
   ends: 'It ends',
   end: 'Edit how it ends',
-  bleed: ['A bleed. Only the player has it, and a new hit starts how long it lasts again.'],
+  bleed: ['Only the player can have it. A new hit starts its time again.'],
 };
 
 /** `said` without the sentences a pattern, or what its pattern still gives, leaves with nothing to say. */
@@ -54,12 +61,14 @@ export function spawnPage(m: Made, drop: ReactNode): ReactNode[] {
   ];
 }
 export function transportPage(m: Made, drop: ReactNode): ReactNode[] {
-  const said = sayable(m, transportSaid(m.whole, valued(m), naming(m).named));
+  const { named } = naming(m);
+  const said = sayable(m, transportSaid(m.whole, valued(m), named));
+  const also = sayable(m, [boardedSaid(m.whole, valued(m), named)]);
   const is = 'room detail destination reverse fare currency recipient recovery_rooms action'.split(' '); // prettier-ignore
   return [
     nameless(m),
     wordsAt(m, ['narration'], WORDS.travel),
-    ...rest(m, 'transports', said, { is, words: ['narration'] }, drop),
+    ...rest(m, 'transports', said, { is, words: ['narration'], also }, drop),
   ];
 }
 /** How it reads otherwise, each when and its words; changed in one list. A pattern's is its own page's to change. */

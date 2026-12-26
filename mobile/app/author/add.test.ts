@@ -120,7 +120,7 @@ test('Conversation and Shop are for the newest person sheet; without one both gr
 test('Cutscene and Rule make their kind; More… asks Build for Contents', async () => {
   await press('Cutscene', 'hall');
   assert.equal(posts[0][1].kind, 'cutscene');
-  await press('Rule (when X happens, do Y)', 'hall');
+  await press('Rule', 'hall');
   assert.equal(posts[0][1].kind, 'reactions');
   await press('More…', 'hall');
   assert.equal(mores, 1);

@@ -171,9 +171,9 @@ const ADDS: Partial<Record<Kind, string[]>> = {
 };
 /** What the page of one with no more than it needs says: nothing of what it lacks. */
 const BARE: Partial<Record<Kind, string>> = {
-  liquids: 'A liquid, counted in cups. A drink uses 1, and one weighs 1 gram.',
-  populations: 'A spawn of Old Bram. It brings up to 1 by day and 2 by night, from 20:00 to 6:00, never more than 3 at once. They come in at hall. Every minute of game time, they walk between there and yard. A lost one is replaced after 1 minute of game time. Each leaves the body of Old Bram when it dies.', // prettier-ignore
-  structures: 'A building: the room it becomes once it is raised.',
+  liquids: 'It is counted in cups. A drink uses 1, and one weighs 1 g.',
+  populations: 'It brings Old Bram: up to 1 by day and 2 by night, from 20:00 to 6:00, never more than 3 at once. They come in at hall. Every minute of game time, they walk between there and yard. A lost one is replaced after 1 minute of game time. Each leaves the body of Old Bram when it dies.', // prettier-ignore
+  structures: 'This is the room it becomes once it is raised.',
 };
 // Breaks: a sentence about a field that is not there, or a field left out with no way to add it.
 for (const kind of Object.keys(NEEDED) as Kind[])
@@ -190,7 +190,7 @@ for (const kind of Object.keys(NEEDED) as Kind[])
 // Breaks: a free transport that asks for coins, or one that costs with no word of the fare, who is paid and when it is free.
 test('a transport says what it costs, and a free one that it is free', async () => {
   const paid = (await page('transports', WHOLE.transports)).says();
-  assert.match(paid, /boards it at the cart in hall and goes to yard\. It costs 5 coin, paid to Old Bram\. It is free while a corpse of theirs with something in it lies in hall\. The way back is back\. The action that boards it is board\./); // prettier-ignore
+  assert.match(paid, /boards it at the cart in hall and goes to yard\. It costs 5 coin, paid to Old Bram\. It is free while a corpse of theirs with something in it lies in hall\. The way back is back\./); // prettier-ignore
   const free = (await page('transports', { ...WHOLE.transports, fare: 0 })).says();
   assert.match(free, /goes to yard\. It is free\. The way back/);
 });
@@ -198,7 +198,7 @@ test('a transport says what it costs, and a free one that it is free', async () 
 // Breaks: a hit point's loss, its times or its end told wrong, and a part of the bleed's path left out.
 test('a bleed reads along its path', async () => {
   const p = await page('bleeds', WHOLE.bleeds);
-  assert.match(bare(p.says()), /It begins.*When a hit starts it again.*While it lasts.*Every 6 seconds of game time, it takes 1 hit point\..*It ends.*After 1 minute of game time\..*Only the player has it/); // prettier-ignore
+  assert.match(bare(p.says()), /It begins.*When a hit starts it again.*While it lasts.*Every 6 seconds of game time, it takes 1 hit point\..*It ends.*After 1 minute of game time\..*Only the player can have it/); // prettier-ignore
 });
 
 // Breaks: a drink's effect left out, or joined to the wrong word.

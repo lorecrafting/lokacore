@@ -19,13 +19,18 @@ export const ousted = (v: Obj, field: string) => {
 };
 
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+/** How many times, as it is said. */
+export const often = (n: unknown) =>
+  ({ 1: 'once', 2: 'twice' })[String(n)] ?? `${String(n ?? '…')} times`;
 /** Game seconds in the largest unit that divides them. */
 export const span = (s: number) =>
-  s && s % 3600 === 0
-    ? count(s / 3600, 'hour')
-    : s && s % 60 === 0
-      ? count(s / 60, 'minute')
-      : count(s, 'second');
+  s && s % 86400 === 0
+    ? count(s / 86400, 'day')
+    : s && s % 3600 === 0
+      ? count(s / 3600, 'hour')
+      : s && s % 60 === 0
+        ? count(s / 60, 'minute')
+        : count(s, 'second');
 
 /** `value` of `field` of a `tag` branch, in words. */
 export function worded(
@@ -42,7 +47,7 @@ export function worded(
   if (typeof value === 'number') {
     if (['from', 'to'].includes(field)) return `${value}:00`;
     if (['duration', 'seconds'].includes(field) || tag === 'time_since') return span(value);
-    if (tag === 'visited_count') return count(value, 'time');
+    if (tag === 'visited_count') return often(value);
     if (field === 'at_least_percent') return `${value}%`;
     if (field === 'level') return `level ${value}`;
     return String(['amount', 'by'].includes(field) ? Math.abs(value) : value); // `add` and `subtract` say its sign

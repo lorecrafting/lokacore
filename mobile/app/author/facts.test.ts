@@ -172,8 +172,10 @@ test('every thing that sets or reads a fact is named, two of one name told apart
       edges: [...keys, 'cook_stew'].map((k, i) => edge(ref(k), 'f_met', `.steps.${i}`, true)),
     },
   });
-  const said = lines().find((l) => l.includes('Set by'));
-  assert.equal(said, 'Starts as no. Set by Cook a stew (1 of 2), Cook a stew (2 of 2) and Cook a feast. Nothing reads it.'); // prettier-ignore
+  const said = () => lines().find((l) => l.includes('Set by'));
+  assert.equal(said(), 'Starts as no. Set by 3 things. Nothing reads it.');
+  press('3 things');
+  assert.equal(said(), 'Starts as no. Set by Cook a stew (1 of 2), Cook a stew (2 of 2) and Cook a feast (Say how many). Nothing reads it.'); // prettier-ignore
 });
 
 // Breaks: a person and a thing of one name and one key said by the same words.

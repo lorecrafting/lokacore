@@ -24,10 +24,11 @@ const SCOPE: Record<string, string> = {
 /** What is done to what. */
 function done(d: Obj, v: Value, named: Named): Piece[] {
   const t = (d.target ?? {}) as Obj;
-  if (d.command !== undefined) return ['An action the game has: ', v(words(d.command), 'command')];
+  if (d.command !== undefined)
+    return ['What it does is the game’s own: ', v(words(d.command), 'command')];
   if (t.kind === 'spell')
     return [
-      ...['A spell. The player says “', v(String(t.word ?? '…'), 'target', 'word'), '”'],
+      ...['The player says “', v(String(t.word ?? '…'), 'target', 'word'), '”'],
       ...(t.aimed
         ? [' at ', v(list(some(t.aimed.scopes).map((s) => SCOPE[s] ?? words(s)), 'or'), 'target', 'aimed')] // prettier-ignore
         : []),
@@ -35,10 +36,13 @@ function done(d: Obj, v: Value, named: Named): Piece[] {
   if (t.kind === 'use') {
     const { tag, liquid } = (t.tool ?? {}) as Obj;
     const tool = tag ? `an item tagged ${words(tag)}` : liquid ? `a container of ${named('liquid', liquid)}` : '…'; // prettier-ignore
-    return ['An action. The player does it with ', v(tool, 'target', 'tool')];
+    return ['The player does it with ', v(tool, 'target', 'tool')];
   }
   return [
-    ...['An action. The player does it at ', v(words(t.detail), 'target', 'detail')],
+    ...[
+      'The player does it at the ',
+      v(named('detail', { room: t.room, key: t.detail }), 'target', 'detail'),
+    ],
     ...[' in ', v(named('room', t.room), 'target', 'room')],
   ];
 }
@@ -81,7 +85,7 @@ export function actionSaid(d: Obj, v: Value, named: Named, short: Short, clock: 
     ...(craft?.consume || craft?.yield
       ? [
           [
-            ...(craft.consume ? ['It uses up ', v(`${craft.consume.quantity ?? '…'} of ${items(craft.consume)}`, 'craft')] : []), // prettier-ignore
+            ...(craft.consume ? ['It uses up ', v(`${craft.consume.quantity === 1 ? '' : `${craft.consume.quantity ?? '…'} of `}${items(craft.consume)}`, 'craft')] : []), // prettier-ignore
             ...(craft.yield ? [craft.consume ? ' and gives ' : 'It gives ', v(items(craft.yield), 'craft')] : []), // prettier-ignore
             '.',
           ],
@@ -93,7 +97,7 @@ export function actionSaid(d: Obj, v: Value, named: Named, short: Short, clock: 
   ];
 }
 
-/** What it is called, for the end of any of them. */
+/** What it is called: its page's title says it, so this is only for changing it. */
 export const calledSaid = (d: Obj, v: Value, named: Named): Piece[] => [
   'It is called “',
   v(named('text', d.name), 'name'),
@@ -104,7 +108,7 @@ export function skillSaid(d: Obj, v: Value, named: Named): Piece[][] {
   const levels = some(d.growth).length + 1;
   const if_ = (k: string) => v(named('condition', d[k]), k);
   return [
-    ['A skill', ...(d.profession ? [' listed under ', v(named('text', d.profession), 'profession')] : []), '.'], // prettier-ignore
+    ...(d.profession ? [['It is listed under ', v(named('text', d.profession), 'profession'), '.']] : []), // prettier-ignore
     ...(d.prerequisite ? [['They can learn it if ', if_('prerequisite'), '.']] : []),
     ...(d.hidden ? [['It is ', v('hidden', 'hidden'), ' until they can.']] : []),
     ...(d.qualification ? [['It works only if ', if_('qualification'), '.']] : []),
@@ -124,10 +128,18 @@ function effects(d: Obj, v: Value, named: Named): Piece[][] {
       ? [[v(list(some(d.modifies).map((m) => `${stat(named('attribute', m.attribute))} is ${change(m.modifier)}`)), 'modifies')]] // prettier-ignore
       : []),
     ...(d.per_tick
-      ? [['each time it ', v(moves(d.per_tick), 'per_tick'), ' ', v(of(d.resource), 'resource')]]
+      ? [
+          [
+            'it ',
+            v(moves(d.per_tick), 'per_tick'),
+            ' ',
+            v(of(d.resource), 'resource'),
+            ' each time',
+          ],
+        ]
       : []),
     ...(some(d.ticks).length
-      ? [['each time it ', v(list(some(d.ticks).map((t) => `${moves(t.per_tick)} ${of(t.resource)}`)), 'ticks')]] // prettier-ignore
+      ? [['it ', v(list(some(d.ticks).map((t) => `${moves(t.per_tick)} ${of(t.resource)}`)), 'ticks'), ' each time']] // prettier-ignore
       : []),
     ...(d.resistances
       ? [[v(list(Object.entries(d.resistances).map(([k, n]) => `${words(k)} damage is ${size(n)}% ${Number(n) < 0 ? 'higher' : 'lower'}`)), 'resistances')]] // prettier-ignore
@@ -142,7 +154,7 @@ export function statusSaid(d: Obj, v: Value, named: Named): Piece[][] {
   const kind = { buff: 'good', debuff: 'bad' }[String(d.kind)];
   const all = effects(d, v, named).flatMap((e, i) => [i ? '; ' : '', ...e]);
   return [
-    kind ? ['A ', v(kind, 'kind'), ' status.'] : ['A status.'],
+    ...(kind ? [['It is a ', v(kind, 'kind'), ' status.']] : []),
     ...(all.length ? [['While it lasts, ', ...all, '.']] : []),
   ];
 }
@@ -155,10 +167,7 @@ export const every = (s: unknown) =>
   typeof s === 'string' ? `As often as ${s}` : `Every ${length(s).replace(/^1 /, '')}`;
 /** When a status takes effect, and when it ends. */
 export const eachSaid = (d: Obj, v: Value, clock: Clock): Piece[] => [
-  v(
-    typeof d.tick_every === 'string' ? every(d.tick_every) : `Every ${length(d.tick_every)}`,
-    'tick_every',
-  ),
+  v(every(d.tick_every), 'tick_every'),
   `${clock(d.tick_every)}.`,
 ];
 export const lastsSaid = (d: Obj, v: Value, clock: Clock): Piece[] =>

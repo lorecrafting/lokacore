@@ -431,7 +431,7 @@ test('what its parent wrote is read here, not changed or offered again', async (
   const pencils = () => labels(draw()).filter((l) => /^Edit (?!what it is called)/.test(l));
   assert.deepEqual([adds(), pencils()], [[], []]);
   assert.ok(!labels(draw()).includes('Edit how it begins'), 'nothing in it is its own');
-  for (const its of [/Begins.*Look\./, /with Hob\./, /Mine\./, /What has no pencil is written in old_ring\./])
+  for (const its of [/Begins.*Look\./, /with Hob\./, /Mine\./, /What has no pencil is written in old ring\./])
     assert.match(words(draw()), its); // prettier-ignore
   source = { ...source, journal: { active: { prose: 'Now.' } } };
   draw = await page('adds');
@@ -607,15 +607,15 @@ test('each of its words and values is changed where it stands', async () => {
   );
 });
 
-// Breaks: a failure said in the endings' words; the words every ending has asked for again under each, or changed there with no word that they are shared.
+// Breaks: a failure said in the endings’ words; the words every ending has said, or asked for, again under each (final review F11).
 test('an ending with no words of its own has the shared ones', async () => {
   const own = { resolved: { prose: 'It is done.' }, failed: { prose: 'You failed.' } };
   source.journal = { ...(source.journal as object), ...own };
   const draw = await page('none');
   assert.match(words(draw()), /Late✎You failed\./);
-  assert.match(words(draw()), /Given✎It is done\./);
+  assert.match(words(draw()), /one of 4 ways✎It is done\.Given✎The player says/, 'said once, over them all'); // prettier-ignore
   await press(draw(), 'Edit “given”');
-  assert.match(words(draw()), /Every ending with no words of its own has these\./);
+  assert.doesNotMatch(words(draw()), /Every ending with no words of its own has these\./);
   await press(draw(), 'Write words for this one only');
   assert.deepEqual(wrote()[0], [{ path: ['journal', 'outcomes', 'given'], value: { prose: '~' } }]);
 });

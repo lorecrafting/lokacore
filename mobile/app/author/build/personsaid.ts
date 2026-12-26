@@ -1,5 +1,6 @@
 // Who a person is, a sentence for each part they have (loka-mgcff.3), as itemsaid.ts says an item. What is kept in files of
 // its own (their conversations, their wares) is a piece that opens its part under Everything else.
+import { often } from '../../../../kernel/ts/play/say.ts';
 import type { Step } from './formwrite.ts';
 import type { Named, Piece } from './itemsaid.ts';
 
@@ -52,7 +53,7 @@ const SAY: Record<string, Say> = {
       ...[...has, ' and can fight: '],
       ...(a.attacks === undefined
         ? []
-        : ['they strike ', v(a.attacks, 'attack', 'attacks'), ' times a round, ']),
+        : ['they strike ', v(often(a.attacks), 'attack', 'attacks'), ' a round, ']),
       ...['they hit ', v(a.chance, 'attack', 'chance'), '% of the time and do '],
       ...[v(a.damage_min, 'attack', 'damage_min'), ' to '],
       ...[v(a.damage_max, 'attack', 'damage_max'), ' damage.'],

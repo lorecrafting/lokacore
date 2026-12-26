@@ -14,7 +14,15 @@ import type { Row } from './homes.tsx';
 import { inWords, told } from './itempage.tsx'; // a cycle: read at render time only
 import type { Named, Piece } from './itemsaid.ts';
 import { ownWords, rate } from './questjournal.tsx';
-import { beginSaid, endSaid, goalSaid, isSaid, lateSaid, type Value } from './questsaid.ts';
+import {
+  beginSaid,
+  calledSaid,
+  endSaid,
+  goalSaid,
+  isSaid,
+  lateSaid,
+  type Value,
+} from './questsaid.ts';
 import { spaced } from './questwalk.tsx';
 import { kindOf, pathOf, wayRows } from './questways.ts';
 import { known } from './known.ts';
@@ -34,6 +42,7 @@ const WORDS = {
   none: 'Nothing ends it yet.',
   unknown: 'What ends it shows once the game has it.',
   end: (e: string) => `Edit “${e}”`,
+  every: 'Edit what every ending says',
   done: 'The goal is met.',
   shared: 'Every ending with no words of its own has these.',
   sharedFail: 'Every failure with no words of its own has these.',
@@ -58,16 +67,16 @@ const value =
 /** Opens the field at `path` under the sentence of stop `stop`. */
 export const openAt = (file: string, stop: string, path: Step[]) =>
   openTray(keyOf(file, [stop, '', ...path]));
-type Say = { pieces: Piece[][]; rows?: Row[]; leads?: Leads };
+type Say = { pieces: Piece[][]; rows?: Row[]; leads?: Leads; also?: Piece[][] };
 /** Sentence `stop` of the page; `rows`: what it leads to. */
-function said(q: Quest, stop: string, label: string, { pieces, rows = [], leads }: Say) {
+function said(q: Quest, stop: string, label: string, { pieces, rows = [], leads, also }: Say) {
   const go = Object.fromEntries(rows.map((r) => [r.key, r.open]));
   const field = (path: Step[]) => {
     const has = at(q.f.doc, path);
     if (has === undefined) return path[1] ? null : known.first(q.file, path as string[]); // a goal still to be set; one just added is not here yet
     return deep(q.f, path, plain(has) || Array.isArray(has) ? 'open' : undefined);
   };
-  return sentence({ file: q.file, go, leads }, pieces, label, [stop], field);
+  return sentence({ file: q.file, go, leads, also }, pieces, label, [stop], field);
 }
 const ways = (rows: Row[]) => rows.map(({ key, words }) => ({ key, words, kind: kindOf(key) }));
 /** Stop `stop`: the journal's words there, and the sentence for what brings the player to it. */
@@ -81,9 +90,14 @@ const journal =
     const theirs = at(q.whole, path);
     return theirs === undefined ? null : words(q, path, '', quiet.words, { theirs, open });
   };
-/** What the journal says once it ends as `e`: its own words, or those `every` ending with none has, where it can be given its own. */
+/** Whether two or more of its endings have the words every ending has: they stand once, over them all. */
+const isShared = (q: Quest, ends: Ending[]) =>
+  at(q.whole, ['journal', 'resolved']) !== undefined &&
+  ends.filter((e) => at(q.whole, ['journal', 'outcomes', e.outcome]) === undefined).length > 1;
+/** What the journal says once it ends as `e`: its own words, or those `every` ending with none has, where it can be given its
+ * own; `over`: those are said over them all. */
 const endWords =
-  (q: Quest, e: string, every: 'resolved' | 'failed') =>
+  (q: Quest, e: string, every: 'resolved' | 'failed', over: boolean) =>
   (open: boolean): Words => {
     const [path, shared] = [
       ['journal', 'outcomes', e],
@@ -97,18 +111,25 @@ const endWords =
     const mine = at(q.f.doc, ['journal']) !== undefined; // else its parent's whole
     const box = (
       <View key="shared" style={OUT}>
-        {deep(q.f, shared)}
-        <View style={INSET}>
-          {quiet.sentence([every === 'failed' ? WORDS.sharedFail : WORDS.shared], false)}
-        </View>
+        {!over && deep(q.f, shared)}
+        {!over && (
+          <View style={INSET}>
+            {quiet.sentence([every === 'failed' ? WORDS.sharedFail : WORDS.shared], false)}
+          </View>
+        )}
         {ownWords(q.f, e)}
       </View>
     );
     const read = blank(now) ? quiet.sentence([WORDS.unwritten], false) : quiet.words(now);
-    return { body: open && mine ? box : read, own: mine };
+    return { body: open && mine ? box : !over && read, own: mine };
   };
 /** Ending or failure `e`: its words, and what brings it. */
-function ending(q: Quest, { outcome, by, own }: Ending, every: 'resolved' | 'failed'): quiet.Stop {
+function ending(
+  q: Quest,
+  { outcome, by, own }: Ending,
+  every: 'resolved' | 'failed',
+  over = false,
+): quiet.Stop {
   const rows = wayRows(by);
   const name = spaced(outcome);
   const itself =
@@ -117,7 +138,7 @@ function ending(q: Quest, { outcome, by, own }: Ending, every: 'resolved' | 'fai
   return {
     key: `end ${outcome}`,
     head: name[0]!.toUpperCase() + name.slice(1),
-    children: both(q, `end ${outcome}`, WORDS.end(name), say, endWords(q, outcome, every)),
+    children: both(q, `end ${outcome}`, WORDS.end(name), say, endWords(q, outcome, every, over)),
   };
 }
 /** How it begins, and its goal. */
@@ -145,10 +166,15 @@ function lastStops(q: Quest): quiet.Stop[] {
     p?.failures ?? (late ? [{ outcome: String(late), by: [], own: true }] : []);
   const n = ends.length + fails.length;
   const none = said(q, 'none', WORDS.ends, { pieces: [[p ? WORDS.none : WORDS.unknown]] }).line;
+  const over = isShared(q, ends);
+  const every = ['journal', 'resolved'];
+  const once = () => words(q, every, WORDS.every, quiet.words, { theirs: at(q.whole, every) }).line;
   return [
     ...(!ends.length ? [{ key: 'none', head: WORDS.ends, children: none }] : []),
-    ...(ends.length && n > 1 ? [{ key: 'ways', head: WORDS.ways(n), children: null }] : []),
-    ...ends.map((e) => ending(q, e, 'resolved')),
+    ...(ends.length && n > 1
+      ? [{ key: 'ways', head: WORDS.ways(n), children: over ? once() : null }]
+      : []),
+    ...ends.map((e) => ending(q, e, 'resolved', over)),
     ...fails.map((e) => ending(q, e, 'failed')),
   ];
 }
@@ -156,10 +182,11 @@ function lastStops(q: Quest): quiet.Stop[] {
 export function questStops(q: Quest): ReactNode[] {
   const starts = wayRows(pathOf(q.ref)?.starts ?? []);
   const nameless = told(q.f.at, q.f.doc.name) === '~';
-  const is = isSaid(q.whole, value(q), named(q.f), q.parent);
+  const is = isSaid(q.whole, value(q), q.parent);
+  const also = nameless ? [] : [calledSaid(q.whole, value(q), named(q.f))];
   return [
     nameless && <View key="name">{deep(q.f, ['name'])}</View>, // nothing to read yet: write it
-    said(q, 'is', WORDS.is, { pieces: is.slice(+nameless) }).line,
+    said(q, 'is', WORDS.is, { pieces: is, also }).line,
     <View key="path" style={INSET}>
       {quiet.path([...firstStops(q, starts), ...lastStops(q)])}
     </View>,

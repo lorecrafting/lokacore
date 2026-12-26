@@ -7,6 +7,7 @@ import { ink, isPage, PLACES, ROW, TOOLS, type Builder, sheets } from './build.t
 import { act, greyed, main, pressing, rare, tabbed } from './act.tsx';
 import { openSource } from './source.ts';
 import { CONTROL, INSET, PANE } from './pane.tsx';
+import { known } from './known.ts';
 import { GROWS } from './arrive.ts';
 
 const LATE = 500; // ms
@@ -29,6 +30,7 @@ export const stepBack = (id: string) => {
 export const stack = { swap: (_id: string) => {} };
 const titled = (id: string) => {
   const [s, arg] = parts(id);
+  if (arg && !known.story && !known.failed) return ''; // only its key is known: nothing to call it yet
   return s?.title(arg) ?? id;
 };
 

@@ -22,7 +22,8 @@ const { opened } = await import('./build/formwrite.ts');
 const { sheets } = await import('./build/sheet.tsx');
 const { pageOf } = await import('./build/thing.tsx');
 const { ownCaption } = await import('./build/captions.ts');
-const { itemSaid } = await import('./build/itemsaid.ts');
+const often = (n: number) => ({ 1: 'once', 2: 'twice' })[n] ?? `${n} times`;
+const { itemSaid, weighs } = await import('./build/itemsaid.ts');
 const { ALWAYS, itemPart, partsOf, STARTS } = await import('./build/parts.ts');
 await import('./build/generic.tsx'); // the import cycle's root
 
@@ -161,7 +162,7 @@ test('each line says what the item is, and how much', () => {
       ...{ fuel: { kind: 'supply' }, container: true, capacity: 1 },
       ...{ mass_grams: 0, tags: ['hot'], name_variants: [{}, {}] },
     }),
-    ['Equipment: held to fight', 'Weapon: 1 to 3 damage', 'Light: refills one', 'Container: 1 item at most', 'Other text: 2 variants', 'Weight and tags: 0 g, 1 tag'], // prettier-ignore
+    ['Equipment: held to fight', 'Weapon: 1 to 3 damage', 'Light: refills one', 'Container: 1 item at most', 'Other text: 2 variants', 'Weight and tags: nothing, 1 tag'], // prettier-ignore
   );
   const fresh = lines({ weapon: { attack: { chance: 0, damage_min: 1, damage_max: 1 } } });
   assert.ok(fresh.includes('Weapon: 1 damage, hit chance 0%'), fresh.join());
@@ -174,16 +175,16 @@ test('an item reads as what it is; the pencil makes each value one to change, on
   const attack = { chance: 60, damage_min: 1, damage_max: 2 };
   const p = await page({ slot: 'wield', mass_grams: 600, weapon: { skill: 'swords', attack } });
   opened.clear();
-  const said = 'A weapon. It hits 60% of the time and does 1 to 2 damage. It uses the swords skill. The player fights with it. It weighs 600 g. It starts in hall.'; // prettier-ignore
+  const said = 'It hits 60% of the time and does 1 to 2 damage. It uses the swords skill. The player fights with it. It weighs 600 g. It starts in hall.'; // prettier-ignore
   assert.ok(p.said().includes(said), p.said());
   assert.deepEqual(p.labels(), ['✎', '✎', 'hall'], 'the room is a way to its page');
   await p.press('✎', 1);
   assert.deepEqual(p.labels().slice(-2), ['＋ Add to it', 'Everything else']);
-  assert.deepEqual(p.labels().slice(2, 9), ['60', '1', '2', 'swords', 'fights with it', '600', 'hall']); // prettier-ignore
+  assert.deepEqual(p.labels().slice(2, 9), ['60', '1', '2', 'swords', 'fights with it', '600 g', 'hall']); // prettier-ignore
   await p.press('60');
   await p.type('75');
   assert.deepEqual(writes, [[{ path: ['weapon', 'attack', 'chance'], value: 75 }]]);
-  await p.press('600');
+  await p.press('600 g');
   assert.equal(p.fields().length, 1, 'one tray');
   await p.type('700');
   assert.deepEqual(writes.at(-1), [{ path: ['mass_grams'], value: 700 }]);
@@ -195,7 +196,10 @@ test('an item reads as what it is; the pencil makes each value one to change, on
   opened.clear();
   await child.press('✎', 1);
   assert.ok(child.said().includes('5 at most. It weighs 40 g.'), child.said());
-  assert.ok(child.labels().includes('5') && !child.labels().includes('40'), child.labels().join());
+  assert.ok(
+    child.labels().includes('5') && !child.labels().includes('40 g'),
+    child.labels().join(),
+  );
   await child.press('＋ Add to it');
   assert.deepEqual(child.labels().slice(-3), ['＋ Add to it', 'Everything else', 'Add rule'], 'all it may take here'); // prettier-ignore
   const pens = (on: 'room' | 'its own') =>
@@ -255,7 +259,10 @@ test('every item of the sample world is said', () => {
     const all = itemSaid(d, (_, v) => String((v as any)?.key ?? v)).flatMap((s) => s.said);
     for (const x of all) {
       const at = typeof x === 'string' ? undefined : x.path.reduce((v, k) => v[k], d);
-      if (typeof at === 'number' && x.path.at(-1) !== 'rate') assert.equal(x.text, String(at), f);
+      const own =
+        { mass_grams: weighs(at), attacks: often(at) }[String(x.path?.at(-1))] ?? String(at);
+      // a light's fuel is said as the time it burns
+      if (typeof at === 'number' && !(d.fuel?.rate && x.path[0] === 'fuel')) assert.equal(x.text, own, f); // prettier-ignore
     }
     return [f, all.map((x) => (typeof x === 'string' ? x : x.text)).join('')];
   });

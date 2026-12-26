@@ -9,6 +9,7 @@ import { BESIDE } from './fieldstyle.ts';
 import { enterTray } from './focus.ts';
 import { pen } from './room.tsx';
 import { act } from './act.tsx';
+import { begun, once } from './begun.ts';
 
 const WORDS = { add: '＋ Add to it', rest: 'Everything else' };
 
@@ -119,9 +120,9 @@ const STOP = /^[.,%”]+/; // stands on the line of the value before it
 const START = /“$/; // of the value after it
 /** What a thing is or does, in Build's dim voice. Its values are ruled while it is being edited, each over its picker; before,
  * a thing it names is a dotted name, as on the player's page, and leads to its own, and any other is plain. */
-export const sentence = (said: (string | Value)[], editing: boolean) => (
+export const sentence = (pieces: (string | Value)[], editing: boolean) => (
   <Text key="said" style={DIM}>
-    {said.map((p, i) => {
+    {begun(editing ? pieces : once(pieces)).map((p, i, said) => {
       const live = (x?: string | Value) => typeof x === 'object' && (editing || !!x.leads);
       const [before, after] = [said[i - 1], said[i + 1]];
       if (typeof p === 'string') {
