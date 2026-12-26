@@ -1,4 +1,4 @@
-# size: allow 524, the two tests of the clock use the helpers every test here shares
+# size: allow 551, the two tests of the clock use the helpers every test here shares
 defmodule Loka.ContentStartersFreshTest do
   use ExUnit.Case, async: true
   # mutate-covers: lib/loka/content/starters/
@@ -42,6 +42,13 @@ defmodule Loka.ContentStartersFreshTest do
 
     assert %{"hp" => ^hp, "mv" => _} = read(dir, "resources.json")["resources"]
     refute File.exists?(Path.join(dir, "items/other_corpse.json"))
+  end
+
+  # Breaks: a new corpse with a weight of its own, which the player would have to carry.
+  test "a corpse weighs nothing of its own", %{tmp_dir: tmp} do
+    dir = cartridge(tmp)
+    assert {:ok, _} = Starters.write(dir, "death", "body")
+    assert read(dir, "items/body_corpse.json")["mass_grams"] == 0
   end
 
   # Breaks: a fight added in Build standing still, as no time passes in a world without a clock; a clock
@@ -303,7 +310,10 @@ defmodule Loka.ContentStartersFreshTest do
     edit(dir, "rooms/start.json", way.("east", "north"))
     edit(dir, "rooms/wolves_camp.json", way.("west", "south"))
     assert {:ok, _} = Starters.write(dir, "populations", "bears")
-    assert read(dir, "populations/bears.json")["corpse"] == "wolves_corpse"
+    # night in a day of 24 hours
+    assert %{"corpse" => "wolves_corpse", "night_start" => 20, "night_end" => 6} =
+             read(dir, "populations/bears.json")
+
     refute File.exists?(Path.join(dir, "items/bears_corpse.json"))
     assert {:ok, _, _} = Loka.Content.compile(dir)
   end
@@ -316,6 +326,23 @@ defmodule Loka.ContentStartersFreshTest do
 
     assert {:error, "text.json: already has a value" <> _} =
              Starters.write(dir, "transports", "barge")
+
+    File.mkdir_p!(Path.join(dir, "items"))
+    File.write!(Path.join(dir, "items/body_corpse.json"), "[]")
+
+    assert {:error, "items/body_corpse.json: already has a value" <> _} =
+             Starters.write(dir, "death", "body")
+  end
+
+  # Breaks: New spawn filling in the author's own item of the same name, where it must refuse.
+  test "a spawn never takes over an item of the author's", %{tmp_dir: tmp} do
+    dir = cartridge(tmp)
+    follow(dir, "items", "bears_item")
+    edit(dir, "items/bears_item.json", &Map.put(&1, "mass_grams", 7))
+    mine = File.read!(Path.join(dir, "items/bears_item.json"))
+    assert {:error, "items/bears_item.json: " <> _} = Starters.write(dir, "populations", "bears")
+    assert File.read!(Path.join(dir, "items/bears_item.json")) == mine
+    refute File.exists?(Path.join(dir, "populations/bears.json"))
   end
 
   # Breaks: a room joined --from placed off its direction on the map, or onto a taken cell.
