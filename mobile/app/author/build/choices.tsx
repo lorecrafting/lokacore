@@ -28,7 +28,7 @@ import {
   type Obj,
   BUSY,
 } from './formwrite.ts';
-import { patrols, pays, world } from './given.ts';
+import { patrols, pays, refKey, world } from './given.ts';
 import { TALK } from './order.ts';
 import { reveals } from './reveal.ts';
 import { known } from './known.ts';
@@ -147,7 +147,7 @@ export const offered = ({ doc, caps, ref }: Of, k: string, lacks: string[]) => {
   if (!caps) return [];
   const no = {
     sitting: entered(ref),
-    exchange: !doc.quest || world().quests?.[String(doc.quest)]?.exchange?.npc !== doc.npc,
+    exchange: refKey(world().quests?.[refKey(doc.quest)!]?.exchange?.npc) !== refKey(doc.npc),
     patrol: !patrols().length,
     lesson_payment: !pays(doc.npc).length,
   } as Record<string, boolean>;

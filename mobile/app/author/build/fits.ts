@@ -7,11 +7,17 @@ import type { At, Obj, Step } from './formwrite.ts';
 import { held, known } from './known.ts';
 import { stem } from './refs.ts';
 import { fresh, takes } from './factrow.ts';
-import { given, pays } from './given.ts';
+import { pays, refKey, world } from './given.ts';
 
-const refKey = (of: unknown) =>
-  typeof of === 'string' ? of : (of as { key?: string } | undefined)?.key;
-
+/** The definition the field at `path` of `at`'s file is in, and where in it: an area's file holds many. */
+export const inside = ({ entry = 0, kind, file }: At, path: Step[], doc: unknown) =>
+  entry
+    ? {
+        path: path.slice(entry),
+        doc: path.slice(0, entry).reduce<unknown>((d, s) => (d as Obj | undefined)?.[s], doc),
+        file: `${kind}/${path[1]}.json`,
+      }
+    : { path, doc, file };
 type Fact = { type: 'bool' | 'int'; scope: 'player' | 'instance'; each?: true };
 const flag: Fact = { type: 'bool', scope: 'player' };
 const each: Fact = { ...flag, each: true }; // one for each person
@@ -47,10 +53,10 @@ const wanted = (path: Step[]) => {
 /** Whether the field at `path` says who a kill was of, or where. */
 export const killing = (path: Step[], kind: string) =>
   path.includes('death_credit') && kind !== 'fact';
-const inside = (o: Obj, s: Step) => (o?.[s] ?? {}) as Obj;
+const step = (o: Obj, s: Step) => (o?.[s] ?? {}) as Obj;
 /** The condition or step whose fact the field at `path` of `doc` names. */
 const opOf = (path: Step[], doc: unknown) => {
-  const op = path.at(-1) === 'fact' && path.slice(0, -1).reduce<Obj>(inside, doc as Obj)?.op;
+  const op = path.at(-1) === 'fact' && path.slice(0, -1).reduce<Obj>(step, doc as Obj)?.op;
   return typeof op === 'string' ? op : undefined;
 };
 /** Whether the field at `path` names what refills a light. */
@@ -63,23 +69,21 @@ const payee = (path: Step[], doc?: Obj) =>
     : path.join() === 'currency'
       ? refKey(doc?.recipient ?? doc?.provider)
       : undefined;
-type People = Record<string, { attack?: unknown; room?: unknown }>;
-const people = () => (given?.canon?.() as { npcs?: People } | undefined)?.npcs ?? {};
 /** The people who can be fought. */
-export const foes = () => Object.keys(people()).filter((k) => people()[k]!.attack);
+export const foes = () => Object.entries(world().npcs ?? {}).flatMap(([k, p]) => (p.attack ? [k] : [])); // prettier-ignore
 /** Who a kill's row may name, and where: a person who can be fought, in the room they are written in. */
 function killed(kind: string, keys: string[], row: Obj) {
-  const homes = (all: string[]) => all.map((k) => refKey(people()[k]!.room));
+  const homes = (all: string[]) => all.map((k) => refKey(world().npcs?.[k]?.room));
   if (kind === 'room')
-    return keys.filter((k) => homes(row.npc ? [String(row.npc)] : foes()).includes(k));
-  return keys.filter((k) => foes().includes(k) && (!row.room || homes([k])[0] === row.room));
+    return keys.filter((k) => homes(row.npc ? [refKey(row.npc)!] : foes()).includes(k));
+  const all = foes();
+  return keys.filter((k) => all.includes(k) && (!row.room || homes([k])[0] === refKey(row.room)));
 }
 /** The person whose file `file` is. */
 const holder = (file: string) => file.slice(file.lastIndexOf('/') + 1, -'.json'.length);
 /** The items of `keys` that the person of `file` holds: the only ones their death drops (death.ex drop_table). */
 function carried(keys: string[], file: string) {
-  type Items = Record<string, { location?: { npc?: unknown } }>;
-  const { items = {} } = (given?.canon?.() ?? {}) as { items?: Items };
+  const { items = {} } = world();
   return keys.filter((k) => !items[k] || refKey(items[k].location?.npc) === holder(file));
 }
 /** `keys` of `kind` that the field at `path` takes, in the file `doc`. */
@@ -96,11 +100,11 @@ export function fitting(
   const others = Array.isArray(list) && kind !== 'room' ? list.filter((_, i) => i !== path.at(-1)) : []; // prettier-ignore
   const keys = all.filter((k) => !others.some((o) => refKey(o) === k));
   if (killing(path, kind))
-    return killed(kind, keys, path.slice(0, -1).reduce<Obj>(inside, doc as Obj));
+    return killed(kind, keys, path.slice(0, -1).reduce<Obj>(step, doc as Obj));
   const paid = payee(path, doc as Obj);
   if (paid) return keys.filter((k) => (kind === 'npc' ? k === paid : pays(paid).includes(k)));
   if (kind === 'item' && refills(path)) {
-    const { items = {} } = (given?.canon?.() ?? {}) as { items?: Record<string, { fuel?: Obj }> };
+    const { items = {} } = world();
     const { unit } = (doc as { fuel: Obj }).fuel; // one not in the last build: the compiler says
     return keys.filter((k) => !items[k] || (items[k].fuel?.kind === 'supply' && items[k].fuel.unit === unit)); // prettier-ignore
   }

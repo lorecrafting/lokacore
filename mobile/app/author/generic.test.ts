@@ -507,7 +507,7 @@ async function narrow(kind: string, doc: object) {
 test('a greyed mechanic turns its capability on in cartridge.json, then adds the field', async (t) => {
   const s = await narrow('actions', {});
   const row = s.shown().find((x) => String(x.key).startsWith('mechanic policy '));
-  assert.ok(words(row).includes(WORDS.needs(['policy'])));
+  assert.ok(words(row).includes('needs conditions in this game. Turn on'));
   const g = s.shown().flatMap((x) => (/^mechanic /.test(x.key) ? [/needs/.test(words(x))] : []));
   assert.deepEqual([g.includes(false), g], [true, [...g].sort()]); // live rows, then greyed
   await s.press('mechanic policy ');

@@ -16,8 +16,6 @@
     "tests/build_world.ts",
     "tests/blankworld.ts",
     "tests/adding.ts",
-    "tests/zz_probe.ts",
-    "tests/zz_see.ts",
     "stories"
   ]
 }

@@ -1,4 +1,4 @@
-// size: allow 355, a named field: its picks, its New, its typing and its refusal in one place
+// size: allow 365, a named field: its picks, its New, its typing and its refusal in one place
 // The World card's block (slices 6.1a-b), which a root field the registry gives to
 // world.tsx draws as (generic.tsx `claims`), and its long-list field; the World tab is worldtab.tsx's.
 import { cloneElement, type ReactElement } from 'react';
@@ -20,7 +20,7 @@ import { zoneField } from './areapick.tsx';
 import { castKind } from './cast.ts';
 import { wordsOf } from './conversation.tsx';
 import { block, INPUT } from './form.tsx';
-import { type Aimed, fitting, killing, patterns, pooled, sort } from './fits.ts';
+import { type Aimed, fitting, inside, killing, patterns, pooled, sort } from './fits.ts';
 import { KINDS, makes } from '../../../../kernel/ts/play/kinds.ts';
 import { NAMED } from '../../../../kernel/ts/play/mapedit.ts';
 import {
@@ -88,12 +88,15 @@ export const naming =
     const gate = (o: Ops) =>
       o
         .map((x) =>
-          typeof x.value === 'string' ? refusePick(pick(x.path, x.value), x.value) : undefined,
+          typeof x.value === 'string' ? refused(pick(x.path, x.value), x.value) : undefined,
         )
         .find(Boolean) ?? at.gate?.(o);
     return { ...at, pick: (p, v) => pick(p, v)?.keys, long, gate };
   };
 
+// the world's things not read yet, none is called wrong: the compiler says
+const refused = (pick: ReturnType<typeof pickable>, k: string) =>
+  pick?.keys.length || known.story ? refusePick(pick, k) : undefined;
 // a root file not read (yet, or at all) names no keys: its field stays free text, refusing nothing
 const rootKeys = (read: Read) => {
   const docs = ROOTS.map((r) => read(r.rel));
@@ -101,6 +104,11 @@ const rootKeys = (read: Read) => {
 };
 
 type Read = (file: string) => unknown;
+/** Those of `got`'s keys the field at `p` takes. */
+const fits = (read: Read, at: At, p: Step[], got: { kind: string; keys: string[] }) => {
+  const { path, doc, file } = inside(at, p, read(at.file));
+  return fitting(path, got.kind, got.keys, known.story?.facts, doc, file);
+};
 /** A long field at `p` naming one of `got`'s keys, in their pick order and each by name (refs.ts). */
 const ref = (
   read: Read,
@@ -123,7 +131,7 @@ const ref = (
       kind: got.kind,
       ...ordered(
         got.kind,
-        fitting(p, got.kind, got.keys, known.story?.facts, read(at.file), at.file),
+        fits(read, at, p, got),
         got.nodes ?? known.nodes,
         known.story,
         known.rooms,
@@ -144,25 +152,26 @@ const maker = (at: At, p: Step[], kind: string, doc: unknown) => {
   return k && { one: k.one, go: () => void newFor(at, p, k, doc) };
 };
 
+/** The definition the field at `p` is in. */
+const its = (at: At, p: Step[], read: Read) => inside(at, p, read(at.file)).doc;
 /** A conversation's field naming its cast, read as the thing itself, or a riddle's answer, by its words. */
 function talked(read: Read, at: At, p: Step[], v: unknown, own: Step[]) {
   if (at.kind !== 'dialogues') return undefined;
   const cast = castKind(own);
   if (cast) {
     // read and picked as the thing itself; turns.ts keeps its place in the cast
-    const roles = (read(at.file) as { roles?: Record<string, Record<string, string>> } | undefined)
-      ?.roles;
-    const its = roles?.[String(v)]?.[cast] ?? (v as string) ?? '';
-    return ref(read, at, p, its, { kind: cast, keys: choices(cast, reachable(known.nodes, known.story, at.file)) }); // prettier-ignore
+    const { roles } = (its(at, p, read) ?? {}) as { roles?: Record<string, Record<string, string>> }; // prettier-ignore
+    const now = roles?.[String(v)]?.[cast] ?? (v as string) ?? '';
+    return ref(read, at, p, now, { kind: cast, keys: choices(cast, reachable(known.nodes, known.story, at.file)) }); // prettier-ignore
   }
   if (own.join() !== 'riddle,choice_id') return undefined;
-  const { choices: its = {} } = read(at.file) as {
+  const { choices: all = {} } = its(at, p, read) as {
     choices?: Record<string, { label?: unknown }>;
   };
   return ref(read, at, p, v as string, {
     kind: 'answer',
-    keys: Object.keys(its),
-    name: (k) => wordsOf(its[k]?.label) || k,
+    keys: Object.keys(all),
+    name: (k) => wordsOf(all[k]?.label) || k,
     only: true,
   });
 }
@@ -182,11 +191,11 @@ export const refs = (read: Read) => (at: At, p: Step[], v: unknown, s: Shape) =>
   if (at.kind === 'reactions' && own.join() === 'zone') return zoneField(read, at, p, v as string);
   const said = talked(read, at, p, v, own);
   if (said) return said;
-  const doc = read(at.file) as Aimed;
+  const doc = its(at, p, read) as Aimed;
   if (own.join() === 'extends' && (v === undefined || typeof v === 'string'))
     return ref(read, at, p, v ?? '', {
       kind: nodeOf(at.kind!),
-      keys: patterns(at, doc),
+      keys: patterns({ ...at, file: inside(at, p, doc).file }, doc),
       only: at.kind === 'reactions' || ['spell', 'command'].includes(sort(doc) ?? ''), // New's is another sort
     });
   // a global ref's object keeps its own form; a status it gives may be its bare key
@@ -250,7 +259,7 @@ export function field(
   send: (k: string, busy: string) => Promise<boolean> | undefined,
 ) {
   const text = drafts.get(key);
-  const no = text ? refusePick(pick, keyed(pick, text)) : undefined;
+  const no = text ? refused(pick, keyed(pick, text)) : undefined;
   const write = (k: string, busy = BUSY) => {
     pressing = undefined;
     drafts.delete(key);

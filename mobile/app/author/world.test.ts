@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { addable, blocked } from '../../../kernel/ts/play/card.ts';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
 const { known } = await import('./build/known.ts');
@@ -14,6 +15,7 @@ Object.assign(globalThis, { localStorage: { getItem: () => null, setItem() {} } 
 const { hear } = await import('./build/Build.tsx'); // the app's registration of the def: and contents sheets
 const { WORDS } = await import('./build/form.tsx');
 const { WORDS: WORLD, matches, refs } = await import('./build/world.tsx');
+const { needs } = await import('./build/mechanic.tsx');
 const { refused, run } = await import('./build/roomedit.tsx');
 const { show } = await import('./build/settings.tsx');
 const { BUSY, opened: trays } = await import('./build/formwrite.ts');
@@ -681,4 +683,29 @@ test('a room key refused after newer typing gives way to the newer key, which is
   assert.deepEqual(sent().at(-1), ['entry', 'room_3'], 'the newer key was not written');
   (g.input().props.onBlur(), await settle());
   assert.deepEqual(sent(), [], 'the refused key overwrote the newer one');
+});
+
+// Breaks: a name told as wrong while the world's things are not read yet, or none told so once they are.
+test('a name is refused only once the things it may be are read', async (t) => {
+  const { story: read } = known;
+  t.after(() => ((known.story = read), (storyNodes = [{ ref: 'r1', kind: 'room' }])));
+  const g = await compiled([], 'cartridge.json', 'entry');
+  await g.typed('hall', false);
+  known.story = undefined;
+  assert.deepEqual(g.said(), []);
+  known.story = { graph: { nodes: [], edges: [] }, facts: {} } as never;
+  assert.deepEqual(
+    g.said().map(([w]) => w),
+    ['No room is called “hall”.'],
+  );
+});
+
+// Breaks: a mechanic Add… greys for want of a module no words were given to, or a module said by its key.
+test('every module a greyed row waits for is said in words', () => {
+  const rows = read('kernel/ts/play/registry.json');
+  const lacks = (k: string) => blocked(k, addable(k, rows, {}, []), {}).flatMap((b) => b.caps);
+  const kinds = Object.keys(rows).map((p) => p.split('.')[0]!);
+  const said = [...new Set(kinds.flatMap(lacks))].map((c) => [c, needs([c])]);
+  assert.deepEqual([said.length > 20, said.filter(([, w]) => !/^needs [a-z][a-z ]* in this game$/.test(w!) || /undefined/.test(w!))], [true, []]); // prettier-ignore
+  assert.equal(needs(['commerce']), 'needs shops in this game');
 });

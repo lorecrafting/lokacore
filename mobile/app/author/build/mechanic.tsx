@@ -43,10 +43,46 @@ const WANTS: Record<string, string> = {
   'liquids.resource': MOVES,
   'liquids.amount': MOVES,
 };
+/** What a world has once a module is on, in the words of the pages: a greyed row never says the module's key. */
+const HAS: Record<string, string> = {
+  attribute: 'attributes',
+  bleed: 'bleeding',
+  check: 'chance checks',
+  combat: 'fights',
+  commerce: 'shops',
+  construction: 'building sites',
+  containment: 'things that hold things',
+  death: 'death',
+  description_variant: 'descriptions that change',
+  dialogue: 'conversations',
+  emote: 'ambient lines',
+  equipment: 'things to wear',
+  expedition: 'expeditions',
+  fact: 'facts',
+  food: 'food',
+  inspectable_detail: 'details to look at',
+  light: 'light and dark',
+  liquid: 'drinks',
+  movement: 'movement',
+  patrol: 'patrols',
+  policy: 'conditions',
+  population: 'spawns',
+  quest: 'quests',
+  readable: 'things to read',
+  resource: 'pools',
+  schedule: 'schedules',
+  sense_cue: 'sounds and smells',
+  skill: 'skills',
+  speech: 'words said aloud',
+  tag: 'tags',
+  topic: 'topics',
+};
+export const needs = (caps: string[]) =>
+  `needs ${caps.map((c) => HAS[c]).join(' and ')} in this game`;
 const why = (kind: string | undefined, b: Mechanics['blocked'][number]) =>
   b.on
-    ? WORDS.needs(b.caps) + WORDS.turnOn // F10.2: the row turns it on
-    : (WANTS[`${kind}.${b.field}`] ?? (b.caps.length ? WORDS.needs(b.caps) : WORDS.first));
+    ? needs(b.caps) + WORDS.turnOn // F10.2: the row turns it on
+    : (WANTS[`${kind}.${b.field}`] ?? (b.caps.length ? needs(b.caps) : WORDS.first));
 /** Turn a greyed mechanic on: a field that starts with a value brings its module (turns.ts); one with none is
  * revealed empty once the module is on, before the write, as web reloads on it. */
 const turn = (at: At, start: (k: string) => unknown, k: string, on: Write) => () => {

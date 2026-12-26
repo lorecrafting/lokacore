@@ -65,7 +65,9 @@ function keyed(v: unknown, path: Step[], text: Obj, said: Ops): unknown {
   const words = (v as Obj).prose;
   if (typeof words === 'string') {
     const key = keyAt(path, text);
-    if (!Object.hasOwn(text, key)) said.push({ path: [key], value: words });
+    // words written over others are written; `~` leaves those that stand
+    if (!Object.hasOwn(text, key) || (words !== '~' && text[key] !== words))
+      said.push({ path: [key], value: words });
     return key;
   }
   return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, keyed(x, [...path, k], text, said)])); // prettier-ignore
@@ -125,16 +127,30 @@ function zoned(doc: Obj, o: Ops, defs: Defs): Ops {
     : [...o, { path: ['zone'], delete: true }];
 }
 
+/** `o` on definition `doc` of a `kind`, with what else its file must then say. */
+const beside = (kind: string, doc: Obj | undefined, o: Ops, defs: Defs): Ops =>
+  kind === 'statuses' ? pooled(doc, o) : kind === 'reactions' ? zoned(doc ?? {}, o, defs) : kind === 'dialogues' ? cast(doc, o) : o; // prettier-ignore
+/** The same for an area's file, each of whose definitions stands under its kind and key. */
+function bundled(doc: Obj, o: Ops, defs: Defs): Ops {
+  const own = Map.groupBy(o, (x) => (x.path.length > 2 ? x.path.slice(0, 2).join('/') : ''));
+  return [...own].flatMap(([its, ops]) => {
+    if (!its) return ops; // a whole definition
+    const [kind, key] = ops[0]!.path as [string, string];
+    const inner = ops.map((x) => ({ ...x, path: x.path.slice(2) }));
+    return beside(kind, (doc[kind] as Record<string, Obj>)?.[key], inner, defs).map((x) => ({ ...x, path: [kind, key, ...x.path] })); // prettier-ignore
+  });
+}
+
 /** Every write of `o` to `at`'s file, whose document is `doc`: one a file, cartridge.json's first. */
 export function turns(at: At, doc: unknown, o: Ops, cart: Cart | undefined, text: Source): Write[] {
   const kind = at.kind!;
   const said: Ops = [];
   const root = !at.file.includes('/') && at.file !== 'text.json';
-  const own: Ops = root ? o.map((x) => ('delete' in x ? x : { ...x, value: keyed(x.value, x.path as Step[], text.doc as Obj, said) })) : kind === 'statuses' ? pooled(doc as Obj, o) : [...o]; // prettier-ignore
+  const own: Ops = root ? o.map((x) => ('delete' in x ? x : { ...x, value: keyed(x.value, x.path as Step[], text.doc as Obj, said) })) : [...o]; // prettier-ignore
   if (root) own.push(...banded(doc, own, text.doc as Obj, said));
   own.push(...paired(own));
-  if (kind === 'reactions') own.splice(0, own.length, ...zoned((doc ?? {}) as Obj, own, at.defs));
-  if (kind === 'dialogues') own.splice(0, own.length, ...cast(doc as Obj, own));
+  const its = kind === 'areas' ? bundled((doc ?? {}) as Obj, own, at.defs) : beside(kind, doc as Obj, own, at.defs); // prettier-ignore
+  own.splice(0, own.length, ...its);
   const on: Ops = [];
   if (cart) {
     const sets = own.filter((x) => !('delete' in x));

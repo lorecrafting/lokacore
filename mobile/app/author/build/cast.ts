@@ -3,7 +3,7 @@
 import { added } from '../../../../kernel/ts/play/card.ts';
 import { change } from '../../../../kernel/ts/play/edit_model.ts';
 import type { Defs } from '../../../../kernel/ts/play/generic.ts';
-import { patrols, pays } from './given.ts';
+import { patrols, pays, refKey } from './given.ts';
 import type { Obj, Ops, Step } from './formwrite.ts';
 
 type Named = { path: Step[]; value: unknown };
@@ -29,11 +29,11 @@ const led = (o: Ops): Ops =>
     const [at, k, part, f] = x.path;
     if (at !== 'choices' || part !== 'patrol' || 'delete' in x) return [];
     const quest = f === 'quest' ? x.value : f ? undefined : (x.value as Obj).quest;
-    const its = patrols().find(([q]) => q === quest)?.[1].patrol;
+    const its = patrols().find(([q]) => q === refKey(quest))?.[1].patrol;
     return !its
       ? []
       : [
-          ...(f ? [{ path: [at, k!, part, 'npc'], value: its.npc }] : []),
+          ...(f ? [{ path: [at, k!, part, 'npc'], value: refKey(its.npc) }] : []),
           { path: [at, k!, 'accept'], value: quest },
         ];
   });
@@ -51,7 +51,13 @@ function onceOnly(doc: Obj | undefined, o: Ops): Ops {
   return all
     .filter(([, c]) => c.story_point || (back && gives(c) && !c.accept && !c.patrol))
     .filter(([, c]) => !c.once && !c.policy)
-    .map(([k]) => ({ path: ['choices', k, 'once'], value: true }));
+    .flatMap(([k, c]) => [
+      // once, or once each sitting: never both (dialogues.ex)
+      ...(c.sitting === undefined
+        ? []
+        : [{ path: ['choices', k, 'sitting'], delete: true as const }]),
+      { path: ['choices', k, 'once'], value: true },
+    ]);
 }
 /** Whoever or whatever an answer names stands in its conversation's cast: they keep their place there, or take one (dialogues.ex `roles`). */
 export function cast(doc: Obj | undefined, o: Ops): Ops {
@@ -91,7 +97,7 @@ export const leastPart = (doc: Obj, own: string, c: Obj, f: string, defs: Defs) 
   const [quest, q] = patrols()[0] ?? [];
   const whole: Obj = {
     story_point: own,
-    patrol: { npc: q?.patrol?.npc, quest, transition: 'start' },
+    patrol: { npc: refKey(q?.patrol?.npc), quest, transition: 'start' },
     lesson_payment: { to: doc.npc, resource: pays(doc.npc)[0], amount: 1 },
     accept: '',
   };

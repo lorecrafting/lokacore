@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import type { Blocked } from '../../../../kernel/ts/play/allowed.ts';
 import { resolve, type Defs, type Shape } from '../../../../kernel/ts/play/generic.ts';
 import { caption, HEADED, RULE } from './order.ts';
-import { fitted } from './fits.ts';
+import { fitted, inside } from './fits.ts';
 import type { Kind } from '../../../../kernel/ts/play/kinds.ts';
 import { reveal } from './reveal.ts';
 import { held, known } from './known.ts';
@@ -254,10 +254,11 @@ export const makes = (at: At, path: Step[], kind: Kind, doc?: unknown) =>
         .filter((t) => t.dir === kind.dir)
         .map((t) => t.key);
       await ed.naming(kind.dir, nodes, keys, async (key, file, change) => {
+        const its = inside(at, path, doc);
         const inFile = file.endsWith(`/${key}.json`) ? [] : [kind.dir, key];
-        const shape = Object.entries(fitted(path, kind.node, doc, at.file));
-        const its = shape.map(([f, value]) => ({ path: [...inFile, f], value }));
-        await change([[file, null, its]]);
+        const shape = Object.entries(fitted(its.path, kind.node, its.doc, its.file));
+        const set = shape.map(([f, value]) => ({ path: [...inFile, f], value }));
+        await change([[file, null, set]]);
         await deliver(at, own(at, ops(path, key)), change);
       });
     },

@@ -10,6 +10,6 @@ guard('peopled', ['npc:npc_1', 'def:npcs/npc_1.json'], {
     'greyed: its page says what comes first',
   'npcs: Who can take what they hold, needs Stealing in World settings':
     'greyed: its page says what comes first',
-  'npcs: Shop, needs the commerce module. Turn on':
+  'npcs: Shop, needs shops in this game. Turn on':
     'it says that it needs an item the person holds and a pool that does not refill',
 });
