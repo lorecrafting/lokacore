@@ -1,4 +1,4 @@
-// size: allow 340, initial visible knowledge and an opening scene's line 1 join existing genesis before the first receipt; the clock-0 currency rows share genesis
+// size: allow 341, the detail index; initial visible knowledge and an opening scene's line 1 join existing genesis before the first receipt; the clock-0 currency rows share genesis
 import { record } from '../mechanics/knowledge/shared.ts';
 import { apply } from './apply.ts';
 import { assigned } from '../mechanics/fact.ts';
@@ -95,7 +95,7 @@ function baseWorld(
     capacities,
     liquidSpecs,
     knownEntities: pinnedEntities(roomIds, details, entities, slots, body, character, consumed),
-    ...staticSpecs(cartridge, roomIds, entityResourceSpecs),
+    ...staticSpecs(cartridge, roomIds, details, entityResourceSpecs),
     slots,
     ...(consumed && { consumed }),
     state: { clock, containers, rng: seed, ...written({ jobs, resources, fuel, liquids }) },
@@ -104,9 +104,13 @@ function baseWorld(
 function staticSpecs(
   cartridge: Cartridge,
   roomIds: World['roomIds'],
+  details: World['details'],
   entityResourceSpecs: World['entityResourceSpecs'],
 ) {
   return {
+    detailIds: Object.fromEntries(
+      Object.entries(details).map(([id, d]) => [`${d.room}/${d.key}`, id as EntityId]),
+    ),
     corpseTemplates: corpseTemplates(cartridge),
     populationSpecs: populationSpecs(cartridge, roomIds),
     entityResourceSpecs,

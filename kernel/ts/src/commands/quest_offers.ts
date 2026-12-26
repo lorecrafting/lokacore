@@ -17,11 +17,7 @@ type OfferTarget = NonNullable<NonNullable<QuestDefinition['offer']>['target']>;
 
 /** The target id of a scripted action's detail (the compiler checks it exists). */
 export const detailOf = (world: World, t: Extract<ScriptedTarget, { kind: 'detail' }>): EntityId =>
-  Object.keys(world.details).find(
-    (id) =>
-      world.details[id].room === world.roomIds[refString(t.room)] &&
-      world.details[id].key === t.detail,
-  ) as EntityId;
+  world.detailIds[`${world.roomIds[refString(t.room)]}/${t.detail}`];
 
 // What a quest offer's target adds to it; undefined drops the offer, its target not here.
 function offerOn(world: World, actor: CharacterId, t?: OfferTarget): Partial<Offered> | undefined {

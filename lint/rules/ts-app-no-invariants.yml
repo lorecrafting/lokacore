@@ -1,0 +1,10 @@
+id: ts-app-no-invariants
+language: tsx
+severity: error
+message: The app must not carry the test-only checks, so only tests and the invariants files themselves import an invariants file (docs/system/protocol.md Invariants).
+files: [kernel/ts/src/**, kernel/ts/play/**, mobile/**]
+ignores: [kernel/ts/src/**/invariants*.ts, kernel/ts/play/friction.ts] # friction.ts: a report on play, never in the app
+rule:
+  any: [{ kind: string }, { kind: template_string }]
+  matches: module-specifier
+  regex: "/invariants[a-z_]*(\\.ts)?['\"`]$"

@@ -211,7 +211,9 @@ Admission independently revalidates its pair under the decision counter.
 `protocol/invariants.json` registers the active invariants, each with a spec citation that must be a
 real heading (`test/loka/core/registries_test.exs:196`) and the kernels that implement it.
 Pure checks by id: `kernel/ts/src/runtime/invariants.ts:34` (all), `lib/loka/core/invariants.ex:34`
-(the `elixir_and_typescript` ones), plus world-level checks beside the rules (`runtime/world.ts:144`).
+(the `elixir_and_typescript` ones), plus world-level checks beside the rules (`runtime/world.ts:235`).
+The app carries no `invariants*.ts` file (`lint/rules/ts-app-no-invariants.yml`), so the world-level
+`containment_acyclic` lives in `runtime/invariants_world.ts`, for tests and the simulator.
 The fixtures hold a holding and a violated case per shared invariant
 (`test/loka/core/compose_test.exs:189`); the simulator checks the rest
 ([architecture.md](architecture.md#hosts)).

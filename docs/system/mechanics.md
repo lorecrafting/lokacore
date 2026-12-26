@@ -111,8 +111,8 @@ through the shared projection/admission predicate, including Give of any contain
 with a protected descendant (absence means allowed for items without protected contents); recipient missing `not_found`, not an NPC `invalid_target`, not here
 `not_present`, at its declared capacity `invalid_state` (`:58`, undeclared is unlimited);
 accepted `given`, `item_acquired` with the NPC as holder. Composition re-checks custody, cycles
-and capacity. Policy leaf `has_item`; invariants `one_container_per_item`,
-`containment_acyclic` (`:69`, `:76`).
+and capacity. Policy leaf `has_item`; invariants `one_container_per_item`
+(`:104`) and `containment_acyclic` (`kernel/ts/src/runtime/invariants_world.ts:10`, tests only).
 A worn item ([equipment@1](#equipment1-kerneltssrcmechanicsequipmentrulets)) is in a slot holder,
 not directly in the body: `drop` and `give` of it are `not_owned`, `take` is `not_present`
 (the rule is unchanged; remove it first).
@@ -409,7 +409,7 @@ The narration is the outcome's `narration.actor` key with its participants pinne
 A quest starts through its offer, which is optional, a quest-resolution reaction, or a dialogue choice's `accept`
 (dialogue@1 below; [owner decision](../decisions/owner-decision-quest-from-dialogue-2026-10-02.md)).
 `accept_quest {quest}` is admitted only through the quest's offer (a quest without one has no
-accept action), withdrawn once the actor has an instance (`commands/quest_offers.ts:44`), so a second accept
+accept action), withdrawn once the actor has an instance (`commands/quest_offers.ts:40`), so a second accept
 and an undeclared quest are refused before the rule. An offer with a target is admitted only while that target is in the actor's
 room and alive (else `unsupported_capability`) and seen (else `invalid_state`); a dialogue choice's `accept` reads no offer target, so an offer policy on `target_present` holds on the offer's card and fails that accept with `invalid_state`. Accepted: `quest.activate` at player scope and `quest_activated`; the outcome is
 `activated_with_possession` when a `current_state` objective already holds, else `activated`
