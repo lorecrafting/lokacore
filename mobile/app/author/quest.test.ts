@@ -1,4 +1,4 @@
-// size: allow 710, the quest page: its cases share one compiled world and the page over it
+// size: allow 720, the quest page: its cases share one compiled world and the page over it
 // A quest's own page (author/build/quest.tsx, questpage.tsx, questwalk.tsx, questjournal.tsx, questways.ts). Its sentences
 // are questsaid.test.ts's. What acts on a quest is
 // the kernel's to say (kernel/ts/test/questpath.test.ts); here, how the page says it, where a line leads and what an Add writes.
@@ -428,7 +428,7 @@ test('what its parent wrote is read here, not changed or offered again', async (
   source = { extends: 'old_ring', name: SOURCE.name };
   let draw = await page('adds');
   const adds = () => labels(draw()).filter((l) => /Journal|Offer|Time limit|Hint|Other/.test(l));
-  const pencils = () => labels(draw()).filter((l) => /^Edit (?!what it is called)/.test(l));
+  const pencils = () => labels(draw()).filter((l) => /^Edit (?!what it is)/.test(l));
   assert.deepEqual([adds(), pencils()], [[], []]);
   assert.ok(!labels(draw()).includes('Edit how it begins'), 'nothing in it is its own');
   for (const its of [/Begins.*Look\./, /with Hob\./, /Mine\./, /What has no pencil is written in old ring\./])
@@ -460,7 +460,7 @@ test('it counts its ways to end, and words to write need no pencil', async () =>
   const draw = await page('none');
   const pencils = labels(draw()).filter((l) => l.startsWith('Edit '));
   // a stop's words and its sentence share one
-  assert.deepEqual(pencils, ['Edit what it is called', 'Edit how it begins', 'Edit the goal', 'Edit “given”', 'Edit “kept”', 'Edit “sold”', 'Edit “late”']); // prettier-ignore
+  assert.deepEqual(pencils, ['Edit what it is', 'Edit how it begins', 'Edit the goal', 'Edit “given”', 'Edit “kept”', 'Edit “sold”', 'Edit “late”']); // prettier-ignore
   game.dialogues = game.scripted_actions = {} as never;
   assert.match(words((await page('none'))()), /Then it ends one of 2 ways/);
   delete game.quests[RING].deadline; // `keep` alone ends it now
@@ -605,6 +605,16 @@ test('each of its words and values is changed where it stands', async () => {
     /Goal.*Something is true/,
     'a goal still to be set has nothing to set it',
   );
+});
+
+// Breaks: whether it can be taken again opening nothing while its file does not say.
+test('that it can be taken once is there to change', async () => {
+  delete (source as any).repeatable;
+  const draw = await page('none');
+  assert.match(words(draw()), /It can be taken once\./);
+  await press(draw(), 'Edit what it is');
+  await press(draw(), 'once');
+  assert.match(words(draw()), /Can be taken againyes/);
 });
 
 // Breaks: a failure said in the endings’ words; the words every ending has said, or asked for, again under each (final review F11).

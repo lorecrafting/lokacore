@@ -32,7 +32,7 @@ import { both as shared, keyOf, sentence, words, type Words } from './saidline.t
 import { openTray } from './tray.ts';
 
 const WORDS = {
-  is: 'Edit what it is called',
+  is: 'Edit what it is',
   begins: 'Begins',
   begin: 'Edit how it begins',
   met: 'Goal met',
@@ -73,7 +73,8 @@ function said(q: Quest, stop: string, label: string, { pieces, rows = [], leads,
   const go = Object.fromEntries(rows.map((r) => [r.key, r.open]));
   const field = (path: Step[]) => {
     const has = at(q.f.doc, path);
-    if (has === undefined) return path[1] ? null : known.first(q.file, path as string[]); // a goal still to be set; one just added is not here yet
+    const once = path[0] === 'repeatable' ? ['repeatable'] : undefined; // said though its file does not
+    if (has === undefined) return path[1] ? null : known.first(q.file, path as string[], '', once); // a goal still to be set; one just added is not here yet
     return deep(q.f, path, plain(has) || Array.isArray(has) ? 'open' : undefined);
   };
   return sentence({ file: q.file, go, leads, also }, pieces, label, [stop], field);

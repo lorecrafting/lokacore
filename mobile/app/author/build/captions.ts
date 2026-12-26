@@ -34,7 +34,7 @@ const QUEST: Record<string, string> = {
   'deadline.fact': 'Fact set as it runs out',
   'deadline.trust_fact': 'Standing fact',
   'deadline.trust_amount': 'Change to it as it runs out',
-  repeatable: 'Repeatable',
+  repeatable: 'Can be taken again',
   patrol: 'Patrol',
   'patrol.npc': 'Who leads',
   'patrol.route': 'Rooms in order',
