@@ -108,3 +108,25 @@ Not checked: full suites; `bin/mutate_diff.sh`; whether S1 is among the PR's 174
 and contract validator code by fault; the app; the private cartridge.
 
 Verdict: **APPROVE WITH NOTES**; S1 before the merge.
+
+### Re-check of the fix, `3d268109bcd1567314006fcd505dfb8877d565f5`
+
+Only that commit (parent `f49706f09`). It changes no engine code.
+
+- **S1: fixed.** The four rows are in `protocol/fixtures/composition.json`. `compose` and `composition` pass at the commit (48
+  tests); under each of the four faults only "composition known answers" fails, and it names the row written for that fault.
+  - Expected answers, against the table in `docs/system/protocol.md`, "Composition": the cooldown row follows from
+    "`at` is the clock" alone. The transfer and the job schedule rows each break two preconditions, and the answer is the
+    one the table lists first. In the last row ops apply in order, and a job due at 19 is not due by 8.
+  - The page does not say in words that the listed order decides which refusal is given, nor that "the target" is the last of two
+    advances. Those three answers rest also on the deleted Elixir copy, which gave the same ones at the base. They are not
+    engine output.
+- **Decision record, item 3: the count is right.** Six in `7ae3dceba`, one in `f49706f09`, four here: eleven. Counted from
+  the commit messages; the first seven were not planted again.
+  - **N5 (nit)** `docs/decisions/owner-decision-one-kernel-2026-12-25.md`, item 3: it says the faults were planted in the
+    TypeScript foundation. The seventh was found by planting in the Elixir copy, as `f49706f09` says itself.
+- **N3, N4: fixed.** `compose_target.ts:11` is `target`; `compose.ts:73` is the `conflicting_write` fault.
+- **First review's N2: fixed**, a comment only. Its N1 is filed as `loka-ks8m4`.
+- CI, seen once: `graph-diff` succeeded; `ci` and `book-e2e` were still running.
+
+Verdict: **APPROVE**

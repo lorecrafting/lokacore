@@ -10,7 +10,7 @@ of closed work are deleted once their lesson is folded, and linked by permalink
 Reviews before R2 live in the [legacy repository](https://github.com/lorecrafting/lokacore-v2-legacy)
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
-- [loka-yljkh: one engine, in TypeScript, independent review (engine, protocol)](2026-12-25-one-kernel-review.md): **APPROVE WITH NOTES**
+- [loka-yljkh: one engine, in TypeScript, independent review (engine, protocol)](2026-12-25-one-kernel-review.md): **APPROVE**
 - [loka-a3juf: a person's line for one room, independent review (engine, protocol, compiler)](2026-12-24-stop-lines-review.md): **APPROVE**
 - [loka-a3juf: a line for each room a person stops in, Build part, independent review](2026-12-24-stop-lines-build-review.md): **APPROVE WITH NOTES**
 - [loka-hcnlh.184.46 and .44: Simulate fights for one person, and words in place of text keys, independent review](2026-12-24-simulate-fights-words-review.md): **CHANGES REQUIRED**
