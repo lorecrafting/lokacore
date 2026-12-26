@@ -55,6 +55,14 @@ const opOf = (path: Step[], doc: unknown) => {
 };
 /** Whether the field at `path` names what refills a light. */
 const refills = (path: Step[]) => path.slice(-2).join('.') === 'fuel.supply';
+/** Who the field at `path` pays, always in a pool they have: a lesson its teacher (skills.ex `lesson`), a price the
+ * one who takes it (transports.ex, services.ex). */
+const payee = (path: Step[], doc?: Obj) =>
+  path.includes('lesson_payment')
+    ? refKey(doc?.npc)
+    : path.join() === 'currency'
+      ? refKey(doc?.recipient ?? doc?.provider)
+      : undefined;
 type People = Record<string, { attack?: unknown; room?: unknown }>;
 const people = () => (given?.canon?.() as { npcs?: People } | undefined)?.npcs ?? {};
 /** The people who can be fought. */
@@ -89,11 +97,8 @@ export function fitting(
   const keys = all.filter((k) => !others.some((o) => refKey(o) === k));
   if (killing(path, kind))
     return killed(kind, keys, path.slice(0, -1).reduce<Obj>(inside, doc as Obj));
-  // a lesson pays its teacher, in a pool they have (skills.ex `lesson`)
-  if (path.includes('lesson_payment')) {
-    const { npc } = doc as Obj;
-    return keys.filter((k) => (kind === 'npc' ? k === refKey(npc) : pays(refKey(npc)).includes(k)));
-  }
+  const paid = payee(path, doc as Obj);
+  if (paid) return keys.filter((k) => (kind === 'npc' ? k === paid : pays(paid).includes(k)));
   if (kind === 'item' && refills(path)) {
     const { items = {} } = (given?.canon?.() ?? {}) as { items?: Record<string, { fuel?: Obj }> };
     const { unit } = (doc as { fuel: Obj }).fuel; // one not in the last build: the compiler says
@@ -164,7 +169,9 @@ export const pooled = (
 ) =>
   fed(of, path)
     ? { kind, keys: feeds(read), only: true }
-    : { kind, keys: kind === 'resource' ? [...new Set([...POOLS, ...keys])] : keys };
+    : path.join() === 'currency' // a new pool is nobody's yet, so nobody can be paid in it
+      ? { kind, keys, only: true }
+      : { kind, keys: kind === 'resource' ? [...new Set([...POOLS, ...keys])] : keys };
 /** A liquid's fields greyed in a world with no such pool. */
 export const dry = (kind: string, read: Read) =>
   kind === 'liquids' && !feeds(read).length
