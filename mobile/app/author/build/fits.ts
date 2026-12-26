@@ -6,8 +6,8 @@ import { choices, POOLS } from '../../../../kernel/ts/play/world_card.ts';
 import type { At, Obj, Step } from './formwrite.ts';
 import { held, known } from './known.ts';
 import { stem } from './refs.ts';
-import { fresh, takes } from './factrow.ts';
-import { pays, refKey, world } from './given.ts';
+import { fitsType, fresh, takes } from './factrow.ts';
+import { patrols, pays, refKey, world } from './given.ts';
 
 /** The definition the field at `path` of `at`'s file is in, and where in it: an area's file holds many. */
 export const inside = ({ entry = 0, kind, file }: At, path: Step[], doc: unknown) =>
@@ -18,37 +18,71 @@ export const inside = ({ entry = 0, kind, file }: At, path: Step[], doc: unknown
         file: `${kind}/${path[1]}.json`,
       }
     : { path, doc, file };
-type Fact = { type: 'bool' | 'int'; scope: 'player' | 'instance'; each?: true };
+type Value = FactUsage['value_type'];
+/** `scope` none: any but one kept for each person; `start`: what it must start at; `holds`: whether its bounds have
+ * room for what its row puts in it, `most` being the most another fact of the row holds. */
+type Fact = {
+  type: 'bool' | 'int';
+  scope?: 'player' | 'instance';
+  each?: true;
+  start?: unknown;
+  holds?: (v: Value, row: Obj, most: (field: string) => number | undefined) => boolean;
+};
 const flag: Fact = { type: 'bool', scope: 'player' };
+const no: Fact = { ...flag, start: false };
 const each: Fact = { ...flag, each: true }; // one for each person
 const count: Fact = { type: 'int', scope: 'player' };
-/** The fact each field takes, as its schema's description says it. */
+const from0 = (v: Value, least: unknown) => v.minimum === 0 && v.maximum! >= Number(least ?? 0);
+/** The fact each field takes, by its name or its last two, beside the compiler's own rule (lib/loka/content). */
 const FACTS: Record<string, Fact> = {
-  account: count,
-  contribution: count,
-  credit: flag,
-  death_credit: flag,
-  discovered: flag,
-  entitlement: flag,
-  faction: count,
-  fight: each,
-  identified: flag,
-  learned: flag,
-  member: each,
-  riding: each,
-  stay: each,
-  stolen: { ...each, scope: 'instance' },
-  survived_fact: flag,
-  trust_fact: count,
-};
-/** The field a path ends in; for a kill's fact, the setting that is a list of them. */
-const ending = (path: Step[]) => {
-  const names = path.filter((s) => typeof s === 'string');
-  return names.at(-1) === 'fact' && names.at(-2) === 'death_credit' ? 'death_credit' : names.at(-1);
-};
+  account: { ...count, start: 0, holds: (v, row) => from0(v, row.amount) }, // services.ex:335-343
+  'bell_cue.fact': { type: 'bool' }, // bell_cue.ex:22-29
+  contribution: {
+    ...count,
+    start: 0,
+    holds: (v, row, most) => from0(v, row.increment) && !(v.maximum! > most('faction')!),
+  }, // exchanges.ex:147-166
+  credit: no, // dreams.ex:178-181
+  'death_credit.fact': no, // combat.ex:266-269
+  discovered: no, // topics.ex:27-37
+  'durability.fact': {
+    type: 'int',
+    scope: 'instance',
+    each: true,
+    holds: (v) => v.minimum !== undefined && v.maximum !== undefined,
+  }, // skills.ex:207-230
+  entitlement: no, // dreams.ex:178-181
+  'exchange.faction': {
+    ...count,
+    holds: (v, _, most) => v.minimum! <= 0 && v.maximum! >= (most('contribution') ?? 0),
+  }, // exchanges.ex:147-166
+  'expedition.faction': count, // expedition.ex:152-153
+  'faction.fact': { ...count, holds: (v, row) => typeof row.value !== 'number' || fitsType(v, row.value) }, // ancestries.ex:82-95
+  fight: each, // combat.ex:138-145
+  identified: { type: 'bool' }, // derived.ex:88-101
+  learned: flag, // spells.ex:47-60
+  member: each, // combat.ex:138-145
+  riding: each, // mounts.ex:34-38
+  stay: each, // combat.ex:138-145
+  stolen: { ...each, scope: 'instance' }, // theft.ex:50-55
+  survived_fact: no, // expedition.ex:148-150
+  'deadline.trust_fact': count, // quests.ex:104-112; the engine adds to it
+  'patrol.trust_fact': no, // patrol.ex:92-96
+}; // prettier-ignore
 const wanted = (path: Step[]) => {
-  const name = ending(path);
-  return typeof name === 'string' && Object.hasOwn(FACTS, name) ? FACTS[name] : undefined;
+  const names = path.filter((s) => typeof s === 'string');
+  const last = names.at(-1)!;
+  if (names.join() === 'fact') return no; // a topic's own (topics.ex:27-37)
+  return [names.slice(-2).join('.'), last].flatMap((n) => (Object.hasOwn(FACTS, n) ? [FACTS[n]!] : []))[0]; // prettier-ignore
+};
+/** The facts a field at `path` of `row` may not share: another field's of the row, another patrol's (patrol.ex:116-122),
+ * and for a bank's account those the engine writes itself (position.ex:82-118; the rest are yes or no). */
+const spoken = (path: Step[], row: Obj, file: string) => {
+  const last = path.at(-1);
+  const beside = Object.keys(row).filter((k) => k !== last && Object.hasOwn(FACTS, k)).map((k) => refKey(row[k])); // prettier-ignore
+  const others = path[0] !== 'patrol' ? [] : patrols().flatMap(([k, q]) => (k === holder(file) ? [] : [refKey((q.patrol as Obj).trust_fact)])); // prettier-ignore
+  return (key: string) =>
+    [...beside, ...others].includes(key) || (last === 'account' && /^(position$|skill_|uses_)/.test(key)); // prettier-ignore
 };
 /** Whether the field at `path` says who a kill was of, or where. */
 export const killing = (path: Step[], kind: string) =>
@@ -86,6 +120,29 @@ function carried(keys: string[], file: string) {
   const { items = {} } = world();
   return keys.filter((k) => !items[k] || refKey(items[k].location?.npc) === holder(file));
 }
+/** The facts of `keys` that the field at `path` takes. */
+function told(path: Step[], keys: string[], facts: FactUsage[], doc: unknown, file: string) {
+  const want = wanted(path);
+  const op = want ? undefined : opOf(path, doc);
+  if (op) {
+    const f = (k: string) => facts.find((o) => o.key === k);
+    return keys.filter((k) => !f(k) || takes(op, f(k)!, path.includes('daily_schedule')));
+  }
+  if (!want) return keys;
+  const row = path.slice(0, -1).reduce<Obj>(step, doc as Obj);
+  const used = spoken(path, row, file);
+  const of = (key?: string) => facts.find((f) => f.key === key);
+  const most = (field: string) => of(refKey(row[field]))?.value_type.maximum;
+  const fits = (f?: FactUsage) =>
+    !f || // not in the last build: the compiler says
+    (f.value_type.type === want.type &&
+      (!want.scope || f.scopes.join() === want.scope) &&
+      !!f.per_subject === !!want.each &&
+      !f.npc_pair &&
+      (want.start === undefined || f.value_type.default === want.start) &&
+      (want.holds?.(f.value_type, row, most) ?? true));
+  return keys.filter((k) => !used(k) && fits(of(k)));
+}
 /** `keys` of `kind` that the field at `path` takes, in the file `doc`. */
 export function fitting(
   path: Step[],
@@ -109,19 +166,7 @@ export function fitting(
     return keys.filter((k) => !items[k] || (items[k].fuel?.kind === 'supply' && items[k].fuel.unit === unit)); // prettier-ignore
   }
   if (kind === 'item' && path.includes('drops')) return carried(keys, file);
-  const want = kind === 'fact' ? wanted(path) : undefined;
-  const op = kind === 'fact' && !want ? opOf(path, doc) : undefined;
-  if (op) {
-    const f = (k: string) => facts.find((o) => o.key === k);
-    return keys.filter((k) => !f(k) || takes(op, f(k)!, path.includes('daily_schedule')));
-  }
-  if (!want) return keys;
-  const fits = (f?: FactUsage) =>
-    !f || // not in the last build: the compiler says
-    (f.value_type.type === want.type &&
-      f.scopes.join() === want.scope &&
-      !!f.per_subject === !!want.each);
-  return keys.filter((k) => fits(facts.find((f) => f.key === k)));
+  return kind === 'fact' ? told(path, keys, facts, doc, file) : keys;
 }
 /** The fields a new thing of `kind` is given for the field at `path` to take it. */
 export function fitted(
@@ -133,14 +178,18 @@ export function fitted(
   const op = kind === 'fact' ? opOf(path, doc) : undefined;
   if (op) return fresh(op, path.includes('daily_schedule'));
   const want = kind === 'fact' ? wanted(path) : undefined;
-  if (want)
+  if (want) {
+    const row = path.slice(0, -1).reduce<Obj>(step, doc as Obj);
+    const max = (field: string) => (path.at(-1) !== field && known.story?.facts.find((f) => f.key === refKey(row[field]))?.value_type.maximum) || undefined; // prettier-ignore
+    const puts = [row.amount, row.increment, row.value, max('contribution')].filter((n) => typeof n === 'number'); // prettier-ignore
+    const maximum = Math.min(Math.max(100, ...puts), max('faction') ?? Infinity); // an exchange's two (exchanges.ex:163)
+    const value_type = { type: 'int', default: 0, minimum: Math.min(0, ...puts), maximum };
     return {
-      scopes: [want.scope],
-      ...(want.type === 'int' && {
-        value_type: { type: 'int', default: 0, minimum: 0, maximum: 100 },
-      }),
+      scopes: [want.scope ?? 'player'],
+      ...(want.type === 'int' && { value_type }),
       ...(want.each && { per_subject: true }),
     };
+  }
   // A pattern holds nothing itself: what it drops starts in a room, until a person is made from it.
   if (kind === 'item' && path.includes('drops') && (doc as Obj)?.abstract !== true)
     return { location: { in: 'npc', npc: holder(file) } };

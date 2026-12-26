@@ -654,13 +654,12 @@ test('Schedule: an hour moves within the day, a refusal writes nothing, Add hour
   assert.deepEqual(sent(), []);
   assert.ok(s.shown().some((x) => words(x) === 'an hour is below 20'));
   await move('3', '5');
-  assert.deepEqual(sent(), [{ path: ['daily_schedule'], value: { 0: 'inn', 5: 'yard' } }]);
+  const five = { path: ['daily_schedule', '5'], value: 'yard' };
+  assert.deepEqual(sent(), [{ path: ['daily_schedule', '3'], delete: true }, five]);
   assert.ok(button(s, HOURS.add)?.props.onPress);
   button(s, HOURS.add).props.onPress();
   await settle();
-  assert.deepEqual(sent(), [
-    { path: ['daily_schedule'], value: { 0: 'inn', 1: 'inn', 3: 'yard' } },
-  ]);
+  assert.deepEqual(sent(), [{ path: ['daily_schedule', '1'], value: 'inn' }]);
   const lost = await opened('npcs', { daily_schedule: {} });
   (await lost.press(`fold ${lost.file}:${JSON.stringify(['daily_schedule'])}`), await settle());
   assert.ok(lost.shown().some((x) => words(x) === HOURS.add && !x.props?.onPress));
@@ -686,7 +685,8 @@ test('Schedule: an hour left while another gesture writes says so; leaving it ag
   (release(), await settle());
   assert.equal(hour().props.defaultValue, '5', 'drawn again, the kept hour was hidden');
   (hour().props.onBlur(), await settle());
-  assert.deepEqual(sent(), [{ path: ['daily_schedule'], value: { 0: 'inn', 5: 'yard' } }]);
+  const five = { path: ['daily_schedule', '5'], value: 'yard' };
+  assert.deepEqual(sent(), [{ path: ['daily_schedule', '3'], delete: true }, five]);
 });
 
 // Breaks: a check with no key (held, asking for one no page shows), or without its failure (or a second /change), or a

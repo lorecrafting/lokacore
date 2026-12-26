@@ -19,6 +19,7 @@ import { calendar, dayOf } from './play.tsx';
 import { nameOf as oneCalled } from './captions.ts';
 import { ordered } from './refs.ts';
 import { foot, refusal, tell } from './roomedit.tsx';
+import { unplaced } from './unplaced.tsx';
 import { act, sheets } from './sheet.tsx';
 import { referrers } from './thing.tsx';
 import { byKey, wholeOf } from './whole.ts';
@@ -217,6 +218,7 @@ function body(key: string) {
   const walk = made && walkthrough(ref, made);
   return [
     refusal(),
+    unplaced(file),
     made ? playLine(ref) : line(WORDS.notYet, 'not yet'),
     ...questStops(q),
     questFoot(q, walk?.turn, { adds: adds(key, f, made), rest }),

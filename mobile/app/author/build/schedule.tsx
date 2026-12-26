@@ -14,7 +14,7 @@ import {
   drop,
   id,
   opened,
-  ops,
+  sent,
   set,
   toggle,
   type At,
@@ -22,8 +22,9 @@ import {
   type Obj,
   type Step,
 } from './formwrite.ts';
+import { waits } from './held.ts';
 import { note } from './note.tsx';
-import { ed, row, run } from './roomedit.tsx';
+import { row, run } from './roomedit.tsx';
 import { act, greyed, rare } from './sheet.tsx';
 
 export const WORDS = {
@@ -37,22 +38,29 @@ export const WORDS = {
 const hourKey = (at: At, path: Step[], h: string) => id(at, [...path, h, '#']); // its draft's and its fold's
 const box = () => ({ ...INPUT, flexGrow: 0, flexBasis: size.touch }); // mutate-skip: a style; basis 0 drew it 0 px; read at render: form.tsx is in its import cycle
 
+/** Hour `h` of the day `sched` becomes hour `t`: that hour alone is written, as another may hold what is not written yet
+ * (held.ts); resolves why not. */
+async function moves(at: At, path: Step[], sched: Obj, h: string, t: string, perDay?: number) {
+  const moved = rehour(sched, h, t, perDay);
+  if (typeof moved === 'string') return moved; // the draft stays, as shown: leaving again refuses again
+  if (t !== h) {
+    const waiting = waits(at.file, [...path, h], undefined, 'part');
+    if (waiting) return waiting;
+    opened.add(hourKey(at, path, t)); // still open where it went; before the write: web reloads on it
+    const to = { path: [...path, t], value: moved[t] };
+    const no = await sent(at, [{ path: [...path, h], delete: true }, to]);
+    if (no) return no;
+  }
+  drafts.delete(hourKey(at, path, h));
+  return undefined;
+}
+
 /** Hour `h`: one line, where it sends them; pressed, under it its number, written as the schedule moved on leaving the
  * field (a refusal is shown, never written), its value, and its Remove. */
 function hour(at: At, path: Step[], sched: Obj, h: string, each: Obj | undefined, perDay?: number) {
   const key = hourKey(at, path, h);
-  const move = () => {
-    const t = (drafts.get(key) ?? h).trim();
-    void run(async () => {
-      const moved = rehour(sched, h, t, perDay);
-      if (typeof moved === 'string') return moved; // the draft stays, as shown: leaving again refuses again
-      if (t !== h) {
-        opened.add(hourKey(at, path, t)); // still open where it went; before the write: web reloads on it
-        await ed.change([at.file, at.was, ops(path, moved)]);
-      }
-      drafts.delete(key);
-    }, BUSY);
-  };
+  const move = () =>
+    void run(() => moves(at, path, sched, h, (drafts.get(key) ?? h).trim(), perDay), BUSY);
   const line = act(
     WORDS.at(h, hourWords(sched[h])),
     () => toggle(key),
@@ -80,13 +88,8 @@ function hour(at: At, path: Step[], sched: Obj, h: string, each: Obj | undefined
   );
 }
 
-/** The new hour of `next`, to stand open. */
-const added = (at: At, path: Step[], sched: Obj, next: Obj) =>
-  hourKey(
-    at,
-    path,
-    Object.keys(next).find((h) => !Object.hasOwn(sched, h))!,
-  );
+/** The new hour of `next`. */
+const added = (sched: Obj, next: Obj) => Object.keys(next).find((h) => !Object.hasOwn(sched, h))!;
 /** The Schedule block for an NPC in `room` on a day of `perDay` hours (the cartridge's calendar). */
 export const schedule =
   (room: unknown, perDay?: number): Block =>
@@ -101,7 +104,11 @@ export const schedule =
       next
         ? act(
             WORDS.add,
-            () => (opened.add(added(at, path, sched, next)), set(at, path, next)),
+            () => {
+              const h = added(sched, next); // the one hour: what the page draws of the others may not be written yet
+              opened.add(hourKey(at, path, h));
+              void set(at, [...path, h], next[h]);
+            },
             undefined,
             key,
           )

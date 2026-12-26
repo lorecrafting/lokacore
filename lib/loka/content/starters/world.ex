@@ -75,6 +75,9 @@ defmodule Loka.Content.Starters.World do
   def population(name, c) do
     [home, camp] = [c["rooms"], "#{name}_camp"]
     corpse = get_in(c, ["world", "death", "npc_corpse"]) || "#{name}_corpse"
+    # night falls and a member walks by the world's own day (population.ex plan_errors)
+    %{"hours_per_day" => hours, "units_per_hour" => hour} =
+      Map.merge(calendar(), c["calendar"] || %{})
 
     fights(name, c)
     |> Map.merge(bodies(name, home))
@@ -90,10 +93,10 @@ defmodule Loka.Content.Starters.World do
         "cap" => 1,
         "day_target" => 1,
         "night_target" => 1,
-        "night_start" => 20,
-        "night_end" => 6,
-        "replacement_delay" => 3600,
-        "wander_interval" => 3600
+        "night_start" => div(hours * 5, 6),
+        "night_end" => div(hours, 4),
+        "replacement_delay" => hour,
+        "wander_interval" => hour
       }
     })
   end
@@ -128,7 +131,7 @@ defmodule Loka.Content.Starters.World do
       "player_corpse" => player,
       "npc_corpse" => npc,
       "shrine" => c["entry"],
-      "restore" => %{"hp" => 10, "mv" => 10}
+      "restore" => Map.new(~w(hp mv), &{&1, min(10, get_in(c, ["pools", &1, "maximum"]) || 10)})
     }
 
     %{
@@ -139,14 +142,24 @@ defmodule Loka.Content.Starters.World do
     }
   end
 
-  # Fights: dying, and the calendar, numbers and words a blow needs.
+  # Fights: dying, and the calendar, numbers and words a blow needs. A world with hours of its own keeps
+  # its calendar as it is: this one's sunrise is counted in its own day. No round is due while no time passes.
   def fights(name, c) do
-    settings = %{"calendar" => calendar(), "world" => %{"combat" => combat()}}
+    lines = lines(c)
+    day = if c["calendar"]["hours_per_day"], do: %{}, else: %{"calendar" => calendar()}
+    clock = if c["still"], do: %{"time_policy" => %{"profile" => "real_elapsed", "rate" => 50}}
+    settings = day |> Map.merge(clock || %{}) |> Map.put("world", %{"combat" => combat(lines)})
 
     death(name, c)
     |> Map.update("cartridge.json", settings, &Merge.merge(&1, settings))
-    |> Map.put("text.json", Map.new(combat_lines(), &{"combat.#{&1}", "~"}))
+    |> Map.put("text.json", Map.new(lines, &{"combat.#{&1}", "~"}))
   end
+
+  # Where people join the player they fight beside them, which has two lines more (combat.ex `group`).
+  defp lines(%{"world" => %{"group" => %{"member" => _}}}),
+    do: combat_lines() ++ ~w(ally_hit ally_miss)
+
+  defp lines(_), do: combat_lines()
 
   defp corpse(key),
     do:
@@ -156,8 +169,8 @@ defmodule Loka.Content.Starters.World do
         "container" => true
       })
 
-  defp combat do
-    narration = Map.new(combat_lines(), &{&1, "combat.#{&1}"})
+  defp combat(lines) do
+    narration = Map.new(lines, &{&1, "combat.#{&1}"})
 
     %{
       "player_attack" => %{"chance" => 100, "damage_min" => 1, "damage_max" => 1},

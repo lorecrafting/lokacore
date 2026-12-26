@@ -1,4 +1,4 @@
-// size: allow 736, one scaffolded cartridge the tests edit in turn and the last undoes; a split needs a second scaffold
+// size: allow 740, one scaffolded cartridge the tests edit in turn and the last undoes; a split needs a second scaffold
 // The editor map's edits (kernel/ts/play/mapedit.ts) through the real write routes
 // (play/write.ts) and the real `mix loka.new`, on one scaffolded cartridge the tests edit in turn;
 // the last one undoes every gesture. Expected files are written by hand.
@@ -162,6 +162,10 @@ test('new room from here makes a ~ room linked both ways and placed beside it', 
   // Break: the new room's own card cannot Undo its making (review 683 nit 2, mapedit.ts told.files)
   const id = ed.newest('rooms/cellar.json');
   assert.ok(id !== undefined && id === ed.newest('rooms/start.json'));
+  // Breaks: the name the author typed left out, or the room and its name two presses of Undo
+  assert.equal(await ed.grow(start, 'up', 'loft', 'The Loft'), 'rooms/loft.json');
+  assert.deepEqual(json('rooms/loft.json').name, { prose: 'The Loft' });
+  assert.equal(ed.newest('rooms/loft.json'), ed.newest('rooms/start.json'));
   await assert.rejects(ed.grow(start, 'south', 'cellar2'), /start already has an exit south/);
   // Breaks: the server's own refusal text replaced by the stale-file message
   await assert.rejects(ed.grow(start, 'west', 'Cellar'), /kind, name, area/);

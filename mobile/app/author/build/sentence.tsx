@@ -15,7 +15,8 @@ import { caption, HEADED, RULE } from './order.ts';
 import { ownCaption } from './captions.ts';
 import { isLength, unmarked } from './lengths.ts';
 import { row } from './roomedit.tsx';
-import { act } from './sheet.tsx';
+import { full, waits } from './held.ts';
+import { act, greyed, unless } from './sheet.tsx';
 import { condition } from './condition.tsx'; // a cycle: read at render time only
 import * as quiet from './quiet.tsx';
 import { absent, names, openOnly, verbs, wordField } from './sentencepick.tsx';
@@ -190,13 +191,14 @@ export function sentence(at: At, path: Step[], branches: Obj[], value: unknown) 
   return undefined;
 }
 /** A list of steps, a sentence each, in the order they run; undefined for any other list. */
+// size: allow 48, a step's place, its buttons and its line read one list
 export function steps(at: At, path: Step[], items: Obj, value: unknown) {
   if (kindOf(at, [items]) !== 'then') return undefined;
   const branches = flat(at, [items]);
   const list = (Array.isArray(value) ? value : []) as Obj[];
   const waited = (i: number) => !!at.late || list.slice(0, i).some((s) => s.op === 'wait');
   const whole = (next: unknown[]) => set(at, path, next);
-  const it = (i: number, v: Obj, own: ReactNode[]): Leaf => {
+  const it = (i: number, v: Obj, acts: ReactNode[]): Leaf => {
     const here = [...path, i];
     const put = (next: Obj) => (value === undefined ? whole([next]) : set(at, here, next)); // no list yet: the list
     return {
@@ -207,23 +209,30 @@ export function steps(at: At, path: Step[], items: Obj, value: unknown) {
       kind: 'then',
       not: false,
       late: waited(i),
-      acts: own,
+      acts,
       put,
     };
   };
   const add = wordKey(at, [...path, list.length]);
   const open = opened.has(add);
+  const [why, none] = [waits(at.file, path), full(at.file, path)];
+  const own = (i: number, v: Obj) => {
+    const no = waits(at.file, path, i); // said once a row, by its last dim one
+    return [
+      i > 0 && unless(why, WORDS.up, () => whole(moved(list, i, i - 1)), `up ${i}`, true),
+      unless(why, WORDS.copy, () => whole(moved(list, i)), `copy ${i}`, !!no),
+      unless(no, WORDS.remove, () => drop(at, [...path, i], v), `remove ${id(at, [...path, i])}`),
+    ];
+  };
   return [
     ...list.map((v, i) => {
-      const l = it(i, v, [
-        i > 0 && button(`up ${i}`, WORDS.up, () => whole(moved(list, i, i - 1))),
-        button(`copy ${i}`, WORDS.copy, () => whole(moved(list, i))),
-        button(`remove ${id(at, [...path, i])}`, WORDS.remove, () => drop(at, [...path, i], v)),
-      ]);
+      const l = it(i, v, own(i, v));
       const [said, under] = leaf(l, say(v, names));
       return line(at, l.path, 0, said, under, v.op === 'wait' ? LATER : {});
     }),
-    act(WORDS.step, () => openOnly(open ? undefined : add), open, `item ${id(at, path)}`),
-    open && verbs(it(list.length, {}, [])),
+    none
+      ? greyed(WORDS.step, none, `item ${id(at, path)}`)
+      : act(WORDS.step, () => openOnly(open ? undefined : add), open, `item ${id(at, path)}`),
+    open && !none && verbs(it(list.length, {}, [])),
   ];
 }

@@ -1,4 +1,4 @@
-// size: allow 328, one gesture runs at a time, so what tells of it shares its state
+// size: allow 329, one gesture runs at a time, so what tells of it shares its state
 // A room page's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
 // free side (born `~`), Move to area and Delete room, by the gestures in kernel/ts/play/mapedit.ts.
 import { Text, View } from 'react-native';
@@ -16,7 +16,7 @@ import { space } from '../../book/tokens.ts';
 import { ink, inRow } from './build.ts';
 import { journaled } from './undos.ts';
 import type { Hooks } from './field.tsx';
-import { nameFirst } from './formwrite.ts';
+import { gone, nameFirst } from './formwrite.ts';
 import { hold, question } from './hold.ts';
 import { referredBy } from './find.tsx';
 import { strip } from './source.ts';
@@ -286,6 +286,7 @@ export const dropIn = (key: string, file: string | undefined, shut: string) =>
       ask((also = files)).then((y) => (yes = y)),
     );
     if (why !== '' || !yes) return why; // refused, or declined: nothing written
+    gone([file, ...also]);
     // it is gone, and every file it took: their sheets go too (kind and definition), wherever they sit
     const sheetsOf = (f: string, k = stem(f)) => [
       `${nodeOf(f.split('/').at(-2) ?? '')}:${k}`,

@@ -67,6 +67,16 @@ test('an answer says what it does, then where it leads', () => {
   assert.equal(told({ once: true, asked: true }), 'It can be picked once. It dims once picked. Then back to the answers.'); // prettier-ignore
 });
 
+// Breaks: a part of an answer still waiting for what it needs (held.ts) told with `undefined` in it.
+test('what is not given yet is said as …', () => {
+  const said = (c: object) => told(c).split('. ')[0];
+  assert.equal(said({ receive: {} }), 'The player gets …');
+  assert.equal(said({ hand_over: {} }), 'The player gives …');
+  assert.equal(said({ payment: {} }), 'They pay the player … …');
+  assert.equal(said({ payment: { amount: 2 } }), 'They pay the player 2 …');
+  assert.equal(said({ lesson_payment: { resource: 'pennies' } }), 'The player pays … pennies');
+});
+
 // Breaks: an answer of the sample world said with a value missing or a key shown as an object.
 test('every answer of the sample world is said', () => {
   const cwd = new URL('cartridges/toolbox_showcase/', root);
