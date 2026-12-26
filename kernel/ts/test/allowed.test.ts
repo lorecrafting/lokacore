@@ -169,7 +169,8 @@ test('every SEEDS value validates alone against its field', () => {
   const ajv = new Ajv2020({ strict: false, allErrors: true });
   const refused = Object.keys(SEEDS).flatMap((key) => {
     const [def, f] = [key.slice(0, key.lastIndexOf('.')), key.slice(key.lastIndexOf('.') + 1)];
-    const value = added({}, f, defs, def, 1, coin, ['x'], () => 'k')?.[f];
+    const doc = { choices: { k: {} } };
+    const value = added(doc, f, defs, def, 1, coin, ['x'], () => 'k')?.[f];
     const node = defs[def]?.properties?.[f];
     if (value === undefined || !node) return [`${key}: seeds nothing`];
     const ok = ajv.compile({ $defs: defs, ...node });

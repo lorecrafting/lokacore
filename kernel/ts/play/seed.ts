@@ -94,8 +94,10 @@ export const SEEDS: Record<string, Seed> = {
     ...{ ignited: t(), doused: t(), refueled: t() },
   }),
   // the answer's word is all it asks: Build fills the letters with it
-  'source.DialogueDefinition.riddle': ({ choices }) =>
-    choices && { choice_id: Object.keys(choices as Obj)[0], wrong: t() },
+  'source.DialogueDefinition.riddle': ({ choices }) => {
+    const [answer] = Object.keys((choices as Obj) ?? {});
+    return answer && { choice_id: answer, wrong: t() };
+  },
   // it gives a status, which the author picks (Build holds it until then)
   'source.ItemDefinition.edible': () => ({ label: t(), narration: t(), applies: [{}] }),
   'source.ItemDefinition.affects': (_, __, ___, ____, _____, ______, first) =>
