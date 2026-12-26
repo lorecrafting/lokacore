@@ -71,3 +71,22 @@ Not checked: Go there in a fight, a cutscene or when dead, by running; more than
 off without an answer; two tabs on one world (a later slice); the whole suites locally; the PR's own table of faults; `bin/mutate_diff.sh`; the private cartridge.
 
 Verdict: **CHANGES REQUIRED**
+
+## Re-check
+
+- Commit `bd85b6e86ca05a45aa24a43c4b11f89fedaec0e1`; only the fix commit `9dd700e0f` and what it touches.
+- CI at that commit when read: `graph-diff` succeeded; `ci` and `book-e2e` still running.
+
+| Finding | Disposition | Proof |
+|---|---|---|
+| S1 | fixed | In Chrome, the same steps with a 502: Weight stays 500 on disk and 640 in the box, Description is written, and the refusal is shown, also after the compile. `queue` fails with the carry taken out, and with it kept past the next gesture. |
+| S2 | fixed | The restart branch is gone. In Chrome, resting with the waterskin, `Go there`: the steps are `take`, `sit`, `rest` before and after, the player stays in the inn and the strip says why. `book-ui.md` (ways out, and the Map) and the PR body agree. `play` fails when the refusal is not said, when it is said to a player already there, and when the play starts again. |
+| S3 | fixed | Each guard taken out again: the delete and the hold fail `queue`; `before` without its check, or with half a gesture enough, fails `undos`; `enterTray` from outside the line fails `focus`. |
+| N1 | fixed | `moved` forgets the hash the file is back at; `queue` fails without it. |
+| N2, N3 | fixed | `book-ui.md`, Map, Selection; the PR body names the count it corrects. |
+
+`queue`, `undos`, `focus`, `play`, `field`, `roomedit` and `build` pass at that commit. No new finding.
+
+Not checked: S1 with a 409 or 500 again; Go there in a fight or a cutscene, by running; the whole suites (CI runs them).
+
+Verdict: **APPROVE**
