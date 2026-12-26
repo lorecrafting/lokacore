@@ -49,9 +49,11 @@ const GAPS: Record<string, string> = {
   // no palette New: the kind is written by hand or by its card's parent
   'treatment:reverie create': 'loka-wfrgk.86.1',
   'treatment:reverie delete': 'loka-wfrgk.86.1',
-  // Build writes the seed before the author's pick, so the compiler refuses it until then
+  // the seed lacks what only the author can pick, so the compiler refuses it: Build asks for the pick before it
+  // writes (mobile/app/author/adds_*.test.ts press each and compile)
   'quests.offer edit': 'awaits its target (quests.ex:63-66)',
-  'npcs.locks edit': 'an empty object, awaits its `get`',
+  'dialogues.riddle edit': 'awaits its answer',
+  'items.fuel edit': 'awaits its supply, the item that refills it',
   'statuses.perception edit': 'an empty object, awaits its `sight` or `hearing`',
 };
 
