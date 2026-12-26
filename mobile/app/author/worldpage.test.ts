@@ -242,8 +242,9 @@ test('a door says what it stands between, a lid what it is on', async () => {
   known.rooms = [way('yard', 'hall'), way('hall', 'yard')] as never;
   assert.match(p.says(), /\| It stands between hall and yard\. It starts locked/);
   const open = { key: 'mill', title: 'mill', exits: [{ direction: 'up', to: 'loft' }] };
-  known.rooms = [open] as never;
-  assert.doesNotMatch((await page('barriers', { ...WHOLE.barriers, abstract: true })).says(), /It stands between/); // prettier-ignore
+  const like = await page('barriers', { ...WHOLE.barriers, abstract: true });
+  known.rooms = [open] as never; // the page read the story again
+  assert.doesNotMatch(like.says(), /It stands between/);
   known.rooms = [];
   const items = { [ref('item', 'key')]: { barrier: { key: 'my_barrier' } } };
   give({ canon: () => ({ items }), here: () => 'hall', game: { text: () => undefined } } as never);
