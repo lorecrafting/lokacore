@@ -243,7 +243,7 @@ test("an area's page holds its rooms, its people and its rules once each", async
 test('About this room is shut until pressed, and leads to its area', async () => {
   assert.deepEqual(labels(about(hall)), ['About this room']);
   await press(about(hall), 'About this room');
-  assert.ok(labels(about(hall)).includes('Move to area'));
+  assert.ok(labels(about(hall)).includes('No area'));
   await press(about(hall), 'Area: Keep');
   assert.deepEqual(opens, ['area:keep']);
 });
@@ -325,11 +325,11 @@ test('another room’s page says who starts there, and adds one there', async ()
   known.story!.names![more] = 'some eggs';
   known.story!.graph = { nodes: [], edges: [...edges, { from: more, to: HALL, path: '.location.room' }] } as never; // prettier-ignore
   assert.match(words(page()), /Old Hen, some eggs \(1 of 2\) and some eggs \(2 of 2\)\./);
-  assert.ok(!labels(page()).includes('Move to area'));
+  assert.ok(!labels(page()).includes('No area'));
   await press(page(), 'Everything else');
-  assert.ok(labels(page()).includes('Move to area'));
+  assert.ok(labels(page()).includes('No area'));
   await press(page(), '＋ Add to it');
-  assert.ok(!labels(page()).includes('Move to area'), 'one at a time');
+  assert.ok(!labels(page()).includes('No area'), 'one at a time');
   await press(page(), 'Person');
   assert.ok(JSON.stringify(posts).includes('"kind":"npcs"'), JSON.stringify(posts));
   assert.ok(posts.some(([, s]) => JSON.stringify(s.ops ?? '').includes('hall')), JSON.stringify(posts)); // prettier-ignore

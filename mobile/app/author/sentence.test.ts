@@ -1,3 +1,4 @@
+// size: allow 575, one page's harness: rules, conditions and steps are read by one sentence
 // The sentence as Build draws and writes it (author/build/sentence.tsx, sentencepick.tsx) on rules, conditions
 // and a conversation's steps; the words themselves are kernel/ts/test/say.test.ts's.
 // mutate-covers: author/build/sentence.tsx
@@ -14,7 +15,9 @@ const { sheets } = await import('./build/sheet.tsx');
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
 const { WORDS } = await import('./build/sentence.tsx');
 const PICK = (await import('./build/sentencepick.tsx')).WORDS;
-const { opened: openPickers } = await import('./build/formwrite.ts');
+const FACT = (await import('./build/factvalue.tsx')).WORDS;
+const { opened: openPickers, holding } = await import('./build/formwrite.ts');
+const { give } = await import('./build/given.ts');
 const { asRule } = await import('./build/order.ts');
 
 const root = new URL('../../../', import.meta.url);
@@ -29,8 +32,15 @@ const files = new Map<string, unknown>([
   ['text.json', { 'bram.hello': 'Well met.' }],
 ]);
 const node = (kind: string, key: string) => ({ ref: `w@1:${kind}/${key}`, kind });
+let facts: unknown[] | undefined; // the facts of the world, for the tests that name some
 const graph = {
-  nodes: [node('room', 'yard'), node('room', 'inn'), node('npc', 'bram'), node('item', 'key')],
+  nodes: [
+    node('room', 'yard'),
+    node('room', 'inn'),
+    node('npc', 'bram'),
+    node('item', 'key'),
+    node('barrier', 'gate'),
+  ],
   edges: [],
 };
 const names = { 'w@1:npc/bram': 'Old Bram', 'w@1:room/inn': 'The Inn' };
@@ -38,7 +48,7 @@ type Op = { path: unknown[]; value?: any; delete?: true };
 const posts: { file: string; ops: Op[] }[] = [];
 async function api(path: string, sent?: any): Promise<[number, any]> {
   if (sent) return (posts.push(sent), [200, { id: posts.length }]);
-  if (path === '/story') return [200, { map: [], graph, names, files: {} }];
+  if (path === '/story') return [200, { map: [], graph, names, files: {}, facts }];
   if (path === '/templates' || path.startsWith('/users?')) return [200, []];
   const dir = /^\/schema\/(\w+)$/.exec(path)?.[1];
   if (dir) {
@@ -132,7 +142,8 @@ test('a rule with no condition reads Always, between When and Then', async () =>
   const offers = s
     .shown()
     .flatMap((x) => /^(?:add|mechanic) (\w+) /.exec(String(x.key))?.[1] ?? []);
-  assert.ok(offers.includes('zone') && !offers.includes('when'), `offered again: ${offers}`);
+  assert.ok(offers.includes('after') && !offers.includes('when'), `offered again: ${offers}`);
+  assert.ok(!offers.includes('zone'), 'an hour happens in no room, so zones.ex refuses it');
   await s.press(WORDS.condition);
   assert.deepEqual(await s.press('the player holds no lit light'), [
     { path: ['when'], value: { op: 'light_off' } },
@@ -331,7 +342,7 @@ test('a step’s words are written in place and a fact’s value typed', async (
   const [p] = await type('text', 'Go away.');
   assert.deepEqual([p!.file, p!.ops], ['text.json', [{ path: ['bram.hello'], value: 'Go away.' }]]);
   await s.press('yes');
-  const [q] = await type(PICK.value, '12');
+  const [q] = await type(FACT.value, '12');
   assert.deepEqual(q!.ops, [{ path: ['steps', 1, 'value'], value: 12 }]);
 });
 
@@ -417,13 +428,114 @@ test('a new verb is whole, or asks for what it lacks', async () => {
   await s.press('the player has');
   await s.press('it has been … or more since …');
   assert.ok(asks(['when']), [...openPickers].join());
+  holding.length = 0; // each of these waits, unwritten, for what it lacks (held.ts)
   await s.press(WORDS.and);
   await s.press('it has been … or more since …');
   assert.ok(asks(['when', 'items', 1]), [...openPickers].join());
+  holding.length = 0;
   // the sky's moon, weather, season or tide: one of them, so all are there to pick
   await s.press('the player has');
   await s.press('it is …');
   assert.ok(openPickers.has(`say ${s.file}:["when"] `), [...openPickers].join());
+  holding.length = 0;
+});
+
+/** The facts the world has: a yes or no, a number, one of three words, one kept for each person, one between two. */
+const FACTS = {
+  met: { type: 'bool', default: false },
+  kills: { type: 'int', default: 0, minimum: 0, maximum: 9 },
+  mood: { type: 'enum', default: 'calm', values: ['calm', 'cross'] },
+  owed: { type: 'int', default: 0, about: { per_subject: true } },
+  liked: { type: 'int', default: 0, about: { per_subject: true, npc_pair: true, scopes: ['instance'] } }, // prettier-ignore
+};
+/** `run` in a world of those facts, two people in it, always there. */
+async function withFacts(run: () => Promise<void>) {
+  const plain = graph.nodes;
+  facts = Object.entries(FACTS).map(([key, { about, ...value_type }]: any) => ({
+    key,
+    value_type,
+    scopes: ['player'],
+    ...about,
+  }));
+  graph.nodes = [...plain, ...Object.keys(FACTS).map((k) => node('fact', k))];
+  Object.assign(known.story!, { facts, graph: { ...graph } });
+  known.nodes = graph.nodes as never;
+  const people = { bram: {}, wat: {}, cub: { spawn_template: true } };
+  give({ canon: () => ({ npcs: people }), game: { text: () => undefined } } as never);
+  try {
+    await run();
+  } finally {
+    facts = undefined;
+    graph.nodes = plain;
+    give(undefined as never);
+    holding.length = 0;
+  }
+}
+/** A rule whose condition is `when`, open at the condition's own words. */
+const asked = (when: object) =>
+  opened('reactions', { on: { event: 'clock_hour' }, when, steps: [] });
+const IS = { op: 'fact_compare', fact: 'met', equals: true };
+
+// Breaks: a new condition starting on a fact its test is refused on, or as hours that never open.
+test('a new condition starts on a fact it takes, and a time on hours that open', async () => {
+  await withFacts(async () => {
+    for (const [op, starts] of Object.entries({
+      fact_at_least: { fact: 'kills', at_least: 0 },
+      fact_compare: { fact: 'met', equals: true },
+      time_window: { from: 18, to: 6 },
+    })) {
+      const s = await asked(HAS);
+      await s.press('the player has');
+      assert.deepEqual((await s.tap(`branch ${op}`))[0]?.value, { op, ...starts });
+    }
+  });
+});
+
+// Breaks: another fact picked with the old one's value or person kept, a write the compiler refuses.
+test('another fact brings the value and the people it needs', async () => {
+  await withFacts(async () => {
+    const whole = { op: 'fact_compare' };
+    for (const [fact, line] of Object.entries({
+      kills: { equals: 0 },
+      mood: { equals: 'calm' },
+      owed: { equals: 0, npc: 'bram' },
+      liked: { equals: 0, npc: 'bram', with: 'wat' },
+    })) {
+      const s = await asked(IS);
+      openPickers.add(`say ${s.file}:["when"] fact`);
+      const ops = await s.tap(fact);
+      assert.deepEqual(ops, [{ path: ['when'], value: { ...whole, fact, ...line } }]);
+    }
+  });
+});
+
+// Breaks: a value the fact does not take written, or dropped with nothing said; its people offered or left out wrongly.
+test('a fact’s value is one it takes, or says why, and so is who it is about', async () => {
+  await withFacts(async () => {
+    const at = async (fact: string, equals: unknown, field = 'equals', more = {}) => {
+      const s = await asked({ op: 'fact_compare', fact, equals, ...more });
+      openPickers.add(`say ${s.file}:["when"] ${field}`);
+      const box = () => s.shown().find((x) => x.props?.accessibilityLabel === FACT.value);
+      const type = async (t: string) => {
+        (box().props.onChangeText(t), box().props.onBlur(), await settle());
+        return posts.splice(0).flatMap((p) => p.ops);
+      };
+      return { s, box, type };
+    };
+    const kills = await at('kills', 3);
+    assert.deepEqual(await kills.type('12'), []);
+    assert.ok(kills.s.shown().some((x) => words(x) === 'It is 9 or less.'));
+    assert.equal(kills.box().props.defaultValue, '12', 'the words stay to be put right');
+    assert.deepEqual(await kills.type('5'), [{ path: ['when', 'equals'], value: 5 }]);
+    assert.deepEqual(kills.s.parts(), [], 'it is kept for no one person');
+    const mood = await at('mood', 'calm');
+    assert.equal(mood.box(), undefined);
+    assert.deepEqual(await mood.s.press('cross'), [{ path: ['when', 'equals'], value: 'cross' }]);
+    const one = await at('owed', 0, 'npc', { npc: 'bram' });
+    assert.ok(one.s.shown().some((x) => x.props?.accessibilityLabel === 'npc'));
+    assert.ok(!one.s.shown().some((x) => x.key === 'open npc'), 'someone must be named');
+    assert.deepEqual(one.s.parts(), ['item', 'subject']);
+  });
 });
 
 // Breaks: a rule that waits for anyone with no way to make it the player's, or one whose first person stays beside them.

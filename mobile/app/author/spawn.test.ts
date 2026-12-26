@@ -14,7 +14,7 @@ Object.assign(globalThis, {
 const { known } = await import('./build/known.ts');
 const { give } = await import('./build/given.ts');
 const { refused, wire } = await import('./build/roomedit.tsx');
-const { drafts, opened } = await import('./build/formwrite.ts');
+const { drafts, holding, opened } = await import('./build/formwrite.ts');
 const { sheets } = await import('./build/sheet.tsx');
 await import('./build/generic.tsx'); // the import cycle's root
 const { keyOf } = await import('./build/saidline.tsx');
@@ -322,7 +322,8 @@ test('what else a spawn does moves with it, or keeps it', async () => {
   };
   await push('＋ Add to it');
   await push('Picks things up');
-  const [[, ops]] = writes.splice(0) as [[string, { path: string[]; delete?: true }[]]];
+  assert.deepEqual(writes.splice(0), [], 'it still needs its rooms and words');
+  const ops = holding.splice(0).flatMap((h) => h.drawn!);
   assert.deepEqual([ops[0]!.path, ops[1]], [['scavenge'], { path: ['item'], delete: true }]);
   source = { ...PLAN, home: { cartridge_id: 'w', cartridge_version: '1.0.0', kind: 'room', key: 'hall' } }; // prettier-ignore
   assert.doesNotMatch(await page(), /object Object|No room is joined/);

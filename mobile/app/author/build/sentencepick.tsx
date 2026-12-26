@@ -1,5 +1,3 @@
-// size: allow 319, one picker: every part of it reads the same leaf
-
 // The sentence's pickers (sentence.tsx): the verb's, grouped and searched; a word's own field; and the parts a
 // sentence may still take. A pick writes one `/change`, and closes.
 import { Text, TextInput, View } from 'react-native';
@@ -34,6 +32,8 @@ import {
   type Obj,
   type Step,
 } from './formwrite.ts';
+import { night } from './factrow.ts';
+import { about, factValue, named, stays, withFact } from './factvalue.tsx';
 import { pool } from './itemsaid.ts';
 import { nameOf, oneName } from './refs.ts';
 import { known } from './known.ts';
@@ -45,7 +45,6 @@ export const WORDS = {
   search: 'Search',
   none: 'No match',
   drop: 'Remove this part',
-  value: 'A number or a word',
   // a rule that runs later (waits.ex: it reads no event)
   late: 'After a wait, a rule cannot move anyone or anything, change a quest or a door, stop spawns, restock, trigger an event or end the conversation.',
   alone: 'After a wait, it can only be the player.', // its event, and whoever that was about, are gone
@@ -116,11 +115,12 @@ function start(l: Leaf, j: number) {
   const extra = more[tagOf(v)];
   const need = extra && !Object.keys(extra).some((f) => ousted({ ...v, ...extra }, f).length);
   // these events need a room too, a rule the schema keeps on the reaction, not on the event: the Book's
-  // ponytail: a rule with a `zone` takes none; switched to one of these it is refused until Room is removed
   const here = known.here() ?? '';
   const room = ROOMED.includes(String(v.event)) && !v.room;
   const at = room && (choices('room', nodes).includes(here) ? here : key('room'));
-  return { ...(need && extra), ...v, ...(at ? { room: at } : {}), ...who(v) } as Obj;
+  const hours = tagOf(v) === 'time_window' && v.from === v.to && night(); // one that opens
+  const next = { ...(need && extra), ...v, ...hours, ...(at ? { room: at } : {}), ...who(v) } as Obj; // prettier-ignore
+  return props.fact ? withFact(next, choices('fact', nodes), l.path) : next;
 }
 
 const kindOf = (l: Leaf) => (l.at.kind ?? '').replace(/s$/, ''); // the file's dir is its node kind plural (`reactions`)
@@ -224,7 +224,8 @@ export function wordField(l: Leaf, f: string) {
   const path = [...l.path, f];
   const value = l.v[f];
   const gone = ousted(l.v, f).map((k) => ({ path: [...l.path, k], delete: true as const }));
-  const at: At = { ...l.at, lasts: timed(l, f), pair: (o) => [...(l.at.pair?.(o) ?? o), ...gone] };
+  const pair: At['pair'] = (o) => named(l, [...(l.at.pair?.(o) ?? o), ...gone]);
+  const at: At = { ...l.at, lasts: timed(l, f), pair };
   const list = closed(props[f], value, at, l.late && l.kind === 'if');
   const without = say(
     Object.fromEntries(Object.entries(l.v).filter(([k]) => k !== f)),
@@ -234,7 +235,7 @@ export function wordField(l: Leaf, f: string) {
   const sets = ONE_OF[tagOf(l.v)] ?? []; // of a set, the open word may be another's: *the player*, once *anyone*
   const own = sets.some((s) => s.includes(f)) ? [f, ...sets.flat()] : [f];
   const open = own.flatMap((k) => without.filter((p) => p.field === k))[0]?.text ?? WORDS.drop; // *anyone*, *any room*
-  const free = value !== undefined && !need.includes(f) && !one.includes(f);
+  const free = value !== undefined && !need.includes(f) && !one.includes(f) && !stays(l.v, f);
   return (
     <View key={`field ${f}`} style={{ paddingLeft: space.md }}>
       {list
@@ -242,7 +243,7 @@ export function wordField(l: Leaf, f: string) {
           ? picks(l, path, at, list)
           : noted(WORDS.alone)
         : f === 'equals' || f === 'value'
-          ? factValue(l, path, at)
+          ? factValue(l, path, at, picks)
           : field(at, path, props[f], value)}
       {free ? (
         <View style={{ ...row, paddingHorizontal: 0 }}>
@@ -271,34 +272,6 @@ const picks = (l: Leaf, path: Step[], at: At, list: unknown[]) => (
   </View>
 );
 
-/** A fact's value: yes, no, or typed, a number when it reads as one.
- * ponytail: the fact's own type is not read, so a value of another type is refused by the compile. */
-function factValue(l: Leaf, path: Step[], at: At) {
-  const key = id(at, path);
-  const value = l.v[String(path.at(-1))];
-  const shown = typeof value === 'boolean' || value === undefined ? '' : String(value);
-  const write = () => {
-    const t = drafts.get(key)?.trim();
-    drafts.delete(key);
-    if (!t || t === shown) return;
-    const v = /^-?\d+$/.test(t) ? Number(t) : t.toLowerCase().replaceAll(' ', '_');
-    void set(at, path, v, BUSY)?.then((ok) => (ok ? openOnly() : keep(key, t)));
-  };
-  return [
-    picks(l, path, at, [true, false]),
-    <TextInput
-      key={`value ${shown}`}
-      accessibilityLabel={WORDS.value}
-      placeholder={WORDS.value}
-      placeholderTextColor={ink('dim')}
-      style={INPUT}
-      defaultValue={drafts.get(key) ?? shown}
-      onChangeText={(t) => void drafts.set(key, t)}
-      {...focusing(key, write)}
-    />,
-  ];
-}
-
 /** The parts the sentence does not say yet, each opening its own field. */
 export function absent(l: Leaf, pieces: Piece[]) {
   const [props] = propsOf(l);
@@ -308,6 +281,7 @@ export function absent(l: Leaf, pieces: Piece[]) {
     .filter((f) => l.kind !== 'then' || takes(tagOf(l.v), f, kindOf(l)))
     .filter((f) => !l.late || waits(tagOf(l.v), f))
     .filter((f) => !(tagOf(l.v) === 'status.apply' && f === 'tag' && !l.v.co_present))
+    .filter((f) => about(l.v, f))
     .map((f) =>
       act(
         `＋ ${WORDS.part[f] ?? f.replaceAll('_', ' ')}`,

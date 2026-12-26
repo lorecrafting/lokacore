@@ -19,7 +19,7 @@ const root = new URL('../../../', import.meta.url);
 const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'));
 const defs = read('schemas/source/defs.schema.json').$defs;
 const settle = () => new Promise((r) => setTimeout(r));
-const CART = { requires: { capabilities: {} }, time_policy: { rate: 50 } };
+const CART = { requires: { capabilities: { policy: 1, fact: 1 } }, time_policy: { rate: 50 } };
 const files = new Map<string, unknown>([
   ['text.json', { bolt: 'A bolt slides back.', blank: '~' }],
 ]);
@@ -345,6 +345,37 @@ test("an action's Add… offers no field of the other action definition", async 
   }
 });
 
+// Breaks: a number the file cannot hold written and the world refused, letters dropped without a word, or an hour typed as
+// the clock shows it not taken.
+test('a number field says why it does not take what was typed, and writes nothing', async () => {
+  const { field } = await import('./build/form.tsx');
+  const { file } = await page('reactions', LEVER);
+  const hours = defs.Policy.anyOf.find((x: any) => x.properties?.from).properties;
+  const { fare } = defs['source.TransportDefinition'].properties;
+  const typed = async (k: string, node: object, t: string) => {
+    const at = { file, kind: 'reactions', defs, seen: [] } as never;
+    const drawn = () => nodes(field(at, [k], node as never, 5));
+    const box = () => drawn().find((x) => x.props?.onChangeText)!.props;
+    (box().onChangeText(t), box().onBlur(), await settle());
+    const said = drawn().filter((x) => x.type === 'Text').map(words); // prettier-ignore
+    return [posts.splice(0).map((o: any) => o.value), said, box().defaultValue];
+  };
+  posts.length = 0;
+  assert.deepEqual(await typed('fare', fare, '-3'), [[], ['It is 0 or more.'], '-3']);
+  assert.deepEqual(await typed('fare', fare, 'free'), [[], ['Type a whole number.'], 'free']);
+  assert.deepEqual(await typed('fare', fare, '2.5'), [[], ['Type a whole number.'], '2.5']);
+  assert.deepEqual(await typed('fare', fare, '20:00'), [[], ['Type a whole number.'], '20:00']);
+  assert.deepEqual(await typed('fare', fare, '7'), [[7], [], '5']);
+  const hour = 'Type a whole hour, such as 20:00.';
+  assert.deepEqual(await typed('from', hours.from, '20:30'), [[], [hour], '20:30']);
+  assert.deepEqual(await typed('from', hours.from, '20:00'), [[20], [], '5']);
+  assert.deepEqual(await typed('fare', fare, '-3'), [[], ['It is 0 or more.'], '-3']);
+  let redrawn = 0;
+  known.redraw = () => void redrawn++;
+  assert.deepEqual(await typed('fare', fare, '5'), [[], [], '5'], 'its own again: nothing to say');
+  assert.ok(redrawn, 'and the line about -3 goes');
+});
+
 // Breaks (loka-jh7pl): a length of time shown or written as a bare count of seconds; one that is no length written, or thrown
 // away with no word why; real time said where the world keeps none, or of a moment; our hours in a world with its own; a wait
 // in bare seconds.
@@ -380,10 +411,12 @@ test('a length of time is typed and shown in words, with what it is in real time
     p.says().some((w) => /^Type a time/.test(w)),
     'emptied is no length',
   );
+  assert.deepEqual(await typed('0 minutes'), [], 'a rule cannot wait no time');
+  assert.ok(p.says().includes('It is 1 second or more.'));
   assert.deepEqual(await typed('45'), [{ path: ['cooldown'], value: 45 }]);
   const { lengthAt } = await import('./build/lasting.tsx');
   const field = (kind: string, path: string[], value?: number) =>
-    lengthAt({ file: 'a.json', kind } as never, path, { as: 'scalar', type: 'integer' } as never, value) as any[]; // prettier-ignore
+    lengthAt({ file: 'a.json', kind } as never, path, {}, { as: 'scalar', type: 'integer' } as never, value) as any[]; // prettier-ignore
   field('statuses', ['duration'])[0].props.onChangeText('');
   assert.ok(!field('statuses', ['duration'])[1], 'an optional one may be left empty');
   assert.ok(field('quests', ['deadline', 'after'], 7200)[1]);
@@ -402,6 +435,6 @@ test('a length of time is typed and shown in words, with what it is in real time
   await wait.press('Edit what it does');
   await wait.press('5 minutes');
   assert.ok(wait.all().some((x) => x.props?.onChangeText && x.props.defaultValue === '5 minutes'));
-  const none = await open({ requires: { capabilities: {} } });
+  const none = await open({ requires: CART.requires });
   assert.ok(!none.says().some((w) => /real time/.test(w)));
 });

@@ -10,10 +10,11 @@ import { buildType, size, space } from '../../book/tokens.ts';
 import { ink, standing } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { opened, toggle } from './formwrite.ts';
+import { waitGoes } from './given.ts';
 import { areaName, heading } from './homes.tsx';
 import { known } from './known.ts';
 import { note } from './note.tsx';
-import { commandListed, pick } from './palette.tsx';
+import { commandListed, laidOut, pick } from './palette.tsx';
 import * as quiet from './quiet.tsx';
 import { recentRows, saidInRow } from './recent.tsx';
 import { inRow, io, refusal, row, run, tell } from './roomedit.tsx';
@@ -98,7 +99,7 @@ const maker = (k: Kind) => [
       style={{ ...inRow, width: (k.dir === 'spell' ? 5 : 3) * size.touch, ...RULED }} // mutate-skip: layout; ruled as about.tsx's Move field
     />
   ) : null,
-  act(WORDS.new(k.one), () => void made(k.dir), undefined, `new ${k.dir}`),
+  act(WORDS.new(k.one), () => void made(k.dir), undefined, `new ${k.dir}`, undefined, k.dir === 'populations' ? waitGoes() : undefined), // prettier-ignore
 ];
 /** What may be made where a search finds nothing. */
 const offered = () => (
@@ -235,9 +236,10 @@ function last() {
   const all = lately().flatMap((t, i) => [i ? ', ' : '', asName(t.ref)]);
   return all.length ? <View key="last" style={LAST}>{quiet.sentence([WORDS.lately, ...all], false)}</View> : null; // prettier-ignore
 }
+const offers = (k: Kind) => makes(k) && k.dir !== 'outline' && !(k.dir === 'layout' && laidOut());
 const makers = () => (
   <View key="new" style={row}>
-    {KINDS.filter((k) => makes(k) && k.dir !== 'outline').flatMap(maker)}
+    {KINDS.filter(offers).flatMap(maker)}
     {newWorld()}
   </View>
 );

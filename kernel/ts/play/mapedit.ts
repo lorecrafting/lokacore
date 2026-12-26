@@ -1,4 +1,4 @@
-// size: allow 337, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
+// size: allow 374, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
 // The map's edits (editor-map-and-story-rulings.md, Left to E3b; gui-editor-design §3): each gesture
 // as write-route calls (§5.1) in order, undone together. No React or fetch here: Build passes its
 // routes in; tested from kernel/ts/test/author_mapedit.test.ts.
@@ -220,6 +220,43 @@ const gone = (field: string): Op => ({ path: [field], delete: true });
 const move = async (s: Run, r: MapRoom, area: string | null) =>
   s.call('move', { file: fileOf(r), was: (await s.read(fileOf(r))).was, area });
 
+/** One write of a gesture: the file, the hash it was read at (null: no such file yet), and its ops. */
+type Write = [string, string | null, Op[]];
+
+async function write(s: Run, writes: Write[]) {
+  for (const [file, was, ops] of writes)
+    await (was === null ? s.call('change', { file, was, ops }) : s.change(file, () => ops, was));
+}
+type Naming = [
+  kind: string,
+  nodes: { kind: string; ref: string }[],
+  templates: string[],
+  then: (key: string, file: string, change: (w: Write[]) => Promise<void>) => Promise<void>,
+];
+/** New `kind` for a field to name: made, then what `then` writes with its key and file, as one gesture. */
+async function naming(s: Run, io: Io, ...[kind, nodes, templates, then]: Naming) {
+  let files: string[] = [];
+  const post = async (route: string, sent: object) => {
+    const told = await s.call(route, sent);
+    files = told.files ?? [];
+    return { ok: true, told };
+  };
+  const key = await create({ ...io, post } as Io, kind, nodes, templates);
+  const own = files.find((f) => f.endsWith(`/${key}.json`));
+  await then(key, own ?? files.find((f) => f !== 'cartridge.json')!, async (writes) => {
+    // read again: New may have written the same file; one there was not, and New did not write, is made
+    for (const [to, was, ops] of writes)
+      if (ops.length)
+        await (was === null && !files.includes(to)
+          ? s.call('change', { file: to, was, ops })
+          : s.change(to, () => ops, files.includes(to) ? undefined : (was ?? undefined)));
+  });
+}
+
+/** Move to a new area, made with its own first room. */
+const moveNew = (s: Run, io: Io, r: MapRoom, nodes: Naming[1], areas: string[]) =>
+  naming(s, io, 'areas', nodes, areas, async (key) => void (await move(s, r, key)));
+
 /** Undoes journal `ids`, newest first (popping each); Build's chip after a reload has only these. */
 export async function undo(io: Io, ids: number[]) {
   while (ids.length) {
@@ -308,6 +345,8 @@ export function editor(io: Io) {
     /** A line of the person of `file` for room `r`, to write there; `had`: they have some, from whatever file. */
     lineIn: (file: string, r: MapRoom, had: boolean) => run((s) => lineIn(s, file, r, had)),
     move: (r: MapRoom, area: string | null) => run((s) => move(s, r, area)),
+    moveNew: (r: MapRoom, nodes: Naming[1], areas: string[]) =>
+      run((s) => moveNew(s, io, r, nodes, areas)),
     /** Add dialogue (the Person sheet): a new dialogue `npc` speaks; resolves its file. */
     talk: (npc: string, name: string) => run((s) => talk(s, npc, name)),
     /** A new line of a conversation, after the answer that leads to it; resolves its file. */
@@ -321,10 +360,8 @@ export function editor(io: Io) {
     shop: (of: Shop) => run((s) => shop(s, of)),
     call: (route: string, sent: object) => run((s) => s.call(route, sent)), // one route, one gesture
     /** Each `[file, was, ops]` written in order, as one gesture (a refusal undoes the earlier ones). */
-    change: (...writes: [string, string, Op[]][]) =>
-      run(async (s) => {
-        for (const [file, was, ops] of writes) await s.change(file, () => ops, was);
-      }),
+    change: (...writes: Write[]) => run((s) => write(s, writes)),
+    naming: (...a: Naming) => run((s) => naming(s, io, ...a)),
     bind: (part: number, n: number, short: string, known: string[]) =>
       run((s) => bind(s, part, n, short, known)),
     addBeat: (part: number, n: number) => run((s) => addBeat(s, part, n)),

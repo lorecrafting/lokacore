@@ -243,7 +243,7 @@ test('a Mechanics turn-on closes Add…', async () => {
   const s = await opened('items/pear.json', { name: 'x' }); // the gates above still shut
   await s.press('add items/pear.json:["+"]');
   posts.length = 0;
-  await s.press('mechanic edible ');
+  await s.press('mechanic readable ');
   assert.ok(
     posts.some((p) => p.file === 'cartridge.json'),
     'no turn-on written',
@@ -259,39 +259,23 @@ test('a word field holding a lone ~ is empty, its placeholder naming it unwritte
   assert.deepEqual([f?.props.defaultValue, f?.props.placeholder], ['', 'Unwritten: Name']);
 });
 
-// Breaks (loka-hcnlh.102 F8, F11): a variant's `when` offered live with policy undeclared, its {op:'all'}
-// sent and refused by the compiler; the grey silent on why; a required field's option unmarked.
-test('Add… greys a field whose policy op cartridge.json lacks, and marks a required field', async () => {
-  const caps = Object.fromEntries(every.filter(([k]) => k !== 'policy'));
-  files.set('cartridge.json', { requires: { capabilities: caps } });
-  (story(
-    api,
-    () => {},
-    () => {},
-    () => {},
-  ),
-    await settle()); // a new /story reads cartridge.json again
-  const doc = { shop: {}, description_variants: [{ description: '~' }] };
-  const s = await opened('npcs/variants.json', doc);
+// Breaks (loka-hcnlh.102 F11): a required field's option unmarked, or an optional one marked.
+test('Add… marks a required field', async () => {
+  const s = await opened('npcs/variants.json', { shop: {} });
   const id = (...p: unknown[]) => `npcs/variants.json:${JSON.stringify(p)}`;
-  for (const p of [['shop'], ['description_variants'], ['description_variants', 0]])
-    await s.press(`fold ${id(...p)}`);
-  (await s.press(`add ${id('shop', '+')}`),
-    await s.press(`add ${id('description_variants', 0, '+')}`));
-  const option = (k: string, ...p: unknown[]) =>
-    s.shown().find((x) => x.key === `add ${k} ${id(...p, '+')}`);
-  const when = option('when', 'description_variants', 0);
-  assert.deepEqual(
-    [when.props.disabled, words(when).includes('needs the policy module')],
-    [true, true],
-  );
-  assert.ok(words(option('resource', 'shop')).startsWith('Currency (required)'));
-  const plain = words(option('buy_discount', 'shop'));
-  assert.ok(plain.startsWith('Discount') && !plain.includes('(required)'));
+  await s.press(`fold ${id('shop')}`);
+  await s.press(`add ${id('shop', '+')}`);
+  const option = (k: string) =>
+    words(s.shown().find((x) => x.key === `add ${k} ${id('shop', '+')}`));
+  assert.ok(option('resource').startsWith('Currency (required)'));
+  assert.ok(option('buy_discount').startsWith('Discount'));
+  assert.ok(!option('buy_discount').includes('(required)'));
 });
 
-test('a root policy branch whose op cartridge.json lacks is not sent, the gate saying why', async () => {
-  const caps = Object.fromEntries(every.filter(([k]) => k !== 'containment'));
+// Breaks (loka-mgcff.15 B5): a condition whose module the game lacks sent without it, which the compiler refuses, or
+// refused in place, the author left to find the module.
+test('a condition picked at the root of a rule turns on the module it needs, in the same press', async () => {
+  const caps = Object.fromEntries(every.filter(([k]) => k !== 'light'));
   files.set('cartridge.json', { requires: { capabilities: caps } });
   (story(
     api,
@@ -302,7 +286,14 @@ test('a root policy branch whose op cartridge.json lacks is not sent, the gate s
     await settle());
   const s = await opened('barriers/gate.json', { opens_when: { op: 'all', of: [] } });
   await s.press('say '); // Add condition: its picker
-  await s.press('branch has_item'); // a containment op
+  posts.length = 0;
+  await s.press('branch light_off');
   await settle();
-  assert.ok(words(s.shown()).includes('needs the containment module'));
+  assert.deepEqual(
+    posts.map((p) => [p.file, p.ops]),
+    [
+      ['cartridge.json', [{ path: ['requires', 'capabilities', 'light'], value: 1 }]],
+      ['barriers/gate.json', [{ path: ['opens_when'], value: { op: 'light_off' } }]],
+    ],
+  );
 });

@@ -254,29 +254,16 @@ defmodule Loka.ContentExplainFollowOnsTest do
     {:ok, _} = Starters.write(dir, "populations", "rats")
     assert {:error, message} = Starters.write(dir, "populations", "mice")
 
-    assert message =~
-             "copy the first population's populations, npcs (_npc) and items (_item, _corpse)"
+    assert message =~ "rooms/start.json: exits east"
+    assert message =~ "move it in both rooms' files and rerun"
 
-    for {from, to} <- [
-          {"populations/rats", "populations/mice"},
-          {"npcs/rats_npc", "npcs/mice_npc"},
-          {"items/rats_item", "items/mice_item"},
-          {"items/rats_corpse", "items/mice_corpse"}
-        ] do
-      File.cp!(Path.join(dir, from <> ".json"), Path.join(dir, to <> ".json"))
+    for {room, from, to} <- [{"start", "east", "north"}, {"rats_camp", "west", "south"}] do
+      path = Path.join(dir, "rooms/#{room}.json")
+      {exit, file} = path |> File.read!() |> JSON.decode!() |> pop_in(["exits", from])
+      File.write!(path, file |> put_in(["exits", to], exit) |> JSON.encode!())
     end
 
-    path = Path.join(dir, "populations/mice.json")
-
-    File.write!(
-      path,
-      path
-      |> File.read!()
-      |> JSON.decode!()
-      |> Map.merge(%{"npc" => "mice_npc", "item" => "mice_item", "corpse" => "mice_corpse"})
-      |> JSON.encode!()
-    )
-
+    assert {:ok, _} = Starters.write(dir, "populations", "mice")
     assert {:ok, _, _} = Content.compile(dir)
   end
 

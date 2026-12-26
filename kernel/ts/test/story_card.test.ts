@@ -297,11 +297,31 @@ test('a check, patrol or lesson choice is refused beside what the compiler refus
   assert.equal(one(pq('end')), 'a: only a patrol start accepts'); // :161-163
   assert.equal(one(pq('start')), undefined);
   const end = { choices: { a: { patrol: { transition: 'end' } } } };
-  assert.deepEqual(choiceMenu(end, 'a', ['accept', 'once'], { quest: 1 }), ['once']);
+  assert.deepEqual(choiceMenu(end, 'a', ['accept', 'steps'], { quest: 1 }), ['steps']);
   const paid = { lesson_payment: {}, payment: {} };
   assert.equal(one(paid), 'a: lesson_payment and payment do not go together'); // skills.ex:275
   assert.equal(one({ lesson_payment: {} }), undefined);
   assert.equal(one({ payment: {} }), undefined);
+});
+
+// Break: Build offers `sitting` where the talk never comes back to the answer (hub.ex), or a story point on an answer
+// that goes on (dialogues.ex `point_refusal`); or refuses either where the compiler takes it.
+test('an answer hides till the next talk only where the talk comes back, and a story point ends it', () => {
+  const one = (c: object, d: object = { choices: { b: {} } }) =>
+    refuseNew({}, { ...d, choices: { ...(d as any).choices, a: c } });
+  const back = 'a: only an answer the talk comes back to hides until the next talk';
+  assert.equal(one({ sitting: true }), undefined);
+  assert.equal(one({ sitting: true }, {}), back); // the only answer ends the talk
+  assert.equal(one({ sitting: true, once: true }), back);
+  assert.equal(one({ sitting: true }, { quest: 'q', choices: { b: {} } }), back);
+  const nowhere = 'a: a story point ends the talk: it leads nowhere';
+  assert.equal(one({ story_point: 'p' }), undefined);
+  assert.equal(one({ story_point: 'p', then: 'end' }), undefined);
+  assert.equal(one({ story_point: 'p', then: 'x' }), nowhere);
+  assert.equal(one({ story_point: 'p', sitting: true }), nowhere);
+  assert.equal(one({ then: 'x' }), undefined);
+  // a check that goes on when failed
+  assert.equal(one({ story_point: 'p', then_failed: 'x', check: {} })?.includes('story'), true);
 });
 
 // Break: an edit to a dialogue already broken is refused for the old break, so the author cannot
@@ -325,11 +345,12 @@ test('only a refusal an edit adds refuses it', () => {
 test('a choice offers only the fields it can take, and keeps the ones the dialogue needs', () => {
   const menu = ['accept', 'hand_over', 'receive', 'then_failed', 'asked', 'once', 'order', 'steps'];
   const doc = { quest: 'q', riddle: { choice_id: 'b' }, choices: { a: { receive: {} }, b: {} } };
-  const caps = { containment: 1 };
+  const once = { policy: 1, fact: 1 }; // `once` is lowered to a guard on a fact (dialogue_once.ex)
+  const caps = { containment: 1, ...once };
   assert.deepEqual(choiceMenu(doc, 'a', menu, caps), ['asked', 'once', 'steps']);
   assert.deepEqual(choiceMenu(doc, 'b', menu, caps), ['hand_over', 'receive', 'once', 'steps']);
-  assert.deepEqual(choiceMenu(doc, 'b', menu, {}), ['hand_over', 'once', 'steps']);
-  assert.deepEqual(choiceMenu({ choices: { a: {} } }, 'a', ['escort', 'once'], {}), ['once']);
+  assert.deepEqual(choiceMenu(doc, 'b', menu, {}), ['hand_over', 'steps']);
+  assert.deepEqual(choiceMenu({ choices: { a: {} } }, 'a', ['escort', 'once'], once), ['once']);
   assert.deepEqual(choiceMenu({ choices: { a: {} } }, 'a', ['escort'], { escort: 1 }), ['escort']);
   assert.deepEqual(choiceMenu({ choices: { a: {} } }, 'a', menu, caps), [
     'accept',
@@ -340,7 +361,7 @@ test('a choice offers only the fields it can take, and keeps the ones the dialog
     'steps',
   ]);
   const offer = ['check', 'patrol', 'once', 'payment', 'lesson_payment', 'escort', 'steps'];
-  const all = { check: 1, patrol: 1, escort: 1, skills: 1, commerce: 1 };
+  const all = { check: 1, patrol: 1, escort: 1, skills: 1, commerce: 1, ...once };
   const menuOf = (c: object, d: object = {}) =>
     choiceMenu({ ...d, choices: { a: c } }, 'a', offer, all);
   assert.deepEqual(menuOf({ check: {} }), ['steps']); // check_kinds.ex:18

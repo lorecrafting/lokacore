@@ -188,7 +188,10 @@ test('the Room and Person sheets show Name and Description first, written as the
   const game = { text: (k: string) => (k === 'cot.words' ? 'A cot like the rest.' : undefined) };
   give({ canon: () => ({ rooms: { hut: { description: 'cot.words' } } }), game } as never);
   assert.deepEqual(await as({ exits: {}, extends: 'cot' }), [0, true], 'its parent’s words, read');
-  assert.deepEqual(await as({ ...unnamed, name: { prose: 'Hut' }, description: '~' }), [2, false]);
+  assert.deepEqual(await as({ ...unnamed, name: { prose: 'Hut' }, description: { prose: '~' } }), [
+    2,
+    false,
+  ]);
   give(undefined as never);
   opened.add('tray npcs/wren.json:["words"] said'); // its pencil pressed
   assert.deepEqual(

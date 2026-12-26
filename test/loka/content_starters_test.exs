@@ -19,7 +19,7 @@ defmodule Loka.ContentStartersTest do
   test "every source schema kind has a starter, a coverage row and a palette New" do
     assert @schema_kinds -- Starters.kinds() == []
     offered = "kernel/ts/play/new.json" |> File.read!() |> Jason.decode!()
-    assert Enum.sort(offered) == Starters.kinds() -- ["cartridge"]
+    assert Enum.sort(offered) == Starters.kinds() -- ~w(cartridge death fights)
     for kind <- @schema_kinds, do: assert(@guide =~ "\n| `#{kind}` |", "no coverage row: #{kind}")
   end
 

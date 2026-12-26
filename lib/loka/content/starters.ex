@@ -1,4 +1,4 @@
-# size: allow 370, a spell named by its word, the area folder lookups (a room or starter file in any areas/<area>/), --extends and a cutscene's .cut join the starter writer
+# size: allow 409, a spell named by its word, the area folder lookups (a room or starter file in any areas/<area>/), --extends, a cutscene's .cut and whether a clock may start join the starter writer
 defmodule Loka.Content.Starters do
   @moduledoc """
   `bin/loka new <kind> <name>`: writes a compiling starter for one source kind with every line a
@@ -71,6 +71,7 @@ defmodule Loka.Content.Starters do
         |> owned(dir, own, up)
         |> with_capabilities(caps)
         |> kept_lines(dir, kind)
+        |> lacking(dir, kind)
         |> with_layout(dir, context, name)
 
       put(dir, files, if(is_tuple(from), do: nil, else: own), hook)
@@ -153,10 +154,15 @@ defmodule Loka.Content.Starters do
   defp context(dir, needs, area) do
     rooms = rooms(dir)
     room_list = Enum.map(rooms, &elem(&1, 0))
-    entry = with %{"entry" => e} <- read(Path.join(dir, "cartridge.json")), do: e
+    cart = read(Path.join(dir, "cartridge.json"))
+    entry = cart["entry"]
 
     start = %{
       "room_list" => room_list,
+      "world" => cart["world"],
+      "calendar" => cart["calendar"],
+      "still" => still?(dir, cart),
+      "pools" => pools(dir),
       "places" => places(rooms),
       "layout" => layout_rows(dir),
       "entry" => (area && Area.first_room(dir, area)) || if(entry in room_list, do: entry)
@@ -172,6 +178,23 @@ defmodule Loka.Content.Starters do
       end
     end)
   end
+
+  # No clock, and one may start: the compiler refuses it beside an action that takes time of its own
+  # (`duration`, or a wait).
+  defp still?(_, %{"time_policy" => _}), do: false
+
+  defp still?(dir, _) do
+    held =
+      for file <- Path.wildcard(Path.join(dir, "areas/*.json")),
+          %{"actions" => %{} = actions} <- [read(file)],
+          {_, action} <- actions,
+          do: action
+
+    (held ++ Enum.map(own_files(dir, "actions"), &read/1))
+    |> Enum.all?(&(!match?(%{"duration" => _}, &1) and !match?(%{"command" => "wait"}, &1)))
+  end
+
+  defp pools(dir), do: read(Path.join(dir, "resources.json"))["resources"]
 
   # An abstract room is no place: layout.json has no row for it (the compiler refuses one).
   defp places(rooms), do: for({k, r} <- rooms, !match?(%{"abstract" => true}, r), do: k)
@@ -257,7 +280,16 @@ defmodule Loka.Content.Starters do
     end
   end
 
-  defp concrete?(file), do: !match?(%{"abstract" => true}, read(file))
+  # Nor a template (a corpse, a spawn's NPC): nothing in the world is it, so a quest cannot ask for it.
+  defp concrete?(file) do
+    case read(file) do
+      %{"abstract" => true} -> false
+      %{"spawn_template" => true} -> false
+      %{"location" => %{"in" => "template"}} -> false
+      _ -> true
+    end
+  end
+
   defp placed_row?(row), do: is_map(row) and Enum.all?(~w(x y z), &is_number(row[&1]))
 
   @single ~w(facts resources attributes)
@@ -303,6 +335,20 @@ defmodule Loka.Content.Starters do
 
   defp kept_lines(files, _, _), do: files
 
+  # Settings a world may have some of (its own hp, its calendar), and a corpse with words of its own:
+  # what stands is kept.
+  defp lacking(files, dir, kind) when kind in ~w(death fights populations) do
+    Map.new(files, fn {rel, new} ->
+      kept =
+        rel in ~w(cartridge.json resources.json) or
+          (kind != "populations" and String.starts_with?(rel, "items/"))
+
+      {rel, if(kept, do: Merge.lacking(read(Path.join(dir, home(dir, rel))), new), else: new)}
+    end)
+  end
+
+  defp lacking(files, _, _), do: files
+
   # `own`, the file this starter names, is the author's once it exists: a rerun checks it, and never
   # adds back what the author removed. A file an area folder holds is written there.
   def put(dir, files, own, hook) do
@@ -338,11 +384,6 @@ defmodule Loka.Content.Starters do
       own != nil and String.starts_with?(at, own <> ":") ->
         said <>
           ". If it is words, set it to ~ and rerun; keep any other value and skip this rerun"
-
-      # A second population wants these too; deleting them orphans the first one's corpse items.
-      at =~ ": world death " ->
-        said <>
-          ". A cartridge has one death setup: keep it, then copy the first population's populations, npcs (_npc) and items (_item, _corpse) files under the new name and point the new population file's npc, item and corpse at the copies"
 
       true ->
         said <> ". If it is words, set it to ~; delete any other value; then rerun"

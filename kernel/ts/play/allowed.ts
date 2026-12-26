@@ -52,7 +52,13 @@ const OWNERS: Record<string, string> = {
   'populations.hunts': 'fact',
   'actions.policy': 'policy', // its least `all` (resolve.ex:415)
   'reactions.when': 'policy',
+  'reactions.once': 'policy fact', // lowered to a fact and a guard on it (reaction_once.ex)
+  'reactions.cooldown': 'policy fact',
+  'dialogues.choices.once': 'policy fact', // dialogue_once.ex
   'barriers.opens_when': 'policy',
+  'barriers.tags': 'tag',
+  'structures.tags': 'tag',
+  'statuses.cues': 'sense_cue',
   'dialogues.policy': 'policy',
   'dialogues.choices.policy': 'policy', // a choice's policy is a root too (dialogue_links.ex:12; policies.ex:26)
   'populations.birth_when': 'policy',
@@ -66,6 +72,11 @@ const OWNERS: Record<string, string> = {
 // Beyond capabilities: an NPC's attack needs world.combat and the NPC's hp (combat.ex npc_profiles).
 const NEEDS: Record<string, (doc: Obj, world: Obj, hidden: string[]) => boolean> = {
   'npcs.attack': (doc, world) => doc.hp !== undefined && world.combat !== undefined,
+  // death.ex drop_table: only a fight's death drops, and only a person who heals nothing back
+  'npcs.drops': (doc, world) =>
+    world.death !== undefined && (doc.hp as Obj | undefined)?.gain === 0 && !doc.spawn_template,
+  'npcs.locks': (_, world) => world.theft !== undefined, // theft.ex unarmed
+  'npcs.mount': (doc, world) => world.mount !== undefined && !doc.spawn_template, // mounts.ex
   'npcs.daily_schedule': (doc) => doc.spawn_template !== true, // calendar.ex template_schedules
   'items.weapon': (doc) => doc.slot === 'wield' && doc.edible === undefined, // skills.ex weapon
   // affects need a slot (derived.ex:77); a bandage is no container, worn or eaten thing (bleed.ex:88-91)
@@ -103,6 +114,7 @@ const NEEDS: Record<string, (doc: Obj, world: Obj, hidden: string[]) => boolean>
   'quests.deadline': (doc) => !run(doc) && doc.exchange === undefined,
   'quests.exchange': (doc) => !run(doc) && doc.offer === undefined && doc.deadline === undefined,
   'liquids.amount': (doc) => doc.resource !== undefined, // dependentRequired, defs.schema.json:11423
+  'statuses.pierced_by': (doc) => doc.concealment !== undefined, // status.ex pierced_by
   'skills.hidden': (doc) => doc.prerequisite !== undefined, // dependentRequired, defs.schema.json:13641
   'skills.ranks': (doc) => Array.isArray(doc.growth), // skills.ex:107-108; card.ts SEEDS sizes it
   'items.intended_level': (doc) => doc.affects !== undefined, // derived.ex:70-71
@@ -209,15 +221,22 @@ export const lacking = (value: unknown, caps: object) => {
 export const cardMenuWith = (
   kind: string,
   fields: string[],
-  cart: { requires?: { capabilities?: object }; world?: Record<string, unknown> } | undefined,
+  cart:
+    | {
+        requires?: { capabilities?: object };
+        world?: Record<string, unknown>;
+        time_policy?: unknown;
+      }
+    | undefined,
   doc: unknown = {},
 ): { allowed: string[]; blocked: Blocked[] } => {
   if (!cart) return { allowed: [], blocked: [] };
   const caps = cart.requires?.capabilities ?? {};
   const mine = (doc && typeof doc === 'object' && !Array.isArray(doc) ? doc : {}) as Obj; // a half-typed draft
+  const world = { ...cart.world, time_policy: cart.time_policy }; // the clock stands beside `world`; NEEDS reads both
   return {
-    allowed: allowed(kind, fields, caps, mine, cart.world),
-    blocked: blocked(kind, fields, caps, mine, cart.world),
+    allowed: allowed(kind, fields, caps, mine, world),
+    blocked: blocked(kind, fields, caps, mine, world),
   };
 };
 
@@ -250,3 +269,8 @@ export const declares = (
   const ops = declaring(lacking(value, cart.doc.requires?.capabilities ?? {}));
   return ops?.length ? [['cartridge.json', cart.was, ops] as [string, string, typeof ops]] : [];
 };
+
+// what the game sends for itself, or a page's own button sends: nobody offers one in a room
+const UNOFFERED = /^(dev_|elapsed|run_job|continue|choose|close_choice|raise_attribute)/;
+/** The commands a room's `actions` may name beside the game's own (scripted_actions.ex `known`). */
+export const COMMANDS = REGISTRY.flatMap((c) => c.commands ?? []).filter((k) => !UNOFFERED.test(k));

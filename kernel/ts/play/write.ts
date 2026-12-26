@@ -1,4 +1,4 @@
-// size: allow 335, the write routes share one tree, guard and journal; /delete's reference gate and row delete join them
+// size: allow 340, the write routes share one tree, guard and journal; /delete's reference gate and row delete join them
 // The editor's write path (docs/system/cartridge.md#author-preview): `GET /source`, `/schema/<dir>`
 // and `/journal`, and the POST routes that change the source tree. Every path a body names goes
 // through `guarded` (guard.ts) once; every write is a `.tmp` and a rename, recorded in the journal
@@ -84,12 +84,13 @@ function fresh(path: string, was: unknown) {
 }
 
 function change(t: Tree, { file, was, ops }: Sent) {
-  const path = guarded(t.root, file, 'read');
+  const first = file === 'text.json' && was === null; // a new world has no words of its own until its first
+  const path = guarded(t.root, file, first ? 'create' : 'read');
   if (!file.endsWith('.json')) refuse(400, 'a scene file changes by /edit, a line at a time');
-  const before = fresh(path, was);
+  const before = first ? null : fresh(path, was);
   let doc: unknown;
   try {
-    doc = JSON.parse(before);
+    doc = JSON.parse(before ?? '{}');
   } catch {
     refuse(400, `${file} is not JSON: fix it first`);
   }
@@ -219,13 +220,13 @@ async function create(t: Tree, { kind, name, from, area, extends: up }: Sent): P
   }
 }
 
-/** The abstract NPCs and items a drag may extend (`bin/loka new --extends`): files at the root or
+/** The abstract definitions a new one, or its Pattern, may extend: files at the root or
  * in an area folder; the compile drops them, so /story has none.
- * ponytail: walks and parses every npcs/items file per story change; cache by the watcher's bursts when slow. */
+ * ponytail: walks and parses every definition file per story change; cache by the watcher's bursts when slow. */
 const templates = (root: string) =>
   files(root).flatMap((rel) => {
     const at = placed(rel);
-    if (at?.ext !== 'json' || (at.dir !== 'npcs' && at.dir !== 'items')) return [];
+    if (at?.ext !== 'json') return []; // mutate-skip: a file of another kind does not parse and is passed over below
     if (there(join(root, rel))?.isSymbolicLink()) return []; // read nothing outside the tree
     try {
       const doc = JSON.parse(readFileSync(join(root, rel), 'utf8'));

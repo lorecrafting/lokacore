@@ -1,10 +1,11 @@
-// size: allow 676, one mocked /story serves World settings, the root files and Turn on commerce's Add shop
+// size: allow 745, one mocked /story serves World settings, the root files and Turn on commerce's Add shop
 // The world's settings' modules and files, and the World card's block (author/build/worldtab.tsx and world.tsx, slices 6.1a-b): a resource's new
 // entry as newEntry makes it, a cartridge field picking a root file's key, and a capability's Turn
 // on, after which Add…'s Mechanics offers its field.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { addable, blocked } from '../../../kernel/ts/play/card.ts';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
 const { known } = await import('./build/known.ts');
@@ -13,7 +14,11 @@ const { sheets } = await import('./build/sheet.tsx');
 Object.assign(globalThis, { localStorage: { getItem: () => null, setItem() {} } }); // Build's Undo chip
 const { hear } = await import('./build/Build.tsx'); // the app's registration of the def: and contents sheets
 const { WORDS } = await import('./build/form.tsx');
+const { adding } = await import('./build/contents.tsx');
+const { gate, load } = await import('./build/generic.tsx');
+const { give } = await import('./build/given.ts');
 const { WORDS: WORLD, matches, refs } = await import('./build/world.tsx');
+const { needs } = await import('./build/mechanic.tsx');
 const { refused, run } = await import('./build/roomedit.tsx');
 const { show } = await import('./build/settings.tsx');
 const { BUSY, opened: trays } = await import('./build/formwrite.ts');
@@ -143,18 +148,22 @@ async function added(s: Awaited<ReturnType<typeof opened>>, fold: string, k: str
   return [typed.key, key().key]; // the Key box before Add and after
 }
 
-// break: an unread resources.json counts as one with no keys, so a real key is refused (code review)
-test('with resources.json unread, a cartridge resource field takes gold as free text', async () => {
+// break: a world with no resources.json draws a bare key box, which saves a pool nothing has
+test('with no resources.json, a cartridge resource field refuses gold and offers New pool', async () => {
   const [kept, cart] = [files.get('resources.json'), structuredClone(files.get('cartridge.json'))];
   files.delete('resources.json'); // before any test reads it
   const s = await cartridge();
   sent();
-  const input = s.shown().find((x) => x.props?.defaultValue === 'mv' && x.props.onBlur);
+  const input = s.shown().find((x) => x.props?.value === 'mv' && x.props.onBlur);
   input.props.onChangeText('gold');
   input.props.onBlur();
   await settle();
-  assert.deepEqual(sent(), [['world.movement.cost.resource', 'gold']]);
-  files.set('resources.json', kept).set('cartridge.json', cart); // the /story test 3 sends rereads both
+  assert.deepEqual(sent(), []);
+  assert.ok(s.shown().some((x) => x.props?.onPress && words(x) === 'New pool'));
+  files.set('resources.json', kept).set('cartridge.json', cart);
+  input.props.onChangeText('mv');
+  input.props.onBlur();
+  known.files = { ...known.files }; // as a new /story does: both are read again
 });
 
 // break: a resource's new entry is the schema's least value, not the World card's (newEntry), or an
@@ -317,9 +326,9 @@ test('a cartridge resource field picks hp, ma, mv and resources.json keys', asyn
   const picks = nodes(at(['world', 'movement', 'cost', 'resource'])?.props.children).filter(
     (x) => x.props?.onPress,
   );
-  assert.deepEqual(picks.map(words), ['hp', 'ma', 'mv', 'gold', 'focus']); // the pools, then resources.json
+  assert.deepEqual(picks.map(words), ['focus', 'gold', 'hp', 'ma', 'mv', 'New pool']); // by name
   sent();
-  const input = s.shown().find((x) => x.props?.defaultValue === 'mv' && x.props.onBlur);
+  const input = s.shown().find((x) => x.props?.value === 'mv' && x.props.onBlur);
   input.props.onChangeText('nope');
   input.props.onBlur();
   await settle();
@@ -328,6 +337,8 @@ test('a cartridge resource field picks hp, ma, mv and resources.json keys', asyn
     s.shown().some((x) => words(x) === 'No pool is called “nope”.'),
     'the refusal shown',
   );
+  input.props.onChangeText('mv'); // the next test finds no typed word held
+  input.props.onBlur();
 });
 
 // break: a world file's sheet writes the wrong path or value (a number as text, opens_when not the least Policy)
@@ -380,10 +391,12 @@ test('a resource reference is typed while resources.json is unread, then picked 
         [kind],
         undefined,
         s,
-      ) as { key?: string; props: { children: { key: string }[] } }[] | undefined
+      ) as { key?: string; props: { children: object } }[] | undefined
     )
-      ?.find((e) => e?.key?.startsWith('picks'))
-      ?.props.children.map((c) => c.key);
+      ?.filter((e) => e?.key?.startsWith('picks'))
+      .flatMap((e) => nodes(e.props.children))
+      .filter((c) => c.props?.onPress && c.key !== 'make')
+      .map((c) => c.key);
   assert.equal(picks('resource'), undefined);
   assert.deepEqual(picks('resource', { resources: { gold: {} } }), ['gold', 'hp', 'ma', 'mv']);
   assert.deepEqual(picks('room'), ['r1']);
@@ -425,7 +438,7 @@ async function compiled(n: typeof storyNodes, file: string, label: string) {
   };
   const picks = (path: string[]) =>
     nodes(s.shown().find((x) => x.key === `picks ${file}:${JSON.stringify(path)}`)?.props.children)
-      .filter((x) => x.props?.onPress)
+      .filter((x) => x.props?.onPress && x.key !== 'make') // its New … is adds.test.ts's
       .map(words);
   const said = () =>
     s
@@ -438,8 +451,8 @@ async function compiled(n: typeof storyNodes, file: string, label: string) {
 }
 
 // break: the Book offers another area's item or one its area bundles (not in the reachable list),
-// a non-key leaves the field or refuses at the sheet's top, or a field with no keys of its kind refuses
-test('a population corpse picks the reachable keys; nope stays at the field; with no items, free text', async (t) => {
+// a non-key leaves the field or refuses at the sheet's top, or a field with no keys of its kind writes one that names nothing
+test('a population corpse picks the reachable keys; nope stays at the field, with items or none', async (t) => {
   t.after(
     () => ((storyFiles = {}), (storyBundled = {}), (storyNodes = [{ ref: 'r1', kind: 'room' }])),
   );
@@ -463,7 +476,7 @@ test('a population corpse picks the reachable keys; nope stays at the field; wit
   assert.deepEqual(sent(), [['corpse', 'i_top']]);
   const free = await compiled([{ ref: 'r1', kind: 'room' }], file, 'corpse');
   await free.typed('anything');
-  assert.deepEqual(sent(), [['corpse', 'anything']]);
+  assert.deepEqual([sent(), free.said()], [[], [['No item is called “anything”.', 'polite']]]);
 });
 
 // break: a press on another field's match drops this field's blur write
@@ -673,4 +686,55 @@ test('a room key refused after newer typing gives way to the newer key, which is
   assert.deepEqual(sent().at(-1), ['entry', 'room_3'], 'the newer key was not written');
   (g.input().props.onBlur(), await settle());
   assert.deepEqual(sent(), [], 'the refused key overwrote the newer one');
+});
+
+// Breaks: a name told as wrong while the world's things are not read yet, or none told so once they are.
+test('a name is refused only once the things it may be are read', async (t) => {
+  const { story: read } = known;
+  t.after(() => ((known.story = read), (storyNodes = [{ ref: 'r1', kind: 'room' }])));
+  const g = await compiled([], 'cartridge.json', 'entry');
+  await g.typed('hall', false);
+  known.story = undefined;
+  assert.deepEqual(g.said(), []);
+  known.story = { graph: { nodes: [], edges: [] }, facts: {} } as never;
+  assert.deepEqual(
+    g.said().map(([w]) => w),
+    ['No room is called “hall”.'],
+  );
+});
+
+// Breaks: a mechanic Add… greys for want of a module no words were given to, or a module said by its key.
+test('every module a greyed row waits for is said in words', () => {
+  const rows = read('kernel/ts/play/registry.json');
+  const lacks = (k: string) => blocked(k, addable(k, rows, {}, []), {}).flatMap((b) => b.caps);
+  const kinds = Object.keys(rows).map((p) => p.split('.')[0]!);
+  const said = [...new Set(kinds.flatMap(lacks))].map((c) => [c, needs([c])]);
+  assert.deepEqual([said.length > 20, said.filter(([, w]) => !/^needs [a-z][a-z ]* in this game$/.test(w!) || /undefined/.test(w!))], [true, []]); // prettier-ignore
+  assert.equal(needs(['commerce']), 'needs shops in this game');
+});
+
+// Breaks (review of PR #980, S7 and S8): Fights or New spawn starting the clock with no word that the player's wait goes;
+// the game's own wait taken as an action's command beside a clock, which the compiler then refuses.
+test('a clock and the wait: said before Fights and New spawn, and refused beside each other', async () => {
+  const was = files.get('cartridge.json');
+  const canon = { manifest: {}, lock: { capabilities: { schedule: 1 } } };
+  give({ canon: () => canon, game: {}, here: () => 'r1' } as never);
+  const about = async (sheet: Promise<Awaited<ReturnType<typeof opened>>>, key: string) =>
+    words((await sheet).find(key));
+  trays.add('cartridge.json adds');
+  adding();
+  assert.match(await about(settings(), 'add combat'), /the player can no longer wait/);
+  assert.match(await about(opened('contents'), 'new populations'), /the player can no longer wait/);
+  const waits = () => gate('actions', {}, 'rest')([{ path: ['command'], value: 'wait' }]);
+  assert.equal(waits(), undefined);
+  const no = () => {};
+  const world = async (doc: unknown) => {
+    (files.set('cartridge.json', doc), story(api, no, no, no), await settle());
+    (load('facts.json'), await settle()); // the first read of a new /story reads cartridge.json again
+  };
+  await world({ ...was, time_policy: { profile: 'real_elapsed', rate: 50 } });
+  assert.equal(waits(), WORDS.waits);
+  assert.equal(gate('actions', {}, 'rest')([{ path: ['command'], value: 'look' }]), undefined);
+  await world(was);
+  give({ canon: () => undefined } as never);
 });

@@ -13,12 +13,12 @@ import { ink } from './build.ts';
 import { ownCaption } from './captions.ts';
 import { formOf } from './first.tsx';
 import { id, opened, type At, type Obj } from './formwrite.ts';
-import { given, said } from './given.ts';
+import { given, patrols, refKey, said } from './given.ts';
 import { listed, opening, otherRows, ruleFor } from './homes.tsx';
 import { known } from './known.ts';
 import { turned } from './choices.tsx';
 import { making, talkingTo } from './conversation.tsx';
-import { addOne } from './mechanic.tsx';
+import { addOne, begin, needsFights } from './mechanic.tsx';
 import { ed, row, run } from './roomedit.tsx';
 import { act, greyed } from './sheet.tsx';
 import { addsKey, PERSON } from './itempage.tsx'; // a cycle: read at render time only
@@ -32,7 +32,8 @@ const WORDS = {
   add: (what: string) => `＋ Add ${what.toLowerCase()}`,
   dialogue: 'Conversation',
   shop: 'Shop',
-  noFights: 'To let them fight, set up combat for this game first: Project, World.',
+  fight: 'Fights',
+  leads: 'not for someone who leads a patrol',
   spawned: 'They come by a spawn, so they have no schedule.',
   spawns: (room: string) => `Spawns in ${room}`,
   service: (name: string, price: number, coin: string) =>
@@ -54,6 +55,10 @@ const STARTS: [part: string, field: string][] = [
 const hoursADay = () =>
   (given?.canon() as unknown as { calendar?: { hours_per_day?: number } } | undefined)?.calendar
     ?.hours_per_day;
+/** Whether `field` is one the person of `file` may not have, as they lead a patrol (patrol.ex:81-90). */
+const leads = (file: string, field: string) =>
+  ['hp', 'attack', 'daily_schedule'].includes(field) &&
+  patrols().some(([, q]) => fileAt('npc', refKey(q.patrol!.npc) ?? '') === file);
 /** `field`'s Add in `file`, `opens` run as it is pressed; none for one the file has, or whose parent may have it. */
 export function add(
   file: string,
@@ -72,7 +77,8 @@ export function add(
   const at = start ? { ...f.at, seed: () => start.hour } : f.at;
   const s = { as: 'object', props: f.props, required: f.need } as const;
   const made = addOne(at, s, field, label, opens);
-  return start && !start.hour && made.length ? [greyed(label, NO_HOUR, `add ${field}`)] : made;
+  const no = leads(file, field) ? WORDS.leads : start && !start.hour ? NO_HOUR : undefined;
+  return no && made.length ? [greyed(label, no, `add ${field}`)] : made;
 }
 /** The Adds for the parts the person lacks; `opens` opens the one added. */
 const partAdds = (file: string, opens: Opens) =>
@@ -99,7 +105,7 @@ export function personKind({ key, file, d, parts, services, spawned }: Own, open
       {!parts.some((p) => p.id === 'Shop') &&
         act(WORDS.shop, () => shop(key), undefined, `shop ${key}`)}
       {partAdds(file, opens)}
-      {ruleFor('npc', key, areaOf(file))}
+      {ruleFor('npc', key, areaOf(file), d.room as string | undefined)}
     </View>
   );
   return { as: PERSON, say: (named: Named) => personSaid(d, named, kept), adds };
@@ -141,7 +147,7 @@ export function under(part: { id: string; fields: string[] }, file: string, ref:
   // with hit points there, an attack that no turning on would allow lacks the world's combat (allowed.ts NEEDS)
   const none = f?.at.mech?.blocked.some((b) => b.field === 'attack' && !b.on);
   return [
-    none && f?.doc.hp !== undefined ? dim(WORDS.noFights) : null,
+    none ? greyed(WORDS.fight, needsFights(), 'fights', () => begin('fights')) : null,
     <View key="adds" style={row}>
       {part.fields.flatMap((k) => add(file, k))}
     </View>,

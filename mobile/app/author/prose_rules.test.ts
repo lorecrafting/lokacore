@@ -89,7 +89,11 @@ test('only the gated require reaches the builder', () => {
   )
     .split('\n')
     .filter(
-      (l) => l && !/^(author\/build|stories)\/|\.test\.tsx?:|typeof import\(|import type /.test(l),
+      (l) =>
+        l &&
+        !/^(author\/build|stories)\/|^tests\/blankworld\.ts:|\.test\.tsx?:|typeof import\(|import type /.test(
+          l,
+        ),
     );
   assert.deepEqual(
     hits.map((l) => l.replace(/:\d+:\s*/, ': ')),

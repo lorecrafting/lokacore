@@ -65,9 +65,9 @@ export function pickable(
   return { kind, keys: kind === 'resource' ? [...new Set([...POOLS, ...keys])] : keys };
 }
 
-/** A key the picker refuses: one no definition of its kind has; none known yet (no compile) is free text. */
+/** A key the picker refuses: one no definition of its kind has. */
 export function refusePick(pick: ReturnType<typeof pickable>, value: string) {
-  return pick?.keys.length && value && !pick.keys.includes(value)
+  return pick && value && !pick.keys.includes(value)
     ? `No ${KINDS.find((k) => k.node === pick.kind)?.one ?? pick.kind.replaceAll('_', ' ')} is called “${value}”.`
     : undefined;
 }

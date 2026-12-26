@@ -19,6 +19,7 @@ import { calendar, dayOf } from './play.tsx';
 import { nameOf as oneCalled } from './captions.ts';
 import { ordered } from './refs.ts';
 import { foot, refusal, tell } from './roomedit.tsx';
+import { unplaced } from './unplaced.tsx';
 import { act, sheets } from './sheet.tsx';
 import { referrers } from './thing.tsx';
 import { byKey, wholeOf } from './whole.ts';
@@ -32,6 +33,7 @@ const WORDS = {
   patrol: 'Patrol',
   expedition: 'Expedition',
   journalAdd: 'Journal',
+  unnamed: (what: string, add: string) => `Type the name first, in ${what}, then press ${add}.`,
   ending: 'New ending',
   addEnding: 'Add ending',
   failing: 'New way to fail',
@@ -103,7 +105,7 @@ function newEnding(
       .toLowerCase()
       .replace(/['’]/g, '')
       .replace(/[\s-]+/g, '_');
-    if (!outcome) return;
+    if (!outcome) return void tell(WORDS.unnamed(label, add));
     if (!KEY.test(outcome)) return void tell(WORDS.badName);
     if (ruleThat(quest, area, { op, outcome }, when)) drafts.delete(box);
   };
@@ -216,6 +218,7 @@ function body(key: string) {
   const walk = made && walkthrough(ref, made);
   return [
     refusal(),
+    unplaced(file),
     made ? playLine(ref) : line(WORDS.notYet, 'not yet'),
     ...questStops(q),
     questFoot(q, walk?.turn, { adds: adds(key, f, made), rest }),

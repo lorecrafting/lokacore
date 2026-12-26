@@ -1,3 +1,4 @@
+// size: allow 365, a named field: its picks, its New, its typing and its refusal in one place
 // The World card's block (slices 6.1a-b), which a root field the registry gives to
 // world.tsx draws as (generic.tsx `claims`), and its long-list field; the World tab is worldtab.tsx's.
 import { cloneElement, type ReactElement } from 'react';
@@ -8,7 +9,6 @@ import {
   choices,
   newEntry,
   pickable,
-  POOLS,
   reachable,
   refusePick,
   rootNames,
@@ -16,12 +16,19 @@ import {
 } from '../../../../kernel/ts/play/world_card.ts';
 import { buildType } from '../../book/tokens.ts';
 import { ink } from './build.ts';
+import { zoneField } from './areapick.tsx';
+import { castKind } from './cast.ts';
+import { wordsOf } from './conversation.tsx';
 import { block, INPUT } from './form.tsx';
+import { type Aimed, fitting, inside, killing, patterns, pooled, sort } from './fits.ts';
+import { KINDS, makes } from '../../../../kernel/ts/play/kinds.ts';
+import { NAMED } from '../../../../kernel/ts/play/mapedit.ts';
 import {
   BUSY,
   drafts,
   focusing,
   id,
+  makes as newFor,
   keep,
   set,
   type At,
@@ -29,7 +36,9 @@ import {
   type Ops,
   type Step,
 } from './formwrite.ts';
-import { ordered } from './refs.ts';
+import { COMMANDS } from '../../../../kernel/ts/play/allowed.ts';
+import { nodeOf } from '../../../../kernel/ts/play/keys.ts';
+import { offers, ordered } from './refs.ts';
 import { known } from './known.ts';
 import { row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
@@ -38,14 +47,15 @@ import { caption } from './order.ts';
 
 export const WORDS = {
   more: (n: number) => `Type a name to find ${n} more.`,
+  make: (one: string) => `New ${one}`,
 };
-const NODES = ['room', 'item', 'npc', 'transport']; // the kinds a compile's nodes hold (a long-list field)
+const NODES = ['room', 'item', 'npc', 'transport']; // the kinds a compile's nodes hold (a long-list field, as a resource or an attribute is)
 const SHORT = 6; // a long-list field with this many keys or fewer offers them all; also the matches' cap
 
 /** The World card's block (`read` a root file's doc): a resource or attribute's new entry is
  * `newEntry`'s; a cartridge field naming a resource or attribute picks the root files' keys only. */
 export const world =
-  (read: (file: string) => unknown): Block =>
+  (read: Read): Block =>
   (at, path, node, value, removable) => {
     const root = ROOTS.find((r) => r.rel === at.file);
     if (root)
@@ -60,7 +70,7 @@ export const world =
   };
 /** `at` with each field that names a thing picking its keys, a root file's read by `read`. */
 export const naming =
-  (read: (file: string) => unknown) =>
+  (read: Read) =>
   (at: At): At => {
     const named = rootKeys(read);
     // the keys this file may name (world_card.ts `reachable`); a resource or attribute refuses at the sheet's top
@@ -69,60 +79,140 @@ export const naming =
       const got = pickable(p, nodes, named, v);
       return got && Object.hasOwn(named, got.kind) ? got : undefined;
     };
-    const long = (a: At, p: Step[], v: unknown) => {
+    const long = (a: At, p: Step[], v: unknown, s: Shape) => {
       const got = pickable(p, nodes, named, v);
-      return got?.keys.length && NODES.includes(got.kind) ? ref(a, p, v as string, got) : undefined;
+      return got && (NODES.includes(got.kind) || Object.hasOwn(named, got.kind))
+        ? ref(read, a, p, (v as string) ?? '', got)
+        : refs(read)(a, p, v, s);
     };
     const gate = (o: Ops) =>
       o
         .map((x) =>
-          typeof x.value === 'string' ? refusePick(pick(x.path, x.value), x.value) : undefined,
+          typeof x.value === 'string' ? refused(pick(x.path, x.value), x.value) : undefined,
         )
         .find(Boolean) ?? at.gate?.(o);
     return { ...at, pick: (p, v) => pick(p, v)?.keys, long, gate };
   };
 
+// the world's things not read yet, none is called wrong: the compiler says
+const refused = (pick: ReturnType<typeof pickable>, k: string) =>
+  pick?.keys.length || known.story ? refusePick(pick, k) : undefined;
 // a root file not read (yet, or at all) names no keys: its field stays free text, refusing nothing
-const rootKeys = (read: (file: string) => unknown) => {
+const rootKeys = (read: Read) => {
   const docs = ROOTS.map((r) => read(r.rel));
   return Object.fromEntries(Object.entries(rootNames(docs)).filter((_, i) => docs[i]));
 };
 
+type Read = (file: string) => unknown;
+/** Those of `got`'s keys the field at `p` takes. */
+const fits = (read: Read, at: At, p: Step[], got: { kind: string; keys: string[] }) => {
+  const { path, doc, file } = inside(at, p, read(at.file));
+  return fitting(path, got.kind, got.keys, known.story?.facts, doc, file);
+};
 /** A long field at `p` naming one of `got`'s keys, in their pick order and each by name (refs.ts). */
-const ref = (at: At, p: Step[], v: string, got: { kind: string; keys: string[] }) =>
+const ref = (
+  read: Read,
+  at: At,
+  p: Step[],
+  v: string,
+  got: {
+    kind: string;
+    keys: string[];
+    nodes?: typeof known.nodes;
+    name?: (k: string) => string;
+    only?: boolean;
+  }, // `only`: none can be made here
+) =>
   field(
     id(at, p),
     ownCaption(at.kind, p.slice(at.entry ?? 0), v) ?? caption(p, v),
     v,
-    { ...got, ...ordered(got.kind, got.keys, known.nodes, known.story, known.rooms, known.here()) },
+    {
+      kind: got.kind,
+      ...ordered(
+        got.kind,
+        fits(read, at, p, got),
+        got.nodes ?? known.nodes,
+        known.story,
+        known.rooms,
+        known.here(),
+      ),
+      ...(got.name && { name: got.name }),
+      add: got.only ? undefined : maker(at, p, got.kind, read(at.file)),
+    },
     (k, b) => set(at, p, k, b),
   );
+
+const made = new Map(
+  KINDS.filter((k) => makes(k) && !NAMED.includes(k.dir)).map((k) => [k.node, k]),
+);
+/** The New button of a field at `p` naming a `kind`, for a kind New makes. */
+const maker = (at: At, p: Step[], kind: string, doc: unknown) => {
+  const k = killing(p, kind) ? undefined : made.get(kind); // a new person fights nobody
+  return k && { one: k.one, go: () => void newFor(at, p, k, doc) };
+};
+
+/** The definition the field at `p` is in. */
+const its = (at: At, p: Step[], read: Read) => inside(at, p, read(at.file)).doc;
+/** A conversation's field naming its cast, read as the thing itself, or a riddle's answer, by its words. */
+function talked(read: Read, at: At, p: Step[], v: unknown, own: Step[]) {
+  if (at.kind !== 'dialogues') return undefined;
+  const cast = castKind(own);
+  if (cast) {
+    // read and picked as the thing itself; turns.ts keeps its place in the cast
+    const { roles } = (its(at, p, read) ?? {}) as { roles?: Record<string, Record<string, string>> }; // prettier-ignore
+    const now = roles?.[String(v)]?.[cast] ?? (v as string) ?? '';
+    return ref(read, at, p, now, { kind: cast, keys: choices(cast, reachable(known.nodes, known.story, at.file)) }); // prettier-ignore
+  }
+  if (own.join() !== 'riddle,choice_id') return undefined;
+  const { choices: all = {} } = its(at, p, read) as {
+    choices?: Record<string, { label?: unknown }>;
+  };
+  return ref(read, at, p, v as string, {
+    kind: 'answer',
+    keys: Object.keys(all),
+    name: (k) => wordsOf(all[k]?.label) || k,
+    only: true,
+  });
+}
 
 /** A source file's form's long field (`At.long`; `read` a root file's doc): a definition reference
  * (`DefinitionRef`) names a key of its field's kind (`pickKind`) the file may name; with none known
  * it stays typed. */
-export const refs =
-  (read: (file: string) => unknown) => (at: At, p: Step[], v: unknown, s: Shape) => {
-    // where an hour or a case of it sends them, written as the room's key alone
-    const own = p.slice(at.entry ?? 0);
-    const alone = own.length === 2 || typeof p.at(-1) === 'number';
-    const hour =
-      at.kind === 'npcs' && own[0] === 'daily_schedule' && alone && typeof v === 'string';
-    // a global ref's object keeps its own form
-    if (
-      !(hour || (s.as === 'claimed' && s.claim === 'DefinitionRef')) ||
-      (v !== undefined && typeof v !== 'string')
-    )
-      return undefined;
-    const kind = hour ? 'room' : pickKind(p);
-    const root = ROOTS.some((r) => r.field === `${kind}s`); // a resource or an attribute
-    const keys = root
-      ? rootKeys(read)[kind]
-      : choices(kind, reachable(known.nodes, known.story, at.file));
-    if (!keys) return undefined; // its root file unread: typed, refusing nothing
-    const all = kind === 'resource' ? [...new Set([...POOLS, ...keys])] : keys;
-    return all.length ? ref(at, p, v ?? '', { kind, keys: all }) : undefined;
-  };
+export const refs = (read: Read) => (at: At, p: Step[], v: unknown, s: Shape) => {
+  // where an hour or a case of it sends them, written as the room's key alone
+  const own = p.slice(at.entry ?? 0);
+  const alone = own.length === 2 || typeof p.at(-1) === 'number';
+  const hour = at.kind === 'npcs' && own[0] === 'daily_schedule' && alone && typeof v === 'string';
+  if (at.kind === 'rooms' && own.length === 4 && own[2] === 'actions')
+    return ref(read, at, p, (v as string) ?? '', { kind: 'action', ...offers(known.nodes) });
+  if (at.kind === 'statuses' && own.length === 2 && ['blocks', 'allows'].includes(String(own[0])))
+    return ref(read, at, p, (v as string) ?? '', { kind: 'command', keys: COMMANDS });
+  if (at.kind === 'reactions' && own.join() === 'zone') return zoneField(read, at, p, v as string);
+  const said = talked(read, at, p, v, own);
+  if (said) return said;
+  const doc = its(at, p, read) as Aimed;
+  if (own.join() === 'extends' && (v === undefined || typeof v === 'string'))
+    return ref(read, at, p, v ?? '', {
+      kind: nodeOf(at.kind!),
+      keys: patterns({ ...at, file: inside(at, p, doc).file }, doc),
+      only: at.kind === 'reactions' || ['spell', 'command'].includes(sort(doc) ?? ''), // New's is another sort
+    });
+  // a global ref's object keeps its own form; a status it gives may be its bare key
+  const bare = hour || (own.at(-2) === 'applies' && s.as === 'scalar');
+  if (
+    !(bare || (s.as === 'claimed' && s.claim === 'DefinitionRef')) ||
+    (v !== undefined && typeof v !== 'string')
+  )
+    return undefined;
+  const kind = hour ? 'room' : pickKind(p);
+  const root = ROOTS.some((r) => r.field === `${kind}s`); // a resource or an attribute
+  const keys = root
+    ? rootKeys(read)[kind]
+    : choices(kind, reachable(known.nodes, known.story, at.file));
+  if (!keys) return undefined; // its root file unread: typed, refusing nothing
+  return ref(read, at, p, v ?? '', pooled(read, at.kind, own, kind, keys));
+};
 
 /** `keys` matching `text` by key or `name`, case ignored: the equal, then those starting with it, then
  * those containing it, each in list order; the first SHORT, and how many more. */
@@ -149,7 +239,12 @@ type Press = { onPressIn?: () => void };
 // ponytail: a cancelled press or a Tab to a match goes unseen; the blur's relatedTarget would see it.
 let pressing: string | undefined;
 
-type Pick = { kind: string; keys: string[]; name?: (k: string) => string };
+type Pick = {
+  kind: string;
+  keys: string[];
+  name?: (k: string) => string;
+  add?: { one: string; go: () => void }; // New, where a thing of the kind can be made
+};
 /** The key `text` names in `pick` (no two names there differ by case alone: refs.ts), before any it is the key of; itself
  * where none has that name. */
 const keyed = ({ keys, name }: Pick, text: string) =>
@@ -164,7 +259,7 @@ export function field(
   send: (k: string, busy: string) => Promise<boolean> | undefined,
 ) {
   const text = drafts.get(key);
-  const no = text ? refusePick(pick, keyed(pick, text)) : undefined;
+  const no = text ? refused(pick, keyed(pick, text)) : undefined;
   const write = (k: string, busy = BUSY) => {
     pressing = undefined;
     drafts.delete(key);
@@ -212,6 +307,11 @@ function picks(
           { onPressIn: () => void (pressing = key) }, // native: no pointerdown
         ),
       )}
+      {pick.add &&
+        cloneElement(
+          act(WORDS.make(pick.add.one), pick.add.go, undefined, 'make') as ReactElement<Press>,
+          { onPressIn: () => void (pressing = key) },
+        )}
     </View>,
     more > 0 ? (
       <Text key={`more ${key}`} style={{ ...buildType.note, color: ink('dim') }}>
@@ -235,8 +335,8 @@ function input(
     const t = drafts.get(key);
     if (pressing === key || t === undefined) return;
     const k = keyed(pick, t);
-    if (t === '' || !keys.length || keys.includes(k))
-      write(k || value); // emptied: the key shows again
+    if (t === '' || keys.includes(k))
+      write(t === '' ? value : k); // emptied: the key shows again
     else (told.add(key), known.redraw());
   });
   return (

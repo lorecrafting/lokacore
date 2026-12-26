@@ -1,14 +1,18 @@
+// size: allow 320, a form's writes and what is typed, open and held on it share one state
 // The generic form's state and writes (form.tsx draws): the file at its read hash, the blocks open,
 // each typed draft, and each gesture's `/change` ops (mapedit.ts `change`).
 import type { ReactNode } from 'react';
 import type { Blocked } from '../../../../kernel/ts/play/allowed.ts';
 import { resolve, type Defs, type Shape } from '../../../../kernel/ts/play/generic.ts';
 import { caption, HEADED, RULE } from './order.ts';
+import { fitted, inside } from './fits.ts';
+import type { Kind } from '../../../../kernel/ts/play/kinds.ts';
 import { reveal } from './reveal.ts';
-import { known } from './known.ts';
+import { held, known } from './known.ts';
 import { unmarked } from './lengths.ts';
 import { latest } from './latest.ts';
 import { ed, run } from './roomedit.tsx';
+import type { Lack } from './lacks.ts';
 
 /** A typed field left while another gesture writes: its text is kept, and this said (loka-x1frg). */
 export const BUSY = 'Not written: another change was still saving. Try again.';
@@ -36,8 +40,8 @@ export type At = {
   mech?: Mechanics;
   claim?: (f: string) => Block | undefined;
   gate?: (ops: Ops) => string | undefined; // a write's refusal before it is sent (generic.tsx)
-  pair?: (ops: Ops) => Ops; // a write with the ops it brings along (generic.tsx: an action's check and failure)
-  turns?: (ops: Ops) => Write[]; // the writes a write needs first: a module its condition needs, turned on (generic.tsx)
+  pair?: (ops: Ops) => Ops; // a write with the ops its line brings along (sentencepick.tsx)
+  sends?: (ops: Ops) => Write[]; // what a write sends, a module it needs turned on first; none while it is held (generic.tsx)
   kind?: string; // the file's dir, which the Rules block offers branches by (rules.tsx)
   pick?: (path: Step[], value: unknown) => string[] | undefined; // a reference field's keys (world.tsx)
   long?: (at: At, path: Step[], value: unknown, s: Shape) => ReactNode; // a long-list field, drawn whole (world.tsx); undefined: typed
@@ -69,11 +73,21 @@ type Kept = {
   saved?: [string, number][];
   aim?: { key: string; due: boolean };
   lines?: [string, string][];
+  holding?: Held[];
 };
 const kept: Record<string, Kept> = JSON.parse(globalThis.sessionStorage?.getItem(FORM) ?? '{}');
 export const opened = new Set<string>(); // the folded blocks and Add… menus open, by file and path
 export const drafts = new Map<string, string>(); // each typed field, as typed
 export const lines = new Map<string, string>(); // each Book line's unsaved words (linedraft.ts)
+/** A thing begun and not yet whole (held.ts): where it stands in its file, its writes so far, those with what they bring
+ * along as the page draws them, what it lacks, and the document it stands in; `lost` once it has no place there. */
+export type Held = { file: string; at: Step[]; ops: Ops; drawn?: Ops; lacks: Lack[]; was?: unknown; lost?: true; gone?: true }; // prettier-ignore
+/** The place all that `h` writes is in: `h.at`, or what is made to hold that. */
+export const top = (h: Held) => (h.ops[0]?.path as Step[] | undefined) ?? h.at;
+export const holding: Held[] = [];
+/** `files` were deleted, or cannot be read: one there later may be another, which nothing held for them goes into. */
+export const gone = (files: string[]) =>
+  holding.forEach((h) => files.includes(h.file) && (h.gone = true));
 let focused: string | undefined; // the typed field with the cursor, by file and path
 const saved = new Map<string, number>(); // each field written lately, by file and path: until when
 /** `key`'s caption says Saved: written less than 2 s ago (audit F4.5). */
@@ -89,11 +103,13 @@ const putSheets = () =>
     drafts: [...drafts],
     focused,
     saved: [...saved].filter(([k]) => isSaved(k)),
+    holding,
     aim: aim.due ? { ...aim } : undefined, // a new shop's sheet scrolls to it once the reload draws it
   });
 function take(id: string) {
   const was = kept[id] ?? {};
   for (const m of [opened, drafts, saved]) m.clear(); // in place: the sheets hold them
+  holding.splice(0, holding.length, ...(was.holding ?? []));
   was.opened?.forEach((k) => opened.add(k));
   was.drafts?.forEach(([k, v]) => drafts.set(k, v));
   was.saved?.forEach(([k, v]) => (saved.set(k, v), fade(k))); // a write's reload: the rest of its 2 s
@@ -125,12 +141,13 @@ globalThis.addEventListener?.('pagehide', () => {
 const fade = (key: string) => setTimeout(() => known.redraw(), (saved.get(key) ?? 0) - Date.now());
 /** Whether field `key` was written since the page loaded. */
 export const written = (key: string) => saved.has(key);
-/** A field's write went through: its caption says Saved for 2 s (audit F4.5), across the reload. */
-export const wrote = (key: string) => (
-  saved.set(key, Date.now() + 2000),
-  fade(key),
-  known.redraw()
-);
+/** A field's write went through: its caption says Saved for 2 s (audit F4.5), across the reload; not one held back. */
+export const wrote = (key: string) => {
+  const all = (at: Step[], file: string) => `${file}:${JSON.stringify(at).slice(0, -1)},`;
+  const isIn = (h: Held) => `${key.slice(0, -1)},`.startsWith(all(top(h), h.file));
+  if (!holding.some((h) => !h.lost && isIn(h))) (saved.set(key, Date.now() + 2000), fade(key));
+  known.redraw();
+};
 /** A typed field's focus: the field that had it when the page hid takes it again on the reload. */
 export const focusing = (key: string, onBlur: () => void) => ({
   autoFocus: focused === key,
@@ -146,6 +163,20 @@ export function rekey(from: string, to: string) {
   const t = drafts.get(from);
   if (t !== undefined) (drafts.delete(from), drafts.set(to, t));
   if (focused === from) focused = to;
+}
+/** What is typed and open in the rows of `file` that moved goes with each, from its first place to its second, all at
+ * once (held.ts `settle`). */
+export function follow(file: string, moved: [Step[], Step[]][]) {
+  const key = (p: Step[]) => `${file}:${JSON.stringify(p).slice(0, -1)}`;
+  const to = (k: string): string => {
+    if (k.startsWith('tray ')) return `tray ${to(k.slice(5))}`; // its pencil (tray.ts)
+    const [a, b] = moved.map((m) => m.map(key)).find(([a]) => k.startsWith(a!) && /[,\]]/.test(k[a!.length] ?? '')) ?? []; // prettier-ignore
+    return a === undefined ? k : b + k.slice(a.length);
+  };
+  const [typed, open] = [[...drafts], [...opened]];
+  (drafts.clear(), typed.forEach(([k, v]) => drafts.set(to(k), v)));
+  (opened.clear(), open.forEach((k) => opened.add(to(k))));
+  focused &&= to(focused);
 }
 const drawn = new Map<string, string>();
 /** The words typed field `key`'s box was made for: `shown`, but not while it has the cursor (a new box would lose it). */
@@ -214,12 +245,45 @@ export const send = (at: At, o: Ops, then = () => {}, busy = '') => {
 };
 /** What `send` writes, within a gesture already running: the gate's refusal, else nothing. */
 export const sent = async (at: At, o: Ops): Promise<string | undefined> => {
-  const w = own(at, o);
-  const no = at.gate?.(w);
-  if (no === undefined)
-    await ed.change(...(at.turns?.(w) ?? []), [at.file, latest(at.file, at.was), w]);
-  return no;
+  const all = own(at, o);
+  const no = at.gate?.(all);
+  if (no !== undefined) return no;
+  await deliver(at, all, (w) => ed.change(...w));
+  return undefined;
 };
+/** Sends by `go` the writes of `all`, with what was held; held too while it lacks something (held.ts). */
+async function deliver(at: At, all: Ops, go: (w: Write[]) => Promise<unknown>) {
+  const held = [...holding];
+  const back = (e: unknown) => (holding.splice(0, holding.length, ...held), Promise.reject(e)); // refused: held still
+  const writes = at.sends ? at.sends(all) : ([[at.file, at.was, all]] as Write[]);
+  if (!writes.length) known.redraw();
+  const now = writes.map(([f, was, o]): Write => [
+    f,
+    f === at.file && was ? latest(f, at.was) : was, // `at.was`: a caller may have read it again (cutpages.tsx)
+    o,
+  ]);
+  await go(now).catch(back);
+}
+/** New `kind` for the field at `path` of `doc`: the thing, shaped as the field takes it (fits.ts), then the field naming it. */
+export const makes = (at: At, path: Step[], kind: Kind, doc?: unknown) =>
+  run(
+    async () => {
+      const nodes = known.nodes;
+      const keys = held()
+        .filter((t) => t.dir === kind.dir)
+        .map((t) => t.key);
+      await ed.naming(kind.dir, nodes, keys, async (key, file, change) => {
+        const its = inside(at, path, doc);
+        const inFile = file.endsWith(`/${key}.json`) ? [] : [kind.dir, key];
+        const shape = Object.entries(fitted(its.path, kind.node, its.doc, its.file));
+        const set = shape.map(([f, value]) => ({ path: [...inFile, f], value }));
+        await change([[file, null, set]]);
+        await deliver(at, own(at, ops(path, key)), change);
+      });
+    },
+    '',
+    fieldName(at, path),
+  );
 /** A write at `path`; at the root (a picked branch, a whole list) one op per top-level field. */
 export const ops = (path: Step[], value: unknown) =>
   path.length

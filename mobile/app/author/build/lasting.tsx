@@ -15,9 +15,11 @@ import {
   still,
   wrote,
   type At,
+  type Obj,
   type Step,
 } from './formwrite.ts';
 import { known } from './known.ts';
+import { notTaken } from './numbers.ts';
 import { isMoment, seconds, spelled, type Units } from './lengths.ts';
 import { about } from './madepage.tsx';
 import { calendar, dayOf, hourOf } from './play.tsx';
@@ -37,7 +39,8 @@ const units = (): Units => [
 ];
 /** The box of the length `value` at `path`; undefined for any other field. Written when it is left; what is no length stays in it,
  * and it says how. */
-export function lengthAt(at: At, path: Step[], s: Shape, value: unknown) {
+// size: allow 48, one field: its draft, what it says of it, its write and its box read one another
+export function lengthAt(at: At, path: Step[], node: Obj | undefined, s: Shape, value: unknown) {
   const { name, lasts } = headed(at, path, s, value);
   if (!lasts || s.as !== 'scalar' || s.type === 'string') return undefined;
   const key = id(at, path);
@@ -45,17 +48,22 @@ export function lengthAt(at: At, path: Step[], s: Shape, value: unknown) {
   const shown = typeof value === 'number' ? spelled(value, units()) : '';
   const draft = drafts.get(key);
   const none = (t?: string) => t === undefined || (value === undefined && !t.trim()); // an optional one may be left empty
+  const why = (t?: string) => {
+    if (none(t)) return undefined;
+    const n = seconds(t!, units());
+    return Number.isNaN(n) ? WORDS.how : notTaken(node, at.defs, n, (x) => spelled(x, units()));
+  };
   const write = (): unknown => {
     const t = drafts.get(key);
     const n = none(t) ? value : seconds(t!, units());
-    if (Number.isNaN(n)) return known.redraw();
+    if (why(t)) return known.redraw();
     drafts.delete(key);
     if (n === value) return t === undefined || known.redraw(); // what it said of the last try goes
     void set(at, path, n, BUSY)?.then((ok) => (ok ? wrote(key) : keep(key, t!)));
   };
   const by = rate();
   const real = by && by !== 1 && typeof value === 'number' && value > 0 && !isMoment(name);
-  const bad = !none(draft) && Number.isNaN(seconds(draft!, units()));
+  const bad = why(draft);
   return [
     <TextInput
       key={`${key} ${still(box, shown)}`}
@@ -72,7 +80,7 @@ export function lengthAt(at: At, path: Step[], s: Shape, value: unknown) {
         aria-live="polite"
         style={{ ...buildType.note, color: ink(bad ? 'danger' : 'dim') }}
       >
-        {bad ? WORDS.how : WORDS.real(about(Math.max(1, Math.round((value as number) / by!))))}
+        {bad ?? WORDS.real(about(Math.max(1, Math.round((value as number) / by!))))}
       </Text>
     ),
   ];

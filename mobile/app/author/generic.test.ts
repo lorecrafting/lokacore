@@ -10,7 +10,7 @@ const { story } = await import('./build/room.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
 const { LABEL, WORDS } = await import('./build/form.tsx');
-const { BUSY, opened: shut, send } = await import('./build/formwrite.ts');
+const { BUSY, holding, opened: shut, send } = await import('./build/formwrite.ts');
 const HOURS = (await import('./build/schedule.tsx')).WORDS;
 const COMBAT = (await import('./build/combat.tsx')).WORDS;
 const { refused, run } = await import('./build/roomedit.tsx');
@@ -19,11 +19,10 @@ const { partOf, show } = await import('./build/settings.tsx');
 const root = new URL('../../../', import.meta.url);
 const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'));
 const defs = read('schemas/source/defs.schema.json').$defs;
-// kernel/ts/play/guard.ts ROOTS: one file each (mobile/app reaches the kernel only through local-story)
-const ROOTS = ['cartridge', 'facts', 'text', 'resources', 'attributes', 'layout'];
+const ROOTS = ['cartridge', 'facts', 'text', 'resources', 'attributes', 'layout']; // kernel/ts/play/guard.ts ROOTS: one file each
 const settle = () => new Promise((r) => setTimeout(r));
-
-const files = new Map<string, unknown>();
+const MOVES = { resources: { mv: { regen: { by_position: { standing: 1 } } } } }; // what a drink restores
+const files = new Map<string, unknown>([['resources.json', MOVES]]);
 const every = Object.fromEntries(
   (read('protocol/capability_registry.json') as { key: string; version: number }[]).map((c) => [
     c.key,
@@ -43,10 +42,16 @@ const asked: string[] = []; // each GET /fights
 let fights: object = { why: 'none yet' }; // what it answers
 let held: (() => void)[] | undefined; // when set, each /fights waits here to answer
 const posts: { file: string; ops: { path: unknown[]; value?: unknown; delete?: true }[] }[] = [];
+// what a picker can name
+const HERE = ['npc/a', 'npc/b'];
+const K = 'room item quest area population structure transport fact action barrier service status';
+for (const k of K.split(' ')) HERE.push(`${k}/7`, `${k}/8`);
+const NODES = HERE.map((at) => ({ ref: `w@1:${at}`, kind: at.slice(0, -2), key: at.slice(-1) }));
+const AREAS = ['7', '8'].map((k) => ({ key: k, area: k, exits: {} })); // a room in each
 /** The builder api: each file's source and its kind's `/schema/<dir>` as write.ts answers it. */
 async function api(path: string, sent?: any): Promise<[number, any]> {
   if (sent)
-    return sent.was === hash && !stale.has(sent.file)
+    return sent.was === (files.has(sent.file) ? hash : null) && !stale.has(sent.file)
       ? (posts.push(sent), [200, { id: 1 }])
       : [409, { bytes: '{}', sha256: hash }]; // write.ts's stale answer: the file changed since read
   if (path.startsWith('/fights')) {
@@ -55,7 +60,8 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
     return [200, { hash, fights }];
   }
   if (path.startsWith('/users?file=')) return [200, [{ by: 'w@1:npc/n', kind: 'npc' }]];
-  if (path === '/story') return [200, { map: [], graph: { nodes: [], edges: [] }, files: {} }];
+  const graph = { nodes: NODES, edges: [] };
+  if (path === '/story') return [200, { map: AREAS, graph, files: {} }];
   if (path === '/templates') return [200, []];
   const dir = /^\/schema\/(\w+)$/.exec(path)?.[1];
   if (dir === 'outline') return [404, null]; // write.ts serves no /schema/outline (guard.ts DIRS)
@@ -123,23 +129,18 @@ const FIRST: Record<string, object | object[]> = {
   liquids: { resource: 'hp' },
   skills: { prerequisite: 'x', growth: [1] },
   npcs: { hp: 10, room: 'r' }, // attack; Add hour sends the NPC to its room
-  items: [
-    { slot: 'wield' },
-    { slot: 'wield', affects: {} },
-    { slot: 'off_hand' },
-    { container: true },
-  ], // weapon; intended_level, block_chance, capacity (allowed.ts NEEDS)
+  // prettier-ignore
+  items: [{ slot: 'wield' }, { slot: 'wield', affects: {} }, { slot: 'off_hand' }, { container: true }], // weapon; intended_level, block_chance, capacity (allowed.ts NEEDS)
   populations: [{ day_target: 1 }, { member_role: 'prey' }], // floor; sight
   scenes: { control: 'modal' }, // a picked shape: its fields' Add… offers abstract
-  quests: [
-    { objective: { evidence: 'expedition' } },
-    { objective: { evidence: 'patrol' } },
-    { exchange: {} },
-  ],
+  // prettier-ignore
+  quests: [{ objective: { evidence: 'expedition' } }, { objective: { evidence: 'patrol' } }, { exchange: {} }],
 };
 const button = (s: { shown: () => any[] }, w: string) =>
   s.shown().find((x) => x.props?.accessibilityRole === 'button' && words(x) === w);
-const sent = () => posts.splice(0).flatMap((p) => p.ops);
+/** What the gestures since the last call wrote, with what Build holds until its thing is whole (held.ts). */
+const sent = () => [...posts.splice(0), ...holding.splice(0)].flatMap((p) => p.ops);
+const TURNED = /^requires$|^roles$|[.]/; // the module a write turns on, a speaker's place in the cast, a root file's words
 /** The nodes inside the block at `path`. */
 const within = (s: { file: string; shown: () => any[] }, path: unknown[]) =>
   nodes(s.shown().find((x) => x.key === `${s.file}:${JSON.stringify(path)}`)?.props.children);
@@ -224,7 +225,8 @@ async function edit(s: { file: string; shown: () => any[] }, path: unknown[], th
       hit((x) => String(x.key).startsWith('branch ') && !x.props.accessibilityState?.selected),
     ));
   const typed = inside().find((x) => x.props?.onBlur);
-  const t = typed?.props.defaultValue === '7' ? '8' : path[0] === 'room_line' ? '[7]' : '7'; // a change (same words write nothing); a room line links itself (generic.tsx gate)
+  const now = typed?.props.value ?? typed?.props.defaultValue;
+  const t = now === '7' ? '8' : path[0] === 'room_line' ? '[7]' : '7'; // a change (same words write nothing); a room line links itself (generic.tsx gate)
   if (await press(hit((x) => x.props.accessibilityState?.selected === false))) return; // a pick before typed words (a world file's currency)
   if (typed) return (typed.props.onChangeText(t), typed.props.onBlur(), await settle());
   const named = inside().find((x) => x.props?.accessibilityLabel === 'Key');
@@ -242,9 +244,9 @@ async function edit(s: { file: string; shown: () => any[] }, path: unknown[], th
   if (empty) (empty.props.onChangeText('a'), empty.props.onBlur(), await settle()); // a riddle's answer: letters only
 }
 
-/** The root field's value after write `o`, which may be inside it. */
-const whole = (o: { path: unknown[]; value?: unknown }) =>
-  o.path.slice(1).reduceRight((v, k) => (typeof k === 'number' ? [v] : { [String(k)]: v }), o.value); // prettier-ignore
+/** The root field's value after write `o`, which may be inside it: what a change of `p` starts from. */
+const from = (p: string, o?: { path: unknown[]; value?: unknown }) =>
+  /^(liquids.resource|services.currency)$/.test(p) ? 'hp' : o ? o.path.slice(1).reduceRight((v, k) => (typeof k === 'number' ? [v] : { [String(k)]: v }), o.value) : '7'; // prettier-ignore
 
 const rows = Object.entries(read('kernel/ts/play/registry.json') as Record<string, any>).flatMap(
   ([p, r]) =>
@@ -278,22 +280,19 @@ for (const [p, op] of rows) {
     let ops: any[] = [];
     if (!f) return assert.deepEqual(await catalog(kind, op), [kind === 'text' ? 'k' : '?']); // a root map: its typed key
     for (const v of ROOTS.includes(kind) ? [{}] : [...VARIANTS, ...[FIRST[kind] ?? {}].flat()]) {
-      ops = await gesture(kind, f, 'create', { ...v });
-      if (op !== 'create')
-        ops = await gesture(kind, f, op, { ...v, [f]: ops[0] ? whole(ops[0]) : '7' });
+      const mine = (o: any) => f === o.path[0] || !TURNED.test(String(o.path[0]));
+      const its = async (g: string, d: object) => (await gesture(kind, f, g, d)).filter(mine);
+      ops = await its('create', { ...v });
+      if (op !== 'create') ops = await its(op, { ...v, [f]: from(p, ops[0]) });
       if (ops.length) break;
     }
-    assert.deepEqual(
-      ops.map((o) => o.path[0]),
-      [f],
-    );
+    assert.deepEqual([...new Set(ops.map((o) => o.path[0]))], [f]);
     if (op === 'delete') assert.equal(ops[0].delete, true);
     if (kind === 'cartridge') (files.set('cartridge.json', CART), load(), await settle()); // the later rows' capabilities
   });
 }
 
-// Breaks: a modal scene's Add offering no treatment, or adding it with a value other than its one enum
-// (registry treatment:reverie, book scene.tsx).
+// Breaks: a modal scene's Add offering no treatment, or adding it with a value other than its one enum.
 test('treatment:reverie: Add on a modal scene writes treatment reverie', async () => {
   const ops = await gesture('scenes', 'treatment', 'create', { control: 'modal' });
   assert.deepEqual(
@@ -348,7 +347,7 @@ test('each gesture writes the exact value at the exact path', async () => {
   assert.deepEqual(await typeIn(s, ['tick_every'], '6'), [{ path: ['tick_every'], value: 6 }]);
   turn(s, 'is', '', 'name');
   assert.deepEqual(await typeIn(s, ['name'], 'y'), [{ path: ['name'], value: { prose: 'y' } }]);
-  // a reference names a pool or a resource of resources.json (read as {} by the every-kind rows)
+  // a reference names a pool or a resource of resources.json
   assert.deepEqual(await typeIn(s, ['resource'], 'mp'), []);
   assert.deepEqual(await typeIn(s, ['resource'], 'ma'), [{ path: ['resource'], value: 'ma' }]);
   files.set('resources.json', { resources: { gold: {} } });
@@ -508,7 +507,7 @@ async function narrow(kind: string, doc: object) {
 test('a greyed mechanic turns its capability on in cartridge.json, then adds the field', async (t) => {
   const s = await narrow('actions', {});
   const row = s.shown().find((x) => String(x.key).startsWith('mechanic policy '));
-  assert.ok(words(row).includes(WORDS.needs(['policy'])));
+  assert.ok(words(row).includes('needs conditions in this game. Turn on'));
   const g = s.shown().flatMap((x) => (/^mechanic /.test(x.key) ? [/needs/.test(words(x))] : []));
   assert.deepEqual([g.includes(false), g], [true, [...g].sort()]); // live rows, then greyed
   await s.press('mechanic policy ');
@@ -522,7 +521,7 @@ test('a greyed mechanic turns its capability on in cartridge.json, then adds the
   const l = await narrow('items', {}); // capacity needs container first: no write turns it on
   const a = l.shown().find((x) => x.props?.accessibilityRole && /^mechanic capacity /.test(x.key));
   assert.deepEqual([a.props.disabled, a.props.accessibilityState.disabled], [true, true]);
-  assert.equal(words(a).includes(WORDS.first), true);
+  assert.ok(words(a).includes('needs Holds items'));
   // slot has no least value: revealed empty once equipment is on, and kept where web's reload
   // after the cartridge.json write (App.tsx) finds it: the page's sessionStorage
   const kept = new Map<string, string>();
@@ -655,13 +654,12 @@ test('Schedule: an hour moves within the day, a refusal writes nothing, Add hour
   assert.deepEqual(sent(), []);
   assert.ok(s.shown().some((x) => words(x) === 'an hour is below 20'));
   await move('3', '5');
-  assert.deepEqual(sent(), [{ path: ['daily_schedule'], value: { 0: 'inn', 5: 'yard' } }]);
+  const five = { path: ['daily_schedule', '5'], value: 'yard' };
+  assert.deepEqual(sent(), [{ path: ['daily_schedule', '3'], delete: true }, five]);
   assert.ok(button(s, HOURS.add)?.props.onPress);
   button(s, HOURS.add).props.onPress();
   await settle();
-  assert.deepEqual(sent(), [
-    { path: ['daily_schedule'], value: { 0: 'inn', 1: 'inn', 3: 'yard' } },
-  ]);
+  assert.deepEqual(sent(), [{ path: ['daily_schedule', '1'], value: 'inn' }]);
   const lost = await opened('npcs', { daily_schedule: {} });
   (await lost.press(`fold ${lost.file}:${JSON.stringify(['daily_schedule'])}`), await settle());
   assert.ok(lost.shown().some((x) => words(x) === HOURS.add && !x.props?.onPress));
@@ -687,11 +685,12 @@ test('Schedule: an hour left while another gesture writes says so; leaving it ag
   (release(), await settle());
   assert.equal(hour().props.defaultValue, '5', 'drawn again, the kept hour was hidden');
   (hour().props.onBlur(), await settle());
-  assert.deepEqual(sent(), [{ path: ['daily_schedule'], value: { 0: 'inn', 5: 'yard' } }]);
+  const five = { path: ['daily_schedule', '5'], value: 'yard' };
+  assert.deepEqual(sent(), [{ path: ['daily_schedule', '3'], delete: true }, five]);
 });
 
-// Breaks: check written without its failure outcome (or after it, as a second /change), or a removed
-// check leaving failure behind (paired() not applied to the write).
+// Breaks: a check with no key (held, asking for one no page shows), or without its failure (or a second /change), or a
+// removed one leaving failure behind (paired() not applied to the write).
 test("adding an action's check writes its failure in the same /change; removing it drops both", async () => {
   const doc = { outcomes: { success: {} } };
   const s = await opened('actions', doc);
@@ -705,6 +704,7 @@ test("adding an action's check writes its failure in the same /change; removing 
     ops.map((o) => o.path),
     [['check'], ['outcomes']],
   );
+  assert.equal((ops[0].value as any).key, s.file.slice('actions/'.length, -'.json'.length)); // no page asks it
   assert.deepEqual(Object.keys(ops[1].value as any).sort(), ['failure', 'success']);
   const t = await opened('actions', { check: ops[0].value, outcomes: ops[1].value });
   turn(t, 'is', '', 'check');

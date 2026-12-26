@@ -23,6 +23,7 @@ const PLAIN = [
 const UNPATROLLED = ['escort', 'sequence', 'payment', 'lesson_payment', 'receive', 'hand_over'];
 
 /** Why choice `k` (`c`) of dialogue `doc` would not compile. */
+// size: allow 50, a flat list: one check per compiler rule
 function* refusedChoice(doc: Obj, k: string, c: Obj) {
   // dialogues.ex:367
   if (has(c, 'accept') && has(doc, 'quest'))
@@ -55,6 +56,16 @@ function* refusedChoice(doc: Obj, k: string, c: Obj) {
     yield `${k}: only a patrol start accepts`;
   const off = has(c, 'patrol') && UNPATROLLED.find((f) => has(c, f));
   if (off) yield `${k}: patrol and ${off} do not go together`;
+  // hub.ex `sitting`: it hides until the next talk, so the talk must come back to it
+  const ends =
+    ['then', 'once', 'check', 'patrol'].some((f) => has(c, f)) ||
+    ['quest', 'riddle'].some((f) => has(doc, f)) ||
+    Object.keys(choicesOf(doc)).length === 1;
+  if (has(c, 'sitting') && ends)
+    yield `${k}: only an answer the talk comes back to hides until the next talk`;
+  // dialogues.ex `point_refusal`: a story point ends the talk
+  const on = has(c, 'then_failed') || (has(c, 'then') && c.then !== 'end') || has(c, 'sitting');
+  if (has(c, 'story_point') && on) yield `${k}: a story point ends the talk: it leads nowhere`;
   // skills.ex:275
   if (has(c, 'lesson_payment') && has(c, 'payment'))
     yield `${k}: lesson_payment and payment do not go together`;

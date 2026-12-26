@@ -19,26 +19,79 @@ import {
   type Write,
 } from './formwrite.ts';
 import { ownCaption } from './captions.ts';
+import { waitGoes } from './given.ts';
 import { unmarked } from './lengths.ts';
 import { reveal } from './reveal.ts';
 import { ed, run } from './roomedit.tsx';
 import { act, greyed } from './sheet.tsx';
 
 type Props = Extract<Shape, { as: 'object' }>;
-const why = (b: Mechanics['blocked'][number]) =>
-  b.caps.length ? WORDS.needs(b.caps) + (b.on ? WORDS.turnOn : '') : WORDS.first; // F10.2: the row turns it on
-/** Turn a greyed mechanic on: cartridge.json and then the field, one gesture (a refusal undoes both). */
+/** What a field needs that is not another field of the thing. */
+const MOVES = 'needs movement points that come back by themselves';
+const WANTS: Record<string, string> = {
+  'npcs.attack': 'needs hit points, and fights in this game',
+  'npcs.drops': 'needs fights in this game, and hit points that do not come back',
+  'npcs.locks': 'needs Stealing in World settings',
+  'npcs.mount': 'needs Riding in World settings',
+  'items.affects': 'needs Worn on',
+  'items.barrier': 'needs Holds items',
+  'items.block_chance': 'needs Worn on set to off_hand, and fights that can block',
+  'items.capacity': 'needs Holds items',
+  'items.equip': 'needs Worn on',
+  'items.identified': 'needs Bonuses while worn',
+  'items.intended_level': 'needs Bonuses while worn',
+  'items.weapon': 'needs Worn on set to wield',
+  'actions.duration': 'not while time passes by itself, nor on an action that gives a status',
+  'liquids.resource': MOVES,
+  'liquids.amount': MOVES,
+};
+/** What a world has once a module is on, in the words of the pages: a greyed row never says the module's key. */
+const HAS: Record<string, string> = {
+  attribute: 'attributes',
+  bleed: 'bleeding',
+  check: 'chance checks',
+  combat: 'fights',
+  commerce: 'shops',
+  construction: 'building sites',
+  containment: 'things that hold things',
+  death: 'death',
+  description_variant: 'descriptions that change',
+  dialogue: 'conversations',
+  emote: 'ambient lines',
+  equipment: 'things to wear',
+  expedition: 'expeditions',
+  fact: 'facts',
+  food: 'food',
+  inspectable_detail: 'details to look at',
+  light: 'light and dark',
+  liquid: 'drinks',
+  movement: 'movement',
+  patrol: 'patrols',
+  policy: 'conditions',
+  population: 'spawns',
+  quest: 'quests',
+  readable: 'things to read',
+  resource: 'pools',
+  schedule: 'schedules',
+  sense_cue: 'sounds and smells',
+  skill: 'skills',
+  speech: 'words said aloud',
+  tag: 'tags',
+  topic: 'topics',
+};
+export const needs = (caps: string[]) =>
+  `needs ${caps.map((c) => HAS[c]).join(' and ')} in this game`;
+const why = (kind: string | undefined, b: Mechanics['blocked'][number]) =>
+  b.on
+    ? needs(b.caps) + WORDS.turnOn // F10.2: the row turns it on
+    : (WANTS[`${kind}.${b.field}`] ?? (b.caps.length ? needs(b.caps) : WORDS.first));
+/** Turn a greyed mechanic on: a field that starts with a value brings its module (turns.ts); one with none is
+ * revealed empty once the module is on, before the write, as web reloads on it. */
 const turn = (at: At, start: (k: string) => unknown, k: string, on: Write) => () => {
-  const value = start(k); // none: the field is revealed empty once the capability is on
-  const field: Write[] = value === undefined ? [] : [[at.file, at.was, own(at, ops([k], value))]];
-  const empty = value === undefined && id(at, [k]); // revealed before the write: web reloads on it
-  void run(async () => {
-    const why = field.length ? at.gate?.(field[0]![2]) : undefined;
-    const caps = on[2].map((o) => String(o.path.at(-1))); // the capabilities this turns on
-    if (why && why !== WORDS.needs(caps)) return why; // refused for more: neither is written
-    if (empty) reveal(empty, true);
-    return ed.change(on, ...field).catch((e) => (empty && reveal(empty, false), Promise.reject(e)));
-  });
+  if (start(k) !== undefined) return void set(at, [k], start(k));
+  const empty = id(at, [k]);
+  reveal(empty, true);
+  void run(() => ed.change(on).catch((e) => (reveal(empty, false), Promise.reject(e))));
 };
 
 type Named = Props & { label?: string; first?: () => void }; // one field's Add has words of its own (`addOne`), and what goes before its write
@@ -71,7 +124,7 @@ function rows(at: At, path: Step[], s: Named, shown: (k: string) => boolean, men
   const turned = (b: Mechanics['blocked'][number], k = b.field) =>
     greyed(
       name(k),
-      why(b),
+      why(at.kind, b),
       `mechanic ${k} ${menu}`,
       b.on && shut(() => (s.first?.(), turn(at, start, k, b.on!)())),
       said(k),
@@ -89,6 +142,14 @@ function rows(at: At, path: Step[], s: Named, shown: (k: string) => boolean, men
   ] as const;
 }
 
+/** Beside what cannot be before the game has fights; its press is `begin`. */
+export const needsFights = () =>
+  ['needs fights in this game.', waitGoes(), 'Turn on'].filter(Boolean).join(' ');
+/** Sets up the game's fights, or only its death, whole (`loka.new`): their settings, their words, two corpses and the
+ * pools they need; what the world has of them is kept. */
+export const begin = (kind: 'fights' | 'death') =>
+  void run(() => ed.call('new', { kind, name: 'body' }));
+
 /** The Add of root field `k` alone, or of `path`'s, called `label`: nothing where the file has it or cannot take it, or not
  * until it has another field first. */
 export function addOne(
@@ -99,7 +160,7 @@ export function addOne(
   first?: () => void,
   path: Step[] = [],
 ) {
-  if (at.mech?.blocked.some((b) => b.field === k && !b.on)) return [];
+  if (at.mech?.blocked.some((b) => b.field === k && !b.on && k !== 'duration')) return []; // that one says why (WANTS)
   const only = { ...s, props: { [k]: s.props[k]! }, label, first };
   return rows(at, path, only, () => false, id(at, ['+', ...path, k])).flat();
 }

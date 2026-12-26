@@ -1,4 +1,4 @@
-// size: allow 326, one gesture runs at a time, so what tells of it shares its state
+// size: allow 329, one gesture runs at a time, so what tells of it shares its state
 // A room page's edits (design §7, slice 2.1): an exit's One-way and Delete, `＋` a new room on a
 // free side (born `~`), Move to area and Delete room, by the gestures in kernel/ts/play/mapedit.ts.
 import { Text, View } from 'react-native';
@@ -16,12 +16,13 @@ import { space } from '../../book/tokens.ts';
 import { ink, inRow } from './build.ts';
 import { journaled } from './undos.ts';
 import type { Hooks } from './field.tsx';
-import { nameFirst } from './formwrite.ts';
+import { gone, nameFirst } from './formwrite.ts';
 import { hold, question } from './hold.ts';
 import { referredBy } from './find.tsx';
 import { strip } from './source.ts';
 import { kindOf, oneName, refOf, stem } from './refs.ts';
 import { anew, moved } from './latest.ts';
+import { wrote } from './newborn.ts';
 import { shutOne } from './one.ts';
 import { DOWN, known } from './known.ts';
 import { act, Foot, greyed, pressing, main, rare } from './sheet.tsx';
@@ -44,7 +45,7 @@ const kinded = (file: string) => {
     : known.titled(file);
 };
 export type Node = { kind: string; ref: string };
-export type Template = { dir: 'npcs' | 'items'; key: string }; // /templates' abstract NPC or item
+export type Template = { dir: string; key: string }; // one of /templates' abstract definitions
 
 let api: Hooks['api'] | undefined;
 let after = () => {}; // reads the map again and redraws (room.tsx `story`)
@@ -77,6 +78,7 @@ export const io: Io = {
     const ok = status >= 200 && status < 300;
     compiling ||= ok; // every route posted here writes; set per write, so an earlier write's answer cannot clear it
     if (ok && field && route === 'change') moved(sent, told);
+    if (ok) wrote(route, sent, told, io.source);
     if (ok) written(); // Recent's undo too: the strip's chip names only the newest write
     return { ok, told };
   },
@@ -235,7 +237,7 @@ export const grows = (r: MapRoom, nodes: Node[], rooms: MapRoom[], open: (id: st
 /** Adds to room `r` a new `dir` (or a child of template `up`), its words `~`, its sheet kept open. */
 export const addTo = (
   r: MapRoom,
-  dir: Template['dir'],
+  dir: 'npcs' | 'items',
   nodes: Node[],
   held: Template[],
   open: (id: string) => void,
@@ -284,6 +286,7 @@ export const dropIn = (key: string, file: string | undefined, shut: string) =>
       ask((also = files)).then((y) => (yes = y)),
     );
     if (why !== '' || !yes) return why; // refused, or declined: nothing written
+    gone([file, ...also]);
     // it is gone, and every file it took: their sheets go too (kind and definition), wherever they sit
     const sheetsOf = (f: string, k = stem(f)) => [
       `${nodeOf(f.split('/').at(-2) ?? '')}:${k}`,

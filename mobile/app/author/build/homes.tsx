@@ -220,12 +220,12 @@ export const addRule = (area: string | null, on: object, zone?: string) =>
 export const newRule = (area: string | null, on: object, rest: object) =>
   make('reactions', area, (name) => ed.rule(name, area, on, undefined, rest));
 
-/** Adds a rule about person or item `key`, to be changed there. */
-export const ruleFor = (kind: 'npc' | 'item', key: string, area: string | null) =>
+/** Adds a rule about person or item `key`, to be changed there: of a person, their coming into `room`, their own. */
+export const ruleFor = (kind: 'npc' | 'item', key: string, area: string | null, room?: string) =>
   addRule(
     area,
     kind === 'npc'
-      ? { event: 'entity_entered_room', npc: key }
+      ? { event: 'entity_entered_room', npc: key, room: room ?? known.rooms[0]?.key }
       : { event: 'item_acquired', item: key },
   );
 /** Under a definition's fields: a silent rule's question (kernel/ts/play/rules.ts `mute`), and the rules that live with it. */

@@ -6,20 +6,22 @@ import { View } from 'react-native';
 import type { Shape } from '../../../../kernel/ts/play/generic.ts';
 import { shapeOf } from '../../../../kernel/ts/play/generic.ts';
 import { space } from '../../book/tokens.ts';
+import { foes } from './fits.ts';
 import { field } from './form.tsx'; // a cycle: read at render time only
 import { aim, id, opened, toggle, unaim, type At, type Obj, type Ops } from './formwrite.ts';
 import { load } from './generic.tsx'; // a cycle: read at render time only
+import { timed, waitGoes } from './given.ts';
 import { heading } from './homes.tsx';
 import { addsKey, restKey } from './itempage.tsx';
 import { known } from './known.ts';
 import { aimed, naming as calling, pathsOf, saying, valued, type Made } from './madepage.tsx';
-import { addOne } from './mechanic.tsx';
+import { addOne, begin, needsFights } from './mechanic.tsx';
 import { foot } from './quiet.tsx';
 import { reveals } from './reveal.ts';
 import { row } from './roomedit.tsx';
 import { SETTINGS } from './settingscaptions.ts';
 import { SECTIONS } from './settingssaid.ts';
-import { tabbed } from './sheet.tsx';
+import { act, greyed, tabbed } from './sheet.tsx';
 import { naming } from './world.tsx';
 import { worldRows } from './worldtab.tsx';
 
@@ -51,12 +53,11 @@ export const partOf = (path: string[]) =>
   )?.[0] ?? NAMES[0]!;
 
 type Fields = Extract<Shape, { as: 'object' }>;
-/** The writes `o` in `world`, which starts with the first field given it and goes with its last. */
+/** The writes `o` in `world`, which goes with its last field. */
 const worldly = (world: Obj | undefined) => (o: Ops) => {
   const [x] = o;
   if (!x || x.path.length !== 2) return o;
   const k = String(x.path[1]);
-  if (!world && !x.delete) return [{ path: ['world'], value: { [k]: x.value } }];
   const last = !!world && Object.keys(world).every((has) => has === k);
   return x.delete && last ? [{ path: ['world'], delete: true as const }] : o;
 };
@@ -72,8 +73,23 @@ function share(at: At, path: string[], s: Fields, value: Obj, name: string) {
   const node = { type: 'object', properties: pick(s.props), required: s.required.filter(mine) };
   return field(at, path, node, pick(value));
 }
+/** The settings too many files make up for one field's Add. */
+const WHOLE: Record<string, 'fights' | 'death'> = { combat: 'fights', death: 'death' };
+/** What a setting begins with: the event a seen theft sends is ours to name, as no part of Build lists events. */
+const STARTS: Record<string, Obj> = { theft: { noticed: 'theft_seen' } };
+/** The setting `k` of `doc` waits for, `combat` its fights: what a kill sets is read only where there are fights, and
+ * water drowns who carries too much for too long (water.ex). */
+const waits = (k: string, doc: Obj): string | undefined => {
+  const world = (doc.world ?? {}) as Obj;
+  if (k === 'death_credit' && !world.combat) return 'combat';
+  if (k !== 'water') return undefined;
+  if (!world.death) return 'combat';
+  return !world.carry ? 'world.carry' : !doc.time_policy ? 'time_policy' : undefined;
+};
+const NO_CLOCK = 'not while an action takes time, or runs the game’s own wait';
 /** The Add of each field of the object at `path` that has nothing written; its part stands open once it is there. */
-function adding(at: At, path: string[], s: Fields, value: Obj) {
+function adding(at: At, path: string[], s: Fields, doc: Obj) {
+  const value = path.length ? ((doc.world ?? {}) as Obj) : doc;
   const has = here(at, path, s, value);
   const start = (k: string) => () => {
     opened.delete(addsKey(FILE));
@@ -82,7 +98,18 @@ function adding(at: At, path: string[], s: Fields, value: Obj) {
   };
   return Object.keys(s.props)
     .filter((k) => k !== 'world' && !has(k))
-    .flatMap((k) => addOne(at, s, k, SETTINGS[[...path, k].join('.')] ?? k, start(k), path));
+    .flatMap((k) => {
+      const [name, whole] = [SETTINGS[[...path, k].join('.')] ?? k, WHOLE[k]];
+      const wait = path.length ? waits(k, doc) : undefined;
+      if (wait === 'combat')
+        return greyed(name, needsFights(), `add ${k}`, () => (start('combat')(), begin('fights')));
+      if (k === 'death_credit' && !foes().length)
+        return greyed(name, 'needs a person with Attack first', `add ${k}`);
+      if (wait) return greyed(name, `needs ${SETTINGS[wait]} first`, `add ${k}`);
+      if (k === 'time_policy' && timed()) return greyed(name, NO_CLOCK, `add ${k}`);
+      if (!whole) return addOne({ ...at, seed: (f) => STARTS[f] ?? at.seed?.(f) }, s, k, name, start(k), path); // prettier-ignore
+      return act(`＋ ${name}`, () => (start(k)(), begin(whole)), undefined, `add ${k}`, undefined, whole === 'fights' ? waitGoes() : undefined); // prettier-ignore
+    });
 }
 /** The parts of Everything else, `name`'s open. */
 const tabs = (name: string) => (
@@ -139,7 +166,7 @@ export function settings(
   const [w] = shapeOf(s.props.world, world, at.defs, at.seen);
   const hide = [...(at.hide ?? []), ...[...said, ...idle(doc, said)].map((p) => id(at, p))]; // a sentence has them
   const inWorld = worldAt(m, hide);
-  const chips = [...adding(at, [], s, doc), ...(w.as === 'object' ? adding(inWorld, ['world'], w, world) : [])]; // prettier-ignore
+  const chips = [...adding(at, [], s, doc), ...(w.as === 'object' ? adding(inWorld, ['world'], w, doc) : [])]; // prettier-ignore
   const name = shown();
   const rest = () => [
     tabs(name),

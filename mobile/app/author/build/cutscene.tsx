@@ -40,6 +40,7 @@ import { note } from './note.tsx';
 import { row } from './roomedit.tsx';
 import { picker } from './rules.tsx';
 import { act, rare } from './sheet.tsx';
+import { short } from './held.ts';
 import { known } from './known.ts';
 import { given } from './given.ts';
 import { refOf } from './refs.ts';
@@ -106,7 +107,8 @@ function sentences(at: At, branch: Obj, doc: Obj, all: Obj, when: boolean, unrea
       ? triggers(at, ['on'], all.on as On, all.on_end)
       : block({ ...at, open: String(k) }, [k!], props[k!], doc[k!], !need.includes(String(k)));
   const asked = aim.due && ['on', ...SAID].find((k) => aimed(at, k) && (k !== 'on' || when));
-  if (asked) opened.add(keyOf(at.file, ['is', '', asked]));
+  const held = SAID.find((k) => short(at.file, [k])); // added, and not all said yet: open at it
+  for (const k of [asked, held]) if (k) opened.add(keyOf(at.file, ['is', '', k]));
   const gone = when && unused(at, all.on as On);
   return [
     sentence({ file: at.file }, own(said(all, when, unread), doc), WORDS.said, ['is'], pick).line,

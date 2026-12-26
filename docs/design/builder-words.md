@@ -61,7 +61,7 @@ One word per concept in every builder file:
   the file in your editor (`/open`), nothing else.
 - **unwritten**: a `~` line, or the count of them; never "words still to write", never a shown `~`
   (ruling 9).
-- **turned on**: a mechanic a world has not locked yet; a gate reads `needs the <name> module`,
+- **turned on**: a mechanic a world has not locked yet; a gate reads `needs <what the module brings> in this game`, such as `needs shops in this game`,
   and `. Turn on` where its row turns them on (loka-hcnlh.137); never `in cartridge.json`.
 - Counts agree in number (`used in 1 place`, `1 word`, `1 problem`, `1 checkpoint fails`).
 
@@ -261,3 +261,9 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   topic's, an emote's and a behaviour's; and each fixed choice in words (`added`, `only these`, `each player`, `yes`). Game time is said in words (`2 days`), never in seconds alone: a caption in the code ends in `(game seconds)` to mark such a field, and the mark is not shown. `Type a time, such as 2 days, 3 hours or 90 minutes.`, `About N minutes of real time.` `captions.test.ts` walks
   the schemas and fails for a field with no name, so an engine change that adds one names it here. A behaviour's rules read `When`, `Only if`,
   `Then`; the parts nested in them keep the file's words. A conversation's `entry` is `How it opens`; a fact's owner is `each player` or `the whole world`, the two the engine loads. Rule: [Book UI, the generic sheet](../system/book-ui.md#author-mode-dev-only).
+- `held.ts`, `numbers.ts`, `mechanic.tsx`, `person.tsx`, `settings.tsx` (loka-mgcff.15): `Not in the game yet. It still needs: <names>.` over a part that waits for the author; beside a dim `Move up`, `Copy` or `Remove`, `Finish or remove the new <row> first.` (or `changed`); `What this was in has changed, so it was not written: <words>.` for a part with no place left; `At least one is needed here.` over the last of a list the thing must have, `At least 2 are needed here.` where it needs more; what a dim Add waits for,
+  `needs fights in this game. Turn on`, `needs <setting> first`, `needs a person with Attack first`, `needs hit points, and fights in this game`, `needs Stealing in World settings`, `needs Riding in World settings`, `needs Worn on`, `not for someone who leads a patrol` (Schedule and Combat),
+  `needs Holds items`, `needs Bonuses while worn`, `not while an action takes time, or runs the game’s own wait` (How time passes), `not while time passes by itself, nor on an action that gives a status` (Takes), `not while time passes by itself` (a built-in `wait`);
+  `Time then passes by itself, and the player can no longer wait.` beside `Fights`, its `Turn on` and `New spawn` where the player has a Wait; why a box takes no such number: `Type a whole number.`, `Type a number.`, `Type a whole hour, such as 20:00.`, `It is N or more.`, `It is N or less.`, `It is more than N.`,
+  `It cannot be 0.`, `This number does not fit here.`, `This fact does not take that.`; `Type the name first, in <field>, then press <Add>.`; `Fights` on a person; `Add kill`; `No area` in `Move to area`.
+  Never a module's key, `requires`, `min`, `max` or `null` to the author. Rule: [Book UI, The quiet page](../system/book-ui.md#author-mode-dev-only).

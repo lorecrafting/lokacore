@@ -1,10 +1,10 @@
-// size: allow 325, the generic sheet: one file read, its form's state and its page
+// size: allow 379, the generic sheet: one file read, its form's state and its page
 // The generic sheet (design §6.4, slice 2.3): any source file's fields, drawn from its kind's schema
 // by form.tsx (`def:<file>`). The file and its `/schema/<dir>` are read from the
 // watcher; the server validates each write.
 import { choices as keysOf, reachable } from '../../../../kernel/ts/play/world_card.ts';
 import { paired, menuOf } from '../../../../kernel/ts/play/action.ts';
-import { cardMenuWith, declares, lacking, turnOn } from '../../../../kernel/ts/play/allowed.ts';
+import { cardMenuWith, turnOn } from '../../../../kernel/ts/play/allowed.ts';
 import {
   added,
   addable,
@@ -23,16 +23,28 @@ import { combat } from './combat.tsx';
 import { cutscene } from './cutscene.tsx';
 import './first.tsx'; // sets known.first
 import { block, field, WORDS } from './form.tsx';
-import { runs, type Block, type Mechanics, type Obj, type Ops } from './formwrite.ts';
+import {
+  gone,
+  runs,
+  type At,
+  type Block,
+  type Mechanics,
+  type Obj,
+  type Ops,
+} from './formwrite.ts';
 import { afterFields } from './homes.tsx';
-import { refOf } from './refs.ts';
-import { given } from './given.ts';
+import { dry } from './fits.ts';
+import { refOf, stem } from './refs.ts';
 import { known } from './known.ts';
 import { heads, quietly } from './ownpage.tsx'; // a cycle: read at render time only
 import { foot, io, refusal } from './roomedit.tsx';
 import { lines, scenic } from './scene.tsx';
 import { calendar } from './play.tsx';
+import { overlaid, settle, whole } from './held.ts';
+import { unplaced } from './unplaced.tsx';
+import { roomy, turns } from './turns.ts';
 import { refusePlan } from '../../../../kernel/ts/play/spawns.ts';
+import { laidOut } from './palette.tsx'; // a cycle: read at render time only
 import { schedule } from './schedule.tsx';
 import { titled } from './things.ts';
 import { spawnBlocks } from './spawn.tsx'; // a cycle: read at render time only
@@ -42,12 +54,17 @@ import { referrers } from './thing.tsx';
 import { settings } from './settings.tsx';
 import { naming, refs, world } from './world.tsx';
 
-type Got = { doc: unknown; was: string; kind: string; defs: Defs; root: Record<string, unknown> };
+type Got = { doc: unknown; disk?: unknown; was: string; kind: string; defs: Defs; root: Obj };
 const got = new Map<string, Got>(); // each file with its schema, as last read
 const fresh = new Set<string>(); // the files read under the latest /story
 export const missed = new Set<string>(); // the files a read failed for; one read since is in `got`
+/** A root file's doc as last read; one that does not exist has nothing in it, so its fields still pick. */
+export const rootDoc = (f: string) => load(f)?.doc ?? (missed.has(f) ? {} : undefined);
 let of: unknown; // that /story: a new one reads each file again, showing the old until then
-type Cart = Parameters<typeof turnOn>[2] & { calendar?: { hours_per_day?: number } }; // mutate-skip: a type, erased at run time
+type Cart = Parameters<typeof turnOn>[2] & {
+  calendar?: { hours_per_day?: number };
+  time_policy?: unknown;
+}; // mutate-skip: a type, erased at run time
 let cart: { doc: Cart; was: string } | undefined; // cartridge.json as last read: its capabilities gate Add…'s Mechanics
 
 /** `file` and its kind's schema as last read; read again under a new /story, then the Book redraws. */
@@ -65,23 +82,35 @@ export function load(file: string) {
         defs: schema.$defs,
         root: { $ref: schema.$ref },
       });
+      settle(file, got.get(file)!.doc);
       known.redraw();
-    })().catch(() => (missed.add(file), known.redraw())); // gone or half-written since the /story, or no /schema for its kind: the next /story reads it again
+    })().catch(
+      () => (
+        missed.add(file),
+        gone([file]),
+        file === 'text.json' && got.delete(file),
+        known.redraw()
+      ),
+    ); // gone or half-written since the /story, or no /schema for its kind: the next /story reads it again
   }
-  return got.get(file);
+  const g = got.get(file);
+  return g && overlaid(file, g);
 }
 
-function cartridge() {
+function cartridge(): void {
+  load('text.json'); // `turns` writes there unseen, and an Undo may have taken the file away
   io.source('cartridge.json')
     .then((s) => ((cart = { doc: JSON.parse(s.bytes), was: s.sha256 }), known.redraw()))
     .catch(() => ((cart = undefined), known.redraw())); // gone or half-written: no menu until the next /story reads it
 }
 
 /** Add…'s Mechanics for `doc`, once cartridge.json is read: each refused field's turn-on write. */
-function mechanics(kind: string, doc: Record<string, unknown>, defs: Defs): Mechanics | undefined {
+function mechanics(kind: string, doc: Obj, defs: Defs, used: boolean): Mechanics | undefined {
   if (!cart || Array.isArray(doc)) return undefined;
   const c = cart;
-  const menu = addable(kind, REGISTRY, doc, []).filter((f) => f !== 'abstract'); // a Fields pick (audit F4.7)
+  // a rule on an event told of no room is of no zone (turns.ts `zoned`)
+  const not = kind === 'reactions' && !roomy((doc.on as Obj)?.event, defs) ? 'zone' : undefined;
+  const menu = addable(kind, REGISTRY, doc, []).filter((f) => f !== 'abstract' && f !== not); // a Fields pick (audit F4.7)
   // an action is offered only its own definition's fields (action.ts `menuOf`; a command action its own)
   const def = Object.hasOwn(doc, 'command') ? 'source.ActionDefinition' : undefined;
   const own = kind === 'actions' ? menuOf(menu, defs as never, def) : menu;
@@ -94,10 +123,14 @@ function mechanics(kind: string, doc: Record<string, unknown>, defs: Defs): Mech
     fields,
     allowed,
     // a new action (neither `command` nor `outcomes` yet) may still become either: Add… keeps both
-    hide: ['command', 'outcomes'].some((f) => Object.hasOwn(doc, f))
-      ? menu.filter((f) => !own.includes(f))
-      : [],
-    blocked: blocked.map((b) => ({
+    hide: [
+      ...(['command', 'outcomes'].some((f) => Object.hasOwn(doc, f)) ? menu : []).filter(
+        (f) => !own.includes(f),
+      ),
+      ...(not ? [not] : []),
+      ...(used ? ['abstract'] : []), // a pattern is in no world: what names or places this would name nothing
+    ],
+    blocked: [...blocked, ...dry(kind, (f) => load(f)?.doc)].map((b) => ({
       ...b,
       on: on(b.field) && ['cartridge.json', c.was, on(b.field)!],
     })),
@@ -115,7 +148,7 @@ function claims(kind: string, doc: Record<string, unknown>) {
     'choices.tsx': choices(doc, caps()),
     'scene.tsx': scenic(doc),
     'rules.tsx': block, // the form's unions are the Rules block already (form.tsx `field`)
-    'world.tsx': world((f) => load(f)?.doc),
+    'world.tsx': world(rootDoc),
   };
   // a spawn its own file writes whole: its people and rooms are picked together (spawn.tsx)
   const own = kind === 'populations' && doc.extends === undefined && doc.abstract !== true;
@@ -124,8 +157,6 @@ function claims(kind: string, doc: Record<string, unknown>) {
     spawn[f] ?? by[(REGISTRY as Record<string, Row>)[`${kind}.${f}`]?.book?.edit ?? ''];
 }
 
-/** A write whose policy op cartridge.json lacks is not sent (allowed.ts `lacking`), but a dialogue's, which declares it
- * first (`turns`) and passes the compiler's dialogue rules (choice.ts `refuseNew`), unless its ops do not apply. */
 /** Room-line words `o` writes or changes (a room line, or a room-line variant's description), as the field
  * sends them, {prose} (form.tsx; a bare string is a text key, its words in text.json). */
 const lineWords = (o: Ops, doc: unknown) => {
@@ -155,15 +186,18 @@ const linksSelf = (words: string, key: string) =>
 export const gate =
   (kind: string, doc: unknown, key = '') =>
   (o: Ops) => {
-    const lack =
-      cart && kind !== 'dialogues' ? lacking(o, cart.doc.requires?.capabilities ?? {}) : [];
-    if (lack.length) return WORDS.needs(lack);
     // a whole shop seeded without its resource or offer would not compile (seed.ts; commerce.ex funded?, stocked?)
     const shop = o.find((x) => x.path.length === 1 && x.path[0] === 'shop')?.value as
       { resource?: string; offers?: unknown } | undefined;
     if (shop && Object.keys(shop).length && !(shop.resource && shop.offers)) return WORDS.shop;
     // a room line in words links its own item or person, or it compiles with only a warning (links.ex)
     if (lineWords(o, doc).some((w) => !linksSelf(w, key))) return WORDS.link;
+    if (
+      kind === 'actions' &&
+      cart?.doc.time_policy &&
+      o.some((x) => x.path[0] === 'command' && x.value === 'wait')
+    )
+      return WORDS.waits; // resolve.ex `command`: a clock takes the game's wait
     if (kind !== 'dialogues' && kind !== 'populations') return undefined;
     const after = structuredClone(doc) as Record<string, unknown>;
     try {
@@ -182,14 +216,15 @@ export const gate =
  * any other write (a delete of the start) is sent as it is; `paid` is undefined when the shop is a parent's. */
 // only an action has a root `outcomes`, only a shop a resource (each leaves every other doc as it is)
 const pair =
-  (doc: unknown, defs: Defs, npc = false, paid?: Record<string, never>) =>
-  (o: Ops) => {
+  (file: string, doc: unknown, defs: Defs, npc = false, paid?: Record<string, never>) =>
+  (all: Ops) => {
     const after = structuredClone(doc) as Record<string, unknown>;
     try {
-      change(after, o);
+      change(after, all);
     } catch {
-      return o; // ops that do not apply are left to the server
+      return all; // ops that do not apply are left to the server
     }
+    const o = tested(file, after, all);
     const shop = o.some((x) => x.path[0] === 'shop');
     // the line itself, or an attack on arrival, added or removed, is the author's say
     const line = o.some((x) => ['engage', 'attacks_on_arrival'].includes(x.path[1] as string));
@@ -205,6 +240,15 @@ const pair =
       ...more.map((f) => ({ path: [f], value: both[f] })),
     ];
   };
+
+/** `o` with each check in it that has no key given its action's, or its talk's and answer's: no page shows one. */
+const tested = (file: string, doc: unknown, o: Ops) =>
+  o.map((x) => {
+    const v = x.value as Obj | undefined;
+    if (x.path.at(-1) !== 'check' || !v || v.key !== undefined) return x;
+    const { key } = x.path.slice(0, -1).reduce((d, k) => (d as Obj)?.[k] as Obj, doc as Obj) ?? {};
+    return { ...x, value: { ...v, key: [stem(file), key].filter(Boolean).join('_') } };
+  });
 
 /** A root file (cartridge.json, areas/<a>.json) has no Delete here or in the palette: write.ts remove() refuses it. */
 export const rootFile = (file: string) =>
@@ -241,7 +285,6 @@ function npcSeed(
         keysOf(kind, reachable(known.nodes, known.story, file)),
         at,
         known.story?.graph.edges,
-        (given?.canon?.() as { statuses?: Record<string, Obj> } | undefined)?.statuses,
       ),
     (cart?.doc as { world?: { combat?: { player_attack?: Obj } } })?.world?.combat?.player_attack,
   ] as const;
@@ -254,20 +297,26 @@ export const textWords = (key: string) => {
   return text && { at: atOf('text.json', text), words: String(w) };
 };
 
+/** `file`'s document on the disk, with nothing held for it. */
+const asWritten = (file: string) => (load(file), got.get(file)?.doc);
+
 /** The form's state for `file` as read (`g`): its seeds, mechanics, claims, gate and pairs. */
 export function atOf(file: string, g: Got) {
   const def = definitionOf(g.defs, g.kind, g.doc);
-  const doc = g.doc as Record<string, unknown>;
+  const doc = g.doc as Obj;
   const npc = def.endsWith('NpcDefinition'); // it has a shop, paid in a resource; an item a food, which restores one
   const paid =
     npc || def.endsWith('ItemDefinition')
-      ? (load('resources.json')?.doc as { resources?: Record<string, never> })?.resources
+      ? (asWritten('resources.json') as { resources?: Record<string, never> })?.resources
       : undefined;
   const seed = (f: string) =>
     Array.isArray(doc) ? undefined : added(doc, f, g.defs, ...npcSeed(file, doc, def, paid))?.[f];
-  const mech = mechanics(g.kind, doc, g.defs);
+  const used = referrers(file) !== 0 || (g.kind === 'rooms' && laidOut());
+  const mech = mechanics(g.kind, doc, g.defs, used);
   const claim = claims(g.kind, doc);
-  const at = {
+  const disk = (g.disk ?? doc) as Obj; // what is written comes from it, never from the page, which draws what is held
+  const along = (d: Obj) => pair(file, d, g.defs, npc, npc && ownShop(file, d) ? paid : undefined);
+  const at: At = {
     file,
     was: g.was,
     defs: g.defs,
@@ -275,16 +324,19 @@ export function atOf(file: string, g: Got) {
     seed,
     mech,
     claim,
-    gate: gate(g.kind, doc, file.replace(/^.*\//, '').replace(/\.json$/, '')),
-    pair: pair(doc, g.defs, npc, npc && ownShop(file, doc) ? paid : undefined),
-    turns: (o: Ops) => (g.kind === 'dialogues' && cart ? declares(o, cart) : []),
+    gate: (o) => gate(g.kind, doc, stem(file))(along(doc)(o)),
+    sends: (o) => {
+      const w = whole(file, disk, rootOf({ ...g, doc: disk }), g.defs, o, along(disk));
+      const text = load('text.json') && got.get('text.json');
+      return w ? turns(at, disk, w, cart, text ?? { doc: {}, was: null }) : [];
+    },
     kind: g.kind,
     words: textWords,
     ...runs(g.kind, doc),
-    long: refs((f) => load(f)?.doc), // each definition reference a pick (loka-hcnlh.128)
+    long: refs(rootDoc), // each definition reference a pick (loka-hcnlh.128)
   };
   // a transport's rooms, person and money are named by fields `refs` does not know
-  return g.kind === 'transports' ? naming((f) => load(f)?.doc)(at) : at;
+  return g.kind === 'transports' ? naming(rootDoc)(at) : at;
 }
 
 function body(file: string) {
@@ -302,7 +354,7 @@ function body(file: string) {
   const plain = { ...at, notes: true } as const;
   const rules = afterFields(plain, doc, refOf(file, known.files));
   if (g.kind === 'cartridge')
-    return [refusal(), ...[settings(at, g.root, doc, (f) => load(f)?.doc, drop)].flat()];
+    return [refusal(), ...[settings(at, g.root, doc, rootDoc, drop)].flat()];
   return [refusal(), field(plain, [], rootOf(g), g.doc), rules, drop];
 }
 
@@ -318,6 +370,10 @@ sheets.def = {
   title: (file) => titled(file),
   heads,
   // nothing but its title until it is read, so the sheet says it loads
-  body: (file) => [quietly(file) !== undefined && !heads(file) && inspected(file), body(file)],
+  body: (file) => [
+    unplaced(file, got.get(file)?.kind),
+    quietly(file) !== undefined && !heads(file) && inspected(file),
+    body(file),
+  ],
   file: (file) => file,
 };

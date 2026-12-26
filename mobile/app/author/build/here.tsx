@@ -15,7 +15,7 @@ import { nameOf } from './refs.ts';
 import { tagged } from '../prose_rules.ts';
 import { find, held, known } from './known.ts';
 import { pen } from './room.tsx';
-import { addTo, ed, refusal, row, run, type Template } from './roomedit.tsx';
+import { addTo, ed, refusal, row, run } from './roomedit.tsx';
 import { act, rare } from './sheet.tsx';
 import { compiledOf, fileAt, inBundle, named, pageOf, type Kind } from './thing.tsx';
 
@@ -161,7 +161,7 @@ const LABEL = { ...buildType.heading, color: ink('dim') } as const;
 /** Person, Item, then a child of each template, made in this room and left open here. */
 function adds(room: string) {
   const r = find(room);
-  const add = (dir: Template['dir'], up?: string) =>
+  const add = (dir: 'npcs' | 'items', up?: string) =>
     act(
       up ?? WORDS[dir],
       () =>
@@ -177,7 +177,7 @@ function adds(room: string) {
     <View key="adds" style={row}>
       {add('npcs')}
       {add('items')}
-      {known.held.map((t) => add(t.dir, t.key))}
+      {known.held.map((t) => (t.dir === 'npcs' || t.dir === 'items') && add(t.dir, t.key))}
       {shut()}
     </View>,
   ]);

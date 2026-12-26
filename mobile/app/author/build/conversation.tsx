@@ -22,6 +22,7 @@ import { talk } from './person.tsx'; // a cycle: read at render time only
 import { act, sheets } from './sheet.tsx';
 import { linePage, play } from './talkpage.tsx'; // a cycle: read at render time only
 import { compiledOf, doc, named } from './thing.tsx'; // a cycle: read at render time only
+import { unplaced } from './unplaced.tsx';
 
 const WORDS = {
   first: 'The first that fits is used.',
@@ -181,6 +182,7 @@ function drawn(l: Line, open: boolean, alone: boolean) {
           : null}
         {open && file && !page ? act(WORDS.fields, () => known.open(`def:${file}`)) : null}
       </View>
+      {open && unplaced(file)}
       {open && (page ?? whole(ref, !from))}
     </View>
   );

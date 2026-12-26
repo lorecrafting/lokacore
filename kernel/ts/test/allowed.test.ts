@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import { added, allowed, blocked, SEEDS } from '../play/card.ts';
 import { contentGraph } from '../play/reach.ts';
-import { lacking, turnOn } from '../play/allowed.ts';
+import { cardMenuWith, lacking, turnOn } from '../play/allowed.ts';
 
 const defs = JSON.parse(
   readFileSync(join(import.meta.dirname, '../../../schemas/source/defs.schema.json'), 'utf8'),
@@ -169,13 +169,19 @@ test('every SEEDS value validates alone against its field', () => {
   const ajv = new Ajv2020({ strict: false, allErrors: true });
   const refused = Object.keys(SEEDS).flatMap((key) => {
     const [def, f] = [key.slice(0, key.lastIndexOf('.')), key.slice(key.lastIndexOf('.') + 1)];
-    const value = added({}, f, defs, def, 1, coin, ['x'], () => 'k')?.[f];
+    const doc = { choices: { k: {} } };
+    const value = added(doc, f, defs, def, 1, coin, ['x'], () => 'k')?.[f];
     const node = defs[def]?.properties?.[f];
     if (value === undefined || !node) return [`${key}: seeds nothing`];
     const ok = ajv.compile({ $defs: defs, ...node });
-    return ok(value) ? [] : [`${key}: ${ajv.errorsText(ok.errors)}`];
+    return ok(value) ? [] : [key];
   });
-  assert.deepEqual(refused, []);
+  // these wait, unwritten, for what the author gives: what refills a light, a riddle's answer, the status a food gives
+  assert.deepEqual(refused, [
+    'source.ItemDefinition.fuel',
+    'source.DialogueDefinition.riddle',
+    'source.ItemDefinition.edible',
+  ]);
 });
 
 // Break: a swap quest offered a field the compiler refuses beside it (exchanges.ex valid_quest?), or the other way round.
@@ -237,6 +243,15 @@ test('turnOn writes each missing owning capability at its registry version, or n
   ); // none missing
 });
 
+// Break (review of PR #980, S7): an action's Takes offered in a world with a clock, which the compiler refuses
+// (scripted_actions.ex, INVALID_TIME_POLICY): the clock is beside `world` in cartridge.json, not in it.
+test('an action takes no time of its own in a world with a clock', () => {
+  const takes = (cart: object) => cardMenuWith('actions', ['duration'], cart);
+  assert.deepEqual(takes({ world: {} }), { allowed: ['duration'], blocked: [] });
+  const clocked = takes({ time_policy: { profile: 'real_elapsed', rate: 50 } });
+  assert.deepEqual([clocked.allowed, clocked.blocked.length], [[], 1]);
+});
+
 // Break (loka-hcnlh.102 F8): a variant's `when` ({op:'all'}) sent with policy undeclared, refused by the
 // compiler (UNDECLARED_CAPABILITY); or a nested op's owner missed; or a non-policy `op` taken for one.
 test('lacking names the capability each policy op in a value needs and caps lacks', () => {
@@ -256,4 +271,34 @@ test('a vessel waits for its weight and the liquid module, and is no template', 
     [pass(heavy), pass({}), pass({ ...heavy, location: { in: 'template' } }), pass(heavy, {})],
     [1, 0, 0, 0],
   );
+});
+
+// Break: a person's Drops, theft or riding offered where the compiler refuses it: without fights or with hit points
+// that come back (death.ex drop_table), without the game's Stealing (theft.ex) or Riding (mounts.ex) settings.
+test('drops, locks and riding wait for the settings they need', () => {
+  const fields = ['drops', 'locks', 'mount'];
+  const caps = {
+    death: 1,
+    theft: 1,
+    mount: 1,
+    containment: 1,
+    movement: 1,
+    position: 1,
+    fact: 1,
+    combat: 1,
+  };
+  const world = { death: {}, theft: {}, mount: {} };
+  const offered = (doc: object, w: object) => allowed('npcs', fields, caps, { ...doc }, { ...w });
+  const mortal = { hp: { gain: 0 } };
+  assert.deepEqual(offered(mortal, world), fields);
+  assert.deepEqual(offered({ hp: { gain: 5 } }, world), ['locks', 'mount']);
+  assert.deepEqual(offered({ ...mortal, spawn_template: true }, world), ['locks']);
+  assert.deepEqual(offered(mortal, {}), []);
+});
+
+// Break: a status's Seen through by offered where nothing is hidden (status.ex pierced_by), or not where something is.
+test('what sees through a status waits for what it hides', () => {
+  const offered = (doc: object) => allowed('statuses', ['pierced_by'], {}, { ...doc }, {});
+  assert.deepEqual(offered({}), []);
+  assert.deepEqual(offered({ concealment: {} }), ['pierced_by']);
 });

@@ -113,7 +113,7 @@ function foot(a: Answer, editing: boolean) {
     opened.delete(adds);
     open(); // before the write: web reloads on it
     if (answers.ALWAYS.includes(p)) return; // written as it is filled
-    void answers.give(l.f.at, path, c, p)?.then((ok) => ok || openTray());
+    void answers.give(l.f.at, l.f.doc, path, c, p)?.then((ok) => ok || openTray());
   };
   const picks = () => (
     <View style={row}>

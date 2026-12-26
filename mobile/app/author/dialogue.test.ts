@@ -1,4 +1,4 @@
-// size: allow 550, the answers, the lines and the words of a conversation share one mocked /source and /change harness
+// size: allow 560, the answers, the lines and the words of a conversation share one mocked /source and /change harness
 // The Dialogue sheet (author/build/choices.tsx, generic.tsx's gate; slice 5.1a) and the Person
 // sheet's Add dialogue (thing.tsx): each gesture's posts on a fake builder api, literal values.
 import assert from 'node:assert/strict';
@@ -32,6 +32,7 @@ const files = new Map<string, unknown>([
 const NODES = [
   { kind: 'npc', ref: 'c:npc/smith' },
   { kind: 'dialogue', ref: 'c:dialogue/side_set' },
+  { kind: 'quest', ref: 'c:quest/q' },
 ];
 const FILES = {
   'c:npc/smith': 'npcs/smith.json',
@@ -293,19 +294,20 @@ test('the root Add… offers no field the gate would refuse', async () => {
   assert.deepEqual(names, []);
 });
 
-// Breaks: an Add… pick of a choice field written at another path or value, or an asked field
-// (`sitting`) written instead of revealed.
-test('More… writes the part picked, and reveals an asked one unwritten', async () => {
-  const s = await sheet(ONE);
+// Breaks: a part of an answer written at another path or value, or one the compiler refuses there offered: hiding until
+// the next talk beside `once`, or paying a teacher with no pool (hub.ex `sitting`, skills.ex `lesson`).
+test('More… writes the part picked whole, and offers none the answer cannot take', async () => {
+  const s = await sheet({ choices: { ...ONE.choices, b: ONE.choices.a } });
   const menu = `${s.file}:["choices","a","+"]`;
   await s.press(`more ${menu}`);
+  assert.ok(!s.shown().some((b) => /^add (lesson_payment|patrol|exchange) /.test(b.key ?? '')));
   await s.press(`add sitting ${menu}`);
-  await s.press(`more ${menu}`); // a pick shuts it
-  await s.press(`add once ${menu}`);
-  const op = { path: ['choices', 'a', 'once'], value: true };
-  const sitting = s.shown().some((b) => b.key === `${s.file}:["choices","a","sitting"]`);
+  const op = { path: ['choices', 'a', 'sitting'], value: true };
   assert.deepEqual(posts, [{ route: 'change', sent: { file: s.file, was: 'S', ops: [op] } }]);
-  assert.equal(sitting, true);
+  const once = await sheet({ choices: { a: { ...ONE.choices.a, once: true }, b: ONE.choices.a } });
+  const its = `${once.file}:["choices","a","+"]`;
+  await once.press(`more ${its}`);
+  assert.ok(!once.shown().some((b) => b.key === `add sitting ${its}`));
 });
 
 // Breaks: an Add choice pressed while another save is out losing its typed key (loka-x1frg).
@@ -391,7 +393,11 @@ test('a condition turns on the module it needs, in the same Undo', async () => {
   assert.deepEqual(
     posts.map((p) => [p.sent.file, p.sent.ops]),
     [
-      ['cartridge.json', [{ path: ['requires', 'capabilities', 'light'], value: 1 }]],
+      [
+        'cartridge.json',
+        // an answer's condition needs `policy` too (policies.ex, UNDECLARED_CAPABILITY)
+        ['policy', 'light'].map((c) => ({ path: ['requires', 'capabilities', c], value: 1 })),
+      ],
       [s.file, [{ path: ['choices', 'a', 'policy'], value: { op: 'light_off' } }]],
     ],
   );

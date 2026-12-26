@@ -1,5 +1,7 @@
+# size: allow 551, the two tests of the clock use the helpers every test here shares
 defmodule Loka.ContentStartersFreshTest do
   use ExUnit.Case, async: true
+  # mutate-covers: lib/loka/content/starters/
   @moduletag :tmp_dir
   alias Loka.Content.Starters
   alias Loka.Content.Starters.Scene
@@ -12,6 +14,113 @@ defmodule Loka.ContentStartersFreshTest do
       dir = cartridge(Path.join(tmp, kind))
       follow(dir, kind, if(kind == "spell", do: "lumen", else: "my_#{kind}"))
       assert {:ok, _, _} = Loka.Content.compile(dir), kind
+    end
+  end
+
+  # Breaks: Fights overwriting or refused by what a world already has: its own hp, a clock at another
+  # hour, corpses Death made first.
+  test "death then fights keeps the world's own hp, clock and corpses", %{tmp_dir: tmp} do
+    dir = cartridge(tmp)
+    hp = %{"minimum" => 0, "maximum" => 30, "start" => 30, "gain" => 0}
+    {:ok, _} = Starters.write(dir, "populations", "p")
+    clock = dir |> read("cartridge.json") |> Map.fetch!("calendar") |> Map.put("start", 0)
+
+    for f <- ~w(npcs populations items), do: File.rm_rf!(Path.join(dir, f))
+
+    cart =
+      dir |> read("cartridge.json") |> Map.delete("world") |> Map.put("calendar", clock)
+
+    File.write!(Path.join(dir, "cartridge.json"), JSON.encode!(cart))
+    File.write!(Path.join(dir, "resources.json"), JSON.encode!(%{"resources" => %{"hp" => hp}}))
+
+    assert {:ok, _} = Starters.write(dir, "death", "body")
+    assert {:ok, _} = Starters.write(dir, "fights", "other")
+    assert {:ok, _, _} = Loka.Content.compile(dir)
+
+    assert %{"calendar" => ^clock, "world" => %{"death" => %{"npc_corpse" => "body_corpse"}}} =
+             read(dir, "cartridge.json")
+
+    assert %{"hp" => ^hp, "mv" => _} = read(dir, "resources.json")["resources"]
+    refute File.exists?(Path.join(dir, "items/other_corpse.json"))
+  end
+
+  # Breaks: a new corpse with a weight of its own, which the player would have to carry.
+  test "a corpse weighs nothing of its own", %{tmp_dir: tmp} do
+    dir = cartridge(tmp)
+    assert {:ok, _} = Starters.write(dir, "death", "body")
+    assert read(dir, "items/body_corpse.json")["mass_grams"] == 0
+  end
+
+  # Breaks: a fight added in Build standing still, as no time passes in a world without a clock; a clock
+  # begun by Death alone; the author's own clock changed, or given a rate it does not say.
+  test "Fights and New spawn start the clock, and keep the one that is there", %{tmp_dir: tmp} do
+    for {kind, own, clock} <- [
+          {"fights", nil, %{"profile" => "real_elapsed", "rate" => 50}},
+          {"populations", nil, %{"profile" => "real_elapsed", "rate" => 50}},
+          {"death", nil, nil},
+          {"fights", %{"profile" => "real_elapsed", "rate" => 1}, :own},
+          {"fights", %{"profile" => "real_elapsed"}, :own}
+        ] do
+      dir = cartridge(Path.join(tmp, "#{kind}_#{own["rate"]}_#{own != nil}"))
+      if own, do: edit(dir, "cartridge.json", &Map.put(&1, "time_policy", own))
+      assert {:ok, _} = Starters.write(dir, kind, "body")
+      assert read(dir, "cartridge.json")["time_policy"] == if(clock == :own, do: own, else: clock)
+      if own["rate"] || !own, do: assert({:ok, _, _} = Loka.Content.compile(dir))
+    end
+  end
+
+  # Breaks: Fights starting the clock beside an action that takes time of its own (`duration`, or a wait),
+  # which the compiler refuses together: at the root, in an area's folder, in an area's one file.
+  test "Fights starts no clock where an action takes time", %{tmp_dir: tmp} do
+    wait = %{
+      "name" => "combat.npc_hit",
+      "command" => "wait",
+      "target" => %{"kind" => "entity", "scopes" => ["room_occupants"]},
+      "input" => ["until"],
+      "priority" => 0,
+      "accessibility" => "combat.npc_hit"
+    }
+
+    timed = &Map.put(&1, "duration", 60)
+
+    for {to, change} <- [
+          {"actions/hop.json", timed},
+          {"actions/rest.json", fn _ -> wait end},
+          {"areas/mill/actions/leap.json", timed},
+          {"areas/mill.json", &%{"actions" => %{"leap" => timed.(&1)}}}
+        ] do
+      dir = cartridge(Path.join(tmp, "#{System.unique_integer([:positive])}"))
+      follow(dir, "actions", "hop")
+      action = change.(read(dir, "actions/hop.json"))
+      File.mkdir_p!(Path.dirname(Path.join(dir, to)))
+      File.write!(Path.join(dir, to), JSON.encode!(action))
+      assert {:ok, _} = Starters.write(dir, "fights", "body")
+      refute Map.has_key?(read(dir, "cartridge.json"), "time_policy"), to
+      # an area of no rooms compiles for no one
+      if match?("actions/" <> _, to), do: assert({:ok, _, _} = Loka.Content.compile(dir))
+    end
+  end
+
+  # Breaks: Death or Fights taken away and added again refused, or a corpse's own words written over, since
+  # the corpse it made before still stands.
+  test "death and fights are added again beside the corpse they left", %{tmp_dir: tmp} do
+    dir = cartridge(tmp)
+
+    for {kind, setting} <- [{"death", "death"}, {"fights", "combat"}] do
+      assert {:ok, _} = Starters.write(dir, kind, "body")
+      body = "items/body_corpse.json"
+      mine = dir |> read(body) |> Map.put("mass_grams", 7)
+      File.write!(Path.join(dir, body), JSON.encode!(mine))
+
+      cart =
+        dir |> read("cartridge.json") |> update_in(["world"], &Map.drop(&1, ["death", setting]))
+
+      File.write!(Path.join(dir, "cartridge.json"), JSON.encode!(cart))
+
+      assert {:ok, _} = Starters.write(dir, kind, "body"), kind
+      assert read(dir, body) == mine
+      assert %{^setting => _, "death" => _} = read(dir, "cartridge.json")["world"]
+      assert {:ok, _, _} = Loka.Content.compile(dir)
     end
   end
 
@@ -193,14 +302,19 @@ defmodule Loka.ContentStartersFreshTest do
     assert {:ok, _, _} = Loka.Content.compile(dir)
   end
 
-  # Break: the delete advice on the death setup: followed, a second population fails the compile.
-  test "a second population is told to keep the death setup", %{tmp_dir: tmp} do
+  # Break: a second population refused, or its own corpses beside the one death setup a world has.
+  test "a second population uses the world's death setup", %{tmp_dir: tmp} do
     dir = cartridge(tmp)
     follow(dir, "populations", "wolves")
-    assert {:error, message} = Starters.write(dir, "populations", "bears")
-    assert message =~ "world death npc_corpse"
-    assert message =~ "one death setup: keep it"
-    refute message =~ "delete"
+    way = fn from, to -> &Map.update!(&1, "exits", fn e -> %{to => e[from]} end) end
+    edit(dir, "rooms/start.json", way.("east", "north"))
+    edit(dir, "rooms/wolves_camp.json", way.("west", "south"))
+    assert {:ok, _} = Starters.write(dir, "populations", "bears")
+    # night in a day of 24 hours
+    assert %{"corpse" => "wolves_corpse", "night_start" => 20, "night_end" => 6} =
+             read(dir, "populations/bears.json")
+
+    refute File.exists?(Path.join(dir, "items/bears_corpse.json"))
     assert {:ok, _, _} = Loka.Content.compile(dir)
   end
 
@@ -212,6 +326,23 @@ defmodule Loka.ContentStartersFreshTest do
 
     assert {:error, "text.json: already has a value" <> _} =
              Starters.write(dir, "transports", "barge")
+
+    File.mkdir_p!(Path.join(dir, "items"))
+    File.write!(Path.join(dir, "items/body_corpse.json"), "[]")
+
+    assert {:error, "items/body_corpse.json: already has a value" <> _} =
+             Starters.write(dir, "death", "body")
+  end
+
+  # Breaks: New spawn filling in the author's own item of the same name, where it must refuse.
+  test "a spawn never takes over an item of the author's", %{tmp_dir: tmp} do
+    dir = cartridge(tmp)
+    follow(dir, "items", "bears_item")
+    edit(dir, "items/bears_item.json", &Map.put(&1, "mass_grams", 7))
+    mine = File.read!(Path.join(dir, "items/bears_item.json"))
+    assert {:error, "items/bears_item.json: " <> _} = Starters.write(dir, "populations", "bears")
+    assert File.read!(Path.join(dir, "items/bears_item.json")) == mine
+    refute File.exists?(Path.join(dir, "populations/bears.json"))
   end
 
   # Breaks: a room joined --from placed off its direction on the map, or onto a taken cell.

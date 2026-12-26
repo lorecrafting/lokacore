@@ -188,11 +188,11 @@ test('a World picker refuses an unknown id at the field; a new entry key must be
     [refusePick(theft, 'grit'), refusePick(theft, 'ada')],
     [undefined, 'No attribute is called “ada”.'],
   );
-  // a default pool is a resource with no resources.json entry; no keys yet (no compile) is free text
+  // a default pool is a resource with no resources.json entry; a kind with none of its own takes no name
   const coin = pickable(['currency'], nodes, { resource: ['coin'] });
   assert.deepEqual(
     [refusePick(coin, 'mv'), refusePick(coin, 'gold'), refusePick(pickable(['room'], [], {}), 'x')],
-    [undefined, 'No pool is called “gold”.', undefined],
+    [undefined, 'No pool is called “gold”.', 'No room is called “x”.'],
   );
   // a transport's `with` is the npc it travels with, its `reverse` the transport back
   assert.deepEqual(
@@ -511,6 +511,7 @@ test('a reference picker takes the kind its field names and refuses an unknown i
   assert.equal(pickKind(['shop', 'offers', 0, 'item']), 'item');
   assert.equal(pickKind(['daily_schedule', '8', 'room']), 'room');
   assert.equal(pickKind(['services', 1]), 'service');
+  assert.equal(pickKind(['applies', 0]), 'status'); // a drink's
   assert.equal(pickKind(['items', '2']), 'item'); // a form's index arrives as a digit string
   assert.equal(pickKind(['location', 'npc']), 'npc');
   assert.equal(pickKind(['policy', 'with']), 'npc'); // leaf_refs.ex: a policy's `with` names an npc
@@ -520,5 +521,5 @@ test('a reference picker takes the kind its field names and refuses an unknown i
   assert.ok(refusePick(items, 'ropes'));
   assert.equal(refusePick(items, 'rope'), undefined);
   assert.equal(refusePick(items, ''), undefined); // cleared: the field is removed, not refused
-  assert.equal(refusePick({ kind: 'fact', keys: [] }, 'any'), undefined); // no keys known: free text
+  assert.ok(refusePick({ kind: 'fact', keys: [] }, 'any')); // the world has none
 });

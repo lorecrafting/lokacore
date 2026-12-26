@@ -16,6 +16,7 @@ import { openIn } from './one.ts';
 import * as quiet from './quiet.tsx';
 import { keyOf, nameOf, oneName, PLACED } from './refs.ts';
 import { addTo, refusal, row } from './roomedit.tsx';
+import { unplaced } from './unplaced.tsx';
 import { act } from './sheet.tsx';
 import { openTray, trayKey } from './tray.ts';
 import { ways } from './ways.tsx';
@@ -83,7 +84,7 @@ function starts(r: Room) {
 export function roomPage(r: Room): ReactNode {
   const words = read(r);
   // a side open says its own refusal (ways.tsx)
-  const head = [inspected(r.file, r.ref), openIn(r.key) ? null : refusal()];
+  const head = [inspected(r.file, r.ref), openIn(r.key) ? null : refusal(), unplaced(r.file)];
   if (words === undefined) return [...head, undefined]; // the frame says it loads
   last = { ref: r.ref, words };
   const fold = (key: string, body: () => ReactNode) => ({

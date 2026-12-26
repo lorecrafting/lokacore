@@ -122,7 +122,7 @@ function offered(r: MapRoom, dir: string) {
 /** Makes room `name` `dir` of `r`; resolves its key: past one that stands, also where only its file does (one the last
  * compile did not take). */
 async function called(r: MapRoom, dir: string, name: string) {
-  const rooms = held().filter((t) => (t.dir as string) === 'rooms');
+  const rooms = held().filter((t) => t.dir === 'rooms');
   const taken = [...known.rooms, ...rooms].map((o) => o.key);
   for (let tries = 0; ; tries++) {
     const key = untaken(keyOf(name, 'room'), taken);

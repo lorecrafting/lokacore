@@ -241,20 +241,36 @@ test('a placed room offers no ＋ toward a held cell', async () => {
   assert.deepEqual(plus.map(words), ['＋ south', '＋ west', '＋ up', '＋ down']);
 });
 
-// Breaks: Move sending the root when the field is left as shown, the typed area ignored, or a
-// redrawn field showing the room's area while Move sends the old draft.
-test('Move to area sends the area as shown, or the typed one; an empty field is the root', async () => {
-  const s = await opened();
-  await s.press('Move to area');
-  const field = () => s.shown().find((n) => n.props?.accessibilityLabel === 'Area');
-  field().props.onChangeText(' cellar ');
-  assert.equal(field().props.defaultValue, ' cellar '); // the sheet drawn again shows what Move sends
-  await s.press('Move to area');
-  field().props.onChangeText('');
-  await s.press('Move to area');
+// Breaks: Move to area as a bare box (a move to the area it is in refused as "exists"; an unknown name making an area),
+// or New area leaving the room behind.
+test('Move to area takes an area by name, none or a new one, and refuses any other in place', async () => {
+  const s = await opened((path, sent) =>
+    path === '/new' && sent.kind === 'areas'
+      ? [200, { id: 1, files: [`areas/${sent.name}/rooms/${sent.name}.json`] }]
+      : [200, { id: 1 }],
+  );
+  const field = () =>
+    s.shown().find((n) => n.props?.accessibilityLabel === 'Move to area' && n.props.onChangeText);
+  const type = async (text: string) => {
+    field().props.onChangeText(text);
+    field().props.onBlur({});
+    await settle();
+  };
+  assert.equal(field().props.value, 'Yard');
+  await type('yard');
+  await type('cellar');
+  assert.match(s.shown().map(words).join('|'), /No area is called “cellar”/);
+  assert.deepEqual(s.posts, []);
+  await type('Yard');
+  await s.press('No area');
+  await s.press('New area');
   assert.deepEqual(
-    s.posts.map(([, sent]) => sent.area),
-    ['yard', 'cellar', null],
+    s.posts.map(([path, sent]) => [path, sent.area ?? sent.name ?? null]),
+    [
+      ['/move', null],
+      ['/new', 'area_1'],
+      ['/move', 'area_1'],
+    ],
   );
 });
 
@@ -310,7 +326,7 @@ test("the Item sheet's Person pick moves the cup to hen with no typing; a typed 
   assert.ok(s.shown().some((n) => words(n) === 'Placement: hall'));
   await s.press('Person');
   const picks = () =>
-    s.shown().find((n) => String(n.key).startsWith('picks put:items:cup:npc'))?.props.children;
+    s.shown().find((n) => String(n.key).startsWith('picks put:items:cup:npc'))?.props.children[0];
   assert.deepEqual(
     picks()?.map((n: any) => words(n)),
     ['goat', 'cat', 'hen'],
@@ -347,7 +363,7 @@ test("an item in areas/a picks no other area's person, and not itself as its hol
     s
       .shown()
       .find((n) => n.key === `picks put:items:jar:${kind}`)
-      ?.props.children.map((n: any) => words(n));
+      ?.props.children[0].map((n: any) => words(n));
   await s.press('Person');
   assert.deepEqual(picks('npc'), ['cat', 'hen'], "yard's goat is not offered");
   await s.press('Item');

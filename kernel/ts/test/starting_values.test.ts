@@ -31,17 +31,27 @@ test('a new weapon beats bare hands, and a new attack can hit', () => {
   assert.deepEqual(start('Npc', 'attack'), { chance: 50, damage_min: 1, damage_max: 2 });
 });
 
-// Breaks: a new food that hardly feeds, or gives a status that does harm where another, or curing it, would do.
-test('a new food does good', () => {
-  const does = (first: any, pools = {}) => {
-    const { label: _, narration: __, ...rest } = start('Item', 'edible', first, undefined, pools);
-    return rest;
-  };
-  const mv = { mv: { regen: { by_position: { standing: 1 } } } };
-  assert.deepEqual(does(undefined, mv), { resource: 'mv', amount: 10 });
-  assert.deepEqual(does(undefined), { applies: [{ status: 'x' }] });
-  const harmful = (_: string, at?: string) => (at ? undefined : 'sick');
-  assert.deepEqual(does(harmful), { cures: ['sick'] });
+// Breaks: a new food that restores or cures, or gives a status nobody picked (loka-mgcff.15).
+test('a new food gives a status, left for the author to pick', () => {
+  const words = { label: { prose: '~' }, narration: { prose: '~' } };
+  assert.deepEqual(start('Item', 'edible'), { ...words, applies: [{}] });
+});
+
+// Breaks: a riddle whose answer is no choice of its conversation (the compiler refuses it), or one with nothing to answer.
+test('a new riddle is answered by the first choice, and there is none without a choice', () => {
+  const riddle = (choices?: Obj) =>
+    added({ choices }, 'riddle', defs, 'source.DialogueDefinition', 0, {}, [], () => 'x')?.riddle;
+  assert.deepEqual(riddle({ yes: {}, no: {} }), { choice_id: 'yes', wrong: { prose: '~' } });
+  assert.equal(riddle({}), undefined);
+});
+
+// Breaks: a new light that burns for less than an hour, or a list of a few words starting with none, or not the first.
+test('a new light burns an hour, and a list that needs one of a few words has the first', () => {
+  const { capacity, initial, rate } = start('Item', 'fuel');
+  assert.deepEqual([capacity / rate, initial], [3600, capacity]);
+  const words = { type: 'array', minItems: 1, items: { enum: ['here', 'near'] } };
+  const def = { D: { properties: { targets: words } } };
+  assert.deepEqual(added({}, 'targets', def, 'D'), { targets: ['here'] });
 });
 
 // Breaks: a weapon starting with the first skill by name where others use another, or with a bandage's; a born skill
@@ -64,40 +74,4 @@ test('a new weapon needs the skill other weapons do, else one someone is born wi
   assert.equal(skill('weapon', [born]), 'bows');
   assert.equal(skill('bandage', [born]), 'axes');
   assert.equal(skill('weapon', [], []), undefined);
-});
-
-// Breaks: a harmful status given by a new food, as others give it or by its place in the list, with no kind to say so; one
-// others cure taken for one they give; or a good one marked so passed over.
-test('a new food never gives a status that does harm', () => {
-  const ref = (key: string) => `w@1:status/${key}`;
-  const eaten = (key: string, path = '.edible.applies[0].status') => ({ from: 'w@1:item/a', to: ref(key), path }); // prettier-ignore
-  const status = (s: Obj, edges: ReturnType<typeof eaten>[] = [], at = 'edible') =>
-    usual('status', ['aching', 'fed'], at, edges, { [ref('aching')]: s, [ref('fed')]: {} });
-  const HARMS = [
-    { kind: 'debuff' },
-    { per_tick: -1 },
-    { ticks: [{ per_tick: 1 }, { per_tick: -1 }] },
-    { modifies: [{ attribute: 'str', modifier: -1 }] },
-    { resistances: { physical: -100 } },
-    { fear: true },
-    { blocks: ['remove'] },
-    { allows: ['look'] },
-    { perception: { sight: 'blind' } },
-    { perception: { hearing: 'deaf' } },
-  ];
-  for (const s of HARMS) assert.equal(status(s, [eaten('aching')]), 'fed', JSON.stringify(s));
-  for (const s of [
-    {},
-    { per_tick: 1 },
-    { kind: 'buff', per_tick: -1 },
-    { modifies: [{ modifier: 1 }] },
-  ])
-    assert.equal(status(s), 'aching', JSON.stringify(s));
-  assert.equal(status({}, [eaten('fed')]), 'fed', 'as others give');
-  assert.equal(
-    status({}, [eaten('fed', '.edible.cures[0]')]),
-    'aching',
-    'one others cure is not given',
-  );
-  assert.equal(status(HARMS[0]!, [], ''), 'aching', 'any, for it to cure');
 });

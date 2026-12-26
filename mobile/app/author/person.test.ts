@@ -51,6 +51,7 @@ const caps = { schedule: 1, combat: 1, policy: 1, commerce: 1, fact: 1 };
 let source: Record<string, unknown>;
 let compiled: Record<string, unknown>;
 let cart: any;
+let canon: object;
 let bundle: unknown; // an area's one file
 let writes: { path: unknown[]; value?: unknown }[][] = [];
 let opens: string[] = [];
@@ -88,8 +89,8 @@ beforeEach(() => {
     price,
     currency: ref('resource', 'pennies'),
   });
-  const canon = {
-    npcs: { [HOB]: compiled },
+  canon = {
+    ...{ manifest: {}, lock: {}, npcs: { [HOB]: compiled } }, // no clock, and no wait
     services: { [at('service', 'mend')]: service('Mending', 3) },
     populations: { [at('population', 'hobs')]: { home: ref('room', 'loft') } },
     replenish: { [at('replenish', 'shelf')]: { items: [ref('item', 'pie')] } },
@@ -205,6 +206,28 @@ test('Add gives the parts they lack, and opens each', async () => {
   assert.deepEqual(adds(), []);
 });
 
+// Breaks: a fight or a schedule written for someone who leads a patrol, which the compiler refuses (patrol.ex:81-90), or
+// silence about why not; either lost for someone who leads none.
+test('someone who leads a patrol is given no fight and no schedule', async () => {
+  const led = (npc: string) =>
+    (canon = {
+      ...canon,
+      quests: { [at('quest', 'round')]: { patrol: { npc: ref('npc', npc) } } },
+    });
+  led('hob');
+  await page();
+  const dims = nodes(drawn()).filter((n) => n.props?.accessibilityState?.disabled);
+  assert.deepEqual(dims.map(words), [
+    'Schedulenot for someone who leads a patrol',
+    'Combatnot for someone who leads a patrol',
+  ]);
+  assert.ok(labels().includes('Attitude'));
+  led('ann');
+  await page();
+  await press('Combat');
+  assert.equal(writes.length, 1);
+});
+
 // Breaks: a fight's fields folded or by their engine names; its Adds missing; a world with no combat silent about why
 // there is no attack to add; an attitude counted as a fight, or lost for a person with none.
 test('a fight and an attitude are parts of their own, in plain words', async () => {
@@ -215,12 +238,14 @@ test('a fight and an attitude are parts of their own, in plain words', async () 
   let said = await page('Combat');
   assert.match(said, /Combat: 8 hit points.*Hit points.*Highest.*Regains each hour/);
   assert.ok(labels().includes('＋ Add attack') && labels().includes('＋ Add immunities'));
-  assert.doesNotMatch(said, /set up combat/);
+  assert.doesNotMatch(said, /needs fights/);
   assert.match(await page('Attitude'), /Attitude: can be hostile.*Hostile if.*fog/);
   cart = { requires: { capabilities: { policy: 1 } } }; // no combat at all, as a new game
   said = await page('Combat');
-  assert.match(said, /set up combat for this game first/);
+  assert.match(said, /needs fights in this game\. Turn on/);
   assert.ok(!labels().includes('＋ Add attack'));
+  canon = { ...canon, lock: { capabilities: { schedule: 1 } } }; // the player can wait: turning fights on ends that
+  assert.match(await page('Combat'), /this game\. .*the player can no longer wait\. Turn on/);
 });
 
 // Breaks: a case added after the room for when none holds, or one of an hour in an area's one file by the engine's words;

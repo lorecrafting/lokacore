@@ -1,8 +1,9 @@
 // The gestures of `Rules and actions here` (mapedit.ts runs them): a new rule or action that lives where it was added.
-import { declaring } from './allowed.ts';
+import { declaring, lacking, turnOn } from './allowed.ts';
 import type { MapRoom } from './map.ts';
 import type { Run } from './mapedit.ts';
 
+type Cart = { requires?: { capabilities?: object } };
 const no = (why: string): never => {
   throw new Error(why);
 };
@@ -17,7 +18,7 @@ export const here = async (s: Run, kind: 'reactions' | 'actions', name: string, 
     `${kind}/${name}.json`,
   );
 /** New rule `name` in `area` that waits for `on`, so lives with what that names, or with every room of area `zone`; its
- * other fields as `rest` has them, else its starter's. Resolves its file. */
+ * other fields as `rest` has them, else its starter's, with the modules their conditions need. Resolves its file. */
 export async function rule(
   s: Run,
   name: string,
@@ -28,6 +29,10 @@ export async function rule(
 ) {
   const told = await s.call('new', { kind: 'reactions', name, ...inArea(area) });
   const file = fileOf(told, `reactions/${name}.json`);
+  await s.change<Cart>('cartridge.json', (c) => [
+    ...(declaring(lacking(rest, c.requires?.capabilities ?? {})) ?? []),
+    ...Object.keys(rest).flatMap((f) => turnOn('reactions', f, c) ?? []),
+  ]);
   await s.change(file, () => [
     { path: ['on'], value: on },
     ...(zone ? [{ path: ['zone'], value: zone }] : []),
@@ -42,7 +47,7 @@ type Line = { room?: string; when?: object };
  * whatever file; a child's own list would replace its template's. Turns the lines on in a world that has none yet. */
 export async function lineIn(s: Run, file: string, r: MapRoom, had: boolean) {
   const owner = 'description_variant';
-  await s.change<{ requires?: { capabilities?: object } }>('cartridge.json', (c) =>
+  await s.change<Cart>('cartridge.json', (c) =>
     owner in (c.requires?.capabilities ?? {}) ? [] : (declaring([owner]) ?? []),
   );
   await s.change<{ room_line_variants?: Line[] }>(file, ({ room_line_variants: own }) => {

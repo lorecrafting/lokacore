@@ -1,4 +1,4 @@
-// size: allow 320, one recursion over a schema: a shape, its fields and its lists
+// size: allow 340, one recursion over a schema: a shape, its fields and its lists
 // The builder's generic schema renderer (design §6.4, slice 2.3): one source file's fields drawn from its kind's schema, each
 // gesture one `/change` op (mapedit.ts `change`). What a node draws as is kernel/ts/play/generic.ts `shapeOf`; the server validates.
 import type { ReactElement, ReactNode } from 'react';
@@ -39,8 +39,11 @@ import {
 import { lengthAt } from './lasting.tsx'; // a cycle: read at render time only
 import { choice, FLAT, offered, READS } from './abilitycaptions.ts';
 import { asRead, asRule, byUse, singular } from './order.ts';
-import { note } from './note.tsx';
-import { act } from './sheet.tsx';
+import { begun, full, short, waits } from './held.ts';
+import { known } from './known.ts';
+import { note, refusal } from './note.tsx';
+import { numbered } from './numbers.ts';
+import { act, unless } from './sheet.tsx';
 
 export const WORDS = {
   add: 'Add…',
@@ -53,9 +56,9 @@ export const WORDS = {
   off: 'Off',
   fields: 'Fields', // Add…'s groups (audit F4.7)
   mechanics: 'Mechanics',
-  needs: (caps: string[]) => `needs the ${caps.join(' and ')} module${caps.length > 1 ? 's' : ''}`,
   turnOn: '. Turn on',
   first: 'needs another field first',
+  waits: 'not while time passes by itself',
   shop: 'needs an item this person holds and one resource that never recovers',
   link: 'needs a link to itself: put the words that name it in [brackets]',
   required: '(required)',
@@ -95,7 +98,7 @@ export function field(at: At, path: Step[], node: Obj | undefined, value: unknow
   if (s.as === 'enum') return picks(at, path, s.options, value);
   if (s.as === 'const') return <Text style={inRow}>{choice(at.kind, s.value)}</Text>;
   if (s.as === 'scalar' && s.type === 'boolean') return picks(at, path, [true, false], value);
-  if (s.as === 'scalar' || s.as === 'claimed') return typed(at, path, s, value);
+  if (s.as === 'scalar' || s.as === 'claimed') return typed(at, path, node, s, value);
 }
 
 // a sheet's top fields, and the one a page draws (first.tsx `deep`), keep off its right edge; a nested block is inside one
@@ -115,6 +118,8 @@ function bar(
 ) {
   const key = id(at, path);
   const flag = s.as === 'const' && removable;
+  const [list, n] = [path.slice(0, -1), path.at(-1)];
+  const why = typeof n === 'number' ? waits(at.file, list, n) : undefined; // its list keeps its places
   const cut = own ? `${WORDS.remove} ${own.toLowerCase()}` : WORDS.remove;
   return (
     <View key="bar" style={nameRow()}>
@@ -123,15 +128,17 @@ function bar(
       {flag
         ? act(WORDS.on, () => set(at, path, s.value), undefined, `on ${key}`, value === s.value)
         : null}
-      {removable
-        ? act(
-            flag ? WORDS.off : cut,
-            () => drop(at, path, value),
-            undefined,
-            `remove ${key}`,
-            flag ? value !== s.value : undefined,
-          )
-        : null}
+      {removable && why
+        ? unless(why, cut, () => {}, `remove ${key}`)
+        : removable
+          ? act(
+              flag ? WORDS.off : cut,
+              () => drop(at, path, value),
+              undefined,
+              `remove ${key}`,
+              flag ? value !== s.value : undefined,
+            )
+          : null}
     </View>
   );
 }
@@ -152,7 +159,8 @@ export function block(
   const { told, name, plain: said } = headed(at, path, s, value);
   const holds = s.as === 'object' || s.as === 'array';
   const flat = FLAT[at.kind ?? '']?.includes(path.slice(at.entry ?? 0).join('.'));
-  const shut = holds && !head && !flat && told !== 'then' && folds(at, path); // a sentence never
+  const shut =
+    holds && !head && !flat && told !== 'then' && folds(at, path) && !short(at.file, path); // a sentence never, nor what is still to say
   const named = shut
     ? act(name, () => toggle(key), opened.has(key), `fold ${key}`)
     : (head ?? <Text style={LABEL}>{name}</Text>);
@@ -163,6 +171,7 @@ export function block(
     <View key={key} {...aiming(key, sides(at, path))}>
       {own ? null : top}
       {told || said ? null : note(about(at, node))}
+      {note(begun(at, path))}
       {hidden ? null : drawn()}
       {own ? top : null}
     </View>
@@ -186,7 +195,7 @@ function object(from: At, path: Step[], s: Extract<Shape, { as: 'object' }>, val
   const root = path.length === (at.entry ?? 0);
   const rule = at.kind === 'reactions' && root;
   const shown = (k: string) =>
-    (rule && k === 'when') || Object.hasOwn(v, k) || reveals().includes(id(at, [...path, k]));
+    (rule && k === 'when') || Object.hasOwn(v, k) || reveals().includes(id(at, [...path, k])) || short(at.file, [...path, k]); // prettier-ignore
   const drawn = (k: string) => shown(k) && !at.hide?.includes(id(at, [...path, k])); // At.hide
   const keys = [...new Set([...Object.keys(v), ...Object.keys(s.props)])].filter(drawn);
   const spawn = at.kind === 'populations' && root;
@@ -234,6 +243,8 @@ function array(at: At, path: Step[], items: Obj, value: unknown, keyed?: true) {
   const list = Array.isArray(value) ? value : [];
   const whole = (next: unknown[]) => set(at, path.length ? path : [], next);
   const own = path.slice(at.entry ?? 0);
+  const one = singular(own, keyed);
+  const why = waits(at.file, path, undefined, one);
   const ofHour = at.kind === 'npcs' && own[0] === 'daily_schedule' && own.length === 2; // not a list in a case's condition
   return [
     ...list.map((el, i) => (
@@ -241,21 +252,21 @@ function array(at: At, path: Step[], items: Obj, value: unknown, keyed?: true) {
         {block(at, [...path, i], items, el, true)}
         <View style={row}>
           {i > 0 && path.length
-            ? act(WORDS.up, () => whole(moved(list, i, i - 1)), undefined, `up ${i}`)
+            ? unless(why, WORDS.up, () => whole(moved(list, i, i - 1)), `up ${i}`, true)
             : null}
-          {path.length
-            ? act(WORDS.copy, () => whole(moved(list, i)), undefined, `copy ${i}`)
-            : null}
+          {path.length ? unless(why, WORDS.copy, () => whole(moved(list, i)), `copy ${i}`) : null}
         </View>
       </View>
     )),
-    act(
-      WORDS.item(singular(own, keyed)),
+    unless(
+      full(at.file, path, one),
+      WORDS.item(one),
       () =>
         ofHour
           ? whole(addCase(list))
-          : set(at, [...path, list.length], least(items, at.defs) ?? ''),
-      undefined,
+          : Array.isArray(value)
+            ? set(at, [...path, list.length], least(items, at.defs) ?? '')
+            : set(at, path, [least(items, at.defs) ?? '']), // no list yet: made with its first
       `item ${id(at, path)}`,
     ),
   ];
@@ -278,8 +289,9 @@ const written = (
   text ? { at: { ...text.at, undo: fieldName(at, path) }, path: [key as string] } : { at, path };
 
 /** A typed field (a string, a number, a text's words, a definition's key), written when it loses focus. */
-function typed(at: At, path: Step[], s: Shape, value: unknown) {
-  const long = at.long?.(at, path, value, s) ?? lengthAt(at, path, s, value);
+// size: allow 48, one field: its draft, what it says of it, its write and its box read one another
+function typed(at: At, path: Step[], node: Obj | undefined, s: Shape, value: unknown) {
+  const long = at.long?.(at, path, value, s) ?? lengthAt(at, path, node, s, value);
   if (long) return long;
   const number = s.as === 'scalar' && s.type !== 'string';
   const words = s.as === 'claimed' && s.claim === 'TextKey';
@@ -292,12 +304,16 @@ function typed(at: At, path: Step[], s: Shape, value: unknown) {
   const prose = words && (value === undefined || plain(value));
   const shown = text?.words ?? String((plain(value) ? value.prose : value) ?? '');
   const one = oneLined(at.kind, String(path.at(-1)), shown);
+  const said = (t = drafts.get(key)?.trim()) =>
+    number && t && t !== shown ? numbered(node, at.defs, path, t) : undefined;
   const write = () => {
     const t = drafts.get(key);
-    const v =
-      t === undefined ? undefined : typedIn(words && t !== shown ? saidWords(t, one) : t, number);
+    const n = said();
+    if (n?.no) return known.redraw(); // kept, and said below
+    const v = number ? n?.v : t && typedIn(words && t !== shown ? saidWords(t, one) : t);
     drafts.delete(key);
-    if (v !== undefined && !Number.isNaN(v) && String(v) !== shown)
+    if (number) known.redraw(); // what it said of the last try goes
+    if (v !== undefined && v !== '' && String(v) !== shown)
       void set(own.at, own.path, prose ? { prose: v } : v, BUSY)?.then(
         (ok) => (ok ? wrote(id(at, path)) : keep(key, t!)), // not written: leaving the field again writes it
       );
@@ -316,5 +332,7 @@ function typed(at: At, path: Step[], s: Shape, value: unknown) {
       {...focusing(box, write)}
     />
   );
-  return keys?.length ? [input, picks(at, path, keys, value)] : input; // a reference's keys, as picks
+  if (keys?.length) return [input, picks(at, path, keys, value)]; // a reference's keys, as picks
+  const no = said()?.no;
+  return no ? [input, refusal(no)] : input;
 }
