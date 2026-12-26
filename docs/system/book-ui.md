@@ -1263,8 +1263,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   side the name of the room the exit leads to (two lines at most) over `a door` or `one way`, or the bare
   direction, dim and dashed. One side opens at a time, under the cross; a second press or `Close` shuts it,
   and it stays open over the reload its own edit brings. A way says where it leads and whether there is a
-  way back, then `Go there` (the player is put in that room with all they hold, a recorded step; only where the game refuses
-  that, as in a fight or a cutscene, does the playtest start again there, and the news line says so), `Door` and `Lock` (a new closed or locked barrier on both faces,
+  way back, then `Go there` (the player is put in that room with all they hold, a recorded step; where the game refuses
+  that, as in a fight, a cutscene or a rest, they stay and the news line says why: `Start again`, in the playtest, is its own press), `Door` and `Lock` (a new closed or locked barrier on both faces,
   under a generated `barrier_N` key; Lock also makes its key, an item `barrier_N_key` in this room, every word unwritten,
   since a lock no reachable key opens is refused), `One-way` (drops the way back) and `Remove` (both ways); Door and Lock
   are greyed with the reason (`one-way: no way back`) where there is no way back. With a door on it, `A door`
@@ -1693,7 +1693,7 @@ its rule against actions.
   current room when that room is on the level, else on the level's middle, and the author pans. A press on a room that moves past a
   tap's slop pans and selects nothing.
 - **Selection.** A tap selects a room and never plays. A bar under the drawing reads
-  `<title> — selected` (the box's words), then `Go there` (play starts in that room, as `Start in this room` does) and
+  `<title> — selected` (the box's words), then `Go there` (the player is put in that room, as from a way out) and
   `Edit` (its own page opens on top). The bar shows without scrolling the sheet. A selected room that is renamed or deleted is no longer selected.
 - **Unplaced.** Rooms with no cell are a row under the drawing: `Unplaced (n):`, then one button
   per room, in the box's words; a press selects that room as a tap on its box does.
