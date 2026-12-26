@@ -280,7 +280,7 @@ export function atOf(file: string, g: Got) {
     g.kind,
     doc,
     g.defs,
-    !!referrers(file) || (g.kind === 'rooms' && laidOut()),
+    referrers(file) !== 0 || (g.kind === 'rooms' && laidOut()),
   );
   const claim = claims(g.kind, doc);
   const at: At = {

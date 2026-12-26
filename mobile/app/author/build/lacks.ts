@@ -41,8 +41,8 @@ const LIMITS: Record<string, [(v: any, n: any) => boolean, string?]> = {
   uniqueItems: [(v, n) => n && Array.isArray(v) && new Set(v.map((x) => JSON.stringify(x))).size < v.length], // prettier-ignore
 };
 
-/** The maps the compiler wants an entry in and the schema does not say so (lib/loka/content ancestries.ex, derived.ex). */
-const SOME = ['ancestries', 'per_slot'];
+/** The maps the compiler wants an entry in and the schema does not say so (lib/loka/content ancestries.ex, derived.ex, status.ex). */
+const SOME = ['ancestries', 'per_slot', 'perception'];
 /** Of a table of bands, the starts the compiler refuses (resources.ex `ordered?`): one said twice, and none at 0. */
 const unordered = (v: unknown, path: Step[]): Lack[] => {
   const cuts = (Array.isArray(v) ? v : []).map((b) => (b as Obj)?.at_percent);
