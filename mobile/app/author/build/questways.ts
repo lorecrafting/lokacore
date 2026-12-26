@@ -42,7 +42,7 @@ const speaker = (talk: string) => {
 const sections = { reaction: 'reactions' } as Record<string, string>;
 /** The rule as its author wrote it: a stretch after a wait is the rule's (the compiler parts them), a copy for one room of
  * an area its area's. The name of the first is the second's, so a rule is told once. */
-function written(ref: string) {
+export function written(ref: string) {
   const own = known.files[ref] ?? known.story?.bundled?.[ref];
   const whole = own ? ref : ref.replace(/_wait_\d+$/, '');
   const rule = canon()[sections[kindOf(ref)] ?? '']?.[whole] ? whole : ref;

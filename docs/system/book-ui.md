@@ -1490,13 +1490,14 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
 
 ### Quests, cutscenes, rules and the rest
 
-- **A quest's own page** (`quest.tsx`, `questpage.tsx`, `questsaid.ts`, `questwalk.tsx`, `questjournal.tsx`; loka-mgcff.6). Every list, link and
+- **A quest's own page** (`quest.tsx`, `questpage.tsx`, `questsaid.ts`, `questwalk.tsx`, `questjournal.tsx`, `questshown.tsx`; loka-mgcff.6, loka-mgcff.23). Every list, link and
   `New quests` opens it; its plain form is under `Fields`, and one kept in its area's one file has only that. At its head, one line says how
   it stands in the playtest: its state, the time left and, not started, where the person who offers it is, with `Go there`; then a sentence for
   whether it can be taken again, and what the journal calls it while its pencil is open or there is nothing else to say. Then a path, read downwards, as a player lives it: `Begins`, `Goal met`, and each ending and failure
   under its own name. A stop has the journal's words there, as the player reads them, and under them a sentence for what brings the player to it: the offer,
   answers, actions, rules and scenes that start or end it, the goal, the time limit, and its hints. A stop has one pencil: its words open in their box and its sentence to be changed, each value opening its field under it, or
-  leads to the thing that brings it. Words two endings or more share stand once, over them all, with a pencil of their own; one such ending alone shows them. An ending's pencil can give it its own. What the quest it extends writes is read there, with no pencil, merged map by map as the compiler does.
+  leads to the thing that brings it. Words two endings or more share stand once, over them all, with a pencil of their own; one such ending alone shows them. An ending's pencil can give it its own. Under the journal's words stand those the rules show the player as it ends that way, changed by the same pencil; with none, the pencil offers
+  `Words when it ends this way`: a step that shows unwritten words, right after the one that ends the quest where a single rule does, else in a new rule that answers the ending. What the quest it extends writes is read there, with no pencil, merged map by map as the compiler does.
   A swap's goal is the swap, and a condition or a walk the goal does not use is said to be unused.
   At its foot: `Walkthrough`, shut until pressed: who or what starts it, what names it `While it runs`, its goal, each ending and failure
   with what brings it, and `What follows`, each line opening its home, the part the playtest stands at marked; past ten
