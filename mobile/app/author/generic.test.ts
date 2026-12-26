@@ -86,8 +86,8 @@ load();
 await settle();
 
 let n = 0;
-/** `doc` opened as a fresh file of `kind`, each row of it (`rows`) open: its sheet's nodes, redrawn on each call. */
-async function opened(kind: string, doc: unknown, rows = true) {
+/** `doc` opened as a fresh file of `kind`, each row of it open: its sheet's nodes, redrawn on each call. */
+async function opened(kind: string, doc: unknown) {
   const file = ROOTS.includes(kind) ? `${kind}.json` : `${kind}/f${n++}.json`;
   files.set(file, doc);
   if (ROOTS.includes(kind)) (load(), await settle()); // a new /story: the sheet reads the file again
@@ -107,7 +107,7 @@ async function opened(kind: string, doc: unknown, rows = true) {
   if (kind !== 'cartridge') await press('rest'); // a cutscene's
   await press(`fold ${file}:["+advanced"]`); // its engine fields
   const shutRow = (x: any) => /^fold [^:]+:\["\w+"\]$/.test(x.key) && !x.props['aria-expanded'];
-  if (rows) for (const x of shown().filter(shutRow)) (x.props.onPress(), await settle());
+  for (const x of shown().filter(shutRow)) (x.props.onPress(), await settle());
   /** Opens the field at `path`, if no case before did (a root file's stay open). */
   const unfold = async (path: unknown[]) => {
     const key = `fold ${file}:${JSON.stringify(path)}`;

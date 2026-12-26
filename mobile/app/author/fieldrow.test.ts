@@ -1,0 +1,39 @@
+// A field of Everything else as a row (build/fieldrow.tsx; docs/system/book-ui.md "Author mode").
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
+import type { At, Obj } from './build/formwrite.ts';
+
+await import('./build/Build.tsx'); // the app's registration of the pages
+const { block } = await import('./build/form.tsx');
+const { fieldRow } = await import('./build/fieldrow.tsx');
+const { opened } = await import('./build/formwrite.ts');
+const defs = JSON.parse(
+  readFileSync(new URL('../../../schemas/source/defs.schema.json', import.meta.url), 'utf8'),
+).$defs;
+/** Each field of `doc`, a file of `kind`, as it is drawn now. */
+const drawn = (kind: string, def: string, doc: Obj) => {
+  const at = { file: `${kind}/x.json`, kind, was: 'w', defs, seen: [] } as unknown as At;
+  const of = defs[`source.${def}`].properties;
+  return Object.keys(doc).map((k) => nodes(fieldRow(block, at, [k], of[k], doc[k], true)));
+};
+
+// Breaks: a row that says seconds as a bare number, or stands open with its box and its Remove beside it.
+test('a field is a row with its value in words; its box and its Remove are in the card under it', () => {
+  const row = () => drawn('replenish', 'ReplenishPlan', { cap: 3, every: 5400 });
+  const says = () => row().map((r) => words(r[0]));
+  const removes = () => row().flat().filter((x) => /^remove /.test(x.key)).length; // prettier-ignore
+  assert.deepEqual(says(), ['Until there are: 3', 'Every: 1 hour 30 minutes']);
+  assert.equal(removes(), 0);
+  opened.add('replenish/x.json:["cap"]');
+  assert.equal(removes(), 1);
+  assert.equal(says()[1], 'Every: 1 hour 30 minutes');
+});
+
+// Breaks: a file with a value of the wrong kind (a person can write one by hand) crashing the page that would mend it.
+test('a value of the wrong kind still has a row to mend it from', () => {
+  const doc = { items: 5, from: 'x', count: {}, every: 'soon' };
+  const says = drawn('replenish', 'ReplenishPlan', doc).map((r) => words(r[0]).split(':')[0]);
+  assert.deepEqual(says, ['Items', 'From', 'Most at a time', 'Every']);
+});
