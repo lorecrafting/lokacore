@@ -71,3 +71,13 @@ New in the delta:
 ### Verdict of the re-check
 
 APPROVE WITH NOTES: R2 and R3 are open and hold nothing up. CI at `d9bd14958` had not finished when this was written.
+
+## Re-check, second delta
+
+- Commit `b4d9e88a250874257ec8370e627375e4d0bb4f07`, the delta from `d9bd14958` only (the fix of loka-pi0di, and R3). CI there: `graph-diff` succeeded, `ci` and `book-e2e` not finished when this was written.
+- **loka-pi0di**, `mobile/app/author/build/sheet.tsx:79`: sound. In Chrome at 390, after a reload with `/story` and `/source` held back, the page stood at 150 whole, with `overflow-anchor: none`. A wheel to 210 left that style on until the next redraw, less than 3 s later; then 40 px put in over the view moved the page to 250, so the browser keeps the line again.
+  Nothing else in a sheet needs the browser's keeping before the author's first scroll: while a place is wanted, each growth heard sets the page back to it, and `arrive.ts`, `fieldstyle.ts`, `onward.tsx`, `page.ts` and `world.tsx` scroll by themselves.
+- **R3** fixed: `notebook.test.ts` fails with `wanted` for `wanted === on` (`project`, expected `worlds`).
+- **R2** open, to be looked at once #980 is in.
+
+APPROVE WITH NOTES: no new finding.
