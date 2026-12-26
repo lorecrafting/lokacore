@@ -199,7 +199,7 @@ function first(content_hash: string, fresh: World, host: Host): Meta {
     capability_lock: fresh.cartridge.lock,
     rule_ir: requires.rule_ir,
     world_context_id: fresh.context,
-    numeric_profile: null, // ponytail: neither kernel exports a profile version yet
+    numeric_profile: null, // ponytail: the kernel exports no profile version yet
     rng_profile: null,
   };
   const [lineage_id, run_id] = [host.newId(), host.newId()];

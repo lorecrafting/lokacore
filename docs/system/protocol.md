@@ -120,8 +120,8 @@ clock or costs (invariant `rejection_consumes_nothing`, `kernel/ts/src/runtime/i
 
 `compose` (`kernel/ts/src/foundation/compose.ts:55`) applies ops in order to an overlay over the
 committed state (`State`, `:39`). Each
-op has one MutationTarget (`foundation/compose.ts:50`); a second writer group on a target already written
-faults `conflicting_write` (`:104`), no last-writer-wins. Ops and preconditions:
+op has one MutationTarget (`foundation/compose_target.ts:11`); a second writer group on a target already written
+faults `conflicting_write` (`foundation/compose.ts:73`), no last-writer-wins. Ops and preconditions:
 
 | Op | Target | Precondition |
 |---|---|---|

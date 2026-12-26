@@ -1159,6 +1159,30 @@
       }
     },
     {
+      "id": "cooldown-start-after-base-clock",
+      "state": "base",
+      "ops": [
+        {
+          "op": "cooldown.start",
+          "writer_group": 0,
+          "actor_id": "a0000000-0000-4000-8000-000000000000",
+          "action": "ring_bell",
+          "at": 7
+        }
+      ],
+      "expected": {
+        "fault": {
+          "kind": "fault",
+          "code": "precondition_failed",
+          "target": {
+            "kind": "cooldown",
+            "actor_id": "a0000000-0000-4000-8000-000000000000",
+            "action": "ring_bell"
+          }
+        }
+      }
+    },
+    {
       "id": "conflict-cooldown-two-groups",
       "state": "base",
       "ops": [
@@ -2796,6 +2820,29 @@
       }
     },
     {
+      "id": "transfer-into-itself-from-wrong-source",
+      "state": "base",
+      "ops": [
+        {
+          "op": "entity.transfer",
+          "writer_group": 0,
+          "entity_id": "30000000-0000-4000-8000-000000000000",
+          "source_id": "10000000-0000-4000-8000-000000000000",
+          "destination_id": "30000000-0000-4000-8000-000000000000"
+        }
+      ],
+      "expected": {
+        "fault": {
+          "kind": "fault",
+          "code": "precondition_failed",
+          "target": {
+            "kind": "containment",
+            "entity_id": "30000000-0000-4000-8000-000000000000"
+          }
+        }
+      }
+    },
+    {
       "id": "transfer-into-descendant",
       "state": "base",
       "ops": [
@@ -3607,6 +3654,34 @@
       }
     },
     {
+      "id": "job-schedule-existing-at-past-time",
+      "state": "base",
+      "ops": [
+        {
+          "op": "job.schedule",
+          "writer_group": 0,
+          "job_id": "d1000000-0000-4000-8000-000000000000",
+          "job": {
+            "cartridge_id": "lantern",
+            "cartridge_version": "0.1.0",
+            "kind": "schedule",
+            "key": "bram"
+          },
+          "due_time": 5
+        }
+      ],
+      "expected": {
+        "fault": {
+          "kind": "fault",
+          "code": "precondition_failed",
+          "target": {
+            "kind": "job",
+            "job_id": "d1000000-0000-4000-8000-000000000000"
+          }
+        }
+      }
+    },
+    {
       "id": "job-schedule-at-current-time",
       "state": "base",
       "ops": [
@@ -3997,6 +4072,39 @@
           "op": "job.complete",
           "writer_group": 0,
           "job_id": "d1000000-0000-4000-8000-000000000000"
+        }
+      ],
+      "expected": {
+        "fault": {
+          "kind": "fault",
+          "code": "precondition_failed",
+          "target": {
+            "kind": "job",
+            "job_id": "d1000000-0000-4000-8000-000000000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "job-complete-due-only-before-a-later-clock-op",
+      "state": "base",
+      "ops": [
+        {
+          "op": "time.advance",
+          "writer_group": 0,
+          "from": 6,
+          "to": 50
+        },
+        {
+          "op": "job.complete",
+          "writer_group": 0,
+          "job_id": "d1000000-0000-4000-8000-000000000000"
+        },
+        {
+          "op": "time.advance",
+          "writer_group": 0,
+          "from": 50,
+          "to": 8
         }
       ],
       "expected": {
