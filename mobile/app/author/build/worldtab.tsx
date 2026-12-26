@@ -105,18 +105,21 @@ export function keeps(read: Read) {
 export const joined = <T,>(parts: (string | T)[], and = ' and ') =>
   parts.flatMap((p, i) => (i ? [i === parts.length - 1 ? and : ', ', p] : [p]));
 
-/** What the cartridge lacks, in words, and the turning on of each: not `dev` (loka-hcnlh.65), nor one no kernel rule
- * runs yet, as the kernel then refuses the whole world (loka-hcnlh.188). */
-export function leaves(cart: { doc: unknown; was: string }) {
-  const caps = (cart.doc as Cart).requires?.capabilities ?? {};
-  const lack = CAPS.filter(
+const capsOf = (doc: unknown) => (doc as Cart).requires?.capabilities ?? {};
+/** The modules cartridge `doc` lacks: not `dev` (loka-hcnlh.65), nor one no kernel rule runs yet, as the kernel then
+ * refuses the whole world (loka-hcnlh.188). */
+export const lacking = (doc: unknown) =>
+  CAPS.filter(
     (c) =>
       c.key !== 'dev' &&
       Object.hasOwn(INSTALLED.capabilities, c.key) &&
-      !Object.hasOwn(caps, c.key),
+      !Object.hasOwn(capsOf(doc), c.key),
   );
+/** What the cartridge lacks, in words, and the turning on of each. */
+export function leaves(cart: { doc: unknown; was: string }) {
+  const lack = lacking(cart.doc);
   if (!lack.length) return null;
-  const need = needed(caps);
+  const need = needed(capsOf(cart.doc));
   const [first, rest] = [lack.filter((c) => need.has(c.key)), lack.filter((c) => !need.has(c.key))];
   const on = (c: (typeof CAPS)[number]) => () =>
     void run(() =>

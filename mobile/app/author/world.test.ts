@@ -23,6 +23,8 @@ const { refused, run } = await import('./build/roomedit.tsx');
 const { show } = await import('./build/settings.tsx');
 const { openCard } = await import('./build/settingsrows.tsx');
 const { WORDS: TURN } = await import('./build/worldtab.tsx');
+const { found, seek } = await import('./build/search.tsx');
+const { pick } = await import('./build/palette.tsx');
 const { BUSY, opened: trays } = await import('./build/formwrite.ts');
 const { keyOf } = await import('./build/saidline.tsx');
 
@@ -156,7 +158,7 @@ test('with no resources.json, a cartridge resource field refuses gold and offers
   files.delete('resources.json'); // before any test reads it
   const s = await cartridge();
   sent();
-  const input = s.shown().find((x) => x.props?.value === 'mv' && x.props.onBlur);
+  const input = s.shown().find((x) => x.props?.value === 'MV' && x.props.onBlur);
   input.props.onChangeText('gold');
   input.props.onBlur();
   await settle();
@@ -190,6 +192,31 @@ test('a resource New hp writes {}, focus the blank row; gold offers its typed fi
   assert.ok(
     !keys.some((k) => k.startsWith('resources.json:["resources","gold"') && k.endsWith('"+key"]')),
   );
+});
+
+// Breaks: the name of a mechanic the world leaves out finds nothing, by its key or its words; one it has is found as if
+// it did not; or a press on it does not open the turning on of it.
+test('search finds a mechanic not turned on, or a part of World settings, and opens it there', async (t) => {
+  const cart = structuredClone(files.get('cartridge.json'));
+  t.after(() => ((storyFiles = {}), seek(''), files.set('cartridge.json', cart)));
+  const { patrol: _p, escort: _e, ...on } = cart.requires.capabilities;
+  files.set('cartridge.json', { ...cart, requires: { capabilities: on } });
+  const no = () => {};
+  (story(api, no, no, no), await settle());
+  await opened('def:cartridge.json'); // read
+  const rows = (of: string) => (seek(of), found(() => true).map((i) => `${i.label} | ${i.detail}`));
+  assert.ok(rows('patrols').includes('Patrols | Not turned on · World settings'));
+  assert.ok(rows('escort').includes('Escorts | Not turned on · World settings'));
+  assert.ok(!rows('quests').some((r) => r.includes('Not turned on')));
+  assert.ok(rows('levelling').includes('Levels | World settings'));
+  const open = async (of: string, label: string) => {
+    show('The game');
+    seek(of);
+    pick(found(() => true).find((i) => i.label === label)!);
+    return (await opened('def:cartridge.json')).shown().map((x) => String(x.key));
+  };
+  assert.ok((await open('patrols', 'Patrols')).includes('on patrol'));
+  assert.ok(!(await open('levelling', 'Levels')).includes('on patrol'));
 });
 
 // break: Turn on writes elsewhere, or the cartridge is not read again, so shop stays greyed
@@ -303,9 +330,9 @@ test('a cartridge resource field picks hp, ma, mv and resources.json keys', asyn
   const picks = nodes(at(['world', 'movement', 'cost', 'resource'])?.props.children).filter(
     (x) => x.props?.onPress,
   );
-  assert.deepEqual(picks.map(words), ['focus', 'gold', 'hp', 'ma', 'mv', 'New pool']); // by name
+  assert.deepEqual(picks.map(words), ['focus', 'gold', 'HP', 'MA', 'MV', 'New pool']); // by name
   sent();
-  const input = s.shown().find((x) => x.props?.value === 'mv' && x.props.onBlur);
+  const input = s.shown().find((x) => x.props?.value === 'MV' && x.props.onBlur);
   input.props.onChangeText('nope');
   input.props.onBlur();
   await settle();

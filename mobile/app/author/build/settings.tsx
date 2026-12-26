@@ -51,6 +51,10 @@ const PARTS: [name: string, own: string[], world: string[]][] = [
 /** Those with a row of their own words; the rest stand in one. */
 const APART = ['The game', 'Name', 'Files'];
 export const NAMES = PARTS.map(([name]) => name);
+/** The others as the search finds them, by name or by what they set (search.tsx). */
+export const SEEKABLE = PARTS.filter(([name]) => !APART.includes(name)).map(
+  ([label, own, world]) => ({ label, key: [...own, ...world].join(' ') }),
+);
 /** Opens part `name`: a field a Checks row still points at, which may have no box, no longer says which part shows. */
 export const show = (name: string) => (unaim(aim.key), turnTo(name));
 /** Opens part `name`'s card, and so all that no sentence says. */
