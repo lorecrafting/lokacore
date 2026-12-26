@@ -17,7 +17,8 @@ export type Tried = {
   nothing: string[]; // pressed and answered, and still nothing written
   later: string[]; // greyed, with why
 };
-const FOLD = /^(＋ Add to it|＋ Add something|Everything else|More…|Add…|Exits|Edit .*)$/;
+const FOLD =
+  /^(＋ Add to it|＋ Add something|Everything else|More…|Add…|Turn one on|Exits|Edit .*)$/;
 const ADD = /^(＋|Add |New |No exit north|\W*Turn on)/;
 // New world writes nothing in this world, but opens another: the one `blank` starts from
 const NOT = /^(Cancel|Close|Back|Not now|Done|Delete|Remove|Move|Open|Copy|New world$)/;
@@ -71,7 +72,7 @@ async function options(s: State, grey: (name: string) => void): Promise<Option[]
       const name = label(n);
       if (before.has(name)) continue;
       if (FOLD.test(name)) folds.push([...path, name]);
-      else if ((/Add/.test(last ?? '') || ADD.test(name)) && !NOT.test(name))
+      else if ((/Add|Turn one on/.test(last ?? '') || ADD.test(name)) && !NOT.test(name))
         if (!found.some((o) => o.name === name)) found.push({ name, path });
     }
   }

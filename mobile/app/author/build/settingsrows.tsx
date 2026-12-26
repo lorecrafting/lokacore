@@ -1,0 +1,69 @@
+// The rows of World settings' Everything else (docs/design/build-quiet.html, `.rows`): one sentence a row, and under it
+// the card of its pressed value, one card open at a time.
+import type { ReactNode } from 'react';
+import { Text, View } from 'react-native';
+import { buildType, size, space } from '../../book/tokens.ts';
+import { ink } from './build.ts';
+import { opened } from './formwrite.ts';
+import { known } from './known.ts';
+import { picker, sentence, value, type Value } from './quiet.tsx';
+
+const KEY = 'settings '; // in the sheet's open set, so a reload keeps it
+export const isOpen = (name: string) => opened.has(KEY + name);
+export const shut = () => opened.forEach((k) => k.startsWith(KEY) && opened.delete(k));
+export const openCard = (name: string) => (shut(), void opened.add(KEY + name));
+let left = () => {};
+/** What leaving a card also does (settings.tsx: a field a Checks row points at lets go of it). */
+export const onTurn = (run: () => void) => void (left = run);
+/** The value `text`, a press on which opens card `name`, or shuts it. */
+export function card(text: string, name = text): Value {
+  const open = isOpen(name);
+  const press = () => (left(), open ? shut() : openCard(name), known.redraw());
+  return { text, key: name, open, press };
+}
+type Cards = Record<string, () => ReactNode>;
+const under = (cards: Cards) => {
+  const name = Object.keys(cards).find(isOpen);
+  return name && picker(cards[name]!());
+};
+/** One sentence, its values in ink, and the card of the pressed one. */
+export const rowOf = (key: string, pieces: (string | Value)[], cards: Cards = {}) => (
+  <View key={`row ${key}`} style={ROW}>
+    {sentence(pieces, true)}
+    {under(cards)}
+  </View>
+);
+/** One row of values with no sentence round them. */
+export const valuesRow = (key: string, cards: Cards) => (
+  <View key={`row ${key}`} style={ROW}>
+    <View style={VALUES}>
+      {Object.keys(cards)
+        .map((n) => card(n))
+        .map((v) => value(v.text, v.key, v.press, v.open))}
+    </View>
+    {under(cards)}
+  </View>
+);
+/** The one row a file, a key and a version stand in, small and last. */
+export const programmerRow = (said: string, change: string, cards: Cards) => {
+  const v = card(change, Object.keys(cards)[0]);
+  return (
+    <View key="row programmer" style={ROW}>
+      <Text style={SMALL}>
+        {said} {value(v.text, v.key, v.press, v.open)}
+      </Text>
+      {under(cards)}
+    </View>
+  );
+};
+// mutate-skip: layout, all of it below
+const ROW = {
+  minHeight: size.touch,
+  justifyContent: 'center',
+  marginHorizontal: space.md,
+  paddingVertical: space.sm,
+  borderTopWidth: size.rule,
+  borderColor: ink('line'),
+} as const;
+const VALUES = { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg } as const;
+const SMALL = { ...buildType.note, color: ink('dim') } as const;
