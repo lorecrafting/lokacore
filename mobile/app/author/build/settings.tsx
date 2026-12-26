@@ -102,6 +102,12 @@ function sections(m: Made, doc: Obj) {
   ]);
   return { lines, said: pathsOf(parts.flatMap(([, p]) => p)) };
 }
+const POOLS = ['world', 'death', 'restore'];
+/** What would be drawn with nothing to do there: a clock with no other to pick, and a group whose every field is `said`. */
+const idle = (doc: Obj, said: (string | number)[][]) => [
+  ...((doc.time_policy as Obj)?.profile === 'real_elapsed' ? [['time_policy', 'profile']] : []),
+  ...(['hp', 'mv'].every((k) => said.some((p) => p.join() === [...POOLS, k].join())) ? [POOLS] : []), // prettier-ignore
+];
 const fold = (key: string, body: () => ReactNode) => ({
   ...{ open: opened.has(key), turn: () => toggle(key), body },
 });
@@ -131,7 +137,7 @@ export function settings(
   turnToAimed(m, said);
   const world = (doc.world ?? {}) as Obj;
   const [w] = shapeOf(s.props.world, world, at.defs, at.seen);
-  const hide = [...(at.hide ?? []), ...said.map((p) => id(at, p))]; // a sentence has them
+  const hide = [...(at.hide ?? []), ...[...said, ...idle(doc, said)].map((p) => id(at, p))]; // a sentence has them
   const inWorld = worldAt(m, hide);
   const chips = [...adding(at, [], s, doc), ...(w.as === 'object' ? adding(inWorld, ['world'], w, world) : [])]; // prettier-ignore
   const name = shown();

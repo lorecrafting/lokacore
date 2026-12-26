@@ -64,7 +64,9 @@ export function worldRows(read: Read) {
     <View key="files" style={row}>
       {Object.entries(ROOT)
         .filter(([f]) => f !== 'cartridge.json' && read(f))
-        .map(([f, name]) => act(name, () => known.open(`def:${f}`), undefined, f))}
+        .map(([f, name]) =>
+          act(name, () => known.open(f === 'facts.json' ? 'facts' : `def:${f}`), undefined, f),
+        )}
     </View>,
     <View key="caps" style={row}>
       {cart && modules(cart)}

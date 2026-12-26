@@ -112,15 +112,17 @@ export function tellApart(all: { ref?: string; name?: string }[]) {
   };
 }
 
-/** The compiler's words with each thing it names by its name, and no schema path or file ending. */
+/** The compiler's words with each thing it names by its name, and no schema path, file ending, or advice on folders and
+ * commands, which Build has none of. */
 function tidy(words: string) {
   const named = (key: string) => {
     const bare = key.replace(/^[\w-]+@[\d.]+:/, '').replace(/\.json$/, '');
-    const of = things().filter((t) => t.key === bare || t.ref.endsWith(`:${bare}`));
+    const of = things().filter((t) => t.key === bare || t.ref.endsWith(`:${bare}`) || `/${known.files[t.ref]}`.endsWith(`/${bare}.json`)); // prettier-ignore
     return `“${of.length === 1 ? of[0]!.name : spaced(bare)}”`;
   };
   return words
     .replace(/\s*[^.]*\bschemas\/\S*/g, '')
+    .replace(/[^.]*(`bin\/|\bareas\/)[^.]*\./g, '')
     .replace(/`([^`]+)`/g, (_, key: string) => named(key))
     .replace(/\b[\w-]+@[\d.]+:/g, '')
     .replace(/\.json\b/g, '')

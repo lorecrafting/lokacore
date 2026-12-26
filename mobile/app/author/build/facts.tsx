@@ -7,6 +7,7 @@ import { reads } from '../../../../kernel/ts/play/reads.ts';
 import { fromRef } from '../../../../kernel/ts/play/storylist.ts';
 import { space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
+import { tellApart } from './checksaid.ts';
 import { made, unread } from './contents.tsx'; // a cycle: read at render time only
 import { RULED } from './fieldstyle.ts';
 import { deep, formOf } from './first.tsx';
@@ -18,7 +19,7 @@ import { asRead } from './order.ts';
 import * as quiet from './quiet.tsx';
 import { inRow, refusal, row } from './roomedit.tsx';
 import { act, sheets } from './sheet.tsx';
-import { asName, plain } from './things.ts';
+import { asName, plain, thingOf } from './things.ts';
 
 const WORDS = {
   title: 'Facts',
@@ -26,6 +27,8 @@ const WORDS = {
   find: 'Search facts',
   whose: { player: 'About the player', instance: 'About the world' } as Record<string, string>,
   edit: (what: string) => `Edit “${what}”`,
+  starts: (as: string) => `Starts as ${as}. `,
+  value: { true: 'yes', false: 'no' } as Record<string, string>,
   set: 'Set by ',
   read: 'Read by ',
   unset: 'Nothing sets it.',
@@ -49,23 +52,34 @@ let sought = '';
 
 type Edge = { from: string; path: string; set?: boolean };
 type By = { set: (string | quiet.Value)[]; read: (string | quiet.Value)[] };
-/** What a world setting does to a fact it names: the engine's own theft sets it, and what buys an item reads it. */
-function setting({ path, set }: Edge, by: By) {
+/** What a setting at `path` of cartridge.json's `from`, its `world` or its ancestries, does to a fact it names: the engine's
+ * own theft sets it, and what buys an item reads it. */
+function setting({ from, path, set }: Edge, by: By) {
   const say = (text: string): quiet.Value => {
     const go = () => {
-      aimAt(SETTINGS, ['world', /^\.(\w+)/.exec(path)![1]!]);
+      aimAt(SETTINGS, [from, /^\.(\w+)/.exec(path)![1]!]);
       known.open(`def:${SETTINGS}`);
     };
-    return { text, key: `world${path}`, open: false, press: go, leads: go };
+    return { text, key: `${from}${path}`, open: false, press: go, leads: go };
   };
   if (path === '.theft.stolen') (by.set.push(say(WORDS.theft)), by.read.push(say(WORDS.fence)));
   else if (path.startsWith('.death_credit')) by.set.push(say(WORDS.kill));
   else by[set ? 'set' : 'read'].push(say(WORDS.settings));
 }
+/** `by` with each ref by its name, two of one name told apart. */
+function called(by: By): By {
+  const refs = [...by.set, ...by.read].filter((n) => typeof n === 'string');
+  const name = tellApart(refs.map((ref) => ({ ref, name: plain(ref) })));
+  const say = (n: string | quiet.Value) => {
+    if (typeof n !== 'string') return n;
+    const [text, go] = [name(n, plain(n)), asName(n)];
+    return typeof go === 'string' ? text : { ...go, text };
+  };
+  return { set: by.set.map(say), read: by.read.map(say) };
+}
 /** What sets and what reads each fact, each thing once. */
 function used() {
-  const all = new Map<string, By>();
-  const once = new Set<string>();
+  const all = new Map<string, By>(); // a thing is its ref until every one is known
   for (const e of (known.story?.graph?.edges ?? []) as (Edge & { to: string })[]) {
     if (fromRef(e.to)?.kind !== 'fact') continue;
     const by = all.get(e.to) ?? { set: [], read: [] };
@@ -77,13 +91,11 @@ function used() {
     }
     const kinds = [e.set && 'set', reads(!!e.set, from.kind) && 'read'] as const;
     for (const k of kinds) {
-      const said = `${k} ${e.to} ${plain(e.from)}`;
-      if (!k || once.has(said)) continue;
-      once.add(said);
-      by[k].push(asName(e.from));
+      const ref = thingOf(e.from)?.ref ?? e.from; // a rule an area copies is one
+      if (k && !by[k].includes(ref)) by[k].push(ref);
     }
   }
-  return all;
+  return new Map([...all].map(([f, by]) => [f, called(by)]));
 }
 /** `names` after `head`: a few of them, all of them once the line is `open`. */
 function told(head: string, names: By['set'], open: boolean, turn: () => void) {
@@ -129,7 +141,9 @@ function line(f: FactUsage, by: By = { set: [], read: [] }) {
   const other = known.story?.bundled?.[f.ref];
   const pen = ours(f) !== false ? turn : other && (() => known.open(`def:${other}`));
   const { set, read } = by;
+  const first = String(f.value_type.default);
   const said = [
+    WORDS.starts(WORDS.value[first] ?? first.replaceAll('_', ' ')),
     ...(set.length ? [...told(WORDS.set, set, open, turn), '. '] : [`${WORDS.unset} `]),
     ...(read.length ? [...told(WORDS.read, read, open, turn), '.'] : [WORDS.unread]),
   ];

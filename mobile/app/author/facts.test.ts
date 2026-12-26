@@ -1,7 +1,7 @@
 // The Facts page (author/build/facts.tsx, loka-mgcff.10, loka-hcnlh.184.45) and that no page of the project draws a key where
 // the thing has a name: a small world with a named fact, one without words, and what sets and reads them.
 import assert from 'node:assert/strict';
-import { beforeEach, test } from 'node:test';
+import { beforeEach, test, type TestContext } from 'node:test';
 import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
 const kept = new Map<string, string>();
@@ -124,13 +124,74 @@ const KEY = /\b(f|npc|dlg|rule|rm)_/;
 test('a fact is a line of plain words: what it says, what sets it and what reads it', () => {
   assert.deepEqual(lines().filter((l) => l !== '✎'), [
     'What the game remembers.',
-    ...['About the player', 'f blank one', 'Nothing sets it. Nothing reads it.'],
-    ...['The player has met Nell', 'Set by Nell. Read by The Hall.'],
-    ...['About the world', 'Something was stolen', 'Set by a theft. Read by whoever buys the item.'],
-    ...['The mill burned', 'Nothing sets it. Nothing reads it.', '＋ Add a fact'],
+    ...['About the player', 'f blank one', 'Starts as no. Nothing sets it. Nothing reads it.'],
+    ...['The player has met Nell', 'Starts as no. Set by Nell. Read by The Hall.'],
+    ...['About the world', 'Something was stolen', 'Starts as no. Set by a theft. Read by whoever buys the item.'],
+    ...['The mill burned', 'Starts as no. Nothing sets it. Nothing reads it.', '＋ Add a fact'],
   ]); // prettier-ignore
   press('The Hall');
   assert.deepEqual(opens, ['room:rm_hall']);
+});
+
+/** The world as told, with `more` of it: until test `t` is done. */
+async function world(t: TestContext, more: object) {
+  const tell = async (extra: object) => {
+    const from: typeof api = async (path, body) => (path === '/story' ? [200, { ...told, ...extra }] : api(path, body)); // prettier-ignore
+    story(from, no, no, (id) => void opens.push(id));
+    await settle();
+  };
+  t.after(() => tell({}));
+  await tell(more);
+}
+
+// Breaks: a fact that starts true, or at a number or a word, said as any other; `false` or a key drawn for it.
+test('a fact says what it is before anything sets it', async (t) => {
+  const starts = (type: string, value: unknown) => ({ ...fact('f_met', 'player'), value_type: { type, default: value } }); // prettier-ignore
+  const said: string[] = [];
+  for (const f of [starts('bool', true), starts('int', 0), starts('enum', 'not_yet')]) {
+    await world(t, { facts: [f] });
+    said.push(
+      lines()
+        .find((l) => l.startsWith('Starts'))!
+        .split('.')[0]!,
+    );
+  }
+  assert.deepEqual(said, ['Starts as yes', 'Starts as 0', 'Starts as not yet']);
+});
+
+// Breaks: two setters of one name said as one, or both by the same words; one that sets it twice, or that an area copies, twice;
+// a name no other has with its key.
+test('every thing that sets or reads a fact is named, two of one name told apart', async (t) => {
+  const keys = ['cook_stew', 'cook_stew_croft', 'cook_feast'];
+  const ref = (key: string) => R('action', key);
+  await world(t, {
+    files: { ...files, ...Object.fromEntries(keys.map((k) => [ref(k), `actions/${k}.json`])) },
+    names: { [ref('cook_stew')]: 'Cook a stew', [ref('cook_stew_croft')]: 'Cook a stew', [ref('cook_feast')]: 'Cook a feast' }, // prettier-ignore
+    graph: {
+      nodes: [...told.graph.nodes, ...keys.map((k) => ({ ref: ref(k), kind: 'action' }))],
+      edges: [...keys, 'cook_stew'].map((k, i) => edge(ref(k), 'f_met', `.steps.${i}`, true)),
+    },
+  });
+  const said = lines().find((l) => l.includes('Set by'));
+  assert.equal(said, 'Starts as no. Set by Cook a stew (cook_stew), Cook a stew (cook_stew_croft) and Cook a feast. Nothing reads it.'); // prettier-ignore
+});
+
+// Breaks: a setting that sets a fact said to read it, or the other way round; one of an ancestry, which stands outside
+// `world`, opened at a field of `world` that is not there.
+test('a fact a setting names says which way, and leads to that setting', async (t) => {
+  const edges = [
+    edge('ancestries', 'f_met', '.hardy.faction.fact', true),
+    edge('world', 'f_blank_one', '.mount.riding'),
+  ];
+  await world(t, { graph: { ...told.graph, edges } });
+  const said = lines().filter((l) => l.includes('the world settings'));
+  assert.deepEqual(said, [
+    'Starts as no. Nothing sets it. Read by the world settings.',
+    'Starts as no. Set by the world settings. Nothing reads it.',
+  ]);
+  const aims = [0, 1].map((i) => (press('the world settings', i), aim.key));
+  assert.deepEqual(aims, ['cartridge.json:["world","mount"]', 'cartridge.json:["ancestries","hardy"]']); // prettier-ignore
+  assert.deepEqual(opens, ['def:cartridge.json', 'def:cartridge.json']);
 });
 
 // Breaks: a search that misses a fact's words, or the name of what sets or reads it; nothing found said as an empty page.
@@ -221,6 +282,9 @@ test('Checks says what is wrong, then what is worth a look, then what is still t
     at('areas/mill.json', 'areas/mill.facts.f_in_area.meaning', 'Empty.'),
     at('npcs/npc_nell.json', 'npcs/npc_nell.on_talk', 'Second.'),
     { path: 'text', words: 'Broken.' },
+    // the compiler's own words of a crossing and a stale map (lib/loka/content/explain.ex)
+    { path: 'x', words: '`npcs/npc_nell` belongs to the area `mill`, and only that area and the root may name it. Move npcs/npc_nell to the root folder of its kind, or move this file into areas/mill/. Any file may name a room.' }, // prettier-ignore
+    { path: 'x', words: 'layout.json must place every room exactly once, and it does not. Run `bin/loka new layout layout <cartridge dir>` again, then place the new rooms.' }, // prettier-ignore
   ];
   const pane = () => nodes(checked({ diagnostics } as any, api, no, no));
   (pane(), await settle());
@@ -228,6 +292,8 @@ test('Checks says what is wrong, then what is worth a look, then what is still t
     ...['To fix', 'Nell: hit points: this is not valid here.', 'Nell: on talk: Second.'],
     'q bread: time limit › Runs out after: Too long.',
     ...['The mill burned: meaning: Empty.', 'The world: text: Broken.'],
+    'The world: x: “Nell” belongs to the area “mill”, and only that area and the root may name it. Any file may name a room.',
+    'The world: x: layout must place every room exactly once, and it does not.',
     ...['Worth a look', 'Nell: on talk: Odd.', 'Still to write', 'Nell: short.', 'npc hit: words.'],
     'Write both, one after another',
   ]);

@@ -1370,14 +1370,14 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
       With a story but no parts it says so over `＋ Add a part`, which writes the first.
   - **Facts** (`facts.tsx`; loka-mgcff.10, loka-hcnlh.184.45). A page of its own, from Project: `What the game remembers.`, `Search facts` (by meaning, key words, and the names of what
     sets or reads one), then the facts `About the player` and `About the world`, a sentence each: what it means (its description, else its key in words), what it is before
-    anything sets it, `Set by <names>.` and `Read by <names>.`, each name a press to its page, or `Nothing sets it.` and `Nothing reads it.` A third name and any after it wait behind
-    `N more`. The world settings, a theft, a death and a sale are named where they set or read one. Its pencil opens its fields under it (what it means, its kind of value and what it starts as first, `Version` last), with `Remove this fact`; a fact an
+    anything sets it (`Starts as no.`), `Set by <names>.` and `Read by <names>.`, each name a press to its page, or `Nothing sets it.` and `Nothing reads it.` A third name and any after it wait behind
+    `N more`. Two things of one name each say their room or, where that does not tell them apart, their key, as in Checks. The world settings, a theft, a death and a sale are named where they set or read one. Its pencil opens its fields under it (what it means, its kind of value and what it starts as first, `Version` last), with `Remove this fact`; a fact an
     area's one file holds has that file's page instead, and one no file of this world holds has no pencil. `facts:<fact>` stands that one first, open. The foot has `＋ Add a fact`.
   - **World (6.1a-b).** Under World settings' `Everything else`, after its parts (below), a row of the world's other root files
     that were read, in
     the order `facts.json`, `resources.json`, `attributes.json`, `text.json`; a
     file absent or not yet read is not listed. They are named `Facts`, `Pools`, `Attributes`
-    and `Text`. A file opens its `def:<file>` sheet on top (on the
+    and `Text`. `Facts` opens the Facts page (above), any other its `def:<file>` sheet, on top (on the
     generic sheet; `text.json` has no block). The populations, transports and barriers (6.1b) stand in Project; a spawn and a transport open their own page (below); a barrier's sheet is drawn with the World block. Once `cartridge.json` is read, a row of
     `Turn on <key>`, one per capability in the registry the cartridge lacks but `dev` (the host's own tooling, never an author's; loka-hcnlh.65) and those the kernel has no rules for yet (it would refuse the whole world), in registry order,
     that a kind this world has (a source file's dir, or a node of the latest story, a bundled member too) needs:
@@ -1843,9 +1843,11 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     until the game holds it, when it plays is said to show once it does. A pattern's sentence says it is one. One kept in its area's one file (`areas/<a>.json`) is still the plain form.
   - **World settings** (`settings.tsx`, `settingssaid.ts`, `worldcaptions.ts`; loka-mgcff.10). `cartridge.json`'s page: six sections, `Beginning`, `Time`, `Weather and seasons`,
     `Carrying`, `Fights` and `Death`, each a heading with one pencil over sentences of its values (`The player can carry 40000 grams, more or less by their attributes.`);
-    a value the file does not write is not said. The pencil opens the section's fields under it. At the foot `＋ Add to it` lists the fields not written yet, and
+    `more or less by their attributes` stands where the attributes change that number and only there (carrying, the chance to hit, the damage).
+    A value the file does not write is not said, but the one swing a round the engine then gives, which is no press. The pencil opens the section's fields under it. At the foot `＋ Add to it` lists the fields not written yet, and
     `Everything else` has every field by part, the current part marked: `The game` (its name, where it starts, chapters, what it needs, and any field no other part has),
     `Time and weather`, `Stats` (with links to `Pools` and `Attributes`), `Combat and death`, `Levels`, `Movement`; then the world's other files, its modules, `Balance` and `Worlds`.
+    It draws nothing with nothing to do in it: not the one clock there is, nor the pools the player wakes with once `Death` says both.
     A Checks row's field opens its section, or its part. The first field added to `world` makes it, the last removed takes it away. Every field of
     the settings, of a pool, an attribute, a liquid, a bleed, a transport and a structure has a plain name (`settings.test.ts` walks the schema for one without).
   - **A rule's own page** (`rulepage.tsx`, `madepage.tsx`; loka-mgcff.8). Its title is when it happens (`When the player enters <room>`), with a pencil of its own; then a path, `Only if` and

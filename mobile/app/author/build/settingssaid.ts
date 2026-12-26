@@ -20,6 +20,10 @@ function clock(at: number, c: Obj) {
   return `${Math.floor((at % day) / hour)}:${two(minute)}${past ? ` on day ${past + 1}` : ''}`;
 }
 
+/** What a number is changed by where `world.derived` holds `key`: the engine adds it (combat/round_attack.ts, stats). */
+const more = (w: Obj, v: Value, key: string): Piece[] =>
+  w.derived?.[key] ? [', more or less by ', v('their attributes', 'world', 'derived', key)] : [];
+
 const beginning: Say = ({ entry, calendar: c }, v, named) =>
   entry
     ? [
@@ -37,9 +41,7 @@ const time: Say = ({ time_policy: t }, v) => {
   const rate = Number(t.rate);
   return [
     [
-      'Time follows ',
-      v('the real clock', 'time_policy', 'profile'),
-      ': ',
+      'Time follows the real clock: ', // the one there is: settings.tsx draws no field for it
       v(times(rate, 'minute'), 'time_policy', 'rate'),
       `${rate === 1 ? ' passes' : ' pass'} in each real one.`,
     ],
@@ -66,13 +68,12 @@ const carrying: Say = ({ world: w }, v) =>
         [
           'The player can carry ',
           v(times(w.carry.max_grams, 'gram'), 'world', 'carry', 'max_grams'),
-          ...(w.derived?.carry_grams
-            ? [', more or less by ', v('their attributes', 'world', 'derived', 'carry_grams')]
-            : []),
+          ...more(w, v, 'carry_grams'),
           '.',
         ],
       ]
     : [];
+const comma = (said: Piece[]) => (said.length ? [...said, ','] : said);
 const fights: Say = ({ world: w }, v) => {
   const c = w?.combat;
   const a = c?.player_attack;
@@ -85,10 +86,13 @@ const fights: Say = ({ world: w }, v) => {
       a.attacks === undefined ? swings : v(swings, ...at, 'attacks'),
       ' a round. Each swing hits ',
       v(`${a.chance}%`, ...at, 'chance'),
+      ...comma(more(w, v, 'hit_chance')),
       ' of the time, for ',
       v(String(a.damage_min), ...at, 'damage_min'),
       ...(a.damage_max === a.damage_min ? [] : [' to ', v(String(a.damage_max), ...at, 'damage_max')]), // prettier-ignore
-      ' damage.',
+      ' damage',
+      ...more(w, v, 'damage'),
+      '.',
     ],
     ['Moving in a fight costs ', v(times(c.flee_multiplier, 'time'), 'world', 'combat', 'flee_multiplier'), ' as much.'], // prettier-ignore
   ];
