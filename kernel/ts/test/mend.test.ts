@@ -71,7 +71,7 @@ test('a price is too dear only when nobody could ever hold it', () => {
 });
 
 // Breaks: a money the player starts with, that grows, or that some rule or person gives is said to come from nowhere;
-// or a rule that only asks how much there is, or takes some, is held to give it.
+// or a rule that only asks how much there is, or takes some, or a shop that pays nothing, is held to give it.
 test('a money is missing only when things cost it and nothing gives it', () => {
   const pennies = [S('resource', 'pennies')];
   const paid = shop([offer('cup', 2, 1)]);
@@ -79,11 +79,14 @@ test('a money is missing only when things cost it and nothing gives it', () => {
   const rule = (d: Obj) => ({ ...ferry(2), ...purse(0), reactions: defs('reaction', { toll: d }) });
   const step = (by: number) => rule({ steps: [{ op: 'resource.adjust', ...money, by }] });
   assert.deepEqual(found({ ...ferry(2), ...purse(0) }).ungiven, pennies);
+  assert.deepEqual(found({ ...ferry(1), ...purse(0) }).ungiven, pennies);
   assert.deepEqual(found({ ...ferry(0), ...purse(0) }).ungiven, []);
   assert.deepEqual(found({ ...ferry(2), ...purse(1) }).ungiven, []);
   assert.deepEqual(found({ ...ferry(2), ...purse(0, 1) }).ungiven, []);
   assert.deepEqual(found({ ...paid, ...purse(0) }).ungiven, []);
+  assert.deepEqual(found({ ...shop([offer('cup', 2, 0)]), ...purse(0) }).ungiven, pennies);
   assert.deepEqual(found(step(1)).ungiven, []);
+  assert.deepEqual(found(step(0)).ungiven, pennies);
   assert.deepEqual(found(step(-1)).ungiven, pennies);
   const enough = { op: 'resource_compare', ...money, at_least: 1 };
   assert.deepEqual(found(rule({ when: { op: 'all', of: [enough] } })).ungiven, pennies);
