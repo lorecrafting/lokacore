@@ -1,6 +1,7 @@
 // Every case of every protocol/fixtures/*_composition.json fixture runs here: the literal
 // composed answer, its in-progress prefix answer, the independent precondition replay on the
 // result (or on a fixture observation), and a counterfeit success that replay must reject.
+// population_suppression.json and expedition.json hold the same case shape under other names.
 // Bespoke tests follow, one block per former file.
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
@@ -15,7 +16,7 @@ const DIR = 'protocol/fixtures';
 // character_composition.json is one object, not a case table; compose.test.ts owns it.
 const files = readdirSync(new URL(`../../../${DIR}`, import.meta.url))
   .filter((name) => name.endsWith('_composition.json') && name !== 'character_composition.json')
-  .concat('population_suppression.json');
+  .concat('population_suppression.json', 'expedition.json');
 
 // The refusal cases whose ops are malformed on purpose; every other delta must be wire-valid.
 const MALFORMED = new Set([
@@ -109,18 +110,28 @@ for (const file of files)
     assert.notDeepEqual(validate('DeltaOp', { op: op.op, writer_group: 0, job_id: op.job_id }), []);
   });
 
-  // Breaks: an unphased crow job is persisted, losing the stale-acquire/return distinction.
-  test('a crow-bound schedule requires its closed phase', () => {
+  // Breaks: a crow job is persisted without its phase (the stale-acquire/return distinction lost),
+  // member or generation, or one crow field alone routes past the crow binding check.
+  test('a crow-bound schedule requires its closed phase and every crow field', () => {
     const c = cases.find((c: { id: string }) => c.id === 'schedule-phase-bound-crow-job');
     const op = c.ops[0];
-    const { crow_phase: _phase, ...missing } = op;
-    assert.deepEqual(compose(c.state, { ops: [missing] }), {
-      fault: {
-        kind: 'fault',
-        code: 'precondition_failed',
-        target: { kind: 'job', job_id: op.job_id },
-      },
-    });
+    const { crow_member_id, crow_generation, crow_phase, ...bare } = op;
+    const crow = { crow_member_id, crow_generation, crow_phase };
+    for (const [field, value] of Object.entries(crow)) {
+      const { [field]: _omitted, ...missing } = op;
+      for (const partial of [missing, { ...bare, [field]: value }])
+        assert.deepEqual(
+          compose(c.state, { ops: [partial] }),
+          {
+            fault: {
+              kind: 'fault',
+              code: 'precondition_failed',
+              target: { kind: 'job', job_id: op.job_id },
+            },
+          },
+          field,
+        );
+    }
     assert.notDeepEqual(validate('DeltaOp', { ...op, crow_phase: 'paused_return' }), []);
   });
 }

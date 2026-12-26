@@ -84,9 +84,10 @@ test('an owned player corpse decays at 90000 and spills its items', () => {
   assert.equal(late.state.containers[corpse], world.consumed);
 });
 
-// Breaks: a decay binding that admits another job's keys, or a decay kind with no corpse.
+// Breaks: a decay binding that admits another job's keys, a decay kind with no corpse, or an
+// item of any other origin rotting away as a corpse does.
 test('a decay job binds its corpse and nothing else', () => {
-  const { world, corpse, room } = died();
+  const { world, corpse, ear, room } = died();
   const op = {
     op: 'job.schedule',
     writer_group: 0,
@@ -127,6 +128,8 @@ test('a decay job binds its corpse and nothing else', () => {
   const gone = { ...rot, destination_id: world.consumed };
   assert.equal(faulted(gone), false);
   assert.equal(faulted({ ...gone, entity_id: world.body }), true); // not death-created
+  const loose = { ...base(world), containers: { ...world.state.containers, [ear]: room } };
+  assert.equal(faulted({ ...gone, entity_id: ear }, loose as unknown as State), true); // created, but by a spawn
   assert.equal(faulted({ ...gone, consumption: 'eaten' }), true); // a decay is no meal
   const carried = {
     ...base(world),
