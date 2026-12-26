@@ -38,9 +38,13 @@ const named = (ref: string) => {
   const name = nameOf(ref, known.story, known.rooms);
   return name === keyOf(ref) ? name.replaceAll('_', ' ') : name;
 };
-/** The first clause of what a fact means: what it is called. `fact`: its ref, or its key. */
+/** The first clause of what a fact means: what it is called. `fact`: its ref, or its key. The Facts page leaves out
+ * those the engine writes (a service's own), so the build is read for them. */
 export const meant = (fact: string) => {
-  const words = known.story?.facts?.find((f) => f.ref === fact || f.key === fact)?.meaning;
+  const built = (given?.canon?.() as { facts?: Record<string, { meaning?: string }> })?.facts ?? {};
+  const words =
+    known.story?.facts?.find((f) => f.ref === fact || f.key === fact)?.meaning ??
+    Object.entries(built).find(([ref]) => ref === fact || keyOf(ref) === fact)?.[1].meaning;
   return words && !unwritten(words) ? words.split(/ \(|[;.]/)[0]!.trim() : undefined; // else its key as words
 };
 /** Conversation `ref` by who it is with; one of several with them, by its first words too (before it has any,

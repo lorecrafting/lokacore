@@ -84,7 +84,10 @@ async function api(path: string, sent?: any): Promise<[number, any]> {
     : [404, null];
 }
 const went: string[] = [];
-give({ canon: () => ({}), here: () => 'hall', game: { text: () => undefined } } as never);
+/** The game runs a build of these definitions. */
+const runs = (built: object) =>
+  give({ canon: () => built, here: () => 'hall', game: { text: () => undefined } } as never);
+runs({});
 beforeEach(() => (folds.clear(), void went.splice(0), (used = [])));
 
 let n = 0;
@@ -241,23 +244,21 @@ test('a service that is free asks no price, and one of a money is not said as ma
   assert.ok((await reached(free)).has('price'));
   // its price of none is its pattern's: Price in ＋ Add to it has no sentence to open
   const mine = ref('service', 'my_service');
-  const play = { here: () => 'hall', game: { text: () => undefined } };
-  give({
-    ...play,
-    canon: () => ({ services: { [mine]: { ...WHOLE.services, price: 0 } } }),
-  } as never);
+  runs({ services: { [mine]: { ...WHOLE.services, price: 0 } } });
   const like = await page('services', { extends: 'free' }, HOMES[mine]!);
   await like.press('＋ Add to it');
   await like.press('Price');
   assert.ok(folds.has(`${like.file} rest`), 'Price opens a sentence that is not there');
-  give({ ...play, canon: () => ({}) } as never);
+  runs({});
   const one = (await page('services', { ...WHOLE.services, price: 1 })).says();
   assert.match(one, /in the same room\. The price is 1, in coin\. It is an order/);
 });
 
-// Breaks: a fact by its key, or no way from its name to what sets and reads it.
-test('a topic and a service call a fact what it means, a way to it', async () => {
-  const facts = ['heard', 'paid'].map((key) => ({ key, ref: ref('fact', key), meaning: `The ${key} one. More.` })); // prettier-ignore
+// Breaks: a fact by its key, or a topic's with no way to what sets and reads it. A service's own fact is the engine's to
+// write, so /story's facts leave it out (reach.ts factUsage): only the build says what it means.
+test('a topic and a service call a fact what it means, a topic a way to it', async () => {
+  const facts = [{ key: 'heard', ref: ref('fact', 'heard'), meaning: 'The heard one. More.' }];
+  runs({ facts: { [ref('fact', 'paid')]: { meaning: 'The paid one. More.' } } });
   const read = async (kind: Kind) => {
     const p = await page(kind, WHOLE[kind]);
     (known.story as any).facts = facts; // the page read the story again
@@ -266,10 +267,10 @@ test('a topic and a service call a fact what it means, a way to it', async () =>
   const topic = await read('topics');
   assert.match(topic.says(), /The player knows it once this is yes: The heard one\./);
   await topic.press('The heard one');
+  assert.deepEqual(went, [`facts:${ref('fact', 'heard')}`]);
   const service = await read('services');
   assert.match(service.says(), /After that this is yes: The paid one\. They cannot/);
-  await service.press('The paid one');
-  assert.deepEqual(went, [`facts:${ref('fact', 'heard')}`, `facts:${ref('fact', 'paid')}`]);
+  runs({});
 });
 
 // Breaks: a door that does not say which rooms it is between, one said twice for its two ways, or a lid with no word of its item;
@@ -285,10 +286,9 @@ test('a door says what it stands between, a lid what it is on', async () => {
   known.rooms = [open] as never; // the page read the story again
   assert.doesNotMatch(like.says(), /It stands between/);
   known.rooms = [];
-  const items = { [ref('item', 'key')]: { barrier: { key: 'my_barrier' } } };
-  give({ canon: () => ({ items }), here: () => 'hall', game: { text: () => undefined } } as never);
+  runs({ items: { [ref('item', 'key')]: { barrier: { key: 'my_barrier' } } } });
   assert.match(p.says(), /It is the lid of a key\. It starts locked/);
-  give({ canon: () => ({}), here: () => 'hall', game: { text: () => undefined } } as never);
+  runs({});
 });
 
 // Breaks: a drink's effect left out, or joined to the wrong word.
