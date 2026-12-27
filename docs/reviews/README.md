@@ -10,7 +10,7 @@ of closed work are deleted once their lesson is folded, and linked by permalink
 Reviews before R2 live in the [legacy repository](https://github.com/lorecrafting/lokacore-v2-legacy)
 (commit `997a7a8`, `docs/rewrite-v3/reviews/`).
 
-- [loka-mgcff.27: refusals beside their button, Close everywhere, search words, independent review (Build)](2026-12-27-build-refusals-and-search-review.md): **CHANGES REQUIRED**
+- [loka-mgcff.27: refusals beside their button, Close everywhere, search words, independent review (Build)](2026-12-27-build-refusals-and-search-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.25: the last raw words, Checks' walk, and a row still named kept, independent review (Build)](2026-12-27-build-raw-words-and-spared-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.26: Add to it always there, true titles, named doors, one line under an open box, independent review (Build)](2026-12-27-build-left-pages-review.md): **APPROVE WITH NOTES**
 - [loka-mgcff.21, first part: a new world and a new room by the name typed, and a fight's next round, independent review (Build)](2026-12-26-new-world-room-and-round-review.md): **APPROVE WITH NOTES**
