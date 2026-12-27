@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import type { MapRoom } from '../../../../kernel/ts/play/map.ts';
 import { freeKey } from '../../../../kernel/ts/play/mapedit.ts';
-import { say, told } from '../../../../kernel/ts/play/say.ts';
+import { ruleSaid, say, told } from '../../../../kernel/ts/play/say.ts';
 import { buildType, space } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
 import { ink } from './build.ts';
@@ -23,7 +23,6 @@ import { names } from './sentencepick.tsx';
 const WORDS = {
   here: 'Rules and actions here',
   every: (what: string, area: string) => `${what} · in every room of ${area}`,
-  when: (what: string) => `When ${what}`,
   then: (when: string, step: string) => `${when}: ${step}`,
   from: (what: string, behaviour: string) => `${what} · from ${behaviour}`,
   kinds: {
@@ -68,7 +67,7 @@ const ruleOf = (ref: string) =>
 function whenOf(ref: string) {
   const { room: at, ...on } = ruleOf(ref)?.on ?? {};
   const every = at && known.story?.homes?.[ref]?.room;
-  return every ? WORDS.when(told(say(on, names))) : (known.story?.names?.[ref] ?? nameOf(ref));
+  return every ? ruleSaid(on, names) : (known.story?.names?.[ref] ?? nameOf(ref));
 }
 /** Rules `refs` as lines: each its *when*; two with the same, what each first does too. */
 export const ruleRows = (refs: string[]): Row[] =>

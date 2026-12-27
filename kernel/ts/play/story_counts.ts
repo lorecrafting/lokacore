@@ -1,7 +1,7 @@
 // The story model's counts (kernel/ts/play/story.ts): Pacing's words by node and Knowledge's
 // choices by dialogue (docs/design/editor-map-and-story-rulings.md S2); the story cards' gates' facts;
 // the short refs outline.json's beats may name; the editor map's rooms.
-import { say, told } from './say.ts';
+import { ruleSaid } from './say.ts';
 import { isObj, type Obj } from '../src/content/cartridge_refs.ts';
 import { refString } from '../src/runtime/decision.ts';
 import { placed } from './guard.ts';
@@ -86,7 +86,7 @@ export function names(defs: Map<string, unknown>, text: Obj) {
   );
   for (const [ref, def] of defs)
     if (isObj((def as Obj).on) && ref.includes(':reaction/'))
-      out[ref] = `When ${told(say((def as Obj).on as Obj, (kind, key) => all[`${kind}/${key}`]))}`;
+      out[ref] = ruleSaid((def as Obj).on as Obj, (kind, key) => all[`${kind}/${key}`]);
   return out;
 }
 

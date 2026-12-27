@@ -113,7 +113,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   area`, `A story point is reached`, `A quest ends`, `They do an action`, `They sleep in a paid bed`; `Page N`, `Add a page`, `Add a page after`, `Join with the next`,
   `An empty line starts a new page.`, `Then`, `Look`, `Facts it sets`, `Story point it reaches`, `Ending`. Never `modal`, `trigger`, `narrate`, `await_ack`
   or `on_end` to the author, but under `Advanced`. A sheet's head names its kind as Project does. Rule: [Book UI, a cutscene's own page](../system/book-ui.md#author-mode-dev-only).
-- `rulepage.tsx`, `madepage.tsx` (loka-mgcff.8): the pencils `Edit when it happens`, `Edit only if`, `Edit what it does`, `Edit how often`; `As in its pattern.`; `It happens only once.`, `It does not happen
+- `rulepage.tsx`, `madepage.tsx` (loka-mgcff.8, .26): the title `When <event>`, or `Every hour` (`ruleSaid`, `kernel/ts/play/say.ts`); the pencils `Edit when it happens`, `Edit only if`, `Edit what it does`, `Edit how often`; `As in its pattern.`; `It happens only once.`, `It does not happen
   again for <time>.`, `It happens <time> later.`, `It is for every room of <area>.`, `It is quiet: it tells the player nothing.`, `It follows the pattern <name>.`; `What the pattern asks for`; `<time> of
   game time, about <time> of real time`. Rule: [Book UI, a rule's own page](../system/book-ui.md#author-mode-dev-only).
 - `abilitypage.tsx`, `abilitysaid.ts` (loka-mgcff.8): `Edit what it is`, `Edit the words when it is done`, `Edit the words when it cannot be done`, `Edit the words when the test fails`, `Edit what it asks`;

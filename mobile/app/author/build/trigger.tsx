@@ -12,13 +12,14 @@ import {
   type On,
 } from '../../../../kernel/ts/play/scene_trigger.ts';
 import { buildType, space } from '../../book/tokens.ts';
+import { firstWords } from '../../../../kernel/ts/play/script.ts';
+import { unwritten } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { INPUT } from './form.tsx';
 import { BUSY, drafts, id, keep, opened, ops, send, toggle, type At, type Step } from './formwrite.ts'; // prettier-ignore
 import { refString, type DefinitionRef } from '../../../../kernel/ts/play/now.ts';
-import { given } from './given.ts';
+import { given, said } from './given.ts';
 import { areaName } from './homes.tsx'; // a cycle: read at render time only
-import { answerSaid } from './conversation.tsx'; // a cycle: read at render time only
 import { known } from './known.ts';
 import { row, tell } from './roomedit.tsx';
 import { ordered } from './refs.ts';
@@ -124,8 +125,12 @@ function saidFor(point: unknown, outcome: unknown) {
   const all = (given?.canon() as unknown as { story_points?: Points } | undefined)?.story_points;
   const [, of] = Object.entries(all ?? {}).find(([ref]) => ref.endsWith(`/${keyOf(point)}`)) ?? [];
   const by = of?.outcomes[keyOf(outcome)];
-  const words = by && answerSaid(refString(by.dialogue), by.choice);
-  return words ? WORDS.says(words) : undefined; // none yet: by the point's own name
+  // of the game, not the file, which is read only once its page opens: a list and the page then say the same
+  const line = by && given?.canon().dialogues?.[refString(by.dialogue)];
+  const answers = line?.choices as Record<string, { label?: string }> | undefined;
+  const label = answers?.[by!.choice]?.label;
+  const words = label ? said(label) : '~';
+  return unwritten(words) ? undefined : WORDS.says(firstWords(words)); // none yet: by the point's own name
 }
 /** When the scene plays, in words (F9.2). */
 export function plays(on: On, kind = kindOf(on)) {

@@ -3,7 +3,7 @@
 // (sentence.tsx); then how often, where that is said. Drawn with quiet.tsx's parts alone.
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { say, told } from '../../../../kernel/ts/play/say.ts';
+import { ruleSaid } from '../../../../kernel/ts/play/say.ts';
 import { space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { opened, type Obj } from './formwrite.ts';
@@ -34,8 +34,7 @@ export const WORDS = {
   if: 'Edit only if',
   then: 'Edit what it does',
   often: 'Edit how often',
-  title: (on: string) => `When ${on}`,
-  none: '…',
+  none: 'When …',
 };
 const PARTS = ['on', 'when', 'steps']; // each a line of its own
 const OFTEN = ['once', 'cooldown', 'after', 'silent', 'zone', 'extends'];
@@ -55,7 +54,7 @@ export function oftenSaid(d: Obj, v: ReturnType<typeof valued>): Piece[][] {
   ];
 }
 export const ruleTitle = ({ whole }: Made) =>
-  WORDS.title(whole.on ? told(say(whole.on as Obj, names)) : WORDS.none);
+  whole.on ? ruleSaid(whole.on as Obj, names) : WORDS.none;
 
 /** The last two stops of a rule's path: what must hold, and what it does. `name`: the rule's, on a page of several. */
 export const holdsThen = (m: Made, must: boolean, name = ''): quiet.Stop[] => [

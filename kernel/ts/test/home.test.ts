@@ -234,6 +234,9 @@ test("a rule is called by its when, in the names of what it's about", () => {
   const defs = new Map<string, unknown>([
     [at('room', 'barn'), { name: 'k' }],
     [at('reaction', 'x'), rule('entity_entered_room', { room: barn, npc: bess })],
+    [at('reaction', 'hour'), rule('clock_hour')],
   ]);
-  assert.equal(names(defs, { k: 'The Barn' })[at('reaction', 'x')], 'When bess enters The Barn');
+  const got = names(defs, { k: 'The Barn' });
+  assert.equal(got[at('reaction', 'x')], 'When bess enters The Barn');
+  assert.equal(got[at('reaction', 'hour')], 'Every hour'); // not `When every hour`
 });

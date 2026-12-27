@@ -1325,8 +1325,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   In Build the room page itself has the last two parts behind its one line (The quiet page). Another room's own page opens from the Map's `Edit`, a list, a search or a link.
 - **What happens here** (`homes.tsx`). Every rule, action, spawns,
   restock and transport has one home, the server's answer (`homes` in `/story`, by *Where each thing lives*), and is listed there only. Under
-  `Rules and actions here`, a line each: the rules of this room and of its doors, each called by its *when* (`When the player enters The Hall`; two
-  with the same *when* add what each does first); the rules every room of the area runs, dim, `… · in every room of <area>`;
+  `Rules and actions here`, a line each: the rules of this room and of its doors, each called by its *when* (`When the player enters The Hall`, `Every hour`; two
+  with the same *when* add what each does first), as its own page's title is, and a cutscene with no name by when it plays, a story
+  point by the answer that brings it there (`When the player says “Burn it”`); the rules every room of the area runs, dim, `… · in every room of <area>`;
   then `Action:`, `Spawns:`, `Restock:`, `Transport:` and `Detail:` lines. More than five fold under `All N`. A line opens
   the one file its thing is written in; one a behaviour brought is dim and ends `· from <behaviour>`. `Add rule` makes a
   rule that waits for someone to enter this room and `Add action` an action here, both in the room's area, unwritten, and

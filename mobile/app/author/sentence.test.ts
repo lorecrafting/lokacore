@@ -135,8 +135,8 @@ test('a rule with no condition reads Always, between When and Then', async () =>
   const heads = s
     .shown()
     .map(words)
-    .filter((w) => ['When every hour', WORDS.if, WORDS.then].includes(w));
-  assert.deepEqual([...new Set(heads)], ['When every hour', WORDS.if, WORDS.then]);
+    .filter((w) => ['Every hour', WORDS.if, WORDS.then].includes(w));
+  assert.deepEqual([...new Set(heads)], ['Every hour', WORDS.if, WORDS.then]);
   assert.ok(s.said(['when']).includes(WORDS.always));
   await s.press('＋ Add to it');
   const offers = s
