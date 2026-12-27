@@ -109,10 +109,11 @@ export function personKind({ key, file, d, parts, services, spawned }: Own, open
   const buttons = () => (
     <View key="adds" style={row}>
       {act(WORDS.dialogue, () => talk(key), undefined, `dialogue ${key}`)}
-      {!parts.some((p) => p.id === 'Shop') &&
-        act(WORDS.shop, () => shop(key), undefined, `shop ${key}`)}
       {partAdds(file, opens)}
       {ruleFor('npc', key, areaOf(file), d.room as string | undefined)}
+      {/* last: the one word narrower than its 44 px box, which would leave a wide gap before the next */}
+      {!parts.some((p) => p.id === 'Shop') &&
+        act(WORDS.shop, () => shop(key), undefined, `shop ${key}`)}
     </View>
   );
   const adds = () => [buttons(), !d.shop && opened.has(coinKey(key)) && coinRow(key)];

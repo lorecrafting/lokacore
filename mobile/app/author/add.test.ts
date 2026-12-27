@@ -142,6 +142,9 @@ test("Shop on a person's page makes one, or opens the one there; one that extend
     for (let i = 0; i < 3; i++) (sheets.npc.body('hen'), await settle());
     [opened.delete(at(['+'])), (opens.length = 0), (posts.length = 0)];
     opened.add('npcs/hen.json adds');
+    // the narrow word ends its row: anywhere else its 44 px box leaves a wide gap before the next
+    const row = nodes(sheets.npc.body('hen')).filter((n) => n.props?.accessibilityRole === 'button').map(words); // prettier-ignore
+    assert.ok(row.indexOf('Add rule') > 0 && row.indexOf('Shop') > row.indexOf('Add rule'), `${row}`); // prettier-ignore
     button(sheets.npc.body('hen'), 'Shop')!.props.onPress();
     for (let i = 0; i < 20; i++) await settle();
     return [opens.join(), opened.has(at(['+'])), posts.length > 0];

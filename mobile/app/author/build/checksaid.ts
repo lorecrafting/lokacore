@@ -127,6 +127,7 @@ export function tellApart(all: { ref?: string; name?: string }[]) {
 function tidy(words: string) {
   const named = (key: string) => {
     const bare = key.replace(/^[\w-]+@[\d.]+:/, '').replace(/\.json$/, '');
+    if (TEXT.test(bare)) return `“${whose(bare).words}”`;
     const of = things().filter((t) => t.key === bare || t.ref.endsWith(`:${bare}`) || `/${known.files[t.ref]}`.endsWith(`/${bare}.json`)); // prettier-ignore
     return `“${of.length === 1 ? of[0]!.name : spaced(bare)}”`;
   };
@@ -153,7 +154,10 @@ export type Refused = {
   warns: boolean;
   link?: Unlinked;
 };
-const unlinkedSaid = (name: string) => `no word here leads to ${name}, so it cannot be pressed.`;
+const unlinkedSaid = (at: string, name: string) =>
+  `No word of its ${at} leads to ${name}, so the player cannot press it.`;
+/** A text's key (`npc.nell.idle.0`): the compiler's name for words, which no page shows. */
+const TEXT = /^[a-z]\w*(\.\w+)+$/;
 /** What the compile refused or warns of, in the order of build.ts `checks`; one of no file is the whole world's. */
 export const refused = (m: Pick<Message, 'diagnostics'>): Refused[] =>
   ((m.diagnostics ?? []) as Diagnostic[]).map((d) => {
@@ -164,13 +168,14 @@ export const refused = (m: Pick<Message, 'diagnostics'>): Refused[] =>
     const words = (d.words ?? '').replace(/^`(\w+)`/, (all, f) => (at && f === path?.at(-1) ? 'this' : all)); // prettier-ignore
     const missing = of?.ref ? unlinked(d.code, of.kind, of.ref, of.own, words) : undefined;
     const link = missing && { ...missing, name: tidy(`\`${missing.to}\``) };
-    const [said, value] = [
-      link ? unlinkedSaid(link.name) : tidy(words),
-      d.value && tidy(`\`${d.value}\``),
-    ];
+    const said = tidy(words);
+    const value = d.value && !TEXT.test(d.value) && tidy(`\`${d.value}\``);
+    const its = link && of!.ref.endsWith(`/${link.to}`); // the thing the line begins with
     return {
       ...(of && { ref: of.ref, name: of.name }),
-      said: [at, value && !said.includes(value) && value, said].filter(Boolean).join(': '),
+      said: link
+        ? unlinkedSaid(at as string, its ? 'it' : link.name)
+        : [at, value && !said.includes(value) && value, said].filter(Boolean).join(': '),
       warns: d.severity === 'warning',
       ...(link && { link }),
     };

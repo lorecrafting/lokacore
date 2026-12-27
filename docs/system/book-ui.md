@@ -1010,7 +1010,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   line any more; loka-hcnlh.178), then what the compile refused, all of one thing's together, then what is not confirmed. `Discard` on a line not saved drops its words and
   turns, in its place, into `Restore` (`discarded.`), until the line is next edited or the page reloads. A field left with
   words it or the compile refused is such a line too (`<name>: weight (grams) not saved.`; loka-mgcff.19): the name opens its page at the field, and `Discard` drops the words for good. A refusal of no file is `The world: …`, plain text.
-  A description or room line with no word that leads to its thing says so (`Attic: description: no word here leads to “iron stove”, so it cannot be pressed.`), and `Link a word` under it asks which:
+  A description or room line with no word that leads to its thing says so (`Attic: No word of its description leads to “iron stove”, so the player cannot press it.`), and `Link a word` under it asks which:
   the line's own words stand there as presses, and the one chosen is linked, one write and one Undo (`linkword.tsx`; loka-mgcff.21). No markup is asked for.
   `Worth a look`: what the compile warns of, then what the reports find to mend (`mend.ts`, in `/story`; loka-mgcff.23), one sentence for each kind that has something:
   rooms the player cannot reach (never one that works from afar: a store, a vault, where a road or an arrest leads), a price above the most the player can hold, a money that things cost and
@@ -1398,8 +1398,8 @@ Every edit here runs, refuses and answers a pending Delete question as *Edits on
   do 1 to 2 damage.` `They are hostile when …`, `They attack when they walk in.`, `They arrest the player and take them to The Cell.` An hour that depends names each room it may send them to, the usual one first. Another name says when: `If it is night, they are called “a hooded man”.`
   A condition is said when it is one line, counted when it is one plain list (`2 things are true`, `one of 3 things is true`), else `a longer condition holds`: a group in a group and a `not` over one have no true count.
   One who can never be fought says so (`They have 20 hit points and cannot be attacked.`), as does one with an attack and no hit points. What other files hold (a shop's
-  wares, services, the spawn that brings them) is a value whose press opens that part under `Everything else`; a second press shuts it; their conversations open a page of their own. `＋ Add to it` holds `Conversation` and, for each they lack, `Shop`,
-  `Schedule` (one hour, where they start; greyed with no room), `Combat` (hit points) and `Attitude` (the first two greyed for someone who leads a patrol), each opening its part, none but the shop's for one that extends another; then `Add rule`.
+  wares, services, the spawn that brings them) is a value whose press opens that part under `Everything else`; a second press shuts it; their conversations open a page of their own. `＋ Add to it` holds `Conversation` and, for each they lack,
+  `Schedule` (one hour, where they start; greyed with no room), `Combat` (hit points) and `Attitude` (the first two greyed for someone who leads a patrol), each opening its part, none for one that extends another; then `Add rule`, and `Shop` where they keep none.
 - **A person's parts** (`person.tsx`, `captions.ts`). Every field of theirs that a part holds is named in plain words, on
   their page, their All settings sheet and in every Add. `Combat: 8 hit points, 1 to 3 damage`: hit points, attack, resistances,
   immunities and drops, an Add for each they lack, and `Simulate fights`; in a world with no combat it says to set that up first.
