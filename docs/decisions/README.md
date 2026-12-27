@@ -11,6 +11,7 @@ their summaries are in [this index at `15c7d41b`](https://github.com/lorecraftin
 What each rule in force says: [owner-rules.md](../system/owner-rules.md). A new record adds one
 dated line below, newest first.
 
+- 2026-12-26 [Owner decision: the online server runs the TypeScript rules as Elixir](owner-decision-rules-in-elixir-2026-12-26.md): the rules stay written once and a translator writes the Elixir; CI compares both on every change; online-only features are Elixir; no Node on the server
 - 2026-12-25 [Owner decision: one engine, in TypeScript](owner-decision-one-kernel-2026-12-25.md): the unused Elixir copy and the comparison of the two are deleted; the Elixir compiler stays with the same bytes; a server that runs stories needs the engine written again
 - 2026-12-24 [Owner decision: a person's and a thing's own line in the room](owner-decision-room-lines-2026-12-24.md): each written room line stands alone, its name the link; the rest are gathered in one sentence; a blank line is allowed
 - 2026-12-24 [PM decision on owner delegation: no one attacks a player who is away](pm-decision-no-attack-while-away-2026-12-24.md): a character who walks in while the app is closed starts no fight; one already open runs on

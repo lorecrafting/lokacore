@@ -13,7 +13,7 @@ export type LoadResult =
 
 // The first diagnostic in list order: path, then code (UTF-8 byte order), then the whole.
 const first = (ds: Diagnostic[]): Diagnostic =>
-  ds.sort(
+  [...ds].sort(
     (a, b) =>
       cmp(a.path, b.path) ||
       cmp(a.code, b.code) ||

@@ -11,8 +11,10 @@ local authority; the online Realm authority (BEAM, Phoenix transport) is not bui
 |---|---|---|
 | `lib/loka/core/` | what the compiler shares with the kernel's contracts: canonical encoding and hash, contract validation | built |
 | `lib/loka/content/` | the cartridge compiler (`mix loka.compile`) | built |
+| `lib/loka/rules.ex`, `lib/loka/rules/` | what the rules need when they run as Elixir ([below](#rules-in-elixir)) | built |
 | `lib/loka/{store,platform,runtime,builder}.ex`, `lib/loka_web.ex` | declared boundaries, no code yet (each file is its `use Boundary` line) | empty |
 | `kernel/ts/src/` | the TypeScript kernel: the portable foundation plus every story rule | built |
+| `kernel/ts/elixir/` | writes the kernel as Elixir modules, and records its calls to compare them | built |
 | `kernel/ts/play/` | `loka play`, a MUD-style terminal over the kernel on Node | built |
 | `kernel/ts/test/` | kernel tests, the deterministic simulator (`sim.ts`), the loader peer the compiler tests call | built |
 | `mobile/authority/local-story/` | the local Story authority: admission, receipts, the SQLite save, recovery, the trace, story point delivery, the session controller | built |
@@ -33,6 +35,7 @@ declared dependencies, from each boundary's top module:
 |---|---|---|---|
 | `Loka.Core` | nothing | `Canonical`, `Contracts` | `lib/loka/core.ex:7` |
 | `Loka.Content` | Core | none | `lib/loka/content.ex:21` |
+| `Loka.Rules` | Core | every module of `lib/loka/rules/` | `lib/loka/rules.ex:14` |
 | `Loka.Store` | Core | none | `lib/loka/store.ex:7` |
 | `Loka.Platform` | Core, Store | none | `lib/loka/platform.ex:7` |
 | `Loka.Runtime` | Core, Content | none | `lib/loka/runtime.ex:7` |
@@ -145,16 +148,17 @@ The engine is TypeScript only ([owner decision](../decisions/owner-decision-one-
 (encoding, hash, integers, RNG, ids, composition, validation, the invariants) is held to
 independent fixtures (`numeric-vectors.json`, `adverse-cases.json`, `composition.json` and the
 other composition fixtures) by the tests in `kernel/ts/test/`. A foundation change adds its
-hand-checked fixture rows; no second implementation catches what they miss.
+hand-checked fixture rows; no second implementation catches what they miss (the Elixir rules are
+made from this one).
 
 Two things exist in both languages, because the Elixir compiler writes what the kernel loads:
 canonical encoding and hash, and contract validation. Both sides answer `numeric-vectors.json`
 and `invalid.json`, and the compiler and the loader are checked against each other
 ([cartridge.md](cartridge.md#artifact-and-loader)).
 
-A server that runs stories needs the foundation and the story rules written in Elixir, or another
-route the owner chooses (ADR-074, [AGENTS.md](../../AGENTS.md)). `bin/contracts.exs` still fails on
-an Elixir host adapter for a `portable_capability` without a declared differential (`:10`, `:125`).
+A server that runs stories runs these rules as Elixir ([below](#rules-in-elixir)). `bin/contracts.exs`
+still fails on an Elixir host adapter for a `portable_capability` without a declared differential
+(`:10`, `:125`).
 
 The Node simulator splits its fresh contiguous seed range across two workers, sampling the
 first seed once in the parent. It combines sequence counts, step-length buckets, outcomes
@@ -172,6 +176,38 @@ release pin does not silently retarget the historical demo regression corpus.
 Simulator composition consumes the runtime's complete immutable world input projection.
 Its independent adoption check applies composed row changes, including removal of a
 retired quest's [null change](protocol.md#harvest-and-exchange-composition).
+
+## Rules in Elixir
+
+The online server will run the kernel's own rules as Elixir ([owner decision](../decisions/owner-decision-rules-in-elixir-2026-12-26.md)).
+No server uses them yet.
+
+- **Made, not written.** `node kernel/ts/elixir/main.ts OUT_DIR` writes a module of `Loka.Rules.Gen` for
+  each file `kernel/ts/src/index.ts` reaches. Nothing in OUT_DIR is edited or committed. It reads the
+  types TypeScript knows to pick each operation, and exits 1 naming the line for JavaScript it has no
+  Elixir for: extend the translator, or write the rule with what it has.
+- **The runtime** is `lib/loka/rules/`: JavaScript's values, key order and in-place changes. `Loka.Rules.run/2`
+  calls a rule and returns plain values, or the code of the `KernelError`. Only an array or object that an
+  expression just made gets a cell (`fresh.ts`). A change to any other raises, so a write the translator
+  missed stops the rule instead of being lost: sort or change a copy (`[...list].sort()`).
+- **Not translated** (`NATIVE` in `program.ts`): the canonical encoding and SHA-256, which the compiler
+  already has in Elixir, and `cmp`.
+- **The comparison.** Each shard of CI's `kernel` job records what its tests ask the rules, and
+  `bin/rules_elixir.sh` asks the Elixir rules the same and fails on any difference, so a rule's own tests compare
+  it. `record.ts` keeps every distinct question to the kernel's outer functions (`DOORS`), but of moves and names
+  only the first 20 of each command, outcome and kinds of write in a test file. Locally:
+  `TESTS="test/doors.test.ts" bin/rules_elixir.sh`.
+- **Limits.** These answer otherwise than JavaScript. Two objects are one by where they are in memory, so compare
+  ids: a copy with nothing changed (`{...o} === o`), two empty arrays and two equal literals count as one, and an
+  object reached through two constants as two. Text sorts by code point, not UTF-16 unit. A function that
+  outlives its turn of a `for (let …)` loop sees the last value. `.` in a pattern without the flag `u` takes a
+  whole emoji, not half. A loop over `.entries()`, `.keys()` or `.values()`, and `.forEach`, do not reach what their
+  body adds (a loop over the collection itself does). A whole number past 2^53 stays exact, and the value of `x++` on
+  a fraction may be off in its last digit. A WeakMap keeps its last 32 keys,
+  and an array it gives back is another one than was put in. A match read by `const { index }`, `m['index']` or a
+  spread lacks its index and the last groups that took no part. A module constant nothing reads is never worked out.
+  An error class made from another error class is not an instance of that one. `a.length = n` does not lengthen, and
+  `Math.abs` or `Math.floor` of undefined is not NaN.
 
 ## E1 exact candidate proof policy
 
