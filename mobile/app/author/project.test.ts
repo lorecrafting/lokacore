@@ -1,3 +1,4 @@
+// size: allow 560, the Project page's rows, search and New, over one world
 // The Project page (author/build/contents.tsx, search.tsx, things.ts, loka-mgcff.10): every kind of thing with its
 // count, opening to names, one search over all, and what was opened last. Its ranks: kernel/ts/test/palette.test.ts.
 import assert from 'node:assert/strict';
@@ -19,6 +20,8 @@ const { paletteWith } = await import('./build/palette.tsx');
 const { give } = await import('./build/given.ts');
 const { visited } = await import('./build/things.ts');
 const { aim, opened: folds } = await import('./build/formwrite.ts');
+const { keyOf } = await import('./build/saidline.tsx');
+const { openTray } = await import('./build/tray.ts');
 
 const settle = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 const R = (kind: string, key: string) => `y@1:${kind}/${key}`;
@@ -167,6 +170,55 @@ test('the rarer kinds stand under one row; a long kind stands by area', async ()
 });
 
 const NEW = { '/templates': () => [200, []] as [number, unknown] };
+// Breaks: a name's field standing loose among New before New asks for it, or left once another asks; the cursor not in it, or
+// taken again at a later draw; Enter in it making nothing.
+test('New asks for a name in a field of its own, and only then', async () => {
+  const p = await panel(world(), {
+    ...NEW,
+    '/new': (sent) => [200, { id: 1, files: [`${sent.kind}/${sent.name}.json`] }],
+  });
+  const boxes = () => p.drawn().filter((n) => / name$|word that casts/.test(n.props?.accessibilityLabel) && n.props.onChangeText); // prettier-ignore
+  const called = () => boxes().map((n) => n.props.accessibilityLabel);
+  await p.press('＋ Add something');
+  assert.deepEqual(called(), []);
+  await p.press('New spell');
+  assert.deepEqual(called(), ['the word that casts it']);
+  await p.press('New text');
+  assert.deepEqual(called(), ['text name']);
+  await p.press('New world');
+  assert.deepEqual(called().sort(), ['text name', 'the new world’s name']);
+  const box = () => boxes().find((n) => n.props.accessibilityLabel === 'text name')!;
+  let taken = 0;
+  for (const _ of [1, 2]) (box().ref ?? box().props.ref)({ focus: () => taken++ });
+  assert.equal(taken, 1);
+  box().props.onChangeText('intro');
+  box().props.onSubmitEditing();
+  await settle(5);
+  assert.deepEqual(p.posts.map(([, s]) => s.name), ['intro']); // prettier-ignore
+  await p.press('＋ Add something');
+  assert.ok(!called().includes('text name'));
+  await p.press('＋ Add something'); // shut
+});
+
+// Breaks: what the starter guessed of a new transport or quest left to be found, or a kind it guesses nothing of opening a box.
+test('a new transport opens at where it goes, a new quest at its goal', async () => {
+  const p = await panel(world(), {
+    ...NEW,
+    '/new': (sent) => [200, { id: 1, files: ['rooms/hall.json', `${sent.kind}/${sent.name}.json`] }], // prettier-ignore
+  });
+  const trays = () => [...folds].filter((k) => k.startsWith('tray '));
+  const made = async (kind: string) => {
+    openTray();
+    for (const it of ['＋ Add something', `New ${kind}`]) await p.press(it, 5);
+    return trays().map((k) => k.replace(/_\d+/, ''));
+  };
+  assert.deepEqual(await made('transport'), [
+    keyOf('transports/transport.json', ['is', '', 'destination']),
+  ]);
+  assert.deepEqual(await made('quest'), [keyOf('quests/quest.json', ['goal', '', 'objective'])]);
+  assert.deepEqual(await made('person'), []);
+});
+
 // Breaks: New making a named kind with no name, or not opening what it made: a person's page, a file's sheet.
 test('New makes a person and opens it; a text needs its name', async () => {
   const p = await panel(world(), {
@@ -186,7 +238,9 @@ test('New makes a person and opens it; a text needs its name', async () => {
   assert.deepEqual([p.posts, p.opens.splice(0)], [[], ['contents', 'contents']]);
   assert.ok(p.said().includes('Type the word that casts it first, then press New spell.'));
   assert.ok(p.drawn().some((n) => n.props?.accessibilityLabel === 'the word that casts it'));
+  await p.press('New text', 5); // its field went when another was asked for
   p.drawn().find((n) => n.props?.accessibilityLabel === 'text name')!.props.onChangeText('intro'); // prettier-ignore
+  p.opens.length = 0;
   await p.press('New text', 5);
   for (const it of ['＋ Add something', 'New person']) await p.press(it, 5); // once made, the kinds stand again
   assert.deepEqual(p.posts.map(([, s]) => [s.kind, s.name.replace(/\d+/, 'n')]), [['text', 'intro'], ['npcs', 'npc_n']]); // prettier-ignore

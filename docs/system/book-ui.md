@@ -1629,7 +1629,8 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
     room, speaker or area beside them, else their place among the alike (`(1 of 2)`); a conversation is its first words, a rule its *When*. A press opens the thing's own page,
     else its `def:<file>` sheet; a conversation, its line on its speaker's page. To play from a room is on the Map, on its page and among Search's commands, not here.
   - **New.** Under `＋ Add something` stands `New <kind>` for every kind that can be made. It makes the kind's
-    starter under a free key, and turns on the modules it needs; a kind whose key is the author's (text, behaviours, a pool, an attribute: the last two have no other name) has a field for it before its New, which says what to type first while that is empty.
+    starter under a free key, and turns on the modules it needs; a kind whose key is the author's (text, behaviours, a pool, an attribute: the last two have no other name) has a field for it once its New is pressed, the cursor in it, and Enter or New again makes it; the next New to ask takes an empty one away.
+    What a starter guesses stands open to be picked: a new transport opens at where it goes, a new quest at its goal.
     What is made while the world does not compile is listed and has its page like any other (`newborn.ts`). A behaviour is listed before anyone has it.
     A person, item or quest opens its own page, a fact its line on Facts, any other the sheet of the file it wrote (its own, else the one it changed).
   - **Search.** Rows are ranked by [`palette.ts`](../../kernel/ts/play/palette.ts): what is called just that, by name or key, then a name or key that starts with it, one that
@@ -1689,7 +1690,7 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   waits, one plain line naming the world opening; then `This is <title>. Open <another> or a sample, or start a blank world, a copy of this one or a copy of another.` The present world is plain, the others are pressed.
   `a sample` opens a card of the `*_sampler` worlds, `a copy of another` one of every world but this. Two worlds of one title have their folder beside it, `The Mill (the_mill_2)`, and only those. Then a field for the new world's name and `New world`; a copy
   takes its name from the same field. The name is the world's title, any words; its folder is made from it
-  (`The Salt Road`: `the_salt_road`, `the_salt_road_2` where that stands). The field and `New world` also end Project's `＋ Add something`, which the search's `New world` opens.
+  (`The Salt Road`: `the_salt_road`, `the_salt_road_2` where that stands). `New world` also ends Project's `＋ Add something`, which the search's `New world` opens; there the field stands once it is pressed.
 
 ### The map
 

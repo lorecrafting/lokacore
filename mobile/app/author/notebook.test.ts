@@ -12,7 +12,7 @@ const { referredBy } = await import('./build/find.tsx');
 const { recentRows } = await import('./build/recent.tsx');
 const roomedit = await import('./build/roomedit.tsx');
 const { drafts } = await import('./build/formwrite.ts');
-const { newWorld, worldRows } = await import('./build/worlds.tsx');
+const { askWorld, newWorld, worldRows } = await import('./build/worlds.tsx');
 
 const settle = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 const removed: string[] = [];
@@ -129,6 +129,7 @@ test('switching worlds posts the picked key, then reloads once /world names it',
   assert.deepEqual(buttons(), [...shut.slice(0, -1), 'Mill', 'Cellar', 'New world']);
   await s.press(worldRows, 'a copy of another');
   assert.deepEqual(buttons(), shut);
+  askWorld(); // Project's own field stands too, asked for before this page's
   // Breaks: a new world asking for a folder's name, or taking one that stands (F38); one with no name sent, or silent.
   await s.press(worldRows, 'New world');
   assert.ok(nodes(worldRows()).map(words).includes('Type the new world’s name first.'));
