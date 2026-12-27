@@ -69,7 +69,6 @@ export function numbered(
   path: Step[],
   text: string,
 ) {
-  // prettier-ignore
   const hour = HOURS.includes(String(path.at(-1)));
   const [, h, m] = (hour && /^(\d{1,2}):(\d\d)$/.exec(text)) || [];
   const v = Number(h ?? text);
