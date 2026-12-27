@@ -266,9 +266,7 @@ export function field(
     told.delete(key);
     if (k === value) return known.redraw();
     // not written: a typed key is kept to write on leaving unless newer typing replaced it; a press says and keeps nothing
-    void send(k, busy)?.then(
-      (ok) => ok || !busy || keep(key, pick.name?.(k) ?? k) || known.redraw(), // mutate-skip: the repaint; the harness re-renders on every read
-    );
+    void send(k, busy)?.then((ok) => ok || !busy || keep(key, pick.name?.(k) ?? k));
   };
   const small = (tone: 'danger' | 'dim') => ({ ...buildType.note, color: ink(tone) });
   return [

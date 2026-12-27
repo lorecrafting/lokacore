@@ -5,10 +5,10 @@ import { Text, View } from 'react-native';
 import { shapeOf } from '../../../../kernel/ts/play/generic.ts';
 import { FLAT } from './abilitycaptions.ts';
 import { field, WORDS } from './form.tsx'; // a cycle: read at render time only
-import { id, opened, toggle, type Block } from './formwrite.ts';
+import { id, opened, toggle, type Block, type Step } from './formwrite.ts';
 import { short } from './held.ts';
 import { picker, value as link } from './quiet.tsx';
-import { valueSaid } from './rowsaid.ts';
+import { leftSaid, valueSaid } from './rowsaid.ts';
 import { headed, PROSE } from './sentence.tsx'; // a cycle, the same
 import { AS_ROW } from './settingsrows.tsx';
 
@@ -28,6 +28,10 @@ export function fieldRow(
     return draw(inside, path, node, value, removable);
   const open = opened.has(key);
   const said = s.as === 'const' ? WORDS.on.toLowerCase() : valueSaid(at, path, node, value);
+  const inIt = (file: string, at_: Step[]) =>
+    file === at.file
+      ? path.every((s, i) => at_[i] === s)
+      : file === 'text.json' && JSON.stringify(value ?? '').includes(JSON.stringify(at_[0]));
   const card = () =>
     draw({ ...inside, open: name }, path, node, value, removable, () =>
       field(inside, path, node, value),
@@ -37,6 +41,7 @@ export function fieldRow(
       <Text style={PROSE}>
         {`${name}: `}
         {link(said, `fold ${key}`, () => toggle(key), open, `${name}: ${said}`)}
+        {!open && leftSaid(inIt)}
       </Text>
       {open ? picker(card()) : null}
     </View>

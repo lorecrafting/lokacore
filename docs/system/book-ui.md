@@ -983,7 +983,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   opens, so Back returns to it.
 - **Checks.** While Build is on the strip carries a button `Checks N`, N the not
   saved, refused, not confirmed and unwritten counts together, plain `Checks` at none (audit F2.4,
-  F13.1); it stands out while a line is not saved ([author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue)). It opens
+  F13.1); it stands out while a line or a field is not saved ([author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue)). It opens
   the Checks sheet, or closes it when open. The sheet's title is the badge: `Checks`, then
   ` · N not saved`, ` · N refused`, ` · N not confirmed`, ` · N unwritten` for each nonzero count, in that order
   (never `~`, ruling 9; this and the page count replace §4.1's `~ 4 here · 41`).
@@ -1007,7 +1007,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   where that is all that differs (`Bell (person)`).
   `To fix`: a line per Book line whose field closed with its typed words unsaved (`<name>: … not saved.` over the words typed, so they can be read when no page draws the
   line any more; loka-hcnlh.178), then what the compile refused, all of one thing's together, then what is not confirmed. `Discard` on a line not saved drops its words and
-  turns, in its place, into `Restore` (`discarded.`), until the line is next edited or the page reloads. A refusal of no file is `The world: …`, plain text.
+  turns, in its place, into `Restore` (`discarded.`), until the line is next edited or the page reloads. A field left with
+  words it or the compile refused is such a line too (`<name>: weight (grams) not saved.`; loka-mgcff.19): the name opens its page at the field, and `Discard` drops the words for good. A refusal of no file is `The world: …`, plain text.
   `Worth a look`: what the compile warns of, then what the reports find to mend (`mend.ts`, in `/story`; loka-mgcff.23), one sentence for each kind that has something:
   rooms the player cannot reach (never one that works from afar: a store, a vault, where a road or an arrest leads), a price above the most the player can hold, a money that things cost and
   nothing gives, an item that sells back for more than it costs, and a line that nothing says. It names the things rather than counting them; a name opens its page at the price or the line.
@@ -1149,7 +1150,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 - **The end of these pages.** `＋ Add to it` lists what the file does not have, what needs a module turned on last; what is added opens where the page says it. `Everything else` holds only what no
   line says, then the file and Delete. A Checks refusal opens the line it is at.
   A field opened on a page of sentences shows its name and its box, never the schema's paragraph about it, which only the plain form draws.
-  Each field there is a row, `<name>: <what it holds>`, the thing by its name, the words as the player reads them, a length in days, hours or minutes (`rowsaid.ts`, `fieldrow.tsx`; loka-mgcff.19). What no short words say is said by the kind picked (`Kind of action: on a thing in a room`), by how many, or by the parts it has; an empty one says `none`. No row is a name alone. A press on the value opens its field under the row, with `Remove <name>` last in that card and nowhere else.
+  Each field there is a row, `<name>: <what it holds>`, the thing by its name, the words as the player reads them, a length in days, hours or minutes (`rowsaid.ts`, `fieldrow.tsx`; loka-mgcff.19). What no short words say is said by the kind picked (`Kind of action: on a thing in a room`), by how many, or by the parts it has; an empty one says `none`. No row is a name alone. A shut row, in World settings too, says what is typed in its card and refused, `Not saved: “…”`. A press on the value opens its field under the row, with `Remove <name>` last in that card and nowhere else.
   What reads as sentences already (conditions, steps), what is still held, and the few that are the whole of their page (`FLAT`, `abilitycaptions.ts`: a conversation's answers) stand open. The plain form keeps its blocks.
 - **Two clocks.** Where the world's time follows the real clock at a rate of its own, every length of time on these pages says both: `After 1 hour of game time, about 72 seconds of real time.` (owner
   2026-12-25, paraphrased: a status, a spell's wait and a rule's delay say it as a quest's limit does). The time an action takes is not waited for: `It takes 1 hour of game time, which passes at once.`

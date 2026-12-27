@@ -6,7 +6,7 @@ import { nodes, words } from '../book/__tests__/combat-book.test.ts'; // also re
 
 Object.assign(globalThis, { localStorage: { getItem: () => null, setItem() {} } });
 await import('./build/Build.tsx'); // the app's registration of the def: sheet
-const { aimAt, opened } = await import('./build/formwrite.ts');
+const { aimAt, drafts, opened } = await import('./build/formwrite.ts');
 const { known } = await import('./build/known.ts');
 const { story } = await import('./build/room.tsx');
 const { NAMES, partOf, show } = await import('./build/settings.tsx');
@@ -100,6 +100,31 @@ test('the row of the rest names what its card has a field for, and nothing a sen
   assert.equal(row(s), "Also set: the player's name.");
   const none = await page({ title: 'Mill', entry: 'inn' });
   assert.ok(!none.drawn().some((n) => n?.key === 'row more'));
+});
+// Breaks: words refused in a part, or its rows, out of sight once it is shut (review of #983, N2).
+test('a shut part says what is typed in it and not saved', async (t) => {
+  t.after(() => drafts.clear());
+  opened.clear();
+  opened.add('cartridge.json rest');
+  const s = await page(CART);
+  const says = () => s.drawn().map(words).join('|');
+  assert.doesNotMatch(says(), /Not saved/);
+  for (const [path, typed] of [
+    ['["title"]', 't'],
+    ['["world","identity","name"]', 'i'],
+    ['["world","mount","riding"]', 'm'],
+    ['["requires","engine"]', 'f'],
+  ] as const)
+    drafts.set(`cartridge.json:${path}`, typed);
+  for (const said of [
+    /It is called Mill\. Not saved: “t”/,
+    /Also set: the player's name\. Not saved: “i”/,
+    /Movement Not saved: “m”/,
+    /file cartridge\.json\. Not saved: “f”/,
+  ])
+    assert.match(says(), said);
+  await s.press('Movement');
+  assert.doesNotMatch(says(), /“m”/);
 });
 const open = (s: { drawn: () => any[] }) =>
   s.drawn().filter((n) => n?.props?.accessibilityState?.expanded && !/Everything else/.test(words(n))).map(called); // prettier-ignore

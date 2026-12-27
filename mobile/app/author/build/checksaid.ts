@@ -89,6 +89,13 @@ export function keyOf(key: string) {
   return { ref: thing?.ref ?? own, name: thing?.name ?? own, field: low(field) };
 }
 
+/** The field at `path` of `file`: the thing it is of, and what it is called there. */
+export function fieldOf(file: string, path: Step[]) {
+  if (file === 'text.json' && path.length === 1) return keyOf(String(path[0]));
+  const { ref, name, kind, own } = placeOf(file, path);
+  return { ref, name, field: low(fieldIn(kind, own, true)) };
+}
+
 /** What each of the things in `all` is called there: its name; where two would read alike, its room with it, or things.ts's
  * number where they share that or have none, or both, or its kind. */
 export function tellApart(all: { ref?: string; name?: string }[]) {

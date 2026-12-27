@@ -8,6 +8,7 @@ import { boxes, building, opens, walkable } from './field.tsx';
 import { serves, world } from './formwrite.ts';
 import { lineOf, openedBy, toPencil } from './focus.ts';
 import { DOWN } from './known.ts';
+import { leftFields } from './linedraft.ts';
 import { strip } from './source.ts';
 import { shutTray, trayed } from './tray.ts';
 
@@ -39,6 +40,7 @@ const observer = typeof MutationObserver === 'undefined' ? undefined : new Mutat
 const typing = (t: EventTarget | null) => t instanceof HTMLElement && textField(t);
 const focused = () => document.activeElement as HTMLElement;
 
+let left = 0; // the fields not saved the strip drew last
 function reapply() {
   const book = document.querySelector('[data-testid="loka-book"]') ?? document.body;
   for (const [role, ink] of Object.entries(paletteNear(pagePaper(book))))
@@ -46,8 +48,9 @@ function reapply() {
   // the text keys the page draws, a choice's label and the open field's line too (badge's `here`):
   // a walk step or a focus move changes none
   const keys = new Set([...boxes.values()].map((b) => b.key));
-  if (keys.size !== strip.drawn.size || [...keys].some((k) => !strip.drawn.has(k)))
-    ((strip.drawn = keys), strip.redraw());
+  const now = leftFields().length;
+  if (now !== left || keys.size !== strip.drawn.size || [...keys].some((k) => !strip.drawn.has(k)))
+    ((left = now), (strip.drawn = keys), strip.redraw());
 }
 /** Enter in a one-line box, and Escape anywhere in an open tray, leave it as a press outside does: its words are written, and the
  * focus is its line's pencil's. Escape shuts the innermost: a picker in the tray, then the tray. A row's card is a tray,

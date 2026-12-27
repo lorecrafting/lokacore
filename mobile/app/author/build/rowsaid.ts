@@ -3,6 +3,7 @@
 // the kind picked, and what holds fields by which it has. No row is a bare name.
 import { branchOf, pickKind, plain } from '../../../../kernel/ts/play/card.ts';
 import { shapeOf } from '../../../../kernel/ts/play/generic.ts';
+import { asked } from '../../../../kernel/ts/play/say.ts';
 import { choice } from './abilitycaptions.ts';
 import { list } from './abilitysaid.ts';
 import { nameOf, ownCaption } from './captions.ts';
@@ -10,6 +11,7 @@ import { WORDS } from './form.tsx'; // a cycle: read at render time only
 import type { At, Obj, Step } from './formwrite.ts';
 import { inWords, told } from './itempage.tsx'; // a cycle: read at render time only
 import { timed } from './lasting.tsx'; // a cycle, the same
+import { leftFields } from './linedraft.ts';
 import { branchNames } from './rules.tsx'; // a cycle, the same
 import { headed } from './sentence.tsx'; // a cycle, the same
 
@@ -21,6 +23,11 @@ export const listed = (all: string[]) => (all.length ? list(all) : NONE);
 export const low = (s: string) => (/^[A-Z][a-z ]/.test(s) ? s[0]!.toLowerCase() + s.slice(1) : s);
 const cut = (s: string) => (s.length > LONG ? `${s.slice(0, LONG).trimEnd()}…` : s);
 
+/** What a shut row says of a field in it whose typed words are not saved; `its` says whose they are. */
+export const leftSaid = (its: (file: string, path: Step[]) => boolean) => {
+  const l = leftFields().find((l) => its(l.file, l.path));
+  return l ? ` Not saved: “${cut(l.typed)}”` : '';
+};
 export function valueSaid(at: At, path: Step[], node: Obj | undefined, value: unknown) {
   return cut(
     (whole(at, path, node, value) || kindSaid(at, path, node, value)).replace(/\s+/g, ' '),
@@ -51,6 +58,8 @@ function kindSaid(at: At, path: Step[], node: Obj | undefined, value: unknown): 
 }
 function whole(at: At, path: Step[], node: Obj | undefined, value: unknown): string | undefined {
   if (value === undefined || value === '') return undefined;
+  const given = asked(value); // a behaviour's own, filled where it is given
+  if (given) return given;
   const [s] = shapeOf(node, value, at.defs, at.seen);
   if (s.as === 'claimed' && s.claim === 'TextKey') return told(at, value);
   const { told: kind, lasts } = headed(at, path, s, value);

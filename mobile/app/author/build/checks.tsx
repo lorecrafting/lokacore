@@ -7,13 +7,21 @@ import type { Mend, MendLine } from '../../../../kernel/ts/play/storylist.ts';
 import { buildType, space } from '../../book/tokens.ts';
 import type { Message } from '../live.ts';
 import { checks, ink, type Check } from './build.ts';
-import { byThing, keyOf, refused, tellApart, type Missing, type Refused } from './checksaid.ts';
+import {
+  byThing,
+  fieldOf,
+  keyOf,
+  refused,
+  tellApart,
+  type Missing,
+  type Refused,
+} from './checksaid.ts';
 import { go, unsaved, type Hooks } from './field.tsx';
-import { aim, aimAt, id, unaim, type At, type Step } from './formwrite.ts';
+import { aim, aimAt, drafts, id, unaim, type At, type Step } from './formwrite.ts';
 import { fileOf, heading } from './homes.tsx';
 import { onward, type Todo } from './onward.tsx';
 import { needed, said as wordsOf } from './given.ts';
-import { discard, putBack } from './linedraft.ts';
+import { discard, leftFields, putBack } from './linedraft.ts';
 import { known } from './known.ts';
 import { asName, plain } from './things.ts';
 import { unwritten } from '../prose_rules.ts';
@@ -65,10 +73,11 @@ export function checked(heard: Message & Said, api: Api, close: () => void, redr
   const ofKeys = [...open.map((l) => l.id.split('\n')[0]!), ...untaken.map((u) => u.key)].map(
     keyOf,
   );
-  const to = { api, close, redraw, name: tellApart([...why, ...ofKeys, ...left]) };
+  const fields = leftFields().map((l) => ({ ...l, ...fieldOf(l.file, l.path) }));
+  const to = { api, close, redraw, name: tellApart([...why, ...ofKeys, ...fields, ...left]) };
   const said = why.map((r, i) => ({ ...r, i, row: refusalRow(r, rows[i]!, i, to) }));
   const [look, wrong] = [said.filter((r) => r.warns), said.filter((r) => !r.warns)];
-  const typed = open.map((l) => typedRow(l, to));
+  const typed = [...open.map((l) => typedRow(l, to)), ...fields.map((l) => leftRow(l, to))];
   const odd = untaken.map(({ key }) => keyRow(key, to));
   const under = (words: string, all: ReactNode[]) => (all.length ? [heading(words), ...all] : []);
   const all = [
@@ -196,12 +205,33 @@ function typedRow({ id, typed, dropped }: ReturnType<typeof unsaved>[number], to
   return row(
     `typed ${id}`,
     [led(to.name(ref, name), id, press), `: ${line.filter(Boolean).join(' ')}`],
-    <View key="words" style={{ flexDirection: 'row', alignItems: 'center' }}>
-      <View style={{ flex: 1 }}>{quiet.words(unwritten(typed) ? WORDS.unwritten : typed)}</View>
-      {dropped
+    typedWords(
+      typed,
+      dropped
         ? act(WORDS.putBack, swap, undefined, 'discard')
-        : rare(WORDS.discard, swap, 'discard')}
-    </View>,
+        : rare(WORDS.discard, swap, 'discard'),
+    ),
+  );
+}
+const typedWords = (typed: string, press: ReactNode) => (
+  <View key="words" style={{ flexDirection: 'row', alignItems: 'center' }}>
+    <View style={{ flex: 1 }}>{quiet.words(unwritten(typed) ? WORDS.unwritten : typed)}</View>
+    {press}
+  </View>
+);
+/** A field left with what was typed in it refused, which its row may hide; Discard leaves what the file holds. */
+function leftRow(l: ReturnType<typeof leftFields>[number] & ReturnType<typeof fieldOf>, to: Act) {
+  const at = `typed ${l.key}`;
+  const press = pressed(at, to, () => {
+    to.close();
+    aimAt(l.file, l.path);
+    known.open(`def:${l.file}`);
+  });
+  const drop = () => (drafts.delete(l.key), known.redraw(), to.redraw());
+  return row(
+    at,
+    [led(to.name(l.ref, l.name), l.key, press), `: ${l.field} ${WORDS.unsaved}`],
+    typedWords(l.typed, rare(WORDS.discard, drop, 'discard')),
   );
 }
 /** Why the last pressed check's line did not open (field.tsx `go`), shown under its row. */

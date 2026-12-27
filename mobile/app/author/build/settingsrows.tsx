@@ -33,8 +33,8 @@ export const rowOf = (key: string, pieces: (string | Value)[], cards: Cards = {}
     {under(cards)}
   </View>
 );
-/** One row of values with no sentence round them. */
-export const valuesRow = (key: string, cards: Cards) => (
+/** One row of values with no sentence round them, each with what is `left` unsaved in it. */
+export const valuesRow = (key: string, cards: Cards, left: (name: string) => string) => (
   <View key={`row ${key}`} {...AS_ROW}>
     <View style={VALUES}>
       {Object.keys(cards)
@@ -42,6 +42,7 @@ export const valuesRow = (key: string, cards: Cards) => (
         .map((v) => (
           <Text key={v.key} style={PROSE}>
             {value(v.text, v.key, v.press, v.open)}
+            {left(v.key)}
           </Text>
         ))}
     </View>

@@ -16,7 +16,7 @@ await import('./build/Build.tsx'); // every sheet
 const { checked } = await import('./build/checks.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 const { known } = await import('./build/known.ts');
-const { opened, aim } = await import('./build/formwrite.ts');
+const { opened, aim, drafts } = await import('./build/formwrite.ts');
 
 const settle = async () => {
   for (let i = 0; i < 4; i++) await new Promise((r) => setTimeout(r));
@@ -332,6 +332,18 @@ test('Checks says what is wrong, then what is worth a look, then what is still t
     ...['Worth a look', 'Nell: on talk: Odd.', 'Still to write', 'Nell: short.', 'npc hit: words.'],
     'Write both, one after another',
   ]);
+});
+
+// Breaks: a field left with words it refuses told of only on its own page, or by its key; Discard keeping them (loka-mgcff.19).
+test('Checks lists a field left with what it refused, and Discard drops it', async (t) => {
+  t.after(() => drafts.clear());
+  drafts.set('npcs/npc_nell.json:["hp"]', '-1').set('npcs/npc_nell.json:["on_talk","+"]', 'x');
+  const pane = () => nodes(checked({ diagnostics: [] } as any, api, no, no));
+  (pane(), await settle());
+  const typed = () => lines(pane()).filter((l) => /not saved|^-1$/.test(l));
+  assert.deepEqual(typed(), ['Nell: hit points not saved.', '-1']);
+  pane().find((n) => n.props?.onPress && words(n) === 'Discard').props.onPress(); // prettier-ignore
+  assert.deepEqual([typed(), drafts.size], [[], 1]);
 });
 
 // Breaks: two things of one name in Checks that read alike; the room said where nothing clashes, or where it

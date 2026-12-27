@@ -185,9 +185,9 @@ export const still = (key: string, shown: string) => (
   focused === key || drawn.set(key, shown),
   drawn.get(key) ?? shown
 );
-/** A refused write's text, kept for the next try unless newer typing replaced it (a late refusal). */
+/** A refused write's text, kept and said for the next try unless newer typing replaced it (a late refusal). */
 export const keep = (key: string, v: string) =>
-  drafts.has(key) || void (drafts.set(key, v), tried.set(key, v));
+  drafts.has(key) || void (drafts.set(key, v), tried.set(key, v), known.redraw());
 const tried = new Map<string, string>(); // the refused text kept, until a write of the same field goes through
 const settled = (key: string) => {
   if (tried.has(key) && drafts.get(key) === tried.get(key)) drafts.delete(key); // a later one waited, and was written

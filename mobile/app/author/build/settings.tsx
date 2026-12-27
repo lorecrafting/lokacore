@@ -20,6 +20,7 @@ import { numberRows, WORDS as BALANCE } from './numbers.tsx';
 import { foot } from './quiet.tsx';
 import { reveals } from './reveal.ts';
 import { row } from './roomedit.tsx';
+import { leftSaid } from './rowsaid.ts';
 import { SETTINGS } from './settingscaptions.ts';
 import { card, isOpen, openCard, programmerRow, rowOf, valuesRow } from './settingsrows.tsx';
 import { SECTIONS } from './settingssaid.ts';
@@ -201,6 +202,9 @@ const more = (at: At, doc: Obj, hide: string[]) =>
     .map((p) => SETTINGS[p.join('.')])
     .filter((words) => words !== undefined)
     .map(small);
+/** What is typed in the card `name` and not saved, said while it is shut. */
+const left = (name: string) =>
+  isOpen(name) ? '' : leftSaid((file, path) => file === FILE && partOf(path.map(String)) === name);
 /** Everything else, a sentence a row: the game, what it plays by, the worlds, and last the files. */
 function rows(doc: Obj, also: string[], part: (name: string) => () => ReactNode, drop: ReactNode) {
   const cart = load(FILE);
@@ -209,26 +213,31 @@ function rows(doc: Obj, also: string[], part: (name: string) => () => ReactNode,
   const parts = NAMES.filter((n) => !APART.includes(n)).map((n) => [n, part(n)] as const);
   return [
     heading('The game'),
-    rowOf('name', ['It is called ', card(String(doc.title), 'Name'), '.'], { Name: part('Name') }),
-    (also.length || isOpen(first)) &&
+    rowOf('name', ['It is called ', card(String(doc.title), 'Name'), `.${left('Name')}`], {
+      Name: part('Name'),
+    }),
+    (also.length || left(first) || isOpen(first)) &&
       rowOf(
         'more',
-        ['Also set: ', ...joined(also.length ? also.map(set) : [set('nothing more')]), '.'],
-        {
-          [first]: part(first),
-        },
+        [
+          'Also set: ',
+          ...joined(also.length ? also.map(set) : [set('nothing more')]),
+          `.${left(first)}`,
+        ],
+        { [first]: part(first) },
       ),
     keeps(load),
     cart && leaves(cart, load),
     heading('The rest'),
-    valuesRow('rest', {
-      ...Object.fromEntries(parts),
-      [BALANCE.tab]: () => numberRows(known.story?.hash),
-    }),
+    valuesRow(
+      'rest',
+      { ...Object.fromEntries(parts), [BALANCE.tab]: () => numberRows(known.story?.hash) },
+      left,
+    ),
     heading(WORLDS.tab),
     ...worldRows(),
     programmerRow(
-      `For a programmer: key ${doc.id}, version ${doc.version}, format ${doc.api_version}, file ${FILE}.`,
+      `For a programmer: key ${doc.id}, version ${doc.version}, format ${doc.api_version}, file ${FILE}.${left('Files')}`,
       'Change',
       { Files: () => [part('Files')(), files(load), drop] },
     ),

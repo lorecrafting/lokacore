@@ -8,7 +8,7 @@ import type { At, Obj } from './build/formwrite.ts';
 await import('./build/Build.tsx'); // the app's registration of the pages
 const { block } = await import('./build/form.tsx');
 const { fieldRow } = await import('./build/fieldrow.tsx');
-const { opened } = await import('./build/formwrite.ts');
+const { drafts, opened } = await import('./build/formwrite.ts');
 const defs = JSON.parse(
   readFileSync(new URL('../../../schemas/source/defs.schema.json', import.meta.url), 'utf8'),
 ).$defs;
@@ -29,6 +29,34 @@ test('a field is a row with its value in words; its box and its Remove are in th
   opened.add('replenish/x.json:["cap"]');
   assert.equal(removes(), 1);
   assert.equal(says()[1], 'Every: 1 hour 30 minutes');
+});
+
+// Breaks: words refused in a card, or by their write, out of sight once it is shut, with nothing to say so (review N2).
+test('a shut row says what is typed in it and not saved', (t) => {
+  t.after(() => (drafts.clear(), opened.clear()));
+  opened.clear();
+  const says = () =>
+    drawn('items', 'ItemDefinition', { mass_grams: 500, room_line: 'item.x.room_line' }).map((r) =>
+      words(r[0]),
+    );
+  const plain = says();
+  drafts.set('items/y.json:["mass_grams"]', '-1'); // another file's
+  assert.deepEqual(says(), plain);
+  drafts.set('items/x.json:["mass_grams"]', '-1').set('text.json:["item.x.room_line"]', 'a b');
+  const [grams, line] = says();
+  assert.equal(grams, `${plain[0]} Not saved: “-1”`);
+  assert.equal(line, `${plain[1]} Not saved: “a b”`);
+  opened.add('items/x.json:["mass_grams"]');
+  assert.doesNotMatch(says()[0]!, /Not saved/); // its box shows it
+});
+
+// Breaks: a value a behaviour's own file leaves to where it is given said by the shape it is written in, `Param`.
+test('a value given where a behaviour is given says so', () => {
+  const cap = { param: 'how_many' };
+  assert.deepEqual(
+    drawn('replenish', 'ReplenishPlan', { cap }).map((r) => words(r[0])),
+    ['Until there are: the given how many'],
+  );
 });
 
 // Breaks: a row that is a name alone, so nothing says what stands there or that there is none (loka-mgcff.19).
