@@ -1,13 +1,14 @@
 // What a field that names a thing takes, beyond its kind, and what New writes there so the thing fits
 // (docs/system/book-ui.md "Author mode"): the compiler refuses a fact of another shape.
 import type { FactUsage } from '../../../../kernel/ts/play/fact_usage.ts';
+import { COMMANDS } from '../../../../kernel/ts/play/allowed.ts';
 import { nodeOf } from '../../../../kernel/ts/play/keys.ts';
 import { choices, POOLS } from '../../../../kernel/ts/play/world_card.ts';
 import type { At, Obj, Step } from './formwrite.ts';
 import { held, known } from './known.ts';
 import { stem } from './refs.ts';
 import { fitsType, fresh, takes } from './factrow.ts';
-import { patrols, pays, refKey, world } from './given.ts';
+import { hasCommand, patrols, pays, refKey, world } from './given.ts';
 
 /** The definition the field at `path` of `at`'s file is in, and where in it: an area's file holds many. */
 export const inside = ({ entry = 0, kind, file }: At, path: Step[], doc: unknown) =>
@@ -241,6 +242,13 @@ export const dry = (kind: string, read: Read) =>
   kind === 'liquids' && !feeds(read).length
     ? ['resource', 'amount'].map((field) => ({ field, caps: [], needs: true }))
     : [];
+
+// a way to travel, a service, a harvest or a run asks its action to run this one
+const ASKED = ['use_transport', 'use_service', 'harvest', 'expedition'];
+/** The built-in actions an action that runs `now` may run: those this game has (resolve.ex `command`), and for one of
+ * ASKED, itself alone. */
+export const runs = (now: unknown) =>
+  ASKED.includes(String(now)) ? [String(now)] : COMMANDS.filter((c) => hasCommand(c));
 
 export type Aimed = { command?: string; target?: { kind?: string }; on?: { event?: string } };
 /** The sort of an action (one a command runs has its own fields, any other is known by its target), or of a rule (its event). */

@@ -3,6 +3,7 @@
 import type { GameView } from '../../../packages/game-view/session.ts';
 import type { Cartridge } from '../../../../kernel/ts/play/ghosts.ts';
 import { refString, type DefinitionRef, type World } from '../../../../kernel/ts/play/now.ts';
+import REGISTRY from '../../../../protocol/capability_registry.json' with { type: 'json' };
 import type { Cheat } from '../cheat.ts';
 import type { Obj } from './formwrite.ts';
 import { overlay } from '../live.ts';
@@ -105,6 +106,9 @@ type Clock = {
   scripted_actions?: Record<string, { duration?: number }>;
 };
 const clock = () => given?.canon?.() as Clock | undefined;
+/** Whether the game has built-in action `command`: a module of its own that is on. */
+export const hasCommand = (command: string, c = clock()) =>
+  !c || REGISTRY.some((r) => (r.commands as string[] | undefined)?.includes(command) && Object.hasOwn(c.lock.capabilities ?? {}, r.key)); // prettier-ignore
 /** Whether an action takes time of its own or is the game's wait, which the compiler refuses beside a clock. */
 export const timed = (c = clock()) =>
   Object.values(c?.scripted_actions ?? {}).some((a) => a.duration !== undefined) ||

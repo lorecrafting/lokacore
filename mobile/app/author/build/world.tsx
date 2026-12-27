@@ -20,7 +20,7 @@ import { zoneField } from './areapick.tsx';
 import { castKind } from './cast.ts';
 import { wordsOf } from './conversation.tsx';
 import { block, INPUT } from './form.tsx';
-import { type Aimed, fitting, inside, killing, patterns, pooled, sort } from './fits.ts';
+import { type Aimed, fitting, inside, killing, patterns, pooled, runs, sort } from './fits.ts';
 import { KINDS, makes } from '../../../../kernel/ts/play/kinds.ts';
 import {
   BUSY,
@@ -197,6 +197,8 @@ export const refs = (read: Read) => (at: At, p: Step[], v: unknown, s: Shape) =>
     return ref(read, at, p, (v as string) ?? '', { kind: 'action', ...offers(known.nodes) });
   if (at.kind === 'statuses' && own.length === 2 && ['blocks', 'allows'].includes(String(own[0])))
     return ref(read, at, p, (v as string) ?? '', { kind: 'command', keys: COMMANDS });
+  if (at.kind === 'actions' && own.join() === 'command')
+    return ref(read, at, p, (v as string) ?? '', { kind: 'command', keys: runs(v), only: true });
   if (at.kind === 'reactions' && own.join() === 'zone') return zoneField(read, at, p, v as string);
   const said = talked(read, at, p, v, own);
   if (said) return said;
