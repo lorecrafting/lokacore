@@ -56,9 +56,12 @@ export const enterTray = (n: unknown) => {
   const on = globalThis.document?.activeElement;
   const line = tray && (lineOf(tray) ?? tray.parentElement); // the ways out are no line (ways.tsx)
   if (!on || !tray || tray.contains(on) || !line?.contains(on)) return; // a box in it that has the cursor keeps it
-  if (!globalThis.matchMedia?.('(pointer: coarse)').matches)
-    tray.querySelector<HTMLElement>('input, textarea')?.focus();
+  firstBox(tray);
 };
+/** The cursor in the first box of `part`; not on a phone, whose keyboard would cover it. */
+export const firstBox = (part: HTMLElement) =>
+  globalThis.matchMedia?.('(pointer: coarse)').matches ||
+  part.querySelector<HTMLElement>('input, textarea')?.focus();
 let due = ''; // what a search found, not in sight yet
 /** The row called `key` is to be come to once it is drawn. */
 export const seeks = (key: string) => void (due = key);

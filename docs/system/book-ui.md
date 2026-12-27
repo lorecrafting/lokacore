@@ -1473,7 +1473,7 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   `If failed:`, and all an answer does only once its test is passed says so (`If passed, it cannot be picked again.`). Each of the words, and the line for what it does, has its pencil in the margin: words turn into their box; in the line each value opens its field, or the ways it may
   lead, one at a time. Words still unwritten stand as their boxes, their answer played and its values ready to press.
   Where an answer has no link the line says what play does: the talk ends after a quest's answer, a story point, or a line's only answer. A line that extends another keeps its plain form, as its own file has only what it changes.
-- **Under what an answer does**, while it is being changed: `＋ Add to it`, the parts the compiler takes for it by name (`Only if`, `Starts a quest`, `Test`, `Only once`; a part the compiler
+- **Under what an answer does**, while it is being changed: `＋ Add to it`, the parts the compiler takes for it by name, in the order a page says them (`Only if`, `Only once`, `Test`, `Starts a quest`; a part the compiler
   asks at play is revealed empty, never written, by its pick), and `Everything else`: its place in the list, `Flow` and `Remove answer`, which says why it
   refuses a line's last answer or its riddle's.
 - **Under the answers**, `Add answer`, then when the conversation opens (`It opens when the player talks to them, whenever they like.`, `It opens on the word “ale”, only if …`), the quest it settles and that it is a
@@ -1489,6 +1489,8 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   was pressed on stays open. A way the compiler refuses says why and sends nothing.
 - **Add answer** writes a least answer under a free key (`answer_N`). In a quest's conversation an answer's key is the
   ending it settles the quest with, so there it is typed (`Ending`): a refused key shows why and stays typed.
+  The new answer comes into sight with the cursor in its words; it stands where the game will list it, which is by
+  `Place in the list`, then by key.
 - **Gate.** Every write is checked against the compiler's dialogue rules first: one that would add a refusal is not sent,
   and says why. A write the rules cannot judge goes to the server. A condition whose module the world has not turned on turns
   it on, in the same Undo.
