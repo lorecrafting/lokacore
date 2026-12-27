@@ -1136,6 +1136,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     shuts the innermost: a picker, then its tray (loka-nj75c).
     A row of `Everything else` or of World settings, which has no pencil, does the same with its value: pressed by a key it puts the cursor in its card, and Enter
     and Escape in the card's box give the focus back to the value, Escape shutting the card (loka-mgcff.19).
+  - **Where the cursor is** (`CURSOR` in `fieldstyle.ts`; loka-mgcff.26). A text box with the cursor has one thicker rule under it in the accent and no frame, pressed or
+    reached by a key. Every other control has the frame when the keyboard reaches it, and none after a press.
   - **Things by name.** A box that names a thing shows its name and takes its name or its key; typed, a name comes before the key of another; its picks are names, each with where it is only where two share one.
     Every box is called by its caption, never by a key, to who hears it. A person or item with no name yet is titled `New person` or `New item`.
   - **Lengths of time** (`lasting.tsx`; loka-jh7pl). A field that holds game seconds shows and takes them in words: `2 days`, `1 hour 30 minutes`, `3h`, or a
