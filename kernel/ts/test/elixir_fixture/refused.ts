@@ -13,3 +13,6 @@ export const localized = (s: string) => s.normalize();
 export const flipped = (n: number) => ~n;
 export const powered = (n: number) => (n **= 2);
 export const parsed = () => new Date();
+const ROWS = [{ id: 'a' }];
+export const first = (row: { id: string }) => row === ROWS[0];
+export const listed = (rows: { id: string }[]) => rows.includes(ROWS[0]);

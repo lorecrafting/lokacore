@@ -196,10 +196,11 @@ No server uses them yet.
   (`record.ts`: in each test file, the first five calls of each function, command, outcome and kinds of write), and
   `bin/rules_elixir.sh` asks the Elixir rules the same and fails on any difference. A rule that comes with
   a test is compared with nothing to add. Locally: `TESTS="test/doors.test.ts" bin/rules_elixir.sh`.
-- **Limits.** Text sorts by code point where JavaScript sorts by UTF-16 unit; `===` between two objects needs
-  both in one process, and a copy with nothing changed (`{...o} === o`) counts as the same one; a function
-  that outlives its turn of a `for (let …)` loop sees the last value; `.` in a pattern takes a whole emoji, where
-  JavaScript without the flag `u` takes half.
+- **Limits.** These answer otherwise than JavaScript. Two objects are one by where they are in memory, so compare
+  ids: a copy with nothing changed (`{...o} === o`), two empty arrays and two equal literals count as one, and an
+  object reached through two constants as two. Text sorts by code point, not UTF-16 unit. A function that
+  outlives its turn of a `for (let …)` loop sees the last value. `.` in a pattern without the flag `u` takes a
+  whole emoji, not half.
 
 ## E1 exact candidate proof policy
 

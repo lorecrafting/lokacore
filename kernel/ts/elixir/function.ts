@@ -71,7 +71,10 @@ export function declaration(w: Writer, d: ts.VariableDeclaration): string[] {
     const { code } = w.declare(d.name, true);
     return [`${code} = Cell.new(nil)`, `Cell.write(${code}, ${lambda(w, f)})`];
   }
-  return bind(w, d.name, w.written(d.name) ? owned(w, f) : expression(w, f));
+  if (w.written(d.name)) return bind(w, d.name, owned(w, f));
+  const code = expression(w, f);
+  const literal = ts.isObjectLiteralExpression(f) || ts.isArrayLiteralExpression(f);
+  return bind(w, d.name, literal ? `Value.once(${code})` : code);
 }
 
 /** What a pattern takes apart: in `const [ops, events] = [[], []]`, an array written to is a cell. */

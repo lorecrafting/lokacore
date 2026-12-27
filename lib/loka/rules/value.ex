@@ -62,7 +62,8 @@ defmodule Loka.Rules.Value do
 
   @doc """
   `a === b`. Two arrays, objects or functions are the same when they are one, not when their contents
-  are equal. A map or list copied into another heap is another one here, though not in JavaScript.
+  are equal. One copied into another process or into a constant is another one here, and `[]` is always
+  the same one, neither of which JavaScript says.
   """
   @spec same?(term(), term()) :: boolean()
   def same?(:nan, _), do: false
@@ -71,6 +72,10 @@ defmodule Loka.Rules.Value do
   def same?(a, b) do
     if object?(a), do: :erts_debug.same(Cell.open(a), Cell.open(b)), else: a == b
   end
+
+  @doc "An array or object a name holds. The compiler would write a constant one again at each use."
+  @spec once(value) :: value when value: term()
+  def once(v), do: v
 
   # Text compares by code point, JavaScript by UTF-16 unit: they differ only between a character
   # past U+FFFF and one in U+E000..U+FFFF, and the kernel's keys and ids are ASCII.

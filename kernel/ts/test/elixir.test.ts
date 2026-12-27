@@ -70,6 +70,7 @@ const ANSWERS: { readonly [f in keyof typeof constructs]: unknown } = {
   switches: ['few', 'few', 'two+', '+', 'lots'],
   order: [
     ['1', '2', 'amy', 'new', 'zed'],
+    ['b', '2x', 'a'],
     [
       ['1', 4],
       ['2', 0],
@@ -104,17 +105,35 @@ const ANSWERS: { readonly [f in keyof typeof constructs]: unknown } = {
       ['a', [1, 3]],
       ['b', [2]],
     ],
-    ...[[0, 1, 9], [1, 3], [2], { a: 1, b: 2 }, [2, 1, 0], []],
+    ...[[8], [7], [0, 1, 9], [1, 3], [2], { a: 1, b: 2 }, [2, 1, 0], []],
   ],
   identities: [
     ...[1, true, false, false, false, -1, 2, 0, 2, 1, [1, true], [-1, true], false],
-    ...[true, false, true, false, 2, [3, 2], 3, true, true, 1, true, false, true, false, 2],
+    ...[
+      true,
+      false,
+      true,
+      false,
+      2,
+      [3, 2],
+      3,
+      true,
+      true,
+      1,
+      true,
+      false,
+      true,
+      false,
+      2,
+      [true, true, true],
+      [3, 'q', 2, 'q', 'object', 'string'],
+    ],
   ],
   missing: [
     ...[0, ['yes', 'no', 'no'], 'undefined', 'or', true, 1, 'NaN', 'NaN', false, 'NaN', 'NaN'],
   ],
   assigning: [
-    ...[7, 14, 14, 14, [7, 1, 9, 1], { zero: 8, one: 9, list: [3, 4] }],
+    ...[7, 14, 14, 14, [0, 7, 1, 9, 1], { zero: 8, one: 9, list: [3, 4] }],
     ...[[5, 6], [7, 8], 'a1', 7, 8],
   ],
   empties: [
@@ -198,6 +217,8 @@ test('JavaScript that has no Elixir is named, and nothing passes', () => {
     'refused.ts:13 no Elixir for PrefixUnaryExpression',
     'refused.ts:14 no Elixir for this assignment',
     'refused.ts:15 no Elixir for this class',
+    'refused.ts:17 no Elixir to know a constant object by identity',
+    'refused.ts:18 no Elixir to know a constant object by identity',
   ])
     assert.ok(out.includes(line), `${line}\nnot in\n${out}`);
 });

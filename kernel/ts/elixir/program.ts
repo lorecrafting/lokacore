@@ -147,3 +147,11 @@ export function functionOf(p: Program, callee: ts.Expression): FunctionNode | un
   const f = d.initializer && bare(d.initializer);
   return f && isFunction(f) ? f : undefined;
 }
+
+/** Whether `e` reads from a constant of a module, which Elixir keeps as a copy of its own. */
+export function fromConstant(p: Program, e: ts.Expression): boolean {
+  e = bare(e);
+  while (ts.isPropertyAccessExpression(e) || ts.isElementAccessExpression(e))
+    e = bare(e.expression);
+  return topOf(p, e)?.kind === 'const';
+}

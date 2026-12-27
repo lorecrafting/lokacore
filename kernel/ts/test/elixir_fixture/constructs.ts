@@ -90,6 +90,7 @@ export function order() {
   const { amy, ...rest } = o;
   return [
     Object.keys(o),
+    Object.keys({ b: 1, [amy + 'x']: 2, a: 3 }),
     Object.entries({ ...o, amy: 9, bob: 1 }),
     rest,
     Object.values(Object.fromEntries(Object.entries(rest).reverse())),
@@ -165,7 +166,11 @@ export function grouped() {
   };
   const some = upTo(2) ? upTo(2)! : [];
   some.push(9);
-  return [[...by], some, odd, even, made, listed(3).sort((a, b) => b - a), listed(0)];
+  const none = by.get('z') ?? [];
+  none.push(8);
+  const other = by.has('z') ? by.get('z')! : [];
+  other.push(7);
+  return [[...by], none, other, some, odd, even, made, listed(3).sort((a, b) => b - a), listed(0)];
 }
 function listed(n: number): number[] {
   if (!n) return [];
@@ -174,7 +179,9 @@ function listed(n: number): number[] {
 
 /** An array or object is found by which one it is, not by what is in it. */
 export function identities() {
-  const [a, b]: Row[] = [{ id: 'q' }, { id: 'q' }];
+  const [a, b]: Row[] = JSON.parse('[{"id":"q"},{"id":"q"}]');
+  const none: Row = { id: 'none' };
+  const kept = { none, list: [none] };
   const rows = [a, b, a];
   const uniq = <T>(xs: readonly T[]) => [...new Set(xs)].length;
   const place = <T>(xs: readonly T[], x: T) => [xs.indexOf(x), xs.includes(x)];
@@ -186,6 +193,9 @@ export function identities() {
     [a, 3],
   ]);
   const seen = new Set<unknown>([a, 'q']);
+  const told: unknown[] = [];
+  by.forEach((n, row) => told.push(n, row.id));
+  seen.forEach((x) => told.push(typeof x));
   return [
     ...[rows.indexOf(b), rows.includes(b), rows.includes({ id: 'q' }), a === b, a !== a],
     ...[rows.indexOf({ id: 'q' }), [...new Set(rows)].length, ['q'].indexOf('q')],
@@ -199,6 +209,8 @@ export function identities() {
     ],
     ...[[...by.values()], by.get(a), by.get({ id: 'q' }) === undefined, by.delete(b), by.size],
     ...[seen.has(a), seen.has(b), seen.has('q'), seen.delete(b), seen.size],
+    [kept.none === none, kept.list.includes(none), kept.list[0] === kept.none],
+    told,
   ];
 }
 
@@ -223,7 +235,13 @@ export function assigning() {
   const before = n++;
   const after = --n;
   const o: { list?: number[]; zero: number; one: number } = { zero: 0, one: 1 };
-  const got = [(o.zero ||= 7), (o.one ||= 8), (o.one &&= 9), (o.list ??= [1]).length];
+  const got = [
+    (o.zero ??= 5),
+    (o.zero ||= 7),
+    (o.one ||= 8),
+    (o.one &&= 9),
+    (o.list ??= [1]).length,
+  ];
   o.list!.push(2);
   o.list = [3];
   o.list.push(4);

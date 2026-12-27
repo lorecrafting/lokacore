@@ -13,6 +13,7 @@ import {
   type Top,
 } from './program.ts';
 import { chain, expression, list, optional, owned } from './expression.ts';
+import { identified } from './operator.ts';
 import { shapeOf, type Shape } from './types.ts';
 import type { Writer } from './writer.ts';
 
@@ -64,8 +65,15 @@ const STRING: { readonly [name: string]: Method } = {
   trim: ['Text.trim'],
 };
 
+/** The methods that know their first argument by identity. */
+const LOOKS_FOR: ReadonlySet<string> = new Set([
+  ...['includes', 'indexOf', 'get', 'has', 'set', 'add', 'delete'],
+]);
+
 const collection = (names: readonly string[]): { [name: string]: Method } =>
-  Object.fromEntries(names.map((n): [string, Method] => [n, [`Coll.${n === 'has' ? 'has?' : n}`]]));
+  Object.fromEntries(
+    names.map((n): [string, Method] => [n, [`Coll.${{ has: 'has?', forEach: 'each' }[n] ?? n}`]]),
+  );
 
 const METHODS: { readonly [S in Shape]?: { readonly [name: string]: Method } } = {
   array: ARRAY,
@@ -154,6 +162,7 @@ function method(
   const methods = METHODS[shape] ?? {};
   const name = at.name.text;
   if (Object.hasOwn(methods, name)) {
+    if (LOOKS_FOR.has(name) && e.arguments[0]) identified(w, e.arguments[0]);
     // `ops.filter(f).pop()` changes an array no one else has.
     const changes = shape === 'array' && (WRITERS.has(name) || REORDERS.has(name));
     const own = changes && fresh(w.program, at.expression);

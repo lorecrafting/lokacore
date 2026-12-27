@@ -68,7 +68,6 @@ function constant(e: ts.Expression): string | undefined {
 function operator(w: Writer, e: ts.Expression): string {
   if (ts.isPrefixUnaryExpression(e)) {
     if (e.operator === K.ExclamationToken) return condition(w, e);
-    if (e.operator === K.MinusToken && ts.isNumericLiteral(e.operand)) return `-${e.operand.text}`;
     if (e.operator === K.MinusToken) return `Num.negate(${expression(w, e.operand)})`;
     if (e.operator === K.PlusToken) return `Text.number(${expression(w, e.operand)})`;
   }

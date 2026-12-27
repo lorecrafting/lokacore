@@ -84,6 +84,7 @@ defmodule Loka.RulesTest do
     cell = Cell.new(a)
     assert Value.same?(cell, cell)
     refute Value.same?(cell, Cell.new(a))
+    assert Coll.size(Coll.set([a, b, "q", a, "q"])) == 3
   end
 
   test "NaN and the infinities compare as numbers do" do

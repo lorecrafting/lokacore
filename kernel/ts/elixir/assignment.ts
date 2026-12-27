@@ -72,7 +72,5 @@ function destructure(w: Writer, target: ts.ArrayLiteralExpression, from: ts.Expr
 export function step(w: Writer, e: ts.PrefixUnaryExpression | ts.PostfixUnaryExpression): string {
   const up = e.operator === K.PlusPlusToken;
   const code = update(w, bare(e.operand), (old) => `(${old} ${up ? '+' : '-'} 1)`);
-  const p = e.parent;
-  const unused = ts.isExpressionStatement(p) || (ts.isForStatement(p) && p.incrementor === e);
-  return ts.isPrefixUnaryExpression(e) || unused ? code : `(${code} ${up ? '-' : '+'} 1)`;
+  return ts.isPrefixUnaryExpression(e) ? code : `(${code} ${up ? '-' : '+'} 1)`;
 }

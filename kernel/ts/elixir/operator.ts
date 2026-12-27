@@ -1,6 +1,6 @@
 // Binary operators and conditions.
 import ts from 'typescript';
-import { bare, fromLibrary } from './program.ts';
+import { bare, fromConstant, fromLibrary } from './program.ts';
 import { expression } from './expression.ts';
 import { always, plain, shapes } from './types.ts';
 import type { Writer } from './writer.ts';
@@ -46,8 +46,11 @@ export function binary(w: Writer, e: ts.BinaryExpression): string {
   if (op === K.AmpersandAmpersandToken || op === K.BarBarToken) return shortCircuit(w, e, left);
   if (op === K.EqualsEqualsEqualsToken || op === K.ExclamationEqualsEqualsToken) {
     const not = op === K.ExclamationEqualsEqualsToken;
-    if (!direct(w, e.left) && !direct(w, e.right))
+    if (!direct(w, e.left) && !direct(w, e.right)) {
+      identified(w, e.left);
+      identified(w, e.right);
       return `${not ? 'not ' : ''}Value.same?(${left}, ${right()})`;
+    }
     return `(${left} ${not ? '!=' : '=='} ${right()})`;
   }
   if (op === K.ExclamationEqualsToken) return `not Value.loosely_equal?(${left}, ${right()})`;
@@ -66,6 +69,12 @@ export function binary(w: Writer, e: ts.BinaryExpression): string {
 const direct = (w: Writer, e: ts.Expression) =>
   ts.isNumericLiteral(bare(e)) ||
   (plain(w.checker, e) && !shapes(w.checker, w.checker.getTypeAtLocation(e)).has('number'));
+
+/** Names an object that is looked for by identity and is a constant, whose copies are others in Elixir. */
+export function identified(w: Writer, e: ts.Expression): void {
+  if (!plain(w.checker, e) && fromConstant(w.program, e))
+    w.problem(e, 'no Elixir to know a constant object by identity (compare its id)');
+}
 
 /** `a && b` and `a || b` as values: the left one when it decides. */
 function shortCircuit(w: Writer, e: ts.BinaryExpression, left: string): string {
