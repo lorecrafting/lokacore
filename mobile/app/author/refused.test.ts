@@ -14,14 +14,18 @@ Object.assign(globalThis, {
     removeItem: (k: string) => void kept.delete(k),
   },
 });
-const { keepRefusal, refuse, refused, takeRefusal, unsaid } = await import('./build/refused.tsx');
+const { at, keepRefusal, NEWS, refusal, refuse, refused, takeRefusal, unread, unsaid } =
+  await import('./build/refused.tsx');
+const { opens } = await import('./build/one.ts');
+const { run, wire } = await import('./build/roomedit.tsx');
 const { seek } = await import('./build/search.tsx');
-const send = (type: string, inside = false, more = {}) => {
-  const closest = (s: string) => (inside && s.includes('loka-refused') ? {} : null);
+const send = (type: string, inside = false, more = {}, on = 'loka-refused') => {
+  const closest = (s: string) =>
+    inside && s.includes(on) ? { getBoundingClientRect: () => ({ bottom: 0 }) } : null;
   for (const run of heard[type]!) run({ target: { closest }, ...more });
 };
 const press = (inside = false, between = () => {}) => {
-  send('mousedown', inside);
+  send('pointerdown', inside);
   between();
   send('click', inside, { detail: 1 });
 };
@@ -52,6 +56,34 @@ test('a press that brought the refusal, or is on it, leaves it', () => {
   assert.equal(refused(), 'too long');
 });
 
+// Breaks (review of #989, N1): a pencil pressed by key, which no click follows, leaving the refusal; or a space typed in
+// a box taking it away.
+test('Enter and Space on a button take the refusal away, and typed in a box they do not', () => {
+  for (const key of ['Enter', ' ']) {
+    send('keydown', false, { key });
+    assert.equal(refused(), 'no such line');
+    send('keydown', true, { key }, 'role=button');
+    assert.equal(refused(), '');
+    refuse('no such line');
+  }
+});
+
+// Breaks (review of #989, S3): a refusal come since the press taken for one the author has read, or never read.
+test('a refusal is unread from its coming to the next press', () => {
+  press();
+  refuse('in use');
+  assert.equal(unread(), true);
+  send('pointerdown');
+  assert.equal(unread(), false);
+});
+
+// Breaks (review of #989, S3): a Delete's refusal gone with the person or item shut in the room, where it stood.
+test('a refusal under what is shut in the room goes to the news line', () => {
+  at('npc:hob');
+  opens('');
+  assert.ok(refusal(NEWS));
+});
+
 // Breaks: a file saved outside the page wiping the refusal with its reload; or it coming back at every later one.
 test('a refusal is kept over one reload', () => {
   keepRefusal();
@@ -61,4 +93,38 @@ test('a refusal is kept over one reload', () => {
   unsaid();
   takeRefusal();
   assert.equal(refused(), '');
+});
+
+// Breaks (review of #989, S2): a write the reload cut, which may be saved, said as refused once the page is back; or a
+// true refusal beside it lost.
+test('a call cut off is not kept over a reload, what was refused beside it is', async () => {
+  refuse('Failed to fetch', undefined, true);
+  assert.equal(refused(), 'no such line Failed to fetch');
+  keepRefusal();
+  takeRefusal();
+  assert.equal(refused(), 'no such line');
+  send('keydown', false, { key: 'Tab' }); // read, so the next gesture takes it away
+  wire((async () => [200, {}]) as never, () => {}, () => {}); // prettier-ignore
+  await run(() => Promise.reject(new TypeError('Failed to fetch')));
+  assert.equal(refused(), 'Failed to fetch');
+  keepRefusal();
+  unsaid();
+  takeRefusal();
+  assert.equal(refused(), '');
+});
+
+// Breaks (review of #989, N3): a refusal of long ago back with a later reload, when it may be untrue.
+test('a refusal is kept over a reload within 10 s of it', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 0 });
+  const after = (ms: number) => {
+    unsaid();
+    refuse('in use');
+    t.mock.timers.tick(ms);
+    keepRefusal();
+    unsaid();
+    takeRefusal();
+    return refused();
+  };
+  assert.equal(after(9_000), 'in use');
+  assert.equal(after(11_000), '');
 });

@@ -285,6 +285,7 @@ test('Undo pressed while a gesture still runs keeps the chip; a refused put-back
   chip().props.onPress();
   await settle();
   refuse = 'Hold on';
+  for (const down of keys) down({ key: 'Tab' }); // the author goes on: the refusal before has been read
   chip().props.onPress();
   await settle();
   refuse = '';
@@ -292,7 +293,7 @@ test('Undo pressed while a gesture still runs keeps the chip; a refused put-back
   assert.equal(chip(), undefined);
   const said = strip()
     .filter((e) => e.type === 'Text')
-    .map((e) => e.props.children);
+    .map((e) => [e.props.children].flat().join(''));
   assert.ok(said.includes('undo stopped: Hold on'), String(said));
 });
 

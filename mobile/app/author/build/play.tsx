@@ -15,7 +15,7 @@ import { tabbed } from './focus.ts';
 import { opened, toggle } from './formwrite.ts';
 import { given } from './given.ts';
 import { known } from './known.ts';
-import { inRow, refusal, row, run, tell } from './roomedit.tsx';
+import { inRow, refusalBeside, row, run, tell } from './roomedit.tsx';
 import { readRows, stepped, WORDS as READING, type Reader } from './reading.tsx';
 import { updated as seeUpdated } from './seeas.tsx';
 import { name } from './quiet.tsx';
@@ -242,7 +242,7 @@ export function playRows() {
   const game = hooks?.game();
   const [state, step] = READING.tabs;
   return [
-    refusal(),
+    refusalBeside(),
     ...timeRows(game),
     ...section(WORDS.checkpoints, () => {
       if (!names) void ((names = []), list().catch(() => {})); // asked once; unreachable reads as none

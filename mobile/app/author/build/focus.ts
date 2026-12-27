@@ -62,10 +62,17 @@ export const enterTray = (n: unknown) => {
 export const firstBox = (part: HTMLElement) =>
   globalThis.matchMedia?.('(pointer: coarse)').matches ||
   part.querySelector<HTMLElement>('input, textarea')?.focus();
+/** What `el` scrolls in; none in a native build. */
+export function scroller(el: HTMLElement) {
+  let over = el.parentElement;
+  while (over && !/auto|scroll/.test(getComputedStyle(over).overflowY)) over = over.parentElement;
+  return over;
+}
 let due = ''; // what a search found, not in sight yet
 /** The row called `key` is to be come to once it is drawn. */
 export const seeks = (key: string) => void (due = key);
-/** The ref of a row that `keys` name: come to when a search found it, in sight, what opened it focused. */
+/** The ref of a row that `keys` name: come to when a search found it, its heading focused and at the top of what it
+ * scrolls in, as the list under it may be longer than the window. */
 export const arrives =
   (...keys: string[]) =>
   (n: unknown) => {
@@ -73,8 +80,12 @@ export const arrives =
     due = '';
     const row = n as HTMLElement;
     setTimeout(() => {
-      row.scrollIntoView?.({ block: 'center' });
-      const open = row.querySelector<HTMLElement>('[aria-expanded="true"]');
-      (open ?? row.querySelector<HTMLElement>('[role="button"]'))?.focus({ preventScroll: true });
+      const head =
+        row.querySelector<HTMLElement>('[aria-expanded="true"]') ??
+        row.querySelector<HTMLElement>('[role="button"]');
+      const over = head && scroller(head);
+      if (over)
+        over.scrollTop += head.getBoundingClientRect().top - over.getBoundingClientRect().top;
+      head?.focus({ preventScroll: true });
     }); // once the page it is on stands
   };

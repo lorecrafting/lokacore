@@ -942,7 +942,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   the server's next message, else nothing. From that write to that message the Book under the strip
   stays drawn and pressable but dims, Held or not (audit F3.5). While Build is on its buttons follow, always in this order: `Add`, `Project`, `Map` and `Checks N`, then Undo at its right end, its name cut short where the phone
   has no room. In the strip over the page, or on a phone under it, stands the news line, always there while Build is on: a status, a
-  replay note, `Previewing: …` or `Playing the last good build` comes and goes in it, so it moves nothing (loka-4ndk5) and covers
+  replay note, `Previewing: …` `Playing the last good build` or a refusal whose page is shut comes and goes in it, so it moves nothing (loka-4ndk5) and covers
   nothing; only a long refusal takes a second line. A line left unsaved adds only its count in `Checks N`. The last compile's timing is the playtest page's, not
   the strip's (audit F2.1). Turning Build on or off changes no game state; leaving Build closes every sheet. A
   box, wherever it is (a line of the Book, the description Tab opens, a page's or a sheet's), holds compiles from the first letter
@@ -1111,8 +1111,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   (the Hold: *Build*) from before its first write to after its last, so its own compile never
   reloads the page part way; meanwhile the strip says `Building…`. A refusal (the
   server's words, or `<key>: no source file` for a room with none) shows, as an alert, at the
-  sheet's top; a Delete's own under its button, unless its page is left before it comes. The things it names are links to their pages. It goes with the next press
-  elsewhere, Escape, a page left or a search typed, and a reload keeps it (refused.tsx, loka-mgcff.27). When Delete would take other files, the foot reads `Also
+  sheet's top; a Delete's own under its button. One whose page is shut, before it comes or before a press has been made since it came, stands on
+  the news line, so it is always seen once. The things it names are links to their pages. It goes with the next press
+  elsewhere (by pointer, or Enter or Space on a button), Escape, a page left or a search typed. A reload within 10 seconds keeps it, a later one does not, as it
+  may be untrue by then; a write the reload itself cut off is no refusal and is not kept (refused.tsx, loka-mgcff.27). When Delete would take other files, the foot reads `Also
   deletes <files>` with `Delete all` and `Cancel`; any other press on a sheet answers Cancel first,
   then does its own edit. The server's refusal names a deleted room's referrers. Once read (6.3a, §4.9), Delete reads
   `Delete <name> · used in N places` (`used in 1 place`; nothing where none), N counted by the same rule as the server's delete gate (find.ts
@@ -1658,7 +1660,7 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
     a command runs. Undo is offered only while the strip's shows; a room command with no room selected opens the Map to pick one.
     `Story`, `Facts`, `World settings`, `Map` and `Checks` are found too, each a `Page`; so are the parts of World settings, by name or by what they set, and each mechanic the world lacks (`Shops`, `Not turned on · World settings`): a press opens World settings at that card.
     `Worlds` is one of them, found by `open` and `copy` too, as another world is opened, started or copied there. Each kind Project has a row for is found by that row's name (`Services`, `Project`; `kindlist.ts`):
-    a press opens Project with that row open. The row a press leads to comes into sight with the cursor on what it opened (`focus.ts` `arrives`).
+    a press opens Project with that row open. The row a press leads to comes to the top of what scrolls, however long its list, with the cursor on what it opened (`focus.ts` `arrives`).
     `Clear` empties the field; a refused `/find` says so; nothing found, `Nothing is called “…”.` and New for a room, a person and an item.
   - **Keys.** Cmd-K (Ctrl-K) opens Project with the cursor in the field. In it, Up and Down choose a row (the first at each new search, shown as the
     selected act), Enter opens it, Esc clears the search; anywhere else Esc is that place's.

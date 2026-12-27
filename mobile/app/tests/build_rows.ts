@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
 import { book, cart, file, LONG, search, sheet, until } from './builder.ts';
+import { LABEL } from '../book/labels.ts';
 
 const SHELF = 'areas/economy_law/replenish/yard_shelf.json';
 const press = (p: Page, name: string | RegExp) =>
@@ -200,4 +201,78 @@ test('each line Checks walks to, and a new rule, has the cursor', LONG, async ()
     back();
     await p.close();
   }
+});
+
+// Breaks (review of #989, S1): a kind of many things found by a search opened with its heading far above the window; or
+// in sight, and the keyboard elsewhere.
+for (const width of [1280, 390])
+  test(
+    `at ${width}, a long kind found by a search opens with its heading at the top`,
+    LONG,
+    async () => {
+      const p = await book(width);
+      await search(p, 'people');
+      const head = p.getByRole('button', { name: /^People \d+$/, expanded: true });
+      await head.waitFor();
+      await p.waitForTimeout(300); // mutate-skip: timing
+      const [on, off] = await head.evaluate((e) => {
+        let over = e.parentElement!;
+        while (
+          over.scrollHeight <= over.clientHeight ||
+          getComputedStyle(over).overflowY === 'visible'
+        )
+          over = over.parentElement!;
+        const top = (of: Element) => of.getBoundingClientRect().top;
+        return [e === document.activeElement, top(e) - top(over)];
+      });
+      assert.ok(Math.abs(off) < 2, `it stands ${off} px from the top`);
+      assert.ok(on, 'it has the focus');
+      await p.close();
+    },
+  );
+
+// Breaks (review of #989, S3): a Delete refused after its page was closed told nowhere, so the thing passes for deleted.
+test('a Delete refused once its page is closed is told on the news line', LONG, async () => {
+  const p = await book(390);
+  await search(p, 'an apple', /^an apple/);
+  await press(p, 'Everything else');
+  let answer = () => {};
+  const shut = new Promise<void>((r) => (answer = r));
+  await p.route('**/__author/**', async (r) => (await shut, await r.continue()));
+  await sheet(p)
+    .getByRole('button', { name: /^Delete / })
+    .click();
+  await p.getByRole('button', { name: LABEL.close, exact: true }).first().click();
+  await sheet(p).waitFor({ state: 'detached' });
+  answer();
+  const why = p.getByTestId('loka-refused');
+  await why.waitFor();
+  assert.equal(await why.count(), 1);
+  assert.ok(
+    await why.evaluate((e) => {
+      const { top, bottom } = e.getBoundingClientRect();
+      return top >= 0 && bottom <= innerHeight;
+    }),
+    'in sight',
+  );
+  await p.getByRole('button', { name: 'Project', exact: true }).first().click();
+  await why.waitFor({ state: 'detached' });
+  await p.close();
+});
+
+// Breaks (review of #989, N2): on a wide window a refusal said, and read out, on the page and on Project beside it.
+test('a refusal beside Project is one alert', LONG, async () => {
+  const p = await book(1280);
+  await p.route('**/__author/change', (r) => r.fulfill({ status: 409, body: '"refused here"' }));
+  await search(p, 'nell', /^Nell/);
+  await press(p, '＋ Add to it');
+  await press(p, 'Schedule');
+  const why = p.getByTestId('loka-refused');
+  await why.first().waitFor();
+  assert.ok(
+    await p.getByRole('textbox', { name: 'Search' }).first().isVisible(),
+    'Project is open',
+  );
+  assert.equal(await why.count(), 1);
+  await p.close();
 });

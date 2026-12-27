@@ -163,7 +163,8 @@ test('a page of another world reads and writes nothing in the open one', async (
   assert.equal((await from(undefined, '/change', change))[0], 200);
 });
 
-// Breaks: Build's `Start it` line naming no folder, or a path bin/author.sh would not open from the repo.
+// Breaks: Build's `Start it` line naming no folder, or a path bin/author.sh would not open from the repo; or a folder's
+// name running as a command of its own once the line is pasted (review of #989, S4).
 test('an answer names the folder of a world in the repo only', () => {
   const named = (source: string) => {
     const sent: Record<string, unknown> = {};
@@ -173,6 +174,8 @@ test('an answer names the folder of a world in the repo only', () => {
   };
   assert.equal(named(join(REPO, 'cartridges/mill')), 'cartridges/mill');
   assert.equal(named(join(REPO, '../mill')), undefined);
+  for (const name of ['a b', '$(id)', 'a;id', 'a\nid', 'a\n'])
+    assert.equal(named(join(REPO, 'cartridges', name)), undefined, JSON.stringify(name));
 });
 
 test('a switch whose client is gone before the 200 flushes still restarts', async (t) => {

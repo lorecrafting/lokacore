@@ -696,5 +696,5 @@ test('a refusal is left behind with its page', async () => {
   void dropIn('mill', undefined, 'checks');
   build.open('contents');
   await tick();
-  assert.ok(refusal());
+  assert.ok(refusal('news')); // the strip's line, there with no page open
 });

@@ -7,7 +7,7 @@ import { Text, View } from 'react-native';
 import { itsOwn } from './here.tsx';
 import { openIn } from './one.ts';
 import { find, held, known } from './known.ts';
-import { addTo, grows, inRow, refusal, row } from './roomedit.tsx';
+import { addTo, grows, inRow, refusalBeside, row } from './roomedit.tsx';
 import { made } from './contents.tsx';
 import { shop, talk } from './person.tsx';
 import { nameOf } from './refs.ts';
@@ -91,7 +91,7 @@ function personRow() {
 sheets.add = {
   title: () => WORDS.add,
   body: () => [
-    refusal(),
+    refusalBeside(),
     ...roomRows(),
     personRow(),
     line('new', [

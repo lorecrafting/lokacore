@@ -1,6 +1,6 @@
 // The part of a thing's own page a press on the room's page asked for (thing.tsx): its sheet scrolls to it
 // once, as it is drawn. Never on a reload, where the sheet goes back to where the author had it (sheet.tsx).
-import { firstBox } from './focus.ts';
+import { firstBox, scroller } from './focus.ts';
 import { isBox } from './hold.ts';
 
 let due = '';
@@ -22,12 +22,6 @@ export const inSight = (el: unknown) => {
   const under = (e: Element) => e.getBoundingClientRect().bottom;
   over.scrollTop += Math.max(0, under(el as HTMLElement) - under(over));
 };
-/** What `el` scrolls in; none in a native build. */
-function scroller(el: HTMLElement) {
-  let over = el.parentElement;
-  while (over && !/auto|scroll/.test(getComputedStyle(over).overflowY)) over = over.parentElement;
-  return over;
-}
 
 const SOON = 1000; // ms after a press in which what it opened is read and drawn
 let pressed: { el: Element; at: number; bottom: number } | undefined; // none after a reload, which goes back to where the author was

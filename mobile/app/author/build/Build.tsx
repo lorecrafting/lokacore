@@ -44,17 +44,7 @@ import './area.tsx'; // registers the area:<a> sheet
 import './flow.tsx'; // registers the flow:<ref> sheet
 import { WORDS as RECENT } from './recent.tsx';
 import { undo as putBackIds } from '../../../../kernel/ts/play/mapedit.ts';
-import {
-  compiled,
-  io,
-  left,
-  onSaved,
-  onWrite,
-  refused,
-  run,
-  running,
-  working,
-} from './roomedit.tsx';
+import { compiled, io, left, onSaved, onWrite, run, running, working } from './roomedit.tsx';
 import { checked, mends, missing, reheard, unrefuse } from './checks.tsx';
 import { land, Onward, walking } from './onward.tsx';
 import { act, Frame, parts, TABS, sheets, stack, stepBack } from './sheet.tsx';
@@ -94,6 +84,8 @@ import { plays, world } from './formwrite.ts';
 import { back as backIn } from './back.ts';
 import { hold } from './hold.ts';
 import { opens, refocus, tabbed, toTab } from './focus.ts';
+import { openIn } from './one.ts';
+import { at, NEWS, refusal } from './refused.tsx';
 export { tagged } from '../prose_rules.ts';
 export { Unbroken } from './unbroken.tsx';
 const WORDS = {
@@ -106,7 +98,6 @@ let heard: Message & Said = { text: {}, said: [] };
 let api: Hooks['api'] | undefined;
 let undo: Done | undefined; // the last write (a field's, or a sheet's gesture), until the next or leaving Build
 let notBack: Wrote | undefined; // a refused put-back
-let stopped = ''; // a gesture's put-back refused
 let redrawStrip = () => {};
 let mapped = () => {}; // the map has come: the strip and the Book's pencil draw again
 let wideNow = false; // the last Strip drew the pane beside the page
@@ -149,7 +140,6 @@ export function open(id: string) {
 }
 stack.swap = (id) => show(swapped(builder, id), id);
 function show(next: Builder, id: string) {
-  stopped = '';
   if (strip.note !== DOWN) strip.note = '';
   if (bare()) opens();
   if (wideNow && PLACES.includes(id)) toTab(id); // its title takes no focus
@@ -240,7 +230,6 @@ function wrote(w: Done) {
   const room = placed?.here();
   set({ ...builder, ...(room && { room }) });
   notBack = undefined;
-  stopped = '';
   showUndo(w);
 }
 /** The Undo chip for `w`, kept so the reload a structural compile brings shows it on. */
@@ -259,9 +248,9 @@ async function putBack(w: Done) {
   // the chip's own ids, not the editor's newest: after a reload the editor's journal is gone
   if ('ids' in w) {
     unborn();
-    // on the strip, as no sheet may be open; only the Undo's own refusal (a field's busy note is the sheet's)
-    stopped = (await run(() => putBackIds(io, [...w.ids]))) ? '' : refused();
-    return stopped ? redrawStrip() : backFrom(w);
+    // told on the strip, as no sheet may be open
+    const ok = await run(() => (at(NEWS), putBackIds(io, [...w.ids])));
+    return ok ? backFrom(w) : redrawStrip();
   }
   const undone = io.post('undo', { id: w.id, key: w.key, words: w.words }); // io: it dims under Building… too
   const { ok } = await undone.catch(() => ({ ok: false })); // the server down: not undone, said so
@@ -283,6 +272,7 @@ sheets.checks = {
     checked(heard, api!, () => set(wideNow ? uncovered(builder) : cleared(builder)), redrawStrip),
 };
 known.sheets = () => builder.sheets ?? [];
+known.paged = () => wideNow && !!(laid(known.sheets()).over || openIn(known.here() ?? ''));
 addWith(adding);
 Object.assign(TABS, { contents: CONTENTS.contents, map: MAP.map, checks: count({}) });
 /** The places' tabs: the one open is chosen. Its own press shuts it where it is in sight, else comes back to it from the
@@ -315,7 +305,8 @@ function newsLine(style?: object) {
     chip(),
     (builder.on || status) && warn(status), // empty too: a live region is read only when it was there before
     notBack && warn(RECENT.notUndone(notBack.file)),
-    ...[stopped, strip.note].map((t) => t && warn(t)),
+    builder.on && refusal(NEWS),
+    strip.note && warn(strip.note),
   ];
   return builder.on || told.some(Boolean) ? news(style, ...told) : null;
 }

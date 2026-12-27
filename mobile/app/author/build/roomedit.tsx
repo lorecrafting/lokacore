@@ -24,7 +24,7 @@ import { kindOf, oneName, refOf, stem } from './refs.ts';
 import { anew, moved } from './latest.ts';
 import { wrote } from './newborn.ts';
 import { shutOne } from './one.ts';
-import { at, lastRefusal, refusal, refuse, unsaid } from './refused.tsx';
+import { at, lastRefusal, NEWS, refusal, refuse, unread, unsaid } from './refused.tsx';
 import { DOWN, known } from './known.ts';
 import { act, Foot, greyed, pressing, main, rare } from './sheet.tsx';
 
@@ -130,11 +130,11 @@ export const running = () => busy;
 /** The write of the field an act's press just left, if one runs: settled, and its words kept if it was refused. */
 export const leaving = () =>
   busy && field ? ran.then(() => new Promise((r) => setTimeout(r))) : undefined;
-export { refusal, refused, unsaid } from './refused.tsx';
+export { refusal, refusalBeside, refused, unsaid } from './refused.tsx';
 
-/** The author has gone to another sheet: the last refusal goes; one still to come is said at that sheet's top, not under
- * a Delete out of sight. */
-export const left = () => (busy ? at('') : unsaid());
+/** The author has gone to another sheet: the last refusal goes; one still to come, or come as they pressed, is said on the
+ * news line, as the page they left would say it out of sight. */
+export const left = () => (busy || unread() ? at(NEWS) : unsaid());
 
 /** Shows refusal `why`, nothing sent, in its `place` (refused.tsx); one arriving while a gesture writes is kept, not dropped. */
 export const tell = (why: string, place = '') =>
@@ -158,7 +158,8 @@ export async function run(
   if (!api) return false;
   if (busy && field && queues) return next(go, busyNote, what);
   if (busy) return (busyNote && tell(busyNote), false);
-  if (!waited) (anew(), unsaid()); // else what the write it waited for was refused with is seen by no one yet
+  // what the write it waited for was refused with, or the press it runs from, is seen by no one yet
+  if (!waited) (anew(), unread() || unsaid());
   const before = lastRefusal();
   waited = false;
   busy = true;
@@ -172,7 +173,7 @@ export async function run(
       if (typeof why === 'string') refuse(why, before);
       else wrote = true;
     } catch (e) {
-      refuse((e as Error).message, before);
+      refuse((e as Error).message, before, lost(e));
     } finally {
       busy = false;
       now = undefined;
@@ -249,14 +250,16 @@ export async function keptOpen(
   write: () => Promise<unknown>,
 ) {
   open((known.born = id));
+  at(''); // opened by the gesture, not by the author: refused, the page says so
   await write().catch((e) => {
-    if (!now?.made) close(id);
+    const place = lastRefusal().at; // the news line's, once the author has left
+    if (!now?.made) (close(id), at(place));
     throw e;
   });
 }
 
 /** Deletes `key` from `file`, asking in sheet `shut` for the other files it takes; once it is
- * gone, `shut` and the key's other sheets close (the foot's Delete, and the palette's). */
+ * gone, `shut` and the key's other sheets close. */
 export const dropIn = (key: string, file: string | undefined, shut: string) =>
   run(async () => {
     at(shut);

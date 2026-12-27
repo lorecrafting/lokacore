@@ -28,6 +28,7 @@ export const known = {
   open: (_id: string) => {},
   close: (_id: string) => {},
   sheets: (): string[] => [], // the open ones' ids (Build.tsx sets it)
+  paged: () => false, // on a wide window, a page that says a refusal is open beside the list or tool (Build.tsx sets it)
   here: (): string | undefined => undefined, // the Book's room key (Build.tsx sets it)
   first: (
     _file: string,
