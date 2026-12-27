@@ -23,6 +23,7 @@ import { onward, type Todo } from './onward.tsx';
 import { needed, said as wordsOf } from './given.ts';
 import { discard, leftFields, putBack } from './linedraft.ts';
 import { known } from './known.ts';
+import { linkWord } from './linkword.tsx';
 import { asName, plain } from './things.ts';
 import { unwritten } from '../prose_rules.ts';
 import * as quiet from './quiet.tsx';
@@ -132,7 +133,12 @@ function refusalRow(r: Refused, c: Check, i: number, to: Act) {
     aimAt(c.file!, c.at);
     known.open(`def:${c.file}`);
   };
-  return row(key, [led(to.name(r.ref!, r.name), c.file!, pressed(key, to, press)), `: ${r.said}`]);
+  const why = (note: string) => (refusal = { at: key, note });
+  return row(
+    key,
+    [led(to.name(r.ref!, r.name), c.file!, pressed(key, to, press)), `: ${r.said}`],
+    r.link && linkWord(key, r.link, to.redraw, why),
+  );
 }
 /** How many things the reports find to mend: Checks counts each, but not while a refusal stands, which is then all it tells. */
 export const mends = (heard: Message) =>

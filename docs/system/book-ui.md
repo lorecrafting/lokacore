@@ -1010,6 +1010,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   line any more; loka-hcnlh.178), then what the compile refused, all of one thing's together, then what is not confirmed. `Discard` on a line not saved drops its words and
   turns, in its place, into `Restore` (`discarded.`), until the line is next edited or the page reloads. A field left with
   words it or the compile refused is such a line too (`<name>: weight (grams) not saved.`; loka-mgcff.19): the name opens its page at the field, and `Discard` drops the words for good. A refusal of no file is `The world: …`, plain text.
+  A description or room line with no word that leads to its thing says so (`Attic: description: no word here leads to “iron stove”, so it cannot be pressed.`), and `Link a word` under it asks which:
+  the line's own words stand there as presses, and the one chosen is linked, one write and one Undo (`linkword.tsx`; loka-mgcff.21). No markup is asked for.
   `Worth a look`: what the compile warns of, then what the reports find to mend (`mend.ts`, in `/story`; loka-mgcff.23), one sentence for each kind that has something:
   rooms the player cannot reach (never one that works from afar: a store, a vault, where a road or an arrest leads), a price above the most the player can hold, a money that things cost and
   nothing gives, an item that sells back for more than it costs, and a line that nothing says. It names the things rather than counting them; a name opens its page at the price or the line.

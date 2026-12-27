@@ -74,7 +74,7 @@ const json = (v: unknown) => JSON.parse(JSON.stringify(v ?? null));
 /** The writes answered since the last `take()`: [route, status, answer]. */
 let sent: [string, number, any][] = [];
 export const take = () => sent.splice(0);
-const api = async (path: string, body?: any): Promise<[number, any]> => {
+export const api = async (path: string, body?: any): Promise<[number, any]> => {
   if (body !== undefined) {
     if (/^\/(hold|why|world|reports)/.test(path)) return [200, {}];
     const [status, answer] = await w.post(path, json(body));
@@ -101,6 +101,9 @@ export async function compiles() {
   const run = await compile(art);
   return run.status === 0 ? '' : run.stderr.trim() || 'refused';
 }
+/** What the last compile refused or warned of, as the page hears it. */
+export const warned = () =>
+  JSON.parse(readFileSync(join(scratch, 'diagnostics.json'), 'utf8')) as unknown[];
 /** Forgets what the page holds: its folds, what is typed and what is waiting. */
 export function fold() {
   kept.clear();

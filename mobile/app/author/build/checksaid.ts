@@ -7,6 +7,7 @@ import { ownCaption } from './captions.ts';
 import type { Step } from './formwrite.ts';
 import { known } from './known.ts';
 import { unmarked } from './lengths.ts';
+import { unlinked, type Unlinked } from './linkword.tsx';
 import { pathOf, sheetOf, type Todo } from './onward.tsx';
 import { caption } from './order.ts';
 import { stem } from './refs.ts';
@@ -143,8 +144,16 @@ type Diagnostic = {
   words?: string;
   value?: string;
   severity?: string;
+  code?: string;
 };
-export type Refused = { ref?: string; name?: string; said: string; warns: boolean };
+export type Refused = {
+  ref?: string;
+  name?: string;
+  said: string;
+  warns: boolean;
+  link?: Unlinked;
+};
+const unlinkedSaid = (name: string) => `no word here leads to ${name}, so it cannot be pressed.`;
 /** What the compile refused or warns of, in the order of build.ts `checks`; one of no file is the whole world's. */
 export const refused = (m: Pick<Message, 'diagnostics'>): Refused[] =>
   ((m.diagnostics ?? []) as Diagnostic[]).map((d) => {
@@ -153,10 +162,16 @@ export const refused = (m: Pick<Message, 'diagnostics'>): Refused[] =>
     const at = path && of ? of.own.length && low(fieldIn(of.kind, of.own, true)) : d.path;
     // `mass_grams` is not valid here: the line has named the field already
     const words = (d.words ?? '').replace(/^`(\w+)`/, (all, f) => (at && f === path?.at(-1) ? 'this' : all)); // prettier-ignore
-    const [said, value] = [tidy(words), d.value && tidy(`\`${d.value}\``)];
+    const missing = of?.ref ? unlinked(d.code, of.kind, of.ref, of.own, words) : undefined;
+    const link = missing && { ...missing, name: tidy(`\`${missing.to}\``) };
+    const [said, value] = [
+      link ? unlinkedSaid(link.name) : tidy(words),
+      d.value && tidy(`\`${d.value}\``),
+    ];
     return {
       ...(of && { ref: of.ref, name: of.name }),
       said: [at, value && !said.includes(value) && value, said].filter(Boolean).join(': '),
       warns: d.severity === 'warning',
+      ...(link && { link }),
     };
   });
