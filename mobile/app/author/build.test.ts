@@ -1,4 +1,4 @@
-// size: allow 635, the strip, sheets, Checks count, timing and keep-my-place cases share one mocked Build module state
+// size: allow 637, the strip, sheets, Checks count, timing and keep-my-place cases share one mocked Build module state
 // Build mode (docs/system/book-ui.md#author-mode; slice 1.2): the toggle leaves the game alone,
 // and the builder state a compile's reload restores. The auto-hold: hold.test.ts.
 import assert from 'node:assert/strict';
@@ -384,9 +384,11 @@ test("Checks lists /todo's files, each line a link to its field in the thing's s
   const row = (key: string) => shown().find((n) => n.key?.endsWith(key) && n.props?.onPress);
   row(' npcs/hen.json').props.onPress(); // its name goes to the first of its lines
   assert.equal(aim.key, 'npcs/hen.json:["name"]');
-  const box = { dataset: { box: 'npcs/hen.json:["shop",0,"sold"]' }, focus() {} };
+  const dataset = { box: 'npcs/hen.json:["shop",0,"sold"]' };
+  const box = { dataset, closest() {}, focus() {} };
   Object.assign(globalThis, { document: { querySelectorAll: () => [box] } }); // the walk's cursor lands
   row(' shop.0.sold').props.onPress();
+  await new Promise((r) => setTimeout(r));
   Object.assign(globalThis, { document: undefined });
   known.open = open;
   assert.deepEqual(opens, ['def:npcs/hen.json', 'def:npcs/hen.json']);

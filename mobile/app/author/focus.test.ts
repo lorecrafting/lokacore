@@ -3,21 +3,30 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import '../book/__tests__/combat-book.test.ts'; // the React Native stand-ins
 
-// Breaks (review of #976): the cursor put in a tray that no press on its line opened, as one a reload draws open again.
+// Breaks (review of #976): the cursor put in a tray that no press on its line opened, as one a reload draws open again;
+// or taken out of the box of it that has it, as the one a walk from Checks opened; or an empty side of a room opened with
+// its room-name field not the focused one, so Enter there does nothing (the last look).
 test('a tray takes the cursor only from its own line', async () => {
   const { enterTray } = await import('./build/focus.ts');
   const was = globalThis.document;
   let taken = 0;
-  const [pencil, elsewhere] = [{}, {}];
+  const [pencil, elsewhere, inside] = [{}, {}, {}];
   const box = { focus: () => void taken++ };
-  const line = { contains: (n: unknown) => n === pencil };
-  const tray = { closest: () => line, querySelector: () => box };
+  const line = { contains: (n: unknown) => n !== elsewhere };
+  const tray = {
+    contains: (n: unknown) => n === inside,
+    closest: () => line,
+    querySelector: () => box,
+  };
   const from = (activeElement: unknown) => {
     Object.assign(globalThis, { document: { activeElement } });
     enterTray(tray);
     return taken;
   };
-  assert.deepEqual([from(elsewhere), from(pencil)], [0, 1]);
+  assert.deepEqual([from(elsewhere), from(inside), from(pencil)], [0, 0, 1]);
+  // under a side of the ways out, in no line
+  Object.assign(tray, { closest: () => null, parentElement: line });
+  assert.deepEqual([from(elsewhere), from(pencil)], [1, 2]);
   Object.assign(globalThis, { document: was });
 });
 

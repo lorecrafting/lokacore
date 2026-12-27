@@ -32,7 +32,7 @@ export function story(
   open = (_id: string) => {},
 ) {
   wire(api, () => story(api, redraw, close, open), close);
-  Object.assign(known, { redraw, open, api });
+  Object.assign(known, { redraw, open, close, api });
   const n = ++asked;
   void api?.('/story').then(
     ([status, json]) => {

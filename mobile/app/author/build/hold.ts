@@ -1,6 +1,8 @@
-// Saving paused while a builder field is open (ruling 7; docs/system/book-ui.md#author-mode): the
-// auto-hold wired to the author server's Hold.
+// Saving paused while something is typed (ruling 7; docs/system/book-ui.md#author-mode): the auto-hold wired to the author
+// server's Hold, and to every text box on the page at once, so no box can forget it.
+import { textField } from '../prose_rules.ts';
 import { autoHold } from './build.ts';
+import { pressing } from './press.ts';
 
 let asked: Promise<unknown> = Promise.resolve();
 /** One at a time: the server keeps the last flag it got, so an on overtaking its off would stick.
@@ -9,12 +11,33 @@ const ask = (on: boolean) => {
   const send = () => fetch('/__author/hold', { method: 'POST', body: JSON.stringify({ on }) });
   return (asked = asked.then(send).catch(() => {}));
 };
-/** A builder field calls `focus` and `commit` (Enter, blur, a picker closing). */
+/** Lets go once the press that left the box is over: the reload would take the page from under it. */
+const soon = (release: () => void, ms = 0) =>
+  void setTimeout(() => (pressing() ? soon(release, 50) : release()), ms);
 export const hold = autoHold(
   ask,
   () => navigator.sendBeacon('/__author/hold', JSON.stringify({ on: false })),
-  (release) => setTimeout(release),
+  soon,
 );
+export const isBox = (t: unknown): t is HTMLTextAreaElement => !!t && textField(t as HTMLElement);
+let watch: ReturnType<typeof setInterval> | undefined;
+const letGo = () => (clearInterval(watch), (watch = undefined), hold.commit());
+/** The box with the cursor has words typed in it, not yet saved. */
+export const typing = () => {
+  hold.focus();
+  // Safari sends no blur from a box taken off the page
+  watch ??= setInterval(() => isBox(document.activeElement) || letGo(), 1000); // mutate-skip: timing
+};
+// from its first letter: the cursor alone holds nothing
+globalThis.document?.addEventListener?.('input', (e) => isBox(e.target) && typing(), true);
+/** On a box the page puts the author in: a null here is react-native-web's one way not to put the caret back where it last
+ * saw it, just after the box is drawn; a letter typed by then would stand after the next. */
+export const CARET = { secureTextEntry: null } as object;
+/** On a search box: it saves nothing, so a compile does not wait for it as the author goes there from another box. */
+export const FINDS = { dataSet: { finds: '' } } as object;
+const saves = (t: unknown) => isBox(t) && t.dataset?.finds === undefined;
+// straight on to another box, that one has the Hold; blur, as a box that goes as it is left (ahead.ts) sends no focusout here
+globalThis.document?.addEventListener?.('blur', (e) => saves(e.relatedTarget) || letGo(), true);
 /** A question asked within a gesture: compiles must not wait while the author thinks. */
 export function question(ask: (answer: (yes: boolean) => void) => void) {
   hold.write(false);

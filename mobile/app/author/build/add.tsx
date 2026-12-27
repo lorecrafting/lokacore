@@ -1,10 +1,10 @@
 // The strip's Add (audit F2.3, F7.1, F8.1, F10.1; docs/system/book-ui.md#author-mode-dev-only, Build
 // strip): one short list of what an author makes most, each through the path that already makes it.
 // The room row is ways.tsx's `＋`, the person and item rows the page's Add (here.tsx); Conversation
-// and Shop are the person's own page's, for the newest such page on the stack, else the person open
-// in place; the rest are Contents' New.
+// and Shop are the person's own page's, for the person open (`personRow`); the rest are Contents' New.
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
+import { itsOwn } from './here.tsx';
 import { openIn } from './one.ts';
 import { find, held, known } from './known.ts';
 import { addTo, grows, inRow, refusal, row } from './roomedit.tsx';
@@ -32,10 +32,9 @@ export const WORDS = {
   spoken: (key: string) => `spoken by ${key}`,
   sold: (key: string) => `sold by ${key}`,
 };
-type Hooks = { stack: () => string[] | undefined; more: () => void };
-let hooks: Hooks = { stack: () => undefined, more: () => {} };
-/** Build.tsx hands in its sheet stack (the person a Conversation or Shop is for) and More…'s Contents. */
-export const addWith = (given: Hooks) => void (hooks = given);
+let more = () => {};
+/** Build.tsx hands in More…'s Contents. */
+export const addWith = (contents: () => void) => void (more = contents);
 
 const line = (key: string, children: ReactNode) => (
   <View key={key} style={row}>
@@ -47,9 +46,9 @@ const about = (label: string, run: () => void, said: string) =>
 
 /** The room whose page was opened last, if one stands open: the author is looking at it, wherever the player is. */
 const looked = () =>
-  hooks
-    .stack()
-    ?.findLast((id) => id.startsWith('room:'))
+  known
+    .sheets()
+    .findLast((id) => id.startsWith('room:'))
     ?.slice('room:'.length);
 /** That room, else the Book's: a new room beside it, a new person or item in it; greyed with why when there is none. */
 function roomRows() {
@@ -71,10 +70,11 @@ function roomRows() {
   ];
 }
 
-/** Conversation and Shop for the newest person sheet on the stack, else the one open in place; without one both are greyed (a
- * dialogue's speaker is required, and Contents' New would bind the world's first person). */
+/** Conversation and Shop for the newest person sheet on the stack, else whose page the Book shows, else the one open in
+ * place; without one both are greyed (a dialogue's speaker is required, and Contents' New would bind the world's first
+ * person). */
 function personRow() {
-  const person = [openIn(known.here() ?? ''), ...(hooks.stack() ?? [])]
+  const person = [openIn(known.here() ?? ''), itsOwn(), ...known.sheets()]
     .findLast((id) => id.startsWith('npc:'))
     ?.slice('npc:'.length);
   return line('person', [
@@ -96,7 +96,7 @@ sheets.add = {
     line('new', [
       act(WORDS.cutscene, () => void made('cutscene')),
       act(WORDS.rule, () => void made('reactions')),
-      act(WORDS.more, () => hooks.more()),
+      act(WORDS.more, () => more()),
     ]),
   ],
 };

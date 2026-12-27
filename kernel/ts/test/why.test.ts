@@ -131,6 +131,24 @@ test('W3, W4: a broken guard names its failing leaf; rule-key order holds', () =
   });
 });
 
+// Breaks: a quest that began in the step goes unsaid; one the step left alone is listed; the outcome
+// it ended with is missing, by a choice or by a rule the step set off.
+test('the quests a step moved, with the outcome of one that ended', () => {
+  const quest = `${S}quest/lantern`;
+  const quests = (n: number, c = load()) => why(c, trace, n).quests;
+  assert.deepEqual(quests(1), [{ quest, state: 'active' }]);
+  assert.deepEqual(quests(2), []);
+  assert.deepEqual(quests(4), [{ quest, state: 'resolved', outcome: 'carry' }]);
+  const lost = load((c) => {
+    c.reactions[`${S}reaction/lost`] = {
+      key: 'lost',
+      on: { event: 'item_acquired', item: ref('item', 'lantern') },
+      steps: [{ op: 'quest.fail', quest: ref('quest', 'lantern'), outcome: 'late' }],
+    };
+  });
+  assert.deepEqual(quests(2, lost), [{ quest, state: 'failed', outcome: 'late' }]);
+});
+
 // Breaks: a fact leaf's value missing, or read on the world after the step.
 test('a policy reads on the world before the step, a fact leaf saying its value', () => {
   const c = load((c) => {

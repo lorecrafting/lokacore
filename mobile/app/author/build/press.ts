@@ -1,6 +1,7 @@
 // What a box does as it is left waits for the press that left it. A press takes the focus as it goes down, and a box that
 // shut then would move what stands under it from beneath the finger: the press would come up on something else, and be lost.
 let down = false;
+export const pressing = () => down;
 let waiting: (() => Promise<unknown>) | undefined;
 /** Runs what waits, if anything does; done once it is. */
 export async function settled() {

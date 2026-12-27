@@ -9,7 +9,7 @@ import { say, told } from '../../../../kernel/ts/play/say.ts';
 import { buildType, space } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
 import { ink } from './build.ts';
-import { aimAt, opened, set, toggle, type At, type Obj } from './formwrite.ts';
+import { aimAt, nameFirst, opened, set, toggle, type At, type Obj } from './formwrite.ts';
 import { mute } from '../../../../kernel/ts/play/rules.ts';
 import { note } from './note.tsx';
 import { given, said } from './given.ts';
@@ -44,8 +44,8 @@ const WORDS = {
 };
 const SHORT = 5; // a longer list folds after these. mutate-skip: uncalibrated design value
 const NAMES = 12; // names beside each other take less room. mutate-skip: uncalibrated design value
-/** A line of a list: its words, where it leads (nowhere: it is read), `dim` when it is not this thing's alone. */
-export type Row = { key: string; words: string; open?: () => void; dim?: boolean };
+/** A line of a list: its words, where it leads (nowhere: it is read), `dim` when not this thing's alone, what ends it. */
+export type Row = { key: string; words: string; open?: () => void; dim?: boolean; end?: ReactNode };
 
 const kindOf = (ref: string) => ref.slice(ref.indexOf(':') + 1, ref.lastIndexOf('/'));
 const keyOf = (ref: string) => ref.slice(ref.lastIndexOf('/') + 1);
@@ -60,7 +60,6 @@ export const livesAt = (at: string, kinds = ['reaction']) =>
 /** The file `ref` is written in: a copy's rule, its own, or its area's one file. */
 export const fileOf = (ref: string) =>
   known.story?.homes?.[ref]?.from ?? known.files[ref] ?? known.story?.bundled?.[ref] ?? '';
-/** Opens that file. */
 export const opening = (ref: string) => () => known.open(`def:${fileOf(ref)}`);
 type Rule = { on?: Obj; steps?: Obj[] };
 const ruleOf = (ref: string) =>
@@ -161,6 +160,7 @@ export function listed(id: string, rows: Row[], most = SHORT): ReactNode[] {
     ...some.map((r) => (
       <View key={r.key} style={row}>
         {line(r)}
+        {r.end}
       </View>
     )),
     more && (
@@ -197,12 +197,14 @@ function make(
   kind: 'reactions' | 'actions',
   area: string | null,
   write: (name: string) => Promise<unknown>,
+  words?: number,
 ) {
   const node = kind === 'actions' ? 'action' : 'reaction';
   // a rule of every room is in the game only as its copies, but its name is taken
   const taken = Object.values(known.story?.homes ?? {}).flatMap((h) => h.rule ?? []);
   const name = freeKey(kind === 'actions' ? 'action' : 'rule', node, known.nodes, taken);
   const file = `${area ? `areas/${area}/` : ''}${kind}/${name}.json`;
+  nameFirst(file, words);
   void run(() => keptOpen(known.open, `def:${file}`, () => write(name)));
   return name;
 }
@@ -215,9 +217,9 @@ export const addRule = (area: string | null, on: object, zone?: string) =>
     `rule ${JSON.stringify(on)}`,
   );
 
-/** Makes a rule that waits for `on`, its other fields as `rest` has them; its key. */
-export const newRule = (area: string | null, on: object, rest: object) =>
-  make('reactions', area, (name) => ed.rule(name, area, on, undefined, rest));
+/** Makes a rule that waits for `on`, its other fields as `rest` has them, its step `words` the one that shows some; its key. */
+export const newRule = (area: string | null, on: object, rest: object, words?: number) =>
+  make('reactions', area, (name) => ed.rule(name, area, on, undefined, rest), words);
 
 /** Adds a rule about person or item `key`, to be changed there: of a person, their coming into `room`, their own. */
 export const ruleFor = (kind: 'npc' | 'item', key: string, area: string | null, room?: string) =>

@@ -19,7 +19,7 @@ await import('./build/contents.tsx');
 const { paletteWith } = await import('./build/palette.tsx');
 const { give } = await import('./build/given.ts');
 const { visited } = await import('./build/things.ts');
-const { aim, opened: folds } = await import('./build/formwrite.ts');
+const { aim, cursor, opened: folds } = await import('./build/formwrite.ts');
 const { keyOf } = await import('./build/saidline.tsx');
 const { openTray } = await import('./build/tray.ts');
 
@@ -201,7 +201,8 @@ test('New asks for a name in a field of its own, and only then', async () => {
 });
 
 // Breaks: what the starter guessed of a new transport or quest left to be found, or a kind it guesses nothing of opening a box;
-// a new transport opening its action's page, which has the same key and comes first.
+// a new transport opening its action's page, which has the same key and comes first; the cursor sent to the name of one whose
+// guess stands open, or not to a person's.
 test('a new transport opens at where it goes, a new quest at its goal', async () => {
   const p = await panel(world(), {
     ...NEW,
@@ -211,13 +212,15 @@ test('a new transport opens at where it goes, a new quest at its goal', async ()
   const made = async (kind: string) => {
     openTray();
     for (const it of ['＋ Add something', `New ${kind}`]) await p.press(it, 5);
-    return trays().map((k) => k.replace(/_\d+/, ''));
+    const sent = p.posts.at(-1)![1];
+    const name = cursor() === `${sent.kind}/${sent.name}.json:["name"]` ? ['its name'] : [];
+    return [...trays(), ...name].map((k) => k.replace(/_\d+/, ''));
   };
   assert.deepEqual(await made('transport'), [
     keyOf('transports/transport.json', ['is', '', 'destination']),
   ]);
   assert.deepEqual(await made('quest'), [keyOf('quests/quest.json', ['goal', '', 'objective'])]);
-  assert.deepEqual(await made('person'), []);
+  assert.deepEqual(await made('person'), ['its name']);
 });
 
 // Breaks: New making a named kind with no name, or not opening what it made: a person's page, a file's sheet.

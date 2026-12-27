@@ -20,7 +20,7 @@ Object.assign(globalThis, {
 const { known } = await import('./build/known.ts');
 const { give } = await import('./build/given.ts');
 const { wire } = await import('./build/roomedit.tsx');
-const { opened } = await import('./build/formwrite.ts');
+const { cursor, opened } = await import('./build/formwrite.ts');
 const { conversations } = await import('./build/conversation.tsx');
 const { happens } = await import('./build/homes.tsx');
 const { sheets } = await import('./build/sheet.tsx');
@@ -253,9 +253,10 @@ test('its endings each say what brings them, and lead there', async () => {
   ]);
 });
 
-// Breaks: a new ending's rule with the typed words for a key, on another quest's play or in a room its area may not name,
-// an ending no key can be made of written, a press with no name typed that says nothing, or a rule whose condition's module
-// is off, which the compiler refuses.
+// Breaks: a new ending that says nothing in play and asks for no words, the cursor in them (loka-mgcff.24), its rule
+// with the typed words for a key, on another quest's play or in a room its area may not name, an ending no key can be
+// made of written, a press with no name typed that says nothing, or a rule whose condition's module is off, which the
+// compiler refuses.
 test('a typed ending makes the rule that brings it, in a room of its own area', async () => {
   const draw = await page();
   await press(draw(), 'Add ending');
@@ -274,8 +275,12 @@ test('a typed ending makes the rule that brings it, in a room of its own area', 
   assert.deepEqual(own, {
     on: { event: 'entity_entered_room', room: 'hall', player: true },
     when: ready,
-    steps: [{ op: 'quest.resolve', outcome: 'rings_sold', quest: 'ring' }],
+    steps: [
+      { op: 'quest.resolve', outcome: 'rings_sold', quest: 'ring' },
+      { op: 'narrate', text: { prose: '~' } },
+    ],
   });
+  assert.match(cursor()!, /"steps",1,"text"\]$/); // the cursor in the words' box
 });
 
 // Breaks: a new rule that ends the quest while its goal is not met, whose step the engine refuses with the player's move, or
@@ -392,7 +397,7 @@ test('a new ending of a quest that extends another waits for the whole goal', as
   delete (source as any).objective;
   assert.match(words((await page())()), /When the player has ring\./, 'read from its parent');
   delete game.quests[RING]; // not compiled yet: what its parent asks for is not known
-  known.made = { ring: FILE };
+  known.made = { 'quest:ring': FILE };
   const draw = await page();
   assert.match(words(draw()), /Its goal is written in the quest it extends\./);
   assert.ok(
@@ -508,7 +513,7 @@ test('a rule for every room, or with a wait, is one line to its own file', async
 test('a quest not in the game yet shows its fields', async () => {
   (known.files as any) = {};
   known.nodes = [];
-  known.made = { ring: FILE };
+  known.made = { 'quest:ring': FILE };
   const draw = await page();
   assert.match(words(draw()), /Not in the game yet: see Checks/);
   assert.ok(labels(draw()).includes('All settings'));
@@ -526,7 +531,7 @@ test('a quest with no start or end says so only once the game holds it', async (
   const kept = game.quests[RING];
   delete game.quests[RING];
   const nodes = known.nodes;
-  [known.nodes, known.made] = [[], { ring: FILE }];
+  [known.nodes, known.made] = [[], { 'quest:ring': FILE }];
   const waits = words((await page('none'))());
   assert.match(waits, /What starts it shows once.*What ends it shows once/);
   assert.doesNotMatch(waits, /Nothing (starts|ends) it/);

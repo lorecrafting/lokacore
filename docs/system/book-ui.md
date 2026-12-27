@@ -945,10 +945,14 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   replay note, `Previewing: …` or `Playing the last good build` comes and goes in it, so it moves nothing (loka-4ndk5) and covers
   nothing; only a long refusal takes a second line. A line left unsaved adds only its count in `Checks N`. The last compile's timing is the playtest page's, not
   the strip's (audit F2.1). Turning Build on or off changes no game state; leaving Build closes every sheet. A
-  builder field holds compiles from its focus to its commit (Enter, blur, a picker closing) and
-  releases only a Hold it took; tabbing to the next field keeps it. With no field focused, a
-  compile reloads the Book as usual: Build, the open sheet and its scroll are kept beside the place
-  and come back after the reload. Until the new page has drawn itself, the window shows the page as it was, which takes no
+  box, wherever it is (a line of the Book, the description Tab opens, a page's or a sheet's), holds compiles from the first letter
+  typed in it until it is left or gone: saved, Esc, its sheet closed, the page left. The cursor alone holds nothing, so a new
+  thing's own compile does not wait for its empty name; going straight to another box hands the Hold to that one, with no gap
+  (a search box saves nothing and is handed none); a press that leaves a box is over before the reload comes; and only a Hold it
+  took is released (`build/hold.ts`; loka-mgcff.24).
+  With nothing held, a compile reloads the Book as usual: Build, the open sheet and its scroll are kept beside the place
+  and come back after the reload. So does a box the reload still finds the cursor in, a line of the Book opened again, with its
+  unsaved words and the caret where it was (`build/back.ts`). Until the new page has drawn itself, the window shows the page as it was, which takes no
   press, never an empty window (`build/stay.ts`). The plain dev preview and a release draw no strip.
 - **Safe areas** (phone). The page draws under the notch and home bar (`viewport-fit=cover`); the
   document behind the Book is painted the Book's current paper, night included, so no light band
@@ -956,7 +960,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   insets; a sheet risen from below pads its bottom by the home-bar inset.
 - **Undo** (loka-hcnlh.132). After each saved Build write a button `Undo <what>` shows on the strip
   until the next write (which takes it over) or leaving Build; `<what>` names the write, on a phone only to who hears it
-  ([builder words](../design/builder-words.md)). It outlasts the reload a structural compile brings,
+  ([builder words](../design/builder-words.md)). `New` in Project, and Add's `Rule` and `Cutscene`, show it too.
+  It outlasts the reload a structural compile brings,
   but only while Build is on and the author server's journal still holds every write of it as its
   newest Build writes (journal ids never repeat across server restarts), so a kept chip never undoes
   another write; any other write (Recent's undo too) ends it, a refused one does not.
@@ -967,14 +972,17 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   page, which cannot tell whether the cut write landed, and keeps it for the reload's journal check
   (loka-hcnlh.164, .167). A press hides it at once and undoes exactly that write; success
   says nothing (the line's old words return) and brings back the button for the write before it, as far as 30 back
-  (loka-mgcff.14). In `Recent changes` a refused Undo says why under its own row. A refused or unsent undo shows, politely,
+  (loka-mgcff.14). An Undo, there or in `Recent changes`, that takes back what `New` made closes its page to the page
+  before it, a fact's too, whose `facts.json` may stand for the rest; an Undo of `Move to area` closes none, nor does one
+  whose answer does not say the thing is gone. In `Recent changes` a refused Undo says why under its own row. A refused or unsent undo shows, politely,
   `<name> changed since; not undone.` on the news line and `Open source` in Undo's place, until the next write. No redo.
 - **Add** (audit F2.3, F7.1, F8.1, F10.1). While Build is on the strip carries a button `Add`
   before `Project`; it opens the Add sheet, or closes it when that is the top sheet. With another room's page open its room
   rows are of that room and name it (`Person in The Quay`; loka-mgcff.14). Its rows,
   each the path that already makes the thing: `Room next to this` over the Book's room's `＋` per
   open side (its page's `New room`); `Person here` and `Item here` (the page's Add, no templates);
-  `Conversation` and `Shop` for the newest person's own page on the stack, else the person open in place
+  `Conversation` and `Shop` for the newest person's own page on the stack, else the one whose page the
+  Book shows, else the one open in place
   (that page's `＋ Add conversation` and `＋ Add shop`),
   each saying `spoken by <key>` or `sold by <key>` under it; with no person open both are
   greyed (`open a person first`), since a dialogue needs a speaker and Project's New would bind
@@ -1024,7 +1032,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   lines, which that page may have no box for, on its fields.
   A line opened so, or by `Write both, one after another` (`Write all N, …` past two) at the foot, has a bar at the pane's foot, over a
   phone's keyboard: `1 of 6`, `Next` (`Done` on the last) and `Stop` (loka-hcnlh.184.17). `Next` saves the words typed and opens
-  the next line still missing in the place of the last; not saved, it stays, the cursor back in the box. After the last it goes back to Checks. The bar
+  the next line still missing in the place of the last; not saved, it stays, the cursor back in the box. After the last it goes back to Checks. The line's box
+  always has the cursor, on the sheet even where the page beside it draws the same line, with any tray left open by the line before shut (loka-mgcff.24). The bar
   outlives a reload, and stands only under the open line's own sheet. With nothing under any heading: `Nothing to check.`
 - **Keep-my-place notice.** While the replay of the recorded path stands refused, a second strip
   row reads, politely, `Couldn't keep your place: step N, <step>, was refused.` (`step N was
@@ -1041,7 +1050,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 ### Sheets, pages and the pane
 
 - **Sheets.** A sheet has its title, a header that takes focus whenever a new sheet comes on top
-  (but a `＋`'s new room, whose `name` field takes it: *The map*), over a body that scrolls from its
+  (but a `＋`'s new room, whose `name` field takes it: *The map*, and a new rule, whose words do), over a body that scrolls from its
   start. Over the title stands the one way back, `‹ <title of the sheet under it>` (a place, by its tab's name), read `Back to <title>`; a phone's
   last sheet goes back to `Page`. Sheets stack, at most four. A sheet opened
   from another as its child goes on top of it: All settings over a room's, person's or item's own page, a
@@ -1210,8 +1219,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   prose editor), in its place, nothing reflowing, captioned `Enter saves · Esc cancels` (`Click away to save` where Enter starts a new line); on a coarse pointer (touch) two acts a
   touch target tall, Save and Cancel, stand in that caption's place, and Return still saves a line of one line (owner
   2026-11-25, paraphrased). The field keeps the line's drawn height; the one caption or acts row
-  under it is the only thing that moves the content below. Tab from a room's name writes it and opens the description under it
-  (loka-mgcff.16). It holds the source words unbound (slots
+  under it is the only thing that moves the content below. Tab from the name of a room, an item or a person writes it and opens the description under it, with what is typed or pasted while the
+  name is saved; if the description does not open, that is kept as its draft, listed as not saved, and the cursor goes back to a name that is refused; Esc before it opens cancels it, words and all (loka-mgcff.16, loka-mgcff.24). It holds the source words unbound (slots
   and `~` as written; a speaker-joined line only its quoted words). A description or a speech written in a JSON file keeps
   its paragraphs (owner, 2026-12-22, [record](../decisions/owner-decision-build-redesign-answers-2026-12-22.md)): Enter starts
   a new line, leaving the field saves, its breaks are kept but for those at the ends and past one blank line, and it grows
@@ -1294,14 +1303,16 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   side the name of the room the exit leads to (two lines at most) over `a door` or `one way`, or the bare
   direction, dim and dashed. One side opens at a time, under the cross; a second press or `Close` shuts it,
   and it stays open over the reload its own edit brings. A way says where it leads and whether there is a
-  way back, then `Go there` (the player is put in that room with all they hold, a recorded step; where the game refuses
+  way back, and with a door on it, dim, `Go there passes the door, locked or not.` Then `Walk there`, on the Book's page only (the
+  player's own move, the footer's: a shut door opens with its key or refuses in the Book's own words, on the page; greyed, `the player does not see this way`, while a way is hidden from them), `Go there` (the player is put in that room with all they hold, a recorded step; where the game refuses
   that, as in a fight, a cutscene or a rest, they stay and the news line says why: `Start again`, in the playtest, is its own press), `Door` and `Lock` (a new closed or locked barrier on both faces,
   under a generated `barrier_N` key; Lock also makes its key, an item `barrier_N_key` in this room, every word unwritten,
   since a lock no reachable key opens is refused), `One-way` (drops the way back) and `Remove` (both ways); Door and Lock
   are greyed with the reason (`one-way: no way back`) where there is no way back. With a door on it, `A door`
-  (its barrier's page) and `Remove` only. An empty side offers `New room` (keyed `room_N`, in this room's area, linked both ways, every word unwritten; not toward a cell another room holds on the map), the room the map has on that cell, and a field that finds a room
+  (its barrier's page) and `Remove` stand in place of the four. An empty side offers `New room` (keyed `room_N`, in this room's area, linked both ways, every word unwritten; not toward a cell another room holds on the map), the room the map has on that cell, and a field that finds a room
   by its title or key, five at most, each joined both ways by a press; one whose own side back is taken is
-  greyed, with where that side leads. While a name no room has stands in the field, `New room “<name>”` is offered in place of `New room`: it makes the room called that, keyed by the name
+  greyed, with where that side leads. The field has the cursor as the side opens (not on a phone, whose keyboard would cover the cross), and Enter in it does what is offered
+  where that is one thing (loka-mgcff.24). While a name no room has stands in the field, `New room “<name>”` is offered in place of `New room`: it makes the room called that, keyed by the name
   or `<key>_2` where that stands, as one Undo, and opens its page. A refusal shows there as in the sheet. A room the last `/story` does not know keeps the
   plain footer.
 - **A room's own page** (`room.tsx`, `about.tsx`). Titled by the
@@ -1516,7 +1527,7 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   under its own name. A stop has the journal's words there, as the player reads them, and under them a sentence for what brings the player to it: the offer,
   answers, actions, rules and scenes that start or end it, the goal, the time limit, and its hints. A stop has one pencil: its words open in their box and its sentence to be changed, each value opening its field under it, or
   leads to the thing that brings it. Words two endings or more share stand once, over them all, with a pencil of their own; one such ending alone shows them. An ending's pencil can give it its own. Under the journal's words stand those the rules show the player as it ends that way, changed by the same pencil; with none, the pencil offers
-  `Words when it ends this way`: a step that shows unwritten words, right after the one that ends the quest where a single rule does, else in a new rule that answers the ending. Words a rule has from the one it follows are read, with no pencil; so are those of a rule kept in an area's one file, with a person or in a behaviour, under them `These words are in this rule: <rule>.`, a way to it. Where any words stand the pencil offers none. What the quest it extends writes is read there, with no pencil, merged map by map as the compiler does.
+  `Words when it ends this way`: a step that shows unwritten words, right after the one that ends the quest where a single rule does, else in a new rule that answers the ending. A rule `Add ending` or `Add way to fail` makes has that step already. Words a rule has from the one it follows are read, with no pencil; so are those of a rule kept in an area's one file, with a person or in a behaviour, under them `These words are in this rule: <rule>.`, a way to it. Where any words stand the pencil offers none. What the quest it extends writes is read there, with no pencil, merged map by map as the compiler does.
   A swap's goal is the swap, and a condition or a walk the goal does not use is said to be unused.
   At its foot: `Walkthrough`, shut until pressed: who or what starts it, what names it `While it runs`, its goal, each ending and failure
   with what brings it, and `What follows`, each line opening its home, the part the playtest stands at marked; past ten
@@ -1788,20 +1799,23 @@ its rule against actions.
     points, and `Set level`, greyed until filled. Advance and each of these is one recorded step; a refusal says why
     on the refusal line, and an accepted one clears it (never repeating an older stop note).
   - **Game state**: the game as the view shows it now, each a heading over its lines: the room,
-    people, held things, pools (`<key> <current>/<maximum> <band>`), statuses, the clock, a
-    pending choice's prompt over its options; then `Search quests and facts`, the quests (`<name>: <state>`) and the facts
-    (`<key in words>: <value>`, `unset` when it has none; what play set first, a value still at its default dim and marked so), each
+    people, held things, pools (`<name> <current>/<maximum> <the band's words>`, `HP 20/20 in good health`), statuses, the clock, a
+    pending choice's prompt over its options; then `Search quests and facts`, the quests (`<name>: <state>`, the state as the quest's page says it) and the facts
+    (`<what it means, else its key in words>: <value>`, still found by its key; `unset` when it has none; what play set first, a value still at its default dim and marked so), each
     folded past five; a quest opens its file or Flow, a fact what sets and reads it. A
-    heading with nothing under it shows `none`, never a bare heading.
+    heading with nothing under it shows `none`, never a bare heading, and what has no words yet reads `Unwritten`.
   - **Last step**: what the last step did. Before the first step one plain line says to take
     one; past 400 steps one plain line says Step is off and to jump to a checkpoint, with no ask.
     Otherwise a heading `Step N` (with the step's command and outcome once told), the time the
     ask took (marked slow past 2 s, never hidden), then three headed lists, each with its count:
-    the facts it changed (`<key> <from> → <to>`), the quests it changed, and every rule whose
-    trigger matched: its ref, a button opening its sheet when the last story names its file, then its
-    verdict, the verdict alone in the danger tone when the rule did not
-    fire; with no sheet, one plain line of both, wholly in the danger tone when it did not fire. An empty list shows `none`; the
-    rules show `asking…` until the answer comes, then `none matched`. It asks once per step; a
+    the facts it changed (`<name>: <from> → <to>`, named as in Game state), the quests it changed (`<name>: <state>`, and
+    of one that ended the ending's name: `The raider's bounty: failed, done`; a press opens its page), and every rule whose
+    trigger matched, those that ran first, folded past five as Game state's lists: named as its page's title names it,
+    never by its ref, a button opening that page when the last story names its file, then `Ran.` (`Ran 2 times.`) or, in
+    the danger tone, `Not run:` and why in its page's words: `only if` the first condition that did not hold, or how often
+    it may (`it happens only once.`). Where one of several ways was wanted, `Not run: its condition does not hold.`; with no
+    condition that failed (it waits, say), `Not run.` An empty list shows `none`; the
+    quests and rules show `Loading…` until the answer comes, then `none` and `none matched`. It asks once per step; a
     step taken with the Project panel shut still pairs with the state before it. A refused ask says
     why in the danger tone.
 - **Flow walk** ([builder mode decision 9 as amended](../rnd/in-game-builder-mode-2026-11-19.md)).

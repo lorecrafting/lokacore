@@ -1,4 +1,4 @@
-// size: allow 348, a form's writes and what is typed, open and held on it share one state
+// size: allow 352, a form's writes and what is typed, open and held on it share one state
 // The generic form's state and writes (form.tsx draws): the file at its read hash, the blocks open,
 // each typed draft, and each gesture's `/change` ops (mapedit.ts `change`).
 import type { ReactNode } from 'react';
@@ -12,6 +12,7 @@ import { reveal } from './reveal.ts';
 import { held, known } from './known.ts';
 import { unmarked } from './lengths.ts';
 import { latest } from './latest.ts';
+import { CARET } from './hold.ts';
 import { ed, run } from './roomedit.tsx';
 import type { Lack } from './lacks.ts';
 
@@ -156,13 +157,16 @@ export const wrote = (key: string) => {
 };
 /** A typed field's focus: the field that had it when the page hid takes it again on the reload. */
 export const focusing = (key: string, onBlur: () => void) => ({
+  ...CARET,
   autoFocus: focused === key,
   dataSet: { box: key }, // onward.tsx finds it by it
   onFocus: () => void (focused = key),
   onBlur: () => (focused === key && (focused = undefined), onBlur()),
 });
-/** The cursor in the name's box of `file`, just made, once it is drawn. */
-export const nameFirst = (file: string) => void (focused = id({ file } as At, ['name']));
+/** The cursor in the box of `file`, just made, that its page opens with, once it is drawn: its name's, a rule's words, shown by its step `at`. */
+export const nameFirst = (file: string, at = 0) => {
+  focused = id({ file } as At, /\breactions\//.test(file) ? ['steps', at, 'text'] : ['name']);
+};
 /** The field with the cursor, and field `from`'s words and cursor taken to `to`, whose place or words changed. */
 export const cursor = () => focused;
 export function rekey(from: string, to: string) {
@@ -222,6 +226,7 @@ export const id = (at: At, path: Step[]) => `${at.file}:${JSON.stringify(path)}`
 /** The field a Checks refusal row points at (checks.tsx): outlined, and scrolled to once (form.tsx). */
 export const aim: { key: string; due: boolean } = { key: '', due: false };
 export function aimAt(file: string, path: Step[]) {
+  for (const k of [...opened]) if (/^(say|tray) /.test(k)) opened.delete(k); // one tray is open at a time, and it is this one's
   for (let i = 0; i <= path.length; i++)
     for (const fold of [[], ['#']]) opened.add(id({ file } as At, [...path.slice(0, i), ...fold])); // its row and folds open, an hour's too (schedule.tsx)
   Object.assign(aim, { key: id({ file } as At, path), due: true });

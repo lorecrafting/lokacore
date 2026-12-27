@@ -53,6 +53,7 @@ const at = (steps: number, lamp: unknown, hash = 'h1') =>
 const game = {
   state: () => state,
   place: () => ({ steps: [] }),
+  canon: () => ({}),
   game: { trace: () => ['look', 'n'] },
 };
 build.place(game as never);
@@ -80,7 +81,7 @@ const pressed = async (...labels: string[]) => {
 
 // Break: the before/after pair folded on draw instead of on every update (a step taken with the
 // notebook shut pairs with an older one), a fact that did not change listed, an unset value not read
-// as unset, a matched rule that did not fire not marked, or a slow report not said (past 2000 ms).
+// as unset, a matched rule that did not fire not marked or put before one that did, or a slow report not said (past 2000 ms).
 test('Step after a move lists exactly the facts it changed and the rule that looked', async () => {
   for (const [n, lamp] of [
     [0, false],
@@ -92,9 +93,10 @@ test('Step after a move lists exactly the facts it changed and the rule that loo
     ordinal: 2,
     command: 'light lamp',
     outcome: 'accepted',
+    quests: [],
     reactions: [
-      { rule: 'glow', causes: [1], fired: 1 },
-      { rule: 'hush', causes: [1], fired: 0 },
+      { rule: 'hush', causes: [{ filters: {} }], fired: 0 },
+      { rule: 'glow', causes: [{ filters: {} }], fired: 1 },
       { rule: 'idle', causes: [], fired: 0 },
     ],
   };
@@ -104,10 +106,10 @@ test('Step after a move lists exactly the facts it changed and the rule that loo
   assert.equal(sent.at(-1)!.url, '/__author/why');
   assert.match(
     text(),
-    /Step 2 · light lamp accepted\|asked in 2000 ms\|Facts changed \(1\)\|lamp_lit unset → true\|Quests changed \(0\)\|none\|Rules checked \(2\)\|glow fired\|hush no when leaf held$/,
+    /Step 2 · light lamp accepted\|asked in 2000 ms\|Facts changed \(1\)\|lamp lit: unset → yes\|Quests changed \(0\)\|none\|Rules checked \(2\)\|glow\|Ran\.\|hush\|Not run\.$/,
   );
-  assert.equal(tone('glow fired'), ink('fg'));
-  assert.equal(tone('hush no when leaf held'), ink('danger'));
+  assert.equal(tone('Ran.'), ink('fg'));
+  assert.equal(tone('Not run.'), ink('danger'));
   build.updated((at(3, true), { kind: 'pulse' }) as never);
   answer = taking(2001);
   await pressed('Last step');
@@ -116,37 +118,102 @@ test('Step after a move lists exactly the facts it changed and the rule that loo
   answer = replies(false, 'replay failed');
   await pressed('Last step');
   assert.match(text(), /Step 4\|replay failed\|Facts changed \(0\)/);
+  assert.doesNotMatch(text(), /Loading/, 'refused, it waits for nothing');
   build.updated((at(5, true), { kind: 'pulse' }) as never);
   answer = refused;
   await pressed('Last step');
   assert.match(text(), /Step 5\|watcher down/);
 });
 
-// Break: a rule that looked drawn as plain words when the last /story named its file (no way to its
-// sheet), the wrong rule's file opened, or its verdict losing its red.
-test('Step: a rule that looked opens its sheet; its verdict keeps its tone', async (t) => {
-  build.updated((at(7, true), { kind: 'pulse' }) as never);
-  known.files = {
-    'p@1:reaction/hush': 'reactions/hush.yaml',
-    'p@1:scene/glow': 'scenes/glow.yaml',
-  };
+/** Last step's answer over `reactions`, at a step of its own, the story naming each `p@1:reaction/<key>`. */
+const checked = async (steps: number, names: Record<string, string>, reactions: object[]) => {
+  build.updated((at(steps, true), { kind: 'pulse' }) as never);
+  const refs = Object.entries(names).map(([k, v]) => [`p@1:reaction/${k}`, v]);
+  known.story = { names: Object.fromEntries(refs) } as never;
+  answer = replies(true, { command: 'wait', outcome: 'accepted', quests: [], reactions });
+  await pressed('Last step');
+};
+
+// Break: a rule listed by its ref, its name opening the wrong rule's file or none, or its verdict told
+// without how often it ran.
+test('Step: a rule checked is named as its page is, and opens it', async (t) => {
   const opened: string[] = [];
   const open = known.open;
   known.open = (id: string) => void opened.push(id);
-  t.after(() => Object.assign(known, { files: {}, open })); // a failed assert leaves no stub behind
-  answer = replies(true, {
-    command: 'wait',
-    outcome: 'accepted',
-    reactions: [
-      { rule: 'p@1:reaction/glow', causes: [1], fired: 1 }, // the explainer names rules by ref
-      { rule: 'p@1:reaction/hush', causes: [1], fired: 0 },
+  t.after(() => Object.assign(known, { files: {}, story: undefined, open })); // a failed assert leaves no stub behind
+  known.files = { 'p@1:reaction/hush': 'reactions/hush.yaml' };
+  await checked(7, { hush: 'When the player waits', glow: 'When the lamp is lit' }, [
+    { rule: 'p@1:reaction/glow', causes: [{ filters: {} }], fired: 2 }, // no file: words alone
+    { rule: 'p@1:reaction/hush', causes: [{ filters: {} }], fired: 0 },
+  ]);
+  assert.match(text(), /\|When the lamp is lit\|Ran 2 times\.\|When the player waits\|Not run\.$/);
+  await press('When the player waits');
+  assert.deepEqual(opened, ['def:reactions/hush.yaml']);
+});
+
+// Break: why a rule did not run told by a condition that held, by the wrong way round of one under a `not`, by one
+// way of several, or by the fact that `once` and `cooldown` become; or a long list of rules not folded.
+test('Step says why a rule did not run in its page’s words', async (t) => {
+  t.after(() => Object.assign(known, { story: undefined }));
+  const fact = (key: string, held: number, more: object) => ({
+    op: 'fact_compare',
+    fact: { key },
+    held,
+    ...more,
+  });
+  const lit = (held: number) => fact('lamp_lit', held, { equals: true });
+  const whens: Record<string, [object, string]> = {
+    second: [
+      { op: 'all', held: 0, items: [lit(1), fact('door_open', 0, { equals: true })] },
+      'only if door open is yes.',
     ],
+    not: [{ op: 'not', held: 0, item: lit(1) }, 'only if lamp lit is not yes.'],
+    ways: [{ op: 'any', held: 0, items: [lit(0), lit(0)] }, 'its condition does not hold.'],
+    once: [
+      { op: 'not', held: 0, item: fact('once_done', 1, { equals: true }) },
+      'it happens only once.',
+    ],
+    rest: [
+      { op: 'time_since', held: 0, fact: { key: 'rest_at' }, at_least: 3600 },
+      'it does not happen again for 1 hour',
+    ],
+    last: [lit(0), 'only if lamp lit is yes.'],
+  };
+  const names = Object.fromEntries(Object.keys(whens).map((k) => [k, `When ${k}`]));
+  await checked(
+    9,
+    names,
+    Object.entries(whens).map(([k, [when]]) => ({
+      rule: `p@1:reaction/${k}`,
+      causes: [{ filters: {} }],
+      fired: 0,
+      when,
+    })),
+  );
+  assert.doesNotMatch(text(), /When last/, 'past five, folded');
+  await press('All 6');
+  for (const [k, [, why]] of Object.entries(whens))
+    assert.ok(text().includes(`|When ${k}|Not run: ${why}`), `${k}: ${text()}`);
+});
+
+// Break: a quest a rule began and ended in the step unsaid, or said by its key or its state alone.
+test('Step names the quest it moved and the ending it came to, and opens it', async (t) => {
+  const LATE = 'p@1:quest/late_errand';
+  Object.assign(known, { files: { [LATE]: 'quests/late_errand.json' } });
+  const [opens, open]: [string[], typeof known.open] = [[], known.open];
+  known.open = (id: string) => void opens.push(id);
+  t.after(() => Object.assign(known, { files: {}, open }));
+  build.updated((at(8, true), { kind: 'pulse' }) as never);
+  answer = replies(true, {
+    command: 'move',
+    outcome: 'accepted',
+    quests: [{ quest: LATE, state: 'failed', outcome: 'too_late' }],
+    reactions: [],
   });
   await pressed('Last step');
-  await pressed('p@1:reaction/hush');
-  assert.deepEqual(opened, ['def:reactions/hush.yaml']);
-  assert.match(text(), /\|p@1:reaction\/glow fired\|p@1:reaction\/hush\|no when leaf held$/); // glow: no file
-  assert.equal(tone('no when leaf held'), ink('danger'));
+  assert.match(text(), /\|Quests changed \(1\)\|late errand: failed, too late\|/);
+  await pressed('late errand: failed, too late');
+  assert.deepEqual(opens, ['quest:late_errand']);
 });
 
 // Break: a late /why reply for an older step overwriting the newer step's report (shown as nothing,
@@ -157,12 +224,26 @@ test('Step keeps the newer report when an older reply lands after it', async () 
     new Promise(
       (r) =>
         (late = () =>
-          r(replies(true, { ordinal: 6, command: 'n', outcome: 'accepted', reactions: [] })())),
+          r(
+            replies(true, {
+              ordinal: 6,
+              command: 'n',
+              outcome: 'accepted',
+              quests: [],
+              reactions: [],
+            })(),
+          )),
     );
   build.updated((at(6, true), { kind: 'pulse' }) as never);
   await pressed('Last step');
   build.updated((at(7, true), { kind: 'pulse' }) as never);
-  answer = replies(true, { ordinal: 7, command: 'look', outcome: 'accepted', reactions: [] });
+  answer = replies(true, {
+    ordinal: 7,
+    command: 'look',
+    outcome: 'accepted',
+    quests: [],
+    reactions: [],
+  });
   await pressed('Last step');
   late();
   await settle();
@@ -226,6 +307,34 @@ test('Numbers draws one row per level under its header; a failure and a stale re
   assert.match(text(), /Report failed: watcher down/);
 });
 
+// Break (loka-mgcff.24): Game state in keys (`hp 20/20 perfect_health`), a `~` shown, or a fact named by its key when
+// what it means is written; and one no longer found by that key.
+test('Game state says pools, statuses and facts in words, and what is unwritten so', async (t) => {
+  at(1, true);
+  const pool = { key: 'hp', current: 20, maximum: 20, band: '~', tone: 'normal' };
+  Object.assign(state.shown, {
+    room: '~',
+    pools: [pool, { ...pool, key: 'resource_1', band: 'in good health' }],
+    statuses: [{ label: '~' }],
+  });
+  Object.assign(known, {
+    story: { facts: [{ ref: 'p@1:fact/lamp_lit', meaning: 'the lamp burns; set once' }] },
+  });
+  t.after(() => Object.assign(known, { story: undefined }));
+  await pressed('Game state');
+  assert.match(
+    text(),
+    /Room\|Unwritten\|.*Pools\|HP 20\/20 Unwritten\|resource 1 20\/20 in good health\|Statuses\|Unwritten\|/,
+  );
+  const search = (words: string) =>
+    nodes(drawn())
+      .find((n) => n.props?.accessibilityLabel === 'Search quests and facts')
+      .props.onChangeText(words);
+  t.after(() => search(''));
+  search('lamp_lit');
+  assert.match(text(), /Facts\|the lamp burns: yes$/);
+});
+
 // Break: a fact at its declared default read as set by play, the room or a section lost, an empty section left a
 // bare heading, a search that hides nothing, or a fact with no way to what sets it.
 test('Game state reads the room and each fact, finds one, and opens it', async (t) => {
@@ -243,14 +352,17 @@ test('Game state reads the room and each fact, finds one, and opens it', async (
   state.shown.quests = [{ quest: 'errand', state: 'objectives_complete' }];
   const ERRAND = 'p@1:quest/errand';
   Object.assign(known, {
-    nodes: [{ kind: 'quest', ref: ERRAND }],
+    nodes: [
+      { kind: 'quest', ref: 'p@1:quest/first' },
+      { kind: 'quest', ref: ERRAND },
+    ],
     files: { [ERRAND]: 'quests/errand.json' },
   });
   t.after(() => Object.assign(known, { nodes: [], files: {} }));
   const [opens, open]: [string[], typeof known.open] = [[], known.open];
   known.open = (id: string) => void opens.push(id);
   t.after(() => (known.open = open));
-  await pressed('errand: objectives complete');
+  await pressed('errand: the goal is met'); // as its page says it
   nodes(drawn())
     .find((n) => n.props?.accessibilityLabel === 'Search quests and facts')
     .props.onChangeText('Door_o'); // as its key, too (review N3)

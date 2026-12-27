@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 import { buildType, size, space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { unwrittenBox } from './cutpages.tsx';
-import { aimAt, drafts, id, world, type At, type Step } from './formwrite.ts';
+import { aim, aimAt, drafts, id, unaim, world, type At, type Step } from './formwrite.ts';
 import { known } from './known.ts';
 import { INSET } from './pane.tsx';
 import { sheetFor } from './refs.ts';
@@ -62,7 +62,7 @@ function open(next: Walk, show: (sheet: string) => void) {
     aimAt(file, pathOf(file, at));
   }
   show(lineSheet(next.lines[next.i]!));
-  land();
+  setTimeout(land); // once the sheet is drawn over a page that may have the same box
 }
 /** How many of the lines of its file line `i` has from itself on: a page split above moves none of those. */
 const left = ({ lines }: Walk, i: number) =>
@@ -80,7 +80,7 @@ export function land(tries = 80) {
   if (!w?.due || !globalThis.document) return;
   const key = boxOf(w);
   const el = [...document.querySelectorAll<HTMLElement>('[data-box]')].find(
-    (e) => e.dataset.box === key,
+    (e) => e.dataset.box === key && !e.closest('[inert]'),
   );
   if (!el) return void (tries && setTimeout(() => land(tries - 1), WAIT));
   keep({ ...w, due: false });
@@ -109,6 +109,7 @@ async function next(todos?: Todo[]) {
 }
 function stop() {
   keep(null);
+  unaim(aim.key); // no line left framed as if the next letters went there
   known.redraw();
 }
 /** How much of the window a phone's keyboard covers. */

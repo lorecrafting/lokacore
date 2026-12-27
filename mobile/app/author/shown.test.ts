@@ -54,7 +54,12 @@ const ids = {
   'c@1:npc/maud': 'n1',
   'c@1:npc/bram': 'n2',
 };
-const words: Record<string, string> = { 'room.t': 'Cellar', 'npc.maud': 'Maud', 'choice.a': 'Yes' };
+const words: Record<string, string> = {
+  'room.t': 'Cellar',
+  'npc.maud': 'Maud',
+  'choice.a': 'Yes',
+  'band.hurt': 'bleeding',
+};
 
 // Breaks: an item listed among the people; a key shown where its words exist; a key with no words
 // lost; a visited room missing from the map's path or the current one counted as visited; a quest's Ref passed through (an object as a React child blanks the page, Book included).
@@ -67,7 +72,7 @@ test('the view reads with its words, a key standing in for a line with none', ()
     people: ['Maud'],
     held: ['item.lamp'],
     quests: [{ quest: 'lantern', state: 'active' }],
-    pools: [{ key: 'health', current: 3, maximum: 9, band: 'hurt', tone: 'warn' }],
+    pools: [{ key: 'health', current: 3, maximum: 9, band: 'bleeding', tone: 'warn' }],
     statuses: [{ label: 'status.cold', ends_at: 40 }],
     clock: { time: { label: 'dusk' }, calendar: undefined },
     choice: { prompt: 'choice.p', options: ['Yes'] },

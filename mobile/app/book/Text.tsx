@@ -2,6 +2,8 @@ import { Children, type ComponentProps, type ReactNode } from 'react';
 import { Text } from 'react-native';
 import { type } from './tokens.ts';
 type Props = ComponentProps<typeof Text>;
+/** A walk by a way; none by one the player is not shown. */
+export type Walk = (dir: string) => (() => void) | undefined;
 /**
  * The one author seam into the Book (docs/rnd/in-game-builder-mode-2026-11-19.md §6.2, owner ruling 2):
  * the builder (author/build/seam.ts) sets `line`, only in the author preview, to see each line and add
@@ -10,7 +12,7 @@ type Props = ComponentProps<typeof Text>;
  */
 const authorSeam: {
   line?: (p: Props, key?: string) => Props;
-  ways?: (map: ReactNode) => ReactNode | undefined;
+  ways?: (map: ReactNode, walk: Walk) => ReactNode | undefined;
   beside?: (ids: string[]) => ReactNode;
   under?: (ids?: string[]) => ReactNode;
   still?: (pressed: unknown) => boolean;
@@ -18,8 +20,9 @@ const authorSeam: {
   reopen?: () => string | undefined;
 } = {};
 export { authorSeam };
-/** The footer's small map with what the builder draws around it; undefined in play and in a release. */
-export const aroundMap = (map: ReactNode) => authorSeam.ways?.(map);
+/** The footer's small map with what the builder draws around it; undefined in play and in a release.
+ * `walk`: the footer's own walk by a way, none by one the player is not shown. */
+export const aroundMap = (map: ReactNode, walk: Walk) => authorSeam.ways?.(map, walk);
 /** What the builder draws beside the sentence that names `ids` in the page's list, under it, and under that list; as
  * above. */
 export const besideList = (ids: string[]) => authorSeam.beside?.(ids);

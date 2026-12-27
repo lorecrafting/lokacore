@@ -1,15 +1,8 @@
 // The Step tab's report logic (docs/design/story-tooling.md §D1), unit-level: which changes it
-// reports between two views, which reactions it lists, and how a failing rule reads.
+// reports between two views, and which reactions it lists.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {
-  changedFacts,
-  changedQuests,
-  looked,
-  lookedLine,
-  pairViews,
-  type Report,
-} from '../play/step.ts';
+import { changedFacts, looked, pairViews, type Report } from '../play/step.ts';
 
 // Breaks: a declared fact whose value is set for the first time reads as "unchanged" because the
 // before view already carries its default row, so the step that set it says nothing.
@@ -51,25 +44,6 @@ test('an unset fact is not a change to its declared default', () => {
   assert.deepEqual(changedFacts(before, before), []);
 });
 
-// Breaks: quests are listed in full each step, or a resolved quest keeps the state it had.
-test('a quest that changed state is reported, one that did not is not', () => {
-  const before = {
-    quests: [
-      { quest: 'carry_letter', state: 'active' },
-      { quest: 'reach_town', state: 'active' },
-    ],
-  };
-  const after = {
-    quests: [
-      { quest: 'carry_letter', state: 'resolved' },
-      { quest: 'reach_town', state: 'active' },
-    ],
-  };
-  assert.deepEqual(changedQuests(before, after), [
-    { quest: 'carry_letter', from: 'active', to: 'resolved' },
-  ]);
-});
-
 const rule = (over: Partial<Report['reactions'][number]> = {}): Report['reactions'][number] => ({
   rule: 'door_opens',
   causes: [],
@@ -78,51 +52,23 @@ const rule = (over: Partial<Report['reactions'][number]> = {}): Report['reaction
 });
 
 // Breaks: every reaction the explainer lists is shown, so a step's report names rules whose trigger
-// never matched — the spec says a rule that matched no trigger is not listed.
+// never matched, or was of another room — the spec says a rule that matched no trigger is not listed.
 test('a reaction that matched no trigger is not listed', () => {
   const report: Report = {
     ordinal: 3,
     command: 'look',
     outcome: 'accepted',
+    quests: [],
     reactions: [
       rule({ causes: [] }),
-      rule({ rule: 'lamp_lights', causes: [{ event: 'looked' }], fired: 1 }),
+      rule({ rule: 'elsewhere', causes: [{ filters: { room: false } }] }),
+      rule({ rule: 'lamp_lights', causes: [{ filters: { room: true } }], fired: 1 }),
     ],
   };
   assert.deepEqual(
     looked(report).map((x) => x.rule),
     ['lamp_lights'],
   );
-});
-
-// Breaks: a rule that matched but did not fire reads as fired, hiding the failing leaf.
-test('a matched rule that did not fire names the first leaf that did not hold', () => {
-  const line = lookedLine(
-    rule({
-      causes: [{ event: 'looked' }],
-      fired: 0,
-      // `held` is a delivery count (why.ts held), as the kernel's own test asserts: 1 held, 0 did not.
-      when: {
-        op: 'all',
-        held: 0,
-        items: [
-          { op: 'light_off', held: 1 },
-          { op: 'fact_compare', held: 0, fact: { key: 'lamp_oil' }, equals: 'full' },
-        ],
-      },
-    }),
-  );
-  assert.equal(line.ok, false);
-  assert.match(line.text, /lamp_oil/);
-});
-
-// Breaks: a rule that fired reports a leaf instead of the word Build keys its styling off.
-test('a rule that fired reads as fired', () => {
-  assert.deepEqual(lookedLine(rule({ causes: [{ event: 'x' }], fired: 1 })), {
-    text: 'fired',
-    ok: true,
-    depth: 0,
-  });
 });
 
 // Breaks: every `state` message is taken as a new step, so the before view is always the after view
@@ -148,10 +94,4 @@ test('a step at a new artifact starts a new pair', () => {
   const two = pairViews(one, 'h2:3', b);
   assert.deepEqual(two.before, a);
   assert.deepEqual(two.after, b);
-});
-
-// Breaks: a rule delivered twice reads as "fired", so Build hides that a step ran it more than
-// once — which is what a duplicate trigger looks like and is worth seeing.
-test('a rule that fired more than once says how many times', () => {
-  assert.equal(lookedLine(rule({ causes: [{ event: 'x' }], fired: 2 })).text, 'fired 2 times');
 });

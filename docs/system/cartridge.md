@@ -940,8 +940,9 @@ Exit 2: wrong arguments, both flags, an ordinal that is not an integer in
 JSON document. Nothing is committed or checked in CI; only its unit test runs.
 
 - **Output** `{ordinal, command: <payload type>, outcome: <accepted outcome, else the decision
-  kind>, reactions: [{rule, causes: [{event, position, filters: {<name>: bool}}], fired, when?}],
-  scripted action?: {rule, policy}, dialogue?: {rule, policy}}`. `reactions` holds every rule in rule-key
+  kind>, quests: [{quest, state, outcome?}], reactions: [{rule, causes: [{event, position, filters: {<name>: bool}}], fired, when?}],
+  scripted action?: {rule, policy}, dialogue?: {rule, policy}}`. `quests` holds each quest whose state the
+  step changed, one it began too, with the outcome of one it ended. `reactions` holds every rule in rule-key
   order; `rule` is the DefinitionRefString.
 - **Causes.** Each committed event of the step whose type is the rule's `on.event`, with every
   declared filter evaluated on the world before the step, as the proposal matches triggers

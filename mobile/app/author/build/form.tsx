@@ -1,4 +1,4 @@
-// size: allow 342, one recursion over a schema: a shape, its fields and its lists
+// size: allow 344, one recursion over a schema: a shape, its fields and its lists
 // The builder's generic schema renderer (design §6.4, slice 2.3): one source file's fields drawn from its kind's schema, each
 // gesture one `/change` op (mapedit.ts `change`). What a node draws as is kernel/ts/play/generic.ts `shapeOf`; the server validates.
 import type { ReactElement, ReactNode } from 'react';
@@ -104,6 +104,9 @@ export function field(at: At, path: Step[], node: Obj | undefined, value: unknow
   if (s.as === 'const') return <Text style={inRow}>{choice(at.kind, s.value)}</Text>;
   if (s.as === 'scalar' && s.type === 'boolean') return picks(at, path, [true, false], value);
   if (s.as === 'scalar' || s.as === 'claimed') return typed(at, path, node, s, value);
+  // what a rule gives its pattern has no schema: of it only words can be written here
+  if (!node && plain(value) && 'prose' in value)
+    return typed(at, path, node, { as: 'claimed', claim: 'TextKey' }, value);
 }
 
 // a sheet's top fields, and the one a page draws (first.tsx `deep`), keep off its right edge; a nested block is inside one

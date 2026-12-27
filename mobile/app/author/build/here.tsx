@@ -250,14 +250,16 @@ export function under(ids?: string[]): ReactNode {
 }
 /** The Book's page by its name, for a way back to it: the room, or the person or item whose page it shows. */
 export function pageName() {
-  const [kind, key] = (globalThis.sessionStorage?.getItem(ON) || `room:${known.here()}`).split(':');
+  const [kind, key] = (itsOwn() || `room:${known.here()}`).split(':');
   const ref = kind === 'room' ? find(key!)?.ref : compiledOf(kind as Kind, key!)?.ref;
   return ref ? nameOf(ref, known.story, known.rooms) : WORDS.page;
 }
 const ON = 'loka-build-on'; // the thing whose page the game shows, by its key: a compile gives it another id
+/** The person or item whose own page the Book shows (`npc:<key>`); '' on the room's. */
+export const itsOwn = () => globalThis.sessionStorage?.getItem(ON) ?? '';
 /** The entity whose page was open before the reload a write brings; none once the room's page is drawn. */
 export function wasOn() {
-  const it = globalThis.sessionStorage?.getItem(ON);
+  const it = itsOwn();
   if (!it || !given) return undefined;
   const { game } = given;
   const seen = game.view().view?.entities.map((e) => e.id) ?? []; // a spawned one, which no id names
