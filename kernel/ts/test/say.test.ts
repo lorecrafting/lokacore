@@ -31,7 +31,7 @@ const BRANCHES = {
 const tag = (b: Branch) => (b.properties.op ?? b.properties.event).const as string;
 const name = (_kind: string, key: string) => (key === 'x' ? 'Old Bram' : undefined);
 const text = (v: Obj, not = false) => told(say(v, name, not));
-const shows = (root: Obj) =>
+const shows = (root: Obj | string) =>
   lines(root, name).map((l) => [l.depth, l.joint ?? '', l.group ?? told(l.pieces!)].join(' '));
 const item = (key: string) => ({ op: 'has_item', item: key });
 
@@ -266,7 +266,7 @@ test('what is asked for in the place of a whole part is said by its name', () =>
   assert.equal(text(given('the_deed')), 'the given the deed');
   assert.equal(told(say(given('holder'), name)), 'the holder');
   assert.deepEqual(shows(given('cond')), ['0  the given cond']);
-  assert.deepEqual(shows('the given cond' as never), ['0  the given cond'], 'said already');
+  assert.deepEqual(shows('the given cond'), ['0  the given cond'], 'said already');
   assert.deepEqual(shows({ op: 'not', item: given('cond') }), ['0  not the given cond']);
   assert.deepEqual(shows({ op: 'any', items: [item('x'), given('cond')] }), [
     '0  any',
