@@ -67,7 +67,7 @@ const ANSWERS: { readonly [f in keyof typeof constructs]: unknown } = {
     3,
     true,
   ],
-  switches: ['few', 'few', 'two+', '+', 'lots'],
+  switches: ['few', 'few', 'two+', '+', 'lots', 'a', 'b'],
   order: [
     ['1', '2', 'amy', 'new', 'zed'],
     ['b', '2x', 'a'],
@@ -149,6 +149,8 @@ const ANSWERS: { readonly [f in keyof typeof constructs]: unknown } = {
       ['a', 'b', 'c'],
       [5, 6],
       [7, 8],
+      [1, 2, 9],
+      [9],
       1,
       1,
       [2, 3],
@@ -161,7 +163,7 @@ const ANSWERS: { readonly [f in keyof typeof constructs]: unknown } = {
     ...[true, false, true, { kept: 1 }],
   ],
   numbers: [
-    ...[3.5, 3, -1, -4, 2, 4, 'inf', 3, -1, 15, 4, -2147483648, 15, 7],
+    ...[3.5, 3, -1, -4, 2, 4, 'inf', 3, -1, 15, 4, -2147483648, 1, 15, 15, 7],
     ...[false, false, true, false],
     ...['0', '1.5', '12', '31', '16', '1000', '0.5', '5', 'NaN', 'NaN', '-2', '-Infinity'],
     ...[true, 'x', '1', false, true, true, -1, 9, -2],
@@ -221,13 +223,19 @@ test('a change to what something else holds raises, and is never lost', () => {
     perhaps: [3, 1, 2],
     swapped: [1, 2],
     flagged: true,
+    remembered: [1, 2],
+    stored: [1, 2],
+    passed: [3, 1, 2],
   });
   const made = translate('shared.ts');
   assert.equal(made.status, 0, made.out);
   const each = Object.entries(answers).map(([f, answer]) => ({ [f]: answer }));
   const { out } = replay('shared', each, 'shared');
   for (const f of Object.keys(answers))
-    assert.match(out, new RegExp(`shared ${f} differs: raised .*FunctionClauseError`));
+    assert.match(
+      out,
+      new RegExp(`shared ${f} differs: raised .*(FunctionClauseError|a WeakMap keeps)`),
+    );
 });
 
 test('JavaScript that has no Elixir is named, and nothing passes', () => {
@@ -249,6 +257,11 @@ test('JavaScript that has no Elixir is named, and nothing passes', () => {
     'refused.ts:25 no Elixir for finally',
     'refused.ts:35 no Elixir for a try that leaves a loop',
     'refused.ts:45 default is not the last case',
+    'refused.ts:52 no Elixir for what a module does as it loads',
+    'refused.ts:53 no Elixir for what a module does as it loads',
+    'refused.ts:55 no Elixir for a class but an error of one code',
+    'refused.ts:62 no Elixir for this of a match',
+    'refused.ts:63 no Elixir for this of a match',
   ])
     assert.ok(out.includes(line), `${line}\nnot in\n${out}`);
 });

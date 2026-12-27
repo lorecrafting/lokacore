@@ -192,15 +192,18 @@ No server uses them yet.
   missed stops the rule instead of being lost: sort or change a copy (`[...list].sort()`).
 - **Not translated** (`NATIVE` in `program.ts`): the canonical encoding and SHA-256, which the compiler
   already has in Elixir, and `cmp`.
-- **The comparison.** Each shard of CI's `kernel` job records what its tests ask the rules
-  (`record.ts`: in each test file, the first five calls of each function, command, outcome and kinds of write), and
-  `bin/rules_elixir.sh` asks the Elixir rules the same and fails on any difference. A rule that comes with
-  a test is compared with nothing to add. Locally: `TESTS="test/doors.test.ts" bin/rules_elixir.sh`.
+- **The comparison.** Each shard of CI's `kernel` job records what its tests ask the rules, and
+  `bin/rules_elixir.sh` asks the Elixir rules the same and fails on any difference, so a rule's own tests compare
+  it. `record.ts` keeps every distinct question to the kernel's outer functions (`DOORS`), but of moves and names
+  only the first 20 of each command, outcome and kinds of write in a test file. Locally:
+  `TESTS="test/doors.test.ts" bin/rules_elixir.sh`.
 - **Limits.** These answer otherwise than JavaScript. Two objects are one by where they are in memory, so compare
   ids: a copy with nothing changed (`{...o} === o`), two empty arrays and two equal literals count as one, and an
   object reached through two constants as two. Text sorts by code point, not UTF-16 unit. A function that
   outlives its turn of a `for (let …)` loop sees the last value. `.` in a pattern without the flag `u` takes a
-  whole emoji, not half.
+  whole emoji, not half. A loop over `.entries()`, `.keys()` or `.values()`, and `.forEach`, do not reach what their
+  body adds (a loop over the collection itself does). A whole number past 2^53 stays exact, and the value of `x++` on
+  a fraction may be off in its last digit. A WeakMap keeps its last 32 keys.
 
 ## E1 exact candidate proof policy
 

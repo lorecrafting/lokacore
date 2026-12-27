@@ -59,6 +59,9 @@ defmodule Replay do
 
   defp line(["value", id, value], parts, done), do: {:cont, {Map.put(parts, id, value), done}}
 
+  defp line(["bytes", id, base64], parts, done),
+    do: {:cont, {Map.put(parts, id, Base.decode64!(base64)), done}}
+
   defp line(["object", id, keys], parts, done) do
     object = Map.new(keys, fn {k, v} -> {k, if(k == :order, do: v, else: parts[v])} end)
     {:cont, {Map.put(parts, id, object), done}}

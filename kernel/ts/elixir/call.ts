@@ -165,7 +165,7 @@ function method(
     if (LOOKS_FOR.has(name) && e.arguments[0]) identified(w, e.arguments[0]);
     // `ops.filter(f).pop()` changes an array no one else has.
     const changes = shape === 'array' && (WRITERS.has(name) || REORDERS.has(name));
-    const own = changes && fresh(w.program, at.expression);
+    const own = changes && !ts.isIdentifier(bare(at.expression)) && fresh(w, at.expression);
     const held = (x: string) => (own ? `Cell.own(${x})` : x);
     return chain(w, at.expression, (o) =>
       optional(w, at, o, (x) => then(apply(w, methods[name], [held(x)], e.arguments))),

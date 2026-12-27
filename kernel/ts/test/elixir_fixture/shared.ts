@@ -53,3 +53,36 @@ export const swapped = () => {
 };
 /** A flag Elixir does not know. */
 export const flagged = () => new RegExp('A', 'i').test('a');
+/** What a WeakMap was given and still keeps. */
+export const remembered = () => {
+  const memo = new WeakMap<Box, number[]>();
+  const box: Box = { list: [] };
+  const list = [1];
+  memo.set(box, list);
+  list.push(2);
+  return memo.get(box);
+};
+/** A `const` that a function returns after something else holds it too. */
+export const stored = () => {
+  const box: Box = { list: [] };
+  const store = () => {
+    const list = [1];
+    box.list = list;
+    return list;
+  };
+  const list = store();
+  list.push(2);
+  return box.list;
+};
+/** A `const` that a function may write to and returns, and did not make. */
+export const passed = () => {
+  const lists = new Map([['a', [3, 1]]]);
+  const add = (n: number) => {
+    const list = lists.get('a')!;
+    if (n) list.push(n);
+    return list;
+  };
+  const list = add(0);
+  list.push(2);
+  return lists.get('a');
+};

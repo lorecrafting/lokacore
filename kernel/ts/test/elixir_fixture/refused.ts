@@ -48,3 +48,16 @@ export const chosen = (n: number) => {
       return 2;
   }
 };
+const SEEN = new Set<string>();
+SEEN.add('a');
+for (const word of ['b']) SEEN.add(word);
+export const seen = () => SEEN.has('a');
+export class Coded extends Error {
+  code: string;
+  constructor(path: string, code: string) {
+    super(path);
+    this.code = code;
+  }
+}
+export const matched = (s: string) => s.match(/(a)(b)?/)!.length;
+export const placed = (s: string) => s.match(/b/)!.index;

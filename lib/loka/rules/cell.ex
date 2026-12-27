@@ -26,18 +26,39 @@ defmodule Loka.Rules.Cell do
   # Process.get/1 would read a stored nil and a missing cell alike; :erlang.get/1 tells them apart.
   @doc "What a cell holds."
   @spec read(t()) :: term()
-  def read({:cell, _} = cell), do: :erlang.get(cell)
+  def read({:cell, _} = cell) do
+    with {:kept, _} <- :erlang.get(cell), do: kept()
+  end
 
   @doc "Changes what a cell holds and returns the new value."
   @spec write(t(), value) :: value when value: term()
   def write({:cell, _} = cell, value) do
-    Process.put(cell, value)
+    with {:kept, _} <- Process.put(cell, value), do: kept()
     value
   end
 
+  defp kept, do: raise("a change to what a WeakMap keeps")
+
+  @doc "`value` as a WeakMap keeps it, past this rule: its cells can be read and no longer written to."
+  @spec keep(term()) :: term()
+  def keep(value) do
+    kept = settle(value, nil)
+    for cell <- inside(value), do: Process.put(cell, {:kept, settle(cell, nil)})
+    kept
+  end
+
+  defp inside({:cell, _} = cell), do: [cell | cell |> open() |> inside()]
+  defp inside(value) when is_map(value), do: value |> Map.values() |> inside()
+  defp inside(value) when is_list(value), do: Enum.flat_map(value, &inside/1)
+  defp inside(value) when is_tuple(value), do: value |> Tuple.to_list() |> inside()
+  defp inside(_), do: []
+
   @doc "The value itself: what a cell holds, or `value` when it is none."
   @spec open(term()) :: term()
-  def open({:cell, _} = cell), do: :erlang.get(cell)
+  def open({:cell, _} = cell) do
+    with {:kept, value} <- :erlang.get(cell), do: value
+  end
+
   def open(value), do: value
 
   @doc "Forgets every cell this process made."
@@ -74,7 +95,7 @@ defmodule Loka.Rules.Cell do
     if :erts_debug.same(value, base), do: value, else: plain(value, base)
   end
 
-  defp plain({:cell, _} = cell, base), do: settle(:erlang.get(cell), base)
+  defp plain({:cell, _} = cell, base), do: settle(open(cell), base)
 
   defp plain(value, _) when is_struct(value, Regex), do: value
 

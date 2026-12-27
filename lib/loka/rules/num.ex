@@ -115,16 +115,19 @@ defmodule Loka.Rules.Num do
   @spec bit_xor(integer(), integer()) :: integer()
   def bit_xor(a, b), do: signed(Bitwise.bxor(a, b))
 
-  @spec shift_left(integer(), 0..31) :: integer()
-  def shift_left(a, b), do: signed(Bitwise.bsl(a, b))
+  @spec shift_left(integer(), integer()) :: integer()
+  def shift_left(a, b), do: signed(Bitwise.bsl(a, count(b)))
 
   @doc "`a >>> b`."
-  @spec shift_right_zero(integer(), 0..31) :: non_neg_integer()
-  def shift_right_zero(a, b), do: a |> Bitwise.band(0xFFFFFFFF) |> Bitwise.bsr(b)
+  @spec shift_right_zero(integer(), integer()) :: non_neg_integer()
+  def shift_right_zero(a, b), do: a |> Bitwise.band(0xFFFFFFFF) |> Bitwise.bsr(count(b))
 
   @doc "`Math.imul(a, b)`."
   @spec multiply_32(integer(), integer()) :: integer()
   def multiply_32(a, b), do: signed(a * b)
+
+  # JavaScript shifts by the count's last five bits.
+  defp count(b), do: Bitwise.band(b, 31)
 
   defp signed(n) do
     <<n::signed-32>> = <<n::32>>

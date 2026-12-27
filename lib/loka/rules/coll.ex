@@ -108,7 +108,7 @@ defmodule Loka.Rules.Coll do
   @spec set(Cell.t() | {:weak, term()}, term(), term()) :: term()
   def set({:weak, _} = weak, key, value) do
     # The key is only ever compared, never read, so it may be a cell or hold one.
-    entry = {key, Cell.settle(value, nil)}
+    entry = {key, Cell.keep(value)}
     Process.put(weak, [entry | Enum.take(Process.get(weak, []), @remembered - 1)])
     weak
   end

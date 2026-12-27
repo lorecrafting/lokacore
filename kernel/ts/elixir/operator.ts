@@ -45,13 +45,8 @@ export function binary(w: Writer, e: ts.BinaryExpression): string {
   if (op === K.QuestionQuestionToken) return `Value.coalesce(${left}, fn -> ${right()} end)`;
   if (op === K.AmpersandAmpersandToken || op === K.BarBarToken) return shortCircuit(w, e, left);
   if (op === K.EqualsEqualsEqualsToken || op === K.ExclamationEqualsEqualsToken) {
-    const not = op === K.ExclamationEqualsEqualsToken;
-    if (!direct(w, e.left) && !direct(w, e.right)) {
-      identified(w, e.left);
-      identified(w, e.right);
-      return `${not ? 'not ' : ''}Value.same?(${left}, ${right()})`;
-    }
-    return `(${left} ${not ? '!=' : '=='} ${right()})`;
+    const same = equal(w, [e.left, left], [e.right, right()]);
+    return op === K.EqualsEqualsEqualsToken ? same : `not ${same}`;
   }
   if (op === K.ExclamationEqualsToken) return `not Value.loosely_equal?(${left}, ${right()})`;
   if (op === K.CommaToken) return `(${left}\n${right()})`;
@@ -63,6 +58,16 @@ export function binary(w: Writer, e: ts.BinaryExpression): string {
   if (op === K.AsteriskToken) return `Num.multiply(${left}, ${right()})`;
   if (Object.hasOwn(CALLS, op)) return `${CALLS[op]}(${left}, ${right()})`;
   return w.problem(e, `no Elixir for ${K[op]}`);
+}
+
+type Written = readonly [e: ts.Expression, code: string];
+
+/** `left === right`, as a `case` also asks it. */
+export function equal(w: Writer, [left, a]: Written, [right, b]: Written): string {
+  if (direct(w, left) || direct(w, right)) return `(${a} == ${b})`;
+  identified(w, left);
+  identified(w, right);
+  return `Value.same?(${a}, ${b})`;
 }
 
 /** Whether Elixir's `==` answers `===` for `e`: not for an object, nor for a number, which may be NaN. */

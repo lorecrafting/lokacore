@@ -75,7 +75,7 @@ export function declaration(w: Writer, d: ts.VariableDeclaration): string[] {
   }
   if (w.written(d.name)) return bind(w, d.name, owned(w, f));
   const code = expression(w, f);
-  const made = !plain(w.checker, f) && fresh(w.program, f);
+  const made = !plain(w.checker, f) && fresh(w, f);
   return bind(w, d.name, made ? `Value.once(${code})` : code);
 }
 

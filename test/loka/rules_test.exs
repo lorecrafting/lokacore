@@ -72,6 +72,22 @@ defmodule Loka.RulesTest do
     key = %{"id" => String.duplicate("a", 3)}
     Rules.run(fn -> Coll.set(weak, key, Cell.new(["plan"])) end)
     assert Coll.get(weak, key) == ["plan"]
+
+    for change <- [
+          fn kept, _ -> Obj.put(kept, "in", 1) end,
+          fn _, inner -> Arr.push(inner, [2]) end
+        ] do
+      assert_raise RuntimeError, "a change to what a WeakMap keeps", fn ->
+        Rules.run(fn ->
+          inner = Cell.new([1])
+          kept = Cell.new(%{"in" => inner})
+          Coll.set(weak, %{}, kept)
+          assert Arr.at(inner, 0) == 1
+          change.(kept, inner)
+        end)
+      end
+    end
+
     assert Coll.has?(weak, key)
     refute Coll.has?(weak, %{"id" => String.duplicate("a", 3)})
   end
@@ -166,6 +182,7 @@ defmodule Loka.RulesTest do
   test "the ends of an array, and a member that is not there" do
     assert Arr.from_end([1, 2], 0) == 1
     assert Arr.replace([1, 2], 2, 3) == [1, 2, 3]
+    assert_raise FunctionClauseError, fn -> Arr.replace([1, 2], -1, 3) end
     assert Arr.find_index([1], fn _ -> false end) == -1
     assert Arr.slice([1, 2]) == [1, 2]
     assert Obj.keys([5, 6]) == ["0", "1"]

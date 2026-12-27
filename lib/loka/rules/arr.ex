@@ -46,7 +46,10 @@ defmodule Loka.Rules.Arr do
   @doc "`list` after `a[i] = value` or `a.length = value`."
   @spec replace([term()], non_neg_integer() | String.t(), term()) :: [term()]
   def replace(list, "length", n), do: Enum.take(list, n)
-  def replace(list, i, value) when i < length(list), do: List.replace_at(list, i, value)
+
+  def replace(list, i, value) when i >= 0 and i < length(list),
+    do: List.replace_at(list, i, value)
+
   def replace(list, i, value) when i == length(list), do: list ++ [value]
 
   # ---- methods that change the array ----

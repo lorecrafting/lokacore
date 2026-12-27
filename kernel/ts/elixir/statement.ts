@@ -4,7 +4,7 @@ import ts from 'typescript';
 import { bare } from './program.ts';
 import { expression } from './expression.ts';
 import { bind, declaration, parts } from './function.ts';
-import { condition } from './operator.ts';
+import { condition, equal } from './operator.ts';
 import { always } from './types.ts';
 import type { Writer } from './writer.ts';
 
@@ -129,7 +129,7 @@ function choose(w: Writer, s: ts.SwitchStatement, exits: Exits, rest: () => stri
       fallback = body(i);
       return;
     }
-    tests.push(`${value} == ${expression(w, c.expression)}`);
+    tests.push(equal(w, [s.expression, value], [c.expression, expression(w, c.expression)]));
     if (!c.statements.length) return;
     cases.push(`${tests.join(' or ')} ->\n${body(i)}`);
     tests = [];

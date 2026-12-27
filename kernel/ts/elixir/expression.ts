@@ -125,7 +125,7 @@ export function owned(w: Writer, e: ts.Expression): string {
   if (ts.isBinaryExpression(e) && e.operatorToken.kind === K.QuestionQuestionToken)
     return `Value.coalesce(${owned(w, e.left)}, fn -> ${owned(w, e.right)} end)`;
   const code = expression(w, e);
-  return fresh(w.program, e) && !code.startsWith('Cell.own(') ? `Cell.own(${code})` : code;
+  return fresh(w, e) && !code.startsWith('Cell.own(') ? `Cell.own(${code})` : code;
 }
 
 function object(w: Writer, e: ts.ObjectLiteralExpression): string {
@@ -226,13 +226,21 @@ function globalMember(w: Writer, e: Access, global: string): string {
   return w.problem(e, 'no Elixir for this global');
 }
 
+/** Whether `e` is what `s.match(regex)` answers: a list in Elixir, without the last groups that took no part. */
+const isMatch = (w: Writer, e: ts.Expression) =>
+  w.checker.getNonNullableType(w.checker.getTypeAtLocation(e)).symbol?.name === 'RegExpMatchArray';
+
 function read(w: Writer, e: Access, object: string): string {
   const shape = shapeOf(w.checker, e.expression);
   if (ts.isPropertyAccessExpression(e)) {
     const size = { array: 'Arr.size', string: 'Text.size', map: 'Coll.size', set: 'Coll.size' };
+    if (isMatch(w, e.expression)) return w.problem(e, 'no Elixir for this of a match');
     if (e.name.text === (shape === 'map' || shape === 'set' ? 'size' : 'length'))
       if (shape in size) return `${size[shape as keyof typeof size]}(${object})`;
-    if (shape === 'array' && e.name.text === 'buffer') return object; // of a Uint8Array
+    if (shape === 'array') {
+      if (e.name.text === 'buffer') return object; // of a Uint8Array
+      return w.problem(e, 'no Elixir for this of an array');
+    }
     if (shape === 'unknown' && e.name.text === 'length') return `Untyped.size(${object})`;
     return `Obj.get(${object}, ${text(e.name.text)})`;
   }

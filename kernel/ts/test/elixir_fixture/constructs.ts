@@ -77,7 +77,16 @@ export function switches() {
     }
     return said;
   };
-  return [0, 1, 2, 3, 4].map(word);
+  const [a, b]: Row[] = JSON.parse('[{"id":"q"},{"id":"q"}]');
+  const which = (row: Row) => {
+    switch (row) {
+      case a:
+        return 'a';
+      default:
+        return 'b';
+    }
+  };
+  return [...[0, 1, 2, 3, 4].map(word), which(a), which(b)];
 }
 
 /** An object's keys keep the order they were added, whole numbers first. */
@@ -287,11 +296,34 @@ export function made() {
   function nested() {
     return [7];
   }
+  const gather = (n: number): number[] => {
+    if (!n) return [];
+    const all = [1];
+    all.push(n);
+    return all;
+  };
+  const [some, none] = [gather(2), gather(0)];
+  some.push(9);
+  none.push(9);
   const rows: Row[] = [];
   rows.push(ROWS[1]);
   const [one, ...others] = [1, 2, 3];
   const { [`${'a'}`]: found } = { a: 7 } as { [k: string]: number };
-  return [passed, target, ordered, joined, words, picked, inner, rows.length, one, others, found];
+  return [
+    passed,
+    target,
+    ordered,
+    joined,
+    words,
+    picked,
+    inner,
+    some,
+    none,
+    rows.length,
+    one,
+    others,
+    found,
+  ];
 }
 
 /** Values TypeScript gives no single type. */
@@ -319,7 +351,17 @@ export function numbers() {
   const far = [Infinity, 3].sort((a, b) => a - b);
   return [
     ...[7 / 2, 6 / 2, -7 % 3, Math.floor(-7 / 2), Math.ceil(1.2), Math.max(1, 4, 2), Math.min()],
-    ...[Math.abs(-3), Math.sign(-9), 0xff & 0x0f, 5 ^ 1, 1 << 31, -1 >>> 28, 6 | 1],
+    ...[
+      Math.abs(-3),
+      Math.sign(-9),
+      0xff & 0x0f,
+      5 ^ 1,
+      1 << 31,
+      1 << 32,
+      -1 >>> 28,
+      -1 >>> 60,
+      6 | 1,
+    ],
     ...[
       Number.isSafeInteger(9007199254740992),
       Number.isInteger(1.5),

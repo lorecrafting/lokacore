@@ -13,6 +13,13 @@ import { Writer } from './writer.ts';
 const ALIASES =
   'alias Loka.Rules.{Arr, Cell, Coll, Loop, Native, Num, Obj, Text, Untyped, Value}, warn: false';
 
+const K = ts.SyntaxKind;
+/** The statements of a module that only name something. */
+const DECLARES: ReadonlySet<ts.SyntaxKind> = new Set([
+  ...[K.ImportDeclaration, K.ExportDeclaration, K.InterfaceDeclaration, K.TypeAliasDeclaration],
+  ...[K.VariableStatement, K.FunctionDeclaration, K.ClassDeclaration],
+]);
+
 /** The files `entries` reach through imports that carry values. */
 function reached(p: Program, entries: readonly string[]): ts.SourceFile[] {
   const byName = new Map(p.files.map((f) => [f.fileName, f]));
@@ -31,11 +38,26 @@ function reached(p: Program, entries: readonly string[]): ts.SourceFile[] {
   return p.files.filter((f) => seen.has(f));
 }
 
+/** Whether `c` is `class X extends Error` made from a code, as `Value.error/2` makes it. */
+function isCoded(c: ts.ClassDeclaration): boolean {
+  const [field, make, ...more] = c.members;
+  if (more.length || !field || !make || !ts.isConstructorDeclaration(make)) return false;
+  const [code] = make.parameters.map((p) => p.name.getText());
+  const does = make.body?.statements.map((s) => s.getText()).join(' ');
+  return make.parameters.length === 1 && does === `super(${code}); this.code = ${code};`;
+}
+
 function translate(p: Program, m: Mutation, f: ts.SourceFile): Writer & { source?: string } {
   const w: Writer & { source?: string } = new Writer(p, m, moduleName(p.rel(f)));
+  for (const s of f.statements)
+    if (!DECLARES.has(s.kind)) w.problem(s, 'no Elixir for what a module does as it loads');
   const lines = [`defmodule ${w.module} do`, `@moduledoc false`, ALIASES];
   for (const top of p.tops.values()) {
-    if (top.module !== w.module || top.kind === 'class') continue;
+    if (top.module !== w.module) continue;
+    if (top.kind === 'class') {
+      if (!isCoded(top.node)) w.problem(top.node, 'no Elixir for a class but an error of one code');
+      continue;
+    }
     const name = functionName(top.name);
     if (top.kind === 'function') {
       const { params, body } = parts(w, top.node);

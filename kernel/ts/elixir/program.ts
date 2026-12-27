@@ -20,7 +20,7 @@ export type FunctionNode = ts.FunctionDeclaration | ts.ArrowFunction | ts.Functi
 export type Top = { readonly module: string; readonly name: string } & (
   | { readonly kind: 'function'; readonly node: FunctionNode }
   | { readonly kind: 'const'; readonly node: ts.VariableDeclaration; readonly id: ts.Identifier }
-  | { readonly kind: 'class' }
+  | { readonly kind: 'class'; readonly node: ts.ClassDeclaration }
 );
 
 export type Program = {
@@ -67,7 +67,8 @@ function declare(s: ts.Statement, rel: string, c: ts.TypeChecker, out: Map<ts.Sy
       kind: 'function',
       node: s,
     });
-  if (ts.isClassDeclaration(s)) out.set(at(s.name!), { module, name: s.name!.text, kind: 'class' });
+  if (ts.isClassDeclaration(s))
+    out.set(at(s.name!), { module, name: s.name!.text, kind: 'class', node: s });
   if (!ts.isVariableStatement(s)) return;
   for (const node of s.declarationList.declarations) {
     if (!node.initializer) continue; // `declare const` names a type
