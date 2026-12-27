@@ -22,7 +22,7 @@ import { over, personKind, spawns, under } from './person.tsx'; // a cycle: read
 import { offeredBy } from './questways.ts';
 import { oneName } from './refs.ts';
 import { lineRow } from './settingsrows.tsx';
-import { act, sheets, rare } from './sheet.tsx';
+import { sheets, rare } from './sheet.tsx';
 import { overlaid } from './held.ts';
 import { holderForm } from './holder.tsx';
 import { talkingTo } from './conversation.tsx';
