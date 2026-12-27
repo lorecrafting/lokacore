@@ -2,6 +2,7 @@
 // with its text keys resolved, and the scripted actions and dialogues this room could offer. Those
 // come from the cartridge, not the view: a failing policy is exactly what hides one from the view.
 import type { GameView } from '../../packages/game-view/session.ts';
+import { bandPhrase } from '../book/model.ts';
 
 type Ref = { cartridge_id: string; cartridge_version: string; kind: string; key: string };
 export type Canon = {
@@ -35,7 +36,7 @@ export function shown(
       key: r.resource.key,
       current: r.current,
       maximum: r.maximum,
-      band: r.band,
+      band: bandPhrase(r, text),
       tone: r.tone,
     })),
     statuses: (view.conditions ?? []).map((c) => ({ label: say(c.label), ends_at: c.ends_at })),

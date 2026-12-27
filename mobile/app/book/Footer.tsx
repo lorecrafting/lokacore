@@ -107,7 +107,7 @@ export function Footer(p: Props) {
   return (
     <View>
       {tip && <Tip dismiss={learn} />}
-      {aroundMap(map) ?? flanked(map, c)}
+      {aroundMap(map, plain(p, learn)) ?? flanked(map, c)}
     </View>
   );
 }
@@ -136,6 +136,10 @@ const walker =
       at.refused(line);
     }
   };
+
+// Build's walk by a way the page shows. Build names the way where the map's note would stand: the page's line says it.
+const plain = (p: Props, learn: () => void) => (d: string) =>
+  p.exits.some((x) => x.direction === d) ? () => walker(learn, () => {})(d, p) : undefined;
 
 // Arrow and Page keys walk, unless a modifier is held or focus is in a text field or dialog.
 function arrowKeys(now: { current: Props }, walk: (d: string | null, at: Props) => void) {

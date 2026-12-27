@@ -1,5 +1,6 @@
 // npm run test:build, third file (the others are at their size limit): the rows of Everything else
-// (docs/system/book-ui.md "Author mode"; review of #983), by keyboard and shut over what is not saved.
+// (docs/system/book-ui.md "Author mode"; review of #983), by keyboard and shut over what is not saved;
+// and the last look's walk of what is unwritten (loka-mgcff.24).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -145,3 +146,58 @@ test(
     await p.close();
   },
 );
+
+type Lines = [rel: string, ...paths: (string | number)[][]][];
+/** Makes each of `lines` unwritten in the throwaway cartridge; the way back. */
+function unwrite(lines: Lines) {
+  const was = lines.map(([rel]) => readFileSync(join(cart, rel), 'utf8'));
+  for (const [rel, ...paths] of lines) {
+    const all = file(rel);
+    for (const path of paths) {
+      const holder = path.slice(0, -1).reduce((o, k) => o[k], all);
+      holder[path.at(-1)!] = rel === 'text.json' ? '~' : { prose: '~' };
+    }
+    writeFileSync(join(cart, rel), JSON.stringify(all));
+  }
+  return () => lines.forEach(([rel], i) => writeFileSync(join(cart, rel), was[i]!));
+}
+
+// Breaks (the last look, 14): a line framed as the one to write while the next letters go elsewhere, on any kind of page
+// the walk opens: a sheet over the same page, a second line of one sheet, a pattern's words; or a new rule's.
+test('each line Checks walks to, and a new rule, has the cursor', LONG, async () => {
+  const LINES: Lines = [
+    ['areas/economy_law/npcs/chandler.json', ['shop', 'bought'], ['shop', 'sold']],
+    ['areas/magic/liquids/oil.json', ['name'], ['unit_label']],
+    ['reactions/wheel_1_x_shows_0.json', ['with', 'line']],
+    ['text.json', ['item.loaf.description']],
+  ];
+  const back = unwrite(LINES);
+  const p = await book(1440);
+  const on = (box: string) =>
+    p.waitForFunction(
+      (b) => (document.activeElement as HTMLElement)?.dataset.box?.endsWith(b),
+      box,
+    );
+  try {
+    await p
+      .getByRole('button', { name: /^Checks( \d+)?$/ })
+      .first()
+      .click();
+    await p.getByRole('button', { name: /^Write all / }).click();
+    for (const [rel, ...paths] of LINES)
+      for (const path of paths) {
+        await on(`${rel}:${JSON.stringify(path)}`);
+        await p
+          .getByRole('button', { name: /^(Next|Done)$/ })
+          .last()
+          .click();
+      }
+    await p.getByRole('button', { name: 'Add', exact: true }).click();
+    await p.getByRole('button', { name: 'Rule', exact: true }).click();
+    await p.waitForEvent('load', LONG);
+    await on('["steps",0,"text"]');
+  } finally {
+    back();
+    await p.close();
+  }
+});

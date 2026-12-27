@@ -9,7 +9,7 @@ import { create, NAMED, nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
 import { buildType, size, space } from '../../book/tokens.ts';
 import { ink, standing } from './build.ts';
 import { RULED } from './fieldstyle.ts';
-import { opened, toggle } from './formwrite.ts';
+import { nameFirst, opened, toggle } from './formwrite.ts';
 import { waitGoes } from './given.ts';
 import { areaName, heading } from './homes.tsx';
 import { known } from './known.ts';
@@ -17,7 +17,7 @@ import { note } from './note.tsx';
 import { commandListed, laidOut, pick } from './palette.tsx';
 import * as quiet from './quiet.tsx';
 import { recentRows, saidInRow } from './recent.tsx';
-import { inRow, io, refusal, row, run, tell } from './roomedit.tsx';
+import { inRow, io, noted, refusal, row, run, tell } from './roomedit.tsx';
 import { searchRows, seek, sought } from './search.tsx';
 import { act, CONTROL, sheets } from './sheet.tsx';
 import { newWorld } from './worlds.tsx';
@@ -66,23 +66,22 @@ const making = (kind: string) =>
     const held = temps.filter((t) => t.dir === kind).map((t) => t.key);
     let files: string[] = []; // the files /new wrote (create keeps only the key)
     const post: typeof io.post = async (route, sent) => {
-      const told = await io.post(route, sent);
+      const told = await noted.post(route, sent);
       files = (told.told as { files?: string[] })?.files ?? [];
       return told;
     };
     const here = known.here(); // a cutscene plays on entering it, when this world defines it
     const room = kind === 'cutscene' && known.rooms.some((r) => r.key === here) ? here : undefined;
-    const key = await create({ ...io, post }, kind, known.nodes, held, names.get(kind), room);
+    const key = await create({ ...noted, post }, kind, known.nodes, held, names.get(kind), room);
     names.delete(kind);
     if (key) opened.delete(ADD); // made: the page is its contents again
     // its own file (a cutscene's scenes/<key>.json, not its quest), else the one it changed (facts.json)
     const own =
       files.find((f) => f.endsWith(`/${key}.json`)) ?? files.find((f) => f !== 'cartridge.json');
-    if (key && own && kind === 'quests') known.made[key] = own;
+    if (key && own) nameFirst(own);
     if (key && ['npcs', 'items', 'quests'].includes(kind))
       known.open((known.born = `${nodeOf(kind)}:${key}`));
-    else if (key && kind === 'facts') known.open(`facts:${key}`);
-    else if (key && own) known.open(`def:${own}`);
+    else if (key && own) known.open(kind === 'facts' ? `facts:${key}` : `def:${own}`);
   });
 
 /** New for `kind`; one whose key is the author's takes it in a field first. */

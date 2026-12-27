@@ -5,10 +5,11 @@ import { beforeEach, test } from 'node:test';
 import { nodes } from '../book/__tests__/combat-book.test.ts'; // also registers the .tsx loader
 
 const stored = new Map<string, string>();
-type Box = { box: string };
+type Box = { box: string; under?: true };
 let boxes: Box[] = [];
 let cursor: Box | undefined;
-const el = (b: Box) => ({ dataset: b, focus: () => (cursor = b) });
+const el = (b: Box) => ({ dataset: b, focus: () => (cursor = b), closest: () => b.under });
+const drawn = () => new Promise((r) => setTimeout(r, 5)); // the sheet a line opens on
 Object.assign(globalThis, {
   sessionStorage: {
     getItem: (k: string) => stored.get(k) ?? null,
@@ -57,10 +58,10 @@ beforeEach(() => {
 });
 /** What the bar says; `press` presses its first act, Next or Done, and waits for it. */
 const bar = (w: Walk, todos?: Parameters<Walk['onward']>[0]) => {
-  const drawn = w.walking(opens.at(-1)!.split(' ')[0]!) ? nodes(w.Onward({ todos })) : [];
-  const said = drawn.map((n) => n?.props?.children).filter((c) => typeof c === 'string');
+  const parts = w.walking(opens.at(-1)!.split(' ')[0]!) ? nodes(w.Onward({ todos })) : [];
+  const said = parts.map((n) => n?.props?.children).filter((c) => typeof c === 'string');
   const press = async (label: string) => {
-    const at = drawn.find((n) => n?.props?.onPress && nodes(n).some((c) => c?.props?.children === label)); // prettier-ignore
+    const at = parts.find((n) => n?.props?.onPress && nodes(n).some((c) => c?.props?.children === label)); // prettier-ignore
     at!.props.onPress();
     await new Promise((r) => setTimeout(r, 20));
   };
@@ -68,7 +69,8 @@ const bar = (w: Walk, todos?: Parameters<Walk['onward']>[0]) => {
 };
 
 // Breaks: the walk starting anywhere but the line pressed, a line opened without its cursor, one already written opened
-// again, or the last leaving the bar behind.
+// again, or the last leaving the bar behind; the cursor put in the same box on the page the sheet covers (its own card
+// open), or the line of a walk that stopped left framed.
 test('Next opens each line still missing, the cursor in its box, then goes back to Checks', async () => {
   const w = await loaded();
   boxes = [
@@ -76,8 +78,13 @@ test('Next opens each line still missing, the cursor in its box, then goes back 
     { box: 'npcs/hen.json:["shop",0,"sold"]' },
     { box: 'text.json:["room.hall.description"]' },
   ];
+  const page = { box: boxes[0]!.box }; // open already, and covered as the sheet comes
+  boxes.unshift(page);
   w.onward([HEN, TEXT], 'npcs/hen.json', 'name');
-  assert.equal(cursor, boxes[0]);
+  Object.assign(page, { under: true });
+  await drawn();
+  assert.equal(cursor, boxes[1]);
+  boxes.shift();
   assert.deepEqual(bar(w).said, ['1 of 3', 'Next', 'Stop']);
   await bar(w, [TEXT]).press('Next'); // the hen's other line was written meanwhile
   assert.deepEqual(opens, ['def:npcs/hen.json', 'def:text.json instead'], 'Back is Checks still');
@@ -93,7 +100,7 @@ test('Next opens each line still missing, the cursor in its box, then goes back 
   w.onward([HEN, TEXT], 'text.json', 'room.hall.description');
   assert.deepEqual(bar(w).said, ['3 of 3', 'Done', 'Stop'], 'a row starts at its own line');
   await bar(w).press('Stop');
-  assert.equal(w.walking('def:text.json'), false);
+  assert.deepEqual([w.walking('def:text.json'), aim.key], [false, '']);
   w.onward([HEN, TEXT], 'npcs/hen.json', 'shop.0.sold');
   assert.equal(bar(w).said[0], '2 of 3');
   w.onward([HEN]);
@@ -106,6 +113,7 @@ test('Next opens each line still missing, the cursor in its box, then goes back 
 test('the walk outlives a reload, before the lines are heard again', async () => {
   const w = await loaded();
   w.onward([HEN, TEXT]);
+  await drawn();
   assert.equal(cursor, undefined, 'its box is not drawn yet');
   const after = await loaded();
   boxes = [{ box: 'npcs/hen.json:["name"]' }];
@@ -135,6 +143,7 @@ test("a cutscene's line is in the page that holds it, whatever is written above"
   };
   await draw();
   w.onward([DUSK]);
+  await drawn();
   assert.deepEqual([opens, boxes.indexOf(cursor!)], [['def:scenes/dusk.json'], 0]);
   bytes = `One.\n\nTwo.${bytes.slice(1)}`;
   await draw();
@@ -155,8 +164,9 @@ test('a line opens where it is, and nowhere else', async () => {
   w.onward([{ file: 'npcs/hen.json', words: 0, placeholders: ['daily_schedule.8.0.goal'] }]);
   assert.equal(aim.key, 'npcs/hen.json:["daily_schedule","8",0,"goal"]');
   assert.ok(opened.has('npcs/hen.json:["daily_schedule","8","#"]'));
-  boxes = [{ box: 'npcs/hen.json:["name"]' }];
+  boxes = [{ box: 'npcs/duck.json:["name"]' }]; // no earlier walk looks for it
   w.onward([{ file: 'dialogues/nell.scene', words: 0, placeholders: ['line 3'] }]);
+  await drawn();
   assert.equal(cursor, undefined);
   const { line } = await import('./build/sentence.tsx');
   Object.assign(aim, { key: 'reactions/bell.json:["steps",12,"text"]', due: false });

@@ -145,6 +145,22 @@ test('an empty side takes a new room, the one beside it, or one by name', async 
   assert.ok(barn.props.disabled && words(barn).includes('its exit down leads to The Yard'));
 });
 
+// Breaks (the last look): Enter in the room-name field doing nothing though one thing is offered, or picking one of several.
+test('Enter by a name does the one thing offered', async () => {
+  const enter = async (typed?: string) => {
+    const box = () => drawn().find((n) => n.props?.onSubmitEditing)!.props;
+    if (typed) box().onChangeText(typed);
+    box().onSubmitEditing();
+    await new Promise((r) => setTimeout(r, 5));
+    return posts.splice(0);
+  };
+  await press('No exit west.');
+  assert.deepEqual(await enter('barn'), [], 'the Barn, or a new room called that');
+  assert.deepEqual(await enter('the barn'), ['/change rooms/hall.json', '/change rooms/barn.json']);
+  await press('No exit up.');
+  assert.deepEqual(await enter(), ['/new rooms']);
+});
+
 // Breaks: a typed name of no room lost, so the author makes a room and types it again (F39); it written to another
 // file or under a key a room, or a pattern of one, has (or passing one only another kind's has); one offered for a name a room has; or one with no name not opened at its name.
 test('a name no room has makes a room called that', async () => {
@@ -190,19 +206,48 @@ test('a name no room has makes a room called that', async () => {
   assert.deepEqual(opens, ['room:the_quay_4']);
 });
 
+// Breaks: no way to walk from a way's card, so a playtest has only the jump past its door; Walk there offered on a room's
+// own page, where the player is not, or live on a way hidden from them, where it does nothing; or a door's jump not saying what it passes.
+test('a way walks as the player does, first, where the footer hands its walk', async () => {
+  const card = () =>
+    nodes(ways('the map', 'hall', (dir) => (shown ? () => void gone.push(dir) : undefined)));
+  let shown = true;
+  const gone: string[] = [];
+  const acts = (all: any[]) =>
+    all.filter((n) => /^(Walk|Go) there$/.test(n.props?.accessibilityLabel ?? words(n)));
+  await press('North leads to The Loft, a door.');
+  const [walk] = acts(card()).filter((n) => n.props.onPress);
+  assert.equal(words(walk), 'Walk there');
+  walk.props.onPress();
+  assert.deepEqual(gone, ['north']);
+  shown = false;
+  assert.ok(!acts(card()).some((n) => words(n) === 'Walk there' && n.props.onPress));
+  assert.ok(card().some((n) => words(n) === 'the player does not see this way'));
+  const says = (all: any[]) =>
+    all.some((n) => words(n) === 'Go there passes the door, locked or not.');
+  assert.ok(says(card()));
+  assert.ok(!named('Walk there') && named('Go there'), 'without a walk');
+  await press('East leads to The Yard, one way.');
+  assert.ok(named('Go there') && !says(card()));
+});
+
 // Breaks: the cross drawn with Build off, or in play, where no builder is installed; or the names
 // round the map drawn over it as it zooms.
 test('the footer is the small map alone unless Build is on', async () => {
   const { aroundMap } = await import('../book/Text.tsx');
   const build = await import('./build/Build.tsx');
-  assert.equal(aroundMap('the map'), undefined, 'in play');
+  assert.equal(
+    aroundMap('the map', () => {}),
+    undefined,
+    'in play',
+  );
   build.place({ place: () => ({ steps: [] }), here: () => 'hall' } as never);
   const rooms = known.rooms;
   const at = (on: boolean) => {
     kept.set(BUILD, JSON.stringify({ on }));
     build.install({ seen: new Map(), said: new Map(), redraw() {}, api, world: 's' } as never);
     known.rooms = rooms;
-    return aroundMap('the map');
+    return aroundMap('the map', () => {});
   };
   assert.equal(at(false), undefined);
   assert.ok(nodes(at(true)).length);

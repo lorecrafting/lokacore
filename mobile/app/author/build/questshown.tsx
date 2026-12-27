@@ -20,7 +20,8 @@ const WORDS = {
   where: 'These words are in this rule: ',
 };
 type Rule = { steps?: Obj[] };
-const SHOW = { op: 'narrate', text: { prose: '~' } };
+/** The step that shows words still to write. */
+export const SHOW = { op: 'narrate', text: { prose: '~' } };
 /** `ways`, each once: a rule of every room of an area is one (questways.ts `written`). */
 const onceOf = (ways: Way[]) => [
   ...new Map(ways.map((w) => [`${written(w.ref).once} ${w.answer ?? ''}`, w])).values(),

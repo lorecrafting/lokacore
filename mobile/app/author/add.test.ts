@@ -31,7 +31,7 @@ let mores = 0;
 let hen: object = {};
 const GOLD = { gold: { gain: 0, start: 3 } }; // a pool a shop can be paid in
 let pools: object | undefined = GOLD; // resources.json's
-let stack: string[] | undefined;
+let stack: string[] = [];
 async function api(path: string, sent?: { kind?: string; name?: string }): Promise<[number, any]> {
   if (sent) {
     posts.push([path, sent]);
@@ -70,12 +70,13 @@ const reread = () =>
   );
 reread();
 await settle();
-addWith({ stack: () => stack, more: () => void mores++ });
+known.sheets = () => stack;
+addWith(() => void mores++);
 
 const button = (sheet: unknown, label: string) =>
   nodes(sheet).find((n) => n.props?.accessibilityRole === 'button' && words(n).startsWith(label)); // a row's words run on into its about line
 /** Presses `label` in the Add list, the Book in room `here` and `top` on the sheet stack. */
-async function press(label: string, here?: string, top?: string[]) {
+async function press(label: string, here?: string, top: string[] = []) {
   ((known.here = () => here), (stack = top), (posts.length = 0), (opens.length = 0));
   button(sheets.add.body(), label)!.props.onPress();
   for (let i = 0; i < 3; i++) await settle();
@@ -90,7 +91,7 @@ test("Add's room rows make a person or item in the Book's room, and grey out wit
   assert.deepEqual(opens, ['npc:npc_1']);
   await press('Item here', 'hall');
   assert.equal(posts[0][1].kind, 'items');
-  ((known.here = () => undefined), (stack = undefined));
+  ((known.here = () => undefined), (stack = []));
   for (const label of ['Person here', 'Item here', '＋'])
     assert.equal(
       button(sheets.add.body(), label)?.props.disabled,
@@ -113,7 +114,7 @@ test('Conversation and Shop are for the newest person sheet; without one both gr
   await press('Conversation', 'hall', ['npc:cat', 'npc:hen']);
   assert.deepEqual(posts[1][1].ops[0], { path: ['npc'], value: 'hen' });
   assert.deepEqual(opens, ['talking:hen']);
-  for (stack of [undefined, ['room:hall', 'def:x']])
+  for (stack of [[], ['room:hall', 'def:x']])
     for (const label of ['Conversation', 'Shop'])
       assert.equal(
         button(sheets.add.body(), label)?.props.disabled,

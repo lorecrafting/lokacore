@@ -12,20 +12,11 @@ import { NAMED } from '../../../packages/game-view/line_words.ts';
 import type { api } from './page.ts';
 import { asSaved, noFieldNote, paragraphed, saving, unwritten, PEN } from '../prose_rules.ts';
 import { ink } from './build.ts';
-import {
-  BESIDE,
-  BLANK,
-  CAPTION,
-  CHOICE,
-  face,
-  FIELD,
-  MARKED,
-  NOTE,
-  WORDS,
-  GROWS,
-} from './fieldstyle.ts';
+import { BESIDE, BLANK, CAPTION, CHOICE, face, FIELD, MARKED, NOTE, WORDS, GROWS } from './fieldstyle.ts'; // prettier-ignore
+import { CARET } from './hold.ts';
 import { edits, flat, keyOf, owned, keysOf, LABEL, nameKey, partOf } from './linekey.ts';
 import { dropLine, keepLine, keptLine, left, leftFields } from './linedraft.ts';
+import { typeAhead, typeOut } from './ahead.ts';
 import { afterPress, settled } from './press.ts';
 import { lineOf, PAGE, pressed, rows, withLine } from './pagelines.tsx';
 import { DOWN } from './known.ts';
@@ -49,8 +40,6 @@ export type Hooks = {
   seen: Map<string, string>; // words -> key, as panel.tsx binds them
   said: Map<string, string>; // key -> its source words
   redraw: () => void; // the Book's
-  focus: () => void; // auto-hold (Build.tsx `hold`)
-  commit: () => void;
   api: typeof api; // page.ts's, handed in by panel.tsx behind its require gate
   wrote: (w: Wrote) => void; // a saved write, for the strip's Undo chip
   unsee?: () => boolean; // ends Preview as (seeas.tsx); true when it was on
@@ -214,18 +203,18 @@ export const read = (h: Hooks, key: string, words: string): Promise<[number, any
       s ? [200, s] : h.api(`/line?key=${enc(key)}&words=${enc(words)}`),
     )
     .catch(down);
-async function edit(h: Hooks, key: string, i = 0) {
+async function edit(h: Hooks, key: string, i = 0, there = () => true) {
   if (h.unsee?.()) return; // the words Preview as shows are not the key's: a tap first shows them again
   const said = field?.note;
   await settled(); // the box this press left saves first
   if (busy || (field?.note && field.note !== said)) return; // its words were refused, and it now says why
   busy = true;
   const words = h.said.get(key) ?? '';
-  const lone = lineOf(key, words, i) === words; // else a page's line i: its own box (`walk`)
-  const its = lone ? key : `${key}\n${i}`;
+  const its = lineOf(key, words, i) === words ? key : `${key}\n${i}`; // a page's line i: its own box (`walk`)
   const tall = [...boxes].find(([, b]) => b.key === its)?.[0].getBoundingClientRect?.().height;
   const [status, at] = await read(h, key, lineOf(key, words, i));
   busy = false;
+  if (!there()) return; // cancelled, or the author gone on, while it was read
   const kept = status === 200 ? keptLine(its, at.words) : undefined;
   const f: Field = (field =
     status === 200
@@ -318,11 +307,7 @@ export function changed(files: { file: string }[] = []) {
 /** Build turned on or off: no field stays open, and the Book redraws its lines. What is typed is saved first,
  * where the press that left it is what shuts it; refused, it is kept, and Checks lists it. */
 export const shut = () => hooks && (void settled(), close(hooks));
-function close(h: Hooks) {
-  field = undefined;
-  h.commit();
-  draw(h);
-}
+const close = (h: Hooks) => ((field = undefined), draw(h));
 const done = (h: Hooks, f: Field) => (dropLine(f.id!), close(h)); // nothing to keep: saved, or cancelled
 function say(h: Hooks, f: Field, note: string, choices?: Field['choices']) {
   Object.assign(f, { note, choices });
@@ -389,30 +374,32 @@ function conflict(h: Hooks, f: Field, [got, now]: [number, At | undefined]) {
 }
 
 /** The open field in the line's own Text: the source words, then its caption or notice. */
+// size: allow 41, one box and all it is given
 function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
   const breaks = paragraphed(f.key, at.file, at.words); // Enter makes one, and leaving saves
   return [
     <TextInput
       key="field"
+      id={f.id} // back.ts finds it by it
       autoFocus
+      {...CARET}
       multiline // the line wraps as the Book drew it
       {...(!breaks && { blurOnSubmit: true, onSubmitEditing: () => void save(h, f) })}
       defaultValue={f.draft}
       editable={!busy}
       placeholder={`Unwritten: ${name}`}
       accessibilityLabel={name}
-      onFocus={h.focus}
+      onFocus={() => typeOut(f.id!)}
       onChangeText={(d) => (
         keepLine(f.id!, at.words, asSaved(f.key, at.file, d, at.words)),
         void (f.draft = d),
         f.note === EMPTY && Object.assign(f, { note: undefined, choices: undefined }) // typed on: it saves as ever
       )}
-      onBlur={() => (h.commit(), afterPress(() => save(h, f)))} // the Hold lasts while it has focus
+      onBlur={() => afterPress(() => save(h, f))}
       onKeyPress={(e) => {
         const k = e.nativeEvent as { key: string; shiftKey?: boolean };
         if (k.key === 'Escape') done(h, f);
-        if (k.key === 'Tab' && !k.shiftKey && /^room\.[^.]+\.(title|name)$/.test(f.key))
-          void onto(h, f, e);
+        if (k.key === 'Tab' && !k.shiftKey) void onto(h, f, e);
         if (k.key === 'Enter' && k.shiftKey && !breaks) e.preventDefault(); // one line
       }}
       style={[p.style, FIELD, breaks ? { ...GROWS, minHeight: f.tall } : { height: f.tall }]}
@@ -429,14 +416,18 @@ function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
     )),
   ];
 }
-/** Tab from a room's name goes on to the words under it, as in any form, once it is saved; one refused or left empty keeps the field. */
+/** Tab from a thing's name goes on to its words under it, as in any form, once it is saved; one refused or left empty keeps the field. */
 async function onto(h: Hooks, f: Field, e: { preventDefault: () => void; target: unknown }) {
-  const key = boxes.get(walkable(false).find((n) => (e.target as Node).compareDocumentPosition(n) & 4)!)?.key; // prettier-ignore
-  if (!key?.endsWith('.description')) return;
+  const id = boxes.get(walkable(false).find((n) => (e.target as Node).compareDocumentPosition(n) & 4)!)?.key; // prettier-ignore
+  if (!/\.(title|name|short)(_\w+)?$/.test(f.key) || !id?.startsWith(f.key.replace(/\w+$/, ''))) return; // prettier-ignore
   e.preventDefault();
-  const shut = await save(h, f);
-  const on = document.activeElement; // the author may have gone on while it saved: what they type is not these words
-  if (shut && !field && [null, document.body, e.target].includes(on)) void edit(h, key);
+  const [key, i = 0] = id.split('\n'); // a page's line (`walk`)
+  const at = { id, file: f.at!.file, words: lineOf(key, h.said.get(key) ?? '', +i) };
+  await typeAhead(e.target as HTMLElement, at, async (there) => {
+    if ((await save(h, f)) && !field && there()) await edit(h, key, +i, there);
+    return field?.at && field.id;
+  });
+  draw(h); // lists what is kept, if it did not open
 }
 const KEEP = { onMouseDown: keep } as object; // keeps the focus: a blur would save before Cancel
 /** The presses under the field: a notice's choices, or a phone's Save and Cancel. */

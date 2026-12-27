@@ -253,9 +253,9 @@ export function count(
   return n ? `Checks ${n}` : 'Checks';
 }
 
-/** Ruling 7: a builder field holds compiles from focus to commit, through the server's Hold
- * (POST /__author/hold). It releases only a Hold it took: another page's stays. A
- * commit releases on `later`, so tabbing to the next field (blur, then focus) keeps the Hold. */
+/** Ruling 7: a box holds compiles from its first typed letter until it is left (hold.ts calls `focus` and `commit`), through
+ * the server's Hold (POST /__author/hold). It releases only a Hold it took: another page's stays. A
+ * commit releases on `later`, so one typed in by then keeps the Hold. */
 // size: allow 53, one closure over the Hold's state: who took it and who still needs it
 export function autoHold(
   post: (on: boolean) => unknown,

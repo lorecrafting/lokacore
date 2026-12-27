@@ -1,8 +1,9 @@
-// size: allow 371, the chrome: the strip, the sheet host and the seam are one closure over the builder state
+// size: allow 373, the chrome: the strip, the sheet host and the seam are one closure over the builder state
 // Build mode's chrome (docs/system/book-ui.md#author-mode; slice 1.2): the Build toggle and strip,
 // the sheet host, auto-hold. Only the author preview requires it (author/seam.test.ts: `BUILD`).
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
+import type { Walk } from '../../book/Text.tsx';
 import type { Message } from '../live.ts';
 import type { Step } from '../place.ts';
 import { install as seam } from './seam.ts';
@@ -90,6 +91,7 @@ import {
   type Done,
 } from './undos.ts';
 import { plays, world } from './formwrite.ts';
+import { back as backIn } from './back.ts';
 import { hold } from './hold.ts';
 import { opens, refocus, tabbed, toTab } from './focus.ts';
 export { tagged } from '../prose_rules.ts';
@@ -179,7 +181,7 @@ function back(id?: string) {
   if (bare()) refocus(foot); // else the title of the sheet left on top takes it
 }
 const around = {
-  ways: (map: ReactNode) => (builder.on ? ways(map, placed?.here()) : undefined),
+  ways: (map: ReactNode, walk: Walk) => (builder.on ? ways(map, placed?.here(), walk) : undefined),
   beside: (ids: string[]) => (builder.on ? beside(ids) : undefined),
   under: (ids?: string[]) => (builder.on ? under(ids) : undefined),
   thing: (id: string) => (builder.on ? onItsPage(id) : undefined),
@@ -196,8 +198,6 @@ export function install(
     ...book,
     api: (path, sent) => book.api(path, sent, world.page), // a line's words go to its own world only
     on: () => builder.on,
-    focus: hold.focus,
-    commit: hold.commit,
     wrote,
     unsee,
     pencil: (_, key) => titled(placed, open, key),
@@ -215,6 +215,7 @@ export function install(
   globalThis.document?.addEventListener?.('keydown', (e) => {
     if (/^(Arrow|Page)/.test(e.key) && covered()) e.stopPropagation();
   });
+  backIn();
   land(); // a line whose box was not drawn yet when the page reloaded
 }
 export function hear(message: Message & Said) {
@@ -281,7 +282,8 @@ sheets.checks = {
   body: () =>
     checked(heard, api!, () => set(wideNow ? uncovered(builder) : cleared(builder)), redrawStrip),
 };
-addWith({ stack: () => builder.sheets, more: adding });
+known.sheets = () => builder.sheets ?? [];
+addWith(adding);
 Object.assign(TABS, { contents: CONTENTS.contents, map: MAP.map, checks: count({}) });
 /** The places' tabs: the one open is chosen. Its own press shuts it where it is in sight, else comes back to it from the
  * sheets over it. */

@@ -5,24 +5,33 @@ import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import {
   changedFacts,
-  changedQuests,
   looked,
-  lookedLine,
   pairViews,
   type Paired,
   type Report as Stepped,
 } from '../../../../kernel/ts/play/step.ts';
+import {
+  lines,
+  told as sayTold,
+  type Line as Cond,
+  type Obj,
+} from '../../../../kernel/ts/play/say.ts';
 import { buildType, space } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
 import { clockWords, type shown } from '../shown.ts';
 import { ink } from './build.ts';
 import { known } from './known.ts';
+import { oftenSaid } from './rulepage.tsx'; // a cycle: read at render time only
 import { inRow, row } from './roomedit.tsx';
-import { act } from './sheet.tsx';
+import { names } from './sentencepick.tsx';
 import { sheetOf } from './story.tsx';
 import { fieldOf } from './cheats.tsx';
-import { listed as folded, type Row } from './homes.tsx';
+import { fileOf, listed as folded, ruleRows, type Row } from './homes.tsx';
+import { pool } from './itemsaid.ts';
 import { oneName } from './refs.ts';
+import { valueAt } from './madepage.tsx'; // a cycle: read at render time only
+import { meant } from './things.ts';
+import { spaced, stateWords } from './questwalk.tsx';
 
 // Placeholders: the owner writes the words.
 export const WORDS = {
@@ -50,6 +59,11 @@ export const WORDS = {
   factsChanged: (n: number) => `Facts changed (${n})`,
   questsChanged: (n: number) => `Quests changed (${n})`,
   rulesLooked: (n: number) => `Rules checked (${n})`,
+  ran: (n: number) => (n > 1 ? `Ran ${n} times.` : 'Ran.'),
+  notRun: (why: string) => `Not run: ${why}`,
+  onlyIf: (what: string) => `only if ${what}.`,
+  waits: 'Not run.',
+  unmet: 'its condition does not hold.',
   none: 'none',
   noneMatched: 'none matched',
   asking: 'Loading…',
@@ -93,9 +107,10 @@ export const draw = (rows: (Line | ReactNode)[]) =>
       r
     ),
   );
+const inWords = (t: string) => (unwritten(t) ? WORDS.unwritten : t);
 const listed = (title: string, items: string[]) => [
   head(title),
-  ...items.map((t) => ({ text: unwritten(t) ? WORDS.unwritten : t })),
+  ...items.map((t) => ({ text: inWords(t) })),
   ...(items.length ? [] : [dim(WORDS.none)]),
 ];
 export const cols = (rows: string[][]) =>
@@ -110,13 +125,12 @@ const ask = (sent: object) =>
 /** The game as the view shows it now, then facts and quests as the kernel holds them. */
 function stateRows({ shown, facts }: State) {
   return [
-    head(WORDS.room),
-    { text: shown.room },
+    ...listed(WORDS.room, [shown.room]),
     ...listed(WORDS.people, shown.people),
     ...listed(WORDS.held, shown.held),
     ...listed(
       WORDS.pools,
-      shown.pools.map((p) => `${p.key} ${p.current}/${p.maximum} ${p.band}`),
+      shown.pools.map((p) => `${pool(spaced(p.key))} ${p.current}/${p.maximum} ${inWords(p.band)}`),
     ),
     ...listed(
       WORDS.statuses,
@@ -124,7 +138,9 @@ function stateRows({ shown, facts }: State) {
     ),
     head(WORDS.clock),
     { text: clockWords(shown.clock) },
-    ...(shown.choice ? listed(WORDS.choice(shown.choice.prompt), shown.choice.options) : []),
+    ...(shown.choice
+      ? listed(WORDS.choice(inWords(shown.choice.prompt)), shown.choice.options)
+      : []),
     <View key="find" style={row}>
       {fieldOf(typed)(WORDS.search, 'state')}
     </View>,
@@ -135,13 +151,24 @@ function stateRows({ shown, facts }: State) {
 const questRows = (quests: State['shown']['quests']) =>
   sought(
     WORDS.quests,
-    quests.map((q) => {
-      const ref = known.nodes.find((n) => n.kind === 'quest' && n.ref.endsWith(`/${q.quest}`))?.ref;
-      const name = ref ? oneName(ref, known.files, known.story, known.rooms) : q.quest;
-      const open = () => known.open(sheetOf(ref) ?? `flow:${ref}`);
-      return { key: `quest ${q.quest}`, words: `${name}: ${q.state.replaceAll('_', ' ')}`, open };
+    quests.map(({ quest, state }) => {
+      const at = known.nodes.find((n) => n.kind === 'quest' && n.ref.endsWith(`/${quest}`));
+      return questRow({ quest: at?.ref ?? quest, state });
     }),
   );
+/** A quest by name with its state, and the name of the ending it came to. */
+const questRow = ({ quest, state, outcome }: Stepped['quests'][number]): Row => ({
+  key: `quest ${quest}`,
+  words: `${oneName(quest, known.files, known.story, known.rooms)}: ${stateWords(state)}${outcome ? `, ${spaced(outcome)}` : ''}`,
+  open: () => known.open(sheetOf(quest) ?? `flow:${quest}`),
+});
+/** A fact by what it means, else its key as words; whose it is stays beside it. */
+const factName = ({ id, key }: { id: string; key: string }) => {
+  const own = id.slice(id.lastIndexOf('/') + 1);
+  return `${meant(id) ?? spaced(own)}${key.slice(own.length)}`;
+};
+const valueOf = (v: unknown) =>
+  v === undefined || v === null ? WORDS.unset : typeof v === 'boolean' ? YES[String(v)] : String(v);
 const factRows = (facts: State['facts']) =>
   sought(
     WORDS.facts,
@@ -149,7 +176,8 @@ const factRows = (facts: State['facts']) =>
       .toSorted((a, b) => Number(b.set ?? false) - Number(a.set ?? false)) // what play set comes first
       .map((f) => ({
         key: `fact ${f.row}`,
-        words: `${f.key.replaceAll('_', ' ')}: ${f.value === undefined ? WORDS.unset : `${typeof f.value === 'boolean' ? YES[String(f.value)] : f.value}${f.set ? '' : WORDS.byDefault}`}`,
+        words: `${factName(f)}: ${valueOf(f.value)}${f.set || f.value === undefined ? '' : WORDS.byDefault}`,
+        seek: f.key,
         open: () => known.open(`trace:${f.id}`), // what sets it and what reads it
         dim: !f.set,
       })),
@@ -157,9 +185,11 @@ const factRows = (facts: State['facts']) =>
 const YES: Record<string, string> = { true: 'yes', false: 'no' };
 const typed: Record<string, string> = {}; // the search's words
 /** `rows` that hold what the search says, folded when there are many; a row opens its home. */
-function sought(title: string, rows: Row[]) {
+function sought(title: string, rows: (Row & { seek?: string })[]) {
   const asked = typed.state?.trim().toLowerCase().replaceAll('_', ' ') ?? ''; // a fact's key reads with spaces, its value may not
-  const hits = rows.filter((r) => r.words.toLowerCase().replaceAll('_', ' ').includes(asked));
+  const hits = rows.filter((r) =>
+    `${r.words} ${r.seek ?? ''}`.toLowerCase().replaceAll('_', ' ').includes(asked),
+  );
   return [head(title), ...(hits.length ? folded(`state ${title}`, hits) : [dim(WORDS.none)])];
 }
 
@@ -171,7 +201,7 @@ const atOf = (s: State) => `${s.hash}:${s.steps.length}`;
 export function stepped(g: Reader | undefined) {
   const s = g?.state();
   if (!s) return;
-  views = pairViews(views, atOf(s), { facts: s.facts, quests: s.shown.quests });
+  views = pairViews(views, atOf(s), { facts: s.facts });
 }
 function askStep(g: Reader, at: string) {
   if (asked === at) return;
@@ -188,19 +218,36 @@ function askStep(g: Reader, at: string) {
     )
     .then((t) => t.at === asked && ((report = t), known.redraw())); // a late reply for an older step is dropped
 }
-/** A rule that looked: its name opens its sheet when the last /story named its file,
- * its verdict beside it, red when it did not fire. */
-function ruleRow(x: Stepped['reactions'][number]) {
-  const line = lookedLine(x);
-  const tone = line.ok === false ? ('danger' as const) : undefined;
-  const sheet = sheetOf(x.rule); // the explainer names a rule by its ref (why.ts)
-  if (!sheet) return { text: `${x.rule} ${line.text}`, tone };
-  return (
-    <View key={`rule ${x.rule}`} style={row}>
-      {act(x.rule, () => known.open(sheet), undefined, `rule ${x.rule}`)}
-      <Text style={{ ...inRow, color: ink(tone ?? 'fg') }}>{line.text}</Text>
-    </View>
-  );
+type Checked = Stepped['reactions'][number];
+/** Why rule `x` did not run, as its page says it: how often it may, else the first condition of its own that did not
+ * hold. One within a group settles nothing by itself, so the group reads as the whole. */
+function notRun({ rule, when }: Checked) {
+  const leafOf = (l: Cond) => valueAt(when, l.at) as Obj & { held: number }; // how many times it held (why.ts)
+  const all = lines(when, names);
+  const failed = all.find((l) => l.pieces && !l.depth && l.not === leafOf(l).held > 0);
+  // with no group left to blame, it waits (`after`), or each condition held at one time or another
+  if (!failed) return all.some((l) => l.group) ? WORDS.notRun(WORDS.unmet) : WORDS.waits;
+  const { fact, at_least } = leafOf(failed) as { fact?: { key: string }; at_least?: number };
+  // `once` and `cooldown` are played as a fact of the rule's own (lib/loka/content/reaction_once.ex)
+  const own = { done: { once: true }, at: { cooldown: at_least } } as Record<string, Obj>;
+  const key = `${rule.slice(rule.lastIndexOf('/') + 1)}_`;
+  const often = fact?.key.startsWith(key) && own[fact.key.slice(key.length)];
+  if (!often) return WORDS.notRun(WORDS.onlyIf(sayTold(failed.pieces!)));
+  const [said] = oftenSaid(often, (text) => text);
+  return WORDS.notRun(said!.join('').replace(/^It/, 'it'));
+}
+/** The rules that looked, named as every list names one, those that ran first; past each its verdict, red when it did not. */
+function ruleLines(rules: Checked[]): Row[] {
+  const ran = rules.toSorted((a, b) => Number(!a.fired) - Number(!b.fired));
+  return ruleRows(ran.map((x) => x.rule)).map((r, i) => {
+    const { fired } = ran[i]!;
+    const end = (
+      <Text style={{ ...inRow, color: ink(fired ? 'fg' : 'danger') }}>
+        {fired ? WORDS.ran(fired) : notRun(ran[i]!)}
+      </Text>
+    );
+    return { ...r, end, open: fileOf(r.key) ? r.open : undefined };
+  });
 }
 /** What the last step changed, and every rule whose trigger matched it. */
 function stepRows(g: Reader, state: State) {
@@ -210,23 +257,26 @@ function stepRows(g: Reader, state: State) {
   const at = atOf(state);
   askStep(g, at);
   const told = report?.at === at ? report : undefined;
-  const value = (v: unknown) => (v === null || v === undefined ? WORDS.unset : JSON.stringify(v));
-  const facts = changedFacts(views.before, views.after);
-  const quests = changedQuests(views.before, views.after);
+  const facts = changedFacts(views.before, views.after).map((f) => ({
+    ...f,
+    id: state.facts.find((own) => own.key === f.key)?.id ?? f.key,
+  }));
+  const quests = told?.told?.quests;
   const rules = looked(told?.told);
+  const waits = told?.error ? [] : [dim(WORDS.asking)]; // refused, its words are above
   return [
     head(WORDS.step(ordinal, told?.told)),
     ...(told?.error ? [danger(told.error)] : []),
     ...(told?.ms === undefined ? [] : [dim(WORDS.asked(told.ms, told.ms > SLOW_MS))]),
     head(WORDS.factsChanged(facts.length)),
-    ...facts.map((f) => ({ text: `${f.key} ${value(f.from)} → ${value(f.to)}` })),
+    ...facts.map((f) => ({ text: `${factName(f)}: ${valueOf(f.from)} → ${valueOf(f.to)}` })),
     ...(facts.length ? [] : [dim(WORDS.none)]),
-    head(WORDS.questsChanged(quests.length)),
-    ...quests.map((q) => ({ text: `${q.quest} ${q.from} → ${q.to}` })),
-    ...(quests.length ? [] : [dim(WORDS.none)]),
+    head(WORDS.questsChanged(quests?.length ?? 0)),
+    ...folded('step quests', (quests ?? []).map(questRow)),
+    ...(quests?.length ? [] : quests ? [dim(WORDS.none)] : waits),
     head(WORDS.rulesLooked(rules.length)),
-    ...rules.map(ruleRow),
-    ...(rules.length ? [] : [dim(told?.told ? WORDS.noneMatched : WORDS.asking)]),
+    ...folded('step rules', ruleLines(rules)),
+    ...(rules.length ? [] : told?.told ? [dim(WORDS.noneMatched)] : waits),
   ];
 }
 

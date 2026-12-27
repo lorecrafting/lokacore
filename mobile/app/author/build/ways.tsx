@@ -4,15 +4,19 @@
 // exits.tsx's and roomedit.tsx's.
 import type { ReactNode } from 'react';
 import { Pressable, Text, TextInput, View, type ViewStyle } from 'react-native';
+import type { Walk } from '../../book/Text.tsx';
 import { grows, STEP, type MapRoom } from '../../../../kernel/ts/play/map.ts';
 import { BACK, freeKey, keyOf, untaken } from '../../../../kernel/ts/play/mapedit.ts';
 import { buildType, size, space, type } from '../../book/tokens.ts';
 import { ink, inRow } from './build.ts';
 import { exitActs } from './exits.tsx';
 import { RULED } from './fieldstyle.ts';
+import { enterTray } from './focus.ts';
 import { CONTROL } from './pane.tsx';
 import { openIn, opened, turn } from './one.ts';
+import { FINDS } from './hold.ts';
 import { find, held, known, named } from './known.ts';
+import { note } from './note.tsx';
 import { ed, openNamed, refusal, row, run } from './roomedit.tsx';
 import { act, greyed, rare } from './sheet.tsx';
 import { goTo } from './story.tsx';
@@ -25,7 +29,10 @@ const WORDS = {
   noBack: 'One-way exit.',
   door: 'a door',
   oneWay: 'one way',
+  walk: 'Walk there',
+  unseen: 'the player does not see this way',
   go: 'Go there',
+  passes: 'Go there passes the door, locked or not.',
   grow: 'New room',
   find: 'or a room by name',
   called: (name: string) => `New room “${name}”`,
@@ -85,9 +92,10 @@ const line = (words: string) => (
     {words}
   </Text>
 );
-/** A way that stands: where it leads, and its acts. */
-function way(r: MapRoom, dir: string, to: string) {
+/** A way that stands: where it leads, and its acts. `walk`: the player's own move there (book/Footer.tsx). */
+function way(r: MapRoom, dir: string, to: string, walk?: Walk) {
   const { barrier } = exitOf(r, dir)!;
+  const go = walk?.(dir);
   const there = find(to);
   const file = Object.entries(known.files).find(([ref]) =>
     ref.endsWith(`:barrier/${barrier}`),
@@ -98,7 +106,13 @@ function way(r: MapRoom, dir: string, to: string) {
         .filter(Boolean)
         .join(' '),
     ),
+    barrier ? (
+      <View key="passes" style={{ paddingHorizontal: space.md }}>
+        {note(WORDS.passes)}
+      </View>
+    ) : null,
     <View key="acts" style={row}>
+      {walk ? (go ? act(WORDS.walk, go) : greyed(WORDS.walk, WORDS.unseen, 'walk')) : null}
       {act(WORDS.go, () => goTo(to))}
       {barrier && file ? act(cap(WORDS.door), () => known.open(`def:${file}`)) : null}
       {/* a door shuts out another and One-way (mapedit.ts): Remove is left, the last */}
@@ -143,12 +157,14 @@ const grow = (r: MapRoom, dir: string) => () =>
     else openNamed(await ed.grow(r, dir, freeKey('room', 'room', known.nodes, [])), known.open);
     typed = '';
   });
+const join = (r: MapRoom, dir: string, o: MapRoom) => () =>
+  void run(() => ed.link(r, dir, o), '', WORDS.join);
 /** A room found, to join there; greyed where the way back has no side free. */
 function joins(r: MapRoom, dir: string, o: MapRoom) {
   const taken = exitOf(o, BACK[dir]);
   return taken
     ? greyed(named(o), WORDS.taken(BACK[dir], nameOf(taken.to)), o.key)
-    : act(named(o), () => void run(() => ed.link(r, dir, o), '', WORDS.join), undefined, o.key);
+    : act(named(o), join(r, dir, o), undefined, o.key);
 }
 /** An empty side: a new room there, or one that stands already, by name; a name of none is a new room's. */
 function free(r: MapRoom, dir: string) {
@@ -156,6 +172,8 @@ function free(r: MapRoom, dir: string) {
   const name = typed.trim();
   const may = !r.at || grows(r, known.rooms).includes(dir);
   const is = known.rooms.some((o) => named(o).toLowerCase() === name.toLowerCase());
+  const offers = found.filter((o) => !exitOf(o, BACK[dir])).map((o) => join(r, dir, o));
+  if (may && !is) offers.push(grow(r, dir));
   return [
     line(WORDS.empty(dir)),
     <View key="new" style={row}>
@@ -166,7 +184,9 @@ function free(r: MapRoom, dir: string) {
         placeholder={WORDS.find}
         placeholderTextColor={ink('dim')}
         accessibilityLabel={WORDS.find}
+        {...FINDS}
         onChangeText={(v) => ((typed = v), known.redraw())}
+        onSubmitEditing={() => offers.length === 1 && offers[0]!()} // Enter does what the only press would
         style={{ ...inRow, flex: 1, ...RULED }} // mutate-skip: layout
       />
       {rare(WORDS.close, () => press(opened()))}
@@ -188,8 +208,9 @@ const OPEN = {
 const ROW = { flexDirection: 'row', alignItems: 'center', columnGap: space.md } as const;
 const MIDDLE = { ...ROW, zIndex: 1 } as const; // the zoomed map covers the names above and below it
 const HALF = { flex: 1, minWidth: 0 } as const; // the map stays in the middle whatever the names' lengths
-/** The cross of room `here`'s ways out, around the footer's `map` on its page, around nothing on the room's own. */
-export function ways(map: ReactNode, here?: string) {
+/** The cross of room `here`'s ways out, around the footer's `map` on its page, around nothing on the room's own.
+ * `walk`: on the Book's page. */
+export function ways(map: ReactNode, here?: string, walk?: Walk) {
   const r = find(here);
   if (!r) return undefined;
   const dir = openIn(r.key) in BACK ? openIn(r.key) : ''; // else a person's, an item's or Add's (here.tsx)
@@ -208,9 +229,9 @@ export function ways(map: ReactNode, here?: string) {
         <View style={{ ...HALF, alignItems: 'flex-start' }}>{side(r, 'down')}</View>
       </View>
       {dir ? (
-        <View key="open" style={OPEN}>
+        <View key={dir} ref={enterTray} style={OPEN}>
           {refusal()}
-          {to ? way(r, dir, to) : free(r, dir)}
+          {to ? way(r, dir, to, walk) : free(r, dir)}
         </View>
       ) : null}
     </View>

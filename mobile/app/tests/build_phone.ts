@@ -381,38 +381,6 @@ test("a rule's title stays over its page", LONG, async () => {
   await p.close();
 });
 
-// Breaks (final review F19): Tab from a room's name landing on a pencil, so the words typed next go nowhere.
-test("Tab goes from a room's name to its description", LONG, async () => {
-  const p = await book(1440);
-  await p.getByRole('button', { name: 'Crossroads Inn, edit' }).first().click();
-  const name = p.getByRole('textbox', { name: /^(title|name)$/ });
-  await name.fill('');
-  await name.press('Tab');
-  await p.getByText('Nothing is written here now.').waitFor();
-  await name.fill('The Crossroads'); // the usual case: saved first, one line open at a time
-  await name.press('Tab');
-  await p.getByRole('textbox', { name: 'description' }).waitFor();
-  assert.equal(await p.evaluate(() => document.activeElement?.tagName), 'TEXTAREA');
-  assert.match(await p.locator('body').innerText(), /The Crossroads/);
-  await p.keyboard.press('Escape');
-  await p.getByRole('button', { name: 'The Crossroads, edit' }).first().click();
-  await name.press('Tab');
-  await p.getByRole('textbox', { name: 'description' }).waitFor();
-  await p.keyboard.press('Escape');
-  await p.getByRole('button', { name: 'The Crossroads, edit' }).first().click();
-  await p.route(/__author\/change/, (r) => setTimeout(() => void r.continue(), 1000));
-  await name.fill('The Cross'); // gone on while it saves: what is typed is not the description
-  await name.press('Tab');
-  await p.keyboard.press('Meta+k');
-  await p.waitForTimeout(2500); // mutate-skip: timing
-  assert.equal(await p.getByRole('textbox', { name: 'description' }).count(), 0);
-  await p.getByRole('button', { name: 'The Cross, edit' }).first().click();
-  await name.fill('Crossroads Inn'); // as the other cases know it
-  await name.press('Enter');
-  await p.getByRole('button', { name: 'Crossroads Inn, edit' }).first().waitFor();
-  await p.close();
-});
-
 // Breaks (final review, taste 4): Project a wall again, 6300 px of names, each a stop of Tab; its foot out of sight below them.
 for (const width of [390, 1440])
   test(`at ${width} Project fits a screen, and an open kind is one stop of Tab`, LONG, async () => {

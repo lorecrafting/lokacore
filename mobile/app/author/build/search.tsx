@@ -9,6 +9,7 @@ import { unwritten } from '../prose_rules.ts';
 import { ink } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { load } from './generic.tsx';
+import { FINDS } from './hold.ts';
 import { known } from './known.ts';
 import { HAS } from './mechanic.tsx';
 import { note } from './note.tsx';
@@ -185,6 +186,7 @@ export function searchRows(
       <TextInput
         ref={take}
         accessibilityLabel={WORDS.find}
+        {...FINDS}
         placeholder={WORDS.find}
         placeholderTextColor={ink('dim')}
         value={q}

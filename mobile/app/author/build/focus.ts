@@ -50,7 +50,8 @@ export function toTab(place: string) {
 export const enterTray = (n: unknown) => {
   const tray = n as HTMLElement | null;
   const on = globalThis.document?.activeElement;
-  if (!on || !tray || !lineOf(tray)?.contains(on)) return;
+  const line = tray && (lineOf(tray) ?? tray.parentElement); // the ways out are no line (ways.tsx)
+  if (!on || !tray || tray.contains(on) || !line?.contains(on)) return; // a box in it that has the cursor keeps it
   if (!globalThis.matchMedia?.('(pointer: coarse)').matches)
     tray.querySelector<HTMLElement>('input, textarea')?.focus();
 };

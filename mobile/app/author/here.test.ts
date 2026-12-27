@@ -1,4 +1,4 @@
-// size: allow 605, every case opens the one hall this file sets up
+// size: allow 611, every case opens the one hall this file sets up
 // People and things open in place, and their own page's parts (author/build/here.tsx, thing.tsx, parts.ts,
 // loka-hcnlh.184.4). The writes' own rules are mapedit's (kernel/ts/test/author_mapedit.test.ts).
 import assert from 'node:assert/strict';
@@ -19,13 +19,13 @@ const { stand } = await import('./build/conversation.tsx');
 const { beside, goBack, itsTitle, onItsPage, still, under, wasOn } =
   await import('./build/here.tsx');
 const { opened } = await import('./build/formwrite.ts');
+await import('./build/add.tsx');
 const { ways } = await import('./build/ways.tsx');
 const { known } = await import('./build/known.ts');
 const { run, wire } = await import('./build/roomedit.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 const store = await import('./build/given.ts'); // `given` is swapped by `give`
 const { give, roomLine } = store;
-const { addWith } = await import('./build/add.tsx');
 const { tagged } = await import('./prose_rules.ts');
 
 const at = (kind: string, key: string) => ({
@@ -380,13 +380,20 @@ test('a refused Add says why, with its choices still there', async () => {
   assert.match(kept.get(OPEN)!, /^hall:npc:npc_\d$/);
 });
 
-// Breaks: Add's Conversation greyed while its person is open on the page, or made for whoever else.
-test("the Add sheet's Conversation is for the person open in place", async () => {
-  addWith({ stack: () => ['add:'], more() {} });
-  const talk = () => buttons(sheets.add.body('')).find((n) => words(n).startsWith('Conversation'))!;
-  assert.equal(talk().props.disabled, true);
+// Breaks: Add's Conversation and Shop greyed while their person's page is the Book's (loka-mgcff.24) or open in place, left
+// open once it is not, or made for whoever else.
+test("the Add sheet's Conversation and Shop are for the person open", async () => {
+  known.sheets = () => ['add:'];
+  const rows = () =>
+    buttons(sheets.add.body('')).filter((n) => /^(Conversation|Shop)/.test(words(n)));
+  const greyed = () => rows().map((n) => !!n.props.disabled);
+  assert.deepEqual(greyed(), [true, true]);
+  onItsPage('e1');
+  assert.deepEqual(greyed(), [false, false]);
+  under();
+  assert.deepEqual(greyed(), [true, true]);
   pencil('e1');
-  talk().props.onPress();
+  rows()[0]!.props.onPress();
   await settle();
   assert.deepEqual(posts.find(([p]) => p === '/change')?.[1].ops[0], {
     path: ['npc'],
