@@ -26,12 +26,16 @@ test('the open blocks, drafts and focused field outlive a page reload', async ()
   const before = await page(1);
   const hide = hides.at(-1)!; // page 1's
   before.opened.add('npcs/warden.json:["daily_schedule"]');
+  before.still('npcs/warden.json:["name"]', 'Warden');
+  before.still('npcs/warden.json:["title"]', 'the warden');
   before.drafts.set('npcs/warden.json:["name"]', 'Ward');
   before.focusing('npcs/warden.json:["name"]', () => {}).onFocus();
   hides.forEach((f) => f());
   const after = await page(2);
   assert.deepEqual([...after.opened], ['npcs/warden.json:["daily_schedule"]']);
   assert.deepEqual([...after.drafts], [['npcs/warden.json:["name"]', 'Ward']]);
+  // Breaks: a draft forgets the words it was typed over, and is written over others unasked (theirs.tsx)
+  assert.deepEqual([...after.over], [['npcs/warden.json:["name"]', 'Warden']]);
   assert.equal(after.focusing('npcs/warden.json:["name"]', () => {}).autoFocus, true);
   assert.equal(after.focusing('npcs/warden.json:["title"]', () => {}).autoFocus, false);
   let wrote = 0;

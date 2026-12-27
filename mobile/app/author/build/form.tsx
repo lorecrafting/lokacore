@@ -1,4 +1,4 @@
-// size: allow 340, one recursion over a schema: a shape, its fields and its lists
+// size: allow 342, one recursion over a schema: a shape, its fields and its lists
 // The builder's generic schema renderer (design §6.4, slice 2.3): one source file's fields drawn from its kind's schema, each
 // gesture one `/change` op (mapedit.ts `change`). What a node draws as is kernel/ts/play/generic.ts `shapeOf`; the server validates.
 import type { ReactElement, ReactNode } from 'react';
@@ -32,6 +32,7 @@ import {
   about,
   folds,
   isSaved,
+  mine,
   still,
   wrote,
   runs,
@@ -44,6 +45,7 @@ import { known } from './known.ts';
 import { note, refusal } from './note.tsx';
 import { numbered } from './numbers.ts';
 import { act, unless } from './sheet.tsx';
+import { asks, conflicts, turn } from './theirs.tsx';
 
 export const WORDS = {
   add: 'Add…',
@@ -309,19 +311,19 @@ function typed(at: At, path: Step[], node: Obj | undefined, s: Shape, value: unk
   const write = () => {
     const t = drafts.get(key);
     const n = said();
-    if (n?.no) return known.redraw(); // kept, and said below
+    if (n?.no || conflicts(box, key, shown)) return known.redraw(); // kept, and said below
     const v = number ? n?.v : t && typedIn(words && t !== shown ? saidWords(t, one) : t);
     drafts.delete(key);
     if (number) known.redraw(); // what it said of the last try goes
     if (v !== undefined && v !== '' && String(v) !== shown)
       void set(own.at, own.path, prose ? { prose: v } : v, BUSY)?.then(
-        (ok) => (ok ? wrote(id(at, path)) : keep(key, t!)), // not written: leaving the field again writes it
+        (ok) => (ok ? (mine(box, shown, String(v)), wrote(id(at, path))) : keep(key, t!)), // not written: leaving the field again writes it
       );
   };
   const keys = at.pick?.(path, value);
   const input = (
     <TextInput
-      key={`${key} ${still(box, shown)}`} // new words, a new box: a native field keeps its own
+      key={`${key} ${still(box, shown, key)} ${turn(box)}`} // new words, a new box: a native field keeps its own
       accessibilityLabel={headed(at, path, s, value).name}
       defaultValue={drafts.get(key) ?? (shown === '~' ? '' : shown)} // reopened, it shows a draft not yet written
       placeholder={shown === '~' ? `Unwritten: ${headed(at, path, s, value).name}` : undefined} // ruling 9: typing replaces it
@@ -334,5 +336,6 @@ function typed(at: At, path: Step[], node: Obj | undefined, s: Shape, value: unk
   );
   if (keys?.length) return [input, picks(at, path, keys, value)]; // a reference's keys, as picks
   const no = said()?.no;
-  return no ? [input, refusal(no)] : input;
+  const ask = no ? refusal(no) : asks(box, key, shown, write);
+  return ask ? [input, ask] : input;
 }

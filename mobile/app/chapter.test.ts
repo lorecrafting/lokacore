@@ -534,4 +534,6 @@ test('Build stands over a save that does not open, but not over one open in anot
   const held = 'Access Handles cannot be created'; // Chrome's words for a file another tab holds
   assert.equal(drawn({ kind: 'cartridge_error', message: 'No room.' }), 'Build over it');
   assert.equal(drawn({ kind: 'corrupt', message: held }), 'the error alone');
+  // its message says so, not its kind: a damaged save keeps Build over it
+  assert.equal(drawn({ kind: 'corrupt', message: 'Not a save.' }), 'Build over it');
 });

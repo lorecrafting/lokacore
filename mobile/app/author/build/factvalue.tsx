@@ -6,8 +6,9 @@ import { tagOf } from '../../../../kernel/ts/play/say.ts';
 import { ink } from './build.ts';
 import { ABOUT, fresh, keeps, refusedValue, suited, takes } from './factrow.ts';
 import { INPUT } from './form.tsx';
-import { BUSY, drafts, focusing, id, keep, set, type At, type Obj, type Ops, type Step } from './formwrite.ts'; // prettier-ignore
+import { BUSY, drafts, focusing, id, keep, mine, set, still, type At, type Obj, type Ops, type Step } from './formwrite.ts'; // prettier-ignore
 import { known } from './known.ts';
+import { asks, conflicts, turn } from './theirs.tsx';
 import { refusal } from './note.tsx';
 import { openOnly } from './sentencepick.tsx'; // a cycle: read at render time only
 import type { Leaf } from './sentence.tsx';
@@ -62,15 +63,17 @@ export function factValue(
   const no = t ? refusedValue(fact, read(t)) : undefined;
   const write = () => {
     const t = drafts.get(key)?.trim();
-    if (t && refusedValue(fact, read(t))) return known.redraw(); // kept, and said below
+    if ((t && refusedValue(fact, read(t))) || conflicts(key, key, shown)) return known.redraw(); // kept, and said below
     drafts.delete(key);
     if (!t || t === shown) return;
-    void set(at, path, read(t), BUSY)?.then((ok) => (ok ? openOnly() : keep(key, t)));
+    void set(at, path, read(t), BUSY)?.then((ok) =>
+      ok ? (mine(key, shown, t), openOnly()) : keep(key, t),
+    );
   };
   return [
     fact ? null : picks(l, path, at, [true, false]),
     <TextInput
-      key={`value ${shown}`}
+      key={`value ${still(key, shown)} ${turn(key)}`}
       accessibilityLabel={WORDS.value}
       placeholder={WORDS.value}
       placeholderTextColor={ink('dim')}
@@ -79,6 +82,6 @@ export function factValue(
       onChangeText={(t) => void drafts.set(key, t)}
       {...focusing(key, write)}
     />,
-    no && refusal(no),
+    no ? refusal(no) : asks(key, key, shown, write),
   ];
 }

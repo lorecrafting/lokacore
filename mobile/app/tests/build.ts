@@ -1,4 +1,4 @@
-// size: allow 395, its cases share one served world
+// size: allow 432, its cases share one served world
 // npm run test:build (loka-hcnlh.33): the in-game builder's browser cases.
 // It compiles a copy of toolbox_showcase with `bin/loka dev --watch`, serves the author preview on
 // free ports, and drives the Book with Build on in stable Chrome at 390 and 1280 px, as phone.ts does
@@ -192,6 +192,42 @@ test('a second tab has no Build until the first goes', LONG, async () => {
   await other.getByRole('button', { name: 'Try again' }).click();
   await other.getByRole('switch', { name: 'Build' }).waitFor(LONG);
   await p.close();
+});
+
+// Breaks (review of #979, S2): Build open at two addresses, as on a computer and a phone, and the words typed in one written
+// over those just saved in the other.
+test('words saved at another address are asked about, not written over', LONG, async () => {
+  const p = await book(1280);
+  const other = await p.context().browser()!.newPage();
+  const rel = 'text.json';
+  const bytes = readFileSync(join(cart, rel), 'utf8');
+  const name = () => file(rel)['item.oilskin.short'];
+  const boxOf = (on: Page) => sheet(on).getByRole('textbox', { name: 'Name', exact: true });
+  try {
+    await other.goto(p.url().replace('localhost', '127.0.0.1'), LONG);
+    await other.getByRole('switch', { name: 'Build' }).click(LONG);
+    for (const on of [p, other]) {
+      await search(on, 'oilskin');
+      await sheet(on).getByRole('button', { name: 'Edit the words' }).click();
+      await boxOf(on).waitFor();
+    }
+    await boxOf(other).click();
+    await wrote(
+      async () => (await boxOf(p).fill('a coat, one'), await boxOf(p).blur()),
+      () => name() === 'a coat, one',
+      'the first save',
+    );
+    await boxOf(other).fill('a coat, two');
+    await boxOf(other).blur();
+    await sheet(other).getByText('Changed on disk since you opened it. a coat, one').waitFor();
+    assert.equal(name(), 'a coat, one');
+    await sheet(other).getByRole('button', { name: 'Keep mine' }).click();
+    await until(() => name() === 'a coat, two', 'mine, once it is asked for');
+  } finally {
+    writeFileSync(join(cart, rel), bytes);
+    await other.close();
+    await p.close();
+  }
 });
 
 // Breaks: the warden's Combat or Schedule not on his own page, drawn from the showcase's own file

@@ -40,7 +40,7 @@ const { sheets } = await import('../author/build/sheet.tsx');
 await import('../author/build/Build.tsx');
 const { known } = await import('../author/build/known.ts');
 const { give } = await import('../author/build/given.ts');
-const { opened, drafts, holding } = await import('../author/build/formwrite.ts');
+const { opened, drafts, holding, over } = await import('../author/build/formwrite.ts');
 const { refused, running, unsaid } = await import('../author/build/roomedit.tsx');
 export const { undo } = await import('../../../kernel/ts/play/mapedit.ts');
 const { writer } = await import('../../../kernel/ts/play/write.ts');
@@ -106,6 +106,7 @@ export function fold() {
   kept.clear();
   opened.clear();
   drafts.clear();
+  over.clear();
   holding.length = 0;
   unsaid();
 }

@@ -755,7 +755,7 @@ cause stays (the other tab open) the same sentence returns, with no count or ext
 needs the cause and a reload after fixing it: under the headline it shows the failure's kind and
 message, and every cause except `cartridge_error` (its own text and controls, [save](save.md))
 offers **Try again**, even one a reload cannot clear (a damaged or newer save); the lock keeps its
-sentence. That tab has no Build either: the save is open in another, and Build in both would write over each other. A reload that takes both tabs at once can hand the save, and Build, to the other; and two addresses of one world (`localhost` and the phone’s) have a save each, so both have Build (loka-mgcff.20, loka-mgcff.21). Start over shows only where `failed.startOver` allows it and always asks first
+sentence. That tab has no Build either: the save is open in another, and Build in both would write over each other. A reload that takes both tabs at once can hand the save, and Build, to the other; and two addresses of one world (`localhost` and the phone’s) have a save each, so both have Build; there, words changed under a box being typed in are asked about before they are written over (Changed on disk, below) (loka-mgcff.20, loka-mgcff.21). Start over shows only where `failed.startOver` allows it and always asks first
 (loka-hcnlh.125).
 [words](../../mobile/app/book/words.ts) owns the sentences. Those
 boundaries live in [session](../../mobile/packages/game-view/session.ts),
@@ -1230,7 +1230,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 - **Changed on disk (409).** The field keeps the draft; under it: `Changed on disk since you
   opened it.`, their words, and Keep mine (writes the draft over their line, found again) or Take
   theirs; only Open source when their line is not found exactly once. It opens unasked when a
-  pushed change alters the field's line.
+  pushed change alters the field's line. A typed box on a page of Build's asks the same once it is left
+  (`theirs.tsx`), whatever changed its words since it was drawn: another program, or Build open at another address, as on
+  a phone. Until it is answered nothing is written and the words stay in the box, over a reload too; the
+  box's own last save is not asked about.
 - **Behind the compile** (a Checks row naming a line this page does not draw, whose words `/open`
   no longer finds, a 404: the page was drawn before the last compile). Under that row, in a row of
   its own (the No-field note's look and timing), read politely: `Changed since the last compile:

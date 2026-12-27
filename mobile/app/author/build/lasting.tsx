@@ -17,8 +17,10 @@ import {
   type At,
   type Obj,
   type Step,
+  mine,
 } from './formwrite.ts';
 import { known } from './known.ts';
+import { asks, conflicts, turn } from './theirs.tsx';
 import { notTaken } from './numbers.ts';
 import { isMoment, seconds, spelled, type Units } from './lengths.ts';
 import { about } from './madepage.tsx';
@@ -56,17 +58,19 @@ export function lengthAt(at: At, path: Step[], node: Obj | undefined, s: Shape, 
   const write = (): unknown => {
     const t = drafts.get(key);
     const n = none(t) ? value : seconds(t!, units());
-    if (why(t)) return known.redraw();
+    if (why(t) || conflicts(box, key, shown)) return known.redraw();
     drafts.delete(key);
     if (n === value) return t === undefined || known.redraw(); // what it said of the last try goes
-    void set(at, path, n, BUSY)?.then((ok) => (ok ? wrote(key) : keep(key, t!)));
+    void set(at, path, n, BUSY)?.then((ok) =>
+      ok ? (mine(box, shown, spelled(n as number, units())), wrote(key)) : keep(key, t!),
+    );
   };
   const by = rate();
   const real = by && by !== 1 && typeof value === 'number' && value > 0 && !isMoment(name);
   const bad = why(draft);
   return [
     <TextInput
-      key={`${key} ${still(box, shown)}`}
+      key={`${key} ${still(box, shown, key)} ${turn(box)}`}
       accessibilityLabel={name}
       defaultValue={draft ?? shown}
       style={INPUT}
@@ -83,5 +87,6 @@ export function lengthAt(at: At, path: Step[], node: Obj | undefined, s: Shape, 
         {bad ?? WORDS.real(about(Math.max(1, Math.round((value as number) / by!))))}
       </Text>
     ),
+    !bad && asks(box, key, shown, write),
   ];
 }

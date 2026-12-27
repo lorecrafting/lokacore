@@ -1,0 +1,125 @@
+// A box being typed in while the same words change on the disk, as by a second Build on a phone (loka-mgcff.21): the real
+// pages and their writes (theirs.tsx).
+// mutate-covers: author/build/theirs.tsx
+import assert from 'node:assert/strict';
+import { beforeEach, test } from 'node:test';
+import { peopled } from '../tests/adding.ts';
+import { buttons, compiles, draw, files, label, open, page, press, put, reload, settle, words } from '../tests/blankworld.ts'; // prettier-ignore
+
+const ITEM = 'items/item_1.json';
+const RULE = 'reactions/late.json';
+const json = (file: string) => JSON.parse(files().get(file)!);
+/** Another Build's write: its compile reaches this page as well. */
+async function theirs(file: string, change: (doc: any) => void) {
+  const doc = json(file);
+  change(doc);
+  put(file, JSON.stringify(doc, null, 2) + '\n');
+  assert.equal(await compiles(), '');
+  await reload();
+}
+const box = async (key: string) => {
+  const n = (await draw()).find((n) => n?.props?.onChangeText && String(n.key).startsWith(key));
+  assert.ok(n, `no box ${key}`);
+  return n;
+};
+/** Types `text` in the box that has the cursor and leaves it. */
+async function leaves(key: string, text: string) {
+  (await box(key)).props.onChangeText(text);
+  (await box(key)).props.onBlur();
+  await settle();
+  await settle();
+}
+const act = async (name: string) => buttons(await draw()).filter((n) => label(n) === name);
+const go = async (name: string) => press((await act(name))[0] ?? assert.fail(`no ${name}`));
+const asked = async () =>
+  (await draw())
+    .filter((n) => n?.type === 'Text')
+    .map(words)
+    .find((t) => /^Changed on disk/.test(t));
+
+const w = await peopled();
+const c = JSON.parse(w.get('cartridge.json')!);
+Object.assign(c.requires.capabilities, { reaction: 1, policy: 1 });
+w.set('cartridge.json', JSON.stringify(c));
+const facts = JSON.parse(w.get('facts.json')!);
+facts.facts.count = { ...facts.facts.fact_1, value_type: { type: 'int', minimum: 0, maximum: 9, default: 0 } }; // prettier-ignore
+w.set('facts.json', JSON.stringify(facts));
+const when = { op: 'fact_compare', fact: 'count', equals: 3 };
+const steps = [{ op: 'fact.assign', fact: 'count', value: 5 }];
+w.set(RULE, JSON.stringify({ on: { event: 'entity_entered_room', room: 'start' }, after: 3600, when, steps })); // prettier-ignore
+beforeEach(async () => {
+  assert.equal(await open(w), '');
+  page.at = `def:${ITEM}`;
+});
+
+// Each: its page and the presses to it, how its key starts, what the file has there, their value and mine, and mine as the file has it.
+const BOXES: [string, string, string[], string, (d: any) => unknown, (d: any) => void, string, string, unknown][] = [
+  ['words', ITEM, [], '["name"]', (d) => d.name.prose, (d) => (d.name.prose = 'a lamp'), 'a lamp', 'a lantern', 'a lantern'],
+  ['a number', ITEM, [], '["mass_grams"]', (d) => d.mass_grams, (d) => (d.mass_grams = 7), '7', '9', 9],
+  ['a fact’s value', RULE, ['Edit only if', '3'], 'value ', (d) => d.when.equals, (d) => (d.when.equals = 4), '4', '6', 6],
+  ['a length', RULE, ['Edit how often', '1 hour'], '["after"]', (d) => d.after, (d) => (d.after = 7200), '2 hours', '3 hours', 10800],
+]; // prettier-ignore
+
+// Breaks: what is typed written over words saved elsewhere since the box took the cursor, and nothing says so.
+for (const [what, file, via, path, has, change, shown, typed, mine] of BOXES)
+  test(`${what} changed elsewhere under the cursor is asked about, not written over`, async () => {
+    const key = path.startsWith('[') ? `${file}:${path}` : path;
+    const start = async () => {
+      page.at = `def:${file}`;
+      for (const name of via) await go(name);
+      (await box(key)).props.onFocus();
+      await theirs(file, change);
+      const now = has(json(file));
+      await leaves(key, typed);
+      assert.equal(await asked(), `Changed on disk since you opened it. ${shown}`);
+      assert.deepEqual(has(json(file)), now, 'nothing written');
+      await leaves(key, typed);
+      assert.deepEqual(has(json(file)), now, 'nor by leaving it again');
+      return now;
+    };
+    await start();
+    await go('Keep mine');
+    assert.deepEqual(has(json(file)), mine);
+    assert.equal(await asked(), undefined);
+
+    assert.equal(await open(w), '');
+    const now = await start();
+    const was = String((await box(key)).key);
+    await go('Take theirs');
+    assert.deepEqual(has(json(file)), now);
+    assert.equal(await asked(), undefined);
+    const fresh = await box(key);
+    assert.equal(fresh.props.defaultValue, shown);
+    assert.notEqual(String(fresh.key), was, 'a new box: the old one would keep what was typed');
+  });
+
+// Breaks: the author's own last save taken for someone else's, so that the next words in that box ask.
+test('words typed over the author’s own save are written, before and after its compile', async () => {
+  const key = `${ITEM}:["name"]`;
+  for (const [text, compile] of [
+    ['one', false],
+    ['two', false],
+    ['three', true],
+    ['four', false],
+  ] as const) {
+    // prettier-ignore
+    (await box(key)).props.onFocus();
+    await leaves(key, text);
+    assert.equal(await asked(), undefined, text);
+    assert.equal(json(ITEM).name.prose, text);
+    if (compile) (assert.equal(await compiles(), ''), await reload());
+  }
+});
+
+// Breaks: a box no one typed in that asks, or that keeps the old words.
+test('a box not typed in follows the file', async () => {
+  const key = `${ITEM}:["name"]`;
+  (await box(key)).props.onFocus();
+  (await box(key)).props.onBlur();
+  await theirs(ITEM, (d) => (d.name.prose = 'a lamp'));
+  assert.equal((await box(key)).props.defaultValue, 'a lamp');
+  assert.equal(await asked(), undefined);
+  (await box(key)).props.onFocus();
+  await leaves(key, 'a lantern');
+  assert.equal(json(ITEM).name.prose, 'a lantern');
+});
