@@ -1,93 +1,87 @@
 # Asks the Elixir rules everything the TypeScript kernel was asked (kernel/ts/elixir/record.ts) and
 # fails on the first difference in each recording. Run by bin/rules_elixir.sh.
 #   mix run --no-start bin/rules_replay.exs GENERATED_DIR RECORD_DIR
-defmodule Replay do
-  alias Loka.Rules
-  alias Loka.Rules.{Native, Obj}
-
+defmodule Generated do
   @doc "Compiles the generated modules; a call to a function that is not there is an error."
   def compile(dir) do
     Code.put_compiler_option(:infer_signatures, false)
 
     modules =
       Path.wildcard(Path.join(dir, "*.ex"))
-      |> Task.async_stream(&compile_file/1, timeout: 60_000)
+      |> Task.async_stream(&file/1, timeout: 60_000)
       |> Enum.flat_map(fn {:ok, compiled} -> compiled end)
 
-    calls = for {_, beam} <- modules, call <- imports(beam), uniq: true, do: call
-    missing = for {m, f, a} <- calls, not exported?(m, f, a), do: "#{inspect(m)}.#{f}/#{a}"
+    missing = modules |> Enum.flat_map(&missing/1) |> Enum.uniq()
     if missing != [], do: raise("no such function: " <> Enum.join(missing, ", "))
     length(modules)
   end
 
   # Its warnings are dropped: they are names the translator binds and the rule does not read.
-  defp compile_file(path) do
-    {result, found} =
-      Code.with_diagnostics(fn ->
-        try do
-          {:ok, Code.compile_file(path)}
-        rescue
-          e -> {:error, Exception.message(e)}
-        end
-      end)
-
-    with {:error, message} <- result do
-      errors =
-        for %{severity: :error, message: m, position: at} <- found, do: "#{inspect(at)} #{m}"
-
-      raise(Enum.join([message | errors], "\n"))
+  defp file(path) do
+    case Code.with_diagnostics(fn -> compiled(path) end) do
+      {{:ok, modules}, _} -> modules
+      {{:error, message}, found} -> raise(Enum.join([message | errors(found)], "\n"))
     end
-    |> elem(1)
   end
 
-  defp imports(beam) do
+  defp compiled(path) do
+    {:ok, Code.compile_file(path)}
+  rescue
+    e -> {:error, Exception.message(e)}
+  end
+
+  defp errors(found),
+    do: for(%{severity: :error, message: m, position: at} <- found, do: "#{inspect(at)} #{m}")
+
+  defp missing({_, beam}) do
     {:ok, {_, [imports: calls]}} = :beam_lib.chunks(beam, [:imports])
-    calls
+    for {m, f, a} <- calls, not exported?(m, f, a), do: "#{inspect(m)}.#{f}/#{a}"
   end
 
   defp exported?(m, f, a), do: Code.ensure_loaded?(m) and function_exported?(m, f, a)
+end
 
-  @doc "Replays one recording: the calls answered the same, their microseconds, and any difference."
+defmodule Replay do
+  alias Loka.Rules
+  alias Loka.Rules.{Native, Obj}
+
+  @doc "Replays one recording: the calls answered the same, both times in ms, and any difference."
   def file(path) do
     # A process that was stopped while it wrote leaves half a line.
     path
     |> File.stream!()
     |> Stream.filter(&String.ends_with?(&1, "\n"))
-    |> Enum.reduce_while({%{}, []}, &line/2)
+    |> Enum.reduce_while({%{}, []}, fn text, {parts, done} ->
+      line(Native.parse(text), parts, done)
+    end)
     |> elem(1)
   end
 
-  defp line(text, {parts, done}) do
-    case Native.parse(text) do
-      ["value", id, value] ->
-        {:cont, {Map.put(parts, id, value), done}}
+  defp line(["value", id, value], parts, done), do: {:cont, {Map.put(parts, id, value), done}}
 
-      ["object", id, keys] ->
-        object = Map.new(keys, fn {k, v} -> {k, if(k == :order, do: v, else: parts[v])} end)
-        {:cont, {Map.put(parts, id, object), done}}
+  defp line(["object", id, keys], parts, done) do
+    object = Map.new(keys, fn {k, v} -> {k, if(k == :order, do: v, else: parts[v])} end)
+    {:cont, {Map.put(parts, id, object), done}}
+  end
 
-      ["call", door, args, answer, ms] ->
-        {result, parts} = call(door, args, answer, parts)
-        result = with {:same, door, time} <- result, do: {:same, door, time / 1000, ms}
-        {if(match?({:same, _, _, _}, result), do: :cont, else: :halt), {parts, [result | done]}}
+  defp line(["call", door, ids, answer, ms], parts, done) do
+    args = Enum.map(ids, &(parts[&1] || :undefined))
+    {time, got} = :timer.tc(fn -> ask(door, args) end)
+
+    case difference(got, wanted(answer, parts)) do
+      nil -> {:cont, {share(parts, answer, got), [{:same, door, time / 1000, ms} | done]}}
+      at -> {:halt, {parts, [{:differs, door, at} | done]}}
     end
   end
 
-  defp call(door, ids, answer, parts) do
+  defp ask(door, args) do
     {module, name} = door(door)
     arity = for({^name, n} <- module.__info__(:functions), do: n) |> hd()
-    args = Enum.map(ids, &(parts[&1] || :undefined))
     # As in JavaScript, an argument not given is undefined and one too many is dropped.
     args = Enum.take(args ++ List.duplicate(:undefined, arity), arity)
-    {time, got} = :timer.tc(fn -> Rules.run(fn -> apply(module, name, args) end, base(args)) end)
-    want = with %{"ok" => id} <- answer, do: {:ok, parts[id]}
-
-    case difference(got, want) do
-      nil -> {{:same, door, time}, share(parts, answer, got)}
-      at -> {{:differs, door, at}, parts}
-    end
+    Rules.run(fn -> apply(module, name, args) end, base(args))
   rescue
-    e -> {{:raised, door, Exception.format(:error, e, __STACKTRACE__)}, parts}
+    e -> {:raised, Exception.format(:error, e, __STACKTRACE__)}
   end
 
   # `runtime/world step`, as program.ts names it.
@@ -108,7 +102,11 @@ defmodule Replay do
   defp share(parts, %{"ok" => id}, {:ok, got}) when is_map(got), do: %{parts | id => got}
   defp share(parts, _, _), do: parts
 
-  defp difference({:error, code}, %{"error" => code}), do: nil
+  defp wanted(%{"ok" => id}, parts), do: {:ok, parts[id]}
+  defp wanted(%{"error" => code}, _), do: {:error, code}
+
+  defp difference({:raised, text}, _), do: "raised " <> text
+  defp difference({:error, code}, {:error, code}), do: nil
   defp difference({:ok, got}, {:ok, want}), do: diff(got, want, "")
   defp difference(got, want), do: "answered #{short(got)}, not #{short(want)}"
 
@@ -132,15 +130,15 @@ defmodule Replay do
 end
 
 [generated, recorded] = System.argv()
-modules = Replay.compile(generated)
+modules = Generated.compile(generated)
 
 results =
   Path.wildcard(Path.join(recorded, "*.ndjson"))
   |> Task.async_stream(&{&1, Replay.file(&1)}, timeout: 600_000, ordered: false)
   |> Enum.map(fn {:ok, result} -> result end)
 
-for {path, [{how, door, what} | _]} <- results, how != :same do
-  IO.puts(:stderr, "#{Path.basename(path)}: #{door} #{how}: #{what}")
+for {path, [{:differs, door, what} | _]} <- results do
+  IO.puts(:stderr, "#{Path.basename(path)}: #{door} differs: #{what}")
 end
 
 calls = for {_, done} <- results, {:same, door, ex, ts} <- done, do: {door, {ex, ts}}
@@ -160,7 +158,7 @@ for {door, times} <- Enum.group_by(calls, &elem(&1, 0), &elem(&1, 1)) |> Enum.so
   IO.puts("#{door}: #{length(times)} the same; median, 95th and slowest #{ex} (TypeScript #{ts})")
 end
 
-failed = Enum.count(results, fn {_, done} -> not match?([{:same, _, _, _} | _], done) end)
+failed = Enum.count(results, &match?({_, [{:differs, _, _} | _]}, &1))
 IO.puts("#{modules} modules, #{length(results)} recordings, #{failed} with a difference")
 if calls == [], do: IO.puts(:stderr, "no recorded call was answered the same")
 if failed > 0 or calls == [], do: System.halt(1)

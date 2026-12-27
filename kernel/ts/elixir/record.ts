@@ -102,7 +102,8 @@ function recorded(name: string, door: (...args: unknown[]) => unknown) {
       keep(name, args, { ok }, performance.now() - start);
       return ok;
     } catch (e) {
-      const error = String((e as { code?: unknown }).code ?? e);
+      const { code, message } = e as { code?: string; message: string };
+      const error = code ?? message;
       keep(name, args, { error }, performance.now() - start);
       throw e;
     } finally {

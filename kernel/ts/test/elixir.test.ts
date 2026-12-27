@@ -1,9 +1,7 @@
 // The translator (kernel/ts/elixir) and bin/rules_replay.exs, on a fixture that has one function for
 // each kind of JavaScript the kernel uses. The answers are written here by hand, so a construct that
 // is wrong the same way in both languages shows too. The kernel itself: bin/rules_elixir.sh.
-// mutate-covers: kernel/ts/elixir
-// mutate-covers: lib/loka/rules
-// mutate-covers: lib/loka/rules.ex
+// mutate-covers: elixir
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
