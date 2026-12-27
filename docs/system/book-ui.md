@@ -942,7 +942,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   the server's next message, else nothing. From that write to that message the Book under the strip
   stays drawn and pressable but dims, Held or not (audit F3.5). While Build is on its buttons follow, always in this order: `Add`, `Project`, `Map` and `Checks N`, then Undo at its right end, its name cut short where the phone
   has no room. In the strip over the page, or on a phone under it, stands the news line, always there while Build is on: a status, a
-  replay note, `Previewing: …` `Playing the last good build` or a refusal whose page is shut comes and goes in it, so it moves nothing (loka-4ndk5) and covers
+  replay note, `Previewing: …`, `Playing the last good build` or a refusal that cannot be seen beside its press comes and goes in it, so it moves nothing (loka-4ndk5) and covers
   nothing; only a long refusal takes a second line. A line left unsaved adds only its count in `Checks N`. The last compile's timing is the playtest page's, not
   the strip's (audit F2.1). Turning Build on or off changes no game state; leaving Build closes every sheet. A
   box, wherever it is (a line of the Book, the description Tab opens, a page's or a sheet's), holds compiles from the first letter
@@ -1110,9 +1110,11 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 - **Edits on a room's page.** One runs at a time; a press while one runs does nothing. Each holds compiles
   (the Hold: *Build*) from before its first write to after its last, so its own compile never
   reloads the page part way; meanwhile the strip says `Building…`. A refusal (the
-  server's words, or `<key>: no source file` for a room with none) shows, as an alert, at the
-  sheet's top; a Delete's own under its button. One whose page is shut, before it comes or before a press has been made since it came, stands on
-  the news line, so it is always seen once. The things it names are links to their pages. It goes with the next press
+  server's words, or `<key>: no source file` for a room with none) is one alert. It stands beside what was pressed (at its page's top;
+  a Delete's, or an ending with no name's, by its own button or box) when that place is drawn and all of it can be seen as the refusal is
+  first drawn, not under a fixed title, the strip or a phone's bar; else on the news line. That is measured once and it is not
+  moved after, but a page the builder itself scrolls back after a reload is measured again. An own place first scrolls into sight, up or down,
+  if the author has pressed, typed and scrolled nothing since. The things it names are links to their pages. It goes with the next press
   elsewhere (by pointer, or Enter or Space on a button), Escape, a page left or a search typed. A reload within 10 seconds keeps it, a later one does not, as it
   may be untrue by then; a write the reload itself cut off is no refusal and is not kept (refused.tsx, loka-mgcff.27). When Delete would take other files, the foot reads `Also
   deletes <files>` with `Delete all` and `Cancel`; any other press on a sheet answers Cancel first,
@@ -1400,8 +1402,7 @@ Every edit here runs, refuses and answers a pending Delete question as *Edits on
   open over the reload its own edit brings. It opens as its own page (*A person's or item's own page*); its name and `Close` stand only where no sentence names it. A thing an area's one file
   holds has no fields here: its name, and `All settings`, which opens that file. While its words are read again it keeps the room it had.
   What a press opens there, or on a person's or item's sheet, is scrolled into view, just far enough to show its end and never so far that what was pressed
-  leaves the top (`arrive.ts`, `GROWS`; loka-mgcff.3); why a Delete was refused is too, however late the answer
-  comes (`inSight`; loka-mgcff.27); a reload scrolls nothing.
+  leaves the top (`arrive.ts`, `GROWS`; loka-mgcff.3); a refusal's own place is too (`settle` in refused.tsx; *Edits on a room's page*); a reload scrolls nothing.
 - **Add.** Behind the page, `Add a person or item`: `Person`, `Item` and one button per template (abstract
   person or item), named by its key. Each makes a new thing placed in this room, keyed `npc_N`, `item_N` or
   `<template>_N`, every word unwritten, and leaves it open in place. It shuts when nothing of it is left: the make

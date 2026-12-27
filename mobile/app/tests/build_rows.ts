@@ -1,3 +1,4 @@
+// size: allow 350, its cases share one served world
 // npm run test:build, third file (the others are at their size limit): the rows of Everything else
 // (docs/system/book-ui.md "Author mode"; review of #983), by keyboard and shut over what is not saved;
 // and the last look's walk of what is unwritten (loka-mgcff.24).
@@ -6,7 +7,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { book, cart, file, LONG, search, sheet, until } from './builder.ts';
+import { book, cart, file, LONG, search, sheet, stays, until } from './builder.ts';
 import { LABEL } from '../book/labels.ts';
 
 const SHELF = 'areas/economy_law/replenish/yard_shelf.json';
@@ -231,48 +232,119 @@ for (const width of [1280, 390])
     },
   );
 
-// Breaks (review of #989, S3): a Delete refused after its page was closed told nowhere, so the thing passes for deleted.
-test('a Delete refused once its page is closed is told on the news line', LONG, async () => {
-  const p = await book(390);
-  await search(p, 'an apple', /^an apple/);
-  await press(p, 'Everything else');
+const go = async (p: Page, ...names: (string | RegExp)[]) => {
+  for (const name of names) await p.getByRole('button', { name, exact: true }).first().click();
+};
+/** A quest read down to where it adds an ending: the top of its page is out of sight. */
+const ending = async (p: Page) => {
+  await search(p, 'carry_letter', /letter/);
+  await go(p, 'Edit the goal', '＋ Add to it');
+  await p.getByRole('button', { name: 'Add ending' }).scrollIntoViewIfNeeded();
+};
+const refuse = (p: Page, what: string, when?: Promise<void>) =>
+  p.route(`**/__author/${what}`, async (r) => {
+    await when;
+    await r.fulfill({ status: 409, body: '"refused here"' });
+  });
+/** Delete, then `leave` before the answer. */
+const late = async (p: Page, leave: string) => {
   let answer = () => {};
-  const shut = new Promise<void>((r) => (answer = r));
-  await p.route('**/__author/**', async (r) => (await shut, await r.continue()));
-  await sheet(p)
-    .getByRole('button', { name: /^Delete / })
-    .click();
-  await p.getByRole('button', { name: LABEL.close, exact: true }).first().click();
-  await sheet(p).waitFor({ state: 'detached' });
+  await refuse(p, 'delete', new Promise((r) => (answer = r)));
+  await go(p, 'Everything else', /^Delete /, leave);
   answer();
-  const why = p.getByTestId('loka-refused');
-  await why.waitFor();
-  assert.equal(await why.count(), 1);
-  assert.ok(
-    await why.evaluate((e) => {
-      const { top, bottom } = e.getBoundingClientRect();
-      return top >= 0 && bottom <= innerHeight;
-    }),
-    'in sight',
-  );
-  await p.getByRole('button', { name: 'Project', exact: true }).first().click();
-  await why.waitFor({ state: 'detached' });
-  await p.close();
-});
+};
+const kept = async (p: Page) => {
+  await refuse(p, 'change');
+  await ending(p);
+  await p.getByPlaceholder('Ending', { exact: false }).first().fill('kept');
+  await go(p, 'Add ending');
+};
+const UNNAMED = /^Type the .*name first/;
+const REFUSED: [what: string, widths: number[], says: RegExp, act: (p: Page) => Promise<void>][] = [
+  [
+    'Project, beside a quest read down',
+    [1280],
+    UNNAMED,
+    async (p) => {
+      await ending(p);
+      await go(p, '＋ Add something', 'New behaviour');
+    },
+  ],
+  [
+    'Project, beside a page over the one an Add is open in',
+    [1280],
+    UNNAMED,
+    async (p) => {
+      await go(p, /^Behind this page/, 'Add a person or item');
+      await search(p, 'signpost');
+      await go(p, '＋ Add something', 'New behaviour');
+    },
+  ],
+  [
+    'Project, beside a person met in play',
+    [1280],
+    UNNAMED,
+    (p) => go(p, 'Hob, open', 'Project', '＋ Add something', 'New behaviour'),
+  ],
+  [
+    'an ending with no name',
+    [1280, 390],
+    UNNAMED,
+    async (p) => {
+      await ending(p);
+      await go(p, 'Add ending');
+    },
+  ],
+  ['an ending the server refuses', [1280, 390], /^refused here$/, kept],
+  [
+    'an ending the server refuses, its page read down and the window reloaded',
+    [1280, 390],
+    /^refused here$/,
+    async (p) => {
+      await kept(p);
+      await p.getByRole('alert').filter({ visible: true }).waitFor();
+      await p.getByRole('button', { name: 'Edit the goal' }).hover();
+      await p.mouse.wheel(0, 400);
+      await p.waitForTimeout(300); // mutate-skip: timing, the place read to is kept
+      await stays(p, async () => void (await p.reload()));
+    },
+  ],
+  [
+    'a Delete, its page closed before the answer',
+    [1280, 390],
+    /^refused here$/,
+    async (p) => {
+      await search(p, 'an apple', /^an apple/);
+      await late(p, LABEL.close);
+    },
+  ],
+  [
+    'a Delete, a person left before the answer',
+    [1280, 390],
+    /^refused here$/,
+    async (p) => {
+      await go(p, 'Hob, open');
+      await late(p, LABEL.leave);
+    },
+  ],
+];
 
-// Breaks (review of #989, N2): on a wide window a refusal said, and read out, on the page and on Project beside it.
-test('a refusal beside Project is one alert', LONG, async () => {
-  const p = await book(1280);
-  await p.route('**/__author/change', (r) => r.fulfill({ status: 409, body: '"refused here"' }));
-  await search(p, 'nell', /^Nell/);
-  await press(p, '＋ Add to it');
-  await press(p, 'Schedule');
-  const why = p.getByTestId('loka-refused');
-  await why.first().waitFor();
-  assert.ok(
-    await p.getByRole('textbox', { name: 'Search' }).first().isVisible(),
-    'Project is open',
-  );
-  assert.equal(await why.count(), 1);
-  await p.close();
-});
+// Breaks (review of #989, R1, R2, S3, R4): a refusal told out of sight, on a page that is shut or not the one shown, or twice.
+for (const [what, widths, says, act] of REFUSED)
+  for (const width of widths)
+    test(`at ${width}, a refusal is one alert in sight: ${what}`, LONG, async () => {
+      const p = await book(width);
+      await act(p);
+      const why = p.getByRole('alert').filter({ visible: true });
+      await why.first().waitFor();
+      await p.waitForTimeout(300); // mutate-skip: timing
+      assert.equal(await why.count(), 1);
+      assert.match(await why.innerText(), says);
+      const seen = await why.evaluate((e) => {
+        const { left, right, top, bottom } = e.getBoundingClientRect();
+        const at = (y: number) => e.contains(document.elementFromPoint((left + right) / 2, y));
+        return at(top + 2) && at(bottom - 2);
+      });
+      assert.ok(seen, 'all of it is in the window, with nothing over it');
+      await p.close();
+    });

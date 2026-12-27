@@ -84,8 +84,7 @@ import { plays, world } from './formwrite.ts';
 import { back as backIn } from './back.ts';
 import { hold } from './hold.ts';
 import { opens, refocus, tabbed, toTab } from './focus.ts';
-import { openIn } from './one.ts';
-import { at, NEWS, refusal } from './refused.tsx';
+import { NEWS, refusal } from './refused.tsx';
 export { tagged } from '../prose_rules.ts';
 export { Unbroken } from './unbroken.tsx';
 const WORDS = {
@@ -248,8 +247,7 @@ async function putBack(w: Done) {
   // the chip's own ids, not the editor's newest: after a reload the editor's journal is gone
   if ('ids' in w) {
     unborn();
-    // told on the strip, as no sheet may be open
-    const ok = await run(() => (at(NEWS), putBackIds(io, [...w.ids])));
+    const ok = await run(() => putBackIds(io, [...w.ids]));
     return ok ? backFrom(w) : redrawStrip();
   }
   const undone = io.post('undo', { id: w.id, key: w.key, words: w.words }); // io: it dims under Building… too
@@ -272,7 +270,6 @@ sheets.checks = {
     checked(heard, api!, () => set(wideNow ? uncovered(builder) : cleared(builder)), redrawStrip),
 };
 known.sheets = () => builder.sheets ?? [];
-known.paged = () => wideNow && !!(laid(known.sheets()).over || openIn(known.here() ?? ''));
 addWith(adding);
 Object.assign(TABS, { contents: CONTENTS.contents, map: MAP.map, checks: count({}) });
 /** The places' tabs: the one open is chosen. Its own press shuts it where it is in sight, else comes back to it from the
@@ -349,7 +346,7 @@ export function Strip({ children }: { children: ReactNode }) {
         {wide && <View key="margin" style={ASIDE} />}
         <View key="page" style={wide ? { width: COLUMN } : { flex: 1 }}>
           <View
-            {...({ inert: !!over } as object)} // under it, no press, key or screen reader reaches the Book
+            {...({ inert: !!over, dataSet: { spot: 'book' } } as object)} // under it, no press, key or screen reader reaches the Book
             style={page(working())} /* the Book keeps its place as sheets open */
             testID="loka-book" /* page.ts reads the page's palette under it */
           >

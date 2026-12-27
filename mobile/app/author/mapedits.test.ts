@@ -312,7 +312,7 @@ test('a field refused while Undo puts back leaves the strip saying nothing about
   held = undefined;
   await settle();
   const said = strip()
-    .filter((e) => e.type === 'Text')
+    .filter((e) => e.type === 'Text' && e.props.testID !== 'loka-refused') // the field's own refusal
     .map((e) => String(e.props.children));
   assert.ok(!said.some((t) => t.includes('Not written')), String(said));
 });

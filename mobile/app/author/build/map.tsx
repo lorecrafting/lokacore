@@ -13,7 +13,7 @@ import { boxed, glyph, mapKey, named, titled } from './mapcontrols.tsx';
 import { buildType, size, space } from '../../book/tokens.ts';
 import { ink, ROW } from './build.ts';
 import { known } from './known.ts';
-import { ed, openNamed, refusalBeside, run } from './roomedit.tsx';
+import { ed, openNamed, refusal, run } from './roomedit.tsx';
 import { moveTo } from './areapick.tsx';
 import { act, sheets } from './sheet.tsx';
 
@@ -412,7 +412,7 @@ function body() {
   localStorage.setItem(PICKED, selected ?? '');
   const unplaced = rooms().filter((r) => !r.at);
   return [
-    refusalBeside(),
+    refusal(),
     <Drawing key="ground" drawn={map.onLevel(rooms(), level())} />,
     selected ? bar(chosen()) : null,
     unplaced.length ? (

@@ -81,6 +81,7 @@ function block(late: boolean, lines: ReactNode) {
     <View
       key={opened()}
       testID="loka-open"
+      {...({ dataSet: { spot: opened() } } as object)}
       style={{ minHeight: late && id === opened() ? height : undefined }}
       onLayout={(e) =>
         late ||

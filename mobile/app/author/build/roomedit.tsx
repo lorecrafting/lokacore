@@ -24,7 +24,7 @@ import { kindOf, oneName, refOf, stem } from './refs.ts';
 import { anew, moved } from './latest.ts';
 import { wrote } from './newborn.ts';
 import { shutOne } from './one.ts';
-import { at, lastRefusal, NEWS, refusal, refuse, unread, unsaid } from './refused.tsx';
+import { at, lastRefusal, pressedIn, refusal, refuse, unread, unsaid } from './refused.tsx';
 import { DOWN, known } from './known.ts';
 import { act, Foot, greyed, pressing, main, rare } from './sheet.tsx';
 
@@ -54,7 +54,7 @@ let busy = false; // one gesture at a time: a press while one runs does nothing
 let ran: Promise<void> = Promise.resolve(); // the gesture running now
 let field = false; // it writes a typed field as the author leaves it
 let waiting = 0; // typed fields left while it writes: each is written after it
-let waited = false; // the gesture starting now is one of those
+let waited: string | undefined; // the gesture starting now is one of those, pressed in this spot
 let asking: { key: string; files: string[]; answer: (yes: boolean) => void } | undefined;
 let saved = (_ids: number[], _what: string) => {}; // Build.tsx's Undo chip
 let compiling = false; // a write landed and no compile has answered since
@@ -130,11 +130,10 @@ export const running = () => busy;
 /** The write of the field an act's press just left, if one runs: settled, and its words kept if it was refused. */
 export const leaving = () =>
   busy && field ? ran.then(() => new Promise((r) => setTimeout(r))) : undefined;
-export { refusal, refusalBeside, refused, unsaid } from './refused.tsx';
+export { refusal, refused, unsaid } from './refused.tsx';
 
-/** The author has gone to another sheet: the last refusal goes; one still to come, or come as they pressed, is said on the
- * news line, as the page they left would say it out of sight. */
-export const left = () => (busy || unread() ? at(NEWS) : unsaid());
+/** The author has gone to another sheet: the last refusal goes, but not one come as they pressed. */
+export const left = () => unread() || unsaid();
 
 /** Shows refusal `why`, nothing sent, in its `place` (refused.tsx); one arriving while a gesture writes is kept, not dropped. */
 export const tell = (why: string, place = '') =>
@@ -142,7 +141,8 @@ export const tell = (why: string, place = '') =>
 
 /** Runs one gesture; a refusal (a thrown or returned reason) shows in the sheet. Resolves whether it
  * went through: false when refused, or never run (no api; another gesture writing, said only as
- * `busyNote`, as a press pressed twice is a double-tap; loka-x1frg). `what` names its Undo chip. */
+ * `busyNote`, as a press pressed twice is a double-tap; loka-x1frg). `what` names its Undo chip. What the write it `waited`
+ * for was refused with is kept, seen by no one yet. */
 export async function run(
   go: () => Promise<unknown>,
   busyNote = '',
@@ -158,10 +158,10 @@ export async function run(
   if (!api) return false;
   if (busy && field && queues) return next(go, busyNote, what);
   if (busy) return (busyNote && tell(busyNote), false);
-  // what the write it waited for was refused with, or the press it runs from, is seen by no one yet
-  if (!waited) (anew(), unread() || unsaid());
+  if (waited === undefined) (anew(), left());
+  at('', waited);
   const before = lastRefusal();
-  waited = false;
+  waited = undefined;
   busy = true;
   field = !!busyNote;
   hold.write(true);
@@ -186,10 +186,11 @@ export async function run(
 
 /** `go` once the field writing now is done; no reload between the two, which would lose the words waiting here. */
 async function next(go: () => Promise<unknown>, busyNote: string, what: string) {
+  const from = pressedIn();
   waiting++;
   await ran;
   waiting--;
-  waited = true;
+  waited = from;
   return run(go, busyNote, what, true);
 }
 export { inRow };
@@ -250,10 +251,8 @@ export async function keptOpen(
   write: () => Promise<unknown>,
 ) {
   open((known.born = id));
-  at(''); // opened by the gesture, not by the author: refused, the page says so
   await write().catch((e) => {
-    const place = lastRefusal().at; // the news line's, once the author has left
-    if (!now?.made) (close(id), at(place));
+    if (!now?.made) close(id);
     throw e;
   });
 }
@@ -296,7 +295,7 @@ export const dropIn = (key: string, file: string | undefined, shut: string) =>
 export function foot(key: string, file: string | undefined, shut: string, refs?: number) {
   if (asking?.key === shut) {
     const { files, answer } = asking;
-    const say = (yes: boolean) => () => ((asking = undefined), answer(yes));
+    const say = (yes: boolean) => () => ((asking = undefined), at(shut), answer(yes));
     return (
       <View key="foot" style={row}>
         <Text style={inRow}>{WORDS.also(files)}</Text>

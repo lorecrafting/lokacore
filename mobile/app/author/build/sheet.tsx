@@ -8,6 +8,7 @@ import { act, greyed, main, pressing, rare, tabbed, unless } from './act.tsx';
 import { openSource } from './source.ts';
 import { CONTROL, INSET, PANE } from './pane.tsx';
 import { known } from './known.ts';
+import { remeasure } from './refused.tsx';
 import { GROWS } from './arrive.ts';
 
 const LATE = 500; // ms
@@ -57,7 +58,8 @@ export function Foot({ file }: { file: string }) {
 /** A page of Build's is the Book's paper; a list or a tool beside it is card (§5). */
 const paper = (id: string) => ink(isPage(id) ? 'bg' : 'card');
 type Shown = { id: string; y?: number; scrolled: (y: number) => void };
-/** Sheet `id`, scrolled back to `y` when it is drawn again, after a reload or a sheet over it closed. */
+/** Sheet `id`, scrolled back to `y` when it is drawn again, after a reload or a sheet over it closed. Its
+ * kind line stays with the title over it, however long the page. */
 export function Sheet({ id, y, scrolled }: Shown) {
   const scroller = useRef<ScrollView>(null); // one across renders: a body's rows redraw it
   // Restored on each size change, its body's or its own, till the author's own scroll or press (a control must not
@@ -65,12 +67,11 @@ export function Sheet({ id, y, scrolled }: Shown) {
   const want = useRef(y);
   const theirs = () => void (want.current = undefined);
   const restore = () =>
-    want.current && scroller.current?.scrollTo({ y: want.current, animated: false });
+    want.current && (scroller.current?.scrollTo({ y: want.current, animated: false }), remeasure());
   const [s, arg] = parts(id);
   const drawn = s?.body(arg);
   const head = all(drawn).find((x) => x?.key === 'inspected');
   const body = less(drawn, head);
-  // the kind line stays with the title over it, however long the page
   return (
     <>
       {head && <View style={[INSET, { backgroundColor: paper(id) }]}>{head}</View>}
@@ -216,6 +217,7 @@ export function Frame({ id, under: sheet, page, at, wide, scrolled, back, close,
       role={beside && PLACES.includes(id) ? 'region' : 'dialog'}
       aria-modal={wide ? undefined : true}
       aria-label={called(id)}
+      {...({ dataSet: { spot: id } } as object)} // a refusal of a press in it stands in it (refused.tsx)
       style={[
         { backgroundColor: paper(id), borderColor: ink('line') },
         beside ? BESIDE : COVER,

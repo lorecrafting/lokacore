@@ -19,7 +19,7 @@ import { note } from './note.tsx';
 import { commandListed, laidOut, pick } from './palette.tsx';
 import * as quiet from './quiet.tsx';
 import { recentRows, saidInRow } from './recent.tsx';
-import { inRow, io, noted, refusalBeside, row, run, tell } from './roomedit.tsx';
+import { inRow, io, noted, refusal, row, run, tell } from './roomedit.tsx';
 import { keyOf } from './saidline.tsx';
 import { searchRows, seek, sought } from './search.tsx';
 import { act, CONTROL, sheets } from './sheet.tsx';
@@ -284,7 +284,7 @@ const FOOT = {
 sheets.contents = {
   title: () => WORDS.contents,
   body: () => [
-    opened.has(RECENT) && !sought() && saidInRow() ? null : refusalBeside(),
+    opened.has(RECENT) && !sought() && saidInRow() ? null : refusal(),
     ...searchRows(commandListed, pick, offered),
     ...(sought()
       ? []

@@ -17,7 +17,7 @@ Object.assign(globalThis, {
 const { at, keepRefusal, NEWS, refusal, refuse, refused, takeRefusal, unread, unsaid } =
   await import('./build/refused.tsx');
 const { opens } = await import('./build/one.ts');
-const { run, wire } = await import('./build/roomedit.tsx');
+const { left, run, wire } = await import('./build/roomedit.tsx');
 const { seek } = await import('./build/search.tsx');
 const send = (type: string, inside = false, more = {}, on = 'loka-refused') => {
   const closest = (s: string) =>
@@ -77,10 +77,30 @@ test('a refusal is unread from its coming to the next press', () => {
   assert.equal(unread(), false);
 });
 
-// Breaks (review of #989, S3): a Delete's refusal gone with the person or item shut in the room, where it stood.
-test('a refusal under what is shut in the room goes to the news line', () => {
-  at('npc:hob');
+// Breaks (review of #989, R3): a refusal come as the author pressed to go elsewhere, gone with the page they left; or
+// one read there standing on.
+test('a page left takes the refusal away, but not one come since the press', () => {
+  send('pointerdown');
+  left();
+  assert.equal(refused(), '');
+  send('pointerdown');
+  refuse('in use');
+  left();
+  assert.ok(refusal(NEWS));
+});
+
+// Breaks (review of #989, R3): a refusal of what was pressed in a thing now shut in the room not drawn on the news line.
+test('what is refused after its place in the room is shut is on the news line', async () => {
+  wire((async () => [200, {}]) as never, () => {}, () => {}); // prettier-ignore
+  let answer = () => {};
+  const ran = run(async () => {
+    at('npc:hob');
+    await new Promise<void>((r) => (answer = r));
+    return 'in use';
+  });
   opens('');
+  answer();
+  await ran;
   assert.ok(refusal(NEWS));
 });
 

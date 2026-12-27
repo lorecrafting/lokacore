@@ -15,13 +15,6 @@ export const arrive = (at: string) => (el: unknown) => {
   if (over) over.scrollTop += part.getBoundingClientRect().top - over.getBoundingClientRect().top;
   if (fresh && !isBox(globalThis.document?.activeElement)) setTimeout(() => firstBox(part)); // once what it is on stands
 };
-/** The ref of words that come in their own time, after a write: scrolls just far enough to show them as they are drawn. */
-export const inSight = (el: unknown) => {
-  const over = el ? scroller(el as HTMLElement) : null;
-  if (!over) return;
-  const under = (e: Element) => e.getBoundingClientRect().bottom;
-  over.scrollTop += Math.max(0, under(el as HTMLElement) - under(over));
-};
 
 const SOON = 1000; // ms after a press in which what it opened is read and drawn
 let pressed: { el: Element; at: number; bottom: number } | undefined; // none after a reload, which goes back to where the author was
