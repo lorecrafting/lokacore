@@ -1,0 +1,221 @@
+// JavaScript the kernel uses, one kind to a function, for elixir.test.ts: each answers here and as
+// Elixir (kernel/ts/elixir) what the test says it does. Answers are JSON, so an undefined is
+// written out as text.
+import { pick, total as sum, type Tally } from './helpers.ts';
+
+type Row = { readonly id: string; readonly tags?: readonly string[]; readonly next?: Row };
+const ROWS: readonly Row[] = [
+  { id: 'b', tags: ['x', 'y'] },
+  { id: 'a', next: { id: 'c' } },
+];
+const { low, high = 9 }: { low: number; high?: number } = { low: 1 };
+const STEPS = { up: (n: number) => n + 1, down: (n: number, by = 2) => n - by } as const;
+
+export const early = () => ROWS.map((r) => leave(r));
+function leave(r: Row): string {
+  if (!r.tags) return 'none';
+  for (const t of r.tags) {
+    if (t === 'x') continue;
+    if (t === 'y') return t;
+  }
+  return 'end';
+}
+
+export function branches() {
+  const out: string[] = [];
+  for (const n of [0, 1, 2, 3]) {
+    let word = 'many';
+    if (n === 0) word = 'zero';
+    else if (n === 1) {
+      out.push('one');
+      continue;
+    } else word += '!';
+    if (n === 3) break;
+    out.push(word);
+  }
+  return out;
+}
+
+export function loops() {
+  let sum = 0;
+  for (let i = 0; i < 5; i++) if (i % 2) sum += i;
+  let n = 3;
+  while (n > 0) n--;
+  do n += 2;
+  while (n < 5);
+  const keys: string[] = [];
+  for (const k in { z: 1, a: 2, 10: 3, 9: 4 }) keys.push(k);
+  for (;;) if (++sum > 6) return [sum, n, keys];
+}
+
+/** A queue that grows while it is read, and a Set and a Map that do. */
+export function growing() {
+  const queue = [3];
+  for (const n of queue) if (n > 0) queue.push(n - 1);
+  const seen = new Set(['a']);
+  for (const s of seen) if (s.length < 3) seen.add(`${s}a`);
+  const paths = new Map([[1, 'x']]);
+  for (const [k, v] of paths) if (k < 3) paths.set(k + 1, v + k);
+  return [queue, [...seen], [...paths], paths.size, seen.has('aa')];
+}
+
+export function switches() {
+  const word = (n: number) => {
+    let said = '';
+    switch (n) {
+      case 0:
+      case 1:
+        return 'few';
+      case 2:
+        said = 'two';
+      // falls through
+      case 3:
+        said += '+';
+        break;
+      default:
+        said = 'lots';
+    }
+    return said;
+  };
+  return [0, 1, 2, 3, 4].map(word);
+}
+
+/** An object's keys keep the order they were added, whole numbers first. */
+export function order() {
+  const o: { [k: string]: number } = { zed: 1, 2: 0, amy: 2 };
+  o.new = 3;
+  o[1] = 4;
+  delete o.zed;
+  o.zed = 5;
+  const { amy, ...rest } = o;
+  return [
+    Object.keys(o),
+    Object.entries({ ...o, amy: 9, bob: 1 }),
+    rest,
+    Object.values(Object.fromEntries(Object.entries(rest).reverse())),
+    amy,
+  ];
+}
+
+/** Two names for one array or object see each other's changes. */
+export function sharing() {
+  const tally: Tally = { n: 0, seen: [] };
+  const same = tally;
+  same.seen.push('a');
+  count(tally, 'b');
+  const row = { at: 1, tally };
+  row.tally.n += 5;
+  const rows: { [k: string]: string[] } = {};
+  (rows.x ??= []).push('1');
+  (rows.x ??= []).push('2');
+  const copy = { ...tally, n: 0 };
+  copy.n++;
+  return [tally, same === tally, copy.n, rows, copy === tally];
+}
+function count(t: Tally, word: string) {
+  t.n++;
+  t.seen.push(word);
+}
+
+export function arrays() {
+  const a = [5, 1, 10, 2];
+  const sorted = [...a].sort((x, y) => x - y);
+  const texts = [...a].sort();
+  const cut = a.splice(1, 2, 7, 8, 9);
+  const last = a.pop();
+  a.unshift(0);
+  const first = a.shift();
+  a[1] = 70;
+  return [
+    ...[a, sorted, texts, cut, last, first],
+    ...[a.slice(-2), a.slice(1, 2), a.at(-1), a.indexOf(8), a.includes(3), a.concat([1], 2)],
+    ...[a.findIndex((x) => x === 70), a.find((x) => x > 99) === undefined, a.join('-')],
+    a.reduce((n, x, i) => n + x * i, 0),
+    [[1], [2, 3]].flat(),
+    a.flatMap((x, i) => (i ? [x, i] : [])),
+    a.filter((_, i) => i > 1),
+    [a.every((x) => x > 4), a.some((x) => x > 70)],
+    a.filter((x) => x > 6).pop(),
+  ];
+}
+
+export function empties() {
+  const r: Row = { id: 'q' };
+  const n: number | null = pick([null, 0], 0);
+  return [
+    ...[r.next?.next!.id ?? 'no', r.tags?.length ?? -1, n ?? 'null', n == null, r.next == null],
+    ...[n || 'or', n && 'and', !!n, typeof r.next, String(undefined), `${null}`],
+    ...['id' in r, 'next' in r, Object.hasOwn(r, 'id')],
+    { ...(r.next && { gone: 1 }), kept: 1 },
+  ];
+}
+
+export function numbers() {
+  const far = [Infinity, 3].sort((a, b) => a - b);
+  return [
+    ...[7 / 2, 6 / 2, -7 % 3, Math.floor(-7 / 2), Math.ceil(1.2), Math.max(1, 4, 2), Math.min()],
+    ...[Math.abs(-3), Math.sign(-9), 0xff & 0x0f, 5 ^ 1, 1 << 31, -1 >>> 28, 6 | 1],
+    ...[Number.isSafeInteger(9007199254740992), Number.isInteger(1.5), Number('12'), +'x' > 0],
+    ...[(255).toString(16), String(0.5), 1 + 2 + 'x', Infinity - Infinity >= 0, far[0], low, high],
+  ].map((n) => (n === Infinity ? 'inf' : n));
+}
+
+export function texts() {
+  const s = 'Añ😀z';
+  return [
+    ...[s.length, s.slice(1, 2), s.slice(-1), s[0], [...s].length, 'é' < 'z', 'a' < 'b'],
+    ...['7'.padStart(3, '0'), 'a.b.c'.split('.'), 'a-b-a'.replaceAll('a', 'x'), ' x '.trim()],
+    ...['Ab'.toLowerCase(), 'Ab'.toUpperCase(), 'abc'.startsWith('ab'), 'abc'.includes('bc')],
+    ...[/^\d+$/.test('12\n'), /^[a-z_]+$/.test('a_b'), 'k:v'.match(/^(\w):(\w)$/)?.[2]],
+    'quote " slash \\ hash #{x} line \n',
+  ];
+}
+
+class Refused extends Error {
+  code: string;
+  constructor(code: string) {
+    super(code);
+    this.code = code;
+  }
+}
+
+export function errors() {
+  const risky = (n: number) => {
+    try {
+      if (n === 1) throw new Refused('one');
+      if (n === 2) return 'two';
+      return ['ok', n];
+    } catch (e) {
+      if (e instanceof Refused) return e.code;
+      throw e;
+    }
+  };
+  return [0, 1, 2].map(risky);
+}
+
+export function functions() {
+  const fact = (n: number): number => (n < 2 ? 1 : n * fact(n - 1));
+  const name = pick(['up', 'down'] as const, 1);
+  const args: [number, number] = [9, 4];
+  const { id, tags: [, second = 'none'] = [], next: { id: deep } = { id: 'dflt' } } = ROWS[0];
+  let [a, b] = [1, 2];
+  [a, b] = [b, a];
+  return [
+    fact(5),
+    STEPS[name](5),
+    STEPS.down(...args),
+    sum(1, 2, 3),
+    id,
+    second,
+    deep,
+    a,
+    b,
+    hoisted(),
+  ];
+  function hoisted() {
+    return hidden(3);
+    function hidden(n: number) {
+      return n * 2;
+    }
+  }
+}
