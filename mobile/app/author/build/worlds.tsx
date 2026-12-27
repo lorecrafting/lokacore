@@ -10,7 +10,9 @@ import { ink, keep } from './build.ts';
 import { RULED } from './fieldstyle.ts';
 import { known } from './known.ts';
 import { inRow, refusal, row, run, tell } from './roomedit.tsx';
-import { opened as open, toggle } from './formwrite.ts';
+import type { Value } from './quiet.tsx';
+import { card, rowOf } from './settingsrows.tsx';
+import { joined } from './worldtab.tsx';
 import { act } from './sheet.tsx';
 
 // placeholder: the owner writes these words
@@ -19,11 +21,13 @@ export const WORDS = {
   name: 'the new world’s name',
   blank: 'New world',
   first: 'Type the new world’s name first.',
-  copy: (title: string) => `New copy of ${title}`,
+  blankOne: 'a blank world',
+  copyThis: 'a copy of this one',
+  copyOther: 'a copy of another',
   stuck: (name: string) => `${name} did not open: see the watcher's terminal`,
   updating: (name: string) => `Opening ${name}…`,
   wait: 'One world at a time: wait for this one to open',
-  samples: 'Samples',
+  sample: 'a sample',
 };
 type Worlds = { current: string; worlds: { name: string; title: string }[] };
 // the world left's keys (panel.tsx PLACE, play.tsx START, Build.tsx KEPT, map.tsx PICKED, scene.tsx ROW)
@@ -38,7 +42,6 @@ let all: Worlds | undefined;
 let asked = false;
 const names: Record<string, string> = {}; // the new world's name as typed, by the page it is typed on
 let opening = ''; // the world a switch waits on
-const SAMPLES = 'worlds samples'; // the fold's key in the sheet's open set
 // a sampler is a mechanic's demonstration, not a world to author (lantern_proof: worlds.ts FROZEN)
 const sample = (name: string) => name.endsWith('_sampler');
 
@@ -66,10 +69,7 @@ async function go(sent: { name: string; new?: true; from?: string; title?: strin
 function ask() {
   asked = true;
   void known.api?.('/world').then(
-    ([status, w]) =>
-      status === 200
-        ? ((all = w), sample(w.current) && open.add(SAMPLES), known.redraw()) // the current one shown
-        : (asked = false),
+    ([status, w]) => (status === 200 ? ((all = w), known.redraw()) : (asked = false)),
     () => (asked = false),
   );
 }
@@ -116,47 +116,56 @@ export const newWorld = (on = 'project') => {
   ];
 };
 
-/** Each listed world's switch, then its copy row's buttons (the copies follow the same split). */
-const picks = (list: Worlds['worlds']) =>
+/** A world's title, with its folder when another's is the same. */
+const called = (w: Worlds['worlds'][number]) =>
+  all!.worlds.some((o) => o !== w && o.title === w.title) ? `${w.title} (${w.name})` : w.title;
+const pressed = (text: string, key: string, press: () => void): Value => ({
+  ...{ text, key, open: false, press },
+});
+const theirs = (list: Worlds['worlds']) =>
   list.map((w) =>
-    act(
-      w.title,
-      w.name === all!.current ? () => {} : pick(() => ({ name: w.name })),
-      undefined,
+    pressed(
+      called(w),
       `world ${w.name}`,
-      w.name === all!.current,
+      pick(() => ({ name: w.name })),
     ),
   );
-const copies = (list: Worlds['worlds']) =>
-  list.map((w) => act(WORDS.copy(w.title), make('worlds', w.name), undefined, `copy ${w.name}`));
-
-/** Real worlds first, then a Samples fold (closed unless the current world is a sampler) above the
- * name row, whose copies take the samplers' while it is open. */
+const each = (list: Value[]) => (
+  <View style={row}>{list.map((v) => act(v.text, v.press, undefined, v.key))}</View>
+);
+/** The world this is, the others to open, the samplers in a card of their own, and a new one: blank, or a copy of any. */
 export function worldRows() {
   if (!asked) ask();
-  const real = all?.worlds.filter((w) => !sample(w.name)) ?? [];
-  const samples = all?.worlds.filter((w) => sample(w.name)) ?? [];
-  const shown = open.has(SAMPLES);
+  const here = all?.worlds.find((w) => w.name === all!.current);
+  const others = all?.worlds.filter((w) => w !== here) ?? [];
+  const [real, samples] = [others.filter((w) => !sample(w.name)), others.filter((w) => sample(w.name))]; // prettier-ignore
+  const copy = (w: Worlds['worlds'][number], text = called(w)) =>
+    pressed(text, `copy ${w.name}`, make('worlds', w.name));
+  const open = [...theirs(real), ...(samples.length ? [card(WORDS.sample)] : [])];
+  const start = [
+    pressed(WORDS.blankOne, 'blank world', make('worlds')),
+    ...(here ? [copy(here, WORDS.copyThis)] : []),
+    ...(others.length ? [card(WORDS.copyOther)] : []),
+  ];
   return [
     refusal(),
     opened(),
-    <View key="worlds" style={row}>
-      {picks(real)}
-    </View>,
-    samples.length ? (
-      <View key="samples fold" style={row}>
-        {act(WORDS.samples, () => toggle(SAMPLES), shown, `fold ${SAMPLES}`)}
-      </View>
-    ) : null,
-    shown ? (
-      <View key="samples" style={row}>
-        {picks(samples)}
-      </View>
-    ) : null,
+    all &&
+      rowOf(
+        'worlds',
+        [
+          ...(here ? [`This is ${called(here)}. `] : []),
+          ...(open.length ? ['Open ', ...joined(open, ' or '), ', or start '] : ['Start ']),
+          ...joined(start, ' or '),
+          '.',
+        ],
+        {
+          [WORDS.sample]: () => each(theirs(samples)),
+          [WORDS.copyOther]: () => each([...real, ...samples].map((w) => copy(w))),
+        },
+      ),
     <View key="new world" style={row}>
       {newWorld('worlds')}
-      {copies(real)}
-      {shown ? copies(samples) : null}
     </View>,
   ];
 }

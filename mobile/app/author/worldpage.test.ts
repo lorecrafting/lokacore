@@ -1,4 +1,4 @@
-// size: allow 542, eight kinds' pages are read and pressed over one mocked /story
+// size: allow 561, eight kinds' pages are read and pressed over one mocked /story
 // A spawn's, a transport's, a building's, a liquid's, a bleed's, a service's, a door's, a topic's, an area's and a pattern's own
 // page (loka-mgcff.9, .23; author/build/worldpage.tsx, servicepage.tsx, area.tsx, patterns.tsx): each says only what the game does, and every field is still in reach.
 import assert from 'node:assert/strict';
@@ -215,9 +215,28 @@ test('a transport says what it costs, and a free one that it is free', async () 
   assert.match(paid, /boards it at the cart in hall and goes to yard\. It costs 5 coin, paid to Old Bram\. It is free while a corpse of theirs with something in it lies in hall\. The way back is back\./); // prettier-ignore
   const free = (await page('transports', { ...WHOLE.transports, fare: 0 })).says();
   assert.match(free, /goes to yard\. It is free\. The way back/);
+  const one = (await page('transports', { ...WHOLE.transports, fare: 1 })).says(); // Breaks: `It costs 1 pennies`
+  assert.match(one, /goes to yard\. The fare is 1, in coin, paid to Old Bram\. It is free while/);
 });
 
 // Breaks: a hit point's loss, its times or its end told wrong, and a part of the bleed's path left out.
+// Breaks: how a free transport is paid drawn as fields under Everything else (findings-DE change 2), or no longer reached
+// once it costs something.
+test('a free transport shows nothing of a payment, one that costs something all of it', async () => {
+  const paid = ['Paid in', 'Paid to', 'Free while their corpse is in'];
+  const shown = async (doc: object) => {
+    folds.clear();
+    const p = await page('transports', { ...WHOLE.transports, ...doc });
+    await p.press('Everything else');
+    const free = p.says();
+    if (p.labels().includes('＋ Add to it')) await p.press('＋ Add to it');
+    return paid.filter((k) => `${free}${p.says()}${p.labels()}`.includes(k));
+  };
+  assert.deepEqual(await shown({ fare: 0 }), []);
+  assert.deepEqual(await shown({ fare: 0, recovery_rooms: undefined }), []);
+  assert.deepEqual(await shown({ fare: 5, recovery_rooms: undefined }), [paid[2]]); // the two others are its sentence's
+});
+
 test('a bleed reads along its path', async () => {
   const p = await page('bleeds', WHOLE.bleeds);
   assert.match(bare(p.says()), /It begins.*When a hit starts it again.*While it lasts.*Every 6 seconds of game time, it takes 1 hit point\..*It ends.*After 1 minute of game time\..*Only the player can have it/); // prettier-ignore
@@ -517,7 +536,7 @@ test('a behaviour with no rule says so, and takes one', async () => {
   writes.splice(0);
   p.all().find((x) => String(x.key).startsWith('entry '))!.props.onPress({ stopPropagation: none }); // prettier-ignore
   await settle();
-  assert.match(p.says(), /drop \| Remove \| Not in the game yet\. It still needs: When\./);
+  assert.match(p.says(), /drop \| Not in the game yet\. It still needs: When\..* \| Remove drop/);
   assert.match(p.says(), /^(?!.*enters any room).*When \| …/); // Break: an event said before one is given, or no pick for one
   await p.press('…');
   await p.press('the player enters any room');

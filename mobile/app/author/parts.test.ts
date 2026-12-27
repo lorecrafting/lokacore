@@ -38,14 +38,20 @@ test('parts are counted by what they hold', () => {
   );
   assert.deepEqual(lines({ disposition: {}, shop: { offers: { a: {} } } }), [
     'Shop: 1 item',
-    'Attitude',
+    'Attitude: wary',
   ]);
   assert.deepEqual(lines({ slot: 'head', equip: {}, edible: {} }, 'item'), [
     'Equipment: head',
-    'Food',
-    'Other text',
-    'Weight and tags',
+    'Food: none',
+    'Other text: none',
+    'Weight and tags: none',
   ]);
+  // the pools by the names the game gives them, the words counted, not the fields that hold them
+  assert.deepEqual(lines({ resource_starts: { hp: 5, pennies: 2 } }), [
+    'Coin and pools: HP and pennies',
+  ]);
+  const said = { room_line: 'x', keywords: ['pie'], name_variants: [{}, {}] };
+  assert.ok(lines(said, 'item').includes('Other text: 4'), lines(said, 'item').join('|'));
 });
 
 // Breaks: the page scrolled back to the part at every redraw after its first, a write's too; or to a part no

@@ -1,4 +1,4 @@
-// size: allow 509, every case drives the one page and server this file stands in
+// size: allow 514, every case drives the one page and server this file stands in
 // Build's page hooks (build/page.ts; docs/rnd/in-game-builder-mode-2026-11-19.md decision 5, slice
 // 6.4) on a stand-in document: a double-click outside Build opens a line's field, the walk keys
 // step through Build's lines, and the Book's palette stays set as the --loka-<role> variables.
@@ -396,6 +396,11 @@ test("Checks' `here` counts the page's unwritten keys, recounted only when its l
   cellar.ref(box(4));
   await settle();
   assert.equal(redraws, before + 1);
+  const { drafts } = await import('./build/formwrite.ts');
+  drafts.set('items/rope.json:["grams"]', '-1'); // a field left refused: the strip tells of it, and once
+  for (let i = 0; i < 2; i++) await settle();
+  assert.equal(redraws, before + 2);
+  drafts.clear();
   title.ref(null); // a line the page no longer draws, its words still bound
   await settle();
   assert.equal(badge(m, strip.drawn), 'Checks · 7 unwritten · 4 here');

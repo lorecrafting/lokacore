@@ -11,6 +11,7 @@
     "*.test.ts",
     "tests/phone.ts",
     "tests/build.ts",
+    "tests/build_rows.ts",
     "tests/builder.ts",
     "tests/build_phone.ts",
     "tests/build_world.ts",

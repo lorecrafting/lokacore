@@ -1,6 +1,6 @@
-// size: allow 515, the person page's cases share one compiled world and its mocked server
 // A person's own page (author/build/person.tsx, captions.ts, schedule.tsx, combat.tsx): their fields in plain
 // words in the part that holds them, the Adds they lack, and what stands with a shop, a service and a spawn.
+// size: allow 536, a person's page and its sentences share one mocked world
 import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';
 import { beforeEach, test } from 'node:test';
@@ -387,6 +387,26 @@ test('a value within a list opens the list', async () => {
   assert.ok(
     inputs().some((n) => n.props.defaultValue === 'Hob, asleep'),
     words(drawn()),
+  );
+});
+
+// Breaks: another name told without when they go by it, which only a press on it then says.
+test('another name says when they go by it, and each value opens its own box', async () => {
+  const when = { op: 'has_item', item: 'pie' };
+  const d = {
+    name_variants: [
+      { when, description: 'x.asleep' },
+      { when, description: 'x.awake' },
+    ],
+  };
+  const said = personSaid(d, namer, NONE).flatMap((s) => s.said);
+  assert.match(
+    told(d),
+    /If [^“]*pie[^“]*, they are called “x\.asleep”\. If .*, they are called “x\.awake”\./,
+  );
+  assert.deepEqual(
+    said.flatMap((p) => (typeof p === 'string' || 'go' in p ? [] : [p.path.join('.')])),
+    ['name_variants.0.when', 'name_variants.0', 'name_variants.1.when', 'name_variants.1'],
   );
 });
 

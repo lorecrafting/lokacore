@@ -169,6 +169,7 @@ export const READS: Record<string, string> = {
 export const FLAT: Record<string, string[]> = {
   actions: ['outcomes', 'outcomes.success', 'outcomes.success.narration', 'target.aimed'],
   statuses: ['narration'],
+  dialogues: ['choices'],
   ...WORLD_FLAT,
 };
 /** A choice's words, by the engine's; its underscores read as spaces where it has none. */
@@ -201,6 +202,7 @@ const CHOICE: Record<string, string> = {
   continue: 'go on',
   presentation_only: 'as the game goes on',
   modal: 'fills the page',
+  permanent: 'until cured',
 };
 /** A fact's: whose value it is. */
 const SCOPE: Record<string, string> = { player: 'each player', instance: 'the whole world' };

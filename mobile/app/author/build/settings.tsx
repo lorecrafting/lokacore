@@ -1,6 +1,6 @@
 // The world's settings (loka-mgcff.10; docs/design/build-quiet.html): what it says of itself, a heading and a sentence a part
-// (settingssaid.ts), then, shut, what it may also have, and every other field of cartridge.json and its `world`, each in the
-// part an author looks for it in, one shown at a time, and the world's other files.
+// (settingssaid.ts), then, shut, what it may also have, and rows (settingsrows.tsx): what the game keeps and leaves out, each
+// other field of cartridge.json and its `world` in the part an author looks for it in, the worlds, and the files.
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import type { Shape } from '../../../../kernel/ts/play/generic.ts';
@@ -16,41 +16,51 @@ import { addsKey, restKey } from './itempage.tsx';
 import { known } from './known.ts';
 import { aimed, naming as calling, pathsOf, saying, valued, type Made } from './madepage.tsx';
 import { addOne, begin, needsFights } from './mechanic.tsx';
+import { numberRows, WORDS as BALANCE } from './numbers.tsx';
 import { foot } from './quiet.tsx';
 import { reveals } from './reveal.ts';
 import { row } from './roomedit.tsx';
+import { leftSaid } from './rowsaid.ts';
 import { SETTINGS } from './settingscaptions.ts';
+import { card, isOpen, openCard, programmerRow, rowOf, valuesRow } from './settingsrows.tsx';
 import { SECTIONS } from './settingssaid.ts';
-import { act, greyed, tabbed } from './sheet.tsx';
+import { act, greyed } from './sheet.tsx';
 import { naming } from './world.tsx';
-import { worldRows } from './worldtab.tsx';
+import { worldRows, WORDS as WORLDS } from './worlds.tsx';
+import { files, joined, keeps, leaves } from './worldtab.tsx';
 
 export const FILE = 'cartridge.json';
 /** Each part with its fields: cartridge.json's own, then those of its `world`. The first takes any that no part names. */
 const PARTS: [name: string, own: string[], world: string[]][] = [
   ['The game', [], []],
+  ['Name', ['title'], []],
   ['Time and weather', ['time_policy', 'calendar'], ['bell_cue']],
   ['Stats', [], ['derived', 'carry', 'bands', 'water', 'gear_budget']],
   ['Combat and death', [], ['combat', 'death', 'death_credit', 'theft', 'group']],
   ['Levels', [], ['levelling']],
   ['Movement', [], ['movement', 'mount', 'trails']],
+  ['Files', ['id', 'version', 'api_version', 'supported_profiles', 'requires'], []],
 ];
+/** Those with a row of their own words; the rest stand in one. */
+const APART = ['The game', 'Name', 'Files'];
 export const NAMES = PARTS.map(([name]) => name);
-const keyOf = (name: string) => `settings ${name}`; // in the sheet's open set, so a reload keeps it
-/** Picks part `name`: a field a Checks row still points at, which may have no box, no longer says which part shows. */
+/** Opens part `name`: a field a Checks row still points at, which may have no box, no longer says which part shows. */
 export const show = (name: string) => (unaim(aim.key), turnTo(name));
-/** Shows part `name`, and so all that no sentence says. */
-function turnTo(name: string) {
-  for (const n of NAMES) opened.delete(keyOf(n));
-  opened.add(keyOf(name)).add(restKey(FILE));
-}
-/** The part shown. */
-const shown = () => NAMES.find((n) => opened.has(keyOf(n))) ?? NAMES[0]!;
+/** Opens part `name`'s card, and so all that no sentence says. */
+const turnTo = (name: string) => (openCard(name), void opened.add(restKey(FILE)));
 /** The part the field at `path` is in. */
 export const partOf = (path: string[]) =>
   PARTS.find(([, own, world]) =>
     path[0] === 'world' ? world.includes(path[1]!) : own.includes(path[0]!),
   )?.[0] ?? NAMES[0]!;
+/** The others as the search finds them, by name or by what they set, in the words of their fields (search.tsx). */
+export const seekable = () => [
+  ...PARTS.filter(([name]) => !APART.includes(name)).map(([label, own, world]) => {
+    const said = Object.keys(SETTINGS).filter((k) => partOf(k.split('.')) === label);
+    return { label, key: [...own, ...world, ...said.map((k) => SETTINGS[k])].join(' ') };
+  }),
+  { label: BALANCE.tab, key: [BALANCE.pools, BALANCE.levels, BALANCE.fights].join(' ') },
+];
 
 type Fields = Extract<Shape, { as: 'object' }>;
 /** The writes `o` in `world`, which goes with its last field. */
@@ -87,8 +97,9 @@ const waits = (k: string, doc: Obj): string | undefined => {
   return !world.carry ? 'world.carry' : !doc.time_policy ? 'time_policy' : undefined;
 };
 const NO_CLOCK = 'not while an action takes time, or runs the game’s own wait';
-/** The Add of each field of the object at `path` that has nothing written; its part stands open once it is there. */
-function adding(at: At, path: string[], s: Fields, doc: Obj) {
+/** The Add of each field of the object at `path` that has nothing written, part `name`'s alone where one is given; its part
+ * stands open once it is there. */
+function adding(at: At, path: string[], s: Fields, doc: Obj, name?: string) {
   const value = path.length ? ((doc.world ?? {}) as Obj) : doc;
   const has = here(at, path, s, value);
   const start = (k: string) => () => {
@@ -97,7 +108,7 @@ function adding(at: At, path: string[], s: Fields, doc: Obj) {
     turnTo(partOf([...path, k]));
   };
   return Object.keys(s.props)
-    .filter((k) => k !== 'world' && !has(k))
+    .filter((k) => k !== 'world' && !has(k) && (!name || partOf([...path, k]) === name))
     .flatMap((k) => {
       const [name, whole] = [SETTINGS[[...path, k].join('.')] ?? k, WHOLE[k]];
       const wait = path.length ? waits(k, doc) : undefined;
@@ -111,12 +122,6 @@ function adding(at: At, path: string[], s: Fields, doc: Obj) {
       return act(`＋ ${name}`, () => (start(k)(), begin(whole)), undefined, `add ${k}`, undefined, whole === 'fights' ? waitGoes() : undefined); // prettier-ignore
     });
 }
-/** The parts of Everything else, `name`'s open. */
-const tabs = (name: string) => (
-  <View key="parts" style={row}>
-    {NAMES.map((n) => tabbed(n, () => (show(n), known.redraw()), undefined, n === name))}
-  </View>
-);
 /** What the world plays by, one sentence a section, and the paths those have. */
 function sections(m: Made, doc: Obj) {
   const { named, leads } = calling(m);
@@ -166,10 +171,8 @@ export function settings(
   const [w] = shapeOf(s.props.world, world, at.defs, at.seen);
   const hide = [...(at.hide ?? []), ...[...said, ...idle(doc, said)].map((p) => id(at, p))]; // a sentence has them
   const inWorld = worldAt(m, hide);
-  const chips = [...adding(at, [], s, doc), ...(w.as === 'object' ? adding(inWorld, ['world'], w, doc) : [])]; // prettier-ignore
-  const name = shown();
-  const rest = () => [
-    tabs(name),
+  const chips = (name?: string) => [...adding(at, [], s, doc, name), ...(w.as === 'object' ? adding(inWorld, ['world'], w, doc, name) : [])]; // prettier-ignore
+  const part = (name: string) => () => [
     <View key={name}>
       {share({ ...at, hide }, [], s, doc, name)}
       {w.as === 'object' && (
@@ -178,14 +181,65 @@ export function settings(
         </View>
       )}
     </View>,
-    ...worldRows(load),
-    drop,
+    <View key="adds" style={row}>
+      {chips(name)}
+    </View>,
   ];
+  const adds = chips();
   return [
     ...lines,
     foot(
-      chips.length ? fold(addsKey(FILE), () => <View style={row}>{chips}</View>) : undefined,
-      fold(restKey(FILE), rest),
+      adds.length ? fold(addsKey(FILE), () => <View style={row}>{adds}</View>) : undefined,
+      fold(restKey(FILE), () => rows(doc, more(at, doc, hide), part, drop)),
+    ),
+  ];
+}
+const small = (words: string) => words[0]!.toLowerCase() + words.slice(1);
+/** The fields the first part has that something is written in, in words, those of `hide` left to their sentences. */
+const more = (at: At, doc: Obj, hide: string[]) =>
+  [...Object.keys(doc).map((k) => [k]), ...Object.keys(doc.world ?? {}).map((k) => ['world', k])]
+    .filter((p) => p.join() !== 'world' && partOf(p) === NAMES[0] && !hide.includes(id(at, p)))
+    .map((p) => SETTINGS[p.join('.')])
+    .filter((words) => words !== undefined)
+    .map(small);
+/** What is typed in the card `name` and not saved, said while it is shut. */
+const left = (name: string) =>
+  isOpen(name) ? '' : leftSaid((file, path) => file === FILE && partOf(path.map(String)) === name);
+/** Everything else, a sentence a row: the game, what it plays by, the worlds, and last the files. */
+function rows(doc: Obj, also: string[], part: (name: string) => () => ReactNode, drop: ReactNode) {
+  const cart = load(FILE);
+  const [first] = NAMES as [string];
+  const set = (words: string) => ({ ...card(words, first), key: words }); // each its own value, the one card
+  const parts = NAMES.filter((n) => !APART.includes(n)).map((n) => [n, part(n)] as const);
+  return [
+    heading('The game'),
+    rowOf('name', ['It is called ', card(String(doc.title), 'Name'), `.${left('Name')}`], {
+      Name: part('Name'),
+    }),
+    (also.length || left(first) || isOpen(first)) &&
+      rowOf(
+        'more',
+        [
+          'Also set: ',
+          ...joined(also.length ? also.map(set) : [set('nothing more')]),
+          `.${left(first)}`,
+        ],
+        { [first]: part(first) },
+      ),
+    keeps(load),
+    cart && leaves(cart, load),
+    heading('The rest'),
+    valuesRow(
+      'rest',
+      { ...Object.fromEntries(parts), [BALANCE.tab]: () => numberRows(known.story?.hash) },
+      left,
+    ),
+    heading(WORLDS.tab),
+    ...worldRows(),
+    programmerRow(
+      `For a programmer: key ${doc.id}, version ${doc.version}, format ${doc.api_version}, file ${FILE}.${left('Files')}`,
+      'Change',
+      { Files: () => [part('Files')(), files(load), drop] },
     ),
   ];
 }

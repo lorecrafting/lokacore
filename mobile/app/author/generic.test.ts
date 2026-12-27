@@ -86,7 +86,7 @@ load();
 await settle();
 
 let n = 0;
-/** `doc` opened as a fresh file of `kind`: its sheet's nodes, redrawn on each call. */
+/** `doc` opened as a fresh file of `kind`, each row of it open: its sheet's nodes, redrawn on each call. */
 async function opened(kind: string, doc: unknown) {
   const file = ROOTS.includes(kind) ? `${kind}.json` : `${kind}/f${n++}.json`;
   files.set(file, doc);
@@ -106,6 +106,8 @@ async function opened(kind: string, doc: unknown) {
   for (const k of [`${file} rest`, `${file} adds`]) if (kind === 'cartridge') shut.add(k); // the settings' foot
   if (kind !== 'cartridge') await press('rest'); // a cutscene's
   await press(`fold ${file}:["+advanced"]`); // its engine fields
+  const shutRow = (x: any) => /^fold [^:]+:\["\w+"\]$/.test(x.key) && !x.props['aria-expanded'];
+  for (const x of shown().filter(shutRow)) (x.props.onPress(), await settle());
   /** Opens the field at `path`, if no case before did (a root file's stay open). */
   const unfold = async (path: unknown[]) => {
     const key = `fold ${file}:${JSON.stringify(path)}`;
@@ -166,14 +168,14 @@ async function gesture(kind: string, f: string, op: string, doc: Record<string, 
     const entry = (await edit(s, [f]), sent()).find((o) => o.path.length === 2); // a required map: one entry
     if (!entry) return [];
     const t = await opened(kind, { ...doc, [f]: { [entry.path[1]]: entry.value } });
-    await edit(t, [f], () => {});
+    await edit(t, entry.path, () => {}); // its Remove is in it
     sent();
     return (await t.press(`remove ${t.file}:${JSON.stringify(entry.path)}`), sent());
   }
   if (op === 'create') {
     button(s, WORDS.add)?.props.onPress();
     await settle();
-    // the Add… Fields or Mechanics entry for f, not a union branch titled f (an objective's `patrol`)
+    // the Add… Settings or Mechanics entry for f, not a union branch titled f (an objective's `patrol`)
     const offer = () =>
       s
         .shown()
@@ -217,7 +219,8 @@ async function edit(s: { file: string; shown: () => any[] }, path: unknown[], th
   const hit = (pred: (x: any) => boolean) =>
     inside().find((x) => x.props?.accessibilityRole === 'button' && pred(x));
   const press = async (x: any) => x && (x.props.onPress(), await settle(), true);
-  await press(hit((x) => String(x.key) === `fold ${key}` && !x.props.accessibilityState?.expanded));
+  const isShut = (x: any) => !x.props.accessibilityState?.expanded && !x.props['aria-expanded'];
+  await press(hit((x) => String(x.key) === `fold ${key}` && isShut(x)));
   if (then) return then();
   // a sentence (sentence.tsx): its verb, or Add condition, opens the picker; another branch is the edit
   if (await press(hit((x) => /^say .* (\+\w+.*)?$|^say .*\+all"\] $/.test(String(x.key)))))
@@ -264,8 +267,7 @@ test("a thing in an area's one file keeps its text key; its words are written un
   const s = await opened('areas', { statuses: { fed: { name: 'k.fed', kind: 'buff' } } });
   const at = ['statuses', 'fed', 'name'];
   const box = () => within(s, at).find((x) => x.props?.onBlur);
-  for (const p of [['statuses'], ['statuses', 'fed']])
-    if (!box()) await s.press(`fold ${s.file}:${JSON.stringify(p)}`);
+  if (!box()) await s.press(`fold ${s.file}:${JSON.stringify(['statuses', 'fed'])}`);
   assert.deepEqual([!!box(), within(s, at).map(words).includes('k.fed')], [false, true], 'unread');
   files.set('text.json', { 'k.fed': 'Well fed' });
   (load(), await settle(), s.shown(), await settle(), s.shown(), await settle());
@@ -330,7 +332,7 @@ test('each gesture writes the exact value at the exact path', async () => {
   sent();
   turn(s, 'tick', '', 'tick_every');
   const tick = within(s, ['tick_every']);
-  assert.ok(tick.some((x) => words(x) === 'Takes effect every' && !x.props?.onPress)); // its name
+  assert.ok(tick.some((x) => words(x).startsWith('Takes effect every'))); // its name
   assert.ok(tick.some((x) => x.props?.accessibilityLabel === 'Takes effect every')); // its input
   turn(s, 'expired', '', 'duration');
   assert.ok(within(s, ['duration']).some((x) => words(x) === 'Until cured')); // a required constant, said once
@@ -339,7 +341,7 @@ test('each gesture writes the exact value at the exact path', async () => {
   assert.equal(words(button(s, WORDS.off)), WORDS.off);
   assert.equal(
     words(s.shown().find((x) => x.key === `remove ${s.file}:["resource"]`)),
-    WORDS.remove,
+    'Remove pool it changes',
   );
   turn(s, 'tick', '', 'tick_every');
   assert.deepEqual(await typeIn(s, ['tick_every'], '5'), []);
@@ -543,7 +545,7 @@ test('a greyed mechanic turns its capability on in cartridge.json, then adds the
   assert.ok(!i.shown().some((x) => String(x.key).includes('"slot"')));
 });
 
-// Breaks: Add…'s Fields listing a mechanic field too; a Mechanics group drawn with no mechanic to add, or
+// Breaks: Add…'s Settings listing a mechanic field too; a Mechanics group drawn with no mechanic to add, or
 // from a stale or missing cartridge's menu.
 test('Add… lists a mechanic only under Mechanics; no mechanic to add, or an unread cartridge.json, draws no Mechanics', async () => {
   const has = (s: { shown: () => any[] }, re: RegExp) =>
@@ -638,7 +640,6 @@ test('Combat: Simulate fights asks GET /fights and shows the rows it answers, un
 test('Schedule: an hour moves within the day, a refusal writes nothing, Add hour needs a room', async () => {
   const s = await opened('npcs', { room: 'inn', daily_schedule: { 0: 'inn', 3: 'yard' } });
   sent();
-  (await s.press(`fold ${s.file}:${JSON.stringify(['daily_schedule'])}`), await settle());
   (await s.press(`fold ${s.file}:${JSON.stringify(['daily_schedule', '3', '#'])}`), await settle());
   const hour = (h: string) => s.shown().find((x) => x.props?.accessibilityLabel === HOURS.hour(h));
   const move = async (h: string, t: string) => (
@@ -661,10 +662,8 @@ test('Schedule: an hour moves within the day, a refusal writes nothing, Add hour
   await settle();
   assert.deepEqual(sent(), [{ path: ['daily_schedule', '1'], value: 'inn' }]);
   const lost = await opened('npcs', { daily_schedule: {} });
-  (await lost.press(`fold ${lost.file}:${JSON.stringify(['daily_schedule'])}`), await settle());
   assert.ok(lost.shown().some((x) => words(x) === HOURS.add && !x.props?.onPress));
   const cases = await opened('npcs', { room: 'inn', daily_schedule: { 6: [] } }); // Add case, not Add 6
-  (await cases.press(`fold ${cases.file}:${JSON.stringify(['daily_schedule'])}`), await settle());
   (await cases.press(`fold ${cases.file}:${JSON.stringify(['daily_schedule', '6', '#'])}`),
     await settle());
   assert.ok(cases.shown().some((x) => words(x) === WORDS.item('case')));
@@ -673,7 +672,6 @@ test('Schedule: an hour moves within the day, a refusal writes nothing, Add hour
 // Breaks (loka-x1frg review finding 3): an hour left during another gesture's write kept but unsaid, shown as if written.
 test('Schedule: an hour left while another gesture writes says so; leaving it again writes it', async (t) => {
   const s = await opened('npcs', { room: 'inn', daily_schedule: { 0: 'inn', 3: 'yard' } });
-  (await s.press(`fold ${s.file}:${JSON.stringify(['daily_schedule'])}`), await settle());
   (await s.press(`fold ${s.file}:${JSON.stringify(['daily_schedule', '3', '#'])}`), await settle());
   const hour = () => s.shown().find((x) => x.props?.accessibilityLabel === HOURS.hour('3'));
   sent();

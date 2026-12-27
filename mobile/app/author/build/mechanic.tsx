@@ -1,4 +1,4 @@
-// An object's Add… (split from form.tsx, size; audit F4.7): its absent fields under Fields, then at
+// An object's Add… (split from form.tsx, size; audit F4.7): its absent fields under Settings, then at
 // the root the fields its cartridge's capabilities gate (allowed.ts) under Mechanics, the refused
 // ones greyed with why. Each option shows its schema description; a pick closes the list.
 import type { ReactElement } from 'react';
@@ -46,9 +46,12 @@ const WANTS: Record<string, string> = {
   'liquids.amount': MOVES,
 };
 /** What a world has once a module is on, in the words of the pages: a greyed row never says the module's key. */
-const HAS: Record<string, string> = {
+export const HAS: Record<string, string> = {
+  alternates: 'lines told in other words',
   attribute: 'attributes',
+  barrier: 'doors and gates',
   bleed: 'bleeding',
+  calendar: 'a calendar',
   check: 'chance checks',
   combat: 'fights',
   commerce: 'shops',
@@ -59,25 +62,40 @@ const HAS: Record<string, string> = {
   dialogue: 'conversations',
   emote: 'ambient lines',
   equipment: 'things to wear',
+  escort: 'escorts',
   expedition: 'expeditions',
   fact: 'facts',
+  faction: 'factions',
   food: 'food',
   inspectable_detail: 'details to look at',
+  knowledge: 'what the player knows',
   light: 'light and dark',
   liquid: 'drinks',
   movement: 'movement',
+  narration: 'told lines',
   patrol: 'patrols',
   policy: 'conditions',
   population: 'spawns',
+  position: 'sitting and lying',
   quest: 'quests',
+  reaction: 'rules',
   readable: 'things to read',
+  relationship: 'standing with people',
   resource: 'pools',
+  scene: 'scenes',
   schedule: 'schedules',
+  scripted_action: 'things done on their own words',
   sense_cue: 'sounds and smells',
+  service: 'services',
   skill: 'skills',
   speech: 'words said aloud',
+  status: 'statuses',
   tag: 'tags',
+  target_resolution: 'telling like things apart',
+  tide: 'tides',
   topic: 'topics',
+  transport: 'transports',
+  water: 'deep water',
 };
 export const needs = (caps: string[]) =>
   `needs ${caps.map((c) => HAS[c]).join(' and ')} in this game`;
@@ -101,6 +119,12 @@ const called = (at: At, path: Step[], s: Named, k: string) =>
   unmarked(ownCaption(at.kind, [...path.slice(at.entry ?? 0), k]) ?? k) +
     (s.required.includes(k) ? ` ${WORDS.required}` : '');
 
+/** A press on an Add…: it closes the list, and opens what it adds. */
+const picked = (menu: string, adds: string, f: () => unknown) => () => (
+  opened.delete(menu),
+  opened.add(adds),
+  f()
+);
 /** Add…'s two groups for the object at `path`: its absent fields, and at the root its absent mechanics. */
 function rows(at: At, path: Step[], s: Named, shown: (k: string) => boolean, menu: string) {
   const m = at.mech; // the root only (field)
@@ -112,10 +136,10 @@ function rows(at: At, path: Step[], s: Named, shown: (k: string) => boolean, men
     start(k) === undefined || blocked.includes(k)
       ? undefined
       : at.gate?.(own(at, ops([...path, k], start(k)))); // as it would be sent (formwrite.ts `send`)
-  const shut = (f: () => unknown) => () => (opened.delete(menu), f()); // a pick closes the list
+  const shut = (k: string, f: () => unknown) => picked(menu, id(at, [...path, k]), f);
   const said = (k: string) => (s.label ? undefined : about(at, s.props[k])); // each option's description
   const name = (k: string) => called(at, path, s, k);
-  const pick = (k: string) => shut(() => (s.first?.(), set(at, [...path, k], start(k))));
+  const pick = (k: string) => shut(k, () => (s.first?.(), set(at, [...path, k], start(k))));
   const add = (k: string, no = refused(k), key = `add ${k} ${menu}`) =>
     no
       ? greyed(name(k), no, key, undefined, said(k))
@@ -126,7 +150,7 @@ function rows(at: At, path: Step[], s: Named, shown: (k: string) => boolean, men
       name(k),
       why(at.kind, b),
       `mechanic ${k} ${menu}`,
-      b.on && shut(() => (s.first?.(), turn(at, start, k, b.on!)())),
+      b.on && shut(k, () => (s.first?.(), turn(at, start, k, b.on!)())),
       said(k),
     );
   return [
@@ -165,7 +189,7 @@ export function addOne(
   return rows(at, path, only, () => false, id(at, ['+', ...path, k])).flat();
 }
 
-/** An object's Add…: it opens or closes one list, Fields then Mechanics, each headed at the root. */
+/** An object's Add…: it opens or closes one list, Settings then Mechanics, each headed at the root. */
 export function adds(at: At, path: Step[], s: Props, shown: (k: string) => boolean) {
   const menu = id(at, [...path, '+']);
   const [fields, mechanics] = rows(at, path, s, shown, menu);

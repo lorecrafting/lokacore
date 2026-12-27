@@ -25,6 +25,7 @@ import {
   set,
   toggle,
   type At,
+  type Block,
   type Obj,
   type Step,
   BUSY,
@@ -38,6 +39,7 @@ import {
   runs,
 } from './formwrite.ts';
 import { lengthAt } from './lasting.tsx'; // a cycle: read at render time only
+import { fieldRow } from './fieldrow.tsx'; // a cycle, the same
 import { choice, FLAT, offered, READS } from './abilitycaptions.ts';
 import { asRead, asRule, byUse, singular } from './order.ts';
 import { begun, full, short, waits } from './held.ts';
@@ -56,7 +58,7 @@ export const WORDS = {
   key: 'Key',
   on: 'On',
   off: 'Off',
-  fields: 'Fields', // Add…'s groups (audit F4.7)
+  fields: 'Settings', // Add…'s groups (audit F4.7)
   mechanics: 'Mechanics',
   turnOn: '. Turn on',
   first: 'needs another field first',
@@ -108,45 +110,37 @@ const sides = (at: At, path: Step[]) => ({
   paddingLeft: at.flush && path.length === 2 ? 0 : space.md,
   paddingRight: path.length > 1 && path.length !== at.alone ? 0 : space.md,
 });
-/** A block's name (`own`: none, the line that opened it says it), and what acts on the whole field: On and Off, or Remove. */
-function bar(
-  at: At,
-  path: Step[],
-  s: Shape,
-  value: unknown,
-  name: ReactNode,
-  own: string,
-  removable: boolean,
-) {
+/** A block's name (`own`: none, the line that opened it says it), and On and Off for a flag. */
+function bar(at: At, path: Step[], s: Shape, value: unknown, name: ReactNode, flag: boolean) {
   const key = id(at, path);
-  const flag = s.as === 'const' && removable;
-  const [list, n] = [path.slice(0, -1), path.at(-1)];
-  const why = typeof n === 'number' ? waits(at.file, list, n) : undefined; // its list keeps its places
-  const cut = own ? `${WORDS.remove} ${own.toLowerCase()}` : WORDS.remove;
   return (
     <View key="bar" style={nameRow()}>
-      {own ? null : name}
+      {name}
       {isSaved(key) ? <Text style={LABEL}>{WORDS.saved}</Text> : null}
-      {flag
-        ? act(WORDS.on, () => set(at, path, s.value), undefined, `on ${key}`, value === s.value)
+      {flag && s.as === 'const'
+        ? [
+            act(WORDS.on, () => set(at, path, s.value), undefined, `on ${key}`, value === s.value),
+            act(WORDS.off, () => drop(at, path, value), undefined, `remove ${key}`, value !== s.value), // prettier-ignore
+          ]
         : null}
-      {removable && why
-        ? unless(why, cut, () => {}, `remove ${key}`)
-        : removable
-          ? act(
-              flag ? WORDS.off : cut,
-              () => drop(at, path, value),
-              undefined,
-              `remove ${key}`,
-              flag ? value !== s.value : undefined,
-            )
-          : null}
     </View>
   );
 }
-/** A field's block: its name, Remove when it may go, and its value, folded when it holds fields;
+/** Remove, last in a field's block, saying what goes. */
+function cut(at: At, path: Step[], value: unknown, name: string) {
+  const [list, n] = [path.slice(0, -1), path.at(-1)];
+  const listed = typeof n === 'number';
+  const why = listed ? waits(at.file, list, n) : undefined; // its list keeps its places
+  const what = listed
+    ? singular(list.slice(at.entry ?? 0), at.keyed)
+    : name.slice(0, 1).toLowerCase() + name.slice(1);
+  const said = `${WORDS.remove} ${what}`;
+  const key = `remove ${id(at, path)}`;
+  return why ? unless(why, said, () => {}, key) : act(said, () => drop(at, path, value), undefined, key); // prettier-ignore
+}
+/** A field's block: its name, its value, folded when it holds fields, and last, when it may go, Remove;
  * an optional constant (a flag such as `hidden`) is an On/Off switch: present or absent. The field an open part is
- * made of has its Remove last, saying what. */
+ * made of has no name of its own. */
 export function block(
   at: At,
   path: Step[],
@@ -167,15 +161,15 @@ export function block(
     ? act(name, () => toggle(key), opened.has(key), `fold ${key}`)
     : (head ?? <Text style={LABEL}>{name}</Text>);
   const own = at.open === name ? name : '';
-  const top = bar(at, path, s, value, named, own, removable);
-  const hidden = (s.as === 'const' && removable) || (shut && !opened.has(key)); // a switch says it all
+  const flag = s.as === 'const' && removable; // a switch says it all
+  const hidden = shut && !opened.has(key);
   return (
     <View key={key} {...aiming(key, sides(at, path))}>
-      {own ? null : top}
+      {own && !flag && !isSaved(key) ? null : bar(at, path, s, value, own ? null : named, flag)}
       {told || said ? null : note(about(at, node))}
       {note(begun(at, path))}
-      {hidden ? null : drawn()}
-      {own ? top : null}
+      {hidden || flag ? null : drawn()}
+      {hidden || flag || !removable ? null : cut(at, path, value, name)}
     </View>
   );
 }
@@ -190,6 +184,12 @@ const isNumber = (at: At, node: Obj | undefined, value: unknown) => {
   const [s] = shapeOf(node, value, at.defs, at.seen);
   return s.as === 'scalar' && (s.type === 'integer' || s.type === 'number');
 };
+/** `keys` in the order the object at `path` is read in. */
+function ordered(at: At, path: Step[], s: { props: Obj }, keys: string[], rule: boolean) {
+  const reads = READS[[at.kind, ...path.slice(at.entry ?? 0)].join('.')];
+  if (rule) return asRule(keys);
+  return reads ? asRead(reads, keys) : byUse(keys, s.props, at.mech?.fields ?? []);
+}
 /** An object's present fields, then Add… (mechanic.tsx) for the absent ones (a map: a typed key's new entry). */
 function object(from: At, path: Step[], s: Extract<Shape, { as: 'object' }>, value: unknown) {
   const v: Obj = plain(value) ? value : {};
@@ -201,23 +201,22 @@ function object(from: At, path: Step[], s: Extract<Shape, { as: 'object' }>, val
   const drawn = (k: string) => shown(k) && !at.hide?.includes(id(at, [...path, k])); // At.hide
   const keys = [...new Set([...Object.keys(v), ...Object.keys(s.props)])].filter(drawn);
   const spawn = at.kind === 'populations' && root;
-  const reads = READS[[at.kind, ...path.slice(at.entry ?? 0)].join('.')];
-  const inOrder = rule
-    ? asRule(keys).filter(drawn)
-    : reads
-      ? asRead(reads, keys)
-      : byUse(keys, s.props, at.mech?.fields ?? []);
-  const cell = (k: string) =>
-    (at.claim?.(k) ?? block)(
-      Object.hasOwn(s.props, k) ? at : { ...at, keyed: true },
+  const inOrder = ordered(at, path, s, keys, rule).filter(drawn);
+  const rows = !!at.rows && root;
+  const cell = (k: string) => {
+    const draw = at.claim?.(k) ?? block;
+    const args: Parameters<Block> = [
+      Object.hasOwn(s.props, k) ? at : { ...at, keyed: true as const },
       [...path, k],
       s.props[k] ?? s.each,
       v[k],
       !s.required.includes(k) && (v[k] !== undefined || k !== 'when'), // an empty Only if has nothing to remove
-    );
+    ];
+    return rows ? fieldRow(draw, ...args) : draw(...args);
+  };
   // required ones only: Remove beside a name breaks the row. mutate-skip: layout
   const numbers =
-    at.open || spawn
+    !rows && (at.open || spawn)
       ? inOrder.filter((k) => s.required.includes(k) && isNumber(at, s.props[k] ?? s.each, v[k]))
       : [];
   const first = numbers.length > 1 ? numbers : [];
@@ -251,7 +250,7 @@ function array(at: At, path: Step[], items: Obj, value: unknown, keyed?: true) {
   return [
     ...list.map((el, i) => (
       <View key={id(at, [...path, i])}>
-        {block(at, [...path, i], items, el, true)}
+        {block({ ...at, keyed }, [...path, i], items, el, true)}
         <View style={row}>
           {i > 0 && path.length
             ? unless(why, WORDS.up, () => whole(moved(list, i, i - 1)), `up ${i}`, true)

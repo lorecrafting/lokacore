@@ -102,7 +102,7 @@ test("Add's room rows make a person or item in the Book's room, and grey out wit
 });
 
 // Breaks: Conversation or Shop for the wrong person (the oldest, not the newest on the stack), Shop
-// not opening the person's Fields with Add… open, or either pressable with no person open
+// not opening the person's All settings with Add… open, or either pressable with no person open
 // (a Conversation from Contents' New would bind the world's first person as its speaker).
 test('Conversation and Shop are for the newest person sheet; without one both grey out', async () => {
   const menu = id({ file: 'npcs/hen.json' } as never, ['+']);
@@ -133,7 +133,7 @@ test('Cutscene and Rule make their kind; More… asks Build for Contents', async
 });
 
 // Breaks (audit F8.1): Shop missing from what a person's page adds; making a second shop over the one there; making
-// one on a person whose parent may hold it (that one opens at Add…); or opening its Fields, not their page.
+// one on a person whose parent may hold it (that one opens at Add…); or opening All settings, not their page.
 test("Shop on a person's page makes one, or opens the one there; one that extends opens at Add…", async () => {
   const at = (path: string[]) => id({ file: 'npcs/hen.json' } as never, path);
   const press = async (doc: object) => {

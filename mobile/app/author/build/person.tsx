@@ -181,7 +181,7 @@ export function spawns(ref: string) {
 
 const COMMERCE = CAPS.find((c) => c.key === 'commerce')!.version;
 /** Shop for person `key` (audit F8.1): their own page at its Shop part, made first when they have none (mapedit.ts `shop`:
- * the coin and ware they lack too, one Undo). One that extends another opens its Fields at Add…, as the shop may be its
+ * the coin and ware they lack too, one Undo). One that extends another opens its All settings at Add…, as the shop may be its
  * parent's; so does one in an area bundle, whose fields sit under its key. In a world with no money it asks what that is
  * called first, as a pool has no name but its key. */
 export function shop(key: string) {

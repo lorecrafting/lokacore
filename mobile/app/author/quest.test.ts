@@ -511,7 +511,7 @@ test('a quest not in the game yet shows its fields', async () => {
   known.made = { ring: FILE };
   const draw = await page();
   assert.match(words(draw()), /Not in the game yet: see Checks/);
-  assert.ok(labels(draw()).includes('Fields'));
+  assert.ok(labels(draw()).includes('All settings'));
   assert.match(
     words(draw()),
     /What ends it shows once the game has it\..*Late.*Time runs out 2h of game time after/,
@@ -584,7 +584,7 @@ test('it reads as the player lives it', async () => {
   assert.deepEqual(found, found.toSorted((a, b) => a - b), said); // prettier-ignore
   assert.doesNotMatch(
     said,
-    /Fields|New ending|Once it is given up/,
+    /All settings|New ending|Once it is given up/,
     'its rare parts wait at its foot',
   );
 });

@@ -7,7 +7,7 @@ import { toLine } from './conversation.tsx';
 import { load } from './generic.tsx';
 import { given, learnedBy, said } from './given.ts';
 import { areaName, brings, ruleRows } from './homes.tsx';
-import { pool } from './itemsaid.ts';
+import { pool, stat } from './itemsaid.ts';
 import { known } from './known.ts';
 import type { Value } from './quiet.tsx';
 import { fileName, nameOf, PLACED, placeOf, refOf, sheetFor, stem } from './refs.ts';
@@ -109,6 +109,7 @@ const called = (ref: string, node: string) =>
   (['population', 'replenish'].includes(node) && brings(ref)) ||
   (node === 'scene' && whenPlays(ref)) ||
   (node === 'resource' && pool(named(ref))) ||
+  (node === 'attribute' && stat(named(ref))) ||
   (node === 'fact' && meant(ref)) ||
   (node === 'dialogue' && talk(ref, placed)) ||
   named(ref);
