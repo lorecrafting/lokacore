@@ -3,7 +3,7 @@ defmodule Loka.Rules.Text do
   JavaScript strings: lengths and places count UTF-16 units. ASCII text, which is nearly all the
   rules handle, is read as bytes.
   """
-  alias Loka.Rules.{Arr, Value}
+  alias Loka.Rules.{Arr, Num, Value}
 
   @spec size(String.t()) :: non_neg_integer()
   def size(s), do: if(ascii?(s), do: byte_size(s), else: s |> units() |> byte_size() |> div(2))
@@ -43,50 +43,118 @@ defmodule Loka.Rules.Text do
   @spec pad_start(String.t(), non_neg_integer(), String.t()) :: String.t()
   def pad_start(s, size, <<_>> = with), do: String.pad_leading(s, size, with)
 
+  @doc "`s.replaceAll(from, to)`; `$$` and `$&` in `to` are a dollar and what was found."
   @spec replace_all(String.t(), String.t(), String.t()) :: String.t()
-  def replace_all(s, from, to), do: String.replace(s, from, to)
+  def replace_all(s, from, to) when from != "" do
+    to = if String.contains?(to, "$"), do: replacement(to, from), else: to
+    String.replace(s, from, to)
+  end
+
+  defp replacement(to, found) do
+    if to =~ ~r/\$[`']/, do: raise("no Elixir for the text around a match")
+    Regex.replace(~r/\$([$&])/, to, fn _, c -> if c == "$", do: "$", else: found end)
+  end
 
   @spec starts?(String.t(), String.t()) :: boolean()
   def starts?(s, prefix), do: String.starts_with?(s, prefix)
 
   @spec lower(String.t()) :: String.t()
-  def lower(s), do: String.downcase(s)
+  def lower(s), do: String.downcase(s, :greek)
 
   @spec upper(String.t()) :: String.t()
   def upper(s), do: String.upcase(s)
 
   @spec trim(String.t()) :: String.t()
-  def trim(s), do: String.trim(s)
+  def trim(s), do: Regex.replace(regex("^\\s+|\\s+$", ""), s, "")
 
   @spec split(String.t(), String.t() | Regex.t()) :: [String.t()]
   def split(s, ""), do: String.codepoints(s)
-  def split(s, separator), do: String.split(s, separator)
+  def split(s, separator) when is_binary(separator), do: String.split(s, separator)
+
+  # JavaScript also lists what a group matched, and cuts nothing where the pattern matches nothing.
+  def split(s, regex) do
+    if Regex.source(regex) =~ ~r/(?<!\\)\((?!\?)/ or Regex.match?(regex, ""),
+      do: raise("no Elixir to split by this pattern")
+
+    String.split(s, regex)
+  end
+
+  @doc "`Number(v)` of text, a boolean or a number."
+  @spec number(term()) :: Num.t()
+  def number(n) when is_number(n), do: n
+  def number(v) when v in [nil, false], do: 0
+  def number(true), do: 1
+
+  def number(text) when is_binary(text) do
+    text = trim(text)
+
+    cond do
+      text == "" -> 0
+      text =~ ~r/\A[+-]?\d+\z/ -> String.to_integer(text)
+      text =~ ~r/\A0x[0-9a-f]+\z/i -> text |> binary_slice(2..-1//1) |> String.to_integer(16)
+      parts = Regex.run(~r/\A([+-]?)(\d*)\.?(\d*)(e[+-]?\d+)?\z/i, text) -> decimal(parts)
+      true -> :nan
+    end
+  end
+
+  # JavaScript lets either side of the point be left out, but not both.
+  defp decimal([_, _, "", "" | _]), do: :nan
+
+  defp decimal([_, sign, before, rest | exponent]) do
+    Num.divide(String.to_float("#{sign}#{zero(before)}.#{zero(rest)}#{exponent}"), 1)
+  end
+
+  defp zero(""), do: "0"
+  defp zero(digits), do: digits
 
   # ---- patterns ----
 
+  # What JavaScript calls white space, and the ends of a line, for the inside of `[...]`.
+  @spaces "\\t-\\r \\x{a0}\\x{1680}\\x{2000}-\\x{200a}\\x{2028}\\x{2029}\\x{202f}\\x{205f}\\x{3000}\\x{feff}"
+  @line_ends "\\n\\r\\x{2028}\\x{2029}"
+
   @doc """
-  A pattern with JavaScript's meanings: `$` is the very end, and `\\d` and `\\w` are ASCII. Only the
-  flag `u` is known.
+  A pattern with JavaScript's meanings: `$` is the very end, `\\d` and `\\w` are ASCII, and `\\s` and
+  `.` know its spaces and line ends. Only the flag `u` is known.
   """
   @spec regex(String.t(), String.t()) :: Regex.t()
   def regex(source, flags) when flags in ["", "u"] do
     key = {__MODULE__, source}
 
     with nil <- :persistent_term.get(key, nil) do
-      compiled =
-        ~r/\\u([0-9a-fA-F]{4})/
-        |> Regex.replace(source, "\\x{\\1}")
-        |> Regex.compile!([:unicode, :dollar_endonly])
-
+      compiled = source |> pattern(:out) |> Regex.compile!([:unicode, :dollar_endonly])
       :persistent_term.put(key, compiled)
       compiled
     end
   end
 
+  # `:out` or `:in` a `[...]`.
+  defp pattern("", _), do: ""
+  defp pattern("\\u" <> <<hex::binary-4, s::binary>>, at), do: "\\x{#{hex}}" <> pattern(s, at)
+  defp pattern("\\s" <> s, :out), do: "[#{@spaces}]" <> pattern(s, :out)
+  defp pattern("\\s" <> s, :in), do: @spaces <> pattern(s, :in)
+  defp pattern("\\S" <> s, :out), do: "[^#{@spaces}]" <> pattern(s, :out)
+  defp pattern("." <> s, :out), do: "[^#{@line_ends}]" <> pattern(s, :out)
+  defp pattern("[" <> s, :out), do: "[" <> pattern(s, :in)
+  defp pattern("]" <> s, :in), do: "]" <> pattern(s, :out)
+
+  defp pattern(<<?\\, c::utf8, s::binary>>, at) when c != ?S,
+    do: <<?\\, c::utf8>> <> pattern(s, at)
+
+  defp pattern(<<c::utf8, s::binary>>, at) when c != ?\\, do: <<c::utf8>> <> pattern(s, at)
+
   @spec test?(Regex.t(), term()) :: boolean()
   def test?(regex, v), do: Regex.match?(regex, Value.str(v))
 
-  @doc "`s.match(regex)`: the match and its groups, or null."
-  @spec match(String.t(), Regex.t()) :: [String.t()] | nil
-  def match(s, regex), do: Regex.run(regex, s)
+  @doc "`s.match(regex)`: the match and its groups, undefined for one that took no part, or null."
+  @spec match(String.t(), Regex.t()) :: [String.t() | :undefined] | nil
+  def match(s, regex) do
+    found = Regex.run(regex, s, return: :index)
+
+    found &&
+      Enum.map(found, fn
+        {-1, _} -> :undefined
+        {from, size} -> binary_part(s, from, size)
+      end)
+  end
 end

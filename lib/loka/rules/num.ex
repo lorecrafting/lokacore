@@ -10,9 +10,9 @@ defmodule Loka.Rules.Num do
 
   @doc "`a + b` of two numbers."
   @spec add(t(), t()) :: t()
-  def add(a, b) when is_number(a) and is_number(b), do: a + b
-  def add(:nan, _), do: :nan
-  def add(_, :nan), do: :nan
+  def add(a, b) when is_integer(a) and is_integer(b), do: a + b
+  def add(a, b) when is_number(a) and is_number(b), do: whole(a + b)
+  def add(a, b) when a in [:nan, :undefined] or b in [:nan, :undefined], do: :nan
   def add(a, b) when is_number(b), do: a
   def add(a, b) when is_number(a), do: b
   def add(a, a), do: a
@@ -20,32 +20,24 @@ defmodule Loka.Rules.Num do
 
   @doc "`a - b`."
   @spec subtract(t(), t()) :: t()
-  def subtract(a, b) when is_number(a) and is_number(b), do: a - b
+  def subtract(a, b) when is_integer(a) and is_integer(b), do: a - b
   def subtract(a, b), do: add(a, negate(b))
 
   @doc "`a * b`."
   @spec multiply(number(), number()) :: number()
-  def multiply(a, b), do: a * b
+  def multiply(a, b), do: whole(a * b)
+
+  @doc "`a === b` of two numbers."
+  @spec equal?(term(), term()) :: boolean()
+  def equal?(:nan, _), do: false
+  def equal?(a, b), do: a == b
 
   @doc "`-n`."
   @spec negate(t()) :: t()
   def negate(:infinity), do: :neg_infinity
   def negate(:neg_infinity), do: :infinity
-  def negate(:nan), do: :nan
+  def negate(n) when n in [:nan, :undefined], do: :nan
   def negate(n), do: -n
-
-  @doc "`Number(v)` of text, a boolean or a number."
-  @spec parse(term()) :: t()
-  def parse(n) when is_number(n), do: n
-  def parse(v) when v in [nil, false], do: 0
-  def parse(true), do: 1
-
-  def parse(text) when is_binary(text) do
-    case Integer.parse(text) do
-      {n, ""} -> n
-      _ -> :nan
-    end
-  end
 
   @doc "`a / b`, a whole number when it is one."
   @spec divide(number(), number()) :: number()
@@ -83,18 +75,16 @@ defmodule Loka.Rules.Num do
   @doc "`Math.max(...all)`."
   @spec largest([t()]) :: t()
   def largest(all) do
-    if :infinity in all,
-      do: :infinity,
-      else: all |> Enum.reject(&(&1 == :neg_infinity)) |> Enum.max(fn -> :neg_infinity end)
+    cond do
+      Enum.any?(all, &(&1 in [:nan, :undefined])) -> :nan
+      :infinity in all -> :infinity
+      true -> all |> Enum.reject(&(&1 == :neg_infinity)) |> Enum.max(fn -> :neg_infinity end)
+    end
   end
 
   @doc "`Math.min(...all)`."
   @spec smallest([t()]) :: t()
-  def smallest(all) do
-    if :neg_infinity in all,
-      do: :neg_infinity,
-      else: all |> Enum.reject(&(&1 == :infinity)) |> Enum.min(fn -> :infinity end)
-  end
+  def smallest(all), do: negate(largest(Enum.map(all, &negate/1)))
 
   @spec finite?(term()) :: boolean()
   def finite?(n), do: is_number(n)
@@ -110,19 +100,19 @@ defmodule Loka.Rules.Num do
   @spec to_text(number()) :: String.t()
   def to_text(n) when is_integer(n), do: Integer.to_string(n)
 
-  # Past these sizes JavaScript and Elixir write an exponent differently.
-  def to_text(n) when is_float(n) and (n == 0 or (abs(n) >= 1.0e-5 and abs(n) < 1.0e15)) do
-    case whole(n) do
-      n when is_integer(n) -> Integer.to_string(n)
-      n -> Float.to_string(n)
-    end
+  # Elixir turns to an exponent sooner than JavaScript, and writes it differently.
+  def to_text(n) when is_float(n) do
+    text = n |> whole() |> to_string()
+    if text =~ "e", do: raise("no JavaScript text for #{text}"), else: text
   end
 
   @doc "`n.toString(base)`."
   @spec to_text(integer(), 2..36) :: String.t()
   def to_text(n, base), do: n |> Integer.to_string(base) |> String.downcase()
 
-  defp whole(n), do: if(n == trunc(n), do: trunc(n), else: n)
+  # A float past the safe whole numbers stays one: its digits are not all JavaScript's.
+  defp whole(n) when is_float(n) and abs(n) <= @safe and n == trunc(n), do: trunc(n)
+  defp whole(n), do: n
 
   # ---- 32-bit operators ----
 

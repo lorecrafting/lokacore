@@ -43,7 +43,11 @@ defmodule Loka.RulesTest do
     held = Native.parse(~s({"a":1}))
     assert_raise FunctionClauseError, fn -> Obj.put(held, "a", 2) end
     assert_raise FunctionClauseError, fn -> Obj.delete(held, "a") end
-    assert_raise FunctionClauseError, fn -> Arr.push(Native.parse("[1]"), [2]) end
+    list = Native.parse("[2,1]")
+    assert_raise FunctionClauseError, fn -> Arr.push(list, [2]) end
+    assert_raise FunctionClauseError, fn -> Arr.sort(list) end
+    assert_raise FunctionClauseError, fn -> Arr.reverse(list) end
+    assert_raise FunctionClauseError, fn -> Obj.assign(held, [%{"b" => 1}]) end
     assert_raise RuntimeError, ~r/name read of :undefined/, fn -> Obj.get(:undefined, "name") end
     assert_raise RuntimeError, ~r/name read of nil/, fn -> Obj.get(nil, "name") end
   end
@@ -105,11 +109,14 @@ defmodule Loka.RulesTest do
     assert Num.magnitude(:nan) == :nan
   end
 
-  test "numbers as text, and only text that is a whole number as a number" do
+  test "numbers as text and text as numbers, or no answer where Elixir writes one differently" do
     assert Enum.map([1, 2.0, 0.5, 0.0, -1.25], &Num.to_text/1) == ["1", "2", "0.5", "0", "-1.25"]
-    assert_raise FunctionClauseError, fn -> Num.to_text(1.0e21) end
-    assert Enum.map(["12", "-3", "1x", ""], &Num.parse/1) == [12, -3, :nan, :nan]
-    assert Enum.map([nil, false, true, 4], &Num.parse/1) == [0, 0, 1, 4]
+
+    for n <- [1.0e21, 2.0e-5, 1.0e-7],
+        do: assert_raise(RuntimeError, ~r/no JavaScript text/, fn -> Num.to_text(n) end)
+
+    assert Enum.map(["12", "-3", "1x", "."], &Text.number/1) == [12, -3, :nan, :nan]
+    assert Enum.map([nil, false, true, 4], &Text.number/1) == [0, 0, 1, 4]
     assert Num.safe_integer?(9_007_199_254_740_991)
     refute Num.safe_integer?(9_007_199_254_740_992)
     refute Num.safe_integer?(:nan)
@@ -126,6 +133,15 @@ defmodule Loka.RulesTest do
     refute Text.test?(Text.regex("^\\w$", "u"), "é")
     assert Text.test?(Text.regex("^[\\u4e00-\\u9fff]$", "u"), "道")
     assert_raise FunctionClauseError, fn -> Text.regex("a", "i") end
+    assert_raise FunctionClauseError, fn -> Text.regex("[\\S]", "") end
+  end
+
+  test "text the translator would cut or fill differently raises" do
+    refused = ~r/no Elixir/
+    assert_raise RuntimeError, refused, fn -> Text.split("a1b", Text.regex("(\\d)", "")) end
+    assert_raise RuntimeError, refused, fn -> Text.split("ab", Text.regex("x*", "")) end
+    assert Text.split("a1b", Text.regex("(?:\\d)", "")) == ["a", "b"]
+    assert_raise RuntimeError, refused, fn -> Text.replace_all("abc", "b", "$'") end
   end
 
   test "an object's keys: whole numbers ascending, then as they were added" do

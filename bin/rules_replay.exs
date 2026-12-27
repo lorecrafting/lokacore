@@ -65,14 +65,18 @@ defmodule Replay do
   end
 
   defp line(["call", door, ids, answer, ms], parts, done) do
-    args = Enum.map(ids, &(parts[&1] || :undefined))
+    args = Enum.map(ids, &argument(parts[&1]))
     {time, got} = :timer.tc(fn -> ask(door, args) end)
 
     case difference(got, wanted(answer, parts)) do
-      nil -> {:cont, {share(parts, answer, got), [{:same, door, time / 1000, ms} | done]}}
+      nil -> {:cont, {parts, [{:same, door, time / 1000, ms} | done]}}
       at -> {:halt, {parts, [{:differs, door, at} | done]}}
     end
   end
+
+  # The recorder has no undefined, and no door is given null.
+  defp argument(nil), do: :undefined
+  defp argument(v), do: v
 
   defp ask(door, args) do
     {module, name} = door(door)
@@ -97,10 +101,6 @@ defmodule Replay do
   # The new world shares what the move left alone with the one it was asked about.
   defp base([world | _]), do: %{"world" => world}
   defp base([]), do: nil
-
-  # The next call is asked about the Elixir rules' own world, so a whole run is theirs.
-  defp share(parts, %{"ok" => id}, {:ok, got}) when is_map(got), do: %{parts | id => got}
-  defp share(parts, _, _), do: parts
 
   defp wanted(%{"ok" => id}, parts), do: {:ok, parts[id]}
   defp wanted(%{"error" => code}, _), do: {:error, code}

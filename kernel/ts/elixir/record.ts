@@ -6,7 +6,7 @@
 // first LOKA_RECORD_EACH (5) calls of each kind: the same door, command type,
 // outcome, and kinds of write and event.
 import { createHash } from 'node:crypto';
-import { mkdirSync, openSync, writeSync } from 'node:fs';
+import { existsSync, mkdirSync, openSync, writeSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { join } from 'node:path';
 import { threadId } from 'node:worker_threads';
@@ -111,6 +111,10 @@ function recorded(name: string, door: (...args: unknown[]) => unknown) {
     }
   };
 }
+
+for (const module of Object.keys(DOORS))
+  if (!existsSync(new URL(`../src/${module}.ts`, import.meta.url)))
+    throw new Error(`record.ts: no kernel/ts/src/${module}.ts to record`);
 
 Object.assign(globalThis, { lokaRecorded: recorded });
 registerHooks({

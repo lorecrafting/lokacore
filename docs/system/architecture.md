@@ -187,8 +187,9 @@ No server uses them yet.
   types TypeScript knows to pick each operation, and exits 1 naming the line for JavaScript it has no
   Elixir for: extend the translator, or write the rule with what it has.
 - **The runtime** is `lib/loka/rules/`: JavaScript's values, key order and in-place changes. `Loka.Rules.run/2`
-  calls a rule and returns plain values, or the code of the `KernelError`. A change to a value that no
-  cell holds raises, so a write the translator missed stops the rule instead of being lost.
+  calls a rule and returns plain values, or the code of the `KernelError`. Only an array or object that an
+  expression just made gets a cell (`fresh.ts`). A change to any other raises, so a write the translator
+  missed stops the rule instead of being lost: sort or change a copy (`[...list].sort()`).
 - **Not translated** (`NATIVE` in `program.ts`): the canonical encoding and SHA-256, which the compiler
   already has in Elixir, and `cmp`.
 - **The comparison.** Each shard of CI's `kernel` job records what its tests ask the rules
@@ -196,7 +197,8 @@ No server uses them yet.
   `bin/rules_elixir.sh` asks the Elixir rules the same and fails on any difference. A rule that comes with
   a test is compared with nothing to add. Locally: `TESTS="test/doors.test.ts" bin/rules_elixir.sh`.
 - **Limits.** Text sorts by code point where JavaScript sorts by UTF-16 unit; `===` between two objects needs
-  both in one process; a function that outlives its turn of a `for (let …)` loop sees the last value.
+  both in one process, and a copy with nothing changed (`{...o} === o`) counts as the same one; a function
+  that outlives its turn of a `for (let …)` loop sees the last value.
 
 ## E1 exact candidate proof policy
 

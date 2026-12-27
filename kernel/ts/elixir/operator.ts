@@ -1,8 +1,8 @@
 // Binary operators and conditions.
 import ts from 'typescript';
-import { bare, globalOf } from './program.ts';
+import { bare, fromLibrary, globalOf } from './program.ts';
 import { expression } from './expression.ts';
-import { always, comparesIdentity } from './types.ts';
+import { always, isReference, shapes } from './types.ts';
 import type { Writer } from './writer.ts';
 
 const K = ts.SyntaxKind;
@@ -46,8 +46,15 @@ export function binary(w: Writer, e: ts.BinaryExpression): string {
   if (op === K.AmpersandAmpersandToken || op === K.BarBarToken) return shortCircuit(w, e, left);
   if (op === K.EqualsEqualsEqualsToken || op === K.ExclamationEqualsEqualsToken) {
     const not = op === K.ExclamationEqualsEqualsToken;
-    if (comparesIdentity(c, e.left, e.right))
+    if ([e.left, e.right].every((x) => isReference(c, c.getTypeAtLocation(x))))
       return `${not ? 'not ' : ''}Value.same?(${left}, ${right()})`;
+    // Two NaNs are not equal, and a number written out is not NaN.
+    if (
+      [e.left, e.right].every(
+        (x) => shapes(c, c.getTypeAtLocation(x)).has('number') && !ts.isNumericLiteral(bare(x)),
+      )
+    )
+      return `${not ? 'not ' : ''}Num.equal?(${left}, ${right()})`;
     return `(${left} ${not ? '!=' : '=='} ${right()})`;
   }
   if (op === K.ExclamationEqualsToken) return `not Value.loosely_equal?(${left}, ${right()})`;
@@ -66,7 +73,7 @@ export function binary(w: Writer, e: ts.BinaryExpression): string {
 function shortCircuit(w: Writer, e: ts.BinaryExpression, left: string): string {
   const and = e.operatorToken.kind === K.AmpersandAmpersandToken;
   const right = expression(w, e.right);
-  if (always(w.checker, e.left, 'boolean'))
+  if (decided(w, e.left))
     return and
       ? `(if ${left}, do: ${right}, else: false)`
       : `(if ${left}, do: true, else: ${right})`;
@@ -88,7 +95,22 @@ export function condition(w: Writer, e: ts.Expression): string {
     }
     if (COMPARES.has(op)) return binary(w, e);
   }
-  return always(w.checker, e, 'boolean') ? expression(w, e) : `Value.truthy(${expression(w, e)})`;
+  if (decided(w, e)) return expression(w, e);
+  const code = expression(w, e);
+  return always(w.checker, e, 'boolean') ? `(${code} == true)` : `Value.truthy(${code})`;
+}
+
+/** Whether `e` is true or false, and not a `flags[key]` typed boolean that may be missing. */
+function decided(w: Writer, e: ts.Expression): boolean {
+  e = bare(e);
+  if (e.kind === K.TrueKeyword || e.kind === K.FalseKeyword) return true;
+  if (ts.isPrefixUnaryExpression(e)) return e.operator === K.ExclamationToken;
+  if (ts.isBinaryExpression(e)) return COMPARES.has(e.operatorToken.kind);
+  if (!ts.isCallExpression(e) || !always(w.checker, e, 'boolean')) return false;
+  const callee = bare(e.expression);
+  return (
+    ts.isPropertyAccessExpression(callee) && fromLibrary(w.checker.getSymbolAtLocation(callee.name))
+  );
 }
 
 const paren = (code: string) => (/^[(\w.?]+\([^()]*\)$/.test(code) ? code : `(${code})`);

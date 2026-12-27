@@ -86,8 +86,6 @@ defmodule Loka.Rules.Obj do
     o
   end
 
-  def assign(o, sources) when is_map(o), do: Enum.reduce(sources, o, &merge(&2, &1))
-
   @doc "The rest of `const {a, ...rest} = o`."
   @spec without(term(), [String.t()]) :: map()
   def without(o, keys), do: Enum.reduce(keys, fields(o), &drop(&2, &1))

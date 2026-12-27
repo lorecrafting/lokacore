@@ -139,6 +139,49 @@ export function arrays() {
   ];
 }
 
+/** Lists kept in a Map, and arrays taken apart as they are made. */
+export function grouped() {
+  const by = new Map<string, number[]>();
+  for (const [k, n] of [
+    ['a', 1],
+    ['b', 2],
+    ['a', 3],
+  ] as const) {
+    if (!by.has(k)) by.set(k, []);
+    by.get(k)!.push(n);
+  }
+  const [odd, even]: [number[], number[]] = [[], []];
+  for (const n of [1, 2, 3]) (n % 2 ? odd : even).push(n);
+  const made = Object.assign({ a: 1 }, { b: 2 });
+  return [[...by], odd, even, made, listed(3).sort((a, b) => b - a), listed(0)];
+}
+function listed(n: number): number[] {
+  if (!n) return [];
+  return Array.from({ length: n }, (_, i) => i);
+}
+
+/** An array or object is found by which one it is, not by what is in it. */
+export function identities() {
+  const [a, b]: Row[] = [{ id: 'q' }, { id: 'q' }];
+  const rows = [a, b, a];
+  return [
+    ...[rows.indexOf(b), rows.includes(b), rows.includes({ id: 'q' }), a === b],
+    ...[rows.indexOf({ id: 'q' }), [...new Set(rows)].length, ['q'].indexOf('q')],
+  ];
+}
+
+/** A key that is missing from a record of booleans or numbers. */
+export function missing() {
+  const flags: { [k: string]: boolean } = { on: true, off: false };
+  const counts: { [k: string]: number } = { one: 1 };
+  const said = ['on', 'off', 'gone'].map((k) => (flags[k] ? 'yes' : 'no'));
+  return [
+    ...[said, String(flags.gone && 1), flags.gone || 'or', !flags.gone, flags.on && 1],
+    ...[String(counts.gone + 1), String(-counts.gone), counts.gone > 0],
+    ...[String(Math.min(counts.gone, 3)), String(Math.max(1, NaN))],
+  ];
+}
+
 export function empties() {
   const r: Row = { id: 'q' };
   const n: number | null = pick([null, 0], 0);
@@ -156,9 +199,17 @@ export function numbers() {
     ...[7 / 2, 6 / 2, -7 % 3, Math.floor(-7 / 2), Math.ceil(1.2), Math.max(1, 4, 2), Math.min()],
     ...[Math.abs(-3), Math.sign(-9), 0xff & 0x0f, 5 ^ 1, 1 << 31, -1 >>> 28, 6 | 1],
     ...[Number.isSafeInteger(9007199254740992), Number.isInteger(1.5), Number('12'), +'x' > 0],
+    ...['', '1.5', ' 12 ', '0x1F', '1e3', '.5', '5.', '.', '1x', '-2.0'].map((t) =>
+      String(Number(t)),
+    ),
+    ...[[1, 2].includes(0.5 * 2), new Map([[1, 'x']]).get(0.5 + 0.5), String(1.5 - 0.5)],
+    ...[same(NaN), same(1), [NaN].includes(NaN), [NaN].indexOf(NaN)],
+    ...[[4, 5].reduce((n, x, i) => n + x * i), -0.5 * 4],
     ...[(255).toString(16), String(0.5), 1 + 2 + 'x', Infinity - Infinity >= 0, far[0], low, high],
   ].map((n) => (n === Infinity ? 'inf' : n));
 }
+
+const same = (n: number) => n === n;
 
 export function texts() {
   const s = 'Añ😀z';
@@ -167,7 +218,10 @@ export function texts() {
     ...['7'.padStart(3, '0'), 'a.b.c'.split('.'), 'a-b-a'.replaceAll('a', 'x'), ' x '.trim()],
     ...['Ab'.toLowerCase(), 'Ab'.toUpperCase(), 'abc'.startsWith('ab'), 'abc'.includes('bc')],
     ...[/^\d+$/.test('12\n'), /^[a-z_]+$/.test('a_b'), 'k:v'.match(/^(\w):(\w)$/)?.[2]],
-    'quote " slash \\ hash #{x} line \n',
+    ...['{n}!'.replaceAll('{n}', '$& $$'), 'b'.match(/(a)?(b)/)![1] ?? 'none', 'ΑΣ'.toLowerCase()],
+    ...['a\u00a0b \u3000c'.split(/\s+/), '\ufeff x\u00a0'.trim(), /^.$/.test('\u2028')],
+    ...[/^\S+$/.test('a\u2003b'), /[\s,]/.test('\u00a0'), /a\.b/.test('axb')],
+    'quote " slash \\u0041 hash #{x} line \n',
   ];
 }
 

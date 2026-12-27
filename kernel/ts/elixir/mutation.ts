@@ -17,7 +17,7 @@ export type Mutation = {
 
 /** Array methods that change the array. */
 export const WRITERS = new Set(['push', 'pop', 'shift', 'unshift', 'splice']);
-const REORDERS = new Set(['sort', 'reverse']);
+export const REORDERS = new Set(['sort', 'reverse']);
 
 export const isAssignment = (n: ts.Node): n is ts.BinaryExpression =>
   ts.isBinaryExpression(n) &&

@@ -1,6 +1,7 @@
 // Calls: kernel functions directly, JavaScript's own through the runtime.
 import ts from 'typescript';
-import { WRITERS } from './mutation.ts';
+import { fresh } from './fresh.ts';
+import { REORDERS, WRITERS } from './mutation.ts';
 import {
   bare,
   fromLibrary,
@@ -13,7 +14,7 @@ import {
 } from './program.ts';
 import { chain, expression, list, optional, owned } from './expression.ts';
 import { floorOfDivision } from './operator.ts';
-import { shapeOf, type Shape } from './types.ts';
+import { isReference, shapeOf, type Shape } from './types.ts';
 import type { Writer } from './writer.ts';
 
 type Method = readonly [fun: string, fixed?: number];
@@ -64,6 +65,12 @@ const STRING: { readonly [name: string]: Method } = {
   trim: ['Text.trim'],
 };
 
+/** The array methods that look for a value, for one that is known by identity. */
+const FOR_THE_SAME: { readonly [name: string]: Method } = {
+  includes: ['Arr.holds?'],
+  indexOf: ['Arr.place'],
+};
+
 const collection = (names: readonly string[]): { [name: string]: Method } =>
   Object.fromEntries(names.map((n): [string, Method] => [n, [`Coll.${n === 'has' ? 'has?' : n}`]]));
 
@@ -98,14 +105,13 @@ const GLOBALS: { readonly [name: string]: Method } = {
   'Number.isFinite': ['Num.finite?'],
   'Number.isInteger': ['Num.integer?'],
   'Number.isSafeInteger': ['Num.safe_integer?'],
-  'Object.assign': ['Obj.assign', 1],
   'Object.entries': ['Obj.entries'],
   'Object.fromEntries': ['Obj.from_entries'],
   'Object.hasOwn': ['Obj.has?'],
   'Object.keys': ['Obj.keys'],
   'Object.values': ['Obj.values'],
   Boolean: ['Value.truthy'],
-  Number: ['Num.parse'],
+  Number: ['Text.number'],
   String: ['Value.str'],
 };
 
@@ -117,6 +123,10 @@ export function call(w: Writer, e: ts.CallExpression, then: (code: string) => st
   if (floor) return then(floor);
   const global = globalName(w, callee);
   if (global) {
+    if (global === 'Object.assign') {
+      const [into, ...sources] = e.arguments;
+      return then(`Obj.assign(${owned(w, into)}, ${list(w, sources)})`);
+    }
     if (Object.hasOwn(GLOBALS, global)) return then(apply(w, GLOBALS[global], [], e.arguments));
     return w.problem(e, 'no Elixir for this global');
   }
@@ -150,11 +160,14 @@ function method(
   then: (code: string) => string,
 ): string | undefined {
   const shape = shapeOf(w.checker, at.expression);
-  const methods = METHODS[shape] ?? {};
+  const looked = e.arguments[0] && w.checker.getTypeAtLocation(e.arguments[0]);
+  const same = shape === 'array' && !!looked && isReference(w.checker, looked);
+  const methods = { ...METHODS[shape], ...(same && FOR_THE_SAME) };
   const name = at.name.text;
   if (Object.hasOwn(methods, name)) {
     // `ops.filter(f).pop()` changes an array no one else has.
-    const own = shape === 'array' && WRITERS.has(name) && ts.isCallExpression(bare(at.expression));
+    const changes = shape === 'array' && (WRITERS.has(name) || REORDERS.has(name));
+    const own = changes && fresh(w.program, at.expression);
     const held = (x: string) => (own ? `Cell.own(${x})` : x);
     return chain(w, at.expression, (o) =>
       optional(w, at, o, (x) => then(apply(w, methods[name], [held(x)], e.arguments))),

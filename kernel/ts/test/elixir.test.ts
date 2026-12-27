@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, test } from 'node:test';
 import * as constructs from './elixir_fixture/constructs.ts';
+import * as shared from './elixir_fixture/shared.ts';
 
 const root = resolve(import.meta.dirname, '../../..');
 const dir = mkdtempSync(join(tmpdir(), 'loka-elixir-'));
@@ -19,6 +20,8 @@ function run(command: string, args: string[]) {
   return { status: r.status, out: r.stdout + r.stderr };
 }
 
+type Answers = { readonly [f: string]: unknown };
+
 const translate = (entry: string) =>
   run('node', [
     'kernel/ts/elixir/main.ts',
@@ -27,20 +30,23 @@ const translate = (entry: string) =>
     entry,
   ]);
 
-/** Replays a recording of the fixture's functions giving these answers. */
-function replay(name: string, answers: { [f: string]: unknown }) {
+/** Replays recordings of a fixture's functions giving these answers. */
+function replay(name: string, recordings: Answers[], fixture = 'constructs') {
   const recorded = join(dir, name);
   mkdirSync(recorded);
-  const lines = Object.entries(answers).flatMap(([f, answer], id) => [
-    ['value', id, answer],
-    ['call', `constructs ${f}`, [], { ok: id }, 0],
-  ]);
-  writeFileSync(join(recorded, 'a.ndjson'), lines.map((l) => `${JSON.stringify(l)}\n`).join(''));
+  recordings.forEach((answers, i) => {
+    const lines = Object.entries(answers).flatMap(([f, answer], id) => [
+      ['value', id, answer],
+      ['call', `${fixture} ${f}`, [], { ok: id }, 0],
+    ]);
+    const text = lines.map((l) => `${JSON.stringify(l)}\n`).join('');
+    writeFileSync(join(recorded, `${i}.ndjson`), text);
+  });
   const script = [
     'run',
     '--no-start',
     'bin/rules_replay.exs',
-    join(dir, 'constructs.ts'),
+    join(dir, `${fixture}.ts`),
     recorded,
   ];
   return run('mise', ['exec', '--', 'mix', ...script]);
@@ -82,17 +88,32 @@ const ANSWERS: { readonly [f in keyof typeof constructs]: unknown } = {
     ...[[8, 9], [70], 9, 2, false, [5, 70, 8, 9, 1, 2]],
     ...[1, true, '5-70-8-9', 113, [1, 2, 3], [70, 1, 8, 2, 9, 3], [8, 9], [true, false], 9],
   ],
+  grouped: [
+    [
+      ['a', [1, 3]],
+      ['b', [2]],
+    ],
+    ...[[1, 3], [2], { a: 1, b: 2 }, [2, 1, 0], []],
+  ],
+  identities: [1, true, false, false, -1, 2, 0],
+  missing: [
+    ...[['yes', 'no', 'no'], 'undefined', 'or', true, 1, 'NaN', 'NaN', false, 'NaN', 'NaN'],
+  ],
   empties: [
     ...['no', -1, 'null', true, true, 'or', null, false, 'undefined', 'undefined', 'null'],
     ...[true, false, true, { kept: 1 }],
   ],
   numbers: [
     ...[3.5, 3, -1, -4, 2, 4, 'inf', 3, -1, 15, 4, -2147483648, 15, 7],
-    ...[false, false, 12, false, 'ff', '0.5', '3x', false, 3, 1, 9],
+    ...[false, false, 12, false],
+    ...['0', '1.5', '12', '31', '1000', '0.5', '5', 'NaN', 'NaN', '-2'],
+    ...[true, 'x', '1', false, true, true, -1, 9, -2],
+    ...['ff', '0.5', '3x', false, 3, 1, 9],
   ],
   texts: [
     ...[5, 'ñ', 'z', 'A', 4, false, true, '007', ['a', 'b', 'c'], 'x-b-x', 'x', 'ab', 'AB'],
-    ...[true, true, false, true, 'v', 'quote " slash \\ hash #{x} line \n'],
+    ...[true, true, false, true, 'v', '{n} $!', 'none', 'ας', ['a', 'b', 'c'], 'x', false],
+    ...[false, true, false, 'quote " slash \\u0041 hash #{x} line \n'],
   ],
   errors: [['ok', 0], 'one', 'two'],
   functions: [120, 3, 5, 6, 'b', 'y', 'dflt', 2, 1, 6],
@@ -103,14 +124,34 @@ test('each kind of JavaScript answers the same in Elixir', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(answers)), ANSWERS);
   const made = translate('constructs.ts');
   assert.equal(made.status, 0, made.out);
-  const same = replay('same', ANSWERS);
+  const same = replay('same', [ANSWERS]);
   assert.equal(same.status, 0, same.out);
   assert.match(same.out, /2 modules, 1 recordings, 0 with a difference/);
 
-  const wrong = replay('wrong', { ...ANSWERS, sharing: [{ n: 6, seen: ['a', 'c'] }, true, 1, {}] });
+  const wrong = replay('wrong', [
+    { ...ANSWERS, sharing: [{ n: 6, seen: ['a', 'c'] }, true, 1, {}] },
+  ]);
   assert.equal(wrong.status, 1, wrong.out);
   assert.match(wrong.out, /constructs sharing differs: \[\]\.seen\[\] is "b", not "c"/);
-  assert.equal(replay('empty', {}).status, 1, 'a recording with no call is no comparison');
+  assert.equal(replay('empty', [{}]).status, 1, 'a recording with no call is no comparison');
+});
+
+test('a change to what something else holds raises, and is never lost', () => {
+  const answers = Object.fromEntries(Object.entries(shared).map(([k, f]) => [k, f()]));
+  assert.deepEqual(answers, {
+    kept: [3, 1, 2],
+    sorted: [1, 3],
+    either: [3, 1, 2],
+    reversed: { a: [2, 1] },
+    assigned: [{ x: 1 }, { x: 1 }],
+    called: [1, 2],
+  });
+  const made = translate('shared.ts');
+  assert.equal(made.status, 0, made.out);
+  const each = Object.entries(answers).map(([f, answer]) => ({ [f]: answer }));
+  const { out } = replay('shared', each, 'shared');
+  for (const f of Object.keys(answers))
+    assert.match(out, new RegExp(`shared ${f} differs: raised .*FunctionClauseError`));
 });
 
 test('JavaScript that has no Elixir is named, and nothing passes', () => {
@@ -121,6 +162,7 @@ test('JavaScript that has no Elixir is named, and nothing passes', () => {
     'refused.ts:5 no Elixir for finally',
     'refused.ts:11 no Elixir for this global: Date.now()',
     'refused.ts:12 no Elixir for string.normalize',
+    'refused.ts:13 no Elixir for a Set that finds objects',
   ])
     assert.ok(out.includes(line), `${line}\nnot in\n${out}`);
 });

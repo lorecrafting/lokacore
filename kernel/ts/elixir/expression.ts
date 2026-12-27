@@ -2,10 +2,11 @@
 import ts from 'typescript';
 import { bare, functionName, globalOf, isFunction, topOf } from './program.ts';
 import { isAssignment, isStep } from './mutation.ts';
-import { always, shapeOf } from './types.ts';
+import { always, isReference, shapeOf } from './types.ts';
 import { assignment, step } from './assignment.ts';
 import { binary, condition } from './operator.ts';
 import { call } from './call.ts';
+import { fresh } from './fresh.ts';
 import { lambda } from './function.ts';
 import { literalKeys, ordered } from './order.ts';
 import { text, type Writer } from './writer.ts';
@@ -17,7 +18,7 @@ const CONSTANTS: { readonly [name: string]: string } = {
   NaN: ':nan',
   Boolean: '&Value.truthy/1',
   String: '&Value.str/1',
-  Number: '&Num.parse/1',
+  Number: '&Text.number/1',
 };
 
 export function expression(w: Writer, e: ts.Expression): string {
@@ -69,7 +70,7 @@ function operator(w: Writer, e: ts.Expression): string {
     if (e.operator === K.ExclamationToken) return condition(w, e);
     if (e.operator === K.MinusToken && ts.isNumericLiteral(e.operand)) return `-${e.operand.text}`;
     if (e.operator === K.MinusToken) return `Num.negate(${expression(w, e.operand)})`;
-    if (e.operator === K.PlusToken) return `Num.parse(${expression(w, e.operand)})`;
+    if (e.operator === K.PlusToken) return `Text.number(${expression(w, e.operand)})`;
   }
   if (ts.isTypeOfExpression(e)) return `Value.typeof(${expression(w, e.expression)})`;
   if (ts.isVoidExpression(e)) return `Value.void(${expression(w, e.expression)})`;
@@ -108,7 +109,12 @@ export function list(w: Writer, elements: readonly ts.Expression[]): string {
   for (const e of elements) {
     if (ts.isSpreadElement(e)) {
       close();
-      parts.push(`Arr.items(${expression(w, e.expression)})`);
+      const from = bare(e.expression);
+      // `...new Set(rows)`: each row once.
+      const once = ts.isNewExpression(from) && findsObjects(w, from) && from.arguments?.[0];
+      parts.push(
+        once ? `Arr.distinct(${expression(w, once)})` : `Arr.items(${expression(w, from)})`,
+      );
     } else run.push(ts.isOmittedExpression(e) ? ':undefined' : expression(w, e));
   }
   close();
@@ -124,10 +130,8 @@ export function owned(w: Writer, e: ts.Expression): string {
   }
   if (ts.isBinaryExpression(e) && e.operatorToken.kind === K.QuestionQuestionToken)
     return `Value.coalesce(${owned(w, e.left)}, fn -> ${owned(w, e.right)} end)`;
-  const made = ts.isArrayLiteralExpression(e) || ts.isObjectLiteralExpression(e);
   const code = expression(w, e);
-  if (code.startsWith('Cell.own(')) return code;
-  return made || ts.isCallExpression(e) ? `Cell.own(${code})` : code;
+  return fresh(w.program, e) && !code.startsWith('Cell.own(') ? `Cell.own(${code})` : code;
 }
 
 function object(w: Writer, e: ts.ObjectLiteralExpression): string {
@@ -170,12 +174,21 @@ function template(w: Writer, e: ts.TemplateExpression): string {
   return `(${parts.filter((p) => p !== '""').join(' <> ')})`;
 }
 
+/** Whether `e` makes a Map or a Set whose keys are objects, which it would find by identity. */
+function findsObjects(w: Writer, e: ts.NewExpression): boolean {
+  if (!['Map', 'Set'].includes(globalOf(w.program, e.expression) ?? '')) return false;
+  const [kept] = w.checker.getTypeArguments(w.checker.getTypeAtLocation(e) as ts.TypeReference);
+  return !!kept && isReference(w.checker, kept);
+}
+
 function construct(w: Writer, e: ts.NewExpression): string {
   const args = e.arguments ?? ts.factory.createNodeArray<ts.Expression>();
   const first = args.length ? expression(w, args[0]) : '[]';
   const top = topOf(w.program, e.expression);
   if (top?.kind === 'class') return `Value.error(${text(top.name)}, ${list(w, args)})`;
-  switch (globalOf(w.program, e.expression)) {
+  const global = globalOf(w.program, e.expression);
+  if (findsObjects(w, e)) return w.problem(e, `no Elixir for a ${global} that finds objects`);
+  switch (global) {
     case 'Map':
       return `Coll.map(${first})`;
     case 'Set':

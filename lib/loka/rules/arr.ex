@@ -1,7 +1,7 @@
 defmodule Loka.Rules.Arr do
   @moduledoc """
-  JavaScript arrays as lists. A method that changes its array takes a cell, and `sort/2` and
-  `reverse/1` also a list nothing else holds, which they return changed.
+  JavaScript arrays as lists. A method that changes its array takes a cell: a list no cell holds may
+  be shared, so changing it raises.
   """
   alias Loka.Rules.{Cell, Coll, Value}
 
@@ -86,23 +86,21 @@ defmodule Loka.Rules.Arr do
   end
 
   @doc "`a.sort(compare)`; without one, by the elements as text."
-  @spec sort(t(), function() | :undefined) :: t()
+  @spec sort(Cell.t(), function() | :undefined) :: Cell.t()
   def sort(a, compare \\ :undefined)
-  def sort(a, :undefined), do: rewrite(a, Enum.sort_by(list(a), &Value.str/1))
-  def sort(a, compare), do: rewrite(a, Enum.sort(list(a), &in_order?(compare.(&1, &2))))
+  def sort(a, :undefined), do: rewrite(a, &Enum.sort_by(&1, fn x -> Value.str(x) end))
+  def sort(a, compare), do: rewrite(a, &Enum.sort(&1, fn x, y -> in_order?(compare.(x, y)) end))
 
   # NaN counts as equal.
   defp in_order?(n), do: n == :nan or Value.at_most?(n, 0)
 
-  @spec reverse(t()) :: t()
-  def reverse(a), do: rewrite(a, Enum.reverse(list(a)))
+  @spec reverse(Cell.t()) :: Cell.t()
+  def reverse(a), do: rewrite(a, &Enum.reverse/1)
 
-  defp rewrite({:cell, _} = a, list) do
-    Cell.write(a, list)
+  defp rewrite({:cell, _} = a, change) do
+    Cell.write(a, change.(Cell.read(a)))
     a
   end
-
-  defp rewrite(_, list), do: list
 
   # ---- methods that take a function ----
 
@@ -152,15 +150,15 @@ defmodule Loka.Rules.Arr do
   @spec reduce(t(), function()) :: term()
   def reduce(a, f) do
     [first | rest] = list(a)
-    Enum.reduce(rest, first, &Value.call(f, [&2, &1]))
+    rest |> Enum.with_index(1) |> Enum.reduce(first, &fold(f, &1, &2))
   end
 
   @spec reduce(t(), function(), term()) :: term()
   def reduce(a, f, first) do
-    list(a)
-    |> Enum.with_index()
-    |> Enum.reduce(first, fn {x, i}, acc -> Value.call(f, [acc, x, i]) end)
+    a |> list() |> Enum.with_index() |> Enum.reduce(first, &fold(f, &1, &2))
   end
+
+  defp fold(f, {x, i}, so_far), do: Value.call(f, [so_far, x, i])
 
   # JavaScript passes the element, its index and the array; `f` takes as many as it names.
   defp with_function(a, f, go) when is_function(f, 1), do: go.(list(a), f)
@@ -171,12 +169,30 @@ defmodule Loka.Rules.Arr do
 
   # ---- the rest ----
 
-  @doc "`a.includes(x)`."
+  @doc "`a.includes(x)` of a string, number or boolean."
   @spec member?(t(), term()) :: boolean()
   def member?(a, x), do: x in list(a)
 
   @spec index_of(t(), term()) :: integer()
+  def index_of(_, :nan), do: -1
   def index_of(a, x), do: Enum.find_index(list(a), &(&1 == x)) || -1
+
+  @doc "`a.includes(x)` of an array, object or function."
+  @spec holds?(t(), term()) :: boolean()
+  def holds?(a, x), do: Enum.any?(list(a), &Value.same?(&1, x))
+
+  @doc "`a.indexOf(x)` of an array, object or function."
+  @spec place(t(), term()) :: integer()
+  def place(a, x), do: Enum.find_index(list(a), &Value.same?(&1, x)) || -1
+
+  @doc "`[...new Set(a)]` of arrays, objects or functions: each one once."
+  @spec distinct(t()) :: [term()]
+  def distinct(a) do
+    a
+    |> items()
+    |> Enum.reduce([], &if(holds?(&2, &1), do: &2, else: [&1 | &2]))
+    |> Enum.reverse()
+  end
 
   @spec concat(t(), [term()]) :: [term()]
   def concat(a, more), do: list(a) ++ flat(more)

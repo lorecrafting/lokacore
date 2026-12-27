@@ -56,8 +56,12 @@ export class Writer {
   }
 }
 
-/** An Elixir string literal. */
+/** An Elixir string literal. Elixir refuses line breaks and text direction marks written as themselves. */
 export const text = (s: string) =>
   JSON.stringify(s)
     .replaceAll('#{', '\\#{')
-    .replace(/\\u([0-9a-f]{4})/g, '\\x{$1}');
+    .replace(/\\\\|\\u([0-9a-f]{4})/g, (all, hex) => (hex ? `\\u{${hex}}` : all))
+    .replace(
+      /[\u007f-\u009f\p{Cf}\u2028\u2029]/gu,
+      (c) => `\\u{${c.codePointAt(0)!.toString(16)}}`,
+    );

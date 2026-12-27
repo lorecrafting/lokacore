@@ -48,7 +48,7 @@ defmodule Loka.Rules.Value do
 
   @doc "`a + b` where either may be text."
   @spec add(term(), term()) :: number() | String.t()
-  def add(a, b) when is_number(a) and is_number(b), do: a + b
+  def add(a, b) when is_number(a) and is_number(b), do: Num.add(a, b)
   def add(a, b) when is_binary(a) or is_binary(b), do: str(a) <> str(b)
 
   @doc "`a == b`, which the kernel only uses for null or undefined."

@@ -82,13 +82,10 @@ const REFERENCES: ReadonlySet<Shape> = new Set<Shape>([
   'function',
 ]);
 
-/** Whether `a === b` compares two objects, so by identity and not by contents. */
-export function comparesIdentity(c: ts.TypeChecker, a: ts.Expression, b: ts.Expression): boolean {
-  const only = (e: ts.Expression) => {
-    const all = [...shapes(c, c.getTypeAtLocation(e))].filter((s) => s !== 'nullish');
-    return all.length > 0 && all.every((s) => REFERENCES.has(s));
-  };
-  return only(a) && only(b);
+/** Whether a value of type `t` is an array, object or function, which `===` knows by identity. */
+export function isReference(c: ts.TypeChecker, t: ts.Type): boolean {
+  const all = [...shapes(c, t)].filter((s) => s !== 'nullish');
+  return all.length > 0 && all.every((s) => REFERENCES.has(s));
 }
 
 /** Whether every value of `e` has shape `s` (never null or undefined). */

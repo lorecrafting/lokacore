@@ -29,32 +29,27 @@ export function lambda(w: Writer, f: ts.ArrowFunction | ts.FunctionExpression): 
 const fallback = (w: Writer, code: string, e: ts.Expression | undefined) =>
   e ? `Value.default(${code}, fn -> ${expression(w, e)} end)` : code;
 
-/**
- * The lines that bind a name or a pattern to `code`. `made`: the value was just made, so a part the
- * kernel writes to is no one else's and gets its cell here.
- */
-export function bind(w: Writer, name: ts.BindingName, code: string, made = false): string[] {
+/** The lines that bind a name or a pattern to `code`. */
+export function bind(w: Writer, name: ts.BindingName, code: string): string[] {
   if (ts.isIdentifier(name)) {
     const local = w.declare(name);
-    if (made && w.written(name)) code = `Cell.own(${code})`;
     return [`${local.code} = ${local.cell ? `Cell.new(${code})` : code}`];
   }
   const from = w.fresh('d');
   if (ts.isArrayBindingPattern(name)) {
     const lines = name.elements.flatMap((e, i) => {
       if (ts.isOmittedExpression(e)) return [];
-      if (e.dotDotDotToken) return bind(w, e.name, `Enum.drop(${from}, ${i})`, made);
-      return bind(w, e.name, fallback(w, `Arr.at(${from}, ${i})`, e.initializer), made);
+      if (e.dotDotDotToken) return bind(w, e.name, `Enum.drop(${from}, ${i})`);
+      return bind(w, e.name, fallback(w, `Arr.at(${from}, ${i})`, e.initializer));
     });
     return [`${from} = Arr.items(${code})`, ...lines];
   }
   const taken: string[] = [];
   const lines = name.elements.flatMap((e) => {
-    if (e.dotDotDotToken)
-      return bind(w, e.name, `Obj.without(${from}, [${taken.join(', ')}])`, made);
+    if (e.dotDotDotToken) return bind(w, e.name, `Obj.without(${from}, [${taken.join(', ')}])`);
     const key = propertyKey(w, e);
     taken.push(key);
-    return bind(w, e.name, fallback(w, `Obj.get(${from}, ${key})`, e.initializer), made);
+    return bind(w, e.name, fallback(w, `Obj.get(${from}, ${key})`, e.initializer));
   });
   return [`${from} = ${code}`, ...lines];
 }
@@ -70,21 +65,25 @@ function propertyKey(w: Writer, e: ts.BindingElement): string {
 /** One `const` or `let`. A function that calls itself is reached through a cell. */
 export function declaration(w: Writer, d: ts.VariableDeclaration): string[] {
   const f = d.initializer && bare(d.initializer);
-  if (!ts.isIdentifier(d.name)) {
-    const made = [ts.isArrayLiteralExpression, ts.isObjectLiteralExpression, ts.isCallExpression];
-    return bind(
-      w,
-      d.name,
-      expression(w, f!),
-      made.some((is) => is(f!)),
-    );
-  }
+  if (!ts.isIdentifier(d.name)) return bind(w, d.name, source(w, d.name, f!));
   if (!f) return bind(w, d.name, ':undefined');
   if (isFunction(f) && mentions(w, f.body, d.name)) {
     const { code } = w.declare(d.name, true);
     return [`${code} = Cell.new(nil)`, `Cell.write(${code}, ${lambda(w, f)})`];
   }
   return bind(w, d.name, w.written(d.name) ? owned(w, f) : expression(w, f));
+}
+
+/** What a pattern takes apart: in `const [ops, events] = [[], []]`, an array written to is a cell. */
+function source(w: Writer, name: ts.BindingPattern, e: ts.Expression): string {
+  const simple = ts.isArrayBindingPattern(name) && ts.isArrayLiteralExpression(e);
+  if (!simple || e.elements.some(ts.isSpreadElement)) return expression(w, e);
+  const parts = e.elements.map((x, i) => {
+    const to = name.elements[i];
+    const written = to && ts.isBindingElement(to) && ts.isIdentifier(to.name) && w.written(to.name);
+    return (written ? owned : expression)(w, x);
+  });
+  return `[${parts.join(', ')}]`;
 }
 
 function mentions(w: Writer, n: ts.Node, id: ts.Identifier): boolean {
