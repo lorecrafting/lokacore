@@ -308,7 +308,10 @@ test('Game state reads the room and each fact, finds one, and opens it', async (
   state.shown.quests = [{ quest: 'errand', state: 'objectives_complete' }];
   const ERRAND = 'p@1:quest/errand';
   Object.assign(known, {
-    nodes: [{ kind: 'quest', ref: ERRAND }],
+    nodes: [
+      { kind: 'quest', ref: 'p@1:quest/first' },
+      { kind: 'quest', ref: ERRAND },
+    ],
     files: { [ERRAND]: 'quests/errand.json' },
   });
   t.after(() => Object.assign(known, { nodes: [], files: {} }));
