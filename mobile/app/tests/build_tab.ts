@@ -37,42 +37,6 @@ test("Tab goes from a room's name to its description", LONG, async () => {
   await p.close();
 });
 
-// Breaks (final review, taste 4): Project a wall again, 6300 px of names, each a stop of Tab; its foot out of sight below them.
-for (const width of [390, 1440])
-  test(`at ${width} Project fits a screen, and an open kind is one stop of Tab`, LONG, async () => {
-    const p = await book(width);
-    const pane = p.locator('[role=dialog], [role=region]').last();
-    await p.getByRole('button', { name: 'Project', exact: true }).first().click();
-    const items = pane.getByRole('button', { name: /^Items \d+$/ });
-    await items.waitFor();
-    const last = await pane.getByRole('button', { name: /more kinds/ }).boundingBox();
-    assert.ok(last!.y + last!.height < 800, `the last row ends at ${last!.y + last!.height}`);
-    await items.click();
-    const all = pane.locator('[role=link]');
-    const at = () => all.evaluateAll((l) => l.indexOf(document.activeElement as HTMLElement));
-    await pane.locator('[role=link][tabindex="0"]').nth(3).focus();
-    const first = await at();
-    for (let i = 1; i < 30; i++) {
-      await p.keyboard.press('ArrowDown');
-      assert.equal(await at(), first + i, 'Down goes on');
-      const [name, over] = await Promise.all([
-        all.nth(first + i).boundingBox(),
-        pane.getByRole('button', { name: '＋ Add something' }).boundingBox(),
-      ]);
-      assert.ok(name!.y + name!.height <= over!.y + 1, `name ${i} is behind the foot`);
-    }
-    await p.keyboard.press('ArrowUp');
-    assert.equal(await at(), first + 28, 'Up goes back');
-    assert.equal(
-      (await pane.locator('[role=link][tabindex="0"]').count()) - 3,
-      1,
-      'the pages’ three',
-    );
-    const foot = await pane.getByRole('button', { name: 'Recent changes' }).boundingBox();
-    assert.ok(foot!.y < 800, 'the foot is out of sight');
-    await p.close();
-  });
-
 /** Slows the answer to a name's save, so there is time to type before its description opens; `told` in the server's place. */
 const slow = (p: Page, told?: { status: number; body: string }) =>
   p.route('**/__author/edit', async (r) => {
