@@ -9,25 +9,13 @@ import { refuseLink } from '../../../../kernel/ts/play/link.ts';
 import { freeKey } from '../../../../kernel/ts/play/mapedit.ts';
 import { choices as named, refuseKey } from '../../../../kernel/ts/play/world_card.ts';
 import { buildType, size, space } from '../../book/tokens.ts';
-import { arrive } from './arrive.ts';
+import { arrive, ask as arriving } from './arrive.ts';
 import { ink } from './build.ts';
 import { beside, lineName, making, spot, toLine } from './conversation.tsx'; // a cycle: read at render time only
 import { leastPart } from './cast.ts';
 import { block, field as drawn, INPUT, LABEL } from './form.tsx';
-import {
-  drafts,
-  keep,
-  drop,
-  id,
-  isSaved,
-  opened,
-  set,
-  toggle,
-  type At,
-  type Block,
-  type Obj,
-  BUSY,
-} from './formwrite.ts';
+import { BUSY, drafts, drop, id, isSaved, keep, opened, set, toggle } from './formwrite.ts';
+import type { At, Block, Obj } from './formwrite.ts';
 import { patrols, pays, refKey, world } from './given.ts';
 import { TALK } from './order.ts';
 import { reveals } from './reveal.ts';
@@ -103,8 +91,11 @@ const ANSWER = {
   borderColor: ink('line'),
 } as const; // mutate-skip: layout
 
-const least = (at: At, path: Path, k: string) =>
-  set(at, [...path, k], minimal(at.defs[CHOICE]!, at.defs), BUSY);
+/** Answer `k`, its least: come to, its first box ready to type in. */
+const least = (at: At, path: Path, k: string) => (
+  arriving(spot(at.file, k), true),
+  set(at, [...path, k], minimal(at.defs[CHOICE]!, at.defs), BUSY)
+);
 /** Add answer, under a key of its own: the author never needs one. */
 export function adding(at: At, path: Path, all: Record<string, Obj>) {
   const free = () => {
@@ -152,9 +143,10 @@ export const offered = ({ doc, caps, ref }: Of, k: string, lacks: string[]) => {
     lesson_payment: !pays(doc.npc).length,
   } as Record<string, boolean>;
   // the modules of a condition and of `once` are turned on with them (turns.ts), so both are there without
-  return choiceMenu(doc, k, lacks, { ...caps, policy: 1, fact: 1 }, known.hidden).filter(
-    (f) => !no[f],
-  );
+  const at = Object.keys(TALK); // in its order; `Only if` and `Then`, no words of it, first
+  return choiceMenu(doc, k, lacks, { ...caps, policy: 1, fact: 1 }, known.hidden)
+    .filter((f) => !no[f])
+    .sort((a, b) => at.indexOf(a) - at.indexOf(b));
 };
 
 /** Answer `n` (`c`, at `path`): its words, its parts, More… of those it lacks, where it goes, and Remove. */

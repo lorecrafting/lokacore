@@ -1,4 +1,4 @@
-// A write that takes out a fact, pool or attribute, or turns a fact to or from one for each, is tried
+// A write that takes out a fact, pool or attribute, or turns whose a fact is, is tried
 // on a copy first (play/trial.ts; docs/system/cartridge.md#author-preview): the real compiler over copies of sample worlds, each posted to `/change`.
 import assert from 'node:assert/strict';
 import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'; // prettier-ignore
@@ -91,6 +91,8 @@ for (const [name, file, op, key, at] of [
   ['use_sampler', 'facts.json', { path: ['facts', 'oiled', 'npc_pair'], value: true }, 'oiled', 'actions/oil.json'], // prettier-ignore
   // the loader says `reactions[…/elder_hears]`, which has no file of its own: an area's one file holds it
   ['speech_sampler', 'facts.json', { path: ['facts', 'elder_heard'], value: { ...HEARD, per_subject: true, npc_pair: true } }, 'elder_heard', 'reactions/elder_hears'], // prettier-ignore
+  // a spell reads only a fact that is the player's (spells.ex); the page's `Whose it is` turns it
+  ['spells_sampler', 'facts.json', { path: ['facts', 'lux_known', 'scopes'], value: ['instance'] }, 'lux_known', 'actions/lux.json'], // prettier-ignore
   // refused at the fact itself, by the loader and by the compiler: nothing to change first
   ['facts_sampler', 'facts.json', { path: ['facts', 'fen.tracks_found', 'npc_pair'], value: true }, 'fen.tracks_found', undefined], // prettier-ignore
   ['scoped_facts_sampler', 'facts.json', { path: ['facts', 'times_met', 'per_subject'], value: false }, 'times_met', undefined], // prettier-ignore

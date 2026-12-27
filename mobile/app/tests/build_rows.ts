@@ -1,3 +1,4 @@
+// size: allow 350, its cases share one served world
 // npm run test:build, third file (the others are at their size limit): the rows of Everything else
 // (docs/system/book-ui.md "Author mode"; review of #983), by keyboard and shut over what is not saved;
 // and the last look's walk of what is unwritten (loka-mgcff.24).
@@ -6,7 +7,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { book, cart, file, LONG, search, sheet, until } from './builder.ts';
+import { book, cart, file, LONG, search, sheet, stays, until } from './builder.ts';
+import { LABEL } from '../book/labels.ts';
 
 const SHELF = 'areas/economy_law/replenish/yard_shelf.json';
 const press = (p: Page, name: string | RegExp) =>
@@ -201,3 +203,148 @@ test('each line Checks walks to, and a new rule, has the cursor', LONG, async ()
     await p.close();
   }
 });
+
+// Breaks (review of #989, S1): a kind of many things found by a search opened with its heading far above the window; or
+// in sight, and the keyboard elsewhere.
+for (const width of [1280, 390])
+  test(
+    `at ${width}, a long kind found by a search opens with its heading at the top`,
+    LONG,
+    async () => {
+      const p = await book(width);
+      await search(p, 'people');
+      const head = p.getByRole('button', { name: /^People \d+$/, expanded: true });
+      await head.waitFor();
+      await p.waitForTimeout(300); // mutate-skip: timing
+      const [on, off] = await head.evaluate((e) => {
+        let over = e.parentElement!;
+        while (
+          over.scrollHeight <= over.clientHeight ||
+          getComputedStyle(over).overflowY === 'visible'
+        )
+          over = over.parentElement!;
+        const top = (of: Element) => of.getBoundingClientRect().top;
+        return [e === document.activeElement, top(e) - top(over)];
+      });
+      assert.ok(Math.abs(off) < 2, `it stands ${off} px from the top`);
+      assert.ok(on, 'it has the focus');
+      await p.close();
+    },
+  );
+
+const go = async (p: Page, ...names: (string | RegExp)[]) => {
+  for (const name of names) await p.getByRole('button', { name, exact: true }).first().click();
+};
+/** A quest read down to where it adds an ending: the top of its page is out of sight. */
+const ending = async (p: Page) => {
+  await search(p, 'carry_letter', /letter/);
+  await go(p, 'Edit the goal', '＋ Add to it');
+  await p.getByRole('button', { name: 'Add ending' }).scrollIntoViewIfNeeded();
+};
+const refuse = (p: Page, what: string, when?: Promise<void>) =>
+  p.route(`**/__author/${what}`, async (r) => {
+    await when;
+    await r.fulfill({ status: 409, body: '"refused here"' });
+  });
+/** Delete, then `leave` before the answer. */
+const late = async (p: Page, leave: string) => {
+  let answer = () => {};
+  await refuse(p, 'delete', new Promise((r) => (answer = r)));
+  await go(p, 'Everything else', /^Delete /, leave);
+  answer();
+};
+const kept = async (p: Page) => {
+  await refuse(p, 'change');
+  await ending(p);
+  await p.getByPlaceholder('Ending', { exact: false }).first().fill('kept');
+  await go(p, 'Add ending');
+};
+const UNNAMED = /^Type the .*name first/;
+const REFUSED: [what: string, widths: number[], says: RegExp, act: (p: Page) => Promise<void>][] = [
+  [
+    'Project, beside a quest read down',
+    [1280],
+    UNNAMED,
+    async (p) => {
+      await ending(p);
+      await go(p, '＋ Add something', 'New behaviour');
+    },
+  ],
+  [
+    'Project, beside a page over the one an Add is open in',
+    [1280],
+    UNNAMED,
+    async (p) => {
+      await go(p, /^Behind this page/, 'Add a person or item');
+      await search(p, 'signpost');
+      await go(p, '＋ Add something', 'New behaviour');
+    },
+  ],
+  [
+    'Project, beside a person met in play',
+    [1280],
+    UNNAMED,
+    (p) => go(p, 'Hob, open', 'Project', '＋ Add something', 'New behaviour'),
+  ],
+  [
+    'an ending with no name',
+    [1280, 390],
+    UNNAMED,
+    async (p) => {
+      await ending(p);
+      await go(p, 'Add ending');
+    },
+  ],
+  ['an ending the server refuses', [1280, 390], /^refused here$/, kept],
+  [
+    'an ending the server refuses, its page read down and the window reloaded',
+    [1280, 390],
+    /^refused here$/,
+    async (p) => {
+      await kept(p);
+      await p.getByRole('alert').filter({ visible: true }).waitFor();
+      await p.getByRole('button', { name: 'Edit the goal' }).hover();
+      await p.mouse.wheel(0, 400);
+      await p.waitForTimeout(300); // mutate-skip: timing, the place read to is kept
+      await stays(p, async () => void (await p.reload()));
+    },
+  ],
+  [
+    'a Delete, its page closed before the answer',
+    [1280, 390],
+    /^refused here$/,
+    async (p) => {
+      await search(p, 'an apple', /^an apple/);
+      await late(p, LABEL.close);
+    },
+  ],
+  [
+    'a Delete, a person left before the answer',
+    [1280, 390],
+    /^refused here$/,
+    async (p) => {
+      await go(p, 'Hob, open');
+      await late(p, LABEL.leave);
+    },
+  ],
+];
+
+// Breaks (review of #989, R1, R2, S3, R4): a refusal told out of sight, on a page that is shut or not the one shown, or twice.
+for (const [what, widths, says, act] of REFUSED)
+  for (const width of widths)
+    test(`at ${width}, a refusal is one alert in sight: ${what}`, LONG, async () => {
+      const p = await book(width);
+      await act(p);
+      const why = p.getByRole('alert').filter({ visible: true });
+      await why.first().waitFor();
+      await p.waitForTimeout(300); // mutate-skip: timing
+      assert.equal(await why.count(), 1);
+      assert.match(await why.innerText(), says);
+      const seen = await why.evaluate((e) => {
+        const { left, right, top, bottom } = e.getBoundingClientRect();
+        const at = (y: number) => e.contains(document.elementFromPoint((left + right) / 2, y));
+        return at(top + 2) && at(bottom - 2);
+      });
+      assert.ok(seen, 'all of it is in the window, with nothing over it');
+      await p.close();
+    });

@@ -474,7 +474,7 @@ test('Delete tells two things of one name apart', async () => {
 });
 
 // Breaks: the other files a delete takes sent without asking, a Cancel still deleting, or a refusal
-// (the route's, or a source that cannot be read) not shown in the sheet.
+// (the route's, or a source that cannot be read) not shown in the sheet, or shown at its top, far from the button.
 test('Delete room asks in the sheet about the files it also takes; refusals show', async () => {
   let n = 0;
   const set = { set: [{ file: 'rooms/loft.json', sha256: 'L' }] };
@@ -489,6 +489,7 @@ test('Delete room asks in the sheet about the files it also takes; refusals show
   await s.press('Delete all');
   assert.deepEqual(s.posts.at(-1)![1].also, { 'rooms/loft.json': 'L' });
   assert.equal(words(alert()), 'start still names hall');
+  assert.equal(refusal(), null);
   delete (doc as Record<string, unknown>)['rooms/hall.json'];
   await s.press('Delete hall');
   assert.equal(words(alert()), 'hall: not found');

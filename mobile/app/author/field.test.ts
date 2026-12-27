@@ -74,6 +74,15 @@ function page(description: string, title = 'Loft') {
 const line = (drawn: any[]) => drawn.find((n) => n.props?.accessibilityLabel?.endsWith(', edit'));
 const field = (drawn: any[]) => drawn.find((n) => n.type === 'TextInput');
 const at = (words: string) => ({ file: 'world/loft.md', line: 4, was: words, words });
+/** How often the line took the focus as it was drawn again, where nothing had it. */
+async function redrawn(description: string) {
+  let times = 0;
+  const { ref } = line(page(description)).props;
+  ref({ focus: () => times++ });
+  for (let i = 0; i < 3; i++) await tick();
+  ref(null);
+  return times;
+}
 async function opened(description: string, answer: object) {
   answers = [[200, answer]];
   line(page(description)).props.onPress();
@@ -145,7 +154,8 @@ test('a field left open blocks nothing', async () => {
 });
 
 // Breaks: Enter or Space on the line itself, or a line with an empty child, opening nothing; a
-// refusal's own words or an unwritten line's first words lost; Esc leaving a field that a blur saves.
+// refusal's own words or an unwritten line's first words lost; Esc leaving a field that a blur saves; a field shut by a key
+// leaving the focus on nothing, or one left by a press taking it from the page.
 test('keys, refusals and Esc on the field', async () => {
   const drawn = page('A low loft.');
   assert.ok(!JSON.stringify(line(drawn).props.style).includes('border'), 'a written line is ruled');
@@ -185,6 +195,7 @@ test('keys, refusals and Esc on the field', async () => {
   input.props.onBlur();
   await tick();
   assert.equal(edits().length, 1, 'a blur after Esc saved');
+  assert.equal(await redrawn('A low loft.'), 1, 'Esc left the focus on nothing');
   const blank = await opened('~', at('~'));
   blank.props.onChangeText('Rain falls.');
   answers = [[200, { id: 3 }]];
@@ -195,6 +206,8 @@ test('keys, refusals and Esc on the field', async () => {
     'Rain falls.',
     "an unwritten line's first words were not sent",
   );
+  assert.equal(await redrawn('Rain falls.'), 1, 'Enter left the focus on nothing');
+  assert.equal(await redrawn('Rain falls.'), 0, 'a later draw took the focus');
   sent.length = 0;
 });
 
@@ -670,13 +683,18 @@ test('Undo goes on to the write before', async () => {
   sent.length = 0;
 });
 
-// Breaks (final review F23): a refusal following the author onto every page opened after it.
+// Breaks (final review F23): a refusal following the author onto every page opened after it, or a Delete's own that
+// comes once its page is left shown nowhere.
 test('a refusal is left behind with its page', async () => {
-  const { refused, tell } = await import('./build/roomedit.tsx');
+  const { dropIn, refusal, refused, tell } = await import('./build/roomedit.tsx');
   build.open('contents');
   tell('Still used by The Mill. Change that first.');
   await tick();
   assert.notEqual(refused(), '');
   build.open('checks');
   assert.equal(refused(), '');
+  void dropIn('mill', undefined, 'checks');
+  build.open('contents');
+  await tick();
+  assert.ok(refusal('news')); // the strip's line, there with no page open
 });

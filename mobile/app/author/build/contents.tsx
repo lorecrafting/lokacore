@@ -1,4 +1,3 @@
-// size: allow 316, the Project page with the New of every kind, whose foot and rows share one state
 // The Project page (loka-mgcff.10; the mock-up, docs/design/build-quiet.html): the search (search.tsx), then, while nothing is
 // searched for, the ways to the Story, the Facts and the World settings, what was opened last, and every kind of thing the
 // world has with its count, one open at a time to its names. At the foot, always in sight, New for every kind and what was
@@ -10,9 +9,11 @@ import { create, NAMED, nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
 import { buildType, size, space } from '../../book/tokens.ts';
 import { ink, standing } from './build.ts';
 import { RULED } from './fieldstyle.ts';
+import { arrives } from './focus.ts';
 import { nameFirst, opened, toggle } from './formwrite.ts';
 import { waitGoes } from './given.ts';
 import { areaName, heading } from './homes.tsx';
+import { KIND, kindList, REST } from './kindlist.ts';
 import { known } from './known.ts';
 import { note } from './note.tsx';
 import { commandListed, laidOut, pick } from './palette.tsx';
@@ -23,7 +24,7 @@ import { keyOf } from './saidline.tsx';
 import { searchRows, seek, sought } from './search.tsx';
 import { act, CONTROL, sheets } from './sheet.tsx';
 import { newWorld } from './worlds.tsx';
-import { asName, lately, things, visit, type Thing } from './things.ts';
+import { asName, lately, visit, type Thing } from './things.ts';
 import { openTray } from './tray.ts';
 
 const WORDS = {
@@ -31,7 +32,6 @@ const WORDS = {
   story: 'Story',
   facts: 'Facts',
   world: 'World settings',
-  spells: 'Actions and spells',
   add: '＋ Add something',
   recent: 'Recent changes',
   loading: 'Loading…',
@@ -123,12 +123,6 @@ const offered = () => (
     {KINDS.filter((k) => ['rooms', 'npcs', 'items'].includes(k.dir)).flatMap(maker)}
   </View>
 );
-/** The kinds in the order an author looks for them; a kind left out comes after these. The facts and the outline have pages. */
-const ORDER = 'rooms npcs items dialogues quests cutscene reactions actions statuses skills populations liquids'; // prettier-ignore
-const COMMON = 8; // the first of them stand in sight, the others under one row. mutate-skip: uncalibrated design value
-const PAGES = ['facts', 'outline', 'spell']; // a spell is among the actions
-const place = (k: Kind) => (ORDER.split(' ').indexOf(k.dir) + 1 || KINDS.length) - 1;
-const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 /** Things of one kind, by name, a long list by area; two of one name each say where they are. */
 function listed(its: Thing[]) {
   const many = new Map<string, number>();
@@ -181,7 +175,7 @@ function kindRow(id: string, name: string, n: number, body: () => ReactNode, und
     toggle(id);
   };
   return (
-    <View key={id} style={SET}>
+    <View key={id} ref={arrives(id)} style={SET}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${name} ${n}`}
@@ -196,8 +190,6 @@ function kindRow(id: string, name: string, n: number, body: () => ReactNode, und
     </View>
   );
 }
-const KIND = 'project kind ';
-const REST = `${KIND}rest`;
 /** What stands for a world not read yet; '' once it is, and for one that does not compile: the strip says why. */
 export const unread = () =>
   known.story || standing({ diagnostics: known.said })
@@ -212,23 +204,13 @@ function kinds() {
         {note(unread())}
       </View>,
     ];
-  const all = things();
-  const of = (k: Kind) =>
-    all.filter((t) => t.kind === k || (k.dir === 'actions' && t.kind.dir === 'spell'));
-  const some = KINDS.filter((k) => !PAGES.includes(k.dir) && of(k).length).sort((a, b) => place(a) - place(b)); // prettier-ignore
-  const draw = (under?: string) => (k: Kind) =>
-    kindRow(
-      `${KIND}${k.dir}`,
-      k.dir === 'actions' ? WORDS.spells : cap(k.many),
-      of(k).length,
-      () => listed(of(k)),
-      under,
-    );
-  const rest = some.filter((k) => place(k) >= COMMON);
-  if (rest.length < 3) return some.map(draw());
-  const many = rest.reduce((n, k) => n + of(k).length, 0);
+  const { first, rest } = kindList();
+  const draw = (under?: string) => (k: (typeof rest)[number]) =>
+    kindRow(k.id, k.name, k.its.length, () => listed(k.its), under);
+  if (!rest.length) return first.map(draw());
+  const many = rest.reduce((n, k) => n + k.its.length, 0);
   return [
-    ...some.filter((k) => !rest.includes(k)).map(draw()),
+    ...first.map(draw()),
     kindRow(REST, WORDS.rest(rest.length), many, () => rest.map(draw(REST))),
   ];
 }
@@ -267,7 +249,7 @@ const browse = () => [
       [WORDS.world, 'def:cartridge.json'],
     ].map(([words, page]) => (
       <Text key={page} style={{ ...buildType.note, color: ink('fg'), lineHeight: size.touch }}>
-        {quiet.name(words!, () => known.open(page!))}
+        {quiet.name(words!, () => known.open(page!), words, HIT)}
       </Text>
     ))}
   </View>,
@@ -275,7 +257,8 @@ const browse = () => [
   ...kinds(),
 ];
 // mutate-skip: layout and looks, all of it below
-const WAYS = { ...row, justifyContent: 'center', columnGap: space.lg } as const;
+const WAYS = { ...row, justifyContent: 'center', columnGap: 0 } as const;
+const HIT = { paddingVertical: space.lg, paddingHorizontal: space.md } as const; // a touch target about each, the gap theirs
 const SET = { marginHorizontal: space.md, borderTopWidth: 1, borderColor: ink('line') } as const;
 const OUT = { marginHorizontal: -space.md } as const; // a heading's own padding, within the row's
 const LAST = { marginHorizontal: space.md, marginBottom: space.md } as const;

@@ -116,7 +116,7 @@ export function rest(m: Made, kind: string, is: Piece[][], own: Own, drop: React
   return [
     saying(m, 'is', WORDS.is, pieces, { go, leads, also }).line,
     about.none && (
-      <View key="none" style={row}>
+      <View key="none" style={NOTE}>
         {note(about.none)}
       </View>
     ),
@@ -217,3 +217,4 @@ export function statusPage(m: Made, drop: ReactNode): ReactNode[] {
   ];
 }
 const INSET = { paddingHorizontal: space.md } as const; // mutate-skip: layout
+const NOTE = { ...row, marginBottom: space.xl } as const; // clear of the foot's rule. mutate-skip: layout

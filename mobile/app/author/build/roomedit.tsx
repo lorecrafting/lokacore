@@ -24,6 +24,7 @@ import { kindOf, oneName, refOf, stem } from './refs.ts';
 import { anew, moved } from './latest.ts';
 import { wrote } from './newborn.ts';
 import { shutOne } from './one.ts';
+import { at, lastRefusal, pressedIn, refusal, refuse, unread, unsaid } from './refused.tsx';
 import { DOWN, known } from './known.ts';
 import { act, Foot, greyed, pressing, main, rare } from './sheet.tsx';
 
@@ -35,7 +36,6 @@ const WORDS = {
   yes: 'Delete all',
   no: 'Cancel',
   noFile: (key: string) => `${key}: no source file`,
-  down: DOWN, // the proxy's 502
 };
 // what a delete takes with it: each thing's kind too, as a room and a person may share a name
 const kinded = (file: string) => {
@@ -54,8 +54,7 @@ let busy = false; // one gesture at a time: a press while one runs does nothing
 let ran: Promise<void> = Promise.resolve(); // the gesture running now
 let field = false; // it writes a typed field as the author leaves it
 let waiting = 0; // typed fields left while it writes: each is written after it
-let waited = false; // the gesture starting now is one of those
-let said = ''; // the last refusal, shown at the sheet's top until the next press
+let waited: string | undefined; // the gesture starting now is one of those, pressed in this spot
 let asking: { key: string; files: string[]; answer: (yes: boolean) => void } | undefined;
 let saved = (_ids: number[], _what: string) => {}; // Build.tsx's Undo chip
 let compiling = false; // a write landed and no compile has answered since
@@ -64,7 +63,7 @@ let sending = 0; // writes not yet answered
 export const working = () => compiling || sending > 0;
 export const compiled = () => void (compiling = false);
 /** Whether a call was cut off unanswered (a compile's reload), not refused, nor the server found stopped. */
-export const lost = (e: unknown) => e instanceof TypeError && e.message !== WORDS.down;
+export const lost = (e: unknown) => e instanceof TypeError && e.message !== DOWN;
 
 /** mapedit's Io over the builder's /__author calls: a missing source rejects. */
 let written = (_hide?: boolean) => {}; // `hide`: off this page only, still stored
@@ -74,7 +73,7 @@ export const io: Io = {
     sending++;
     strip.redraw(); // the press shows at once: a slow server's first answer can take seconds
     const [status, told] = await api!(`/${route}`, sent).finally(() => sending--);
-    if (status === 502) throw new TypeError(WORDS.down); // unanswered, as a cut call (mapedit.ts)
+    if (status === 502) throw new TypeError(DOWN); // the proxy's 502: unanswered, as a cut call (mapedit.ts)
     const ok = status >= 200 && status < 300;
     compiling ||= ok; // every route posted here writes; set per write, so an earlier write's answer cannot clear it
     if (ok && field && route === 'change') moved(sent, told);
@@ -85,7 +84,7 @@ export const io: Io = {
   source: async (file) => {
     const [cause, json] = await api!(`/source?file=${encodeURIComponent(file)}`);
     if (cause === 200) return json;
-    throw cause === 502 ? new TypeError(WORDS.down) : new Error(`${file}: not found`, { cause });
+    throw cause === 502 ? new TypeError(DOWN) : new Error(`${file}: not found`, { cause });
   },
 };
 /** The running gesture's writes so far: each answered one shows the Undo chip at once, kept for the
@@ -131,20 +130,19 @@ export const running = () => busy;
 /** The write of the field an act's press just left, if one runs: settled, and its words kept if it was refused. */
 export const leaving = () =>
   busy && field ? ran.then(() => new Promise((r) => setTimeout(r))) : undefined;
-export const refused = () => said;
-export const unsaid = () => void (said = ''); // what opens next is not what was refused
+export { refusal, refused, unsaid } from './refused.tsx';
 
-/** Shows refusal `why`, nothing sent; one arriving while a gesture writes is kept, not dropped. */
-export const tell = (why: string) =>
-  busy ? void ((said = why), after()) : void run(async () => why);
+/** The author has gone to another sheet: the last refusal goes, but not one come as they pressed. */
+export const left = () => unread() || unsaid();
 
-/** Refusal `why` after `before`, each said once. */
-const also = (before: string, why: string) =>
-  [...new Set([before, known.inWords(why)])].filter(Boolean).join(' ');
+/** Shows refusal `why`, nothing sent, in its `place` (refused.tsx); one arriving while a gesture writes is kept, not dropped. */
+export const tell = (why: string, place = '') =>
+  busy ? void (at(place), refuse(why), after()) : void run(async () => (at(place), why));
 
 /** Runs one gesture; a refusal (a thrown or returned reason) shows in the sheet. Resolves whether it
  * went through: false when refused, or never run (no api; another gesture writing, said only as
- * `busyNote`, as a press pressed twice is a double-tap; loka-x1frg). `what` names its Undo chip. */
+ * `busyNote`, as a press pressed twice is a double-tap; loka-x1frg). `what` names its Undo chip. What the write it `waited`
+ * for was refused with is kept, seen by no one yet. */
 export async function run(
   go: () => Promise<unknown>,
   busyNote = '',
@@ -160,22 +158,22 @@ export async function run(
   if (!api) return false;
   if (busy && field && queues) return next(go, busyNote, what);
   if (busy) return (busyNote && tell(busyNote), false);
-  if (!waited) anew();
-  const before = waited ? said : ''; // of the write it waited for, seen by no one yet
-  waited = false;
+  if (waited === undefined) (anew(), left());
+  at('', waited);
+  const before = lastRefusal();
+  waited = undefined;
   busy = true;
   field = !!busyNote;
   hold.write(true);
-  said = before;
   let wrote = false;
   now = { ids: [], what, made: false };
   ran = (async () => {
     try {
       const why = await go();
-      if (typeof why === 'string') said = also(before, why);
+      if (typeof why === 'string') refuse(why, before);
       else wrote = true;
     } catch (e) {
-      said = also(before, (e as Error).message);
+      refuse((e as Error).message, before, lost(e));
     } finally {
       busy = false;
       now = undefined;
@@ -188,13 +186,13 @@ export async function run(
 
 /** `go` once the field writing now is done; no reload between the two, which would lose the words waiting here. */
 async function next(go: () => Promise<unknown>, busyNote: string, what: string) {
+  const from = pressedIn();
   waiting++;
   await ran;
   waiting--;
-  waited = true;
+  waited = from;
   return run(go, busyNote, what, true);
 }
-const text = { ...inRow, paddingHorizontal: space.md };
 export { inRow };
 // mutate-skip: layout; the acts in a row stand apart and line up with the sheet's text
 export const row = {
@@ -204,14 +202,6 @@ export const row = {
   columnGap: space.md,
   paddingHorizontal: space.md,
 } as const;
-
-/** The refusal line, when the last gesture was refused. */
-export const refusal = () =>
-  said ? (
-    <Text key="said" accessibilityRole="alert" style={{ ...text, color: ink('danger') }}>
-      {said}
-    </Text>
-  ) : null;
 
 /** A new room's `def:` sheet, opened on top with its `name` field taking the reload's autofocus (F3.4). */
 export const openNamed = (file = '', open: (id: string) => void) =>
@@ -268,9 +258,10 @@ export async function keptOpen(
 }
 
 /** Deletes `key` from `file`, asking in sheet `shut` for the other files it takes; once it is
- * gone, `shut` and the key's other sheets close (the foot's Delete, and the palette's). */
+ * gone, `shut` and the key's other sheets close. */
 export const dropIn = (key: string, file: string | undefined, shut: string) =>
   run(async () => {
+    at(shut);
     if (!file) return WORDS.noFile(key);
     const name = known.titled(file); // while it is still there
     const ask = (files: string[]) =>
@@ -304,7 +295,7 @@ export const dropIn = (key: string, file: string | undefined, shut: string) =>
 export function foot(key: string, file: string | undefined, shut: string, refs?: number) {
   if (asking?.key === shut) {
     const { files, answer } = asking;
-    const say = (yes: boolean) => () => ((asking = undefined), answer(yes));
+    const say = (yes: boolean) => () => ((asking = undefined), at(shut), answer(yes));
     return (
       <View key="foot" style={row}>
         <Text style={inRow}>{WORDS.also(files)}</Text>
@@ -324,6 +315,7 @@ export function foot(key: string, file: string | undefined, shut: string, refs?:
         : rare(WORDS.drop(name), press)}
       {refs && file ? referredBy(file) : null}
     </View>,
+    refusal(shut),
     file && <Foot key="source" file={file} />,
   ];
 }

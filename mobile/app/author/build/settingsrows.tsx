@@ -4,7 +4,7 @@ import { Fragment, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { buildType, size, space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
-import { CARD_ROW } from './focus.ts';
+import { arrives, CARD_ROW } from './focus.ts';
 import { aim, opened, unaim } from './formwrite.ts';
 import { known } from './known.ts';
 import { picker, sentence, value, type Value } from './quiet.tsx';
@@ -28,14 +28,14 @@ const under = (cards: Cards) => {
 };
 /** One sentence, its values in ink, and the card of the pressed one. */
 export const rowOf = (key: string, pieces: (string | Value)[], cards: Cards = {}) => (
-  <View key={`row ${key}`} {...AS_ROW}>
+  <View key={`row ${key}`} ref={arrives(key, ...Object.keys(cards))} {...AS_ROW}>
     {sentence(pieces, true)}
     {under(cards)}
   </View>
 );
 /** One row of values with no sentence round them, each with what is `left` unsaved in it. */
 export const valuesRow = (key: string, cards: Cards, left: (name: string) => string) => (
-  <View key={`row ${key}`} {...AS_ROW}>
+  <View key={`row ${key}`} ref={arrives(key, ...Object.keys(cards))} {...AS_ROW}>
     <View style={VALUES}>
       {Object.keys(cards)
         .map((n) => card(n))

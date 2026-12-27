@@ -441,7 +441,7 @@ test('Facts and Story say they are loading only until the world is read', (t) =>
   assert.match(first('story'), /No story yet\./);
   Object.assign(known, { story: { ...game, facts: [] }, said: [] });
   assert.match(first('facts'), /No facts yet\./, 'read, and empty');
-  assert.match(first('story'), /No story yet\./, 'read, and empty');
+  assert.match(first('story'), /No parts yet\./, 'read, and empty');
 });
 
 // Breaks (final review F12): two facts with no words of their own drawn under one key, so React keeps both at each redraw

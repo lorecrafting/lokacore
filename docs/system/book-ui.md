@@ -942,7 +942,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   the server's next message, else nothing. From that write to that message the Book under the strip
   stays drawn and pressable but dims, Held or not (audit F3.5). While Build is on its buttons follow, always in this order: `Add`, `Project`, `Map` and `Checks N`, then Undo at its right end, its name cut short where the phone
   has no room. In the strip over the page, or on a phone under it, stands the news line, always there while Build is on: a status, a
-  replay note, `Previewing: …` or `Playing the last good build` comes and goes in it, so it moves nothing (loka-4ndk5) and covers
+  replay note, `Previewing: …`, `Playing the last good build` or a refusal that cannot be seen beside its press comes and goes in it, so it moves nothing (loka-4ndk5) and covers
   nothing; only a long refusal takes a second line. A line left unsaved adds only its count in `Checks N`. The last compile's timing is the playtest page's, not
   the strip's (audit F2.1). Turning Build on or off changes no game state; leaving Build closes every sheet. A
   box, wherever it is (a line of the Book, the description Tab opens, a page's or a sheet's), holds compiles from the first letter
@@ -984,7 +984,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   `Conversation` and `Shop` for the newest person's own page on the stack, else the one whose page the
   Book shows, else the one open in place
   (that page's `＋ Add conversation` and `＋ Add shop`),
-  each saying `spoken by <key>` or `sold by <key>` under it; with no person open both are
+  each saying `spoken by <name>` or `sold by <name>` under it; with no person open both are
   greyed (`open a person first`), since a dialogue needs a speaker and Project's New would bind
   the world's first person; then `Cutscene` and `Rule` (Project's New cutscene and
   New rule) and `More…`, which opens the Project panel at `＋ Add something`. With no room in the Book the
@@ -1060,13 +1060,11 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   opening or jumping to one already in the stack pops back to it, closing the sheets above it (but a place's tab: *Page and pane*), so
   no sheet shows twice. Back goes to
   the parent, closing only the top one, and shows the parent scrolled where it was left
-  (a Flow walk first steps back along its trail, and Back names that step: *Flow walk*). With two sheets or more, or a walk with a trail, `Close`, at
-  the header's right, closes every sheet, back to the page; with one, Back already does. Closing the last, by either, returns focus to what opened the first, or beside the page,
+  (a Flow walk first steps back along its trail, and Back names that step: *Flow walk*). On every sheet, the first too (loka-mgcff.27), `Close`, at
+  the header's right, closes every sheet, back to the page. Closing the last, by either, returns focus to what opened the first, or beside the page,
   when that is no longer drawn, to the tab of the place left showing.
   The stack and each sheet's scroll survive a reload, an emptied stack staying empty; leaving
-  Build closes every sheet. Beside the page, `Close` leaves the place that stands there. `Go to <room>` opens no sheet: it starts play in the room. (Ruling: [PM decisions
-  delegated by the owner, 2026-12-16](../decisions/pm-decision-owner-delegated-2026-12-10.md#f49-close-and-back-on-the-build-sheets-loka-hcnlh159);
-  audit F4.9, F13.2.)
+  Build closes every sheet. Beside the page, `Close` leaves the place that stands there. `Go to <room>` opens no sheet: it starts play in the room.
 - **Sheet head** (loka-hcnlh.71, .184.2). Under a sheet's title, one read-only line, which stays with the title while the page scrolls: the kind of thing its
   definition is, then `N unwritten` and `N problems` where the last story counts any, by the definition's own
   file and the `text.json` keys it names (as Checks counts); then `unreachable from the start` when the story finds it so, dim
@@ -1112,8 +1110,13 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 - **Edits on a room's page.** One runs at a time; a press while one runs does nothing. Each holds compiles
   (the Hold: *Build*) from before its first write to after its last, so its own compile never
   reloads the page part way; meanwhile the strip says `Building…`. A refusal (the
-  server's words, or `<key>: no source file` for a room with none) shows, as an alert, at the
-  sheet's top until the next press. When Delete would take other files, the foot reads `Also
+  server's words, or `<key>: no source file` for a room with none) is one alert. It stands beside what was pressed (at its page's top;
+  a Delete's, or an ending with no name's, by its own button or box) when that place is drawn and all of it can be seen as the refusal is
+  first drawn, not under a fixed title, the strip or a phone's bar; else on the news line. That is measured once and it is not
+  moved after, but a page the builder itself scrolls back after a reload is measured again. An own place first scrolls into sight, up or down,
+  if the author has pressed, typed and scrolled nothing since. The things it names are links to their pages. It goes with the next press
+  elsewhere (by pointer, or Enter or Space on a button), Escape, a page left or a search typed. A reload within 10 seconds keeps it, a later one does not, as it
+  may be untrue by then; a write the reload itself cut off is no refusal and is not kept (refused.tsx, loka-mgcff.27). When Delete would take other files, the foot reads `Also
   deletes <files>` with `Delete all` and `Cancel`; any other press on a sheet answers Cancel first,
   then does its own edit. The server's refusal names a deleted room's referrers. Once read (6.3a, §4.9), Delete reads
   `Delete <name> · used in N places` (`used in 1 place`; nothing where none), N counted by the same rule as the server's delete gate (find.ts
@@ -1133,7 +1136,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     ruled and opens its picker. A sentence with nothing to change has no pencil (loka-99hwt).
     A value within a list opens the list, at its own row. The words of a rule's `When`, `Only if` and `Then` look the same while they are changed.
   - **Keys.** Enter in a one-line box and Escape in an open tray save what is typed, as a press outside does, and leave the focus on the line's pencil. Escape
-    shuts the innermost: a picker, then its tray (loka-nj75c).
+    shuts the innermost: a picker, then its tray (loka-nj75c). A line opened on the page itself does the same: Enter that saves it, or Escape, leaves the focus on the line (loka-mgcff.27).
     A row of `Everything else` or of World settings, which has no pencil, does the same with its value: pressed by a key it puts the cursor in its card, and Enter
     and Escape in the card's box give the focus back to the value, Escape shutting the card (loka-mgcff.19).
   - **Where the cursor is** (`CURSOR` in `fieldstyle.ts`; loka-mgcff.26). A text box with the cursor has one thicker rule under it in the accent and no frame, pressed or
@@ -1233,7 +1236,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   to the line, unchanged words write nothing, an empty field stays
   open saying `Nothing is written here now.` over `Leave it unwritten` and `Put the words back`
   (the note stands in the caption's place), until words are typed again. While the author server is stopped, the news line and the
-  field say so, and the field offers `Try again`.
+  field say so, with the command that starts it (`bin/author.sh` and the world's folder, where the server named one:
+  [author preview](cartridge.md#author-preview)) as text to copy, and the field offers `Try again`.
   What is typed is kept by line until it is saved or cancelled (loka-hcnlh.178): a refused or unsent
   save, a tap on another line, a sheet and a reload (on web, for the browser session) lose none of it,
   and opening the line again shows it. A save, Esc, Cancel, Take theirs, the `Discard` on its row in
@@ -1398,7 +1402,7 @@ Every edit here runs, refuses and answers a pending Delete question as *Edits on
   open over the reload its own edit brings. It opens as its own page (*A person's or item's own page*); its name and `Close` stand only where no sentence names it. A thing an area's one file
   holds has no fields here: its name, and `All settings`, which opens that file. While its words are read again it keeps the room it had.
   What a press opens there, or on a person's or item's sheet, is scrolled into view, just far enough to show its end and never so far that what was pressed
-  leaves the top (`arrive.ts`, `GROWS`; loka-mgcff.3); a reload scrolls nothing.
+  leaves the top (`arrive.ts`, `GROWS`; loka-mgcff.3); a refusal's own place is too (`settle` in refused.tsx; *Edits on a room's page*); a reload scrolls nothing.
 - **Add.** Behind the page, `Add a person or item`: `Person`, `Item` and one button per template (abstract
   person or item), named by its key. Each makes a new thing placed in this room, keyed `npc_N`, `item_N` or
   `<template>_N`, every word unwritten, and leaves it open in place. It shuts when nothing of it is left: the make
@@ -1474,7 +1478,7 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   `If failed:`, and all an answer does only once its test is passed says so (`If passed, it cannot be picked again.`). Each of the words, and the line for what it does, has its pencil in the margin: words turn into their box; in the line each value opens its field, or the ways it may
   lead, one at a time. Words still unwritten stand as their boxes, their answer played and its values ready to press.
   Where an answer has no link the line says what play does: the talk ends after a quest's answer, a story point, or a line's only answer. A line that extends another keeps its plain form, as its own file has only what it changes.
-- **Under what an answer does**, while it is being changed: `＋ Add to it`, the parts the compiler takes for it by name (`Only if`, `Starts a quest`, `Test`, `Only once`; a part the compiler
+- **Under what an answer does**, while it is being changed: `＋ Add to it`, the parts the compiler takes for it by name, in the order a page says them (`Only if`, `Only once`, `Test`, `Starts a quest`; a part the compiler
   asks at play is revealed empty, never written, by its pick), and `Everything else`: its place in the list, `Flow` and `Remove answer`, which says why it
   refuses a line's last answer or its riddle's.
 - **Under the answers**, `Add answer`, then when the conversation opens (`It opens when the player talks to them, whenever they like.`, `It opens on the word “ale”, only if …`), the quest it settles and that it is a
@@ -1490,6 +1494,8 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   was pressed on stays open. A way the compiler refuses says why and sends nothing.
 - **Add answer** writes a least answer under a free key (`answer_N`). In a quest's conversation an answer's key is the
   ending it settles the quest with, so there it is typed (`Ending`): a refused key shows why and stays typed.
+  The new answer comes into sight with the cursor in its words; it stands where the game will list it, which is by
+  `Place in the list`, then by key.
 - **Gate.** Every write is checked against the compiler's dialogue rules first: one that would add a refusal is not sent,
   and says why. A write the rules cannot judge goes to the server. A condition whose module the world has not turned on turns
   it on, in the same Undo.
@@ -1530,7 +1536,7 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   under its own name. A stop has the journal's words there, as the player reads them, and under them a sentence for what brings the player to it: the offer,
   answers, actions, rules and scenes that start or end it, the goal, the time limit, and its hints. A stop has one pencil: its words open in their box and its sentence to be changed, each value opening its field under it, or
   leads to the thing that brings it. Words two endings or more share stand once, over them all, with a pencil of their own; one such ending alone shows them. An ending's pencil can give it its own. Under the journal's words stand those the rules show the player as it ends that way, changed by the same pencil; with none, the pencil offers
-  `Words when it ends this way`: a step that shows unwritten words, right after the one that ends the quest where a single rule does, else in a new rule that answers the ending. A rule `Add ending` or `Add way to fail` makes has that step already. Words a rule has from the one it follows are read, with no pencil; so are those of a rule kept in an area's one file, with a person or in a behaviour, under them `These words are in this rule: <rule>.`, a way to it. Where any words stand the pencil offers none. What the quest it extends writes is read there, with no pencil, merged map by map as the compiler does.
+  `Words when it ends this way`: a step that shows unwritten words, right after the one that ends the quest where a single rule does, else in a new rule that answers the ending. A rule `Add ending` or `Add way to fail` makes has that step already. A name they cannot take says why beside its box. Words a rule has from the one it follows are read, with no pencil; so are those of a rule kept in an area's one file, with a person or in a behaviour, under them `These words are in this rule: <rule>.`, a way to it. Where any words stand the pencil offers none. What the quest it extends writes is read there, with no pencil, merged map by map as the compiler does.
   A swap's goal is the swap, and a condition or a walk the goal does not use is said to be unused.
   At its foot: `Walkthrough`, shut until pressed: who or what starts it, what names it `While it runs`, its goal, each ending and failure
   with what brings it, and `What follows`, each line opening its home, the part the playtest stands at marked; past ten
@@ -1654,6 +1660,8 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
     where it is, never a key. A press opens the thing's page, a fact its line on Facts, a line no thing owns its field among the texts, a beat Story;
     a command runs. Undo is offered only while the strip's shows; a room command with no room selected opens the Map to pick one.
     `Story`, `Facts`, `World settings`, `Map` and `Checks` are found too, each a `Page`; so are the parts of World settings, by name or by what they set, and each mechanic the world lacks (`Shops`, `Not turned on · World settings`): a press opens World settings at that card.
+    `Worlds` is one of them, found by `open` and `copy` too, as another world is opened, started or copied there. Each kind Project has a row for is found by that row's name (`Services`, `Project`; `kindlist.ts`):
+    a press opens Project with that row open. The row a press leads to comes to the top of what scrolls, however long its list, with the cursor on what it opened (`focus.ts` `arrives`).
     `Clear` empties the field; a refused `/find` says so; nothing found, `Nothing is called “…”.` and New for a room, a person and an item.
   - **Keys.** Cmd-K (Ctrl-K) opens Project with the cursor in the field. In it, Up and Down choose a row (the first at each new search, shown as the
     selected act), Enter opens it, Esc clears the search; anywhere else Esc is that place's.
@@ -1672,11 +1680,12 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   - **Trace, Consequences, Knowledge and Pacing** (`follow.tsx`) open as sheets of sentences by name: `Set by <name>`, `Nothing reads it.`, `If it fails, leads to <name>`,
     `Part 1`, `120 words`. A name leads to the thing's page.
   - **No story yet.** Until the world is first read the page says `Loading…`, as Facts and Project do; until a story arrives, or while the compile is refused, `No story yet.` (Facts: `No facts yet.`), never a blank page.
+    A world read with no parts, whatever quests it has, says that and what to add: `No parts yet. Add a part, …`; over an `outline.json` that cannot be read, only why.
     With a story but no parts it says so over `＋ Add a part`, which writes the first.
 - **Facts** (`facts.tsx`; loka-mgcff.10, loka-hcnlh.184.45). A page of its own, from Project: `What the game remembers.`, `Search facts` (by meaning, key words, and the names of what
   sets or reads one), then the facts `About the player` and `About the world`, a sentence each: what it means (its description, else its key in words), what it is before
   anything sets it (`Starts as no.`), `Set by <names>.` and `Read by <names>.`, each name a press to its page, or `Nothing sets it.` and `Nothing reads it.` Three names or more are `N things`, a press
-  that names them. Two things of one name are told apart as in Checks. The world settings, a theft, a death and a sale are named where they set or read one. Its pencil opens its fields under it (what it means, its kind of value and what it starts as first, `Version` last), with `Remove this fact`. Taking out a fact, an attribute, a pool or money, and turning `One for each person or thing` or `One for each person toward another`, is tried on a copy first: where that would stop a world that runs, it writes nothing and says `Still used by …. Change those first.`, or `Something still needs it.` when the refusal names nothing (loka-mgcff.25). A fact an
+  that names them. Two things of one name are told apart as in Checks. The world settings, a theft, a death and a sale are named where they set or read one. Its pencil opens its fields under it (what it means, its kind of value and what it starts as first, `Version` last), with `Remove this fact`. Taking out a fact, an attribute, a pool or money, and turning `Whose it is`, `One for each person or thing` or `One for each person toward another`, is tried on a copy first: where that would stop a world that runs, it writes nothing and says `Still used by …. Change those first.`, or `Something still needs it.` when the refusal names nothing (loka-mgcff.25). A fact an
   area's one file holds has that file's page instead, and one no file of this world holds has no pencil. `facts:<fact>` stands that one first, open. The foot has `＋ Add a fact`.
 - **World settings** (`settings.tsx`, `settingssaid.ts`, `worldcaptions.ts`; loka-mgcff.10). `cartridge.json`'s page: six sections, `Beginning`, `Time`, `Weather and seasons`,
   `Carrying`, `Fights` and `Death`, each a heading with one pencil over sentences of its values (`The player can carry 40 kg.`);
@@ -1783,7 +1792,7 @@ its rule against actions.
 - **Playtest** (`play.tsx`, `cheats.tsx`). While Build is on, the news line
   begins with the play line, `Playtest · 19:00 on day 2` (`Playtest` in a world with no calendar); a press opens the
   playtest's page, and another shuts it. On a phone it is a touch target tall, so a page there starts that much lower. While a fight is on, `Next round` stands beside the play line and goes on by the time of one round; in a world with no clock (`time_policy`) `No clock` stands there and opens the page, which says that time does not pass by itself, with the way to World settings, and its acts that move time on are greyed. From the top: the refusal line; `It is 19:00 on day 2, dusk.`; `Time stands still here until you move it on.`; `Advance an hour` and `Until <part>`
-  for each part of the day the calendar names, to its next start; a minutes field (60 by default) and `Advance`; `Undo step`, which plays
+  for each part of the day the calendar names, to its next start; a field (60 by default) with `minutes to move on` beside it and `Advance`; `Undo step`, which plays
   the game again up to the step before the last, greyed with none. Then sections, each shut until pressed and
   drawn only while open; last, the last compile's timing: `<kind> <compile> + <publish> [+ <load>] = <total> ms`, marked over budget by
   colour and by its spoken name (`Last edit timing, within|over <budget> ms`), none on a Book opened with no compile since.
@@ -1797,7 +1806,7 @@ its rule against actions.
     says so on the refusal line. Set as start marks the checkpoint a fresh Book (no steps yet) replays
     once on load; pressing the pinned one unpins it. With none saved, one plain line says how to make one, never a blank.
   - **Edit state.** `Go to room`, `Set a fact`, `Give the player an item` and `Apply a status` each search by name or
-    key as it is typed and show up to six matches, or `No match`; a press on one sends it. A fact then asks for a value
+    key as it is typed and show up to six matches, or `No match`; a press on one sends it, and Enter the first. A fact then asks for a value
     its type takes: `yes` and `no`, its words, or a whole number. In a world with levelling, a level, an attribute key and
     points, and `Set level`, greyed until filled. Advance and each of these is one recorded step; a refusal says why
     on the refusal line, and an accepted one clears it (never repeating an older stop note).

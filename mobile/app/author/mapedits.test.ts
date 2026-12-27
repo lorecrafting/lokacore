@@ -267,7 +267,8 @@ test('Join… then a tap on the room itself writes nothing, says why and stays a
   assert.ok(
     sheet().some(
       (e) =>
-        e.props?.accessibilityRole === 'alert' && e.props.children === 'Tap another room to join',
+        e.props?.accessibilityRole === 'alert' &&
+        e.props.children.join('') === 'Tap another room to join',
     ),
   );
   const words = sheet().find((e) => e.props?.children === bar());
@@ -284,6 +285,7 @@ test('Undo pressed while a gesture still runs keeps the chip; a refused put-back
   chip().props.onPress();
   await settle();
   refuse = 'Hold on';
+  for (const down of keys) down({ key: 'Tab' }); // the author goes on: the refusal before has been read
   chip().props.onPress();
   await settle();
   refuse = '';
@@ -291,7 +293,7 @@ test('Undo pressed while a gesture still runs keeps the chip; a refused put-back
   assert.equal(chip(), undefined);
   const said = strip()
     .filter((e) => e.type === 'Text')
-    .map((e) => e.props.children);
+    .map((e) => [e.props.children].flat().join(''));
   assert.ok(said.includes('undo stopped: Hold on'), String(said));
 });
 
@@ -310,7 +312,7 @@ test('a field refused while Undo puts back leaves the strip saying nothing about
   held = undefined;
   await settle();
   const said = strip()
-    .filter((e) => e.type === 'Text')
+    .filter((e) => e.type === 'Text' && e.props.testID !== 'loka-refused') // the field's own refusal
     .map((e) => String(e.props.children));
   assert.ok(!said.some((t) => t.includes('Not written')), String(said));
 });

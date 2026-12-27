@@ -8,7 +8,7 @@ import { buildType, size, space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { answerWords } from './conversation.tsx';
 import { known } from './known.ts';
-import { inRow, row } from './roomedit.tsx';
+import { inRow, refusal, row } from './roomedit.tsx';
 import { WIDE } from './pane.tsx';
 import { act, sheets, stack } from './sheet.tsx';
 import { goTo } from './story.tsx';
@@ -187,6 +187,6 @@ function Walk({ arg }: { arg: string }) {
 
 sheets.flow = {
   title: (arg) => WORDS.of(plain(arg.split(' ').at(-1)!)),
-  body: (arg) => <Walk arg={arg} />,
+  body: (arg) => [refusal(), <Walk key="walk" arg={arg} />],
   back: (arg) => (arg.includes(' ') ? `flow:${arg.slice(0, arg.lastIndexOf(' '))}` : undefined),
 };

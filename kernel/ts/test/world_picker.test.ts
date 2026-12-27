@@ -10,9 +10,9 @@ import { test, type TestContext } from 'node:test';
 import { EventEmitter } from 'node:events';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { Readable } from 'node:stream';
-import { editing } from '../play/editing.ts';
+import { editing, elsewhere } from '../play/editing.ts';
 import { serve } from '../play/live.ts';
-import { sha256 } from '../play/guard.ts';
+import { REPO, sha256 } from '../play/guard.ts';
 import { ROOT } from '../play/obs.ts';
 import { read } from './read.ts';
 
@@ -161,6 +161,21 @@ test('a page of another world reads and writes nothing in the open one', async (
   // Break: the open world's own page refused, or a request that names no world (curl, the Hold).
   assert.equal((await from('a', '/todo'))[0], 200);
   assert.equal((await from(undefined, '/change', change))[0], 200);
+});
+
+// Breaks: Build's `Start it` line naming no folder, or a path bin/author.sh would not open from the repo; or a folder's
+// name running as a command of its own once the line is pasted (review of #989, S4).
+test('an answer names the folder of a world in the repo only', () => {
+  const named = (source: string) => {
+    const sent: Record<string, unknown> = {};
+    const response = { setHeader: (k: string, v: unknown) => void (sent[k] = v) };
+    elsewhere(source)({ headers: {} } as IncomingMessage, response as unknown as ServerResponse);
+    return sent['x-loka-folder'];
+  };
+  assert.equal(named(join(REPO, 'cartridges/mill')), 'cartridges/mill');
+  assert.equal(named(join(REPO, '../mill')), undefined);
+  for (const name of ['a b', '$(id)', 'a;id', 'a\nid', 'a\n'])
+    assert.equal(named(join(REPO, 'cartridges', name)), undefined, JSON.stringify(name));
 });
 
 test('a switch whose client is gone before the 200 flushes still restarts', async (t) => {

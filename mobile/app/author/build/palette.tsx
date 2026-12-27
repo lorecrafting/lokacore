@@ -6,7 +6,9 @@ import { COMMANDS, type Item } from '../../../../kernel/ts/play/palette.ts';
 import { textField } from '../prose_rules.ts';
 import { type Builder } from './build.ts';
 import { adding, made } from './contents.tsx';
+import { seeks } from './focus.ts';
 import { aimAt } from './formwrite.ts';
+import { KIND, openKind } from './kindlist.ts';
 import { chosen } from './map.tsx';
 import { held, known } from './known.ts';
 import { addTo } from './roomedit.tsx';
@@ -50,11 +52,15 @@ export const RUN: Record<string, () => unknown> = {
   'map-exits': onRoom((r) => known.open(`room:${r.key}`)), // its exits' edits are the room sheet's
 };
 
-/** A found row's gesture: a command's, a beat on the panel's Story, else the page it names. */
+/** A found row's gesture: a command's, a beat on the panel's Story, a kind on its row, else the page it names. */
 export function pick(i: Item) {
   if (i.kind === 'command') return RUN[i.id]?.();
   if (i.kind === 'beat') return known.open('story');
-  if (i.id.startsWith(PART)) return (show(i.id.slice(PART.length)), visit(`def:${FILE}`));
+  if (i.id.startsWith(KIND)) return (openKind(i.id), seek(''), known.open('contents'));
+  if (i.id.startsWith(PART)) {
+    const part = i.id.slice(PART.length);
+    return (show(part), seeks(part), visit(`def:${FILE}`));
+  }
   if (i.kind === 'words' && i.key) aimAt('text.json', [i.key]); // no thing's: its line among the texts
   return visit(i.id, i.ref);
 }

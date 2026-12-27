@@ -169,7 +169,7 @@ function body(): ReactNode[] {
   return [
     refusal(),
     why ? <View key="why">{note(why)}</View> : null,
-    o?.parts.length ? null : empty(WORDS.none),
+    why || o?.parts.length ? null : empty(WORDS.noPart),
     ...(o?.parts ?? []).map((name, i) => part(name, i, s)),
     foot(s, !!why),
   ];

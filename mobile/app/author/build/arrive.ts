@@ -1,7 +1,11 @@
 // The part of a thing's own page a press on the room's page asked for (thing.tsx): its sheet scrolls to it
 // once, as it is drawn. Never on a reload, where the sheet goes back to where the author had it (sheet.tsx).
+import { firstBox, scroller } from './focus.ts';
+import { isBox } from './hold.ts';
+
 let due = '';
-export const ask = (part: string) => void (due = part);
+let fresh = false; // it was just added: its first box takes the cursor
+export const ask = (part: string, added = false) => void ((due = part), (fresh = added));
 /** A part's ref. Not `scrollIntoView`, which moves the page behind too while the sheet slides in. */
 export const arrive = (at: string) => (el: unknown) => {
   if (!el || due !== at) return;
@@ -9,13 +13,8 @@ export const arrive = (at: string) => (el: unknown) => {
   const part = el as HTMLElement;
   const over = scroller(part);
   if (over) over.scrollTop += part.getBoundingClientRect().top - over.getBoundingClientRect().top;
+  if (fresh && !isBox(globalThis.document?.activeElement)) setTimeout(() => firstBox(part)); // once what it is on stands
 };
-/** What `el` scrolls in; none in a native build. */
-function scroller(el: HTMLElement) {
-  let over = el.parentElement;
-  while (over && !/auto|scroll/.test(getComputedStyle(over).overflowY)) over = over.parentElement;
-  return over;
-}
 
 const SOON = 1000; // ms after a press in which what it opened is read and drawn
 let pressed: { el: Element; at: number; bottom: number } | undefined; // none after a reload, which goes back to where the author was

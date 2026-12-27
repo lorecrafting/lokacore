@@ -3,7 +3,8 @@
 import { timingSafeEqual } from 'node:crypto';
 import { readFileSync, realpathSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
+import { REPO } from './guard.ts';
 import { type Answer, type Changed, writer, writes } from './write.ts';
 
 export const json = (response: ServerResponse, status: number, body: unknown) =>
@@ -40,15 +41,18 @@ export function foreign(request: IncomingMessage, response: ServerResponse, pair
 /** Names the open world on every answer (`x-loka-world`, its cartridge.json id) and answers 421 (and is
  * true) for a request naming another: a page left open over a switch, whose files and lines may have
  * the same names (`loka.new --from`). /world answers any page. A half-saved cartridge.json keeps the last id.
+ * `x-loka-folder` is its folder as bin/author.sh takes it, on no answer for a world kept outside the repo.
  * ponytail: a world folder copied by hand keeps its id, so it is not told apart; compare folders if one is. */
 export function elsewhere(source: string) {
   let open: string | undefined;
+  const folder = relative(REPO, source);
   return (request: IncomingMessage, response: ServerResponse) => {
     try {
       const { id } = JSON.parse(readFileSync(join(source, 'cartridge.json'), 'utf8'));
       if (typeof id === 'string' && /^[\w.-]+$/.test(id)) open = id; // what a header can carry
     } catch {}
     if (open) response.setHeader('x-loka-world', open);
+    if (/^\w[\w./-]*$/.test(folder)) response.setHeader('x-loka-folder', folder);
     const page = request.headers['x-loka-world'];
     if (!open || !page || page === open || request.url === '/world') return false;
     json(response, 421, `This page shows ${page}, but the author server has ${open} open: reload.`);

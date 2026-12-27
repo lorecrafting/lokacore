@@ -29,8 +29,8 @@ test('a jump replaces the top sheet; to a sheet in the stack it pops back there'
   assert.equal(swapped(b, 'room:hall'), b);
 });
 
-// Breaks: Close shutting only the top sheet (wired as Back), Close missing from a phone's sheet over another, standing
-// beside a Back that already leads to the page or beside the page itself, a reload bringing the closed sheets back, or the focus left inside the gone sheet (loka-hcnlh.159).
+// Breaks: Close shutting only the top sheet (wired as Back), Close missing from a sheet, also the first over
+// the page or one beside it, a reload bringing the closed sheets back, or the focus left inside the gone sheet (loka-hcnlh.159).
 test('Close shuts every sheet back to the page, and a reload keeps them shut', async () => {
   const { Strip, install, open, sheets } = await import('./build/Build.tsx');
   const { WIDE } = await import('./build/pane.tsx');
@@ -60,7 +60,7 @@ test('Close shuts every sheet back to the page, and a reload keeps them shut', a
     await new Promise((r) => setTimeout(r));
     assert.equal(focused, 1, 'the focus returns to what opened the first sheet');
     open('a');
-    assert.equal(close(), undefined, 'one sheet: Back is the way to the page');
+    assert.ok(close(), 'on the first sheet too, where it always is (loka-mgcff.27)');
   } finally {
     Object.assign(globalThis, { document: undefined, innerWidth: undefined });
   }

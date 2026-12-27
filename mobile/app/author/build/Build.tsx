@@ -44,17 +44,7 @@ import './area.tsx'; // registers the area:<a> sheet
 import './flow.tsx'; // registers the flow:<ref> sheet
 import { WORDS as RECENT } from './recent.tsx';
 import { undo as putBackIds } from '../../../../kernel/ts/play/mapedit.ts';
-import {
-  compiled,
-  io,
-  onSaved,
-  onWrite,
-  refused,
-  run,
-  running,
-  unsaid,
-  working,
-} from './roomedit.tsx';
+import { compiled, io, left, onSaved, onWrite, run, running, working } from './roomedit.tsx';
 import { checked, mends, missing, reheard, unrefuse } from './checks.tsx';
 import { land, Onward, walking } from './onward.tsx';
 import { act, Frame, parts, TABS, sheets, stack, stepBack } from './sheet.tsx';
@@ -94,6 +84,7 @@ import { plays, world } from './formwrite.ts';
 import { back as backIn } from './back.ts';
 import { hold } from './hold.ts';
 import { opens, refocus, tabbed, toTab } from './focus.ts';
+import { NEWS, refusal } from './refused.tsx';
 export { tagged } from '../prose_rules.ts';
 export { Unbroken } from './unbroken.tsx';
 const WORDS = {
@@ -106,7 +97,6 @@ let heard: Message & Said = { text: {}, said: [] };
 let api: Hooks['api'] | undefined;
 let undo: Done | undefined; // the last write (a field's, or a sheet's gesture), until the next or leaving Build
 let notBack: Wrote | undefined; // a refused put-back
-let stopped = ''; // a gesture's put-back refused
 let redrawStrip = () => {};
 let mapped = () => {}; // the map has come: the strip and the Book's pencil draw again
 let wideNow = false; // the last Strip drew the pane beside the page
@@ -149,8 +139,6 @@ export function open(id: string) {
 }
 stack.swap = (id) => show(swapped(builder, id), id);
 function show(next: Builder, id: string) {
-  if (!running()) unsaid(); // a refusal is of the page it was made on (final review F23)
-  stopped = '';
   if (strip.note !== DOWN) strip.note = '';
   if (bare()) opens();
   if (wideNow && PLACES.includes(id)) toTab(id); // its title takes no focus
@@ -231,6 +219,7 @@ export function hear(message: Message & Said) {
   story(api, mapped, back, open); // a compile may have added, moved or renamed rooms
 }
 const set = (next: Builder) => {
+  if (next.sheets?.at(-1) !== builder.sheets?.at(-1)) left(); // a refusal is of the page it was made on (final review F23)
   builder = next;
   keep(localStorage, next);
 };
@@ -240,7 +229,6 @@ function wrote(w: Done) {
   const room = placed?.here();
   set({ ...builder, ...(room && { room }) });
   notBack = undefined;
-  stopped = '';
   showUndo(w);
 }
 /** The Undo chip for `w`, kept so the reload a structural compile brings shows it on. */
@@ -259,9 +247,8 @@ async function putBack(w: Done) {
   // the chip's own ids, not the editor's newest: after a reload the editor's journal is gone
   if ('ids' in w) {
     unborn();
-    // on the strip, as no sheet may be open; only the Undo's own refusal (a field's busy note is the sheet's)
-    stopped = (await run(() => putBackIds(io, [...w.ids]))) ? '' : refused();
-    return stopped ? redrawStrip() : backFrom(w);
+    const ok = await run(() => putBackIds(io, [...w.ids]));
+    return ok ? backFrom(w) : redrawStrip();
   }
   const undone = io.post('undo', { id: w.id, key: w.key, words: w.words }); // io: it dims under Building… too
   const { ok } = await undone.catch(() => ({ ok: false })); // the server down: not undone, said so
@@ -315,7 +302,8 @@ function newsLine(style?: object) {
     chip(),
     (builder.on || status) && warn(status), // empty too: a live region is read only when it was there before
     notBack && warn(RECENT.notUndone(notBack.file)),
-    ...[stopped, strip.note].map((t) => t && warn(t)),
+    builder.on && refusal(NEWS),
+    strip.note && warn(strip.note),
   ];
   return builder.on || told.some(Boolean) ? news(style, ...told) : null;
 }
@@ -358,7 +346,7 @@ export function Strip({ children }: { children: ReactNode }) {
         {wide && <View key="margin" style={ASIDE} />}
         <View key="page" style={wide ? { width: COLUMN } : { flex: 1 }}>
           <View
-            {...({ inert: !!over } as object)} // under it, no press, key or screen reader reaches the Book
+            {...({ inert: !!over, dataSet: { spot: 'book' } } as object)} // under it, no press, key or screen reader reaches the Book
             style={page(working())} /* the Book keeps its place as sheets open */
             testID="loka-book" /* page.ts reads the page's palette under it */
           >

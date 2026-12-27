@@ -7,7 +7,10 @@ import { bind } from './prose_rules.ts';
 
 const heard: Record<string, (e: object) => void> = {};
 Object.assign(globalThis, {
-  addEventListener: (type: string, run: (e: object) => void) => (heard[type] = run),
+  addEventListener(type: string, run: (e: object) => void) {
+    const before = heard[type];
+    heard[type] = (e) => (before?.(e), run(e)); // every listener hears it
+  },
 });
 const { attach, line, shut } = await import('./build/field.tsx');
 const tick = () => new Promise((r) => setTimeout(r));

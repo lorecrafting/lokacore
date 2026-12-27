@@ -1062,7 +1062,8 @@ build. The author tools below are reachable only in that bundle (a production ex
   request whose `x-loka-pair` header matches the token passes the Host check, and the Origin check with its
   own `https://` Host as Origin (the preview adds it to a paired LAN request, over https, [in-game builder §6.8](../rnd/in-game-builder-mode-2026-11-19.md#68-the-security-model-for-the-phone-phase)),
   and a non-GET with no `Origin` needs it.
-  Every answer names the open world in an `x-loka-world` header (its `cartridge.json` id). A request that
+  Every answer names the open world in an `x-loka-world` header (its `cartridge.json` id), and a world inside the repo's folder
+  in `x-loka-folder` (`cartridges/<name>`, for `bin/author.sh`). A request that
   names another world there is answered 421 and reads and writes nothing (`/world` excepted), so a page left open over a
   switch cannot write its words into the next world's file of the same name. `GET /source?file=` answers the file's bytes, its
   sha256 and its kind, key and area, and for a `.scene` its dialogue's words in the last compile's
@@ -1070,7 +1071,7 @@ build. The author tools below are reachable only in that bundle (a production ex
   `GET /journal` the entries, newest first (a `/change`'s `what` is `change <file> <fields>`, the
   first step of each op's path, once each, so Recent names what changed). `POST /change {file, was, ops}` sets or deletes JSON
   fields by path and writes the file in the house format (two-space JSON, a final newline); it and `/edit`, writing a thing's first name, write the words a player
-  types for it where those are still only its key ([`known_by.ts`](../../kernel/ts/play/known_by.ts)). A change that takes out a fact, an attribute or a pool, or turns a fact to or from one for each thing or pair, is
+  types for it where those are still only its key ([`known_by.ts`](../../kernel/ts/play/known_by.ts)). A change that takes out a fact, an attribute or a pool, or turns whose a fact is (`scopes`, `per_subject`, `npc_pair`), is
   first compiled and loaded on a copy in the system's temporary folder ([`trial.ts`](../../kernel/ts/play/trial.ts)). When that copy is refused and the world as it stands is not, the change is
   refused 400 with the files the refusal names, as `/delete` is (`Something still needs it.` when it names none), and writes nothing. A world that does not compile now takes the change;
   `/edit {file, line, was, words}` replaces the words of one line (a JSON string literal, or a

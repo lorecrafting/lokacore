@@ -31,11 +31,15 @@ export const openedBy = (line: HTMLElement) =>
  * or the value that opened the card. */
 export function toPencil(box: Element) {
   const line = lineOf(box);
-  const free = () => [bare(), null, undefined].includes(active());
   const value = line && openedBy(line); // now: Escape is about to shut it
-  const pen = () =>
-    value?.isConnected ? value : line?.querySelector<HTMLElement>('[data-testid="loka-pen"]');
-  setTimeout(() => setTimeout(() => free() && pen()?.focus())); // after react-native-web's own: it leaves a box one turn after Enter
+  whenLeft(() =>
+    value?.isConnected ? value : line?.querySelector<HTMLElement>('[data-testid="loka-pen"]'),
+  );
+}
+/** Once nothing has the focus, `to` takes it: after react-native-web's own, which leaves a box one turn after Enter. */
+export function whenLeft(to: () => Focus) {
+  const free = () => [bare(), null, undefined].includes(active());
+  setTimeout(() => setTimeout(() => free() && to()?.focus?.()));
 }
 /** What the pane shows is about to go (the window narrowed, `place` opened from a sheet): focus in it goes to `place`'s tab. */
 export function toTab(place: string) {
@@ -52,6 +56,36 @@ export const enterTray = (n: unknown) => {
   const on = globalThis.document?.activeElement;
   const line = tray && (lineOf(tray) ?? tray.parentElement); // the ways out are no line (ways.tsx)
   if (!on || !tray || tray.contains(on) || !line?.contains(on)) return; // a box in it that has the cursor keeps it
-  if (!globalThis.matchMedia?.('(pointer: coarse)').matches)
-    tray.querySelector<HTMLElement>('input, textarea')?.focus();
+  firstBox(tray);
 };
+/** The cursor in the first box of `part`; not on a phone, whose keyboard would cover it. */
+export const firstBox = (part: HTMLElement) =>
+  globalThis.matchMedia?.('(pointer: coarse)').matches ||
+  part.querySelector<HTMLElement>('input, textarea')?.focus();
+/** What `el` scrolls in; none in a native build. */
+export function scroller(el: HTMLElement) {
+  let over = el.parentElement;
+  while (over && !/auto|scroll/.test(getComputedStyle(over).overflowY)) over = over.parentElement;
+  return over;
+}
+let due = ''; // what a search found, not in sight yet
+/** The row called `key` is to be come to once it is drawn. */
+export const seeks = (key: string) => void (due = key);
+/** The ref of a row that `keys` name: come to when a search found it, its heading focused and at the top of what it
+ * scrolls in, as the list under it may be longer than the window. */
+export const arrives =
+  (...keys: string[]) =>
+  (n: unknown) => {
+    if (!n || !keys.includes(due)) return;
+    due = '';
+    const row = n as HTMLElement;
+    setTimeout(() => {
+      const head =
+        row.querySelector<HTMLElement>('[aria-expanded="true"]') ??
+        row.querySelector<HTMLElement>('[role="button"]');
+      const over = head && scroller(head);
+      if (over)
+        over.scrollTop += head.getBoundingClientRect().top - over.getBoundingClientRect().top;
+      head?.focus({ preventScroll: true });
+    }); // once the page it is on stands
+  };

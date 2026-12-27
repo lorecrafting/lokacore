@@ -203,7 +203,8 @@ test('words still to write stand open; a failed test has its reply too', async (
   assert.equal(r.boxes().length, 1, 'the reply to a failed test, not asked for');
 });
 
-// Breaks: a picker, or a press with every answer shown, left behind what is pressed next; an empty box left by a refused write.
+// Breaks: a picker, or a press with every answer shown, left behind what is pressed next; an empty box left by a refused write;
+// what an answer may be given listed by its key, not as its page has them.
 test('a press leaves nothing else open', async () => {
   const p = await page();
   opened.add('say a word');
@@ -217,6 +218,11 @@ test('a press leaves nothing else open', async () => {
   assert.ok(p.said().includes('Little enough.'), 'played already, and shown alone, not shut');
   await p.press('Edit what it does');
   await p.press('＋ Add to it');
+  const seen = p.names();
+  const order = ['Only if', 'Other replies', 'Only once', 'Starts a quest'].map((n) =>
+    seen.indexOf(n),
+  );
+  assert.ok(order[0] !== -1 && order.every((n, k) => !k || n > order[k - 1]!), seen.join());
   refuses = true;
   await p.press('Only once');
   assert.ok(![...opened].some((k) => k.startsWith('tray ')), [...opened].join());
@@ -238,6 +244,29 @@ test('an answer pressed with every answer shown stays in sight', async () => {
   await p.press('Ask the news');
   arrive(spot(FILE, 'news'))(part);
   assert.equal(over.scrollTop, 240);
+});
+
+// Breaks: the cursor left on Add answer, so a new answer's words need a press first; or taken from a box typed in since.
+test('an answer just added has the cursor in its first box', async (t) => {
+  Object.assign(globalThis, { getComputedStyle: () => ({ overflowY: 'auto' }) });
+  t.after(() => void delete (globalThis as { document?: unknown }).document);
+  let focused = 0;
+  const part = {
+    getBoundingClientRect: () => ({ top: 0 }),
+    querySelector: () => ({ focus: () => focused++ }),
+  };
+  const { arrive } = await import('./build/arrive.ts');
+  const { spot } = await import('./build/conversation.tsx');
+  const added = async (on: string) => {
+    Object.assign(globalThis, { document: { activeElement: { tagName: on } } });
+    const p = await page();
+    await p.press('Add answer');
+    arrive(spot(FILE, 'answer_1'))(part);
+    await new Promise((r) => setTimeout(r));
+    return focused;
+  };
+  assert.equal(await added('DIV'), 1);
+  assert.equal(await added('TEXTAREA'), 1, 'the author typed on elsewhere');
 });
 
 // Breaks: a line that extends another drawn as if its own file held all of it, its parent's words as empty boxes.

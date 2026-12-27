@@ -58,10 +58,8 @@ beforeEach(() =>
   give({ canon: () => canon, here: () => 'yard', game: { view: () => ({ view }) } } as never),
 );
 const drawn = () => nodes(playRows());
-const typeIn = (label: string, text: string) =>
-  drawn()
-    .find((n) => n.props?.accessibilityLabel === label)
-    .props.onChangeText(text);
+const box = (label: string) => drawn().find((n) => n.props?.accessibilityLabel === label).props;
+const typeIn = (label: string, text: string) => box(label).onChangeText(text);
 const off = (label: string) => drawn().some((n) => words(n) === label && n.props?.disabled);
 const press = (label: string) =>
   drawn()
@@ -146,11 +144,11 @@ function panel() {
 }
 
 // Break: the tab's Set fact sent past panel.tsx's recording path (an accepted cheat no step, so
-// `bin/loka check` and a reload never replay it), or sent as another cheat.
+// `bin/loka check` and a reload never replay it), or sent as another cheat; Enter in a search doing nothing.
 test('Set fact lit true is sent once and recorded as one dev_set_fact step', () => {
   const { hooks, sent } = panel();
   typeIn('Set a fact: search', 'li');
-  press('lit');
+  box('Set a fact: search').onSubmitEditing();
   press('yes');
   assert.equal(sent.length, 1);
   const steps = hooks.place().steps;
@@ -245,10 +243,11 @@ test('a replay stopped without a refused step is still stopped', () => {
   stored.clear();
 });
 
-// Break: the tab's minutes reach the clock as ms, as hours, or unscaled by the cartridge's rate.
+// Break: the tab's minutes reach the clock as ms, as hours, or unscaled by the cartridge's rate; or the box a bare 60.
 test('Advance 90 minutes at rate 1 moves the dev clock 5,400,000 ms', () => {
   const { context } = panel();
-  typeIn('minutes', '90');
+  assert.ok(drawn().some((n) => words(n) === 'minutes to move on'));
+  typeIn('minutes to move on', '90');
   press('Advance');
   assert.equal(context.loka_dev_skew, 5_400_000);
 });
@@ -323,9 +322,9 @@ test('the tools gate their acts on what they need and send what was typed', asyn
   assert.equal(stored.has('loka.editor.start'), false);
   assert.equal(pin().props.accessibilityState.selected, false);
 
-  typeIn('minutes', '0');
+  typeIn('minutes to move on', '0');
   assert.ok(!labels().includes('Advance'), 'zero minutes');
-  typeIn('minutes', '1');
+  typeIn('minutes to move on', '1');
   assert.ok(labels().includes('Advance'), 'one minute');
   typeIn('level', '2');
   press('Set level');

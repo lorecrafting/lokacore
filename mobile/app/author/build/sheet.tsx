@@ -8,6 +8,7 @@ import { act, greyed, main, pressing, rare, tabbed, unless } from './act.tsx';
 import { openSource } from './source.ts';
 import { CONTROL, INSET, PANE } from './pane.tsx';
 import { known } from './known.ts';
+import { remeasure } from './refused.tsx';
 import { GROWS } from './arrive.ts';
 
 const LATE = 500; // ms
@@ -57,7 +58,8 @@ export function Foot({ file }: { file: string }) {
 /** A page of Build's is the Book's paper; a list or a tool beside it is card (§5). */
 const paper = (id: string) => ink(isPage(id) ? 'bg' : 'card');
 type Shown = { id: string; y?: number; scrolled: (y: number) => void };
-/** Sheet `id`, scrolled back to `y` when it is drawn again, after a reload or a sheet over it closed. */
+/** Sheet `id`, scrolled back to `y` when it is drawn again, after a reload or a sheet over it closed. Its
+ * kind line stays with the title over it, however long the page. */
 export function Sheet({ id, y, scrolled }: Shown) {
   const scroller = useRef<ScrollView>(null); // one across renders: a body's rows redraw it
   // Restored on each size change, its body's or its own, till the author's own scroll or press (a control must not
@@ -65,12 +67,11 @@ export function Sheet({ id, y, scrolled }: Shown) {
   const want = useRef(y);
   const theirs = () => void (want.current = undefined);
   const restore = () =>
-    want.current && scroller.current?.scrollTo({ y: want.current, animated: false });
+    want.current && (scroller.current?.scrollTo({ y: want.current, animated: false }), remeasure());
   const [s, arg] = parts(id);
   const drawn = s?.body(arg);
   const head = all(drawn).find((x) => x?.key === 'inspected');
   const body = less(drawn, head);
-  // the kind line stays with the title over it, however long the page
   return (
     <>
       {head && <View style={[INSET, { backgroundColor: paper(id) }]}>{head}</View>}
@@ -149,8 +150,8 @@ type Framed = {
   foot?: ReactNode; // under the sheet, out of its scroll
 };
 const called = (id: string) => TABS[id] ?? titled(id);
-/** The one way back, and `Close` where it does not already lead to the page. */
-const way = (under: string, back: () => void, close?: () => void) => (
+/** The one way back, and `Close`, straight to the page. */
+const way = (under: string, back: () => void, close: () => void) => (
   <View style={{ ...HEAD, flexWrap: 'nowrap' }} /* mutate-skip: layout */>
     <View
       style={{
@@ -161,7 +162,7 @@ const way = (under: string, back: () => void, close?: () => void) => (
         accessibilityLabel: WORDS.back(under),
       } as object)}
     </View>
-    {close && tabbed(WORDS.shut, close)}
+    {tabbed(WORDS.shut, close)}
   </View>
 );
 /** What stands beside the page goes back nowhere: it shuts. */
@@ -205,8 +206,8 @@ function titling(id: string, title: string, beside: boolean) {
 }
 /** The frame of an open sheet (book-ui.md, Page and pane), under one way back, which names where it goes. On a wide window
  * a page of Build's stands in the Book's place, and a list or a tool beside it, with the Book still playable; on a phone
- * either covers it, modal, and rises into place (a cut under reduced motion). `Close` stands only where Back does not
- * already lead to the Book's page. */
+ * either covers it, modal, and rises into place (a cut under reduced motion). `Close` stands on each, always
+ * in one place (loka-mgcff.27). */
 export function Frame({ id, under: sheet, page, at, wide, scrolled, back, close, foot }: Framed) {
   const under = stepBack(id) ?? sheet; // a walk steps back along its trail first
   const title = titled(id);
@@ -216,15 +217,14 @@ export function Frame({ id, under: sheet, page, at, wide, scrolled, back, close,
       role={beside && PLACES.includes(id) ? 'region' : 'dialog'}
       aria-modal={wide ? undefined : true}
       aria-label={called(id)}
+      {...({ dataSet: { spot: id } } as object)} // a refusal of a press in it stands in it (refused.tsx)
       style={[
         { backgroundColor: paper(id), borderColor: ink('line') },
         beside ? BESIDE : COVER,
         !wide && rise(),
       ]}
     >
-      {beside && !under
-        ? shutting(back)
-        : way(under ? called(under) : page, back, under ? close : undefined)}
+      {beside && !under ? shutting(back) : way(under ? called(under) : page, back, close)}
       {titling(id, title, beside)}
       <View style={{ flex: 1 }} /* mutate-skip: layout */>
         <Sheet

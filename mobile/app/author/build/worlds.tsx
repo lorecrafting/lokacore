@@ -154,7 +154,7 @@ export function worldRows() {
     opened(),
     all &&
       rowOf(
-        'worlds',
+        WORDS.tab,
         [
           ...(here ? [`This is ${called(here)}. `] : []),
           ...(open.length ? ['Open ', ...joined(open, ' or '), ', or start '] : ['Start ']),

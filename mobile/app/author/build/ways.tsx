@@ -244,7 +244,12 @@ export function ways(map: ReactNode, here?: string, walk?: Walk) {
         <View style={{ ...HALF, alignItems: 'flex-start' }}>{side(r, 'down')}</View>
       </View>
       {dir ? (
-        <View key={dir} ref={enterTray} style={OPEN}>
+        <View
+          key={dir}
+          ref={enterTray}
+          {...({ dataSet: { spot: opened() } } as object)}
+          style={OPEN}
+        >
           {refusal()}
           {to ? way(r, dir, to, walk) : free(r, dir)}
         </View>

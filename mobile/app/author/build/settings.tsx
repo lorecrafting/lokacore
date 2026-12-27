@@ -70,6 +70,7 @@ export const seekable = () => [
     return { label, key: [...own, ...world, ...said.map((k) => SETTINGS[k])].join(' ') };
   }),
   { label: BALANCE.tab, key: [BALANCE.pools, BALANCE.levels, BALANCE.fights].join(' ') },
+  { label: WORLDS.tab, key: 'open, start or copy a world' },
 ];
 
 type Fields = Extract<Shape, { as: 'object' }>;

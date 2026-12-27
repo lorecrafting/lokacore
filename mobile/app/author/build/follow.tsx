@@ -9,6 +9,7 @@ import { answerWords } from './conversation.tsx';
 import { known } from './known.ts';
 import { note } from './note.tsx';
 import * as quiet from './quiet.tsx';
+import { refusal } from './roomedit.tsx';
 import { sheets } from './sheet.tsx';
 import { asName, plain } from './things.ts';
 
@@ -66,7 +67,7 @@ const page =
   (rows: (s: L.Story, arg: string) => ReactNode[]) =>
   (arg: string): ReactNode => {
     const lines = known.story ? rows(known.story, arg) : [];
-    return lines.length ? lines : [<View key="none">{note(WORDS.nothing)}</View>];
+    return [refusal(), ...(lines.length ? lines : [<View key="none">{note(WORDS.nothing)}</View>])];
   };
 
 const traced = (r: L.TraceRow, i: number) => {

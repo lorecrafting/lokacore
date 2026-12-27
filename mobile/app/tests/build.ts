@@ -74,7 +74,7 @@ test('Build on, its strip and a sheet add no serious or critical axe violation',
 test('typing into the minutes field replaces its value', LONG, async () => {
   const p = await book(390); // mutate-skip: the phone width
   await p.getByRole('button', { name: /^Playtest/ }).click();
-  const minutes = p.getByRole('textbox', { name: 'minutes' });
+  const minutes = p.getByRole('textbox', { name: 'minutes to move on' });
   assert.equal(await minutes.inputValue(), '60');
   await minutes.click();
   await p.waitForFunction(() => {
@@ -260,7 +260,7 @@ test("the warden's Combat and Schedule blocks run and write on the showcase", LO
     await press(/^From 14: /);
     const hour = sheet(p).getByRole('textbox', { name: 'hour 14' });
     await hour.fill('99').then(() => hour.blur());
-    await sheet(p).getByText('an hour is below 24').waitFor();
+    await p.getByRole('alert').getByText('an hour is below 24').waitFor(); // its page's top is out of sight
     assert.deepEqual(hours(), ['0', '13', '14']);
     const moved = p.waitForEvent('load', LONG); // a moved hour reloads the Book, as Add hour does
     await hour.fill('15');

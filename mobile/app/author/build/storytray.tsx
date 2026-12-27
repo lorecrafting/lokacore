@@ -52,7 +52,9 @@ const WORDS = {
   seeds: 'Seeds with no payoff',
   unpaid: (seed: string, beat: string) => `“${seed}”, planted in ${beat}, is never paid off.`,
   unseeded: (pays: string, beat: string) => `“${pays}”, paid off in ${beat}, is never planted.`,
-  none: 'No story yet.',
+  none: 'No story yet.', // the world is not read
+  noPart:
+    'No parts yet. Add a part, then a beat in it, and link the quests and other things that tell it.',
 };
 
 let binding: string | undefined; // the beat whose Link… fold is open
