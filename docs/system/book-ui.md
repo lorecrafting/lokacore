@@ -976,7 +976,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   rows are of that room and name it (`Person in The Quay`; loka-mgcff.14). Its rows,
   each the path that already makes the thing: `Room next to this` over the Book's room's `＋` per
   open side (its page's `New room`); `Person here` and `Item here` (the page's Add, no templates);
-  `Conversation` and `Shop` for the newest person's own page on the stack, else the person open in place
+  `Conversation` and `Shop` for the newest person's own page on the stack, else the one whose page the
+  Book shows, else the one open in place
   (that page's `＋ Add conversation` and `＋ Add shop`),
   each saying `spoken by <key>` or `sold by <key>` under it; with no person open both are
   greyed (`open a person first`), since a dialogue needs a speaker and Project's New would bind
