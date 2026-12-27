@@ -3,6 +3,7 @@
 import { KINDS, type Kind } from '../../../../kernel/ts/play/kinds.ts';
 import { firstWords } from '../../../../kernel/ts/play/script.ts';
 import { unwritten } from '../prose_rules.ts';
+import { textOf } from './begun.ts';
 import { toLine } from './conversation.tsx';
 import { load } from './generic.tsx';
 import { given, learnedBy, said } from './given.ts';
@@ -228,15 +229,26 @@ export const thingIn = (file: string) =>
 export const fileSaid = (file: string) =>
   thingIn(file)?.name ?? fileName(file, known.files, known.story, known.rooms).replaceAll('_', ' ');
 const WORLD = 'World settings'; // cartridge.json, by its page's name
-/** A write's refusal `why` in the page's words: each file it names (`npcs/bram.json:11`) by its thing's name, once. */
-export function inWords(why: string) {
-  const file = (f: string) => (/^(entry|world|cartridge\.json)$/.test(f) ? WORLD : fileSaid(f));
+/** What `f` (`npcs/bram.json:11`, or `npcs/bram` where the server knows no line) holds, by its name: a way to its page. */
+function wayTo(f: string): string | Value {
+  const at = f.replace(/:\d+$/, '');
+  const file = Object.values(known.files).find((v) => `/${v}`.endsWith(`/${at}.json`)) ?? at;
+  const world = /^(entry|world|cartridge\.json)$/.test(file);
+  const t = world ? { name: WORLD, page: 'def:cartridge.json', ref: undefined } : thingIn(file);
+  if (!t) return fileSaid(file);
+  const go = () => visit(t.page, t.ref);
+  return { text: t.name, key: file, open: false, press: go, leads: go };
+}
+/** A write's refusal `why` in the page's words: each file it names by its thing's name, once. */
+export function inParts(why: string): (string | Value)[] {
   const users = /^.+ (?:is|are) still named by (.+): change those first$/.exec(why)?.[1];
   if (!users)
-    return why.replace(/[\w/-]+\.(json|cut|scene)\b(:\d+)?/g, (f) => file(f.replace(/:\d+$/, '')));
-  const all = [...new Set(users.split(', ').map((u) => file(u.replace(/:\d+$/, ''))))];
-  const last = all.pop()!;
-  return `Still used by ${[all.join(', '), last].filter(Boolean).join(' and ')}. Change ${all.length ? 'those' : 'that'} first.`;
+    return why.split(/([\w/-]+\.(?:json|cut|scene)\b(?::\d+)?)/).map((p, i) => (i % 2 ? wayTo(p) : p)); // prettier-ignore
+  const named = users.split(', ').map(wayTo);
+  const all = named.filter((p, i) => named.findIndex((o) => textOf(o) === textOf(p)) === i);
+  const gap = (i: number) => (!i ? '' : i === all.length - 1 ? ' and ' : ', ');
+  const change = `. Change ${all.length > 1 ? 'those' : 'that'} first.`;
+  return ['Still used by ', ...all.flatMap((p, i) => [gap(i), p]), change];
 }
 /** The title of `file`'s page, which its Delete says too: its name alone, for the page says where it is; `fileSaid` for one with none. */
 export const titled = (file: string) => {
@@ -245,7 +257,7 @@ export const titled = (file: string) => {
   return !name || name === stem(file) ? fileSaid(file) : name;
 };
 known.titled = titled;
-known.inWords = inWords;
+known.inParts = inParts;
 /** Whose text key `key` (`npc.nell.idle.0`) is: the thing, and the name of its field. One of no kind (`reason.lux`) is the
  * only thing with that key, if one is. */
 export function whose(key: string) {

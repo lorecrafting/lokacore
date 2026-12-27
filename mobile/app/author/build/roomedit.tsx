@@ -24,6 +24,7 @@ import { kindOf, oneName, refOf, stem } from './refs.ts';
 import { anew, moved } from './latest.ts';
 import { wrote } from './newborn.ts';
 import { shutOne } from './one.ts';
+import { at, lastRefusal, refusal, refuse, unsaid } from './refused.tsx';
 import { DOWN, known } from './known.ts';
 import { act, Foot, greyed, pressing, main, rare } from './sheet.tsx';
 
@@ -55,7 +56,6 @@ let ran: Promise<void> = Promise.resolve(); // the gesture running now
 let field = false; // it writes a typed field as the author leaves it
 let waiting = 0; // typed fields left while it writes: each is written after it
 let waited = false; // the gesture starting now is one of those
-let said = ''; // the last refusal, shown at the sheet's top until the next press
 let asking: { key: string; files: string[]; answer: (yes: boolean) => void } | undefined;
 let saved = (_ids: number[], _what: string) => {}; // Build.tsx's Undo chip
 let compiling = false; // a write landed and no compile has answered since
@@ -131,16 +131,11 @@ export const running = () => busy;
 /** The write of the field an act's press just left, if one runs: settled, and its words kept if it was refused. */
 export const leaving = () =>
   busy && field ? ran.then(() => new Promise((r) => setTimeout(r))) : undefined;
-export const refused = () => said;
-export const unsaid = () => void (said = ''); // what opens next is not what was refused
+export { refusal, refused, unsaid } from './refused.tsx';
 
 /** Shows refusal `why`, nothing sent; one arriving while a gesture writes is kept, not dropped. */
 export const tell = (why: string) =>
-  busy ? void ((said = why), after()) : void run(async () => why);
-
-/** Refusal `why` after `before`, each said once. */
-const also = (before: string, why: string) =>
-  [...new Set([before, known.inWords(why)])].filter(Boolean).join(' ');
+  busy ? void (refuse(why), after()) : void run(async () => why);
 
 /** Runs one gesture; a refusal (a thrown or returned reason) shows in the sheet. Resolves whether it
  * went through: false when refused, or never run (no api; another gesture writing, said only as
@@ -160,22 +155,21 @@ export async function run(
   if (!api) return false;
   if (busy && field && queues) return next(go, busyNote, what);
   if (busy) return (busyNote && tell(busyNote), false);
-  if (!waited) anew();
-  const before = waited ? said : ''; // of the write it waited for, seen by no one yet
+  if (!waited) (anew(), unsaid()); // else what the write it waited for was refused with is seen by no one yet
+  const before = lastRefusal();
   waited = false;
   busy = true;
   field = !!busyNote;
   hold.write(true);
-  said = before;
   let wrote = false;
   now = { ids: [], what, made: false };
   ran = (async () => {
     try {
       const why = await go();
-      if (typeof why === 'string') said = also(before, why);
+      if (typeof why === 'string') refuse(why, before);
       else wrote = true;
     } catch (e) {
-      said = also(before, (e as Error).message);
+      refuse((e as Error).message, before);
     } finally {
       busy = false;
       now = undefined;
@@ -194,7 +188,6 @@ async function next(go: () => Promise<unknown>, busyNote: string, what: string) 
   waited = true;
   return run(go, busyNote, what, true);
 }
-const text = { ...inRow, paddingHorizontal: space.md };
 export { inRow };
 // mutate-skip: layout; the acts in a row stand apart and line up with the sheet's text
 export const row = {
@@ -204,14 +197,6 @@ export const row = {
   columnGap: space.md,
   paddingHorizontal: space.md,
 } as const;
-
-/** The refusal line, when the last gesture was refused. */
-export const refusal = () =>
-  said ? (
-    <Text key="said" accessibilityRole="alert" style={{ ...text, color: ink('danger') }}>
-      {said}
-    </Text>
-  ) : null;
 
 /** A new room's `def:` sheet, opened on top with its `name` field taking the reload's autofocus (F3.4). */
 export const openNamed = (file = '', open: (id: string) => void) =>
@@ -271,6 +256,7 @@ export async function keptOpen(
  * gone, `shut` and the key's other sheets close (the foot's Delete, and the palette's). */
 export const dropIn = (key: string, file: string | undefined, shut: string) =>
   run(async () => {
+    at(shut);
     if (!file) return WORDS.noFile(key);
     const name = known.titled(file); // while it is still there
     const ask = (files: string[]) =>
@@ -324,6 +310,7 @@ export function foot(key: string, file: string | undefined, shut: string, refs?:
         : rare(WORDS.drop(name), press)}
       {refs && file ? referredBy(file) : null}
     </View>,
+    refusal(shut),
     file && <Foot key="source" file={file} />,
   ];
 }

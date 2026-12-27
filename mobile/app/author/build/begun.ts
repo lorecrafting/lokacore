@@ -1,7 +1,7 @@
 // What a sentence's pieces read as together (quiet.tsx `sentence`).
 import type { Value } from './quiet.tsx';
 
-const textOf = (p: string | Value) => (typeof p === 'string' ? p : p.text);
+export const textOf = (p: string | Value) => (typeof p === 'string' ? p : p.text);
 /** `said`, a range from a number to itself as that number: only being changed has it two. */
 export const once = (said: (string | Value)[]) =>
   said.filter((p, i) => {

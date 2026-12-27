@@ -4,6 +4,7 @@
 import { drafts, hiding, lines } from './formwrite.ts';
 import { go, onPage } from './field.tsx';
 import { isBox, typing } from './hold.ts';
+import { keepRefusal, takeRefusal } from './refused.tsx';
 
 const KEY = 'loka-build-caret';
 type Box = HTMLTextAreaElement;
@@ -11,6 +12,7 @@ const boxOf = (t: Box) => t.dataset.box ?? t.id; // a form's, or a line's
 const caret = (t: Box) => ({ box: boxOf(t), at: [t.selectionStart, t.selectionEnd] as const });
 let was: ReturnType<typeof caret> | null = null; // the box a reload took the author from, until they go to another
 
+hiding.add(keepRefusal);
 hiding.add(() => {
   const t = globalThis.document?.activeElement;
   if (!isBox(t) || t.readOnly || !boxOf(t)) return; // read-only: it is being saved
@@ -18,6 +20,7 @@ hiding.add(() => {
 });
 /** Once, as the page loads. */
 export function back() {
+  takeRefusal();
   was = JSON.parse(globalThis.sessionStorage?.getItem(KEY) ?? 'null');
   if (!was) return;
   sessionStorage.removeItem(KEY);

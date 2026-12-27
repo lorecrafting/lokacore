@@ -6,6 +6,7 @@ import type { Story as Told } from '../../../../kernel/ts/play/storylist.ts';
 import { unwritten } from '../prose_rules.ts';
 import { oneName } from './refs.ts';
 import type { Hooks } from './field.tsx';
+import type { Value } from './quiet.tsx';
 import type { Node, Template } from './roomedit.tsx';
 
 export type Room = MapRoom; // /story's `map` (kernel/ts/play/story.ts `rooms`)
@@ -37,7 +38,8 @@ export const known = {
   ): ReactNode[] | undefined => [], // a sheet's Name and Description fields (or those named), undefined while read (generic.tsx sets it)
   caption: (_kind: string | undefined, _path: (string | number)[]): string | undefined => undefined, // a field's own label (captions.ts sets it)
   titled: (file: string) => file, // the title of a source file's page (things.ts sets it)
-  inWords: (why: string) => why, // a write's refusal in the page's words (things.ts sets it)
+  inParts: (why: string): (string | Value)[] => [why], // a write's refusal in the page's words, each thing it names a way to it (things.ts sets it)
+  name: ((text) => text) as (text: string, run: () => void, key?: string) => ReactNode, // a thing's name that leads to it (quiet.tsx sets it)
   api: undefined as Hooks['api'] | undefined,
 };
 let listed: object | undefined; // the /story the templates were asked under

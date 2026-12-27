@@ -14,6 +14,7 @@ import { known } from './known.ts';
 import { HAS } from './mechanic.tsx';
 import { note } from './note.tsx';
 import { sheetFor } from './refs.ts';
+import { unsaid } from './refused.tsx';
 import { inRow, row } from './roomedit.tsx';
 import { FILE, seekable } from './settings.tsx';
 import { act } from './sheet.tsx';
@@ -60,6 +61,7 @@ export function focusSearch() {
 /** Searches for `text`: names at once, words after a pause in the typing. */
 export function seek(text: string) {
   [q, at] = [text, 0];
+  unsaid();
   clearTimeout(typing);
   if (sought()) typing = setTimeout(() => void ask(sought()), 150); // mutate-skip: a pause, no boundary to test
   known.redraw();

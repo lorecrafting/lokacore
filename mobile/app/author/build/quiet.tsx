@@ -1,6 +1,5 @@
-// The parts Build's pages are made of (loka-mgcff). They are its design language: a page is built from these alone, so
-// there is no other place that says how one looks. Your words are the Book's own type (type.body). Seen all together in
-// stories/QuietParts.stories.tsx. None writes: what a page hands them does.
+// The parts Build's pages are made of (loka-mgcff), its design language: a page is built from these alone. Your words are
+// the Book's own type (type.body). All are seen in stories/QuietParts.stories.tsx. None writes: what a page hands them does.
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { buildType, radius, size, space, type } from '../../book/tokens.ts';
@@ -10,6 +9,7 @@ import { enterTray } from './focus.ts';
 import { pen } from './room.tsx';
 import { act } from './act.tsx';
 import { begun, once } from './begun.ts';
+import { known } from './known.ts';
 
 const WORDS = { add: '＋ Add to it', rest: 'Everything else' };
 
@@ -99,6 +99,7 @@ export const value = (text: string, key: string, run: () => void, open?: boolean
   pressed(text, key, run, open ? OPEN : RULED, open, 'button', label);
 export const name = (text: string, run: () => void, key = text) =>
   led(text, `name ${key}`, run, { ...type.named, color: ink('fg') });
+known.name = name; // refused.tsx cannot import it (a cycle at load)
 /** What the player may say or do, as a press: it plays what follows. */
 export const ask = (text: string, key: string, run: () => void, open: boolean) =>
   pressed(text, `ask ${key}`, run, ASK, open);
@@ -119,8 +120,8 @@ export type Value = {
 };
 const STOP = /^[.,%”]+/; // stands on the line of the value before it
 const START = /“$/; // of the value after it
-/** What a thing is or does, in Build's dim voice. Its values are ruled while it is being edited, each over its picker; before,
- * a thing it names is a dotted name, as on the player's page, and leads to its own, and any other is plain. */
+/** What a thing is or does, in Build's dim voice. Its values are ruled while it is edited, each over its picker; before, a
+ * thing it names is a dotted name, as on the player's page, and leads to its own, and any other is plain. */
 export const sentence = (pieces: (string | Value)[], editing: boolean) => (
   <Text key="said" style={DIM}>
     {begun(editing ? pieces : once(pieces)).map((p, i, said) => {
@@ -214,8 +215,7 @@ export const foot = (add: Fold | undefined, rest: Fold, first?: ReactNode) => (
 const IN = '--loka-pencil';
 const setIn = (by: number) => ({ [IN]: `${space.md - space.page - by}px` }) as object;
 const LINE = { marginBottom: space.lg, paddingHorizontal: space.md } as const;
-// a line of words tall, so the pencil stands level with the first one however tall its touch box is; its drawing stands
-// in the page's margin, over which its box reaches
+// a line of words tall, so the pencil is level with the first; it stands in the page's margin, over which its box reaches
 const MARGIN = {
   position: 'absolute',
   left: `var(${IN}, ${space.md - space.page}px)` as never,

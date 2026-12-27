@@ -1113,7 +1113,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   (the Hold: *Build*) from before its first write to after its last, so its own compile never
   reloads the page part way; meanwhile the strip says `Building…`. A refusal (the
   server's words, or `<key>: no source file` for a room with none) shows, as an alert, at the
-  sheet's top until the next press. When Delete would take other files, the foot reads `Also
+  sheet's top; a Delete's own under its button. The things it names are links to their pages. It goes with the next press
+  elsewhere, Escape, a page left or a search typed, and a reload keeps it (refused.tsx, loka-mgcff.27). When Delete would take other files, the foot reads `Also
   deletes <files>` with `Delete all` and `Cancel`; any other press on a sheet answers Cancel first,
   then does its own edit. The server's refusal names a deleted room's referrers. Once read (6.3a, §4.9), Delete reads
   `Delete <name> · used in N places` (`used in 1 place`; nothing where none), N counted by the same rule as the server's delete gate (find.ts
