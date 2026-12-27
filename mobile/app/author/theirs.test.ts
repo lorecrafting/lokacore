@@ -108,9 +108,10 @@ test('words typed over the author’s own save are written, before and after its
     ['three', true],
     ['four', false],
   ] as const) {
-    // prettier-ignore
-    (await box(key)).props.onFocus();
+    const { onFocus } = (await box(key)).props;
+    onFocus();
     await leaves(key, text);
+    onFocus(); // the cursor back in it before the page draws what was written
     assert.equal(await asked(), undefined, text);
     assert.equal(json(ITEM).name.prose, text);
     if (compile) (assert.equal(await compiles(), ''), await reload());

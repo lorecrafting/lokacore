@@ -232,7 +232,7 @@ async function makes(kind: string) {
 }
 /** A blank world with one of each thing an Add can name in it, each made as a builder makes it. */
 export async function peopled() {
-  await open(await blank());
+  assert.equal(await open(await blank()), ''); // a compile that times out, by name
   for (const kind of ['person', 'item', 'pool', 'fact', 'room', 'area', 'topic']) await makes(kind);
   return files();
 }
