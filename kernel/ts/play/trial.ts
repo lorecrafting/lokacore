@@ -1,6 +1,6 @@
 // A write that may stop the world, tried on a copy before it is made (docs/system/cartridge.md#author-preview):
-// a fact, pool or attribute taken out, or a fact's scope turned. The compile and the loader say whether it
-// stands, never what the last good compile named.
+// a fact, pool or attribute taken out, or a fact turned to or from one for each thing
+// or pair. The compile and the loader say whether it stands, never what the last good compile named.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -10,13 +10,13 @@ import { compiler } from './compile_run.ts';
 import { type Bytes, refuse } from './guard.ts';
 
 type Files = Map<string, Bytes>;
-const SCOPE = ['per_subject', 'npc_pair', 'scopes'];
+const EACH = ['per_subject', 'npc_pair'];
 
-/** The key of the row of `<section>.json` that `now` takes out, or of the fact whose scope it turns. */
+/** The key of the row of `<section>.json` that `now` takes out, or of the fact it turns to or from one for each. */
 export const risked = (section: string, was: any, now: any) =>
   Object.entries<any>(Object(was?.[section])).find(([key, row]) => {
     const kept = Object(now[section])[key];
-    const turned = () => SCOPE.some((f) => !isDeepStrictEqual(row?.[f], kept[f]));
+    const turned = () => EACH.some((f) => !isDeepStrictEqual(row?.[f], kept[f]));
     return !kept || (section === 'facts' && turned());
   })?.[0];
 

@@ -1,5 +1,5 @@
-// A write that takes out a fact, pool or attribute, or turns a fact's scope, is tried on a copy first (play/trial.ts;
-// docs/system/cartridge.md#author-preview): the real compiler over copies of sample worlds, each posted to `/change`.
+// A write that takes out a fact, pool or attribute, or turns a fact to or from one for each, is tried
+// on a copy first (play/trial.ts; docs/system/cartridge.md#author-preview): the real compiler over copies of sample worlds, each posted to `/change`.
 import assert from 'node:assert/strict';
 import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'; // prettier-ignore
 import { tmpdir } from 'node:os';
@@ -84,7 +84,7 @@ for (const [name, file, op, key, at] of [
   ['toolbox_showcase', 'facts.json', { path: ['facts', 'watered_at', 'per_subject'], delete: true }, 'watered_at', 'actions/water_croft.json'], // prettier-ignore
   // refused at the fact itself, by the loader and by the compiler: nothing to change first
   ['facts_sampler', 'facts.json', { path: ['facts', 'fen.tracks_found', 'npc_pair'], value: true }, 'fen.tracks_found', undefined], // prettier-ignore
-  ['facts_sampler', 'facts.json', { path: ['facts', 'fen.tracks_found', 'scopes'], value: ['nobody'] }, 'fen.tracks_found', undefined], // prettier-ignore
+  ['scoped_facts_sampler', 'facts.json', { path: ['facts', 'times_met', 'per_subject'], value: false }, 'times_met', undefined], // prettier-ignore
 ] as const)
   test(`${name}: ${key} stays while ${at ?? 'something'} needs it as it is`, async (t) => {
     const w = world(t, name);
