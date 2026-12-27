@@ -83,7 +83,8 @@ function settle() {
   if (!own || !last.beside) show(news ?? own);
 }
 /** Measures anew: the page has been scrolled back under it, not by the author. */
-export const remeasure = () => ((last = { ...last, beside: undefined }), settle());
+export const remeasure = () =>
+  void (last.why.length && ((last = { ...last, beside: undefined }), settle()));
 /** All of `e` in the window, with nothing over it: a fixed title, the strip, a phone's bar. */
 function seen(e: HTMLElement) {
   const { left, right, top, bottom } = e.getBoundingClientRect();
