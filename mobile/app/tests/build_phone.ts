@@ -194,7 +194,7 @@ test(
       by.x - (drop.x + drop.width) >= 24,
       `Delete ends ${by.x - drop.x - drop.width} px short`,
     );
-    await openFieldNamed(p, 'Drill Yard');
+    await openFieldNamed(p, 'Name: Drill Yard');
     const fields = sheet(p).locator('input, textarea');
     const ends = (all: Element[]) => all.map((e) => e.getBoundingClientRect().right);
     const rules = await fields.evaluateAll(ends);
@@ -210,7 +210,7 @@ test("at 390 every control of a room's page and All settings is a touch target",
   await search(p, 'crossroads_inn');
   await rest(p);
   assert.deepEqual(await small(p), []);
-  await openFieldNamed(p, 'Crossroads Inn');
+  await openFieldNamed(p, 'Name: Crossroads Inn');
   assert.deepEqual(await small(p), []);
   await p.close();
 });
@@ -222,7 +222,7 @@ test("a long sheet's last control can be scrolled to and pressed", LONG, async (
   await p.setViewportSize({ width: 390, height: 844 });
   await search(p, 'crossroads_inn');
   await rest(p);
-  await openFieldNamed(p, 'Crossroads Inn');
+  await openFieldNamed(p, 'Name: Crossroads Inn');
   const last = sheet(p).locator('[role=button], input').last();
   await last.scrollIntoViewIfNeeded();
   const hit = await last.evaluate((e) => {
