@@ -4,7 +4,7 @@ The present only: open work, next steps, owner questions, and standing owner rul
 yet. Rewrite this page in place once per session, at its end; never add dated session sections. History lives in git, Beads and `docs/reviews/`; lessons
 go to [PM lessons](lessons/pm.md) ([harness patterns](decisions/owner-decision-harness-patterns-2026-10-28.md)).
 
-AS OF main (after #967, 2026-12-25); rewritten at the end of the session that built steps 1 to 8 of the quiet Build. Agent caps are
+AS OF main (after #987, 2026-12-27); rewritten at the end of the session that finished the quiet Build and its final review. Agent caps are
 in [owner rules](system/owner-rules.md#process); models and lanes are the session's call
 ([third pass](decisions/owner-decision-harness-unhobble-2026-12-09.md#third-pass-same-day)).
 
@@ -33,10 +33,11 @@ fresh one with a state note.
 
 ## Board
 
-**The quiet Build** (epic `loka-mgcff`, the drawing [build-quiet.html](design/build-quiet.html)): a page reads as the player sees it, with
-one pencil a line. Steps 1 to 7b are merged (#967 the last); step 8 is this page's own pull request. The owner approved the drawing for every
-later page and the three larger layout changes: steps 9 to 11 need no further ask. The PM is the design reviewer, not the owner.
-The earlier redesign (epic `loka-hcnlh.184`) is done but for its follow-ups.
+**The quiet Build** (epic `loka-mgcff`, the drawing [build-quiet.html](design/build-quiet.html)) is done: steps 1 to 11 (#968 to #975) and the final review
+(`loka-mgcff.13`: a game made with Build alone, every option by script, a design audit and a last look by a designer that built none of it; #976 to #987).
+What is left is small and in one place, `loka-mgcff.22` (P3): batch it when the owner says so. The PM is the design reviewer, not the owner.
+The owner's own writing in Build is the best next input. One open question to the owner, nothing waits on it: whether `＋ Add to it / Everything else` stands
+always on a person's and an item's page, as on every other page (now only once its pencil is pressed; the PM and the designer recommend always).
 
 - **A new kind of page** starts at `mobile/app/author/build/ownpage.tsx`; what such pages share is `madepage.tsx`, `saidline.tsx` and `quiet.tsx`.
 - **Two clocks:** a length of game time in Build says real time too (`madepage.tsx` `clocked`). The prologue follows the real clock at 50.
@@ -49,14 +50,14 @@ The earlier redesign (epic `loka-hcnlh.184`) is done but for its follow-ups.
 
 ## Resume, in order
 
-1. `loka-mgcff.8`: its last comment says what is left (review, merge, tell the owner to restart Build).
-2. `loka-nj75c`: the Fable design audit the owner agreed to, and `loka-336y2` (the focus lost as Add closes), before step 9; then `loka-mgcff.9`, `.10`, `loka-vssri`, `loka-jh7pl`, `.11`.
-   Then the owner's two yeses to the engine audit (`loka-dhbuo`): `loka-yokjm` (faster page drawing), `loka-yljkh` (delete the unused Elixir copy).
-3. Smaller, any time: `loka-hcnlh.186` (a checkpoint saved into the wrong world), `loka-846ge` (legacy quest deadline),
-   `loka-kgd.226`, `loka-xoi8b` (missing tests), `loka-54xez` (CI time), `loka-hcnlh.185`, `.191`, `.192`, `loka-4ndk5`
-   (flakes), `loka-vw3rm` (one file of the docs cleanup, `dev-evidence.jsonl`, is tied to a test and the protocol).
-4. **Owner's real-iPhone walk (loka-hcnlh.19):** `.62` waits for it. Emulated phones do not close it.
-5. Parked on purpose: `ni2zd.*`; the P3 holds below.
+1. Ask the owner what writing in Build showed; fixes come first.
+2. The prologue's blockers, before online work ([record](decisions/owner-decision-rules-in-elixir-2026-12-26.md)): `loka-czoln` (death), `loka-325f8` (the ending).
+3. Online work is another session's: the rules run as Elixir, compared by CI on every change (#985). Never edit a rule in Elixir.
+4. Smaller, any time: `loka-hcnlh.186` (a checkpoint saved into the wrong world), `loka-846ge` (legacy quest deadline),
+   `loka-kgd.226`, `loka-xoi8b` (missing tests), `loka-54xez` (CI time), `loka-l7oxw` (a taken port stalls the browser tests), `loka-hcnlh.185`, `.191`, `.192`,
+   `loka-4ndk5` (flakes), `loka-vw3rm` (`dev-evidence.jsonl` is tied to a test and the protocol).
+5. **Owner's real-iPhone walk (loka-hcnlh.19):** `.62` waits for it. Emulated phones do not close it.
+6. Parked on purpose: `ni2zd.*`; the P3 holds below.
 
 **Answered 2026-12-24 (left to the PM):** no one who walks in while the app is closed starts a fight (#953,
 [decision](decisions/pm-decision-no-attack-while-away-2026-12-24.md)); a stall edge case is loka-hcnlh.185.1.
@@ -75,6 +76,10 @@ These are live constraints, not a changelog.
   `test/loka/content_source_schema_test.exs`.
 - **Load order:** 19 files in `mobile/app/author/build` import each other in a cycle. A module constant that spreads an
   import at load can crash; read it at render (`load.test.ts`).
+- **A box with typed, unsaved words holds the compile's reload** (`hold.ts`, `back.ts`, #986): one rule for every box; a search box is marked so it does
+  not. A new kind of box is tested by typing in it at speed (`tests/build_tab.ts`).
+- **A write that takes out a fact, pool or attribute is tried on a copy first** (`kernel/ts/play/trial.ts`, #987): the compiler decides, never a guess from names.
+- **What Add writes must leave the world running** (`adds_*.test.ts`, `held.ts`): a part that is not whole is held on the page, not written.
 - **Nothing that arrives late may take room above, or cover, something that can be pressed** (#917, #921).
 - **Browser tests one file at a time** on this machine, for its CPU. Since loka-mgcff.11 each run of `tests/build*.ts` has
   a preview file of its own; two runs of `tests/phone.ts` in one worktree still share `.dev-cartridge/phone`.
