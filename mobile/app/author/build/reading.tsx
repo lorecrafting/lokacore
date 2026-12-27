@@ -21,7 +21,9 @@ import { act } from './sheet.tsx';
 import { sheetOf } from './story.tsx';
 import { fieldOf } from './cheats.tsx';
 import { listed as folded, type Row } from './homes.tsx';
+import { pool } from './itemsaid.ts';
 import { oneName } from './refs.ts';
+import { meant } from './things.ts';
 import { spaced, stateWords } from './questwalk.tsx';
 
 // Placeholders: the owner writes the words.
@@ -93,9 +95,10 @@ export const draw = (rows: (Line | ReactNode)[]) =>
       r
     ),
   );
+const inWords = (t: string) => (unwritten(t) ? WORDS.unwritten : t);
 const listed = (title: string, items: string[]) => [
   head(title),
-  ...items.map((t) => ({ text: unwritten(t) ? WORDS.unwritten : t })),
+  ...items.map((t) => ({ text: inWords(t) })),
   ...(items.length ? [] : [dim(WORDS.none)]),
 ];
 export const cols = (rows: string[][]) =>
@@ -110,13 +113,12 @@ const ask = (sent: object) =>
 /** The game as the view shows it now, then facts and quests as the kernel holds them. */
 function stateRows({ shown, facts }: State) {
   return [
-    head(WORDS.room),
-    { text: shown.room },
+    ...listed(WORDS.room, [shown.room]),
     ...listed(WORDS.people, shown.people),
     ...listed(WORDS.held, shown.held),
     ...listed(
       WORDS.pools,
-      shown.pools.map((p) => `${p.key} ${p.current}/${p.maximum} ${p.band}`),
+      shown.pools.map((p) => `${pool(spaced(p.key))} ${p.current}/${p.maximum} ${inWords(p.band)}`),
     ),
     ...listed(
       WORDS.statuses,
@@ -124,7 +126,9 @@ function stateRows({ shown, facts }: State) {
     ),
     head(WORDS.clock),
     { text: clockWords(shown.clock) },
-    ...(shown.choice ? listed(WORDS.choice(shown.choice.prompt), shown.choice.options) : []),
+    ...(shown.choice
+      ? listed(WORDS.choice(inWords(shown.choice.prompt)), shown.choice.options)
+      : []),
     <View key="find" style={row}>
       {fieldOf(typed)(WORDS.search, 'state')}
     </View>,
@@ -146,6 +150,13 @@ const questRow = ({ quest, state, outcome }: Stepped['quests'][number]): Row => 
   words: `${oneName(quest, known.files, known.story, known.rooms)}: ${stateWords(state)}${outcome ? `, ${spaced(outcome)}` : ''}`,
   open: () => known.open(sheetOf(quest) ?? `flow:${quest}`),
 });
+/** A fact by what it means, else its key as words; whose it is stays beside it. */
+const factName = ({ id, key }: { id: string; key: string }) => {
+  const own = id.slice(id.lastIndexOf('/') + 1);
+  return `${meant(id) ?? spaced(own)}${key.slice(own.length)}`;
+};
+const valueOf = (v: unknown) =>
+  v === undefined || v === null ? WORDS.unset : typeof v === 'boolean' ? YES[String(v)] : String(v);
 const factRows = (facts: State['facts']) =>
   sought(
     WORDS.facts,
@@ -153,7 +164,8 @@ const factRows = (facts: State['facts']) =>
       .toSorted((a, b) => Number(b.set ?? false) - Number(a.set ?? false)) // what play set comes first
       .map((f) => ({
         key: `fact ${f.row}`,
-        words: `${f.key.replaceAll('_', ' ')}: ${f.value === undefined ? WORDS.unset : `${typeof f.value === 'boolean' ? YES[String(f.value)] : f.value}${f.set ? '' : WORDS.byDefault}`}`,
+        words: `${factName(f)}: ${valueOf(f.value)}${f.set || f.value === undefined ? '' : WORDS.byDefault}`,
+        seek: f.key,
         open: () => known.open(`trace:${f.id}`), // what sets it and what reads it
         dim: !f.set,
       })),
@@ -161,9 +173,11 @@ const factRows = (facts: State['facts']) =>
 const YES: Record<string, string> = { true: 'yes', false: 'no' };
 const typed: Record<string, string> = {}; // the search's words
 /** `rows` that hold what the search says, folded when there are many; a row opens its home. */
-function sought(title: string, rows: Row[]) {
+function sought(title: string, rows: (Row & { seek?: string })[]) {
   const asked = typed.state?.trim().toLowerCase().replaceAll('_', ' ') ?? ''; // a fact's key reads with spaces, its value may not
-  const hits = rows.filter((r) => r.words.toLowerCase().replaceAll('_', ' ').includes(asked));
+  const hits = rows.filter((r) =>
+    `${r.words} ${r.seek ?? ''}`.toLowerCase().replaceAll('_', ' ').includes(asked),
+  );
   return [head(title), ...(hits.length ? folded(`state ${title}`, hits) : [dim(WORDS.none)])];
 }
 
@@ -214,8 +228,10 @@ function stepRows(g: Reader, state: State) {
   const at = atOf(state);
   askStep(g, at);
   const told = report?.at === at ? report : undefined;
-  const value = (v: unknown) => (v === null || v === undefined ? WORDS.unset : JSON.stringify(v));
-  const facts = changedFacts(views.before, views.after);
+  const facts = changedFacts(views.before, views.after).map((f) => ({
+    ...f,
+    id: state.facts.find((own) => own.key === f.key)?.id ?? f.key,
+  }));
   const quests = told?.told?.quests;
   const rules = looked(told?.told);
   return [
@@ -223,7 +239,7 @@ function stepRows(g: Reader, state: State) {
     ...(told?.error ? [danger(told.error)] : []),
     ...(told?.ms === undefined ? [] : [dim(WORDS.asked(told.ms, told.ms > SLOW_MS))]),
     head(WORDS.factsChanged(facts.length)),
-    ...facts.map((f) => ({ text: `${f.key} ${value(f.from)} → ${value(f.to)}` })),
+    ...facts.map((f) => ({ text: `${factName(f)}: ${valueOf(f.from)} → ${valueOf(f.to)}` })),
     ...(facts.length ? [] : [dim(WORDS.none)]),
     head(WORDS.questsChanged(quests?.length ?? 0)),
     ...folded('step quests', (quests ?? []).map(questRow)),

@@ -1788,16 +1788,16 @@ its rule against actions.
     points, and `Set level`, greyed until filled. Advance and each of these is one recorded step; a refusal says why
     on the refusal line, and an accepted one clears it (never repeating an older stop note).
   - **Game state**: the game as the view shows it now, each a heading over its lines: the room,
-    people, held things, pools (`<key> <current>/<maximum> <band>`), statuses, the clock, a
+    people, held things, pools (`<name> <current>/<maximum> <the band's words>`, `HP 20/20 in good health`), statuses, the clock, a
     pending choice's prompt over its options; then `Search quests and facts`, the quests (`<name>: <state>`, the state as the quest's page says it) and the facts
-    (`<key in words>: <value>`, `unset` when it has none; what play set first, a value still at its default dim and marked so), each
+    (`<what it means, else its key in words>: <value>`, still found by its key; `unset` when it has none; what play set first, a value still at its default dim and marked so), each
     folded past five; a quest opens its file or Flow, a fact what sets and reads it. A
-    heading with nothing under it shows `none`, never a bare heading.
+    heading with nothing under it shows `none`, never a bare heading, and what has no words yet reads `Unwritten`.
   - **Last step**: what the last step did. Before the first step one plain line says to take
     one; past 400 steps one plain line says Step is off and to jump to a checkpoint, with no ask.
     Otherwise a heading `Step N` (with the step's command and outcome once told), the time the
     ask took (marked slow past 2 s, never hidden), then three headed lists, each with its count:
-    the facts it changed (`<key> <from> → <to>`), the quests it changed (`<name>: <state>`, and
+    the facts it changed (`<name>: <from> → <to>`, named as in Game state), the quests it changed (`<name>: <state>`, and
     of one that ended the ending's name: `The raider's bounty: failed, done`; a press opens its page), and every rule whose
     trigger matched: its ref, a button opening its sheet when the last story names its file, then its
     verdict, the verdict alone in the danger tone when the rule did not

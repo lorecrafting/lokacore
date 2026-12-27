@@ -105,7 +105,7 @@ test('Step after a move lists exactly the facts it changed and the rule that loo
   assert.equal(sent.at(-1)!.url, '/__author/why');
   assert.match(
     text(),
-    /Step 2 · light lamp accepted\|asked in 2000 ms\|Facts changed \(1\)\|lamp_lit unset → true\|Quests changed \(0\)\|none\|Rules checked \(2\)\|glow fired\|hush no when leaf held$/,
+    /Step 2 · light lamp accepted\|asked in 2000 ms\|Facts changed \(1\)\|lamp lit: unset → yes\|Quests changed \(0\)\|none\|Rules checked \(2\)\|glow fired\|hush no when leaf held$/,
   );
   assert.equal(tone('glow fired'), ink('fg'));
   assert.equal(tone('hush no when leaf held'), ink('danger'));
@@ -260,6 +260,34 @@ test('Numbers draws one row per level under its header; a failure and a stale re
   answer = refused;
   await pressed('Run');
   assert.match(text(), /Report failed: watcher down/);
+});
+
+// Break (loka-mgcff.24): Game state in keys (`hp 20/20 perfect_health`), a `~` shown, or a fact named by its key when
+// what it means is written; and one no longer found by that key.
+test('Game state says pools, statuses and facts in words, and what is unwritten so', async (t) => {
+  at(1, true);
+  const pool = { key: 'hp', current: 20, maximum: 20, band: '~', tone: 'normal' };
+  Object.assign(state.shown, {
+    room: '~',
+    pools: [pool, { ...pool, key: 'resource_1', band: 'in good health' }],
+    statuses: [{ label: '~' }],
+  });
+  Object.assign(known, {
+    story: { facts: [{ ref: 'p@1:fact/lamp_lit', meaning: 'the lamp burns; set once' }] },
+  });
+  t.after(() => Object.assign(known, { story: undefined }));
+  await pressed('Game state');
+  assert.match(
+    text(),
+    /Room\|Unwritten\|.*Pools\|HP 20\/20 Unwritten\|resource 1 20\/20 in good health\|Statuses\|Unwritten\|/,
+  );
+  const search = (words: string) =>
+    nodes(drawn())
+      .find((n) => n.props?.accessibilityLabel === 'Search quests and facts')
+      .props.onChangeText(words);
+  t.after(() => search(''));
+  search('lamp_lit');
+  assert.match(text(), /Facts\|the lamp burns: yes$/);
 });
 
 // Break: a fact at its declared default read as set by play, the room or a section lost, an empty section left a
