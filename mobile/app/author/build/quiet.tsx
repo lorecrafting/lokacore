@@ -97,8 +97,8 @@ const led = (text: string, key: string, run: () => void, style: object, turns?: 
 /** A value alone in a line of its own words (sentence.tsx), ruled as one of `sentence`'s being edited. */
 export const value = (text: string, key: string, run: () => void, open?: boolean, label = text) =>
   pressed(text, key, run, open ? OPEN : RULED, open, 'button', label);
-export const name = (text: string, run: () => void, key = text) =>
-  led(text, `name ${key}`, run, { ...type.named, color: ink('fg') });
+export const name = (text: string, run: () => void, key = text, alone = {}) =>
+  led(text, `name ${key}`, run, { ...type.named, color: ink('fg'), ...alone });
 known.name = name; // refused.tsx cannot import it (a cycle at load)
 /** What the player may say or do, as a press: it plays what follows. */
 export const ask = (text: string, key: string, run: () => void, open: boolean) =>

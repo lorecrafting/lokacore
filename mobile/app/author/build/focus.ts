@@ -31,11 +31,15 @@ export const openedBy = (line: HTMLElement) =>
  * or the value that opened the card. */
 export function toPencil(box: Element) {
   const line = lineOf(box);
-  const free = () => [bare(), null, undefined].includes(active());
   const value = line && openedBy(line); // now: Escape is about to shut it
-  const pen = () =>
-    value?.isConnected ? value : line?.querySelector<HTMLElement>('[data-testid="loka-pen"]');
-  setTimeout(() => setTimeout(() => free() && pen()?.focus())); // after react-native-web's own: it leaves a box one turn after Enter
+  whenLeft(() =>
+    value?.isConnected ? value : line?.querySelector<HTMLElement>('[data-testid="loka-pen"]'),
+  );
+}
+/** Once nothing has the focus, `to` takes it: after react-native-web's own, which leaves a box one turn after Enter. */
+export function whenLeft(to: () => Focus) {
+  const free = () => [bare(), null, undefined].includes(active());
+  setTimeout(() => setTimeout(() => free() && to()?.focus?.()));
 }
 /** What the pane shows is about to go (the window narrowed, `place` opened from a sheet): focus in it goes to `place`'s tab. */
 export function toTab(place: string) {

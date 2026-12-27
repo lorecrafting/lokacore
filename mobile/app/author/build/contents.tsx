@@ -249,7 +249,7 @@ const browse = () => [
       [WORDS.world, 'def:cartridge.json'],
     ].map(([words, page]) => (
       <Text key={page} style={{ ...buildType.note, color: ink('fg'), lineHeight: size.touch }}>
-        {quiet.name(words!, () => known.open(page!))}
+        {quiet.name(words!, () => known.open(page!), words, HIT)}
       </Text>
     ))}
   </View>,
@@ -257,7 +257,8 @@ const browse = () => [
   ...kinds(),
 ];
 // mutate-skip: layout and looks, all of it below
-const WAYS = { ...row, justifyContent: 'center', columnGap: space.lg } as const;
+const WAYS = { ...row, justifyContent: 'center', columnGap: 0 } as const;
+const HIT = { paddingVertical: space.lg, paddingHorizontal: space.sm } as const; // a touch target about each, the gap theirs
 const SET = { marginHorizontal: space.md, borderTopWidth: 1, borderColor: ink('line') } as const;
 const OUT = { marginHorizontal: -space.md } as const; // a heading's own padding, within the row's
 const LAST = { marginHorizontal: space.md, marginBottom: space.md } as const;

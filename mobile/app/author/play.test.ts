@@ -58,10 +58,8 @@ beforeEach(() =>
   give({ canon: () => canon, here: () => 'yard', game: { view: () => ({ view }) } } as never),
 );
 const drawn = () => nodes(playRows());
-const typeIn = (label: string, text: string) =>
-  drawn()
-    .find((n) => n.props?.accessibilityLabel === label)
-    .props.onChangeText(text);
+const box = (label: string) => drawn().find((n) => n.props?.accessibilityLabel === label).props;
+const typeIn = (label: string, text: string) => box(label).onChangeText(text);
 const off = (label: string) => drawn().some((n) => words(n) === label && n.props?.disabled);
 const press = (label: string) =>
   drawn()
@@ -146,11 +144,11 @@ function panel() {
 }
 
 // Break: the tab's Set fact sent past panel.tsx's recording path (an accepted cheat no step, so
-// `bin/loka check` and a reload never replay it), or sent as another cheat.
+// `bin/loka check` and a reload never replay it), or sent as another cheat; Enter in a search doing nothing.
 test('Set fact lit true is sent once and recorded as one dev_set_fact step', () => {
   const { hooks, sent } = panel();
   typeIn('Set a fact: search', 'li');
-  press('lit');
+  box('Set a fact: search').onSubmitEditing();
   press('yes');
   assert.equal(sent.length, 1);
   const steps = hooks.place().steps;

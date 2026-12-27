@@ -17,6 +17,7 @@ import { CARET } from './hold.ts';
 import { edits, flat, keyOf, owned, keysOf, LABEL, nameKey, partOf } from './linekey.ts';
 import { dropLine, keepLine, keptLine, left, leftFields } from './linedraft.ts';
 import { typeAhead, typeOut } from './ahead.ts';
+import { whenLeft } from './focus.ts';
 import { afterPress, settled } from './press.ts';
 import { lineOf, PAGE, pressed, rows, withLine } from './pagelines.tsx';
 import { DOWN } from './known.ts';
@@ -34,6 +35,7 @@ type Field = {
   tall?: number; // the line's drawn height when the field opened
   i?: number; // the line of a many-line page it opened (pagelines.tsx)
   choices?: [string, () => void][];
+  keyed?: string; // its id, once Enter or Escape leaves it
 };
 export type Hooks = {
   on: () => boolean;
@@ -176,10 +178,14 @@ const hint = (name: string, ruled = false) => (
 type Box = Partial<HTMLElement>;
 // by box, not key: two lines may draw one key, and one's unmount must not drop the other (loka-hcnlh.150)
 export const boxes = new Map<Box, { key: string; blank: boolean; label: boolean }>(); // page.ts's too
+let due = ''; // the line whose field a key shut: it takes the focus as it is drawn again
 const box = (key: string, blank: boolean, label: boolean) => {
   let drawn: Box | undefined;
-  return (n: Box | null) =>
-    void (n ? boxes.set((drawn = n), { key, blank, label }) : boxes.delete(drawn!));
+  return (n: Box | null) => {
+    if (!n) return void boxes.delete(drawn!);
+    boxes.set((drawn = n), { key, blank, label });
+    if (due && key === due) ((due = ''), whenLeft(() => n as HTMLElement));
+  };
 };
 const under = (note: string) => <Text key="note" style={CAPTION}>{`\n${note}`}</Text>;
 /** Build is on: off it the lines are counted, not walked (their Text takes no focus). */
@@ -307,10 +313,11 @@ export function changed(files: { file: string }[] = []) {
 /** Build turned on or off: no field stays open, and the Book redraws its lines. What is typed is saved first,
  * where the press that left it is what shuts it; refused, it is kept, and Checks lists it. */
 export const shut = () => hooks && (void settled(), close(hooks));
-const close = (h: Hooks) => ((field = undefined), draw(h));
+const close = (h: Hooks) => ((due = field?.keyed ?? ''), (field = undefined), draw(h));
+const keyed = (f: Field) => ((f.keyed = f.id), f);
 const done = (h: Hooks, f: Field) => (dropLine(f.id!), close(h)); // nothing to keep: saved, or cancelled
 function say(h: Hooks, f: Field, note: string, choices?: Field['choices']) {
-  Object.assign(f, { note, choices });
+  Object.assign(f, { note, choices, keyed: undefined });
   h.redraw();
 }
 async function save(h: Hooks, f: Field): Promise<boolean | void> {
@@ -384,7 +391,7 @@ function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
       autoFocus
       {...CARET}
       multiline // the line wraps as the Book drew it
-      {...(!breaks && { blurOnSubmit: true, onSubmitEditing: () => void save(h, f) })}
+      {...(!breaks && { blurOnSubmit: true, onSubmitEditing: () => void save(h, keyed(f)) })}
       defaultValue={f.draft}
       editable={!busy}
       placeholder={`Unwritten: ${name}`}
@@ -398,7 +405,7 @@ function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
       onBlur={() => afterPress(() => save(h, f))}
       onKeyPress={(e) => {
         const k = e.nativeEvent as { key: string; shiftKey?: boolean };
-        if (k.key === 'Escape') done(h, f);
+        if (k.key === 'Escape') done(h, keyed(f));
         if (k.key === 'Tab' && !k.shiftKey) void onto(h, f, e);
         if (k.key === 'Enter' && k.shiftKey && !breaks) e.preventDefault(); // one line
       }}

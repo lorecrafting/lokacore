@@ -1134,7 +1134,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
     ruled and opens its picker. A sentence with nothing to change has no pencil (loka-99hwt).
     A value within a list opens the list, at its own row. The words of a rule's `When`, `Only if` and `Then` look the same while they are changed.
   - **Keys.** Enter in a one-line box and Escape in an open tray save what is typed, as a press outside does, and leave the focus on the line's pencil. Escape
-    shuts the innermost: a picker, then its tray (loka-nj75c).
+    shuts the innermost: a picker, then its tray (loka-nj75c). A line opened on the page itself does the same: Enter that saves it, or Escape, leaves the focus on the line (loka-mgcff.27).
     A row of `Everything else` or of World settings, which has no pencil, does the same with its value: pressed by a key it puts the cursor in its card, and Enter
     and Escape in the card's box give the focus back to the value, Escape shutting the card (loka-mgcff.19).
   - **Things by name.** A box that names a thing shows its name and takes its name or its key; typed, a name comes before the key of another; its picks are names, each with where it is only where two share one.
@@ -1799,7 +1799,7 @@ its rule against actions.
     says so on the refusal line. Set as start marks the checkpoint a fresh Book (no steps yet) replays
     once on load; pressing the pinned one unpins it. With none saved, one plain line says how to make one, never a blank.
   - **Edit state.** `Go to room`, `Set a fact`, `Give the player an item` and `Apply a status` each search by name or
-    key as it is typed and show up to six matches, or `No match`; a press on one sends it. A fact then asks for a value
+    key as it is typed and show up to six matches, or `No match`; a press on one sends it, and Enter the first. A fact then asks for a value
     its type takes: `yes` and `no`, its words, or a whole number. In a world with levelling, a level, an attribute key and
     points, and `Set level`, greyed until filled. Advance and each of these is one recorded step; a refusal says why
     on the refusal line, and an accepted one clears it (never repeating an older stop note).

@@ -36,7 +36,7 @@ export const said = (text: string) => <Text style={{ ...inRow, color: ink('dim')
 /** Fields whose words are kept in `typed`, by key. */
 export const fieldOf =
   (typed: Record<string, string>) =>
-  (label: string, key: string, numeric = false, hint = label) => (
+  (label: string, key: string, numeric = false, hint = label, enter?: () => void) => (
     <TextInput
       key={key}
       accessibilityLabel={label}
@@ -46,6 +46,7 @@ export const fieldOf =
       selectTextOnFocus={numeric} // typing replaces a number
       inputMode={numeric ? 'numeric' : undefined}
       onChangeText={(v) => void ((typed[key] = v), known.redraw())}
+      onSubmitEditing={enter}
       style={{ ...inRow, minWidth: size.touch * 2, ...RULED }} // mutate-skip: layout; ruled as Contents' name field
     />
   );
@@ -73,7 +74,7 @@ type Values = { type: string; values?: string[] };
 type Canon = Record<string, Record<string, { value_type?: Values }>>;
 const canon = () => given?.canon() as Canon | undefined;
 
-/** The things of game section `section` whose name or key holds what is typed, each a press that `take`s its key. */
+/** The things of game section `section` whose name or key holds what is typed, each a press that `take`s its key; Enter takes the first, as in Search. */
 function found(id: string, label: string, section: string, take: (key: string) => void) {
   const asked = typed[id]?.trim().toLowerCase();
   const all = Object.keys(canon()?.[section] ?? {});
@@ -83,7 +84,7 @@ function found(id: string, label: string, section: string, take: (key: string) =
   return [
     <View key={id} style={row}>
       {said(label)}
-      {field(WORDS.search(label), id, false, WORDS.find)}
+      {field(WORDS.search(label), id, false, WORDS.find, () => hits[0] && take(keyOf(hits[0])))}
     </View>,
     asked ? (
       <View key={`${id} found`} style={row}>

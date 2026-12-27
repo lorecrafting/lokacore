@@ -389,6 +389,11 @@ for (const width of [390, 1440])
     await p.getByRole('button', { name: 'Project', exact: true }).first().click();
     const items = pane.getByRole('button', { name: /^Items \d+$/ });
     await items.waitFor();
+    // Breaks (loka-mgcff.27): the ways to Story and Facts pressed only on their letters, 21 px high
+    for (const way of ['Story', 'Facts', 'World settings']) {
+      const { width, height } = (await pane.getByRole('link', { name: way }).boundingBox())!;
+      assert.ok(Math.min(width, height) >= 44, `${way} ${width}x${height}`);
+    }
     const last = await pane.getByRole('button', { name: /more kinds/ }).boundingBox();
     assert.ok(last!.y + last!.height < 800, `the last row ends at ${last!.y + last!.height}`);
     await items.click();
