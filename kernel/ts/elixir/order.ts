@@ -6,13 +6,6 @@ import { text } from './writer.ts';
 
 const isIndex = (k: string) => /^(0|[1-9]\d{0,9})$/.test(k) && Number(k) < 2 ** 32 - 1;
 
-/** The order JavaScript gives sorted keys: whole numbers ascending, then the rest. */
-function byDefault(a: string, b: string): number {
-  if (isIndex(a) && isIndex(b)) return Number(a) - Number(b);
-  if (isIndex(a) !== isIndex(b)) return isIndex(a) ? -1 : 1;
-  return a < b ? -1 : a > b ? 1 : 0;
-}
-
 /** The key a property name is written as, unless it is computed. */
 export function literalKeys(name: ts.PropertyName): string | undefined {
   if (ts.isIdentifier(name) || ts.isStringLiteralLike(name)) return name.text;
@@ -28,7 +21,7 @@ export function ordered(entries: readonly Entry[]): string {
   const keys = [...new Set(entries.map(([, , fixed]) => fixed))];
   if (keys.every((k) => k !== undefined)) {
     const named = keys.filter((k) => !isIndex(k));
-    const sorted = [...named].sort(byDefault);
+    const sorted = [...named].sort();
     if (named.some((k, i) => k !== sorted[i]))
       pairs.push(`:order => [${named.reverse().map(text).join(', ')}]`);
   }

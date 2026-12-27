@@ -16,3 +16,35 @@ export const parsed = () => new Date();
 const ROWS = [{ id: 'a' }];
 export const first = (row: { id: string }) => row === ROWS[0];
 export const listed = (rows: { id: string }[]) => rows.includes(ROWS[0]);
+export const pi = () => Math.PI;
+export const cubed = (n: number) => n ** 3;
+export function labelled() {
+  out: for (;;) break out;
+}
+export function both(f: () => void) {
+  try {
+    f();
+  } catch {
+    f();
+  } finally {
+    f();
+  }
+}
+export function tries(f: () => void) {
+  for (;;) {
+    try {
+      f();
+      break;
+    } catch {
+      f();
+    }
+  }
+}
+export const chosen = (n: number) => {
+  switch (n) {
+    default:
+      return 1;
+    case 2:
+      return 2;
+  }
+};

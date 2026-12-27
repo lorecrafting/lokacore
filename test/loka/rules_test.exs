@@ -3,7 +3,7 @@ defmodule Loka.RulesTest do
   # what one rule leaves for the next. The JavaScript itself: kernel/ts/test/elixir.test.ts.
   use ExUnit.Case, async: true
   alias Loka.Rules
-  alias Loka.Rules.{Arr, Cell, Coll, Loop, Native, Num, Obj, Text, Value}
+  alias Loka.Rules.{Arr, Cell, Coll, Loop, Native, Num, Obj, Text, Untyped, Value}
 
   test "a rule's answer holds no cell, shares what it left alone, and leaves nothing behind" do
     world = %{"rooms" => %{"a" => [1, 2]}, "clock" => 1}
@@ -85,6 +85,7 @@ defmodule Loka.RulesTest do
     assert Value.same?(cell, cell)
     refute Value.same?(cell, Cell.new(a))
     assert Coll.size(Coll.set([a, b, "q", a, "q"])) == 3
+    assert Enum.all?([%{}, [], {:map, %{}, 0}, &is_nil/1], &Value.object?/1)
   end
 
   test "NaN and the infinities compare as numbers do" do
@@ -93,6 +94,9 @@ defmodule Loka.RulesTest do
 
     refute Value.at_most?(:nan, :nan)
     refute Value.less?(:undefined, 1)
+    assert Value.at_most?("a", "a")
+    assert_raise FunctionClauseError, fn -> Value.less?("a", 1) end
+    assert_raise FunctionClauseError, fn -> Value.at_most?("a", 1) end
     assert Value.at_least?(:infinity, :infinity)
     assert Num.largest([1, :infinity, :neg_infinity]) == :infinity
     assert Num.largest([]) == :neg_infinity
@@ -112,6 +116,7 @@ defmodule Loka.RulesTest do
 
   test "numbers as text and text as numbers, or no answer where Elixir writes one differently" do
     assert Enum.map([1, 2.0, 0.5, 0.0, -1.25], &Num.to_text/1) == ["1", "2", "0.5", "0", "-1.25"]
+    assert Num.to_text(9_007_199_254_740_991.0) == "9007199254740991"
 
     for n <- [1.0e21, 2.0e-5, 1.0e-7],
         do: assert_raise(RuntimeError, ~r/no JavaScript text/, fn -> Num.to_text(n) end)
@@ -155,6 +160,23 @@ defmodule Loka.RulesTest do
     assert Obj.keys(Obj.without(o, ["b"])) == ["2", "10", "a", "01"]
     refute Map.has_key?(Native.parse(~s({"a":1,"b":2})), :order)
     assert Obj.keys(%{"4294967295" => 1, "4294967294" => 1}) == ["4294967294", "4294967295"]
+    assert Obj.keys(Native.parse(~s({"a":1,"4294967295":2}))) == ["a", "4294967295"]
+  end
+
+  test "the ends of an array, and a member that is not there" do
+    assert Arr.from_end([1, 2], 0) == 1
+    assert Arr.replace([1, 2], 2, 3) == [1, 2, 3]
+    assert Arr.find_index([1], fn _ -> false end) == -1
+    assert Arr.slice([1, 2]) == [1, 2]
+    assert Obj.keys([5, 6]) == ["0", "1"]
+    assert Obj.has?([5], "0")
+    refute Obj.has?([5], "1")
+    for scalar <- ["a", 5, true], do: assert(Obj.get(scalar, "x") == :undefined)
+    assert Untyped.member([1], "length") == 1
+    assert Untyped.member("ab", "x") == :undefined
+    assert Text.at("abc", -1) == :undefined
+    assert Text.code_point("😀b", 0) == 0x1F600
+    assert Enum.map([1, 0, -1], &Num.sign/1) == [1, 0, -1]
   end
 
   test "a loop reads what its body adds, and stops where the body says" do
@@ -177,6 +199,12 @@ defmodule Loka.RulesTest do
     assert refused.(fn -> Native.f_decode("{") end) == {:error, "invalid_json"}
     assert refused.(fn -> Native.f_fromUtf8(<<255>>) end) == {:error, "invalid_json"}
     assert Native.f_encode(Cell.new(%{"b" => 2.0, "a" => [nil]})) == ~s({"a":[null],"b":2})
-    assert Native.uint32([0, 1, 2, 3, 4], 1) == 0x01020304
+    assert Native.uint32([0, 1, 2, 3, 4, 5], 1) == 0x01020304
+
+    assert for({a, b} <- [{"a", "a"}, {"a", "b"}, {"b", "a"}], do: Native.f_cmp(a, b)) == [
+             0,
+             -1,
+             1
+           ]
   end
 end

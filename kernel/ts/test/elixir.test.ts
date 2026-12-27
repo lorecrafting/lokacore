@@ -72,6 +72,10 @@ const ANSWERS: { readonly [f in keyof typeof constructs]: unknown } = {
     ['1', '2', 'amy', 'new', 'zed'],
     ['b', '2x', 'a'],
     [
+      ['b', 2],
+      ['a', 3],
+    ],
+    [
       ['1', 4],
       ['2', 0],
       ['amy', 9],
@@ -136,6 +140,10 @@ const ANSWERS: { readonly [f in keyof typeof constructs]: unknown } = {
     ...[7, 14, 14, 14, [0, 7, 1, 9, 1], { zero: 8, one: 9, list: [3, 4] }],
     ...[[5, 6], [7, 8], 'a1', 7, 8],
   ],
+  made: [
+    ...[[1, 2], { a: 1, b: 2 }, [1, 3, 4], [1, 2, 3], ['a', 'b', 'c'], [5, 6], 1, 1, [2, 3], 7],
+  ],
+  untyped: [2, 3, 'b', 'd', true, true, 4, 1],
   empties: [
     ...['no', -1, 'null', true, true, 'or', null, false, 'undefined', 'undefined', 'null'],
     ...[true, false, true, { kept: 1 }],
@@ -143,8 +151,9 @@ const ANSWERS: { readonly [f in keyof typeof constructs]: unknown } = {
   numbers: [
     ...[3.5, 3, -1, -4, 2, 4, 'inf', 3, -1, 15, 4, -2147483648, 15, 7],
     ...[false, false, true, false],
-    ...['0', '1.5', '12', '31', '1000', '0.5', '5', 'NaN', 'NaN', '-2', '-Infinity'],
+    ...['0', '1.5', '12', '31', '16', '1000', '0.5', '5', 'NaN', 'NaN', '-2', '-Infinity'],
     ...[true, 'x', '1', false, true, true, -1, 9, -2],
+    ...['no', 'yes'],
     ...['ff', '0.5', '3x', false, 3, 1, 9],
   ],
   texts: [
@@ -219,6 +228,12 @@ test('JavaScript that has no Elixir is named, and nothing passes', () => {
     'refused.ts:15 no Elixir for this class',
     'refused.ts:17 no Elixir to know a constant object by identity',
     'refused.ts:18 no Elixir to know a constant object by identity',
+    'refused.ts:19 no Elixir for this global: Math.PI',
+    'refused.ts:20 no Elixir for AsteriskAsteriskToken',
+    'refused.ts:22 no Elixir for LabeledStatement',
+    'refused.ts:25 no Elixir for finally',
+    'refused.ts:35 no Elixir for a try that leaves a loop',
+    'refused.ts:45 default is not the last case',
   ])
     assert.ok(out.includes(line), `${line}\nnot in\n${out}`);
 });

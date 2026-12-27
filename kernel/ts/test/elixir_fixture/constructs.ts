@@ -91,6 +91,7 @@ export function order() {
   return [
     Object.keys(o),
     Object.keys({ b: 1, [amy + 'x']: 2, a: 3 }),
+    Object.entries({ b: 1, ['b' + '']: 2, a: 3 }),
     Object.entries({ ...o, amy: 9, bob: 1 }),
     rest,
     Object.values(Object.fromEntries(Object.entries(rest).reverse())),
@@ -262,6 +263,42 @@ export function assigning() {
   return [less, times, before, after, got, o, old, list, word, o.zero++, o.zero];
 }
 
+/** Arrays and objects a call or a method just made, each written to. */
+export function made() {
+  const add = (list: number[], n: number) => {
+    list.push(n);
+    return list.length;
+  };
+  const passed = [1];
+  add(passed, 2);
+  const target: { a: number; b?: number } = { a: 1 };
+  Object.assign(target, { b: 2 });
+  const ordered = [3, 1].sort();
+  ordered.push(4);
+  const joined = [1].concat([2]);
+  joined.push(3);
+  const words = 'a b'.split(' ');
+  words.push('c');
+  const either = (n: number) => (n ? [n] : [0]);
+  const picked = either(5);
+  picked.push(6);
+  const rows: Row[] = [];
+  rows.push(ROWS[1]);
+  const [one, ...others] = [1, 2, 3];
+  const { [`${'a'}`]: found } = { a: 7 } as { [k: string]: number };
+  return [passed, target, ordered, joined, words, picked, rows.length, one, others, found];
+}
+
+/** Values TypeScript gives no single type. */
+export function untyped() {
+  const [list, word] = JSON.parse('[["a","b"],"cde"]');
+  const size = (v: string | readonly string[]) => v.length;
+  return [
+    ...[list.length, word.length, list[1], word[1], list.includes('a'), word.includes('de')],
+    ...[size('four'), size(['one'])],
+  ];
+}
+
 export function empties() {
   const r: Row = { id: 'q' };
   const n: number | null = pick([null, 0], 0);
@@ -284,12 +321,13 @@ export function numbers() {
       Number('12') < Number.MAX_SAFE_INTEGER,
       +'x' > 0,
     ],
-    ...['', '1.5', ' 12 ', '0x1F', '1e3', '.5', '5.', '.', '1x', '-2.0', '-Infinity'].map((t) =>
-      String(Number(t)),
+    ...['', '1.5', ' 12 ', '0x1F', '0x10', '1e3', '.5', '5.', '.', '1x', '-2.0', '-Infinity'].map(
+      (t) => String(Number(t)),
     ),
     ...[[1, 2].includes(0.5 * 2), new Map([[1, 'x']]).get(0.5 + 0.5), String(1.5 - 0.5)],
     ...[same(NaN), same(1), [NaN].includes(NaN), [NaN].indexOf(NaN)],
     ...[[4, 5].reduce((n, x, i) => n + x * i), -0.5 * 4],
+    ...[-(low - 1) ? 'yes' : 'no', -low ? 'yes' : 'no'],
     ...[(255).toString(16), String(0.5), 1 + 2 + 'x', Infinity - Infinity >= 0, far[0], low, high],
   ].map((n) => (n === Infinity ? 'inf' : n));
 }
