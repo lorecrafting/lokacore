@@ -72,6 +72,12 @@ test('a world that does not run now takes any write', async (t) => {
   assert.equal(status, 200, JSON.stringify(body));
 });
 
+const HEARD = {
+  version: 1,
+  value_type: { type: 'bool', default: false },
+  scopes: ['instance'],
+  meaning: 'The elder heard the player speak.',
+};
 // Breaks: a write that stops a running world made; or the refusal naming the row itself, or nothing.
 for (const [name, file, op, key, at] of [
   // world.death.restore, which no walk of refs sees
@@ -83,6 +89,8 @@ for (const [name, file, op, key, at] of [
   ['toolbox_showcase', 'facts.json', { path: ['facts', 'watered_at', 'per_subject'], delete: true }, 'watered_at', 'areas/homestead/reactions/water_croft.json'], // prettier-ignore
   // the loader says `scripted_actions[…/oil]`, which lies in actions/
   ['use_sampler', 'facts.json', { path: ['facts', 'oiled', 'npc_pair'], value: true }, 'oiled', 'actions/oil.json'], // prettier-ignore
+  // the loader says `reactions[…/elder_hears]`, which has no file of its own: an area's one file holds it
+  ['speech_sampler', 'facts.json', { path: ['facts', 'elder_heard'], value: { ...HEARD, per_subject: true, npc_pair: true } }, 'elder_heard', 'reactions/elder_hears'], // prettier-ignore
   // refused at the fact itself, by the loader and by the compiler: nothing to change first
   ['facts_sampler', 'facts.json', { path: ['facts', 'fen.tracks_found', 'npc_pair'], value: true }, 'fen.tracks_found', undefined], // prettier-ignore
   ['scoped_facts_sampler', 'facts.json', { path: ['facts', 'times_met', 'per_subject'], value: false }, 'times_met', undefined], // prettier-ignore

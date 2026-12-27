@@ -1312,7 +1312,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   (its barrier's page) and `Remove` stand in place of the four. An empty side offers `New room` (keyed `room_N`, in this room's area, linked both ways, every word unwritten; not toward a cell another room holds on the map), the room the map has on that cell, and a field that finds a room
   by its title or key, five at most, each joined both ways by a press; one whose own side back is taken is
   greyed, with where that side leads. The field has the cursor as the side opens (not on a phone, whose keyboard would cover the cross), and Enter in it does what is offered
-  where that is one thing (loka-mgcff.24). While a name no room has stands in the field, `New room “<name>”` is offered in place of `New room`: it makes the room called that, keyed by the name
+  where that is one thing (loka-mgcff.24); Escape shuts the side, as `Close` does, and leaves the focus on it. It names a room as well as finding one, so typing in it holds compiles. While a name no room has stands in the field, `New room “<name>”` is offered in place of `New room`: it makes the room called that, keyed by the name
   or `<key>_2` where that stands, as one Undo, and opens its page. A refusal shows there as in the sheet. A room the last `/story` does not know keeps the
   plain footer.
 - **A room's own page** (`room.tsx`, `about.tsx`). Titled by the

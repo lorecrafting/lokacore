@@ -14,7 +14,6 @@ import { RULED } from './fieldstyle.ts';
 import { enterTray } from './focus.ts';
 import { CONTROL } from './pane.tsx';
 import { openIn, opened, turn } from './one.ts';
-import { FINDS } from './hold.ts';
 import { find, held, known, named } from './known.ts';
 import { note } from './note.tsx';
 import { ed, openNamed, refusal, row, run } from './roomedit.tsx';
@@ -46,6 +45,13 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 const SHOWN = 5; // rooms a typed name offers: never the whole list
 let typed = ''; // the name being looked for
 const press = (id: string) => ((typed = ''), turn(id));
+/** Escape in an empty side's field: as `Close`, the focus on the side it stood under. */
+function shuts(e: { nativeEvent: { key: string }; target: unknown }) {
+  if (e.nativeEvent.key !== 'Escape') return;
+  const cross = (e.target as Element).closest('[data-testid="loka-ways"]');
+  cross?.querySelector<HTMLElement>('[aria-expanded="true"]')?.focus();
+  press(opened());
+}
 const exitOf = (r: MapRoom, dir: string) => r.exits.find((e) => e.dir === dir);
 const back = (r: MapRoom, dir: string, to?: MapRoom) =>
   !!to?.exits.some((e) => e.dir === BACK[dir] && e.to === r.key);
@@ -184,8 +190,8 @@ function free(r: MapRoom, dir: string) {
         placeholder={WORDS.find}
         placeholderTextColor={ink('dim')}
         accessibilityLabel={WORDS.find}
-        {...FINDS}
         onChangeText={(v) => ((typed = v), known.redraw())}
+        onKeyPress={shuts}
         onSubmitEditing={() => offers.length === 1 && offers[0]!()} // Enter does what the only press would
         style={{ ...inRow, flex: 1, ...RULED }} // mutate-skip: layout
       />

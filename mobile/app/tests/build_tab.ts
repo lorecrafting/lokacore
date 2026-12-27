@@ -1,3 +1,4 @@
+// size: allow 330, its cases share one served world
 // npm run test:build, fourth file: Tab from a name to the description, what is typed on the way, and a reload under it
 // (docs/system/book-ui.md "Author mode"; loka-mgcff.24).
 import { test } from 'node:test';
@@ -5,7 +6,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page, Route } from 'playwright';
-import { book, cart, chipped, described, file, LONG, sheet, undo } from './builder.ts';
+import { book, cart, chipped, described, file, LONG, search, sheet, undo } from './builder.ts';
 
 // Breaks (final review F19): Tab from a room's name landing on a pencil, so the words typed next go nowhere.
 test("Tab goes from a room's name to its description", LONG, async () => {
@@ -217,6 +218,7 @@ test('a compile waits for what is typed in a page', LONG, async () => {
 });
 
 const LOAF = 'areas/hub/items/loaf.json';
+const GATE = 'areas/fell_road/rooms/fell_gate.json';
 /** The loaf a gram heavier on disk: a compile the page can only reload for. */
 const heavier = () => {
   const loaf = file(LOAF);
@@ -247,6 +249,35 @@ test('a compile waits for no untouched box, and Escape lets it go', LONG, async 
   assert.equal(await again(), false);
   await p.keyboard.press('Escape');
   await reload(p);
+  await p.close();
+});
+
+// Breaks (re-check of #987, S4): the field on an empty side taken for a search box, so a compile reloads the page under the
+// name of the room it makes; or Escape leaving the cursor in it, so the compile waits for good.
+test("a compile waits for a new room's name, until it is left", LONG, async () => {
+  const p = await book(1440);
+  const side = p.getByRole('button', { name: 'No exit south.' });
+  const box = p.getByRole('textbox', { name: 'or a room by name' });
+  for (const leave of ['Escape', 'elsewhere']) {
+    await search(p, 'farm kitchen', /room/i);
+    await side.click();
+    const again = await reloaded(p);
+    await slowly(p, 'The Cold');
+    const gate = file(GATE); // another room's exit, in another editor
+    gate.exits.east.to = gate.exits.east.to === 'the_fold' ? 'smithy' : 'the_fold';
+    writeFileSync(join(cart, GATE), JSON.stringify(gate));
+    await slowly(p, ' Store under the kitchen');
+    await paused(p).waitFor();
+    await slowly(p, ', dug by hand');
+    await holds(p, 'The Cold Store under the kitchen, dug by hand');
+    assert.equal(await again(), false, leave);
+    if (leave === 'Escape') {
+      await p.keyboard.press('Escape');
+      assert.equal(await side.evaluate((n) => n === document.activeElement), true);
+      assert.equal(await box.count(), 0);
+    } else await box.blur();
+    await reload(p);
+  }
   await p.close();
 });
 
