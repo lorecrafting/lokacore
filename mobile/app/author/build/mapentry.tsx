@@ -6,16 +6,18 @@ import { size, space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { INPUT, WORDS } from './form.tsx'; // a cycle: read at render time only
 import { BUSY, drafts, id, keep, set, type At, type Obj, type Step } from './formwrite.ts';
-import { row } from './roomedit.tsx';
+import { WORDS as QUEST } from './quest.tsx'; // a cycle: read at press time only
+import { row, tell } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 
-/** A map's new entry: its key typed, then Add writes the entry's least value (an existing key: nothing). */
+/** A map's new entry: its key typed, then Add writes the entry's least value (an existing key: nothing; none typed: says so). */
 export function entry(at: At, path: Step[], each: Obj, map: Obj) {
   const key = id(at, [...path, '+key']);
   const add = () => {
     const k = (drafts.get(key) ?? '').trim();
     drafts.delete(key);
-    if (k && !Object.hasOwn(map, k))
+    if (!k) return void tell(QUEST.unnamed(WORDS.key, WORDS.add.replace('…', '')));
+    if (!Object.hasOwn(map, k))
       void set(at, [...path, k], at.fresh?.(path, k) ?? least(each, at.defs) ?? '', BUSY)?.then(
         (ok) => ok || keep(key, k), // not written: the typed key waits for another Add
       );

@@ -36,7 +36,9 @@ put('dialogues/greet.json', {
   roles,
   choices: { ask: choice('hub'), bye: choice('end') },
 });
-for (const d of ['dialogues', 'rooms']) mkdirSync(join(src, 'areas/town', d), { recursive: true });
+const town = join(src, 'areas/town');
+for (const d of ['dialogues', 'rooms', 'behaviours']) mkdirSync(join(town, d), { recursive: true });
+put('areas/town/behaviours/hums.json', { reactions: {} });
 const hub = 'areas/town/dialogues/hub.json';
 put(hub, {
   npc: 'bram',
@@ -368,7 +370,7 @@ test("the compile's diagnostics by node", () => {
 test('each node names its own source file, a .json over its .scene', () => {
   const scene = join(src, 'scenes/greet.scene');
   writeFileSync(scene, '');
-  const { files, bundled } = story(src, dev, []);
+  const { files, bundled, behaviours } = story(src, dev, []);
   const json = join(src, 'dialogues/greet.json');
   const twin = readFileSync(json);
   rmSync(json);
@@ -379,10 +381,10 @@ test('each node names its own source file, a .json over its .scene', () => {
   assert.equal(files[ref('dialogue', 'hub')], hub);
   assert.equal(files[ref('dialogue', 'greet')], 'dialogues/greet.json');
   assert.equal(lone, 'scenes/greet.scene');
-  assert.ok(!Object.values(files).includes('text.json'));
+  assert.deepEqual(behaviours, ['areas/town/behaviours/hums.json']); // Break: one nobody has is lost to Project
   // Break: a bundle's room has no area for the pickers (reachable), or a card file of its own.
   assert.deepEqual(bundled, { [ref('room', 'shed')]: 'areas/yard.json' });
-  assert.ok(!Object.values(files).includes('areas/yard.json'));
+  for (const f of ['text.json', 'areas/yard.json']) assert.ok(!Object.values(files).includes(f));
   // Break: a bundle saved as `null` throws past the parse guard: a 500 for the whole story.
   writeFileSync(join(src, 'areas/void.json'), 'null');
   try {

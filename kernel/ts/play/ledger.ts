@@ -156,8 +156,11 @@ function edibleRows(c: Obj): Row[] {
     .map(([ref, i]) => ({
       site: 'edible',
       ref,
-      resource: refString(i.edible.resource),
-      amount: i.edible.amount,
+      // a food may give a status alone
+      ...(i.edible.resource && {
+        resource: refString(i.edible.resource),
+        amount: i.edible.amount,
+      }),
     }));
 }
 

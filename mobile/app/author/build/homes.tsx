@@ -57,12 +57,11 @@ const homes = () => Object.entries(known.story?.homes ?? {});
 export const livesAt = (at: string, kinds = ['reaction']) =>
   homes().flatMap(([ref, h]) => (h.at === at && kinds.includes(kindOf(ref)) ? [ref] : []));
 
-/** Opens the file `ref` is written in: a copy's rule, its own, or its area's one file. */
-export const opening = (ref: string) => () => {
-  const file =
-    known.story?.homes?.[ref]?.from ?? known.files[ref] ?? known.story?.bundled?.[ref] ?? '';
-  known.open(`def:${file}`);
-};
+/** The file `ref` is written in: a copy's rule, its own, or its area's one file. */
+export const fileOf = (ref: string) =>
+  known.story?.homes?.[ref]?.from ?? known.files[ref] ?? known.story?.bundled?.[ref] ?? '';
+/** Opens that file. */
+export const opening = (ref: string) => () => known.open(`def:${fileOf(ref)}`);
 type Rule = { on?: Obj; steps?: Obj[] };
 const ruleOf = (ref: string) =>
   (given?.canon() as { reactions?: Record<string, Rule> } | undefined)?.reactions?.[ref];

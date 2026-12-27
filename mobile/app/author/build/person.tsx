@@ -37,7 +37,11 @@ const WORDS = {
   spawned: 'They come by a spawn, so they have no schedule.',
   spawns: (room: string) => `Spawns in ${room}`,
   service: (name: string, price: number, coin: string) =>
-    price ? `${name}, for ${price} ${coin}` : `${name}, for goods`,
+    price === 1
+      ? `${name}: the price is 1, in ${coin}` // the money is named for many of it
+      : price
+        ? `${name}, for ${price} ${coin}`
+        : `${name}, for goods`,
 };
 type Opens = (part: string) => void;
 const DIM = { ...buildType.note, color: ink('dim'), paddingHorizontal: space.md };

@@ -34,7 +34,8 @@ const kindOf = (ref: string) => ref.slice(ref.indexOf(':') + 1, ref.lastIndexOf(
  * /story counts unwritten and refused there when any are, and unreached from the start; a World file, none. */
 export function inspected(
   file?: string,
-  ref = file && refOf(file, known.files), // a bundle member's: its caller's
+  // a bundle member's: its caller's. A behaviour is no node, so its file has no ref to say what it is
+  ref = file && (refOf(file, known.files) ?? (/(^|\/)behaviours\//.test(file) && ':behaviour/')),
 ) {
   const s = known.story;
   if (!ref) return null;
