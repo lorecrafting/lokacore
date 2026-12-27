@@ -194,10 +194,16 @@ jobs:
           printf '#!/bin/sh\nshift 2\nexec "$@"\n' > "$RUNNER_TEMP/bin/mise"
           chmod +x "$RUNNER_TEMP/bin/mise"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-      - run: npm ci --no-audit --no-fund && npm run test:nosim
+      - run: npm ci --no-audit --no-fund
+        working-directory: kernel/ts
+      # Records what the tests ask the rules (kernel/ts/elixir/record.ts); the next step asks the Elixir rules the same.
+      - run: npm run test:nosim
         working-directory: kernel/ts
         env:
           TEST_SHARD: ${{ matrix.shard }}/3
+          LOKA_RECORD: ${{ runner.temp }}/record
+          NODE_OPTIONS: --import ${{ github.workspace }}/kernel/ts/elixir/record.ts
+      - run: bin/rules_elixir.sh "$RUNNER_TEMP/record"
       - if: failure() # a failing run's game trace (ADR-075 §2) or fault corpus
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
