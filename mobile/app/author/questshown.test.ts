@@ -29,7 +29,8 @@ const ref = (kind: string, key: string) => ({
   kind,
   key,
 });
-const rule = (key: string) => `areas/keep/reactions/${key}.json`;
+let area: string; // where the rules are: an area's folder, '' the world's root
+const rule = (key: string) => `${area}reactions/${key}.json`;
 const QUEST = {
   name: { prose: 'The ring' },
   objective: { evidence: 'current_state' },
@@ -63,6 +64,7 @@ const brings = (key: string, ...steps: object[]) => {
 };
 beforeEach(() => {
   [files, made, homes, posts] = [{ 'areas/keep/quests/ring.json': QUEST }, {}, {}, []];
+  area = 'areas/keep/';
   opened.clear();
   wire(api, none, none);
   give({
@@ -111,6 +113,38 @@ test('an ending takes words the player reads, in the one rule that brings it', a
   brings('keep', KEEP, then);
   await (await ended('kept')).press(ADD);
   assert.deepEqual(posts.map((p) => [p.file, p.ops]), [[rule('keep'), [{ path: ['steps'], value: [KEEP, SHOW, then] }]]]); // prettier-ignore
+});
+// Breaks: a rule in a file of its own at the world's root, where the sample worlds have theirs, taken for one that has none:
+// the first words go in a second rule, and cannot be changed on the page they were added on.
+test('an ending takes its words wherever its rule has a file of its own', async () => {
+  for (const at of ['', 'areas/keep/']) {
+    area = at;
+    brings('keep', KEEP);
+    posts = [];
+    opened.clear();
+    wire(api, none, none);
+    await (await ended('kept')).press(ADD);
+    assert.deepEqual(posts.map((p) => [p.file, p.ops]), [[rule('keep'), [{ path: ['steps'], value: [KEEP, SHOW] }]]]); // prettier-ignore
+    brings('keep', KEEP, show('You keep it.'));
+    opened.clear();
+    wire(api, none, none);
+    const { draw } = await ended('kept');
+    const boxes = nodes(draw()).flatMap((n) => n.props?.defaultValue ?? []);
+    assert.deepEqual(boxes, ['You keep it.'], `changed where it is read: ${rule('keep')}`);
+  }
+});
+// Breaks: the first words written into the one file an area is kept in, as if it were the rule's own.
+test('an ending whose rule is in an area’s one file gets a rule of its own for its words', async () => {
+  brings('keep', KEEP);
+  files['areas/keep.json'] = { reactions: { keep: files[rule('keep')] } };
+  homes = { [at('reaction', 'keep')]: { at: 'area:keep', from: 'areas/keep.json' } };
+  await (await ended('kept')).press(ADD);
+  const ops = posts.findLast((p) => p.ops);
+  assert.notEqual(ops.file, 'areas/keep.json');
+  assert.deepEqual(Object.fromEntries(ops.ops.map((o: any) => [o.path.join('.'), o.value])), {
+    on: { event: 'quest_resolved', quest: 'ring', outcome: 'kept' },
+    steps: [SHOW],
+  });
 });
 // Breaks: words put in one of two rules that bring the ending, silent for the other; in none for an answer, or a time limit,
 // which no rule brings; or a failure's rule waiting for the quest to be resolved.

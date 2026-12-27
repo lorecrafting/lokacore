@@ -32,7 +32,7 @@ const rulesOf = (ways: Way[]) =>
     if (kindOf(w.ref) !== 'reaction') return [];
     const { ref } = written(w.ref);
     const file = fileOf(ref);
-    const own = file.includes('/reactions/') ? madeOf(file, 'reactions', ref) : null;
+    const own = /(^|\/)reactions\//.test(file) ? madeOf(file, 'reactions', ref) : null;
     return [{ ref, file, m: own }];
   });
 
