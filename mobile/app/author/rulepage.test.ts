@@ -1,4 +1,4 @@
-// size: allow 560, every page and box here is drawn from this file's one stubbed builder api
+// size: allow 570, every page and box here is drawn from this file's one stubbed builder api
 // A rule's, a spell's, an action's, a skill's and a status's own page (loka-mgcff.8; author/build/rulepage.tsx, abilitypage.tsx,
 // madepage.tsx): each reads as it plays, a pencil opens the one part it stands at, and nothing is said twice.
 import assert from 'node:assert/strict';
@@ -382,12 +382,21 @@ test('a number field says why it does not take what was typed, and writes nothin
 });
 
 // Breaks (loka-mgcff.25): a word its field cannot hold sent for the server to refuse, with nothing said under its box; one it
-// can hold refused; a fact started at a word or a number it may never hold.
+// can hold refused; a fact started at a word or a number it may never
+// hold, or refused one by what its last build held.
 test('a word its field cannot hold is said under its box, and not sent', async () => {
   const { field } = await import('./build/form.tsx');
+  const { rootDoc } = await import('./build/generic.tsx');
   const { file } = await page('reactions', LEVER);
-  const typed = async (path: string[], node: unknown, t: string, was: unknown = 'was') => {
-    const at = { file, kind: 'reactions', defs, seen: [] } as never;
+  const typed = async (
+    path: string[],
+    node: unknown,
+    t: string,
+    was: unknown = 'was',
+    of = file,
+  ) => {
+    // prettier-ignore
+    const at = { file: of, kind: 'reactions', defs, seen: [] } as never;
     const drawn = () => nodes(field(at, path, node as never, was));
     const box = () => drawn().find((x) => x.props?.onChangeText)!.props;
     (box().onChangeText(t), box().onBlur(), await settle());
@@ -409,15 +418,21 @@ test('a word its field cannot hold is said under its box, and not sent', async (
     assert.deepEqual(await typed([name], node, bad), [[], [why], true]);
     assert.deepEqual(await typed([name], node, good), [[good], [], false]);
   }
+  const turned = { value_type: { type: 'int', maximum: 99, default: 0 } }; // since the last build
+  files.set('facts.json', { facts: { coins: turned } });
+  for (const _ of [1, 2]) (rootDoc('facts.json'), await settle());
   const was = known.story;
   const fact = (k: string, value_type: object) => ({ key: k, ref: k, value_type });
-  known.story = {
-    ...was,
-    facts: [
-      fact('mood', { type: 'enum', values: ['calm', 'angry'], default: 'calm' }),
-      fact('coins', { type: 'int', minimum: 0, maximum: 9, default: 0 }),
-    ],
-  } as never;
+  const built = () =>
+    // again after each write, which reads the story anew
+    (known.story = {
+      ...was,
+      facts: [
+        fact('mood', { type: 'enum', values: ['calm', 'angry'], default: 'calm' }),
+        fact('coins', { type: 'int', minimum: 0, maximum: 9, default: 0 }),
+      ],
+    } as never);
+  built();
   const start = (k: string) => ['facts', k, 'value_type', 'default'];
   const word = { $ref: '#/$defs/Key' };
   const no = 'This fact does not take that.';
@@ -425,6 +440,8 @@ test('a word its field cannot hold is said under its box, and not sent', async (
   const whole = { type: 'integer' };
   assert.deepEqual(await typed(start('coins'), whole, '12', 0), [[], ['It is 9 or less.'], true]);
   assert.deepEqual(await typed(start('mood'), word, 'angry', 'calm'), [['angry'], [], false]);
+  built();
+  assert.deepEqual(await typed(start('coins'), whole, '12', 0, 'facts.json'), [[12], [], false]);
   known.story = was;
 });
 

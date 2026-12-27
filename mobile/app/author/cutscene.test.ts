@@ -1,3 +1,4 @@
+// size: allow 505, one mocked world and page serve every case
 // A cutscene's own page in Build (author/build/cutscene.tsx, cutpages.tsx; loka-mgcff.7), against the real scenes schema:
 // its pages as the player turns them, when it plays and what follows, then its rare fields and Advanced. A `.cut`'s page
 // acts: scene.test.ts. It reaches these two or more imports away; bin/mutate_diff.sh follows one:
@@ -487,13 +488,17 @@ test('a cutscene made a dream takes the quest it ends', async () => {
   assert.ok(JSON.stringify(wrote).includes('cellar'), JSON.stringify(wrote));
 });
 
-// Breaks: a dream made a cutscene keeping its name, which a cutscene does not take: refused.
+// Breaks: a dream made a cutscene keeping its name, which a cutscene does not take: refused; or losing what it is a pattern by.
 test('a dream made to fill the page leaves its name behind', async () => {
-  const s = await opened({ ...modal, control: 'presentation_only', name: { prose: 'Fall' } });
+  const pattern = { abstract: true, params: { who: 'npc' } };
+  const s = await opened({ ...modal, ...pattern, control: 'presentation_only', name: { prose: 'Fall' } }); // prettier-ignore
   await s.label('Everything else');
   await s.press(`fold ${s.file}:["+advanced"]`);
   const kind = s.shown().find((x) => x.props?.onPress && /^branch /.test(String(x.key)) && words(x) === 'Fills the page')!; // prettier-ignore
   const sent = await s.press(String(kind.key));
-  assert.deepEqual(sent.find((o) => o.path[0] === 'name'), { path: ['name'], delete: true }); // prettier-ignore
+  assert.deepEqual(
+    sent.filter((o) => 'delete' in o),
+    [{ path: ['name'], delete: true }],
+  );
   assert.equal(sent.find((o) => o.path[0] === 'control')?.value, 'modal');
 });

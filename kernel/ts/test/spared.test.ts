@@ -28,6 +28,10 @@ function world(t: TestContext) {
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const [source, artifact] = [join(dir, 'source'), join(dir, 'artifact.json')];
   mkdirSync(source);
+  writeFileSync(
+    join(source, 'uses.json'),
+    JSON.stringify(Object.keys({ ...FACTS, mana: 0, str: 0 })),
+  );
   const id = (kind: string, all: object) =>
     Object.fromEntries(Object.entries(all).map(([k, v]) => [`c@1:${kind}/${k}`, v]));
   const canonical = {
@@ -65,6 +69,15 @@ test('a row is taken out only once nothing names it', (t) => {
   assert.equal(why('facts', { lit }, { lit: { ...lit, starts: 1 } }), undefined);
   for (const [section, key] of [['resources', 'mana'], ['attributes', 'str']] as const) // prettier-ignore
     assert.match(why(section, { [key]: {} }, {}) ?? '', /^\w+ is still named by scripted_actions\/cast/); // prettier-ignore
+});
+
+// Breaks: a row whose last use is gone since the last good compile kept until the world compiles again, which it may be the
+// one thing to stop; or taken out while a row beside it still spells it.
+test('a use gone from the source since the last good compile keeps nothing', (t) => {
+  const { source, why } = world(t);
+  writeFileSync(join(source, 'uses.json'), '["lit_up"]');
+  assert.equal(why('facts', { lit: ONE }, {}), undefined);
+  assert.match(why('facts', { lit: ONE }, { spare: { of: 'lit' } }) ?? '', /^lit is still named/);
 });
 
 // Breaks (F17): a fact turned to one for each thing, or for each pair, or back, while something reads it the other way; one

@@ -252,8 +252,8 @@ export function whose(key: string) {
   const [kind = '', own = '', ...part] = key.split('.');
   const all = things();
   const same = all.filter((t) => t.ref.endsWith(`/${own}`));
-  const thing =
-    all.find((t) => t.ref.endsWith(`:${kind}/${own}`)) ?? (same.length === 1 ? same[0] : undefined);
+  const only = NODE.has(kind) || same.length > 1 ? undefined : same[0];
+  const thing = all.find((t) => t.ref.endsWith(`:${kind}/${own}`)) ?? only;
   const said = part.join(' ').replaceAll('_', ' '); // the author's own key: no field's caption is meant by it
   return {
     thing,

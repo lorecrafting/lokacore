@@ -24,19 +24,21 @@ type Kept = {
   scenes?: Record<string, { control?: string; on?: Dream; on_end?: Dream }>;
   world?: { theft?: Obj };
 };
+/** What the compiler says a rule's `once` and `cooldown`, and a talk's `once`, become (reaction_once.ex, dialogue_once.ex). */
+const KEEPS = /^(Whether this reaction has already fired once \(once\)|The logical time this reaction last fired \(cooldown\)|Whether the player has taken choice \S+ of dialogue \S+ \(once\))\.$/; // prettier-ignore
 /** The facts of the last build that only the engine sets (position.ex RESERVED_FACT): those `/story` leaves out of its
  * `facts` (reach.ts `factUsage`), a theft's, a dream's, and those a rule's `once` and `cooldown` become (reaction_once.ex). */
-function engines(facts: FactUsage[]) {
+function engines(facts?: FactUsage[]) {
   const { facts: all = {}, scenes = {}, world } = (given?.canon?.() ?? {}) as Kept;
   const dreams = Object.values(scenes).filter((s) => s.control === 'presentation_only');
   const sets = dreams.flatMap((s) => [s.on?.rest?.credit, ...(s.on_end?.assign ?? []).map((a) => a.fact)]); // prettier-ignore
   return [
-    ...Object.keys(all).filter((ref) => /\((once|cooldown)\)\.$/.test(all[ref]!.meaning ?? '') || !facts.some((f) => f.key === refKey(ref))), // prettier-ignore
+    ...Object.keys(all).filter((ref) => KEEPS.test(all[ref]!.meaning ?? '') || (facts && !facts.some((f) => f.key === refKey(ref)))), // prettier-ignore
     ...[world?.theft?.stolen, ...sets].filter(Boolean),
   ].map(refKey);
 }
-/** Those of `keys` that `op` may name: a step sets none of the engine's own. */
-export const settable = (op: string, keys: string[], facts: FactUsage[] = []) => {
+/** Those of `keys` that `op` may name: a step sets none of the engine's own. With no `facts` yet, only those told apart by what they are. */
+export const settable = (op: string, keys: string[], facts?: FactUsage[]) => {
   const own = SETS.includes(op) ? engines(facts) : [];
   return keys.filter((k) => !own.includes(k));
 };

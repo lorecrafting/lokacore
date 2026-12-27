@@ -1,8 +1,8 @@
 // What a typed number or word is, or why its field does not take it, said under the field before anything is written: the
 // limits are its source schema's (lacks.ts) and its fact's, and an hour of the day is typed as the clock shows it.
 import type { Defs } from '../../../../kernel/ts/play/generic.ts';
-import type { Obj, Step } from './formwrite.ts';
 import { refusedValue } from './factrow.ts'; // a cycle: read at render time only
+import type { Obj, Step } from './formwrite.ts';
 import { known } from './known.ts';
 import { lacks } from './lacks.ts';
 
@@ -42,24 +42,37 @@ export const notTaken = (
   const limit = typeof why?.limit === 'number' ? say(why.limit) : why?.limit;
   return why && (SAYS[why.need]?.(limit) ?? 'This number does not fit here.');
 };
-/** Why the start of the fact at `path` is not one it may hold; undefined for any other field. */
-const start = (path: Step[], v: unknown) =>
-  path.slice(-2).join('.') === 'value_type.default'
-    ? refusedValue(
-        known.story?.facts?.find((f) => f.key === path.at(-3)),
-        v,
-      )
-    : undefined;
-/** The word `text` at `path`, and why the field does not take it when it does not. */
-export const worded = (node: Obj | undefined, defs: Defs, path: Step[], text: string) => ({
+/** Why the start of the fact at `path` of the file `doc` is not one it may hold, as the file has the fact now (its last
+ * build where it does not say); undefined for any other field. */
+function start(doc: unknown, path: Step[], v: unknown) {
+  if (path.slice(-2).join('.') !== 'value_type.default') return undefined;
+  const built = known.story?.facts?.find((f) => f.key === path.at(-3));
+  const now = path.slice(0, -1).reduce((o, s) => (o as Obj | undefined)?.[s], doc);
+  return refusedValue(now ? ({ value_type: now } as typeof built) : built, v);
+}
+/** The word `text` at `path` of the file `doc`, and why the field does not take it when it does not. */
+export const worded = (
+  node: Obj | undefined,
+  defs: Defs,
+  doc: unknown,
+  path: Step[],
+  text: string,
+) => ({
   v: text,
-  no: notTaken(node, defs, text) ?? start(path, text),
+  no: notTaken(node, defs, text) ?? start(doc, path, text),
 });
-/** The number `text` says at `path`, and why the field does not take it when it does not. */
-export function numbered(node: Obj | undefined, defs: Defs, path: Step[], text: string) {
+/** The number `text` says at `path` of the file `doc`, and why the field does not take it when it does not. */
+export function numbered(
+  node: Obj | undefined,
+  defs: Defs,
+  doc: unknown,
+  path: Step[],
+  text: string,
+) {
+  // prettier-ignore
   const hour = HOURS.includes(String(path.at(-1)));
   const [, h, m] = (hour && /^(\d{1,2}):(\d\d)$/.exec(text)) || [];
   const v = Number(h ?? text);
   if (hour && (Number(m ?? 0) || !Number.isInteger(v))) return { v, no: SAYS.hour!(0) };
-  return { v, no: notTaken(node, defs, v) ?? start(path, v) };
+  return { v, no: notTaken(node, defs, v) ?? start(doc, path, v) };
 }

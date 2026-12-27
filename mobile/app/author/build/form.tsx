@@ -40,6 +40,7 @@ import {
 } from './formwrite.ts';
 import { lengthAt } from './lasting.tsx'; // a cycle: read at render time only
 import { fieldRow } from './fieldrow.tsx'; // a cycle, the same
+import { rootDoc } from './generic.tsx'; // the same
 import { choice, FLAT, offered, READS } from './abilitycaptions.ts';
 import { asRead, asRule, byUse, singular } from './order.ts';
 import { begun, full, short, waits } from './held.ts';
@@ -306,7 +307,9 @@ function typed(at: At, path: Step[], node: Obj | undefined, s: Shape, value: unk
   const shown = text?.words ?? String((plain(value) ? value.prose : value) ?? '');
   const one = oneLined(at.kind, String(path.at(-1)), shown);
   const said = (t = drafts.get(key)?.trim()) =>
-    t && t !== shown && !words ? (number ? numbered : worded)(node, at.defs, path, t) : undefined;
+    t && t !== shown && !words
+      ? (number ? numbered : worded)(node, at.defs, rootDoc(at.file), path, t)
+      : undefined;
   const write = () => {
     const t = drafts.get(key);
     const n = said();

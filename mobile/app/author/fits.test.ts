@@ -2,6 +2,7 @@
 // refuses the rest, so each row names a thing of the right kind the field must not offer.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { settable } from './build/factrow.ts';
 import { fitted, fitting, inside, pooled } from './build/fits.ts';
 import { give, patrols } from './build/given.ts';
 import { known } from './build/known.ts';
@@ -206,7 +207,8 @@ test('a definition in an area’s file is read as its own', () => {
   assert.deepEqual(inside(own, ['fuel'], oil), { path: ['fuel'], doc: oil, file: 'items/lamp.json' }); // prettier-ignore
 });
 
-// Breaks: a step offered a fact only the engine sets, which stops the world (position.ex RESERVED_FACT).
+// Breaks: a step offered a fact only the engine sets, which stops the world (position.ex RESERVED_FACT); or none of the
+// author's: one whose meaning ends as the engine's do, or any while `/story` is still to come.
 test('a step sets no fact of the engine’s, and a condition may still ask it', () => {
   const bool = { type: 'bool', default: false };
   give({
@@ -215,7 +217,7 @@ test('a step sets no fact of the engine’s, and a condition may still ask it', 
         position: { value_type: { type: 'enum' } },
         met: {},
         woke_done: { meaning: 'Whether this reaction has already fired once (once).' },
-        hand_done: { meaning: 'The hand is done.' },
+        hand_done: { meaning: 'Rung the bell (once).' },
         taken: {},
         slept: {},
         seen: {},
@@ -237,5 +239,6 @@ test('a step sets no fact of the engine’s, and a condition may still ask it', 
   const offered = (op: string) => fitting(['steps', 0, 'fact'], 'fact', keys, facts, { steps: [{ op }] }); // prettier-ignore
   assert.deepEqual(offered('fact.assign'), ['met', 'hand_done', 'new']);
   assert.deepEqual(offered('fact_compare'), keys);
+  assert.deepEqual(settable('fact.assign', ['met', 'woke_done', 'taken']), ['met']);
   give(undefined as never);
 });

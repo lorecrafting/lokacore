@@ -158,6 +158,13 @@ function misfits(source: string, artifact: string, key: string, spec: Obj): Refe
 }
 const turned = (a: Obj, b: Obj) =>
   ['per_subject', 'npc_pair'].some((f) => (a?.[f] === true) !== (b?.[f] === true));
+/** Whether the source still spells `key` anywhere but its own row: what the last good compile read may be gone since. */
+const spelt = (source: string, section: string, key: string, now: Obj) =>
+  files(source)
+    .filter((rel) => rel !== `${section}.json`)
+    .map((rel) => readFileSync(join(source, rel), 'utf8'))
+    .concat(JSON.stringify({ ...now, [section]: { ...now[section], [key]: undefined } }))
+    .some((text) => new RegExp(`\\b${key}\\b`).test(text));
 /** Refuses a write to a file of rows (facts, pools, attributes) that takes out a row something still names, or
  * keeps a fact as something that reads or sets it cannot: the compile would refuse it, and the world stop. */
 export function spared(source: string, artifact: string, section: string, was: Obj, now: Obj) {
@@ -168,7 +175,7 @@ export function spared(source: string, artifact: string, section: string, was: O
       : section === 'facts' && turned(row, kept)
         ? misfits(source, artifact, key, kept)
         : [];
-    if (left.length) refuse(400, `${key} ${still([], left)}`);
+    if (left.length && spelt(source, section, key, now)) refuse(400, `${key} ${still([], left)}`);
   }
 }
 

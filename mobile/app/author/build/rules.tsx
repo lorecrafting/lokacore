@@ -88,13 +88,16 @@ export function tagName(at: At, path: Step[], b: Obj) {
     WORDS.target[target || '']
   );
 }
+/** What a file of any branch may say of itself (source_schema.ex `kind`): no branch's own fields list it. */
+const ANY = ['abstract', 'params', 'extends', 'with'];
 /** A branch switch's write; a required field it could not seed (no npc yet) is drawn open, not behind Add…. */
 function switched(at: At, path: Step[], branch: Obj, v: unknown) {
   const { required: req = [], properties: has = {} } = (resolve(branch, at.defs, [])?.[0] ?? {}) as { required?: string[]; properties?: Obj }; // prettier-ignore
   for (const f of req) if (!Object.hasOwn(Object(v), f)) reveal(id(at, [...path, f]), true);
   if (path.length) return void set(at, path, v);
   // a whole definition is written field by field: one the branch does not have goes
-  const [old, all] = [Object.keys(v as Obj).filter((f) => !Object.hasOwn(has, f)), ops(path, v)];
+  const old = Object.keys(v as Obj).filter((f) => !Object.hasOwn(has, f) && !ANY.includes(f));
+  const all = ops(path, v);
   void send(at, [...all.filter((o) => !old.includes(o.path[0] as string)), ...old.map((f) => ({ path: [f], delete: true as const }))]); // prettier-ignore
 }
 

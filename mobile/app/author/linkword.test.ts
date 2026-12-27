@@ -65,7 +65,7 @@ for (const { at, field, more, text, word, nth, now, told } of [
     );
   });
 // Breaks: a line quoting a text's key, which no page shows, before its words or in them. Red controls: the value told all the
-// same; `named` spacing the key alone.
+// same; `named` spacing the key alone. Nor a step's name or a field's place read as such a key.
 test('a line of Checks never quotes the key of a text', () => {
   const line = (words: string, value: string) =>
     refused({ diagnostics: [{ rel: 'npcs/npc_1.json', path: 'npcs/npc_1.room_line', words, value }] } as never)[0]!.said; // prettier-ignore
@@ -75,4 +75,7 @@ test('a line of Checks never quotes the key of a text', () => {
     'line in the room: Words here are still “~”.',
   );
   assert.match(line(`Nothing is called \`${key}\`.`, key), /^line in the room: Nothing is called “[^.]+ › room line”\.$/); // prettier-ignore
+  for (const own of ['status.apply', 'on.room'])
+    // a step, a field
+    assert.equal(line(`\`${own}\` is not valid.`, own), `line in the room: “${own}” is not valid.`);
 });

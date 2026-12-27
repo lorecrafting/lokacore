@@ -1,4 +1,4 @@
-// size: allow 597, eight kinds' pages are read and pressed over one mocked /story
+// size: allow 600, eight kinds' pages are read and pressed over one mocked /story
 // A spawn's, a transport's, a building's, a liquid's, a bleed's, a service's, a door's, a topic's, an area's and a pattern's own
 // page (loka-mgcff.9, .23; author/build/worldpage.tsx, servicepage.tsx, area.tsx, patterns.tsx): each says only what the game does, and every field is still in reach.
 import assert from 'node:assert/strict';
@@ -334,11 +334,13 @@ test('a door opened at its missing name asks for it once', async () => {
   assert.equal(folds.has(`${file} rest`), false);
 });
 
-// Breaks: a line under a key of no kind (`reason.lux`) told by that key, or by one of two things that share it.
+// Breaks: a line under a key of no kind (`reason.lux`) told by that key, or by one of two things that share it; or one of a
+// kind (`npc.my_transport`) told as another kind's.
 test('a text key of no kind is the one thing with that key', async () => {
   const ride = ref('item', 'my_transport');
   await page('topics', WHOLE.topics);
   assert.equal(whose('reason.my_transport.away').words, 'the cart home › away');
+  assert.equal(whose('npc.my_transport.away').thing, undefined);
   Object.assign(HOMES, { [ride]: 'items/my_transport.json' });
   await page('topics', WHOLE.topics);
   delete HOMES[ride];
