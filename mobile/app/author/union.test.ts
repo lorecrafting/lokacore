@@ -59,6 +59,8 @@ async function switched(world: typeof graph, location: object, j: number, area?:
     const fold = shown().find((x) => String(x.key) === `fold ${file}:${JSON.stringify(at)}`);
     (fold.props.onPress(), await settle()); // a bundle's sections draw folded
   }
+  const row = shown().find((x) => String(x.key) === `fold ${file}:["location"]`);
+  if (row) (row.props.onPress(), await settle());
   const b = shown().find((x) => x.props?.onPress && String(x.key) === `branch ${j}`);
   posts.splice(0);
   (b.props.onPress(), await settle());

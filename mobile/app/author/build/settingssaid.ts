@@ -10,7 +10,7 @@ type Obj = Record<string, any>;
 type Say = (d: Obj, v: Value, named: Named) => Piece[][];
 const two = (n: number) => String(n).padStart(2, '0');
 /** `words`, the last joined with `and`, or `or`. */
-const list = (words: string[], and = 'and') =>
+export const list = (words: string[], and = 'and') =>
   words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} ${and} ${words.at(-1)}`;
 const phases = (rows: { phase?: string }[]) => [...new Set(rows.map((r) => r.phase ?? '…'))];
 /** The clock at game time `at`, its day too when that is past the first. */

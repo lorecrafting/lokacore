@@ -1,6 +1,7 @@
 // Where the focus goes in a tray (author/build/focus.ts).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import '../book/__tests__/combat-book.test.ts'; // the React Native stand-ins
 
 // Breaks (review of #976): the cursor put in a tray that no press on its line opened, as one a reload draws open again.
 test('a tray takes the cursor only from its own line', async () => {
@@ -18,4 +19,52 @@ test('a tray takes the cursor only from its own line', async () => {
   };
   assert.deepEqual([from(elsewhere), from(pencil)], [0, 1]);
   Object.assign(globalThis, { document: was });
+});
+
+// Breaks (review of #983): Enter or Escape in the card of a row leaving the focus on the page, as it has no pencil;
+// Escape shutting nothing there, or the whole card while a picker stands open in it.
+test('a key in the card of a row gives the focus back to the value that opened it', async () => {
+  const { CARD_ROW } = await import('./build/focus.ts');
+  const { leaves } = await import('./build/page.ts');
+  const { opened } = await import('./build/formwrite.ts');
+  const was = [globalThis.document, globalThis.HTMLElement];
+  let did: string[] = [];
+  const doc = { activeElement: undefined as unknown };
+  class Box {
+    dataset = { box: 'x' } as Record<string, string>;
+    tagName = 'INPUT';
+    closest = () => row;
+    getAttribute = () => null;
+    blur = () => void (did.push('written'), (doc.activeElement = undefined));
+  }
+  const value = {
+    isConnected: true,
+    focus: () => void did.push('focus'),
+    click: () => void did.push('shut'),
+  };
+  let open = [value];
+  const row = {
+    dataset: { testid: CARD_ROW },
+    querySelector: (s: string) => (s.includes('aria-expanded') ? (open[0] ?? null) : null),
+    querySelectorAll: () => open,
+  };
+  Object.assign(globalThis, { document: doc, HTMLElement: Box });
+  const press = async (key: string) => {
+    did = [];
+    const at = new Box();
+    doc.activeElement = at;
+    leaves({ key, target: at, stopPropagation: () => void did.push('kept') } as never);
+    if (key === 'Enter') doc.activeElement = undefined; // react-native-web's own blur
+    await new Promise((r) => setTimeout(r, 10));
+    return did;
+  };
+  assert.deepEqual(await press('Enter'), ['focus']);
+  assert.deepEqual(await press('Escape'), ['kept', 'written', 'shut', 'focus']);
+  opened.add('say x');
+  open = [value, { ...value }];
+  assert.deepEqual(await press('Escape'), ['kept', 'written', 'focus']);
+  assert.ok(!opened.has('say x'), 'the picker is shut');
+  open = [];
+  assert.deepEqual(await press('Escape'), [], 'nothing open: the key goes on');
+  Object.assign(globalThis, { document: was[0], HTMLElement: was[1] });
 });

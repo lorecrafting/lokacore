@@ -21,7 +21,7 @@ import { lost, refusal, row, run } from './roomedit.tsx';
 import { talk } from './person.tsx'; // a cycle: read at render time only
 import { act, sheets } from './sheet.tsx';
 import { linePage, play } from './talkpage.tsx'; // a cycle: read at render time only
-import { compiledOf, doc, named } from './thing.tsx'; // a cycle: read at render time only
+import { compiledOf, doc, heldIn, named } from './thing.tsx'; // a cycle: read at render time only
 import { unplaced } from './unplaced.tsx';
 
 const WORDS = {
@@ -33,7 +33,6 @@ const WORDS = {
   word: (w: string) => `opens on the word “${w}”`,
   shut: 'nothing opens it',
   quest: (name: string) => `Quest: ${name}`,
-  fields: 'Fields',
   close: 'Close',
   title: (name: string) => `Talking to ${name}`,
   add: 'Add conversation',
@@ -180,7 +179,7 @@ function drawn(l: Line, open: boolean, alone: boolean) {
         {open && !page
           ? questsIn(ref).map((q) => act(WORDS.quest(q.words), q.open, undefined, q.key))
           : null}
-        {open && file && !page ? act(WORDS.fields, () => known.open(`def:${file}`)) : null}
+        {open && file && !page ? heldIn(file) : null}
       </View>
       {open && unplaced(file)}
       {open && (page ?? whole(ref, !from))}

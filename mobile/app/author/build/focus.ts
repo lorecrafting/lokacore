@@ -18,11 +18,23 @@ export const refocus = (place = '') => {
   // once the page is uncovered, as what is inert takes none, and what goes with the sheet is gone
   setTimeout(() => (was && was.isConnected !== false ? was : tab)?.focus?.());
 };
-/** A box in a line's tray is left by a key: once nothing has the focus, the pencil of its line takes it. */
+export const CARD_ROW = 'loka-card-row'; // a row whose pressed value opens its card (settingsrows.tsx)
+/** The line, or the row, `n` stands in: the nearest. */
+export const lineOf = (n: Element | null | undefined) =>
+  n?.closest?.<HTMLElement>(`[data-testid="loka-line"], [data-testid="${CARD_ROW}"]`);
+/** The value of row `line` that opened the card under it; none of a line, whose pencil opens it. */
+export const openedBy = (line: HTMLElement) =>
+  line.dataset?.testid === CARD_ROW
+    ? line.querySelector<HTMLElement>('[aria-expanded="true"]')
+    : undefined;
+/** A box in a line's tray, or a row's card, is left by a key: once nothing has the focus, the pencil of its line takes it,
+ * or the value that opened the card. */
 export function toPencil(box: Element) {
-  const line = box.closest('[data-testid="loka-line"]');
+  const line = lineOf(box);
   const free = () => [bare(), null, undefined].includes(active());
-  const pen = () => line?.querySelector<HTMLElement>('[data-testid="loka-pen"]');
+  const value = line && openedBy(line); // now: Escape is about to shut it
+  const pen = () =>
+    value?.isConnected ? value : line?.querySelector<HTMLElement>('[data-testid="loka-pen"]');
   setTimeout(() => setTimeout(() => free() && pen()?.focus())); // after react-native-web's own: it leaves a box one turn after Enter
 }
 /** What the pane shows is about to go (the window narrowed, `place` opened from a sheet): focus in it goes to `place`'s tab. */
@@ -33,12 +45,12 @@ export function toTab(place: string) {
     had?.isConnected === false && [had, bare(), null, undefined].includes(active());
   setTimeout(() => lost() && tabs[place]?.focus?.());
 }
-/** A tray's first box takes the cursor when a press on the line opened it, so what is typed next goes there; not on a reload,
+/** A tray's or a card's first box takes the cursor when a press on its line or row opened it, so what is typed next goes there; not on a reload,
  * nor on a phone, whose keyboard would cover it. */
 export const enterTray = (n: unknown) => {
   const tray = n as HTMLElement | null;
   const on = globalThis.document?.activeElement;
-  if (!on || !tray?.closest?.('[data-testid="loka-line"]')?.contains(on)) return;
+  if (!on || !tray || !lineOf(tray)?.contains(on)) return;
   if (!globalThis.matchMedia?.('(pointer: coarse)').matches)
     tray.querySelector<HTMLElement>('input, textarea')?.focus();
 };

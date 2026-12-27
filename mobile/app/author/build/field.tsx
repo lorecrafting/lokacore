@@ -25,7 +25,7 @@ import {
   GROWS,
 } from './fieldstyle.ts';
 import { edits, flat, keyOf, owned, keysOf, LABEL, nameKey, partOf } from './linekey.ts';
-import { dropLine, keepLine, keptLine, left } from './linedraft.ts';
+import { dropLine, keepLine, keptLine, left, leftFields } from './linedraft.ts';
 import { afterPress, settled } from './press.ts';
 import { lineOf, PAGE, pressed, rows, withLine } from './pagelines.tsx';
 import { DOWN } from './known.ts';
@@ -255,7 +255,7 @@ let listed = ''; // the lines the strip and Checks drew last as left
 const draw = (h: Hooks) => (h.redraw(), listed !== (listed = ids()) && strip.redraw());
 /** The lines left with what was typed in them unsaved (Checks' first rows), or just discarded. */
 export const unsaved = () => ((listed = ids()), left(field?.id));
-export const notSaved = () => unsaved().filter((l) => !l.dropped).length;
+export const notSaved = () => unsaved().filter((l) => !l.dropped).length + leftFields().length;
 /** Drops each line's words the file already holds: saved, but a reload or a restart cut off the answer.
  * Asks for the words typed over first: another line may hold the typed ones. */
 export async function settle() {

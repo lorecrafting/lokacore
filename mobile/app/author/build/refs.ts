@@ -3,6 +3,7 @@
 import { COMMANDS } from '../../../../kernel/ts/play/allowed.ts';
 import { KINDS } from '../../../../kernel/ts/play/kinds.ts';
 import { unwritten } from '../prose_rules.ts';
+import { pool, stat } from './itemsaid.ts';
 
 type Node = { ref: string; kind: string };
 type Room = { ref: string; key: string; title: string; area?: string | null };
@@ -78,7 +79,11 @@ export function ordered(
       .filter((n) => n.kind === kind)
       .map((n) => [n.ref.slice(n.ref.lastIndexOf('/') + 1), n.ref]),
   );
-  const called = (k: string) => (refs.has(k) ? spaced(nameOf(refs.get(k)!, story, rooms), k) : k);
+  const short = { resource: pool, attribute: stat }[kind]; // `hp` and `str`, as the Book says them
+  const called = (k: string) => {
+    const name = refs.has(k) ? spaced(nameOf(refs.get(k)!, story, rooms), k) : k;
+    return short?.(name) ?? name;
+  };
   const alike = Map.groupBy(keys, (k) => called(k).toLowerCase()); // a typed name's case is not looked at
   const refAt = (k: string) => refs.get(k) ?? k;
   const all = Map.groupBy(refs.keys(), (k) => called(k).toLowerCase());

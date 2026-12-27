@@ -371,8 +371,8 @@ test("an item in areas/a picks no other area's person, and not itself as its hol
 });
 
 // Breaks: Remove placement deleting the wrong field (a person's `location`, an item's `room`) or
-// still offered once nothing places it; Fields opening a file other than the sheet's own.
-test("Remove placement drops a person's room and an item's location; Fields opens the sheet's file", async () => {
+// still offered once nothing places it; All settings opening a file other than the sheet's own.
+test("Remove placement drops a person's room and an item's location; All settings opens the sheet's file", async () => {
   const was = { ...doc };
   const s = await opened(
     (path, sent: any) => ((doc[sent.file as 'npcs/hen.json'] = {}), [200, { id: path }]),
@@ -386,7 +386,7 @@ test("Remove placement drops a person's room and an item's location; Fields open
     s.shown();
     await settle();
     await s.press('Remove placement');
-    await s.press('Fields');
+    await s.press('All settings');
     s.shown(); // read again under the delete's /story
     await settle();
     assert.ok(!unput(), `${key} placed nowhere offers no Remove placement`);
@@ -493,7 +493,7 @@ test('Delete room asks in the sheet about the files it also takes; refusals show
   await s.press('Delete hall');
   assert.equal(words(alert()), 'hall: not found');
   const whole = nodes(foot('hall', 'rooms/hall.json', 'room:hall'));
-  assert.ok(whole.some((n) => n.props?.file === 'rooms/hall.json' || words(n) === 'rooms/hall.json'), 'no file to open'); // prettier-ignore
+  assert.ok(whole.some((n) => n.props?.file === 'rooms/hall.json' || words(n) === 'For a programmer: rooms/hall.json'), 'no file to open'); // prettier-ignore
   const bare = nodes(foot('hall', undefined, 'room:hall')).find(
     (n) => n.props?.accessibilityRole === 'button' && words(n) === 'Delete hall',
   );

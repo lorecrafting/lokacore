@@ -405,7 +405,7 @@ test('an extending definition says its pattern’s, and keeps the part it writes
   );
   const some = await opened('reactions', { extends: 'p', when: { at_least: 5 }, steps: [] });
   assert.equal(some.button(WORDS.condition), undefined);
-  const box = some.shown().find((x) => x.props?.accessibilityLabel === 'at_least');
+  const box = some.shown().find((x) => x.props?.accessibilityLabel === 'At least');
   assert.equal(box?.props.defaultValue, '5', 'its own part is there to change');
 });
 

@@ -46,7 +46,7 @@ export function Foot({ file }: { file: string }) {
         onPress={() => (say(''), void openSource({ file }).then(say))}
         style={CONTROL}
       >
-        <Text style={{ ...buildType.note, color: ink('dim') }}>{file}</Text>
+        <Text style={{ ...buildType.note, color: ink('dim') }}>For a programmer: {file}</Text>
       </Pressable>
       <Text aria-live="polite" style={{ ...buildType.note, color: ink('warning') }}>
         {note}

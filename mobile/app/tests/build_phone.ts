@@ -1,7 +1,6 @@
-// size: allow 449, its cases share one served world
+// size: allow 450, its cases share one served world
 // npm run test:build, second file (tests/build.ts is at its size limit): the layout cases, the phone's
-// the pre-walk found (loka-hcnlh.103) and the wide one's (audit F13, F14), in stable Chrome on the
-// same showcase copy. The last case writes a name and takes it back.
+// (loka-hcnlh.103) and the wide one's (audit F13, F14), on the same copy. The last writes a name and takes it back.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
@@ -12,6 +11,11 @@ import { book, chipped, file, LONG, look, search, sheet, undo, until } from './b
 const rest = async (p: Page) => {
   await sheet(p).getByRole('button', { name: 'Everything else' }).click();
   await sheet(p).getByRole('button', { name: 'Referred to by' }).waitFor();
+};
+const openFieldNamed = async (p: Page, name: string) => {
+  await sheet(p).getByRole('button', { name: 'All settings' }).click();
+  await sheet(p).getByRole('button', { name, exact: true }).click();
+  await sheet(p).locator('input, textarea').first().waitFor();
 };
 
 // Breaks (loka-pi0di): the window scrolled by the focus a sheet's title takes as it rises from under it, the strip gone.
@@ -103,7 +107,7 @@ test('a reload brings the sheet back where it was scrolled', LONG, async () => {
   await p.setViewportSize({ width: 390, height: 480 }); // more than 150 px of it under the foot
   await search(p, 'crossroads_inn');
   await rest(p);
-  await sheet(p).getByRole('button', { name: 'Fields' }).click();
+  await sheet(p).getByRole('button', { name: 'All settings' }).click();
   await sheet(p).getByRole('button', { name: 'Back to Crossroads Inn' }).waitFor(); // not the page it opened from
   await p.waitForFunction(top);
   await p.evaluate(`(${top})().scrollTop = 150`);
@@ -122,7 +126,7 @@ test('a reload brings the sheet back where it was scrolled', LONG, async () => {
   });
   const tall = await p.evaluate(`(${top})().scrollHeight`);
   await p.reload();
-  await sheet(p).getByRole('textbox').first().waitFor();
+  await sheet(p).getByText('For a programmer').waitFor();
   await p.waitForFunction(`(${top})()?.scrollHeight >= ${tall} - 10`); // whole again: it stood right on the way there
   await p.waitForTimeout(300); // the late word of it. mutate-skip: timing
   await p
@@ -190,9 +194,8 @@ test(
       by.x - (drop.x + drop.width) >= 24,
       `Delete ends ${by.x - drop.x - drop.width} px short`,
     );
-    await sheet(p).getByRole('button', { name: 'Fields' }).click();
+    await openFieldNamed(p, 'Name: Drill Yard');
     const fields = sheet(p).locator('input, textarea');
-    await fields.first().waitFor();
     const ends = (all: Element[]) => all.map((e) => e.getBoundingClientRect().right);
     const rules = await fields.evaluateAll(ends);
     assert.ok(rules.length > 0 && Math.max(...rules) <= left - 24, `fields end at ${rules}`);
@@ -201,14 +204,13 @@ test(
   },
 );
 
-// Breaks (audit F13.3): a control of a room's own page or its Fields under 44 px on a phone (the fields were 20).
-test("at 390 every control of a room's page and its Fields is a touch target", LONG, async () => {
+// Breaks (audit F13.3): a control of a room's own page or its All settings under 44 px on a phone (the fields were 20).
+test("at 390 every control of a room's page and All settings is a touch target", LONG, async () => {
   const p = await book(390);
   await search(p, 'crossroads_inn');
   await rest(p);
   assert.deepEqual(await small(p), []);
-  await sheet(p).getByRole('button', { name: 'Fields' }).click();
-  await sheet(p).locator('input').first().waitFor();
+  await openFieldNamed(p, 'Name: Crossroads Inn');
   assert.deepEqual(await small(p), []);
   await p.close();
 });
@@ -220,8 +222,7 @@ test("a long sheet's last control can be scrolled to and pressed", LONG, async (
   await p.setViewportSize({ width: 390, height: 844 });
   await search(p, 'crossroads_inn');
   await rest(p);
-  await sheet(p).getByRole('button', { name: 'Fields' }).click();
-  await sheet(p).locator('input').first().waitFor();
+  await openFieldNamed(p, 'Name: Crossroads Inn');
   const last = sheet(p).locator('[role=button], input').last();
   await last.scrollIntoViewIfNeeded();
   const hit = await last.evaluate((e) => {

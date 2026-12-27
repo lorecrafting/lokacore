@@ -88,11 +88,11 @@ export function headed(at: At, path: Step[], s: Shape, value: unknown) {
       ? RULE
       : {};
   const mine = ownCaption(at.kind, path.slice(at.entry ?? 0), value);
-  const said = mine ?? own[String(path.at(-1))];
+  const said = mine ?? own[String(path.at(-1))] ?? caption(path, value, at.keyed);
   return {
     told,
-    name: unmarked(said ?? caption(path, value)),
-    lasts: !!at.lasts || isLength(said ?? ''),
+    name: unmarked(said),
+    lasts: !!at.lasts || isLength(said),
     plain: !!mine,
   }; // `plain`: its caption says it all
 }

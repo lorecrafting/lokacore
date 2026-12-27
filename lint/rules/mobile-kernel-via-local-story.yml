@@ -4,8 +4,8 @@ severity: error
 message: Only mobile/authority/local-story imports the kernel (spec document 10 §2).
 files: [mobile/**]
 # session.ts has its own rule: it may import the generated contracts, as types only.
-ignores: [mobile/authority/local-story/**, mobile/packages/game-view/session.ts, mobile/app/author/build/**, mobile/app/author/voice.test.ts, mobile/app/author/held.test.ts, mobile/app/author/held_random.test.ts, mobile/app/author/world.test.ts, mobile/app/tests/blankworld.ts]
-# mobile/app/author/build/** has its own rule, mobile-builder-kernel-play. voice.test.ts reads a whole world's pages,
+ignores: [mobile/authority/local-story/**, mobile/packages/game-view/session.ts, mobile/app/author/build/**, mobile/app/author/voice.test.ts, mobile/app/author/captions.test.ts, mobile/app/author/held.test.ts, mobile/app/author/held_random.test.ts, mobile/app/author/world.test.ts, mobile/app/tests/blankworld.ts]
+# mobile/app/author/build/** has its own rule, mobile-builder-kernel-play. voice.test.ts reads a whole world's pages, captions.test.ts walks the schema as the form does,
 # held.test.ts and held_random.test.ts write as the author server does, world.test.ts asks what an Add waits for, and tests/blankworld.ts runs its write path and compile; none ships.
 rule:
   kind: string_fragment

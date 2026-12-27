@@ -21,7 +21,8 @@ import { opened } from './formwrite.ts';
 import { over, personKind, spawns, under } from './person.tsx'; // a cycle: read at render time only
 import { offeredBy } from './questways.ts';
 import { oneName } from './refs.ts';
-import { act, sheets, rare } from './sheet.tsx';
+import { lineRow } from './settingsrows.tsx';
+import { sheets, rare } from './sheet.tsx';
 import { overlaid } from './held.ts';
 import { holderForm } from './holder.tsx';
 import { talkingTo } from './conversation.tsx';
@@ -32,9 +33,9 @@ const WORDS = {
   edit: (key: string) => `Edit ${key}`,
   spawned: 'by its spawns',
   nowhere: 'none',
-  inherited: 'Written in another file: see Fields.',
+  inherited: 'Written in another file: see All settings.',
   unput: 'Remove placement',
-  fields: 'Fields',
+  fields: 'All settings',
 };
 type Dir = 'npcs' | 'items';
 type Doc = Record<string, unknown>;
@@ -162,10 +163,13 @@ function saying(kind: Kind, key: string, d?: Doc): Doc {
   const parents = d?.extends !== undefined && where(d, dirOf(kind)).key === undefined;
   return (parents ? undefined : d) ?? compiledOf(kind, key)?.def ?? {};
 }
+/** The way to a file that holds several things, small: no page shows it but by its fields. */
+export const heldIn = (file: string) =>
+  rare(`For a programmer: ${file}`, () => known.open(`def:${file}`));
 /** The way to the area bundle that holds it (areas/<a>.json), as it has no file of its own; else undefined. */
 export function inBundle(kind: Kind, key: string) {
   const file = known.story?.bundled?.[refOf(dirOf(kind), key) ?? ''];
-  return file && act(WORDS.fields, () => known.open(`def:${file}`));
+  return file && heldIn(file);
 }
 export const areaOf = (file: string) => /^areas\/([^/]+)\//.exec(file)?.[1] ?? null;
 export const talks = () => given?.canon().dialogues as Dialogues | undefined;
@@ -241,13 +245,10 @@ export function pageOf(kind: Kind, key: string, on: On = 'room') {
   const lines = (parts: Part[]) => [
     ...parts.map((p) => (
       <View key={p.id} ref={arrive(`${id}:${p.id}`)}>
-        <View style={row}>{act(p.line, turn(p.id), p.id === open)}</View>
-        {p.id === open && inside(p, kind, key, file, d)}
+        {lineRow(p.line, p.id, turn(p.id), p.id === open, () => inside(p, kind, key, file, d))}
       </View>
     )),
-    <View key="acts" style={row}>
-      {act(WORDS.fields, () => known.open(`def:${file}`))}
-    </View>,
+    lineRow(WORDS.fields, 'acts', () => known.open(`def:${file}`)),
     foot(key, file, id, referrers(file)),
   ];
   return [refusal(), unplaced(file), whole(kind, key, file, d, parts, lines, on)];

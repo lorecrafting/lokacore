@@ -108,9 +108,10 @@ async function page(more: object = {}, compiled: object = more) {
   const draw = () => sheets.item!.body('pie');
   for (let i = 0; i < 4; i++) (draw(), await settle());
   const buttons = () => nodes(draw()).filter((n) => /button|link/.test(n.props?.accessibilityRole));
-  const called = (n: any) => {
-    const [name, all] = [n.props.accessibilityLabel, words(n)];
-    return name && all.includes(name) ? name : all; // a value's box holds the stop after it
+  // what a part's row reads as: its whole line, though its value alone is pressed; a value's box holds the stop after it
+  const called = (n: any): string => {
+    const [line, value] = [n.props.accessibilityLabel, words(n)];
+    return line && (line.endsWith(`: ${value}`) || value.includes(line)) ? line : value;
   };
   return {
     labels: () => buttons().map(called),
@@ -159,14 +160,14 @@ test('every field an item can have has a place on the page and a name', () => {
 // Breaks: a line not saying the one thing worth knowing at a glance, or saying it wrongly: a new weapon, that has no chance to hit.
 test('each line says what the item is, and how much', () => {
   const lines = (d: object) => partsOf('item', d as never).map((p) => p.line);
-  assert.deepEqual(lines({}), ['Other text', 'Weight and tags']);
+  assert.deepEqual(lines({}), ['Other text: none', 'Weight and tags: none']);
   assert.deepEqual(
     lines({
       ...{ slot: 'wield', weapon: { attack: { damage_min: 1, damage_max: 3, chance: 50 } } },
       ...{ fuel: { kind: 'supply' }, container: true, capacity: 1 },
       ...{ mass_grams: 0, tags: ['hot'], name_variants: [{}, {}] },
     }),
-    ['Equipment: held to fight', 'Weapon: 1 to 3 damage', 'Light: refills one', 'Container: 1 item at most', 'Other text: 2 variants', 'Weight and tags: nothing, 1 tag'], // prettier-ignore
+    ['Equipment: held to fight', 'Weapon: 1 to 3 damage', 'Light: refills one', 'Container: 1 item at most', 'Other text: 2', 'Weight and tags: nothing, 1 tag'], // prettier-ignore
   );
   const fresh = lines({ weapon: { attack: { chance: 0, damage_min: 1, damage_max: 1 } } });
   assert.ok(fresh.includes('Weapon: 1 damage, hit chance 0%'), fresh.join());
@@ -324,10 +325,10 @@ test('one the author must choose opens to be chosen, and what goes with it waits
 // Breaks: a list's Add said as the schema's word (`Add apply`).
 test('what a food applies is added as a status, what equipment changes as a bonus', async () => {
   let p = await page({ edible: { applies: [] } });
-  await p.press('Food');
+  await p.press('Food: statuses it gives');
   assert.ok(p.labels().includes('Add status'), p.labels().join('|'));
   p = await page({ edible: undefined, name_variants: [] });
-  await p.press('Other text');
+  await p.press('Other text: 2');
   assert.ok(p.labels().includes('Add other name'), p.labels().join('|'));
   p = await page({
     name_variants: undefined,
@@ -347,7 +348,7 @@ test('an open part offers the rest of its fields', async () => {
   p = await page({ slot: 'off_hand', affects: [{ attribute: 'str', modifier: 1 }] });
   assert.deepEqual(offered(), ['＋ Add words for wearing it', '＋ Add identified if', '＋ Add intended level', '＋ Add block chance (%)']); // prettier-ignore
   p = await page({ slot: undefined, affects: undefined, container: true });
-  await p.press('Container');
+  await p.press('Container: holds items');
   assert.deepEqual(offered(), ['＋ Add most items', '＋ Add lid']);
   p = await page({ container: undefined, capacity: 1 });
   assert.ok(!offered().includes('＋ Add lid'), offered().join('|'));
@@ -421,7 +422,7 @@ test('what waits says so only where it can come', async () => {
 // refuses lost once another is opened; an added field that cannot be taken back.
 test('a part stands while it is written or still to be filled, whatever compiles', async () => {
   let p = await page();
-  await p.press('Weight and tags');
+  await p.press('Weight and tags: none');
   assert.ok(!p.said().includes('Written in another file'), p.said());
   kept.set('loka-build-part', 'item:pie:Food'); // its Remove was just pressed
   assert.ok(!p.labels().includes('Food'), p.labels().join('|'));
@@ -430,7 +431,7 @@ test('a part stands while it is written or still to be filled, whatever compiles
   p = await page({ slot: 'head', weapon: undefined, affects: [{}] });
   await p.press('Equipment: head');
   assert.ok(p.said().includes('… …') && !p.said().includes('NaN'), p.said());
-  const removes = () => p.labels().filter((l) => l === 'Remove').length;
+  const removes = () => p.labels().filter((l) => l.startsWith('Remove ')).length;
   const before = removes();
   await p.press('＋ Add identified if');
   assert.equal(removes(), before + 1, 'its own');
@@ -447,7 +448,7 @@ test("an item that extends another shows its parent's parts too", async () => {
 // Breaks (review of slice 11): what cannot be given away read as what can.
 test('Cannot be given away is on once it is added', async () => {
   const p = await page({ give_allowed: false });
-  await p.press('Taking and giving');
+  await p.press('Taking and giving: cannot be given away');
   assert.ok(p.said().includes('Cannot be given away') && !p.said().includes('Can be given'));
 });
 

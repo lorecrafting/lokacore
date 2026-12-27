@@ -103,6 +103,13 @@ const payee = (path: Step[], doc?: Obj) =>
     : path.join() === 'currency'
       ? refKey(doc?.recipient ?? doc?.provider)
       : undefined;
+const paidTo = (path: Step[]) => ['recipient', 'provider'].includes(path.join());
+/** Who `doc` may pay at `path`: those who have the pool it is paid in (transports.ex `funded?`, services.ex `declared_stock?`), which no rat has. */
+const funded = (path: Step[], keys: string[], doc?: Obj) => {
+  const pool = refKey(doc?.currency);
+  if (!pool || !paidTo(path)) return keys;
+  return keys.filter((k) => !world().npcs?.[k] || pays(k).includes(pool)); // one not in the last build: the compiler says
+};
 /** The people who can be fought. */
 export const foes = () => Object.entries(world().npcs ?? {}).flatMap(([k, p]) => (p.attack ? [k] : [])); // prettier-ignore
 /** Who a kill's row may name, and where: a person who can be fought, in the room they are written in. */
@@ -155,9 +162,10 @@ export function fitting(
   // a list names a thing once, but a way goes through a room as often as it likes
   const list: unknown = path.slice(0, -1).reduce<any>((v, s) => v?.[s], doc);
   const others = Array.isArray(list) && kind !== 'room' ? list.filter((_, i) => i !== path.at(-1)) : []; // prettier-ignore
-  const keys = all.filter((k) => !others.some((o) => refKey(o) === k));
+  let keys = all.filter((k) => !others.some((o) => refKey(o) === k));
   if (killing(path, kind))
     return killed(kind, keys, path.slice(0, -1).reduce<Obj>(step, doc as Obj));
+  if (kind === 'npc') keys = funded(path, keys, doc as Obj);
   const paid = payee(path, doc as Obj);
   if (paid) return keys.filter((k) => (kind === 'npc' ? k === paid : pays(paid).includes(k)));
   if (kind === 'item' && refills(path)) {
@@ -197,6 +205,9 @@ export function fitted(
     const { unit, capacity } = (doc as { fuel: Obj }).fuel;
     return { fuel: { kind: 'supply', unit, capacity, initial: capacity } }; // one filling of it
   }
+  // whoever is paid has the pool, though none of it yet
+  const pool = kind === 'npc' && paidTo(path) && refKey((doc as Obj)?.currency);
+  if (pool) return { resource_starts: { [pool]: 0 } };
   const body = path.filter((s) => typeof s === 'string').at(-1);
   // a body holds what the dead carried, and weighs nothing (content/starters/world.ex)
   return body === 'npc_corpse' || body === 'player_corpse' || body === 'corpse'

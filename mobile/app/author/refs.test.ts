@@ -53,6 +53,8 @@ test('people in the Book’s room first, then the rest, each by name; rooms by t
     rooms,
   );
   assert.deepEqual(pools.keys, ['hp', 'ma']); // by name only: ma, no node, not first
+  assert.deepEqual(pools.keys.map(pools.name), ['HP', 'MA']); // break: `hp`, `str` offered as their keys
+  assert.equal(ordered('attribute', ['str'], [], story, rooms).name('str'), 'strength');
 });
 
 // break: two of a kind in the same words drawn alike in a title or Checks (five cellar rats), an only one
