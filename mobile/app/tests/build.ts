@@ -131,7 +131,7 @@ test(
     const mass = () => file(rel).mass_grams;
     try {
       await search(p, 'oilskin');
-      for (const name of ['Edit what it is', 'Everything else', 'Fields'])
+      for (const name of ['Edit what it is', 'Everything else', 'Fields', '500'])
         await sheet(p).getByRole('button', { name }).click();
       const field = p.getByRole('textbox', { name: 'Weight (grams)' });
       const set = async (v: string) => (await field.fill(v), await field.press('Tab'));
