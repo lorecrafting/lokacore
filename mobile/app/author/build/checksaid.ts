@@ -63,7 +63,7 @@ export function byThing(files: Todo[], keys: string[]): Missing[] {
   };
   const text = (key: string, more: object) => {
     const of = keyOf(key);
-    add(of, { key, field: of.field || 'words', ...more }); // `combat.npc_hit` has no field
+    add(of, { key, field: of.field, ...more });
   };
   for (const { file, placeholders } of files) {
     const at = (path: string) => ({ file, at: path });
@@ -83,11 +83,11 @@ export function byThing(files: Todo[], keys: string[]): Missing[] {
   for (const key of keys) text(key, {});
   return [...all.values()];
 }
-/** Text key `key`: the thing it is of, and its field. */
+/** Text key `key`: the thing it is of, and its field, `words` where it names none (`combat.npc_hit`). */
 export function keyOf(key: string) {
   const { thing, field, words } = whose(key);
   const own = field ? words.slice(0, -` › ${field}`.length) : words;
-  return { ref: thing?.ref ?? own, name: thing?.name ?? own, field: low(field) };
+  return { ref: thing?.ref ?? own, name: thing?.name ?? own, field: low(field) || 'words' };
 }
 
 /** The field at `path` of `file`: the thing it is of, and what it is called there. */

@@ -8,7 +8,17 @@ import { shapeOf } from '../../../../kernel/ts/play/generic.ts';
 import { space } from '../../book/tokens.ts';
 import { foes } from './fits.ts';
 import { field } from './form.tsx'; // a cycle: read at render time only
-import { aim, id, opened, toggle, unaim, type At, type Obj, type Ops } from './formwrite.ts';
+import {
+  aim,
+  id,
+  opened,
+  toggle,
+  unaim,
+  type At,
+  type Obj,
+  type Ops,
+  type Step,
+} from './formwrite.ts';
 import { load } from './generic.tsx'; // a cycle: read at render time only
 import { timed, waitGoes } from './given.ts';
 import { heading } from './homes.tsx';
@@ -195,20 +205,30 @@ export function settings(
   ];
 }
 const small = (words: string) => words[0]!.toLowerCase() + words.slice(1);
+/** Where each field of `doc` is that has something written. */
+const written = (doc: Obj) =>
+  [...Object.keys(doc).map((k) => [k]), ...Object.keys(doc.world ?? {}).map((k) => ['world', k])] // prettier-ignore
+    .filter((p) => p.join() !== 'world');
 /** The fields the first part has that something is written in, in words, those of `hide` left to their sentences. */
 const more = (at: At, doc: Obj, hide: string[]) =>
-  [...Object.keys(doc).map((k) => [k]), ...Object.keys(doc.world ?? {}).map((k) => ['world', k])]
-    .filter((p) => p.join() !== 'world' && partOf(p) === NAMES[0] && !hide.includes(id(at, p)))
+  written(doc)
+    .filter((p) => partOf(p) === NAMES[0] && !hide.includes(id(at, p)))
     .map((p) => SETTINGS[p.join('.')])
     .filter((words) => words !== undefined)
     .map(small);
-/** What is typed in the card `name` and not saved, said while it is shut. */
-const left = (name: string) =>
-  isOpen(name) ? '' : leftSaid((file, path) => file === FILE && partOf(path.map(String)) === name);
+/** What is typed in the card `name` of `doc` and not saved, its words in text.json too, said while it is shut. */
+const leftIn = (doc: Obj) => (name: string) => {
+  const has = (key: unknown) =>
+    written(doc).some((p) => partOf(p) === name && JSON.stringify(p.reduce<any>((v, k) => v[k], doc)).includes(JSON.stringify(key))); // prettier-ignore
+  const its = (file: string, path: Step[]) =>
+    file === FILE ? partOf(path.map(String)) === name : file === 'text.json' && has(path[0]);
+  return isOpen(name) ? '' : leftSaid(its);
+};
 /** Everything else, a sentence a row: the game, what it plays by, the worlds, and last the files. */
 function rows(doc: Obj, also: string[], part: (name: string) => () => ReactNode, drop: ReactNode) {
   const cart = load(FILE);
   const [first] = NAMES as [string];
+  const left = leftIn(doc);
   const set = (words: string) => ({ ...card(words, first), key: words }); // each its own value, the one card
   const parts = NAMES.filter((n) => !APART.includes(n)).map((n) => [n, part(n)] as const);
   return [
