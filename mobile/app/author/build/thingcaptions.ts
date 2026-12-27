@@ -182,7 +182,6 @@ const OWN: Record<string, Record<string, string>> = {
     'to.you': 'Words that one reads',
     'to.others': 'Words the others read',
   },
-  // its rules are drawn as the file has them: a value it takes may stand anywhere in one
   behaviours: {
     params: 'Values it takes',
     reactions: 'Rules',

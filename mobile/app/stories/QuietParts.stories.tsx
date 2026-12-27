@@ -11,6 +11,7 @@ const LATE = (press: () => void) => [
   quiet.name('Reeve', () => {}),
 ];
 const ALDOUS = { key: 'who', text: 'Aldous', open: false, press() {}, leads() {} }; // a name at rest
+const LONG = { key: 'long', text: '3h', open: false, press() {} }; // a value that starts its line
 function Parts() {
   const [open, turn] = useState('');
   const flip = (k: string) => () => turn(open === k ? '' : k);
@@ -29,6 +30,7 @@ function Parts() {
         quiet.sentence(['A weapon. It hits ', chance, '% of the time. ', ALDOUS, ' has it.'], editing), // prettier-ignore
         open === 'chance' && quiet.picker(quiet.words('60')),
       ])}
+      {quiet.line('Edit how long', true, () => {}, quiet.sentence([LONG, ' long.'], true))}
       {quiet.fold('Behind this page: 2 rules', open === 'behind', flip('behind'), () =>
         quiet.words('When the player enters'),
       )}
@@ -68,10 +70,11 @@ export const All: StoryObj<typeof meta> = {
     const second = canvas.getByRole('button', { name: 'Page 2' });
     await userEvent.click(second);
     await expect(second).toHaveAttribute('aria-current', 'true');
-    // Breaks: a short value at the start of a line covered by the touch box of its pencil
-    const late = canvas.getByRole('button', { name: '2h' });
-    late.scrollIntoView({ block: 'center' });
-    const { left, top, height } = late.getBoundingClientRect();
-    await expect(document.elementFromPoint(left + 2, top + height / 2)).toBe(late);
+    // Breaks: a short value at the start of a line (one not set in, as a stop's is) covered by the touch box of its pencil
+    const long = canvas.getByRole('button', { name: '3h' });
+    long.scrollIntoView({ block: 'center' });
+    const { left, top, height } = long.getBoundingClientRect();
+    const hit = document.elementFromPoint(left + 2, top + height / 2); // the value's words, within its button
+    await expect(hit?.closest('[role=button]')).toBe(long);
   },
 };

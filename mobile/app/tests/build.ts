@@ -1,4 +1,4 @@
-// size: allow 395, its cases share one served world
+// size: allow 396, its cases share one served world
 // npm run test:build (loka-hcnlh.33): the in-game builder's browser cases.
 // It compiles a copy of toolbox_showcase with `bin/loka dev --watch`, serves the author preview on
 // free ports, and drives the Book with Build on in stable Chrome at 390 and 1280 px, as phone.ts does
@@ -101,6 +101,7 @@ async function refusal(p: Page) {
   assert.ok(!(await box().evaluate(ringed)), 'no outline before the row is followed');
   await refused.click();
   await sheet(p).getByRole('heading', { name: 'To fix' }).waitFor();
+  await sheet(p).getByText("The player cannot reach The Chandler's Storeroom.").waitFor();
   const row = sheet(p).getByText(/^an oilskin coat: weight \(grams\): this /);
   assert.doesNotMatch(await row.innerText(), /toolbox|schemas\/|\.json\b|mass_grams/);
   await row.getByRole('link', { name: 'an oilskin coat' }).click(); // its file's sheet, the field at fault outlined (form.tsx aiming)
@@ -119,7 +120,7 @@ async function undoneFirst(p: Page, first: () => boolean) {
 // nothing is held): Undo putting back anything but the last good value, or the refusal outliving
 // it; a refused write (409) or a failed one (a 500 not JSON) not shown, or clearing the last
 // write's Undo; the Undo chip lost by a reload; the real refusal's row citing a schema, `.json` or
-// qualified ref, or no `Playing the last good build` while it stands (loka-hcnlh.126).
+// qualified ref, or no `Playing the last good build` while it stands (loka-hcnlh.126); a room not reached left unsaid.
 test(
   'a refused value is undone to the last good one; a failed write keeps the Undo',
   LONG,

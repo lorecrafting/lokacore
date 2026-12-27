@@ -2,7 +2,7 @@
 // and written, with the modules it needs, when it lacks nothing its schema asks (lacks.ts). Until then the
 // file on the disk, and so the world, is as it was.
 import { change } from '../../../../kernel/ts/play/edit_model.ts';
-import type { Defs } from '../../../../kernel/ts/play/generic.ts';
+import { least, type Defs } from '../../../../kernel/ts/play/generic.ts';
 import {
   cursor,
   drafts,
@@ -116,6 +116,9 @@ export const overlaid = <G extends { doc: unknown }>(file: string, g: G): G & { 
 /** Whether what is held for `file` still lacks something at `path` or in it. */
 export const short = (file: string, path: Step[]) =>
   of(file).some((h) => h.lacks.some((l) => under(l.path, path)));
+/** Whether the `value` drawn at `path` of a held thing only stands in for one still to be given: the least `node` has. */
+export const standsIn = (at: At, path: Step[], node: Obj, value: unknown) =>
+  short(at.file, path) && same(value, least(node, at.defs));
 /** Said over the thing held at `path`: what it needs before it is written. */
 export const begun = (at: At, path: Step[]) => {
   const h = of(at.file).find((x) => x.at.length === path.length && under(x.at, path));

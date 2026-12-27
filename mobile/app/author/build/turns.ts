@@ -41,7 +41,9 @@ function modules(kind: string, doc: Obj, cart: Cart['doc'], path: Step[], v: unk
     const has = cart.requires?.capabilities ?? {};
     return declaring(need.filter((k) => !Object.hasOwn(has, k))) ?? [];
   }
-  const area = kind === 'areas'; // whose path begins with the kind and the key of the definition
+  if (kind === 'behaviours' && c === undefined)
+    return inside.flatMap(([k, x]) => modules(kind, doc, cart, [...path, k], x)); // a whole rule: each field it has
+  const area = kind === 'areas' || kind === 'behaviours'; // whose path begins with the kind and the key of the definition
   if (area && c === undefined) return []; // a whole definition of an area's file, which `/new` writes
   const own = area ? (((doc[a!] as Obj)?.[b!] ?? {}) as Obj) : doc;
   return named(area ? path.slice(2) : path, v).flatMap(
@@ -129,7 +131,7 @@ function zoned(doc: Obj, o: Ops, defs: Defs): Ops {
 
 /** `o` on definition `doc` of a `kind`, with what else its file must then say. */
 const beside = (kind: string, doc: Obj | undefined, o: Ops, defs: Defs): Ops =>
-  kind === 'statuses' ? pooled(doc, o) : kind === 'reactions' ? zoned(doc ?? {}, o, defs) : kind === 'dialogues' ? cast(doc, o) : o; // prettier-ignore
+  kind === 'statuses' ? pooled(doc, o) : kind === 'reactions' ? zoned(doc ?? {}, o, defs) : kind === 'behaviours' ? bundled(doc ?? {}, o, defs) : kind === 'dialogues' ? cast(doc, o) : o; // prettier-ignore
 /** The same for an area's file, each of whose definitions stands under its kind and key. */
 function bundled(doc: Obj, o: Ops, defs: Defs): Ops {
   const own = Map.groupBy(o, (x) => (x.path.length > 2 ? x.path.slice(0, 2).join('/') : ''));

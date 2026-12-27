@@ -5,7 +5,15 @@ import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { branchOf, plain } from '../../../../kernel/ts/play/card.ts';
 import { moved, resolve, type Shape } from '../../../../kernel/ts/play/generic.ts';
-import { OPEN, say, tagOf, type GROUPS, type Piece } from '../../../../kernel/ts/play/say.ts';
+import {
+  asked,
+  askedList,
+  OPEN,
+  say,
+  tagOf,
+  type GROUPS,
+  type Piece,
+} from '../../../../kernel/ts/play/say.ts';
 import { buildType, size, space, type } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { aiming } from './fieldstyle.ts';
@@ -15,7 +23,7 @@ import { caption, HEADED, RULE } from './order.ts';
 import { ownCaption } from './captions.ts';
 import { isLength, unmarked } from './lengths.ts';
 import { row } from './roomedit.tsx';
-import { full, waits } from './held.ts';
+import { full, standsIn, waits } from './held.ts';
 import { act, greyed, unless } from './sheet.tsx';
 import { condition } from './condition.tsx'; // a cycle: read at render time only
 import * as quiet from './quiet.tsx';
@@ -148,6 +156,8 @@ export function leaf(l: Leaf, pieces: Piece[]) {
   const written = (OPEN[tagOf(l.v)] ?? []).map((f) => (
     <View key={`open ${f}`}>{field(l.at, [...l.path, f], props[f], l.v[f])}</View>
   ));
+  if (asked(l.v) || askedList(l.v))
+    return [said, opened.has(key()) && acts(key(), l.acts)] as const; // no other verb: it is another's to give
   const open = Object.keys(props).find((f) => opened.has(key(f)));
   if (!open && !opened.has(key())) return [said, written] as const;
   return [
@@ -165,7 +175,8 @@ export const button = (key: string, label: string, run: () => unknown, on?: bool
 
 /** The event a rule waits for. */
 function event(at: At, path: Step[], branches: Obj[], value: unknown) {
-  const v = (value ?? {}) as Obj;
+  const given = !standsIn(at, path, { anyOf: branches }, value); // else a new rule's, not the author's word
+  const v = ((given && value) || {}) as Obj;
   const put = (next: Obj) => set(at, path, next);
   const it: Leaf = { at, path, v, branches, kind: 'when', not: false, late: false, acts: [], put };
   const none = extending(branches) ? WORDS.pattern : '…';
@@ -185,8 +196,11 @@ const LATER = {
 export function sentence(at: At, path: Step[], branches: Obj[], value: unknown) {
   const kind = kindOf(at, branches);
   // a part of the pattern's own (`extends`), with no verb to say: its fields, as the form draws them
-  if (plain(value) && Object.keys(value).length && !value.op && !value.event) return undefined;
+  const given = asked(value);
+  if (plain(value) && Object.keys(value).length && !value.op && !value.event && !given)
+    return undefined;
   if (kind === 'if') return condition(at, path, flat(at, branches), value);
+  if (kind === 'when' && given) return line(at, path, 0, given, null);
   if (kind === 'when') return event(at, path, flat(at, branches), value);
   return undefined;
 }
@@ -194,6 +208,8 @@ export function sentence(at: At, path: Step[], branches: Obj[], value: unknown) 
 // size: allow 48, a step's place, its buttons and its line read one list
 export function steps(at: At, path: Step[], items: Obj, value: unknown) {
   if (kindOf(at, [items]) !== 'then') return undefined;
+  const given = asked(value);
+  if (given) return [line(at, path, 0, given, null)];
   const branches = flat(at, [items]);
   const list = (Array.isArray(value) ? value : []) as Obj[];
   const waited = (i: number) => !!at.late || list.slice(0, i).some((s) => s.op === 'wait');

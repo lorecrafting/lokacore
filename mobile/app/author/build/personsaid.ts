@@ -79,6 +79,11 @@ const SAY: Record<string, Say> = {
         : []),
     ];
   },
+  behaviours: ({ behaviours: all }, v, named) => [
+    `They have the behaviour${all.length === 1 ? '' : 's'} `,
+    ...joined(all.map((b: any, i: number) => [v(named('behaviour', b?.behaviour ?? b), 'behaviours', i)])), // prettier-ignore
+    '.',
+  ],
 };
 
 /** What other files hold of them: how many conversations and services, and whether a spawn brings them. */

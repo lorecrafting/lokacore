@@ -47,7 +47,7 @@ const HERE = ['npc/a', 'npc/b'];
 const K = 'room item quest area population structure transport fact action barrier service status';
 for (const k of K.split(' ')) HERE.push(`${k}/7`, `${k}/8`);
 const NODES = HERE.map((at) => ({ ref: `w@1:${at}`, kind: at.slice(0, -2), key: at.slice(-1) }));
-const AREAS = ['7', '8'].map((k) => ({ key: k, area: k, exits: {} })); // a room in each
+const AREAS = ['7', '8'].map((k) => ({ key: k, area: k, exits: [] })); // a room in each
 /** The builder api: each file's source and its kind's `/schema/<dir>` as write.ts answers it. */
 async function api(path: string, sent?: any): Promise<[number, any]> {
   if (sent)
@@ -157,8 +157,8 @@ async function typeIn(s: { file: string; shown: () => any[] }, path: unknown[], 
 async function gesture(kind: string, f: string, op: string, doc: Record<string, unknown>) {
   if (kind === 'cartridge') show(partOf([f])); // one part of the settings stands open
   const s = await opened(kind, doc);
-  const parts = ['["pages"]', `["is","","${f}"]`, `["often","","${f}"]`, `["${f}"]`]; // the shut parts of a page
-  for (const k of parts) shut.add(`tray ${s.file}:${k} talk`);
+  for (const k of ['["pages"]', `["${f}"]`]) shut.add(`tray ${s.file}:${k} talk`); // a page's shut parts
+  for (const p of ['is', 'often', 'rules']) shut.add(`tray ${s.file}:["${p}","","${f}"] talk`);
   if (kind === 'cartridge') turn(s, 'Beginning', '', f); // the one a sentence says whole: its value's box
   sent();
   if (op === 'delete') {
@@ -230,7 +230,7 @@ async function edit(s: { file: string; shown: () => any[] }, path: unknown[], th
   if (await press(hit((x) => x.props.accessibilityState?.selected === false))) return; // a pick before typed words (a world file's currency)
   if (typed) return (typed.props.onChangeText(t), typed.props.onBlur(), await settle());
   const named = inside().find((x) => x.props?.accessibilityLabel === 'Key');
-  if (named) named.props.onChangeText('k');
+  if (named) named.props.onChangeText(hit((x) => String(x.key).endsWith(',"k"]')) ? 'm' : 'k'); // a new one beside it
   if (named && (await press(hit((x) => String(x.key).startsWith('entry '))))) return;
   if (await press(hit((x) => String(x.key).startsWith('item ')))) {
     if (!posts.length) await press(hit((x) => String(x.key).startsWith('branch '))); // a step is picked first
