@@ -1,4 +1,4 @@
-// size: allow 354, the write routes share one tree, guard and journal; /delete's reference gate and row delete join them
+// size: allow 357, the write routes share one tree, guard and journal; /delete's reference gate and row delete join them
 // The editor's write path (docs/system/cartridge.md#author-preview): `GET /source`, `/schema/<dir>`
 // and `/journal`, and the POST routes that change the source tree. Every path a body names goes
 // through `guarded` (guard.ts) once; every write is a `.tmp` and a rename, recorded in the journal
@@ -18,6 +18,7 @@ import { type Bytes, current, DIRS, guarded, named, placed, refuse, Refused } fr
 import { newRefused, ROOTS, SCHEMAS, rootFile, sha256, stale, there } from './guard.ts';
 import { apply, type Op } from './edit_model.ts';
 import { gate, others, spared, still, users } from './find.ts';
+import { KINDS } from './kinds.ts';
 import { knownBy } from './known_by.ts';
 import { edit, located } from './prose.ts';
 import { compiledCartridge, ids, restructure, set } from './scene_card.ts';
@@ -218,9 +219,11 @@ async function create(t: Tree, { kind, name, from, area, extends: up }: Sent): P
       ...(up ? ['--extends', up] : []),
       t.root,
     ]);
+    const kindOf = (dir: string) => KINDS.find((k) => k.dir === dir);
     const plain = refused // mix's CLI line in the builder's words
       ?.replace(/^\*\* \(Mix\) mix loka\.new: /, '')
-      .replace(/bin\/loka new (\w+) \S+/, 'use New $1');
+      .replace(/^no (\w+)/, (_, dir) => `no ${kindOf(dir)?.many ?? dir}`)
+      .replace(/bin\/loka new (\w+) \S+/, (_, dir) => `use New ${kindOf(dir)?.one ?? dir}`);
     if (plain !== undefined) refuse(400, plain);
     const changes = diff(before, t.snapshot());
     return [
