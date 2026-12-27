@@ -39,8 +39,10 @@ export const untaken = (key: string, taken: string[]) => {
 const NODE: Record<string, string> = { cutscene: 'scene', areas: 'room', spell: 'action' };
 /** The graph kind a starter compiles to (`rooms` → `room`, `statuses` → `status`, `cutscene` → `scene`). */
 export const nodeOf = (kind: string) => NODE[kind] ?? kind.replace(/(us)es$|s$/, '$1');
+/** Kinds whose key is the only name they have. */
+export const KEYED = ['resources', 'attributes'];
 /** Kinds the author names: no graph node holds the first two's keys (a reused one would merge silently), and a spell's is its word. */
-export const NAMED = ['text', 'behaviours', 'spell'];
+export const NAMED = ['text', 'behaviours', 'spell', ...KEYED];
 
 /** A dropped template's child key, `<template>_<n>`, free among the nodes of the template's kind. */
 export const childKey = (

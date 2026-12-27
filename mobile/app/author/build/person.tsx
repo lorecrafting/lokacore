@@ -2,7 +2,7 @@
 // Combat, Shop and service): the Adds of a part they lack, those of an open part, and what stands with it, each a line
 // that opens its home.
 import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { addHour, NO_HOUR } from '../../../../kernel/ts/play/blocks.ts';
 import { freeKey, nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
 import { refString, type DefinitionRef } from '../../../../kernel/ts/play/now.ts';
@@ -12,7 +12,8 @@ import { buildType, space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { ownCaption } from './captions.ts';
 import { formOf } from './first.tsx';
-import { id, opened, type At, type Obj } from './formwrite.ts';
+import { INPUT } from './form.tsx'; // a cycle: read at render time only
+import { drafts, id, opened, type At, type Obj } from './formwrite.ts';
 import { given, patrols, refKey, said } from './given.ts';
 import { listed, opening, otherRows, ruleFor } from './homes.tsx';
 import { known } from './known.ts';
@@ -32,6 +33,8 @@ const WORDS = {
   add: (what: string) => `＋ Add ${what.toLowerCase()}`,
   dialogue: 'Conversation',
   shop: 'Shop',
+  money: 'money name',
+  moneyFirst: 'Type the money name first, then press Shop.',
   fight: 'Fights',
   leads: 'not for someone who leads a patrol',
   spawned: 'They come by a spawn, so they have no schedule.',
@@ -103,7 +106,7 @@ export function personKind({ key, file, d, parts, services, spawned }: Own, open
     services: ((services ?? d.services ?? []) as unknown[]).length,
     spawned,
   };
-  const adds = () => (
+  const buttons = () => (
     <View key="adds" style={row}>
       {act(WORDS.dialogue, () => talk(key), undefined, `dialogue ${key}`)}
       {!parts.some((p) => p.id === 'Shop') &&
@@ -112,6 +115,7 @@ export function personKind({ key, file, d, parts, services, spawned }: Own, open
       {ruleFor('npc', key, areaOf(file), d.room as string | undefined)}
     </View>
   );
+  const adds = () => [buttons(), !d.shop && opened.has(coinKey(key)) && coinRow(key)];
   return { as: PERSON, say: (named: Named) => personSaid(d, named, kept), adds };
 }
 
@@ -178,7 +182,8 @@ export function spawns(ref: string) {
 const COMMERCE = CAPS.find((c) => c.key === 'commerce')!.version;
 /** Shop for person `key` (audit F8.1): their own page at its Shop part, made first when they have none (mapedit.ts `shop`:
  * the coin and ware they lack too, one Undo). One that extends another opens its Fields at Add…, as the shop may be its
- * parent's; so does one in an area bundle, whose fields sit under its key. */
+ * parent's; so does one in an area bundle, whose fields sit under its key. In a world with no money it asks what that is
+ * called first, as a pool has no name but its key. */
 export function shop(key: string) {
   const file = fileAt('npc', key);
   if (!file) return;
@@ -190,8 +195,29 @@ export function shop(key: string) {
   }
   ownPage(`npc:${key}`, 'Shop');
   if (d.shop) return;
-  const free = (kind: string) => freeKey(kind, kind, known.nodes, []);
   const item = stock(known.story?.graph.edges, refOf('npcs', key))[0];
   const make = { file, key, area: areaOf(file) ?? undefined, item, commerce: COMMERCE };
-  void run(() => ed.shop({ ...make, free: { item: free('item'), resource: free('resource') } }));
+  const box = coinKey(key);
+  void run(async () => {
+    const free = { item: freeKey('item', 'item', known.nodes, []) };
+    if (await ed.shop({ ...make, free, money: drafts.get(box)?.trim() }))
+      return void (opened.delete(box), drafts.delete(box));
+    ownPage(`npc:${key}`, ''); // its Adds, where the name is asked for
+    opened.add(box);
+    return WORDS.moneyFirst;
+  });
 }
+const coinKey = (key: string) => `money ${key}`;
+/** Where the world's money is named, for the shop of person `key`. */
+const coinRow = (key: string) => (
+  <TextInput
+    key={coinKey(key)}
+    accessibilityLabel={WORDS.money}
+    placeholder={WORDS.money}
+    placeholderTextColor={ink('dim')}
+    style={INPUT}
+    defaultValue={drafts.get(coinKey(key))}
+    onChangeText={(t) => void drafts.set(coinKey(key), t)}
+    onSubmitEditing={() => shop(key)}
+  />
+);

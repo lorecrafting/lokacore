@@ -29,6 +29,8 @@ const posts: [string, any][] = [];
 const opens: string[] = [];
 let mores = 0;
 let hen: object = {};
+const GOLD = { gold: { gain: 0, start: 3 } }; // a pool a shop can be paid in
+let pools: object | undefined = GOLD; // resources.json's
 let stack: string[] | undefined;
 async function api(path: string, sent?: { kind?: string; name?: string }): Promise<[number, any]> {
   if (sent) {
@@ -51,6 +53,10 @@ async function api(path: string, sent?: { kind?: string; name?: string }): Promi
     ];
   if (path === '/templates' || path.startsWith('/users?')) return [200, []];
   if (path === '/schema/npcs') return [200, { $defs: defs, $ref: '#/$defs/source.npcs' }];
+  if (path.includes('resources.json'))
+    return pools
+      ? [200, { bytes: JSON.stringify({ resources: pools }), sha256: 'R', kind: 'resources' }]
+      : [404, null];
   return /(npcs|items|dialogues)\/|cartridge/.test(decodeURIComponent(path))
     ? [200, { bytes: JSON.stringify(hen), sha256: 'S', kind: 'npcs' }]
     : [404, null];
@@ -143,6 +149,29 @@ test("Shop on a person's page makes one, or opens the one there; one that extend
   assert.deepEqual(await press({ shop: {} }), ['npc:hen', false, false]);
   assert.deepEqual(await press({ extends: 'bird' }), ['def:npcs/hen.json', true, false]);
   assert.deepEqual(await press({}), ['npc:hen', false, true]);
+});
+
+// Breaks (final use F40): a shop made in a world with no money calling it `resource_1`, the only name a pool ever has.
+test('Shop in a world with no money asks what it is called, then makes it by that name', async (t) => {
+  t.after(() => (pools = GOLD));
+  [pools, hen, posts.length] = [undefined, {}, 0];
+  reread();
+  const settled = async () => {
+    for (let i = 0; i < 20; i++) (sheets.npc.body('hen'), await settle());
+  };
+  await settled();
+  opened.add('npcs/hen.json adds');
+  const shop = () => button(sheets.npc.body('hen'), 'Shop')!.props.onPress();
+  (shop(), await settled());
+  assert.deepEqual(posts, []);
+  const box = () =>
+    nodes(sheets.npc.body('hen')).find((n) => n.props?.accessibilityLabel === 'money name');
+  box().props.onChangeText('Gold Crowns');
+  (shop(), await settled());
+  assert.deepEqual(
+    posts.find(([route]) => route === '/new'),
+    ['/new', { kind: 'resources', name: 'gold_crowns' }],
+  );
 });
 
 // Breaks (final review F13): a person or item added from a room's open page landing in the room the player stands in.

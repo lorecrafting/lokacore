@@ -1,4 +1,4 @@
-// size: allow 745, one mocked /story serves World settings, the root files and Turn on commerce's Add shop
+// size: allow 750, one mocked /story serves World settings, the root files and Turn on commerce's Add shop
 // The world's settings' modules and files, and the World card's block (author/build/worldtab.tsx and world.tsx, slices 6.1a-b): a resource's new
 // entry as newEntry makes it, a cartridge field picking a root file's key, and a capability's Turn
 // on, after which Add…'s Mechanics offers its field.
@@ -60,6 +60,7 @@ const posts: { file: string; ops: { path: string[]; value?: unknown; delete?: tr
 async function api(path: string, sent?: any): Promise<[number, any]> {
   if (sent) {
     posts.push(sent);
+    if (sent.kind) return [200, { files: ['resources.json'] }]; // /new
     if (stale) return (await stale, (stale = undefined), [409, 'stale']);
     for (const { path: p, value } of sent.ops) {
       let o = files.get(sent.file);
@@ -159,7 +160,16 @@ test('with no resources.json, a cartridge resource field refuses gold and offers
   input.props.onBlur();
   await settle();
   assert.deepEqual(sent(), []);
-  assert.ok(s.shown().some((x) => x.props?.onPress && words(x) === 'New pool'));
+  const make = () => s.shown().find((x) => x.props?.onPress && words(x) === 'New pool');
+  // break (final use F40): New pool making a `resource_1`, whose key is the only name a player ever sees
+  input.props.onChangeText('');
+  (make().props.onPress(), await settle());
+  assert.deepEqual(posts, []);
+  assert.ok(s.shown().some((x) => /^Type the name first, in .+, then press/.test(words(x))));
+  input.props.onChangeText('Gold Crowns');
+  (make().props.onPress(), await settle());
+  assert.deepEqual(posts[0], { kind: 'resources', name: 'gold_crowns' });
+  assert.deepEqual(posts.splice(0)[1]!.ops[0]!.value, 'gold_crowns');
   files.set('resources.json', kept).set('cartridge.json', cart);
   input.props.onChangeText('mv');
   input.props.onBlur();

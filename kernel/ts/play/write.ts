@@ -1,4 +1,4 @@
-// size: allow 347, the write routes share one tree, guard and journal; /delete's reference gate and row delete join them
+// size: allow 352, the write routes share one tree, guard and journal; /delete's reference gate and row delete join them
 // The editor's write path (docs/system/cartridge.md#author-preview): `GET /source`, `/schema/<dir>`
 // and `/journal`, and the POST routes that change the source tree. Every path a body names goes
 // through `guarded` (guard.ts) once; every write is a `.tmp` and a rename, recorded in the journal
@@ -18,6 +18,7 @@ import { type Bytes, current, DIRS, guarded, named, placed, refuse, Refused } fr
 import { newRefused, ROOTS, SCHEMAS, rootFile, sha256, stale, there } from './guard.ts';
 import { apply, type Op } from './edit_model.ts';
 import { gate, others, still, users } from './find.ts';
+import { knownBy } from './known_by.ts';
 import { edit, located } from './prose.ts';
 import { compiledCartridge, ids, restructure, set } from './scene_card.ts';
 import { loka, opened, worlds } from './worlds.ts';
@@ -101,7 +102,8 @@ function change(t: Tree, { file, was, ops }: Sent) {
     refuse(400, (e as Error).message); // apply throws only its Refused, which names the reason
   }
   const fields = [...new Set((ops as Op[]).map((op) => op.path[0]))].join(' '); // Recent names what changed (loka-hcnlh.131)
-  return done(t, `change ${file} ${fields}`.trimEnd(), [{ file, before, after: json(doc) }]);
+  const after = knownBy(file, before, json(doc), json);
+  return done(t, `change ${file} ${fields}`.trimEnd(), [{ file, before, after }]);
 }
 
 const ROWS = ['facts', 'resources', 'attributes']; // root files of `{"<name>": {"<key>": definition}}`
@@ -294,7 +296,10 @@ function get(t: Tree, url: string, { places, artifact }: Last): Answer | undefin
 type Post = (t: Tree, sent: Sent, artifact?: string) => Answer | Promise<Answer>;
 const POSTS: Record<string, Post> = {
   '/change': change,
-  '/edit': (t, sent) => edit(t.root, sent, (what, c) => done(t, what, [c])),
+  '/edit': (t, sent) =>
+    edit(t.root, sent, (what, c) =>
+      done(t, what, [{ ...c, after: knownBy(c.file, c.before, c.after!, json) }]),
+    ),
   '/set': (t, sent, artifact) =>
     set(
       t.root,

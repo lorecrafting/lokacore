@@ -88,6 +88,13 @@ async function type(field: any, words: string) {
   const add = all.slice(at).find((n) => n?.props?.onPress && /^Add/.test(label(n)));
   if (add) await press(add);
 }
+/** Types `name` in the field `asked` speaks of, where one stands. */
+async function named(asked: string, name = 'zed') {
+  const field = (await draw()).find((n) => isField(n) && asked.includes(label(n)));
+  field?.props.onChangeText(name);
+  await settle();
+  return !!field;
+}
 /** Presses `name`, and the first answer to each thing it then shows, until something is written, refused or held. */
 async function choose(at: string, name: string) {
   let next = (await pressed(at)).find((n) => label(n) === name);
@@ -98,10 +105,9 @@ async function choose(at: string, name: string) {
     await press(next);
     const first = /^Type (?:the|its) .*first/.test(refused() ?? '');
     const now = await draw();
-    if (first && i === 0) {
-      now.find((n) => isField(n) && refused()!.includes(label(n)))?.props.onChangeText('zed');
-      await settle();
-      next = (await pressed(at)).find((n) => label(n) === name);
+    if (first && (await named(refused()!))) {
+      const again = label(next);
+      next = (await pressed(at)).find((n) => label(n) === again);
       continue;
     }
     if (page.at !== at || wrote() || refused() || holding.length) return;
@@ -146,7 +152,13 @@ async function answer(name: string) {
     if (isField(next)) {
       await type(next, /Gear/.test(name) ? 'head' : typed(label(next)));
       if (JSON.stringify(holding[0]?.lacks) === lacked) next.props.onChangeText(''); // a name of nothing there: its picks stand again
-    } else await press(next);
+    } else {
+      await press(next);
+      const asked = refused() ?? '';
+      const again = label(next);
+      if (/^Type the .*first/.test(asked) && (await named(asked)))
+        await press(buttons(await draw()).find((n) => label(n) === again));
+    }
     // a step on: what one thing was given may be the answer to the next, and a list may want another entry
     if (JSON.stringify(holding[0]?.lacks) !== lacked)
       for (const g of given) {
@@ -205,6 +217,7 @@ async function makes(kind: string) {
   if (!button) await unfold('contents', ['＋ Add something']);
   button ??= (await pressed('contents')).find(is);
   await press(button);
+  if (await named(`${kind} name`, kind)) await press((await pressed('contents')).find(is));
   const why = await compiles();
   if (why) throw new Error(`New ${kind}: ${why}`);
   await reload();

@@ -1,4 +1,4 @@
-// size: allow 740, one scaffolded cartridge the tests edit in turn and the last undoes; a split needs a second scaffold
+// size: allow 746, one scaffolded cartridge the tests edit in turn and the last undoes; a split needs a second scaffold
 // The editor map's edits (kernel/ts/play/mapedit.ts) through the real write routes
 // (play/write.ts) and the real `mix loka.new`, on one scaffolded cartridge the tests edit in turn;
 // the last one undoes every gesture. Expected files are written by hand.
@@ -367,22 +367,28 @@ test("a new NPC or item lands in the selected room's area, placed in that room",
 test('Shop makes the coin and the ware a person lacks, then a shop that compiles; a second uses both', async () => {
   // Breaks: a part missing (no coin, no ware, no commerce: the compile refuses each), the ware made
   // off the person or out of their area, a coin that fills at once so nothing can be bought, a body
-  // pool taken for the coin, a coin or ware made again when there is one, or a shop on disk replaced.
+  // pool taken for the coin, a coin or ware made again when there is one, or a shop on disk replaced; a coin made with no
+  // name asked (F40: `resource 1` for good), or not called as the author typed it.
   const file = 'areas/yard/npcs/hen.json';
-  const free = { item: 'item_7', resource: 'resource_7' };
+  const free = { item: 'item_7' };
   const of = { file, key: 'hen', area: 'yard', free, commerce: 1 };
-  await ed.shop(of);
-  const made = json('resources.json').resources.resource_7;
+  const before = ed.undoable();
+  assert.deepEqual([await ed.shop(of), ed.undoable(), json(file).shop], [false, before, undefined]);
+  assert.equal(await ed.shop({ ...of, money: 'Gold Crowns' }), true);
+  const made = json('resources.json').resources.gold_crowns;
   assert.ok(made.maximum > 2 * made.start, 'room to earn');
   assert.deepEqual(json('areas/yard/items/item_7.json').location, { in: 'npc', npc: 'hen' });
   const hen = json(file);
   assert.deepEqual(
     [hen.shop.resource, hen.shop.offers, hen.resource_starts],
-    ['resource_7', [{ item: 'item_7', buy: 1, sell: 1 }], { resource_7: made.start }],
+    ['gold_crowns', [{ item: 'item_7', buy: 1, sell: 1 }], { gold_crowns: made.start }],
   );
   const args = ['loka.compile', src, join(dir, 'shop.json'), '--allow-placeholders'];
   const compiled = spawnSync('mix', args, { cwd: REPO, encoding: 'utf8' });
   assert.equal(compiled.status, 0, compiled.stdout + compiled.stderr);
+  // Breaks: New taking a name a pool has, whose definition it would then write over.
+  for (const has of ['Gold Crowns', 'HP'])
+    await assert.rejects(create(io, 'resources', [], [], has), /already exists/);
   await ed.undo();
   assert.deepEqual(
     [json(file).shop, existsSync(join(src, 'areas/yard/items/item_7.json'))],
@@ -663,8 +669,8 @@ test("New counts only the kind's own file as made, not a capability merge into c
     ok: true,
     told: { files: files(sent.name) },
   });
-  const made = (files: Wrote, kind = 'skills') =>
-    create({ post: post(files) } as unknown as Io, kind, [], []);
+  const made = (files: Wrote, kind = 'skills', named?: string) =>
+    create({ post: post(files) } as unknown as Io, kind, [], [], named);
   await assert.rejects(
     made(() => ['cartridge.json']),
     /already exists/,
@@ -685,11 +691,11 @@ test("New counts only the kind's own file as made, not a capability merge into c
     sent.map((b: any) => b.from),
     ['hall', undefined],
   );
-  // Breaks: matching `<name>.json`, when a single-file kind's starter writes resources.json
-  assert.match(
-    await made(() => ['cartridge.json', 'resources.json'], 'resources'),
-    /^resource_\d+$/,
-  );
+  // Breaks: matching `<name>.json`, when a single-file kind's starter writes resources.json; a pool, whose key is the
+  // only name it has, made with none (as `resource_1`) or under what was typed as it stands
+  const pool = (named?: string) =>
+    made(() => ['cartridge.json', 'resources.json'], 'resources', named);
+  assert.deepEqual([await pool('Gold Crowns'), await pool()], ['gold_crowns', '']);
 });
 
 test("Add dialogue in a world without the capability writes the speaker into the dialogue's file", async () => {

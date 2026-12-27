@@ -1140,6 +1140,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **It asks first.** An Add that needs something only the author can say is drawn on its page at once and held (`held.ts`): `Not in the game yet. It still needs: <names>.` stands over its
     fields, nothing is written, and the pick or word that completes it writes it whole. One removed, or left by a reload, was never in the game. What is written always comes from the file on the disk, so other presses on the page never carry a held part with them. A held part is a new row at its list's end, or a change that is written in its own place. While a list holds one, `Move up`, `Copy` and `Remove` on its other rows are dim and say `Finish or remove the new <row> first.` (`changed` for a change), and one new row waits at a time; its own `Remove` always works. When an Undo or an edit made elsewhere moves the rows, it goes with its own row; when that row is not to be told (gone, or one of two alike), or the file was deleted and another has its name, it is written nowhere and its words stay on the page's head: `What this was in has changed, so it was not written: <words>.`, until `Remove`, on its own page and in its Fields. A thing moved to another area takes along what is held and typed in it. One that waits for something another part of the game must have first is
     dim and says it: `needs a person with Attack first`.
+  - **A new thing's name is what the player types.** A thing just made is known to the player by its key alone (`item_1`). The first name written on it writes its `keywords` too
+    (a door's and a pattern's as well; a transport detail's `aliases`): the name and its last word, lower case, no article, in the same write and Undo ([`known_by.ts`](../../kernel/ts/play/known_by.ts)). Words
+    the author gave are never changed, nor those of a thing whose name was written already, unless its key is a counted one. `New pool` or `New attribute` in a field takes what is typed there as the name.
   - **The last of a list.** Taking out the last of a list that needs one takes out the list; where the thing must have the list, it is refused in place: `At least one is needed here.` A list that needs two or more (the cases of a schedule's hour, a scene's choices) never goes while something is left in it: `At least 2 are needed here.`
   - **A thing is picked by name** (`refs.ts`, `fits.ts`). Each field that names a thing offers only those the compiler takes there, with `New <kind>` where one can be made there. A name of none is refused in its place.
   - **A number or an hour** says under its box why it does not take what was typed, before anything is sent: `Type a whole number.`, `It is 1 or more.`, `Type a whole hour, such as 20:00.` (`20` and `20:00` are the same hour).
@@ -1468,7 +1471,7 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
 - **`Conversation`**, under the person's `＋ Add to it`, makes `dialogue_N` spoken by the person and leaves it open there. In a world without
   conversations it also turns them on and says so once, `Turned on conversations for this world.`
 - **`Shop`**, there too. A person with none gets one, all of it one Undo: it turns commerce on,
-  makes a resource when the world has none a shop can be paid in and an item when the person holds none, then
+  makes a pool when the world has none a shop can be paid in, once the author has typed its name in `money name` (asked before anything is written: its key is the only name a pool has), and an item when the person holds none, then
   offers that item at 1. A person that extends another opens at `Add…` instead (the shop may be the parent's).
 - Not here: `Preview as…` on this page, ordering conversations by hand (the owner: not now), a `.scene`'s lines (*Rows*).
 - **On the Book's page** ([builder mode §4.6](../rnd/in-game-builder-mode-2026-11-19.md)).
@@ -1614,7 +1617,7 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
     room, speaker or area beside them, else their place among the alike (`(1 of 2)`); a conversation is its first words, a rule its *When*. A press opens the thing's own page,
     else its `def:<file>` sheet; a conversation, its line on its speaker's page. To play from a room is on the Map, on its page and among Search's commands, not here.
   - **New.** Under `＋ Add something` stands `New <kind>` for every kind that can be made. It makes the kind's
-    starter under a free key, and turns on the modules it needs; a kind whose key is the author's (text, behaviours) has a field for it before its New, which says what to type first while that is empty.
+    starter under a free key, and turns on the modules it needs; a kind whose key is the author's (text, behaviours, a pool, an attribute: the last two have no other name) has a field for it before its New, which says what to type first while that is empty.
     What is made while the world does not compile is listed and has its page like any other (`newborn.ts`). A behaviour is listed before anyone has it.
     A person, item or quest opens its own page, a fact its line on Facts, any other the sheet of the file it wrote (its own, else the one it changed).
   - **Search.** Rows are ranked by [`palette.ts`](../../kernel/ts/play/palette.ts): what is called just that, by name or key, then a name or key that starts with it, one that

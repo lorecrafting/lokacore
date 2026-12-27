@@ -1,4 +1,4 @@
-// size: allow 340, a form's writes and what is typed, open and held on it share one state
+// size: allow 343, a form's writes and what is typed, open and held on it share one state
 // The generic form's state and writes (form.tsx draws): the file at its read hash, the blocks open,
 // each typed draft, and each gesture's `/change` ops (mapedit.ts `change`).
 import type { ReactNode } from 'react';
@@ -7,6 +7,7 @@ import { resolve, type Defs, type Shape } from '../../../../kernel/ts/play/gener
 import { caption, HEADED, RULE } from './order.ts';
 import { fitted, inside } from './fits.ts';
 import type { Kind } from '../../../../kernel/ts/play/kinds.ts';
+import type { Naming } from '../../../../kernel/ts/play/mapedit.ts';
 import { reveal } from './reveal.ts';
 import { held, known } from './known.ts';
 import { unmarked } from './lengths.ts';
@@ -287,21 +288,23 @@ async function deliver(at: At, all: Ops, go: (w: Write[]) => Promise<unknown>) {
   await go(now).catch(back);
 }
 /** New `kind` for the field at `path` of `doc`: the thing, shaped as the field takes it (fits.ts), then the field naming it. */
-export const makes = (at: At, path: Step[], kind: Kind, doc?: unknown) =>
+export const makes = (at: At, path: Step[], kind: Kind, doc?: unknown, named?: string) =>
   run(
     async () => {
       const nodes = known.nodes;
       const keys = held()
         .filter((t) => t.dir === kind.dir)
         .map((t) => t.key);
-      await ed.naming(kind.dir, nodes, keys, async (key, file, change) => {
+      const then: Naming[3] = async (key, file, change) => {
         const its = inside(at, path, doc);
         const inFile = file.endsWith(`/${key}.json`) ? [] : [kind.dir, key];
         const shape = Object.entries(fitted(its.path, kind.node, its.doc, its.file));
         const set = shape.map(([f, value]) => ({ path: [...inFile, f], value }));
         await change([[file, null, set]]);
         await deliver(at, own(at, ops(path, key)), change);
-      });
+      };
+      await ed.naming(kind.dir, nodes, keys, then, named);
+      drafts.delete(id(at, path)); // the name typed there is written
     },
     '',
     fieldName(at, path),

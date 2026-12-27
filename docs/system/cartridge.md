@@ -1068,7 +1068,8 @@ build. The author tools below are reachable only in that bundle (a production ex
   artifact (`text`, `dialogue.<key>.` and `dialogue.<key>_` keys); `GET /schema/<dir>` the source schema with its `$defs` inlined;
   `GET /journal` the entries, newest first (a `/change`'s `what` is `change <file> <fields>`, the
   first step of each op's path, once each, so Recent names what changed). `POST /change {file, was, ops}` sets or deletes JSON
-  fields by path and writes the file in the house format (two-space JSON, a final newline);
+  fields by path and writes the file in the house format (two-space JSON, a final newline); it and `/edit`, writing a thing's first name, write the words a player
+  types for it where those are still only its key ([`known_by.ts`](../../kernel/ts/play/known_by.ts));
   `/edit {file, line, was, words}` replaces the words of one line (a JSON string literal, or a
   scene's `* ` line; a key line, a choice label, words with a tab and, but in a JSON file, words with a newline are refused; an
   optional `shown` is what the Book shows of `key` at once, a many-line `.cut` page's whole words);
