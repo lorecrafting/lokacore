@@ -200,11 +200,12 @@ test('New asks for a name in a field of its own, and only then', async () => {
   await p.press('＋ Add something'); // shut
 });
 
-// Breaks: what the starter guessed of a new transport or quest left to be found, or a kind it guesses nothing of opening a box.
+// Breaks: what the starter guessed of a new transport or quest left to be found, or a kind it guesses nothing of opening a box;
+// a new transport opening its action's page, which has the same key and comes first.
 test('a new transport opens at where it goes, a new quest at its goal', async () => {
   const p = await panel(world(), {
     ...NEW,
-    '/new': (sent) => [200, { id: 1, files: ['rooms/hall.json', `${sent.kind}/${sent.name}.json`] }], // prettier-ignore
+    '/new': (sent) => [200, { id: 1, files: [`actions/${sent.name}.json`, `${sent.kind}/${sent.name}.json`] }], // prettier-ignore
   });
   const trays = () => [...folds].filter((k) => k.startsWith('tray '));
   const made = async (kind: string) => {

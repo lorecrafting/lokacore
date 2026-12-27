@@ -1,4 +1,4 @@
-// size: allow 314, the Project page with the New of every kind, whose foot and rows share one state
+// size: allow 316, the Project page with the New of every kind, whose foot and rows share one state
 // The Project page (loka-mgcff.10; the mock-up, docs/design/build-quiet.html): the search (search.tsx), then, while nothing is
 // searched for, the ways to the Story, the Facts and the World settings, what was opened last, and every kind of thing the
 // world has with its count, one open at a time to its names. At the foot, always in sight, New for every kind and what was
@@ -86,9 +86,11 @@ const making = (kind: string) =>
     const key = await create({ ...io, post }, kind, known.nodes, held, names.get(kind), room);
     names.delete(kind);
     if (key) opened.delete(ADD); // made: the page is its contents again
-    // its own file (a cutscene's scenes/<key>.json, not its quest), else the one it changed (facts.json)
+    // its own file (a transport's, not its action's of the same key; a cutscene's scenes/<key>.json), else the one it changed
     const own =
-      files.find((f) => f.endsWith(`/${key}.json`)) ?? files.find((f) => f !== 'cartridge.json');
+      files.find((f) => f.endsWith(`${kind}/${key}.json`)) ??
+      files.find((f) => f.endsWith(`/${key}.json`)) ??
+      files.find((f) => f !== 'cartridge.json');
     if (key && own && kind === 'quests') known.made[key] = own;
     if (key && ['npcs', 'items', 'quests'].includes(kind))
       known.open((known.born = `${nodeOf(kind)}:${key}`));
