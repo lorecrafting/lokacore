@@ -17,7 +17,6 @@ let map: object[] = []; // /story's rooms
 const hearth = () => {};
 const tick = () => new Promise((r) => setTimeout(r));
 const edits = () => sent.filter(([path]) => path === '/__author/edit').map(([, b]) => b);
-const holds = () => sent.filter(([path]) => path === '/__author/hold').map(([, b]) => b.on);
 
 Object.assign(globalThis, {
   localStorage: { getItem: (k: string) => (k === BUILD ? '{"on":true}' : null), setItem() {} },
@@ -83,8 +82,8 @@ async function opened(description: string, answer: object) {
 }
 
 // Breaks: the field seeded with the drawn words (links stripped), so any save deletes the
-// `[hearth](hearth)` link; Enter not sending /edit with the line's file, line and old words; the
-// field not holding compiles while it is open; a link tap opening the field instead of playing.
+// `[hearth](hearth)` link; Enter not sending /edit with the line's file, line and old words; a link tap
+// opening the field instead of playing.
 test('a tap opens the source words in place, Enter sends them, links still play', async () => {
   const drawn = page(LINKED);
   const link = drawn.find((n) => n.props?.accessibilityLabel === 'hearth, open');
@@ -116,15 +115,12 @@ test('a tap opens the source words in place, Enter sends them, links still play'
     { ...at(LINKED), words: 'A high loft. A [hearth](hearth) smokes.', key: KEY },
   ]);
   assert.equal(field(page(LINKED)), undefined, 'the field stays open after a save');
-  await tick(); // the release waits a turn (Build.tsx `hold`)
-  assert.deepEqual(holds(), [true, false], 'the field took no Hold, or kept it');
   sent.length = 0;
 });
 
-// Breaks: a field left open (a notice, then a page change) refusing every later tap, or keeping
-// the Hold after it lost focus; Build turned off leaving the field open; an emptied field writing a
-// blank line instead of its notice.
-test('a field left open blocks nothing and holds only while focused', async () => {
+// Breaks: a field left open (a notice, then a page change) refusing every later tap; Build
+// turned off leaving the field open; an emptied field writing a blank line instead of its notice.
+test('a field left open blocks nothing', async () => {
   const press = line(page(LINKED)).props.onPress;
   const input = await opened(LINKED, at(LINKED));
   input.props.onFocus();
@@ -133,7 +129,6 @@ test('a field left open blocks nothing and holds only while focused', async () =
   assert.match(JSON.stringify(page(LINKED)), /Nothing is written here now\./, 'no notice');
   input.props.onBlur();
   await tick();
-  assert.deepEqual(holds(), [true, false], 'the Hold outlived the focus');
   assert.deepEqual(edits(), [], 'an emptied field wrote a blank line');
   sent.length = 0;
   answers = [[200, at('A cold loft.')]];

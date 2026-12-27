@@ -50,8 +50,6 @@ export type Hooks = {
   seen: Map<string, string>; // words -> key, as panel.tsx binds them
   said: Map<string, string>; // key -> its source words
   redraw: () => void; // the Book's
-  focus: () => void; // auto-hold (Build.tsx `hold`)
-  commit: () => void;
   api: typeof api; // page.ts's, handed in by panel.tsx behind its require gate
   wrote: (w: Wrote) => void; // a saved write, for the strip's Undo chip
   unsee?: () => boolean; // ends Preview as (seeas.tsx); true when it was on
@@ -319,7 +317,7 @@ export function changed(files: { file: string }[] = []) {
 /** Build turned on or off: no field stays open, and the Book redraws its lines. What is typed is saved first,
  * where the press that left it is what shuts it; refused, it is kept, and Checks lists it. */
 export const shut = () => hooks && (void settled(), close(hooks));
-const close = (h: Hooks) => ((field = undefined), h.commit(), draw(h));
+const close = (h: Hooks) => ((field = undefined), draw(h));
 const done = (h: Hooks, f: Field) => (dropLine(f.id!), close(h)); // nothing to keep: saved, or cancelled
 function say(h: Hooks, f: Field, note: string, choices?: Field['choices']) {
   Object.assign(f, { note, choices });
@@ -391,6 +389,7 @@ function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
   return [
     <TextInput
       key="field"
+      id={f.id} // back.ts finds it by it
       autoFocus
       multiline // the line wraps as the Book drew it
       {...(!breaks && { blurOnSubmit: true, onSubmitEditing: () => void save(h, f) })}
@@ -398,13 +397,13 @@ function open(h: Hooks, f: Field, at: At, name: string, p: Props) {
       editable={!busy}
       placeholder={`Unwritten: ${name}`}
       accessibilityLabel={name}
-      onFocus={() => (h.focus(), typeOut(f.id!))}
+      onFocus={() => typeOut(f.id!)}
       onChangeText={(d) => (
         keepLine(f.id!, at.words, asSaved(f.key, at.file, d, at.words)),
         void (f.draft = d),
         f.note === EMPTY && Object.assign(f, { note: undefined, choices: undefined }) // typed on: it saves as ever
       )}
-      onBlur={() => (h.commit(), afterPress(() => save(h, f)))} // the Hold lasts while it has focus
+      onBlur={() => afterPress(() => save(h, f))}
       onKeyPress={(e) => {
         const k = e.nativeEvent as { key: string; shiftKey?: boolean };
         if (k.key === 'Escape') done(h, f);

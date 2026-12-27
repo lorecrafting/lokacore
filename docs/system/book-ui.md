@@ -945,10 +945,13 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   replay note, `Previewing: …` or `Playing the last good build` comes and goes in it, so it moves nothing (loka-4ndk5) and covers
   nothing; only a long refusal takes a second line. A line left unsaved adds only its count in `Checks N`. The last compile's timing is the playtest page's, not
   the strip's (audit F2.1). Turning Build on or off changes no game state; leaving Build closes every sheet. A
-  builder field holds compiles from its focus to its commit (Enter, blur, a picker closing) and
-  releases only a Hold it took; tabbing to the next field keeps it. With no field focused, a
-  compile reloads the Book as usual: Build, the open sheet and its scroll are kept beside the place
-  and come back after the reload. Until the new page has drawn itself, the window shows the page as it was, which takes no
+  box, wherever it is (a line of the Book, the description Tab opens, a page's or a sheet's), holds compiles from the first letter
+  typed in it until it is left or gone: saved, Esc, its sheet closed, the page left. The cursor alone holds nothing, so a new
+  thing's own compile does not wait for its empty name; going straight to another box hands the Hold to that one, with no gap; a
+  press that leaves a box is over before the reload comes; and only a Hold it took is released (`build/hold.ts`; loka-mgcff.24).
+  With nothing held, a compile reloads the Book as usual: Build, the open sheet and its scroll are kept beside the place
+  and come back after the reload. So does a box the reload still finds the cursor in, a line of the Book opened again, with its
+  unsaved words and the caret where it was (`build/back.ts`). Until the new page has drawn itself, the window shows the page as it was, which takes no
   press, never an empty window (`build/stay.ts`). The plain dev preview and a release draw no strip.
 - **Safe areas** (phone). The page draws under the notch and home bar (`viewport-fit=cover`); the
   document behind the Book is painted the Book's current paper, night included, so no light band

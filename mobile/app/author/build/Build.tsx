@@ -91,6 +91,7 @@ import {
   type Done,
 } from './undos.ts';
 import { plays, world } from './formwrite.ts';
+import { back as backIn } from './back.ts';
 import { hold } from './hold.ts';
 import { opens, refocus, tabbed, toTab } from './focus.ts';
 export { tagged } from '../prose_rules.ts';
@@ -197,8 +198,6 @@ export function install(
     ...book,
     api: (path, sent) => book.api(path, sent, world.page), // a line's words go to its own world only
     on: () => builder.on,
-    focus: hold.focus,
-    commit: hold.commit,
     wrote,
     unsee,
     pencil: (_, key) => titled(placed, open, key),
@@ -216,6 +215,7 @@ export function install(
   globalThis.document?.addEventListener?.('keydown', (e) => {
     if (/^(Arrow|Page)/.test(e.key) && covered()) e.stopPropagation();
   });
+  backIn();
   land(); // a line whose box was not drawn yet when the page reloaded
 }
 export function hear(message: Message & Said) {

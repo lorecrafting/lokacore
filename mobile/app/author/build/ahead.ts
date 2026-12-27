@@ -16,6 +16,7 @@ export async function typeAhead(
 ) {
   const kept = keptLine(id, words);
   const box = document.createElement('textarea');
+  box.id = id; // back.ts finds it by it
   box.ariaLabel = id.slice(id.lastIndexOf('.') + 1);
   Object.assign(box.style, { position: 'fixed', top: '0', left: '-100vw' });
   box.value = kept?.typed ?? (unwritten(words) ? '' : words);

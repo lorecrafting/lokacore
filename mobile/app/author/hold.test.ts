@@ -1,7 +1,7 @@
 // The auto-hold's rules (ruling 7; build.ts `autoHold`): who takes the server's Hold, who still needs it and
 // who lets go. The server parks a compile while held: kernel/ts/test/author.test.ts.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { mock, test } from 'node:test';
 import { autoHold } from './build/build.ts';
 
 const recorded = () => {
@@ -17,7 +17,7 @@ const recorded = () => {
 
 // Breaks: a structural compile reloading the Book under a field being typed in (no Hold taken),
 // or a Hold left on after the field commits, so every later compile waits.
-test('a focused builder field holds compiles until it commits', () => {
+test('a builder field typed in holds compiles until it commits', () => {
   const { hold, posts } = recorded();
   hold.focus();
   hold.heard(undefined); // a compile's message before the Hold's own lands
@@ -152,4 +152,47 @@ test('leaving the page releases a Hold the field took, by beacon', async () => {
   hold.heard(false);
   hold.leave();
   assert.deepEqual([posts, beacons()], [[true, false], 1]);
+});
+
+// Breaks: the Hold let go as the cursor goes from one box to the next, so a waiting compile goes out before the first
+// letter there; the page reloading between a press going down and coming up, so the press that left a box does nothing; a box
+// taken off the page with no focusout (Safari sends none) holding every later compile.
+test('a box lets go once the press that left it is over, or once it is off the page', async () => {
+  const heard: Record<string, (e: object) => void> = {};
+  const posts: boolean[] = [];
+  const box = { tagName: 'TEXTAREA' };
+  const document = { activeElement: box as object, addEventListener: listen };
+  function listen(type: string, f: (e: object) => void) {
+    heard[type] = f;
+  }
+  Object.assign(globalThis, {
+    document,
+    addEventListener: listen,
+    fetch: async (_: string, init: { body: string }) => posts.push(JSON.parse(init.body).on),
+  });
+  mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+  const pass = async (ms: number) => {
+    mock.timers.tick(ms);
+    for (let i = 0; i < 9; i++) await Promise.resolve();
+  };
+  await import('./build/hold.ts');
+  heard.input({ target: box });
+  heard.focusout({ relatedTarget: { tagName: 'TEXTAREA' } });
+  await pass(500);
+  assert.deepEqual(posts, [true], 'let go between two boxes');
+  heard.mousedown({ button: 0 });
+  heard.focusout({ relatedTarget: null });
+  await pass(500);
+  assert.deepEqual(posts, [true], 'let go under the press');
+  heard.mouseup({ type: 'mouseup' });
+  await pass(50);
+  assert.deepEqual(posts, [true, false], 'kept after the press');
+
+  heard.input({ target: box });
+  await pass(3000);
+  assert.deepEqual(posts, [true, false, true], 'let go with the cursor still in it');
+  document.activeElement = { tagName: 'BODY' };
+  await pass(1000);
+  assert.deepEqual(posts, [true, false, true, false], 'a box gone kept its Hold');
+  mock.timers.reset();
 });

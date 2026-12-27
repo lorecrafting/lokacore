@@ -1,9 +1,11 @@
-// npm run test:build, fourth file: Tab from a name to the description, and what is typed on the way
+// npm run test:build, fourth file: Tab from a name to the description, what is typed on the way, and a reload under it
 // (docs/system/book-ui.md "Author mode"; loka-mgcff.24).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Page, Route } from 'playwright';
-import { book, chipped, described, LONG, undo } from './builder.ts';
+import { book, cart, chipped, described, file, LONG, sheet, undo } from './builder.ts';
 
 // Breaks (final review F19): Tab from a room's name landing on a pencil, so the words typed next go nowhere.
 test("Tab goes from a room's name to its description", LONG, async () => {
@@ -164,5 +166,114 @@ test('Escape before the description opens cancels it', LONG, async () => {
   await p.unroute('**/__author/line*');
   await p.getByRole('button', { name: /^A round brown loaf/ }).click();
   await holds(p, 'A round brown loaf.');
+  await p.close();
+});
+
+/** Types as an author does, over the seconds a compile takes. */
+const slowly = (p: Page, words: string) => p.keyboard.type(words, { delay: 60 });
+/** Marks the page; what it returns says whether it has reloaded since. */
+const reloaded = async (p: Page) => {
+  await p.evaluate(() => void ((globalThis as { was?: true }).was = true));
+  return () => p.evaluate(() => !(globalThis as { was?: true }).was);
+};
+const reload = (p: Page) => p.waitForFunction(() => !(globalThis as { was?: true }).was);
+const WARM = ' Warm from the oven, and dark, with a hard crust.';
+
+// Breaks (re-check of #986, R1): Tab letting the compile go that the name's box held, so the page reloads under the
+// words typed next: 1 letter of 48 kept.
+test('a compile waits for what is typed after Tab, box to box', LONG, async () => {
+  const p = await book(1440);
+  await p.getByRole('button', { name: 'loaf, open' }).click();
+  await p.getByRole('button', { name: 'Edit what it is' }).click();
+  await p.getByRole('button', { name: /^200.g/ }).click();
+  const again = await reloaded(p);
+  await p.getByRole('textbox', { name: 'Weight (grams)' }).fill('250');
+  await (await named(p)).fill('');
+  await slowly(p, 'a loaf of rye');
+  await p.getByText('Saving paused while you type').waitFor(); // the weight's compile is done, and waits
+  await p.keyboard.press('Tab');
+  await slowly(p, WARM);
+  assert.equal(await again(), false, 'the page is as it was');
+  await holds(p, `A round brown loaf.${WARM}`);
+  await p.close();
+});
+
+// Breaks (the same, older): a page's own box holding no compile, so a new thing's reloads it 1.7 s in: the letters before
+// it lost, those after it in front.
+test('a compile waits for what is typed in a page', LONG, async () => {
+  const p = await book(1440);
+  await p.getByRole('button', { name: 'Project' }).click();
+  await sheet(p).getByRole('button', { name: '＋ Add something' }).click();
+  await p.getByRole('button', { name: 'New item' }).click();
+  await p.waitForFunction(() => document.activeElement?.tagName === 'TEXTAREA'); // its name's, its own compile done
+  const again = await reloaded(p);
+  await slowly(p, 'Rye store');
+  await p.keyboard.press('Tab');
+  const words = 'A dusty store, dark and narrow, with rye sacks along the wall.';
+  await slowly(p, words);
+  await holds(p, words);
+  assert.equal(await again(), false);
+  await p.close();
+});
+
+const LOAF = 'areas/hub/items/loaf.json';
+/** The loaf a gram heavier on disk: a compile the page can only reload for. */
+const heavier = () => {
+  const loaf = file(LOAF);
+  writeFileSync(join(cart, LOAF), JSON.stringify({ ...loaf, mass_grams: loaf.mass_grams + 1 }));
+};
+/** Opens the loaf's page, and its description's box, by its own press. */
+const loaf = async (p: Page) => {
+  await p.getByRole('button', { name: 'loaf, open' }).click();
+  await p.getByRole('button', { name: /^A round brown loaf/ }).click();
+  await described(p).waitFor();
+};
+const paused = (p: Page) => p.getByText('Saving paused while you type');
+
+// Breaks (loka-mgcff.24, round 2): the cursor alone holding a compile, so a new thing's waits on its own untouched name; or
+// Escape holding it for good, no box being left to let it go.
+test('a compile waits for no untouched box, and Escape lets it go', LONG, async () => {
+  const p = await book(1440);
+  await loaf(p);
+  await reloaded(p);
+  heavier();
+  await reload(p);
+  if (!(await described(p).count())) await p.getByRole('button', { name: /^A round brown loaf/ }).click(); // prettier-ignore
+  await described(p).focus();
+  const again = await reloaded(p);
+  await p.keyboard.type('Oh. ');
+  heavier();
+  await paused(p).waitFor();
+  assert.equal(await again(), false);
+  await p.keyboard.press('Escape');
+  await reload(p);
+  await p.close();
+});
+
+// Breaks (the same): words typed and not saved out of sight after a reload, or the caret before them, so the next letter
+// lands in front; or the box they are back in holding no compile.
+test('a reload puts the author back at the letter being typed', LONG, async () => {
+  const p = await book(1440);
+  await loaf(p);
+  const typeIn = async (words: string) => {
+    await p.keyboard.press('ControlOrMeta+a');
+    await p.keyboard.type(words);
+    for (let i = 0; i < 4; i++) await p.keyboard.press('ArrowLeft');
+    await p.reload();
+    const back = words.slice(0, -4);
+    await holds(p, words);
+    await p.keyboard.type('X');
+    await holds(p, `${back}X${words.slice(-4)}`);
+  };
+  await typeIn('A dark loaf.'); // the Book's line
+  await p.keyboard.press('Escape');
+  await p.getByRole('button', { name: 'Edit what it is' }).click();
+  await p.getByRole('button', { name: /^2\d\d.g/ }).click();
+  await p.getByRole('textbox', { name: 'Weight (grams)' }).focus();
+  await typeIn('123456'); // a page's box
+  await p.reload();
+  await holds(p, '12X3456');
+  heavier();
+  await paused(p).waitFor();
   await p.close();
 });
