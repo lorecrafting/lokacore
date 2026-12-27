@@ -154,7 +154,8 @@ test("Shop on a person's page makes one, or opens the one there; one that extend
   assert.deepEqual(await press({}), ['npc:hen', false, true]);
 });
 
-// Breaks (final use F40): a shop made in a world with no money calling it `resource_1`, the only name a pool ever has.
+// Breaks (final use F40): a shop made in a world with no money calling it `resource_1`, the only name a pool ever has; the
+// box that asks opened without the cursor, so what is typed next goes nowhere.
 test('Shop in a world with no money asks what it is called, then makes it by that name', async (t) => {
   t.after(() => (pools = GOLD));
   [pools, hen, posts.length] = [undefined, {}, 0];
@@ -169,6 +170,7 @@ test('Shop in a world with no money asks what it is called, then makes it by tha
   assert.deepEqual(posts, []);
   const box = () =>
     nodes(sheets.npc.body('hen')).find((n) => n.props?.accessibilityLabel === 'money name');
+  assert.equal(box().props.autoFocus, true);
   box().props.onChangeText('Gold Crowns');
   (shop(), await settled());
   assert.deepEqual(

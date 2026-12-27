@@ -13,7 +13,7 @@ import { ink } from './build.ts';
 import { ownCaption } from './captions.ts';
 import { formOf } from './first.tsx';
 import { INPUT } from './form.tsx'; // a cycle: read at render time only
-import { drafts, id, opened, type At, type Obj } from './formwrite.ts';
+import { drafts, focusing, id, opened, type At, type Obj } from './formwrite.ts';
 import { given, patrols, refKey, said } from './given.ts';
 import { listed, opening, otherRows, ruleFor } from './homes.tsx';
 import { known } from './known.ts';
@@ -210,6 +210,7 @@ export function shop(key: string) {
       return void (opened.delete(box), drafts.delete(box));
     ownPage(`npc:${key}`, ''); // its Adds, where the name is asked for
     opened.add(box);
+    focusing(box, () => {}).onFocus(); // the cursor in it once it is drawn
     return WORDS.moneyFirst;
   });
 }
@@ -218,6 +219,7 @@ const coinKey = (key: string) => `money ${key}`;
 const coinRow = (key: string) => (
   <TextInput
     key={coinKey(key)}
+    {...focusing(coinKey(key), () => {})}
     accessibilityLabel={WORDS.money}
     placeholder={WORDS.money}
     placeholderTextColor={ink('dim')}

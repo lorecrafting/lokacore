@@ -4,9 +4,10 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { peopled } from '../tests/adding.ts';
-import { buttons, compiles, draw, files, label, open, page, press, put, reload, settle, words } from '../tests/blankworld.ts'; // prettier-ignore
+import { buttons, compiles, draw, files, label, nodes, open, page, press, put, reload, settle, words } from '../tests/blankworld.ts'; // prettier-ignore
 
 const { opened } = await import('./build/formwrite.ts');
+const { sheets } = await import('./build/sheet.tsx');
 const ITEM = 'items/item_1.json';
 const RULE = 'reactions/late.json';
 const json = (file: string) => JSON.parse(files().get(file)!);
@@ -32,8 +33,8 @@ async function leaves(key: string, text: string) {
 }
 const act = async (name: string) => buttons(await draw()).filter((n) => label(n) === name);
 const go = async (name: string) => press((await act(name))[0] ?? assert.fail(`no ${name}`));
-const asked = async () =>
-  (await draw())
+const asked = async (drawn?: any[]) =>
+  (drawn ?? (await draw()))
     .filter((n) => n?.type === 'Text')
     .map(words)
     .find((t) => /^Changed on disk/.test(t));
@@ -99,7 +100,8 @@ for (const [what, file, via, path, has, change, shown, typed, mine] of BOXES)
     assert.notEqual(String(fresh.key), was, 'a new box: the old one would keep what was typed');
   });
 
-// Breaks: the author's own last save taken for someone else's, so that the next words in that box ask.
+// Breaks: the author's own last save taken for someone else's, so that the next words in that box ask: those typed while the
+// page still shows the words from before it, too.
 test('words typed over the author’s own save are written, before and after its compile', async () => {
   const key = `${ITEM}:["name"]`;
   for (const [text, compile] of [
@@ -108,10 +110,13 @@ test('words typed over the author’s own save are written, before and after its
     ['three', true],
     ['four', false],
   ] as const) {
-    const { onFocus } = (await box(key)).props;
+    const { onFocus, onChangeText } = (await box(key)).props;
     onFocus();
     await leaves(key, text);
     onFocus(); // the cursor back in it before the page draws what was written
+    onChangeText(`${text} m`);
+    const first = nodes([sheets.def!.body(ITEM)]);
+    assert.equal(await asked(first), undefined, `${text}, not drawn yet`);
     assert.equal(await asked(), undefined, text);
     assert.equal(json(ITEM).name.prose, text);
     if (compile) (assert.equal(await compiles(), ''), await reload());
