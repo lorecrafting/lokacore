@@ -353,7 +353,7 @@ test('a service and a spawn each lead to their own', async () => {
   compiled.spawn_template = true;
   assert.match(await page('Placement'), /come by a spawn, so they have no schedule/);
   opened.delete(`${FILE} rest`);
-  await press('Edit who they are');
+  assert.ok(!labels().includes('Edit who they are'), labels().join());
   await press('a spawn'); // leads to where the rest says which
   await press('Spawns in The Loft');
   assert.deepEqual(opens, ['def:services/mend.json', 'def:populations/hobs.json']);
