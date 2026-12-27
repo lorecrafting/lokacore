@@ -392,7 +392,7 @@ test('a new ending of a quest that extends another waits for the whole goal', as
   delete (source as any).objective;
   assert.match(words((await page())()), /When the player has ring\./, 'read from its parent');
   delete game.quests[RING]; // not compiled yet: what its parent asks for is not known
-  known.made = { ring: FILE };
+  known.made = { 'quest:ring': FILE };
   const draw = await page();
   assert.match(words(draw()), /Its goal is written in the quest it extends\./);
   assert.ok(
@@ -508,7 +508,7 @@ test('a rule for every room, or with a wait, is one line to its own file', async
 test('a quest not in the game yet shows its fields', async () => {
   (known.files as any) = {};
   known.nodes = [];
-  known.made = { ring: FILE };
+  known.made = { 'quest:ring': FILE };
   const draw = await page();
   assert.match(words(draw()), /Not in the game yet: see Checks/);
   assert.ok(labels(draw()).includes('All settings'));
@@ -526,7 +526,7 @@ test('a quest with no start or end says so only once the game holds it', async (
   const kept = game.quests[RING];
   delete game.quests[RING];
   const nodes = known.nodes;
-  [known.nodes, known.made] = [[], { ring: FILE }];
+  [known.nodes, known.made] = [[], { 'quest:ring': FILE }];
   const waits = words((await page('none'))());
   assert.match(waits, /What starts it shows once.*What ends it shows once/);
   assert.doesNotMatch(waits, /Nothing (starts|ends) it/);
