@@ -85,9 +85,9 @@ test('a step changed to another kind is written in its own place', async () => {
 // Breaks (B3): two rows begun beside each other, one written with the other's half.
 test('bands begun beside each other are each written whole', async () => {
   page.at = 'def:resources.json';
-  const bands = () => json('resources.json').resources.resource_1.bands;
-  const at = 'resources.json:["resources","resource_1"';
-  await go('resource 1');
+  const bands = () => json('resources.json').resources.pool.bands;
+  const at = 'resources.json:["resources","pool"';
+  await go('pool');
   await go(`add ${at},"+"]`);
   await go('Words for how full it is');
   await go('Add band');
@@ -210,8 +210,8 @@ const RES = 'resources.json';
 /** A first band, whole but for its key: its write makes text.json too. */
 async function band() {
   page.at = `def:${RES}`;
-  const at = `${RES}:["resources","resource_1"`;
-  await go('resource 1');
+  const at = `${RES}:["resources","pool"`;
+  await go('pool');
   await go(`add ${at},"+"]`);
   await go('Words for how full it is');
   await go('Add band');

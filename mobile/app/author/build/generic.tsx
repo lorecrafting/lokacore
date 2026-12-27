@@ -1,4 +1,4 @@
-// size: allow 379, the generic sheet: one file read, its form's state and its page
+// size: allow 393, the generic sheet: one file read, its form's state and its page
 // The generic sheet (design §6.4, slice 2.3): any source file's fields, drawn from its kind's schema
 // by form.tsx (`def:<file>`). The file and its `/schema/<dir>` are read from the
 // watcher; the server validates each write.
@@ -36,13 +36,14 @@ import { afterFields } from './homes.tsx';
 import { dry } from './fits.ts';
 import { refOf, stem } from './refs.ts';
 import { known } from './known.ts';
+import { refKey } from './given.ts';
 import { heads, quietly } from './ownpage.tsx'; // a cycle: read at render time only
 import { foot, io, refusal } from './roomedit.tsx';
 import { lines, scenic } from './scene.tsx';
 import { calendar } from './play.tsx';
 import { overlaid, settle, whole } from './held.ts';
 import { unplaced } from './unplaced.tsx';
-import { roomy, turns } from './turns.ts';
+import { fares, roomy, turns } from './turns.ts';
 import { refusePlan } from '../../../../kernel/ts/play/spawns.ts';
 import { laidOut } from './palette.tsx'; // a cycle: read at render time only
 import { schedule } from './schedule.tsx';
@@ -300,10 +301,21 @@ export const textWords = (key: string) => {
 /** `file`'s document on the disk, with nothing held for it. */
 const asWritten = (file: string) => (load(file), got.get(file)?.doc);
 
+/** Transport `key` in its own file as the disk has it, once read.
+ * ponytail: one kept in an area's file is left out, and the compiler refuses its pair until both are changed there. */
+const transport = (key: string) => {
+  const file = Object.entries(known.files).find(([r]) => r.endsWith(`:transport/${key}`))?.[1];
+  if (!file || rootFile(file)) return undefined;
+  load(file);
+  const g = got.get(file);
+  return g && { file, doc: g.disk ?? g.doc, was: g.was };
+};
+
 /** The form's state for `file` as read (`g`): its seeds, mechanics, claims, gate and pairs. */
 export function atOf(file: string, g: Got) {
   const def = definitionOf(g.defs, g.kind, g.doc);
   const doc = g.doc as Obj;
+  if (g.kind === 'transports') transport(refKey(doc?.reverse) ?? ''); // read now: a press writes it too
   const npc = def.endsWith('NpcDefinition'); // it has a shop, paid in a resource; an item a food, which restores one
   const paid =
     npc || def.endsWith('ItemDefinition')
@@ -328,7 +340,9 @@ export function atOf(file: string, g: Got) {
     sends: (o) => {
       const w = whole(file, disk, rootOf({ ...g, doc: disk }), g.defs, o, along(disk));
       const text = load('text.json') && got.get('text.json');
-      return w ? turns(at, disk, w, cart, text ?? { doc: {}, was: null }) : [];
+      if (!w) return [];
+      const both = g.kind === 'transports' ? fares(disk, w, transport) : { own: w, back: [] };
+      return [...turns(at, disk, both.own, cart, text ?? { doc: {}, was: null }), ...both.back];
     },
     kind: g.kind,
     words: textWords,

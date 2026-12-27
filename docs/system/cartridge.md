@@ -1068,7 +1068,8 @@ build. The author tools below are reachable only in that bundle (a production ex
   artifact (`text`, `dialogue.<key>.` and `dialogue.<key>_` keys); `GET /schema/<dir>` the source schema with its `$defs` inlined;
   `GET /journal` the entries, newest first (a `/change`'s `what` is `change <file> <fields>`, the
   first step of each op's path, once each, so Recent names what changed). `POST /change {file, was, ops}` sets or deletes JSON
-  fields by path and writes the file in the house format (two-space JSON, a final newline);
+  fields by path and writes the file in the house format (two-space JSON, a final newline); it and `/edit`, writing a thing's first name, write the words a player
+  types for it where those are still only its key ([`known_by.ts`](../../kernel/ts/play/known_by.ts));
   `/edit {file, line, was, words}` replaces the words of one line (a JSON string literal, or a
   scene's `* ` line; a key line, a choice label, words with a tab and, but in a JSON file, words with a newline are refused; an
   optional `shown` is what the Book shows of `key` at once, a many-line `.cut` page's whole words);
@@ -1080,7 +1081,7 @@ build. The author tools below are reachable only in that bundle (a production ex
   `/delete {file, was}` (a room's `layout.json` row goes with it); `/move {file, was, area}`;
   `/new {kind, name, from?, area?, extends?}` runs `mix loka.new` (`area` its `--area`, `extends`
   its `--extends`, `from` its `--from`, the room a cutscene, rule or action is for; refused while any symlink is in the tree) and journals the files it wrote, from
-  a snapshot diff; `/undo {id}`. `GET /templates` lists the abstract NPC and item sources
+  a snapshot diff; `/undo {id}`, or `{ids}` for a gesture of several writes, taken back all or none. `GET /templates` lists the abstract NPC and item sources
   (`dir`, `key`), which the compile drops; templates inside an area bundle file are not listed.
   `GET /world` lists the sibling cartridge folders (`name`, the `cartridge.json` title) and the
   `current` one; `POST /world {name, new?, from?, title?}` switches to a listed sibling, or with `new`

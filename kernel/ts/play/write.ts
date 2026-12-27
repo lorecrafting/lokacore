@@ -1,4 +1,4 @@
-// size: allow 340, the write routes share one tree, guard and journal; /delete's reference gate and row delete join them
+// size: allow 352, the write routes share one tree, guard and journal; /delete's reference gate and row delete join them
 // The editor's write path (docs/system/cartridge.md#author-preview): `GET /source`, `/schema/<dir>`
 // and `/journal`, and the POST routes that change the source tree. Every path a body names goes
 // through `guarded` (guard.ts) once; every write is a `.tmp` and a rename, recorded in the journal
@@ -18,6 +18,7 @@ import { type Bytes, current, DIRS, guarded, named, placed, refuse, Refused } fr
 import { newRefused, ROOTS, SCHEMAS, rootFile, sha256, stale, there } from './guard.ts';
 import { apply, type Op } from './edit_model.ts';
 import { gate, others, still, users } from './find.ts';
+import { knownBy } from './known_by.ts';
 import { edit, located } from './prose.ts';
 import { compiledCartridge, ids, restructure, set } from './scene_card.ts';
 import { loka, opened, worlds } from './worlds.ts';
@@ -101,7 +102,8 @@ function change(t: Tree, { file, was, ops }: Sent) {
     refuse(400, (e as Error).message); // apply throws only its Refused, which names the reason
   }
   const fields = [...new Set((ops as Op[]).map((op) => op.path[0]))].join(' '); // Recent names what changed (loka-hcnlh.131)
-  return done(t, `change ${file} ${fields}`.trimEnd(), [{ file, before, after: json(doc) }]);
+  const after = knownBy(file, before, json(doc), json);
+  return done(t, `change ${file} ${fields}`.trimEnd(), [{ file, before, after }]);
 }
 
 const ROWS = ['facts', 'resources', 'attributes']; // root files of `{"<name>": {"<key>": definition}}`
@@ -170,15 +172,26 @@ function move(t: Tree, { file, was, area }: Sent) {
   ]);
 }
 
-function undo(t: Tree, { id }: Sent) {
-  const entry = t.journal.find((e) => e.id === id) ?? refuse(404, `no journal entry ${id}`);
-  for (const c of entry.files) {
+/** Takes back `id`, or a gesture's `ids`: all or, when one cannot be, none, as a compile's reload between two requests
+ * would lose the second (loka-mgcff.21). */
+function undo(t: Tree, { id, ids = [id] }: Sent) {
+  if (!Array.isArray(ids) || !ids.length) refuse(400, 'ids: a list of journal ids');
+  const known = (n: unknown) => t.journal.some((e) => e.id === n);
+  for (const n of ids) if (!known(n)) refuse(404, `no journal entry ${n}`);
+  const entries = t.journal.filter((e) => ids.includes(e.id)); // newest first
+  const left = new Map<string, Bytes>(); // each file as the entries taken back so far leave it
+  for (const c of entries.flatMap((e) => e.files)) {
     const path = guarded(t.root, c.file, there(join(t.root, c.file)) ? 'read' : 'create');
-    const bytes = current(path);
+    const bytes = left.has(c.file) ? left.get(c.file)! : current(path);
     if (bytes !== c.after) refuse(409, { file: c.file, bytes, sha256: sha256(bytes) });
+    left.set(c.file, c.before);
   }
-  const back = entry.files.map((c) => ({ file: c.file, before: c.after, after: c.before }));
-  return done(t, `undo ${entry.what}`, back, id as number);
+  return entries
+    .map((e) => {
+      const back = e.files.map((c) => ({ file: c.file, before: c.after, after: c.before }));
+      return done(t, `undo ${e.what}`, back, e.id);
+    })
+    .at(-1)!;
 }
 
 async function create(t: Tree, { kind, name, from, area, extends: up }: Sent): Promise<Answer> {
@@ -283,7 +296,10 @@ function get(t: Tree, url: string, { places, artifact }: Last): Answer | undefin
 type Post = (t: Tree, sent: Sent, artifact?: string) => Answer | Promise<Answer>;
 const POSTS: Record<string, Post> = {
   '/change': change,
-  '/edit': (t, sent) => edit(t.root, sent, (what, c) => done(t, what, [c])),
+  '/edit': (t, sent) =>
+    edit(t.root, sent, (what, c) =>
+      done(t, what, [{ ...c, after: knownBy(c.file, c.before, c.after!, json) }]),
+    ),
   '/set': (t, sent, artifact) =>
     set(
       t.root,

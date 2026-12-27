@@ -20,7 +20,10 @@ test('a field that names a thing leaves out those of its kind the compiler refus
         bram: { room: at('hall'), resource_starts: { coin: 5 } },
         wolf: { room: at('wood'), attack: {} },
         bear: { room: at('den'), attack: {} },
+        cook: { room: at('hall'), resource_starts: { shell: 1 } },
+        monk: { room: at('hall'), resource_starts: { calm: 1 } },
       }),
+      resources: refs('resource', { coin: { gain: 0 }, shell: { gain: 0 }, calm: { gain: 1 } }),
       quests: refs('quest', { rounds: { patrol: {} }, errand: {} }),
       items: refs('item', {
         oil: { fuel: { kind: 'supply', unit: 'cup' } },
@@ -40,9 +43,13 @@ test('a field that names a thing leaves out those of its kind the compiler refus
   // what the one paid has, whether they carry the player or do them a service
   assert.deepEqual(all('resource', ['currency'], pools, { recipient: at('bram') }), ['coin']);
   assert.deepEqual(all('resource', ['currency'], pools, { provider: 'bram' }), ['coin']);
-  // who has the coin they are paid in, never a beast; and a new one has it
-  assert.deepEqual(all('npc', ['recipient'], people, { currency: at('coin') }), ['bram']);
-  assert.deepEqual(all('npc', ['provider'], people, { currency: 'coin' }), ['bram']);
+  // who can be paid for a way, in their own money (turns.ts `fares`), never a beast nor one whose pool refills; who has
+  // the coin a service is paid in; and a new one has it
+  const payees = ['bram', 'cook', 'monk', 'wolf'];
+  assert.deepEqual(all('npc', ['recipient'], payees, { currency: at('coin') }), ['bram', 'cook']);
+  assert.deepEqual(all('npc', ['provider'], payees, { currency: 'coin' }), ['bram']);
+  assert.deepEqual(all('resource', ['currency'], ['calm'], { recipient: 'monk' }), []);
+  assert.deepEqual(all('resource', ['choices', 0, 'lesson_payment', 'resource'], ['calm'], { npc: 'monk' }), ['calm']); // prettier-ignore
   assert.deepEqual(fitted(['recipient'], 'npc', { currency: at('coin') }), { resource_starts: { coin: 0 } }); // prettier-ignore
   // who can be fought, in the room they are in, whichever of the two is chosen first
   assert.deepEqual(all('npc', [...row, 'npc'], people, kill({})), ['wolf', 'bear']);

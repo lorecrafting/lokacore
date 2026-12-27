@@ -1,7 +1,6 @@
-// size: allow 745, one mocked /story serves World settings, the root files and Turn on commerce's Add shop
-// The world's settings' modules and files, and the World card's block (author/build/worldtab.tsx and world.tsx, slices 6.1a-b): a resource's new
-// entry as newEntry makes it, a cartridge field picking a root file's key, and a capability's Turn
-// on, after which Add…'s Mechanics offers its field.
+// size: allow 750, one mocked /story serves World settings, the root files and Turn on commerce's Add shop
+// The world's settings' modules and files, and the World card's block (author/build/worldtab.tsx and world.tsx): a resource's
+// new entry, a cartridge field picking a root file's key, and a capability's Turn on, after which Add… offers its field.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -65,6 +64,7 @@ const posts: { file: string; ops: { path: string[]; value?: unknown; delete?: tr
 async function api(path: string, sent?: any): Promise<[number, any]> {
   if (sent) {
     posts.push(sent);
+    if (sent.kind) return [200, { files: ['resources.json'] }]; // /new
     if (stale) return (await stale, (stale = undefined), [409, 'stale']);
     for (const { path: p, value } of sent.ops) {
       let o = files.get(sent.file);
@@ -164,7 +164,16 @@ test('with no resources.json, a cartridge resource field refuses gold and offers
   input.props.onBlur();
   await settle();
   assert.deepEqual(sent(), []);
-  assert.ok(s.shown().some((x) => x.props?.onPress && words(x) === 'New pool'));
+  const make = () => s.shown().find((x) => x.props?.onPress && words(x) === 'New pool');
+  // break (final use F40): New pool making a `resource_1`, whose key is the only name a player ever sees
+  input.props.onChangeText('');
+  (make().props.onPress(), await settle());
+  assert.deepEqual(posts, []);
+  assert.ok(s.shown().some((x) => /^Type the name first, in .+, then press/.test(words(x))));
+  input.props.onChangeText('Gold Crowns');
+  (make().props.onPress(), await settle());
+  assert.deepEqual(posts[0], { kind: 'resources', name: 'gold_crowns' });
+  assert.deepEqual(posts.splice(0)[1]!.ops[0]!.value, 'gold_crowns');
   files.set('resources.json', kept).set('cartridge.json', cart);
   input.props.onChangeText('mv');
   input.props.onBlur();
@@ -196,7 +205,7 @@ test('a resource New hp writes {}, focus the blank row; gold offers its typed fi
 });
 
 // Breaks: the name of a mechanic the world leaves out, or what a part sets, finds nothing; one it has is found as if it
-// did not; or a press on it does not open it.
+// did not; or a press does not open it.
 test('search finds a mechanic not turned on, or a part of World settings, and opens it there', async (t) => {
   const cart = structuredClone(files.get('cartridge.json'));
   t.after(() => ((storyFiles = {}), seek(''), files.set('cartridge.json', cart)));
@@ -515,8 +524,7 @@ test('a click on another field’s match keeps what was typed here', async (t) =
 // break: focus leaves the field unscrolled, the first six by name or +N more
 // missing before a keystroke or +0 more shows, the held key is not marked, the typed key is sent before the pressed one
 // in a click's or a tap's event order, a non-key leaves the field, the refusal is read per keystroke
-// (also after a refused leave) or at the sheet's top, +N more is off, or a press on the held key or an
-// emptied field's blur leaves the typed text showing
+// (also after a refused leave) or at the sheet's top, +N more is off, or the typed text stays after a press on the held key
 /** A press on field `g`'s match `k`, its events in `steps` order; any polite line after each step. */
 async function picked(g: Awaited<ReturnType<typeof compiled>>, k: string, steps: string) {
   const row = g.s.shown().find((x) => String(x.key).startsWith('picks '));

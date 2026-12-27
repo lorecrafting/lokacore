@@ -1,7 +1,7 @@
 // The Story map's model (docs/rnd/story-map-design-2026-11-05.md section 11 S1) over a planted copy
 // of scene_sampler: two dialogues joined by `then` (one in an area folder), a choice_resolved
 // reaction, a room no exit reaches and an outline.json.
-// size: allow 520, K1b's condition nodes sit with the rest of the map's model.
+// size: allow 531, K1b's condition nodes sit with the rest of the map's model.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
@@ -351,16 +351,27 @@ test("the map's rooms: file, area by folder or bundle, exits and layout cell", (
 
 // Break: rows keyed by the wrong node (an area folder's, a `.scene` as other than its dialogue),
 // or a row of a file with no node (text.json) given one, or a row with no file (`rel: null`, a
-// `placeholder_tilde` on a text key) throwing, which blanked the map, hierarchy and inspector.
+// `placeholder_tilde` on a text key) throwing, which blanked the map, hierarchy and inspector; or a behaviour,
+// whose file no node defines, losing its rows and its unwritten lines.
 test("the compile's diagnostics by node", () => {
-  const [near, far, scene] = ['rooms/village_green.json', hub, 'scenes/greet.scene'].map((rel) => ({
-    rel,
-  }));
-  const model = story(src, dev, [near!, far!, scene!, { rel: 'text.json' }, { rel: null }]);
+  const hums = 'areas/shed/behaviours/hums.json';
+  const [near, far, scene, own] = ['rooms/village_green.json', hub, 'scenes/greet.scene', hums].map(
+    (rel) => ({ rel }),
+  );
+  mkdirSync(join(src, 'areas/shed/behaviours'), { recursive: true });
+  put(hums, { reactions: { hum: { narration: prose('~') } } });
+  const rows = [near!, far!, scene!, own!, { rel: 'text.json' }, { rel: null }];
+  const model = story(src, dev, rows);
+  rmSync(join(src, 'areas/shed'), { recursive: true });
+  assert.deepEqual(
+    model.todo[hums]?.map((t) => [t.file, t.placeholders.length]),
+    [[hums, 1]],
+  );
   assert.deepEqual(model.diagnostics, {
     [green]: [near],
     [ref('dialogue', 'hub')]: [far],
     [ref('dialogue', 'greet')]: [scene],
+    [hums]: [own],
   });
 });
 

@@ -45,7 +45,8 @@ export const meant = (fact: string) => {
   const words =
     known.story?.facts?.find((f) => f.ref === fact || f.key === fact)?.meaning ??
     Object.entries(built).find(([ref]) => ref === fact || keyOf(ref) === fact)?.[1].meaning;
-  return words && !unwritten(words) ? words.split(/ \(|[;.]/)[0]!.trim() : undefined; // else its key as words
+  const said = words && !unwritten(words) ? words.split(/ \(|[;.]/)[0]!.trim() : '';
+  return !said || /\w_\w/.test(said) ? undefined : said; // else, or where the engine's own says a key, its key as words
 };
 /** Conversation `ref` by who it is with; one of several with them, by its first words too (before it has any,
  * by its key as words: all there is to tell it by). */

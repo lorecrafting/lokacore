@@ -2,6 +2,7 @@
 // a press can open the field there; what no sentence says stays under Everything else (thing.tsx).
 import { often } from '../../../../kernel/ts/play/say.ts';
 import type { Step } from './formwrite.ts';
+import { joined } from './personsaid.ts';
 
 /** Words, a value at its path in the file, or (`go`) what opens a part of the page. */
 export type Piece = string | { path: Step[]; text: string } | { go: string; text: string };
@@ -119,12 +120,17 @@ const SAY: Record<string, Say> = {
     ...[v(named('skill', b.skill), 'bandage', 'skill'), '.'],
   ],
   mass_grams: ({ mass_grams }, v) => ['It weighs ', v(weighs(mass_grams), 'mass_grams'), '.'],
+  behaviours: ({ behaviours: all }, v, named) => [
+    `It has the behaviour${all.length === 1 ? '' : 's'} `,
+    ...joined(all.map((b: any, i: number) => [v(named('behaviour', b?.behaviour ?? b), 'behaviours', i)])), // prettier-ignore
+    '.',
+  ],
 };
 
 /** What item `d` is, a sentence a part it has, in one order; a value still to be written reads `…`. */
 export function itemSaid(d: Obj, named: Named, hour = 3600): { part: string; said: Piece[] }[] {
   const v = (text: unknown, ...path: Step[]): Piece => ({ path, text: String(text ?? '…') });
   return Object.keys(SAY)
-    .filter((k) => d[k] !== undefined && d[k] !== false)
+    .filter((k) => d[k] !== undefined && d[k] !== false && !(Array.isArray(d[k]) && !d[k].length))
     .map((part) => ({ part, said: SAY[part]!(d, v, named, hour) }));
 }

@@ -125,6 +125,13 @@ test('a shut part says what is typed in it and not saved', async (t) => {
     assert.match(says(), said);
   await s.press('Movement');
   assert.doesNotMatch(says(), /“m”/);
+  // words of its own are kept in text.json, and only its part says them
+  drafts.clear();
+  drafts.set('text.json:["woke"]', 'w');
+  const died = await page({ ...CART, world: { ...CART.world, death: { text: { woke: 'woke' } } } });
+  const all = died.drawn().map(words).join('|');
+  assert.match(all, /Combat and death Not saved: “w”/);
+  assert.doesNotMatch(all, /(Movement|name\.|Mill\.) Not saved/);
 });
 // Breaks: a part started and not written yet hidden by shutting the row it stands under, with nothing to say it waits.
 test('a shut part says that something started in it is not in the game yet', async (t) => {

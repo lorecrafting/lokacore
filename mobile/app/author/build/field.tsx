@@ -69,6 +69,7 @@ let unconfirmed = new Set<string>();
 const enc = encodeURIComponent;
 
 export const attach = (given: Hooks) => void (hooks = given);
+export const book = () => hooks!; // linkword.tsx's
 /** A pushed message: the keys whose written words the last compile refused. */
 export const heard = (keys: string[] = []) => void (unconfirmed = new Set(keys));
 
@@ -203,11 +204,11 @@ export const walkable = (todoOnly: boolean) =>
     .sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1)); // 4: b follows a
 /** A phone has no Enter or Esc to read about: it shows these acts in place of the caption. */
 const coarse = () => globalThis.matchMedia?.('(pointer: coarse)').matches;
-// placeholder words (the owner writes the final): a fetch that never reached the server
-const down = (): [number, string] => [0, 'The server did not answer. Try again.'];
+// a fetch that never reached the server
+export const down = (): [number, string] => [0, 'The server did not answer. Try again.'];
 
 /** Where the files hold `key`'s line `words`: a `.scene` choice's, else /line's answer. */
-const read = (h: Hooks, key: string, words: string): Promise<[number, any]> =>
+export const read = (h: Hooks, key: string, words: string): Promise<[number, any]> =>
   Promise.resolve(h.scene?.(key))
     .then((s): [number, any] | Promise<[number, any]> =>
       s ? [200, s] : h.api(`/line?key=${enc(key)}&words=${enc(words)}`),
@@ -251,8 +252,7 @@ async function edit(h: Hooks, key: string, i = 0) {
 }
 const ids = () => left(field?.id).map((l) => l.id) + '';
 let listed = ''; // the lines the strip and Checks drew last as left
-/** The Book, and the strip where its lines left are others now. */
-const draw = (h: Hooks) => (h.redraw(), listed !== (listed = ids()) && strip.redraw());
+const draw = (h: Hooks) => (h.redraw(), listed !== (listed = ids()) && strip.redraw()); // the strip too
 /** The lines left with what was typed in them unsaved (Checks' first rows), or just discarded. */
 export const unsaved = () => ((listed = ids()), left(field?.id));
 export const notSaved = () => unsaved().filter((l) => !l.dropped).length + leftFields().length;
@@ -307,7 +307,7 @@ export function go(key: string, refused: (note: string) => void = () => {}, i = 
   return here;
 }
 const EMPTY = 'Nothing is written here now.';
-const STALE = 'Out of date: this line changed since the last compile.';
+export const STALE = 'Out of date: this line changed since the last compile.';
 /** A pushed message's changed files: the open field's file changed, and its line with it, opens
  * the notice unasked. */
 export function changed(files: { file: string }[] = []) {

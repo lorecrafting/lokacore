@@ -755,7 +755,7 @@ cause stays (the other tab open) the same sentence returns, with no count or ext
 needs the cause and a reload after fixing it: under the headline it shows the failure's kind and
 message, and every cause except `cartridge_error` (its own text and controls, [save](save.md))
 offers **Try again**, even one a reload cannot clear (a damaged or newer save); the lock keeps its
-sentence. That tab has no Build either: the save is open in another, and Build in both would write over each other. A reload that takes both tabs at once can hand the save, and Build, to the other; and two addresses of one world (`localhost` and the phone’s) have a save each, so both have Build (loka-mgcff.20, loka-mgcff.21). Start over shows only where `failed.startOver` allows it and always asks first
+sentence. That tab has no Build either: the save is open in another, and Build in both would write over each other. A reload that takes both tabs at once can hand the save, and Build, to the other; and two addresses of one world (`localhost` and the phone’s) have a save each, so both have Build; there, words changed under a box being typed in are asked about before they are written over (Changed on disk, below) (loka-mgcff.20, loka-mgcff.21). Start over shows only where `failed.startOver` allows it and always asks first
 (loka-hcnlh.125).
 [words](../../mobile/app/book/words.ts) owns the sentences. Those
 boundaries live in [session](../../mobile/packages/game-view/session.ts),
@@ -948,7 +948,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   builder field holds compiles from its focus to its commit (Enter, blur, a picker closing) and
   releases only a Hold it took; tabbing to the next field keeps it. With no field focused, a
   compile reloads the Book as usual: Build, the open sheet and its scroll are kept beside the place
-  and come back after the reload. The plain dev preview and a release draw no strip.
+  and come back after the reload. Until the new page has drawn itself, the window shows the page as it was, which takes no
+  press, never an empty window (`build/stay.ts`). The plain dev preview and a release draw no strip.
 - **Safe areas** (phone). The page draws under the notch and home bar (`viewport-fit=cover`); the
   document behind the Book is painted the Book's current paper, night included, so no light band
   shows at an edge or in an overscroll. The Build strip pads its top and sides by the safe-area
@@ -982,10 +983,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   room rows are greyed (`the Book shows no room yet`). The Add sheet stays under the sheet a row
   opens, so Back returns to it.
 - **Checks.** While Build is on the strip carries a button `Checks N`, N the not
-  saved, refused, not confirmed and unwritten counts together, plain `Checks` at none (audit F2.4,
+  saved, refused, to look at, not confirmed and unwritten counts together, plain `Checks` at none (audit F2.4,
   F13.1); it stands out while a line or a field is not saved ([author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue)). It opens
   the Checks sheet, or closes it when open. The sheet's title is the badge: `Checks`, then
-  ` · N not saved`, ` · N refused`, ` · N not confirmed`, ` · N unwritten` for each nonzero count, in that order
+  ` · N not saved`, ` · N refused`, ` · N to look at`, ` · N not confirmed`, ` · N unwritten` for each nonzero count, in that order
   (never `~`, ruling 9; this and the page count replace §4.1's `~ 4 here · 41`).
   **Page count** (loka-hcnlh.147, the owner's writing gauge): after ` · N unwritten`, ` · M here`,
   M the unwritten text keys the drawn page holds, a choice's label and a line whose field is open
@@ -1009,10 +1010,12 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   line any more; loka-hcnlh.178), then what the compile refused, all of one thing's together, then what is not confirmed. `Discard` on a line not saved drops its words and
   turns, in its place, into `Restore` (`discarded.`), until the line is next edited or the page reloads. A field left with
   words it or the compile refused is such a line too (`<name>: weight (grams) not saved.`; loka-mgcff.19): the name opens its page at the field, and `Discard` drops the words for good. A refusal of no file is `The world: …`, plain text.
+  A description or room line with no word that leads to its thing says so (`Attic: description: no word here leads to “iron stove”, so it cannot be pressed.`), and `Link a word` under it asks which:
+  the line's own words stand there as presses, and the one chosen is linked, one write and one Undo (`linkword.tsx`; loka-mgcff.21). No markup is asked for.
   `Worth a look`: what the compile warns of, then what the reports find to mend (`mend.ts`, in `/story`; loka-mgcff.23), one sentence for each kind that has something:
   rooms the player cannot reach (never one that works from afar: a store, a vault, where a road or an arrest leads), a price above the most the player can hold, a money that things cost and
   nothing gives, an item that sells back for more than it costs, and a line that nothing says. It names the things rather than counting them; a name opens its page at the price or the line.
-  These come with `/story`, after the compile, so the badge does not count them; the tables stay on the [command line](cartridge.md). `Still to write`: a row a thing, its name, then the name of each field with words to write (GET `/todo`, asked again per
+  These come with `/story`, after the compile; the badge counts each thing they name under `to look at` once they have, but not while a refusal stands; the tables stay on the [command line](cartridge.md). `Still to write`: a row a thing, its name, then the name of each field with words to write (GET `/todo`, asked again per
   compile), each a press. What the badge counts and the list does not hold has a row of its own, so the two never disagree.
   A row whose line this page draws as a field closes every open sheet (on a phone one left open would cover the line; beside the page the pane covers
   nothing, so it stays) and opens that field. Any other opens the thing's page with the cursor in the field, on top of Checks, so Back returns to the list; a refusal that names
@@ -1143,6 +1146,9 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   - **It asks first.** An Add that needs something only the author can say is drawn on its page at once and held (`held.ts`): `Not in the game yet. It still needs: <names>.` stands over its
     fields, nothing is written, and the pick or word that completes it writes it whole. One removed, or left by a reload, was never in the game. What is written always comes from the file on the disk, so other presses on the page never carry a held part with them. A held part is a new row at its list's end, or a change that is written in its own place. While a list holds one, `Move up`, `Copy` and `Remove` on its other rows are dim and say `Finish or remove the new <row> first.` (`changed` for a change), and one new row waits at a time; its own `Remove` always works. When an Undo or an edit made elsewhere moves the rows, it goes with its own row; when that row is not to be told (gone, or one of two alike), or the file was deleted and another has its name, it is written nowhere and its words stay on the page's head: `What this was in has changed, so it was not written: <words>.`, until `Remove`, on its own page and in its Fields. A thing moved to another area takes along what is held and typed in it. One that waits for something another part of the game must have first is
     dim and says it: `needs a person with Attack first`.
+  - **A new thing's name is what the player types.** A thing just made is known to the player by its key alone (`item_1`). The first name written on it writes its `keywords` too
+    (a door's and a pattern's as well; a transport detail's `aliases`): the name and its last word, lower case, no article, in the same write and Undo ([`known_by.ts`](../../kernel/ts/play/known_by.ts)). Words
+    the author gave are never changed, nor those of a thing whose name was written already, unless its key is a counted one. `New pool` or `New attribute` in a field takes what is typed there as the name.
   - **The last of a list.** Taking out the last of a list that needs one takes out the list; where the thing must have the list, it is refused in place: `At least one is needed here.` A list that needs two or more (the cases of a schedule's hour, a scene's choices) never goes while something is left in it: `At least 2 are needed here.`
   - **A thing is picked by name** (`refs.ts`, `fits.ts`). Each field that names a thing offers only those the compiler takes there, with `New <kind>` where one can be made there. A name of none is refused in its place.
   - **A number or an hour** says under its box why it does not take what was typed, before anything is sent: `Type a whole number.`, `It is 1 or more.`, `Type a whole hour, such as 20:00.` (`20` and `20:00` are the same hour).
@@ -1238,7 +1244,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 - **Changed on disk (409).** The field keeps the draft; under it: `Changed on disk since you
   opened it.`, their words, and Keep mine (writes the draft over their line, found again) or Take
   theirs; only Open source when their line is not found exactly once. It opens unasked when a
-  pushed change alters the field's line.
+  pushed change alters the field's line. A typed box on a page of Build's asks the same once it is left
+  (`theirs.tsx`), whatever changed its words since it was drawn: another program, or Build open at another address, as on
+  a phone. Until it is answered nothing is written and the words stay in the box, over a reload too; the
+  box's own last save is not asked about.
 - **Behind the compile** (a Checks row naming a line this page does not draw, whose words `/open`
   no longer finds, a 404: the page was drawn before the last compile). Under that row, in a row of
   its own (the No-field note's look and timing), read politely: `Changed since the last compile:
@@ -1385,7 +1394,7 @@ Every edit here runs, refuses and answers a pending Delete question as *Edits on
   old words), else the one name whose file words they are; two things drawn in the same words get
   none. A room's own title never takes one, both unwritten included.
 - **A person reads as who they are** (`itempage.tsx`, `personsaid.ts`; loka-mgcff.3), as an item does: where they start, then a sentence for each
-  part: `They have 1 conversation, 2 things to sell and 3 services.` `They have the behaviour walks out.` (each their file lists; its name opens its page, but one two areas each have) `Their day: The Mill from 6:00 and The Loft or The Hall from 20:00.` `They have 5 hit points and can fight: they hit 60% of the time and
+  part: `They have 1 conversation, 2 things to sell and 3 services.` `They have the behaviour walks out.` (each their file lists, or the pattern they follow where it lists none; its name opens its page, but one two areas each have) `Their day: The Mill from 6:00 and The Loft or The Hall from 20:00.` `They have 5 hit points and can fight: they hit 60% of the time and
   do 1 to 2 damage.` `They are hostile when …`, `They attack when they walk in.`, `They arrest the player and take them to The Cell.` An hour that depends names each room it may send them to, the usual one first. Another name says when: `If it is night, they are called “a hooded man”.`
   A condition is said when it is one line, counted when it is one plain list (`2 things are true`, `one of 3 things is true`), else `a longer condition holds`: a group in a group and a `not` over one have no true count.
   One who can never be fought says so (`They have 20 hit points and cannot be attacked.`), as does one with an attack and no hit points. What other files hold (a shop's
@@ -1396,10 +1405,10 @@ Every edit here runs, refuses and answers a pending Delete question as *Edits on
   immunities and drops, an Add for each they lack, and `Simulate fights`; in a world with no combat it says to set that up first.
   `Attitude: can be hostile or friendly` (`wary` where neither) is a part of its own; `Coin and pools` names the pools. A hostile person with an attack is given `Words as they attack`, unwritten, in the
   same write, as the compile asks for it; unwritten, it goes with either. `Add case` stands a case to fill in before the last. `Shop` heads each ware `<item>: the player pays 4, gets 1`, and ends with
-  what restocks it. `Services` is a line for each, `<name>, for 3 pennies` (`for goods` when free, `<name>: the price is 1, in pennies`), opening its fields. An open
+  what restocks it. `Services` is a line for each, `<name>, for 3 pennies` (at no price `for goods` where goods are handed over, else `free`; `<name>: the price is 1, in pennies`), opening its fields. An open
   part's required numbers stand side by side. *Why not* adds, for one where their schedule sent them, `by their schedule from 6:00`.
 - **An item reads as what it is** (`itempage.tsx`, `itemsaid.ts`, the shared parts in `quiet.tsx`; loka-mgcff.2). Its page is its description,
-  then a sentence for each thing it is (`Eating it restores 5 MV.` `It weighs 200 g.`) and where it starts. While it is being edited two folds follow, shut until pressed:
+  then a sentence for each thing it is (`Eating it restores 5 MV.` `It weighs 200 g.` `It has the behaviour hums.`, its pattern's too) and where it starts. While it is being edited two folds follow, shut until pressed:
   `＋ Add to it` and `Everything else` (a line for each of its parts, `All settings`, Delete). A pencil in the margin, always there and faint, stands beside the words and
   beside the sentences. The words' pencil turns them into the `Name` and `Description` fields, which stand open by themselves while either is unwritten. The sentences'
   pencil marks each value its own file writes; a press on one opens its field below, one at a time. What a parent gives it is said and not marked,
@@ -1470,7 +1479,7 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
 - **`Conversation`**, under the person's `＋ Add to it`, makes `dialogue_N` spoken by the person and leaves it open there. In a world without
   conversations it also turns them on and says so once, `Turned on conversations for this world.`
 - **`Shop`**, there too. A person with none gets one, all of it one Undo: it turns commerce on,
-  makes a resource when the world has none a shop can be paid in and an item when the person holds none, then
+  makes a pool when the world has none a shop can be paid in, once the author has typed its name in `money name` (asked before anything is written: its key is the only name a pool has), and an item when the person holds none, then
   offers that item at 1. A person that extends another opens at `Add…` instead (the shop may be the parent's).
 - Not here: `Preview as…` on this page, ordering conversations by hand (the owner: not now), a `.scene`'s lines (*Rows*).
 - **On the Book's page** ([builder mode §4.6](../rnd/in-game-builder-mode-2026-11-19.md)).
@@ -1587,15 +1596,16 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
   which opens the whole list; with none, a line says so and what can. `Learn it in the playtest` and `Apply to player` are recorded steps of the playtest, or a line says the player has it already.
   A skill has no such press: only an answer teaches one. A spell (an action cast by its word) is a kind of its own in Project; its `New spell` takes the word, letters alone, and makes the action
   with the fact that says it is learned. Nothing says a word to the player for a spell not yet learned: the game refuses it as any unknown word.
+  The built-in action an action runs is picked from those the game has, and one that needs more than itself (a way to travel's, a service's) is offered no other.
 - **A spawn's, a transport's, a building's, a liquid's and a bleed's own page** (`worldpage.tsx`, `worldsaid.ts`; loka-mgcff.9). The words the player reads there (a spawn's are its person's, whose
   page changes them; a building's other descriptions each under `If <condition>:`), then what it is in sentences whose values open their fields under them, as an item's. Each says what the engine
-  does: a spawn fills up to its number by day and by night and none leaves at dawn; one with both at 0 comes only by a rule; a free transport names no money, and its page draws no field for who is paid until it has a fare, when only who can be paid is offered; a building's statuses are the one it has
+  does: a spawn fills up to its number by day and by night and none leaves at dawn; one with both at 0 comes only by a rule; a free transport names no money, and its page draws no field for who is paid until it has a fare, when only who can be paid is offered, and one paid in another money brings it with them, on its way back too, in the one press; a building's statuses are the one it has
   when raised or mended and the one mending cures. A bleed is a path, `It begins`, `When a hit starts it again`, `While it lasts`, `It ends`, and a sentence says whose hit gives it, each name a way there.
 - **A service's, a door's or lid's and a topic's own page** (`servicepage.tsx`, `servicesaid.ts`; loka-mgcff.23). A service's words as it is used, then in sentences whose values open their fields under them:
   who sells it, in the same room, and for how much (a price of none is not said; a price of one has a sentence of its own, as a money is named for many of it); what the player gets, or the step it takes; what they hand over, where that is kept, and what they get for it, at once or after a time (work that hands over no thing says only when it is done); and the fact that says they
-  have it, until which is no again they cannot have it twice. That fact, and a topic's, is said by what it means; a topic's leads to it on the Facts page, which leaves out a service's own, as the engine writes it. A door says the rooms it stands between, a lid the item it is on, or a line says it is on neither yet; then how it starts, what locks it (with no
+  have it, until which is no again they cannot have it twice. That fact, a topic's, and one in any condition or step is said by what it means, where it has a meaning with no key in it; a topic's leads to it on the Facts page, which leaves out a service's own, as the engine writes it. A door says the rooms it stands between, a lid the item it is on, or a line says it is on neither yet; then how it starts, what locks it (with no
   key, nothing does), what the player must meet to open it, and what they call it. A topic says the fact the player knows it by. Each name is a way to its page. A person's services, a way's door, an item's lid and Project lead here.
-- **A behaviour's own page** (`behaviourpage.tsx`; loka-mgcff.23). How many rules it has, each then under its own name as a rule's page has one: when it happens, only if, what it does, each its own pencil, and how often. A
+- **A behaviour's own page** (`behaviourpage.tsx`; loka-mgcff.23). Its head counts the lines still to write, as any page's does. How many rules it has, each then under its own name as a rule's page has one: when it happens, only if, what it does, each its own pencil, and how often. A
   value the holder fills reads `the holder` or `the given <name>`, and so does a whole condition, event, step or list of steps the holder fills (a group whose list they fill is one line, `all of the given <name>`), over which no pick is offered (a condition is still joined, turned round or removed); what each holder is asked for is one sentence. `Edit its rules` adds, names and removes them: a new one says what it still needs, and nothing is written until it is whole. `Who has it` lists each person and item that has it, a way there.
 - **A spawn's fields** (`spawn.tsx`, [`spawns.ts`](../../kernel/ts/play/spawns.ts)), each opened by its value in the page's sentences. Each pick offers only what compiles: who has hit points, an attack and is a spawn template placed where a way leads out; a room joined to
   another both ways with no door; a room next to where they come in, each other one saying why not (`Not The Cell: there is a door between.`).
@@ -1616,7 +1626,7 @@ is its opening line and the lines its answers lead to (`kernel/ts/play/script.ts
     room, speaker or area beside them, else their place among the alike (`(1 of 2)`); a conversation is its first words, a rule its *When*. A press opens the thing's own page,
     else its `def:<file>` sheet; a conversation, its line on its speaker's page. To play from a room is on the Map, on its page and among Search's commands, not here.
   - **New.** Under `＋ Add something` stands `New <kind>` for every kind that can be made. It makes the kind's
-    starter under a free key, and turns on the modules it needs; a kind whose key is the author's (text, behaviours) has a field for it before its New, which says what to type first while that is empty.
+    starter under a free key, and turns on the modules it needs; a kind whose key is the author's (text, behaviours, a pool, an attribute: the last two have no other name) has a field for it before its New, which says what to type first while that is empty.
     What is made while the world does not compile is listed and has its page like any other (`newborn.ts`). A behaviour is listed before anyone has it.
     A person, item or quest opens its own page, a fact its line on Facts, any other the sheet of the file it wrote (its own, else the one it changed).
   - **Search.** Rows are ranked by [`palette.ts`](../../kernel/ts/play/palette.ts): what is called just that, by name or key, then a name or key that starts with it, one that

@@ -1,4 +1,4 @@
-// size: allow 396, its cases share one served world
+// size: allow 431, its cases share one served world
 // npm run test:build (loka-hcnlh.33): the in-game builder's browser cases.
 // It compiles a copy of toolbox_showcase with `bin/loka dev --watch`, serves the author preview on
 // free ports, and drives the Book with Build on in stable Chrome at 390 and 1280 px, as phone.ts does
@@ -20,6 +20,7 @@ import {
   search,
   quiet,
   sheet,
+  stays,
   undo,
   until,
   wrote,
@@ -106,7 +107,7 @@ async function refusal(p: Page) {
   assert.doesNotMatch(await row.innerText(), /toolbox|schemas\/|\.json\b|mass_grams/);
   await row.getByRole('link', { name: 'an oilskin coat' }).click(); // its file's sheet, the field at fault outlined (form.tsx aiming)
   assert.ok(await box().evaluate(ringed), 'the field at fault is outlined');
-  return [refused, lastGood];
+  return lastGood;
 }
 
 /** Undo pressed once more: an undone write offers no Undo of the undo, but the one of the write before it, the first. */
@@ -161,12 +162,11 @@ test(
         { times: 1 },
       );
       await set('900');
-      const [refused, lastGood] = await refusal(p);
+      const lastGood = await refusal(p);
       assert.equal(mass(), -1);
       await undo(p).click();
       await until(() => mass() === 600, 'Undo put back 600');
-      await refused.waitFor({ state: 'detached' });
-      await lastGood.waitFor({ state: 'detached' });
+      await lastGood.waitFor({ state: 'detached' }); // Checks still says 1: the room not reached
       assert.ok(!(await field.evaluate(ringed)), 'outline cleared after Undo');
       await undoneFirst(p, () => readFileSync(join(cart, rel), 'utf8') === bytes);
     } finally {
@@ -195,10 +195,46 @@ test('a second tab has no Build until the first goes', LONG, async () => {
   await p.close();
 });
 
+// Breaks (review of #979, S2): Build open at two addresses, as on a computer and a phone, and the words typed in one written
+// over those just saved in the other.
+test('words saved at another address are asked about, not written over', LONG, async () => {
+  const p = await book(1280);
+  const other = await p.context().browser()!.newPage();
+  const rel = 'text.json';
+  const bytes = readFileSync(join(cart, rel), 'utf8');
+  const name = () => file(rel)['item.oilskin.short'];
+  const boxOf = (on: Page) => sheet(on).getByRole('textbox', { name: 'Name', exact: true });
+  try {
+    await other.goto(p.url().replace('localhost', '127.0.0.1'), LONG);
+    await other.getByRole('switch', { name: 'Build' }).click(LONG);
+    for (const on of [p, other]) {
+      await search(on, 'oilskin');
+      await sheet(on).getByRole('button', { name: 'Edit the words' }).click();
+      await boxOf(on).waitFor();
+    }
+    await boxOf(other).click();
+    await wrote(
+      async () => (await boxOf(p).fill('a coat, one'), await boxOf(p).blur()),
+      () => name() === 'a coat, one',
+      'the first save',
+    );
+    await boxOf(other).fill('a coat, two');
+    await boxOf(other).blur();
+    await sheet(other).getByText('Changed on disk since you opened it. a coat, one').waitFor();
+    assert.equal(name(), 'a coat, one');
+    await sheet(other).getByRole('button', { name: 'Keep mine' }).click();
+    await until(() => name() === 'a coat, two', 'mine, once it is asked for');
+  } finally {
+    writeFileSync(join(cart, rel), bytes);
+    await other.close();
+    await p.close();
+  }
+});
+
 // Breaks: the warden's Combat or Schedule not on his own page, drawn from the showcase's own file
 // and schema; Simulate fights not saying it runs, or offered twice; Add hour not writing the
 // first free hour, or Undo not taking the last write back; the hour field drawn too narrow to type in
-// (loka-hcnlh.89), or an hour past the day written.
+// (loka-hcnlh.89), or an hour past the day written; the window standing empty while a compile's reload opens the Book.
 test("the warden's Combat and Schedule blocks run and write on the showcase", LONG, async () => {
   const p = await book(390);
   const rel = 'areas/low_wardle/npcs/warden.json';
@@ -218,10 +254,8 @@ test("the warden's Combat and Schedule blocks run and write on the showcase", LO
     assert.equal(await run.count(), 0); // one run at a time
     await sheet(p).getByText('no world').waitFor();
     await press(/^Schedule: /);
-    const compiled = p.waitForEvent('load', LONG);
-    await press(/^Add hour$/);
+    await stays(p, () => press(/^Add hour$/)); // the reload keeps the part open (F19)
     await until(() => hours().length === 3, 'Add hour written');
-    await compiled; // the reload keeps the part open (F19)
     assert.deepEqual(hours(), ['0', '13', '14']);
     await press(/^From 14: /);
     const hour = sheet(p).getByRole('textbox', { name: 'hour 14' });

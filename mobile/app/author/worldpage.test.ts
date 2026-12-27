@@ -1,4 +1,4 @@
-// size: allow 551, eight kinds' pages are read and pressed over one mocked /story
+// size: allow 561, eight kinds' pages are read and pressed over one mocked /story
 // A spawn's, a transport's, a building's, a liquid's, a bleed's, a service's, a door's, a topic's, an area's and a pattern's own
 // page (loka-mgcff.9, .23; author/build/worldpage.tsx, servicepage.tsx, area.tsx, patterns.tsx): each says only what the game does, and every field is still in reach.
 import assert from 'node:assert/strict';
@@ -475,6 +475,16 @@ test('each rule of a behaviour reads as a rule does, under its own pencils', asy
     folds.clear();
     await p.press(`Edit ${label}, on drop`);
     assert.ok(boxes(p).includes(`["reactions","on_drop","${field}"]`), `${boxes(p)}`);
+  } // prettier-ignore
+});
+
+// Breaks (review of #982, R3): before its pencil is opened, a group whose list each holder gives read as `Always.` or as an
+// empty `One of these:`.
+test('a list of conditions each holder gives is said on a behaviour’s page', async () => {
+  for (const [op, words] of [['all', 'All'], ['any', 'One']]) {
+    const when = { op, items: { param: 'conds' } };
+    const p = await page('behaviours', { params: ['conds'], reactions: { take: { ...TAKE, when } } });
+    assert.ok(p.says().replaceAll('✎ | ', '').includes(`Only if | ${words} of the given conds. | Then`), p.says());
   } // prettier-ignore
 });
 

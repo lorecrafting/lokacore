@@ -76,7 +76,7 @@ test('a heard compile keeps the outline while a row refuses its field, and ends 
 // (one in an area's one file is under its kind and key there).
 test('what the reports find to mend is a sentence each, its names the way to the line', async () => {
   const { nodes } = await import('../book/__tests__/combat-book.test.ts');
-  const { checked } = await import('./build/checks.tsx');
+  const { checked, mends } = await import('./build/checks.tsx');
   const { aim } = await import('./build/formwrite.ts');
   const { known } = await import('./build/known.ts');
   const called = { 'room/attic': 'Attic', 'room/cellar': 'Cellar', 'room/loft': 'Loft', 'service/tomb': 'Tomb', 'npc/pell': 'Pell', 'item/rope': 'a rope', 'resource/oboli': 'oboli' }; // prettier-ignore
@@ -115,6 +115,10 @@ test('what the reports find to mend is a sentence each, its names the way to the
     'The player makes money by selling a rope back to Pell.',
     'Nothing says “An old line that nobody in the world…”.',
   ]);
+  // Breaks: Checks counting none of them, or them beside a refusal, which alone it then tells
+  assert.equal(mends({}), 7);
+  assert.equal(mends({ diagnostics: [{ words: 'no link', severity: 'warning' }] }), 7);
+  assert.equal(mends({ diagnostics: [{ words: 'no such room' }] }), 0);
   const aimed = links.map((l) => (l.props.onPress(), aim.key));
   assert.deepEqual(opens, ['def:areas/town.json', 'def:areas/town/npc/pell.json', 'def:text.json']);
   assert.deepEqual(aimed, [

@@ -98,6 +98,11 @@ function nodeOf(rel: string | null | undefined, refs: Map<string, string>) {
   return at && refs.get(`${at.ext === 'scene' ? 'dialogues' : at.dir}/${at.key}`);
 }
 
+const BEHAVIOUR = /(^|\/)behaviours\/[^/]+\.json$/;
+/** What `/todo` and the diagnostics list source file `rel` by: its node, a behaviour (none in the artifact) its file. */
+const listedBy = (rel: string | null | undefined, refs: Map<string, string>) =>
+  nodeOf(rel, refs) ?? (rel && BEHAVIOUR.test(rel) ? rel : undefined);
+
 const add = <T>(into: Record<string, T[]>, ref: string | undefined, row: T) => {
   if (ref) (into[ref] ??= []).push(row);
 };
@@ -106,7 +111,7 @@ const add = <T>(into: Record<string, T[]>, ref: string | undefined, row: T) => {
 function todoByNode(source: string, refs: Map<string, string>, defs: Map<string, unknown>) {
   const out: Record<string, Todo[]> = {};
   for (const row of todo(source))
-    if (row.file !== 'text.json') add(out, nodeOf(row.file, refs), row);
+    if (row.file !== 'text.json') add(out, listedBy(row.file, refs), row);
     else
       for (const [ref, def] of defs) {
         const named = new Set(keysIn(def));
@@ -152,7 +157,7 @@ export function story(source: string, dev: Dev, diagnostics: Diagnostic[], text:
   graph.nodes.push(...nodes);
   graph.edges.push(...links(c), ...edges);
   const [todos, byNode] = [todoByNode(source, refs, defs), {} as Record<string, Diagnostic[]>];
-  for (const d of diagnostics) add(byNode, nodeOf(d.rel, refs), d);
+  for (const d of diagnostics) add(byNode, listedBy(d.rel, refs), d);
   const unreached = new Set(Object.values(report.unreachable).flat());
   const [sources, inBundle] = [ownFiles(source, refs), bundledRefs(source, refs)];
   const map = rooms(c, sources, inBundle);
@@ -161,7 +166,7 @@ export function story(source: string, dev: Dev, diagnostics: Diagnostic[], text:
     graph,
     files: sources,
     bundled: inBundle,
-    behaviours: files(source).filter((f) => /(^|\/)behaviours\/[^/]+\.json$/.test(f)),
+    behaviours: files(source).filter((f) => BEHAVIOUR.test(f)),
     report,
     mend: mend(c, graph, report), // what Checks says of the reports
     facts: factUsage(c), // F1's table (storyfacts.ts); `range` is the compiler's

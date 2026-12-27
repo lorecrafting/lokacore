@@ -1,6 +1,6 @@
 // A person's own page (author/build/person.tsx, captions.ts, schedule.tsx, combat.tsx): their fields in plain
 // words in the part that holds them, the Adds they lack, and what stands with a shop, a service and a spawn.
-// size: allow 536, a person's page and its sentences share one mocked world
+// size: allow 543, a person's page and its sentences share one mocked world
 import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';
 import { beforeEach, test } from 'node:test';
@@ -337,12 +337,16 @@ test('a field is named alike wherever it is drawn', () => {
   assert.equal(ownCaption('items', ['shop']), undefined);
 });
 
-// Breaks: a service by its key, without its price, at `1 pennies`, or opening nothing; someone a spawn brings given a schedule to add, or
+// Breaks: a free service said as `for goods` (#982); a service by its key, without its price, at `1 pennies`, or opening nothing; someone a spawn brings given a schedule to add, or
 // no attitude, or no way to that spawn.
 test('a service and a spawn each lead to their own', async () => {
-  compiled.services = [ref('service', 'mend'), ref('service', 'sweep')];
-  source.services = ['mend', 'sweep'];
+  compiled.services = ['mend', 'sweep', 'bless', 'trade'].map((k) => ref('service', k));
+  source.services = ['mend', 'sweep', 'bless', 'trade'];
+  const none = { price: 0, currency: ref('resource', 'pennies') };
+  canon.services[at('service', 'bless')] = { ...none, name: 'Blessing', benefit: { restore: {} } };
+  canon.services[at('service', 'trade')] = { ...none, name: 'Trading', benefit: { escrow: {} } };
   await page('Services');
+  assert.ok(labels().includes('Blessing, free') && labels().includes('Trading, for goods'), labels().join()); // prettier-ignore
   assert.ok(labels().includes('Sweeping: the price is 1, in pennies'), labels().join());
   await press('Mending, for 3 pennies');
   source = { ...NAMED, spawn_template: true };
@@ -499,6 +503,10 @@ test('a condition is counted only where the count says it truly', () => {
     cases.map(([v]) => inWords(v)),
     cases.map(([, said]) => said),
   );
+  // Breaks (#982): a fact with a meaning said by its key, or one whose meaning is the engine's own said with a key in it
+  const facts = [['fog', 'The fog is in'], ['rain', "Scene rain_1's line"]].map(([key, meaning]) => ({ ref: `w@1:fact/${key}`, key, meaning })); // prettier-ignore
+  known.story = { ...known.story, facts } as never;
+  assert.deepEqual([a, b].map(inWords), ['The fog is in is yes', 'rain is yes']);
 });
 
 // Breaks: a long value held on one line past a phone's edge while it is only read.

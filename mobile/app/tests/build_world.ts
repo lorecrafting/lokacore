@@ -67,7 +67,7 @@ async function find(key: string) {
 async function character() {
   await button(/opens Contents$/).click();
   await button('Character, open').click();
-  const text = (await p.getByText(/^resource_1\s+\d+$/).innerText()).replace(/\s+/g, ' ');
+  const text = (await p.getByText(/^gold\s+\d+$/).innerText()).replace(/\s+/g, ' ');
   await button(LABEL.backToContents).click();
   await button(LABEL.backToWorld).click();
   return text;
@@ -255,21 +255,23 @@ test('the choice is worded in place and offered in play', CASE, async () => {
   await build();
 });
 
-// Breaks: New pool not writing a resource, or its numbers not taking an edit.
+// Breaks: New pool not writing a resource under the name typed (final use F40), or its numbers not taking an edit.
 test('a resource is made and its numbers set', CASE, async () => {
+  await project('New pool'); // it asks
+  await sheet(p).getByRole('textbox', { name: 'pool name' }).fill('Gold');
   await wrote(
-    () => project('New pool'),
+    () => act('New pool').click(),
     () => has('resources.json'),
     'the resource',
   );
-  await project('resource 1', /^Pools \d+$/); // kept in the pools' one file
+  await project('gold', /^Pools \d+$/); // kept in the pools' one file
   await sheet(p).getByRole('heading', { name: 'Pools', exact: true }).waitFor(); // a World file, its list open
-  await sheet(p).getByRole('button', { name: 'resource 1', exact: true }).click();
+  await sheet(p).getByRole('button', { name: 'gold', exact: true }).click();
   const start = sheet(p).getByRole('textbox', { name: 'Starts at' });
   await start.fill('5');
   await wrote(
     () => start.press('Enter'),
-    () => yard('resources.json').resources.resource_1.start === 5,
+    () => yard('resources.json').resources.gold.start === 5,
     'the start',
   );
 });
@@ -342,20 +344,17 @@ test('a shop is made with an offer and bought from in play', CASE, async () => {
     'the shop',
   );
   const shop = yard('npcs/npc_1.json').shop;
-  assert.deepEqual(
-    [shop.resource, shop.offers],
-    ['resource_1', [{ item: 'item_1', buy: 1, sell: 1 }]],
-  );
+  assert.deepEqual([shop.resource, shop.offers], ['gold', [{ item: 'item_1', buy: 1, sell: 1 }]]);
   await shut();
   await build(); // play
-  assert.equal(await character(), 'resource_1 5');
+  assert.equal(await character(), 'gold 5');
   await button(/, open$/).click(); // the person: the room's own heading reads ", look"
   await button('Trade').click();
   await button(/Buy for 1 /).click();
   await p.getByText(/^You buy/).waitFor();
   await button(LABEL.leave).click();
   await button(LABEL.leave).click();
-  assert.equal(await character(), 'resource_1 4');
+  assert.equal(await character(), 'gold 4');
   await build();
 });
 
@@ -419,7 +418,7 @@ test('after a reload, in play, everything is still there', CASE, async () => {
   await build(); // play
   await p.reload({ timeout: 60_000 });
   await p.getByText('A bare yard.').waitFor({ timeout: 60_000 });
-  assert.equal(await character(), 'resource_1 4');
+  assert.equal(await character(), 'gold 4');
   await button(/, open$/).click();
   await button(/^Talk/).click();
   await button('Ask the way').waitFor();

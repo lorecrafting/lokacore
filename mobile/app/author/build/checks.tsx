@@ -6,7 +6,7 @@ import { KINDS } from '../../../../kernel/ts/play/kinds.ts';
 import type { Mend, MendLine } from '../../../../kernel/ts/play/storylist.ts';
 import { buildType, space } from '../../book/tokens.ts';
 import type { Message } from '../live.ts';
-import { checks, ink, type Check } from './build.ts';
+import { checks, ink, standing, type Check } from './build.ts';
 import {
   byThing,
   fieldOf,
@@ -23,6 +23,7 @@ import { onward, type Todo } from './onward.tsx';
 import { needed, said as wordsOf } from './given.ts';
 import { discard, leftFields, putBack } from './linedraft.ts';
 import { known } from './known.ts';
+import { linkWord } from './linkword.tsx';
 import { asName, plain } from './things.ts';
 import { unwritten } from '../prose_rules.ts';
 import * as quiet from './quiet.tsx';
@@ -132,8 +133,16 @@ function refusalRow(r: Refused, c: Check, i: number, to: Act) {
     aimAt(c.file!, c.at);
     known.open(`def:${c.file}`);
   };
-  return row(key, [led(to.name(r.ref!, r.name), c.file!, pressed(key, to, press)), `: ${r.said}`]);
+  const why = (note: string) => (refusal = { at: key, note });
+  return row(
+    key,
+    [led(to.name(r.ref!, r.name), c.file!, pressed(key, to, press)), `: ${r.said}`],
+    r.link && linkWord(key, r.link, to.redraw, why),
+  );
 }
+/** How many things the reports find to mend: Checks counts each, but not while a refusal stands, which is then all it tells. */
+export const mends = (heard: Message) =>
+  standing(heard) ? 0 : Object.values(known.story?.mend ?? {}).flat().length;
 /** What the reports find to mend (kernel/ts/play/mend.ts), a sentence each; a name in it is the way to its line. */
 function mendRows() {
   const all = known.story?.mend;

@@ -1,4 +1,4 @@
-// size: allow 365, a named field: its picks, its New, its typing and its refusal in one place
+// size: allow 372, a named field: its picks, its New, its typing and its refusal in one place
 // The World card's block (slices 6.1a-b), which a root field the registry gives to
 // world.tsx draws as (generic.tsx `claims`), and its long-list field; the World tab is worldtab.tsx's.
 import { cloneElement, type ReactElement } from 'react';
@@ -20,9 +20,8 @@ import { zoneField } from './areapick.tsx';
 import { castKind } from './cast.ts';
 import { wordsOf } from './conversation.tsx';
 import { block, INPUT } from './form.tsx';
-import { type Aimed, fitting, inside, killing, patterns, pooled, sort } from './fits.ts';
+import { type Aimed, fitting, inside, killing, patterns, pooled, runs, sort } from './fits.ts';
 import { KINDS, makes } from '../../../../kernel/ts/play/kinds.ts';
-import { NAMED } from '../../../../kernel/ts/play/mapedit.ts';
 import {
   BUSY,
   drafts,
@@ -37,10 +36,10 @@ import {
   type Step,
 } from './formwrite.ts';
 import { COMMANDS } from '../../../../kernel/ts/play/allowed.ts';
-import { nodeOf } from '../../../../kernel/ts/play/keys.ts';
+import { KEYED, NAMED, nodeOf } from '../../../../kernel/ts/play/keys.ts';
 import { offers, ordered } from './refs.ts';
 import { known } from './known.ts';
-import { row } from './roomedit.tsx';
+import { row, tell } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 import { ownCaption } from './captions.ts';
 import { caption } from './order.ts';
@@ -48,6 +47,7 @@ import { caption } from './order.ts';
 export const WORDS = {
   more: (n: number) => `Type a name to find ${n} more.`,
   make: (one: string) => `New ${one}`,
+  first: (one: string, field: string) => `Type the name first, in ${field}, then press New ${one}.`,
 };
 const NODES = ['room', 'item', 'npc', 'transport']; // the kinds a compile's nodes hold (a long-list field, as a resource or an attribute is)
 const SHORT = 6; // a long-list field with this many keys or fewer offers them all; also the matches' cap
@@ -91,7 +91,7 @@ export const naming =
           typeof x.value === 'string' ? refused(pick(x.path, x.value), x.value) : undefined,
         )
         .find(Boolean) ?? at.gate?.(o);
-    return { ...at, pick: (p, v) => pick(p, v)?.keys, long, gate };
+    return { ...at, long, gate };
   };
 
 // the world's things not read yet, none is called wrong: the compiler says
@@ -122,10 +122,11 @@ const ref = (
     name?: (k: string) => string;
     only?: boolean;
   }, // `only`: none can be made here
-) =>
-  field(
+) => {
+  const label = ownCaption(at.kind, p.slice(at.entry ?? 0), v) ?? caption(p, v);
+  return field(
     id(at, p),
-    ownCaption(at.kind, p.slice(at.entry ?? 0), v) ?? caption(p, v),
+    label,
     v,
     {
       kind: got.kind,
@@ -138,18 +139,26 @@ const ref = (
         known.here(),
       ),
       ...(got.name && { name: got.name }),
-      add: got.only ? undefined : maker(at, p, got.kind, read(at.file)),
+      add: got.only ? undefined : maker(at, p, got.kind, read(at.file), label),
     },
     (k, b) => set(at, p, k, b),
   );
+};
 
 const made = new Map(
-  KINDS.filter((k) => makes(k) && !NAMED.includes(k.dir)).map((k) => [k.node, k]),
+  KINDS.filter((k) => makes(k) && (KEYED.includes(k.dir) || !NAMED.includes(k.dir))).map((k) => [
+    k.node,
+    k,
+  ]),
 );
-/** The New button of a field at `p` naming a `kind`, for a kind New makes. */
-const maker = (at: At, p: Step[], kind: string, doc: unknown) => {
+/** The New button of a field at `p` naming a `kind`, for a kind New makes; one whose key is its name takes what is typed there. */
+const maker = (at: At, p: Step[], kind: string, doc: unknown, label: string) => {
   const k = killing(p, kind) ? undefined : made.get(kind); // a new person fights nobody
-  return k && { one: k.one, go: () => void newFor(at, p, k, doc) };
+  const go = () => {
+    const named = KEYED.includes(k!.dir) ? (drafts.get(id(at, p))?.trim() ?? '') : undefined;
+    return named === '' ? tell(WORDS.first(k!.one, label)) : void newFor(at, p, k!, doc, named);
+  };
+  return k && { one: k.one, go };
 };
 
 /** The definition the field at `p` is in. */
@@ -188,6 +197,8 @@ export const refs = (read: Read) => (at: At, p: Step[], v: unknown, s: Shape) =>
     return ref(read, at, p, (v as string) ?? '', { kind: 'action', ...offers(known.nodes) });
   if (at.kind === 'statuses' && own.length === 2 && ['blocks', 'allows'].includes(String(own[0])))
     return ref(read, at, p, (v as string) ?? '', { kind: 'command', keys: COMMANDS });
+  if (at.kind === 'actions' && own.join() === 'command')
+    return ref(read, at, p, (v as string) ?? '', { kind: 'command', keys: runs(v), only: true });
   if (at.kind === 'reactions' && own.join() === 'zone') return zoneField(read, at, p, v as string);
   const said = talked(read, at, p, v, own);
   if (said) return said;

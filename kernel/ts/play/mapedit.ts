@@ -1,12 +1,13 @@
-// size: allow 374, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
+// size: allow 377, every map gesture the builder's sheets run, incl. the Person and Item sheets' put and unput
 // The map's edits (editor-map-and-story-rulings.md, Left to E3b; gui-editor-design §3): each gesture
 // as write-route calls (§5.1) in order, undone together. No React or fetch here: Build passes its
 // routes in; tested from kernel/ts/test/author_mapedit.test.ts.
 import { placed } from './card.ts';
 import type { At, MapRoom } from './map.ts';
-import { freeKey, NAMED, nodeOf } from './keys.ts';
+import { freeKey, KEYED, keyOf, NAMED, nodeOf } from './keys.ts';
 export { childKey, freeKey, keyOf, NAMED, nodeOf, untaken } from './keys.ts';
 import { shop, type Shop } from './shopedit.ts';
+import { POOLS } from './world_card.ts';
 import { here, lineIn, rule } from './homeedit.ts';
 import { line, talk, type After } from './talkedit.ts';
 import { addBeat, addPart, bind, dropBeat, dropPart, titleBeat, titlePart } from './outlineedit.ts';
@@ -202,9 +203,12 @@ export async function create(
   const name = fixed
     ? kind
     : NAMED.includes(kind)
-      ? named.trim()
+      ? KEYED.includes(kind) && named.trim()
+        ? keyOf(named, nodeOf(kind)) // as typed, in words
+        : named.trim()
       : freeKey(kind.replace(/(us)es$|s$/, '$1'), nodeOf(kind), nodes, templates);
   if (!name) return '';
+  if (kind === 'resources' && POOLS.includes(name)) no(`${name} already exists`); // in no file
   if (kind === 'spell' && !/^[a-z]{1,32}$/.test(name))
     no('a spell is cast by one word: letters a to z, 32 at most');
   const { ok, told } = await io.post('new', { kind, name, ...(room && { from: room }) });
@@ -227,21 +231,22 @@ async function write(s: Run, writes: Write[]) {
   for (const [file, was, ops] of writes)
     await (was === null ? s.call('change', { file, was, ops }) : s.change(file, () => ops, was));
 }
-type Naming = [
+export type Naming = [
   kind: string,
   nodes: { kind: string; ref: string }[],
   templates: string[],
   then: (key: string, file: string, change: (w: Write[]) => Promise<void>) => Promise<void>,
+  named?: string, // a KEYED kind's, as typed
 ];
 /** New `kind` for a field to name: made, then what `then` writes with its key and file, as one gesture. */
-async function naming(s: Run, io: Io, ...[kind, nodes, templates, then]: Naming) {
+async function naming(s: Run, io: Io, ...[kind, nodes, templates, then, named]: Naming) {
   let files: string[] = [];
   const post = async (route: string, sent: object) => {
     const told = await s.call(route, sent);
     files = told.files ?? [];
     return { ok: true, told };
   };
-  const key = await create({ ...io, post } as Io, kind, nodes, templates);
+  const key = await create({ ...io, post } as Io, kind, nodes, templates, named);
   const own = files.find((f) => f.endsWith(`/${key}.json`));
   await then(key, own ?? files.find((f) => f !== 'cartridge.json')!, async (writes) => {
     // read again: New may have written the same file; one there was not, and New did not write, is made
@@ -257,13 +262,11 @@ async function naming(s: Run, io: Io, ...[kind, nodes, templates, then]: Naming)
 const moveNew = (s: Run, io: Io, r: MapRoom, nodes: Naming[1], areas: string[]) =>
   naming(s, io, 'areas', nodes, areas, async (key) => void (await move(s, r, key)));
 
-/** Undoes journal `ids`, newest first (popping each); Build's chip after a reload has only these. */
+/** Undoes journal `ids` in one request, all or none; Build's chip after a reload has only these. */
 export async function undo(io: Io, ids: number[]) {
-  while (ids.length) {
-    const r = await io.post('undo', { id: ids.at(-1) });
-    if (!r.ok) no(`undo stopped: ${said(r.told)}`);
-    ids.pop();
-  }
+  if (!ids.length) return;
+  const r = await io.post('undo', ids.length > 1 ? { ids } : { id: ids[0] });
+  if (!r.ok) no(`undo stopped: ${said(r.told)}`);
 }
 
 type Done = { ids: number[]; files: Set<string> };
@@ -356,7 +359,7 @@ export function editor(io: Io) {
       run((s) => rule(s, name, area, on, zone, rest)),
     here: (kind: 'reactions' | 'actions', name: string, r: MapRoom) =>
       run((s) => here(s, kind, name, r)),
-    /** Shop (the Person sheet): the coin and ware it lacks, then the shop. */
+    /** Shop (the Person sheet): the coin and ware it lacks, then the shop; false: the coin wants a name first. */
     shop: (of: Shop) => run((s) => shop(s, of)),
     call: (route: string, sent: object) => run((s) => s.call(route, sent)), // one route, one gesture
     /** Each `[file, was, ops]` written in order, as one gesture (a refusal undoes the earlier ones). */

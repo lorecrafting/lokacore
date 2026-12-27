@@ -1,3 +1,4 @@
+// size: allow 306, one harness presses, answers and compiles for every adds_*.test.ts
 // Presses every Add, every New and every Turn on of a page of a blank world, one at a time, answers what each asks
 // with the first thing it offers, and compiles what was written: what the adds_*.test.ts files share.
 import assert from 'node:assert/strict';
@@ -91,6 +92,13 @@ async function type(field: any, words: string) {
   const add = all.slice(at).find((n) => n?.props?.onPress && /^Add/.test(label(n)));
   if (add) await press(add);
 }
+/** Types `name` in the field `asked` speaks of, where one stands. */
+async function named(asked: string, name = 'zed') {
+  const field = (await draw()).find((n) => isField(n) && asked.includes(label(n)));
+  field?.props.onChangeText(name);
+  await settle();
+  return !!field;
+}
 /** Presses `name`, and the first answer to each thing it then shows, until something is written, refused or held. */
 async function choose(at: string, name: string) {
   let next = (await pressed(at)).find((n) => label(n) === name);
@@ -101,17 +109,17 @@ async function choose(at: string, name: string) {
     await press(next);
     const first = /^Type (?:the|its) .*first/.test(refused() ?? '');
     const now = await draw();
-    if (first && i === 0) {
-      now.find((n) => isField(n) && refused()!.includes(label(n)))?.props.onChangeText('zed');
-      await settle();
-      next = (await pressed(at)).find((n) => label(n) === name);
+    if (first && (await named(refused()!))) {
+      const again = label(next);
+      next = (await pressed(at)).find((n) => label(n) === again);
       continue;
     }
     if (page.at !== at || wrote() || refused() || holding.length) return;
     const fresh = buttons(now).filter(
       (n) => !before.has(label(n)) && !NOT.test(label(n)) && !shuts(n),
     );
-    next = fresh.find((n) => /^New /.test(label(n))) ?? fresh[0];
+    const answers = fresh.filter((n) => !/ talk$/.test(n.key ?? '')); // a word of the page's sentence opens another field
+    next = answers.find((n) => /^New /.test(label(n))) ?? answers[0] ?? fresh[0];
     const field = now.find((n) => isField(n) && !fields.has(label(n)));
     if (!next && field) return type(field, typed(label(field)));
   }
@@ -152,7 +160,13 @@ async function answer(name: string) {
     if (isField(next)) {
       await type(next, /Gear/.test(name) ? 'head' : typed(label(next)));
       if (JSON.stringify(holding[0]?.lacks) === lacked) next.props.onChangeText(''); // a name of nothing there: its picks stand again
-    } else await press(next);
+    } else {
+      await press(next);
+      const asked = refused() ?? '';
+      const again = label(next);
+      if (/^Type the .*first/.test(asked) && (await named(asked)))
+        await press(buttons(await draw()).find((n) => label(n) === again));
+    }
     // a step on: what one thing was given may be the answer to the next, and a list may want another entry
     if (JSON.stringify(holding[0]?.lacks) !== lacked)
       for (const g of given) {
@@ -211,13 +225,14 @@ async function makes(kind: string) {
   if (!button) await unfold('contents', ['＋ Add something']);
   button ??= (await pressed('contents')).find(is);
   await press(button);
+  if (await named(`${kind} name`, kind)) await press((await pressed('contents')).find(is));
   const why = await compiles();
   if (why) throw new Error(`New ${kind}: ${why}`);
   await reload();
 }
 /** A blank world with one of each thing an Add can name in it, each made as a builder makes it. */
 export async function peopled() {
-  await open(await blank());
+  assert.equal(await open(await blank()), ''); // a compile that times out, by name
   for (const kind of ['person', 'item', 'pool', 'fact', 'room', 'area', 'topic']) await makes(kind);
   return files();
 }
