@@ -113,3 +113,25 @@ Not checked: `New` for the other kinds (item, conversation, shop, door, spell an
 ### Verdict of the second re-check
 
 CHANGES REQUIRED, for S4 alone: it loses typed words, and one line mends it.
+
+## Re-check, fix round 3
+
+- Commit `2a3a8ec4c21fa7aaba5678dcc03e7676b9dfd156`, the delta from `44000071c` only. CI there: `ci`, `book-e2e` and `graph-diff` succeeded.
+- **S4: fixed.** The same steps in a running Build: the page waits (`Held: 1 changes wait`) and the whole name stays. The new case in `build_tab.ts` passes at this commit and fails with the search mark put back on the field.
+- **N4: answered.** The new row in `spared.test.ts` goes red when the fallback loses its folder. `${section}/${key}` still stays green: it differs only for an action with no file of its own, and only in the refusal's words.
+
+Checked in the browser, with a compile waiting each time unless said, and no fault found:
+
+- Leaving by Escape, by `Close` and by a press elsewhere each let the compile go: the page reloaded within about 0.3 s. After a press elsewhere the side stands open with an empty box, as accepted.
+- Escape with nothing waiting: the side is shut, the name dropped and the focus on that side, on the room's own page, at 390 wide and on the Book's page.
+- `New room “…”` by a press of 0.11 s, and Enter with that one thing offered: the room is made with the whole typed name, and its page is open after the reload. `New room` with the box empty makes a room too.
+- A room found, joined by a press at 390 wide: both ways are written. The page is no wider than the window.
+- The other three search boxes (`facts.tsx:171`, `sentencepick.tsx:177`, `search.tsx:189`) only filter, by reading; `New room` under Project search does not take the words searched for.
+
+One early run of `Close` ended with the side open, its box empty. It did not come back in four more runs, and its cause was not found; no words were lost by it.
+
+Not checked: the full suites; Escape while an input method is composing. N3 is open as it was, and holds nothing up.
+
+### Verdict of the third re-check
+
+APPROVE WITH NOTES (N3)
