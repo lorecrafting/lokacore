@@ -48,3 +48,34 @@ Run on a copy of `toolbox_showcase` in headless Chrome, 390 and 1280 px wide.
 A real phone, Safari, Firefox and a real screen reader; `--lan` (its pairing guard was read, not run); a refusal's link to a thing with no page; a held part at `Close`; Story with none and some of its parts; a thing called `worlds`; the refusal of a full room in a quest's ending.
 
 Verdict: **CHANGES REQUIRED** (S1 to S3; S4 with them).
+
+## Re-check at 9196c263b8bef22fc9a920a0d8d4f69ff7a0cfa5
+
+Read: the diff since b718ef711 apart from what came from main; merge 97bc719eb by its combined diff. Run in Chrome on a copy of the showcase, 390 and 1280. `ci`, `book-e2e` and `graph-diff` succeeded at this head.
+
+**Dispositions, each step repeated.**
+
+- S1 fixed: `people`, `rooms`, `rules`, `skills`, `areas` open with the heading just under the fixed title (y 141 at 390, 84 at 1280), seen and focused; the small kinds are in sight.
+- S2 fixed: a cut `Schedule` and a cut Delete say nothing after the reload.
+- S3 fixed for its steps: `Close`, or Project, before the answer puts the words on the news line, in sight, gone with the next press. R2 below is another way to the same loss.
+- S4 fixed: the loosened pattern now turns the file red.
+- N1 and N4 fixed. N2 fixed for its step; R4 is what is left. N3 as decided: kept over a reload after 3 s, not after 11.5 s.
+
+**Findings.**
+
+- **R1 (should-fix, new with N2's fix)** `Build.tsx:275`, `refused.tsx:56`: at 1280 a refused press in Project can be told nowhere the author sees. The pane is silent when a page is open beside it, even when that page does not show the words.
+  1. Search `carry_letter`, open the quest The Reeve's letter, scroll it down, `＋ Add something`, `New behaviour` with no name. The one alert ("Type the behaviour name first, then press New behaviour.") is at the top of the scrolled quest, behind its fixed title.
+  2. `Behind this page`, `Add a person or item`, then `signpost`, then Project, `＋ Add something`, `New behaviour`. No alert is drawn at all: `openIn(room)` still counts, though the room's page is not the one shown.
+
+  With `paged` made always false, as before the fix, the pane tells both in sight. `book-ui.md:1111` says a refusal "is always seen once".
+  Same root: `inSight` (`arrive.ts`) scrolls down only, so a refusal at the top of a long page read further down stays above the window (`Add ending` on that quest, both widths). At 390 that is as it was before this PR's fix.
+- **R2 (should-fix, S3 by another way out; not new)** `roomedit.tsx` `left`: Delete on the page of a person met in play (Hob, `Everything else`), then `Leave` before the refusal comes. It is told nowhere, and is not there when Hob is opened again. Both widths, answer slowed to 1.8 s. `left` hears a change of sheet or of what is open in the room, not a turned Book page. `book-ui.md` promises the news line to any page shut before the answer.
+- **R3 (should-fix, two short tests)** two logic mutants stay green in all 67 author test files that reach these modules: `unread() ||` taken out of `left` (`roomedit.tsx:137`), and `running() ||` out of `opens` (`one.ts:10`). Each is caught by a test of a few lines in `refused.test.ts`, tried: `pointerdown`, `refuse`, `left()`, then `refusal(NEWS)` stands; and a gesture that is not a Delete still running, `opens('')`, then refused, and `refusal(NEWS)` stands.
+- **R4 (nit)** what is left of N2: at 1280 on the page of a person met in play, a refusal from Project is still two alerts. `paged` does not count that page.
+- **R5 (nit)** `book-ui.md:945`: a comma is missing after "`Previewing: …`".
+
+**Tried and found right.** A refused `Person` or `Item` in the room, left by Escape or the pencil before the answer. A refused Delete under `Everything else` opened without a pencil: in the room, on a sheet and on a person met in play, under its button and in sight. Project over that person before the answer. A true refusal beside a cut call. The merge keeps both sides in `builder-words.md`, `book-ui.md` and `page.ts`. Planted faults caught: the 10 s limit, the cut-call flag, the news line in `left` and `opens`, `unread` in `goes` and `run`, both `at` calls in `keptOpen`, the key check, the folder pattern, the open box's rule (`build_tab.ts`), one alert beside Project (`build_rows.ts`).
+
+**Not checked.** A real phone and its keyboard, Safari, Firefox, a real screen reader. The scroll in `arrives` was run in the browser, not mutated.
+
+Final verdict: **CHANGES REQUIRED** (R1; R2 and R3 with it).
