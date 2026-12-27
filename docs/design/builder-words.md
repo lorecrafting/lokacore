@@ -37,6 +37,7 @@ Use the word other editors use, even a technical one; keep the bookish voice for
 | Retitle; Bind | Rename; Link |
 | Sheet | Edit |
 | Rules that looked | Rules checked |
+| fired; no when leaf held | Ran; Not run: its condition does not hold |
 | unreached | unreachable |
 | Nothing north yet; There is no way back | No exit north; One-way exit |
 | Who comes; Their day; A day here | Spawns; Schedule; Day forecast |

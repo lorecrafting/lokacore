@@ -44,8 +44,8 @@ const WORDS = {
 };
 const SHORT = 5; // a longer list folds after these. mutate-skip: uncalibrated design value
 const NAMES = 12; // names beside each other take less room. mutate-skip: uncalibrated design value
-/** A line of a list: its words, where it leads (nowhere: it is read), `dim` when it is not this thing's alone. */
-export type Row = { key: string; words: string; open?: () => void; dim?: boolean };
+/** A line of a list: its words, where it leads (nowhere: it is read), `dim` when not this thing's alone, what ends it. */
+export type Row = { key: string; words: string; open?: () => void; dim?: boolean; end?: ReactNode };
 
 const kindOf = (ref: string) => ref.slice(ref.indexOf(':') + 1, ref.lastIndexOf('/'));
 const keyOf = (ref: string) => ref.slice(ref.lastIndexOf('/') + 1);
@@ -60,7 +60,6 @@ export const livesAt = (at: string, kinds = ['reaction']) =>
 /** The file `ref` is written in: a copy's rule, its own, or its area's one file. */
 export const fileOf = (ref: string) =>
   known.story?.homes?.[ref]?.from ?? known.files[ref] ?? known.story?.bundled?.[ref] ?? '';
-/** Opens that file. */
 export const opening = (ref: string) => () => known.open(`def:${fileOf(ref)}`);
 type Rule = { on?: Obj; steps?: Obj[] };
 const ruleOf = (ref: string) =>
@@ -161,6 +160,7 @@ export function listed(id: string, rows: Row[], most = SHORT): ReactNode[] {
     ...some.map((r) => (
       <View key={r.key} style={row}>
         {line(r)}
+        {r.end}
       </View>
     )),
     more && (

@@ -6,23 +6,30 @@ import { Text, View } from 'react-native';
 import {
   changedFacts,
   looked,
-  lookedLine,
   pairViews,
   type Paired,
   type Report as Stepped,
 } from '../../../../kernel/ts/play/step.ts';
+import {
+  lines,
+  told as sayTold,
+  type Line as Cond,
+  type Obj,
+} from '../../../../kernel/ts/play/say.ts';
 import { buildType, space } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
 import { clockWords, type shown } from '../shown.ts';
 import { ink } from './build.ts';
 import { known } from './known.ts';
+import { oftenSaid } from './rulepage.tsx'; // a cycle: read at render time only
 import { inRow, row } from './roomedit.tsx';
-import { act } from './sheet.tsx';
+import { names } from './sentencepick.tsx';
 import { sheetOf } from './story.tsx';
 import { fieldOf } from './cheats.tsx';
-import { listed as folded, type Row } from './homes.tsx';
+import { fileOf, listed as folded, ruleRows, type Row } from './homes.tsx';
 import { pool } from './itemsaid.ts';
 import { oneName } from './refs.ts';
+import { valueAt } from './madepage.tsx'; // a cycle: read at render time only
 import { meant } from './things.ts';
 import { spaced, stateWords } from './questwalk.tsx';
 
@@ -52,6 +59,11 @@ export const WORDS = {
   factsChanged: (n: number) => `Facts changed (${n})`,
   questsChanged: (n: number) => `Quests changed (${n})`,
   rulesLooked: (n: number) => `Rules checked (${n})`,
+  ran: (n: number) => (n > 1 ? `Ran ${n} times.` : 'Ran.'),
+  notRun: (why: string) => `Not run: ${why}`,
+  onlyIf: (what: string) => `only if ${what}.`,
+  waits: 'Not run.',
+  unmet: 'its condition does not hold.',
   none: 'none',
   noneMatched: 'none matched',
   asking: 'Loading…',
@@ -206,19 +218,36 @@ function askStep(g: Reader, at: string) {
     )
     .then((t) => t.at === asked && ((report = t), known.redraw())); // a late reply for an older step is dropped
 }
-/** A rule that looked: its name opens its sheet when the last /story named its file,
- * its verdict beside it, red when it did not fire. */
-function ruleRow(x: Stepped['reactions'][number]) {
-  const line = lookedLine(x);
-  const tone = line.ok === false ? ('danger' as const) : undefined;
-  const sheet = sheetOf(x.rule); // the explainer names a rule by its ref (why.ts)
-  if (!sheet) return { text: `${x.rule} ${line.text}`, tone };
-  return (
-    <View key={`rule ${x.rule}`} style={row}>
-      {act(x.rule, () => known.open(sheet), undefined, `rule ${x.rule}`)}
-      <Text style={{ ...inRow, color: ink(tone ?? 'fg') }}>{line.text}</Text>
-    </View>
-  );
+type Checked = Stepped['reactions'][number];
+/** Why rule `x` did not run, as its page says it: how often it may, else the first condition of its own that did not
+ * hold. One within a group settles nothing by itself, so the group reads as the whole. */
+function notRun({ rule, when }: Checked) {
+  const leafOf = (l: Cond) => valueAt(when, l.at) as Obj & { held: number }; // how many times it held (why.ts)
+  const all = lines(when, names);
+  const failed = all.find((l) => l.pieces && !l.depth && l.not === leafOf(l).held > 0);
+  // with no group left to blame, it waits (`after`), or each condition held at one time or another
+  if (!failed) return all.some((l) => l.group) ? WORDS.notRun(WORDS.unmet) : WORDS.waits;
+  const { fact, at_least } = leafOf(failed) as { fact?: { key: string }; at_least?: number };
+  // `once` and `cooldown` are played as a fact of the rule's own (lib/loka/content/reaction_once.ex)
+  const own = { done: { once: true }, at: { cooldown: at_least } } as Record<string, Obj>;
+  const key = `${rule.slice(rule.lastIndexOf('/') + 1)}_`;
+  const often = fact?.key.startsWith(key) && own[fact.key.slice(key.length)];
+  if (!often) return WORDS.notRun(WORDS.onlyIf(sayTold(failed.pieces!)));
+  const [said] = oftenSaid(often, (text) => text);
+  return WORDS.notRun(said!.join('').replace(/^It/, 'it'));
+}
+/** The rules that looked, named as every list names one, those that ran first; past each its verdict, red when it did not. */
+function ruleLines(rules: Checked[]): Row[] {
+  const ran = rules.toSorted((a, b) => Number(!a.fired) - Number(!b.fired));
+  return ruleRows(ran.map((x) => x.rule)).map((r, i) => {
+    const { fired } = ran[i]!;
+    const end = (
+      <Text style={{ ...inRow, color: ink(fired ? 'fg' : 'danger') }}>
+        {fired ? WORDS.ran(fired) : notRun(ran[i]!)}
+      </Text>
+    );
+    return { ...r, end, open: fileOf(r.key) ? r.open : undefined };
+  });
 }
 /** What the last step changed, and every rule whose trigger matched it. */
 function stepRows(g: Reader, state: State) {
@@ -246,7 +275,7 @@ function stepRows(g: Reader, state: State) {
     ...folded('step quests', (quests ?? []).map(questRow)),
     ...(quests?.length ? [] : quests ? [dim(WORDS.none)] : waits),
     head(WORDS.rulesLooked(rules.length)),
-    ...rules.map(ruleRow),
+    ...folded('step rules', ruleLines(rules)),
     ...(rules.length ? [] : told?.told ? [dim(WORDS.noneMatched)] : waits),
   ];
 }

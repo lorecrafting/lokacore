@@ -1,13 +1,14 @@
 // The Step tab's report: what the last step changed and which rules looked at it, per
 // docs/design/story-tooling.md §D1. The facts come from the two views Build already
 // holds (its last two `state` messages, no engine work); the quest and reaction rows are the explainer's
-// (kernel/ts/play/why.ts), and a failing leaf is worded by why_words.ts so the two cannot drift.
-import { sentences, type Row } from './why_words.ts';
+// (kernel/ts/play/why.ts), worded as Build's pages word them (mobile/app/author/build/reading.tsx).
 
 /** The two views D1 compares: the Book's `state` before and after the step. */
 export type Views = {
   facts?: readonly { row: string; key: string; value?: unknown; set?: boolean }[];
 };
+/** An event of the rule's type, and whether it was of the room, thing or state the rule names. */
+type Cause = { filters: Record<string, boolean> };
 /** The explainer's report (why.ts `why`): `fired` and a leaf's `held` are delivery COUNTS, so 0 is
  * "did not" — never a boolean (kernel/ts/test/why.test.ts W1/W3 assert the numbers). */
 export type Report = {
@@ -15,7 +16,7 @@ export type Report = {
   command: string;
   outcome: string;
   quests: { quest: string; state: string; outcome?: string }[]; // those the step moved
-  reactions: { rule: string; causes: unknown[]; fired: number; when?: unknown }[];
+  reactions: { rule: string; causes: Cause[]; fired: number; when?: unknown }[];
 };
 
 /** A view's fact value: a declared default (`set: false`) is its default value, so setting a fact off
@@ -30,34 +31,10 @@ export const changedFacts = (before: Views | undefined, after: Views | undefined
     .map((f) => ({ key: f.key, from: was.get(f.row) ?? null, to: held(f) }));
 };
 
-/** The report's reactions that matched a trigger; the explainer lists every rule, matched or not. */
+/** The report's reactions that matched a trigger; the explainer lists every rule, matched or not. One of another
+ * room was never asked its `when`, so its leaves' `held` say nothing of why it did not run. */
 export const looked = (r: Report | undefined) =>
-  (r?.reactions ?? []).filter((x) => x.causes.length > 0);
-
-/** A looked-at rule as one line: it fired, or the first `when` leaf that did not hold, in its words. */
-export const lookedLine = (x: Report['reactions'][number]): Row =>
-  x.fired
-    ? { text: x.fired > 1 ? `fired ${x.fired} times` : 'fired', ok: true, depth: 0 }
-    : { text: firstFailing(x.when) ?? 'no when leaf held', ok: false, depth: 0 };
-
-// The first leaf whose `held` is 0, depth-first in authoring order (why.ts annotates in that order).
-// `held` is the number of deliveries at which that leaf held (why.ts `held`), so 0 is what failed, not false.
-const firstFailing = (p: unknown): string | undefined => {
-  const walk = (x: unknown): unknown => {
-    if (!x || typeof x !== 'object') return undefined;
-    const at = x as { held?: unknown; items?: unknown[]; item?: unknown };
-    const kids = at.items ?? (at.item ? [at.item] : []);
-    // a branch's own `held` is its children's, so only a leaf's says which condition failed
-    if (!kids.length) return at.held === 0 ? x : undefined;
-    for (const kid of kids) {
-      const found = walk(kid);
-      if (found) return found;
-    }
-    return undefined;
-  };
-  const leaf = walk(p);
-  return leaf ? sentences({ policy: leaf })[0]?.text : undefined;
-};
+  (r?.reactions ?? []).filter((x) => x.causes.some((c) => Object.values(c.filters).every(Boolean)));
 
 /** The two views of a step: the state before it and after it, keyed by the step it belongs to. */
 export type Paired = { at?: string; before?: Views; after?: Views };

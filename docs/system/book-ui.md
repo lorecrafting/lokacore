@@ -1801,9 +1801,11 @@ its rule against actions.
     ask took (marked slow past 2 s, never hidden), then three headed lists, each with its count:
     the facts it changed (`<name>: <from> → <to>`, named as in Game state), the quests it changed (`<name>: <state>`, and
     of one that ended the ending's name: `The raider's bounty: failed, done`; a press opens its page), and every rule whose
-    trigger matched: its ref, a button opening its sheet when the last story names its file, then its
-    verdict, the verdict alone in the danger tone when the rule did not
-    fire; with no sheet, one plain line of both, wholly in the danger tone when it did not fire. An empty list shows `none`; the
+    trigger matched, those that ran first, folded past five as Game state's lists: named as its page's title names it,
+    never by its ref, a button opening that page when the last story names its file, then `Ran.` (`Ran 2 times.`) or, in
+    the danger tone, `Not run:` and why in its page's words: `only if` the first condition that did not hold, or how often
+    it may (`it happens only once.`). Where one of several ways was wanted, `Not run: its condition does not hold.`; with no
+    condition that failed (it waits, say), `Not run.` An empty list shows `none`; the
     quests and rules show `Loading…` until the answer comes, then `none` and `none matched`. It asks once per step; a
     step taken with the Project panel shut still pairs with the state before it. A refused ask says
     why in the danger tone.
