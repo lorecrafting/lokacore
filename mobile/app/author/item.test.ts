@@ -175,7 +175,8 @@ test('each line says what the item is, and how much', () => {
 });
 
 // Breaks (loka-mgcff.2): a value said that a press does not open at its own field, or two open at once; what the item's
-// parent gives it, or an item's plain page, offered to be changed; the rest standing open before it is asked for.
+// parent gives it, or an item's plain page, offered to be changed; the rest standing open before it is asked for, or
+// (loka-mgcff.26) no way to it till a pencil is pressed.
 test('an item reads as what it is; the pencil makes each value one to change, one at a time', async () => {
   made = ['w@1:skill/swords'];
   const attack = { chance: 60, damage_min: 1, damage_max: 2 };
@@ -183,9 +184,9 @@ test('an item reads as what it is; the pencil makes each value one to change, on
   opened.clear();
   const said = 'It hits 60% of the time and does 1 to 2 damage. It uses the swords skill. The player fights with it. It weighs 600 g. It starts in hall.'; // prettier-ignore
   assert.ok(p.said().includes(said), p.said());
-  assert.deepEqual(p.labels(), ['✎', '✎', 'hall'], 'the room is a way to its page');
+  const resting = ['✎', '✎', 'hall', '＋ Add to it', 'Everything else'];
+  assert.deepEqual(p.labels(), resting, 'the room is a way to its page');
   await p.press('✎', 1);
-  assert.deepEqual(p.labels().slice(-2), ['＋ Add to it', 'Everything else']);
   assert.deepEqual(p.labels().slice(2, 9), ['60', '1', '2', 'swords', 'fights with it', '600 g', 'hall']); // prettier-ignore
   await p.press('60');
   await p.type('75');
@@ -196,7 +197,7 @@ test('an item reads as what it is; the pencil makes each value one to change, on
   assert.deepEqual(writes.at(-1), [{ path: ['mass_grams'], value: 700 }]);
   await p.press('✎', 1);
   assert.equal(p.fields().length, 0);
-  assert.deepEqual(p.labels(), ['✎', '✎', 'hall'], 'at rest again');
+  assert.deepEqual(p.labels(), resting, 'at rest again');
   source = structuredClone(NAMED);
   const child = await page({ extends: 'box', capacity: 5 }, { container: true, capacity: 3, mass_grams: 40 }); // prettier-ignore
   opened.clear();

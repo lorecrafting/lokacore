@@ -122,12 +122,11 @@ function saying(f: Form, { file, place, as, say, go }: Page) {
   const pieces = all.flatMap((s) => (s ? [' ', ...s] : [])).slice(1);
   const any = pieces.some((p) => typeof p !== 'string'); // none: a spawned one, all of it its parent's
   const turn = any ? () => openTray(editing ? undefined : whole) : undefined;
-  const line = quiet.line(as.said, editing, turn, [
+  return quiet.line(as.said, editing, turn, [
     quiet.sentence(pieces, editing),
     now && quiet.picker(deep(f, now, half(f.doc, now) ? 'open' : undefined)),
     place && opened.has(where) && quiet.picker(place.body()),
   ]);
-  return { line, resting: any && !editing };
 }
 export function thingPage(page: Page): ReactNode {
   const { file, whole, adds, rest, on } = page;
@@ -143,8 +142,6 @@ export function thingPage(page: Page): ReactNode {
   const fold = (k: string, body: () => ReactNode) => ({
     ...{ open: opened.has(k), turn: () => toggle(k), body },
   });
-  const { line, resting } = saying(f, page);
-  const more = [words, addsKey(file), restKey(file)];
   return [
     on !== 'its own' &&
       (blank
@@ -155,8 +152,7 @@ export function thingPage(page: Page): ReactNode {
             own.length ? () => openTray(open ? undefined : words) : undefined,
             open ? fields() : look && quiet.words(look),
           )),
-    line,
-    !(resting && !more.some((k) => opened.has(k))) && // they come with editing, and stay while one is open
-      quiet.foot(adds && fold(addsKey(file), adds), fold(restKey(file), rest)),
+    saying(f, page),
+    quiet.foot(adds && fold(addsKey(file), adds), fold(restKey(file), rest)),
   ];
 }

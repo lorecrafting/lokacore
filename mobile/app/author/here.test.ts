@@ -189,6 +189,7 @@ test('only what the story defines has a pencil', () => {
     [true, true, false, false],
   );
 });
+const FOOT = ['＋ Add to it', 'Everything else', 'Close', 'Add a person or item'];
 
 // Breaks: a count of what she keeps elsewhere wrong, or its press not opening that part, there and on her own page, or not
 // shutting it again; something to add that she has, or a line saying what she has not.
@@ -200,8 +201,7 @@ test('her sentence leads to what is kept elsewhere; Add to it has what she lacks
     words(under()),
     /They start in The Hall\. They have 1 conversation and 2 things to sell\./,
   );
-  const names = ['The Hall', '1 conversation', '2 things to sell']; // each a way to its page or part
-  assert.deepEqual(labels(), ['✎', ...names, 'Close', 'Add a person or item'], 'at rest');
+  assert.deepEqual(labels(), ['✎', 'The Hall', '1 conversation', '2 things to sell', ...FOOT]);
   await press('The Hall');
   assert.equal(opens.at(-1), 'room:hall', 'a name leads to its page with no pencil first');
   await press('Edit who they are');
@@ -226,11 +226,11 @@ test('her sentence leads to what is kept elsewhere; Add to it has what she lacks
 test('an item open in the room is its own page, there', async () => {
   pencil('e2');
   for (let i = 0; i < 4; i++) (under(), await settle());
-  assert.deepEqual(labels(), ['✎', 'Close', 'Add a person or item']);
+  assert.deepEqual(labels(), ['✎', ...FOOT]);
   assert.match(words(under()), /^cup.*It is not placed anywhere yet\./s);
   entities = [{ id: 'e2', name: 'the cup' }];
   const named = under(['e2']); // its sentence names it, and its pencil shuts it
-  assert.deepEqual(buttons(named).map(words), ['✎']);
+  assert.deepEqual(buttons(named).map(words), ['✎', ...FOOT.slice(0, 2)]);
   assert.ok(!words(named).startsWith('cup'));
   entities = [];
 });

@@ -1422,7 +1422,7 @@ Every edit here runs, refuses and answers a pending Delete question as *Edits on
   what restocks it. `Services` is a line for each, `<name>, for 3 pennies` (at no price `for goods` where goods are handed over, else `free`; `<name>: the price is 1, in pennies`), opening its fields. An open
   part's required numbers stand side by side. *Why not* adds, for one where their schedule sent them, `by their schedule from 6:00`.
 - **An item reads as what it is** (`itempage.tsx`, `itemsaid.ts`, the shared parts in `quiet.tsx`; loka-mgcff.2). Its page is its description,
-  then a sentence for each thing it is (`Eating it restores 5 MV.` `It weighs 200 g.` `It has the behaviour hums.`, its pattern's too) and where it starts. While it is being edited two folds follow, shut until pressed:
+  then a sentence for each thing it is (`Eating it restores 5 MV.` `It weighs 200 g.` `It has the behaviour hums.`, its pattern's too) and where it starts. Two folds stand at its foot, as on every page of Build, shut until pressed:
   `＋ Add to it` and `Everything else` (a line for each of its parts, `All settings`, Delete). A pencil in the margin, always there and faint, stands beside the words and
   beside the sentences. The words' pencil turns them into the `Name` and `Description` fields, which stand open by themselves while either is unwritten. The sentences'
   pencil marks each value its own file writes; a press on one opens its field below, one at a time. What a parent gives it is said and not marked,
