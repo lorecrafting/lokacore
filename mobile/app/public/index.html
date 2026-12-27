@@ -50,12 +50,13 @@
         if (!kept || Date.now() - kept.at > 5000 || kept.url !== location.href) return;
         const host = document.createElement('div');
         host.id = 'loka-stay';
-        host.inert = true;
-        host.style.cssText = `${kept.vars};position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:var(--loka-bg, #ebe6d7)`;
+        host.ariaHidden = 'true'; // it takes a press itself, which would else reach what cannot be seen yet
+        host.style.cssText = `${kept.vars};position:fixed;inset:0;z-index:2147483647;background:var(--loka-bg, #ebe6d7)`;
         const page = host.attachShadow({ mode: 'closed' });
         // as XML: an HTML parser moves what React nests as it likes, such as a button in a button
         const { documentElement } = new DOMParser().parseFromString(kept.html, 'text/xml');
         if (documentElement.querySelector('parsererror')) return;
+        for (const el of documentElement.children) el.setAttribute('inert', '');
         page.append(...documentElement.childNodes);
         for (const [to, rules] of [
           [page, kept.css],

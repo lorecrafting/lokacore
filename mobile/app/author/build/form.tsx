@@ -319,7 +319,6 @@ function typed(at: At, path: Step[], node: Obj | undefined, s: Shape, value: unk
         (ok) => (ok ? (mine(box, shown, String(v)), wrote(id(at, path))) : keep(key, t!)), // not written: leaving the field again writes it
       );
   };
-  const keys = at.pick?.(path, value);
   const input = (
     <TextInput
       key={`${key} ${still(box, shown, key)} ${turn(box)}`} // new words, a new box: a native field keeps its own
@@ -333,7 +332,6 @@ function typed(at: At, path: Step[], node: Obj | undefined, s: Shape, value: unk
       {...focusing(box, write)}
     />
   );
-  if (keys?.length) return [input, picks(at, path, keys, value)]; // a reference's keys, as picks
   const no = said()?.no;
   const ask = no ? refusal(no) : asks(box, key, shown, write);
   return ask ? [input, ask] : input;

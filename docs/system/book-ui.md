@@ -983,10 +983,10 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   room rows are greyed (`the Book shows no room yet`). The Add sheet stays under the sheet a row
   opens, so Back returns to it.
 - **Checks.** While Build is on the strip carries a button `Checks N`, N the not
-  saved, refused, not confirmed and unwritten counts together, plain `Checks` at none (audit F2.4,
+  saved, refused, to look at, not confirmed and unwritten counts together, plain `Checks` at none (audit F2.4,
   F13.1); it stands out while a line or a field is not saved ([author-mode marks](../BOOK-UI-COMPONENTS.md#component-catalogue)). It opens
   the Checks sheet, or closes it when open. The sheet's title is the badge: `Checks`, then
-  ` · N not saved`, ` · N refused`, ` · N not confirmed`, ` · N unwritten` for each nonzero count, in that order
+  ` · N not saved`, ` · N refused`, ` · N to look at`, ` · N not confirmed`, ` · N unwritten` for each nonzero count, in that order
   (never `~`, ruling 9; this and the page count replace §4.1's `~ 4 here · 41`).
   **Page count** (loka-hcnlh.147, the owner's writing gauge): after ` · N unwritten`, ` · M here`,
   M the unwritten text keys the drawn page holds, a choice's label and a line whose field is open

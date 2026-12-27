@@ -91,7 +91,7 @@ export const naming =
           typeof x.value === 'string' ? refused(pick(x.path, x.value), x.value) : undefined,
         )
         .find(Boolean) ?? at.gate?.(o);
-    return { ...at, pick: (p, v) => pick(p, v)?.keys, long, gate };
+    return { ...at, long, gate };
   };
 
 // the world's things not read yet, none is called wrong: the compiler says
