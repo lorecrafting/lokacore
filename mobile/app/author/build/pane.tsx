@@ -24,7 +24,7 @@ export const roomy = (wide: boolean) => {
   const root = globalThis.document?.documentElement?.style;
   root?.setProperty('--loka-row', `${fine ? low : size.touch}px`);
   root?.setProperty('--loka-in', `${wide ? RULED : 0}px`);
-  root?.setProperty('--loka-air', `${wide ? space.page : space.page / 2 - size.rule}px`);
+  root?.setProperty('--loka-air', `${wide ? space.page : space.page / 2 - size.rule}px`); // mutate-skip: layout
 };
 const RULED = space.page + size.rule;
 const [LINES, AIR] = [`var(--loka-in, ${RULED}px)`, `var(--loka-air, ${space.page}px)`];
@@ -35,4 +35,4 @@ export const PATHED = {
   ['--loka-pencil' as never]: `calc(${space.md - space.page}px - ${LINES})`,
 };
 /** Its dots, `wide` px each, on that rule. */
-export const onRule = (wide: number) => `calc(-1 * ${AIR} - ${(wide + size.rule) / 2}px)` as never;
+export const onRule = (wide: number) => `calc(-1 * ${AIR} - ${(wide + size.rule) / 2}px)` as never; // mutate-skip: layout

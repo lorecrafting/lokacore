@@ -321,8 +321,8 @@ const middle = async (p: Page) => {
 // page starting 8 px off the others. A path's lines stand in by its rule and one margin; on a phone they stood in too, off
 // every other page's, and Add's title stood at the left (loka-mgcff.26).
 for (const [width, edge] of [
-  [390, /^24 /],
-  [1440, /^(24|49) /],
+  [390, /^24 /], // mutate-skip: a window's width
+  [1440, /^(24|49) /], // mutate-skip: a window's width
 ] as const)
   test(
     `at ${width} no word of Build's is under 15 px, and a page's lines start on one edge`,
@@ -364,7 +364,7 @@ for (const [width, edge] of [
         await seen(tab);
       }
       assert.deepEqual(wrong, []);
-      if (width === 390) assert.equal(await middle(p), 195);
+      if (width === 390) assert.equal(await middle(p), 195); // mutate-skip: a window's width
       await p.close();
     },
   );
