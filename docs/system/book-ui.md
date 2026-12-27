@@ -1398,7 +1398,8 @@ Every edit here runs, refuses and answers a pending Delete question as *Edits on
   open over the reload its own edit brings. It opens as its own page (*A person's or item's own page*); its name and `Close` stand only where no sentence names it. A thing an area's one file
   holds has no fields here: its name, and `All settings`, which opens that file. While its words are read again it keeps the room it had.
   What a press opens there, or on a person's or item's sheet, is scrolled into view, just far enough to show its end and never so far that what was pressed
-  leaves the top (`arrive.ts`, `GROWS`; loka-mgcff.3); a reload scrolls nothing.
+  leaves the top (`arrive.ts`, `GROWS`; loka-mgcff.3); why a Delete was refused is too, however late the answer
+  comes (`inSight`; loka-mgcff.27); a reload scrolls nothing.
 - **Add.** Behind the page, `Add a person or item`: `Person`, `Item` and one button per template (abstract
   person or item), named by its key. Each makes a new thing placed in this room, keyed `npc_N`, `item_N` or
   `<template>_N`, every word unwritten, and leaves it open in place. It shuts when nothing of it is left: the make

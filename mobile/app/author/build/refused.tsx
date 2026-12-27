@@ -2,6 +2,7 @@
 // are ways to them. A Delete's own stands under its button (roomedit.tsx `foot`), any other at the sheet's top.
 import { Text } from 'react-native';
 import { space } from '../../book/tokens.ts';
+import { inSight } from './arrive.ts';
 import { ink, inRow } from './build.ts';
 import { textOf } from './begun.ts';
 import { known } from './known.ts';
@@ -22,7 +23,7 @@ export const lastRefusal = () => last;
 /** The refusal line in its `place`: a sheet's top, or the sheet whose Delete it stands under. */
 export const refusal = (place = '') =>
   last.why.length && last.at === place ? (
-    <Text key="said" testID="loka-refused" accessibilityRole="alert" style={SAID}>
+    <Text ref={inSight} key="said" testID="loka-refused" accessibilityRole="alert" style={SAID}>
       {last.why.flatMap((why, i) => [
         i ? ' ' : '',
         ...known

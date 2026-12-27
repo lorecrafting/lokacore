@@ -262,6 +262,23 @@ test('what a press opens on a phone is in view, with what was pressed', LONG, as
   await p.close();
 });
 
+// Breaks (loka-mgcff.27): a refused Delete's words, which come after the server's answer, left under the fold.
+test('why a Delete was refused is in view, however late it comes', LONG, async () => {
+  const p = await book(390);
+  await search(p, 'warden', /^the WardenPerson/); // named in three places
+  await rest(p);
+  await p.route('**/__author/**', (r) => void setTimeout(() => r.continue(), 1500)); // mutate-skip: timing
+  await sheet(p)
+    .getByRole('button', { name: /^Delete / })
+    .click();
+  const why = sheet(p).getByRole('alert');
+  await why.waitFor();
+  await p.waitForTimeout(300); // mutate-skip: timing
+  const end = await why.evaluate((e) => e.getBoundingClientRect().bottom);
+  assert.ok(end <= 800, `it ends at ${end}`);
+  await p.close();
+});
+
 // Breaks (loka-mgcff.5): a press whose words fit where they open scrolling the page to the end of the whole conversation.
 test('an answer played in view leaves the page where it was', LONG, async () => {
   const p = await book(390);
