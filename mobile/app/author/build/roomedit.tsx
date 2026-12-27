@@ -36,7 +36,6 @@ const WORDS = {
   yes: 'Delete all',
   no: 'Cancel',
   noFile: (key: string) => `${key}: no source file`,
-  down: DOWN, // the proxy's 502
 };
 // what a delete takes with it: each thing's kind too, as a room and a person may share a name
 const kinded = (file: string) => {
@@ -64,7 +63,7 @@ let sending = 0; // writes not yet answered
 export const working = () => compiling || sending > 0;
 export const compiled = () => void (compiling = false);
 /** Whether a call was cut off unanswered (a compile's reload), not refused, nor the server found stopped. */
-export const lost = (e: unknown) => e instanceof TypeError && e.message !== WORDS.down;
+export const lost = (e: unknown) => e instanceof TypeError && e.message !== DOWN;
 
 /** mapedit's Io over the builder's /__author calls: a missing source rejects. */
 let written = (_hide?: boolean) => {}; // `hide`: off this page only, still stored
@@ -74,7 +73,7 @@ export const io: Io = {
     sending++;
     strip.redraw(); // the press shows at once: a slow server's first answer can take seconds
     const [status, told] = await api!(`/${route}`, sent).finally(() => sending--);
-    if (status === 502) throw new TypeError(WORDS.down); // unanswered, as a cut call (mapedit.ts)
+    if (status === 502) throw new TypeError(DOWN); // the proxy's 502: unanswered, as a cut call (mapedit.ts)
     const ok = status >= 200 && status < 300;
     compiling ||= ok; // every route posted here writes; set per write, so an earlier write's answer cannot clear it
     if (ok && field && route === 'change') moved(sent, told);
@@ -85,7 +84,7 @@ export const io: Io = {
   source: async (file) => {
     const [cause, json] = await api!(`/source?file=${encodeURIComponent(file)}`);
     if (cause === 200) return json;
-    throw cause === 502 ? new TypeError(WORDS.down) : new Error(`${file}: not found`, { cause });
+    throw cause === 502 ? new TypeError(DOWN) : new Error(`${file}: not found`, { cause });
   },
 };
 /** The running gesture's writes so far: each answered one shows the Undo chip at once, kept for the

@@ -64,5 +64,10 @@ export const named = (r: Room) =>
     : known.rooms.some((o) => o.key !== r.key && o.title === r.title)
       ? oneName(r.ref, known.files, known.story, known.rooms) // two rooms in the same words
       : r.title;
-/** Said wherever a write or a read meets a stopped author server; here, as this file imports no other of Build's. */
-export const DOWN = 'Build’s server has stopped. Start it, then try again.';
+const down = (folder: string) =>
+  `Build’s server has stopped. Start it in a terminal, then try again: bin/author.sh${folder}`;
+/** Said wherever a write or a read meets a stopped author server; here, as this file imports no other of Build's.
+ * Without a folder the command opens the world last open. */
+export let DOWN = down('');
+/** The open world's `folder`, as the server names it (page.ts): the command's own. */
+export const worldIn = (folder: string) => void (DOWN = down(` ${folder}`));

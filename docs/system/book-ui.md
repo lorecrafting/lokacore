@@ -1232,7 +1232,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   to the line, unchanged words write nothing, an empty field stays
   open saying `Nothing is written here now.` over `Leave it unwritten` and `Put the words back`
   (the note stands in the caption's place), until words are typed again. While the author server is stopped, the news line and the
-  field say so, and the field offers `Try again`.
+  field say so, with the command that starts it (`bin/author.sh` and the world's folder, where the server named one:
+  [author preview](cartridge.md#author-preview)) as text to copy, and the field offers `Try again`.
   What is typed is kept by line until it is saved or cancelled (loka-hcnlh.178): a refused or unsent
   save, a tap on another line, a sheet and a reload (on web, for the browser session) lose none of it,
   and opening the line again shows it. A save, Esc, Cancel, Take theirs, the `Discard` on its row in

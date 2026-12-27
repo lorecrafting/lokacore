@@ -7,7 +7,7 @@ import { pagePaper, paletteNear, step, textField, walk, wordsIn } from '../prose
 import { boxes, building, opens, walkable } from './field.tsx';
 import { serves, world } from './formwrite.ts';
 import { lineOf, openedBy, toPencil } from './focus.ts';
-import { DOWN } from './known.ts';
+import { DOWN, worldIn } from './known.ts';
 import { leftFields } from './linedraft.ts';
 import { strip } from './source.ts';
 import { drawn, stay } from './stay.ts';
@@ -33,6 +33,8 @@ export async function api(
   heardFrom(r.status !== 502);
   const named = r.headers?.get('x-loka-world');
   if (named) serves(named);
+  const folder = r.headers?.get('x-loka-folder');
+  if (folder) worldIn(folder);
   return [r.status, await r.json().catch(() => null)];
 }
 let frame = 0; // one reapply a frame: a Book fade rewrites its style every frame
