@@ -3,6 +3,7 @@
 import { nodeOf } from '../../../../kernel/ts/play/keys.ts';
 import { standing } from './build.ts';
 import { known } from './known.ts';
+import { openIn, shutOne } from './one.ts';
 
 const born = new Map<string, string>(); // each one's file, by ref
 const without = (ref: string) =>
@@ -17,7 +18,14 @@ export function bear() {
     known.files = { ...known.files, [ref]: file };
   }
 }
-/** Told of each write: /new's answer has its file, and an undo may have taken one back. */
+/** The file of the thing sheet `id` (`def:<file>`, `npc:<key>`) is of. */
+const fileOf = (id: string) => {
+  if (id.startsWith('def:')) return id.slice(4);
+  const ref = Object.keys(known.files).find((r) => r.endsWith(`:${id.replace(':', '/')}`));
+  return ref ? known.files[ref] : known.made[id];
+};
+/** Told of each write: /new's answer has its file. An undo may have taken one back: the thing's page closes, to the
+ * page before it. */
 export function wrote(
   route: string,
   sent: unknown,
@@ -27,15 +35,20 @@ export function wrote(
   const { kind, name } = sent as { kind: string; name: string };
   const file = route === 'new' && (told as { files?: string[] })?.files?.find((f) => f.endsWith(`/${name}.json`)); // prettier-ignore
   const world = known.nodes[0]?.ref.split(':')[0];
+  if (file) known.made[`${nodeOf(kind)}:${name}`] = file;
   if (file && world && kind !== 'rooms') born.set(`${world}:${nodeOf(kind)}/${name}`, file);
-  if (route === 'undo')
+  if (route === 'undo') {
+    const gone = (at: string | undefined, then: () => void) =>
+      at && source(at).catch((e) => e instanceof TypeError || then()); // the server down: not known
     for (const [ref, at] of born)
-      source(at).catch((e) => {
-        if (e instanceof TypeError) return; // the server down: not known
+      gone(at, () => {
         born.delete(ref);
         known.nodes = known.nodes.filter((n) => n.ref !== ref);
         known.files = without(ref);
         known.redraw();
       });
+    for (const id of [openIn(known.here() ?? ''), ...known.sheets()])
+      gone(fileOf(id), () => (shutOne(id), known.close(id)));
+  }
   bear();
 }

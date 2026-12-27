@@ -46,7 +46,8 @@ export const WORDS = {
 };
 const refAt = (key: string) => known.nodes.find((n) => n.ref.endsWith(`:quest/${key}`))?.ref ?? '';
 /** Quest `key`'s file: the game's, else, not in it yet, the one it was just made in. */
-const fileOf = (key: string): string | undefined => known.files[refAt(key)] ?? known.made[key];
+const fileOf = (key: string): string | undefined =>
+  known.files[refAt(key)] ?? known.made[`quest:${key}`];
 const areaOf = (file: string) => /^areas\/([^/]+)\//.exec(file)?.[1] ?? null;
 
 type Goal = { evidence?: string };

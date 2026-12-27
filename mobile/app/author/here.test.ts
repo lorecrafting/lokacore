@@ -19,13 +19,13 @@ const { stand } = await import('./build/conversation.tsx');
 const { beside, goBack, itsTitle, onItsPage, still, under, wasOn } =
   await import('./build/here.tsx');
 const { opened } = await import('./build/formwrite.ts');
+await import('./build/add.tsx');
 const { ways } = await import('./build/ways.tsx');
 const { known } = await import('./build/known.ts');
 const { run, wire } = await import('./build/roomedit.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 const store = await import('./build/given.ts'); // `given` is swapped by `give`
 const { give, roomLine } = store;
-const { addWith } = await import('./build/add.tsx');
 const { tagged } = await import('./prose_rules.ts');
 
 const at = (kind: string, key: string) => ({
@@ -382,7 +382,7 @@ test('a refused Add says why, with its choices still there', async () => {
 
 // Breaks: Add's Conversation greyed while its person is open on the page, or made for whoever else.
 test("the Add sheet's Conversation is for the person open in place", async () => {
-  addWith({ stack: () => ['add:'], more() {} });
+  known.sheets = () => ['add:'];
   const talk = () => buttons(sheets.add.body('')).find((n) => words(n).startsWith('Conversation'))!;
   assert.equal(talk().props.disabled, true);
   pencil('e1');

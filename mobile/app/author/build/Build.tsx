@@ -1,4 +1,4 @@
-// size: allow 371, the chrome: the strip, the sheet host and the seam are one closure over the builder state
+// size: allow 372, the chrome: the strip, the sheet host and the seam are one closure over the builder state
 // Build mode's chrome (docs/system/book-ui.md#author-mode; slice 1.2): the Build toggle and strip,
 // the sheet host, auto-hold. Only the author preview requires it (author/seam.test.ts: `BUILD`).
 import { useState, type ReactNode } from 'react';
@@ -281,7 +281,8 @@ sheets.checks = {
   body: () =>
     checked(heard, api!, () => set(wideNow ? uncovered(builder) : cleared(builder)), redrawStrip),
 };
-addWith({ stack: () => builder.sheets, more: adding });
+known.sheets = () => builder.sheets ?? [];
+addWith(adding);
 Object.assign(TABS, { contents: CONTENTS.contents, map: MAP.map, checks: count({}) });
 /** The places' tabs: the one open is chosen. Its own press shuts it where it is in sight, else comes back to it from the
  * sheets over it. */

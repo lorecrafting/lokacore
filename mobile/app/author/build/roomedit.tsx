@@ -91,8 +91,7 @@ export const io: Io = {
 /** The running gesture's writes so far: each answered one shows the Undo chip at once, kept for the
  * reload a write's compile may bring before the next (loka-hcnlh.164); `made` until a put-back. */
 let now: { ids: number[]; what: string; made: boolean } | undefined;
-// ponytail: one editor per page; its Undo history and freeKey's handed-out keys end with a reload
-export const ed = editor({
+export const noted: Io = {
   ...io,
   post: async (route, sent) => {
     const r = await io.post(route, sent).catch(async (e) => {
@@ -115,7 +114,9 @@ export const ed = editor({
     }
     return r;
   },
-});
+};
+// ponytail: one editor per page; its Undo history and freeKey's handed-out keys end with a reload
+export const ed = editor(noted);
 
 export function wire(a: Hooks['api'] | undefined, then: () => void, shut: (id: string) => void) {
   api = a;
