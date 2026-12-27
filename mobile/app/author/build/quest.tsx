@@ -24,7 +24,7 @@ import { act, sheets } from './sheet.tsx';
 import { referrers } from './thing.tsx';
 import { byKey, wholeOf } from './whole.ts';
 
-const WORDS = {
+export const WORDS = {
   after: 'What follows',
   offer: 'Offer',
   startRule: 'Rule that starts it',

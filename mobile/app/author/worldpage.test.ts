@@ -273,8 +273,7 @@ test('a topic and a service call a fact what it means, a topic a way to it', asy
   runs({});
 });
 
-// Breaks: a door that does not say which rooms it is between, one said twice for its two ways, or a lid with no word of its item;
-// or a pattern said to stand on every way with no door.
+// Breaks: a door that does not say which rooms it is between, one said twice for its two ways, a lid with no word of its item, or a pattern said to stand on every way with no door.
 test('a door says what it stands between, a lid what it is on', async () => {
   const p = await page('barriers', WHOLE.barriers, HOMES[ref('barrier', 'my_barrier')]!);
   assert.match(p.says(), /It is on no way and no item yet\. It starts locked/);
@@ -311,8 +310,7 @@ test('a building reads otherwise when its condition holds, all changed in one li
   assert.deepEqual(new Set(boxes.map((x) => /\d/.exec(String(x.key).slice(p.file.length))![0])), new Set(['0', '1'])); // prettier-ignore
 });
 
-// Breaks: a pattern read as a thing of the game, a value it leaves to what is made from it said as nothing, no way to
-// what is made from it, or none to stop it being one.
+// Breaks: a pattern read as a thing of the game, a value it leaves to what is made from it said as nothing, no way to what is made from it, or none to stop it being one.
 test('a pattern says it is one, what is made from it, and reads as its kind', async () => {
   const alone = await page('transports', { abstract: true, fare: { param: 'cost' } });
   assert.match(alone.says(), /^It is a pattern, never in the game itself, and nothing is made from it yet\./); // prettier-ignore
@@ -503,12 +501,14 @@ test('a behaviour with no rule says so, and takes one', async () => {
   assert.match(p.says(), /It has no rule yet, so it does nothing\./);
   await rules(p);
   await p.press('Add…');
+  assert.match(p.says(), /Type the name first, in Key, then press Add\./); // Break: a press with no name that says nothing
   p.all().find((x) => x.props?.accessibilityLabel === 'Key')!.props.onChangeText('drop'); // prettier-ignore
   await settle();
   writes.splice(0);
   p.all().find((x) => String(x.key).startsWith('entry '))!.props.onPress({ stopPropagation: none }); // prettier-ignore
   await settle();
   assert.match(p.says(), /drop \| Remove \| Not in the game yet\. It still needs: When\./);
+  assert.match(p.says(), /^(?!.*enters any room).*When \| …/); // Break: an event said before one is given, or no pick for one
   assert.deepEqual(writes, [], 'no rule the compiler refuses is written');
 });
 

@@ -258,3 +258,21 @@ test('writing one of a set takes the others away', () => {
     for (const f of sets.flat()) assert.ok(f in b.properties, `${t}.${f}`);
   }
 });
+
+// Breaks: what a pattern or a behaviour asks for as a whole condition or step read as `undefined` or as no condition at all, or
+// a join that writes over it.
+test('what is asked for in the place of a whole part is said by its name', () => {
+  const given = (param: string) => ({ param });
+  assert.equal(text(given('the_deed')), 'the given the deed');
+  assert.equal(told(say(given('holder'), name)), 'the holder');
+  assert.deepEqual(shows(given('cond')), ['0  the given cond']);
+  assert.deepEqual(shows('the given cond' as never), ['0  the given cond'], 'said already');
+  assert.deepEqual(shows({ op: 'not', item: given('cond') }), ['0  not the given cond']);
+  assert.deepEqual(shows({ op: 'any', items: [item('x'), given('cond')] }), [
+    '0  any',
+    '1  the player has Old Bram',
+    '1 or the given cond',
+  ]);
+  const more = { op: 'all', items: [given('cond'), item('x')] };
+  assert.deepEqual(joined(given('cond'), 'all', item('x')), more);
+});

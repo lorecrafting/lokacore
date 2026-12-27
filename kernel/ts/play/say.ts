@@ -85,9 +85,20 @@ function read(pattern: string, v: Obj, names: Names): Piece[] {
     ];
   });
 }
+/** What stands where a pattern or a behaviour asks for a value, `{"param": …}`, by its name; `holder` is whoever has the
+ * behaviour (docs/system/cartridge.md). Undefined for any other value. */
+export const asked = (v: unknown) => {
+  const param = plain(v) ? v.param : undefined;
+  if (typeof param !== 'string') return undefined;
+  return param === 'holder' ? 'the holder' : `the given ${param.replaceAll('_', ' ')}`;
+};
 /** One condition, event or step as the pieces of its sentence, its first words the verb's; `not` turns a
- * condition round. A branch with no pattern reads as its own tag. */
-export function say(v: Obj, names: Names, not = false): Piece[] {
+ * condition round. A branch with no pattern reads as its own tag; a whole part asked for, or a string that says
+ * one, as `asked` does. */
+export function say(v: Obj | string, names: Names, not = false): Piece[] {
+  const given = typeof v === 'string' ? v : asked(v);
+  if (typeof v === 'string' || given !== undefined)
+    return [{ text: `${not ? 'not ' : ''}${given}`, verb: true }];
   const pieces = read(patternOf(v, not) ?? tagOf(v), v, names);
   const verb = pieces.findIndex((p) => !p.field);
   return pieces.map((p, i) => (i === verb ? { ...p, verb: true } : p));
@@ -106,12 +117,13 @@ export type Line = {
   pieces?: Piece[];
   group?: 'all' | 'any';
 };
+const part = (v: unknown): v is Obj => plain(v) || typeof v === 'string';
 const items = (v: Obj) => (Array.isArray(v.items) ? v.items : []) as Obj[];
 /** A condition's lines, a group's head before its own; a plain `all` at the root has no head. */
 export function lines(root: unknown, names: Names): Line[] {
   const walk = (node: Obj, path: Step[], depth: number, joint?: 'and' | 'or'): Line[] => {
     let [v, at, not] = [node, path, false];
-    while (v.op === 'not' && plain(v.item)) [v, at, not] = [v.item, [...at, 'item'], !not];
+    while (v.op === 'not' && part(v.item)) [v, at, not] = [v.item, [...at, 'item'], !not];
     const line = { path, at, depth, not, ...(joint && { joint }) };
     if (v.op !== 'all' && v.op !== 'any') return [{ ...line, pieces: say(v, names, not) }];
     const bare = !path.length && v.op === 'all' && !not;
@@ -125,7 +137,8 @@ export function lines(root: unknown, names: Names): Line[] {
     );
     return bare ? kids : [{ ...line, group: v.op }, ...kids];
   };
-  return plain(root) && root.op !== undefined ? walk(root, [], 0) : [];
+  const whole = typeof root === 'string' || asked(root) || (plain(root) && root.op !== undefined);
+  return whole ? walk(root as Obj, [], 0) : [];
 }
 
 const at = (root: Obj, path: Step[]) => path.reduce((v: any, s) => v[s], root) as Obj;

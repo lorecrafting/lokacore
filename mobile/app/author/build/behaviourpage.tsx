@@ -5,6 +5,7 @@ import { madeFrom } from './find.tsx';
 import { runs, type Obj } from './formwrite.ts';
 import { atOf, load } from './generic.tsx'; // a cycle: read at render time only
 import { pathOf } from './abilitypage.tsx';
+import { standsIn } from './held.ts';
 import { heading, listed } from './homes.tsx'; // a cycle: read at render time only
 import type { Piece } from './itemsaid.ts';
 import {
@@ -48,10 +49,11 @@ function drawnRule(m: Made, key: string, others: boolean) {
   const after = others ? `, ${name}` : '';
   const v = valued(m);
   const often = oftenSaid(rule.whole, (text, ...path) => v(text, 'reactions', key, ...path));
-  const on = plainly([ruleTitle(rule).replace(/^When /, '')]);
+  const missing = !rule.whole.on || standsIn(rule.f.at, ['reactions', key, 'on'], rule.f.props.on!, rule.whole.on); // prettier-ignore
+  const on = plainly([missing ? RULE.none : ruleTitle(rule).replace(/^When /, '')]);
   const when = {
     ...{ key: 'on', head: HEADED.on! },
-    children: part(rule, 'on', RULE.when + after, on, !rule.whole.on),
+    children: part(rule, 'on', RULE.when + after, on, missing),
   };
   return (
     <Fragment key={key}>

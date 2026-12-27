@@ -4,9 +4,10 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { pickKind, plain } from '../../../../kernel/ts/play/card.ts';
-import { lines, say } from '../../../../kernel/ts/play/say.ts';
+import { asked, lines, say } from '../../../../kernel/ts/play/say.ts';
 import { space } from '../../book/tokens.ts';
 import { nameOf, ownCaption } from './captions.ts';
+import { each } from './abilitysaid.ts';
 import { deep, formOf, type Form } from './first.tsx';
 import { aiming } from './fieldstyle.ts';
 import { field } from './form.tsx';
@@ -57,14 +58,7 @@ export function madeOf(file: string, section: string, ref?: string): Made | null
 }
 const GIVEN = 'the given ';
 /** Pattern or behaviour `d`, what it asks for said where it goes; a behaviour's `holder` is whoever has it (cartridge.md). */
-export const filled = (d: Obj): Obj =>
-  JSON.parse(JSON.stringify(d), (_, x) =>
-    x?.param === 'holder'
-      ? 'the holder'
-      : typeof x?.param === 'string'
-        ? GIVEN + x.param.replaceAll('_', ' ')
-        : x,
-  );
+export const filled = (d: Obj): Obj => JSON.parse(JSON.stringify(d), (_, x) => asked(x) ?? x);
 /** Words `v` as the player reads them; what a pattern asks for, as `filled` says it. */
 export const told: typeof read = (at, v) =>
   typeof v === 'string' && v.startsWith(GIVEN) ? v : read(at, v);
@@ -161,14 +155,14 @@ const stepSaid = (s: Obj) => [
 ];
 /** Steps `v` in the order they run: words the player reads as they read them, any other in a sentence. */
 export const runs = (m: Made, v: unknown): ReactNode =>
-  (Array.isArray(v) ? (v as Obj[]) : []).map((s, i) => (
+  each(v).map((s, i) => (
     <View key={i} style={{ marginTop: i ? space.sm : 0 }} /* mutate-skip: layout */>
       {s.op === 'narrate' ? quiet.words(told(m.f.at, s.text) ?? '…') : plainly(stepSaid(s))}
     </View>
   ));
 /** Steps `v` within a sentence. */
 export const inShort = (v: unknown) =>
-  (Array.isArray(v) ? (v as Obj[]) : [])
+  each(v)
     .map((s) =>
       stepSaid(s)
         .map((p) => (typeof p === 'string' ? p : p.text))
@@ -177,9 +171,8 @@ export const inShort = (v: unknown) =>
     .join(', then ');
 /** Whether steps `v` have words still to be written, or there are none. */
 export const unsaid = (m: Made, v: unknown) =>
-  !Array.isArray(v) ||
-  !v.length ||
-  (v as Obj[]).some((s) => s.op === 'narrate' && [undefined, '~'].includes(told(m.f.at, s.text)));
+  !each(v).length ||
+  each(v).some((s) => s.op === 'narrate' && [undefined, '~'].includes(told(m.f.at, s.text)));
 
 /** What a sentence calls a definition, a text or a condition, and the page it leads to; one for all of `m`, so that each
  * name said leads on, whichever part of the page said it. */
