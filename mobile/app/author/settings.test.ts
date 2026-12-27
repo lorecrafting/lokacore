@@ -22,13 +22,13 @@ type Node = Record<string, any>;
 let cart: Node;
 let others: Node = {}; // the other root files there are
 const posts: Node[] = [];
-const kept = { nodes: [] as Node[], files: {} as Record<string, string> }; // what has a file of its own
+const kept = { nodes: [] as Node[], files: {} as Record<string, string>, bundled: {} }; // what has a file of its own, or its area's
 async function api(path: string, sent?: any): Promise<[number, any]> {
   if (sent) return (posts.push(...sent.ops), [200, { id: posts.length }]);
   if (path === '/story')
     return [
       200,
-      { map: [], graph: { nodes: kept.nodes, edges: [] }, files: { ...kept.files }, bundled: {} },
+      { ...kept, map: [], graph: { nodes: kept.nodes, edges: [] }, files: { ...kept.files } },
     ];
   const dir = /^\/schema\/(\w+)$/.exec(path)?.[1];
   if (dir) {
@@ -113,6 +113,34 @@ test('the pools and attributes there are open under the line that counts them', 
   await s.press('1 attribute');
   assert.ok(at('attributes.json:["attributes","str"]'));
   assert.ok(!at('resources.json:["resources","gold"]'), 'one card at a time');
+});
+
+// Breaks: an empty pools or attributes file with no row, so that its first is added nowhere.
+test('a file that is there and empty is still a way in', async () => {
+  opened.clear();
+  opened.add('cartridge.json rest');
+  const s = await page(CART, { 'resources.json': { resources: {} } });
+  (s.drawn(), await settle());
+  assert.match(words(s.drawn().find((n) => n?.key === 'row keeps')), /It keeps no pools/);
+  await s.press('no pools');
+  assert.ok(s.drawn().some((n) => String(n?.key).startsWith('resources.json:')));
+});
+
+// Breaks: what an area's one file holds counted nowhere, or opened as a file that is not there.
+test("a restock in an area's one file is counted and leads to that file", async (t) => {
+  const [open, opens] = [known.open, [] as string[]];
+  t.after(() => (Object.assign(kept, { nodes: [], bundled: {} }), (known.open = open)));
+  kept.nodes = [{ ref: 't@1:replenish/coins', kind: 'replenish' }];
+  kept.bundled = { 't@1:replenish/coins': 'areas/village.json' };
+  opened.clear();
+  opened.add('cartridge.json rest');
+  const s = await page(CART);
+  known.open = (to) => void opens.push(to);
+  await s.press('1 restock');
+  s.drawn()
+    .find((n) => n?.props?.onPress && n.key === 'kept t@1:replenish/coins')
+    .props.onPress();
+  assert.deepEqual(opens, ['def:areas/village.json']);
 });
 
 // Breaks: a restock or an ambient line reached on a page of its own only, or all of them open at once.

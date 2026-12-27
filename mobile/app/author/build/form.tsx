@@ -130,7 +130,7 @@ function cut(at: At, path: Step[], value: unknown, name: string) {
   const listed = typeof n === 'number';
   const why = listed ? waits(at.file, list, n) : undefined; // its list keeps its places
   const what = listed
-    ? singular(list.slice(at.entry ?? 0))
+    ? singular(list.slice(at.entry ?? 0), at.keyed)
     : name.slice(0, 1).toLowerCase() + name.slice(1);
   const said = `${WORDS.remove} ${what}`;
   const key = `remove ${id(at, path)}`;
@@ -248,7 +248,7 @@ function array(at: At, path: Step[], items: Obj, value: unknown, keyed?: true) {
   return [
     ...list.map((el, i) => (
       <View key={id(at, [...path, i])}>
-        {block(at, [...path, i], items, el, true)}
+        {block({ ...at, keyed }, [...path, i], items, el, true)}
         <View style={row}>
           {i > 0 && path.length
             ? unless(why, WORDS.up, () => whole(moved(list, i, i - 1)), `up ${i}`, true)

@@ -7,6 +7,7 @@ import { ink } from './build.ts';
 import { opened } from './formwrite.ts';
 import { known } from './known.ts';
 import { picker, sentence, value, type Value } from './quiet.tsx';
+import { PROSE } from './sentence.tsx'; // a cycle: read at render time only
 
 const KEY = 'settings '; // in the sheet's open set, so a reload keeps it
 export const isOpen = (name: string) => opened.has(KEY + name);
@@ -39,11 +40,34 @@ export const valuesRow = (key: string, cards: Cards) => (
     <View style={VALUES}>
       {Object.keys(cards)
         .map((n) => card(n))
-        .map((v) => value(v.text, v.key, v.press, v.open))}
+        .map((v) => (
+          <Text key={v.key} style={PROSE}>
+            {value(v.text, v.key, v.press, v.open)}
+          </Text>
+        ))}
     </View>
     {under(cards)}
   </View>
 );
+/** A row whose line opens what stands under it, or a page (`open` undefined): what follows its `: ` is the value. */
+export const lineRow = (
+  line: string,
+  key: string,
+  run: () => void,
+  open?: boolean,
+  body?: () => ReactNode,
+) => {
+  const at = line.indexOf(': ') + 1;
+  return (
+    <View key={key} style={ROW}>
+      <Text style={PROSE}>
+        {at ? `${line.slice(0, at)} ` : ''}
+        {value(line.slice(at).trim(), key, run, open, line)}
+      </Text>
+      {open && body ? picker(body()) : null}
+    </View>
+  );
+};
 /** The one row a file, a key and a version stand in, small and last. */
 export const programmerRow = (said: string, change: string, cards: Cards) => {
   const v = card(change, Object.keys(cards)[0]);

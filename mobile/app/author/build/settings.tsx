@@ -30,11 +30,11 @@ import {
   rowOf,
   valuesRow,
 } from './settingsrows.tsx';
-import { list, SECTIONS } from './settingssaid.ts';
+import { SECTIONS } from './settingssaid.ts';
 import { act, greyed } from './sheet.tsx';
 import { naming } from './world.tsx';
 import { worldRows, WORDS as WORLDS } from './worlds.tsx';
-import { files, keeps, leaves } from './worldtab.tsx';
+import { files, joined, keeps, leaves } from './worldtab.tsx';
 
 export const FILE = 'cartridge.json';
 /** Each part with its fields: cartridge.json's own, then those of its `world`. The first takes any that no part names. */
@@ -210,14 +210,19 @@ const more = (doc: Obj) =>
 function rows(doc: Obj, part: (name: string) => () => ReactNode, drop: ReactNode) {
   const [cart, also] = [load(FILE), more(doc)];
   const [first] = NAMES as [string];
+  const set = (words: string) => ({ ...card(words, first), key: words }); // each its own value, the one card
   const parts = NAMES.filter((n) => !APART.includes(n)).map((n) => [n, part(n)] as const);
   return [
     heading('The game'),
     rowOf('name', ['It is called ', card(String(doc.title), 'Name'), '.'], { Name: part('Name') }),
     (also.length || isOpen(first)) &&
-      rowOf('more', ['It also has ', card(list(also) || 'nothing more', first), '.'], {
-        [first]: part(first),
-      }),
+      rowOf(
+        'more',
+        ['Also set: ', ...joined(also.length ? also.map(set) : [set('nothing more')]), '.'],
+        {
+          [first]: part(first),
+        },
+      ),
     keeps(load),
     cart && leaves(cart),
     heading('The rest'),

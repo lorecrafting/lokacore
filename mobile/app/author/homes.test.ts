@@ -135,10 +135,15 @@ beforeEach(() => {
 });
 const buttons = (el: unknown) =>
   nodes(el).filter((n) => /button|link/.test(n.props?.accessibilityRole));
-const labels = (el: unknown) => buttons(el).map(words);
+/** What a press reads as: a part's row is its whole line, though its value alone is pressed. */
+const called = (n: any): string => {
+  const [line, value] = [n.props.accessibilityLabel, words(n)];
+  return line?.endsWith(`: ${value}`) ? line : value;
+};
+const labels = (el: unknown) => buttons(el).map(called);
 const press = async (el: unknown, label: string) => {
   buttons(el)
-    .find((n) => words(n) === label)!
+    .find((n) => called(n) === label)!
     .props.onPress();
   await settle();
 };

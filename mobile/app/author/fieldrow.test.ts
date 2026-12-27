@@ -13,10 +13,10 @@ const defs = JSON.parse(
   readFileSync(new URL('../../../schemas/source/defs.schema.json', import.meta.url), 'utf8'),
 ).$defs;
 /** Each field of `doc`, a file of `kind`, as it is drawn now. */
-const drawn = (kind: string, def: string, doc: Obj) => {
+const drawn = (kind: string, def: string, doc: Obj, removable = true) => {
   const at = { file: `${kind}/x.json`, kind, was: 'w', defs, seen: [] } as unknown as At;
   const of = defs[`source.${def}`].properties;
-  return Object.keys(doc).map((k) => nodes(fieldRow(block, at, [k], of[k], doc[k], true)));
+  return Object.keys(doc).map((k) => nodes(fieldRow(block, at, [k], of[k], doc[k], removable)));
 };
 
 // Breaks: a row that says seconds as a bare number, or stands open with its box and its Remove beside it.
@@ -36,4 +36,25 @@ test('a value of the wrong kind still has a row to mend it from', () => {
   const doc = { items: 5, from: 'x', count: {}, every: 'soon' };
   const says = drawn('replenish', 'ReplenishPlan', doc).map((r) => words(r[0]).split(':')[0]);
   assert.deepEqual(says, ['Items', 'From', 'Most at a time', 'Every']);
+});
+
+// Breaks: the word a status that is only cured stands on file as, `permanent`, said to the author.
+test('a status that lasts until it is cured says so', () => {
+  const says = drawn('statuses', 'StatusDefinition', { duration: 'permanent' }, false).map((r) =>
+    words(r[0]),
+  );
+  assert.equal(says[0], 'Lasts: until cured');
+});
+
+// Breaks: an item of a list the author names said by that name, `Remove guard.greet`.
+test("an item of the author's own list is not named by the list's key", () => {
+  const at = { file: 'x.json', kind: 'x', was: 'w', defs, seen: [], keyed: true } as unknown as At;
+  const items = { type: 'object', properties: { words: { type: 'string' } } };
+  opened.add('x.json:["guard.greet"]').add('x.json:["guard.greet",0]');
+  const greets = { type: 'array', items } as Obj;
+  const drew = nodes(block(at, ['guard.greet'], greets, [{ words: '~' }], true)).map(words);
+  assert.ok(
+    ['Item 1', 'Remove item'].every((w) => drew.includes(w)),
+    drew.join('|'),
+  );
 });

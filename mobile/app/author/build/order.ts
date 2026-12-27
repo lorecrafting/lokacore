@@ -108,7 +108,7 @@ const head = (value: unknown) =>
   HEADS.map((k) => (value as Record<string, unknown> | null)?.[k]).find(
     (v): v is string => typeof v === 'string' && v !== '', // a `~` is `{prose}`, never a bare tag
   );
-// the parts a sentence opens in boxes of their own (sentencepick.tsx)
+// the parts a sentence opens in boxes of their own (sentencepick.tsx): never a file's own section, as an area's `items`
 const INNER: Record<string, string> = {
   at_least: 'At least',
   at_least_percent: 'At least (% full)',
@@ -120,17 +120,18 @@ const INNER: Record<string, string> = {
 };
 /** A field's caption: a top-level `name` or `title` reads `Name` (builder-words.md); a list item its
  * head (`narrate`), else what it is one of, and its place; else its schema name as words. */
-export const caption = (path: Step[], value?: unknown) =>
+export const caption = (path: Step[], value?: unknown, keyed?: true) =>
   path.length === 1 && (path[0] === 'name' || path[0] === 'title')
     ? 'Name'
     : path.length === 1 && path[0] === 'description'
       ? 'Description'
       : typeof path.at(-1) === 'number'
-        ? head(value) || numbered(path)
-        : (INNER[String(path.at(-1))] ?? String(path.at(-1)).replaceAll('_', ' '));
+        ? head(value) || numbered(path, keyed)
+        : (path.length > 1 && INNER[String(path.at(-1))]) ||
+          String(path.at(-1)).replaceAll('_', ' ');
 /** One of a list, by its place: `Other name 1`. */
-const numbered = (path: Step[]) => {
-  const one = singular(path.slice(0, -1));
+const numbered = (path: Step[], keyed?: true) => {
+  const one = singular(path.slice(0, -1), keyed);
   return `${one.slice(0, 1).toUpperCase()}${one.slice(1)} ${Number(path.at(-1)) + 1}`;
 };
 // lists whose field names no one thing

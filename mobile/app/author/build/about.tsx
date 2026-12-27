@@ -8,6 +8,7 @@ import { opened, toggle } from './formwrite.ts';
 import { areaName } from './homes.tsx';
 import { known } from './known.ts';
 import { foot, row } from './roomedit.tsx';
+import { lineRow } from './settingsrows.tsx';
 import { act } from './sheet.tsx';
 import { referrers } from './thing.tsx'; // a cycle: read at render time only
 
@@ -47,18 +48,10 @@ export const aboutKey = (r: MapRoom) => `about ${r.ref}`;
 export function aboutRows(r: MapRoom): ReactNode[] {
   const { area, file } = r;
   return [
-    area && (
-      <View key="area" style={row}>
-        {act(WORDS.in(areaName(area)), () => known.open(`area:${area}`))}
-      </View>
-    ),
+    area && lineRow(WORDS.in(areaName(area)), 'area', () => known.open(`area:${area}`)),
     moveTo(r),
     file && known.first(file, RARE),
-    file && (
-      <View key="fields" style={row}>
-        {act(WORDS.fields, () => known.open(`def:${file}`))}
-      </View>
-    ),
+    file && lineRow(WORDS.fields, 'fields', () => known.open(`def:${file}`)),
     foot(r.key, file, `room:${r.key}`, file ? referrers(file) : undefined),
   ];
 }

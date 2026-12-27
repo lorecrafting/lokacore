@@ -95,8 +95,8 @@ const pressed = (
 const led = (text: string, key: string, run: () => void, style: object, turns?: Value['turns']) =>
   pressed(text, key, run, style, turns?.open, 'link', turns?.label);
 /** A value alone in a line of its own words (sentence.tsx), ruled as one of `sentence`'s being edited. */
-export const value = (text: string, key: string, run: () => void, open: boolean) =>
-  pressed(text, key, run, open ? OPEN : RULED, open);
+export const value = (text: string, key: string, run: () => void, open?: boolean, label = text) =>
+  pressed(text, key, run, open ? OPEN : RULED, open, 'button', label);
 export const name = (text: string, run: () => void, key = text) =>
   led(text, `name ${key}`, run, { ...type.named, color: ink('fg') });
 /** What the player may say or do, as a press: it plays what follows. */

@@ -202,6 +202,7 @@ const CHOICE: Record<string, string> = {
   continue: 'go on',
   presentation_only: 'as the game goes on',
   modal: 'fills the page',
+  permanent: 'until cured',
 };
 /** A fact's: whose value it is. */
 const SCOPE: Record<string, string> = { player: 'each player', instance: 'the whole world' };

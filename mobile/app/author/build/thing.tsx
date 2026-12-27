@@ -21,6 +21,7 @@ import { opened } from './formwrite.ts';
 import { over, personKind, spawns, under } from './person.tsx'; // a cycle: read at render time only
 import { offeredBy } from './questways.ts';
 import { oneName } from './refs.ts';
+import { lineRow } from './settingsrows.tsx';
 import { act, sheets, rare } from './sheet.tsx';
 import { overlaid } from './held.ts';
 import { holderForm } from './holder.tsx';
@@ -244,13 +245,10 @@ export function pageOf(kind: Kind, key: string, on: On = 'room') {
   const lines = (parts: Part[]) => [
     ...parts.map((p) => (
       <View key={p.id} ref={arrive(`${id}:${p.id}`)}>
-        <View style={row}>{act(p.line, turn(p.id), p.id === open)}</View>
-        {p.id === open && inside(p, kind, key, file, d)}
+        {lineRow(p.line, p.id, turn(p.id), p.id === open, () => inside(p, kind, key, file, d))}
       </View>
     )),
-    <View key="acts" style={row}>
-      {act(WORDS.fields, () => known.open(`def:${file}`))}
-    </View>,
+    lineRow(WORDS.fields, 'acts', () => known.open(`def:${file}`)),
     foot(key, file, id, referrers(file)),
   ];
   return [refusal(), unplaced(file), whole(kind, key, file, d, parts, lines, on)];

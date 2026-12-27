@@ -108,8 +108,13 @@ async function page(more: object = {}, compiled: object = more) {
   const draw = () => sheets.item!.body('pie');
   for (let i = 0; i < 4; i++) (draw(), await settle());
   const buttons = () => nodes(draw()).filter((n) => /button|link/.test(n.props?.accessibilityRole));
+  // what a part's row reads as: its whole line, though its value alone is pressed
+  const called = (n: any): string => {
+    const [line, value] = [n.props.accessibilityLabel, words(n)];
+    return line?.endsWith(`: ${value}`) ? line : value;
+  };
   return {
-    labels: () => buttons().map((n) => words(n)),
+    labels: () => buttons().map(called),
     said: () => words(draw()),
     fields: () => nodes(draw()).filter((n) => n.props?.onBlur),
     type: async (text: string) => {
@@ -119,8 +124,8 @@ async function page(more: object = {}, compiled: object = more) {
       await settle();
     },
     press: async (label: string, i = 0) => {
-      const b = buttons().filter((n) => words(n) === label)[i];
-      assert.ok(b, `${label} in ${buttons().map(words).join(' | ')}`);
+      const b = buttons().filter((n) => called(n) === label)[i];
+      assert.ok(b, `${label} in ${buttons().map(called).join(' | ')}`);
       b.props.onPress({ stopPropagation() {} });
       await settle();
     },

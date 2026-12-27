@@ -207,8 +207,8 @@ test('her sentence leads to what is kept elsewhere; Add to it has what she lacks
   await press('Edit who they are');
   const open = (tree: unknown) =>
     buttons(tree)
-      .filter((n) => n.props.accessibilityState?.expanded && /^[A-Z]\w+: /.test(words(n)))
-      .map(words);
+      .filter((n) => n.props.accessibilityState?.expanded)
+      .flatMap((n) => n.props.accessibilityLabel?.match(/^[A-Z]\w+: .*/) ?? []);
   await press('2 things to sell');
   const part = ['Shop: 2 items'];
   assert.deepEqual([open(under()), open(sheets.npc.body('hen'))], [part, part]);

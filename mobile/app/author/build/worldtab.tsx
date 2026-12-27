@@ -55,45 +55,50 @@ const many = (read: Read, file: string, field?: string) => {
 const within = (file: string) => less(sheets.def!.body(file));
 const less = (n: ReactNode): ReactNode =>
   Array.isArray(n) ? n.map(less) : (n as { key?: string } | null)?.key === 'source' ? null : n;
+/** The definitions of `kind` the author's files have, an area's one file too. */
+const own = (kind: string) =>
+  known.nodes.filter(
+    (n) => n.kind === kind && (known.files[n.ref] ?? known.story?.bundled?.[n.ref]),
+  );
 /** The definitions of `kind`, a row each: the pressed one's fields under it. */
 const listed = (kind: string) => () =>
-  known.nodes
-    .filter((n) => n.kind === kind && known.files[n.ref])
-    .map(({ ref }) => {
-      const key = `kept ${ref}`;
-      return (
-        <View key={key}>
-          <View style={row}>
-            {act(
-              brings(ref) ?? oneName(ref, known.files, known.story, known.rooms),
-              () => toggle(key),
-              opened.has(key),
-              key,
-            )}
-          </View>
-          {opened.has(key) && within(known.files[ref]!)}
+  own(kind).map(({ ref }) => {
+    const key = `kept ${ref}`;
+    const file = known.files[ref]; // none: its area's one file has it, and opens
+    return (
+      <View key={key}>
+        <View style={row}>
+          {act(
+            brings(ref) ?? oneName(ref, known.files, known.story, known.rooms),
+            () => (file ? toggle(key) : known.open(`def:${known.story?.bundled?.[ref]}`)),
+            file ? opened.has(key) : undefined,
+            key,
+          )}
         </View>
-      );
-    });
-/** What the game keeps, each a count that opens it. */
+        {file && opened.has(key) && within(file)}
+      </View>
+    );
+  });
+/** What the game keeps, each a count that opens it; a file that is there and empty is still said. */
 export function keeps(read: Read) {
-  const own = (kind: string) => known.nodes.filter((n) => n.kind === kind && known.files[n.ref]).length; // prettier-ignore
   const facts = many(read, 'facts.json', 'facts');
   const parts = [
     [facts, 'fact', undefined],
     [many(read, 'resources.json', 'resources'), 'pool', () => within('resources.json')],
     [many(read, 'attributes.json', 'attributes'), 'attribute', () => within('attributes.json')],
-    [own('replenish'), 'restock', listed('replenish')],
-    [own('emote'), 'ambient line', listed('emote')],
+    [own('replenish').length, 'restock', listed('replenish')],
+    [own('emote').length, 'ambient line', listed('emote')],
   ] as const;
-  const there = parts.filter(([n]) => n);
+  const file = { fact: 'facts.json', pool: 'resources.json', attribute: 'attributes.json' } as Record<string, string>; // prettier-ignore
+  const there = parts.filter(([n, one]) => n || (file[one] && read(file[one])));
   const words = many(read, 'text.json');
   if (!there.length && !words) return null;
-  const said = there.map(([n, one, body]) =>
-    body
-      ? card(times(n, one), one)
-      : { text: times(n, one), key: one, open: false, press: () => known.open('facts') },
-  );
+  const said = there.map(([n, one, body]) => {
+    const text = n ? times(n, one) : `no ${one}s`;
+    return body
+      ? card(text, one)
+      : { text, key: one, open: false, press: () => known.open('facts') };
+  });
   const last = words ? [`its own words for ${times(words, 'line')}`] : [];
   return rowOf(
     'keeps',

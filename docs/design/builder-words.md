@@ -246,7 +246,7 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   `Open between`, `Reaches a story point`, `They follow the player`, `Patrol`, `Swaps quest items`. Never `choice`, `prompt`,
   `narration` or `then` to the author.
 - `refs.ts` `ROOT` (loka-hcnlh.184.26): `World settings` (`cartridge.json`), `Facts`, `Pools`, `Attributes`, `Text`.
-- `settings.tsx`, `settingsrows.tsx`, `worldtab.tsx`, `worlds.tsx`, `mechanic.tsx` `HAS` (loka-mgcff.19): the rows of World settings' `Everything else`. Under `The game`: `It is called <title>.`, `It also has <parts, or “nothing more”>.`,
+- `settings.tsx`, `settingsrows.tsx`, `worldtab.tsx`, `worlds.tsx`, `mechanic.tsx` `HAS` (loka-mgcff.19): the rows of World settings' `Everything else`. Under `The game`: `It is called <title>.`, `Also set: <parts, or “nothing more”>.`,
   `It keeps N facts, N pools, N attributes, N restocks and N ambient lines, and its own words for N lines.`, `It leaves out <mechanics>. Turn one on`. Under `The rest`: `Time and weather`, `Stats`, `Combat and death`, `Levels`, `Movement`, `Balance`. Under `Worlds`:
   `This is <title>. Open <title> or a sample, or start a blank world, a copy of this one or a copy of another.` Last: `For a programmer: key <key>, version <version>, format <format>, file cartridge.json. Change`. A mechanic is said by what a world has once it is on: `shops`, `fights`, `spawns`, `doors and gates`,
   `light and dark`, `telling like things apart`. Never `module`, `capability` or a module's key to the author. Rule: [Book UI, World settings](../system/book-ui.md#author-mode-dev-only).
