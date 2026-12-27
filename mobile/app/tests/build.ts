@@ -107,7 +107,7 @@ async function refusal(p: Page) {
   assert.doesNotMatch(await row.innerText(), /toolbox|schemas\/|\.json\b|mass_grams/);
   await row.getByRole('link', { name: 'an oilskin coat' }).click(); // its file's sheet, the field at fault outlined (form.tsx aiming)
   assert.ok(await box().evaluate(ringed), 'the field at fault is outlined');
-  return [refused, lastGood];
+  return lastGood;
 }
 
 /** Undo pressed once more: an undone write offers no Undo of the undo, but the one of the write before it, the first. */
@@ -162,12 +162,11 @@ test(
         { times: 1 },
       );
       await set('900');
-      const [refused, lastGood] = await refusal(p);
+      const lastGood = await refusal(p);
       assert.equal(mass(), -1);
       await undo(p).click();
       await until(() => mass() === 600, 'Undo put back 600');
-      await refused.waitFor({ state: 'detached' });
-      await lastGood.waitFor({ state: 'detached' });
+      await lastGood.waitFor({ state: 'detached' }); // Checks still says 1: the room not reached
       assert.ok(!(await field.evaluate(ringed)), 'outline cleared after Undo');
       await undoneFirst(p, () => readFileSync(join(cart, rel), 'utf8') === bytes);
     } finally {

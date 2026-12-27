@@ -1,6 +1,7 @@
 // The parts a person or item has, read from the compiled game (docs/system/book-ui.md, A person's
 // parts): one summary line each, in place on the page and on its own page.
 
+import { plain } from '../../../../kernel/ts/play/card.ts';
 import { nameOf, ownCaption } from './captions.ts';
 import { pool, weighs } from './itemsaid.ts';
 import { listed, low, NONE } from './rowsaid.ts'; // a cycle: read at call time only
@@ -11,6 +12,13 @@ type Ref = { cartridge_id: string; cartridge_version: string; kind: string; key:
 const ref = (r: Ref) => `${r.cartridge_id}@${r.cartridge_version}:${r.kind}/${r.key}`; // as canon's keys
 const count = (what: string, n: number, one: string, many = `${one}s`) =>
   `${what}: ${n} ${n === 1 ? one : many}`;
+/** `d` over its parent's `def`, objects key by key as the compiler merges them (cartridge.md, extends). */
+export const merged = (def: Def, d: Def): Def => ({
+  ...def,
+  ...Object.fromEntries(
+    Object.entries(d).map(([k, v]) => [k, plain(v) && plain(def[k]) ? merged(def[k], v) : v]),
+  ),
+});
 const size = (v: unknown) => (v && typeof v === 'object' ? Object.keys(v).length : 0);
 
 // Per kind, each part's id, the fields it is made of, and its line where that says more than which of them it has

@@ -162,9 +162,10 @@ test('Enter by a name does the one thing offered', async () => {
 });
 
 // Breaks: a typed name of no room lost, so the author makes a room and types it again (F39); it written to another
-// file or under a key a room has; one offered for a name a room has; or one with no name not opened at its name.
+// file or under a key a room, or a pattern of one, has (or passing one only another kind's has); one offered for a name a room has; or one with no name not opened at its name.
 test('a name no room has makes a room called that', async () => {
   known.rooms.push(room('the_quay', 'A Shed', []));
+  known.held = ['rooms/the_quay_3', 'items/the_quay_4'].map((k) => ({ dir: k.split('/')[0], key: k.split('/')[1] })) as never; // prettier-ignore
   const opens: string[] = [];
   known.open = (id) => void opens.push(id);
   const sent: any[] = [];
@@ -198,11 +199,11 @@ test('a name no room has makes a room called that', async () => {
     sent.map(([path, b]) => [path, b.name ?? b.file, b.ops?.[0]]),
     [
       ['/new', 'the_quay_2', undefined],
-      ['/new', 'the_quay_3', undefined],
-      ['/change', 'rooms/the_quay_3.json', { path: ['name'], value: { prose: 'The Quay' } }],
+      ['/new', 'the_quay_4', undefined],
+      ['/change', 'rooms/the_quay_4.json', { path: ['name'], value: { prose: 'The Quay' } }],
     ],
   );
-  assert.deepEqual(opens, ['room:the_quay_3']);
+  assert.deepEqual(opens, ['room:the_quay_4']);
 });
 
 // Breaks: no way to walk from a way's card, so a playtest has only the jump past its door; Walk there offered on a room's

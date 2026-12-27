@@ -16,7 +16,7 @@ await import('./build/Build.tsx'); // every sheet
 const { checked } = await import('./build/checks.tsx');
 const { sheets } = await import('./build/sheet.tsx');
 const { known } = await import('./build/known.ts');
-const { opened, aim, drafts, still } = await import('./build/formwrite.ts');
+const { opened, aim, drafts, focusing, still } = await import('./build/formwrite.ts');
 
 const settle = async () => {
   for (let i = 0; i < 4; i++) await new Promise((r) => setTimeout(r));
@@ -344,6 +344,24 @@ test('Checks lists a field left with what it refused, and Discard drops it', asy
   assert.deepEqual(typed(), ['Nell: hit points not saved.', '-1']);
   pane().find((n) => n.props?.onPress && words(n) === 'Discard').props.onPress(); // prettier-ignore
   assert.deepEqual([typed(), drafts.size], [[], 1]);
+});
+
+// Breaks (review of #983): the box still being typed in told of as not saved; words of a text no thing here has told of with
+// no field (`woke:  not saved.`).
+test('Checks lists no box with the cursor, and every row says a field', async (t) => {
+  const key = 'npcs/npc_nell.json:["name"]';
+  const box = focusing(key, no);
+  t.after(() => (box.onBlur(), drafts.clear()));
+  const pane = () => nodes(checked({ diagnostics: [] } as any, api, no, no));
+  (pane(), await settle());
+  const typed = () => lines(pane()).filter((l) => /not saved/.test(l));
+  drafts.set('text.json:["world.woke"]', 'x');
+  assert.deepEqual(typed(), ['woke: words not saved.']);
+  box.onFocus();
+  drafts.set(key, 'N');
+  assert.deepEqual(typed(), ['woke: words not saved.']);
+  box.onBlur();
+  assert.deepEqual(typed(), ['woke: words not saved.', 'Nell: name not saved.']);
 });
 
 // Breaks: a field drawn beside Checks still showing the words Discard dropped: its box keeps them until it is a new one.

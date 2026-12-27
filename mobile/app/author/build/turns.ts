@@ -5,6 +5,7 @@ import { change } from '../../../../kernel/ts/play/edit_model.ts';
 import type { Defs } from '../../../../kernel/ts/play/generic.ts';
 import { cast } from './cast.ts';
 import type { At, Obj, Ops, Step, Write } from './formwrite.ts';
+import { fared, refKey } from './given.ts';
 
 export type Source = { doc: unknown; was: string | null };
 type Cart = { doc: Parameters<typeof turnOn>[2]; was: string };
@@ -141,6 +142,23 @@ function bundled(doc: Obj, o: Ops, defs: Defs): Ops {
     const inner = ops.map((x) => ({ ...x, path: x.path.slice(2) }));
     return beside(kind, (doc[kind] as Record<string, Obj>)?.[key], inner, defs).map((x) => ({ ...x, path: [kind, key, ...x.path] })); // prettier-ignore
   });
+}
+
+type Way = { file: string; doc: unknown; was: string };
+/** The writes of `o` to transport `doc`, paying the same person in the same money both ways (transports.ex `paired?`):
+ * one it moves to who is not paid in its money brings a pool of theirs, and `back`'s file, its way back, says both too. */
+export function fares(doc: Obj, o: Ops, back: (key: string) => Way | undefined) {
+  const set = (k: string, of = o) => of.find((x) => x.path.join() === k)?.value ?? doc[k];
+  const own = [...o];
+  const [now, theirs] = [refKey(set('currency')), fared(set('recipient'))];
+  if (now && theirs.length && !theirs.includes(now) && o.some((x) => x.path.join() === 'recipient'))
+    own.push({ path: ['currency'], value: theirs[0] });
+  const way = own.some((x) => ['recipient', 'currency'].includes(x.path.join())) && back(refKey(set('reverse')) ?? ''); // prettier-ignore
+  const its = ['recipient', 'currency'].flatMap((k) => {
+    const v = set(k, own);
+    return !way || v === undefined || (way.doc as Obj)[k] === v ? [] : [{ path: [k], value: v }];
+  });
+  return { own, back: way && its.length ? [[way.file, way.was, its] as Write] : [] };
 }
 
 /** Every write of `o` to `at`'s file, whose document is `doc`: one a file, cartridge.json's first. */

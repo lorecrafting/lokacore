@@ -1,4 +1,4 @@
-// size: allow 305, one harness presses, answers and compiles for every adds_*.test.ts
+// size: allow 306, one harness presses, answers and compiles for every adds_*.test.ts
 // Presses every Add, every New and every Turn on of a page of a blank world, one at a time, answers what each asks
 // with the first thing it offers, and compiles what was written: what the adds_*.test.ts files share.
 import assert from 'node:assert/strict';
@@ -118,7 +118,8 @@ async function choose(at: string, name: string) {
     const fresh = buttons(now).filter(
       (n) => !before.has(label(n)) && !NOT.test(label(n)) && !shuts(n),
     );
-    next = fresh.find((n) => /^New /.test(label(n))) ?? fresh[0];
+    const answers = fresh.filter((n) => !/ talk$/.test(n.key ?? '')); // a word of the page's sentence opens another field
+    next = answers.find((n) => /^New /.test(label(n))) ?? answers[0] ?? fresh[0];
     const field = now.find((n) => isField(n) && !fields.has(label(n)));
     if (!next && field) return type(field, typed(label(field)));
   }

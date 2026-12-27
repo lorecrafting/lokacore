@@ -39,12 +39,12 @@ const WORDS = {
   leads: 'not for someone who leads a patrol',
   spawned: 'They come by a spawn, so they have no schedule.',
   spawns: (room: string) => `Spawns in ${room}`,
-  service: (name: string, price: number, coin: string) =>
+  service: (name: string, price: number, coin: string, goods: boolean) =>
     price === 1
       ? `${name}: the price is 1, in ${coin}` // the money is named for many of it
       : price
         ? `${name}, for ${price} ${coin}`
-        : `${name}, for goods`,
+        : `${name}, ${goods ? 'for goods' : 'free'}`,
 };
 type Opens = (part: string) => void;
 const DIM = { ...buildType.note, color: ink('dim'), paddingHorizontal: space.md };
@@ -136,10 +136,15 @@ const services = (ref: string) => {
   return ((c?.npcs?.[ref]?.services ?? []) as DefinitionRef[]).map((of) => {
     const key = refString(of);
     const s = c?.services?.[key] as
-      { name: string; price: number; currency: DefinitionRef } | undefined;
+      { name: string; price: number; currency: DefinitionRef; benefit?: Obj } | undefined;
     const name = s ? said(s.name) : of.key;
     const words = s
-      ? WORDS.service(name, s.price, names('resource', s.currency.key) ?? s.currency.key)
+      ? WORDS.service(
+          name,
+          s.price,
+          names('resource', s.currency.key) ?? s.currency.key,
+          !!s.benefit?.escrow,
+        )
       : name;
     return { key, words, open: opening(key) };
   });

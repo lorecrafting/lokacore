@@ -44,7 +44,6 @@ export type At = {
   pair?: (ops: Ops) => Ops; // a write with the ops its line brings along (sentencepick.tsx)
   sends?: (ops: Ops) => Write[]; // what a write sends, a module it needs turned on first; none while it is held (generic.tsx)
   kind?: string; // the file's dir, which the Rules block offers branches by (rules.tsx)
-  pick?: (path: Step[], value: unknown) => string[] | undefined; // a reference field's keys (world.tsx)
   long?: (at: At, path: Step[], value: unknown, s: Shape) => ReactNode; // a long-list field, drawn whole (world.tsx); undefined: typed
   fresh?: (path: Step[], key: string) => unknown; // a map's new entry, when not its least value (world.tsx)
   keyed?: true; // drawing a map entry's value: a list there is named by no field (form.tsx field)

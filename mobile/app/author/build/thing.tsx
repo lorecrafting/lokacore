@@ -7,13 +7,14 @@ import { nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
 import { buildType, space } from '../../book/tokens.ts';
 import { ink } from './build.ts';
 import { known } from './known.ts';
+import { handed } from './madepage.tsx'; // a cycle: read at render time only
 import { pen } from './room.tsx';
 import { ed, foot, io, refusal, row, run } from './roomedit.tsx';
 import { unplaced } from './unplaced.tsx';
 import { arrive, ask } from './arrive.ts';
 import { calling, unread } from './fresh.tsx';
 import { given } from './given.ts';
-import { partsOf, type Part } from './parts.ts';
+import { merged, partsOf, type Part } from './parts.ts';
 import type { Dialogues } from '../../../../kernel/ts/play/script.ts';
 import { itemKind, itemUnder, withOpen } from './item.tsx'; // a cycle: read at render time only
 import { addsKey, placeKey, restKey, thingPage, type On } from './itempage.tsx'; // a cycle: read at render time only
@@ -151,13 +152,6 @@ export function partLines(kind: Kind, key: string, d?: Doc): Part[] {
  * gives; a person's lines need the compiled references. */
 const written = (kind: Kind, def: Doc, d?: Doc): Doc =>
   kind !== 'item' || !d ? def : d.extends === undefined ? d : merged(def, d);
-/** `d` over its parent's `def`, objects key by key as the compiler merges them (cartridge.md, extends). */
-const merged = (def: Doc, d: Doc): Doc => ({
-  ...def,
-  ...Object.fromEntries(
-    Object.entries(d).map(([k, v]) => [k, plain(v) && plain(def[k]) ? merged(def[k], v) : v]),
-  ),
-});
 /** What says where it starts: its source `d`, else the compiled game, as when only its parent says it. */
 function saying(kind: Kind, key: string, d?: Doc): Doc {
   const parents = d?.extends !== undefined && where(d, dirOf(kind)).key === undefined;
@@ -210,7 +204,8 @@ function whole(
     body: () => inside(placed!, kind, key, file, d),
   };
   const compiled = compiledOf(kind, key)?.def ?? {};
-  const all = d.extends === undefined ? d : merged(compiled, d); // its source, so one the compile refuses is said too
+  const up = () => ({ ...compiled, behaviours: handed(file, d, 'behaviours') });
+  const all = d.extends === undefined ? d : merged(up(), d); // its source, so one the compile refuses is said too
   const added = (p: string) => reach(id, p);
   const own = { key, file, d: all, parts, services: compiled.services, spawned: spawned(says) };
   return thingPage({
