@@ -1,4 +1,4 @@
-// size: allow 529, eight kinds' pages are read and pressed over one mocked /story
+// size: allow 532, eight kinds' pages are read and pressed over one mocked /story
 // A spawn's, a transport's, a building's, a liquid's, a bleed's, a service's, a door's, a topic's, an area's and a pattern's own
 // page (loka-mgcff.9, .23; author/build/worldpage.tsx, servicepage.tsx, area.tsx, patterns.tsx): each says only what the game does, and every field is still in reach.
 import assert from 'node:assert/strict';
@@ -509,6 +509,9 @@ test('a behaviour with no rule says so, and takes one', async () => {
   await settle();
   assert.match(p.says(), /drop \| Remove \| Not in the game yet\. It still needs: When\./);
   assert.match(p.says(), /^(?!.*enters any room).*When \| …/); // Break: an event said before one is given, or no pick for one
+  await p.press('…');
+  await p.press('the player enters any room');
+  assert.match(p.says(), /When \| the player enters any room \|/); // Break: an event the author gave, still said as `…`
   assert.deepEqual(writes, [], 'no rule the compiler refuses is written');
 });
 
