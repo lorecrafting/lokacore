@@ -10,6 +10,7 @@ import { buildType, size, space, type } from '../../book/tokens.ts';
 import { ink, inRow } from './build.ts';
 import { exitActs } from './exits.tsx';
 import { RULED } from './fieldstyle.ts';
+import { enterTray } from './focus.ts';
 import { CONTROL } from './pane.tsx';
 import { openIn, opened, turn } from './one.ts';
 import { find, held, known, named } from './known.ts';
@@ -143,12 +144,14 @@ const grow = (r: MapRoom, dir: string) => () =>
     else openNamed(await ed.grow(r, dir, freeKey('room', 'room', known.nodes, [])), known.open);
     typed = '';
   });
+const join = (r: MapRoom, dir: string, o: MapRoom) => () =>
+  void run(() => ed.link(r, dir, o), '', WORDS.join);
 /** A room found, to join there; greyed where the way back has no side free. */
 function joins(r: MapRoom, dir: string, o: MapRoom) {
   const taken = exitOf(o, BACK[dir]);
   return taken
     ? greyed(named(o), WORDS.taken(BACK[dir], nameOf(taken.to)), o.key)
-    : act(named(o), () => void run(() => ed.link(r, dir, o), '', WORDS.join), undefined, o.key);
+    : act(named(o), join(r, dir, o), undefined, o.key);
 }
 /** An empty side: a new room there, or one that stands already, by name; a name of none is a new room's. */
 function free(r: MapRoom, dir: string) {
@@ -156,6 +159,8 @@ function free(r: MapRoom, dir: string) {
   const name = typed.trim();
   const may = !r.at || grows(r, known.rooms).includes(dir);
   const is = known.rooms.some((o) => named(o).toLowerCase() === name.toLowerCase());
+  const offers = found.filter((o) => !exitOf(o, BACK[dir])).map((o) => join(r, dir, o));
+  if (may && !is) offers.push(grow(r, dir));
   return [
     line(WORDS.empty(dir)),
     <View key="new" style={row}>
@@ -167,6 +172,7 @@ function free(r: MapRoom, dir: string) {
         placeholderTextColor={ink('dim')}
         accessibilityLabel={WORDS.find}
         onChangeText={(v) => ((typed = v), known.redraw())}
+        onSubmitEditing={() => offers.length === 1 && offers[0]!()} // Enter does what the only press would
         style={{ ...inRow, flex: 1, ...RULED }} // mutate-skip: layout
       />
       {rare(WORDS.close, () => press(opened()))}
@@ -208,7 +214,7 @@ export function ways(map: ReactNode, here?: string) {
         <View style={{ ...HALF, alignItems: 'flex-start' }}>{side(r, 'down')}</View>
       </View>
       {dir ? (
-        <View key="open" style={OPEN}>
+        <View key={dir} ref={enterTray} style={OPEN}>
           {refusal()}
           {to ? way(r, dir, to) : free(r, dir)}
         </View>

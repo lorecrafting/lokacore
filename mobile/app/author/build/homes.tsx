@@ -9,7 +9,7 @@ import { say, told } from '../../../../kernel/ts/play/say.ts';
 import { buildType, space } from '../../book/tokens.ts';
 import { unwritten } from '../prose_rules.ts';
 import { ink } from './build.ts';
-import { aimAt, opened, set, toggle, type At, type Obj } from './formwrite.ts';
+import { aimAt, nameFirst, opened, set, toggle, type At, type Obj } from './formwrite.ts';
 import { mute } from '../../../../kernel/ts/play/rules.ts';
 import { note } from './note.tsx';
 import { given, said } from './given.ts';
@@ -203,6 +203,7 @@ function make(
   const taken = Object.values(known.story?.homes ?? {}).flatMap((h) => h.rule ?? []);
   const name = freeKey(kind === 'actions' ? 'action' : 'rule', node, known.nodes, taken);
   const file = `${area ? `areas/${area}/` : ''}${kind}/${name}.json`;
+  nameFirst(file);
   void run(() => keptOpen(known.open, `def:${file}`, () => write(name)));
   return name;
 }

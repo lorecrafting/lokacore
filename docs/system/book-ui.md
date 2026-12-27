@@ -1022,7 +1022,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   no field opens its file in the owner's editor.
   A line opened so, or by `Write both, one after another` (`Write all N, …` past two) at the foot, has a bar at the pane's foot, over a
   phone's keyboard: `1 of 6`, `Next` (`Done` on the last) and `Stop` (loka-hcnlh.184.17). `Next` saves the words typed and opens
-  the next line still missing in the place of the last; not saved, it stays, the cursor back in the box. After the last it goes back to Checks. The bar
+  the next line still missing in the place of the last; not saved, it stays, the cursor back in the box. After the last it goes back to Checks. The line's box
+  always has the cursor, on the sheet even where the page beside it draws the same line, with any tray left open by the line before shut (loka-mgcff.24). The bar
   outlives a reload, and stands only under the open line's own sheet. With nothing under any heading: `Nothing to check.`
 - **Keep-my-place notice.** While the replay of the recorded path stands refused, a second strip
   row reads, politely, `Couldn't keep your place: step N, <step>, was refused.` (`step N was
@@ -1039,7 +1040,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
 ### Sheets, pages and the pane
 
 - **Sheets.** A sheet has its title, a header that takes focus whenever a new sheet comes on top
-  (but a `＋`'s new room, whose `name` field takes it: *The map*), over a body that scrolls from its
+  (but a `＋`'s new room, whose `name` field takes it: *The map*, and a new rule, whose words do), over a body that scrolls from its
   start. Over the title stands the one way back, `‹ <title of the sheet under it>` (a place, by its tab's name), read `Back to <title>`; a phone's
   last sheet goes back to `Page`. Sheets stack, at most four. A sheet opened
   from another as its child goes on top of it: All settings over a room's, person's or item's own page, a
@@ -1298,7 +1299,8 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   are greyed with the reason (`one-way: no way back`) where there is no way back. With a door on it, `A door`
   (its barrier's page) and `Remove` only. An empty side offers `New room` (keyed `room_N`, in this room's area, linked both ways, every word unwritten; not toward a cell another room holds on the map), the room the map has on that cell, and a field that finds a room
   by its title or key, five at most, each joined both ways by a press; one whose own side back is taken is
-  greyed, with where that side leads. While a name no room has stands in the field, `New room “<name>”` is offered in place of `New room`: it makes the room called that, keyed by the name
+  greyed, with where that side leads. The field has the cursor as the side opens (not on a phone, whose keyboard would cover the cross), and Enter in it does what is offered
+  where that is one thing (loka-mgcff.24). While a name no room has stands in the field, `New room “<name>”` is offered in place of `New room`: it makes the room called that, keyed by the name
   or `<key>_2` where that stands, as one Undo, and opens its page. A refusal shows there as in the sheet. A room the last `/story` does not know keeps the
   plain footer.
 - **A room's own page** (`room.tsx`, `about.tsx`). Titled by the

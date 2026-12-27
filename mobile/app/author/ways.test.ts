@@ -145,6 +145,22 @@ test('an empty side takes a new room, the one beside it, or one by name', async 
   assert.ok(barn.props.disabled && words(barn).includes('its exit down leads to The Yard'));
 });
 
+// Breaks (the last look): Enter in the room-name field doing nothing though one thing is offered, or picking one of several.
+test('Enter by a name does the one thing offered', async () => {
+  const enter = async (typed?: string) => {
+    const box = () => drawn().find((n) => n.props?.onSubmitEditing)!.props;
+    if (typed) box().onChangeText(typed);
+    box().onSubmitEditing();
+    await new Promise((r) => setTimeout(r, 5));
+    return posts.splice(0);
+  };
+  await press('No exit west.');
+  assert.deepEqual(await enter('barn'), [], 'the Barn, or a new room called that');
+  assert.deepEqual(await enter('the barn'), ['/change rooms/hall.json', '/change rooms/barn.json']);
+  await press('No exit up.');
+  assert.deepEqual(await enter(), ['/new rooms']);
+});
+
 // Breaks: a typed name of no room lost, so the author makes a room and types it again (F39); it written to another
 // file or under a key a room has; one offered for a name a room has; or one with no name not opened at its name.
 test('a name no room has makes a room called that', async () => {

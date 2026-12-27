@@ -9,7 +9,7 @@ import { create, NAMED, nodeOf } from '../../../../kernel/ts/play/mapedit.ts';
 import { buildType, size, space } from '../../book/tokens.ts';
 import { ink, standing } from './build.ts';
 import { RULED } from './fieldstyle.ts';
-import { opened, toggle } from './formwrite.ts';
+import { nameFirst, opened, toggle } from './formwrite.ts';
 import { waitGoes } from './given.ts';
 import { areaName, heading } from './homes.tsx';
 import { known } from './known.ts';
@@ -78,11 +78,11 @@ const making = (kind: string) =>
     // its own file (a cutscene's scenes/<key>.json, not its quest), else the one it changed (facts.json)
     const own =
       files.find((f) => f.endsWith(`/${key}.json`)) ?? files.find((f) => f !== 'cartridge.json');
+    if (key && own) nameFirst(own);
     if (key && own && kind === 'quests') known.made[key] = own;
     if (key && ['npcs', 'items', 'quests'].includes(kind))
       known.open((known.born = `${nodeOf(kind)}:${key}`));
-    else if (key && kind === 'facts') known.open(`facts:${key}`);
-    else if (key && own) known.open(`def:${own}`);
+    else if (key && own) known.open(kind === 'facts' ? `facts:${key}` : `def:${own}`);
   });
 
 /** New for `kind`; one whose key is the author's takes it in a field first. */
