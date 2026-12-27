@@ -120,7 +120,7 @@ function saying(f: Form, { file, place, as, say, go }: Page) {
   ];
   const all = as === PERSON ? [start, ...parts] : [...parts, start]; // a person is first of all somewhere
   const pieces = all.flatMap((s) => (s ? [' ', ...s] : [])).slice(1);
-  const any = pieces.some((p) => typeof p !== 'string'); // none: a spawned one, all of it its parent's
+  const any = !!place || paths.some(Boolean); // none: a spawned one, all of it its parent's
   const turn = any ? () => openTray(editing ? undefined : whole) : undefined;
   return quiet.line(as.said, editing, turn, [
     quiet.sentence(pieces, editing),
