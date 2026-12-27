@@ -209,8 +209,8 @@ Audit F6.1. Agent-written and proposed; the designer approves the book-ui.md tex
   Book line (`Undo edit`, Recent's word). A write with none of these keeps plain `Undo`.
 - `add.tsx` (loka-hcnlh.130): the strip's `Add` and its list, `Room next to this`, `Person here`,
   `Item here`, `Conversation`, `Shop`, `Cutscene`, `Rule`, `More…`; the
-  greyed reasons `no room loaded yet` and `open a person first`; the abouts `spoken by <key>` and
-  `sold by <key>`. `person.tsx`: `Conversation` and `Shop` among what a person's own page adds; `money name`, `Type the money name first, then press Shop.` Rule:
+  greyed reasons `no room loaded yet` and `open a person first`; the abouts `spoken by <name>` and
+  `sold by <name>`. `person.tsx`: `Conversation` and `Shop` among what a person's own page adds; `money name`, `Type the money name first, then press Shop.` Rule:
   [Book UI, The strip, Add](../system/book-ui.md#author-mode-dev-only).
 - `build.ts` `count` (loka-hcnlh.130): the strip's checks chip is `Checks N` (lines not saved, diagnostics,
   unconfirmed and unwritten together), or `Checks` at none; the long `badge` is now the Checks sheet's title.

@@ -984,7 +984,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   `Conversation` and `Shop` for the newest person's own page on the stack, else the one whose page the
   Book shows, else the one open in place
   (that page's `＋ Add conversation` and `＋ Add shop`),
-  each saying `spoken by <key>` or `sold by <key>` under it; with no person open both are
+  each saying `spoken by <name>` or `sold by <name>` under it; with no person open both are
   greyed (`open a person first`), since a dialogue needs a speaker and Project's New would bind
   the world's first person; then `Cutscene` and `Rule` (Project's New cutscene and
   New rule) and `More…`, which opens the Project panel at `＋ Add something`. With no room in the Book the
@@ -1064,9 +1064,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   the header's right, closes every sheet, back to the page. Closing the last, by either, returns focus to what opened the first, or beside the page,
   when that is no longer drawn, to the tab of the place left showing.
   The stack and each sheet's scroll survive a reload, an emptied stack staying empty; leaving
-  Build closes every sheet. Beside the page, `Close` leaves the place that stands there. `Go to <room>` opens no sheet: it starts play in the room. (Ruling: [PM decisions
-  delegated by the owner, 2026-12-16](../decisions/pm-decision-owner-delegated-2026-12-10.md#f49-close-and-back-on-the-build-sheets-loka-hcnlh159);
-  audit F4.9, F13.2.)
+  Build closes every sheet. Beside the page, `Close` leaves the place that stands there. `Go to <room>` opens no sheet: it starts play in the room.
 - **Sheet head** (loka-hcnlh.71, .184.2). Under a sheet's title, one read-only line, which stays with the title while the page scrolls: the kind of thing its
   definition is, then `N unwritten` and `N problems` where the last story counts any, by the definition's own
   file and the `text.json` keys it names (as Checks counts); then a line when the story finds it unreachable

@@ -12,6 +12,7 @@ import { made } from './contents.tsx';
 import { shop, talk } from './person.tsx';
 import { nameOf } from './refs.ts';
 import { act, greyed, sheets } from './sheet.tsx';
+import { named } from './thing.tsx';
 
 // Builder words (agent-written, docs/design/builder-words.md).
 export const WORDS = {
@@ -29,8 +30,8 @@ export const WORDS = {
   more: 'More…',
   noRoom: 'no room loaded yet',
   noPerson: 'open a person first',
-  spoken: (key: string) => `spoken by ${key}`,
-  sold: (key: string) => `sold by ${key}`,
+  spoken: (name: string) => `spoken by ${name}`,
+  sold: (name: string) => `sold by ${name}`,
 };
 let more = () => {};
 /** Build.tsx hands in More…'s Contents. */
@@ -79,10 +80,10 @@ function personRow() {
     ?.slice('npc:'.length);
   return line('person', [
     person
-      ? about(WORDS.conversation, () => void talk(person), WORDS.spoken(person))
+      ? about(WORDS.conversation, () => void talk(person), WORDS.spoken(named('npc', person)))
       : greyed(WORDS.conversation, WORDS.noPerson, WORDS.conversation),
     person
-      ? about(WORDS.shop, () => shop(person), WORDS.sold(person))
+      ? about(WORDS.shop, () => shop(person), WORDS.sold(named('npc', person)))
       : greyed(WORDS.shop, WORDS.noPerson, WORDS.shop),
   ]);
 }

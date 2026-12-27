@@ -32,6 +32,7 @@ let hen: object = {};
 const GOLD = { gold: { gain: 0, start: 3 } }; // a pool a shop can be paid in
 let pools: object | undefined = GOLD; // resources.json's
 let stack: string[] = [];
+let called: Record<string, string> = {}; // /story's `names`
 async function api(path: string, sent?: { kind?: string; name?: string }): Promise<[number, any]> {
   if (sent) {
     posts.push([path, sent]);
@@ -49,6 +50,7 @@ async function api(path: string, sent?: { kind?: string; name?: string }): Promi
         ],
         graph: { nodes: [{ kind: 'npc', ref: 's:npc/hen' }], edges: [] },
         files: { 's:npc/hen': 'npcs/hen.json' },
+        names: called,
       },
     ];
   if (path === '/templates' || path.startsWith('/users?')) return [200, []];
@@ -121,6 +123,18 @@ test('Conversation and Shop are for the newest person sheet; without one both gr
         true,
         `${label} with ${stack}`,
       );
+});
+
+// Breaks (final use F45): Conversation and Shop saying a person's key, which the author never typed, where they have a name.
+test('Conversation and Shop say the person by name', async (t) => {
+  t.after(() => (called = {}));
+  called = { 's:npc/hen': 'Old Maren' };
+  reread();
+  await settle();
+  [known.here, stack] = [() => 'hall', ['npc:hen']];
+  const said = (label: string) => words(button(sheets.add.body(), label));
+  assert.match(said('Conversation'), /spoken by Old Maren$/);
+  assert.match(said('Shop'), /sold by Old Maren$/);
 });
 
 // Breaks: Cutscene or Rule making another kind, or More… not reaching Build's Contents.
