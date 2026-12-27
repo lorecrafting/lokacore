@@ -6,7 +6,7 @@ import { KINDS } from '../../../../kernel/ts/play/kinds.ts';
 import type { Mend, MendLine } from '../../../../kernel/ts/play/storylist.ts';
 import { buildType, space } from '../../book/tokens.ts';
 import type { Message } from '../live.ts';
-import { checks, ink, type Check } from './build.ts';
+import { checks, ink, standing, type Check } from './build.ts';
 import { byThing, keyOf, refused, tellApart, type Missing, type Refused } from './checksaid.ts';
 import { go, unsaved, type Hooks } from './field.tsx';
 import { aim, aimAt, id, unaim, type At, type Step } from './formwrite.ts';
@@ -125,6 +125,9 @@ function refusalRow(r: Refused, c: Check, i: number, to: Act) {
   };
   return row(key, [led(to.name(r.ref!, r.name), c.file!, pressed(key, to, press)), `: ${r.said}`]);
 }
+/** How many things the reports find to mend: Checks counts each, but not while a refusal stands, which is then all it tells. */
+export const mends = (heard: Message) =>
+  standing(heard) ? 0 : Object.values(known.story?.mend ?? {}).flat().length;
 /** What the reports find to mend (kernel/ts/play/mend.ts), a sentence each; a name in it is the way to its line. */
 function mendRows() {
   const all = known.story?.mend;

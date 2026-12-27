@@ -1,4 +1,4 @@
-// size: allow 634, the strip, sheets, Checks count, timing and keep-my-place cases share one mocked Build module state
+// size: allow 635, the strip, sheets, Checks count, timing and keep-my-place cases share one mocked Build module state
 // Build mode (docs/system/book-ui.md#author-mode; slice 1.2): the toggle leaves the game alone,
 // and the builder state a compile's reload restores. The auto-hold: hold.test.ts.
 import assert from 'node:assert/strict';
@@ -317,6 +317,9 @@ test('Checks lists refusals, unconfirmed and unwritten lines; the badge counts e
   // Breaks (final review F31): a warning, which compiles, called refused
   const mild = { diagnostics: [{ words: 'no link', severity: 'warning' }] };
   assert.equal(badge(mild), 'Checks · 1 to look at');
+  // Breaks: what the reports find, listed in Checks and in neither count
+  assert.equal(badge(mild, undefined, 0, 2), 'Checks · 3 to look at');
+  assert.equal(count(m, 2, 3), 'Checks 9');
 });
 
 // Breaks: Checks not listing /todo's files (or not asking again after a compile), a file row counting the words

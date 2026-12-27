@@ -54,7 +54,7 @@ import {
   unsaid,
   working,
 } from './roomedit.tsx';
-import { checked, missing, reheard, unrefuse } from './checks.tsx';
+import { checked, mends, missing, reheard, unrefuse } from './checks.tsx';
 import { land, Onward, walking } from './onward.tsx';
 import { act, Frame, parts, TABS, sheets, stack, stepBack } from './sheet.tsx';
 import { ASIDE, COLUMN, roomy, useWide } from './pane.tsx';
@@ -277,7 +277,7 @@ const openBack = () => void api!('/open', { key: notBack!.key, words: notBack!.w
 /** Checks, titled with each kind's count: each row goes to its line; one on this page closes the
  * sheets to show its field, unless wide (the pane covers no page). */
 sheets.checks = {
-  title: () => badge(needed(heard), strip.drawn, notSaved()),
+  title: () => badge(needed(heard), strip.drawn, notSaved(), mends(heard)),
   body: () =>
     checked(heard, api!, () => set(wideNow ? uncovered(builder) : cleared(builder)), redrawStrip),
 };
@@ -288,7 +288,7 @@ Object.assign(TABS, { contents: CONTENTS.contents, map: MAP.map, checks: count({
 const tabs = (ids: string[]) =>
   PLACES.map((id) => {
     const unsaved = id === 'checks' && !!notSaved();
-    const label = id === 'checks' ? count(needed(heard), notSaved()) : TABS[id]!;
+    const label = id === 'checks' ? count(needed(heard), notSaved(), mends(heard)) : TABS[id]!;
     const press = () => ((wideNow ? laid(ids).beside : ids.at(-1)) === id ? back(id) : open(id));
     const weight = unsaved ? 'alarm' : 'tab';
     return tabbed(id, act(label, press, undefined, id, ids.includes(id), undefined, weight));

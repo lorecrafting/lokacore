@@ -1,4 +1,4 @@
-// size: allow 308, the strip's and Checks' words and the Hold, pure, for one test file
+// size: allow 311, the strip's and Checks' words and the Hold, pure, for one test file
 // Build mode's state and auto-hold (docs/system/book-ui.md#author-mode; ruling 7 of
 // docs/design/prose-in-the-book-rulings.md). Pure: the storage and the hold requests are passed in.
 import type { ReactNode } from 'react';
@@ -222,6 +222,7 @@ export function badge(
   m: Pick<Message, 'diagnostics' | 'unconfirmed' | 'placeholders'>,
   drawn = new Set<string>(),
   unsaved = 0,
+  mends = 0, // what the reports find worth a look (checks.tsx)
 ) {
   const unwritten = Object.keys(m.placeholders ?? {});
   const told = m.diagnostics ?? [];
@@ -229,21 +230,23 @@ export function badge(
   const counts: [number, string][] = [
     [unsaved, 'not saved'],
     [told.length - mild, 'refused'],
-    [mild, 'to look at'],
+    [mild + mends, 'to look at'],
     [m.unconfirmed?.length ?? 0, 'not confirmed'],
     [unwritten.length, 'unwritten'],
     [unwritten.filter((k) => drawn.has(k)).length, 'here'],
   ];
   return ['Checks', ...counts.filter(([n]) => n > 0).map(([n, w]) => `${n} ${w}`)].join(' · ');
 }
-/** The strip's Checks chip (audit F2.4): one count, not saved, refused, not confirmed and unwritten together
+/** The strip's Checks chip (audit F2.4): one count, not saved, refused, worth a look, not confirmed and unwritten together
  * (`here` is among the unwritten); the kinds are the Checks sheet's title, `badge`. */
 export function count(
   m: Pick<Message, 'diagnostics' | 'unconfirmed' | 'placeholders'>,
   unsaved = 0,
+  mends = 0,
 ) {
   const n =
     unsaved +
+    mends +
     (m.diagnostics?.length ?? 0) +
     (m.unconfirmed?.length ?? 0) +
     Object.keys(m.placeholders ?? {}).length;
