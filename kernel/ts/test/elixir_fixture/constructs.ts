@@ -282,11 +282,16 @@ export function made() {
   const either = (n: number) => (n ? [n] : [0]);
   const picked = either(5);
   picked.push(6);
+  const inner = nested();
+  inner.push(8);
+  function nested() {
+    return [7];
+  }
   const rows: Row[] = [];
   rows.push(ROWS[1]);
   const [one, ...others] = [1, 2, 3];
   const { [`${'a'}`]: found } = { a: 7 } as { [k: string]: number };
-  return [passed, target, ordered, joined, words, picked, rows.length, one, others, found];
+  return [passed, target, ordered, joined, words, picked, inner, rows.length, one, others, found];
 }
 
 /** Values TypeScript gives no single type. */

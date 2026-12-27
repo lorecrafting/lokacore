@@ -141,7 +141,19 @@ const ANSWERS: { readonly [f in keyof typeof constructs]: unknown } = {
     ...[[5, 6], [7, 8], 'a1', 7, 8],
   ],
   made: [
-    ...[[1, 2], { a: 1, b: 2 }, [1, 3, 4], [1, 2, 3], ['a', 'b', 'c'], [5, 6], 1, 1, [2, 3], 7],
+    ...[
+      [1, 2],
+      { a: 1, b: 2 },
+      [1, 3, 4],
+      [1, 2, 3],
+      ['a', 'b', 'c'],
+      [5, 6],
+      [7, 8],
+      1,
+      1,
+      [2, 3],
+      7,
+    ],
   ],
   untyped: [2, 3, 'b', 'd', true, true, 4, 1],
   empties: [
@@ -206,6 +218,9 @@ test('a change to what something else holds raises, and is never lost', () => {
     reversed: { a: [2, 1] },
     assigned: [{ x: 1 }, { x: 1 }],
     called: [1, 2],
+    perhaps: [3, 1, 2],
+    swapped: [1, 2],
+    flagged: true,
   });
   const made = translate('shared.ts');
   assert.equal(made.status, 0, made.out);

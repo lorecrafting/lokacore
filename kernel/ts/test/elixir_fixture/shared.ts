@@ -34,3 +34,22 @@ export const called = () => {
   list.push(2);
   return box.list;
 };
+/** Either a new array or one a Map holds. */
+export const perhaps = () => {
+  const lists = new Map([['a', [3, 1]]]);
+  const some = (n: number) => (n ? [n] : lists.get('a')!);
+  const list = some(0);
+  list.push(2);
+  return lists.get('a');
+};
+/** A function put in place of one that makes a new array. */
+export const swapped = () => {
+  const box: Box = JSON.parse('{"list":[1]}');
+  let some = () => [0];
+  some = () => box.list;
+  const list = some();
+  list.push(2);
+  return box.list;
+};
+/** A flag Elixir does not know. */
+export const flagged = () => new RegExp('A', 'i').test('a');
