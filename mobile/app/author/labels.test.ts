@@ -100,3 +100,15 @@ test('no builder label shows a ref, a schema path, a file name or ~', async () =
   ])
     assert.ok(labels.includes(named), `${named} in ${labels.join(' | ')}`);
 });
+
+// Breaks: a behaviour's head without the lines still to write, which /story lists by its file as no node defines it.
+test("a behaviour's head counts its unwritten lines", () => {
+  const [file, was] = ['behaviours/hums.json', known.story!];
+  const todo = { [file]: [{ file, key: null, placeholders: ['a', 'b'], notes: [] }] };
+  known.story = { ...was, todo } as never;
+  try {
+    assert.match(words(inspected(file)), /behaviour.*2 unwritten/);
+  } finally {
+    known.story = was;
+  }
+});

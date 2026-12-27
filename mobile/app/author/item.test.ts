@@ -43,6 +43,7 @@ let made: string[]; // what else the world holds
 let pools: object; // its resources.json's
 let edges: object[]; // who names what in it
 let writes: { path: unknown[]; value?: unknown }[][] = [];
+let others: Record<string, object>; // what other files hold
 const settle = () => new Promise((r) => setTimeout(r, 5));
 const api = async (path: string, sent?: any): Promise<[number, any]> => {
   if (sent) return (writes.push(sent.ops), [200, { id: writes.length }]);
@@ -63,7 +64,7 @@ const api = async (path: string, sent?: any): Promise<[number, any]> => {
           ? { resources: pools }
           : file === 'text.json'
             ? { 'item.pie.short': 'a pie', 'item.pie.description': look }
-            : {};
+            : (others[file] ?? {});
   const kind = file === FILE ? 'items' : file.replace('.json', '');
   return [200, { bytes: JSON.stringify(doc), sha256: 'S', kind }];
 };
@@ -75,7 +76,7 @@ beforeEach(() => {
   look = 'A crust gone gold.';
   made = [];
   holding.length = 0;
-  [pools, edges] = [{}, []];
+  [pools, edges, others] = [{}, [], {}];
 });
 /** The pie's page, `more` written in it and compiled. */
 async function page(more: object = {}, compiled: object = more) {
@@ -443,6 +444,21 @@ test("an item that extends another shows its parent's parts too", async () => {
   const p = await page({ extends: 'box', capacity: 5 }, parent);
   assert.ok(p.labels().includes('Container: 5 items at most'), p.labels().join('|'));
   assert.ok(p.labels().includes('Weight and tags: 40 g'), p.labels().join('|'));
+});
+
+// Breaks (review of #982): an item's behaviours not said, or not where only the pattern it follows, or that one's own, gives them.
+test('an item says its behaviours, a pattern’s too', async () => {
+  const own = await page({ behaviours: ['walks_out', { behaviour: 'greets', with: {} }] }, {});
+  assert.match(own.said(), /It has the behaviours walks out and greets\./);
+  others = {
+    'items/box.json': { extends: 'case' },
+    'items/case.json': { extends: 'box', behaviours: ['hums'] }, // two that follow each other end the search
+  };
+  source = structuredClone(NAMED);
+  assert.match((await page({ extends: 'box' }, {})).said(), /It has the behaviour hums\./);
+  others = { 'items/box.json': { extends: 'case' }, 'items/case.json': { extends: 'box' } };
+  opened.clear();
+  assert.ok(!(await page({ extends: 'box' }, {})).said().includes('behaviour'));
 });
 
 // Breaks (review of slice 11): what cannot be given away read as what can.

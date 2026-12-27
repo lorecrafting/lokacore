@@ -40,6 +40,7 @@ import { known } from './known.ts';
 import { row } from './roomedit.tsx';
 import { act } from './sheet.tsx';
 import { wordKey, type Leaf } from './sentence.tsx'; // a cycle: read at render time only
+import { meant } from './things.ts'; // a cycle: read at render time only
 
 export const WORDS = {
   search: 'Search',
@@ -77,6 +78,8 @@ export const WORDS = {
 export function names(kind: string, key: string) {
   const ref = known.nodes.find((n) => n.kind === kind && n.ref.endsWith(`/${key}`))?.ref;
   const short = { resource: pool, attribute: stat }[kind];
+  const what = kind === 'fact' && meant(key); // as a topic's page and a service's say it
+  if (what) return what;
   if (short) return short((ref ? nameOf(ref, known.story, known.rooms) : key).replaceAll('_', ' '));
   return ref && nameOf(ref, known.story, known.rooms) !== key
     ? oneName(ref, known.files, known.story, known.rooms)

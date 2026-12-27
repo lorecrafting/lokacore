@@ -30,12 +30,13 @@ const UNDER = {
 } as const; // mutate-skip: layout
 const ONE = new Map(KINDS.map((k) => [k.node, k.one])); // each kind's plain name
 const kindOf = (ref: string) => ref.slice(ref.indexOf(':') + 1, ref.lastIndexOf('/'));
+const BEHAVIOUR = ':behaviour/';
 /** A sheet's head, under the title that names it: what kind of thing its file defines, how many lines the last
  * /story counts unwritten and refused there when any are, and unreached from the start; a World file, none. */
 export function inspected(
   file?: string,
   // a bundle member's: its caller's. A behaviour is no node, so its file has no ref to say what it is
-  ref = file && (refOf(file, known.files) ?? (/(^|\/)behaviours\//.test(file) && ':behaviour/')),
+  ref = file && (refOf(file, known.files) ?? (/(^|\/)behaviours\//.test(file) && BEHAVIOUR)),
 ) {
   const s = known.story;
   if (!ref) return null;
@@ -43,8 +44,9 @@ export function inspected(
   // its line keeps its room till the first /story: one coming late pushes a restored scroll on
   if (!s) return head(<Text style={dim}>{'\u00a0'}</Text>);
   // unwritten counts placeholders, not todo entries
-  const todo = s.todo?.[ref]?.reduce((n, t) => n + t.placeholders.length, 0) || 0;
-  const problems = s.diagnostics?.[ref]?.length || 0;
+  const row = ref === BEHAVIOUR ? file! : ref; // story.ts lists its lines and refusals by its file
+  const todo = s.todo?.[row]?.reduce((n, t) => n + t.placeholders.length, 0) || 0;
+  const problems = s.diagnostics?.[row]?.length || 0;
   const kind = kindOf(ref);
   const off = Object.values(s.report?.unreachable ?? {}).some((refs) => refs.includes(ref));
   return head(

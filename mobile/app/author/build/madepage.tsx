@@ -198,10 +198,18 @@ const patternNamed = (key: unknown) => `the pattern ${String(key).replaceAll('_'
 export const followsSaid = (d: Obj, v: Value): Piece[][] =>
   d.extends ? [['It follows ', v(patternNamed(d.extends), 'extends'), '.']] : []; // prettier-ignore
 /** The file of pattern `key`, which `file` follows: in its own folder, else the world's (cartridge.md, areas do not cross). */
-const patternOf = (file: string, key: string) =>
+export const patternOf = (file: string, key: string) =>
   [file, file.replace(/^areas\/[^/]+\//, '')]
     .map((f) => f.replace(/[^/]+$/, `${key}.json`))
     .find((f) => load(f));
+/** What the patterns `file` follows (`d`: its source) give it of `key`, the nearest first: its behaviours, which no
+ * compiled definition keeps. */
+export function handed(file: string, d: Obj, key: string, seen = [file]): unknown {
+  const up = d.extends ? patternOf(file, String(d.extends)) : undefined;
+  if (!up || seen.includes(up)) return undefined; // one that follows itself does not compile
+  const its = load(up)!.doc as Obj;
+  return its[key] ?? handed(up, its, key, [...seen, up]);
+}
 type Go = Parameters<typeof sentence>[0];
 /** A spawn's own picks (spawn.tsx), which no plain field knows. */
 const chosen = ({ at }: Form, [k, below]: Step[]) =>
