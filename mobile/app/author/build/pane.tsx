@@ -21,8 +21,18 @@ export const INSET = { paddingHorizontal: space.page - space.md, maxWidth: size.
 export const roomy = (wide: boolean) => {
   const fine = wide && globalThis.matchMedia?.('(pointer: fine)').matches;
   const low = buildType.strip.lineHeight + space.lg;
-  globalThis.document?.documentElement?.style.setProperty(
-    '--loka-row',
-    `${fine ? low : size.touch}px`,
-  );
+  const root = globalThis.document?.documentElement?.style;
+  root?.setProperty('--loka-row', `${fine ? low : size.touch}px`);
+  root?.setProperty('--loka-in', `${wide ? RULED : 0}px`);
+  root?.setProperty('--loka-air', `${wide ? space.page : space.page / 2 - size.rule}px`);
 };
+const RULED = space.page + size.rule;
+const [LINES, AIR] = [`var(--loka-in, ${RULED}px)`, `var(--loka-air, ${space.page}px)`];
+/** A path's lines are set in by its rule; on a phone the rule stands in the page's margin and they on its edge. */
+export const PATHED = {
+  marginLeft: `calc(${LINES} - ${AIR} - ${size.rule}px)` as never,
+  paddingLeft: AIR as never,
+  ['--loka-pencil' as never]: `calc(${space.md - space.page}px - ${LINES})`,
+};
+/** Its dots, `wide` px each, on that rule. */
+export const onRule = (wide: number) => `calc(-1 * ${AIR} - ${(wide + size.rule) / 2}px)` as never;
