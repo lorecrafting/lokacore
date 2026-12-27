@@ -1069,7 +1069,8 @@ build. The author tools below are reachable only in that bundle (a production ex
   `GET /journal` the entries, newest first (a `/change`'s `what` is `change <file> <fields>`, the
   first step of each op's path, once each, so Recent names what changed). `POST /change {file, was, ops}` sets or deletes JSON
   fields by path and writes the file in the house format (two-space JSON, a final newline); it and `/edit`, writing a thing's first name, write the words a player
-  types for it where those are still only its key ([`known_by.ts`](../../kernel/ts/play/known_by.ts));
+  types for it where those are still only its key ([`known_by.ts`](../../kernel/ts/play/known_by.ts)). A change that takes out a fact, an attribute or a pool something still names, or
+  keeps a fact for each thing, or for each pair, as something that sets or reads it cannot take, is refused 400 with their names, as `/delete` is, and writes nothing ([`find.ts`](../../kernel/ts/play/find.ts) `spared`);
   `/edit {file, line, was, words}` replaces the words of one line (a JSON string literal, or a
   scene's `* ` line; a key line, a choice label, words with a tab and, but in a JSON file, words with a newline are refused; an
   optional `shown` is what the Book shows of `key` at once, a many-line `.cut` page's whole words);

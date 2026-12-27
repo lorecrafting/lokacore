@@ -1,4 +1,4 @@
-// size: allow 352, the write routes share one tree, guard and journal; /delete's reference gate and row delete join them
+// size: allow 354, the write routes share one tree, guard and journal; /delete's reference gate and row delete join them
 // The editor's write path (docs/system/cartridge.md#author-preview): `GET /source`, `/schema/<dir>`
 // and `/journal`, and the POST routes that change the source tree. Every path a body names goes
 // through `guarded` (guard.ts) once; every write is a `.tmp` and a rename, recorded in the journal
@@ -17,7 +17,7 @@ import { files } from './todo.ts';
 import { type Bytes, current, DIRS, guarded, named, placed, refuse, Refused } from './guard.ts';
 import { newRefused, ROOTS, SCHEMAS, rootFile, sha256, stale, there } from './guard.ts';
 import { apply, type Op } from './edit_model.ts';
-import { gate, others, still, users } from './find.ts';
+import { gate, others, spared, still, users } from './find.ts';
 import { knownBy } from './known_by.ts';
 import { edit, located } from './prose.ts';
 import { compiledCartridge, ids, restructure, set } from './scene_card.ts';
@@ -84,7 +84,7 @@ function fresh(path: string, was: unknown) {
   return sha256(bytes) === was ? bytes : stale(bytes);
 }
 
-function change(t: Tree, { file, was, ops }: Sent) {
+function change(t: Tree, { file, was, ops }: Sent, artifact = '') {
   const first = file === 'text.json' && was === null; // a new world has no words of its own until its first
   const path = guarded(t.root, file, first ? 'create' : 'read');
   if (!file.endsWith('.json')) refuse(400, 'a scene file changes by /edit, a line at a time');
@@ -101,6 +101,8 @@ function change(t: Tree, { file, was, ops }: Sent) {
   } catch (e) {
     refuse(400, (e as Error).message); // apply throws only its Refused, which names the reason
   }
+  const rows = file.slice(0, -5);
+  if (ROWS.includes(rows)) spared(t.root, artifact, rows, JSON.parse(before!), doc as Sent);
   const fields = [...new Set((ops as Op[]).map((op) => op.path[0]))].join(' '); // Recent names what changed (loka-hcnlh.131)
   const after = knownBy(file, before, json(doc), json);
   return done(t, `change ${file} ${fields}`.trimEnd(), [{ file, before, after }]);
