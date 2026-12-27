@@ -1213,7 +1213,7 @@ reasons and limits: [prose in the Book rulings](../design/prose-in-the-book-ruli
   touch target tall, Save and Cancel, stand in that caption's place, and Return still saves a line of one line (owner
   2026-11-25, paraphrased). The field keeps the line's drawn height; the one caption or acts row
   under it is the only thing that moves the content below. Tab from the name of a room, an item or a person writes it and opens the description under it, with what is typed or pasted while the
-  name is saved; if the description does not open, that is kept as its draft, listed as not saved, and the cursor goes back to a name that is refused (loka-mgcff.16, loka-mgcff.24). It holds the source words unbound (slots
+  name is saved; if the description does not open, that is kept as its draft, listed as not saved, and the cursor goes back to a name that is refused; Esc before it opens cancels it, words and all (loka-mgcff.16, loka-mgcff.24). It holds the source words unbound (slots
   and `~` as written; a speaker-joined line only its quoted words). A description or a speech written in a JSON file keeps
   its paragraphs (owner, 2026-12-22, [record](../decisions/owner-decision-build-redesign-answers-2026-12-22.md)): Enter starts
   a new line, leaving the field saves, its breaks are kept but for those at the ends and past one blank line, and it grows
