@@ -79,3 +79,37 @@ Not checked: Ctrl-C or a change of world during a trial (by reading, a copy woul
 ### Verdict of the re-check
 
 CHANGES REQUIRED, for S3 alone. It is small enough to go in with the commit that follows #986. N3 holds nothing up.
+
+## Re-check, fix round 2 and the merge with #986
+
+- Commit `44000071c50e87cbdfe0601bc01ccf54d39350c3`, the delta from `f32b56efe` less what #986 brought. CI there: `ci`, `book-e2e` and `graph-diff` succeeded.
+- **S3: fixed.** A refusal over `watered_at` names `areas/homestead/reactions/water_croft.json`, the rule's own file; `spared.test.ts` holds it with the real compiler. Taking the folder out of the comparison turns it red.
+- **The merge: right.** Both sides' changes were compared with the result, `contents.tsx`, `onward.tsx` and `questwalk.tsx` line by line: none is lost.
+
+New:
+
+- **S4 (should-fix)** `mobile/app/author/build/ways.tsx:187`: the name typed for a new room is lost when a compile lands.
+  The box of an empty side is marked `FINDS`, but its words are also the new room's name (`New room “…”`). Since this delta a `FINDS` box takes no Hold (`hold.ts:32`), and the text is kept only in the module (`ways.tsx:47`), which a reload clears.
+  In a running Build, on a small copied world: on a room's page, press `No exit south.`, begin a name ("The Mill l…"), and let a change to an exit be saved in another file. One to two seconds later the page reloads: the box is shut and the name gone.
+  Control: the same steps with the listener as `main` has it (`isBox` for `saves`). The page waits (`Held: 1 changes wait`), the name stays, and the reload comes once the box is left. So this is new here.
+  A save of words alone reloads nothing and loses nothing. With presses in the page alone (make a room, go straight to its next empty side) it was not reproduced: there the reload came before the first letter. A slower compile leaves more time for it.
+  Way on: take `{...FINDS}`, and its import, off this box. Without the mark, the six test files nearest to it stay green (878), so none holds this box; the case to add is that typing in it holds a compile. The fix itself was not tried in the browser.
+
+Checked, with no fault found:
+
+- `New`, for a rule, a cutscene, a transport, a quest, a person, a fact and a room: one Undo chip, one focused element, its own page, all three after the reload too. A transport opens at `To room`, a quest at `Goal`.
+- Checks, `Write all 24, one after another`: the cursor was in the framed box at each of the 24, none of them inert, and `Next` was gone at the last. That inert lines are stepped over is held by tests only.
+- `Facts changed`: a first change, a fact of one person, and a fact set to what it was. By tests and planted faults only, not seen in the browser.
+- `hold.ts`: a Name box still holds a compile. The pick box: letters typed just after it opens stand in order, at the end.
+- Nine planted faults: eight caught. The ninth is N4.
+
+Nits:
+
+- **N3** is open as it was, and holds nothing up.
+- **N4** `kernel/ts/play/trial.ts:33`: no test covers the fallback for a thing with no source file of its own; `${section}/${key}` in its place stays green.
+
+Not checked: `New` for the other kinds (item, conversation, shop, door, spell and the rest); the text of Project search over a reload (by reading it is lost, but it is only a search); the full suites.
+
+### Verdict of the second re-check
+
+CHANGES REQUIRED, for S4 alone: it loses typed words, and one line mends it.
